@@ -2,8 +2,8 @@
  "schema": "midigenesis.paper.ledger.v1",
  "scope": "computational-only; no participant research",
  "baseline": "6e97dd06f563ef370748d0d44026196355d76552",
- "current": null,
- "next_action": "Author decisions (AI-assistance statement, authors, URL, venue); published-version checks of SeraEdit and M6(GPT)3; blocked LLM arms need a new owner cap (handoff.md \u00a75 item 9).",
+ "current": "RP-038",
+ "next_action": "Evidence round 2 (RP-038..RP-117, P1 first: reasons with <3 verified or 0 direct links), then argument nodes RP-118..RP-137 in argument-map.md toward the combined thesis.",
  "features": [
   {
    "id": "RP-001",
@@ -52,7 +52,7 @@
   {
    "id": "RP-005",
    "title": "C01 literature",
-   "acceptance": "Search, screen, read, independently review, and link 2\u00e2\u20ac\u201c3 distinct scholarly works for each reason in C01 (Plan-and-compile architecture); seek contrary findings and revise claim.",
+   "acceptance": "Search, screen, read, independently review, and link 2â€“3 distinct scholarly works for each reason in C01 (Plan-and-compile architecture); seek contrary findings and revise claim.",
    "status": "done",
    "evidence": [
     "docs/lab/paper/lit/",
@@ -62,7 +62,7 @@
   {
    "id": "RP-006",
    "title": "C02 literature",
-   "acceptance": "Search, screen, read, independently review, and link 2\u00e2\u20ac\u201c3 distinct scholarly works for each reason in C02 (Hierarchical representation); seek contrary findings and revise claim.",
+   "acceptance": "Search, screen, read, independently review, and link 2â€“3 distinct scholarly works for each reason in C02 (Hierarchical representation); seek contrary findings and revise claim.",
    "status": "done",
    "evidence": [
     "docs/lab/paper/lit/",
@@ -72,7 +72,7 @@
   {
    "id": "RP-007",
    "title": "C03 literature",
-   "acceptance": "Search, screen, read, independently review, and link 2\u00e2\u20ac\u201c3 distinct scholarly works for each reason in C03 (Procedural engines); seek contrary findings and revise claim.",
+   "acceptance": "Search, screen, read, independently review, and link 2â€“3 distinct scholarly works for each reason in C03 (Procedural engines); seek contrary findings and revise claim.",
    "status": "done",
    "evidence": [
     "docs/lab/paper/lit/",
@@ -82,7 +82,7 @@
   {
    "id": "RP-008",
    "title": "C04 literature",
-   "acceptance": "Search, screen, read, independently review, and link 2\u00e2\u20ac\u201c3 distinct scholarly works for each reason in C04 (Role specialization); seek contrary findings and revise claim.",
+   "acceptance": "Search, screen, read, independently review, and link 2â€“3 distinct scholarly works for each reason in C04 (Role specialization); seek contrary findings and revise claim.",
    "status": "done",
    "evidence": [
     "docs/lab/paper/lit/",
@@ -92,7 +92,7 @@
   {
    "id": "RP-009",
    "title": "C05 literature",
-   "acceptance": "Search, screen, read, independently review, and link 2\u00e2\u20ac\u201c3 distinct scholarly works for each reason in C05 (Tool grounding); seek contrary findings and revise claim.",
+   "acceptance": "Search, screen, read, independently review, and link 2â€“3 distinct scholarly works for each reason in C05 (Tool grounding); seek contrary findings and revise claim.",
    "status": "done",
    "evidence": [
     "docs/lab/paper/lit/",
@@ -102,7 +102,7 @@
   {
    "id": "RP-010",
    "title": "C06 literature",
-   "acceptance": "Search, screen, read, independently review, and link 2\u00e2\u20ac\u201c3 distinct scholarly works for each reason in C06 (Bounded revision); seek contrary findings and revise claim.",
+   "acceptance": "Search, screen, read, independently review, and link 2â€“3 distinct scholarly works for each reason in C06 (Bounded revision); seek contrary findings and revise claim.",
    "status": "done",
    "evidence": [
     "docs/lab/paper/lit/",
@@ -112,7 +112,7 @@
   {
    "id": "RP-011",
    "title": "C07 literature",
-   "acceptance": "Search, screen, read, independently review, and link 2\u00e2\u20ac\u201c3 distinct scholarly works for each reason in C07 (Transactional edits); seek contrary findings and revise claim.",
+   "acceptance": "Search, screen, read, independently review, and link 2â€“3 distinct scholarly works for each reason in C07 (Transactional edits); seek contrary findings and revise claim.",
    "status": "done",
    "evidence": [
     "docs/lab/paper/lit/",
@@ -122,7 +122,7 @@
   {
    "id": "RP-012",
    "title": "C08 literature",
-   "acceptance": "Search, screen, read, independently review, and link 2\u00e2\u20ac\u201c3 distinct scholarly works for each reason in C08 (Representation interoperability); seek contrary findings and revise claim.",
+   "acceptance": "Search, screen, read, independently review, and link 2â€“3 distinct scholarly works for each reason in C08 (Representation interoperability); seek contrary findings and revise claim.",
    "status": "done",
    "evidence": [
     "docs/lab/paper/lit/",
@@ -132,7 +132,7 @@
   {
    "id": "RP-013",
    "title": "C09 literature",
-   "acceptance": "Search, screen, read, independently review, and link 2\u00e2\u20ac\u201c3 distinct scholarly works for each reason in C09 (Persistence); seek contrary findings and revise claim.",
+   "acceptance": "Search, screen, read, independently review, and link 2â€“3 distinct scholarly works for each reason in C09 (Persistence); seek contrary findings and revise claim.",
    "status": "done",
    "evidence": [
     "docs/lab/paper/lit/",
@@ -142,7 +142,7 @@
   {
    "id": "RP-014",
    "title": "C10 literature",
-   "acceptance": "Search, screen, read, independently review, and link 2\u00e2\u20ac\u201c3 distinct scholarly works for each reason in C10 (Local-first architecture); seek contrary findings and revise claim.",
+   "acceptance": "Search, screen, read, independently review, and link 2â€“3 distinct scholarly works for each reason in C10 (Local-first architecture); seek contrary findings and revise claim.",
    "status": "done",
    "evidence": [
     "docs/lab/paper/lit/",
@@ -152,7 +152,7 @@
   {
    "id": "RP-015",
    "title": "C11 literature",
-   "acceptance": "Search, screen, read, independently review, and link 2\u00e2\u20ac\u201c3 distinct scholarly works for each reason in C11 (Provider comparison); seek contrary findings and revise claim.",
+   "acceptance": "Search, screen, read, independently review, and link 2â€“3 distinct scholarly works for each reason in C11 (Provider comparison); seek contrary findings and revise claim.",
    "status": "done",
    "evidence": [
     "docs/lab/paper/lit/",
@@ -162,7 +162,7 @@
   {
    "id": "RP-016",
    "title": "C12 literature",
-   "acceptance": "Search, screen, read, independently review, and link 2\u00e2\u20ac\u201c3 distinct scholarly works for each reason in C12 (Resource governance); seek contrary findings and revise claim.",
+   "acceptance": "Search, screen, read, independently review, and link 2â€“3 distinct scholarly works for each reason in C12 (Resource governance); seek contrary findings and revise claim.",
    "status": "done",
    "evidence": [
     "docs/lab/paper/lit/",
@@ -172,7 +172,7 @@
   {
    "id": "RP-017",
    "title": "C13 literature",
-   "acceptance": "Search, screen, read, independently review, and link 2\u00e2\u20ac\u201c3 distinct scholarly works for each reason in C13 (Metric validity); seek contrary findings and revise claim.",
+   "acceptance": "Search, screen, read, independently review, and link 2â€“3 distinct scholarly works for each reason in C13 (Metric validity); seek contrary findings and revise claim.",
    "status": "done",
    "evidence": [
     "docs/lab/paper/lit/",
@@ -182,7 +182,7 @@
   {
    "id": "RP-018",
    "title": "C14 literature",
-   "acceptance": "Search, screen, read, independently review, and link 2\u00e2\u20ac\u201c3 distinct scholarly works for each reason in C14 (Multiobjective optimization); seek contrary findings and revise claim.",
+   "acceptance": "Search, screen, read, independently review, and link 2â€“3 distinct scholarly works for each reason in C14 (Multiobjective optimization); seek contrary findings and revise claim.",
    "status": "done",
    "evidence": [
     "docs/lab/paper/lit/",
@@ -192,7 +192,7 @@
   {
    "id": "RP-019",
    "title": "C15 literature",
-   "acceptance": "Search, screen, read, independently review, and link 2\u00e2\u20ac\u201c3 distinct scholarly works for each reason in C15 (Harmony and motif); seek contrary findings and revise claim.",
+   "acceptance": "Search, screen, read, independently review, and link 2â€“3 distinct scholarly works for each reason in C15 (Harmony and motif); seek contrary findings and revise claim.",
    "status": "done",
    "evidence": [
     "docs/lab/paper/lit/",
@@ -202,7 +202,7 @@
   {
    "id": "RP-020",
    "title": "C16 literature",
-   "acceptance": "Search, screen, read, independently review, and link 2\u00e2\u20ac\u201c3 distinct scholarly works for each reason in C16 (Rhythm and expression); seek contrary findings and revise claim.",
+   "acceptance": "Search, screen, read, independently review, and link 2â€“3 distinct scholarly works for each reason in C16 (Rhythm and expression); seek contrary findings and revise claim.",
    "status": "done",
    "evidence": [
     "docs/lab/paper/lit/",
@@ -212,7 +212,7 @@
   {
    "id": "RP-021",
    "title": "C17 literature",
-   "acceptance": "Search, screen, read, independently review, and link 2\u00e2\u20ac\u201c3 distinct scholarly works for each reason in C17 (Full-song structure); seek contrary findings and revise claim.",
+   "acceptance": "Search, screen, read, independently review, and link 2â€“3 distinct scholarly works for each reason in C17 (Full-song structure); seek contrary findings and revise claim.",
    "status": "done",
    "evidence": [
     "docs/lab/paper/lit/",
@@ -222,7 +222,7 @@
   {
    "id": "RP-022",
    "title": "C18 literature",
-   "acceptance": "Search, screen, read, independently review, and link 2\u00e2\u20ac\u201c3 distinct scholarly works for each reason in C18 (Album structure); seek contrary findings and revise claim.",
+   "acceptance": "Search, screen, read, independently review, and link 2â€“3 distinct scholarly works for each reason in C18 (Album structure); seek contrary findings and revise claim.",
    "status": "done",
    "evidence": [
     "docs/lab/paper/lit/",
@@ -232,7 +232,7 @@
   {
    "id": "RP-023",
    "title": "C19 literature",
-   "acceptance": "Search, screen, read, independently review, and link 2\u00e2\u20ac\u201c3 distinct scholarly works for each reason in C19 (Originality risk); seek contrary findings and revise claim.",
+   "acceptance": "Search, screen, read, independently review, and link 2â€“3 distinct scholarly works for each reason in C19 (Originality risk); seek contrary findings and revise claim.",
    "status": "done",
    "evidence": [
     "docs/lab/paper/lit/",
@@ -242,7 +242,7 @@
   {
    "id": "RP-024",
    "title": "C20 literature",
-   "acceptance": "Search, screen, read, independently review, and link 2\u00e2\u20ac\u201c3 distinct scholarly works for each reason in C20 (Reproducibility); seek contrary findings and revise claim.",
+   "acceptance": "Search, screen, read, independently review, and link 2â€“3 distinct scholarly works for each reason in C20 (Reproducibility); seek contrary findings and revise claim.",
    "status": "done",
    "evidence": [
     "docs/lab/paper/lit/",
@@ -368,7 +368,7 @@
    "acceptance": "Check every sentence-level empirical attribution; remove unsupported claims.",
    "status": "done",
    "evidence": [
-    "final-audit.md \u00a7citations"
+    "final-audit.md §citations"
    ]
   },
   {
@@ -388,7 +388,1330 @@
    "evidence": [
     "handoff.md"
    ]
+  },
+  {
+   "id": "RP-038",
+   "title": "Evidence C01-R1: Because explicit intermediate musical attributes give the generator checkable targets; one",
+   "kind": "evidence",
+   "priority": "P2",
+   "baseline": {
+    "verified": 3,
+    "direct": 1
+   },
+   "acceptance": "Raise C01-R1 from 3 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 1 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
+   "status": "pending",
+   "evidence": [],
+   "blockers": []
+  },
+  {
+   "id": "RP-039",
+   "title": "Evidence C01-R2: Because direct LLM symbolic output contains malformed or structurally invalid content that",
+   "kind": "evidence",
+   "priority": "P2",
+   "baseline": {
+    "verified": 3,
+    "direct": 1
+   },
+   "acceptance": "Raise C01-R2 from 3 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 1 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
+   "status": "pending",
+   "evidence": [],
+   "blockers": []
+  },
+  {
+   "id": "RP-040",
+   "title": "Evidence C01-R3: Because LLM outputs vary across runs in practice (hosted APIs, even at temperature 0 and f",
+   "kind": "evidence",
+   "priority": "P1",
+   "baseline": {
+    "verified": 2,
+    "direct": 0
+   },
+   "acceptance": "Raise C01-R3 from 2 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 0 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
+   "status": "pending",
+   "evidence": [],
+   "blockers": []
+  },
+  {
+   "id": "RP-041",
+   "title": "Evidence C01-R4: Because region-scoped regeneration (inpainting/infilling with fixed context) changes a sel",
+   "kind": "evidence",
+   "priority": "P1",
+   "baseline": {
+    "verified": 3,
+    "direct": 0
+   },
+   "acceptance": "Raise C01-R4 from 3 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 0 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
+   "status": "pending",
+   "evidence": [],
+   "blockers": []
+  },
+  {
+   "id": "RP-042",
+   "title": "Evidence C02-R1: Because hierarchical or cascaded generation conditioned on a whole-song form layer is asso",
+   "kind": "evidence",
+   "priority": "P1",
+   "baseline": {
+    "verified": 2,
+    "direct": 0
+   },
+   "acceptance": "Raise C02-R1 from 2 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 0 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
+   "status": "pending",
+   "evidence": [],
+   "blockers": []
+  },
+  {
+   "id": "RP-043",
+   "title": "Evidence C02-R2: Because explicitly given themes/motifs (rather than prompts) make their recurrence and dev",
+   "kind": "evidence",
+   "priority": "P1",
+   "baseline": {
+    "verified": 2,
+    "direct": 1
+   },
+   "acceptance": "Raise C02-R2 from 2 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 1 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
+   "status": "pending",
+   "evidence": [],
+   "blockers": []
+  },
+  {
+   "id": "RP-044",
+   "title": "Evidence C02-R3: Because in real songs phrase and section boundaries are marked by cadential harmony and lo",
+   "kind": "evidence",
+   "priority": "P2",
+   "baseline": {
+    "verified": 3,
+    "direct": 1
+   },
+   "acceptance": "Raise C02-R3 from 3 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 1 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
+   "status": "pending",
+   "evidence": [],
+   "blockers": []
+  },
+  {
+   "id": "RP-045",
+   "title": "Evidence C02-R4: Because LLM-written plans frequently contain errors that the LLM does not catch itself, wh",
+   "kind": "evidence",
+   "priority": "P1",
+   "baseline": {
+    "verified": 3,
+    "direct": 0
+   },
+   "acceptance": "Raise C02-R4 from 3 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 0 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
+   "status": "pending",
+   "evidence": [],
+   "blockers": []
+  },
+  {
+   "id": "RP-046",
+   "title": "Evidence C03-R1: same",
+   "kind": "evidence",
+   "priority": "P2",
+   "baseline": {
+    "verified": 3,
+    "direct": 3
+   },
+   "acceptance": "Raise C03-R1 from 3 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 3 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
+   "status": "pending",
+   "evidence": [],
+   "blockers": []
+  },
+  {
+   "id": "RP-047",
+   "title": "Evidence C03-R2: Because explicit parameters of training-free procedural generators (affect settings of rul",
+   "kind": "evidence",
+   "priority": "P2",
+   "baseline": {
+    "verified": 3,
+    "direct": 1
+   },
+   "acceptance": "Raise C03-R2 from 3 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 1 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
+   "status": "pending",
+   "evidence": [],
+   "blockers": []
+  },
+  {
+   "id": "RP-048",
+   "title": "Evidence C03-R3: same",
+   "kind": "evidence",
+   "priority": "P1",
+   "baseline": {
+    "verified": 2,
+    "direct": 1
+   },
+   "acceptance": "Raise C03-R3 from 2 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 1 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
+   "status": "pending",
+   "evidence": [],
+   "blockers": []
+  },
+  {
+   "id": "RP-049",
+   "title": "Evidence C03-R4: Because seed-controlled randomness is a major source of outcome variance in stochastic gen",
+   "kind": "evidence",
+   "priority": "P1",
+   "baseline": {
+    "verified": 3,
+    "direct": 0
+   },
+   "acceptance": "Raise C03-R4 from 3 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 0 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
+   "status": "pending",
+   "evidence": [],
+   "blockers": []
+  },
+  {
+   "id": "RP-050",
+   "title": "Evidence C04-R1: Because role prompts partition a task into subproblems that a single undifferentiated prom",
+   "kind": "evidence",
+   "priority": "P1",
+   "baseline": {
+    "verified": 3,
+    "direct": 0
+   },
+   "acceptance": "Raise C04-R1 from 3 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 0 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
+   "status": "pending",
+   "evidence": [],
+   "blockers": []
+  },
+  {
+   "id": "RP-051",
+   "title": "Evidence C04-R2: Because an explicit upstream plan or specification (analyst/leader/architect output) passe",
+   "kind": "evidence",
+   "priority": "P1",
+   "baseline": {
+    "verified": 2,
+    "direct": 0
+   },
+   "acceptance": "Raise C04-R2 from 2 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 0 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
+   "status": "pending",
+   "evidence": [],
+   "blockers": []
+  },
+  {
+   "id": "RP-052",
+   "title": "Evidence C04-R3: Because a separate critic or verifier that brings information or capability the generator ",
+   "kind": "evidence",
+   "priority": "P2",
+   "baseline": {
+    "verified": 3,
+    "direct": 1
+   },
+   "acceptance": "Raise C04-R3 from 3 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 1 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
+   "status": "pending",
+   "evidence": [],
+   "blockers": []
+  },
+  {
+   "id": "RP-053",
+   "title": "Evidence C04-R4: Because explicit staged workflows (ordered phases with named roles) make failures observab",
+   "kind": "evidence",
+   "priority": "P1",
+   "baseline": {
+    "verified": 0,
+    "direct": 0
+   },
+   "acceptance": "Blocked reason: search again for any study testing whether explicit scheduling/staging reveals conflicts (music, multi-agent LLM, collaborative editing, CI/merge-conflict literature); reach >=2 verified links or reword/retire the reason with the evidence. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
+   "status": "pending",
+   "evidence": [],
+   "blockers": []
+  },
+  {
+   "id": "RP-054",
+   "title": "Evidence C05-R1: Because tool observations ground a model's reasoning in retrieved or computed facts, reduc",
+   "kind": "evidence",
+   "priority": "P2",
+   "baseline": {
+    "verified": 3,
+    "direct": 1
+   },
+   "acceptance": "Raise C05-R1 from 3 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 1 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
+   "status": "pending",
+   "evidence": [],
+   "blockers": []
+  },
+  {
+   "id": "RP-055",
+   "title": "Evidence C05-R2: Because edits expressed as range- or diff-bounded actions (an edit command with explicit l",
+   "kind": "evidence",
+   "priority": "P1",
+   "baseline": {
+    "verified": 2,
+    "direct": 1
+   },
+   "acceptance": "Raise C05-R2 from 2 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 1 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
+   "status": "pending",
+   "evidence": [],
+   "blockers": []
+  },
+  {
+   "id": "RP-056",
+   "title": "Evidence C05-R3: same",
+   "kind": "evidence",
+   "priority": "P2",
+   "baseline": {
+    "verified": 3,
+    "direct": 2
+   },
+   "acceptance": "Raise C05-R3 from 3 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 2 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
+   "status": "pending",
+   "evidence": [],
+   "blockers": []
+  },
+  {
+   "id": "RP-057",
+   "title": "Evidence C05-R4: Because recorded action-observation traces allow failures to be classified and attributed ",
+   "kind": "evidence",
+   "priority": "P2",
+   "baseline": {
+    "verified": 3,
+    "direct": 2
+   },
+   "acceptance": "Raise C05-R4 from 3 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 2 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
+   "status": "pending",
+   "evidence": [],
+   "blockers": []
+  },
+  {
+   "id": "RP-058",
+   "title": "Evidence C06-R1: Because specific feedback, especially from checkable criteria, reveals omissions that a re",
+   "kind": "evidence",
+   "priority": "P2",
+   "baseline": {
+    "verified": 3,
+    "direct": 2
+   },
+   "acceptance": "Raise C06-R1 from 3 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 2 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
+   "status": "pending",
+   "evidence": [],
+   "blockers": []
+  },
+  {
+   "id": "RP-059",
+   "title": "Evidence C06-R2: Because unrestricted revision often damages content that was already correct, whereas chan",
+   "kind": "evidence",
+   "priority": "P1",
+   "baseline": {
+    "verified": 2,
+    "direct": 0
+   },
+   "acceptance": "Raise C06-R2 from 2 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 0 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
+   "status": "pending",
+   "evidence": [],
+   "blockers": []
+  },
+  {
+   "id": "RP-060",
+   "title": "Evidence C06-R3: Because most revision benefit arrives in the first one to three rounds, so a small fixed r",
+   "kind": "evidence",
+   "priority": "P1",
+   "baseline": {
+    "verified": 2,
+    "direct": 2
+   },
+   "acceptance": "Raise C06-R3 from 2 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 2 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
+   "status": "pending",
+   "evidence": [],
+   "blockers": []
+  },
+  {
+   "id": "RP-061",
+   "title": "Evidence C06-R4: Because checks independent of the reviser (tests, oracles, external tools or a stronger mo",
+   "kind": "evidence",
+   "priority": "P2",
+   "baseline": {
+    "verified": 3,
+    "direct": 1
+   },
+   "acceptance": "Raise C06-R4 from 3 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 1 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
+   "status": "pending",
+   "evidence": [],
+   "blockers": []
+  },
+  {
+   "id": "RP-062",
+   "title": "Evidence C07-R1: Because commit-time validation against the state a proposal was based on detects proposals",
+   "kind": "evidence",
+   "priority": "P1",
+   "baseline": {
+    "verified": 3,
+    "direct": 0
+   },
+   "acceptance": "Raise C07-R1 from 3 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 0 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
+   "status": "pending",
+   "evidence": [],
+   "blockers": []
+  },
+  {
+   "id": "RP-063",
+   "title": "Evidence C07-R2: Because atomic commit, when correctly implemented on the actual storage stack, avoids part",
+   "kind": "evidence",
+   "priority": "P1",
+   "baseline": {
+    "verified": 3,
+    "direct": 0
+   },
+   "acceptance": "Raise C07-R2 from 3 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 0 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
+   "status": "pending",
+   "evidence": [],
+   "blockers": []
+  },
+  {
+   "id": "RP-064",
+   "title": "Evidence C07-R3: Because locks on hierarchical units (for example a track over its notes) prevent other act",
+   "kind": "evidence",
+   "priority": "P1",
+   "baseline": {
+    "verified": 3,
+    "direct": 0
+   },
+   "acceptance": "Raise C07-R3 from 3 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 0 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
+   "status": "pending",
+   "evidence": [],
+   "blockers": []
+  },
+  {
+   "id": "RP-065",
+   "title": "Evidence C07-R4: Because a refused proposal is never applied to the committed store (deferred-update, inten",
+   "kind": "evidence",
+   "priority": "P1",
+   "baseline": {
+    "verified": 2,
+    "direct": 0
+   },
+   "acceptance": "Raise C07-R4 from 2 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 0 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
+   "status": "pending",
+   "evidence": [],
+   "blockers": []
+  },
+  {
+   "id": "RP-066",
+   "title": "Evidence C08-R1: Because standard MIDI events are a pervasive interchange format read by common toolkits an",
+   "kind": "evidence",
+   "priority": "P2",
+   "baseline": {
+    "verified": 3,
+    "direct": 3
+   },
+   "acceptance": "Raise C08-R1 from 3 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 3 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
+   "status": "pending",
+   "evidence": [],
+   "blockers": []
+  },
+  {
+   "id": "RP-067",
+   "title": "Evidence C08-R2: Because MIDI's required tempo and tick timing make onset order and beat positions computab",
+   "kind": "evidence",
+   "priority": "P2",
+   "baseline": {
+    "verified": 3,
+    "direct": 1
+   },
+   "acceptance": "Raise C08-R2 from 3 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 1 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
+   "status": "pending",
+   "evidence": [],
+   "blockers": []
+  },
+  {
+   "id": "RP-068",
+   "title": "Evidence C08-R3: Because MusicXML captures notated structure (measures, voices, spelling, notation markings",
+   "kind": "evidence",
+   "priority": "P2",
+   "baseline": {
+    "verified": 3,
+    "direct": 2
+   },
+   "acceptance": "Raise C08-R3 from 3 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 2 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
+   "status": "pending",
+   "evidence": [],
+   "blockers": []
+  },
+  {
+   "id": "RP-069",
+   "title": "Evidence C08-R4: Because normalizing encodings to a canonical, music-aware form (canonical bar trees, canon",
+   "kind": "evidence",
+   "priority": "P2",
+   "baseline": {
+    "verified": 3,
+    "direct": 3
+   },
+   "acceptance": "Raise C08-R4 from 3 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 3 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
+   "status": "pending",
+   "evidence": [],
+   "blockers": []
+  },
+  {
+   "id": "RP-070",
+   "title": "Evidence C09-R1: Because logged transactions with crash recovery return storage to the last transaction-con",
+   "kind": "evidence",
+   "priority": "P1",
+   "baseline": {
+    "verified": 3,
+    "direct": 0
+   },
+   "acceptance": "Raise C09-R1 from 3 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 0 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
+   "status": "pending",
+   "evidence": [],
+   "blockers": []
+  },
+  {
+   "id": "RP-071",
+   "title": "Evidence C09-R2: same",
+   "kind": "evidence",
+   "priority": "P1",
+   "baseline": {
+    "verified": 2,
+    "direct": 0
+   },
+   "acceptance": "Raise C09-R2 from 2 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 0 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
+   "status": "pending",
+   "evidence": [],
+   "blockers": []
+  },
+  {
+   "id": "RP-072",
+   "title": "Evidence C09-R3: same",
+   "kind": "evidence",
+   "priority": "P1",
+   "baseline": {
+    "verified": 2,
+    "direct": 0
+   },
+   "acceptance": "Raise C09-R3 from 2 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 0 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
+   "status": "pending",
+   "evidence": [],
+   "blockers": []
+  },
+  {
+   "id": "RP-073",
+   "title": "Evidence C09-R4: Because self-contained archives of a captured state (its files plus machine-readable metad",
+   "kind": "evidence",
+   "priority": "P1",
+   "baseline": {
+    "verified": 2,
+    "direct": 0
+   },
+   "acceptance": "Raise C09-R4 from 2 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 0 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
+   "status": "pending",
+   "evidence": [],
+   "blockers": []
+  },
+  {
+   "id": "RP-074",
+   "title": "Evidence C10-R1: Because work that is processed locally sends no data to a remote operator, while network-c",
+   "kind": "evidence",
+   "priority": "P1",
+   "baseline": {
+    "verified": 3,
+    "direct": 0
+   },
+   "acceptance": "Raise C10-R1 from 3 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 0 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
+   "status": "pending",
+   "evidence": [],
+   "blockers": []
+  },
+  {
+   "id": "RP-075",
+   "title": "Evidence C10-R2: Because data minimization limits what a recipient can learn, and free text sent to an LLM ",
+   "kind": "evidence",
+   "priority": "P1",
+   "baseline": {
+    "verified": 3,
+    "direct": 0
+   },
+   "acceptance": "Raise C10-R2 from 3 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 0 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
+   "status": "pending",
+   "evidence": [],
+   "blockers": []
+  },
+  {
+   "id": "RP-076",
+   "title": "Evidence C10-R3: Because default-deny (allowlisted) destinations and data-flow policies block exfiltration ",
+   "kind": "evidence",
+   "priority": "P1",
+   "baseline": {
+    "verified": 3,
+    "direct": 0
+   },
+   "acceptance": "Raise C10-R3 from 3 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 0 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
+   "status": "pending",
+   "evidence": [],
+   "blockers": []
+  },
+  {
+   "id": "RP-077",
+   "title": "Evidence C10-R4: Because LLM conversation transcripts often contain personal and sensitive material, so any",
+   "kind": "evidence",
+   "priority": "P1",
+   "baseline": {
+    "verified": 2,
+    "direct": 0
+   },
+   "acceptance": "Raise C10-R4 from 2 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 0 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
+   "status": "pending",
+   "evidence": [],
+   "blockers": []
+  },
+  {
+   "id": "RP-078",
+   "title": "Evidence C11-R1: Because standardized scenarios, prompts and evaluation code remove implementation differen",
+   "kind": "evidence",
+   "priority": "P1",
+   "baseline": {
+    "verified": 2,
+    "direct": 2
+   },
+   "acceptance": "Raise C11-R1 from 2 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 2 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
+   "status": "pending",
+   "evidence": [],
+   "blockers": []
+  },
+  {
+   "id": "RP-079",
+   "title": "Evidence C11-R2: Because providers and model versions differ in which structured-output features and budget",
+   "kind": "evidence",
+   "priority": "P1",
+   "baseline": {
+    "verified": 2,
+    "direct": 1
+   },
+   "acceptance": "Raise C11-R2 from 2 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 1 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
+   "status": "pending",
+   "evidence": [],
+   "blockers": []
+  },
+  {
+   "id": "RP-080",
+   "title": "Evidence C11-R3: same",
+   "kind": "evidence",
+   "priority": "P2",
+   "baseline": {
+    "verified": 3,
+    "direct": 2
+   },
+   "acceptance": "Raise C11-R3 from 3 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 2 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
+   "status": "pending",
+   "evidence": [],
+   "blockers": []
+  },
+  {
+   "id": "RP-081",
+   "title": "Evidence C11-R4: Because separating infrastructure/API and output-format failures from task failures preven",
+   "kind": "evidence",
+   "priority": "P2",
+   "baseline": {
+    "verified": 3,
+    "direct": 1
+   },
+   "acceptance": "Raise C11-R4 from 3 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 1 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
+   "status": "pending",
+   "evidence": [],
+   "blockers": []
+  },
+  {
+   "id": "RP-082",
+   "title": "Evidence C12-R1: Because LLM call costs are large, heterogeneous and not reliably bounded by the model itse",
+   "kind": "evidence",
+   "priority": "P1",
+   "baseline": {
+    "verified": 3,
+    "direct": 0
+   },
+   "acceptance": "Raise C12-R1 from 3 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 0 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
+   "status": "pending",
+   "evidence": [],
+   "blockers": []
+  },
+  {
+   "id": "RP-083",
+   "title": "Evidence C12-R2: Because per-consumer resource shares insulate consumers from one another's overuse.",
+   "kind": "evidence",
+   "priority": "P1",
+   "baseline": {
+    "verified": 2,
+    "direct": 0
+   },
+   "acceptance": "Raise C12-R2 from 2 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 0 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
+   "status": "pending",
+   "evidence": [],
+   "blockers": []
+  },
+  {
+   "id": "RP-084",
+   "title": "Evidence C12-R3: Because after an uncertain failure the caller cannot know whether a remote call executed, ",
+   "kind": "evidence",
+   "priority": "P1",
+   "baseline": {
+    "verified": 3,
+    "direct": 0
+   },
+   "acceptance": "Raise C12-R3 from 3 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 0 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
+   "status": "pending",
+   "evidence": [],
+   "blockers": []
+  },
+  {
+   "id": "RP-085",
+   "title": "Evidence C12-R4: Because interrupted or bounded computations return partial results whose quality must be r",
+   "kind": "evidence",
+   "priority": "P1",
+   "baseline": {
+    "verified": 2,
+    "direct": 0
+   },
+   "acceptance": "Raise C12-R4 from 2 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 0 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
+   "status": "pending",
+   "evidence": [],
+   "blockers": []
+  },
+  {
+   "id": "RP-086",
+   "title": "Evidence C13-R1: same",
+   "kind": "evidence",
+   "priority": "P1",
+   "baseline": {
+    "verified": 2,
+    "direct": 2
+   },
+   "acceptance": "Raise C13-R1 from 2 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 2 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
+   "status": "pending",
+   "evidence": [],
+   "blockers": []
+  },
+  {
+   "id": "RP-087",
+   "title": "Evidence C13-R2: Because metric distributions differ markedly across genres and corpora, so a value is only",
+   "kind": "evidence",
+   "priority": "P1",
+   "baseline": {
+    "verified": 2,
+    "direct": 2
+   },
+   "acceptance": "Raise C13-R2 from 2 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 2 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
+   "status": "pending",
+   "evidence": [],
+   "blockers": []
+  },
+  {
+   "id": "RP-088",
+   "title": "Evidence C13-R3: Because optimizing hard against a proxy can raise the proxy while lowering the target (sho",
+   "kind": "evidence",
+   "priority": "P1",
+   "baseline": {
+    "verified": 2,
+    "direct": 1
+   },
+   "acceptance": "Raise C13-R3 from 2 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 1 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
+   "status": "pending",
+   "evidence": [],
+   "blockers": []
+  },
+  {
+   "id": "RP-089",
+   "title": "Evidence C13-R4: same",
+   "kind": "evidence",
+   "priority": "P1",
+   "baseline": {
+    "verified": 2,
+    "direct": 0
+   },
+   "acceptance": "Raise C13-R4 from 2 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 0 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
+   "status": "pending",
+   "evidence": [],
+   "blockers": []
+  },
+  {
+   "id": "RP-090",
+   "title": "Evidence C14-R1: Because musically relevant objectives can conflict (shown for constructed harmonization ob",
+   "kind": "evidence",
+   "priority": "P1",
+   "baseline": {
+    "verified": 2,
+    "direct": 0
+   },
+   "acceptance": "Raise C14-R1 from 2 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 0 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
+   "status": "pending",
+   "evidence": [],
+   "blockers": []
+  },
+  {
+   "id": "RP-091",
+   "title": "Evidence C14-R2: Because nondominated selection returns a set of tradeoff alternatives, whereas a weighted-",
+   "kind": "evidence",
+   "priority": "P2",
+   "baseline": {
+    "verified": 3,
+    "direct": 1
+   },
+   "acceptance": "Raise C14-R2 from 3 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 1 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
+   "status": "pending",
+   "evidence": [],
+   "blockers": []
+  },
+  {
+   "id": "RP-092",
+   "title": "Evidence C14-R3: Because keeping one elite per region of a behaviour/feature space returns diverse alternat",
+   "kind": "evidence",
+   "priority": "P1",
+   "baseline": {
+    "verified": 2,
+    "direct": 0
+   },
+   "acceptance": "Raise C14-R3 from 2 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 0 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
+   "status": "pending",
+   "evidence": [],
+   "blockers": []
+  },
+  {
+   "id": "RP-093",
+   "title": "Evidence C14-R4: same",
+   "kind": "evidence",
+   "priority": "P1",
+   "baseline": {
+    "verified": 2,
+    "direct": 0
+   },
+   "acceptance": "Raise C14-R4 from 2 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 0 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
+   "status": "pending",
+   "evidence": [],
+   "blockers": []
+  },
+  {
+   "id": "RP-094",
+   "title": "Evidence C15-R1: same",
+   "kind": "evidence",
+   "priority": "P2",
+   "baseline": {
+    "verified": 3,
+    "direct": 2
+   },
+   "acceptance": "Raise C15-R1 from 3 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 2 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
+   "status": "pending",
+   "evidence": [],
+   "blockers": []
+  },
+  {
+   "id": "RP-095",
+   "title": "Evidence C15-R2: Because explicit motif/theme conditioning and development operations produce recurrence of",
+   "kind": "evidence",
+   "priority": "P2",
+   "baseline": {
+    "verified": 3,
+    "direct": 3
+   },
+   "acceptance": "Raise C15-R2 from 3 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 3 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
+   "status": "pending",
+   "evidence": [],
+   "blockers": []
+  },
+  {
+   "id": "RP-096",
+   "title": "Evidence C15-R3: Because repetition/variation structure at phrase and section level is a measurable propert",
+   "kind": "evidence",
+   "priority": "P2",
+   "baseline": {
+    "verified": 3,
+    "direct": 3
+   },
+   "acceptance": "Raise C15-R3 from 3 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 3 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
+   "status": "pending",
+   "evidence": [],
+   "blockers": []
+  },
+  {
+   "id": "RP-097",
+   "title": "Evidence C15-R4: Because explicit per-part pitch ranges are an enforceable constraint, and pitch separation",
+   "kind": "evidence",
+   "priority": "P2",
+   "baseline": {
+    "verified": 3,
+    "direct": 1
+   },
+   "acceptance": "Raise C15-R4 from 3 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 1 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
+   "status": "pending",
+   "evidence": [],
+   "blockers": []
+  },
+  {
+   "id": "RP-098",
+   "title": "Evidence C16-R1: same",
+   "kind": "evidence",
+   "priority": "P1",
+   "baseline": {
+    "verified": 2,
+    "direct": 2
+   },
+   "acceptance": "Raise C16-R1 from 2 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 2 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
+   "status": "pending",
+   "evidence": [],
+   "blockers": []
+  },
+  {
+   "id": "RP-099",
+   "title": "Evidence C16-R2: Because, in learned generators, conditioning one part on other parts or on shared context ",
+   "kind": "evidence",
+   "priority": "P1",
+   "baseline": {
+    "verified": 2,
+    "direct": 0
+   },
+   "acceptance": "Raise C16-R2 from 2 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 0 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
+   "status": "pending",
+   "evidence": [],
+   "blockers": []
+  },
+  {
+   "id": "RP-100",
+   "title": "Evidence C16-R3: same",
+   "kind": "evidence",
+   "priority": "P2",
+   "baseline": {
+    "verified": 3,
+    "direct": 2
+   },
+   "acceptance": "Raise C16-R3 from 3 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 2 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
+   "status": "pending",
+   "evidence": [],
+   "blockers": []
+  },
+  {
+   "id": "RP-101",
+   "title": "Evidence C16-R4: same",
+   "kind": "evidence",
+   "priority": "P2",
+   "baseline": {
+    "verified": 3,
+    "direct": 1
+   },
+   "acceptance": "Raise C16-R4 from 3 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 1 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
+   "status": "pending",
+   "evidence": [],
+   "blockers": []
+  },
+  {
+   "id": "RP-102",
+   "title": "Evidence C17-R1: Because models that generate locally lose long-range repetition and drift from earlier mat",
+   "kind": "evidence",
+   "priority": "P1",
+   "baseline": {
+    "verified": 3,
+    "direct": 0
+   },
+   "acceptance": "Raise C17-R1 from 3 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 0 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
+   "status": "pending",
+   "evidence": [],
+   "blockers": []
+  },
+  {
+   "id": "RP-103",
+   "title": "Evidence C17-R2: Because repeated material makes up most of a popular song and more repeated, representativ",
+   "kind": "evidence",
+   "priority": "P1",
+   "baseline": {
+    "verified": 2,
+    "direct": 1
+   },
+   "acceptance": "Raise C17-R2 from 2 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 1 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
+   "status": "pending",
+   "evidence": [],
+   "blockers": []
+  },
+  {
+   "id": "RP-104",
+   "title": "Evidence C17-R3: Because section seams can be generated conditioned on both neighbouring sections and teste",
+   "kind": "evidence",
+   "priority": "P1",
+   "baseline": {
+    "verified": 2,
+    "direct": 0
+   },
+   "acceptance": "Raise C17-R3 from 2 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 0 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
+   "status": "pending",
+   "evidence": [],
+   "blockers": []
+  },
+  {
+   "id": "RP-105",
+   "title": "Evidence C17-R4: Because tonal-tension contours can be targeted while rhythm and length are held fixed by a",
+   "kind": "evidence",
+   "priority": "P1",
+   "baseline": {
+    "verified": 2,
+    "direct": 1
+   },
+   "acceptance": "Raise C17-R4 from 2 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 1 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
+   "status": "pending",
+   "evidence": [],
+   "blockers": []
+  },
+  {
+   "id": "RP-106",
+   "title": "Evidence C18-R1: Because a shared sound palette shows up as measurable within-collection timbral consistenc",
+   "kind": "evidence",
+   "priority": "P1",
+   "baseline": {
+    "verified": 2,
+    "direct": 0
+   },
+   "acceptance": "Raise C18-R1 from 2 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 0 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
+   "status": "pending",
+   "evidence": [],
+   "blockers": []
+  },
+  {
+   "id": "RP-107",
+   "title": "Evidence C18-R2: Because transformed motif recurrence across separate pieces is a recognised musical link (",
+   "kind": "evidence",
+   "priority": "P2",
+   "baseline": {
+    "verified": 3,
+    "direct": 1
+   },
+   "acceptance": "Raise C18-R2 from 3 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 1 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
+   "status": "pending",
+   "evidence": [],
+   "blockers": []
+  },
+  {
+   "id": "RP-108",
+   "title": "Evidence C18-R3: Because track order shows measurable position regularities (and, in one playlist study, tr",
+   "kind": "evidence",
+   "priority": "P2",
+   "baseline": {
+    "verified": 3,
+    "direct": 1
+   },
+   "acceptance": "Raise C18-R3 from 3 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 1 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
+   "status": "pending",
+   "evidence": [],
+   "blockers": []
+  },
+  {
+   "id": "RP-109",
+   "title": "Evidence C18-R4: same",
+   "kind": "evidence",
+   "priority": "P1",
+   "baseline": {
+    "verified": 2,
+    "direct": 2
+   },
+   "acceptance": "Raise C18-R4 from 2 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 2 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
+   "status": "pending",
+   "evidence": [],
+   "blockers": []
+  },
+  {
+   "id": "RP-110",
+   "title": "Evidence C19-R1: same",
+   "kind": "evidence",
+   "priority": "P1",
+   "baseline": {
+    "verified": 2,
+    "direct": 0
+   },
+   "acceptance": "Raise C19-R1 from 2 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 0 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
+   "status": "pending",
+   "evidence": [],
+   "blockers": []
+  },
+  {
+   "id": "RP-111",
+   "title": "Evidence C19-R2: same",
+   "kind": "evidence",
+   "priority": "P2",
+   "baseline": {
+    "verified": 3,
+    "direct": 3
+   },
+   "acceptance": "Raise C19-R2 from 3 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 3 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
+   "status": "pending",
+   "evidence": [],
+   "blockers": []
+  },
+  {
+   "id": "RP-112",
+   "title": "Evidence C19-R3: same",
+   "kind": "evidence",
+   "priority": "P1",
+   "baseline": {
+    "verified": 2,
+    "direct": 0
+   },
+   "acceptance": "Raise C19-R3 from 2 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 0 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
+   "status": "pending",
+   "evidence": [],
+   "blockers": []
+  },
+  {
+   "id": "RP-113",
+   "title": "Evidence C19-R4: same",
+   "kind": "evidence",
+   "priority": "P1",
+   "baseline": {
+    "verified": 2,
+    "direct": 1
+   },
+   "acceptance": "Raise C19-R4 from 2 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 1 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
+   "status": "pending",
+   "evidence": [],
+   "blockers": []
+  },
+  {
+   "id": "RP-114",
+   "title": "Evidence C20-R1: Because missing, undeclared or unpinned dependencies and environment drift are measured le",
+   "kind": "evidence",
+   "priority": "P2",
+   "baseline": {
+    "verified": 3,
+    "direct": 3
+   },
+   "acceptance": "Raise C20-R1 from 3 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 3 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
+   "status": "pending",
+   "evidence": [],
+   "blockers": []
+  },
+  {
+   "id": "RP-115",
+   "title": "Evidence C20-R2: Because holding a shared, openly implemented data and evaluation interface fixed while swa",
+   "kind": "evidence",
+   "priority": "P1",
+   "baseline": {
+    "verified": 2,
+    "direct": 2
+   },
+   "acceptance": "Raise C20-R2 from 2 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 2 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
+   "status": "pending",
+   "evidence": [],
+   "blockers": []
+  },
+  {
+   "id": "RP-116",
+   "title": "Evidence C20-R3: same",
+   "kind": "evidence",
+   "priority": "P2",
+   "baseline": {
+    "verified": 3,
+    "direct": 3
+   },
+   "acceptance": "Raise C20-R3 from 3 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 3 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
+   "status": "pending",
+   "evidence": [],
+   "blockers": []
+  },
+  {
+   "id": "RP-117",
+   "title": "Evidence C20-R4: Because available code, documented settings and recorded derivation trails let reviewers a",
+   "kind": "evidence",
+   "priority": "P1",
+   "baseline": {
+    "verified": 2,
+    "direct": 1
+   },
+   "acceptance": "Raise C20-R4 from 2 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 1 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
+   "status": "pending",
+   "evidence": [],
+   "blockers": []
+  },
+  {
+   "id": "RP-118",
+   "title": "Argument C01: A structured planning and deterministic compilation pipeline can improve constraint adhere",
+   "kind": "argument",
+   "priority": "P1",
+   "acceptance": "After the C01 evidence tasks: write the claim's argument in argument-map.md - claim as finally worded, warrant (why the four reasons together entail it), scope qualifiers, the strongest counterargument from counterarguments.md with rebuttal or concession, the experiment results (X1-X7) that bear on it, and its links to other claims (which claims it supports or depends on) in the combined thesis. Independent adversarial check of the node; manuscript sentences updated to match.",
+   "status": "pending",
+   "evidence": [],
+   "blockers": []
+  },
+  {
+   "id": "RP-119",
+   "title": "Argument C02: Hierarchical musical plans can improve explicit long-form structural control.",
+   "kind": "argument",
+   "priority": "P1",
+   "acceptance": "After the C02 evidence tasks: write the claim's argument in argument-map.md - claim as finally worded, warrant (why the four reasons together entail it), scope qualifiers, the strongest counterargument from counterarguments.md with rebuttal or concession, the experiment results (X1-X7) that bear on it, and its links to other claims (which claims it supports or depends on) in the combined thesis. Independent adversarial check of the node; manuscript sentences updated to match.",
+   "status": "pending",
+   "evidence": [],
+   "blockers": []
+  },
+  {
+   "id": "RP-120",
+   "title": "Argument C03: Procedural generators complement general-purpose LLMs without requiring specialized model ",
+   "kind": "argument",
+   "priority": "P1",
+   "acceptance": "After the C03 evidence tasks: write the claim's argument in argument-map.md - claim as finally worded, warrant (why the four reasons together entail it), scope qualifiers, the strongest counterargument from counterarguments.md with rebuttal or concession, the experiment results (X1-X7) that bear on it, and its links to other claims (which claims it supports or depends on) in the combined thesis. Independent adversarial check of the node; manuscript sentences updated to match.",
+   "status": "pending",
+   "evidence": [],
+   "blockers": []
+  },
+  {
+   "id": "RP-121",
+   "title": "Argument C04: Specialized agents may improve multitrack coordination under matched inference budgets.",
+   "kind": "argument",
+   "priority": "P1",
+   "acceptance": "After the C04 evidence tasks: write the claim's argument in argument-map.md - claim as finally worded, warrant (why the four reasons together entail it), scope qualifiers, the strongest counterargument from counterarguments.md with rebuttal or concession, the experiment results (X1-X7) that bear on it, and its links to other claims (which claims it supports or depends on) in the combined thesis. Independent adversarial check of the node; manuscript sentences updated to match.",
+   "status": "pending",
+   "evidence": [],
+   "blockers": []
+  },
+  {
+   "id": "RP-122",
+   "title": "Argument C05: Executable musical tools can reduce unsupported revision diagnoses.",
+   "kind": "argument",
+   "priority": "P1",
+   "acceptance": "After the C05 evidence tasks: write the claim's argument in argument-map.md - claim as finally worded, warrant (why the four reasons together entail it), scope qualifiers, the strongest counterargument from counterarguments.md with rebuttal or concession, the experiment results (X1-X7) that bear on it, and its links to other claims (which claims it supports or depends on) in the combined thesis. Independent adversarial check of the node; manuscript sentences updated to match.",
+   "status": "pending",
+   "evidence": [],
+   "blockers": []
+  },
+  {
+   "id": "RP-123",
+   "title": "Argument C06: Bounded critique and revision can improve specified constraints without necessarily improv",
+   "kind": "argument",
+   "priority": "P1",
+   "acceptance": "After the C06 evidence tasks: write the claim's argument in argument-map.md - claim as finally worded, warrant (why the four reasons together entail it), scope qualifiers, the strongest counterargument from counterarguments.md with rebuttal or concession, the experiment results (X1-X7) that bear on it, and its links to other claims (which claims it supports or depends on) in the combined thesis. Independent adversarial check of the node; manuscript sentences updated to match.",
+   "status": "pending",
+   "evidence": [],
+   "blockers": []
+  },
+  {
+   "id": "RP-124",
+   "title": "Argument C07: Revision-aware edit contracts can preserve accepted composition state under conflicting pr",
+   "kind": "argument",
+   "priority": "P1",
+   "acceptance": "After the C07 evidence tasks: write the claim's argument in argument-map.md - claim as finally worded, warrant (why the four reasons together entail it), scope qualifiers, the strongest counterargument from counterarguments.md with rebuttal or concession, the experiment results (X1-X7) that bear on it, and its links to other claims (which claims it supports or depends on) in the combined thesis. Independent adversarial check of the node; manuscript sentences updated to match.",
+   "status": "pending",
+   "evidence": [],
+   "blockers": []
+  },
+  {
+   "id": "RP-125",
+   "title": "Argument C08: Editable symbolic outputs can support deterministic roundtrip and cross-tool inspection.",
+   "kind": "argument",
+   "priority": "P1",
+   "acceptance": "After the C08 evidence tasks: write the claim's argument in argument-map.md - claim as finally worded, warrant (why the four reasons together entail it), scope qualifiers, the strongest counterargument from counterarguments.md with rebuttal or concession, the experiment results (X1-X7) that bear on it, and its links to other claims (which claims it supports or depends on) in the combined thesis. Independent adversarial check of the node; manuscript sentences updated to match.",
+   "status": "pending",
+   "evidence": [],
+   "blockers": []
+  },
+  {
+   "id": "RP-126",
+   "title": "Argument C09: Versioned workspace persistence can improve computational recoverability and provenance.",
+   "kind": "argument",
+   "priority": "P1",
+   "acceptance": "After the C09 evidence tasks: write the claim's argument in argument-map.md - claim as finally worded, warrant (why the four reasons together entail it), scope qualifiers, the strongest counterargument from counterarguments.md with rebuttal or concession, the experiment results (X1-X7) that bear on it, and its links to other claims (which claims it supports or depends on) in the combined thesis. Independent adversarial check of the node; manuscript sentences updated to match.",
+   "status": "pending",
+   "evidence": [],
+   "blockers": []
+  },
+  {
+   "id": "RP-127",
+   "title": "Argument C10: Explicit offline and remote execution boundaries can reduce unnecessary network disclosure",
+   "kind": "argument",
+   "priority": "P1",
+   "acceptance": "After the C10 evidence tasks: write the claim's argument in argument-map.md - claim as finally worded, warrant (why the four reasons together entail it), scope qualifiers, the strongest counterargument from counterarguments.md with rebuttal or concession, the experiment results (X1-X7) that bear on it, and its links to other claims (which claims it supports or depends on) in the combined thesis. Independent adversarial check of the node; manuscript sentences updated to match.",
+   "status": "pending",
+   "evidence": [],
+   "blockers": []
+  },
+  {
+   "id": "RP-128",
+   "title": "Argument C11: A provider-neutral layer enables scoped local-versus-remote comparison.",
+   "kind": "argument",
+   "priority": "P1",
+   "acceptance": "After the C11 evidence tasks: write the claim's argument in argument-map.md - claim as finally worded, warrant (why the four reasons together entail it), scope qualifiers, the strongest counterargument from counterarguments.md with rebuttal or concession, the experiment results (X1-X7) that bear on it, and its links to other claims (which claims it supports or depends on) in the combined thesis. Independent adversarial check of the node; manuscript sentences updated to match.",
+   "status": "pending",
+   "evidence": [],
+   "blockers": []
+  },
+  {
+   "id": "RP-129",
+   "title": "Argument C12: Budget reservation and bounded calls can improve operational predictability.",
+   "kind": "argument",
+   "priority": "P1",
+   "acceptance": "After the C12 evidence tasks: write the claim's argument in argument-map.md - claim as finally worded, warrant (why the four reasons together entail it), scope qualifiers, the strongest counterargument from counterarguments.md with rebuttal or concession, the experiment results (X1-X7) that bear on it, and its links to other claims (which claims it supports or depends on) in the combined thesis. Independent adversarial check of the node; manuscript sentences updated to match.",
+   "status": "pending",
+   "evidence": [],
+   "blockers": []
+  },
+  {
+   "id": "RP-130",
+   "title": "Argument C13: Symbolic metrics are diagnostics rather than universal musical-quality measures.",
+   "kind": "argument",
+   "priority": "P1",
+   "acceptance": "After the C13 evidence tasks: write the claim's argument in argument-map.md - claim as finally worded, warrant (why the four reasons together entail it), scope qualifiers, the strongest counterargument from counterarguments.md with rebuttal or concession, the experiment results (X1-X7) that bear on it, and its links to other claims (which claims it supports or depends on) in the combined thesis. Independent adversarial check of the node; manuscript sentences updated to match.",
+   "status": "pending",
+   "evidence": [],
+   "blockers": []
+  },
+  {
+   "id": "RP-131",
+   "title": "Argument C14: Pareto search can retain distinct tradeoffs better than an unqualified single score.",
+   "kind": "argument",
+   "priority": "P1",
+   "acceptance": "After the C14 evidence tasks: write the claim's argument in argument-map.md - claim as finally worded, warrant (why the four reasons together entail it), scope qualifiers, the strongest counterargument from counterarguments.md with rebuttal or concession, the experiment results (X1-X7) that bear on it, and its links to other claims (which claims it supports or depends on) in the combined thesis. Independent adversarial check of the node; manuscript sentences updated to match.",
+   "status": "pending",
+   "evidence": [],
+   "blockers": []
+  },
+  {
+   "id": "RP-132",
+   "title": "Argument C15: Explicit harmonic context and motifs can improve defined melody-structure measures.",
+   "kind": "argument",
+   "priority": "P1",
+   "acceptance": "After the C15 evidence tasks: write the claim's argument in argument-map.md - claim as finally worded, warrant (why the four reasons together entail it), scope qualifiers, the strongest counterargument from counterarguments.md with rebuttal or concession, the experiment results (X1-X7) that bear on it, and its links to other claims (which claims it supports or depends on) in the combined thesis. Independent adversarial check of the node; manuscript sentences updated to match.",
+   "status": "pending",
+   "evidence": [],
+   "blockers": []
+  },
+  {
+   "id": "RP-133",
+   "title": "Argument C16: Explicit rhythmic and expressive parameters can improve control of measurable performance ",
+   "kind": "argument",
+   "priority": "P1",
+   "acceptance": "After the C16 evidence tasks: write the claim's argument in argument-map.md - claim as finally worded, warrant (why the four reasons together entail it), scope qualifiers, the strongest counterargument from counterarguments.md with rebuttal or concession, the experiment results (X1-X7) that bear on it, and its links to other claims (which claims it supports or depends on) in the combined thesis. Independent adversarial check of the node; manuscript sentences updated to match.",
+   "status": "pending",
+   "evidence": [],
+   "blockers": []
+  },
+  {
+   "id": "RP-134",
+   "title": "Argument C17: Section-level plans can improve measurable full-song brief adherence.",
+   "kind": "argument",
+   "priority": "P1",
+   "acceptance": "After the C17 evidence tasks: write the claim's argument in argument-map.md - claim as finally worded, warrant (why the four reasons together entail it), scope qualifiers, the strongest counterargument from counterarguments.md with rebuttal or concession, the experiment results (X1-X7) that bear on it, and its links to other claims (which claims it supports or depends on) in the combined thesis. Independent adversarial check of the node; manuscript sentences updated to match.",
+   "status": "pending",
+   "evidence": [],
+   "blockers": []
+  },
+  {
+   "id": "RP-135",
+   "title": "Argument C18: A shared album plan can coordinate measurable cross-track constraints while retaining dive",
+   "kind": "argument",
+   "priority": "P1",
+   "acceptance": "After the C18 evidence tasks: write the claim's argument in argument-map.md - claim as finally worded, warrant (why the four reasons together entail it), scope qualifiers, the strongest counterargument from counterarguments.md with rebuttal or concession, the experiment results (X1-X7) that bear on it, and its links to other claims (which claims it supports or depends on) in the combined thesis. Independent adversarial check of the node; manuscript sentences updated to match.",
+   "status": "pending",
+   "evidence": [],
+   "blockers": []
+  },
+  {
+   "id": "RP-136",
+   "title": "Argument C19: Provenance and similarity screening support auditable overlap-risk assessment, not proof o",
+   "kind": "argument",
+   "priority": "P1",
+   "acceptance": "After the C19 evidence tasks: write the claim's argument in argument-map.md - claim as finally worded, warrant (why the four reasons together entail it), scope qualifiers, the strongest counterargument from counterarguments.md with rebuttal or concession, the experiment results (X1-X7) that bear on it, and its links to other claims (which claims it supports or depends on) in the combined thesis. Independent adversarial check of the node; manuscript sentences updated to match.",
+   "status": "pending",
+   "evidence": [],
+   "blockers": []
+  },
+  {
+   "id": "RP-137",
+   "title": "Argument C20: An openly documented hybrid platform can serve as a reproducible computational research in",
+   "kind": "argument",
+   "priority": "P1",
+   "acceptance": "After the C20 evidence tasks: write the claim's argument in argument-map.md - claim as finally worded, warrant (why the four reasons together entail it), scope qualifiers, the strongest counterargument from counterarguments.md with rebuttal or concession, the experiment results (X1-X7) that bear on it, and its links to other claims (which claims it supports or depends on) in the combined thesis. Independent adversarial check of the node; manuscript sentences updated to match.",
+   "status": "pending",
+   "evidence": [],
+   "blockers": []
   }
  ],
- "baseline_note": "Pinned 2026-12-03 at origin/main 6e97dd06 (previous value aa2f8a9c did not match docs/research.md, which names 00e82f9b; changes since 00e82f9b are listed in baseline.md)."
+ "baseline_note": "Pinned 2026-12-03 at origin/main 6e97dd06 (previous value aa2f8a9c did not match docs/research.md, which names 00e82f9b; changes since 00e82f9b are listed in baseline.md).",
+ "history": [
+  "2026-12-03: owner asked for 100 new research features: more open-access PDF evidence per reason and a combined argument across the 20 claims."
+ ]
 }
