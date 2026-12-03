@@ -50,6 +50,13 @@ Resolved autonomously with documented defaults (no owner questions asked):
 - Q: What does the round-2 SPP fix change? → A: Only the argument note wording ("without extra agents or calls"; SPP
   uses longer generations); the SPP link fields stay as reviewed.
 
+### Session 2026-12-03 (lead decisions at "proceed")
+
+- Q: Which definition of "direct" applies to C04? → A: Lead decision: the round-2 review labels win; for C04-C06 "direct" means the mechanism tested in LLM agents or applications (not only music). Existing labels are kept, not relabelled. Every merged link also gets `"music_domain": true/false`, and the argument note states the music-domain gap.
+- Q: Do the unchecked reviewer checklists block implement? → A: No. Lead decision: they stay open for the independent reviewer and are waived as an implement gate.
+- Q: Where is the PDF cache? → A: `docs/pdf/`; `out/paper-cache` is only a legacy fallback.
+- Q: What form does `no_direct_search` take? → A: A one-line string; the full query trail goes in `lit/search-log-C04.jsonl`, tagged with the RP id.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The reason's evidence is complete and verified (Priority: P1)
@@ -112,7 +119,7 @@ conceded.
 ### Functional Requirements
 
 - **FR-001**: C04-R1 MUST end with at least 3 verified full-text links (currently 4 counted); 3 is a target, not a cap.
-- **FR-002**: C04-R1 MUST keep at least 1 direct link (mechanism tested on symbolic music or LLM music generation)
+- **FR-002**: C04-R1 MUST keep at least 1 direct link (lead decision: mechanism tested in LLM agents or applications; round-2 review labels win; `music_domain` recorded separately)
   where one exists; if none exists after merging, a `no_direct_search` trail of at least 6 queries over 2 or more
   sources MUST be recorded.
 - **FR-003**: Every scout candidate for C04-R1 (scout-hci, scout-llm, and scout-contra entries bearing on R1) MUST be
@@ -158,5 +165,5 @@ conceded.
 - The lead's "proceed" message gates implementation; another agent is editing `lit/C04.json` in Phase A.
 - Scout candidates are unreviewed leads, not evidence, until the worker verifies them and the lead re-reviews them.
 - Human co-creation studies (AI Song Contest, Novice-AI Music Co-Creation) test partitioning of music work by people
-  using models; whether they count as "direct" follows the umbrella definition and is decided at verification.
+  using models; whether they count as "direct" follows the round-2 rule (mechanism tested in LLM agents or applications); music studies get `music_domain: true`.
 - `tools/integrate.py` is rerun by the lead, not by this feature.

@@ -46,6 +46,13 @@ Resolved autonomously with documented defaults (no owner questions asked):
 - Q: Should Olausson et al. stay labelled "direct" although it tests code, not music? → A: Unchanged in this feature
   (counted links keep reviewed labels unless flagged); the mismatch with the umbrella definition is reported to the lead.
 
+### Session 2026-12-03 (lead decisions at "proceed")
+
+- Q: Which definition of "direct" applies to C04? → A: Lead decision: the round-2 review labels win; for C04-C06 "direct" means the mechanism tested in LLM agents or applications (not only music). Existing labels are kept, not relabelled. Every merged link also gets `"music_domain": true/false`, and the argument note states the music-domain gap.
+- Q: Do the unchecked reviewer checklists block implement? → A: No. Lead decision: they stay open for the independent reviewer and are waived as an implement gate.
+- Q: Where is the PDF cache? → A: `docs/pdf/`; `out/paper-cache` is only a legacy fallback.
+- Q: What form does `no_direct_search` take? → A: A one-line string; the full query trail goes in `lit/search-log-C04.jsonl`, tagged with the RP id.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Candidates are verified and sorted by bearing (Priority: P2)
@@ -123,7 +130,7 @@ a music critic study is stated.
 ### Measurable Outcomes
 
 - **SC-001**: 3 of 3 C04-R3 scout candidates end as merged link, merged contrary or logged drop.
-- **SC-002**: C04-R3 keeps at least 3 verified links and 1 direct link.
+- **SC-002**: C04-R3 keeps at least 3 verified links and 1 direct link under the round-2 rule (mechanism tested in LLM agents or applications; Olausson keeps its label), and the note states the music-domain gap.
 - **SC-003**: 0 merged entries lack identity, locator, sha256 or source URL.
 - **SC-004**: The note has at most 4 sentences and names the strongest contrary result.
 - **SC-005**: 0 writes outside the allowed files.

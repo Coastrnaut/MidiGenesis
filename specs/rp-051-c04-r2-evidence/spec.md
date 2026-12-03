@@ -47,6 +47,13 @@ Resolved autonomously with documented defaults (no owner questions asked):
 - Q: How is a gain bought with many more calls (MapCoder) recorded? → A: Merged as support for the mechanism, with the
   call count in `limitations` and conceded in the note; it is never presented as budget-matched.
 
+### Session 2026-12-03 (lead decisions at "proceed")
+
+- Q: Which definition of "direct" applies to C04? → A: Lead decision: the round-2 review labels win; for C04-C06 "direct" means the mechanism tested in LLM agents or applications (not only music). Existing labels are kept, not relabelled. Every merged link also gets `"music_domain": true/false`, and the argument note states the music-domain gap.
+- Q: Do the unchecked reviewer checklists block implement? → A: No. Lead decision: they stay open for the independent reviewer and are waived as an implement gate.
+- Q: Where is the PDF cache? → A: `docs/pdf/`; `out/paper-cache` is only a legacy fallback.
+- Q: What form does `no_direct_search` take? → A: A one-line string; the full query trail goes in `lit/search-log-C04.jsonl`, tagged with the RP id.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The reason's evidence is complete and verified (Priority: P1)
