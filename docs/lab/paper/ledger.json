@@ -2205,7 +2205,7 @@
      "claim-evidence-matrix.csv",
      "lit/C17.json"
     ],
-    "speckit": "re-reviewed; applying fixes"
+    "speckit": "review fixes applied; answering red team RP-154"
    },
    "spec": "specs/rp-102-c17-r1-evidence"
   },
@@ -2233,7 +2233,7 @@
      "claim-evidence-matrix.csv",
      "lit/C17.json"
     ],
-    "speckit": "re-reviewed; applying fixes"
+    "speckit": "review fixes applied; answering red team RP-154"
    },
    "spec": "specs/rp-103-c17-r2-evidence"
   },
@@ -2261,7 +2261,7 @@
      "claim-evidence-matrix.csv",
      "lit/C17.json"
     ],
-    "speckit": "re-reviewed; applying fixes"
+    "speckit": "review fixes applied; answering red team RP-154"
    },
    "spec": "specs/rp-104-c17-r3-evidence"
   },
@@ -2289,7 +2289,7 @@
      "claim-evidence-matrix.csv",
      "lit/C17.json"
     ],
-    "speckit": "re-reviewed; applying fixes"
+    "speckit": "review fixes applied; answering red team RP-154"
    },
    "spec": "specs/rp-105-c17-r4-evidence"
   },
@@ -2898,7 +2898,7 @@
    ],
    "spec": "specs/rp-134-c17-argument",
    "progress": {
-    "speckit": "re-reviewed; applying fixes"
+    "speckit": "review fixes applied; answering red team RP-154"
    }
   },
   {
@@ -3652,6 +3652,10 @@
   {
    "date": "2026-12-03",
    "event": "RP-143: done - findings answered in C06 (redteam_response)"
+  },
+  {
+   "date": "2026-12-03",
+   "event": "RP-102,RP-103,RP-104,RP-105,RP-134: in_progress - review fixes applied; answering red team RP-154"
   }
  ]
 }
