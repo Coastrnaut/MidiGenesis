@@ -97,6 +97,8 @@ void reportUnrealized(const Document& doc, std::vector<Diagnostic>& ds) {
             const auto& o = t.overrides[k];
             const std::string op = p + "/overrides/" + std::to_string(k);
             if (o.variation) note(ds, code, "track " + t.name + " in " + o.section + ": VARIATION is not realized", op + "/variation", t.loc);
+            if (o.theme && o.engine)  // MG-617: same rule as a track THEME with an ENGINE
+                note(ds, code, "track " + t.name + " in " + o.section + ": THEME is ignored because the IN block has an ENGINE", op + "/theme", t.loc);
         }
     }
     for (std::size_t i = 0; i < doc.themes.size(); ++i)
@@ -116,8 +118,19 @@ void reportUnrealized(const Document& doc, std::vector<Diagnostic>& ds) {
             note(ds, code, "harmony " + h.name + ": modulations resolve the chords but write no score key changes", idx("harmonies", i) + "/modulations", h.loc);
     }
     for (std::size_t i = 0; i < doc.phrases.size(); ++i)
-        if (std::none_of(doc.tracks.begin(), doc.tracks.end(), [&](const TrackStmt& t) { return !t.engine && t.theme && *t.theme == doc.phrases[i].name; }))  // MG-164
+        if (std::none_of(doc.tracks.begin(), doc.tracks.end(), [&](const TrackStmt& t) {  // MG-164; MG-617: or an IN block plays it
+                return (!t.engine && t.theme && *t.theme == doc.phrases[i].name) ||
+                       std::any_of(t.overrides.begin(), t.overrides.end(), [&](const SectionOverride& o) { return !o.engine && o.theme && *o.theme == doc.phrases[i].name; });
+            }))
         note(ds, code, "phrase " + doc.phrases[i].name + " is not placed on any track", idx("phrases", i), doc.phrases[i].loc);
+}
+
+// MG-617: AST path (below the track) of the THEME a section plays: "/overrides/k/theme" when the section's IN block sets
+// THEME, else "/theme".
+std::string overrideThemePath(const TrackStmt& t, const std::string& section) {
+    for (std::size_t k = 0; k < t.overrides.size(); ++k)
+        if (t.overrides[k].section == section && t.overrides[k].theme) return "/overrides/" + std::to_string(k) + "/theme";
+    return "/theme";
 }
 
 struct Cell {
@@ -271,7 +284,7 @@ CompileResult compileImpl(const Document& doc, const CompileOptions& options) {
         const TrackStmt& ts = doc.tracks[cell.track];
         const std::string tpath = idx("tracks", cell.track);
         if (!cell.engine.empty()) hasMaterial[cell.track] = true;
-        else if (ts.theme) hasMaterial[cell.track] = true;
+        else if (!cell.theme.empty()) hasMaterial[cell.track] = true;
         if (cell.muted) continue;
         Cell out1;
         out1.track = cell.track;
@@ -313,20 +326,23 @@ CompileResult compileImpl(const Document& doc, const CompileOptions& options) {
                 out1.notes.push_back(n);
             }
             if (cell.density) thinByDensity(out1.notes, *cell.density);  // MG-164: arrangement density of this cell
-        } else if (ts.theme) {
-            // A theme, or (MG-164) a phrase: both resolve to exact motif notes and are tiled the same way.
+        } else if (!cell.theme.empty()) {
+            // A theme, or (MG-164) a phrase: both resolve to exact motif notes and are tiled the same way. MG-617: the cell's
+            // theme is the section override's THEME, else the track's THEME.
+            const std::string& theme = cell.theme;
+            const std::string themePath = tpath + overrideThemePath(ts, sec.name);
             const std::vector<MotifNote>* material = nullptr;
             const char* kind = "theme";
             const std::string* identity = nullptr;
-            if (auto m = motifs.motifs.find(*ts.theme); m != motifs.motifs.end()) {
+            if (auto m = motifs.motifs.find(theme); m != motifs.motifs.end()) {
                 material = &m->second.notes;
                 identity = &m->second.identity;
-                out1.origin = "theme:" + *ts.theme;
-            } else if (auto ph = motifs.phrases.find(*ts.theme); ph != motifs.phrases.end()) {
+                out1.origin = "theme:" + theme;
+            } else if (auto ph = motifs.phrases.find(theme); ph != motifs.phrases.end()) {
                 material = &ph->second.notes;
                 identity = &ph->second.identity;
                 kind = "phrase";
-                out1.origin = "phrase:" + *ts.theme;
+                out1.origin = "phrase:" + theme;
             }
             if (!material) continue;  // unresolvable themes and phrases are reported by resolveMotifs
             std::vector<std::pair<std::optional<int>, Tick>> items;
@@ -334,8 +350,8 @@ CompileResult compileImpl(const Document& doc, const CompileOptions& options) {
             for (const auto& mn : *material) {
                 const Rational ticks = mn.length * Rational(4LL * tl.ppq(), 1);
                 if (ticks.den != 1 || ticks.num <= 0) {
-                    error(ds, "mgl.time.inexact", "theme " + *ts.theme + " has a note value that is not a whole number of ticks at PPQ " + std::to_string(tl.ppq()),
-                          tpath + "/theme", ts.loc, "raise PPQ (e.g. PPQ 960) or change the theme rhythm");
+                    error(ds, "mgl.time.inexact", "theme " + theme + " has a note value that is not a whole number of ticks at PPQ " + std::to_string(tl.ppq()),
+                          themePath, ts.loc, "raise PPQ (e.g. PPQ 960) or change the theme rhythm");
                     return fail();
                 }
                 items.emplace_back(mn.pitch, ticks.num);
@@ -343,8 +359,8 @@ CompileResult compileImpl(const Document& doc, const CompileOptions& options) {
             }
             if (cycle <= 0) continue;
             // MG-615: the played theme or phrase is a project motif (once, first use) and its tiled notes carry its id.
-            if (std::none_of(c.motifs.begin(), c.motifs.end(), [&](const MotifDef& md) { return md.id == *ts.theme; }))
-                c.motifs.push_back(themeMotif(*ts.theme, kind, *identity, *material, c.key, tl.ppq()));
+            if (std::none_of(c.motifs.begin(), c.motifs.end(), [&](const MotifDef& md) { return md.id == theme; }))
+                c.motifs.push_back(themeMotif(theme, kind, *identity, *material, c.key, tl.ppq()));
             for (Tick pos = s0; pos < s1;) {
                 for (const auto& [pitch, len] : items) {
                     if (pos >= s1) break;
@@ -354,7 +370,7 @@ CompileResult compileImpl(const Document& doc, const CompileOptions& options) {
                         n.duration = std::min(len, s1 - pos);
                         n.pitch = *pitch;
                         n.velocity = 90;
-                        n.motifId = *ts.theme;
+                        n.motifId = theme;
                         out1.notes.push_back(n);
                         if (total + out1.notes.size() > options.limits.maxNotes) break;
                     }

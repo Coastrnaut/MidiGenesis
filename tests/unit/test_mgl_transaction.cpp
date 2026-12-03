@@ -136,6 +136,7 @@ private slots:
     void timelineMismatch();
     void jsonRoundtripAndNegatives();
     void randomTransactionsProperty();
+    void replaceMotifRetilesOverrideTheme();  // MG-617
 };
 
 void TestMglTransaction::revisionIsContentFingerprint() {
@@ -515,6 +516,44 @@ void TestMglTransaction::randomTransactionsProperty() {
     applyOk(p, tx(p, {::replaceMotif("T", {"D5", "F5"}, {"1/2", "1/2"}), ::reviseChord("main", 1, {"Dm", "G"}), regenerate("LEAD", "B", 7), a}));
     qInfo("4-operation transaction: %lld ms", static_cast<long long>(one.elapsed()));
     QVERIFY(one.elapsed() < 1000);
+}
+
+// MG-617: replace_motif re-tiles exactly the sections that play the theme, including IN <SECTION> { THEME } overrides,
+// through the same lock-checked region replacement; engine sections and other themes are untouched.
+void TestMglTransaction::replaceMotifRetilesOverrideTheme() {
+    mgl::Project p;
+    auto parsed = mgl::parseText("MGL 1\nKEY C_MAJOR\nTEMPO 100\nSECTION VERSE 2 BARS\nSECTION CHORUS 2 BARS\nHARMONY { C | F | G | C }\n"
+                                 "THEME V { MOTIF C5 D5 E5 D5; RHYTHM 1/4 1/4 1/4 1/4 }\nTHEME H { MOTIF G5 E5 C5 A5; RHYTHM 1/4 1/4 1/4 1/4 }\n"
+                                 "TRACK VOX { ROLE LEAD; THEME V; IN CHORUS { THEME H } }\n"
+                                 "TRACK LOW { ENGINE bass_octave; ROLE BASS; REGISTER C2..C3; IN CHORUS { THEME V } }\n");
+    QVERIFY2(parsed.ok(), describe(parsed.diagnostics).c_str());
+    p.plan = *parsed.document;
+    mgl::CompileOptions o;
+    o.seed = 2;
+    auto c = mgl::compile(p.plan, o);
+    QVERIFY2(c.ok(), describe(c.diagnostics).c_str());
+    p.score = *c.composition;
+    const Tick chorus = p.score.timeMap.barToTick(2);
+    const auto voxBefore = notesOf(p.score, "VOX");
+    const auto lowBefore = notesOf(p.score, "LOW");
+    applyOk(p, tx(p, {::replaceMotif("H", {"A5", "A5", "B5", "C6"}, {"1/4", "1/4", "1/4", "1/4"})}));
+    std::vector<int> verse, hook;
+    for (const auto& n : notesOf(p.score, "VOX")) (n.start < chorus ? verse : hook).push_back(n.pitch);
+    QCOMPARE(hook, (std::vector<int>{81, 81, 83, 84, 81, 81, 83, 84}));
+    QCOMPARE(verse, (std::vector<int>{72, 74, 76, 74, 72, 74, 76, 74}));
+    QCOMPARE(notesOf(p.score, "LOW").size(), lowBefore.size());
+    for (std::size_t i = 0; i < lowBefore.size(); ++i) QVERIFY(sameMusic(notesOf(p.score, "LOW")[i], lowBefore[i]));
+    // V is the track theme of VOX (verse) and the override theme of LOW (chorus): both regions follow, LOW's engine verse stays
+    applyOk(p, tx(p, {::replaceMotif("V", {"E5", "E5", "E5", "E5"}, {"1/4", "1/4", "1/4", "1/4"})}));
+    for (const auto& n : notesOf(p.score, "VOX"))
+        if (n.start < chorus) QCOMPARE(n.pitch, 76);
+    std::size_t lowChorus = 0;
+    for (const auto& n : notesOf(p.score, "LOW")) {
+        if (n.start >= chorus) { QCOMPARE(n.pitch, 76); ++lowChorus; }
+        else QVERIFY(std::any_of(lowBefore.begin(), lowBefore.end(), [&](const Note& b) { return sameMusic(b, n); }));
+    }
+    QCOMPARE(lowChorus, std::size_t(8));
+    QVERIFY(voxBefore.size() == notesOf(p.score, "VOX").size());
 }
 
 MG_QTEST_GUILESS_MAIN(test_mgl_transaction, TestMglTransaction)

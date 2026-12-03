@@ -378,6 +378,30 @@ MG_TEST_MAIN(mgl_core_check) {
         CHECK(trm && !trm->unknown && trm->value == 1.0);
     }
 
+    // MG-617: IN <SECTION> { THEME } on one track; the whole-song melody (all Lead tracks merged) follows a chorus edit.
+    {
+        std::string sp = "MGL 1\nSECTION VERSE 2 BARS\nSECTION CHORUS 2 BARS\nHARMONY { C | F | G | C }\n"
+                         "THEME V { MOTIF C5 D5 E5 D5; RHYTHM 1/4 1/4 1/4 1/4 }\nTHEME H { MOTIF G5 E5 C5 A5; RHYTHM 1/4 1/4 1/4 1/4 }\n"
+                         "TRACK VOX { ROLE LEAD; THEME V; IN CHORUS { THEME H } }\n";
+        auto spp = mg::mgl::parseText(sp);
+        CHECK(spp.ok() && spp.document->tracks[0].overrides[0].theme == std::optional<std::string>("H"));
+        auto fmt = mg::mgl::formatText(*spp.document);
+        CHECK(fmt.ok() && fmt.text->find("IN CHORUS { THEME H }") != std::string::npos);
+        auto sr = mg::mgl::compile(*spp.document);
+        CHECK(sr.ok());
+        std::size_t hookNotes = 0;
+        for (const auto& n : sr.composition->tracks[0].notes) hookNotes += n.motifId == "H" ? 1 : 0;
+        CHECK(hookNotes == 8);
+        const auto src = mg::analysis::melodySource(*sr.composition);
+        CHECK(src.kind == mg::analysis::MelodySourceKind::Lead && src.tracks.size() == 1);
+        auto before = mg::analysis::findMetric(mg::analysis::computeMetrics(*sr.composition), "melody.range_usage");
+        sp.replace(sp.find("G5 E5 C5 A5"), 11, "C5 C6 C5 C6");
+        auto sr2 = mg::mgl::compile(*mg::mgl::parseText(sp).document);
+        CHECK(sr2.ok());
+        auto after = mg::analysis::findMetric(mg::analysis::computeMetrics(*sr2.composition), "melody.range_usage");
+        CHECK(before && after && !before->unknown && !after->unknown && after->value > before->value + 0.02);
+    }
+
     std::puts("mgl_check: OK (MGL linked without Qt)");
     return 0;
 }

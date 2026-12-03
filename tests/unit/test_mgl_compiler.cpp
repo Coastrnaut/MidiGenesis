@@ -9,6 +9,7 @@
 #include <QFile>
 
 #include <algorithm>
+#include <cmath>
 #include <map>
 #include <random>
 #include <set>
@@ -21,7 +22,11 @@
 #include "midigenesis/core/validate.h"
 #include "midigenesis/generators/math.h"
 #include "midigenesis/midi/smf.h"
+#include "midigenesis/analysis/analysis.h"
 #include "midigenesis/mgl/compiler.h"
+#include "midigenesis/mgl/format.h"
+#include "midigenesis/mgl/schema.h"
+#include "midigenesis/mgl/semantic.h"
 #include "midigenesis/mgl/motif.h"
 #include "midigenesis/mgl/parser.h"
 
@@ -137,6 +142,10 @@ private slots:
     void requestProjection();
     void randomPlansProperty();
     void themeNotesAreTaggedAndRegistered();  // MG-615
+    void overrideThemeRoundTrips();           // MG-617
+    void overrideThemeErrors();               // MG-617
+    void overrideThemeCompiles();             // MG-617
+    void overrideThemeChorusEditMovesMelody();  // MG-617
 };
 
 void TestMglCompiler::exactOracle() {
@@ -602,6 +611,110 @@ TRACK BASS { ENGINE bass_octave; ROLE BASS; REGISTER C2..C3 }
     // engine-only plans register nothing
     const auto e = compileOk(parseOk("MGL 1\nSECTION A 2 BARS\nHARMONY { C | G }\nTRACK BASS { ENGINE bass_octave; ROLE BASS; REGISTER C2..C3 }\n"), 1);
     QVERIFY(e.composition->motifs.empty());
+}
+
+// MG-617: IN <SECTION> { THEME X } - one track carries verse and chorus themes.
+namespace {
+const char* kSplitPlan = R"MGL(MGL 1
+COMPOSITION "Split themes"
+KEY C_MAJOR
+TEMPO 100
+SECTION VERSE 2 BARS
+SECTION CHORUS 2 BARS
+HARMONY { C | F | G | C }
+THEME V { MOTIF C5 D5 E5 D5; RHYTHM 1/4 1/4 1/4 1/4 }
+THEME H { MOTIF G5 E5 C5 A5; RHYTHM 1/4 1/4 1/4 1/4 }
+TRACK VOX { ROLE LEAD; THEME V; IN CHORUS { THEME H } }
+TRACK LOW { ENGINE bass_octave; ROLE BASS; REGISTER C2..C3; IN CHORUS { THEME V } }
+)MGL";
+}  // namespace
+
+void TestMglCompiler::overrideThemeRoundTrips() {
+    const auto d = parseOk(kSplitPlan);
+    QCOMPARE(d.tracks.size(), std::size_t(2));
+    QCOMPARE(d.tracks[0].overrides.size(), std::size_t(1));
+    QVERIFY(d.tracks[0].overrides[0].theme && *d.tracks[0].overrides[0].theme == "H");
+    const auto f = mgl::formatText(d);
+    QVERIFY2(f.ok(), describe(f.diagnostics).c_str());
+    QVERIFY2(f.text->find("IN CHORUS { THEME H }") != std::string::npos, f.text->c_str());
+    const auto again = parseOk(*f.text);
+    QVERIFY(mgl::sameAst(d, again));
+    QCOMPARE(*mgl::formatText(again).text, *f.text);  // idempotent
+    // canonical order inside IN: ENGINE, THEME, DENSITY, ...
+    const auto o = parseOk("MGL 1\nSECTION A 1 BARS\nTHEME T { MOTIF C5; RHYTHM 1/1 }\nTRACK X { ROLE LEAD; IN A { DENSITY 0.5; THEME T; ENGINE bass_octave } }\n");
+    const auto fo = mgl::formatText(o);
+    QVERIFY2(fo.ok() && fo.text->find("IN A { ENGINE bass_octave; THEME T; DENSITY 0.5 }") != std::string::npos, fo.text ? fo.text->c_str() : "");
+    // JSON form round trip and schema
+    const Json j = mgl::toJson(d);
+    QCOMPARE(j["tracks"][0]["overrides"][0]["theme"].asString(), std::string("H"));
+    const auto back = mgl::fromJson(j);
+    QVERIFY2(back.ok(), describe(back.diagnostics).c_str());
+    QVERIFY(mgl::sameAst(d, *back.document));
+    const auto sd = mgl::validateJsonSchema(mgl::mglJsonSchema(), j);
+    QVERIFY2(sd.empty(), describe(sd).c_str());
+    QVERIFY(mgl::formatSource(mgl::dumpCanonical(d), mgl::OutputForm::Text).text == f.text);
+}
+
+void TestMglCompiler::overrideThemeErrors() {
+    auto unknown = parseOk("MGL 1\nSECTION A 1 BARS\nSECTION B 1 BARS\nTHEME HOOK { MOTIF C5; RHYTHM 1/1 }\nTRACK X { ROLE LEAD; THEME HOOK; IN B { THEME HOKK } }\n");
+    const auto sem = mgl::validateSemantics(unknown);
+    QVERIFY2(hasDiag(sem.diagnostics, "mgl.sem.unknown_reference", "/tracks/0/overrides/0/theme"), describe(sem.diagnostics).c_str());
+    QVERIFY(std::any_of(sem.diagnostics.begin(), sem.diagnostics.end(), [](const mgl::Diagnostic& x) { return x.hint.find("HOOK") != std::string::npos; }));
+    QVERIFY(!mgl::compile(unknown, {}).ok());
+    const auto dup = mgl::parseText("MGL 1\nSECTION A 1 BARS\nTHEME T { MOTIF C5; RHYTHM 1/1 }\nTRACK X { ROLE LEAD; IN A { THEME T; THEME T } }\n");
+    QVERIFY2(hasDiag(dup.diagnostics, "mgl.parse.duplicate_item"), describe(dup.diagnostics).c_str());
+    const auto missing = mgl::parseText("MGL 1\nSECTION A 1 BARS\nTRACK X { ROLE LEAD; IN A { THEME } }\n");
+    QVERIFY(!missing.ok());
+    // an override with both ENGINE and THEME uses the engine and says the theme is ignored
+    const auto both = compileOk(parseOk("MGL 1\nSECTION A 2 BARS\nHARMONY { C | G }\nTHEME T { MOTIF C5; RHYTHM 1/1 }\n"
+                                        "TRACK B { ROLE BASS; REGISTER C2..C3; IN A { ENGINE bass_octave; THEME T } }\n"));
+    QVERIFY2(hasDiag(both.diagnostics, "mgl.compile.unrealized", "/tracks/0/overrides/0/theme"), describe(both.diagnostics).c_str());
+    for (const auto& n : track(*both.composition, "B")->notes) QVERIFY(n.motifId.empty());
+}
+
+void TestMglCompiler::overrideThemeCompiles() {
+    const auto r = compileOk(parseOk(kSplitPlan), 5);
+    const Composition& c = *r.composition;
+    const Tick chorus = c.timeMap.barToTick(2);
+    const Track* vox = track(c, "VOX");
+    QVERIFY(vox);
+    QCOMPARE(vox->notes.size(), std::size_t(16));
+    std::vector<int> verse, hook;
+    for (const auto& n : vox->notes) {
+        if (n.start < chorus) { QCOMPARE(n.motifId, std::string("V")); verse.push_back(n.pitch); }
+        else { QCOMPARE(n.motifId, std::string("H")); hook.push_back(n.pitch); }
+    }
+    QCOMPARE(verse, (std::vector<int>{72, 74, 76, 74, 72, 74, 76, 74}));
+    QCOMPARE(hook, (std::vector<int>{79, 76, 72, 81, 79, 76, 72, 81}));
+    // an ENGINE track plays the override theme in that section and its engine elsewhere
+    const Track* low = track(c, "LOW");
+    QVERIFY(low);
+    std::size_t tagged = 0, untagged = 0;
+    for (const auto& n : low->notes) {
+        if (n.start >= chorus) { QCOMPARE(n.motifId, std::string("V")); ++tagged; }
+        else { QVERIFY(n.motifId.empty()); ++untagged; }
+    }
+    QCOMPARE(tagged, std::size_t(8));
+    QVERIFY(untagged > 0);
+    std::vector<std::string> ids;
+    for (const auto& m : c.motifs) ids.push_back(m.id);
+    QCOMPARE(ids, (std::vector<std::string>{"V", "H"}));
+    QVERIFY(!hasDiag(r.diagnostics, "mgl.compile.empty_track"));
+    QCOMPARE(dump(*compileOk(parseOk(kSplitPlan), 5).composition), dump(c));  // deterministic
+}
+
+void TestMglCompiler::overrideThemeChorusEditMovesMelody() {
+    std::string plan = kSplitPlan;
+    const auto m1 = analysis::computeMetrics(*compileOk(parseOk(plan), 1).composition);
+    plan.replace(plan.find("G5 E5 C5 A5"), 11, "C5 C6 C5 C6");
+    const auto m2 = analysis::computeMetrics(*compileOk(parseOk(plan), 1).composition);
+    int changed = 0;
+    for (const char* id : {"melody.stepwise_ratio", "melody.interval_entropy", "melody.range_usage"}) {
+        const auto a = analysis::findMetric(m1, id), b = analysis::findMetric(m2, id);
+        QVERIFY(a && b && !a->unknown && !b->unknown);
+        if (std::abs(a->value - b->value) > 0.02) ++changed;
+    }
+    QVERIFY(changed >= 1);
 }
 
 MG_QTEST_GUILESS_MAIN(test_mgl_compiler, TestMglCompiler)

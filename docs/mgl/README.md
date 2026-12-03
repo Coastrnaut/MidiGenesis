@@ -11,7 +11,7 @@ models and the MCP tools exchange with MidiGenesis; they never contain URLs, pat
 | [mgl-1.schema.json](mgl-1.schema.json) | JSON Schema of the JSON form of MGL 1 | `midigenesis mgl schema` |
 
 The three pages are generated; the documentation checker regenerates them with the built tool and fails when a
-committed copy is stale. MGL 1 has <!--count:mgl-constructs-->126 constructs (aliases not counted).
+committed copy is stale. MGL 1 has <!--count:mgl-constructs-->127 constructs (aliases not counted).
 
 ## Commands
 
@@ -69,6 +69,28 @@ $ midigenesis mgl validate samples/README.md
 samples/README.md: 1:1: error mgl.lex.unexpected_char: unexpected character '#' ...
 [exit 5]
 ```
+
+## Section overrides and per-section themes
+
+Inside a TRACK, `IN <SECTION> { ... }` changes the track for one section: `ENGINE`, `THEME`, `DENSITY`, `PARAM`,
+`VARIATION` (recorded only) and `MUTE`. `THEME <name>` (MG-617) names a THEME or PHRASE, so one instrument can carry
+both its verse and its chorus melody:
+
+```text
+TRACK VOX { ROLE LEAD; THEME VERSE_TUNE; IN CHORUS { THEME CHORUS_TUNE } }
+TRACK KEYS { ENGINE gv_ghost_variation; ROLE PIANO; REGISTER F2..F4; IN OUTRO { THEME VERSE_TUNE } }
+```
+
+The section's theme is tiled from the section start and its notes are tagged with the theme name. An override THEME
+replaces the track's ENGINE in that section; an override that sets both ENGINE and THEME uses the engine and the
+compiler reports the theme as ignored (`mgl.compile.unrealized`). An unknown name is `mgl.sem.unknown_reference`.
+The formatter writes override items in the order ENGINE, THEME, DENSITY, PARAM, VARIATION, MUTE; the JSON form uses
+`"theme"` in `tracks[*].overrides[*]`. Editing a theme with the `replace_motif` transaction re-tiles every section
+that plays it, including override sections.
+
+Melody metrics (MG-617) read the whole melody: every Lead-role track merged (top note per onset), or, when a song has
+no Lead-role track, every non-bass track that plays a theme, or as a last resort the highest track. `analyze` reports
+the choice as `melodySource` and says "no Lead-role track" when there is none.
 
 ## Where MGL is used
 

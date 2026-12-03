@@ -82,23 +82,8 @@ const ChordEvent* chordAt(const Composition& c, Tick t) {
     for (const auto& ch : c.chords) if (ch.start <= t && t < ch.start + ch.duration) best = &ch;
     return best;
 }
-// Melody line: Lead track (or the highest-register pitched track), monophonized by keeping the top note per onset.
-std::vector<Note> melodyLine(const Composition& c) {
-    const Track* best = nullptr;
-    double bestMean = -1;
-    for (const auto& t : c.tracks) {
-        if (!pitched(t) || t.notes.empty()) continue;
-        if (t.role == TrackRole::Lead) { best = &t; break; }
-        double m = 0; for (auto& n : t.notes) m += n.pitch; m /= double(t.notes.size());
-        if (m > bestMean) { bestMean = m; best = &t; }
-    }
-    std::vector<Note> out;
-    if (!best) return out;
-    std::map<Tick, Note> top;
-    for (const auto& n : best->notes) { auto it = top.find(n.start); if (it == top.end() || n.pitch > it->second.pitch) top[n.start] = n; }
-    for (auto& [t, n] : top) out.push_back(n);
-    return out;
-}
+// Melody line (MG-617): the whole-song line of analysis::melodyNotes (all Lead tracks merged, top note per onset).
+std::vector<Note> melodyLine(const Composition& c) { return melodyNotes(c); }
 std::vector<int> intervalsOf(const std::vector<Note>& line) {
     std::vector<int> iv;
     for (std::size_t i = 1; i < line.size(); ++i) iv.push_back(line[i].pitch - line[i - 1].pitch);
@@ -275,12 +260,16 @@ std::vector<MetricResult> computeMetrics(const Composition& c) {
         std::vector<double> d; for (auto& ch : c.chords) d.push_back(double(ch.duration));
         put("harmony.harmonic_rhythm_regularity", 1.0 - std::min(1.0, cv(d)), conf(d.size(), 16), "chord duration coefficient of variation " + std::to_string(cv(d)).substr(0, 4));
     }
-    // ---- melody ----
+    // ---- melody ---- (MG-617: whole-song line; every explanation names the melody source)
     auto line = melodyLine(c);
     auto iv = intervalsOf(line);
+    const MelodySource msrc = melodySource(c);
+    const std::string msuffix = " [melody: " + msrc.note + "]";
+    const auto mput = [&](const std::string& id, double v, double cf, const std::string& expl) { put(id, v, cf, expl + msuffix); };
     if (iv.size() < 4) {
+        const std::string why = msrc.kind == MelodySourceKind::None ? "no melody track (" + msrc.note + ")" : "melody shorter than five notes" + msuffix;
         for (const char* id : {"melody.stepwise_ratio", "melody.leap_recovery", "melody.motif_recurrence", "melody.contour_variety", "melody.range_usage", "melody.pitch_entropy",
-                               "melody.interval_entropy", "melody.phrase_development"}) unk(id, "melody shorter than five notes");
+                               "melody.interval_entropy", "melody.phrase_development"}) unk(id, why);
     } else {
         int nonzero = 0, steps = 0, leaps = 0, recovered = 0, turns = 0;
         for (std::size_t i = 0; i < iv.size(); ++i) {
@@ -290,20 +279,20 @@ std::vector<MetricResult> computeMetrics(const Composition& c) {
             if (a > 4) { ++leaps; if (i + 1 < iv.size() && std::abs(iv[i + 1]) <= 2 && iv[i + 1] * iv[i] < 0) ++recovered; }
             if (i && iv[i] * iv[i - 1] < 0) ++turns;
         }
-        put("melody.stepwise_ratio", nonzero ? double(steps) / nonzero : 0.0, conf(iv.size()), std::to_string(steps) + " steps of " + std::to_string(nonzero) + " moves");
-        if (leaps == 0) put("melody.leap_recovery", 1.0, 0.3, "no leaps larger than a major third");
-        else put("melody.leap_recovery", double(recovered) / leaps, conf(static_cast<std::size_t>(leaps), 16), std::to_string(recovered) + " of " + std::to_string(leaps) + " leaps recovered by contrary step");
+        mput("melody.stepwise_ratio", nonzero ? double(steps) / nonzero : 0.0, conf(iv.size()), std::to_string(steps) + " steps of " + std::to_string(nonzero) + " moves");
+        if (leaps == 0) mput("melody.leap_recovery", 1.0, 0.3, "no leaps larger than a major third");
+        else mput("melody.leap_recovery", double(recovered) / leaps, conf(static_cast<std::size_t>(leaps), 16), std::to_string(recovered) + " of " + std::to_string(leaps) + " leaps recovered by contrary step");
         std::map<std::vector<int>, int> grams;
         for (std::size_t i = 0; i + 4 <= iv.size(); ++i) grams[{iv[i], iv[i + 1], iv[i + 2], iv[i + 3]}]++;
         int total = 0, rec = 0; for (auto& [g, n] : grams) { total += n; if (n > 1) rec += n; }
-        put("melody.motif_recurrence", total ? double(rec) / total : 0.0, conf(static_cast<std::size_t>(total)), std::to_string(rec) + " of " + std::to_string(total) + " interval 4-grams recur");
-        put("melody.contour_variety", double(turns) / double(iv.size()), conf(iv.size()), std::to_string(turns) + " direction changes");
+        mput("melody.motif_recurrence", total ? double(rec) / total : 0.0, conf(static_cast<std::size_t>(total)), std::to_string(rec) + " of " + std::to_string(total) + " interval 4-grams recur");
+        mput("melody.contour_variety", double(turns) / double(iv.size()), conf(iv.size()), std::to_string(turns) + " direction changes");
         int lo = 127, hi = 0; std::map<int, double> pch, ivh;
         for (auto& n : line) { lo = std::min(lo, n.pitch); hi = std::max(hi, n.pitch); pch[pc(n.pitch)] += 1; }
         for (int x : iv) ivh[std::min(12, std::abs(x))] += 1;
-        put("melody.range_usage", double(hi - lo) / 24.0, conf(line.size()), "range " + std::to_string(hi - lo) + " semitones");
-        put("melody.pitch_entropy", entropy(pch) / std::log2(12.0), conf(line.size()), "pitch-class entropy " + std::to_string(entropy(pch)).substr(0, 4) + " bits");
-        put("melody.interval_entropy", entropy(ivh) / std::log2(13.0), conf(iv.size()), "interval entropy " + std::to_string(entropy(ivh)).substr(0, 4) + " bits");
+        mput("melody.range_usage", double(hi - lo) / 24.0, conf(line.size()), "range " + std::to_string(hi - lo) + " semitones");
+        mput("melody.pitch_entropy", entropy(pch) / std::log2(12.0), conf(line.size()), "pitch-class entropy " + std::to_string(entropy(pch)).substr(0, 4) + " bits");
+        mput("melody.interval_entropy", entropy(ivh) / std::log2(13.0), conf(iv.size()), "interval entropy " + std::to_string(entropy(ivh)).substr(0, 4) + " bits");
         std::map<int, std::vector<int>> seg;
         for (std::size_t i = 1; i < line.size(); ++i) seg[static_cast<int>(line[i].start / (2 * bar))].push_back(line[i].pitch - line[i - 1].pitch);
         int related = 0, comparisons = 0;
@@ -318,8 +307,8 @@ std::vector<MetricResult> computeMetrics(const Composition& c) {
             }
             prev = v; have = true;
         }
-        if (comparisons == 0) unk("melody.phrase_development", "fewer than two phrases");
-        else put("melody.phrase_development", double(related) / comparisons, conf(static_cast<std::size_t>(comparisons), 16), std::to_string(related) + " of " + std::to_string(comparisons) + " phrase pairs related but varied");
+        if (comparisons == 0) unk("melody.phrase_development", "fewer than two phrases" + msuffix);
+        else mput("melody.phrase_development", double(related) / comparisons, conf(static_cast<std::size_t>(comparisons), 16), std::to_string(related) + " of " + std::to_string(comparisons) + " phrase pairs related but varied");
     }
     // ---- rhythm ----
     std::vector<const Note*> all;

@@ -47,6 +47,7 @@ struct ArrangementCell {
     std::size_t track = 0;
     std::size_t section = 0;
     std::string engine;
+    std::string theme;  // MG-617: theme or phrase tiled in this cell when engine is empty (override THEME, else track THEME)
     std::optional<double> density;
     std::map<std::string, double> params;
     std::optional<double> variation;
