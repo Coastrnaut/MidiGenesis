@@ -74,7 +74,7 @@ MVP = C01 node end to end (draft, check, manuscript) as the pattern; then pillar
 
 ## Phase 7: Convergence
 - [X] T032 Correct the "Known weak points" counts in argument-map.md (states 37 thin and 29 no-direct reasons; ledger baselines give 36 and 35) from the reconciled WP1 figures per FR-003 (contradicts) (done in commit 708d9805: argument-map.md now states 36 thin and 35 without direct evidence)
-- [ ] T033 Have a reviewer other than the spec author evaluate specs/rp-002-argument-nodes/checklists/argumentation.md (CHK001-CHK018) and fold failing items into spec.md per FR-007 (missing)
+- [X] T033 Have a reviewer other than the spec author evaluate specs/rp-002-argument-nodes/checklists/argumentation.md (CHK001-CHK018) and fold failing items into spec.md per FR-007 (missing) — done: independent review 2026-12-03, 0 -> 18 of 18 ticked (6 met as written, 12 met after a dated Clarification "Checklist review 2026-12-03" in spec.md; plan.md storage updated to argument-nodes/C##.md); delivery gaps found go to Phase 11
 
 ## Phase 8: Round 5 gate status refresh (2026-12-03, origin/main a3408665)
 - [X] T034 Verify MG-612..643 states in `.autonomy/ledger.json` at origin/main a3408665 (28 of 32 pass; MG-629/630 pass; MG-638, MG-639, MG-642, MG-643 not) and replace every "not yet gated" statement about MG-629/630 in manuscript.md (sec. 3.9, capability table, RQ18 row), experiments.md, handoff.md and novelty-matrix.md with "pass at the batch gate on main a3408665, 2026-12-03", keeping "not evaluated"
@@ -97,3 +97,21 @@ Dependency structure and Edges sections. Word rule: six field bodies <= 275 (tar
 - [X] T043 Repair the remaining non-allowed edge labels pair by pair (C13 "bears on C14", C05 "depends on C13" against C13 "qualifies C05", relates-to links C02-C03, C14-C20, C16-C17, C18-C19, C19-C20): relabel to supports/depends on/qualifies in both nodes or record each as non-inferential in argument-map.md per SC-004 (partial)
 - [X] T044 Record in specs/rp-002-argument-nodes/status.md that node blocks live in docs/lab/paper/argument-nodes/C##.md (linked from the argument-map status table) rather than inline in argument-map.md per plan: storage decision (partial)
 - [X] T045 Refresh specs/rp-002-argument-nodes/status.md task rows from ledger.json and tasks.md (17 node tasks done, RP-120/121/130 awaiting review, Phase 9 done) per FR-009 (partial)
+
+## Phase 11: Convergence
+- [ ] T046 Add the joining clause the warrant needs (how R1-R4 together reach the claim, or why no reason alone suffices) to the 18 nodes whose Warrant only lists the reasons (all but C02 and C10; C12's "so" covers R3 only), keeping six field lines <= 275 tokens, each by its node owner per FR-002 (partial)
+- [ ] T047 Decide and record where the FR-007 per-node check lives: adversarial-review.md has no round-2 section while per-claim independent reviews sit in lit/review-round*-C##.json (node_review, closure_verdict); either index those as the round-2 record with a pass/revise/concede verdict per node or write the section, then update the argument-map status column per FR-007 (partial)
+- [ ] T048 Tick T008 and T009 (RP-120 and RP-121 are done in ledger.json) and refresh their status.md rows per FR-009 (partial)
+- [ ] T049 Update the heading clarification of the child specs RP-120, RP-124, RP-125 and RP-131 (they state `## C##`; nodes now use `### C## (RP-1xx) - <short title>`, 2026-12-03) and the contract's "<= ~250 words" to the 275 hard limit and counting rule per plan: storage decision (contradicts)
+
+## Phase 12: Last one-sided edges (2026-12-03)
+Edits only the Edges fields of C01, C10, C20 and the argument-map Edges tables (C03, C07, C08, C14, C15 untouched).
+- [X] T050 C10 -> C09 (qualifies; opt-in transcripts limit what versioned storage keeps): real; C09 already states "qualified by C10 (opt-in transcripts)", so C10's stale "flagged" became "reciprocated"
+- [X] T051 C20 -> C01 (depends on; repeatability, X1): real, C01's deterministic realisation is part of C20's re-executable offline path; C01 Edges now states "supports ... C20 (repeatability, X1)" (supports list merged under one verb, one entry per target; six fields 276 -> 275 tokens), C20 drops "flagged: C01"
+- [X] T052 C17 -> C13 and C17 -> C16: verified already stated on both sides (C13 "qualifies C02-C06, C08, C15-C17"; C16 "relates to C17", non-inferential); no edit. argument-map.md: C01 -> C20 added to reciprocated, C10 -> C09 row updated, "Not reciprocated" table emptied
+- [X] T053 Re-run the symmetry script over all 20 Edges fields: no one-sided inferential edge left; remaining one-name mentions are negatives or notes (C08 "No C05 edge", "P4 with C09"; C11 "C04, C13 edges dropped"; C05/C06 name C12 while C12's parenthetical calls them unreciprocated) and `python -I scripts/quality_gate.py scan` clean
+- [ ] T054 Owners of C12 and C17 (not edited here): C12 drop the stale "(C05, C06 unreciprocated)" and "(records; unreciprocated)" notes (C05, C06 and C09 state the edges); C17 drop "(proposed)" and correct its Open items note that C13 and C16 name no C17 edge
+
+## Phase 13: Convergence
+- [ ] T055 Drop the "(proposed)" marker from the Edges labels of C17 and C20 (every edge they state is now stated by the other endpoint; C17's Open items note on C13 and C16 is stale), by each node's owner, per SC-004 (partial)
+- [ ] T056 Recount the six field bodies of every node by the round-6 method (bold labels and bullet markers counted) and trim those over 275: on 2026-12-03 a scratch count gave C03 279, C05 276, C06 284, C07 277, C08 280, C10 277, C14 280, C15 278, C16 288, C17 276, C19 278 (C03, C07, C08, C14, C15 were mid-edit by another agent; recount after it lands) per plan: word rule (partial)
