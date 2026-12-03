@@ -32,21 +32,25 @@ Sources are the project's own lab evidence (read-only) and product code; no new 
 
 ## R3. Measure-then-choose (FR-005)
 
-- **Decision**: compile the current plan and up to three candidates over seeds 1, 2, 3 and suggest the lowest mean
+- **Decision**: compile the current plan and up to five candidates over seeds 1, 2, 3 and suggest the lowest mean
   only if strictly lower than the current mean; otherwise keep. Candidates: `lanes` (all engine tracks),
   `lanes_missing` (only engine tracks without REGISTER), `octaves` (score-core octave shifts of the compiled seed-1
-  song mapped back to REGISTER bands). Candidates that fail to compile on any seed are discarded and listed.
+  song mapped back to REGISTER bands; a moved band centre must stay inside the role window: bass 28..52,
+  lead/winds/brass 55..81, pad/strings 45..91, arpeggio 52..91, others 45..79), `lanes_octaves` (octaves applied to
+  the `lanes` layout) and `lanes_under` (lanes with comping/keys parts in the under-melody band D2..D4, the
+  songs2 "pad under or above the lead" stacking). Candidates that fail to compile on any seed are discarded and listed.
 - **Rationale**: a heuristic layout can be worse than a hand-tuned one (lab songs2 final layouts are 0.02-0.04);
   measuring guarantees the acceptance "suggested layout lowers collisions" is never violated by a suggestion, and the
   report shows the evidence.
-- **Cost**: a lab song compiles in well under a second in Release (measured in quickstart); 12 compiles is
+- **Cost**: a lab song compiles in well under a second in Release (measured in quickstart); 18 compiles is
   acceptable for a CLI/MCP call. NFR-002 bounds it.
 
 ## R4. Score proposals in the studio (FR-010/011)
 
 - **Decision**: octave shifts only (pitch classes, rhythm and harmony preserved), coordinate descent with strict
   improvement, shift set {0, -12, +12, -24, +24}, at most 4 passes, every shifted note inside the gate range, bass
-  median stays the lowest pitched median when it was at the start, locked tracks/tracks with locked notes fixed.
+  median stays the lowest pitched median when it was at the start, each moved track median stays inside its role
+  window (same table as R3, so keys never climb to D#7 or a piano drop to G1), locked tracks/tracks with locked notes fixed.
 - **Rationale**: a score cannot be regenerated with new REGISTERs without changing the music; octave moves are the
   lab's manual fix and are reversible as one undo step.
 - **Fast evaluation**: precompute for each note and each other track a 9-bit mask over relative shifts
