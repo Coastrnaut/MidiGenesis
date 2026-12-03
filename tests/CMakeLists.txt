@@ -2009,10 +2009,18 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/round5_songwriter_guide.cmake")
 
 # Round 5 two-order pairwise LLM judge (MG-631): Qt-free check and offline CLI flip-rate report in every preset.
 include("${CMAKE_CURRENT_SOURCE_DIR}/round5_judge.cmake")
+# Round 5 provider batch campaigns (MG-633): Qt-free check in every preset.
+include("${CMAKE_CURRENT_SOURCE_DIR}/round5_campaign.cmake")
 
 # Round 5 owner preference loop (MG-632): Qt-free check and offline CLI on synthetic fixtures in every preset.
 include("${CMAKE_CURRENT_SOURCE_DIR}/round5_listening.cmake")
 include("${CMAKE_CURRENT_SOURCE_DIR}/lab_bin.cmake")  # B5 research binary drop (governance.lab_bin_drop)
+# Round 5 song and album guide (MG-640): checked against the live catalogues of the built tools.
+include("${CMAKE_CURRENT_SOURCE_DIR}/round5_song_album_guide.cmake")
+# Round 5 scripted journeys (MG-641): mocked-provider journeys with recorded oracles.
+include("${CMAKE_CURRENT_SOURCE_DIR}/round5_journeys.cmake")
+# Round 5 integration and reconciliation (MG-643): handoff checker and the reconciliation's Round 5 summary tests.
+include("${CMAKE_CURRENT_SOURCE_DIR}/round5_handoff.cmake")
 
 # Round 3 candidate comparison feedback (MG-502..MG-506): Qt-free checks in every preset.
 include("${CMAKE_CURRENT_SOURCE_DIR}/candidate_feedback.cmake")

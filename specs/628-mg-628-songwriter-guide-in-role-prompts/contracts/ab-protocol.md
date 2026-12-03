@@ -107,8 +107,8 @@ usage and the published price at run time, never assumed here.
 | plan.repair | 2 | `dec69b6852861a8af1d4af58bad63cc710cca98c041a7f39d7c166013334980c` |
 | songwriter.guide | 1 | `e7b3109021899f937ef478b51b9ae3120f02bba8c1d7f8647d6f9acbc3e04151` |
 | mgl.reference.songwriting | 1 | `3037ce480695aaa82e712dee5f4fe6e1a759d290652fe4229d6814e88d3ee552` |
-| composed.plan.system | 2 | `62eb61837e2cb8cb3fb48a5821f77393d9c82c65405730329622edf9f91086d5` |
-| composed.plan.system | 3 | `05248d71745409d7ea74a0affbfb645ff5fe4f88a1a14b63dfca984d9435272b` |
+| composed.plan.system | 2 | `40f9ca1dd74d2251ac817a77a83ef4010b49dbc96be095a00b8406d10f83c820` |
+| composed.plan.system | 3 | `80931bbe6da0213b8f4fc128810f07e25355a7cd5202b4d48b9e21c48a19dda0` |
 
 ## Dry run (offline)
 

@@ -1,0 +1,34 @@
+# Quickstart: validate RP-075 (C10-R2)
+
+From `C:/GIT/MidiGenesis/docs/lab/paper` (Python `-I`):
+
+1. `python -I -c "import json;d=json.load(open('lit/C10.json',encoding='utf-8'));r=d['reasons'][1];print(r['id'],len(r['links']),len(r['contrary']),[(e['work_key'],e.get('merged_from')) for e in r['links']+r['contrary']])"`
+   should print C10-R2 with merged entries marked `scout-sys`.
+   LLM-Redactor's `cache_sha256` is the same in C10-R1 and C10-R2.
+2. For each merged entry, compare `cache_sha256` with `sha256sum ../../pdf/<cache_file>`; they must be equal.
+3. Count the sentences in `argument_note`: 4 or fewer; `argument_note_revision` is 4.
+4. Every merged entry has `music_domain` and `revision: 3`.
+5. `grep C10-R2 lit/screening-C10.csv` shows one row per candidate; `grep RP-075 lit/search-log-C10.jsonl` shows the
+   lookups.
+6. Reasons C10-R1, R3, R4 are unchanged by RP-075 (diff their JSON dumps against the pre-edit snapshot in the scratch
+   directory).
+7. Optional, lead only: `python -I tools/integrate.py` after the re-review.
+
+## Results
+
+Run 2026-12-03 (RP-075 implement):
+
+- Candidates: 4 of 4 screened (SC-001); 0 dropped; 0 duplicates within C10-R2.
+- Counted (unchanged): 4 links (1 direct, Ngong et al.); 3 contrary.
+- Newly merged links, awaiting re-review: 3 (IMC GPT Actions study doi:10.1145/3730567.3732912, direct; Rescriber
+  doi:10.1145/3706598.3713701, direct; Wang et al. arXiv 2610.41045, indirect: synthetic conversations).
+- Newly merged contrary, awaiting re-review: 1 (LLM-Redactor arXiv 2604.12064, identity, cache and sha256 identical to
+  its C10-R1 entry).
+- SC-002 met: the "payloads exceed task needs" half rests on 2 direct methods (Ngong LLM-judged prompts, counted; IMC
+  specification measurement, merged) plus Rescriber.
+- Steps 1-6 pass: sha256 equal; `music_domain` false and revision 3 on every merged entry; note 4 sentences, revision 4,
+  residual leakage and utility cost conceded; 4 screening rows and 3 log lines tagged RP-075; CSV 7 columns; C10-R3,
+  C10-R4 and claim-level fields unchanged; `revised_text` unchanged.
+- Corrections: IMC locator pages (7-8) and the 46.5% figure narrowed to the search-query data type; Rescriber's earlier
+  title-stage "same lab" exclusion superseded (distinct study).
+- Status: implemented, awaiting re-review.

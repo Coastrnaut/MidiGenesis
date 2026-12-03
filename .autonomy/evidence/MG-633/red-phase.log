@@ -1,0 +1,14 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-4/build/windows-msvc
+    Start 1085: core.batch_campaign
+1/1 Test #1085: core.batch_campaign ..............***Failed  Required regular expression not found. Regex=[batch_campaign_check: OK
+]  0.07 sec
+batch_campaign_check: FAIL stages.size() == 11 (line 208)
+
+
+0% tests passed, 1 tests failed out of 1
+
+Total Test time (real) =   0.77 sec
+
+The following tests FAILED:
+	1085 - core.batch_campaign (Failed)
+Errors while running CTest

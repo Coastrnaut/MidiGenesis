@@ -1,0 +1,28 @@
+Thu Dec  3 14:03:54 UTC 2026
+$ python -I scripts/handoff_check.py
+info: MG-581 is listed as open work but has passed since the handoff was written
+info: later-round records MG-612..MG-643 (32) are outside the Round 4 handoff (MG-582..MG-611); their plan is autocreator.md
+info: MG-610 is listed as Round 4 open work but has passed since the handoff was written
+handoff: OK (open work and owner actions complete against the ledger, limitations cite evidence, checkpoint current; 19 item(s) passed since)
+exit=0
+$ python -I scripts/handoff_check.py --self-test
+handoff selftest: all 28 defects detected
+exit=0
+$ python -I scripts/final_reconcile.py verify
+  75. Owner: MG-135 release candidate stays blocked (Release candidate ZIP (MidiGenesis-0.1.0-win64.zip) builds and passes install/launch checks on the dev host with Qt and toolchain removed from PATH, but acceptance requires an install on a clean native Windows machine, and tagging/publishing needs owner authorization. Distribution is also on license hold (LGPL source-offer mechanism, VC++ redistribution confirmation)). Decide whether and when to authorize a release; until then nothing is tagged or published.
+  76. Owner: no tag, release or publication will be made by automation; authorize any release separately and explicitly.
+This is a technical reconciliation of identifiers, evidence and history. It makes no claim about musical quality; a complete result is not a listening verdict.
+final reconciliation: incomplete
+exit=0
+$ python -I scripts/round5_migration_check.py check
+historical: 611 records, 611 unchanged, 0 allowed, 0 not accepted
+round5: 32 records match the manifest and the plan (identity fields; progress allowed)
+validators: ledger validate ok; round4 migration ok; round3 migration ok
+round5 migration: OK (extended) (69.1s)
+exit=0
+$ python -I scripts/release_readiness.py verify
+owner-pending MG-642 (round5) approved real Claude and local Qwen song and album production run within a new owner spend cap: pending - no note
+This gate reconciles recorded engineering evidence. It makes no claim about musical quality, usability or listening; automated checks are not user research, and owner-pending items are not done.
+release readiness integrity: OK
+release readiness: no-go; release: HOLD (OD-4)
+exit=0

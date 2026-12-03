@@ -1,0 +1,227 @@
+{
+  "counts_as_real": false,
+  "evidence_class": "scripted-mock",
+  "journey": "cli_album_process",
+  "mock": true,
+  "regenerate": "python -I tests/scripts/round5_cli_journey.py <midigenesis_ws> tests/fixtures/round5_journeys <work folder> --write-oracles tests/fixtures/round5_journeys/oracles",
+  "schema": "mg.round5.journey/1",
+  "stages": [
+    "compile",
+    "album_sequencing",
+    "metrics",
+    "export"
+  ],
+  "steps": [
+    {
+      "actor": "person-simulated",
+      "n": 1,
+      "name": "create_workspace",
+      "obs": {},
+      "stage": "compile",
+      "status": "ok",
+      "surface": "cli"
+    },
+    {
+      "actor": "person-simulated",
+      "n": 2,
+      "name": "album_set",
+      "obs": {
+        "number": 1
+      },
+      "stage": "album_sequencing",
+      "status": "ok",
+      "surface": "cli"
+    },
+    {
+      "actor": "person-simulated",
+      "n": 3,
+      "name": "add_track_first-light",
+      "obs": {
+        "album_revision": 2,
+        "branch_name": "album-first-light"
+      },
+      "stage": "compile",
+      "status": "ok",
+      "surface": "cli"
+    },
+    {
+      "actor": "person-simulated",
+      "n": 4,
+      "name": "add_track_ignition",
+      "obs": {
+        "album_revision": 3,
+        "branch_name": "album-ignition"
+      },
+      "stage": "compile",
+      "status": "ok",
+      "surface": "cli"
+    },
+    {
+      "actor": "person-simulated",
+      "n": 5,
+      "name": "add_track_squall-line",
+      "obs": {
+        "album_revision": 4,
+        "branch_name": "album-squall-line"
+      },
+      "stage": "compile",
+      "status": "ok",
+      "surface": "cli"
+    },
+    {
+      "actor": "person-simulated",
+      "n": 6,
+      "name": "add_track_long-watch",
+      "obs": {
+        "album_revision": 5,
+        "branch_name": "album-long-watch"
+      },
+      "stage": "compile",
+      "status": "ok",
+      "surface": "cli"
+    },
+    {
+      "actor": "system",
+      "n": 7,
+      "name": "sequence_preview",
+      "obs": {
+        "method": "exhaustive",
+        "order": [
+          "ignition",
+          "long-watch",
+          "squall-line",
+          "first-light"
+        ],
+        "unchanged": true
+      },
+      "stage": "album_sequencing",
+      "status": "ok",
+      "surface": "cli"
+    },
+    {
+      "actor": "person-simulated",
+      "n": 8,
+      "name": "stale_apply_refused",
+      "obs": {
+        "code": "ws.album.stale",
+        "exit": 7,
+        "unchanged": true
+      },
+      "stage": "album_sequencing",
+      "status": "refused",
+      "surface": "cli"
+    },
+    {
+      "actor": "person-simulated",
+      "n": 9,
+      "name": "sequence_applied",
+      "obs": {
+        "album_revision": 6
+      },
+      "stage": "album_sequencing",
+      "status": "ok",
+      "surface": "cli"
+    },
+    {
+      "actor": "system",
+      "n": 10,
+      "name": "arc_check",
+      "obs": {
+        "energy": [
+          0.7276,
+          0.4444,
+          0.7101,
+          0.4652
+        ],
+        "order": [
+          "ignition",
+          "long-watch",
+          "squall-line",
+          "first-light"
+        ],
+        "rules": 8,
+        "template": "classic-v1"
+      },
+      "stage": "album_sequencing",
+      "status": "pass",
+      "surface": "cli"
+    },
+    {
+      "actor": "system",
+      "n": 11,
+      "name": "album_metrics",
+      "obs": {
+        "curves": {
+          "density": [
+            22.6261,
+            12.8473,
+            22.4212,
+            11.2408
+          ],
+          "energy": [
+            0.7276,
+            0.4444,
+            0.7101,
+            0.4652
+          ],
+          "plan_energy": [
+            0.8208,
+            0.4647,
+            0.7792,
+            0.5167
+          ],
+          "tempo": [
+            116.0,
+            92.0,
+            124.0,
+            84.0
+          ]
+        },
+        "motifs": {
+          "BEACON": {
+            "recurring": true,
+            "tracks_with": 3
+          },
+          "TIDE": {
+            "recurring": true,
+            "tracks_with": 4
+          }
+        },
+        "order": [
+          "ignition",
+          "long-watch",
+          "squall-line",
+          "first-light"
+        ]
+      },
+      "stage": "metrics",
+      "status": "ok",
+      "surface": "cli"
+    },
+    {
+      "actor": "system",
+      "n": 12,
+      "name": "album_export",
+      "obs": {
+        "files": {
+          "01-ignition.mgl": "484086175c2d6c6c76351b88c1c6efc9cdc317547b5a0ab4c7c7c7e0965cd161",
+          "01-ignition.mid": "670d1f01c52189a7b49bcae92b64cb7ef496f77049f81962512e40b4f52b5253",
+          "02-long-watch.mgl": "d6c7ede4111b8c6865299891fb27fb34395d9be91d8f6e9ea43dfc1abffc7bf7",
+          "02-long-watch.mid": "706b88121f7c623ae5a9e29e050302f02d8ecd67f9d49336578201a1ef6188b0",
+          "03-squall-line.mgl": "d011fc74d036dbc4afba1a89be7e672c35b8761ed18e2a7d9c707a4128b8890c",
+          "03-squall-line.mid": "831906813e69c974d15868cb2bc977f0dd6e6b52df6f3d69b6c1ec5403f5de94",
+          "04-first-light.mgl": "b37656de436a414ec7c52ae9f0b5287470af54b33375be86d641cf8590aa7a8a",
+          "04-first-light.mid": "0ace4b8b9c73a53346ca78559f513f2dd5124719d7902542e1dbea6f8aaf8487",
+          "manifest.json": "(contains workspace ids; checked, not recorded)"
+        },
+        "manifest_hashes_match": true,
+        "manifest_schema": "mg.album.export/1"
+      },
+      "stage": "export",
+      "status": "ok",
+      "surface": "cli"
+    }
+  ],
+  "story": "US2",
+  "title": "Album sequencing and export through the midigenesis_ws executable (scripted person, no model)"
+}

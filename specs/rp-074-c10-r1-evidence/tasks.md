@@ -1,0 +1,72 @@
+# Tasks: Evidence C10-R1 (RP-074)
+
+**Input**: specs/rp-074-c10-r1-evidence/ (spec.md, plan.md, research.md, data-model.md, contracts/c10-r1-merge.md,
+quickstart.md)
+
+**Paths**: relative to `docs/lab/paper/` unless they start with `specs/` or `docs/pdf/`. Scratch work goes in
+`C:/Users/rpanc/AppData/Local/Temp/claude/86cb68cd55a1d0bc/11a82ecd-8dae-4e3c-9afd-47feb53dc079/scratchpad/sk-c10/`.
+
+**Tests**: none requested (research feature). Validation follows quickstart.md.
+
+**Gate**: Phases 2+ start only after the lead's "proceed" (another agent is editing lit/C10.json). No git writes.
+
+Format: `- [ ] T### [P] [US#] description path`.
+
+## Phase 1: Setup
+
+- [X] T001 Read the current C10-R1 entry (links, contrary, argument_note, argument_note_revision) and write a pre-merge snapshot of all four reasons (counts: C10-R1 counted 4, direct 1, contrary 2) to sk-c10/before.json from lit/C10.json
+- [X] T002 [P] List the 5 candidates (4 from lit/candidates/scout-sys/C10-R1.json, 1 from lit/candidates/scout-contra/C10.json) with work_key, cache_file, cache_sha256, locator, verdict_proposed and directness in sk-c10/r1-candidates.txt
+
+## Phase 2: Foundational (blocking)
+
+- [X] T003 Re-read lit/C10.json just before editing; confirm the lead has said "proceed" and that only C10-R1 will be touched by this feature (spec: concurrent-edit edge case) in lit/C10.json
+- [X] T004 Check for duplicates: compare each candidate's DOI, arXiv ID and title with every C10-R1 link and contrary entry; record that POMACS and Ollama in the Wild are distinct studies of the same phenomenon (FR-014) in sk-c10/r1-candidates.txt
+
+## Phase 3: User Story 1 - verified LLM-application evidence (P1)
+
+Goal: C10-R1 gains verified direct LLM-application links beside the normative ones.
+
+Independent test: quickstart.md steps 1, 2, 4 and 5.
+
+- [X] T005 [P] [US1] Verify identity of LLM-Redactor (arXiv record 2604.12064; OpenAlex W7154474825, bearer header from the key file, never printed) and PoPETs (Crossref 10.56553/popets-2026-0015; OpenAlex W7125652705); log each lookup tagged RP-074 in lit/search-log-C10.jsonl
+- [X] T006 [P] [US1] Recompute sha256 of docs/pdf/arxiv-2604.12064.pdf (36bff4c9...) and docs/pdf/popets-2026-0015.pdf (b496acc6...) and record the comparison in sk-c10/r1-verify.json
+- [X] T007 [US1] Read LLM-Redactor Sec 4.1 (p. 5), Sec 7.2 and Table 6 (pp. 7-8), Sec 7.9 (p. 12) in docs/pdf/arxiv-2604.12064.pdf; confirm 15.3% (redaction only, PII prompts), 43.6% (combined, implicit identity) and the local-coverage range; mark the local-route zero leakage as by construction (FR-013) in sk-c10/r1-verify.json
+- [X] T008 [US1] Read PoPETs Abstract and Sec 1 (p. 1) in docs/pdf/popets-2026-0015.pdf; confirm 5,286 GPTs, 44,102 parameters, about 35% enabling sensitive or identifying data sharing, 15% full policy disclosure; note "declared, not observed" in limitations, in sk-c10/r1-verify.json
+- [X] T009 [US1] Merge each passing supporting candidate into reasons[C10-R1].links keeping all scout fields and adding "revision": 3, "merged_from": "scout-sys", "music_domain": false (unless the text shows music) and a verification block {identity_source, identity_ok, sha256_ok, locator_read, notes}, in lit/C10.json
+- [X] T010 [US1] Add one screening row per supporting candidate (stage full_text, decision, reason with verification result and RP-074, claim_reason C10-R1) to lit/screening-C10.csv
+
+## Phase 4: User Story 2 - counterevidence answered or conceded (P1)
+
+Goal: Contrary evidence on exposed local serving and on-device retention is merged and the note concedes it.
+
+Independent test: quickstart.md step 3; contract item 4.
+
+- [X] T011 [P] [US2] Verify identity of POMACS (Crossref 10.1145/3788097; OpenAlex W7140879077; arXiv 2505.02502, title difference recorded), arXiv 2606.10173 (OpenAlex W7164154684) and Ollama in the Wild (arXiv 2609.07115; Crossref 10.1145/3777912.3839823 checked, key chosen by research R2); log each lookup tagged RP-074 in lit/search-log-C10.jsonl
+- [X] T012 [P] [US2] Recompute sha256 of docs/pdf/arxiv-2505.02502.pdf (0d695f67...), docs/pdf/arxiv-2606.10173.pdf (2008d487...) and docs/pdf/arxiv-2609.07115.pdf (0fd5654b...) and record the comparison in sk-c10/r1-verify.json
+- [X] T013 [US2] Read POMACS Abstract, Sec 1 (p. 1), Table I (p. 3) (320,102 services; 155,423 Ollama hosts; over 35% unauthenticated answers), arXiv 2606.10173 Abstract and Sec I (p. 1), and Ollama in the Wild Abstract and Sec 1 (152,137 cumulative IPs; 0.43-2.90% upgraded in place); decide Ollama in the Wild directness by the C10 rule and log it, in sk-c10/r1-verify.json
+- [X] T014 [US2] Merge each passing contrary candidate into reasons[C10-R1].contrary with bearing, "revision": 3, "merged_from" ("scout-sys" for POMACS and arXiv 2606.10173, "scout-contra" for Ollama in the Wild), "music_domain": false and a verification block, in lit/C10.json
+- [X] T015 [US2] Add one screening row per contrary candidate to lit/screening-C10.csv
+- [X] T016 [US2] Rewrite reasons[C10-R1].argument_note in 4 sentences or fewer (research R5): (1) Kleppmann, Spiekermann and Cranor, Hoepman; (2) PAPILLON, LLM-Redactor (measured residual leakage, not the by-construction zero) and PoPETs; (3) entailment; (4) concede exposed local inference servers (POMACS and Ollama in the Wild as one finding; qualifier: loopback-bound, access-controlled serving) and weaker local models (PAPILLON 88.2 → 77.2); set argument_note_revision to 4, in lit/C10.json
+- [X] T017 [US2] Count the note's sentences and check that every work it names is counted (claim-evidence-matrix.csv) or merged by this feature; fix if not, in lit/C10.json
+
+## Phase 5: Polish
+
+- [X] T018 Check that every lookup from T005-T013 appears in lit/search-log-C10.jsonl (date, source, query, returned, examined, notes "RP-074") and every candidate in lit/screening-C10.csv
+- [X] T019 Validate the JSON (parse), the CSV (constant column count) and the unchanged other reasons (diff against sk-c10/before.json) for lit/C10.json and lit/screening-C10.csv
+- [X] T020 Run quickstart.md steps 1-6 and append the counts (counted / merged links / merged contrary / dropped, and whether SC-002 was met) under a "Results" heading in specs/rp-074-c10-r1-evidence/quickstart.md
+
+## Dependencies
+
+- Phase 1 → Phase 2 (needs "proceed") → US1 → US2 (the note depends on all merges) → Polish.
+- Within US1: T005 and T006 in parallel; T007-T008 need T006; T009 needs T005-T008.
+- Within US2: T011 and T012 in parallel (and in parallel with US1's T005-T006); T013 needs T012; T016 needs T009 and
+  T014.
+
+## Parallel example
+
+- T005, T006, T011 and T012 touch different registries or files and can run together.
+
+## Implementation strategy
+
+MVP: US1 (verified supporting merges). Then US2 (contrary merges and note). Stop at "implemented, awaiting
+re-review"; the lead re-reviews, counts and runs tools/integrate.py.

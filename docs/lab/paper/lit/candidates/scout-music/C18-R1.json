@@ -1,0 +1,28 @@
+[
+ {
+  "work_key": "doi:10.5281/zenodo.849592",
+  "title": "Album and Artist Effects for Audio Similarity at the Scale of the Web",
+  "authors": "Arthur Flexer; Dominik Schnitzer",
+  "year": 2009,
+  "venue": "Proceedings of the 6th Sound and Music Computing Conference (SMC 2009), Porto",
+  "doi": "10.5281/zenodo.849592",
+  "arxiv": "",
+  "openalex": "W2170096380",
+  "url": "https://doi.org/10.5281/zenodo.849593",
+  "version": "published",
+  "access": "full_text",
+  "locator": "Sec 1, PDF p.1; Sec 3, PDF p.2; Sec 4.1, Table 4 and Fig. 1, PDF p.3",
+  "finding": "Among 254,398 songs from 18,386 albums, a song's nearest timbre (MFCC) neighbour came from the same album 27.9% of the time and from the same artist's other albums 35.8%; album precision exceeded artist precision, while a rhythm-based feature showed almost no album effect.",
+  "entailment": "Large-scale evidence that songs on one album share a measurable timbral palette beyond the artist effect, supporting palette consistency as a measurable within-collection property.",
+  "context": "Web-shop 30-s previews; 1700 artists with 6-29 albums each; MFCC single-Gaussian vs fluctuation-pattern similarity.",
+  "limitations": "Audio timbre/production, not MIDI instrumentation; correlational.",
+  "directness": "direct",
+  "counterevidence": "No album effect for the rhythm-based feature, so the consistency is timbral, not rhythmic.",
+  "cache_sha256": "3fb51fc5790cce02411a85c43336f8126418fba7fcd1c8590ae8492367294e22",
+  "cache_file": "smc2009-flexer-album-artist-effects.pdf",
+  "source_url": "https://zenodo.org/api/records/849593/files/smc_2009_011.pdf/content",
+  "verdict_proposed": "supports",
+  "revision": 3,
+  "scout": "music"
+ }
+]

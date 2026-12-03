@@ -1,0 +1,78 @@
+---
+
+description: "Task list for RP-122 Argument node C05"
+---
+
+# Tasks: Argument node C05 (executable musical tools)
+
+**Input**: Design documents from `specs/rp-122-c05-argument/`
+
+**Prerequisites**: plan.md, spec.md, research.md, data-model.md, contracts/c05-node.md, quickstart.md; RP-054..RP-057
+implemented
+
+**Tests**: No automated tests requested; validation is the quickstart checks (T011).
+
+**Organization**: by user story. `SCRATCH` =
+`C:/Users/rpanc/AppData/Local/Temp/claude/86cb68cd55a1d0bc/11a82ecd-8dae-4e3c-9afd-47feb53dc079/scratchpad/sk-c05/`.
+The only repository write is `docs/lab/paper/argument-nodes/C05.md`; `argument-map.md` is not edited; no git writes.
+
+## Phase 1: Setup
+
+- [X] T001 Confirm RP-054..RP-057 are implemented (each tasks.md complete, quickstart passed) and record the post-merge state of docs/lab/paper/lit/C05.json (links per reason, which are revision 3) in SCRATCH/node-inputs.md
+
+## Phase 2: Foundational
+
+- [X] T002 [P] Collect C05 counted links from docs/lab/paper/claim-evidence-matrix.csv (rows 57-67) and the C05 register entries from docs/lab/paper/counterarguments.md into SCRATCH/node-inputs.md
+- [X] T003 [P] Collect X4 results and scope, §4 exploratory P1a observations and the blocked RQ05 arm from docs/lab/paper/experiments.md and docs/lab/paper/preregistration.json into SCRATCH/node-inputs.md
+
+## Phase 3: User Story 1 - Complete C05 argument in one block (P1)
+
+**Independent Test**: quickstart steps 1-5.
+
+- [X] T004 [US1] Draft "Claim (final)" (at most 60 words, no stronger than `revised_claim` in docs/lab/paper/lit/C05.json; keeps "can", text/code-agent scope, untested-for-music clause unless CSyMR is counted) in SCRATCH/C05-node-draft.md
+- [X] T005 [US1] Draft "Warrant" in "claim, because R1 ...; R2 ...; R3 ...; R4 ..." form citing only matrix-counted links; mark revision-3 links "(pending re-review)" in SCRATCH/C05-node-draft.md
+- [X] T006 [US1] Draft "Qualifiers" (text/code and QA evidence; one-model and preprint limits; non-local edits; step attribution) in SCRATCH/C05-node-draft.md
+
+## Phase 4: User Story 2 - Counterargument answered or conceded (P1)
+
+**Independent Test**: quickstart step 4 and the defeat count recorded.
+
+- [X] T007 [US2] Apply the defeat-count rule (reasons defeated if true; ties: music evidence, then bearing on the claim itself) to the C05 register entries plus Phase B contrary entries; record counts in SCRATCH/node-inputs.md; draft "Strongest counterargument" + "Response" (expected: tool failure modes; partial concession) in SCRATCH/C05-node-draft.md — chosen: tool failure modes (defeats R1, R3; tie with extra-information broken by music evidence, CSyMR category 50.0 vs 73.1)
+
+## Phase 5: User Story 3 - Experiments and edges stated honestly (P1)
+
+**Independent Test**: quickstart steps 6-7.
+
+- [X] T008 [US3] Draft "Experiments": X4 (80/80 refusals per fault class; 24/80 if only semantic codes; no AI actor; single process) as limit/support for R3's system part; RQ05 blocked; P1a exploratory only; X1-X3, X5-X7 do not bear; in SCRATCH/C05-node-draft.md
+- [X] T009 [US3] Draft "Edges": depends on C07 (transactional edits make proposals safe to apply); depends on C13 (diagnoses rest on diagnostic metrics, not quality); pillar P3 with C04, C06; plus "Check: pending lead adversarial check", in SCRATCH/C05-node-draft.md
+
+## Phase 6: Polish
+
+- [X] T010 Build the trace table (sentence → matrix row | register entry | X result) in SCRATCH/C05-trace.md, trim the draft to <= 250 words (hard 275), then write docs/lab/paper/argument-nodes/C05.md with heading `### C05 (RP-122) - Executable musical tools` in the block format of specs/rp-002-argument-nodes/contracts/argument-node.md — written; 263 content words (target 250, hard 275); claim 60 words
+- [X] T011 Run quickstart.md checks 1-7 against docs/lab/paper/argument-nodes/C05.md; record in SCRATCH/verify-node.md — PASS 7/7 (argument.md 17 open by lead design)
+- [X] T012 Report to the lead: node path, word count, chosen counterargument and its defeat count, edges, open items (adversarial check, counterarguments.md regeneration, manuscript alignment)
+
+## Dependencies & Execution Order
+
+- T001 blocks all (needs RP-054..RP-057). T002, T003 [P] after T001.
+- US1 T004-T006, US2 T007, US3 T008-T009 can be drafted in any order after Phase 2 (one draft file: sequential edits).
+- T010 → T011 → T012.
+
+## Parallel Example
+
+```text
+T002 matrix/register collection || T003 experiment collection
+```
+
+## Implementation Strategy
+
+MVP = US1 (wording + warrant + qualifiers); then US2 and US3; write the file once at T010.
+
+## Phase 7: Convergence
+
+- [X] T013 Add the system's own failure modes from docs/lab/paper/manuscript.md to the counterargument of docs/lab/paper/argument-nodes/C05.md: MCP diagnosis tool misleading on 2 of 4 songs (exploratory); 0 tool calls for Claude at effort low (MG-375) and for Qwen (P1a, MG-607); tool use cost 2.3 times as much (MG-375); state that "fewer, not zero" is untested for musical tools per FR-004 (partial)
+- [X] T014 Reword tau-bench ("actions passing the available checks can still be wrong", gpt-4o 61% retail, 35% airline) and ToolBeHonest (diagnostic score on built-to-fail tasks) in docs/lab/paper/argument-nodes/C05.md per FR-003 (contradicts)
+- [X] T015 Reconcile the R2 warrant in docs/lab/paper/argument-nodes/C05.md with X4 deviation 7 (the tested commit path replaces the whole score); add Diff-XYZ (applicability only) and AI Chains (attribution by inspection) to the warrant per FR-003 (contradicts)
+- [X] T016 Add the X4 caveats (one command-line principal, no AI actor, false refusals under locks untested, cluster Wilson 0.68-1.00, harness committed after the run) and say "exit codes 5 and 7" in docs/lab/paper/argument-nodes/C05.md per FR-005 (partial)
+- [X] T017 Update the final wording with the reviewer's revised-claim tail, remove the stale "(pending re-review)" markers and open items, keep the body <= 275 words in docs/lab/paper/argument-nodes/C05.md per FR-010/FR-011/SC-002 (partial)
+- [X] T018 Re-run quickstart checks 1-7 and the trace table; record in SCRATCH/verify-node.md per SC-003 (partial)

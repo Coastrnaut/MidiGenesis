@@ -1,0 +1,58 @@
+# Tasks: Evidence C14-R4 (RP-093)
+
+**Input**: Design documents from `specs/rp-093-c14-r4-evidence/`
+**Prerequisites**: plan.md, spec.md, research.md, data-model.md, contracts/reason-evidence.md, quickstart.md
+**Tests**: none requested (research data); validation by quickstart.md checks.
+**Order**: runs after RP-092 T011, last of the four C14 evidence features (sequential edits of `docs/lab/paper/lit/C14.json`).
+Phase B (implement) starts only after the lead's "proceed".
+
+## Phase 1: Setup
+
+- [X] T001 Re-read `docs/lab/paper/lit/C14.json`, snapshot it to the scratchpad `sk-c14/C14.before-rp093.json`, confirm it parses, and re-derive the C14-R4 baseline (Le Digabel and Wild, Sterne et al., Gelbart et al. counted, all indirect; contrary empty)
+- [X] T002 [P] Recompute sha256 of `docs/pdf/arxiv-2504.08721.pdf`, `docs/pdf/shadbahr2023-commmed.pdf`, `docs/pdf/emmanuel2021-jbigdata.pdf` and compare with `cache_sha256` in `docs/lab/paper/lit/candidates/scout-eval/C14-R4.json`
+
+## Phase 2: Foundational
+
+- [X] T003 [P] Resolve identities: Crossref 10.2514/6.2024-4401 and OpenAlex W4391949467 with a title/author match to arXiv 2504.08721 (Bussemaker et al.); Crossref 10.1038/s43856-023-00356-z and OpenAlex W4387407668 (Shadbahr et al.); Crossref 10.1186/s40537-021-00516-9 and OpenAlex W3170657538 (Emmanuel et al.); log each query in `docs/lab/paper/lit/search-log-C14.jsonl` with notes starting "RP-093 C14-R4"
+
+## Phase 3: User Story 1 - Multi-objective failed-evaluation link (P1)
+
+**Goal**: candidates verified and merged or dropped. **Independent test**: quickstart steps 1-2.
+
+- [X] T004 [US1] Read the Bussemaker et al. locator (Abstract; Sec III, pp. 7-8; Table 4, p. 11) and the Shadbahr et al. locator (Abstract; Results and summary, pp. 1-2) with `pdftotext`; confirm that the handling of failed or missing values changed results (regret, classifier performance, interpretation)
+- [X] T005 [US1] Read the Emmanuel et al. locator (missingness mechanisms and deletion, pp. 3-5) and decide: merge only if it states a finding beyond Sterne et al. (for example pairwise deletion yielding inconsistent correlation matrices); otherwise drop as redundant
+- [X] T006 [US1] For each passing candidate: append to C14-R4 `links` in `docs/lab/paper/lit/C14.json` with all fields kept, `"revision": 3`, `"merged_from": "scout-eval"`, `"music_domain": false`; if Shadbahr et al.'s scout entailment does not already say so, append that its support is limited to "how unknown values are filled changes downstream results" (never replace scout text); skip duplicates
+- [X] T007 [US1] Write one row per candidate to `docs/lab/paper/lit/screening-C14.csv` (stage full_text, decision include|exclude, reason incl. "redundant with Sterne et al." if dropped, claim_reason C14-R4)
+
+## Phase 4: User Story 2 - Missing direct evidence closed honestly (P1)
+
+**Goal**: direct link or no-direct closure, plus a logged contrary search. **Independent test**: quickstart step 3.
+
+- [X] T008 [US2] Run >= 6 queries across >= 2 sources (OpenAlex with bearer header and `select=`, per-page <= 10; Crossref second): missing metric values music generation evaluation; missing objective values Pareto ranking; imputation multi-objective selection; failed evaluations evolutionary music; missing data ranking candidates bias; and the contrary query "imputation does not change ranking"; log each tagged RP-093 in `docs/lab/paper/lit/search-log-C14.jsonl`
+- [X] T009 [US2] Screen examined hits in `docs/lab/paper/lit/screening-C14.csv`; merge a direct or contrary hit only after the T002-T004 checks (a contrary goes to C14-R4 `contrary` with a `bearing`)
+- [X] T010 [US2] If no direct link results, add a one-line `no_direct_search` to C14-R4 in `docs/lab/paper/lit/C14.json` naming the query families, sources and count
+
+## Phase 5: User Story 3 - Argument note with limits (P2)
+
+**Goal**: honest note. **Independent test**: quickstart step 4.
+
+- [X] T011 [US3] Rewrite C14-R4 `argument_note` in `docs/lab/paper/lit/C14.json`: at most 4 sentences; Le Digabel and Wild (hidden constraints), Sterne et al. (complete-case bias) and Gelbart et al. (modelling failures beats worst-value substitution; method-versus-baseline caveat) plus Bussemaker et al. and Shadbahr et al. (unreviewed) entail explicit treatment; state that no work ranks music candidates, that no X experiment tested unknown values, and whether the logged contrary search found anything; quotes under 15 words
+
+## Phase 6: Polish
+
+- [X] T012 Run quickstart.md steps 1-4 and the checks in `specs/rp-093-c14-r4-evidence/contracts/reason-evidence.md`; confirm C14-R1..R3 and claim-level fields are byte-identical to the T001 snapshot
+- [X] T013 Record the outcome (merged or dropped per candidate; counted 3; query count; contrary result) for the Phase B report; status "implemented, awaiting re-review"
+
+## Dependencies
+
+RP-092 T011 → T001 → T002, T003 (parallel) → US1 (T004-T007) → US2 (T008-T010) → US3 (T011) → T012-T013. RP-131
+starts after T012.
+
+## Parallel example
+
+T002 and T003 are independent; T004/T005 (PDF reading) and T008 (registry queries) may overlap; writes to
+`lit/C14.json` are sequential.
+
+## Implementation strategy
+
+MVP = US1 (the multi-objective link). US2 closes direct and contrary searches; US3 writes the note.

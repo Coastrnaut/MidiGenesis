@@ -1,7 +1,7 @@
 {
  "claim": "C09",
  "claim_text": "Versioned workspace persistence can improve computational recoverability and provenance.",
- "revised_claim": "Transactional, versioned workspace persistence can improve crash recoverability and the reconstruction of prior states, provided the storage engine and file system honour its durability and ordering assumptions. Under injected crashes, versioned stores such as Git and Mercurial showed vulnerabilities, and under injected power faults, databases including SQLite lost committed transactions. Recoverability must therefore be verified by fault injection rather than assumed. Archives must also carry descriptive metadata. Versioned persistence records change provenance but does not by itself guarantee long-term reproducibility. Crash recovery and archive transfer are supported only by analogy from database, file-system and research-packaging literature. Reconstruction of earlier states and isolation of alternatives also have music-domain support, but only from design reports and small qualitative studies (a 2002 cooperative score editor, a six-person live-coding version-control study, an LLM web-DAW demonstration). None of these measured reconstruction fidelity or tested stored histories under failure.",
+ "revised_claim": "Transactional, versioned workspace persistence can improve crash recoverability and the reconstruction of prior states, provided the storage engine and file system honour its durability and ordering assumptions. Under injected crashes, versioned stores such as Git and Mercurial showed vulnerabilities, and under injected power faults, databases including SQLite lost committed transactions. Under injected fsync failures, five widely used stores including SQLite lost or corrupted data, and mature Linux file systems (and one verified file system) had crash-consistency bugs. Recoverability must therefore be verified by fault injection rather than assumed. Archives must also carry descriptive metadata. Versioned persistence records change provenance but does not by itself guarantee long-term reproducibility. Crash recovery and archive transfer are supported only by analogy from database, file-system and research-packaging literature. Reconstruction of earlier states and isolation of alternatives also have music-domain support, but only from design reports and small qualitative studies (a 2002 cooperative score editor, a six-person live-coding version-control study, an LLM web-DAW demonstration). None of these measured reconstruction fidelity or tested stored histories under failure.",
  "reasons": [
   {
    "id": "C09-R1",
@@ -101,16 +101,94 @@
      "title": "Torturing Databases for Fun and Profit (Zheng, Tucek, Huang, Qin, Lillibridge, Yang, Zhao, Singh; OSDI 2014)",
      "locator": "Abstract; Sec 5.1.3 'SQLite' p. 459; Sec 5.2 and Table 1 p. 459",
      "finding": "Under injected clean power faults all 8 tested databases misbehaved, and 12 of 15 database/file-system combinations violated an ACID property. SQLite in its default rollback-journal mode lost a committed transaction under every workload, and the authors also hit an atomicity error in WAL mode.",
-     "bearing": "This is the exact storage engine family a SQLite-backed workspace uses. Crash recovery returns to the last committed state only if the engine and file system honour their assumptions, which must be verified by fault injection. Tests ran on Linux ext3/XFS, not Windows NTFS.",
+     "bearing": "This is the storage engine family a SQLite-backed workspace uses. Crash recovery returns to the last committed state only if the engine and file system honour their assumptions, which must be verified by fault injection. SQLite was tested on Linux ext3/XFS, but a commercial database (SQL-C) tested on Windows 7 NTFS also showed durability violations. The WAL-mode atomicity error occurred without a power fault and was excluded from Table 1, so it is a bug report, not a crash-recovery result.",
      "cache_sha256": "4aaaa0eddce031668cfd5e083b239bcce20b4dfadbe992161e788814c40dc9e1",
      "cache_path": "out/paper-cache/zheng2014-osdi-torturing-databases.pdf",
      "source_url": "https://www.usenix.org/system/files/conference/osdi14/osdi14-paper-zheng_mai.pdf",
      "revision": 3,
-     "change": "evidence round 2 (RP-062..RP-073, RP-086..RP-089 worker ev2-d, 2026-12-03): new link, needs independent re-review"
+     "change": "evidence round 2 (RP-062..RP-073, RP-086..RP-089 worker ev2-d, 2026-12-03): new link, needs independent re-review",
+     "lead_fix": "bearing corrected: NTFS was tested (SQL-C on Windows 7) and the WAL error is not a power-fault result, per review-round2-C07-C08-C09-C20.json"
+    },
+    {
+     "work_key": "arxiv:1810.02904",
+     "title": "Finding Crash-Consistency Bugs with Bounded Black-Box Crash Testing",
+     "authors": "Jayashree Mohan; Ashlie Martinez; Soujanya Ponnapalli; Pandian Raju; Vijay Chidambaram",
+     "year": 2018,
+     "venue": "arXiv preprint of the OSDI 2018 paper (USENIX OSDI 18)",
+     "doi": "10.48550/arXiv.1810.02904",
+     "arxiv": "1810.02904",
+     "openalex": "",
+     "url": "https://arxiv.org/abs/1810.02904",
+     "version": "preprint",
+     "access": "full_text",
+     "locator": "Abstract and Sec. 1 (p. 1-2); bug study Sec. 3",
+     "finding": "Bounded black-box crash testing reproduced 24 of 26 crash-consistency bugs reported over five years and found 10 new ones in mature Linux file systems (e.g. non-atomic rename, files lost after fsync) plus one in the verified FSCQ. Most reported bugs needed three or fewer operations and a crash right after a persistence point.",
+     "entailment": "Supports the reason's proviso: an application protocol that relies on rename atomicity and fsync is only safe if the file system honours those guarantees, which mature file systems sometimes do not; hence recoverability must be checked by crash injection rather than assumed.",
+     "context": "Linux file systems (ext4, xfs, btrfs, F2FS) and the verified FSCQ; study of 26 reported crash-consistency bugs, then CrashMonkey/ACE bounded workload generation with simulated power loss after persistence points.",
+     "limitations": "File-system level (Linux), not an application or a music/creative tool; Windows NTFS not studied. Supports the qualification more than the positive claim. Locator read in the arXiv preprint, not the OSDI proceedings copy.",
+     "directness": "indirect",
+     "counterevidence": "The study itself is evidence against assuming durability: even a formally verified file system had a crash bug.",
+     "cache_sha256": "b1010a175576611e01e60a33a32004f0082a7d806c4ba5eb694d9fa32f27230c",
+     "cache_file": "repro-crashmonkey-1810.02904.pdf",
+     "source_url": "https://arxiv.org/pdf/1810.02904",
+     "verdict_proposed": "include (qualifier/contrary to unconditional recovery)",
+     "revision": 3,
+     "scout": "repro",
+     "bearing": "Limits the reason: mature Linux file systems, and the verified FSCQ, broke crash-consistency guarantees (rename atomicity, files lost after fsync), so logged recovery returns a consistent state only if the file system honours its ordering and durability assumptions; recoverability must be checked by crash injection. B3 crashes only after persistence points and excludes crashes mid-operation (Sec 1), so it bounds rather than exhausts file-system failure modes.",
+     "merged_from": "scout-repro",
+     "music_domain": false,
+     "review_status": "reviewed: accepted as contrary/qualifier (independent-review-round3-C09, 2026-12-03)",
+     "verification": {
+      "identity": "OpenAlex W2895482461 (arXiv 1810.02904): title, 5 authors, 2018 match; published version OSDI 2018 (one study; extended version ACM TOS 2019, doi:10.1145/3320275, not read)",
+      "cache": "docs/pdf/repro-crashmonkey-1810.02904.pdf sha256 matches cache_sha256",
+      "locator": "read by RP-070 implementer in the arXiv copy: Abstract and Sec 1 (24 of 26 reported bugs reproduced, 10 new bugs, one in FSCQ; rename atomicity and lost persisted files), Sec 3 (26-bug study, most need three or fewer operations); Sec 3 text says all reported bugs follow fsync-related calls",
+      "date": "2026-12-03",
+      "by": "RP-070"
+     }
+    },
+    {
+     "work_key": "url:usenix.org/conference/atc20/presentation/rebello",
+     "title": "Can Applications Recover from fsync Failures?",
+     "authors": "Anthony Rebello; Yuvraj Patel; Ramnatthan Alagappan; Andrea C. Arpaci-Dusseau; Remzi H. Arpaci-Dusseau",
+     "year": 2020,
+     "venue": "USENIX ATC 2020",
+     "doi": "",
+     "arxiv": "",
+     "openalex": "",
+     "url": "https://www.usenix.org/conference/atc20/presentation/rebello",
+     "version": "published",
+     "access": "full_text",
+     "locator": "Abstract; Sec 4.3, Table 2 (application findings)",
+     "finding": "Under injected fsync failures, none of five widely used stores (PostgreSQL, LMDB, LevelDB, SQLite, Redis) handled the failure correctly; outcomes included data loss, corruption, returning old versions and false failure reports, partly because file systems mark pages clean after a failed fsync so retry is ineffective.",
+     "entailment": "contrary: Transactional engines did not survive a failed durability call (fsync I/O error): under injected fsync failures, mature stores including SQLite lost or corrupted data or returned old versions, partly because file systems mark pages clean after a failed fsync, so retry is ineffective.",
+     "bearing": "Transactional engines did not survive a failed durability call (fsync I/O error): under injected fsync failures, mature stores including SQLite lost or corrupted data or returned old versions, partly because file systems mark pages clean after a failed fsync, so retry is ineffective.",
+     "context": "Fault injection of fsync failures (I/O errors on data-block writes). File-system behaviour measured on ext4, XFS and Btrfs (Sec 3); the five applications (PostgreSQL, LMDB, LevelDB, SQLite, Redis) were tested on CuttleFS, a FUSE file system emulating those behaviours (Sec 4).",
+     "limitations": "Linux file systems (ext4, XFS, Btrfs), not Windows NTFS; single fsync-failure fault model; 2020 versions.",
+     "directness": "indirect",
+     "counterevidence": "n/a (this entry is itself contrary evidence)",
+     "cache_sha256": "81793e13087ca8b5922baa9356cee7c43f51c0c690fe178dc9fedb6f6a1d9c7a",
+     "cache_file": "usenix-atc20-rebello.pdf",
+     "source_url": "https://www.usenix.org/system/files/atc20-rebello.pdf",
+     "target_reason": "C09-R1",
+     "verdict_proposed": "contrary",
+     "rebuttal_hint": "Concede and keep the claim conditional on storage honouring durability; answer with fault-injection tests of the MidiGenesis save path (failed flush, torn write, rename failure) and the rule that billable work pauses on save failure; do not claim recoverability without those tests.",
+     "revision": 3,
+     "scout": "contra",
+     "merged_from": "scout-contra",
+     "music_domain": false,
+     "review_status": "reviewed: accepted as contrary (independent-review-round3-C09, 2026-12-03; fsync-failure and CuttleFS wording applied)",
+     "verification": {
+      "identity": "OpenAlex W3042805522 (USENIX ATC 2020) and the USENIX ATC 2020 open-access proceedings cover page in the cached PDF: title, 5 authors, 2020 match; an extended version is ACM TOS 2021 (doi:10.1145/3450338, OpenAlex W3171277139), not read",
+      "cache": "docs/pdf/usenix-atc20-rebello.pdf sha256 matches cache_sha256",
+      "locator": "read by RP-070 implementer: Abstract (none of the strategies of five applications sufficient; data loss and corruption), Sec 4.3 Findings and Table 2 (OldVersion, corruption, false failures per application), Table 1 (pages marked clean after failed fsync)",
+      "date": "2026-12-03",
+      "by": "RP-070"
+     }
     }
    ],
    "note": "Narrowed to make the storage-stack condition explicit.",
-   "argument_note": "Haerder and Reuter, and Gray, show that a write-ahead log with undo and redo returns storage to the last transaction-consistent state after a crash. Pillai et al. show that applications, Git and Mercurial among them, break this when they mis-handle file-system ordering. The strongest counterevidence is the newly added contrary link: Zheng et al. found ACID violations in 12/15 database/file-system combinations under power faults, including committed SQLite transactions lost in rollback-journal mode. This is conceded through the reason's proviso and the claim's requirement of fault injection. No music-domain study of crash recovery was found, so every R1 link remains indirect."
+   "argument_note": "Haerder and Reuter, and Gray, show that a write-ahead log with undo and redo returns storage to the last transaction-consistent state after a crash; Pillai et al. show that applications, Git and Mercurial among them, break this when they mis-handle file-system ordering. Strongest counterevidence: Zheng et al. found ACID violations in 12/15 database/file-system combinations under power faults, including committed SQLite transactions lost in rollback-journal mode (on ext3/XFS) and durability violations of a commercial database on Windows NTFS; their WAL atomicity error occurred without a power fault. Rebello et al. found that none of five stores, SQLite included, handled injected fsync failures (I/O errors on durability calls, emulated per file system) correctly, and Mohan et al. found crash-consistency bugs, after persistence points, in mature Linux file systems and a verified one. These are conceded through the reason's proviso and the claim's fault-injection requirement, which is unmet: the MidiGenesis save path has not been fault-injected (X4 excludes crash recovery); no music-domain crash-recovery study was found and all R1 links are indirect.",
+   "no_direct_search": "8 queries on 2026-12-03 (OpenAlex 4 plus a cites-chain from Pillai et al., Crossref 3) found no study of crash recovery or crash consistency in music, notation or DAW software among examined results; trail tagged RP-070 in search-log-C09.jsonl."
   },
   {
    "id": "C09-R2",
@@ -282,7 +360,7 @@
     }
    ],
    "note": "",
-   "argument_note": "Gray (time-domain addressing) and Decibel (version graph with checkout of any commit) show that keeping versions lets any earlier state be rebuilt. Three music-domain systems show the same use. MOODS rebuilds score versions by replaying command lists over a fixed base. SHARP musicians backtracked to saved states in practice and in a recorded performance. IteraSong's undo restored earlier notes and harmony. These are design reports and a six-person qualitative study, not measured reconstruction fidelity. Pillai et al. (version stores can fail under crashes) is conceded and sent to C09-R1."
+   "argument_note": "Gray (time-domain addressing) and Decibel (version graph with checkout of any commit) show that keeping versions lets any earlier state be rebuilt. Three music systems show the same use qualitatively: MOODS rebuilds score versions by replaying command lists over a fixed base, SHARP musicians backtracked to saved states, and IteraSong's undo restored earlier notes and harmony. For persistence they are weak: SHARP did not keep version trees between sessions, IteraSong does not say whether its history survives a restart, and none measured reconstruction fidelity (design reports and a six-person study). Pillai et al. (version stores can fail under crashes) is conceded and sent to C09-R1."
   },
   {
    "id": "C09-R3",
@@ -399,7 +477,7 @@
     }
    ],
    "note": "Kleppmann et al. 2019 moved from support to contrary per review (essay; isolation implied only). Two countable links remain (Decibel, OrpheusDB), both indirect.",
-   "argument_note": "Decibel and OrpheusDB show branches and private checkouts keeping changes invisible to other versions until committed. In music, MOODS keeps alternative versions as separate command lists over an unchanged base, and SHARP let performers branch variations from earlier versions without disturbing what was playing, then compare them. The counterevidence is conceded: merging branches of non-text musical data is hard (local-first essay), and the music systems isolate per pattern or per operator rather than as full workspace branches."
+   "argument_note": "Decibel and OrpheusDB show branches and private checkouts keeping changes invisible to other versions until committed. In music, MOODS keeps alternative versions as separate command lists over an unchanged base, and SHARP let performers branch variations from earlier versions without disturbing what was playing, then compare them. MOODS supports R2 and R3 from the same Sec 5 design, so those two links do not confirm each other independently; SHARP also supports both from the same version-tree design (Sec 4.3), though with different observed uses (backtracking, Sec 6.2.1-6.2.2, for R2; comparing variants, Sec 6.2.3-6.2.4, for R3), so its two links are not independent either. The counterevidence is conceded: merging branches of non-text musical data is hard (local-first essay), and the music systems isolate per pattern or per operator rather than as full workspace branches."
   },
   {
    "id": "C09-R4",
@@ -487,8 +565,8 @@
      "version": "published",
      "access": "full_text",
      "locator": "Sec 2.1 pp. 3-4 (packing and unpacking across operating systems); Sec 2.2 p. 4 ('Completeness': machine-readable configuration listing the environment; archival benefits); p. 5 (unpacker software still required; dynamic web content needed a separate prototype)",
-     "finding": "ReproZip traces a run and writes one bundle holding the needed files, software dependencies and a machine-readable description of the environment. Another user can unpack and rerun it on a different operating system. The authors note that unpacking still needs extra software, which they address with a web service.",
-     "entailment": "A self-contained archive of a captured state plus machine-readable metadata can be moved to another machine and reused, as the reason claims.",
+     "finding": "ReproZip traces a run and writes one bundle holding the needed files, software dependencies and a machine-readable description of the environment. The developers state that another user can unpack and rerun it on a different operating system, illustrated with a hypothetical example and attributed to an earlier demo paper; no evaluation is reported. Packing is Linux-only, and unpacking needs extra software, which they address with a web service.",
+     "entailment": "Describes, without evaluation, how a self-contained archive of a captured state plus machine-readable metadata could be moved to another machine and reused.",
      "context": "Research-software packaging: ReproZip traces an execution and writes one rpz bundle with files, dependencies and a machine-readable environment description; ReproServer reruns bundles in a browser",
      "limitations": "Tool description with examples, not a measured success rate; research software, not music projects; IASSIST Quarterly is a professional journal; same mechanism class as CDE (Guo and Engler) but an independent group (NYU)",
      "directness": "indirect",
@@ -497,7 +575,45 @@
      "cache_path": "out/paper-cache/iq969-reprozip.pdf (re-downloaded from the publisher 2026-12-03; identical sha256)",
      "source_url": "https://iassistquarterly.com/index.php/iassist/article/download/969/953 (CC BY-NC 4.0)",
      "revision": 3,
-     "change": "evidence round 2 (RP-062..RP-073, RP-086..RP-089 worker ev2-d, 2026-12-03): new link, needs independent re-review"
+     "change": "evidence round 2 (RP-062..RP-073, RP-086..RP-089 worker ev2-d, 2026-12-03): new link, needs independent re-review",
+     "lead_fix": "finding and entailment corrected: cross-OS unpacking is asserted with a hypothetical example, not evaluated, per review-round2-C07-C08-C09-C20.json"
+    },
+    {
+     "work_key": "doi:10.1038/s41597-025-04976-z",
+     "title": "A corpus and a modular infrastructure for the empirical study of (an)notated music",
+     "authors": "Johannes Hentschel; Yannis Rammos; Markus Neuwirth; Martin Rohrmeier",
+     "year": 2025,
+     "venue": "Scientific Data 12:685",
+     "doi": "10.1038/s41597-025-04976-z",
+     "arxiv": "",
+     "openalex": "",
+     "url": "https://www.nature.com/articles/s41597-025-04976-z",
+     "version": "published",
+     "access": "full_text",
+     "locator": "Background & Summary p. 2-3; Methods (release steps 1-6) p. 4; Data Records p. 4-5",
+     "finding": "Each sub-corpus is a git repository whose versions are released automatically as a snapshot: a ZIP of tabular files plus a JSON descriptor with column metadata (Frictionless data package), released on GitHub and propagated to Zenodo with a new DOI, under semantic versioning.",
+     "entailment": "Music-domain instance of the reason: a captured state of symbolic scores is packaged with machine-readable metadata and archived so that others can retrieve and reuse that exact version.",
+     "context": "Distant Listening Corpus: 1283 annotated MuseScore scores in 40 git-versioned sub-corpora with automated releases (Frictionless data packages) archived on Zenodo.",
+     "limitations": "Describes a deployed curation pipeline (40 sub-corpora, a release per merge); each release package is a ZIP of five TSV tables plus a JSON descriptor (Methods end; Data Records p. 5), not the MuseScore scores, which users open from the repositories. Technical Validation tests only that each table conforms to its descriptor's column types; reuse on other machines is asserted, not evaluated.",
+     "directness": "indirect",
+     "counterevidence": "Same paper (p. 3) notes that automatic conversions between formats introduce many errors, so the packaged format matters.",
+     "cache_sha256": "b3125c90b99ab7f459269514df1683138c54e632271c69e18539e14d28e76ce5",
+     "cache_file": "repro-annotated-corpus-scidata2025.pdf",
+     "source_url": "https://www.nature.com/articles/s41597-025-04976-z.pdf",
+     "verdict_proposed": "include",
+     "revision": 3,
+     "scout": "repro",
+     "merged_from": "scout-repro",
+     "review_status": "reviewed: partial, indirect, not counted (independent-review-round3-C09, 2026-12-03; downgraded from provisional direct)",
+     "music_domain": true,
+     "verification": {
+      "identity": "Crossref doi:10.1038/s41597-025-04976-z and OpenAlex W4409781970: title, 4 authors, 2025, Scientific Data match",
+      "cache": "docs/pdf/repro-annotated-corpus-scidata2025.pdf sha256 matches cache_sha256",
+      "locator": "read by RP-073 implementer: p. 2 (a release on every merge to main), p. 3 (automatic archiving on Zenodo; errors from automatic format conversion), p. 4 Methods release steps 4-6 (Frictionless data package of ZIP plus JSON descriptor, GitHub release, Zenodo DOI; semantic versioning) and p. 4-5 Data Records (descriptor with column data types; DLC1 on Zenodo)",
+      "date": "2026-12-03",
+      "by": "RP-073"
+     },
+     "change": "round 3: directness direct (provisional) -> indirect, verdict partial, per review-round3-C09.json"
     }
    ],
    "contrary": [
@@ -519,10 +635,86 @@
      "source_url": "https://hal.science/hal-01161037/file/index.pdf",
      "revision": 3,
      "change": "evidence round 2 (RP-062..RP-073, RP-086..RP-089 worker ev2-d, 2026-12-03): new link, needs independent re-review"
+    },
+    {
+     "work_key": "doi:10.1017/S1355771806001543",
+     "title": "Time to re-wire? Problems and strategies for the maintenance of live electronics",
+     "authors": "Richard Polfreman; David Sheppard; Ian Dearden",
+     "year": 2006,
+     "venue": "Organised Sound 11(3), pp. 229-242",
+     "doi": "10.1017/S1355771806001543",
+     "arxiv": "",
+     "openalex": "",
+     "url": "https://uhra.herts.ac.uk/id/eprint/453/",
+     "version": "published (repository copy)",
+     "access": "full_text",
+     "locator": "Sec. 1 (p. 229-230), Sec. 2 (p. 231), end of Sec. 4 (p. 239), Sec. 5 'How to re-wire?' (p. 240-241), Sec. 6 Conclusions (p. 241-242)",
+     "finding": "Saved digital settings are transferable but become unusable when the device, program, plug-in or operating system that reads them is obsolete, unless stored in a generic format such as a MIDI file; the authors conclude that sustainability needs platform-independent data recorded so that a new implementation can be built from it, plus documentation.",
+     "entailment": "Supports the narrowed reason from the music domain: an archive of a captured state is reusable only if it is self-describing and independent of the original environment; a bare archive of proprietary files is not.",
+     "context": "Survey of works with live electronics in a publisher archive (Faber Music) and detailed study of thirty Jonathan Harvey works; authors' re-realisation experience.",
+     "limitations": "Live-electronics repertoire and hardware; practitioner case study rather than controlled measurement; predates container and package-archiving tools. Read in the University of Hertfordshire repository copy; page numbers follow the journal pagination printed in that copy (229-242, matching Crossref).",
+     "directness": "indirect",
+     "counterevidence": "Conclusions also note that text documentation alone is insufficient to encourage performance; a working implementation is needed.",
+     "cache_sha256": "e6eb5a0186e1ad800a2f1f51a9ee557afacec3cf5754abf39af3159fe5c412fb",
+     "cache_file": "repro-timetorewire-os2006.pdf",
+     "source_url": "https://uhra.herts.ac.uk/id/eprint/453/1/900233.pdf",
+     "verdict_proposed": "include (supports narrowed wording; also contrary to bare-archive transfer)",
+     "revision": 3,
+     "scout": "repro",
+     "merged_from": "scout-repro",
+     "review_status": "reviewed: accepted as contrary (independent-review-round3-C09, 2026-12-03; 'report' wording and Sec 4 p. 239 locator applied)",
+     "music_domain": true,
+     "scout_directness": "direct",
+     "bearing": "Limits the reason from the music domain: the authors report, from a publisher-archive survey and their own migrations, that saved settings in proprietary formats become unusable once the reading device, program or OS is obsolete; they recommend generic formats (e.g. MIDI files) and platform-independent text records but report no re-realisation from such a record, so an archive is only as reusable as its format is self-describing.",
+     "verification": {
+      "identity": "Crossref doi:10.1017/S1355771806001543 (Organised Sound 11(3), pp. 229-242) and OpenAlex W2168280064: title, 3 authors, 2006 match",
+      "cache": "docs/pdf/repro-timetorewire-os2006.pdf sha256 matches cache_sha256",
+      "locator": "read by RP-073 implementer, corrected after round-3 review: Sec 1-2 (data needs a contemporaneous computer unless stored in a generic format such as a MIDI file), end of Sec 4 p. 239 (Integra migration transfer problems, second-hand via Bullock and Coccioli 2005), Sec 5 pp. 240-241 (standard MIDI files should be usable; proprietary files may not be recoverable), Sec 6 (platform-independent text data plus a reference implementation needed). No re-realisation from a self-describing record is reported, so placed in contrary (FR-012)",
+      "date": "2026-12-03",
+      "by": "RP-073"
+     }
+    },
+    {
+     "work_key": "doi:10.1162/comj_a_00147",
+     "title": "Following Gesture Following: Grounding the Documentation of a Multi-Agent Music Creation Process",
+     "authors": "Guillaume Boutard; Catherine Guastavino",
+     "year": 2012,
+     "venue": "Computer Music Journal 36(4), pp. 59-80",
+     "doi": "10.1162/comj_a_00147",
+     "arxiv": "",
+     "openalex": "",
+     "url": "https://doi.org/10.1162/comj_a_00147",
+     "version": "published (repository copy)",
+     "access": "full_text",
+     "locator": "Abstract (p. 59); engineering-dependencies category, libraries and versions (p. 65-66); Discussion and Conclusion (p. 74-75)",
+     "finding": "From a grounded-theory analysis of one work's two-year creation process, the authors argue that a-posteriori documentation is limited for capturing the knowledge in a technology-based creative process and that documentation must be tied to the process; their framework's engineering-dependencies category includes libraries and versions (pp. 65-66).",
+     "entailment": "Bears on the reason's qualifier that an archive is only as complete as what was captured: a snapshot taken after the fact misses process knowledge needed for migration.",
+     "context": "Grounded-theory analysis of two years of secondary ethnographic data (videos, interviews) from the creation of one mixed work with gesture following (StreicherKreis, IRCAM).",
+     "limitations": "Single case (one work); qualitative; concerns live electronics with human agents, not a deterministic MIDI workspace. Read in the McGill repository copy of the publisher PDF (journal pagination 59-80, matching Crossref).",
+     "directness": "indirect",
+     "counterevidence": "none found",
+     "cache_sha256": "2613265c7c333a61b8eae85d2fabec897794ae05dfdadc8e7701455a782883cc",
+     "cache_file": "repro-gesturefollowing-cmj2012.pdf",
+     "source_url": "https://mcgill.scholaris.ca/bitstreams/6dd9d188-d2ee-4e3a-975c-2bc8179916ce/download",
+     "verdict_proposed": "contrary/qualifier",
+     "revision": 3,
+     "scout": "repro",
+     "merged_from": "scout-repro",
+     "review_status": "reviewed: accepted as contrary/weak qualifier (independent-review-round3-C09, 2026-12-03; 'argue' wording and pp. 65-66 locator applied)",
+     "music_domain": true,
+     "bearing": "Weak qualifier: the authors argue from one grounded-theory case (not a test) that a-posteriori documentation cannot capture process knowledge, which bounds 'only as complete as what was captured'; the point concerns process and intent, closer to provenance than to transferring a captured state.",
+     "verification": {
+      "identity": "Crossref doi:10.1162/comj_a_00147 (Computer Music Journal 36(4), pp. 59-80) and OpenAlex W1987466178: title, 2 authors, 2012 match",
+      "cache": "docs/pdf/repro-gesturefollowing-cmj2012.pdf sha256 matches cache_sha256",
+      "locator": "read by RP-073 implementer: Abstract p. 59 (a posteriori collection is the norm; argues for process-grounded documentation), Conclusion p. 74-75 (limits of a posteriori documentation; documentation tied to the development process)",
+      "date": "2026-12-03",
+      "by": "RP-073"
+     }
     }
    ],
    "note": "Narrowed (revision 2) to add the capture-completeness limit. Review counted only RO-Crate (Boettiger concerns environment images and is a perspective). Added Guo and Engler 2011 (CDE), which measured transfer of self-contained packages across six Linux distributions. Both works concern research software and data packages, not composition workspaces, so links are indirect. ReproZip (Steeves et al. 2020) was screened but is a tool description without evaluation.",
-   "argument_note": "RO-Crate shows packaging a captured state with machine-readable metadata for transfer. CDE and ReproZip show captured files plus dependencies rerunning on another machine, ReproZip across operating systems. The counterevidence is conceded rather than answered. Archives depend on unpackers and on what was captured (ReproZip p. 5; CDE limitations). In music, Guercio et al. warn that archived live-electronics implementations become obsolete and do not record intent, so descriptive metadata is necessary. No music-domain study of portable project archives was found; all supporting links are indirect."
+   "argument_note": "RO-Crate shows packaging a captured state with machine-readable metadata for transfer, and CDE shows captured files plus dependencies rerunning on another machine; these two indirect links are the counted support, and ReproZip (partial) is a tool description, not evidence. In music, Hentschel et al. describe a versioned symbolic-score corpus released as self-describing snapshots (five tables plus a JSON descriptor, each with a DOI), but test only schema conformance, not reuse elsewhere, so it is not counted. Conceded: archives depend on unpackers and on what was captured (CDE limitations), Guercio et al. warn that archived live-electronics implementations become obsolete and do not record intent, Polfreman et al. report from a publisher-archive survey and their own migrations that saved settings became unusable once their reading software or device was obsolete unless held in a generic format, and Boutard and Guastavino argue from one grounded-theory case that a-posteriori documentation misses process knowledge. No music-domain study measuring transfer of a project archive to another machine was found.",
+   "no_direct_search": "8 queries on 2026-12-03 (OpenAlex 4 plus a cites-chain from RO-Crate, Crossref 3) found no music-domain study measuring transfer or reuse of a project archive on another machine; Hentschel et al. 2025 (versioned score-corpus releases, reuse untested) is the closest practice and is partial; trail tagged RP-073 in search-log-C09.jsonl."
   }
  ],
  "counterargument": "Recoverability may come from the database engine (SQLite) rather than from versioning, and even versioned stores (Git, Mercurial) have crash vulnerabilities (Pillai et al. 2014, Sec 4.2.2), so recoverability is an engineering property to test by fault injection, not something versioning confers. Versioning also records provenance only of changes made through the workspace, not of external influences (model versions, prompts).",
@@ -539,6 +731,7 @@
  "gaps": "No music-domain study of versioned composition workspaces found. All links are indirect (database, file-system, research-packaging analogies); direct countable links: 0. W3C PROV and BagIt are standards (not counted). Freire et al. 2008, VisTrails, ARIES and the ReproZip SIGMOD demo were not read in full. Pillai et al. and CDE tested Linux, not Windows/NTFS. Revision 3 (evidence round 2): direct music-domain links added for R2 (MOODS, SHARP, IteraSong) and R3 (MOODS, SHARP); ReproZip (IASSIST Quarterly 2020) read in full and added to R4. Zheng et al. (OSDI 2014) added as contrary to R1. Still missing: a music-domain or Windows/NTFS study of crash recovery (R1) and a music-domain study of portable project archives (R4). Wording proposal for the lead: 'All support is by analogy' in the revised claim holds for R1 and R4 only if the revision-3 links pass re-review.\n\n2026-12-03 round-2 re-review update: Direct countable links: R1 0, R2 3 (MOODS, SHARP, IteraSong; qualitative), R3 2 (MOODS, SHARP; qualitative), R4 0. ReproZip (IASSIST Quarterly 2020) is partial: a tool description without evaluation.",
  "wording_log": [
   "2026-12-03 worker ev2-d: revision-3 links, contrary evidence and argument notes added; claim wording left to the lead (see gaps)",
-  "2026-12-03 lead: applied claim_wording and gaps_update from review-round2-C07-C08-C09-C20.json"
+  "2026-12-03 lead: applied claim_wording and gaps_update from review-round2-C07-C08-C09-C20.json",
+  "2026-12-03 lead pass: argument notes R1-R4 revised (Zheng NTFS and WAL corrections, SHARP/IteraSong persistence limits, MOODS R2/R3 dependence, ReproZip partial); Zheng bearing and ReproZip finding corrected; from review-round2-C07-C08-C09-C20.json"
  ]
 }

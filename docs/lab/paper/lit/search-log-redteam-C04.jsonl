@@ -1,0 +1,47 @@
+{"ts": "2026-12-03T14:58:00Z", "rp": "RP-141", "reason": "C04-R1", "source": "openalex", "query": "multi-agent LLM failure analysis", "hits": 87478, "screened": 15}
+{"ts": "2026-12-03T14:58:01Z", "rp": "RP-141", "reason": "C04-R1", "source": "crossref", "query": "multi-agent LLM failure analysis", "hits": 8670080, "screened": 15}
+{"ts": "2026-12-03T14:58:03Z", "rp": "RP-141", "reason": "C04-R1", "source": "openalex", "query": "why do multi-agent LLM systems fail", "hits": 59414, "screened": 15}
+{"ts": "2026-12-03T14:58:04Z", "rp": "RP-141", "reason": "C04-R1", "source": "openalex", "query": "single agent versus multi-agent large language model same compute budget", "hits": 89736, "screened": 15}
+{"ts": "2026-12-03T14:58:05Z", "rp": "RP-141", "reason": "C04-R1", "source": "openalex", "query": "persona prompting no effect large language model performance", "hits": 44835, "screened": 15}
+{"ts": "2026-12-03T14:58:06Z", "rp": "RP-141", "reason": "C04-R1", "source": "crossref", "query": "persona prompting no effect large language model performance", "hits": 10644318, "screened": 15}
+{"ts": "2026-12-03T14:58:07Z", "rp": "RP-141", "reason": "C04-R1", "source": "openalex", "query": "role-play prompting large language models evaluation", "hits": 733433, "screened": 15}
+{"ts": "2026-12-03T14:58:08Z", "rp": "RP-141", "reason": "C04-R1", "source": "openalex", "query": "more agents sampling voting large language models scaling", "hits": 96968, "screened": 15}
+{"ts": "2026-12-03T14:58:09Z", "rp": "RP-141", "reason": "C04-R1", "source": "openalex", "query": "multi-agent music generation large language model composition", "hits": 38636, "screened": 15}
+{"ts": "2026-12-03T14:58:10Z", "rp": "RP-141", "reason": "C04-R1", "source": "crossref", "query": "multi-agent music generation large language model composition", "hits": 8392542, "screened": 15}
+{"ts": "2026-12-03T14:58:11Z", "rp": "RP-141", "reason": "C04-R1", "source": "openalex", "query": "rethinking multi-agent discussion reasoning single agent", "hits": 46188, "screened": 15}
+{"ts": "2026-12-03T14:58:12Z", "rp": "RP-141", "reason": "C04-R1", "source": "openalex", "query": "survey large language model based multi-agent systems limitations", "hits": 376867, "screened": 15}
+{"ts": "2026-12-03T14:58:13Z", "rp": "RP-141", "reason": "C04-R2", "source": "openalex", "query": "large language models cannot plan", "hits": 1953785, "screened": 15}
+{"ts": "2026-12-03T14:58:14Z", "rp": "RP-141", "reason": "C04-R2", "source": "crossref", "query": "large language models cannot plan", "hits": 3639289, "screened": 15}
+{"ts": "2026-12-03T14:58:15Z", "rp": "RP-141", "reason": "C04-R2", "source": "openalex", "query": "LLM plan execution failure benchmark", "hits": 41867, "screened": 15}
+{"ts": "2026-12-03T14:58:16Z", "rp": "RP-141", "reason": "C04-R2", "source": "openalex", "query": "multi-agent misalignment specification inter-agent communication failure", "hits": 4544, "screened": 15}
+{"ts": "2026-12-03T14:58:17Z", "rp": "RP-141", "reason": "C04-R2", "source": "openalex", "query": "error propagation cascading multi-agent LLM", "hits": 5099, "screened": 15}
+{"ts": "2026-12-03T14:58:17Z", "rp": "RP-141", "reason": "C04-R2", "source": "openalex", "query": "plan-and-solve prompting evaluation", "hits": 706073, "screened": 15}
+{"ts": "2026-12-03T14:58:18Z", "rp": "RP-141", "reason": "C04-R2", "source": "openalex", "query": "hierarchical planning symbolic music generation structure", "hits": 65336, "screened": 15}
+{"ts": "2026-12-03T14:58:19Z", "rp": "RP-141", "reason": "C04-R2", "source": "crossref", "query": "hierarchical planning symbolic music generation structure", "hits": 4566681, "screened": 15}
+{"ts": "2026-12-03T14:58:20Z", "rp": "RP-141", "reason": "C04-R2", "source": "openalex", "query": "multi-track music generation coherence between tracks", "hits": 25670, "screened": 15}
+{"ts": "2026-12-03T14:58:21Z", "rp": "RP-141", "reason": "C04-R2", "source": "openalex", "query": "shared plan coordination LLM agents collaboration", "hits": 16015, "screened": 15}
+{"ts": "2026-12-03T14:58:21Z", "rp": "RP-141", "reason": "C04-R2", "source": "openalex", "query": "replication LLM planning agents results", "hits": 35108, "screened": 15}
+{"ts": "2026-12-03T14:58:22Z", "rp": "RP-141", "reason": "C04-R3", "source": "openalex", "query": "large language models cannot self-correct reasoning yet", "hits": 366592, "screened": 15}
+{"ts": "2026-12-03T14:58:23Z", "rp": "RP-141", "reason": "C04-R3", "source": "crossref", "query": "large language models cannot self-correct reasoning yet", "hits": 4708740, "screened": 15}
+{"ts": "2026-12-03T14:58:24Z", "rp": "RP-141", "reason": "C04-R3", "source": "openalex", "query": "multi-agent debate does not improve accuracy self-consistency", "hits": 50876, "screened": 15}
+{"ts": "2026-12-03T14:58:25Z", "rp": "RP-141", "reason": "C04-R3", "source": "openalex", "query": "LLM-as-a-judge bias evaluation", "hits": 65895, "screened": 15}
+{"ts": "2026-12-03T14:58:26Z", "rp": "RP-141", "reason": "C04-R3", "source": "crossref", "query": "LLM-as-a-judge bias evaluation", "hits": 2343977, "screened": 15}
+{"ts": "2026-12-03T14:58:26Z", "rp": "RP-141", "reason": "C04-R3", "source": "openalex", "query": "self-preference bias LLM evaluators", "hits": 62143, "screened": 15}
+{"ts": "2026-12-03T14:58:27Z", "rp": "RP-141", "reason": "C04-R3", "source": "openalex", "query": "LLM critic error detection benchmark", "hits": 7269, "screened": 15}
+{"ts": "2026-12-03T14:58:28Z", "rp": "RP-141", "reason": "C04-R3", "source": "openalex", "query": "verifier false positives LLM reasoning", "hits": 45043, "screened": 15}
+{"ts": "2026-12-03T14:58:29Z", "rp": "RP-141", "reason": "C04-R3", "source": "openalex", "query": "self-refine iterative feedback evaluation limitations", "hits": 205799, "screened": 15}
+{"ts": "2026-12-03T14:58:29Z", "rp": "RP-141", "reason": "C04-R3", "source": "openalex", "query": "LLM evaluation of music generation reliability", "hits": 9585, "screened": 15}
+{"ts": "2026-12-03T14:58:30Z", "rp": "RP-141", "reason": "C04-R3", "source": "openalex", "query": "survey self-correction large language models", "hits": 331707, "screened": 15}
+{"ts": "2026-12-03T14:58:31Z", "rp": "RP-141", "reason": "C04-R4", "source": "openalex", "query": "merge conflicts prediction proactive detection", "hits": 19595, "screened": 15}
+{"ts": "2026-12-03T14:58:32Z", "rp": "RP-141", "reason": "C04-R4", "source": "crossref", "query": "merge conflicts prediction proactive detection", "hits": 2435741, "screened": 15}
+{"ts": "2026-12-03T14:58:32Z", "rp": "RP-141", "reason": "C04-R4", "source": "openalex", "query": "semantic merge conflicts detection study", "hits": 72112, "screened": 15}
+{"ts": "2026-12-03T14:58:33Z", "rp": "RP-141", "reason": "C04-R4", "source": "openalex", "query": "proactive conflict awareness collaborative software development evaluation", "hits": 111922, "screened": 15}
+{"ts": "2026-12-03T14:58:34Z", "rp": "RP-141", "reason": "C04-R4", "source": "openalex", "query": "parallel LLM coding agents conflicts", "hits": 25189, "screened": 15}
+{"ts": "2026-12-03T14:58:34Z", "rp": "RP-141", "reason": "C04-R4", "source": "openalex", "query": "multi-agent software engineering LLM coordination overhead", "hits": 6819, "screened": 15}
+{"ts": "2026-12-03T14:58:35Z", "rp": "RP-141", "reason": "C04-R4", "source": "openalex", "query": "task scheduling multi-agent LLM parallel execution", "hits": 16154, "screened": 15}
+{"ts": "2026-12-03T14:58:36Z", "rp": "RP-141", "reason": "C04-R4", "source": "openalex", "query": "coordination cost parallel development empirical study", "hits": 215385, "screened": 15}
+{"ts": "2026-12-03T14:58:37Z", "rp": "RP-141", "reason": "C04-R4", "source": "crossref", "query": "coordination cost parallel development empirical study", "hits": 12906209, "screened": 15}
+{"ts": "2026-12-03T14:58:38Z", "rp": "RP-141", "reason": "C04-R4", "source": "openalex", "query": "workspace awareness conflicts null result", "hits": 5016, "screened": 15}
+{"ts": "2026-12-03T14:58:38Z", "rp": "RP-141", "reason": "C04-R4", "source": "openalex", "query": "concurrent collaborative music editing conflicts", "hits": 15521, "screened": 15}
+{"ts": "2026-12-03T15:01:34Z", "rp": "RP-141", "reason": "C04-R4", "source": "openalex", "query": "workspace awareness merge conflicts parallel LLM coding agents", "hits": 899, "screened": 15}
+{"ts": "2026-12-03T15:01:45Z", "rp": "RP-141", "reason": "C04-R4", "source": "openalex", "query": "CooperBench cooperative coding agents benchmark", "hits": 28, "screened": 15}

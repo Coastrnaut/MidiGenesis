@@ -263,6 +263,17 @@ def capture(stage: Path, qt_bin: Path | None, deploy_method: str, timeout: float
         f = stage / (exe + ".exe")
         if not f.is_file():
             f = stage / exe
+        # Never start a file that is not a Windows PE image: Windows answers a non-PE ".exe" with a modal
+        # "Unsupported 16-Bit Application" dialog on the desktop and the run hangs until the timeout.
+        try:
+            with open(f, "rb") as fh:
+                is_pe = fh.read(2) == b"MZ"
+        except OSError as e:
+            result[key] = {"status": "unavailable", "error": str(e)}
+            continue
+        if not is_pe:
+            result[key] = {"status": "unavailable", "error": "not a Windows executable (no MZ header); not started"}
+            continue
         try:
             r = subprocess.run([str(f), *args], cwd=stage, env=env, capture_output=True, timeout=timeout,
                                stdin=subprocess.DEVNULL)

@@ -1,0 +1,485 @@
+{
+ "reviewer": "independent-review-round3-C12",
+ "date": "2026-12-03",
+ "scope": "Round-3 independent re-review of C12 (RP-082..RP-085, RP-129), commit 095eb58f. Covers all 19 scout-merged items (12 links, 7 new contrary works); the revision-3 entries carried over from round 2 where relabelled or re-scored (FairServe, Li 2026); the dropped ICPE study; every argument_note; the absent no_direct_search strings; the search-log additions; and argument-nodes/C12.md. Sorts after review-round2-*, so its verdicts override earlier ones for the same reason and work_key.",
+ "method": "Identity via OpenAlex with the bearer header (19 work IDs), Crossref (5 DOIs) and DataCite (16 arXiv DOIs). The OpenAlex title search for the USENIX paper hit HTTP 429 and was not retried; the USENIX PDF header was used instead. sha256 was recomputed for every docs/pdf copy named in the revision-3 entries (30 entry-file pairs, all match). Text was extracted with pdftotext -layout, and the reviewer read every locator for the new items. Directness for C12 = mechanism tested in LLM agents/applications or in LLM serving.",
+ "links": [
+  {
+   "reason": "C12-R1",
+   "work_key": "arxiv:2609.28585",
+   "reviewer": "independent-review-round3-C12",
+   "identity": "ok (OpenAlex W7214298595 and DataCite 10.48550/arxiv.2609.28585: same title, 7 authors, 2026; PDF header v2 1 Dec 2026)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: docs/pdf/arxiv-2609.28585.pdf sha256 6bb89c8c... matches; Abstract, Sec 1, Sec 7.1 (D1-D4 presets), Finding 1 and repository audit read",
+   "notes": "Confirmed: 243 executions, 6 families, maximum cumulative session input 14,293x the first-call input; 4 host-side invariants stop all 41 retained attack traces under each of 3 replay presets; 17 of 95 audited MCP repos (17.9%) with a verified safeguard, 1 bounding cost. Limits: adversarial (the attacker controls a tool return); 14,293x is the maximum, not typical; containment was shown in offline replay. Entailment overstated: replace 'spend is unbounded unless the caller caps it' with 'retained tool returns can multiply billed input by orders of magnitude under attack, and host-side caps checked before each call contained every replayed attack'."
+  },
+  {
+   "reason": "C12-R1",
+   "work_key": "arxiv:2502.02542",
+   "reviewer": "independent-review-round3-C12",
+   "identity": "ok (OpenAlex W4407186872 and DataCite: 7 authors; PDF v5 17 Sep 2026)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: docs/pdf/arxiv-2502.02542.pdf sha256 6af024fc... matches; Abstract and Table 6 read",
+   "notes": "Confirmed: 13x, 46x and 12x reasoning-token increases on FreshQA, SQuAD and MuSR, with contextually correct answers. Direct for the 'not bounded by the model itself' clause in LLM applications; it tests no caller-side cap. Adversarial decoys; MidiGenesis sends no untrusted retrieved context. Preprint."
+  },
+  {
+   "reason": "C12-R1",
+   "work_key": "doi:10.18653/2026.findings-emnlp.363",
+   "reviewer": "independent-review-round3-C12",
+   "identity": "ok (Crossref: Findings of ACL: EMNLP 2026, 10 authors; OpenAlex W4415020634; arXiv twin 2505.13778)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes (one addition, see notes)",
+   "verdict": "supports",
+   "directness": "indirect",
+   "full_text": "yes: docs/pdf/arxiv-2505.13778.pdf (arXiv v1) sha256 52d96500... matches; Abstract, Sec 1, Fig. 1 read; the published Findings version was not read",
+   "notes": "The relabel to indirect is correct: the measured contribution is an auditor for provider-reported hidden-token counts (94.7% detection of simulated inflation), not a cap or model self-bounding. 'Majority of the cost' is asserted, not measured. Add the one measured fact that carries the reason: Fig. 1 shows reasoning tokens often exceed answer tokens by an order of magnitude on OpenAI and DeepSeek-R1 APIs. Countable only for 'billed cost is large and opaque'."
+  },
+  {
+   "reason": "C12-R1",
+   "work_key": "doi:10.1109/hpca68181.2026.11408569",
+   "reviewer": "independent-review-round3-C12",
+   "identity": "ok (Crossref: HPCA 2026, Jiin Kim, Shin, Chung, Rhu; the PDF header also lists Jiin Kim; OpenAlex W7133534962 misnames the first author as 'Junsu Kim')",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: docs/pdf/arxiv-2506.04301.pdf (v2) sha256 679fa600... matches; Sec III-A (Fig. 4, Fig. 7) and Sec IV-A (Fig. 14) read; Fig. 8 not checked",
+   "notes": "Confirmed: 9.2x more LLM calls than CoT on average (LATS 71 calls per request); a broader, heavier-tailed latency distribution for ReAct; and p95 latency rising with the iteration budget, driven by outliers that use the full budget. Direct, because an iteration budget (a cap) is varied on LLM serving. Cost is latency and GPU compute on local serving, not provider dollars; the note should say 'latency' when citing the heavy tail."
+  },
+  {
+   "reason": "C12-R1",
+   "work_key": "doi:10.18653/v1/2023.emnlp-main.614",
+   "reviewer": "independent-review-round3-C12",
+   "identity": "ok (Crossref and OpenAlex W4389519066: EMNLP 2023, Ahia et al., 7 authors)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "full_text": "yes: docs/pdf/arxiv-2305.13707.pdf sha256 442d5257... matches; Sec 1 and Sec 4.1/Fig. 2 read",
+   "notes": "Confirmed: up to 5x more tokens for the same content (e.g. Telugu, Georgian). Supports the heterogeneity clause only; 2023 tokenizers; no cap tested. Indirect is right."
+  },
+  {
+   "reason": "C12-R2",
+   "work_key": "arxiv:2411.15997",
+   "reviewer": "independent-review-round3-C12",
+   "identity": "ok (DataCite and OpenAlex W4404987014: arXiv preprint, 15 authors)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes (minor wording, see notes)",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: docs/pdf/arxiv-2411.15997.pdf sha256 446640cc... matches; Sec 1, Sec 3.4/Takeaway 4, Sec 5 intro and Sec 5.1/Fig. 8 read",
+   "notes": "Round-3 verdict: counts. The reworded finding matches Sec 5.1. FS (W+I) throttles only users above the normal range, while RPM throttles users with very low request distributions, throttles 21.15x more interactions and wastes tokens (mean 15.66e3). Wording: the paper says FairServe was integrated into an open-source serving platform and evaluated on the analysed production trace ('testbed of over a thousand users'). It does not say 'simulator' and states no hardware, so prefer 'in a trace-replay evaluation'. Serving-side capacity, not a client's dollar budget."
+  },
+  {
+   "reason": "C12-R2",
+   "work_key": "arxiv:2609.18112",
+   "reviewer": "independent-review-round3-C12",
+   "identity": "ok (OpenAlex W7213496086 and DataCite: Bali, Ponnapalli, Wang, Crooks, Shenker, Zaharia; v1 16 Sep 2026)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: docs/pdf/arxiv-2609.18112.pdf sha256 77356387... matches; Abstract, Sec 1, Table 1 read",
+   "notes": "Confirmed: in SGLang one high-demand client raised a well-behaved client's TTFT by more than 60x; Table 1 values are relative to FairInference (66x, 28x, 32x). The paper's thesis is also counterevidence: long-run throughput shares (VTC, DLPM, FairServe) did not isolate latency. So 'shares insulate' holds only when the share is enforced on the dimension that matters (here, per-token deadlines), and the argument note must say this. Measures latency, not spend; provider-side; preprint."
+  },
+  {
+   "reason": "C12-R2",
+   "work_key": "arxiv:2611.23558",
+   "reviewer": "independent-review-round3-C12",
+   "identity": "ok (OpenAlex W7236691069 and DataCite: Lee et al., 8 authors; v1 17 Nov 2026)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: docs/pdf/arxiv-2611.23558.pdf sha256 f58cdfe3... matches; Abstract, Sec 1, Sec 4.1 (Takeaway 1) and Sec 4.3 (Takeaway 3) read",
+   "notes": "Confirmed: p99 normalized slowdown cut by a geometric mean of 44.4% (up to 79.5%) at 91.8-127.4% of baseline throughput. Takeaway 1 measures 4-13% and 19-24% higher slowdown for short-context requests. The mechanism is slowdown-driven admission and scheduling, not a fixed per-consumer share. It supports per-consumer accounting with admission limits, which is close enough to the reason, but the note should word it that way. Preprint; latency, not spend."
+  },
+  {
+   "reason": "C12-R2",
+   "work_key": "arxiv:2603.00356",
+   "reviewer": "independent-review-round3-C12",
+   "identity": "ok (OpenAlex W7133360387 and DataCite: William J. Cunningham, DataRobot, single author; ACM template CAIS '26)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: docs/pdf/arxiv-2603.00356.pdf sha256 4e335f79... matches; Abstract, Sec 1, Sec 5.1-5.2 and Figs. 2-3 read",
+   "notes": "Confirmed: sub-1.2 s P99 TTFT for guaranteed workloads vs 19+ s without admission control, and 47% of spot requests throttled. The 19 s sentence sits beside Fig. 6 in the layout but describes Fig. 3. Weak evidence: a single-author industry testbed (22 slots of demand against 16, a short run), and the baseline has no admission control at all rather than request-rate limits, so 'cost units beat request limits' is untested. Countable only for 'per-tenant entitlements protected guaranteed tenants during overload'."
+  },
+  {
+   "reason": "C12-R3",
+   "work_key": "arxiv:2611.23307",
+   "reviewer": "independent-review-round3-C12",
+   "identity": "ok (DataCite 10.48550/arxiv.2611.23307: single author Jiapeng Li, Microsoft; v1 11 Nov 2026; OpenAlex not re-queried, round 2 found none)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "full_text": "yes: docs/pdf/arxiv-2611.23307.pdf sha256 ccac2bda... matches; Abstract, Sec 1, Sec 4.3 and Sec 5.6/Table 5 read",
+   "notes": "Directness restated as indirect, overriding the 'direct' label in C12.json. The tests use fault-injected MCP tool backends (file, graph, Git index, browser, Qdrant) with no LLM in the loop and no LLM request, and the C12 definition requires the mechanism to be tested in LLM agents or serving. Abstract: 27 missing-reply checks (9 workflows x 3 rules); blind retry completes 9 with 3 acknowledged-goal violations, strict coalescing completes 0, the selective rule completes 6 with no violation. Mechanism-selected, not prevalence. Same sole author as arxiv:2609.29095 (see decisions)."
+  },
+  {
+   "reason": "C12-R3",
+   "work_key": "arxiv:2609.29095",
+   "reviewer": "independent-review-round3-C12",
+   "identity": "ok (OpenAlex W7214317934 and DataCite: single author Jiapeng Li, Microsoft; v1 24 Sep 2026)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: docs/pdf/arxiv-2609.29095.pdf sha256 e3bad2ca... matches; Abstract, Sec 1 (four findings), Fig. 1, Sec 2 and Table 12 header read",
+   "notes": "Confirmed: 25,930 episodes, 9 models, 3 production harnesses. Frontier models duplicated in 0.5% of episodes when a read-back resolved the fault, 56% when the request was still in flight and 74% under redelivery. The paper proves no verification-only policy is exactly-once under late commits without an in-flight bound. Transparent client retries cut exactly-once success from 72% to 50%, and agents reported completion in 90% of duplicated episodes. Direct (LLM agents). Transfer limit: agent-to-tool side effects, not client resend of a billable LLM API call. The paper's own conclusion, that exactly-once belongs in the tool contract (keys), is the strongest counter to no-resend and is correctly kept as contrary. Not independent of Li 2026 (same sole author)."
+  },
+  {
+   "reason": "C12-R3",
+   "work_key": "arxiv:2610.15884",
+   "reviewer": "independent-review-round3-C12",
+   "identity": "ok (OpenAlex W7221791355 and DataCite: Liu, Liu, Lu; the registry title is 'RetryBench: Separating Retry Permission from Recovery Outcomes in GPT Tool Use'; PDF v4 of 4 Nov 2026 is retitled)",
+   "locator_checked": "yes",
+   "finding_accurate": "partly: overgeneralised to 'GPT models'",
+   "verdict": "partial",
+   "directness": "direct",
+   "full_text": "yes: docs/pdf/arxiv-2610.15884.pdf sha256 f93ed601... matches; Abstract, Sec 1, Fig. 1, contributions and Scope read",
+   "notes": "Not countable. The 10/40 vs 39/40 key-reuse swing is one model (GPT-5.6 Luna); Sol and Terra are at ceiling (40/40). The 17-27 point option-order shift is for Terra and GPT-5.4, mainly on two tasks, and the authors 'make no claim about which behavior is better'. Four synthetic tasks, researcher-chosen phrasings, unpinned aliases. It shows that one model's retry choice is prompt-sensitive; it does not measure how often retry after uncertainty duplicates effects. MidiGenesis's resend decision is made by caller code, not by the model. Context only for 'do not leave retry to the model'."
+  },
+  {
+   "reason": "C12-R3",
+   "work_key": "arxiv:2608.02645",
+   "reviewer": "independent-review-round3-C12",
+   "identity": "ok (OpenAlex W7172533695 and DataCite: Mansoor, Phadke, Rana; v1 31 Jul 2026)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: docs/pdf/arxiv-2608.02645.pdf sha256 dee29b02... matches; Abstract, Sec 4.6, Sec 5.3-5.4 and Sec 6.1-6.4 read",
+   "notes": "Confirmed: the retry-only baseline duplicated in 20/44/72% (activate_customer) and 32/52/76% (record_invoice) of runs; wrapped, 0/16/20%. Weak design: one model (Gemini Flash-Lite, temperature 0), two templates, seed 42, and the baseline prompt instructs a direct retry after any error, so its duplicate rate largely follows the injected fault rate. Note for the R3 contrary entry: in the Sec 6.3 ablation, verify-only (no retry) reached about 80% success and 20% duplicates, against about 72% and 28% for verify-before-retry. The authors conclude retries should be used carefully rather than automatically, which favours no automatic resend."
+  },
+  {
+   "reason": "C12-R3",
+   "work_key": "url:https://www.usenix.org/conference/osdi22/presentation/huang-lexiang",
+   "reviewer": "independent-review-round3-C12",
+   "identity": "ok (USENIX OSDI '22 open-access proceedings PDF header: Lexiang Huang et al., July 11-13 2022; no DOI; OpenAlex title search returned HTTP 429 in this review and was not retried)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "partial",
+   "directness": "indirect",
+   "full_text": "yes: docs/pdf/usenix-osdi22-huang-metastable.pdf sha256 9d1b8fad... matches; Abstract, Sec 3 and Table 1 read",
+   "notes": "Not countable for C12-R3: it fails the why test. The numbers are confirmed (22 incidents from 11 organisations, retry policy the sustaining effect in more than 50%, outages 1.5-73.53 h). But the mechanism is retry-driven load amplification in large services, not duplicate execution after an uncertain failure, and a single desktop client's resend cannot cause a metastable failure. Keep it as context for 'automatic retry has system-level costs', not as R3 support."
+  },
+  {
+   "reason": "C12-R4",
+   "work_key": "arxiv:2606.09863",
+   "reviewer": "independent-review-round3-C12",
+   "identity": "ok (OpenAlex W7164201941 and DataCite: single author Laksh Advani; v1 1 Jun 2026; the PDF says accepted to the ICML 2026 FAGEN workshop)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: docs/pdf/arxiv-2606.09863.pdf sha256 ab1307fd... matches; Abstract and Sec 1 (Prevalence, judges, contributions) read",
+   "notes": "Confirmed: 9,876 tau2-bench and 1,879 AppWorld trajectories. False success was 45-48% (abstract) or 44-52% (Sec 1) of failures in single-control domains, 3% in dual-control telecom and 75.8% of AppWorld failures with explicit status claims. Judges reached AUROC at most 0.65 (0.54 on AppWorld); TF-IDF detectors 0.83/0.95. Transfer limit (checked): the AppWorld ground truth is the agent's own structured status field written to a supervisor database, so an agent-authored status field was false in about three quarters of failures. That supports not taking completion from the agent's claim. It does not show that a caller-side stop reason (cap, timeout, finish_reason, error) exposes these failures: a falsely successful run ends normally and would carry a 'completed' stop reason. Countable for 'unrecognised or misreported termination is common', not for the sufficiency of stop reasons. Venue: add the FAGEN workshop."
+  },
+  {
+   "reason": "C12-R4",
+   "work_key": "doi:10.1007/978-3-032-37682-4_29",
+   "reviewer": "independent-review-round3-C12",
+   "identity": "ok (Crossref: LNCS, ECML PKDD 2026 Applied Data Science Track, Cao, Driouich, Thomas, issued 2026-10-06; OpenAlex W7220474426; DataCite arXiv 2603.03116 under the earlier title)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "partial",
+   "directness": "direct",
+   "full_text": "yes: docs/pdf/arxiv-2603.03116.pdf (v1) sha256 40f99139... matches; Abstract, Sec 1 contributions and Sec 5 corrupt-success text read; the LNCS version was not read",
+   "notes": "Not countable for C12-R4: it fails the why test. Corrupt successes (27-78% of reported successes) are completed tasks with policy, faithfulness or interaction violations, not interrupted, truncated or unrecognised-termination results, and a stop reason would expose none of them. It supports the general point that outcome flags hide quality problems, which is evaluation methodology, not R4's mechanism. Drop '27-78% of reported successes conceal violations' from the R4 note."
+  },
+  {
+   "reason": "C12-R4",
+   "work_key": "arxiv:2610.25768",
+   "reviewer": "independent-review-round3-C12",
+   "identity": "ok (OpenAlex W7223026404 and DataCite: Wang et al., 7 authors; PDF v2 24 Oct 2026)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: docs/pdf/arxiv-2610.25768.pdf sha256 95de7eef... matches; Abstract, Fig. 1 and Sec 1 read",
+   "notes": "Confirmed (Fig. 1): forced answers at a 1,500-token cut lose 2.6 to 10.2 points against the full run, at 16-35% of full-run cost (mean over five multiple-choice benchmarks, seven reasoners). Supports 'partial results have measurably lower quality', not stop-reason reporting. The paper promotes a commercial decision model (Jev, TypeSafe AI); only the forced-answer baseline is used here, and the promotion does not affect it. Preprint."
+  },
+  {
+   "reason": "C12-R4",
+   "work_key": "arxiv:2609.38699",
+   "reviewer": "independent-review-round3-C12",
+   "identity": "ok (OpenAlex W7216595965 and DataCite: Zhang et al., 8 authors, Yantong AI; v1 30 Sep 2026; PDF footer NeurIPS 2026 MATH-AI workshop)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: docs/pdf/arxiv-2609.38699.pdf sha256 d99ece45... matches; Abstract, Sec 1, Fig. 1 and Sec 2 read",
+   "notes": "Countable in R4. Measured (paired replays of 19,200 traces, one model, 120 problems): at the same nominal cap, the stopping rule changes the candidate pool, abstention and accuracy. The authors conclude that budget curves must state cap, realized cost, eligible candidates, stopping rule and selector. Relevant detail: eligibility is decided by finish_reason=stop, so the provider stop reason decides which outputs are usable. The 'unusable prefix' is a declared completed-only rule ('not a claim that all prefixes lack usable answers'), so word it as a rule, not a finding. The reporting recommendation targets evaluation curves, not per-run reports to users. Math only, one model, workshop preprint."
+  }
+ ],
+ "contrary_reviews": [
+  {
+   "reason": "C12-R1",
+   "work_key": "arxiv:2609.38699",
+   "reviewer": "independent-review-round3-C12",
+   "identity": "ok (see links)",
+   "locator_checked": "yes (Abstract, Sec 1, Sec 2)",
+   "accurate": "yes (add caveat)",
+   "notes": "Contrary-only in R1 is right: it measures the cost of where a cap is checked, not that models fail to bound their spend. Add the authors' caveat that the advisory-4k vs strict-8k comparison does 'not establish equal-compute superiority'. Also note that advisory stopping overshoots the cap (cost > B), so it does not strictly bound spend. Using the same work as R4 support is consistent: different finding, different reason."
+  },
+  {
+   "reason": "C12-R1",
+   "work_key": "arxiv:2412.21187",
+   "reviewer": "independent-review-round3-C12",
+   "identity": "ok (OpenAlex W4405957960 lists ICML 2025; DataCite: arXiv 2024, 14 authors)",
+   "locator_checked": "yes (Sec 1, Fig. 1(a); arxiv-2412.21187.pdf sha256 matches)",
+   "accurate": "yes",
+   "notes": "Confirmed: 1,953% more tokens on '2 plus 3'. Record fields: year 2024 vs the ICML 2025 version, and the openalex field is empty (should be W4405957960)."
+  },
+  {
+   "reason": "C12-R1",
+   "work_key": "arxiv:2511.17006",
+   "reviewer": "independent-review-round3-C12",
+   "identity": "ok (prior rounds)",
+   "locator_checked": "yes (Table 5: 0.79 at 50, 0.00 at 100; Flash 2.60 at 100)",
+   "accurate": "yes",
+   "notes": "Round-2 correction applied correctly."
+  },
+  {
+   "reason": "C12-R2",
+   "work_key": "arxiv:2411.15997",
+   "reviewer": "independent-review-round3-C12",
+   "identity": "ok",
+   "locator_checked": "yes (Sec 3.4, Takeaway 4, Sec 5.1/Fig. 8)",
+   "accurate": "yes",
+   "notes": "Both FairServe contrary entries are accurate (21.15x more interactions throttled; RPM throttles low-distribution users). They duplicate each other; merge them into one entry."
+  },
+  {
+   "reason": "C12-R2",
+   "work_key": "arxiv:2611.23558",
+   "reviewer": "independent-review-round3-C12",
+   "identity": "ok",
+   "locator_checked": "yes (Sec 4.3, Takeaway 3)",
+   "accurate": "yes",
+   "notes": "Takeaway 3 wording confirmed."
+  },
+  {
+   "reason": "C12-R2",
+   "work_key": "arxiv:2603.00356",
+   "reviewer": "independent-review-round3-C12",
+   "identity": "ok",
+   "locator_checked": "yes (Sec 5.2)",
+   "accurate": "yes",
+   "notes": "47% spot throttle rate confirmed."
+  },
+  {
+   "reason": "C12-R2",
+   "work_key": "arxiv:2609.18112",
+   "reviewer": "independent-review-round3-C12",
+   "identity": "ok",
+   "locator_checked": "yes (Sec 1, Table 1)",
+   "accurate": "missing entry",
+   "notes": "Missing contrary: throughput-fair per-client shares (VTC, DLPM) still let one heavy client raise well-behaved clients' TTFT 28-32x relative to FairInference, so shares do not insulate unless enforced on the dimension that matters. Add it as an R2 contrary entry and to the note."
+  },
+  {
+   "reason": "C12-R3",
+   "work_key": "arxiv:2611.23307",
+   "reviewer": "independent-review-round3-C12",
+   "identity": "ok",
+   "locator_checked": "yes (Table 5)",
+   "accurate": "yes",
+   "notes": "Unchanged since round 2."
+  },
+  {
+   "reason": "C12-R3",
+   "work_key": "arxiv:2609.29095",
+   "reviewer": "independent-review-round3-C12",
+   "identity": "ok",
+   "locator_checked": "yes (Abstract; Sec 1 second and third findings)",
+   "accurate": "yes",
+   "notes": "Confirmed: keys cut duplicates from 28% to 4% (keys attached in 98% of episodes), and keys plus guard reached 99% exactly-once success. Also add that waiting works only when the in-flight bound is short and known (Sec 1)."
+  },
+  {
+   "reason": "C12-R3",
+   "work_key": "arxiv:2608.02645",
+   "reviewer": "independent-review-round3-C12",
+   "identity": "ok",
+   "locator_checked": "yes (Sec 6.3, Fig. 3)",
+   "accurate": "finding yes; bearing no",
+   "notes": "The finding is accurate (about 72-80% vs 58% success). The bearing 'refusing resend gives up that progress' is contradicted by the same ablation: verify-only, which never retries, matched or beat verify-before-retry (about 80% vs 72% success, 20% vs 28% duplicates). Correct bearing: checking state after an uncertain call, not resending, drove the gains, and a resend after a negative check added duplicates in this run."
+  },
+  {
+   "reason": "C12-R3",
+   "work_key": "arxiv:2504.08865",
+   "reviewer": "independent-review-round3-C12",
+   "identity": "ok (OpenAlex W6910750859 for the arXiv DOI and W4416222629 for ISSRE 2025, doi:10.1109/issre66568.2025.00044; Crossref confirms ISSRE)",
+   "locator_checked": "yes (Sec VI-G)",
+   "accurate": "yes",
+   "notes": "Confirmed: 19.7% self-recovered, e.g. by back-off retry. Provider-internal, hence indirect. The RP-084 verification.md says the arXiv DOI was 'not matched' in OpenAlex, but W6910750859 matches it; fix the trace."
+  },
+  {
+   "reason": "C12-R4",
+   "work_key": "arxiv:2606.09863",
+   "reviewer": "independent-review-round3-C12",
+   "identity": "ok",
+   "locator_checked": "yes (Abstract; Sec 1)",
+   "accurate": "yes (add caveat)",
+   "notes": "Confirmed: 3% in dual-control telecom and AUROC 0.83/0.95. Add the author's caveat that more dual-control environments are needed to isolate causality, so '3% where state was verified' describes one domain, not a measured effect of verification."
+  }
+ ],
+ "reasons": [
+  {
+   "id": "C12-R1",
+   "countable_links": 9,
+   "direct_links": 4,
+   "comment": "Counted before: FrugalGPT, Kapoor, Han (indirect), L1 (direct). Added: Persistent Billable State, OverThink, HPCA (direct), CoIn, Ahia (indirect). BATS stays partial. Matrix before review: 4 countable / 1 direct, matching claim-evidence-matrix.csv."
+  },
+  {
+   "id": "C12-R2",
+   "countable_links": 6,
+   "direct_links": 4,
+   "comment": "Counted before: Waldspurger, Sheng (indirect). FairServe now counts (its finding is accurate after the round-2 rewording). Added: Token Latency Fairness, Duru, Cunningham (direct). R2 reaches 3 countable links with margin. Matrix before review: 2 / 0, matching. Every direct link measures serving latency, not spend, and is a preprint."
+  },
+  {
+   "id": "C12-R3",
+   "countable_links": 6,
+   "direct_links": 2,
+   "comment": "Counted before: Birrell-Nelson, Elnozahy, Ramalingam, Li 2026 Retry Transparency (all indirect; Li restated as indirect here). Added: Exactly-Once (direct), Verified Tool Calls (direct). RetryBench and Metastable Failures are partial. Exactly-Once and Li 2026 share one sole author, so the 6 links come from 5 independent author groups, and the 2 direct ones from 2 groups. Matrix before review: 4 / 0, matching (the matrix uses the round-2 'indirect' label for Li)."
+  },
+  {
+   "id": "C12-R4",
+   "countable_links": 7,
+   "direct_links": 5,
+   "comment": "Counted before: Zilberstein, Cemri (indirect), AnytimeReasoner, AgentBench (direct). Added: False Success, Truncated Reasoning, Budget Boundary Effects (direct). Illusion of Success is partial; Dean and Boddy stay partial. Matrix before review: 4 / 2, matching."
+  }
+ ],
+ "argument_notes": [
+  {
+   "reason": "C12-R1",
+   "verdict": "follows; one misattribution",
+   "comment": "The sentence 'OverThink and the persistent-billable-state study ... show input-driven blow-ups of 12-46x and up to 14,293x that host-side budgets checked before each call contained in replay' attaches the containment result to OverThink, which tests no cap. Reword: 'OverThink shows 12-46x reasoning-token blow-ups from injected decoys; in tool-calling agents, retained tool returns raised cumulative billed input up to 14,293x (maximum, under attack), which host-side caps checked before each call contained in offline replay.' Say 'latency' for the HPCA heavy tail. Drop 'pending re-review' for PBS, OverThink and HPCA. The concessions (max_tokens, BATS App. C.1, overthinking, Budget Boundary Effects) are honest and answer the strongest counterevidence."
+  },
+  {
+   "reason": "C12-R2",
+   "verdict": "partly follows; misses the strongest counterevidence",
+   "comment": "The numbers are right. Two fixes. (1) The main result of Token Latency Fairness is that throughput-fair per-client shares (VTC, DLPM) still left well-behaved clients with 28-32x TTFT spikes; only per-token deadlines isolated them. That is the strongest counterevidence to 'shares insulate' and must be conceded: shares insulate only on the dimension they enforce. (2) FairServe 'in a simulator' should be 'in a trace-replay evaluation', and Duru is slowdown-driven admission, not a fixed share. Keep the concession that all of these measure latency, not spend. Add that transfer from multi-tenant serving to per-role spend inside one application is argued, not measured. Drop 'pending re-review'."
+  },
+  {
+   "reason": "C12-R3",
+   "verdict": "partly follows; three overstatements and one inverted concession",
+   "comment": "(1) '56-74% of episodes' merges two fault types: 56% in flight, 74% redelivery. (2) For 'retry-only agents duplicated in up to 76%', add that the baseline was instructed to retry directly, with one model and two templates. (3) Huang et al. is partial for R3 (load amplification, not duplicate execution); drop it from the list of supporting studies. Add that Li 2026 has no LLM in the loop and shares its sole author with Exactly-Once, so the LLM-agent evidence comes from two independent studies. Inverted concession: Mansoor et al. did not show that verify-before-retry recovers progress safely. Their verify-only arm (no resend) did as well as or better than verify-before-retry, which supports refusing automatic resend after a state check. The real counter is the Exactly-Once result: keys at the callee, not a client policy, give exactly-once (28% to 4%; 99%), and verification alone cannot be exactly-once under late commits. The note's response ('resend left to the user') answers availability, not that. Add: 'where the provider offers no key, no client policy is exactly-once, so the application records the request and leaves resend to the user'. Also say that these studies concern tool side effects: a duplicate LLM request double-bills but has no external effect."
+  },
+  {
+   "reason": "C12-R4",
+   "verdict": "follows after one removal; the transfer limit belongs in the entailment, not only in the concession",
+   "comment": "Remove the Illusion of Success '27-78% of reported successes conceal violations': it is partial (policy violations in completed tasks, not termination). '44-76% of failures' merges 44-52% (tau2) and 75.8% (AppWorld); give them separately. The entailment 'a bounded run must report its stop reason and partial status rather than leave completion to the agent's own claim' is only half supported. The false-success studies show that agent-authored completion claims, including AppWorld's structured status field, are often false. They do not show that a caller-side stop reason would expose those runs, which end normally. The concession says this; move it into the entailment: 'stop reasons expose cap, timeout and error terminations; completion itself must be checked against state'. For Budget Boundary Effects, say 'the authors recommend' for the reporting list. Drop 'pending re-review'."
+  }
+ ],
+ "no_direct_search_review": [
+  {
+   "reason": "C12-R1",
+   "verdict": "not needed",
+   "comment": "After this review each reason has at least 2 countable direct links, so no no_direct_search string is required, and C12.json records none (field None). The 14 RP-082..085 search-log additions are verification lookups and full-text reads, not gap searches. I spot-checked 4 against my own OpenAlex, Crossref and DataCite results; all agree except the RP-084 line on 2504.08865 (OpenAlex does hold W6910750859 for the arXiv DOI)."
+  },
+  {
+   "reason": "C12-R2",
+   "verdict": "not needed",
+   "comment": "After this review each reason has at least 2 countable direct links, so no no_direct_search string is required, and C12.json records none (field None). The 14 RP-082..085 search-log additions are verification lookups and full-text reads, not gap searches. I spot-checked 4 against my own OpenAlex, Crossref and DataCite results; all agree except the RP-084 line on 2504.08865 (OpenAlex does hold W6910750859 for the arXiv DOI)."
+  },
+  {
+   "reason": "C12-R3",
+   "verdict": "not needed",
+   "comment": "After this review each reason has at least 2 countable direct links, so no no_direct_search string is required, and C12.json records none (field None). The 14 RP-082..085 search-log additions are verification lookups and full-text reads, not gap searches. I spot-checked 4 against my own OpenAlex, Crossref and DataCite results; all agree except the RP-084 line on 2504.08865 (OpenAlex does hold W6910750859 for the arXiv DOI)."
+  },
+  {
+   "reason": "C12-R4",
+   "verdict": "not needed",
+   "comment": "After this review each reason has at least 2 countable direct links, so no no_direct_search string is required, and C12.json records none (field None). The 14 RP-082..085 search-log additions are verification lookups and full-text reads, not gap searches. I spot-checked 4 against my own OpenAlex, Crossref and DataCite results; all agree except the RP-084 line on 2504.08865 (OpenAlex does hold W6910750859 for the arXiv DOI)."
+  }
+ ],
+ "node_review": {
+  "file": "docs/lab/paper/argument-nodes/C12.md",
+  "word_count": "273 by wc, including the heading (<= 275)",
+  "follows_from_counted_links": "mostly",
+  "issues": [
+   "The Response cites 'idempotency keys cut duplicates where offered (pending re-review)'. That finding is now reviewed and accurate (Exactly-Once, 28% to 4%); drop the marker and name the source.",
+   "The rebuttal 'billable LLM calls lack idempotency guarantees' is not traced to any counted link (trace row 10 points to a note and a bearing), and the gaps field says provider idempotency features are documentation and excluded. Either state it as a design fact about the providers MidiGenesis uses (documentation, not literature) or drop it. As written it is an uncited empirical generalisation over all providers.",
+   "'Partly preprints' in Qualifiers understates the situation. Every direct LLM link added here except HPCA and CoIn is a 2026 arXiv preprint, several are single-author, and two R3 studies share one author. R2 measures serving latency, not spend; R3 measures tool side effects, not LLM API billing. Suggested: 'LLM evidence is mostly 2026 preprints (several single-author); shares are measured as serving latency, duplicates as agent tool effects; no music tools'.",
+   "The Counterargument omits the two strongest counter-findings now in the record: (a) keys at the callee, not refusal by the client, give exactly-once (Exactly-Once), and (b) a stop reason does not catch a false completion, which state checks did (False Success). (a) is half present via 'idempotent retry is safe'. Add (b) as a qualification of R4.",
+   "Warrant R3 rests only on Birrell-Nelson and Elnozahy (RPC and rollback theory). Exactly-Once and Verified Tool Calls now count as direct LLM-agent evidence; cite one of them, with 'tool side effects' as the limit.",
+   "Claim (final) says 'bounded and visible' while revised_claim says 'predictable and visible'. Align them."
+  ],
+  "experiments_use": "Correct. experiments.md §2 says 'no network and no provider for any X experiment'. X4 refused 80/80 in each of the stale, locked and invalid classes and accepted 80/80 controls, so 'substrate only' is right; add that controls ran before any lock and that concurrency was untested. The §4 figures (1.21 USD for two Claude songs, Qwen reasoning 94% of output) are quoted correctly and labelled exploratory. The 94% reasoning share matches CoIn Fig. 1 (large hidden reasoning cost) and could be cited alongside it.",
+  "edges": "Qualifies C04-C06 and depends on C09-C11. The edges are labelled proposed and are consistent with argument-map P5 ('C10-C12 bound the cost of P3'). The justification is a single parenthesis, which is acceptable for a proposed edge.",
+  "verdict": "Acceptable after two fixes: the uncited idempotency generalisation in the rebuttal and the Qualifiers wording. The other items are wording."
+ },
+ "claim_wording": {
+  "claim": "C12",
+  "revised_claim_current_issue": "'For spend caps and stop reasons, in LLM studies' is now too narrow, because shares and duplicate dispatch also have LLM studies. In another way it is too generous: the LLM evidence is mostly very recent preprints and measures latency or tool side effects, not spend.",
+  "proposed_revised_claim": "Budget reservation, per-role shares, at-most-once dispatch and explicit stop reasons can make the spending and incompleteness of LLM calls predictable and visible. Each mechanism is supported in its home field and by LLM studies, mostly 2026 preprints. Those studies measured shares as serving-latency isolation and duplicate dispatch as agent tool side effects, and stop reasons expose truncation but not false completion. No predictability gain is measured for LLM music tools.",
+  "r4_revised_text": "Optional: 'Because interrupted or bounded computations return partial results whose quality must be reported, and unrecognised or misreported termination is common in LLM agent systems.'",
+  "gaps": "'C12-R2 has two works only' is stale (R2 now has 6 countable links). Add: no study tests caller-side reservation or no-resend for LLM API billing, and R3's LLM-agent evidence comes from two independent groups. Leads not read (cited in Exactly-Once Sec 2): Sun (2026), observation-equivalent timeout pairs in which five models retried blindly about half the time; IdempotencyBench (Gopnal Swamy 2026)."
+ },
+ "decisions": [
+  {
+   "question": "1 Budget Boundary Effects: contrary-only in R1, supporting link in R4",
+   "decision": "Keep both; they use different findings. In R1 the cost of a strict cap's unusable billed prefix is a qualifier, and as R1 support the work fails the why test. In R4 the paired result that the stopping rule changes the outcome, plus the authors' reporting recommendation, supports reporting how a run ended. Word the 'unusable prefix' as the paper's declared completed-only rule."
+  },
+  {
+   "question": "2 CoIn relabelled indirect",
+   "decision": "Agree: indirect. CoIn counts only for 'billed reasoning cost is large and opaque', via Fig. 1 (reasoning tokens an order of magnitude above answer tokens). The 94.7% auditor result does not bear on caps or self-bounding."
+  },
+  {
+   "question": "3 ICPE 2025 outage study dropped",
+   "decision": "Agree with the drop for R3: outage frequency and MTTR for public LLM services do not show uncertain execution or duplicates. It could serve as claim-level context ('provider outages are frequent, so failure handling matters') but not as a link."
+  },
+  {
+   "question": "4 Li 2026 (arxiv:2611.23307) directness",
+   "decision": "Indirect: fault-injected MCP tool backends with no LLM in the loop and no LLM request. The review label, restated in this file, overrides the 'direct' in C12.json; fix the JSON."
+  },
+  {
+   "question": "5 Exactly-Once and Li 2026 share the sole author Jiapeng Li",
+   "decision": "Both count as links because their designs differ (an LLM-agent factorial study vs tool-contract checking), but they weigh as one independent source. Do not describe R3's LLM-agent evidence as 'several studies'. Count independent groups (Li; Mansoor et al.) and say so in the note and the node."
+  },
+  {
+   "question": "6 FairServe (C12-R2)",
+   "decision": "Counts: identity ok, locators read, the reworded finding is accurate, supports, direct. Replace 'simulator' with 'trace-replay evaluation'."
+  },
+  {
+   "question": "7 Does R2 reach 3 countable links",
+   "decision": "Yes: 6 countable (Waldspurger, Sheng, FairServe, Token Latency Fairness, Duru, Cunningham), 4 of them direct. All the direct ones are serving-latency preprints, and the note must concede that throughput shares alone failed to isolate latency (Token Latency Fairness)."
+  },
+  {
+   "question": "False-success transfer limit",
+   "decision": "The limit is real, and the note states it only in part. The studies grade agent-authored completion claims, including AppWorld's structured status field, against environment state. They support not trusting agent claims and the 'misreported termination is common' clause. They do not show that a harness-observed stop reason helps, because falsely successful runs end normally. They count for the incidence clause only, and the note must put the limit in its entailment."
+  }
+ ],
+ "claims": [
+  {
+   "id": "C12",
+   "comment": "Round 3: all four reasons now have at least 6 countable links and at least 2 direct. The new LLM evidence is mostly 2026 preprints (several single-author; two R3 studies share one author) and measures latency (R2) or tool side effects (R3), not spend. Partial: RetryBench (overgeneralised), Metastable Failures (wrong mechanism for R3), Illusion of Success (policy violations, not termination). Li 2026 is indirect. Fix the Verified Tool Calls contrary bearing (its verify-only arm favours no-resend) and add the Token Latency Fairness counterevidence to R2."
+  }
+ ],
+ "totals": {
+  "links_reviewed": 18,
+  "supports": 15,
+  "partial": 3,
+  "contrary_entries_reviewed": 12,
+  "directness_changed": [
+   "C12-R3 Li 2026 (arxiv:2611.23307): direct (C12.json) -> indirect (restated)"
+  ],
+  "verdict_changed": [
+   "C12-R2 FairServe: finding now accurate -> counts"
+  ],
+  "partial_list": [
+   "C12-R3 arxiv:2610.15884 RetryBench",
+   "C12-R3 Metastable Failures (OSDI 22)",
+   "C12-R4 doi:10.1007/978-3-032-37682-4_29 Illusion of Success",
+   "C12-R1 arxiv:2511.17006 BATS (unchanged from round 2, not restated)"
+  ]
+ }
+}

@@ -1,0 +1,34 @@
+# Quickstart: validate RP-076 (C10-R3)
+
+From `C:/GIT/MidiGenesis/docs/lab/paper` (Python `-I`):
+
+1. `python -I -c "import json;d=json.load(open('lit/C10.json',encoding='utf-8'));r=d['reasons'][2];print(r['id'],len(r['links']),len(r['contrary']),[(e['work_key'],e.get('merged_from')) for e in r['links']+r['contrary']])"`
+   should print C10-R3 with merged entries marked `scout-sys`; AgentDojo authors start with Debenedetti.
+2. For each merged entry, compare `cache_sha256` with `sha256sum ../../pdf/<cache_file>`; they must be equal.
+3. Count the sentences in `argument_note`: 4 or fewer; `argument_note_revision` is 4.
+4. Every merged entry has `music_domain` and `revision: 3`.
+5. `grep C10-R3 lit/screening-C10.csv` shows one row per candidate; `grep RP-076 lit/search-log-C10.jsonl` shows the
+   lookups.
+6. Reasons C10-R1, R2 and R4 are unchanged by RP-076 (diff their JSON dumps against the pre-edit snapshot in the scratch
+   directory).
+7. Optional, lead only: `python -I tools/integrate.py` after the re-review.
+
+## Results
+
+Run 2026-12-03 (RP-076 implement):
+
+- Candidates: 5 of 5 screened (SC-001); 0 dropped; 0 duplicates.
+- Counted (unchanged): 4 links (1 direct, Progent); 2 contrary.
+- Newly merged links, awaiting re-review: 3, all direct, each classed in `context`: Silent Egress
+  doi:10.1109/eit68936.2026.11670372 (destination allowlist), AgentDojo doi:10.52202/079017-2636 (tool/capability
+  allowlist), IsolateGPT doi:10.14722/ndss.2025.241131 (data-flow/isolation policy).
+- Newly merged contrary, awaiting re-review: 2 (EchoLeak doi:10.1609/aaaiss.v7i1.36899; IFC limits arXiv 2611.10395).
+- SC-002 met: Silent Egress measures a network-destination allowlist for an LLM agent (single 7B-model ablation,
+  n=30 per condition; allowlist 0 egress vs prompt-layer 0.57-1.00).
+- AgentDojo correction: scout authors (Andriushchenko et al.) came from a faulty OpenAlex arXiv record (W7128378279);
+  replaced with Debenedetti, Zhang, Balunović, Beurer-Kellner, Fischer, Tramèr from the PDF, Crossref and the NeurIPS
+  OpenAlex record W4415796822; key moved to the published DOI, arXiv ID kept.
+- Steps 1-6 pass: sha256 equal; `music_domain` false and revision 3 on every merged entry; note 4 sentences, revision 4,
+  relay bypass and utility cost conceded, Silent Egress reported as a single-model ablation; 5 screening rows and 4 log
+  lines tagged RP-076; CSV 7 columns; C10-R4 and claim-level fields unchanged.
+- Status: implemented, awaiting re-review.
