@@ -1,0 +1,32 @@
+﻿MG-616 red phase: new slots run against the UNREPAIRED corpus (HEAD 5286dff8f28f647ed966e0cd5299f406f7a3c5b4, working tree = new test only). Expected: everyPlanPassesGateAndLeadsStayInTwoOctaves FAILS (first offender pop LEAD 36..96).
+********* Start testing of TestMglCorpus *********
+Config: Using QtTest library 6.11.1, Qt 6.11.1 (x86_64-little_endian-llp64 shared (dynamic) release build; by MSVC 2022), windows 11
+PASS   : TestMglCorpus::initTestCase()
+PASS   : TestMglCorpus::manifestIsCompleteAndConsistent()
+PASS   : TestMglCorpus::everyPlanValidatesCleanly()
+PASS   : TestMglCorpus::songsLastFiveMinutesAndExercisesAreShort()
+PASS   : TestMglCorpus::everyPlanCompilesAndReproducesItsPin()
+PASS   : TestMglCorpus::originalityGuards()
+FAIL!  : TestMglCorpus::everyPlanPassesGateAndLeadsStayInTwoOctaves() 's.span() <= kMaxLeadSpan' returned FALSE. (songs/pop_bright_window.mgl: LEAD track LEAD spans 36..96 (60 semitones, at most 24))
+C:\GIT\MidiGenesis\.claude\worktrees\slot-7\tests\unit\test_mgl_corpus.cpp(253) : failure location
+FAIL!  : TestMglCorpus::preRepairPopCopyIsPinned() 'sha256Hex(text) == e["text_sha256"].asString()' returned FALSE. (pop_bright_window.mgl: the pre-repair copy was edited)
+C:\GIT\MidiGenesis\.claude\worktrees\slot-7\tests\unit\test_mgl_corpus.cpp(269) : failure location
+PASS   : TestMglCorpus::cleanupTestCase()
+Totals: 7 passed, 2 failed, 0 skipped, 0 blacklisted, 280ms
+********* Finished testing of TestMglCorpus *********
+Note: preRepairPopCopyIsPinned failed here only because pre_repair.json recorded the SHA-256 of the CRLF working-copy bytes; fixed to the CR-stripped (git LF) hash 31a074ea... before rerunning.
+--- rerun after the pin fix (corpus still unrepaired), exit=1
+********* Start testing of TestMglCorpus *********
+Config: Using QtTest library 6.11.1, Qt 6.11.1 (x86_64-little_endian-llp64 shared (dynamic) release build; by MSVC 2022), windows 11
+PASS   : TestMglCorpus::initTestCase()
+PASS   : TestMglCorpus::manifestIsCompleteAndConsistent()
+PASS   : TestMglCorpus::everyPlanValidatesCleanly()
+PASS   : TestMglCorpus::songsLastFiveMinutesAndExercisesAreShort()
+PASS   : TestMglCorpus::everyPlanCompilesAndReproducesItsPin()
+PASS   : TestMglCorpus::originalityGuards()
+FAIL!  : TestMglCorpus::everyPlanPassesGateAndLeadsStayInTwoOctaves() 's.span() <= kMaxLeadSpan' returned FALSE. (songs/pop_bright_window.mgl: LEAD track LEAD spans 36..96 (60 semitones, at most 24))
+C:\GIT\MidiGenesis\.claude\worktrees\slot-7\tests\unit\test_mgl_corpus.cpp(253) : failure location
+PASS   : TestMglCorpus::preRepairPopCopyIsPinned()
+PASS   : TestMglCorpus::cleanupTestCase()
+Totals: 8 passed, 1 failed, 0 skipped, 0 blacklisted, 629ms
+********* Finished testing of TestMglCorpus *********
