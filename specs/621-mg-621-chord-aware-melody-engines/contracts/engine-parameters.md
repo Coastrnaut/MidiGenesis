@@ -45,3 +45,13 @@
 samplers (the discovery lab) leave them out (no random draw, not recorded), so earlier lab cycles reproduce exactly.
 The contour engines' `density` stays non-integer (fractional legacy values are read as before). The strong-beat
 diagnostic `mgl.compile.density_strong_beats` has severity note.
+
+## Sentence redesign (amendment 2026-12-03, FR-014..FR-018)
+
+- `phrase_sentence`, `phrase_compound_period` with `chord_snap = 1`: the first sentence of an engine call fixes the
+  fitted basic idea; every basic idea and repetition restates it; the continuation states its first half three times
+  (two in the continuation unit, one replacing the approach line, which keeps any rest of a longer cadential body);
+  each statement moves as a whole by the exact (-12..12, in scale) or scale-step (-3..3) shift with the most strong-beat
+  chord tones (exact on ties, then the smaller shift, then down); a fragment never takes the previous fragment's
+  pitches. Onsets and durations of later sentences follow the first sentence. Cadence rule and free-note snap unchanged.
+- `chord_snap = 0`: unchanged output.

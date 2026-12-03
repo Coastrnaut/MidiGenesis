@@ -111,3 +111,22 @@ MVP = Phase 1-3 (snap with its measurement). Then US2 (a bug fix), US4 and US3 (
 - [X] T033 Choose one shift and shared per-note changes per material in the phrase_* realiser, freeze the statement notes and note-snap only the free notes (src/generators/phrase_architecture.cpp, include/midigenesis/generators/phrase_architecture.h) per SC-001 (partial)
 - [X] T034 Regression tests: the core check runs all five engines at defaults with per-engine floors and requires the statement-snap engines to recur more than a plain note snap; test_phrase_architecture expects the chord_snap parameter per FR-013 (missing)
 - [X] T035 Re-measure the five engines at defaults (measure_snap.txt), record D8 in research.md, update FR-002, SC-001 and the contract per SC-001 (partial)
+
+## Phase 13: Owner amendment 2026-12-03 - sentence redesign under chord_snap (US6, FR-014..FR-018, SC-006)
+
+Goal: phrase_sentence (and phrase_compound_period) meet SC-006 with `chord_snap = 1` at defaults. Independent test:
+measure_snap.py plus measure_sentence_guards.py on the four lab songs x seeds 1-3, and the core design check.
+
+- [X] T036 [US6] Record the pre-change binary (build/windows-msvc/Release/midigenesis.exe at 2970799e) copy and its sha256 under out/ and in .autonomy/evidence/MG-621/redesign-baseline.txt for the snap-off identity comparison
+- [X] T037 [US6] Add the design check (basic idea reused by a later sentence of the same call, fragments restating the basic idea's opening with the same semitone or scale-step pattern, no two consecutive fragments with equal pitches, at most 1 consecutive bar copy) and the phrase_sentence timing-check exemption to tests/core_standalone/chord_aware_engines_check.cpp; build and record the red-phase log .autonomy/evidence/MG-621/red-phase-redesign.log
+- [X] T038 [US6] Add `SentenceTheme` and the optional `theme` argument of `realize` to include/midigenesis/generators/phrase_architecture.h ("set: false until the first sentence of the engine call has been fitted"; "cell: the first basic-idea statement after the D8 fit")
+- [X] T039 [US6] Implement the sentence design path in src/generators/phrase_architecture.cpp: theme from the D8 fit of the first sentence, `placeStatement` with the hybrid exact (-12..12, in scale) / scale-step (-3..3) shift scored on strong-beat chord tones inside the call span (exact on ties, then smaller shift, then down), F1/F2/F3 fragments with the anti-loop rule, approach line for any remaining cadential body, one theme per engine call in the strategy lambda; snap off untouched
+- [X] T040 [US6] Build Release and the core (windows-msvc-core-release) with -j 16; run core.chord_aware_engines in both presets; update the phrase_sentence floors in tests/core_standalone/chord_aware_engines_check.cpp just below the new synthetic-context values
+- [X] T041 [P] [US6] Write .autonomy/evidence/MG-621/measure_sentence_guards.py (per-song CT, per-run recurrence, relative guard, max consecutive bar copies, unit_bars 1..4, phrase_compound_period, snap-off note identity vs the baseline binary for all five engines)
+- [X] T042 [US6] Run measure_snap.py (output .autonomy/evidence/MG-621/measure_snap_redesign.txt) and measure_sentence_guards.py (output measure_sentence_guards.txt); compare against SC-006; stop and report if it misses
+- [X] T043 [US6] Confirm docs/catalog/fixtures.json unchanged (catalog tool check) and record that no snap-1 fixtures exist or re-baseline any that changed, listing each hash change in research.md D9 (none exist; 0 hashes changed)
+- [X] T044 [US6] Run the regressions (generators, catalog, mgl, corpus, melody, mcp, phrase) in the Release and core presets; save logs .autonomy/evidence/MG-621/ctest-release-redesign.log and ctest-core-release-redesign.log
+- [X] T045 [US6] Record the measured values in research.md D9, update SC-001 wording and the catalogue description if needed (src/generators/phrase_architecture.cpp, docs/catalog/strategies.md regenerated); commit scoped on feat/mg-621-sentence-redesign (no attribution)
+
+Dependencies: T036 -> T037 -> T038 -> T039 -> T040 -> T042 -> T043 -> T044 -> T045; T041 parallel to T038-T040.
+
