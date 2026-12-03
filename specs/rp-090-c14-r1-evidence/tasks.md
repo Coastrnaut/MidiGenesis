@@ -89,3 +89,9 @@ MVP = US1 (the new music-domain evidence). US3 records limits; US2 closes the re
 - [X] T032 Fill `music_domain` (verified from title and method) on every C14-R1 link and contrary entry where missing and recompute `directness_music_rule` as direct only if music_domain and directness == "direct" per FR-002 and review-round4-C14.json directness_rule_review (partial)
 - [X] T033 Add to the C14-R1 `argument_note` that Yang's and Astolfi's relations are between training or sampling configurations, not among ranked candidates, so they bound the reason only by analogy; <= 4 sentences; bump `argument_note_revision` per FR-007 and review-round4-C14.json argument_notes (partial)
 - [X] T034 Correct the Astolfi et al. limitation: the LDM family is external and only PerCo is from the authors' group, per FR-003 and review-round4-C14.json contrary_reviews (partial)
+
+## Phase 11: Convergence
+
+- [X] T035 Add to the C14-R1 `argument_note` the reviewer's sentence (two counted links show musical objective pairs can conflict, one constructed by design, one across training configurations; neither measures conflict among the candidates being ranked, so "measure conflict per pair" is an inference from the pair-specific contrary results and X7); keep R1 at >= 2 counted links; <= 4 sentences; bump revision per FR-007 and review-round5-C14.json r1_why_test (contradicts)
+- [X] T036 Correct RT1-03 in C14-R1 `redteam_response`: Yang et al. was reviewed in round 4 (no longer awaiting re-review) per review-round5-C14.json redteam_answers_review (partial)
+- [X] T037 Add PerCo (the I-T2I compression model) to the Astolfi et al. R1 contrary `method` per review-round5-C14.json contrary_reviews (partial)

@@ -72,3 +72,8 @@ MVP = US1 (the node's argument with the honest X7 field). US2 adds the edges for
 - [X] T026 Qualify Xin et al. and Kurin et al. "in training" (each arm returns one model judged by averaged metrics) in the claim-level `counterargument` and fix any claim-level redteam_response wording that says they show a single score matches Pareto retention, per review-round4-C14.json redteam_answers_review (partial)
 - [X] T027 Replace `docs/lab/paper/argument-nodes/C14.md` with the review's proposed_node_275_words (no pending markers, Nordmoen out of the Warrant, unsupported-including-balanced points, Shadbahr at 25-50% for classifier accuracy, explicit R2 concession, Xin/Kurin "in training"); verify Shadbahr attribution against the link; <= 275 words per FR-002..FR-008 (contradicts)
 - [X] T028 Run the counting check over every C14 link (revision >= 3 needs source_url or cache_source_url, cache_sha256 and access full_text) and validate C14.json parses per SC-001 (partial)
+
+## Phase 9: Convergence
+
+- [X] T029 Replace `docs/lab/paper/argument-nodes/C14.md` with review-round5-C14.json node_review.proposed_node_275_words (Nordmoen et al. added to the R3 Warrant now that it counts); verify <= 275 words and that every cited work is counted, contrary or counterargument per FR-002..FR-008 (partial)
+- [X] T030 Re-run the counting check (revision >= 3 links: source_url or cache_source_url, cache_sha256, access full_text), the T10 scan and validate C14.json parses per SC-001 (partial)

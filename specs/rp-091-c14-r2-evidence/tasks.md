@@ -99,3 +99,11 @@ MVP = US2 (the strongest objections recorded). US1 adds support; US3 closes the 
 ## Phase 12: Convergence
 
 - [X] T038 Update the `docs/lab/paper/lit/screening-C14.csv` rows for Hu et al. 2023 (reviewed round 4, countable, unsupported points of a non-convex front) and Kurin et al. 2022 (in training; one model per arm; concurrent independent study) to match the round-4 C14.json state per FR-009 (partial)
+
+## Phase 13: Convergence
+
+- [X] T039 Royer et al. (doi:10.52202/075280-0740) contrary: replace the CelebA clause with "PBT-tuned weights beat all MTO methods on DomainNet; on CelebA differences were very narrow, with PB2-tuned weights and CAGrad best and comparable (PBT 91.21 below CAGrad 91.27 and uniform 91.23)"; locator pages Sec 5 and Table 1 p. 9, Table 2 p. 10; `verification` adds Sec 5 Tables 1-2 and Sec 6 per review-round5-C14.json contrary_reviews (contradicts)
+- [X] T040 Jakob and Blume (doi:10.3390/a7010166) contrary: delete "which describes per-brief ranking" from `bearing`/`entailment` and add Sec 4.3.3 (pp. 181-182) to `locator` per review-round5-C14.json contrary_reviews (contradicts)
+- [X] T041 Kurin et al. (doi:10.52202/068431-0884) contrary: "plain sum of task losses" -> "unitary scalarization with standard regularization" in `finding` per review-round5-C14.json contrary_reviews (partial)
+- [X] T042 Hu et al. (doi:10.52202/075280-2106) link: refresh stale `status` (drop "awaiting re-review": reviewed, supports, indirect, countable) and add Sec 4.1-4.2 and App. D.3 to `verification` per review-round5-C14.json links[] (partial)
+- [X] T043 RT2-01 in C14-R2 `redteam_response`: status field is "narrowed"; concede is the red-team verdict, per review-round5-C14.json redteam_answers_review (partial)
