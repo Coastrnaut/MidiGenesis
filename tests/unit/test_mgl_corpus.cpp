@@ -277,13 +277,19 @@ void TestMglCorpus::preRepairPopCopyIsPinned() {
         QVERIFY2(c.ok(), (file + "\n" + joined(c.diagnostics)).c_str());
         const std::string sha = midiSha(*c.composition);
         QVERIFY2(sha == e["midi_sha256"].asString(), (file + ": pinned " + e["midi_sha256"].asString() + ", compiled " + sha).c_str());
-        // negative oracle: the pre-repair lead keeps the multi-octave sweep that the repair removed
-        int widest = 0;
-        for (const auto& s : leadSpans(*c.composition)) widest = std::max(widest, s.span());
-        QVERIFY2(widest > kMaxLeadSpan, (file + ": expected the pre-repair lead to exceed two octaves").c_str());
+        // negative oracle: the pre-repair copy keeps the failure that the repair removed
+        const std::string oracle = e["negative_oracle"].asString();
+        if (oracle == "lead_span") {
+            int widest = 0;
+            for (const auto& s : leadSpans(*c.composition)) widest = std::max(widest, s.span());
+            QVERIFY2(widest > kMaxLeadSpan, (file + ": expected the pre-repair lead to exceed two octaves").c_str());
+        } else {
+            QVERIFY2(oracle == "hard_gate", (file + ": unknown negative_oracle '" + oracle + "'").c_str());
+            QVERIFY2(!analysis::hardGate(*c.composition, {}).passed, (file + ": expected the pre-repair copy to fail the hard gate").c_str());
+        }
         ++checked;
     }
-    QCOMPARE(checked, std::size_t(1));
+    QCOMPARE(checked, std::size_t(2));
 }
 
 // MG-616: a pin changed by a repair keeps its previous value and the reason beside it (fixture hashes change explicitly).

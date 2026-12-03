@@ -27,3 +27,12 @@ Other places that use corpus output:
 - docs/benchmarks/perf-baseline-v1.json `mgl_compile_corpus_song`: times compiling jazz_late_set; no hash; the workload changed (SAX engine, registers), so a re-baseline by the lead may be wanted; not re-measured here.
 - tests/unit/test_mgl_robustness.cpp skips /corpus/songs/ for mutants and reads exercises only for fuzzing (ex11 still compiles).
 - Parallel features: if a later merge changes compiled bytes (e.g. MG-621 engines), re-pin by compiling at seed 1; the reasons above stay valid.
+
+## Pre-repair copies (tests/fixtures/round5/pre-repair/pre_repair.json)
+
+| file | text_sha256 (LF) | midi_sha256 (seed 1) | negative oracle | kept for |
+|---|---|---|---|---|
+| pop_bright_window.mgl | 31a074eafc6a83d78b2493c3feb43ae8c9b281264e214fdf77439fe8d7141d9b | 3f25f949a6883c7cdf56741a9eec287867c77c84bb2363db0ed905c995774e4e | lead span > 24 | MG-620 |
+| lofi_rain_study.mgl | 3f15704b2070a848d567f2d037cd1df1d664532c39811f059aaa380556eb7186 | f71dde64b6d5ea442fb0f2c6d8d88643579c0e1da1a801c1bd129f16f0d0d207 | fails the hard gate | MG-622 `core.melody_guards` (needs a gate-failing song; the repaired corpus lofi passes) |
+
+Both are byte copies of the corpus songs at 01480aaf (identical to main before the repair).
