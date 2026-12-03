@@ -1,0 +1,1739 @@
+{
+ "results": {
+  "boombap_corner_light_E": {
+   "as_written": {
+    "after": 0.01499137576619417,
+    "afterRates": [
+     0.011299435028248588,
+     0.014842300556586271,
+     0.018832391713747645
+    ],
+    "before": 0.01499137576619417,
+    "beforeRates": [
+     0.011299435028248588,
+     0.014842300556586271,
+     0.018832391713747645
+    ],
+    "candidates": [
+     [
+      "lanes",
+      true,
+      0.0175,
+      false
+     ],
+     [
+      "lanes_missing",
+      true,
+      0.015,
+      true
+     ],
+     [
+      "octaves",
+      true,
+      0.015,
+      true
+     ],
+     [
+      "lanes_octaves",
+      true,
+      0.0175,
+      false
+     ],
+     [
+      "lanes_under",
+      true,
+      0.0319,
+      false
+     ]
+    ],
+    "changed": false,
+    "changedTracks": [],
+    "chosen": "current",
+    "ok": true
+   },
+   "no_layout": {
+    "after": 0.017493044127426693,
+    "afterRates": [
+     0.011299435028248588,
+     0.016697588126159554,
+     0.02448210922787194
+    ],
+    "before": 0.3554593554593555,
+    "beforeRates": [
+     0.3606403013182674,
+     0.34415584415584416,
+     0.3615819209039548
+    ],
+    "candidates": [
+     [
+      "lanes",
+      true,
+      0.0175,
+      false
+     ],
+     [
+      "lanes_missing",
+      true,
+      0.0175,
+      false
+     ],
+     [
+      "octaves",
+      true,
+      0.0337,
+      false
+     ],
+     [
+      "lanes_octaves",
+      true,
+      0.0175,
+      false
+     ],
+     [
+      "lanes_under",
+      true,
+      0.0319,
+      false
+     ]
+    ],
+    "changed": true,
+    "changedTracks": [
+     "BASS none->E1..A2",
+     "KEYS none->G2..G4",
+     "LEAD none->C4..C6"
+    ],
+    "chosen": "lanes",
+    "ok": true
+   }
+  },
+  "boombap_corner_light_H": {
+   "as_written": {
+    "after": 0.032532752219198456,
+    "afterRates": [
+     0.028484231943031537,
+     0.030456852791878174,
+     0.038657171922685654
+    ],
+    "before": 0.032532752219198456,
+    "beforeRates": [
+     0.028484231943031537,
+     0.030456852791878174,
+     0.038657171922685654
+    ],
+    "candidates": [
+     [
+      "lanes",
+      true,
+      0.0434,
+      false
+     ],
+     [
+      "lanes_missing",
+      true,
+      0.0325,
+      true
+     ],
+     [
+      "octaves",
+      true,
+      0.0325,
+      true
+     ],
+     [
+      "lanes_octaves",
+      true,
+      0.0434,
+      false
+     ],
+     [
+      "lanes_under",
+      true,
+      0.0346,
+      false
+     ]
+    ],
+    "changed": false,
+    "changedTracks": [],
+    "chosen": "current",
+    "ok": true
+   },
+   "no_layout": {
+    "after": 0.03456734021512928,
+    "afterRates": [
+     0.026449643947100712,
+     0.030456852791878174,
+     0.04679552390640895
+    ],
+    "before": 0.2687146808777991,
+    "beforeRates": [
+     0.2624618514750763,
+     0.2802030456852792,
+     0.2634791454730417
+    ],
+    "candidates": [
+     [
+      "lanes",
+      true,
+      0.0434,
+      false
+     ],
+     [
+      "lanes_missing",
+      true,
+      0.0434,
+      false
+     ],
+     [
+      "octaves",
+      true,
+      0.1071,
+      false
+     ],
+     [
+      "lanes_octaves",
+      true,
+      0.0434,
+      false
+     ],
+     [
+      "lanes_under",
+      true,
+      0.0346,
+      false
+     ]
+    ],
+    "changed": true,
+    "changedTracks": [
+     "BASS none->E1..A2",
+     "KEYS none->D2..D4"
+    ],
+    "chosen": "lanes_under",
+    "ok": true
+   }
+  },
+  "cinematic_first_light_E": {
+   "as_written": {
+    "after": 0.013119533527696793,
+    "afterRates": [
+     0.0,
+     0.0,
+     0.03935860058309038
+    ],
+    "before": 0.013119533527696793,
+    "beforeRates": [
+     0.0,
+     0.0,
+     0.03935860058309038
+    ],
+    "candidates": [
+     [
+      "lanes",
+      true,
+      0.096,
+      false
+     ],
+     [
+      "lanes_missing",
+      true,
+      0.0131,
+      true
+     ],
+     [
+      "octaves",
+      true,
+      0.0131,
+      true
+     ],
+     [
+      "lanes_octaves",
+      true,
+      0.096,
+      false
+     ],
+     [
+      "lanes_under",
+      true,
+      0.187,
+      false
+     ]
+    ],
+    "changed": false,
+    "changedTracks": [],
+    "chosen": "current",
+    "ok": true
+   },
+   "no_layout": {
+    "after": 0.09595857225065252,
+    "afterRates": [
+     0.06875,
+     0.09667673716012085,
+     0.12244897959183673
+    ],
+    "before": 0.3554167666743003,
+    "beforeRates": [
+     0.4015625,
+     0.3323262839879154,
+     0.3323615160349854
+    ],
+    "candidates": [
+     [
+      "lanes",
+      true,
+      0.096,
+      false
+     ],
+     [
+      "lanes_missing",
+      true,
+      0.096,
+      false
+     ],
+     [
+      "octaves",
+      false,
+      0.0,
+      false
+     ],
+     [
+      "lanes_octaves",
+      true,
+      0.096,
+      false
+     ],
+     [
+      "lanes_under",
+      true,
+      0.187,
+      false
+     ]
+    ],
+    "changed": true,
+    "changedTracks": [
+     "LOW none->E1..A2",
+     "STRINGS_PAD none->G2..G4",
+     "OSTINATO none->G2..G4",
+     "LEAD none->C4..C6"
+    ],
+    "chosen": "lanes",
+    "ok": true
+   }
+  },
+  "cinematic_first_light_H": {
+   "as_written": {
+    "after": 0.004243281471004243,
+    "afterRates": [
+     0.004243281471004243,
+     0.004243281471004243,
+     0.004243281471004243
+    ],
+    "before": 0.026874115983026876,
+    "beforeRates": [
+     0.026874115983026876,
+     0.026874115983026876,
+     0.026874115983026876
+    ],
+    "candidates": [
+     [
+      "lanes",
+      true,
+      0.0099,
+      false
+     ],
+     [
+      "lanes_missing",
+      true,
+      0.0269,
+      true
+     ],
+     [
+      "octaves",
+      true,
+      0.0042,
+      false
+     ],
+     [
+      "lanes_octaves",
+      true,
+      0.0099,
+      false
+     ],
+     [
+      "lanes_under",
+      true,
+      0.14,
+      false
+     ]
+    ],
+    "changed": true,
+    "changedTracks": [
+     "OSTINATO A2..A4->A1..A3"
+    ],
+    "chosen": "octaves",
+    "ok": true
+   },
+   "no_layout": {
+    "after": 0.009900990099009901,
+    "afterRates": [
+     0.009900990099009901,
+     0.009900990099009901,
+     0.009900990099009901
+    ],
+    "before": 0.35077793493635073,
+    "beforeRates": [
+     0.3507779349363508,
+     0.3507779349363508,
+     0.3507779349363508
+    ],
+    "candidates": [
+     [
+      "lanes",
+      true,
+      0.0099,
+      false
+     ],
+     [
+      "lanes_missing",
+      true,
+      0.0099,
+      false
+     ],
+     [
+      "octaves",
+      false,
+      0.0,
+      false
+     ],
+     [
+      "lanes_octaves",
+      true,
+      0.0099,
+      false
+     ],
+     [
+      "lanes_under",
+      true,
+      0.14,
+      false
+     ]
+    ],
+    "changed": true,
+    "changedTracks": [
+     "LOW none->E1..A2",
+     "STRINGS_PAD none->G2..G4",
+     "OSTINATO none->G2..G4"
+    ],
+    "chosen": "lanes",
+    "ok": true
+   }
+  },
+  "deephouse_after_hours_E": {
+   "as_written": {
+    "after": 0.003093580819798917,
+    "afterRates": [
+     0.0,
+     0.009280742459396751,
+     0.0
+    ],
+    "before": 0.049360511590727414,
+    "beforeRates": [
+     0.06474820143884892,
+     0.08333333333333333,
+     0.0
+    ],
+    "candidates": [
+     [
+      "lanes",
+      true,
+      0.0746,
+      false
+     ],
+     [
+      "lanes_missing",
+      true,
+      0.0494,
+      true
+     ],
+     [
+      "octaves",
+      true,
+      0.0494,
+      true
+     ],
+     [
+      "lanes_octaves",
+      true,
+      0.0746,
+      false
+     ],
+     [
+      "lanes_under",
+      true,
+      0.0031,
+      false
+     ]
+    ],
+    "changed": true,
+    "changedTracks": [
+     "BASS E1..C3->E1..A2",
+     "STABS F2..F4->D2..D4",
+     "PAD A5..A6->G5..A6"
+    ],
+    "chosen": "lanes_under",
+    "ok": true
+   },
+   "no_layout": {
+    "after": 0.003093580819798917,
+    "afterRates": [
+     0.0,
+     0.009280742459396751,
+     0.0
+    ],
+    "before": 0.2639467079380433,
+    "beforeRates": [
+     0.2860576923076923,
+     0.27262180974477956,
+     0.23316062176165803
+    ],
+    "candidates": [
+     [
+      "lanes",
+      true,
+      0.0746,
+      false
+     ],
+     [
+      "lanes_missing",
+      true,
+      0.0746,
+      false
+     ],
+     [
+      "octaves",
+      true,
+      0.2788,
+      false
+     ],
+     [
+      "lanes_octaves",
+      true,
+      0.0746,
+      false
+     ],
+     [
+      "lanes_under",
+      true,
+      0.0031,
+      false
+     ]
+    ],
+    "changed": true,
+    "changedTracks": [
+     "BASS none->E1..A2",
+     "STABS none->D2..D4",
+     "PAD none->G5..A6",
+     "VOX none->C4..C6"
+    ],
+    "chosen": "lanes_under",
+    "ok": true
+   }
+  },
+  "deephouse_after_hours_H": {
+   "as_written": {
+    "after": 0.0183502327803885,
+    "afterRates": [
+     0.018140589569160998,
+     0.01834862385321101,
+     0.018561484918793503
+    ],
+    "before": 0.0183502327803885,
+    "beforeRates": [
+     0.018140589569160998,
+     0.01834862385321101,
+     0.018561484918793503
+    ],
+    "candidates": [
+     [
+      "lanes",
+      true,
+      0.0207,
+      false
+     ],
+     [
+      "lanes_missing",
+      true,
+      0.0184,
+      true
+     ],
+     [
+      "octaves",
+      true,
+      0.0184,
+      true
+     ],
+     [
+      "lanes_octaves",
+      true,
+      0.0207,
+      false
+     ],
+     [
+      "lanes_under",
+      true,
+      0.0207,
+      false
+     ]
+    ],
+    "changed": false,
+    "changedTracks": [],
+    "chosen": "current",
+    "ok": true
+   },
+   "no_layout": {
+    "after": 0.02069147772836626,
+    "afterRates": [
+     0.020454545454545454,
+     0.020689655172413793,
+     0.020930232558139535
+    ],
+    "before": 0.3198947170178124,
+    "beforeRates": [
+     0.32840909090909093,
+     0.3103448275862069,
+     0.3209302325581395
+    ],
+    "candidates": [
+     [
+      "lanes",
+      true,
+      0.0207,
+      false
+     ],
+     [
+      "lanes_missing",
+      true,
+      0.0207,
+      false
+     ],
+     [
+      "octaves",
+      true,
+      0.2467,
+      false
+     ],
+     [
+      "lanes_octaves",
+      true,
+      0.0207,
+      false
+     ],
+     [
+      "lanes_under",
+      true,
+      0.0207,
+      false
+     ]
+    ],
+    "changed": true,
+    "changedTracks": [
+     "BASS none->E1..A2",
+     "STABS none->G2..G4",
+     "PAD none->G5..A6"
+    ],
+    "chosen": "lanes",
+    "ok": true
+   }
+  },
+  "folk_hill_road_E": {
+   "as_written": {
+    "after": 0.08510254217639185,
+    "afterRates": [
+     0.09358974358974359,
+     0.0931899641577061,
+     0.06852791878172589
+    ],
+    "before": 0.08510254217639185,
+    "beforeRates": [
+     0.09358974358974359,
+     0.0931899641577061,
+     0.06852791878172589
+    ],
+    "candidates": [
+     [
+      "lanes",
+      true,
+      0.233,
+      false
+     ],
+     [
+      "lanes_missing",
+      true,
+      0.3399,
+      false
+     ],
+     [
+      "octaves",
+      true,
+      0.0851,
+      true
+     ],
+     [
+      "lanes_octaves",
+      true,
+      0.17,
+      false
+     ],
+     [
+      "lanes_under",
+      true,
+      0.1351,
+      false
+     ]
+    ],
+    "changed": false,
+    "changedTracks": [],
+    "chosen": "current",
+    "ok": true
+   },
+   "no_layout": {
+    "after": 0.1351139874600217,
+    "afterRates": [
+     0.15074024226110364,
+     0.10606060606060606,
+     0.14854111405835543
+    ],
+    "before": 0.1453033750288267,
+    "beforeRates": [
+     0.13846153846153847,
+     0.15531660692951016,
+     0.14213197969543148
+    ],
+    "candidates": [
+     [
+      "lanes",
+      true,
+      0.233,
+      false
+     ],
+     [
+      "lanes_missing",
+      true,
+      0.233,
+      false
+     ],
+     [
+      "octaves",
+      true,
+      0.1453,
+      false
+     ],
+     [
+      "lanes_octaves",
+      true,
+      0.17,
+      false
+     ],
+     [
+      "lanes_under",
+      true,
+      0.1351,
+      false
+     ]
+    ],
+    "changed": true,
+    "changedTracks": [
+     "BASS none->E1..A2",
+     "GUITAR none->D2..D4",
+     "FIDDLE none->C4..C6"
+    ],
+    "chosen": "lanes_under",
+    "ok": true
+   }
+  },
+  "folk_hill_road_H": {
+   "as_written": {
+    "after": 0.11070058376932934,
+    "afterRates": [
+     0.11538461538461539,
+     0.11229946524064172,
+     0.10441767068273092
+    ],
+    "before": 0.1313348723519826,
+    "beforeRates": [
+     0.13392857142857142,
+     0.1267427122940431,
+     0.13333333333333333
+    ],
+    "candidates": [
+     [
+      "lanes",
+      true,
+      0.1107,
+      false
+     ],
+     [
+      "lanes_missing",
+      true,
+      0.2254,
+      false
+     ],
+     [
+      "octaves",
+      true,
+      0.1313,
+      true
+     ],
+     [
+      "lanes_octaves",
+      true,
+      0.1107,
+      false
+     ],
+     [
+      "lanes_under",
+      true,
+      0.1127,
+      false
+     ]
+    ],
+    "changed": true,
+    "changedTracks": [
+     "BASS G1..G3->E1..A2",
+     "GUITAR none->G2..G4"
+    ],
+    "chosen": "lanes",
+    "ok": true
+   },
+   "no_layout": {
+    "after": 0.11070058376932934,
+    "afterRates": [
+     0.11538461538461539,
+     0.11229946524064172,
+     0.10441767068273092
+    ],
+    "before": 0.1436668437483212,
+    "beforeRates": [
+     0.1326530612244898,
+     0.1432192648922687,
+     0.15512820512820513
+    ],
+    "candidates": [
+     [
+      "lanes",
+      true,
+      0.1107,
+      false
+     ],
+     [
+      "lanes_missing",
+      true,
+      0.1107,
+      false
+     ],
+     [
+      "octaves",
+      true,
+      0.1437,
+      true
+     ],
+     [
+      "lanes_octaves",
+      true,
+      0.1107,
+      false
+     ],
+     [
+      "lanes_under",
+      true,
+      0.1127,
+      false
+     ]
+    ],
+    "changed": true,
+    "changedTracks": [
+     "BASS none->E1..A2",
+     "GUITAR none->G2..G4"
+    ],
+    "chosen": "lanes",
+    "ok": true
+   }
+  },
+  "lofi_window_seat_E": {
+   "as_written": {
+    "after": 0.1286451650558638,
+    "afterRates": [
+     0.14465937762825903,
+     0.13395904436860068,
+     0.1073170731707317
+    ],
+    "before": 0.3082596822790636,
+    "beforeRates": [
+     0.2977291841883936,
+     0.2977815699658703,
+     0.32926829268292684
+    ],
+    "candidates": [
+     [
+      "lanes",
+      true,
+      0.1443,
+      false
+     ],
+     [
+      "lanes_missing",
+      true,
+      0.2086,
+      false
+     ],
+     [
+      "octaves",
+      true,
+      0.1286,
+      false
+     ],
+     [
+      "lanes_octaves",
+      true,
+      0.1443,
+      false
+     ],
+     [
+      "lanes_under",
+      true,
+      0.1658,
+      false
+     ]
+    ],
+    "changed": true,
+    "changedTracks": [
+     "KEYS none->D#4..D#6"
+    ],
+    "chosen": "octaves",
+    "ok": true
+   },
+   "no_layout": {
+    "after": 0.1286451650558638,
+    "afterRates": [
+     0.14465937762825903,
+     0.13395904436860068,
+     0.1073170731707317
+    ],
+    "before": 0.3046151630752509,
+    "beforeRates": [
+     0.2867956265769554,
+     0.2977815699658703,
+     0.32926829268292684
+    ],
+    "candidates": [
+     [
+      "lanes",
+      true,
+      0.1443,
+      false
+     ],
+     [
+      "lanes_missing",
+      true,
+      0.1443,
+      false
+     ],
+     [
+      "octaves",
+      true,
+      0.1286,
+      false
+     ],
+     [
+      "lanes_octaves",
+      true,
+      0.1443,
+      false
+     ],
+     [
+      "lanes_under",
+      true,
+      0.1658,
+      false
+     ]
+    ],
+    "changed": true,
+    "changedTracks": [
+     "KEYS none->D#4..D#6"
+    ],
+    "chosen": "octaves",
+    "ok": true
+   }
+  },
+  "lofi_window_seat_H": {
+   "as_written": {
+    "after": 0.041903901524753345,
+    "afterRates": [
+     0.04176904176904177,
+     0.04180327868852459,
+     0.04213938411669368
+    ],
+    "before": 0.22039995863759712,
+    "beforeRates": [
+     0.21621621621621623,
+     0.22213114754098362,
+     0.22285251215559157
+    ],
+    "candidates": [
+     [
+      "lanes",
+      true,
+      0.0419,
+      false
+     ],
+     [
+      "lanes_missing",
+      true,
+      0.1048,
+      false
+     ],
+     [
+      "octaves",
+      true,
+      0.1372,
+      false
+     ],
+     [
+      "lanes_octaves",
+      true,
+      0.0419,
+      false
+     ],
+     [
+      "lanes_under",
+      true,
+      0.1355,
+      false
+     ]
+    ],
+    "changed": true,
+    "changedTracks": [
+     "BASS F1..F3->E1..A2",
+     "KEYS none->G2..G4"
+    ],
+    "chosen": "lanes",
+    "ok": true
+   },
+   "no_layout": {
+    "after": 0.041903901524753345,
+    "afterRates": [
+     0.04176904176904177,
+     0.04180327868852459,
+     0.04213938411669368
+    ],
+    "before": 0.22039995863759712,
+    "beforeRates": [
+     0.21621621621621623,
+     0.22213114754098362,
+     0.22285251215559157
+    ],
+    "candidates": [
+     [
+      "lanes",
+      true,
+      0.0419,
+      false
+     ],
+     [
+      "lanes_missing",
+      true,
+      0.0419,
+      false
+     ],
+     [
+      "octaves",
+      true,
+      0.1372,
+      false
+     ],
+     [
+      "lanes_octaves",
+      true,
+      0.0419,
+      false
+     ],
+     [
+      "lanes_under",
+      true,
+      0.1355,
+      false
+     ]
+    ],
+    "changed": true,
+    "changedTracks": [
+     "BASS none->E1..A2",
+     "KEYS none->G2..G4"
+    ],
+    "chosen": "lanes",
+    "ok": true
+   }
+  },
+  "neosoul_slow_hours_E": {
+   "as_written": {
+    "after": 0.042356634648238946,
+    "afterRates": [
+     0.043820224719101124,
+     0.03090507726269316,
+     0.05234460196292257
+    ],
+    "before": 0.14241920042838982,
+    "beforeRates": [
+     0.15617977528089888,
+     0.1434878587196468,
+     0.12758996728462377
+    ],
+    "candidates": [
+     [
+      "lanes",
+      true,
+      0.1491,
+      false
+     ],
+     [
+      "lanes_missing",
+      true,
+      0.1424,
+      true
+     ],
+     [
+      "octaves",
+      true,
+      0.1424,
+      true
+     ],
+     [
+      "lanes_octaves",
+      true,
+      0.1756,
+      false
+     ],
+     [
+      "lanes_under",
+      true,
+      0.0424,
+      false
+     ]
+    ],
+    "changed": true,
+    "changedTracks": [
+     "BASS E1..G2->E1..A2",
+     "RHODES G2..G4->D2..D4",
+     "STRINGS G5..G6->G5..A6"
+    ],
+    "chosen": "lanes_under",
+    "ok": true
+   },
+   "no_layout": {
+    "after": 0.042356634648238946,
+    "afterRates": [
+     0.043820224719101124,
+     0.03090507726269316,
+     0.05234460196292257
+    ],
+    "before": 0.5214855710875895,
+    "beforeRates": [
+     0.5179775280898876,
+     0.5110375275938189,
+     0.5354416575790621
+    ],
+    "candidates": [
+     [
+      "lanes",
+      true,
+      0.1491,
+      false
+     ],
+     [
+      "lanes_missing",
+      true,
+      0.1491,
+      false
+     ],
+     [
+      "octaves",
+      true,
+      0.2524,
+      false
+     ],
+     [
+      "lanes_octaves",
+      true,
+      0.1756,
+      false
+     ],
+     [
+      "lanes_under",
+      true,
+      0.0424,
+      false
+     ]
+    ],
+    "changed": true,
+    "changedTracks": [
+     "BASS none->E1..A2",
+     "RHODES none->D2..D4",
+     "STRINGS none->G5..A6",
+     "VOX none->C4..C6"
+    ],
+    "chosen": "lanes_under",
+    "ok": true
+   }
+  },
+  "neosoul_slow_hours_H": {
+   "as_written": {
+    "after": 0.025506274452214914,
+    "afterRates": [
+     0.031746031746031744,
+     0.017897091722595078,
+     0.026875699888017916
+    ],
+    "before": 0.041959205351049224,
+    "beforeRates": [
+     0.04081632653061224,
+     0.040268456375838924,
+     0.04479283314669653
+    ],
+    "candidates": [
+     [
+      "lanes",
+      true,
+      0.0307,
+      false
+     ],
+     [
+      "lanes_missing",
+      true,
+      0.042,
+      true
+     ],
+     [
+      "octaves",
+      true,
+      0.042,
+      true
+     ],
+     [
+      "lanes_octaves",
+      true,
+      0.0307,
+      false
+     ],
+     [
+      "lanes_under",
+      true,
+      0.0255,
+      false
+     ]
+    ],
+    "changed": true,
+    "changedTracks": [
+     "BASS E1..G2->E1..A2",
+     "RHODES G2..G4->D2..D4",
+     "STRINGS G5..G6->G5..A6"
+    ],
+    "chosen": "lanes_under",
+    "ok": true
+   },
+   "no_layout": {
+    "after": 0.025506274452214914,
+    "afterRates": [
+     0.031746031746031744,
+     0.017897091722595078,
+     0.026875699888017916
+    ],
+    "before": 0.5605755541738938,
+    "beforeRates": [
+     0.5759637188208617,
+     0.5536912751677853,
+     0.5520716685330347
+    ],
+    "candidates": [
+     [
+      "lanes",
+      true,
+      0.0307,
+      false
+     ],
+     [
+      "lanes_missing",
+      true,
+      0.0307,
+      false
+     ],
+     [
+      "octaves",
+      true,
+      0.2904,
+      false
+     ],
+     [
+      "lanes_octaves",
+      true,
+      0.0307,
+      false
+     ],
+     [
+      "lanes_under",
+      true,
+      0.0255,
+      false
+     ]
+    ],
+    "changed": true,
+    "changedTracks": [
+     "BASS none->E1..A2",
+     "RHODES none->D2..D4",
+     "STRINGS none->G5..A6"
+    ],
+    "chosen": "lanes_under",
+    "ok": true
+   }
+  },
+  "pop_paper_planes_E": {
+   "as_written": {
+    "after": 0.02185608210367007,
+    "afterRates": [
+     0.009080590238365494,
+     0.015625,
+     0.04086265607264472
+    ],
+    "before": 0.3731647951462083,
+    "beforeRates": [
+     0.36435868331441545,
+     0.38169642857142855,
+     0.37343927355278095
+    ],
+    "candidates": [
+     [
+      "lanes",
+      true,
+      0.0361,
+      false
+     ],
+     [
+      "lanes_missing",
+      true,
+      0.0407,
+      false
+     ],
+     [
+      "octaves",
+      true,
+      0.2695,
+      false
+     ],
+     [
+      "lanes_octaves",
+      true,
+      0.0361,
+      false
+     ],
+     [
+      "lanes_under",
+      true,
+      0.0219,
+      false
+     ]
+    ],
+    "changed": true,
+    "changedTracks": [
+     "BASS C2..E3->E1..A2",
+     "KEYS none->D2..D4",
+     "PAD none->G5..A6"
+    ],
+    "chosen": "lanes_under",
+    "ok": true
+   },
+   "no_layout": {
+    "after": 0.02185608210367007,
+    "afterRates": [
+     0.009080590238365494,
+     0.015625,
+     0.04086265607264472
+    ],
+    "before": 0.3098508611021026,
+    "beforeRates": [
+     0.29625425652667425,
+     0.33761160714285715,
+     0.2956867196367764
+    ],
+    "candidates": [
+     [
+      "lanes",
+      true,
+      0.0361,
+      false
+     ],
+     [
+      "lanes_missing",
+      true,
+      0.0361,
+      false
+     ],
+     [
+      "octaves",
+      true,
+      0.3112,
+      false
+     ],
+     [
+      "lanes_octaves",
+      true,
+      0.0361,
+      false
+     ],
+     [
+      "lanes_under",
+      true,
+      0.0219,
+      false
+     ]
+    ],
+    "changed": true,
+    "changedTracks": [
+     "BASS none->E1..A2",
+     "KEYS none->D2..D4",
+     "PAD none->G5..A6",
+     "LEAD none->C4..C6"
+    ],
+    "chosen": "lanes_under",
+    "ok": true
+   }
+  },
+  "pop_paper_planes_H": {
+   "as_written": {
+    "after": 0.047994831231301376,
+    "afterRates": [
+     0.04632426988922457,
+     0.048830111902339775,
+     0.048830111902339775
+    ],
+    "before": 0.3686855803441998,
+    "beforeRates": [
+     0.37462235649546827,
+     0.3631739572736521,
+     0.36826042726347913
+    ],
+    "candidates": [
+     [
+      "lanes",
+      true,
+      0.101,
+      false
+     ],
+     [
+      "lanes_missing",
+      true,
+      0.1051,
+      false
+     ],
+     [
+      "octaves",
+      true,
+      0.3368,
+      false
+     ],
+     [
+      "lanes_octaves",
+      true,
+      0.101,
+      false
+     ],
+     [
+      "lanes_under",
+      true,
+      0.048,
+      false
+     ]
+    ],
+    "changed": true,
+    "changedTracks": [
+     "BASS C2..E3->E1..A2",
+     "KEYS none->D2..D4",
+     "PAD none->G5..A6"
+    ],
+    "chosen": "lanes_under",
+    "ok": true
+   },
+   "no_layout": {
+    "after": 0.047994831231301376,
+    "afterRates": [
+     0.04632426988922457,
+     0.048830111902339775,
+     0.048830111902339775
+    ],
+    "before": 0.3513176501362368,
+    "beforeRates": [
+     0.3464249748237664,
+     0.36775178026449645,
+     0.3397761953204476
+    ],
+    "candidates": [
+     [
+      "lanes",
+      true,
+      0.101,
+      false
+     ],
+     [
+      "lanes_missing",
+      true,
+      0.101,
+      false
+     ],
+     [
+      "octaves",
+      true,
+      0.3503,
+      false
+     ],
+     [
+      "lanes_octaves",
+      true,
+      0.101,
+      false
+     ],
+     [
+      "lanes_under",
+      true,
+      0.048,
+      false
+     ]
+    ],
+    "changed": true,
+    "changedTracks": [
+     "BASS none->E1..A2",
+     "KEYS none->D2..D4",
+     "PAD none->G5..A6",
+     "BRIDGE_LEAD none->C4..C6"
+    ],
+    "chosen": "lanes_under",
+    "ok": true
+   }
+  },
+  "synthwave_night_drive_E": {
+   "as_written": {
+    "after": 0.0745864146562616,
+    "afterRates": [
+     0.05727554179566564,
+     0.0907715582450832,
+     0.07571214392803598
+    ],
+    "before": 0.12793704024790273,
+    "beforeRates": [
+     0.11455108359133127,
+     0.14107413010590014,
+     0.12818590704647675
+    ],
+    "candidates": [
+     [
+      "lanes",
+      true,
+      0.2091,
+      false
+     ],
+     [
+      "lanes_missing",
+      true,
+      0.1279,
+      true
+     ],
+     [
+      "octaves",
+      true,
+      0.0746,
+      false
+     ],
+     [
+      "lanes_octaves",
+      true,
+      0.1706,
+      false
+     ],
+     [
+      "lanes_under",
+      true,
+      0.2176,
+      false
+     ]
+    ],
+    "changed": true,
+    "changedTracks": [
+     "CHORDS C3..G4->C4..G5"
+    ],
+    "chosen": "octaves",
+    "ok": true
+   },
+   "no_layout": {
+    "after": 0.17059833291365445,
+    "afterRates": [
+     0.15479876160990713,
+     0.18608169440242056,
+     0.17091454272863568
+    ],
+    "before": 0.5189920809280095,
+    "beforeRates": [
+     0.5050309597523219,
+     0.5245839636913767,
+     0.5273613193403298
+    ],
+    "candidates": [
+     [
+      "lanes",
+      true,
+      0.2091,
+      false
+     ],
+     [
+      "lanes_missing",
+      true,
+      0.2091,
+      false
+     ],
+     [
+      "octaves",
+      false,
+      0.0,
+      false
+     ],
+     [
+      "lanes_octaves",
+      true,
+      0.1706,
+      false
+     ],
+     [
+      "lanes_under",
+      true,
+      0.2176,
+      false
+     ]
+    ],
+    "changed": true,
+    "changedTracks": [
+     "BASS none->E2..A3",
+     "ARP none->G5..A6",
+     "CHORDS none->G3..G5",
+     "PAD none->G2..G4",
+     "LEAD none->C4..C6"
+    ],
+    "chosen": "lanes_octaves",
+    "ok": true
+   }
+  },
+  "synthwave_night_drive_H": {
+   "as_written": {
+    "after": 0.05020387359836901,
+    "afterRates": [
+     0.04969418960244648,
+     0.05045871559633028,
+     0.05045871559633028
+    ],
+    "before": 0.11136595310907238,
+    "beforeRates": [
+     0.11085626911314984,
+     0.11162079510703364,
+     0.11162079510703364
+    ],
+    "candidates": [
+     [
+      "lanes",
+      true,
+      0.1909,
+      false
+     ],
+     [
+      "lanes_missing",
+      true,
+      0.1114,
+      true
+     ],
+     [
+      "octaves",
+      true,
+      0.0502,
+      false
+     ],
+     [
+      "lanes_octaves",
+      true,
+      0.145,
+      false
+     ],
+     [
+      "lanes_under",
+      true,
+      0.2268,
+      false
+     ]
+    ],
+    "changed": true,
+    "changedTracks": [
+     "CHORDS C3..G4->C4..G5"
+    ],
+    "chosen": "octaves",
+    "ok": true
+   },
+   "no_layout": {
+    "after": 0.14500509683995924,
+    "afterRates": [
+     0.1444954128440367,
+     0.1452599388379205,
+     0.1452599388379205
+    ],
+    "before": 0.5029306829765546,
+    "beforeRates": [
+     0.49579510703363916,
+     0.5068807339449541,
+     0.5061162079510704
+    ],
+    "candidates": [
+     [
+      "lanes",
+      true,
+      0.1909,
+      false
+     ],
+     [
+      "lanes_missing",
+      true,
+      0.1909,
+      false
+     ],
+     [
+      "octaves",
+      false,
+      0.0,
+      false
+     ],
+     [
+      "lanes_octaves",
+      true,
+      0.145,
+      false
+     ],
+     [
+      "lanes_under",
+      true,
+      0.2268,
+      false
+     ]
+    ],
+    "changed": true,
+    "changedTracks": [
+     "BASS none->E2..A3",
+     "ARP none->G5..A6",
+     "CHORDS none->G3..G5",
+     "PAD none->G2..G4"
+    ],
+    "chosen": "lanes_octaves",
+    "ok": true
+   }
+  }
+ },
+ "seeds": "1,2,3",
+ "verdict": "songs measured: 16 of 16; as written never worse: True; as written strictly lower: 11; no layout above 0.05: 16, all lowered: True"
+}
