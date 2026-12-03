@@ -8,7 +8,7 @@ Format: `- [ ] T### [P] [US#] description (RP IDs) path`.
 
 ## Phase 1: Setup
 - [ ] T001 Add a worker-brief addendum for round 2 (direct definition, >=6-query no-direct trail, `argument_note`, `no_direct_search`, `source_url`) to lit/WORKER-BRIEF.md
-- [ ] T002 Render `argument_note` and `no_direct_search` under each reason in tools/integrate.py (assertionoutline.md output); refuse to count a new round-2 link without `cache_sha256` and `source_url` (FR-004, SC-004); other counting rules unchanged
+- [X] T002 Render `argument_note` and `no_direct_search` under each reason in tools/integrate.py (assertionoutline.md output); refuse to count a new round-2 link without `cache_sha256` and `source_url` (FR-004, SC-004); other counting rules unchanged
 
 ## Phase 2: Foundational
 - [X] T003 Snapshot the round-1 baseline counts (201 links, 43 reasons with >=3, 29-35 no-direct) into specs/rp-001-evidence-round2/baseline.md from validation-report.md

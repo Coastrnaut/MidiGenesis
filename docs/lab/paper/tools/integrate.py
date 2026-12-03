@@ -96,21 +96,27 @@ def main():
              "gaps": d.get("gaps"), "review_comment": rclaims.get(cid, ""), "reasons": []}
         for r in d.get("reasons", []):
             rr = {"id": r["id"], "text": r.get("text"), "revised_text": r.get("revised_text"), "status": r.get("status"),
-                  "note": r.get("note", ""), "contrary": r.get("contrary", []), "links": []}
+                  "note": r.get("note", ""),
+                  "argument_note": r.get("argument_note", ""),
+                  "no_direct_search": r.get("no_direct_search", ""), "contrary": r.get("contrary", []), "links": []}
             seen = set()
             for l in r.get("links", []):
                 k = norm_key(l.get("work_key"))
                 w = works.setdefault(k, {kk: l.get(kk) for kk in ("work_key", "title", "authors", "year", "venue", "doi",
                                                                    "arxiv", "openalex", "url", "version")})
                 rv = rev.get((r["id"], k))
-                ok = countable(rv) and l.get("access") == "full_text" and k not in seen
+                src = l.get("source_url") or l.get("cache_source_url")
+                # Round-2 links (revision >= 3) count only with a recorded PDF source and cache hash.
+                prov_ok = (l.get("revision") or 0) < 3 or bool(src and l.get("cache_sha256"))
+                ok = countable(rv) and l.get("access") == "full_text" and k not in seen and prov_ok
                 if ok:
                     seen.add(k)
                 link = {"claim": cid, "reason": r["id"], "work_key": k, "locator": l.get("locator"),
                         "finding": l.get("finding"), "entailment": l.get("entailment"), "context": l.get("context"),
                         "limitations": l.get("limitations"), "directness_worker": l.get("directness"),
                         "counterevidence": l.get("counterevidence"), "access": l.get("access"),
-                        "cache_sha256": l.get("cache_sha256"),
+                        "cache_sha256": l.get("cache_sha256"), "source_url": src,
+                        "revision": l.get("revision"), "provenance_ok": prov_ok,
                         "review": {x: (rv or {}).get(x) for x in ("reviewer", "identity", "locator_checked",
                                                                    "finding_accurate", "verdict", "directness", "notes")},
                         "counted": ok}
@@ -210,8 +216,13 @@ def main():
                              f"({l['review'].get('directness') or l['directness_worker']})")
             for l in r["links"]:
                 if not l["counted"]:
-                    o.append(f"- not counted: {l['work_key']} (review: {l['review'].get('verdict') or 'none'}; "
+                    why = "" if l["provenance_ok"] else "no recorded PDF source/hash; "
+                    o.append(f"- not counted: {l['work_key']} ({why}review: {l['review'].get('verdict') or 'none'}; "
                              f"{(l['review'].get('notes') or '')[:160]})")
+            if r.get("argument_note"):
+                o.append(f"*Argument:* {r['argument_note']}")
+            if r.get("no_direct_search"):
+                o.append(f"*No direct study found after:* {r['no_direct_search']}")
             o.append("")
         o += [f"Counterargument: {c['counterargument']}", ""]
     open("assertionoutline.md", "w", encoding="utf-8").write("\n".join(o))
