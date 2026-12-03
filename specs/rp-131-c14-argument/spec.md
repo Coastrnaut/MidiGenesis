@@ -125,8 +125,10 @@ grouping can be confirmed or corrected.
   `argument-map.md`, `counterarguments.md`, `lit/C14.json` or the manuscript.
 - **FR-002**: The node MUST have exactly six fields in the house order: final wording, warrant, qualifiers,
   counterargument, experiments, edges.
-- **FR-003**: The node MUST be about 250 words or fewer (at most 275), counted with `wc -w` on the whole file,
-  heading included, as the review files do.
+- **FR-003**: The node MUST be about 250 words or fewer (hard limit 275), counted by the RP-002 rule: whitespace
+  tokens of the six field lines, bold labels included; heading, bullet markers, notes and Check excluded.
+  (Amended 2026-12-03, T050: replaces the earlier whole-file `wc -w` count, heading included, which gave 291 for a
+  node of 275 by the RP-002 rule.)
 - **FR-004**: Every factual statement MUST trace to a counted or newly merged C14 link, a `counterarguments.md` entry or
   the X7 result, a contrary or red-team (RP-151) entry recorded in `lit/C14.json`, or a code fact recorded in its
   `gaps` and checked in a review's `code_alignment_review`; unreviewed links MUST be marked "(unreviewed)".

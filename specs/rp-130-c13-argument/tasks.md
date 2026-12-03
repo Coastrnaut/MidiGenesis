@@ -89,3 +89,8 @@ MVP = US1 (node with five fields traced); then edges (US2); polish closes the fe
 
 - [X] T038 Add a joining clause to the C13 Warrant in docs/lab/paper/argument-nodes/C13.md saying how R1-R4 together reach the claim: "Jointly: R1 bars a quality reading; R2-R4 make values conditional: diagnostics." (R1 'none shown to stand for overall quality' = 'not universal musical-quality measures'; R2 matched reference, R3 exploitation under strong optimisation, R4 seed uncertainty make values conditional = 'diagnostics'); nothing stronger than Claim (final), no new facts, per specs/rp-002-argument-nodes/spec.md FR-002 and its 'Checklist review 2026-12-03' clarification (missing)
 - [X] T039 Keep the six fields <= 275 words by the RP-002 count (node_words.py): trimmed 'has been shown' to 'is shown', the years after Lehmkuhl et al. and Grotschla et al. (unique in the node), ', so' to ':' and ', and no' to '; no'; no qualifier, concession or number dropped; 269 -> 275 (partial)
+
+## Phase 14: Convergence
+
+- [ ] T040 Replace the Clarification word rule ("`wc -w` on the node file without its heading line and its `Check:` line, at most 275": the node counts 281 that way) by the RP-002 rule (six field lines, bold labels included; heading, bullet markers and Check excluded: 275; hard limit 275), with a dated note, per SC-001 and spec Clarifications (checklist review 2026-12-03) (contradicts)
+- [ ] T041 Update the trace.md Warrant row "Jointly: R1 bars a quality reading; R2-R4 make values conditional: diagnostics" to the node text "Jointly, R1 bars reading quality; R2-R4 make values conditional, hence diagnostic.", per contracts/node-c13.md (every statement traced) (partial)

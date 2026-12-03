@@ -29,7 +29,7 @@
 
 ## Acceptance Criteria Quality
 
-- [x] CHK011 Can the 250-word target and 275-word ceiling be objectively counted? [Measurability, Spec §FR-003, §SC-001] (Met: FR-003: wc -w on the whole file, at most 275)
+- [x] CHK011 Can the 250-word target and 275-word ceiling be objectively counted? [Measurability, Spec §FR-003, §SC-001] (Met: FR-003; amended 2026-12-03, T050: RP-002 rule, six field lines with bold labels, heading, bullet markers, notes and Check excluded, at most 275)
 - [x] CHK012 Can "(unreviewed)" marking of revision-3 works be objectively checked? [Measurability, Spec §FR-004] (Met: checklist-review Clarification: marker present iff no review round counts the link)
 
 ## Edge Case Coverage

@@ -124,3 +124,20 @@ adversarial check"; the lead merges the node into argument-map.md.
 
 - [X] T037 Node Warrant: add "Jointly: R1-R2 supply record and screen, R3-R4 their limits." from C19-R1..R4 revised_text; T023 R3 wording kept; trims: Qualifiers "top lines" (Claim keeps "a track's top line"), Response "awaits RQ19" (Experiments keeps the screening-error sentence), Experiments "support only R1's premise, not the screen"; lit/C19.json not edited; trace.md rows J1-J4; six fields 272 -> 275 words — done
 - [X] T038 Run `python -I scripts/quality_gate.py scan` (T10 clean) and the RP-002 word count — done
+
+## Phase 15: Joining-clause review (independent reviewer, 2026-12-03)
+
+**Goal**: the Warrant's joining clause follows from the four reasons in lit/C19.json (revised_claim, revised_text, argument_note), adds no fact, is no stronger than Claim (final), says how the reasons together reach the claim (RP-002 FR-002) and reads as a plain sentence. **Independent test**: the clause below is in the node; six fields <= 275 by the RP-002 rule.
+
+- [X] T039 Node Warrant joining clause: "Jointly: R1-R2 supply record and screen, R3-R4 their limits." -> "Jointly, R1-R2 supply record and screen, which R3-R4 limit." (plain sentence; 9 words; node 275) — done
+- [X] T040 Run the RP-002 word count and `python -I scripts/quality_gate.py scan` — done
+- [X] T041 Trace the new joining clause: trace.md row J5 — done
+
+## Phase 16: Node Check line and edge status (RP-002 T057, T042; 2026-12-03)
+
+- [X] T042 Node Check line (outside the word count): "Check: pending adversarial check (lead)" -> "Check: review-round5-C19 — pass; closed (adversarial-review.md, Round 2 (node checks))", from docs/lab/paper/adversarial-review.md "Round 2 (node checks)" — done
+- [X] T043 Node Edges: "(C18, C20 proposed)" -> "(C18, C20 reciprocated)" (C18 now "relates to C19"; C20 "related to C19 (provenance)"); words unchanged (275) — done
+
+## Phase 17: Convergence
+
+- [ ] T044 Add a trace.md edge row for the node Edges status "(C18, C20 reciprocated)" (was "proposed"; C18 Edges "relates to C19", C20 Edges "related to C19 (provenance)"), per contracts/c19-node.md items 3 and 6 (partial)

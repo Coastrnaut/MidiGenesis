@@ -83,7 +83,8 @@ Checklist review 2026-12-03 (before closing; reconciles the spec with review rou
   of this spec, the review wins; the points below record the changes.
 - Q: How are words counted? â†’ A: Whitespace tokens of the whole node block including the heading and the Check line
   (`wc -w`, as in `node_review.word_count` of rounds 5-6); 250 is the target and 275 the hard limit. The delivered
-  node has 275.
+  node has 275. Superseded 2026-12-03 (T047): counted by the RP-002 rule (six field lines, bold labels included;
+  heading, bullet markers and Check excluded); see FR-007 and SC-003.
 - Q: Is the strongest counterargument still the register entry? â†’ A: No. Red team RP-155 (`lit/redteam-C18.json`,
   `lit/C18.json` counterargument) produced an objection that defeats more reasons (R1, R2 and R4 through the
   similarity screens, and the claim's diversity half): palette and motif constraints raise similarity while screens
@@ -167,8 +168,10 @@ qualifies) and a one-clause justification, consistent with the provisional P1 â†
   (blocked when written; later "offline arms runnable, not run", see Clarifications); any X cited MUST be cited with
   its actual result and not as quality evidence.
 - **FR-006**: The strongest counterargument MUST be chosen by the umbrella rule and answered or conceded.
-- **FR-007**: The node MUST be at most 275 words (target 250), counted as whitespace tokens of the whole block
-  including heading and Check line, and make no music-quality or perceived-coherence claim.
+- **FR-007**: The node MUST be at most 275 words (target 250), counted by the RP-002 rule (whitespace tokens of the
+  six field lines, bold labels included; heading, bullet markers and Check excluded), and make no music-quality or
+  perceived-coherence claim. (Amended 2026-12-03, T047: replaces the whole-block `wc -w` count, which gave 294 for a
+  node of 274 by the RP-002 rule.)
 - **FR-008**: The feature MUST NOT edit `argument-map.md`, the manuscript, `adversarial-review.md`, `lit/C18.json`
   or the ledger; the lead merges and checks.
 - **FR-009**: Research only: no product code, no MG IDs, no provider spend, no git writes.
@@ -192,8 +195,8 @@ qualifies) and a one-clause justification, consistent with the provisional P1 â†
 - **SC-001**: 6 of 6 fields present in the node.
 - **SC-002**: 0 untraced statements in a sentence-by-sentence audit of the node, recorded in
   `specs/rp-135-c18-argument/trace.md`.
-- **SC-003**: Node length at most 275 words by `wc -w` over the whole block including heading and Check line
-  (target 250).
+- **SC-003**: Node length at most 275 words by the RP-002 rule (six field lines, bold labels included; heading,
+  bullet markers and Check excluded; target 250). (Amended 2026-12-03, T047: was `wc -w` over the whole block.)
 - **SC-004**: Every edge has a relation in the node and a justification in the node or `trace.md`; 0 circular
   supports (definition in Clarifications).
 - **SC-005**: 0 writes outside `docs/lab/paper/argument-nodes/C18.md` and this feature directory.

@@ -107,4 +107,4 @@ MVP = US1 (the node's argument with the honest X7 field). US2 adds the edges for
 
 ## Phase 13: Convergence
 
-- [ ] T050 Replace FR-003's whole-file `wc -w` count by the RP-002 counting rule (six field lines with bold labels; heading, bullet markers, notes and Check excluded; the node is 275 by that rule, 291 by whole-file `wc -w`), with a dated note, per FR-003 and RP-002 T049 (contradicts)
+- [X] T050 Replace FR-003's whole-file `wc -w` count by the RP-002 counting rule (six field lines with bold labels; heading, bullet markers, notes and Check excluded; the node is 275 by that rule, 291 by whole-file `wc -w`), with a dated note, per FR-003 and RP-002 T049 (contradicts) — done: FR-003 amended with a dated note (RP-002 rule, hard limit 275); checklist CHK011 note updated; node 275 by the RP-002 rule

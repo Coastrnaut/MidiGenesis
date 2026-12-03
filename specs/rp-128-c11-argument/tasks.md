@@ -93,4 +93,19 @@ checks. One file written; no git writes; `.specify/feature.json` untouched.
 
 ## Phase 14: Convergence
 
-- [ ] T042 Reconcile contracts/c11-node.md item 3 with the node: "conclusions scoped to pinned versions" (node and round-7 revised_claim say recorded, not pinned, versions) and "the layer controls only the client side" (not stated in Qualifiers; implied by the counterargument) — amend the contract with a dated note or add the qualifier word-neutrally (six fields stay <= 275) per contracts/c11-node.md item 3 (partial)
+- [X] T042 Reconcile contracts/c11-node.md item 3 with the node: "conclusions scoped to pinned versions" (node and round-7 revised_claim say recorded, not pinned, versions) and "the layer controls only the client side" (not stated in Qualifiers; implied by the counterargument) — amend the contract with a dated note or add the qualifier word-neutrally (six fields stay <= 275) per contracts/c11-node.md item 3 (partial) — done: contract item 3 amended with a dated note (recorded, not pinned, versions; client-side limit met by the Claim's "not of locality" and the counterargument's "the arms differ below the layer"); node unchanged for this task
+
+## Phase 15: Joining-clause review (independent reviewer, 2026-12-03)
+
+**Goal**: the Warrant's joining clause follows from the four reasons in lit/C11.json (revised_claim, revised_text, argument_note), adds no fact, is no stronger than Claim (final), says how the reasons together reach the claim (RP-002 FR-002) and reads as a plain sentence. **Independent test**: the clause below is in the node; six fields <= 275 by the RP-002 rule.
+
+- [X] T043 Node Warrant joining clause: "...; R3 adds cost." -> "..., and R3 exposes cost." (C11-R3: cost records expose cost-quality trade-offs; 15 words) and Edges "qualifies C11 (proposed; reciprocated)" -> "qualifies C11 (reciprocated)" (C20 Edges list "qualifies C11" and "Reciprocated: ... C11"); node 275 — done
+- [X] T044 Run the RP-002 word count and `python -I scripts/quality_gate.py scan` — done
+
+## Phase 16: Node Check line and edge status (RP-002 T057, T042; 2026-12-03)
+
+- [X] T045 Node Check line (outside the word count): "Check: pending (lead adversarial check)" -> "Check: review-round7-C11 — revise, fixes applied; closed (adversarial-review.md, Round 2 (node checks))", from docs/lab/paper/adversarial-review.md "Round 2 (node checks)" — done
+
+## Phase 17: Convergence
+
+- [ ] T046 Set the C11 Edges status of "supports C12 (shared caps; proposed)" to reciprocated (C12 Edges list "depends on ... C11 (caps)"), word-neutral, per contracts/c11-node.md item 6 (partial)

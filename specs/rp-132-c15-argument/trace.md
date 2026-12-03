@@ -148,3 +148,11 @@ supersede rows 12-17, 26-27, 35-39, 41-43 and 48 for the Counterargument field; 
 | 61 | Qualifiers | "timbre also matters" removed for length; the Claim keeps "one segregation cue among several" | matrix | C15-R4 revised_text ("alongside timbre"); node Claim |
 
 Six fields 272 -> 275 words (whitespace tokens of the six bulleted fields with bold labels; heading and Check excluded).
+
+## Joining-clause review (independent reviewer, 2026-12-03)
+
+| # | Field | Statement | Source class | Source |
+|---|---|---|---|---|
+| 62 | Warrant | "Jointly, R1-R3 make melody structure, R4 part separation, checkable." replaces row 59's telegraphic clause (same 9 words) | matrix | lit/C15.json revised_claim ("controllable and checkable"; ranges "checkable"); C15-R3 revised_text supports measurability, not control, so the joint statement keeps checkability; control stays in R1 ("computed and steered") and R2 ("conditioning raises recurrence") |
+
+Six fields 275 -> 275 words (RP-002 rule).

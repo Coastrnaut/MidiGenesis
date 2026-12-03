@@ -102,4 +102,13 @@ MVP = the six-field node (US1 + US2 together, as the node is one block); then tr
 
 ## Phase 14: Convergence
 
-- [ ] T047 Replace FR-007/SC-003's whole-block `wc -w` count by the RP-002 counting rule (six field lines with bold labels; heading, bullet markers and Check excluded; the node is 274 by that rule, 294 by whole-file `wc -w`), with a dated note, per FR-007 and SC-003 (contradicts)
+- [X] T047 Replace FR-007/SC-003's whole-block `wc -w` count by the RP-002 counting rule (six field lines with bold labels; heading, bullet markers and Check excluded; the node is 274 by that rule, 294 by whole-file `wc -w`), with a dated note, per FR-007 and SC-003 (contradicts) — done: FR-007, SC-003 and the word-count Clarification amended with dated notes (RP-002 rule, hard limit 275); plan.md Testing, data-model.md Validation and checklist CHK012 aligned; node 274 by the RP-002 rule
+
+## Phase 15: Node Check line and edge status (RP-002 T057, T042; 2026-12-03)
+
+- [X] T048 Node Check line (outside the word count): "Check: pending (lead)." -> "Check: review-round6-C18 — revise, fixes applied; closed (adversarial-review.md, Round 2 (node checks)).", from docs/lab/paper/adversarial-review.md "Round 2 (node checks)" — done
+- [X] T049 Node Edges: "related to C19 (proposed)" -> "relates to C19" (C19 Edges state "related to ... C18"; label form of C02, C16); six fields 274 -> 273 words — done
+
+## Phase 16: Convergence
+
+- [ ] T050 Add a trace.md edge row for the node Edges now reading "relates to C19" (trace rows 62 and 143 still say "related to (proposed)" and quote C19 as "related to C18 (proposed: ...)"; C19 Edges now read "related to C13, C18 and C20 (C18, C20 reciprocated)"), and align plan.md Summary ("275-word hard limit by `wc -w` including heading and Check line") with the RP-002 rule of FR-007/SC-003 with a dated note, per SC-002, SC-004 and FR-007 (partial)
