@@ -5,7 +5,7 @@ Input (closed): `source` (1..262144 chars, MGL text or JSON, required), `seed` (
 `session_id`, `project_id` (session target), `base_revision` (`w1-<seq>-<64 hex>`, song target), `reason` (1..500).
 Exactly one target: session_id or base_revision, else `mcp.compile.target`. project_id requires session_id.
 Session output: `target:"session"`, `candidate_id`, `project_id`, `base_revision`, `revision`, `notes`, `tracks`,
-`sections`, `session_project` (bool), `diagnostics_warnings` (count), `project_changed:false`.
+`sections`, `session_project` (bool), `warnings` (count of compiler warnings), `project_changed:false`.
 Song output: `target:"song"`, `candidate_revision`, `candidate_hash`, `candidate_branch`, `origin_branch`,
 `base_revision`, `approval:"pending"`, `note`.
 Errors: `mcp.compile.target`, `mcp.compile.invalid` (first error diagnostic code, line, message),

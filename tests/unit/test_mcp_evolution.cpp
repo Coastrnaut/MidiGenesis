@@ -403,6 +403,12 @@ void TestMcpEvolution::refineKeep() {
     QVERIFY(!again.isError);
     QCOMPARE(again.structured["candidate_revision"].asString(), kept.structured["candidate_revision"].asString());
     QCOMPARE(mgl::revisionOf(s->open.at(o.project).project), o.revision);
+    // a region with no notes changes nothing: refused, nothing stored
+    const std::size_t stored = s->candidates.size();
+    auto none = f.call("evolve.refine_keep", with(a, {{"start_bar", Json(9)}, {"bars", Json(1)}}));
+    QVERIFY(none.isError);
+    QVERIFY2(none.text.find("mcp.evolve.no_change") != std::string::npos, none.text.c_str());
+    QCOMPARE(s->candidates.size(), stored);
 }
 
 MG_QTEST_MAIN(test_mcp_evolution, TestMcpEvolution)

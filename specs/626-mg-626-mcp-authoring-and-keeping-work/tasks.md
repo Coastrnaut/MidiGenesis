@@ -40,10 +40,10 @@ implementation; the red-phase log goes to `.autonomy/evidence/MG-626/red-phase.l
 
 ## Phase 7: Polish
 
-- [ ] T013 Re-run `cmake --preset windows-msvc` and `windows-msvc-core` (new source file under the glob), build Release + core release, run targeted ctest `mcp|candidate|workspace|cli\.`; save logs in `.autonomy/evidence/MG-626/`
+- [X] T013 Re-run `cmake --preset windows-msvc` and `windows-msvc-core` (new source file under the glob), build Release + core release, run targeted ctest `mcp|candidate|workspace|cli\.`; save logs in `.autonomy/evidence/MG-626/`
 - [X] T014 [P] Regenerate `docs/mcp/tool-catalog.md` with `midigenesis_mcp --print-catalog` and update `tests/fixtures/mcp/interop/*.expected.jsonl`, recording why in `.autonomy/evidence/MG-626/fixtures-why.md`
 - [X] T015 [P] Document the authoring journey and transaction operations in `docs/mcp/protocol.md`
-- [ ] T016 Confirm per-role tool subsets (MG-611) unchanged (`ctest -R role`) and commit scoped
+- [X] T016 Confirm per-role tool subsets (MG-611) unchanged (`ctest -R role`) and commit scoped
 
 ## Optional real validation (not run; owner-gated)
 
@@ -59,3 +59,9 @@ US1 and US2 share `authoring_tools.cpp` (sequential). T004 parallel with T002.
 
 FR-001/012 T002,T007,T010; FR-002 T009,T010; FR-003 T007; FR-004 T004,T011; FR-005 T002,T012; FR-006 T006;
 FR-007/009 T002; FR-008 existing export tools (unchanged); FR-010 T014; FR-011 T016; SC-001..004 T002; SC-005 T013.
+
+## Phase 8: Convergence
+
+- [X] T017 Align the session output field name (`warnings`) in contracts/mcp-authoring.md with src/mcp/authoring_tools.cpp per contracts/mcp-authoring.md (partial)
+- [X] T018 Add the "approved, then the song changed" export case to tests/core_standalone/mcp_authoring_check.cpp per Spec Edge Cases (partial)
+- [X] T019 Add a no-change refusal case (`mcp.evolve.no_change`, nothing stored) to tests/unit/test_mcp_evolution.cpp refineKeep per contracts/mcp-authoring.md (partial)
