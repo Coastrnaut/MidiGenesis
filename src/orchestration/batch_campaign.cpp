@@ -655,6 +655,25 @@ Result<CampaignRunReport> BatchCampaign::run(std::string_view campaign, Campaign
         }
         return false;
     };
+    // A crash between a reservation and its write-ahead request event leaves a reservation no event names; it was
+    // never dispatched (the chain marks dispatch only after adopting it), so it is released at no charge.
+    {
+        std::set<std::string> named;
+        for (const auto& [rid, q] : f0.value().requests) named.insert(q.attempt);
+        for (const auto& [aid, att] : f0.value().attempts) {
+            if (att.state != ws::AttemptState::Reserved || att.dispatched || named.count(aid)) continue;
+            auto s = port_->settle(att.id, ws::Settlement{ws::SettleOutcome::FailedUnsent, false, 0, 0, std::nullopt, kCampaignReleasedCode});
+            if (!s.ok()) return s.error();
+            Json p = Json::object();
+            p["campaign"] = Json(std::string(campaign));
+            p["request"] = Json("");
+            p["providerAttempt"] = Json(aid);
+            p["reason"] = Json("unreferenced_reservation");
+            auto ev = appendEvent(*song_, *ids_, now(), kCampaignReleasedEvent, std::move(p));
+            if (!ev.ok()) return ev.error();
+            ++rep.released;
+        }
+    }
     std::map<std::string, std::string> briefTexts;
     for (const auto& [id, hash] : hdr.briefs) {
         auto t = readBlob(song_->store(), hash);

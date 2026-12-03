@@ -12,6 +12,7 @@
 // negative inputs; resume twice is idempotent; the run time of the 4-brief campaign (SC-005).
 #include "mg_test_main.h"
 #include <chrono>
+#include <functional>
 #include <cstdio>
 #include <map>
 #include <memory>
@@ -44,6 +45,7 @@ public:
         const std::string text = req.turns.empty() ? std::string() : req.turns.front().text;
         ++calls;
         ++perText[text];
+        if (onSend) onSend(text);
         ai::StructuredResponse r;
         r.providerName = name_;
         r.providerKind = caps_.kind;
@@ -66,25 +68,39 @@ public:
     int calls = 0;
     std::map<std::string, int> perText;
     std::set<std::string> failOn;  // substrings of the user text
+    std::function<void(const std::string&)> onSend;
 
 private:
     std::string name_;
     ai::ProviderCapabilities caps_;
 };
 
-// Direct ledger port whose settle can be refused (the state a crash during the send leaves: dispatched).
+// Direct ledger port whose settle can be refused (the state a crash during the send leaves: dispatched). With
+// `readOnlyAfterReserve` the song store turns read-only right after a reservation (the campaign's next event write
+// fails) while the ledger itself stays writable for settlements (`ledgerWritable`).
 class TestPort final : public ws::ProviderBudgetPort {
 public:
-    explicit TestPort(ws::WorkspaceStore& store, ws::IdGenerator& ids) : inner_(store, ids) {}
-    Result<ws::ProviderAttemptRecord> reserve(const ws::ReservationRequest& r) override { return inner_.reserve(r); }
+    explicit TestPort(ws::MemoryWorkspaceStore& store, ws::IdGenerator& ids) : store_(&store), inner_(store, ids) {}
+    Result<ws::ProviderAttemptRecord> reserve(const ws::ReservationRequest& r) override {
+        auto res = inner_.reserve(r);
+        if (readOnlyAfterReserve && res.ok()) store_->setReadOnly(true);
+        return res;
+    }
     Result<ws::ProviderAttemptRecord> markDispatched(const ws::ProviderAttemptId& id) override { return inner_.markDispatched(id); }
     Result<ws::ProviderAttemptRecord> settle(const ws::ProviderAttemptId& id, const ws::Settlement& s) override {
         if (refuseSettle) return Result<ws::ProviderAttemptRecord>::fail("ws.store.io", "settle refused by the test port");
-        return inner_.settle(id, s);
+        const bool ro = store_->readOnly();
+        if (ro && ledgerWritable) store_->setReadOnly(false);
+        auto res = inner_.settle(id, s);
+        if (ro && ledgerWritable) store_->setReadOnly(true);
+        return res;
     }
     bool refuseSettle = false;
+    bool readOnlyAfterReserve = false;
+    bool ledgerWritable = false;
 
 private:
+    ws::MemoryWorkspaceStore* store_;
     ws::DirectBudgetPort inner_;
 };
 
@@ -569,6 +585,76 @@ MG_TEST_MAIN(batch_campaign_check) {
         BC_CHECK(c.create(spec4("ro")).error().code == "ws.service.read_only");
         BC_CHECK(c.view(id).ok());
         w.store.setReadOnly(false);
+    }
+
+    // ---------------- persistence faults (T019) ----------------
+    {
+        // The request event cannot be written after the reservation: released at no charge, nothing sent.
+        World w("ep");
+        Handler h;
+        auto hd = h.make();
+        auto c = w.campaign();
+        auto id = c.create(spec4("ep")).take();
+        w.port->readOnlyAfterReserve = true;
+        w.port->ledgerWritable = true;
+        auto r = c.run(id, w.lanes, hd);
+        BC_CHECK(!r.ok() && r.error().code == "ws.service.read_only");
+        w.port->readOnlyAfterReserve = false;
+        w.store.setReadOnly(false);
+        BC_CHECK(w.claude.calls == 0);
+        auto u = w.usage("ep");
+        BC_CHECK(u.attempts == 1 && u.requests == 0 && u.openAttempts == 0 && u.knownCostMicros == 0);
+        auto r2 = w.campaign().run(id, w.lanes, hd);
+        BC_CHECK(r2.ok() && r2.value().briefsDone == 4 && w.claude.calls == 12 && w.qwen.calls == 12);
+        BC_CHECK(w.usage("ep").requests == oracle.requests && w.usage("ep").knownCostMicros == oracle.knownCostMicros);
+    }
+    {
+        // The result cannot be stored after the send: the run stops, and on resume the step is uncertain, never resent.
+        World w("ep");
+        Handler h;
+        auto hd = h.make();
+        auto c = w.campaign();
+        auto id = c.create(spec4("ep")).take();
+        const std::string target = "brief=b1 stage=S1 turn=1 prior=1 reasons=0";
+        w.claude.onSend = [&w, target](const std::string& text) {
+            if (text == target) w.store.setReadOnly(true);
+        };
+        auto r = c.run(id, w.lanes, hd);
+        BC_CHECK(r.ok() && r.value().stop == "persistence");
+        w.claude.onSend = nullptr;
+        w.store.setReadOnly(false);
+        auto r2 = w.campaign().run(id, w.lanes, hd);
+        BC_CHECK(r2.ok() && r2.value().uncertain == 1 && r2.value().briefsHeld == 1 && r2.value().briefsDone == 3);
+        BC_CHECK(w.claude.perText[target] == 1);
+        auto pend = c.pending(id).take();
+        BC_CHECK(findPending(pend, "b1/S1/1") != nullptr && findPending(pend, "b1/S1/1")->acknowledgementRequired);
+        std::printf("batch_campaign_check: persistence faults: request-event failure released the reservation; result-event failure held as uncertain\n");
+    }
+
+    // ---------------- crash between the reservation and the request event (T020) ----------------
+    {
+        World w("ep");
+        Handler h;
+        auto hd = h.make();
+        auto c = w.campaign();
+        auto id = c.create(spec4("ep")).take();
+        ai::StructuredRequest probe;
+        probe.turns.push_back(ai::ChatTurn{"user", "orphan", {}, {}});
+        probe.maxTokens = 2048;
+        auto orphan = w.port->reserve(w.claudeLayer->reservationFor(probe));
+        BC_CHECK(orphan.ok());
+        BC_CHECK(w.usage("ep").openAttempts == 1);
+        auto r = w.campaign().run(id, w.lanes, hd);
+        BC_CHECK(r.ok() && r.value().released == 1 && r.value().briefsDone == 4);
+        auto u = w.usage("ep");
+        BC_CHECK(u.openAttempts == 0 && u.requests == oracle.requests && u.knownCostMicros == oracle.knownCostMicros);
+        auto v = c.view(id).take();
+        bool sawOrphan = false;
+        for (const auto& res : v.reservations) sawOrphan |= (res.providerAttempt == orphan.value().id.str() && res.state == "released" && res.request.empty());
+        BC_CHECK(sawOrphan);
+        auto again = w.campaign().run(id, w.lanes, hd);
+        BC_CHECK(again.ok() && again.value().released == 0 && again.value().sent == 0);
+        std::printf("batch_campaign_check: unreferenced reservation (crash before the request event) released on resume at no charge\n");
     }
 
     std::printf("batch_campaign_check: OK\n");
