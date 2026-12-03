@@ -1,7 +1,7 @@
 {
  "claim": "C03",
  "claim_text": "Procedural generators complement general-purpose LLMs without requiring specialized model training.",
- "revised_claim": "Rule-, constraint- and optimization-based generators encode known musical constraints and expose parameters that listeners or measures confirm are followed, without training a model; a non-deep but corpus-trained statistical generator (MAIA Markov with imposed structure) has been rated on par with a strong deep model, which shows that non-deep methods remain competitive but not that training-free ones do; almost all algorithmic composition approaches still fall short of professional composers; no study was found that measures complementarity of procedural engines with general-purpose LLMs. The parameters with measured adherence are affect (valence/arousal) settings and one tension example; no form or length parameter has an adherence study.",
+ "revised_claim": "Rule-, constraint- and optimization-based generators encode known musical constraints and expose parameters that listeners or measures confirm are followed, without training a model; a non-deep but corpus-trained statistical generator (MAIA Markov with imposed structure) has been rated on par with a strong deep model, which shows that non-deep methods remain competitive but not that training-free ones do; almost all algorithmic composition approaches still fall short of professional composers; no study was found that measures complementarity of procedural engines with general-purpose LLMs. The parameters with measured adherence are affect (valence/arousal) settings and one tension example; form-ending controls were checked in one small case study (three runs, no statistics); no graded form or length adherence study was found.",
  "reasons": [
   {
    "id": "C03-R1",
@@ -49,7 +49,10 @@
      "limitations": "Survey; page numbers refer to the arXiv copy, not journal pagination.",
      "directness": "indirect",
      "counterevidence": "none found",
-     "cache_sha256": "02cd3cd5f0cb6a60013012a67f432e06a9b16d83437f8a5959568ff6d9eb9ad4"
+     "cache_sha256": "02cd3cd5f0cb6a60013012a67f432e06a9b16d83437f8a5959568ff6d9eb9ad4",
+     "cache_file": "arxiv-1812.04186.pdf",
+     "source_url": "https://arxiv.org/pdf/1812.04186",
+     "review_fix": "2026-12-03 re-review fix (review-round3-C03.json): cache provenance added (author copy arXiv 1812.04186, cached docs/pdf/arxiv-1812.04186.pdf, sha256 matches cache_sha256)."
     },
     {
      "work_key": "doi:10.1109/taffc.2017.2737984",
@@ -106,11 +109,11 @@
      "version": "published (read as arXiv v3 author copy)",
      "access": "full_text",
      "locator": "Sec 5.1.2, Figures 5-6; Sec 5.2, Table 1",
-     "finding": "In a 202-participant study, the two deep harmonizers generally won pairwise comparisons over the three non-deep methods (template matching, HMM, and a genetic algorithm whose fitness encodes music-theory rules) on harmonicity and overall preference; the rule-based GA was rated lowest of the automatic methods overall, though highest on interestingness.",
-     "entailment": "contrary: Encoding known constraints in rules or a theory-based fitness did not make the non-learned harmonizers competitive with trained models in listener preference.",
-     "bearing": "Encoding known constraints in rules or a theory-based fitness did not make the non-learned harmonizers competitive with trained models in listener preference.",
-     "context": "Six harmonizers (template matching, HMM, genetic algorithm with music-theory fitness, BiLSTM, MTHarmonizer, human) on HTPD3 lead sheets; online study with 202 participants.",
-     "limitations": "Melody harmonization with root-position triads only; one dataset (HTPD3); the GA and template methods are simple baselines, not tuned modern rule systems; online volunteer listeners.",
+     "finding": "In a 202-participant study, the two deep harmonizers generally won pairwise comparisons over the three non-deep methods (template matching on chord tones, a trained HMM, and a genetic algorithm whose fitness uses chord, transition, position and entropy probabilities estimated from training data, Sec 2.3) on harmonicity and overall preference; the GA was rated below template matching and HMM overall, though highest of the automatic methods on interestingness.",
+     "entailment": "contrary: Simple non-deep harmonizers, mostly corpus-statistical rather than rule-based, lost to trained deep models in listener preference on one task.",
+     "bearing": "Simple non-deep, mostly corpus-based harmonizers lost to trained deep models in listener preference on one harmonization task; this bears on the claim-level quality counterargument (non-deep methods sound worse), not on R1, since none of the non-deep methods is a hand-built rule system except arguably chord-tone template matching.",
+     "context": "Six harmonizers (chord-tone template matching, trained HMM, genetic algorithm with corpus-probability fitness, BiLSTM, MTHarmonizer, human) on HTPD3 lead sheets; online study with 202 participants.",
+     "limitations": "Melody harmonization with root-position triads only; one dataset (HTPD3); the non-deep methods are simple baselines and mostly corpus-statistical, not tuned rule systems; online volunteer listeners.",
      "directness": "indirect",
      "counterevidence": "n/a (this entry is itself contrary evidence)",
      "cache_sha256": "ee378f047ab702ea8a5d7c704a44bb80be19220e98d9ca5507b078e556bfb312",
@@ -118,15 +121,16 @@
      "source_url": "https://arxiv.org/pdf/2001.02360",
      "target_reason": "C03-R1",
      "verdict_proposed": "contrary",
-     "rebuttal_hint": "Concede that rule encodings lose to trained models in rated harmonic quality in this task; the claim only says rules encode constraints and expose parameters without training, not that they sound better. State this limitation explicitly next to Deep learning shallow gains, which points the other way.",
+     "rebuttal_hint": "Concede that non-deep harmonizers lose to trained models in rated quality on this task; the claim says rules encode constraints and expose parameters without training, not that they sound better.",
      "revision": 3,
      "scout": "contra",
      "merged_from": "scout-contra",
-     "verification": "RP-046 worker 2026-12-03: identity ok (Crossref: JNMR 50, 37-51, 2021, Yeh et al.; OpenAlex W3124507227); cached PDF docs/pdf/ax-2001.02360.pdf sha256 recomputed, equal; locator read: Sec 5.1.2 (202 participants; deep methods generally win Harmonicity and Overall; GA best automatic method on Interestingness, not significantly below human-composed there), Sec 5.2 and Table 1 (GA rated below template matching and HMM on Overall). Nuance: Sec 5.3 says the setting cannot decouple architecture from the music knowledge built into each model. Unreviewed until the lead re-review."
+     "verification": "RP-046 worker 2026-12-03: identity ok (Crossref: JNMR 50, 37-51, 2021, Yeh et al.; OpenAlex W3124507227); cached PDF docs/pdf/ax-2001.02360.pdf sha256 recomputed, equal; locator read: Sec 5.1.2 (202 participants; deep methods generally win Harmonicity and Overall; GA best automatic method on Interestingness, not significantly below human-composed there), Sec 5.2 and Table 1 (GA rated below template matching and HMM on Overall). Nuance: Sec 5.3 says the setting cannot decouple architecture from the music knowledge built into each model. Unreviewed until the lead re-review.",
+     "review_fix": "2026-12-03 re-review fix (review-round3-C03.json): mechanism corrected; GA fitness is probabilistic from training data, not music-theory rules (Sec 2.3, Eqs. 3-7); bearing moved to the claim-level quality counterargument."
     }
    ],
    "note": "Revision 3 (RP-046): the two surveys relabelled indirect (a narrative survey tests no mechanism; strict definition, round-2 review), MorpheuS stays the one direct link; Yeh et al. 2021 merged as contrary from scout-contra (unreviewed).",
-   "argument_note": "Fernandez and Vico (2013) and Herremans et al. (2017) report, as surveys, that rule-, grammar- and constraint-based systems encode music-theoretic knowledge explicitly, and MorpheuS directly shows such encoding at work by imposing repeated patterns and a tension profile as constraints with no training. Jointly they entail that rules encode known constraints, with one direct and two review-level links. Conceded: encoding a constraint does not make the output good, since in Yeh et al. (2021, unreviewed) 202 listeners generally preferred trained harmonizers over template, HMM and rule-fitness GA harmonizers (GA only won on interestingness), DeepBach shows learned models can also honour constraints, and Fernandez and Vico judge almost all algorithmic composition below professional level."
+   "argument_note": "Fernandez and Vico (2013) and Herremans et al. (2017) report, as surveys, that rule-, grammar- and constraint-based systems encode music-theoretic knowledge explicitly, and MorpheuS directly shows such encoding at work by imposing repeated patterns and a tension profile as constraints with no training. Jointly they entail that rules encode known constraints, with one direct and two review-level links. Conceded: encoding a constraint does not make the output good, since DeepBach reports Ebcioglu's rule system as unidiomatic, Fernandez and Vico judge almost all algorithmic composition below professional level, and in Yeh et al. (2021) 202 listeners generally preferred trained harmonizers over template-matching, HMM and corpus-probability GA harmonizers (GA only won on interestingness), which bears on quality rather than on rule encoding."
   },
   {
    "id": "C03-R2",
@@ -281,7 +285,7 @@
    ],
    "contrary": [],
    "note": "Narrowed from 'controlled variation' (unmeasured) to measured parameter adherence. Revision 2: MeloForm relabelled as partial (hybrid with a trained network); MorpheuS restated as one example; two training-free rule-based systems with measured setting-output correspondence added (Wallis et al. 2011; Agres et al. 2023). AffectMachine-Pop (arXiv 2506.08200, same group, preprint, R2 0.93/0.86) read but not added (same method line). Pachet and Roy's Markov constraints not used: corpus-trained. Revision 3 (RP-047): structural-parameter gap searched (8 queries, OpenAlex and Crossref); two links added, unreviewed: Aspromallis and Gold 2016 (direct, weak case study) and Braga et al. 2025 (indirect). revised_text extended to name the form-ending case; original kept in text.",
-   "argument_note": "MorpheuS follows target tension profiles by optimisation, Wallis et al. (2011) and Agres et al. (2023) show that the valence and arousal settings of rule-based generators correspond to listener ratings, and Aspromallis and Gold (2016, unreviewed) show a hand-written grammar placing requested cadences and endings where its form rules prescribe. Jointly they entail that explicit parameters of training-free generators are followed, with measured correspondence for affect and tension and checked correspondence for form. Conceded: the form evidence is three case-study runs without statistics, Braga et al. (2025, unreviewed) report only baseline-free listener ratings of narrative-arc alignment, MeloForm is partial because a trained network realises its form, and no study grades form or length adherence across settings.",
+   "argument_note": "MorpheuS follows target tension profiles by optimisation, Wallis et al. (2011) and Agres et al. (2023) show that the valence and arousal settings of rule-based generators correspond to listener ratings, and Aspromallis and Gold (2016) show a hand-written grammar placing requested cadences and endings where its form rules prescribe. Jointly they entail that explicit parameters of training-free generators are followed, with measured correspondence for affect and tension and checked correspondence for form. Conceded: the form evidence is three case-study runs without statistics in which the authors check their own outputs against their own rules (close to a design property), Braga et al. (2025) report only baseline-free listener ratings of narrative-arc alignment for pieces the authors chose, MeloForm is partial because a trained network realises its form, and no study grades form or length adherence across settings.",
    "no_direct_search": {
     "scope": "measured adherence of structural parameters (form, length, repetition, phrase structure) in training-free generators on symbolic music",
     "queries": [
@@ -519,7 +523,7 @@
      "revision": 2
     }
    ],
-   "argument_note": "Brown (2004, unreviewed) compared rule-based and genetic-algorithm melody generation on one task and found conservative but coherent rule output, quirky GA mutation output and the best results from combining them, while Collins et al. (2015) and Hsu and Greer (2023), both unreviewed, found family-dependent outcomes (recombinancy vs constrained Markov in rated stylistic success; RNN vs Markov in tonal vs rhythmic metrics). With the reviews by Fernandez and Vico, Briot et al. and Carnovalini and Roda, which attribute characteristic strengths and limits to each family, they entail that algorithm families have differing inductive biases. Conceded: the primary comparisons are small (one task, one style, a qualitative judgement or two metrics), Collins et al. compare corpus-based rather than training-free systems with curated EMI excerpts, and no study measures complementarity of procedural engines with general LLMs."
+   "argument_note": "Brown (2004) compared rule-based and genetic-algorithm melody generation on one task and found conservative but coherent rule output, quirky GA mutation output and the best results from combining them. With the reviews by Fernandez and Vico, Briot et al. and Carnovalini and Roda, which attribute characteristic strengths and limits to each family, this entails that algorithm families have differing inductive biases. Conceded: the only primary comparison is one direct, qualitative, single-author judgement on one task; Collins et al. (2015) and Hsu and Greer (2023) are context only, not support, because the first confounds family with curated EMI excerpts and found no significant pattern-inheritance effect, and the second reports a mixed result from 20 files and 8 seed pairs; no study measures complementarity of procedural engines with general LLMs."
   },
   {
    "id": "C03-R4",
@@ -711,7 +715,7 @@
     }
    ],
    "note": "No music-generation study tests seeded reproducibility; narrowed to ML evidence. Revision 2: reason narrowed to 'record and sample seeds'; for seeded deterministic engines the reproducibility half is close to a design property (reviewer suggests stating it as such); Dodge et al. 2020 added. MusPy (ISMIR 2020) excluded (no empirical reproducibility result). Revision 3 (RP-049): two music-domain sample-count studies merged from scout-music (indirect, unreviewed) for the \"several outputs\" clause; no-direct trail added (7 queries, OpenAlex and Crossref); Bouthillier contrary extended with App. A. revised_text kept: the links do not contradict it.",
-   "argument_note": "Henderson et al., Dodge et al. and Bouthillier et al. show that training seeds alone can reverse comparisons, and the FID Lottery shows the same for generative-model evaluation, while Gui et al. (2024) and Retkowski et al. (2024), both unreviewed, show for audio and symbolic music that distance scores from few generated samples are biased in model-dependent ways. Jointly they entail recording seeds and comparing over several sampled outputs rather than one. Conceded: no study tests seeds in music generation (7 logged queries found none) and the music links concern sample count, not seeds; for a fixed model the sampling-seed spread is about a third of the training-seed spread (FID Lottery), so for a training-free engine reproducibility is mainly a design property; and fixed seeds do not guarantee reproduction (Bouthillier App. A; Yuan et al. across hardware), although the FID Lottery's SAME-SEED control found numerical noise negligible for FID, so that limit is task-dependent.",
+   "argument_note": "Henderson et al., Dodge et al. and Bouthillier et al. show that training seeds alone can reverse comparisons, and the FID Lottery shows the same for generative-model evaluation, while Gui et al. (2024) show for audio that distance scores from few generated samples are biased at rates that differ by model, and Retkowski et al. (2024) show for symbolic music that such scores overestimate at small sample sizes and converge only above a test-set size. Jointly they entail recording seeds and comparing over several sampled outputs rather than one. Conceded: no study tests seeds in music generation (7 logged queries found none) and the music links concern sample count, not seeds; for a fixed model the sampling-seed spread is about a third of the training-seed spread (FID Lottery), so for a training-free engine reproducibility is mainly a design property; and fixed seeds are necessary but not sufficient for reproduction (Bouthillier App. A; Yuan et al. across hardware), although the FID Lottery's SAME-SEED control found numerical noise negligible for FID, so that limit is task-dependent.",
    "no_direct_search": {
     "scope": "seed variance or seed reproducibility tested on symbolic music or LLM music generation",
     "queries": [
@@ -793,6 +797,7 @@
  "wording_log": [
   "2026-12-03 lead: applied wording corrections from review-rereview-C01-C02-C03-C17.json",
   "2026-12-03 evidence round 2 (ev2-a): links added with revision 3 (need independent re-review); argument_note added per reason; reason wording unchanged",
-  "2026-12-03 lead pass: C03-R4 revised_text reworded to match counted evidence, from review-round2-C01-C02-C03-C17.json"
+  "2026-12-03 lead pass: C03-R4 revised_text reworded to match counted evidence, from review-round2-C01-C02-C03-C17.json",
+  "2026-12-03 RP-046..049/RP-120 re-review follow-up: revised_claim last sentence replaced verbatim with claim_wording.proposed_revised_claim_last_sentence from review-round3-C03.json (form-ending case study added); Yeh et al. contrary mechanism and bearing corrected; R1-R4 argument_notes fixed per review argument_notes; ACM survey cache provenance added"
  ]
 }

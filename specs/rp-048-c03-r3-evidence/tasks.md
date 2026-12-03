@@ -45,3 +45,7 @@ MVP = Brown 2004 merged as the direct anchor; then the other two and the note.
 ## Phase 6: Convergence
 
 - [ ] T013 Lead: independent re-review of the three revision-3 links in C03-R3 (Brown 2004 proposed direct; Collins et al. 2015 and Hsu and Greer 2023 indirect) and the two review-directness changes in `docs/lab/paper/lit/C03.json`, then rerun `docs/lab/paper/tools/integrate.py`; until then: implemented, awaiting re-review per FR-009 (missing; owned by the lead)
+
+## Phase 7: Convergence
+
+- [X] T014 Rewrite the C03-R3 argument_note so that only Brown 2004 plus the three reviews entail the reason; cite Collins et al. 2015 and Hsu and Greer 2023 as context only (both partial) per review-round3-C03.json argument_notes (contradicts)

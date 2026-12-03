@@ -53,3 +53,8 @@ MVP = US1 (correct direct count). Then US2 and US3 in one pass over C03-R1.
 ## Phase 7: Convergence
 
 - [ ] T012 Lead: independent re-review of the merged Yeh et al. 2021 contrary entry (revision 3) and the two directness changes in C03-R1 of `docs/lab/paper/lit/C03.json`, then rerun `docs/lab/paper/tools/integrate.py`; feature state until then: implemented, awaiting re-review per FR-010 and ledger acceptance (missing; owned by the lead, I1)
+
+## Phase 8: Convergence
+
+- [X] T013 Correct the Yeh et al. 2021 contrary entry in C03-R1 of `docs/lab/paper/lit/C03.json` (GA fitness is corpus-probabilistic from training data, Sec 2.3; bearing moved to the claim-level quality counterargument) and rewrite the R1 argument_note concession accordingly per review-round3-C03.json contrary_reviews (contradicts)
+- [X] T014 Add cache provenance (cache_file arxiv-1812.04186.pdf, source_url) to the ACM survey link doi:10.1145/3108242 in C03-R1 per review-round3-C03.json links (partial)

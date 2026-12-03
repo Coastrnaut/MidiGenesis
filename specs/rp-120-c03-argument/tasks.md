@@ -42,6 +42,12 @@ Single pass after the evidence features; MVP = US1 (six fields), US2 adds the ed
 ## Phase 6: Convergence
 
 - [ ] T011 Lead adversarial check of `docs/lab/paper/argument-nodes/C03.md`; set node status from "drafted" to checked per FR-001 (partial)
-- [ ] T012 After lead re-review of the revision 3 links (Yeh 2021, Aspromallis 2016, Braga 2025, Brown 2004, Collins 2015, Hsu-Greer 2023, Gui 2024, Retkowski 2024), drop the "unreviewed" markers or remove dropped citations from the node per FR-003 (partial)
-- [ ] T013 Align C03 claim-level revised_claim in `docs/lab/paper/lit/C03.json` with the R2 revised_text ("no graded form or length adherence study") per RP-047 T014 and plan: claim wording (partial)
+- [X] T012 After lead re-review of the revision 3 links (Yeh 2021, Aspromallis 2016, Braga 2025, Brown 2004, Collins 2015, Hsu-Greer 2023, Gui 2024, Retkowski 2024), drop the "unreviewed" markers or remove dropped citations from the node per FR-003 (partial)
+- [X] T013 Align C03 claim-level revised_claim in `docs/lab/paper/lit/C03.json` with the R2 revised_text ("no graded form or length adherence study") per RP-047 T014 and plan: claim wording (partial)
 - [ ] T014 Lead merges the node's Edges into `docs/lab/paper/argument-map.md` (no dependency corrections proposed) per plan: merge owned by lead (missing)
+
+## Phase 7: Convergence
+
+- [X] T015 Replace the Yeh-based Counterargument in `docs/lab/paper/argument-nodes/C03.md` with Fernandez and Vico 2013, DeepBach on Ebcioglu, and unmeasured complementarity with LLMs per review-round3-C03.json node_review (contradicts)
+- [X] T016 Soften the R4 Warrant (recorded seed necessary, not sufficient; repeatability from X1) and add to Experiments: 3 distinct outputs per brief for seeds 1-3, density truncation caveat (integer 1-4, post hoc rho 0.97-0.98), energy does not control velocity per review-round3-C03.json node_review (partial)
+- [X] T017 Replace "unreviewed" markers with review outcomes (Collins and Hsu-Greer not cited, Braga as baseline-free closest work with author-chosen pieces) and mark "realises an LLM's plan" as argued, not tested, in Final wording; keep <= 275 words per review-round3-C03.json node_review (partial)
