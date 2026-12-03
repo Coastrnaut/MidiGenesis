@@ -39,3 +39,22 @@ doi:10.1145/3806096.3844880,Music You Can Point At: Addressable Representations 
 openalex:W2955241079,Realtime collaborative annotation of music scores with Dezrann,2019,title_abstract,exclude,"RP-064: collaborative annotation, not edit locks; no protection measurement",C07-R3
 doi:10.1145/3715336.3735829,Exploring the Collaborative Co-Creation Process with AI: A Case Study in Novice Music Production,2025,title_abstract,exclude,"RP-064: co-creation case study; no locks or protected units tested",C07-R3
 arxiv:2609.34994,From One-Shot Generation to Incremental Music Composition: Adapting a General-Purpose Instruction LLM for Persistent Symbolic Editing,2026,full_text,exclude,"RP-064 round-3: per-operation preserve requirements are learned by a LoRA model and scored by an offline checker (8,886/9,043 non-target bars kept); no enforced lock, refusal or rollback, non-compliant outputs become the next state; not evidence for lock checks (R3) or refusal preserving state (R4); possible context for C05/C06",C07-R3
+doi:10.5281/zenodo.23439870,Byte-Interval Mediation: Read-Receipt Write Admission for Concurrent LLM Coding Agents,2026,full_text,include,contrary evidence (mixed; redteam RP-144),C07-R1
+doi:10.48550/arxiv.2310.04269,Detecting Semantic Conflicts using Static Analysis,2023,full_text,include,contrary evidence (redteam RP-144),C07-R1
+doi:10.1145/2168836.2168853,A critique of snapshot isolation,2012,full_text,include,contrary evidence (redteam RP-144),C07-R1
+W4390145145,Tang et al. 2024 TODS ad hoc transactions,2024,abstract,exclude,no open-access full text; unverified red-team lead (RP-144),C07-R1
+doi:10.1145/3450338,Can Applications Recover from fsync Failures?,2020,full_text,include,contrary evidence (redteam RP-144),C07-R2
+doi:10.14778/3681954.3681980,When Amnesia Strikes: Understanding and Reproducing Data Loss Bugs with Fault Injection,2024,full_text,include,contrary evidence (redteam RP-144),C07-R2
+doi:10.5281/zenodo.23371574,Recovery That Re-Asks the Model,2026,full_text,include,contrary evidence (mixed; redteam RP-144),C07-R2
+doi:10.48550/arxiv.2611.27090,"Exercised, Rarely Recovered",2026,full_text,include,contrary evidence (post-hoc rollback; redteam RP-144),C07-R2
+W2942185437,CrashMonkey and ACE (ACM TOS 2019),2019,abstract,exclude,PDF behind bot check; unverified red-team lead (RP-144),C07-R2
+url:usenix.org/conference/osdi14/technical-sessions/presentation/pillai,All File Systems Are Not Created Equal,2014,full_text,include,moved from support to contrary (redteam RP-144 cherry_picking),C07-R2
+doi:10.48550/arxiv.2606.22528,Governance Decay,2026,full_text,include,contrary evidence (in-context constraints; redteam RP-144),C07-R3
+doi:10.5281/zenodo.23439870,Byte-Interval Mediation,2026,full_text,include,contrary by analogy (grain; redteam RP-144),C07-R3
+doi:10.1145/192844.193011,Real time groupware as a distributed system,1994,full_text,include,contrary (interface cost of locking; redteam RP-144 cherry_picking),C07-R3
+W4390145145,Tang et al. 2024 TODS ad hoc transactions,2024,abstract,exclude,no open-access full text; unverified red-team lead (RP-144),C07-R3
+doi:10.1016/j.softx.2026.103158,SeraEdit (leakage table),2026,full_text,include,supports new reason (direct; reassigned from R3),C07-R4
+doi:10.48550/arxiv.2609.34994,From One-Shot Generation to Incremental Music Composition,2026,full_text,include,supports new reason (direct premise; from C01 displaced),C07-R4
+doi:10.5281/zenodo.10265291,Composer's Assistant,2023,full_text,include,supports new reason (indirect mechanism; from C01 displaced),C07-R4
+arxiv:1612.01010,DeepBach,2017,full_text,include,supports new reason (indirect mechanism; from C01 displaced),C07-R4
+doi:10.48550/arxiv.2210.02829,Melody Infilling with User-Provided Structural Context,2022,full_text,include,contrary evidence (locality is not fit),C07-R4
