@@ -13,67 +13,67 @@ clauses plus the user-listed audit areas.
 
 ## Requirement Completeness
 
-- [ ] CHK001 Is the path from an entered sheet rating to a changed ranking specified end to end (sheet → key join → fit → weights → order)? [Completeness, Spec §FR-005, §FR-006, §US2]
-- [ ] CHK002 Are both ranking surfaces (file ranking and the MG-506 workspace ranking) specified with which ratings each may use? [Completeness, Spec §FR-006, §FR-009]
-- [ ] CHK003 Is the content of the listening folder enumerated exhaustively (only trial clips and the blank sheet)? [Completeness, Spec §FR-003]
-- [ ] CHK004 Is the write order for a package and the "complete package" marker defined so a failed build is recognisable? [Completeness, Plan §Files, Spec §NFR-004]
+- [x] CHK001 Is the path from an entered sheet rating to a changed ranking specified end to end (sheet → key join → fit → weights → order)? [Completeness, Spec §FR-005, §FR-006, §US2]
+- [x] CHK002 Are both ranking surfaces (file ranking and the MG-506 workspace ranking) specified with which ratings each may use? [Completeness, Spec §FR-006, §FR-009]
+- [x] CHK003 Is the content of the listening folder enumerated exhaustively (only trial clips and the blank sheet)? [Completeness, Spec §FR-003]
+- [x] CHK004 Is the write order for a package and the "complete package" marker defined so a failed build is recognisable? [Completeness, Plan §Files, Spec §NFR-004]
 - [ ] CHK005 Are all error codes listed with their triggering conditions? [Completeness, Spec §Error states]
-- [ ] CHK006 Are requirements for the blank (unrated) sheet and the partially rated sheet both defined? [Completeness, Spec §US2, §Edge Cases]
+- [x] CHK006 Are requirements for the blank (unrated) sheet and the partially rated sheet both defined? [Completeness, Spec §US2, §Edge Cases]
 
 ## Requirement Clarity
 
-- [ ] CHK007 Is "balanced order" quantified (side difference at most 1, no adjacent same pair, repeat gap at least 2)? [Clarity, Spec §FR-002, §SC-005]
-- [ ] CHK008 Is the consistency rate defined precisely, including how `=` and one-sided ratings count and when it is "unknown"? [Clarity, Spec §FR-007, §Clarifications]
-- [ ] CHK009 Is "ranking weight" defined by formula, including the treatment of never-compared variants? [Clarity, Spec §FR-006, §Clarifications]
-- [ ] CHK010 Is "outside the listening folder" defined independent of path spelling (relative paths, `..`, symbolic forms, the folder itself)? [Clarity, Spec §FR-003, Plan §Files]
-- [ ] CHK011 Are the accepted choice spellings (A, B, =, same, case, blank) and the spreadsheet formula pitfall specified? [Clarity, Spec §FR-005, §Edge Cases]
+- [x] CHK007 Is "balanced order" quantified (side difference at most 1, no adjacent same pair, repeat gap at least 2)? [Clarity, Spec §FR-002, §SC-005]
+- [x] CHK008 Is the consistency rate defined precisely, including how `=` and one-sided ratings count and when it is "unknown"? [Clarity, Spec §FR-007, §Clarifications]
+- [x] CHK009 Is "ranking weight" defined by formula, including the treatment of never-compared variants? [Clarity, Spec §FR-006, §Clarifications]
+- [x] CHK010 Is "outside the listening folder" defined independent of path spelling (relative paths, `..`, symbolic forms, the folder itself)? [Clarity, Spec §FR-003, Plan §Files]
+- [x] CHK011 Are the accepted choice spellings (A, B, =, same, case, blank) and the spreadsheet formula pitfall specified? [Clarity, Spec §FR-005, §Edge Cases]
 
 ## Requirement Consistency
 
-- [ ] CHK012 Is the provenance vocabulary (`owner-run` / `synthetic-test`) consistent with MG-284 and with the MG-283 data labels? [Consistency, Research §R5]
-- [ ] CHK013 Is the "unknown is never zero" rule consistent between this feature's weights and MG-506? [Consistency, Spec §Clarifications, Research §R6]
-- [ ] CHK014 Do the acceptance scenarios for the blank sheet, SC-001 and the quickstart describe the same "no data" outcome? [Consistency, Spec §US2, §SC-001]
+- [x] CHK012 Is the provenance vocabulary (`owner-run` / `synthetic-test`) consistent with MG-284 and with the MG-283 data labels? [Consistency, Research §R5]
+- [x] CHK013 Is the "unknown is never zero" rule consistent between this feature's weights and MG-506? [Consistency, Spec §Clarifications, Research §R6]
+- [x] CHK014 Do the acceptance scenarios for the blank sheet, SC-001 and the quickstart describe the same "no data" outcome? [Consistency, Spec §US2, §SC-001]
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK015 Can "ratings entered in a listening sheet update the ranking" be verified objectively with a before/after comparison on a fixed fixture? [Measurability, Spec §SC-001]
-- [ ] CHK016 Is "the consistency rate is shown" measurable on every output form (text and JSON), including the unknown case? [Measurability, Spec §SC-002]
-- [ ] CHK017 Is "fixture ratings are synthetic, labelled synthetic and never counted as owner listening" stated as checkable output fields and a refusal? [Measurability, Spec §FR-008, §SC-004]
+- [x] CHK015 Can "ratings entered in a listening sheet update the ranking" be verified objectively with a before/after comparison on a fixed fixture? [Measurability, Spec §SC-001]
+- [x] CHK016 Is "the consistency rate is shown" measurable on every output form (text and JSON), including the unknown case? [Measurability, Spec §SC-002]
+- [x] CHK017 Is "fixture ratings are synthetic, labelled synthetic and never counted as owner listening" stated as checkable output fields and a refusal? [Measurability, Spec §FR-008, §SC-004]
 
 ## Scenario Coverage
 
-- [ ] CHK018 Are exception flows defined for a sheet from another package, duplicate/missing/unknown trials and bad provenance? [Coverage, Spec §US2 scenario 3]
-- [ ] CHK019 Is the recovery flow for a workspace import that fails mid-way specified (what is stored, how a re-run behaves)? [Coverage, Recovery, Spec §NFR-005]
-- [ ] CHK020 Is the re-import (idempotency) and the after-reset behaviour specified? [Coverage, Spec §Clarifications, Data model §State]
-- [ ] CHK021 Are refusal requirements for non-person actors and read-only workspaces defined? [Coverage, Spec §FR-009, §NFR-005, §NFR-006]
+- [x] CHK018 Are exception flows defined for a sheet from another package, duplicate/missing/unknown trials and bad provenance? [Coverage, Spec §US2 scenario 3]
+- [x] CHK019 Is the recovery flow for a workspace import that fails mid-way specified (what is stored, how a re-run behaves)? [Coverage, Recovery, Spec §NFR-005]
+- [x] CHK020 Is the re-import (idempotency) and the after-reset behaviour specified? [Coverage, Spec §Clarifications, Data model §State]
+- [x] CHK021 Are refusal requirements for non-person actors and read-only workspaces defined? [Coverage, Spec §FR-009, §NFR-005, §NFR-006]
 
 ## Edge Case Coverage
 
-- [ ] CHK022 Are bounds defined for variants, trials, repeats, file sizes and id characters? [Edge Case, Spec §FR-001, §NFR-003, Data model]
-- [ ] CHK023 Is behaviour defined when repeats cannot be spaced or exceed the number of pairs? [Edge Case, Spec §Edge Cases, Plan §Package planning]
-- [ ] CHK024 Is behaviour defined for an all-`=` sheet and for a disconnected comparison graph? [Edge Case, Spec §Edge Cases, Gap]
+- [x] CHK022 Are bounds defined for variants, trials, repeats, file sizes and id characters? [Edge Case, Spec §FR-001, §NFR-003, Data model]
+- [x] CHK023 Is behaviour defined when repeats cannot be spaced or exceed the number of pairs? [Edge Case, Spec §Edge Cases, Plan §Package planning]
+- [x] CHK024 Is behaviour defined for an all-`=` sheet and for a disconnected comparison graph? [Edge Case, Spec §Edge Cases, Gap]
 
 ## Non-Functional Requirements
 
-- [ ] CHK025 Is "no unintended network" stated for every entry point (core, import, CLI)? [Non-Functional, Spec §NFR-001, Contract §CLI]
-- [ ] CHK026 Are lock and revision invariants stated (no music, track, lock or revision change by an import)? [Non-Functional, Spec §NFR-005]
-- [ ] CHK027 Are durability requirements (atomic key and sheet, verified clip copies, append-only choices) specified? [Non-Functional, Spec §NFR-004, §NFR-005]
-- [ ] CHK028 Are privacy requirements specified (local only, key not exposed in the folder, no upload)? [Non-Functional, Spec §Data ownership, Constitution VII]
-- [ ] CHK029 Are keyboard and accessibility requirements specified for filling the sheet and reading results? [Non-Functional, Spec §NFR-007]
-- [ ] CHK030 Are determinism requirements (same inputs and seed → identical sheet and key) specified? [Non-Functional, Spec §NFR-002]
-- [ ] CHK031 Is the human-control boundary explicit (only the person fills and imports; nothing auto-approved)? [Non-Functional, Spec §NFR-006]
+- [x] CHK025 Is "no unintended network" stated for every entry point (core, import, CLI)? [Non-Functional, Spec §NFR-001, Contract §CLI]
+- [x] CHK026 Are lock and revision invariants stated (no music, track, lock or revision change by an import)? [Non-Functional, Spec §NFR-005]
+- [x] CHK027 Are durability requirements (atomic key and sheet, verified clip copies, append-only choices) specified? [Non-Functional, Spec §NFR-004, §NFR-005]
+- [x] CHK028 Are privacy requirements specified (local only, key not exposed in the folder, no upload)? [Non-Functional, Spec §Data ownership, Constitution VII]
+- [x] CHK029 Are keyboard and accessibility requirements specified for filling the sheet and reading results? [Non-Functional, Spec §NFR-007]
+- [x] CHK030 Are determinism requirements (same inputs and seed → identical sheet and key) specified? [Non-Functional, Spec §NFR-002]
+- [x] CHK031 Is the human-control boundary explicit (only the person fills and imports; nothing auto-approved)? [Non-Functional, Spec §NFR-006]
 
 ## Dependencies & Assumptions
 
-- [ ] CHK032 Is the reuse of MG-283, MG-504 and MG-506 without behaviour change stated as a requirement with regression coverage? [Dependency, Spec §FR-011, Plan §Tests]
-- [ ] CHK033 Is the unrecorded predecessor MG-631 documented as a divergence that does not block? [Dependency, Spec §Background]
-- [ ] CHK034 Is the owner-only listening step recorded as the sole owner blocker, with no approval assumed? [Assumption, Spec §Clarifications]
-- [ ] CHK035 Is the evidence rule (synthetic only, never reported as listening) stated? [Assumption, Spec §NFR-008]
+- [x] CHK032 Is the reuse of MG-283, MG-504 and MG-506 without behaviour change stated as a requirement with regression coverage? [Dependency, Spec §FR-011, Plan §Tests]
+- [x] CHK033 Is the unrecorded predecessor MG-631 documented as a divergence that does not block? [Dependency, Spec §Background]
+- [x] CHK034 Is the owner-only listening step recorded as the sole owner blocker, with no approval assumed? [Assumption, Spec §Clarifications]
+- [x] CHK035 Is the evidence rule (synthetic only, never reported as listening) stated? [Assumption, Spec §NFR-008]
 
 ## Ambiguities & Conflicts
 
-- [ ] CHK036 Is the in-memory owner-run code-path test reconciled with "fixtures are synthetic" (not a fixture, never on disk, never reported)? [Conflict, Spec §Clarifications]
-- [ ] CHK037 Is the meaning of "sufficiency" for small owner sets (default 20 comparisons) made visible so a small set is not over-read? [Ambiguity, Spec §Assumptions]
+- [x] CHK036 Is the in-memory owner-run code-path test reconciled with "fixtures are synthetic" (not a fixture, never on disk, never reported)? [Conflict, Spec §Clarifications]
+- [x] CHK037 Is the meaning of "sufficiency" for small owner sets (default 20 comparisons) made visible so a small set is not over-read? [Ambiguity, Spec §Assumptions]
 
 ## Notes
 
