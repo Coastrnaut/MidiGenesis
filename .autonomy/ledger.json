@@ -60471,7 +60471,7 @@
       "attempts": 1,
       "source_revision": "0b7081f30447b33b9724164a8459b8004162ae9c",
       "started_utc": null,
-      "updated_utc": "2026-12-02T18:34:02+00:00",
+      "updated_utc": "2026-12-03T02:02:43+00:00",
       "checks": [
         {
           "name": "configure",
@@ -60548,7 +60548,7 @@
         ".autonomy/evidence/MG-596/20261202T181037Z/manifest.json"
       ],
       "blocker": null,
-      "divergence": "The Review hub's last-section preference (ui/review/section) is not stored when the shell builds the hub, because studioShell() is not yet set during construction; the hub otherwise works (follow-up).",
+      "divergence": "Fixed after recording: the Review hub's last-section preference (ui/review/section) was not stored when the shell built the hub (studioShell() not yet set); fixed in review_hub_wiring/studio_shell.cpp with a test in test_review_hub, checked by the 2026-12-03 batch gates.",
       "notes": [],
       "real_validation": {
         "state": "not_applicable"
@@ -61517,7 +61517,7 @@
       "attempts": 2,
       "source_revision": "b804a949ad4c0bae1ec6f1a70538dbf6c2ef3d38",
       "started_utc": null,
-      "updated_utc": "2026-12-02T21:12:52+00:00",
+      "updated_utc": "2026-12-03T02:02:48+00:00",
       "checks": [
         {
           "name": "configure",
@@ -61594,7 +61594,7 @@
         ".autonomy/evidence/MG-606/20261202T205948Z/manifest.json"
       ],
       "blocker": null,
-      "divergence": "Re-recorded after the MG-608 journeys found that the provider chain's response isolation rejected tool-use turns (the in-app tool loop stopped after one call); fixed in src/ai/response_isolation.cpp with a regression case. Real-model benefit of the per-role tool sets is not measured yet (mocks only; planned with MG-607). The MG-593 planner keeps one request without tools. An interrupted durable tool loop is recorded but not resumed automatically.",
+      "divergence": "Re-recorded after the MG-608 journeys found that response isolation rejected tool-use turns (fixed in src/ai/response_isolation.cpp with a regression case). Real-model use, observed in MG-607's real AI song runs on 2026-12-03: Claude made 35 tool calls over 6 tool loops; Qwen made none (it answered in one turn). No quality benefit is claimed from one run each (see MG-375 for the measured comparison). The MG-593 planner keeps one request without tools. An interrupted tool loop is resumable by the person (Resume interrupted run); single non-loop requests are re-sent on resume.",
       "notes": [],
       "real_validation": {
         "state": "not_applicable"
@@ -61602,7 +61602,7 @@
       "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-03T02:02:15+00:00",
+  "updated_utc": "2026-12-03T02:02:53+00:00",
   "round2": {
     "baseline_revision": "f8f8ea1c1a1ba59ed87d76928c127e06fc45ece8",
     "baseline_count": 136,
