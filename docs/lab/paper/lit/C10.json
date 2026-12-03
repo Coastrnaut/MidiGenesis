@@ -1205,7 +1205,7 @@
      "locator": "Abstract (p. 1); Sec 1 (p. 2); Sec 3 and Table 1; Sec 5 setup (direct-harm and data-stealing attacks); App. B and Table 6 (AgentDojo)",
      "finding": "On InjecAgent, adaptive white-box attacks bypassed all eight indirect-prompt-injection defenses tested (detectors, perplexity filtering, paraphrasing, prompting, fine-tuning), with attack success above 50%, including data-stealing attacks that extract user data and send it to the attacker through a tool; on 16 AgentDojo cases the adaptive attacks gained less (App. B, Table 6).",
      "entailment": "Shows that LLM agents keep exposing data-stealing (exfiltration) paths under eight model-level defenses once attacks adapt, the exposure premise of the reason; it does not test allowlists or data-flow policies, so it does not show that deterministic limits work.",
-     "context": "InjecAgent-based agents; adaptive attacks against eight defenses.",
+     "context": "Mechanism class: none (model-level defenses; exposure premise only). InjecAgent-based agents; adaptive attacks against eight defenses.",
      "limitations": "Tests model-level defenses only, not allowlists or information-flow control; supports only the exposure premise, not the blocking claim; adaptive attacks are white-box optimisations on two open 7-8B agents (Vicuna-7B, Llama3-8B); on 16 AgentDojo cases (Llama3-8B) they were less effective than on InjecAgent (App. B).",
      "directness": "direct",
      "counterevidence": "Does not test allowlists or data-flow policies (Sec 3).",
@@ -1652,7 +1652,7 @@
      "access": "full_text",
      "locator": "Abstract and Sec 1 (p. 1)",
      "finding": "From 240 synthetic multi-turn mental-health conversations, validated against real counseling transcripts, LLM inference recovered 33-41% of each 21-attribute user profile; 239 of 240 conversations exposed at least one sensitive attribute and 45.0% exposed all six.",
-     "entailment": "Illustrative only for C10-R4: a topic-selected synthetic mental-health sample exposes mental-health attributes by construction, so it cannot show how often real transcripts contain sensitive material; counted under C10-R2 instead.",
+     "entailment": "content: illustrative only for C10-R4: a topic-selected synthetic mental-health sample exposes mental-health attributes by construction, so it cannot show how often real transcripts contain sensitive material; counted under C10-R2 instead.",
      "context": "Profile-recovery framework with LLM inference over synthetic conversations sampled from a national health survey.",
      "limitations": "Synthetic conversations, health domain, preprint; musical prompts carry far less personal text.",
      "directness": "indirect",
@@ -2000,7 +2000,9 @@
   "2026-12-03 round-5 review (review-round5-C10.json) RP-077 C10-R4 redteam_response RT4-02.answer: replaced; previous wording: \"Whether people turn it on is not measured.\"",
   "2026-12-03 round-5 review (review-round5-C10.json) RP-077 C10-R4 redteam_response RT4-04.answer: replaced; previous wording: \"awaiting re-review\"",
   "2026-12-03 round-5 review (review-round5-C10.json) RP-077 C10-R4 redteam_response RT4-05.answer: replaced; previous wording: \"awaiting re-review\"",
-  "2026-12-03 round-5 review (review-round5-C10.json) RP-077 C10-R4 redteam_response RT4-06.answer: replaced; previous wording: \"awaiting re-review\""
+  "2026-12-03 round-5 review (review-round5-C10.json) RP-077 C10-R4 redteam_response RT4-06.answer: replaced; previous wording: \"awaiting re-review\"",
+  "2026-12-03 checklist review (RP-127) C10-R3 links[doi:10.18653/v1/2025.findings-naacl.395] (Zhan et al.).context: \"Mechanism class:\" tag added in the RP-076 FR-013 form; the work tests eight model-level defenses, none of the three classes, so it is tagged none and counts for the exposure premise only; verdict, access, source_url, cache_sha256 and directness unchanged. Previous wording: \"InjecAgent-based agents; adaptive attacks against eight defenses.\"",
+  "2026-12-03 checklist review (RP-127) C10-R4 links[arxiv:2610.41045].entailment: \"content\" clause tag added (RP-077 FR-013 clause-tag rule); verdict, access, source_url, cache_sha256 and directness unchanged. Previous wording: \"Illustrative only for C10-R4: a topic-selected synthetic mental-health sample exposes mental-health attributes by construction, so it cannot show how often real transcripts contain sensitive material; counted under C10-R2 instead.\""
  ],
  "redteam_response": {
   "source": "lit/redteam-C10.json (RP-147), claim level",

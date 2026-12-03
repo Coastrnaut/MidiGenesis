@@ -59,7 +59,7 @@ Reciprocated edges (both nodes state them):
 | C01 → C15 | C01 supports C15 (motif plans); C15 depends on C01 |
 | C01 → C16 | C01 supports C16 (timing parameters); C16 depends on C01 |
 | C01 → C17 | C01 supports C17 (section plans); C17 depends on C01 |
-| C01 → C18 | C01 supports C18 (album plan); C18 depends on C01 (marked proposed in C18) |
+| C01 → C18 | C01 supports C18 (album plan); C18 depends on C01 |
 | C02 → C15 | C02 supports C15 (R2, motif recurrence); C15 supported by C02 |
 | C02 → C17 | C02 supports C17 (R1, R3); C17 supported by C02 |
 | C03 → C15, C16, C17, C18 | C03 supports; each depends on or is supported by C03 |
@@ -73,8 +73,8 @@ Reciprocated edges (both nodes state them):
 | C09 → C12 | C09 supports C12 (spend records); C12 depends on C09 |
 | C09 → C19 | C09 supports C19 (in-workspace audit trail only); C19 depends on C09 |
 | C09 → C20 | C09 supports C20 for auditability only; C20 supported by C09 for auditability only |
-| C10 → C04, C05, C06 | C10 qualifies (consent); each qualified by C10 (C10 still marks it flagged) |
-| C10 → C09 | C09 qualified by C10 (opt-in transcripts); C10 states "C09 (flagged)" without a label |
+| C10 → C04, C05, C06 | C10 qualifies (consent); each qualified by C10 |
+| C10 → C09 | C10 qualifies C09 (opt-in transcripts limit what versioned storage keeps); C09 does not yet name the edge (C10 marks it flagged) |
 | C10 → C11 | C10 qualifies C11 (consent, same payload) |
 | C10 → C12 | C10 qualifies C12 (consent) |
 | C11 → C12 | C11 supports C12 (shared caps); C12 depends on C11 |
@@ -96,7 +96,7 @@ Non-inferential links (stated by both nodes; carry no argument):
 | C07 - C09 | shared premises (Gray, Haerder-Reuter, Pillai; counted once) |
 | C07, C08, C09, C20 | P4 siblings (C07, C08, C20 list all three others; C09 states C07 and C20) |
 | C13 - C19 | P5 siblings; C19 relates to C13 |
-| C14 - C20 | relate (C20: X7 negative delimits only what it could detect; C20 still marks it flagged) |
+| C14 - C20 | relate (C20: X7 negative delimits only what it could detect) |
 | C16 - C17 | relate (C17 states it; C16 reciprocates) |
 | C16 - C18 | siblings |
 | C18 - C19 | relate (proposed in both) |
@@ -106,16 +106,20 @@ Not reciprocated (stated by one node only; not used in the argument until the ot
 
 | Stated by | Edge | Missing from | Resolution proposed |
 |---|---|---|---|
-| C02 | relates to C01 (plan holds hierarchy; evidence independent) | C01 | C01 dropped it as non-inferential (same pillar, independent evidence); C02 should drop it |
+| C10 | qualifies C09 (opt-in transcripts limit what versioned storage keeps) | C09 | C09 to state "qualified by C10" or C10 to drop it |
+| C20 | depends on C01 (C01's repeatability and X1 moved to C20) | C01 Edges field (C01 names C20 only in Experiments and its displaced-reasons proposal) | C01 to state "supports C20" or the edge stays a displaced reason |
+
+C02's "relates to C01" was dropped from C02 (2026-12-03), matching C01.
 
 Dropped in the reconciliation: C01 → C06 (non-inferential; C06 never stated it), C01 - C02 (non-inferential, see
 above), C16's "C15 sibling" (pillar co-membership, held in the pillar table). Label repairs (RP-002 T043): C05 now reads
 "qualified by C13" and C13 "supports C14", matching the other side. The "relates to", "sibling" and "P# with" links stay
-in the non-inferential table and carry no argument. Left to their nodes: C10 should label its C09 edge "qualifies C09"
-and unflag C04-C06; C18 and C20 can drop "proposed"/"flagged" on edges now stated by both.
+in the non-inferential table and carry no argument. Node label fixes applied 2026-12-03: C10 labels its C09 edge "qualifies C09" and
+marks C04-C06 reciprocated; C18 drops "proposed" on C01; C20 marks C14 reciprocated and reads "depends on C01" instead
+of "takes over". No label fixes are left.
 
-Displaced reasons and negatives are not edges: C01's old R3 and X1 moved to C20 and its old R4 to C07 (C20 "takes
-over", C07's old "R4 from C01" removed from its Edges); C08 "no C05 edge"; C11 "C04, C13 edges dropped"; C15 "no C14
+Displaced reasons and negatives are not edges: C01's old R3 and X1 moved to C20 and its old R4 to C07 (C20 "depends on
+C01", C07's old "R4 from C01" removed from its Edges); C08 "no C05 edge"; C11 "C04, C13 edges dropped"; C15 "no C14
 edge" removed (X7 is named in its Experiments).
 
 ## Claim nodes
@@ -133,7 +137,7 @@ Check line.
 | Node | Task | Claim (current scope, short) | Status |
 |---|---|---|---|
 | C01 | RP-118 | A typed plan realised deterministically should meet explicit constraints better than direct note writing, mainly on validity and bar bookkeeping; untested compiler, two preprints | lead adversarial check pending |
-| C02 | RP-119 | Explicit structure in trained generators is associated with better measured structure, in few unreplicated studies | red team and round-4 review applied; lead check pending |
+| C02 | RP-119 | Explicit structure in trained generators is associated with better measured structure, in few unreplicated studies | red team answered; lead check completed (review rounds 3-5, latest review-round5-C02) |
 | C03 | RP-120 | Training-free procedural generators can realise an LLM's plan; complementarity unmeasured | see node |
 | C04 | RP-121 | Roles, plans, checks and scopes structure a task in one agent or several; separate agents gained only conditionally | lead check pending |
 | C05 | RP-122 | Fact-returning tools and validators are associated with fewer hallucinated facts in text and code agents; musical diagnoses untested | round-5 review applied |

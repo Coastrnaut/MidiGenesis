@@ -102,3 +102,11 @@ adversarial check"; the lead merges the node into argument-map.md.
 - [X] T029 Correct lit/C19.json gaps (screenOriginality analysis.cpp:622-642; append the reference-normalised 0.35 default threshold; restate the T019 sentence) and, optional issue 5, revised_claim "export bundle's reproducibility manifest and AI session audit", with wording_log entries, per review-round5-C19 issues 3-5 (partial)
 - [X] T030 Apply the optional node qualifier (flags a track's top line sharing 35% of a reference's 6-grams, missing re-rhythmed, inner-voice or short copies) word-neutrally (offsets: "in-sample", "the screen"), keep the node at <= 275 words by the quickstart Step 2 command, and append a review-round5 section to trace.md, per review-round5-C19 node_review issue 6 (partial)
 - [X] T031 Add claim-level review_response items with answer_type for review-round5-C19 (issues 4, 6, claims summary) and run python -I scripts/quality_gate.py scan (T10 clean) and the integrate.py count check (R1 3/0, R2 2/2, R3 4/1, R4 7/4), per review-round5-C19 claims (missing)
+
+## Phase 12: Checklist-review node fixes (2026-12-03)
+
+**Goal**: the node meets its own feature spec after the checklist pass. **Independent test**: the six fields are <= 275 words by the stated count and every changed statement traces to a counted link, register entry or experiments.md.
+
+- [X] T032 Node docs/lab/paper/argument-nodes/C19.md: Experiments say no experiment measures screening error and that RQ19 is deferred (experiments.md §1 Blocked arms); six fields <= 275 words (whitespace tokens of the six bulleted fields with bold labels; heading, open items, Sources and Check excluded) — done: Experiments begin "no experiment measures screening error (RQ19 deferred)"; 272 words
+- [X] T033 trace.md: row 17 matches the restored sentence; append a checklist-review section with the word count — done: row 17 updated and section C1-C2 appended
+- [X] T034 Run `python -I scripts/quality_gate.py scan` (T10 clean) — done: quality_gate scan 0 wording hits
