@@ -1,0 +1,375 @@
+{
+ "claim": "C04",
+ "claim_text": "Specialized agents may improve multitrack coordination under matched inference budgets.",
+ "revised_claim": "Specialized role prompts can improve task decomposition and coverage of subproblems, but published gains for multi-agent LLM systems (including music systems) are mostly obtained at higher inference budgets; under matched budgets single strong agents often match them. Role specialization for multitrack coordination is therefore a hypothesis to test with budget-matched single-agent baselines, not an expected benefit.",
+ "reasons": [
+  {
+   "id": "C04-R1",
+   "text": "Because roles partition musical subproblems.",
+   "revised_text": "Because role prompts partition a task into subproblems that a single undifferentiated prompt handles less completely (evidence from code and symbolic-music agents, not budget-matched).",
+   "status": "narrowed",
+   "links": [
+    {
+     "work_key": "arxiv:2404.18081",
+     "title": "ComposerX: Multi-Agent Symbolic Music Composition with LLMs",
+     "authors": "Qixin Deng; Qikai Yang; Ruibin Yuan; Yipeng Huang; Yi Wang; Xubo Liu; Zeyue Tian; Jiahao Pan; Ge Zhang; Hanfeng Lin; Yizhi Li; Yinghao Ma; Jie Fu; Chenghua Lin; Emmanouil Benetos; Wenwu Wang; Guangyu Xia; Wei Xue; Yike Guo",
+     "year": 2024,
+     "venue": "arXiv preprint",
+     "doi": "",
+     "arxiv": "2404.18081",
+     "openalex": "W4396819664",
+     "url": "https://arxiv.org/abs/2404.18081",
+     "version": "preprint",
+     "access": "full_text",
+     "locator": "Sec 2.3.1 (role assignment), Sec 3.3, Fig. 4, Table 6",
+     "finding": "ComposerX assigns leader, melody, harmony, instrument, reviewer and arrangement roles to GPT-4-Turbo agents; listeners preferred the multi-agent output over four single-agent prompting baselines in 57-77% of pairs, and its ABC outputs were about three times longer.",
+     "entailment": "Shows that partitioning symbolic composition into instrument/function roles changed output relative to single-agent prompting in the closest domain to MidiGenesis.",
+     "context": "Text-to-ABC symbolic music, GPT-4-Turbo via AutoGen group chat, listening-test preferences.",
+     "limitations": "Preference judgements are human listening tests (not usable as MidiGenesis evidence); no inference-budget matching (the multi-agent system makes many more calls, about 26k tokens per song, Sec 1); ABC not MIDI; preprint (ISMIR publication not verified here).",
+     "directness": "direct",
+     "counterevidence": "Single-agent baselines were not given matched token budgets.",
+     "cache_sha256": "2d03b3ea2bc44d43915c512b174a131b59dbfd6de9b8178128b76a6a25311e2a"
+    },
+    {
+     "work_key": "doi:10.18653/v1/2024.acl-long.810",
+     "title": "ChatDev: Communicative Agents for Software Development",
+     "authors": "Chen Qian; Wei Liu; Hongzhang Liu; Nuo Chen; Yufan Dang; Jiahao Li; Cheng Yang; Weize Chen; Yusheng Su; Xin Cong; Juyuan Xu; Dahai Li; Zhiyuan Liu; Maosong Sun",
+     "year": 2024,
+     "venue": "Proceedings of the 62nd Annual Meeting of the ACL (Volume 1: Long Papers), pp. 15174-15186",
+     "doi": "10.18653/v1/2024.acl-long.810",
+     "arxiv": "2307.07924",
+     "openalex": "",
+     "url": "https://aclanthology.org/2024.acl-long.810",
+     "version": "published",
+     "access": "full_text",
+     "locator": "Sec 4.2, Table 4 (row Roles) vs Table 1",
+     "finding": "Removing role assignments from all ChatDev agent system prompts produced the largest ablation drop (quality 0.2212 vs 0.3953 for full ChatDev); dialogue analysis attributes this to roles eliciting role-specific behaviour such as bug-focused review.",
+     "entailment": "Isolates role specialization (same agents and chat chain, roles removed) as a contributor to output quality.",
+     "context": "Repository-level software generation from natural-language requirements, ChatGPT-3.5 agents, automatic metrics.",
+     "limitations": "Not symbolic music; transfer to MIDI multitrack planning is by analogy only. Table 3 shows multi-agent runs consume more tokens and time than the single-agent baseline, so the multi- vs single-agent comparison is not budget-matched.",
+     "directness": "indirect",
+     "counterevidence": "Sec 6 notes multi-agent runs need more tokens and time than single-agent approaches.",
+     "cache_sha256": "1cffa12eae0586ec7074fc660a90b4fe90e406e9c07f3a48819a899e4bf55fd1"
+    },
+    {
+     "work_key": "doi:10.1145/3672459",
+     "title": "Self-collaboration Code Generation via ChatGPT",
+     "authors": "Yihong Dong; Xue Jiang; Zhi Jin; Ge Li",
+     "year": 2024,
+     "venue": "ACM Transactions on Software Engineering and Methodology, pp. 1-38",
+     "doi": "10.1145/3672459",
+     "arxiv": "2304.07590",
+     "openalex": "W4399557965",
+     "url": "https://arxiv.org/abs/2304.07590",
+     "version": "published",
+     "access": "full_text",
+     "locator": "Sec 4.3 (RQ2), Table 4; Sec 4.6.2 cost",
+     "finding": "An analyst-coder-tester team of ChatGPT roles raised HumanEval pass@1 from 45.1 (coder only) to 63.5, and role-playing instructions outperformed the same phases run without role-playing.",
+     "entailment": "Role division with per-role instructions improved completion of a decomposed task over a single coder role.",
+     "context": "Function-level code generation (HumanEval, MBPP, APPS), ChatGPT.",
+     "limitations": "Not symbolic music; transfer to MIDI multitrack planning is by analogy only. Gains come with more model calls; cost is reported normalised but not matched.",
+     "directness": "indirect",
+     "counterevidence": "Adding a compiler role did not help further (Table 4).",
+     "cache_sha256": "7d137abfca03d2f0731891489ad93fad4ad4470cf3961b30206b76fb2d9f2ae2"
+    }
+   ],
+   "contrary": [
+    {
+     "work_key": "arxiv:2509.00132",
+     "title": "CoComposer: LLM Multi-agent Collaborative Music Composition",
+     "locator": "Sec 3, Table 2 (Experiment 2)",
+     "finding": "A single GPT-4o agent scored above ComposerX on all four automatic AudioBox-Aesthetics dimensions and was near CoComposer.",
+     "bearing": "In symbolic music, a well-prompted single agent can match multi-role systems; role partitioning per se is not shown to help."
+    },
+    {
+     "work_key": "arxiv:2604.02460",
+     "title": "Single-Agent LLMs Outperform Multi-Agent Systems on Multi-Hop Reasoning Under Equal Thinking Token Budgets",
+     "locator": "Sec 5.1, Table 1",
+     "finding": "Under matched thinking-token budgets single-agent systems matched or beat several multi-agent architectures across three model families on multi-hop QA.",
+     "bearing": "Directly contradicts an expected budget-matched benefit of decomposition into agents."
+    }
+   ],
+   "note": "Original reason assumes partitioning helps; literature supports that roles change and often improve outputs but almost never under matched budgets, so narrowed."
+  },
+  {
+   "id": "C04-R2",
+   "text": "Because shared plans coordinate track decisions.",
+   "revised_text": "Because an explicit upstream plan or specification (analyst/leader/architect output) passed to downstream roles improves downstream task completion; whether this coordinates parallel tracks is untested.",
+   "status": "narrowed",
+   "links": [
+    {
+     "work_key": "arxiv:2308.00352",
+     "title": "MetaGPT: Meta Programming for A Multi-Agent Collaborative Framework",
+     "authors": "Sirui Hong; Mingchen Zhuge; Jiaqi Chen; Xiawu Zheng; Yuheng Cheng; Ceyao Zhang; Jinlin Wang; Zili Wang; Steven Ka Shing Yau; Zijuan Lin; Liyang Zhou; Chenyu Ran; Lingfeng Xiao; Chenglin Wu; Jürgen Schmidhuber",
+     "year": 2024,
+     "venue": "ICLR 2024 (conference paper, per arXiv v7 header)",
+     "doi": "",
+     "arxiv": "2308.00352",
+     "openalex": "",
+     "url": "https://arxiv.org/abs/2308.00352",
+     "version": "published",
+     "access": "full_text",
+     "locator": "Sec 3.2 (structured communication, shared message pool), Sec 4.4, Table 3",
+     "finding": "MetaGPT agents publish schema-structured documents (requirements, system design) to a shared message pool that downstream roles subscribe to; adding product-manager, architect and project-manager roles to an engineer-only setup reduced human revision cost (10 to 2.5) and raised executability (1.0 to 4.0) on its ablation tasks.",
+     "entailment": "Roles that produce shared plan documents consumed by later roles were associated with better downstream code.",
+     "context": "Software development tasks (SoftwareDev), GPT-4 based agents.",
+     "limitations": "Not symbolic music; transfer to MIDI multitrack planning is by analogy only. Ablation covers two tasks only; expense rises with roles (Table 3), so not budget-matched; the shared pool itself is not ablated separately.",
+     "directness": "indirect",
+     "counterevidence": "In ChatDev's own evaluation (ACL 2024, Table 1) MetaGPT scored lower than ChatDev on all four metrics.",
+     "cache_sha256": "17582e47647fac8eaa3681feade41c8408310c4133acc5c6823565fbe880e1ac"
+    },
+    {
+     "work_key": "doi:10.1145/3672459",
+     "title": "Self-collaboration Code Generation via ChatGPT",
+     "authors": "Yihong Dong; Xue Jiang; Zhi Jin; Ge Li",
+     "year": 2024,
+     "venue": "ACM Transactions on Software Engineering and Methodology, pp. 1-38",
+     "doi": "10.1145/3672459",
+     "arxiv": "2304.07590",
+     "openalex": "W4399557965",
+     "url": "https://arxiv.org/abs/2304.07590",
+     "version": "published",
+     "access": "full_text",
+     "locator": "Table 4 (rows Coder vs + Analyst)",
+     "finding": "Adding an analyst role that decomposes requirements and writes a high-level plan before coding raised HumanEval pass@1 from 45.1 to 54.9.",
+     "entailment": "A plan produced by one role and consumed by another improved the downstream role's output.",
+     "context": "Function-level code generation, ChatGPT.",
+     "limitations": "Not symbolic music; transfer to MIDI multitrack planning is by analogy only. Single-output task, no parallel coordination among peers.",
+     "directness": "indirect",
+     "counterevidence": "none found",
+     "cache_sha256": "7d137abfca03d2f0731891489ad93fad4ad4470cf3961b30206b76fb2d9f2ae2"
+    },
+    {
+     "work_key": "arxiv:2402.17785",
+     "title": "ByteComposer: a Human-like Melody Composition Method based on Language Model Agent",
+     "authors": "Xia Liang; Xingjian Du; Jiaju Lin; Pei Zou; Yuan Wan; Bilei Zhu",
+     "year": 2024,
+     "venue": "arXiv preprint",
+     "doi": "",
+     "arxiv": "2402.17785",
+     "openalex": "W4392342200",
+     "url": "https://arxiv.org/abs/2402.17785",
+     "version": "preprint",
+     "access": "full_text",
+     "locator": "Sec 3 (four stages: conception analysis, draft composition, self-evaluation, aesthetic selection), Sec 5.2 Table 2, Sec 5.5 Table 5",
+     "finding": "ByteComposer first derives a set of musical attributes (conception) that seeds generators; its pipeline lowered time-signature error rate from 68.8% (GPT-4 direct ABC) to 1.8% and raised attribute accuracy from 56.3% to 81.3% on its toolbox metrics.",
+     "entailment": "An explicit attribute plan handed to a downstream generator improved adherence to the planned attributes in symbolic melody generation.",
+     "context": "Text-to-melody ABC generation, GPT-4 or fine-tuned Llama2 expert plus TunesFormer-Plus generator, music21-based checks.",
+     "limitations": "Melody only, no multitrack coordination; plan effect is confounded with swapping in a trained symbolic generator (Table 5 shows the largest jump from adding TunesFormer-Plus); expert ratings are human data; preprint.",
+     "directness": "indirect",
+     "counterevidence": "none found",
+     "cache_sha256": "d8934a1987d0494d8bc1475879eed87d64528727b771283a942675251c11587b"
+    }
+   ],
+   "contrary": [
+    {
+     "work_key": "arxiv:2503.13657",
+     "title": "Why Do Multi-Agent LLM Systems Fail?",
+     "locator": "Sec 4 FC2, Fig. 1",
+     "finding": "Inter-agent misalignment (resets, withheld information, ignored input, reasoning-action mismatch) accounted for 36.9% of annotated failures; authors argue communication protocols alone are often insufficient.",
+     "bearing": "Shared plans and messages do not by themselves secure coordination."
+    },
+    {
+     "work_key": "arxiv:2604.02460",
+     "title": "Single-Agent LLMs Outperform Multi-Agent Systems on Multi-Hop Reasoning Under Equal Thinking Token Budgets",
+     "locator": "Sec 1 and Sec 3",
+     "finding": "Authors argue and test that splitting reasoning across agents adds communication bottlenecks with information loss under fixed budgets.",
+     "bearing": "Passing plans between agents can lose information relative to one context."
+    }
+   ],
+   "note": "No study tested shared plans for coordinating concurrent parts (tracks); evidence is for sequential plan-to-implementation handoff."
+  },
+  {
+   "id": "C04-R3",
+   "text": "Because independent critics expose inconsistencies.",
+   "revised_text": "Because a separate critic or verifier that brings information or capability the generator lacks (a stronger model, other agents' answers, or tool feedback) can expose errors; same-model critics without such information often do not.",
+   "status": "narrowed",
+   "links": [
+    {
+     "work_key": "arxiv:2306.09896",
+     "title": "Is Self-Repair a Silver Bullet for Code Generation?",
+     "authors": "Theo X. Olausson; Jeevana Priya Inala; Chenglong Wang; Jianfeng Gao; Armando Solar-Lezama",
+     "year": 2024,
+     "venue": "ICLR 2024 (per arXiv comment)",
+     "doi": "",
+     "arxiv": "2306.09896",
+     "openalex": "",
+     "url": "https://arxiv.org/abs/2306.09896",
+     "version": "published",
+     "access": "full_text",
+     "locator": "Sec 4.2, Fig. 5; Sec 1 contributions",
+     "finding": "Replacing a model's own repair feedback with feedback from a stronger separate model made repair beat both the i.i.d. sampling baseline and self-repair at all budgets; human feedback raised repaired-program pass rate from 33.3% to 52.6%.",
+     "entailment": "An independent, more capable critic exposed errors the generator could not find itself.",
+     "context": "Python program synthesis (APPS, HumanEval) with GPT-3.5, GPT-4, Code Llama.",
+     "limitations": "Not symbolic music; transfer to MIDI multitrack planning is by analogy only.",
+     "directness": "direct",
+     "counterevidence": "Self-repair with the same model was often no better than resampling at equal budget (Sec 4.1).",
+     "cache_sha256": "bbf89da95d94dd6ad9f1de2e05a48e0579d1b9f60042083c1949561485b71c7f"
+    },
+    {
+     "work_key": "arxiv:2305.14325",
+     "title": "Improving Factuality and Reasoning in Language Models through Multiagent Debate",
+     "authors": "Yilun Du; Shuang Li; Antonio Torralba; Joshua B. Tenenbaum; Igor Mordatch",
+     "year": 2024,
+     "venue": "ICML 2024 (per OpenAlex locations)",
+     "doi": "",
+     "arxiv": "2305.14325",
+     "openalex": "W4378509427",
+     "url": "https://arxiv.org/abs/2305.14325",
+     "version": "published",
+     "access": "full_text",
+     "locator": "Sec 3.1, Table 1; Sec 3.3, Fig. 10",
+     "finding": "Three ChatGPT agents debating for two rounds raised arithmetic accuracy from 67.0% (single agent) and 72.1% (single-agent reflection) to 81.8%; more agents and rounds gave further gains.",
+     "entailment": "Cross-examination by other agents corrected errors that single-agent reflection did not.",
+     "context": "Arithmetic, GSM8K, chess move prediction, biographies; ChatGPT.",
+     "limitations": "Not symbolic music; transfer to MIDI multitrack planning is by analogy only. Debate uses several times more calls than the single-agent baseline.",
+     "directness": "indirect",
+     "counterevidence": "Huang et al. (ICLR 2024, Sec 4) show debate underperforms self-consistency at an equal number of responses.",
+     "cache_sha256": "b302ff15202dc3cda03f40ea1ac92b29e1519978540b345af92991f6d3e619b4"
+    },
+    {
+     "work_key": "doi:10.18653/v1/2024.acl-long.810",
+     "title": "ChatDev: Communicative Agents for Software Development",
+     "authors": "Chen Qian; Wei Liu; Hongzhang Liu; Nuo Chen; Yufan Dang; Jiahao Li; Cheng Yang; Weize Chen; Yusheng Su; Xin Cong; Juyuan Xu; Dahai Li; Zhiyuan Liu; Maosong Sun",
+     "year": 2024,
+     "venue": "Proceedings of the 62nd Annual Meeting of the ACL (Volume 1: Long Papers), pp. 15174-15186",
+     "doi": "10.18653/v1/2024.acl-long.810",
+     "arxiv": "2307.07924",
+     "openalex": "",
+     "url": "https://aclanthology.org/2024.acl-long.810",
+     "version": "published",
+     "access": "full_text",
+     "locator": "Sec 4.2 (role ablation discussion)",
+     "finding": "Dialogue analysis found that a reviewer assigned a careful bug-detection role surfaced more vulnerabilities, whereas without roles feedback stayed high-level and led to limited changes.",
+     "entailment": "Supports that a dedicated critic role surfaces concrete inconsistencies.",
+     "context": "Software generation, ChatGPT-3.5.",
+     "limitations": "Not symbolic music; transfer to MIDI multitrack planning is by analogy only. Qualitative dialogue analysis without counts.",
+     "directness": "indirect",
+     "counterevidence": "none found",
+     "cache_sha256": "1cffa12eae0586ec7074fc660a90b4fe90e406e9c07f3a48819a899e4bf55fd1"
+    }
+   ],
+   "contrary": [
+    {
+     "work_key": "arxiv:2310.01798",
+     "title": "Large Language Models Cannot Self-Correct Reasoning Yet",
+     "locator": "Sec 4, Table 7",
+     "finding": "Multi-agent debate was only slightly better than self-consistency with the same number of agents and significantly worse than self-consistency with an equal number of responses.",
+     "bearing": "Apparent critic benefits can be explained by extra samples and voting."
+    },
+    {
+     "work_key": "arxiv:2311.17371",
+     "title": "Should we be going MAD? A Look at Multi-Agent Debate Strategies for LLMs",
+     "locator": "Abstract, Sec 3, Fig. 1-2",
+     "finding": "Multi-agent debate protocols did not reliably beat self-consistency or ensembling across seven QA datasets and were sensitive to hyperparameters such as agreement level.",
+     "bearing": "Critic/debate gains are fragile."
+    },
+    {
+     "work_key": "doi:10.18653/v1/2024.acl-long.331",
+     "title": "Rethinking the Bounds of LLM Reasoning: Are Multi-Agent Discussions the Key?",
+     "locator": "Sec 5-6, Tables 1-3",
+     "finding": "A single agent with strong prompts (demonstrations) reached about the same performance as the best multi-agent discussion; discussion helped mainly without demonstrations.",
+     "bearing": "Critique by other agents is substitutable by better single-agent prompting."
+    }
+   ],
+   "note": "Narrowed to critics with independent information or capability; identical-model critics are weakly supported."
+  },
+  {
+   "id": "C04-R4",
+   "text": "Because explicit scheduling reveals conflicts.",
+   "revised_text": "Because explicit staged workflows (ordered phases with named roles) make failures observable and attributable to a stage or role, although automated attribution remains unreliable.",
+   "status": "replaced",
+   "links": [
+    {
+     "work_key": "arxiv:2503.13657",
+     "title": "Why Do Multi-Agent LLM Systems Fail?",
+     "authors": "Mert Cemri; Melissa Z. Pan; Shuyi Yang; Lakshya A. Agrawal; Bhavya Chopra; Rishabh Tiwari; Kurt Keutzer; Aditya Parameswaran; Dan Klein; Kannan Ramchandran; Matei Zaharia; Joseph E. Gonzalez; Ion Stoica",
+     "year": 2025,
+     "venue": "NeurIPS 2025 Datasets and Benchmarks Track (per arXiv v3 PDF footer)",
+     "doi": "",
+     "arxiv": "2503.13657",
+     "openalex": "",
+     "url": "https://arxiv.org/abs/2503.13657",
+     "version": "published",
+     "access": "full_text",
+     "locator": "Sec 3.2-3.3, Sec 4, Fig. 1; Sec 5.2",
+     "finding": "Failures in 1600+ traces from 7 multi-agent frameworks were mapped to 14 modes across pre-execution, execution and post-execution stages with high inter-annotator agreement (kappa 0.88); the authors use the breakdown to localize which failure modes an intervention fixed.",
+     "entailment": "Shows that structured multi-agent executions can be decomposed into stage- and role-specific failure categories.",
+     "context": "Coding, math and general agent tasks across GPT-4, Claude 3, Qwen2.5, CodeLlama backends.",
+     "limitations": "Not symbolic music; transfer to MIDI multitrack planning is by analogy only. Taxonomy-based, not a scheduling intervention.",
+     "directness": "indirect",
+     "counterevidence": "none found",
+     "cache_sha256": "1b9e317a2a421e60ca2b2eda4a30844557a01e63286a790890c0ecef32d25460"
+    },
+    {
+     "work_key": "doi:10.18653/v1/2024.acl-long.810",
+     "title": "ChatDev: Communicative Agents for Software Development",
+     "authors": "Chen Qian; Wei Liu; Hongzhang Liu; Nuo Chen; Yufan Dang; Jiahao Li; Cheng Yang; Weize Chen; Yusheng Su; Xin Cong; Juyuan Xu; Dahai Li; Zhiyuan Liu; Maosong Sun",
+     "year": 2024,
+     "venue": "Proceedings of the 62nd Annual Meeting of the ACL (Volume 1: Long Papers), pp. 15174-15186",
+     "doi": "10.18653/v1/2024.acl-long.810",
+     "arxiv": "2307.07924",
+     "openalex": "",
+     "url": "https://aclanthology.org/2024.acl-long.810",
+     "version": "published",
+     "access": "full_text",
+     "locator": "Sec 4.2, Table 4 and Fig. 4 (phase-halting ablation)",
+     "finding": "Halting the chat chain after each phase showed which phase drove each metric (code-complete phase for completeness, testing for executability).",
+     "entailment": "An explicit phase schedule allows the contribution and failure of each phase to be measured.",
+     "context": "Software generation, ChatGPT-3.5.",
+     "limitations": "Not symbolic music; transfer to MIDI multitrack planning is by analogy only.",
+     "directness": "indirect",
+     "counterevidence": "none found",
+     "cache_sha256": "1cffa12eae0586ec7074fc660a90b4fe90e406e9c07f3a48819a899e4bf55fd1"
+    },
+    {
+     "work_key": "arxiv:2505.00212",
+     "title": "Which Agent Causes Task Failures and When? On Automated Failure Attribution of LLM Multi-Agent Systems",
+     "authors": "Shaokun Zhang; Ming Yin; Jieyu Zhang; Jiale Liu; Zhiguang Han; Jingyang Zhang; Beibin Li; Chi Wang; Huazheng Wang; Yiran Chen; Qingyun Wu",
+     "year": 2025,
+     "venue": "Proceedings of the 42nd ICML (per arXiv camera-ready PDF)",
+     "doi": "",
+     "arxiv": "2505.00212",
+     "openalex": "",
+     "url": "https://arxiv.org/abs/2505.00212",
+     "version": "published",
+     "access": "full_text",
+     "locator": "Abstract; Sec 4, Table 1",
+     "finding": "On 127 multi-agent systems' failure logs, the best automated method identified the responsible agent 53.5% of the time but the decisive step only 14.2%, and manual attribution was labour-intensive.",
+     "entailment": "Logs of explicit agent turns make attribution possible in principle but show it is hard; supports only the narrowed reason.",
+     "context": "Who&When dataset (CaptainAgent-generated systems and Magentic-One logs), GPT-4o and reasoning models as judges.",
+     "limitations": "Not symbolic music; transfer to MIDI multitrack planning is by analogy only.",
+     "directness": "indirect",
+     "counterevidence": "Low step-level accuracy shows workflow structure alone does not reveal the conflict.",
+     "cache_sha256": "1d8b788987d06a6337fd923995e3e8c0514cc0a3cb5e758cf9510f4d7cc9032c"
+    }
+   ],
+   "contrary": [
+    {
+     "work_key": "arxiv:2505.00212",
+     "title": "Which Agent Causes Task Failures and When? On Automated Failure Attribution of LLM Multi-Agent Systems",
+     "locator": "Table 1",
+     "finding": "Step-level attribution accuracy was 14.2% at best, with some methods below random.",
+     "bearing": "Explicit schedules do not by themselves reveal where conflicts arise."
+    }
+   ],
+   "note": "No study found that tests explicit scheduling as a conflict detector between concurrent agents; original reason replaced by observability/attribution of staged workflows."
+  }
+ ],
+ "counterargument": "Reported multi-agent gains are largely explained by extra inference (more calls, samples and votes) and better prompting rather than by role specialization; at matched budgets single strong agents match or beat multi-agent systems (Tran and Kiela 2026; Wang et al. ACL 2024; Huang et al. ICLR 2024 Sec 4; Li et al. TMLR 2024 show accuracy scales with sampled agents alone), and in symbolic music a single GPT-4o agent matched ComposerX/CoComposer on automatic scores (CoComposer Table 2).",
+ "closest_work": [
+  {
+   "work_key": "arxiv:2404.18081",
+   "how_it_compares": "Multi-agent GPT-4 roles writing ABC notation directly; MidiGenesis roles plan in MGL while deterministic engines write notes, and MidiGenesis seeks budget-matched comparisons ComposerX did not run."
+  },
+  {
+   "work_key": "arxiv:2509.00132",
+   "how_it_compares": "Five-role ABC composer compared with a single agent and across three LLM providers using an automatic audio aesthetics predictor; closest published single-vs-multi-agent music comparison, and it found little advantage."
+  },
+  {
+   "work_key": "arxiv:2402.17785",
+   "how_it_compares": "Staged LLM expert plus trained symbolic generator and tool-based checks for melody; resembles plan-then-generate, but melody only and generator is a neural model rather than deterministic engines."
+  }
+ ],
+ "gaps": "No budget-matched study of role specialization for multitrack symbolic music; music studies rely on human listening tests or audio aesthetics predictors; no evidence on scheduling as conflict detection; ComposerX ISMIR publication not verified (arXiv used). One candidate (arXiv:2609.04217) excluded for an identity anomaly."
+}
