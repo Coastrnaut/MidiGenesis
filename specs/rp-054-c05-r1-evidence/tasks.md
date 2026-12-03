@@ -74,3 +74,12 @@ T005 (CSyMR locator)       ||  T009 (ToolBeHonest locator)
 ## Implementation Strategy
 
 MVP = US1 (verified CSyMR merge). Then US2 (contrary + note). US3 only on CSyMR failure.
+
+## Phase 7: Convergence
+
+- [X] T015 Correct the CSyMR entry in reasons[0].links of docs/lab/paper/lit/C05.json from the raw (non-layout) Table 1 extraction: tool agent 66.67, vanilla ReAct 61.11, CoT-FS 61.90; better in Editing (73.08 vs 50.00), worse in Genre (35.71 vs 64.29), Structural-Textural (52.17 vs 56.52) and the Exam subset (53.66 vs 56.10 GPT-FS); accuracy not hallucination; verdict partial, not countable (review-round3-C05) per FR-002 (contradicts)
+- [X] T016 Rewrite reasons[0].argument_note in docs/lab/paper/lit/C05.json with CSyMR as context only (corrected numbers, 126 items, one model, no test) and ToolBeHonest as tool-specific hallucinations on built-to-fail tasks per FR-006 (partial)
+- [X] T017 Reword the ToolBeHonest entailment/bearing in reasons[0].contrary of docs/lab/paper/lit/C05.json: diagnostic scores on deliberately unsolvable or tool-missing tasks, no tool-free baseline; "the 2024 open-weight models scored far lower" (drop "smaller") per FR-002 (partial)
+- [X] T018 Apply the reviewer's wording as the lead directs: reasons[0].revised_text ending "(shown for search, calculators and interpreters; for scores, only one small multiple-choice QA benchmark, where music21 operators raised accuracy without measuring hallucination)" and the reviewer's revised_claim tail in docs/lab/paper/lit/C05.json; log both and the rejected RP-054 proposal in wording_log per FR-011 (contradicts)
+- [X] T019 Log at least one music tool-grounding query for C05-R1 (OpenAlex) in docs/lab/paper/lit/search-log-C05.jsonl tagged RP-054 per FR-007 (missing)
+- [X] T020 Re-run the quickstart checks (verify.py C05-R1) and record in SCRATCH/verify-r1.md per SC-004 (partial)

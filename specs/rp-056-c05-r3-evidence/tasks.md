@@ -73,4 +73,14 @@ MVP = US1 + US2 (both P1). US3 trail last.
 
 ## Phase 7: Convergence
 
-- [ ] T016 Lead: reconcile FR-005/FR-007/SC-002 (umbrella music directness, mandatory `no_direct_search`) with the 2026-12-03 decision (review labels kept; SWE-agent and Self-Debug direct; music-domain trail of 6 queries logged in lit/search-log-C05.jsonl tagged RP-056); if a field is still wanted, add a one-line `no_direct_search` to reasons[2] of docs/lab/paper/lit/C05.json per FR-007 (contradicts)
+- [X] T016 Lead: reconcile FR-005/FR-007/SC-002 (umbrella music directness, mandatory `no_direct_search`) with the 2026-12-03 decision (review labels kept; SWE-agent and Self-Debug direct; music-domain trail of 6 queries logged in lit/search-log-C05.jsonl tagged RP-056); if a field is still wanted, add a one-line `no_direct_search` to reasons[2] of docs/lab/paper/lit/C05.json per FR-007 (contradicts) — closed by T022 (review-round3-C05: no field needed, trail adequate)
+
+## Phase 8: Convergence
+
+- [X] T017 Screen StruSpec (doi:10.31224/7995, docs/pdf/ding2026-engrxiv-struspec.pdf) at full text: identity via Crossref/OpenAlex, sha256, read Abstract, Sec 6.1, Sec 6.2 and Sec 9; if it bears on "validation rejects invalid proposals", merge it into reasons[2].links of docs/lab/paper/lit/C05.json (new, unreviewed: `revision: 4`, `merged_from: "rp-056-gap-search"`, `music_domain: true`) and update its screening row in docs/lab/paper/lit/screening-C05.csv per FR-012 (missing) — merged (revision 4, direct, music_domain)
+- [X] T018 Correct the Ferdowsi entry in reasons[2].links of docs/lab/paper/lit/C05.json: both groups could run code; the manipulated factor is continuous display of runtime values; human validators; p = .206; partial, context only (not counted) per FR-002 (contradicts)
+- [X] T019 Reword the tau-bench entry in reasons[2].contrary of docs/lab/paper/lit/C05.json: only some policy rules are API checks, so actions passing the available checks can still be wrong (gpt-4o FC pass^1 61.2% retail, 35.2% airline; pass^8 about 25% retail) per FR-002 (contradicts)
+- [X] T020 Add N = 9 practitioners (tweet NER pipeline, subjective criteria) to the EvalGen entry in reasons[2].contrary of docs/lab/paper/lit/C05.json per FR-002 (partial)
+- [X] T021 Rewrite reasons[2].argument_note in docs/lab/paper/lit/C05.json: counted SWE-agent, Self-Debug, Kamoi; StruSpec (if merged, unreviewed) as the one music validation study; Ferdowsi as context; EvalGen strongest contrary; tau-bench as scope limit per FR-006/FR-011 (partial)
+- [X] T022 Close T016: review-round3-C05 rules no `no_direct_search` field is needed for C05-R3 and the trail is adequate per FR-007 (partial)
+- [X] T023 Re-run verify.py C05-R3 and record in SCRATCH/verify-r3.md per SC-004 (partial)
