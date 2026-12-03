@@ -14,6 +14,13 @@
 namespace mg::analysis {
 
 inline constexpr const char* kRankingSchemaVersion = "mg.ranking.v1";
+// The rank order, also emitted as "order" by rankingJson. Fronts come first (a dominated candidate never ranks above
+// one that dominates it). Inside a front the weighted preference score decides first (candidates with no known
+// weighted objective last); crowding distance (descending, boundary members infinite) only breaks exact score ties,
+// then the id. Crowding therefore does not retain diversity by itself: diversity is kept by the separate archive,
+// which walks this order and accepts a candidate only when its RMS distance to every archived one is >=
+// archiveMinDistance; the archive never reorders `ranked`.
+inline constexpr const char* kRankingOrder = "front asc, preference_score desc (none last), crowding desc, id asc";
 
 enum class ObjectiveSense { More, Less, Target };
 std::string senseName(ObjectiveSense s);  // "more", "less", "target"
@@ -70,6 +77,7 @@ std::optional<double> objectiveValue(const Objective& o, const MetricValue* v);
 // a dominates b: a >= b on every objective and a > b on at least one (unknowns per policy).
 bool objectiveDominates(const std::vector<std::optional<double>>& a, const std::vector<std::optional<double>>& b, UnknownPolicy p);
 
+// Ranks in kRankingOrder (score first inside a front, crowding as tie-break) and fills the diversity archive.
 // Errors: ranking.no_objectives, ranking.unknown_metric, ranking.bad_options.
 Result<RankingResult> rankCandidates(const std::vector<RankCandidate>& candidates, const RankingOptions& o);
 
