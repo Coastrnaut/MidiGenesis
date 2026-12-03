@@ -37,6 +37,13 @@ target_link_libraries(mgl_directives_check PRIVATE mg_core)
 mg_apply_flags(mgl_directives_check)
 add_test(NAME core.mgl_directives COMMAND mg_core_tests mgl_directives_check "${MG_FIXTURE_DIR}")
 set_tests_properties(core.mgl_directives PROPERTIES PASS_REGULAR_EXPRESSION "mgl_directives_check: OK")
+# MG-637 follow-up (research mismatch item 14): section TENSION and harmony CADENCE realized in ENGINE notes (exact
+# oracle, measured tonal tension proxy over fixed seeds, cadence arrival/approach/bass root, remaining no-effect cases).
+mg_test_program(mg_core_tests mgl_tension_cadence_check core_standalone/mgl_tension_cadence_check.cpp)
+target_link_libraries(mgl_tension_cadence_check PRIVATE mg_core)
+mg_apply_flags(mgl_tension_cadence_check)
+add_test(NAME core.mgl_tension_cadence COMMAND mg_core_tests mgl_tension_cadence_check)
+set_tests_properties(core.mgl_tension_cadence PROPERTIES PASS_REGULAR_EXPRESSION "mgl_tension_cadence_check: OK")
 
 # MG-621: chord-aware melody engines (chord_snap, contour span, 3/4 cadence fold, DENSITY sustain mode and strong-beat
 # warning, fractional integer parameter refusal); Qt-free, every preset including the core-only one.

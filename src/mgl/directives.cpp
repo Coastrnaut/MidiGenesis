@@ -181,6 +181,10 @@ std::vector<ThemeItem> developStatement(const std::vector<ThemeItem>& items, std
     return out;
 }
 
+void applyTension(std::vector<Note>&, double, TrackRole, const std::vector<ChordEvent>&, const KeySignature&, int, int, RandomStream) {}
+std::vector<CadencePoint> cadencePoints(const Document&, const std::vector<ChordSpan>&) { return {}; }
+void applyCadence(std::vector<Note>&, const CadencePoint&, TrackRole, int, int) {}
+
 std::vector<Diagnostic> directiveNoEffectDiagnostics(const Document& doc, const Arrangement& a, const MotifResolution& motifs, const MusicalTimeline& tl) {
     std::vector<Diagnostic> ds;
     // ENERGY a TO a
