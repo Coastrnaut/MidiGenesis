@@ -45,6 +45,12 @@ must be defined there and the active autocreator.md is the Round 5 plan. A ledge
 to MG-001..MG-643 (rounds 1..5, round-5 spec directories; the Round 4 row and summary stop at MG-611); without it the
 Round 5 plan entries are reported as planned, never as integrity errors.
 
+MG-643 extension: with the Round 5 declaration the report adds a `round5` summary (MG-612..MG-<last>) built like the
+Round 4 summary: states, open records, the Round 5 real-validation sub-gate (MG-642), the owner hands-on checks of
+ROUND5_OWNER_CHECKS (REAL-SONG-R5 mapped to MG-642; blind listening and the real prompt A/Bs have no ledger sub-gate and
+stay owner-pending), the release hold and a Round 5 result. R13 applies to Round 5 owner checks too. The Round 4
+summary and every earlier section are unchanged.
+
 This tool never contacts a network service, never creates tags or releases and never edits the ledger. It makes no
 claim about musical quality.
 """
@@ -103,6 +109,17 @@ ROUND4_OWNER_CHECKS = (
      "scripts/owner/hyperv-clean-vm.ps1"),
     ("ABLETON-IMPORT", "Ableton Live manual import of the production exports (no ledger sub-gate; MG-295 note)", (),
      "docs/production/daw-import-checklist.md"),
+)
+# MG-643: owner hands-on checks of Round 5, same rule as ROUND4_OWNER_CHECKS. The real song and album run is the lead's
+# under the owner's spend cap (MG-642 sub-gate); blind listening and the real prompt A/Bs are owner-only and have no
+# ledger sub-gate, so they stay owner-pending until the owner records evidence and a sub-gate is mapped here.
+ROUND5_OWNER_CHECKS = (
+    ("REAL-SONG-R5", "Real Claude and local Qwen song and album production run within the owner spend cap",
+     ("MG-642",), "docs/round5/round5-plan.md"),
+    ("BLIND-LISTENING-R5", "Owner blind A/B listening of the Round 5 songs with the preference loop", (),
+     "docs/guides/listening-loop.md"),
+    ("PROMPT-AB-R5", "Real prompt A/Bs of the prompt kit and the songwriter guide under an owner cap (no benefit "
+     "claimed before the result)", (), "specs/625-mg-625-prompt-kit-in-the-product/contracts/ab-protocol.md"),
 )
 EVIDENCE_INDEX = "docs/guides/feature-evidence.md"
 OWNER_REVIEW = "docs/round2-owner-review.md"
@@ -455,12 +472,19 @@ class Reconciler:
         extras = self.extended_sections(feats) if self.extended else None
         if extras is not None and self.plan4 and self.last >= ROUND4_FIRST:
             extras["round4"] = self.round4_summary(feats)
+        if extras is not None and self.plan5 and self.last >= ROUND5_FIRST:
+            extras["round5"] = self.round5_summary(feats)
         result = "fail" if self.errors else ("incomplete" if open_feats else "complete")
-        if extras is not None and "round4" in extras:
-            r4 = extras["round4"]
-            span = {f"MG-{i:03d}" for i in range(ROUND4_FIRST, self.r4_last() + 1)}
-            r4["result"] = ("fail" if any(e["id"] in span or e["rule"] == "R13" for e in self.errors)
-                            else ("incomplete" if r4["open"] else "complete"))
+        for key, lo, hi, checks in (("round4", ROUND4_FIRST, self.r4_last(), ROUND4_OWNER_CHECKS),
+                                    ("round5", ROUND5_FIRST, self.last, ROUND5_OWNER_CHECKS)):
+            if extras is None or key not in extras:
+                continue
+            rs = extras[key]
+            span = {f"MG-{i:03d}" for i in range(lo, hi + 1)}
+            own = tuple(f"owner check {c[0]} " for c in checks)  # R13 findings of this round's owner checks only
+            rs["result"] = ("fail" if any(e["id"] in span or (e["rule"] == "R13" and e["message"].startswith(own))
+                                          for e in self.errors)
+                            else ("incomplete" if rs["open"] else "complete"))
         rep = {
             "schema": SCHEMA, "version": 1, "revision": self.pin, "result": result,
             "plan_count": len(names) - len(self.planned), "ledger_count": len(feats),
@@ -501,8 +525,16 @@ class Reconciler:
     # MG-610 --------------------------------------------------------------------------------------------------------
     def round4_summary(self, feats: list[dict]) -> dict:
         """Round 4 (MG-582..last, owner amendments included): states, open records, real sub-gates, owner checks."""
+        return self.round_summary(feats, ROUND4_FIRST, self.r4_last(), ROUND4_OWNER_CHECKS)
+
+    # MG-643 --------------------------------------------------------------------------------------------------------
+    def round5_summary(self, feats: list[dict]) -> dict:
+        """Round 5 (MG-612..last): states, open records, real sub-gates, owner checks, as the Round 4 summary."""
+        return self.round_summary(feats, ROUND5_FIRST, self.last, ROUND5_OWNER_CHECKS)
+
+    def round_summary(self, feats: list[dict], lo: int, hi: int, owner_checks: tuple) -> dict:
         by_id = {str(f.get("id")): f for f in feats}
-        span = [f"MG-{i:03d}" for i in range(ROUND4_FIRST, self.r4_last() + 1)]
+        span = [f"MG-{i:03d}" for i in range(lo, hi + 1)]
         members = [by_id[i] for i in span if i in by_id]
         open_ = [{"id": f["id"], "name": f.get("name"), "state": f.get("state")} for f in members
                  if f.get("state") != "pass"]
@@ -513,7 +545,7 @@ class Reconciler:
                 subgates.append({"id": f["id"], "scope": rv.get("scope") or REAL_GATES.get(f["id"], ""),
                                  "state": rv.get("state"), "note": str(rv.get("note") or "").strip()})
         checks = []
-        for key, title, ids, source in ROUND4_OWNER_CHECKS:
+        for key, title, ids, source in owner_checks:
             ok = bool(ids)
             for fid in ids:
                 f = by_id.get(fid)
@@ -620,9 +652,10 @@ def next_actions(errors, open_feats, real_rows, blocked, extras=None) -> list[st
         if r["state"] in ("pending", "blocked"):
             what = r["note"] or "provide real evidence or record not_applicable with a reason"
             acts.append(f"Owner: {r['id']} real-validation sub-gate '{r['scope']}' is {r['state']}: {what}")
-    for c in (extras or {}).get("round4", {}).get("owner_checks", []):
+    for rnd, c in ([(4, c) for c in (extras or {}).get("round4", {}).get("owner_checks", [])]
+                   + [(5, c) for c in (extras or {}).get("round5", {}).get("owner_checks", [])]):
         if c["state"] != "pass":
-            acts.append(f"Owner: Round 4 owner check {c['key']} ({c['title']}) is owner-pending; procedure: "
+            acts.append(f"Owner: Round {rnd} owner check {c['key']} ({c['title']}) is owner-pending; procedure: "
                         f"{c['source']}; tracked by "
                         + (", ".join(c["ids"]) + " real-validation sub-gate(s)" if c["ids"] else
                            "no ledger sub-gate (record evidence before it can count)") + ".")
@@ -643,22 +676,22 @@ def cell(s) -> str:
     return str(s if s is not None else "").replace("|", "/").replace("\n", " ")
 
 
-def round4_line(r4: dict) -> str:
+def round4_line(r4: dict, rnd: int = 4) -> str:
     opened = ", ".join(f"{x['id']} ({x['state']})" for x in r4["open"]) or "none"
-    return (f"round 4 summary {r4['ids']}: passed {r4['passed']} of {r4['count']}; open {opened}; "
+    return (f"round {rnd} summary {r4['ids']}: passed {r4['passed']} of {r4['count']}; open {opened}; "
             f"result {r4['result']}")
 
 
-def render_round4_md(r4: dict) -> list[str]:
+def render_round4_md(r4: dict, rnd: int = 4) -> list[str]:
     pend = [c for c in r4["owner_checks"] if c["state"] != "pass"]
-    L = [f"## Round 4 summary ({r4['ids']})", "",
-         f"**Round 4 result: {r4['result']}.** Passed {r4['passed']} of {r4['count']}; states: "
+    L = [f"## Round {rnd} summary ({r4['ids']})", "",
+         f"**Round {rnd} result: {r4['result']}.** Passed {r4['passed']} of {r4['count']}; states: "
          + ", ".join(f"{k} {v}" for k, v in r4["states"].items()) + ". Owner-pending real-validation sub-gates: "
          f"{r4['owner_pending']}; owner checks pending: {len(pend)} of {len(r4['owner_checks'])}. Owner-pending items "
          "are never counted as passed.", "",
-         "### Open Round 4 records", "", "| Feature | Name | State |", "|---|---|---|"]
+         f"### Open Round {rnd} records", "", "| Feature | Name | State |", "|---|---|---|"]
     L += [f"| {x['id']} | {cell(x['name'])} | {x['state']} |" for x in r4["open"]] or ["| none | | |"]
-    L += ["", "### Round 4 real-validation sub-gates", "", "| Feature | Scope | State | Note |", "|---|---|---|---|"]
+    L += ["", f"### Round {rnd} real-validation sub-gates", "", "| Feature | Scope | State | Note |", "|---|---|---|---|"]
     L += [f"| {x['id']} | {cell(x['scope'])} | {x['state']} | {cell(x['note']) or '-'} |"
           for x in r4["real_subgates"]] or ["| none | | | |"]
     L += ["", "### Owner hands-on checks", "", "| Check | Title | Ledger sub-gates | State | Procedure |",
@@ -717,6 +750,8 @@ def render_md(r: dict) -> str:
         L += [""]
         if "round4" in r:
             L += render_round4_md(r["round4"])
+        if "round5" in r:
+            L += render_round4_md(r["round5"], 5)
     else:
         L += [f"- Later ledger records {r['out_of_scope']['ids']} ({r['out_of_scope']['count']}): "
               f"{r['out_of_scope']['note']}; states: "
@@ -779,6 +814,12 @@ def print_report(r: dict) -> None:
             print(round4_line(r4))
             print(f"round 4 owner checks: {len(pend)} owner-pending of {len(r4['owner_checks'])} "
                   f"({', '.join(pend) or 'none'}); real sub-gates owner-pending {r4['owner_pending']}")
+        if "round5" in r:
+            r5 = r["round5"]
+            pend = [c["key"] for c in r5["owner_checks"] if c["state"] != "pass"]
+            print(round4_line(r5, 5))
+            print(f"round 5 owner checks: {len(pend)} owner-pending of {len(r5['owner_checks'])} "
+                  f"({', '.join(pend) or 'none'}); real sub-gates owner-pending {r5['owner_pending']}")
     else:
         o = r["out_of_scope"]
         print(f"later records {o['ids']} ({o['count']}): {o['note']}; states: "
