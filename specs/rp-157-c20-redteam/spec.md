@@ -1,6 +1,6 @@
 # Feature Specification: RP-157 Red team C20 (systematic opposing literature review)
 
-**Feature Branch**: `main` (research ledger feature RP-157; shared checkout, no branch, no git writes)
+**Feature Branch**: `research/paper` (research ledger feature RP-157; worked in the research worktree `C:/GIT/MidiGenesis/.claude/worktrees/research-paper`, branch research/paper; no git writes by the agent; refreshed 2026-12-03)
 
 **Created**: 2026-12-03
 

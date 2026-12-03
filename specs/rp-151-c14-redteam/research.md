@@ -12,3 +12,5 @@
   selection mechanism (dominance, scalarization, niching, missing-value handling) was tested in multi-objective search
   or generative/LLM systems; `music_domain` true only for music.
 - **Decision**: Stance counted once per reason per work.
+
+- Design-file refresh (2026-12-03): data-model.md and contracts/redteam-output.md refreshed to match the delivered files: SearchCall gains `page` and `note`; `source` values as used (crossref, datacite, hal), the openalex|crossref|europepmc enumeration marked outdated; evidence and report fields listed as delivered.

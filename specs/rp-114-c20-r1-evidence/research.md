@@ -38,3 +38,5 @@ No NEEDS CLARIFICATION remained after clarify; these decisions fix the method.
 - Decision: `argument_note_revision` 2; the new note keeps "Trisovic, Pimentel, Samuel measured" as the support,
   adds the rebuild studies only as provisional reinforcement, and concedes nondeterminism (Chen et al.), data copies
   (mirdata) and seed/data variance (Bouthillier et al.), with the LLM caveat (Atil et al.) kept.
+
+- Design-file refresh (2026-12-03): plan.md Target Platform refreshed to match delivery: the research worktree C:/GIT/MidiGenesis/.claude/worktrees/research-paper (branch research/paper).

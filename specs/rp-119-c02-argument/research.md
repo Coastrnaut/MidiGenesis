@@ -59,3 +59,5 @@
 ## Round 5 results (review-round5-C02, 2026-12-03)
 
 - Node R3 warrant 'an explicit timeline made boundaries audible'; R4 red-team line 'detailed feedback in Blocksworld'; Open items round 5; 274 words in the six fields (wc -w between title and **Sources**). Claim-level review_response and wording_log entry in lit/C02.json. Edge asymmetries left to the lead.
+
+- Design-file refresh (2026-12-03): contracts/c02-node.md, data-model.md and quickstart.md refreshed to match delivery: heading `### C02 (RP-119) - ...`, labels Claim (final), Warrant, Qualifiers, Strongest counterargument (with Response), Experiments, Edges; words counted between the heading and **Sources**, bold labels included.

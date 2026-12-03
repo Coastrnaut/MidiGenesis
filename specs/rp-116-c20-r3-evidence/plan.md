@@ -27,7 +27,7 @@ cache fails (at least 3 s apart); `pdftotext`.
 **Testing**: JSON parses; sha256 match; note at most 4 sentences; at least 6 RP-116 contrary queries over 2 sources if
 "no contrary" is kept; other reasons unchanged; governance/docs ctest subset unaffected.
 
-**Target Platform**: shared checkout `C:/GIT/MidiGenesis`.
+**Target Platform**: the research worktree `C:/GIT/MidiGenesis/.claude/worktrees/research-paper` (branch research/paper; refreshed 2026-12-03).
 
 **Project Type**: research evidence record.
 
