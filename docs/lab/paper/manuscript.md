@@ -436,9 +436,18 @@ key file of several accounts, a 401 or 403 rejection resends the same request wi
 A 401 or 403 is a known refusal, so a call whose outcome is uncertain is still never resent automatically. A durable
 retry policy in the workspace library would retry HTTP 500, 502 and 503 (and a 408 or an unresolved host name) at
 most twice and hands timeouts, 504 and network errors to the person (`src/workspace/retry_policy.cpp:60-76`, `:94`),
-but only tests call it. Per-call records hold token usage, cache counts and a cost estimate from user-entered prices,
-but no latency (`include/midigenesis/ai/audit.h:40-57`, `include/midigenesis/ai/budget.h:97-110`); only the last
-exchange's elapsed time is kept. Capability checks use the capabilities each provider declares and the per-model
+but only tests call it. In the pinned build, the product's per-call records held token usage, cache counts, a cost
+estimate from user-entered prices and a normalised stop reason, but no latency (`AuditRecord` in
+`include/midigenesis/ai/audit.h`, `AttemptRecord` in `include/midigenesis/ai/budget.h`); the app kept only the last
+exchange's elapsed time, and only the developer wire log of the real-provider validation tool
+(`tests/tools/real_validation.cpp`) recorded each call's wall time and the provider's stop reason. Since commit
+71c309d2 on the main branch (2026-12-03, after our runs), audit format 2 also records each call's latency
+(`latency_ms`, timed around the call in `RecordingProvider::send`) and the provider's own stop reason
+(`stop_reason_raw`), and `docs/guides/privacy-security.md` ("Recorded fields") lists the exact fields, checked by CTest
+`docs.audit_fields`. By default the audit stores hashes, identities, counts and outcomes, not prompt or reply text;
+redacted text is kept only with opt-in transcripts. With transcripts, `ReplayProvider` (`src/ai/audit.cpp`) feeds the
+recorded answers back offline and stops with `replay.diverged` when a request's hash differs from the recorded one, a
+check that predates the pinned build (commit 29120a86). Capability checks use the capabilities each provider declares and the per-model
 parameters from the provider's model list and a documented capability table (`src/ai/provider.cpp:184-187`,
 `src/ai/claude_connect.cpp:175`, `src/ai/model_parameters.cpp:94-123`); no empirical capability probe is shipped.
 There is no traffic capture, so we claim no
@@ -691,7 +700,8 @@ machines or compilers, where missing dependencies and environment drift are meas
 re-execution (Trisovic et al. 2022; Pimentel et al. 2021), nor about the model step, where in contrast to the engine
 hosted LLMs varied across runs even at temperature 0 (Atil et al. 2024, accuracy by up to 15% over 10 runs; Ouyang et
 al. 2025, no equal test outputs for 48% to 76% of code tasks over five requests), so LLM results are recorded, not
-reproducible. Repetition on one machine is not replication, robustness or correctness. <!-- node: C20 -->
+reproducible (by default as hashes and the musical result; prompt and reply text only with opt-in transcripts,
+Section 3.4). Repetition on one machine is not replication, robustness or correctness. <!-- node: C20 -->
 
 ### 5.2 X2: Brief-constraint adherence, prose vs structured (RQ01, RQ17; offline path)
 
@@ -1039,9 +1049,13 @@ count. We therefore report them only as exploratory observations (Section 5.9).
   practice. <!-- node: C15, C13 (open) -->
 - **Brief adherence was scored on stated attributes only** (tempo, key, metre, duration). Sections, requested chords
   and structure were in scope but were not scored in X2. The key was the project's declared key, not a key realised in
-  the notes. The product's own key estimate is not a clean note-only alternative: it multiplies the weight of the
-  chord map's final root by 1.25, and per section it uses the song's final chord (`estimateKey`,
-  `src/analysis/analysis.cpp:225`; `src/analysis/structure_adherence.cpp:167-176`).
+  the notes. In the pinned build the product's own key estimate was not a clean note-only alternative: it multiplied
+  the weight of the chord map's final root by 1.25, and per section it used the song's final chord (`estimateKey` in
+  `src/analysis/analysis.cpp`; `evaluateStructureAdherence` in `src/analysis/structure_adherence.cpp`). Since commit
+  5133b933 on the main branch (2026-12-03, after our runs), `estimateKey` accepts `KeyEvidence::NotesOnly`, which drops
+  that weight; `section.key_estimate` uses it on the section's own notes and chords, and `promptAdherence` shows a
+  notes-only estimate while still scoring the declared key. The default estimate keeps the 1.25 weight, and the
+  accuracy of the notes-only estimate is unmeasured, so the scored key remains the declared key.
 
 ### 7.2 Internal validity
 

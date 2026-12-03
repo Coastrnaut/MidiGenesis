@@ -3,7 +3,7 @@
 Features R6-106..R6-120, experiments E33..E36. Research proposal only; engineering implements.
 Builds on shipped pieces instead of duplicating them (review finding 4: one mock and one replay path): MG-180
 SessionAudit/RecordingProvider/ReplayProvider (classes in include/midigenesis/ai/audit.h, src/ai/audit.cpp; not wired into
-any product path today; R6-107 adds a strict request-hash mode to that ReplayProvider instead of a second replay class),
+any product path today; that ReplayProvider already serves records in order and refuses a request-hash mismatch with `replay.diverged` since 29120a86; R6-107 adds a hash-keyed cassette mode to it instead of a second replay class),
 ScriptedModelProvider (class in include/midigenesis/ai/provider.h, behind the R6-032 fault-injection decorator) and
 MockProvider (class in include/midigenesis/ai/ai.h), MG-489 response isolation
 (include/midigenesis/ai/response_isolation.h), MG-174/MG-494 tool loop and journal (include/midigenesis/ai/toolloop.h,
@@ -110,12 +110,12 @@ F(106, "Cassette format for recorded provider exchanges", "Q", [R + "001"], "T20
   "Envelope type and canonical-JSON writer in src/ai next to audit.cpp (" + QTFREE_AI + ") Contract doc in "
   "docs/round6/contracts/.")
 
-F(107, "Strict request-hash mode for the existing ReplayProvider (no live fallback)", "Q", [R + "106", R + "032"], "T20",
+F(107, "Hash-keyed cassette mode for the existing ReplayProvider (no live fallback)", "Q", [R + "106", R + "032"], "T20",
   "build", "offline", ["C20-R4", "C03-R4", "C12-R3"], [],
   ["include/midigenesis/ai/audit.h", "src/ai/audit.cpp", "tests/r6/replay/provider/"],
   "Extend the existing ReplayProvider class (include/midigenesis/ai/audit.h) with a `ReplayMode::Strict` option instead of "
   "adding a second replay class: in strict mode it serves cassette entries keyed by the exact requestHash of the "
-  "incoming request (and by tool-loop iteration inside a loop); a hash miss returns ProviderFailure `replay.mismatch` "
+  "incoming request (and by tool-loop iteration inside a loop); a hash miss returns ProviderFailure `replay.diverged` "
   "naming both hashes and the first differing field (model, max_tokens, system, turn index, tools or output schema) "
   "and sends nothing; an exhausted entry returns `replay.exhausted`; isMock() stays true, the name stays "
   "`replay:<...>` with the cassette sha256 prefix, and every manifest labels the provider class `replay` (distinct "
@@ -128,13 +128,13 @@ F(107, "Strict request-hash mode for the existing ReplayProvider (no live fallba
   ["core.r6_replay_strict_match", "core.r6_replay_mismatch_fails", "core.r6_replay_no_fallback",
    "core.r6_replay_order_mode_migration"],
   "A recorded session replays with zero mismatches in strict mode; each single-field request perturbation yields "
-  "`replay.mismatch` with the right field; the existing order-mode tests pass unchanged; a factory chain that "
+  "`replay.diverged` with the right field; the existing order-mode tests pass unchanged; a factory chain that "
   "contains a replay provider and a live provider is refused at build time; no network object or provider of kind "
   "claude/openai_compatible is constructed in any replay test",
   ["core test logs", "tests/r6/replay/provider/mismatch-table.json"],
   "Behaviour: a replay either serves the exact recorded answer or fails explicitly; it never re-sends and never falls "
   "back to a live model (C12-R3 no automatic resend; C20-R4, C03-R4 replay of the recorded LLM stage). " + B_REPLAY +
-  "; MG-180 ReplayProvider served records in order without a request check, which this feature tightens in place.",
+  "; MG-180 ReplayProvider already refuses a request-hash mismatch in recorded order (`replay.diverged`, commit 29120a86, ReplayProvider::send in src/ai/audit.cpp); this feature adds hash-keyed lookup over R6-106 cassettes, the first-differing-field diagnostic and the cassette envelope, keeping the existing failure code.",
   "Any served answer whose request hash differs in strict mode, any replay run that constructs a live provider, or an "
   "existing order-mode test that changes.",
   "Cassettes from R6-106 tests plus perturbed requests (constructed).",
@@ -209,7 +209,7 @@ F(109, "Replay-validity check", "Q", [R + "107", R + "108", R + "061"], "T20", "
   "built-in negative controls (flipped response byte, perturbed request field, truncated cassette) must each be "
   "detected before a verdict is trusted",
   ["core.r6_replay_validity", "cli.r6_cassette_verify", "core.r6_replay_negative_controls"],
-  "An authored session reproduces; each negative control yields diverged or replay.mismatch with the right step; the "
+  "An authored session reproduces; each negative control yields diverged or replay.diverged with the right step; the "
   "verdict JSON names build sha256, cassette sha256 and pipeline version; a completed check exits 0 with "
   "`result.outcome` reproduced|diverged|unbindable|negative_control_undetected (review finding 13: no command-specific "
   "exit codes; a bad cassette path exits 3, an unparsable cassette 4, per the R6-061 table)",
@@ -234,7 +234,7 @@ F(110, "Perturbation on replay", "Q", [R + "002", R + "107", R + "109", R + "061
   "present), anti-gaming guards on/off, lint strictness, plan-element ablation applied to the recorded plan text "
   "(strip THEME, FOLLOW HARMONY, REGISTER or SECTION structure), or planted text in recorded responses and MGL text "
   "fields (used by R6-116). A perturbation that changes a later request ends the replay at that step with "
-  "`replay.mismatch`, recorded as `perturbation reaches the model at step k`; it never asks a live model. Output: "
+  "`replay.diverged`, recorded as `perturbation reaches the model at step k`; it never asks a live model. Output: "
   "paired records (recorded vs perturbed outcome, metrics from the registry) ready for the R6-002 runner",
   ["core.r6_replay_perturb", "cli.r6_cassette_perturb"],
   "Each declared factor runs on an authored cassette; a factor that alters a request stops with the step recorded; "

@@ -271,7 +271,7 @@ Round 6 ends with one release in which every reason of every paper claim (invent
 - **Cost class**: offline (0 USD); a live arm is an optional extension only (not part of pass; needs a new owner cap)
 - **Why worth building**: C20-R4 and C03-R4 say the LLM stage is recorded but not reproducible and that no command replays a stored AI session; G1 leaves every LLM-arm experiment capped. Replay turns already-paid Round 5 output into 0 USD, re-executable evidence and removes the owner step from the LLM arms.
 - **Results back to the paper**: Support: C20/C03 may say recorded LLM sessions replay offline to their recorded outcomes for the measured share of stored sessions (an archive, not a new sample). Null: few sessions bind; the paper keeps 'recorded as hashes plus results' and names the missing bodies. Contrary: exact sessions diverge; C20-R4 narrows and the causes are named.
-- **Features**: R6-106 Cassette format for recorded provider exchanges, R6-107 Strict request-hash mode for the existing ReplayProvider (no live fallback), R6-108 Cassette builder from stored Round 5 exchanges, R6-109 Replay-validity check, R6-110 Perturbation on replay, R6-111 Replay arm adapter for the readiness entries E18-E22, R6-112 E33 replay fidelity census
+- **Features**: R6-106 Cassette format for recorded provider exchanges, R6-107 Hash-keyed cassette mode for the existing ReplayProvider (no live fallback), R6-108 Cassette builder from stored Round 5 exchanges, R6-109 Replay-validity check, R6-110 Perturbation on replay, R6-111 Replay arm adapter for the readiness entries E18-E22, R6-112 E33 replay fidelity census
 - **Experiments**: E33
 
 ### T21 - Agent tool-use safety and contract testing
