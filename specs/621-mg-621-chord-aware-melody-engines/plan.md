@@ -114,3 +114,38 @@ parameter validators (semantic.cpp, arrangement.cpp), and the compiler cell loop
 ## Complexity Tracking
 
 None.
+
+## Amendment 2026-12-03: sentence redesign under chord_snap (US6, FR-014..FR-018, SC-006)
+
+Owner direction: "i think we should redesign as required to make it work". Research proposal:
+docs/lab/mg621-sentence/README.md (variant C-sec, hybrid shifts; read-only research evidence).
+
+**Scope**: engine-local, Qt-free. Files: `include/midigenesis/generators/phrase_architecture.h` (a `SentenceTheme`
+holder and an optional `theme` argument on `realize`), `src/generators/phrase_architecture.cpp` (theme reuse, fragment
+continuation, hybrid statement shift, anti-loop), `tests/core_standalone/chord_aware_engines_check.cpp` (floors, timing
+check exemption, design check), new evidence scripts and logs under `.autonomy/evidence/MG-621/`, spec documents. No
+MGL, compiler, StrategyInput, catalogue or fixture-format change.
+
+**Constitution re-check**: II (deterministic, offline core) pass - no random draws added or removed, every sentence
+still draws its three materials; III (modular engines) pass - opt-in path only; V (test-first) pass - red-phase log of
+the new design check before the engine change; VI (honest claims) pass - symbolic guards only, nobody listened.
+
+**Design**:
+1. `realize(plan, in, startBar, rng, frozen, theme)`: when `chord_snap = 1` and the plan has a continuation unit
+   (sentence, compound period), the "sentence design" path is used. A null `theme` means a local theme for this plan.
+2. Theme: if the theme is empty, run the existing D8 per-material fit and store the first basic-idea statement (m0 with
+   its shift and per-note changes) as a cell of (relative onset, duration, pitch). Later sentences skip the fit.
+3. Statement placement (`placeStatement`): cell notes placed at the unit start and cut at the body end; candidates exact
+   t in -12..12 (all pitches in the scale unless t = 0) and scale-step k in -3..3 (base scale pitch plus chromatic
+   offset), every pitch in [low, high]; score = strong-beat chord tones among notes inside the engine call's span;
+   best exact vs best scale-step, exact on ties; inside a mode smallest |shift|, then downwards. A candidate equal to
+   the `avoid` pitches (previous fragment) is skipped; if none remains the unshifted cell is used.
+4. Units: basic idea / repetition -> full cell (first note accented at a phrase start); continuation -> F1 and F2 (the
+   cell's first half, durations cut at the half), F2 avoiding F1; cadential -> F3 over the first half unit of the body
+   (avoiding F2), `approach()` for any rest of the body, then the unchanged cadence note.
+5. The strategy passes one `SentenceTheme` per engine call; the free-note snap and the frozen flags work as before.
+
+**Verification**: measure_snap.py (unchanged script, new output file) for all five engines and the unit_bars 4 row; a new
+`measure_sentence_guards.py` (per-song and per-run minima, relative guard, max consecutive bar copies, unit_bars 1..4,
+phrase_compound_period, snap-off byte identity against the pre-change binary); `core.chord_aware_engines` with new
+floors, the timing exemption and a design check; regressions over generators, catalog, mgl, corpus, melody and mcp.
