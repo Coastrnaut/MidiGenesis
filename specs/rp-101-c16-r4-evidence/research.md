@@ -54,3 +54,19 @@
 - Round-3 counts for C16-R4: 6 counted (Gouyon and Dixon, Dixon et al., Yang and Lerch, Srinivasamurthy, London et
   al., Nelias), 2 direct (Yang and Lerch, Nelias); 5 independent lines (ballroom, Yang-Lerch, Hindustani, Malian,
   jazz). Contrary: Witek et al. 2014 (moderate syncopation), Gouyon and Dixon (54 of 698 outside range; 79% cited).
+
+## Red team RP-153 (redteam-C16.json) answered
+
+- Verdict narrow accepted: C16-R4 `revised_text` set to the red team's proposed wording (soft defaults, noisy labels,
+  closeness reported as fidelity, not quality); logged; status narrowed.
+- Verified merges (contrary, `merged_from` "redteam-RP-153", revision 3, awaiting re-review):
+  - Sturm 2013: OpenAlex W3102568015; docs/pdf/repro-sturm-gtzan-1306.1461.pdf sha256 ce8c32d8...; Sec 2.4 and
+    Sec 4.2 read.
+  - Multitrack Music Transformer (also under C16-R2): sha256 fb163d62...; Sec 4.3 and Tables 2-3 read.
+  - Loughran and O'Neill 2017: Crossref and OpenAlex W2755104607; docs/pdf/jcms2017-limitations-generative-eval.pdf
+    sha256 901119b9...; Sec 3 read.
+- Yang and Lerch entailment narrowed to reference-relative evaluation.
+- must_answer: MidiGenesis preset tempo ranges are hand-set general-practice conventions (genre_profiles source label),
+  not corpus-derived; out-of-range tempos are allowed with a note (song.cpp). No corpus label noise enters them; they
+  are not validated against a corpus. Inside a range = conformity (fidelity), not quality.
+- Counts unchanged: C16-R4 6 counted, 2 direct; contrary 2 + 3 merged pending re-review.

@@ -79,3 +79,23 @@ Counted total corrected to 17 (R1 4, R2 3, R3 4, R4 6); T017's "19" was an arith
 | Edge: depends on C01, proposed | argument-nodes/C01.md ("supports C15, C16, C18 (proposed: plan layer)") | node (proposed) |
 | Edge: qualified by C13, proposed | argument-nodes/C13.md lists no C16 edge | proposed, unreciprocated |
 | Edge: C15, C18 siblings, proposed | argument-nodes/C15.md and C18.md list no C16 edge | proposed, unreciprocated |
+
+## Red-team trace table (redteam-C16.json, RP-153; supersedes earlier rows where they differ)
+
+Word count: 264 in the six field bodies (273 with the heading line), limit 275. revised_claim narrowed in
+lit/C16.json (wording_log); claim-level answers in `redteam_response_claim`; per-reason answers in each reason's
+`redteam_response`.
+
+| Node statement | Source | Counted? |
+|---|---|---|
+| Settable and measurable; by construction in a deterministic engine | redteam strongest_counterargument; revised_claim | concession |
+| Metre information changes timing regularity, not reliably toward human values | C16-R1 revised_text; links Huang (downbeat salience), Makris 2019, FIGARO (joint), BEAT; contrary Jazz Transformer, Theme Transformer | yes (R1 4) |
+| Cross-part relations measurable (chord agreement; audio beat alignment; one fit rating), not coordination | C16-R2 revised_text; links PopMAG, JukeDrummer, Makris 2022; contrary MuseGAN shuffle, MMT | yes (R2 3) |
+| Velocity and onset timing standard measurable parameters | C16-R3 revised_text; links Gillick, Cancino-Chacón (indirect), Oore, Nelias | yes (R3 4) |
+| Timing norms differ by style and tempo; soft ranges reported as fidelity | C16-R4 revised_text; 6 links; contrary Sturm, MMT, Loughran and O'Neill | yes (R4 6) |
+| Nothing supports MidiGenesis role rhythms or symbolic onset alignment | C16-R2 redteam_response (concede) | concession |
+| Velocity a renderer-dependent proxy, measured as MIDI numbers | C16-R3 contrary Cancino-Chacón Sec 4.1.3 (pending); experiments.md X3 | contrary (pending) |
+| Preset ranges hand-set conventions; fit is conformity | src/generators/genre_profiles.cpp ("general practice convention"), song.cpp (out-of-range allowed); C16-R4 redteam_response | repository fact |
+| Bar/Position not separated from grid resolution | Pop Music Transformer Table 3 Baseline 3 (contrary); Fradet 2023 (contrary, pending) | contrary |
+| Yet adherence is not automatic: energy did not move velocity | experiments.md X3 energy (rho >= 0.8 in 0 of 6) | X result |
+| Microtiming conceded; one jazz pattern raised swing | C16-R3 contrary Senn, Datseris; link Nelias | yes / contrary |
