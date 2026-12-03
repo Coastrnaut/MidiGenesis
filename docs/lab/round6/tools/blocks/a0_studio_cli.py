@@ -23,9 +23,15 @@ Audit of studio actions an experiment needs (product code read 2026-12-03; paths
   embedded in mg_core via src/shell/ia_catalogue.cpp; studio command ids also go through src/shell/commands.cpp
   (CommandDispatcher with CommandSource::Script).
 - Qt boundary: `midigenesis` must link only mg_core (src/CMakeLists.txt check); `midigenesis_ws` links the Qt Core/Sql
-  store adapter mg_workspace_qt (ADR R3-0001 decision B). So the studio command logic is a Qt-free library
-  (mg_studio_cli, src/cli/studio_*.cpp, links mg_core only, tested on the MemoryWorkspaceStore from
-  include/midigenesis/workspace/store.h) and the persistent store is injected by a thin host in src/cli_ws/.
+  store adapter mg_workspace_qt (ADR R3-0001 decision B); mg_mcp must link exactly mg_core (src/CMakeLists.txt check).
+  So the studio command logic is a Qt-free library (mg_studio_cli, src/cli/studio_*.cpp, links mg_core and mg_mcp only,
+  tested on the MemoryWorkspaceStore from include/midigenesis/workspace/store.h) and the persistent store is injected
+  by a thin host in src/cli_ws/. mg_studio_cli is the only adapter layer: no other target links it except mg_ws_cli,
+  and nothing is added to mg_mcp for the studio family.
+- One command table (review finding 2): every Round 6 research instrument (cassette, replay arm, toolsafety, validity,
+  bench, cost, critique, analyze) is a `midigenesis_ws studio <group> <verb>` command registered in the R6-061 table by
+  a file named src/cli/studio_<group>[_<verb>].cpp; `midigenesis` keeps only its legacy commands. One exit-code table
+  (finding 13), owned by R6-061: verdicts travel in the JSON `result.outcome` field, never as new numeric codes.
 """
 from r6_features import F, PH, THEMES, R, FIX
 from r6_themes import th, OFF
@@ -53,34 +59,53 @@ th("T15", "C20-R1, C20-R2, C20-R3, C20-R4, C07-R1..R4, C09-R1..R3, C10-R1, C11-R
 COMMON_Q = ("Where does the command live?", "`midigenesis_ws studio <group> <verb>`; logic in the Qt-free mg_studio_cli "
             "library (src/cli/studio_*.cpp), persistent store injected by src/cli_ws/studio_host.cpp; `midigenesis` "
             "itself stays mg_core-only.")
+EXIT_Q = ("Exit codes?", "Only the R6-061 table (0 ok, 1 internal error, 2 usage, 3 io, 4 parse, 5 validation, 6 export, "
+          "7 refused/stale/locked, 8 consent required, 9 budget, 10 provider failure without fallback); a check that "
+          "completes exits 0 and reports its verdict in `result.outcome`; no command defines its own numeric codes.")
 DRY_Q = ("Dry run?", "`--dry-run` runs the command against an in-memory copy (MemoryWorkspaceStore) and prints the "
          "proposed result and content hash; nothing is persisted and the exit code is the one the real run would give.")
 PROV_Q = ("Provider calls in tests?", "None beyond the in-process mock (R6-032) and replay providers; zero outbound "
           "connections; a provider failure exits with the provider-failure code and never falls back silently.")
-PLAN_CORE = ("Command handler in a Qt-free src/cli/studio_*.cpp registered in the R6-061 command table (no edit of "
-             "studio_core.cpp or CMake needed: sources are collected by src/cli/studio_sources.cmake); calls the "
-             "existing Qt-free service/orchestration API only, never SQL; core tests on MemoryWorkspaceStore run in the "
-             "core-only preset; one cli.* test drives midigenesis_ws against a temporary project directory.")
+PLAN_CORE = ("Command handler in a Qt-free src/cli/studio_<group>[_<verb>].cpp registered in the R6-061 command table "
+             "(no edit of studio_core.cpp or CMake needed: src/cli/studio_sources.cmake collects exactly studio_*.cpp, so "
+             "a handler file with any other name is not built; re-run `cmake --preset` after adding a file because "
+             "CMAKE_SUPPRESS_REGENERATION is ON); calls the existing Qt-free service/orchestration API only, never SQL; "
+             "outcomes map onto the R6-061 exit-code table with verdicts in `result.outcome`; core tests on "
+             "MemoryWorkspaceStore run in the core-only preset; one cli.* test drives midigenesis_ws against a temporary "
+             "project directory.")
+
+# Features that register the research instrument groups experiments call (review finding 2): every one is a predecessor
+# of E25 (R6-075), so the catalog lists every instrument before E25 runs and its coverage falsifier cannot fire by design.
+INSTRUMENTS = [R + n for n in ("005", "007", "008", "009", "011", "064", "065", "066", "067", "068", "069", "070",
+                               "108", "109", "110", "111", "113", "114", "115", "116", "117", "139", "147", "151",
+                               "153", "154", "155", "159", "161", "162", "173", "177", "209")]
 
 # ---------------------------------------------------------------- L studio CLI
 F(61, "Studio CLI core: command family, JSON envelope, exit codes, dry run", "L", [R + "001"], "T15", "build",
   "offline", ["C20-R2", "C20-R4"], [],
   ["src/cli/studio_core.cpp", "src/cli/studio_core.h", "src/cli/studio_sources.cmake", "src/cli_ws/studio_host.cpp",
-   "docs/cli/studio-cli.md", "docs/cli/schema/studio-envelope.schema.json", "tests/cli/studio/core/"],
+   "src/cli_ws/CMakeLists.txt", "docs/cli/studio-cli.md", "docs/cli/schema/studio-envelope.schema.json",
+   "tests/cli/studio/core/"],
   "Add the `midigenesis_ws studio` command family as a small Qt-free core every later block builds on: request and "
   "response envelope `mg.studio.cli/1` (`{command, params, base_revision?}` -> `{ok, result|error{code,message}, "
   "revision, content_hash, warnings}`), `--json` (one JSON document on stdout, diagnostics on stderr), `--request "
   "file|-`, `--dry-run`, `--clock <utc>` and `--seed` for deterministic output (sorted keys, no wall-clock time unless "
-  "asked), a stable exit-code table extending the midigenesis_ws codes (0 ok, 2 usage, 3 io, 4 parse, 5 validation, "
-  "6 export, 7 refused/stale/locked, 8 consent required, 9 budget, 10 provider failure without fallback), a "
-  "registration table later commands add to, and the first commands `studio info`, `studio snapshot` and `studio do "
-  "<workspace command>` (pass-through to the shared contract executeCommand with the host bound as the person)",
+  "asked), the one exit-code table of the round, owned here and extending the midigenesis_ws codes (0 ok, 1 internal "
+  "error, 2 usage, 3 io, 4 parse, 5 validation, 6 export, 7 refused/stale/locked, 8 consent required, 9 budget, 10 "
+  "provider failure without fallback); every later command maps its outcomes onto this table and reports verdicts "
+  "(diverged, unbindable, violations found, stopped by budget, unsupported statements present) in a JSON "
+  "`result.outcome` field with exit 0, never as new numeric codes (a code 11+ needs an amendment of this table); a "
+  "registration table every later research instrument adds one row to (the only command table of Round 6: "
+  "`midigenesis` keeps only its legacy commands); and the first commands `studio info`, `studio snapshot` and `studio "
+  "do <workspace command>` (pass-through to the shared contract executeCommand with the host bound as the person)",
   ["core.r6_studio_envelope", "core.r6_studio_exit_codes", "core.r6_studio_dry_run", "cli.r6_studio_core",
    "cli.r6_studio_deterministic"],
   "Envelope validates against docs/cli/schema/studio-envelope.schema.json; every error code maps to exactly one "
-  "documented exit code; `--dry-run` leaves the project byte-identical (file hashes before and after); two runs with "
-  "the same `--clock` and `--seed` give byte-identical stdout; mg_studio_cli links mg_core only (CMake check); tests "
-  "named here pass",
+  "documented exit code and a registered command declaring a code outside the table fails core.r6_studio_exit_codes; "
+  "`--dry-run` leaves the project byte-identical (file hashes before and after); two runs with the same `--clock` and "
+  "`--seed` give byte-identical stdout; mg_studio_cli links only mg_core and mg_mcp (new allowlist check in "
+  "src/CMakeLists.txt) and the src/cli_ws/CMakeLists.txt allowlist is extended (`mg_ws_cli:^(mg_core|mg_workspace_qt|"
+  "mg_studio_cli)$`) while `midigenesis` and mg_mcp keep their existing checks unchanged; tests named here pass",
   ["docs/cli/studio-cli.md", "cli.r6_studio_deterministic transcript", ".autonomy/evidence/<MG>/studio-core-link-check.txt"],
   "Behaviour: one fixed, deterministic JSON interface reaches the song workspace headless, so experiments isolate the "
   "product behind a fixed interface (C20-R2) and leave a recorded trail (C20-R4). Basis: Wilson et al. 2014, "
@@ -91,51 +116,105 @@ F(61, "Studio CLI core: command family, JSON envelope, exit codes, dry run", "L"
   "Workspace fixtures under tests/fixtures/ plus a temporary project made by `midigenesis_ws create`.",
   [COMMON_Q, DRY_Q,
    ("Why not extend `midigenesis`?", "It must link only mg_core and has no workspace store; the studio family needs the "
-    "store adapter, so it lives in midigenesis_ws while its logic stays Qt-free."),
-   ("Which exit codes are new?", "8 consent required, 9 budget, 10 provider failure; 0-7 keep their midigenesis_ws "
-    "meaning so existing scripts do not change."),
+    "store adapter, so it lives in midigenesis_ws while its logic stays Qt-free. Research commands that other blocks "
+    "first named on `midigenesis` (adherence, reproduce, lab, validity, bench, cost, critique-check, theory, mgl "
+    "grammar) are registered here as `studio <group> <verb>` instead."),
+   ("Which exit codes are new?", "1 internal error (a bug, never a verdict), 8 consent required, 9 budget, 10 provider "
+    "failure; 0 and 2-7 keep their midigenesis_ws meaning so existing scripts do not change."),
+   ("Verdict-bearing commands?", "`cassette verify`, `validity metamorphic`, `toolsafety *`, `bench run`, `critique "
+    "check` and the like exit 0 when the check ran and put `outcome` (for example reproduced|diverged|unbindable) in "
+    "the result; a shell script tests the JSON field, not the exit code."),
    ("Who is the actor?", "hostActor(Host::Cli), the person, as for `midigenesis_ws command`; request fields cannot "
     "claim another actor.")],
-  "Architecture: new static library mg_studio_cli (src/cli/studio_*.cpp, Qt-free, links mg_core) declared in "
-  "src/CMakeLists.txt with a link check like the existing `midigenesis` one; src/cli/studio_sources.cmake collects "
-  "studio_*.cpp so later features add files without CMake edits; src/cli_ws/studio_host.cpp routes `studio` from "
-  "ws_cli.cpp to mg_studio_cli and injects the SQLite store and project lock. Keep it small: no command beyond "
-  "info/snapshot/do here.")
+  "Architecture: new static library mg_studio_cli (src/cli/studio_*.cpp, Qt-free, links mg_core and mg_mcp) declared "
+  "in src/CMakeLists.txt with an allowlist link check like the existing `midigenesis` and mg_mcp ones "
+  "(`mg_studio_cli:^(mg_core|mg_mcp)$`); it is the only adapter layer, so nothing is added to mg_mcp and the mg_mcp "
+  "check stays as is; src/cli/studio_sources.cmake collects exactly studio_*.cpp so later features add files without "
+  "CMake edits (a handler named otherwise is not built); src/cli_ws/studio_host.cpp joins mg_ws_cli, routes `studio` "
+  "from ws_cli.cpp to mg_studio_cli and injects the SQLite store and project lock; the src/cli_ws/CMakeLists.txt "
+  "allowlist loop gains mg_studio_cli for mg_ws_cli (midigenesis_ws still links only mg_ws_cli). Keep it small: no "
+  "command beyond info/snapshot/do here.")
 
-F(62, "Machine-readable command catalog and studio action audit", "L", [R + "061"], "T15", "build", "offline",
+F(62, "Machine-readable command catalog from the registration table", "L", [R + "061"], "T15", "build", "offline",
   ["C20-R2", "C11-R1"], [],
-  ["src/cli/studio_catalog.cpp", "docs/cli/command-catalog.md", "docs/cli/studio-action-audit.md",
-   "tests/cli/studio/catalog/"],
-  "`midigenesis_ws studio --help --json` (and `studio <group> --help --json`) prints a catalog generated from the "
-  "registration table: per command its id, summary, parameter JSON Schema, output schema, side-effect class "
-  "(read | propose | write | provider), whether it needs consent, budget or a base revision, its exit codes and at "
-  "least one runnable example; docs/cli/studio-action-audit.md records, for every IA catalogue action and dialog and "
-  "every existing midigenesis, midigenesis_ws and MCP command, which studio command covers it",
-  ["core.r6_studio_catalog_schema", "cli.r6_studio_help_json", "governance.r6_studio_catalog_docs"],
-  "Catalog lists every registered command (count equals the registration table); every entry has parameter and output "
-  "schemas, side-effect class, exit codes and an example; docs/cli/command-catalog.md is regenerated from the catalog "
-  "and the governance check fails when stale",
-  ["docs/cli/command-catalog.md", "docs/cli/studio-action-audit.md", "cli.r6_studio_help_json golden"],
+  ["src/cli/studio_catalog.cpp", "docs/cli/command-catalog.md", "tests/cli/studio/catalog/"],
+  "`midigenesis_ws studio --help --json` (and `studio <group> --help --json`) prints a catalog generated at run time "
+  "from the R6-061 registration table, so every instrument group a later feature registers (cassette, replay-arm, "
+  "toolsafety, validity, bench, cost, critique, analyze, adherence, reproduce, lab, theory, mgl and the rest) appears "
+  "without a catalog edit: per command its id, summary, parameter JSON Schema, output schema including the "
+  "`result.outcome` values, side-effect class (read | propose | write | provider), whether it needs consent, budget or "
+  "a base revision, the R6-061 exit codes it can return and at least one runnable example; a governance check reads "
+  "every frozen experiment entry (docs/round6/experiments-r6.md, E01..E55) and every feature's instrument text, and "
+  "fails when an entry names a studio command that is not registered (unless its owning feature is still pending, then "
+  "it is listed as `planned: R6-NNN`) or names a non-legacy `midigenesis <cmd>` research command instead of a studio "
+  "command",
+  ["core.r6_studio_catalog_schema", "cli.r6_studio_help_json", "governance.r6_studio_catalog_docs",
+   "governance.r6_studio_catalog_covers_entries"],
+  "Catalog lists every registered command (count equals the registration table at run time, checked again at every "
+  "gate as later features register groups); every entry has parameter and output schemas, outcome values, side-effect "
+  "class, exit codes from the R6-061 table only and an example; docs/cli/command-catalog.md is regenerated from the "
+  "catalog and the governance check fails when stale; governance.r6_studio_catalog_covers_entries fails on a planted "
+  "entry naming an unregistered command and on a planted `midigenesis bench` reference; tests named here pass",
+  ["docs/cli/command-catalog.md", "cli.r6_studio_help_json golden",
+   "governance.r6_studio_catalog_covers_entries report"],
   "Behaviour: a Claude Code session discovers every studio command and its contract from the CLI itself, without "
-  "reading source. Basis: Yang et al. 2024, arXiv:2405.15793 (the agent-computer interface - concise commands, "
-  "documented arguments, informative feedback - changes agent task success).",
-  "A registered command is missing from the catalog, or an entry lacks a schema, exit codes or a runnable example.",
-  "Registration table; docs/round4/ux/ia-catalogue.json for the audit.",
+  "reading source, and no experiment can name an instrument outside the one command table (C20-R2). Basis: Yang et al. "
+  "2024, arXiv:2405.15793 (the agent-computer interface - concise commands, documented arguments, informative feedback "
+  "- changes agent task success).",
+  "A registered command is missing from the catalog, an entry lacks a schema, exit codes or a runnable example, or an "
+  "experiment entry names a command the catalog does not list without the check failing.",
+  "Registration table; frozen experiments-r6.md; planted entries in tests/cli/studio/catalog/.",
   [("Schema dialect?", "JSON Schema draft 2020-12 subset already used by the MCP schema validator "
     "(src/mcp/schema_validator.cpp); no new dependency."),
    ("Is the catalog stable?", "Versioned `mg.studio.catalog/1`; additions bump the minor field; removals need a "
     "deprecation entry."),
-   ("Who writes the audit?", "The feature agent from the IA catalogue and the command tables; an action with no studio "
-    "command yet is listed as `planned: R6-0NN`, never dropped.")],
-  "Catalog built from the Qt-free registration table in mg_studio_cli; doc generator is a `python -I` script under "
-  "tests/cli/studio/catalog/ registered as a governance test.")
+   ("Later groups?", "Registered by their own studio_<group>.cpp row; the catalog is never edited per group, and the "
+    "coverage check reruns at every gate, so E25 cannot find an experiment action missing from the catalog unless a "
+    "feature broke the rule."),
+   ("Where did the action audit go?", "Split out into R6-206 (research-only) so this feature stays a small build "
+    "feature.")],
+  "Catalog built from the Qt-free registration table in mg_studio_cli; doc generator and coverage check are `python -I` "
+  "scripts under tests/cli/studio/catalog/ registered as governance tests (they insert their own directory into "
+  "sys.path because `-I` leaves it out).")
 
-F(63, "Provider, consent and budget commands (offline default, mock and replay)", "L", [R + "061", R + "032"], "T15",
+F(206, "Studio action audit: IA catalogue, legacy commands and experiment instruments", "L", [R + "062"], "T15",
+  "research-only", "offline", ["C20-R2", "C11-R1"], [],
+  ["docs/cli/studio-action-audit.md", "docs/cli/studio-action-audit.json", "tests/cli/studio/audit/"],
+  "Split from R6-062 (review finding 14). docs/cli/studio-action-audit.md records, for every IA catalogue action and "
+  "dialog (docs/round4/ux/ia-catalogue.json, 69 actions and 62 dialogs), every existing midigenesis, midigenesis_ws and "
+  "MCP command, and every command named by a frozen Round 6 experiment entry, which studio command covers it or the "
+  "planned feature (`planned: R6-NNN`); every non-studio command still used by an experiment is listed as a "
+  "violation with the entry id; a governance check regenerates the JSON from the catalog and the entries and fails "
+  "when the Markdown is stale",
+  ["governance.r6_studio_action_audit", "docs.r6_studio_action_audit"],
+  "Every IA action and dialog and every legacy command has a row; experiment-used non-studio commands appear as "
+  "violations (expected 0 once the instrument features are merged); the audit is regenerated, never hand-edited; tests "
+  "named here pass",
+  ["docs/cli/studio-action-audit.md", "docs/cli/studio-action-audit.json"],
+  "Behaviour: the coverage of studio actions by the CLI is an enumerated, regenerated record rather than an assertion "
+  "(C20-R2). Basis: Memon, Banerjee and Nagarajan 2003, doi:10.1109/WCRE.2003.1287256 (enumerate a GUI's actions "
+  "automatically).",
+  "An IA item, legacy command or experiment-used command has no row, or a violation is hidden.",
+  "docs/round4/ux/ia-catalogue.json; `studio --help --json`; frozen experiments-r6.md.",
+  [("Who writes the audit?", "A `python -I` generator from the IA catalogue, the catalog and the entries; an action "
+    "with no studio command yet is listed as `planned: R6-NNN`, never dropped."),
+   ("Legacy `midigenesis` commands?", "Listed with their studio equivalent or `legacy only`; they stay available, but "
+    "no Round 6 experiment may use one."),
+   ("Native code?", "None; docs plus governance checks only.")],
+  "Docs-only: `python -I` generator and governance check under tests/cli/studio/audit/; no C++ or CMake.")
+
+F(63, "Provider, consent and budget commands (offline default, mock and replay)", "L",
+  [R + "061", R + "032", R + "107", R + "108"], "T15",
   "build", "offline", ["C10-R1", "C11-R1", "C12-R1", "C12-R3"], [],
   ["src/cli/studio_provider.cpp", "docs/cli/provider-state.md", "tests/cli/studio/provider/"],
   "`studio provider list|show|select`, `studio consent show|record`, `studio budget show|check`: offline is the default "
-  "and needs no flag; `--provider mock:<script>` (R6-032) and `--provider replay:<audit.json>` (ReplayProvider over "
-  "stored redacted Round 5 audits) are selectable and always labelled mock in output and manifests; consent is "
+  "and needs no flag; `--provider mock:<script>` (the R6-032 fault-injection decorator over the existing "
+  "ScriptedModelProvider, include/midigenesis/ai/provider.h:151; the plan-level MockProvider of "
+  "include/midigenesis/ai/ai.h:46 stays the offline parser double) and `--provider replay:<cassette>` (the one "
+  "replay class: the existing ReplayProvider of include/midigenesis/ai/audit.h in the strict request-hash mode R6-107 "
+  "adds, serving the single Round 5 cassette corpus built by R6-108) are selectable and always labelled mock in "
+  "output and manifests; the order-based MG-180 replay mode is not selectable from the CLI, so there is one replay "
+  "semantics; consent is "
   "recorded non-interactively only with `consent record --scope <scope> --i-agree` and stored in the workspace; a "
   "command that would call a provider without recorded consent exits 8; budget reservation is checked before dispatch "
   "(exit 9 when the reservation fails); a provider failure exits 10 and reports the terminal state, never switching to "
@@ -151,18 +230,20 @@ F(63, "Provider, consent and budget commands (offline default, mock and replay)"
   "(reproducible LLM evaluation needs the exact model and configuration recorded with each result).",
   "A consent record appears without the explicit flag, a mock result is unlabelled, a failure switches provider or "
   "resends, or an offline run opens a socket.",
-  "R6-032 authored fault scripts; stored redacted Round 5 audit files (no new provider call).",
+  "R6-032 authored fault scripts; R6-108 cassettes of stored redacted Round 5 exchanges (no new provider call).",
   [PROV_Q,
    ("Real providers from the CLI?", "Not in this feature: mg_studio_cli is Qt- and network-free; selecting `claude` or "
     "`local` exits 7 with `studio.provider.unavailable_in_cli`. The optional extension is out of pass."),
    ("Where is consent stored?", "In the workspace's existing consent record (src/ai/consent_policy.cpp semantics); "
     "never in a CLI config file; no credentials in the workspace."),
-   ("Replay input?", "Redacted audit JSON read through auditFromJson; ReplayProvider reports `redactionAltered`, which "
-    "the output carries.")],
-  PLAN_CORE + " Provider objects come from the existing Qt-free ScriptedModelProvider/ReplayProvider wrapped by "
-  "BudgetedProvider (include/midigenesis/ai/budget.h).")
+   ("Replay input?", "An R6-106 cassette (SessionAudit records plus provenance) read through auditFromJson and served "
+    "by ReplayProvider in strict mode; a request-hash miss is a provider failure (exit 10, `replay.mismatch`), never a "
+    "fallback; `redactionAltered` is carried in the output."), EXIT_Q],
+  PLAN_CORE + " Provider objects come from the existing Qt-free ScriptedModelProvider (behind the R6-032 decorator) and "
+  "ReplayProvider (strict mode, R6-107) wrapped by BudgetedProvider (include/midigenesis/ai/budget.h); no new "
+  "provider class is added here.")
 
-F(64, "Headless AI song flow command", "L", [R + "061", R + "063"], "T15", "build", "offline",
+F(64, "Headless AI song flow command", "L", [R + "061", R + "063", R + "068"], "T15", "build", "offline",
   ["C01-R3", "C03-R4", "C20-R4"], [],
   ["src/cli/studio_song.cpp", "tests/cli/studio/song/"],
   "`studio song create --brief brief.json [--provider ...] [--until brief|plan|review|generate|approve] [--approve]` "
@@ -188,30 +269,55 @@ F(64, "Headless AI song flow command", "L", [R + "061", R + "063"], "T15", "buil
    ("Brief format?", "The R6-004 JSON sidecar fields (tempo, metre, key, length, sections) plus prose; validated "
     "before any step."),
    ("Resume after a stop?", "`studio song create --resume` continues from the saved step; it never resends an "
-    "uncertain request (the journal marks it and the command exits 7 until the person decides).")],
-  PLAN_CORE + " The GUI page src/gui/ai_song_flow.cpp is not changed; parity is checked in R6-071.")
+    "uncertain request: the journal marks it and the command exits 7 unless `--abandon-uncertain` is given, which "
+    "records the uncertain request as abandoned in the manifest (the scripted default for experiments) and continues "
+    "without resending.")],
+  PLAN_CORE + " The GUI page src/gui/ai_song_flow.cpp is not changed; parity is checked by R6-071 and the R6-207 "
+  "driver.")
 
-F(65, "Role task, critique and proposal commands", "L", [R + "061", R + "063"], "T15", "build", "offline",
-  ["C04-R1", "C04-R3", "C06-R1", "C05-R4"], [],
-  ["src/cli/studio_roles.cpp", "tests/cli/studio/roles/"],
-  "`studio role list|show|run <role> --task ...`, `studio critique run [--critic independent|role]`, `studio proposals "
-  "list|show|accept|reject`: role tasks run through the durable role loops with the role's curated propose-only tool "
-  "subset; critique uses the existing deterministic independent critic and durable critique; every role output is a "
-  "staged proposal and only `proposals accept <id> --base <revision>` commits it, with lock and stale-revision checks; "
-  "tool-loop events are printed as JSON lines with `--events`",
+F(65, "Role task and proposal commands", "L", [R + "061", R + "063"], "T15", "build", "offline",
+  ["C04-R1", "C05-R4", "C07-R3"], [],
+  ["src/cli/studio_roles.cpp", "src/cli/studio_proposals.cpp", "tests/cli/studio/roles/"],
+  "`studio role list|show|run <role> --task ...` and `studio proposals list|show|accept|reject`: role tasks run through "
+  "the durable role loops with the role's curated propose-only tool subset; every role output is a staged proposal and "
+  "only `proposals accept <id> --base <revision>` commits it, with lock and stale-revision checks; tool-loop events "
+  "are printed as JSON lines with `--events`. Critique commands are split out into R6-209 (review finding 14)",
   ["core.r6_studio_role_run", "core.r6_studio_proposal_accept", "cli.r6_studio_roles"],
   "All 20 role profiles are listed; a mock role run yields a staged proposal and no commit; accept on a stale base exits "
-  "7; the independent critic report is byte-identical across runs; tests named here pass",
+  "7; accept on a locked unit exits 7 with the lock named; tests named here pass",
   ["cli.r6_studio_roles transcript"],
-  "Behaviour: role tasks, critique and approvals are scriptable with the same staging and checks as the studio (C04-R1, "
-  "C04-R3, C06-R1), and their traces are machine-readable (C05-R4). Basis: Yang et al. 2024, arXiv:2405.15793 "
-  "(agents act through explicit commands with feedback rather than free-form edits).",
-  "A role output commits without accept, accept ignores a lock or stale base, or critique output differs across runs.",
+  "Behaviour: role tasks and approvals are scriptable with the same staging and checks as the studio (C04-R1, C07-R3), "
+  "and their traces are machine-readable (C05-R4). Basis: Yang et al. 2024, arXiv:2405.15793 (agents act through "
+  "explicit commands with feedback rather than free-form edits).",
+  "A role output commits without accept, or accept ignores a lock or stale base.",
   FIX + "; R6-032 mock role replies.",
-  [PROV_Q,
+  [PROV_Q, EXIT_Q,
    ("Which roles?", "The existing 20 role profiles; no new role."),
    ("Tool subset?", "Unchanged per-role curated subset (at most 20 strict, propose-only tools)."),
    ("Bulk accept?", "No; one proposal per accept call, so every acceptance is an explicit, recorded person action.")],
+  PLAN_CORE + " Uses src/orchestration/role_task_cards.cpp and approval_inbox.cpp.")
+
+F(209, "Critique commands", "L", [R + "061", R + "063", R + "065"], "T15", "build", "offline",
+  ["C04-R3", "C06-R1"], [],
+  ["src/cli/studio_critique.cpp", "tests/cli/studio/critique/"],
+  "Split from R6-065 (review finding 14). `studio critique run [--critic independent|role] [--revision <token>]` and "
+  "`studio critique show <id>`: the independent critic uses the existing deterministic critic "
+  "(src/orchestration/independent_critic.cpp) and durable critique (durable_critique.cpp, critique_iteration.cpp); a "
+  "role critic runs on the mock or replay provider only through the R6-063 selection and returns a staged critique, "
+  "never a commit; output carries `diagnostic, not quality` and the critic thresholds used. Later verbs of the same "
+  "group (`critique check`, `critique counterfactual`, `critique consistency`) are registered by R6-159, R6-161 and "
+  "R6-162 in their own files",
+  ["core.r6_studio_critique_run", "cli.r6_studio_critique"],
+  "The independent critic report is byte-identical across runs and equal to the studio's critique of the same "
+  "revision; a mock role critique is labelled `mock` and commits nothing; tests named here pass",
+  ["cli.r6_studio_critique transcript"],
+  "Behaviour: critique is scriptable with the same deterministic findings as the studio (C06-R1) and its provider "
+  "commentary is labelled (C04-R3). Basis: Yang et al. 2024, arXiv:2405.15793.",
+  "Critique output differs across runs, a role critique commits, or a mock critique is unlabelled.",
+  FIX + "; R6-032 mock critic replies.",
+  [PROV_Q, EXIT_Q,
+   ("Threshold?", "The shipped 0.15 default (independent_critic.h); `--threshold` is recorded in the result."),
+   ("Listening claims in commentary?", "Still rejected as today; the rejection is reported in the result.")],
   PLAN_CORE)
 
 F(66, "Plan edit and MGL apply commands", "L", [R + "061"], "T15", "build", "offline",
@@ -246,7 +352,7 @@ F(67, "Edit-op and lock commands", "L", [R + "061"], "T15", "build", "offline",
   ["core.r6_studio_edit_ops", "core.r6_studio_locks", "cli.r6_studio_edit"],
   "Each op type changes only its target notes (checked by diff); an op touching a locked unit exits 7 with the lock "
   "named and no change; a stale base exits 7; the same op file gives the same revision as the studio edit path on the "
-  "fixture (checked in R6-071); tests named here pass",
+  "fixture (checked by the R6-207 driver); tests named here pass",
   ["cli.r6_studio_edit transcript"],
   "Behaviour: note-level edits and locks are scriptable with the commit-time checks the paper describes (C07-R1, C07-R3, "
   "C07-R4) and bounded patches fail visibly (C05-R2). Basis: Yang et al. 2024, arXiv:2405.15793 (an edit command that "
@@ -281,12 +387,14 @@ F(68, "Branch, promote, merge, restore and history commands", "L", [R + "061", R
     "studio family with the envelope, catalog and exit codes.")],
   PLAN_CORE + " Uses src/workspace/branch_switch.cpp, candidate_promotion.cpp, selective_merge.cpp, revision_restore.cpp.")
 
-F(69, "Album, export, analyze and metrics commands on workspace revisions", "L", [R + "061"], "T15", "build", "offline",
+F(69, "Album, export, analyze and metrics commands on workspace revisions", "L", [R + "061", R + "005"], "T15", "build", "offline",
   ["C18-R1", "C08-R4", "C13-R1", "C09-R4"], [],
   ["src/cli/studio_album_export.cpp", "tests/cli/studio/album_export/"],
   "`studio album create|add-track|order|check|export`, `studio export --format mid|musicxml|mgproj|archive|package "
   "--revision <token> --out <dir>`, `studio analyze [--all] --revision <token>` and `studio metrics --revision "
-  "<token>`: the same album store, exporters and metric registry the studio uses, applied to a named revision; exports "
+  "<token>` (also `--seeds <list>` for analysis over several realisations): the one `analyze --all` implementation of "
+  "Round 6 (review finding 2: no second one on `midigenesis`), using the same album store, exporters and metric "
+  "registry the studio uses, applied to a named revision; exports "
   "write a manifest with revision token, content hash and engine version; metric output labels unknown values and "
   "states `diagnostic, not quality`",
   ["core.r6_studio_album", "core.r6_studio_export_manifest", "cli.r6_studio_analyze"],
@@ -300,8 +408,9 @@ F(69, "Album, export, analyze and metrics commands on workspace revisions", "L",
   "A studio and CLI export of the same revision differ, or a metric is dropped or printed as 0 when unknown.",
   FIX + "; album fixtures from R6-004 songs.",
   [COMMON_Q,
-   ("Overlap with `midigenesis analyze`?", "Same Qt-free registry API (R6-005 adds `--all --seeds` to the legacy CLI); "
-    "this command reads the score from a workspace revision instead of a file."),
+   ("Overlap with `midigenesis analyze`?", "The legacy command keeps its current behaviour; every Round 6 experiment "
+    "uses `studio analyze --all [--seeds]` here, which also accepts `--mgl <file>` for scores outside a workspace; "
+    "R6-005 at most supplies registry API, not a second command."),
    ("Archive scope?", "Portable archive without transcripts by default, as in the studio."),
    ("Output location?", "Only the `--out` directory outside the workspace; exports are derivatives.")],
   PLAN_CORE + " Uses src/workspace/album_store.cpp, src/composer/album.cpp, src/export/package.cpp, "
@@ -338,30 +447,76 @@ F(70, "Batch and script mode with transactional execution and transcript", "L", 
   PLAN_CORE + " Atomicity uses the branch commands of R6-068 (draft branch plus one fast-forward commit), not a new "
   "transaction mechanism.")
 
-F(71, "CLI-GUI parity map and offscreen GUI-path driver", "L",
-  [R + "062", R + "063", R + "064", R + "065", R + "066", R + "067", R + "068", R + "069", R + "070"], "T15", "build",
-  "offline", ["C20-R2"], [],
-  ["docs/cli/parity-map.json", "tests/cli/studio/parity/", "tests/r6/parity/gui_path_driver.cpp"],
+F(71, "CLI-GUI parity map and governance check", "L",
+  [R + "062", R + "063", R + "064", R + "065", R + "066", R + "067", R + "068", R + "069", R + "070", R + "209"],
+  "T15", "build", "offline", ["C20-R2"], [],
+  ["docs/cli/parity-map.json", "tests/cli/studio/parity/"],
   "A parity map links every IA catalogue `action` and `dialog` (docs/round4/ux/ia-catalogue.json) and every studio "
   "command id to a studio CLI command, or to an exemption class with a reason (presentation-only: theme, layout, panel "
-  "focus, playback transport, tour); `governance.r6_cli_parity` fails when an item has neither or the map is stale; an "
-  "offscreen Qt driver executes each mapped action through the studio's own controller code on a fixture and writes "
-  "the resulting revision content hash and export hash, so the CLI and GUI paths can be compared",
-  ["governance.r6_cli_parity", "cli.r6_parity_execute", "ux.r6_parity_driver"],
-  "Every IA action and dialog is mapped or exempt with a reason (0 unmapped); every mapped command runs on its fixture; "
-  "the driver writes one hash record per mapped action; tests named here pass",
-  ["docs/cli/parity-map.json", "ux.r6_parity_driver hash records"],
+  "focus, playback transport, tour); each mapped row names its command group (compose: song, plan, edit, lock; manage: "
+  "branch, album, export, provider, roles, critique) and the fixture it runs on; `governance.r6_cli_parity` fails when "
+  "an item has neither a mapping nor an exemption or the map is stale; every mapped CLI command runs on its fixture. "
+  "The offscreen GUI-path driver is split out (review finding 14) into R6-207 (compose groups) and R6-208 (manage "
+  "groups)",
+  ["governance.r6_cli_parity", "cli.r6_parity_execute"],
+  "Every IA action and dialog is mapped or exempt with a reason (0 unmapped); every mapped command runs on its fixture "
+  "and writes its revision content hash; tests named here pass",
+  ["docs/cli/parity-map.json", "cli.r6_parity_execute hash records"],
   "Behaviour: every studio action used in an experiment has a CLI equivalent, and the claim is checked by enumeration, "
   "not asserted (C20-R2). Basis: Memon, Banerjee and Nagarajan 2003, doi:10.1109/WCRE.2003.1287256 (GUI ripping: "
   "enumerate a GUI's actions automatically to test them).",
-  "An IA action is neither mapped nor exempt, or the driver cannot execute a mapped action.",
+  "An IA action is neither mapped nor exempt, or a mapped CLI command cannot run on its fixture.",
   "docs/round4/ux/ia-catalogue.json; R6-004 songs; workspace fixtures.",
   [("Exemptions?", "Only presentation-only items (theme, layout, focus, folding, playback transport, tour, about); each "
     "carries a one-line reason; anything that changes the song, provider state or files must map."),
-   ("GUI driver platform?", "QT_QPA_PLATFORM=offscreen, as the existing GUI tests; no screen, no listening."),
-   ("New IA items later?", "The governance check fails until the new item is mapped or exempt.")],
-  "Map is data plus a `python -I` governance check; the driver is a Qt test executable under tests/r6/parity/ that "
-  "links the GUI library and calls controller methods directly (no pixel clicks); mg_core and mg_studio_cli unchanged.")
+   ("New IA items later?", "The governance check fails until the new item is mapped or exempt."),
+   ("Why split?", "The map and its check are data plus Python; the Qt driver is native work per command group, so it "
+    "lives in R6-207 and R6-208.")],
+  "Map is data plus a `python -I` governance check (it inserts its own directory into sys.path because `-I` leaves it "
+  "out); no C++ or CMake; mg_core and mg_studio_cli unchanged.")
+
+F(207, "Offscreen GUI-path parity driver: compose groups", "L", [R + "071", R + "064", R + "066", R + "067"], "T15",
+  "build", "offline", ["C20-R2", "C07-R1"], [],
+  ["tests/r6/parity/gui_path_driver.cpp", "tests/r6/parity/groups_compose.cpp", "tests/r6/parity/CMakeLists.txt"],
+  "Split from R6-071 (review finding 14). An offscreen Qt test executable (QT_QPA_PLATFORM=offscreen) that executes "
+  "each mapped action of the compose groups (song flow, plan apply, edit ops, locks) through the studio's own "
+  "controller code on its fixture and writes the resulting revision content hash and export hash, one record per "
+  "mapped action, in the same JSON shape as cli.r6_parity_execute so CLI and GUI paths can be compared; the driver "
+  "core (fixture loading, hash records) is shared with R6-208",
+  ["ux.r6_parity_driver_compose"],
+  "Every compose-group row of docs/cli/parity-map.json produces one driver hash record; a planted mismatch (a fixture "
+  "edited between the runs) is reported with the first differing field; tests named here pass",
+  ["ux.r6_parity_driver_compose hash records"],
+  "Behaviour: the GUI path of every mapped compose action can be executed headless and compared with the CLI path "
+  "(C20-R2, C07-R1). Basis: Memon, Banerjee and Nagarajan 2003, doi:10.1109/WCRE.2003.1287256.",
+  "A mapped compose action cannot be driven, or the driver writes no hash record for it.",
+  "docs/cli/parity-map.json; R6-004 songs; workspace fixtures.",
+  [("GUI driver platform?", "QT_QPA_PLATFORM=offscreen, as the existing GUI tests; no screen, no listening."),
+   ("Pixel clicks?", "None; controller methods are called directly, as the studio's own actions do."),
+   ("Provider actions?", "Mock and replay only through the same R6-063 selection as the CLI.")],
+  "Qt test executable under tests/r6/parity/ linking the GUI library (test-only, not shipped); mg_core and "
+  "mg_studio_cli unchanged.")
+
+F(208, "Offscreen GUI-path parity driver: manage groups", "L",
+  [R + "207", R + "063", R + "065", R + "068", R + "069", R + "209"], "T15", "build", "offline", ["C20-R2", "C09-R2"],
+  [],
+  ["tests/r6/parity/groups_manage.cpp"],
+  "Split from R6-071 (review finding 14). Adds the manage groups (branch, promote, merge, restore, album, export, "
+  "provider and consent state, role tasks, proposals, critique) to the R6-207 driver: each mapped action runs through "
+  "the studio's controller code on its fixture and writes the same hash records",
+  ["ux.r6_parity_driver_manage"],
+  "Every manage-group row of docs/cli/parity-map.json produces one driver hash record; together with R6-207 every "
+  "mapped row has a record; tests named here pass",
+  ["ux.r6_parity_driver_manage hash records"],
+  "Behaviour: the GUI path of every mapped manage action can be executed headless and compared with the CLI path "
+  "(C20-R2, C09-R2). Basis: Memon, Banerjee and Nagarajan 2003, doi:10.1109/WCRE.2003.1287256.",
+  "A mapped manage action cannot be driven, or a mapped row lacks a record.",
+  "docs/cli/parity-map.json; workspace fixtures with two branches; album fixtures.",
+  [("Promotion in the driver?", "Through the studio's explicit promote action with a scripted person decision, as in "
+    "the CLI `--promote` flag."),
+   ("Consent actions?", "Recorded through the studio's consent dialog controller with the scripted decision; no "
+    "provider is contacted.")],
+  "Adds one source file to the R6-207 test executable; test-only, not shipped.")
 
 F(72, "Studio CLI guide and experiment cookbook", "L", [R + "062", R + "071"], "T15", "research-only", "offline",
   ["C20-R3"], [],
@@ -378,14 +533,16 @@ F(72, "Studio CLI guide and experiment cookbook", "L", [R + "062", R + "071"], "
   "Basis: Pineau et al. 2021, arXiv:2003.12206 (reproducibility checklists ask for complete, runnable procedures).",
   "A cookbook script fails, or a command or exit code is undocumented.",
   "R6-004 fixtures; R6-032 mock scripts.",
-  [("Who reads it?", "Claude Code sessions and the research lead; written in plain English, short sentences."),
+  [("Who reads it?", "Claude Code sessions and the research lead, whose research session runs in the Claude desktop "
+    "app (Code tab) or the terminal CLI in its own worktree; every recipe is a plain command line that works the same "
+    "from either; written in plain English, short sentences."),
    ("Real provider examples?", "None; mock and replay only, with the optional extension named as out of pass."),
    ("Docs test runs binaries?", "Yes, the Release midigenesis_ws from the gate build; no new native code.")],
   "Docs plus a `python -I` checker that diffs the docs against `studio --help --json` and runs the cookbook scripts; "
   "no C++ or CMake.")
 
 F(73, "E23 CLI-GUI parity and determinism of studio actions", "L",
-  [R + "002", R + "004", R + "032", R + "061", R + "071"], "T15", "experiment", "offline",
+  [R + "002", R + "004", R + "032", R + "061", R + "071", R + "207", R + "208"], "T15", "experiment", "offline",
   ["C20-R2", "C20-R1", "C03-R4"], ["E23"], ["tests/r6/e23/", "docs/round6/results/E-23/"],
   "Run E23: every mapped studio action through the CLI and through the offscreen GUI-path driver on frozen fixtures; "
   "repeat the CLI in fresh processes; compare revision content hashes, export hashes and stdout bytes",
@@ -393,7 +550,7 @@ F(73, "E23 CLI-GUI parity and determinism of studio actions", "L",
   ["docs/round6/results/E-23/result.md"],
   "See E23. Basis: Memon, Banerjee and Nagarajan 2003, doi:10.1109/WCRE.2003.1287256; Collberg and Proebsting 2016, "
   "doi:10.1145/2812803 (repeatability must be checked by re-running, not assumed).",
-  "See E23 null rule.", FIX + "; R6-071 parity map; R6-032 mock scripts.",
+  "See E23 null rule.", FIX + "; R6-071 parity map; R6-207 and R6-208 driver; R6-032 mock scripts.",
   [("Which actions?", "Every action mapped in docs/cli/parity-map.json at the frozen revision; exempt items excluded and "
     "counted."),
    ("Provider actions?", "Mock and replay only; both arms use the same script and seed."),
@@ -416,21 +573,26 @@ F(74, "E24 script-mode transactional integrity and replay", "L",
   "Experiment via runner (R6-002); calls only midigenesis_ws studio.")
 
 F(75, "E25 catalog sufficiency and provider-state honesty", "L",
-  [R + "002", R + "004", R + "032", R + "061", R + "062", R + "063", R + "071"], "T15", "experiment", "offline",
+  [R + "002", R + "004", R + "032", R + "061", R + "062", R + "063", R + "071", R + "206"] + INSTRUMENTS, "T15", "experiment", "offline",
   ["C20-R2", "C10-R1", "C11-R1", "C12-R3"], ["E25"], ["tests/r6/e25/", "docs/round6/results/E-25/"],
   "Run E25: a deterministic catalog-only client (no LLM) calls every catalogued command from `studio --help --json` "
   "with its documented example, schema-derived invalid inputs and provider-state cases; check exit codes, output "
-  "schemas, egress, fallback, consent and resend; check that every action named by E01..E22 is in the catalog",
+  "schemas, egress, fallback, consent and resend; check that every action named by any frozen entry E01..E55 is in "
+  "the catalog (by design it is: every instrument feature registers its group in the R6-061 table and is a "
+  "predecessor of this feature, and governance.r6_studio_catalog_covers_entries enforces it at every gate)",
   ["research.r6_e25"], "Registered analysis ran; result recorded with manifest",
   ["docs/round6/results/E-25/result.md"],
   "See E25. Basis: Yang et al. 2024, arXiv:2405.15793; Nosek et al. 2018, doi:10.1073/pnas.1708274114 (fix the "
   "analysis before the data).",
-  "See E25 null rule.", "Catalog at the frozen revision; R6-032 fault scripts; frozen entries E01..E22.",
+  "See E25 null rule.", "Catalog at the frozen revision; R6-032 fault scripts; frozen entries E01..E55.",
   [("Why no LLM client?", "An LLM would mix model ability into the measurement; the client is a fixed program, so the "
     "result is about the catalog."),
-   ("Egress measurement?", "In-process network counters plus a loopback listener for the mock; any non-loopback "
-    "connection counts."),
-   ("Experiment action list?", "Extracted by a frozen script from the E01..E22 entries before the run; hashed.")],
+   ("Egress measurement?", "Primary: an out-of-process poll of `Get-NetTCPConnection -OwningProcess <pid>` (no "
+    "administrator rights) on every midigenesis_ws child; secondary: in-process network counters and a loopback "
+    "listener for the mock; any non-loopback connection counts."),
+   ("Experiment action list?", "Extracted by a frozen script from the E01..E55 entries before the run; hashed; the "
+    "same extraction as governance.r6_studio_catalog_covers_entries (R6-062)."),
+   ("Exit codes checked against?", "The one R6-061 table; verdict-bearing commands are checked on `result.outcome`.")],
   "Experiment via runner (R6-002); calls only midigenesis_ws studio.")
 
 # ---------------------------------------------------------------- experiments
@@ -439,9 +601,10 @@ X(23, "CLI-GUI parity and determinism of studio actions",
   "on frozen fixtures, and is CLI output byte-identical across repeated runs in fresh processes?",
   ["C20-R2", "C20-R1", "C03-R4"], ["R6-073"],
   "Arms: (1) CLI `midigenesis_ws studio` call; (2) GUI path: the same action through the studio's controller code in "
-  "the offscreen parity driver (R6-071); (3) CLI repeat in a fresh process (baseline: same-build repeat). Ablation: "
+  "the offscreen parity driver (R6-207 compose groups, R6-208 manage groups); (3) CLI repeat in a fresh process (baseline: same-build repeat). Ablation: "
   "CLI `--dry-run` vs committed run (proposed content hash must equal the committed one). Provider actions use the "
-  "mock (R6-032) and replay arms with the same script and seed in both paths.",
+  "mock (R6-032) and replay arms with the same script and seed in both paths; replay cells exist only where the E33 "
+  "census (R6-108 cassettes) binds a session, and the mapped action is otherwise run on the mock only, labelled.",
   "Every mapped action in docs/cli/parity-map.json x 24 R6-004 songs x 3 seeds where the action takes a seed (census). "
   + CENSUS,
   "Identity rate of revision content hash (and export sha256 for export actions) CLI vs GUI path.",
@@ -480,7 +643,8 @@ X(24, "Script-mode transactional integrity and replay",
 
 X(25, "Catalog sufficiency and provider-state honesty",
   "Can a fixed client that reads only `studio --help --json` run every catalogued command with its documented example, "
-  "get the documented exit code and schema-valid output, and reach every action the Round 6 experiments need, offline "
+  "get the documented exit code (R6-061 table) and schema-valid output, and reach every action the Round 6 "
+  "experiments need, offline "
   "with no silent fallback, implicit consent or automatic resend?",
   ["C20-R2", "C10-R1", "C11-R1", "C12-R3"], ["R6-075"],
   "A deterministic catalog-only client (no LLM) generates calls only from the catalog: documented examples; "
@@ -489,11 +653,13 @@ X(25, "Catalog sufficiency and provider-state honesty",
   "budget exhausted). Baseline: hand-written reference calls for the same commands. Ablation: catalog with examples "
   "removed (schemas only).",
   "Every catalogued command x (examples + invalid cases + provider-state cases), census; plus the action list "
-  "extracted from the frozen entries E01..E22. " + CENSUS,
+  "extracted from the frozen entries E01..E55 (every instrument feature is a predecessor, so the expected coverage is "
+  "complete by design and a gap means a broken registration). " + CENSUS,
   "Fraction of catalogued commands whose documented example exits with the documented code and returns "
   "schema-valid output.",
-  "Invalid inputs returning the documented usage or validation code (expected 100%); coverage of E01..E22 actions by "
-  "the catalog; outbound non-loopback connections (expected 0); silent fallbacks or provider switches (expected 0); "
+  "Invalid inputs returning the documented usage or validation code (expected 100%); coverage of E01..E55 actions by "
+  "the catalog (expected 100% by construction); outbound non-loopback connections, counted out of process (expected "
+  "0); silent fallbacks or provider switches (expected 0); "
   "consent recorded without the explicit flag (expected 0); automatic resends of uncertain requests (expected 0); "
   "schema-only ablation success rate.",
   CENSUS + " Failures are classified by command group and case type.",

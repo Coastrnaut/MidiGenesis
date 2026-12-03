@@ -63,7 +63,10 @@ BER = "Berger 1982, doi:10.1080/00401706.1982.10487790"
 PYONLY = ("Python 3 standard library only, run with `python -I` (no numpy, no third-party package); no C++ or CMake "
           "change except ctest registration lines; mg_core (src/core, midi, theory, generators, analysis, evolution, "
           "export) is untouched and stays Qt-free; scripts reach the product only through the shipped studio CLI "
-          "(R6-061) and the R6-002 runner, never by linking or importing product code; at most 4 helper processes at once.")
+          "and the R6-002 runner, never by linking or importing product code; at most 4 helper processes at once; "
+          "statistics come only from the one package scripts/r6/stats/ created by R6-002 (no second Holm, BH, Wilcoxon "
+          "or bootstrap), imported after an explicit sys.path insert because `python -I` leaves the script directory "
+          "off sys.path.")
 STATS_ONLY = ("Pure functions over JSON tables; no CLI call, no file outside the feature's own paths is written; "
               "random draws use `random.Random(20261203)` passed explicitly, never the global generator.")
 PAPER_RO = ("docs/lab/paper/ is read-only for every Round 6 feature: upheld counterarguments and fragile results are "
@@ -121,27 +124,34 @@ th("T23", "C20-R3, C13-R4, C13-R2, C14-R1, C14-R4 (and the statistics of every R
    "a logged deviation; fragile primaries are reported as fragile next to their result.")
 
 # ---------------------------------------------------------------- V statistical honesty (build)
-F(121, "Stats package and a priori power and MDE calculator", "V", [R + "002"], "T23", "build", "offline",
-  ["C20-R3", "C13-R4"], [],
-  ["scripts/r6/stats.py", "scripts/r6/stats/__init__.py", "scripts/r6/stats/basic.py", "scripts/r6/stats/power.py",
-   "scripts/r6/stats/size_entry.py", "scripts/r6/stats/tests/test_power.py"],
-  "Turn the R6-002 helpers (scripts/r6/stats.py) into the package scripts/r6/stats/ (code moved to basic.py, "
-  "`__init__` re-exports every existing name so `from stats import ...` in the runner and in R6-146 keeps working) and "
-  "add power.py: power and MDE for the Round 6 designs (paired Wilcoxon signed-rank and sign test by seeded simulation "
-  "under a location shift, exact McNemar by enumeration over discordant counts, Wilson and Newcombe interval precision, "
-  "TOST power for a declared margin, Spearman interval half-width, and the cluster design effect 1+(m-1)ICC); "
-  "`python -I scripts/r6/stats/size_entry.py E-NN` prints the n needed for power 0.8 at the entry's family-adjusted "
-  "alpha and declared effect of interest, and the MDE at the frozen n; the runner writes the MDE and, for every "
-  "significant result, the type S and type M error estimates at the achieved n into result.json",
-  ["governance.r6_stats_power", "governance.r6_stats_package_compat"],
+F(121, "Power and MDE calculator in the one stats package", "V", [R + "002"], "T23", "build",
+  "offline", ["C20-R3", "C13-R4"], [],
+  ["scripts/r6/stats/power.py", "scripts/r6/stats/size_entry.py", "scripts/r6/stats/tests/test_power.py"],
+  "Add power.py to the one statistics package scripts/r6/stats/ that R6-002 creates (review finding 5: a package, no "
+  "scripts/r6/stats.py module beside it, and no second Holm, BH, Wilcoxon or bootstrap anywhere in Round 6; the "
+  "R6-002 package mirrors include/midigenesis/analysis/paired_stats.h: Wilcoxon signed-rank with zero differences dropped, "
+  "mid-ranks for ties and exact p up to the same limit, Holm with not-run members at p = 1, matched-pairs "
+  "rank-biserial, percentile bootstrap with quantile7 (the paired_stats quantile7 definition, R type 7)): power and "
+  "MDE for the Round 6 designs (paired Wilcoxon signed-rank and sign test by seeded simulation under a location shift, "
+  "exact McNemar by enumeration over discordant counts, Wilson and Newcombe interval precision, TOST power for a "
+  "declared margin, Spearman interval half-width, and the cluster design effect 1+(m-1)ICC); `python -I "
+  "scripts/r6/stats/size_entry.py E-NN` prints the n needed for power 0.8 at the entry's family-adjusted alpha and "
+  "declared effect of interest, and the MDE at the frozen n; the runner writes the MDE and, for every significant "
+  "result, the type S and type M error estimates at the achieved n into result.json. Parity with paired_stats.h is "
+  "R6-002's check (governance.r6_stats_parity); power simulations call the package's Wilcoxon and sign tests, so "
+  "they inherit that parity and no second parity harness is added; the package's zero rule (zero differences "
+  "dropped for the test, counted beside the effect) and quantile7 bootstrap convention apply throughout",
+  ["governance.r6_stats_power"],
   "Power values match hand-computed or published reference values within 0.01 (exact cases) or the simulation's Monte "
-  "Carlo error (simulated cases); every R6-002 import still resolves; an entry whose frozen n gives power below 0.8 "
-  "is refused at freeze unless it is labelled `precision-only` with a target interval half-width",
+  "Carlo error (simulated cases); power.py calls the package's statistical tests and defines none of its own; an entry "
+  "whose frozen n gives power below 0.8 is refused at freeze unless it is "
+  "labelled `precision-only` with a target interval half-width",
   ["scripts/r6/stats/tests/power_reference.json", ".autonomy/evidence/<MG>/power-selftest.json"],
   "Behaviour: every Round 6 entry states before the run what effect it could detect and every result states its MDE "
-  "and type S/M risk (C20-R3: negatives delimit only what the test could detect). Basis: " + FAUL + "; " + GC + ".",
-  "A computed power differs from its reference beyond tolerance, or an underpowered entry freezes without the "
-  "precision-only label.",
+  "and type S/M risk (C20-R3: negatives delimit only what the test could detect), from one statistics implementation "
+  "checked against the shipped C++ one. Basis: " + FAUL + "; " + GC + ".",
+  "A computed power differs from its reference beyond tolerance, power.py re-implements a package test, or an "
+  "underpowered entry freezes without the precision-only label.",
   "Reference tables written for the tests (hand-computed exact McNemar and Wilson cases; seeded simulations).",
   [("Simulation size?", "10,000 replications with seed 20261203 for simulated power; Monte Carlo SE printed beside "
     "every simulated value."),
@@ -149,6 +159,9 @@ F(121, "Stats package and a priori power and MDE calculator", "V", [R + "002"], 
     "equivalently, the probability of a positive difference; both printed."),
    ("Clustered units?", "Design effect from the entry's declared ICC (default 0.3 when none is declared, a "
     "conservative value) applied to the number of units; the entry records which ICC was used."),
+   ("Imports under `python -I`?", "`-I` leaves the script directory off sys.path, so every Round 6 script inserts "
+    "scripts/r6/ explicitly (`sys.path.insert(0, <its own scripts/r6 directory>)`) before `from stats import ...`, as "
+    "existing repository scripts do; the governance test runs each entry point with `python -I` to prove it."),
    ("Who calls size_entry?", "The feature agent of each experiment, before freeze; the runner refuses a frozen entry "
     "without an `mde` field.")],
   PYONLY + " " + STATS_ONLY)
@@ -162,7 +175,7 @@ F(122, "Equivalence testing (TOST) and null-result wording guard", "V", [R + "12
   "independent proportions (Newcombe hybrid score interval), and correlations (Fisher z); every result gets one of "
   "`difference`, `equivalent within +/-margin`, `difference but within margin`, `inconclusive`. A wording guard scans "
   "result.md files: `no effect`, `no difference`, `did not change`, `same as` are allowed only next to an "
-  "`equivalent` outcome, `significant` only with a family-adjusted p from the registry (R6-123), and every null names "
+  "`equivalent` outcome, `significant` only with a family-adjusted p from the multiplicity registry, and every null names "
   "its margin and MDE",
   ["governance.r6_stats_tost", "governance.r6_null_wording"],
   "TOST p-values and intervals match hand-computed values; a planted result.md that says 'no effect' with an "
@@ -185,12 +198,14 @@ F(122, "Equivalence testing (TOST) and null-result wording guard", "V", [R + "12
 
 F(123, "Multiplicity registry declared before any run", "V", [R + "121"], "T23", "build", "offline",
   ["C20-R3", "C14-R1"], [],
-  ["scripts/r6/stats/multiplicity.py", "scripts/r6/stats/registry/multiplicity.json",
+  ["scripts/r6/stats/fdr.py", "scripts/r6/stats/registry/build_registry.py", "scripts/r6/stats/registry/multiplicity.json",
    "scripts/r6/stats/tests/test_multiplicity.py"],
   "Build one registry of every hypothesis test of every Round 6 entry from the frozen experiments-r6.md: per entry a "
   "confirmatory family (Holm step-down over its primary contrasts, as each entry's analysis plan states), a secondary "
   "family (Benjamini-Hochberg at q 0.05, labelled exploratory), and one round-level family of all primary outcomes "
-  "(BH at q 0.05) for the paper's which-reasons-held table; the registry is frozen with its sha256 beside the entry "
+  "(BH at q 0.05) for the paper's which-reasons-held table; adjustments call the package's Holm (R6-002, mirroring "
+  "paired_stats.h holm) and the package's one Benjamini-Hochberg function, which this feature adds as "
+  "scripts/r6/stats/fdr.py (paired_stats.h has no BH); nothing else implements either; the registry is frozen with its sha256 beside the entry "
   "hashes and checked by the runner; adjusted p-values are final only when every family member has reported, and a "
   "member that did not run counts as p = 1 and is listed; any p-value in a result file without a registry key is "
   "refused; adding or moving a test after freeze requires a deviation entry",
@@ -208,6 +223,9 @@ F(123, "Multiplicity registry declared before any run", "V", [R + "121"], "T23",
    ("Why BH round-wide and Holm within entries?", "Within an entry the contrasts are confirmatory (family-wise "
     "control); across about 40 entries the paper reports a discovery table, where false discovery rate control fits."),
    ("Census entries?", "Deterministic censuses carry no p-value and are registered as `census` (no adjustment)."),
+   ("Red-team cases?", "Only E37's own cases (counterarguments that are not a primary or secondary of another entry) "
+    "get test ids; cases that cite another entry's frozen outcome are registered as `cited` with the owning test id, "
+    "so no p-value is counted twice."),
    ("Format?", "JSON: entry id, test id, family id, method, alpha or q, role (primary, secondary, red-team case).")],
   PYONLY + " " + STATS_ONLY)
 
@@ -218,8 +236,10 @@ F(124, "Effect sizes with cluster bootstrap, BCa and Newcombe intervals", "V", [
   "differences beside it, paired and unpaired risk differences with Newcombe intervals, conditional odds ratio for "
   "McNemar with an exact interval, Spearman and Kendall tau-b with bootstrap intervals, and seed-vs-brief variance "
   "components (ICC(1)) for seed-variance claims; intervals by cluster bootstrap that resamples the declared cluster "
-  "(brief, song, workspace, album) and then its units, BCa by default with percentile fallback when the acceleration "
-  "is undefined; 10,000 resamples, seed 20261203; every row states n units, n clusters, zeros and method",
+  "(brief, song, workspace, album) and then its units, built on the package's one resampling routine (R6-002; quantile7 "
+  "convention and the paired_stats zero rule: zero differences dropped for the test, counted beside the effect), BCa "
+  "by default with percentile fallback when the acceleration is undefined; 10,000 resamples, seed 20261203; every row "
+  "states n units, n clusters, zeros and method",
   ["governance.r6_stats_effects"],
   "Values match hand-computed tables; a clustered planted table (8 clusters x 10 identical cases) gives the wider "
   "clustered interval, not the case-level one; the zero count appears next to every rank-biserial value",
@@ -230,7 +250,8 @@ F(124, "Effect sizes with cluster bootstrap, BCa and Newcombe intervals", "V", [
   "A clustered table receives a case-level interval, or a rank-biserial value is printed without its zero count.",
   "Synthetic tables written for the tests, including the Round 5 D4 shape (80 cases in 8 workspaces).",
   [("Overlap with R6-146?", "None in code: R6-146 owns AUC, Cliff's delta and MTMM; this feature owns paired and "
-    "clustered effects; both import bootstrap and Holm from the package."),
+    "clustered effects; both import resampling and Holm from the one package (R6-002) and R6-146 depends on this "
+    "feature, so it never builds against an older module."),
    ("Why BCa?", "Better coverage for skewed statistics at n about 24; E40 measures it and the runner switches to "
     "percentile with a logged deviation if BCa fails calibration."),
    ("Kendall or Spearman for objective conflict?", "Both, Kendall tau-b primary (ties are common in metric values)."),
@@ -309,8 +330,14 @@ F(127, "E40 statistics tooling calibration by simulation", "V",
    "docs/round6/results/E-40/manifest.json"],
   "See E40. Basis: " + EF87 + "; " + LAK17 + "; " + BH + "; " + FAUL + ".", "See E40 null rule.",
   "Simulated data only (no music, no CLI run); planted deviation runs from R6-126.",
-  [("Runtime?", "Bootstrap cells use 2,000 replications x 1,999 resamples; closed-form cells 20,000 replications; at "
-    "most 4 worker processes; recorded wall time."),
+  [("Runtime?", "Capped: bootstrap cells use 1,000 replications x 999 resamples and run only at the Round 6 sizes (n = 24 "
+    "and 120 in 24 clusters); n = 12 and 48 use closed-form methods only; Hodges-Lehmann uses an O(n log n) "
+    "selection of the Walsh-average median, not the O(n^2) list; closed-form cells 20,000 replications; at most 4 worker "
+    "processes. Expected CPU time about 12 to 16 core-hours (about 3 to 4 hours wall at 4 workers); a one-cell pilot "
+    "projects the total first, and if it exceeds 24 hours wall the bootstrap cells drop to 500 x 999 (coverage Monte "
+    "Carlo SE about 0.01) as a logged deviation; recorded wall time."),
+   ("C++ paired_stats.h in scope?", "Only through the R6-121 parity fixture (the Python package equals it on shared "
+    "inputs); E40 simulates the Python package, which the runner uses."),
    ("What if a method fails?", "The runner default switches (for example BCa to percentile, or more clusters "
     "required) before confirmatory analyses, recorded as a deviation; E40 itself completes with outcome contrary."),
    ("Is this a music result?", "No: it validates the statistics tooling only; the paper cites it in the method section.")],
@@ -331,7 +358,8 @@ F(128, "E39 multiverse re-analysis of the offline Round 6 primaries", "V",
   "Experiment via the R6-002 runner; uses only scripts/r6/stats/multiverse.py.")
 
 # ---------------------------------------------------------------- U executable red team (build)
-F(129, "Executable red-team harness and verdict ledger", "U", [R + "002", R + "061", R + "122", R + "123"], "T22",
+F(129, "Executable red-team harness and verdict ledger", "U",
+  [R + "002", R + "061", R + "122", R + "123", R + "032", R + "106"], "T22",
   "build", "offline", ["C20-R3"], [],
   ["scripts/r6/redteam/run_redteam.py", "scripts/r6/redteam/case_schema.json", "scripts/r6/redteam/verdicts.py",
    "tests/r6/redteam/selftest/"],
@@ -340,13 +368,20 @@ F(129, "Executable red-team harness and verdict ledger", "U", [R + "002", R + "0
   "a machine predicate (metric, comparison, margin, direction, unit, cluster), the studio CLI calls that produce the "
   "data (through the R6-002 runner only), the decision rule (one-sided test, TOST equivalence or census) and its "
   "multiplicity key, and two planted fixtures: one where the counterargument holds by construction and one where it "
-  "fails. `python -I scripts/r6/redteam/run_redteam.py --case <id> [--smoke]` returns a verdict; " + VERDICT + " "
+  "fails. Each case has one of two types (review finding 11): `own` (the counterargument is not a primary or "
+  "secondary of any other frozen entry; the case produces its own data through the CLI on fixtures drawn from a seed "
+  "stream disjoint from every entry's) or `cited` (the counterargument is the primary of another entry E-NN; the "
+  "confirmatory verdict is only a mapping of that entry's frozen outcome: contrary -> upheld, support -> rejected, "
+  "null or not_estimable -> inconclusive, with no new test, no new p-value and no second multiplicity family; at gates "
+  "its smoke run exercises the shared instrument at small n as a labelled regression check only). "
+  "`python -I scripts/r6/redteam/run_redteam.py --case <id> [--smoke]` returns a verdict; " + VERDICT + " "
   "Smoke mode (small n) runs at every gate as regression; a verdict that changes from the last recorded one is "
   "reported as a red-team flip; every upheld verdict writes a concession proposal keyed to the claim reason. " + PAPER_RO,
   ["governance.r6_redteam_harness", "governance.r6_redteam_selftest"],
   "Every case in the self-test returns `upheld` on its counterargument-true fixture and `rejected` on its "
   "counterargument-false fixture; a case that cannot fail (same verdict on both fixtures) is refused; a case without "
-  "a source hash, margin or multiplicity key is refused",
+  "a source hash, margin or multiplicity key is refused; a `cited` case without an owning entry id, or an `own` case "
+  "whose contrast matches a registered primary of another entry, is refused",
   ["tests/r6/redteam/selftest/report.json", ".autonomy/evidence/<MG>/redteam-selftest.json"],
   "Behaviour: a counterargument becomes a test that passes when the counterargument is right and can be shown to fail "
   "when it is wrong, rerun at every gate (C20-R3). Basis: " + DEM + "; " + MEL + ".",
@@ -362,7 +397,7 @@ F(129, "Executable red-team harness and verdict ledger", "U", [R + "002", R + "0
   PYONLY)
 
 F(130, "Red-team cases: plan and realiser claims (C01, C02, C03, C15, C16, C17)", "U",
-  [R + "129", R + "004", R + "005", R + "007", R + "035", R + "106"], "T22", "build", "offline",
+  [R + "129", R + "004", R + "005", R + "007", R + "018", R + "035", R + "106"], "T22", "build", "offline",
   ["C01-R1", "C01-R2", "C01-R4", "C02-R1", "C03-R3", "C15-R1", "C15-R3", "C16-R2", "C16-R1", "C17-R1", "C17-R3"], [],
   ["tests/r6/redteam/cases/plan/", "scripts/r6/redteam/adapters/plan.py"],
   "Ten executable cases, each passing when its counterargument is right: RT-C01-1 checked direct notes (best-of-k at "
@@ -377,7 +412,8 @@ F(130, "Red-team cases: plan and realiser claims (C01, C02, C03, C15, C16, C17)"
   "(standardised difference within 0.2); RT-C16-2 parameters have dead zones (share of adjacent levels with "
   "byte-identical output > 0.25); RT-C17-1 plan-shaped adherence is circular (it passes realisations whose notes were "
   "swapped across sections with plan tags kept, rate > 0.1); RT-C17-2 a THEME-stripped plan matches the full plan on "
-  "full-song structure diagnostics (TOMI; margin 0.3 SD). " + ARMS,
+  "full-song structure diagnostics (TOMI; margin 0.3 SD). Case types (R6-129): cited - RT-C01-1, RT-C01-2 and "
+  "RT-C03-1 (E18), RT-C02-1 and RT-C17-2 (E02); own - RT-C15-1, RT-C15-2, RT-C16-1, RT-C16-2, RT-C17-1. " + ARMS,
   ["research.r6_redteam_plan"],
   "All ten cases pass the R6-129 self-test (upheld on their true fixture, rejected on their false fixture) and "
   "produce a smoke verdict from the studio CLI on the frozen fixtures",
@@ -414,7 +450,9 @@ F(131, "Red-team cases: agents, tools, revision, providers, budget and selection
   "non-dominated candidates at the random-ranking rate (TOST around the random expectation, margin 0.05; X7 "
   "replication); RT-C13-2 seed variance is at least as large as between-brief variance for the composite (ICC <= 0.5); "
   "RT-C14-1 a Chebyshev score or a 5-weight sweep keeps every distinct trade-off the Pareto front keeps on pools of 10 "
-  "(coverage difference within 0.05; RP-151). " + ARMS,
+  "(coverage difference within 0.05; RP-151). Case types (R6-129): cited - RT-C04-1 (E19), RT-C05-2 (E20), "
+  "RT-C06-1 (E21), RT-C06-2 (E30), RT-C11-1 (E22), RT-C13-2 (E09), RT-C14-1 (E11); own - RT-C05-1, RT-C12-1, "
+  "RT-C12-2, RT-C13-1. " + ARMS,
   ["research.r6_redteam_agents"],
   "All eleven cases pass the R6-129 self-test and produce a smoke verdict; model-dependent cases report replay-cell "
   "counts and label missing cells",
@@ -450,7 +488,9 @@ F(132, "Red-team cases: workspace, export, privacy, album, provenance and reprod
   "ornamented and inner-voice borrowings is below 0.5; RT-C19-2 a reference or licence label is lost on some path "
   "(CLI, MCP, export); RT-C20-1 an environment perturbation (other working directory, environment variables, thread "
   "count, locale, a path with spaces) changes SMF bytes (Round 5 S6); RT-C20-2 re-realising a stored LLM plan on its "
-  "recording build gives different bytes. Census cases are upheld by any single counterexample",
+  "recording build gives different bytes. Census cases are upheld by any single counterexample. Case types (R6-129): "
+  "cited - RT-C07-1 (E06), RT-C08-1 (E07), RT-C09-1 (E08), RT-C10-1 (E15), RT-C10-2 (E34), RT-C19-1 (E04), "
+  "RT-C20-2 (E16); own - RT-C07-2, RT-C08-2, RT-C18-1, RT-C19-2, RT-C20-1",
   ["research.r6_redteam_workspace"],
   "All twelve cases pass the R6-129 self-test and produce a smoke verdict through the studio CLI with zero outbound "
   "connections",
@@ -464,8 +504,9 @@ F(132, "Red-team cases: workspace, export, privacy, album, provenance and reprod
    ("Canary?", "A loopback resolver and proxy record every lookup and connect attempt; the run itself has no network "
     "permission; any non-loopback attempt is a counterexample."),
    ("Environment perturbations?", "Five frozen variants listed in the case; each run in a fresh temporary directory."),
-   ("Overlap with E04, E06, E07, E08, E15?", "Same instruments, separate frozen decision rules and fixtures; the cases "
-    "are regression tests at every gate, the experiments are the confirmatory measurements.")],
+   ("Overlap with E04, E06, E07, E08, E15, E16, E34?", "Those cases are `cited`: their confirmatory verdict is the "
+    "owning entry's frozen outcome, mapped; at gates they run as regression checks only; the experiments are the "
+    "confirmatory measurements, counted once.")],
   PYONLY)
 
 F(133, "Joint-entailment map and conjunction analysis", "U", [R + "129", R + "005", R + "007", R + "010"], "T22",
@@ -503,25 +544,34 @@ F(133, "Joint-entailment map and conjunction analysis", "U", [R + "129", R + "00
   PYONLY)
 
 # ---------------------------------------------------------------- U experiments
-F(134, "E37 executable red-team battery", "U", [R + "002", R + "130", R + "131", R + "132"], "T22", "experiment",
-  "offline",
+# Owning experiment features of the `cited` red-team cases (review finding 11): E37 reads their frozen outcomes.
+CITED_OWNERS = [R + n for n in ("020", "024", "026", "028", "031", "038", "039", "040", "041", "042", "048", "050",
+                                "052", "053", "098", "118")]
+
+F(134, "E37 executable red-team battery", "U", [R + "002", R + "130", R + "131", R + "132"] + CITED_OWNERS, "T22",
+  "experiment", "offline",
   ["C01-R1", "C01-R4", "C02-R1", "C03-R3", "C04-R1", "C05-R1", "C06-R1", "C07-R1", "C07-R3", "C08-R4", "C09-R1",
    "C10-R1", "C11-R1", "C12-R1", "C13-R3", "C14-R2", "C15-R3", "C16-R2", "C17-R1", "C18-R4", "C19-R2", "C20-R1"],
   ["E37"], ["tests/r6/e37/", "docs/round6/results/E-37/"],
-  "Run E37: all 33 red-team cases at their confirmatory n through the R6-002 runner and the studio CLI, verdicts per "
-  "case with the frozen margins and multiplicity families, and a concession proposal for every upheld case",
+  "Run E37: the 14 `own` red-team cases at their confirmatory n through the R6-002 runner and the studio CLI with the "
+  "frozen margins and multiplicity family; the 19 `cited` cases as mappings of their owning entries' frozen outcomes "
+  "(E02, E04, E06, E07, E08, E09, E11, E15, E16, E18-E22, E30, E34), cited by entry id with no new test; a concession "
+  "proposal for every upheld case",
   ["research.r6_e37"], "Registered analysis ran; result recorded (including null or contrary) with manifest",
   ["docs/round6/results/E-37/result.md", "docs/round6/results/E-37/verdicts.json",
    "docs/round6/results/E-37/concession-proposals.md", "docs/round6/results/E-37/manifest.json"],
   "See E37. Basis: " + MEL + "; " + DEM + "; " + LAK17 + ".", "See E37 null rule.",
   FIX + "; planted fixtures per case; stored redacted Round 5 responses via R6-106 (no new provider call).",
   [("Order of cases?", "Randomised once with seed 20261203 and frozen in the entry; recorded in attempts.jsonl."),
-   ("A case's data come from another experiment?", "No: each case produces its own data through the CLI so that it "
-    "can rerun at every gate; shared instruments only."),
+   ("A case's data come from another experiment?", "Only for `cited` cases, and then only the owning entry's frozen "
+    "outcome is read (hash-checked against its manifest); `own` cases produce their own data on a disjoint seed stream; "
+    "no comparison is tested twice in the paper."),
+   ("Owning entry not run or not estimable?", "The cited case is `inconclusive` with the owning entry's reason; it "
+    "is not re-measured here."),
    ("Who edits the paper?", "Nobody in engineering; concession proposals go to the research lead.")],
   "Experiment via the R6-002 runner calling only the studio CLI; replay provider from R6-106.")
 
-F(135, "E38 joint entailment on shared fixtures", "U", [R + "002", R + "133", R + "004"], "T22", "experiment",
+F(135, "E38 joint entailment on shared fixtures", "U", [R + "002", R + "133", R + "004", R + "037"], "T22", "experiment",
   "offline",
   ["C01-R3", "C02-R2", "C06-R2", "C07-R4", "C13-R4", "C14-R1", "C15-R4", "C16-R3", "C17-R4", "C18-R3", "C20-R4"],
   ["E38"], ["tests/r6/e38/", "docs/round6/results/E-38/"],
@@ -557,26 +607,34 @@ X(37, "Executable red-team battery",
   ["C01-R1", "C01-R4", "C02-R1", "C03-R3", "C04-R1", "C05-R1", "C06-R1", "C07-R1", "C07-R3", "C08-R4", "C09-R1",
    "C10-R1", "C11-R1", "C12-R1", "C13-R3", "C14-R2", "C15-R3", "C16-R2", "C17-R1", "C18-R4", "C19-R2", "C20-R1"],
   [R + "134"],
-  "33 cases (R6-130: 10, R6-131: 11, R6-132: 12), each with its own comparison as stated in its case file: plan route "
-  "vs checked direct notes (replay), hierarchical vs flat and THEME-stripped plans, plan vs looped control, true vs "
-  "shuffled pairings, roles vs single agent (replay), tools vs no tools, repair vs resample (replay), Pareto vs "
-  "Chebyshev and weight sweep, composite vs random ranking, stale/disjoint/locked proposals, roundtrip, kill points, "
-  "canary, bible vs near-duplicate albums, screen transforms, environment perturbations and stored-plan replay. "
+  "33 cases (R6-130: 10, R6-131: 11, R6-132: 12) of two types (R6-129). Confirmatory scope: only the 14 `own` cases, "
+  "whose counterargument is not a primary or secondary of another entry: looped control vs recurrence bands, graded "
+  "degradations vs bands, true vs shuffled pairings, parameter dead zones, swapped-notes adherence circularity, "
+  "diagnosis-tool misdirection, recorded caps vs output lengths, false completions, composite vs random ranking, "
+  "semantic staleness, diff vs F1 disagreement, bible vs near-duplicate albums, label loss, environment perturbations; "
+  "each on fixtures from a seed stream disjoint from every other entry. The 19 `cited` cases (plan vs checked direct "
+  "notes E18, flat and THEME-stripped plans E02, roles vs single agent E19, tools vs no tools E20, repair vs resample "
+  "E21, round curves E30, wording spread E22, seed variance E09, Pareto vs alternatives E11, disjoint proposals E06, "
+  "roundtrip E07, kill points E08, egress E15, canary payload E34, screen recall E04, stored-plan replay E16) are not "
+  "re-tested: their verdict is the mapped frozen outcome of the owning entry, cited by id. "
   "Positive and negative controls: each case's planted counterargument-true and counterargument-false fixtures run "
   "first and must give upheld and rejected; otherwise the case is excluded as invalid and reported.",
   "Per case the n set before freeze by the R6-121 calculator for power 0.8 at its margin and family-adjusted alpha, "
   "capped by the frozen sets (24 briefs x up to 10 seeds, clustered by brief; replay cells as stored); cases whose "
   "achievable power is below 0.8 are labelled precision-only before freeze and report the interval only. Census cases "
-  "cover their whole frozen set. " + CENSUS,
-  "Verdict per case (upheld, rejected, inconclusive) under its frozen decision rule.",
+  "cover their whole frozen set. Cited cases add no units. " + CENSUS,
+  "Verdict per `own` case (upheld, rejected, inconclusive) under its frozen decision rule.",
   "Per-case effect with interval and MDE; count of upheld cases per claim; red-team flips relative to the last smoke "
   "verdicts; replay coverage (stored cells / required cells) per model-dependent case.",
-  "One-sided tests and TOST (R6-122) with Newcombe or cluster-bootstrap intervals (R6-124); Holm within each claim's "
-  "family of cases; Benjamini-Hochberg at q 0.05 across all non-census cases for the round-level upheld list "
-  "(R6-123 registry); census cases: any counterexample upholds, Wilson interval for the counterexample rate. "
-  "Multiverse labels (R6-125) reported for non-census cases.",
+  "One-sided tests and TOST (R6-122) with Newcombe or cluster-bootstrap intervals (R6-124) for `own` cases only; Holm "
+  "within each claim's family of `own` cases; the own-case primaries enter the R6-123 round-level family once, like "
+  "every other entry's primary (no separate red-team BH regime); census cases: any counterexample upholds, Wilson "
+  "interval for the counterexample rate. Cited cases: outcome mapping only (contrary -> upheld, support -> rejected, "
+  "null or not_estimable -> inconclusive), reported with the owning entry id and no p-value. Multiverse labels "
+  "(R6-125) reported for non-census own cases.",
   "Fixed n per case; no interim looks; a case whose planted controls fail is reported invalid, not re-run.", "offline",
-  "Any non-census case upheld after Holm within its claim, or any census case with a counterexample.",
+  "Any non-census `own` case upheld after Holm within its claim, or any `own` census case with a counterexample "
+  "(cited cases inherit their owning entry's falsifier and are not counted again).",
   "The paper may cite, per claim, the counterarguments rejected at their margins with intervals and replay coverage.",
   "Inconclusive cases are listed with their MDE; the paper keeps those concessions as stated and says the test could "
   "not decide at this n.",
@@ -656,8 +714,11 @@ X(40, "Statistics tooling calibration by simulation",
   "Holm and BH on the frozen registry's family sizes with Gaussian-copula dependence (rho 0, 0.5), the R6-121 power "
   "calculator, the R6-125 multiverse labels, and the R6-126 deviation report on ten planted classes plus 20 clean runs. "
   "Baseline: nominal rates; Round 5 case-level Wilson on the D4 shape as the known-bad comparison.",
-  "Bootstrap cells: 2,000 replications x 1,999 resamples (Monte Carlo SE of coverage at 0.95 about 0.005); closed-form "
-  "cells: 20,000 replications (SE about 0.0015); power checks: 10,000 replications per design point.",
+  "Bootstrap cells (n = 24 and 120 clustered only): 1,000 replications x 999 resamples (Monte Carlo SE of coverage at "
+  "0.95 about 0.007, enough against the 0.93 tolerance); closed-form cells: 20,000 replications (SE about 0.0015); "
+  "power checks: 10,000 replications per design point. Compute cap: Hodges-Lehmann by O(n log n) selection; expected "
+  "about 12 to 16 core-hours (3 to 4 hours wall at 4 workers), projected from a one-cell pilot; above 24 hours wall "
+  "the bootstrap cells drop to 500 x 999 as a logged deviation.",
   "Minimum coverage of 95% intervals across the default methods at the Round 6 sizes (n = 24 and 120 clustered).",
   "TOST type I error at true effect = margin; Holm FWER and BH FDR; |computed - simulated power|; multiverse "
   "false-fragile and false-robust rates; deviation recall (planted classes found) and false alarms on clean runs; "
