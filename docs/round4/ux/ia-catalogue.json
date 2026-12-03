@@ -3970,6 +3970,37 @@
    "reachable_today": true
   },
   {
+   "id": "action:actionRegisterPlanner",
+   "kind": "action",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Register planner",
+   "purpose": "Suggest a register band per part and show the parts that collide.",
+   "users": [
+    "composer",
+    "producer"
+   ],
+   "frequency": "sometimes",
+   "task": "arrange",
+   "primary": false,
+   "current": "Tools > Register planner...",
+   "home": {
+    "type": "contextual",
+    "target": "arrange/lanes"
+   },
+   "panels_group": null,
+   "routes": [
+    "Tools > Register planner..."
+   ],
+   "keys": "Alt+T, R",
+   "help": "Suggests octave moves so parts stop crowding the same notes. Nothing changes until you apply it; locked parts stay put.",
+   "moved_by": "MG-596",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
    "id": "action:actionCommandPalette",
    "kind": "action",
    "shells": [
@@ -6647,6 +6678,35 @@
    "keys": "Alt+T, S",
    "help": "See storage use and remove old candidates.",
    "moved_by": "MG-601",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "dialog:RegisterPlannerDialog",
+   "kind": "dialog",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Register planner",
+   "purpose": "Per-part bands, colliding parts and collisions before and after the proposal.",
+   "users": [
+    "composer",
+    "producer"
+   ],
+   "frequency": "sometimes",
+   "task": "arrange",
+   "primary": false,
+   "current": "Tools > Register planner...",
+   "home": {
+    "type": "contextual",
+    "target": "arrange/lanes"
+   },
+   "panels_group": null,
+   "routes": [],
+   "keys": "Alt+T, R",
+   "help": "Review the suggested octave moves. Apply makes them one undoable step; Close changes nothing.",
+   "moved_by": "MG-596",
    "covers": [],
    "reachable_today": true
   },
