@@ -87,6 +87,20 @@ text above, they supersede it.
   the reason entries in lit/C##.json, marks the gap in the node's notes outside the six fields and in status.md, and
   the node cannot pass its check until the note exists.
 
+### Lead decisions 2026-12-03 (T047, T030, T056)
+
+- Q: Where does the FR-007 per-node check live? → A: The independent review files
+  `docs/lab/paper/lit/review-round*-C##.json` are the per-node checks (their `node_review` holds the objections, their
+  closure field the resolution). `adversarial-review.md` "Round 2 (node checks)" indexes them: one line per claim naming
+  the latest review file with a `node_review`, its closure and the FR-007 verdict (pass, revise, concede). That index
+  is the round-2 record FR-007 and the Clarification above ask for; the argument-map status column names the same file.
+- Q: Does a statement about MidiGenesis's own code trace under FR-003? → A: Yes, as a repository fact (never as
+  literature), when a review file's code check (`code_alignment`, `code_fact_checks`, `code_check`) or the claim
+  file's `gaps` records it as verified at a named revision. The trace audit (SC-002) lists such statements separately.
+- Q: Which word count governs when task text names another method? → A: The Clarification above (six field lines,
+  bold labels counted, bullet markers, heading and Check line excluded, hard limit 275). A count that includes bullet
+  markers is higher by the number of bullets and is not the rule.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Each claim has a complete argument node (Priority: P1)

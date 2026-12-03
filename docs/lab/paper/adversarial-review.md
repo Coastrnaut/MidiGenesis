@@ -407,3 +407,37 @@ All checks used only local files and the pinned binary offline:
 - **X3 truncation:** run `midigenesis preview contour_arch --param density=v --seed 1 --bars 8` for
   v ∈ {1, 1.6, 2, 2.2, 2.8, 2.99, 3, 3.4, 4}. The MIDI sha256 groups are {1, 1.6}, {2, 2.2, 2.8, 2.99}, {3, 3.4} and
   {4}. For `drums_rock` energy, 0.2, 0.4 and 0.5 are identical.
+
+---
+
+## Round 2 (node checks)
+
+Recorded 2026-12-03 (RP-002 FR-007, T047). The independent per-node checks are the review files
+`docs/lab/paper/lit/review-round*-C##.json`: each was written by a reviewer who did not write the node, and its
+`node_review` holds the objections and its closure field (`closure`, `closure_verdict` or `closure_decision`; where a
+file has none, the `node_review` verdict) holds the resolution. Each line below names the latest review file with a
+`node_review` for that claim and maps its closure to the FR-007 verdict: **pass** = can close now or acceptable as is;
+**revise** = can close after the listed fixes; "applied" means the node task was closed in ledger.json after that
+review (no further review round was required for the fixes). No node was conceded
+as a whole; concessions sit inside the nodes. Ledger state from `ledger.json` on 2026-12-03.
+
+- C01 (RP-118): review-round8-C01.json; no red team needed, remaining fixes are record wording outside the node; **pass**; RP-118 done.
+- C02 (RP-119): review-round5-C02.json; can close after W1-W3, W6, W7, W9-W11; **revise**, applied; RP-119 done.
+- C03 (RP-120): review-round8-C03.json; can close after the lead re-runs integrate.py; **pass**; RP-120 done (review-round9-C03.json later read one R1 candidate only: partial, not counted).
+- C04 (RP-121): review-round6-C04.json; can close now, R6-1..R6-3 minor edits with the close; **pass**; RP-121 done.
+- C05 (RP-122): review-round5-C05.json; can close once fixes 1-4 are applied; **revise**, applied (review-round6-C05.json, partial, checked them); RP-122 done.
+- C06 (RP-123): review-round6-C06.json; can close now; **pass**; RP-123 done.
+- C07 (RP-124): review-round5-C07.json; can close after W1-W6 and W11; **revise**, applied; RP-124 done.
+- C08 (RP-125): review-round5-C08.json; can close after wording fixes; **revise**, applied; RP-125 done.
+- C09 (RP-126): review-round5-C09.json; can close after the record fixes; **revise**, applied; RP-126 done.
+- C10 (RP-127): review-round5-C10.json; can close after fixes 1-5; **revise**, applied; RP-127 done.
+- C11 (RP-128): review-round7-C11.json; can close after fixes 1-5; **revise**, applied; RP-128 done.
+- C12 (RP-129): review-round6-C12.json; can close after W1-W1d, W2-W2c, W3, W6; **revise**, applied; RP-129 done.
+- C13 (RP-130): review-round5-C13.json; can close after fixes 1-8; **revise**, fixes applied; open: RP-130 awaits the red-team reconcile RP-150 (OpenAlex search rerun).
+- C14 (RP-131): review-round6-C14.json; no closure field; `node_review` asks to reword the Final wording clause; **revise**, applied; RP-131 done.
+- C15 (RP-132): review-round6-C15.json; can close after fixes 1-3; **revise**, applied; RP-132 done.
+- C16 (RP-133): review-round8-C16.json; close after one wording fix; **revise**, applied; RP-133 done.
+- C17 (RP-134): review-round6-C17.json; `node_review` verdict acceptable as is; **pass**; RP-134 done.
+- C18 (RP-135): review-round6-C18.json; can close after fixes 1-7 (node to <= 275 words among them); **revise**, applied; RP-135 done.
+- C19 (RP-136): review-round5-C19.json; `node_review` verdict acceptable as is; **pass**; RP-136 done.
+- C20 (RP-137): review-round5-C20.json; can close after W1, W2, W4-W6; **revise**, applied; RP-137 done.

@@ -136,25 +136,25 @@ Check line.
 
 | Node | Task | Claim (current scope, short) | Status |
 |---|---|---|---|
-| C01 | RP-118 | A typed plan realised deterministically should meet explicit constraints better than direct note writing, mainly on validity and bar bookkeeping; untested compiler, two preprints | lead adversarial check pending |
+| C01 | RP-118 | A typed plan realised deterministically should meet explicit constraints better than direct note writing, mainly on validity and bar bookkeeping; untested compiler, two preprints | checked: review-round8-C01 (pass; adversarial-review.md Round 2) |
 | C02 | RP-119 | Explicit structure in trained generators is associated with better measured structure, in few unreplicated studies | red team answered; lead check completed (review rounds 3-5, latest review-round5-C02) |
 | C03 | RP-120 | Training-free procedural generators can realise an LLM's plan; complementarity unmeasured | see node |
-| C04 | RP-121 | Roles, plans, checks and scopes structure a task in one agent or several; separate agents gained only conditionally | lead check pending |
+| C04 | RP-121 | Roles, plans, checks and scopes structure a task in one agent or several; separate agents gained only conditionally | checked: review-round6-C04 (pass; adversarial-review.md Round 2) |
 | C05 | RP-122 | Fact-returning tools and validators are associated with fewer hallucinated facts in text and code agents; musical diagnoses untested | round-5 review applied |
 | C06 | RP-123 | With a sound check the reviser cannot edit, bounded revision can raise checked-constraint satisfaction; musical quality untested | see node |
 | C07 | RP-124 | Edit contracts keep accepted state unchanged under stale or locked proposals, at the checked granularity | see node |
 | C08 | RP-125 | MIDI and MusicXML outputs are readable by named tools; roundtrip differences enumerable after normalisation, not lossless | see node |
-| C09 | RP-126 | Versioned persistence is designed (not measured) to recover and restore stored states; history records changes, not causes | round-5 re-review applied; lead re-check pending |
-| C10 | RP-127 | Design rationale: explicit offline and remote boundaries can reduce unnecessary disclosure; no privacy guarantee | lead adversarial check pending |
-| C11 | RP-128 | Design rationale: a common contract, capability checks, per-call cost records (latency unrecorded) and failure categories make stated configurations comparable | lead adversarial check pending |
+| C09 | RP-126 | Versioned persistence is designed (not measured) to recover and restore stored states; history records changes, not causes | round-5 re-review applied; checked: review-round5-C09 (revise, applied; adversarial-review.md Round 2) |
+| C10 | RP-127 | Design rationale: explicit offline and remote boundaries can reduce unnecessary disclosure; no privacy guarantee | checked: review-round5-C10 (revise, applied; adversarial-review.md Round 2) |
+| C11 | RP-128 | Design rationale: a common contract, capability checks, per-call cost records (latency unrecorded) and failure categories make stated configurations comparable | checked: review-round7-C11 (revise, applied; adversarial-review.md Round 2) |
 | C12 | RP-129 | Caller-side reservation and bounded calls bound spend by construction and expose incompleteness; no net predictability claim | round-6 re-review applied |
-| C13 | RP-130 | Symbolic metrics are diagnostics, not universal quality measures | review-round5 fixes applied; lead check pending |
+| C13 | RP-130 | Symbolic metrics are diagnostics, not universal quality measures | review-round5 fixes applied; checked: review-round5-C13 (revise); RP-130 open until the RP-150 OpenAlex rerun |
 | C14 | RP-131 | Nondominated selection with diversity can retain trade-offs a fixed weighted sum discards, under conditions X7 missed | see node |
 | C15 | RP-132 | Harmony and motif plans make melody-structure measures controllable and checkable as guards, not quality scores | see node |
-| C16 | RP-133 | Explicit timing, density and velocity parameters make these attributes settable and measurable | lead adversarial check pending |
+| C16 | RP-133 | Explicit timing, density and velocity parameters make these attributes settable and measurable | checked: review-round8-C16 (revise, applied; adversarial-review.md Round 2) |
 | C17 | RP-134 | Section plans state full-song targets checkable outside the generator | review rounds 3-6 applied; red team answered |
-| C18 | RP-135 | A shared album plan could state and check album-level constraints; the album layer is merged but not evaluated; coherence and diversity not claimed | lead check pending |
-| C19 | RP-136 | Provenance makes the deterministic part auditable; a library screen flags near-literal overlap at an unmeasured error rate; not overlap-risk assessment | lead adversarial check pending |
+| C18 | RP-135 | A shared album plan could state and check album-level constraints; the album layer is merged but not evaluated; coherence and diversity not claimed | checked: review-round6-C18 (revise, applied; adversarial-review.md Round 2) |
+| C19 | RP-136 | Provenance makes the deterministic part auditable; a library screen flags near-literal overlap at an unmeasured error rate; not overlap-risk assessment | checked: review-round5-C19 (pass; adversarial-review.md Round 2) |
 | C20 | RP-137 | Pinned artifacts and recorded trails can make the deterministic offline path re-executable (one machine, one build); LLM results recorded, not reproducible; repetition is not replication | RP-157 answered; round-5 review confirmed |
 
 ## Known weak points the evidence round must address
