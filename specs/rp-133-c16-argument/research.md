@@ -125,3 +125,17 @@ Six field bodies: 265 words (whitespace split, labels and **Response:** excluded
 | C16.json gaps: BandCondiNet symbolic cross-track ablation on chord accuracy (0.4946 to 0.4844; 0.4024 to 0.3855), the onset gap stays open | arXiv 2407.10462 Table (screened full text; docs/pdf/arxiv-2407.10462.pdf sha256 383528ab...) |
 
 Six field bodies: 265 words (whitespace split, labels and **Response:** excluded); unchanged from round 4; limit 275.
+
+## Review round 6, supplementary red team redteam-RP-153-R2 and the tempo-range audit (2026-12-03)
+
+| Node or record element | Source |
+|---|---|
+| Claim: by construction, cross-part alignment is rule conformance, not coordination | redteam-C16-R2 claim_level_comment; Jacoby, Polak and London 2021 (C16-R2 contrary) |
+| Claim: cross-part metrics respond to setup (chord-condition adherence; audio beat alignment; one symbolic fit rating), none part-to-part, unvalidated without shuffled and real references | C16-R2 revised_text (RP-099 T045); PopMAG, BandCondiNet (Sec 3.1.1 Eq. 1), JukeDrummer, Makris 2022 Table 4; contrary MuseGAN, Salem 2025, COCOLA, APA |
+| Claim: 'soft in generation; genre specialist checks tempo hard' | main 9f61236b: song.cpp:105, ai.cpp:345-347, genre_specialist.cpp:55-70 and 495-545 |
+| Warrant: 'timing statistics (R1)'; 'cross-part metrics are computable and responsive (R2)' | review-round6 node_review issue 2; R1 and R2 revised_text |
+| Qualifiers: '(MIDI numbers)' and Response wording trimmed to keep the limit; meaning unchanged | word budget |
+| Open items: Counted 18, 11 direct; R2 4 (3); BandCondiNet counted; supplementary red team answered, 5 merges | review-round6 matrix_check and node_review issue 3; RP-099 T046-T047 |
+| C16.json revised_claim, gaps, counterargument; claim-level CL-04..CL-07 (round redteam-RP-153-R2) | redteam-C16-R2 claim_verdict, claim_level_comment, strongest_counterargument, proposed_claim_wording; review-round6 claim_wording |
+
+Six field bodies: 275 words (whitespace split, labels and **Response:** excluded); limit 275.
