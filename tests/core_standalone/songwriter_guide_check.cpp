@@ -14,6 +14,7 @@
 #include "midigenesis/mgl/compiler.h"
 #include "midigenesis/mgl/examples.h"
 #include "midigenesis/mgl/parser.h"
+#include "midigenesis/orchestration/bass_specialist.h"
 #include "midigenesis/orchestration/llm_song_plan.h"
 #include "midigenesis/orchestration/prompt_kit.h"
 #include "midigenesis/orchestration/specialist_stage.h"
@@ -244,6 +245,26 @@ MG_TEST_MAIN(songwriter_guide_check) {
             ++consulted;
         }
         SG_CHECK(consulted == 5);  // every generation specialist has a track in this song
+        ++scenarios;
+    }
+
+    // ---- FR-005: callers outside the specialist stage keep the historical v1 text byte for byte ----
+    {
+        mgl::Project p;
+        auto parsed = mgl::parseText(kSongPlan);
+        SG_CHECK(parsed.document.has_value());
+        p.plan = *parsed.document;
+        auto compiled = mgl::compile(p.plan);
+        SG_CHECK(compiled.composition.has_value());
+        p.score = *compiled.composition;
+        const Snapshot snap = buildSnapshot(p, {}, 1, 0);
+        RecordingMock mock;
+        RoleContext ctx;
+        ctx.provider = &mock;
+        ctx.model = "mock-model";
+        const auto review = analyseBass(snap, {}, ctx);
+        SG_CHECK(review.error.empty());
+        SG_CHECK(mock.systems.size() == 1 && mock.systems[0] == legacyCommentary("bass specialist"));
         ++scenarios;
     }
 

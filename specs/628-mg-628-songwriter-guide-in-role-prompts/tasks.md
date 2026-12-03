@@ -42,9 +42,9 @@
 
 ## Phase 6: Polish & verification
 
-- [ ] T015 Configure and build Release and core Release (-j 16); run targeted and regression tests (prompt_kit, llm_song_plan, refused_plan, specialist, role, orchestration, provider, audit, ai_song) and `^(governance|docs)\.`; logs in .autonomy/evidence/MG-628/
+- [X] T015 Configure and build Release and core Release (-j 16); run targeted and regression tests (prompt_kit, llm_song_plan, refused_plan, specialist, role, orchestration, provider, audit, ai_song) and `^(governance|docs)\.`; logs in .autonomy/evidence/MG-628/
 - [X] T016 Write .autonomy/evidence/MG-628/README.md: source revision, every new hash and the unchanged old hashes, test counts, limitations (no real run, no listening), divergence note (MG-627)
-- [ ] T017 Scoped commits on feat/mg-628-songwriter-guide-prompts (no push, no ledger)
+- [X] T017 Scoped commits on feat/mg-628-songwriter-guide-prompts (no push, no ledger)
 
 ## Optional real validation (not in this feature; owner-capped)
 
@@ -73,3 +73,8 @@
 ## Implementation strategy
 
 MVP = US2 + US1 (pinned entries and specialists using them); US3 adds the opt-in arm and the protocol.
+
+## Phase 7: Convergence
+
+- [X] T018 Add a scenario to tests/core_standalone/songwriter_guide_check.cpp: a direct `analyseBass` call with a recording mock provider sends the historical v1 commentary text byte for byte per FR-005 (partial)
+- [X] T019 Finish the Qt-free core Release build and `ctest --preset windows-msvc-core-release` run, store the logs in .autonomy/evidence/MG-628/ and commit the evidence per NFR-007 (partial)
