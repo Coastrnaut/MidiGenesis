@@ -8,36 +8,36 @@ the lead's "proceed".
 
 ## Phase 1: Setup
 
-- [ ] T001 Snapshot `docs/lab/paper/lit/C07.json` to the scratchpad `sk-c07/C07.before-rp064.json`, confirm it parses, and re-derive the C07-R3 baseline (5 links; matrix: all counted; MOODS and SeraEdit direct)
+- [X] T001 Snapshot `docs/lab/paper/lit/C07.json` to the scratchpad `sk-c07/C07.before-rp064.json`, confirm it parses, and re-derive the C07-R3 baseline (5 links; matrix: all counted; MOODS and SeraEdit direct)
 
 ## Phase 2: Foundational
 
-- [ ] T002 Extract the round-2 C07-R3 comment ("minor revision") from `docs/lab/paper/lit/review-round2-C07-C08-C09-C20.json` as the compliance test for the argument note (cost = MOODS p. 232 more permissive profiles; 34/110 = whole pipeline; per-patch vs persistent lock caveat)
+- [X] T002 Extract the round-2 C07-R3 comment ("minor revision") from `docs/lab/paper/lit/review-round2-C07-C08-C09-C20.json` as the compliance test for the argument note (cost = MOODS p. 232 more permissive profiles; 34/110 = whole pipeline; per-patch vs persistent lock caveat)
 
 ## Phase 3: User Story 1 - Record internally consistent (P1)
 
 **Goal**: `note` agrees with the directness labels. **Independent test**: quickstart step 1.
 
-- [ ] T003 [US1] In `docs/lab/paper/lit/C07.json` C07-R3 `note`, keep the original rationale and append "Revision 3 (2026-12-03): Gray et al. 1976, Ellis and Gibbs, and Greenberg and Marwood are indirect (concurrency locks, analogy to policy locks); MOODS and SeraEdit are direct (unit protection in score editors, per role or per patch, not persistent user-set locks)."; change no link field and no work key
-- [ ] T004 [US1] Check the 5 C07-R3 links against `docs/lab/paper/claim-evidence-matrix.csv`; report the `cs542-20Spr`/`cs542-20spr` work-key case mismatch to the lead (do not rename)
+- [X] T003 [US1] In `docs/lab/paper/lit/C07.json` C07-R3 `note`, keep the original rationale and append "Revision 3 (2026-12-03): Gray et al. 1976, Ellis and Gibbs, and Greenberg and Marwood are indirect (concurrency locks, analogy to policy locks); MOODS and SeraEdit are direct (unit protection in score editors, per role or per patch, not persistent user-set locks)."; change no link field and no work key
+- [X] T004 [US1] Check the 5 C07-R3 links against `docs/lab/paper/claim-evidence-matrix.csv`; report the `cs542-20Spr`/`cs542-20spr` work-key case mismatch to the lead (do not rename)
 
 ## Phase 4: User Story 2 - Argument note follows the reviewer (P1)
 
 **Goal**: cost correctly attributed. **Independent test**: quickstart step 2.
 
-- [ ] T005 [US2] Compare C07-R3 `argument_note` in `docs/lab/paper/lit/C07.json` sentence by sentence with the T002 test and the counted links; keep if compliant (<= 4 sentences), otherwise minimally edit
-- [ ] T006 [US2] Append a file-check line to `docs/lab/paper/lit/search-log-C07.jsonl` (source "file", query "C07-R3 argument_note vs review-round2 comment", notes starting "C07-R3" with the outcome kept|edited)
+- [X] T005 [US2] Compare C07-R3 `argument_note` in `docs/lab/paper/lit/C07.json` sentence by sentence with the T002 test and the counted links; keep if compliant (<= 4 sentences), otherwise minimally edit
+- [X] T006 [US2] Append a file-check line to `docs/lab/paper/lit/search-log-C07.jsonl` (source "file", query "C07-R3 argument_note vs review-round2 comment", notes starting "C07-R3" with the outcome kept|edited)
 
 ## Phase 5: User Story 3 - Persistent-lock search (P3, optional)
 
 **Goal**: honest gap. **Independent test**: search-log lines tagged C07-R3 exist.
 
-- [ ] T007 [US3] Only if the per-worker OpenAlex budget has room after RP-062/RP-063: run at most 6 queries for persistent user-set track or note locks in music editing, log them in `docs/lab/paper/lit/search-log-C07.jsonl` (notes "C07-R3"), screen hits into `docs/lab/paper/lit/screening-C07.csv`; otherwise log that the existing 2026-12-03 collaborative-notation queries cover the question
+- [X] T007 [US3] Only if the per-worker OpenAlex budget has room after RP-062/RP-063: run at most 6 queries for persistent user-set track or note locks in music editing, log them in `docs/lab/paper/lit/search-log-C07.jsonl` (notes "C07-R3"), screen hits into `docs/lab/paper/lit/screening-C07.csv`; otherwise log that the existing 2026-12-03 collaborative-notation queries cover the question
 
 ## Phase 6: Polish
 
-- [ ] T008 Run quickstart.md steps 1-3 and the contract checks in `specs/rp-064-c07-r3-evidence/contracts/reason-evidence.md`; confirm C07-R1, R2, R4 are byte-identical to the T001 snapshot
-- [ ] T009 Record the outcome for the Phase B report; status "implemented, awaiting re-review"
+- [X] T008 Run quickstart.md steps 1-3 and the contract checks in `specs/rp-064-c07-r3-evidence/contracts/reason-evidence.md`; confirm C07-R1, R2, R4 are byte-identical to the T001 snapshot
+- [X] T009 Record the outcome for the Phase B report; status "implemented, awaiting re-review"
 
 ## Dependencies
 
@@ -47,3 +47,7 @@ Parallel: T002 and T004 read different files [P-eligible], edits sequential.
 ## Implementation strategy
 
 MVP = US1 (removes the contradiction). US2 confirms the reviewed note; US3 only if budget allows.
+
+## Phase 7: Convergence
+
+- [ ] T010 Lead: independent re-review of the C07-R3 changes in `docs/lab/paper/lit/C07.json` (note qualified and dated directness sentence, argument note merged to 4 sentences with MOODS p. 232) and the 4 persistent-lock searches; the `cs542-20Spr`/`cs542-20spr` work-key case mismatch with the matrix is left for integrate.py normalisation; then rerun `docs/lab/paper/tools/integrate.py`; feature state until then: implemented, awaiting re-review per FR-007 (missing; owned by the lead)

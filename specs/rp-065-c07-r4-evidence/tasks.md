@@ -8,31 +8,31 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Snapshot `docs/lab/paper/lit/C07.json` to the scratchpad `sk-c07/C07.before-rp065.json`, confirm it parses, and re-derive the C07-R4 baseline (6 links; matrix: Kung-Robinson, Bernstein et al., SeraEdit, IteraSong counted; Haerder-Reuter, Berenson partial; 4 contrary entries)
+- [X] T001 Snapshot `docs/lab/paper/lit/C07.json` to the scratchpad `sk-c07/C07.before-rp065.json`, confirm it parses, and re-derive the C07-R4 baseline (6 links; matrix: Kung-Robinson, Bernstein et al., SeraEdit, IteraSong counted; Haerder-Reuter, Berenson partial; 4 contrary entries)
 
 ## Phase 2: Foundational
 
-- [ ] T002 Extract the round-2 C07-R4 comment ("accept with note") and the claim-level SeraEdit contrary check from `docs/lab/paper/lit/review-round2-C07-C08-C09-C20.json` as the compliance test (derivative of R1/R2; 183-fingerprint measurement shared with R2; IteraSong pre-mutation; 34/110 and 73 vs 105 cost, -8.18 points [-21.10, 5.50] for balance)
+- [X] T002 Extract the round-2 C07-R4 comment ("accept with note") and the claim-level SeraEdit contrary check from `docs/lab/paper/lit/review-round2-C07-C08-C09-C20.json` as the compliance test (derivative of R1/R2; 183-fingerprint measurement shared with R2; IteraSong pre-mutation; 34/110 and 73 vs 105 cost, -8.18 points [-21.10, 5.50] for balance)
 
 ## Phase 3: User Story 1 - Target met honestly (P1)
 
 **Goal**: >= 3 counted, >= 1 direct, derivative status stated. **Independent test**: quickstart steps 1-2.
 
-- [ ] T003 [US1] Check the 6 C07-R4 links in `docs/lab/paper/lit/C07.json` against `docs/lab/paper/claim-evidence-matrix.csv`; keep Haerder-Reuter and Berenson as partial links ("MUST stay recorded as partial and MUST NOT be cited in the argument note"); change no link field
-- [ ] T004 [US1] Compare C07-R4 `argument_note` sentence by sentence with the T002 test and the counted links; keep if compliant (<= 4 sentences, names derivative status, shared SeraEdit measurement, IteraSong pre-mutation checks, completion cost), otherwise minimally edit
+- [X] T003 [US1] Check the 6 C07-R4 links in `docs/lab/paper/lit/C07.json` against `docs/lab/paper/claim-evidence-matrix.csv`; keep Haerder-Reuter and Berenson as partial links ("MUST stay recorded as partial and MUST NOT be cited in the argument note"); change no link field
+- [X] T004 [US1] Compare C07-R4 `argument_note` sentence by sentence with the T002 test and the counted links; keep if compliant (<= 4 sentences, names derivative status, shared SeraEdit measurement, IteraSong pre-mutation checks, completion cost), otherwise minimally edit
 
 ## Phase 4: User Story 2 - Contrary list clean (P2)
 
 **Goal**: no true duplicates; decision recorded. **Independent test**: quickstart step 1 (second line `True`).
 
-- [ ] T005 [US2] Apply the duplicate rule (an entry is a duplicate iff work_key, locator and finding coincide) to C07-R4 `contrary` in `docs/lab/paper/lit/C07.json`; expected: no duplicates (Gray TR p. 2 vs TR pp. 9-10 differ), so no entry is removed
-- [ ] T006 [US2] Append to C07-R4 `note` in `docs/lab/paper/lit/C07.json` one dated sentence: the two Gray 1981 contrary entries are distinct findings (side effects outside the store; waits are aborts) and both stay
-- [ ] T007 [US2] Append a file-check line to `docs/lab/paper/lit/search-log-C07.jsonl` (source "file", notes starting "C07-R4", outcome of T004-T005)
+- [X] T005 [US2] Apply the duplicate rule (an entry is a duplicate iff work_key, locator and finding coincide) to C07-R4 `contrary` in `docs/lab/paper/lit/C07.json`; expected: no duplicates (Gray TR p. 2 vs TR pp. 9-10 differ), so no entry is removed
+- [X] T006 [US2] Append to C07-R4 `note` in `docs/lab/paper/lit/C07.json` one dated sentence: the two Gray 1981 contrary entries are distinct findings (side effects outside the store; waits are aborts) and both stay
+- [X] T007 [US2] Append a file-check line to `docs/lab/paper/lit/search-log-C07.jsonl` (source "file", notes starting "C07-R4", outcome of T004-T005)
 
 ## Phase 5: Polish
 
-- [ ] T008 Run quickstart.md steps 1-3 and the contract checks in `specs/rp-065-c07-r4-evidence/contracts/reason-evidence.md`; confirm C07-R1..R3 are byte-identical to the T001 snapshot
-- [ ] T009 Record the outcome for the Phase B report; status "implemented, awaiting re-review"
+- [X] T008 Run quickstart.md steps 1-3 and the contract checks in `specs/rp-065-c07-r4-evidence/contracts/reason-evidence.md`; confirm C07-R1..R3 are byte-identical to the T001 snapshot
+- [X] T009 Record the outcome for the Phase B report; status "implemented, awaiting re-review"
 
 ## Dependencies
 
@@ -42,3 +42,8 @@ Parallel: none (single shared file); T002 reads a different file [P-eligible wit
 ## Implementation strategy
 
 MVP = US1 (count and derivative status). US2 is record hygiene.
+
+## Phase 6: Convergence
+
+- [ ] T010 Lead: independent re-review of the dated C07-R4 note sentence (two distinct Gray 1981 contrary entries kept) in `docs/lab/paper/lit/C07.json`, then rerun `docs/lab/paper/tools/integrate.py`; feature state until then: implemented, awaiting re-review per FR-007 (missing; owned by the lead)
+- [ ] T011 Lead: review the claim-level edits made under the lead's Phase B instruction (rewritten `gaps` with round-2 direct counts R1 1, R2 1, R3 2, R4 2; `closest_work` SeraEdit entry now full text from the author R1 manuscript; new `wording_log` line) in `docs/lab/paper/lit/C07.json`; outside this feature's spec scope per FR-006 (unrequested; owned by the lead)
