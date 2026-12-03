@@ -6,9 +6,11 @@ real_validation production --out <evidence dir> --work <work dir> [--key-file <p
     [--claude-model claude-opus-5-5] [--qwen-model qwen/qwen3.8-27b] [--local-url http://127.0.0.1:1234]
     [--effort medium] [--album auto|no] [--label <a-z0-9->] [--seeds 1..3, default 2]
     [--dry-run yes] [--resolve <request id> --choice abandon|retry [--acknowledge-duplicate-charge yes]]
-    [--mock yes [--mock-script ok|qwen_fail] [--stop-at before_send|after_send|after_result:<brief/stage/turn>]]
+    [--mock yes [--mock-script ok] [--stop-at before_send|after_send|after_result:<brief/stage/turn>] [--mock-claude-limit-usd <usd>]]
 ```
 
+- Test seams (`--mock-script`, `--stop-at`, `--mock-claude-limit-usd`) are refused (exit 2) without `--mock yes`;
+  `--mock-claude-limit-usd` replaces the campaign limit (the 80% stop line) so a budget stop can be shown with mocks.
 - Exit: 0 song exported by the campaign; 2 usage (incl. test seams without `--mock yes`); 3 refused (preflight, key,
   price), held, failed, budget stop (song may be finished offline, announced); 4 tool error; with `--dry-run yes` 0
   accepted / 3 refused.
