@@ -43,8 +43,8 @@
 
 - [X] T015 [P] Update counts 52 to 57 in README.md, docs/catalog/README.md, docs/guides/engines.md, docs/guides/tutorial.md and the five entries in docs/guides/genre-profiles.md [FR-010]
 - [X] T016 Regenerate docs/catalog/integration.md with `catalog_tool integration-report` and confirm only profile counts changed [FR-010]
-- [ ] T017 Release build, targeted ctest (core.genre_presets, test_genre_profiles, test_analysis, test_orch_genre, catalog.*, planner_forms, cli.presets, cli.generate*, docs.*, governance.*); core-release build and targeted ctest; logs in .autonomy/evidence/MG-635/
-- [ ] T018 Merge main, rebuild, rerun targeted tests, write .autonomy/evidence/MG-635/README.md, commit scoped
+- [X] T017 Release build, targeted ctest (core.genre_presets, test_genre_profiles, test_analysis, test_orch_genre, catalog.*, planner_forms, cli.presets, cli.generate*, docs.*, governance.*); core-release build and targeted ctest; logs in .autonomy/evidence/MG-635/
+- [X] T018 Merge main, rebuild, rerun targeted tests, write .autonomy/evidence/MG-635/README.md, commit scoped
 
 ## Dependencies
 
