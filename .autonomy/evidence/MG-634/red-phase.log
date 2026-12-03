@@ -1,0 +1,1388 @@
+fab660b69e2e022f3b3c08c627ec4024f3632492
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-5/build/windows-msvc
+RegularExpression::compile(): Unmatched [].
+RegularExpression::compile(): Error in compile.
+      Start 750: cli.analyze_profile_setup
+      Start  18: core.preset_aliases
+      Start 740: cli.aliases
+      Start 741: cli.aliases_rejects_arguments
+      Start 742: cli.aliases_resolve_lofi
+      Start 743: cli.aliases_resolve_boom_bap
+      Start 744: cli.aliases_resolve_pop
+      Start 745: cli.aliases_resolve_fallback
+      Start 746: cli.aliases_resolve_mixed
+      Start 747: cli.prompt_preset_lofi
+      Start 748: cli.prompt_preset_fallback
+      Start 749: cli.prompt_preset_override
+ 1/16 Test #750: cli.analyze_profile_setup ..............   Passed    0.72 sec
+ 2/16 Test #740: cli.aliases ............................***Failed  Required regular expression not found. Regex=[lofi	lofi_hiphop	synonym
+.*
+[0-9]+ aliases
+]  0.12 sec
+midigenesis 0.1.0 - local-first algorithmic MIDI composition (offline)
+usage:
+  midigenesis --version
+  midigenesis generate [--preset ID | --prompt TEXT] [--seed N] [--tempo BPM] [--key NOTE:scale] [--form F] [--strategy ROLE=ID[,ROLE=ID]] --out FILE.mid [--project FILE.mgproj]
+  midigenesis validate FILE.mid
+  midigenesis analyze FILE.mid|FILE.mgproj [--weights GENRE]
+  midigenesis render FILE.mid|FILE.mgproj --out FILE.wav
+  midigenesis export FILE.mgproj --dir DIR [--name NAME] [--no-audio]
+  midigenesis av FILE.mid|FILE.mgproj --dir DIR [--name NAME] [--fps N]   (audiovisual package + visual feed)
+  midigenesis midi-export FILE.mid|FILE.mgproj --dir DIR [--name NAME] [--articulations none|keyswitch-basic|cc-basic|MAP.json] [--lanes LANES.json] [--exclude-muted]
+  midigenesis batch CONFIG.json --dir DIR
+  midigenesis campaign CAMPAIGN.json --dir DIR [--max-jobs N]
+  midigenesis campaign --resume DIR [--max-jobs N]
+  midigenesis reproduce generation_settings.json
+  midigenesis catalog [ID]
+  midigenesis presets   (genre profiles accepted by generate --preset; last line is the total)
+  midigenesis strategies [--search TEXT] [--category C] [--role R] [--seed-policy P] [--include-disabled] [--pins FILE]
+  midigenesis preview ID [--param K=V[,K=V]] [--seed N] [--pins FILE] [--role R] [--start-bar N] [--bars N] [--out FILE.mid]
+  midigenesis pipeline PIPELINE.json [--seed N] [--project FILE.mgproj] [--out FILE.mid] [--json]
+  midigenesis mgl validate|format|compile|inspect|revision|patch|decompile ...   (run: midigenesis mgl)
+
+ 3/16 Test #741: cli.aliases_rejects_arguments ..........   Passed    0.11 sec
+ 4/16 Test #743: cli.aliases_resolve_boom_bap ...........***Failed  Required regular expression not found. Regex=["preset": "boom_bap"
+]  0.08 sec
+midigenesis 0.1.0 - local-first algorithmic MIDI composition (offline)
+usage:
+  midigenesis --version
+  midigenesis generate [--preset ID | --prompt TEXT] [--seed N] [--tempo BPM] [--key NOTE:scale] [--form F] [--strategy ROLE=ID[,ROLE=ID]] --out FILE.mid [--project FILE.mgproj]
+  midigenesis validate FILE.mid
+  midigenesis analyze FILE.mid|FILE.mgproj [--weights GENRE]
+  midigenesis render FILE.mid|FILE.mgproj --out FILE.wav
+  midigenesis export FILE.mgproj --dir DIR [--name NAME] [--no-audio]
+  midigenesis av FILE.mid|FILE.mgproj --dir DIR [--name NAME] [--fps N]   (audiovisual package + visual feed)
+  midigenesis midi-export FILE.mid|FILE.mgproj --dir DIR [--name NAME] [--articulations none|keyswitch-basic|cc-basic|MAP.json] [--lanes LANES.json] [--exclude-muted]
+  midigenesis batch CONFIG.json --dir DIR
+  midigenesis campaign CAMPAIGN.json --dir DIR [--max-jobs N]
+  midigenesis campaign --resume DIR [--max-jobs N]
+  midigenesis reproduce generation_settings.json
+  midigenesis catalog [ID]
+  midigenesis presets   (genre profiles accepted by generate --preset; last line is the total)
+  midigenesis strategies [--search TEXT] [--category C] [--role R] [--seed-policy P] [--include-disabled] [--pins FILE]
+  midigenesis preview ID [--param K=V[,K=V]] [--seed N] [--pins FILE] [--role R] [--start-bar N] [--bars N] [--out FILE.mid]
+  midigenesis pipeline PIPELINE.json [--seed N] [--project FILE.mgproj] [--out FILE.mid] [--json]
+  midigenesis mgl validate|format|compile|inspect|revision|patch|decompile ...   (run: midigenesis mgl)
+
+ 5/16 Test #742: cli.aliases_resolve_lofi ...............***Failed  Required regular expression not found. Regex=["preset": "lofi_hiphop"
+]  0.09 sec
+midigenesis 0.1.0 - local-first algorithmic MIDI composition (offline)
+usage:
+  midigenesis --version
+  midigenesis generate [--preset ID | --prompt TEXT] [--seed N] [--tempo BPM] [--key NOTE:scale] [--form F] [--strategy ROLE=ID[,ROLE=ID]] --out FILE.mid [--project FILE.mgproj]
+  midigenesis validate FILE.mid
+  midigenesis analyze FILE.mid|FILE.mgproj [--weights GENRE]
+  midigenesis render FILE.mid|FILE.mgproj --out FILE.wav
+  midigenesis export FILE.mgproj --dir DIR [--name NAME] [--no-audio]
+  midigenesis av FILE.mid|FILE.mgproj --dir DIR [--name NAME] [--fps N]   (audiovisual package + visual feed)
+  midigenesis midi-export FILE.mid|FILE.mgproj --dir DIR [--name NAME] [--articulations none|keyswitch-basic|cc-basic|MAP.json] [--lanes LANES.json] [--exclude-muted]
+  midigenesis batch CONFIG.json --dir DIR
+  midigenesis campaign CAMPAIGN.json --dir DIR [--max-jobs N]
+  midigenesis campaign --resume DIR [--max-jobs N]
+  midigenesis reproduce generation_settings.json
+  midigenesis catalog [ID]
+  midigenesis presets   (genre profiles accepted by generate --preset; last line is the total)
+  midigenesis strategies [--search TEXT] [--category C] [--role R] [--seed-policy P] [--include-disabled] [--pins FILE]
+  midigenesis preview ID [--param K=V[,K=V]] [--seed N] [--pins FILE] [--role R] [--start-bar N] [--bars N] [--out FILE.mid]
+  midigenesis pipeline PIPELINE.json [--seed N] [--project FILE.mgproj] [--out FILE.mid] [--json]
+  midigenesis mgl validate|format|compile|inspect|revision|patch|decompile ...   (run: midigenesis mgl)
+
+ 6/16 Test #744: cli.aliases_resolve_pop ................***Failed  Required regular expression not found. Regex=["preset": "pop"
+]  0.06 sec
+midigenesis 0.1.0 - local-first algorithmic MIDI composition (offline)
+usage:
+  midigenesis --version
+  midigenesis generate [--preset ID | --prompt TEXT] [--seed N] [--tempo BPM] [--key NOTE:scale] [--form F] [--strategy ROLE=ID[,ROLE=ID]] --out FILE.mid [--project FILE.mgproj]
+  midigenesis validate FILE.mid
+  midigenesis analyze FILE.mid|FILE.mgproj [--weights GENRE]
+  midigenesis render FILE.mid|FILE.mgproj --out FILE.wav
+  midigenesis export FILE.mgproj --dir DIR [--name NAME] [--no-audio]
+  midigenesis av FILE.mid|FILE.mgproj --dir DIR [--name NAME] [--fps N]   (audiovisual package + visual feed)
+  midigenesis midi-export FILE.mid|FILE.mgproj --dir DIR [--name NAME] [--articulations none|keyswitch-basic|cc-basic|MAP.json] [--lanes LANES.json] [--exclude-muted]
+  midigenesis batch CONFIG.json --dir DIR
+  midigenesis campaign CAMPAIGN.json --dir DIR [--max-jobs N]
+  midigenesis campaign --resume DIR [--max-jobs N]
+  midigenesis reproduce generation_settings.json
+  midigenesis catalog [ID]
+  midigenesis presets   (genre profiles accepted by generate --preset; last line is the total)
+  midigenesis strategies [--search TEXT] [--category C] [--role R] [--seed-policy P] [--include-disabled] [--pins FILE]
+  midigenesis preview ID [--param K=V[,K=V]] [--seed N] [--pins FILE] [--role R] [--start-bar N] [--bars N] [--out FILE.mid]
+  midigenesis pipeline PIPELINE.json [--seed N] [--project FILE.mgproj] [--out FILE.mid] [--json]
+  midigenesis mgl validate|format|compile|inspect|revision|patch|decompile ...   (run: midigenesis mgl)
+
+ 7/16 Test #745: cli.aliases_resolve_fallback ...........***Failed  Required regular expression not found. Regex=["fallback": true.*no genre word in the prompt matched a preset
+ using the default preset progressive_trance
+]  0.06 sec
+midigenesis 0.1.0 - local-first algorithmic MIDI composition (offline)
+usage:
+  midigenesis --version
+  midigenesis generate [--preset ID | --prompt TEXT] [--seed N] [--tempo BPM] [--key NOTE:scale] [--form F] [--strategy ROLE=ID[,ROLE=ID]] --out FILE.mid [--project FILE.mgproj]
+  midigenesis validate FILE.mid
+  midigenesis analyze FILE.mid|FILE.mgproj [--weights GENRE]
+  midigenesis render FILE.mid|FILE.mgproj --out FILE.wav
+  midigenesis export FILE.mgproj --dir DIR [--name NAME] [--no-audio]
+  midigenesis av FILE.mid|FILE.mgproj --dir DIR [--name NAME] [--fps N]   (audiovisual package + visual feed)
+  midigenesis midi-export FILE.mid|FILE.mgproj --dir DIR [--name NAME] [--articulations none|keyswitch-basic|cc-basic|MAP.json] [--lanes LANES.json] [--exclude-muted]
+  midigenesis batch CONFIG.json --dir DIR
+  midigenesis campaign CAMPAIGN.json --dir DIR [--max-jobs N]
+  midigenesis campaign --resume DIR [--max-jobs N]
+  midigenesis reproduce generation_settings.json
+  midigenesis catalog [ID]
+  midigenesis presets   (genre profiles accepted by generate --preset; last line is the total)
+  midigenesis strategies [--search TEXT] [--category C] [--role R] [--seed-policy P] [--include-disabled] [--pins FILE]
+  midigenesis preview ID [--param K=V[,K=V]] [--seed N] [--pins FILE] [--role R] [--start-bar N] [--bars N] [--out FILE.mid]
+  midigenesis pipeline PIPELINE.json [--seed N] [--project FILE.mgproj] [--out FILE.mid] [--json]
+  midigenesis mgl validate|format|compile|inspect|revision|patch|decompile ...   (run: midigenesis mgl)
+
+      Start 751: cli.analyze_profile_project
+      Start 752: cli.analyze_profile_explicit_derived
+      Start 753: cli.analyze_profile_unknown
+      Start 754: cli.analyze_profile_default
+ 8/16 Test #746: cli.aliases_resolve_mixed ..............***Failed  Required regular expression not found. Regex=["alsoMatched": [
+? *"rock"
+]  0.12 sec
+midigenesis 0.1.0 - local-first algorithmic MIDI composition (offline)
+usage:
+  midigenesis --version
+  midigenesis generate [--preset ID | --prompt TEXT] [--seed N] [--tempo BPM] [--key NOTE:scale] [--form F] [--strategy ROLE=ID[,ROLE=ID]] --out FILE.mid [--project FILE.mgproj]
+  midigenesis validate FILE.mid
+  midigenesis analyze FILE.mid|FILE.mgproj [--weights GENRE]
+  midigenesis render FILE.mid|FILE.mgproj --out FILE.wav
+  midigenesis export FILE.mgproj --dir DIR [--name NAME] [--no-audio]
+  midigenesis av FILE.mid|FILE.mgproj --dir DIR [--name NAME] [--fps N]   (audiovisual package + visual feed)
+  midigenesis midi-export FILE.mid|FILE.mgproj --dir DIR [--name NAME] [--articulations none|keyswitch-basic|cc-basic|MAP.json] [--lanes LANES.json] [--exclude-muted]
+  midigenesis batch CONFIG.json --dir DIR
+  midigenesis campaign CAMPAIGN.json --dir DIR [--max-jobs N]
+  midigenesis campaign --resume DIR [--max-jobs N]
+  midigenesis reproduce generation_settings.json
+  midigenesis catalog [ID]
+  midigenesis presets   (genre profiles accepted by generate --preset; last line is the total)
+  midigenesis strategies [--search TEXT] [--category C] [--role R] [--seed-policy P] [--include-disabled] [--pins FILE]
+  midigenesis preview ID [--param K=V[,K=V]] [--seed N] [--pins FILE] [--role R] [--start-bar N] [--bars N] [--out FILE.mid]
+  midigenesis pipeline PIPELINE.json [--seed N] [--project FILE.mgproj] [--out FILE.mid] [--json]
+  midigenesis mgl validate|format|compile|inspect|revision|patch|decompile ...   (run: midigenesis mgl)
+
+ 9/16 Test #747: cli.prompt_preset_lofi .................***Failed  Required regular expression not found. Regex=[prompt preset: lofi_hiphop (matched "lofi hip hop")
+wrote 
+]  0.11 sec
+wrote C:/GIT/MidiGenesis/.claude/worktrees/slot-5/build/windows-msvc/cli-artifacts/prompt_lofi.mid bars=160 tracks=7 notes=6986 seconds=300 engine=algorithmic
+
+10/16 Test #748: cli.prompt_preset_fallback .............***Failed  Required regular expression not found. Regex=[notice: no genre word in the prompt matched a preset
+ using the default preset progressive_trance
+]  0.10 sec
+wrote C:/GIT/MidiGenesis/.claude/worktrees/slot-5/build/windows-msvc/cli-artifacts/prompt_sea.mid bars=160 tracks=7 notes=6986 seconds=300 engine=algorithmic
+
+11/16 Test #749: cli.prompt_preset_override .............***Failed  Required regular expression not found. Regex=[prompt preset: lofi_hiphop overridden by --preset jazz
+]  0.09 sec
+wrote C:/GIT/MidiGenesis/.claude/worktrees/slot-5/build/windows-msvc/cli-artifacts/prompt_override.mid bars=32 tracks=4 notes=1097 seconds=60 engine=algorithmic
+
+12/16 Test #752: cli.analyze_profile_explicit_derived ...***Failed  Required regular expression not found. Regex=["profile": "downtempo".*"source": "explicit"
+]  0.06 sec
+{
+ "hardGatePassed": true,
+ "metrics": {
+  "arrangement.density_balance": {
+   "confidence": 0.5,
+   "explanation": "note-count coefficient of variation across tracks 0.34",
+   "unknown": false,
+   "value": 0.6510158590623509
+  },
+  "arrangement.instrumentation_coverage": {
+   "confidence": 0.6666666666666666,
+   "explanation": "4 of 4 tracks contain notes",
+   "unknown": false,
+   "value": 1.0
+  },
+  "arrangement.polyphony": {
+   "confidence": 1.0,
+   "explanation": "mean simultaneous notes 2.85",
+   "unknown": false,
+   "value": 0.35714285714285715
+  },
+  "arrangement.register_collisions": {
+   "confidence": 1.0,
+   "explanation": "87 of 1256 notes in register collision with another track",
+   "unknown": false,
+   "value": 0.06926751592356688
+  },
+  "arrangement.role_separation": {
+   "confidence": 0.5,
+   "explanation": "mean median-pitch distance 8.00 semitones",
+   "unknown": false,
+   "value": 0.3333333333333333
+  },
+  "arrangement.section_contrast": {
+   "confidence": 0.8333333333333334,
+   "explanation": "section density coefficient of variation 0.19",
+   "unknown": false,
+   "value": 0.19840762326457667
+  },
+  "expression.articulation_variety": {
+   "confidence": 1.0,
+   "explanation": "gate-ratio coefficient of variation 0.42",
+   "unknown": false,
+   "value": 0.8469285148188465
+  },
+  "expression.dynamic_arc_fit": {
+   "confidence": 0.8333333333333334,
+   "explanation": "energy/velocity correlation 0.990",
+   "unknown": false,
+   "value": 0.9952067496758723
+  },
+  "expression.microtiming": {
+   "confidence": 1.0,
+   "explanation": "840 of 1256 onsets off the sixteenth grid",
+   "unknown": false,
+   "value": 1.0
+  },
+  "expression.velocity_arc": {
+   "confidence": 1.0,
+   "explanation": "|velocity vs phrase-arc correlation| 0.18",
+   "unknown": false,
+   "value": 0.18568755597660896
+  },
+  "expression.velocity_range": {
+   "confidence": 1.0,
+   "explanation": "velocity p5-p95 span 43",
+   "unknown": false,
+   "value": 0.33858267716535434
+  },
+  "harmony.cadence_strength": {
+   "confidence": 0.8333333333333334,
+   "explanation": "5 of 5 sections end on the tonic",
+   "unknown": false,
+   "value": 1.0
+  },
+  "harmony.chord_tone_ratio": {
+   "confidence": 1.0,
+   "explanation": "211 of 211 on-beat notes are chord tones",
+   "unknown": false,
+   "value": 1.0
+  },
+  "harmony.chromaticism": {
+   "confidence": 1.0,
+   "explanation": "1 distinct non-scale pitch classes",
+   "unknown": false,
+   "value": 0.2
+  },
+  "harmony.dissonance_rate": {
+   "confidence": 1.0,
+   "explanation": "56 of 6385 simultaneous pairs are dissonant (2nds, tritones, 7ths)",
+   "unknown": false,
+   "value": 0.008770555990602976
+  },
+  "harmony.harmonic_rhythm_regularity": {
+   "confidence": 1.0,
+   "explanation": "chord duration coefficient of variation 0.00",
+   "unknown": false,
+   "value": 1.0
+  },
+  "harmony.scale_alignment": {
+   "confidence": 1.0,
+   "explanation": "share of note time inside minor scale",
+   "unknown": false,
+   "value": 0.9630124377663422
+  },
+  "harmony.voice_leading_smoothness": {
+   "confidence": 1.0,
+   "explanation": "mean voice movement 3.54 semitones",
+   "unknown": false,
+   "value": 0.7044402356902357
+  },
+  "longform.energy_arc_fit": {
+   "confidence": 0.8333333333333334,
+   "explanation": "energy/density correlation 0.646",
+   "unknown": false,
+   "value": 0.8231985235282977
+  },
+  "longform.final_resolution": {
+   "confidence": 1.0,
+   "explanation": "ends on the tonic",
+   "unknown": false,
+   "value": 1.0
+  },
+  "longform.form_balance": {
+   "confidence": 0.8333333333333334,
+   "explanation": "longest section is 32 of 112 bars",
+   "unknown": false,
+   "value": 0.7142857142857143
+  },
+  "longform.repetition_balance": {
+   "confidence": 1.0,
+   "explanation": "100 of 370 one-bar track patterns repeat",
+   "unknown": false,
+   "value": 0.2702702702702703
+  },
+  "longform.tension_resolution": {
+   "confidence": 0.8333333333333334,
+   "explanation": "5 of 5 sections release tension at their end",
+   "unknown": false,
+   "value": 1.0
+  },
+  "longform.theme_recurrence": {
+   "confidence": 0.8333333333333334,
+   "explanation": "theme theme-c2fe72d1 present in 3 of 5 sections",
+   "unknown": false,
+   "value": 0.6
+  },
+  "longform.transition_smoothness": {
+   "confidence": 0.8333333333333334,
+   "explanation": "mean relative density jump 0.12",
+   "unknown": false,
+   "value": 0.873730964467005
+  },
+  "melody.contour_variety": {
+   "confidence": 1.0,
+   "explanation": "44 direction changes",
+   "unknown": false,
+   "value": 0.4731182795698925
+  },
+  "melody.interval_entropy": {
+   "confidence": 1.0,
+   "explanation": "interval entropy 2.97 bits",
+   "unknown": false,
+   "value": 0.8026221322518213
+  },
+  "melody.leap_recovery": {
+   "confidence": 1.0,
+   "explanation": "6 of 38 leaps recovered by contrary step",
+   "unknown": false,
+   "value": 0.15789473684210525
+  },
+  "melody.motif_recurrence": {
+   "confidence": 1.0,
+   "explanation": "2 of 90 interval 4-grams recur",
+   "unknown": false,
+   "value": 0.022222222222222223
+  },
+  "melody.phrase_development": {
+   "confidence": 1.0,
+   "explanation": "4 of 53 phrase pairs related but varied",
+   "unknown": false,
+   "value": 0.07547169811320754
+  },
+  "melody.pitch_entropy": {
+   "confidence": 1.0,
+   "explanation": "pitch-class entropy 2.55 bits",
+   "unknown": false,
+   "value": 0.713484834380223
+  },
+  "melody.range_usage": {
+   "confidence": 1.0,
+   "explanation": "range 22 semitones",
+   "unknown": false,
+   "value": 0.9166666666666666
+  },
+  "melody.stepwise_ratio": {
+   "confidence": 1.0,
+   "explanation": "17 steps of 69 moves",
+   "unknown": false,
+   "value": 0.2463768115942029
+  },
+  "rhythm.accent_alignment": {
+   "confidence": 1.0,
+   "explanation": "mean on-beat velocity minus off-beat velocity 22.36",
+   "unknown": false,
+   "value": 0.8494295551347197
+  },
+  "rhythm.density_consistency": {
+   "confidence": 1.0,
+   "explanation": "onsets-per-bar coefficient of variation 0.20",
+   "unknown": false,
+   "value": 0.7999063698750803
+  },
+  "rhythm.diversity": {
+   "confidence": 1.0,
+   "explanation": "11 distinct inter-onset classes",
+   "unknown": false,
+   "value": 0.6057132542091003
+  },
+  "rhythm.groove_consistency": {
+   "confidence": 1.0,
+   "explanation": "mean bar-to-bar onset pattern similarity 0.78",
+   "unknown": false,
+   "value": 0.785179572679573
+  },
+  "rhythm.meter_coherence": {
+   "confidence": 1.0,
+   "explanation": "878 of 2568 onsets on beats",
+   "unknown": false,
+   "value": 0.34190031152647976
+  },
+  "rhythm.syncopation": {
+   "confidence": 1.0,
+   "explanation": "mean onset weakness 0.55",
+   "unknown": false,
+   "value": 0.5512266355140273
+  }
+ },
+ "note": "Metrics are explained estimates, not aesthetic judgements."
+}
+
+13/16 Test #751: cli.analyze_profile_project ............***Failed  Required regular expression not found. Regex=["basis": "derived:techno".*"profile": "house".*"source": "project"
+]  0.08 sec
+{
+ "hardGatePassed": true,
+ "metrics": {
+  "arrangement.density_balance": {
+   "confidence": 0.5,
+   "explanation": "note-count coefficient of variation across tracks 0.34",
+   "unknown": false,
+   "value": 0.6510158590623509
+  },
+  "arrangement.instrumentation_coverage": {
+   "confidence": 0.6666666666666666,
+   "explanation": "4 of 4 tracks contain notes",
+   "unknown": false,
+   "value": 1.0
+  },
+  "arrangement.polyphony": {
+   "confidence": 1.0,
+   "explanation": "mean simultaneous notes 2.85",
+   "unknown": false,
+   "value": 0.35714285714285715
+  },
+  "arrangement.register_collisions": {
+   "confidence": 1.0,
+   "explanation": "87 of 1256 notes in register collision with another track",
+   "unknown": false,
+   "value": 0.06926751592356688
+  },
+  "arrangement.role_separation": {
+   "confidence": 0.5,
+   "explanation": "mean median-pitch distance 8.00 semitones",
+   "unknown": false,
+   "value": 0.3333333333333333
+  },
+  "arrangement.section_contrast": {
+   "confidence": 0.8333333333333334,
+   "explanation": "section density coefficient of variation 0.19",
+   "unknown": false,
+   "value": 0.19840762326457667
+  },
+  "expression.articulation_variety": {
+   "confidence": 1.0,
+   "explanation": "gate-ratio coefficient of variation 0.42",
+   "unknown": false,
+   "value": 0.8469285148188465
+  },
+  "expression.dynamic_arc_fit": {
+   "confidence": 0.8333333333333334,
+   "explanation": "energy/velocity correlation 0.990",
+   "unknown": false,
+   "value": 0.9952067496758723
+  },
+  "expression.microtiming": {
+   "confidence": 1.0,
+   "explanation": "840 of 1256 onsets off the sixteenth grid",
+   "unknown": false,
+   "value": 1.0
+  },
+  "expression.velocity_arc": {
+   "confidence": 1.0,
+   "explanation": "|velocity vs phrase-arc correlation| 0.18",
+   "unknown": false,
+   "value": 0.18568755597660896
+  },
+  "expression.velocity_range": {
+   "confidence": 1.0,
+   "explanation": "velocity p5-p95 span 43",
+   "unknown": false,
+   "value": 0.33858267716535434
+  },
+  "harmony.cadence_strength": {
+   "confidence": 0.8333333333333334,
+   "explanation": "5 of 5 sections end on the tonic",
+   "unknown": false,
+   "value": 1.0
+  },
+  "harmony.chord_tone_ratio": {
+   "confidence": 1.0,
+   "explanation": "211 of 211 on-beat notes are chord tones",
+   "unknown": false,
+   "value": 1.0
+  },
+  "harmony.chromaticism": {
+   "confidence": 1.0,
+   "explanation": "1 distinct non-scale pitch classes",
+   "unknown": false,
+   "value": 0.2
+  },
+  "harmony.dissonance_rate": {
+   "confidence": 1.0,
+   "explanation": "56 of 6385 simultaneous pairs are dissonant (2nds, tritones, 7ths)",
+   "unknown": false,
+   "value": 0.008770555990602976
+  },
+  "harmony.harmonic_rhythm_regularity": {
+   "confidence": 1.0,
+   "explanation": "chord duration coefficient of variation 0.00",
+   "unknown": false,
+   "value": 1.0
+  },
+  "harmony.scale_alignment": {
+   "confidence": 1.0,
+   "explanation": "share of note time inside minor scale",
+   "unknown": false,
+   "value": 0.9630124377663422
+  },
+  "harmony.voice_leading_smoothness": {
+   "confidence": 1.0,
+   "explanation": "mean voice movement 3.54 semitones",
+   "unknown": false,
+   "value": 0.7044402356902357
+  },
+  "longform.energy_arc_fit": {
+   "confidence": 0.8333333333333334,
+   "explanation": "energy/density correlation 0.646",
+   "unknown": false,
+   "value": 0.8231985235282977
+  },
+  "longform.final_resolution": {
+   "confidence": 1.0,
+   "explanation": "ends on the tonic",
+   "unknown": false,
+   "value": 1.0
+  },
+  "longform.form_balance": {
+   "confidence": 0.8333333333333334,
+   "explanation": "longest section is 32 of 112 bars",
+   "unknown": false,
+   "value": 0.7142857142857143
+  },
+  "longform.repetition_balance": {
+   "confidence": 1.0,
+   "explanation": "100 of 370 one-bar track patterns repeat",
+   "unknown": false,
+   "value": 0.2702702702702703
+  },
+  "longform.tension_resolution": {
+   "confidence": 0.8333333333333334,
+   "explanation": "5 of 5 sections release tension at their end",
+   "unknown": false,
+   "value": 1.0
+  },
+  "longform.theme_recurrence": {
+   "confidence": 0.8333333333333334,
+   "explanation": "theme theme-c2fe72d1 present in 3 of 5 sections",
+   "unknown": false,
+   "value": 0.6
+  },
+  "longform.transition_smoothness": {
+   "confidence": 0.8333333333333334,
+   "explanation": "mean relative density jump 0.12",
+   "unknown": false,
+   "value": 0.873730964467005
+  },
+  "melody.contour_variety": {
+   "confidence": 1.0,
+   "explanation": "44 direction changes",
+   "unknown": false,
+   "value": 0.4731182795698925
+  },
+  "melody.interval_entropy": {
+   "confidence": 1.0,
+   "explanation": "interval entropy 2.97 bits",
+   "unknown": false,
+   "value": 0.8026221322518213
+  },
+  "melody.leap_recovery": {
+   "confidence": 1.0,
+   "explanation": "6 of 38 leaps recovered by contrary step",
+   "unknown": false,
+   "value": 0.15789473684210525
+  },
+  "melody.motif_recurrence": {
+   "confidence": 1.0,
+   "explanation": "2 of 90 interval 4-grams recur",
+   "unknown": false,
+   "value": 0.022222222222222223
+  },
+  "melody.phrase_development": {
+   "confidence": 1.0,
+   "explanation": "4 of 53 phrase pairs related but varied",
+   "unknown": false,
+   "value": 0.07547169811320754
+  },
+  "melody.pitch_entropy": {
+   "confidence": 1.0,
+   "explanation": "pitch-class entropy 2.55 bits",
+   "unknown": false,
+   "value": 0.713484834380223
+  },
+  "melody.range_usage": {
+   "confidence": 1.0,
+   "explanation": "range 22 semitones",
+   "unknown": false,
+   "value": 0.9166666666666666
+  },
+  "melody.stepwise_ratio": {
+   "confidence": 1.0,
+   "explanation": "17 steps of 69 moves",
+   "unknown": false,
+   "value": 0.2463768115942029
+  },
+  "rhythm.accent_alignment": {
+   "confidence": 1.0,
+   "explanation": "mean on-beat velocity minus off-beat velocity 22.36",
+   "unknown": false,
+   "value": 0.8494295551347197
+  },
+  "rhythm.density_consistency": {
+   "confidence": 1.0,
+   "explanation": "onsets-per-bar coefficient of variation 0.20",
+   "unknown": false,
+   "value": 0.7999063698750803
+  },
+  "rhythm.diversity": {
+   "confidence": 1.0,
+   "explanation": "11 distinct inter-onset classes",
+   "unknown": false,
+   "value": 0.6057132542091003
+  },
+  "rhythm.groove_consistency": {
+   "confidence": 1.0,
+   "explanation": "mean bar-to-bar onset pattern similarity 0.78",
+   "unknown": false,
+   "value": 0.785179572679573
+  },
+  "rhythm.meter_coherence": {
+   "confidence": 1.0,
+   "explanation": "878 of 2568 onsets on beats",
+   "unknown": false,
+   "value": 0.34190031152647976
+  },
+  "rhythm.syncopation": {
+   "confidence": 1.0,
+   "explanation": "mean onset weakness 0.55",
+   "unknown": false,
+   "value": 0.5512266355140273
+  }
+ },
+ "note": "Metrics are explained estimates, not aesthetic judgements."
+}
+
+14/16 Test  #18: core.preset_aliases ....................***Failed  Required regular expression not found. Regex=[preset_aliases_check: OK
+]  0.27 sec
+FAIL 'lofi' -> lofi_hiphop (got progressive_trance)
+FAIL 'lofi' announcement names the preset
+FAIL 'boom bap' -> boom_bap (got progressive_trance)
+FAIL 'boom bap' announcement names the preset
+FAIL 'pop' -> pop (got progressive_trance)
+FAIL 'pop' announcement names the preset
+FAIL 'lofi hip hop' -> lofi_hiphop (got progressive_trance)
+FAIL 'lofi hip hop' announcement names the preset
+FAIL 'boom bap beat' -> boom_bap (got progressive_trance)
+FAIL 'boom bap beat' announcement names the preset
+FAIL 'upbeat pop song with a catchy chorus' -> pop (got progressive_trance)
+FAIL 'upbeat pop song with a catchy chorus' announcement names the preset
+FAIL lofi, boom bap and pop select three different presets
+FAIL 'a song about the sea' falls back (got progressive_trance via '')
+FAIL 'a song about the sea' fallback is announced and names the preset: 
+FAIL '' falls back (got progressive_trance via '')
+FAIL '' fallback is announced and names the preset: 
+FAIL '   ' falls back (got progressive_trance via '')
+FAIL '   ' fallback is announced and names the preset: 
+FAIL '!!!' falls back (got progressive_trance via '')
+FAIL '!!!' fallback is announced and names the preset: 
+FAIL 'reggaeton anthem' falls back (got progressive_trance via '')
+FAIL 'reggaeton anthem' fallback is announced and names the preset: 
+FAIL 'popular music' falls back (got progressive_trance via '')
+FAIL 'popular music' fallback is announced and names the preset: 
+FAIL 'rocket launch' falls back (got progressive_trance via '')
+FAIL 'rocket launch' fallback is announced and names the preset: 
+FAIL 'trapped in a lift' falls back (got progressive_trance via '')
+FAIL 'trapped in a lift' fallback is announced and names the preset: 
+FAIL 'popcorn' falls back (got progressive_trance via '')
+FAIL 'popcorn' fallback is announced and names the preset: 
+FAIL 'Lo-Fi' -> lofi_hiphop (got progressive_trance)
+FAIL 'Lo-Fi' announcement names the preset
+FAIL 'LOFI' -> lofi_hiphop (got progressive_trance)
+FAIL 'LOFI' announcement names the preset
+FAIL 'lo fi' -> lofi_hiphop (got progressive_trance)
+FAIL 'lo fi' announcement names the preset
+FAIL 'lofi   hip-hop' -> lofi_hiphop (got progressive_trance)
+FAIL 'lofi   hip-hop' announcement names the preset
+FAIL 'Lo-fi Hip-Hop study beats' -> lofi_hiphop (got progressive_trance)
+FAIL 'Lo-fi Hip-Hop study beats' announcement names the preset
+FAIL 'R&B slow jam' -> rnb (got progressive_trance)
+FAIL 'R&B slow jam' announcement names the preset
+FAIL 'rnb' -> rnb (got progressive_trance)
+FAIL 'rnb' announcement names the preset
+FAIL 'drum & bass' -> drum_and_bass (got progressive_trance)
+FAIL 'drum & bass' announcement names the preset
+FAIL 'Boom-Bap' -> boom_bap (got progressive_trance)
+FAIL 'Boom-Bap' announcement names the preset
+FAIL 'TRAP banger' -> trap (got progressive_trance)
+FAIL 'TRAP banger' announcement names the preset
+FAIL normalisation: '  Lo-Fi,  R&B!! '
+FAIL mixed: earliest phrase (jazz) wins
+FAIL mixed: rock reported as also matched
+FAIL mixed: announcement lists also matched
+FAIL 'progressive rock epic' -> progressive_rock (got progressive_trance)
+FAIL 'progressive rock epic' announcement names the preset
+FAIL 'prog rock' -> progressive_rock (got progressive_trance)
+FAIL 'prog rock' announcement names the preset
+FAIL 'rock anthem' -> rock (got progressive_trance)
+FAIL 'rock anthem' announcement names the preset
+FAIL 'deep house groove' -> deep_house (got progressive_trance)
+FAIL 'deep house groove' announcement names the preset
+FAIL 'progressive trance' announcement names the preset
+FAIL 'calm ambient piece at 70 bpm in C major' -> ambient (got progressive_trance)
+FAIL 'calm ambient piece at 70 bpm in C major' announcement names the preset
+FAIL 'trip hop' -> trip_hop (got progressive_trance)
+FAIL 'trip hop' announcement names the preset
+FAIL 'hip hop' -> boom_bap (got progressive_trance)
+FAIL 'hip hop' announcement names the preset
+FAIL techno: reachable by id (got progressive_trance)
+FAIL techno: reachable by name 'Techno' (got progressive_trance)
+FAIL ambient: reachable by id (got progressive_trance)
+FAIL ambient: reachable by name 'Ambient' (got progressive_trance)
+FAIL synthwave: reachable by id (got progressive_trance)
+FAIL synthwave: reachable by name 'Synthwave' (got progressive_trance)
+FAIL classical: reachable by id (got progressive_trance)
+FAIL classical: reachable by name 'Classical (ABA)' (got progressive_trance)
+FAIL cinematic: reachable by id (got progressive_trance)
+FAIL cinematic: reachable by name 'Cinematic' (got progressive_trance)
+FAIL jazz: reachable by id (got progressive_trance)
+FAIL jazz: reachable by name 'Jazz (AABA)' (got progressive_trance)
+FAIL progressive_rock: reachable by id (got progressive_trance)
+FAIL progressive_rock: reachable by name 'Progressive rock' (got progressive_trance)
+FAIL piano_solo: reachable by id (got progressive_trance)
+FAIL piano_solo: reachable by name 'Piano solo' (got progressive_trance)
+FAIL experimental: reachable by id (got progressive_trance)
+FAIL experimental: reachable by name 'Experimental' (got progressive_trance)
+FAIL house: reachable by id (got progressive_trance)
+FAIL house: reachable by name 'House' (got progressive_trance)
+FAIL deep_house: reachable by id (got progressive_trance)
+FAIL deep_house: reachable by name 'Deep house' (got progressive_trance)
+FAIL drum_and_bass: reachable by id (got progressive_trance)
+FAIL drum_and_bass: reachable by name 'Drum and bass' (got progressive_trance)
+FAIL halftime_bass: reachable by id (got progressive_trance)
+FAIL halftime_bass: reachable by name 'Half-time bass' (got progressive_trance)
+FAIL breakbeat: reachable by id (got progressive_trance)
+FAIL breakbeat: reachable by name 'Breakbeat' (got progressive_trance)
+FAIL uk_two_step: reachable by id (got progressive_trance)
+FAIL uk_two_step: reachable by name 'Two-step garage' (got progressive_trance)
+FAIL electro: reachable by id (got progressive_trance)
+FAIL electro: reachable by name 'Electro' (got progressive_trance)
+FAIL downtempo: reachable by id (got progressive_trance)
+FAIL downtempo: reachable by name 'Downtempo' (got progressive_trance)
+FAIL trip_hop: reachable by id (got progressive_trance)
+FAIL trip_hop: reachable by name 'Trip-hop' (got progressive_trance)
+FAIL chiptune: reachable by id (got progressive_trance)
+FAIL chiptune: reachable by name 'Chiptune' (got progressive_trance)
+FAIL folk_waltz: reachable by id (got progressive_trance)
+FAIL folk_waltz: reachable by name 'Folk waltz' (got progressive_trance)
+FAIL bluegrass_breakdown: reachable by id (got progressive_trance)
+FAIL bluegrass_breakdown: reachable by name 'Bluegrass breakdown' (got progressive_trance)
+FAIL celtic_jig: reachable by id (got progressive_trance)
+FAIL celtic_jig: reachable by name 'Jig' (got progressive_trance)
+FAIL slip_jig: reachable by id (got progressive_trance)
+FAIL slip_jig: reachable by name 'Slip jig' (got progressive_trance)
+FAIL singer_songwriter: reachable by id (got progressive_trance)
+FAIL singer_songwriter: reachable by name 'Singer-songwriter' (got progressive_trance)
+FAIL country_shuffle: reachable by id (got progressive_trance)
+FAIL country_shuffle: reachable by name 'Country shuffle' (got progressive_trance)
+FAIL bebop: reachable by id (got progressive_trance)
+FAIL bebop: reachable by name 'Bebop' (got progressive_trance)
+FAIL cool_jazz: reachable by id (got progressive_trance)
+FAIL cool_jazz: reachable by name 'Cool jazz' (got progressive_trance)
+FAIL bossa_nova: reachable by id (got progressive_trance)
+FAIL bossa_nova: reachable by name 'Bossa nova' (got progressive_trance)
+FAIL jazz_waltz: reachable by id (got progressive_trance)
+FAIL jazz_waltz: reachable by name 'Jazz waltz' (got progressive_trance)
+FAIL jazz_blues: reachable by id (got progressive_trance)
+FAIL jazz_blues: reachable by name 'Jazz blues' (got progressive_trance)
+FAIL modal_jazz: reachable by id (got progressive_trance)
+FAIL modal_jazz: reachable by name 'Modal jazz' (got progressive_trance)
+FAIL latin_jazz: reachable by id (got progressive_trance)
+FAIL latin_jazz: reachable by name 'Latin jazz' (got progressive_trance)
+FAIL chorale: reachable by id (got progressive_trance)
+FAIL chorale: reachable by name 'Chorale' (got progressive_trance)
+FAIL baroque_fugue: reachable by id (got progressive_trance)
+FAIL baroque_fugue: reachable by name 'Fugal texture' (got progressive_trance)
+FAIL minuet: reachable by id (got progressive_trance)
+FAIL minuet: reachable by name 'Minuet and trio' (got progressive_trance)
+FAIL nocturne: reachable by id (got progressive_trance)
+FAIL nocturne: reachable by name 'Nocturne' (got progressive_trance)
+FAIL sonata_allegro: reachable by id (got progressive_trance)
+FAIL sonata_allegro: reachable by name 'Sonata-allegro' (got progressive_trance)
+FAIL march: reachable by id (got progressive_trance)
+FAIL march: reachable by name 'March' (got progressive_trance)
+FAIL renaissance_polyphony: reachable by id (got progressive_trance)
+FAIL renaissance_polyphony: reachable by name 'Modal polyphony' (got progressive_trance)
+FAIL dark_ambient: reachable by id (got progressive_trance)
+FAIL dark_ambient: reachable by name 'Dark ambient' (got progressive_trance)
+FAIL drone_meditation: reachable by id (got progressive_trance)
+FAIL drone_meditation: reachable by name 'Drone meditation' (got progressive_trance)
+FAIL ambient_piano: reachable by id (got progressive_trance)
+FAIL ambient_piano: reachable by name 'Ambient piano' (got progressive_trance)
+FAIL generative_ambient: reachable by id (got progressive_trance)
+FAIL generative_ambient: reachable by name 'Generative ambient' (got progressive_trance)
+FAIL serial_twelve_tone: reachable by id (got progressive_trance)
+FAIL serial_twelve_tone: reachable by name 'Twelve-tone serial' (got progressive_trance)
+FAIL minimalist_process: reachable by id (got progressive_trance)
+FAIL minimalist_process: reachable by name 'Minimalist process' (got progressive_trance)
+FAIL stochastic_sieve: reachable by id (got progressive_trance)
+FAIL stochastic_sieve: reachable by name 'Stochastic sieve' (got progressive_trance)
+FAIL fractal_lsystem: reachable by id (got progressive_trance)
+FAIL fractal_lsystem: reachable by name 'L-system fractal' (got progressive_trance)
+FAIL polymetric_additive: reachable by id (got progressive_trance)
+FAIL polymetric_additive: reachable by name 'Polymetric additive' (got progressive_trance)
+FAIL spectral_drift: reachable by id (got progressive_trance)
+FAIL spectral_drift: reachable by name 'Spectral drift' (got progressive_trance)
+FAIL funk: reachable by id (got progressive_trance)
+FAIL funk: reachable by name 'Funk' (got progressive_trance)
+FAIL boom_bap: reachable by id (got progressive_trance)
+FAIL boom_bap: reachable by name 'Boom-bap' (got progressive_trance)
+FAIL pop: reachable by id (got progressive_trance)
+FAIL pop: reachable by name 'Pop' (got progressive_trance)
+FAIL rock: reachable by id (got progressive_trance)
+FAIL rock: reachable by name 'Rock' (got progressive_trance)
+FAIL lofi_hiphop: reachable by id (got progressive_trance)
+FAIL lofi_hiphop: reachable by name 'Lo-fi hip-hop' (got progressive_trance)
+FAIL rnb: reachable by id (got progressive_trance)
+FAIL rnb: reachable by name 'R&B' (got progressive_trance)
+FAIL trap: reachable by id (got progressive_trance)
+FAIL trap: reachable by name 'Trap' (got progressive_trance)
+FAIL compilePrompt: genre lofi_hiphop
+FAIL compilePrompt: resolution carried
+FAIL compilePrompt: fallback announcement carried
+FAIL planner report announces the fallback
+FAIL planner follows boom bap
+FAIL planner report names the matched preset
+resolve 4000 chars: 0.000 ms
+FAIL one weight profile per preset
+FAIL weight profile order follows the catalogue (pop vs house)
+FAIL house: authored basis only for authored profiles
+FAIL house: weightProfileFor resolves the preset
+FAIL weight profile order follows the catalogue (rock vs deep_house)
+FAIL deep_house: authored basis only for authored profiles
+FAIL deep_house: weightProfileFor resolves the preset
+FAIL weight profile order follows the catalogue (lofi_hiphop vs drum_and_bass)
+FAIL drum_and_bass: authored basis only for authored profiles
+FAIL drum_and_bass: weightProfileFor resolves the preset
+FAIL weight profile order follows the catalogue (rnb vs halftime_bass)
+FAIL halftime_bass: authored basis only for authored profiles
+FAIL halftime_bass: weightProfileFor resolves the preset
+FAIL weight profile order follows the catalogue (trap vs breakbeat)
+FAIL breakbeat: authored basis only for authored profiles
+FAIL breakbeat: weightProfileFor resolves the preset
+weights: 15 presets, 15 authored, 0 derived, 0 neutral
+FAIL 57 of 57 presets weighted
+aliases: 0 phrases
+preset_aliases_check: 205 failure(s)
+
+15/16 Test #753: cli.analyze_profile_unknown ............***Failed  Required regular expression not found. Regex=["compositeError": "no weight profile for 'no_such_profile'
+]  0.06 sec
+{
+ "hardGatePassed": true,
+ "metrics": {
+  "arrangement.density_balance": {
+   "confidence": 0.5,
+   "explanation": "note-count coefficient of variation across tracks 0.34",
+   "unknown": false,
+   "value": 0.6510158590623509
+  },
+  "arrangement.instrumentation_coverage": {
+   "confidence": 0.6666666666666666,
+   "explanation": "4 of 4 tracks contain notes",
+   "unknown": false,
+   "value": 1.0
+  },
+  "arrangement.polyphony": {
+   "confidence": 1.0,
+   "explanation": "mean simultaneous notes 2.85",
+   "unknown": false,
+   "value": 0.35714285714285715
+  },
+  "arrangement.register_collisions": {
+   "confidence": 1.0,
+   "explanation": "87 of 1256 notes in register collision with another track",
+   "unknown": false,
+   "value": 0.06926751592356688
+  },
+  "arrangement.role_separation": {
+   "confidence": 0.5,
+   "explanation": "mean median-pitch distance 8.00 semitones",
+   "unknown": false,
+   "value": 0.3333333333333333
+  },
+  "arrangement.section_contrast": {
+   "confidence": 0.8333333333333334,
+   "explanation": "section density coefficient of variation 0.19",
+   "unknown": false,
+   "value": 0.19840762326457667
+  },
+  "expression.articulation_variety": {
+   "confidence": 1.0,
+   "explanation": "gate-ratio coefficient of variation 0.42",
+   "unknown": false,
+   "value": 0.8469285148188465
+  },
+  "expression.dynamic_arc_fit": {
+   "confidence": 0.8333333333333334,
+   "explanation": "energy/velocity correlation 0.990",
+   "unknown": false,
+   "value": 0.9952067496758723
+  },
+  "expression.microtiming": {
+   "confidence": 1.0,
+   "explanation": "840 of 1256 onsets off the sixteenth grid",
+   "unknown": false,
+   "value": 1.0
+  },
+  "expression.velocity_arc": {
+   "confidence": 1.0,
+   "explanation": "|velocity vs phrase-arc correlation| 0.18",
+   "unknown": false,
+   "value": 0.18568755597660896
+  },
+  "expression.velocity_range": {
+   "confidence": 1.0,
+   "explanation": "velocity p5-p95 span 43",
+   "unknown": false,
+   "value": 0.33858267716535434
+  },
+  "harmony.cadence_strength": {
+   "confidence": 0.8333333333333334,
+   "explanation": "5 of 5 sections end on the tonic",
+   "unknown": false,
+   "value": 1.0
+  },
+  "harmony.chord_tone_ratio": {
+   "confidence": 1.0,
+   "explanation": "211 of 211 on-beat notes are chord tones",
+   "unknown": false,
+   "value": 1.0
+  },
+  "harmony.chromaticism": {
+   "confidence": 1.0,
+   "explanation": "1 distinct non-scale pitch classes",
+   "unknown": false,
+   "value": 0.2
+  },
+  "harmony.dissonance_rate": {
+   "confidence": 1.0,
+   "explanation": "56 of 6385 simultaneous pairs are dissonant (2nds, tritones, 7ths)",
+   "unknown": false,
+   "value": 0.008770555990602976
+  },
+  "harmony.harmonic_rhythm_regularity": {
+   "confidence": 1.0,
+   "explanation": "chord duration coefficient of variation 0.00",
+   "unknown": false,
+   "value": 1.0
+  },
+  "harmony.scale_alignment": {
+   "confidence": 1.0,
+   "explanation": "share of note time inside minor scale",
+   "unknown": false,
+   "value": 0.9630124377663422
+  },
+  "harmony.voice_leading_smoothness": {
+   "confidence": 1.0,
+   "explanation": "mean voice movement 3.54 semitones",
+   "unknown": false,
+   "value": 0.7044402356902357
+  },
+  "longform.energy_arc_fit": {
+   "confidence": 0.8333333333333334,
+   "explanation": "energy/density correlation 0.646",
+   "unknown": false,
+   "value": 0.8231985235282977
+  },
+  "longform.final_resolution": {
+   "confidence": 1.0,
+   "explanation": "ends on the tonic",
+   "unknown": false,
+   "value": 1.0
+  },
+  "longform.form_balance": {
+   "confidence": 0.8333333333333334,
+   "explanation": "longest section is 32 of 112 bars",
+   "unknown": false,
+   "value": 0.7142857142857143
+  },
+  "longform.repetition_balance": {
+   "confidence": 1.0,
+   "explanation": "100 of 370 one-bar track patterns repeat",
+   "unknown": false,
+   "value": 0.2702702702702703
+  },
+  "longform.tension_resolution": {
+   "confidence": 0.8333333333333334,
+   "explanation": "5 of 5 sections release tension at their end",
+   "unknown": false,
+   "value": 1.0
+  },
+  "longform.theme_recurrence": {
+   "confidence": 0.8333333333333334,
+   "explanation": "theme theme-c2fe72d1 present in 3 of 5 sections",
+   "unknown": false,
+   "value": 0.6
+  },
+  "longform.transition_smoothness": {
+   "confidence": 0.8333333333333334,
+   "explanation": "mean relative density jump 0.12",
+   "unknown": false,
+   "value": 0.873730964467005
+  },
+  "melody.contour_variety": {
+   "confidence": 1.0,
+   "explanation": "44 direction changes",
+   "unknown": false,
+   "value": 0.4731182795698925
+  },
+  "melody.interval_entropy": {
+   "confidence": 1.0,
+   "explanation": "interval entropy 2.97 bits",
+   "unknown": false,
+   "value": 0.8026221322518213
+  },
+  "melody.leap_recovery": {
+   "confidence": 1.0,
+   "explanation": "6 of 38 leaps recovered by contrary step",
+   "unknown": false,
+   "value": 0.15789473684210525
+  },
+  "melody.motif_recurrence": {
+   "confidence": 1.0,
+   "explanation": "2 of 90 interval 4-grams recur",
+   "unknown": false,
+   "value": 0.022222222222222223
+  },
+  "melody.phrase_development": {
+   "confidence": 1.0,
+   "explanation": "4 of 53 phrase pairs related but varied",
+   "unknown": false,
+   "value": 0.07547169811320754
+  },
+  "melody.pitch_entropy": {
+   "confidence": 1.0,
+   "explanation": "pitch-class entropy 2.55 bits",
+   "unknown": false,
+   "value": 0.713484834380223
+  },
+  "melody.range_usage": {
+   "confidence": 1.0,
+   "explanation": "range 22 semitones",
+   "unknown": false,
+   "value": 0.9166666666666666
+  },
+  "melody.stepwise_ratio": {
+   "confidence": 1.0,
+   "explanation": "17 steps of 69 moves",
+   "unknown": false,
+   "value": 0.2463768115942029
+  },
+  "rhythm.accent_alignment": {
+   "confidence": 1.0,
+   "explanation": "mean on-beat velocity minus off-beat velocity 22.36",
+   "unknown": false,
+   "value": 0.8494295551347197
+  },
+  "rhythm.density_consistency": {
+   "confidence": 1.0,
+   "explanation": "onsets-per-bar coefficient of variation 0.20",
+   "unknown": false,
+   "value": 0.7999063698750803
+  },
+  "rhythm.diversity": {
+   "confidence": 1.0,
+   "explanation": "11 distinct inter-onset classes",
+   "unknown": false,
+   "value": 0.6057132542091003
+  },
+  "rhythm.groove_consistency": {
+   "confidence": 1.0,
+   "explanation": "mean bar-to-bar onset pattern similarity 0.78",
+   "unknown": false,
+   "value": 0.785179572679573
+  },
+  "rhythm.meter_coherence": {
+   "confidence": 1.0,
+   "explanation": "878 of 2568 onsets on beats",
+   "unknown": false,
+   "value": 0.34190031152647976
+  },
+  "rhythm.syncopation": {
+   "confidence": 1.0,
+   "explanation": "mean onset weakness 0.55",
+   "unknown": false,
+   "value": 0.5512266355140273
+  }
+ },
+ "note": "Metrics are explained estimates, not aesthetic judgements."
+}
+
+16/16 Test #754: cli.analyze_profile_default ............***Failed  Required regular expression not found. Regex=["source": "default".*"profileNote": "no preset recorded
+]  0.05 sec
+{
+ "composite": {
+  "coverage": 0.5555555555555554,
+  "profile": "progressive_trance",
+  "score": 0.47888719494795134
+ },
+ "hardGatePassed": true,
+ "metrics": {
+  "arrangement.density_balance": {
+   "confidence": 0.5,
+   "explanation": "note-count coefficient of variation across tracks 0.34",
+   "unknown": false,
+   "value": 0.6510158590623509
+  },
+  "arrangement.instrumentation_coverage": {
+   "confidence": 0.6666666666666666,
+   "explanation": "4 of 4 tracks contain notes",
+   "unknown": false,
+   "value": 1.0
+  },
+  "arrangement.polyphony": {
+   "confidence": 1.0,
+   "explanation": "mean simultaneous notes 2.60",
+   "unknown": false,
+   "value": 0.32505580357142855
+  },
+  "arrangement.register_collisions": {
+   "confidence": 1.0,
+   "explanation": "86 of 1256 notes in register collision with another track",
+   "unknown": false,
+   "value": 0.06847133757961783
+  },
+  "arrangement.role_separation": {
+   "confidence": 0.5,
+   "explanation": "mean median-pitch distance 8.00 semitones",
+   "unknown": false,
+   "value": 0.3333333333333333
+  },
+  "arrangement.section_contrast": {
+   "confidence": 0.0,
+   "explanation": "unknown: fewer than two sections",
+   "unknown": true,
+   "value": 0.0
+  },
+  "expression.articulation_variety": {
+   "confidence": 1.0,
+   "explanation": "gate-ratio coefficient of variation 0.41",
+   "unknown": false,
+   "value": 0.8275011631361825
+  },
+  "expression.dynamic_arc_fit": {
+   "confidence": 0.0,
+   "explanation": "unknown: fewer than three sections",
+   "unknown": true,
+   "value": 0.0
+  },
+  "expression.microtiming": {
+   "confidence": 1.0,
+   "explanation": "846 of 1256 onsets off the sixteenth grid",
+   "unknown": false,
+   "value": 1.0
+  },
+  "expression.velocity_arc": {
+   "confidence": 1.0,
+   "explanation": "|velocity vs phrase-arc correlation| 0.18",
+   "unknown": false,
+   "value": 0.18566600984005296
+  },
+  "expression.velocity_range": {
+   "confidence": 1.0,
+   "explanation": "velocity p5-p95 span 43",
+   "unknown": false,
+   "value": 0.33858267716535434
+  },
+  "harmony.cadence_strength": {
+   "confidence": 0.0,
+   "explanation": "unknown: no chord map",
+   "unknown": true,
+   "value": 0.0
+  },
+  "harmony.chord_tone_ratio": {
+   "confidence": 0.0,
+   "explanation": "unknown: no chord map",
+   "unknown": true,
+   "value": 0.0
+  },
+  "harmony.chromaticism": {
+   "confidence": 1.0,
+   "explanation": "1 distinct non-scale pitch classes",
+   "unknown": false,
+   "value": 0.2
+  },
+  "harmony.dissonance_rate": {
+   "confidence": 1.0,
+   "explanation": "49 of 5453 simultaneous pairs are dissonant (2nds, tritones, 7ths)",
+   "unknown": false,
+   "value": 0.008985879332477536
+  },
+  "harmony.harmonic_rhythm_regularity": {
+   "confidence": 0.0,
+   "explanation": "unknown: no chord map",
+   "unknown": true,
+   "value": 0.0
+  },
+  "harmony.scale_alignment": {
+   "confidence": 1.0,
+   "explanation": "share of note time inside minor scale",
+   "unknown": false,
+   "value": 0.9598982633488854
+  },
+  "harmony.voice_leading_smoothness": {
+   "confidence": 1.0,
+   "explanation": "mean voice movement 4.11 semitones",
+   "unknown": false,
+   "value": 0.656837606837607
+  },
+  "longform.energy_arc_fit": {
+   "confidence": 0.0,
+   "explanation": "unknown: fewer than three sections",
+   "unknown": true,
+   "value": 0.0
+  },
+  "longform.final_resolution": {
+   "confidence": 0.0,
+   "explanation": "unknown: no chord map",
+   "unknown": true,
+   "value": 0.0
+  },
+  "longform.form_balance": {
+   "confidence": 0.0,
+   "explanation": "unknown: no sections",
+   "unknown": true,
+   "value": 0.0
+  },
+  "longform.repetition_balance": {
+   "confidence": 1.0,
+   "explanation": "106 of 373 one-bar track patterns repeat",
+   "unknown": false,
+   "value": 0.28418230563002683
+  },
+  "longform.tension_resolution": {
+   "confidence": 0.0,
+   "explanation": "unknown: no chord map",
+   "unknown": true,
+   "value": 0.0
+  },
+  "longform.theme_recurrence": {
+   "confidence": 0.0,
+   "explanation": "unknown: no motif or sections",
+   "unknown": true,
+   "value": 0.0
+  },
+  "longform.transition_smoothness": {
+   "confidence": 0.0,
+   "explanation": "unknown: fewer than three sections",
+   "unknown": true,
+   "value": 0.0
+  },
+  "melody.contour_variety": {
+   "confidence": 1.0,
+   "explanation": "56 direction changes",
+   "unknown": false,
+   "value": 0.5137614678899083
+  },
+  "melody.interval_entropy": {
+   "confidence": 1.0,
+   "explanation": "interval entropy 3.12 bits",
+   "unknown": false,
+   "value": 0.843333967798269
+  },
+  "melody.leap_recovery": {
+   "confidence": 1.0,
+   "explanation": "9 of 46 leaps recovered by contrary step",
+   "unknown": false,
+   "value": 0.1956521739130435
+  },
+  "melody.motif_recurrence": {
+   "confidence": 1.0,
+   "explanation": "4 of 106 interval 4-grams recur",
+   "unknown": false,
+   "value": 0.03773584905660377
+  },
+  "melody.phrase_development": {
+   "confidence": 1.0,
+   "explanation": "6 of 54 phrase pairs related but varied",
+   "unknown": false,
+   "value": 0.1111111111111111
+  },
+  "melody.pitch_entropy": {
+   "confidence": 1.0,
+   "explanation": "pitch-class entropy 2.63 bits",
+   "unknown": false,
+   "value": 0.7361604762450166
+  },
+  "melody.range_usage": {
+   "confidence": 1.0,
+   "explanation": "range 22 semitones",
+   "unknown": false,
+   "value": 0.9166666666666666
+  },
+  "melody.stepwise_ratio": {
+   "confidence": 1.0,
+   "explanation": "18 steps of 85 moves",
+   "unknown": false,
+   "value": 0.21176470588235294
+  },
+  "rhythm.accent_alignment": {
+   "confidence": 1.0,
+   "explanation": "mean on-beat velocity minus off-beat velocity 22.69",
+   "unknown": false,
+   "value": 0.8546499047948763
+  },
+  "rhythm.density_consistency": {
+   "confidence": 1.0,
+   "explanation": "onsets-per-bar coefficient of variation 0.19",
+   "unknown": false,
+   "value": 0.8013545349915282
+  },
+  "rhythm.diversity": {
+   "confidence": 1.0,
+   "explanation": "11 distinct inter-onset classes",
+   "unknown": false,
+   "value": 0.6080024821034066
+  },
+  "rhythm.groove_consistency": {
+   "confidence": 1.0,
+   "explanation": "mean bar-to-bar onset pattern similarity 0.78",
+   "unknown": false,
+   "value": 0.785179572679573
+  },
+  "rhythm.meter_coherence": {
+   "confidence": 1.0,
+   "explanation": "872 of 2568 onsets on beats",
+   "unknown": false,
+   "value": 0.3395638629283489
+  },
+  "rhythm.syncopation": {
+   "confidence": 1.0,
+   "explanation": "mean onset weakness 0.55",
+   "unknown": false,
+   "value": 0.5533294392523452
+  }
+ },
+ "note": "Metrics are explained estimates, not aesthetic judgements."
+}
+
+
+13% tests passed, 14 tests failed out of 16
+
+Total Test time (real) =   1.13 sec
+
+The following tests FAILED:
+	 18 - core.preset_aliases (Failed)
+	740 - cli.aliases (Failed)
+	742 - cli.aliases_resolve_lofi (Failed)
+	743 - cli.aliases_resolve_boom_bap (Failed)
+	744 - cli.aliases_resolve_pop (Failed)
+	745 - cli.aliases_resolve_fallback (Failed)
+	746 - cli.aliases_resolve_mixed (Failed)
+	747 - cli.prompt_preset_lofi (Failed)
+	748 - cli.prompt_preset_fallback (Failed)
+	749 - cli.prompt_preset_override (Failed)
+	751 - cli.analyze_profile_project (Failed)
+	752 - cli.analyze_profile_explicit_derived (Failed)
+	753 - cli.analyze_profile_unknown (Failed)
+	754 - cli.analyze_profile_default (Failed)
+Errors while running CTest

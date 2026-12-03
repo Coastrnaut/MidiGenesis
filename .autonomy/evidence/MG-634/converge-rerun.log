@@ -1,0 +1,211 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-5/build/windows-msvc
+      Start  682: ux.capability_map
+      Start  683: ux.capability_map_negative
+      Start  719: cli.generate
+      Start  751: cli.analyze_profile_setup
+      Start  685: ux.glossary_negative
+      Start  687: ux.wireframes_negative
+      Start  691: ux.trust_language_negative
+      Start  627: ux.task_analysis_negative
+      Start  641: governance.accessibility_claims
+      Start  414: test_composer_session
+      Start  692: ux.usability_baseline_negative
+      Start  412: test_composer_resume_run
+      Start  640: governance.accessibility_review_negative
+      Start  595: governance.keyboard_journey_negative
+      Start  575: ux.inventory_negative
+      Start  413: test_composer_role_tools
+ 1/75 Test  #751: cli.analyze_profile_setup .......................   Passed    0.45 sec
+ 2/75 Test  #719: cli.generate ....................................   Passed    0.46 sec
+ 3/75 Test  #682: ux.capability_map ...............................***Failed  Required regular expression not found. Regex=[capability map: [0-9]+ mapped, [0-9]+ extracted, 0 orphans, 0 stale, 0 defects
+]  0.48 sec
+ERROR orphan aiSongRefused: control in ai_song_flow.cpp has no capability row
+ERROR orphan refusedPlanCheck: control in refused_plan_dialog.cpp has no capability row
+ERROR orphan refusedPlanClose: control in refused_plan_dialog.cpp has no capability row
+ERROR orphan refusedPlanDialog: control in refused_plan_dialog.cpp has no capability row
+ERROR orphan refusedPlanReasons: control in refused_plan_dialog.cpp has no capability row
+ERROR orphan refusedPlanResult: control in refused_plan_dialog.cpp has no capability row
+ERROR orphan refusedPlanText: control in refused_plan_dialog.cpp has no capability row
+MG-302 cross-check: 95 inventory names checked from inventory.json
+capability map: 1279 mapped, 1273 extracted, 7 orphans, 0 stale, 7 defects
+
+      Start  644: governance.round4_accessibility_gate_negative
+      Start  684: ux.glossary
+      Start  642: governance.accessibility_claims_negative
+ 4/75 Test  #644: governance.round4_accessibility_gate_negative ...   Passed    0.20 sec
+      Start  686: ux.wireframes
+ 5/75 Test  #692: ux.usability_baseline_negative ..................   Passed    0.56 sec
+      Start  626: ux.task_analysis
+ 6/75 Test  #642: governance.accessibility_claims_negative ........   Passed    0.19 sec
+      Start  639: governance.accessibility_review
+ 7/75 Test  #575: ux.inventory_negative ...........................   Passed    0.26 sec
+ 8/75 Test  #684: ux.glossary .....................................   Passed    0.23 sec
+      Start  690: ux.trust_language
+      Start  594: governance.keyboard_journey
+ 9/75 Test  #640: governance.accessibility_review_negative ........   Passed    0.39 sec
+      Start  643: governance.round4_accessibility_gate
+10/75 Test  #595: governance.keyboard_journey_negative ............   Passed    0.40 sec
+      Start  881: core.pianoroll_keyboard_oracle
+11/75 Test  #626: ux.task_analysis ................................   Passed    0.11 sec
+      Start  721: cli.analyze
+12/75 Test  #639: governance.accessibility_review .................   Passed    0.12 sec
+      Start  450: test_layered_roll_focus
+13/75 Test  #686: ux.wireframes ...................................   Passed    0.16 sec
+      Start  149: test_composer_workbench_core
+14/75 Test  #594: governance.keyboard_journey .....................   Passed    0.12 sec
+      Start   18: core.preset_aliases
+15/75 Test  #690: ux.trust_language ...............................   Passed    0.14 sec
+      Start  877: core.pianoroll_focus
+16/75 Test  #721: cli.analyze .....................................   Passed    0.06 sec
+      Start  880: core.pianoroll_keyboard
+17/75 Test  #450: test_layered_roll_focus .........................   Passed    0.05 sec
+      Start  734: cli.prompt
+18/75 Test   #18: core.preset_aliases .............................   Passed    0.04 sec
+      Start  740: cli.aliases
+19/75 Test  #412: test_composer_resume_run ........................   Passed    0.75 sec
+      Start  742: cli.aliases_resolve_lofi
+20/75 Test  #643: governance.round4_accessibility_gate ............   Passed    0.13 sec
+21/75 Test  #881: core.pianoroll_keyboard_oracle ..................   Passed    0.11 sec
+      Start  746: cli.aliases_resolve_mixed
+      Start  741: cli.aliases_rejects_arguments
+22/75 Test  #734: cli.prompt ......................................   Passed    0.04 sec
+23/75 Test  #880: core.pianoroll_keyboard .........................   Passed    0.05 sec
+24/75 Test  #740: cli.aliases .....................................   Passed    0.03 sec
+25/75 Test  #413: test_composer_role_tools ........................   Passed    0.45 sec
+      Start  743: cli.aliases_resolve_boom_bap
+      Start  745: cli.aliases_resolve_fallback
+      Start 1012: core.shell_first_run
+      Start  899: core.pianoroll_accessible_notes
+26/75 Test  #877: core.pianoroll_focus ............................   Passed    0.09 sec
+27/75 Test  #742: cli.aliases_resolve_lofi ........................   Passed    0.05 sec
+28/75 Test  #746: cli.aliases_resolve_mixed .......................   Passed    0.04 sec
+29/75 Test  #149: test_composer_workbench_core ....................   Passed    0.11 sec
+      Start  744: cli.aliases_resolve_pop
+      Start  752: cli.analyze_profile_project
+      Start  954: core.accessible_arrangement
+      Start  748: cli.prompt_preset_lofi
+30/75 Test  #741: cli.aliases_rejects_arguments ...................   Passed    0.06 sec
+31/75 Test  #743: cli.aliases_resolve_boom_bap ....................   Passed    0.05 sec
+32/75 Test  #745: cli.aliases_resolve_fallback ....................   Passed    0.05 sec
+      Start  750: cli.prompt_preset_override
+      Start  445: test_layered_roll_accessibility
+      Start  749: cli.prompt_preset_fallback
+33/75 Test #1012: core.shell_first_run ............................   Passed    0.06 sec
+34/75 Test  #899: core.pianoroll_accessible_notes .................   Passed    0.06 sec
+35/75 Test  #744: cli.aliases_resolve_pop .........................   Passed    0.05 sec
+      Start  753: cli.analyze_profile_explicit_derived
+      Start  453: test_layered_roll_keyboard
+      Start  747: cli.aliases_resolve_mixed_announced
+36/75 Test  #752: cli.analyze_profile_project .....................   Passed    0.06 sec
+37/75 Test  #954: core.accessible_arrangement .....................   Passed    0.06 sec
+38/75 Test  #748: cli.prompt_preset_lofi ..........................   Passed    0.05 sec
+39/75 Test  #750: cli.prompt_preset_override ......................   Passed    0.04 sec
+      Start  754: cli.analyze_profile_unknown
+      Start  755: cli.analyze_profile_default
+40/75 Test  #749: cli.prompt_preset_fallback ......................   Passed    0.05 sec
+41/75 Test  #445: test_layered_roll_accessibility .................   Passed    0.05 sec
+42/75 Test  #753: cli.analyze_profile_explicit_derived ............   Passed    0.04 sec
+43/75 Test  #747: cli.aliases_resolve_mixed_announced .............   Passed    0.02 sec
+44/75 Test  #754: cli.analyze_profile_unknown .....................   Passed    0.02 sec
+45/75 Test  #755: cli.analyze_profile_default .....................   Passed    0.02 sec
+46/75 Test  #453: test_layered_roll_keyboard ......................   Passed    0.04 sec
+47/75 Test  #641: governance.accessibility_claims .................   Passed    1.08 sec
+48/75 Test  #414: test_composer_session ...........................   Passed    1.21 sec
+49/75 Test  #627: ux.task_analysis_negative .......................   Passed    1.60 sec
+50/75 Test  #691: ux.trust_language_negative ......................   Passed    2.25 sec
+51/75 Test  #685: ux.glossary_negative ............................   Passed    3.07 sec
+52/75 Test  #687: ux.wireframes_negative ..........................   Passed    3.07 sec
+53/75 Test  #683: ux.capability_map_negative ......................***Failed   30.26 sec
+...F.....F..........
+======================================================================
+FAIL: test_baseline_passes (__main__.CapabilityMapTests.test_baseline_passes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-5\tests\scripts\test_ux_capability_check.py", line 54, in test_baseline_passes
+    self.assertEqual(rc, 0, out)
+AssertionError: 1 != 0 : ERROR orphan aiSongRefused: control in ai_song_flow.cpp has no capability row
+ERROR orphan refusedPlanCheck: control in refused_plan_dialog.cpp has no capability row
+ERROR orphan refusedPlanClose: control in refused_plan_dialog.cpp has no capability row
+ERROR orphan refusedPlanDialog: control in refused_plan_dialog.cpp has no capability row
+ERROR orphan refusedPlanReasons: control in refused_plan_dialog.cpp has no capability row
+ERROR orphan refusedPlanResult: control in refused_plan_dialog.cpp has no capability row
+ERROR orphan refusedPlanText: control in refused_plan_dialog.cpp has no capability row
+MG-302 cross-check: skipped (no inventory JSON under docs/round3/ux/)
+capability map: 1279 mapped, 1273 extracted, 7 orphans, 0 stale, 7 defects
+
+
+======================================================================
+FAIL: test_inventory_present_and_mapped (__main__.CapabilityMapTests.test_inventory_present_and_mapped)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-5\tests\scripts\test_ux_capability_check.py", line 150, in test_inventory_present_and_mapped
+    self.assertEqual(rc, 0, out)
+AssertionError: 1 != 0 : ERROR orphan aiSongRefused: control in ai_song_flow.cpp has no capability row
+ERROR orphan refusedPlanCheck: control in refused_plan_dialog.cpp has no capability row
+ERROR orphan refusedPlanClose: control in refused_plan_dialog.cpp has no capability row
+ERROR orphan refusedPlanDialog: control in refused_plan_dialog.cpp has no capability row
+ERROR orphan refusedPlanReasons: control in refused_plan_dialog.cpp has no capability row
+ERROR orphan refusedPlanResult: control in refused_plan_dialog.cpp has no capability row
+ERROR orphan refusedPlanText: control in refused_plan_dialog.cpp has no capability row
+MG-302 cross-check: 2 inventory names checked from baseline-inventory.json
+capability map: 1279 mapped, 1273 extracted, 7 orphans, 0 stale, 7 defects
+
+
+----------------------------------------------------------------------
+Ran 20 tests in 30.133s
+
+FAILED (failures=2)
+
+      Start  577: ux.usability_baseline
+54/75 Test  #577: ux.usability_baseline ...........................   Passed   25.11 sec
+      Start  574: ux.screenshot_inventory_plan
+55/75 Test  #574: ux.screenshot_inventory_plan ....................   Passed   18.03 sec
+      Start  530: test_studio
+56/75 Test  #530: test_studio .....................................   Passed    5.62 sec
+      Start  443: test_keyboard_journey
+57/75 Test  #443: test_keyboard_journey ...........................   Passed    6.12 sec
+      Start  578: ux.studio2_first_song
+58/75 Test  #578: ux.studio2_first_song ...........................   Passed    2.90 sec
+      Start  576: ux.inventory_drift
+59/75 Test  #576: ux.inventory_drift ..............................   Passed    4.69 sec
+      Start  411: test_composer_journey
+60/75 Test  #411: test_composer_journey ...........................   Passed    6.69 sec
+      Start  515: test_round4_accessibility_gate
+61/75 Test  #515: test_round4_accessibility_gate ..................   Passed    2.12 sec
+      Start  526: test_simple_mode
+62/75 Test  #526: test_simple_mode ................................   Passed    1.14 sec
+      Start  442: test_keyboard_action_map
+63/75 Test  #442: test_keyboard_action_map ........................   Passed    1.34 sec
+      Start  383: test_accessibility_gate
+64/75 Test  #383: test_accessibility_gate .........................   Passed    1.60 sec
+      Start  548: test_text_scale
+65/75 Test  #548: test_text_scale .................................   Passed    0.56 sec
+      Start  430: test_first_run_accessibility
+66/75 Test  #430: test_first_run_accessibility ....................   Passed    1.49 sec
+      Start  431: test_focus_traversal
+67/75 Test  #431: test_focus_traversal ............................   Passed    1.42 sec
+      Start  485: test_playback_accessibility
+68/75 Test  #485: test_playback_accessibility .....................   Passed    0.69 sec
+      Start  415: test_composer_workbench
+69/75 Test  #415: test_composer_workbench .........................   Passed    0.97 sec
+      Start  410: test_composer_accessibility
+70/75 Test  #410: test_composer_accessibility .....................   Passed    0.71 sec
+      Start  387: test_accessible_naming
+71/75 Test  #387: test_accessible_naming ..........................   Passed    0.74 sec
+      Start  499: test_quick_start_wizard
+72/75 Test  #499: test_quick_start_wizard .........................   Passed    0.34 sec
+      Start  385: test_accessible_alerts
+73/75 Test  #385: test_accessible_alerts ..........................   Passed    0.36 sec
+      Start  384: test_accessibility_review
+74/75 Test  #384: test_accessibility_review .......................   Passed    0.28 sec
+      Start  386: test_accessible_arrangement
+75/75 Test  #386: test_accessible_arrangement .....................   Passed    0.10 sec
+
+97% tests passed, 2 tests failed out of 75
+
+Total Test time (real) = 113.42 sec
+
+The following tests FAILED:
+	682 - ux.capability_map (Failed)
+	683 - ux.capability_map_negative (Failed)
+Errors while running CTest
