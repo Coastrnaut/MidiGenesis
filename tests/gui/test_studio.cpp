@@ -24,6 +24,7 @@
 
 #include "accessible_naming.h"
 #include "mainwindow.h"
+#include "midigenesis/generators/genre_profiles.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/export/package.h"
 #include "midigenesis/qt/extensions.h"
@@ -140,6 +141,16 @@ private slots:
         wz.promptEdit()->setPlainText("ambient at 190 bpm");
         wz.applyPrompt();
         QVERIFY(!wz.conflicts().isEmpty());  // conflicting request flagged
+        // MG-634: a prompt resolving to a newer preset selects it; a prompt with no genre word is announced.
+        wz.promptEdit()->setPlainText("lofi hip hop for late night study");
+        wz.applyPrompt();
+        QCOMPARE(wz.genreBox()->currentData().toString(), QString("lofi_hiphop"));
+        QVERIFY2(wz.presetNoteLabel()->text().contains("lofi_hiphop"), qPrintable(wz.presetNoteLabel()->text()));
+        wz.promptEdit()->setPlainText("a song about the sea");
+        wz.applyPrompt();
+        QCOMPARE(wz.genreBox()->currentData().toString(), QString("lofi_hiphop"));  // left as it is, and said so
+        QVERIFY2(wz.presetNoteLabel()->text().contains("No genre word"), qPrintable(wz.presetNoteLabel()->text()));
+        QCOMPARE(wz.genreBox()->count(), int(gen::genreProfiles().size()));
     }
     void timelineExactTicks() {  // MG-109
         QTemporaryDir d;

@@ -9,6 +9,7 @@
 #include <vector>
 
 #include "midigenesis/core/json.h"
+#include "midigenesis/generators/preset_alias.h"
 #include "midigenesis/generators/song.h"
 
 namespace mg::ai {
@@ -76,7 +77,8 @@ std::string planSystemPrompt(const std::string& prompt);  // as above, plus the 
 // names the id and lists the allowed ids for that track's role. Empty when every engine is allowed.
 std::string engineRepairHint(const Json& plan, const EngineCatalog& catalog);
 // Offline-safe planning: try the provider (if any) and fall back to the deterministic algorithmic planner.
-struct FallbackReport { bool usedProvider = false; std::string note; RetryReport retries; };
+// MG-634: presetNote announces how the algorithmic planner chose its preset from the prompt (never a silent fallback).
+struct FallbackReport { bool usedProvider = false; std::string note; RetryReport retries; std::string presetNote; };
 struct ConstraintSet;
 Result<SongPlan> planWithFallback(PlanProvider* provider, const std::string& prompt, int maxAttempts, std::uint64_t seed, FallbackReport* report = nullptr);
 
@@ -93,6 +95,7 @@ struct ConstraintSet {
     double complexity = 0.5;
     std::vector<std::string> conflicts;   // human-readable conflict flags
     std::vector<std::string> explicitChoices;
+    gen::PresetResolution presetResolution;  // MG-634: how the prompt's genre words resolved (genre unset on fallback)
 };
 ConstraintSet compilePrompt(const std::string& prompt);
 

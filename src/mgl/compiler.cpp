@@ -6,6 +6,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdio>
 #include <tuple>
 #include <map>
 #include <optional>
@@ -14,11 +15,13 @@
 #include "midigenesis/core/project.h"
 #include "midigenesis/core/random.h"
 #include "midigenesis/core/validate.h"
+#include "midigenesis/generators/engine_limits.h"
 #include "midigenesis/generators/math.h"
 #include "midigenesis/mgl/arrangement.h"
 #include "midigenesis/mgl/harmony.h"
 #include "midigenesis/mgl/motif.h"
 #include "midigenesis/mgl/semantic.h"
+#include "midigenesis/mgl/theme_follow.h"
 #include "midigenesis/mgl/timeline.h"
 #include "midigenesis/theory/theory.h"
 
@@ -73,15 +76,55 @@ TrackRole planRole(const TrackStmt& t) {
 
 // MG-164 arrangement density: keeps the notes whose index i (in start, pitch, duration, velocity order) satisfies
 // floor((i + 1) * d) > floor(i * d), an evenly spread, seed-independent selection; d >= 1 keeps all, d <= 0 none.
-void thinByDensity(std::vector<Note>& notes, double d) {
+// MG-621 sustain mode (density_mode = 1): the same notes are kept; each group of kept notes sharing an onset is held
+// until the next kept onset, but not beyond the latest end among the group and the notes dropped before that onset,
+// and never beyond `limit` (the section end). Kept notes are never shortened.
+void thinByDensity(std::vector<Note>& notes, double d, bool sustain = false, Tick limit = 0) {
     if (!(d < 1.0)) return;
     std::stable_sort(notes.begin(), notes.end(), [](const Note& x, const Note& y) {
         return std::tie(x.start, x.pitch, x.duration, x.velocity) < std::tie(y.start, y.pitch, y.duration, y.velocity);
     });
     std::vector<Note> kept;
-    for (std::size_t i = 0; i < notes.size(); ++i)
-        if (d > 0.0 && std::floor(static_cast<double>(i + 1) * d) > std::floor(static_cast<double>(i) * d)) kept.push_back(notes[i]);
+    std::vector<Tick> reach;  // per kept note: latest end of itself and the notes dropped after it (sustain mode)
+    for (std::size_t i = 0; i < notes.size(); ++i) {
+        if (d > 0.0 && std::floor(static_cast<double>(i + 1) * d) > std::floor(static_cast<double>(i) * d)) {
+            kept.push_back(notes[i]);
+            reach.push_back(notes[i].end());
+        } else if (sustain && !kept.empty()) {
+            // a dropped note extends the reach of every kept note at the latest kept onset
+            for (std::size_t k = kept.size(); k-- > 0 && kept[k].start == kept.back().start;) reach[k] = std::max(reach[k], notes[i].end());
+        }
+    }
+    if (sustain) {
+        for (std::size_t k = 0; k < kept.size(); ++k) {
+            Tick next = limit > 0 ? limit : reach[k];
+            for (std::size_t j = k + 1; j < kept.size(); ++j)
+                if (kept[j].start > kept[k].start) { next = kept[j].start; break; }
+            const Tick end = std::min(reach[k], next);
+            if (end > kept[k].end()) kept[k].duration = end - kept[k].start;
+        }
+    }
     notes = std::move(kept);
+}
+
+std::string fmtDensity(double v) {
+    char buf[32];
+    std::snprintf(buf, sizeof buf, "%g", v);
+    return buf;
+}
+
+// MG-621: strong beats as the engines define them (beat 1; beat 3 in 4/4; beat 4 in 6/x).
+std::size_t strongBeatOnsets(const std::vector<Note>& notes, const TimeMap& tm) {
+    std::size_t n = 0;
+    for (const auto& x : notes) {
+        const int bar = tm.tickToBar(x.start).bar;
+        const Tick pos = x.start - tm.barToTick(bar), beat = tm.ticksPerBeat(bar);
+        if (beat <= 0 || pos % beat != 0) continue;
+        const Tick k = pos / beat;
+        const int num = tm.meterAtBar(bar).numerator;
+        if (k == 0 || (num == 4 && k == 2) || (num == 6 && k == 3)) ++n;
+    }
+    return n;
 }
 
 // Plan intents the compiler does not realize (reported, never silently dropped).
@@ -91,7 +134,8 @@ void reportUnrealized(const Document& doc, std::vector<Diagnostic>& ds) {
         const TrackStmt& t = doc.tracks[i];
         const std::string p = idx("tracks", i);
         if (t.variation) note(ds, code, "track " + t.name + ": VARIATION is not realized by the compiler", p + "/variation", t.loc);
-        if (t.follow) note(ds, code, "track " + t.name + ": FOLLOW is not realized (engines follow the plan harmony)", p + "/follow", t.loc);
+        if (t.follow && !followsHarmony(t))  // MG-620: FOLLOW HARMONY on a theme track is realized
+            note(ds, code, "track " + t.name + ": FOLLOW is not realized (engines follow the plan harmony)", p + "/follow", t.loc);
         if (t.theme && t.engine) note(ds, code, "track " + t.name + ": THEME is ignored because the track has an ENGINE", p + "/theme", t.loc);
         for (std::size_t k = 0; k < t.overrides.size(); ++k) {
             const auto& o = t.overrides[k];
@@ -237,6 +281,7 @@ CompileResult compileImpl(const Document& doc, const CompileOptions& options) {
     auto motifs = resolveMotifs(doc);
     append(ds, motifs.diagnostics);
     if (!motifs.ok()) return fail();
+    append(ds, themeLoopDiagnostics(doc, a, motifs, tl));  // MG-620
     if (doc.sections.empty()) note(ds, "mgl.compile.no_sections", "the plan has no sections, so no notes are generated", "/sections", doc.loc,
                                    "add SECTION statements to give tracks bars to play in");
 
@@ -307,25 +352,50 @@ CompileResult compileImpl(const Document& doc, const CompileOptions& options) {
                 if (lo.ok() && hi.ok()) { in.low = lo.value(); in.high = hi.value(); }
             }
             in.params = cell.params;
+            bool sustain = false;  // MG-621: density_mode is a track parameter, never passed to the engine
+            if (auto dm = in.params.find(kDensityModeParam); dm != in.params.end()) {
+                sustain = dm->second >= 0.5;
+                in.params.erase(dm);
+            }
             if (auto info = reg.info(cell.engine); info.ok() && cell.energyStart)
                 for (const auto& p : info.value().params)
                     if (p.name == "energy" && !in.params.count("energy")) in.params["energy"] = std::clamp(*cell.energyStart, p.min, p.max);
-            auto notes = reg.run(cell.engine, in, root.substream("mgl/" + at.name + "/" + sec.name));
-            if (!notes.ok()) {
-                error(ds, "mgl.compile.engine_failed", "engine " + cell.engine + " failed for track " + at.name + " in section " + sec.name + ": [" +
-                                                           notes.error().code + "] " + notes.error().message,
-                      tpath, ts.loc, "check the engine parameters and register");
-                return fail();
+            // MG-636: a failing engine is replaced for this section only by the role's fallback engine, always announced.
+            const RandomStream cellStream = root.substream("mgl/" + at.name + "/" + sec.name);
+            gen::SectionRun run;
+            if (options.engineFallback) run = gen::runWithFallback(reg, cell.engine, in, cellStream);
+            else {
+                auto notes = reg.run(cell.engine, in, cellStream);
+                if (!notes.ok()) {
+                    error(ds, "mgl.compile.engine_failed", "engine " + cell.engine + " failed for track " + at.name + " in section " + sec.name + ": [" +
+                                                               notes.error().code + "] " + notes.error().message,
+                          tpath, ts.loc, "check the engine parameters and register");
+                    return fail();
+                }
+                run.notes = notes.value();
             }
             out1.origin = cell.engine;
-            for (Note n : notes.value()) {
+            if (run.fallback) {
+                note(ds, "mgl.compile.engine_fallback", gen::describeFallback(*run.fallback, at.name, sec.name), tpath, ts.loc,
+                     gen::fallbackHint(reg, cell.engine, sec.bars, in.high - in.low));
+                ds.back().severity = Severity::Warning;
+                if (!run.fallback->used.empty()) out1.origin = run.fallback->used;
+            }
+            for (Note n : run.notes) {
                 if (n.start < s0 || n.start >= s1) { ++clipped; continue; }
                 if (n.end() > s1) { n.duration = s1 - n.start; ++clipped; }
                 n.id = 0;
                 n.locked = false;
                 out1.notes.push_back(n);
             }
-            if (cell.density) thinByDensity(out1.notes, *cell.density);  // MG-164: arrangement density of this cell
+            if (cell.density) {
+                const std::size_t strongBefore = (at.role == TrackRole::Drums || at.role == TrackRole::Percussion) ? 0 : strongBeatOnsets(out1.notes, c.timeMap);
+                thinByDensity(out1.notes, *cell.density, sustain, s1);  // MG-164 arrangement density; MG-621 sustain mode
+                if (strongBefore > 0 && *cell.density > 0.0 && strongBeatOnsets(out1.notes, c.timeMap) == 0)
+                    note(ds, "mgl.compile.density_strong_beats",  // a note: shipped corpus plans thin arpeggios this way on purpose
+                            "track " + at.name + " in section " + sec.name + ": DENSITY " + fmtDensity(*cell.density) + " leaves no note on a strong beat", tpath,
+                            ts.loc, "raise DENSITY, or use an engine with notes on the beat (the kept notes are evenly spaced, not metrically chosen)");
+            }
         } else if (!cell.theme.empty()) {
             // A theme, or (MG-164) a phrase: both resolve to exact motif notes and are tiled the same way. MG-617: the cell's
             // theme is the section override's THEME, else the track's THEME.
@@ -378,6 +448,8 @@ CompileResult compileImpl(const Document& doc, const CompileOptions& options) {
                 }
                 if (total + out1.notes.size() > options.limits.maxNotes) break;
             }
+            // MG-620: FOLLOW HARMONY bends the tiled theme to the sounding chords (snap strong beats or transpose per chord).
+            if (followsHarmony(ts)) followHarmony(out1.notes, c.chords, tl, c.key, ts.follow->mode.value_or(FollowMode::Snap));
         } else {
             continue;
         }

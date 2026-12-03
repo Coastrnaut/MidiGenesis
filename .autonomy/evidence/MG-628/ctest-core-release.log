@@ -1,0 +1,61 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-3/build/windows-msvc-core
+      Start  12: core.specialist_roles
+      Start  35: core.orchestration_standalone
+      Start 569: core.ai_song_flow
+      Start 570: core.refused_plan
+      Start 568: core.llm_song_plan
+      Start  25: core.role_toolsets_doc
+      Start   9: core.orchestration_tasks
+      Start  10: core.role_tools
+      Start  11: core.role_tool_use
+      Start  13: core.role_tool_loop_resume
+      Start  14: core.orchestration_headers
+      Start 572: core.prompt_kit_plan
+      Start 571: core.prompt_kit
+      Start   5: core.provider_routing
+      Start  46: core.provider_budget_standalone
+      Start  47: core.provider_audit_standalone
+ 1/28 Test #569: core.ai_song_flow ..........................   Passed    0.15 sec
+ 2/28 Test #570: core.refused_plan ..........................   Passed    0.14 sec
+ 3/28 Test #568: core.llm_song_plan .........................   Passed    0.13 sec
+ 4/28 Test   #9: core.orchestration_tasks ...................   Passed    0.11 sec
+ 5/28 Test  #10: core.role_tools ............................   Passed    0.10 sec
+ 6/28 Test  #11: core.role_tool_use .........................   Passed    0.09 sec
+ 7/28 Test  #14: core.orchestration_headers .................   Passed    0.07 sec
+ 8/28 Test #571: core.prompt_kit ............................   Passed    0.04 sec
+ 9/28 Test   #5: core.provider_routing ......................   Passed    0.03 sec
+10/28 Test #572: core.prompt_kit_plan .......................   Passed    0.05 sec
+      Start  57: core.parallel_roles_standalone
+      Start  64: core.provider_ops
+      Start 125: core.privacy_summary
+      Start 249: benchmark.round1_audit_unit
+      Start 250: benchmark.round1_audit
+      Start 297: cli.generate_strategy_unknown_role
+      Start 445: core.workspace_agent_provider_standalone
+      Start 460: core.agentviz_role_catalog
+      Start 489: core.ab_audition
+      Start 493: core.role_configuration
+11/28 Test  #13: core.role_tool_loop_resume .................   Passed    0.26 sec
+      Start 533: core.provider_handoff
+12/28 Test  #46: core.provider_budget_standalone ............   Passed    0.21 sec
+13/28 Test  #47: core.provider_audit_standalone .............   Passed    0.20 sec
+14/28 Test  #64: core.provider_ops ..........................   Passed    0.18 sec
+15/28 Test #125: core.privacy_summary .......................   Passed    0.17 sec
+16/28 Test  #25: core.role_toolsets_doc .....................   Passed    0.31 sec
+17/28 Test #297: cli.generate_strategy_unknown_role .........   Passed    0.10 sec
+18/28 Test #460: core.agentviz_role_catalog .................   Passed    0.04 sec
+19/28 Test #489: core.ab_audition ...........................   Passed    0.03 sec
+      Start 575: core.songwriter_guide
+20/28 Test #445: core.workspace_agent_provider_standalone ...   Passed    0.06 sec
+21/28 Test #493: core.role_configuration ....................   Passed    0.04 sec
+22/28 Test #533: core.provider_handoff ......................   Passed    0.06 sec
+23/28 Test #250: benchmark.round1_audit .....................   Passed    0.20 sec
+24/28 Test #575: core.songwriter_guide ......................   Passed    0.36 sec
+25/28 Test #249: benchmark.round1_audit_unit ................   Passed    0.61 sec
+26/28 Test  #35: core.orchestration_standalone ..............   Passed    1.10 sec
+27/28 Test  #57: core.parallel_roles_standalone .............   Passed    1.52 sec
+28/28 Test  #12: core.specialist_roles ......................   Passed    2.87 sec
+
+100% tests passed out of 28
+
+Total Test time (real) =   3.48 sec

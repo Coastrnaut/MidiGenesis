@@ -21,6 +21,26 @@ target_link_libraries(mgl_lint_check PRIVATE mg_core)
 mg_apply_flags(mgl_lint_check)
 add_test(NAME core.mgl_lint COMMAND mg_core_tests mgl_lint_check "${MG_FIXTURE_DIR}/mgl")
 set_tests_properties(core.mgl_lint PROPERTIES PASS_REGULAR_EXPRESSION "mgl_lint_check: OK")
+# MG-620: Qt-free harmony-aware themes (theme/loop warning, FOLLOW HARMONY snap/transpose, lint alignment; every preset).
+mg_test_program(mg_core_tests mgl_theme_follow_check core_standalone/mgl_theme_follow_check.cpp)
+target_link_libraries(mgl_theme_follow_check PRIVATE mg_core)
+mg_apply_flags(mgl_theme_follow_check)
+add_test(NAME core.mgl_theme_follow COMMAND mg_core_tests mgl_theme_follow_check "${MG_FIXTURE_DIR}")
+set_tests_properties(core.mgl_theme_follow PROPERTIES PASS_REGULAR_EXPRESSION "mgl_theme_follow_check: OK")
+
+# MG-621: chord-aware melody engines (chord_snap, contour span, 3/4 cadence fold, DENSITY sustain mode and strong-beat
+# warning, fractional integer parameter refusal); Qt-free, every preset including the core-only one.
+mg_test_program(mg_core_tests chord_aware_engines_check core_standalone/chord_aware_engines_check.cpp)
+target_link_libraries(chord_aware_engines_check PRIVATE mg_core)
+mg_apply_flags(chord_aware_engines_check)
+add_test(NAME core.chord_aware_engines COMMAND mg_core_tests chord_aware_engines_check)
+set_tests_properties(core.chord_aware_engines PROPERTIES PASS_REGULAR_EXPRESSION "chord_aware_engines_check: OK")
+# MG-636: Qt-free engine robustness (measured limits, fallback chain, announced per-section fallback; every preset).
+mg_test_program(mg_core_tests engine_robustness_check core_standalone/engine_robustness_check.cpp)
+target_link_libraries(engine_robustness_check PRIVATE mg_core)
+mg_apply_flags(engine_robustness_check)
+add_test(NAME core.engine_robustness COMMAND mg_core_tests engine_robustness_check "${MG_FIXTURE_DIR}/mgl")
+set_tests_properties(core.engine_robustness PROPERTIES TIMEOUT 600 PASS_REGULAR_EXPRESSION "engine_robustness_check: OK")
 
 # MG-629: Qt-free album layer (schema, readings, arc template with margin, sequencing, persistence, export; every preset).
 mg_test_program(mg_core_tests album_check core_standalone/album_check.cpp)
@@ -125,6 +145,13 @@ target_compile_definitions(genre_presets_check PRIVATE MG_FIXTURE_DIR="${MG_FIXT
 mg_apply_flags(genre_presets_check)
 add_test(NAME core.genre_presets COMMAND mg_core_tests genre_presets_check)
 set_tests_properties(core.genre_presets PROPERTIES PASS_REGULAR_EXPRESSION "genre_presets_check: OK")
+# MG-634: Qt-free prompt alias resolver and weights for every preset (acceptance words, announced fallback, negative
+# cases, table invariants, reachability and weight coverage; every preset incl. core-only).
+mg_test_program(mg_core_tests preset_aliases_check core_standalone/preset_aliases_check.cpp)
+target_link_libraries(preset_aliases_check PRIVATE mg_core)
+mg_apply_flags(preset_aliases_check)
+add_test(NAME core.preset_aliases COMMAND mg_core_tests preset_aliases_check)
+set_tests_properties(core.preset_aliases PROPERTIES PASS_REGULAR_EXPRESSION "preset_aliases_check: OK")
 # MG-622 measuring tool (evidence, not a test): cookbook-style lead sweep with guards on and off.
 mg_test_program(mg_core_tests melody_guard_sweep tools/melody_guard_sweep.cpp)
 target_link_libraries(melody_guard_sweep PRIVATE mg_core)
@@ -1466,6 +1493,9 @@ set_tests_properties(catalog.discovery_lab PROPERTIES TIMEOUT 1200
 add_test(NAME catalog.discovery_lab_negative COMMAND mg_core_tests lab_tool selftest)
 set_tests_properties(catalog.discovery_lab_negative PROPERTIES TIMEOUT 600 PASS_REGULAR_EXPRESSION "lab selftest: all [0-9]+ defects detected")
 # Every id reachable from the CLI: `midigenesis catalog <id>` fingerprint equals the committed fixture.
+# MG-636: measured engine limits page (min section bars, min register span) must match a fresh measurement.
+add_test(NAME catalog.engine_limits COMMAND mg_core_tests catalog_tool limits-check "${PROJECT_SOURCE_DIR}")
+set_tests_properties(catalog.engine_limits PROPERTIES TIMEOUT 600 PASS_REGULAR_EXPRESSION "engine_limits: [0-9]+ engines, report fresh")
 add_test(NAME catalog.cli_reachability COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"
     "-DFIXTURES=${PROJECT_SOURCE_DIR}/docs/catalog/fixtures.json" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/catalog_reachability.cmake")
 set_tests_properties(catalog.cli_reachability PROPERTIES TIMEOUT 600 PASS_REGULAR_EXPRESSION "catalog_reachability: [0-9]+ ids ok")
@@ -1558,9 +1588,48 @@ add_test(NAME cli.presets COMMAND midigenesis presets)
 set_tests_properties(cli.presets PROPERTIES PASS_REGULAR_EXPRESSION "progressive_trance\t[a-z]+\t4/4\t.*historical.*\n[0-9]+ presets")
 add_test(NAME cli.presets_rejects_arguments COMMAND midigenesis presets extra)
 set_tests_properties(cli.presets_rejects_arguments PROPERTIES WILL_FAIL TRUE)
+# MG-634: prompt aliases (list, resolve, announced fallback) and analysis profile source/basis for every preset.
+add_test(NAME cli.aliases COMMAND midigenesis aliases)
+set_tests_properties(cli.aliases PROPERTIES PASS_REGULAR_EXPRESSION "lofi\tlofi_hiphop\tsynonym\n.*\n[0-9]+ aliases")
+add_test(NAME cli.aliases_rejects_arguments COMMAND midigenesis aliases extra)
+set_tests_properties(cli.aliases_rejects_arguments PROPERTIES WILL_FAIL TRUE)
+add_test(NAME cli.aliases_resolve_lofi COMMAND midigenesis aliases --resolve "lofi")
+set_tests_properties(cli.aliases_resolve_lofi PROPERTIES PASS_REGULAR_EXPRESSION "\"preset\": \"lofi_hiphop\"")
+add_test(NAME cli.aliases_resolve_boom_bap COMMAND midigenesis aliases --resolve "boom bap")
+set_tests_properties(cli.aliases_resolve_boom_bap PROPERTIES PASS_REGULAR_EXPRESSION "\"preset\": \"boom_bap\"")
+add_test(NAME cli.aliases_resolve_pop COMMAND midigenesis aliases --resolve "pop")
+set_tests_properties(cli.aliases_resolve_pop PROPERTIES PASS_REGULAR_EXPRESSION "\"preset\": \"pop\"")
+add_test(NAME cli.aliases_resolve_fallback COMMAND midigenesis aliases --resolve "a song about the sea")
+set_tests_properties(cli.aliases_resolve_fallback PROPERTIES PASS_REGULAR_EXPRESSION "\"fallback\": true.*no genre word in the prompt matched a preset; using the default preset progressive_trance")
+add_test(NAME cli.aliases_resolve_mixed COMMAND midigenesis aliases --resolve "jazz and rock fusion")
+set_tests_properties(cli.aliases_resolve_mixed PROPERTIES PASS_REGULAR_EXPRESSION "\"matched\": \"jazz\".*\"preset\": \"jazz\"")
+add_test(NAME cli.aliases_resolve_mixed_announced COMMAND midigenesis aliases --resolve "jazz and rock fusion")
+set_tests_properties(cli.aliases_resolve_mixed_announced PROPERTIES PASS_REGULAR_EXPRESSION "also matched: rock [(]not used[)]")
+add_test(NAME cli.prompt_preset_lofi COMMAND midigenesis generate --prompt "lofi hip hop" --seed 1 --out "${MG_CLI_OUT}/prompt_lofi.mid")
+set_tests_properties(cli.prompt_preset_lofi PROPERTIES PASS_REGULAR_EXPRESSION "prompt preset: lofi_hiphop [(]matched \"lofi hip hop\"[)][^a-z]+wrote ")
+add_test(NAME cli.prompt_preset_fallback COMMAND midigenesis generate --prompt "a song about the sea" --seed 1 --out "${MG_CLI_OUT}/prompt_sea.mid")
+set_tests_properties(cli.prompt_preset_fallback PROPERTIES PASS_REGULAR_EXPRESSION "notice: no genre word in the prompt matched a preset; using the default preset progressive_trance")
+add_test(NAME cli.prompt_preset_override COMMAND midigenesis generate --prompt "lofi hip hop" --preset jazz --seed 1 --out "${MG_CLI_OUT}/prompt_override.mid")
+set_tests_properties(cli.prompt_preset_override PROPERTIES PASS_REGULAR_EXPRESSION "prompt preset: lofi_hiphop overridden by --preset jazz")
+add_test(NAME cli.analyze_profile_setup COMMAND midigenesis generate --preset house --seed 1 --out "${MG_CLI_OUT}/house.mid" --project "${MG_CLI_OUT}/house.mgproj")
+set_tests_properties(cli.analyze_profile_setup PROPERTIES FIXTURES_SETUP cli_house)
+add_test(NAME cli.analyze_profile_project COMMAND midigenesis analyze "${MG_CLI_OUT}/house.mgproj")
+set_tests_properties(cli.analyze_profile_project PROPERTIES FIXTURES_REQUIRED cli_house
+    PASS_REGULAR_EXPRESSION "\"basis\": \"derived:techno\".*\"profile\": \"house\".*\"source\": \"project\"")
+add_test(NAME cli.analyze_profile_explicit_derived COMMAND midigenesis analyze "${MG_CLI_OUT}/house.mgproj" --weights downtempo)
+set_tests_properties(cli.analyze_profile_explicit_derived PROPERTIES FIXTURES_REQUIRED cli_house
+    PASS_REGULAR_EXPRESSION "\"profile\": \"downtempo\".*\"source\": \"explicit\"")
+add_test(NAME cli.analyze_profile_unknown COMMAND midigenesis analyze "${MG_CLI_OUT}/house.mgproj" --weights no_such_profile)
+set_tests_properties(cli.analyze_profile_unknown PROPERTIES FIXTURES_REQUIRED cli_house
+    PASS_REGULAR_EXPRESSION "\"compositeError\": \"no weight profile for 'no_such_profile'")
+add_test(NAME cli.analyze_profile_default COMMAND midigenesis analyze "${MG_CLI_OUT}/house.mid")
+set_tests_properties(cli.analyze_profile_default PROPERTIES FIXTURES_REQUIRED cli_house
+    PASS_REGULAR_EXPRESSION "\"source\": \"default\".*\"profileNote\": \"no preset recorded")
 # MG-252: describe/run one strategy by id; select strategies per role when composing (one per role group + negatives).
 add_test(NAME cli.catalog_describe COMMAND midigenesis catalog arp_up)
 set_tests_properties(cli.catalog_describe PROPERTIES PASS_REGULAR_EXPRESSION "category=arpeggio.*fixture_sha256=[0-9a-f]+")
+add_test(NAME cli.catalog_describe_limits COMMAND midigenesis catalog af_rondo)  # MG-636
+set_tests_properties(cli.catalog_describe_limits PROPERTIES PASS_REGULAR_EXPRESSION "min_section_bars=[0-9]+.*min_register_span=[0-9]+.*fixture_sha256=")
 add_test(NAME cli.catalog_describe_unknown COMMAND midigenesis catalog no_such_strategy)
 set_tests_properties(cli.catalog_describe_unknown PROPERTIES WILL_FAIL TRUE)
 foreach(_mg_pair IN ITEMS "lead=contour_arch" "bass=bass_octave" "drums=drums_four_on_floor" "pad=pad_voice_led" "arpeggio=arp_up" "chords=hp_circle_of_fifths" "strings=ii_string_divisi" "piano=ii_piano_hands" "guitar=ii_guitar_voicing" "piano=cpx_florid")
@@ -1935,11 +2004,16 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/round4_ai_song.cmake")
 include("${CMAKE_CURRENT_SOURCE_DIR}/round5_refused_plan.cmake")
 # Round 5 prompt kit in the product (MG-625).
 include("${CMAKE_CURRENT_SOURCE_DIR}/round5_prompt_kit.cmake")
+# Round 5 songwriter guide in role prompts (MG-628).
+include("${CMAKE_CURRENT_SOURCE_DIR}/round5_songwriter_guide.cmake")
 
 # Round 5 two-order pairwise LLM judge (MG-631): Qt-free check and offline CLI flip-rate report in every preset.
 include("${CMAKE_CURRENT_SOURCE_DIR}/round5_judge.cmake")
 # Round 5 provider batch campaigns (MG-633): Qt-free check in every preset.
 include("${CMAKE_CURRENT_SOURCE_DIR}/round5_campaign.cmake")
+
+# Round 5 owner preference loop (MG-632): Qt-free check and offline CLI on synthetic fixtures in every preset.
+include("${CMAKE_CURRENT_SOURCE_DIR}/round5_listening.cmake")
 
 # Round 3 candidate comparison feedback (MG-502..MG-506): Qt-free checks in every preset.
 include("${CMAKE_CURRENT_SOURCE_DIR}/candidate_feedback.cmake")

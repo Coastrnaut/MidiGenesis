@@ -1,0 +1,18 @@
+antecedent_consequent chord_snap=0: registry.unknown_param: strategy 'antecedent_consequent' has no parameter 'chord_snap'
+antecedent_consequent chord_snap=1: registry.unknown_param: strategy 'antecedent_consequent' has no parameter 'chord_snap'
+CHECK failed: okNone && ok0 && ok1 (C:\GIT\MidiGenesis\.claude\worktrees\slot-6\tests\core_standalone\chord_aware_engines_check.cpp:171)
+3/4 phrase_bars 3 over 16 bars, seed 1: search.infeasible: no melody satisfies the constraints: beam search found no extension at slot 0
+CHECK failed: ok && !notes.empty() (C:\GIT\MidiGenesis\.claude\worktrees\slot-6\tests\core_standalone\chord_aware_engines_check.cpp:218)
+sustain: mgl.sem.unknown_param engine 'chord_tone_weighted' has no parameter 'density_mode'
+CHECK failed: gaps.ok() && sustain.ok() (C:\GIT\MidiGenesis\.claude\worktrees\slot-6\tests\core_standalone\chord_aware_engines_check.cpp:244)
+CHECK failed: hasCode(track, "mgl.sem.param_integer", mgl::Severity::Error) (C:\GIT\MidiGenesis\.claude\worktrees\slot-6\tests\core_standalone\chord_aware_engines_check.cpp:281)
+CHECK failed: ok0 && ok1 && okD (C:\GIT\MidiGenesis\.claude\worktrees\slot-6\tests\core_standalone\chord_aware_engines_check.cpp:306)
+step snap: FAILED
+step cadence_fold: FAILED
+step density_mode: FAILED
+step fractional: FAILED
+step span: FAILED
+chord_aware_engines_check: 5 steps failed
+exit=1
+--- pre-change fingerprints of working search_cadence_target inputs (recorded on 37ce0575 before the fix) ---
+4/4 16 bars pb3 977ccbc23ad7ca93; 4/4 15 bars pb2 be4c5640d985d1d5; 3/4 16 bars pb2 fcd8f77708c82668; 3/4 16 bars pb4 146b3c92a12a4374; 3/4 12 bars pb3 174c069c9e0a3f1b; 3/4 8 bars pb3 6bd1f965c63d2588

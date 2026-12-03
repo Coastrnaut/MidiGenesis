@@ -1,0 +1,19 @@
+$ midigenesis mgl compile short_intro.mgl --out x.mid   (tests/fixtures/mgl/robustness/short_intro.mgl)
+short_intro.mgl: 10:1: warning mgl.compile.engine_fallback: engine af_rondo failed for track LEAD in section INTRO ([form.infeasible] algorithmic form strategies need at least five bars); section written by fallback engine contour_arch (hint: the catalogue measures af_rondo at >= 5 bars and a register of >= 12 semitones (this section: 2 bars, register 60 semitones; docs/catalog/engine-limits.md); lengthen the section, widen the register or choose another engine)
+wrote x.mid tracks=2 notes=117 bars=18 seed=1
+[exit 0]
+$ midigenesis mgl compile short_intro.mgl --out x.mid  (same, second run: determinism)
+identical MIDI
+$ midigenesis generate --preset classical --form intro:2,a:8,b:8 --strategy lead=af_sonata --seed 3 --out song.mid
+fallback: engine af_sonata failed for track lead in section intro ([form.infeasible] algorithmic form strategies need at least five bars); section written by fallback engine contour_arch
+wrote song.mid bars=18 tracks=4 notes=261 seconds=45 engine=algorithmic
+track piano strategy=comp_alberti notes=144
+track lead strategy=af_sonata notes=49
+track strings strategy=pad_voice_led notes=32
+track bass strategy=bass_root_fifth notes=36
+[exit 0]
+$ midigenesis catalog af_sonata
+id=af_sonata
+min_section_bars=5
+min_register_span=12
+fixture_sha256=1f9616dc4b32dd396108981979e9513aee1ed19292b28aec35ef90ef92b029cf

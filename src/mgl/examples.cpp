@@ -125,7 +125,11 @@ std::string modelReference() {
          "  PARAM, SECTIONS, DENSITY (0..1, thins engine notes) and `IN <SECTION> { ENGINE ...; THEME ...; PARAM ...; DENSITY ...; MUTE }`\n"
          "  overrides shape it; `IN CHORUS { THEME HOOK }` lets one track play its verse theme and a chorus theme. Engine-less\n"
          "  tracks without a theme stay empty unless patched. Engines follow the plan harmony.\n";
-    r += "- Recorded but not yet realized (the compiler reports a note): FOLLOW, VARIATION, DEVELOPMENT, VOICING, ENERGY ... TO.\n"
+    r += "- `FOLLOW HARMONY [name [SNAP|TRANSPOSE]]` on a THEME track bends the theme to the sounding chords: SNAP (default) moves\n"
+         "  strong-beat notes to the nearest chord tone, TRANSPOSE moves the theme with each chord root. Validation warns when a\n"
+         "  theme's length does not fit its section's harmony loop (mgl.compile.theme_loop).\n";
+    r += "- Recorded but not yet realized (the compiler reports a note): FOLLOW on ENGINE tracks and FOLLOW TRACK, VARIATION,\n"
+         "  DEVELOPMENT, VOICING, ENERGY ... TO.\n"
          "  Prefer the realized constructs shown in the examples; `midigenesis mgl coverage` lists every construct.\n";
     r += "- PATCH TRACK t BARS a..b { NOTE ...; CC ...; BEND ... } writes exact events; locked material is never changed.\n";
     r += "- The same plan and seed always compile to the same MIDI. Never include URLs, paths, code or copied music.\n\n";

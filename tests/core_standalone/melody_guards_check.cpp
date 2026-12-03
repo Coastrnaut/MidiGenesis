@@ -74,12 +74,16 @@ TRACK BASS { ROLE bass; ENGINE bass_octave; FOLLOW HARMONY; REGISTER D2..D3 }
 TRACK LEAD { ROLE lead; ENGINE contour_arch }
 )";
 
-// Fields added by MG-622 (descriptive only); the legacy view removes them so guards:false can be compared with the
+// Fields added by MG-622 and MG-627 (descriptive only); the legacy view removes them so guards:false can be compared with the
 // pre-feature responses.
 void stripNew(Json& j) {
     if (j.isObject()) {
         auto& o = j.mutObject();
-        for (const char* k : {"guards", "gate_passed", "eligible", "guard_findings", "guard_alarms", "best_guard_findings", "best_gate_passed"}) o.erase(k);
+        for (const char* k : {"guards", "gate_passed", "eligible", "guard_findings", "guard_alarms", "best_guard_findings", "best_gate_passed",
+                              // MG-627 score labels and the named failing gene (additive, descriptive)
+                              "score", "metric_value", "rejected_gene", "compact", "individuals_omitted"}) o.erase(k);
+        if (o.count("strategy") && o.count("seed"))  // MG-627: a search genome entry names its gene's region
+            for (const char* k : {"section", "from_bar", "to_bar"}) o.erase(k);
         for (auto& [k, v] : o) stripNew(v);
     } else if (j.isArray()) {
         for (auto& v : j.mutArray()) stripNew(v);
