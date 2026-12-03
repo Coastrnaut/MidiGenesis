@@ -56,6 +56,7 @@ private slots:
     void aisongPlanFailureIsRecordedNoFallback();
     void aisongCapRefusesBeforeSending();
     void aisongUnknownOutcomeNotResent();
+    void checkpointReplayRefusesChangedRequest();
     void capIsClamped();
 
 private:
@@ -220,6 +221,69 @@ void TestRealValidationConnect::aisongUnknownOutcomeNotResent() {
     QCOMPARE(r["checkpoint"]["uncertain_not_resent_this_process"].asInt(), std::int64_t(1));
     QCOMPARE(r["wire_log_totals"]["uncertain_not_resent"].asInt(), std::int64_t(1));
     QCOMPARE(QString::fromStdString(r["plan"]["real_path"].asString()), QString("failed"));
+}
+
+void TestRealValidationConnect::checkpointReplayRefusesChangedRequest() {
+    // Fix (research audit gap 5): a saved checkpoint answer is served only to the request it answered (request hash).
+    const QString cp = path("checkpoint-hash.jsonl");
+    const QStringList base{"aisong", "--provider", "local", "--local-url", "http://127.0.0.1:9/", "--mock", "yes", "--checkpoint", cp};
+    QCOMPARE(run(base + QStringList{"--out", path("cp-first"), "--work", path("work-cp-first")}), 0);
+    const QStringList saved = readLines(cp);
+    int answers = 0;
+    for (const auto& line : saved) {
+        const Json o = Json::parse(line.toStdString()).value();
+        if (o["event"].asString() != "answer") continue;
+        ++answers;
+        QCOMPARE(o["request_hash"].asString().size(), std::size_t(64));  // every saved answer names its request
+    }
+    QVERIFY(answers >= 2);
+    // Same requests again: every answer is replayed, nothing is sent.
+    QCOMPARE(run(base + QStringList{"--out", path("cp-same"), "--work", path("work-cp-same")}), 0);
+    const Json same = readJson(QDir(path("cp-same")).filePath("result.json"));
+    QCOMPARE(same["mock_adapter_calls"].asInt(), std::int64_t(0));
+    QCOMPARE(same["checkpoint"]["replayed_this_process"].asInt(), std::int64_t(answers));
+    QCOMPARE(same["checkpoint"]["replay_refused_this_process"].asInt(), std::int64_t(0));
+    // The first saved answer now claims a different request: it is refused, not served, and not resent.
+    QStringList tampered;
+    bool changed = false;
+    for (const auto& line : saved) {
+        Json o = Json::parse(line.toStdString()).value();
+        if (!changed && o["event"].asString() == "answer") {
+            o["request_hash"] = std::string(64, '0');
+            changed = true;
+        }
+        tampered << QString::fromStdString(o.dump());
+    }
+    const QString cp2 = path("checkpoint-tampered.jsonl");
+    QFile f(cp2);
+    QVERIFY(f.open(QIODevice::WriteOnly));
+    f.write((tampered.join('\n') + '\n').toUtf8());
+    f.close();
+    const QStringList base2{"aisong", "--provider", "local", "--local-url", "http://127.0.0.1:9/", "--mock", "yes", "--checkpoint", cp2};
+    QCOMPARE(run(base2 + QStringList{"--out", path("cp-tampered"), "--work", path("work-cp-tampered")}), 3);
+    const Json t = readJson(QDir(path("cp-tampered")).filePath("result.json"));
+    QCOMPARE(t["mock_adapter_calls"].asInt(), std::int64_t(0));
+    QCOMPARE(t["checkpoint"]["replay_refused_this_process"].asInt(), std::int64_t(1));
+    QCOMPARE(t["wire_log_totals"]["replay_refused"].asInt(), std::int64_t(1));
+    QCOMPARE(QString::fromStdString(t["plan"]["real_path"].asString()), QString("failed"));
+    // A legacy answer without a request hash is refused the same way (unknown is not a match).
+    QStringList legacy;
+    for (const auto& line : saved) {
+        Json o = Json::parse(line.toStdString()).value();
+        auto obj = o.asObject();
+        obj.erase("request_hash");
+        legacy << QString::fromStdString(Json(obj).dump());
+    }
+    const QString cp3 = path("checkpoint-legacy.jsonl");
+    QFile f3(cp3);
+    QVERIFY(f3.open(QIODevice::WriteOnly));
+    f3.write((legacy.join('\n') + '\n').toUtf8());
+    f3.close();
+    const QStringList base3{"aisong", "--provider", "local", "--local-url", "http://127.0.0.1:9/", "--mock", "yes", "--checkpoint", cp3};
+    QCOMPARE(run(base3 + QStringList{"--out", path("cp-legacy"), "--work", path("work-cp-legacy")}), 3);
+    const Json l = readJson(QDir(path("cp-legacy")).filePath("result.json"));
+    QCOMPARE(l["mock_adapter_calls"].asInt(), std::int64_t(0));
+    QCOMPARE(l["checkpoint"]["replay_refused_this_process"].asInt(), std::int64_t(1));
 }
 
 void TestRealValidationConnect::capIsClamped() {
