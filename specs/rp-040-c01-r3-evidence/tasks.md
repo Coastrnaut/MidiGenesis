@@ -44,3 +44,23 @@ T003-T005 independent; T008 queries may run while T005 reading proceeds (respect
 
 ## Implementation strategy
 MVP = US1 (merge decision plus trail). Then US2 label, US3 note, polish. Writes only to the three lit files; no git writes.
+
+## Phase 7: Convergence
+Source: lit/review-round3-C01.json (independent re-review, round 3) and the lead's round-3 decisions (2026-12-03).
+- [X] T015 Narrow Music Atelier's `entailment` in C01-R3.links of lit/C01.json to "LLM outputs vary across runs in practice, with the reasoning (plan) held fixed"; state that settings are unstated so it does not support "even at temperature 0 and fixed seed"; stop leaning on Table 4 (plan-to-artifact fidelity) per review links C01-R3 (contradicts)
+- [X] T016 Fix Music Atelier's locator: Sec 4.1 setup is on PDF p.4 per review links C01-R3 locator_checked (contradicts)
+- [X] T017 Replace C01-R3.revised_text with the reviewer's proposed_r3_revised_text per review claim_wording (partial)
+- [X] T018 Add `music_domain` to every C01-R3 link (Atil false, Ouyang false, Yuan false, Music Atelier true) per lead decision (missing)
+- [X] T019 Rewrite C01-R3.argument_note: Music Atelier supports variation in practice with the plan held fixed, settings unknown (not temperature 0); drop "awaiting re-review"; mark Music Atelier's `change` as reviewed in round 3 per review argument_notes C01-R3 (partial)
+- [X] T020 Log the round-3 fixes (no new queries) as one search-log line tagged "RP-040 round3"; validate C01.json; R3 stays 4 links / 1 direct per FR-007 (partial)
+
+## Phase 8: Convergence
+
+- [X] T021 Check the red team's "R3 does not bear on adherence" finding against the "because" test; if it holds, move the repeatability reason (text, links, notes) intact into a new claim-level `displaced_reasons` entry of lit/C01.json with target "C20 (proposal)" so C01 keeps four reasons per lead rule 1 and redteam R3 verdict (contradicts)
+- [X] T022 Replace C01-R3 with an adherence-bearing reason: plan-level checking against the brief (explicit typed targets let a verifier detect, reject or repair violations), backed by verified music-direct evidence (twelve-tone harness 2607.11334: 13.3% to 48.1%; MusicConstraintBench 2609.23665: deterministic verifiers on explicit constraints), with contrary entries (51.9% abstention; legal-but-degenerate output; verifier-trained direct generation needs no plan) per lead rule 1 and FR-003 (missing)
+- [X] T023 In the displaced repeatability block, replace "repeatability has to come from a downstream seeded stage" with "a seeded compiler is one route" (storing the plan or FP32 greedy serving are others) per redteam R3 overstated_links and lead rule 3 (contradicts)
+- [X] T024 Restrict Music Atelier's directness in the displaced block to "LLM output varies across runs" in music, not the temperature-0 clause per redteam R3 directness_disputes (partial)
+- [X] T025 Merge Picard (2109.08203, W3199892937) and Bouthillier et al. (2103.03098, W3135261467) as contrary entries of the displaced repeatability block (one seed is one draw; X1 shows repeatability, not robustness), revision 3, merged_from "redteam-RP-138", after identity/sha256/locator checks per redteam R3 missed_contrary (missing)
+- [X] T026 Record the red team's reproducibility wording ("is one route"; report X1 across several seeds) as the proposed C20 wording in the displaced block per redteam R3 proposed_wording (missing)
+- [X] T027 Add `redteam_response` to the new C01-R3 and to the displaced block mapping each R3 finding to answer a/b/c/d per lead rule 1 (missing)
+- [X] T028 Log identity lookups as search-log lines tagged "RP-040 redteam", add screening rows, validate C01.json and recount the new R3 links/direct per FR-007 (missing)

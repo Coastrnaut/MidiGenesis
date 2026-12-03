@@ -50,3 +50,23 @@ The two candidates' verification chains (T003-T005, T006-T008) are independent.
 
 ## Implementation strategy
 MVP = US1 merge decisions; then US2 note, US3 logs, polish. Writes only to the three lit files; no git writes.
+
+## Phase 7: Convergence
+Source: lit/review-round3-C01.json (independent re-review, round 3) and the lead's round-3 decisions (2026-12-03).
+- [X] T016 Relabel the Anticipatory Music Transformer `directness` "direct" with lead_fix "directness per music-claim rule (lead, round 3)" per lead decision and review reasons C01-R4 (contradicts)
+- [X] T017 Add MusIAC limitations: no significance test or confidence interval; controllability (Sec 5.2) rests on one worked example; the authors leave a listening test to future work (Sec 6) per review links C01-R4 MusIAC (partial)
+- [X] T018 Reword the C01-R4 `note` and `argument_note` preservation statement to "none of the counted studies measures preservation of unaffected material" (no preservation trail was logged) per review no_direct_search_review C01-R4 (contradicts)
+- [X] T019 Add `music_domain` to every C01-R4 link (DeepBach, AMT, MMM, SketchNet, Composer's Assistant, MusIAC true) per lead decision (missing)
+- [X] T020 Drop "awaiting re-review" from C01-R4.argument_note, add "no significance test" for MusIAC there, and mark the merged items' `change` as reviewed in round 3 per review argument_notes C01-R4 (partial)
+- [X] T021 Log the round-3 fixes (no new queries) as one search-log line tagged "RP-041 round3"; validate C01.json; R4 becomes 6 links / 4 direct per FR-006 (partial)
+
+## Phase 8: Convergence
+
+- [X] T022 Check the red team's "R4 does not bear on adherence" finding; if it holds, move the edit-locality reason (text, six links, notes) intact into the claim-level `displaced_reasons` of lit/C01.json with target "C07 (proposal)" so C01 keeps four reasons per lead rule 1 and redteam R4 verdict (contradicts)
+- [X] T023 Replace C01-R4 with an adherence-bearing reason: a deterministic compiler realises a plan's explicit attributes by construction, whereas learned realisers follow explicit attributes only partially; back the premise with verified music-direct evidence (MuseBarControl 2407.04331 bar-level chords 65-78%; MuseCoco Table 13 per-attribute 50-99%, Key 57.42%; Text2midi key below 36% for both systems) and mark the compiler half as a design property with X2 as limited system evidence, with contrary entries (NotaGen near-ceiling label accuracy; MusicRLVR) per lead rule 1 and FR-003 (missing)
+- [X] T024 Correct the false gap statement "preservation of unaffected material is still unmeasured anywhere" in lit/C01.json `gaps` and in the displaced R4 note ("none of the counted studies"): arXiv 2609.34994 measures it (8,886 of 9,043 non-target bars kept after fine-tuning; base model admissible in 29.37% of states) per redteam R4 overstated_links and lead rule 3 (contradicts)
+- [X] T025 Merge arXiv 2609.34994 (W7214754139) and Tan et al. 2022 (2210.02829, W4303647705; MOS structureness 2.75-3.12 for structure-agnostic infills vs 3.40) as contrary entries of the displaced edit-locality block, revision 3, merged_from "redteam-RP-138", after identity/sha256/locator checks per redteam R4 missed_contrary (missing)
+- [X] T026 Mark DeepBach, AMT and MMM in the displaced block as direct only for "the mechanism exists", not for a measured effect per redteam R4 directness_disputes (partial)
+- [X] T027 Record the red team's edit-locality wording as the proposed C07 wording in the displaced block per redteam R4 proposed_wording (missing)
+- [X] T028 Add `redteam_response` to the new C01-R4 and to the displaced block mapping each R4 finding to answer a/b/c/d per lead rule 1 (missing)
+- [X] T029 Log identity lookups as search-log lines tagged "RP-041 redteam", add screening rows, validate C01.json and recount the new R4 links/direct per FR-007 (missing)

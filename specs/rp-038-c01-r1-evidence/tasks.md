@@ -46,3 +46,26 @@ US2 depends on US1's merge decision; US3 records US1's calls.
 ## Implementation strategy
 MVP = US1 (merge decision). Then US2 note, then US3 logs, then polish. Writes limited to lit/C01.json,
 lit/search-log-C01.jsonl, lit/screening-C01.csv; no git writes.
+
+## Phase 7: Convergence
+Source: lit/review-round3-C01.json (independent re-review, round 3) and the lead's round-3 decisions (2026-12-03).
+- [X] T014 Rewrite NotaGen's `bearing` and `entailment` in C01-R1.contrary of lit/C01.json: attribute-conditioned (explicit period-composer-instrumentation prompt), domain-trained single-stage model; 93.0/94.6% label accuracy against a 96.1/95.5% classifier ceiling on real scores (not corpus adherence); human scores still preferred (50.0 vs 41.7%, about 36 responses, no significance test); contrary only to the "versus direct generation" comparison, not to "explicit attributes are followed targets" per review contrary_reviews C01-R1 (contradicts)
+- [X] T015 Set NotaGen `directness` to "direct" and add a lead_fix per the music-claim rule per review totals.directness_changed (contradicts)
+- [X] T016 Relabel FIGARO and Dai et al. 2021 `directness` "direct" with lead_fix "directness per music-claim rule (lead, round 3)" per lead decision and review reasons C01-R1 (contradicts)
+- [X] T017 Add `music_domain` to every C01-R1 link and contrary entry (MuseCoco, FIGARO, Dai, Text2midi, NotaGen true) per lead decision (missing)
+- [X] T018 Add NotaGen beside Text2midi in the claim-level `counterargument` of lit/C01.json (domain training versus planning), described as attribute-conditioned per review claim_wording (missing)
+- [X] T019 Rewrite C01-R1.argument_note with the reviewer's NotaGen sentence and drop "awaiting re-review"; mark the merged item's `change` as reviewed in round 3 per review argument_notes C01-R1 (partial)
+- [X] T020 Log the round-3 fixes (no new queries) as one search-log line tagged "RP-038 round3" and validate C01.json parses; R1 counts become 3 links / 3 direct per FR-007 (partial)
+
+## Phase 8: Convergence
+
+- [X] T021 Merge MusicConstraintBench/MusicRLVR (arXiv 2609.23665, W7214058364) into C01-R1 `contrary` (verifier-trained direct generation 0.160 to 0.797, no plan layer) and note it as premise support (Llama-3.1-70B 0.630 single, 0.044 four constraints), revision 3, merged_from "redteam-RP-138", after identity/sha256/locator checks per FR-003, FR-011 and redteam R1 missed_contrary (missing)
+- [X] T022 Merge MuseBarControl (arXiv 2407.04331, W4400434698) into C01-R1 `contrary` (bar-level chords followed 65-78%) with revision 3 and merged_from "redteam-RP-138" per FR-003 and redteam R1 missed_contrary (missing)
+- [X] T023 Verify LilyBench (arXiv 2606.08722, W7163990266) and hand it to C01-R2 (validity by demos, RP-039) rather than R1; log the placement decision in screening-C01.csv per FR-005 and redteam R1 missed_contrary (missing)
+- [X] T024 Answer MusicRLVR head-on in C01-R1.argument_note and revised_text: concede adherence can come from checking plus training; state what the typed plan adds only where evidenced (explicit checkable targets) per redteam R1 must_answer and lead rule 2 (missing)
+- [X] T025 Narrow C01-R1.revised_text from "general-purpose LLMs" to general-purpose LLMs used without music training per redteam R1 overstated_links (contradicts)
+- [X] T026 Cite MuseCoco's unfavourable arm (own Key accuracy 57.42%, Table 13 p.16; GPT-4 on 21 prompts x 5 clips vs MuseCoco on the full test set x 10, App. B.2) in the MuseCoco limitations and argument_note per redteam R1 cherry_picking and lead rule 3 (partial)
+- [X] T027 State that FIGARO and Dai are in-distribution trained generators: direct for "explicit attributes are followed", not for "plan layer beats direct LLM writing"; record in their `directness` per redteam R1 cherry_picking and directness_disputes (partial)
+- [X] T028 Cite both Text2midi figures (exact key CK 33.60 vs 13.70; key with duplicates CKD 35.60 vs 14.59) in its contrary entry per redteam R1 cherry_picking (partial)
+- [X] T029 Add `redteam_response` to C01-R1 mapping each R1 finding to answer a/b/c/d per lead rule 1 (missing)
+- [X] T030 Log identity lookups (OpenAlex, DataCite) as search-log lines tagged "RP-038 redteam", add screening rows for the three works, validate C01.json and recount R1 links/direct per FR-007 and FR-005 (missing)

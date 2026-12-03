@@ -44,3 +44,26 @@ T002-T005 read different sources and can run together.
 ## Implementation strategy
 MVP = US1 (claim, warrant, qualifiers, experiments), then US2 counterargument, US3 edges, then the word and trace
 checks. One file written; no git writes.
+
+## Phase 7: Convergence
+Source: lit/review-round3-C01.json node_review and claim_wording, and the lead's round-3 decisions (2026-12-03).
+Round-3 write scope adds the claim-level fields of lit/C01.json (revised_claim, counterargument, wording_log).
+- [X] T016 Align lit/C01.json `revised_claim` with the node (one claim, two clauses: adherence via R1+R2; repeatable realisation (X1) and local edits via R3+R4) and mention NotaGen and GAD; append a wording_log entry per review claim_wording (contradicts)
+- [X] T017 Replace the qualifier "counted R3 links are outside music" with the reviewer's qualifier ("R3's music link is one 11-run example with unstated settings") per review node_review issue 1 (contradicts)
+- [X] T018 Add NotaGen to the counterargument field, described as attribute-conditioned, domain-trained and single-stage, close to the classifier ceiling, human scores still preferred per review node_review issue 2 (missing)
+- [X] T019 Add Grammar-Aligned Decoding beside Tam et al. in the R2 cost concession per review node_review issue 3 (missing)
+- [X] T020 Cite X1 in claim clause (b) per review node_review issue 4 (partial)
+- [X] T021 Rewrite Open items (all five merges reviewed in round 3; NotaGen moved to the counterargument; red team RP-138 pending) per review node_review issue 6 (partial)
+- [X] T022 Change the C15-C18 edge from "confirmed" to proposed, and the C02 edge to "same pillar (P1), no inferential edge; in MidiGenesis the typed plan carries the hierarchy (design)" per review node_review issue 7 and edge_c01_c02 (contradicts)
+- [X] T023 Recount the six field bodies (<= 275 words, target 250) and re-trace every statement to the round-3 counted links per FR-002 and FR-004 (partial)
+
+## Phase 8: Convergence
+
+- [X] T024 Adapt the red team's proposed claim wording into lit/C01.json `revised_claim` (LLMs without music training; checkable targets and detectable malformed output; one small preprint; untested compiler; music-trained or verifier-trained direct generators can match or exceed; format cost; repeatability and edit locality argued elsewhere) and log it in `wording_log` per redteam proposed_claim_wording and lead rule 5 (contradicts)
+- [X] T025 Rewrite the claim-level `counterargument` around the strongest counterargument (MusicConstraintBench/MusicRLVR 0.797 with no plan layer plus Text2midi): concede that adherence can come from checking plus training and state what the typed plan still adds only where evidenced per redteam strongest_counterargument and lead rule 2 (partial)
+- [X] T026 Correct `gaps` (preservation is measured: 2609.34994; add MusicConstraintBench as the scoped-baseline measurement; record the R3/R4 replacement) per redteam R4 overstated_links and lead rule 3 (contradicts)
+- [X] T027 Add a claim-level `redteam_response` summary (claim verdict narrow, adopted) beside the per-reason fields per lead rule 1 (missing)
+- [X] T028 Rewrite the node's Claim, Warrant, Qualifiers and Strongest counterargument + Response for the new R3 (plan-level checking) and R4 (realisation by construction), answering MusicRLVR + Text2midi head-on; drop the two-clause (b) form; keep <= 275 words per lead rules 1-2 and FR-002 (contradicts)
+- [X] T029 Update the node's Experiments and Edges: X1 moves with repeatability to C20 (proposal), X2 bears on the new R4 as limited evidence; drop "(b) supports C20" per lead rule 1 (partial)
+- [X] T030 Rewrite the node's Open items: a per-finding red-team response summary (a/b/c/d), proposals to move repeatability to C20 and edit locality to C07 with the red team's wordings, no edits to other claims' files per lead rule 1 (missing)
+- [X] T031 Recount the six fields (<= 275 words) and trace every statement to counted links after the red-team merges per FR-002 and FR-004 (partial)

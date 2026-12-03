@@ -1,12 +1,12 @@
 {
  "claim": "C01",
  "claim_text": "A structured planning and deterministic compilation pipeline can improve constraint adherence over direct note generation.",
- "revised_claim": "A structured intermediate representation (explicit musical attributes, typed/grammar-checked output) is associated in the literature with higher constraint/attribute adherence than direct text-to-notes generation by general LLMs, and makes malformed output detectable; only one preprint (MuseCoco: 21 prompts, manual GPT-4 web UI) compares an explicit attribute layer with direct LLM note writing, the literature does not test a deterministic compiler, fine-tuned end-to-end models can match or beat two-stage systems, and strict output formats can cost LLM reasoning quality. R3 (seeded execution) and R4 (localized edits) do not bear on adherence: they support a separate reproducibility/edit-locality property at the mechanism level and should move to such a claim.",
+ "revised_claim": "For general-purpose LLMs used without music training, direct note writing satisfies explicit musical constraints poorly, and worse as constraints accumulate (MusicConstraintBench: 0.630 at one, 0.044 at four constraints for Llama-3.1-70B); an explicit typed plan gives the system checkable attribute targets, makes malformed output detectable, lets the brief be checked before notes are written, and lets a deterministic compiler realise the attributes it encodes, where learned realisers follow them only partially. One small preprint (MuseCoco, 21 prompts) associates an explicit attribute layer with higher adherence than direct LLM note writing; the literature does not test a deterministic compiler; checking and training against the same checks raise adherence without a plan (MusicRLVR 0.797), music-trained or verifier-trained direct generators can match or exceed two-stage systems (Text2midi, NotaGen), rule-valid output can be degenerate, and strict output formats can cost content quality. (Repeatability of a stored plan's realisation and edit locality are separate design properties, proposed for C20 and C07.)",
  "reasons": [
   {
    "id": "C01-R1",
    "text": "Because explicit attributes reduce ambiguity.",
-   "revised_text": "Because explicit intermediate musical attributes give the generator checkable targets; one preprint (MuseCoco, 21 prompts) reports higher attribute adherence for an attribute-conditioned system than for direct LLM note generation.",
+   "revised_text": "Because explicit intermediate musical attributes give the generator checkable targets, and general-purpose LLMs used without music training satisfy explicit musical constraints poorly when writing notes directly, worse as constraints stack (MusicConstraintBench: Llama-3.1-70B 0.630 of single-constraint and 0.044 of four-constraint items); one small preprint (MuseCoco, 21 prompts) reports higher attribute adherence for an attribute layer than for direct GPT-4 writing, while music-trained or verifier-trained direct generators (Text2midi, MusicRLVR) match or beat two-stage systems and learned generators follow explicit attributes only partially.",
    "status": "narrowed",
    "links": [
     {
@@ -25,10 +25,12 @@
      "finding": "A two-stage text-to-attribute-to-music system reached 77.59% average sample-wise attribute accuracy versus 57.64% for GPT-4 prompted to write ABC directly and 31.98% for a text-to-ABC BART baseline.",
      "entailment": "Inserting an explicit attribute layer between the brief and the notes was associated with higher measured adherence to requested attributes than direct LLM note writing.",
      "context": "Text-to-symbolic-music (multi-track MIDI); attributes such as instruments, tempo, meter, key, bars; GPT-4 via web UI on 21 prompts x 5 clips.",
-     "limitations": "Preprint; the attribute-to-music stage is a trained transformer, not a deterministic compiler; GPT-4 comparison used only 21 prompts and manual web-UI generation; 'ambiguity' itself is not measured.",
+     "limitations": "Preprint; the attribute-to-music stage is a trained transformer, not a deterministic compiler; GPT-4 comparison used only 21 prompts and manual web-UI generation; 'ambiguity' itself is not measured. Unfavourable arm (red team RP-138): MuseCoco's own key accuracy is 57.42% (App. Table 13, PDF p.16), no higher than GPT-4's average (57.64%), and per-attribute accuracy ranges 50.03-99.14%; the arms are not matched (MuseCoco: 10 clips per prompt over the whole test set; GPT-4: 5 clips on 21 sampled prompts; BART-base: 44 prompts; App. B.2).",
      "directness": "direct",
-     "counterevidence": "Per-attribute control is uneven (Appendix B.4, Table 13: Key 57.42%, Time 65.82%, Bar 71.80%).",
-     "cache_sha256": "a203a761ab51f500d327131997390877d515ea85ca575b330c1d026c2392debe"
+     "counterevidence": "Per-attribute control is uneven (App. B.4, Table 13: Key 57.42%, Time 65.82%, Bar 71.80%, Artist 50.03%); key accuracy equals GPT-4's average; unmatched prompt sets.",
+     "cache_sha256": "a203a761ab51f500d327131997390877d515ea85ca575b330c1d026c2392debe",
+     "music_domain": true,
+     "redteam_fix": "2026-12-03 RP-038: unfavourable arm cited per redteam-C01 R1 cherry_picking"
     },
     {
      "work_key": "arxiv:2201.10936",
@@ -47,11 +49,15 @@
      "entailment": "Shows that an explicit, interpretable per-bar attribute plan acts as a strong inductive bias that the generator follows, which is the mechanism the reason relies on.",
      "context": "Multi-track symbolic generation on LakhMIDI; style-transfer setting with descriptions extracted from test pieces.",
      "limitations": "Generator is a trained seq2seq model; descriptions are extracted from real music, not written by an LLM from a brief. Compared only with other trained controllable baselines (FIGARO) or with/without the framework (Dai), not with direct LLM note generation; supports only the first half of the revised reason (explicit attributes are followed).",
-     "directness": "indirect",
+     "directness": "direct",
      "counterevidence": "Sec 3.2 notes the expert description is non-injective (many sequences map to one description), so attributes alone leave ambiguity that the learned description had to fill.",
      "cache_sha256": "6ca3f144c70e1844cfb32e0e6bad1dc55b254ee82980b58b52ce83b15c4bd5f2",
      "revision": 2,
-     "change": "relabelled indirect per review: no comparison with direct LLM note writing"
+     "change": "relabelled indirect per review: no comparison with direct LLM note writing",
+     "music_domain": true,
+     "lead_fix": "directness per music-claim rule (lead, round 3)",
+     "directness_scope": "direct for \"explicit attributes are followed\" (in-distribution: the generator was trained on its own description/plan format); indirect for \"a plan layer beats direct LLM note writing\" (no direct-LLM baseline)",
+     "redteam_fix": "2026-12-03 RP-038: in-distribution scope recorded per redteam-C01 R1 directness_disputes"
     },
     {
      "work_key": "doi:10.5281/zenodo.5574609",
@@ -70,11 +76,15 @@
      "entailment": "An explicit intermediate plan made specific musical targets measurably controllable.",
      "context": "Pop melody generation (POP909); 196 listeners, 1212 rating pairs.",
      "limitations": "Generator networks are trained; plan derived from existing songs rather than from an LLM; listening results are human preference, used here only as context. Compared only with other trained controllable baselines (FIGARO) or with/without the framework (Dai), not with direct LLM note generation; supports only the first half of the revised reason (explicit attributes are followed).",
-     "directness": "indirect",
+     "directness": "direct",
      "counterevidence": "none found in this work",
      "cache_sha256": "22730e83dd5713a48e42a0878dcf8c4bf25d9240301ec16c52e1f309eebce892",
      "revision": 2,
-     "change": "relabelled indirect per review: no comparison with direct LLM note writing"
+     "change": "relabelled indirect per review: no comparison with direct LLM note writing",
+     "music_domain": true,
+     "lead_fix": "directness per music-claim rule (lead, round 3)",
+     "directness_scope": "direct for \"explicit attributes are followed\" (in-distribution: the generator was trained on its own description/plan format); indirect for \"a plan layer beats direct LLM note writing\" (no direct-LLM baseline)",
+     "redteam_fix": "2026-12-03 RP-038: in-distribution scope recorded per redteam-C01 R1 directness_disputes"
     }
    ],
    "contrary": [
@@ -82,8 +92,10 @@
      "work_key": "doi:10.1609/aaai.v39i22.34516",
      "title": "Text2midi: Generating Symbolic Music from Captions",
      "locator": "Sec 'Objective evaluation' and Table 2 (PDF pp.6-7)",
-     "finding": "An end-to-end caption-to-MIDI model outperformed the two-stage MuseCoco on tempo-bin (39.70 vs 21.71) and key-match (35.60% vs 14.59%) adherence.",
-     "bearing": "Explicit two-stage attribute pipelines are not necessarily more adherent than a well-trained end-to-end model; the advantage in MuseCoco is relative to prompted general LLMs only."
+     "finding": "An end-to-end caption-to-MIDI model outperformed the two-stage MuseCoco on tempo bin (TB 39.70 vs 21.71%) and key adherence: correct key CK 33.60 vs 13.70% and correct key with duplicates CKD 35.60 vs 14.59% (Table 2, p<0.0001; PDF p.6).",
+     "bearing": "Explicit two-stage attribute pipelines are not necessarily more adherent than a well-trained end-to-end model; the advantage in MuseCoco is relative to prompted general LLMs only.",
+     "music_domain": true,
+     "redteam_fix": "2026-12-03 RP-038: both CK and CKD cited per redteam-C01 R1 cherry_picking"
     },
     {
      "work_key": "doi:10.24963/ijcai.2025/1134",
@@ -99,11 +111,11 @@
      "access": "full_text",
      "locator": "Sec 4.2, Table 2 (PDF p.6); Sec 4.3, Figure 4 (PDF p.7) (arXiv v5 PDF)",
      "finding": "An end-to-end ABC language model prompted only with period-composer-instrumentation labels reached 93.0% period and 94.6% instrumentation label accuracy after CLaMP-DPO (human corpus: 96.1/95.5), with a 0.176% bar-duration error rate; in A/B tests against human scores it drew 41.7% of votes vs 50.0% for the human pieces (8.3% no preference), the best of three systems.",
-     "entailment": "contrary: A model with no explicit attribute or plan layer reached near-corpus attribute adherence and near-parity musicality, so explicit attributes are not required for high adherence when a fine-tuned end-to-end model exists.",
-     "bearing": "A model with no explicit attribute or plan layer reached near-corpus attribute adherence and near-parity musicality, so explicit attributes are not required for high adherence when a fine-tuned end-to-end model exists.",
+     "entailment": "contrary (comparison only): A domain-trained, single-stage model conditioned on an explicit period-composer-instrumentation prompt follows those coarse labels closely (93.0/94.6% label accuracy against a 96.1/95.5% classifier ceiling on real scores) and had the best musicality of three trained systems, though human scores were still preferred (50.0 vs 41.7% of votes, about 36 responses per group, no significance test). It confirms that explicit attributes act as followed targets; it is contrary only to the 'versus direct generation' comparison, showing that the attribute-layer advantage is demonstrated against prompted general LLMs, not against trained models.",
+     "bearing": "A domain-trained, single-stage model conditioned on an explicit period-composer-instrumentation prompt follows those coarse labels closely (93.0/94.6% label accuracy against a 96.1/95.5% classifier ceiling on real scores) and had the best musicality of three trained systems, though human scores were still preferred (50.0 vs 41.7% of votes, about 36 responses per group, no significance test). It confirms that explicit attributes act as followed targets; it is contrary only to the 'versus direct generation' comparison, showing that the attribute-layer advantage is demonstrated against prompted general LLMs, not against trained models.",
      "context": "End-to-end ABC-notation LM, pre-trained on 1.6M pieces, fine-tuned on ~9K classical scores with period-composer-instrumentation prompts, then CLaMP-DPO; A/B tests with 92 music-college participants.",
      "limitations": "Attributes are coarse style labels (period, instrumentation) measured by a learned classifier, not fine-grained briefs (key, tempo, form); classical scores only; general-purpose LLMs are not tested; DPO reward is a CLaMP 2 similarity proxy.",
-     "directness": "indirect",
+     "directness": "direct",
      "counterevidence": "n/a (this entry is itself contrary evidence)",
      "cache_sha256": "b10f17fd4e0a5914f50a491b5c7a473d8cf6c755691521e8573197f4e6bf1431",
      "cache_file": "arxiv-2502.18008.pdf",
@@ -121,16 +133,141 @@
       "date": "2026-12-03",
       "by": "RP-038"
      },
-     "change": "2026-12-03 RP-038: merged from scout-contra as contrary evidence; awaiting independent re-review"
+     "change": "2026-12-03 RP-038: merged from scout-contra; reviewed in review-round3-C01 (bearing corrected: attribute-conditioned, classifier ceiling, human scores preferred)",
+     "music_domain": true,
+     "lead_fix": "directness per music-claim rule (lead, round 3); bearing per review-round3-C01"
+    },
+    {
+     "work_key": "doi:10.48550/arxiv.2609.23665",
+     "title": "Do Language Models Need Music Supervision? Verifiable Rewards for Multi-Constraint Symbolic Music Generation",
+     "authors": "Haoyue Liu; Xiaoying Tang",
+     "year": 2026,
+     "venue": "arXiv",
+     "doi": "10.48550/arxiv.2609.23665",
+     "arxiv": "2609.23665",
+     "openalex": "W7214058364",
+     "url": "https://arxiv.org/abs/2609.23665",
+     "version": "preprint",
+     "access": "full_text",
+     "locator": "Abstract and Sec 1, Fig. 1 (PDF p.1); results tables (PDF pp.6, 8) (arXiv v3)",
+     "finding": "MusicConstraintBench (2,180 ABC items, eight verifier-checked constraint families): untrained direct generation misses stacked constraints (Llama-3.1-70B all-satisfied 0.630 at one constraint, 0.044 at four); Qwen3-4B trained with GRPO on the deterministic verifiers only, with no plan layer and no music SFT, rises from 0.160 to 0.797 on mixed constraints and beats Llama-3.1-70B.",
+     "entailment": "contrary: Adherence to explicit musical constraints can be raised by training a direct generator against the same checks, without an intermediate plan or compiler; the same data strongly support the scoped premise that general-purpose LLMs writing notes directly miss explicit constraints, increasingly as they stack.",
+     "bearing": "Adherence to explicit musical constraints can be raised by training a direct generator against the same checks, without an intermediate plan or compiler; the same data strongly support the scoped premise that general-purpose LLMs writing notes directly miss explicit constraints, increasingly as they stack.",
+     "context": "Symbolic music (ABC); direct LLM generation scored by deterministic verifiers; RL with verifiable rewards.",
+     "limitations": "Preprint (arXiv v3), single group; monophonic ABC tunes, not multitrack; constraint families are verifier-friendly by design; the system itself uses deterministic checks as its only supervision, so it shows a plan/compiler stage is not required, not that checkable targets are useless.",
+     "directness": "direct",
+     "counterevidence": "n/a (this entry is itself contrary evidence)",
+     "cache_sha256": "85a7f5a5fd581037587c035f57b61ce1a77aad8b97bb2cb1cb53d555725c170d",
+     "cache_file": "2609.23665.pdf",
+     "source_url": "https://arxiv.org/pdf/2609.23665",
+     "target_reason": "C01-R1",
+     "verdict_proposed": "contrary",
+     "revision": 3,
+     "scout": "redteam",
+     "merged_from": "redteam-RP-138",
+     "verified": {
+      "identity": "OpenAlex W7214058364 and DataCite 10.48550/arxiv.2609.23665: title, authors, year match",
+      "hash_match": true,
+      "locator_read": "located text read in docs/pdf/2609.23665.pdf (pdftotext); red-team numbers confirmed",
+      "date": "2026-12-03",
+      "by": "RP-038"
+     },
+     "change": "2026-12-03 RP-038: merged from red team RP-138 after independent verification; needs lead re-review",
+     "music_domain": true
+    },
+    {
+     "work_key": "doi:10.48550/arxiv.2407.04331",
+     "title": "MuseBarControl: Enhancing Fine-Grained Control in Symbolic Music Generation through Pre-Training and Counterfactual Loss",
+     "authors": "Yangyang Shu; Xu, Haiming; Ziqin Zhou; Anton van den Hengel; Lingqiao Liu",
+     "year": 2024,
+     "venue": "arXiv",
+     "doi": "10.48550/arxiv.2407.04331",
+     "arxiv": "2407.04331",
+     "openalex": "W4400434698",
+     "url": "https://arxiv.org/abs/2407.04331",
+     "version": "preprint",
+     "access": "full_text",
+     "locator": "Abstract (PDF p.1); Sec 5.2 and Table 1 (PDF p.7); Sec 5.3.1 and Table 2 (PDF pp.7-8)",
+     "finding": "On top of MuseCoco, bar-level chord control is followed only partially: bar-level fine-tuning reaches 65.27% chord accuracy and the proposed pre-training plus counterfactual loss 78.33% (Table 1, p.7); the attribute-conditioned base often ignores new bar-level controls; global attribute accuracy 78.14% (MuseCoco), 81.54%, 82.55%.",
+     "entailment": "contrary: Explicit attributes given to a learned attribute-conditioned generator are followed targets only in part, so the FIGARO/Dai warrant that explicit attributes are followed does not transfer to new, fine-grained controls without retraining.",
+     "bearing": "Explicit attributes given to a learned attribute-conditioned generator are followed targets only in part, so the FIGARO/Dai warrant that explicit attributes are followed does not transfer to new, fine-grained controls without retraining.",
+     "context": "Symbolic music; text/attribute-to-MIDI with bar-level chord control (MuseCoco lineage).",
+     "limitations": "Preprint; one dataset; learned conditioning, not a deterministic compiler (where a requested chord is realised by construction); no comparison with direct LLM writing.",
+     "directness": "direct",
+     "counterevidence": "n/a (this entry is itself contrary evidence)",
+     "cache_sha256": "4a8b65f9b6f86ca83cd9ef1af27c00a3138a89c01a85faa859a12cdfa34017e4",
+     "cache_file": "2407.04331.pdf",
+     "source_url": "https://arxiv.org/pdf/2407.04331",
+     "target_reason": "C01-R1",
+     "verdict_proposed": "contrary",
+     "revision": 3,
+     "scout": "redteam",
+     "merged_from": "redteam-RP-138",
+     "verified": {
+      "identity": "OpenAlex W4400434698 (DOI 10.48550/arxiv.2407.04331): title, authors, year match",
+      "hash_match": true,
+      "locator_read": "located text read in docs/pdf/2407.04331.pdf (pdftotext); red-team numbers confirmed",
+      "date": "2026-12-03",
+      "by": "RP-038"
+     },
+     "change": "2026-12-03 RP-038: merged from red team RP-138 after independent verification; needs lead re-review",
+     "music_domain": true
     }
    ],
-   "note": "Original reason asserted reduced ambiguity; no study measures ambiguity. Narrowed to measured attribute adherence. Indirect transfer: none of these use an LLM-written plan plus a deterministic compiler. Revision 2: only MuseCoco tests the 'versus direct LLM note generation' clause; FIGARO and Dai et al. 2021 support only 'explicit attributes act as followed targets' and are indirect.",
-   "argument_note": "MuseCoco compares an attribute-conditioned system with direct GPT-4 note writing and reports higher attribute accuracy, while FIGARO and Dai et al. (2021) show that explicit bar-level descriptions or structure plans are followed measurably by trained generators. Jointly they entail that explicit attributes give the generator checkable, followed targets; only MuseCoco carries the comparison with direct LLM output. The strongest counterevidence is end-to-end: Text2midi beats MuseCoco on tempo and key adherence, and NotaGen (merged, awaiting re-review) reaches near-corpus period and instrumentation label accuracy with no attribute layer, so a music-trained model does not need explicit attributes to adhere to coarse labels. The reason is therefore restricted to general-purpose LLMs and fine-grained checkable attributes, and it is conceded that its comparison rests on one preprint with 21 prompts generated through a manual web interface."
+   "note": "Original reason asserted reduced ambiguity; no study measures ambiguity. Narrowed to measured attribute adherence. Indirect transfer: none of these use an LLM-written plan plus a deterministic compiler. Revision 2: only MuseCoco tests the 'versus direct LLM note generation' clause; FIGARO and Dai et al. 2021 support only 'explicit attributes act as followed targets' and are indirect. Round 3 (lead): FIGARO and Dai et al. 2021 relabelled direct under the music-claim rule (measured on symbolic music); they still do not compare with direct LLM output.",
+   "argument_note": "MusicConstraintBench measures the scoped premise at scale (2,180 items): general-purpose LLMs writing notes directly miss explicit constraints, increasingly as they stack, and MuseCoco links an attribute layer to higher adherence than direct GPT-4 writing (77.59 vs 57.64%), though on 21 unmatched prompts and with its own key accuracy at 57.42%; FIGARO and Dai et al. show that in-distribution trained generators follow explicit attribute or structure plans. Jointly they entail that explicit attributes are checkable targets whose absence leaves untrained LLMs far from the brief; they do not entail that a plan layer is the only remedy. The strongest counterevidence is MusicRLVR, where a 4B general LLM trained only on the verifiers reaches 0.797 with no plan layer, with Text2midi (key CK 33.60 vs 13.70%) and NotaGen showing trained single-stage models adhere, and MuseBarControl showing learned generators follow new bar-level attributes only 65-78%. Conceded: adherence can come from checking plus training; what the typed plan still adds is that the targets are explicit and checkable without retraining a generator per constraint family, which no study tests head-to-head, so the reason is limited to LLMs used without music training.",
+   "redteam_response": [
+    {
+     "finding": "missed contrary: MusicConstraintBench/MusicRLVR (2609.23665)",
+     "answer": "c",
+     "response": "Verified and merged as contrary (revision 3); cited as premise support (0.630 -> 0.044) and as the alternative remedy; conceded that checking plus training raises adherence without a plan."
+    },
+    {
+     "finding": "missed contrary: MuseBarControl (2407.04331)",
+     "answer": "c",
+     "response": "Verified and merged as contrary: learned generators follow new bar-level chords 65-78%; FIGARO/Dai warrant narrowed to in-distribution."
+    },
+    {
+     "finding": "missed contrary: LilyBench (2606.08722)",
+     "answer": "b",
+     "response": "Verified; bears on validity, not attribute adherence, so merged under C01-R2 as contrary (validity by demos without a typed layer)."
+    },
+    {
+     "finding": "cherry-picking: MuseCoco favourable arm only",
+     "answer": "b",
+     "response": "Unfavourable arm cited: own key accuracy 57.42% = GPT-4 average 57.64%; unmatched prompt sets (App. B.2)."
+    },
+    {
+     "finding": "cherry-picking: FIGARO and Dai in-distribution",
+     "answer": "b",
+     "response": "directness_scope recorded: direct for \"attributes are followed\", indirect for the comparison with direct LLM writing."
+    },
+    {
+     "finding": "cherry-picking: Text2midi CKD only",
+     "answer": "b",
+     "response": "Both cited: CK 33.60 vs 13.70%, CKD 35.60 vs 14.59% (verified in Table 2)."
+    },
+    {
+     "finding": "overstated: \"for general-purpose LLMs\"",
+     "answer": "b",
+     "response": "Narrowed to general-purpose LLMs used without music training; trained and verifier-trained direct generators named as matching or beating two-stage systems."
+    },
+    {
+     "finding": "directness: FIGARO/Dai direct only for \"followed\"",
+     "answer": "b",
+     "response": "Same as the in-distribution fix; only MuseCoco is direct for the comparison."
+    },
+    {
+     "finding": "must answer MusicRLVR",
+     "answer": "c",
+     "response": "Answered head-on in argument_note: conceded; the plan adds explicit, checkable targets without retraining per constraint family, untested head-to-head."
+    }
+   ]
   },
   {
    "id": "C01-R2",
    "text": "Because typed constraints expose invalid events.",
-   "revised_text": "Because direct LLM symbolic output contains malformed or structurally invalid content that a grammar/parse check detects, and constraining output to a typed language removes whole classes of such errors.",
+   "revised_text": "Because a typed, parse-checked plan makes malformed LLM symbolic output detectable: general LLMs write unparseable or inadmissible symbolic text in about 5% (GPT-4, 94.6% parseable) to 70% (an 8B instruction model, 29.37% admissible) of cases; post-hoc validation, as in MidiGenesis, detects such errors and removes them only by rejection or repair, whereas decoding-time grammar constraints prevent them in code and SQL; rule-valid output can still be musically degenerate, and strict formats can cost content quality.",
    "status": "narrowed",
    "links": [
     {
@@ -155,7 +292,9 @@
      "cache_sha256": "d843c60fabcc4aa72aef94e04fab948842b7944026f26063be2ad9638e6853a7",
      "note_versions": "Read first in the arXiv v1 PDF (sha af3e134c...); the ACL Anthology PDF (cached as acl-2024.findings-acl.373.pdf) has identical values; table numbering differs (arXiv Table 6 = ACL Table 5).",
      "revision": 2,
-     "change": "author list (32), pages and venue taken from the ACL Anthology record; locator and sha now refer to the ACL PDF"
+     "change": "author list (32), pages and venue taken from the ACL Anthology record; locator and sha now refer to the ACL PDF",
+     "music_domain": true,
+     "redteam_fix": "2026-12-03 RP-039: GPT-4 94.6% made the operative baseline per redteam-C01 R2 cherry_picking"
     },
     {
      "work_key": "arxiv:2201.11227",
@@ -178,7 +317,10 @@
      "counterevidence": "none found",
      "cache_sha256": "4827153776e49b328c65938fabd12939064ba791979a0e0136ef500add1f50e7",
      "revision": 2,
-     "change": "finding reworded per review: SMCalFlow >=97% well-typed, not 'eliminated'; Vega-Lite elimination stated for GPT-3 13B"
+     "change": "finding reworded per review: SMCalFlow >=97% well-typed, not 'eliminated'; Vega-Lite elimination stated for GPT-3 13B",
+     "music_domain": false,
+     "directness_scope": "indirect: decoding-time constraint method on code/SQL; MidiGenesis validates after generation, so it supports detection, not prevention, in this system",
+     "redteam_fix": "2026-12-03 RP-039: marked indirect as a decoding-time constraint method per redteam-C01 R2 directness_disputes"
     },
     {
      "work_key": "doi:10.18653/v1/2021.emnlp-main.779",
@@ -201,7 +343,48 @@
      "counterevidence": "none found",
      "cache_sha256": "3621f5c372562ce2dc264578ee9fb4bc1b75671d266bfd9ef1e79fa548b0ffd4",
      "revision": 2,
-     "change": "finding wording tightened: the 2% are unusable outputs, not execution errors"
+     "change": "finding wording tightened: the 2% are unusable outputs, not execution errors",
+     "music_domain": false,
+     "directness_scope": "indirect: decoding-time constraint method on code/SQL; MidiGenesis validates after generation, so it supports detection, not prevention, in this system",
+     "redteam_fix": "2026-12-03 RP-039: marked indirect as a decoding-time constraint method per redteam-C01 R2 directness_disputes"
+    },
+    {
+     "work_key": "doi:10.48550/arxiv.2609.34994",
+     "title": "From One-Shot Generation to Incremental Music Composition: Adapting a General-Purpose Instruction LLM for Persistent Symbolic Editing",
+     "authors": "Andre Ricardo Ducca Fernandes; Jean-Pierre Briot; Simone Diniz Junqueira Barbosa; H�lio Lopes",
+     "year": 2026,
+     "venue": "arXiv",
+     "doi": "10.48550/arxiv.2609.34994",
+     "arxiv": "2609.34994",
+     "openalex": "W7214754139",
+     "url": "https://arxiv.org/abs/2609.34994",
+     "version": "preprint",
+     "access": "full_text",
+     "locator": "Abstract (PDF p.1); Sec 4.1 and Table 1 (PDF pp.8-9)",
+     "finding": "A general-purpose instruction LLM (Llama 3.1 8B Instruct, base) editing persistent ABC produced output admissible to the operation checker in 29.37% of states, with 72.05% of admitted outputs compliant; after LoRA fine-tuning 99.37% and 97.98% (Sec 4.1, Table 1).",
+     "entailment": "supports: A general-purpose LLM writing symbolic music text directly often produces output a checker cannot even admit, so a parse/admissibility check has a large class of errors to detect for untrained models.",
+     "bearing": "A general-purpose LLM writing symbolic music text directly often produces output a checker cannot even admit, so a parse/admissibility check has a large class of errors to detect for untrained models.",
+     "context": "Symbolic music (ABC); persistent multi-turn editing with operation checkers.",
+     "limitations": "Preprint; one 8B model and one dataset (Irish monophonic ABC); editing dialogues rather than generation from a brief; fine-tuning removes most of the gap.",
+     "directness": "direct",
+     "counterevidence": "see contrary list of this reason",
+     "cache_sha256": "320272f3ce531ed02b6c59a259cb0e689e6ff97690be9f5ee4bc948b54db1afc",
+     "cache_file": "2609.34994.pdf",
+     "source_url": "https://arxiv.org/pdf/2609.34994",
+     "target_reason": "C01-R2",
+     "verdict_proposed": "supports",
+     "revision": 3,
+     "scout": "redteam",
+     "merged_from": "redteam-RP-138",
+     "verified": {
+      "identity": "OpenAlex W7214754139 (DOI 10.48550/arxiv.2609.34994): title, authors, year match",
+      "hash_match": true,
+      "locator_read": "located text read in docs/pdf/2609.34994.pdf (pdftotext); red-team numbers confirmed",
+      "date": "2026-12-03",
+      "by": "RP-039"
+     },
+     "change": "2026-12-03 RP-039: merged from red team RP-138 after independent verification; needs lead re-review",
+     "music_domain": true
     }
    ],
    "contrary": [
@@ -210,14 +393,16 @@
      "title": "ChatMusician: Understanding and Generating Music Intrinsically with LLM",
      "locator": "Sec 5.2.3, Table 6 (PDF p.9)",
      "finding": "A fine-tuned end-to-end LLM produced parseable ABC 99.6% of the time.",
-     "bearing": "Invalid-output rates can be driven down by domain training without a typed intermediate layer (out of MidiGenesis scope, but a competing explanation)."
+     "bearing": "Invalid-output rates can be driven down by domain training without a typed intermediate layer (out of MidiGenesis scope, but a competing explanation).",
+     "music_domain": true
     },
     {
      "work_key": "arxiv:2404.06393",
      "title": "MuPT: A Generative Symbolic Music Pretrained Transformer",
      "locator": "Sec 3.2 (PDF p.4)",
      "finding": "Authors report that models trained on plain multi-track ABC struggle with bar alignment across tracks and introduce a synchronized notation to fix it.",
-     "bearing": "Supports the reason's premise (structural misalignment in raw text output) but shows a representation change, not a validator, as the remedy; preprint."
+     "bearing": "Supports the reason's premise (structural misalignment in raw text output) but shows a representation change, not a validator, as the remedy; preprint.",
+     "music_domain": true
     },
     {
      "work_key": "doi:10.18653/v1/2024.emnlp-industry.91",
@@ -229,7 +414,8 @@
      "access": "full_text",
      "cache_sha256": "172930a8e9166ded9df95bb9ec41aafb7f43907969d14ea2dd05240d2c902f75",
      "revision": 2,
-     "change": "added missed contrary named by review"
+     "change": "added missed contrary named by review",
+     "music_domain": false
     },
     {
      "work_key": "doi:10.52202/079017-0774",
@@ -245,10 +431,10 @@
      "access": "full_text",
      "locator": "Abstract and Sec 1 (PDF pp.1-2); Sec 4 Results, Figs 5-7 (PDF pp.7-10) (arXiv v4 PDF)",
      "finding": "Grammar-constrained decoding (GCD) guarantees grammatical output but distorts the LLM's distribution; on SyGuS (SLIA, INV-BV4) the expectations of GCD samples deviated further from the grammar-conditioned LLM than those of the proposed ASAp sampler (sum of squared differences 2.259 vs 1.242 SLIA, 1.852 vs 0.802 INV-BV4), though on one benchmark GCD had the lower KL and task correctness was mixed (ASAp more often correct on INV-BV4, less often on SLIA).",
-     "entailment": "contrary: Enforcing a typed grammar at decoding time distorts what the model would otherwise produce, so typed constraints are not free; the paper's own correctness results are mixed, so it shows distribution distortion rather than a measured quality loss.",
-     "bearing": "Enforcing a typed grammar at decoding time distorts what the model would otherwise produce, so typed constraints are not free; the paper's own correctness results are mixed, so it shows distribution distortion rather than a measured quality loss.",
+     "entailment": "contrary: Enforcing a typed grammar at decoding time distorts what the model would otherwise produce, so typed constraints are not free; the paper's own correctness results are mixed, so it shows distribution distortion rather than a measured quality loss. Validating after generation avoids token-masking distortion, but only blind reject-and-resample keeps the model's distribution (Sec 1: unbiased but inefficient); repair or error-feedback re-prompting also shifts it.",
+     "bearing": "Enforcing a typed grammar at decoding time distorts what the model would otherwise produce, so typed constraints are not free; the paper's own correctness results are mixed, so it shows distribution distortion rather than a measured quality loss. Validating after generation avoids token-masking distortion, but only blind reject-and-resample keeps the model's distribution (Sec 1: unbiased but inefficient); repair or error-feedback re-prompting also shifts it.",
      "context": "Grammar-constrained decoding for code synthesis (SyGuS SLIA, INV-BV) and constituency parsing with LLMs.",
-     "limitations": "Code synthesis and parsing, not music; measures distribution alignment, not task or musical quality; MidiGenesis validates after generation rather than masking tokens, which is closer to rejection sampling, which the paper calls inefficient but not distorting.",
+     "limitations": "Code synthesis and parsing, not music; measures distribution alignment, not task or musical quality; MidiGenesis validates after generation rather than masking tokens; that is unbiased only if invalid output is blindly resampled, not if it is repaired or re-prompted with error feedback.",
      "directness": "indirect",
      "counterevidence": "n/a (this entry is itself contrary evidence)",
      "cache_sha256": "a5cb8a149be6e006c2e24307e419bbabd15be3b96e267fd7397c3cdf27bf32b4",
@@ -267,17 +453,509 @@
       "date": "2026-12-03",
       "by": "RP-039"
      },
-     "change": "2026-12-03 RP-039: merged from scout-contra as contrary evidence; finding and bearing corrected after reading Sec 4; awaiting independent re-review"
+     "change": "2026-12-03 RP-039: merged from scout-contra; reviewed in review-round3-C01 (accurate; rebuttal narrowed to blind resampling)",
+     "music_domain": false
+    },
+    {
+     "work_key": "doi:10.48550/arxiv.2607.11334",
+     "title": "Verifier-Guided Twelve-Tone Composition: A Generate-Verify-Repair Harness for Symbolic Music Generation",
+     "authors": "Congren Dai; Danni Zhao; Enyang Liu; Michael Ching Yam; Zhancheng Guo; Siyi Gu; Wentao Yang; Bo Dai; Xiaobing Li; Maosong Sun",
+     "year": 2026,
+     "venue": "arXiv",
+     "doi": "10.48550/arxiv.2607.11334",
+     "arxiv": "2607.11334",
+     "openalex": "W7168327706",
+     "url": "https://arxiv.org/abs/2607.11334",
+     "version": "preprint",
+     "access": "full_text",
+     "locator": "Abstract (PDF p.1); Sec 1 (PDF pp.1-2); results (PDF p.7)",
+     "finding": "In a generate-verify-repair harness for two-voice twelve-tone composition (40 tasks, four paired models), constraint-checked delivery rose from 13.3% (64/480, raw generation) to 48.1% (231/480) and a narrower consistency check from 33.5% to 58.3%, but the harness abstained on 51.9% of runs; raw models produced superficially legal but degenerate scores.",
+     "entailment": "contrary: Detecting and repairing rule violations against explicit checks raises delivered validity in music, but rule-valid output can still be musically degenerate and checking leaves many runs undelivered, so detectability is not adherence to the brief.",
+     "bearing": "Detecting and repairing rule violations against explicit checks raises delivered validity in music, but rule-valid output can still be musically degenerate and checking leaves many runs undelivered, so detectability is not adherence to the brief.",
+     "context": "Symbolic music; LLM proposer with deterministic verifier and repair loop.",
+     "limitations": "Preprint; one rule system (serialism), unusually hard to enforce; abstention counts as non-delivery; small descriptive expert study.",
+     "directness": "direct",
+     "counterevidence": "n/a (this entry is itself contrary evidence)",
+     "cache_sha256": "55b8cfd140588f6313442a079733605ff20c327b92e1f912f21d7f263aa7d762",
+     "cache_file": "2607.11334.pdf",
+     "source_url": "https://arxiv.org/pdf/2607.11334",
+     "target_reason": "C01-R2",
+     "verdict_proposed": "contrary",
+     "revision": 3,
+     "scout": "redteam",
+     "merged_from": "redteam-RP-138",
+     "verified": {
+      "identity": "OpenAlex W7168327706 and DataCite 10.48550/arxiv.2607.11334: title, authors, year match",
+      "hash_match": true,
+      "locator_read": "located text read in docs/pdf/2607.11334.pdf (pdftotext); red-team numbers confirmed",
+      "date": "2026-12-03",
+      "by": "RP-039"
+     },
+     "change": "2026-12-03 RP-039: merged from red team RP-138 after independent verification; needs lead re-review",
+     "music_domain": true
+    },
+    {
+     "work_key": "doi:10.48550/arxiv.2603.03305",
+     "title": "The Hidden Cost of Structured Generation in LLMs: Draft-Conditioned Constrained Decoding",
+     "authors": "Avinash Reddy; Thayne T. Walker; James Ide; Amrit Singh Bedi",
+     "year": 2026,
+     "venue": "ICML 2026 (OpenAlex); arXiv v2 read",
+     "doi": "10.48550/arxiv.2603.03305",
+     "arxiv": "2603.03305",
+     "openalex": "W7133891395",
+     "url": "https://arxiv.org/abs/2603.03305",
+     "version": "published",
+     "access": "full_text",
+     "locator": "Abstract and Fig. 1 (PDF p.1); Sec 1 (PDF pp.1-2)",
+     "finding": "Standard constrained decoding pushes models toward locally valid but semantically wrong outputs; drafting unconstrained first and then rewriting under the constraint raised strict structured accuracy by up to 24 points (GSM8K, 1B model: 15.24% to 39.0%).",
+     "entailment": "contrary: Hard structural constraints at decoding time cost content accuracy, so a typed format is not free; the cost falls when free drafting precedes enforcement.",
+     "bearing": "Hard structural constraints at decoding time cost content accuracy, so a typed format is not free; the cost falls when free drafting precedes enforcement.",
+     "context": "Structured generation (JSON) for reasoning benchmarks.",
+     "limitations": "Math/text tasks under JSON schemas; 1B-14B models; not music; decoding-time constraints, whereas MidiGenesis validates after generation.",
+     "directness": "indirect",
+     "counterevidence": "n/a (this entry is itself contrary evidence)",
+     "cache_sha256": "3cf7053fac8f546c993cf0abc2ccd82adc49875b0de39a3c855ca23d52f8ed8b",
+     "cache_file": "2603.03305.pdf",
+     "source_url": "https://arxiv.org/pdf/2603.03305",
+     "target_reason": "C01-R2",
+     "verdict_proposed": "contrary",
+     "revision": 3,
+     "scout": "redteam",
+     "merged_from": "redteam-RP-138",
+     "verified": {
+      "identity": "OpenAlex W7133891395 and DataCite 10.48550/arxiv.2603.03305: title, authors, year match",
+      "hash_match": true,
+      "locator_read": "located text read in docs/pdf/2603.03305.pdf (pdftotext); red-team numbers confirmed",
+      "date": "2026-12-03",
+      "by": "RP-039"
+     },
+     "change": "2026-12-03 RP-039: merged from red team RP-138 after independent verification; needs lead re-review",
+     "music_domain": false
+    },
+    {
+     "work_key": "doi:10.48550/arxiv.2606.08722",
+     "title": "Can LLMs understand LilyPond? A benchmark for symbolic music generation and understanding",
+     "authors": "Matteo Spanio; Mohammad Torabi; Andrea Poltronieri; Antonio Rod�",
+     "year": 2026,
+     "venue": "arXiv",
+     "doi": "10.48550/arxiv.2606.08722",
+     "arxiv": "2606.08722",
+     "openalex": "W7163990266",
+     "url": "https://arxiv.org/abs/2606.08722",
+     "version": "preprint",
+     "access": "full_text",
+     "locator": "Sec 4.1 \"Generation results\" and Table 2 (PDF p.3)",
+     "finding": "Four open-weight code LLMs writing LilyPond for 200 prompts: zero-shot compile rate 69-79% for three of four (48.6% for the fourth); train-derived demos lowered it to 19.9-45.2% while improving FMD; hand-written demos raised it to 97-100% while worsening FMD.",
+     "entailment": "contrary: Near-complete symbolic validity is reachable by prompting alone, without a typed layer, and validity trades against fidelity to reference music.",
+     "bearing": "Near-complete symbolic validity is reachable by prompting alone, without a typed layer, and validity trades against fidelity to reference music.",
+     "context": "Symbolic music (LilyPond); direct LLM generation compiled by the LilyPond binary.",
+     "limitations": "Preprint; open-weight 7-22B models, not frontier models; Baroque reference set; no constraint-adherence measure.",
+     "directness": "direct",
+     "counterevidence": "n/a (this entry is itself contrary evidence)",
+     "cache_sha256": "7302a46646a4628a43645fc69d36af29e159deb8daa7850b703d96d3b931317a",
+     "cache_file": "2606.08722.pdf",
+     "source_url": "https://arxiv.org/pdf/2606.08722",
+     "target_reason": "C01-R2",
+     "verdict_proposed": "contrary",
+     "revision": 3,
+     "scout": "redteam",
+     "merged_from": "redteam-RP-138",
+     "verified": {
+      "identity": "OpenAlex W7163990266 (DOI 10.48550/arxiv.2606.08722): title, authors, year match",
+      "hash_match": true,
+      "locator_read": "located text read in docs/pdf/2606.08722.pdf (pdftotext); red-team numbers confirmed",
+      "date": "2026-12-03",
+      "by": "RP-038/RP-039"
+     },
+     "change": "2026-12-03 RP-038/RP-039: merged from red team RP-138 after independent verification; needs lead re-review",
+     "music_domain": true
     }
    ],
    "note": "Original reason is about 'typed constraints'; evidence on validity comes partly from code generation (indirect). Narrowed to detection/removal of malformed output; whether MGL types catch musically invalid events is untested in the literature. Revision 2: the literature supports the prevention half through decoding-time constraints (Synchromesh, PICARD); the detection half is true by construction. Tam et al. 2024 added as contrary.",
-   "argument_note": "ChatMusician measures malformed or unparseable ABC from general-purpose LLMs (94.6% parseable for GPT-4, 65.4% for GPT-3.5), and Synchromesh and PICARD show that constraining decoding to a grammar removes whole classes of invalid outputs in code and SQL. Jointly they entail that malformed LLM symbolic output occurs and that a grammar-checked target makes it detectable or preventable; the musical half rests on ChatMusician alone and the prevention half on evidence outside music. The strongest counterevidence is that domain training also removes it: fine-tuned ChatMusician parses 99.6% of the time and MuPT fixes bar misalignment with a representation change, so a typed layer is one remedy, not the only one. The cost is conceded: Tam et al. find strict formats can lower reasoning accuracy and Grammar-Aligned Decoding (merged, awaiting re-review) shows that decoding-time grammar constraints distort the model's distribution; validating after generation instead is a design property of this system that avoids the distortion only at the price of rejections and retries, and no claim is made that typed output improves musical quality."
+   "argument_note": "ChatMusician measures malformed ABC from general LLMs (GPT-4 94.6% parseable, so about 5% malformed for a frontier model; GPT-3.5 65.4%), and an 8B instruction model editing ABC was admissible to a checker in only 29.37% of states (arXiv 2609.34994); Synchromesh and PICARD, indirect decoding-time methods for code and SQL, show grammar constraints prevent whole classes of invalid output. Jointly they entail that malformed symbolic output occurs at a model-dependent rate and that a typed check detects it; MidiGenesis validates after generation, so it detects rather than prevents, and removes errors only by rejection or repair at the cost of retries. The strongest counterevidence is that validity is not adherence and is reachable without a typed layer: the twelve-tone harness found superficially legal but degenerate scores and 51.9% abstention, LilyBench reached 97-100% validity by prompting alone, fine-tuned ChatMusician parses 99.6%, and MuPT fixes bar misalignment by representation. Conceded costs: strict formats can lower accuracy (Tam et al.; DCCD +24 points when drafting first), decoding-time grammars distort the distribution (Grammar-Aligned Decoding; only blind resampling avoids it post hoc), and no claim is made that typed output improves musical quality.",
+   "redteam_response": [
+    {
+     "finding": "missed contrary: twelve-tone harness (2607.11334)",
+     "answer": "c",
+     "response": "Verified and merged as contrary: checks raise validity 13.3 -> 48.1% but 51.9% abstain and legal output can be degenerate; conceded that validity is not adherence."
+    },
+    {
+     "finding": "missed contrary: DCCD (2603.03305)",
+     "answer": "c",
+     "response": "Verified and merged as contrary (indirect): hard structural constraints cost accuracy; cost conceded in reason text."
+    },
+    {
+     "finding": "missed: arXiv 2609.34994 (29.37% admissible)",
+     "answer": "a",
+     "response": "Verified and merged as a music-direct premise link: an untrained 8B instruction LLM is admissible in 29.37% of states."
+    },
+    {
+     "finding": "missed contrary: LilyBench (from R1)",
+     "answer": "c",
+     "response": "Verified and merged as contrary: 97-100% validity by hand-written demos, no typed layer."
+    },
+    {
+     "finding": "cherry-picking: GPT-3.5 65.4% as baseline",
+     "answer": "b",
+     "response": "GPT-4 94.6% (about 5% malformed) is now the operative frontier baseline in the reason text and note."
+    },
+    {
+     "finding": "overstated: \"removes whole classes of such errors\"",
+     "answer": "b",
+     "response": "Replaced by \"detects\"; removal only via rejection or repair; prevention stated for decoding-time methods in code/SQL only."
+    },
+    {
+     "finding": "directness: Synchromesh and PICARD",
+     "answer": "b",
+     "response": "Marked indirect as decoding-time constraint methods (directness_scope)."
+    },
+    {
+     "finding": "must answer: post-hoc vs decoding-time; ~5% baseline; legal-but-degenerate",
+     "answer": "c",
+     "response": "All three stated in revised_text and argument_note; degenerate legal output conceded."
+    }
+   ]
   },
   {
    "id": "C01-R3",
+   "text": "Because an explicit typed plan can be checked against the brief before any notes are written, and checking explicit targets with rejection or repair raises delivered adherence.",
+   "revised_text": "Because an explicit typed plan states the brief's musical targets as fields that a deterministic check can compare before compilation, and checking LLM output against explicit musical constraints with rejection or repair raises delivered adherence (twelve-tone harness: 13.3% to 48.1%; verifier feedback: 0.160 to 0.797); the same checks can also be applied to, or trained into, a direct generator, rejection can leave a brief undelivered (51.9% abstention), and rule-valid output can still be musically degenerate.",
+   "status": "revised (replaces the repeatability reason, red team RP-138; needs lead re-review)",
+   "replaces": "former C01-R3 (repeatability) moved to displaced_reasons, proposed for C20",
+   "links": [
+    {
+     "work_key": "doi:10.48550/arxiv.2607.11334",
+     "title": "Verifier-Guided Twelve-Tone Composition: A Generate-Verify-Repair Harness for Symbolic Music Generation",
+     "authors": "Congren Dai; Danni Zhao; Enyang Liu; Michael Ching Yam; Zhancheng Guo; Siyi Gu; Wentao Yang; Bo Dai; Xiaobing Li; Maosong Sun",
+     "year": 2026,
+     "venue": "arXiv",
+     "doi": "10.48550/arxiv.2607.11334",
+     "arxiv": "2607.11334",
+     "openalex": "W7168327706",
+     "url": "https://arxiv.org/abs/2607.11334",
+     "version": "preprint",
+     "access": "full_text",
+     "locator": "Abstract (PDF p.1); Sec 1 (PDF pp.1-2); results (PDF p.7)",
+     "finding": "Adding a deterministic verifier and repair loop to an LLM proposer for two-voice twelve-tone composition raised constraint-checked delivery from 13.3% (64/480) to 48.1% (231/480) and a narrower consistency check from 33.5% to 58.3%; the harness abstained on 51.9% of runs rather than deliver unchecked output.",
+     "entailment": "supports: Checking LLM output against explicit, machine-checkable constraints and rejecting or repairing violations raises the share of delivered music that satisfies the brief, which is what an explicit typed plan makes possible at plan level.",
+     "bearing": "Checking LLM output against explicit, machine-checkable constraints and rejecting or repairing violations raises the share of delivered music that satisfies the brief, which is what an explicit typed plan makes possible at plan level.",
+     "context": "Symbolic music; generate-verify-repair harness with an LLM proposer.",
+     "limitations": "Preprint; one rule system (serialism); checks are applied to notes, not to an intermediate plan; abstention counts as non-delivery; legal output can still be degenerate.",
+     "directness": "direct",
+     "counterevidence": "51.9% abstention; superficially legal but degenerate scores (Abstract).",
+     "cache_sha256": "55b8cfd140588f6313442a079733605ff20c327b92e1f912f21d7f263aa7d762",
+     "cache_file": "2607.11334.pdf",
+     "source_url": "https://arxiv.org/pdf/2607.11334",
+     "target_reason": "C01-R3",
+     "verdict_proposed": "supports",
+     "revision": 3,
+     "scout": "redteam",
+     "merged_from": "redteam-RP-138",
+     "verified": {
+      "identity": "OpenAlex W7168327706 and DataCite 10.48550/arxiv.2607.11334: title, authors, year match",
+      "hash_match": true,
+      "locator_read": "located text read in docs/pdf/2607.11334.pdf (pdftotext); red-team numbers confirmed",
+      "date": "2026-12-03",
+      "by": "RP-040"
+     },
+     "change": "2026-12-03 RP-040: merged from red team RP-138 after independent verification; needs lead re-review",
+     "music_domain": true
+    },
+    {
+     "work_key": "doi:10.48550/arxiv.2609.23665",
+     "title": "Do Language Models Need Music Supervision? Verifiable Rewards for Multi-Constraint Symbolic Music Generation",
+     "authors": "Haoyue Liu; Xiaoying Tang",
+     "year": 2026,
+     "venue": "arXiv",
+     "doi": "10.48550/arxiv.2609.23665",
+     "arxiv": "2609.23665",
+     "openalex": "W7214058364",
+     "url": "https://arxiv.org/abs/2609.23665",
+     "version": "preprint",
+     "access": "full_text",
+     "locator": "Abstract and Sec 1, Fig. 1 (PDF p.1); results tables (PDF pp.6, 8) (arXiv v3)",
+     "finding": "Eight families of explicit musical constraints (key, metre, length, range, final note, rhythm, motion, form) are checked programmatically by deterministic verifiers on 2,180 items; using those checks as the only supervision raises a 4B LLM from 0.160 to 0.797 all-satisfied on mixed constraints.",
+     "entailment": "supports: Brief-level musical constraints can be stated explicitly and verified deterministically, and feedback from such checks measurably raises adherence; an explicit typed plan carries exactly these targets as fields.",
+     "bearing": "Brief-level musical constraints can be stated explicitly and verified deterministically, and feedback from such checks measurably raises adherence; an explicit typed plan carries exactly these targets as fields.",
+     "context": "Symbolic music (ABC); RL with verifiable rewards.",
+     "limitations": "Preprint; checks feed training of a direct generator, not plan-level checking at inference; no plan layer is used, so it also shows a plan is not required for the gain (see contrary).",
+     "directness": "direct",
+     "counterevidence": "The gain comes without any plan layer (contrary entry).",
+     "cache_sha256": "85a7f5a5fd581037587c035f57b61ce1a77aad8b97bb2cb1cb53d555725c170d",
+     "cache_file": "2609.23665.pdf",
+     "source_url": "https://arxiv.org/pdf/2609.23665",
+     "target_reason": "C01-R3",
+     "verdict_proposed": "supports",
+     "revision": 3,
+     "scout": "redteam",
+     "merged_from": "redteam-RP-138",
+     "verified": {
+      "identity": "OpenAlex W7214058364 and DataCite 10.48550/arxiv.2609.23665: title, authors, year match",
+      "hash_match": true,
+      "locator_read": "located text read in docs/pdf/2609.23665.pdf (pdftotext); red-team numbers confirmed",
+      "date": "2026-12-03",
+      "by": "RP-040"
+     },
+     "change": "2026-12-03 RP-040: merged from red team RP-138 after independent verification; needs lead re-review",
+     "music_domain": true
+    },
+    {
+     "work_key": "doi:10.18653/v1/2021.emnlp-main.779",
+     "title": "PICARD: Parsing Incrementally for Constrained Auto-Regressive Decoding from Language Models",
+     "authors": "Torsten Scholak; Nathan Schucher; Dzmitry Bahdanau",
+     "year": 2021,
+     "venue": "Proceedings of the 2021 Conference on Empirical Methods in Natural Language Processing (EMNLP)",
+     "doi": "10.18653/v1/2021.emnlp-main.779",
+     "arxiv": "2109.05093",
+     "openalex": "",
+     "url": "https://aclanthology.org/2021.emnlp-main.779",
+     "version": "published",
+     "access": "full_text",
+     "locator": "Sec 3 'Experiments', results text (PDF p.4) and Table 1",
+     "finding": "Incremental parsing with schema guards rejected inadmissible tokens during decoding; 12% of T5-3B's Spider predictions caused execution errors without it, whereas with it only 2% of predictions were unusable (beam search found no valid query).",
+     "entailment": "supports: Rejecting candidates that fail an explicit schema check raises task success (execution errors 12% to 2% of predictions on Spider), so checking against explicit targets improves delivered output, outside music.",
+     "context": "Text-to-SQL (Spider, CoSQL), fine-tuned T5 models.",
+     "limitations": "Not music; fine-tuned seq2seq models rather than prompted general LLMs.",
+     "directness": "indirect",
+     "counterevidence": "none found",
+     "cache_sha256": "3621f5c372562ce2dc264578ee9fb4bc1b75671d266bfd9ef1e79fa548b0ffd4",
+     "revision": 2,
+     "change": "2026-12-03 RP-040: reused from C01-R2 (counted, reviewed) as a link of the new C01-R3",
+     "music_domain": false,
+     "directness_scope": "indirect: SQL, decoding-time incremental check; shows reject-on-check raises usable output, not music adherence",
+     "redteam_fix": "2026-12-03 RP-039: marked indirect as a decoding-time constraint method per redteam-C01 R2 directness_disputes",
+     "target_reason": "C01-R3"
+    }
+   ],
+   "contrary": [
+    {
+     "work_key": "doi:10.48550/arxiv.2609.23665",
+     "title": "Do Language Models Need Music Supervision? Verifiable Rewards for Multi-Constraint Symbolic Music Generation",
+     "locator": "Abstract, Fig. 1 (PDF p.1)",
+     "finding": "Verifier-trained direct generation reaches 0.797 with no plan layer.",
+     "bearing": "Checks raise adherence without a plan; plan-level checking is one place to apply them, not the only one.",
+     "music_domain": true,
+     "directness": "direct",
+     "merged_from": "redteam-RP-138",
+     "revision": 3
+    },
+    {
+     "work_key": "doi:10.48550/arxiv.2607.11334",
+     "title": "Verifier-Guided Twelve-Tone Composition: A Generate-Verify-Repair Harness for Symbolic Music Generation",
+     "locator": "Abstract (PDF p.1); results (PDF p.7)",
+     "finding": "51.9% abstention; raw models produce superficially legal but degenerate scores.",
+     "bearing": "Checking delivers less often and checks catch rule violations, not musical degeneracy.",
+     "music_domain": true,
+     "directness": "direct",
+     "merged_from": "redteam-RP-138",
+     "revision": 3
+    },
+    {
+     "work_key": "doi:10.52202/079017-0774",
+     "title": "Grammar-Aligned Decoding",
+     "locator": "Sec 1 (PDF pp.1-2)",
+     "finding": "Only blind reject-and-resample keeps the model distribution; repair or feedback shifts it.",
+     "bearing": "Repair after a failed check has a distribution cost; rejection has a retry cost.",
+     "music_domain": false,
+     "directness": "indirect"
+    }
+   ],
+   "note": "Red-team replacement (RP-138, lead rule 1): candidate \"plan-level checking against the brief\". Plan-level checking itself is a MidiGenesis design property (MGL validation of brief fields), not a literature finding; X2 (tempo, key, metre at ceiling; genre 24/24 vs 6/24 exploratory, offline parser, no LLM) is the only system evidence.",
+   "argument_note": "The twelve-tone harness shows that checking LLM-written music against explicit rules and rejecting or repairing violations raises delivered constraint satisfaction from 13.3% to 48.1%, MusicConstraintBench shows that brief-level musical constraints can be verified deterministically and that feedback from those checks raises adherence from 0.160 to 0.797, and PICARD shows reject-on-check raising usable output outside music. Jointly they entail that explicit, checkable targets plus checking raise adherence; an explicit typed plan supplies such targets as fields before compilation, which is why the reason passes the because test for adherence, while the plan-level placement of the check is a design property tested only in X2. The strongest counterevidence is that the same checks work without a plan, applied to notes or trained into a direct generator (MusicRLVR), and that checking abstains on 51.9% of twelve-tone runs and misses legal but degenerate output. Conceded: the checks, not the plan, carry the measured gain; the plan adds only that targets are explicit and comparable before notes exist, untested head-to-head.",
+   "redteam_response": [
+    {
+     "finding": "R3 does not bear on adherence (verdict drop)",
+     "answer": "d",
+     "response": "Reason replaced by plan-level checking against the brief (lead rule 1 candidate), backed by verified music-direct evidence; old reason displaced to C20 as a proposal."
+    },
+    {
+     "finding": "strongest counterargument (checks, not the plan, move adherence)",
+     "answer": "c",
+     "response": "Conceded in argument_note and revised_text; the plan's added value limited to explicit pre-compilation targets, untested head-to-head."
+    }
+   ]
+  },
+  {
+   "id": "C01-R4",
+   "text": "Because a deterministic compiler realises a plan's explicit attributes by construction, whereas learned generators follow explicit attributes only partially.",
+   "revised_text": "Because learned generators given explicit attributes realise them only partially (bar-level chords 65-78%, MuseBarControl; key 57.42% in MuseCoco; correct key 33.60% and 13.70% in Text2midi and MuseCoco), a compiler that realises key, metre, tempo and chord fields deterministically removes that realisation gap for the attributes it encodes; this compiler property is a design claim with limited system evidence (X2), no published study tests it, and trained or verifier-trained generators can narrow the gap (NotaGen; MusicRLVR).",
+   "status": "revised (replaces the edit-locality reason, red team RP-138; needs lead re-review)",
+   "replaces": "former C01-R4 (edit locality) moved to displaced_reasons, proposed for C07",
+   "links": [
+    {
+     "work_key": "doi:10.48550/arxiv.2407.04331",
+     "title": "MuseBarControl: Enhancing Fine-Grained Control in Symbolic Music Generation through Pre-Training and Counterfactual Loss",
+     "authors": "Yangyang Shu; Xu, Haiming; Ziqin Zhou; Anton van den Hengel; Lingqiao Liu",
+     "year": 2024,
+     "venue": "arXiv",
+     "doi": "10.48550/arxiv.2407.04331",
+     "arxiv": "2407.04331",
+     "openalex": "W4400434698",
+     "url": "https://arxiv.org/abs/2407.04331",
+     "version": "preprint",
+     "access": "full_text",
+     "locator": "Abstract (PDF p.1); Sec 5.2 and Table 1 (PDF p.7); Sec 5.3.1 and Table 2 (PDF pp.7-8)",
+     "finding": "On top of MuseCoco, bar-level chord control is followed only partially: bar-level fine-tuning reaches 65.27% chord accuracy and the proposed pre-training plus counterfactual loss 78.33% (Table 1, p.7); the attribute-conditioned base often ignores new bar-level controls; global attribute accuracy 78.14% (MuseCoco), 81.54%, 82.55%.",
+     "entailment": "supports: A learned attribute-conditioned generator follows explicit bar-level chord attributes only 65.27-78.33% of the time even after targeted fine-tuning, so explicit attributes handed to a learned realiser are not realised reliably.",
+     "bearing": "A learned attribute-conditioned generator follows explicit bar-level chord attributes only 65.27-78.33% of the time even after targeted fine-tuning, so explicit attributes handed to a learned realiser are not realised reliably.",
+     "context": "Symbolic music; text/attribute-to-MIDI with bar-level chord control (MuseCoco lineage).",
+     "limitations": "Preprint; one dataset; learned conditioning, not a deterministic compiler (where a requested chord is realised by construction); no comparison with direct LLM writing.",
+     "directness": "direct",
+     "counterevidence": "Accuracy improves with targeted training (65.27 -> 78.33%), so the gap can shrink.",
+     "cache_sha256": "4a8b65f9b6f86ca83cd9ef1af27c00a3138a89c01a85faa859a12cdfa34017e4",
+     "cache_file": "2407.04331.pdf",
+     "source_url": "https://arxiv.org/pdf/2407.04331",
+     "target_reason": "C01-R4",
+     "verdict_proposed": "supports",
+     "revision": 3,
+     "scout": "redteam",
+     "merged_from": "redteam-RP-138",
+     "verified": {
+      "identity": "OpenAlex W4400434698 (DOI 10.48550/arxiv.2407.04331): title, authors, year match",
+      "hash_match": true,
+      "locator_read": "located text read in docs/pdf/2407.04331.pdf (pdftotext); red-team numbers confirmed",
+      "date": "2026-12-03",
+      "by": "RP-038"
+     },
+     "change": "2026-12-03 RP-038: merged from red team RP-138 after independent verification; needs lead re-review",
+     "music_domain": true
+    },
+    {
+     "work_key": "arxiv:2306.00110",
+     "title": "MuseCoco: Generating Symbolic Music from Text",
+     "authors": "Peiling Lu; Xin Xu; Chenfei Kang; Botao Yu; Chengyi Xing; Xu Tan; Jiang Bian",
+     "year": 2023,
+     "venue": "arXiv preprint",
+     "doi": "",
+     "arxiv": "2306.00110",
+     "openalex": "W4379251846",
+     "url": "https://arxiv.org/abs/2306.00110",
+     "version": "preprint",
+     "access": "full_text",
+     "locator": "Sec 4.2 'Baselines' and Table 4 (PDF p.8); Appendix B.2 (PDF p.15)",
+     "finding": "MuseCoco's attribute-to-music stage, conditioned on explicit attribute values, realises them unevenly: per-attribute accuracy 50.03-99.14% (App. Table 13, PDF p.16), e.g. Key 57.42%, Time 65.82%, Bar 71.80%, Tempo 92.71%, Time Signature 99.14%.",
+     "entailment": "supports: Even with explicit attribute values as input, a learned realiser satisfies several attributes in well under three quarters of samples.",
+     "context": "Text-to-symbolic-music (multi-track MIDI); attributes such as instruments, tempo, meter, key, bars; GPT-4 via web UI on 21 prompts x 5 clips.",
+     "limitations": "Preprint; the attribute-to-music stage is a trained transformer, not a deterministic compiler; GPT-4 comparison used only 21 prompts and manual web-UI generation; 'ambiguity' itself is not measured. Unfavourable arm (red team RP-138): MuseCoco's own key accuracy is 57.42% (App. Table 13, PDF p.16), no higher than GPT-4's average (57.64%), and per-attribute accuracy ranges 50.03-99.14%; the arms are not matched (MuseCoco: 10 clips per prompt over the whole test set; GPT-4: 5 clips on 21 sampled prompts; BART-base: 44 prompts; App. B.2).",
+     "directness": "direct",
+     "counterevidence": "Per-attribute control is uneven (App. B.4, Table 13: Key 57.42%, Time 65.82%, Bar 71.80%, Artist 50.03%); key accuracy equals GPT-4's average; unmatched prompt sets.",
+     "cache_sha256": "a203a761ab51f500d327131997390877d515ea85ca575b330c1d026c2392debe",
+     "music_domain": true,
+     "redteam_fix": "2026-12-03 RP-038: unfavourable arm cited per redteam-C01 R1 cherry_picking",
+     "target_reason": "C01-R4",
+     "change": "2026-12-03 RP-041: reused from C01-R1 (counted) as a link of the new C01-R4 (Table 13 arm)"
+    },
+    {
+     "work_key": "doi:10.1609/aaai.v39i22.34516",
+     "title": "Text2midi: Generating Symbolic Music from Captions",
+     "locator": "Sec 'Objective evaluation' and Table 2 (PDF pp.6-7)",
+     "finding": "An end-to-end caption-to-MIDI model outperformed the two-stage MuseCoco on tempo bin (TB 39.70 vs 21.71%) and key adherence: correct key CK 33.60 vs 13.70% and correct key with duplicates CKD 35.60 vs 14.59% (Table 2, p<0.0001; PDF p.6).",
+     "bearing": "Both a trained end-to-end model and a two-stage attribute system realise a requested key in a minority of outputs (CK 33.60% and 13.70%).",
+     "music_domain": true,
+     "redteam_fix": "2026-12-03 RP-038: both CK and CKD cited per redteam-C01 R1 cherry_picking",
+     "target_reason": "C01-R4",
+     "directness": "direct",
+     "entailment": "supports: Both a trained end-to-end model and a two-stage attribute system realise a requested key in a minority of outputs (CK 33.60% and 13.70%).",
+     "change": "2026-12-03 RP-041: reused from C01-R1 contrary (counted) as a link of the new C01-R4"
+    }
+   ],
+   "contrary": [
+    {
+     "work_key": "doi:10.24963/ijcai.2025/1134",
+     "title": "NotaGen: Advancing Musicality in Symbolic Music Generation with Large Language Model Training Paradigms",
+     "authors": "Yashan Wang; Shangda Wu; Jianhuai Hu; Xingjian Du; Yueqi Peng; Yongxin Huang; Shuai Fan; Xiaobing Li; Feng Yu; Maosong Sun",
+     "year": 2025,
+     "venue": "Proceedings of the Thirty-Fourth International Joint Conference on Artificial Intelligence (IJCAI 2025), pp.10207-10215 (Crossref); arXiv v5 read",
+     "doi": "10.24963/ijcai.2025/1134",
+     "arxiv": "2502.18008",
+     "openalex": "W4414359717",
+     "url": "https://arxiv.org/abs/2502.18008",
+     "version": "published",
+     "access": "full_text",
+     "locator": "Sec 4.2, Table 2 (PDF p.6); Sec 4.3, Figure 4 (PDF p.7) (arXiv v5 PDF)",
+     "finding": "An end-to-end ABC language model prompted only with period-composer-instrumentation labels reached 93.0% period and 94.6% instrumentation label accuracy after CLaMP-DPO (human corpus: 96.1/95.5), with a 0.176% bar-duration error rate; in A/B tests against human scores it drew 41.7% of votes vs 50.0% for the human pieces (8.3% no preference), the best of three systems.",
+     "entailment": "contrary (comparison only): A domain-trained, single-stage model conditioned on an explicit period-composer-instrumentation prompt follows those coarse labels closely (93.0/94.6% label accuracy against a 96.1/95.5% classifier ceiling on real scores) and had the best musicality of three trained systems, though human scores were still preferred (50.0 vs 41.7% of votes, about 36 responses per group, no significance test). It confirms that explicit attributes act as followed targets; it is contrary only to the 'versus direct generation' comparison, showing that the attribute-layer advantage is demonstrated against prompted general LLMs, not against trained models.",
+     "bearing": "A domain-trained, single-stage model conditioned on an explicit period-composer-instrumentation prompt follows those coarse labels closely (93.0/94.6% label accuracy against a 96.1/95.5% classifier ceiling on real scores) and had the best musicality of three trained systems, though human scores were still preferred (50.0 vs 41.7% of votes, about 36 responses per group, no significance test). It confirms that explicit attributes act as followed targets; it is contrary only to the 'versus direct generation' comparison, showing that the attribute-layer advantage is demonstrated against prompted general LLMs, not against trained models.",
+     "context": "End-to-end ABC-notation LM, pre-trained on 1.6M pieces, fine-tuned on ~9K classical scores with period-composer-instrumentation prompts, then CLaMP-DPO; A/B tests with 92 music-college participants.",
+     "limitations": "Attributes are coarse style labels (period, instrumentation) measured by a learned classifier, not fine-grained briefs (key, tempo, form); classical scores only; general-purpose LLMs are not tested; DPO reward is a CLaMP 2 similarity proxy.",
+     "directness": "direct",
+     "counterevidence": "n/a (this entry is itself contrary evidence)",
+     "cache_sha256": "b10f17fd4e0a5914f50a491b5c7a473d8cf6c755691521e8573197f4e6bf1431",
+     "cache_file": "arxiv-2502.18008.pdf",
+     "source_url": "https://arxiv.org/pdf/2502.18008",
+     "target_reason": "C01-R1",
+     "verdict_proposed": "contrary",
+     "rebuttal_hint": "Concede that trained end-to-end symbolic models can match coarse attribute adherence; the claim concerns general-purpose LLMs without music fine-tuning, and fine-grained, checkable attributes (key, meter, section lengths) that a classifier label accuracy does not measure. Keep the existing concession in the revised claim and cite NotaGen next to Text2midi.",
+     "revision": 3,
+     "scout": "contra",
+     "merged_from": "scout-contra",
+     "verified": {
+      "identity": "Crossref doi:10.24963/ijcai.2025/1134 and OpenAlex W4414359717 (arXiv record W4415100157): title, 10 authors, year 2025 and venue match",
+      "hash_match": true,
+      "locator_read": "Sec 4.2 Table 2 (K=3: LA 93.0/94.6, BAE 0.176; sheet-GT 96.1/95.5) and Sec 4.3 Figure 4 (41.7/8.3/50.0) read in cached text; finding accurate",
+      "date": "2026-12-03",
+      "by": "RP-038"
+     },
+     "change": "2026-12-03 RP-038: merged from scout-contra; reviewed in review-round3-C01 (bearing corrected: attribute-conditioned, classifier ceiling, human scores preferred)",
+     "music_domain": true,
+     "lead_fix": "directness per music-claim rule (lead, round 3); bearing per review-round3-C01"
+    },
+    {
+     "work_key": "doi:10.48550/arxiv.2609.23665",
+     "title": "Do Language Models Need Music Supervision? Verifiable Rewards for Multi-Constraint Symbolic Music Generation",
+     "locator": "Abstract, Fig. 1 (PDF p.1)",
+     "finding": "A verifier-trained 4B LLM reaches 0.797 all-satisfied on mixed explicit constraints with no compiler.",
+     "bearing": "Training narrows the realisation gap without a deterministic compiler.",
+     "music_domain": true,
+     "directness": "direct",
+     "merged_from": "redteam-RP-138",
+     "revision": 3
+    }
+   ],
+   "note": "Red-team replacement (RP-138, lead rule 1). The literature supports only the premise (learned realisers are partial); realisation by construction is a MidiGenesis design property. X2 is the only system evidence: tempo, key and metre tie at ceiling with the baseline, genre 24/24 vs 6/24 is exploratory (offline parser, no LLM). Depends on C03 (engines realise the plan).",
+   "argument_note": "MuseBarControl shows a learned attribute-conditioned generator following explicit bar-level chords only 65-78% even after targeted training, MuseCoco's own realiser hits explicit key in 57.42% of samples, and both Text2midi and MuseCoco realise a requested key in a minority of outputs (33.60% and 13.70%). Jointly they entail that handing explicit attributes to a learned realiser leaves a realisation gap; a plan whose key, metre, tempo and chord fields are realised by deterministic code closes that gap for those fields by construction, which bears on adherence, but that half is a design property, not a literature finding. The strongest counterevidence is that trained generators narrow the gap without a compiler (NotaGen near its classifier ceiling; MusicRLVR 0.797), and X2 shows ties at ceiling on tempo, key and metre. Conceded: no published study tests a deterministic compiler, it covers only attributes it encodes, and it guarantees nothing about musical quality.",
+   "redteam_response": [
+    {
+     "finding": "R4 does not bear on adherence (verdict drop)",
+     "answer": "d",
+     "response": "Reason replaced by realisation by construction vs partial learned realisation, with verified music-direct premise evidence; old reason displaced to C07 as a proposal."
+    },
+    {
+     "finding": "strongest counterargument (training closes the gap)",
+     "answer": "c",
+     "response": "Conceded: NotaGen and MusicRLVR recorded as contrary; compiler advantage untested."
+    }
+   ]
+  }
+ ],
+ "counterargument": "Strongest (red team RP-138): adherence comes from checking and training, not from planning and compilation. MusicConstraintBench (2,180 items) shows general LLMs fail stacked constraints, and the same paper trains a 4B general LLM on the verifiers alone to 0.797, beating Llama-3.1-70B with no plan layer; Text2midi beats two-stage MuseCoco on key (CK 33.60 vs 13.70%), NotaGen nears its classifier ceiling on explicit labels, and fine-tuned ChatMusician parses 99.6%. Conceded: adherence can come from checking plus training, and detectability is equally available to a direct generator with the same checkers. What the typed plan still adds, only where evidence reaches: targets are explicit fields that can be checked before notes exist and without retraining per constraint family (design; untested head-to-head), and a deterministic compiler removes the learned realisation gap for the attributes it encodes (premise measured: 65-78% chord following, MuseBarControl; key 57.42%, MuseCoco; compiler side untested, X2 ties at ceiling). Also conceded: MuseCoco's comparison is 21 unmatched web-UI prompts; strict formats cost quality (Tam et al.; DCCD); decoding-time grammars distort the distribution (Grammar-Aligned Decoding); checking abstains (51.9%) and misses legal but degenerate output.",
+ "closest_work": [
+  {
+   "work_key": "arxiv:2306.00110",
+   "how_it_compares": "Same decomposition (brief -> explicit attributes -> notes) but the second stage is a trained transformer; MidiGenesis replaces it with deterministic engines and uses an LLM for the first stage."
+  },
+  {
+   "work_key": "arxiv:2404.18081",
+   "how_it_compares": "Training-free GPT-4 multi-agent composition writing ABC directly; reports generation success rates by model (Table on PDF p.7: GPT-4-Turbo 98.2%, GPT-3.5-Turbo 73.0%). Lacks a typed plan or compiler (not used as a support link here)."
+  },
+  {
+   "work_key": "arxiv:2606.22708",
+   "how_it_compares": "Libretto (Yichen Xu, 2026; identity checked via arXiv API, full text not read): LLM agent writes a bar-level symbolic grammar, measured on structural axes and revised. Closest published analogue; abstract-level only."
+  }
+ ],
+ "gaps": "No published study compares LLM-plan + deterministic compiler vs direct LLM notes on constraint adherence; R3 rests on LLM-nondeterminism evidence from non-music tasks; R4 has only mechanism evidence; ambiguity reduction is unmeasured. Dai et al. 2024 (Music & Science) and several 2025-2026 LLM-music papers (e.g., Music Atelier, IJCAI 2026) were found but not read. Revision 2: no study measures adherence for a typed music DSL written by a general LLM; Tam et al. 2024 shows a possible cost of strict formats in non-music tasks. Evidence round 2: R3 now has a mechanism-level direct link (Yuan et al., NeurIPS 2025) but still no music-domain study of LLM run-to-run variation; R4 gained a music-domain measured infilling link (Music SketchNet), and preservation of unaffected material, then unmeasured in the counted studies, has since been measured (arXiv 2609.34994; see below). Round 3: Music Atelier (read, IJCAI 2026) is now a music-domain link for run-to-run variation (one 11-run example, settings unstated); preservation of unaffected material was unmeasured in the counted studies. Red team RP-138: preservation was measured in arXiv 2609.34994 (8,886 of 9,043 non-target bars kept after fine-tuning), so the earlier \"unmeasured\" statements are corrected; MusicConstraintBench (2,180 items) now measures the scoped baseline; the repeatability (old R3) and edit-locality (old R4) reasons moved to displaced_reasons as proposals for C20 and C07, and R3/R4 now argue plan-level checking and realisation by construction; no study compares plan-level checking with note-level checking or a deterministic compiler with a learned realiser on the same brief.",
+ "wording_log": [
+  "2026-12-03 lead: applied wording corrections from review-rereview-C01-C02-C03-C17.json",
+  "2026-12-03 evidence round 2 (ev2-a): links added with revision 3 (need independent re-review); argument_note added per reason; reason wording unchanged",
+  "2026-12-03 lead pass: C01-R3 argument_note narrowed (hosted APIs; Yuan et al. indirect, non-music) from review-round2-C01-C02-C03-C17.json",
+  "2026-12-03 round 3 (RP-118, lead decision and review-round3-C01): revised_claim aligned with the node (one claim, two clauses: adherence via R1+R2; repeatable realisation (X1) and local edits via R3+R4); NotaGen and GAD added; C01-R3 revised_text replaced with the reviewer's wording (RP-040); FIGARO, Dai and AMT relabelled direct under the music-claim rule",
+  "2026-12-03 red team RP-138 (RP-118, lead rules 1-5): revised_claim adapted from redteam-C01 proposed_claim_wording (LLMs without music training; checkable targets, detectable malformed output; one small preprint; untested compiler; trained and verifier-trained direct generators; format cost); R3 (repeatability) and R4 (edit locality) displaced to C20/C07 proposals and replaced by plan-level checking (R3) and realisation by construction (R4); R2 \"removes\" -> \"detects\"; counterargument rewritten around MusicRLVR + Text2midi"
+ ],
+ "displaced_reasons": [
+  {
    "text": "Because seeded execution isolates compiler variance.",
-   "revised_text": "Because LLM outputs vary across runs in practice (hosted APIs, even at temperature 0 and fixed seed); that a seeded deterministic compiler then keeps the note-level realisation of a given plan repeatable is a design property of this system (tested in X1), not a literature finding. (Reproducibility property; does not bear on constraint adherence.)",
-   "status": "narrowed",
+   "revised_text": "Because LLM outputs vary across runs in practice, in symbolic music even with the reasoning held fixed and, for hosted text and code tasks, even at temperature 0 and fixed seed; that a seeded compiler keeps the realisation of a given plan repeatable is a design property tested in X1, not a literature finding.",
+   "status": "displaced from C01 (red team RP-138: does not bear on adherence); proposed for C20",
    "links": [
     {
      "work_key": "arxiv:2408.04667",
@@ -300,7 +978,8 @@
      "counterevidence": "none found",
      "cache_sha256": "8aa6e2f2488397d0ce305e8c97461d55123f87dbaa440230424a87f59d024056",
      "revision": 2,
-     "change": "entailment narrowed per review: premise-only support, 'irreducibly nondeterministic' removed"
+     "change": "entailment narrowed per review: premise-only support, 'irreducibly nondeterministic' removed",
+     "music_domain": false
     },
     {
      "work_key": "doi:10.1145/3697010",
@@ -323,7 +1002,8 @@
      "counterevidence": "Temperature 0 brings more determinism than temperature 1 (RQ2), so variance is reducible though not removable.",
      "cache_sha256": "88003da1f9cee4461c580c6b1d94fbbbfeebd2ee3057dd71b540f9d709efef9f",
      "revision": 2,
-     "change": "entailment narrowed per review: premise-only support, 'irreducibly nondeterministic' removed"
+     "change": "entailment narrowed per review: premise-only support, 'irreducibly nondeterministic' removed",
+     "music_domain": false
     },
     {
      "work_key": "doi:10.52202/085713-5653",
@@ -339,7 +1019,7 @@
      "access": "full_text",
      "locator": "Abstract and Sec 1 (PDF pp.1-2); Sec 3.2 and Table 3 (PDF p.6); Sec 3.3 (PDF pp.7-8); Sec 5 Conclusion (PDF p.10) (arXiv v2 PDF)",
      "finding": "With the same prompt, seed and greedy (temperature 0) decoding, changing only GPU type, GPU count or batch size changed outputs; in BF16 one reasoning model showed up to about 9% standard deviation in accuracy on AIME 2024 across 12 runtime settings, traced to non-associative floating-point arithmetic. FP32 inference gave near-zero variance.",
-     "entailment": "Shows the mechanism behind run-to-run variation at temperature 0 and fixed seed: the LLM stage is not reliably repeatable across serving configurations, so repeatability has to come from a stage downstream of the LLM (or from controlled FP32 serving).",
+     "entailment": "Shows the mechanism behind run-to-run variation at temperature 0 and fixed seed: the LLM stage is not reliably repeatable across serving configurations, so repeatability can come from a stage downstream of the LLM, from storing the plan, or from controlled FP32 serving.",
      "context": "Open-weight LLMs (DeepSeek-R1-Distill, Qwen2.5, Llama-3.1, Qwen3-32B) on math and code benchmarks, vLLM and HF Transformers, A100/L40S GPUs.",
      "limitations": "Text reasoning and code, not music; self-hosted open models rather than hosted APIs; variance is largest for long reasoning chains and may be smaller for short structured outputs. Indirect per the round-2 review: text reasoning and code, not music.",
      "directness": "indirect",
@@ -348,7 +1028,8 @@
      "source_url": "https://arxiv.org/pdf/2506.09501",
      "revision": 3,
      "change": "2026-12-03 evidence round 2 (worker ev2-a): new link, needs independent re-review",
-     "lead_fix": "directness per review-round2-C01-C02-C03-C17"
+     "lead_fix": "directness per review-round2-C01-C02-C03-C17",
+     "music_domain": false
     },
     {
      "work_key": "doi:10.24963/ijcai.2026/614",
@@ -362,9 +1043,9 @@
      "url": "https://www.ijcai.org/proceedings/2026/614",
      "version": "published",
      "access": "full_text",
-     "locator": "Sec 4.3 \"Stability of Realization under Fixed Reasoning\", Insight 5 (PDF p.7); Table 4 and Fig. 3 (PDF p.6); Sec 4.1 setup (PDF p.5)",
+     "locator": "Sec 4.3 \"Stability of Realization under Fixed Reasoning\", Insight 5 (PDF p.7); Table 4 and Fig. 3 (PDF p.6); Sec 4.1 setup (PDF p.4)",
      "finding": "Regenerating a symbolic (ABC) composition 11 times from an identical intent and identical reasoning trace gave substantially different artifacts: structural ideas such as a three-voice texture were realized consistently, while two stylistic ideas appeared in only 9% and 18% of runs. Across 15 LLMs only about 17-50% of the ideas a model articulated in its own reasoning were realized in the music (Table 4).",
-     "entailment": "Shows directly, in LLM symbolic music generation, that repeated runs from the same input yield different musical outputs, so repeatability of a realised plan cannot come from the LLM itself; this is the premise that the seeded compiler design addresses.",
+     "entailment": "Shows, in LLM symbolic music generation, that outputs vary across runs in practice even with the reasoning trace (the plan) held fixed: 11 regenerations realised two stylistic ideas in only 1 and 2 of 11 runs. Sampling settings are not stated, so it does not show variation at temperature 0 or a fixed seed. It bears on the stage a seeded compiler replaces (plan to notes); Table 4 measures plan-to-artifact fidelity, not run-to-run variation, and is not used for R3.",
      "context": "GPT-4o and 14 other LLMs writing ABC notation for melody-to-accompaniment, melody continuation and text-to-music tasks (POP909 phrases, MidiCaps prompts, 150 samples per task); 10 expert raters per sample.",
      "limitations": "The repeated-run analysis is one worked example (11 runs) measured at the level of idea realisation, not note-level identity; the paper states no sampling settings (temperature, top-p, seed) and does not name the model used for the example; open models ran locally via Ollama and API models via standard APIs; no deterministic compiler is tested.",
      "directness": "direct",
@@ -383,18 +1064,138 @@
       "date": "2026-12-03",
       "by": "RP-040"
      },
-     "change": "2026-12-03 RP-040: merged from scout-music as a direct link (music-domain run-to-run variation); limitations made explicit; awaiting independent re-review"
+     "change": "2026-12-03 RP-040: merged from scout-music as a direct link; reviewed in review-round3-C01 (supports only variation in practice; Sec 4.1 locator p.4)",
+     "music_domain": true,
+     "directness_scope": "direct only for \"LLM output varies across runs\" in symbolic music; not for the temperature-0/fixed-seed clause (sampling settings unstated)",
+     "redteam_fix": "2026-12-03 RP-040: directness scope narrowed per redteam-C01 R3 directness_disputes"
     }
    ],
-   "contrary": [],
+   "contrary": [
+    {
+     "work_key": "doi:10.48550/arxiv.2109.08203",
+     "title": "Torch.manual_seed(3407) is all you need: On the influence of random seeds in deep learning architectures for computer vision",
+     "authors": "David Picard",
+     "year": 2021,
+     "venue": "arXiv",
+     "doi": "10.48550/arxiv.2109.08203",
+     "arxiv": "2109.08203",
+     "openalex": "W3199892937",
+     "url": "https://arxiv.org/abs/2109.08203",
+     "version": "preprint",
+     "access": "full_text",
+     "locator": "Sec \"Results\" and conclusions (PDF p.8)",
+     "finding": "Over 10^4 training seeds, max-min accuracy is about 1.8% on CIFAR-10 and about 0.5% on ImageNet with pretrained models, above what the field treats as significant; outlier seeds are easy to find.",
+     "entailment": "contrary: A single fixed seed is one draw that can be an outlier, so X1 (one seed, one machine) shows repeatability of that draw, not that results are representative across seeds.",
+     "bearing": "A single fixed seed is one draw that can be an outlier, so X1 (one seed, one machine) shows repeatability of that draw, not that results are representative across seeds.",
+     "context": "Computer vision training (ResNet-type, CIFAR-10, ImageNet).",
+     "limitations": "Single-author arXiv note, not peer reviewed; training-time seeds in vision, not generation seeds in a compiler.",
+     "directness": "indirect",
+     "counterevidence": "n/a (this entry is itself contrary evidence)",
+     "cache_sha256": "14381e48ae7c94965b2792f8dace53c2d13c3dbbeafe091a947d9554c0d596ab",
+     "cache_file": "2109.08203.pdf",
+     "source_url": "https://arxiv.org/pdf/2109.08203",
+     "target_reason": "C01-R3 (displaced, C20)",
+     "verdict_proposed": "contrary",
+     "revision": 3,
+     "scout": "redteam",
+     "merged_from": "redteam-RP-138",
+     "verified": {
+      "identity": "OpenAlex W3199892937 (DOI 10.48550/arxiv.2109.08203): title, authors, year match",
+      "hash_match": true,
+      "locator_read": "located text read in docs/pdf/2109.08203.pdf (pdftotext); red-team numbers confirmed",
+      "date": "2026-12-03",
+      "by": "RP-040"
+     },
+     "change": "2026-12-03 RP-040: merged from red team RP-138 after independent verification; needs lead re-review",
+     "music_domain": false
+    },
+    {
+     "work_key": "doi:10.48550/arxiv.2103.03098",
+     "title": "Accounting for Variance in Machine Learning Benchmarks",
+     "authors": "Xavier Bouthillier; Pierre Delaunay; Mirko Bronzi; Assya Trofimov; Brennan Nichyporuk; Justin Szeto; Naz Sepah; Edward Raff; Kanika Madan; Vikram Voleti; Samira Ebrahimi Kahou; Vincent Michalski; Dmitriy Serdyuk; Tal Arbel; Christopher Pal; Gael P. Varoquaux; Pascal Vincent",
+     "year": 2021,
+     "venue": "MLSys 2021 (OpenAlex record is the arXiv version); arXiv read",
+     "doi": "10.48550/arxiv.2103.03098",
+     "arxiv": "2103.03098",
+     "openalex": "W3135261467",
+     "url": "https://arxiv.org/abs/2103.03098",
+     "version": "published",
+     "access": "full_text",
+     "locator": "Abstract and Sec 1 (PDF p.1)",
+     "finding": "Variance from data sampling, parameter initialisation and hyperparameter choice changes benchmark conclusions markedly; randomising more sources of variation gives a better estimator at 51x lower cost than exhaustive search.",
+     "entailment": "contrary: Sound comparison randomises sources of variation; pinning one seed hides variance, so repeatability evidence should be reported across several seeds.",
+     "bearing": "Sound comparison randomises sources of variation; pinning one seed hides variance, so repeatability evidence should be reported across several seeds.",
+     "context": "Machine-learning benchmarking across five deep-learning tasks.",
+     "limitations": "Training benchmarks, not inference pipelines; transfer to a deterministic compiler is by analogy only.",
+     "directness": "indirect",
+     "counterevidence": "n/a (this entry is itself contrary evidence)",
+     "cache_sha256": "1f458f7e606e4db86b207315c049a38b52cacde15ad34def2cc6c29124fc5d4c",
+     "cache_file": "2103.03098.pdf",
+     "source_url": "https://arxiv.org/pdf/2103.03098",
+     "target_reason": "C01-R3 (displaced, C20)",
+     "verdict_proposed": "contrary",
+     "revision": 3,
+     "scout": "redteam",
+     "merged_from": "redteam-RP-138",
+     "verified": {
+      "identity": "OpenAlex W3135261467 (DOI 10.48550/arxiv.2103.03098): title, authors, year match",
+      "hash_match": true,
+      "locator_read": "located text read in docs/pdf/2103.03098.pdf (pdftotext); red-team numbers confirmed",
+      "date": "2026-12-03",
+      "by": "RP-040"
+     },
+     "change": "2026-12-03 RP-040: merged from red team RP-138 after independent verification; needs lead re-review",
+     "music_domain": false
+    }
+   ],
    "note": "No literature tests variance isolation in plan-and-compile music systems; support is limited to evidence that hosted LLMs vary across runs. Revision 2: reviewer judged R3 not to bear on constraint adherence; it is kept only as a reproducibility property and the claim text says so; recommend moving R3 to a reproducibility claim.",
-   "argument_note": "Atil et al. and Ouyang et al. show that hosted LLMs vary across runs at temperature 0 and fixed seed, Yuan et al. trace such variation to floating-point non-associativity across serving configurations, and Music Atelier (merged, awaiting re-review) shows it in symbolic music: 11 regenerations from an identical intent and reasoning trace realised two stylistic ideas in only 9% and 18% of runs. Jointly they entail that the LLM stage cannot be relied on for repeatable musical output, so repeatability has to come from a downstream seeded stage; that the MidiGenesis compiler provides it is a design property of this system tested in X1, not a literature finding. The strongest counterevidence is Yuan et al.'s own result that FP32 serving makes greedy local inference near-deterministic, so for local models the variation is controllable rather than inherent. Also conceded: the music evidence is one worked example measured at idea level with sampling settings not stated, and structurally grounded ideas were realised stably across runs."
+   "argument_note": "Atil et al. and Ouyang et al. show that hosted LLMs vary across runs at temperature 0 and fixed seed on text and code tasks, Yuan et al. trace such variation to floating-point non-associativity across serving configurations, and Music Atelier shows variation in symbolic music even with the reasoning held fixed: 11 regenerations from an identical intent and reasoning trace realised two stylistic ideas in only 9% and 18% of runs. Jointly they entail that the LLM stage cannot be relied on for repeatable musical output, so repeatable musical output cannot rest on the LLM stage; a seeded deterministic compiler is one route to repeatable realisation of a stored plan (storing the plan artefact, or FP32 greedy local serving per Yuan et al., are others); that the MidiGenesis compiler provides it is a design property of this system tested in X1, not a literature finding. The strongest counterevidence is Yuan et al.'s own result that FP32 serving makes greedy local inference near-deterministic, so for local models the variation is controllable rather than inherent. Also conceded: the music evidence is one worked example measured at idea level with sampling settings not stated, so it shows variation in practice rather than at temperature 0, and structurally grounded ideas were realised stably across runs.",
+   "former_id": "C01-R3",
+   "target_claim": "C20 (proposal; C20 files not edited)",
+   "because_test": "Fails for C01: repeatable realisation of a fixed plan does not make the output satisfy the brief more often; it bears on reproducibility (C20).",
+   "proposed_wording": "Because LLM outputs vary across runs, the realisation of a stored plan is made repeatable by a seeded deterministic compiler, one route among others (X1: one build, input, seed, machine); this does not make end-to-end output reproducible, and repeatability should be reported across several seeds, not one. (Adapted from redteam-C01 R3 proposed_wording.)",
+   "redteam_response": [
+    {
+     "finding": "verdict drop: R3 does not bear on adherence",
+     "answer": "d",
+     "response": "Agreed after the because test; moved here and proposed for C20; replaced in C01 by an adherence-bearing reason (plan-level checking against the brief)."
+    },
+    {
+     "finding": "missed contrary: Picard (2109.08203)",
+     "answer": "c",
+     "response": "Verified and merged as contrary (revision 3): X1 shows one seed is repeatable, not representative."
+    },
+    {
+     "finding": "missed contrary: Bouthillier et al. (2103.03098)",
+     "answer": "c",
+     "response": "Verified and merged as contrary: report across several seeds."
+    },
+    {
+     "finding": "cherry-picking: premise-only links, zero contrary",
+     "answer": "c",
+     "response": "Conceded: the four links show LLM variance only; two contrary entries now recorded."
+    },
+    {
+     "finding": "overstated: \"has to come from a downstream seeded stage\"",
+     "answer": "b",
+     "response": "Replaced with \"one route\" (storing the plan or FP32 greedy serving are others)."
+    },
+    {
+     "finding": "directness: Music Atelier temperature-0 clause",
+     "answer": "b",
+     "response": "directness_scope limits it to variation in practice; it does not support the temperature-0 clause."
+    },
+    {
+     "finding": "proposed wording for a reproducibility claim",
+     "answer": "b",
+     "response": "Adapted as proposed_wording for C20 (proposal only)."
+    }
+   ]
   },
   {
-   "id": "C01-R4",
    "text": "Because localized edits preserve unaffected material.",
    "revised_text": "Because region-scoped regeneration (inpainting/infilling with fixed context) changes a selected span while conditioning on, and leaving in place, the surrounding material. (Edit-locality mechanism; does not bear on constraint adherence.)",
-   "status": "narrowed",
+   "status": "displaced from C01 (red team RP-138: does not bear on adherence); proposed for C07",
    "links": [
     {
      "work_key": "arxiv:1612.01010",
@@ -415,7 +1216,10 @@
      "limitations": "Preservation is by construction; the paper does not measure collateral change or compare against whole-piece regeneration.",
      "directness": "indirect",
      "counterevidence": "none found",
-     "cache_sha256": "be2bf8c5ba8f11333367b0b4e20b214093ca0acee4e0e11aab5462a192d183d7"
+     "cache_sha256": "be2bf8c5ba8f11333367b0b4e20b214093ca0acee4e0e11aab5462a192d183d7",
+     "music_domain": true,
+     "directness_scope": "direct only for \"the mechanism exists\" (region-scoped regeneration on symbolic music); not for any measured effect of locality",
+     "redteam_fix": "2026-12-03 RP-041: mechanism-only scope per redteam-C01 R4 directness_disputes"
     },
     {
      "work_key": "arxiv:2306.08620",
@@ -434,9 +1238,13 @@
      "entailment": "Formalizes generation under the guarantee that specified events are retained, i.e., edits that leave given material intact.",
      "context": "Symbolic music (Lakh MIDI) infilling and accompaniment.",
      "limitations": "Neural model; the property is a design guarantee, not an empirical comparison of edit locality.",
-     "directness": "indirect",
+     "directness": "direct",
      "counterevidence": "none found",
-     "cache_sha256": "522cd5aeea3aaae35b2aec1a36b0b2a2180b46dac63fc5cff4920f70916cf44a"
+     "cache_sha256": "522cd5aeea3aaae35b2aec1a36b0b2a2180b46dac63fc5cff4920f70916cf44a",
+     "music_domain": true,
+     "lead_fix": "directness per music-claim rule (lead, round 3)",
+     "directness_scope": "direct only for \"the mechanism exists\" (region-scoped regeneration on symbolic music); not for any measured effect of locality",
+     "redteam_fix": "2026-12-03 RP-041: mechanism-only scope per redteam-C01 R4 directness_disputes"
     },
     {
      "work_key": "arxiv:2008.06048",
@@ -457,7 +1265,10 @@
      "limitations": "Preprint; capability description, no quantitative evaluation of preserved material.",
      "directness": "indirect",
      "counterevidence": "none found",
-     "cache_sha256": "58b51e6e23c962fb19d2e4f314dca9176c36d74f6351010ebd178da38b6a8f7d"
+     "cache_sha256": "58b51e6e23c962fb19d2e4f314dca9176c36d74f6351010ebd178da38b6a8f7d",
+     "music_domain": true,
+     "directness_scope": "direct only for \"the mechanism exists\" (region-scoped regeneration on symbolic music); not for any measured effect of locality",
+     "redteam_fix": "2026-12-03 RP-041: mechanism-only scope per redteam-C01 R4 directness_disputes"
     },
     {
      "work_key": "arxiv:2008.01291",
@@ -481,7 +1292,8 @@
      "cache_sha256": "377c971d45ff330b9a1ba255dc3217ada34ce22a5b0bc9d6016ea21e2a4d8255",
      "source_url": "https://arxiv.org/pdf/2008.01291",
      "revision": 3,
-     "change": "2026-12-03 evidence round 2 (worker ev2-a): new link, needs independent re-review"
+     "change": "2026-12-03 evidence round 2 (worker ev2-a): new link, needs independent re-review",
+     "music_domain": true
     },
     {
      "work_key": "doi:10.5281/zenodo.10265291",
@@ -516,7 +1328,8 @@
       "by": "RP-041"
      },
      "merged_from": "scout-music",
-     "change": "2026-12-03 RP-041: merged from scout-music as a direct link (region-scoped regeneration on symbolic music); awaiting independent re-review"
+     "change": "2026-12-03 RP-041: merged from scout-music as a direct link; reviewed in review-round3-C01 (supports)",
+     "music_domain": true
     },
     {
      "work_key": "doi:10.1007/978-3-031-03789-4_22",
@@ -534,7 +1347,7 @@
      "finding": "A transformer encoder-decoder regenerates a masked track or bar given the surrounding multi-track music; adding track density/polyphony/occupation and per-bar tension control tokens reduced the difference from the original on nearly all of seven pitch/rhythm metrics over 1000 test songs, and the interface lets a user re-infill one selected track or bar repeatedly.",
      "entailment": "Shows the reason's mechanism on symbolic multi-track music: a chosen span (track or bar) is regenerated while conditioning on, and leaving in place, the rest.",
      "context": "Pop-style 3-track MIDI (melody, bass, accompaniment) in 8-bar windows; objective comparison of infill against original.",
-     "limitations": "arXiv version read (LNCS version not read); controllability shown by examples only, no listening test; context preservation is by construction. The control tokens are computed from the original music, so the smaller difference from the original partly reflects the template; one exception (track pitch-number standard deviation) in Table 2.",
+     "limitations": "arXiv version read (LNCS version not read); controllability shown by examples only, no listening test; context preservation is by construction. The control tokens are computed from the original music, so the smaller difference from the original partly reflects the template; one exception (track pitch-number standard deviation) in Table 2. No significance test or confidence interval is reported for Table 2; the controllability claim (Sec 5.2) rests on one worked example; the authors leave a listening test to future work (Sec 6).",
      "directness": "direct",
      "counterevidence": "none found",
      "cache_sha256": "7ccef1b56509d62fe81a127ba6210231e46afa00332d83b043337b290d2033e7",
@@ -551,33 +1364,141 @@
       "by": "RP-041"
      },
      "merged_from": "scout-music",
-     "change": "2026-12-03 RP-041: merged from scout-music as a direct link (region-scoped regeneration on symbolic music); awaiting independent re-review"
+     "change": "2026-12-03 RP-041: merged from scout-music as a direct link; reviewed in review-round3-C01 (supports)",
+     "music_domain": true
     }
    ],
-   "contrary": [],
-   "note": "Original reason implies an empirical effect; the literature only shows the mechanism (locality by construction). No study was found that measures preservation of unaffected material, so the reason is narrowed to the mechanism. Revision 2: reviewer judged R4 not to bear on constraint adherence; claim text now separates it; recommend moving R4 to an editing/locality claim.",
-   "argument_note": "DeepBach, the Anticipatory Music Transformer and MMM establish region-scoped regeneration with fixed context as a mechanism, and Music SketchNet, Composer's Assistant and MusIAC (the last two merged, awaiting re-review) test it on symbolic music: infills that fit fixed past and future bars, that beat MMM on 16 of 18 objective comparisons, or that move closer to the original under per-track and per-bar controls. Together they entail that a selected span of a symbolic score can be regenerated while the rest is held fixed and conditions the result. Conceded: preservation of the unaffected material holds by construction in every study and is never measured, and infills are rated below the originals (SketchNet; Composer's Assistant, whose listeners preferred real music and whose expert found the melodies directionless), so locality does not imply seamlessness."
+   "contrary": [
+    {
+     "work_key": "doi:10.48550/arxiv.2609.34994",
+     "title": "From One-Shot Generation to Incremental Music Composition: Adapting a General-Purpose Instruction LLM for Persistent Symbolic Editing",
+     "authors": "Andre Ricardo Ducca Fernandes; Jean-Pierre Briot; Simone Diniz Junqueira Barbosa; H�lio Lopes",
+     "year": 2026,
+     "venue": "arXiv",
+     "doi": "10.48550/arxiv.2609.34994",
+     "arxiv": "2609.34994",
+     "openalex": "W7214754139",
+     "url": "https://arxiv.org/abs/2609.34994",
+     "version": "preprint",
+     "access": "full_text",
+     "locator": "Abstract (PDF p.1); Sec 4.1 and Table 1 (PDF pp.8-9)",
+     "finding": "Llama 3.1 8B Instruct editing persistent ABC: base model admissible to the operation checker in 29.37% of states (72.05% of admitted compliant); after LoRA fine-tuning 99.37% and 97.98%; inpainting preserved 8,886 of 9,043 compared non-target bars (98.3%) and modified 1,168 of 1,230 target bars (Sec 4.1, Table 1).",
+     "entailment": "contrary: Preservation of unaffected material is measurable and has been measured; an LLM editing score text directly preserves it only after fine-tuning, and a fine-tuned direct editor nears (98.3%) what region-scoped regeneration gives by construction.",
+     "bearing": "Preservation of unaffected material is measurable and has been measured; an LLM editing score text directly preserves it only after fine-tuning, and a fine-tuned direct editor nears (98.3%) what region-scoped regeneration gives by construction.",
+     "context": "Symbolic music (ABC); persistent multi-turn LLM editing with operation checkers.",
+     "limitations": "Preprint; one 8B model, Irish monophonic ABC; bar-level preservation by the authors' checkers; fine-tuned model is not a general LLM.",
+     "directness": "direct",
+     "counterevidence": "n/a (this entry is itself contrary evidence)",
+     "cache_sha256": "320272f3ce531ed02b6c59a259cb0e689e6ff97690be9f5ee4bc948b54db1afc",
+     "cache_file": "2609.34994.pdf",
+     "source_url": "https://arxiv.org/pdf/2609.34994",
+     "target_reason": "C01-R4 (displaced, C07)",
+     "verdict_proposed": "contrary",
+     "revision": 3,
+     "scout": "redteam",
+     "merged_from": "redteam-RP-138",
+     "verified": {
+      "identity": "OpenAlex W7214754139 (DOI 10.48550/arxiv.2609.34994): title, authors, year match",
+      "hash_match": true,
+      "locator_read": "located text read in docs/pdf/2609.34994.pdf (pdftotext); red-team numbers confirmed",
+      "date": "2026-12-03",
+      "by": "RP-041"
+     },
+     "change": "2026-12-03 RP-041: merged from red team RP-138 after independent verification; needs lead re-review",
+     "music_domain": true
+    },
+    {
+     "work_key": "doi:10.48550/arxiv.2210.02829",
+     "title": "Melody Infilling with User-Provided Structural Context",
+     "authors": "Chih-Pin Tan; Alvin W.Y. Su; Yi‐Hsuan Yang",
+     "year": 2022,
+     "venue": "arXiv",
+     "doi": "10.48550/arxiv.2210.02829",
+     "arxiv": "2210.02829",
+     "openalex": "W4303647705",
+     "url": "https://arxiv.org/abs/2210.02829",
+     "version": "preprint",
+     "access": "full_text",
+     "locator": "Abstract and Sec 1 (PDF p.1); Sec 5-6, Table 3 (PDF pp.5-6)",
+     "finding": "Infilling 4 bars between 6 fixed past and 6 fixed future bars (POP909): structure-agnostic models score MOS structureness 3.12 (VLI) and 2.75 (Hsu and Chang) vs 3.40 structure-aware and 3.62 real; overall 2.97 and 2.64 vs 3.42 and 3.66 (Table 3; 91 listeners, 12 professionals).",
+     "entailment": "contrary: Holding context fixed guarantees the rest is unchanged but not that the regenerated span fits the piece's form; locality is not coherence.",
+     "bearing": "Holding context fixed guarantees the rest is unchanged but not that the regenerated span fits the piece's form; locality is not coherence.",
+     "context": "Symbolic music; melody infilling with fixed context.",
+     "limitations": "Listener ratings are the source's human-subject evidence, not MidiGenesis evidence; monophonic pop melodies; structure labels supplied by the user.",
+     "directness": "direct",
+     "counterevidence": "n/a (this entry is itself contrary evidence)",
+     "cache_sha256": "4442f25c976e7a742aedc2b657213eb25ce975519a9a9a2913460e3776fd0bf5",
+     "cache_file": "2210.02829.pdf",
+     "source_url": "https://arxiv.org/pdf/2210.02829",
+     "target_reason": "C01-R4 (displaced, C07)",
+     "verdict_proposed": "contrary",
+     "revision": 3,
+     "scout": "redteam",
+     "merged_from": "redteam-RP-138",
+     "verified": {
+      "identity": "OpenAlex W4303647705 (DOI 10.48550/arxiv.2210.02829): title, authors, year match",
+      "hash_match": true,
+      "locator_read": "located text read in docs/pdf/2210.02829.pdf (pdftotext); red-team numbers confirmed",
+      "date": "2026-12-03",
+      "by": "RP-041"
+     },
+     "change": "2026-12-03 RP-041: merged from red team RP-138 after independent verification; needs lead re-review",
+     "music_domain": true
+    }
+   ],
+   "note": "Original reason implies an empirical effect; the literature only shows the mechanism (locality by construction). Preservation is measured outside the counted mechanism studies (arXiv 2609.34994, 98.3% of non-target bars kept after fine-tuning); none of the six counted studies measures preservation of unaffected material, so the reason is narrowed to the mechanism. Revision 2: reviewer judged R4 not to bear on constraint adherence; claim text now separates it; recommend moving R4 to an editing/locality claim.",
+   "argument_note": "DeepBach and MMM establish region-scoped regeneration with fixed context as a mechanism, and the Anticipatory Music Transformer, Music SketchNet, Composer's Assistant and MusIAC test it on symbolic music: infills that fit fixed past and future bars, that beat MMM on 16 of 18 objective comparisons, or that move closer to the original under per-track and per-bar controls (computed from the original, with no significance test). Together they entail that a selected span of a symbolic score can be regenerated while the rest is held fixed and conditions the result. Conceded: preservation holds by construction for region-scoped regeneration, and it has been measured for an LLM editing score text directly (arXiv 2609.34994: 8,886 of 9,043 non-target bars kept after fine-tuning, with the base model admissible in only 29.37% of states), and infills are rated below the originals (SketchNet; Composer's Assistant, whose listeners preferred real music and whose expert found the melodies directionless), so locality does not imply seamlessness.",
+   "former_id": "C01-R4",
+   "target_claim": "C07 (proposal; C07 files not edited)",
+   "because_test": "Fails for C01: leaving unselected material fixed does not make output satisfy the brief more often; it bears on edit safety and locality (C07).",
+   "proposed_wording": "Because region-scoped regeneration holds unselected material fixed by construction, edits leave the rest of the score unchanged; it does not guarantee that the regenerated span fits the piece's form (Tan et al. 2022), and an LLM editing score text directly preserves non-target bars only after fine-tuning (98.3%, arXiv 2609.34994). (Adapted from redteam-C01 R4 proposed_wording.)",
+   "redteam_response": [
+    {
+     "finding": "verdict drop: R4 does not bear on adherence",
+     "answer": "d",
+     "response": "Agreed after the because test; moved here and proposed for C07; replaced in C01 by \"a deterministic compiler realises explicit attributes by construction, learned realisers only partially\"."
+    },
+    {
+     "finding": "missed contrary: arXiv 2609.34994 (preservation measured)",
+     "answer": "c",
+     "response": "Verified and merged as contrary (revision 3)."
+    },
+    {
+     "finding": "missed contrary: Tan et al. 2022 (2210.02829)",
+     "answer": "c",
+     "response": "Verified and merged as contrary: locality is not coherence (structureness 2.75-3.12 vs 3.40)."
+    },
+    {
+     "finding": "cherry-picking: six capability links, zero contrary",
+     "answer": "c",
+     "response": "Conceded; two contrary entries now recorded."
+    },
+    {
+     "finding": "overstated: gap statement \"preservation unmeasured anywhere\"",
+     "answer": "b",
+     "response": "Corrected in gaps and argument_note: measured in 2609.34994 (8,886 of 9,043 non-target bars)."
+    },
+    {
+     "finding": "directness: DeepBach, AMT, MMM mechanism-only",
+     "answer": "b",
+     "response": "directness_scope records \"mechanism exists\" only."
+    },
+    {
+     "finding": "proposed wording for an edit-locality claim",
+     "answer": "b",
+     "response": "Adapted as proposed_wording for C07 (proposal only)."
+    }
+   ]
   }
  ],
- "counterargument": "The strongest alternative is that adherence gains come from domain training rather than from planning/compilation: fine-tuned end-to-end models (ChatMusician 99.6% parseable; Text2midi beating two-stage MuseCoco on tempo/key adherence) reach high validity and adherence without an intermediate plan. Also, comparisons in MuseCoco are against prompted GPT-4 on few prompts. MidiGenesis's own advantage (a deterministic compiler) has no direct published test. Format restrictions can also degrade LLM reasoning (Tam et al. 2024), so a typed plan may trade quality for validity.",
- "closest_work": [
-  {
-   "work_key": "arxiv:2306.00110",
-   "how_it_compares": "Same decomposition (brief -> explicit attributes -> notes) but the second stage is a trained transformer; MidiGenesis replaces it with deterministic engines and uses an LLM for the first stage."
-  },
-  {
-   "work_key": "arxiv:2404.18081",
-   "how_it_compares": "Training-free GPT-4 multi-agent composition writing ABC directly; reports generation success rates by model (Table on PDF p.7: GPT-4-Turbo 98.2%, GPT-3.5-Turbo 73.0%). Lacks a typed plan or compiler (not used as a support link here)."
-  },
-  {
-   "work_key": "arxiv:2606.22708",
-   "how_it_compares": "Libretto (Yichen Xu, 2026; identity checked via arXiv API, full text not read): LLM agent writes a bar-level symbolic grammar, measured on structural axes and revised. Closest published analogue; abstract-level only."
-  }
- ],
- "gaps": "No published study compares LLM-plan + deterministic compiler vs direct LLM notes on constraint adherence; R3 rests on LLM-nondeterminism evidence from non-music tasks; R4 has only mechanism evidence; ambiguity reduction is unmeasured. Dai et al. 2024 (Music & Science) and several 2025-2026 LLM-music papers (e.g., Music Atelier, IJCAI 2026) were found but not read. Revision 2: no study measures adherence for a typed music DSL written by a general LLM; Tam et al. 2024 shows a possible cost of strict formats in non-music tasks. Evidence round 2: R3 now has a mechanism-level direct link (Yuan et al., NeurIPS 2025) but still no music-domain study of LLM run-to-run variation; R4 gained a music-domain measured infilling link (Music SketchNet), yet preservation of unaffected material is still unmeasured anywhere.",
- "wording_log": [
-  "2026-12-03 lead: applied wording corrections from review-rereview-C01-C02-C03-C17.json",
-  "2026-12-03 evidence round 2 (ev2-a): links added with revision 3 (need independent re-review); argument_note added per reason; reason wording unchanged",
-  "2026-12-03 lead pass: C01-R3 argument_note narrowed (hosted APIs; Yuan et al. indirect, non-music) from review-round2-C01-C02-C03-C17.json"
- ]
+ "redteam_response": {
+  "source": "lit/redteam-C01.json (RP-138)",
+  "claim_verdict": "narrow - adopted (claim narrowed to LLMs without music training; improvement rests on one small preprint; compiler untested; trained alternatives conceded)",
+  "strongest_counterargument": "c - conceded (checking plus training raises adherence without a plan); what the plan adds stated only where evidenced",
+  "proposed_claim_wording": "b - adapted into revised_claim (adds plan-level checking and realisation by construction to keep four adherence-bearing reasons)",
+  "R1": "narrow - see reasons[0].redteam_response (9 findings)",
+  "R2": "narrow - see reasons[1].redteam_response (8 findings)",
+  "R3": "drop - d: replaced by plan-level checking; old reason in displaced_reasons (C20 proposal), 7 findings answered there",
+  "R4": "drop - d: replaced by realisation by construction; old reason in displaced_reasons (C07 proposal), 7 findings answered there"
+ }
 }
