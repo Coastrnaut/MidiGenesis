@@ -95,7 +95,8 @@ class LabBinDropTest(unittest.TestCase):
                                               "midigenesis_mcp --print-catalog"})
         for c in m["captures"].values():
             self.assertEqual(c["status"], "unavailable")
-            self.assertTrue(c["error"])
+            # never started: a non-PE ".exe" would raise a modal Windows dialog and hang
+            self.assertIn("not a Windows executable", c["error"])
         self.assertEqual((self.out / "LATEST.txt").read_text(encoding="utf-8").strip(), self.short)
         self.assertEqual([p.name for p in self.out.iterdir() if p.name.startswith(".")], [])
 
@@ -187,6 +188,8 @@ class HelperTest(unittest.TestCase):
             return subprocess.CompletedProcess(cmd, 0, f"out of {cmd[-1]}\n".encode(), b"")
 
         with tempfile.TemporaryDirectory() as d, mock.patch.object(lbd.subprocess, "run", side_effect=fake_run):
+            for n in ("midigenesis", "midigenesis_mcp"):  # MZ header: treated as a Windows executable
+                (Path(d) / f"{n}.exe").write_bytes(b"MZ fake image")
             res = lbd.capture(Path(d), None, "windeployqt", 5)
         self.assertEqual(res["midigenesis catalog"], {"status": "ok", "stdout": "out of catalog\n"})
         self.assertEqual(res["midigenesis strategies"]["status"], "unavailable")
