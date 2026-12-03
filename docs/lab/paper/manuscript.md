@@ -699,7 +699,8 @@ reproducible. Repetition on one machine is not replication, robustness or correc
 
 On the scored attributes, every constraint was met in both arms on all 24 briefs and 3 seeds. This is a
 **ceiling result** (deviation 6), and it is partly built into the design: the brief's metre is the preset's metre,
-and tempo and key reach the structured arm as flags, so the structured arm meets them by construction. In the
+and tempo and key reach the structured arm as flags, so the structured arm meets them by construction. Key was scored, as preregistered, from the project's declared key,
+not estimated from the notes (Section 7.1). In the
 structured arm the durations are the preset defaults (for example 77.8 s for a 180 s request), and duration was not
 scored there, as preregistered.
 
@@ -1027,7 +1028,10 @@ count. We therefore report them only as exploratory observations (Section 5.9).
   bands; MidiGenesis's bands are self-calibrated, so they show consistency with the engine's output, not with human
   practice. <!-- node: C15, C13 (open) -->
 - **Brief adherence was scored on stated attributes only** (tempo, key, metre, duration). Sections, requested chords
-  and structure were in scope but were not scored in X2.
+  and structure were in scope but were not scored in X2. The key was the project's declared key, not a key realised in
+  the notes. The product's own key estimate is not a clean note-only alternative: it multiplies the weight of the
+  chord map's final root by 1.25, and per section it uses the song's final chord (`estimateKey`,
+  `src/analysis/analysis.cpp:225`; `src/analysis/structure_adherence.cpp:167-176`).
 
 ### 7.2 Internal validity
 
