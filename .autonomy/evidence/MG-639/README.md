@@ -72,7 +72,9 @@ This is the cleanest pair (same source, similar load, minutes apart): parallel c
 - After full: 1154/1155 passed; `docs.check` failed with three DRIFT lines for `samples/morning_canon.mgl` (the CLI
   now prints the MG-637 `mgl.compile.no_effect` warning, so `warnings=0` in the docs is stale). That drift comes
   from main (MG-637) and main fixed the sample in its next commits, which are merged into this branch afterwards;
-  see the slot re-run logs `slot-ctest-*.log`.
+  the slot re-run after that merge passed: `slot-ctest-release-build-governance-docs.log` 118/118
+  (`^(build|governance|docs)\.`, incl. `docs.check`) and `slot-ctest-core-release.log` 539/539. Slot Release and
+  core Release builds: exit 0, no compiler warnings (/W4 /WX).
 
 ## Earlier reference run
 

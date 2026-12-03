@@ -1,0 +1,4 @@
+release=0 
+core=0 
+ctest_release=0 
+ctest_core=0 
