@@ -70,3 +70,12 @@ MVP = US1 (removes the contradiction). US2 confirms the reviewed note; US3 only 
 - [X] T021 Answer the base-rate comment (11 opposes / 27 supports / 32 mixed of 163): log identity checks and screening rows, per redteam-C07 R3 base_rate_comment (missing)
 - [X] T022 Apply verdict narrow: R3 revised_text becomes the red team's proposed wording (workspace-enforced at commit, grain sets refusals, persistent user-set locks unevaluated in music software); old text logged; argument_note rewritten from counted links, per redteam-C07 R3 verdict/proposed_wording (contradicts)
 - [X] T023 Write C07-R3 `redteam_response` covering every R3 audit item, verdict and must_answer; validate C07.json parses, per brief (missing)
+
+## Phase 10: Convergence
+
+- [X] T024 Accept the round-4 decision on MOODS for C07-R3: keep directness "direct" (music domain) but record it as partial for R3; correct its finding (symbol types and actions per lectern, set by the archivist per instrument and role; some changes routed to an operator; musicians may edit other lecterns, p.232) and entailment; replace `redteam_rebuttal` with the decision; update the R3 note and the MOODS redteam_response items, per review-round4-C07 links[6] and redteam_response_audit.issues[0] (contradicts)
+- [X] T025 Set the C07-R3 SeraEdit link `directness` back to "direct" (partial lives in the review verdict and directness_scope), per review-round4-C07 links[7] (contradicts)
+- [X] T026 Read src/orchestration/context_compression.cpp, role_context.cpp and region_instructions.cpp and fix C07-R3 revised_text and responses: locks are stated to the model and enforced at commit "whether or not the model honours them"; lock units are section, track, bar region, note, chord (no song lock), per review-round4-C07 code_citation_audit.errors (contradicts)
+- [X] T027 Replace the MOODS sentence in the C07-R3 argument_note with the reviewer's wording (MOODS as context; no counted music study tests locks), per review-round4-C07 argument_notes[2] (contradicts)
+- [X] T028 Rewrite C07-R3 `no_direct_search` to cover the whole reason (no counted music link), per review-round4-C07 no_direct_search_review[1] (contradicts)
+- [X] T029 Set review_status "reviewed (review-round4-C07)" on the reviewed R3 entries and add `answer_type` to every C07-R3 redteam_response item, per review-round4-C07 record_fixes[4] and the brief legend (missing)

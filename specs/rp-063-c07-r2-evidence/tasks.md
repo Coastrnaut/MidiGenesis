@@ -69,3 +69,9 @@ MVP = US2 (the logged closure is the only new evidence). US1 and US3 are consist
 - [X] T023 Answer must_answer: state that no paper experiment crash-tests the commit and save path; developer conformance tests exist (tests/fault/*, tests/fault_storage.cmake, MG-563..MG-565) but are not counted as evidence; cite Pillai, Rebello and Ramos as why the condition cannot be assumed, per redteam-C07 R2 must_answer (missing)
 - [X] T024 Answer the base-rate comment (22 opposing bug studies vs 0 in C07-R2 contrary): log identity queries in search-log-C07.jsonl and screening rows, per redteam-C07 R2 base_rate_comment (missing)
 - [X] T025 Write C07-R2 `redteam_response` covering every R2 audit item, verdict, must_answer and the R4-merge; validate C07.json parses, per brief (missing)
+
+## Phase 9: Convergence
+
+- [X] T026 Add `source_url` and `cache_file` to the C07-R2 Kung-Robinson link (https://www.eecs.harvard.edu/~htk/publication/1981-tods-kung-robinson.pdf; docs/pdf/kung1981.pdf) and Bernstein et al. Ch.6 link (https://www.microsoft.com/en-us/research/wp-content/uploads/2016/05/chapter6.pdf; docs/pdf/bhg1987-chapter6.pdf), verifying each URL's download sha256 against the cached copy, per review-round4-C07 links[2-3] PROVENANCE GATE (missing)
+- [X] T027 Replace "storage studies replicated from 2014 to 2024" with "reported repeatedly from 2014 to 2024" in the C07-R2 argument_note, per review-round4-C07 argument_notes[1] (contradicts)
+- [X] T028 Set review_status "reviewed (review-round4-C07)" on the reviewed C07-R2 entries (Kung-Robinson, Bernstein, SeraEdit; Pillai, Rebello, Ramos, Madan-Tiwari, Hapuarachchi contrary) and add `answer_type` to every C07-R2 redteam_response item, per review-round4-C07 record_fixes[4] and the brief legend (missing)

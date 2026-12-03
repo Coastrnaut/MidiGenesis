@@ -1,7 +1,7 @@
 {
  "claim": "C07",
  "claim_text": "Revision-aware edit contracts can preserve accepted composition state under conflicting proposals.",
- "revised_claim": "Workspace-enforced edit contracts (a base-revision check, all-or-nothing commit, commit-time lock checks and typed region-scoped edits) can keep accepted composition state unchanged: they refuse proposals prepared before an intervening commit or touching locked units, a refused proposal leaves the committed song unchanged, and an accepted scoped edit leaves material outside its target in place. This holds only at the granularity checked. The shipped stale check compares the whole branch head, so it also refuses valid disjoint proposals (rate unmeasured); semantic interference can pass when draft branches are merged item by item; crash-time atomicity, persistent user-set locks and scope checks for unlocked material are not established; and protection costs completion (34 of 110 tasks wrongly refused in the closest music system). The mechanisms come by analogy from transaction, recovery and groupware research; direct music evidence is narrow: one single-author development study (SeraEdit; constructed faults, 20 synthetic scores, one model alias), an LLM ABC-editing study (preservation measured offline) and a 2002 cooperative score editor (MOODS).",
+ "revised_claim": "Workspace-enforced edit contracts (a base-revision check, all-or-nothing commit, commit-time lock checks and typed region-scoped edits) can keep accepted composition state unchanged: they refuse proposals prepared before an intervening commit or touching locked units, a refused proposal leaves the committed song unchanged, and an accepted scoped edit leaves material outside its target in place. This holds only at the granularity checked. The shipped stale check compares the whole branch head, so it also refuses valid disjoint proposals (rate unmeasured); semantic interference can pass when draft branches are merged item by item; crash-time atomicity, persistent user-set locks and scope checks for unlocked material are not established; and protection costs completion (34 of 110 tasks wrongly refused in the closest music system). The mechanisms come by analogy from transaction, recovery and groupware research; direct music evidence is narrow: one single-author development study (SeraEdit; constructed faults, 20 synthetic scores, one model alias), and an LLM ABC-editing study (preservation measured offline); and, as context only, a 2002 cooperative score editor with role-based edit permissions (MOODS).",
  "reasons": [
   {
    "id": "C07-R1",
@@ -103,7 +103,8 @@
      "source_url": "https://zenodo.org/records/23117392 (CC BY 4.0 article; code MIT)",
      "revision": 3,
      "change": "evidence round 2 (RP-062..RP-073, RP-086..RP-089 worker ev2-d, 2026-12-03): new link, needs independent re-review",
-     "directness_scope": "direct only in that the stale check fires on 20 constructed fingerprint mismatches; no real intervening commit was observed in any music system (redteam RP-144)"
+     "directness_scope": "direct only in that the stale check fires on 20 constructed fingerprint mismatches; no real intervening commit was observed in any music system (redteam RP-144)",
+     "review_status": "reviewed (review-round4-C07)"
     },
     {
      "work_key": "doi:10.1145/568513.568515",
@@ -241,7 +242,7 @@
      "verification": "2026-12-03 RP-062 reconcile: DataCite identity (title, Pinckard, 2026); sha256 recomputed equal to red-team record; Abstract, Sec 5.2 Table 3 and Sec 5.3 read (pdftotext)",
      "merged_from": "redteam-RP-144",
      "revision": 3,
-     "review_status": "awaiting re-review",
+     "review_status": "reviewed (review-round4-C07)",
      "music_domain": false,
      "target_reason": "C07-R1"
     },
@@ -267,7 +268,7 @@
      "verification": "2026-12-03 RP-062 reconcile: DataCite identity (title, four authors, 2023); sha256 recomputed equal; Sec 5.1 read (33 units with interference out of 99)",
      "merged_from": "redteam-RP-144",
      "revision": 3,
-     "review_status": "awaiting re-review",
+     "review_status": "reviewed (review-round4-C07)",
      "music_domain": false,
      "target_reason": "C07-R1"
     },
@@ -293,73 +294,85 @@
      "verification": "2026-12-03 RP-062 reconcile: Crossref identity (title, Yabandeh and Gomez Ferro, EuroSys 2012); sha256 recomputed equal; Sec 1 and Sec 2 read",
      "merged_from": "redteam-RP-144",
      "revision": 3,
-     "review_status": "awaiting re-review",
+     "review_status": "reviewed (review-round4-C07)",
      "music_domain": false,
      "target_reason": "C07-R1"
     }
    ],
-   "note": "Original wording implies revision checks detect all stale edits; literature supports detection of write-write/read-write conflicts at the checked granularity only. 2026-12-03 (RP-062): SeraEdit's 20 stale cases are constructed fingerprint mismatches, not real intervening commits; MOODS is partial for R1 (it serialises live edits and filters commands at version derivation) and is not counted. 2026-12-03 (RP-062 reconcile, red team RP-144): narrowed to the checked unit; the shipped stale check compares the whole branch-head token (src/workspace/service.cpp), read from code, not measured.",
+   "note": "Original wording implies revision checks detect all stale edits; literature supports detection of write-write/read-write conflicts at the checked granularity only. 2026-12-03 (RP-062): SeraEdit's 20 stale cases are constructed fingerprint mismatches, not real intervening commits; MOODS is partial for R1 (it serialises live edits and filters commands at version derivation) and is not counted. 2026-12-03 (RP-062 reconcile, red team RP-144): narrowed to the checked unit; the shipped stale check compares the whole branch-head token (src/workspace/service.cpp), read from code, not measured. 2026-12-03 (review-round4-C07): the approval path also carries the proposal's base token (src/workspace/document_bridge.cpp approve), so approving an agent proposal after the branch moved is refused; MOODS stays partial for R1.",
    "argument_note": "Kung and Robinson, and Berenson et al. establish that commit-time validation against the state a transaction read detects writes invalidated by intervening commits, but Berenson et al. also show that a write-write check admits write skew, so detection is only as fine as what is compared; Gray adds version-based addressing. SeraEdit shows the check firing in an LLM music editor (20/20), but on constructed fingerprint mismatches, and X4's 80/80 stale refusals are whole older scores, so no music system has been observed detecting real concurrent staleness. Coarse checks catch more and refuse more: whole-file validation refused Pinckard's semantic counterexample that finer read-set checks admitted, but added 30 refusals of 144 disjoint second writes, and write-write checks also abort serializable histories (Gomez Ferro and Yabandeh); the MidiGenesis whole-branch-head check sits at that coarse end. Conceded: its false-refusal rate on disjoint proposals is unmeasured, semantic interference without a textual conflict (33 of 99 curated units, de Jesus et al.) can pass its item-level draft-branch merge, and SeraEdit's pipeline wrongly refused 34/110 tasks.",
    "redteam_response": [
     {
      "finding": "missed_contrary: Pinckard 2026 (Sec 5.2 Table 3, Sec 5.3)",
      "response": "Verified (DataCite, sha256, Table 3 and Sec 5.3 read) and merged as contrary. Correction: 78 of the 108 coarse refusals also occur under exact matching, so coarse grain added 30 of 144 refusals, not 108; and file validation refused the semantic counterexample, which favours the coarse check MidiGenesis ships.",
-     "action": "merged contrary (revision 3, awaiting re-review); argument_note and revised_text cite the excess refusals and the coarse-end position"
+     "action": "merged contrary (revision 3, awaiting re-review); argument_note and revised_text cite the excess refusals and the coarse-end position",
+     "answer_type": "c"
     },
     {
      "finding": "missed_contrary: de Jesus et al. 2023 (33/99 semantic interference without textual conflict)",
      "response": "Verified and merged. It bites on the item-level draft-branch merge (merge_conflicts.cpp), not on the commit-time head check; 33/99 is a curated sample, not a rate.",
-     "action": "merged contrary; conceded in revised_text and argument_note"
+     "action": "merged contrary; conceded in revised_text and argument_note",
+     "answer_type": "c"
     },
     {
      "finding": "missed_contrary: Gomez Ferro and Yabandeh 2012 (write-write checks insufficient and over-restrictive)",
      "response": "Verified (Crossref, sha256, Sec 1-2 read) and merged; both halves stated.",
-     "action": "merged contrary; argument_note states both halves"
+     "action": "merged contrary; argument_note states both halves",
+     "answer_type": "c"
     },
     {
      "finding": "missed_contrary: Tang et al. 2024 TODS (abstract only)",
      "response": "No open-access full text found; not merged under the full-text rule.",
-     "action": "logged as unverified lead in screening-C07.csv"
+     "action": "logged as unverified lead in screening-C07.csv",
+     "answer_type": "c"
     },
     {
      "finding": "cherry_picking: Berenson linked for lost-update prevention without its write-skew limit in the node Warrant",
      "response": "Accepted.",
-     "action": "argument_note and node Warrant now state the write-skew limit; redteam_fix on the Berenson link"
+     "action": "argument_note and node Warrant now state the write-skew limit; redteam_fix on the Berenson link",
+     "answer_type": "c"
     },
     {
      "finding": "overstated_links: SeraEdit's 20 stale cases are constructed fingerprint mismatches",
      "response": "Accepted; already in the note, now also on the link.",
-     "action": "directness_scope on the SeraEdit link: direct only for the check firing on constructed cases"
+     "action": "directness_scope on the SeraEdit link: direct only for the check firing on constructed cases",
+     "answer_type": "b"
     },
     {
      "finding": "overstated_links: X4 80/80 stale refusals are whole older scores at whole-workspace grain",
      "response": "Conceded: X4 shows the check fires, not track- or note-grain detection.",
-     "action": "stated in argument_note and node Experiments"
+     "action": "stated in argument_note and node Experiments",
+     "answer_type": "c"
     },
     {
      "finding": "directness_disputes: SeraEdit not direct for real concurrent staleness; MOODS partial",
      "response": "Agreed; SeraEdit stays the single direct link with a narrowed scope, MOODS stays partial.",
-     "action": "directness_scope added; direct count unchanged at 1"
+     "action": "directness_scope added; direct count unchanged at 1",
+     "answer_type": "b"
     },
     {
      "finding": "base_rate_comment: contrary set is older analogy and misses 2023-2026 studies",
      "response": "Accepted; the three verified 2012-2026 works are merged; the red team's 205-hit screening is acknowledged and its corpus identities re-checked via Crossref/DataCite (OpenAlex budget exhausted).",
-     "action": "search-log and screening rows added (RP-062 reconcile)"
+     "action": "search-log and screening rows added (RP-062 reconcile)",
+     "answer_type": "c"
     },
     {
      "finding": "verdict narrow and proposed_wording",
      "response": "Adopted, adapted to the code fact that the shipped check compares the whole branch head (so a part against a changed harmony on the same branch is refused) and that the merge path is item-level.",
-     "action": "revised_text replaced; old text logged in wording_log"
+     "action": "revised_text replaced; old text logged in wording_log",
+     "answer_type": "b"
     },
     {
      "finding": "must_answer: proposal with current own track but changed harmony; false-refusal rate of the whole-workspace check",
      "response": "From the code (service.cpp, ws.service.stale): any intervening commit on the branch refuses the proposal, so this case is refused, as are all disjoint ones; on a draft-branch merge it can pass. The false-refusal rate is unmeasured (X4 controls ran before any contention). Read from code, not measured.",
-     "action": "conceded as unmeasured in revised_text, argument_note, gaps and node"
+     "action": "conceded as unmeasured in revised_text, argument_note, gaps and node",
+     "answer_type": "a"
     },
     {
      "finding": "claim strongest_counterargument (revision checks see only the unit checked; coarse check over-refuses)",
      "response": "Half rebutted, half conceded: the shipped check is not unit-level, so same-branch cross-unit staleness is refused; the price is the coarse over-refusal, which is conceded and unmeasured.",
-     "action": "node Counterargument field"
+     "action": "node Counterargument field",
+     "answer_type": "a"
     }
    ]
   },
@@ -468,7 +481,8 @@
      "source_url": "https://zenodo.org/records/23117392 (CC BY 4.0 article; code MIT)",
      "revision": 3,
      "change": "evidence round 2 (RP-062..RP-073, RP-086..RP-089 worker ev2-d, 2026-12-03): new link, needs independent re-review",
-     "directness_scope": "direct only for in-memory rollback of a failed check (apply to a clone, commit after checks); atomic commit on storage under crash or I/O failure is untested"
+     "directness_scope": "direct only for in-memory rollback of a failed check (apply to a clone, commit after checks); atomic commit on storage under crash or I/O failure is untested",
+     "review_status": "reviewed (review-round4-C07)"
     },
     {
      "work_key": "isbn:0-201-10715-5",
@@ -493,7 +507,10 @@
      "change": "2026-12-03 RP-063 reconcile: R4 conceded as a corollary of R2 (red team RP-144); link moved with its deferred-update finding",
      "revision": 3,
      "merged_from": "C07-R4 (RP-144 merge)",
-     "review_status": "awaiting re-review"
+     "review_status": "reviewed (review-round4-C07)",
+     "source_url": "https://www.microsoft.com/en-us/research/wp-content/uploads/2016/05/chapter6.pdf",
+     "cache_file": "docs/pdf/bhg1987-chapter6.pdf",
+     "provenance_check": "2026-12-03 RP-063: chapter 6 PDF linked from the author's book page downloaded; sha256 b08a2aa3... equals docs/pdf/bhg1987-chapter6.pdf and cache_sha256"
     },
     {
      "work_key": "doi:10.1145/319566.319567",
@@ -518,7 +535,10 @@
      "revision": 3,
      "change": "2026-12-03 RP-063 reconcile: R4 conceded as a corollary of R2 (red team RP-144); link moved with its deferred-update finding",
      "merged_from": "C07-R4 (RP-144 merge)",
-     "review_status": "awaiting re-review"
+     "review_status": "reviewed (review-round4-C07)",
+     "source_url": "https://www.eecs.harvard.edu/~htk/publication/1981-tods-kung-robinson.pdf",
+     "cache_file": "docs/pdf/kung1981.pdf",
+     "provenance_check": "2026-12-03 RP-063: source_url downloaded; sha256 5bd2f2e7... equals docs/pdf/kung1981.pdf and cache_sha256"
     }
    ],
    "contrary": [
@@ -546,7 +566,7 @@
      "bearing": "Opposes: correct implementation of atomic update protocols is not the norm on real storage stacks, so crash-time atomicity of the MidiGenesis SQLite-backed save path cannot be assumed; the mitigating half (cross-call atomicity bugs mostly minor) is kept.",
      "revision": 3,
      "change": "2026-12-03 RP-063 reconcile (red team RP-144 cherry_picking): moved from links; headline result stated with the mitigating half",
-     "review_status": "awaiting re-review",
+     "review_status": "reviewed (review-round4-C07)",
      "cache_sha256": "4f802c5aa5f5d6f367d0fc14a6314cf26972065bfaf4bfd3d45867b1606da47e",
      "verification": "sha256 of docs/pdf/pillai2014.pdf recomputed equal; Abstract and Sec 4 '60 vulnerabilities' read"
     },
@@ -570,7 +590,7 @@
      "verification": "2026-12-03 RP-063 reconcile: Crossref identity (TOS 2021, five authors); sha256 recomputed equal; Abstract and Sec 1 read",
      "merged_from": "redteam-RP-144",
      "revision": 3,
-     "review_status": "awaiting re-review",
+     "review_status": "reviewed (review-round4-C07)",
      "music_domain": false,
      "target_reason": "C07-R2",
      "directness": "indirect"
@@ -588,14 +608,14 @@
      "method": "LazyFS injects lost and torn writes; campaign on PostgreSQL, etcd, ZooKeeper, Redis, LevelDB, PebblesDB and Lightning Network.",
      "finding": "Reproduced known durability bugs and found eight new bugs causing data loss, corruption or unavailability in mature systems.",
      "quote": "LazyFS is used to find eight new bugs, which lead to data loss",
-     "bearing": "Opposes: the crash-consistency bug pattern replicates a decade after Pillai et al., so atomic commit on storage is an implementation property that has to be tested, not assumed.",
+     "bearing": "Opposes: crash-consistency bugs are still reported a decade after Pillai et al. (a separate study, not a replication)., so atomic commit on storage is an implementation property that has to be tested, not assumed.",
      "limitations": "Storage-level faults; does not test edit-contract logic; SQLite not in the campaign.",
      "cache_sha256": "8852da1b1d3340886210d765220416c61bf965a08c3dc26766754ac38dc44568",
      "cache_file": "docs/pdf/lazyfs2024-vldb.pdf",
      "verification": "2026-12-03 RP-063 reconcile: Crossref identity (PVLDB 2024, seven authors); sha256 recomputed equal; Abstract read",
      "merged_from": "redteam-RP-144",
      "revision": 3,
-     "review_status": "awaiting re-review",
+     "review_status": "reviewed (review-round4-C07)",
      "music_domain": false,
      "target_reason": "C07-R2",
      "directness": "indirect"
@@ -620,7 +640,7 @@
      "verification": "2026-12-03 RP-063 reconcile: DataCite identity (title, Madan; Tiwari on the title page); sha256 recomputed equal; Abstract and results paragraph read",
      "merged_from": "redteam-RP-144",
      "revision": 3,
-     "review_status": "awaiting re-review",
+     "review_status": "reviewed (review-round4-C07)",
      "music_domain": false,
      "target_reason": "C07-R2",
      "directness": "indirect"
@@ -646,14 +666,14 @@
      "verification": "2026-12-03 RP-063 reconcile: DataCite identity (title, Hapuarachchi, 2026); sha256 recomputed equal; Abstract and Fig. 1 read",
      "merged_from": "redteam-RP-144",
      "revision": 3,
-     "review_status": "awaiting re-review",
+     "review_status": "reviewed (review-round4-C07)",
      "music_domain": false,
      "target_reason": "C07-R2",
      "directness": "indirect"
     }
    ],
    "note": "Narrowed per review: Gray and Haerder/Reuter define atomicity (definitional, not empirical); Pillai et al. show that claimed atomic update protocols often fail on real file systems, so atomicity holds only if correctly implemented. 2026-12-03 (RP-063): Gray, Haerder and Reuter, and Pillai et al. also support C09, so they are not independent corroboration across C07 and C09; IteraSong stays partial for R2 (its 'state consistency' metric is undefined and no failure is injected mid-mutation). 2026-12-03 (RP-063 reconcile, red team RP-144): conceded to a design property; Pillai moved to contrary; former R4 merged in as a corollary with Bernstein et al. and Kung-Robinson; R4 slot replaced by an edit-locality reason (RP-065).",
-   "argument_note": "Gray and Haerder and Reuter define atomic commit and the undo and redo that enforce it, and Kung and Robinson and Bernstein et al. (intentions lists, shadow versions) show that deferring writes until commit leaves committed state intact when a transaction is refused; these are definitional and design sources, not field evidence. SeraEdit observes the property in a music editor in memory: patches apply to a clone and all 183 rejections returned the original fingerprint. Against it, storage studies replicated from 2014 to 2024 find update protocols broken in mature systems: 60 crash vulnerabilities in 11 applications (Pillai et al.), no application handling fsync failure sufficiently, SQLite included (Rebello et al.), and eight new data-loss bugs (Ramos et al.), while agent rollback after effects recovered once in 15 reports (Hapuarachchi). Conceded: crash-time atomicity is not claimed because no paper experiment kills or faults the commit path (developer conformance tests exist but are not counted), and preservation covers only state inside the workspace refused before commit.",
+   "argument_note": "Gray and Haerder and Reuter define atomic commit and the undo and redo that enforce it, and Kung and Robinson and Bernstein et al. (intentions lists, shadow versions) show that deferring writes until commit leaves committed state intact when a transaction is refused; these are definitional and design sources, not field evidence. SeraEdit observes the property in a music editor in memory: patches apply to a clone and all 183 rejections returned the original fingerprint. Against it, storage studies reported repeatedly from 2014 to 2024 find update protocols broken in mature systems: 60 crash vulnerabilities in 11 applications (Pillai et al.), no application handling fsync failure sufficiently, SQLite included (Rebello et al.), and eight new data-loss bugs (Ramos et al.), while agent rollback after effects recovered once in 15 reports (Hapuarachchi). Conceded: crash-time atomicity is not claimed because no paper experiment kills or faults the commit path (developer conformance tests exist but are not counted), and preservation covers only state inside the workspace refused before commit.",
    "no_direct_search": "Crash-time sub-question only (R2 keeps its direct in-memory link, SeraEdit): 6 queries over OpenAlex, Crossref and web search on 2026-12-03 (search-log-C07.jsonl, notes C07-R2 RP-063) found no study of partial-change avoidance under crashes in music or LLM music software; only forum bug reports and general file-system work.",
    "moved_links": [
     {
@@ -668,69 +688,81 @@
     {
      "finding": "missed_contrary: Rebello et al. 2020",
      "response": "Verified (Crossref, sha256, Abstract/Sec 1) and merged; SQLite, which backs the MidiGenesis song file, is among the failing applications.",
-     "action": "merged contrary (revision 3, awaiting re-review)"
+     "action": "merged contrary (revision 3, awaiting re-review)",
+     "answer_type": "c"
     },
     {
      "finding": "missed_contrary: Ramos et al. 2024",
      "response": "Verified and merged; shows the bug pattern replicates in 2024.",
-     "action": "merged contrary"
+     "action": "merged contrary",
+     "answer_type": "c"
     },
     {
      "finding": "missed_contrary: Madan and Tiwari 2026",
      "response": "Verified and merged as mixed: it supports save-before-send and no auto-resend, but nothing in C07's evidence tests it.",
-     "action": "merged contrary (mixed)"
+     "action": "merged contrary (mixed)",
+     "answer_type": "c"
     },
     {
      "finding": "missed_contrary: CrashMonkey/ACE (TOS 2019)",
      "response": "PDF behind a bot check; not bypassed and not merged.",
-     "action": "screening row as unverified lead"
+     "action": "screening row as unverified lead",
+     "answer_type": "c"
     },
     {
      "finding": "cherry_picking: Pillai used as support while its headline result opposes",
      "response": "Accepted.",
-     "action": "Pillai moved from links to contrary with the headline (60 vulnerabilities) and the mitigating half stated together"
+     "action": "Pillai moved from links to contrary with the headline (60 vulnerabilities) and the mitigating half stated together",
+     "answer_type": "c"
     },
     {
      "finding": "overstated_links: Gray 1981 and Haerder-Reuter are definitional",
      "response": "Accepted; the reason is now worded as a design property, for which definitional sources are the appropriate support.",
-     "action": "directness_scope 'definitional' on both links"
+     "action": "directness_scope 'definitional' on both links",
+     "answer_type": "b"
     },
     {
      "finding": "overstated_links: IteraSong state consistency undefined",
      "response": "Accepted; it stays partial and is not cited in the argument note.",
-     "action": "directness_scope partial"
+     "action": "directness_scope partial",
+     "answer_type": "b"
     },
     {
      "finding": "directness_disputes: SeraEdit direct only in memory",
      "response": "Accepted.",
-     "action": "directness_scope: in-memory rollback of a failed check only"
+     "action": "directness_scope: in-memory rollback of a failed check only",
+     "answer_type": "b"
     },
     {
      "finding": "base_rate_comment: 22 opposing bug studies vs no bug study in R2 contrary",
      "response": "Accepted; four verified opposing works now listed (Pillai, Rebello, Ramos, Hapuarachchi) plus Madan and Tiwari as mixed.",
-     "action": "contrary set rebalanced; search log and screening updated"
+     "action": "contrary set rebalanced; search log and screening updated",
+     "answer_type": "c"
     },
     {
      "finding": "verdict concede and proposed_wording",
      "response": "Adopted with the R4 corollary folded in and the SQLite save path named.",
-     "action": "revised_text replaced; old text logged in wording_log"
+     "action": "revised_text replaced; old text logged in wording_log",
+     "answer_type": "c"
     },
     {
      "finding": "must_answer: crash/fault test or state untested",
      "response": "No paper experiment crash-tests the commit or save path, so crash-time atomicity is not claimed. Developer conformance tests exist (tests/fault/test_crash_during_manual_edit.cpp and related, tests/fault_storage.cmake MG-563..MG-565: SQLite fault matrix, corruption, edit race), but they are pass/fail regression tests, not reported or counted as evidence here.",
-     "action": "stated in revised_text, argument_note, gaps and node; proposal for a preregistered crash experiment left to the lead"
+     "action": "stated in revised_text, argument_note, gaps and node; proposal for a preregistered crash experiment left to the lead",
+     "answer_type": "c"
     },
     {
      "finding": "R4 verdict concede: merge into R2",
      "response": "Done: the refusal-preserves-state corollary is now part of R2 with its deferred-update sources; Hapuarachchi bounds it to state inside the store refused before commit.",
-     "action": "Bernstein et al. Ch.6 and Kung-Robinson moved to R2 links (merged_from 'C07-R4 (RP-144 merge)'); Hapuarachchi merged as contrary"
+     "action": "Bernstein et al. Ch.6 and Kung-Robinson moved to R2 links (merged_from 'C07-R4 (RP-144 merge)'); Hapuarachchi merged as contrary",
+     "answer_type": "d"
     }
    ]
   },
   {
    "id": "C07-R3",
    "text": "Because track locks constrain edits.",
-   "revised_text": "Because locks enforced by the workspace at commit time (not stated to the model) refuse any proposal that touches a locked unit, locked material stays as accepted; the grain of the lock (song, section, track, note or chord) sets how many valid proposals are also refused, that false-refusal rate is unmeasured, and persistent user-set locks have not been evaluated in music software.",
+   "revised_text": "Because locks enforced by the workspace at commit time, whether or not the model honours them, refuse any proposal that touches a locked unit, locked material stays as accepted; the grain of the lock (section, track, bar region, note or chord) sets how many valid proposals are also refused, that false-refusal rate is unmeasured, and user-set locks have not been evaluated in music software.",
    "status": "narrowed (red team RP-144)",
    "links": [
     {
@@ -813,8 +845,8 @@
      "version": "published",
      "access": "full_text",
      "locator": "Sec 3.3 pp. 208-209 (locked sections, granularity; 'lockable section' in music); Sec 4 pp. 221-222 (permission profiles per lectern, part and symbol family); Sec 6 p. 232 (profiles in rehearsal assessment)",
-     "finding": "Each lectern is bound to one part and a permission table that limits which symbols and actions its musician may edit, so other parts stay out of reach. The authors note that music has many candidate lockable units (part, voice, measure, chord) and chose symbol-level control; in rehearsals, profiles restricting musicians to annotations were judged satisfactory.",
-     "entailment": "A music-score editor protects units such as a part from other actors through per-unit access control, and its authors treat the choice of unit as the protection-versus-editing tradeoff the reason describes.",
+     "finding": "MOODS enforces editing permission profiles per lectern: each profile defines the symbol types and actions a lectern may perform (for example only fingering, bowing or annotations), configured in advance by the archivist per instrument and role; group leaders get more editing power, and in some orchestras musicians may make changes on other lecterns where etiquette allows (p. 232). The authors found it hard to fix collaborative rules and lockable music units.",
+     "entailment": "Context only for R3: a score editor that enforces configured edit permissions per role and symbol type; it does not freeze specific accepted units, and nothing about locked material staying as accepted is measured (questionnaire assessment only).",
      "context": "MOODS, a synchronous cooperative music-score editor for orchestras (electronic lecterns per part, a central master score, command lists); validated in rehearsals with musicians of the Fiesole school and orchestras, demonstrated at La Scala",
      "limitations": "Multi-user human orchestra editing from 2002, not AI proposals; validation is questionnaire-based usability, with no measured conflict, loss or refusal rates; persistence/crash behaviour not studied; access control is per role and part, configured in advance, rather than user-set locks on tracks or notes",
      "directness": "direct",
@@ -824,8 +856,9 @@
      "source_url": "https://www.disit.org/sites/default/files/documents/p194-bellini.pdf (authors' lab copy of the published article)",
      "revision": 3,
      "change": "evidence round 2 (RP-062..RP-073, RP-086..RP-089 worker ev2-d, 2026-12-03): new link, needs independent re-review",
-     "directness_scope": "direct for policy locks: per-part permission profiles enforced by the score editor against other performers' edits, the same kind of person-set protection as MidiGenesis locks; role-based, not set per unit by the user, and false refusals not measured (p. 232 shows some orchestras needed more permissive profiles)",
-     "redteam_rebuttal": "2026-12-03 RP-064: red team asked partial; kept direct because MidiGenesis locks are policy (authorization) locks, not concurrency locks, and MOODS profiles constrain other actors' edits to protected parts in a music editor; the lead/re-review may overrule"
+     "directness_scope": "direct by the C07 domain rule (a score editor used in rehearsals) but partial for R3: role and symbol-type permissions set by the archivist, not person-set unit locks (review-round4-C07)",
+     "review_decision": "2026-12-03 review-round4-C07: the RP-064 rebuttal (MOODS profiles are the same kind of protection as MidiGenesis locks) is rejected and accepted here; MOODS is partial for R3 and not counted (verified: Sec 4 profiles set by the archivist per instrument and task; p.232 musicians may change other lecterns where etiquette allows)",
+     "review_status": "reviewed (review-round4-C07)"
     },
     {
      "work_key": "doi:10.1016/j.softx.2026.103158",
@@ -844,15 +877,15 @@
      "entailment": "On music scores, declared protection of units outside the edit target measurably prevented changes to those units, which is the protection half of the reason.",
      "context": "Language-guided MusicXML editing: LLM (one DeepSeek alias) or local rules propose JSON ScorePatch transactions over a canonical score; 120 development tasks on 20 synthetic CC0 scores; constructed-fault study (180 mutations + 20 controls)",
      "limitations": "Single-author software paper; author R1 manuscript (Markdown), not the version of record (ScienceDirect PDF not reachable lawfully, see novelty-matrix.md access log); development benchmark, constructed faults and one API alias, not held-out or real-model error rates; protected scopes are per-patch declarations, not persistent locks",
-     "directness": "partial",
+     "directness": "direct",
      "counterevidence": "Same table: 34/110 erroneous refusals for the protected pipeline, the edit-permission cost the reason concedes",
      "cache_sha256": "a06d02d8bc5e025156643f476ef470579d17ba2ffcc49ca5e125dfc3496d5c91",
      "cache_path": "out/paper-cache/zenodo-23117392/ms/paper/softwarex/revisions/2026-10_minor_r1/manuscript/seraedit_softwarex.md (inside manuscript snapshot zip sha256 1b5b1205...f391); detection table also in VALIDATOR_DETECTION_REPORT.md of the same deposit",
      "source_url": "https://zenodo.org/records/23117392 (CC BY 4.0 article; code MIT)",
      "revision": 3,
      "change": "evidence round 2 (RP-062..RP-073, RP-086..RP-089 worker ev2-d, 2026-12-03): new link, needs independent re-review",
-     "directness_worker_previous": "direct",
-     "directness_scope": "partial for R3: a per-patch declared protected scope, not a lock that constrains other actors over time; its locality measurement (0/73 leakage) now supports the new C07-R4 (red team RP-144)"
+     "directness_scope": "partial for R3: a per-patch declared protected scope, not a lock that constrains other actors over time; its locality measurement (0/73 leakage) now supports the new C07-R4 (red team RP-144)",
+     "review_status": "reviewed (review-round4-C07)"
     }
    ],
    "contrary": [
@@ -886,14 +919,14 @@
      "method": "ConstraintRot benchmark, deterministic tool-call grading, 1,323 episodes across seven model families, compaction of context holding standing constraints.",
      "finding": "Compaction raised constraint violation from 0% to 30% (up to 59%); violation was 0% when the constraint survived the summary and pinning it restored 0%.",
      "quote": "compaction raises violation from 0% to 30% (up to 59%)",
-     "bearing": "Opposes locks that live only in the model's context. Does not bear on MidiGenesis locks as shipped: the workspace refuses any change to locked material at commit (src/workspace/service.cpp: only the person may lock or unlock; locked material that stays locked must be unchanged) and MGL operations refuse locked tracks and sections (src/mgl/transaction.cpp replaceRegion), so a model that forgets a lock is refused, not obeyed. Read from code; X4 shows the refusal path fires (80/80).",
+     "bearing": "Opposes locks that are only instructions to the model. MidiGenesis also states locks to the model (src/orchestration/context_compression.cpp and role_context.cpp emit 'locked' flags; region_instructions.cpp lists locked notes and sections), but enforcement does not depend on it: the workspace refuses any change to locked material at commit (src/workspace/service.cpp: only the person may lock or unlock; locked material that stays locked must be unchanged) and MGL operations refuse locked tracks and sections (src/mgl/transaction.cpp replaceRegion), so a model that loses a lock from its context is refused. Read from code; X4 shows the refusal path fires (80/80).",
      "limitations": "Single-author preprint; in-context constraints, not enforced locks.",
      "cache_sha256": "bdefc230875e3df986f262eecf42c87e849e5b43b60eb5f24c2ecbfccdb905b6",
      "cache_file": "docs/pdf/2606.22528.pdf",
      "verification": "2026-12-03 RP-064 reconcile: DataCite identity (title, Chen, 2026); sha256 recomputed equal; Abstract read",
      "merged_from": "redteam-RP-144",
      "revision": 3,
-     "review_status": "awaiting re-review",
+     "review_status": "reviewed (review-round4-C07)",
      "music_domain": false,
      "target_reason": "C07-R3",
      "directness": "indirect"
@@ -920,7 +953,7 @@
      "verification": "2026-12-03 RP-062 reconcile: DataCite identity (title, Pinckard, 2026); sha256 recomputed equal to red-team record; Abstract, Sec 5.2 Table 3 and Sec 5.3 read (pdftotext)",
      "merged_from": "redteam-RP-144",
      "revision": 3,
-     "review_status": "awaiting re-review",
+     "review_status": "reviewed (review-round4-C07)",
      "music_domain": false,
      "target_reason": "C07-R3"
     },
@@ -943,64 +976,74 @@
      "verification": "2026-12-03 RP-064 reconcile: sha256 of docs/pdf/greenberg1994.pdf recomputed equal to the link record; 'Groupware and Locking' read (grain, waiting); identity as recorded on the existing link",
      "merged_from": "redteam-RP-144 (cherry_picking: interface-cost half)",
      "revision": 3,
-     "review_status": "awaiting re-review",
+     "review_status": "reviewed (review-round4-C07)",
      "music_domain": false,
      "target_reason": "C07-R3"
     }
    ],
-   "note": "Literature concerns concurrency locks; MidiGenesis track/note locks are authorization-style policy locks. The analogy is explicit, so the concurrency-lock links are indirect. Revision 3 (2026-12-03): Gray et al. 1976, Ellis and Gibbs, and Greenberg and Marwood are indirect (concurrency locks, analogy to policy locks); MOODS and SeraEdit are direct (unit protection in score editors, per role or per patch, not persistent user-set locks). 2026-12-03 (RP-064 reconcile, red team RP-144): narrowed to commit-enforced locks; SeraEdit relabelled partial for R3 (direct count 2 -> 1); MOODS kept direct with rebuttal.",
-   "argument_note": "Gray et al. formalise hierarchical lock units and modes, and Ellis and Gibbs and Greenberg and Marwood show that lock grain sets the trade between protection and concurrent editing, with coarse or blocking locks making groupware serial and unresponsive. MOODS shows person- or role-set protection of parts enforced by a score editor against other performers' edits, which is the kind of lock MidiGenesis uses; SeraEdit's per-patch protected scope (20/20 constructed edits refused) is partial, since it is not a lock against other actors. Locks held only in a model's context decay (Governance Decay: 0% to 30% violation after compaction), which is why the MidiGenesis workspace checks locks at commit rather than relying on the model; X4 shows the refusal path fires (80/80) but not its cost. Conceded: coarser units refuse more valid work (by analogy, 30 extra refusals of 144 in Pinckard), false refusals under MidiGenesis locks are untested, MOODS needed more permissive profiles for some orchestras (p. 232), and no music study evaluates persistent user-set locks (logged search, RP-064).",
-   "no_direct_search": "Persistent user-set lock sub-question only (R3 keeps MOODS and SeraEdit as direct per-role/per-patch protection): 4 OpenAlex queries on 2026-12-03 (search-log-C07.jsonl, notes C07-R3 RP-064) plus 2 reviewer queries found no study of persistent track or note locks constraining edits in music software; arXiv 2609.34994 was screened and excluded (learned preservation measured offline, no enforced lock or refusal).",
+   "note": "Literature concerns concurrency locks; MidiGenesis track/note locks are authorization-style policy locks. The analogy is explicit, so the concurrency-lock links are indirect. Revision 3 (2026-12-03): Gray et al. 1976, Ellis and Gibbs, and Greenberg and Marwood are indirect (concurrency locks, analogy to policy locks); MOODS and SeraEdit are direct (unit protection in score editors, per role or per patch, not persistent user-set locks). 2026-12-03 (RP-064 reconcile, red team RP-144): narrowed to commit-enforced locks; SeraEdit relabelled partial for R3 (direct count 2 -> 1); MOODS partial (review-round4-C07). 2026-12-03 (review-round4-C07): MOODS partial for R3 (direct count 0); lock units corrected (no song lock; bar-region locks exist); locks are stated to the model and enforced at commit regardless.",
+   "argument_note": "Gray et al. formalise hierarchical lock units and modes, and Ellis and Gibbs and Greenberg and Marwood show that lock grain sets the trade between protection and concurrent editing, with coarse or blocking locks making groupware serial and unresponsive; these are concurrency locks, so the support is by analogy. The only music editor found with enforced edit restrictions, MOODS (2002), used role and symbol-type permission profiles rather than unit locks, and its authors found music lock units hard to define; SeraEdit's per-patch protected scope (20/20 constructed edits refused) is partial, and no counted music study tests locks. Locks held only in a model's context decay (Governance Decay: 0% to 30% violation after compaction); MidiGenesis states locks to the model but enforces them at commit whether or not the model honours them, and X4 shows the refusal path fires (80/80) but not its cost. Conceded: coarser units refuse more valid work (by analogy, 30 extra refusals of 144 in Pinckard), false refusals under MidiGenesis locks are untested, and no music study evaluates user-set unit locks (logged search, RP-064).",
+   "no_direct_search": "Whole reason (no counted music link; MOODS role and symbol-type permission profiles and SeraEdit per-patch scopes are partial): 4 OpenAlex queries on 2026-12-03 (search-log-C07.jsonl, notes C07-R3 RP-064) plus 2 reviewer queries found no study of unit locks (track, note, section) constraining edits in music software; arXiv 2609.34994 screened and excluded (preservation measured offline, no enforced lock); red team RP-144 screened 163 R3 works without such a study.",
    "redteam_response": [
     {
      "finding": "missed_contrary: Governance Decay 2026",
-     "response": "Verified (DataCite, sha256, Abstract) and merged. Answered from the code: MidiGenesis locks are checked by the workspace at commit and by MGL operations, so a model that loses the lock from its context is refused, not obeyed.",
-     "action": "merged contrary; revised_text says 'enforced by the workspace at commit time (not stated to the model)'"
+     "response": "Verified and merged. Locks are stated to the model (context_compression.cpp, role_context.cpp) but enforced by the workspace at commit and by MGL operations whether or not the model honours them.",
+     "action": "merged contrary; revised_text says 'whether or not the model honours them'",
+     "answer_type": "c"
     },
     {
      "finding": "missed_contrary: Pinckard 2026 Table 3 (grain-dependent refusals)",
      "response": "Merged by analogy (validation grain, not locks); corrected to 30 extra refusals of 144 at coarse grain.",
-     "action": "merged contrary; grain cost conceded"
+     "action": "merged contrary; grain cost conceded",
+     "answer_type": "c"
     },
     {
      "finding": "missed_contrary: Tang et al. 2024",
      "response": "No open-access full text; not merged.",
-     "action": "screening row (unverified lead)"
+     "action": "screening row (unverified lead)",
+     "answer_type": "c"
     },
     {
      "finding": "cherry_picking: Greenberg and Marwood interface-cost finding under-weighted",
      "response": "Accepted; read 'Groupware and Locking' (cached copy, sha256 re-checked). Partly answered: MidiGenesis locks are policy flags with no lock wait; the grain cost stands.",
-     "action": "contrary entry added; argument_note states the cost"
+     "action": "contrary entry added; argument_note states the cost",
+     "answer_type": "c"
     },
     {
      "finding": "overstated_links: MOODS and SeraEdit labelled direct",
-     "response": "Split: SeraEdit accepted (per-patch scope, not a lock) and relabelled partial; MOODS kept direct because its permission profiles are policy locks on parts enforced against other performers, the same kind as MidiGenesis's person-set locks.",
-     "action": "SeraEdit directness partial; MOODS directness_scope and redteam_rebuttal; direct count 2 -> 1"
+     "response": "Accepted for support after review-round4-C07: MOODS stays direct by the C07 domain rule but is partial for R3 (role and symbol-type permissions set by the archivist, not unit locks); SeraEdit partial (per-patch scope). Direct count 1 -> 0.",
+     "action": "MOODS and SeraEdit carried as partial; rebuttal withdrawn; no_direct_search covers the whole reason",
+     "answer_type": "c"
     },
     {
      "finding": "overstated_links: X4 80/80 locked refusals; false refusals untested",
      "response": "Conceded: fixed class order means all controls ran before any lock existed.",
-     "action": "argument_note, gaps and node state it"
+     "action": "argument_note, gaps and node state it",
+     "answer_type": "c"
     },
     {
      "finding": "directness_disputes: mark MOODS and SeraEdit partial",
-     "response": "SeraEdit partial (accepted); MOODS kept direct with the rebuttal above for re-review.",
-     "action": "labels changed as stated"
+     "response": "Accepted for both (MOODS after review-round4-C07).",
+     "action": "labels direct (domain), verdict partial; direct count 0",
+     "answer_type": "c"
     },
     {
      "finding": "base_rate_comment: 11 opposes, 27 supports, 32 mixed of 163",
      "response": "Accepted as plausible for the narrow mechanism; three opposing or mixed entries added.",
-     "action": "search-log and screening rows"
+     "action": "search-log and screening rows",
+     "answer_type": "c"
     },
     {
      "finding": "verdict narrow and proposed_wording",
-     "response": "Adopted with section and chord units added (MidiGenesis also locks sections and chord bars).",
-     "action": "revised_text replaced; old text in wording_log"
+     "response": "Adopted with the lock units corrected to section, track, bar region, note or chord (no song lock) and 'whether or not the model honours them' (locks are in the model context).",
+     "action": "revised_text replaced; old text in wording_log",
+     "answer_type": "b"
     },
     {
      "finding": "must_answer: locks enforced at commit; false-refusal rate of track locks",
-     "response": "Enforcement stated from the code (service.cpp lock check, transaction.cpp locked track and section refusals). False-refusal rate of track locks on proposals touching only unlocked units is unmeasured: conceded.",
-     "action": "revised_text, argument_note, node"
+     "response": "Enforcement stated from the code (service.cpp lock check, transaction.cpp locked track and section refusals), independent of the lock flags passed to the model. False-refusal rate of locks on proposals touching only unlocked units is unmeasured: conceded.",
+     "action": "revised_text, argument_note, node",
+     "answer_type": "c"
     }
    ]
   },
@@ -1009,7 +1052,7 @@
    "text": "Because localized edits preserve unaffected material.",
    "revised_text": "Because an accepted edit that is typed and region-scoped (bars of one track) or checked against a declared scope changes only its target and leaves the rest of the accepted score in place, whereas model-written rewrites leak changes into non-target material; in MidiGenesis this holds by construction for MGL region operations and, at commit, only for locked units, and locality does not make the new span fit the piece.",
    "status": "new reason (replaces former R4, merged into R2 per red team RP-144); adapted from lit/C01.json displaced_reasons C01-R4 proposed_wording",
-   "because_test": "Passes: 'accepted composition state is preserved under conflicting proposals because an accepted proposal changes only the region it declares' answers why accepted material outside a proposal survives even when the proposal is accepted, a case R1-R3 (refusal, atomicity, locks) do not cover.",
+   "because_test": "Passes: 'accepted composition state is preserved under conflicting proposals because an accepted proposal changes only the region it declares' answers why accepted material outside a proposal survives even when the proposal is accepted, a case R1-R3 (refusal, atomicity, locks) do not cover. Caveat (review-round4-C07): in MidiGenesis this is a property of the MGL region operations; the workspace contract checks scope only through locks, so that part overlaps R3.",
    "links": [
     {
      "work_key": "doi:10.1016/j.softx.2026.103158",
@@ -1024,7 +1067,7 @@
      "version": "preprint",
      "access": "full_text",
      "locator": "R1 manuscript Sec 2.2 (each patch declares a target scope, a protected scope and exclusions); Sec 3 (protected content compared event-by-event; a protected-scope difference rolls back the whole patch); Sec 3.1 table (scores with leakage: Full Rewrite 17/105, Patch Only 18/92, Sera Full 0/73)",
-     "finding": "On 110 executable development tasks with one DeepSeek alias, full-document rewriting leaked changes into non-target material in 17 of 105 produced scores and structured patches without the validation pipeline in 18 of 92; with declared and protected scopes checked at commit, 0 of 73 produced scores had a measured non-target change, at the cost of 34/110 erroneous refusals.",
+     "finding": "On 110 executable development tasks with one DeepSeek alias, full-document rewriting leaked changes into non-target material in 17 of 105 produced scores and structured patches without the validation pipeline in 18 of 92; with declared and protected scopes checked at commit, 0 of 73 produced scores had a measured non-target change, at the cost of 34/110 erroneous refusals. The 0/73 is among produced scores: leaking patches were refused, so locality was enforced partly by refusing.",
      "entailment": "A music editor that restricts each accepted edit to its declared scope and checks protected content before commit kept non-target accepted material unchanged, where model-written rewrites and unchecked patches did not.",
      "context": "Language-guided MusicXML editing: LLM (one DeepSeek alias) or local rules propose JSON ScorePatch transactions over a canonical score; 120 development tasks on 20 synthetic CC0 scores; constructed-fault study (180 mutations + 20 controls)",
      "limitations": "Single-author software paper; author R1 manuscript (Markdown), not the version of record (ScienceDirect PDF not reachable lawfully, see novelty-matrix.md access log); development benchmark, constructed faults and one API alias, not held-out or real-model error rates; protected scopes are per-patch declarations, not persistent locks",
@@ -1036,13 +1079,13 @@
      "revision": 3,
      "directness_scope": "direct: measured in a music score editor; one author, 20 synthetic scores, one model alias, development set",
      "merged_from": "C07-R3 measurement reassigned (red team RP-144) / C01 displaced_reasons",
-     "review_status": "awaiting re-review",
+     "review_status": "reviewed (review-round4-C07)",
      "verification": "2026-12-03 RP-065 reconcile: manuscript sha256 a06d02d8... recomputed equal; Sec 2.2, Sec 3 and the Sec 3.1 table (leakage 17/105, 18/92, 0/73; refusals 5, 10, 34 of 110) read"
     },
     {
      "work_key": "doi:10.48550/arxiv.2609.34994",
      "title": "From One-Shot Generation to Incremental Music Composition: Adapting a General-Purpose Instruction LLM for Persistent Symbolic Editing",
-     "authors": "Andre Ricardo Ducca Fernandes; Jean-Pierre Briot; Simone Diniz Junqueira Barbosa; H�lio Lopes",
+     "authors": "André Ricardo Ducca Fernandes; Jean-Pierre Briot; Simone Diniz Junqueira Barbosa; Hélio Côrtes Vieira Lopes",
      "year": 2026,
      "venue": "arXiv",
      "doi": "10.48550/arxiv.2609.34994",
@@ -1052,20 +1095,18 @@
      "version": "preprint",
      "access": "full_text",
      "locator": "Abstract (PDF p.1); Sec 4.1 and Table 1 (PDF pp.8-9)",
-     "finding": "An instruction LLM edited persistent ABC scores under per-operation preserve requirements; the base model reached a checker in 29.37% of 1,750 attempts and the LoRA-adapted model in 99.37%; after adaptation inpainting kept 8,886 of 9,043 non-target bars (157 changed).",
-     "entailment": "In symbolic music editing, a model asked to change only a region still changes non-target material (base model mostly inadmissible; 1.7% of non-target bars changed even after fine-tuning), so locality has to be enforced by the operation or a checker rather than left to the model.",
-     "bearing": "supports the need for enforced locality (mixed: shows a fine-tuned model preserves most non-target bars)",
+     "finding": "An instruction LLM edited persistent ABC scores under per-operation preserve requirements; after LoRA adaptation, inpainting kept 8,886 of 9,043 compared non-target bars (157 changed) and modified 1,168 of 1,230 target bars.",
+     "entailment": "In symbolic music editing, a model asked to change only a region still changes some non-target material (157 of 9,043 compared bars even after fine-tuning), so locality has to be enforced by the operation or a check rather than left to the model. Base-model admission (29.37%) is format and checker reachability, not leakage, and base-model preservation is not reported, so it is not used here.",
+     "bearing": "supports",
      "context": "Symbolic music (ABC); persistent multi-turn LLM editing with operation checkers.",
      "limitations": "Preprint; one 8B model, Irish monophonic ABC; bar-level preservation by the authors' checkers; fine-tuned model is not a general LLM.",
      "directness": "direct",
-     "counterevidence": "n/a (this entry is itself contrary evidence)",
+     "counterevidence": "98.3% of compared non-target bars were preserved after fine-tuning, so the measured leakage is small; one 8B model, Irish monophonic ABC, the authors' own checkers.",
      "cache_sha256": "320272f3ce531ed02b6c59a259cb0e689e6ff97690be9f5ee4bc948b54db1afc",
-     "cache_file": "2609.34994.pdf",
+     "cache_file": "docs/pdf/arxiv-2609.34994.pdf",
      "source_url": "https://arxiv.org/pdf/2609.34994",
      "target_reason": "C07-R4",
-     "verdict_proposed": "contrary",
      "revision": 3,
-     "scout": "redteam",
      "merged_from": "C01 displaced_reasons (redteam-RP-138) / redteam-RP-144",
      "verified": {
       "identity": "OpenAlex W7214754139 (DOI 10.48550/arxiv.2609.34994): title, authors, year match",
@@ -1074,10 +1115,10 @@
       "date": "2026-12-03",
       "by": "RP-041"
      },
-     "change": "2026-12-03 RP-041: merged from red team RP-138 after independent verification; needs lead re-review",
+     "change": "2026-12-03 RP-041: merged from red team RP-138 as a contrary entry; 2026-12-03 RP-065: recast as a supporting R4 link (29% base-model admission removed as format/reachability, not leakage); reviewed in review-round4-C07",
      "music_domain": true,
      "directness_scope": "direct for the premise that model-written edits leak outside the target; the checker evaluates offline and does not refuse commits in an editor",
-     "review_status": "awaiting re-review",
+     "review_status": "reviewed (review-round4-C07)",
      "verification": "2026-12-03 RP-065 reconcile: DataCite identity (title, Fernandes, Briot, Barbosa, Lopes, 2026); docs/pdf/arxiv-2609.34994.pdf sha256 320272f3... recomputed; Abstract and Sec 4.1 with Table 1 read"
     },
     {
@@ -1116,7 +1157,7 @@
      "change": "2026-12-03 RP-041: merged from scout-music as a direct link; reviewed in review-round3-C01 (supports)",
      "music_domain": true,
      "directness_scope": "mechanism only: region infilling inside the REAPER DAW keeps unselected measures as context by construction; preservation of non-target material is not measured",
-     "review_status": "awaiting re-review",
+     "review_status": "reviewed (review-round4-C07)",
      "verification": "2026-12-03 RP-065 reconcile: DataCite identity (Composer's Assistant, Malandro, 2023); docs/pdf/arxiv-2301.12525.pdf sha256 aaeef272... recomputed; Sec 1 (REAPER integration) and the 18-row comparison summary read"
     },
     {
@@ -1144,8 +1185,11 @@
      "redteam_fix": "2026-12-03 RP-041: mechanism-only scope per redteam-C01 R4 directness_disputes",
      "merged_from": "C01 displaced_reasons (redteam-RP-138) / redteam-RP-144",
      "revision": 3,
-     "review_status": "awaiting re-review",
-     "verification": "2026-12-03 RP-065 reconcile: docs/pdf/arxiv-1612.01010.pdf sha256 be2bf8c5... recomputed; Sec 1 and the MuseScore plugin section (Fig. 7) read; identity as arXiv 1612.01010 / ICML 2017"
+     "review_status": "reviewed (review-round4-C07)",
+     "verification": "2026-12-03 RP-065 reconcile: docs/pdf/arxiv-1612.01010.pdf sha256 be2bf8c5... recomputed; Sec 1 and the MuseScore plugin section (Fig. 7) read; identity as arXiv 1612.01010 / ICML 2017",
+     "source_url": "https://arxiv.org/pdf/1612.01010",
+     "cache_file": "docs/pdf/arxiv-1612.01010.pdf",
+     "provenance_check": "2026-12-03 RP-065: source_url downloaded; sha256 be2bf8c5... equals docs/pdf/arxiv-1612.01010.pdf and cache_sha256"
     }
    ],
    "contrary": [
@@ -1186,7 +1230,7 @@
      },
      "change": "2026-12-03 RP-041: merged from red team RP-138 after independent verification; needs lead re-review",
      "music_domain": true,
-     "review_status": "awaiting re-review",
+     "review_status": "reviewed (review-round4-C07)",
      "verification": "2026-12-03 RP-065 reconcile: DataCite identity (Tan, Su, Yang, 2022); docs/pdf/2210.02829.pdf sha256 4442f25c... recomputed; Table 3 read"
     },
     {
@@ -1196,23 +1240,25 @@
      "finding": "The scope-checked pipeline produced 73 scores against 105 for full rewriting and erroneously refused 34/110 executable tasks (5/110 for full rewriting); the strict-success difference, -8.18 points (95% CI -21.10 to 5.50), is not established.",
      "bearing": "Locality enforced by checking costs completion; the reason claims preservation of non-target material, not completion.",
      "revision": 3,
-     "review_status": "awaiting re-review",
+     "review_status": "reviewed (review-round4-C07)",
      "merged_from": "redteam-RP-144",
      "target_reason": "C07-R4"
     }
    ],
-   "note": "2026-12-03 (RP-065 reconcile): new reason. Edit locality was displaced from C01 (red team RP-138: does not bear on adherence) and proposed for C07; it replaces the former R4, which the RP-144 red team showed to be a corollary of R2. Code facts (read, not measured): MGL operations such as regenerate_phrase write only bars from..to of one track (src/mgl/transaction.cpp replaceRegion) and refuse locked tracks and sections; the workspace commit replaces the whole score and checks only locked material (src/workspace/service.cpp; X4 deviation 7), so an envelope-level agent edit to unlocked material outside its intent is not refused.",
-   "argument_note": "DeepBach and Composer's Assistant show region-scoped regeneration inside score and DAW editors, which keeps unselected material as fixed context by construction. Two music studies measure why this has to be enforced rather than left to the model: SeraEdit found non-target changes in 17 of 105 full rewrites and 18 of 92 unchecked patches but 0 of 73 scope-checked outputs, and an LLM editing ABC scores changed 157 of 9,043 non-target bars even after fine-tuning, with the base model reaching the checker in only 29% of attempts. Together they entail that typed, scope-limited edits keep accepted material outside the target unchanged, which is how MidiGenesis's MGL region operations work. Conceded: scope checking cost SeraEdit 34/110 erroneous refusals, the MidiGenesis commit checks scope only for locked units, and locality is not fit (context-limited infills scored 2.75-3.12 on structureness against 3.62 for real music, Tan et al.).",
+   "note": "2026-12-03 (RP-065 reconcile): new reason. Edit locality was displaced from C01 (red team RP-138: does not bear on adherence) and proposed for C07; it replaces the former R4, which the RP-144 red team showed to be a corollary of R2. Code facts (read, not measured): MGL operations such as regenerate_phrase write only bars from..to of one track (src/mgl/transaction.cpp replaceRegion) and refuse locked tracks and sections; the workspace commit replaces the whole score and checks only locked material (src/workspace/service.cpp; X4 deviation 7), so an envelope-level agent edit to unlocked material outside its intent is not refused. 2026-12-03 (review-round4-C07): R4's evidence and contrary set come from the C01 searches and red team RP-138, not from a C07-specific search or blind red team.",
+   "argument_note": "DeepBach and Composer's Assistant show region-scoped regeneration inside score and DAW editors, which keeps unselected material as fixed context by construction. Two music studies measure why this has to be enforced rather than left to the model: SeraEdit found non-target changes in 17 of 105 full rewrites and 18 of 92 unchecked patches but 0 of 73 scope-checked outputs (enforced partly by refusing leaking patches), and an LLM editing ABC scores changed 157 of 9,043 non-target bars even after fine-tuning. Together they entail that typed, scope-limited edits keep accepted material outside the target unchanged, which is how MidiGenesis's MGL region operations work. Conceded: scope checking cost SeraEdit 34/110 erroneous refusals, the MidiGenesis commit checks scope only for locked units, and locality is not fit (context-limited infills scored 2.75-3.12 on structureness against 3.62 for real music, Tan et al.).",
    "redteam_response": [
     {
      "finding": "lead rule: keep four reasons; R4 conceded to R2",
      "response": "R4 slot filled with the edit-locality reason displaced from C01, verified for C07 and adapted to the MidiGenesis code.",
-     "action": "new C07-R4 with because_test; former R4 in displaced_reasons"
+     "action": "new C07-R4 with because_test; former R4 in displaced_reasons",
+     "answer_type": "d"
     },
     {
      "finding": "claim strongest_counterargument (coarse checks and unmeasured false refusals)",
      "response": "The new R4 does not rely on refusal for accepted edits; its own cost (34/110 refusals in SeraEdit) and the commit-level gap for unlocked material are conceded.",
-     "action": "argument_note and node"
+     "action": "argument_note and node",
+     "answer_type": "c"
     }
    ]
   }
@@ -1228,7 +1274,7 @@
    "how_it_compares": "Local-first software with CRDTs merges concurrent edits instead of refusing stale ones; MidiGenesis instead refuses stale revisions."
   }
  ],
- "gaps": "No peer-reviewed study other than SeraEdit tests revision-checked edit contracts for AI-proposed music edits; SeraEdit was read as the author's R1 manuscript (Zenodo 10.5281/zenodo.23117392), not the SoftwareX version of record. Direct counted links after the RP-144 reconciliation (pending re-review): R1 1 (SeraEdit, constructed fingerprint mismatches only), R2 1 (SeraEdit, in memory), R3 1 (MOODS; SeraEdit partial), R4 2 (SeraEdit leakage table, arXiv 2609.34994). No music system has been observed detecting real concurrent staleness; X4 stale cases are whole older scores. The false-refusal rate of the whole-branch-head stale check and of track locks on disjoint proposals is unmeasured. No paper experiment crash-tests the commit or SQLite save path (developer conformance tests MG-563..MG-565 exist but are not counted); storage studies (Pillai, Rebello, Ramos) show the property cannot be assumed. No music study of persistent user-set locks (logged search, RP-064). The workspace commit checks scope only for locked units; unlocked material outside an envelope edit's intent is not checked. Semantic interference on item-level draft-branch merges is untested. Unverified leads not merged: Tang et al. 2024, CrashMonkey/ACE, Gao et al. 2018, Rollback Is Not Undo (INFOCOM 2026).",
+ "gaps": "No peer-reviewed study other than SeraEdit tests revision-checked edit contracts for AI-proposed music edits; SeraEdit was read as the author's R1 manuscript (Zenodo 10.5281/zenodo.23117392), not the SoftwareX version of record. Direct counted links after review-round4-C07: R1 1 (SeraEdit, constructed fingerprint mismatches only), R2 1 (SeraEdit, in memory), R3 0 (MOODS and SeraEdit partial: MOODS permissions are set by an archivist per instrument and role, not user locks; R3 rests by analogy on concurrency-control locks), R4 2 (SeraEdit leakage table, arXiv 2609.34994). SeraEdit (single author, one model alias, 20 synthetic scores) is the only direct link for R1 and R2 and one of two for R4. No music system has been observed detecting real concurrent staleness; X4 stale cases are whole older scores. The false-refusal rate of the whole-branch-head stale check and of track locks on disjoint proposals is unmeasured. No paper experiment crash-tests the commit or SQLite save path (developer conformance tests MG-563..MG-565 exist but are not counted); storage studies (Pillai, Rebello, Ramos) show the property cannot be assumed. No music study of persistent user-set locks (logged search, RP-064). The workspace commit checks scope only for locked units; unlocked material outside an envelope edit's intent is not checked. Semantic interference on item-level draft-branch merges is untested. Unverified leads not merged: Tang et al. 2024, CrashMonkey/ACE, Gao et al. 2018, Rollback Is Not Undo (INFOCOM 2026).",
  "wording_log": [
   "2026-12-03 lead: applied wording corrections from review-rereview-C07-C08-C09-C20.json",
   "2026-12-03 worker ev2-d: revision-3 links and argument notes added; claim wording left to the lead (see gaps)",
@@ -1240,7 +1286,9 @@
   "2026-12-03 RP-063 reconcile (red team RP-144, R2 verdict concede; R4 verdict concede/merge): C07-R2 revised_text was: 'Because atomic commit, when correctly implemented on the actual storage stack, avoids partial changes.'; replaced with the design-property wording that also carries the former R4 corollary.",
   "2026-12-03 RP-064 reconcile (red team RP-144, verdict narrow): C07-R3 revised_text was: 'Because locks on hierarchical units (for example a track over its notes) prevent other actors from modifying the locked unit, with lock granularity setting the tradeoff between protection and permitted edits.'; replaced with the red team's commit-enforced lock wording plus section and chord units.",
   "2026-12-03 RP-065 reconcile (red team RP-144, R4 verdict concede): former C07-R4 ('Because rejection preserves previous state.' / revised: 'Because a refused proposal is never applied to the committed store (deferred-update, intentions-list or shadow-version designs keep the last committed state intact), rejection leaves previously accepted state unchanged; this is a consequence of the R1/R2 mechanisms rather than independent evidence of benefit.') moved to displaced_reasons and merged into C07-R2 as a corollary; R4 slot replaced by edit locality adapted from lit/C01.json displaced_reasons C01-R4 proposed_wording.",
-  "2026-12-03 RP-124 reconcile (red team RP-144 claim_verdict narrow): revised_claim was: 'Revision-aware, atomic edit contracts with lock checks can keep accepted composition state unchanged when proposals are stale or touch protected units (and, by general abort behaviour only, when they are otherwise invalid), at the cost of refusing some valid proposals (a protection-versus-completion tradeoff). The mechanism comes, by analogy, from transaction, recovery and groupware research. Direct music-domain evidence is narrow. It comes from one single-author LLM MusicXML editor (SeraEdit, read as the author's R1 manuscript; constructed faults on 20 synthetic scores and one model alias), one LLM-driven web-DAW demonstration (IteraSong, arXiv) and a 2002 cooperative score editor (MOODS, design and rehearsal assessment). In SeraEdit, stale and protected-scope patches were refused, and refused patches left the score unchanged. The validated pipeline also wrongly refused 34 of 110 executable tasks and produced fewer scores than full rewriting. None of these studies tested crash-time atomicity or persistent user-set track or note locks, so the claim covers preservation, not usefulness or durability. Gray, Haerder & Reuter and Pillai also support C09; they are not independent corroboration across the two claims.'; replaced with the red team's proposed_claim_wording adapted to the reconciled reasons (R2 as a design property absorbing former R4; new R4 edit locality)."
+  "2026-12-03 RP-124 reconcile (red team RP-144 claim_verdict narrow): revised_claim was: 'Revision-aware, atomic edit contracts with lock checks can keep accepted composition state unchanged when proposals are stale or touch protected units (and, by general abort behaviour only, when they are otherwise invalid), at the cost of refusing some valid proposals (a protection-versus-completion tradeoff). The mechanism comes, by analogy, from transaction, recovery and groupware research. Direct music-domain evidence is narrow. It comes from one single-author LLM MusicXML editor (SeraEdit, read as the author's R1 manuscript; constructed faults on 20 synthetic scores and one model alias), one LLM-driven web-DAW demonstration (IteraSong, arXiv) and a 2002 cooperative score editor (MOODS, design and rehearsal assessment). In SeraEdit, stale and protected-scope patches were refused, and refused patches left the score unchanged. The validated pipeline also wrongly refused 34 of 110 executable tasks and produced fewer scores than full rewriting. None of these studies tested crash-time atomicity or persistent user-set track or note locks, so the claim covers preservation, not usefulness or durability. Gray, Haerder & Reuter and Pillai also support C09; they are not independent corroboration across the two claims.'; replaced with the red team's proposed_claim_wording adapted to the reconciled reasons (R2 as a design property absorbing former R4; new R4 edit locality).",
+  "2026-12-03 RP-064 review-round4-C07: C07-R3 revised_text was: 'Because locks enforced by the workspace at commit time (not stated to the model) refuse any proposal that touches a locked unit, locked material stays as accepted; the grain of the lock (song, section, track, note or chord) sets how many valid proposals are also refused, that false-refusal rate is unmeasured, and persistent user-set locks have not been evaluated in music software.'; lock units corrected (no song lock) and '(not stated to the model)' replaced by 'whether or not the model honours them'; MOODS sentence in argument_note replaced with the reviewer's wording; no_direct_search widened to the whole reason.",
+  "2026-12-03 RP-124 (review-round4-C07): MOODS moved to context only in revised_claim; gaps direct counts R1 1, R2 1, R3 0, R4 2; pending markers removed."
  ],
  "displaced_reasons": [
   {
@@ -1269,7 +1317,7 @@
      "counterevidence": "none found",
      "cache_sha256": "5bd2f2e7b2356de972e7e6bd19ebc229568dd7968bc01acc3583038003ce364e",
      "revision": 2,
-     "change": "relabelled direct->indirect per review-C07-C08-C09-C20 (database/file-system/versioning result transfers to a music workspace only by analogy); flagged as reused from R1/R2"
+     "change": "displaced with former C07-R4, not counted (corollary moved to C07-R2); relabelled direct->indirect per review-C07-C08-C09-C20 (database/file-system/versioning result transfers to a music workspace only by analogy); flagged as reused from R1/R2"
     },
     {
      "work_key": "doi:10.1145/289.291",
@@ -1292,7 +1340,7 @@
      "counterevidence": "none found",
      "cache_sha256": "13dc152edc43c749f094bef0d60d4faf5c9596406c2b39c8d3f57f818e207055",
      "revision": 2,
-     "change": "relabelled direct->indirect per review-C07-C08-C09-C20 (database/file-system/versioning result transfers to a music workspace only by analogy); flagged as reused from R1/R2"
+     "change": "displaced with former C07-R4, not counted (corollary moved to C07-R2); relabelled direct->indirect per review-C07-C08-C09-C20 (database/file-system/versioning result transfers to a music workspace only by analogy); flagged as reused from R1/R2"
     },
     {
      "work_key": "doi:10.1145/223784.223785",
@@ -1315,7 +1363,7 @@
      "counterevidence": "none found",
      "cache_sha256": "734e83d498b9730ed5a2c73edbff9785df965b64f67a4924ea2672d7f757c818",
      "revision": 2,
-     "change": "relabelled direct->indirect per review-C07-C08-C09-C20 (database/file-system/versioning result transfers to a music workspace only by analogy); finding corrected (persistence of the earlier write is inferred, per review); flagged as reused"
+     "change": "displaced with former C07-R4, not counted (corollary moved to C07-R2); relabelled direct->indirect per review-C07-C08-C09-C20 (database/file-system/versioning result transfers to a music workspace only by analogy); finding corrected (persistence of the earlier write is inferred, per review); flagged as reused"
     },
     {
      "work_key": "isbn:0-201-10715-5",
@@ -1337,7 +1385,7 @@
      "directness": "indirect",
      "counterevidence": "p.205: shadow versions make storage access indirect and destroy the original layout; reclaiming uncommitted versions may be costly.",
      "cache_sha256": "b08a2aa3f5cebfd07e1d8c2f30c5855295feffeedd589e6f27f77f2f8856e702",
-     "change": "new distinct work for R4 (review: R4 reused only R1/R2 works)",
+     "change": "displaced with former C07-R4, not counted (corollary moved to C07-R2); new distinct work for R4 (review: R4 reused only R1/R2 works)",
      "revision": 2
     },
     {
@@ -1363,7 +1411,7 @@
      "cache_path": "out/paper-cache/zenodo-23117392/ms/paper/softwarex/revisions/2026-10_minor_r1/manuscript/seraedit_softwarex.md (inside manuscript snapshot zip sha256 1b5b1205...f391); detection table also in VALIDATOR_DETECTION_REPORT.md of the same deposit",
      "source_url": "https://zenodo.org/records/23117392 (CC BY 4.0 article; code MIT)",
      "revision": 3,
-     "change": "evidence round 2 (RP-062..RP-073, RP-086..RP-089 worker ev2-d, 2026-12-03): new link, needs independent re-review"
+     "change": "displaced with former C07-R4, not counted (corollary moved to C07-R2); evidence round 2 (RP-062..RP-073, RP-086..RP-089 worker ev2-d, 2026-12-03): new link, needs independent re-review"
     },
     {
      "work_key": "arxiv:2611.29225",
@@ -1388,7 +1436,7 @@
      "cache_path": "out/paper-cache/arxiv-2611.29225.pdf",
      "source_url": "https://arxiv.org/pdf/2611.29225v1",
      "revision": 3,
-     "change": "evidence round 2 (RP-062..RP-073, RP-086..RP-089 worker ev2-d, 2026-12-03): new link, needs independent re-review"
+     "change": "displaced with former C07-R4, not counted (corollary moved to C07-R2); evidence round 2 (RP-062..RP-073, RP-086..RP-089 worker ev2-d, 2026-12-03): new link, needs independent re-review"
     }
    ],
    "contrary": [
@@ -1439,71 +1487,96 @@
     {
      "finding": "verdict concede: merge into R2",
      "response": "Accepted; the corollary sentence is now in C07-R2 revised_text with Bernstein et al. and Kung-Robinson.",
-     "action": "displaced here; R4 slot replaced (keep four reasons)"
+     "action": "displaced here; R4 slot replaced (keep four reasons)",
+     "answer_type": "d"
     },
     {
      "finding": "must_answer: drop R4 as independent or present its cost",
      "response": "Dropped as independent; cost stated in C07-R2 and the claim (34/110 erroneous refusals; disjoint false refusals unmeasured); effects outside the store not covered (Hapuarachchi merged under R2).",
-     "action": "R2 revised_text, claim wording"
+     "action": "R2 revised_text, claim wording",
+     "answer_type": "c"
     },
     {
      "finding": "missed_contrary: Hapuarachchi 2026",
      "response": "Verified and merged under C07-R2 (bounds the corollary to in-store state refused before commit).",
-     "action": "merged contrary under C07-R2"
+     "action": "merged contrary under C07-R2",
+     "answer_type": "c"
     },
     {
      "finding": "missed_contrary: Madan and Tiwari 2026",
      "response": "Verified and merged under C07-R2 (mixed).",
-     "action": "merged contrary under C07-R2"
+     "action": "merged contrary under C07-R2",
+     "answer_type": "c"
     },
     {
      "finding": "missed_contrary: Gomez Ferro and Yabandeh 2012 (refusals include valid histories)",
      "response": "Verified and merged under C07-R1.",
-     "action": "merged contrary under C07-R1"
+     "action": "merged contrary under C07-R1",
+     "answer_type": "c"
     },
     {
      "finding": "cherry_picking: IteraSong 40/40 are pre-mutation input checks",
      "response": "Accepted: they show malformed requests are refused without mutation, not refusal of conflicting proposals; IteraSong is no longer cited for this point and stays partial under R2.",
-     "action": "not carried into the new R4"
+     "action": "not carried into the new R4",
+     "answer_type": "c"
     },
     {
      "finding": "overstated_links: SeraEdit 183 fingerprints reused from R2",
      "response": "Accepted; the measurement now counts once, under R2.",
-     "action": "displaced with the reason"
+     "action": "displaced with the reason",
+     "answer_type": "c"
     },
     {
      "finding": "directness_disputes / base_rate_comment: textbook links definitional; few works test pre-commit refusal",
      "response": "Agreed; this is why the reason is folded into R2 as a design property.",
-     "action": "none further"
+     "action": "none further",
+     "answer_type": "c"
     }
    ]
   }
  ],
  "redteam_response": [
   {
+   "id": "CL-01",
    "finding": "claim_verdict narrow",
    "response": "Accepted; claim narrowed to workspace-enforced preservation at the checked granularity with the four reasons reconciled (R2 conceded to a design property absorbing former R4; R4 replaced by edit locality).",
-   "action": "revised_claim replaced; wording_log"
+   "action": "revised_claim replaced; wording_log",
+   "answer_type": "b"
   },
   {
+   "id": "CL-02",
    "finding": "claim_verdict: 'four reasons where there are two mechanisms'",
    "response": "Answered by replacement rather than by dropping: R4 is now edit locality (accepted scoped edits), a mechanism distinct from refusal (R1), atomicity (R2) and locks (R3).",
-   "action": "new C07-R4 with because_test"
+   "action": "new C07-R4 with because_test",
+   "answer_type": "d"
   },
   {
+   "id": "CL-03",
    "finding": "strongest_counterargument",
    "response": "Half rebutted (the shipped check is coarse, so same-branch cross-unit staleness is refused), half conceded (over-refusal unmeasured; merges can admit semantic interference).",
-   "action": "counterargument field and node"
+   "action": "counterargument field and node",
+   "answer_type": "b"
   },
   {
+   "id": "CL-04",
    "finding": "proposed_claim_wording",
    "response": "Adopted with region-scoped edits added and the stale-check grain stated from the code.",
-   "action": "revised_claim"
+   "action": "revised_claim",
+   "answer_type": "b"
   },
   {
+   "id": "CL-05",
    "finding": "unverified_leads (Greenberg and Marwood, Tang 2024, Gao 2018, Rollback Is Not Undo, SSRN state consistency)",
    "response": "Greenberg and Marwood is cached (sha256 re-checked) and its interface-cost half is now a contrary entry; the others lack open-access full text and are recorded as gaps, not merged.",
-   "action": "gaps; screening rows"
+   "action": "gaps; screening rows",
+   "answer_type": "c"
+  },
+  {
+   "id": "CL-06",
+   "finding": "review-round4-C07 claim_wording and node_review",
+   "response": "Accepted: MOODS listed as context only; R3 direct count 0 recorded in gaps; node final wording credits locality to MGL region operations, R3 warrant by analogy, C05 edge dropped.",
+   "action": "revised_claim; gaps; argument-nodes/C07.md",
+   "answer_type": "b"
   }
  ]
 }
