@@ -19,7 +19,8 @@
       "installDir": "${sourceDir}/out/install/windows-msvc",
       "cacheVariables": {
         "MIDIGENESIS_BUILD_QT": "ON",
-        "MIDIGENESIS_BUILD_TESTS": "ON"
+        "MIDIGENESIS_BUILD_TESTS": "ON",
+        "CMAKE_SUPPRESS_REGENERATION": "ON"
       },
       "condition": {
         "type": "equals",

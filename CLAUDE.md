@@ -50,6 +50,13 @@ After every ledger update regenerate `python -I scripts/feature_evidence.py` and
   (`-j 16`); scripts start at most 4 helper processes at once (process-start failures 0xc0000142 seen under load).
   Owner 2026-12-01: agents build and test the Qt-free core with the `windows-msvc-core-release` presets (a Debug core
   build is ~25 GB per worktree); the lead gate and CI keep the Debug core build.
+- **Warm build slots (owner, 2026-12-03)**: build-heavy agents work in persistent slots
+  (`.claude/worktrees/slot-1..8`) instead of fresh worktrees, so their builds are incremental. The lead prepares a
+  slot with `scripts/agent_slot.ps1 -Slot N -Branch <branch> [-Core]`, spawns the agent without worktree isolation and
+  tells it to work only in that slot's absolute path. After merging, the lead runs `agent_slot.ps1 -Slot N -Release`
+  and deletes the branch; the slot and its build trees stay (`-List` shows the slots). `CMAKE_SUPPRESS_REGENERATION`
+  is ON in the presets, so builds never re-run CMake by themselves: re-run `cmake --preset ...` after changing any
+  CMake file (the gate, CI and `agent_slot.ps1` configure explicitly).
 - **Keep CI green**: GitHub Actions (`windows-ci`) must keep building and passing on main. After pushes, check
   `gh run list --branch main` at the next natural checkpoint and fix failures in a scoped commit; never wait or
   block on CI before continuing work.
@@ -82,6 +89,19 @@ Spec Kit 1.2.4, Claude integration, Python scripts (`.specify/scripts/python`). 
 **Run the full Spec Kit skill workflow for every feature**: bind it (`python -I scripts/speckit_feature.py MG-XXX`),
 then invoke all eight skills in order — specify, clarify, plan, checklist, tasks, analyze, implement,
 converge — before gating. Never substitute scripts that write spec artifacts directly.
+
+## Research lead (owner, 2026-12-02)
+- A separate research lead session studies how AI (in-app Claude API and local Qwen, and Claude Code over MCP/CLI)
+  uses MidiGenesis to make strong songs and albums as MIDI. It develops strategies and plans for engineering to
+  implement, including the full-song and album production strategy with Claude and Qwen.
+- Research never implements product changes (no src/, CMake, presets, tests, specs or MG IDs). It runs the existing
+  binaries, writes measuring scripts, MGL test songs, listening sets and write-ups under `docs/lab/` (large audio in
+  the gitignored `out/`), and sends proposals with evidence and acceptance criteria to the engineering session.
+  Proposals stay backlog until the owner starts the next round.
+- Research uses parallel subagents for independent experiments, commits and pushes its docs per task, spends no
+  provider budget without a new owner-approved cap, and leaves in-flight engineering files and LM Studio runs alone.
+- Blind A/B listening: randomized order, answer key kept outside the listening folder, metrics treated as guards
+  rather than quality judgements.
 
 ## Resume
 Read `.autonomy/ledger.json` → `current` feature and `next_action`, the latest
