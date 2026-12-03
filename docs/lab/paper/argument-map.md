@@ -22,20 +22,89 @@ as shown.
 | Pillar | Claims | Role in the thesis |
 |---|---|---|
 | P1 Plan, then realise | C01, C02, C03, C17 | A typed plan with procedural engines gives checkable targets and long-form structure without training a model |
-| P2 Musical control surfaces | C15, C16, C18 | Harmony, motifs, rhythm, expression and album constraints are explicit, so they are controllable and measurable |
+| P2 Musical control surfaces | C15, C16, C18 | Harmony, motifs, rhythm and expression are explicit, so they are settable and measurable; the album layer (C18) is merged but not evaluated, so album constraints are stated and checkable only |
 | P3 Grounded collaboration | C04, C05, C06 | Roles, executable tools and bounded revision act on observable facts, not unsupported judgements |
-| P4 Safe, recorded state | C07, C08, C09, C20 | Transactions, open formats, versioning and pinned artifacts keep accepted work intact; the deterministic offline path is re-executable (one machine, one build), LLM results are recorded, not reproducible |
+| P4 Safe, recorded state | C07, C08, C09, C20 | Transactions, open formats and versioning keep accepted work intact at the checked granularity; pinned artifacts make the deterministic offline path (seeded generation, MGL compilation, export, metrics) re-executable on one machine and one build; LLM results are recorded, not reproducible; repetition is not replication, robustness or correctness |
 | P5 Bounded operation and honest evaluation | C10, C11, C12, C13, C14, C19 | Privacy, provider, budget and rights boundaries, and metrics treated as diagnostics with trade-offs kept |
 
-## Dependency structure (to be confirmed per node)
-- **P1 → P2:** the plan is where the control surfaces live (C01 enables C15, C16, C17, C18).
-- **P1 + P4 → re-execution:** the deterministic offline path (seeded generation, MGL compilation, export; X1)
-  plus pinned artifacts (C20) gave byte-identical output for a fixed plan and seed on one machine and one build;
-  LLM-dependent results are recorded but not reproducible, and no cross-machine test exists.
-- **P3 needs P4:** tool proposals are safe only because edits are transactional (C05 → C07). Revision is bounded
-  because state is versioned (C06 → C09).
-- **P3 needs P5:** diagnoses rest on metrics that are diagnostics, not quality (C05, C06 → C13). Selection keeps trade-offs (C14).
-- **P5 qualifies everything:** C13 and C19 set what may not be concluded. C10-C12 bound the cost of P3.
+## Dependency structure (from the node Edges lines)
+Each node's Edges line is the source of truth. An inferential edge holds in this map only when both nodes state it;
+the others are listed under "Not reciprocated" below and do not carry the argument.
+- **P1 → P2:** the plan is where the control surfaces live (C01 enables C15, C16, C17, C18; each states the
+  dependence, C16 and C18 as proposed). C01 supplies one source of targets to C06 but does not enable it; that link
+  is non-inferential and C06 does not state it.
+- **P1 + P4 → re-execution:** the deterministic offline path (seeded generation, MGL compilation, export, metrics; X1)
+  plus pinned artifacts (C20, which supports C03) gave byte-identical output for a fixed plan and seed on one machine
+  and one build. LLM-dependent results are recorded, not reproducible; no cross-machine test exists; repetition is not
+  replication, robustness or correctness.
+- **P3 needs P4:** revision is bounded because state is versioned (C06 depends on C09; C09 supports C06). C05 states
+  that tool proposals rely on transactional edits (C05 → C07), and C07 states that revision relies on locks and scoped
+  edits (C07 → C06); neither is reciprocated yet.
+- **P3 needs P5:** diagnoses rest on metrics that are diagnostics, not quality (C05, C06 → C13; reciprocated). C14
+  states that it qualifies C06's candidate selection; C06 does not state it.
+- **P5 qualifies everything:** C13 and C19 set what may not be concluded; C13 states its qualification of C05 and C06
+  only. C10-C12 bound the cost of P3 (C12 → C04 reciprocated; C10 → C04-C06 and C12 → C05, C06 not reciprocated).
+
+## Edges
+Reciprocated edges (both nodes state them):
+
+| Edge | Relation |
+|---|---|
+| C01 - C02 | relate (same pillar; the plan holds the hierarchy, the evidence is independent) |
+| C03 → C01 | C03 supports C01; C01 depends on C03 |
+| C01 → C08 | C01 supports C08 (compiled output); C08 depends on C01 |
+| C01 → C15, C16, C17, C18 | C01 enables; each depends on C01 (C16, C18 proposed) |
+| C02 - C03 | relate |
+| C02 → C15 | C02 supports C15 (R2, motif recurrence); C15 supported by C02 |
+| C02 → C17 | C02 supports C17 (R1, R3); C17 supported by C02 |
+| C03 → C15, C16, C17, C18 | C03 supports; each depends on or is supported by C03 |
+| C20 → C03 | C20 supports C03; C03 depends on C20 |
+| C13 → C05, C06 | C13 qualifies; C05 and C06 depend on or are qualified by C13 |
+| C09 → C06 | C09 supports C06 (rollback); C06 depends on C09 |
+| C07 - C09 | shared premises (Gray, Haerder-Reuter; counted once); not an inferential edge |
+| C07, C08, C09, C20 | P4 siblings (C07, C08, C20 list all three others; C09 states C07 and C20) |
+| C09 → C20 | C09 supports C20 for auditability only; C20 supported by C09 for auditability only |
+| C09 → C19 | C09 supports C19 (in-workspace audit trail only); C19 depends on C09 |
+| C10 → C11 | C10 qualifies C11 (consent, same payload) |
+| C10 → C12 | C10 qualifies C12 (consent) |
+| C11 → C12 | C11 supports C12 (shared caps); C12 depends on C11 |
+| C20 → C11 | C20 supports C11-R1 (fixed interface) and qualifies C11 |
+| C12 → C04 | C12 qualifies C04 (roles spend) |
+| C13 → C14 | C13 bears on C14 (X7); C14 depends on C13 |
+| C13 - C19 | P5 siblings; C19 relates to C13 |
+| C15 → C17 | C15 supports C17; C17 supported by C15 |
+| C16 - C18 | siblings |
+| C17 → C18 | C17 supports C18; C18 supported by C17 |
+| C18 - C19 | relate (proposed in both) |
+| C19 - C20 | relate (provenance) |
+
+Not reciprocated (stated by one node only; not used in the argument until the other node states it):
+
+| Stated by | Edge | Missing from |
+|---|---|---|
+| C01 | supplies one source of targets to C06 (non-inferential; not an "enables" edge) | C06 |
+| C02 | qualified by C13 | C13 |
+| C03 | qualified by C13 | C13 |
+| C04 | depends on C05 | C05 (pillar P3 only) |
+| C04 | depends on C07 | C07 |
+| C04 | qualified by C13 | C13 |
+| C05 | depends on C07 (transactional edits) | C07 |
+| C06 | depends on C05 | C05 (pillar P3 only) |
+| C07 | supports C06 (locks, scoped edits) | C06 |
+| C08 | qualified by C13 | C13 |
+| C10 | qualifies C04, C05, C06 (flagged in C10) | C04, C05, C06 |
+| C10 | C09 (flagged in C10) | C09 |
+| C12 | qualifies C05, C06 | C05, C06 |
+| C12 | depends on C09 (records) | C09 |
+| C14 | qualifies C06's candidate selection | C06 |
+| C15 | qualified by C13 (proposed) | C13 |
+| C16 | qualified by C13 (proposed); C15 sibling | C13; C15 |
+| C17 | relates to C16 | C16 |
+| C17 | qualified by C13 | C13 |
+| C20 | relates to C14 via X7 (flagged) | C14 |
+
+Displaced reasons are not edges: C01's old R3 and X1 moved to C20 and its old R4 to C07 (C20 "takes over",
+C07 "R4 from C01").
 
 ## Claim nodes
 Each node, filled by its argument task, records:
@@ -46,28 +115,31 @@ Each node, filled by its argument task, records:
 - the experiments that bear on the claim;
 - the edges to other claims.
 
-| Node | Task | Claim (current wording base) | Status |
+The claim column gives the current scope in short; the node's final wording governs. The status is the node's own
+Check line.
+
+| Node | Task | Claim (current scope, short) | Status |
 |---|---|---|---|
-| C01 | RP-118 | Structured planning and deterministic compilation can improve constraint adherence | pending |
-| C02 | RP-119 | Hierarchical plans can improve explicit long-form structural control | pending |
-| C03 | RP-120 | Procedural generators complement general-purpose LLMs without model training | pending |
-| C04 | RP-121 | Specialized agents may improve multitrack coordination under matched budgets | pending |
-| C05 | RP-122 | Executable musical tools can reduce unsupported revision diagnoses | pending |
-| C06 | RP-123 | Bounded critique and revision can improve specified constraints, not necessarily aesthetics | pending |
-| C07 | RP-124 | Revision-aware edit contracts can preserve accepted state under conflicting proposals | pending |
-| C08 | RP-125 | Editable symbolic outputs support roundtrip and cross-tool inspection | pending |
-| C09 | RP-126 | Versioned persistence can improve recoverability and provenance | pending |
-| C10 | RP-127 | Explicit offline/remote boundaries can reduce unnecessary disclosure | pending |
-| C11 | RP-128 | A provider-neutral layer enables scoped local-vs-remote comparison | pending |
-| C12 | RP-129 | Budget reservation and bounded calls improve operational predictability | pending |
-| C13 | RP-130 | Symbolic metrics are diagnostics, not universal quality measures | pending |
-| C14 | RP-131 | Pareto search retains distinct trade-offs better than an unqualified single score | pending |
-| C15 | RP-132 | Explicit harmonic context and motifs can improve defined melody-structure measures | pending |
-| C16 | RP-133 | Explicit rhythmic and expressive parameters improve control of measurable attributes | pending |
-| C17 | RP-134 | Section-level plans can improve measurable full-song brief adherence | pending |
-| C18 | RP-135 | A shared album plan can coordinate cross-track constraints while retaining diversity | pending |
-| C19 | RP-136 | Provenance and similarity screening support auditable overlap-risk assessment | pending |
-| C20 | RP-137 | An openly documented platform can make its deterministic offline path re-executable (one machine, one build); LLM results recorded, not reproducible | narrowed; under re-review |
+| C01 | RP-118 | A typed plan realised deterministically should meet explicit constraints better than direct note writing, mainly on validity and bar bookkeeping; untested compiler, two preprints | lead adversarial check pending |
+| C02 | RP-119 | Explicit structure in trained generators is associated with better measured structure, in few unreplicated studies | red team and round-4 review applied; lead check pending |
+| C03 | RP-120 | Training-free procedural generators can realise an LLM's plan; complementarity unmeasured | see node |
+| C04 | RP-121 | Roles, plans, checks and scopes structure a task in one agent or several; separate agents gained only conditionally | lead check pending |
+| C05 | RP-122 | Fact-returning tools and validators are associated with fewer hallucinated facts in text and code agents; musical diagnoses untested | round-5 review applied |
+| C06 | RP-123 | With a sound check the reviser cannot edit, bounded revision can raise checked-constraint satisfaction; musical quality untested | see node |
+| C07 | RP-124 | Edit contracts keep accepted state unchanged under stale or locked proposals, at the checked granularity | see node |
+| C08 | RP-125 | MIDI and MusicXML outputs are readable by named tools; roundtrip differences enumerable after normalisation, not lossless | see node |
+| C09 | RP-126 | Versioned persistence is designed (not measured) to recover and restore stored states; history records changes, not causes | round-5 re-review applied; lead re-check pending |
+| C10 | RP-127 | Design rationale: explicit offline and remote boundaries can reduce unnecessary disclosure; no privacy guarantee | lead adversarial check pending |
+| C11 | RP-128 | Design rationale: a common contract, capability checks, per-call cost records (latency unrecorded) and failure categories make stated configurations comparable | lead adversarial check pending |
+| C12 | RP-129 | Caller-side reservation and bounded calls bound spend by construction and expose incompleteness; no net predictability claim | round-6 re-review applied |
+| C13 | RP-130 | Symbolic metrics are diagnostics, not universal quality measures | review-round5 fixes applied; lead check pending |
+| C14 | RP-131 | Nondominated selection with diversity can retain trade-offs a fixed weighted sum discards, under conditions X7 missed | see node |
+| C15 | RP-132 | Harmony and motif plans make melody-structure measures controllable and checkable as guards, not quality scores | see node |
+| C16 | RP-133 | Explicit timing, density and velocity parameters make these attributes settable and measurable | lead adversarial check pending |
+| C17 | RP-134 | Section plans state full-song targets checkable outside the generator | review rounds 3-6 applied; red team answered |
+| C18 | RP-135 | A shared album plan could state and check album-level constraints; the album layer is merged but not evaluated; coherence and diversity not claimed | lead check pending |
+| C19 | RP-136 | Provenance makes the deterministic part auditable; a library screen flags near-literal overlap at an unmeasured error rate; not overlap-risk assessment | lead adversarial check pending |
+| C20 | RP-137 | Pinned artifacts and recorded trails can make the deterministic offline path re-executable (one machine, one build); LLM results recorded, not reproducible; repetition is not replication | RP-157 answered; round-5 review confirmed |
 
 ## Known weak points the evidence round must address
 - **C04-R4:** blocked, with no study.

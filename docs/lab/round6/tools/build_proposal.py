@@ -346,6 +346,10 @@ def render_plan(feats, bl, gap):
              sum(e["cost"] == "capped" for e in EXPERIMENTS), sum(e["cost"] == "local-model" for e in EXPERIMENTS)),
          "- Baseline: Round 5 merged code (about 75%% implemented, owner 2026-12-03), credited as merged-not-gated; root "
          "predecessor MG-643.",
+         "- Note 2026-12-03 (later): \"merged-not-gated\" is superseded. On `origin/main` a3408665 the engineering ledger "
+         "records 28 of 32 Round 5 features (MG-612..643) as pass at the batch gate on main a3408665, 2026-12-03; MG-638, "
+         "MG-639 and MG-643 are pending and MG-642 is in progress. Passing a gate is not an evaluation; nothing in this "
+         "plan treats it as evidence for a claim.",
          "- Inputs: `inventory.md` (RP-158: 20 claims x 4 reasons vs code). Artefacts: `ledger-proposal.json` (RP-160), "
          "`prompts.md` (RP-161, one file, eight Spec Kit prompts per feature), `experiments-r6.md` (RP-162). All four "
          "are rendered from one table by `tools/build_proposal.py` and checked by `tools/validate_round6.py`.", "",
