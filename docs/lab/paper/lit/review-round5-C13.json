@@ -1,0 +1,393 @@
+{
+ "reviewer": "independent-review-round5-C13",
+ "date": "2026-12-03",
+ "scope": "Round-5 independent re-review of C13 (RP-086..RP-089, RP-130, red team RP-150): every change to lit/C13.json and argument-nodes/C13.md since review-round4-C13 (commit 525b01b5), i.e. commit 58ef5ce0 (round-4 fixes: Lehmkuhl, Grotschla, MuQ-Eval, Gui in R1/R2/R4, Zhang, SMART, ReaLchords, rubric, MusicRLVR, Khattar, Radzikowski; Dufour moved from contrary into R4 links; RT1-14, RT2-09, RT3-13 rewrite, RT3-14, RT4-11, claim-level CL-01..CL-04; revised_claim, counterargument, gaps, node) and commit 1d809e76 (code alignment: MG-622 coverage, CLI campaign unguarded, CLI metric count, unknown-value rules). Sorts after review-round4-C13, so its verdicts override earlier ones per reason+work_key.",
+ "method": "Identity via OpenAlex with the bearer header (12 arXiv DOIs: OpenAlex ids, author counts, first and last authors and years all match the records). Every revision-3 cached PDF in C:/GIT/MidiGenesis/docs/pdf re-hashed: all match. Text extracted with pdftotext -layout; Lehmkuhl Table 1 and App. Table 4, Grotschla Fig. 5 and Radzikowski Table 1 read on rendered pages. Code statements checked with git show origin/main (a3408665), including .autonomy/ledger.json. Node words counted per field. Counting simulated with tools/integrate.py (load_reviews, countable and its per-link rule) on a copy of lit/ including this file.",
+ "links": [
+  {
+   "reason": "C13-R2",
+   "work_key": "arxiv:2311.01616",
+   "reviewer": "independent-review-round5-C13",
+   "identity": "ok (OpenAlex W4392902957 with bearer header: 4 authors, Gui first, Emmanouilidou last, 2024; Crossref ICASSP 2024 in prior rounds)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "music_domain": "audio generative music evaluation (not symbolic)",
+   "full_text": "yes: docs/pdf/2311.01616.pdf sha256 matches the record; Sec. 4.3 and Sec. 4.4 re-read",
+   "notes": "Round-4 partial resolved: the finding now states the genre-imbalance effect as the authors do (Sec. 4.3: a genre imbalance in the reference set 'may bias FAD scores', from the five lowest per-song FAD excerpts) and keeps the measured part (agreement with MOS varies with reference set and embedding, Fig. 5; Sec. 4.4 notes MusCC seems to boost MQ prediction). Supports R2 (reference dependence), direct (generated music, audio)."
+  },
+  {
+   "reason": "C13-R2",
+   "work_key": "arxiv:2607.13903",
+   "reviewer": "independent-review-round5-C13",
+   "identity": "ok (OpenAlex W7168773872 with bearer header: 6 authors, Zhang first, Gong last, 2026; PDF running footer 'Proceedings of the 27th ISMIR Conference, Abu Dhabi, UAE, November 08-12, 2026')",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "music_domain": "audio song aesthetics evaluation on real recordings (not symbolic, not generated music)",
+   "full_text": "yes: docs/pdf/2607.13903.pdf sha256 matches; Abstract, Sec. 1, Sec. 3 re-read",
+   "notes": "Round-4 fixes applied correctly: directness indirect, venue ISMIR 2026 (confirmed by the PDF footer), limitations state shortcut-learning bias as a different mechanism. Restated so the label is unambiguous."
+  },
+  {
+   "reason": "C13-R4",
+   "work_key": "arxiv:2610.34477",
+   "reviewer": "independent-review-round5-C13",
+   "identity": "ok (OpenAlex W7223826499 with bearer header: 2 authors, Radzikowski first, Modrzejewski last, 2026)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "music_domain": "symbolic music embeddings (CLaMP 2) among others",
+   "full_text": "yes: docs/pdf/2610.34477.pdf sha256 matches; Abstract, Sec. 3 (n=780 is the smallest per-genre subset), Sec. 4.1, Table 1 read on the rendered page 4",
+   "notes": "Round-4 partial resolved. Table 1 (rendered): mean shift 20/20 for median and cubic; rotation s=0.1 music/audio median 1-4/20; mode drop, mean-matched, music/audio median 1/20-4/50, cubic 0/20-3/50; control at most 3/20 per cell. Sec. 4.1: rotation detected in at most 4 of 20 runs in every space. The corrected finding ('mean-matched mode drop only at about control level (CLaMP 2: 4 of 50 median, 2 of 50 cubic)') matches. Limitations now state synthetic perturbations and the sample-budget framing. Direct symbolic support for 'distribution metrics at typical sample sizes miss some real differences'."
+  },
+  {
+   "reason": "C13-R4",
+   "work_key": "arxiv:2606.20536",
+   "reviewer": "independent-review-round5-C13",
+   "identity": "ok (OpenAlex W7165397863 with bearer header: 3 authors, Dufour first, Perez last, 2026)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "music_domain": "none (images)",
+   "full_text": "yes: docs/pdf/2606.20536.pdf sha256 matches; Sec. 4.1 (between-seed CoV about 1.3%, 3.2x within; per-seed means 33.75-35.42), Sec. 4.4 (CoV inside [0.74%, 2.06%] across 76 cells), Sec. 6 recommendations read",
+   "notes": "Now in links (moved from contrary as round 4 asked); confirms the round-4 verdict for the link position. Every number in the finding matches. Wording note only: the authors' own rule is to treat any FID gap below about 2% as inconclusive (Sec. 6, item 2); 'gaps of a few percent can be seed artefacts' rests on the per-seed span (about 5% of the mean), a fair reading slightly beyond the authors' 2% threshold."
+  },
+  {
+   "reason": "C13-R4",
+   "work_key": "arxiv:2311.01616",
+   "reviewer": "independent-review-round5-C13",
+   "identity": "ok (OpenAlex W4392902957 with bearer header)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "music_domain": "audio generative music evaluation (not symbolic)",
+   "full_text": "yes: Sec. 3.3 and Fig. 1 re-read",
+   "notes": "Unchanged since round 4 (supports, direct); restated for completeness."
+  }
+ ],
+ "contrary_reviews": [
+  {
+   "reason": "C13-R1",
+   "work_key": "arxiv:2511.07268",
+   "reviewer": "independent-review-round5-C13",
+   "identity": "ok (OpenAlex W4416159176 with bearer header: 6 authors, Lehmkuhl first, Yuan last, 2025)",
+   "locator_checked": "yes (Table 1 on rendered page 3; App. C Table 4 on rendered page 10; Sec. 3.1, Sec. 4)",
+   "accurate": "partly",
+   "directness": "direct",
+   "music_domain": "symbolic piano music generation",
+   "notes": "Table 1 (rendered): listener means 62M 2.84, 155M 2.86, 439M 3.22, 950M 3.17, MB 839M 2.91; FMD 210.01, 187.53, 176.40, 176.80, 194.70; KLD 0.36, 0.38, 0.25, 0.29, 0.51; OA 62.85, 68.46, 71.60, 68.33, 82.21%. Three errors or omissions in the corrected finding: (1) 'KLD and OA each swapped one adjacent pair (listener gaps 0.02-0.05)': KLD swaps 62M/155M (gap 0.02), but OA swaps 155M/950M, whose listener gap is 0.31, the largest adjacent gap in the panel; (2) FMD's exact order over the four custom models rests on 176.40 vs 176.80 (0.2%), and appendix Table 4 prints FMD 176.38 for 950M, which would put 950M ahead of 439M and break the exact order: the paper is internally inconsistent on the one value that decides 'FMD exactly'; (3) with Moonbeam, FMD also misplaces it by one (194.70, behind 155M at 187.53, while listeners rate Moonbeam 2.91 above 155M at 2.86), not only OA and KLD. Corrected finding proposed in issues. Bearing unchanged: system level, five listeners, no test."
+  },
+  {
+   "reason": "C13-R1",
+   "work_key": "arxiv:2506.19085",
+   "reviewer": "independent-review-round5-C13",
+   "identity": "ok (OpenAlex W4408345698 with bearer header: 4 authors, Grotschla first, Wattenhofer last, 2025)",
+   "locator_checked": "yes (Sec. IV 7,800 + 7,800; Sec. V; Fig. 5 on a rendered crop of page 4)",
+   "accurate": "mostly (one number, one verb)",
+   "directness": "direct",
+   "music_domain": "audio text-to-music generation (not symbolic)",
+   "notes": "Fig. 5 read: PCC/SRC about CLAP-MA -0.84/-0.85, CLAP-Audio -0.68/-0.78, PANN -0.67/-0.57, VGG -0.38/-0.47, EnCodec -0.30/-0.50. 'weakly for VGGish and EnCodec (correlations about -0.4 to -0.5)' should read 'about -0.3 to -0.5' (EnCodec PCC about -0.30). 'every FAD variant ordered systems in the direction of listener preference' overstates a correlation: with 12 systems |r| below about 0.58 is not significant at 0.05, so VGGish and EnCodec FAD do not order the systems; say 'correlated with listener preference in the expected direction'. Sec. IV gives 7,800 music-preference and 7,800 text-alignment questions: correct. Riffusion usually last except under FAD-CLAP-MA (Sec. V): correct. The context still says '15,600 pairwise comparisons' (true as a total; add the split)."
+  },
+  {
+   "reason": "C13-R1",
+   "work_key": "arxiv:2603.22677",
+   "reviewer": "independent-review-round5-C13",
+   "identity": "ok (OpenAlex W7140290433 with bearer header: 3 authors, Zhu first, Li last, 2026)",
+   "locator_checked": "yes (Sec. 3.1.3 5-fold cross-validation stratified by TTM model; robustness section and limitations: pitch shift 0.43-0.51, tempo stretch 0.46-0.58)",
+   "accurate": "yes",
+   "directness": "direct",
+   "music_domain": "audio text-to-music generation (not symbolic)",
+   "notes": "Round-4 additions verified: in-distribution CV and insensitivity to structural distortions (concordance 0.43-0.58) are in the paper; the bearing now separates a learned per-sample evaluator from distribution metrics."
+  },
+  {
+   "reason": "C13-R1",
+   "work_key": "arxiv:2311.01616",
+   "reviewer": "independent-review-round5-C13",
+   "identity": "ok (OpenAlex W4392902957)",
+   "locator_checked": "yes (Sec. 4.4: 300 excerpts from five sources, 100 plus four sets of 50; 10 participants; PCC computed per test set)",
+   "accurate": "yes",
+   "directness": "direct",
+   "music_domain": "audio generative music evaluation (not symbolic)",
+   "notes": "Corrected finding (within test sets of 50-100 excerpts, about -0.6 to -0.7, 10 participants, Sec. 4.4) matches."
+  },
+  {
+   "reason": "C13-R3",
+   "work_key": "arxiv:2504.16839",
+   "reviewer": "independent-review-round5-C13",
+   "identity": "ok (OpenAlex W4415067291 with bearer header: 3 authors, Jonason first, Sturm last, 2025)",
+   "locator_checked": "yes (Sec. 4.3: 1-10 scale, 15 prompts, 407 ratings, 8 observations from 4 silent-base prompts removed, 399; Fig. 6 runs at 1000 steps with beta 0.04 and 0.00)",
+   "accurate": "yes (minor)",
+   "directness": "direct",
+   "music_domain": "symbolic piano music generation (audio-rendered reward)",
+   "notes": "Minor: the paper removes 8 observations corresponding to 4 prompts with silent base outputs; 'silent-base outputs from 4 of 15 prompts' is a fair paraphrase. Limitations (fewer pauses, the reward rates outputs above real performances) verified in Sec. 5.1."
+  },
+  {
+   "reason": "C13-R3",
+   "work_key": "arxiv:2506.14723",
+   "reviewer": "independent-review-round5-C13",
+   "identity": "ok (OpenAlex W4415312651 with bearer header: 13 authors, Wu first, Huang last, 2024)",
+   "locator_checked": "yes (Sec. 5.1; appendix metrics table with KD 46.38/1.80, C 47.22/1.80, D 44.29/1.70, C+D 46.12/1.56, ReaLchords 48.17/1.35, ReaLchords-M 54.29/1.66; App. J: 10 musicians, 192 pairs)",
+   "accurate": "yes (one attribution nuance)",
+   "directness": "direct",
+   "music_domain": "symbolic online chord accompaniment",
+   "notes": "All numbers match. Nuance: distillation alone (no reward model) already lowers chord-length entropy from 2.21 to 1.80, so 'entropy fell from 2.21 to 1.35-1.80 even with penalties' credits reward RL with a drop that is partly distillation; reward RL takes it further (1.35-1.70, except C at 1.80). The R3 argument_note lists 'ReaLchords entropy 2.21 to 1.35-1.80' as diversity loss under optimisation; see issue 9."
+  },
+  {
+   "reason": "C13-R3",
+   "work_key": "arxiv:2610.03589",
+   "reviewer": "independent-review-round5-C13",
+   "identity": "ok (OpenAlex W7220401283 with bearer header: 6 authors, Wang first, Smith last, 2026)",
+   "locator_checked": "yes (36 of 52, 69%, 95% interval 48-89%, sign test p = 0.008)",
+   "accurate": "yes",
+   "directness": "direct",
+   "music_domain": "audio text-to-music generation (not symbolic)",
+   "notes": "Bootstrap interval and comparison target (untrained model) now stated."
+  },
+  {
+   "reason": "C13-R3",
+   "work_key": "arxiv:2609.23665",
+   "reviewer": "independent-review-round5-C13",
+   "identity": "ok (OpenAlex W7214058364 with bearer header: 2 authors, Liu first, Tang last, 2026)",
+   "locator_checked": "yes (Table 57: corpus 2.63, base 2.06, RL binary credit 1.85, MusicRLVR 1.89)",
+   "accurate": "yes",
+   "directness": "direct",
+   "music_domain": "symbolic ABC melody generation",
+   "notes": "Table 57 figure added correctly."
+  },
+  {
+   "reason": "C13-R3",
+   "work_key": "arxiv:2611.33398",
+   "reviewer": "independent-review-round5-C13",
+   "identity": "ok (OpenAlex W7240086965 with bearer header: 5 authors, Khattar first, Wang last, 2026)",
+   "locator_checked": "yes (Sec. 4: handover 50% at N = 5 to 10% at N = 75; safe completion 82% at N = 30 to 70% at N = 75)",
+   "accurate": "yes",
+   "directness": "indirect",
+   "music_domain": "none (robotics)",
+   "notes": "Entailment now says the decline starts at N = 5: correct."
+  }
+ ],
+ "reasons": [
+  {
+   "id": "C13-R1",
+   "countable_links": 6,
+   "direct_links": 1,
+   "comment": "Links unchanged since round 4 (Lerch survey, Yang-Lerch, Theis, Yin 2023, Urbano 2013 indirect; Huang 2025 direct, audio). Counts 6/1 with the round-4 restatements. The concession side (contrary) still overstates Lehmkuhl and Grotschla slightly (issues 1-5); the counted support is unaffected."
+  },
+  {
+   "id": "C13-R2",
+   "countable_links": 7,
+   "direct_links": 5,
+   "comment": "Gui accepted (supports, direct audio) after the Sec. 4.3 rewording; Zhang indirect. Direct: Yang-Lerch, MusPy, Kumar-Sarmento, FMD (Retkowski), Gui. Indirect: McKay-Fujinaga, Zhang."
+  },
+  {
+   "id": "C13-R3",
+   "countable_links": 5,
+   "direct_links": 2,
+   "comment": "Unchanged membership: Gao, Pan, PESQetarian indirect; Sequence Tutor and Wu 2026 direct. Contrary entries corrected per round 4 and verified; the must_answer reply now names MidiGenesis's iterated search, verified against origin/main code (one stale clause: MG-622 is now gated, issue 6)."
+  },
+  {
+   "id": "C13-R4",
+   "countable_links": 9,
+   "direct_links": 3,
+   "comment": "Radzikowski accepted (direct symbolic) after the mode-drop correction; Dufour now a link (supports, indirect). Direct: Yin 2023, Gui, Radzikowski. Indirect: Agarwal, Sterne, Urbano 2011, Urbano 2013, Madaan, Dufour. The missingness half is still non-music only (stated)."
+  }
+ ],
+ "argument_notes": [
+  {
+   "reason": "C13-R1",
+   "verdict": "follows from counted links; concession wording slightly overstated",
+   "comment": "Support half unchanged and fine. The widened concession is right in direction, but two phrases overstate the contrary studies in the opponent's favour, which is not dishonest but is inaccurate: 'FMD ordered four symbolic piano models as five listeners did and KLD and OA came close' (OA's swap spans the largest listener gap, 0.31; FMD's exact order rests on a 0.4-point margin that the paper's appendix table reverses) and 'every FAD variant ordered 12 audio systems' (VGGish and EnCodec correlate at about -0.3 to -0.5, not significant with 12 systems). The per-piece answer is unaffected and is now worded 'was found'."
+  },
+  {
+   "reason": "C13-R2",
+   "verdict": "follows",
+   "comment": "Gui now 'genre imbalance only suggested'; Zhang 'a learned aesthetic scorer favouring pop on real recordings'. Both match the sources. The encoding hedge is unchanged and was verified in round 4."
+  },
+  {
+   "reason": "C13-R3",
+   "verdict": "follows; answers the must_answer honestly; one stale code fact",
+   "comment": "The false premise is withdrawn and the replacement text matches the code on origin/main a3408665: src/evolution has evolution.cpp, local_refinement.cpp (line 1: hill climbing, bounded beam, simulated annealing, Pareto acceptance), diversity_search.cpp, campaign.cpp, staged_campaign.cpp; MG-622 guards are used only by src/mcp/evolution_tools.cpp (include at line 30, guard schema at line 965, refine call at line 844) and by tests; CLI campaign scores with analysis::compositeScore(analysis::computeMetrics(c), w) at src/evolution/campaign.cpp:160 and calls evolve at :164 with no guard, reached from src/cli/main.cpp:383. docs/lab/mcp-trial.md:22-23 records the gamed evolve_search winner (i22, contour_flat, A4/G4 69/67 oscillation, every objective in band). Stale: '(merged, not yet gated ...)': the origin/main ledger records MG-622 state pass on batch gate 20261203T181655Z (source revision ce8d55a2, commit a3408665). Minor: ReaLchords entropy clause (issue 9)."
+  },
+  {
+   "reason": "C13-R4",
+   "verdict": "follows; drop '(pending re-review)'",
+   "comment": "Dufour is now a counted link, so the size statement rests on a counted source. Radzikowski is accepted in this review, so '(pending re-review)' should go. Numbers match Radzikowski Table 1 and Dufour Sec. 4."
+  }
+ ],
+ "code_alignment_check": [
+  {
+   "statement": "MidiGenesis core ships generational evolution, hill climbing, beam search, simulated annealing, quality-diversity search and overnight campaigns (C13-R3.argument_note)",
+   "verdict": "verified",
+   "evidence": "origin/main src/evolution/evolution.cpp, local_refinement.cpp:1 and :33-36, diversity_search.cpp, campaign.cpp, staged_campaign.cpp"
+  },
+  {
+   "statement": "MG-622 guards cover the MCP evolve tools; CLI campaign evolves on the unguarded composite, src/evolution/campaign.cpp:160-164 (C13-R3.argument_note, gaps, node Qualifiers)",
+   "verdict": "verified",
+   "evidence": "origin/main src/evolution/campaign.cpp:160 (ScoreFn = compositeScore(computeMetrics)) and :164 (evolve); src/cli/main.cpp:383 (runCampaign); melody_guards.h is included only by src/mcp/evolution_tools.cpp:30 and tests; staged_campaign.cpp:202 also evolves unguarded but has no CLI or MCP caller"
+  },
+  {
+   "statement": "MG-622 'merged, not yet gated' (C13-R3.argument_note; gaps)",
+   "verdict": "stale",
+   "evidence": "origin/main .autonomy/ledger.json: MG-622 state 'pass', source_revision ce8d55a2, gate run 20261203T181655Z (commit a3408665, 2026-12-03 18:45 UTC); it was true at 753a1b38 when 1d809e76 was written"
+  },
+  {
+   "statement": "an evolve_search winner was recorded gaming the metrics (docs/lab/mcp-trial.md)",
+   "verdict": "verified",
+   "evidence": "origin/main docs/lab/mcp-trial.md:18 and :22-23"
+  },
+  {
+   "statement": "CLI analyze reports 39 of about 110 registered metrics, src/cli/main.cpp:204-235 (gaps)",
+   "verdict": "incomplete",
+   "evidence": "origin/main src/cli/main.cpp:204-209 emits computeMetrics (39 metric ids in src/analysis/analysis.cpp:238-559) and :219-226 also emits songMetrics from computeSongDescriptors (8 song.* metrics, src/analysis/metric_song.cpp:266-311, MG-623), present at 753a1b38 too. So the CLI reports 39 baseline plus 8 song-level metrics; '39' holds only for the pinned X6 build (experiments.md line 113, deviations.md item 5)."
+  },
+  {
+   "statement": "unknown values: Pareto ranking incomparable or pessimistic (src/analysis/ranking.cpp); the composite differs (gaps)",
+   "verdict": "verified",
+   "evidence": "origin/main src/analysis/ranking.cpp:23, :40-44, :77-78; the composite excludes unknown metrics and renormalises the weights (src/analysis/analysis.cpp:734-750)"
+  }
+ ],
+ "no_direct_search_review": [
+  {
+   "reason": "all",
+   "verdict": "n/a",
+   "comment": "No reason carries a no_direct_search string; search-log-C13.jsonl unchanged since round 4; screening-C13.csv gains one row recording Dufour's move into R4 links (consistent)."
+  }
+ ],
+ "redteam_answer_check": [
+  {
+   "finding": "R1 missed contrary, cherry-picking, overstated links, directness, base rate, must_answer (RT1-01..RT1-14)",
+   "answered": "yes; all 14 carry answer types (c/b); RT1-14 corrects Lehmkuhl and Grotschla, but the correction still overstates both slightly (issues 1, 3-5); RT1-03 and RT1-05 keep superseded wording (issue 10)"
+  },
+  {
+   "finding": "R2 encoding hedge, Retkowski, Gui, Zhang, McKay, base rate, must_answer (RT2-01..RT2-09)",
+   "answered": "yes; RT2-05 keeps 'direct (audio)' for Zhang, superseded by RT2-09 (issue 10)"
+  },
+  {
+   "finding": "R3 missed contrary (SMART, ReaLchords, rubric, MusicRLVR), Khattar, cherry-picking, overstated links, base rate, must_answer (RT3-01..RT3-14)",
+   "answered": "yes; the RT3-13 must_answer is now honest (premise withdrawn, iterated search named, verified in code), the old reply kept as superseded_response; one stale code fact (issue 6)"
+  },
+  {
+   "finding": "R4 Radzikowski, Gui, Dufour, Madaan, directness, base rate, must_answer (RT4-01..RT4-11)",
+   "answered": "yes; RT4-01 action and RT4-08 still call Dufour a bounding contrary (issue 10)"
+  },
+  {
+   "finding": "Claim level: verdict narrow, strongest counterargument, proposed wording (CL-01..CL-04)",
+   "answered": "yes; CL-02 and CL-04 answered; the counterargument wording needs the issue-3 precision"
+  }
+ ],
+ "node_review": {
+  "file": "docs/lab/paper/argument-nodes/C13.md",
+  "word_count": "267 words in the six fields including bold labels (257 without), heading and Check line excluded: within 275 (8 words of slack). By whole-file wc -w it is 289 (round 4 reported 272 by wc -w); the six-field count is the convention most round-4/5 reviews use (C12, C17, C20).",
+  "follows_from_counted_links": "yes, except the counterargument wording",
+  "issues": [
+   "Strongest counterargument: 'Distribution metrics ranked systems as listener panels did' -> 'roughly as listener panels did' (issue 5).",
+   "Qualifiers '(MG-622 guards cover MCP evolve tools only; CLI campaign is unguarded)': verified against origin/main (campaign.cpp:160-164; guards only in src/mcp/evolution_tools.cpp).",
+   "Warrant R4 now cites Agarwal and Yin (counted); Radzikowski is accepted here and could return to the warrant if wanted.",
+   "X6 (5 of 5 testable pitch metrics; velocity invariance partly failed) and X7 (0.68 vs random 0.70) match experiments.md lines 118-123 and 135-143.",
+   "Edges unchanged and acceptable; the counterargument response ('no symbolic per-piece validation was found') is honest."
+  ]
+ },
+ "claim_wording": {
+  "claim": "C13",
+  "revised_claim": "Acceptable after issue 3 (narrow-margin and correlation wording for Lehmkuhl and Grotschla).",
+  "r1_revised_text": "Needs issue 2: 'in the same order as listener panels' overstates.",
+  "r2_revised_text": "Acceptable.",
+  "r3_revised_text": "Acceptable.",
+  "r4_revised_text": "Acceptable: the 1-2% figure now comes from a counted link (Dufour)."
+ },
+ "issues": [
+  {
+   "n": 1,
+   "field": "reasons[0].contrary[2].finding (Lehmkuhl, arxiv:2511.07268)",
+   "severity": "fix",
+   "problem": "'KLD and OA each swapped one adjacent pair (listener gaps 0.02-0.05)' is wrong for OA (its 155M/950M swap spans a 0.31 listener gap, the largest); FMD's exact order rests on 176.40 vs 176.80 and App. Table 4 prints 176.38 for 950M (reversing it); FMD also places Moonbeam (194.70) behind 155M (187.53) while listeners rate it higher (2.91 vs 2.86).",
+   "wording": "FMD ordered the final checkpoints of four custom MAESTRO piano models as five listeners did in Table 1 (listener means 2.84, 2.86, 3.17, 3.22), though the top two differ by 176.40 vs 176.80 and the appendix table gives 176.38, which reverses them; KLD swapped the two smallest models (listener gap 0.02) and OA swapped 155M and 950M (gap 0.31); with the Moonbeam model on the same reference OA ranked it best, KLD worst and FMD fourth while listeners put it third of five; the authors call the metrics generally correlated with listeners yet say none fully captured musical quality."
+  },
+  {
+   "n": 2,
+   "field": "reasons[0].revised_text",
+   "severity": "fix",
+   "problem": "'Distribution-level metrics have ranked systems in the same order as listener panels within one matched corpus (symbolic piano; audio)' is no longer supported after the round-4 corrections (only FMD in Table 1 matches exactly, by a narrow margin; the audio evidence is a correlation of about -0.3 to -0.85).",
+   "wording": "Distribution-level metrics have ranked systems roughly in the order of listener panels (symbolic piano: one of three metrics exactly, over four models; audio: correlations from weak to strong), but that system-level agreement does not license judging individual pieces, which is how MidiGenesis uses its metrics."
+  },
+  {
+   "n": 3,
+   "field": "revised_claim; counterargument",
+   "severity": "fix",
+   "problem": "revised_claim 'FMD exactly, KLD and OA closely; ... every FAD variant' and the counterargument 'FMD ordered four symbolic piano models as five listeners did, with KLD and OA close ... every FAD variant ordered 12 audio systems in the direction of 7,800 listener preferences' carry the issue-1 and issue-4 overstatements.",
+   "wording": "revised_claim: '(Lehmkuhl et al. 2025, symbolic piano: FMD in the listeners' order by a narrow margin, KLD and OA with one swap each; Grotschla et al. 2025, audio: every FAD variant correlated with preference in the expected direction, weakly to strongly)'. counterargument: 'FMD ordered four symbolic piano models as five listeners did by a narrow margin, with KLD and OA one swap each (Lehmkuhl et al. 2025); every FAD variant correlated with 7,800 listener preferences over 12 audio systems in the expected direction, strongly for music-trained CLAP (about -0.85) and weakly for VGGish and EnCodec (Grotschla et al. 2025); ...'"
+  },
+  {
+   "n": 4,
+   "field": "reasons[0].contrary[3].finding and .context (Grotschla, arxiv:2506.19085)",
+   "severity": "fix",
+   "problem": "'(correlations about -0.4 to -0.5)' for VGGish and EnCodec: the EnCodec PCC is about -0.30; 'every FAD variant ordered systems' overstates correlations that are not significant for two variants with 12 systems. The context '15,600 pairwise comparisons' lacks the split.",
+   "wording": "finding: '... every FAD variant correlated with listener preference in the expected direction, weakly for VGGish and EnCodec (about -0.3 to -0.5, not significant with 12 systems) and strongly for music-trained CLAP (about -0.85); ...'. context: '15,600 pairwise questions (7,800 music preference, 7,800 text alignment) by more than 2,500 participants'."
+  },
+  {
+   "n": 5,
+   "field": "reasons[0].argument_note; argument-nodes/C13.md Strongest counterargument",
+   "severity": "fix",
+   "problem": "The argument_note repeats 'FMD ordered four symbolic piano models as five listeners did and KLD and OA came close' and 'every FAD variant ordered 12 audio systems in the direction of 7,800 preference comparisons'; the node says 'Distribution metrics ranked systems as listener panels did'.",
+   "wording": "argument_note: 'FMD ordered four symbolic piano models as five listeners did by a narrow margin and KLD and OA each swapped one pair (Lehmkuhl et al.), every FAD variant correlated with 7,800 preference comparisons over 12 audio systems in the expected direction, strongly only for music-trained CLAP (Grotschla et al.)'. node: 'Distribution metrics ranked systems roughly as listener panels did' (+1 word; six-field count 268)."
+  },
+  {
+   "n": 6,
+   "field": "reasons[2].argument_note; gaps",
+   "severity": "fix",
+   "problem": "'which is why MG-622 melody guards exist (merged, not yet gated; ...)' and 'the MG-622 guards (merged, not yet gated)' are stale: the origin/main ledger records MG-622 pass on batch gate 20261203T181655Z (commit a3408665).",
+   "wording": "argument_note: '(gated 2026-12-03; they cover the MCP evolve tools, while CLI campaign evolves on the unguarded composite, src/evolution/campaign.cpp:160-164)'; gaps: 'the MG-622 guards (gated 2026-12-03)'."
+  },
+  {
+   "n": 7,
+   "field": "gaps (code alignment sentence)",
+   "severity": "fix",
+   "problem": "'CLI analyze reports 39 of about 110 registered metrics (RP-158 inventory count; src/cli/main.cpp:204-235)' omits the 8 song-level metrics the same command emits (songMetrics, src/cli/main.cpp:219-226, MG-623); 39 holds for the pinned X6 build only.",
+   "wording": "'CLI analyze reports the 39 baseline metrics plus 8 song-level metrics of about 110 registered (RP-158 inventory count; src/cli/main.cpp:204-235; the pinned X6 build reported 39)'."
+  },
+  {
+   "n": 8,
+   "field": "reasons[3].argument_note",
+   "severity": "fix",
+   "problem": "'(pending re-review)' after the Radzikowski clause; it is accepted in this review.",
+   "wording": "delete '(pending re-review)'."
+  },
+  {
+   "n": 9,
+   "field": "reasons[2].contrary[5].finding (ReaLchords, arxiv:2506.14723); reasons[2].argument_note",
+   "severity": "minor",
+   "problem": "The entropy drop 2.21 -> 1.35-1.80 is attributed to reward RL; distillation alone already gives 1.80.",
+   "wording": "finding: '... chord-length entropy fell from 2.21 to 1.80 with distillation alone and to 1.35-1.80 with reward RL, even with penalties'; argument_note: 'ReaLchords entropy 2.21 to 1.80 with distillation and 1.35 with reward RL'."
+  },
+  {
+   "n": 10,
+   "field": "reasons[0].redteam_response.responses RT1-03, RT1-05; reasons[1].redteam_response.responses RT2-05; reasons[3].redteam_response.responses RT4-01 (action), RT4-08",
+   "severity": "minor (bookkeeping)",
+   "problem": "Superseded statements remain unannotated: RT1-03 'most FAD variants rank Suno v3.5 last'; RT1-05 'Sec. 4.2 per-song FAD'; RT2-05 'merged as a direct (audio) link' (Zhang now indirect); RT4-01 'Dufour merged as bounding contrary' and RT4-08 'Dufour (bounding contrary)' (now a link).",
+   "wording": "Append to each: 'Superseded by review-round4-C13 (see RT1-14 / RT2-09 / RT4-11).', or move the old text to superseded_response as was done for RT3-13."
+  }
+ ],
+ "closure": {
+  "verdict": "C13 can close after fixes 1-8 (text corrections only; 9-10 are minor and can be done in the same pass). Every reason has at least 2 counted links with this file included (R1 6/1, R2 7/5, R3 5/2, R4 9/3).",
+  "new_red_team_needed": "no: no reason was replaced or materially reworded since RP-150; the round-4 R4 wording adopts the red team's own sizing request, and the fixes proposed here only bring wording closer to the sources."
+ },
+ "claims": [
+  {
+   "id": "C13",
+   "comment": "Round 5: round-4 fixes verified (Radzikowski, Gui, Dufour, Zhang, SMART, ReaLchords, rubric, MusicRLVR, Khattar, MuQ-Eval accurate; RT3-13 premise withdrawn and code-verified). Remaining: Lehmkuhl and Grotschla still slightly overstated in the opponent's favour (OA's swap spans the largest listener gap; FMD's exact order hinges on a value the appendix contradicts; VGGish and EnCodec correlations weak); R1 revised_text 'same order'; MG-622 now gated; CLI analyze also emits 8 song metrics. Counts R1 6/1, R2 7/5, R3 5/2, R4 9/3. Can close after fixes 1-8; no new red team."
+  }
+ ],
+ "totals": {
+  "links_reviewed": 5,
+  "supports": 5,
+  "partial": 0,
+  "contrary_entries_reviewed": 9,
+  "revision3_provenance": "all revision>=3 links and contrary entries carry source_url and cache_sha256; all cached PDFs re-hashed and match",
+  "directness_changed": []
+ }
+}
