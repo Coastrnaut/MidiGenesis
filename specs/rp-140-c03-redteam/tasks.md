@@ -55,3 +55,15 @@ MVP = US1 (blind opposing case). US2 adds the audit; the record is written once 
 ## Phase 6: Convergence
 
 - [X] T015 Add an evidence_crosswalk to docs/lab/paper/lit/redteam-C03.json mapping each evidence work_key to its screening rows (reason, decision) and flagging audit-only re-reads per FR-003/FR-005 (partial)
+
+## Phase 7: Convergence
+
+- [X] T016 Write the blind negation of the replaced C03-R3 (revised_text in lit/C03.json; inputs: claim_text, revised_claim, R3 text/revised_text, scope.md only) and >= 10 preregistered R3 queries into specs/rp-140-c03-redteam/r3-supplement.md before the first R3 query is run per FR-001, US1/AC1 (partial)
+- [X] T017 Run every preregistered R3 query (OpenAlex primary; Crossref, DataCite, arXiv listing or Europe PMC when OpenAlex returns 429, recorded in the log), log each call to the NEW file docs/lab/paper/lit/search-log-redteam-C03-R3.jsonl, screen the top 15 hits per query into the NEW docs/lab/paper/lit/screening-redteam-C03-R3.csv and compute the R3 base rate per FR-002, FR-003, FR-004, SC-001 (partial)
+- [X] T018 Verify each included R3 work (identity, OA PDF in docs/pdf with sha256, locator read, numbers, quote < 15 words, direct, music_domain) and draft the R3 opposing argument with a timestamp before reading any C03 R3 links per FR-005, FR-006, FR-011, US1/AC3 (partial)
+- [X] T019 Unblind: read the C03-R3 links, contrary entries, notes, argument_note, the C03 node, review files and first-round redteam-C03.json; audit the R3 selection and give a verdict, proposed wording, must_answer and a claim-level comment per FR-007, FR-008, US2 (partial)
+- [X] T020 Write the NEW docs/lab/paper/lit/redteam-C03-R3.json (R3 only plus claim-level comment; indent=1, UTF-8, LF), validate JSON/JSONL/CSV parsing, quote lengths and sha256, and confirm that no first-round file changed per FR-009, FR-010, SC-004 (partial)
+
+## Phase 8: Convergence
+
+- [X] T021 Read the first-round docs/lab/paper/lit/redteam-C03.json and the C03 section of docs/lab/paper/counterarguments.md for overlap with the new C03-R3 (verifiers, checkability, harmonic analysis) and record prior coverage in docs/lab/paper/lit/redteam-C03-R3.json audit per FR-007, T019 (partial)
