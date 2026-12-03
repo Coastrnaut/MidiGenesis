@@ -39,3 +39,7 @@
   2. Clause b: Dai, Yu and Dannenberg 2022.
   3. Clause c: Naruse et al. 2022 alone.
   4. Concessions: one generator study, a listener gap, the pasting caveat, and harmony-frame causation untested.
+
+## Round 5 results (review-round5-C02, 2026-12-03)
+
+- Clause (c) corrected: Naruse measured listener-located boundaries and rated closure (3.00-3.28 of 4 vs 1.29 for cut-off pieces), no tonic or note lengths; revised_text, argument_note, entailment, R3-F3 and must_answer updated. Counts: R3 5 counted, 4 direct (Naruse direct per review-round5).

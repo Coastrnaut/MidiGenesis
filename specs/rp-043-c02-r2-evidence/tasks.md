@@ -101,3 +101,10 @@ MVP is US1. End state: "implemented, awaiting re-review".
 - [X] T029 Reword Zhou et al. 2024 (one illustrative case; copying "occasionally"; condition-adherence GPT-4 6.3, Gemma 4.6, Llama2 4.3, Qwen 2.9) and use "sometimes copied", per contrary_reviews[Zhou] (contradicts)
 - [X] T030 Fix Bhandari & Colton R2 locator (Sec 5 p.13, Sec 6 p.14), mark directness indirect and not independent of Shih et al., per contrary_reviews[Bhandari R2] (partial)
 - [X] T031 Rewrite C02-R2 revised_text per review-round4-C02 reason_tests[C02-R2].proposal with "sometimes copied", update argument_note and redteam_response R2-F3, and log "RP-043 round-4 fix" with quickstart Results (contradicts)
+
+## Phase 10: Convergence
+
+- [X] T032 Add "on a 10-point scale" to the Zhou et al. 2024 (arxiv:2407.21531) R2 contrary finding, per review-round5-C02 wording_proposals W12 (partial)
+- [X] T033 Record a round-5 review_response on C02-R2, a wording_log entry and a search-log note "RP-043 round-5 fix"; update quickstart Results (missing)
+
+Note (round 5): results recorded in research.md (the round-5 brief limits writes to tasks.md, research.md and trace.md, so quickstart.md was left unchanged).
