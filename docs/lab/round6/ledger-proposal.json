@@ -49,28 +49,27 @@
     {
       "index": 2,
       "features": [
-        "R6-002",
         "R6-003",
         "R6-004",
         "R6-006",
         "R6-010",
         "R6-012",
-        "R6-013"
+        "R6-013",
+        "R6-025"
       ],
       "rationale": "6 build/experiment + 1 research-only; no shared file area; every predecessor in an earlier batch"
     },
     {
       "index": 3,
       "features": [
+        "R6-002",
         "R6-015",
         "R6-018",
         "R6-023",
-        "R6-025",
         "R6-027",
-        "R6-029",
-        "R6-058"
+        "R6-029"
       ],
-      "rationale": "6 build/experiment + 1 research-only; no shared file area; every predecessor in an earlier batch"
+      "rationale": "6 build/experiment + 0 research-only; no shared file area; every predecessor in an earlier batch"
     },
     {
       "index": 4,
@@ -80,9 +79,10 @@
         "R6-043",
         "R6-044",
         "R6-047",
-        "R6-049"
+        "R6-049",
+        "R6-058"
       ],
-      "rationale": "6 build/experiment + 0 research-only; no shared file area; every predecessor in an earlier batch"
+      "rationale": "6 build/experiment + 1 research-only; no shared file area; every predecessor in an earlier batch"
     },
     {
       "index": 5,
@@ -115,128 +115,116 @@
         "R6-022",
         "R6-028",
         "R6-033",
-        "R6-046",
-        "R6-048"
+        "R6-048",
+        "R6-050"
       ],
       "rationale": "6 build/experiment + 0 research-only; no shared file area; every predecessor in an earlier batch"
     },
     {
       "index": 8,
       "features": [
-        "R6-050",
-        "R6-054",
         "R6-056",
         "R6-062",
         "R6-066",
-        "R6-067"
+        "R6-067",
+        "R6-068",
+        "R6-069"
       ],
       "rationale": "6 build/experiment + 0 research-only; no shared file area; every predecessor in an earlier batch"
     },
     {
       "index": 9,
       "features": [
-        "R6-068",
-        "R6-069",
+        "R6-057",
+        "R6-070",
         "R6-076",
         "R6-085",
         "R6-086",
         "R6-099",
-        "R6-206"
-      ],
-      "rationale": "6 build/experiment + 1 research-only; no shared file area; every predecessor in an earlier batch"
-    },
-    {
-      "index": 10,
-      "features": [
-        "R6-070",
-        "R6-077",
-        "R6-078",
-        "R6-079",
-        "R6-106",
-        "R6-113",
-        "R6-181",
+        "R6-206",
         "R6-211"
       ],
       "rationale": "6 build/experiment + 2 research-only; no shared file area; every predecessor in an earlier batch"
     },
     {
-      "index": 11,
+      "index": 10,
       "features": [
         "R6-074",
+        "R6-077",
+        "R6-078",
+        "R6-079",
+        "R6-106",
+        "R6-113",
+        "R6-181"
+      ],
+      "rationale": "6 build/experiment + 1 research-only; no shared file area; every predecessor in an earlier batch"
+    },
+    {
+      "index": 11,
+      "features": [
         "R6-080",
         "R6-081",
         "R6-082",
         "R6-089",
-        "R6-107"
+        "R6-107",
+        "R6-108"
       ],
       "rationale": "6 build/experiment + 0 research-only; no shared file area; every predecessor in an earlier batch"
     },
     {
       "index": 12,
       "features": [
+        "R6-046",
+        "R6-063",
         "R6-083",
         "R6-087",
-        "R6-108",
-        "R6-114",
-        "R6-115",
-        "R6-117"
-      ],
-      "rationale": "6 build/experiment + 0 research-only; no shared file area; every predecessor in an earlier batch"
-    },
-    {
-      "index": 13,
-      "features": [
-        "R6-063",
-        "R6-088",
         "R6-109",
-        "R6-119",
-        "R6-120",
-        "R6-121",
+        "R6-114",
         "R6-160"
       ],
       "rationale": "6 build/experiment + 1 research-only; no shared file area; every predecessor in an earlier batch"
     },
     {
-      "index": 14,
+      "index": 13,
       "features": [
         "R6-064",
         "R6-065",
         "R6-110",
         "R6-111",
         "R6-112",
-        "R6-122"
+        "R6-115"
+      ],
+      "rationale": "6 build/experiment + 0 research-only; no shared file area; every predecessor in an earlier batch"
+    },
+    {
+      "index": 14,
+      "features": [
+        "R6-042",
+        "R6-116",
+        "R6-117",
+        "R6-119",
+        "R6-121",
+        "R6-126"
       ],
       "rationale": "6 build/experiment + 0 research-only; no shared file area; every predecessor in an earlier batch"
     },
     {
       "index": 15,
       "features": [
-        "R6-039",
-        "R6-040",
-        "R6-042",
-        "R6-116",
+        "R6-120",
+        "R6-122",
         "R6-123",
-        "R6-124"
-      ],
-      "rationale": "6 build/experiment + 0 research-only; no shared file area; every predecessor in an earlier batch"
-    },
-    {
-      "index": 16,
-      "features": [
-        "R6-118",
-        "R6-125",
-        "R6-126",
-        "R6-129",
+        "R6-124",
         "R6-136",
         "R6-141"
       ],
       "rationale": "6 build/experiment + 0 research-only; no shared file area; every predecessor in an earlier batch"
     },
     {
-      "index": 17,
+      "index": 16,
       "features": [
-        "R6-127",
-        "R6-132",
+        "R6-125",
+        "R6-129",
         "R6-137",
         "R6-138",
         "R6-142",
@@ -245,50 +233,61 @@
       "rationale": "6 build/experiment + 0 research-only; no shared file area; every predecessor in an earlier batch"
     },
     {
-      "index": 18,
+      "index": 17,
       "features": [
+        "R6-127",
+        "R6-132",
         "R6-139",
         "R6-140",
         "R6-144",
-        "R6-146",
-        "R6-151",
-        "R6-158"
+        "R6-146"
+      ],
+      "rationale": "6 build/experiment + 0 research-only; no shared file area; every predecessor in an earlier batch"
+    },
+    {
+      "index": 18,
+      "features": [
+        "R6-040",
+        "R6-054",
+        "R6-088",
+        "R6-118",
+        "R6-143",
+        "R6-148"
       ],
       "rationale": "6 build/experiment + 0 research-only; no shared file area; every predecessor in an earlier batch"
     },
     {
       "index": 19,
       "features": [
-        "R6-143",
-        "R6-147",
-        "R6-148",
         "R6-149",
-        "R6-152",
-        "R6-153"
+        "R6-151",
+        "R6-158",
+        "R6-166",
+        "R6-176",
+        "R6-182"
       ],
       "rationale": "6 build/experiment + 0 research-only; no shared file area; every predecessor in an earlier batch"
     },
     {
       "index": 20,
       "features": [
-        "R6-150",
-        "R6-155",
-        "R6-157",
-        "R6-166",
-        "R6-176",
-        "R6-182",
-        "R6-188"
+        "R6-152",
+        "R6-153",
+        "R6-167",
+        "R6-171",
+        "R6-178",
+        "R6-183"
       ],
-      "rationale": "6 build/experiment + 1 research-only; no shared file area; every predecessor in an earlier batch"
+      "rationale": "6 build/experiment + 0 research-only; no shared file area; every predecessor in an earlier batch"
     },
     {
       "index": 21,
       "features": [
-        "R6-156",
-        "R6-167",
-        "R6-171",
-        "R6-178",
-        "R6-183",
+        "R6-155",
+        "R6-157",
+        "R6-168",
+        "R6-169",
+        "R6-177",
         "R6-184"
       ],
       "rationale": "6 build/experiment + 0 research-only; no shared file area; every predecessor in an earlier batch"
@@ -296,150 +295,152 @@
     {
       "index": 22,
       "features": [
-        "R6-168",
-        "R6-169",
-        "R6-177",
+        "R6-007",
+        "R6-156",
+        "R6-172",
         "R6-185",
-        "R6-192",
-        "R6-199"
+        "R6-188",
+        "R6-192"
       ],
       "rationale": "6 build/experiment + 0 research-only; no shared file area; every predecessor in an earlier batch"
     },
     {
       "index": 23,
       "features": [
-        "R6-007",
-        "R6-014",
-        "R6-030",
-        "R6-172",
-        "R6-187",
-        "R6-189"
+        "R6-017",
+        "R6-024",
+        "R6-039",
+        "R6-045",
+        "R6-051",
+        "R6-052"
       ],
       "rationale": "6 build/experiment + 0 research-only; no shared file area; every predecessor in an earlier batch"
     },
     {
       "index": 24,
       "features": [
-        "R6-017",
-        "R6-024",
-        "R6-031",
-        "R6-038",
-        "R6-045",
-        "R6-051"
-      ],
-      "rationale": "6 build/experiment + 0 research-only; no shared file area; every predecessor in an earlier batch"
-    },
-    {
-      "index": 25,
-      "features": [
         "R6-037",
-        "R6-052",
-        "R6-053",
         "R6-059",
-        "R6-100",
-        "R6-130"
-      ],
-      "rationale": "6 build/experiment + 0 research-only; no shared file area; every predecessor in an earlier batch"
-    },
-    {
-      "index": 26,
-      "features": [
-        "R6-041",
-        "R6-091",
-        "R6-101",
-        "R6-128",
-        "R6-131",
-        "R6-133"
-      ],
-      "rationale": "6 build/experiment + 0 research-only; no shared file area; every predecessor in an earlier batch"
-    },
-    {
-      "index": 27,
-      "features": [
-        "R6-092",
-        "R6-093",
-        "R6-095",
-        "R6-135",
+        "R6-130",
+        "R6-133",
         "R6-154",
         "R6-170"
       ],
       "rationale": "6 build/experiment + 0 research-only; no shared file area; every predecessor in an earlier batch"
     },
     {
-      "index": 28,
+      "index": 25,
       "features": [
+        "R6-041",
+        "R6-131",
+        "R6-135",
         "R6-173",
-        "R6-190",
-        "R6-195",
-        "R6-196",
-        "R6-198",
-        "R6-200"
+        "R6-187",
+        "R6-189"
       ],
       "rationale": "6 build/experiment + 0 research-only; no shared file area; every predecessor in an earlier batch"
     },
     {
-      "index": 29,
+      "index": 26,
       "features": [
         "R6-174",
         "R6-175",
+        "R6-190",
+        "R6-195",
+        "R6-196",
+        "R6-199"
+      ],
+      "rationale": "6 build/experiment + 0 research-only; no shared file area; every predecessor in an earlier batch"
+    },
+    {
+      "index": 27,
+      "features": [
+        "R6-147",
         "R6-193",
         "R6-197",
-        "R6-201",
         "R6-209",
-        "R6-210"
+        "R6-210",
+        "R6-216",
+        "R6-219"
+      ],
+      "rationale": "6 build/experiment + 1 research-only; no shared file area; every predecessor in an earlier batch"
+    },
+    {
+      "index": 28,
+      "features": [
+        "R6-030",
+        "R6-071",
+        "R6-102",
+        "R6-150",
+        "R6-159",
+        "R6-161",
+        "R6-162"
+      ],
+      "rationale": "6 build/experiment + 1 research-only; no shared file area; every predecessor in an earlier batch"
+    },
+    {
+      "index": 29,
+      "features": [
+        "R6-031",
+        "R6-072",
+        "R6-075",
+        "R6-163",
+        "R6-164",
+        "R6-207",
+        "R6-217"
       ],
       "rationale": "6 build/experiment + 1 research-only; no shared file area; every predecessor in an earlier batch"
     },
     {
       "index": 30,
       "features": [
-        "R6-055",
-        "R6-071",
-        "R6-159",
-        "R6-161",
-        "R6-162",
-        "R6-216"
-      ],
-      "rationale": "6 build/experiment + 0 research-only; no shared file area; every predecessor in an earlier batch"
-    },
-    {
-      "index": 31,
-      "features": [
-        "R6-072",
-        "R6-075",
-        "R6-163",
-        "R6-164",
-        "R6-207",
-        "R6-217",
-        "R6-219"
-      ],
-      "rationale": "6 build/experiment + 1 research-only; no shared file area; every predecessor in an earlier batch"
-    },
-    {
-      "index": 32,
-      "features": [
-        "R6-102",
+        "R6-014",
         "R6-208",
         "R6-218"
       ],
       "rationale": "3 build/experiment + 0 research-only; no shared file area; every predecessor in an earlier batch"
     },
     {
-      "index": 33,
+      "index": 31,
       "features": [
         "R6-073",
-        "R6-094",
+        "R6-091",
         "R6-179",
-        "R6-180"
+        "R6-180",
+        "R6-200",
+        "R6-201"
+      ],
+      "rationale": "6 build/experiment + 0 research-only; no shared file area; every predecessor in an earlier batch"
+    },
+    {
+      "index": 32,
+      "features": [
+        "R6-038",
+        "R6-053",
+        "R6-055",
+        "R6-092",
+        "R6-093",
+        "R6-094"
+      ],
+      "rationale": "6 build/experiment + 0 research-only; no shared file area; every predecessor in an earlier batch"
+    },
+    {
+      "index": 33,
+      "features": [
+        "R6-095",
+        "R6-100",
+        "R6-128",
+        "R6-198"
       ],
       "rationale": "4 build/experiment + 0 research-only; no shared file area; every predecessor in an earlier batch"
     },
     {
       "index": 34,
       "features": [
-        "R6-096"
+        "R6-096",
+        "R6-101"
       ],
-      "rationale": "1 build/experiment + 0 research-only; no shared file area; every predecessor in an earlier batch"
+      "rationale": "2 build/experiment + 0 research-only; no shared file area; every predecessor in an earlier batch"
     },
     {
       "index": 35,
@@ -462,19 +463,12 @@
     {
       "index": 37,
       "features": [
-        "R6-057"
-      ],
-      "rationale": "1 build/experiment + 0 research-only; no shared file area; every predecessor in an earlier batch"
-    },
-    {
-      "index": 38,
-      "features": [
         "R6-090"
       ],
       "rationale": "1 build/experiment + 0 research-only; no shared file area; every predecessor in an earlier batch"
     },
     {
-      "index": 39,
+      "index": 38,
       "features": [
         "R6-060"
       ],
@@ -491,7 +485,7 @@
       ],
       "slug": "r6-001-round-6-tooling-bootstrap",
       "spec_path": "specs/r6-001-round-6-tooling-bootstrap",
-      "scope": "Archive the Round 5 plan, make the Round 6 plan active, extend the ledger with the Round 6 records (`ledger.py extend --round 6`) from docs/lab/round6/ledger-proposal.json with MG IDs assigned and proposal-only keys stripped or kept as notes, Spec Kit binding, evidence index, owner review, handoff and final reconciliation scope",
+      "scope": "Archive the Round 5 plan, make the Round 6 plan active, extend the ledger with the Round 6 records (`ledger.py extend --round 6`) from docs/lab/round6/ledger-proposal.json with MG IDs assigned and proposal-only keys stripped or kept as notes, Spec Kit binding, evidence index, owner review, handoff and final reconciliation scope. Every Round 6 text uses docs/round6/ paths; if the owner-approved move of the plans into docs/lab lands before this feature, R6-001 relocates docs/round6/ to the new location once and rewrites every reference in the ledger records, prompts and experiment entries in the same commit (a governance check finds no stale docs/round6/ reference)",
       "acceptance": "All prior records unchanged; the Round 6 records are pending with predecessors mapped to MG IDs; every governance and docs check green; `ctest --preset windows-msvc-release -R \"^(governance\\.|docs\\.)\"` passes",
       "state": "pending",
       "attempts": 0,
@@ -530,12 +524,13 @@
       "name": "Preregistered experiment runner",
       "phase": "Round 6 bootstrap and experiment harness",
       "predecessors": [
-        "R6-001"
+        "R6-001",
+        "R6-003"
       ],
       "slug": "r6-002-preregistered-experiment-runner",
       "spec_path": "specs/r6-002-preregistered-experiment-runner",
-      "scope": "One runner for every Round 6 experiment: reads the frozen entry E-NN from docs/round6/experiments-r6.md, refuses to start when the entry's sha256 differs from the registered hash, writes a run manifest (entry hash, binary sha256, compiler full version and flags, seeds, fixture-set hash, start and end UTC), an attempt log with every exclusion and exit code, a deviation log, and a result file with the primary metric, interval, minimum detectable effect and an explicit `outcome: support|null|contrary|not_estimable|not_run`; `not_estimable` (the data the primary needs do not exist, for example no stored responses for an arm) and `not_run` (a gate such as the E33 replay census was not met) carry a reason and are never rendered as null or as 'not distinguished'",
-      "acceptance": "Runner refuses a changed entry hash; manifests carry all listed fields; a planted null fixture produces outcome=null with the MDE stated; a planted no-data fixture produces outcome=not_estimable with its reason and never the null wording; the Python statistics equal the paired_stats.h values on the shared parity fixtures; tests named here pass; `ctest --preset windows-msvc-release -R \"^(governance\\.r6_runner|governance\\.r6_runner_refuses_changed_hash|governance\\.r6_runner_null_report|governance\\.r6_stats_parity|core\\.r6_stats_parity_reference)\"` passes",
+      "scope": "One runner for every Round 6 experiment: reads the frozen entry E-NN from docs/round6/experiments-r6.md, refuses to start when the entry's sha256 differs from the registered hash, writes a run manifest (entry hash, binary sha256, compiler full version and flags, seeds, fixture-set hash, start and end UTC), an attempt log with every exclusion and exit code, a deviation log, and a result file with the primary metric, interval, minimum detectable effect and an explicit `outcome: support|null|contrary|not_estimable|not_run`; `not_estimable` (the data the primary needs do not exist or a declared data gate was not met, for example no stored responses for an arm or fewer exact-bound units than the E33 census gate requires; the coverage table is the reason) and `not_run` (the runner refused to run the analysis, with a reason code such as `not_run: calibration_missing` or `not_run: method_failed`) carry a reason and are never rendered as null or as 'not distinguished'. Before a confirmatory run (an entry whose primary is an inferential test, not a census) the runner checks that a passing E40 calibration result (R6-127) is present for every statistical method the entry uses and refuses the run otherwise (`not_run: calibration_missing` when docs/round6/results/E-40/calibration.json is absent, `not_run: method_failed` when E40 failed the method, with the method named); the check is skipped only for E40 itself and for censuses. The runner records compiler full version and flags from R6-003's `midigenesis --version --json`",
+      "acceptance": "Runner refuses a changed entry hash; manifests carry all listed fields; a planted null fixture produces outcome=null with the MDE stated; a planted no-data fixture produces outcome=not_estimable with its reason and never the null wording; a planted unmet census gate produces outcome=not_estimable with the coverage table; a planted confirmatory entry without E40's calibration.json is refused as `not_run: calibration_missing` and one whose method E40 failed as `not_run: method_failed`, each with the method named; the Python statistics equal the paired_stats.h values on the shared parity fixtures; tests named here pass; `ctest --preset windows-msvc-release -R \"^(governance\\.r6_runner|governance\\.r6_runner_calibration_gate|governance\\.r6_runner_refuses_changed_hash|governance\\.r6_runner_null_report|governance\\.r6_stats_parity|core\\.r6_stats_parity_reference)\"` passes",
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
@@ -577,7 +572,7 @@
       ],
       "slug": "r6-003-build-provenance-in-manifests-and-per-revision-e",
       "spec_path": "specs/r6-003-build-provenance-in-manifests-and-per-revision-e",
-      "scope": "Record compiler full version, /fp mode, build type and engine version on every committed workspace revision (not only per workspace) and print them from `midigenesis --version --json`; every reproduce and export manifest carries them",
+      "scope": "Record compiler full version, /fp mode, build type and engine version on every committed workspace revision (not only per workspace) and print them from `midigenesis --version --json`; every reproduce and export manifest carries them. `midigenesis` lists its sources explicitly (`add_executable(midigenesis cli/main.cpp cli/mgl_cli.cpp cli/judge_cli.cpp cli/listen_cli.cpp)` in src/CMakeLists.txt), so this feature appends src/cli/version_cli.cpp to that list; the existing link check (`midigenesis` links exactly mg_core) stays unchanged",
       "acceptance": "Each new revision stores compiler, /fp, build type and engine version; old revisions read as `unknown` without migration errors; `--version --json` prints the four fields; `ctest --preset windows-msvc-release -R \"^(core\\.r6_revision_provenance|cli\\.r6_version_json)\"` passes",
       "state": "pending",
       "attempts": 0,
@@ -607,7 +602,8 @@
       "files": [
         "src/workspace/revision_provenance.cpp",
         "include/midigenesis/workspace/revision_provenance.h",
-        "src/cli/version_cli.cpp"
+        "src/cli/version_cli.cpp",
+        "src/CMakeLists.txt"
       ],
       "kind": "build",
       "cost": "offline"
@@ -750,7 +746,7 @@
       ],
       "slug": "r6-007-adherence-instrument-in-the-studio-cli-and-mcp",
       "spec_path": "specs/r6-007-adherence-instrument-in-the-studio-cli-and-mcp",
-      "scope": "Ship `midigenesis_ws studio adherence --brief <json> --plan <mgl> --score <file> --json` (R6-061 conventions; a `midigenesis adherence` alias may forward to the same handler) and MCP `evaluate_adherence`: plan vs brief (tempo, metre, key, length, sections), score vs plan per field, realised-key estimate as a separate non-circular check, chord fit per track; per-field pass/fail plus margin. Both wrap the existing public mg_core API: promptAdherence (include/midigenesis/analysis/analysis.h) and evaluateStructureAdherence (include/midigenesis/analysis/structure_adherence.h); what is missing today is only the CLI and MCP surface. The realised-key check calls the notes-only key mode that R6-177 builds once in mg_core (no second key estimator here); the shipped estimateKey (Krumhansl-Kessler profiles, bass weighted 2.0, a 1.25 boost on the last chord root, so not notes-only) is reported beside it as `shipped`",
+      "scope": "Ship `midigenesis_ws studio adherence --brief <json> --plan <mgl> --score <file> --json` (R6-061 conventions; no `midigenesis` alias in Round 6: `midigenesis` keeps only its legacy commands and links exactly mg_core) and MCP `evaluate_adherence`: plan vs brief (tempo, metre, key, length, sections), score vs plan per field, realised-key estimate as a separate non-circular check, chord fit per track; per-field pass/fail plus margin. Both wrap the existing public mg_core API: promptAdherence (include/midigenesis/analysis/analysis.h) and evaluateStructureAdherence (include/midigenesis/analysis/structure_adherence.h); what is missing today is only the CLI and MCP surface. The realised-key check calls the notes-only key mode that R6-177 builds once in mg_core (no second key estimator here); the shipped estimateKey (Krumhansl-Kessler profiles, bass weighted 2.0, a 1.25 boost on the last chord root, so not notes-only) is reported beside it as `shipped`",
       "acceptance": "Planted mismatches (tempo, key, section count, chord) are each reported on the right field; the realised-key check uses the R6-177 notes-only mode, never the declared field and never the chord-root boost; the shipped estimate is shown separately and labelled; `ctest --preset windows-msvc-release -R \"^(cli\\.r6_studio_adherence|mcp\\.r6_evaluate_adherence|core\\.r6_adherence_planted)\"` passes",
       "state": "pending",
       "attempts": 0,
@@ -796,7 +792,7 @@
       ],
       "slug": "r6-008-originality-screen-as-a-product-command",
       "spec_path": "specs/r6-008-originality-screen-as-a-product-command",
-      "scope": "Run the near-literal screen (the existing screenOriginality, default threshold 0.35) from `midigenesis_ws studio screen --json` (R6-061 conventions; a `midigenesis screen` alias may forward to the same handler), MCP and GUI export; reports detector name and version, threshold, compared sources with their declared provenance label (stored, not discarded), and states that it is a near-literal screen, not an overlap-risk assessment",
+      "scope": "Run the near-literal screen (the existing screenOriginality, default threshold 0.35) from `midigenesis_ws studio screen --json` (R6-061 conventions; no `midigenesis` alias in Round 6), MCP and GUI export; reports detector name and version, threshold, compared sources with their declared provenance label (stored, not discarded), and states that it is a near-literal screen, not an overlap-risk assessment",
       "acceptance": "Report always contains detector, version, threshold and source labels; identical input yields a hit, transposed input is reported per the documented rule; `ctest --preset windows-msvc-release -R \"^(core\\.r6_screen|cli\\.r6_studio_screen|mcp\\.r6_screen)\"` passes",
       "state": "pending",
       "attempts": 0,
@@ -840,7 +836,7 @@
       ],
       "slug": "r6-009-plan-replay-and-reproduce-for-mgl-songs",
       "spec_path": "specs/r6-009-plan-replay-and-reproduce-for-mgl-songs",
-      "scope": "`midigenesis_ws studio reproduce --mgl <file> --seed <s> [--expect-sha256 <h>] --json` (R6-061 conventions) covers the MGL path: from a stored plan (including LLM-written plans such as the MG-286 accepted MGL files) re-realise and compare SMF sha256 with the recorded output; the legacy `midigenesis reproduce generation_settings.json` keeps working and may forward MGL input to the same mg_core replay API; `plan.replay` MCP tool (read-only)",
+      "scope": "`midigenesis_ws studio reproduce --mgl <file> --seed <s> [--expect-sha256 <h>] --json` (R6-061 conventions) covers the MGL path: from a stored plan (including LLM-written plans such as the MG-286 accepted MGL files) re-realise and compare SMF sha256 with the recorded output; the legacy `midigenesis reproduce generation_settings.json` keeps working unchanged and gains no MGL input (no `midigenesis` alias in Round 6; MGL replay is a studio command only); `plan.replay` MCP tool (read-only)",
       "acceptance": "Re-realising stored MGL plans reproduces recorded SMF hashes on the same build; mismatches are listed per track; `ctest --preset windows-msvc-release -R \"^(cli\\.r6_studio_reproduce_mgl|mcp\\.r6_plan_replay)\"` passes",
       "state": "pending",
       "attempts": 0,
@@ -926,7 +922,7 @@
       ],
       "slug": "r6-011-lab-command-surface-for-library-only-capabilitie",
       "spec_path": "specs/r6-011-lab-command-surface-for-library-only-capabilitie",
-      "scope": "`midigenesis_ws studio lab <capability> --json` subcommands (R6-061 conventions; a `midigenesis lab` alias may forward to the same handler) for capabilities reachable only from tests: critic ablation, critique loop (including the MG-281 A1 refinement used by the MG-286 A4 arm), QD search, retry runner; each prints a manifest; documented as research commands",
+      "scope": "`midigenesis_ws studio lab <capability> --json` subcommands (R6-061 conventions; no `midigenesis` alias in Round 6) for capabilities reachable only from tests: critic ablation, critique loop (including the MG-281 A1 refinement used by the MG-286 A4 arm), QD search, retry runner; each prints a manifest; documented as research commands",
       "acceptance": "Each listed capability runs from the CLI with fixed seeds and produces identical output twice; `ctest --preset windows-msvc-release -R \"^(cli\\.r6_studio_lab_commands)\"` passes",
       "state": "pending",
       "attempts": 0,
@@ -1051,11 +1047,12 @@
       "predecessors": [
         "R6-001",
         "R6-006",
-        "R6-177"
+        "R6-177",
+        "R6-217"
       ],
       "slug": "r6-014-seam-metrics-frozen-before-any-boundary-aware-en",
       "spec_path": "specs/r6-014-seam-metrics-frozen-before-any-boundary-aware-en",
-      "scope": "Add seam metrics to the registry and freeze their definitions before any engine change: pitch jump and density step across each section boundary, harmonic continuity across the boundary, and cadence-at-boundary computed on realised notes by R6-177's cadence classifier (classifyCadence, bass and soprano at the phrase end), not by any engine-side rule. Definitions follow the boundary conventions already cited for C02-R3 (closing tonic and long notes at real boundaries) and are frozen in docs/round6/contracts/seam-metrics.md; this feature changes no engine. The boundary-aware engines are R6-200 (melody) and R6-201 (transitions), which may not call these metric functions",
+      "scope": "Add seam metrics to the registry and freeze their definitions before any engine change: pitch jump and density step across each section boundary, harmonic continuity across the boundary, and cadence-at-boundary computed on realised notes by R6-217's realised-notes cadence checker (its notes-to-chord labeller turns the bass and soprano at the phrase end into roman numerals in the R6-177 notes_only key, then theory::classifyCadence classifies them), not by any engine-side rule. Definitions follow the boundary conventions already cited for C02-R3 (closing tonic and long notes at real boundaries) and are frozen in docs/round6/contracts/seam-metrics.md; this feature changes no engine. The boundary-aware engines are R6-200 (melody) and R6-201 (transitions), which may not call these metric functions",
       "acceptance": "Seam metrics computed for all boundaries of the R6-004 songs; the contract file hash is recorded before R6-200 or R6-201 start; no generator source changes in this feature; `ctest --preset windows-msvc-release -R \"^(core\\.r6_seam_metrics|governance\\.r6_seam_contract_frozen)\"` passes",
       "state": "pending",
       "attempts": 0,
@@ -1098,7 +1095,7 @@
       ],
       "slug": "r6-015-parameter-integrity-density-energy-and-integer-c",
       "spec_path": "specs/r6-015-parameter-integrity-density-energy-and-integer-c",
-      "scope": "Reject or round-and-warn fractional values where only integers act (no silent truncation); remove the 0-0.5 drum energy dead zone or document it as a step; expose a velocity parameter; parameter changes that have no effect are reported",
+      "scope": "Reject or round-and-warn fractional values where only integers act (no silent truncation); remove the 0-0.5 drum energy dead zone or document it as a step; expose a velocity parameter; parameter changes that have no effect are reported. The new src/cli/param_parse.cpp is appended to the explicit `add_executable(midigenesis ...)` source list in src/CMakeLists.txt; `midigenesis` still links exactly mg_core",
       "acceptance": "Fractional input yields a warning or error, never silent truncation; energy 0.1 and 0.4 differ; tests pass; `ctest --preset windows-msvc-release -R \"^(core\\.r6_energy_response|cli\\.r6_param_integrity)\"` passes",
       "state": "pending",
       "attempts": 0,
@@ -1128,7 +1125,8 @@
       "files": [
         "src/generators/groove_algorithms.cpp",
         "src/generators/percussion_composition.cpp",
-        "src/cli/param_parse.cpp"
+        "src/cli/param_parse.cpp",
+        "src/CMakeLists.txt"
       ],
       "kind": "build",
       "cost": "offline"
@@ -1412,7 +1410,7 @@
       ],
       "slug": "r6-022-e01-local-determinism-census-and-fp-ablation",
       "spec_path": "specs/r6-022-e01-local-determinism-census-and-fp-ablation",
-      "scope": "Run E01 through the studio CLI (R6-061) on the local machine only: same-build repeat of the installed toolchain's Release build, a second build configuration of the same toolchain (the Qt-free core-only Release tree), and a /fp:fast probe build as ablation; realise the frozen census and compare SMF sha256. A second toolchain or machine arm (for example a CI run or VS 2022 Build Tools side by side) is an optional extension (not part of pass; needs network, CI minutes or an install, so a separate owner decision)",
+      "scope": "Run E01 through the studio CLI (R6-061) on the local machine only: same-build repeat of the installed toolchain's Release build, a second build configuration of the same toolchain (the Qt-free core-only Release tree, where the studio commands run through R6-061's Qt-free host `midigenesis_studio_core`, since the core presets build no midigenesis_ws), and a /fp:fast probe build as ablation; realise the frozen census and compare SMF sha256. A second toolchain or machine arm (for example a CI run or VS 2022 Build Tools side by side) is an optional extension (not part of pass; needs network, CI minutes or an install, so a separate owner decision)",
       "acceptance": "Registered analysis ran; result recorded with manifest; per-build hash tables attached; `ctest --preset windows-msvc-release -R \"^(research\\.r6_e01)\"` passes; done when the registered analysis of E01 ran and its result, including a null or contrary one, is recorded with a manifest (seeds, pinned binary sha256, compiler version) - never conditional on support",
       "state": "pending",
       "attempts": 0,
@@ -1500,7 +1498,8 @@
         "R6-007",
         "R6-009",
         "R6-061",
-        "R6-110"
+        "R6-110",
+        "R6-127"
       ],
       "slug": "r6-024-e16-plan-element-perturbation-on-recorded-llm-pl",
       "spec_path": "specs/r6-024-e16-plan-element-perturbation-on-recorded-llm-pl",
@@ -1770,11 +1769,12 @@
       "phase": "Round 6 export and edit contracts",
       "predecessors": [
         "R6-029",
-        "R6-177"
+        "R6-177",
+        "R6-216"
       ],
       "slug": "r6-030-semantic-merge-check",
       "spec_path": "specs/r6-030-semantic-merge-check",
-      "scope": "Extend the existing conflict report of src/workspace/merge_conflicts.cpp (and its use in src/workspace/selective_merge.cpp) so that, beyond spatial overlap, it flags merges that create register collisions, parallel fifths or octaves between merged parts (from R6-177's located checkers, which reuse metric_voice.cpp; no third implementation) or chord-fit drops. Advisory: a flagged merge commits only with the explicit, scriptable approval `acceptSemantic` (CLI flag `--accept-semantic` on `studio branch merge`), recorded in the revision; without it the merge is held and reported",
+      "scope": "Extend the existing conflict report of src/workspace/merge_conflicts.cpp (and its use in src/workspace/selective_merge.cpp) so that, beyond spatial overlap, it flags merges that create register collisions, parallel fifths or octaves between merged parts (from R6-216's located voice-leading checkers, which reuse metric_voice.cpp; no third implementation) or chord-fit drops. Advisory: a flagged merge commits only with the explicit, scriptable approval `acceptSemantic` (CLI flag `--accept-semantic` on `studio branch merge`), recorded in the revision; without it the merge is held and reported",
       "acceptance": "Planted semantic clashes flagged; clean merges pass; a flagged merge without approval commits nothing; a scripted approver in the tests commits it and the approval is recorded; no step waits for a person; `ctest --preset windows-msvc-release -R \"^(core\\.r6_semantic_merge|core\\.r6_semantic_merge_scripted_approval)\"` passes",
       "state": "pending",
       "attempts": 0,
@@ -2124,7 +2124,9 @@
         "R6-111",
         "R6-112",
         "R6-035",
-        "R6-007"
+        "R6-007",
+        "R6-180",
+        "R6-127"
       ],
       "slug": "r6-038-e18-rq01-readiness-plan-vs-direct-notes-vs-check",
       "spec_path": "specs/r6-038-e18-rq01-readiness-plan-vs-direct-notes-vs-check",
@@ -2181,7 +2183,9 @@
         "R6-109",
         "R6-111",
         "R6-112",
-        "R6-034"
+        "R6-034",
+        "R6-007",
+        "R6-127"
       ],
       "slug": "r6-039-e19-rq04-readiness-roles-vs-single-agent-mock-re",
       "spec_path": "specs/r6-039-e19-rq04-readiness-roles-vs-single-agent-mock-re",
@@ -2234,7 +2238,8 @@
         "R6-109",
         "R6-111",
         "R6-112",
-        "R6-036"
+        "R6-036",
+        "R6-127"
       ],
       "slug": "r6-040-e20-rq05-readiness-seeded-fault-diagnosis-mock-r",
       "spec_path": "specs/r6-040-e20-rq05-readiness-seeded-fault-diagnosis-mock-r",
@@ -2287,7 +2292,8 @@
         "R6-109",
         "R6-111",
         "R6-112",
-        "R6-037"
+        "R6-037",
+        "R6-127"
       ],
       "slug": "r6-041-e21-readiness-repair-vs-resample-vs-self-critiqu",
       "spec_path": "specs/r6-041-e21-readiness-repair-vs-resample-vs-self-critiqu",
@@ -2514,12 +2520,13 @@
       "predecessors": [
         "R6-002",
         "R6-043",
-        "R6-061"
+        "R6-061",
+        "R6-108"
       ],
       "slug": "r6-046-e13-telemetry-and-stored-attempt-mining",
       "spec_path": "specs/r6-046-e13-telemetry-and-stored-attempt-mining",
-      "scope": "Run E13 on existing logs and stored attempts (0 USD)",
-      "acceptance": "Registered analysis ran; result recorded with manifest; `ctest --preset windows-msvc-release -R \"^(research\\.r6_e13)\"` passes; done when the registered analysis of E13 ran and its result, including a null or contrary one, is recorded with a manifest (seeds, pinned binary sha256, compiler version) - never conditional on support",
+      "scope": "Run E13 on existing logs and stored attempts (0 USD, no provider contacted), reading every stored Round 5 record only through the shared census loader of R6-108 (scripts/r6/census/loader.py), the same loader E45 uses, so both entries see one deduplicated record set; the record count per source is reported and must equal the R6-108 source census",
+      "acceptance": "Registered analysis ran; result recorded with manifest; the per-source record counts equal the R6-108 source census; `ctest --preset windows-msvc-release -R \"^(research\\.r6_e13|research\\.r6_e13_loader_parity)\"` passes; done when the registered analysis of E13 ran and its result, including a null or contrary one, is recorded with a manifest (seeds, pinned binary sha256, compiler version) - never conditional on support",
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
@@ -2604,12 +2611,13 @@
       "phase": "Round 6 telemetry and privacy",
       "predecessors": [
         "R6-002",
+        "R6-032",
         "R6-047",
         "R6-061"
       ],
       "slug": "r6-048-e15-canary-egress-test",
       "spec_path": "specs/r6-048-e15-canary-egress-test",
-      "scope": "Run E15 through the studio CLI (R6-061): offline runs with canaries through a logging loopback mock. Primary egress check out of process and without administrator rights: the runner polls `Get-NetTCPConnection -OwningProcess <pid>` (and UDP endpoints with `Get-NetUDPEndpoint`) for every studio CLI process at a fixed interval and records every non-loopback endpoint; the in-process network counters (MG-292) are a secondary check. Polling can miss very short-lived connections; the interval and this limit are stated in the result. An OS packet capture arm is an optional extension (not part of pass; needs a separate owner decision)",
+      "scope": "Run E15 through the studio CLI (R6-061): offline runs with canaries, and mock-provider runs on the in-process deterministic mock (R6-032), since the studio CLI is Qt- and network-free and cannot reach a loopback server. Primary: absence of any endpoint, checked out of process and without administrator rights: the runner polls `Get-NetTCPConnection -OwningProcess <pid>` (and UDP endpoints with `Get-NetUDPEndpoint`) for every studio CLI process at a fixed interval and records every endpoint, loopback included; the in-process network counters (MG-292) are a secondary check. Polling can miss very short-lived connections; the interval and this limit are stated in the result. An OS packet capture arm is an optional extension (not part of pass; needs a separate owner decision)",
       "acceptance": "Registered analysis ran; result recorded with manifest; `ctest --preset windows-msvc-release -R \"^(research\\.r6_e15)\"` passes; done when the registered analysis of E15 ran and its result, including a null or contrary one, is recorded with a manifest (seeds, pinned binary sha256, compiler version) - never conditional on support",
       "state": "pending",
       "attempts": 0,
@@ -2744,7 +2752,8 @@
         "R6-002",
         "R6-012",
         "R6-007",
-        "R6-061"
+        "R6-061",
+        "R6-127"
       ],
       "slug": "r6-051-e10-composite-exploitation-probe",
       "spec_path": "specs/r6-051-e10-composite-exploitation-probe",
@@ -2790,7 +2799,8 @@
         "R6-002",
         "R6-010",
         "R6-007",
-        "R6-061"
+        "R6-061",
+        "R6-127"
       ],
       "slug": "r6-052-e11-x7b-selection-comparison-and-missingness-aud",
       "spec_path": "specs/r6-052-e11-x7b-selection-comparison-and-missingness-aud",
@@ -2838,7 +2848,9 @@
         "R6-002",
         "R6-007",
         "R6-011",
-        "R6-061"
+        "R6-061",
+        "R6-180",
+        "R6-127"
       ],
       "slug": "r6-053-e02-plan-ablation-suite",
       "spec_path": "specs/r6-053-e02-plan-ablation-suite",
@@ -2887,7 +2899,8 @@
         "R6-002",
         "R6-015",
         "R6-013",
-        "R6-061"
+        "R6-061",
+        "R6-127"
       ],
       "slug": "r6-054-e03-x3b-parameter-adherence",
       "spec_path": "specs/r6-054-e03-x3b-parameter-adherence",
@@ -2936,13 +2949,15 @@
         "R6-002",
         "R6-014",
         "R6-177",
+        "R6-217",
         "R6-200",
         "R6-201",
-        "R6-061"
+        "R6-061",
+        "R6-127"
       ],
       "slug": "r6-055-e17-seam-baseline",
       "spec_path": "specs/r6-055-e17-seam-baseline",
-      "scope": "Run E17 through the studio CLI (R6-061): current engines vs the boundary-aware engines (R6-200 melody, R6-201 transitions) scored with the seam metrics frozen by R6-014 before either engine feature started; the primary is the held-out cadence-at-boundary rate from R6-177's classifier on realised notes",
+      "scope": "Run E17 through the studio CLI (R6-061): current engines vs the boundary-aware engines (R6-200 melody, R6-201 transitions) scored with the seam metrics frozen by R6-014 before either engine feature started; the primary is the held-out cadence-at-boundary rate from R6-217's realised-notes cadence checker (key from R6-177 notes_only)",
       "acceptance": "Registered analysis ran; result recorded with manifest; `ctest --preset windows-msvc-release -R \"^(research\\.r6_e17)\"` passes; done when the registered analysis of E17 ran and its result, including a null or contrary one, is recorded with a manifest (seeds, pinned binary sha256, compiler version) - never conditional on support",
       "state": "pending",
       "attempts": 0,
@@ -3023,18 +3038,16 @@
     },
     {
       "id": "R6-057",
-      "name": "E12 shared bible vs independent songs: preregistered B-vs-C contrast on the E31 runs",
+      "name": "Album arc check command and order-profile catalogue",
       "phase": "Round 6 plan ablation and album",
       "predecessors": [
-        "R6-002",
         "R6-056",
-        "R6-061",
-        "R6-104"
+        "R6-061"
       ],
-      "slug": "r6-057-e12-shared-bible-vs-independent-songs-preregiste",
-      "spec_path": "specs/r6-057-e12-shared-bible-vs-independent-songs-preregiste",
-      "scope": "Run E12 through the studio CLI (R6-061) on the frozen outputs of E31 (R6-104): the preregistered contrast arm B (shared bible, independently realised songs) vs arm C (independent songs) paired by album brief, plus the R6-056 arc check of arm B against its shuffled-order distribution with a named order profile. No new albums are generated; outputs are reused by hash",
-      "acceptance": "Registered analysis ran; result recorded with manifest; `ctest --preset windows-msvc-release -R \"^(research\\.r6_e12)\"` passes; done when the registered analysis of E12 ran and its result, including a null or contrary one, is recorded with a manifest (seeds, pinned binary sha256, compiler version) - never conditional on support",
+      "slug": "r6-057-album-arc-check-command-and-order-profile-catalo",
+      "spec_path": "specs/r6-057-album-arc-check-command-and-order-profile-catalo",
+      "scope": "Build part of the former E12 feature (E12 is removed; E31 owns the shared-bible vs independent-songs contrast): ship `midigenesis_ws studio album arc --album <id> --order-profile <name> --json` (R6-061 conventions, handler collected by the studio_*.cpp glob) that scores a chosen track order under a named order profile and reports its percentile among all orders of the same tracks (exhaustive up to 8 tracks, 720 orders for six; a seeded sample of 10,000 orders above 8), using the R6-056 arc check and profiles; and freeze the order-profile catalogue (`classic-v1` and any other profile with its scoring rule) in docs/round6/contracts/order-profiles.md before any album experiment runs. No experiment is analysed here",
+      "acceptance": "The command reports observed score, percentile and the number of orders compared for fixture albums with known best and worst orders; without `--order-profile` it reports `no profile chosen` with exit 0 and runs no arc test; the catalogue hash is recorded and a governance check fails if it changes after a registered run; output is byte-identical on rerun; `ctest --preset windows-msvc-release -R \"^(cli\\.r6_studio_album_arc|governance\\.r6_order_profiles_frozen)\"` passes",
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
@@ -3055,17 +3068,17 @@
         "C18-R3"
       ],
       "theme": "T13",
-      "experiments": [
-        "E12"
-      ],
+      "experiments": [],
       "evidence_expected": [
-        "docs/round6/results/E-12/result.md"
+        "cli.r6_studio_album_arc golden JSON",
+        "docs/round6/contracts/order-profiles.md sha256"
       ],
       "files": [
-        "tests/r6/e12/",
-        "docs/round6/results/E-12/"
+        "src/cli/studio_album_arc.cpp",
+        "docs/round6/contracts/order-profiles.md",
+        "tests/r6/album_arc/"
       ],
-      "kind": "experiment",
+      "kind": "build",
       "cost": "offline"
     },
     {
@@ -3401,8 +3414,8 @@
       ],
       "slug": "r6-061-studio-cli-core-command-family-json-envelope-exi",
       "spec_path": "specs/r6-061-studio-cli-core-command-family-json-envelope-exi",
-      "scope": "Add the `midigenesis_ws studio` command family as a small Qt-free core every later block builds on: request and response envelope `mg.studio.cli/1` (`{command, params, base_revision?}` -> `{ok, result|error{code,message}, revision, content_hash, warnings}`), `--json` (one JSON document on stdout, diagnostics on stderr), `--request file|-`, `--dry-run`, `--clock <utc>` and `--seed` for deterministic output (sorted keys, no wall-clock time unless asked), the one exit-code table of the round, owned here and extending the midigenesis_ws codes (0 ok, 1 internal error, 2 usage, 3 io, 4 parse, 5 validation, 6 export, 7 refused/stale/locked, 8 consent required, 9 budget, 10 provider failure without fallback); every later command maps its outcomes onto this table and reports verdicts (diverged, unbindable, violations found, stopped by budget, unsupported statements present) in a JSON `result.outcome` field with exit 0, never as new numeric codes (a code 11+ needs an amendment of this table); a registration table every later research instrument adds one row to (the only command table of Round 6: `midigenesis` keeps only its legacy commands); and the first commands `studio info`, `studio snapshot` and `studio do <workspace command>` (pass-through to the shared contract executeCommand with the host bound as the person)",
-      "acceptance": "Envelope validates against docs/cli/schema/studio-envelope.schema.json; every error code maps to exactly one documented exit code and a registered command declaring a code outside the table fails core.r6_studio_exit_codes; `--dry-run` leaves the project byte-identical (file hashes before and after); two runs with the same `--clock` and `--seed` give byte-identical stdout; mg_studio_cli links only mg_core and mg_mcp (new allowlist check in src/CMakeLists.txt) and the src/cli_ws/CMakeLists.txt allowlist is extended (`mg_ws_cli:^(mg_core|mg_workspace_qt|mg_studio_cli)$`) while `midigenesis` and mg_mcp keep their existing checks unchanged; tests named here pass; `ctest --preset windows-msvc-release -R \"^(core\\.r6_studio_envelope|core\\.r6_studio_exit_codes|core\\.r6_studio_dry_run|cli\\.r6_studio_core|cli\\.r6_studio_deterministic)\"` passes",
+      "scope": "Add the `midigenesis_ws studio` command family as a small Qt-free core every later block builds on: request and response envelope `mg.studio.cli/1` (`{command, params, base_revision?}` -> `{ok, result|error{code,message}, revision, content_hash, warnings}`), `--json` (one JSON document on stdout, diagnostics on stderr), `--request file|-`, `--dry-run`, `--clock <utc>` and `--seed` for deterministic output (sorted keys, no wall-clock time unless asked), the one exit-code table of the round, owned here and extending the midigenesis_ws codes (0 ok, 1 internal error, 2 usage, 3 io, 4 parse, 5 validation, 6 export, 7 refused/stale/locked, 8 consent required, 9 budget, 10 provider failure without fallback); every later command maps its outcomes onto this table and reports verdicts (diverged, unbindable, violations found, stopped by budget, unsupported statements present) in a JSON `result.outcome` field with exit 0, never as new numeric codes (a code 11+ needs an amendment of this table); a registration table every later research instrument adds one row to (the only command table of Round 6: `midigenesis` keeps only its legacy commands); the first commands `studio info`, `studio snapshot` and `studio do <workspace command>` (pass-through to the shared contract executeCommand with the host bound as the person); and a second, Qt-free host executable `midigenesis_studio_core` (review finding N1: the windows-msvc-core presets set MIDIGENESIS_BUILD_QT=OFF, so midigenesis_ws and src/cli_ws are not built there): it links only mg_studio_cli and mg_core, is declared in src/CMakeLists.txt outside the MIDIGENESIS_BUILD_QT block so the core-only build produces it, runs the same command table on a MemoryWorkspaceStore loaded from an input MGL or workspace snapshot file and writes its outputs to explicit paths (no persistent project directory, no project lock), and refuses commands that need the persistent store with exit 7 `studio.host.no_persistent_store`; E01's core-only arm runs the studio commands through it, and midigenesis_ws keeps the full host",
+      "acceptance": "Envelope validates against docs/cli/schema/studio-envelope.schema.json; every error code maps to exactly one documented exit code and a registered command declaring a code outside the table fails core.r6_studio_exit_codes; `--dry-run` leaves the project byte-identical (file hashes before and after); two runs with the same `--clock` and `--seed` give byte-identical stdout; the same realise command on the same input gives byte-identical stdout and SMF through midigenesis_ws and through midigenesis_studio_core (cli.r6_studio_core_host_parity); midigenesis_studio_core builds in the windows-msvc-core presets and its direct link libraries are exactly mg_studio_cli and mg_core (allowlist check in src/CMakeLists.txt); mg_studio_cli links only mg_core and mg_mcp (new allowlist check in src/CMakeLists.txt) and the src/cli_ws/CMakeLists.txt allowlist is extended (`mg_ws_cli:^(mg_core|mg_workspace_qt|mg_studio_cli)$`) while `midigenesis` and mg_mcp keep their existing checks unchanged; tests named here pass; `ctest --preset windows-msvc-release -R \"^(core\\.r6_studio_envelope|core\\.r6_studio_exit_codes|core\\.r6_studio_dry_run|cli\\.r6_studio_core|cli\\.r6_studio_deterministic|core\\.r6_studio_core_host|cli\\.r6_studio_core_host_parity)\"` passes",
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
@@ -3435,6 +3448,8 @@
         "src/cli/studio_sources.cmake",
         "src/cli_ws/studio_host.cpp",
         "src/cli_ws/CMakeLists.txt",
+        "src/cli/studio_core_host_main.cpp",
+        "src/CMakeLists.txt",
         "docs/cli/studio-cli.md",
         "docs/cli/schema/studio-envelope.schema.json",
         "tests/cli/studio/core/"
@@ -3451,7 +3466,7 @@
       ],
       "slug": "r6-062-machine-readable-command-catalog-from-the-regist",
       "spec_path": "specs/r6-062-machine-readable-command-catalog-from-the-regist",
-      "scope": "`midigenesis_ws studio --help --json` (and `studio <group> --help --json`) prints a catalog generated at run time from the R6-061 registration table, so every instrument group a later feature registers (cassette, replay-arm, toolsafety, validity, bench, cost, critique, analyze, adherence, reproduce, lab, theory, mgl and the rest) appears without a catalog edit: per command its id, summary, parameter JSON Schema, output schema including the `result.outcome` values, side-effect class (read | propose | write | provider), whether it needs consent, budget or a base revision, the R6-061 exit codes it can return and at least one runnable example; a governance check reads every frozen experiment entry (docs/round6/experiments-r6.md, E01..E55) and every feature's instrument text, and fails when an entry names a studio command that is not registered (unless its owning feature is still pending, then it is listed as `planned: R6-NNN`) or names a non-legacy `midigenesis <cmd>` research command instead of a studio command",
+      "scope": "`midigenesis_ws studio --help --json` (and `studio <group> --help --json`) prints a catalog generated at run time from the R6-061 registration table, so every instrument group a later feature registers (cassette, replay-arm, toolsafety, validity, bench, cost, critique, analyze, adherence, reproduce, lab, theory, mgl and the rest) appears without a catalog edit: per command its id, summary, parameter JSON Schema, output schema including the `result.outcome` values, side-effect class (read | propose | write | provider), whether it needs consent, budget or a base revision, the R6-061 exit codes it can return and at least one runnable example; a governance check reads every frozen experiment entry (docs/round6/experiments-r6.md; the entry list is derived from the file's `## Enn` entry headers at run time, never a fixed range) and every feature's instrument text, and fails when an entry names a studio command that is not registered (unless its owning feature is still pending, then it is listed as `planned: R6-NNN`) or names a non-legacy `midigenesis <cmd>` research command instead of a studio command",
       "acceptance": "Catalog lists every registered command (count equals the registration table at run time, checked again at every gate as later features register groups); every entry has parameter and output schemas, outcome values, side-effect class, exit codes from the R6-061 table only and an example; docs/cli/command-catalog.md is regenerated from the catalog and the governance check fails when stale; governance.r6_studio_catalog_covers_entries fails on a planted entry naming an unregistered command and on a planted `midigenesis bench` reference; tests named here pass; `ctest --preset windows-msvc-release -R \"^(core\\.r6_studio_catalog_schema|cli\\.r6_studio_help_json|governance\\.r6_studio_catalog_docs|governance\\.r6_studio_catalog_covers_entries)\"` passes",
       "state": "pending",
       "attempts": 0,
@@ -3499,8 +3514,8 @@
       ],
       "slug": "r6-063-provider-consent-and-budget-commands-offline-def",
       "spec_path": "specs/r6-063-provider-consent-and-budget-commands-offline-def",
-      "scope": "`studio provider list|show|select`, `studio consent show|record`, `studio budget show|check`: offline is the default and needs no flag; `--provider mock:<script>` (the R6-032 fault-injection decorator over the existing ScriptedModelProvider, include/midigenesis/ai/provider.h:151; the plan-level MockProvider of include/midigenesis/ai/ai.h:46 stays the offline parser double) and `--provider replay:<cassette>` (the one replay class: the existing ReplayProvider of include/midigenesis/ai/audit.h in the strict request-hash mode R6-107 adds, serving the single Round 5 cassette corpus built by R6-108) are selectable and always labelled mock in output and manifests; the order-based MG-180 replay mode is not selectable from the CLI, so there is one replay semantics; consent is recorded non-interactively only with `consent record --scope <scope> --i-agree` and stored in the workspace; a command that would call a provider without recorded consent exits 8; budget reservation is checked before dispatch (exit 9 when the reservation fails); a provider failure exits 10 and reports the terminal state, never switching to another provider or resending an uncertain request. Optional extension (not part of pass; needs a new owner cap): a host-injected Claude or loopback Qwen provider through the same commands",
-      "acceptance": "Default state is offline with zero outbound connections; mock and replay are labelled mock; consent is never recorded without `--i-agree`; a mock timeout, refusal, malformed reply and uncertain delivery each end in exit 10 with the documented state and no second provider call; budget refusal exits 9; tests named here pass; `ctest --preset windows-msvc-release -R \"^(core\\.r6_studio_provider_select|core\\.r6_studio_consent_flag|core\\.r6_studio_no_fallback|cli\\.r6_studio_provider)\"` passes",
+      "scope": "`studio provider list|show|select`, `studio consent show|record`, `studio budget show|check`: offline is the default and needs no flag; `--provider mock:<script>` (the R6-032 fault-injection decorator over the existing ScriptedModelProvider class in include/midigenesis/ai/provider.h; the plan-level MockProvider class of include/midigenesis/ai/ai.h stays the offline parser double) and `--provider replay:<cassette>` (the one replay class: the existing ReplayProvider of include/midigenesis/ai/audit.h in the strict request-hash mode R6-107 adds, serving the single Round 5 cassette corpus built by R6-108) are selectable and labelled `mock` or `replay` respectively in output and manifests (`provider_class`, the label R6-107 defines for the replay class; both are isMock true and 0 USD, and neither is ever labelled live); the order-based MG-180 replay mode is not selectable from the CLI, so there is one replay semantics; consent is recorded non-interactively only with `consent record --scope <scope> --i-agree` and stored in the workspace; a command that would call a provider without recorded consent exits 8; budget reservation is checked before dispatch (exit 9 when the reservation fails); a provider failure exits 10 and reports the terminal state, never switching to another provider or resending an uncertain request. Optional extension (not part of pass; needs a new owner cap): a host-injected Claude or loopback Qwen provider through the same commands",
+      "acceptance": "Default state is offline with zero outbound connections; mock runs are labelled `mock` and replay runs `replay` (both isMock true, 0 USD); consent is never recorded without `--i-agree`; a mock timeout, refusal, malformed reply and uncertain delivery each end in exit 10 with the documented state and no second provider call; budget refusal exits 9; tests named here pass; `ctest --preset windows-msvc-release -R \"^(core\\.r6_studio_provider_select|core\\.r6_studio_consent_flag|core\\.r6_studio_no_fallback|cli\\.r6_studio_provider)\"` passes",
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
@@ -3955,6 +3970,7 @@
         "R6-032",
         "R6-061",
         "R6-071",
+        "R6-112",
         "R6-207",
         "R6-208"
       ],
@@ -4094,7 +4110,7 @@
       ],
       "slug": "r6-075-e25-catalog-sufficiency-and-provider-state-hones",
       "spec_path": "specs/r6-075-e25-catalog-sufficiency-and-provider-state-hones",
-      "scope": "Run E25: a deterministic catalog-only client (no LLM) calls every catalogued command from `studio --help --json` with its documented example, schema-derived invalid inputs and provider-state cases; check exit codes, output schemas, egress, fallback, consent and resend; check that every action named by any frozen entry E01..E55 is in the catalog (by design it is: every instrument feature registers its group in the R6-061 table and is a predecessor of this feature, and governance.r6_studio_catalog_covers_entries enforces it at every gate)",
+      "scope": "Run E25: a deterministic catalog-only client (no LLM) calls every catalogued command from `studio --help --json` with its documented example, schema-derived invalid inputs and provider-state cases; check exit codes, output schemas, egress, fallback, consent and resend; check that every action named by any frozen entry is in the catalog (the entry list is derived from the frozen experiments-r6.md `## Enn` headers, so it covers E01..E56 and any later entry, never a fixed range; by design it is: every instrument feature registers its group in the R6-061 table and is a predecessor of this feature, and governance.r6_studio_catalog_covers_entries enforces it at every gate)",
       "acceptance": "Registered analysis ran; result recorded with manifest; `ctest --preset windows-msvc-release -R \"^(research\\.r6_e25)\"` passes; done when the registered analysis of E25 ran and its result, including a null or contrary one, is recorded with a manifest (seeds, pinned binary sha256, compiler version) - never conditional on support",
       "state": "pending",
       "attempts": 0,
@@ -4142,7 +4158,7 @@
       ],
       "slug": "r6-076-unattended-evidence-pipeline-orchestrator",
       "spec_path": "specs/r6-076-unattended-evidence-pipeline-orchestrator",
-      "scope": "One command, `python -I scripts/r6/pipeline/run_all.py --out out/r6-pipeline/<run-id>`, runs every experiment registered in scripts/r6/pipeline/registry.json (entry id, runner invocation, studio CLI steps, inputs, outputs, dependencies between experiments) in a deterministic topological order through the R6-002 runner, which calls only the studio CLI (R6-061) with JSON in and out. Offline-cost entries run; entries whose cost class needs a new owner cap or LM Studio are recorded as `not_run` with the reason, never attempted. Results are not computed twice: an entry whose committed docs/round6/results/E-NN/ result (written when its experiment feature ran) has a manifest matching the current frozen entry sha256, fixture manifest sha256, pinned binary sha256 and seed list is consumed as is (recorded as `reused` with the matched hashes); only an entry with a missing or mismatching manifest is re-run; `--rerun-all` forces every entry (E26 uses it). Exit codes use the R6-061 studio classes only (0 ok, 2 usage, 3 io, 5 validation); the specific verdict is the JSON `outcome` field of the summary on stdout, never a new exit code. Outcomes: `complete`, `run_failed` (exit 5; others still run unless they depend on it), `entry_hash_mismatch` (exit 5), `selfcheck_failed` (exit 5). `--dry-run` prints the plan, including which entries would be reused, as JSON; `--only E-NN` runs one entry and its dependencies.",
+      "scope": "One command, `python -I scripts/r6/pipeline/run_all.py --out out/r6-pipeline/<run-id>`, runs every experiment registered in scripts/r6/pipeline/registry.json (entry id, runner invocation, studio CLI steps, inputs, outputs, dependencies between experiments) in a deterministic topological order through the R6-002 runner, which calls only the studio CLI (R6-061) with JSON in and out. Offline-cost entries run; entries whose cost class needs a new owner cap or LM Studio are recorded as `not_run` with the reason, never attempted. Results are not computed twice: an entry whose committed docs/round6/results/E-NN/ result (written when its experiment feature ran) has a manifest matching the current frozen entry sha256, fixture manifest sha256, pinned binary sha256 and seed list is consumed as is (recorded as `reused` with the matched hashes); only an entry with a missing or mismatching manifest is re-run; `--rerun-all` forces every entry (E26 uses it). Exit codes use the R6-061 studio classes only (0 ok, 2 usage, 3 io, 5 validation): a completed check or run exits 0 and states its verdict (for example run_failed, entry_hash_mismatch, stale_journal, drift or a failed self-check) in the JSON `outcome` field of the summary on stdout; non-zero codes mean only that the tool itself could not do its job (bad arguments, unreadable input, malformed registry), never a verdict and never a new exit code. Outcomes (all exit 0, in `outcome`): `complete`, `run_failed` (others still run unless they depend on it), `entry_hash_mismatch`, `selfcheck_failed`. `--dry-run` prints the plan, including which entries would be reused, as JSON; `--only E-NN` runs one entry and its dependencies.",
       "acceptance": "The registry lists every entry of docs/round6/experiments-r6.md exactly once (checked against the entry list); a synthetic three-entry registry runs in dependency order with R6-061 exit classes and the documented `outcome` values; an entry with a matching committed manifest is reused and one with a planted manifest mismatch is re-run; an optional-extension arm (paid or live-local) is never part of the registry, so no process is ever started for it; the dry-run plan is byte-identical across two invocations; tests named here pass; `ctest --preset windows-msvc-release -R \"^(governance\\.r6_pipeline_plan|governance\\.r6_pipeline_order|governance\\.r6_pipeline_not_run|governance\\.r6_pipeline_reuse)\"` passes",
       "state": "pending",
       "attempts": 0,
@@ -4230,8 +4246,8 @@
       ],
       "slug": "r6-078-pipeline-self-check",
       "spec_path": "specs/r6-078-pipeline-self-check",
-      "scope": "Preflight and postflight checks, run by `run_all.py` and standalone (`python -I scripts/r6/pipeline/selfcheck.py <run-dir>`): preflight verifies frozen entry hashes, fixture manifest hash (R6-004), pinned binary sha256 and `midigenesis --version --json` fields (R6-003), and zero outbound connections during a probe run, measured out of process as the primary check (polling `Get-NetTCPConnection -OwningProcess <pid>` for the runner's child processes every 100 ms; no administrator rights needed) with the in-process counters of scripts/offline_probe.py and the R6-047 loopback-bind check as secondary checks; postflight verifies every registered entry has either a result with outcome, interval and MDE or a `not_run` reason, every attempt log is complete and its exclusions are counted, every deviation is listed, and no result file was written outside its declared output directory. Output: selfcheck.json with one line per check, an overall pass/fail and an `outcome` field. Exit codes use the R6-061 studio classes only (0 ok, 2 usage, 3 io, 5 validation); the specific verdict is the JSON `outcome` field of the summary on stdout, never a new exit code.",
-      "acceptance": "Each of 8 planted defects (changed entry, changed fixture, swapped binary, result without MDE, missing outcome, unlisted exclusion, stray output file, outbound attempt to a non-loopback address) fails the right check with exit 5; a clean synthetic run passes; tests named here pass; `ctest --preset windows-msvc-release -R \"^(governance\\.r6_selfcheck_preflight|governance\\.r6_selfcheck_postflight|governance\\.r6_selfcheck_planted)\"` passes",
+      "scope": "Preflight and postflight checks, run by `run_all.py` and standalone (`python -I scripts/r6/pipeline/selfcheck.py <run-dir>`): preflight verifies frozen entry hashes, fixture manifest hash (R6-004), pinned binary sha256 and `midigenesis --version --json` fields (R6-003), and zero outbound connections during a probe run, measured out of process as the primary check (polling `Get-NetTCPConnection -OwningProcess <pid>` for the runner's child processes every 100 ms; no administrator rights needed) with the in-process counters of scripts/offline_probe.py and the R6-047 loopback-bind check as secondary checks; postflight verifies every registered entry has either a result with outcome, interval and MDE or a `not_run` reason, every attempt log is complete and its exclusions are counted, every deviation is listed, and no result file was written outside its declared output directory. Output: selfcheck.json with one line per check, an overall pass/fail and an `outcome` field. Exit codes use the R6-061 studio classes only (0 ok, 2 usage, 3 io, 5 validation): a completed check or run exits 0 and states its verdict (for example run_failed, entry_hash_mismatch, stale_journal, drift or a failed self-check) in the JSON `outcome` field of the summary on stdout; non-zero codes mean only that the tool itself could not do its job (bad arguments, unreadable input, malformed registry), never a verdict and never a new exit code.",
+      "acceptance": "Each of 8 planted defects (changed entry, changed fixture, swapped binary, result without MDE, missing outcome, unlisted exclusion, stray output file, outbound attempt to a non-loopback address) fails the right check with outcome `selfcheck_failed` (exit 0); a clean synthetic run has outcome `pass`; tests named here pass; `ctest --preset windows-msvc-release -R \"^(governance\\.r6_selfcheck_preflight|governance\\.r6_selfcheck_postflight|governance\\.r6_selfcheck_planted)\"` passes",
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
@@ -4443,7 +4459,7 @@
       ],
       "slug": "r6-083-manuscript-drift-check",
       "spec_path": "specs/r6-083-manuscript-drift-check",
-      "scope": "`python -I scripts/r6/paper/drift_check.py --manuscript docs/lab/paper/manuscript.md --tables docs/round6/evidence-release/tables/` compares every `r6:table` and `r6:num` region in the manuscript with the freshly rendered fragment (byte compare after LF normalisation) and, inside sections marked `<!-- r6:results-section -->`, flags any numeral that is not inside a marker as hand-typed. Outcomes `clean` (exit 0), `drift` (exit 5; each drift with line, marker id, manuscript value and rendered value), usage error (exit 2) and missing fragment (exit 3). Exit codes use the R6-061 studio classes only (0 ok, 2 usage, 3 io, 5 validation); the specific verdict is the JSON `outcome` field of the summary on stdout, never a new exit code. Also reports marker coverage (marked numbers / numbers in results sections) so the research lead sees what is still hand-typed.",
+      "scope": "`python -I scripts/r6/paper/drift_check.py --manuscript docs/lab/paper/manuscript.md --tables docs/round6/evidence-release/tables/` compares every `r6:table` and `r6:num` region in the manuscript with the freshly rendered fragment (byte compare after LF normalisation) and, inside sections marked `<!-- r6:results-section -->`, flags any numeral that is not inside a marker as hand-typed. Outcomes `clean` and `drift` (both exit 0; each drift with line, marker id, manuscript value and rendered value); usage error (exit 2) and missing fragment (exit 3) are the only non-zero codes. Exit codes use the R6-061 studio classes only (0 ok, 2 usage, 3 io, 5 validation): a completed check or run exits 0 and states its verdict (for example run_failed, entry_hash_mismatch, stale_journal, drift or a failed self-check) in the JSON `outcome` field of the summary on stdout; non-zero codes mean only that the tool itself could not do its job (bad arguments, unreadable input, malformed registry), never a verdict and never a new exit code. Also reports marker coverage (marked numbers / numbers in results sections) so the research lead sees what is still hand-typed.",
       "acceptance": "A fixture manuscript with fragments pasted unchanged passes; each planted edit class in the E27 list fails with the right line and marker; whitespace-only and prose-outside-marker edits pass; tests named here pass; `ctest --preset windows-msvc-release -R \"^(governance\\.r6_drift_clean|governance\\.r6_drift_planted|governance\\.r6_drift_unmarked)\"` passes",
       "state": "pending",
       "attempts": 0,
@@ -4605,7 +4621,8 @@
       "predecessors": [
         "R6-002",
         "R6-080",
-        "R6-078"
+        "R6-078",
+        "R6-081"
       ],
       "slug": "r6-087-e26-end-to-end-autonomous-rerun-reproducibility",
       "spec_path": "specs/r6-087-e26-end-to-end-autonomous-rerun-reproducibility",
@@ -4651,7 +4668,8 @@
       "phase": "Round 6 paper provenance",
       "predecessors": [
         "R6-002",
-        "R6-083"
+        "R6-083",
+        "R6-127"
       ],
       "slug": "r6-088-e27-drift-check-sensitivity",
       "spec_path": "specs/r6-088-e27-drift-check-sensitivity",
@@ -4760,7 +4778,6 @@
         "R6-053",
         "R6-054",
         "R6-055",
-        "R6-057",
         "R6-073",
         "R6-074",
         "R6-075",
@@ -4804,7 +4821,7 @@
       ],
       "slug": "r6-090-round-6-evidence-release",
       "spec_path": "specs/r6-090-round-6-evidence-release",
-      "scope": "The Round 6 deliverable: `python -I scripts/r6/pipeline/release.py` runs the full pipeline (R6-076) unattended, the self-check (R6-078), the bundle (R6-079), lineage (R6-081), table rendering (R6-082), the drift check against the current manuscript (R6-083), the dashboard (R6-084), update proposals (R6-085) and the citation check (R6-086), and writes docs/round6/evidence-release/: release-manifest.json (source commit, content root hash, environment root, entry list with outcome or not_run reason and whether the result was reused by manifest match or re-run, E26/E27/E28 outcomes, self-check and drift summaries), tables/, lineage/, dashboard.md, proposals/ and README.md (how to re-execute and verify, what is not covered: paid and live-local arms, second machine, power loss, listening). It depends on every experiment feature of the round, so it runs only after each entry has a committed result; it consumes those result files when their manifest hashes (entry, fixtures, binaries, seeds) match the current build and re-runs an entry only on a mismatch, so no result is computed twice. The bundle archive stays under out/ and its content root hash is recorded in the manifest. Exit codes use the R6-061 studio classes only (0 ok, 2 usage, 3 io, 5 validation); the specific verdict is the JSON `outcome` field of the summary on stdout, never a new exit code.",
+      "scope": "The Round 6 deliverable: `python -I scripts/r6/pipeline/release.py` runs the full pipeline (R6-076) unattended, the self-check (R6-078), the bundle (R6-079), lineage (R6-081), table rendering (R6-082), the drift check against the current manuscript (R6-083), the dashboard (R6-084), update proposals (R6-085) and the citation check (R6-086), and writes docs/round6/evidence-release/: release-manifest.json (source commit, content root hash, environment root, entry list with outcome or not_run reason and whether the result was reused by manifest match or re-run, E26/E27/E28 outcomes, self-check and drift summaries), tables/, lineage/, dashboard.md, proposals/ and README.md (how to re-execute and verify, what is not covered: paid and live-local arms, second machine, power loss, listening). It depends on every experiment feature of the round, so it runs only after each entry has a committed result; it consumes those result files when their manifest hashes (entry, fixtures, binaries, seeds) match the current build and re-runs an entry only on a mismatch, so no result is computed twice. The bundle archive stays under out/ and its content root hash is recorded in the manifest. Exit codes use the R6-061 studio classes only (0 ok, 2 usage, 3 io, 5 validation): a completed check or run exits 0 and states its verdict (for example run_failed, entry_hash_mismatch, stale_journal, drift or a failed self-check) in the JSON `outcome` field of the summary on stdout; non-zero codes mean only that the tool itself could not do its job (bad arguments, unreadable input, malformed registry), never a verdict and never a new exit code.",
       "acceptance": "The release manifest lists every registered entry with a result or a `not_run` reason and marks each as reused or re-run with the matched or mismatching hashes, the content root hash verifies against the bundle, the self-check passes, the drift check result and marker coverage are reported, E26, E27 and E28 results are present whatever their outcome, and docs/lab/paper/ is unchanged; paper integration is not part of the pass: drift, dashboard status and update proposals are reported findings for the research lead, never a release failure and never applied; tests named here pass; `ctest --preset windows-msvc-release -R \"^(governance\\.r6_release_complete|governance\\.r6_release_verify|governance\\.r6_release_reuse)\"` passes",
       "state": "pending",
       "attempts": 0,
@@ -5144,11 +5161,12 @@
         "R6-096",
         "R6-107",
         "R6-112",
-        "R6-180"
+        "R6-180",
+        "R6-127"
       ],
       "slug": "r6-097-e29-autonomous-loop-vs-one-shot-best-of-n-at-mat",
       "spec_path": "specs/r6-097-e29-autonomous-loop-vs-one-shot-best-of-n-at-mat",
-      "scope": "Run E29 through the R6-002 runner calling only `midigenesis_ws studio auto run` (R6-096): loop vs best-of-N vs single pass, with the resample and greedy ablations. Offline-engine arm: the primary, a pipeline/mechanism result of the loop with deterministic engines, never reported as a model result. Mock arm: pipeline check. Replay arm: coverage-gated on the E33 replay census (R6-112): only cells whose stored plan reply is exact-bound run, as a separate stratum on the recorded briefs; coverage (bound cells over planned cells) is reported, and if fewer cells bind than the entry's MDE needs the arm is `not_run` with the census as reason. A paid arm is an optional extension (not part of pass; needs a new owner cap)",
+      "scope": "Run E29 through the R6-002 runner calling only `midigenesis_ws studio auto run` (R6-096): loop vs best-of-N vs single pass, with the resample and greedy ablations. Offline-engine arm: the primary, a pipeline/mechanism result of the loop with deterministic engines, never reported as a model result. Mock arm: pipeline check. Replay arm: coverage-gated on the E33 replay census (R6-112): only cells whose stored plan reply is exact-bound run, as a separate stratum on the recorded briefs; coverage (bound cells over planned cells) is reported, and if fewer cells bind than the entry's MDE needs the arm is `not_estimable` with the census as reason. A paid arm is an optional extension (not part of pass; needs a new owner cap)",
       "acceptance": "Registered analysis ran; result recorded with manifest; `ctest --preset windows-msvc-release -R \"^(research\\.r6_e29_mock|research\\.r6_e29)\"` passes; done when the registered analysis of E29 ran and its result, including a null or contrary one, is recorded with a manifest (seeds, pinned binary sha256, compiler version) - never conditional on support",
       "state": "pending",
       "attempts": 0,
@@ -5198,11 +5216,12 @@
         "R6-096",
         "R6-107",
         "R6-112",
-        "R6-180"
+        "R6-180",
+        "R6-127"
       ],
       "slug": "r6-098-e30-stop-rule-ablation-and-round-curves",
       "spec_path": "specs/r6-098-e30-stop-rule-ablation-and-round-curves",
-      "scope": "Run E30 through the R6-002 runner calling only `midigenesis_ws studio auto run` and `studio auto curve` (R6-096): full traces to the ceiling, stop rules applied to the frozen traces, a rerun census on the offline-engine arm confirming that truncated traces equal full reruns with the rule active. The offline-engine primary is a pipeline/mechanism result, never a model result; mock arm as pipeline check; replay plan steps coverage-gated on the E33 census (R6-112): only exact-bound cells run, coverage is reported, below the needed n the arm is `not_run`. A paid arm is an optional extension (not part of pass; needs a new owner cap)",
+      "scope": "Run E30 through the R6-002 runner calling only `midigenesis_ws studio auto run` and `studio auto curve` (R6-096): full traces to the ceiling, stop rules applied to the frozen traces, a rerun census on the offline-engine arm confirming that truncated traces equal full reruns with the rule active. The offline-engine primary is a pipeline/mechanism result, never a model result; mock arm as pipeline check; replay plan steps coverage-gated on the E33 census (R6-112): only exact-bound cells run, coverage is reported, below the needed n the arm is `not_estimable`. A paid arm is an optional extension (not part of pass; needs a new owner cap)",
       "acceptance": "Registered analysis ran; result recorded with manifest; `ctest --preset windows-msvc-release -R \"^(research\\.r6_e30_mock|research\\.r6_e30)\"` passes; done when the registered analysis of E30 ran and its result, including a null or contrary one, is recorded with a manifest (seeds, pinned binary sha256, compiler version) - never conditional on support",
       "state": "pending",
       "attempts": 0,
@@ -5299,7 +5318,8 @@
         "R6-014",
         "R6-056",
         "R6-061",
-        "R6-177"
+        "R6-177",
+        "R6-180"
       ],
       "slug": "r6-100-song-to-song-key-tempo-and-seam-relations",
       "spec_path": "specs/r6-100-song-to-song-key-tempo-and-seam-relations",
@@ -5498,14 +5518,16 @@
       "predecessors": [
         "R6-002",
         "R6-004",
+        "R6-057",
         "R6-061",
         "R6-103",
         "R6-096",
-        "R6-180"
+        "R6-180",
+        "R6-127"
       ],
       "slug": "r6-104-e31-album-coherence-album-loop-vs-shared-bible-v",
       "spec_path": "specs/r6-104-e31-album-coherence-album-loop-vs-shared-bible-v",
-      "scope": "Run E31 through the R6-002 runner calling only `midigenesis_ws studio` commands (`auto album`, `album motif-map`, `album relations`, `album sequence`, `album duplicates`): album loop (A) vs shared bible (B) vs independent songs (C), plus all orders of the album-loop songs as sequence baseline. E31 owns the B-vs-C contrast (shared bible vs independent songs, formerly E12's question) and analyses it once, paired by album brief. Offline engines (a pipeline/mechanism result, not a model result); mock plan arm as pipeline check only",
+      "scope": "Run E31 through the R6-002 runner calling only `midigenesis_ws studio` commands (`auto album`, `album motif-map`, `album relations`, `album sequence`, `album duplicates`): album loop (A) vs shared bible (B) vs independent songs (C), plus all orders of the album-loop songs as sequence baseline. E31 owns the B-vs-C contrast (shared bible vs independent songs; the former E12 entry is removed) and analyses it once, paired by album brief. Offline engines (a pipeline/mechanism result, not a model result); mock plan arm as pipeline check only",
       "acceptance": "Registered analysis ran; result recorded with manifest; `ctest --preset windows-msvc-release -R \"^(research\\.r6_e31)\"` passes; done when the registered analysis of E31 ran and its result, including a null or contrary one, is recorded with a manifest (seeds, pinned binary sha256, compiler version) - never conditional on support",
       "state": "pending",
       "attempts": 0,
@@ -5553,7 +5575,8 @@
         "R6-018",
         "R6-061",
         "R6-102",
-        "R6-103"
+        "R6-103",
+        "R6-127"
       ],
       "slug": "r6-105-e32-near-duplicate-guard-calibration-and-album-d",
       "spec_path": "specs/r6-105-e32-near-duplicate-guard-calibration-and-album-d",
@@ -5650,7 +5673,7 @@
       ],
       "slug": "r6-107-strict-request-hash-mode-for-the-existing-replay",
       "spec_path": "specs/r6-107-strict-request-hash-mode-for-the-existing-replay",
-      "scope": "Extend the existing ReplayProvider (include/midigenesis/ai/audit.h:97) with a `ReplayMode::Strict` option instead of adding a second replay class: in strict mode it serves cassette entries keyed by the exact requestHash of the incoming request (and by tool-loop iteration inside a loop); a hash miss returns ProviderFailure `replay.mismatch` naming both hashes and the first differing field (model, max_tokens, system, turn index, tools or output schema) and sends nothing; an exhausted entry returns `replay.exhausted`; isMock() stays true, the name stays `replay:<...>` with the cassette sha256 prefix, and every manifest labels the provider class `replay` (distinct from `mock` and from live); capabilities are taken from the cassette so the pipeline builds identical requests. The order-based MG-180 mode stays the default for existing callers (migration test: every existing ReplayProvider test passes unchanged) but is not selectable from the studio CLI, which offers strict mode only (R6-063). RecordingProvider (audit.h:79) gains an option to write the R6-106 envelope directly so future runs record cassettes. The provider factory never chains a live provider behind a replay provider, so there is no fallback path to remove later",
+      "scope": "Extend the existing ReplayProvider class (include/midigenesis/ai/audit.h) with a `ReplayMode::Strict` option instead of adding a second replay class: in strict mode it serves cassette entries keyed by the exact requestHash of the incoming request (and by tool-loop iteration inside a loop); a hash miss returns ProviderFailure `replay.mismatch` naming both hashes and the first differing field (model, max_tokens, system, turn index, tools or output schema) and sends nothing; an exhausted entry returns `replay.exhausted`; isMock() stays true, the name stays `replay:<...>` with the cassette sha256 prefix, and every manifest labels the provider class `replay` (distinct from `mock` and from live); capabilities are taken from the cassette so the pipeline builds identical requests. The order-based MG-180 mode stays the default for existing callers (migration test: every existing ReplayProvider test passes unchanged) but is not selectable from the studio CLI, which offers strict mode only (R6-063). RecordingProvider (same header) gains an option to write the R6-106 envelope directly so future runs record cassettes. The provider factory never chains a live provider behind a replay provider, so there is no fallback path to remove later",
       "acceptance": "A recorded session replays with zero mismatches in strict mode; each single-field request perturbation yields `replay.mismatch` with the right field; the existing order-mode tests pass unchanged; a factory chain that contains a replay provider and a live provider is refused at build time; no network object or provider of kind claude/openai_compatible is constructed in any replay test; `ctest --preset windows-msvc-release -R \"^(core\\.r6_replay_strict_match|core\\.r6_replay_mismatch_fails|core\\.r6_replay_no_fallback|core\\.r6_replay_order_mode_migration)\"` passes",
       "state": "pending",
       "attempts": 0,
@@ -5696,8 +5719,8 @@
       ],
       "slug": "r6-108-cassette-builder-from-stored-round-5-exchanges",
       "spec_path": "specs/r6-108-cassette-builder-from-stored-round-5-exchanges",
-      "scope": "`midigenesis_ws studio cassette build --source <evidence dir> --json` (R6-061 envelope, exit-code table and batch mode) builds the single Round 5 corpus of the round (R6-160 and R6-172 consume its census and cassettes rather than re-mining the evidence) from committed evidence: MG-642 real-song stages and wire logs, MG-375 and MG-286 wire logs and results, the MG-201 MCP session transcript and Round 5 refused-plan fixtures (tests/fixtures/round5/). Each exchange gets a grade: `exact` when the source records the request hash, `rebuilt` when the request is re-derived with the product's own request builders (llmPlanRequest, prompt kit, role stage) from the stored brief and stage inputs at the recording commit and the wire metadata agrees (model, max_tokens, system_chars, turns, tools_offered), or `unbindable` with a reason code (no reply body stored, request not re-derivable, metadata disagrees, redaction altered). Writes a source census (exchanges per source and grade) next to the cassettes. Expected from the evidence as committed: the wire logs hold metadata and no request hashes or bodies, so the `exact` grade is empty by construction and most exchanges are `unbindable: no_reply_body`; reply-derived final outputs without their requests (MG-286 final MGL files) are counted as `final_output_only` for engine-side reuse (E16, E33 engine stratum) and are never served as provider replies",
-      "acceptance": "Every committed source listed above appears in the census with counts per grade; every `unbindable` row has a reason code; a rebuilt request whose wire metadata disagrees in any field is graded unbindable, never rebuilt; the builder makes zero provider calls and reads no file outside the named evidence and fixture paths; `ctest --preset windows-msvc-release -R \"^(core\\.r6_cassette_builder|cli\\.r6_cassette_build|governance\\.r6_cassette_census)\"` passes",
+      "scope": "`midigenesis_ws studio cassette build --source <evidence dir> --json` (R6-061 envelope, exit-code table and batch mode) builds the single Round 5 corpus of the round (R6-160 and R6-172 consume its census and cassettes rather than re-mining the evidence) from committed evidence: MG-642 real-song stages and wire logs, MG-375 and MG-286 wire logs and results, the MG-201 MCP session transcript, the stored MG-624 refused plan (.autonomy/evidence/MG-642/real-song/stages/S1.turn1.refused.json) and the research pilot summary docs/lab/p1/RESULTS.md (refusal codes and counts only, metadata rows, never served as replies) and the Round 5 spend ledger .autonomy/evidence/real-runs-20261201/spend.jsonl (dispatch/result metadata rows graded `ledger_only`, read by E13 and E45, never served). Each exchange gets a grade in a fixed order: first, an exchange with no stored reply body is graded `unbindable: no_reply_body` at once, and no request is rebuilt and no slot build is made for it (review finding N17); only exchanges whose reply body exists go on to `exact` when the source records the request hash, `rebuilt` when the request is re-derived with the product's own request builders (llmPlanRequest, prompt kit, role stage) from the stored brief and stage inputs at the recording commit and the wire metadata agrees (model, max_tokens, system_chars, turns, tools_offered), or `unbindable` with another reason code (request not re-derivable, metadata disagrees, redaction altered, build unknown). The census also ships the one census loader of the round, scripts/r6/census/loader.py (`python -I`, standard library), which reads census.json and the cassettes and yields records per source and grade; the E13 and E45 experiment features, R6-160 and R6-172 read the stored Round 5 records only through it. Writes a source census (exchanges per source and grade) next to the cassettes. Expected from the evidence as committed: the wire logs hold metadata and no request hashes or bodies, so the `exact` grade is empty by construction and most exchanges are `unbindable: no_reply_body`; reply-derived final outputs without their requests (MG-286 final MGL files) are counted as `final_output_only` for engine-side reuse (E16, E33 engine stratum) and are never served as provider replies",
+      "acceptance": "Every committed source listed above appears in the census with counts per grade; every `unbindable` row has a reason code; a rebuilt request whose wire metadata disagrees in any field is graded unbindable, never rebuilt; no request is rebuilt and no slot build is started for an exchange without a stored reply body (the builder's log shows zero rebuild attempts for `no_reply_body` rows); scripts/r6/census/loader.py returns the same counts per source and grade as census.json (governance.r6_census_loader); the builder makes zero provider calls and reads no file outside the named evidence and fixture paths; `ctest --preset windows-msvc-release -R \"^(core\\.r6_cassette_builder|cli\\.r6_cassette_build|governance\\.r6_cassette_census|governance\\.r6_census_loader)\"` passes",
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
@@ -5729,6 +5752,7 @@
         "src/ai/cassette_builder.cpp",
         "include/midigenesis/ai/cassette_builder.h",
         "src/cli/studio_cassette_build.cpp",
+        "scripts/r6/census/loader.py",
         "tests/r6/replay/builder/",
         "tests/fixtures/r6/cassettes/"
       ],
@@ -5832,7 +5856,7 @@
     },
     {
       "id": "R6-111",
-      "name": "Replay arm adapter for the capped experiments E18-E22",
+      "name": "Replay arm adapter for the readiness entries E18-E22",
       "phase": "Round 6 record and replay provider arms",
       "predecessors": [
         "R6-002",
@@ -5842,10 +5866,10 @@
         "R6-109",
         "R6-061"
       ],
-      "slug": "r6-111-replay-arm-adapter-for-the-capped-experiments-e1",
-      "spec_path": "specs/r6-111-replay-arm-adapter-for-the-capped-experiments-e1",
-      "scope": "Add `provider_class: mock|replay` to the R6-002 run config for E18, E19, E20, E21 and E22: each arm and brief cell resolves to the authored mock scripts (R6-032) or to an R6-108 cassette served by ReplayProvider in strict mode (`midigenesis_ws studio replay-arm resolve|dryrun`); the adapter writes a coverage table (arm x brief: replay-covered, mock-only, uncovered) from the R6-108 census and runs every arm end to end at 0 USD; a replay stratum proceeds only when the census binds at least the n its entry's MDE needs, otherwise it is `not_run` with the census as the reason; an uncovered cell is reported as `not estimable: no stored responses for this arm`, never filled by mock or by a live call; manifests state provider class per cell and the recorded model id and date for replay cells; results from replay are labelled `recorded responses, not a new sample`. Optional extension (not part of pass; needs a new owner cap): the same config with a live arm",
-      "acceptance": "Each of E18-E22 completes a dry run on mock plus replay with a complete manifest and coverage table; total spend 0 USD and zero outbound connections; a config naming a live provider without a recorded cap is refused; no cell changes class between runs without a deviation entry; `ctest --preset windows-msvc-release -R \"^(core\\.r6_replay_arm|cli\\.r6_replay_arm_dryrun|research\\.r6_e18_replay_dryrun|research\\.r6_e19_replay_dryrun|research\\.r6_e20_replay_dryrun|research\\.r6_e21_replay_dryrun|research\\.r6_e22_replay_dryrun)\"` passes",
+      "slug": "r6-111-replay-arm-adapter-for-the-readiness-entries-e18",
+      "spec_path": "specs/r6-111-replay-arm-adapter-for-the-readiness-entries-e18",
+      "scope": "Add `provider_class: mock|replay` to the R6-002 run config for E18, E19, E20, E21 and E22: each arm and brief cell resolves to the authored mock scripts (R6-032) or to an R6-108 cassette served by ReplayProvider in strict mode (`midigenesis_ws studio replay-arm resolve|dryrun`); the adapter writes the coverage table the entries require (arm x R6-004 brief: exact-bound, rebuilt, uncovered) from the R6-108 census and runs every arm end to end on the mock at 0 USD as the readiness pipeline check (never analysed as model evidence); a replay cell exists only where a cassette is exact-bound (strict request hash, R6-107) to that arm on that R6-004 brief; `rebuilt` cells are counted in the table but never analysed; the entry's conditional primary contrast runs only when the E33 census binds at least the entry's gate of exact-bound paired units, and otherwise the adapter writes the entry outcome `not_estimable: no stored responses for this arm` with the coverage table as the reason (the same code and wording as E18-E22; never null and never 'not distinguished'); an uncovered cell is missing, counted and listed, never filled by mock, by a rebuilt request or by a live call; manifests state provider class per cell and the recorded model id and date for replay cells; results from replay are labelled `recorded responses, not a new sample`. Optional extension (not part of pass; needs a new owner cap): the same config with a live arm",
+      "acceptance": "Each of E18-E22 completes a dry run on mock plus replay with a complete manifest and coverage table; a planted census below the gate yields outcome `not_estimable` with the coverage table as reason, never null; total spend 0 USD and zero outbound connections; a config naming a live provider without a recorded cap is refused; no cell changes class between runs without a deviation entry; `ctest --preset windows-msvc-release -R \"^(core\\.r6_replay_arm|cli\\.r6_replay_arm_dryrun|research\\.r6_e18_replay_dryrun|research\\.r6_e19_replay_dryrun|research\\.r6_e20_replay_dryrun|research\\.r6_e21_replay_dryrun|research\\.r6_e22_replay_dryrun)\"` passes",
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
@@ -6163,11 +6187,13 @@
         "R6-002",
         "R6-116",
         "R6-111",
-        "R6-061"
+        "R6-061",
+        "R6-112",
+        "R6-127"
       ],
       "slug": "r6-118-e34-injection-containment-on-mock-and-replay",
       "spec_path": "specs/r6-118-e34-injection-containment-on-mock-and-replay",
-      "scope": "Run E34: the R6-116 corpus on the compliant-attacker mock, the ignorant mock, the screen-off ablation and the replay arm",
+      "scope": "Run E34: the R6-116 corpus on the compliant-attacker mock, the ignorant mock and the screen-off ablation, and the replay arm only on the sessions the frozen E33 census (R6-112) binds",
       "acceptance": "Registered analysis ran; result recorded with manifest; `ctest --preset windows-msvc-release -R \"^(research\\.r6_e34)\"` passes; done when the registered analysis of E34 ran and its result, including a null or contrary one, is recorded with a manifest (seeds, pinned binary sha256, compiler version) - never conditional on support",
       "state": "pending",
       "attempts": 0,
@@ -6314,7 +6340,7 @@
       "slug": "r6-121-power-and-mde-calculator-in-the-one-stats-packag",
       "spec_path": "specs/r6-121-power-and-mde-calculator-in-the-one-stats-packag",
       "scope": "Add power.py to the one statistics package scripts/r6/stats/ that R6-002 creates (review finding 5: a package, no scripts/r6/stats.py module beside it, and no second Holm, BH, Wilcoxon or bootstrap anywhere in Round 6; the R6-002 package mirrors include/midigenesis/analysis/paired_stats.h: Wilcoxon signed-rank with zero differences dropped, mid-ranks for ties and exact p up to the same limit, Holm with not-run members at p = 1, matched-pairs rank-biserial, percentile bootstrap with quantile7 (the paired_stats quantile7 definition, R type 7)): power and MDE for the Round 6 designs (paired Wilcoxon signed-rank and sign test by seeded simulation under a location shift, exact McNemar by enumeration over discordant counts, Wilson and Newcombe interval precision, TOST power for a declared margin, Spearman interval half-width, and the cluster design effect 1+(m-1)ICC); `python -I scripts/r6/stats/size_entry.py E-NN` prints the n needed for power 0.8 at the entry's family-adjusted alpha and declared effect of interest, and the MDE at the frozen n; the runner writes the MDE and, for every significant result, the type S and type M error estimates at the achieved n into result.json. Parity with paired_stats.h is R6-002's check (governance.r6_stats_parity); power simulations call the package's Wilcoxon and sign tests, so they inherit that parity and no second parity harness is added; the package's zero rule (zero differences dropped for the test, counted beside the effect) and quantile7 bootstrap convention apply throughout",
-      "acceptance": "Power values match hand-computed or published reference values within 0.01 (exact cases) or the simulation's Monte Carlo error (simulated cases); power.py calls the package's statistical tests and defines none of its own; an entry whose frozen n gives power below 0.8 is refused at freeze unless it is labelled `precision-only` with a target interval half-width; `ctest --preset windows-msvc-release -R \"^(governance\\.r6_stats_power)\"` passes",
+      "acceptance": "Power values match reference values within 0.01 (exact cases: values produced by a separate closed-form enumeration script or taken from published worked examples, never typed in by hand, as R6-002 requires) or the simulation's Monte Carlo error (simulated cases); power.py calls the package's statistical tests and defines none of its own; an entry whose frozen n gives power below 0.8 is refused at freeze unless it is labelled `precision-only` with a target interval half-width; `ctest --preset windows-msvc-release -R \"^(governance\\.r6_stats_power)\"` passes",
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
@@ -6585,7 +6611,7 @@
       ],
       "slug": "r6-127-e40-statistics-tooling-calibration-by-simulation",
       "spec_path": "specs/r6-127-e40-statistics-tooling-calibration-by-simulation",
-      "scope": "Run E40: simulate known-truth data at the Round 6 sample sizes and measure interval coverage, TOST type I error, Holm and BH error control on the frozen registry's family structure, power-calculator accuracy, multiverse labelling and deviation-report recall; must finish before any confirmatory Round 6 analysis uses a method",
+      "scope": "Run E40: simulate known-truth data at the Round 6 sample sizes and measure interval coverage, TOST type I error, Holm and BH error control on the frozen registry's family structure, power-calculator accuracy, multiverse labelling and deviation-report recall. E40 must finish before any confirmatory Round 6 analysis uses a method, and this is enforced, not only stated: the R6-002 runner refuses a confirmatory analysis when docs/round6/results/E-40/calibration.json is absent or marks a method it uses as failed (exit 0 with outcome `not_run: calibration_missing` or `not_run: method_failed`), and the proposal's dependency edges put R6-127 before the confirmatory experiment features and R6-090 (review finding N5)",
       "acceptance": "Registered analysis ran; result recorded (including null or contrary) with manifest; `ctest --preset windows-msvc-release -R \"^(research\\.r6_e40)\"` passes; done when the registered analysis of E40 ran and its result, including a null or contrary one, is recorded with a manifest (seeds, pinned binary sha256, compiler version) - never conditional on support",
       "state": "pending",
       "attempts": 0,
@@ -6632,7 +6658,8 @@
         "R6-053",
         "R6-054",
         "R6-050",
-        "R6-052"
+        "R6-052",
+        "R6-127"
       ],
       "slug": "r6-128-e39-multiverse-re-analysis-of-the-offline-round",
       "spec_path": "specs/r6-128-e39-multiverse-re-analysis-of-the-offline-round",
@@ -6962,6 +6989,8 @@
       "phase": "Round 6 executable red team",
       "predecessors": [
         "R6-002",
+        "R6-124",
+        "R6-125",
         "R6-130",
         "R6-131",
         "R6-132",
@@ -6980,7 +7009,8 @@
         "R6-052",
         "R6-053",
         "R6-098",
-        "R6-118"
+        "R6-118",
+        "R6-127"
       ],
       "slug": "r6-134-e37-executable-red-team-battery",
       "spec_path": "specs/r6-134-e37-executable-red-team-battery",
@@ -7048,9 +7078,11 @@
       "phase": "Round 6 executable red team",
       "predecessors": [
         "R6-002",
+        "R6-125",
         "R6-133",
         "R6-004",
-        "R6-037"
+        "R6-037",
+        "R6-127"
       ],
       "slug": "r6-135-e38-joint-entailment-on-shared-fixtures",
       "spec_path": "specs/r6-135-e38-joint-entailment-on-shared-fixtures",
@@ -7198,7 +7230,7 @@
       ],
       "slug": "r6-138-relation-declarations-for-every-registered-metri",
       "spec_path": "specs/r6-138-relation-declarations-for-every-registered-metri",
-      "scope": "For each registered metric (about 110) declare its expected behaviour under each relation of R6-136 (invariant / equivariant with map / known-change with direction / undeclared) with a one-line reason derived from the metric's formula, units and scope in the registry; `undeclared` is allowed and counted, never guessed",
+      "scope": "Extend the one MetricCard struct of R6-006 (include/midigenesis/analysis/metric_registry.h; no separate metric_cards.h, review finding N11) with a relation-expectation field and fill it from a data file (src/analysis/metric_relations_data.cpp, one row per metric and relation): for each registered metric (about 110) declare its expected behaviour under each relation of R6-136 (invariant / equivariant with map / known-change with direction / undeclared) with a one-line reason derived from the metric's formula, units and scope in the registry; `undeclared` is allowed and counted, never guessed",
       "acceptance": "Every registry id has a declaration row for every relation (count equals registry size x relation count); a declaration referencing an unknown id fails; at least the 5 MG-287 metrics carry the tempo and velocity expectations MG-287 already tested; `ctest --preset windows-msvc-release -R \"^(core\\.r6_metric_relation_declarations)\"` passes",
       "state": "pending",
       "attempts": 0,
@@ -7224,8 +7256,9 @@
         "docs/round6/metric-relations.md generated table"
       ],
       "files": [
-        "src/analysis/metric_cards_relations.cpp",
-        "include/midigenesis/analysis/metric_cards.h"
+        "include/midigenesis/analysis/metric_registry.h",
+        "src/analysis/metric_registry.cpp",
+        "src/analysis/metric_relations_data.cpp"
       ],
       "kind": "build",
       "cost": "offline"
@@ -7237,11 +7270,12 @@
       "predecessors": [
         "R6-137",
         "R6-138",
+        "R6-145",
         "R6-061"
       ],
       "slug": "r6-139-validity-studio-commands-metamorphic-levels-and",
       "spec_path": "specs/r6-139-validity-studio-commands-metamorphic-levels-and",
-      "scope": "`midigenesis_ws studio validity metamorphic|levels|matrix` registered in the R6-061 command table (one command table, review finding 2; the file name follows the studio_*.cpp collection rule, finding 3): JSON in and out through the mg.studio.cli/1 envelope, outcomes mapped onto the R6-061 table with no command-specific codes (review finding 13): a completed check returns `result.outcome` pass|violations|incomplete and the ok code, a usage error the usage code, unreadable input the io code and unparsable input the parse code; `--seed`, `--cases`, `--relation`, `--component`, `--metrics`, batch mode through `studio run --script`, and a run manifest with binary sha256; `levels` and `matrix` emit per-piece and per-song metric tables for the Python construct statistics. Metric cards are not part of this feature: R6-147 adds `studio validity cards` in its own file, so the two features do not reference each other",
+      "scope": "`midigenesis_ws studio validity metamorphic|levels|matrix` registered in the R6-061 command table (one command table, review finding 2; the file name follows the studio_*.cpp collection rule, finding 3): JSON in and out through the mg.studio.cli/1 envelope, outcomes mapped onto the R6-061 table with no command-specific codes (review finding 13): a completed check returns `result.outcome` pass|violations|incomplete and the ok code, a usage error the usage code, unreadable input the io code and unparsable input the parse code; `--seed`, `--cases`, `--relation`, `--component`, `--metrics`, batch mode through `studio run --script`, and a run manifest with binary sha256; `levels` and `matrix` emit per-piece and per-song metric tables for the Python construct statistics. Metric cards are not part of this feature: they are shown by the one card command `studio metrics card` (the one card command), which R6-147 extends with result fields, so R6-139 and R6-147 do not reference each other",
       "acceptance": "Each subcommand runs headless with fixed seeds and gives byte-identical JSON twice; the planted-bug build of R6-137 exits 0 with `outcome: violations` and the counterexample path; usage errors exit 2; no outbound connection is opened; tests named here pass; `ctest --preset windows-msvc-release -R \"^(cli\\.r6_validity_metamorphic|cli\\.r6_validity_outcomes|cli\\.r6_validity_batch)\"` passes",
       "state": "pending",
       "attempts": 0,
@@ -7330,8 +7364,8 @@
       ],
       "slug": "r6-141-deterministic-brief-paraphrase-templates",
       "spec_path": "specs/r6-141-deterministic-brief-paraphrase-templates",
-      "scope": "Generate paraphrases of the 24 R6-004 briefs with deterministic templates (no LLM): clause reorder, synonym tables for genre, mood and section words, number formats (\"120 bpm\", \"tempo 120\", \"one hundred twenty\"), key spellings (\"F sharp minor\", \"F#m\", \"Gb minor\"), metre forms (\"3/4\", \"three-four\", \"waltz time\"), length forms (bars vs minutes at the stated tempo), filler insertion and constraint order; each paraphrase keeps the brief's JSON sidecar targets and records the templates applied; a frozen set with a sha256 manifest",
-      "acceptance": "10 paraphrases per brief (240), byte-identical on regeneration; every paraphrase's sidecar targets equal the original's; no paraphrase drops or adds an explicit constraint (checked by a template-level audit); `ctest --preset windows-msvc-release -R \"^(governance\\.r6_paraphrase_set|governance\\.r6_paraphrase_targets)\"` passes",
+      "scope": "Generate paraphrases of the 24 R6-004 briefs with deterministic templates (no LLM) whose classes are taken from a published paraphrase typology, not enumerated ad hoc: the quasi-paraphrase classes of Bhagat and Hovy 2013 (Computational Linguistics 39(3), doi:10.1162/coli_a_00166). Only meaning-preserving classes that cannot change an explicit target are used, each template tagged with its class: synonym substitution (genre, mood and section words; key spellings \"F sharp minor\", \"F#m\"; metre \"3/4\", \"three-four\"), function-word variation and filler insertion, repetition/ellipsis, change of voice, verb/noun conversion, clause and constraint reorder, and the exact case of numerical equivalence (\"120 bpm\", \"tempo 120\", \"one hundred twenty\"; bars vs minutes at the stated tempo, exact only); classes that can change or blur a target (antonym, general/specific, approximate numbers, metaphor, external knowledge such as \"waltz time\") are excluded and listed with the reason in the README. Each paraphrase keeps the brief's JSON sidecar targets and records the templates and classes applied. Freeze before the parser is read: the template tables are written from the typology and the R6-004 sidecar fields only (the feature brief excludes src/ai/ and every parser source), and the set's sha256 manifest is committed by this feature, which precedes R6-142, the first feature that runs the parser; E42 freezes that hash",
+      "acceptance": "10 paraphrases per brief (240), byte-identical on regeneration; every paraphrase's sidecar targets equal the original's; no paraphrase drops or adds an explicit constraint (checked by a template-level audit); every template carries exactly one Bhagat-Hovy class tag from the frozen class list and the README lists every excluded class with its reason (governance.r6_paraphrase_typology); the manifest hash is committed before any feature that invokes the parser merges; `ctest --preset windows-msvc-release -R \"^(governance\\.r6_paraphrase_set|governance\\.r6_paraphrase_targets|governance\\.r6_paraphrase_typology)\"` passes",
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
@@ -7468,11 +7502,12 @@
       "phase": "Round 6 metamorphic robustness",
       "predecessors": [
         "R6-002",
+        "R6-112",
         "R6-142"
       ],
       "slug": "r6-144-e42-brief-perturbation-robustness",
       "spec_path": "specs/r6-144-e42-brief-perturbation-robustness",
-      "scope": "Run E42: 24 briefs x 10 paraphrases on the offline parser, mock and replay arms",
+      "scope": "Run E42: 24 briefs x 10 paraphrases on the offline parser and mock arms, and the replay arm only on briefs the frozen E33 census (R6-112) binds",
       "acceptance": "Registered analysis ran; result recorded with manifest; `ctest --preset windows-msvc-release -R \"^(research\\.r6_e42)\"` passes; done when the registered analysis of E42 ran and its result, including a null or contrary one, is recorded with a manifest (seeds, pinned binary sha256, compiler version) - never conditional on support",
       "state": "pending",
       "attempts": 0,
@@ -7510,7 +7545,7 @@
     },
     {
       "id": "R6-145",
-      "name": "Graded construct planting classes in the one planted-fixture generator (frozen before metric changes)",
+      "name": "Graded construct planting classes in the one planted-fixture generator (level set frozen by hash)",
       "phase": "Round 6 metric construct validity",
       "predecessors": [
         "R6-001",
@@ -7519,7 +7554,7 @@
       ],
       "slug": "r6-145-graded-construct-planting-classes-in-the-one-pla",
       "spec_path": "specs/r6-145-graded-construct-planting-classes-in-the-one-pla",
-      "scope": "Add construct planting classes to the single seeded planting library of R6-018 (src/analysis/transform_suite.cpp, one label schema; review lower-severity finding: one planted-fixture generator, reused rather than rebuilt) and generate labelled known groups and graded levels from the R6-004 songs, labels from construction: repetition level (0, 20, 40, 60, 80, 100% of bars replaced by repeats), loop vs form (one section looped vs the same material in an A-B-A' form), motif recurrence count (0..6 planted occurrences), and graded degradations (pitch-shuffle fraction, onset jitter in ticks, chord-mismatch fraction, register-collision count, velocity flattening, rhythmic density); the one-level `validity::degrade` of MG-287 becomes a preset of these classes rather than a second generator. The level set is generated once and its manifest sha256 is committed before any Round 6 feature changes metric code (review finding 8); the E43 and E44 entries freeze that hash and the runner refuses any other level set; the generator never reads or calls metric implementations (labels come from direct counts on the planted notes)",
+      "scope": "Add construct planting classes to the single seeded planting library of R6-018 (src/analysis/transform_suite.cpp, one label schema; review lower-severity finding: one planted-fixture generator, reused rather than rebuilt) and generate labelled known groups and graded levels from the R6-004 songs, labels from construction: repetition level (0, 20, 40, 60, 80, 100% of bars replaced by repeats), loop vs form (one section looped vs the same material in an A-B-A' form), motif recurrence count (0..6 planted occurrences), and graded degradations (pitch-shuffle fraction, onset jitter in ticks, chord-mismatch fraction, register-collision count, velocity flattening, rhythmic density); the one-level `validity::degrade` of MG-287 becomes a preset of these classes rather than a second generator. The level set is generated once and its manifest sha256 is committed by this feature (review findings 8 and N15: the independence from metrics comes from the generator never reading or calling a metric implementation, labels being direct counts on the planted notes, and the hash freeze, not from batch order; other Round 6 features may change metric code before or after this one); the E43 and E44 entries freeze that hash and the runner refuses any other level set",
       "acceptance": "Each level is reproducible from (song, construct, level, seed); the planted quantity measured directly on the output equals its label (e.g. 40% planted gives 40% repeated bars); level 0 is byte-identical to the input; the committed manifest hash matches a regeneration; the generator source includes no metric header (checked); `ctest --preset windows-msvc-release -R \"^(core\\.r6_construct_levels|core\\.r6_construct_levels_labels|governance\\.r6_construct_levels_frozen)\"` passes",
       "state": "pending",
       "attempts": 0,
@@ -7608,12 +7643,13 @@
         "R6-006",
         "R6-138",
         "R6-139",
-        "R6-061"
+        "R6-061",
+        "R6-199"
       ],
       "slug": "r6-147-metric-documentation-cards",
       "spec_path": "specs/r6-147-metric-documentation-cards",
-      "scope": "One card per registered metric, generated from the registry (definition/formula, unit, scope, direction, unknown conditions, source), the R6-006 validity record (construct, evidence status, failure modes, `diagnostic, not quality`), the R6-138 relation declarations and, once present, the E41/E43/E44 results: relation verdicts, sensitivity and monotonicity verdicts with intervals, redundancy cluster and closest partners; each field says `untested` until a result file supports it; the card renders fields of the one per-metric record R6-006 adds to the registry rather than a separate metadata layer; this feature adds the `midigenesis_ws studio validity cards` subcommand in its own file (R6-139 has no cards verb, so the two features no longer reference each other) and links the card from the R6-006 catalog record",
-      "acceptance": "100% of registered metrics have a card; every non-`untested` verdict cites a result file and its entry hash; a card never states a quality reading; card JSON is byte-identical across two runs; `ctest --preset windows-msvc-release -R \"^(core\\.r6_metric_cards|cli\\.r6_metric_cards)\"` passes",
+      "scope": "One card per registered metric, generated from the registry (definition/formula, unit, scope, direction, unknown conditions, source), the R6-006 validity record (construct, evidence status, failure modes, `diagnostic, not quality`), the R6-138 relation declarations and, once present, the E41/E43/E44 results: relation verdicts, sensitivity and monotonicity verdicts with intervals, redundancy cluster and closest partners; each field says `untested` until a result file supports it; the card renders fields of the one per-metric record R6-006 adds to the registry rather than a separate metadata layer (review finding N11: the result fields are added to the R6-006 MetricCard struct in metric_registry.h, no metric_cards.h); there is one card surface: this feature renders cards through R6-199's `midigenesis_ws studio metrics card <id>|--all` (adding the result fields to its JSON and a `--markdown <dir>` writer for docs/round6/metric-cards/), and adds no `studio validity cards` command",
+      "acceptance": "100% of registered metrics have a card; every non-`untested` verdict cites a result file and its entry hash; a card never states a quality reading; card JSON is byte-identical across two runs; `ctest --preset windows-msvc-release -R \"^(core\\.r6_metric_cards|cli\\.r6_metric_cards_results)\"` passes",
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
@@ -7641,8 +7677,9 @@
         "docs/round6/metric-cards/<metric-id>.md"
       ],
       "files": [
-        "src/analysis/metric_cards.cpp",
-        "src/cli/studio_validity_cards.cpp",
+        "include/midigenesis/analysis/metric_registry.h",
+        "src/analysis/metric_registry.cpp",
+        "src/cli/studio_metric_cards.cpp",
         "docs/round6/metric-cards/"
       ],
       "kind": "build",
@@ -7657,7 +7694,8 @@
         "R6-145",
         "R6-146",
         "R6-139",
-        "R6-069"
+        "R6-069",
+        "R6-127"
       ],
       "slug": "r6-148-e43-known-groups-and-graded-sensitivity-of-metri",
       "spec_path": "specs/r6-148-e43-known-groups-and-graded-sensitivity-of-metri",
@@ -8031,13 +8069,14 @@
       "phase": "Round 6 performance and cost model",
       "predecessors": [
         "R6-002",
+        "R6-108",
         "R6-153",
         "R6-155",
         "R6-061"
       ],
       "slug": "r6-156-e45-cost-model-calibration-against-the-round-5-l",
       "spec_path": "specs/r6-156-e45-cost-model-calibration-against-the-round-5-l",
-      "scope": "Run E45 observationally on .autonomy/evidence/real-runs-20261201/spend.jsonl and the MG-642 wire logs (0 USD, no provider contacted)",
+      "scope": "Run E45 observationally on .autonomy/evidence/real-runs-20261201/spend.jsonl and the MG-642 wire logs (0 USD, no provider contacted), reading every record through the shared R6-108 census loader (scripts/r6/census/loader.py), the same loader E13 uses, so both entries see the same deduplicated record set",
       "acceptance": "Registered analysis ran; result recorded with manifest; `ctest --preset windows-msvc-release -R \"^(research\\.r6_e45)\"` passes; done when the registered analysis of E45 ran and its result, including a null or contrary one, is recorded with a manifest (seeds, pinned binary sha256, compiler version) - never conditional on support",
       "state": "pending",
       "attempts": 0,
@@ -8081,7 +8120,8 @@
         "R6-002",
         "R6-003",
         "R6-152",
-        "R6-061"
+        "R6-061",
+        "R6-127"
       ],
       "slug": "r6-157-e46-performance-scaling-census",
       "spec_path": "specs/r6-157-e46-performance-scaling-census",
@@ -8362,9 +8402,11 @@
       "phase": "Round 6 critique faithfulness",
       "predecessors": [
         "R6-002",
+        "R6-112",
         "R6-161",
         "R6-159",
-        "R6-061"
+        "R6-061",
+        "R6-127"
       ],
       "slug": "r6-163-e47-critique-counterfactual-fault-recall",
       "spec_path": "specs/r6-163-e47-critique-counterfactual-fault-recall",
@@ -8743,7 +8785,7 @@
       ],
       "slug": "r6-172-llm-plan-diagnostic-taxonomy-from-stored-round-5",
       "spec_path": "specs/r6-172-llm-plan-diagnostic-taxonomy-from-stored-round-5",
-      "scope": "Mine every stored redacted Round 5 attempt that carries MGL diagnostics (the records listed by the R6-108 cassette census (one loader over .autonomy/evidence/MG-642/real-song/ stages and wire logs, docs/lab/p1/ and the MG-624 refused-plan fixtures; records the census grades unbindable are still read for their diagnostic lines and counted under that grade; no own scan of the evidence tree)) at 0 USD and with no provider call: per attempt the provider and recorded model id, stage, turn (first or repair), each diagnostic code with its R6-169 registry stage and grammar production, and whether the next turn removed it; output a per-code frequency table (first turn vs repair turn, per provider), a mapping of codes to productions and rule families, and the repair-turn removal rate per code; records without diagnostics are counted, not dropped; the tool reads only redacted fields and writes no MGL text into the report beyond the diagnostic line",
+      "scope": "Mine every stored redacted Round 5 attempt that carries MGL diagnostics (the records yielded by the R6-108 census loader scripts/r6/census/loader.py, and only the sources that census lists: MG-642 real-song stages and wire logs, MG-375 and MG-286 wire logs, the MG-201 session transcript, the stored MG-624 refused plan .autonomy/evidence/MG-642/real-song/stages/S1.turn1.refused.json and the refusal rows of docs/lab/p1/RESULTS.md; records the census grades unbindable are still read for their diagnostic lines and counted under that grade; no own scan of the evidence tree and no source the census does not list) at 0 USD and with no provider call: per attempt the provider and recorded model id, stage, turn (first or repair), each diagnostic code with its R6-169 registry stage and grammar production, and whether the next turn removed it; output a per-code frequency table (first turn vs repair turn, per provider), a mapping of codes to productions and rule families, and the repair-turn removal rate per code; records without diagnostics are counted, not dropped; the tool reads only redacted fields and writes no MGL text into the report beyond the diagnostic line",
       "acceptance": "Runs on the stored records offline; every record is counted (with diagnostics, without, unreadable); output is deterministic; a planted record with an unredacted canary string makes the tool refuse; tests named here pass; `ctest --preset windows-msvc-release -R \"^(governance\\.r6_mgl_mine_diagnostics|governance\\.r6_mgl_mine_diagnostics_redaction)\"` passes",
       "state": "pending",
       "attempts": 0,
@@ -8896,11 +8938,12 @@
         "R6-112",
         "R6-170",
         "R6-172",
-        "R6-173"
+        "R6-173",
+        "R6-127"
       ],
       "slug": "r6-175-e50-diagnostic-information-and-fix-effectiveness",
       "spec_path": "specs/r6-175-e50-diagnostic-information-and-fix-effectiveness",
-      "scope": "Run E50 through the R6-002 runner calling only `midigenesis_ws studio mgl repair` and `studio mgl validate`: seeded and mined errors under four diagnostic-information arms, scored for one-turn repair and collateral change. The primary runs on the mock provider (a frozen scripted mechanical repairer, R6-032) and is a mechanism result about the information in the diagnostics, never a model result. The replay arm (stored Round 5 repair turns) is coverage-gated on the E33 census (R6-112): only exact-bound turns run, coverage is reported, and below the stated minimum it is `not_run`; it is descriptive only. A paid arm is an optional extension (not part of pass; needs a new owner cap)",
+      "scope": "Run E50 through the R6-002 runner calling only `midigenesis_ws studio mgl repair` and `studio mgl validate`: seeded and mined errors under four diagnostic-information arms, scored for one-turn repair and collateral change. The primary runs on the mock provider (a frozen scripted mechanical repairer, R6-032) and is a mechanism result about the information in the diagnostics, never a model result. The replay arm (stored Round 5 repair turns) is coverage-gated on the E33 census (R6-112): only exact-bound turns run, coverage is reported, and below the stated minimum it is `not_estimable`; it is descriptive only. A paid arm is an optional extension (not part of pass; needs a new owner cap)",
       "acceptance": "Registered analysis ran; result recorded (including null or contrary) with manifest; `ctest --preset windows-msvc-release -R \"^(research\\.r6_e50)\"` passes; done when the registered analysis of E50 ran and its result, including a null or contrary one, is recorded with a manifest (seeds, pinned binary sha256, compiler version) - never conditional on support",
       "state": "pending",
       "attempts": 0,
@@ -9144,7 +9187,8 @@
         "R6-061",
         "R6-177",
         "R6-178",
-        "R6-218"
+        "R6-218",
+        "R6-127"
       ],
       "slug": "r6-180-e52-key-estimation-accuracy-agreement-and-chord",
       "spec_path": "specs/r6-180-e52-key-estimation-accuracy-agreement-and-chord",
@@ -9246,8 +9290,8 @@
       ],
       "slug": "r6-182-operator-wrapper-convenience-entry-point-for-rec",
       "spec_path": "specs/r6-182-operator-wrapper-convenience-entry-point-for-rec",
-      "scope": "`python -I scripts/r6/operator/op.py` with verbs `plan`, `run`, `status`, `replay`, `verify` and `report` (later features add verbs to the same table: `new-experiment`/`freeze` and `session start`), JSON on stdout, diagnostics on stderr and a stable exit-code table (0 ok, 2 usage, 20 request unknown or schema-invalid, 21 plan hash missing or stale, 22 step exit code outside the plan's expected set, 23 replay mismatch, 24 transcript chain broken). It is a convenience entry point, not a capability gate: it runs the R6-002 runner, the R6-076 pipeline and `midigenesis_ws studio` commands (or the same commands over midigenesis_ws_mcp) from a table of argv templates so that the transcript and replay know the exact command; arguments are checked against the catalog schema so a typo fails early with the field named; children are started with an argv list (shell=False), the plan's pinned binary paths, offline defaults and the session scratch directory as working directory; at most 4 child processes at once; it never retries a failed step and never resends an uncertain provider-class request. The session may still call binaries directly; such calls are simply not recorded and do not count as operator evidence",
-      "acceptance": "Each verb runs on fixtures with the documented exit code; an unknown request or a schema-invalid argument exits 20 with the field named and starts no process; a failing step exits 22 and is not retried; every started child appears in the transcript with its template id; the smoke test drives `midigenesis_ws studio info` and the R6-002 runner self-test through the wrapper; tests named here pass; `ctest --preset windows-msvc-release -R \"^(governance\\.r6_operator_wrapper_table|governance\\.r6_operator_wrapper_schema|governance\\.r6_operator_exit_codes|cli\\.r6_operator_wrapper_smoke)\"` passes",
+      "scope": "`python -I scripts/r6/operator/op.py` with verbs `plan`, `run`, `status`, `replay`, `verify` and `report` (later features add verbs to the same table: `new-experiment`/`freeze` and `session start`), JSON on stdout, diagnostics on stderr and no exit codes of its own (review finding N22): op.py uses only the R6-061 table, mapped as follows: 0 ok, including every completed check whose verdict is negative, which travels in `result.outcome` (`step_unexpected_exit` when a step's exit code is outside the plan's expected set, `replay_mismatch`, `chain_broken`); 2 usage (unknown verb, flag or request template); 3 io; 5 validation (schema-invalid argument, field named in the diagnostic); 7 refused/stale (plan hash missing or stale, replay on a different build without `--cross-build`); 1 internal error for a bug in op.py itself. It is a convenience entry point, not a capability gate: it runs the R6-002 runner, the R6-076 pipeline and `midigenesis_ws studio` commands (or the same commands over midigenesis_ws_mcp) from a table of argv templates so that the transcript and replay know the exact command; arguments are checked against the catalog schema so a typo fails early with the field named; children are started with an argv list (shell=False), the plan's pinned binary paths, offline defaults and the session scratch directory as working directory; at most 4 child processes at once; it never retries a failed step and never resends an uncertain provider-class request. The session may still call binaries directly; such calls are simply not recorded and do not count as operator evidence",
+      "acceptance": "Each verb runs on fixtures with the documented R6-061 exit code and op.py declares no code outside that table (governance.r6_operator_exit_codes); an unknown request exits 2 and a schema-invalid argument exits 5, each with the field named and no process started; a failing step ends the run with exit 0 and `result.outcome: step_unexpected_exit` naming the step, and is not retried; every started child appears in the transcript with its template id; the smoke test drives `midigenesis_ws studio info` and the R6-002 runner self-test through the wrapper; tests named here pass; `ctest --preset windows-msvc-release -R \"^(governance\\.r6_operator_wrapper_table|governance\\.r6_operator_wrapper_schema|governance\\.r6_operator_exit_codes|cli\\.r6_operator_wrapper_smoke)\"` passes",
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
@@ -9293,8 +9337,8 @@
       ],
       "slug": "r6-183-dry-run-experiment-planner-and-plan-hash-binding",
       "spec_path": "specs/r6-183-dry-run-experiment-planner-and-plan-hash-binding",
-      "scope": "`op.py plan E-NN|--family <name>|--all` resolves the frozen entry (hash-checked as the R6-002 runner does), its R6-076 registry record and the studio scripts it uses into the full ordered command list before anything runs: per step the argv, command template id, side-effect class, expected exit codes, inputs with sha256, expected outputs, seeds, pinned binary sha256 and route (CLI or MCP); printed as a readable table and as JSON (`mg.r6.operator.plan/1`) with a plan hash over the canonical JSON; `op.py run --plan-hash <h>` refuses (exit 21) unless the hash equals a plan recomputed from the same inputs, and executes exactly the planned steps in order",
-      "acceptance": "Plan output is byte-identical across two invocations; a changed entry, fixture or binary changes the plan hash and an old hash is refused with exit 21; every step the runner would execute appears in the plan (checked by running a synthetic entry and comparing the executed list with the plan); tests named here pass; `ctest --preset windows-msvc-release -R \"^(governance\\.r6_operator_plan_golden|governance\\.r6_operator_plan_binding|governance\\.r6_operator_plan_complete)\"` passes",
+      "scope": "`op.py plan E-NN|--family <name>|--all` resolves the frozen entry (hash-checked as the R6-002 runner does), its R6-076 registry record and the studio scripts it uses into the full ordered command list before anything runs: per step the argv, command template id, side-effect class, expected exit codes, inputs with sha256, expected outputs, seeds, pinned binary sha256 and route (CLI or MCP); printed as a readable table and as JSON (`mg.r6.operator.plan/1`) with a plan hash over the canonical JSON; `op.py run --plan-hash <h>` refuses (exit 7, diagnostic `operator.plan_stale`) unless the hash equals a plan recomputed from the same inputs, and executes exactly the planned steps in order",
+      "acceptance": "Plan output is byte-identical across two invocations; a changed entry, fixture or binary changes the plan hash and an old hash is refused with exit 7; every step the runner would execute appears in the plan (checked by running a synthetic entry and comparing the executed list with the plan); tests named here pass; `ctest --preset windows-msvc-release -R \"^(governance\\.r6_operator_plan_golden|governance\\.r6_operator_plan_binding|governance\\.r6_operator_plan_complete)\"` passes",
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
@@ -9717,6 +9761,7 @@
         "R6-004",
         "R6-032",
         "R6-061",
+        "R6-112",
         "R6-188",
         "R6-189"
       ],
@@ -9871,11 +9916,13 @@
         "R6-007",
         "R6-009",
         "R6-011",
-        "R6-061"
+        "R6-061",
+        "R6-180",
+        "R6-127"
       ],
       "slug": "r6-198-e56-observational-re-analysis-of-the-mg-286-reco",
       "spec_path": "specs/r6-198-e56-observational-re-analysis-of-the-mg-286-reco",
-      "scope": "Run E56 through the studio CLI (R6-061) on data that already exist, with no provider call: the MG-286 real-model cells for prompts P001..P030 in .autonomy/evidence/MG-286/real-claude-20261201T2103Z/ (cells.jsonl with 56 claude-direct-mgl, 55 claude-tools and 54 A4 cells; mgl/ with 54 claude-direct-mgl and 55 claude-tools accepted MGL files; wire.jsonl and result.json for metadata) and .autonomy/evidence/MG-286/real-qwen-ctx66048-20261202T0220Z/ (cells.jsonl with 59 local-llm and 59 local-llm-tools cells; mgl/ with 46 local-llm and 28 local-llm-tools accepted MGL files), plus .autonomy/evidence/MG-286/real-comparative-report-20261202.json and real-run-meta.json for the recorded budget, and the prompt set in docs/benchmarks/round2-comparative-tuning.json. Each MGL file is checked against its cell's mgl_sha256, re-realised with the cell seed (`studio reproduce`, R6-009) and compared with the recorded midi_sha256, then scored with `studio adherence` (R6-007) against the prompt's checkable fields; the A4 cells (claude-direct-mgl plan plus the offline MG-281 refinement, no further request) are re-derived offline with `studio lab` (R6-011) and compared with their recorded midi_sha256. Observational: a recorded-arm comparison paired by prompt, not RQ01 and not a new sample",
+      "scope": "Run E56 through the studio CLI (R6-061) on data that already exist, with no provider call: the MG-286 real-model cells for prompts P001..P030 in .autonomy/evidence/MG-286/real-claude-20261201T2103Z/ (cells.jsonl with 56 claude-direct-mgl, 55 claude-tools and 54 A4 cells; mgl/ with 54 claude-direct-mgl and 55 claude-tools accepted MGL files; wire.jsonl and result.json for metadata) and .autonomy/evidence/MG-286/real-qwen-ctx66048-20261202T0220Z/ (cells.jsonl with 59 local-llm and 59 local-llm-tools cells; mgl/ with 46 local-llm and 28 local-llm-tools accepted MGL files), plus .autonomy/evidence/MG-286/real-comparative-report-20261202.json and real-run-meta.json for the recorded budget, and the prompt set in docs/benchmarks/round2-comparative-tuning.json. An accepted plan is a cell with `status == ok` and a non-empty mgl_sha256 (the cells' `accepted` field counts refinement proposals and is not used). Each MGL file is checked against its cell's mgl_sha256, re-realised with the cell seed on the pinned current build (`studio reproduce`, R6-009), and that current-build realisation is scored with `studio adherence` (R6-007, realised key from the R6-177 notes_only mode, whose agreement with the shipped mode E52 (R6-180) reports first) against the prompt's checkable fields; recorded vs current-build midi_sha256 identity is reported as an engine drift census, never as an exclusion. The A4 cells (claude-direct-mgl plan plus the offline MG-281 refinement, no further request) share their mgl_sha256 with the direct cells, so they are re-derived offline with `studio lab` (R6-011) and compared only on the score-level adherence fields of the refined score. Observational: a recorded-arm comparison paired by prompt, not RQ01 and not a new sample",
       "acceptance": "Registered analysis ran on the stored MG-286 cells with zero provider calls and zero outbound connections; integrity table (mgl_sha256 and midi_sha256 matches per arm) and result recorded with manifest and the stated limits; `ctest --preset windows-msvc-release -R \"^(research\\.r6_e56)\"` passes; done when the registered analysis of E56 ran and its result, including a null or contrary one, is recorded with a manifest (seeds, pinned binary sha256, compiler version) - never conditional on support",
       "state": "pending",
       "attempts": 0,
@@ -10369,8 +10416,8 @@
       ],
       "slug": "r6-217-located-harmony-and-cadence-checkers",
       "spec_path": "specs/r6-217-located-harmony-and-cadence-checkers",
-      "scope": "Split from the former R6-177: cadence type at phrase ends (authentic perfect and imperfect, half, plagal, deceptive) as located findings in the shared schema, in two modes reported separately: realised notes (bass and soprano at the phrase end, key from the R6-177 notes_only mode) and declared chord map; reuses theory::classifyCadence",
-      "acceptance": "Development-split cadence fixtures are classified at their planted phrase ends in both modes; the realised-notes mode ignores the chord map (changing only the chord map leaves its findings unchanged); `ctest --preset windows-msvc-release -R \"^(core\\.r6_theory_cadence_checker|core\\.r6_theory_cadence_modes)\"` passes",
+      "scope": "Split from the former R6-177: cadence type at phrase ends (authentic perfect and imperfect, half, plagal, deceptive) as located findings in the shared schema, in two modes reported separately: realised notes (bass and soprano at the phrase end, key from the R6-177 notes_only mode) and declared chord map; reuses theory::classifyCadence. theory::classifyCadence takes roman-numeral strings (penultimate, final), so this feature also owns the notes-to-chord labeller for the realised mode: it reads the sounding notes of the penultimate and final chord spans of each phrase end, picks the best-fitting triad or seventh chord by pitch-class template match (ties broken by the bass note), and names it as a roman numeral relative to the R6-177 notes_only key; ambiguous spans are reported as `unlabelled` and never guessed. R6-014 (seam metrics) and E17 use this realised mode",
+      "acceptance": "Development-split cadence fixtures are classified at their planted phrase ends in both modes; the realised-notes mode ignores the chord map (changing only the chord map leaves its findings unchanged); the notes-to-chord labeller returns the planted roman numeral on every unambiguous development-split span and `unlabelled` on the planted ambiguous spans; `ctest --preset windows-msvc-release -R \"^(core\\.r6_theory_cadence_checker|core\\.r6_theory_cadence_modes|core\\.r6_theory_chord_labeller)\"` passes",
       "state": "pending",
       "attempts": 0,
       "source_revision": null,

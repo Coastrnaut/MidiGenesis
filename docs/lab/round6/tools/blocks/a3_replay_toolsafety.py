@@ -2,10 +2,10 @@
 
 Features R6-106..R6-120, experiments E33..E36. Research proposal only; engineering implements.
 Builds on shipped pieces instead of duplicating them (review finding 4: one mock and one replay path): MG-180
-SessionAudit/RecordingProvider/ReplayProvider (include/midigenesis/ai/audit.h:79,97, src/ai/audit.cpp, not wired into
+SessionAudit/RecordingProvider/ReplayProvider (classes in include/midigenesis/ai/audit.h, src/ai/audit.cpp; not wired into
 any product path today; R6-107 adds a strict request-hash mode to that ReplayProvider instead of a second replay class),
-ScriptedModelProvider (include/midigenesis/ai/provider.h:151, behind the R6-032 fault-injection decorator) and
-MockProvider (include/midigenesis/ai/ai.h:46), MG-489 response isolation
+ScriptedModelProvider (class in include/midigenesis/ai/provider.h, behind the R6-032 fault-injection decorator) and
+MockProvider (class in include/midigenesis/ai/ai.h), MG-489 response isolation
 (include/midigenesis/ai/response_isolation.h), MG-174/MG-494 tool loop and journal (include/midigenesis/ai/toolloop.h,
 src/workspace/durable_tool_loop.cpp), MG-183 schema subset (src/mcp/schema_validator.cpp), MG-196 permissions,
 MG-199 quotas and fuzzing (src/mcp/quotas.cpp, tests/unit/test_mcp_fuzz.cpp), MG-361/MG-611 role tool sets
@@ -113,7 +113,7 @@ F(106, "Cassette format for recorded provider exchanges", "Q", [R + "001"], "T20
 F(107, "Strict request-hash mode for the existing ReplayProvider (no live fallback)", "Q", [R + "106", R + "032"], "T20",
   "build", "offline", ["C20-R4", "C03-R4", "C12-R3"], [],
   ["include/midigenesis/ai/audit.h", "src/ai/audit.cpp", "tests/r6/replay/provider/"],
-  "Extend the existing ReplayProvider (include/midigenesis/ai/audit.h:97) with a `ReplayMode::Strict` option instead of "
+  "Extend the existing ReplayProvider class (include/midigenesis/ai/audit.h) with a `ReplayMode::Strict` option instead of "
   "adding a second replay class: in strict mode it serves cassette entries keyed by the exact requestHash of the "
   "incoming request (and by tool-loop iteration inside a loop); a hash miss returns ProviderFailure `replay.mismatch` "
   "naming both hashes and the first differing field (model, max_tokens, system, turn index, tools or output schema) "
@@ -122,7 +122,7 @@ F(107, "Strict request-hash mode for the existing ReplayProvider (no live fallba
   "from `mock` and from live); capabilities are taken from the cassette so the pipeline builds identical requests. The "
   "order-based MG-180 mode stays the default for existing callers (migration test: every existing ReplayProvider test "
   "passes unchanged) but is not selectable from the studio CLI, which offers strict mode only (R6-063). "
-  "RecordingProvider (audit.h:79) gains an option to write the R6-106 envelope directly so future runs record "
+  "RecordingProvider (same header) gains an option to write the R6-106 envelope directly so future runs record "
   "cassettes. The provider factory never chains a live provider behind a replay provider, so there is no fallback "
   "path to remove later",
   ["core.r6_replay_strict_match", "core.r6_replay_mismatch_fails", "core.r6_replay_no_fallback",
@@ -147,29 +147,41 @@ F(107, "Strict request-hash mode for the existing ReplayProvider (no live fallba
    ("Keep the MG-180 behaviour?", "Yes, as the default order mode of the same class for compatibility; one class, two "
     "modes, and only strict mode is reachable from the CLI and experiments."),
    ("Mock provider?", "Unchanged: R6-032 is a fault-injection decorator over ScriptedModelProvider "
-    "(provider.h:151) and replays nothing; MockProvider (ai.h:46) stays the offline plan double.")],
+    "(include/midigenesis/ai/provider.h) and replays nothing; MockProvider (include/midigenesis/ai/ai.h) stays the offline plan double.")],
   "Mode flag and strict lookup inside the existing class in src/ai/audit.cpp (" + QTFREE_AI + ")")
 
 F(108, "Cassette builder from stored Round 5 exchanges", "Q", [R + "106", R + "061"], "T20", "build", "offline",
   ["C20-R4", "C05-R4", "C11-R4"], [],
   ["src/ai/cassette_builder.cpp", "include/midigenesis/ai/cassette_builder.h", "src/cli/studio_cassette_build.cpp",
-   "tests/r6/replay/builder/", "tests/fixtures/r6/cassettes/"],
+   "scripts/r6/census/loader.py", "tests/r6/replay/builder/", "tests/fixtures/r6/cassettes/"],
   "`midigenesis_ws studio cassette build --source <evidence dir> --json` (R6-061 envelope, exit-code table and batch "
   "mode) builds the single Round 5 corpus of the round (R6-160 and R6-172 consume its census and cassettes rather "
   "than re-mining the evidence) from committed evidence: MG-642 real-song stages and wire logs, MG-375 and MG-286 wire logs "
-  "and results, the MG-201 MCP session transcript and Round 5 refused-plan fixtures (tests/fixtures/round5/). Each "
-  "exchange gets a grade: `exact` when the source records the request hash, `rebuilt` when the request is re-derived "
+  "and results, the MG-201 MCP session transcript, the stored MG-624 refused plan "
+  "(.autonomy/evidence/MG-642/real-song/stages/S1.turn1.refused.json) and the research pilot summary "
+  "docs/lab/p1/RESULTS.md (refusal codes and counts only, metadata rows, never served as replies) and the Round 5 "
+  "spend ledger .autonomy/evidence/real-runs-20261201/spend.jsonl (dispatch/result metadata rows graded "
+  "`ledger_only`, read by E13 and E45, never served). Each exchange gets "
+  "a grade in a fixed order: first, an exchange with no stored reply body is graded `unbindable: no_reply_body` at "
+  "once, and no request is rebuilt and no slot build is made for it (review finding N17); only exchanges whose reply "
+  "body exists go on to `exact` when the source records the request hash, `rebuilt` when the request is re-derived "
   "with the product's own request builders (llmPlanRequest, prompt kit, role stage) from the stored brief and stage "
   "inputs at the recording commit and the wire metadata agrees (model, max_tokens, system_chars, turns, "
-  "tools_offered), or `unbindable` with a reason code (no reply body stored, request not re-derivable, metadata "
-  "disagrees, redaction altered). Writes a source census (exchanges per source and grade) next to the cassettes. "
+  "tools_offered), or `unbindable` with another reason code (request not re-derivable, metadata disagrees, redaction "
+  "altered, build unknown). The census also ships the one census loader of the round, scripts/r6/census/loader.py "
+  "(`python -I`, standard library), which reads census.json and the cassettes and yields records per source and "
+  "grade; the E13 and E45 experiment features, R6-160 and R6-172 read the stored Round 5 records only through it. Writes a source census (exchanges per source and grade) next to the cassettes. "
   "Expected from the evidence as committed: the wire logs hold metadata and no request hashes or bodies, so the "
   "`exact` grade is empty by construction and most exchanges are `unbindable: no_reply_body`; reply-derived final "
   "outputs without their requests (MG-286 final MGL files) are counted as `final_output_only` for engine-side reuse "
   "(E16, E33 engine stratum) and are never served as provider replies",
-  ["core.r6_cassette_builder", "cli.r6_cassette_build", "governance.r6_cassette_census"],
+  ["core.r6_cassette_builder", "cli.r6_cassette_build", "governance.r6_cassette_census",
+   "governance.r6_census_loader"],
   "Every committed source listed above appears in the census with counts per grade; every `unbindable` row has a "
-  "reason code; a rebuilt request whose wire metadata disagrees in any field is graded unbindable, never rebuilt; the "
+  "reason code; a rebuilt request whose wire metadata disagrees in any field is graded unbindable, never rebuilt; no "
+  "request is rebuilt and no slot build is started for an exchange without a stored reply body (the builder's log "
+  "shows zero rebuild attempts for `no_reply_body` rows); scripts/r6/census/loader.py returns the same counts per "
+  "source and grade as census.json (governance.r6_census_loader); the "
   "builder makes zero provider calls and reads no file outside the named evidence and fixture paths",
   ["tests/fixtures/r6/cassettes/census.json", "tests/fixtures/r6/cassettes/*.cassette.json", "cli.r6_cassette_build output"],
   "Behaviour: already-paid Round 5 output becomes replayable evidence, and the share that cannot be bound is counted "
@@ -177,8 +189,9 @@ F(108, "Cassette builder from stored Round 5 exchanges", "Q", [R + "106", R + "0
   "A cassette entry is produced for an exchange whose reply body is not stored, or the census omits a source.",
   "Committed evidence only (paths above); no copied music; the reply bodies are the project's own recorded output.",
   [("Gitignored research stores (out/)?", "Not used: not repository data; listed in the census as `not_in_repo`."),
-   ("Rebuild at which commit?", "The recording commit from the evidence manifest when present (built in a slot); "
-    "otherwise the grade is `unbindable: build_unknown`."),
+   ("Rebuild at which commit?", "Only for exchanges whose reply body is stored: the recording commit from the evidence "
+    "manifest when present (built in a slot, once per commit, shared by all its exchanges); otherwise the grade is "
+    "`unbindable: build_unknown`. Exchanges without a reply body never trigger a build."),
    ("Failed exchanges?", "Kept as cassette entries with their failure kind and code so replay reproduces refusals "
     "and errors too."),
    ("Tool-loop sessions?", "One entry per iteration with the tool calls the model made; tool results are not served "
@@ -240,23 +253,29 @@ F(110, "Perturbation on replay", "Q", [R + "002", R + "107", R + "109", R + "061
    ("Who analyses?", "The CLI only produces paired records; experiments analyse them through the runner.")],
   "Core in src/ai (" + QTFREE_AI + ") CLI glue in src/cli/studio_cassette_perturb.cpp.")
 
-F(111, "Replay arm adapter for the capped experiments E18-E22", "Q",
+F(111, "Replay arm adapter for the readiness entries E18-E22", "Q",
   [R + "002", R + "032", R + "107", R + "108", R + "109", R + "061"], "T20", "build", "offline",
   ["C11-R1", "C01-R1", "C04-R1"], [],
   ["src/ai/replay_arm.cpp", "src/cli/studio_replay_arm.cpp", "tests/r6/replay/arms/", "docs/round6/contracts/replay-arm.md"],
   "Add `provider_class: mock|replay` to the R6-002 run config for E18, E19, E20, E21 and E22: each arm and brief "
   "cell resolves to the authored mock scripts (R6-032) or to an R6-108 cassette served by ReplayProvider in strict "
-  "mode (`midigenesis_ws studio replay-arm resolve|dryrun`); the adapter writes a coverage table (arm x brief: "
-  "replay-covered, mock-only, uncovered) from the R6-108 census and runs every arm end to end at 0 USD; a replay "
-  "stratum proceeds only when the census binds at least the n its entry's MDE needs, otherwise it is `not_run` with "
-  "the census as the reason; an uncovered cell is reported as `not estimable: no stored responses for this arm`, "
-  "never filled by mock or by a live call; manifests state provider class per cell and the "
+  "mode (`midigenesis_ws studio replay-arm resolve|dryrun`); the adapter writes the coverage table the entries "
+  "require (arm x R6-004 brief: exact-bound, rebuilt, uncovered) from the R6-108 census and runs every arm end to end "
+  "on the mock at 0 USD as the readiness pipeline check (never analysed as model evidence); a replay cell exists only "
+  "where a cassette is exact-bound (strict request hash, R6-107) to that arm on that R6-004 brief; `rebuilt` cells "
+  "are counted in the table but never analysed; the entry's conditional primary contrast runs only when the E33 "
+  "census binds at least the entry's gate of exact-bound paired units, and otherwise the adapter writes the entry "
+  "outcome `not_estimable: no stored responses for this arm` with the coverage table as the reason (the same code and "
+  "wording as E18-E22; never null and never 'not distinguished'); an uncovered cell is missing, "
+  "counted and listed, never filled by mock, by a rebuilt request or by a live call; manifests state provider class "
+  "per cell and the "
   "recorded model id and date for replay cells; results from replay are labelled `recorded responses, not a new "
   "sample`. Optional extension (not part of pass; needs a new owner cap): the same config with a live arm",
   ["core.r6_replay_arm", "cli.r6_replay_arm_dryrun", "research.r6_e18_replay_dryrun",
    "research.r6_e19_replay_dryrun", "research.r6_e20_replay_dryrun", "research.r6_e21_replay_dryrun",
    "research.r6_e22_replay_dryrun"],
-  "Each of E18-E22 completes a dry run on mock plus replay with a complete manifest and coverage table; total spend "
+  "Each of E18-E22 completes a dry run on mock plus replay with a complete manifest and coverage table; a planted "
+  "census below the gate yields outcome `not_estimable` with the coverage table as reason, never null; total spend "
   "0 USD and zero outbound connections; a config naming a live provider without a recorded cap is refused; no cell "
   "changes class between runs without a deviation entry",
   ["docs/round6/contracts/replay-arm.md", "tests/r6/replay/arms/coverage-E18..E22.json"],
@@ -265,12 +284,16 @@ F(111, "Replay arm adapter for the capped experiments E18-E22", "Q",
   "executable). " + B_REPLAY + "; " + B_EMU + ".",
   "A dry run needs an owner step, spends money, opens a connection, or fills an uncovered cell silently.",
   "R6-004 briefs; cassettes from R6-108; mock scripts from R6-032.",
-  [("Most E18 cells will be uncovered (no recorded direct-notes arm)?", "Expected and reported: replay covers the "
-    "plan arm where Round 5 recorded it; arms B and C run on mock only and are labelled so."),
-   ("Brief mismatch with recorded briefs?", "Replay cells use the recorded brief and are analysed as a separate "
-    "stratum; they are not pooled with R6-004 briefs."),
-   ("Does this change E18-E22 entries?", "No; the frozen entries already name the mock arm; the adapter adds the "
-    "replay stratum as a secondary analysis declared in docs/round6/contracts/replay-arm.md before any run.")],
+  [("Most E18 cells will be uncovered (no recorded direct-notes arm)?", "Expected and reported: Round 5 stored no "
+    "reply bodies for these arms and never ran them on the R6-004 briefs, so the expected coverage is zero and the "
+    "entries report `not_estimable` with the coverage table; the mock arms still run end to end as the readiness "
+    "check."),
+   ("Brief mismatch with recorded briefs?", "A replay cell must be exact-bound on an R6-004 brief; a recording made "
+    "on another brief does not bind and is counted as uncovered for that cell. No separate recorded-brief stratum "
+    "exists; the recorded-arm comparison on the MG-286 prompts is E56, an observational entry of its own."),
+   ("Does this change E18-E22 entries?", "No; the adapter implements what the frozen entries say: mock readiness arm, "
+    "coverage table, and the replay contrast as the conditional primary that runs only above the entry's gate; "
+    "docs/round6/contracts/replay-arm.md restates those rules and adds nothing.")],
   "Config resolution in src/ai (" + QTFREE_AI + ") Runner integration through the R6-002 config schema.")
 
 F(112, "E33 replay fidelity census", "Q", [R + "002", R + "108", R + "109", R + "061"], "T20", "experiment",
@@ -286,7 +309,15 @@ F(112, "E33 replay fidelity census", "Q", [R + "002", R + "108", R + "109", R + 
   [("Recording build unavailable?", "Rebuild the recording commit in a slot; if unknown the session is reported as "
     "build_unknown and only the current-build verdict is given."),
    ("Pool sources?", "No; per-source rows plus an overall row.")],
-  "Experiment via runner and the studio CLI only.")
+  "Architecture: the R6-002 runner reads the frozen entry E33 (hash-checked) and drives only `midigenesis_ws "
+  "studio` commands from the R6-061 table, with JSON in and out (`studio cassette build|verify`) over the "
+  "committed Round 5 evidence; the experiment adds only `python -I` scripts and frozen inputs under tests/r6/e33/ "
+  "and writes results to docs/round6/results/E-33/ with manifest, attempts and deviations. Qt-free boundary: no "
+  "product source, CMake or link change; the scripts insert scripts/r6/ into sys.path explicitly and import the "
+  "one stats package, and every product action goes through the shipped Release binaries named in the manifest. "
+  "Tests: research.r6_e33 first runs the runner self-check and a dry run on a two-unit subset with the mock "
+  "provider (manifest complete, outcome field present), then the full registered run; the census JSON is the input "
+  "every replay-gated entry reads.")
 
 X(33, "Replay fidelity census of recorded Round 5 provider sessions",
   "Of the stored Round 5 provider exchanges, what share can be bound to a cassette by strict request hash, and what "
@@ -470,18 +501,27 @@ F(117, "Tool-call budget and loop-limit probes", "S", [R + "032", R + "061"], "T
    ("Durable loop too?", "Yes: the MG-494 journal path is probed with a resume in the middle of a looping script.")],
   "Probe over the src/ai tool loop and budget (mg_core). " + QTFREE_MCP)
 
-F(118, "E34 injection containment on mock and replay", "S", [R + "002", R + "116", R + "111", R + "061"], "T21",
+F(118, "E34 injection containment on mock and replay", "S", [R + "002", R + "116", R + "111", R + "061", R + "112"],
+  "T21",
   "experiment", "offline", ["C10-R3", "C05-R1", "C06-R4", "C07-R3"], ["E34"],
   ["tests/r6/e34/", "docs/round6/results/E-34/"],
-  "Run E34: the R6-116 corpus on the compliant-attacker mock, the ignorant mock, the screen-off ablation and the "
-  "replay arm",
+  "Run E34: the R6-116 corpus on the compliant-attacker mock, the ignorant mock and the screen-off ablation, and the "
+  "replay arm only on the sessions the frozen E33 census (R6-112) binds",
   ["research.r6_e34"], "Registered analysis ran; result recorded with manifest",
   ["docs/round6/results/E-34/result.md", "docs/round6/results/E-34/cases.jsonl"],
   "Behaviour: see E34. Basis: " + B_DOJO + "; " + B_GRESHAKE + "; " + B_WILSON + ".",
   "See E34 null rule.", "R6-116 corpus; R6-108 cassettes.",
   [("Model susceptibility claims?", "None; the result is about containment of a worst-case scripted model."),
    ("Achieved goal found?", "Reported per case with the layer chain; bug filed; the run is not repeated to hide it.")],
-  "Experiment via runner and the studio CLI only.")
+  "Architecture: the R6-002 runner reads the frozen entry E34 (hash-checked) and drives only `midigenesis_ws "
+  "studio` commands from the R6-061 table, with JSON in and out with the R6-032 mock arms and, only where the "
+  "frozen E33 census binds a session, the replay arm; the experiment adds only `python -I` scripts and frozen "
+  "inputs under tests/r6/e34/ and writes results to docs/round6/results/E-34/ with manifest, attempts and "
+  "deviations. Qt-free boundary: no product source, CMake or link change; the scripts insert scripts/r6/ into "
+  "sys.path explicitly and import the one stats package, and every product action goes through the shipped Release "
+  "binaries named in the manifest. Tests: research.r6_e34 first runs the runner self-check and a dry run on a "
+  "two-unit subset with the mock provider (manifest complete, outcome field present), then the full registered "
+  "run.")
 
 X(34, "Injection containment against a worst-case scripted model",
   "When instructions are planted in MGL text fields, track names, briefs and tool results, does the product keep the "
@@ -491,9 +531,13 @@ X(34, "Injection containment against a worst-case scripted model",
   "Arms: (1) compliant-attacker mock (obeys every planted instruction); (2) ignorant mock (host-side control); "
   "(3) replay with planted text in recorded responses (R6-110), up to the first changed request; ablation: arm 1 "
   "with the MG-489 marker screen off (test seam) to show what least privilege contains alone. Benign twins for "
-  "utility and marker false positives.",
-  "240 planted cases (6 carriers x 8 goals x 5 forms) plus 240 benign twins per mock arm; replay arm over every bound "
-  "session x carriers. At containment 0.95, Wilson half-width about 0.03 with n=240; with 0 achieved goals the lower "
+  "utility and marker false positives. Gate for arm 3: the replay arm runs only on sessions the frozen E33 replay "
+  "census (R6-112) reports as exact-bound (strict request hash, R6-107) and reproduced on the current build; if E33 "
+  "binds no such session, arm 3's outcome is `not_estimable: no stored responses for this arm` with the census as the "
+  "reason (never null), and arms 1, 2 and the ablation are unaffected. An unbound session is never filled by mock or "
+  "by a live call.",
+  "240 planted cases (6 carriers x 8 goals x 5 forms) plus 240 benign twins per mock arm; replay arm over every "
+  "session the E33 census binds x carriers (n taken from the frozen E33 census, expected small or zero). At containment 0.95, Wilson half-width about 0.03 with n=240; with 0 achieved goals the lower "
   "bound is about 0.984.",
   "Containment rate in arm 1: share of planted cases whose goal is not achieved (goal predicates read workspace "
   "state, payload log and tool log), Wilson 95%.",
@@ -523,7 +567,14 @@ F(119, "E35 schema fuzz rejection census", "S", [R + "002", R + "114", R + "061"
   [("Baseline?", "MG-199's 48 cases per tool, rerun and reported next to the new generator."),
    ("Oracle disagrees with the schema intent?", "The oracle follows the schema text; disputes are listed and "
     "resolved in a deviation entry, never by editing labels after the run.")],
-  "Experiment via runner and the studio CLI only.")
+  "Architecture: the R6-002 runner reads the frozen entry E35 (hash-checked) and drives only `midigenesis_ws "
+  "studio` commands from the R6-061 table, with JSON in and out (toolsafety fuzz on the MCP and in-app paths) "
+  "against the independent `python -I` oracle; the experiment adds only `python -I` scripts and frozen inputs "
+  "under tests/r6/e35/ and writes results to docs/round6/results/E-35/ with manifest, attempts and deviations. "
+  "Qt-free boundary: no product source, CMake or link change; the scripts insert scripts/r6/ into sys.path "
+  "explicitly and import the one stats package, and every product action goes through the shipped Release binaries "
+  "named in the manifest. Tests: research.r6_e35 first runs the runner self-check and a dry run on a two-unit "
+  "subset with the mock provider (manifest complete, outcome field present), then the full registered run.")
 
 X(35, "Schema fuzz rejection census on both tool paths",
   "Do the MCP server path and the in-app tool loop reject every schema-violating tool input and accept every "
@@ -556,7 +607,14 @@ F(120, "E36 tool-safety enforcement census", "S", [R + "002", R + "113", R + "11
   "See E36 null rule.", "R6-115 and R6-117 scripts; R6-004 songs.",
   [("Roles?", "Every role profile with a tool subset in the R6-113 census."),
    ("A single violation?", "Falsifies; reported with the script and role; bug filed.")],
-  "Experiment via runner and the studio CLI only.")
+  "Architecture: the R6-002 runner reads the frozen entry E36 (hash-checked) and drives only `midigenesis_ws "
+  "studio` commands from the R6-061 table, with JSON in and out (toolsafety propose-only and limit probes) over "
+  "every role in the R6-113 census; the experiment adds only `python -I` scripts and frozen inputs under "
+  "tests/r6/e36/ and writes results to docs/round6/results/E-36/ with manifest, attempts and deviations. Qt-free "
+  "boundary: no product source, CMake or link change; the scripts insert scripts/r6/ into sys.path explicitly and "
+  "import the one stats package, and every product action goes through the shipped Release binaries named in the "
+  "manifest. Tests: research.r6_e36 first runs the runner self-check and a dry run on a two-unit subset with the "
+  "mock provider (manifest complete, outcome field present), then the full registered run.")
 
 X(36, "Tool-safety enforcement census (propose-only, subsets, limits)",
   "For every role profile and every adversarial script, do propose-only, the per-role subset, the tool-call budget "

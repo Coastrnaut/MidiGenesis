@@ -157,7 +157,11 @@ F(152, "Performance regression budgets in CI", "Y", [R + "151"], "T26", "build",
     "by itself."),
    ("Budget source?", "Initial budgets from the E46 census plus 25% headroom, recorded with the census manifest hash."),
    ("Relation to MG-551?", "Separate manifest; the GUI gate is unchanged.")],
-  "Script-only (`python -I`, standard library) plus ctest registration; no C++ change; Qt-free boundary untouched.")
+  "Architecture: a `python -I` standard-library checker (scripts/r6/bench/budget_check.py) compares bench results "
+  "with docs/round6/bench/budgets.json using scaling ratios and same-host bootstrap ratio-of-medians bounds from "
+  "the one stats package, plus an advisory change-point report. Qt-free boundary: script plus ctest registration "
+  "only, no C++ change. Tests: governance.r6_bench_budget_selftest on synthetic timing fixtures with known "
+  "regressions; cli.r6_bench_budget runs it on a real `studio bench run` output.")
 
 F(153, "Token and cost model with ledger import", "Y", [R + "001", R + "043", R + "061"], "T26", "build", "offline",
   ["C11-R3", "C12-R1"], [],
@@ -212,8 +216,12 @@ F(154, "Run forecast before dispatch and cap suggestions", "Y", [R + "153", R + 
    ("Relation to R6-045?", "R6-045's worst-case share precheck stays the gate; this adds an expected-value view."),
    ("Repair-turn probability?", "Taken from the history per class; unknown when the class has no history."),
    ("Duration?", "From the R6-155 latency model; unknown when no latency history exists.")],
-  "mg_core src/ai (Qt-free) forecast functions; CLI JSON; the studio shows the forecast through the existing "
-  "cost/token view as text only.")
+  "Architecture: forecast functions in mg_core src/ai (cost_model_forecast.h/.cpp: seeded Monte Carlo over the "
+  "R6-153 model and the R6-155 latency model) with a thin studio handler src/cli/studio_cost_forecast.cpp; the "
+  "studio shows the result as text in the existing cost/token view. Qt-free boundary: core code has no Qt, network "
+  "or clock read; the handler is in mg_studio_cli. Tests: core.r6_cost_forecast (interval coverage in a seeded "
+  "simulation, worst case never below the upper bound), core.r6_cap_suggestion and cli.r6_cost_forecast (golden "
+  "JSON, zero network calls).")
 
 F(155, "Per-call latency model from audit and ledger records", "Y", [R + "043", R + "153", R + "032", R + "061"], "T26", "build",
   "offline", ["C11-R3"], [],
@@ -235,20 +243,37 @@ F(155, "Per-call latency model from audit and ledger records", "Y", [R + "043", 
     "pass; needs a new owner cap)."),
    ("Time to first token?", "Reported when R6-043 records it for streaming calls; otherwise total only."),
    ("Outliers?", "Kept; medians and quantiles reported, no trimming.")],
-  "mg_core src/ai (Qt-free); reads the R6-043 export format; no clock reads in core.")
+  "Architecture: a latency model in mg_core src/ai (cost_model_latency.h/.cpp) reads the R6-043 audit export and "
+  "the ledger's wall_ms and fits per-configuration quantiles and a per-class linear model with bootstrap CI; "
+  "`studio cost latency` (src/cli/studio_cost_latency.cpp) prints the table. Qt-free boundary: mg_core with no "
+  "clock reads, Qt or network. Tests: core.r6_latency_model on fixture exports with known latencies (mock rows "
+  "never pooled) and cli.r6_cost_latency golden JSON.")
 
 F(156, "E45 cost model calibration against the Round 5 ledger", "Y",
-  [R + "002", R + "153", R + "155", R + "061"], "T26", "experiment", "offline",
+  [R + "002", R + "108", R + "153", R + "155", R + "061"], "T26", "experiment", "offline",
   ["C11-R3", "C12-R1", "C12-R2"], ["E45"], ["tests/r6/e45/", "docs/round6/results/E-45/"],
-  "Run E45 observationally on " + LEDGER + " and the MG-642 wire logs (0 USD, no provider contacted)",
+  "Run E45 observationally on " + LEDGER + " and the MG-642 wire logs (0 USD, no provider contacted), reading every "
+  "record through the shared R6-108 census loader (scripts/r6/census/loader.py), the same loader E13 uses, so both "
+  "entries see the same deduplicated record set",
   ["research.r6_e45"], "Registered analysis ran; result recorded with manifest",
   ["docs/round6/results/E-45/result.md"], "See E45. " + B_FC, "See E45 null rule.",
   "Round 5 spend ledger and MG-642 wire-claude.jsonl (deduplicated by request id); frozen price file citing the "
   "recorded official price source.",
   [("New calls?", "None; observational only."),
    ("Split unit?", "Target (campaign) for leave-one-out; dispatch UTC for the time-ordered secondary."),
-   ("Outcome-unknown sends?", "Excluded from accuracy, counted and listed in attempts.jsonl.")],
-  "Experiment via runner, calling only `midigenesis_ws studio cost calibrate|forecast|latency`.")
+   ("Outcome-unknown sends?", "Excluded from accuracy, counted and listed in attempts.jsonl."),
+   ("Why the census loader?", "One reader of stored Round 5 records (review finding 11): the loader yields the ledger "
+    "and wire-log rows with their census grade and source hash, deduplicated by hashed request id, so E13 and E45 "
+    "cannot disagree on which calls exist.")],
+  "Architecture: the R6-002 runner reads the frozen entry E45 (hash-checked) and drives only `midigenesis_ws "
+  "studio` commands from the R6-061 table, with JSON in and out (`studio cost calibrate|forecast|latency`) on "
+  "records read through the shared R6-108 census loader; the experiment adds only `python -I` scripts and frozen "
+  "inputs under tests/r6/e45/ and writes results to docs/round6/results/E-45/ with manifest, attempts and "
+  "deviations. Qt-free boundary: no product source, CMake or link change; the scripts insert scripts/r6/ into "
+  "sys.path explicitly and import the one stats package, and every product action goes through the shipped Release "
+  "binaries named in the manifest. Tests: research.r6_e45 first runs the runner self-check and a dry run on a "
+  "two-unit subset with the mock provider (manifest complete, outcome field present), then the full registered "
+  "run.")
 
 F(157, "E46 performance scaling census", "Y", [R + "002", R + "003", R + "152", R + "061"], "T26", "experiment", "offline",
   ["C20-R4"], ["E46"], ["tests/r6/e46/", "docs/round6/results/E-46/"],
@@ -260,7 +285,14 @@ F(157, "E46 performance scaling census", "Y", [R + "002", R + "003", R + "152", 
   [("Host?", "The engineering machine, metadata recorded; results are per host."),
    ("Load control?", "Runs refused when load is above 0.5 at start; logged as deviation if load rises mid-run."),
    ("Build?", "Release only, pinned by sha256 with compiler full version and flags (R6-003); Debug is never timed.")],
-  "Experiment via runner, calling only `midigenesis_ws studio bench run`.")
+  "Architecture: the R6-002 runner reads the frozen entry E46 (hash-checked) and drives only `midigenesis_ws "
+  "studio` commands from the R6-061 table, with JSON in and out (`studio bench run`) over the frozen grid, with "
+  "the host load check before each cell; the experiment adds only `python -I` scripts and frozen inputs under "
+  "tests/r6/e46/ and writes results to docs/round6/results/E-46/ with manifest, attempts and deviations. Qt-free "
+  "boundary: no product source, CMake or link change; the scripts insert scripts/r6/ into sys.path explicitly and "
+  "import the one stats package, and every product action goes through the shipped Release binaries named in the "
+  "manifest. Tests: research.r6_e46 first runs the runner self-check and a dry run on a two-unit subset with the "
+  "mock provider (manifest complete, outcome field present), then the full registered run.")
 
 # ---------------------------------------------------------------- Z critique faithfulness
 F(211, "Frozen critique statement generator for checker validation", "Z", [R + "004", R + "069"], "T27",
@@ -288,7 +320,11 @@ F(211, "Frozen critique statement generator for checker validation", "Z", [R + "
    ("Limits?", "Template statements are cleaner than free model prose; E48 therefore also reports the splitter's "
     "recall on real stored text (R6-158) and treats stored critiques descriptively."),
    ("Language?", "English; `python -I`, standard library only, explicit sys.path insert for scripts/r6/.")],
-  "Python standard library under scripts/r6/critique_statements/ with `python -I`; no C++ or CMake.")
+  "Architecture: a `python -I` standard-library generator (scripts/r6/critique_statements/generate.py with "
+  "templates.json) writes the 600-statement E48 validation set from measured facts of the R6-004 songs and a "
+  "sha256 manifest, frozen before any checker code exists. Qt-free boundary: no C++ or CMake; facts come from "
+  "`studio analyze --all` output files. Tests: governance.r6_critique_validation_set checks byte-identical "
+  "regeneration, class counts and that every statement carries its construction label.")
 
 F(158, "Critique statement splitter with a recall test on real stored text", "Z", [R + "001", R + "108", R + "211"], "T27",
   "build", "offline", ["C04-R3", "C06-R4", "C05-R1"], [],
@@ -315,7 +351,11 @@ F(158, "Critique statement splitter with a recall test on real stored text", "Z"
    ("Language?", "English critique text; other languages are reported as not checkable."),
    ("Real-text references?", "Derived by a script from the fact ids each stored critique cites; statements without a "
     "fact id are counted as `no reference` and reported, never labelled by hand.")],
-  "mg_core src/orchestration (Qt-free), reusing analysis registry ids and the independent-critic finding schema.")
+  "Architecture: a deterministic rule-based splitter in mg_core src/orchestration (critique_check.h/.cpp) that "
+  "turns critique text into atomic statements with numeric claim, metric alias, locator and direction, reusing the "
+  "analysis registry ids and the independent-critic finding schema. Qt-free boundary: mg_core only, no Qt or "
+  "network. Tests: core.r6_critique_splitter on the R6-211 set and core.r6_critique_splitter_real_recall on the "
+  "stored MG-642 critiques read through the R6-108 corpus.")
 
 F(210, "Critique fact matcher and support labeller", "Z", [R + "158", R + "211"], "T27", "build", "offline",
   ["C04-R3", "C06-R4", "C05-R1"], [],
@@ -339,7 +379,10 @@ F(210, "Critique fact matcher and support labeller", "Z", [R + "158", R + "211"]
    ("Advice statements?", "Not checkable unless they state an expected measured value, which is then checked as a "
     "prediction against the post-change facts when available."),
    ("Tuning on the validation set?", "Forbidden after the first scored run; the first run's report is kept.")],
-  "mg_core src/orchestration (Qt-free) next to the splitter.")
+  "Architecture: a fact matcher in mg_core src/orchestration (critique_check_match.h/.cpp) beside the splitter "
+  "maps each statement to a measured fact and labels it supported, contradicted, unsupported or not checkable. "
+  "Qt-free boundary: mg_core only, no Qt or network. Tests: core.r6_critique_match runs in the core-only preset on "
+  "planted statements of each label and on the R6-211 set read through its manifest only.")
 
 F(159, "Critique-check studio command, MCP tool and commentary guard", "Z", [R + "158", R + "210", R + "209", R + "061", R + "032"],
   "T27", "build", "offline", ["C04-R3", "C06-R4", "C06-R1"], [],
@@ -362,8 +405,12 @@ F(159, "Critique-check studio command, MCP tool and commentary guard", "Z", [R +
    ("Blocking?", "Never blocks a run; the mark and count are advisory."),
    ("Role tool sets?", "The MCP tool is available to Claude Code; adding it to in-app role subsets stays within the "
     "20-tool cap and is a separate decision.")],
-  "mg_core orchestration guard (Qt-free); the studio handler (src/cli/studio_critique_check.cpp, studio_*.cpp "
-  "collection rule) and the mg_mcp wrapper only serialise.")
+  "Architecture: the commentary guard lives in mg_core src/orchestration (critique_check_guard.cpp) and calls the "
+  "R6-158 splitter and R6-210 matcher; the studio handler src/cli/studio_critique_check.cpp (studio_*.cpp "
+  "collection rule) and the mg_mcp tool src/mcp/critique_check_tools.cpp only serialise. Qt-free boundary: mg_core "
+  "and mg_mcp stay Qt-free and mg_mcp still links only mg_core. Tests: core.r6_commentary_guard (statements "
+  "marked, never removed), cli.r6_critique_check (exit 0 with outcome) and mcp.r6_critique_check (same result over "
+  "MCP).")
 
 F(160, "Stored Round 5 critique subset of the R6-108 corpus", "Z", [R + "001", R + "108"], "T27", "research-only",
   "offline", ["C04-R3", "C06-R4"], [],
@@ -384,7 +431,11 @@ F(160, "Stored Round 5 critique subset of the R6-108 corpus", "Z", [R + "001", R
   [("Too few items?", "Report the count; E48 treats this arm as descriptive in any case."),
    ("Credentials or request ids?", "Never copied; request ids hashed (as in the R6-108 cassettes)."),
    ("Labels?", "None added by hand; the checker labels statements at run time in E48.")],
-  "Data and docs only; governance check with `python -I`; no C++.")
+  "Architecture: a frozen manifest under tests/r6/critique/replay/ listing each stored Round 5 critique with its "
+  "facts, source path, sha256 and R6-108 census row, selected with the shared census loader "
+  "(scripts/r6/census/loader.py). Qt-free boundary: data and docs only, no C++ or CMake, no provider call. Tests: "
+  "governance.r6_critique_replay_corpus (`python -I`) fails when an item lacks its facts or hash or is not in the "
+  "census.")
 
 F(161, "Counterfactual planted-fault critique harness", "Z",
   [R + "210", R + "036", R + "032", R + "004", R + "018", R + "061", R + "209"], "T27", "build", "offline",
@@ -411,8 +462,12 @@ F(161, "Counterfactual planted-fault critique harness", "Z",
    ("Mention rule?", "Metric family and locator overlap; text-only mentions without a locator do not count."),
    ("Why include a guard-fact arm?", "The critic measures deviation from the song's own median; guard facts check "
     "brief bands, so the arms separate the two detector designs.")],
-  "mg_core orchestration (Qt-free) harness with fixtures under tests/r6/critique/; studio handler in "
-  "src/cli/studio_critique_counterfactual.cpp.")
+  "Architecture: a counterfactual harness in mg_core src/orchestration (critique_check_counterfactual.cpp) plants "
+  "R6-036 fault classes through the one R6-018 planting library, runs the critic arms on faulted and original "
+  "songs and scores mention and persistence; the studio handler src/cli/studio_critique_counterfactual.cpp exposes "
+  "it. Qt-free boundary: mg_core and mg_studio_cli only, mock commentary only, no network. Tests: "
+  "core.r6_critique_counterfactual (fixtures under tests/r6/critique/, random-locator baseline) and "
+  "cli.r6_critique_counterfactual golden JSON.")
 
 F(162, "Explanation consistency across seeds and repeats", "Z", [R + "210", R + "004", R + "061", R + "209"], "T27",
   "build", "offline", ["C06-R4", "C04-R3"], [],
@@ -435,9 +490,14 @@ F(162, "Explanation consistency across seeds and repeats", "Z", [R + "210", R + 
   [("Seeds?", "5 per song from the 20261203 family."),
    ("Is a flip a bug?", "Not by itself; it is reported as a property of the typicality design (C06-R4)."),
    ("Unchanged slice?", "Same bars and track with the local metric value equal at its stated precision.")],
-  "mg_core orchestration (Qt-free).")
+  "Architecture: a consistency module in mg_core src/orchestration (critique_check_consistency.cpp) computes "
+  "repeat identity, flip-without-local-change across seeds and statement-map stability under mock seeds; `studio "
+  "critique consistency` (src/cli/studio_critique_consistency.cpp) exposes it. Qt-free boundary: mg_core and "
+  "mg_studio_cli only, no Qt or network. Tests: core.r6_critique_consistency on planted seed pairs with known "
+  "flips, cli.r6_critique_consistency byte-identical JSON across two runs.")
 
-F(163, "E47 critique counterfactual fault recall", "Z", [R + "002", R + "161", R + "159", R + "061"], "T27",
+F(163, "E47 critique counterfactual fault recall", "Z", [R + "002", R + "112", R + "161", R + "159", R + "061"],
+  "T27",
   "experiment", "offline", ["C04-R3", "C06-R4", "C06-R1"], ["E47"], ["tests/r6/e47/", "docs/round6/results/E-47/"],
   "Run E47: planted-fault pairs on the deterministic critic, guard-fact and mock arms; replay arm not applicable "
   "(stored critiques have no counterfactual pair); optional paid or local LLM critic arm named only as an optional "
@@ -448,7 +508,14 @@ F(163, "E47 critique counterfactual fault recall", "Z", [R + "002", R + "161", R
   [("LLM critic arm?", "Mock only for pass; a live arm needs a new owner cap."),
    ("Threshold choice?", "0.15 shipped default is primary; 0.10 and 0.25 are ablations."),
    ("Fault-to-metric map?", "Frozen in tests/r6/e47/ with the entry; never edited after data are seen.")],
-  "Experiment via runner, calling only `midigenesis_ws studio critique check|counterfactual`.")
+  "Architecture: the R6-002 runner reads the frozen entry E47 (hash-checked) and drives only `midigenesis_ws "
+  "studio` commands from the R6-061 table, with JSON in and out (`studio critique check|counterfactual`) on the "
+  "frozen songs and fault classes; the experiment adds only `python -I` scripts and frozen inputs under "
+  "tests/r6/e47/ and writes results to docs/round6/results/E-47/ with manifest, attempts and deviations. Qt-free "
+  "boundary: no product source, CMake or link change; the scripts insert scripts/r6/ into sys.path explicitly and "
+  "import the one stats package, and every product action goes through the shipped Release binaries named in the "
+  "manifest. Tests: research.r6_e47 first runs the runner self-check and a dry run on a two-unit subset with the "
+  "mock provider (manifest complete, outcome field present), then the full registered run.")
 
 F(164, "E48 unsupported-statement rate and explanation consistency", "Z",
   [R + "002", R + "159", R + "160", R + "162", R + "211", R + "032", R + "061"], "T27", "experiment", "offline",
@@ -466,7 +533,15 @@ F(164, "E48 unsupported-statement rate and explanation consistency", "Z",
     "with its n; the primary is the checker validation on independently generated statements."),
    ("Unit of analysis?", "Statement, clustered by critique item in the bootstrap."),
    ("Not-checkable statements?", "Reported as their own share; excluded from the denominator of the primary rate.")],
-  "Experiment via runner, calling only `midigenesis_ws studio critique check|consistency`.")
+  "Architecture: the R6-002 runner reads the frozen entry E48 (hash-checked) and drives only `midigenesis_ws "
+  "studio` commands from the R6-061 table, with JSON in and out (`studio critique check|consistency`) on the "
+  "frozen R6-211 validation set, then the stored-critique subset; the experiment adds only `python -I` scripts and "
+  "frozen inputs under tests/r6/e48/ and writes results to docs/round6/results/E-48/ with manifest, attempts and "
+  "deviations. Qt-free boundary: no product source, CMake or link change; the scripts insert scripts/r6/ into "
+  "sys.path explicitly and import the one stats package, and every product action goes through the shipped Release "
+  "binaries named in the manifest. Tests: research.r6_e48 first runs the runner self-check and a dry run on a "
+  "two-unit subset with the mock provider (manifest complete, outcome field present), then the full registered "
+  "run.")
 
 # ---------------------------------------------------------------- experiments
 X(45, "Cost and token model calibration against the Round 5 spend ledger",
@@ -476,7 +551,9 @@ X(45, "Cost and token model calibration against the Round 5 spend ledger",
   "Observational, 0 USD. Model (R6-153) vs baselines: B1 shipped worst-case reservation rule (pessimistic input bound "
   "plus max_tokens), B2 naive per-call mean of the training fold, B3 max_tokens-based rule with the calibrated input "
   "factor. Primary split: leave-one-target-out (each campaign target held out); secondary: time-ordered 50/50 split by "
-  "dispatch UTC; out-of-sample check on MG-642 wire-claude.jsonl calls not in the ledger (deduplicated by request id).",
+  "dispatch UTC; out-of-sample check on MG-642 wire-claude.jsonl calls not in the ledger (deduplicated by request id). "
+  "All records are read through the shared R6-108 census loader (scripts/r6/census/loader.py), the same loader E13 "
+  "uses; a record the census does not list is not used.",
   "All paired dispatch/result lines of " + LEDGER + " (about 1,470 calls in tens of targets; exact counts frozen at "
   "registration) plus MG-642 calls. Precision: cluster bootstrap by target; the MDE for the paired APE difference is "
   "computed from the bootstrap SD and reported.",

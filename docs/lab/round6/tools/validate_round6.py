@@ -10,9 +10,13 @@ experiment feature and vice versa. Feature and experiment ids may be non-contigu
 Unresolved predecessors are errors. Review rules (2026-12-03): R6-060 depends on every feature that is not its own
 descendant (R6-001 reached transitively); a feature's text may name only R6 ids in its predecessor closure or among its
 descendants (errors for the base tables and ids R6-198..R6-205, warnings for block features); every experiment whose
-design uses a replay arm states its coverage gate on the E33 census or the existing dataset it reads; readiness entries
-report `not estimable`, never 'not distinguished'; exit codes declared by a feature must not redefine the R6-061 table
-(codes 11+ may be added). Exit 1 on any error.
+design uses a replay arm states its coverage gate on the E33 census or names the explicit dataset path it reads
+(`.autonomy/evidence/MG-NNN/...`; a bare MG id is not enough), and a gate on E33 is also checked in the DAG: the census
+owner R6-112 must be an ancestor of the entry's feature; readiness entries report `not estimable`, never 'not
+distinguished'; exit codes declared by a feature must not redefine the R6-061 table (codes 11+ may be added). Second
+review (2026-12-03): the R6 ids named in an experiment entry (every field) must lie in its feature's predecessor closure
+or among its descendants, like feature text; every entry with a confirmatory primary (an inferential test, not a
+census) has the E40 calibration feature R6-127 in its feature's ancestry. Exit 1 on any error.
 """
 import json
 import os
@@ -36,6 +40,11 @@ SPLIT = re.compile(r"(?<!\\)\|")
 HERE = os.path.dirname(os.path.abspath(__file__))
 RID = re.compile(r"R6-\d{3}")
 STUDIO_CLI = "R6-061"
+CENSUS_OWNER = "R6-112"  # E33 replay census
+CALIBRATION = "R6-127"  # E40 statistical-method calibration
+DATASET = re.compile(r"\.autonomy/evidence/MG-\d{3}/")
+CONFIRM = re.compile(r"Wilcoxon|McNemar|permutation test|TOST|one-sided|exact test|binomial test|Cochran|OLS|joint test",
+                     re.I)
 BANNED = ("owner-run", "owner approval", "owner gate")
 errors = []
 warnings = []
@@ -75,6 +84,16 @@ def studio_exit_table(f):
     if not m:
         return {}
     return {int(c): w.strip().split()[0].split("/")[0] for c, w in re.findall(r"(\d+) ([a-z][a-z /-]*)", m.group(1))}
+
+
+def confirmatory(fields):
+    """An entry has a confirmatory primary when its analysis plan names an inferential test and it is not a census.
+    Shared with build_proposal.py, which adds R6-127 (E40) as a predecessor of every such entry's feature."""
+    units = fields.get("Units, sample size and power or precision", "")
+    analysis = fields.get("Analysis plan", "")
+    if units.startswith("Descriptive census") or analysis.startswith("Descriptive census"):
+        return False
+    return bool(CONFIRM.search(analysis))
 
 
 def read(p):
@@ -325,12 +344,33 @@ def main():
         gate_txt = " ".join(fld[k] for k in fld if k != "Back to the paper if null")
         design = re.sub(r"replay arm (is )?not applicable|no replay arm", "", design, flags=re.I)
         if e != "E33" and re.search(r"\breplay (arm|stratum|cell)|\(replay\)|replay of stored", design, flags=re.I):
-            if not re.search(r"E33|existing dataset|MG-\d{3}", gate_txt):
-                err("%s uses a replay arm but states no coverage gate on E33 or an existing dataset" % e)
+            gated_e33 = "E33" in gate_txt
+            if not gated_e33 and not DATASET.search(gate_txt):
+                err("%s uses a replay arm but states no coverage gate on E33 or an explicit dataset path" % e)
+            if gated_e33:
+                for fid in owners.get(e, []):
+                    if CENSUS_OWNER in byid and CENSUS_OWNER not in ancestors(fid):
+                        err("%s is gated on E33 but its feature %s does not depend on the census owner %s" % (
+                            e, fid, CENSUS_OWNER))
         if "readiness entry" in design.lower():
             null = fld["Back to the paper if null"].lower()
             if "not estimable" not in null or "not distinguished" in null.replace("never reported as 'not distinguished'", ""):
                 err("%s is a readiness entry but its null text is not the 'not estimable' wording" % e)
+    # Entry text closure (second review N10) and calibration before confirmatory analyses (N5).
+    for e, body in ent.items():
+        fs = owners.get(e, [])
+        if len(fs) != 1 or fs[0] not in byid:
+            continue
+        fid = fs[0]
+        ok = ancestors(fid) | desc[fid] | {fid, "R6-004"}
+        flds = dict(re.findall(r"^- \*\*([^*]+)\*\*: (.+)$", body, flags=re.M))
+        bad = sorted(set(RID.findall(" ".join(flds.values()))) - ok)
+        if bad:
+            err("%s (feature %s) names %s outside the feature's predecessor closure (add the edge or drop the name)" % (
+                e, fid, ", ".join(bad)))
+        if CALIBRATION in byid and fid != CALIBRATION and confirmatory(flds) and CALIBRATION not in ancestors(fid):
+            err("%s has a confirmatory primary but its feature %s does not depend on the calibration feature %s (E40)" % (
+                e, fid, CALIBRATION))
     named = {x for f in feats for x in f["experiments"]}
     if named != set(ent):
         err("experiments not 1:1: proposal-only %s, entries-only %s" % (sorted(named - set(ent)),

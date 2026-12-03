@@ -142,7 +142,9 @@ F(121, "Power and MDE calculator in the one stats package", "V", [R + "002"], "T
   "they inherit that parity and no second parity harness is added; the package's zero rule (zero differences "
   "dropped for the test, counted beside the effect) and quantile7 bootstrap convention apply throughout",
   ["governance.r6_stats_power"],
-  "Power values match hand-computed or published reference values within 0.01 (exact cases) or the simulation's Monte "
+  "Power values match reference values within 0.01 (exact cases: values produced by a separate closed-form "
+  "enumeration script or taken from published worked examples, never typed in by hand, as R6-002 requires) or the "
+  "simulation's Monte "
   "Carlo error (simulated cases); power.py calls the package's statistical tests and defines none of its own; an entry "
   "whose frozen n gives power below 0.8 is refused at freeze unless it is "
   "labelled `precision-only` with a target interval half-width",
@@ -152,7 +154,8 @@ F(121, "Power and MDE calculator in the one stats package", "V", [R + "002"], "T
   "checked against the shipped C++ one. Basis: " + FAUL + "; " + GC + ".",
   "A computed power differs from its reference beyond tolerance, power.py re-implements a package test, or an "
   "underpowered entry freezes without the precision-only label.",
-  "Reference tables written for the tests (hand-computed exact McNemar and Wilson cases; seeded simulations).",
+  "Reference tables for the tests (exact McNemar and Wilson cases from a closed-form enumeration script committed "
+  "beside them, plus published worked examples; seeded simulations).",
   [("Simulation size?", "10,000 replications with seed 20261203 for simulated power; Monte Carlo SE printed beside "
     "every simulated value."),
    ("Effect metric for Wilcoxon power?", "Standardised paired shift (mean difference / SD of differences) and, "
@@ -324,7 +327,11 @@ F(127, "E40 statistics tooling calibration by simulation", "V",
   ["C20-R3", "C13-R4"], ["E40"], ["tests/r6/e40/", "docs/round6/results/E-40/"],
   "Run E40: simulate known-truth data at the Round 6 sample sizes and measure interval coverage, TOST type I error, "
   "Holm and BH error control on the frozen registry's family structure, power-calculator accuracy, multiverse "
-  "labelling and deviation-report recall; must finish before any confirmatory Round 6 analysis uses a method",
+  "labelling and deviation-report recall. E40 must finish before any confirmatory Round 6 analysis uses a method, and "
+  "this is enforced, not only stated: the R6-002 runner refuses a confirmatory analysis when "
+  "docs/round6/results/E-40/calibration.json is absent or marks a method it uses as failed (exit 0 with outcome "
+  "`not_run: calibration_missing` or `not_run: method_failed`), and the proposal's dependency edges put R6-127 "
+  "before the confirmatory experiment features and R6-090 (review finding N5)",
   ["research.r6_e40"], "Registered analysis ran; result recorded (including null or contrary) with manifest",
   ["docs/round6/results/E-40/result.md", "docs/round6/results/E-40/calibration.json",
    "docs/round6/results/E-40/manifest.json"],
@@ -336,12 +343,18 @@ F(127, "E40 statistics tooling calibration by simulation", "V",
     "processes. Expected CPU time about 12 to 16 core-hours (about 3 to 4 hours wall at 4 workers); a one-cell pilot "
     "projects the total first, and if it exceeds 24 hours wall the bootstrap cells drop to 500 x 999 (coverage Monte "
     "Carlo SE about 0.01) as a logged deviation; recorded wall time."),
-   ("C++ paired_stats.h in scope?", "Only through the R6-121 parity fixture (the Python package equals it on shared "
-    "inputs); E40 simulates the Python package, which the runner uses."),
+   ("C++ paired_stats.h in scope?", "Only through R6-002's parity check (governance.r6_stats_parity: the Python "
+    "package equals paired_stats.h on shared inputs; R6-121 adds no second parity harness); E40 simulates the Python "
+    "package, which the runner uses."),
    ("What if a method fails?", "The runner default switches (for example BCa to percentile, or more clusters "
     "required) before confirmatory analyses, recorded as a deviation; E40 itself completes with outcome contrary."),
    ("Is this a music result?", "No: it validates the statistics tooling only; the paper cites it in the method section.")],
-  "Experiment via the R6-002 runner; simulation code under tests/r6/e40/ imports only scripts/r6/stats/.")
+  "Architecture: simulation code under tests/r6/e40/ draws known-truth data at the Round 6 sizes and runs each "
+  "method of the one package scripts/r6/stats/ through the R6-002 runner, writing calibration.json with one "
+  "verdict per method that the runner later checks before any confirmatory analysis. Qt-free boundary: pure "
+  "`python -I` standard library, no CLI run, no product binary, no C++ or CMake. Tests: research.r6_e40 runs a "
+  "one-cell pilot (runtime projection, coverage on a planted miscalibrated method must be flagged) before the full "
+  "grid.")
 
 F(128, "E39 multiverse re-analysis of the offline Round 6 primaries", "V",
   [R + "002", R + "125", R + "053", R + "054", R + "050", R + "052"], "T23", "experiment", "offline",
@@ -355,7 +368,14 @@ F(128, "E39 multiverse re-analysis of the offline Round 6 primaries", "V",
   [("New runs?", "None: only re-analysis of stored raw data; a missing raw file makes that entry `not_run` in E39."),
    ("Entries added later?", "Included only if their raw data exist when E39 runs; the list is recorded in the manifest."),
    ("Does a fragile label change the entry's outcome?", "No: the frozen outcome stands; the label is reported beside it.")],
-  "Experiment via the R6-002 runner; uses only scripts/r6/stats/multiverse.py.")
+  "Architecture: the R6-002 runner reads the frozen entry E39 (hash-checked) and drives only "
+  "scripts/r6/stats/multiverse.py over stored raw data of the offline entries (hash-checked against their "
+  "manifests); no product binary is run; the experiment adds only `python -I` scripts and frozen inputs under "
+  "tests/r6/e39/ and writes results to docs/round6/results/E-39/ with manifest, attempts and deviations. Qt-free "
+  "boundary: no product source, CMake or link change; the scripts insert scripts/r6/ into sys.path explicitly and "
+  "import the one stats package, and every product action goes through the shipped Release binaries named in the "
+  "manifest. Tests: research.r6_e39 first runs the runner self-check and a dry run on a two-unit subset with the "
+  "mock provider (manifest complete, outcome field present), then the full registered run.")
 
 # ---------------------------------------------------------------- U executable red team (build)
 F(129, "Executable red-team harness and verdict ledger", "U",
@@ -548,7 +568,8 @@ F(133, "Joint-entailment map and conjunction analysis", "U", [R + "129", R + "00
 CITED_OWNERS = [R + n for n in ("020", "024", "026", "028", "031", "038", "039", "040", "041", "042", "048", "050",
                                 "052", "053", "098", "118")]
 
-F(134, "E37 executable red-team battery", "U", [R + "002", R + "130", R + "131", R + "132"] + CITED_OWNERS, "T22",
+F(134, "E37 executable red-team battery", "U",
+  [R + "002", R + "124", R + "125", R + "130", R + "131", R + "132"] + CITED_OWNERS, "T22",
   "experiment", "offline",
   ["C01-R1", "C01-R4", "C02-R1", "C03-R3", "C04-R1", "C05-R1", "C06-R1", "C07-R1", "C07-R3", "C08-R4", "C09-R1",
    "C10-R1", "C11-R1", "C12-R1", "C13-R3", "C14-R2", "C15-R3", "C16-R2", "C17-R1", "C18-R4", "C19-R2", "C20-R1"],
@@ -569,9 +590,18 @@ F(134, "E37 executable red-team battery", "U", [R + "002", R + "130", R + "131",
    ("Owning entry not run or not estimable?", "The cited case is `inconclusive` with the owning entry's reason; it "
     "is not re-measured here."),
    ("Who edits the paper?", "Nobody in engineering; concession proposals go to the research lead.")],
-  "Experiment via the R6-002 runner calling only the studio CLI; replay provider from R6-106.")
+  "Architecture: the R6-002 runner reads the frozen entry E37 (hash-checked) and drives only `midigenesis_ws "
+  "studio` commands from the R6-061 table, with JSON in and out for the 14 `own` cases (mock and R6-106 replay "
+  "arms only) and reads the frozen outcomes of the owning entries for the 19 `cited` cases; the experiment adds "
+  "only `python -I` scripts and frozen inputs under tests/r6/e37/ and writes results to docs/round6/results/E-37/ "
+  "with manifest, attempts and deviations. Qt-free boundary: no product source, CMake or link change; the scripts "
+  "insert scripts/r6/ into sys.path explicitly and import the one stats package, and every product action goes "
+  "through the shipped Release binaries named in the manifest. Tests: research.r6_e37 first runs the runner "
+  "self-check and a dry run on a two-unit subset with the mock provider (manifest complete, outcome field "
+  "present), then the full registered run; each case's planted counterargument-true and -false controls run first.")
 
-F(135, "E38 joint entailment on shared fixtures", "U", [R + "002", R + "133", R + "004", R + "037"], "T22", "experiment",
+F(135, "E38 joint entailment on shared fixtures", "U", [R + "002", R + "125", R + "133", R + "004", R + "037"], "T22",
+  "experiment",
   "offline",
   ["C01-R3", "C02-R2", "C06-R2", "C07-R4", "C13-R4", "C14-R1", "C15-R4", "C16-R3", "C17-R4", "C18-R3", "C20-R4"],
   ["E38"], ["tests/r6/e38/", "docs/round6/results/E-38/"],
@@ -587,7 +617,15 @@ F(135, "E38 joint entailment on shared fixtures", "U", [R + "002", R + "133", R 
    ("C06 provider cases?", "Replay arm only counts; mock is a pipeline check; missing cells are reported."),
    ("Thresholds?", "Each reason's pass threshold is frozen in E38 from its instrument's documented tolerance before "
     "any data are seen.")],
-  "Experiment via the R6-002 runner calling only the studio CLI; analysis by scripts/r6/redteam/joint.py.")
+  "Architecture: the R6-002 runner reads the frozen entry E38 (hash-checked) and drives only `midigenesis_ws "
+  "studio` commands from the R6-061 table, with JSON in and out on the shared frozen units, then "
+  "scripts/r6/redteam/joint.py for joint rates, IUT and the entailment gap; the experiment adds only `python -I` "
+  "scripts and frozen inputs under tests/r6/e38/ and writes results to docs/round6/results/E-38/ with manifest, "
+  "attempts and deviations. Qt-free boundary: no product source, CMake or link change; the scripts insert "
+  "scripts/r6/ into sys.path explicitly and import the one stats package, and every product action goes through "
+  "the shipped Release binaries named in the manifest. Tests: research.r6_e38 first runs the runner self-check and "
+  "a dry run on a two-unit subset with the mock provider (manifest complete, outcome field present), then the full "
+  "registered run; a planted disjoint-units table must be reported as not jointly supported.")
 
 # ---------------------------------------------------------------- preregistration entries
 REPLAYSEEDS = ("Seeds from the 20261203 family listed in the manifest; binaries pinned by sha256 with compiler full "
@@ -622,7 +660,8 @@ X(37, "Executable red-team battery",
   "Per case the n set before freeze by the R6-121 calculator for power 0.8 at its margin and family-adjusted alpha, "
   "capped by the frozen sets (24 briefs x up to 10 seeds, clustered by brief; replay cells as stored); cases whose "
   "achievable power is below 0.8 are labelled precision-only before freeze and report the interval only. Census cases "
-  "cover their whole frozen set. Cited cases add no units. " + CENSUS,
+  "cover their whole frozen set (any counterexample upholds; count and Wilson 95% interval for the counterexample "
+  "rate). Cited cases add no units. Non-census `own` cases are inferential and analysed as stated below.",
   "Verdict per `own` case (upheld, rejected, inconclusive) under its frozen decision rule.",
   "Per-case effect with interval and MDE; count of upheld cases per claim; red-team flips relative to the last smoke "
   "verdicts; replay coverage (stored cells / required cells) per model-dependent case.",
