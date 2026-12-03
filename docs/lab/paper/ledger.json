@@ -3095,12 +3095,12 @@
    "kind": "redteam",
    "priority": "P1",
    "acceptance": "An agent that did not build C11 argues the opposite. Blind phase: from the claim and four reason texts only (no lit/C11.json links, notes or argument node), state the negation per reason, preregister the queries before running them (OpenAlex, Crossref, arXiv via OpenAlex; at least 8 queries per reason incl. failure, null-result and replication terms), log every query with hit counts, screen the top hits per query with recorded include/exclude reasons, read open-access full text, and build the strongest opposing case per reason from verified evidence (identity, sha256 of docs/pdf copy, locator, quote under 15 words). Unblinded phase: audit C11's selection against the red-team corpus - missed or screened-out contrary works, unrepresentative or cherry-picked links, overstated directness, base rates - and give a verdict per reason (stands / narrow / concede / drop) with proposed wording. Output lit/redteam-C11.json, lit/search-log-redteam-C11.jsonl, lit/screening-redteam-C11.csv. Every finding must be answered in RP-128 (rebut with evidence, narrow, concede or drop) before RP-128 closes.",
-   "status": "in_progress",
+   "status": "implemented_awaiting_reconcile",
    "evidence": [],
    "blockers": [],
    "spec": "specs/rp-148-c11-redteam",
    "progress": {
-    "speckit": "red team launched (blind phase first)"
+    "speckit": "red team done; findings to C11 after round-4 re-review"
    }
   },
   {
@@ -3525,6 +3525,10 @@
   {
    "date": "2026-12-03",
    "event": "RP-094,RP-095,RP-096,RP-097,RP-132: in_progress - applying round-3 re-review fixes"
+  },
+  {
+   "date": "2026-12-03",
+   "event": "RP-148: implemented_awaiting_reconcile - red team done; findings to C11 after round-4 re-review"
   }
  ]
 }
