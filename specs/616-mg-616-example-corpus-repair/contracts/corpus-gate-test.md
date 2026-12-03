@@ -1,6 +1,6 @@
 # Contract: corpus gate and lead-range test (MG-616)
 
-Test binary `test_mgl_corpus` (Release suite and Qt-free core build), new slots:
+Test binary `test_mgl_corpus` (Release suite; QtTest, so not in the Qt-free core build), new slots:
 
 ## `everyPlanPassesGateAndLeadsStayInTwoOctaves`
 
