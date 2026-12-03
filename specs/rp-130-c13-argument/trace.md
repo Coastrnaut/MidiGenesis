@@ -70,3 +70,29 @@ Shortened in the node: "X1-X5 do not bear on C13" to "X1-X5: none." (T021, FR-00
 reported" (length), "Revision-3 merges await re-review" (stale), the Skalse qualifier (overstated; Skalse stays a
 qualifier entry in the C13-R3 contrary list), "Listener agreement is directional and style-bound" (now carried by the
 counterargument response).
+
+## Red-team revision (2026-12-03, redteam-C13 RP-150; supersedes the rows above where they differ)
+
+Node: 272 words by `wc -w` on the whole file, 256 without heading and Check line (limit 275). Red-team verdicts:
+R1 concede, R2 stands, R3 narrow, R4 stands; claim narrow. RP-150 merges (5 links, 10 contrary; `merged_from`
+redteam-RP-150, revision 3) await re-review; the node cites them only as qualifier or counterargument, except
+Radzikowski and Modrzejewski 2026 in the R4 warrant (direct symbolic, awaiting re-review). Lerch et al. and Yang and
+Lerch dropped from the R1 warrant (now indirect).
+
+| field | statement | source type | source id | locator |
+|---|---|---|---|---|
+| Claim | construct capture checked per metric; system-level agreement does not license judging pieces | revised claim | lit/C13.json `revised_claim` (red team proposed_claim_wording) | - |
+| Warrant | no metric shown to stand for quality | counted link | C13-R1 arxiv:1511.01844 (Theis); arxiv:2503.16669 (Huang 2025) | R1 links |
+| Warrant | values differ by genre and corpus | counted link | C13-R2 arxiv:2008.01951 (MusPy); arxiv:2304.08953 (Kumar and Sarmento) | R2 links |
+| Warrant | hard optimisation lowers what the proxy misses | counted link | C13-R3 arxiv:2210.10760 (Gao); arxiv:2511.17879 (Wu 2026, direct) | R3 links |
+| Warrant | uncertainty and sample size change comparisons | counted link / merge | C13-R4 doi:10.1007/s10994-023-06309-w (Yin); arxiv:2610.34477 (Radzikowski, awaiting re-review) | Table 1; Sec. 4.1 |
+| Qualifiers | construct capture untested beyond X6 | reason wording / experiment | C13-R1 revised_text (conceded); experiments.md X6 | - |
+| Qualifiers | encoding shifts embedding metrics, unshown for hand-crafted | merge / reason wording | C13-R2 arxiv:2412.07948 (FMD Table 1); revised_text | Table 1 |
+| Qualifiers | moderate KL-anchored pressure usually helped | contrary merges | C13-R3 arxiv:2504.16839 (SMART); arxiv:2506.14723 (ReaLchords) | R3 contrary |
+| Qualifiers | ten-candidate selection within about 1.4 nats | qualifier entry / inference | C13-R3 contrary Beirami et al.; log 10 - 0.9 | Theorem 1 |
+| Qualifiers | seed variation about 1-2%; only small gaps flip | contrary merge | C13-R4 arxiv:2606.20536 (Dufour) | Abstract; Sec. 4 |
+| Qualifiers | missingness evidence non-music | reason wording | C13-R4 revised_text; missingness_gap | - |
+| Counterargument | distribution metrics ranked systems as listeners did | contrary merges | C13-R1 arxiv:2511.07268 (Lehmkuhl); arxiv:2506.19085 (Grotschla); arxiv:2603.22677 (MuQ-Eval) | red team strongest_counterargument |
+| Response | conceded for system ranking; per-piece agreement only for audio evaluators; no symbolic per-piece validation | contrary merges / gap | MuQ-Eval utterance SRCC 0.838; arxiv:2311.01616 (Gui, per-song FAD); lit/C13.json `gaps` | - |
+| Experiments | X6, X7 (0.68 vs 0.70), X1-X5 none | experiment result | experiments.md X6, X7, X1-X5 | unchanged |
+| Edges | C05, C06, C14, C19 | unchanged | rows above | unchanged |

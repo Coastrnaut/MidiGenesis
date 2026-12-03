@@ -53,3 +53,9 @@ MVP = US1 (node with five fields traced); then edges (US2); polish closes the fe
 
 ## Phase 7: Convergence
 - [X] T021 Restore a minimal statement that X1-X5 do not bear on C13 in the Experiments field of argument-nodes/C13.md, keeping the file at <= 275 words per FR-006 (partial)
+
+## Phase 8: Convergence (red team RP-150)
+- [X] T022 Replace the node's strongest counterargument with the red team's (distribution metrics ranked systems as listener panels did: Lehmkuhl et al. 2025 symbolic, Grotschla et al. 2025 audio, MuQ-Eval) and answer it by separating system-level ranking (supported) from judging individual pieces or candidates (what MidiGenesis does; no symbolic per-piece validation) per redteam-C13 strongest_counterargument (contradicts)
+- [X] T023 Update the node warrant and qualifiers for the red-team outcomes: R1 conceded (per-metric construct capture untested; Lerch and Yang and Lerch indirect), R2 encoding limited to embedding metrics (FMD MIDI vs ABC), R3 narrowed (moderate KL-anchored pressure usually helped; MidiGenesis selection-only pressure about 1.4 nats; X7), R4 with the uncertainty size (about 1-2%) and Radzikowski as direct symbolic case; keep X6, X7, "X1-X5: none" and edges; whole file <= 275 words by wc -w per redteam-C13 claim_verdict and coordinator brief (contradicts)
+- [X] T024 Update lit/C13.json claim-level revised_claim to the red team's proposed narrow wording (construct capture checked per metric; matched genre/corpus reference and encoding; exploitable under strong optimisation; system-level agreement does not license judging individual pieces), counterargument, gaps (per-piece symbolic validation; MidiGenesis per-metric construct tests; encoding effect for hand-crafted features) and a wording_log entry per redteam-C13 proposed_claim_wording (partial)
+- [X] T025 Append a red-team revision section to trace.md mapping every changed node statement to its source and giving the new word count per FR-007 (partial)
