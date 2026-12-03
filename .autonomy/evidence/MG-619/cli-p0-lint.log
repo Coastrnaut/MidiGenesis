@@ -1,0 +1,23 @@
+== r0_01_ignition
+tests/fixtures/mgl/lint/p0/r0_01_ignition.mgl: 33:1: error lint.range.role_gate: track 'BASS' REGISTER D1..E2 (26..40) leaves the range the hard gate checks for the bass role (synth_bass E1..G4 (28..67)) (fix: use REGISTER E1..E2 or a ROLE whose range covers the part)
+tests/fixtures/mgl/lint/p0/r0_01_ignition.mgl: 36:1: error lint.range.role_gate: track 'ARP' REGISTER C6..D7 (84..98) leaves the range the hard gate checks for the arpeggio role (arp_synth C3..C7 (48..96)) (fix: use REGISTER C6..C7 or a ROLE whose range covers the part)
+lint tests/fixtures/mgl/lint/p0/r0_01_ignition.mgl errors=2 warnings=0
+exit=5
+== r0_02_long_watch
+tests/fixtures/mgl/lint/p0/r0_02_long_watch.mgl: 29:1: error lint.register.engine_minimum: engine gv_ghost_variation refuses track 'KEYS' register B2..E4 (47..64) (17 semitones): [groove.infeasible] the register is narrower than 24 semitones (fix: widen REGISTER to at least 24 semitones, e.g. B2..B4, or choose an engine that works in a narrower band)
+lint tests/fixtures/mgl/lint/p0/r0_02_long_watch.mgl errors=1 warnings=0
+exit=5
+== r1_02_long_watch
+tests/fixtures/mgl/lint/p0/r1_02_long_watch.mgl: 30:1: warning lint.band.sustained_overlap: sustained harmony parts 'KEYS' B2..E4 (47..64) and 'PAD' B2..E4 (47..64) share one band in B1, B2, OUTRO (fix: keep one sustained harmony part per band per section: mute one of them there (IN B1 { MUTE }) or move one to its own band (for example above the lead or an octave lower))
+lint tests/fixtures/mgl/lint/p0/r1_02_long_watch.mgl errors=0 warnings=1
+ok tests/fixtures/mgl/lint/p0/r1_02_long_watch.mgl warnings=0 notes=0
+exit=0
+== r1_04_first_light
+tests/fixtures/mgl/lint/p0/r1_04_first_light.mgl: 31:1: warning lint.band.sustained_overlap: sustained harmony parts 'KEYS' B2..E4 (47..64) and 'STRINGS' B2..E4 (47..64) share one band in CHORUS1, CHORUS2, OUTRO (fix: keep one sustained harmony part per band per section: mute one of them there (IN CHORUS1 { MUTE }) or move one to its own band (for example above the lead or an octave lower))
+lint tests/fixtures/mgl/lint/p0/r1_04_first_light.mgl errors=0 warnings=1
+ok tests/fixtures/mgl/lint/p0/r1_04_first_light.mgl warnings=0 notes=0
+exit=0
+== final_01_ignition
+lint tests/fixtures/mgl/lint/p0/final_01_ignition.mgl errors=0 warnings=0
+ok tests/fixtures/mgl/lint/p0/final_01_ignition.mgl warnings=0 notes=0
+exit=0
