@@ -32,3 +32,9 @@ From `C:/GIT/MidiGenesis/docs/lab/paper` (Python `-I`):
 - Ritchie relabelled indirect (conceptual; the C19 rule overrides FR-008's freeze on round-2 labels). Madison and Schiolde and O'Toole and Horvat stay direct under the C19 rule (audio, measured on music): red-team dispute rebutted, modality recorded.
 - Merged (redteam-RP-156, awaiting re-review): Miles et al. 2017 (contrary, direct), Song et al. 2021 (contrary, indirect), Pichot et al. 2022 (link, indirect, not counted). Peeperkorn scope_note; argument_note revision 5 (4 sentences); redteam_response 10 items.
 - Counted links: 3 counted (Ritchie, Peeperkorn, Madison and Schiolde); direct now 1 (Madison and Schiolde); merged pending: O'Toole and Horvat, Zioga, Albury, Pichot (links), Miles, Song (contrary).
+
+## Results (review-round3-C19)
+
+- R4 counts per review-round3-C19: 6 counted, 4 direct. Pichot et al. now has cache_source_url (OSF download, sha256 equal to the cached docx) and version "accepted manuscript (PsyArXiv)", so it can count as indirect once a review file sets its verdict.
+- Miles et al. corrected: overall effect small (Cohen's d = 0.289); d = 0.96 is only the chorus-to-chorus surprise difference. Miles and Song contrary entries carry verified source_url.
+- argument_note: stale markers removed; Madison and Schiolde's novelty is unfamiliarity through repetition.

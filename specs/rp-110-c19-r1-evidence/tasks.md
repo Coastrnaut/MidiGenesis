@@ -88,3 +88,15 @@ awaiting re-review"; the lead re-reviews, counts and runs tools/integrate.py.
 - [X] T024 Add reasons[C19-R1].redteam_response answering every RP-156 C19-R1 audit item (3 missed_contrary, 1 cherry_picking, 2 overstated_links, 1 directness_dispute, base_rate_comment), the verdict and must_answer as {finding, response, action}, in lit/C19.json per red team RP-156 (missing)
 - [X] T025 Log every T020 lookup in lit/search-log-C19.jsonl (notes "RP-110 redteam-RP-156") and add one screening row per T020 work (reason starting "RP-110:") to lit/screening-C19.csv per FR-014 (missing)
 - [X] T026 Validate lit/C19.json parses (indent 1, UTF-8, LF), screening CSV keeps 7 columns, and only C19-R1 plus the wording_log changed for this feature per FR-011 and SC-006 (partial)
+
+## Phase 9: Convergence
+
+- [X] T027 Move Morreale et al. (arxiv:2510.08062) out of reasons[C19-R1].links (reviewed partial: position paper, no measurement) into reasons[C19-R2].contrary with all provenance fields kept, a bearing (similarity does not establish which source shaped an output) and counterevidence "n/a", coordinating with RP-111, in lit/C19.json per review-round3-C19 links[C19-R1 Morreale] and FR-005 (contradicts)
+- [X] T028 Reword reasons[C19-R1].revised_text to the review wording (recorded provenance lets the recorded steps be queried and differenced; not LLM-imported material) and rewrite argument_note: Souza et al. for backward and forward lineage queries (not only overhead); R1 passes only as "recorded lineage can be queried and compared"; that MidiGenesis records plan, engine version, seed and validated edits rests on X1, X4 and the code, not literature; drop stale "awaiting re-review" markers for reviewed works, in lit/C19.json per review-round3-C19 argument_notes[C19-R1] and claim_wording.reason_wording (partial)
+- [X] T029 Replace reasons[C19-R1].no_direct_search with the corrected count (5 Crossref direct-link queries plus 1 published-twin check and 2 DataCite queries, top 10 each; red team RP-156 ran 9 more; OpenAlex repeat pending T019) per review-round3-C19 no_direct_search_review and FR-009 (partial)
+- [X] T030 Set Li et al. version to "arXiv v2 read; published version not compared"; add verified source_url (download sha256 equal to cache_sha256) to the Li, Cooper and Basu contrary entries; copy cache_source_url and cache_sha256 onto the Foscarin contrary duplicate; set review_status of reviewed red-team merges to "reviewed (review-round3-C19)", in lit/C19.json per review-round3-C19 contrary_reviews and provenance_check (partial)
+- [X] T031 Update reasons[C19-R1].redteam_response items for Morreale (moved to R2 contrary) and add a review_response list answering each review-round3-C19 R1 finding, in lit/C19.json per review-round3-C19 redteam_answer_review (partial)
+
+## Phase 10: Convergence
+
+- [X] T032 Replace the stale "awaiting re-review" markers in reasons[C19-R1].note and reasons[C19-R1].redteam_response[].action with "reviewed in review-round3-C19" (every merged work is covered by that review), in lit/C19.json per review-round3-C19 argument_notes and redteam_answer_review (partial)
