@@ -1,0 +1,215 @@
+# MG-619 red phase (2026-12-03T05:36:10Z, HEAD 37ce0575 + uncommitted tests/fixtures; src/mgl/lint.cpp held out, CLI --lint and MCP mgl.lint not yet written)
+## build (targets midigenesis mg_core_tests mg_qt_tests)
+mgl_lint_check.obj : error LNK2019: unresolved external symbol "class std::vector<class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> >,class std::allocator<class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > > > const & __cdecl m
+mgl_lint_check.obj : error LNK2019: unresolved external symbol "public: unsigned __int64 __cdecl mg::mgl::LintReport::errors(void)const " (?errors@LintReport@mgl@mg@@QEBA_KXZ) referenced in function "int __cdecl mg_test_main_mgl_lint_check(int,char * *)" (?mg_test_main_mgl_lint_check@@YAHHPEAPEAD@Z)
+mgl_lint_check.obj : error LNK2019: unresolved external symbol "public: unsigned __int64 __cdecl mg::mgl::LintReport::warnings(void)const " (?warnings@LintReport@mgl@mg@@QEBA_KXZ) referenced in function "int __cdecl mg_test_main_mgl_lint_check(int,char * *)" (?mg_test_main_mgl_lint_check@@YAHHPEAPEA
+mgl_lint_check.obj : error LNK2019: unresolved external symbol "struct mg::mgl::LintReport __cdecl mg::mgl::lintPlan(struct mg::mgl::Document const &,struct mg::mgl::LintOptions const &)" (?lintPlan@mgl@mg@@YA?AULintReport@12@AEBUDocument@12@AEBULintOptions@12@@Z) referenced in function "int __cdecl
+mgl_lint_check.obj : error LNK2019: unresolved external symbol "class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > __cdecl mg::mgl::formatLintFinding(struct mg::mgl::LintFinding const &)" (?formatLintFinding@mgl@mg@@YA?AV?$basic_string@DU?$char_traits@D@std@@V?$a
+mgl_lint_check.obj : error LNK2019: unresolved external symbol "class mg::Json __cdecl mg::mgl::lintReportJson(struct mg::mgl::LintReport const &)" (?lintReportJson@mgl@mg@@YA?AVJson@2@AEBULintReport@12@@Z) referenced in function "int __cdecl mg_test_main_mgl_lint_check(int,char * *)" (?mg_test_main
+mgl_lint_check.obj : error LNK2019: unresolved external symbol "struct mg::mgl::EngineProbe __cdecl mg::mgl::probeEngine(class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > const &,enum mg::TrackRole,int,int,class mg::gen::GeneratorRegistry const &)" (?probeEngine
+C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\Release\mg_core_tests.exe : fatal error LNK1120: 7 unresolved externals [C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\mg_core_tests.vcxproj]
+## ctest
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-5/build/windows-msvc
+    Start   3: core.mgl_lint
+Could not find executable C:/GIT/MidiGenesis/.claude/worktrees/slot-5/build/windows-msvc/Release/mg_core_tests.exe
+Looked in the following places:
+C:/GIT/MidiGenesis/.claude/worktrees/slot-5/build/windows-msvc/Release/mg_core_tests.exe
+C:/GIT/MidiGenesis/.claude/worktrees/slot-5/build/windows-msvc/Release/mg_core_tests.exe.exe
+C:/GIT/MidiGenesis/.claude/worktrees/slot-5/build/windows-msvc/Release/Release/mg_core_tests.exe
+C:/GIT/MidiGenesis/.claude/worktrees/slot-5/build/windows-msvc/Release/Release/mg_core_tests.exe.exe
+Release/C:/GIT/MidiGenesis/.claude/worktrees/slot-5/build/windows-msvc/Release/mg_core_tests.exe
+Release/C:/GIT/MidiGenesis/.claude/worktrees/slot-5/build/windows-msvc/Release/mg_core_tests.exe.exe
+Unable to find executable: C:/GIT/MidiGenesis/.claude/worktrees/slot-5/build/windows-msvc/Release/mg_core_tests.exe
+1/8 Test   #3: core.mgl_lint ....................***Not Run   0.00 sec
+    Start 192: test_mcp_registry
+Could not find executable C:/GIT/MidiGenesis/.claude/worktrees/slot-5/build/windows-msvc/Release/mg_qt_tests.exe
+Looked in the following places:
+C:/GIT/MidiGenesis/.claude/worktrees/slot-5/build/windows-msvc/Release/mg_qt_tests.exe
+C:/GIT/MidiGenesis/.claude/worktrees/slot-5/build/windows-msvc/Release/mg_qt_tests.exe.exe
+C:/GIT/MidiGenesis/.claude/worktrees/slot-5/build/windows-msvc/Release/Release/mg_qt_tests.exe
+C:/GIT/MidiGenesis/.claude/worktrees/slot-5/build/windows-msvc/Release/Release/mg_qt_tests.exe.exe
+Release/C:/GIT/MidiGenesis/.claude/worktrees/slot-5/build/windows-msvc/Release/mg_qt_tests.exe
+Release/C:/GIT/MidiGenesis/.claude/worktrees/slot-5/build/windows-msvc/Release/mg_qt_tests.exe.exe
+Unable to find executable: C:/GIT/MidiGenesis/.claude/worktrees/slot-5/build/windows-msvc/Release/mg_qt_tests.exe
+2/8 Test #192: test_mcp_registry ................***Not Run   0.00 sec
+    Start 749: cli.mgl_lint_p0_round0
+    Start 750: cli.mgl_lint_p0_final
+    Start 751: cli.mgl_lint_warnings_only
+    Start 752: cli.mgl_lint_json
+    Start 753: cli.mgl_lint_invalid_plan
+    Start 754: cli.mgl_lint_off_unchanged
+3/8 Test #751: cli.mgl_lint_warnings_only .......***Failed    0.06 sec
+CMake Error at C:/GIT/MidiGenesis/.claude/worktrees/slot-5/tests/cli/mgl_expect.cmake:6 (message):
+  exit code 2, expected 0
+
+  args:
+  mgl;validate;C:/GIT/MidiGenesis/.claude/worktrees/slot-5/tests/fixtures/mgl/lint/p1a/no_register_leads.mgl;--lint
+
+  stdout:
+
+
+
+  stderr:
+
+  error: unknown option --lint
+
+  usage:
+
+    midigenesis mgl validate PLAN
+    midigenesis mgl format PLAN [--json] [--out FILE] [--check]
+    midigenesis mgl compile PLAN --out FILE.mid [--seed N] [--project FILE.mgproj] [--base FILE.mgproj] [--source-map FILE.json]
+    midigenesis mgl inspect PLAN [--base FILE.mgproj]
+    midigenesis mgl revision PLAN PROJECT.mgproj
+    midigenesis mgl patch PLAN PROJECT.mgproj PATCH.json (--dry-run | --out-plan FILE --out-project FILE.mgproj)
+    midigenesis mgl decompile FILE.mid|FILE.mgproj [--out FILE] [--json]
+    midigenesis mgl schema [--out FILE]
+    midigenesis mgl examples [--out FILE]
+    midigenesis mgl coverage [--out FILE]
+    midigenesis mgl fuzz [--seed N] [--iterations N] PLAN...
+
+
+
+
+4/8 Test #753: cli.mgl_lint_invalid_plan ........***Failed    0.05 sec
+CMake Error at C:/GIT/MidiGenesis/.claude/worktrees/slot-5/tests/cli/mgl_expect.cmake:6 (message):
+  exit code 2, expected 5
+
+  args:
+  mgl;validate;C:/GIT/MidiGenesis/.claude/worktrees/slot-5/tests/fixtures/mgl/lint/p1a/duplicate_names.mgl;--lint
+
+  stdout:
+
+
+
+  stderr:
+
+  error: unknown option --lint
+
+  usage:
+
+    midigenesis mgl validate PLAN
+    midigenesis mgl format PLAN [--json] [--out FILE] [--check]
+    midigenesis mgl compile PLAN --out FILE.mid [--seed N] [--project FILE.mgproj] [--base FILE.mgproj] [--source-map FILE.json]
+    midigenesis mgl inspect PLAN [--base FILE.mgproj]
+    midigenesis mgl revision PLAN PROJECT.mgproj
+    midigenesis mgl patch PLAN PROJECT.mgproj PATCH.json (--dry-run | --out-plan FILE --out-project FILE.mgproj)
+    midigenesis mgl decompile FILE.mid|FILE.mgproj [--out FILE] [--json]
+    midigenesis mgl schema [--out FILE]
+    midigenesis mgl examples [--out FILE]
+    midigenesis mgl coverage [--out FILE]
+    midigenesis mgl fuzz [--seed N] [--iterations N] PLAN...
+
+
+
+
+5/8 Test #749: cli.mgl_lint_p0_round0 ...........***Failed    0.08 sec
+CMake Error at C:/GIT/MidiGenesis/.claude/worktrees/slot-5/tests/cli/mgl_expect.cmake:6 (message):
+  exit code 2, expected 5
+
+  args:
+  mgl;validate;C:/GIT/MidiGenesis/.claude/worktrees/slot-5/tests/fixtures/mgl/lint/p0/r0_01_ignition.mgl;--lint
+
+  stdout:
+
+
+
+  stderr:
+
+  error: unknown option --lint
+
+  usage:
+
+    midigenesis mgl validate PLAN
+    midigenesis mgl format PLAN [--json] [--out FILE] [--check]
+    midigenesis mgl compile PLAN --out FILE.mid [--seed N] [--project FILE.mgproj] [--base FILE.mgproj] [--source-map FILE.json]
+    midigenesis mgl inspect PLAN [--base FILE.mgproj]
+    midigenesis mgl revision PLAN PROJECT.mgproj
+    midigenesis mgl patch PLAN PROJECT.mgproj PATCH.json (--dry-run | --out-plan FILE --out-project FILE.mgproj)
+    midigenesis mgl decompile FILE.mid|FILE.mgproj [--out FILE] [--json]
+    midigenesis mgl schema [--out FILE]
+    midigenesis mgl examples [--out FILE]
+    midigenesis mgl coverage [--out FILE]
+    midigenesis mgl fuzz [--seed N] [--iterations N] PLAN...
+
+
+
+
+6/8 Test #750: cli.mgl_lint_p0_final ............***Failed    0.07 sec
+CMake Error at C:/GIT/MidiGenesis/.claude/worktrees/slot-5/tests/cli/mgl_expect.cmake:6 (message):
+  exit code 2, expected 0
+
+  args:
+  mgl;validate;C:/GIT/MidiGenesis/.claude/worktrees/slot-5/tests/fixtures/mgl/lint/p0/final_01_ignition.mgl;--lint
+
+  stdout:
+
+
+
+  stderr:
+
+  error: unknown option --lint
+
+  usage:
+
+    midigenesis mgl validate PLAN
+    midigenesis mgl format PLAN [--json] [--out FILE] [--check]
+    midigenesis mgl compile PLAN --out FILE.mid [--seed N] [--project FILE.mgproj] [--base FILE.mgproj] [--source-map FILE.json]
+    midigenesis mgl inspect PLAN [--base FILE.mgproj]
+    midigenesis mgl revision PLAN PROJECT.mgproj
+    midigenesis mgl patch PLAN PROJECT.mgproj PATCH.json (--dry-run | --out-plan FILE --out-project FILE.mgproj)
+    midigenesis mgl decompile FILE.mid|FILE.mgproj [--out FILE] [--json]
+    midigenesis mgl schema [--out FILE]
+    midigenesis mgl examples [--out FILE]
+    midigenesis mgl coverage [--out FILE]
+    midigenesis mgl fuzz [--seed N] [--iterations N] PLAN...
+
+
+
+
+7/8 Test #752: cli.mgl_lint_json ................***Failed    0.08 sec
+CMake Error at C:/GIT/MidiGenesis/.claude/worktrees/slot-5/tests/cli/mgl_expect.cmake:6 (message):
+  exit code 2, expected 5
+
+  args:
+  mgl;validate;C:/GIT/MidiGenesis/.claude/worktrees/slot-5/tests/fixtures/mgl/lint/p0/r0_02_long_watch.mgl;--lint;--json
+
+  stdout:
+
+
+
+  stderr:
+
+  error: unknown option --lint
+
+  usage:
+
+    midigenesis mgl validate PLAN
+    midigenesis mgl format PLAN [--json] [--out FILE] [--check]
+    midigenesis mgl compile PLAN --out FILE.mid [--seed N] [--project FILE.mgproj] [--base FILE.mgproj] [--source-map FILE.json]
+    midigenesis mgl inspect PLAN [--base FILE.mgproj]
+    midigenesis mgl revision PLAN PROJECT.mgproj
+    midigenesis mgl patch PLAN PROJECT.mgproj PATCH.json (--dry-run | --out-plan FILE --out-project FILE.mgproj)
+    midigenesis mgl decompile FILE.mid|FILE.mgproj [--out FILE] [--json]
+    midigenesis mgl schema [--out FILE]
+    midigenesis mgl examples [--out FILE]
+    midigenesis mgl coverage [--out FILE]
+    midigenesis mgl fuzz [--seed N] [--iterations N] PLAN...
+
+
+
+
+8/8 Test #754: cli.mgl_lint_off_unchanged .......   Passed    0.07 sec
+
+13% tests passed, 7 tests failed out of 8
+
+Total Test time (real) =   0.24 sec
+
+The following tests FAILED:
+	  3 - core.mgl_lint (Not Run)
+	192 - test_mcp_registry (Not Run)
+	749 - cli.mgl_lint_p0_round0 (Failed)
+	750 - cli.mgl_lint_p0_final (Failed)
+	751 - cli.mgl_lint_warnings_only (Failed)
+	752 - cli.mgl_lint_json (Failed)
+	753 - cli.mgl_lint_invalid_plan (Failed)
+Errors while running CTest

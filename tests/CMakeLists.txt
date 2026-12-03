@@ -15,6 +15,12 @@ target_link_libraries(mgl_core_check PRIVATE mg_core)
 mg_apply_flags(mgl_core_check)
 add_test(NAME core.mgl_standalone COMMAND mg_core_tests mgl_core_check)
 set_tests_properties(core.mgl_standalone PROPERTIES PASS_REGULAR_EXPRESSION "mgl_check: OK")
+# MG-619: Qt-free MGL plan lint (rule fixtures, pilot P0/P1a classes, clean lab plans, corpus baseline; every preset).
+mg_test_program(mg_core_tests mgl_lint_check core_standalone/mgl_lint_check.cpp)
+target_link_libraries(mgl_lint_check PRIVATE mg_core)
+mg_apply_flags(mgl_lint_check)
+add_test(NAME core.mgl_lint COMMAND mg_core_tests mgl_lint_check "${MG_FIXTURE_DIR}/mgl")
+set_tests_properties(core.mgl_lint PROPERTIES PASS_REGULAR_EXPRESSION "mgl_lint_check: OK")
 
 # MG-483 (extended by MG-484): Qt-free provider profile and role routing check (every preset incl. core-only).
 mg_test_program(mg_core_tests provider_routing_check core_standalone/provider_routing_check.cpp)
@@ -78,6 +84,18 @@ target_compile_definitions(mcp_core_check PRIVATE MG_FIXTURE_DIR="${MG_FIXTURE_D
 mg_apply_flags(mcp_core_check)
 add_test(NAME core.mcp_standalone COMMAND mg_core_tests mcp_core_check)
 set_tests_properties(core.mcp_standalone PROPERTIES PASS_REGULAR_EXPRESSION "mcp_check: OK")
+
+# MG-622: Qt-free anti-gaming melody guards (core table, measures, guarded ranking, evolve tools; every preset incl. core-only).
+mg_test_program(mg_core_tests melody_guards_check core_standalone/melody_guards_check.cpp)
+target_link_libraries(melody_guards_check PRIVATE mg_mcp)
+target_compile_definitions(melody_guards_check PRIVATE MG_FIXTURE_DIR="${MG_FIXTURE_DIR}" MG_DOCS_DIR="${PROJECT_SOURCE_DIR}/docs")
+mg_apply_flags(melody_guards_check)
+add_test(NAME core.melody_guards COMMAND mg_core_tests melody_guards_check)
+set_tests_properties(core.melody_guards PROPERTIES PASS_REGULAR_EXPRESSION "melody_guards_check: OK")
+# MG-622 measuring tool (evidence, not a test): cookbook-style lead sweep with guards on and off.
+mg_test_program(mg_core_tests melody_guard_sweep tools/melody_guard_sweep.cpp)
+target_link_libraries(melody_guard_sweep PRIVATE mg_core)
+mg_apply_flags(melody_guard_sweep)
 
 # MG-195: MusicXML returned by the export.musicxml MCP tool validates against the vendored MusicXML 4.0 XSD (every preset).
 mg_test_program(mg_core_tests mcp_export_dump tools/mcp_export_dump.cpp)
@@ -1547,6 +1565,13 @@ function(mg_mgl_cli name expect args)
 endfunction()
 mg_mgl_cli(validate_ok 0 "mgl|validate|${MG_MGL_FX}/compile/reference.mgl" "-DREGEX=ok .*warnings=")
 mg_mgl_cli(validate_json_ok 0 "mgl|validate|${MG_MGL_FX}/valid/reference_plan.json")
+# MG-619: `mgl validate --lint` (exit 5 on lint errors, 0 with warnings only; plain validate unchanged).
+mg_mgl_cli(lint_p0_round0 5 "mgl|validate|${MG_MGL_FX}/lint/p0/r0_01_ignition.mgl|--lint" "-DREGEX=lint.range.role_gate.*fix: ")
+mg_mgl_cli(lint_p0_final 0 "mgl|validate|${MG_MGL_FX}/lint/p0/final_01_ignition.mgl|--lint" "-DREGEX=lint .* errors=0 warnings=0")
+mg_mgl_cli(lint_warnings_only 0 "mgl|validate|${MG_MGL_FX}/lint/p1a/no_register_leads.mgl|--lint" "-DREGEX=lint.register.missing")
+mg_mgl_cli(lint_json 5 "mgl|validate|${MG_MGL_FX}/lint/p0/r0_02_long_watch.mgl|--lint|--json" "-DREGEX=lint.register.engine_minimum.*rulesRun")
+mg_mgl_cli(lint_invalid_plan 5 "mgl|validate|${MG_MGL_FX}/lint/p1a/duplicate_names.mgl|--lint" "-DREGEX=lint.names.duplicate")
+mg_mgl_cli(lint_off_unchanged 0 "mgl|validate|${MG_MGL_FX}/lint/p0/r0_01_ignition.mgl" "-DREGEX=ok .*warnings=")
 mg_mgl_cli(validate_parse_error 4 "mgl|validate|${MG_MGL_FX}/cli/parse_error.mgl" "-DREGEX=mgl.parse.")
 mg_mgl_cli(validate_semantic_error 5 "mgl|validate|${MG_MGL_FX}/cli/semantic_error.mgl" "-DREGEX=mgl.sem.unknown_engine")
 mg_mgl_cli(validate_missing_file 3 "mgl|validate|${MG_MGL_OUT}/does-not-exist.mgl")
