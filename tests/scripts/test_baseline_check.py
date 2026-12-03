@@ -16,7 +16,8 @@ class BaselineCheckTest(unittest.TestCase):
     def setUpClass(cls):
         cls.tmp = Path(tempfile.mkdtemp(prefix="mg_baseline_"))
         # Evidence root copy: ledger, digest and every cited evidence file, so mutations never touch the repo.
-        shutil.copytree(ROOT / ".autonomy", cls.tmp / ".autonomy")
+        # Transient self-test logs of concurrently running tests (test_ledger.py) may vanish mid-copy; skip them.
+        shutil.copytree(ROOT / ".autonomy", cls.tmp / ".autonomy", ignore=shutil.ignore_patterns("_selftest*.log"))
 
     @classmethod
     def tearDownClass(cls):

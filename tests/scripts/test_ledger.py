@@ -7,6 +7,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import uuid
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -29,7 +30,8 @@ class LedgerValidatorTest(unittest.TestCase):
         for f in self.d["features"]:  # start from a pristine all-pending ledger
             f.update(state="pending", checks=[], evidence=[], source_revision=None, divergence=None, blocker=None)
         self.head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
-        self.log = ROOT / ".autonomy" / "evidence" / "_selftest.log"
+        # A private log per test process and case: parallel runs never delete each other's evidence file.
+        self.log = ROOT / ".autonomy" / "evidence" / f"_selftest-{os.getpid()}-{uuid.uuid4().hex[:8]}.log"
         self.log.parent.mkdir(parents=True, exist_ok=True)
         self.log.write_bytes(b"selftest evidence\n")
 
@@ -41,7 +43,7 @@ class LedgerValidatorTest(unittest.TestCase):
         self.ledger.write_text(json.dumps(self.d), encoding="utf-8")
 
     def good_check(self, **over):
-        c = {"name": "test-debug", "command": "ctest", "exit_code": 0, "log": ".autonomy/evidence/_selftest.log",
+        c = {"name": "test-debug", "command": "ctest", "exit_code": 0, "log": self.log.relative_to(ROOT).as_posix(),
              "log_sha256": hashlib.sha256(self.log.read_bytes()).hexdigest(), "kind": "native-windows"}
         c.update(over)
         return c
@@ -113,7 +115,7 @@ class LedgerValidatorTest(unittest.TestCase):
     def test_real_updated_evidence_replaces_same_path_entry(self):
         # 2026-12-02: re-recording an updated evidence file keeps one entry per path whose digest matches the file.
         f = self.d["features"][62]  # MG-063 has a real-validation sub-gate
-        f["real_validation"]["evidence"] = [{"kind": "real-model", "path": ".autonomy/evidence/_selftest.log", "sha256": "0" * 64}]
+        f["real_validation"]["evidence"] = [{"kind": "real-model", "path": self.log.relative_to(ROOT).as_posix(), "sha256": "0" * 64}]
         self.write()
         r = run(self.ledger, "real", f["id"], "pending", "--kind", "real-model", "--evidence", str(self.log))
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
