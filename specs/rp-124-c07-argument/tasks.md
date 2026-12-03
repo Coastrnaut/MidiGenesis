@@ -45,3 +45,12 @@ MVP = US1 (the node's argument). US2 adds the edges for the lead's merge.
 ## Phase 6: Convergence
 
 - [ ] T011 Lead: adversarial check of `docs/lab/paper/argument-nodes/C07.md` before merging it into `argument-map.md`: (a) Agrawal et al. in the counterargument is a reviewed C07 contrary entry from `counterarguments.md` (allowed by FR-004; SC-002 names only links), (b) Bailis et al. is marked unreviewed pending RP-062 T012, (c) 275 words is at the FR-003 maximum above the ~250 target; node state until then: written, awaiting the lead's adversarial check (missing/partial; owned by the lead)
+
+## Phase 7: Convergence
+
+- [X] T012 In the Counterargument field of `docs/lab/paper/argument-nodes/C07.md`, replace the Bailis clause with the I-confluence analogy ("whole-state checks can refuse changes whose merge keeps every invariant (Bailis et al., by analogy)") and add the Agrawal balance (optimistic control did best at low, interactive load), per review-round3-C07.json node_review issues 1-2 and proposed_counterargument_field (partial)
+- [X] T013 Scope the Warrant's music-editor sentence to "SeraEdit (R1-R4) and IteraSong (R4)" in `docs/lab/paper/argument-nodes/C07.md`, per review-round3-C07.json node_review issue 3 (contradicts)
+- [X] T014 Add the X4 limit that stale cases are whole older scores, so any check refuses them (whole-score granularity), to the Experiments field of `docs/lab/paper/argument-nodes/C07.md`, per review-round3-C07.json node_review issue 4 (missing)
+- [X] T015 Drop the Qualifiers sentence on C09 source sharing (Edges already states it) and keep the node <= 275 words with six fields, per review-round3-C07.json node_review issue 6 and FR-003 (partial)
+- [X] T016 Record in `specs/rp-124-c07-argument/contracts/node.md` the reading that reviewed contrary entries from `counterarguments.md` (e.g. Agrawal et al.) may be cited in the Counterargument field under FR-004, which SC-002's link-only wording does not override, per review-round3-C07.json node_review issue 2 (partial)
+- [ ] T017 Lead: adversarial check and merge of the revised node into `argument-map.md` (missing; owned by the lead)

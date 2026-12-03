@@ -47,3 +47,11 @@ MVP = US1 (count and derivative status). US2 is record hygiene.
 
 - [ ] T010 Lead: independent re-review of the dated C07-R4 note sentence (two distinct Gray 1981 contrary entries kept) in `docs/lab/paper/lit/C07.json`, then rerun `docs/lab/paper/tools/integrate.py`; feature state until then: implemented, awaiting re-review per FR-007 (missing; owned by the lead)
 - [ ] T011 Lead: review the claim-level edits made under the lead's Phase B instruction (rewritten `gaps` with round-2 direct counts R1 1, R2 1, R3 2, R4 2; `closest_work` SeraEdit entry now full text from the author R1 manuscript; new `wording_log` line) in `docs/lab/paper/lit/C07.json`; outside this feature's spec scope per FR-006 (unrequested; owned by the lead)
+
+## Phase 7: Convergence
+
+- [X] T012 Correct the SeraEdit `closest_work` entry in `docs/lab/paper/lit/C07.json`: Zenodo deposit rights are MIT (DataCite), CC BY 4.0 is the SoftwareX version of record, which is gold OA and returned 403 to automated retrieval (not "not reachable lawfully"), per review-round3-C07.json claim_level_review.closest_work (contradicts)
+- [X] T013 Rewrite the garbled first sentence of claim-level `gaps` and add that stale refusal is whole-score granularity in SeraEdit and X4, so refusals of stale but disjoint, mergeable proposals (Bailis et al., by analogy) are unmeasured, per review-round3-C07.json claim_level_review.gaps (partial)
+- [X] T014 Add to the C07-R4 Agrawal et al. 1987 contrary `bearing` the balance point that optimistic control did best at low, interactive load (Sec 7), with a `lead_fix` marker, per review-round3-C07.json contrary_reviews[1] (partial)
+- [X] T015 Append a `wording_log` line recording the round-3 fixes, including that the earlier closest_work edit misattributed CC BY 4.0 to the Zenodo deposit, per review-round3-C07.json claim_level_review.wording_log (missing)
+- [ ] T016 Lead: re-check the round-3 claim-level and C07-R4 fixes, then rerun `docs/lab/paper/tools/integrate.py` (missing; owned by the lead)

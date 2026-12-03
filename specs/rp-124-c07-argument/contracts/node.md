@@ -10,3 +10,8 @@ Complete when all hold:
 6. X4 is listed with its result and at least 3 limits.
 7. Edges name at least 3 claim IDs with a relation each.
 8. No other file edited.
+
+Reading recorded 2026-12-03 (round-3 review, review-round3-C07.json node_review issue 2): item 3 and SC-002 name
+links, but FR-004 also allows a `counterarguments.md` entry. Reviewed C07 contrary entries (here Agrawal et al. 1987,
+first checked independently in round 3) may therefore be cited in the Counterargument field; they are not counted as
+support anywhere else in the node.
