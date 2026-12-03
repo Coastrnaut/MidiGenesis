@@ -1,0 +1,69 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-3/build/windows-msvc
+      Start  973: test_fault_corruption
+ 1/32 Test  #973: test_fault_corruption .............................   Passed   68.30 sec
+      Start  972: test_fault_disk_access
+ 2/32 Test  #972: test_fault_disk_access ............................   Passed   13.53 sec
+      Start  897: core.workspace_history_integration_standalone
+      Start  953: core.workspace_backup_schedule_standalone
+      Start  637: governance.round4_accessibility_gate_negative
+      Start  636: governance.round4_accessibility_gate
+      Start  960: core.workspace_archive_import_standalone
+      Start  547: test_transcript_controls
+      Start  958: core.workspace_archive_standalone
+      Start  954: core.workspace_backup_standalone
+      Start  951: core.workspace_restore_standalone
+      Start   43: core.transcript_vault_standalone
+      Start 1048: core.llm_song_plan
+      Start 1050: core.refused_plan
+      Start  898: core.workspace_history_integration_planted_loss
+      Start 1049: core.ai_song_flow
+ 3/32 Test   #43: core.transcript_vault_standalone ..................   Passed    0.04 sec
+ 4/32 Test #1050: core.refused_plan .................................   Passed    0.03 sec
+ 5/32 Test #1048: core.llm_song_plan ................................   Passed    0.04 sec
+ 6/32 Test  #898: core.workspace_history_integration_planted_loss ...   Passed    0.03 sec
+ 7/32 Test  #951: core.workspace_restore_standalone .................   Passed    0.07 sec
+ 8/32 Test #1049: core.ai_song_flow .................................   Passed    0.02 sec
+ 9/32 Test  #636: governance.round4_accessibility_gate ..............   Passed    0.12 sec
+10/32 Test  #954: core.workspace_backup_standalone ..................   Passed    0.09 sec
+11/32 Test  #547: test_transcript_controls ..........................   Passed    0.15 sec
+12/32 Test  #637: governance.round4_accessibility_gate_negative .....   Passed    0.21 sec
+13/32 Test  #958: core.workspace_archive_standalone .................   Passed    0.23 sec
+14/32 Test  #960: core.workspace_archive_import_standalone ..........   Passed    0.44 sec
+15/32 Test  #953: core.workspace_backup_schedule_standalone .........   Passed    0.72 sec
+16/32 Test  #897: core.workspace_history_integration_standalone .....   Passed    5.69 sec
+      Start  386: test_ai_connection_e2e
+17/32 Test  #386: test_ai_connection_e2e ............................   Passed    2.84 sec
+      Start  404: test_composer_journey
+18/32 Test  #404: test_composer_journey .............................   Passed    4.57 sec
+      Start  389: test_ai_song_flow
+19/32 Test  #389: test_ai_song_flow .................................   Passed    1.55 sec
+      Start 1051: test_refused_plan_archive
+20/32 Test #1051: test_refused_plan_archive .........................   Passed    0.46 sec
+      Start  508: test_round4_accessibility_gate
+21/32 Test  #508: test_round4_accessibility_gate ....................   Passed    2.05 sec
+      Start  494: test_refused_plan_view
+22/32 Test  #494: test_refused_plan_view ............................   Passed    0.64 sec
+      Start  961: test_workspace_archive_import
+23/32 Test  #961: test_workspace_archive_import .....................   Passed    0.32 sec
+      Start  955: test_workspace_backup
+24/32 Test  #955: test_workspace_backup .............................   Passed    0.89 sec
+      Start  525: test_studio_backup
+25/32 Test  #525: test_studio_backup ................................   Passed    1.59 sec
+      Start  952: test_workspace_restore
+26/32 Test  #952: test_workspace_restore ............................   Passed    0.49 sec
+      Start  963: test_history_integration
+27/32 Test  #963: test_history_integration ..........................   Passed    0.90 sec
+      Start  338: test_real_validation_connect
+28/32 Test  #338: test_real_validation_connect ......................   Passed    1.01 sec
+      Start  316: test_fault_archive_portability
+29/32 Test  #316: test_fault_archive_portability ....................   Passed    0.39 sec
+      Start  962: test_history_portability
+30/32 Test  #962: test_history_portability ..........................   Passed    0.39 sec
+      Start  959: test_workspace_archive
+31/32 Test  #959: test_workspace_archive ............................   Passed    0.53 sec
+      Start  964: test_workspace_portable_transcripts
+32/32 Test  #964: test_workspace_portable_transcripts ...............   Passed    0.46 sec
+
+100% tests passed out of 32
+
+Total Test time (real) = 106.85 sec
