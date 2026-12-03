@@ -89,6 +89,7 @@ PlanProvenance provenanceFromJson(const Json& j) {
     p.draftHash = j["draftHash"].asString();
     p.briefHash = j["briefHash"].asString();
     p.fallbackReason = j["fallbackReason"].asString();
+    p.personRepaired = j["personRepaired"].asBool();
     return p;
 }
 
@@ -147,6 +148,7 @@ Json PlanProvenance::toJson() const {
     j["draftHash"] = Json(draftHash);
     j["briefHash"] = Json(briefHash);
     j["fallbackReason"] = Json(fallbackReason);
+    if (personRepaired) j["personRepaired"] = Json(true);  // MG-624: only when set, so earlier records hash the same
     return j;
 }
 
@@ -377,6 +379,7 @@ Result<PlanStep> SongSessionPlanner::receive(PlanAsk& ask, const ai::StructuredR
             out.status = LlmPlanStatus::Refused;
             out.reasons = std::move(check.reasons);
             out.mgl.clear();
+            out.refusedMgl = std::move(check.mgl);  // MG-624: the text the reasons point into (bounded by the reply limit)
         }
     }
     ask.finished = true;
@@ -405,6 +408,8 @@ Result<LlmPlanOutcome> SongSessionPlanner::storeResult(const std::string& attemp
     p["status"] = Json(llmPlanStatusName(out.status));
     p["reasons"] = reasonsToJson(out.reasons);
     p["provenance"] = out.provenance.toJson();
+    const bool keepRefused = out.status == LlmPlanStatus::Refused && !out.refusedMgl.empty();
+    if (keepRefused) p[kLocalOnlyDraftField] = Json(ws::contentHash(ws::BlobKind::Draft, out.refusedMgl));
     if (out.status == LlmPlanStatus::ProviderFailed) {
         Json f = Json::object();
         f["kind"] = Json(out.failureKind);
@@ -418,6 +423,8 @@ Result<LlmPlanOutcome> SongSessionPlanner::storeResult(const std::string& attemp
         if (auto put = w.writeBlobs().put(ws::BlobKind::Brief, out.mgl); !put.ok()) return put.error();
         if (auto put = w.writeBlobs().put(ws::BlobKind::Brief, draftBytes); !put.ok()) return put.error();
     }
+    if (keepRefused)
+        if (auto put = w.writeBlobs().put(ws::BlobKind::Draft, out.refusedMgl); !put.ok()) return put.error();
     if (auto s = w.appendEvent(ws::EventRecord{eid.value(), kLlmPlanResultEvent, song_->info().id.str(), p.dump(), now()}); !s.ok())
         return s.error();
     if (auto s = w.commit(); !s.ok()) return mapTxError(s.error());
@@ -481,6 +488,63 @@ Result<LlmPlanOutcome> SongSessionPlanner::planOffline(const PlanDraft& base, st
     return storeResult("", std::move(out));
 }
 
+Result<LlmPlanOutcome> SongSessionPlanner::repairRefused(std::string_view attemptId, std::string_view text, const PlanDraft& base,
+                                                        const TaskActor& actor) {
+    if (actor.kind != TaskActorKind::User) return fail("orch.llmplan.not_permitted", "only the person repairs a refused plan");
+    if (trimmed(text).empty() || text.size() > kMaxLlmPlanReplyBytes)
+        return fail("orch.llmplan.repair_text", "the repaired plan must hold MGL text of at most 64 KiB");
+    if (song_->readOnly()) return fail("ws.service.read_only", "the workspace is open read-only; nothing was stored");
+    auto found = attempt(attemptId);
+    if (!found.ok()) return found.error();
+    if (!found.value()) return fail("orch.llmplan.unknown", "no plan attempt '" + clip(attemptId, 64) + "' in this workspace");
+    const PlanAttemptView& view = *found.value();
+    if (view.status != LlmPlanStatus::Refused)
+        return fail("orch.llmplan.not_refused", "only a refused plan can be repaired (this one is " + std::string(llmPlanStatusName(view.status)) + ")");
+
+    // Checked locally with the same checks as a model reply; nothing is sent.
+    const std::string edit(text);
+    auto check = checkLlmPlanReply(edit, base);
+    LlmPlanOutcome out;
+    out.attempt = view.attempt;
+    out.provenance = view.provenance;
+    out.refusedMgl = edit;
+    std::string draftBytes;
+    if (check.ok) {
+        out.status = LlmPlanStatus::Proposed;
+        out.draft = std::move(check.draft);
+        out.mgl = std::move(check.mgl);
+        draftBytes = planDraftToJson(out.draft).dump();
+        out.provenance.personRepaired = true;
+        out.provenance.mglHash = ws::contentHash(ws::BlobKind::Brief, out.mgl);
+        out.provenance.draftHash = ws::contentHash(ws::BlobKind::Brief, draftBytes);
+    } else {
+        out.status = LlmPlanStatus::Refused;
+        out.reasons = std::move(check.reasons);
+    }
+    auto eid = ids_->next<ws::IdKind::Event>();
+    if (!eid.ok()) return eid.error();
+    Json p = Json::object();
+    p["schema"] = Json(kLlmPlanEventSchema);
+    p["attempt"] = Json(out.attempt);
+    p["actor"] = Json("user");
+    p["ok"] = Json(check.ok);
+    p["reasons"] = reasonsToJson(out.reasons);
+    p[kLocalOnlyDraftField] = Json(ws::contentHash(ws::BlobKind::Draft, edit));
+    if (check.ok) p["provenance"] = out.provenance.toJson();
+    auto tx = song_->store().write();
+    if (!tx.ok()) return mapTxError(tx.error());
+    auto& w = *tx.value();
+    if (auto put = w.writeBlobs().put(ws::BlobKind::Draft, edit); !put.ok()) return put.error();
+    if (check.ok) {
+        if (auto put = w.writeBlobs().put(ws::BlobKind::Brief, out.mgl); !put.ok()) return put.error();
+        if (auto put = w.writeBlobs().put(ws::BlobKind::Brief, draftBytes); !put.ok()) return put.error();
+    }
+    if (auto s = w.appendEvent(ws::EventRecord{eid.value(), kLlmPlanRepairEvent, song_->info().id.str(), p.dump(), now()}); !s.ok())
+        return s.error();
+    if (auto s = w.commit(); !s.ok()) return mapTxError(s.error());
+    return out;
+}
+
 Result<std::vector<PlanAttemptView>> SongSessionPlanner::history() {
     auto rd = song_->store().read();
     if (!rd.ok()) return rd.error();
@@ -505,6 +569,31 @@ Result<std::vector<PlanAttemptView>> SongSessionPlanner::history() {
         }
         PlanAttemptView& v = out[it->second];
         v.at = e.createdAt;
+        // MG-624: the kept text (refused reply or the person's latest edit), read back when this copy holds it.
+        const auto readKept = [&]() {
+            const std::string h = p[kLocalOnlyDraftField].asString();
+            if (h.empty()) return;
+            v.refusedMglHash = h;
+            auto t = r.blobs().get(h, ws::BlobKind::Draft);
+            v.refusedMgl = t.ok() ? t.value() : std::string();
+            v.refusedMglMissing = !t.ok();
+        };
+        const auto readPlan = [&]() {
+            if (!v.provenance.mglHash.empty()) {
+                auto m = r.blobs().get(v.provenance.mglHash, ws::BlobKind::Brief);
+                if (m.ok()) v.mgl = m.value();
+            }
+            if (!v.provenance.draftHash.empty()) {
+                auto b = r.blobs().get(v.provenance.draftHash, ws::BlobKind::Brief);
+                if (b.ok()) {
+                    auto dj = Json::parse(b.value());
+                    if (dj.ok()) {
+                        auto d = planDraftFromJson(dj.value());
+                        if (d.ok() && planDraftHash(d.value()) == v.provenance.draftHash) v.draft = std::move(d).take();
+                    }
+                }
+            }
+        };
         if (e.kind == kLlmPlanRequestEvent) {
             v.requests += 1;
             if (v.provenance.provider.empty()) {
@@ -522,19 +611,19 @@ Result<std::vector<PlanAttemptView>> SongSessionPlanner::history() {
             v.provenance = provenanceFromJson(p["provenance"]);
             v.failureKind = p["failure"]["kind"].asString();
             v.failureCode = p["failure"]["code"].asString();
-            if (!v.provenance.mglHash.empty()) {
-                auto m = r.blobs().get(v.provenance.mglHash, ws::BlobKind::Brief);
-                if (m.ok()) v.mgl = m.value();
-            }
-            if (!v.provenance.draftHash.empty()) {
-                auto b = r.blobs().get(v.provenance.draftHash, ws::BlobKind::Brief);
-                if (b.ok()) {
-                    auto dj = Json::parse(b.value());
-                    if (dj.ok()) {
-                        auto d = planDraftFromJson(dj.value());
-                        if (d.ok() && planDraftHash(d.value()) == v.provenance.draftHash) v.draft = std::move(d).take();
-                    }
-                }
+            readPlan();
+            readKept();
+        } else if (e.kind == kLlmPlanRepairEvent) {
+            // MG-624: the person's local repair of a refused attempt.
+            if (v.status != LlmPlanStatus::Refused) continue;
+            v.repairs += 1;
+            readKept();
+            v.reasons = reasonsFromJson(p["reasons"]);
+            if (p["ok"].asBool()) {
+                v.status = LlmPlanStatus::Proposed;
+                v.provenance = provenanceFromJson(p["provenance"]);
+                readPlan();
+                if (!v.draft) v.status = LlmPlanStatus::Refused;  // the plan blobs are not in this copy
             }
         } else if (e.kind == kLlmPlanAdoptedEvent) {
             v.adoptedPlan = p["plan"].asString();

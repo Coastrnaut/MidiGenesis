@@ -1,0 +1,19 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-3/build/windows-msvc-core
+    Start 487: core.workspace_backup_schedule_standalone
+    Start 488: core.workspace_backup_standalone
+    Start 490: core.workspace_archive_standalone
+    Start 491: core.workspace_archive_import_standalone
+    Start 551: core.llm_song_plan
+    Start 552: core.ai_song_flow
+    Start 553: core.refused_plan
+1/7 Test #551: core.llm_song_plan ..........................   Passed    0.09 sec
+2/7 Test #552: core.ai_song_flow ...........................   Passed    0.21 sec
+3/7 Test #553: core.refused_plan ...........................   Passed    0.20 sec
+4/7 Test #488: core.workspace_backup_standalone ............   Passed    0.34 sec
+5/7 Test #490: core.workspace_archive_standalone ...........   Passed    0.63 sec
+6/7 Test #491: core.workspace_archive_import_standalone ....   Passed    0.85 sec
+7/7 Test #487: core.workspace_backup_schedule_standalone ...   Passed    1.22 sec
+
+100% tests passed out of 7
+
+Total Test time (real) =   2.54 sec

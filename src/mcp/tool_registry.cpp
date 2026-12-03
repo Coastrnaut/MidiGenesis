@@ -263,6 +263,7 @@ void addBuiltin(ToolRegistry& r, ToolSpec spec) {
 ToolRegistry builtinRegistry() {
     ToolRegistry r;
     registerMglTools(r);
+    registerAuthoringTools(r);  // MG-626
     registerWorkspaceTools(r);
     registerInspectionTools(r);
     registerGeneratorTools(r);
