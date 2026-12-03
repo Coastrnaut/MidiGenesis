@@ -1,0 +1,551 @@
+{
+ "reviewer": "independent-review-round5-C05",
+ "date": "2026-12-03",
+ "scope": "Round-5 independent re-review of C05 (RP-054..RP-057, RP-122): every change in lit/C05.json and argument-nodes/C05.md since review-round4-C05 (f528775b), i.e. commit dc48a6bc: source_url restored on seven links and recorded on four more; Tao et al. moved from R2 contrary to links; Nguyen et al. moved from R2 links to a context_entry; Done Is Not Correct corrected; Repair or Resample moved from R4 contrary to links; ReAct and Cococo moved to R4 context_links; MAST finding rewritten; 19 contrary entries edited (round4_fixes); all four revised_text, notes and argument_notes; revised_claim, counterargument, gaps, wording_log; every redteam_response. Commit 1d809e76 (code alignment) does not touch C05; the code facts in the C05 text were checked against origin/main a3408665. The file name sorts after review-round4-C05, so its link verdicts override earlier ones per reason and work_key.",
+ "method": "Identity: DataCite for the four arXiv DOIs whose entries changed materially (2609.38257, 2611.10063, 2608.25920, 2503.13657): titles exact, author counts 10/3/6/13, years match. OpenAlex: one batched works call with the bearer key returned HTTP 429; not retried, no keyless call, so OpenAlex IDs stay unverified. sha256 recomputed for every docs/pdf copy named by a C05 link, contrary or context entry (49 entries with a hash): all match. First-page arXiv version read for ten links with arXiv sources (Toolformer v1, ReAct v3, CRITIC v4, Self-Debug v2, SWE-agent v3, SWE-bench v3, MAST v3, Tao v1, Done v1, Repair v2): the versioned source_urls match. Text extracted with pdftotext -raw/-layout; every locator below read by the reviewer. Code facts read with git show origin/main. integrate.py simulated (load_reviews, countable, prov_ok, per-reason dedupe) on the current C05.json with and without this file.",
+ "links": [
+  {
+   "reason": "C05-R2",
+   "work_key": "arxiv:2609.38257",
+   "reviewer": "independent-review-round5-C05",
+   "identity": "ok (DataCite 10.48550/arXiv.2609.38257: title exact, 10 authors (record lists 8 plus et al.), 2026; PDF first page arXiv:2609.38257v1 [cs.SE] 29 Sep 2026; OpenAlex W7215035846 not re-checked: the bearer-key call returned HTTP 429, no keyless call)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "music_domain": false,
+   "full_text": "yes: docs/pdf/2609.38257.pdf sha256 704d56ac... matches cache_sha256; Abstract, Sec 4 setup, Sec 5.1 and Table 1 with caption read (pdftotext -raw)",
+   "notes": "All Table 1 numbers exact: search-and-replace 23.3 overall / 48.5 single / 11.3 multi, SynErr 5.7; rewrite 11.4 / 27.9 / 3.5, SynErr 23.8; locate-then-infill 12.9 / 27.9 / 5.6; gold scaffold + old-visible infill 25.4 multi-span; 210 instances (105 x 2; 68 single-span, 142 multi-span). Indirect: masked diffusion code models, not autoregressive chat agents. One framing error: it is not a controlled comparison. Sec 4 says the autonomous recipes 'are not fully matched' and the Table 1 caption calls the rows operating points, not a causal interface ranking; the entailment says so itself, yet calls the work 'the only controlled interface comparison'. The revised_text, argument_note, RT2-03 and the wording_log repeat 'controlled' and must drop it. Unused support for the R2 mechanism: Sec 5.1 reports parse and apply rates of 89% and 75% for search-and-replace anchors, i.e. a quarter of bounded edits failed to apply (a visible failure, distinct from syntax errors); add to the finding. Pin source_url to the cached version (abs/2609.38257v1)."
+  },
+  {
+   "reason": "C05-R3",
+   "work_key": "arxiv:2611.10063",
+   "reviewer": "independent-review-round5-C05",
+   "identity": "ok (DataCite 10.48550/arXiv.2611.10063: title exact, 3 authors, 2026; PDF v1; OpenAlex W7225711960 not re-checked, 429). Record authors field wrong: 'Carson CONCEPTION Rodrigues' should be 'Carson Rodrigues' (PDF p1 and DataCite)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "music_domain": false,
+   "full_text": "yes: docs/pdf/2611.10063.pdf sha256 6088aba9... matches; Abstract, F1 (p6-7, including the ablation paragraph that continues after Fig 2), F2 and the tolerance table read",
+   "notes": "Round-4 corrections confirmed against the text: 153/156 claimed, 22/156 silent (14.1%), measure-then-claim 5/156 (3.2%, McNemar p<1e-4), claim precision 64.1% to 96.0%, success 64.1% to 77.6%; legacy-contract tool loop 14 vs 5 (Fisher p=0.056; haiku 6/1, sonnet 4/0, deepseek 4/2, qwen 0/2), precision 67.6% vs 96.0% (p<1e-9); the authors call the silent-failure difference alone marginal, qwen reversed, sonnet and qwen legacy arms run three months later, sonnet through a different gateway. Entailment, counterevidence and limitations now carry these limits, so round 4's 'partly' is lifted and the link counts. Optional addition: the legacy-contract arm's success was 64.1% (equal to single-shot) against 77.6% (p=0.013), so feedback without the claim rule did not raise success either. Direct: tools plus a validation rule on completion claims, tested in LLM agents; CAD, not music. Pin source_url to abs/2611.10063v1."
+  },
+  {
+   "reason": "C05-R4",
+   "work_key": "arxiv:2608.25920",
+   "reviewer": "independent-review-round5-C05",
+   "identity": "ok (DataCite 10.48550/arXiv.2608.25920: title exact, 6 authors, 2026; cached PDF is v2; OpenAlex W7204456034 not re-checked, 429)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "music_domain": false,
+   "full_text": "yes: docs/pdf/2608.25920.pdf sha256 40419265... matches; Abstract, Sec 4.3 annotation, Sec 5.4 RQ3 and Table 4, Appendix B.3-B.4 and Table 6 read",
+   "notes": "Rewritten finding exact: 536 failures (AG2 171, CrewAI 184, Magentic-One 181); three calibrated annotators with software-engineering backgrounds; exact node agreement 73.88% (all three) and 95.90% (at least two); Fleiss kappa 0.62 primary category (0.622, CI 0.545-0.692) and 0.81 node type; a fourth annotator adjudicated; category set changed from the union in 113/536 (21.08%); Suspicious-Node 20.15% (one attempt) vs Unguided Full Rerun 6.90% (three attempts), Random-Node 3.73%, Last-Node 1.31%; reruns reproduced 67.97%. The move to links (T023) is right. Add one limitation: the adjudicated final tuple was supported by none of the three initial annotations in 100 of 536 cases (18.66%, App. B.3), which bears on 'agreement is not accuracy'. Suspicious-Node localization is automatic (rules plus an LLM judge), so the repair gain supports trace-anchored repair, not human attribution. Pin source_url to abs/2608.25920v2."
+  },
+  {
+   "reason": "C05-R4",
+   "work_key": "arxiv:2503.13657",
+   "reviewer": "independent-review-round5-C05",
+   "identity": "ok (DataCite 10.48550/arXiv.2503.13657: title exact, 13 authors, 2025; PDF v3)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "music_domain": false,
+   "full_text": "yes: docs/pdf/arxiv-2503.13657.pdf sha256 1b9e317a... matches; source_url https://arxiv.org/pdf/2503.13657v3 matches the first-page id; Sec 3.2-3.4 and Table 2 read",
+   "notes": "Rewritten finding exact: three expert annotators, five randomly selected traces per round, three rounds, about 10 hours resolving disagreements, average kappa 0.88 in the final rounds; one additional human round on OpenManus and Magentic-One (MMLU, GAIA) with kappa 0.79, annotator and trace counts not stated; o1 few-shot kappa 0.77, zero-shot 0.58 (Table 2). 'Three of the authors' removed. Counts again with source_url restored."
+  },
+  {
+   "reason": "C05-R2",
+   "work_key": "arxiv:2405.15793",
+   "reviewer": "independent-review-round5-C05",
+   "identity": "ok (arXiv 2405.15793; PDF v3 matches source_url https://arxiv.org/pdf/2405.15793v3)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "music_domain": false,
+   "full_text": "yes: arxiv-2405.15793.pdf sha256 d171e069... matches; Table 3 re-read (No edit 10.3, w/o linting 15.0, with 18.0; iterative 12.0, no search 15.7, summarized 18.0; full file 12.7; full history 15.0)",
+   "notes": "Round-4 additions applied correctly (summarized search 18.0 vs 15.7; SWE-Bench+ audit of this Lite run, both arms). source_url restored, so it counts again."
+  },
+  {
+   "reason": "C05-R3",
+   "work_key": "arxiv:2405.15793",
+   "reviewer": "independent-review-round5-C05",
+   "identity": "ok (arXiv 2405.15793 v3)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "music_domain": false,
+   "full_text": "yes: same PDF and hash; Table 3 Editor rows",
+   "notes": "Counterevidence now names SWE-Bench+ (26 of 54 passes of the linting arm leaked, incorrect or incomplete; the no-linting arm was not audited). source_url restored; counts."
+  },
+  {
+   "reason": "C05-R2",
+   "work_key": "arxiv:2310.06770",
+   "reviewer": "independent-review-round5-C05",
+   "identity": "ok (arXiv 2310.06770 v3; source_url matches the first-page id)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "music_domain": false,
+   "full_text": "yes: arxiv-2310.06770.pdf sha256 f7e8e1df... matches",
+   "notes": "Direct (round 4, RT2-09); limitations state the representativeness dispute. source_url restored; counts."
+  }
+ ],
+ "contrary_reviews": [
+  {
+   "reason": "C05-R1",
+   "work_key": "doi:10.52202/079017-1053",
+   "directness": "direct",
+   "accurate": "partly",
+   "comment": "ClashEval sha256 31754304... matches. Finding numbers exact (Table 2 'Context' row under 'Prior Correct': GPT-3.5 0.626, GPT-4o 0.608, Claude Opus 0.313; Sec 4.1 Claude Opus context bias 15.7%). But the bearing, RT1-02 and the R1 argument_note put 'GPT-4o 0.61' beside 'Claude Opus 0.16': two different metrics. On the same Table 2 statistic the range is 0.31 (Claude Opus) to 0.63 (GPT-3.5); 15.7% is Claude Opus's overall context bias (Sec 4.1)."
+  },
+  {
+   "reason": "C05-R1",
+   "work_key": "arxiv:2410.19385",
+   "directness": "direct",
+   "accurate": "yes",
+   "comment": "Barkley sha256 e4287af7... matches; Table 2 (Control 60.37, DDGA 67.47) and Table 4 (GSM8K control 83.47 vs ReAct 60.23; wrong 165.33 vs 397.67; TriviaQA control 67.72 vs agents 60.21-60.57) exact; stance mixed and the model-managed vs harness-injected distinction are right."
+  },
+  {
+   "reason": "C05-R1",
+   "work_key": "arxiv:2302.00093",
+   "directness": "indirect",
+   "accurate": "partly",
+   "comment": "GSM-IC sha256 face6325... matches. Macro 'no more than 18%' (Sec 1 item 1), 'fewer than 30%' (Sec 4) and LTM+SC 45.0 macro exact. 'micro accuracy stayed 54-93%' omits zero-shot CoT (29.0-31.6 micro, Table 3); write '29-93% (54-93% without zero-shot CoT)'. (The 54-93 figure came from the round-4 review.)"
+  },
+  {
+   "reason": "C05-R1",
+   "work_key": "arxiv:2210.03629",
+   "directness": "indirect",
+   "accurate": "yes",
+   "comment": "ReAct Table 1: ReAct 27.4 / 60.9, CoT 29.4 / 56.3, CoT-SC 33.4, ReAct->CoT-SC 35.1 exact."
+  },
+  {
+   "reason": "C05-R1",
+   "work_key": "arxiv:2609.23665",
+   "directness": "indirect",
+   "accurate": "yes",
+   "comment": "MusicRLVR: wrong worker_correction removed; 0.750 / 0.890 (= hybrid) and the meter check 400/400 stated, as round 4 required."
+  },
+  {
+   "reason": "C05-R1",
+   "work_key": "doi:10.1109/icassp55912.2026.11463289",
+   "directness": "indirect",
+   "accurate": "partly",
+   "comment": "ABC-Eval sha256 4d11980b... matches; Table 3 Error Detection 6.29-27.22, segment 28.49-44.73, overall 40.17-55.02 exact. 'Basic syntax tasks exceeded 90% for five of seven models (one at 65.00)': two were below 90 (65.00 and 82.17)."
+  },
+  {
+   "reason": "C05-R1",
+   "work_key": "arxiv:2407.21531",
+   "directness": "indirect",
+   "accurate": "yes",
+   "comment": "GPT-4 rows 58.2/25.6, 68.4/36.7, 69.9/34.9 exact; ChatMusician attribution stated."
+  },
+  {
+   "reason": "C05-R1",
+   "work_key": "arxiv:2405.15793",
+   "directness": "direct",
+   "accurate": "yes",
+   "comment": "Table 3 search/context rows exact; summarized search 18.0 added. Contrary entries are not counted, so the missing source_url here has no effect."
+  },
+  {
+   "reason": "C05-R2",
+   "work_key": "arxiv:2410.06992",
+   "directness": "direct",
+   "accurate": "yes",
+   "comment": "Lite audit of SWE-agent's default run and the both-arms point now stated."
+  },
+  {
+   "reason": "C05-R2",
+   "work_key": "arxiv:2605.12270",
+   "directness": "direct",
+   "accurate": "yes",
+   "comment": "Sec III 'relies on standard bash commands' confirmed; 243 failures; correction applied."
+  },
+  {
+   "reason": "C05-R2",
+   "work_key": "doi:10.1109/ase63991.2025.00137",
+   "directness": "indirect",
+   "accurate": "yes",
+   "comment": "Fragment-class statement in the Abstract confirmed; indirect correct."
+  },
+  {
+   "reason": "C05-R2",
+   "work_key": "doi:10.18653/v1/2024.emnlp-industry.91",
+   "directness": "indirect",
+   "accurate": "yes",
+   "comment": "Nguyen et al. 2026 correctly moved to a context_entry (constrained decoding, not bounded edits); never counted."
+  },
+  {
+   "reason": "C05-R3",
+   "work_key": "arxiv:2306.09896",
+   "directness": "direct",
+   "accurate": "yes",
+   "comment": "Framing fixed (both arms use tests; the bottleneck is the authors' hypothesis; StruSpec RQ2 counterpoint)."
+  },
+  {
+   "reason": "C05-R3",
+   "work_key": "arxiv:2410.06992",
+   "directness": "direct",
+   "accurate": "yes",
+   "comment": "Lite audit covers the linting arm; stated."
+  },
+  {
+   "reason": "C05-R3",
+   "work_key": "arxiv:2605.12270",
+   "directness": "indirect",
+   "accurate": "yes",
+   "comment": "Evaluation harness, not an in-loop validator; indirect correct."
+  },
+  {
+   "reason": "C05-R3",
+   "work_key": "arxiv:2609.23665",
+   "directness": "indirect",
+   "accurate": "yes",
+   "comment": "Explicit-rule checks exact, key check an estimate; supports the R3 narrowing."
+  },
+  {
+   "reason": "C05-R4",
+   "work_key": "arxiv:2509.03312",
+   "directness": "direct",
+   "accurate": "yes",
+   "comment": "AgenTracer raw Table 1 re-read: step 17.24/18.97 (Claude-Sonnet-4), 13.29/6.90 (DeepSeek-R1), 8.62/13.79 (Qwen3-Coder), 3.44/3.44 (GPT-4.1), 1.72/3.45 (Qwen3-8B); AgenTracer 20.68; automated best 40.65/38.83; agent-level with G 37.93-56.90 handcrafted and 37.30-66.67 automated. Exact."
+  },
+  {
+   "reason": "C05-R4",
+   "work_key": "doi:10.5281/zenodo.23072657",
+   "directness": "indirect",
+   "accurate": "yes",
+   "comment": "Bearing narrowed to the 13.5% empty labels; confound stated."
+  },
+  {
+   "reason": "C05-R4",
+   "work_key": "doi:10.1145/3731120.3744592",
+   "directness": "direct",
+   "accurate": "yes",
+   "comment": "Entailment label made consistent with 'direct'."
+  }
+ ],
+ "reasons": [
+  {
+   "id": "C05-R1",
+   "countable_links": 3,
+   "direct_links": 1,
+   "comment": "ReAct (indirect), CRITIC (direct), Toolformer (indirect; counts again with source_url v1). CSyMR stays partial (round 3). Passes 'why?' for fact grounding. Fix: ClashEval metric mix in the argument_note."
+  },
+  {
+   "id": "C05-R2",
+   "countable_links": 4,
+   "direct_links": 2,
+   "comment": "SWE-agent (direct), SWE-bench (direct), Diff-XYZ (indirect), Tao et al. (indirect, counted from this review). Passes 'because' with the visible-failure mechanism (SWE-bench apply step, Diff-XYZ apply rates, Tao 75% anchor apply rate once added). Fix: drop 'controlled' for Tao."
+  },
+  {
+   "id": "C05-R3",
+   "countable_links": 5,
+   "direct_links": 4,
+   "comment": "SWE-agent linter, Self-Debug, StruSpec and Done Is Not Correct (direct; Done counted from this review) and Kamoi (indirect). The Live Programming link stays partial (round 3). StruSpec remains the only music-domain counted link in C05."
+  },
+  {
+   "id": "C05-R4",
+   "countable_links": 4,
+   "direct_links": 4,
+   "comment": "MAST, Who&When, AI Chains, Repair or Resample (all direct). AGDebugger stays in links, unreviewed and uncounted (described as mixed); 5 entries, within RP-057 FR-006."
+  }
+ ],
+ "matrix_check": "claim-evidence-matrix.csv (regenerated after dc48a6bc) matches the simulation without this file: R1 3/1, R2 3/2, R3 4/3, R4 4/4. With this file: R1 3/1, R2 4/2 (Tao indirect), R3 5/4 (Done Is Not Correct direct), R4 4/4. Regenerate after merging this file.",
+ "argument_notes": [
+  {
+   "reason": "C05-R1",
+   "verdict": "follows; one numeric error",
+   "comment": "Four sentences (FR-006 met); uses counted links only (ReAct, CRITIC, Toolformer). Barkley's two results, MusicRLVR meter and key, and ABC-Eval rule-checkability are stated as round 4 asked. Error: 'GPT-4o 0.61, Claude Opus 0.16' mixes ClashEval's Table 2 statistic with Claude Opus's overall context bias (Sec 4.1); the same-metric range is 0.31-0.63."
+  },
+  {
+   "reason": "C05-R2",
+   "verdict": "follows; one mislabel",
+   "comment": "Four sentences; counted links described correctly; Tao added; Jiang's plain-bash point and the SWE-Bench+ both-arms point stated. 'Tao et al. (awaiting re-review) is the one controlled interface comparison' is wrong twice: the review now exists, and the paper says its recipes are not matched (operating points, not a causal ranking)."
+  },
+  {
+   "reason": "C05-R3",
+   "verdict": "follows",
+   "comment": "Four sentences; counted links only; StruSpec RQ2 answers Olausson; both error directions conceded; Jiang labelled as the evaluation harness. Only stale qualifier: 'correction pending re-review' for Done Is Not Correct."
+  },
+  {
+   "reason": "C05-R4",
+   "verdict": "follows",
+   "comment": "Four sentences; counted links only; Repair or Resample cited for human node agreement with 'agreement is not accuracy'; AgenTracer agent-level numbers added; AGDebugger described as mixed and uncounted. Optional: the 18.66% of adjudicated tuples that matched no initial annotation."
+  }
+ ],
+ "redteam_response_review": {
+  "files": "lit/redteam-C05.json is the only red-team file for C05 (no redteam-C05-*.json). 47 responses (RTC-01..03, RT1-01..12, RT2-01..11, RT3-01..10, RT4-01..11) map to every audit item, evidence item, base_rate_comment, verdict/proposed_wording and must_answer; each carries answer_type (a/b/c/d).",
+  "fixed_since_round4": "All six round-4 'wrong or restating' responses are fixed (RT1-04, RT3-04 MusicRLVR; RT4-11 human attribution; RT2-10, RT3-09, RT4-09 counts restated with source_url). The 16 'partly answered' items now carry real answers (RTC-01..03, RT1-01, RT1-02, RT1-05, RT2-01, RT2-02, RT2-03, RT2-09, RT3-01, RT3-03, RT3-06, RT4-01, RT4-06, RT4-07).",
+  "unanswered": [],
+  "badly_answered": [
+   {
+    "id": "RT2-03",
+    "why": "Calls Tao et al. 'the only controlled interface comparison in the record'; the paper's own Sec 4 and Table 1 caption say the recipes are not matched and the rows are operating points. The substance (bounded beat whole-file in every column) is right."
+   },
+   {
+    "id": "RT1-02",
+    "why": "'Claude Opus 15.7%' is the overall context bias (Sec 4.1), not the Table 2 statistic quoted for GPT-4o and GPT-3.5 (Claude Opus 0.313 there)."
+   }
+  ],
+  "stale": [
+   {
+    "id": "RT2-10",
+    "why": "'plus Tao awaiting re-review' -> 4 counted (Tao indirect, review-round5-C05)."
+   },
+   {
+    "id": "RT3-06",
+    "why": "'not yet counted ... awaits confirmation' -> counted (review-round5-C05)."
+   },
+   {
+    "id": "RT3-09",
+    "why": "'plus Done Is Not Correct corrected and awaiting re-review' -> 5 counted, 4 direct."
+   }
+  ]
+ },
+ "because_tests": {
+  "verdict": "All four reasons pass 'why?' and 'because' against the revised claim, whose main clause now includes coarse trace classification (R4).",
+  "R1": "Passes (fact grounding).",
+  "R2": "Passes as an enabling mechanism: bounded edits fail visibly when malformed (SWE-bench apply step; Diff-XYZ apply rates; Tao 75% anchor apply rate once added); task-resolution gains are reported as dated observations.",
+  "R3": "Passes for explicit rules (StruSpec music programs; Done Is Not Correct now counted).",
+  "R4": "Passes: the main clause says traces let people classify failures coarsely; MAST and Repair or Resample measure that."
+ },
+ "code_alignment": [
+  {
+   "statement": "X4 commits whole scores / an edit replaces the whole score (node warrant; R2 argument_note; experiments.md deviation 7)",
+   "verdict": "true at origin/main a3408665",
+   "evidence": "src/workspace/commands.cpp:82-86 (changeFrom: a 'score' parameter replaces proposed.score whole); command 'change.commit' registered at commands.cpp:154"
+  },
+  {
+   "statement": "stale and locked refusals exit 7; invalid content exit 4 (ws.command.*) or 5 (ws.envelope.*) (experiments.md X4 table; node 'exit codes 5 and 7')",
+   "verdict": "true",
+   "evidence": "src/cli_ws/ws_cli.h:18-21 (kExitParse 4, kExitValidation 5, kExitRefused 7); src/cli_ws/ws_cli.cpp:1343-1359 (exitCodeFor: ws.service.stale/locked -> kExitRefused; ws.command.* -> kExitParse; ws.envelope.* -> kExitValidation); ws_cli.cpp:1338 maps the command error to the exit code"
+  },
+  {
+   "statement": "locks are a flag inside the submitted score (experiments.md X4)",
+   "verdict": "true",
+   "evidence": "src/workspace/commands.cpp:86 proposed.locks = orch::lockSummaryOf(proposed.score)"
+  },
+  {
+   "statement": "commit 1d809e76 code-alignment edits",
+   "verdict": "not applicable",
+   "evidence": "git show --stat 1d809e76 lists no C05 file"
+  }
+ ],
+ "no_direct_search_review": [
+  {
+   "reason": "all",
+   "verdict": "not applicable",
+   "comment": "No C05 reason carries no_direct_search; unchanged since round 4."
+  }
+ ],
+ "node_review": {
+  "file": "docs/lab/paper/argument-nodes/C05.md",
+  "word_count": "272 body words (heading and Check line excluded, as in rounds 3-4): within the 275 limit, above RP-122 FR-006's 'about 250'; about 270 after the proposals below",
+  "follows_from_counted_links": "yes for the works it names (all counted with this file); but the R2 warrant omits Tao et al. and the R3 warrant omits Done Is Not Correct, both now counted",
+  "experiments_match": "yes: X4 80/80 per class, invalid 24/80 counting only exit codes 5 and 7, no AI actor, one principal (experiments.md 152-180); RQ05 blocked (line 20); P1a Claude 31 and 36 role tool calls, Qwen 0 (lines 183-186). 'diagnosis tool misled on 2 of 4 songs' comes from mcp-trial.md line 57 (misleading on pop and rock, good on jazz, empty on lofi), not experiments.md; accurate.",
+  "counterargument": "Honest: conceded for the musical endpoint, partial answer from counted StruSpec and contrary ABC-Eval, limit stated.",
+  "issues": [
+   "Qualifiers: counts must read 3/1, 4/2, 5/4, 4/4, and 'Tao et al. and Done Is Not Correct (pending re-review)' must go (RP-122 FR-010 no longer applies to them).",
+   "Warrant: add Tao et al. to R2 and Done Is Not Correct to R3.",
+   "Check line: name review-round5-C05."
+  ],
+  "edges": "C07 and C13 dependencies and pillar P3 justified (unchanged)."
+ },
+ "claim_wording": {
+  "claim": "C05",
+  "verdict": "revised_claim follows from counted links; node final wording 49 words (FR-011 <= 60); one optional precision",
+  "comment": "'the code-repair advantage of bounded edits rests on a benchmark with leakage and weak tests' now omits the counted diffusion-LM comparison; optional: 'rests mainly on SWE-bench, which has leakage and weak tests, and one diffusion-model comparison with unmatched recipes'."
+ },
+ "wording_log_review": "Round-4 requests met: the provenance-regression entry and the MusicRLVR correction entry exist. The RP-055 entry records 'Tao et al. controlled comparison added'; add an entry when the 'controlled' correction is applied.",
+ "fixes_needed": [
+  {
+   "n": 1,
+   "severity": "must (accuracy of wording)",
+   "path": "reasons[C05-R2].revised_text; reasons[C05-R2].argument_note; reasons[C05-R2].links[arxiv:2609.38257].entailment; reasons[C05-R2].redteam_response.responses[RT2-03].response",
+   "issue": "Tao et al. called 'controlled'; the paper says the recipes are not matched and the rows are operating points (Sec 4; Table 1 caption)."
+  },
+  {
+   "n": 2,
+   "severity": "must (number)",
+   "path": "reasons[C05-R1].argument_note; reasons[C05-R1].contrary[doi:10.52202/079017-1053].bearing; reasons[C05-R1].redteam_response.responses[RT1-02].response",
+   "issue": "ClashEval 'Claude Opus 0.16' (overall context bias, Sec 4.1) set beside GPT-4o 0.61 (Table 2 statistic); the same-metric Claude Opus value is 0.313."
+  },
+  {
+   "n": 3,
+   "severity": "must (stale status)",
+   "path": "argument-nodes/C05.md Qualifiers, Warrant, Check; gaps; reasons[C05-R2].argument_note; reasons[C05-R3].note; reasons[C05-R3].argument_note; links[arxiv:2609.38257].review_status; links[arxiv:2611.10063].review_status and verdict_round3; responses RT2-10, RT3-06, RT3-09",
+   "issue": "'pending/awaiting re-review' for Tao and Done Is Not Correct; both are counted by this review. Counts 3/1, 4/2, 5/4, 4/4."
+  },
+  {
+   "n": 4,
+   "severity": "must (metadata)",
+   "path": "reasons[C05-R3].links[arxiv:2611.10063].authors",
+   "issue": "'Carson CONCEPTION Rodrigues' -> 'Carson Rodrigues'."
+  },
+  {
+   "n": 5,
+   "severity": "should",
+   "path": "reasons[C05-R2].links[arxiv:2609.38257].finding",
+   "issue": "Add search-and-replace parse 89% / apply 75% (Sec 5.1): bounded edits that fail, fail visibly; this is the R2 mechanism."
+  },
+  {
+   "n": 6,
+   "severity": "should",
+   "path": "reasons[C05-R1].contrary[doi:10.1109/icassp55912.2026.11463289].finding; reasons[C05-R1].contrary[arxiv:2302.00093].finding",
+   "issue": "ABC-Eval: two models below 90 (65.00, 82.17); GSM-IC micro range 29-93% including zero-shot CoT."
+  },
+  {
+   "n": 7,
+   "severity": "optional",
+   "path": "links[arxiv:2608.25920].limitations; links[arxiv:2611.10063].finding; source_url of arxiv:2609.38257, arxiv:2611.10063, arxiv:2608.25920",
+   "issue": "Add the 18.66% adjudicated tuples that matched no initial annotation; the legacy arm's success 64.1% vs 77.6%; pin abs URLs to the cached versions v1, v1, v2."
+  },
+  {
+   "n": 8,
+   "severity": "optional",
+   "path": "revised_claim",
+   "issue": "Bounded-edit advantage now also rests on the Tao comparison (see claim_wording)."
+  }
+ ],
+ "wording_proposals": [
+  {
+   "path": "reasons[C05-R2].revised_text",
+   "replace": "in two 2023-24 SWE-bench studies and one controlled interface comparison they resolved more tasks",
+   "with": "in two 2023-24 SWE-bench studies and one interface comparison with unmatched fine-tuning recipes they resolved more tasks"
+  },
+  {
+   "path": "reasons[C05-R2].argument_note",
+   "replace": "and Tao et al. (awaiting re-review) is the one controlled interface comparison, search-and-replace 23.3% vs whole-file rewrite 11.4% for diffusion code models.",
+   "with": "and Tao et al. (preprint, indirect) is the one head-to-head interface comparison, with fine-tuning recipes that differ: search-and-replace 23.3% vs whole-file rewrite 11.4% for diffusion code models, and a quarter of its predicted search anchors failed to apply (apply rate 75%) instead of corrupting the file."
+  },
+  {
+   "path": "reasons[C05-R2].links[arxiv:2609.38257].entailment",
+   "replace": "the only controlled interface comparison in the record;",
+   "with": "the only head-to-head interface comparison in the record;"
+  },
+  {
+   "path": "reasons[C05-R2].links[arxiv:2609.38257].finding",
+   "append": " Search-and-replace anchors parsed in 89% and applied in 75% of cases (Sec 5.1), failures distinct from Python syntax errors."
+  },
+  {
+   "path": "reasons[C05-R2].redteam_response.responses[RT2-03].response",
+   "replace": "the only controlled interface comparison in the record",
+   "with": "the only head-to-head interface comparison in the record (recipes not matched; the authors call the rows operating points)"
+  },
+  {
+   "path": "reasons[C05-R1].argument_note",
+   "replace": "(GPT-4o 0.61, Claude Opus 0.16; ClashEval)",
+   "with": "(0.31 for Claude Opus to 0.63 for GPT-3.5; ClashEval)"
+  },
+  {
+   "path": "reasons[C05-R1].contrary[doi:10.52202/079017-1053].bearing",
+   "replace": "(GPT-4o 0.61; Claude Opus 0.16)",
+   "with": "(Table 2: GPT-3.5 0.63, GPT-4o 0.61, Claude Opus 0.31)"
+  },
+  {
+   "path": "reasons[C05-R1].redteam_response.responses[RT1-02].response",
+   "replace": "Claude Opus 15.7% (Sec 4.1)",
+   "with": "Claude Opus 0.313 on the same Table 2 statistic (15.7% overall context bias, Sec 4.1)"
+  },
+  {
+   "path": "reasons[C05-R3].argument_note",
+   "replace": "Done Is Not Correct (CAD preprint, correction pending re-review:",
+   "with": "Done Is Not Correct (CAD preprint:"
+  },
+  {
+   "path": "reasons[C05-R3].note",
+   "replace": "Done Is Not Correct corrected (ablation limits stated), awaiting re-review;",
+   "with": "Done Is Not Correct corrected (ablation limits stated) and counted by review-round5-C05;"
+  },
+  {
+   "path": "gaps",
+   "replace": "(closest: Done Is Not Correct, CAD preprint, correction pending re-review; the claim rule's own effect marginal)",
+   "with": "(closest: Done Is Not Correct, CAD preprint, counted under C05-R3; the claim rule's own silent-failure effect marginal, p=0.056)"
+  },
+  {
+   "path": "gaps",
+   "replace": "plus one diffusion-LM interface comparison (Tao et al., pending re-review)",
+   "with": "plus one diffusion-LM interface comparison with unmatched recipes (Tao et al., preprint, counted indirect)"
+  },
+  {
+   "path": "argument-nodes/C05.md Warrant",
+   "replace": "(R2: SWE-agent, SWE-bench, Diff-XYZ)",
+   "with": "(R2: SWE-agent, SWE-bench, Diff-XYZ, Tao et al.)"
+  },
+  {
+   "path": "argument-nodes/C05.md Warrant",
+   "replace": "(R3: SWE-agent linter, Self-Debug, Kamoi et al., StruSpec)",
+   "with": "(R3: SWE-agent linter, Self-Debug, Kamoi et al., StruSpec, Done Is Not Correct)"
+  },
+  {
+   "path": "argument-nodes/C05.md Qualifiers",
+   "replace": "counted/direct links 3/1, 3/2, 4/3, 4/4; one in a music programming language (StruSpec), none on scores or MIDI. Tao et al. and Done Is Not Correct (pending re-review).",
+   "with": "counted/direct links 3/1, 4/2, 5/4, 4/4; one in a music programming language (StruSpec), none on scores or MIDI."
+  },
+  {
+   "path": "argument-nodes/C05.md Check",
+   "replace": "round-4 review applied (review-round4-C05); pending lead re-review of Tao et al. and the Done Is Not Correct correction.",
+   "with": "round-5 review applied (review-round5-C05)."
+  },
+  {
+   "path": "reasons[C05-R3].links[arxiv:2611.10063].authors",
+   "replace": "Carson CONCEPTION Rodrigues",
+   "with": "Carson Rodrigues"
+  },
+  {
+   "path": "reasons[C05-R1].contrary[doi:10.1109/icassp55912.2026.11463289].finding",
+   "replace": "(one at 65.00)",
+   "with": "(the other two at 65.00 and 82.17)"
+  },
+  {
+   "path": "reasons[C05-R1].contrary[arxiv:2302.00093].finding",
+   "replace": "while micro accuracy (per variant) stayed 54-93% (Table 3)",
+   "with": "while micro accuracy (per variant) stayed 29-93% (54-93% without zero-shot CoT; Table 3)"
+  },
+  {
+   "path": "reasons[C05-R4].links[arxiv:2608.25920].limitations",
+   "append": " The adjudicated final annotation matched none of the three initial annotations in 100 of 536 cases (18.66%, App. B.3)."
+  },
+  {
+   "path": "responses RT2-10, RT3-06, RT3-09",
+   "replace": "'awaiting re-review' / 'not yet counted' phrases",
+   "with": "R2: 4 counted (SWE-agent, SWE-bench direct; Diff-XYZ, Tao indirect); R3: 5 counted (SWE-agent, Self-Debug, StruSpec, Done Is Not Correct direct; Kamoi indirect), per review-round5-C05"
+  },
+  {
+   "path": "links[arxiv:2609.38257].review_status; links[arxiv:2611.10063].review_status",
+   "replace": "awaiting re-review ...",
+   "with": "reviewed (review-round5-C05: supports, indirect / direct; counted)"
+  }
+ ],
+ "redteam_needed": "no: no reason was replaced or materially reworded without a red team since RP-142; the round-4 rewordings answer RP-142 findings, and the fixes above correct numbers and status only.",
+ "closure_verdict": "C05 can close once fixes 1-4 are applied (wording and status corrections; no count depends on them) and the matrix is regenerated with this file: R1 3/1, R2 4/2, R3 5/4, R4 4/4, every reason at or above 2 counted links. Fixes 5-6 should go in the same commit; 7-8 are optional. No further re-review is needed if the edits stay within the proposed text; no new red team is needed.",
+ "claims": [
+  {
+   "id": "C05",
+   "comment": "Round 5: round-4 fixes verified (source_url on the seven regressed links, versions match the cached PDFs; all 49 hashes match). Tao et al. (R2, indirect) and Done Is Not Correct (R3, direct) now count; Repair or Resample (R4, direct) and MAST confirmed. Counts with this file: R1 3/1, R2 4/2, R3 5/4, R4 4/4. Remaining fixes: Tao is not a controlled comparison (recipes unmatched); ClashEval metric mix (Claude Opus 0.313, not 0.16); stale 'pending re-review' in node, gaps, notes and three red-team responses; Done Is Not Correct author name. Code facts (whole-score commit, exit codes, locks in the score) verified at origin/main. Closable after fixes 1-4; no new red team."
+  }
+ ],
+ "access_note": "OpenAlex: one batched call with the bearer key returned HTTP 429; not retried, no keyless call. DataCite (4 arXiv DOIs) used instead with a generic User-Agent and no personal data. All texts from the existing docs/pdf cache; no downloads.",
+ "totals": {
+  "links_reviewed": 7,
+  "supports": 7,
+  "newly_counted": [
+   "C05-R2 arxiv:2609.38257 (indirect)",
+   "C05-R3 arxiv:2611.10063 (direct)"
+  ],
+  "contrary_entries_reviewed": 19,
+  "contrary_accurate": 16,
+  "contrary_partly": 3,
+  "redteam_responses_checked": 47,
+  "redteam_badly_answered": 2,
+  "redteam_stale": 3,
+  "code_facts_checked": 4
+ }
+}
