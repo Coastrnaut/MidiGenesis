@@ -1,0 +1,40 @@
+# Tasks: Argument node C03 (RP-120)
+
+**Input**: Design documents from `specs/rp-120-c03-argument/`
+**Prerequisites**: plan.md, spec.md, research.md, data-model.md, contracts/node.md, quickstart.md; RP-046..RP-049 implemented
+**Tests**: none requested; validation by quickstart.md.
+
+## Phase 1: Setup
+
+- [ ] T001 Confirm RP-046..RP-049 tasks T010/T011/T011/T015 are done and `docs/lab/paper/lit/C03.json` parses
+- [ ] T002 Create directory `docs/lab/paper/argument-nodes/` if absent
+
+## Phase 2: Foundational
+
+- [ ] T003 Collect inputs into scratchpad notes `sk-c03/node-inputs.md`: final links and argument notes of C03-R1..R4 (marking revision 3 ones unreviewed), the C03 entry of `docs/lab/paper/counterarguments.md`, sections X1 and X3 of `docs/lab/paper/experiments.md`, pillar P1 and dependency bullets of `docs/lab/paper/argument-map.md`
+
+## Phase 3: User Story 1 - Six-field node (P1)
+
+**Goal**: complete node file. **Independent test**: quickstart steps 1-3.
+
+- [ ] T004 [US1] Write `docs/lab/paper/argument-nodes/C03.md` heading `## C03` with **Final wording** (narrowed: no better-music or measured-complementarity claim)
+- [ ] T005 [US1] Add **Warrant** (how R1-R4 jointly entail the claim, citing only C03 links) and **Qualifiers** (affect/tension-only parameter evidence, review-level and small comparisons for R3, non-music seed evidence for R4, quality below professional composers)
+- [ ] T006 [US1] Add **Counterargument** (counterarguments.md C03 plus Yeh et al. if merged) with **Response** labelled concession (quality) and rebuttal (scope: control and checkability)
+- [ ] T007 [US1] Add **Experiments**: X1 (72/72 and 60/60 byte-identical; one machine, fixed build) and X3 (density rho 0.88-0.89 in 6 of 6; energy weak and thresholded), each with direction for | against | limit
+
+## Phase 4: User Story 2 - Edges (P2)
+
+- [ ] T008 [US2] Add **Edges** in `docs/lab/paper/argument-nodes/C03.md`: C01, C02, C17 (pillar P1), C15/C16/C18 (P1 -> P2), C20 (depends-on for reproducibility), C13 (qualifies); each with relation and a short justification; note any correction to argument-map.md's provisional dependencies
+
+## Phase 5: Polish
+
+- [ ] T009 Run quickstart.md steps 1-4 (word count <= 275, six fields, citations traceable, no edits to argument-map.md, counterarguments.md, manuscript.md)
+- [ ] T010 Record outcome for the Phase B report; node status "drafted", awaiting the lead's adversarial check
+
+## Dependencies
+
+RP-046..RP-049 → T001-T003 → T004-T007 → T008 → T009-T010.
+
+## Implementation strategy
+
+Single pass after the evidence features; MVP = US1 (six fields), US2 adds the edges.
