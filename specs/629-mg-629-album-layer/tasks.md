@@ -49,8 +49,8 @@ saved as `.autonomy/evidence/MG-629/red-phase.log`.
 ## Phase 7: Polish
 
 - [X] T015 [P] Document the album commands in docs/guides/workspace-cli.md
-- [ ] T016 Release build + `ctest -R "^(core\.album|workspace\.album_cli|workspace\.ws_cli.*|core\.workspace_service_standalone)$"`, core-only Release build + `core.album`; logs in .autonomy/evidence/MG-629/
-- [ ] T017 Evidence README in .autonomy/evidence/MG-629/README.md (source revision, commands, pass counts, limitations)
+- [X] T016 Release build + `ctest -R "^(core\.album|workspace\.album_cli|workspace\.ws_cli.*|core\.workspace_service_standalone)$"`, core-only Release build + `core.album`; logs in .autonomy/evidence/MG-629/
+- [X] T017 Evidence README in .autonomy/evidence/MG-629/README.md (source revision, commands, pass counts, limitations)
 
 ## Dependencies
 
@@ -68,3 +68,7 @@ MVP = US1 (durable album). Then US2+US3 (sequencing and check share readings), t
 ## Optional real validation (not required, not run here)
 
 - Owner listening of the exported fixture order against a shuffled order (production-strategy 4.4); human-only.
+
+## Phase 8: Convergence
+
+- [X] T018 Record in .autonomy/evidence/MG-629/README.md that the export clean-up after a mid-write failure (temporary sibling folder removed) is implemented but not fault-injected per Spec Edge Cases (partial)
