@@ -88,3 +88,11 @@
   R4: 6 links, 5 independent lines, 2 direct.
 - source_url added to the three R4 merges (Loughran and O'Neill galley PDF sha256 matches the cache); answer_type
   codes on every R4 item.
+
+## Review round 5 (review-round5-C16.json, 2026-12-03)
+
+- Review round 5 confirmed the R4 count: 6 links in 5 independent lines, 2 direct (Yang-Lerch; Nelias tempo half). It also confirmed the code facts at 6e97dd06 (song.cpp:105, ai.cpp:345-347, genre_specialist.cpp:55-70 and 495-510) and the profile count of 52/24/28.
+- T033: the Nelias directness_note now cites the umbrella definition in specs/rp-001-evidence-round2/spec.md (the study tests the mechanism on symbolic music or on LLM-driven music generation). The former "music-claim rule" wording, which would have made JukeDrummer direct, is gone from C16.json.
+- T034: the argument_note and the must_answer response now say "theory, method, composer-writing or single-study sources" (S059 is Reich's collected writings).
+- T035: the revision-3 Gouyon 54/698 contrary entry (ismir:2004-151) now carries source_url https://archives.ismir.net/ismir2004/paper/000151.pdf, cache_sha256 a5f76452... (the same as the parent link) and access full_text.
+- Counts unchanged: R4 6/2.

@@ -104,3 +104,23 @@ counts Makris et al. 2022 as a supporting symbolic link.
   system-vs-data gap (scratch composer 1.37 vs train 1.57, Table 2 read); source_url added to both merges and to the
   PopMAG and JukeDrummer links (counting fields kept).
 - redteam_responses: must_answer, directness_disputes, verdict and MMT corrected; answer_type codes on every item.
+
+## Review round 5 (review-round5-C16.json, 2026-12-03)
+
+- revised_text replaced by the reviewer's wording_proposals.r2_revised_text ('metrics that move with how the parts are
+  generated'; 'by more than their noise' dropped because JukeDrummer reports no spread).
+- argument_note: the reviewer's sentence (PopMAG about 20 times its spread; JukeDrummer no spread; Makris 2022 by a
+  small margin; MuseGAN TD moved 1-10%; a gap on one metric says nothing about another); MMT MMM vs MMT within
+  overlapping intervals; the red-team item doi:10.2307/843786 point stated (alignment is not a universal target), its
+  answer_type recoded c.
+- MuseGAN bearing: composer and hybrid models differ from data; jamming sits at the training value; authors read smaller
+  TD as better.
+- PopMAG entailment 'representation, under identical chord conditioning'; PopMAG and JukeDrummer directness notes cite
+  the umbrella definition (specs/rp-001-evidence-round2/spec.md).
+- JukeDrummer Sec 7 contrary entry: source_url, cache_sha256 and access added from the parent link.
+- BandCondiNet (arXiv 2407.10462v2; OpenAlex W4415445931; ESWA 2025, doi 10.1016/j.eswa.2025.130059): full text read
+  and cached (docs/pdf/arxiv-2407.10462.pdf, sha256 383528ab...). Table 6: w/o CTT lowers CA 0.4946 -> 0.4844 (32-bar)
+  and 0.4024 -> 0.3855 (64-bar); authors call the drop significant (one-tailed t-test). Table 4: CA below FIGARO on
+  32-bar. Added as a C16-R2 link (verdict_proposed supports, direct, revision 3, awaiting re-review); not counted until
+  a review records it. It is a harmonic, reference-relative metric, so the onset-alignment gap stays open.
+- Three round-4 search-log lines rewritten to the schema fields; two new lines and one screening row added.

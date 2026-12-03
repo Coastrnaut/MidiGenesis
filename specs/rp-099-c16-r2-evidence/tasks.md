@@ -72,3 +72,14 @@ T013 → T014 → T015 → T016. MVP: US1.
 - [X] T033 Correct the MMT contrary bearing (groove order matches listeners; only pitch metrics disagree; mainly bears on R4), add its published DOI 10.1109/icassp49357.2023.10094628, add the MuseGAN system-vs-data gap (scratch composer 1.37 vs train 1.57), and add source_url to both R2 merges, per review-round4-C16 contrary_reviews and provenance_review (partial)
 - [X] T034 Write 'no study found' instead of 'no study measures' in R2 revised_text with a wording_log entry, per review-round4-C16 no_direct_search_review (partial)
 - [X] T035 Record the round-4 changes in specs/rp-099-c16-r2-evidence/research.md, per FR trace requirement (missing)
+
+## Phase 12: Convergence
+- [X] T036 Replace C16-R2 revised_text with review-round5 wording_proposals.r2_revised_text (metrics that move with how the parts are generated; no 'by more than their noise') with a wording_log entry, per review-round5-C16 why_because_review (contradicts)
+- [X] T037 Rewrite the R2 argument_note with wording_proposals.r2_argument_note_sentence (no cross-metric gap comparison; spread only for PopMAG and Makris 2022; Makris 2022 by a small margin), MMT 'order matched listeners, with MMM and MMT within overlapping intervals', and the accepted doi:10.2307/843786 point (cross-part metrical conflict can be idiomatic, so alignment is not a universal target), per review-round5-C16 argument_notes C16-R2 (contradicts)
+- [X] T038 Recode the doi:10.2307/843786 redteam_response item to answer_type c and point it to the argument_note statement, per review-round5-C16 redteam_response_check (contradicts)
+- [X] T039 Correct the MuseGAN contrary bearing to 'composer and hybrid models differ from the training value by more than the shuffle gap (jamming 1.56 sits at it)' and note the authors read smaller TD as better, per review-round5-C16 contrary_reviews (partial)
+- [X] T040 Reword the PopMAG entailment to 'representation, under identical chord conditioning' and make its directness_note cite the umbrella definition in specs/rp-001-evidence-round2/spec.md, keeping counting fields, per review-round5-C16 links C16-R2 (partial)
+- [X] T041 Add source_url, cache_sha256 and access to the revision-3 JukeDrummer Sec 7 contrary entry, per review-round5-C16 provenance_review (partial)
+- [X] T042 Screen BandCondiNet (arXiv 2407.10462) with full text: verify identity, cache the PDF in docs/pdf, read Tables 4 and 6 and Sec 5.1.2, record a screening row and search-log line, and add it as an R2 link awaiting re-review if it supports (or contrary), per review-round5-C16 missed_contrary and lead message (missing)
+- [X] T043 Rewrite the three round-4 search-log lines to the schema fields (date, source, query, filters, returned, examined, notes), per review-round5-C16 provenance_review (partial)
+- [X] T044 Record the round-5 changes in specs/rp-099-c16-r2-evidence/research.md, per FR trace requirement (missing)
