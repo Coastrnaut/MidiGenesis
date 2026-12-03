@@ -1,7 +1,7 @@
 {
  "claim": "C16",
  "claim_text": "Explicit rhythmic and expressive parameters can improve control of measurable performance attributes.",
- "revised_claim": "Explicit meter-aware rhythm representations and velocity/timing parameters make timing, density and dynamics attributes controllable and measurable, and conditioning parts on shared rhythmic or harmonic context gives measurable cross-part relations (chord agreement, beat alignment); targets for these attributes must be style-relative, human-referenced ranges, not maxima. Listening-test results reported in the cited works concern those works' own systems and listeners; they do not show perceived quality for MidiGenesis output.",
+ "revised_claim": "Explicit meter-aware rhythm representations and velocity/timing parameters make timing, density and dynamics attributes controllable and measurable, and, in learned generators, conditioning a part on shared context gives measurable cross-part relations (beat alignment, shown only for audio against a reference drum track; chord agreement, a harmonic relation outside this claim's rhythm scope); no symbolic evidence was found for rhythmic alignment between parts or for rule-based role rhythms; targets for these attributes must be style-relative, human-referenced ranges, not maxima. Listening-test results reported in the cited works concern those works' own systems and listeners; they do not show perceived quality for MidiGenesis output.",
  "reasons": [
   {
    "id": "C16-R1",
@@ -81,7 +81,7 @@
   {
    "id": "C16-R2",
    "text": "Because role rhythms coordinate tracks.",
-   "revised_text": "Because conditioning one part on other parts or on shared rhythmic/harmonic context yields measurable cross-part relations (chord agreement with a shared progression, beat alignment with the accompaniment, cross-track beat synchronisation).",
+   "revised_text": "Because, in learned generators, conditioning one part on other parts or on shared context yields measurable cross-part relations (chord agreement with a shared progression in a symbolic system; beat alignment with the accompaniment in an audio system); no symbolic evidence for rhythmic alignment between parts was found.",
    "status": "narrowed",
    "links": [
     {
@@ -347,5 +347,8 @@
    "how_it_compares": "Conditions drums on metre and accompaniment; MidiGenesis uses rule-based role rhythms."
   }
  ],
- "gaps": "Cross-part rhythmic coordination evidence comes from learned models, mostly audio (JukeDrummer, SyncTrack); no symbolic study of rule-based role rhythms. Genre-dependence evidence is mostly audio (ballroom, one corpus). Groove perception (Madison; Witek et al. 2014) not used because it concerns listener ratings."
+ "gaps": "Cross-part rhythmic coordination evidence comes from learned models, mostly audio (JukeDrummer, SyncTrack); no symbolic study of rule-based role rhythms. Genre-dependence evidence is mostly audio (ballroom, one corpus). Groove perception (Madison; Witek et al. 2014) not used because it concerns listener ratings.",
+ "wording_log": [
+  "2026-12-03 lead: applied wording corrections from review-rereview-C15-C16-C18-C19.json"
+ ]
 }

@@ -1,0 +1,259 @@
+{
+ "reviewer": "independent-rereview-d",
+ "date": "2026-12-03",
+ "scope": "Re-review of C15, C16, C18, C19: every link with revision 2 plus every supporting link not countable after the first review (15 links; C19 had none in scope). All 15 cached PDFs' sha256 recomputed and match the recorded values. Identities via Crossref (8 DOIs), DataCite (3 Zenodo DOIs) and the arXiv API (6 IDs). Text re-extracted with pdftotext (worker .txt files not reused); Genchel et al. pp. 5-6 also rendered as images to read Fig. 4. Named review-rereview-*.json so tools/integrate.py (sorted glob, later files override per reason+work_key) applies it after review-C15-C16-C18-C19.json.",
+ "links": [
+  {
+   "reason": "C15-R1",
+   "work_key": "arxiv:2010.07518",
+   "identity": "ok (arXiv API: v1, Dai, Zhang, Dannenberg, 2020; comment names CSMC-MuMe 2020, Stockholm)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "full_text": "yes: cached PDF sha256 recomputed and matches the recorded value; text re-extracted with pdftotext and the locator read",
+   "notes": "Sec 5 (arXiv pp. 6-7) re-read: one-tailed t-tests on chord frequency by position, all P < .0001; V-I transition probabilities 0.89, 0.84 and 0.94 vs 0.47 elsewhere (both earlier errors are fixed). Fig. 7 gives melody scale degrees conditioned on the I chord by position, described without a test, and the worker now says so. Countable as indirect: it shows melody pitch measured relative to a chord label is structured and measurable, not that chord context controls generation. One Chinese-pop corpus; workshop paper."
+  },
+  {
+   "reason": "C15-R1",
+   "work_key": "doi:10.1109/access.2021.3065831",
+   "identity": "ok (Crossref: IEEE Access 9:42071-42080, 2021; five authors match; publisher PDF read)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: cached PDF sha256 recomputed and matches the recorded value; text re-extracted with pdftotext and the locator read",
+   "notes": "Sec V-A-2 'Chord tone ratio' and Table 2, p. 42076: share of melody notes in the chord at their onset, 2,950 generated 8-bar melodies per model on the EWLD test progressions: test data 71.42%, CMT 72.53%, baselines 50.43% and 68.82%, EC2-VAE 63.19%. Direct support for 'chord context defines measurable pitch relations'. No test; the authors treat closeness to the data value as the target, which the worker records. Data for this table is EWLD, not the K-pop set."
+  },
+  {
+   "reason": "C15-R1",
+   "work_key": "arxiv:1907.05208",
+   "identity": "ok (arXiv API: v1, Genchel, Pati, Lerch, 2019; comment names MUME 2019, Charlotte)",
+   "locator_checked": "yes",
+   "finding_accurate": "no: 'MGEval favoured chord (and next-chord) conditioning for pitch-based features' is not what Fig. 4 shows",
+   "verdict": "partial",
+   "directness": "indirect",
+   "full_text": "yes: cached PDF sha256 recomputed and matches the recorded value; text re-extracted with pdftotext and the locator read",
+   "notes": "Sec 5.2, Fig. 4, Table 4 (pp. 5-6, rendered and read). Fig. 4 pitch-based aggregated scores: FolkDB chord 0.27, inter 0.24, next chord 0.16; BebopDB inter 0.32, chord 0.23, next chord 0.14. Next-chord conditioning is among the lowest on pitch features in both datasets, and inter beats chord in BebopDB. The t-test sentence is accurate (chord and next chord significant in both; inter only in BebopDB), but the paper does not say what quantity was tested. Table 4: for pitch range, no conditioning has the lowest KL in both datasets (0.019, 0.027) vs chord (0.046, 0.047). MGEval features are distribution matches to training data, not chord-relative relations, so even a corrected finding shows only that chord inputs change pitch statistics, not that chord context defines measurable pitch relations. Not counted."
+  },
+  {
+   "reason": "C15-R2",
+   "work_key": "doi:10.1109/tmm.2022.3161851",
+   "identity": "ok (Crossref: IEEE TMM 25:3495-3508, 2023; arXiv 2111.04093 read)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: cached PDF sha256 recomputed and matches the recorded value; text re-extracted with pdftotext and the locator read",
+   "notes": "Table II re-read: melody inconsistency .13 (Theme Transformer) vs .33 (prompt baseline), .46 (seq2seq), .09 (original); theme inconsistency 0.27 vs 1.01 and uncontrollability 0.24 vs 1.10, seq2seq only; the table note says theme metrics are not computed for the prompt baseline. The revised finding now states exactly this, so the earlier objection is resolved. Caveats: 29 test songs, large standard deviations (.13 +/- .24, .33 +/- .38), no significance test; Sec VIII-C: random variation, no development. Supports measurable recurrence, not development."
+  },
+  {
+   "reason": "C15-R3",
+   "work_key": "arxiv:2008.01307",
+   "identity": "ok (DataCite 10.5281/zenodo.4245389: Wu and Yang, 2020, ISMIR community; arXiv v-current read)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: cached PDF sha256 recomputed and matches the recorded value; text re-extracted with pdftotext and the locator read",
+   "notes": "Table 2 re-read: SI15 Model A 0.11/0.14, Model B 0.10/0.12/0.11, real 0.35; SI38 gains with structure events (0.18-0.22 to 0.25-0.27). Re-scoped finding is accurate and the structure-token result is now recorded as counterevidence, matching the narrowed reason. Caveats: structureness is computed on audio rendered from the generations (fitness scape plot, frames sampled from audio); jazz lead sheets; one model family, so 'generators tend to lack' rests on this plus the corpus statistics of Dai and the MeloForm observation."
+  },
+  {
+   "reason": "C15-R4",
+   "work_key": "doi:10.1525/mp.2021.38.5.473",
+   "identity": "ok (Crossref: Music Perception 38(5):473-498, 2021; five authors match; accepted manuscript read)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: cached PDF sha256 recomputed and matches the recorded value; text re-extracted with pdftotext and the locator read",
+   "notes": "Exp. 1 results: average interval F(1,1392)=37.75, crossing proportion F(1,1392)=5.00, p=.026 (more crossing, less segregation); Exp. 3: pitch difference F(1,2790)=26.93, crossing F(1,2714)=28.54; Appendix C defines both from MusicXML via music21. Direct for 'separation and crossing are score-computable and perceived segregation depends on them'. Caveats: orchestral recordings, not generated MIDI; general discussion says interval and crossing are of lesser importance than onset synchrony and timbre; it says nothing about range bounds reducing collisions (the reason correctly disclaims this)."
+  },
+  {
+   "reason": "C15-R4",
+   "work_key": "doi:10.30535/mto.28.3.6",
+   "identity": "ok (Crossref: Music Theory Online 28(3), 2022; McAdams, Goodchild, Soden)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "full_text": "yes: cached PDF sha256 recomputed and matches the recorded value; text re-extracted with pdftotext and the locator read",
+   "notes": "Para [5.4] read: parts that cross in pitch tend to merge because listeners group by pitch proximity, unless timbres differ sufficiently (citing Gregory 1994; Tougas and Bregman 1985); Koechlin is quoted that a same-timbre accompaniment needs a registral gap. Locator fix: the Koechlin translation is note 18; note 19 summarises Fischer et al. 2021. Conceptual synthesis, no new data; same lab as Fischer et al. and partly built on it, so Fischer and this paper are one line of evidence for the perceptual half of C15-R4."
+  },
+  {
+   "reason": "C16-R2",
+   "work_key": "doi:10.1145/3394171.3413721",
+   "identity": "ok (Crossref: ACM MM 2020 pp. 1198-1206, Crossref title truncated to 'PopMAG'; arXiv 2008.07703 v1 read, 'Accepted by ACM-MM 2020')",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "full_text": "yes: cached PDF sha256 recomputed and matches the recorded value; text re-extracted with pdftotext and the locator read",
+   "notes": "Sec 4.4.2 defines Chord Accuracy as agreement of each generated track's chord with the conditioning chord per bar; Table 5 rows 1-3 (same model, only the multi-track representation varied): MuMIDI 0.647, REMI with track tokens 0.552, MIDI-like 0.181; Table 3 piano-to-others PopMAG 0.45 vs MuseGAN 0.37 (no chord input there). Symbolic and controlled for representation, so it shows a measurable cross-part harmonic relation that depends on how parts share context. It is a harmonic, not rhythmic, relation, which sits awkwardly under C16 (rhythmic and expressive parameters); its DIOI distance is per-track to ground truth, not cross-part."
+  },
+  {
+   "reason": "C16-R2",
+   "work_key": "arxiv:2210.06007",
+   "identity": "ok (arXiv API: v2, Wu, Chiu, Yang, 2022; comment 'Accepted at ISMIR 2022')",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "full_text": "yes: cached PDF sha256 recomputed and matches the recorded value; text re-extracted with pdftotext and the locator read",
+   "notes": "Sec 6 and Table 1 read: beat/downbeat F1 .340 (seq2seq + low-level beat), .212 (mid), .132 (high), .110 (no beat); decoder .339 vs .114. Controlled ablation, so conditioning on the input's beat information measurably raises rhythmic alignment. Strict limits: audio domain throughout; the F1 compares generated drums with the human drum track of the same song, which the authors call a proxy for alignment with the drumless input, so it is not a direct cross-part measurement; the authors note there is no single correct drum part, which lowers F1. It does not entail any symbolic relation; it supports the reason as worded (domain-neutral) only indirectly, and the claim must say beat-alignment evidence is audio-only."
+  },
+  {
+   "reason": "C16-R2",
+   "work_key": "arxiv:2603.01101",
+   "identity": "ok (arXiv API: v1, seven authors match, comment 'Accepted by ICLR 2026'; PDF header 'Published as a conference paper at ICLR 2026')",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "partial",
+   "directness": "indirect",
+   "full_text": "yes: cached PDF sha256 recomputed and matches the recorded value; text re-extracted with pdftotext and the locator read",
+   "notes": "Sec 4 defines CBS/CBD from per-track audio beat tracking; Table 5: CBS 0.5206 vs 0.3861 (MSG-LD) and 0.4694 (MSDM), real 0.5740. Numbers accurate. But the comparison is between different systems, and the ablation (Table 6) reports FAD only, so the effect of sharing rhythmic context on CBS is not isolated: it shows cross-track synchronisation is measurable, not that conditioning on shared context yields it. Audio domain (Slakh2100 rendered audio), no symbolic relation. Also the subjective-validation sentence in Sec 5 reads that higher CBS got lower synchronisation ratings, which is likely a typo but means the metric's perceptual validity is unclear from the text. Not counted."
+  },
+  {
+   "reason": "C16-R3",
+   "work_key": "doi:10.1007/s00521-018-3758-9",
+   "identity": "ok (Crossref: Neural Computing and Applications 32(4):955-967, online 2018-11-14; arXiv 1808.03715v1 read, now labelled as such)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "full_text": "yes: cached PDF sha256 recomputed and matches the recorded value; text re-extracted with pdftotext and the locator read",
+   "notes": "Sec 5.1.2 (arXiv p. 16): 8 ms step justified by about 10 ms timing JND and tempo JND; 32 velocity steps 'sufficient' for piano, not JND-based. Sec 6.2 Table 1 is on p. 18 (locator says pp. 15-16; minor page fix): no-velocity variant has lowest log-loss but is an easier task. The corrected finding is accurate. Design rationale for explicit velocity and fine timing, not a measured test that the encoding captures variation, hence indirect."
+  },
+  {
+   "reason": "C16-R4",
+   "work_key": "ismir:2004-151",
+   "identity": "ok (DataCite 10.5281/zenodo.1416635: Gouyon and Dixon, 2004)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "full_text": "yes: cached PDF sha256 recomputed and matches the recorded value; text re-extracted with pdftotext and the locator read",
+   "notes": "Dispute settled in the worker's favour: the abstract of this paper states about 70% accuracy, 8 ballroom classes, 698 instances, baseline 15.9% (Sec 1 repeats 15.9% when citing [3]). The earlier review note was wrong. Sec 4/5: 67.6% overall; 76.5% without Slow Waltz; 82.1% with manual tempo. Table 1 gives class tempo ranges taken from common musical knowledge; Sec 5 notes 54 of 698 excerpts lie outside their class range and the authors call the assumption arguable. Supports style-specific tempo ranges indirectly (audio, dance styles). Not independent of ismir:2004-165 (same corpus, overlapping authors): counts as a distinct work but the two are one line of evidence."
+  },
+  {
+   "reason": "C18-R2",
+   "work_key": "doi:10.1007/978-3-031-34732-0_24",
+   "identity": "ok (Crossref: LNCS, Culture and Computing (HCII 2023), pp. 309-325, sole author Meredith; arXiv 2201.11085v2 read). Venue now correct",
+   "locator_checked": "yes",
+   "finding_accurate": "yes, with a wording fix: 0.61 is the translation-only class (F2T), not encoding without transformations",
+   "verdict": "supports",
+   "directness": "indirect",
+   "full_text": "yes: cached PDF sha256 recomputed and matches the recorded value; text re-extracted with pdftotext and the locator read",
+   "notes": "Sec 5, Table 1: SR 0.61 (F2T), 0.61 (F2TR), 0.69 (F2STR) on 360 Dutch folk melodies, 1-NN leave-one-out, single run, no test. The author says the richer classes did not improve compression, possibly because complex transformations are rare in these melodies, so the SR gain cannot be confidently attributed to inversion/retrograde/augmentation. Even F2T (transposition) links tune-family variants, which fits the narrowed reason ('detected computationally, with nontrivial error'). Tune families are orally transmitted variants, not designed links between distinct tracks. Same corpus as ismir:2015-janssen."
+  },
+  {
+   "reason": "C18-R2",
+   "work_key": "ismir:2015-janssen",
+   "identity": "ok (DataCite 10.5281/zenodo.1418357: Janssen, van Kranenburg, Volk, 2015)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: cached PDF sha256 recomputed and matches the recorded value; text re-extracted with pdftotext and the locator read",
+   "notes": "Sec 2, Table 2, Sec 5 Table 3 read: occurrence agreement kappa 0.51 (phrase-similarity kappa 0.73), between-annotator F1 0.754-0.776; LA F1 0.73 / AUC 0.790, SIAM F1 0.73 / AUC 0.787; always-yes baseline F1 0.68 (precision 0.52). Accurate. The authors read the same numbers as near human level; the worker's 'modestly above a trivial baseline in F1' is also fair (AUC is the better contrast). Folk variants within tune families, same MTC-ANN corpus as Meredith but a different group and method."
+  },
+  {
+   "reason": "C18-R3",
+   "work_key": "doi:10.1371/journal.pone.0316963",
+   "identity": "ok (Crossref: PLOS One 20(7):e0316963, 2025; four authors match)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "full_text": "yes: cached PDF sha256 recomputed and matches the recorded value; text re-extracted with pdftotext and the locator read",
+   "notes": "Sec 3.1-3.2 and 4.3 re-read: position non-random (PR p < .001 at all positions); ANOVA position effect size .018 (symbol lost in extraction, an eta-type ANOVA effect size), quadratic vs linear R^2 .018 vs .009; tempo inverted U, valence/arousal/loudness U; overall and tempo dissimilarity not different from random; key dissimilarity significant only for P4/P5 (p < .05). Both earlier errors are fixed. Supports position regularities and 'pairwise contrast norms are weak'; it is evidence against transition regularities, so the 'transition regularities' half of C18-R3 rests on Bittner (playlists). Human sequencing behaviour on 5-track jazz/classical sets, not listener outcomes."
+  }
+ ],
+ "reasons": [
+  {
+   "id": "C15-R1",
+   "countable_links": 3,
+   "comment": "Yeh et al. (prior), Dai (now accurate, indirect), Choi et al. (direct). Genchel et al. not counted: Fig. 4 finding misread and MGEval is not a chord-relative measure."
+  },
+  {
+   "id": "C15-R2",
+   "countable_links": 3,
+   "comment": "MeloForm and SIARCT-CFP (prior) plus Theme Transformer (comparison now stated correctly). All measure recurrence, none development."
+  },
+  {
+   "id": "C15-R3",
+   "countable_links": 3,
+   "comment": "Dai, MeloForm (prior), Jazz Transformer (re-scoped to 'generators lack repetition'). 'Unconstrained generators tend to lack' rests on one generator family plus MeloForm's repetition observation."
+  },
+  {
+   "id": "C15-R4",
+   "countable_links": 3,
+   "comment": "DeepBach (prior), Fischer et al., McAdams et al. Compound reason: the enforceability half has only DeepBach; the perceptual half has two works from one lab (one line of evidence). No collision evidence, as the reason states."
+  },
+  {
+   "id": "C16-R2",
+   "countable_links": 2,
+   "comment": "PopMAG (symbolic, harmonic agreement) and JukeDrummer (audio, rhythmic alignment by proxy). SyncTrack not counted (between-system comparison, effect of shared context not isolated). One study per relation type; no symbolic study of rhythmic cross-part alignment and none of rule-based role rhythms."
+  },
+  {
+   "id": "C16-R3",
+   "countable_links": 3,
+   "comment": "Gillick, Cancino-Chacon (prior) and Oore (JND sentence fixed). Oore page locator for Table 1 is p. 18."
+  },
+  {
+   "id": "C16-R4",
+   "countable_links": 3,
+   "comment": "Gouyon and Dixon (15.9% baseline confirmed in its abstract), Dixon et al. 2004, Yang and Lerch. Integrator counts 3 distinct works; independent lines of evidence are 2 (ballroom pair; Yang and Lerch)."
+  },
+  {
+   "id": "C18-R2",
+   "countable_links": 3,
+   "comment": "Krause et al. (prior), Meredith (venue fixed, indirect), Janssen et al. (direct). Meredith and Janssen share the MTC-ANN folk corpus; all evidence is tune-family variants or opera leitmotifs."
+  },
+  {
+   "id": "C18-R3",
+   "countable_links": 3,
+   "comment": "Neto 2024 JNMR, Bittner (prior), Neto 2025 PLOS One (corrected). The two Neto studies are one group and disagree on the tempo arc, which the reason now says."
+  }
+ ],
+ "claims": [
+  {
+   "id": "C15",
+   "comment": "Re-review: revised claim wording is honest, with every reason at 3 countable works. 'Controllable' rests on learned models (Choi, Theme Transformer, MeloForm), not on rule-based plans like MidiGenesis; keep 'controllable and checkable', not 'improve'. In C15-R4, add that the perceptual support is orchestral and from one lab. The circularity objection still stands: the plan enforces the measures it reports."
+  },
+  {
+   "id": "C16",
+   "comment": "Re-review: still slightly overstated. 'Conditioning parts on shared rhythmic or harmonic context gives measurable cross-part relations (chord agreement, beat alignment)' has two countable works, both learned models, one per relation. Beat-alignment evidence is audio-only and measured against the reference drum track as a proxy. Add 'in learned generators; beat-alignment evidence is from audio-domain generation'. Chord agreement is a harmonic relation, outside the claim's rhythm and expression scope: either say so or keep the parenthesis to beat alignment. C16-R4: say two independent lines (ballroom pair, Yang and Lerch)."
+  },
+  {
+   "id": "C18",
+   "comment": "Re-review: wording honest. C18-R2's phrase 'recognised compositional link' overreaches for the folk evidence (Meredith, Janssen): tune-family variants come from oral transmission, not compositional design; say 'recognised musical link (tune-family variants, leitmotifs)'. C18-R3 'transition regularities' rests on Bittner's playlists only; Neto 2025 found consecutive-track dissimilarity no different from random."
+  }
+ ],
+ "missed_contrary": [
+  {
+   "claim": "C15",
+   "claim_reason": "C15-R1",
+   "work_key": "arxiv:1907.05208",
+   "locator": "Table 4 and Fig. 4",
+   "finding": "No conditioning gave the lowest pitch-range KL in both datasets (0.019, 0.027 vs 0.046, 0.047 with chords); next-chord conditioning scored lowest on pitch features.",
+   "bearing": "Chord inputs do not uniformly bring pitch statistics closer to data; chord-relative measures must be checked directly."
+  },
+  {
+   "claim": "C16",
+   "claim_reason": "C16-R2",
+   "work_key": "arxiv:2210.06007",
+   "locator": "Sec 7 (discussion of Table 1)",
+   "finding": "Authors note there is no single correct drum accompaniment, which they say explains the low F1 scores.",
+   "bearing": "Match-to-reference alignment understates valid alternatives; alignment should be measured against the other parts, not a reference part."
+  },
+  {
+   "claim": "C16",
+   "claim_reason": "C16-R4",
+   "work_key": "ismir:2004-151",
+   "locator": "Sec 5",
+   "finding": "54 of 698 excerpts have tempi outside their class range, and a tempo-independent classifier (79%) beat the tempo-first one (67.6%).",
+   "bearing": "Style tempo ranges are soft and partly overlapping; use them as defaults with tolerance, not hard limits."
+  }
+ ]
+}
