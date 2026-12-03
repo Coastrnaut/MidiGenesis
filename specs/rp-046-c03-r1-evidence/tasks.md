@@ -58,3 +58,17 @@ MVP = US1 (correct direct count). Then US2 and US3 in one pass over C03-R1.
 
 - [X] T013 Correct the Yeh et al. 2021 contrary entry in C03-R1 of `docs/lab/paper/lit/C03.json` (GA fitness is corpus-probabilistic from training data, Sec 2.3; bearing moved to the claim-level quality counterargument) and rewrite the R1 argument_note concession accordingly per review-round3-C03.json contrary_reviews (contradicts)
 - [X] T014 Add cache provenance (cache_file arxiv-1812.04186.pdf, source_url) to the ACM survey link doi:10.1145/3108242 in C03-R1 per review-round3-C03.json links (partial)
+
+## Phase 9: Convergence
+
+- [X] T015 Answer the R1 verdict "narrow": adopt or adapt the red-team proposed_wording as C03-R1 revised_text and record the answer in a new `redteam_response` field per redteam-C03.json (RP-140) reasons[R1].verdict (missing)
+- [X] T016 Verify (Crossref/DataCite identity, recomputed sha256, locator read) and merge Anticipation-RNN (doi:10.1007/s00521-018-3868-4) as a C03-R1 contrary entry, revision 3, merged_from "redteam-RP-140" per redteam-C03.json (RP-140) R1 audit.missed_contrary (missing)
+- [X] T017 Verify and merge rule-guided diffusion (arXiv 2402.14285) as a C03-R1 contrary entry and correct its earlier wrong screening exclusion in screening-C03.csv per redteam-C03.json (RP-140) R1 audit.missed_contrary (missing)
+- [X] T018 Verify and merge MUS-ROVER (arXiv 1606.05572) as a C03-R1 contrary entry per redteam-C03.json (RP-140) R1 audit.missed_contrary (missing)
+- [X] T019 State that MorpheuS supports R1 and R2 through one example piece and decide its directness label with a stated rationale per redteam-C03.json (RP-140) R1 audit.cherry_picking and directness_disputes (partial)
+- [X] T020 Draw the consequence of Fernandez and Vico's "labor-intensive" finding (cost moves from training to knowledge engineering) into the R1 argument_note per redteam-C03.json (RP-140) R1 audit.overstated_links (partial)
+- [X] T021 Answer R1 must_answer (hand-encoded rules vs constraint-enforcing learned generators; knowledge-engineering cost) in redteam_response per redteam-C03.json (RP-140) R1 must_answer (missing)
+
+## Phase 10: Convergence
+
+- [ ] T022 Lead: independent re-review of the three revision-3 C03-R1 contrary entries merged from redteam-RP-140 (Anticipation-RNN, rule-guided diffusion, MUS-ROVER), the narrowed revised_text, the MorpheuS directness decision and redteam_response, then rerun integrate.py per redteam-C03.json (RP-140) and the merge rule (revision 3 needs independent re-review) (missing; owned by the lead)

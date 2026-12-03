@@ -51,3 +51,17 @@ Single pass after the evidence features; MVP = US1 (six fields), US2 adds the ed
 - [X] T015 Replace the Yeh-based Counterargument in `docs/lab/paper/argument-nodes/C03.md` with Fernandez and Vico 2013, DeepBach on Ebcioglu, and unmeasured complementarity with LLMs per review-round3-C03.json node_review (contradicts)
 - [X] T016 Soften the R4 Warrant (recorded seed necessary, not sufficient; repeatability from X1) and add to Experiments: 3 distinct outputs per brief for seeds 1-3, density truncation caveat (integer 1-4, post hoc rho 0.97-0.98), energy does not control velocity per review-round3-C03.json node_review (partial)
 - [X] T017 Replace "unreviewed" markers with review outcomes (Collins and Hsu-Greer not cited, Braga as baseline-free closest work with author-chosen pieces) and mark "realises an LLM's plan" as argued, not tested, in Final wording; keep <= 275 words per review-round3-C03.json node_review (partial)
+
+## Phase 8: Convergence
+
+- [X] T018 Answer the claim verdict "narrow": adopt or adapt proposed_claim_wording as revised_claim, log it in wording_log and add a claim-level `redteam_response` per redteam-C03.json (RP-140) claim_verdict (missing)
+- [X] T019 Verify and merge ChatMusician (doi:10.18653/v1/2024.findings-acl.373) as a claim-level contrary entry, revision 3, merged_from "redteam-RP-140" per redteam-C03.json (RP-140) claim_level.audit.missed_contrary (missing)
+- [X] T020 Verify and merge MIDI-LLM (arXiv 2511.03942) as a claim-level contrary entry per redteam-C03.json (RP-140) claim_level.audit.missed_contrary (missing)
+- [X] T021 Verify and merge ComposerX (arXiv 2404.18081) as a claim-level contrary entry per redteam-C03.json (RP-140) claim_level.audit.missed_contrary (missing)
+- [X] T022 Verify and merge Zhou et al. 2024 (arXiv 2407.21531) as a claim-level contrary entry (mixed) per redteam-C03.json (RP-140) claim_level.audit.missed_contrary (missing)
+- [X] T023 Answer the strongest counterargument in counterargument and in the node's Counterargument field per redteam-C03.json (RP-140) strongest_counterargument (missing)
+- [X] T024 Align docs/lab/paper/argument-nodes/C03.md with the reconciled claim and reasons and add each reason's red-team answer, staying within 275 words per redteam-C03.json (RP-140) verdicts (missing)
+
+## Phase 9: Convergence
+
+- [ ] T025 Lead: independent re-review of the four claim_contrary entries merged from redteam-RP-140 (ChatMusician, MIDI-LLM, ComposerX, Zhou et al.), the new revised_claim and the claim-level redteam_response; teach integrate.py to read claim_contrary if it should appear in the register per redteam-C03.json (RP-140) and the merge rule (revision 3 needs independent re-review) (missing; owned by the lead)

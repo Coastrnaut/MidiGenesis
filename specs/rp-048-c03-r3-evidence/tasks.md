@@ -49,3 +49,17 @@ MVP = Brown 2004 merged as the direct anchor; then the other two and the note.
 ## Phase 7: Convergence
 
 - [X] T014 Rewrite the C03-R3 argument_note so that only Brown 2004 plus the three reviews entail the reason; cite Collins et al. 2015 and Hsu and Greer 2023 as context only (both partial) per review-round3-C03.json argument_notes (contradicts)
+
+## Phase 8: Convergence
+
+- [X] T015 Answer the R3 verdict "concede": reword C03-R3 revised_text so it is true (families designed with different assumptions; output differences rarely tested; largest test found none) and record it in `redteam_response` per redteam-C03.json (RP-140) reasons[R3].verdict (missing)
+- [X] T016 Verify and merge Yin et al. 2023 (doi:10.1007/s10994-023-06309-w) as a C03-R3 contrary entry (perceptual equivalence of two different families), revision 3, merged_from "redteam-RP-140" per redteam-C03.json (RP-140) R3 audit.missed_contrary (missing)
+- [X] T017 Verify and merge MusicAgent (arXiv 2310.11954) as a C03-R3 contrary entry (LLM-plus-tools complementarity asserted, not measured) per redteam-C03.json (RP-140) R3 audit.missed_contrary (missing)
+- [X] T018 State that Brown 2004 is one author's qualitative judgement and draw Fernandez and Vico's "not evaluated comparably" warning into R3 per redteam-C03.json (RP-140) R3 audit.cherry_picking (partial)
+- [X] T019 Mark Carnovalini and Roda's GA-vs-rules statement as second-hand (Phon-Amnuaisuk and Wiggins 1999 not read) per redteam-C03.json (RP-140) R3 audit.overstated_links (partial)
+- [X] T020 Decide Brown 2004 directness (direct in domain, weak in method) with a rationale per redteam-C03.json (RP-140) R3 audit.directness_disputes (partial)
+- [X] T021 Answer R3 must_answer in redteam_response per redteam-C03.json (RP-140) R3 must_answer (missing)
+
+## Phase 9: Convergence
+
+- [ ] T022 Lead: independent re-review of the two revision-3 C03-R3 contrary entries merged from redteam-RP-140 (Yin et al. 2023, MusicAgent), the conceded revised_text (which must still pass the why/because tests) and redteam_response, then rerun integrate.py per redteam-C03.json (RP-140) and the merge rule (revision 3 needs independent re-review) (missing; owned by the lead)
