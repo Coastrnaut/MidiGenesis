@@ -59,3 +59,10 @@ MVP = the six-field node (US1 + US2 together, as the node is one block); then tr
 - [X] T024 Align the warrant with the reconciled reasons: R1 role prompts as a partition (one agent can follow it; SPP GPT-4 only), R2 plans only when valid and adherence checked, R3 sound external signals (no other-agents arm; CriticGPT trained), R4 declared scopes against spatial conflicts only, not semantic, and avoiding conflicts did not raise success (NP-Bench 9 scripted scenarios, one author), per redteam reasons C04-R1..R4 (partial)
 - [X] T025 Record the red-team outcome in the node (verdict concede; per-finding answers in lit/C04.json redteam_response) within the six fields, per lead instruction (missing)
 - [X] T026 Keep the node at 275 words or fewer and update specs/rp-121-c04-argument/trace.md for every new sentence and the word count, per SC-002/SC-003 (partial)
+
+## Phase 9: Convergence
+
+- [X] T027 Replace the node claim line per review-round4 proposed_claim_line and lead decision 1: mechanisms as head (role prompts, plans, sound checks, declared scopes structure a composition task within one agent or several), concession as qualifier (most matched comparisons tie or favour one agent; AECP +10.6% at 46% more tokens the exception; music comparisons mixed and unmatched, ComposerX vs CoComposer), per node_review issues 1-2 and because_tests (contradicts)
+- [X] T028 Reword the R2 warrant so it does not contradict Self-Planning (plans help, more when correct; shared across agents, only when checked, AECP), and the R3/R4 warrant clauses to the reconciled reasons, per node_review warrant R2 (contradicts)
+- [X] T029 Change the C07 edge to say "spatial conflicts only", per node_review edges (partial)
+- [X] T030 Trim Qualifiers to stay at or under 275 words and update specs/rp-121-c04-argument/trace.md rows and word count, per SC-002/SC-003 and review-round4 word_budget_note (partial)

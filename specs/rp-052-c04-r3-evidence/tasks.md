@@ -58,3 +58,13 @@ MVP = US1 (verified merges); then the note (US2).
 - [X] T024 Rewrite C04-R3.argument_note (<= 4 sentences) for the narrowed reason and the conceded judge-bias, low-recall and voting evidence; state that LLM critic roles are not claimed to add anything beyond MidiGenesis's deterministic analyzers (untested); answer RT3-12 (c) per redteam reasons C04-R3 (missing)
 - [X] T025 Add C04-R3.redteam_response with one entry per finding RT3-01..RT3-12, per redteam-C04.json reasons C04-R3 (missing)
 - [X] T026 Append screening rows (claim_reason C04-R3, full_text, include, "red team RP-141; verified") for the five merged works to lit/screening-C04.csv and one search-log line for the local verification (missing)
+
+## Phase 9: Convergence
+
+- [X] T027 Reword C04-R3.revised_text to drop the unqualified "stronger or specially trained critic" arm: checks grounded in a sound external signal (Stechly; Olausson, whose stronger-model feedback was written from failing-test output), critics trained for critique helping human reviewers (CriticGPT), and LLM critics including stronger or different models at low recall (ReaLMistake); qualify Olausson's entailment and log in wording_log, per review-round4 claim_wording r3_revised_text and reasons C04-R3 (contradicts)
+- [X] T028 Add Zhang et al.'s second finding (model heterogeneity consistently improves debate, Heter-MAD, Sec 4, Table 4) to the Zhang C04-R3 entry and mark its bearing mixed, per review-round4 contrary_reviews Zhang (partial)
+- [X] T029 Complete redteam_response RT3-01 and RT3-12 with a round-4 completion, per review-round4 redteam_response_review (partial)
+- [X] T030 Reword the MAST C04-R3 finding: verification 23.5% of failures (Fig. 1), including incorrect 9.1% and no or incomplete 8.2%; add that adding a high-level objective-verification step to ChatDev raised ProgramDev success by 15.6% (Sec 4), per review-round4 contrary_reviews MAST C04-R3 (partial)
+- [X] T031 Add to the Du et al. removed entry and the R3 note that dropping the arm is conservative, not forced (heterogeneous models help debate, Zhang et al.), per review-round4 removals_review (partial)
+- [X] T032 Rewrite C04-R3.argument_note (<= 4 sentences) with the Zhang heterogeneity counter-result, the MAST ChatDev verification result and the qualified critic arm, per review-round4 argument_notes C04-R3 (partial)
+- [X] T033 Append one search-log line for the round-4 local verification, per logging rules (missing)
