@@ -1,5 +1,7 @@
 # MGL text grammar, version 1 (EBNF over MG-148 tokens)
 
+> Historical MG-149 contract. The complete current grammar (all lexer keywords) is [docs/mgl/grammar.md](../../../docs/mgl/grammar.md).
+
 ```text
 document   = "MGL" Integer { [";"] statement } [";"] EOF ;
 statement  = composition | ppq | pickup | tempo | key | meter | section | harmony | theme | track ;
