@@ -95,9 +95,22 @@
      "bearing": "Versioned stores are not automatically crash-safe; a versioned song workspace needs its own crash-consistency testing.",
      "revision": 2,
      "change": "added from review missed_contrary"
+    },
+    {
+     "work_key": "url:usenix.org/conference/osdi14/technical-sessions/presentation/zheng_mai",
+     "title": "Torturing Databases for Fun and Profit (Zheng, Tucek, Huang, Qin, Lillibridge, Yang, Zhao, Singh; OSDI 2014)",
+     "locator": "Abstract; Sec 5.1.3 'SQLite' p. 459; Sec 5.2 and Table 1 p. 459",
+     "finding": "Under injected clean power faults all 8 tested databases misbehaved, and 12 of 15 database/file-system combinations violated an ACID property. SQLite in its default rollback-journal mode lost a committed transaction under every workload, and the authors also hit an atomicity error in WAL mode.",
+     "bearing": "This is the exact storage engine family a SQLite-backed workspace uses. Crash recovery returns to the last committed state only if the engine and file system honour their assumptions, which must be verified by fault injection. Tests ran on Linux ext3/XFS, not Windows NTFS.",
+     "cache_sha256": "4aaaa0eddce031668cfd5e083b239bcce20b4dfadbe992161e788814c40dc9e1",
+     "cache_path": "out/paper-cache/zheng2014-osdi-torturing-databases.pdf",
+     "source_url": "https://www.usenix.org/system/files/conference/osdi14/osdi14-paper-zheng_mai.pdf",
+     "revision": 3,
+     "change": "evidence round 2 (RP-062..RP-073, RP-086..RP-089 worker ev2-d, 2026-12-03): new link, needs independent re-review"
     }
    ],
-   "note": "Narrowed to make the storage-stack condition explicit."
+   "note": "Narrowed to make the storage-stack condition explicit.",
+   "argument_note": "Haerder and Reuter, and Gray, show that a write-ahead log with undo and redo returns storage to the last transaction-consistent state after a crash. Pillai et al. show that applications, Git and Mercurial among them, break this when they mis-handle file-system ordering. The strongest counterevidence is the newly added contrary link: Zheng et al. found ACID violations in 12/15 database/file-system combinations under power faults, including committed SQLite transactions lost in rollback-journal mode. This is conceded through the reason's proviso and the claim's requirement of fault injection. No music-domain study of crash recovery was found, so every R1 link remains indirect."
   },
   {
    "id": "C09-R2",
@@ -171,6 +184,81 @@
      "directness": "indirect",
      "counterevidence": "none found",
      "cache_sha256": "4bde685593875538ae15f21388950838f8cd5221ccfd90f2cfc04327ffda6e1a"
+    },
+    {
+     "work_key": "doi:10.1145/568513.568515",
+     "title": "Cooperative visual manipulation of music notation",
+     "authors": "P. Bellini; P. Nesi; M. B. Spinu",
+     "year": 2002,
+     "venue": "ACM Transactions on Computer-Human Interaction 9(3):194-237",
+     "doi": "10.1145/568513.568515",
+     "arxiv": "",
+     "openalex": "",
+     "url": "https://www.disit.org/sites/default/files/documents/p194-bellini.pdf",
+     "version": "published",
+     "access": "full_text",
+     "locator": "Sec 5 'Versioning via additional command lists' pp. 222-223, Fig. 11; Sec 6 p. 230 (rehearsal sessions restarted from the Neutral Version, producing distinct command lists)",
+     "finding": "MOODS keeps the publisher's score (the Neutral Version) apart from ordered command lists of later changes, and any version is reproduced by loading the Neutral Version and replaying its command list(s). In rehearsals, pieces were restarted from the Neutral Version, producing distinct command lists.",
+     "entailment": "In a music-score editor, a recorded history of changes over a fixed base was the mechanism used to reconstruct any earlier or alternative state.",
+     "context": "MOODS, a synchronous cooperative music-score editor for orchestras (electronic lecterns per part, a central master score, command lists); validated in rehearsals with musicians of the Fiesole school and orchestras, demonstrated at La Scala",
+     "limitations": "Multi-user human orchestra editing from 2002, not AI proposals; validation is questionnaire-based usability, with no measured conflict, loss or refusal rates; persistence/crash behaviour not studied",
+     "directness": "direct",
+     "counterevidence": "none found in the work; the replay relies on deterministic command execution, which the paper assumes rather than tests",
+     "cache_sha256": "f3d3da67373611e0744fcaf7792effaebcbd000123adf0e622a0dc14dd58ddf3",
+     "cache_path": "out/paper-cache/bellini2002-moods-tochi.pdf",
+     "source_url": "https://www.disit.org/sites/default/files/documents/p194-bellini.pdf (authors' lab copy of the published article)",
+     "revision": 3,
+     "change": "evidence round 2 (RP-062..RP-073, RP-086..RP-089 worker ev2-d, 2026-12-03): new link, needs independent re-review"
+    },
+    {
+     "work_key": "doi:10.1145/3635636.3656195",
+     "title": "SHARP: Exploring Version Control Systems in Live Coding Music",
+     "authors": "Daniel Manesh; Douglas Bowman Jr.; Sang Won Lee",
+     "year": 2024,
+     "venue": "Proceedings of the 16th Conference on Creativity & Cognition (C&C '24), pp. 426-437",
+     "doi": "10.1145/3635636.3656195",
+     "arxiv": "",
+     "openalex": "",
+     "url": "https://vtechworks.lib.vt.edu/items/94147b76-5ed1-4061-8815-7ddc218dbea7",
+     "version": "published",
+     "access": "full_text",
+     "locator": "Sec 4.1-4.3 (automatic versioning on execution; click a node to retrieve the code of that version); Sec 6.2.1-6.2.2 pp. 430-431 (backtracking to safe points; winding a piece down to earlier versions in a recorded performance)",
+     "finding": "SHARP saves a version every time a pattern is run, and any earlier version can be retrieved from a per-pattern tree. Participants used this to backtrack to known-good 'safe points' and to rebuild earlier musical states. In one recorded performance the researchers saw a piece wound down by navigating to earlier versions.",
+     "entailment": "Musicians used an automatically recorded revision history to return to earlier musical states, the reconstruction function the reason claims.",
+     "context": "Automatic per-pattern version trees in a TidalCycles live-coding editor; diary and interview study with six experienced live coders over 1-4 weeks, plus one recorded performance each",
+     "limitations": "Six participants, qualitative self-report; versions are code text in memory of a live-coding editor, not a persisted score workspace; no measured recovery or reconstruction accuracy",
+     "directness": "direct",
+     "counterevidence": "Sec 6.1: participants differed on where versioning helps; one found it unhelpful for some phases of work",
+     "cache_sha256": "7c1bfc01b68605c48e652f45556508ff7797f369c43286d43203f936855b6724",
+     "cache_path": "out/paper-cache/manesh2024-sharp-cc.pdf",
+     "source_url": "https://vtechworks.lib.vt.edu/server/api/core/bitstreams/2c492197-52be-45ea-bb08-d46bcbaaa920/content (CC BY 4.0)",
+     "revision": 3,
+     "change": "evidence round 2 (RP-062..RP-073, RP-086..RP-089 worker ev2-d, 2026-12-03): new link, needs independent re-review"
+    },
+    {
+     "work_key": "arxiv:2611.29225",
+     "title": "IteraSong: LLM-Guided Iterative Symbolic Music Creation in a Web DAW",
+     "authors": "Di Lu; Xinran Zhang; Yan Gao; Yuan Zhang; Xiaoqing Wang; Qingwen Zhou; Xiaobing Li; Maosong Sun",
+     "year": 2026,
+     "venue": "arXiv preprint 2611.29225v1 (AAAI demonstration format)",
+     "doi": "",
+     "arxiv": "2611.29225",
+     "openalex": "",
+     "url": "https://arxiv.org/abs/2611.29225",
+     "version": "preprint",
+     "access": "full_text",
+     "locator": "p. 2 'State Control' (successful edits create a new revision and history entry; undo and rollback); App. A p. 4, Table 3 (turns 3 and 10: undo restored the original notes and harmony / prior musical content)",
+     "finding": "Each accepted edit creates a new revision and history entry, and undo or rollback lets later rounds continue from an earlier, explicitly selected project state. In the recorded session two undo turns restored the prior notes and harmony.",
+     "entailment": "In an LLM-driven music workspace, the revision history was the means of reconstructing earlier musical states.",
+     "context": "Web DAW with persistent multitrack SongProject; Qwen-Max calls MCP editing primitives; 20 ten-turn sessions (200 turns) over 5 rule-generated pop projects",
+     "limitations": "Five-page demo preprint, not peer reviewed; scoring by the authors; one model; persistence and crash behaviour of revisions not described. Author Yan Gao (Central Conservatory of Music) is a different person and lab from SeraEdit's Yuan Gao (Zhejiang Conservatory); whether history survives a restart is not described",
+     "directness": "direct",
+     "counterevidence": "none found in the work",
+     "cache_sha256": "a846b76181350fcc306f9f06dc8187575a081859dd1c564a0e64a9c7f5c788b6",
+     "cache_path": "out/paper-cache/arxiv-2611.29225.pdf",
+     "source_url": "https://arxiv.org/pdf/2611.29225v1",
+     "revision": 3,
+     "change": "evidence round 2 (RP-062..RP-073, RP-086..RP-089 worker ev2-d, 2026-12-03): new link, needs independent re-review"
     }
    ],
    "contrary": [
@@ -193,7 +281,8 @@
      "change": "added from review missed_contrary"
     }
    ],
-   "note": ""
+   "note": "",
+   "argument_note": "Gray (time-domain addressing) and Decibel (version graph with checkout of any commit) show that keeping versions lets any earlier state be rebuilt. Three music-domain systems show the same use. MOODS rebuilds score versions by replaying command lists over a fixed base. SHARP musicians backtracked to saved states in practice and in a recorded performance. IteraSong's undo restored earlier notes and harmony. These are design reports and a six-person qualitative study, not measured reconstruction fidelity. Pillai et al. (version stores can fail under crashes) is conceded and sent to C09-R1."
   },
   {
    "id": "C09-R3",
@@ -246,6 +335,56 @@
      "cache_sha256": "64b6ea221c29b58af6e45f768f68b83ca66459fe04e693a45a77bf253373bea8",
      "revision": 2,
      "change": "relabelled direct->indirect per review-C07-C08-C09-C20 (database/file-system/versioning result transfers to a music workspace only by analogy); published PVLDB 2017 version (Crossref verified, PDF read, same Sec 2.2 text at p.1132) replaces arXiv preprint as work_key"
+    },
+    {
+     "work_key": "doi:10.1145/568513.568515",
+     "title": "Cooperative visual manipulation of music notation",
+     "authors": "P. Bellini; P. Nesi; M. B. Spinu",
+     "year": 2002,
+     "venue": "ACM Transactions on Computer-Human Interaction 9(3):194-237",
+     "doi": "10.1145/568513.568515",
+     "arxiv": "",
+     "openalex": "",
+     "url": "https://www.disit.org/sites/default/files/documents/p194-bellini.pdf",
+     "version": "published",
+     "access": "full_text",
+     "locator": "Sec 5 pp. 222-223, Fig. 11 (Versions 1.1, 1.2 and 2.1 derived from separate command lists over the Neutral Version; a derived list only after its parent is accepted)",
+     "finding": "Alternative score versions are kept as separate command lists over one untouched Neutral Version, and derived versions branch from a parent version. A derived list can be created only once its parent list is fully accepted.",
+     "entailment": "A music-score editor keeps alternative versions apart by branching from a shared, unchanged base, so work on one alternative does not alter another.",
+     "context": "MOODS, a synchronous cooperative music-score editor for orchestras (electronic lecterns per part, a central master score, command lists); validated in rehearsals with musicians of the Fiesole school and orchestras, demonstrated at La Scala",
+     "limitations": "Multi-user human orchestra editing from 2002, not AI proposals; validation is questionnaire-based usability, with no measured conflict, loss or refusal rates; persistence/crash behaviour not studied; branching is managed by one operator station, not by each musician",
+     "directness": "direct",
+     "counterevidence": "Sec 5 p. 222: single musicians may not manage versions, so isolation is centralised rather than self-service",
+     "cache_sha256": "f3d3da67373611e0744fcaf7792effaebcbd000123adf0e622a0dc14dd58ddf3",
+     "cache_path": "out/paper-cache/bellini2002-moods-tochi.pdf",
+     "source_url": "https://www.disit.org/sites/default/files/documents/p194-bellini.pdf (authors' lab copy of the published article)",
+     "revision": 3,
+     "change": "evidence round 2 (RP-062..RP-073, RP-086..RP-089 worker ev2-d, 2026-12-03): new link, needs independent re-review"
+    },
+    {
+     "work_key": "doi:10.1145/3635636.3656195",
+     "title": "SHARP: Exploring Version Control Systems in Live Coding Music",
+     "authors": "Daniel Manesh; Douglas Bowman Jr.; Sang Won Lee",
+     "year": 2024,
+     "venue": "Proceedings of the 16th Conference on Creativity & Cognition (C&C '24), pp. 426-437",
+     "doi": "10.1145/3635636.3656195",
+     "arxiv": "",
+     "openalex": "",
+     "url": "https://vtechworks.lib.vt.edu/items/94147b76-5ed1-4061-8815-7ddc218dbea7",
+     "version": "published",
+     "access": "full_text",
+     "locator": "Sec 4.3.1 (retrieving a node without running it, to branch a new variation from an earlier sound); Sec 4.4.2 (what is heard vs what is selected); Sec 6.2.3-6.2.4 p. 431 (comparing and curating variants; mixing versions)",
+     "finding": "Selecting an earlier version only loads its code without changing what is playing, so a performer can branch a new variation from it while the current sound continues. Participants used the trees to toggle between variants, compare them and pick one.",
+     "entailment": "In music creation, branching from a past version kept alternatives separate and comparable without disturbing the current state, as the reason claims.",
+     "context": "Automatic per-pattern version trees in a TidalCycles live-coding editor; diary and interview study with six experienced live coders over 1-4 weeks, plus one recorded performance each",
+     "limitations": "Six participants, qualitative self-report; versions are code text in memory of a live-coding editor, not a persisted score workspace; no measured recovery or reconstruction accuracy; branches are per pattern in an editor buffer, not isolated workspace branches",
+     "directness": "direct",
+     "counterevidence": "none found in the work",
+     "cache_sha256": "7c1bfc01b68605c48e652f45556508ff7797f369c43286d43203f936855b6724",
+     "cache_path": "out/paper-cache/manesh2024-sharp-cc.pdf",
+     "source_url": "https://vtechworks.lib.vt.edu/server/api/core/bitstreams/2c492197-52be-45ea-bb08-d46bcbaaa920/content (CC BY 4.0)",
+     "revision": 3,
+     "change": "evidence round 2 (RP-062..RP-073, RP-086..RP-089 worker ev2-d, 2026-12-03): new link, needs independent re-review"
     }
    ],
    "contrary": [
@@ -259,7 +398,8 @@
      "change": "moved from links to contrary per review (weak support; better used as a caveat)"
     }
    ],
-   "note": "Kleppmann et al. 2019 moved from support to contrary per review (essay; isolation implied only). Two countable links remain (Decibel, OrpheusDB), both indirect."
+   "note": "Kleppmann et al. 2019 moved from support to contrary per review (essay; isolation implied only). Two countable links remain (Decibel, OrpheusDB), both indirect.",
+   "argument_note": "Decibel and OrpheusDB show branches and private checkouts keeping changes invisible to other versions until committed. In music, MOODS keeps alternative versions as separate command lists over an unchanged base, and SHARP let performers branch variations from earlier versions without disturbing what was playing, then compare them. The counterevidence is conceded: merging branches of non-text musical data is hard (local-first essay), and the music systems isolate per pattern or per operator rather than as full workspace branches."
   },
   {
    "id": "C09-R4",
@@ -333,6 +473,31 @@
      "cache_sha256": "08c3c4044fff8311ced160762cfda45993d8c68f42f1e0c87d9f34dfe9003039",
      "change": "new supporting work for thin reason C09-R4",
      "revision": 2
+    },
+    {
+     "work_key": "doi:10.29173/iq969",
+     "title": "Reproducibility, preservation, and access to research with ReproZip and ReproServer",
+     "authors": "Vicky Steeves; Rémi Rampin; Fernando Chirigati",
+     "year": 2020,
+     "venue": "IASSIST Quarterly 44(1-2):1-11",
+     "doi": "10.29173/iq969",
+     "arxiv": "",
+     "openalex": "",
+     "url": "https://iassistquarterly.com/index.php/iassist/article/view/969",
+     "version": "published",
+     "access": "full_text",
+     "locator": "Sec 2.1 pp. 3-4 (packing and unpacking across operating systems); Sec 2.2 p. 4 ('Completeness': machine-readable configuration listing the environment; archival benefits); p. 5 (unpacker software still required; dynamic web content needed a separate prototype)",
+     "finding": "ReproZip traces a run and writes one bundle holding the needed files, software dependencies and a machine-readable description of the environment. Another user can unpack and rerun it on a different operating system. The authors note that unpacking still needs extra software, which they address with a web service.",
+     "entailment": "A self-contained archive of a captured state plus machine-readable metadata can be moved to another machine and reused, as the reason claims.",
+     "context": "Research-software packaging: ReproZip traces an execution and writes one rpz bundle with files, dependencies and a machine-readable environment description; ReproServer reruns bundles in a browser",
+     "limitations": "Tool description with examples, not a measured success rate; research software, not music projects; IASSIST Quarterly is a professional journal; same mechanism class as CDE (Guo and Engler) but an independent group (NYU)",
+     "directness": "indirect",
+     "counterevidence": "p. 5: a bundle is usable only with a working unpacker; complex dynamic content needed extra tooling",
+     "cache_sha256": "e85471cd569fcc4f1c722ff943ffe530e5a76a91f75c9a7bf5e5b415eb4727de",
+     "cache_path": "out/paper-cache/iq969-reprozip.pdf (re-downloaded from the publisher 2026-12-03; identical sha256)",
+     "source_url": "https://iassistquarterly.com/index.php/iassist/article/download/969/953 (CC BY-NC 4.0)",
+     "revision": 3,
+     "change": "evidence round 2 (RP-062..RP-073, RP-086..RP-089 worker ev2-d, 2026-12-03): new link, needs independent re-review"
     }
    ],
    "contrary": [
@@ -342,9 +507,22 @@
      "locator": "Sec 5.2",
      "finding": "Containers capture little metadata and public images can be deleted after six months.",
      "bearing": "Archives must be self-contained and documented, not references to external registries."
+    },
+    {
+     "work_key": "url:hal.science/hal-01161037",
+     "title": "Authenticity Issue in Performing Arts using Live Electronics (Guercio, Barthélemy, Bonardi; SMC 2007)",
+     "locator": "Sec I (sustainability problem; maintain vs reimplement); Sec III.C (Jupiter reimplemented with different technologies)",
+     "finding": "For music with live electronics, the archived technical implementation (patches, devices) becomes obsolete, and works have had to be reimplemented with different technology. The implementation alone does not record the composer's intentions, so provenance and descriptive documentation must be archived too.",
+     "bearing": "A music-domain caution: an archive of files and environment is not enough for long-term reuse, which supports the narrowed reason's caveat that a bare archive does not make its contents interpretable. Position paper with case examples, not a measured study.",
+     "cache_sha256": "7fc861359b4544ed254bb23ed1834c95e3b2f83a60fdde28bea11b44191d5ea3",
+     "cache_path": "out/paper-cache/hal-01161037-guercio2007-authenticity.pdf",
+     "source_url": "https://hal.science/hal-01161037/file/index.pdf",
+     "revision": 3,
+     "change": "evidence round 2 (RP-062..RP-073, RP-086..RP-089 worker ev2-d, 2026-12-03): new link, needs independent re-review"
     }
    ],
-   "note": "Narrowed (revision 2) to add the capture-completeness limit. Review counted only RO-Crate (Boettiger concerns environment images and is a perspective). Added Guo and Engler 2011 (CDE), which measured transfer of self-contained packages across six Linux distributions. Both works concern research software and data packages, not composition workspaces, so links are indirect. ReproZip (Steeves et al. 2020) was screened but is a tool description without evaluation."
+   "note": "Narrowed (revision 2) to add the capture-completeness limit. Review counted only RO-Crate (Boettiger concerns environment images and is a perspective). Added Guo and Engler 2011 (CDE), which measured transfer of self-contained packages across six Linux distributions. Both works concern research software and data packages, not composition workspaces, so links are indirect. ReproZip (Steeves et al. 2020) was screened but is a tool description without evaluation.",
+   "argument_note": "RO-Crate shows packaging a captured state with machine-readable metadata for transfer. CDE and ReproZip show captured files plus dependencies rerunning on another machine, ReproZip across operating systems. The counterevidence is conceded rather than answered. Archives depend on unpackers and on what was captured (ReproZip p. 5; CDE limitations). In music, Guercio et al. warn that archived live-electronics implementations become obsolete and do not record intent, so descriptive metadata is necessary. No music-domain study of portable project archives was found; all supporting links are indirect."
   }
  ],
  "counterargument": "Recoverability may come from the database engine (SQLite) rather than from versioning, and even versioned stores (Git, Mercurial) have crash vulnerabilities (Pillai et al. 2014, Sec 4.2.2), so recoverability is an engineering property to test by fault injection, not something versioning confers. Versioning also records provenance only of changes made through the workspace, not of external influences (model versions, prompts).",
@@ -358,5 +536,8 @@
    "how_it_compares": "RO-Crate packages research artefacts with metadata; comparable to MidiGenesis portable archives."
   }
  ],
- "gaps": "No music-domain study of versioned composition workspaces found. All links are indirect (database, file-system, research-packaging analogies); direct countable links: 0. W3C PROV and BagIt are standards (not counted). Freire et al. 2008, VisTrails, ARIES and the ReproZip SIGMOD demo were not read in full. Pillai et al. and CDE tested Linux, not Windows/NTFS."
+ "gaps": "No music-domain study of versioned composition workspaces found. All links are indirect (database, file-system, research-packaging analogies); direct countable links: 0. W3C PROV and BagIt are standards (not counted). Freire et al. 2008, VisTrails, ARIES and the ReproZip SIGMOD demo were not read in full. Pillai et al. and CDE tested Linux, not Windows/NTFS. Revision 3 (evidence round 2): direct music-domain links added for R2 (MOODS, SHARP, IteraSong) and R3 (MOODS, SHARP); ReproZip (IASSIST Quarterly 2020) read in full and added to R4. Zheng et al. (OSDI 2014) added as contrary to R1. Still missing: a music-domain or Windows/NTFS study of crash recovery (R1) and a music-domain study of portable project archives (R4). Wording proposal for the lead: 'All support is by analogy' in the revised claim holds for R1 and R4 only if the revision-3 links pass re-review.",
+ "wording_log": [
+  "2026-12-03 worker ev2-d: revision-3 links, contrary evidence and argument notes added; claim wording left to the lead (see gaps)"
+ ]
 }

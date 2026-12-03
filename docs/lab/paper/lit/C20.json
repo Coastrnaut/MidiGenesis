@@ -137,7 +137,8 @@
      "change": "reviewer candidate read in full and added as contrary"
     }
    ],
-   "note": "Narrowed to separate repeatability from robustness (revision 1); revision 2 adds two large-scale re-execution studies (Pimentel et al. 2021; Samuel and Mietchen 2024) because review counted only Trisovic et al.; Gundersen and Kjensmo (documentation rates) and Boettiger (perspective) remain but were judged weak."
+   "note": "Narrowed to separate repeatability from robustness (revision 1); revision 2 adds two large-scale re-execution studies (Pimentel et al. 2021; Samuel and Mietchen 2024) because review counted only Trisovic et al.; Gundersen and Kjensmo (documentation rates) and Boettiger (perspective) remain but were judged weak.",
+   "argument_note": "Trisovic et al., Pimentel et al. and Samuel et al. measured re-execution of shared research code and notebooks. Missing, undeclared or unpinned dependencies were leading failure causes, and declared requirement files often failed to install, so archiving a complete, pinned environment targets a measured failure source. The strongest counterevidence is conceded through the narrowed scope. Bouthillier et al. show that variance across seeds and data persists after pinning, and Atil et al. (preprint) show LLM outputs vary at 'deterministic' settings. Hence the claim covers only the deterministic offline path."
   },
   {
    "id": "C20-R2",
@@ -209,6 +210,31 @@
      "cache_sha256": "c9cea32c21645d0512cc451226d687d2b7c567866fb92953644902ef67a2f7c4",
      "revision": 2,
      "change": "published ISMIR 2020 version recorded (Zenodo ISMIR record 4245380, Sec 5.3 cross-dataset text confirmed); limitation added per review (weak for isolation)"
+    },
+    {
+     "work_key": "arxiv:2306.10548",
+     "title": "MARBLE: Music Audio Representation Benchmark for Universal Evaluation",
+     "authors": "Ruibin Yuan; Yinghao Ma; Yizhi Li; Ge Zhang; Xingran Chen; Hanzhi Yin; Le Zhuo; Yiqi Liu; Jiawen Huang; Zeyue Tian; Binyue Deng; Ningzhi Wang; Chenghua Lin; Emmanouil Benetos; Anton Ragni; Norbert Gyenge; Roger Dannenberg; Wenhu Chen; Gus Xia; Wei Xue; Si Liu; Shi Wang; Ruibo Liu; Yike Guo; Jie Fu",
+     "year": 2023,
+     "venue": "NeurIPS 2023 Datasets and Benchmarks Track (arXiv 2306.10548, camera-ready version)",
+     "doi": "",
+     "arxiv": "2306.10548",
+     "openalex": "",
+     "url": "https://arxiv.org/abs/2306.10548",
+     "version": "preprint",
+     "access": "full_text",
+     "locator": "Sec 1 pp. 1-2 (prior music models evaluated with different setups, hard to compare); Sec 3 and 3.2 pp. 7-8 (frozen encoders, constrained track with a fixed probe and limited hyper-parameter search); Sec 4 p. 9 (Music2Vec vs MusiCNN and CLMR on the same data scale); Sec 5",
+     "finding": "The authors report that music representation models had been evaluated with differing setups, which made comparison difficult. MARBLE freezes each pre-trained encoder and trains the same fixed probe on shared splits. Under this protocol a self-supervised 95M model trained on about 1k hours outperformed a supervised and a contrastive model at the same data scale, which the authors attribute to the pre-training method.",
+     "entailment": "A music benchmark that holds data, splits and the downstream probe fixed while swapping only the encoder attributes differences to that encoder, and its authors cite inconsistent setups as the confound it removes.",
+     "context": "Music audio representation benchmark: 18 MIR tasks on 12 public datasets; frozen pre-trained encoders feed a fixed downstream probe in a constrained track",
+     "limitations": "Music audio representation learning, not symbolic generation; some tasks use one or two metrics only; small datasets such as GTZAN remain biased (Sec 5 'Discussion')",
+     "directness": "direct",
+     "counterevidence": "Sec 5: dataset licensing and missing standard preprocessing limited the benchmark, so a fixed interface still inherits dataset bias",
+     "cache_sha256": "b89593b94aa22b490568f865244ba794169f43eb90d3f6cf415458265a225072",
+     "cache_path": "out/paper-cache/arxiv-2306.10548.pdf",
+     "source_url": "https://arxiv.org/pdf/2306.10548",
+     "revision": 3,
+     "change": "evidence round 2 (RP-062..RP-073, RP-086..RP-089 worker ev2-d, 2026-12-03): new link, needs independent re-review"
     }
    ],
    "contrary": [
@@ -220,7 +246,8 @@
      "bearing": "Interfaces reduce but do not remove confounds; the reference implementation itself must be documented."
     }
    ],
-   "note": "Narrowed from 'allow substitution' (trivial) to the evidential claim about isolating effects."
+   "note": "Narrowed from 'allow substitution' (trivial) to the evidential claim about isolating effects.",
+   "argument_note": "mir_eval shows that a shared, open metric implementation removes implementation-dependent score differences in music evaluation. Musgrave et al. show that once metric-learning methods are compared under one fixed setup, most of the reported gains disappear. MARBLE fixes splits and the downstream probe so that differences between music models are attributed to the swapped encoder. Counterevidence is conceded: a fixed interface also fixes its datasets' biases (MARBLE Sec 5), so isolation holds only relative to that interface."
   },
   {
    "id": "C20-R3",
@@ -295,7 +322,8 @@
     }
    ],
    "contrary": [],
-   "note": ""
+   "note": "",
+   "argument_note": "Dacrema et al., Melis et al. and Musgrave et al. each report negative results. Well-tuned baselines matched or beat newer methods, which narrowed the hypotheses the field could still hold. Negative findings therefore delimit hypotheses. No contrary study was found. The remaining caveat is that publication bias against negative results limits how often this happens, which the claim does not depend on."
   },
   {
    "id": "C20-R4",
@@ -365,6 +393,31 @@
      "directness": "indirect",
      "counterevidence": "none found",
      "cache_sha256": "dd509e76cc4698d50bae2eb450d74e2506a6c5e12c33838df77850a4a1ba4824"
+    },
+    {
+     "work_key": "arxiv:1909.06674",
+     "title": "A Step Toward Quantifying Independently Reproducible Machine Learning Research",
+     "authors": "Edward Raff",
+     "year": 2019,
+     "venue": "Advances in Neural Information Processing Systems 32 (NeurIPS 2019); read as arXiv 1909.06674v1",
+     "doi": "",
+     "arxiv": "1909.06674",
+     "openalex": "",
+     "url": "https://arxiv.org/abs/1909.06674",
+     "version": "preprint",
+     "access": "full_text",
+     "locator": "Sec 2 (255 papers; 162 reproduced, 63.5%); Sec 3.1 (hyper-parameters specified positively related to reproduction; Table 17, p = 8.45e-6); Sec 3.1 (authors replying to questions: 22 of 26 succeeded); Sec 3.2 (code release not significant)",
+     "finding": "Across 255 independent reimplementation attempts, papers that specified their final hyper-parameters, or how they were chosen, were significantly more often reproduced, and answers from authors raised success. Whether the authors had released code was not significantly related to independent reproduction, though the reproducer deliberately did not use that code.",
+     "entailment": "Documented settings let an outside party rebuild how a result was produced, supporting the 'documented settings' part of the reason.",
+     "context": "One reproducer attempted to implement 255 ML papers (1984-2017) without the authors' code and tested 26 recorded paper features against success",
+     "limitations": "One reproducer and his judgements; independent reimplementation rather than inspection of released artifacts; ML papers, not a music platform",
+     "directness": "indirect",
+     "counterevidence": "Sec 3.2: released code did not predict independent reproduction, so code availability alone is not shown to help outside checking",
+     "cache_sha256": "7debaf608a7c0076d8ec2aa327133a919bfc839a330797e727cdb3d194488eba",
+     "cache_path": "out/paper-cache/arxiv-1909.06674.pdf",
+     "source_url": "https://arxiv.org/pdf/1909.06674",
+     "revision": 3,
+     "change": "evidence round 2 (RP-062..RP-073, RP-086..RP-089 worker ev2-d, 2026-12-03): new link, needs independent re-review"
     }
    ],
    "contrary": [
@@ -374,9 +427,19 @@
      "locator": "Sec 2.4",
      "finding": "Citing Raff (2019): 85% reproduced with author help vs 4% without, so artifacts alone may be insufficient.",
      "bearing": "Traceable artifacts help but tacit knowledge still matters (secondary citation)."
+    },
+    {
+     "work_key": "arxiv:1909.06674",
+     "title": "A Step Toward Quantifying Independently Reproducible Machine Learning Research (Raff; NeurIPS 2019)",
+     "locator": "Sec 3.2 'Interesting Non-Significant/Negative Results'",
+     "finding": "Whether a paper's authors released code had no significant relationship with whether the paper could be independently reproduced.",
+     "bearing": "Code availability by itself is not shown to make results reproducible or auditable; documented settings and answerable authors mattered more. The reason should not rest on code release alone.",
+     "revision": 3,
+     "change": "evidence round 2 (RP-062..RP-073, RP-086..RP-089 worker ev2-d, 2026-12-03): new link, needs independent re-review"
     }
    ],
-   "note": "Narrowed to what the evidence shows: artifacts are used in review; audit benefit is framework-level."
+   "note": "Narrowed to what the evidence shows: artifacts are used in review; audit benefit is framework-level.",
+   "argument_note": "Pineau et al. report that code submission at NeurIPS 2019 was used by reviewers. Raji et al. show audit frameworks rely on recorded artifacts and traceability. Raff shows that documented hyper-parameters significantly raised independent reproduction across 255 papers. Together these support that code, settings and recorded trails let outsiders inspect how results were produced. The strongest counterevidence comes from Raff himself: released code did not predict independent reproduction. It is conceded, and the reason rests on code together with documented settings and derivation trails, not on code alone."
   }
  ],
  "counterargument": "Openness and documentation are necessary but not sufficient. Model-dependent outputs (remote Claude, local Qwen) cannot be pinned by the platform, and LLM outputs vary across runs even at temperature 0 with a fixed seed (Atil et al., preprint), so the claim is limited to the deterministic offline path. Repeatability of one configuration does not imply robustness (Bouthillier et al. 2021), and providing artifacts does not ensure that they build (Collberg and Proebsting 2016, not read in full; Pimentel et al. 2021 found pinned requirement files often failed to install).",
@@ -390,8 +453,9 @@
    "how_it_compares": "mir_eval standardizes MIR evaluation implementations; MidiGenesis metrics registry plays a similar role."
   }
  ],
- "gaps": "Collberg and Proebsting (CACM 2016) not obtained in full (CACM 403; the 2013 Arizona TR is not peer reviewed and not counted). McFee et al. on open MIR practice and ACM artifact-evaluation literature not covered. No music-specific reproducibility study of generation systems was found. LLM nondeterminism evidence is a preprint. The Pimentel and Samuel studies concern notebooks, not a symbolic-music platform.",
+ "gaps": "Collberg and Proebsting (CACM 2016) not obtained in full (CACM 403; the 2013 Arizona TR is not peer reviewed and not counted). McFee et al. on open MIR practice and ACM artifact-evaluation literature not covered. No music-specific reproducibility study of generation systems was found. LLM nondeterminism evidence is a preprint. The Pimentel and Samuel studies concern notebooks, not a symbolic-music platform. Revision 3 (evidence round 2): MARBLE (music benchmark, direct) added to R2; Raff 2019 added to R4 as support (documented settings) and as contrary (code release not significant). R1 and R3 unchanged (3 direct each); argument notes added. Still missing: a music-generation reproducibility study and peer-reviewed artifact-evaluation outcome data.",
  "wording_log": [
-  "2026-12-03 lead: applied wording corrections from review-rereview-C07-C08-C09-C20.json"
+  "2026-12-03 lead: applied wording corrections from review-rereview-C07-C08-C09-C20.json",
+  "2026-12-03 worker ev2-d: revision-3 links and argument notes added"
  ]
 }

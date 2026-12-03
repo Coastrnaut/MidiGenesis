@@ -25,3 +25,8 @@ url:ARIES,ARIES (Mohan et al. 1992),1992,title,exclude,no lawful full text fetch
 isbn:0-201-10715-5,Concurrency Control and Recovery in Database Systems (Ch.6),1987,full_text,include,revision 2: distinct work for narrowed R4 (deferred update/shadowing); indirect,C07-R4
 doi:10.1145/32204.32220,Concurrency control performance modeling: alternatives and implications,1987,full_text,include,revision 2: contrary (restart costs under contention),C07-R1
 doi:10.1145/1071610.1071615,Making snapshot isolation serializable,2005,title,exclude,revision 2: no lawful full text obtained; not read,C07-R1
+doi:10.1016/j.softx.2026.103158,SeraEdit: Scoped and validated language-guided MusicXML editing (author R1 manuscript),2026,full_text,include,"revision 3: direct music-domain evidence for stale refusal, atomic rollback, protected scope, unchanged state",C07-R1;C07-R2;C07-R3;C07-R4
+arxiv:2611.29225,IteraSong: LLM-Guided Iterative Symbolic Music Creation in a Web DAW,2026,full_text,include,"revision 3: direct; transactional revisions, rejection before mutation",C07-R2;C07-R4
+doi:10.1145/568513.568515,Cooperative visual manipulation of music notation (MOODS),2002,full_text,include,revision 3: direct; conflict filtering and per-part permission profiles in a cooperative score editor,C07-R1;C07-R3
+url:zenodo.org/records/924191,A Hierarchic Diff Algorithm for Collaborative Music Document Editing,2017,full_text,exclude,revision 3: one worked example only; kept as contrary context (collaborative music versioning under-studied),C07-R1
+arxiv:2512.03289,DAWZY,2025,full_text,exclude,"revision 3: atomicity/undo asserted, not measured",C07-R2
