@@ -5,7 +5,7 @@
 - **PlanRow** (`rows.jsonl`, one per plan file; 183): provider, arm, prompt, seed, plan_sha256 (= recorded
   mgl_sha256 check), validate_rc, compile_rc, compile_notes (full), midi_sha256_a, midi_sha256_b, identical_bytes,
   identical_events, summary (common.summary), rt_ok, rt_identical, rt_events, rt_events_rt, rt_preserved_fraction,
-  rt_overlap_warnings, census {recorded, cli_v2, py_v2_matches_cli, py_v1, overlaps, status
+  rt_overlap_warnings; derived by x8_analyze.py (not stored by the run): census {recorded, cli_v2, py_v2_matches_cli, py_v1, overlaps, status
   (identical|drift|not_comparable), reason}.
   State: file → validated (accepted|rejected) → realised (ok|failed) → roundtripped.
 - **ProxyRow** (`proxy_rows.jsonl`): arm (P-text|P-hint), prompt, seed, rc, preset_line, summary, mid_sha256.
