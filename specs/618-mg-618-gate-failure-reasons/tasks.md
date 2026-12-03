@@ -38,7 +38,7 @@ contracts/gate-reasons.md, quickstart)
 - [X] T015 Build Release and run `ctest --preset windows-msvc-release -R "gate_reasons|mgl_gate|mcp\.|McpEvaluation|analysis|cli\.mgl|reference_song|export"` (save log)
 - [X] T016 Build and run the Qt-free core release (`windows-msvc-core-release`) `core.gate_reasons` and core MGL CLI tests (save log)
 - [X] T017 [P] Document gate reasons in the user-facing CLI guide where `hardGatePassed` is shown (`docs/guides/tutorial.md`)
-- [ ] T018 Run `ctest --preset windows-msvc-release -R "^(governance|docs)\."`, save evidence summary `.autonomy/evidence/MG-618/README.md`, commit
+- [X] T018 Run `ctest --preset windows-msvc-release -R "^(governance|docs)\."`, save evidence summary `.autonomy/evidence/MG-618/README.md`, commit
 
 ## Dependencies
 
@@ -60,4 +60,4 @@ FR-007 T011/T015 · FR-008 T003/T012 · FR-009 T004/T013 · FR-010 T016
 
 ## Phase 7: Convergence
 
-- [ ] T019 Assert in tests/core_standalone/gate_reasons_check.cpp that an exported bundle's quality_report.json carries hardGateReasons for a failing song and omits it for a passing one per FR-007 (partial)
+- [X] T019 Assert in tests/core_standalone/gate_reasons_check.cpp that an exported bundle's quality_report.json carries hardGateReasons for a failing song and omits it for a passing one per FR-007 (partial)

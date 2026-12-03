@@ -219,6 +219,8 @@ MG_TEST_MAIN(gate_reasons_check) {
     {
         namespace fs = std::filesystem;
         const fs::path root = fs::temp_directory_path() / ("mg618_gate_" + std::to_string(std::random_device{}()));
+        std::error_code mk;
+        fs::create_directories(root, mk);
         exporter::BundleOptions bo;
         bo.renderAudio = false;
         bo.includeVariations = false;
