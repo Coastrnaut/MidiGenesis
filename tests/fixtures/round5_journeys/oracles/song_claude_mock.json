@@ -1,0 +1,281 @@
+{
+  "counts_as_real": false,
+  "evidence_class": "scripted-mock",
+  "journey": "song_claude_mock",
+  "mock": true,
+  "regenerate": "mg_core_tests round5_journeys_check tests/fixtures/round5_journeys --write-oracles tests/fixtures/round5_journeys/oracles",
+  "schema": "mg.round5.journey/1",
+  "stages": [
+    "brief_to_plan",
+    "lint",
+    "compile",
+    "metrics",
+    "critique",
+    "revision",
+    "export"
+  ],
+  "steps": [
+    {
+      "actor": "mock-model",
+      "n": 1,
+      "name": "plan_attempt",
+      "obs": {
+        "attempts": 2,
+        "mgl_sha256": "f7d333f1e1aad3ba492605da1a9286ea4d6d0aa2b407de315238e662df44b0f2",
+        "plan_source": "model reply from a scripted mock (not a real model)",
+        "prompt": "plan.system v2",
+        "repair_names_lint_rule": true,
+        "repair_turns": 1,
+        "requests": 2
+      },
+      "provider": {
+        "kind": "claude",
+        "mock": true,
+        "name": "mock-claude-planner"
+      },
+      "stage": "brief_to_plan",
+      "status": "proposed",
+      "surface": "planner"
+    },
+    {
+      "actor": "system",
+      "n": 2,
+      "name": "flow_step",
+      "obs": {},
+      "stage": "brief_to_plan",
+      "status": "review",
+      "surface": "flow"
+    },
+    {
+      "actor": "system",
+      "n": 3,
+      "name": "generation_plan_text",
+      "obs": {
+        "sha256": "f7d333f1e1aad3ba492605da1a9286ea4d6d0aa2b407de315238e662df44b0f2"
+      },
+      "stage": "brief_to_plan",
+      "status": "ok",
+      "surface": "flow"
+    },
+    {
+      "actor": "system",
+      "n": 4,
+      "name": "lint_plan",
+      "obs": {
+        "error_rules": [],
+        "errors": 0,
+        "ok": true,
+        "source_sha256": "f7d333f1e1aad3ba492605da1a9286ea4d6d0aa2b407de315238e662df44b0f2",
+        "warnings": 0
+      },
+      "stage": "lint",
+      "status": "ok",
+      "surface": "mcp"
+    },
+    {
+      "actor": "system",
+      "n": 5,
+      "name": "compile_song_candidate",
+      "obs": {
+        "approval": "pending",
+        "author": "agent:assistant",
+        "draft_branch": true,
+        "main_unchanged": true,
+        "target": "song"
+      },
+      "stage": "compile",
+      "status": "pending",
+      "surface": "mcp"
+    },
+    {
+      "actor": "system",
+      "n": 6,
+      "name": "open_session",
+      "obs": {},
+      "stage": "compile",
+      "status": "ok",
+      "surface": "mcp"
+    },
+    {
+      "actor": "system",
+      "n": 7,
+      "name": "compile_session_candidate",
+      "obs": {
+        "notes": 317,
+        "revision": "r1-4595894bfab95294d2e9d474150ac3d0d1a2a8b63fc7651b43d77f0a51dbb189",
+        "target": "session"
+      },
+      "stage": "compile",
+      "status": "ok",
+      "surface": "mcp"
+    },
+    {
+      "actor": "system",
+      "n": 8,
+      "name": "song_metrics",
+      "obs": {
+        "family": "song",
+        "known": 7,
+        "values": {
+          "song.energy_curve_fit": 0.253,
+          "song.hook_distinctiveness": 0.2857,
+          "song.hook_recurrence": "unknown",
+          "song.melody_chord_tone_time": 0.7374,
+          "song.melody_fit_section_min": 1.0,
+          "song.melody_in_scale_time": 1.0,
+          "song.melody_strong_beat_chord_tones": 1.0,
+          "song.section_contrast": 0.0498
+        }
+      },
+      "stage": "metrics",
+      "status": "ok",
+      "surface": "mcp"
+    },
+    {
+      "actor": "system",
+      "n": 9,
+      "name": "gate",
+      "obs": {
+        "errors": 0,
+        "passed": true,
+        "warnings": 0
+      },
+      "stage": "metrics",
+      "status": "passed",
+      "surface": "mcp"
+    },
+    {
+      "actor": "mock-model",
+      "n": 10,
+      "name": "critic_diff",
+      "obs": {
+        "changes": 1,
+        "diff_reasons": [],
+        "diff_requested": true,
+        "findings": 24,
+        "op": "replace",
+        "provenance_source": "mock",
+        "requests": 1,
+        "statement": "TRACK LEAD"
+      },
+      "provider": {
+        "kind": "claude",
+        "mock": true,
+        "name": "mock-claude-critic"
+      },
+      "stage": "critique",
+      "status": "accepted",
+      "surface": "critic"
+    },
+    {
+      "actor": "person-simulated",
+      "n": 11,
+      "name": "person_applies_diff",
+      "obs": {
+        "sha256": "6871acd6a3fc15558e58855c794fdfd9594996ab177858b8064a64c9ba9692de"
+      },
+      "stage": "revision",
+      "status": "ok",
+      "surface": "workspace"
+    },
+    {
+      "actor": "system",
+      "n": 12,
+      "name": "lint_revised",
+      "obs": {
+        "error_rules": [],
+        "errors": 0,
+        "ok": true,
+        "source_sha256": "6871acd6a3fc15558e58855c794fdfd9594996ab177858b8064a64c9ba9692de",
+        "warnings": 0
+      },
+      "stage": "lint",
+      "status": "ok",
+      "surface": "mcp"
+    },
+    {
+      "actor": "system",
+      "n": 13,
+      "name": "compile_revised_session_candidate",
+      "obs": {
+        "notes": 326,
+        "revision": "r1-d57899b13b039529813333efaabaa6d0cc91677433db0b10f7f0c751f73fc29d",
+        "target": "session"
+      },
+      "stage": "compile",
+      "status": "ok",
+      "surface": "mcp"
+    },
+    {
+      "actor": "system",
+      "n": 14,
+      "name": "compare_revision",
+      "obs": {
+        "after": 0.6703,
+        "before": 0.7374,
+        "changed": true,
+        "metric": "song.melody_chord_tone_time"
+      },
+      "stage": "revision",
+      "status": "ok",
+      "surface": "mcp"
+    },
+    {
+      "actor": "system",
+      "n": 15,
+      "name": "compile_revised_song_candidate",
+      "obs": {
+        "approval": "pending",
+        "author": "agent:assistant",
+        "draft_branch": true,
+        "main_unchanged": true,
+        "target": "song"
+      },
+      "stage": "compile",
+      "status": "pending",
+      "surface": "mcp"
+    },
+    {
+      "actor": "system",
+      "n": 16,
+      "name": "export_before_approval",
+      "obs": {
+        "code": "mcp.song.not_approved",
+        "unchanged": true
+      },
+      "stage": "export",
+      "status": "refused",
+      "surface": "mcp"
+    },
+    {
+      "actor": "person-simulated",
+      "n": 17,
+      "name": "person_approval_simulated",
+      "obs": {
+        "label": "TEST: simulated person approval",
+        "main_author": "user"
+      },
+      "stage": "approval",
+      "status": "ok",
+      "surface": "workspace"
+    },
+    {
+      "actor": "system",
+      "n": 18,
+      "name": "song_export",
+      "obs": {
+        "mgl_sha256": "6871acd6a3fc15558e58855c794fdfd9594996ab177858b8064a64c9ba9692de",
+        "midi_bytes": 3030,
+        "midi_sha256": "76f0316c14bee0fd1cc766378ecbb17829c1bc78913d71e33356df27d81c7699",
+        "smf_parses": true,
+        "smf_tracks": 4,
+        "written_to_disk": false
+      },
+      "stage": "export",
+      "status": "ok",
+      "surface": "mcp"
+    }
+  ],
+  "story": "US1",
+  "title": "Brief to exported song with a mocked Claude: plan with one lint repair turn, critic diff, revision"
+}

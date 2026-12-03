@@ -1,0 +1,104 @@
+{
+  "counts_as_real": false,
+  "evidence_class": "scripted-mock",
+  "journey": "provider_failure_offline",
+  "mock": true,
+  "regenerate": "mg_core_tests round5_journeys_check tests/fixtures/round5_journeys --write-oracles tests/fixtures/round5_journeys/oracles",
+  "schema": "mg.round5.journey/1",
+  "stages": [
+    "brief_to_plan",
+    "compile",
+    "metrics"
+  ],
+  "steps": [
+    {
+      "actor": "mock-model",
+      "n": 1,
+      "name": "plan_attempt",
+      "obs": {
+        "failure_code": "net.unreachable",
+        "failure_kind": "network",
+        "requests": 1
+      },
+      "provider": {
+        "kind": "claude",
+        "mock": true,
+        "name": "mock-claude-unreachable"
+      },
+      "stage": "brief_to_plan",
+      "status": "provider_failed",
+      "surface": "planner"
+    },
+    {
+      "actor": "system",
+      "n": 2,
+      "name": "offline_without_announcement",
+      "obs": {
+        "code": "orch.llmplan.fallback_not_shown"
+      },
+      "stage": "brief_to_plan",
+      "status": "refused",
+      "surface": "planner"
+    },
+    {
+      "actor": "system",
+      "n": 3,
+      "name": "offline_announced",
+      "obs": {
+        "fallback_reason": "Claude is not reachable; composing offline",
+        "mgl_sha256": "d1fc04f6443fccacf7a529c4868f3ce2a92981c0c5339d73e699444522031900",
+        "requests": 1,
+        "source": "offline_fallback"
+      },
+      "stage": "brief_to_plan",
+      "status": "offline_fallback",
+      "surface": "planner"
+    },
+    {
+      "actor": "system",
+      "n": 4,
+      "name": "open_session",
+      "obs": {},
+      "stage": "compile",
+      "status": "ok",
+      "surface": "mcp"
+    },
+    {
+      "actor": "system",
+      "n": 5,
+      "name": "compile_session_candidate",
+      "obs": {
+        "notes": 735,
+        "revision": "r1-4c902389f404a04108e71238f77c29b042fdd6afccde7164b3ee7ee2bcca4e63",
+        "target": "session"
+      },
+      "stage": "compile",
+      "status": "ok",
+      "surface": "mcp"
+    },
+    {
+      "actor": "system",
+      "n": 6,
+      "name": "song_metrics",
+      "obs": {
+        "family": "song",
+        "known": 7,
+        "values": {
+          "song.energy_curve_fit": 0.8847,
+          "song.hook_distinctiveness": 0.0,
+          "song.hook_recurrence": "unknown",
+          "song.melody_chord_tone_time": 0.3958,
+          "song.melody_fit_section_min": 0.4375,
+          "song.melody_in_scale_time": 1.0,
+          "song.melody_strong_beat_chord_tones": 0.4583,
+          "song.section_contrast": 0.4991
+        }
+      },
+      "stage": "metrics",
+      "status": "ok",
+      "surface": "mcp"
+    }
+  ],
+  "story": "US4",
+  "title": "Mocked provider failure: no resend, offline plan only after a shown announcement"
+}
