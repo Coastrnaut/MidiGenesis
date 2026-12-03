@@ -1,0 +1,41 @@
+(last 40 lines of the build log)
+  1>Automatic MOC and UIC for target midigenesis_studio
+  1>Automatic MOC and UIC for target midigenesis_ws_mcp
+  sample_extension.cpp
+  main.cpp
+  main.cpp
+  main.cpp
+  mocs_compilation_Release.cpp
+  Generating Code...
+  mcp_main.cpp
+  midigenesis_mcp.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-1\build\windows-msvc\Release\midigenesis_mcp.exe
+  main.cpp
+  sample_extension.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-1\build\windows-msvc\Release\sample_extension.exe
+  1>
+  mg_core_tests.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-1\build\windows-msvc\Release\mg_core_tests.exe
+  mocs_compilation_Release.cpp
+  Generating Code...
+  mocs_compilation_Release.cpp
+  Generating Code...
+  mocs_compilation_Release.cpp
+  Generating Code...
+  mgl_cli.cpp
+  midigenesis_ws.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-1\build\windows-msvc\Release\midigenesis_ws.exe
+  midigenesis_visualhost.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-1\build\windows-msvc\Release\midigenesis_visualhost.exe
+  midigenesis_ws_mcp.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-1\build\windows-msvc\Release\midigenesis_ws_mcp.exe
+  mocs_compilation_Release.cpp
+  Generating Code...
+  1>Automatic MOC and UIC for target mg_studio_tests
+  mocs_compilation_Release.cpp
+  1>Automatic MOC and UIC for target mg_qt_tests
+  Generating Code...
+  mg_test_runner_main.cpp
+  mocs_compilation_Release.cpp
+  Generating Code...
+  mg_test_runner_main.cpp
+  mocs_compilation_Release.cpp
+  Generating Code...
+  midigenesis_studio.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-1\build\windows-msvc\Release\midigenesis_studio.exe
+  midigenesis.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-1\build\windows-msvc\Release\midigenesis.exe
+  mg_studio_tests.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-1\build\windows-msvc\Release\mg_studio_tests.exe
+  mg_qt_tests.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-1\build\windows-msvc\Release\mg_qt_tests.exe

@@ -16,6 +16,7 @@
 #include "midigenesis/analysis/calibration.h"
 #include "midigenesis/analysis/ranking.h"
 #include "midigenesis/evolution/crossover_catalog.h"
+#include "midigenesis/evolution/melody_guards.h"
 #include "midigenesis/evolution/mutation_catalog.h"
 #include "midigenesis/mcp/music_tools.h"
 #include "midigenesis/mcp/tool_registry.h"
@@ -56,8 +57,11 @@ Json searchArgs(const mgtest::McpWorkspaceFixture::Opened& o, int population, in
                                {"strategies", Json(JsonArray{Json("contour_arch"), Json("contour_wave"), Json("contour_ascending")})}}),
                          args({{"track", Json("BASS")}, {"from_bar", Json(1)}, {"to_bar", Json(4)},
                                {"strategies", Json(JsonArray{Json("bass_octave"), Json("bass_walking")})}})});
+    // MG-622: these cases test budget, lineage, replay and locks with the wide contour engines (which the default melody
+    // guards reject as range sweeps), so they run with the guards explicitly off (the pre-MG-622 behaviour).
     return with(target(o), {{"base_revision", Json(o.revision)}, {"genes", genes}, {"objectives", objectives()}, {"population", Json(population)},
-                            {"generations", Json(generations)}, {"max_evaluations", Json(budget)}, {"keep", Json(keep)}, {"seed", Json(seed)}});
+                            {"generations", Json(generations)}, {"max_evaluations", Json(budget)}, {"keep", Json(keep)}, {"seed", Json(seed)},
+                            {"guards", Json(false)}});
 }
 
 // Result without per-session candidate ids (those are minted randomly per session).
@@ -230,8 +234,10 @@ void TestMcpEvolution::rankMatchesLibrary() {
         cands.emplace_back(cid);
         lib.push_back({cid, analysis::computeSymbolicMetrics(s->candidates.at(cid).project.score)});
     }
-    auto r = f.call("evolve.rank", with(target(o), {{"candidates", Json(cands)}, {"objectives", objectives()}}));
+    // MG-622: guards false gives exactly the library ranking on the stated objectives.
+    auto r = f.call("evolve.rank", with(target(o), {{"candidates", Json(cands)}, {"objectives", objectives()}, {"guards", Json(false)}}));
     QVERIFY2(!r.isError, r.text.c_str());
+    QVERIFY(!r.structured["guards"]["enabled"].asBool(true));
     analysis::RankingOptions opt;
     opt.objectives.resize(2);
     opt.objectives[0].metricId = "pitch.range_semitones";
@@ -248,6 +254,17 @@ void TestMcpEvolution::rankMatchesLibrary() {
         QCOMPARE(ranked[i]["front"].asInt(), static_cast<std::int64_t>(expected.value().ranked[i].front));
     }
     QVERIFY(r.structured["note"].asString().find("stated objectives") != std::string::npos);
+    // MG-622: guards on (default) gives the guarded core ranking (guard objectives added, guard-failing versions last).
+    auto guarded = f.call("evolve.rank", with(target(o), {{"candidates", Json(cands)}, {"objectives", objectives()}}));
+    QVERIFY2(!guarded.isError, guarded.text.c_str());
+    auto expectedGuarded = evo::rankWithGuards(lib, {}, opt, true, false);
+    QVERIFY(expectedGuarded.ok());
+    const auto& gr = guarded.structured["ranked"].asArray();
+    QCOMPARE(gr.size(), expectedGuarded.value().ranked.size());
+    for (std::size_t i = 0; i < gr.size(); ++i) {
+        QCOMPARE(gr[i]["id"].asString(), expectedGuarded.value().ranked[i].ranked.id);
+        QCOMPARE(gr[i]["eligible"].asBool(), expectedGuarded.value().ranked[i].eligible);
+    }
     auto bad = f.call("evolve.rank", with(target(o), {{"candidates", Json(JsonArray{Json("c_" + std::string(32, '0'))})}, {"objectives", objectives()}}));
     QVERIFY(bad.isError && bad.text.find("mcp.workspace.unknown_candidate") != std::string::npos);
 }
