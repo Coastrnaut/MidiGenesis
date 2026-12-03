@@ -1,0 +1,12 @@
+work_key,title,year,stage,decision,reason,claim_reason
+doi:10.1145/3359591.3359737,Local-first software,2019,full_text,include,Local processing avoids server access,C10-R1
+doi:10.1109/TSE.2008.88,Engineering Privacy,2009,full_text,include,Network vs client-centric; identifiability,C10-R1
+doi:10.1007/978-3-642-55415-5_38,Privacy Design Strategies,2014,full_text,include,SEPARATE and MINIMISE strategies,C10-R1;C10-R2
+arxiv:2310.07298,Beyond Memorization: Violating Privacy via Inference with LLMs,2024,full_text,include,Free text leaks inferable attributes,C10-R2
+doi:10.1145/3613904.3642385,"It's a Fair Game, or Is It?",2024,full_text,include,Unneeded PII in payloads; creative IP concerns,C10-R2;C10-R4
+doi:10.1109/PROC.1975.9939,The protection of information in computer systems,1975,full_text,include,Fail-safe defaults/least privilege,C10-R3
+doi:10.1145/3605764.3623985,Not what you've signed up for,2023,full_text,include,Exfiltration via URLs/search,C10-R3
+arxiv:2503.18813,Defeating Prompt Injections by Design,2025,full_text,include,Data-flow policies block exfiltration,C10-R3
+arxiv:2407.11438,Trust No Bot,2024,full_text,include,PII density of chatbot transcripts,C10-R4
+arxiv:2012.07805,Extracting Training Data from Large Language Models,2021,full_text,include,Retained text extractable,C10-R4
+title:Gurses-Troncoso-Diaz-2011-engineering-privacy-by-design,Engineering privacy by design (CPDP 2011),2011,title,exclude,Not retrieved in time; cited within Hoepman,C10-R2

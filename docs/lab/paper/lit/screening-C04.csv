@@ -1,0 +1,20 @@
+work_key,title,year,stage,decision,reason,claim_reason
+arxiv:2404.18081,ComposerX: Multi-Agent Symbolic Music Composition with LLMs,2024,full_text,include,music multi-agent roles vs single agent,C04-R1
+arxiv:2402.17785,ByteComposer: a Human-like Melody Composition Method based on Language Model Agent,2024,full_text,include,"staged plan then generate, melody",C04-R2
+arxiv:2509.00132,CoComposer: LLM Multi-agent Collaborative Music Composition,2025,full_text,include,contrary: single agent comparable,C04-R1 (contrary)
+arxiv:2308.00352,MetaGPT: Meta Programming for A Multi-Agent Collaborative Framework,2024,full_text,include,"role ablation, shared structured documents",C04-R2
+doi:10.18653/v1/2024.acl-long.810,ChatDev: Communicative Agents for Software Development,2024,full_text,include,role-removal and phase ablations,C04-R1;C04-R3;C04-R4
+doi:10.1145/3672459,Self-Collaboration Code Generation via ChatGPT,2024,full_text,include,analyst/coder/tester ablation,C04-R1;C04-R2
+arxiv:2305.14325,Improving Factuality and Reasoning in Language Models through Multiagent Debate,2024,full_text,include,debate critics,C04-R3
+arxiv:2306.09896,Is Self-Repair a Silver Bullet for Code Generation?,2024,full_text,include,separate stronger critic,C04-R3
+doi:10.18653/v1/2024.acl-long.331,Rethinking the Bounds of LLM Reasoning: Are Multi-Agent Discussions the Key?,2024,full_text,include,contrary: single agent with strong prompt,C04-R3 (contrary)
+arxiv:2311.17371,Should we be going MAD? A Look at Multi-Agent Debate Strategies for LLMs,2024,full_text,include,contrary: MAD not reliably better,C04-R3 (contrary)
+arxiv:2310.01798,Large Language Models Cannot Self-Correct Reasoning Yet,2024,full_text,include,contrary: debate vs self-consistency at equal responses,C04-R3 (contrary)
+arxiv:2402.05120,More Agents Is All You Need,2024,full_text,include,counterargument: accuracy scales with sampled agents,counterargument
+arxiv:2604.02460,Single-Agent LLMs Outperform Multi-Agent Systems on Multi-Hop Reasoning Under Equal Thinking Token Budgets,2026,full_text,include,contrary: budget-matched single agent,C04-R1;C04-R2 (contrary)
+arxiv:2503.13657,Why Do Multi-Agent LLM Systems Fail?,2025,full_text,include,failure taxonomy by stage,C04-R4;C04-R2 (contrary)
+arxiv:2505.00212,Which Agent Causes Task Failures and When? On Automated Failure Attribution of LLM Multi-Agent Systems,2025,full_text,include,attribution from logs,C04-R4
+arxiv:2609.04217,"At Equal Inference Cost, Multi-Agent Structure Does Not Beat a Single Frozen Agent",2026,full_text,exclude,identity anomaly: arXiv ID 2609 vs listed 25 Jun 2026 date; TPAMI header unverified,C04 (contrary candidate)
+doi:10.18653/v1/2024.emnlp-main.992,Encouraging Divergent Thinking in Large Language Models through Multi-Agent Debate,2024,title,exclude,redundant with Du et al. for debate; not read in full,C04-R3
+arxiv:2402.16153,ChatMusician: Understanding and Generating Music Intrinsically with LLM,2024,title,exclude,"single model, not role specialization",C04
+doi:10.18653/v1/2025.acl-long.421,MultiAgentBench: Evaluating the Collaboration and Competition of LLM agents,2025,title,exclude,benchmark of collaboration; not read for time; candidate for lead,C04

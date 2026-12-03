@@ -1,0 +1,17 @@
+work_key,title,year,stage,decision,reason,claim_reason
+arxiv:2211.09110,Holistic Evaluation of Language Models,2023,full_text,include,standardized conditions; runtime confounds,C11-R1;C11-R3 (contrary)
+arxiv:2405.14782,Lessons from the Trenches on Reproducible Evaluation of Language Models,2024,full_text,include,implementation details change rankings,C11-R1
+arxiv:2407.01502,AI Agents That Matter,2025,full_text,include,non-standard evaluation; cost Pareto,C11-R1;C11-R3
+arxiv:2310.11324,Quantifying Language Models' Sensitivity to Spurious Features in Prompt Design,2024,full_text,include,contrary: fixed format bias,C11-R1 (contrary)
+arxiv:2501.10868,JSONSchemaBench: A Rigorous Benchmark of Structured Outputs for Language Models,2025,full_text,include,provider feature coverage,C11-R2
+arxiv:2604.02460,Single-Agent LLMs Outperform Multi-Agent Systems on Multi-Hop Reasoning Under Equal Thinking Token Budgets,2026,full_text,include,budget control not enforced; token accounting,C11-R2;C11-R3 (contrary)
+doi:10.1162/99608f92.5317da47,How Is ChatGPT's Behavior Changing Over Time?,2024,full_text,include,version drift; format vs correctness,C11-R2;C11-R4
+arxiv:2305.05176,FrugalGPT: How to Use Large Language Models While Reducing Cost and Improving Performance,2024,full_text,include,heterogeneous pricing,C11-R3
+arxiv:2404.14618,Hybrid LLM: Cost-Efficient and Quality-Aware Query Routing,2024,full_text,include,edge-cloud routing tradeoff,C11-R3
+arxiv:2406.18665,RouteLLM: Learning to Route LLMs with Preference Data,2025,full_text,exclude,redundant with FrugalGPT and Hybrid LLM for R3,C11-R3
+doi:10.18653/v1/2024.findings-acl.664,StableToolBench: Towards Stable Large-Scale Benchmarking on Tool Learning of Large Language Models,2024,full_text,include,API failures confound scores,C11-R4
+doi:10.18653/v1/2024.emnlp-industry.91,Let Me Speak Freely? A Study On The Impact Of Format Restrictions On Large Language Model Performance,2024,full_text,include,parse errors vs reasoning,C11-R4;C11-R1 (contrary)
+arxiv:2408.04667,"Non-Determinism of ""Deterministic"" LLM Settings",2024,full_text,include,contrary: run-to-run variance,C11-R4 (contrary)
+arxiv:2509.00132,CoComposer: LLM Multi-agent Collaborative Music Composition,2025,full_text,include,closest work: cross-provider music system,closest_work
+W7238670041,The Berkeley Function Calling Leaderboard (BFCL): From Tool Use to Agentic Evaluation of Large Language Models,2025,title,exclude,no open full text located in this session,C11-R2
+arxiv:2607.13080,Inference Economics of Enterprise Coding Agents: A Case Study of Cloud vs. On-Premise LLMs,2026,title,exclude,not read; flagged as lead for local-vs-cloud cost,C11-R3

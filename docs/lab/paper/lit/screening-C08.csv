@@ -1,0 +1,19 @@
+work_key,title,year,stage,decision,reason,claim_reason
+url:colinraffel.com/publications/ismir2016extracting.pdf,Extracting Ground Truth Information from MIDI Files: A MIDIfesto,2016,full_text,include,supports reason (direct),C08-R1
+arxiv:2008.01951,MusPy: A Toolkit for Symbolic Music Generation,2020,full_text,include,supports reason (direct),C08-R1
+arxiv:2206.01071,Partitura: A Python Package for Symbolic Music Processing,2022,full_text,include,supports reason (direct),C08-R1
+url:colinraffel.com/publications/ismir2016extracting.pdf,Extracting Ground Truth Information from MIDI Files: A MIDIfesto,2016,full_text,include,contrary evidence,C08-R1
+url:colinraffel.com/publications/ismir2016extracting.pdf,Extracting Ground Truth Information from MIDI Files: A MIDIfesto,2016,full_text,include,supports reason (direct),C08-R2
+doi:10.1145/3394171.3413671,Pop Music Transformer: Beat-based Modeling and Generation of Expressive Pop Piano Compositions,2020,full_text,include,supports reason (indirect),C08-R2
+arxiv:2310.08497,Impact of Time and Note Duration Tokenizations on Deep Learning Symbolic Music Modeling,2023,full_text,include,supports reason (indirect),C08-R2
+doi:10.1145/3394171.3413671,Pop Music Transformer: Beat-based Modeling and Generation of Expressive Pop Piano Compositions,2020,full_text,include,contrary evidence,C08-R2
+arxiv:2008.01951,MusPy: A Toolkit for Symbolic Music Generation,2020,full_text,include,supports reason (direct),C08-R3
+arxiv:2206.01071,Partitura: A Python Package for Symbolic Music Processing,2022,full_text,include,supports reason (direct),C08-R3
+url:ismir2010.ismir.net/proceedings/ismir2010-108.pdf,music21: A Toolkit for Computer-Aided Musicology and Symbolic Music Data,2010,full_text,include,supports reason (indirect),C08-R3
+doi:10.1145/3358664.3358671,A diff procedure for music score files,2019,full_text,include,contrary evidence,C08-R3
+doi:10.1145/3358664.3358671,A diff procedure for music score files,2019,full_text,include,supports reason (direct),C08-R4
+url:ismir2018.ismir.net/doc/pdfs/148_Paper.pdf,Evaluating Automatic Polyphonic Music Transcription,2018,full_text,include,supports reason (indirect),C08-R4
+url:colinraffel.com/publications/ismir2014mir_eval.pdf,mir_eval: A Transparent Implementation of Common MIR Metrics,2014,full_text,include,supports reason (indirect),C08-R4
+arxiv:2008.07142,POP909 (wrong ID fetched),2020,title,exclude,wrong arXiv ID; not MusPy,C08-R1
+doi:10.48550/arxiv.2606.31595,Dilemmadata: On the Interoperability of Heterogeneous Roman Numeral Datasets,2026,title,exclude,"harmonic annotation datasets, not MIDI/MusicXML roundtrip; not read",C08-R1
+doi:10.48550/arxiv.2610.38545,TSM diff: parallel-tree-traversal comparison of music score files,2026,title,exclude,not read in time; candidate for C08-R4 follow-up,C08-R4

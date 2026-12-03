@@ -1,0 +1,15 @@
+work_key,title,year,stage,decision,reason,claim_reason
+arxiv:2210.03629,ReAct: Synergizing Reasoning and Acting in Language Models,2023,full_text,include,hallucination failure analysis; trace inspection,C05-R1;C05-R4
+arxiv:2305.11738,CRITIC: Large Language Models Can Self-Correct with Tool-Interactive Critiquing,2024,full_text,include,w/o tool ablation,C05-R1
+arxiv:2302.04761,Toolformer: Language Models Can Teach Themselves to Use Tools,2023,full_text,include,calculator disabled vs enabled,C05-R1
+arxiv:2211.10435,PAL: Program-aided Language Models,2023,title,exclude,redundant with Toolformer/CRITIC for computed facts,C05-R1
+arxiv:2405.15793,SWE-agent: Agent-Computer Interfaces Enable Automated Software Engineering,2024,full_text,include,edit command and lint guardrail ablations,C05-R2;C05-R3
+arxiv:2402.01030,Executable Code Actions Elicit Better LLM Agents,2024,full_text,include,executable action formats; JSON weaker (contrary),C05-R2
+arxiv:2501.10868,JSONSchemaBench: A Rigorous Benchmark of Structured Outputs for Language Models,2025,full_text,include,schema-constrained output compliance,C05-R2
+arxiv:2304.05128,Teaching Large Language Models to Self-Debug,2024,full_text,include,execution feedback ablation,C05-R3
+doi:10.1162/tacl_a_00713,When Can LLMs Actually Correct Their Own Mistakes? A Critical Survey of Self-Correction of LLMs,2024,full_text,include,reliable external feedback,C05-R3
+arxiv:2503.13657,Why Do Multi-Agent LLM Systems Fail?,2025,full_text,include,trace taxonomy agreement,C05-R4
+arxiv:2505.00212,Which Agent Causes Task Failures and When? On Automated Failure Attribution of LLM Multi-Agent Systems,2025,full_text,include,automated attribution accuracy,C05-R4
+doi:10.18653/v1/2024.emnlp-industry.91,Let Me Speak Freely? A Study On The Impact Of Format Restrictions On Large Language Model Performance,2024,full_text,include,contrary: format restrictions hurt reasoning,C05-R2 (contrary)
+arxiv:2402.17785,ByteComposer: a Human-like Melody Composition Method based on Language Model Agent,2024,full_text,include,closest work: music toolbox checks,closest_work
+arxiv:2303.11366,Reflexion: Language Agents with Verbal Reinforcement Learning,2023,title,exclude,uses test/environment feedback; covered by Self-Debugging and Kamoi survey,C05-R3

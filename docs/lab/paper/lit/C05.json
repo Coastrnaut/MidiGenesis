@@ -1,0 +1,350 @@
+{
+ "claim": "C05",
+ "claim_text": "Executable musical tools can reduce unsupported revision diagnoses.",
+ "revised_claim": "Executable tools that return observable facts and validate proposed edits are associated with fewer hallucinated diagnoses and invalid edits in text and code agents; this has not been tested for musical tools, and trace-based attribution of remaining errors is still unreliable.",
+ "reasons": [
+  {
+   "id": "C05-R1",
+   "text": "Because inspection provides observable note facts.",
+   "revised_text": "Because tool observations ground a model's reasoning in retrieved or computed facts, reducing hallucinated claims (shown for search, calculators and interpreters, not yet for note inspection).",
+   "status": "narrowed",
+   "links": [
+    {
+     "work_key": "arxiv:2210.03629",
+     "title": "ReAct: Synergizing Reasoning and Acting in Language Models",
+     "authors": "Shunyu Yao; Jeffrey Zhao; Dian Yu; Nan Du; Izhak Shafran; Karthik Narasimhan; Yuan Cao",
+     "year": 2023,
+     "venue": "ICLR 2023 (per PDF header)",
+     "doi": "",
+     "arxiv": "2210.03629",
+     "openalex": "",
+     "url": "https://arxiv.org/abs/2210.03629",
+     "version": "published",
+     "access": "full_text",
+     "locator": "Sec 3.3, Table 2",
+     "finding": "In 200 manually labelled HotpotQA trajectories, hallucination made up 56% of chain-of-thought failures but 0% of ReAct failures, and ReAct had fewer false positives (6% vs 14%).",
+     "entailment": "Interleaving tool observations with reasoning reduced unsupported (hallucinated) claims.",
+     "context": "Knowledge-intensive QA (HotpotQA, FEVER) with PaLM-540B and a Wikipedia API.",
+     "limitations": "Facts come from search, not from symbolic score inspection.",
+     "directness": "indirect",
+     "counterevidence": "ReAct had more reasoning errors (47% vs 16%) and 23% of its failures came from uninformative search results.",
+     "cache_sha256": "f285b0971ae4a790e402fb93966bed3adde2cf0a04977d08b2b40d6ab0cace69"
+    },
+    {
+     "work_key": "arxiv:2305.11738",
+     "title": "CRITIC: Large Language Models Can Self-Correct with Tool-Interactive Critiquing",
+     "authors": "Zhibin Gou; Zhihong Shao; Yeyun Gong; Yelong Shen; Yujiu Yang; Nan Duan; Weizhu Chen",
+     "year": 2024,
+     "venue": "ICLR 2024 (per arXiv comment)",
+     "doi": "",
+     "arxiv": "2305.11738",
+     "openalex": "",
+     "url": "https://arxiv.org/abs/2305.11738",
+     "version": "published",
+     "access": "full_text",
+     "locator": "Sec 4.1-4.2, Tables 1-2 (CRITIC vs CRITIC w/o Tool)",
+     "finding": "Removing the search API or interpreter from CRITIC lowered results (e.g. AmbigNQ EM 50.0 to 42.0 for one backbone in Table 1) and without execution feedback program correction became limited and unstable, sometimes degrading.",
+     "entailment": "The same critique loop is better grounded when its evidence comes from tools.",
+     "context": "Free-form QA, mathematical program synthesis, toxicity reduction; ChatGPT, text-davinci-003, LLaMA-2.",
+     "limitations": "No music domain.",
+     "directness": "direct",
+     "counterevidence": "none found",
+     "cache_sha256": "ed5cbff53c8ff550b72d6abba0d7e4d83c5d214d61d0fafde10cbe4bbfc31a5b"
+    },
+    {
+     "work_key": "arxiv:2302.04761",
+     "title": "Toolformer: Language Models Can Teach Themselves to Use Tools",
+     "authors": "Timo Schick; Jane Dwivedi-Yu; Roberto Dessì; Roberta Raileanu; Maria Lomeli; Luke Zettlemoyer; Nicola Cancedda; Thomas Scialom",
+     "year": 2023,
+     "venue": "NeurIPS 2023 (per OpenAlex locations)",
+     "doi": "",
+     "arxiv": "2302.04761",
+     "openalex": "W7133214447",
+     "url": "https://arxiv.org/abs/2302.04761",
+     "version": "published",
+     "access": "full_text",
+     "locator": "Sec 4.2.2, Table 4",
+     "finding": "Allowing calculator calls more than doubled Toolformer's accuracy on ASDiv, SVAMP and MAWPS compared with the same model with API calls disabled.",
+     "entailment": "Computed facts from a tool replace error-prone internal computation.",
+     "context": "GPT-J fine-tuned to call APIs; math word problems.",
+     "limitations": "Fine-tuned small model; arithmetic, not musical inspection.",
+     "directness": "indirect",
+     "counterevidence": "none found",
+     "cache_sha256": "6d7483d94653008e40c2058a1c22441c92e3713dae278b6361e8efc447c99522"
+    }
+   ],
+   "contrary": [
+    {
+     "work_key": "arxiv:2210.03629",
+     "title": "ReAct: Synergizing Reasoning and Acting in Language Models",
+     "locator": "Table 2",
+     "finding": "Tool grounding raised reasoning-error failures and added search-failure modes.",
+     "bearing": "Observations help only when informative and correctly used."
+    }
+   ],
+   "note": "Narrowed: evidence concerns generic tools; note-level inspection tools are untested."
+  },
+  {
+   "id": "C05-R2",
+   "text": "Because structured patches make edits executable.",
+   "revised_text": "Because edits expressed as constrained, machine-executable actions (an edit command with explicit ranges, code actions, or schema-constrained outputs) can be applied and checked mechanically, whereas free-form rewrites are error-prone.",
+   "status": "narrowed",
+   "links": [
+    {
+     "work_key": "arxiv:2405.15793",
+     "title": "SWE-agent: Agent-Computer Interfaces Enable Automated Software Engineering",
+     "authors": "John Yang; Carlos E. Jimenez; Alexander Wettig; Kilian Lieret; Shunyu Yao; Karthik Narasimhan; Ofir Press",
+     "year": 2024,
+     "venue": "NeurIPS 2024 (38th Conference on Neural Information Processing Systems, per PDF footer)",
+     "doi": "",
+     "arxiv": "2405.15793",
+     "openalex": "",
+     "url": "https://arxiv.org/abs/2405.15793",
+     "version": "published",
+     "access": "full_text",
+     "locator": "Sec 5.1, Table 3, Fig. 6",
+     "finding": "Replacing bash-style editing (whole-file redirection or sed) with a single range-based edit command raised SWE-bench Lite resolution from 10.3% to 18.0% (with linting); the authors attribute the gap to whole-file rewrites being error-prone and silent.",
+     "entailment": "A structured, executable edit operation outperformed unstructured rewriting.",
+     "context": "Repository issue repair, GPT-4 Turbo, 300-instance SWE-bench Lite subset.",
+     "limitations": "Code, not music; single benchmark.",
+     "directness": "direct",
+     "counterevidence": "none found",
+     "cache_sha256": "d171e0693060b910ceb2cddd0fd4bc7cae302005d42d0d8059bfdbe056c3adba"
+    },
+    {
+     "work_key": "arxiv:2402.01030",
+     "title": "Executable Code Actions Elicit Better LLM Agents",
+     "authors": "Xingyao Wang; Yangyi Chen; Lifan Yuan; Yizhe Zhang; Yunzhu Li; Hao Peng; Heng Ji",
+     "year": 2024,
+     "venue": "ICML 2024 (per arXiv comment and OpenAlex)",
+     "doi": "",
+     "arxiv": "2402.01030",
+     "openalex": "W4391555701",
+     "url": "https://arxiv.org/abs/2402.01030",
+     "version": "published",
+     "access": "full_text",
+     "locator": "Sec 2.3, Tables 2-3; Abstract",
+     "finding": "Expressing agent actions as executable Python gave up to 20% higher success than JSON or text action formats across 17 LLMs, with JSON consistently weaker.",
+     "entailment": "Executable action formats improve the reliability of tool actions.",
+     "context": "API-Bank atomic calls and the M3ToolEval multi-tool benchmark.",
+     "limitations": "Shows code beats JSON: supports executability, not JSON patches specifically.",
+     "directness": "indirect",
+     "counterevidence": "JSON-structured actions were the weakest format in their comparison.",
+     "cache_sha256": "749a45e36cf89fc7e1b701a2a72f6609ce8d3697577ceb0fff5ce9339ce8539e"
+    },
+    {
+     "work_key": "arxiv:2501.10868",
+     "title": "JSONSchemaBench: A Rigorous Benchmark of Structured Outputs for Language Models",
+     "authors": "Saibo Geng; Hudson Cooper; Michał Moskal; Samuel Jenkins; Julian Berman; Nathan Ranchin; Robert West; Eric Horvitz; Harsha Nori",
+     "year": 2025,
+     "venue": "arXiv preprint (under review per PDF)",
+     "doi": "",
+     "arxiv": "2501.10868",
+     "openalex": "",
+     "url": "https://arxiv.org/abs/2501.10868",
+     "version": "preprint",
+     "access": "full_text",
+     "locator": "Sec 5.2 (empirical coverage, compliance rate)",
+     "finding": "Unconstrained (LM-only) generation had the lowest JSON-schema compliance rate, while constrained-decoding frameworks guaranteed compliance for the schemas they accepted.",
+     "entailment": "Schema-constrained outputs are reliably parseable into structured edit operations.",
+     "context": "10K real-world JSON schemas; Llama-3.2-1B-Instruct plus Guidance, Outlines, llama.cpp, XGrammar, OpenAI, Gemini.",
+     "limitations": "Preprint; measures validity, not edit quality.",
+     "directness": "indirect",
+     "counterevidence": "none found",
+     "cache_sha256": "0c540f59b5a143f2f18de79ede30ae16b109d13698a824316bda4190ca3aa50e"
+    }
+   ],
+   "contrary": [
+    {
+     "work_key": "arxiv:2402.01030",
+     "title": "Executable Code Actions Elicit Better LLM Agents",
+     "locator": "Sec 2.3",
+     "finding": "JSON action format was consistently weaker than code and text formats.",
+     "bearing": "Rigid JSON patch formats may cost task accuracy."
+    },
+    {
+     "work_key": "doi:10.18653/v1/2024.emnlp-industry.91",
+     "title": "Let Me Speak Freely? A Study on the Impact of Format Restrictions on Performance of Large Language Models",
+     "locator": "Sec 4.1, 5.1, Table 1",
+     "finding": "Strict format/schema restrictions degraded reasoning-task accuracy for several models.",
+     "bearing": "Structured outputs can reduce proposal quality even when they are valid."
+    }
+   ],
+   "note": "Narrowed from \"structured patches\" to constrained executable actions; JSON specifically has contrary evidence."
+  },
+  {
+   "id": "C05-R3",
+   "text": "Because validation rejects invalid proposals.",
+   "revised_text": "same",
+   "status": "supported",
+   "links": [
+    {
+     "work_key": "arxiv:2405.15793",
+     "title": "SWE-agent: Agent-Computer Interfaces Enable Automated Software Engineering",
+     "authors": "John Yang; Carlos E. Jimenez; Alexander Wettig; Kilian Lieret; Shunyu Yao; Karthik Narasimhan; Ofir Press",
+     "year": 2024,
+     "venue": "NeurIPS 2024 (38th Conference on Neural Information Processing Systems, per PDF footer)",
+     "doi": "",
+     "arxiv": "2405.15793",
+     "openalex": "",
+     "url": "https://arxiv.org/abs/2405.15793",
+     "version": "published",
+     "access": "full_text",
+     "locator": "Sec 5.1 (Guardrails), Table 3; Appendix (edit command linting)",
+     "finding": "An edit was applied only if a linter found no syntax errors, otherwise it was reverted and the agent shown the error; removing this guardrail lowered resolution from 18.0% to 15.0%.",
+     "entailment": "Rejecting invalid edits before they enter the state improved task success and limited cascading errors.",
+     "context": "SWE-bench Lite, GPT-4 Turbo.",
+     "limitations": "Code syntax checks are cheaper and crisper than musical validity checks.",
+     "directness": "direct",
+     "counterevidence": "none found",
+     "cache_sha256": "d171e0693060b910ceb2cddd0fd4bc7cae302005d42d0d8059bfdbe056c3adba"
+    },
+    {
+     "work_key": "arxiv:2304.05128",
+     "title": "Teaching Large Language Models to Self-Debug",
+     "authors": "Xinyun Chen; Maxwell Lin; Nathanael Schärli; Denny Zhou",
+     "year": 2024,
+     "venue": "ICLR 2024 (per OpenAlex locations)",
+     "doi": "",
+     "arxiv": "2304.05128",
+     "openalex": "W4365205411",
+     "url": "https://arxiv.org/abs/2304.05128",
+     "version": "published",
+     "access": "full_text",
+     "locator": "Sec 5.2.2, Table 3; Sec 4",
+     "finding": "Self-debugging with unit-test execution results outperformed variants that had to infer correctness without execution; without execution, simple feedback even fell below baseline for Codex on MBPP (57.6 vs 61.4).",
+     "entailment": "Execution-based validation provides the signal that makes revision reliable.",
+     "context": "Text-to-SQL (Spider), C++-to-Python (TransCoder), MBPP; Codex, GPT-3.5, GPT-4.",
+     "limitations": "Not symbolic music; transfer to MIDI multitrack planning is by analogy only.",
+     "directness": "direct",
+     "counterevidence": "none found",
+     "cache_sha256": "020e06b1fb9e1d4b6c33016a9471e8bd31f8ecfd7a22335d85956c14efa39f75"
+    },
+    {
+     "work_key": "doi:10.1162/tacl_a_00713",
+     "title": "When Can LLMs Actually Correct Their Own Mistakes? A Critical Survey of Self-Correction of LLMs",
+     "authors": "Ryo Kamoi; Yusen Zhang; Nan Zhang; Jiawei Han; Rui Zhang",
+     "year": 2024,
+     "venue": "Transactions of the ACL 12, pp. 1417-1440",
+     "doi": "10.1162/tacl_a_00713",
+     "arxiv": "2406.01297",
+     "openalex": "W4404131920",
+     "url": "https://arxiv.org/abs/2406.01297",
+     "version": "published",
+     "access": "full_text",
+     "locator": "Sec 5.1, Table 5; Abstract findings (2)",
+     "finding": "The survey concludes that self-correction works well in tasks that can use reliable external feedback such as code interpreters or symbolic reasoners, while feedback from prompted LLMs alone has not been shown to work except in specially suited tasks.",
+     "entailment": "Reliable external validators, not model self-assessment, are what make proposal checking effective.",
+     "context": "Critical survey of self-correction studies.",
+     "limitations": "Secondary source; general NLP tasks.",
+     "directness": "indirect",
+     "counterevidence": "none found",
+     "cache_sha256": "fedd930e357c7f38bcbfb5c472d74575d31d874e743fbcf685a526867e695d69"
+    }
+   ],
+   "contrary": [
+    {
+     "work_key": "doi:10.1162/tacl_a_00713",
+     "title": "When Can LLMs Actually Correct Their Own Mistakes? A Critical Survey of Self-Correction of LLMs",
+     "locator": "Sec 5.1 (unfair self-correction with external information)",
+     "finding": "Some studies used external knowledge only at correction time, over-crediting the correction step.",
+     "bearing": "Validation benefits must be compared with giving the same information up front."
+    }
+   ],
+   "note": ""
+  },
+  {
+   "id": "C05-R4",
+   "text": "Because tool traces permit error attribution.",
+   "revised_text": "Because recorded action-observation traces allow failures to be classified and attributed by inspection, although automated attribution to a specific step is still unreliable.",
+   "status": "narrowed",
+   "links": [
+    {
+     "work_key": "arxiv:2210.03629",
+     "title": "ReAct: Synergizing Reasoning and Acting in Language Models",
+     "authors": "Shunyu Yao; Jeffrey Zhao; Dian Yu; Nan Du; Izhak Shafran; Karthik Narasimhan; Yuan Cao",
+     "year": 2023,
+     "venue": "ICLR 2023 (per PDF header)",
+     "doi": "",
+     "arxiv": "2210.03629",
+     "openalex": "",
+     "url": "https://arxiv.org/abs/2210.03629",
+     "version": "published",
+     "access": "full_text",
+     "locator": "Sec 3.3, Table 2; Appendix A.3, Fig. 5",
+     "finding": "Researchers classified ReAct and CoT trajectories into success and failure modes (hallucination, reasoning error, search error, label ambiguity) and showed humans could correct a failing trajectory by editing two thoughts.",
+     "entailment": "Interleaved traces made the cause of failures inspectable and correctable.",
+     "context": "HotpotQA and ALFWorld with PaLM-540B.",
+     "limitations": "Manual inspection of 200 samples.",
+     "directness": "direct",
+     "counterevidence": "none found",
+     "cache_sha256": "f285b0971ae4a790e402fb93966bed3adde2cf0a04977d08b2b40d6ab0cace69"
+    },
+    {
+     "work_key": "arxiv:2503.13657",
+     "title": "Why Do Multi-Agent LLM Systems Fail?",
+     "authors": "Mert Cemri; Melissa Z. Pan; Shuyi Yang; Lakshya A. Agrawal; Bhavya Chopra; Rishabh Tiwari; Kurt Keutzer; Aditya Parameswaran; Dan Klein; Kannan Ramchandran; Matei Zaharia; Joseph E. Gonzalez; Ion Stoica",
+     "year": 2025,
+     "venue": "NeurIPS 2025 Datasets and Benchmarks Track (per arXiv v3 PDF footer)",
+     "doi": "",
+     "arxiv": "2503.13657",
+     "openalex": "",
+     "url": "https://arxiv.org/abs/2503.13657",
+     "version": "published",
+     "access": "full_text",
+     "locator": "Sec 3.2-3.3, Table 2",
+     "finding": "Annotators reached kappa 0.88 classifying multi-agent traces into 14 failure modes, and an LLM-as-judge annotator reached kappa 0.77 against humans.",
+     "entailment": "Traces support reliable categorical error attribution.",
+     "context": "1600+ traces from 7 multi-agent frameworks.",
+     "limitations": "Not symbolic music; transfer to MIDI multitrack planning is by analogy only.",
+     "directness": "direct",
+     "counterevidence": "none found",
+     "cache_sha256": "1b9e317a2a421e60ca2b2eda4a30844557a01e63286a790890c0ecef32d25460"
+    },
+    {
+     "work_key": "arxiv:2505.00212",
+     "title": "Which Agent Causes Task Failures and When? On Automated Failure Attribution of LLM Multi-Agent Systems",
+     "authors": "Shaokun Zhang; Ming Yin; Jieyu Zhang; Jiale Liu; Zhiguang Han; Jingyang Zhang; Beibin Li; Chi Wang; Huazheng Wang; Yiran Chen; Qingyun Wu",
+     "year": 2025,
+     "venue": "Proceedings of the 42nd ICML (per arXiv camera-ready PDF)",
+     "doi": "",
+     "arxiv": "2505.00212",
+     "openalex": "",
+     "url": "https://arxiv.org/abs/2505.00212",
+     "version": "published",
+     "access": "full_text",
+     "locator": "Abstract; Sec 4, Table 1",
+     "finding": "From full failure logs the best automated method found the responsible agent in 53.5% and the decisive step in 14.2% of cases.",
+     "entailment": "Traces enable agent-level attribution only partly; step-level attribution remains hard.",
+     "context": "Who&When dataset, GPT-4o and reasoning models.",
+     "limitations": "Not symbolic music; transfer to MIDI multitrack planning is by analogy only.",
+     "directness": "direct",
+     "counterevidence": "Shows the limit of trace-based attribution.",
+     "cache_sha256": "1d8b788987d06a6337fd923995e3e8c0514cc0a3cb5e758cf9510f4d7cc9032c"
+    }
+   ],
+   "contrary": [
+    {
+     "work_key": "arxiv:2505.00212",
+     "title": "Which Agent Causes Task Failures and When? On Automated Failure Attribution of LLM Multi-Agent Systems",
+     "locator": "Table 1, Table 4",
+     "finding": "Even strong reasoning models failed to reach practical step-level attribution accuracy.",
+     "bearing": "Traces alone do not yield accurate automatic attribution."
+    }
+   ],
+   "note": "Narrowed: attribution by category or agent is supported; precise automated step attribution is not."
+  }
+ ],
+ "counterargument": "Gains attributed to tools may come from extra information or extra calls rather than from grounding (Kamoi et al. 2024 Sec 5.1 on unfair comparisons); strict structured formats can lower reasoning quality (Tam et al. 2024), and tool observations add new failure modes (ReAct search errors).",
+ "closest_work": [
+  {
+   "work_key": "arxiv:2402.17785",
+   "how_it_compares": "Uses a music21-based toolbox and a voter to reject pieces with objective errors (time signature, range); closest musical analogue of validation tools, but tools score outputs after generation rather than serving an agent's diagnosis."
+  },
+  {
+   "work_key": "arxiv:2405.15793",
+   "how_it_compares": "Agent-computer interface with range edit command and linter guardrail; MidiGenesis's MCP tool registry with staged proposals is the musical analogue."
+  }
+ ],
+ "gaps": "No study of tool grounding for symbolic music diagnoses; no evidence on \"unsupported revision diagnoses\" as an endpoint; most evidence is code/QA."
+}
