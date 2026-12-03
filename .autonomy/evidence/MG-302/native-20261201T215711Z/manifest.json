@@ -38,9 +38,9 @@
     "shots": 139,
     "blank": 6,
     "committed": 133,
-    "inventory_items": 72,
+    "inventory_items": 73,
     "inventory_captured": 45,
-    "inventory_missing_with_reason": 27
+    "inventory_missing_with_reason": 28
   },
   "shots": [
     {
@@ -3663,6 +3663,13 @@
         "studio2-dialog-StorageDialog.png"
       ],
       "reason": null
+    },
+    {
+      "id": "dialog:RegisterPlannerDialog",
+      "kind": "dialog",
+      "captured": false,
+      "files": [],
+      "reason": "added by MG-638 after this native capture run; recorded at the next native re-capture (lead, on screen)"
     },
     {
       "id": "dialog:TranscriptControlsDialog",
