@@ -117,7 +117,7 @@ order and acceptance are decided in RP-159..RP-162 when Round 5 is near done.
 | T14 Persistence measurement | X8 kill-and-recover over real histories, CLI promote/merge, data-only renders in archives, second-machine transfer | C09 |
 
 Phase 2 note (owner requirement relayed by the research lead, 2026-12-03): every Round 6 feature brief
-`prompts/R6-NNN.md` will carry eight ready-to-paste prompts, one per Spec Kit skill in order (specify, clarify, plan,
+section in the single file `prompts.md` will carry eight ready-to-paste prompts, one per Spec Kit skill in order (specify, clarify, plan,
 checklist, tasks, analyze, implement, converge), and `ledger-proposal.json` will point each feature at them.
 
 ## Citation spot-check

@@ -55,7 +55,7 @@ declared file area, and every predecessor sits in an earlier batch.
 - **FR-001**: The file MUST mirror the Round 5 append wrapper (format, counts, plan, warning, features).
 - **FR-002**: Each feature MUST have the pending-record keys with pending defaults, and `scope`, `acceptance`,
   `predecessors`, `phase` filled.
-- **FR-003**: Each feature MUST carry proposal-only keys: `speckit_prompts` (path to `prompts/R6-NNN.md` with eight
+- **FR-003**: Each feature MUST carry proposal-only keys: `speckit_prompts` (path plus anchor `prompts.md#r6-nnn` of the feature section with eight
   anchors), `paper_claims`, `theme`, `experiments`, `evidence_expected`, `files`, `kind` (build / experiment /
   research-only), `cost` (offline / local-model / capped).
 - **FR-004**: The file MUST include a batch plan for about 6 parallel agents with disjoint `files` areas per batch.

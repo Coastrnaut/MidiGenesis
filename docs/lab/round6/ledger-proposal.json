@@ -1,0 +1,2855 @@
+{
+  "format": "midigenesis.round6.ledger_proposal",
+  "historical_count": 643,
+  "new_count": 60,
+  "cumulative_count": 703,
+  "plan": "autocreator.md",
+  "owner_plan": "docs/lab/round6/round6-plan.md",
+  "warning": "Research proposal, not a ledger record. Placeholder ids R6-NNN; engineering assigns MG ids when the owner starts Round 6 and applies the records once with `python scripts/ledger.py extend`; never re-append. Proposal-only keys to strip or move into notes: speckit_prompts, paper_claims, theme, experiments, evidence_expected, files, kind, cost. Shared append-only registries (CMake source lists, ctest registration, MCP tool table, CLI command table) are not file areas: the lead merges their one-line appends.",
+  "themes": {
+    "T1": "Experiment harness and evidence flow",
+    "T2": "Research instruments in CLI and MCP",
+    "T3": "Plan ablation suite (offline)",
+    "T4": "Realiser and agent comparisons (mock first, capped)",
+    "T5": "Detector and validator calibration",
+    "T6": "Reproducibility",
+    "T7": "Plan-field realisation and seams",
+    "T8": "Export fidelity",
+    "T9": "Telemetry and budget",
+    "T10": "Privacy measurement",
+    "T11": "Edit-contract measurement",
+    "T12": "Selection and metric honesty",
+    "T13": "Album structure",
+    "T14": "Persistence measurement"
+  },
+  "batches": [
+    {
+      "index": 1,
+      "features": [
+        "R6-001"
+      ],
+      "rationale": "0 build/experiment + 1 research-only; no shared file area; every predecessor in an earlier batch"
+    },
+    {
+      "index": 2,
+      "features": [
+        "R6-002",
+        "R6-003",
+        "R6-004",
+        "R6-005",
+        "R6-006",
+        "R6-007",
+        "R6-008"
+      ],
+      "rationale": "6 build/experiment + 1 research-only; no shared file area; every predecessor in an earlier batch"
+    },
+    {
+      "index": 3,
+      "features": [
+        "R6-009",
+        "R6-010",
+        "R6-011",
+        "R6-012",
+        "R6-013",
+        "R6-015",
+        "R6-058"
+      ],
+      "rationale": "6 build/experiment + 1 research-only; no shared file area; every predecessor in an earlier batch"
+    },
+    {
+      "index": 4,
+      "features": [
+        "R6-014",
+        "R6-016",
+        "R6-017",
+        "R6-018",
+        "R6-021",
+        "R6-022"
+      ],
+      "rationale": "6 build/experiment + 0 research-only; no shared file area; every predecessor in an earlier batch"
+    },
+    {
+      "index": 5,
+      "features": [
+        "R6-019",
+        "R6-023",
+        "R6-024",
+        "R6-025",
+        "R6-027",
+        "R6-029"
+      ],
+      "rationale": "6 build/experiment + 0 research-only; no shared file area; every predecessor in an earlier batch"
+    },
+    {
+      "index": 6,
+      "features": [
+        "R6-020",
+        "R6-026",
+        "R6-028",
+        "R6-030",
+        "R6-032",
+        "R6-043"
+      ],
+      "rationale": "6 build/experiment + 0 research-only; no shared file area; every predecessor in an earlier batch"
+    },
+    {
+      "index": 7,
+      "features": [
+        "R6-031",
+        "R6-033",
+        "R6-034",
+        "R6-035",
+        "R6-036",
+        "R6-037"
+      ],
+      "rationale": "6 build/experiment + 0 research-only; no shared file area; every predecessor in an earlier batch"
+    },
+    {
+      "index": 8,
+      "features": [
+        "R6-038",
+        "R6-039",
+        "R6-040",
+        "R6-041",
+        "R6-042",
+        "R6-044"
+      ],
+      "rationale": "6 build/experiment + 0 research-only; no shared file area; every predecessor in an earlier batch"
+    },
+    {
+      "index": 9,
+      "features": [
+        "R6-045",
+        "R6-046",
+        "R6-047",
+        "R6-049",
+        "R6-050",
+        "R6-051"
+      ],
+      "rationale": "6 build/experiment + 0 research-only; no shared file area; every predecessor in an earlier batch"
+    },
+    {
+      "index": 10,
+      "features": [
+        "R6-048",
+        "R6-052",
+        "R6-053",
+        "R6-054",
+        "R6-055",
+        "R6-056"
+      ],
+      "rationale": "6 build/experiment + 0 research-only; no shared file area; every predecessor in an earlier batch"
+    },
+    {
+      "index": 11,
+      "features": [
+        "R6-057",
+        "R6-059"
+      ],
+      "rationale": "2 build/experiment + 0 research-only; no shared file area; every predecessor in an earlier batch"
+    },
+    {
+      "index": 12,
+      "features": [
+        "R6-060"
+      ],
+      "rationale": "1 build/experiment + 0 research-only; no shared file area; every predecessor in an earlier batch"
+    }
+  ],
+  "features": [
+    {
+      "id": "R6-001",
+      "name": "Round 6 tooling bootstrap",
+      "phase": "Round 6 bootstrap and experiment harness",
+      "predecessors": [
+        "MG-643"
+      ],
+      "slug": "r6-001-round-6-tooling-bootstrap",
+      "spec_path": "specs/r6-001-round-6-tooling-bootstrap",
+      "scope": "Archive the Round 5 plan, make the Round 6 plan active, extend the ledger with the Round 6 records (`ledger.py extend --round 6`) from docs/lab/round6/ledger-proposal.json with MG IDs assigned and proposal-only keys stripped or kept as notes, Spec Kit binding, evidence index, owner review, handoff and final reconciliation scope",
+      "acceptance": "All prior records unchanged; the Round 6 records are pending with predecessors mapped to MG IDs; every governance and docs check green; `ctest --preset windows-msvc-release -R \"^(governance\\.|docs\\.)\"` passes",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-001",
+      "paper_claims": [],
+      "theme": "T1",
+      "experiments": [],
+      "evidence_expected": [
+        "docs/round6/round6-plan.md",
+        "docs/round6/ledger-append.json",
+        ".autonomy/evidence/<MG>/owner-review.md"
+      ],
+      "files": [
+        "autocreator.md",
+        "docs/round6/",
+        "scripts/ledger.py",
+        "scripts/final_reconcile.py"
+      ],
+      "kind": "research-only",
+      "cost": "offline"
+    },
+    {
+      "id": "R6-002",
+      "name": "Preregistered experiment runner",
+      "phase": "Round 6 bootstrap and experiment harness",
+      "predecessors": [
+        "R6-001"
+      ],
+      "slug": "r6-002-preregistered-experiment-runner",
+      "spec_path": "specs/r6-002-preregistered-experiment-runner",
+      "scope": "One runner for every Round 6 experiment: reads the frozen entry E-NN from docs/round6/experiments-r6.md, refuses to start when the entry's sha256 differs from the registered hash, writes a run manifest (entry hash, binary sha256, compiler full version and flags, seeds, fixture-set hash, start and end UTC), an attempt log with every exclusion and exit code, a deviation log, and a result file with the primary metric, interval, minimum detectable effect and an explicit `outcome: support|null|contrary`",
+      "acceptance": "Runner refuses a changed entry hash; manifests carry all listed fields; a planted null fixture produces outcome=null with the MDE stated; tests named here pass; `ctest --preset windows-msvc-release -R \"^(governance\\.r6_runner|governance\\.r6_runner_refuses_changed_hash|governance\\.r6_runner_null_report)\"` passes",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-002",
+      "paper_claims": [
+        "C20-R3"
+      ],
+      "theme": "T1",
+      "experiments": [],
+      "evidence_expected": [
+        "scripts/r6/run_experiment.py",
+        "tests/r6/runner/fixtures/",
+        ".autonomy/evidence/<MG>/runner-selftest.json"
+      ],
+      "files": [
+        "scripts/r6/",
+        "tests/r6/runner/"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "id": "R6-003",
+      "name": "Build provenance in manifests and per-revision engine version",
+      "phase": "Round 6 bootstrap and experiment harness",
+      "predecessors": [
+        "R6-001"
+      ],
+      "slug": "r6-003-build-provenance-in-manifests-and-per-revision-e",
+      "spec_path": "specs/r6-003-build-provenance-in-manifests-and-per-revision-e",
+      "scope": "Record compiler full version, /fp mode, build type and engine version on every committed workspace revision (not only per workspace) and print them from `midigenesis --version --json`; every reproduce and export manifest carries them",
+      "acceptance": "Each new revision stores compiler, /fp, build type and engine version; old revisions read as `unknown` without migration errors; `--version --json` prints the four fields; `ctest --preset windows-msvc-release -R \"^(core\\.r6_revision_provenance|cli\\.r6_version_json)\"` passes",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-003",
+      "paper_claims": [
+        "C19-R1",
+        "C20-R1"
+      ],
+      "theme": "T6",
+      "experiments": [],
+      "evidence_expected": [
+        "fixture project with revisions from two builds",
+        "cli.r6_version_json output"
+      ],
+      "files": [
+        "src/workspace/revision_provenance.cpp",
+        "include/midigenesis/workspace/revision_provenance.h",
+        "src/cli/version_cli.cpp"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "id": "R6-004",
+      "name": "Frozen brief and fixture sets",
+      "phase": "Round 6 bootstrap and experiment harness",
+      "predecessors": [
+        "R6-001"
+      ],
+      "slug": "r6-004-frozen-brief-and-fixture-sets",
+      "spec_path": "specs/r6-004-frozen-brief-and-fixture-sets",
+      "scope": "Create the frozen inputs every experiment uses: 24 prose briefs from the seed family 20261203 (8 genres x 3 stacked-constraint levels, paraphrased, not the X2 template), 24 independent MGL songs written for the project (no copied music, no artist imitation), the planted-transform seed list, and a manifest with sha256 per file and for the set",
+      "acceptance": "Manifest hashes match; every brief states tempo, metre, key, length and section targets as checkable fields alongside its prose; no fixture is derived from a copyrighted song; `ctest --preset windows-msvc-release -R \"^(governance\\.r6_fixture_manifest)\"` passes",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-004",
+      "paper_claims": [],
+      "theme": "T1",
+      "experiments": [],
+      "evidence_expected": [
+        "tests/fixtures/r6/manifest.json",
+        "tests/fixtures/r6/README.md (provenance per file)"
+      ],
+      "files": [
+        "tests/fixtures/r6/"
+      ],
+      "kind": "research-only",
+      "cost": "offline"
+    },
+    {
+      "id": "R6-005",
+      "name": "analyze --all --seeds",
+      "phase": "Round 6 research instruments",
+      "predecessors": [
+        "R6-001"
+      ],
+      "slug": "r6-005-analyze-all-seeds",
+      "spec_path": "specs/r6-005-analyze-all-seeds",
+      "scope": "`midigenesis analyze --all` reports every registered metric (about 110, not 39) with its family and unknown status; `--seeds N` regenerates N seeds for a generator spec and reports per-metric mean, SD and a percentile bootstrap interval",
+      "acceptance": "`--all` lists every metric in the registry (count equals registry size); `--seeds 5` output is byte-identical across two runs; unknown values are labelled, never zero; `ctest --preset windows-msvc-release -R \"^(cli\\.r6_analyze_all|cli\\.r6_analyze_seeds)\"` passes",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-005",
+      "paper_claims": [
+        "C03-R3",
+        "C20-R2",
+        "C13-R4"
+      ],
+      "theme": "T2",
+      "experiments": [],
+      "evidence_expected": [
+        "cli.r6_analyze_all golden JSON"
+      ],
+      "files": [
+        "src/cli/analyze_all.cpp"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "id": "R6-006",
+      "name": "Per-metric validity record",
+      "phase": "Round 6 research instruments",
+      "predecessors": [
+        "R6-001"
+      ],
+      "slug": "r6-006-per-metric-validity-record",
+      "spec_path": "specs/r6-006-per-metric-validity-record",
+      "scope": "Every metric carries a validity record: construct, evidence status (checked / literature-only / unchecked), reference used, known failure modes and `diagnostic, not quality`; shown by `analyze --all`, the MCP metrics catalog and the GUI tooltip",
+      "acceptance": "100% of registered metrics have a record; records say `unchecked` where no check exists (no invented status); `ctest --preset windows-msvc-release -R \"^(core\\.r6_metric_validity|mcp\\.r6_metrics_catalog_validity)\"` passes",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-006",
+      "paper_claims": [
+        "C13-R1"
+      ],
+      "theme": "T2",
+      "experiments": [],
+      "evidence_expected": [
+        "docs/round6/metric-validity.md generated table"
+      ],
+      "files": [
+        "src/analysis/metric_validity.cpp",
+        "src/analysis/metric_catalog.cpp"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "id": "R6-007",
+      "name": "Adherence instrument in CLI and MCP",
+      "phase": "Round 6 research instruments",
+      "predecessors": [
+        "R6-001"
+      ],
+      "slug": "r6-007-adherence-instrument-in-cli-and-mcp",
+      "spec_path": "specs/r6-007-adherence-instrument-in-cli-and-mcp",
+      "scope": "Ship `midigenesis adherence` and MCP `evaluate_adherence`: plan vs brief (tempo, metre, key, length, sections), score vs plan per field, realised-key estimate as a separate non-circular check, chord fit per track; per-field pass/fail plus margin",
+      "acceptance": "Planted mismatches (tempo, key, section count, chord) are each reported on the right field; the realised-key check uses notes, not the declared field; `ctest --preset windows-msvc-release -R \"^(core\\.r6_adherence|cli\\.r6_adherence|mcp\\.r6_evaluate_adherence)\"` passes",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-007",
+      "paper_claims": [
+        "C01-R3",
+        "C01-R4",
+        "C04-R2",
+        "C17-R3"
+      ],
+      "theme": "T2",
+      "experiments": [],
+      "evidence_expected": [
+        "cli.r6_adherence golden reports for planted cases"
+      ],
+      "files": [
+        "src/analysis/structure_adherence.cpp",
+        "src/cli/adherence_cli.cpp",
+        "src/mcp/evaluation_tools.cpp"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "id": "R6-008",
+      "name": "Originality screen as a product command",
+      "phase": "Round 6 research instruments",
+      "predecessors": [
+        "R6-001"
+      ],
+      "slug": "r6-008-originality-screen-as-a-product-command",
+      "spec_path": "specs/r6-008-originality-screen-as-a-product-command",
+      "scope": "Run the near-literal screen from CLI, MCP and GUI export; reports detector name and version, threshold, compared sources with their declared provenance label (stored, not discarded), and states that it is a near-literal screen, not an overlap-risk assessment",
+      "acceptance": "Report always contains detector, version, threshold and source labels; identical input yields a hit, transposed input is reported per the documented rule; `ctest --preset windows-msvc-release -R \"^(core\\.r6_screen|cli\\.r6_screen|mcp\\.r6_screen)\"` passes",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-008",
+      "paper_claims": [
+        "C19-R2",
+        "C19-R3"
+      ],
+      "theme": "T2",
+      "experiments": [],
+      "evidence_expected": [
+        "cli.r6_screen golden report"
+      ],
+      "files": [
+        "src/analysis/originality_screen.cpp",
+        "src/cli/screen_cli.cpp",
+        "src/mcp/inspection_tools.cpp"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "id": "R6-009",
+      "name": "Plan replay and reproduce for MGL songs",
+      "phase": "Round 6 research instruments",
+      "predecessors": [
+        "R6-003"
+      ],
+      "slug": "r6-009-plan-replay-and-reproduce-for-mgl-songs",
+      "spec_path": "specs/r6-009-plan-replay-and-reproduce-for-mgl-songs",
+      "scope": "`midigenesis reproduce` covers the MGL path: from a stored plan (including LLM-written plans) re-realise and compare SMF sha256 with the recorded output; `plan.replay` MCP tool (read-only)",
+      "acceptance": "Re-realising stored MGL plans reproduces recorded SMF hashes on the same build; mismatches are listed per track; `ctest --preset windows-msvc-release -R \"^(cli\\.r6_reproduce_mgl|mcp\\.r6_plan_replay)\"` passes",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-009",
+      "paper_claims": [
+        "C20-R4",
+        "C03-R4"
+      ],
+      "theme": "T6",
+      "experiments": [],
+      "evidence_expected": [
+        "cli.r6_reproduce_mgl report"
+      ],
+      "files": [
+        "src/cli/mgl_cli.cpp",
+        "src/mgl/replay.cpp"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "id": "R6-010",
+      "name": "Objective-conflict diagnostic, Chebyshev ranking and unknown policy",
+      "phase": "Round 6 research instruments",
+      "predecessors": [
+        "R6-001"
+      ],
+      "slug": "r6-010-objective-conflict-diagnostic-chebyshev-ranking",
+      "spec_path": "specs/r6-010-objective-conflict-diagnostic-chebyshev-ranking",
+      "scope": "Before Pareto ranking report pairwise objective conflict (Kendall tau over the pool) and front size; add Chebyshev scalarisation and a weight sweep as selectable rankers; one documented policy for unknown values used by every ranker, with the missingness rate reported",
+      "acceptance": "Known pools give expected tau and fronts; all rankers use one unknown policy; missingness rate printed; `ctest --preset windows-msvc-release -R \"^(core\\.r6_objective_conflict|core\\.r6_chebyshev|core\\.r6_unknown_policy)\"` passes",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-010",
+      "paper_claims": [
+        "C14-R1",
+        "C14-R2",
+        "C14-R4"
+      ],
+      "theme": "T12",
+      "experiments": [],
+      "evidence_expected": [
+        "core test vectors"
+      ],
+      "files": [
+        "src/analysis/ranking.cpp",
+        "include/midigenesis/analysis/ranking.h"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "id": "R6-011",
+      "name": "Lab command surface for library-only capabilities",
+      "phase": "Round 6 research instruments",
+      "predecessors": [
+        "R6-001"
+      ],
+      "slug": "r6-011-lab-command-surface-for-library-only-capabilitie",
+      "spec_path": "specs/r6-011-lab-command-surface-for-library-only-capabilitie",
+      "scope": "`midigenesis lab` subcommands for capabilities reachable only from tests: critic ablation, critique loop, QD search, retry runner; each prints a manifest; documented as research commands",
+      "acceptance": "Each listed capability runs from the CLI with fixed seeds and produces identical output twice; `ctest --preset windows-msvc-release -R \"^(cli\\.r6_lab_commands)\"` passes",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-011",
+      "paper_claims": [
+        "C14-R3"
+      ],
+      "theme": "T2",
+      "experiments": [],
+      "evidence_expected": [
+        "cli.r6_lab_commands transcript"
+      ],
+      "files": [
+        "src/cli/lab_cli.cpp",
+        "src/evolution/lab.cpp"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "id": "R6-012",
+      "name": "Recurrence ceilings and guards on campaigns",
+      "phase": "Round 6 plan fields and seams",
+      "predecessors": [
+        "R6-001"
+      ],
+      "slug": "r6-012-recurrence-ceilings-and-guards-on-campaigns",
+      "spec_path": "specs/r6-012-recurrence-ceilings-and-guards-on-campaigns",
+      "scope": "Implement the recurrence upper bound the plan promises (alarm when exact recurrence exceeds the plan ceiling) and apply the MCP evolution guards to campaign and staged campaign",
+      "acceptance": "A campaign that raises exact recurrence past the ceiling is flagged and not selected; guards run on all evolution paths; `ctest --preset windows-msvc-release -R \"^(core\\.r6_recurrence_ceiling|core\\.r6_campaign_guards)\"` passes",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-012",
+      "paper_claims": [
+        "C17-R2",
+        "C13-R3"
+      ],
+      "theme": "T7",
+      "experiments": [],
+      "evidence_expected": [
+        "core test logs"
+      ],
+      "files": [
+        "src/evolution/campaign.cpp",
+        "src/evolution/staged_campaign.cpp",
+        "src/evolution/melody_guards.cpp"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "id": "R6-013",
+      "name": "TENSION and CADENCE realisation",
+      "phase": "Round 6 plan fields and seams",
+      "predecessors": [
+        "R6-001"
+      ],
+      "slug": "r6-013-tension-and-cadence-realisation",
+      "spec_path": "specs/r6-013-tension-and-cadence-realisation",
+      "scope": "Realise the TENSION curve (density, register, dynamics) and CADENCE targets at phrase and section ends, or flag the field as declared-not-realised; engines receive position-in-form cues",
+      "acceptance": "Realised tension curve correlates with the declared curve above the frozen threshold on fixtures; cadence targets are met at declared ends; unrealised fields are flagged; `ctest --preset windows-msvc-release -R \"^(core\\.r6_tension_realised|core\\.r6_cadence_realised)\"` passes",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-013",
+      "paper_claims": [
+        "C17-R4",
+        "C02-R3"
+      ],
+      "theme": "T7",
+      "experiments": [],
+      "evidence_expected": [
+        "core test report"
+      ],
+      "files": [
+        "src/mgl/compiler.cpp",
+        "src/generators/narrative_energy.cpp",
+        "src/generators/phrase_architecture.cpp"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "id": "R6-014",
+      "name": "Boundary-aware engines and seam metrics",
+      "phase": "Round 6 plan fields and seams",
+      "predecessors": [
+        "R6-013"
+      ],
+      "slug": "r6-014-boundary-aware-engines-and-seam-metrics",
+      "spec_path": "specs/r6-014-boundary-aware-engines-and-seam-metrics",
+      "scope": "Lead engines use the position-in-form cue to place closing tones at section ends; add seam metrics (pitch jump, density step, harmonic continuity across boundaries) to the registry",
+      "acceptance": "Seam metrics computed for all boundaries; boundary-aware mode is opt-in per engine and deterministic; `ctest --preset windows-msvc-release -R \"^(core\\.r6_seam_metrics|core\\.r6_boundary_engines)\"` passes",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-014",
+      "paper_claims": [
+        "C02-R3",
+        "C17-R3"
+      ],
+      "theme": "T7",
+      "experiments": [],
+      "evidence_expected": [
+        "core test report"
+      ],
+      "files": [
+        "src/generators/melody.cpp",
+        "src/generators/transition_generation.cpp",
+        "src/analysis/metric_form.cpp"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "id": "R6-015",
+      "name": "Parameter integrity: density, energy and integer checks",
+      "phase": "Round 6 plan fields and seams",
+      "predecessors": [
+        "R6-001"
+      ],
+      "slug": "r6-015-parameter-integrity-density-energy-and-integer-c",
+      "spec_path": "specs/r6-015-parameter-integrity-density-energy-and-integer-c",
+      "scope": "Reject or round-and-warn fractional values where only integers act (no silent truncation); remove the 0-0.5 drum energy dead zone or document it as a step; expose a velocity parameter; parameter changes that have no effect are reported",
+      "acceptance": "Fractional input yields a warning or error, never silent truncation; energy 0.1 and 0.4 differ; tests pass; `ctest --preset windows-msvc-release -R \"^(core\\.r6_energy_response|cli\\.r6_param_integrity)\"` passes",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-015",
+      "paper_claims": [
+        "C03-R2",
+        "C16-R1",
+        "C16-R3"
+      ],
+      "theme": "T7",
+      "experiments": [],
+      "evidence_expected": [
+        "cli.r6_param_integrity transcript"
+      ],
+      "files": [
+        "src/generators/groove_algorithms.cpp",
+        "src/generators/percussion_composition.cpp",
+        "src/cli/param_parse.cpp"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "id": "R6-016",
+      "name": "Development detector",
+      "phase": "Round 6 plan fields and seams",
+      "predecessors": [
+        "R6-001"
+      ],
+      "slug": "r6-016-development-detector",
+      "spec_path": "specs/r6-016-development-detector",
+      "scope": "Detect developed (varied, transposed, re-rhythmed) motif occurrences, not only exact recurrence; report occurrence type",
+      "acceptance": "Planted developments in fixtures are found by type; error rates are left to E04; `ctest --preset windows-msvc-release -R \"^(core\\.r6_development_detector)\"` passes",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-016",
+      "paper_claims": [
+        "C02-R2",
+        "C15-R2"
+      ],
+      "theme": "T7",
+      "experiments": [],
+      "evidence_expected": [
+        "core test report"
+      ],
+      "files": [
+        "src/analysis/metric_development.cpp"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "id": "R6-017",
+      "name": "Brief-constraint re-check gate",
+      "phase": "Round 6 plan fields and seams",
+      "predecessors": [
+        "R6-007"
+      ],
+      "slug": "r6-017-brief-constraint-re-check-gate",
+      "spec_path": "specs/r6-017-brief-constraint-re-check-gate",
+      "scope": "Before committing a revision re-check every previously satisfied brief constraint (tempo, key, length, sections) with the adherence instrument; when an accepted plan's tempo or metre differs from the brief, flag it to the person instead of replacing silently",
+      "acceptance": "A revision that breaks a satisfied constraint is refused with the field named; plan-vs-brief tempo conflict raises a visible flag; `ctest --preset windows-msvc-release -R \"^(core\\.r6_recheck_gate|core\\.r6_plan_brief_conflict)\"` passes",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-017",
+      "paper_claims": [
+        "C06-R2",
+        "C06-R4",
+        "C12-R4",
+        "C01-R3"
+      ],
+      "theme": "T4",
+      "experiments": [],
+      "evidence_expected": [
+        "core test logs"
+      ],
+      "files": [
+        "src/orchestration/critique_iteration.cpp",
+        "src/orchestration/llm_song_plan.cpp"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "id": "R6-018",
+      "name": "Planted-transform suite",
+      "phase": "Round 6 detector and validator calibration",
+      "predecessors": [
+        "R6-004"
+      ],
+      "slug": "r6-018-planted-transform-suite",
+      "spec_path": "specs/r6-018-planted-transform-suite",
+      "scope": "Deterministic transforms with ground-truth labels: transpose, re-rhythm, ornament, inner-voice placement, reharmonise, fragment, augment; each output records what was planted where",
+      "acceptance": "Each transform is deterministic per seed and its label file lists every planted occurrence; `ctest --preset windows-msvc-release -R \"^(core\\.r6_transform_suite)\"` passes",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-018",
+      "paper_claims": [],
+      "theme": "T5",
+      "experiments": [],
+      "evidence_expected": [
+        "tests/r6/transforms/labels/*.json"
+      ],
+      "files": [
+        "src/analysis/transform_suite.cpp",
+        "tests/r6/transforms/"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "id": "R6-019",
+      "name": "All-voices fingerprints and inner-voice motif search",
+      "phase": "Round 6 detector and validator calibration",
+      "predecessors": [
+        "R6-016"
+      ],
+      "slug": "r6-019-all-voices-fingerprints-and-inner-voice-motif-se",
+      "spec_path": "specs/r6-019-all-voices-fingerprints-and-inner-voice-motif-se",
+      "scope": "Fingerprint and motif search over all voices, not only the top note; near-duplicate similarity uses the same fingerprints",
+      "acceptance": "Inner-voice planted motifs are found; top-voice results unchanged; `ctest --preset windows-msvc-release -R \"^(core\\.r6_all_voices_fingerprint|core\\.r6_inner_voice_motif)\"` passes",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-019",
+      "paper_claims": [
+        "C18-R2",
+        "C14-R3"
+      ],
+      "theme": "T5",
+      "experiments": [],
+      "evidence_expected": [
+        "core test report"
+      ],
+      "files": [
+        "src/analysis/diversity.cpp",
+        "src/analysis/motif_search.cpp"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "id": "R6-020",
+      "name": "E04 detector calibration run",
+      "phase": "Round 6 detector and validator calibration",
+      "predecessors": [
+        "R6-002",
+        "R6-018",
+        "R6-019",
+        "R6-008"
+      ],
+      "slug": "r6-020-e04-detector-calibration-run",
+      "spec_path": "specs/r6-020-e04-detector-calibration-run",
+      "scope": "Run E04: score motif finder, development detector, screen and near-duplicate threshold against planted labels",
+      "acceptance": "Registered analysis ran; result recorded (including null or contrary) with manifest; `ctest --preset windows-msvc-release -R \"^(research\\.r6_e04)\"` passes; done when the registered analysis of E04 ran and its result, including a null or contrary one, is recorded with a manifest (seeds, pinned binary sha256, compiler version) - never conditional on support",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-020",
+      "paper_claims": [
+        "C15-R2",
+        "C18-R2",
+        "C19-R2",
+        "C14-R3"
+      ],
+      "theme": "T5",
+      "experiments": [
+        "E04"
+      ],
+      "evidence_expected": [
+        "docs/round6/results/E-04/result.md",
+        "manifest.json",
+        "attempts.jsonl"
+      ],
+      "files": [
+        "tests/r6/e04/",
+        "docs/round6/results/E-04/"
+      ],
+      "kind": "experiment",
+      "cost": "offline"
+    },
+    {
+      "id": "R6-021",
+      "name": "E05 validator error-rate study",
+      "phase": "Round 6 detector and validator calibration",
+      "predecessors": [
+        "R6-002",
+        "R6-004"
+      ],
+      "slug": "r6-021-e05-validator-error-rate-study",
+      "spec_path": "specs/r6-021-e05-validator-error-rate-study",
+      "scope": "Run E05: seeded valid and invalid MGL patches with labels from construction; measure false-pass and false-reject of parse, semantic and lint checks and patch-path visibility",
+      "acceptance": "Registered analysis ran; result recorded (including null or contrary) with manifest; `ctest --preset windows-msvc-release -R \"^(research\\.r6_e05)\"` passes; done when the registered analysis of E05 ran and its result, including a null or contrary one, is recorded with a manifest (seeds, pinned binary sha256, compiler version) - never conditional on support",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-021",
+      "paper_claims": [
+        "C05-R2",
+        "C05-R3",
+        "C01-R2"
+      ],
+      "theme": "T5",
+      "experiments": [
+        "E05"
+      ],
+      "evidence_expected": [
+        "docs/round6/results/E-05/result.md",
+        "manifest.json"
+      ],
+      "files": [
+        "tests/r6/e05/",
+        "docs/round6/results/E-05/"
+      ],
+      "kind": "experiment",
+      "cost": "offline"
+    },
+    {
+      "id": "R6-022",
+      "name": "E01 cross-compiler and cross-machine determinism",
+      "phase": "Round 6 reproducibility and persistence",
+      "predecessors": [
+        "R6-002",
+        "R6-003",
+        "R6-009"
+      ],
+      "slug": "r6-022-e01-cross-compiler-and-cross-machine-determinism",
+      "spec_path": "specs/r6-022-e01-cross-compiler-and-cross-machine-determinism",
+      "scope": "Run E01: build with CI VS 2022 and local VS 2026 (and /fp:precise vs /fp:fast probe), realise the frozen census, compare SMF sha256",
+      "acceptance": "Registered analysis ran; result recorded with manifest; CI artefact hashes attached; `ctest --preset windows-msvc-release -R \"^(research\\.r6_e01)\"` passes; done when the registered analysis of E01 ran and its result, including a null or contrary one, is recorded with a manifest (seeds, pinned binary sha256, compiler version) - never conditional on support",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-022",
+      "paper_claims": [
+        "C20-R1",
+        "C03-R4",
+        "C20-R3"
+      ],
+      "theme": "T6",
+      "experiments": [
+        "E01"
+      ],
+      "evidence_expected": [
+        "docs/round6/results/E-01/result.md",
+        "hash tables per toolchain"
+      ],
+      "files": [
+        "tests/r6/e01/",
+        ".github/workflows/r6-determinism.yml",
+        "docs/round6/results/E-01/"
+      ],
+      "kind": "experiment",
+      "cost": "offline"
+    },
+    {
+      "id": "R6-023",
+      "name": "Archive data-only renders and cross-version fixture",
+      "phase": "Round 6 reproducibility and persistence",
+      "predecessors": [
+        "R6-003"
+      ],
+      "slug": "r6-023-archive-data-only-renders-and-cross-version-fixt",
+      "spec_path": "specs/r6-023-archive-data-only-renders-and-cross-version-fixt",
+      "scope": "Portable archives include data-only renders (SMF per revision head and a plain JSON note list) so a reader without MidiGenesis gets notes; add a cross-version archive fixture opened by every later build",
+      "acceptance": "Archive contains SMF and note JSON matching the score; the committed fixture opens and reproduces; `ctest --preset windows-msvc-release -R \"^(core\\.r6_archive_data_only|core\\.r6_archive_cross_version)\"` passes",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-023",
+      "paper_claims": [
+        "C09-R4"
+      ],
+      "theme": "T6",
+      "experiments": [],
+      "evidence_expected": [
+        "core test report"
+      ],
+      "files": [
+        "src/workspace/archive.cpp",
+        "src/workspace/archive_container.cpp",
+        "tests/fixtures/r6/archive/"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "id": "R6-024",
+      "name": "E16 re-realisation of recorded LLM plans",
+      "phase": "Round 6 reproducibility and persistence",
+      "predecessors": [
+        "R6-002",
+        "R6-009"
+      ],
+      "slug": "r6-024-e16-re-realisation-of-recorded-llm-plans",
+      "spec_path": "specs/r6-024-e16-re-realisation-of-recorded-llm-plans",
+      "scope": "Run E16: re-realise every stored LLM plan (MG-642, P1 pilots, lab stores) and compare with recorded outputs",
+      "acceptance": "Registered analysis ran; result recorded with manifest; `ctest --preset windows-msvc-release -R \"^(research\\.r6_e16)\"` passes; done when the registered analysis of E16 ran and its result, including a null or contrary one, is recorded with a manifest (seeds, pinned binary sha256, compiler version) - never conditional on support",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-024",
+      "paper_claims": [
+        "C20-R4",
+        "C03-R4"
+      ],
+      "theme": "T6",
+      "experiments": [
+        "E16"
+      ],
+      "evidence_expected": [
+        "docs/round6/results/E-16/result.md"
+      ],
+      "files": [
+        "tests/r6/e16/",
+        "docs/round6/results/E-16/"
+      ],
+      "kind": "experiment",
+      "cost": "offline"
+    },
+    {
+      "id": "R6-025",
+      "name": "CLI and MCP promote and merge",
+      "phase": "Round 6 reproducibility and persistence",
+      "predecessors": [
+        "R6-001"
+      ],
+      "slug": "r6-025-cli-and-mcp-promote-and-merge",
+      "spec_path": "specs/r6-025-cli-and-mcp-promote-and-merge",
+      "scope": "Script draft-branch promotion and merge from `midigenesis_ws` and MCP (explicit user action, same checks as the GUI: locks, stale revision refusal, conflict report)",
+      "acceptance": "Promote and merge from CLI give the same revisions as the GUI path on fixtures; stale revisions are refused; `ctest --preset windows-msvc-release -R \"^(cli\\.r6_ws_promote_merge|mcp\\.r6_promote_merge)\"` passes",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-025",
+      "paper_claims": [
+        "C09-R3"
+      ],
+      "theme": "T14",
+      "experiments": [],
+      "evidence_expected": [
+        "cli transcript"
+      ],
+      "files": [
+        "src/cli_ws/",
+        "src/mcp/song_workspace_tools.cpp"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "id": "R6-026",
+      "name": "E08 kill-and-recover over real histories",
+      "phase": "Round 6 reproducibility and persistence",
+      "predecessors": [
+        "R6-002",
+        "R6-025"
+      ],
+      "slug": "r6-026-e08-kill-and-recover-over-real-histories",
+      "spec_path": "specs/r6-026-e08-kill-and-recover-over-real-histories",
+      "scope": "Run E08: kill the workspace process at random points during scripted histories and recover",
+      "acceptance": "Registered analysis ran; result recorded with manifest; `ctest --preset windows-msvc-release -R \"^(research\\.r6_e08)\"` passes; done when the registered analysis of E08 ran and its result, including a null or contrary one, is recorded with a manifest (seeds, pinned binary sha256, compiler version) - never conditional on support",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-026",
+      "paper_claims": [
+        "C09-R1",
+        "C09-R2",
+        "C07-R2"
+      ],
+      "theme": "T14",
+      "experiments": [
+        "E08"
+      ],
+      "evidence_expected": [
+        "docs/round6/results/E-08/result.md"
+      ],
+      "files": [
+        "tests/r6/e08/",
+        "docs/round6/results/E-08/"
+      ],
+      "kind": "experiment",
+      "cost": "offline"
+    },
+    {
+      "id": "R6-027",
+      "name": "Package export fidelity report",
+      "phase": "Round 6 export and edit contracts",
+      "predecessors": [
+        "R6-001"
+      ],
+      "slug": "r6-027-package-export-fidelity-report",
+      "spec_path": "specs/r6-027-package-export-fidelity-report",
+      "scope": "Every export lists what it dropped (tempo changes, key changes, within-chord duration differences, duplicate pitches, same-pitch overlaps) in a sidecar report and the UI; structure check runs on bundles",
+      "acceptance": "Planted drop cases each appear in the report; no export silently drops; `ctest --preset windows-msvc-release -R \"^(core\\.r6_export_drop_report|cli\\.r6_export_report)\"` passes",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-027",
+      "paper_claims": [
+        "C08-R3",
+        "C08-R1"
+      ],
+      "theme": "T8",
+      "experiments": [],
+      "evidence_expected": [
+        "export report goldens"
+      ],
+      "files": [
+        "src/export/package.cpp",
+        "src/midi/smf.cpp"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "id": "R6-028",
+      "name": "E07 MIDI roundtrip and optional third-party reader",
+      "phase": "Round 6 export and edit contracts",
+      "predecessors": [
+        "R6-002",
+        "R6-027"
+      ],
+      "slug": "r6-028-e07-midi-roundtrip-and-optional-third-party-read",
+      "spec_path": "specs/r6-028-e07-midi-roundtrip-and-optional-third-party-read",
+      "scope": "Run E07: export, re-import, compare notes, tempo and metre maps with two comparison methods; optional third-party reader arm only with owner download approval",
+      "acceptance": "Registered analysis ran; result recorded with manifest; `ctest --preset windows-msvc-release -R \"^(research\\.r6_e07)\"` passes; done when the registered analysis of E07 ran and its result, including a null or contrary one, is recorded with a manifest (seeds, pinned binary sha256, compiler version) - never conditional on support",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-028",
+      "paper_claims": [
+        "C08-R2",
+        "C08-R4",
+        "C08-R1"
+      ],
+      "theme": "T8",
+      "experiments": [
+        "E07"
+      ],
+      "evidence_expected": [
+        "docs/round6/results/E-07/result.md"
+      ],
+      "files": [
+        "tests/r6/e07/",
+        "docs/round6/results/E-07/"
+      ],
+      "kind": "experiment",
+      "cost": "offline"
+    },
+    {
+      "id": "R6-029",
+      "name": "Note-level section locks and declared scope",
+      "phase": "Round 6 export and edit contracts",
+      "predecessors": [
+        "R6-001"
+      ],
+      "slug": "r6-029-note-level-section-locks-and-declared-scope",
+      "spec_path": "specs/r6-029-note-level-section-locks-and-declared-scope",
+      "scope": "Section locks protect notes on every path (whole-score commits, agent proposals); commits declare their scope and are refused when notes outside it change; dropped clashing notes are reported",
+      "acceptance": "A whole-score commit changing a locked section's notes is refused; out-of-scope changes refused; tests pass; `ctest --preset windows-msvc-release -R \"^(core\\.r6_section_lock_notes|core\\.r6_declared_scope)\"` passes",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-029",
+      "paper_claims": [
+        "C07-R3",
+        "C07-R4"
+      ],
+      "theme": "T11",
+      "experiments": [],
+      "evidence_expected": [
+        "core test logs"
+      ],
+      "files": [
+        "src/workspace/state.cpp",
+        "src/workspace/scope_check.cpp"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "id": "R6-030",
+      "name": "Semantic merge check",
+      "phase": "Round 6 export and edit contracts",
+      "predecessors": [
+        "R6-029"
+      ],
+      "slug": "r6-030-semantic-merge-check",
+      "spec_path": "specs/r6-030-semantic-merge-check",
+      "scope": "Beyond spatial overlap, flag merges that create register collisions, parallel fifths between merged parts, or chord-fit drops; advisory with explicit accept",
+      "acceptance": "Planted semantic clashes flagged; clean merges pass; `ctest --preset windows-msvc-release -R \"^(core\\.r6_semantic_merge)\"` passes",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-030",
+      "paper_claims": [
+        "C04-R4",
+        "C07-R1"
+      ],
+      "theme": "T11",
+      "experiments": [],
+      "evidence_expected": [
+        "core test report"
+      ],
+      "files": [
+        "src/workspace/merge_semantic.cpp"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "id": "R6-031",
+      "name": "E06 X4b edit-contract experiment",
+      "phase": "Round 6 export and edit contracts",
+      "predecessors": [
+        "R6-002",
+        "R6-029",
+        "R6-030"
+      ],
+      "slug": "r6-031-e06-x4b-edit-contract-experiment",
+      "spec_path": "specs/r6-031-e06-x4b-edit-contract-experiment",
+      "scope": "Run E06: disjoint and overlapping proposals from several principals; count false refusals and lost accepted changes",
+      "acceptance": "Registered analysis ran; result recorded with manifest; `ctest --preset windows-msvc-release -R \"^(research\\.r6_e06)\"` passes; done when the registered analysis of E06 ran and its result, including a null or contrary one, is recorded with a manifest (seeds, pinned binary sha256, compiler version) - never conditional on support",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-031",
+      "paper_claims": [
+        "C07-R1",
+        "C04-R4"
+      ],
+      "theme": "T11",
+      "experiments": [
+        "E06"
+      ],
+      "evidence_expected": [
+        "docs/round6/results/E-06/result.md"
+      ],
+      "files": [
+        "tests/r6/e06/",
+        "docs/round6/results/E-06/"
+      ],
+      "kind": "experiment",
+      "cost": "offline"
+    },
+    {
+      "id": "R6-032",
+      "name": "Mock LLM provider for dry runs",
+      "phase": "Round 6 provider arms (mock first, capped)",
+      "predecessors": [
+        "R6-001"
+      ],
+      "slug": "r6-032-mock-llm-provider-for-dry-runs",
+      "spec_path": "specs/r6-032-mock-llm-provider-for-dry-runs",
+      "scope": "Deterministic scripted provider for experiment dry runs: replays recorded or authored replies, simulates refusals, malformed output, latency and cost; never counts as a real model and is labelled in every manifest",
+      "acceptance": "Dry runs of every capped arm complete at 0 USD with label `mock`; mock results are never reported as model results; `ctest --preset windows-msvc-release -R \"^(core\\.r6_mock_provider)\"` passes",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-032",
+      "paper_claims": [],
+      "theme": "T4",
+      "experiments": [],
+      "evidence_expected": [
+        "core test logs"
+      ],
+      "files": [
+        "src/ai/mock_provider.cpp",
+        "tests/r6/mock_llm/"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "id": "R6-033",
+      "name": "E14 mocked provider fault grid",
+      "phase": "Round 6 provider arms (mock first, capped)",
+      "predecessors": [
+        "R6-002",
+        "R6-032"
+      ],
+      "slug": "r6-033-e14-mocked-provider-fault-grid",
+      "spec_path": "specs/r6-033-e14-mocked-provider-fault-grid",
+      "scope": "Run E14: fault types (timeout, 429, 5xx, malformed, refusal, truncated stream, uncertain delivery) x retry policy on the mock provider",
+      "acceptance": "Registered analysis ran; result recorded with manifest; `ctest --preset windows-msvc-release -R \"^(research\\.r6_e14)\"` passes; done when the registered analysis of E14 ran and its result, including a null or contrary one, is recorded with a manifest (seeds, pinned binary sha256, compiler version) - never conditional on support",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-033",
+      "paper_claims": [
+        "C12-R3",
+        "C11-R4"
+      ],
+      "theme": "T9",
+      "experiments": [
+        "E14"
+      ],
+      "evidence_expected": [
+        "docs/round6/results/E-14/result.md"
+      ],
+      "files": [
+        "tests/r6/e14/",
+        "docs/round6/results/E-14/"
+      ],
+      "kind": "experiment",
+      "cost": "offline"
+    },
+    {
+      "id": "R6-034",
+      "name": "Single-agent arm",
+      "phase": "Round 6 provider arms (mock first, capped)",
+      "predecessors": [
+        "R6-032"
+      ],
+      "slug": "r6-034-single-agent-arm",
+      "spec_path": "specs/r6-034-single-agent-arm",
+      "scope": "One agent with the same partition, tools and budget as the role team, for matched comparisons",
+      "acceptance": "Mock dry run produces a complete song with the same budget accounting as the role arm; `ctest --preset windows-msvc-release -R \"^(core\\.r6_single_agent_arm)\"` passes",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-034",
+      "paper_claims": [
+        "C04-R1",
+        "C04-R3"
+      ],
+      "theme": "T4",
+      "experiments": [],
+      "evidence_expected": [
+        "core test logs"
+      ],
+      "files": [
+        "src/orchestration/single_agent_arm.cpp"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "id": "R6-035",
+      "name": "Direct-notes and checked-LLM arms",
+      "phase": "Round 6 provider arms (mock first, capped)",
+      "predecessors": [
+        "R6-032"
+      ],
+      "slug": "r6-035-direct-notes-and-checked-llm-arms",
+      "spec_path": "specs/r6-035-direct-notes-and-checked-llm-arms",
+      "scope": "Arm B: the LLM writes notes directly (MGL NOTE patches) from the brief; arm C: B plus the same lint, verifiers and best-of-k at matched calls; refusals and malformed outputs counted per attempt",
+      "acceptance": "Both arms dry-run on the mock provider with matched call budgets; attempt records complete; `ctest --preset windows-msvc-release -R \"^(core\\.r6_direct_notes_arm|core\\.r6_checked_llm_arm)\"` passes",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-035",
+      "paper_claims": [
+        "C01-R1",
+        "C03-R1",
+        "C01-R2"
+      ],
+      "theme": "T4",
+      "experiments": [],
+      "evidence_expected": [
+        "core test logs"
+      ],
+      "files": [
+        "src/orchestration/direct_notes_arm.cpp"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "id": "R6-036",
+      "name": "Seeded-fault diagnosis harness",
+      "phase": "Round 6 provider arms (mock first, capped)",
+      "predecessors": [
+        "R6-032",
+        "R6-018"
+      ],
+      "slug": "r6-036-seeded-fault-diagnosis-harness",
+      "spec_path": "specs/r6-036-seeded-fault-diagnosis-harness",
+      "scope": "Songs with seeded musical faults (labelled), three arms: no tools, precomputed facts, tool calls; scores localisation and classification; classifies tool-trace failures",
+      "acceptance": "Mock dry run scores a known answer key exactly; `ctest --preset windows-msvc-release -R \"^(core\\.r6_diagnosis_harness)\"` passes",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-036",
+      "paper_claims": [
+        "C05-R1",
+        "C05-R4"
+      ],
+      "theme": "T4",
+      "experiments": [],
+      "evidence_expected": [
+        "core test logs"
+      ],
+      "files": [
+        "src/orchestration/diagnosis_harness.cpp",
+        "tests/r6/faults/"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "id": "R6-037",
+      "name": "Repair, resample and self-critique arms",
+      "phase": "Round 6 provider arms (mock first, capped)",
+      "predecessors": [
+        "R6-032",
+        "R6-017"
+      ],
+      "slug": "r6-037-repair-resample-and-self-critique-arms",
+      "spec_path": "specs/r6-037-repair-resample-and-self-critique-arms",
+      "scope": "Three revision strategies at matched budget with a configurable round limit; per-round constraint satisfaction recorded",
+      "acceptance": "Mock dry run records per-round curves for all three arms; `ctest --preset windows-msvc-release -R \"^(core\\.r6_revision_arms)\"` passes",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-037",
+      "paper_claims": [
+        "C06-R1",
+        "C06-R3",
+        "C06-R4",
+        "C02-R4"
+      ],
+      "theme": "T4",
+      "experiments": [],
+      "evidence_expected": [
+        "core test logs"
+      ],
+      "files": [
+        "src/orchestration/revision_arms.cpp"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "id": "R6-038",
+      "name": "E18 RQ01 plan vs direct notes vs checked LLM (capped)",
+      "phase": "Round 6 provider arms (mock first, capped)",
+      "predecessors": [
+        "R6-002",
+        "R6-035",
+        "R6-007"
+      ],
+      "slug": "r6-038-e18-rq01-plan-vs-direct-notes-vs-checked-llm-cap",
+      "spec_path": "specs/r6-038-e18-rq01-plan-vs-direct-notes-vs-checked-llm-cap",
+      "scope": "Run E18 mock arm, then the paid arm only under a new owner cap",
+      "acceptance": "Mock arm passes; paid arm result recorded with manifest when the cap exists; `ctest --preset windows-msvc-release -R \"^(research\\.r6_e18_mock)\"` passes; done when the registered analysis of E18 ran and its result, including a null or contrary one, is recorded with a manifest (seeds, pinned binary sha256, compiler version) - never conditional on support",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": "Owner decision: a new spend cap for this experiment (the remaining Round 5 cap is not reused); the mock arm (0 USD) runs without it",
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "pending",
+        "scope": "Owner decision: a new spend cap for this experiment (the remaining Round 5 cap is not reused); the mock arm (0 USD) runs without it",
+        "evidence": [],
+        "note": null
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-038",
+      "paper_claims": [
+        "C01-R1",
+        "C03-R1",
+        "C01-R2",
+        "C01-R3"
+      ],
+      "theme": "T4",
+      "experiments": [
+        "E18"
+      ],
+      "evidence_expected": [
+        "docs/round6/results/E-18/result.md"
+      ],
+      "files": [
+        "tests/r6/e18/",
+        "docs/round6/results/E-18/"
+      ],
+      "kind": "experiment",
+      "cost": "capped"
+    },
+    {
+      "id": "R6-039",
+      "name": "E19 RQ04 roles vs single agent (capped)",
+      "phase": "Round 6 provider arms (mock first, capped)",
+      "predecessors": [
+        "R6-002",
+        "R6-034"
+      ],
+      "slug": "r6-039-e19-rq04-roles-vs-single-agent-capped",
+      "spec_path": "specs/r6-039-e19-rq04-roles-vs-single-agent-capped",
+      "scope": "Run E19 mock arm, then the paid arm under a new owner cap",
+      "acceptance": "Mock arm passes; paid result recorded with manifest when the cap exists; `ctest --preset windows-msvc-release -R \"^(research\\.r6_e19_mock)\"` passes; done when the registered analysis of E19 ran and its result, including a null or contrary one, is recorded with a manifest (seeds, pinned binary sha256, compiler version) - never conditional on support",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": "Owner decision: a new spend cap for this experiment (the remaining Round 5 cap is not reused); the mock arm (0 USD) runs without it",
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "pending",
+        "scope": "Owner decision: a new spend cap for this experiment (the remaining Round 5 cap is not reused); the mock arm (0 USD) runs without it",
+        "evidence": [],
+        "note": null
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-039",
+      "paper_claims": [
+        "C04-R1",
+        "C04-R3"
+      ],
+      "theme": "T4",
+      "experiments": [
+        "E19"
+      ],
+      "evidence_expected": [
+        "docs/round6/results/E-19/result.md"
+      ],
+      "files": [
+        "tests/r6/e19/",
+        "docs/round6/results/E-19/"
+      ],
+      "kind": "experiment",
+      "cost": "capped"
+    },
+    {
+      "id": "R6-040",
+      "name": "E20 RQ05 seeded-fault diagnosis (capped)",
+      "phase": "Round 6 provider arms (mock first, capped)",
+      "predecessors": [
+        "R6-002",
+        "R6-036"
+      ],
+      "slug": "r6-040-e20-rq05-seeded-fault-diagnosis-capped",
+      "spec_path": "specs/r6-040-e20-rq05-seeded-fault-diagnosis-capped",
+      "scope": "Run E20 mock arm, then the paid arm under a new owner cap",
+      "acceptance": "Mock arm passes; paid result recorded with manifest when the cap exists; `ctest --preset windows-msvc-release -R \"^(research\\.r6_e20_mock)\"` passes; done when the registered analysis of E20 ran and its result, including a null or contrary one, is recorded with a manifest (seeds, pinned binary sha256, compiler version) - never conditional on support",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": "Owner decision: a new spend cap for this experiment (the remaining Round 5 cap is not reused); the mock arm (0 USD) runs without it",
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "pending",
+        "scope": "Owner decision: a new spend cap for this experiment (the remaining Round 5 cap is not reused); the mock arm (0 USD) runs without it",
+        "evidence": [],
+        "note": null
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-040",
+      "paper_claims": [
+        "C05-R1",
+        "C05-R4"
+      ],
+      "theme": "T4",
+      "experiments": [
+        "E20"
+      ],
+      "evidence_expected": [
+        "docs/round6/results/E-20/result.md"
+      ],
+      "files": [
+        "tests/r6/e20/",
+        "docs/round6/results/E-20/"
+      ],
+      "kind": "experiment",
+      "cost": "capped"
+    },
+    {
+      "id": "R6-041",
+      "name": "E21 repair vs resample vs self-critique (capped)",
+      "phase": "Round 6 provider arms (mock first, capped)",
+      "predecessors": [
+        "R6-002",
+        "R6-037"
+      ],
+      "slug": "r6-041-e21-repair-vs-resample-vs-self-critique-capped",
+      "spec_path": "specs/r6-041-e21-repair-vs-resample-vs-self-critique-capped",
+      "scope": "Run E21 mock arm, then the paid arm under a new owner cap",
+      "acceptance": "Mock arm passes; paid result recorded with manifest when the cap exists; `ctest --preset windows-msvc-release -R \"^(research\\.r6_e21_mock)\"` passes; done when the registered analysis of E21 ran and its result, including a null or contrary one, is recorded with a manifest (seeds, pinned binary sha256, compiler version) - never conditional on support",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": "Owner decision: a new spend cap for this experiment (the remaining Round 5 cap is not reused); the mock arm (0 USD) runs without it",
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "pending",
+        "scope": "Owner decision: a new spend cap for this experiment (the remaining Round 5 cap is not reused); the mock arm (0 USD) runs without it",
+        "evidence": [],
+        "note": null
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-041",
+      "paper_claims": [
+        "C06-R1",
+        "C06-R3",
+        "C02-R4"
+      ],
+      "theme": "T4",
+      "experiments": [
+        "E21"
+      ],
+      "evidence_expected": [
+        "docs/round6/results/E-21/result.md"
+      ],
+      "files": [
+        "tests/r6/e21/",
+        "docs/round6/results/E-21/"
+      ],
+      "kind": "experiment",
+      "cost": "capped"
+    },
+    {
+      "id": "R6-042",
+      "name": "E22 local Qwen configuration spread",
+      "phase": "Round 6 provider arms (mock first, capped)",
+      "predecessors": [
+        "R6-002",
+        "R6-043"
+      ],
+      "slug": "r6-042-e22-local-qwen-configuration-spread",
+      "spec_path": "specs/r6-042-e22-local-qwen-configuration-spread",
+      "scope": "Run E22 mock arm, then the local Qwen arm with owner LM Studio approval",
+      "acceptance": "Mock arm passes; local result recorded with manifest when approved; `ctest --preset windows-msvc-release -R \"^(research\\.r6_e22_mock)\"` passes; done when the registered analysis of E22 ran and its result, including a null or contrary one, is recorded with a manifest (seeds, pinned binary sha256, compiler version) - never conditional on support",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": "Owner decision: LM Studio approval for each local Qwen run; the mock arm runs without it",
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "pending",
+        "scope": "Owner decision: LM Studio approval for each local Qwen run; the mock arm runs without it",
+        "evidence": [],
+        "note": null
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-042",
+      "paper_claims": [
+        "C11-R1"
+      ],
+      "theme": "T4",
+      "experiments": [
+        "E22"
+      ],
+      "evidence_expected": [
+        "docs/round6/results/E-22/result.md"
+      ],
+      "files": [
+        "tests/r6/e22/",
+        "docs/round6/results/E-22/"
+      ],
+      "kind": "experiment",
+      "cost": "local-model"
+    },
+    {
+      "id": "R6-043",
+      "name": "Audit telemetry fields and audit export",
+      "phase": "Round 6 telemetry and privacy",
+      "predecessors": [
+        "R6-001"
+      ],
+      "slug": "r6-043-audit-telemetry-fields-and-audit-export",
+      "spec_path": "specs/r6-043-audit-telemetry-fields-and-audit-export",
+      "scope": "Record per-call latency, stop reason, cache read and write separately, runtime, weight format and quantisation for local models; export the audit as redacted JSON lines with a per-configuration summary table",
+      "acceptance": "New fields present for mock calls; export contains no prompt text or credentials; `ctest --preset windows-msvc-release -R \"^(core\\.r6_audit_fields|cli\\.r6_audit_export)\"` passes",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-043",
+      "paper_claims": [
+        "C11-R3",
+        "C11-R4"
+      ],
+      "theme": "T9",
+      "experiments": [],
+      "evidence_expected": [
+        "export goldens"
+      ],
+      "files": [
+        "src/ai/audit.cpp",
+        "include/midigenesis/ai/audit.h"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "id": "R6-044",
+      "name": "Pin-model option",
+      "phase": "Round 6 telemetry and privacy",
+      "predecessors": [
+        "R6-001"
+      ],
+      "slug": "r6-044-pin-model-option",
+      "spec_path": "specs/r6-044-pin-model-option",
+      "scope": "The person can pin an exact model id instead of the newest Opus; experiments always pin; the pinned id and any capability probe result are recorded",
+      "acceptance": "Pinned id used for every call; no silent change when a newer model appears; `ctest --preset windows-msvc-release -R \"^(core\\.r6_pin_model)\"` passes",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-044",
+      "paper_claims": [
+        "C11-R2"
+      ],
+      "theme": "T9",
+      "experiments": [],
+      "evidence_expected": [
+        "core test logs"
+      ],
+      "files": [
+        "src/ai/claude_connect.cpp",
+        "src/ai/model_parameters.cpp"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "id": "R6-045",
+      "name": "Requested-form completion check, cap-hit counters and retry alignment",
+      "phase": "Round 6 telemetry and privacy",
+      "predecessors": [
+        "R6-007"
+      ],
+      "slug": "r6-045-requested-form-completion-check-cap-hit-counters",
+      "spec_path": "specs/r6-045-requested-form-completion-check-cap-hit-counters",
+      "scope": "Count cap hits per call class; check a whole multi-call plan against the role's share up front; after a normally ended plan compare delivered sections, length and tempo with the brief; align retry rules with the documented policy (5xx handling stated in docs)",
+      "acceptance": "Counters increment on mock cap hits; precheck refuses an over-share plan; incomplete form flagged; `ctest --preset windows-msvc-release -R \"^(core\\.r6_cap_hits|core\\.r6_plan_budget_precheck|core\\.r6_requested_form)\"` passes",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-045",
+      "paper_claims": [
+        "C12-R1",
+        "C12-R2",
+        "C12-R3",
+        "C12-R4"
+      ],
+      "theme": "T9",
+      "experiments": [],
+      "evidence_expected": [
+        "core test logs"
+      ],
+      "files": [
+        "src/ai/budget.cpp",
+        "src/workspace/retry_policy.cpp"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "id": "R6-046",
+      "name": "E13 telemetry and stored-attempt mining",
+      "phase": "Round 6 telemetry and privacy",
+      "predecessors": [
+        "R6-002",
+        "R6-043"
+      ],
+      "slug": "r6-046-e13-telemetry-and-stored-attempt-mining",
+      "spec_path": "specs/r6-046-e13-telemetry-and-stored-attempt-mining",
+      "scope": "Run E13 on existing logs and stored attempts (0 USD)",
+      "acceptance": "Registered analysis ran; result recorded with manifest; `ctest --preset windows-msvc-release -R \"^(research\\.r6_e13)\"` passes; done when the registered analysis of E13 ran and its result, including a null or contrary one, is recorded with a manifest (seeds, pinned binary sha256, compiler version) - never conditional on support",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-046",
+      "paper_claims": [
+        "C12-R1",
+        "C12-R3",
+        "C11-R4",
+        "C01-R2"
+      ],
+      "theme": "T9",
+      "experiments": [
+        "E13"
+      ],
+      "evidence_expected": [
+        "docs/round6/results/E-13/result.md"
+      ],
+      "files": [
+        "tests/r6/e13/",
+        "docs/round6/results/E-13/"
+      ],
+      "kind": "experiment",
+      "cost": "offline"
+    },
+    {
+      "id": "R6-047",
+      "name": "Tool-result redaction and loopback-bind check",
+      "phase": "Round 6 telemetry and privacy",
+      "predecessors": [
+        "R6-001"
+      ],
+      "slug": "r6-047-tool-result-redaction-and-loopback-bind-check",
+      "spec_path": "specs/r6-047-tool-result-redaction-and-loopback-bind-check",
+      "scope": "Apply redaction and the turn cap to tool-result text; warn when a local model server listens on a non-loopback address; audit allowlisted and user-added hosts for relay endpoints",
+      "acceptance": "Planted secrets in tool results are redacted; non-loopback bind raises a warning; `ctest --preset windows-msvc-release -R \"^(core\\.r6_tool_result_redaction|core\\.r6_loopback_bind_check)\"` passes",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-047",
+      "paper_claims": [
+        "C10-R2",
+        "C10-R1",
+        "C10-R3"
+      ],
+      "theme": "T10",
+      "experiments": [],
+      "evidence_expected": [
+        "core test logs"
+      ],
+      "files": [
+        "src/ai/privacy.cpp",
+        "src/ai/connection_status.cpp"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "id": "R6-048",
+      "name": "E15 canary egress test",
+      "phase": "Round 6 telemetry and privacy",
+      "predecessors": [
+        "R6-002",
+        "R6-047"
+      ],
+      "slug": "r6-048-e15-canary-egress-test",
+      "spec_path": "specs/r6-048-e15-canary-egress-test",
+      "scope": "Run E15: offline runs with canaries through a logging loopback mock; optional owner-run OS packet capture",
+      "acceptance": "Registered analysis ran; result recorded with manifest; `ctest --preset windows-msvc-release -R \"^(research\\.r6_e15)\"` passes; done when the registered analysis of E15 ran and its result, including a null or contrary one, is recorded with a manifest (seeds, pinned binary sha256, compiler version) - never conditional on support",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-048",
+      "paper_claims": [
+        "C10-R1",
+        "C10-R3",
+        "C10-R4"
+      ],
+      "theme": "T10",
+      "experiments": [
+        "E15"
+      ],
+      "evidence_expected": [
+        "docs/round6/results/E-15/result.md"
+      ],
+      "files": [
+        "tests/r6/e15/",
+        "docs/round6/results/E-15/"
+      ],
+      "kind": "experiment",
+      "cost": "offline"
+    },
+    {
+      "id": "R6-049",
+      "name": "Human-referenced bands and style-band diagnosis",
+      "phase": "Round 6 metric and selection honesty",
+      "predecessors": [
+        "R6-006"
+      ],
+      "slug": "r6-049-human-referenced-bands-and-style-band-diagnosis",
+      "spec_path": "specs/r6-049-human-referenced-bands-and-style-band-diagnosis",
+      "scope": "Store published human-reference statistics (with citation, measure definition and population) as bands for matching metrics only; diagnose a song against bands; treat genre ranges as soft everywhere (genre specialist included); label loop-vs-form discrimination as unvalidated",
+      "acceptance": "Every band cites a source and its measure; mismatched definitions are refused; genre specialist no longer treats ranges as hard; `ctest --preset windows-msvc-release -R \"^(core\\.r6_style_bands|core\\.r6_genre_soft_ranges)\"` passes",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-049",
+      "paper_claims": [
+        "C15-R1",
+        "C16-R2",
+        "C16-R4",
+        "C13-R2",
+        "C15-R3"
+      ],
+      "theme": "T12",
+      "experiments": [],
+      "evidence_expected": [
+        "docs/round6/style-bands.md"
+      ],
+      "files": [
+        "src/analysis/metric_style.cpp",
+        "src/orchestration/genre_specialist.cpp"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "id": "R6-050",
+      "name": "E09 seed variance",
+      "phase": "Round 6 metric and selection honesty",
+      "predecessors": [
+        "R6-002",
+        "R6-005"
+      ],
+      "slug": "r6-050-e09-seed-variance",
+      "spec_path": "specs/r6-050-e09-seed-variance",
+      "scope": "Run E09",
+      "acceptance": "Registered analysis ran; result recorded with manifest; `ctest --preset windows-msvc-release -R \"^(research\\.r6_e09)\"` passes; done when the registered analysis of E09 ran and its result, including a null or contrary one, is recorded with a manifest (seeds, pinned binary sha256, compiler version) - never conditional on support",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-050",
+      "paper_claims": [
+        "C13-R4",
+        "C13-R1"
+      ],
+      "theme": "T12",
+      "experiments": [
+        "E09"
+      ],
+      "evidence_expected": [
+        "docs/round6/results/E-09/result.md"
+      ],
+      "files": [
+        "tests/r6/e09/",
+        "docs/round6/results/E-09/"
+      ],
+      "kind": "experiment",
+      "cost": "offline"
+    },
+    {
+      "id": "R6-051",
+      "name": "E10 composite exploitation probe",
+      "phase": "Round 6 metric and selection honesty",
+      "predecessors": [
+        "R6-002",
+        "R6-012",
+        "R6-007"
+      ],
+      "slug": "r6-051-e10-composite-exploitation-probe",
+      "spec_path": "specs/r6-051-e10-composite-exploitation-probe",
+      "scope": "Run E10",
+      "acceptance": "Registered analysis ran; result recorded with manifest; `ctest --preset windows-msvc-release -R \"^(research\\.r6_e10)\"` passes; done when the registered analysis of E10 ran and its result, including a null or contrary one, is recorded with a manifest (seeds, pinned binary sha256, compiler version) - never conditional on support",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-051",
+      "paper_claims": [
+        "C13-R3"
+      ],
+      "theme": "T12",
+      "experiments": [
+        "E10"
+      ],
+      "evidence_expected": [
+        "docs/round6/results/E-10/result.md"
+      ],
+      "files": [
+        "tests/r6/e10/",
+        "docs/round6/results/E-10/"
+      ],
+      "kind": "experiment",
+      "cost": "offline"
+    },
+    {
+      "id": "R6-052",
+      "name": "E11 X7b selection comparison and missingness audit",
+      "phase": "Round 6 metric and selection honesty",
+      "predecessors": [
+        "R6-002",
+        "R6-010",
+        "R6-007"
+      ],
+      "slug": "r6-052-e11-x7b-selection-comparison-and-missingness-aud",
+      "spec_path": "specs/r6-052-e11-x7b-selection-comparison-and-missingness-aud",
+      "scope": "Run E11",
+      "acceptance": "Registered analysis ran; result recorded with manifest; `ctest --preset windows-msvc-release -R \"^(research\\.r6_e11)\"` passes; done when the registered analysis of E11 ran and its result, including a null or contrary one, is recorded with a manifest (seeds, pinned binary sha256, compiler version) - never conditional on support",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-052",
+      "paper_claims": [
+        "C14-R1",
+        "C14-R2",
+        "C14-R4"
+      ],
+      "theme": "T12",
+      "experiments": [
+        "E11"
+      ],
+      "evidence_expected": [
+        "docs/round6/results/E-11/result.md"
+      ],
+      "files": [
+        "tests/r6/e11/",
+        "docs/round6/results/E-11/"
+      ],
+      "kind": "experiment",
+      "cost": "offline"
+    },
+    {
+      "id": "R6-053",
+      "name": "E02 plan ablation suite",
+      "phase": "Round 6 plan ablation and album",
+      "predecessors": [
+        "R6-002",
+        "R6-007",
+        "R6-011"
+      ],
+      "slug": "r6-053-e02-plan-ablation-suite",
+      "spec_path": "specs/r6-053-e02-plan-ablation-suite",
+      "scope": "Run E02: full plan vs flat, THEME stripped, FOLLOW HARMONY stripped, REGISTER off, independent role context",
+      "acceptance": "Registered analysis ran; result recorded with manifest; `ctest --preset windows-msvc-release -R \"^(research\\.r6_e02)\"` passes; done when the registered analysis of E02 ran and its result, including a null or contrary one, is recorded with a manifest (seeds, pinned binary sha256, compiler version) - never conditional on support",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-053",
+      "paper_claims": [
+        "C02-R1",
+        "C17-R1",
+        "C15-R4",
+        "C15-R3"
+      ],
+      "theme": "T3",
+      "experiments": [
+        "E02"
+      ],
+      "evidence_expected": [
+        "docs/round6/results/E-02/result.md"
+      ],
+      "files": [
+        "tests/r6/e02/",
+        "docs/round6/results/E-02/"
+      ],
+      "kind": "experiment",
+      "cost": "offline"
+    },
+    {
+      "id": "R6-054",
+      "name": "E03 X3b parameter adherence",
+      "phase": "Round 6 plan ablation and album",
+      "predecessors": [
+        "R6-002",
+        "R6-015",
+        "R6-013"
+      ],
+      "slug": "r6-054-e03-x3b-parameter-adherence",
+      "spec_path": "specs/r6-054-e03-x3b-parameter-adherence",
+      "scope": "Run E03",
+      "acceptance": "Registered analysis ran; result recorded with manifest; `ctest --preset windows-msvc-release -R \"^(research\\.r6_e03)\"` passes; done when the registered analysis of E03 ran and its result, including a null or contrary one, is recorded with a manifest (seeds, pinned binary sha256, compiler version) - never conditional on support",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-054",
+      "paper_claims": [
+        "C03-R2",
+        "C16-R1",
+        "C16-R3",
+        "C17-R4"
+      ],
+      "theme": "T7",
+      "experiments": [
+        "E03"
+      ],
+      "evidence_expected": [
+        "docs/round6/results/E-03/result.md"
+      ],
+      "files": [
+        "tests/r6/e03/",
+        "docs/round6/results/E-03/"
+      ],
+      "kind": "experiment",
+      "cost": "offline"
+    },
+    {
+      "id": "R6-055",
+      "name": "E17 seam baseline",
+      "phase": "Round 6 plan ablation and album",
+      "predecessors": [
+        "R6-002",
+        "R6-014"
+      ],
+      "slug": "r6-055-e17-seam-baseline",
+      "spec_path": "specs/r6-055-e17-seam-baseline",
+      "scope": "Run E17",
+      "acceptance": "Registered analysis ran; result recorded with manifest; `ctest --preset windows-msvc-release -R \"^(research\\.r6_e17)\"` passes; done when the registered analysis of E17 ran and its result, including a null or contrary one, is recorded with a manifest (seeds, pinned binary sha256, compiler version) - never conditional on support",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-055",
+      "paper_claims": [
+        "C02-R3",
+        "C17-R3"
+      ],
+      "theme": "T7",
+      "experiments": [
+        "E17"
+      ],
+      "evidence_expected": [
+        "docs/round6/results/E-17/result.md"
+      ],
+      "files": [
+        "tests/r6/e17/",
+        "docs/round6/results/E-17/"
+      ],
+      "kind": "experiment",
+      "cost": "offline"
+    },
+    {
+      "id": "R6-056",
+      "name": "Album checks: palette, signature, arc baseline and order profiles",
+      "phase": "Round 6 plan ablation and album",
+      "predecessors": [
+        "R6-019"
+      ],
+      "slug": "r6-056-album-checks-palette-signature-arc-baseline-and",
+      "spec_path": "specs/r6-056-album-checks-palette-signature-arc-baseline-and",
+      "scope": "Check the declared album palette and harmonic signature on realised tracks; arc check reports a shuffled-order baseline distribution; order profiles selectable (not one hard-coded arc); cross-track duplication screen with a stated threshold",
+      "acceptance": "Palette violations flagged; arc report shows observed vs shuffle percentile; duplication threshold reported; `ctest --preset windows-msvc-release -R \"^(core\\.r6_album_palette|core\\.r6_album_arc_shuffle|core\\.r6_album_dup_screen)\"` passes",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-056",
+      "paper_claims": [
+        "C18-R1",
+        "C18-R3",
+        "C18-R4"
+      ],
+      "theme": "T13",
+      "experiments": [],
+      "evidence_expected": [
+        "core test logs"
+      ],
+      "files": [
+        "src/composer/album.cpp",
+        "src/composer/album_metrics.cpp",
+        "src/workspace/album_store.cpp"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "id": "R6-057",
+      "name": "E12 RQ18 offline album experiment",
+      "phase": "Round 6 plan ablation and album",
+      "predecessors": [
+        "R6-002",
+        "R6-056"
+      ],
+      "slug": "r6-057-e12-rq18-offline-album-experiment",
+      "spec_path": "specs/r6-057-e12-rq18-offline-album-experiment",
+      "scope": "Run E12",
+      "acceptance": "Registered analysis ran; result recorded with manifest; `ctest --preset windows-msvc-release -R \"^(research\\.r6_e12)\"` passes; done when the registered analysis of E12 ran and its result, including a null or contrary one, is recorded with a manifest (seeds, pinned binary sha256, compiler version) - never conditional on support",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-057",
+      "paper_claims": [
+        "C18-R1",
+        "C18-R2",
+        "C18-R3",
+        "C18-R4"
+      ],
+      "theme": "T13",
+      "experiments": [
+        "E12"
+      ],
+      "evidence_expected": [
+        "docs/round6/results/E-12/result.md"
+      ],
+      "files": [
+        "tests/r6/e12/",
+        "docs/round6/results/E-12/"
+      ],
+      "kind": "experiment",
+      "cost": "offline"
+    },
+    {
+      "id": "R6-058",
+      "name": "Evidence bridge to the paper",
+      "phase": "Round 6 integration",
+      "predecessors": [
+        "R6-002"
+      ],
+      "slug": "r6-058-evidence-bridge-to-the-paper",
+      "spec_path": "specs/r6-058-evidence-bridge-to-the-paper",
+      "scope": "A results registry listing every E-NN with outcome, primary estimate, interval, MDE, manifest hash and the claim/reason it informs, for the research lead; null and contrary results listed like supporting ones",
+      "acceptance": "Registry lists all 22 entries with status (not run / mock only / run) and validates against result files; `ctest --preset windows-msvc-release -R \"^(governance\\.r6_results_registry)\"` passes",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-058",
+      "paper_claims": [
+        "C20-R3"
+      ],
+      "theme": "T1",
+      "experiments": [],
+      "evidence_expected": [
+        "docs/round6/results/registry.json"
+      ],
+      "files": [
+        "docs/round6/results/README.md",
+        "scripts/r6/results_registry.py"
+      ],
+      "kind": "research-only",
+      "cost": "offline"
+    },
+    {
+      "id": "R6-059",
+      "name": "Round 6 scripted journeys",
+      "phase": "Round 6 integration",
+      "predecessors": [
+        "R6-007",
+        "R6-008",
+        "R6-025"
+      ],
+      "slug": "r6-059-round-6-scripted-journeys",
+      "spec_path": "specs/r6-059-round-6-scripted-journeys",
+      "scope": "End-to-end CLI and MCP journeys: brief to plan to song, adherence, screen, reproduce, export report, promote; offline",
+      "acceptance": "All journeys pass offline with zero outbound connections; `ctest --preset windows-msvc-release -R \"^(cli\\.r6_journeys)\"` passes",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-059",
+      "paper_claims": [],
+      "theme": "T1",
+      "experiments": [],
+      "evidence_expected": [
+        "journey transcripts"
+      ],
+      "files": [
+        "tests/journeys/r6/"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "id": "R6-060",
+      "name": "Round 6 integration and reconciliation",
+      "phase": "Round 6 integration",
+      "predecessors": [
+        "R6-002",
+        "R6-003",
+        "R6-004",
+        "R6-005",
+        "R6-006",
+        "R6-007",
+        "R6-008",
+        "R6-009",
+        "R6-010",
+        "R6-011",
+        "R6-012",
+        "R6-013",
+        "R6-014",
+        "R6-015",
+        "R6-016",
+        "R6-017",
+        "R6-018",
+        "R6-019",
+        "R6-020",
+        "R6-021",
+        "R6-022",
+        "R6-023",
+        "R6-024",
+        "R6-025",
+        "R6-026",
+        "R6-027",
+        "R6-028",
+        "R6-029",
+        "R6-030",
+        "R6-031",
+        "R6-032",
+        "R6-033",
+        "R6-034",
+        "R6-035",
+        "R6-036",
+        "R6-037",
+        "R6-038",
+        "R6-039",
+        "R6-040",
+        "R6-041",
+        "R6-042",
+        "R6-043",
+        "R6-044",
+        "R6-045",
+        "R6-046",
+        "R6-047",
+        "R6-048",
+        "R6-049",
+        "R6-050",
+        "R6-051",
+        "R6-052",
+        "R6-053",
+        "R6-054",
+        "R6-055",
+        "R6-056",
+        "R6-057",
+        "R6-058",
+        "R6-059"
+      ],
+      "slug": "r6-060-round-6-integration-and-reconciliation",
+      "spec_path": "specs/r6-060-round-6-integration-and-reconciliation",
+      "scope": "Full gate, evidence index, owner review, reconciliation of every Round 6 record; capped and local-model experiments reported as blocked or mock-only unless the owner approved them",
+      "acceptance": "Full gate green; every Round 6 record passed, blocked with an owner decision, or not_applicable with reason; `ctest --preset windows-msvc-release -R \"^(governance\\.|docs\\.)\"` passes",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-060",
+      "paper_claims": [],
+      "theme": "T1",
+      "experiments": [],
+      "evidence_expected": [
+        "docs/round6/final-reconciliation.md"
+      ],
+      "files": [
+        "docs/round6/",
+        ".autonomy/"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    }
+  ]
+}

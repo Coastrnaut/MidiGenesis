@@ -2,9 +2,11 @@
 
 **Branch**: `claude/research-round6-plan-582249` | **Date**: 2026-12-03 | **Spec**: [spec.md](spec.md)
 
+**Implementation note (2026-12-03)**: the single table is split into `docs/lab/round6/tools/r6_features.py`, `r6_experiments.py` and `r6_themes.py`; `build_proposal.py` renders ledger-proposal.json, experiments-r6.md, prompts.md (one file, owner 2026-12-03) and round6-plan.md from it; `validate_round6.py` checks all four.
+
 ## Summary
 
-Deliverable `docs/lab/round6/prompts/R6-NNN.md`. Fan out prompt drafting to helpers by phase (disjoint R6 ranges) from a shared brief that fixes the file format; validate with validate_round6.py (brief headings, eight skill anchors in order, implement prompt presets, no forbidden terms).
+Deliverable `docs/lab/round6/prompts.md`, one file (owner 2026-12-03: "all the speckit prompts should be in one big file"), one `## R6-NNN` section per feature. Rendered by `docs/lab/round6/tools/build_proposal.py` from the same feature and experiment table as the ledger proposal and preregistration, so the three cannot drift; validated with validate_round6.py (brief headings, eight skill anchors in order, implement prompt presets, no forbidden terms).
 
 ## Technical Context
 
@@ -38,7 +40,7 @@ Post-design re-check: unchanged, all pass.
 docs/lab/round6/
 ├── round6-plan.md          # RP-159
 ├── ledger-proposal.json    # RP-160
-├── prompts/R6-NNN.md       # RP-161
+├── prompts.md              # RP-161 (one file, one section per feature)
 ├── experiments-r6.md       # RP-162
 └── tools/
     ├── build_proposal.py   # feature table -> ledger-proposal.json
