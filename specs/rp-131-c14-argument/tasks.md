@@ -87,3 +87,12 @@ MVP = US1 (the node's argument with the honest X7 field). US2 adds the edges for
 - [X] T033 Correct `docs/lab/paper/argument-nodes/C14.md`: Final wording: neither X7 nor the score-first, 64-evaluation search meets the condition (<= 275 words, whole file; quickstart numbers kept); shorten fields, never drop them
 - [X] T034 Correct the shared paper text that states the same thing: manuscript.md §3.7 ranking sentence
 - [X] T035 Run `python -I scripts/quality_gate.py scan` (T10: 0 wording hits) and check that `lit/C14.json` parses
+
+## Phase 11: Convergence
+
+- [X] T036 Replace the node Final wording in `docs/lab/paper/argument-nodes/C14.md` by review-round6-C14.json node_final_wording_proposed (score-first is a method property, not part of the condition; 64-evaluation cap qualified); node <= 275 words (wc -w) per FR-003/FR-005 (contradicts)
+- [X] T037 Append revised_claim_sentence_proposed to `C14.revised_claim` so claim and node agree; wording_log with previous text per FR-004 and review-round6-C14.json claim_wording (partial)
+- [X] T038 Replace the code-alignment sentence in `C14.gaps` by gaps_code_sentence_proposed (schema caps 1139-1141, enforced 409-413, truncation 458-466, ranking archive 142-157, discovery-lab near-duplicate filter, research-only diversity search, unknown treatment), every file:line re-checked at origin/main a3408665; wording_log per FR-004 (partial)
+- [X] T039 Add a `wording_log` entry recording that commit 1d809e76 also changed the node Final wording, with its previous text, per review-round6-C14.json worker_field_fixes (partial)
+- [X] T040 Qualify `closest_work` "explicit unknowns" (explicit in dominance; front score known-only) and record a claim-level `review_response` answering every round-6 finding with answer_type per review-round6-C14.json unlisted_code_fact_R4 (partial)
+- [X] T041 Report replacement text for manuscript.md §3.7 (ranking also keeps a diversity archive) to the lead without editing manuscript.md; run `python -I scripts/quality_gate.py scan` and check C14.json parses and all links keep source_url/full_text (partial)
