@@ -1,0 +1,48 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-2/build/windows-msvc
+    Start 9: core.specialist_roles
+1/1 Test #9: core.specialist_roles ............***Failed  Required regular expression not found. Regex=[specialist_roles_check: OK
+]  1.64 sec
+FAIL five specialist roles
+FAIL specialist form_specialist
+FAIL specialist melody_specialist
+FAIL specialist bass_specialist
+FAIL specialist rhythm_specialist
+FAIL specialist orchestrator
+FAIL AI song roles = default + specialists
+FAIL specialists run after the theorist and before the transition specialist
+FAIL specialist order follows the task prerequisites
+FAIL one assignment per specialist
+FAIL melody -> LEAD
+FAIL bass -> BASS
+FAIL rhythm -> DRUMS
+FAIL orchestrator -> PAD
+FAIL form -> ARP in the last section
+FAIL guard facts are labelled as guards
+FAIL melody guard facts measured
+FAIL guard fact present: low
+FAIL guard fact present: high
+FAIL guard fact present: stepwise_share
+FAIL guard fact present: interval_entropy
+FAIL guard fact present: strong_beat_chord_tones
+FAIL guard fact present: register_overlap
+FAIL guard fact present: bars_covered
+FAIL staged count recorded for harmonic_analyst
+FAIL staged count recorded for rhythmic_analyst
+FAIL staged count recorded for mix_texture_reviewer
+FAIL staged count recorded for music_theorist
+FAIL staged count recorded for transition_specialist
+FAIL staged count recorded for independent_critic
+FAIL staged count recorded for revision_specialist
+FAIL run log line with the per-role staged counts
+FAIL report holds staged_by_role
+mocked AI song run (scripted mock, not a real model): 18 provider calls, 24 bars of 24 planned; staged:
+FAIL no drum track noted in the run log
+
+
+0% tests passed, 1 tests failed out of 1
+
+Total Test time (real) =   2.67 sec
+
+The following tests FAILED:
+	  9 - core.specialist_roles (Failed)
+Errors while running CTest
