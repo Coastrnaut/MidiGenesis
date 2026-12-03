@@ -74,3 +74,10 @@ MVP = verified merges plus the no-direct trail (US1); then the note (US2).
 - [X] T036 Add to PARTNR limitations that the second agent is an LLM-controlled simulated human partner and 'centralized' means privileged access to the partner's intent, per review-round4 contrary_reviews PARTNR (partial)
 - [X] T037 Add to Spark to Fire limitations that Table II covers two of six frameworks (CrewAI, LangGraph) and the seed is an adversarial falsehood, and fix the CooperBench C04-R2 locator to Sec 6 (taxonomy), per review-round4 contrary_reviews (partial)
 - [X] T038 Append one search-log line for the round-4 local verification and the OpenAlex ID check, per logging rules (missing)
+
+## Phase 10: Convergence
+
+- [X] T039 Add source_url https://arxiv.org/pdf/2610.06481 to the AECP C04-R2 link only after fetching it and confirming its sha256 equals cache_sha256, per review-round5-C04 issue 1 (missing)
+- [X] T040 Reword C04-R2.revised_text, argument_note and the revised_claim parenthesis: same plan in all AECP arms, free-form messaging below one agent, checked coordination helped, most with harness-checked commitments, test-gated central merges (Team-Integrator) about level; 'plans need validity and adherence checks, which add cost'; log previous wording, per review-round5-C04 issue 8 (contradicts)
+- [X] T041 Prefix RT2-01.answer and RT2-02.answer with 'Superseded in round 4 (see round4_completion): ', per review-round5-C04 issue 13 (partial)
+- [X] T042 Record C04-R2.round5_review_response with answer types, append a search-log line for the AECP URL/hash check, and confirm R2 counts 8/3 with every link full_text, per FR-008 and review-round5-C04 reasons C04-R2 (missing)

@@ -66,3 +66,9 @@ MVP = the six-field node (US1 + US2 together, as the node is one block); then tr
 - [X] T028 Reword the R2 warrant so it does not contradict Self-Planning (plans help, more when correct; shared across agents, only when checked, AECP), and the R3/R4 warrant clauses to the reconciled reasons, per node_review warrant R2 (contradicts)
 - [X] T029 Change the C07 edge to say "spatial conflicts only", per node_review edges (partial)
 - [X] T030 Trim Qualifiers to stay at or under 275 words and update specs/rp-121-c04-argument/trace.md rows and word count, per SC-002/SC-003 and review-round4 word_budget_note (partial)
+
+## Phase 10: Convergence
+
+- [X] T031 Replace the node Claim and Strongest counterargument lines with review-round5-C04 node_review.proposed_claim_line and proposed_counterargument_line (no 'add nothing demonstrated'; Kim et al. and AECP as conditional exceptions; code review not called matched), per review-round5-C04 issue 4 and FR-003/FR-006 (contradicts)
+- [X] T032 Change the R2 warrant 'shared across agents only when checked' to 'best when checked' so it matches the reworded C04-R2 (Team-Integrator about level), per review-round5-C04 issue 8 and FR-002 (partial)
+- [X] T033 Check that the node's R2 (AECP) and R4 (CooperBench) warrant citations are counted after the source_url additions, keep the node at 275 words or fewer (whole-file whitespace count), and update trace.md rows and word count, per FR-003, FR-007 and review-round5-C04 node_review (partial)
