@@ -63,3 +63,10 @@ MVP = US1; then note; then trail.
 ## Phase 7: Convergence
 
 - [ ] T015 Lead re-review: confirm or reject the two non-scout direct links added under C06-R4 with `found_by` (Ding 2026 doi:10.31224/7995; Dai et al. 2026 arXiv 2607.11334, whose Self-Refine comparison is confounded with call count) and the three scout merges; status "implemented, awaiting re-review" per FR-007, FR-009 (unrequested)
+
+## Phase 8: Convergence (round-3 review, `lit/review-round3-C06.json`)
+
+- [X] T016 Relabel Stechly et al. (arxiv:2402.08115) and McAleese et al. to `direct` with lead_fix "directness per C04-C06 rule (round-3 review)"; add `music_domain` to every C06-R4 link per lead directness rule (contradicts)
+- [X] T017 Add Valmeekam et al. (arxiv:2310.08118, Table 2: the LLM verifier was 61% accurate and accepted 38 of 45 invalid plans; the sound-verifier loop reached 88%) to C06-R4 `links` as a revision-3 candidate awaiting re-review (verify hash and Table 2 again) per review contrary_reviews C06-R1 and argument_notes C06-R4 (missing)
+- [X] T018 Correct partial records: McAleese finding (teams more comprehensive than humans alone; similar bug counts to LLM critics with fewer hallucinations; untuned ChatGPT also beats contractors); Dai R4 limitations (CI touches 0; authors attribute it to 11.2 fewer events; about 128x calls; deterministic operator); Shankar contrary finding reworded as a motivating premise (Sec 1), with measured parts EvalGen alignment (Sec 5.2.2) and criteria drift among nine practitioners (Sec 7), per review links and contrary_reviews C06-R4 (partial)
+- [X] T019 Rewrite C06-R4 `argument_note` (<= 4 sentences): support Huang, Stechly, Kamoi, Ding (narrow clause) and Valmeekam (pending); McAleese, Ferdowsi and Dai only as qualifiers; keep the C13 caveat, per review argument_notes C06-R4 (partial)

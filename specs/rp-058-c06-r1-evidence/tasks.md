@@ -70,3 +70,12 @@ MVP = US1 (verified merges). Then US2 note, then US3 trail, then polish. Stop an
 ## Phase 7: Convergence
 
 - [ ] T017 Lead re-review: confirm or reject the two non-scout items added under C06-R1 with `found_by` (Ding 2026 doi:10.31224/7995 in `links`, Dai et al. 2026 arXiv 2607.11334 in `contrary`), found and verified during the directness search beyond the two scout candidates; status "implemented, awaiting re-review" per FR-003, FR-010 (unrequested)
+
+## Phase 8: Convergence (round-3 review, `lit/review-round3-C06.json`)
+
+- [X] T018 Move Saunders et al. (arxiv:2206.05802) from C06-R1 `links` to `contrary` in `docs/lab/paper/lit/C06.json`, with a bearing worded "compute-matched best-of-N direct refinement appeared stronger (Sec 4.3.1, Fig 7b); the critique advantage needed best-of-N selection of critiques"; set `directness` "direct" with lead_fix "directness per C04-C06 rule (round-3 review)" per review links C06-R1 (contradicts)
+- [X] T019 Remove Dai et al. 2026 (arxiv:2607.11334) from C06-R1 `contrary` (repair is a deterministic operator, not feedback to a reviser) per review contrary_reviews C06-R1 (contradicts)
+- [X] T020 Correct the Valmeekam et al. C06-R1 contrary finding: 55% is the LLM+LLM loop's plan accuracy; the LLM verifier was 61% accurate and accepted 38 of 45 invalid plans (Table 2); detailed feedback added 12 points (6 of 50); 40% vs 74% crosses denominators, per review contrary_reviews C06-R1 (partial)
+- [X] T021 Relabel Self-Debug (arxiv:2304.05128) under C06-R1 `direct` with lead_fix "directness per C04-C06 rule (round-3 review)" and add `music_domain` to every C06-R1 link from the review per lead directness rule (partial)
+- [X] T022 Rewrite C06-R1 `argument_note` (<= 4 sentences): Saunders "appeared stronger"; drop the Dai concession; CRITIC beat best-of-N as a mean in the oracle setting; Ding is a single-author unrefereed preprint counted for the music case, per review argument_notes C06-R1 (partial)
+- [X] T023 Add the 11 Self-Refine citing-chain results not yet in `docs/lab/paper/lit/screening-C06.csv` (MusicScaffold, CSP-MAS, the EMNLP 2026 video-editing planner, the video-to-audio hallucination paper, the agentic-AI assessment), title-level excludes tagged RP-058, per review no_direct_search_review C06-R1 (partial)

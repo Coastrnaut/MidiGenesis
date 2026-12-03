@@ -64,3 +64,10 @@ MVP = US1 placements; then note; then trail. Mixed results go to contrary with b
 ## Phase 7: Convergence
 
 - [ ] T016 Lead re-review of the five C06-R3 merges (three links, Snell and MINT in contrary); flags: round-1 links CRITIC, Self-Refine and Self-Debug keep their "direct" label though none is music, and Another Turn was relabelled indirect (scout said direct); status "implemented, awaiting re-review" per FR-009, T015 (partial)
+
+## Phase 8: Convergence (round-3 review, `lit/review-round3-C06.json`)
+
+- [X] T017 Relabel Another Turn, Zheng et al. (arxiv:2410.08105) and ProCo to `direct`, and the Snell contrary entry likewise, with lead_fix "directness per C04-C06 rule (round-3 review)"; add `music_domain` to every C06-R3 link per lead directness rule (contradicts)
+- [X] T018 Correct contrary records: MINT bearing "gained little after turn 4" (claude-2 still +3.8 at turn 4; turns include tool calls); Snell R3 entry adds that the per-step gain is a few points (axis about 17-26% MATH) and coexists with the ~38% flips under R2, per review contrary_reviews C06-R3 (partial)
+- [X] T019 Rewrite C06-R3 `argument_note` (<= 4 sentences): drop ProCo from support; Another Turn's plateau is under uninformative memoryless feedback; Zheng supports the cost clause only; MINT after turn 4; "one music study (Ding 2026 Fig 3b) plots cumulative repair at 1, 3, 5, 8 opportunities without values" per review argument_notes C06-R3 (partial)
+- [X] T020 Update the C06-R3 `no_direct_search` string with the Ding Fig 3b nuance per review no_direct_search_review C06-R3 (partial)
