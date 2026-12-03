@@ -108,6 +108,7 @@ adds nothing; a synthetic sheet is refused.
 - Partially filled sheet: ranking uses rated trials only and reports rated/total.
 - Spreadsheet programs treat a leading `=` as a formula: `same` (any case) is accepted as an alias of `=`.
 - All choices `=`: strengths 0, consistency still computed.
+- Rated trials that leave the comparison graph disconnected (e.g. explicit pairs in two groups): the ranking is shown with the fit's "insufficient" sufficiency and its reason (not connected); strengths across groups are not comparable and the output says so through that label.
 - Listening folder already containing a sheet: refused (no overwrite).
 
 ## Requirements *(mandatory)*
@@ -133,6 +134,10 @@ adds nothing; a synthetic sheet is refused.
 - **NFR-002**: Deterministic: identical inputs and seed give byte-identical sheet and key.
 - **NFR-003**: Bounded inputs: files at most 16 MiB, ids at most 128 bytes, at most 32 variants and 200 trials.
 - **NFR-004**: Writes are atomic where a file is produced (sheet, key); copied clips are verified by size.
+- **NFR-005**: The import never changes music, tracks, locks or the song revision: it only appends the person's MG-504 choice records (which stay resettable); a read-only workspace refuses it; a failure mid-import leaves earlier choices stored and a re-run completes without duplicates.
+- **NFR-006**: Human control: only the person fills the sheet and starts the import; no agent or automation may import (actor check), and nothing is ranked, approved or promoted automatically by an import.
+- **NFR-007**: Keyboard and accessibility: the sheet is plain CSV text editable with any keyboard-only editor or spreadsheet; choices are single characters or the word `same`; the command output is plain text readable by screen readers (no colour-only cues).
+- **NFR-008**: Evidence: tests and demonstrations use synthetic sheets only; logs state "synthetic" and never report owner listening.
 
 ### Non-goals
 
