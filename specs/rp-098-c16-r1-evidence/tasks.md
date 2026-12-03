@@ -40,3 +40,8 @@ Independent test: quickstart.md step 5.
 ## Dependencies
 T001 → T002 → T003..T006 (T004, T005 parallel with T003) → T007/T008 → T009 → T010 → T011 → T012 → T013 → T014.
 US2 depends on US1's merge decision; US3 records US1's calls. MVP: US1.
+
+## Phase 7: Convergence
+- [X] T015 Relabel the BEAT entailment in lit/C16.json C16-R1 so that "the grid itself carries the groove-consistency effect" is marked as the curator's reading of the JSGC column (the authors attribute JSSC/FMD gains to the encoding), and state that the comparator REMI is itself meter-aware (Bar/Position) in the link limitations, per review-round3-C16 R1 link (partial)
+- [X] T016 Revise C16-R1.argument_note: "identical 150M models (released AMT models aside)", REMI is meter-aware so BEAT shows the form of the grid matters, drop "(merged, pending re-review)", add that BEAT's two-sided metric showed no over-regularisation for its grid while Pop Music Transformer and Theme Transformer still do, per review-round3-C16 argument_notes C16-R1 (partial)
+- [X] T017 Add lead_fix markers on edited C16-R1 fields and record round-3 counts (R1 4 counted, 4 direct) and the matrix update as lead-owned in specs/rp-098-c16-r1-evidence/research.md, per review-round3-C16 reasons C16-R1 (missing)

@@ -36,3 +36,12 @@
 | Work | Identity (registry, id) | sha256 match | Locator read | Directness | Decision | Reason |
 |---|---|---|---|---|---|---|
 | arxiv:2604.19532 BEAT | OpenAlex W7155158103; PMLR v306 qian26a (ICML 2026); title, 4 authors, year match | yes (40f8d4d9...) | Table 2 p. 6, Table 4c p. 8, Table 5 p. 12 (scout said p. 30; corrected) | direct | merged (revision 3, scout-music), pending re-review | JS 0.039 vs 0.552-0.677 confirmed; naive piano-roll JSGC 0.051 added; counterevidence restated with Table 2 values |
+
+## Round-3 review (review-round3-C16.json) applied
+
+- BEAT: supports, direct; counts as fidelity of onset regularity, not control. Entailment now marks the "grid carries
+  the groove-consistency effect" reading as the curator's reading of the JSGC column; REMI meter-aware and AMT
+  released-model caveats added to limitations; lead_fix set.
+- Argument note revised (identical 150M models, AMT aside; form of the grid matters; BEAT's two-sided metric vs Pop
+  Music Transformer and Theme Transformer over-regularisation; "pending" dropped).
+- Round-3 counts: C16-R1 4 counted, 4 direct (was 3/3). Matrix update is lead-owned (not edited here).

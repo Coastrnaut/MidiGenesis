@@ -38,3 +38,19 @@
 | doi:10.1038/s42005-022-00995-z Nelias 2022 | Crossref + OpenAlex W4302362833; match | yes (248a479c...) | Fig. 1-2, p. 3; Methods | direct (symbolic transcriptions) | merged (revision 3, scout-theory), pending re-review | Entailment narrowed to within-style (tempo) dependence (FR-012); context corrected to the corpus |
 | doi:10.3389/fdigh.2017.00020 Srinivasamurthy 2017 | Crossref + OpenAlex W2765705850; match | yes (b90624e1...) | Sec 3 p. 5; Tables 3-5 p. 6 | indirect (audio annotations; scout said direct) | merged (revision 3, scout-theory), pending re-review | Finding corrected: the 2.2-69.7 s range is for ektal cycles, not all tals |
 | doi:10.3758/s13423-016-1093-7 Polak 2016/2017 | Crossref (online 2016-07-06; vol 24, 2017, pp. 474-480) + OpenAlex W2468584096; match | yes (82f0042f...) | Abstract; pp. 476-479 | indirect (audio onset data; scout said direct) | merged (revision 3, scout-theory), pending re-review | First author is London (London, Polak, Jacoby); year 2016 kept with issue year noted in venue |
+
+## Round-3 review (review-round3-C16.json) applied
+
+- C16-R4 `revised_text` adopted: "Because style- and tempo-conditioned reference ranges avoid universal thresholds."
+  (lead decision 2; logged in `wording_log`). Status stays "supported".
+- Nelias et al. 2022 revised for R4: tempo dependence within one genre, trend unchanged across bebop, swing and
+  hardbop (p. 3), soloist swing ratios mostly below 1.5; counts on R4 only under the new wording. Directness rule
+  stated in its limitations: a note-level symbolic dataset is direct; onset or beat annotations of audio are indirect.
+- Srinivasamurthy et al. 2017: "far wider than common Western defaults" removed; overlapping lay boundaries and lay as
+  a within-tradition conditioning variable added; ektal 14.43-69.73 s (HMR1) and 2.23-4.11 s (HMRs).
+- London, Polak and Jacoby: "15 performances of three pieces" (about 42,297 onsets); the Western contrast is a
+  literature comparison.
+- argument_note revised (no "pending"; Nelias as tempo conditioning within a genre; soft, non-monotone answer kept).
+- Round-3 counts for C16-R4: 6 counted (Gouyon and Dixon, Dixon et al., Yang and Lerch, Srinivasamurthy, London et
+  al., Nelias), 2 direct (Yang and Lerch, Nelias); 5 independent lines (ballroom, Yang-Lerch, Hindustani, Malian,
+  jazz). Contrary: Witek et al. 2014 (moderate syncopation), Gouyon and Dixon (54 of 698 outside range; 79% cited).
