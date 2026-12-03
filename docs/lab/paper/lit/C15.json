@@ -209,7 +209,8 @@
      "cache_file": "arxiv-1907.05208.pdf",
      "cache_sha256": "bf02ec37388c9f5b95e7a9f97f867c96ed1d44dc30a62e80794ded8085c8f373",
      "source_url": "https://arxiv.org/pdf/1907.05208",
-     "provenance_note": "source_url and cache_sha256 added 2026-12-03 per review-round4-C15 totals.provenance; sha256 recomputed on docs/pdf/arxiv-1907.05208.pdf (matches the Genchel link record)"
+     "provenance_note": "source_url and cache_sha256 added 2026-12-03 per review-round4-C15 totals.provenance; sha256 recomputed on docs/pdf/arxiv-1907.05208.pdf (matches the Genchel link record)",
+     "access": "full_text"
     },
     {
      "work_key": "doi:10.30535/mto.28.2.6",
@@ -342,64 +343,79 @@
      }
     }
    ],
-   "note": "Revision 2: MuseGAN removed as a support link (no explicit chord context; tiny untested shuffle effect) and recorded as contrary; Dai finding corrected (0.84-0.94; melody result untested); CMT and Genchel et al. added after full-text reading. Round 3 (review-round3-C15): MPB Corpus and Classical NCT counted; MPB, NCT and Dai labelled direct under the C15 definition (measured on symbolic music); Reed accepted as contrary with the plain-triad wording; counts 5 counted / 5 direct (5 / 2 under a stricter generation-tested definition). Red team RP-152 (2026-12-03): verdict stands; DeepChoir, Ji et al. and Lehmkuhl et al. merged as contrary (awaiting re-review); revised_text adds label validity and target bands. Round 4 (review-round4-C15): Lehmkuhl restated (distributional metrics tracked rankings; Sec 3), Ji locator fixed and cited as assertion, DeepChoir caveat (slight, untested, one study) added to revised_text, must_answer band compared with Choi and NCT only, Genchel contrary provenance added; counts unchanged 5 counted / 5 direct.",
+   "note": "Revision 2: MuseGAN removed as a support link (no explicit chord context; tiny untested shuffle effect) and recorded as contrary; Dai finding corrected (0.84-0.94; melody result untested); CMT and Genchel et al. added after full-text reading. Round 3 (review-round3-C15): MPB Corpus and Classical NCT counted; MPB, NCT and Dai labelled direct under the C15 definition (measured on symbolic music); Reed accepted as contrary with the plain-triad wording; counts 5 counted / 5 direct (5 / 2 under a stricter generation-tested definition). Red team RP-152 (2026-12-03): verdict stands; DeepChoir, Ji et al. and Lehmkuhl et al. merged as contrary (awaiting re-review); revised_text adds label validity and target bands. Round 4 (review-round4-C15): Lehmkuhl restated (distributional metrics tracked rankings; Sec 3), Ji locator fixed and cited as assertion, DeepChoir caveat (slight, untested, one study) added to revised_text, must_answer band compared with Choi and NCT only, Genchel contrary provenance added; counts unchanged 5 counted / 5 direct. Round 5 (review-round5-C15): must_answer band comparison corrected (no human reference uses the same measure; harmony.chord_tone_ratio counts on-beat notes of all pitched parts); every redteam_response item coded; Genchel contrary access added. Counts 5 / 5.",
    "argument_note": "Yeh et al. and Choi et al. define chord-relative pitch measures (chord-tone ratio, consonance) and compute and steer them on generated melodies, and Dai et al., the MPB Corpus and the Classical NCT corpus measure melody notes relative to chord labels in real symbolic repertoires, so the measures are well defined and computable whenever chord context is explicit; the controllable half rests on Yeh and Choi, the corpora show measurability only. The measures are proxies whose validity depends on the chord labels: a note's chord-relative status depends on its approach, metric position and analysed stratum (MPB, NCT, Reed against a plain-triad label), and real repertoires sit well below 1 (about 11% non-chord tones in the classical scores; about one fifth inflections and MAI 0.58-0.74 per MPB composer). They are also not monotone in merit: DeepChoir's harmonicity control moved the chord-tone measure almost perfectly (r = 0.9) while ratings fell past a moderate setting (about 0.06 on a 0.2-1 scale, with no test), Yeh's highest-fit methods sounded conservative, Choi's model matched rather than exceeded the human ratio, a survey asserts that objective metrics lack correlation with human judgement (Ji et al., narrative), and a 2025 piano study found distributional metrics tracked five raters' rankings while perplexity did not and no metric fully captured quality (Lehmkuhl et al.). The reason therefore supports checkability against human-referenced, style-specific bands only, and MidiGenesis's current genre bands are calibrated on its own output, not on human corpora, so such bands remain to be set.",
    "redteam_response": [
     {
      "finding": "missed_contrary: DeepChoir (Sec 3.3, Fig. 6) dose-response",
      "response": "Verified (Crossref; sha256 7b12377d...; Sec 3.1, 3.3, Fig. 6 read). Accepted: the measure is controllable (r = 0.9) and ratings fell past h = 0.6 (0.637 -> 0.574).",
-     "action": "merged as direct contrary (redteam-RP-152, awaiting re-review); revised_text and argument_note now say non-monotone in merit and band, not maxima"
+     "action": "merged as direct contrary (redteam-RP-152); revised_text and argument_note now say non-monotone in merit and band, not maxima (re-reviewed: verified in review-round4-C15, confirmed review-round5-C15)",
+     "answer_type": "c"
     },
     {
      "finding": "missed_contrary: Ji et al. CSUR 2023 survey",
      "response": "Verified (Crossref; sha256 bd53bf43...; Sec 6 read). Accepted as field-level support for the no-quality stance.",
-     "action": "merged as indirect contrary; cited in argument_note"
+     "action": "merged as indirect contrary; cited in argument_note",
+     "answer_type": "c"
     },
     {
      "finding": "missed_contrary: Parncutt 2021 and Koops 2018 (chord-label ambiguity), unread",
      "response": "No open-access full text; not verified, so not merged. Label ambiguity is conceded from read sources (MPB single annotator, NCT multiple valid readings, DeepChoir labels not authoritative, Reed).",
-     "action": "recorded as unread leads only; label validity added to revised_text"
+     "action": "recorded as unread leads only; label validity added to revised_text",
+     "answer_type": "b"
     },
     {
      "finding": "additional red-team evidence: Lehmkuhl et al. 2025",
      "response": "Verified (arXiv PDF header; sha256 47fa229c...; abstract read). Accepted, weak for R1 (not chord-relative).",
-     "action": "merged as indirect contrary"
+     "action": "merged as indirect contrary",
+     "answer_type": "c"
     },
     {
      "finding": "cherry_picking: Choi CMT 72.53% vs human 71.42%",
      "response": "Agreed: the result is a match to a human reference, not more-is-better.",
-     "action": "Choi limitations and argument_note state it"
+     "action": "Choi limitations and argument_note state it",
+     "answer_type": "c"
     },
     {
      "finding": "overstated_links: Genchel et al. used as support and contrary",
      "response": "Agreed: MGEval features are not chord-relative, so the bearing is weak both ways. The link was already partial (not counted); the contrary entry stays as a weak caveat.",
-     "action": "redteam_note on the Genchel link; Genchel no longer named in the R1 argument_note"
+     "action": "redteam_note on the Genchel link; Genchel no longer named in the R1 argument_note",
+     "answer_type": "c"
     },
     {
      "finding": "directness_disputes: Dai, MPB, NCT direct; controllable half rests on Yeh, Choi, Genchel",
      "response": "Agreed on scope: the corpora establish measurability only, and with Genchel partial the controllable half rests on Yeh and Choi (two direct generation studies).",
-     "action": "argument_note says so explicitly; directness labels unchanged (lead decision on the C15 convention)"
+     "action": "argument_note says so explicitly; directness labels unchanged (lead decision on the C15 convention)",
+     "answer_type": "b"
     },
     {
      "finding": "base_rate_comment: contrary weight not under-reported by count but missing a dose-response study",
      "response": "Accepted; DeepChoir now supplies it.",
-     "action": "DeepChoir merged"
+     "action": "DeepChoir merged",
+     "answer_type": "c"
     },
     {
      "finding": "verdict: stands (with label validity and target bands)",
      "response": "Accepted.",
-     "action": "reason kept; wording narrowed as proposed"
+     "action": "reason kept; wording narrowed as proposed",
+     "answer_type": "b"
     },
     {
      "finding": "must_answer: what target band will MidiGenesis use, and from which corpus?",
-     "response": "Conceded: no human-referenced band is set. MidiGenesis genre bands (src/generators/genre_profiles.cpp lines 55-84, MG-635; e.g. pop chord_tone_ratio 0.81-0.97, seeds 1..8 widened by 0.05) are calibrated on its own engine output and documented as not a quality target. Human references on record are NCT (about 89% chord tones, classical), MPB (MAI 0.58-0.74 per composer, Brazilian popular; MAI is not a chord-tone ratio), Choi (71.42% in its pop test data) and DeepChoir (ratings peak near h = 0.6 against a Bach reference). Compared like for like, the pop chord-tone band sits above Choi's 71.42% and NCT's about 89%; MPB MAI is not compared because it measures something else (corrected per review-round4-C15).",
+     "response": "Conceded: no human-referenced band is set. MidiGenesis genre bands (src/generators/genre_profiles.cpp lines 55-84, MG-635; e.g. pop chord_tone_ratio 0.81-0.97, observed 0.8655-0.9198 over seeds 1..8, widened by 0.05) are calibrated on its own engine output and documented as not a quality target. No human reference on record uses the same measure: MidiGenesis's harmony.chord_tone_ratio counts on-beat notes of all pitched parts against the sounding chord (pop band 0.81-0.97, engine-calibrated), Choi's 71.42% counts melody notes at their onset, and NCT's about 89% counts all voices at all onsets in classical scores. A like-for-like band needs the same measure computed on a human corpus of the style. (Corrected per review-round5-C15: the earlier claim that the band sits above NCT was wrong, since 0.89 lies inside 0.81-0.97, and the comparison was not like for like; harmony.chord_tone_ratio, src/analysis/analysis.cpp 244-271, includes accompaniment notes, which are chord tones by construction.)",
      "action": "argument_note states that bands remain to be set from human corpora; proposed to the lead as an engineering item (research does not implement)",
      "answer_type": "c"
     },
     {
      "finding": "review-round4-C15: Lehmkuhl misstated in the argument_note; Ji locator; DeepChoir strength; pop band compared with MPB MAI; Genchel provenance",
-     "response": "All corrections applied: Lehmkuhl restated (distributional metrics tracked five raters' rankings, perplexity did not; not a survey), Ji cited as a narrative assertion with Sec 7.1 locator, DeepChoir decline stated as slight, untested, one study; band compared with Choi and NCT only; Genchel contrary entry given source_url and cache_sha256.",
+     "response": "All corrections applied: Lehmkuhl restated (distributional metrics tracked five raters' rankings, perplexity did not; not a survey), Ji cited as a narrative assertion with Sec 7.1 locator, DeepChoir decline stated as slight, untested, one study; band comparison restated (round 5: no human reference uses the same measure); Genchel contrary entry given source_url and cache_sha256.",
      "action": "contrary entries, argument_note, revised_text and must_answer response updated",
+     "answer_type": "b"
+    },
+    {
+     "finding": "review-round5-C15: band comparison contradicted (0.89 inside 0.81-0.97; not like for like); answer_type coverage; Genchel access field",
+     "response": "Accepted. must_answer uses the reviewer's proposed_r1_band_response after re-reading analysis.cpp 244-271 (on-beat notes of all pitched tracks). Every R1 item now carries an answer_type. Genchel contrary entry given access full_text.",
+     "action": "must_answer and round-4 item responses corrected; answer_type added to 9 items",
      "answer_type": "b"
     }
    ]
@@ -597,53 +613,61 @@
      }
     }
    ],
-   "note": "Original reason asserted that transformations 'encode continuity'; literature supports measurable recurrence/control, not continuity as a perceptual property. Red team RP-152 (2026-12-03): verdict narrow; Wang et al. 2025 and Music Transformer merged as contrary (awaiting re-review); revised_text limited to verification against the known plan. Round 4 (review-round4-C15): must_answer now names longform.theme_recurrence (plan tags, presence only); Music Transformer listening result corrected (more musical vs the baseline Transformer only, 10-15 s; prime supplies the motif); Wang locator fixed; counts unchanged 3 counted / 3 direct.",
-   "argument_note": "Theme Transformer and MeloForm show that explicit theme or motif conditioning measurably raises recurrence of the planned material and form-control accuracy, which can be verified against the known plan; SIARCT-CFP shows that transformed recurrences can be found computationally, but only partially and with false positives. Automatic discovery of transformed occurrences without the plan stays error-prone (Wang et al. 2025: occurrence F1 0.372, 0.468 with oracle motif notes), so such counts must carry their detection error; MidiGenesis checks planned-theme presence only through note tags (longform.theme_recurrence); its plan-free recurrence measures count exact interval 4-grams (melody.motif_recurrence) or bar similarity >= 0.75 (form.motif_recurrence), and none verifies realised notes against the planned motif or reports a detection error. Recurrence is not development (Theme Transformer Sec VIII-C; Richards' motto themes, context only), and conditioning is not necessary for recurrence: Music Transformer repeated and varied a primed motif without a theme plan (the prime supplies the motif; rated more musical only than the baseline Transformer, on 10-15 s excerpts).",
+   "note": "Original reason asserted that transformations 'encode continuity'; literature supports measurable recurrence/control, not continuity as a perceptual property. Red team RP-152 (2026-12-03): verdict narrow; Wang et al. 2025 and Music Transformer merged as contrary (awaiting re-review); revised_text limited to verification against the known plan. Round 4 (review-round4-C15): must_answer now names longform.theme_recurrence (plan tags, presence only); Music Transformer listening result corrected (more musical vs the baseline Transformer only, 10-15 s; prime supplies the motif); Wang locator fixed; counts unchanged 3 counted / 3 direct. Round 5 (review-round5-C15): code sentence corrected for MG-630 (album-scope exact search of planned motifs in four forms on realised top-note lines); every redteam_response item coded; counts 3 / 3.",
+   "argument_note": "Theme Transformer and MeloForm show that explicit theme or motif conditioning measurably raises recurrence of the planned material and form-control accuracy, which can be verified against the known plan; SIARCT-CFP shows that transformed recurrences can be found computationally, but only partially and with false positives. Automatic discovery of transformed occurrences without the plan stays error-prone (Wang et al. 2025: occurrence F1 0.372, 0.468 with oracle motif notes), so such counts must carry their detection error; Within a song, MidiGenesis checks planned-theme presence only through note tags (longform.theme_recurrence); across an album it searches realised top-note lines for exact interval matches of each planned motif in four forms (MG-630); its plan-free measures count exact interval 4-grams (melody.motif_recurrence) or bar similarity >= 0.75 (form.motif_recurrence). None detects varied or ornamented occurrences or reports a detection error. Recurrence is not development (Theme Transformer Sec VIII-C; Richards' motto themes, context only), and conditioning is not necessary for recurrence: Music Transformer repeated and varied a primed motif without a theme plan (the prime supplies the motif; rated more musical only than the baseline Transformer, on 10-15 s excerpts).",
    "redteam_response": [
     {
      "finding": "missed_contrary: Wang, Kuo and Su 2025 (Table 4, p. 366)",
      "response": "Verified (Crossref; sha256 654b585c...; Table 4, oracle values and limitation read). Accepted.",
-     "action": "merged as direct contrary (redteam-RP-152, awaiting re-review); revised_text limits transformed-occurrence counts to counts with detection error"
+     "action": "merged as direct contrary (redteam-RP-152); revised_text limits transformed-occurrence counts to counts with detection error (re-reviewed: verified in review-round4-C15, confirmed review-round5-C15)",
+     "answer_type": "b"
     },
     {
      "finding": "missed_contrary: Music Transformer implicit motif recurrence (Sec 4, Fig. 4)",
      "response": "Verified (arXiv PDF header; sha256 8e72d2b3...; Sec 4 and listening sentence read). Accepted: the earlier screening reason \"not tied to explicit plans\" is why it bears; conditioning is sufficient in the cited studies, not necessary.",
-     "action": "merged as direct contrary; argument_note concedes non-necessity"
+     "action": "merged as direct contrary; argument_note concedes non-necessity",
+     "answer_type": "c"
     },
     {
      "finding": "missed_contrary: Tomasevic et al. 2021 (pattern-annotator agreement), unread",
      "response": "No open-access full text; not verified or merged. The ground-truth concern is partly carried by Wang et al.'s own metric-limitation statement.",
-     "action": "recorded as an unread lead in screening"
+     "action": "recorded as an unread lead in screening",
+     "answer_type": "c"
     },
     {
      "finding": "cherry_picking: SIARCT-CFP read favourably (half the pieces, false positives)",
      "response": "Agreed.",
-     "action": "redteam_note on the SIARCT-CFP link; argument_note says partial and with false positives"
+     "action": "redteam_note on the SIARCT-CFP link; argument_note says partial and with false positives",
+     "answer_type": "c"
     },
     {
      "finding": "overstated_links: \"transformed-pattern occurrences\" listed as measurable",
      "response": "Agreed; removed from the list of checkable measures.",
-     "action": "revised_text narrowed to verification against the known plan; discovery counts must carry detection error"
+     "action": "revised_text narrowed to verification against the known plan; discovery counts must carry detection error",
+     "answer_type": "b"
     },
     {
      "finding": "directness_disputes: Richards indirect and context-only",
      "response": "Agreed; no change.",
-     "action": "none"
+     "action": "none",
+     "answer_type": "a"
     },
     {
      "finding": "base_rate_comment: R2 has opposing preregistered hits; contrary set omitted measurement-reliability work",
      "response": "Accepted.",
-     "action": "Wang et al. 2025 merged; reliability now part of the reason text"
+     "action": "Wang et al. 2025 merged; reliability now part of the reason text",
+     "answer_type": "c"
     },
     {
      "finding": "verdict: narrow",
      "response": "Accepted.",
-     "action": "revised_text narrowed (wording_log entry)"
+     "action": "revised_text narrowed (wording_log entry)",
+     "answer_type": "b"
     },
     {
      "finding": "must_answer: does MidiGenesis measure transformed occurrences or only verify its own planned motif?",
-     "response": "Partly, and only through tags. longform.theme_recurrence (src/analysis/analysis.cpp ~477-496, MG-615) uses the plan: the share of sections containing notes tagged with the main recorded motif. It checks tag presence, not that tagged notes realise the motif's intervals, so it confirms plan execution (the circularity the red team named), not realised recurrence. The plan-free measures are melody.motif_recurrence (analysis.cpp ~341-347: share of 4-gram occurrences whose transposition-invariant interval 4-gram occurs more than once) and form.motif_recurrence (src/analysis/metric_form.cpp ~124: bars with Jaccard >= 0.75 on onset-position and relative-pitch sets to another bar, over all pitched tracks). MidiGenesis checks planned-theme presence only through note tags (longform.theme_recurrence); its plan-free recurrence measures count exact interval 4-grams (melody.motif_recurrence) or bar similarity >= 0.75 (form.motif_recurrence), and none verifies realised notes against the planned motif or reports a detection error. R2 therefore supports plan-referenced verification as a design option only (corrected per review-round4-C15, which noted the earlier answer \"Neither, as implemented\" omitted theme_recurrence).",
-     "action": "conceded in argument_note with the reviewer's code sentence; verification of realised notes against the planned motif proposed to the lead as an engineering item",
+     "response": "Partly. Within a song the only plan-referenced check is longform.theme_recurrence (src/analysis/analysis.cpp ~477-497, MG-615): the share of sections containing notes tagged with the main recorded motif; it checks tag presence, not that tagged notes realise the motif's intervals (section.motif_return in structure_adherence.cpp is tag-based too). Across an album, MG-630 (src/composer/album_metrics.cpp findMotif, read 2026-12-03) searches every non-drum track's top-note line for exact semitone-interval matches of each album-bible motif in prime, inversion, retrograde and retrograde-inversion forms at any transposition, with rhythm labelled but not required (album.motif_track_coverage guard; album.recurring_motifs and album.motif_spread.* descriptors): this verifies realised notes against a planned motif, including three exact transformed forms, at album scope. The plan-free measures are melody.motif_recurrence (analysis.cpp ~342-347, exact interval 4-grams) and form.motif_recurrence (metric_form.cpp ~124, bar Jaccard >= 0.75 over all pitched tracks). Within a song, MidiGenesis checks planned-theme presence only through note tags (longform.theme_recurrence); across an album it searches realised top-note lines for exact interval matches of each planned motif in four forms (MG-630); its plan-free measures count exact interval 4-grams (melody.motif_recurrence) or bar similarity >= 0.75 (form.motif_recurrence). None detects varied or ornamented occurrences or reports a detection error. (Corrected per review-round5-C15: the round-4 answer omitted MG-630.)",
+     "action": "argument_note uses the reviewer's proposed_r2_code_sentence; detection of varied or ornamented occurrences with a reported error proposed to the lead as an engineering item",
      "answer_type": "c"
     },
     {
@@ -651,13 +675,19 @@
      "response": "Code re-read (analysis.cpp ~477-496): theme_recurrence counts sections containing motif-tagged notes (presence, not realised intervals); must_answer and argument_note restated with the reviewer's sentence. Music Transformer corrected to more musical, significant only vs the baseline Transformer, 10-15 s, prime supplies the motif (App. B read). Wang locator split p. 364/365/366.",
      "action": "contrary entries, argument_note and must_answer updated",
      "answer_type": "b"
+    },
+    {
+     "finding": "review-round5-C15: R2 code sentence ignored MG-630 album motif search; answer_type coverage",
+     "response": "Accepted after reading src/composer/album_metrics.cpp read-only (findMotif, four exact forms, top-note lines, any transposition). argument_note and must_answer use the reviewer's sentence; every R2 item now coded.",
+     "action": "argument_note and must_answer corrected; answer_type added to 8 items",
+     "answer_type": "b"
     }
    ]
   },
   {
    "id": "C15-R3",
    "text": "Because phrase variation expresses repetition patterns.",
-   "revised_text": "Because repetition/variation structure at phrase and section level is a measurable property of real music, and some unconstrained generators fall short of it (Jazz Transformer) while others match imposed structure on short-span listener ratings (Music Transformer vs MAIA Markov in Yin et al.) or over-repeat; explicit structure makes the target checkable, but realised structure must be measured on output with measures that separate formal repetition from loops, since structure tokens alone did not guarantee it and meeting a repetition target did not by itself improve listening scores (MeloForm).",
+   "revised_text": "Because repetition/variation structure at phrase and section level is a measurable property of real music, and some unconstrained generators fall short of it (Jazz Transformer) while others match imposed structure on short-span listener ratings (Music Transformer vs MAIA Markov in Yin et al., 30 s string-quartet excerpts) or over-repeat; explicit structure makes the target checkable, but realised structure must be measured on output with measures that separate formal repetition from loops, since structure tokens alone did not guarantee it and meeting a repetition target did not by itself improve listening scores (MeloForm).",
    "status": "narrowed",
    "links": [
     {
@@ -817,7 +847,7 @@
      "url": "https://arxiv.org/abs/1811.08380",
      "version": "preprint (arXiv)",
      "access": "full_text",
-     "locator": "Abstract (p. 1); results discussion and Fig. 10",
+     "locator": "Abstract (p. 1); Sec III-B and IV-D, Table I (survey, n = 106; ANOVA and t-tests); Sec IV-E and Fig. 10 (VMO pattern plots); Sec V",
      "finding": "Compares unidirectional and bidirectional LSTMs with a dilated temporal CNN (WaveNet), with and without chord conditioning, for melody generation. In a listener survey (n = 106; Table I; ANOVA and t-tests) the bidirectional LSTM conditioned on future chords was rated best, then WaveNet, then the unidirectional LSTM. In VMO pattern plots of selected samples (Fig. 10), WaveNet output showed no obvious repetition or phrase echoes, while the chord-conditioned bidirectional LSTM showed more pattern repetition (Sec V: WaveNet loses structural features).",
      "entailment": "Not support for R3: the \"structure\" encoded is an architecture (dilated convolutions), not a form or repetition plan, so its missing repetition says nothing about explicit plans. The paper is closer to support for explicit chord context (global chord conditioning made repetition patterns clearer), on qualitative plots of selected samples.",
      "context": "LSTM vs WaveNet-style dilated convolution melody generators with chord conditioning.",
@@ -854,7 +884,7 @@
      "url": "https://doi.org/10.1038/s41598-021-82629-y",
      "version": "published",
      "access": "full_text",
-     "locator": "Abstract and Results (p. 1 onward)",
+     "locator": "Abstract (p. 1)",
      "finding": "65 Western listeners, mostly unfamiliar with Indian music, segmented recordings of sitar alap into phrases; their boundary marks were compared with section- and phrase-level boundaries identified by two experts, and listeners detected the boundary hierarchy.",
      "entailment": "Context only: phrase and section boundaries are perceptually real across styles, but the study measures boundary perception in audio, not repetition/variation structure.",
      "context": "Audio segmentation experiment, one style.",
@@ -869,7 +899,7 @@
       "identity": "Crossref 10.1038/s41598-021-82629-y: title, Popescu/Widdess/Rohrmeier, 2021, Sci Rep 11 match",
       "hash_match": true,
       "cache_sha256_recomputed": "121e02ee2549cf2f612f9d2f9c2c738a0177873fa8c6223fb068a259dda4a72f",
-      "locator_read": "Abstract (65 listeners, two experts, section and phrase levels) read in docs/pdf/scirep-s41598-021-82629-y.pdf",
+      "locator_read": "Abstract (65 listeners, two experts, section and phrase levels) read in docs/pdf/scirep-s41598-021-82629-y.pdf; locator restricted to the abstract (review-round5-C15)",
       "date": "2026-12-03",
       "by": "RP-096"
      },
@@ -900,11 +930,11 @@
      "url": "https://doi.org/10.1007/s10994-023-06309-w",
      "version": "published",
      "access": "full_text",
-     "locator": "Sec 3.1 hypothesis #2 (p. 1795); outcome #2 with Bayes factors (pp. 1806-1807); Sec 6 discussion (p. 1808); Sec 7.1.1 and note 23 (pp. 1813-1814)",
+     "locator": "Sec 3.1 hypothesis #2 (p. 1795); Sec 6.2.1 outcome #2 with Bayes factors (p. 1805); Sec 6 discussion (p. 1808); Sec 7.1.1 and note 23 (pp. 1813-1814)",
      "finding": "In a preregistered listening study, the authors predicted that MAIA Markov, which imposes a template piece's repetitive structure, would outperform the other systems on rated repetitive structure; instead Music Transformer (learned, no imposed structure) and MAIA Markov were rated equally, which the authors limit to 30 s spans of music and say remains to be tested beyond that. In the same outcome MAIA Markov was rated above MusicVAE (BF 100.58) and CoRe (BF 134.16), so other learned generators did fall short; MaMa vs Music Transformer BF10 0.11 (moderate evidence for no difference). 56% of Music Transformer excerpts were discarded for copying before the 25 rated ones were kept (pp. 1813-1814, note 23).",
      "bearing": "A learned generator matched explicitly imposed structure on listener-rated repetition over short spans, so the repetition shortfall measured for the Jazz Transformer is model-specific, and explicit structure is not the only route to rated repetition.",
      "directness": "direct",
-     "limitations": "This outcome is the classical string quartet (CSQ) part only; 30 s excerpts (the authors' limit); ratings of repetitive structure are perceptual, not computed; Music Transformer excerpts were selected after discarding 56% for copying; parity is limited to short- and medium-term structure.",
+     "limitations": "This outcome is the classical string quartet (CSQ) part only; 30 s excerpts (the authors' limit); ratings of repetitive structure are perceptual, not computed; Music Transformer excerpts were selected after discarding 56% for copying; parity is limited to short- and medium-term structure. Note 23 argues the comparison is fair because both deep models claim long-term structure.",
      "cache_file": "yin2023-shallow-gains-mlj.pdf",
      "cache_sha256": "65509fcdd9dea45e3b6dffdc7ab3d711004384c9d0e873cc6feea722eae3fdc1",
      "source_url": "https://doi.org/10.1007/s10994-023-06309-w",
@@ -983,68 +1013,85 @@
      }
     }
    ],
-   "note": "Narrowed from an expressive claim to measurable repetition structure. Revision 2: Jazz Transformer re-scoped to 'generators lack repetition'; its structure-token result moved to contrary, and the reason now says realised structure must be measured. Round 3 (review-round3-C15): revised_text scoped to the evidence counted here, not to all studies; Dai, Yu and Dannenberg 2022 (arXiv 2209.00182, counted under C17-R1 and C02-R3) also reports that deep sequence generators lacked salient phrase repetition, so the shortfall is not a single-study result; it is not merged into C15-R3 here. Richards counted (indirect); van Balen et al. partial (repetition-independent audio features). Counts 4 counted / 3 direct. Red team RP-152 (2026-12-03): verdict concede; Yin et al., Music Transformer and Li et al. merged as contrary; Chen et al. 2019 and Popescu et al. 2021 added as partial links; all awaiting re-review. Round 4 (review-round4-C15): status set to the schema value \"narrowed\" (the generator-deficit premise stays conceded as model-specific); Chen et al. 2019 corrected (architecture, not a plan; listener survey n = 106 plus VMO plots) and, with Popescu, partial and not counted; Music Transformer listening result corrected; Yin balance (MusicVAE, CoRe fell short; 56% excerpts discarded; string quartet) added; counts 4 counted / 3 direct. The reason is near-redundant with R2 on controllability (MeloForm).",
+   "note": "Narrowed from an expressive claim to measurable repetition structure. Revision 2: Jazz Transformer re-scoped to 'generators lack repetition'; its structure-token result moved to contrary, and the reason now says realised structure must be measured. Round 3 (review-round3-C15): revised_text scoped to the evidence counted here, not to all studies; Dai, Yu and Dannenberg 2022 (arXiv 2209.00182, counted under C17-R1 and C02-R3) also reports that deep sequence generators lacked salient phrase repetition, so the shortfall is not a single-study result; it is not merged into C15-R3 here. Richards counted (indirect); van Balen et al. partial (repetition-independent audio features). Counts 4 counted / 3 direct. Red team RP-152 (2026-12-03): verdict concede; Yin et al., Music Transformer and Li et al. merged as contrary; Chen et al. 2019 and Popescu et al. 2021 added as partial links; all awaiting re-review. Round 4 (review-round4-C15): status set to the schema value \"narrowed\" (the generator-deficit premise stays conceded as model-specific); Chen et al. 2019 corrected (architecture, not a plan; listener survey n = 106 plus VMO plots) and, with Popescu, partial and not counted; Music Transformer listening result corrected; Yin balance (MusicVAE, CoRe fell short; 56% excerpts discarded; string quartet) added; counts 4 counted / 3 direct. The reason is near-redundant with R2 on controllability (MeloForm). Round 5 (review-round5-C15): Yin locator p. 1805 (Sec 6.2.1); Chen locator adds the survey; Popescu locator = abstract; revised_text Yin clause scoped to 30 s string-quartet excerpts; every redteam_response item coded; counts 4 / 3.",
    "argument_note": "Dai et al. (2020) and MeloForm measure phrase and section repetition structure directly in symbolic music and Richards' corpus counts phrase-level return, variation and contrast classes, so repetition/variation structure is measurable; whether a generator lacks it is model-specific. The Jazz Transformer fell short of human repetition structure, and in Yin et al.'s string-quartet ratings MusicVAE and CoRe fell short too, but Music Transformer matched MAIA Markov's imposed template on listener-rated repetition over 30 s spans (Yin et al.; excerpts selected after copy filtering) and repeated and varied a primed motif without a theme plan (the prime supplies the motif; shown in a figure, not measured), and autoregressive models can also over-repeat (Li et al., text), so a rising repetition count can mean loops rather than form. The reason is therefore conceded to checkability: explicit structure states the target, realised structure must be measured with measures that separate formal repetition from loops, and neither structure tokens (Jazz Transformer) nor 100% phrase-label control (MeloForm POP909_lm, which scored lower in listening) is merit. Van Balen et al., Popescu et al. (boundary perception) and Chen et al. (a dilated-convolution architecture, structure encoded in the network, not a plan, lacked phrase repetition in example plots while chord-conditioned LSTMs showed more) are partial and not counted. The reason passes \"why?\" for checkability only; that explicit plans make the measure controllable rests on MeloForm, shared with R2.",
    "redteam_response": [
     {
      "finding": "missed_contrary: Yin et al. 2023 Sec 6 hypothesis #2 (learned Music Transformer matched imposed structure, 30 s spans)",
      "response": "Verified (Crossref; sha256 65509fcd...; p. 1795 and Sec 6 read). Accepted and now conceded in C15-R3, not only in C02 and C17.",
-     "action": "merged as direct contrary (redteam-RP-152, awaiting re-review); revised_text and argument_note concede"
+     "action": "merged as direct contrary (redteam-RP-152); revised_text and argument_note concede (re-reviewed: verified in review-round4-C15, confirmed review-round5-C15)",
+     "answer_type": "c"
     },
     {
      "finding": "missed_contrary: Music Transformer implicit motif repetition (earlier screened out as \"not tied to explicit plans\")",
      "response": "Verified (as for RP-095). Accepted: that screening reason is exactly why it bears on the \"unconstrained generators lack it\" premise.",
-     "action": "merged as direct contrary in C15-R3 (also in C15-R2)"
+     "action": "merged as direct contrary in C15-R3 (also in C15-R2)",
+     "answer_type": "c"
     },
     {
      "finding": "missed_contrary: Li et al. 2023 over-repetition (text)",
      "response": "Verified (Crossref; sha256 d6db8d89...; abstract and Sec 3 read). Accepted as an indirect, non-music caveat.",
-     "action": "merged as indirect contrary (music_domain false); measures must separate formal repetition from loops"
+     "action": "merged as indirect contrary (music_domain false); measures must separate formal repetition from loops",
+     "answer_type": "c"
     },
     {
      "finding": "red-team support: Chen et al. 2019",
      "response": "Verified (Crossref; sha256 004a66ce...). Mixed, not plain support: explicit encoding improved measures, but the authors report the structured model lacked obvious repetition (Fig. 10).",
-     "action": "added as a link proposed partial (awaiting re-review), with its counterevidence"
+     "action": "added as a link proposed partial, with its counterevidence (not counted: partial in review-round4-C15 and review-round5-C15)",
+     "answer_type": "d"
     },
     {
      "finding": "red-team support: Popescu et al. 2021",
      "response": "Verified (Crossref; sha256 121e02ee...). It measures boundary perception in audio, not repetition structure.",
-     "action": "added as a context link proposed partial (awaiting re-review)"
+     "action": "added as a context link proposed partial (not counted: partial in review-round4-C15 and review-round5-C15)",
+     "answer_type": "d"
     },
     {
      "finding": "cherry_picking: shortfall studies cited here, parity study only in C02/C17",
      "response": "Agreed; the selection was one-sided.",
-     "action": "Yin et al. now cited in C15-R3; revised_text names both shortfall and parity"
+     "action": "Yin et al. now cited in C15-R3; revised_text names both shortfall and parity",
+     "answer_type": "c"
     },
     {
      "finding": "overstated_links: none material",
      "response": "Agreed.",
-     "action": "none"
+     "action": "none",
+     "answer_type": "a"
     },
     {
      "finding": "directness_disputes: Richards and van Balen indirect/context",
      "response": "Agreed; no change.",
-     "action": "none"
+     "action": "none",
+     "answer_type": "a"
     },
     {
      "finding": "base_rate_comment: base rate favours measurable structure; weakness is omission of the parity result",
      "response": "Accepted.",
-     "action": "parity result added"
+     "action": "parity result added",
+     "answer_type": "c"
     },
     {
      "finding": "verdict: concede",
      "response": "Accepted: the generator-deficit premise is conceded as model-specific; the reason now supports checkability only.",
-     "action": "status \"conceded (narrowed)\"; revised_text rewritten (wording_log)"
+     "action": "status \"conceded (narrowed)\"; revised_text rewritten (wording_log) (round 4: status set to the schema value \"narrowed\")",
+     "answer_type": "b"
     },
     {
      "finding": "must_answer: concede Yin et al. in C15-R3",
      "response": "Done.",
-     "action": "see first item"
+     "action": "see first item",
+     "answer_type": "c"
     },
     {
      "finding": "review-round4-C15: Chen misread (architecture, not plan; survey not likelihood); Music Transformer overstated; Yin balance; status not a schema value; Popescu/Chen rejected as links",
      "response": "Accepted. Chen re-read (Sec III-B, IV-D Table I, IV-E Fig. 10, Sec V): finding, entailment and limitation corrected; Chen and Popescu partial, not counted. Music Transformer corrected as in R2. Yin balance and selection added. Status set to \"narrowed\"; \"conceded\" kept in the note.",
      "action": "links, contrary entries, argument_note, status updated",
+     "answer_type": "b"
+    },
+    {
+     "finding": "review-round5-C15: Yin locator p. 1805; Chen locator omits the survey; Popescu locator vs locator_read; answer_type coverage; optional Yin scope in revised_text",
+     "response": "Accepted: Yin locator Sec 6.2.1, p. 1805 (page header checked in the PDF) and note 23 fairness point added; Chen locator adds Sec III-B/IV-D, Table I; Popescu locator restricted to the abstract that was read; revised_text Yin clause scoped to 30 s string-quartet excerpts; every R3 item coded.",
+     "action": "locators, revised_text and answer_type updated",
      "answer_type": "b"
     }
    ]
@@ -1075,8 +1122,8 @@
      "directness": "direct",
      "counterevidence": "none found",
      "cache_sha256": "be2bf8c5ba8f11333367b0b4e20b214093ca0acee4e0e11aab5462a192d183d7",
-     "directness_note": "Round 3 (red team RP-152 directness dispute): relabelled direct under the C15 rule (measured on symbolic music or music generation); DeepBach is a symbolic generation system enforcing per-voice ranges during sampling. Awaiting re-review. Accepted in review-round4-C15. Caveat: per-voice range restriction is enforcement by construction (a design property of the sampler), not a measurement; no collision, crossing or overlap outcome is reported, and the enforceability half of R4 rests on this one system.",
-     "review_status": "reviewed round 4 (independent-review-round4-C15, 2026-12-03): relabel to direct accepted (C15 rule: symbolic generation); caveat: enforcement by construction, not a measurement"
+     "directness_note": "Round 3 (red team RP-152 directness dispute): relabelled direct under the C15 rule (measured on symbolic music or music generation); DeepBach is a symbolic generation system enforcing per-voice ranges during sampling. Accepted in review-round4-C15. Caveat: per-voice range restriction is enforcement by construction (a design property of the sampler), not a measurement; no collision, crossing or overlap outcome is reported, and the enforceability half of R4 rests on this one system.",
+     "review_status": "reviewed round 4 (independent-review-round4-C15, 2026-12-03): relabel to direct accepted (C15 rule: symbolic generation); caveat: enforcement by construction, not a measurement; confirmed review-round5-C15"
     },
     {
      "work_key": "doi:10.1525/mp.2021.38.5.473",
@@ -1233,60 +1280,75 @@
      }
     }
    ],
-   "note": "Revision 2: Gray & Bunescu (single qualitative sentence, unrefereed) and MeloForm AVGPITCH/SPAN accuracy (not per-part range or collision) removed. Reason narrowed to enforceability plus score-measurable separation/crossing with perceptual rationale; no study shows range bounds reduce collisions in generated music. Huron 2001 remains unread (paywalled). Round 3 (review-round3-C15): Bogaard et al. 2025 partial (exploratory register-position effect; separation and crossing not manipulated); no_direct_search added for the collision gap. Counts 3 counted / 1 direct, unchanged. Red team RP-152 (2026-12-03): verdict narrow; Disbergen et al. 2018 and Jhang et al. 2025 merged as contrary; Fischer finding leads with timbre; DeepBach relabelled direct (awaiting re-review). Round 4 (review-round4-C15): \"and attention\" dropped (no read source); Disbergen restated (timbre main effect driven by the smallest distance, none within attention conditions; Exp. 1 null uninformative by design); Jhang extreme-contrast limitation; DeepBach direct accepted (enforcement by construction, not measured); Huron 1989 sought, no OA. Counts 3 counted / 2 direct.",
+   "note": "Revision 2: Gray & Bunescu (single qualitative sentence, unrefereed) and MeloForm AVGPITCH/SPAN accuracy (not per-part range or collision) removed. Reason narrowed to enforceability plus score-measurable separation/crossing with perceptual rationale; no study shows range bounds reduce collisions in generated music. Huron 2001 remains unread (paywalled). Round 3 (review-round3-C15): Bogaard et al. 2025 partial (exploratory register-position effect; separation and crossing not manipulated); no_direct_search added for the collision gap. Counts 3 counted / 1 direct, unchanged. Red team RP-152 (2026-12-03): verdict narrow; Disbergen et al. 2018 and Jhang et al. 2025 merged as contrary; Fischer finding leads with timbre; DeepBach relabelled direct (awaiting re-review). Round 4 (review-round4-C15): \"and attention\" dropped (no read source); Disbergen restated (timbre main effect driven by the smallest distance, none within attention conditions; Exp. 1 null uninformative by design); Jhang extreme-contrast limitation; DeepBach direct accepted (enforcement by construction, not measured); Huron 1989 sought, no OA. Counts 3 counted / 2 direct. Round 5 (review-round5-C15): every redteam_response item coded; DeepBach directness_note stale phrase removed; counts 3 / 2.",
    "argument_note": "DeepBach shows per-voice range constraints can be enforced during symbolic sampling (by construction, not measured), and Fischer et al. and McAdams et al. show that score-computed pitch separation and part crossing partly predict perceived segregation, as small covariates in a study whose main effect is instrument timbre. Timbre competes with pitch layout: a main effect of timbre distance on a detection task, driven by the smallest distance and absent within attention conditions (Disbergen et al., Exp. 2), and extreme spectral contrast overrode pitch proximity in sequential streaming (Jhang et al.), so with similar General MIDI timbres the pitch cue carries more of the load but its size in that case is untested. No study shows range bounds reduce collisions in generated music, enforceability rests on DeepBach alone, the perceptual support for separation and crossing is orchestral and largely from one lab, and Bogaard et al. (register position only, exploratory) is not counted; all are conceded in the reason's wording.",
    "no_direct_search": "RP-097 (2026-12-03): searches for a study showing that per-part range bounds reduce collisions, overlaps or crossings in generated music found none: WebSearch for voice crossing/overlap metrics in generated four-part harmony (Gray & Bunescu 2020 and Fang et al. 2020 PDFs searched for range, crossing and overlap terms: voice separation only, one qualitative sentence; Bach or Mock has no crossing criterion); OpenAlex 'voice crossing frequency corpus Bach chorales register overlap' (37 results, 10 examined, no relevant corpus study); Huron 2001 'Tone and Voice' sought via WebSearch and OpenAlex (paywalled, no lawful full text, unread). Trail in search-log-C15.jsonl lines 3-5, 13 and 15. Red-team lead Huron 1989 \"Voice denumerability in polyphonic music of homogeneous timbres\" (Music Perception 6(4), doi:10.2307/40285438) sought 2026-12-03 (round 4): Crossref lists only the publisher PDF, which returns HTTP 403, and no licence; no open-access copy, unread (single-timbre question stays a gap).",
    "redteam_response": [
     {
      "finding": "missed_contrary: Disbergen et al. 2018 (attention and timbre distance)",
      "response": "Verified (Crossref; sha256 b1f204f9...; abstract, aims, Exp. 1 and Exp. 2 results read). Accepted for timbre distance with limits (Exp. 2 main effect driven by the smallest distance, none within attention conditions). Attention: neither reading is supported; Exp. 1 equated difficulty across attention conditions by design, so its null is uninformative (corrected per review-round4-C15).",
-     "action": "merged as indirect contrary (redteam-RP-152, awaiting re-review) with the corrected finding"
+     "action": "merged as indirect contrary (redteam-RP-152) with the corrected finding (re-reviewed: verified in review-round4-C15, confirmed review-round5-C15)",
+     "answer_type": "c"
     },
     {
      "finding": "missed_contrary: Jhang et al. 2025 (timbre overrides pitch)",
      "response": "Verified (Crossref; sha256 256bd7e1...; abstract read). Accepted as indirect (synthetic sequential streaming).",
-     "action": "merged as indirect contrary (music_domain false)"
+     "action": "merged as indirect contrary (music_domain false)",
+     "answer_type": "c"
     },
     {
      "finding": "missed_contrary: Huron 1989 voice denumerability, unread",
      "response": "Sought 2026-12-03: Crossref lists only the publisher PDF (HTTP 403, no licence); no open-access full text, so not verified or merged.",
-     "action": "recorded as unread lead in screening and in no_direct_search; single-timbre caveat in revised_text"
+     "action": "recorded as unread lead in screening and in no_direct_search; single-timbre caveat in revised_text",
+     "answer_type": "c"
     },
     {
      "finding": "cherry_picking: Fischer et al. cited for covariates, not the timbre headline",
      "response": "Agreed (title and abstract: instrument timbre enhances segregation).",
-     "action": "Fischer finding now leads with the timbre result; redteam_note added"
+     "action": "Fischer finding now leads with the timbre result; redteam_note added",
+     "answer_type": "c"
     },
     {
      "finding": "overstated_links: \"depends on\" separation and crossing",
      "response": "Agreed.",
-     "action": "revised_text says \"partly predict ... alongside timbre\" (\"and attention\" dropped in round 4: no read source supports it)"
+     "action": "revised_text says \"partly predict ... alongside timbre\" (\"and attention\" dropped in round 4: no read source supports it)",
+     "answer_type": "b"
     },
     {
      "finding": "directness_disputes: McAdams indirect agreed; DeepBach could be direct under the C15 rule",
      "response": "Agreed for consistency with the R1 decision (symbolic generation counts as direct).",
-     "action": "DeepBach relabelled direct with a directness_note, awaiting re-review; R4 would be 3 counted / 2 direct if accepted"
+     "action": "DeepBach relabelled direct with a directness_note; accepted in review-round4-C15 (enforcement by construction), confirmed review-round5-C15; R4 3 counted / 2 direct",
+     "answer_type": "c"
     },
     {
      "finding": "base_rate_comment: largest mixed share; 3 supports vs 0 contrary under-represents mixed evidence",
      "response": "Accepted.",
-     "action": "two contrary entries added; argument_note states pitch layout is one cue among several"
+     "action": "two contrary entries added; argument_note states pitch layout is one cue among several",
+     "answer_type": "c"
     },
     {
      "finding": "verdict: narrow",
      "response": "Accepted.",
-     "action": "revised_text narrowed (wording_log)"
+     "action": "revised_text narrowed (wording_log)",
+     "answer_type": "b"
     },
     {
      "finding": "must_answer: with similar MIDI timbres, how much segregation can range constraints secure?",
      "response": "Unknown from the literature: no cited study measures segregation under single- or similar-timbre MIDI playback as a function of range bounds. Jhang et al. suggest pitch separation dominates when timbres are similar, but that is synthetic streaming. MidiGenesis can only claim that ranges make separation and crossing checkable, not that they secure segregation.",
-     "action": "conceded in revised_text (\"or secures segregation under single-timbre playback\") and argument_note"
+     "action": "conceded in revised_text (\"or secures segregation under single-timbre playback\") and argument_note",
+     "answer_type": "c"
     },
     {
      "finding": "review-round4-C15: \"attention\" unsupported; Disbergen overstated; Jhang limitation; DeepBach caveat; Huron 1989 trail",
      "response": "Accepted. \"and attention\" dropped from revised_text, argument_note and (via RP-132) revised_claim and node Qualifiers; Disbergen restated with its limits; Jhang extreme-contrast limitation added; DeepBach direct with the by-construction caveat; Huron 1989 sought and recorded as no OA, unread.",
      "action": "revised_text replaced by the reviewer's proposed_r4_revised_text; contrary entries, links, no_direct_search updated",
      "answer_type": "b"
+    },
+    {
+     "finding": "review-round5-C15: answer_type coverage; stale \"Awaiting re-review\" in the DeepBach directness_note",
+     "response": "Accepted: every R4 item coded; stale phrase removed.",
+     "action": "answer_type added to 9 items; DeepBach directness_note cleaned",
+     "answer_type": "c"
     }
    ]
   }
@@ -1319,14 +1381,20 @@
   "2026-12-03 RP-095 (round 4, review-round4-C15): C15-R2 argument_note code sentence replaced by the reviewer's proposed_r2_code_sentence (adds longform.theme_recurrence, plan tags, presence only); Music Transformer sentence \"without a plan\" -> \"without a theme plan (the prime supplies the motif; rated more musical only than the baseline Transformer, on 10-15 s excerpts)\"",
   "2026-12-03 RP-096 (round 4, review-round4-C15): C15-R3 status \"conceded (narrowed)\" -> \"narrowed\"; argument_note Chen sentence \"Chen et al.'s explicitly structured model still lacked phrase repetition\" replaced (architecture, not a plan; chord-conditioned LSTMs showed more), Yin string-quartet scope and MusicVAE/CoRe shortfall added, Music Transformer \"without a plan\" -> \"without a theme plan (the prime supplies the motif; shown in a figure, not measured)\"",
   "2026-12-03 RP-097 (round 4, review-round4-C15 proposed_r4_revised_text): C15-R4 revised_text \"Because explicit per-part pitch ranges are an enforceable constraint, and pitch separation and part crossing are score-computable quantities that partly predict perceived segregation alongside timbre and attention (small effects in orchestral studies); no cited work shows that enforcing ranges reduces collisions in generated music or secures segregation under single-timbre playback.\" -> \"Because explicit per-part pitch ranges are an enforceable constraint, and pitch separation and part crossing are score-computable quantities that partly predict perceived segregation alongside timbre (small effects in orchestral studies); no cited work shows that enforcing ranges reduces collisions in generated music or secures segregation under single-timbre playback.\"; argument_note Disbergen sentence restated and DeepBach \"(by construction, not measured)\" added",
-  "2026-12-03 RP-132 (round 4, review-round4-C15 claim_wording): revised_claim \"pushing a chord-tone measure past a moderate setting lowered listener ratings (DeepChoir)\" -> \"pushing the harmonicity control past a moderate setting slightly lowered listener ratings in one study (DeepChoir; no test reported)\"; \"alongside timbre and attention\" -> \"alongside timbre\"; Yin parity scoped \"(30 s string-quartet excerpts)\"; counterargument restated (slight, one study, no test; Ji asserts; Yin 30 s string quartet)"
+  "2026-12-03 RP-132 (round 4, review-round4-C15 claim_wording): revised_claim \"pushing a chord-tone measure past a moderate setting lowered listener ratings (DeepChoir)\" -> \"pushing the harmonicity control past a moderate setting slightly lowered listener ratings in one study (DeepChoir; no test reported)\"; \"alongside timbre and attention\" -> \"alongside timbre\"; Yin parity scoped \"(30 s string-quartet excerpts)\"; counterargument restated (slight, one study, no test; Ji asserts; Yin 30 s string quartet)",
+  "2026-12-03 RP-094 (round 5, review-round5-C15): C15-R1 must_answer response \"the pop chord-tone band sits above Choi's 71.42% and NCT's about 89% (compared like for like ...)\" -> proposed_r1_band_response (no human reference uses the same measure)",
+  "2026-12-03 RP-095 (round 5, review-round5-C15 proposed_r2_code_sentence): C15-R2 argument_note \"MidiGenesis checks planned-theme presence only through note tags (longform.theme_recurrence); its plan-free recurrence measures count exact interval 4-grams (melody.motif_recurrence) or bar similarity >= 0.75 (form.motif_recurrence), and none verifies realised notes against the planned motif or reports a detection error.\" -> \"Within a song, MidiGenesis checks planned-theme presence only through note tags (longform.theme_recurrence); across an album it searches realised top-note lines for exact interval matches of each planned motif in four forms (MG-630); its plan-free measures count exact interval 4-grams (melody.motif_recurrence) or bar similarity >= 0.75 (form.motif_recurrence). None detects varied or ornamented occurrences or reports a detection error.\"",
+  "2026-12-03 RP-096 (round 5, review-round5-C15): C15-R3 revised_text \"(Music Transformer vs MAIA Markov in Yin et al.)\" -> \"(Music Transformer vs MAIA Markov in Yin et al., 30 s string-quartet excerpts)\"",
+  "2026-12-03 RP-097 (round 5, review-round5-C15): no C15-R4 wording change; answer_type added to every redteam_response item; DeepBach directness_note \"Awaiting re-review.\" removed",
+  "2026-12-03 RP-132 (round 5, review-round5-C15): claim-level strongest_counterargument response band sentence \"the pop chord-tone band (0.81-0.97) sits above Choi's 71.42% and NCT's about 89% (compared like for like; MPB MAI is not a chord-tone ratio, corrected per review-round4-C15).\" -> proposed_r1_band_response; answer_type c added"
  ],
  "redteam_response": {
   "rp": "RP-152",
   "claim_verdict": "narrow (accepted)",
   "strongest_counterargument": {
-   "response": "Conceded in substance. The measures are guards, not quality scores, and are useful only against human-referenced bands per style. The honest current state: MidiGenesis genre bands (src/generators/genre_profiles.cpp, MG-635) are calibrated on its own engine output and documented as not a quality target, so today a check confirms plan execution and flags drift from the engine's own range, not closeness to human practice. Human references on record (NCT about 89% chord tones in classical scores; MPB MAI 0.58-0.74; Choi 71.42% in its pop test data; DeepChoir ratings peaking near h = 0.6) show where such bands could come from; the pop chord-tone band (0.81-0.97) sits above Choi's 71.42% and NCT's about 89% (compared like for like; MPB MAI is not a chord-tone ratio, corrected per review-round4-C15).",
-   "action": "revised_claim adopts the red team wording adapted; counterargument replaced; node counterargument states it and this answer; human-referenced band calibration proposed to the lead as an engineering item (research does not implement)"
+   "response": "Conceded in substance. The measures are guards, not quality scores, and are useful only against human-referenced bands per style. The honest current state: MidiGenesis genre bands (src/generators/genre_profiles.cpp, MG-635) are calibrated on its own engine output and documented as not a quality target, so today a check confirms plan execution and flags drift from the engine's own range, not closeness to human practice. Human references on record (NCT about 89% chord tones in classical scores; MPB MAI 0.58-0.74; Choi 71.42% in its pop test data; DeepChoir ratings peaking near h = 0.6) show where such bands could come from. No human reference on record uses the same measure: MidiGenesis's harmony.chord_tone_ratio counts on-beat notes of all pitched parts against the sounding chord (pop band 0.81-0.97, engine-calibrated), Choi's 71.42% counts melody notes at their onset, and NCT's about 89% counts all voices at all onsets in classical scores. A like-for-like band needs the same measure computed on a human corpus of the style. (Corrected per review-round5-C15.)",
+   "action": "revised_claim adopts the red team wording adapted; counterargument replaced; node counterargument states it and this answer; human-referenced band calibration proposed to the lead as an engineering item (research does not implement)",
+   "answer_type": "c"
   },
   "per_reason": {
    "C15-R1": "stands (narrowed wording)",
@@ -1347,6 +1415,13 @@
     "finding": "review-round4-C15 claim_wording: \"and attention\" unsupported; DeepChoir clause overstated",
     "response": "Accepted: \"and attention\" dropped (Disbergen Exp. 1 null is uninformative by design; no other read source); DeepChoir clause now \"slightly lowered listener ratings in one study (no test reported)\"; Yin parity scoped to 30 s string-quartet excerpts; claim counterargument restated (survey asserts; slight, untested).",
     "action": "revised_claim and counterargument revised; wording_log entry",
+    "answer_type": "b"
+   },
+   {
+    "id": "CL-02",
+    "finding": "review-round5-C15: claim-level band comparison contradicted (0.89 lies inside 0.81-0.97; harmony.chord_tone_ratio counts all pitched parts, not melody); strongest_counterargument response lacked answer_type",
+    "response": "Accepted: the response now uses the reviewer's proposed_r1_band_response (analysis.cpp 244-271 re-read) and carries answer_type c (concession). revised_claim unchanged (the reviewer found it accurate).",
+    "action": "strongest_counterargument response corrected; wording_log entry",
     "answer_type": "b"
    }
   ]

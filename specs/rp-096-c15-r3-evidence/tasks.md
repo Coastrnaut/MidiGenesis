@@ -70,3 +70,9 @@ lit/search-log-C15.jsonl, lit/screening-C15.csv; no git writes; `.specify/featur
 - [X] T027 Set C15-R3.status to the schema value "narrowed" (keep "conceded" in the note) and update the claim-level redteam_response.per_reason entry for C15-R3 per review-round4 argument_notes (contradicts)
 - [X] T028 Add to the Yin et al. contrary entry: in the same outcome MaMa beat MusicVAE (BF 100.58) and CoRe (BF 134.16); 56% of Music Transformer excerpts were discarded for copying before the 25 rated were kept (pp. 1813-1814, note 23); string-quartet style for this outcome; record review_status for Yin, Li (text analogy only) and Popescu (partial, not counted; source_url to the PDF link) per review-round4 (partial)
 - [X] T029 Update C15-R3.note, append a wording_log entry, add a redteam_response item for the round-4 corrections, validate JSON and report 4 counted / 3 direct per FR-009 (missing)
+
+## Phase 11: Convergence
+- [X] T030 Give every C15-R3 redteam_response item an answer_type and refresh stale "awaiting re-review" actions, per review-round5-C15 answer_type_coverage (missing)
+- [X] T031 Fix the Yin et al. locator: outcome #2 with the Bayes factors is Sec 6.2.1, journal p. 1805 (not pp. 1806-1807); add note 23's fairness argument (both deep models claim long-term structure), per review-round5 contrary_reviews (partial)
+- [X] T032 Add "Sec III-B and IV-D, Table I (survey, n = 106)" to the Chen et al. 2019 locator, and make the Popescu et al. 2021 locator agree with its verified.locator_read (abstract), per review-round5 links (partial)
+- [X] T033 Scope the Yin clause in C15-R3.revised_text "(30 s string-quartet excerpts)"; add a round-5 redteam_response item, note and wording_log entry; validate JSON, per review-round5 argument_notes R3 (partial)

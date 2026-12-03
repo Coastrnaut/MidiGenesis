@@ -105,3 +105,19 @@ The independent re-review verified the red-team merges. The rows below supersede
 - Human-referenced per-style target bands and verification of realised notes against the planned motif (longform.theme_recurrence checks tag presence only) are proposals for engineering; research does not implement.
 - Unread leads (no open access): Parncutt 2021, Koops et al. 2018, Tomasevic et al. 2021, Huron 1989 (sought round 4: publisher PDF HTTP 403).
 - claim-evidence-matrix.csv is stale (review-round4-C15); regenerating it is the lead's integrate.py step.
+
+## Round 5 update (review-round5-C15, 2026-12-03)
+
+Whole node file: 275 words (wc), six fields 266. Rows below supersede rows 39 and 44 where they conflict.
+
+| # | Field | Statement | source_type | source_ref |
+|---|-------|-----------|-------------|------------|
+| 48 | Counterargument | MidiGenesis bands are self-calibrated, so checks show consistency with the engine's own output, not human practice | repository | src/generators/genre_profiles.cpp 55-84 (pop chord_tone_ratio 0.81-0.97); review-round5-C15 node_review |
+| 49 | Qualifiers | transformed-occurrence counts carry detection error (MidiGenesis: exact forms) | contrary + repository | Wang et al. 2025 Table 4 (C15-R2 contrary); src/composer/album_metrics.cpp findMotif (MG-630: prime, inversion, retrograde, retrograde inversion; exact intervals; no error reported) |
+| 50 | (removed from node) | re-review outcome: DeepChoir, Wang, Yin verified; Chen, Popescu not counted | review | review-round4-C15 and review-round5-C15 (moved here from the node as bookkeeping) |
+| 51 | (claim-level response) | no human reference uses the same measure as harmony.chord_tone_ratio (on-beat notes of all pitched parts); Choi melody notes; NCT all voices | repository | src/analysis/analysis.cpp 244-271; lit/C15.json redteam_response.strongest_counterargument (review-round5 proposed_r1_band_response) |
+
+## Open items (round 5)
+- All C15 redteam_response items now carry an answer_type (per-reason and claim-level).
+- The proposals for engineering are unchanged: human-referenced per-style bands computed with the same measure, and detection of varied or ornamented motif occurrences with a reported error.
+- claim-evidence-matrix.csv is still stale; regenerating it is the lead's integrate.py step.
