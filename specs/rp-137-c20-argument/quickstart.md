@@ -1,0 +1,31 @@
+# Quickstart: validate RP-137 (C20 node)
+
+From `C:/GIT/MidiGenesis/docs/lab/paper`:
+
+1. `test -f argument-nodes/C20.md` and the file has the heading, six bold-labelled fields and a Check line.
+2. Count the words of the six fields (scratch counter, heading and Check excluded): at most 275.
+3. `git diff --stat -- argument-map.md` is empty.
+4. Every sentence of the node has a row in `../../specs/rp-137-c20-argument/trace.md`; rows marked provisional are
+   never the only support of a sentence.
+5. The Experiments field contains X1's 72/72 and 60/60 and the phrase for its one-machine scope.
+6. If `lit/redteam-C20.json` exists, every finding id appears in the trace's answer table; otherwise the Check line
+   contains "awaiting RP-157".
+7. Each edge names relation, justification and "confirmed" or "flagged for the lead".
+
+## Results (2026-12-03, RP-137 implement)
+
+1. docs/lab/paper/argument-nodes/C20.md exists. It has the heading, six non-empty fields and a Check line.
+2. The six fields total 271 words (at most 275).
+3. trace.md lists 24 statements, each traced to the matrix, counterarguments.md, experiments.md, deviations.md,
+   lit/C20.json or an existing node. There are 0 untraced statements.
+4. Merged links appear only marked provisional, and never as the sole support: the warrant cites counted links only.
+5. The Experiments field gives X1's 72/72 and 60/60 with its scope: fixed build, input and seed, one machine, no
+   perturbation.
+6. lit/redteam-C20.json is absent. The Check line reads "awaiting RP-157" and the answer table is pending.
+7. There are 7 edge statements. Each names its relation and is marked "confirmed" or "flagged for the lead" (C14).
+   Because of the word limit, the one-line justifications are in trace.md rows 18-24.
+
+argument-map.md, the ledger and git were not touched.
+
+Status: implemented, blocked on RP-157. T013 (answering the red-team findings) stays open until
+lit/redteam-C20.json exists.
