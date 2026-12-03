@@ -28,6 +28,13 @@ mg_apply_flags(mgl_theme_follow_check)
 add_test(NAME core.mgl_theme_follow COMMAND mg_core_tests mgl_theme_follow_check "${MG_FIXTURE_DIR}")
 set_tests_properties(core.mgl_theme_follow PROPERTIES PASS_REGULAR_EXPRESSION "mgl_theme_follow_check: OK")
 
+# MG-621: chord-aware melody engines (chord_snap, contour span, 3/4 cadence fold, DENSITY sustain mode and strong-beat
+# warning, fractional integer parameter refusal); Qt-free, every preset including the core-only one.
+mg_test_program(mg_core_tests chord_aware_engines_check core_standalone/chord_aware_engines_check.cpp)
+target_link_libraries(chord_aware_engines_check PRIVATE mg_core)
+mg_apply_flags(chord_aware_engines_check)
+add_test(NAME core.chord_aware_engines COMMAND mg_core_tests chord_aware_engines_check)
+set_tests_properties(core.chord_aware_engines PROPERTIES PASS_REGULAR_EXPRESSION "chord_aware_engines_check: OK")
 # MG-629: Qt-free album layer (schema, readings, arc template with margin, sequencing, persistence, export; every preset).
 mg_test_program(mg_core_tests album_check core_standalone/album_check.cpp)
 target_link_libraries(album_check PRIVATE mg_core)

@@ -37,8 +37,26 @@ Status GeneratorRegistry::add(StrategyInfo info, StrategyFn fn) {
         if (!(p.min <= p.max) || p.def < p.min || p.def > p.max || !std::isfinite(p.def))
             return Status::fail("registry.bad_param", "parameter '" + p.name + "' of '" + info.id + "' has invalid bounds/default");
         if (!names.insert(p.name).second) return Status::fail("registry.bad_param", "duplicate parameter '" + p.name + "'");
+        if (p.integer && (p.min != std::floor(p.min) || p.max != std::floor(p.max) || p.def != std::floor(p.def)))
+            return Status::fail("registry.bad_param", "integer parameter '" + p.name + "' of '" + info.id + "' needs whole-number bounds and default");
     }
     entries_.push_back({std::move(info), std::move(fn), true});
+    return okStatus();
+}
+
+Status checkParamValue(const ParamSpec& spec, double v) {
+    auto num = [](double x) {
+        std::string s = std::to_string(x);
+        s.erase(s.find_last_not_of('0') + 1);
+        if (!s.empty() && s.back() == '.') s.pop_back();
+        return s;
+    };
+    if (!std::isfinite(v) || v < spec.min || v > spec.max)
+        return Status::fail("registry.param_range", "parameter '" + spec.name + "' = " + num(v) + " is outside " + num(spec.min) + ".." + num(spec.max));
+    if (spec.integer && v != std::floor(v)) {
+        const double lo = std::max(spec.min, std::floor(v)), hi = std::min(spec.max, std::ceil(v));
+        return Status::fail("registry.param_integer", "parameter '" + spec.name + "' = " + num(v) + " must be a whole number; use " + num(lo) + " or " + num(hi));
+    }
     return okStatus();
 }
 
