@@ -1,0 +1,412 @@
+work_key,title,year,stage,decision,reason,claim_reason,file
+arxiv:2306.00110,MuseCoco: Generating Symbolic Music from Text,2023,full_text,include,finding verified in full text,C01-R1,screening-C01.csv
+arxiv:2201.10936,FIGARO: Generating Symbolic Music with Fine-Grained Artistic Control,2023,full_text,include,finding verified in full text,C01-R1,screening-C01.csv
+doi:10.5281/zenodo.5574609,Controllable deep melody generation via hierarchical music structure representation,2021,full_text,include,finding verified in full text,C01-R1,screening-C01.csv
+acl:2024.findings-acl.373,ChatMusician: Understanding and Generating Music Intrinsically with LLM,2024,full_text,include,finding verified in full text,C01-R2,screening-C01.csv
+arxiv:2201.11227,Synchromesh: Reliable code generation from pre-trained language models,2022,full_text,include,finding verified in full text,C01-R2,screening-C01.csv
+doi:10.18653/v1/2021.emnlp-main.779,PICARD: Parsing Incrementally for Constrained Auto-Regressive Decoding from Language Models,2021,full_text,include,finding verified in full text,C01-R2,screening-C01.csv
+arxiv:2408.04667,"Non-Determinism of ""Deterministic"" LLM Settings",2024,full_text,include,finding verified in full text,C01-R3,screening-C01.csv
+doi:10.1145/3697010,An Empirical Study of the Non-Determinism of ChatGPT in Code Generation,2025,full_text,include,finding verified in full text,C01-R3,screening-C01.csv
+arxiv:1612.01010,DeepBach: a Steerable Model for Bach Chorales Generation,2017,full_text,include,finding verified in full text,C01-R4,screening-C01.csv
+arxiv:2306.08620,Anticipatory Music Transformer,2024,full_text,include,finding verified in full text,C01-R4,screening-C01.csv
+arxiv:2008.06048,MMM : Exploring Conditional Multi-Track Music Generation with the Transformer,2020,full_text,include,finding verified in full text,C01-R4,screening-C01.csv
+doi:10.1609/aaai.v39i22.34516,Text2midi: Generating Symbolic Music from Captions,2025,full_text,include,contrary evidence verified in full text,C01-R1,screening-C01.csv
+arxiv:2404.06393,MuPT: A Generative Symbolic Music Pretrained Transformer,2024,full_text,include,contrary/qualifying evidence verified,C01-R2,screening-C01.csv
+arxiv:2305.13971,Grammar-Constrained Decoding for Structured NLP Tasks without Finetuning,2023,title,exclude,overlaps Synchromesh/PICARD; not read to save budget,C01-R2,screening-C01.csv
+arxiv:2107.05944,The Piano Inpainting Application,2021,full_text,exclude,"capability only, same evidence type as MMM; kept MMM/DeepBach",C01-R4,screening-C01.csv
+arxiv:2404.18081,ComposerX: Multi-Agent Symbolic Music Composition with LLMs,2024,full_text,exclude,"used as closest work, not as support (no typed plan)",C01,screening-C01.csv
+arxiv:2606.22708,Libretto: Giving LLM Agents a Sense of Musical Structure,2026,abstract,exclude,abstract only; closest-work mention,C01,screening-C01.csv
+arxiv:2407.21531,Can LLMs Reason in Music?,2024,title,exclude,about LLM understanding; better fit for other claims,C01,screening-C01.csv
+doi:10.24963/ijcai.2026/614,Music Atelier: Exploring the Knowing-Doing Gap in LLM Creativity via Symbolic Music Composition,2026,title,exclude,not read (time); lead for lead integrator,C01,screening-C01.csv
+arxiv:2304.11477,LLM+P: Empowering Large Language Models with Optimal Planning Proficiency,2023,title,exclude,not read,C01,screening-C01.csv
+doi:10.18653/v1/2024.emnlp-industry.91,Let Me Speak Freely? A Study on the Impact of Format Restrictions on Performance of Large Language Models,2024,full_text,include,revision 2: contrary (strict formats lower reasoning accuracy),C01-R2,screening-C01.csv
+acl:2024.findings-acl.373,ChatMusician: Understanding and Generating Music Intrinsically with LLM,2024,full_text,include,revision 2: metadata corrected to ACL record; ACL PDF read,C01-R2,screening-C01.csv
+arxiv:2405.09901,Whole-Song Hierarchical Generation of Symbolic Music Using Cascaded Diffusion Models,2024,full_text,include,finding verified in full text,C02-R1,screening-C02.csv
+doi:10.5281/zenodo.5574609,Controllable deep melody generation via hierarchical music structure representation,2021,full_text,include,finding verified in full text,C02-R1; C02-R3,screening-C02.csv
+doi:10.5281/zenodo.4245389,The Jazz Transformer on the Front Line: Exploring the Shortcomings of AI-composed Music through Quantitative Measures,2020,full_text,include,finding verified in full text,C02-R1,screening-C02.csv
+doi:10.1109/tmm.2022.3161851,Theme Transformer: Symbolic Music Generation With Theme-Conditioned Transformer,2023,full_text,include,finding verified in full text,C02-R2,screening-C02.csv
+arxiv:2208.14345,MeloForm: Generating Melody with Musical Form based on Expert Systems and Neural Networks,2022,full_text,include,finding verified in full text,C02-R2,screening-C02.csv
+doi:10.1109/taffc.2017.2737984,MorpheuS: Generating Structured Music with Constrained Patterns and Tension,2019,full_text,include,finding verified in full text,C02-R2,screening-C02.csv
+arxiv:2010.07518,"Automatic Analysis and Influence of Hierarchical Structure on Melody, Rhythm and Harmony in Popular Music",2020,full_text,include,finding verified in full text,C02-R3,screening-C02.csv
+arxiv:1811.08380,The Effect of Explicit Structure Encoding of Deep Neural Networks for Symbolic Music Generation,2019,full_text,include,finding verified in full text,C02-R3,screening-C02.csv
+arxiv:2305.15771,On the Planning Abilities of Large Language Models - A Critical Investigation,2023,full_text,include,finding verified in full text,C02-R4,screening-C02.csv
+arxiv:2310.01798,Large Language Models Cannot Self-Correct Reasoning Yet,2024,full_text,include,finding verified in full text,C02-R4,screening-C02.csv
+doi:10.60588/d7ck-vb39,Negative Results for Structure-Aware Extensions of Museformer for Symbolic Music Generation,2026,full_text,include,contrary evidence verified in full text,C02-R1,screening-C02.csv
+doi:10.1007/s10994-023-06309-w,Deep learning's shallow gains: a comparative evaluation of algorithms for automatic music generation,2023,full_text,include,contrary evidence verified in full text,C02-R1,screening-C02.csv
+acl:2024.findings-acl.373,ChatMusician: Understanding and Generating Music Intrinsically with LLM,2024,full_text,include,contrary evidence verified,C02-R2,screening-C02.csv
+arxiv:2110.05020,MELONS: generating melody with long-term structure using transformers and structure graph,2022,full_text,exclude,PDF text extraction did not yield results pages reliably; not cited,C02-R1,screening-C02.csv
+arxiv:2210.10349,Museformer: Transformer with Fine- and Coarse-Grained Attention for Music Generation,2022,abstract,exclude,implicit structure via attention; used only through Schon & Tompits,C02-R1,screening-C02.csv
+arxiv:2301.04488,WuYun: Exploring hierarchical skeleton-guided melody generation,2023,title,exclude,not read; overlaps MusicFrameworks,C02-R1,screening-C02.csv
+arxiv:2403.07995,"Motifs, Phrases, and Beyond: The Modelling of Structure in Symbolic Music Generation",2024,full_text,exclude,review (secondary); used for backward chaining and closest work,C02,screening-C02.csv
+doi:10.1177/20592043241234758,"The Interconnections of Music Structure, Harmony, Melody, Rhythm, and Predictivity",2024,abstract,exclude,full text blocked by publisher bot check; not bypassed,C02-R3,screening-C02.csv
+arxiv:2512.11348,PhraseVAE and PhraseLDM: Latent Diffusion for Full-Song Multitrack Symbolic Music Generation,2025,title,exclude,not read,C02-R1,screening-C02.csv
+doi:10.1038/s41598-026-46750-0,Enhancing long-term structure in symbolic music generation via a cascaded Skeleton-to-texture framework,2026,title,exclude,not read,C02-R1,screening-C02.csv
+doi:10.1109/icassp43922.2022.9747802,MELONS: Generating Melody With Long-Term Structure Using Transformers And Structure Graph,2022,full_text,include,revision 2: explicit song-level structure graph improves rated structure,C02-R1,screening-C02.csv
+doi:10.5281/zenodo.7316611,Pop Music Generation with Controllable Phrase Lengths,2022,full_text,include,revision 2: ablation of explicit boundary-position events,C02-R3,screening-C02.csv
+arxiv:2209.00182,What is missing in deep music generation? A study of repetition and structure in popular music,2022,full_text,include,revision 2: learned VAE does not mark phrase ends,C02-R3,screening-C02.csv
+doi:10.1145/3503161.3548084,Structure-Enhanced Pop Music Generation via Harmony-Aware Learning,2022,full_text,exclude,"harmony tokens as structure indicators, no boundary-placement test; objective table garbled in extraction",C02-R3,screening-C02.csv
+doi:10.1162/tacl_a_00713,When Can LLMs Actually Correct Their Own Mistakes? A Critical Survey of Self-Correction of LLMs,2024,full_text,include,revision 2: self-correction works with reliable external feedback,C02-R4,screening-C02.csv
+arxiv:2303.17651,Self-Refine: Iterative Refinement with Self-Feedback,2023,full_text,include,revision 2: contrary (intrinsic feedback fixes omissions on constrained generation),C02-R4,screening-C02.csv
+arxiv:2210.10349,Museformer: Transformer with Fine- and Coarse-Grained Attention for Music Generation,2022,full_text,include,revision 2: contrary (architectural alternative),C02-R1,screening-C02.csv
+doi:10.5281/zenodo.4245389,The Jazz Transformer on the Front Line,2020,full_text,include,revision 2: moved from support to contrary (SI15 not improved),C02-R1,screening-C02.csv
+doi:10.5281/zenodo.5574609,Controllable deep melody generation via hierarchical music structure representation,2021,full_text,exclude,revision 2: dropped per review (no hierarchy ablation),C02-R1,screening-C02.csv
+doi:10.5281/zenodo.5574609,Controllable deep melody generation via hierarchical music structure representation,2021,full_text,exclude,"revision 2: dropped per review (no frame ablation, chords copied)",C02-R3,screening-C02.csv
+arxiv:1811.08380,The Effect of Explicit Structure Encoding of Deep Neural Networks for Symbolic Music Generation,2019,full_text,exclude,revision 2: dropped per review (no boundary analysis),C02-R3,screening-C02.csv
+doi:10.1613/jair.3908,AI Methods in Algorithmic Composition: A Comprehensive Survey,2013,full_text,include,finding verified in full text,C03-R1; C03-R3,screening-C03.csv
+doi:10.1145/3108242,A Functional Taxonomy of Music Generation Systems,2017,full_text,include,finding verified in full text,C03-R1,screening-C03.csv
+doi:10.1109/taffc.2017.2737984,MorpheuS: Generating Structured Music with Constrained Patterns and Tension,2019,full_text,include,finding verified in full text,C03-R1; C03-R2,screening-C03.csv
+arxiv:2208.14345,MeloForm: Generating Melody with Musical Form based on Expert Systems and Neural Networks,2022,full_text,include,finding verified in full text,C03-R2,screening-C03.csv
+arxiv:1709.01620,Deep Learning Techniques for Music Generation -- A Survey,2017,full_text,include,finding verified in full text,C03-R3,screening-C03.csv
+doi:10.1007/s10994-023-06309-w,Deep learning's shallow gains: a comparative evaluation of algorithms for automatic music generation,2023,full_text,include,finding verified in full text,C03-R3,screening-C03.csv
+doi:10.1609/aaai.v32i1.11694,Deep Reinforcement Learning That Matters,2018,full_text,include,finding verified in full text,C03-R4,screening-C03.csv
+arxiv:2103.03098,Accounting for Variance in Machine Learning Benchmarks,2021,full_text,include,finding verified in full text,C03-R4,screening-C03.csv
+arxiv:1612.01010,DeepBach: a Steerable Model for Bach Chorales Generation,2017,full_text,include,contrary statement verified,C03-R1,screening-C03.csv
+arxiv:2008.01951,MusPy: A Toolkit for Symbolic Music Generation,2020,full_text,exclude,"reproducibility is a motivation, no empirical reproducibility finding",C03-R4,screening-C03.csv
+doi:10.1007/978-3-319-70163-9,Deep Learning Techniques for Music Generation (book),2019,title,exclude,book not read; arXiv survey version used,C03-R3,screening-C03.csv
+doi:10.1007/s00521-020-05399-0,"From artificial neural networks to deep learning for music generation: history, concepts and trends",2020,title,exclude,not read,C03-R3,screening-C03.csv
+doi:10.5281/zenodo.849860,A Rule-based Generative Music System Controlled by Desired Valence and Arousal,2011,full_text,include,"revision 2: training-free rule system, measured parameter-perception correlation",C03-R2,screening-C03.csv
+doi:10.3389/fpsyg.2023.1158172,AffectMachine-Classical: a novel system for generating affective classical music,2023,full_text,include,"revision 2: hand-built rule system, R2 0.90/0.96",C03-R2,screening-C03.csv
+arxiv:2506.08200,AffectMachine-Pop: A controllable expert system for real-time pop music generation,2025,full_text,exclude,same research line as AffectMachine-Classical; preprint,C03-R2,screening-C03.csv
+doi:10.24963/ijcai.2025/1116,Algorithmic Composition Using Narrative Structure and Tension,2025,full_text,include,"revision 2: closest work (LLM leitmotifs + grammar + NSGA-II); no adherence measurement, so not a support link",C03,screening-C03.csv
+doi:10.1162/comj.2010.34.1.41,Changing Musical Emotion: A Computational Rule System for Modifying Score and Performance,2010,title,exclude,"paywalled, no lawful full text found",C03-R2,screening-C03.csv
+doi:10.1609/aaai.v27i1.8661,Enforcing Meter in Finite-Length Markov Sequences,2013,abstract,exclude,"corpus-trained Markov model, not training-free",C03-R2,screening-C03.csv
+arxiv:2002.06305,"Fine-Tuning Pretrained Language Models: Weight Initializations, Data Orders, and Early Stopping",2020,full_text,include,revision 2: seeds alone change outcomes,C03-R4,screening-C03.csv
+doi:10.1007/s10994-023-06309-w,Deep learning's shallow gains,2023,full_text,exclude,revision 2: dropped from C03-R3 per review (fails why test); claim-level context only,C03-R3,screening-C03.csv
+arxiv:2404.18081,ComposerX: Multi-Agent Symbolic Music Composition with LLMs,2024,full_text,include,music multi-agent roles vs single agent,C04-R1,screening-C04.csv
+arxiv:2402.17785,ByteComposer: a Human-like Melody Composition Method based on Language Model Agent,2024,full_text,include,"staged plan then generate, melody",C04-R2,screening-C04.csv
+arxiv:2509.00132,CoComposer: LLM Multi-agent Collaborative Music Composition,2025,full_text,include,contrary: single agent comparable,C04-R1 (contrary),screening-C04.csv
+arxiv:2308.00352,MetaGPT: Meta Programming for A Multi-Agent Collaborative Framework,2024,full_text,include,"role ablation, shared structured documents",C04-R2,screening-C04.csv
+doi:10.18653/v1/2024.acl-long.810,ChatDev: Communicative Agents for Software Development,2024,full_text,include,role-removal and phase ablations,C04-R1;C04-R3;C04-R4,screening-C04.csv
+doi:10.1145/3672459,Self-Collaboration Code Generation via ChatGPT,2024,full_text,include,analyst/coder/tester ablation,C04-R1;C04-R2,screening-C04.csv
+arxiv:2305.14325,Improving Factuality and Reasoning in Language Models through Multiagent Debate,2024,full_text,include,debate critics,C04-R3,screening-C04.csv
+arxiv:2306.09896,Is Self-Repair a Silver Bullet for Code Generation?,2024,full_text,include,separate stronger critic,C04-R3,screening-C04.csv
+doi:10.18653/v1/2024.acl-long.331,Rethinking the Bounds of LLM Reasoning: Are Multi-Agent Discussions the Key?,2024,full_text,include,contrary: single agent with strong prompt,C04-R3 (contrary),screening-C04.csv
+arxiv:2311.17371,Should we be going MAD? A Look at Multi-Agent Debate Strategies for LLMs,2024,full_text,include,contrary: MAD not reliably better,C04-R3 (contrary),screening-C04.csv
+arxiv:2310.01798,Large Language Models Cannot Self-Correct Reasoning Yet,2024,full_text,include,contrary: debate vs self-consistency at equal responses,C04-R3 (contrary),screening-C04.csv
+arxiv:2402.05120,More Agents Is All You Need,2024,full_text,include,counterargument: accuracy scales with sampled agents,counterargument,screening-C04.csv
+arxiv:2604.02460,Single-Agent LLMs Outperform Multi-Agent Systems on Multi-Hop Reasoning Under Equal Thinking Token Budgets,2026,full_text,include,contrary: budget-matched single agent,C04-R1;C04-R2 (contrary),screening-C04.csv
+arxiv:2503.13657,Why Do Multi-Agent LLM Systems Fail?,2025,full_text,include,failure taxonomy by stage,C04-R4;C04-R2 (contrary),screening-C04.csv
+arxiv:2505.00212,Which Agent Causes Task Failures and When? On Automated Failure Attribution of LLM Multi-Agent Systems,2025,full_text,include,attribution from logs,C04-R4,screening-C04.csv
+arxiv:2609.04217,"At Equal Inference Cost, Multi-Agent Structure Does Not Beat a Single Frozen Agent",2026,full_text,exclude,identity anomaly: arXiv ID 2609 vs listed 25 Jun 2026 date; TPAMI header unverified,C04 (contrary candidate),screening-C04.csv
+doi:10.18653/v1/2024.emnlp-main.992,Encouraging Divergent Thinking in Large Language Models through Multi-Agent Debate,2024,title,exclude,redundant with Du et al. for debate; not read in full,C04-R3,screening-C04.csv
+arxiv:2402.16153,ChatMusician: Understanding and Generating Music Intrinsically with LLM,2024,title,exclude,"single model, not role specialization",C04,screening-C04.csv
+doi:10.18653/v1/2025.acl-long.421,MultiAgentBench: Evaluating the Collaboration and Competition of LLM agents,2025,title,exclude,benchmark of collaboration; not read for time; candidate for lead,C04,screening-C04.csv
+doi:10.5281/zenodo.14877425,ComposerX: Multi-Agent Symbolic Music Composition With LLMs (ISMIR 2024 version of arXiv:2404.18081),2024,full_text,include,revision 2: published version recorded,C04-R1,screening-C04.csv
+arxiv:2402.17785,ByteComposer,2024,full_text,exclude,"revision 2: reviewer weak, plan effect confounded with trained generator",C04-R2,screening-C04.csv
+doi:10.18653/v1/2024.acl-long.810,ChatDev (reviewer-role remark),2024,full_text,exclude,"revision 2: anecdotal, not an independent critic",C04-R3,screening-C04.csv
+arxiv:2402.08115,On the Self-Verification Limitations of Large Language Models on Reasoning and Planning Tasks,2024,full_text,include,sound external verifier helps; self-critique collapses,C04-R3,screening-C04.csv
+arxiv:2503.13657,Why Do Multi-Agent LLM Systems Fail?,2025,full_text,exclude,"revision 2: taxonomy, does not compare staged vs unstaged",C04-R4,screening-C04.csv
+doi:10.18653/v1/2024.acl-long.810,ChatDev (phase-halting ablation),2024,full_text,exclude,"revision 2: experimenter ablation, not attribution",C04-R4,screening-C04.csv
+arxiv:2505.00212,Which Agent Causes Task Failures and When?,2025,full_text,exclude,revision 2: contradicts reason; kept as contrary,C04-R4,screening-C04.csv
+arxiv:2606.05670,Do More Agents Help? Evaluating Accuracy and Cost in LLM Multi-Agent Workflows,2026,title,exclude,"about accuracy/cost, not scheduling or failure attribution",C04-R4,screening-C04.csv
+arxiv:2210.03629,ReAct: Synergizing Reasoning and Acting in Language Models,2023,full_text,include,hallucination failure analysis; trace inspection,C05-R1;C05-R4,screening-C05.csv
+arxiv:2305.11738,CRITIC: Large Language Models Can Self-Correct with Tool-Interactive Critiquing,2024,full_text,include,w/o tool ablation,C05-R1,screening-C05.csv
+arxiv:2302.04761,Toolformer: Language Models Can Teach Themselves to Use Tools,2023,full_text,include,calculator disabled vs enabled,C05-R1,screening-C05.csv
+arxiv:2211.10435,PAL: Program-aided Language Models,2023,title,exclude,redundant with Toolformer/CRITIC for computed facts,C05-R1,screening-C05.csv
+arxiv:2405.15793,SWE-agent: Agent-Computer Interfaces Enable Automated Software Engineering,2024,full_text,include,edit command and lint guardrail ablations,C05-R2;C05-R3,screening-C05.csv
+arxiv:2402.01030,Executable Code Actions Elicit Better LLM Agents,2024,full_text,include,executable action formats; JSON weaker (contrary),C05-R2,screening-C05.csv
+arxiv:2501.10868,JSONSchemaBench: A Rigorous Benchmark of Structured Outputs for Language Models,2025,full_text,include,schema-constrained output compliance,C05-R2,screening-C05.csv
+arxiv:2304.05128,Teaching Large Language Models to Self-Debug,2024,full_text,include,execution feedback ablation,C05-R3,screening-C05.csv
+doi:10.1162/tacl_a_00713,When Can LLMs Actually Correct Their Own Mistakes? A Critical Survey of Self-Correction of LLMs,2024,full_text,include,reliable external feedback,C05-R3,screening-C05.csv
+arxiv:2503.13657,Why Do Multi-Agent LLM Systems Fail?,2025,full_text,include,trace taxonomy agreement,C05-R4,screening-C05.csv
+arxiv:2505.00212,Which Agent Causes Task Failures and When? On Automated Failure Attribution of LLM Multi-Agent Systems,2025,full_text,include,automated attribution accuracy,C05-R4,screening-C05.csv
+doi:10.18653/v1/2024.emnlp-industry.91,Let Me Speak Freely? A Study On The Impact Of Format Restrictions On Large Language Model Performance,2024,full_text,include,contrary: format restrictions hurt reasoning,C05-R2 (contrary),screening-C05.csv
+arxiv:2402.17785,ByteComposer: a Human-like Melody Composition Method based on Language Model Agent,2024,full_text,include,closest work: music toolbox checks,closest_work,screening-C05.csv
+arxiv:2303.11366,Reflexion: Language Agents with Verbal Reinforcement Learning,2023,title,exclude,uses test/environment feedback; covered by Self-Debugging and Kamoi survey,C05-R3,screening-C05.csv
+arxiv:2310.06770,SWE-bench: Can Language Models Resolve Real-World GitHub Issues?,2024,full_text,include,patch vs whole-file generation (Sec 5),C05-R2,screening-C05.csv
+arxiv:2609.05779,Diffs vs. Whole Files: An Empirical Comparison of Iterative Edit-Based and Direct Generation for Flutter/Dart Code Models,2026,full_text,include,contrary: whole-file beats diff except local edits,C05-R2 (contrary),screening-C05.csv
+arxiv:2407.01489,Agentless: Demystifying LLM-based Software Engineering Agents,2024,full_text,exclude,asserts Search/Replace format is more reliable without a measured comparison,C05-R2,screening-C05.csv
+doi:10.18653/2026.findings-emnlp.485,SWE-Edit: Rethinking Code Editing for Efficient SWE-Agent,2026,abstract,exclude,mixed: find-replace vs whole-file is a cost/reliability trade-off; only first pages obtained,C05-R2,screening-C05.csv
+arxiv:2610.21073,Skip the Compressor: Coding Agents Fix More Issues When They Pick Whole Files,2026,abstract,exclude,"context selection, not edit format",C05-R2,screening-C05.csv
+arxiv:2402.01030,Executable Code Actions Elicit Better LLM Agents,2024,full_text,exclude,revision 2: reviewer weak for narrowed reason; kept as contrary,C05-R2,screening-C05.csv
+arxiv:2501.10868,JSONSchemaBench,2025,full_text,exclude,"revision 2: schema validity only, topical",C05-R2,screening-C05.csv
+arxiv:2303.17651,Self-Refine: Iterative Refinement with Self-Feedback,2023,full_text,include,omission repair; iteration curve,C06-R1;C06-R3,screening-C06.csv
+arxiv:2305.11738,CRITIC: Large Language Models Can Self-Correct with Tool-Interactive Critiquing,2024,full_text,include,critique vs rejection sampling; rounds,C06-R1;C06-R3,screening-C06.csv
+arxiv:2304.05128,Teaching Large Language Models to Self-Debug,2024,full_text,include,feedback formats; execution check,C06-R1;C06-R4,screening-C06.csv
+arxiv:2310.01798,Large Language Models Cannot Self-Correct Reasoning Yet,2024,full_text,include,correct-to-incorrect flips; oracle vs intrinsic,C06-R2;C06-R4;C06-R1 (contrary),screening-C06.csv
+doi:10.18653/v1/2024.findings-acl.826,"LLMs cannot find reasoning errors, but can correct them given the error location",2024,full_text,include,localized backtracking,C06-R2;C06-R1 (contrary),screening-C06.csv
+arxiv:2405.15793,SWE-agent: Agent-Computer Interfaces Enable Automated Software Engineering,2024,full_text,include,range edits vs whole-file rewrites,C06-R2,screening-C06.csv
+arxiv:2306.09896,Is Self-Repair a Silver Bullet for Code Generation?,2024,full_text,include,repair depth vs budget,C06-R3,screening-C06.csv
+doi:10.1162/tacl_a_00713,When Can LLMs Actually Correct Their Own Mistakes? A Critical Survey of Self-Correction of LLMs,2024,full_text,include,external feedback condition,C06-R4,screening-C06.csv
+arxiv:2305.14325,Improving Factuality and Reasoning in Language Models through Multiagent Debate,2024,full_text,include,contrary: more rounds help up to four,C06-R3 (contrary),screening-C06.csv
+doi:10.1145/3672459,Self-Collaboration Code Generation via ChatGPT,2024,full_text,exclude,interaction-round table (Table 6) consistent with C06-R3 but three stronger links already,C06-R3,screening-C06.csv
+arxiv:2303.11366,Reflexion: Language Agents with Verbal Reinforcement Learning,2023,title,exclude,not read; oracle-like test feedback (Huang et al. Table 1),C06-R4,screening-C06.csv
+arxiv:2402.08115,On the Self-Verification Limitations of Large Language Models on Reasoning and Planning Tasks,2024,full_text,include,contrary for R1; link for R4,C06-R1 (contrary); C06-R4,screening-C06.csv
+arxiv:2303.11366,Reflexion: Language Agents with Verbal Reinforcement Learning,2023,full_text,include,contrary: gains over 12 trials,C06-R3 (contrary),screening-C06.csv
+arxiv:2405.15793,SWE-agent (preservation),2024,full_text,exclude,revision 2: does not measure preserved content,C06-R2,screening-C06.csv
+arxiv:2306.09896,Is Self-Repair a Silver Bullet for Code Generation?,2024,full_text,exclude,revision 2: breadth not rounds; moved to contrary,C06-R3,screening-C06.csv
+arxiv:2304.05128,Teaching Large Language Models to Self-Debug,2024,full_text,exclude,revision 2: selective cell; moved to contrary,C06-R4,screening-C06.csv
+doi:10.1145/319566.319567,On optimistic methods for concurrency control,1981,full_text,include,supports reason (direct),C07-R1,screening-C07.csv
+doi:10.1145/223784.223785,A critique of ANSI SQL isolation levels,1995,full_text,include,supports reason (direct),C07-R1,screening-C07.csv
+url:jimgray.azurewebsites.net/papers/thetransactionconcept.pdf,The Transaction Concept: Virtues and Limitations,1981,full_text,include,supports reason (indirect),C07-R1,screening-C07.csv
+doi:10.1145/223784.223785,A critique of ANSI SQL isolation levels,1995,full_text,include,contrary evidence,C07-R1,screening-C07.csv
+doi:10.1145/67544.66963,Concurrency control in groupware systems,1989,full_text,include,contrary evidence,C07-R1,screening-C07.csv
+doi:10.1145/3359591.3359737,"Local-first software: you own your data, in spite of the cloud",2019,full_text,include,contrary evidence,C07-R1,screening-C07.csv
+url:jimgray.azurewebsites.net/papers/thetransactionconcept.pdf,The Transaction Concept: Virtues and Limitations,1981,full_text,include,supports reason (direct),C07-R2,screening-C07.csv
+doi:10.1145/289.291,Principles of transaction-oriented database recovery,1983,full_text,include,supports reason (direct),C07-R2,screening-C07.csv
+url:usenix.org/conference/osdi14/technical-sessions/presentation/pillai,All File Systems Are Not Created Equal: On the Complexity of Crafting Crash-Consistent Applications,2014,full_text,include,supports reason (direct),C07-R2,screening-C07.csv
+doi:10.1145/289.291,Principles of transaction-oriented database recovery,1983,full_text,include,contrary evidence,C07-R2,screening-C07.csv
+url:jimgray.azurewebsites.net/papers/thetransactionconcept.pdf,The Transaction Concept: Virtues and Limitations,1981,full_text,include,contrary evidence,C07-R2,screening-C07.csv
+url:cs.purdue.edu/homes/bb/cs542-20Spr/readings/cc/granularity-locks.pdf,Granularity of Locks and Degrees of Consistency in a Shared Data Base,1976,full_text,include,supports reason (indirect),C07-R3,screening-C07.csv
+doi:10.1145/192844.193011,Real time groupware as a distributed system: concurrency control and its effect on the interface,1994,full_text,include,supports reason (indirect),C07-R3,screening-C07.csv
+doi:10.1145/67544.66963,Concurrency control in groupware systems,1989,full_text,include,supports reason (indirect),C07-R3,screening-C07.csv
+doi:10.1145/67544.66963,Concurrency control in groupware systems,1989,full_text,include,contrary evidence,C07-R3,screening-C07.csv
+doi:10.1145/319566.319567,On optimistic methods for concurrency control,1981,full_text,include,supports reason (direct),C07-R4,screening-C07.csv
+doi:10.1145/289.291,Principles of transaction-oriented database recovery,1983,full_text,include,supports reason (direct),C07-R4,screening-C07.csv
+doi:10.1145/223784.223785,A critique of ANSI SQL isolation levels,1995,full_text,include,supports reason (direct),C07-R4,screening-C07.csv
+url:jimgray.azurewebsites.net/papers/thetransactionconcept.pdf,The Transaction Concept: Virtues and Limitations,1981,full_text,include,contrary evidence,C07-R4,screening-C07.csv
+doi:10.1016/j.softx.2026.103158,SeraEdit: Scoped and validated language-guided MusicXML editing,2026,abstract,include,"closest work; abstract only (full text 403); contrary/closest, not counted",C07-R4,screening-C07.csv
+doi:10.1007/978-3-642-24550-3_29,Conflict-free Replicated Data Types,2011,full_text,exclude,alternative to rejection; cited in counterargument via Kleppmann; not a support link,C07-R1,screening-C07.csv
+doi:10.1145/3359591.3359737,Local-first software,2019,full_text,include,contrary for C07-R1 (merge instead of reject),C07-R1,screening-C07.csv
+url:ARIES,ARIES (Mohan et al. 1992),1992,title,exclude,no lawful full text fetched; H&R covers recovery,C07-R2,screening-C07.csv
+isbn:0-201-10715-5,Concurrency Control and Recovery in Database Systems (Ch.6),1987,full_text,include,revision 2: distinct work for narrowed R4 (deferred update/shadowing); indirect,C07-R4,screening-C07.csv
+doi:10.1145/32204.32220,Concurrency control performance modeling: alternatives and implications,1987,full_text,include,revision 2: contrary (restart costs under contention),C07-R1,screening-C07.csv
+doi:10.1145/1071610.1071615,Making snapshot isolation serializable,2005,title,exclude,revision 2: no lawful full text obtained; not read,C07-R1,screening-C07.csv
+url:colinraffel.com/publications/ismir2016extracting.pdf,Extracting Ground Truth Information from MIDI Files: A MIDIfesto,2016,full_text,include,supports reason (direct),C08-R1,screening-C08.csv
+arxiv:2008.01951,MusPy: A Toolkit for Symbolic Music Generation,2020,full_text,include,supports reason (direct),C08-R1,screening-C08.csv
+arxiv:2206.01071,Partitura: A Python Package for Symbolic Music Processing,2022,full_text,include,supports reason (direct),C08-R1,screening-C08.csv
+url:colinraffel.com/publications/ismir2016extracting.pdf,Extracting Ground Truth Information from MIDI Files: A MIDIfesto,2016,full_text,include,contrary evidence,C08-R1,screening-C08.csv
+url:colinraffel.com/publications/ismir2016extracting.pdf,Extracting Ground Truth Information from MIDI Files: A MIDIfesto,2016,full_text,include,supports reason (direct),C08-R2,screening-C08.csv
+doi:10.1145/3394171.3413671,Pop Music Transformer: Beat-based Modeling and Generation of Expressive Pop Piano Compositions,2020,full_text,include,supports reason (indirect),C08-R2,screening-C08.csv
+arxiv:2310.08497,Impact of Time and Note Duration Tokenizations on Deep Learning Symbolic Music Modeling,2023,full_text,include,supports reason (indirect),C08-R2,screening-C08.csv
+doi:10.1145/3394171.3413671,Pop Music Transformer: Beat-based Modeling and Generation of Expressive Pop Piano Compositions,2020,full_text,include,contrary evidence,C08-R2,screening-C08.csv
+arxiv:2008.01951,MusPy: A Toolkit for Symbolic Music Generation,2020,full_text,include,supports reason (direct),C08-R3,screening-C08.csv
+arxiv:2206.01071,Partitura: A Python Package for Symbolic Music Processing,2022,full_text,include,supports reason (direct),C08-R3,screening-C08.csv
+url:ismir2010.ismir.net/proceedings/ismir2010-108.pdf,music21: A Toolkit for Computer-Aided Musicology and Symbolic Music Data,2010,full_text,include,supports reason (indirect),C08-R3,screening-C08.csv
+doi:10.1145/3358664.3358671,A diff procedure for music score files,2019,full_text,include,contrary evidence,C08-R3,screening-C08.csv
+doi:10.1145/3358664.3358671,A diff procedure for music score files,2019,full_text,include,supports reason (direct),C08-R4,screening-C08.csv
+url:ismir2018.ismir.net/doc/pdfs/148_Paper.pdf,Evaluating Automatic Polyphonic Music Transcription,2018,full_text,include,supports reason (indirect),C08-R4,screening-C08.csv
+url:colinraffel.com/publications/ismir2014mir_eval.pdf,mir_eval: A Transparent Implementation of Common MIR Metrics,2014,full_text,include,supports reason (indirect),C08-R4,screening-C08.csv
+arxiv:2008.07142,POP909 (wrong ID fetched),2020,title,exclude,wrong arXiv ID; not MusPy,C08-R1,screening-C08.csv
+doi:10.48550/arxiv.2606.31595,Dilemmadata: On the Interoperability of Heterogeneous Roman Numeral Datasets,2026,title,exclude,"harmonic annotation datasets, not MIDI/MusicXML roundtrip; not read",C08-R1,screening-C08.csv
+doi:10.48550/arxiv.2610.38545,TSM diff: parallel-tree-traversal comparison of music score files,2026,title,exclude,not read in time; candidate for C08-R4 follow-up,C08-R4,screening-C08.csv
+doi:10.5281/zenodo.1418160,Further Steps Towards a Standard Testbed for Optical Music Recognition,2016,full_text,include,revision 2: canonized MusicXML comparison metrics vs human judgements,C08-R4,screening-C08.csv
+doi:10.1007/978-3-031-70552-6_4,Practical End-to-End Optical Music Recognition for Pianoform Music,2024,full_text,include,revision 2: canonicalization + TEDn measures representation loss,C08-R4,screening-C08.csv
+arxiv:2506.10488,Sheet Music Benchmark: Standardized Optical Music Recognition Evaluation,2025,abstract,exclude,"revision 2: OMR-NED via musicdiff; overlaps Hajic/Mayer; not needed, not read in full",C08-R4,screening-C08.csv
+doi:10.1007/s10032-024-00485-8,A unified representation framework for the evaluation of Optical Music Recognition systems,2024,abstract,exclude,revision 2: proposes a new representation; not read in full,C08-R4,screening-C08.csv
+doi:10.1162/comj_a_00691,Using Music Features for Managing Revisions and Variants of Musical Scores,2023,title,exclude,revision 2: PDF not retrievable (HTML returned),C08-R4,screening-C08.csv
+doi:10.5281/zenodo.4245380,MusPy: A Toolkit for Symbolic Music Generation (ISMIR 2020),2020,full_text,include,revision 2: published version of arxiv:2008.01951,C08-R1,screening-C08.csv
+doi:10.5281/zenodo.10265229,Impact of Time and Note Duration Tokenizations on Deep Learning Symbolic Music Modeling (ISMIR 2023),2023,full_text,include,revision 2: published version of arxiv:2310.08497,C08-R2,screening-C08.csv
+doi:10.1145/289.291,Principles of transaction-oriented database recovery,1983,full_text,include,supports reason (direct),C09-R1,screening-C09.csv
+url:jimgray.azurewebsites.net/papers/thetransactionconcept.pdf,The Transaction Concept: Virtues and Limitations,1981,full_text,include,supports reason (direct),C09-R1,screening-C09.csv
+url:usenix.org/conference/osdi14/technical-sessions/presentation/pillai,All File Systems Are Not Created Equal: On the Complexity of Crafting Crash-Consistent Applications,2014,full_text,include,supports reason (direct),C09-R1,screening-C09.csv
+url:usenix.org/conference/osdi14/technical-sessions/presentation/pillai,All File Systems Are Not Created Equal: On the Complexity of Crafting Crash-Consistent Applications,2014,full_text,include,contrary evidence,C09-R1,screening-C09.csv
+url:jimgray.azurewebsites.net/papers/thetransactionconcept.pdf,The Transaction Concept: Virtues and Limitations,1981,full_text,include,supports reason (direct),C09-R2,screening-C09.csv
+doi:10.14778/2947618.2947619,Decibel: The Relational Dataset Branching System,2016,full_text,include,supports reason (direct),C09-R2,screening-C09.csv
+doi:10.1145/1084805.1084812,A survey of data provenance in e-science,2005,full_text,include,supports reason (indirect),C09-R2,screening-C09.csv
+url:jimgray.azurewebsites.net/papers/thetransactionconcept.pdf,The Transaction Concept: Virtues and Limitations,1981,full_text,include,contrary evidence,C09-R2,screening-C09.csv
+doi:10.14778/2947618.2947619,Decibel: The Relational Dataset Branching System,2016,full_text,include,supports reason (direct),C09-R3,screening-C09.csv
+arxiv:1703.02475,OrpheusDB: Bolt-on Versioning for Relational Databases,2017,full_text,include,supports reason (direct),C09-R3,screening-C09.csv
+doi:10.1145/3359591.3359737,"Local-first software: you own your data, in spite of the cloud",2019,full_text,include,supports reason (indirect),C09-R3,screening-C09.csv
+doi:10.3233/DS-210053,Packaging research artefacts with RO-Crate,2022,full_text,include,supports reason (direct),C09-R4,screening-C09.csv
+doi:10.1145/2723872.2723882,An introduction to Docker for reproducible research,2015,full_text,include,supports reason (indirect),C09-R4,screening-C09.csv
+doi:10.3233/DS-210053,Packaging research artefacts with RO-Crate,2022,full_text,include,contrary evidence,C09-R4,screening-C09.csv
+arxiv:1409.0798,DataHub: Collaborative Data Science & Dataset Version Management at Scale,2014,full_text,exclude,vision paper; Decibel/OrpheusDB give concrete systems,C09-R3,screening-C09.csv
+url:reprozip,ReproZip (Chirigati et al. 2016),2016,title,exclude,full text not obtained,C09-R4,screening-C09.csv
+url:usenix.org/legacy/event/atc11/tech/final_files/GuoEngler.pdf,CDE: Using System Call Interposition to Automatically Create Portable Software Packages,2011,full_text,include,revision 2: measured portability of self-contained packages; indirect,C09-R4,screening-C09.csv
+doi:10.29173/iq969,"Reproducibility, preservation, and access to research with ReproZip and ReproServer",2020,full_text,exclude,revision 2: tool description without evaluation,C09-R4,screening-C09.csv
+doi:10.1145/2882903.2899401,ReproZip: Computational Reproducibility With Ease,2016,title,exclude,revision 2: ACM PDF blocked (403); not read,C09-R4,screening-C09.csv
+doi:10.14778/3115404.3115417,OrpheusDB: Bolt-on Versioning for Relational Databases (PVLDB 2017),2017,full_text,include,revision 2: published version of arxiv:1703.02475,C09-R3,screening-C09.csv
+doi:10.1145/3359591.3359737,Local-first software,2019,full_text,exclude,revision 2: moved from support to contrary per review,C09-R3,screening-C09.csv
+doi:10.1145/3359591.3359737,Local-first software,2019,full_text,include,Local processing avoids server access,C10-R1,screening-C10.csv
+doi:10.1109/TSE.2008.88,Engineering Privacy,2009,full_text,include,Network vs client-centric; identifiability,C10-R1,screening-C10.csv
+doi:10.1007/978-3-642-55415-5_38,Privacy Design Strategies,2014,full_text,include,SEPARATE and MINIMISE strategies,C10-R1;C10-R2,screening-C10.csv
+arxiv:2310.07298,Beyond Memorization: Violating Privacy via Inference with LLMs,2024,full_text,include,Free text leaks inferable attributes,C10-R2,screening-C10.csv
+doi:10.1145/3613904.3642385,"It's a Fair Game, or Is It?",2024,full_text,include,Unneeded PII in payloads; creative IP concerns,C10-R2;C10-R4,screening-C10.csv
+doi:10.1109/PROC.1975.9939,The protection of information in computer systems,1975,full_text,include,Fail-safe defaults/least privilege,C10-R3,screening-C10.csv
+doi:10.1145/3605764.3623985,Not what you've signed up for,2023,full_text,include,Exfiltration via URLs/search,C10-R3,screening-C10.csv
+arxiv:2503.18813,Defeating Prompt Injections by Design,2025,full_text,include,Data-flow policies block exfiltration,C10-R3,screening-C10.csv
+arxiv:2407.11438,Trust No Bot,2024,full_text,include,PII density of chatbot transcripts,C10-R4,screening-C10.csv
+arxiv:2012.07805,Extracting Training Data from Large Language Models,2021,full_text,include,Retained text extractable,C10-R4,screening-C10.csv
+title:Gurses-Troncoso-Diaz-2011-engineering-privacy-by-design,Engineering privacy by design (CPDP 2011),2011,title,exclude,Not retrieved in time; cited within Hoepman,C10-R2,screening-C10.csv
+arxiv:2012.07805,Extracting Training Data from Large Language Models,2021,full_text,exclude,"revision 2: provider training data, not local transcripts",C10-R4,screening-C10.csv
+doi:10.1145/3613904.3642385,"It's a Fair Game, or Is It? (Sec 3.2.1)",2024,full_text,include,revision 2: content analysis of transcripts supports narrowed reason,C10-R4,screening-C10.csv
+arxiv:2211.09110,Holistic Evaluation of Language Models,2023,full_text,include,standardized conditions; runtime confounds,C11-R1;C11-R3 (contrary),screening-C11.csv
+arxiv:2405.14782,Lessons from the Trenches on Reproducible Evaluation of Language Models,2024,full_text,include,implementation details change rankings,C11-R1,screening-C11.csv
+arxiv:2407.01502,AI Agents That Matter,2025,full_text,include,non-standard evaluation; cost Pareto,C11-R1;C11-R3,screening-C11.csv
+arxiv:2310.11324,Quantifying Language Models' Sensitivity to Spurious Features in Prompt Design,2024,full_text,include,contrary: fixed format bias,C11-R1 (contrary),screening-C11.csv
+arxiv:2501.10868,JSONSchemaBench: A Rigorous Benchmark of Structured Outputs for Language Models,2025,full_text,include,provider feature coverage,C11-R2,screening-C11.csv
+arxiv:2604.02460,Single-Agent LLMs Outperform Multi-Agent Systems on Multi-Hop Reasoning Under Equal Thinking Token Budgets,2026,full_text,include,budget control not enforced; token accounting,C11-R2;C11-R3 (contrary),screening-C11.csv
+doi:10.1162/99608f92.5317da47,How Is ChatGPT's Behavior Changing Over Time?,2024,full_text,include,version drift; format vs correctness,C11-R2;C11-R4,screening-C11.csv
+arxiv:2305.05176,FrugalGPT: How to Use Large Language Models While Reducing Cost and Improving Performance,2024,full_text,include,heterogeneous pricing,C11-R3,screening-C11.csv
+arxiv:2404.14618,Hybrid LLM: Cost-Efficient and Quality-Aware Query Routing,2024,full_text,include,edge-cloud routing tradeoff,C11-R3,screening-C11.csv
+arxiv:2406.18665,RouteLLM: Learning to Route LLMs with Preference Data,2025,full_text,exclude,redundant with FrugalGPT and Hybrid LLM for R3,C11-R3,screening-C11.csv
+doi:10.18653/v1/2024.findings-acl.664,StableToolBench: Towards Stable Large-Scale Benchmarking on Tool Learning of Large Language Models,2024,full_text,include,API failures confound scores,C11-R4,screening-C11.csv
+doi:10.18653/v1/2024.emnlp-industry.91,Let Me Speak Freely? A Study On The Impact Of Format Restrictions On Large Language Model Performance,2024,full_text,include,parse errors vs reasoning,C11-R4;C11-R1 (contrary),screening-C11.csv
+arxiv:2408.04667,"Non-Determinism of ""Deterministic"" LLM Settings",2024,full_text,include,contrary: run-to-run variance,C11-R4 (contrary),screening-C11.csv
+arxiv:2509.00132,CoComposer: LLM Multi-agent Collaborative Music Composition,2025,full_text,include,closest work: cross-provider music system,closest_work,screening-C11.csv
+W7238670041,The Berkeley Function Calling Leaderboard (BFCL): From Tool Use to Agentic Evaluation of Large Language Models,2025,title,exclude,no open full text located in this session,C11-R2,screening-C11.csv
+arxiv:2607.13080,Inference Economics of Enterprise Coding Agents: A Case Study of Cloud vs. On-Premise LLMs,2026,title,exclude,not read; flagged as lead for local-vs-cloud cost,C11-R3,screening-C11.csv
+doi:10.1162/tacl_a_00681,State of What Art? A Call for Multi-Prompt LLM Evaluation,2024,full_text,include,contrary: single template brittle,C11-R1 (contrary),screening-C11.csv
+doi:10.52202/075280-1608,Language Model Tokenizers Introduce Unfairness Between Languages,2023,full_text,include,contrary: token counts tokenizer-dependent,C11-R3 (contrary),screening-C11.csv
+arxiv:2305.05176,FrugalGPT,2023,full_text,include,API cost heterogeneity; budget constraint,C12-R1,screening-C12.csv
+arxiv:2407.01502,AI Agents That Matter,2024,full_text,include,Agent cost variance,C12-R1,screening-C12.csv
+doi:10.18653/v1/2025.findings-acl.1274,Token-Budget-Aware LLM Reasoning,2025,full_text,include,Models exceed stated token budgets,C12-R1,screening-C12.csv
+arxiv:2401.00588,Fairness in Serving Large Language Models,2024,full_text,include,Per-client isolation; RPM limits contrary,C12-R2,screening-C12.csv
+openalex:W2111087562,Lottery scheduling,1994,full_text,include,Currency load insulation,C12-R2,screening-C12.csv
+doi:10.1145/2080.357392,Implementing remote procedure calls,1984,full_text,include,Once-or-not-at-all on exception; duplicate suppression,C12-R3,screening-C12.csv
+doi:10.1145/568522.568525,A survey of rollback-recovery protocols,2002,full_text,include,Output commit problem,C12-R3,screening-C12.csv
+doi:10.1145/2429069.2429100,Fault tolerance via idempotence,2013,full_text,include,Retries duplicate non-idempotent work; contrary remedy,C12-R3,screening-C12.csv
+doi:10.1609/aimag.v17i3.1232,Using anytime algorithms in intelligent systems,1996,full_text,include,Measurable/recognizable quality on interruption,C12-R4,screening-C12.csv
+aaai:AAAI88-009,An Analysis of Time-Dependent Planning,1988,full_text,include,Anytime definition,C12-R4,screening-C12.csv
+doi:10.52202/085713-4082,Why Do Multi-Agent LLM Systems Fail?,2025,full_text,include,Termination failure modes,C12-R4,screening-C12.csv
+arxiv:2406.18665,RouteLLM,2024,title,exclude,"Cost routing, does not address reservation or caps",C12-R1,screening-C12.csv
+title:Demers-Keshav-Shenker-1989-fair-queueing,Analysis and simulation of a fair queueing algorithm,1989,title,exclude,Full text not retrieved; Sheng et al. cover fair queueing for LLMs,C12-R2,screening-C12.csv
+arxiv:2401.00588,Fairness in Serving Large Language Models (OSDI 2024),2024,full_text,include,revision 2: published venue recorded,C12-R2,screening-C12.csv
+doi:10.1145/3769106,Survey on the Evaluation of Generative Models in Music,2025,full_text,include,Metrics are facets; Goodhart; validity,C13-R1,screening-C13.csv
+doi:10.1007/s00521-018-3849-7,On the evaluation of generative models in music,2020,full_text,include,Formative metrics; genre differences,C13-R1;C13-R2,screening-C13.csv
+arxiv:2008.01951,MusPy,2020,full_text,include,Dataset distribution differences,C13-R2,screening-C13.csv
+doi:10.1145/3394171.3413671,Pop Music Transformer,2020,full_text,include,Encoding changes rhythm metrics (indirect),C13-R2,screening-C13.csv
+arxiv:2310.08497,Impact of time and note duration tokenizations on deep learning symbolic music modeling,2023,full_text,exclude,"Shows tokenization affects model performance, not metric distributions; weaker than Pop Music Transformer",C13-R2,screening-C13.csv
+arxiv:2210.10760,Scaling Laws for Reward Model Overoptimization,2023,full_text,include,Proxy overoptimization,C13-R3,screening-C13.csv
+doi:10.52202/068431-0687,Defining and Characterizing Reward Hacking,2022,full_text,include,Narrow proxies hackable,C13-R3,screening-C13.csv
+arxiv:1611.02796,Sequence Tutor,2017,full_text,include,Rule-only RL departs from data distribution; contrary listener result,C13-R3;C14-R1,screening-C13.csv
+arxiv:2108.13264,Deep RL at the Edge of the Statistical Precipice,2021,full_text,include,Point estimates mislead,C13-R4,screening-C13.csv
+doi:10.1136/bmj.b2393,Multiple imputation for missing data: potential and pitfalls,2009,full_text,include,Complete-case bias; MAR untestable,C13-R4;C14-R4,screening-C13.csv
+title:Sturm-2014-MIR-horse,A simple method to determine if a MIR system is a horse,2014,title,exclude,No lawful full text located in time,C13-R1,screening-C13.csv
+arxiv:2008.01307,The Jazz Transformer on the Front Line,2020,full_text,include,contrary: metrics consistent with listening test,C13-R1 (contrary),screening-C13.csv
+doi:10.1145/3394171.3413671,Pop Music Transformer,2020,full_text,exclude,revision 2: encoding effect mediated by trained models; why test fails,C13-R2,screening-C13.csv
+doi:10.52202/068431-0687,Defining and Characterizing Reward Hacking,2022,full_text,exclude,revision 2: finite policy sets result contrary to transfer; moved to contrary,C13-R3,screening-C13.csv
+doi:10.21437/Interspeech.2019-2219,Frechet Audio Distance,2019,title,exclude,"audio, not read; lead only",C13-R1,screening-C13.csv
+doi:10.5281/zenodo.849964,Melody Harmonization in Evolutionary Music Using Multiobjective GAs,2011,full_text,include,Conflicting simplicity/dissonance; Pareto set,C14-R1;C14-R2,screening-C14.csv
+arxiv:2407.01502,AI Agents That Matter,2024,full_text,include,Accuracy-cost Pareto frontier,C14-R1;C14-R2,screening-C14.csv
+arxiv:2405.01480,Common pitfalls ... multiobjective optimization in ML,2024,full_text,include,Weighted sum misses non-convex front; contrary on non-conflict and scaling,C14-R2,screening-C14.csv
+arxiv:1504.04909,Illuminating search spaces by mapping elites,2015,full_text,include,One elite per cell,C14-R3,screening-C14.csv
+doi:10.3389/frobt.2016.00040,Quality Diversity,2016,full_text,include,Diversity maintenance; BC caveat,C14-R3,screening-C14.csv
+doi:10.1007/s11081-023-09839-3,A taxonomy of constraints in black-box simulation-based optimization,2023,full_text,include,Failed evaluations / hidden constraints,C14-R4,screening-C14.csv
+doi:10.1007/BF01197559,A closer look at drawbacks of minimizing weighted sums of objectives,1997,abstract,exclude,No lawful full text; search snippet only,C14-R2,screening-C14.csv
+doi:10.1109/4235.996017,A fast and elitist multiobjective genetic algorithm: NSGA-II,2002,title,exclude,No clearly lawful full-text copy,C14-R2;C14-R3,screening-C14.csv
+doi:10.1098/rspa.2005.1608,Optimization with missing data,2006,abstract,exclude,Repository PDF did not download,C14-R4,screening-C14.csv
+doi:10.1109/tevc.2015.2420112,A New Dominance Relation-Based EA for Many-Objective Optimization,2015,title,exclude,Not about missing values,C14-R4,screening-C14.csv
+doi:10.1016/j.cor.2022.105857,What if we increase the number of objectives? Theoretical and empirical implications for many-objective combinatorial optimization,2022,full_text,include,contrary/caveat: many-objective dominance degradation (arXiv v1 read),C14-R2 (contrary),screening-C14.csv
+doi:10.1145/2792984,Many-Objective Evolutionary Algorithms: A Survey,2015,title,exclude,OA PDF blocked (HTML returned); not read,C14-R2,screening-C14.csv
+doi:10.1109/CEC.2008.4631121,Evolutionary many-objective optimization: A short review,2008,title,exclude,no lawful full text found,C14-R2,screening-C14.csv
+doi:10.1109/TEVC.2007.910138,On the Evolutionary Optimization of Many Conflicting Objectives,2007,title,exclude,no lawful full text found,C14-R2,screening-C14.csv
+arxiv:2407.01502,AI Agents That Matter (as conflict evidence),2024,full_text,exclude,revision 2: reviewer weak; moved to contrary,C14-R1,screening-C14.csv
+doi:10.1080/09298215.2021.1873392,Automatic melody harmonization with triad chords: A comparative study,2021,full_text,include,defines melody-chord metrics; Table 1,C15-R1,screening-C15.csv
+doi:10.1609/aaai.v32i1.11312,MuseGAN,2018,full_text,include,inter-track tonal distance; shuffle control,C15-R1,screening-C15.csv
+arxiv:2010.07518,"Automatic Analysis and Influence of Hierarchical Structure on Melody, Rhythm and Harmony in Popular Music",2020,full_text,include,chord/position-conditioned melody statistics; repetition coverage,C15-R1;C15-R3,screening-C15.csv
+doi:10.1109/tmm.2022.3161851,Theme Transformer,2023,full_text,include,theme conditioning improves measured consistency,C15-R2,screening-C15.csv
+arxiv:2208.14345,MeloForm,2022,full_text,include,motif development; form/pitch-span control accuracy,C15-R2;C15-R3;C15-R4,screening-C15.csv
+ismir:2013-161,SIARCT-CFP,2013,full_text,include,detects inexact/transformed recurrences,C15-R2,screening-C15.csv
+arxiv:2008.01307,The Jazz Transformer on the Front Line,2020,full_text,include,structureness indicator; missing long-term repetition,C15-R3,screening-C15.csv
+arxiv:1612.01010,DeepBach,2017,full_text,include,per-voice range constraints,C15-R4,screening-C15.csv
+arxiv:2011.03028,From Note-Level to Chord-Level Neural Network Models for Voice Separation,2020,full_text,include,crossing definition; rare in corpus,C15-R4,screening-C15.csv
+arxiv:1703.10847,MidiNet,2017,full_text,exclude,chord conditioning evaluated only by small user study; no pitch-relation metric,C15-R1,screening-C15.csv
+arxiv:2109.00663,Controllable deep melody generation via hierarchical music structure representation,2021,full_text,exclude,structure results mainly subjective; superseded by Dai 2020 for corpus measures,C15-R3,screening-C15.csv
+arxiv:1809.04281,Music Transformer,2018,abstract,exclude,not needed; relative attention claims not tied to explicit plans,C15-R3,screening-C15.csv
+arxiv:2006.13329,Bach or Mock? A Grading Function for Chorales,2020,full_text,exclude,no voice crossing/range criterion found,C15-R4,screening-C15.csv
+doi:10.1525/mp.2001.19.1.1,Tone and Voice: A Derivation of the Rules of Voice-Leading from Perceptual Principles,2001,title,exclude,no lawful full text accessible (paywalled),C15-R4,screening-C15.csv
+temperley2007-popular-music,The melodic-harmonic divorce in rock,2007,title,exclude,not accessible in full text; possible contrary evidence for R1; identity not verified (no DOI resolved),C15-R1,screening-C15.csv
+doi:10.1109/access.2021.3065831,Chord Conditioned Melody Generation With Transformer Based Decoders,2021,full_text,include,chord tone ratio computed against given chords; separates models from human reference,C15-R1,screening-C15.csv
+arxiv:1907.05208,Explicitly Conditioned Melody Generation: A Case Study with Interdependent RNNs,2019,full_text,include,chord-conditioning ablation with significant effect on pitch features,C15-R1,screening-C15.csv
+doi:10.1609/aaai.v32i1.11312,MuseGAN,2018,full_text,exclude,revision 2: no explicit chord context; moved to contrary,C15-R1,screening-C15.csv
+arxiv:2011.03028,From Note-Level to Chord-Level Neural Network Models for Voice Separation,2020,full_text,exclude,revision 2: single qualitative sentence; unrefereed,C15-R4,screening-C15.csv
+arxiv:2208.14345,MeloForm,2022,full_text,exclude,revision 2 (for R4 only): AVGPITCH/SPAN token accuracy is not per-part range or collision,C15-R4,screening-C15.csv
+doi:10.1525/mp.2021.38.5.473,Instrument Timbre Enhances Perceptual Segregation in Orchestral Music,2021,full_text,include,score-based pitch separation and crossing predict rated segregation,C15-R4,screening-C15.csv
+doi:10.30535/mto.28.3.6,A Taxonomy of Orchestral Grouping Effects Derived from Principles of Auditory Perception,2022,full_text,include,perceptual rationale for registral separation of same-timbre parts,C15-R4,screening-C15.csv
+doi:10.18061/1811/29394,On the Role of Embellishment Tones in the Perceptual Segregation of Concurrent Musical Parts,2007,title,exclude,repository link returned HTML; not read,C15-R4,screening-C15.csv
+doi:10.1145/3394171.3413671,Pop Music Transformer,2020,full_text,include,metrical grid tokens improve beat regularity,C16-R1,screening-C16.csv
+doi:10.1007/s00521-018-3708-6,Conditional neural sequence learners for generating drums' rhythms,2019,full_text,include,metre and accompaniment conditioning,C16-R1;C16-R2,screening-C16.csv
+bridges:2005-73,Mathematical Measures of Syncopation,2005,full_text,include,meter-relative syncopation measures,C16-R1,screening-C16.csv
+doi:10.1371/journal.pone.0074692,Syncopation and the Score,2013,full_text,include,contrary: perception not predicted by summed scores,C16-R1 (contrary),screening-C16.csv
+doi:10.1609/aaai.v32i1.11312,MuseGAN,2018,full_text,include,shared inter-track context; drum pattern ratio,C16-R2,screening-C16.csv
+arxiv:1905.06118,Learning to Groove with Inverse Sequence Transformations,2019,full_text,include,velocity + microtiming representation and metrics,C16-R3,screening-C16.csv
+doi:10.3389/fdigh.2018.00025,Computational Models of Expressive Music Performance: A Comprehensive and Critical Review,2018,full_text,include,velocity/IOI as standard expressive parameters,C16-R3,screening-C16.csv
+doi:10.1007/s00521-018-3758-9,This time with feeling,2020,full_text,include,velocity/timing resolution choices,C16-R3,screening-C16.csv
+ismir:2004-151,Dance Music Classification: A Tempo-Based Approach,2004,full_text,include,style-specific tempo ranges,C16-R4,screening-C16.csv
+ismir:2004-165,Towards Characterisation of Music via Rhythmic Patterns,2004,full_text,include,genre-specific rhythm patterns,C16-R4,screening-C16.csv
+doi:10.1007/s00521-018-3849-7,On the evaluation of generative models in music,2020,full_text,include,genre differences in symbolic rhythm/density features,C16-R4,screening-C16.csv
+doi:10.3389/fpsyg.2014.01036,Syncopation creates the sensation of groove in synthesized music examples,2014,full_text,include,contrary/context: non-monotonic syncopation-groove relation,C16-R4 (contrary),screening-C16.csv
+arxiv:2202.04464,Conditional Drums Generation using Compound Word Representations,2022,full_text,exclude,authors state objective metrics do not allow strong conclusions,C16-R2,screening-C16.csv
+witek2014,"Syncopation, body-movement and pleasure in groove music",2014,title,exclude,listener-rating study; DOI not resolved; not needed,C16-R2,screening-C16.csv
+bridges:2005-73,Mathematical Measures of Syncopation,2005,full_text,exclude,revision 2: measurement not constraint,C16-R1,screening-C16.csv
+doi:10.1609/aaai.v32i1.11312,MuseGAN,2018,full_text,exclude,"revision 2: harmonic-only, contrary drum data; moved to contrary",C16-R2,screening-C16.csv
+doi:10.1007/s00521-018-3708-6,Conditional neural sequence learners for generating drums' rhythms,2019,full_text,exclude,revision 2 (for R2 only): metre-only conditioning as good or better; moved to contrary,C16-R2,screening-C16.csv
+doi:10.1145/3394171.3413721,PopMAG: Pop Music Accompaniment Generation,2020,full_text,include,"chord accuracy as cross-part agreement, varies with multi-track context",C16-R2,screening-C16.csv
+arxiv:2210.06007,JukeDrummer,2022,full_text,include,beat conditioning on input raises drum beat alignment F1,C16-R2,screening-C16.csv
+arxiv:2603.01101,SyncTrack: Rhythmic Stability and Synchronization in Multi-Track Music Generation,2026,full_text,include,cross-track beat synchronisation metric; shared-context model closer to real,C16-R2,screening-C16.csv
+arxiv:2002.03082,RL-Duet,2020,full_text,exclude,metrics are single-part statistics; no cross-part measure,C16-R2,screening-C16.csv
+arxiv:2305.10841,GETMusic,2023,abstract,exclude,not needed; chord-accuracy evidence already from PopMAG,C16-R2,screening-C16.csv
+arxiv:2209.00291,Generating Coherent Drum Accompaniment With Fills And Improvisations,2022,full_text,exclude,no comparison with/without accompaniment conditioning,C16-R2,screening-C16.csv
+doi:10.5281/zenodo.4245389,The Jazz Transformer on the Front Line: Exploring the Shortcomings of AI-composed Music through Quantitative Measures,2020,full_text,include,finding verified in full text,C17-R1,screening-C17.csv
+arxiv:1809.04281,Music Transformer: Generating Music with Long-Term Structure,2019,full_text,include,finding verified in full text,C17-R1,screening-C17.csv
+doi:10.1109/tmm.2022.3161851,Theme Transformer: Symbolic Music Generation With Theme-Conditioned Transformer,2023,full_text,include,finding verified in full text,C17-R1,screening-C17.csv
+arxiv:2010.07518,"Automatic Analysis and Influence of Hierarchical Structure on Melody, Rhythm and Harmony in Popular Music",2020,full_text,include,finding verified in full text,C17-R2; C17-R3,screening-C17.csv
+doi:10.5281/zenodo.1415037,Corpus Analysis Tools for Computational Hook Discovery,2015,full_text,include,finding verified in full text,C17-R2,screening-C17.csv
+ismir:2013-000101,Hooked: A Game for Discovering What Makes Music Catchy,2013,full_text,include,finding verified in full text,C17-R2,screening-C17.csv
+arxiv:2108.05064,Variable-Length Music Score Infilling via XLNet and Musically Specialized Positional Encoding,2021,full_text,include,finding verified in full text,C17-R3,screening-C17.csv
+arxiv:2008.01291,Music SketchNet: Controllable Music Generation via Factorized Representations of Pitch and Rhythm,2020,full_text,include,finding verified in full text,C17-R3,screening-C17.csv
+doi:10.1109/taffc.2017.2737984,MorpheuS: Generating Structured Music with Constrained Patterns and Tension,2019,full_text,include,finding verified in full text,C17-R4,screening-C17.csv
+arxiv:2010.06230,A variational autoencoder for music generation controlled by tonal tension,2020,full_text,include,finding verified in full text,C17-R4,screening-C17.csv
+arxiv:2007.15474,Music FaderNets: Controllable Music Generation Based On High-Level Features via Low-Level Feature Modelling,2020,full_text,include,contrary evidence verified,C17-R4,screening-C17.csv
+arxiv:2306.00110,MuseCoco: Generating Symbolic Music from Text,2023,full_text,include,contrary evidence verified (Table 13),C17-R4,screening-C17.csv
+doi:10.1007/s10994-023-06309-w,Deep learning's shallow gains: a comparative evaluation of algorithms for automatic music generation,2023,full_text,include,contrary evidence verified,C17-R1,screening-C17.csv
+arxiv:2306.08620,Anticipatory Music Transformer,2024,full_text,exclude,used for C01-R4 instead,C17-R3,screening-C17.csv
+book:margulis-2014-on-repeat,On Repeat: How Music Plays the Mind (Margulis),2014,title,exclude,book not read; listed in earlier register only,C17-R2,screening-C17.csv
+arxiv:2209.00182,What is missing in deep music generation? A study of repetition and structure in popular music,2022,full_text,include,revision 2: no salient long-term repetition in sequence-model output,C17-R1,screening-C17.csv
+arxiv:2210.10349,Museformer: Transformer with Fine- and Coarse-Grained Attention for Music Generation,2022,full_text,include,revision 2: contrary (learned long-term structure),C17-R1,screening-C17.csv
+arxiv:1809.04281,Music Transformer: Generating Music with Long-Term Structure,2019,full_text,include,"revision 2: moved to contrary (single example, learned remedy)",C17-R1,screening-C17.csv
+ismir:2013-000101,Hooked: A Game for Discovering What Makes Music Catchy,2013,full_text,exclude,revision 2: dropped per review (no repetition),C17-R2,screening-C17.csv
+arxiv:2008.01291,Music SketchNet,2020,full_text,exclude,"revision 2: dropped per review (copyability, not seam difficulty)",C17-R3,screening-C17.csv
+ismir:2013-210,Empirical Analysis of Track Selection and Ordering in Electronic Dance Music,2013,full_text,include,albums have smallest timbral transitions; key not significant,C18-R1;C18-R3 (contrary),screening-C18.csv
+ismir:2007-341,A Closer Look on Artist Filters for Musical Genre Classification,2007,full_text,include,same-artist nearest neighbours 48.84%,C18-R1,screening-C18.csv
+ismir:2005-053,Improvements of Audio-Based Music Similarity and Genre Classification,2005,full_text,exclude,album/artist effect only speculated,C18-R1,screening-C18.csv
+doi:10.1007/978-3-031-34732-0_24,Understanding and Compressing Music with Maximal Transformable Patterns,2023,full_text,include,transformation-aware patterns link tune-family members,C18-R2,screening-C18.csv
+doi:10.5334/tismir.116,Towards Leitmotif Activity Detection in Opera Recordings,2021,full_text,include,cross-work motif recurrence; detector fragility,C18-R2,screening-C18.csv
+doi:10.1080/09298215.2017.1316292,Finding Occurrences of Melodic Segments in Folk Songs Employing Symbolic Similarity Measures,2017,abstract,exclude,OA PDF not retrievable by script; not read,C18-R2,screening-C18.csv
+doi:10.1080/09298215.2024.2423610,The algorithmic nature of song-sequencing,2023,full_text,include,order regularities vs shuffles,C18-R3,screening-C18.csv
+ismir:2017-bittner,Automatic Playlist Sequencing and Transitions,2017,full_text,include,sequence objective; fewer abrupt pairs,C18-R3,screening-C18.csv
+doi:10.1371/journal.pone.0316963,An album is a story: Feature arcs in sequences of tracks,2025,full_text,include,position arcs; pairwise contrast random,C18-R3,screening-C18.csv
+arxiv:2411.07772,Automatic Album Sequencing,2024,full_text,exclude,late-breaking demo without quantitative results,C18-R3,screening-C18.csv
+doi:10.1007/s00521-018-3849-7,On the evaluation of generative models in music,2020,full_text,include,intra-set distance as diversity,C18-R4,screening-C18.csv
+doi:10.1007/s42979-022-01220-y,Measuring When a Music Generation Algorithm Copies Too Much,2022,full_text,include,corpus self-originality baseline,C18-R4,screening-C18.csv
+arxiv:2509.13658,SSIMuse,2025,full_text,include,bar-level replication detection,C18-R4,screening-C18.csv
+ismir:2015-janssen,A Comparison of Symbolic Similarity Measures for Finding Occurrences of Melodic Segments,2015,full_text,include,annotated cross-melody segment occurrences detected with measured error,C18-R2,screening-C18.csv
+doi:10.1080/09298215.2016.1208666,Evaluating the Role of Repeated Patterns in Folk Song Classification and Compression,2016,title,exclude,publisher PDF blocked; not read,C18-R2,screening-C18.csv
+doi:10.1177/1029864912448329,Melodic similarity among folk songs: An annotation study,2012,title,exclude,repository PDF behind bot challenge; not read,C18-R2,screening-C18.csv
+doi:10.1007/s00521-018-3849-7,On the evaluation of generative models in music,2020,full_text,exclude,revision 2 (for R4 only): diversity not duplication,C18-R4,screening-C18.csv
+doi:10.1007/s10723-006-9055-3,The Requirements of Using Provenance in e-Science Experiments,2007,full_text,include,trace results to intermediate data/config,C19-R1,screening-C19.csv
+doi:10.1002/cpe.3035,Provenance and data differencing for workflow reproducibility analysis,2016,full_text,include,divergence localisation from provenance,C19-R1,screening-C19.csv
+doi:10.1145/1084805.1084812,A survey of data provenance in e-science,2005,title,exclude,no lawful full text found,C19-R1,screening-C19.csv
+arxiv:2401.14542,Exploring Musical Roots,2024,full_text,exclude,audio influence attribution; preprint; not needed,C19-R1,screening-C19.csv
+doi:10.1007/s42979-022-01220-y,Measuring When a Music Generation Algorithm Copies Too Much,2022,full_text,include,originality report flags copying,C19-R2,screening-C19.csv
+doi:10.1007/s10618-022-00835-2,An adaptive meta-heuristic for music plagiarism detection,2022,full_text,include,held-out case accuracy with errors,C19-R2,screening-C19.csv
+doi:10.1162/comj_a_00359,Symbolic Melodic Similarity: State of the Art and Future Challenges,2016,full_text,include,no ground truth; plagiarism use,C19-R2,screening-C19.csv
+arxiv:2509.13658,SSIMuse,2025,full_text,exclude,used for C18-R4 and closest work; preprint,C19-R2,screening-C19.csv
+doi:10.1177/102986490901300111,Court decisions on music plagiarism and the predictive value of similarity algorithms,2009,abstract,exclude,only slides openly available; paper not read,C19-R2,screening-C19.csv
+arxiv:2407.14364,Towards Assessing Data Replication in Music Generation with Music Similarity Metrics on Raw Audio,2024,abstract,exclude,audio domain; not needed,C19-R2,screening-C19.csv
+doi:10.1038/s42256-024-00878-8,A large-scale audit of dataset licensing and attribution in AI,2024,full_text,include,license metadata audit,C19-R3,screening-C19.csv
+doi:10.1145/3458723,Datasheets for datasets,2021,full_text,include,license/collection documentation,C19-R3,screening-C19.csv
+doi:10.1145/3600211.3604686,The Ethical Implications of Generative Audio Models,2023,full_text,include,copyright discussion gap,C19-R3,screening-C19.csv
+doi:10.1007/s11023-007-9066-2,Some Empirical Criteria for Attributing Creativity to a Computer Program,2007,full_text,include,novelty vs quality as separate criteria,C19-R4,screening-C19.csv
+arxiv:2405.00492,Is Temperature the Creativity Parameter of Large Language Models?,2024,full_text,include,novelty-coherence dissociation,C19-R4,screening-C19.csv
+aaai:SS-08-03-003,Creativity versus the Perception of Creativity in Computational Systems,2008,full_text,include,merit judgement depends on process (indirect),C19-R4,screening-C19.csv
+doi:10.1007/s12559-012-9156-1,A Standardised Procedure for Evaluating Creative Systems (SPECS),2012,title,exclude,full text not retrievable lawfully by script,C19-R4,screening-C19.csv
+doi:10.1007/s10994-023-06309-w,Deep learning's shallow gains,2023,full_text,exclude,listening comparison; no originality-vs-merit result,C19-R4,screening-C19.csv
+doi:10.1145/3600211.3604686,The Ethical Implications of Generative Audio Models,2023,full_text,exclude,"revision 2: fails why test (ethics discussion rates, not licensing metadata)",C19-R3,screening-C19.csv
+aaai:SS-08-03-003,Creativity versus the Perception of Creativity in Computational Systems,2008,full_text,exclude,"revision 2: concerns perceived process creativity, not novelty vs merit",C19-R4,screening-C19.csv
+doi:10.1038/s41597-022-01143-6,A large-scale study on research code quality and execution,2022,full_text,include,supports reason (direct),C20-R1,screening-C20.csv
+doi:10.1609/aaai.v32i1.11503,State of the Art: Reproducibility in Artificial Intelligence,2018,full_text,include,supports reason (direct),C20-R1,screening-C20.csv
+doi:10.1145/2723872.2723882,An introduction to Docker for reproducible research,2015,full_text,include,supports reason (indirect),C20-R1,screening-C20.csv
+arxiv:2103.03098,Accounting for Variance in Machine Learning Benchmarks,2021,full_text,include,contrary evidence,C20-R1,screening-C20.csv
+url:colinraffel.com/publications/ismir2014mir_eval.pdf,mir_eval: A Transparent Implementation of Common MIR Metrics,2014,full_text,include,supports reason (direct),C20-R2,screening-C20.csv
+doi:10.1007/978-3-030-58595-2_41,A Metric Learning Reality Check,2020,full_text,include,supports reason (direct),C20-R2,screening-C20.csv
+arxiv:2008.01951,MusPy: A Toolkit for Symbolic Music Generation,2020,full_text,include,supports reason (indirect),C20-R2,screening-C20.csv
+url:colinraffel.com/publications/ismir2014mir_eval.pdf,mir_eval: A Transparent Implementation of Common MIR Metrics,2014,full_text,include,contrary evidence,C20-R2,screening-C20.csv
+doi:10.1145/3298689.3347058,Are we really making much progress? A worrying analysis of recent neural recommendation approaches,2019,full_text,include,supports reason (direct),C20-R3,screening-C20.csv
+arxiv:1707.05589,On the State of the Art of Evaluation in Neural Language Models,2017,full_text,include,supports reason (direct),C20-R3,screening-C20.csv
+doi:10.1007/978-3-030-58595-2_41,A Metric Learning Reality Check,2020,full_text,include,supports reason (direct),C20-R3,screening-C20.csv
+url:jmlr.org/papers/v22/20-303.html,Improving Reproducibility in Machine Learning Research (A Report from the NeurIPS 2019 Reproducibility Program),2021,full_text,include,supports reason (direct),C20-R4,screening-C20.csv
+doi:10.1145/1084805.1084812,A survey of data provenance in e-science,2005,full_text,include,supports reason (indirect),C20-R4,screening-C20.csv
+doi:10.1145/3351095.3372873,Closing the AI accountability gap: defining an end-to-end framework for internal algorithmic auditing,2020,full_text,include,supports reason (indirect),C20-R4,screening-C20.csv
+url:jmlr.org/papers/v22/20-303.html,Improving Reproducibility in Machine Learning Research (A Report from the NeurIPS 2019 Reproducibility Program),2021,full_text,include,contrary evidence,C20-R4,screening-C20.csv
+url:cs.arizona.edu/TR13-03,Measuring Reproducibility in Computer Systems Research (TR 13-03),2013,full_text,exclude,"technical report, not peer reviewed; CACM 2016 version 403",C20-R1,screening-C20.csv
+arxiv:1807.03341,Troubling Trends in Machine Learning Scholarship,2018,title,exclude,position/opinion piece,C20-R3,screening-C20.csv
+doi:10.1007/s10664-021-09961-9,Understanding and improving the quality and reproducibility of Jupyter notebooks,2021,title,exclude,PDF not retrieved,C20-R1,screening-C20.csv
+arxiv:2103.03098,Accounting for Variance in Machine Learning Benchmarks,2021,full_text,include,contrary for C20-R1,C20-R1,screening-C20.csv
+doi:10.1007/s10664-021-09961-9,Understanding and improving the quality and reproducibility of Jupyter notebooks,2021,full_text,include,revision 2: dependency failures measured in re-execution,C20-R1,screening-C20.csv
+doi:10.1093/gigascience/giad113,Computational reproducibility of Jupyter notebooks from biomedical publications,2024,full_text,include,revision 2: missing dependencies leading failure cause,C20-R1,screening-C20.csv
+doi:10.1109/icse43902.2021.00144,Restoring Execution Environments of Jupyter Notebooks,2021,abstract,exclude,revision 2: tool for restoring environments; two empirical studies suffice; arXiv PDF cached but not used,C20-R1,screening-C20.csv
+arxiv:2408.04667,"Non-Determinism of ""Deterministic"" LLM Settings",2024,full_text,include,revision 2: contrary/counterargument (LLM outputs not repeatable),C20-R1,screening-C20.csv
+doi:10.1145/2812803,Repeatability in computer systems research,2016,title,exclude,revision 2: CACM full text 403; not read,C20-R1,screening-C20.csv

@@ -3,7 +3,7 @@
  "scope": "computational-only; no participant research",
  "baseline": "6e97dd06f563ef370748d0d44026196355d76552",
  "current": "RP-005..RP-024",
- "next_action": "Finish reviews (C01-C03/C17, C15/C16/C18/C19), revision workers for the other 12 claims, re-review revised links, integrate (tools/integrate.py), then RP-025 novelty audit and RP-026 adversarial review; add X4 results",
+ "next_action": "RP-026 adversarial review of all 20 claims and the manuscript; replace [CITE] placeholders from claim-evidence-matrix.csv; re-take component counts from the pinned build; RP-035/036 citation and final audit; RP-037 handoff.",
  "features": [
   {
    "id": "RP-001",
@@ -53,180 +53,200 @@
    "id": "RP-005",
    "title": "C01 literature",
    "acceptance": "Search, screen, read, independently review, and link 2\u00e2\u20ac\u201c3 distinct scholarly works for each reason in C01 (Plan-and-compile architecture); seek contrary findings and revise claim.",
-   "status": "in_review",
+   "status": "done",
    "evidence": [
-    "docs/lab/paper/lit/"
+    "docs/lab/paper/lit/",
+    "lit/ + validation-report.md (2026-12-03 integration: 201 counted links, 79 of 80 reasons >=2, C04-R4 blocked)"
    ]
   },
   {
    "id": "RP-006",
    "title": "C02 literature",
    "acceptance": "Search, screen, read, independently review, and link 2\u00e2\u20ac\u201c3 distinct scholarly works for each reason in C02 (Hierarchical representation); seek contrary findings and revise claim.",
-   "status": "in_review",
+   "status": "done",
    "evidence": [
-    "docs/lab/paper/lit/"
+    "docs/lab/paper/lit/",
+    "lit/ + validation-report.md (2026-12-03 integration: 201 counted links, 79 of 80 reasons >=2, C04-R4 blocked)"
    ]
   },
   {
    "id": "RP-007",
    "title": "C03 literature",
    "acceptance": "Search, screen, read, independently review, and link 2\u00e2\u20ac\u201c3 distinct scholarly works for each reason in C03 (Procedural engines); seek contrary findings and revise claim.",
-   "status": "in_review",
+   "status": "done",
    "evidence": [
-    "docs/lab/paper/lit/"
+    "docs/lab/paper/lit/",
+    "lit/ + validation-report.md (2026-12-03 integration: 201 counted links, 79 of 80 reasons >=2, C04-R4 blocked)"
    ]
   },
   {
    "id": "RP-008",
    "title": "C04 literature",
    "acceptance": "Search, screen, read, independently review, and link 2\u00e2\u20ac\u201c3 distinct scholarly works for each reason in C04 (Role specialization); seek contrary findings and revise claim.",
-   "status": "in_review",
+   "status": "done",
    "evidence": [
-    "docs/lab/paper/lit/"
+    "docs/lab/paper/lit/",
+    "lit/ + validation-report.md (2026-12-03 integration: 201 counted links, 79 of 80 reasons >=2, C04-R4 blocked)"
    ]
   },
   {
    "id": "RP-009",
    "title": "C05 literature",
    "acceptance": "Search, screen, read, independently review, and link 2\u00e2\u20ac\u201c3 distinct scholarly works for each reason in C05 (Tool grounding); seek contrary findings and revise claim.",
-   "status": "in_review",
+   "status": "done",
    "evidence": [
-    "docs/lab/paper/lit/"
+    "docs/lab/paper/lit/",
+    "lit/ + validation-report.md (2026-12-03 integration: 201 counted links, 79 of 80 reasons >=2, C04-R4 blocked)"
    ]
   },
   {
    "id": "RP-010",
    "title": "C06 literature",
    "acceptance": "Search, screen, read, independently review, and link 2\u00e2\u20ac\u201c3 distinct scholarly works for each reason in C06 (Bounded revision); seek contrary findings and revise claim.",
-   "status": "in_review",
+   "status": "done",
    "evidence": [
-    "docs/lab/paper/lit/"
+    "docs/lab/paper/lit/",
+    "lit/ + validation-report.md (2026-12-03 integration: 201 counted links, 79 of 80 reasons >=2, C04-R4 blocked)"
    ]
   },
   {
    "id": "RP-011",
    "title": "C07 literature",
    "acceptance": "Search, screen, read, independently review, and link 2\u00e2\u20ac\u201c3 distinct scholarly works for each reason in C07 (Transactional edits); seek contrary findings and revise claim.",
-   "status": "in_review",
+   "status": "done",
    "evidence": [
-    "docs/lab/paper/lit/"
+    "docs/lab/paper/lit/",
+    "lit/ + validation-report.md (2026-12-03 integration: 201 counted links, 79 of 80 reasons >=2, C04-R4 blocked)"
    ]
   },
   {
    "id": "RP-012",
    "title": "C08 literature",
    "acceptance": "Search, screen, read, independently review, and link 2\u00e2\u20ac\u201c3 distinct scholarly works for each reason in C08 (Representation interoperability); seek contrary findings and revise claim.",
-   "status": "in_review",
+   "status": "done",
    "evidence": [
-    "docs/lab/paper/lit/"
+    "docs/lab/paper/lit/",
+    "lit/ + validation-report.md (2026-12-03 integration: 201 counted links, 79 of 80 reasons >=2, C04-R4 blocked)"
    ]
   },
   {
    "id": "RP-013",
    "title": "C09 literature",
    "acceptance": "Search, screen, read, independently review, and link 2\u00e2\u20ac\u201c3 distinct scholarly works for each reason in C09 (Persistence); seek contrary findings and revise claim.",
-   "status": "in_review",
+   "status": "done",
    "evidence": [
-    "docs/lab/paper/lit/"
+    "docs/lab/paper/lit/",
+    "lit/ + validation-report.md (2026-12-03 integration: 201 counted links, 79 of 80 reasons >=2, C04-R4 blocked)"
    ]
   },
   {
    "id": "RP-014",
    "title": "C10 literature",
    "acceptance": "Search, screen, read, independently review, and link 2\u00e2\u20ac\u201c3 distinct scholarly works for each reason in C10 (Local-first architecture); seek contrary findings and revise claim.",
-   "status": "in_review",
+   "status": "done",
    "evidence": [
-    "docs/lab/paper/lit/"
+    "docs/lab/paper/lit/",
+    "lit/ + validation-report.md (2026-12-03 integration: 201 counted links, 79 of 80 reasons >=2, C04-R4 blocked)"
    ]
   },
   {
    "id": "RP-015",
    "title": "C11 literature",
    "acceptance": "Search, screen, read, independently review, and link 2\u00e2\u20ac\u201c3 distinct scholarly works for each reason in C11 (Provider comparison); seek contrary findings and revise claim.",
-   "status": "in_review",
+   "status": "done",
    "evidence": [
-    "docs/lab/paper/lit/"
+    "docs/lab/paper/lit/",
+    "lit/ + validation-report.md (2026-12-03 integration: 201 counted links, 79 of 80 reasons >=2, C04-R4 blocked)"
    ]
   },
   {
    "id": "RP-016",
    "title": "C12 literature",
    "acceptance": "Search, screen, read, independently review, and link 2\u00e2\u20ac\u201c3 distinct scholarly works for each reason in C12 (Resource governance); seek contrary findings and revise claim.",
-   "status": "in_review",
+   "status": "done",
    "evidence": [
-    "docs/lab/paper/lit/"
+    "docs/lab/paper/lit/",
+    "lit/ + validation-report.md (2026-12-03 integration: 201 counted links, 79 of 80 reasons >=2, C04-R4 blocked)"
    ]
   },
   {
    "id": "RP-017",
    "title": "C13 literature",
    "acceptance": "Search, screen, read, independently review, and link 2\u00e2\u20ac\u201c3 distinct scholarly works for each reason in C13 (Metric validity); seek contrary findings and revise claim.",
-   "status": "in_review",
+   "status": "done",
    "evidence": [
-    "docs/lab/paper/lit/"
+    "docs/lab/paper/lit/",
+    "lit/ + validation-report.md (2026-12-03 integration: 201 counted links, 79 of 80 reasons >=2, C04-R4 blocked)"
    ]
   },
   {
    "id": "RP-018",
    "title": "C14 literature",
    "acceptance": "Search, screen, read, independently review, and link 2\u00e2\u20ac\u201c3 distinct scholarly works for each reason in C14 (Multiobjective optimization); seek contrary findings and revise claim.",
-   "status": "in_review",
+   "status": "done",
    "evidence": [
-    "docs/lab/paper/lit/"
+    "docs/lab/paper/lit/",
+    "lit/ + validation-report.md (2026-12-03 integration: 201 counted links, 79 of 80 reasons >=2, C04-R4 blocked)"
    ]
   },
   {
    "id": "RP-019",
    "title": "C15 literature",
    "acceptance": "Search, screen, read, independently review, and link 2\u00e2\u20ac\u201c3 distinct scholarly works for each reason in C15 (Harmony and motif); seek contrary findings and revise claim.",
-   "status": "in_review",
+   "status": "done",
    "evidence": [
-    "docs/lab/paper/lit/"
+    "docs/lab/paper/lit/",
+    "lit/ + validation-report.md (2026-12-03 integration: 201 counted links, 79 of 80 reasons >=2, C04-R4 blocked)"
    ]
   },
   {
    "id": "RP-020",
    "title": "C16 literature",
    "acceptance": "Search, screen, read, independently review, and link 2\u00e2\u20ac\u201c3 distinct scholarly works for each reason in C16 (Rhythm and expression); seek contrary findings and revise claim.",
-   "status": "in_review",
+   "status": "done",
    "evidence": [
-    "docs/lab/paper/lit/"
+    "docs/lab/paper/lit/",
+    "lit/ + validation-report.md (2026-12-03 integration: 201 counted links, 79 of 80 reasons >=2, C04-R4 blocked)"
    ]
   },
   {
    "id": "RP-021",
    "title": "C17 literature",
    "acceptance": "Search, screen, read, independently review, and link 2\u00e2\u20ac\u201c3 distinct scholarly works for each reason in C17 (Full-song structure); seek contrary findings and revise claim.",
-   "status": "in_review",
+   "status": "done",
    "evidence": [
-    "docs/lab/paper/lit/"
+    "docs/lab/paper/lit/",
+    "lit/ + validation-report.md (2026-12-03 integration: 201 counted links, 79 of 80 reasons >=2, C04-R4 blocked)"
    ]
   },
   {
    "id": "RP-022",
    "title": "C18 literature",
    "acceptance": "Search, screen, read, independently review, and link 2\u00e2\u20ac\u201c3 distinct scholarly works for each reason in C18 (Album structure); seek contrary findings and revise claim.",
-   "status": "in_review",
+   "status": "done",
    "evidence": [
-    "docs/lab/paper/lit/"
+    "docs/lab/paper/lit/",
+    "lit/ + validation-report.md (2026-12-03 integration: 201 counted links, 79 of 80 reasons >=2, C04-R4 blocked)"
    ]
   },
   {
    "id": "RP-023",
    "title": "C19 literature",
    "acceptance": "Search, screen, read, independently review, and link 2\u00e2\u20ac\u201c3 distinct scholarly works for each reason in C19 (Originality risk); seek contrary findings and revise claim.",
-   "status": "in_review",
+   "status": "done",
    "evidence": [
-    "docs/lab/paper/lit/"
+    "docs/lab/paper/lit/",
+    "lit/ + validation-report.md (2026-12-03 integration: 201 counted links, 79 of 80 reasons >=2, C04-R4 blocked)"
    ]
   },
   {
    "id": "RP-024",
    "title": "C20 literature",
    "acceptance": "Search, screen, read, independently review, and link 2\u00e2\u20ac\u201c3 distinct scholarly works for each reason in C20 (Reproducibility); seek contrary findings and revise claim.",
-   "status": "in_review",
+   "status": "done",
    "evidence": [
-    "docs/lab/paper/lit/"
+    "docs/lab/paper/lit/",
+    "lit/ + validation-report.md (2026-12-03 integration: 201 counted links, 79 of 80 reasons >=2, C04-R4 blocked)"
    ]
   },
   {
@@ -250,8 +270,10 @@
    "id": "RP-027",
    "title": "Evidence audit",
    "acceptance": "Verify DOI, versions, locators, link counts, bibliography and directness; resolve or block gaps.",
-   "status": "pending",
-   "evidence": []
+   "status": "in_progress",
+   "evidence": [
+    "validation-report.md generated"
+   ]
   },
   {
    "id": "RP-028",
@@ -328,8 +350,10 @@
    "id": "RP-034",
    "title": "Draft",
    "acceptance": "Write introduction, related work, methods, results, discussion, limitations and conclusion from evidence.",
-   "status": "pending",
-   "evidence": []
+   "status": "in_progress",
+   "evidence": [
+    "manuscript.md first draft b4eb6304"
+   ]
   },
   {
    "id": "RP-035",
