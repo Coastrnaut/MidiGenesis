@@ -1,0 +1,74 @@
+Red phase: check and header stub only (src/evolution/melody_guards.cpp returned empty tables/reports; evolve tools unchanged).
+FAIL legacy search ok: mcp.tool.invalid_arguments: invalid arguments for evolve.search
+/guards: unknown property
+legacy digests: search error rank error refine error
+FAIL guards:false search equals the pre-feature response
+FAIL guards:false rank equals the pre-feature response
+FAIL guards:false refine equals the pre-feature response
+FAIL five guard bands
+FAIL band interval_entropy_floor
+FAIL band range_ceiling
+FAIL band stepwise_ceiling
+FAIL band range_alarm
+FAIL band note_count_floor
+FAIL three guard objectives
+FAIL withGuardObjectives on/off
+table: 0 bands, 0 objectives, all sourced
+FAIL stepwise oracle synthwave
+FAIL interval entropy oracle synthwave
+FAIL range oracle synthwave
+FAIL stepwise oracle jazz
+FAIL interval entropy oracle jazz
+FAIL range oracle jazz
+FAIL stepwise oracle piano_solo
+FAIL interval entropy oracle piano_solo
+FAIL range oracle piano_solo
+measure oracle: region measure equals the melody metrics on 3 preset songs
+FAIL A4/G4 trill rejected by the interval entropy floor
+FAIL trill also raises the stepwise alarm
+FAIL stepwise fixture: stepwise above 0.75, entropy at least 0.5
+FAIL stepwise above 0.75 is a soft alarm
+FAIL 51-semitone sweep rejected by the range ceiling only
+FAIL sweep raises the two-octave alarm
+FAIL regenerated region keeping 6 of 16 notes: note-count alarm only
+FAIL fewer than 8 intervals: measures unknown
+FAIL newHardFindings
+synthetic: trill rejected (entropy 0.000), stepwise 0.000 alarm only, sweep 0 semitones rejected, note-count alarm
+FAIL song guards on the cookbook's gamed lead
+FAIL two-octave song range is an alarm
+FAIL rankings ok
+FAIL search reports the guards block
+FAIL stored entry reports gate_passed
+FAIL stored entry reports gate_passed
+FAIL stored entry reports gate_passed
+FAIL stored entry reports gate_passed
+FAIL at least one individual is rejected by a hard guard (lsys_dragon_turns / hocket among the strategies)
+FAIL guards false: search reports guards off
+search: 0 guard rejections, 0 alarms, 4 stored candidates pass the region guards; guards off: 0 guard rejections
+FAIL require_gate on lofi with a melody gene only: no candidate, gate code named: mcp.tool.invalid_arguments: invalid arguments for evolve.search
+/guards: unknown property
+/require_gate: unknown property
+FAIL require_gate with BASS genes: ok: mcp.tool.invalid_arguments: invalid arguments for evolve.search
+/guards: unknown property
+/require_gate: unknown property
+FAIL require_gate with BASS genes stores a winner
+FAIL rank reports guards on by default
+FAIL rank entry fields (lofi gate fails)
+FAIL require_gate: gate-failing project is ineligible
+FAIL refine require_gate on a failing start: mcp.tool.invalid_arguments: invalid arguments for evolve.refine
+/require_gate: unknown property
+FAIL guarded refine ok: {"accepted":2,"added_notes":0,"best_score":0.25396825396825395,"changed_notes":0,"front_size":0,"initial_score":0.019230769230769232,"locked_notes_unchanged":true,"method":"hill_climb","note":"preview on a copy; scores are weighted means of the stated objectives, not judgements of musical quality","proposals":20,"rejected_by_constraint":0,"rejected_by_operator":2,"removed_notes":55,"revision":"r1-1fc278222948085be76ca23f5ce32db11a39326927e6391f1eff2623baf98be7","stop_reason":"iterations","trajectory":[0.019230769230769232,0.038461538461538464,0.038461538461538464,0.038461538461538464,0.25396825396825395,0.25396825396825395,0.25396825396825395,0.25396825396825395,0.25396825396825395,0.25396825396825395,0.25396825396825395,0.25396825396825395,0.25396825396825395,0.25396825396825395,0.25396825396825395,0.25396825396825395,0.25396825396825395,0.25396825396825395,0.25396825396825395,0.25396825396825395]}
+FAIL refine reports best_gate_passed
+rank/refine: lofi gate-failing project ineligible with require_gate; refine refused (gate_failed); guarded refine 0.019231 -> 0.253968
+FAIL guards on: top lead interval entropy >= 0.5 for synthwave
+sweep synthwave: guards on top  (entropy -1.000), guards off top  (entropy -1.000)
+FAIL guards on: top lead interval entropy >= 0.5 for jazz
+sweep jazz: guards on top  (entropy -1.000), guards off top  (entropy -1.000)
+FAIL guards on: top lead interval entropy >= 0.5 for piano_solo
+sweep piano_solo: guards on top  (entropy -1.000), guards off top  (entropy -1.000)
+sweep (reduced): 3 genres; guards off top below 0.5 in 0
+FAIL design note lists every band
+FAIL design note lists every guard objective
+design note: 5 bands and 3 objectives match the core table
+melody_guards_check: 54 failure(s)
+exit 1

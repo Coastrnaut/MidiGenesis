@@ -1,0 +1,117 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-1/build/windows-msvc
+      Start  630: governance.evaluation_protocol_negative
+      Start  183: test_mcp_fuzz
+      Start   12: core.melody_guards
+      Start   11: core.mcp_standalone
+      Start   13: mcp.export_musicxml_xsd
+      Start  182: test_mcp_export
+      Start  420: test_evaluation
+      Start 1053: core.variant_ranking
+ 1/56 Test  #182: test_mcp_export ...........................   Passed    0.39 sec
+      Start  187: test_mcp_inspection
+ 2/56 Test  #420: test_evaluation ...........................   Passed    0.44 sec
+      Start   22: mcp.end_to_end
+ 3/56 Test  #187: test_mcp_inspection .......................   Passed    0.52 sec
+      Start  157: test_evolution
+ 4/56 Test   #22: mcp.end_to_end ............................   Passed    0.60 sec
+      Start  181: test_mcp_evolution
+ 5/56 Test #1053: core.variant_ranking ......................   Passed    1.17 sec
+      Start  191: test_mcp_quotas
+ 6/56 Test  #191: test_mcp_quotas ...........................   Passed    0.27 sec
+      Start  406: test_composer_role_tools
+ 7/56 Test  #157: test_evolution ............................   Passed    0.67 sec
+      Start  184: test_mcp_generators
+ 8/56 Test  #181: test_mcp_evolution ........................   Passed    0.80 sec
+      Start  193: test_mcp_resources
+ 9/56 Test   #13: mcp.export_musicxml_xsd ...................   Passed    1.90 sec
+      Start  194: test_mcp_rhythm
+10/56 Test  #184: test_mcp_generators .......................   Passed    0.32 sec
+      Start  195: test_mcp_role_ingestion
+11/56 Test  #406: test_composer_role_tools ..................   Passed    0.44 sec
+      Start  188: test_mcp_melody
+12/56 Test  #193: test_mcp_resources ........................   Passed    0.11 sec
+      Start  189: test_mcp_permissions
+13/56 Test  #195: test_mcp_role_ingestion ...................   Passed    0.13 sec
+      Start  185: test_mcp_harmony
+14/56 Test   #11: core.mcp_standalone .......................   Passed    2.16 sec
+15/56 Test  #194: test_mcp_rhythm ...........................   Passed    0.25 sec
+      Start  197: test_mcp_server
+      Start  180: test_mcp_evaluation
+16/56 Test  #188: test_mcp_melody ...........................   Passed    0.27 sec
+      Start   20: core.role_toolsets_doc
+17/56 Test  #189: test_mcp_permissions ......................   Passed    0.36 sec
+      Start  198: test_mcp_workspace
+18/56 Test  #185: test_mcp_harmony ..........................   Passed    0.36 sec
+19/56 Test  #197: test_mcp_server ...........................   Passed    0.26 sec
+      Start  671: oracle.multiobjective_ranking
+      Start  196: test_mcp_role_tools
+20/56 Test   #20: core.role_toolsets_doc ....................   Passed    0.41 sec
+      Start    9: core.role_tool_loop_resume
+21/56 Test  #183: test_mcp_fuzz .............................   Passed    2.75 sec
+      Start  629: governance.evaluation_protocol
+22/56 Test  #198: test_mcp_workspace ........................   Passed    0.44 sec
+      Start  177: test_mcp_arrangement
+23/56 Test  #196: test_mcp_role_tools .......................   Passed    0.39 sec
+      Start  179: test_mcp_edit
+24/56 Test  #180: test_mcp_evaluation .......................   Passed    0.66 sec
+      Start    7: core.role_tools
+25/56 Test    #7: core.role_tools ...........................   Passed    0.08 sec
+      Start   21: mcp.stdio_interactive
+26/56 Test  #671: oracle.multiobjective_ranking .............   Passed    0.53 sec
+      Start    8: core.role_tool_use
+27/56 Test    #9: core.role_tool_loop_resume ................   Passed    0.31 sec
+      Start  273: test_ranking
+28/56 Test  #629: governance.evaluation_protocol ............   Passed    0.33 sec
+      Start   61: core.evaluation_standalone
+29/56 Test    #8: core.role_tool_use ........................   Passed    0.17 sec
+      Start   17: mcp.stdio_legacy
+30/56 Test  #179: test_mcp_edit .............................   Passed    0.41 sec
+      Start  186: test_mcp_host_config
+31/56 Test  #177: test_mcp_arrangement ......................   Passed    0.47 sec
+      Start  548: test_variant_ranking_panel
+32/56 Test   #21: mcp.stdio_interactive .....................   Passed    0.42 sec
+      Start   26: mcp.print_config
+33/56 Test  #273: test_ranking ..............................   Passed    0.42 sec
+      Start  178: test_mcp_catalog
+34/56 Test   #61: core.evaluation_standalone ................   Passed    0.32 sec
+      Start   25: mcp.stdio_usage
+35/56 Test  #186: test_mcp_host_config ......................   Passed    0.18 sec
+      Start   18: mcp.stdio_modern
+36/56 Test  #548: test_variant_ranking_panel ................   Passed    0.18 sec
+      Start   19: mcp.stdio_noise
+37/56 Test   #17: mcp.stdio_legacy ..........................   Passed    0.34 sec
+38/56 Test   #25: mcp.stdio_usage ...........................   Passed    0.08 sec
+      Start  174: test_local_refinement
+      Start   24: mcp.stdio_bad_root
+39/56 Test   #26: mcp.print_config ..........................   Passed    0.16 sec
+      Start   27: mcp.print_config_refused
+40/56 Test  #178: test_mcp_catalog ..........................   Passed    0.17 sec
+      Start   14: mcp.stdio_bad_grant
+41/56 Test   #18: mcp.stdio_modern ..........................   Passed    0.14 sec
+      Start   28: mcp.print_config_bad_host
+42/56 Test   #24: mcp.stdio_bad_root ........................   Passed    0.09 sec
+      Start   29: mcp.tool_catalog_current
+43/56 Test   #27: mcp.print_config_refused ..................   Passed    0.09 sec
+      Start   16: mcp.stdio_grant_project_mutate
+44/56 Test   #14: mcp.stdio_bad_grant .......................   Passed    0.08 sec
+      Start  192: test_mcp_registry
+45/56 Test   #28: mcp.print_config_bad_host .................   Passed    0.09 sec
+      Start   15: mcp.stdio_resources
+46/56 Test   #19: mcp.stdio_noise ...........................   Passed    0.22 sec
+47/56 Test  #174: test_local_refinement .....................   Passed    0.19 sec
+      Start   23: mcp.stdio_purity_negative
+      Start  190: test_mcp_protocol
+48/56 Test   #29: mcp.tool_catalog_current ..................   Passed    0.11 sec
+      Start  877: core.mcp_song_workspace_standalone
+49/56 Test   #16: mcp.stdio_grant_project_mutate ............   Passed    0.11 sec
+50/56 Test  #190: test_mcp_protocol .........................   Passed    0.05 sec
+51/56 Test  #192: test_mcp_registry .........................   Passed    0.10 sec
+52/56 Test   #23: mcp.stdio_purity_negative .................   Passed    0.07 sec
+53/56 Test   #15: mcp.stdio_resources .......................   Passed    0.09 sec
+54/56 Test  #877: core.mcp_song_workspace_standalone ........   Passed    0.05 sec
+55/56 Test   #12: core.melody_guards ........................   Passed    4.55 sec
+56/56 Test  #630: governance.evaluation_protocol_negative ...   Passed    5.93 sec
+
+100% tests passed out of 56
+
+Total Test time (real) =   6.06 sec
