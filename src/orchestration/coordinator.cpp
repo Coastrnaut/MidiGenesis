@@ -13,6 +13,7 @@
 #include "midigenesis/orchestration/orchestrator.h"
 #include "midigenesis/orchestration/percussion_specialist.h"
 #include "midigenesis/orchestration/revision_specialist.h"
+#include "midigenesis/orchestration/specialist_stage.h"
 #include "midigenesis/orchestration/rhythm_specialist.h"
 #include "midigenesis/orchestration/theorist.h"
 #include "midigenesis/orchestration/transition_specialist.h"
@@ -30,7 +31,11 @@ const std::vector<RunnableRole>& runnable() {
     static const std::vector<RunnableRole> r = {
         {kLeadComposerRole, SessionStage::Plan},           {kHarmonicAnalystRole, SessionStage::Analysis},
         {kRhythmicAnalystRole, SessionStage::Analysis},    {kMixTextureReviewerRole, SessionStage::Analysis},
-        {kMusicTheoristRole, SessionStage::Proposal},      {kTransitionSpecialistRole, SessionStage::Proposal},
+        {kMusicTheoristRole, SessionStage::Proposal},
+        // MG-614: the generation specialists (opt-in by role list; the AI song flow lists them), task prerequisite order
+        {"form_specialist", SessionStage::Proposal},       {"melody_specialist", SessionStage::Proposal},
+        {"bass_specialist", SessionStage::Proposal},       {"rhythm_specialist", SessionStage::Proposal},
+        {"orchestrator", SessionStage::Proposal},          {kTransitionSpecialistRole, SessionStage::Proposal},
         {kIndependentCriticRole, SessionStage::Critique},  {kRevisionSpecialistRole, SessionStage::Revision},
         {kReviewerRole, SessionStage::Review},
     };
@@ -117,7 +122,7 @@ std::vector<std::string> coordinatorRoles() {
 std::vector<std::string> defaultSessionRoles() {
     std::vector<std::string> v;
     for (const auto& r : runnable())
-        if (r.stage != SessionStage::Plan) v.emplace_back(r.id);
+        if (r.stage != SessionStage::Plan && !isSpecialistRole(r.id)) v.emplace_back(r.id);  // MG-614: specialists are opt-in
     return v;
 }
 
@@ -626,6 +631,13 @@ Coordinator::StepOutput Coordinator::runRole(const std::string& role, const Snap
         }
         for (const auto& u : rep.unknowns) out.notes.push_back("unknown metric " + u.metric + ": " + u.reason);
         out.critic = std::move(rep);
+    } else if (isSpecialistRole(role)) {  // MG-614: one (track, section) window per specialist, guard facts, native candidate
+        const auto& sp = specialistRoles();
+        const auto idx = static_cast<std::uint64_t>(std::find(sp.begin(), sp.end(), role) - sp.begin());
+        auto so = runSpecialist(role, s, ctx, config_.seed * 31 + idx + 1);
+        out.provenance.push_back(so.provenance);
+        out.notes = std::move(so.notes);
+        out.proposals = std::move(so.proposals);
     } else if (role == kRevisionSpecialistRole) {
         if (!critique_ || !critique_->error.empty()) {
             out.notes.push_back("no usable critique: revision skipped");
@@ -683,6 +695,11 @@ SessionStatus Coordinator::finish(SessionStatus s) {
     std::string msg = sessionStatusName(s) + ": " + std::to_string(findings_.size()) + " finding(s), " + std::to_string(proposals_.size()) +
                       " proposal(s), " + std::to_string(staged) + " staged for approval";
     if (!error_.empty()) msg = sessionStatusName(s) + ": " + error_;
+    if (std::any_of(order_.begin(), order_.end(), [](const std::string& r) { return isSpecialistRole(r); })) {
+        std::string counts;  // MG-614: staged proposals per role (0 included); full map in toJson()
+        for (const auto& [r, n] : stagedByRole()) counts += (counts.empty() ? "" : ", ") + r + " " + std::to_string(n);
+        log_.add(kCoordinatorRole, "review", "note", "staged per role: " + counts);
+    }
     log_.add(kCoordinatorRole, "review", "status", msg);
     return s;
 }
@@ -847,6 +864,15 @@ std::size_t Coordinator::refresh() {
     return restaged;
 }
 
+std::map<std::string, int> Coordinator::stagedByRole() const {
+    std::map<std::string, int> m;
+    for (const auto& r : order_)
+        if (r != kReviewerRole) m[r] = 0;
+    for (const auto& p : proposals_)
+        if (p.status == ProposalStatus::Staged || p.status == ProposalStatus::Restaged) ++m[p.role];
+    return m;
+}
+
 Json Coordinator::toJson() const {
     Json j = Json::object();
     Json cfg = Json::object();
@@ -918,6 +944,9 @@ Json Coordinator::toJson() const {
         ps.push(x);
     }
     j["proposals"] = ps;
+    Json sb = Json::object();  // MG-614
+    for (const auto& [r, n] : stagedByRole()) sb[r] = n;
+    j["staged_by_role"] = sb;
     j["log"] = log_.toJson();
     return j;
 }

@@ -118,6 +118,7 @@ private slots:
     void everyPlanPassesGateAndLeadsStayInTwoOctaves();
     void preRepairPopCopyIsPinned();
     void changedPinsRecordOldHashAndReason();
+    void themeRecurrenceIsMeasured();  // MG-615
 };
 
 void TestMglCorpus::manifestIsCompleteAndConsistent() {
@@ -300,6 +301,35 @@ void TestMglCorpus::changedPinsRecordOldHashAndReason() {
         QVERIFY2(why.rfind("MG-616 ", 0) == 0, e["file"].asString().c_str());
     }
     QCOMPARE(changed, std::size_t(10));  // the nine songs and exercise ex11
+}
+
+// MG-615 acceptance (research EP-3): written themes are measured. The pop song's chorus HOOK plays in 3 of 10 sections
+// (>= 0.3); every corpus song that plays a THEME or PHRASE reports a known theme recurrence above 0.
+void TestMglCorpus::themeRecurrenceIsMeasured() {
+    std::size_t withThemes = 0;
+    for (const auto& e : manifest()) {
+        if (e.kind != "song") continue;
+        auto p = mgl::parseText(e.text);
+        QVERIFY(p.ok());
+        mgl::CompileOptions o;
+        o.seed = e.seed;
+        auto r = mgl::compile(*p.document, o);
+        QVERIFY2(r.ok(), e.file.c_str());
+        const auto m = analysis::findMetric(analysis::computeMetrics(*r.composition), "longform.theme_recurrence");
+        QVERIFY(m.has_value());
+        const bool playsTheme = std::any_of(p.document->tracks.begin(), p.document->tracks.end(), [](const mgl::TrackStmt& t) { return t.theme && !t.engine; });
+        if (!playsTheme) {
+            QVERIFY2(m->unknown, (e.file + ": engine-only song must report unknown").c_str());
+            continue;
+        }
+        ++withThemes;
+        QVERIFY2(!m->unknown && m->value > 0.0, (e.file + ": " + m->explanation).c_str());
+        if (e.file == "songs/pop_bright_window.mgl") {
+            QVERIFY2(m->value >= 0.3 - 1e-9, m->explanation.c_str());
+            QVERIFY2(m->explanation.find("HOOK") != std::string::npos && m->explanation.find("3 of 10") != std::string::npos, m->explanation.c_str());
+        }
+    }
+    QCOMPARE(withThemes, std::size_t(4));
 }
 
 MG_QTEST_APPLESS_MAIN(test_mgl_corpus, TestMglCorpus)

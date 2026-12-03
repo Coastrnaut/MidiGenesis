@@ -1,0 +1,1 @@
+mocked AI song run (scripted mock, not a real model): 25 provider calls, 24 bars of 24 planned; staged: bass_specialist=1 form_specialist=1 harmonic_analyst=0 independent_critic=0 melody_specialist=1 mix_texture_reviewer=0 music_theorist=1 orchestrator=1 revision_specialist=0 rhythm_specialist=1 rhythmic_analyst=0 transition_specialist=0

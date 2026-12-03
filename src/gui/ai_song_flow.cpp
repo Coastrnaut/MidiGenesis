@@ -9,6 +9,8 @@
 
 #include "composer_session.h"
 #include "document.h"
+#include "midigenesis/orchestration/coordinator.h"
+#include "midigenesis/orchestration/specialist_stage.h"
 
 namespace mg::gui {
 
@@ -301,6 +303,9 @@ bool AiSongFlow::approvePlan() {
     // limit still applies); without tool use the single requests stay within the same cap.
     p.useTools = true;
     p.providerCalls = 32;
+    // MG-614 (research EP-1): the generation specialists (form, melody, bass, rhythm, orchestrator) run too, each on its own
+    // track with its tool set and the guard facts of that track, inside the same 32 calls shared fairly.
+    p.roles = orch::aiSongSessionRoles();
     if (roleProvider && roleProvider->capabilities().toolUse)  // MG-611 T022: say so, with the cost note
         generationNote += tr(" The roles may use musical tools: up to %1 provider calls (%2).")
                               .arg(p.providerCalls)
@@ -327,9 +332,14 @@ void AiSongFlow::composerUpdated() {
     generating_ = false;
     int open = 0;
     for (const auto& r : composer_->proposalRows()) open += r.approvable ? 1 : 0;
+    // MG-614: how many proposals each role staged (0 included), so the person and research see which roles contributed.
+    QStringList staged;
+    if (const orch::Coordinator* c = composer_->coordinator())
+        for (const auto& [role, n] : c->stagedByRole()) staged << QStringLiteral("%1 %2").arg(qs(role)).arg(n);
     setStep(composer::AiFlowStep::Approve);
     setStatus(tr("Step 5 of 5: generation finished; %n change(s) wait for your decision in the Session tab. %1", "", open)
-                  .arg(composer_->statusText()));
+                  .arg(composer_->statusText()) +
+              (staged.isEmpty() ? QString() : tr(" Staged per role: %1.").arg(staged.join(QStringLiteral(", ")))));
 }
 
 void AiSongFlow::cancel() {
