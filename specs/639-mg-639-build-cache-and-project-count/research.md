@@ -46,7 +46,7 @@ S1125 CMake `CMAKE_MSVC_DEBUG_INFORMATION_FORMAT`; see docs/round5/research/song
 
 ## R5 - Measuring on a shared host
 
-- Decision: fresh build directory per label, same preset, -j 16, fixed step order; CPU load and cl/link/MSBuild process
+- Decision: fresh build directory per label, same preset, -j 8 at below-normal priority (lead policy 2026-12-03; the first -j 16 run is kept for reference only), fixed step order; CPU load and cl/link/MSBuild process
   counts sampled every 10 s per step; JSON and raw logs in the evidence directory.
 - Rationale: about six agent builds share the host; timings are only comparable as recorded pairs, and the
   idle-machine comparison with the 500 s baseline is left to the lead.
