@@ -4,7 +4,7 @@
 Usage: python -I scripts/owner_walkthrough_check.py [--root DIR]
        python -I scripts/owner_walkthrough_check.py --self-test
 
-Reads docs/lab/engineering/rounds/round3/evaluation/owner-walkthrough.md and docs/lab/engineering/reports/owner-validation.md. Rejects:
+Reads docs/lab/engineering/rounds/round3/evaluation/owner-walkthrough.md and docs/guides/owner-validation.md. Rejects:
   * a missing required section, part time estimate or the evidence-status marker sentence;
   * items whose ID does not match the part (AU, US, AC, HW), duplicate IDs, a missing expected item, empty "Do" or
     "Write down" cells, a reference without an existing file (Markdown link target or backticked repository path);
@@ -27,7 +27,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 DOC = Path("docs/lab/engineering/rounds/round3/evaluation/owner-walkthrough.md")
-GUIDE = Path("docs/lab/engineering/reports/owner-validation.md")
+GUIDE = Path("docs/guides/owner-validation.md")
 REC_DIR = Path("docs/lab/engineering/rounds/round3/evaluation/records")
 PARTS = {"## Part A - Personal audition": ("AU", 5), "## Part B - Usability walkthrough": ("US", 6),
          "## Part C - Accessibility": ("AC", 4), "## Part D - Hardware and installation": ("HW", 3)}
@@ -171,8 +171,8 @@ def check(root):
 
     # The owner validation guide is pinned by a recorded real-validation digest (MG-299 in the ledger), so it is not
     # edited here; the checklist must link to it instead.
-    if "](../../../reports/owner-validation.md" not in sec.get("## Part D - Hardware and installation", ""):
-        err("Part D must link to docs/lab/engineering/reports/owner-validation.md")
+    if "](../../../../guides/owner-validation.md" not in sec.get("## Part D - Hardware and installation", ""):
+        err("Part D must link to docs/guides/owner-validation.md")
 
     for e in errors:
         print(e)
@@ -204,7 +204,7 @@ def self_test():
         "claim": (lambda t: t.replace("## Record form\n", "## Record form\n\nUsers found the checklist easy.\n", 1), None),
         "email": (lambda t: t + "\nContact: someone" + "@" + "example.org\n", None),
         "profile path": (lambda t: t + "\nC:" + "\\" + "Us" + "ers\\someone\\x\n", None),
-        "guide link": (lambda t: t.replace("(../../../reports/owner-validation.md#", "(../../../../guides/daw-compatibility.md#"), None),
+        "guide link": (lambda t: t.replace("(../../../../guides/owner-validation.md#", "(../../../../guides/daw-compatibility.md#"), None),
     }
     failures = 0
     with tempfile.TemporaryDirectory() as tmp:

@@ -61,9 +61,9 @@ negative self-test `governance.owner_walkthrough_negative`).
 
 | ID | Do | Write down | Reference | Status |
 |---|---|---|---|---|
-| HW1 | GPU console check at the machine's own screen (not over Remote Desktop). | GPU, driver and the summary line. | `scripts/owner/gpu-console-check.ps1`, [owner-validation.md](../../../reports/owner-validation.md#gpu-console-checkps1-mg-429-mg-544) | pending |
-| HW2 | Clean Windows VM install check (administrator, Hyper-V). | Result lines and anything you did by hand with `-KeepVm`. | `scripts/owner/hyperv-clean-vm.ps1`, [owner-validation.md](../../../reports/owner-validation.md#hyperv-clean-vmps1-mg-123-mg-299-mg-351) | pending |
-| HW3 | MIDI device check (output phrase, input keys, optional round trip). | Device, what it did, round-trip result. | `scripts/owner/midi-device-check.ps1`, [owner-validation.md](../../../reports/owner-validation.md#midi-device-checkps1-mg-521-mg-523) | pending |
+| HW1 | GPU console check at the machine's own screen (not over Remote Desktop). | GPU, driver and the summary line. | `scripts/owner/gpu-console-check.ps1`, [owner-validation.md](../../../../guides/owner-validation.md#gpu-console-checkps1-mg-429-mg-544) | pending |
+| HW2 | Clean Windows VM install check (administrator, Hyper-V). | Result lines and anything you did by hand with `-KeepVm`. | `scripts/owner/hyperv-clean-vm.ps1`, [owner-validation.md](../../../../guides/owner-validation.md#hyperv-clean-vmps1-mg-123-mg-299-mg-351) | pending |
+| HW3 | MIDI device check (output phrase, input keys, optional round trip). | Device, what it did, round-trip result. | `scripts/owner/midi-device-check.ps1`, [owner-validation.md](../../../../guides/owner-validation.md#midi-device-checkps1-mg-521-mg-523) | pending |
 
 The hardware scripts write their own evidence folders (`.autonomy/evidence/<ID>/owner-<UTC>/`); a short record here
 only needs to point to that folder.

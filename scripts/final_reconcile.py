@@ -98,7 +98,7 @@ ROUND4_OWNER_CHECKS = (
      "docs/lab/engineering/rounds/round4/accessibility-gate.md"),
     ("SCREENSHOT-REVIEW", "Owner visual review of the native screenshots", ("MG-609",), "docs/lab/engineering/rounds/round4/handoff.md"),
     ("LISTENING", "Owner listening with approved instruments and speakers", ("MG-092", "MG-127", "MG-294"),
-     "docs/lab/engineering/reports/owner-validation.md"),
+     "docs/guides/owner-validation.md"),
     ("MIDI-DEVICE", "Actual MIDI input and output device (loopMIDI, then a physical device)", ("MG-521", "MG-523"),
      "scripts/owner/midi-device-check.ps1"),
     ("GPU-CONSOLE", "GPU check at the physical console on a quiet host", ("MG-429",),

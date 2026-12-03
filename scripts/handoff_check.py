@@ -44,6 +44,13 @@ from final_reconcile import ROUND4_OWNER_CHECKS  # noqa: E402
 
 HANDOFF = "docs/lab/engineering/rounds/round3/handoff.md"
 HANDOFF4 = "docs/lab/engineering/rounds/round4/handoff.md"
+# Historical checkpoints (.autonomy/checkpoints, not rewritten) link the handoffs at their paths before the docs cleanup
+# of 2026-12-03; either spelling counts as a link.
+LEGACY = {HANDOFF: "docs/round3/handoff.md", HANDOFF4: "docs/round4/handoff.md"}
+
+
+def links(text: str, path: str) -> bool:
+    return path in text or LEGACY.get(path, path) in text
 SPEND = ".autonomy/evidence/real-runs-20261201/spend.md"
 SECTIONS4 = ("## What changed in Round 4", "## Real-run results")
 CHECKPOINTS = ".autonomy/checkpoints"
@@ -187,7 +194,7 @@ def check(root: Path, ledger: Path | None = None) -> tuple[list[str], list[str]]
             errs.append(f"ERROR H8 newest checkpoint {cps[-1]} has no 'Next action' line")
         # the handoff checkpoint (this one or an earlier one) links the handoff and carries the resume command, so
         # later lead checkpoints in the usual format stay valid
-        linked = [n for n in cps if HANDOFF in (t := (cdir / n).read_text(encoding="utf-8")) and RESUME_COMMANDS[0] in t]
+        linked = [n for n in cps if links(t := (cdir / n).read_text(encoding="utf-8"), HANDOFF) and RESUME_COMMANDS[0] in t]
         if not linked:
             errs.append(f"ERROR H8 no checkpoint links {HANDOFF} with the resume command")
     for name, t in ((HANDOFF, text), ("checkpoint", ctext)):
@@ -279,7 +286,7 @@ def check_round4(root: Path, data: dict, r3_text: str, cps: list[str], errs: lis
     if "round4/handoff.md" not in r3_text:
         errs.append(f"ERROR H12 {HANDOFF} does not link the Round 4 handoff ({HANDOFF4})")
     cdir = root / CHECKPOINTS
-    if not [n for n in cps if HANDOFF4 in (t := (cdir / n).read_text(encoding="utf-8")) and RESUME_COMMANDS[0] in t]:
+    if not [n for n in cps if links(t := (cdir / n).read_text(encoding="utf-8"), HANDOFF4) and RESUME_COMMANDS[0] in t]:
         errs.append(f"ERROR H12 no checkpoint links {HANDOFF4} with the resume command")
     for i, ln in enumerate(text.splitlines(), 1):
         if EMAIL.search(ln):
@@ -406,7 +413,7 @@ def self_test() -> int:
         ("backlog too short", "H7", lambda r: edit(r, HANDOFF, r"^## Future backlog\n", "## Future backlog\n\n## Removed\n", True)),
         ("stale checkpoint", "H8", newer_checkpoint),
         ("checkpoint does not link the handoff", "H8",
-         lambda r: [p.write_text(p.read_text(encoding="utf-8").replace(HANDOFF, "docs/lab/engineering/rounds/round3/other.md"), encoding="utf-8")
+         lambda r: [p.write_text(p.read_text(encoding="utf-8").replace(HANDOFF, "docs/lab/engineering/rounds/round3/other.md").replace(LEGACY[HANDOFF], "docs/round3/other.md"), encoding="utf-8")
                     for p in sorted((r / CHECKPOINTS).glob("*.md"))]),
         ("e-mail", "H9", lambda r: edit(r, HANDOFF, "## Status", "## Status\n\nContact someone@example.org.")),
         ("profile path", "H9", lambda r: edit(r, HANDOFF, "## Status", "## Status\n\nSee C:\\Users\\someone\\notes.")),
@@ -427,7 +434,7 @@ def self_test() -> int:
              lambda r: (r / HANDOFF).write_text((r / HANDOFF).read_text(encoding="utf-8")
                                                 .replace("round4/handoff.md", "round4/other.md"), encoding="utf-8")),
             ("no checkpoint links the round 4 handoff", "H12",
-             lambda r: [p.write_text(p.read_text(encoding="utf-8").replace(HANDOFF4, "docs/lab/engineering/rounds/round4/other.md"),
+             lambda r: [p.write_text(p.read_text(encoding="utf-8").replace(HANDOFF4, "docs/lab/engineering/rounds/round4/other.md").replace(LEGACY[HANDOFF4], "docs/round4/other.md"),
                                      encoding="utf-8") for p in sorted((r / CHECKPOINTS).glob("*.md"))]),
             ("round 4 profile path", "H9",
              lambda r: edit(r, HANDOFF4, "## Status", "## Status\n\nSee C:\\Users\\someone\\notes.")),

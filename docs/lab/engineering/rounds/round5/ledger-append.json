@@ -4,7 +4,7 @@
   "new_count": 32,
   "cumulative_count": 643,
   "plan": "autocreator.md",
-  "owner_plan": "docs/round5/round5-plan.md",
+  "owner_plan": "docs/lab/engineering/rounds/round5/round5-plan.md",
   "warning": "Applied once by the lead with `python scripts/ledger.py extend --round 5`; never re-append. Historical entries are authoritative in .autonomy/ledger.json.",
   "features": [
     {
