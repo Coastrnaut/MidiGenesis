@@ -46,3 +46,43 @@
 
 Tempo curve: differences +40, -8, -24; direction "udd"; peak position 2 (1-based), trough 1; range 40; 1 direction change.
 Plan-energy curve: differences +0.2625, +0.041667, -0.356127; "uud"; peak 3, trough 4; range 0.356127; 1 change.
+
+Recompute: bar-weighted ENERGY = sum over sections of (section ENERGY, 0.5 when absent) x bars / total bars, from the
+four plans in `tests/fixtures/album/`; tempo = the plan's first tempo. Tolerance: every value, difference and range
+above matches to 1e-6 (absolute); directions, peak, trough and change count match exactly. The energy and density
+curves of the fixture EP are checked against the MG-629 readings of the same compiled plans (1e-12), not against
+hand values; their hand-computed oracle is the synthetic album below.
+
+## Hand-computed oracle (synthetic 3-track album)
+Album order: track A (notes/s 2.0, plan ENERGY 0.6, mean velocity 80, tempo 120), track B (4.0, 0.8, 100, 90),
+track C without a song version (planned energy 0.82, tempo 116).
+
+| curve | values | differences | directions | peak / trough (1-based) | range |
+|---|---|---|---|---|---|
+| energy | (0.6 + 2/32 + 80/127)/3 = 0.430807; (0.8 + 4/32 + 100/127)/3 = 0.570801; 0.82 | +, + | "uu" | 3 / 1 | 0.82 - 0.430807 |
+| plan_energy | 0.6, 0.8, absent | +0.2, absent | "u?" | - | - |
+| tempo | 120, 90, 116 | -30, +26 | "du" (1 change) | 1 / 2 | 30 |
+| density | 2.0, 4.0, absent | +2.0, absent | "u?" | 2 / 1 | 2.0 |
+
+Tolerance: energy values and range 1e-9, all other values 1e-6; directions, peaks, troughs exact.
+
+## Motif oracle (fixture EP, per motif and track)
+Track numbers are the fixture file numbers (01 ignition, 02 long-watch, 03 squall-line, 04 first-light); the album
+order is first-light, squall-line, ignition, long-watch. Both bible motifs have 9 notes (status `searched`). "> 0"
+means at least one hit of that form or rhythm label; exact counts are not part of the oracle because engine-made
+restatements add hits.
+
+| motif | track | expected hits | forms (> 0) | rhythm labels (> 0) | example / MG-615 tags |
+|---|---|---|---|---|---|
+| BEACON | 01 ignition | > 0 | prime, inversion | exact | tags HOOK, BRIDGE_LINE |
+| BEACON | 02 long-watch | 0 (searched) | - | - | - |
+| BEACON | 03 squall-line | > 0 | inversion | - | tag HOOK3 |
+| BEACON | 04 first-light | > 0 | prime | scaled | a prime hit transposed +5 with scaled rhythm (BEACON up 5, augmented x2); tag ANTHEM |
+| TIDE | 01 ignition | > 0 | prime | - | - |
+| TIDE | 02 long-watch | > 0 | prime | exact, scaled | a hit transposed -3; tags HOOK2, EBB_LINE |
+| TIDE | 03 squall-line | > 0 | prime | - | stated up 2 in the plan |
+| TIDE | 04 first-light | > 0 | prime | - | stated up 5 in the plan |
+
+Expected summary: BEACON recurring in 3 tracks (spread 0.75), TIDE in 4 (spread 1.0), 2 recurring motifs, motif
+track coverage 1.0. With track 04 (first in album order) treated as having no song version, BEACON still recurs (01 and
+03, 2 tracks), 04 is reported not searched and its energy curve value is its planned energy 0.52 (density absent).
