@@ -45,4 +45,9 @@ MVP = US1 (the gap is searched and documented); US2 refreshes the note.
 ## Phase 6: Convergence
 
 - [ ] T013 Lead: independent re-review of the two revision-3 links in C03-R2 (Aspromallis and Gold 2016, proposed direct; Braga et al. 2025, indirect) and of the extended revised_text in `docs/lab/paper/lit/C03.json`, then rerun `docs/lab/paper/tools/integrate.py`; until then: implemented, awaiting re-review per FR-008 (missing; owned by the lead)
-- [ ] T014 Align the claim-level `revised_claim` sentence "no form or length parameter has an adherence study" in `docs/lab/paper/lit/C03.json` with C03-R2's new form-ending case study (narrow to "no graded form or length adherence study"), through RP-120 or the lead per FR-006 and spec §Context (partial)
+- [X] T014 Align the claim-level `revised_claim` sentence "no form or length parameter has an adherence study" in `docs/lab/paper/lit/C03.json` with C03-R2's new form-ending case study (narrow to "no graded form or length adherence study"), through RP-120 or the lead per FR-006 and spec §Context (partial)
+
+## Phase 7: Convergence
+
+- [X] T015 Add to the C03-R2 argument_note that Braga et al.'s rated pieces were author-chosen and that Aspromallis and Gold check their own outputs against their own rules; drop "unreviewed" markers per review-round3-C03.json argument_notes (partial)
+- [X] T016 Replace the revised_claim last sentence verbatim with claim_wording.proposed_revised_claim_last_sentence and log it in wording_log per review-round3-C03.json claim_wording (partial)

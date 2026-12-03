@@ -54,3 +54,7 @@ MVP = US1 (first music evidence for R4); then the trail and the nuances.
 ## Phase 7: Convergence
 
 - [ ] T017 Lead: independent re-review of the two revision-3 links in C03-R4 (Gui et al. 2024, Retkowski et al. 2024), the extended Bouthillier contrary entry and the `no_direct_search` trail in `docs/lab/paper/lit/C03.json`, then rerun `docs/lab/paper/tools/integrate.py`; until then: implemented, awaiting re-review per FR-010 (missing; owned by the lead)
+
+## Phase 8: Convergence
+
+- [X] T018 Restrict "model-dependent" bias in the C03-R4 argument_note to Gui et al. 2024; describe Retkowski et al. 2024 as small-sample overestimation converging above a test-set size; state seeds as necessary, not sufficient; drop "unreviewed" per review-round3-C03.json argument_notes (contradicts)
