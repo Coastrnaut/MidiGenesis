@@ -35,8 +35,8 @@
 
 ## Phase 6: Polish
 
-- [ ] T012 Run x8_run.py then x8_analyze.py; write docs/lab/paper/exp/x8-results.json and docs/lab/paper/exp/x8-results.md (generated from the JSON, with hashes, caveats, nulls)
-- [ ] T013 Rerun x8_analyze.py and confirm byte-identical x8-results.json; run `git diff --check`; write specs/rp-164-x8-recorded-plans/status.md; commit only own files
+- [ ] T012 Run x8_run.py then x8_analyze.py; write docs/lab/paper/exp/x8-results.json and docs/lab/paper/exp/x8-results.md (generated from the JSON, with hashes, caveats, nulls; manifest usd 0 and provider_calls 0 as constants because no provider path exists in the scripts)
+- [ ] T013 Record plan_commit time vs first_command_utc (SC-002); rerun x8_analyze.py and confirm byte-identical x8-results.json; run `git diff --check`; write specs/rp-164-x8-recorded-plans/status.md; commit only own files
 
 ## Dependencies
 
