@@ -33,7 +33,7 @@ Independent test: quickstart.md step 4.
 - [X] T012 [US1] Confirm every T003 registry call has a line in lit/search-log-C18.jsonl tagged "RP-106"
 
 ## Phase 6: Polish
-- [ ] T013 Run quickstart.md steps 1-6 and fix any failure in the three lit files only
+- [X] T013 Run quickstart.md steps 1-6 and fix any failure in the three lit files only
 - [X] T014 Validate lit/C18.json parses; C18-R1 still has its 4 counted links and 2 direct; report "counted 4 + merged pending M", status "implemented, awaiting re-review", and the ledger baseline (2/0) vs counted (4/2) discrepancy for the lead (no ledger edit)
 
 ## Dependencies
@@ -46,3 +46,13 @@ T003 (registry identity) and T004 (hash) touch different resources and can run t
 
 ## Implementation strategy
 MVP = US1 (verified merge); then the note (US2); logging and polish close the feature.
+
+## Phase 7: Convergence
+- [X] T015 Record the round-3 review verdict on Flexer and Schnitzer 2009 (doi:10.5281/zenodo.849592: supports, direct, identity and locators confirmed) in C18-R1.links of lit/C18.json, and write the C18 directness rule into C18-R1.note per lead decision (a): R1 is worded about audio timbre, so audio album/artist studies count as direct for R1 only, with no direct evidence for a MIDI palette; keep Kell and Tzanetakis as counted (not needed to trim for clarity) and record that decision per FR-004/FR-007 and review-round3-C18 links (partial)
+- [X] T016 Revise C18-R1.argument_note to name Flexer 2007 and Flexer and Schnitzer 2009 explicitly (separating artist-level 2007 from album-level 2009) and drop "awaiting re-review" from C18-R1.note; add a wording_log entry citing review-round3-C18 per FR-006 and review argument_notes C18-R1 (partial)
+
+## Phase 8: Convergence
+- [X] T017 Merge Siedenburg and Mullensiefen 2017 (doi:10.3389/fpsyg.2017.00639) into C18-R1.contrary after own verification (Crossref identity, sha256 of docs/pdf/siedenburg2017-fpsyg-timbre-similarity.pdf, Table 2 / Sec 4 read) with merged_from "redteam-RP-155", revision 3, review_status "awaiting re-review", source_url and cache_sha256, plus screening and search-log rows, per RP-155 R1 missed_contrary (missing)
+- [X] T018 Reword the overstated entailments of Flexer 2007 (no causal "produces") and Flexer and Schnitzer 2009 (production-sensitive spectral similarity, not a "palette"), and add music_domain to R1 links lacking it, per RP-155 R1 cherry_picking/overstated_links (contradicts)
+- [X] T019 Concede R1 per RP-155 verdict: replace revised_text with the red team's wording adapted (within-album spectral similarity attributed to production; no study links a symbolic palette to it or to perceived shared sound; MIDI palette is a stated design setting), set status "conceded", state that for the MIDI-plan claim R1 has 0 direct links (labels stay direct only for the audio wording), revise argument_note, add a wording_log entry, per RP-155 R1 verdict/directness_disputes (missing)
+- [X] T020 Record C18-R1.redteam_response items (finding, response, action, answer_type a-d) for every RP-155 R1 audit item, verdict, must_answer and base_rate_comment per the brief (missing)

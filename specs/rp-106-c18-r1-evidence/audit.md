@@ -33,3 +33,10 @@ The review-fix pass (f274dff4) had applied the edits; RP-106 only added the merg
 C18-R1: counted 4 (2 direct) + merged pending 1 (direct, audio). Status: implemented, awaiting re-review.
 Ledger baseline 2/0 is below the counted 4/2 (reported to the lead; ledger not edited).
 Reviewer checklist `checklists/evidence.md` left open for the independent reviewer (noted, proceeded per standing decision).
+
+## Round-3 re-review reconcile (2026-12-03)
+- review-round3-C18.json: Flexer and Schnitzer 2009 supports, direct; recorded as `round3_review` on the link.
+- Lead decision (a): audio studies are direct for C18-R1 only, because R1 is worded about audio timbral consistency; rule written into C18-R1.note. Under a symbolic-only reading R1 would be 5 counted / 0 direct.
+- argument_note names Flexer (2007) and Flexer and Schnitzer (2009) separately. Kell and Tzanetakis kept (trimming not needed for clarity).
+- Quickstart steps 1-6 pass (5 links, 3 direct; hash 3fb51fc5... matches; no link/contrary overlap; 7 screening rows, 2 RP-106 log lines). Step 7 (ctest governance/docs) not run: the research worktree has no build tree; the lead's gate runs it.
+- Counted 5 / direct 3. Ledger baseline (2/0) is stale; report only.

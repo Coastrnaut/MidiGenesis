@@ -34,7 +34,7 @@ Independent test: quickstart.md step 4.
 - [X] T013 [US1] Confirm every T003-T004 registry call has a line in lit/search-log-C18.jsonl tagged "RP-109"
 
 ## Phase 6: Polish
-- [ ] T014 Run quickstart.md steps 1-6 and fix any failure in the three lit files only
+- [X] T014 Run quickstart.md steps 1-6 and fix any failure in the three lit files only
 - [X] T015 Validate lit/C18.json parses; C18-R4 still has its 3 counted links, all direct; report "counted 3 + merged pending M", status "implemented, awaiting re-review", and the ledger baseline (2/2) vs counted (3/3) for the lead (no ledger edit)
 
 ## Dependencies
@@ -47,3 +47,15 @@ T003 (OpenAlex/DOI), T004 (Crossref) and T005 (hashes) touch different resources
 
 ## Implementation strategy
 MVP = US1 (verified merges); then the note (US2); logging and polish close the feature.
+
+## Phase 7: Convergence
+- [X] T015 Replace C18-R4.text/revised_text with the reviewer's wording (similarity screening detects copied or duplicated material, with measured detection floors and error, including transposed and mode-changed copies that exact matching misses) and set status "narrowed", with a wording_log entry, per review reason_texts C18-R4 and lead decision (d) (contradicts: "diversity screening" fails the because test)
+- [X] T016 Cache the published ISMIR 2025 PDF of Choi et al. (scratchpad rr3-c18/dl/zenodo-17811316-choi2025.pdf) into C:/GIT/MidiGenesis/docs/pdf/, recompute sha256 (expect b7c4ae08...6d9f5f), set doi 10.5281/zenodo.17811316, venue ISMIR 2025 (Daejeon) pp. 44-51, locator "Abstract p. 44; Sec 6, Tables 3-4, p. 48 (proceedings)", keep work_key and arxiv; check the numbers against the published text; record the round-3 verdict per FR-003/FR-004 and review links (partial)
+- [X] T017 Relabel Sturm and Maruri-Aguilar 2021 (doi:10.5920/jcms.950) direct (generated symbolic tunes) with lead_fix, add to its finding that two of the seven rejected transcriptions (1641, 98) were identified only in the third stage, cite both Sec 3.1 (judge A 4) and Sec 4.2 (judge A 5), and record the round-3 verdict per FR-004 and review links (partial)
+- [X] T018 Revise C18-R4.argument_note: mark "motivates a measured threshold" as our inference, say most detections came from search tools (TunePal, interval search), add that the Brosna copies were transposed by a whole step with a mode change so exact-match screens would miss them; update C18-R4.note (drop "awaiting re-review") per FR-006 and review argument_notes C18-R4 (partial)
+
+## Phase 8: Convergence
+- [X] T019 Merge Flexer 2014 (doi:10.5281/zenodo.1416970), Daikoku et al. 2020 (doi:10.31234/osf.io/76fmq), Tevet and Berant 2021 (doi:10.18653/v1/2021.eacl-main.25, indirect text) and Flexer and Lallai 2019 (doi:10.5281/zenodo.3527852, mixed) into C18-R4.contrary after own verification, merged_from "redteam-RP-155", revision 3, awaiting re-review, source_url, cache_sha256; screening and log rows, per RP-155 R4 missed_contrary (missing)
+- [X] T020 Add Yin et al.'s own limitations (cardinality score defeated by subtle timing variation, ignores distinctiveness, tuning; human baseline originality 0.699) to the Yin link; reword the Choi ("does detect substantial duplication") and Sturm ("does catch copies") entailments; relabel Batlle-Roca indirect (audio; R4 not an audio reason) per RP-155 R4 missed_contrary/overstated_links/directness_disputes (contradicts)
+- [X] T021 Narrow R4 per RP-155 verdict: revised_text from the red team's wording adapted (near-verbatim copying with method-dependent floors; transformed duplicates caught only by tool-assisted expert search, inconsistently; low human agreement; a passing screen does not certify diversity), argument_note, Flexer and Grill 2016 unread, wording_log (missing)
+- [X] T022 Record C18-R4.redteam_response items for every RP-155 R4 audit item, verdict, must_answer (threshold calibration: concede, our inference) and base_rate_comment (missing)
