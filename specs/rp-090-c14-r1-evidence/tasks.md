@@ -81,3 +81,11 @@ MVP = US1 (the new music-domain evidence). US3 records limits; US2 closes the re
 ## Phase 9: Convergence
 
 - [X] T029 Append screening rows (stage full_text; include as contrary; reason "RP-090: red team RP-151 ...") for Yang et al. 2025 and Astolfi et al. 2024 to `docs/lab/paper/lit/screening-C14.csv` (claim_reason C14-R1) per FR-009 (missing)
+
+## Phase 10: Convergence
+
+- [X] T030 Set the Yang et al. 2025 (doi:10.52202/085713-3757) C14-R1 contrary `directness` to direct under the C14 rule (objective relations measured on LLM outputs across training configurations, consistent with Astolfi and Cideron), with a `directness_note`, per FR-002 and review-round4-C14.json worker_field_fixes (contradicts)
+- [X] T031 Fix the Astolfi et al. 2024 (arxiv:2406.10429) C14-R1 contrary `locator` to "Abstract (p. 1); Sec 3.1 \"Consistency-realism\" paragraph and Fig. 1 (pp. 6-7)" and its `verification` note (Sec 3.1, not Sec 4) per FR-003 and review-round4-C14.json contrary_reviews (contradicts)
+- [X] T032 Fill `music_domain` (verified from title and method) on every C14-R1 link and contrary entry where missing and recompute `directness_music_rule` as direct only if music_domain and directness == "direct" per FR-002 and review-round4-C14.json directness_rule_review (partial)
+- [X] T033 Add to the C14-R1 `argument_note` that Yang's and Astolfi's relations are between training or sampling configurations, not among ranked candidates, so they bound the reason only by analogy; <= 4 sentences; bump `argument_note_revision` per FR-007 and review-round4-C14.json argument_notes (partial)
+- [X] T034 Correct the Astolfi et al. limitation: the LDM family is external and only PerCo is from the authors' group, per FR-003 and review-round4-C14.json contrary_reviews (partial)
