@@ -1,0 +1,14 @@
+== altered oracle copy (midi_bytes 3030 -> 3031 in a temporary copy; committed oracles untouched)
+ORACLE song_claude_mock: $.steps[17].obs.midi_bytes: expected 3031 actual 3030
+regenerate: mg_core_tests round5_journeys_check tests/fixtures/round5_journeys --write-oracles tests/fixtures/round5_journeys/oracles
+round5_journeys_check: FAILED 1 of 1 journeys
+exit=1
+== deterministic regeneration: two --write-oracles runs
+round5_journeys_check: OK journeys=5 steps=61 stages=8 (oracles written)
+round5_journeys_check: OK journeys=5 steps=61 stages=8 (oracles written)
+byte-identical: yes
+equals committed: album_sequence_export.json
+equals committed: mcp_agent_song.json
+equals committed: provider_failure_offline.json
+equals committed: song_claude_mock.json
+equals committed: song_local_refused_repair.json

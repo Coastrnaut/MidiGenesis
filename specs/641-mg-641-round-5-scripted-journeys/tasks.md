@@ -59,8 +59,8 @@ Independent test: `--only song_local_refused_repair` and `--only provider_failur
 - [X] T019 Write the oracles once with --write-oracles, run twice and confirm byte-identical; commit tests/fixtures/round5_journeys/oracles/*.json
 - [X] T020 Determinism and diff output: run with a deliberately altered oracle copy in a temp dir to see the ORACLE line and regenerate command (log in evidence)
 - [X] T021 Run docs.round5_journey_oracles and its negative self-test
-- [ ] T022 Native verification: Release build, `ctest --preset windows-msvc-release -R "round5_journey|round5_cli_journey"`, core-release build and `ctest --preset windows-msvc-core-release -R round5_journeys`; regressions `-R "^(cli|mcp|workspace|core\.album|core\.mcp|governance|docs)\."` subsets; logs under .autonomy/evidence/MG-641/
-- [ ] T023 Evidence: source revision, run logs, README of the evidence folder
+- [X] T022 Native verification: Release build, `ctest --preset windows-msvc-release -R "round5_journey|round5_cli_journey"`, core-release build and `ctest --preset windows-msvc-core-release -R round5_journeys`; regressions `-R "^(cli|mcp|workspace|core\.album|core\.mcp|governance|docs)\."` subsets; logs under .autonomy/evidence/MG-641/
+- [X] T023 Evidence: source revision, run logs, README of the evidence folder
 - [X] T024 Extension note in specs/641-mg-641-round-5-scripted-journeys/contracts/round5-journeys.md: which pending feature extends which journey and which oracle it regenerates
 
 ## Optional real validation (not part of this feature)
