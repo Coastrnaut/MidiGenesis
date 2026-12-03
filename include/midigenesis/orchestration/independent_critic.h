@@ -19,6 +19,7 @@
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/score.h"
 #include "midigenesis/evolution/critic_guided.h"
+#include "midigenesis/orchestration/prompt_kit.h"
 #include "midigenesis/orchestration/role.h"
 #include "midigenesis/orchestration/state.h"
 
@@ -46,6 +47,11 @@ struct CriticOptions {
     std::vector<std::string> metrics;  // registered metric ids; empty = the default set (MG-281 offline critic metrics)
     double flagThreshold = 0.15;       // MG-272 localization threshold on the normalized scale
     std::size_t maxFindings = kMaxCriticFindings;
+    // MG-625: when set and a provider is enabled, the provider is asked for an MGL statement diff (mg.critic.mgl_diff/1)
+    // citing the findings as facts F1..Fn instead of a prose commentary. The diff is checked and reported, never applied.
+    std::string planMgl;
+    std::string planRevision;          // the revision the diff must name as base_revision
+    std::vector<std::string> locks;    // locked statement keys or names the diff must not touch
 };
 std::vector<std::string> defaultCriticMetrics();
 
@@ -81,6 +87,10 @@ struct CriticReport {
     std::vector<std::string> context;     // explicit context as received
     std::string basis;                    // the honest statement of what the critique rests on
     std::string summary, commentary;
+    // MG-625: the provider's MGL diff when planMgl was given: the checked changes, or why the reply was not used.
+    bool diffRequested = false;
+    std::vector<CriticDiffChange> diff;
+    std::vector<std::string> diffReasons;
     Provenance provenance;
     bool truncated = false;
     std::string error;  // orch.critic.bad_options | orch.critic.empty_score

@@ -374,6 +374,29 @@ SpecialistOutput runSpecialist(const std::string& role, const Snapshot& s, const
     brief["to_bar"] = a.toBar;
     brief["task"] = "Improve this track in this section only. Use the guard facts; stage a change with the propose tool if it helps.";
     brief["guard_facts"] = out.facts;
+    if (role == kMelody) {
+        // MG-625: the melody role sees the chord on every beat of its window (lab K5), so strong beats can land on
+        // chord tones. Bars are score bars (1-based); at most 64 slots.
+        const Composition& c = s.project.score;
+        std::vector<MelodyChordSlot> slots;
+        int beatsPerBar = 4;
+        for (int b = a.fromBar; b >= 1 && b <= a.toBar && slots.size() < 64; ++b) {
+            const Tick start = c.timeMap.barToTick(b - 1);
+            const Tick beat = c.timeMap.ticksPerBeat(b - 1);
+            const Tick len = c.timeMap.ticksPerBar(b - 1);
+            if (beat <= 0 || len <= 0) break;
+            beatsPerBar = static_cast<int>(len / beat);
+            for (int k = 0; k < beatsPerBar && slots.size() < 64; ++k) {
+                const Tick t = start + static_cast<Tick>(k) * beat;
+                for (const auto& e : c.chords)
+                    if (t >= e.start && t < e.start + e.duration) {
+                        slots.push_back(MelodyChordSlot{b, k + 1, e.symbol, e.pitchClasses});
+                        break;
+                    }
+            }
+        }
+        if (!slots.empty()) brief["chords_per_beat"] = formatChordSlots(slots, beatsPerBar);
+    }
     const std::string commentary = detail::providerCommentary(ctx, titleOf(role), brief, out.provenance);
     if (!commentary.empty()) out.notes.push_back("commentary: " + commentary);
     // Native candidate (offline) for the window, else a deterministic regeneration of the window.

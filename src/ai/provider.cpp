@@ -276,4 +276,8 @@ Result<SongPlan> planWithModelFallback(ModelProvider* provider, const std::strin
     return planWithFallback(&adapter, prompt, maxAttempts, seed, report);
 }
 
+bool validReasoningSetting(std::string_view value) {  // MG-625
+    return value.empty() || value == "off" || value == "low" || value == "medium" || value == "high";
+}
+
 }  // namespace mg::ai
