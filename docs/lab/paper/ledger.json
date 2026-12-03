@@ -2541,7 +2541,7 @@
      "claim-evidence-matrix.csv",
      "lit/C20.json"
     ],
-    "speckit": "Phase B merges awaiting re-review (RP-116 T017 OpenAlex open)"
+    "speckit": "RP-157 answered; merges awaiting re-review; RP-116 T017 OpenAlex open"
    },
    "spec": "specs/rp-114-c20-r1-evidence"
   },
@@ -2569,7 +2569,7 @@
      "claim-evidence-matrix.csv",
      "lit/C20.json"
     ],
-    "speckit": "Phase B merges awaiting re-review (RP-116 T017 OpenAlex open)"
+    "speckit": "RP-157 answered; merges awaiting re-review; RP-116 T017 OpenAlex open"
    },
    "spec": "specs/rp-115-c20-r2-evidence"
   },
@@ -2597,7 +2597,7 @@
      "claim-evidence-matrix.csv",
      "lit/C20.json"
     ],
-    "speckit": "Phase B merges awaiting re-review (RP-116 T017 OpenAlex open)"
+    "speckit": "RP-157 answered; merges awaiting re-review; RP-116 T017 OpenAlex open"
    },
    "spec": "specs/rp-116-c20-r3-evidence"
   },
@@ -2625,7 +2625,7 @@
      "claim-evidence-matrix.csv",
      "lit/C20.json"
     ],
-    "speckit": "Phase B merges awaiting re-review (RP-116 T017 OpenAlex open)"
+    "speckit": "RP-157 answered; merges awaiting re-review; RP-116 T017 OpenAlex open"
    },
    "spec": "specs/rp-117-c20-r4-evidence"
   },
@@ -2939,14 +2939,14 @@
    "kind": "argument",
    "priority": "P1",
    "acceptance": "After the C20 evidence tasks: write the claim's argument in argument-map.md - claim as finally worded, warrant (why the four reasons together entail it), scope qualifiers, the strongest counterargument from counterarguments.md with rebuttal or concession, the experiment results (X1-X7) that bear on it, and its links to other claims (which claims it supports or depends on) in the combined thesis. Independent adversarial check of the node; manuscript sentences updated to match. Every finding of the red team RP-157 (lit/redteam-C20.json) is answered in the node and in lit/C20.json (rebuttal with evidence, narrowed wording, concession or dropped reason); the node may not close while a finding is unanswered.",
-   "status": "blocked",
+   "status": "implemented_awaiting_review",
    "evidence": [],
    "blockers": [
     "RP-157 red team"
    ],
    "spec": "specs/rp-137-c20-argument",
    "progress": {
-    "speckit": "node written; awaiting RP-157 red team and re-review"
+    "speckit": "RP-157 answered; merges awaiting re-review; RP-116 T017 OpenAlex open"
    }
   },
   {
@@ -3788,6 +3788,10 @@
   {
    "date": "2026-12-03",
    "event": "RP-062,RP-063,RP-064,RP-065,RP-124: in_progress - applying round-4 re-review fixes"
+  },
+  {
+   "date": "2026-12-03",
+   "event": "RP-114,RP-115,RP-116,RP-117,RP-137: implemented_awaiting_review - RP-157 answered; merges awaiting re-review; RP-116 T017 OpenAlex open"
   }
  ]
 }
