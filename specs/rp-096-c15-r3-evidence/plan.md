@@ -10,8 +10,8 @@ Verify the two scout-theory candidates for C15-R3 (Richards 2016 film themes, MT
 features, ISMIR) against registry identity, the cached open-access PDF and its locator; merge each that passes into
 C15-R3 `links` as indirect, with `revision: 3`, `merged_from: "scout-theory"` and `music_domain: true`, else drop and
 log; confirm the argument note keeps the reviewer's "one unconstrained generator" wording and the concession that
-structure tokens did not guarantee realised structure; report the leftover "tend to lack" in `revised_text` to the
-lead. Research only; no native build.
+structure tokens did not guarantee realised structure; narrow `revised_text` to the studied generator family with a
+dated `wording_log` entry (lead decision 2026-12-03). Research only; no native build.
 
 ## Technical Context
 
@@ -27,7 +27,7 @@ lead. Research only; no native build.
 **Project Type**: research documentation (evidence record)
 **Performance Goals**: n/a (2 candidates; <= 6 registry calls)
 **Constraints**: open access only; quotes < 15 words; no git writes; `.specify/feature.json` untouched; writes wait for
-"proceed" and re-read `lit/C15.json`; edits touch only C15-R3; `revised_text` not edited
+"proceed" and re-read `lit/C15.json`; edits touch only C15-R3; `revised_text` narrowed by lead decision
 **Scale/Scope**: 1 reason, 2 candidates, 3 counted links unchanged (3 direct)
 
 ## Constitution Check

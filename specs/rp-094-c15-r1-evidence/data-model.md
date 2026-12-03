@@ -3,15 +3,16 @@
 Reuses `specs/rp-001-evidence-round2/data-model.md` (Reason, Link, Review verdict). Additions for this task:
 
 ## Link (merged, MPB and Classical NCT)
-Fields kept from the scout candidate: `work_key, title, authors, year, venue, doi, locator, finding, bearing,
-directness, cache_file, cache_sha256, source_url, access, verdict_proposed, revision, scout` plus any registry fields
-filled (`openalex`, `url`, `entailment`, `context`, `limitations` where the candidate used `bearing`).
+Fields kept from the scout candidate (full schema): `work_key, title, authors, year, venue, doi, openalex, url,
+access, locator, finding, entailment, context, limitations, counterevidence, directness, cache_file, cache_sha256,
+source_url, verdict_proposed, scout` and any other field the candidate carries; registry values fill `openalex`.
 Set or added: `revision: 3`, `merged_from: "scout-theory"`, `music_domain: true`, `directness: "indirect"` with the
 scout label kept in a note, `verified: {identity, hash_match, locator_read, date}`.
 Validation: `access == "full_text"`; recomputed sha256 equals `cache_sha256`; `work_key` not already in C15-R1.
 
 ## Contrary item (merged, Reed)
-Same kept fields; `bearing` required; `limitations` replaced by a real limitation; `revision: 3`,
+Contrary schema kept (`bearing` required); the candidate has no `limitations` field, so one read from the text is
+added; `revision: 3`,
 `merged_from: "scout-theory"`, `music_domain: true`.
 
 ## Reason C15-R1 (after)

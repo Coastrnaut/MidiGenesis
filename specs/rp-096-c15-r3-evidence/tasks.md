@@ -6,35 +6,35 @@ Paths are relative to `docs/lab/paper/` unless they start with `specs/` or `docs
 Format: `- [ ] T### [P] [US#] description path`. No test tasks beyond the quickstart checks (research-only).
 
 ## Phase 1: Setup
-- [ ] T001 Use scratch dir C:/Users/rpanc/AppData/Local/Temp/claude/86cb68cd55a1d0bc/11a82ecd-8dae-4e3c-9afd-47feb53dc079/scratchpad/sk-c15/ for extracted text and registry responses (never inside the repo)
+- [X] T001 Use scratch dir C:/Users/rpanc/AppData/Local/Temp/claude/86cb68cd55a1d0bc/11a82ecd-8dae-4e3c-9afd-47feb53dc079/scratchpad/sk-c15/ for extracted text and registry responses (never inside the repo)
 
 ## Phase 2: Foundational
-- [ ] T002 Re-read lit/C15.json after "proceed" and save C15-R3's revised_text, links, contrary keys and argument_note as a pre-merge snapshot in the scratch dir; confirm 3 counted / 3 direct against claim-evidence-matrix.csv
+- [X] T002 Re-read lit/C15.json after "proceed" and save C15-R3's revised_text, links, contrary keys and argument_note as a pre-merge snapshot in the scratch dir; confirm 3 counted / 3 direct against claim-evidence-matrix.csv
 
 ## Phase 3: User Story 1 - The scout candidates are verified and merged or dropped (P1)
 Goal: Richards 2016 and van Balen 2013 merged into C15-R3.links as indirect, or dropped with logged reasons.
 Independent test: quickstart.md steps 1-2.
-- [ ] T003 [P] [US1] Resolve identity of doi:10.30535/mto.22.1.3 via Crossref and of doi:10.5281/zenodo.1415623 via DataCite (https://api.datacite.org/dois/10.5281/zenodo.1415623) or OpenAlex by DOI (bearer header from openalex_key, never printed); compare with lit/candidates/scout-theory/C15-R3.json; registry values win; log each call to lit/search-log-C15.jsonl with notes starting "RP-096"
-- [ ] T004 [P] [US1] Recompute sha256 of docs/pdf/richards2016-mto-film-themes.pdf (expect df73e3631830e1559274ee793f53faac76f7b6f8ad359afecdc9f1c8afb821bd) and docs/pdf/vanbalen2013-ismir-chorus.pdf (expect 84df6a7484d6b06984e2d9d79d57ed595ba530e3277e5991d8e551a315360dcd)
-- [ ] T005 [P] [US1] Extract text to the scratch dir and read Richards paras [7]-[8] and [60]-[61], Examples 37-38; van Balen Sec 2.3, Sec 3, Table 1, Sec 4-5 (check 7,762 sections, F = 0.52 vs 0.36); correct paraphrases if needed (quotes < 15 words)
-- [ ] T006 [US1] Duplicate check: work_key and DOI of each candidate against all C15-R3 links and contrary items in lit/C15.json (the C15-R2 Richards entry is separate)
-- [ ] T007 [US1] For each candidate passing T003-T006, append to C15-R3.links in lit/C15.json keeping every candidate field, setting "revision": 3, "merged_from": "scout-theory", "music_domain": true, "directness": "indirect", "verified" {identity, hash_match, locator_read, date}; van Balen limitations must state audio-only and correlational
-- [ ] T008 [US1] For any candidate failing a check, do not merge; record the reason for the T011 screening row (decision=exclude)
+- [X] T003 [P] [US1] Resolve identity of doi:10.30535/mto.22.1.3 via Crossref and of doi:10.5281/zenodo.1415623 via DataCite (https://api.datacite.org/dois/10.5281/zenodo.1415623) or OpenAlex by DOI (bearer header from openalex_key, never printed); compare with lit/candidates/scout-theory/C15-R3.json; registry values win; log each call to lit/search-log-C15.jsonl with notes starting "RP-096"
+- [X] T004 [P] [US1] Recompute sha256 of docs/pdf/richards2016-mto-film-themes.pdf (expect df73e3631830e1559274ee793f53faac76f7b6f8ad359afecdc9f1c8afb821bd) and docs/pdf/vanbalen2013-ismir-chorus.pdf (expect 84df6a7484d6b06984e2d9d79d57ed595ba530e3277e5991d8e551a315360dcd)
+- [X] T005 [P] [US1] Extract text to the scratch dir and read Richards paras [7]-[8] and [60]-[61], Examples 37-38; van Balen Sec 2.3, Sec 3, Table 1, Sec 4-5 (check 7,762 sections, F = 0.52 vs 0.36); correct paraphrases if needed (quotes < 15 words)
+- [X] T006 [US1] Duplicate check: work_key and DOI of each candidate against all C15-R3 links and contrary items in lit/C15.json (the C15-R2 Richards entry is separate)
+- [X] T007 [US1] For each candidate passing T003-T006, append to C15-R3.links in lit/C15.json keeping every candidate field, setting "revision": 3, "merged_from": "scout-theory", "music_domain": true, "directness": "indirect", "verified" {identity, hash_match, locator_read, date}; van Balen limitations must state audio-only and correlational
+- [X] T008 [US1] For any candidate failing a check, do not merge; record the reason for the T011 screening row (decision=exclude)
 
 ## Phase 4: User Story 2 - The argument note follows the reviewer caveat (P1)
 Goal: C15-R3.argument_note, at most 4 sentences, "one unconstrained generator", structure-token concession kept.
 Independent test: quickstart.md step 3.
-- [ ] T009 [US2] Re-check C15-R3.argument_note in lit/C15.json: keep entailment from Dai, MeloForm and the Jazz Transformer study ("one unconstrained generator fell short") and the concession that structure tokens did not raise long-range repetition; add merged items only as "(pending re-review)" if within 4 sentences
-- [ ] T010 [US2] Do not edit C15-R3.revised_text; add an "Open item for the lead" line to this tasks.md and the final report: revised_text still reads "unconstrained generators tend to lack", which rests on one generator family per the round-2 review
+- [X] T009 [US2] Re-check C15-R3.argument_note in lit/C15.json: keep entailment from Dai, MeloForm and the Jazz Transformer study ("one unconstrained generator fell short") and the concession that structure tokens did not raise long-range repetition; add merged items only as "(pending re-review)" if within 4 sentences
+- [X] T010 [US2] Narrow C15-R3.revised_text in lit/C15.json (lead decision 2026-12-03) so it names the generator family the round-2 review found (the Jazz Transformer study) instead of "unconstrained generators tend to lack"; append to C15-R3.wording_log "2026-12-03 RP-096 (lead decision): narrowed to the studied generator family per round-2 review"
 
 ## Phase 5: User Story 3 - Searches and decisions logged (P2)
 Independent test: quickstart.md step 4.
-- [ ] T011 [US3] Append one screening row per candidate to lit/screening-C15.csv (stage=full_text, decision include|exclude, reason, claim_reason=C15-R3)
-- [ ] T012 [US3] Confirm every T003 registry call has a search-log line tagged RP-096 in lit/search-log-C15.jsonl
+- [X] T011 [US3] Append one screening row per candidate to lit/screening-C15.csv (stage=full_text, decision include|exclude, reason, claim_reason=C15-R3)
+- [X] T012 [US3] Confirm every T003 registry call has a search-log line tagged RP-096 in lit/search-log-C15.jsonl
 
 ## Phase 6: Polish
-- [ ] T013 Run quickstart.md steps 1-6 and fix any failure in the three lit files only
-- [ ] T014 Validate lit/C15.json parses and C15-R3 still has 3 counted links and 3 direct (unchanged); status for the lead: "implemented, awaiting re-review"
+- [X] T013 Run quickstart.md steps 1-6 and fix any failure in the three lit files only
+- [X] T014 Validate lit/C15.json parses and C15-R3 still has 3 counted links and 3 direct (unchanged); status for the lead: "implemented, awaiting re-review"
 
 ## Dependencies
 T001 → T002 → T003..T005 (parallel) → T006 → T007/T008 → T009 → T010 → T011 → T012 → T013 → T014.

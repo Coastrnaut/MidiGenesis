@@ -42,9 +42,10 @@ most 4 sentences; 3 links is a target, not a cap.
 - Q: (Lead decision) What does "closure" count? → A: Only reviewed (matrix-counted) links; merged links end
   "awaiting re-review" and do not raise the counted total.
 - Q: Does implement edit the reason's `revised_text` ("unconstrained generators tend to lack"), which the reviewer
-  flagged in the note? → A: No. Reason wording is the lead's (the assertion outline is lead-only); the lead pass of
-  2026-12-03 already fixed the note. Implement records the leftover phrase as an open item for the lead in tasks.md
-  and in the report, and leaves `revised_text` unchanged.
+  flagged in the note? → A: Yes (lead decision 2026-12-03, Phase B): narrow `revised_text` so it names the generator
+  family the round-2 review found (the Jazz Transformer study) instead of "unconstrained generators tend to lack",
+  and add a dated `wording_log` entry "2026-12-03 RP-096 (lead decision): narrowed to the studied generator family
+  per round-2 review".
 - Q: Which directness labels do the merged links get? → A: Both indirect, as the scout proposed: Richards is an
   analyst-labelled film-theme corpus with no computed similarity; van Balen uses audio features, not symbolic
   input. Both get `"music_domain": true`.
@@ -92,8 +93,8 @@ stated as a limit.
 
 - Hash mismatch or a locator that does not support the finding: correct from the text read, or drop and log.
 - The Richards work is also proposed for C15-R2 (RP-095): each reason merges its own entry with its own locator.
-- The reason's `revised_text` keeps "tend to lack", which the reviewer flagged in the note: left unchanged and
-  reported to the lead as an open item.
+- The reason's `revised_text` keeps "tend to lack", which the reviewer flagged: narrowed to the studied generator
+  family by lead decision, with a dated `wording_log` entry.
 - Concurrent edits to `lit/C15.json`: wait for "proceed" and re-read before writing.
 
 ## Requirements *(mandatory)*
@@ -101,7 +102,7 @@ stated as a limit.
 ### Functional Requirements
 
 - **FR-001**: C15-R3 MUST keep at least 3 counted full-text links and at least 1 direct link (baseline 3/3).
-- **FR-002**: Each candidate MUST be verified before merging: identity via Crossref (and OpenAlex where available),
+- **FR-002**: Each candidate MUST be verified before merging: identity via Crossref, DataCite or OpenAlex,
   the cached PDF in `docs/pdf/` with its sha256, and the locator read by the implementer.
 - **FR-003**: A verified candidate MUST be merged into `links` keeping all its fields, with `revision: 3`,
   `merged_from: "scout-theory"` and `music_domain: true`.
@@ -118,8 +119,9 @@ stated as a limit.
 - **FR-010**: Quotes MUST be under 15 words; open-access full text only.
 - **FR-011**: Merged links MUST be labelled indirect with `music_domain: true`; van Balen's audio-only basis MUST be
   stated in its limitations.
-- **FR-012**: The reason's `revised_text` MUST NOT be edited; the leftover "tend to lack" phrase MUST be reported to
-  the lead as an open item.
+- **FR-012**: The reason's `revised_text` MUST be narrowed to the generator family the round-2 review found, and a
+  dated `wording_log` entry "2026-12-03 RP-096 (lead decision): narrowed to the studied generator family per
+  round-2 review" MUST be added.
 - **FR-013**: The argument note's entailment MUST rest on counted links; merged items MAY be named only with
   "(pending re-review)".
 

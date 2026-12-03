@@ -51,8 +51,8 @@ Resolved autonomously with documented defaults (research lead brief, autonomous 
   (reviewer: indirect), so MPB and Classical NCT are proposed as indirect (scout said direct; both labels recorded
   in the link note for the re-reviewer). Every merged item also gets `"music_domain": true`.
 - Q: Is Reed merged as a link or a contrary item? → A: Contrary, as the scout proposed: it limits chord-fit as a
-  target rather than supporting measurability. Its candidate field `limitations: "None"` is replaced by a real
-  limitation from the text read (analytic, example-based, rock idiom only).
+  target rather than supporting measurability. The candidate has no `limitations` field; implement adds one, read
+  from the text (analytic, example-based, rock idiom only).
 - Q: Does this task run new searches? → A: No; C15-R1 already meets 3 counted / 2 direct. Only verification queries
   (identity, hash, locator) are logged; a new search is out of scope unless verification drops a counted link.
 - Q: The reviewer's Genchel fix is already in the contrary bearing; is any write needed? → A: Implement checks the

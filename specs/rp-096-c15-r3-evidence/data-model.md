@@ -11,7 +11,7 @@ Set or added: `revision: 3`, `merged_from: "scout-theory"`, `music_domain: true`
 Validation: `access == "full_text"`; recomputed sha256 equals `cache_sha256`; work not already in C15-R3.
 
 ## Reason C15-R3 (after)
-- `revised_text`: unchanged (open item for the lead).
+- `revised_text`: narrowed to the studied generator family (lead decision); `wording_log` gains the dated RP-096 entry.
 - `links`: Dai, Jazz Transformer, MeloForm (counted, direct) + up to 2 merged, uncounted.
 - `contrary`: Jazz Transformer Table 2 (unchanged).
 - `argument_note`: <= 4 sentences; "one unconstrained generator"; merged items only "(pending re-review)".

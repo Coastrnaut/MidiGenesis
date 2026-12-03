@@ -31,7 +31,7 @@ No NEEDS CLARIFICATION remained after clarify. Decisions:
 - **Rationale**: The brief requires the implementer to read each locator; the source URLs are OA publisher copies.
 
 ## D5 Reed limitations field
-- **Decision**: Replace `limitations: "None"` with a limitation read from the text (analytic, example-based argument
+- **Decision**: Add a `limitations` field (the candidate has none) with a limitation read from the text (analytic, example-based argument
   on one rock idiom; the 2,266 count is cited from other work, not computed by the author).
 
 ## D6 Argument note

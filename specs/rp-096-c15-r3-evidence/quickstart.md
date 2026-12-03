@@ -3,7 +3,7 @@
 From `C:/GIT/MidiGenesis/docs/lab/paper` after Phase B:
 
 1. `python -I -c "import json;d=json.load(open('lit/C15.json',encoding='utf-8'));r=[x for x in d['reasons'] if x['id']=='C15-R3'][0];print(r['revised_text']);print([(l['work_key'],l.get('directness'),l.get('merged_from')) for l in r['links']])"`
-   → `revised_text` unchanged; three counted direct links unchanged plus `doi:10.30535/mto.22.1.3` and
+   → `revised_text` names the studied generator family (no "tend to lack") and `wording_log` has the RP-096 entry; three counted direct links unchanged plus `doi:10.30535/mto.22.1.3` and
    `doi:10.5281/zenodo.1415623` (indirect, `scout-theory`), or screening rows explaining drops.
 2. Recompute the hashes of `../../pdf/richards2016-mto-film-themes.pdf` and `../../pdf/vanbalen2013-ismir-chorus.pdf`
    and compare with the merged `cache_sha256` values.

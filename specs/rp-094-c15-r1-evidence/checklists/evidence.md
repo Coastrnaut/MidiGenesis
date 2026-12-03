@@ -17,7 +17,7 @@ focus verification and merge rules, then argument note and logging.
 - [ ] CHK002 - Is the set of fields preserved on merge specified, including `revision`, `merged_from` and `music_domain`? [Completeness, Spec §FR-003, data-model.md]
 - [ ] CHK003 - Is the logging requirement for a dropped candidate (file, reason, claim_reason) specified? [Completeness, Spec §FR-005]
 - [ ] CHK004 - Are the note's required contents (joint entailment, strongest counterevidence, answer or concession) defined? [Completeness, Spec §FR-006]
-- [ ] CHK005 - Is the replacement of Reed's `limitations: "None"` with a real limitation required? [Completeness, Spec §Clarifications]
+- [ ] CHK005 - Is adding a real `limitations` field to Reed (the candidate has none) required? [Completeness, Spec §Clarifications]
 
 ## Requirement Clarity
 - [ ] CHK006 - Is the directness rule for MPB and Classical NCT (reviewer precedent over scout label) stated so two reviewers reach the same label? [Clarity, Spec §FR-012, research.md D2]
