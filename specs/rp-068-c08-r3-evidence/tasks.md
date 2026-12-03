@@ -51,5 +51,13 @@ MVP = US1 + US2 (verified contrary merge). US3 follows in the same pass over C08
 
 ## Phase 7: Convergence
 
-- [ ] T011 Lead: record in the RP-068 spec the 2026-12-03 lead decision that superseded the playback-clause clarification (C08-R3 revised_text now ends at "that MIDI lacks."; wording_log reason "no counted source") so spec and data agree per spec Clarifications / plan VI (contradicts)
+- [X] T011 Lead: record in the RP-068 spec the 2026-12-03 lead decision that superseded the playback-clause clarification (C08-R3 revised_text now ends at "that MIDI lacks."; wording_log reason "no counted source") so spec and data agree per spec Clarifications / plan VI (contradicts) — done in T017: the spec decision record covers both the drop and its round-3 reversal
 - [ ] T012 Lead: independently re-review the revision-3 "Encoding Matters" contrary entry in C08-R3 (identity, locator Sec. 3.2-3.3 pp. 71-72, directness direct, bearing) and rerun `tools/integrate.py` so `docs/lab/paper/claim-evidence-matrix.csv` reflects the verdict per FR-010 (partial)
+
+## Phase 8: Convergence
+
+- [X] T013 Restore the playback clause: set C08-R3 revised_text to the reviewer's wording (MusPy, qualitative), correct the R3 note sentence, and append the wording_log line "2026-12-03 RP-068 (lead, round-3 review): playback clause restored; earlier 'no counted source' was false (MusPy)" per review claim_wording, Constitution VI (contradicts)
+- [X] T014 Adopt the reviewer's three-sentence revised_claim in `docs/lab/paper/lit/C08.json` (the "shared subset" wording is contradicted by Encoding Matters) per review claim_wording (contradicts)
+- [X] T015 Correct the Encoding Matters contrary entry in C08-R3: bearing names encoder and software (not exporter), locator "Sec. 3.2-3.3 (pp. 70-72), Figs. 3-8" per review contrary_reviews (partial)
+- [X] T016 Rewrite the C08-R3 argument_note: MusPy supports the playback clause qualitatively; Encoding Matters concession names encoder and software, unclosed tie as a parser difference; no "unreviewed" per FR-007, review R3 (contradicts)
+- [X] T017 Record the reversal of the earlier lead decision in `specs/rp-068-c08-r3-evidence/spec.md` Clarifications per lead message 2026-12-03 (missing)

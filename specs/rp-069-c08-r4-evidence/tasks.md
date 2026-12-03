@@ -55,3 +55,11 @@ MVP = US1 (the direct measurement study merged). US2 and US3 complete the reason
 ## Phase 7: Convergence
 
 - [ ] T013 Lead: independently re-review the three revision-3 links in C08-R4 (Encoding Matters 2018, direct; MEC 2019 extended abstract, direct, identity confirmed via the official MEC 2019 program and PDF hash, url corrected from the 404 folder URL to the linked PDF; Hentschel et al. 2025, indirect, cites the 2019 abstract) and rerun `tools/integrate.py` so `docs/lab/paper/claim-evidence-matrix.csv` reflects the verdicts per FR-010 (partial)
+
+## Phase 8: Convergence
+
+- [X] T014 Encoding Matters R4 link: add limits (one movement, one-way translations, anonymised target formats, onset matching propagates one overrun measure to every later onset) per review R4 (partial)
+- [X] T015 Add the event-matching method to C08-R4 revised_text ("or note events matched by onset") per review claim_wording r4_revised_text (partial)
+- [X] T016 MEC 2019 abstract: replace the synthetic work_key with a resolvable URL-based key (official abstract PDF path), drop the survey assertion "usually asymmetric" from the finding, mark it partial / corroboration only; update its screening row key per review R4 (contradicts)
+- [X] T017 Hentschel et al.: venue "Scientific Data 12, article 685"; finding says "some errors" are invisible, slur-for-tie is an encoder error; mark partial, not support per review R4 (partial)
+- [X] T018 Rewrite the C08-R4 argument_note: Encoding Matters (reviewed, direct) with the propagation caveat; MEC 2019 not cited as support; no "unreviewed" per FR-007, review argument_notes R4 (contradicts)
