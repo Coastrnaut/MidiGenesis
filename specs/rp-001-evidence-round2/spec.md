@@ -35,6 +35,11 @@ Resolved autonomously with documented defaults (no owner questions asked).
   keep their verdicts unless flagged.
 - Q: Is 3 a cap? → A: No; 3 is the target per reason and the owner's "2-3" is the floor range. A fourth link is
   allowed only if it adds a direct study or a different method.
+- Q (2026-12-03, owner-delegated lead decision): Does the 4-sentence `argument_note` limit bind every later edit of a
+  note? → A: No. The limit (User Story 2, FR-006) applies to the note as first written in each evidence round. Later
+  review rounds and red-team merges are governed by their own review files (`lit/review-*.json`,
+  `lit/redteam-*.json` responses) and may lengthen a note; the review file records each such change. A note longer
+  than 4 sentences after a review round or red-team merge is therefore not a violation of this spec.
 
 ## User Scenarios & Testing *(mandatory)*
 

@@ -33,3 +33,5 @@
 - Decision: `argument_note_revision` 3; note structure: (1) mir_eval and Musgrave carry isolation; (2) merged music
   links show the confound in MIR; (3) MARBLE only illustrates; (4) concession: fixed interface fixes its own choices
   and biases (mir_eval Sec 5; MARBLE Sec 5).
+
+- Design-file refresh (2026-12-03): plan.md Target Platform refreshed to match delivery: the research worktree C:/GIT/MidiGenesis/.claude/worktrees/research-paper (branch research/paper).

@@ -136,3 +136,8 @@ Node replaced by review-round6-C18 node_review.proposed_node_275_words. Code fac
 | Experiments | RQ18 offline arms runnable, not run; '(within pieces)' dropped | handoff.md:57-58; experiments.md:110 (X6 24/24) |
 
 Word count: 275 (wc -w, heading included). Counted links (integrate.py load_reviews/countable in memory, this round's review included): R1 4/3, R2 4/2, R3 4/0, R4 5/4. Counting-field check unchanged: all revision-3 links complete; the same 10 older links (revision < 3) lack source_url but carry access full_text and sha256. quality_gate scan: 0 wording hits.
+
+## Design-file refresh (2026-12-03)
+
+data-model.md refreshed to match delivery: 250 target / 275 hard limit by `wc -w` of the whole node block, and
+the current edge list (depends on C01 proposed; supported by C03, C17; related to C19 proposed; C16 sibling).

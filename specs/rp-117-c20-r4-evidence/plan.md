@@ -28,7 +28,7 @@ audit table `verification.md` (at implement).
 **Testing**: JSON parses; sha256 match; note at most 4 sentences; one screening row per candidate; no direct label
 without a test; other reasons unchanged; governance/docs ctest subset unaffected.
 
-**Target Platform**: shared checkout `C:/GIT/MidiGenesis`.
+**Target Platform**: the research worktree `C:/GIT/MidiGenesis/.claude/worktrees/research-paper` (branch research/paper; refreshed 2026-12-03).
 
 **Project Type**: research evidence record.
 

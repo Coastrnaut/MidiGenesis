@@ -1,9 +1,13 @@
 # Quickstart: validate RP-119 (C02 node)
 
-From `C:/GIT/MidiGenesis/docs/lab/paper`:
+From `C:/GIT/MidiGenesis/.claude/worktrees/research-paper/docs/lab/paper` (research worktree, branch research/paper).
+Refreshed 2026-12-03 to the delivered node form (`### C02 (RP-119) - ...` heading and the parent contract's labels;
+spec.md Clarifications, "Checklist review 2026-12-03").
 
-1. `python -I -c "import re;s=open('argument-nodes/C02.md',encoding='utf-8').read();b=s.split('**Sources')[0];print([f in b for f in ['**Final wording','**Warrant','**Qualifiers','**Counterargument','**Experiments','**Edges']],len(re.findall(r'\S+',b.split('## C02',1)[1])))"`
-   should print six True values and a word count of 275 or fewer.
+1. `python -I -c "s=open('argument-nodes/C02.md',encoding='utf-8').read();b=s.split('**Sources')[0];print(b.startswith('### C02 (RP-119) - '),[f in b for f in ['**Claim (final):**','**Warrant:**','**Qualifiers:**','**Strongest counterargument:**','**Response:**','**Experiments:**','**Edges:**']],len(b.split(chr(10),1)[1].split()))"`
+   should print True, seven True values (six field labels plus **Response:**) and a word count of 275 or fewer
+   (whitespace tokens of the field lines between the heading and **Sources**, bold labels included; 274 on
+   2026-12-03).
 2. Compare each cited work in the node with `claim-evidence-matrix.csv`. Each must be counted, or marked provisional.
 3. Each X number in the node must match `experiments.md`.
 4. `git status --short docs/lab/paper/argument-map.md` should show no change from this feature.

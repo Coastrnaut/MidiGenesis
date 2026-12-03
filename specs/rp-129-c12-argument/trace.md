@@ -133,3 +133,8 @@ round-6 findings (1)-(5). Words: 260 in the six fields with bold labels, 251 wit
 Check line excluded); <= 275. Counts R1 10/5, R2 6/4, R3 6/2, R4 7/5 (unchanged).
 
 **Status: round-6 re-review applied.**
+
+## Design-file refresh (2026-12-03)
+
+contracts/node.md refreshed to match delivery: words are counted over the six field bodies with bold labels
+(heading and Check line excluded), as in review-round5/6-C12; "counted over the whole block" superseded.
