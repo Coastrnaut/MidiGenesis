@@ -107,6 +107,10 @@ the choice as `melodySource` and says "no Lead-role track" when there is none.
 - `PARAM chord_snap = 1` on a motif or phrase engine moves each strong-beat note that is not a chord tone to a nearby
   chord tone in the register; onsets, durations and other notes stay as they were. The default `0` keeps the
   earlier output.
+- Leads written for you (owner decision 2026-12-03): when an AI plan (Claude, Qwen or the announced offline plan in the
+  AI song flow) or the built-in planner gives a `LEAD` (or `MELODY`) track a motif or phrase engine, the studio adds
+  `PARAM chord_snap = 1` to the plan it generates from. A `chord_snap` value already in the plan, `0` included, is kept;
+  plans you write yourself are never changed, and the engine default stays `0`.
 - `PARAM span = 7` on a `contour_*` engine draws the contour over eight scale pitches centred in the register, so the
   line moves by step more often (`0`, the default, uses the whole register).
 - `PARAM density_mode = 1` on a track (or an `IN` block) with `DENSITY` below 1 keeps the same thinned notes but holds

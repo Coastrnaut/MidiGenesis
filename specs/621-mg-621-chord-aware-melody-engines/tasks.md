@@ -130,3 +130,17 @@ measure_snap.py plus measure_sentence_guards.py on the four lab songs x seeds 1-
 
 Dependencies: T036 -> T037 -> T038 -> T039 -> T040 -> T042 -> T043 -> T044 -> T045; T041 parallel to T038-T040.
 
+
+## Phase 14: Owner amendment 2026-12-03, second - snap on for authored leads (US7, FR-019..FR-024, SC-007)
+
+Goal: AI- and template-written leads on chord-aware engines run with `chord_snap = 1`; engine default 0; hand-written
+plans byte-identical. Independent test: `core.authored_leads` (Release and Qt-free core).
+
+- [X] T046 [US7] Write tests/core_standalone/authored_leads_check.cpp (lead + motif/phrase engine gets the parameter; explicit 0 and 1 kept at track and IN-block level; non-lead tracks, search_cadence_target and contour leads unchanged; mixed IN-block engines per the data-model rule; idempotent second call; hand-written plan formats byte-identical through the parser/formatter and compile without the rewrite; generationPlanText adds it; planComposition output unchanged; requestFromPlan sets roleParams and composeSong runs the lead with the snap only when the engine declares it, other tracks note-identical) and register `core.authored_leads` in tests/round4_ai_song.cmake; record the red-phase log .autonomy/evidence/MG-621/red-phase-authored-leads.log
+- [X] T047 [US7] Add include/midigenesis/mgl/authored_leads.h and src/mgl/authored_leads.cpp (`AuthoredLeadAddition`, `engineTakesChordSnap`, `snapAuthoredLeads`; "lead track: ROLE lead or melody (case-insensitive)"; "any chord_snap already present (0 or 1) is kept"); add to the mg_core source list in src/CMakeLists.txt and re-run CMake
+- [X] T048 [US7] Apply `snapAuthoredLeads` in src/composer/ai_song_flow.cpp `generationPlanText` (before formatText) and in src/orchestration/lead_composer.cpp `planComposition` (before validateSemantics)
+- [X] T049 [US7] Add `ComposeRequest::roleParams` (include/midigenesis/generators/song.h) applied in src/generators/song.cpp only when the role's engine declares the parameter; set `roleParams[TrackRole::Lead]["chord_snap"] = 1` in src/ai/ai.cpp `requestFromPlan`
+- [X] T050 [US7] Build Release and core-release (-j 8, below normal); run core.authored_leads and the regressions (mgl, generator, ai, llm, prompt_kit, songwriter_guide, catalog, docs, mcp.stdio, ai_song_flow, composer, comparative benchmark, cli) in both presets; save logs under .autonomy/evidence/MG-621/; list any fixture that changed with its reason in research.md D10
+- [X] T051 [US7] Update the MGL reference note on chord_snap if it describes who sets it (docs/mgl), commit scoped on feat/mg-621-snap-for-authored-leads (no attribution)
+
+Dependencies: T046 -> T047 -> T048, T049 -> T050 -> T051.

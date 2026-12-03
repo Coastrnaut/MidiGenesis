@@ -1,0 +1,5 @@
+MG-621 amendment (authored-lead snap), 2026-12-03: the three failures in ctest-release-authored-leads.log and
+ctest-core-release-authored-leads.log (mcp.stdio_resources, mcp.stdio_legacy, core.songwriter_guide) exist on the
+branch base d94fcab1: MG-620 re-pinned the MGL model reference to e769d219 while the base's MCP interop goldens and
+composed prompt pins still name 581bca15. main (9aa1ebdb) already carries the re-pinned goldens and exactly the
+composed pins this build prints (v1 3f74e628, v2 40f9ca1d, v3 80931bbe). This change touches no prompt or reference text.

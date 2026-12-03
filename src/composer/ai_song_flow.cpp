@@ -5,6 +5,7 @@
 #include <map>
 
 #include "midigenesis/composer/brief.h"
+#include "midigenesis/mgl/authored_leads.h"
 #include "midigenesis/mgl/editor.h"
 #include "midigenesis/mgl/format.h"
 
@@ -111,6 +112,9 @@ Result<std::string> generationPlanText(std::string_view proposedMgl, const orch:
         sections.push_back(std::move(st));
     }
     doc.sections = std::move(sections);
+    // MG-621 amendment 2026-12-03 (second): the lead an AI or the built-in planner wrote runs with chord_snap = 1 when
+    // its engine declares it; explicit values stay. The stored proposal keeps the model's exact text.
+    mgl::snapAuthoredLeads(doc);
     auto text = mgl::formatText(doc);
     if (!text.ok()) return Error{"composer.flow.plan", "the reviewed plan cannot be written as MGL"};
     auto check = mgl::checkPlan(*text.text);

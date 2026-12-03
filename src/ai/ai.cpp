@@ -404,6 +404,9 @@ gen::ComposeRequest requestFromPlan(const SongPlan& p, std::uint64_t seed) {
     for (const auto& t : p.tracks) {
         r.roles.push_back(t.role);
         if (gen::GeneratorRegistry::builtin().contains(t.engine)) r.strategyOverride[t.role] = t.engine;
+        // MG-621 amendment 2026-12-03 (second): an AI- or planner-written lead runs with the chord snap when its engine
+        // declares it (composeSong ignores the value otherwise); the engine default stays 0.
+        if (t.role == TrackRole::Lead) r.roleParams[TrackRole::Lead]["chord_snap"] = 1.0;
     }
     r.seed = seed;
     return r;

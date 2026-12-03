@@ -17,6 +17,7 @@
 #include "midigenesis/ai/ai.h"
 #include "midigenesis/generators/genre_profiles.h"
 #include "midigenesis/generators/song.h"
+#include "midigenesis/mgl/authored_leads.h"
 #include "midigenesis/mgl/semantic.h"
 #include "midigenesis/theory/theory.h"
 
@@ -761,6 +762,7 @@ LeadResult planComposition(const CompositionBrief& brief, const RoleContext& ctx
     }
     if (doc.tracks.empty()) return refuse("orch.lead.no_roles", "no playable role remains for this energy curve");
 
+    mgl::snapAuthoredLeads(doc);  // MG-621 amendment 2026-12-03 (second); the HOOK lead has no engine, so a no-op today
     auto sem = mgl::validateSemantics(doc);
     if (!sem.ok()) {
         std::string first;
