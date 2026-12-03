@@ -154,10 +154,24 @@ adds nothing; a synthetic sheet is refused.
 
 ### Error states
 
-`pref.loop.variants`, `pref.loop.pairs`, `pref.loop.repeats`, `pref.loop.key_inside`, `pref.loop.exists`,
-`pref.loop.clip`, `pref.loop.io`, `pref.loop.key` (unreadable key), `pref.loop.sheet` (malformed sheet, wrong package,
-invalid choice), `pref.loop.provenance`; workspace import: `orch.listening.synthetic`, `orch.listening.actor`, `orch.listening.empty` (no rated trial), plus the
-MG-504 `orch.preference.*` and `cand.*` errors.
+| code | triggering condition |
+|---|---|
+| `pref.loop.variants` | fewer than 2 or more than 32 variants; a variant id that is not 1..128 characters of letters, digits and `. _ : @ -`; a variant without a clip; a variant listed twice; a variants file that is not an object with a `variants` array of `{id, clip}` |
+| `pref.loop.pairs` | a pair naming an unknown variant, a variant paired with itself, a pair listed twice, `pairs` not an array of `[a, b]`, or more than 200 trials because too many pairs are listed |
+| `pref.loop.repeats` | more repeated pairs than pairs; pairs plus repeats over 200 trials; repeats that cannot be spaced at least 2 trials apart without a pair back to back |
+| `pref.loop.io` | listening folder or key path not given; the folder cannot be created; a clip cannot be copied; the key or sheet cannot be written |
+| `pref.loop.key_inside` | the key path lies inside the listening folder |
+| `pref.loop.exists` | the listening folder already holds a sheet, or the key file already exists |
+| `pref.loop.clip` | a clip is missing, not a regular file, empty or over 512 MiB, or its copy differs in size from the source |
+| `pref.loop.key` | the answer key is over 16 MiB, not a JSON object, not schema `mg.listening.key/1`, has a malformed package id or seed, or has invalid variants (2..32, unique, with clip) or trials (1..200) |
+| `pref.loop.sheet` | the sheet is over 16 MiB, has a wrong first line or header, an unexpected or malformed line, a trial number not in the package, listed twice or missing, a choice other than A, B, = or same (or blank), lacks the package, provenance or trial header, belongs to another package, or has a different number of trials than the key |
+| `pref.loop.provenance` | the sheet's provenance is missing or not `owner-run` / `synthetic-test` |
+| `orch.listening.actor` | anyone other than the person imports a sheet into the workspace |
+| `orch.listening.synthetic` | a sheet that is not `owner-run` is imported (synthetic sheets are never imported) |
+| `orch.listening.empty` | the imported sheet has no rated trial |
+
+Workspace import also passes through the MG-504 `orch.preference.*` (not permitted, same candidate, no-op, reason,
+record) and `cand.*` errors unchanged; a sheet for another package is refused there as `pref.loop.sheet`.
 
 ### Data ownership
 
