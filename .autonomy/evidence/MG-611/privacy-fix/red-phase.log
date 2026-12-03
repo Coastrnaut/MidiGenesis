@@ -1,0 +1,5 @@
+# red phase 20261203T191355Z on 7aedb502: mg_core_tests role_tool_use_check (core-release) before the fix
+FAIL privacy: a withheld track name never appears in what is sent
+FAIL privacy: tool results name the track by role and number
+FAIL privacy: the model's 'lead 1' reaches the real track (song_notes returns its notes)
+exit 1
