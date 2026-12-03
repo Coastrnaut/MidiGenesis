@@ -119,8 +119,23 @@ Round-3 write scope adds the claim-level fields of lit/C01.json (revised_claim, 
 
 ## Phase 17: Convergence
 
-- [ ] T055 Bring spec.md (Clarifications "two-clause structure (adherence via R1+R2; repeatable realisation and local edits via R3+R4)", the X1 "secondary clause" answer, US1/AC2, US2 "domain-training alternative") and contracts/c01-node.md items 2-5 (R3+R4 secondary clause, single 21-prompt comparison, X1 scope qualifier, domain-training counterargument, X1 "for, secondary clause") into line with the reviewed node with a dated note: since round 6 R3 is plan exposure for correction, R4 bar bookkeeping, old R3/R4 displaced to C20/C07, X1 bears on C20 and the counterargument is ComposerX/verifier training, per spec Edge Cases (re-review changes the wording) and contracts/c01-node.md items 2-5 (contradicts)
+- [X] T055 Bring spec.md (Clarifications "two-clause structure (adherence via R1+R2; repeatable realisation and local edits via R3+R4)", the X1 "secondary clause" answer, US1/AC2, US2 "domain-training alternative") and contracts/c01-node.md items 2-5 (R3+R4 secondary clause, single 21-prompt comparison, X1 scope qualifier, domain-training counterargument, X1 "for, secondary clause") into line with the reviewed node with a dated note: since round 6 R3 is plan exposure for correction, R4 bar bookkeeping, old R3/R4 displaced to C20/C07, X1 bears on C20 and the counterargument is ComposerX/verifier training, per spec Edge Cases (re-review changes the wording) and contracts/c01-node.md items 2-5 (contradicts) — done: spec.md Clarifications got a dated 2026-12-03 supersession note (R3 plan exposure, R4 bar bookkeeping, old R3/R4 displaced to C20/C07, no secondary clause, X1 bears on C20, ComposerX/verifier-training counterargument); X1 answer, US1/AC2 and US2 annotated; contracts/c01-node.md items 2-5 rewritten to the reviewed node with a dated note
 
 ## Phase 18: Node Check line and edge status (RP-002 T057, T042; 2026-12-03)
 
 - [X] T056 Node Check line (outside the word count): "**Check:** pending (lead adversarial check)." -> "**Check:** review-round8-C01 — pass; closed (adversarial-review.md, Round 2 (node checks)).", from docs/lab/paper/adversarial-review.md "Round 2 (node checks)" — done
+
+## Phase 19: Compiler wording (RP-002 T060b; 2026-12-03)
+
+**Goal**: the Claim's "the compiler is untested" read against manuscript Table 2, where MGL compilation is tested (tested-repo, X1, X5). lit/C01.json (revised_claim history, R4 note "compiler advantage untested", counterargument "a compiler sets these by construction, untested") shows the meaning is the compiler's advantage over direct writing, not compilation itself. **Independent test**: node wording below; six fields <= 275 by the RP-002 rule.
+
+- [X] T058 Node Claim (final): "the compiler is untested" -> "the compiler's advantage is untested" (+1 word); offset by Warrant R3 "a plan exposes the lossy prose-to-targets translation" -> "a plan exposes lossy prose-to-targets translation" (article only; "lossy" kept; no qualifier or number removed); node 275 — done
+- [X] T059 Run the RP-002 word count and `python -I scripts/quality_gate.py scan` — done
+
+## Phase 20: Convergence
+
+- [ ] T060 Align lit/C01.json revised_claim "the compiler itself is untested" with the node's "the compiler's advantage is untested" (T058; compilation is tested per manuscript Table 2, X1, X5) and log it in wording_log, so Claim (final) says no more than revised_claim, per contracts/c01-node.md item 1 (partial)
+
+## Phase 21: Convergence
+
+- [X] T061 Amend FR-006 (counterargument = register entry) and FR-013 (one claim with two clauses recorded under Open items) with dated notes matching the reviewed node: the counterargument is ComposerX plus verifier training, and the old R3/R4 were displaced to C20/C07 (Open items "Proposals"), per FR-006 and FR-013 (contradicts) — done: dated notes added to FR-006 and FR-013 in spec.md

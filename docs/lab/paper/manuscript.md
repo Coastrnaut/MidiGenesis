@@ -214,7 +214,7 @@ complexity CoComposer reports an advantage over the single agent. In Text2Score'
 output was valid for only half of the prompts. In the wider literature, role prompts partition a task into
 subproblems, a partition that one agent can also follow; the evidence comes from code and symbolic-music agents and is
 not budget-matched (Deng et al. 2024; Qian et al. 2024; Dong et al. 2024), and separate specialized agents have gained
-only conditionally, with parity or loss in most comparisons at matched budgets or workloads. The music comparisons are
+only conditionally, with parity or loss in most comparisons at matched budgets or workloads (Khatua et al. 2026). <!-- bib: Khatua2026cooperbench (counted link C04-R4). Tran and Kiela (arxiv:2604.02460) and OneFlow (arxiv:2601.12307) are lit/C04.json C04-R1 contrary entries, not counted links, so uncited (RP-002 T060d). --> The music comparisons are
 mixed and unmatched. A separate critic exposes errors mainly when it
 brings information or capability the generator lacks (Olausson et al. 2024; Du et al. 2024; Stechly et al. 2024); but
 see Huang et al. (2024), where multi-agent debate did worse than self-consistency with an equal number of responses, so
@@ -916,7 +916,7 @@ revision. The literature supports bounded revision only with a sound determinist
 gains that depend on the model and with resampling as a competitive baseline; the product's reviser instead reseeds a
 window against the window's distance from the song's own median (`src/orchestration/revision_specialist.cpp:192-214`,
 `src/analysis/localization.cpp:136-147`), the default studio session runs one pass, and the multi-round loop runs only
-in tests. <!-- node: C06 -->
+in tests. <!-- node: C06 --> <!-- verified at pin 6e97dd06 (RP-002 T060f): coordinator.cpp:629-646 calls proposeRevisions once per session; DurableCritiqueLoop::run is called only from full_song_workflow.cpp:431, and runFullSongWorkflow only from tests (full_song_check, test_composer_journey, tests/tools/real_validation.cpp:1446); revision_specialist.cpp and localization.cpp identical to origin/main -->
 
 **MG-287 metric validity study.** The material was 36 original synthetic pieces in three styles, plus the MG-286
 tuning report. No human data was used. The study recorded **11 failures**:
@@ -978,7 +978,7 @@ and plan. Tool use depends strongly on settings. An exploratory MCP trial also f
 2 of 4 songs. Tool observations can ground a model's reasoning in computed facts and reduce hallucinated claims, but
 this was shown for search, calculators and interpreters, not for note inspection (Yao et al. 2023; Gou et al. 2024;
 Schick et al. 2023); musical diagnoses are untested, a small model calling tools itself has also given more wrong
-answers, and validators err in both directions. Recorded action-observation traces let failures like these be
+answers <!-- source: lit/C05.json C05-R1 contrary (Barkley and van der Merwe 2024, arxiv:2410.19385, Llama-3.1-8B GSM8K 83.47% to 60.23%); not a counted link, so uncited (RP-002 T060d) -->, and validators err in both directions. Recorded action-observation traces let failures like these be
 classified coarsely by inspection, although
 automated attribution to a specific step is still unreliable (Cemri et al. 2025; Zhang et al. 2025). None of this
 tests whether tools help. <!-- node: C05 -->

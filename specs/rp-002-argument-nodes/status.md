@@ -55,6 +55,7 @@ the thesis, pillars, dependency structure, Edges tables and status table.
 | T054, T055 stale edge notes C12, C17, C20 | - | - | done | verified in argument-nodes C12, C17, C20 (2026-12-03 working tree) |
 | T056 word recount | all | - | done | spec rule: max 275 (C02 263); with bullet markers counted 281 max (not the rule) |
 | T043-T045 Phase 10 convergence | all | - | done | C05/C13 labels; status.md |
+| T060 T026 audit follow-ups | all | - | partly done | (a), (b), (d), (e) done 2026-12-03; (c) waits for C13 (T061); see "Manuscript alignment (T026)" |
 
 ## Trace audit (T030, SC-002), 2026-12-03
 
@@ -112,4 +113,4 @@ Sentences checked per claim (manuscript.md section: verdict; rewrite). SC-005 = 
   tracing of LLM-imported material; labels checked for form only).
 - C20: §1 Contrib. 4, §5.1, §9, §10: narrowed (inspection possible, not practised) and added (LLM results recorded,
   not reproducible; repetition is not replication).
-Open follow-ups: tasks.md T060.
+Follow-ups (tasks.md T060), 2026-12-03: (a) combined thesis in argument-map.md replaced by the audited draft, marked draft until C13 closes (T029); (b) C01 Claim reads "the compiler's advantage is untested" (node 275); (d) CooperBench cited in §2.2 (Khatua2026cooperbench, counted C04-R4 link); Tran and Kiela, OneFlow and the 8B tool-calling result are R1 contrary entries, not counted links, so uncited with source comments (integrate.py behaves as designed); (e) C06 one-pass and test-only loop verified at pin 6e97dd06. Open: (c) §5.8 Jaques citation waits for C13 (T061); product name "Originality screening" kept.
