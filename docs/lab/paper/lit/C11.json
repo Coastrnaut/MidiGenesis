@@ -1,7 +1,7 @@
 {
  "claim": "C11",
  "claim_text": "A provider-neutral layer enables scoped local-versus-remote comparison.",
- "revised_claim": "Design rationale, not an empirical finding: no study found evaluates a provider-neutral layer itself. The cited work motivates its parts: a common task contract, per-provider capability checks, cost/latency logging and separated failure categories should make local-versus-remote comparisons more interpretable, but a single common prompt and format can itself favour some models (multi-prompt evaluation is preferable), provider-reported usage can be unreliable, token counts are not comparable across tokenizers, and conclusions stay scoped to pinned model versions.",
+ "revised_claim": "Design rationale, not an empirical finding: no study found evaluates a provider-neutral layer itself. The cited work motivates its parts: a common task contract, per-provider capability checks, cost/latency logging and separated failure categories should make local-versus-remote comparisons more interpretable, but a single common prompt and format can itself favour some models (multi-prompt evaluation is preferable), one provider's reported thinking-token counts could not be checked against its visible output and its budget is documented as a guide rather than a cap, token counts are not comparable across tokenizers, and conclusions stay scoped to pinned model versions.",
  "reasons": [
   {
    "id": "C11-R1",
@@ -386,5 +386,8 @@
    "how_it_compares": "Standardized multi-provider evaluation with efficiency metrics; not agentic or music-specific."
   }
  ],
- "gaps": "No study compares local (LM Studio/Qwen) versus remote Claude in a symbolic music pipeline; capability gating itself is not evaluated in the literature; RouteLLM (ICLR 2025) screened but not needed. No cited study evaluates a provider-neutral layer; the claim is a design rationale assembled from evidence about its parts."
+ "gaps": "No study compares local (LM Studio/Qwen) versus remote Claude in a symbolic music pipeline; capability gating itself is not evaluated in the literature; RouteLLM (ICLR 2025) screened but not needed. No cited study evaluates a provider-neutral layer; the claim is a design rationale assembled from evidence about its parts.",
+ "wording_log": [
+  "2026-12-03 lead: applied wording corrections from review-rereview-C04-...-C14.json"
+ ]
 }

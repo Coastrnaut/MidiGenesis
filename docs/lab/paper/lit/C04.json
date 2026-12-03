@@ -1,7 +1,7 @@
 {
  "claim": "C04",
  "claim_text": "Specialized agents may improve multitrack coordination under matched inference budgets.",
- "revised_claim": "Specialized role prompts can improve task decomposition and coverage of subproblems, but published gains for multi-agent LLM systems (including music systems) were obtained at higher inference budgets; in the studies that matched budgets, single strong agents matched them, and in symbolic music the only single-vs-multi-agent comparison found (CoComposer, Table 2) had a single GPT-4o agent scoring above ComposerX on an automatic audio-aesthetics predictor. Role specialization for multitrack coordination is therefore a hypothesis to test with budget-matched single-agent baselines, not an expected benefit. The 'explicit scheduling reveals conflicts' reason is blocked (no supporting literature).",
+ "revised_claim": "Specialized role prompts can improve task decomposition and coverage of subproblems, but published gains for multi-agent LLM systems (including music systems) were obtained at higher inference budgets; in the one study found that matched budgets (a 2026 preprint), a single strong agent matched them, and in symbolic music the only single-vs-multi-agent comparison found (CoComposer, Table 2) had a single GPT-4o agent scoring above ComposerX on an automatic audio-aesthetics predictor. Role specialization for multitrack coordination is therefore a hypothesis to test with budget-matched single-agent baselines, not an expected benefit. The 'explicit scheduling reveals conflicts' reason is blocked (no supporting literature).",
  "reasons": [
   {
    "id": "C04-R1",
@@ -338,5 +338,8 @@
    "how_it_compares": "Staged LLM expert plus trained symbolic generator and tool-based checks for melody; resembles plan-then-generate, but melody only and generator is a neural model rather than deterministic engines."
   }
  ],
- "gaps": "No budget-matched study of role specialization for multitrack symbolic music; music studies rely on human listening tests or audio aesthetics predictors; C04-R4 blocked (no evidence that explicit scheduling or staging reveals conflicts); ComposerX ISMIR 2024 version identified via Zenodo, full text read from arXiv v2. One candidate (arXiv:2609.04217) excluded for an identity anomaly."
+ "gaps": "No budget-matched study of role specialization for multitrack symbolic music; music studies rely on human listening tests or audio aesthetics predictors; C04-R4 blocked (no evidence that explicit scheduling or staging reveals conflicts); ComposerX ISMIR 2024 version identified via Zenodo, full text read from arXiv v2. One candidate (arXiv:2609.04217) excluded for an identity anomaly.",
+ "wording_log": [
+  "2026-12-03 lead: applied wording corrections from review-rereview-C04-...-C14.json"
+ ]
 }

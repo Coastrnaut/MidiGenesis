@@ -91,7 +91,7 @@
   {
    "id": "C10-R2",
    "text": "Because data minimization bounds payload scope.",
-   "revised_text": "Because data minimization limits what a recipient can learn, and free text sent to an LLM carries more inferable personal information than the task needs.",
+   "revised_text": "Because data minimization limits what a recipient can learn, and free text sent to an LLM can carry inferable personal information; that payloads carry more than the task needs rests on a single reported case.",
    "status": "narrowed",
    "links": [
     {
@@ -262,7 +262,7 @@
   {
    "id": "C10-R4",
    "text": "Because transcript controls limit retained sensitive artifacts.",
-   "revised_text": "Because LLM conversation transcripts routinely contain personal and sensitive material, so any retained transcript store holds such text; making retention opt-in avoids creating that store by default.",
+   "revised_text": "Because LLM conversation transcripts often contain personal and sensitive material, so any retained transcript store holds such text; making retention opt-in avoids creating that store by default.",
    "status": "narrowed",
    "links": [
     {
@@ -342,5 +342,8 @@
    "how_it_compares": "Data-flow policies for tool-using agents; MidiGenesis enforces coarser host allowlists and propose-only tools."
   }
  ],
- "gaps": "No study measures disclosure reduction from an offline-by-default LLM application; no work on music/creative-tool payloads; Hoepman and Spiekermann are normative; Gürses et al. 2011 and Little-and-Rubin-type privacy texts not read. Mireshghallah (COLM) and CaMeL read as preprints."
+ "gaps": "No study measures disclosure reduction from an offline-by-default LLM application; no work on music/creative-tool payloads; Hoepman and Spiekermann are normative; Gürses et al. 2011 and Little-and-Rubin-type privacy texts not read. Mireshghallah (COLM) and CaMeL read as preprints.",
+ "wording_log": [
+  "2026-12-03 lead: applied wording corrections from review-rereview-C04-...-C14.json"
+ ]
 }
