@@ -39,7 +39,8 @@ const char* kPlan =
     "TRACK STR { ENGINE motif_inversion_answer; ROLE STRINGS; REGISTER C3..C5 }\n"
     "TRACK SWITCH { ENGINE contour_arch; ROLE LEAD; REGISTER C4..C6; IN B1 { ENGINE phrase_sentence } }\n"
     "TRACK MIXED { ENGINE antecedent_consequent; ROLE LEAD; REGISTER C4..C6; IN A1 { DENSITY 0.9 }; IN B1 { ENGINE contour_wave } }\n"
-    "TRACK INKEEP { ENGINE contour_arch; ROLE LEAD; REGISTER C4..C6; IN B1 { ENGINE motif_sequence_up; PARAM chord_snap = 0 } }\n";
+    "TRACK INKEEP { ENGINE contour_arch; ROLE LEAD; REGISTER C4..C6; IN B1 { ENGINE motif_sequence_up; PARAM chord_snap = 0 } }\n"
+    "TRACK PART { ENGINE phrase_sentence; ROLE LEAD; REGISTER C4..C6; IN B1 { PARAM chord_snap = 0 } }\n";
 
 const mgl::TrackStmt* track(const mgl::Document& d, const std::string& name) {
     for (const auto& t : d.tracks)
