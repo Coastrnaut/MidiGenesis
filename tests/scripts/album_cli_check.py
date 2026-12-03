@@ -55,6 +55,10 @@ def main():
     rc, j, err = run_json(exe, "album", "show", ws)
     check(rc == 0 and j and j.get("album") is None, "show on an empty workspace: rc=%d %s" % (rc, j or err))
 
+    # MG-630: album metrics need an album, like album check.
+    rc, j, err = run_json(exe, "album", "metrics", ws)
+    check(rc != 0 and j and j["error"]["code"] == "ws.album.none", "metrics without an album refused: rc=%d %s" % (rc, j or err))
+
     rc, j, err = run_json(exe, "album", "set", ws, "--file", fixtures / "album.json", "--reason", "bible and planned tracks")
     check(rc == 0 and j and j["revision"]["number"] == 1, "set: rc=%d %s" % (rc, j or err))
     if FAILS:
@@ -137,6 +141,25 @@ def main():
 
     rc, out_text, err = run(exe, "album", "check", ws)
     check(rc == 0 and "classic-v1" in out_text and "pass" in out_text, "text check output")
+
+    # MG-630: cross-track album metrics, read-only.
+    rc, j, err = run_json(exe, "album", "metrics", ws)
+    check(rc == 0 and j and j["ok"] is True, "metrics: rc=%d %s" % (rc, j or err))
+    if j and j.get("ok"):
+        m = j["metrics"]
+        check(m["schema"] == "mg.album.metrics/1", "metrics schema")
+        check(m["order"] == ["ignition", "long-watch", "squall-line", "first-light"], "metrics order")
+        motifs = {x["name"]: x for x in m["motifs"]}
+        check(motifs["BEACON"]["recurring"] is True and motifs["BEACON"]["tracks_with"] == 3, "BEACON recurs in 3 tracks")
+        check(motifs["TIDE"]["recurring"] is True and motifs["TIDE"]["tracks_with"] == 4, "TIDE recurs in 4 tracks")
+        curves = {c["id"]: c for c in m["curves"]}
+        check([round(v) for v in curves["tempo"]["values"]] == [116, 92, 124, 84], "tempo curve")
+        check(curves["tempo"]["directions"] == "dud", "tempo directions")
+        check(j["revision"]["token"] == token, "metrics stored nothing")
+    rc, j2, err = run_json(exe, "album", "show", ws)
+    check(j2 and j2["revision"]["token"] == token, "album unchanged after metrics")
+    rc, out_text, err = run(exe, "album", "metrics", ws)
+    check(rc == 0 and "BEACON" in out_text and "recurring" in out_text and "tempo" in out_text, "text metrics output")
 
     if FAILS:
         return 1
