@@ -70,3 +70,20 @@ MVP = US1 (six fields with trace). Then edges, then the word-count trim. Do not 
 - Statements resting on merged links are marked pending; every statement is traced in `trace.md`. T003 inputs were
   gathered directly from the sources (no separate scratch file kept).
 - Reviewer checklist `checklists/argument.md` left open.
+
+## Phase 7: Convergence
+
+- [X] T014 Narrow the node Claim to recurrence (the only target with counted evidence that local generation under-produces it) plus checkable boundary and tension targets; drop "section order" (no counted link); align `lit/C17.json` `revised_claim` with the node claim (wording_log entry), per FR-003, FR-006 and review-round3-C17.json node_review issue 1 and claim_wording (contradicts)
+- [X] T015 Rewrite Qualifiers: remove "R1 has no counted direct link" and all "(pending)" markers; "Pati et al.'s two-sided inpainting not preferred" (Chang and Tan rated above baselines); name Van Balen 2013, Kaneshiro, Agres, Dahale and MusIAC as not counted, per FR-009 and node_review issue 2 (contradicts)
+- [X] T016 Rewrite the Counterargument: NotaGen 41.7% vs 50.0% (no test, coherence not scored separately, classical); Museformer's coarse/fine attention to selected earlier bars as an engineered structural prior (partial concession); label the general-purpose LLM rebuttal as argued, per FR-004 and node_review issue 3 (contradicts)
+- [X] T017 Fix Experiments: X2 duration unscored for the structured arm only (prose arm duration scored within +/-10% in 72/72), per FR-005 and node_review issue 4 (partial)
+- [X] T018 Justify each edge by its logical relation (C02 hierarchical/typed plans; C03 engines realise section targets) and list shared works as a dependence caveat, per FR-010, SC-005 and node_review issue 5 (partial)
+- [X] T019 Update Open items (counts after review, TOMI/M6(GPT)3 to RP-154, Dai 2021 bibliography doi:10.5281/zenodo.5625667, stale ledger baselines RP-104/RP-105 and RP-105 title), Check line, keep six fields <= 275 words, trace rows and status, per SC-002, SC-003 and node_review issue 6 (partial)
+
+## Status round 3 (2026-12-03)
+
+- review-round3-C17.json node_review applied: Claim narrowed to recurrence plus checkable boundary and tonal-tension
+  targets ("section order" dropped) and `lit/C17.json` revised_claim aligned; pending markers removed; NotaGen vote
+  shares; Museformer structural prior conceded; LLM rebuttal labelled argued; X2 duration wording fixed; edges
+  justified by relation, shared sources as dependence caveat. Six fields 269 words (limit 275, above the 250 target).
+- Awaiting blind red team RP-154 (lit/redteam-C17.json not yet read). Reviewer checklist left open.

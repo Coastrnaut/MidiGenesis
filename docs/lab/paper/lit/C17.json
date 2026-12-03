@@ -1,7 +1,7 @@
 {
  "claim": "C17",
  "claim_text": "Section-level plans can improve measurable full-song brief adherence.",
- "revised_claim": "Because end-to-end generators show weak long-range structure and repeated, boundary-marked sections are pervasive in popular songs, explicit section-level plans are a plausible route to measurable full-song structure (section counts, recurrence, boundary cadences, tension curves); direct evidence that section plans improve brief adherence is limited to trained hierarchical systems, and no study measures full-song brief adherence for LLM-authored section plans.",
+ "revised_claim": "Explicit section plans give checkable full-song targets: long-range recurrence, which local note-level generation does not reliably produce and an added structure layer restores at phrase scale, plus checkable boundary-convention (tonal and harmonic) and per-section tonal-tension targets; whether LLM-authored section plans improve full-song brief adherence is untested, and trained models (Museformer, NotaGen) narrow the structure gap without a section plan.",
  "reasons": [
   {
    "id": "C17-R1",
@@ -26,9 +26,11 @@
      "entailment": "Local sequence modelling alone does not coordinate distant sections.",
      "context": "Transformer-XL jazz lead sheets (WJazzD).",
      "limitations": "Small dataset; one style; structureness computed on audio renderings via fitness scape plots.",
-     "directness": "indirect",
+     "directness": "direct",
      "counterevidence": "none found",
-     "cache_sha256": "81a86b0c0de4c56d58bb2ef4f77515fe3d248337c07a07160f5f868afee6ffe5"
+     "cache_sha256": "81a86b0c0de4c56d58bb2ef4f77515fe3d248337c07a07160f5f868afee6ffe5",
+     "lead_fix": "directness per C17 rule (round-3 review)",
+     "review_status": "reviewed: supports, direct, counted (directness per C17 rule: measured on symbolic music or music generation; independent-review-round3-C17, 2026-12-03)"
     },
     {
      "work_key": "doi:10.1109/tmm.2022.3161851",
@@ -47,9 +49,11 @@
      "entailment": "Section-level placement of recurring material is the part least captured by learned models, supporting explicit global coordination.",
      "context": "Pop piano (POP909).",
      "limitations": "Trained models; 512-token training sequences limit long-range learning, as the authors note.",
-     "directness": "indirect",
+     "directness": "direct",
      "counterevidence": "none found",
-     "cache_sha256": "4862b01ca8826cf418e9b1e1d7a14c77f88f60374f63f22561e27430f0d92c2a"
+     "cache_sha256": "4862b01ca8826cf418e9b1e1d7a14c77f88f60374f63f22561e27430f0d92c2a",
+     "lead_fix": "directness per C17 rule (round-3 review)",
+     "review_status": "reviewed: supports, direct, counted (directness per C17 rule: measured on symbolic music or music generation; independent-review-round3-C17, 2026-12-03)"
     },
     {
      "work_key": "arxiv:2209.00182",
@@ -64,7 +68,7 @@
      "version": "published",
      "access": "full_text",
      "cache_sha256": "1730781570fd0111fa906bf3fbadf38c5e93ff7d5d646344577aa386612368f6",
-     "directness": "indirect",
+     "directness": "direct",
      "revision": 2,
      "locator": "Sec 4.1.1 (PDF p.5); Sec 4.1.3 and Figs 7, 11 (PDF pp.5-6)",
      "finding": "Sequence models (Transformer, LSTM) can generate longer pieces, but the authors found no salient repetition comparable to repeated phrases by listening or automated analysis; Music Transformer songs also became overly predictable late in the song (cross-entropy below one bit per note over the last 30%), unlike POP909, where surprise rises where new sections enter (about 20% of song length).",
@@ -72,7 +76,9 @@
      "context": "POP909-trained Music Transformer and a VAE, compared with POP909 and an American pop dataset.",
      "limitations": "Partly qualitative ('by listening'); models trained by the authors; pop only.",
      "counterevidence": "none found in this work",
-     "change": "new supporting link replacing the Music Transformer example"
+     "change": "new supporting link replacing the Music Transformer example",
+     "lead_fix": "directness per C17 rule (round-3 review)",
+     "review_status": "reviewed: supports, direct, counted (directness per C17 rule: measured on symbolic music or music generation; independent-review-round3-C17, 2026-12-03)"
     },
     {
      "work_key": "doi:10.1109/taslp.2022.3178203",
@@ -91,13 +97,15 @@
      "entailment": "Independent measurement that note-by-note RNN generators produce shallower multi-level (hierarchical segmentation) structure than human music; it does not measure long-range repetition or drift between distant sections.",
      "context": "Pianomidi and SALAMI as real music; Magenta RNN outputs; random and beat-shuffled controls; synthesised audio analysed with hierarchical structure analysis.",
      "limitations": "Older RNN generators, not transformers; metrics are the authors' own; does not test whether explicit plans close the gap; accepted-manuscript pagination.",
-     "directness": "indirect",
+     "directness": "direct",
      "counterevidence": "Same work: the attention-based model approached human values on several metrics, so longer-context mechanisms partly reduce the gap (consistent with the Music Transformer contrary entry).",
      "cache_sha256": "4bb74b3ed1bf640228d28ca701a6fd366617f7ca9fa76fdae8af966799f04945",
      "source_url": "https://livrepository.liverpool.ac.uk/3154275/1/_IEE_TASLP__Measuring_the_structural_complexity_of_music.pdf",
      "revision": 3,
      "change": "2026-12-03 evidence round 2 (worker ev2-a): new link, needs independent re-review",
-     "lead_fix": "finding qualified and entailment narrowed to multi-level structure, per review-round2-C01-C02-C03-C17.json"
+     "lead_fix": "finding qualified and entailment narrowed to multi-level structure, per review-round2-C01-C02-C03-C17.json; directness per C17 rule (round-3 review); applied consistently (generated-music measurement); stays partial, not counted",
+     "verdict": "partial (not counted)",
+     "counted": false
     },
     {
      "work_key": "doi:10.5281/zenodo.1492519",
@@ -113,9 +121,9 @@
      "access": "full_text",
      "locator": "Sec 5.1 (PDF p.5, data); Sec 5.3 and Table 1 (PDF p.5); Sec 5.4, Figs 2 and 4 (PDF p.6)",
      "finding": "An LSTM melody model on its own produced more non-repeating material and repeat statistics further from the training data (higher KL divergence) than the same model steered by a separate structure network that predicts duration/interval repeats and their lookback distances.",
-     "entailment": "A local note-level generator under-produces repetition, and an explicit structure layer coordinating repeats restores it, matching the reason.",
+     "entailment": "A local note-level melody generator under-produces repetition, and an added structure layer restores corpus-like repeat statistics at phrase scale (repeat distances up to 16 crotchets, 4 bars of 4/4); it does not show coordination between distant sections.",
      "context": "Monophonic Nottingham folk melodies (450 4/4 pieces truncated to 16 measures); 10 sets of 450 generated melodies per condition.",
-     "limitations": "Melody only, 16 measures, repeat lookbacks up to 16 crotchets: phrase-level, not section-scale or full-song; statistical match to the corpus, no listening test; the structure network is learned from the same small dataset.",
+     "limitations": "Melody only, 16 measures, repeat lookbacks {0.5..16} crotchets, so the longest induced repeat distance is 4 bars: phrase-scale, not section-scale or full-song; KL divergence to corpus statistics over 10 initialisations, no significance test and no listening test; the structure network is learned from the same small dataset.",
      "directness": "direct",
      "counterevidence": "none found",
      "cache_sha256": "7f399df50033a1db78d5d401f2cf171b6fc272e07cc2d47078e370c73ba57a07",
@@ -125,7 +133,8 @@
      "merged_from": "scout-music",
      "music_domain": true,
      "verification": "RP-102 2026-12-03: identity DataCite + OpenAlex W2902052009 (title, 8 authors, 2018); cached docs/pdf/ismir2018-medeot-structurenet.pdf sha256 matches; locator read in full text, finding confirmed, page split corrected.",
-     "review_status": "awaiting re-review"
+     "review_status": "reviewed: supports, direct, counted for the phrase-scale clause only (independent-review-round3-C17, 2026-12-03)",
+     "lead_fix": "scope limited to phrase scale (repeat distances <= 16 crotchets); no significance or listening test, per review-round3-C17.json"
     }
    ],
    "contrary": [
@@ -171,12 +180,12 @@
      "version": "published",
      "access": "full_text",
      "locator": "Sec 4.1 (PDF pp.5-6, criteria and participants); Sec 4.3 and Fig. 4 (PDF p.7); Sec 5 (PDF p.7)",
-     "finding": "In A/B tests against human scores with identical prompts, NotaGen was preferred 41.7% vs 50.0% for the human piece (8.3% no preference), ahead of two baselines (MuPT 26.8%, MET 23.8%); listeners came from a pool of 92 music-college participants (at least 35 valid responses per test group) whose stated criteria included structural coherence.",
-     "entailment": "contrary: Recent end-to-end symbolic models, trained at scale and refined with preference optimization, approach human-rated coherence without an explicit section plan, weakening the premise that end-to-end generators show weak long-range structure.",
-     "bearing": "Recent end-to-end symbolic models, trained at scale and refined with preference optimization, approach human-rated coherence without an explicit section plan, weakening the premise that end-to-end generators show weak long-range structure.",
+     "finding": "In A/B tests against human scores with identical prompts, NotaGen won 41.7% of votes vs 50.0% for the human piece (8.3% no preference); in separate tests against their own ground truth MuPT won 26.8% and MET 23.8% (not head-to-head); 92 music-college participants, at least 35 valid responses per group; structural coherence was one of five unweighted criteria.",
+     "entailment": "contrary: A scaled end-to-end model without a section plan won 41.7% of A/B votes against human scores (humans 50.0%, no preference 8.3%), with no significance test and structural coherence not scored separately (one of five criteria), on classical scores conditioned on period, composer and instrumentation; it narrows, but does not close, the gap to human work without a plan.",
+     "bearing": "A scaled end-to-end model without a section plan won 41.7% of A/B votes against human scores (humans 50.0%, no preference 8.3%), with no significance test and structural coherence not scored separately (one of five criteria), on classical scores conditioned on period, composer and instrumentation; it narrows, but does not close, the gap to human work without a plan.",
      "context": "End-to-end ABC-notation LM, pre-trained on 1.6M pieces, fine-tuned on ~9K classical scores with period-composer-instrumentation prompts, then CLaMP-DPO; A/B tests with 92 music-college participants.",
      "limitations": "Classical sheet music, not popular full-song form; structural coherence is one of several criteria and is not scored separately; arXiv copy read (IJCAI version of record); orchestral generation still lags (Sec 5).",
-     "directness": "indirect",
+     "directness": "direct",
      "counterevidence": "n/a (this entry is itself contrary evidence)",
      "cache_sha256": "b10f17fd4e0a5914f50a491b5c7a473d8cf6c755691521e8573197f4e6bf1431",
      "cache_file": "arxiv-2502.18008.pdf",
@@ -186,12 +195,13 @@
      "merged_from": "scout-contra",
      "music_domain": true,
      "verification": "RP-102 2026-12-03: identity Crossref 10.24963/ijcai.2025/1134 + OpenAlex W4414359717 (IJCAI) / W4415100157 (arXiv 2502.18008); cached docs/pdf/arxiv-2502.18008.pdf sha256 matches; locator read; finding corrected (92 is the total participant pool; baselines not all flat).",
-     "review_status": "awaiting re-review"
+     "review_status": "reviewed: contrary, accurate numbers, bearing reworded (no \"near-human\"); direct per C17 rule, no count effect (independent-review-round3-C17, 2026-12-03)",
+     "lead_fix": "bearing reworded to the 41.7 vs 50.0 vote share, no test, coherence not scored separately; directness per C17 rule (round-3 review)"
     }
    ],
-   "note": "Revision 2: Music Transformer moved to contrary; Dai, Yu and Dannenberg 2022 added; Museformer added as contrary. Revision 3 (RP-102): StructureNet merged to links and NotaGen to contrary, both awaiting re-review; directness of the Jazz Transformer, Theme Transformer and de Berardinis et al. set to indirect per the review labels; no_direct_search added.",
-   "argument_note": "The Jazz Transformer and Dai et al. (2022) measure missing long-range repetition in learned generators, Theme Transformer shows drift from a prompted theme, and StructureNet (pending re-review) shows a separate structure network restoring corpus-like repeat statistics in a 16-measure LSTM melody model. De Berardinis et al. (partial, not counted) add only that older RNN outputs had shallower multi-level segmentation than real music. Jointly the links entail that relations between distant sections are not reliably produced by local generation and that an explicit coordinating layer can supply repeats, although the plan evidence so far is phrase-scale. Partly answered: Music Transformer, Museformer and NotaGen (pending re-review; near-human preference without a section plan) narrow the gap by architecture or scale, and Yin et al. found parity over short spans, so the reason rests on full-song spans, where the gap persists.",
-   "no_direct_search": "RP-102 (2026-12-03): no counted direct link; 9 queries (6 OpenAlex including a cites step from Dai et al. 2022, 3 Crossref) found no counted-grade study; StructureNet (direct, from scout) merged pending re-review; two LLM full-song candidates deferred to the lead (TOMI arXiv 2506.23094, M6(GPT)3); trail in search-log-C17.jsonl tagged RP-102."
+   "note": "Revision 2: Music Transformer moved to contrary; Dai, Yu and Dannenberg 2022 added; Museformer added as contrary. Revision 3 (RP-102): StructureNet merged to links and NotaGen to contrary, both awaiting re-review; directness of the Jazz Transformer, Theme Transformer and de Berardinis et al. set to indirect per the review labels; no_direct_search added. Round 3 (review-round3-C17.json): StructureNet reviewed, counted for the phrase-scale clause only; NotaGen reworded to vote shares; Jazz Transformer, Theme Transformer and Dai et al. 2022 set back to direct under the C17 rule (measured on symbolic music or music generation), de Berardinis direct for consistency but partial; counted 4, direct 4.",
+   "argument_note": "The Jazz Transformer and Dai et al. (2022) measure missing long-range repetition in learned generators, Theme Transformer shows drift from a prompted theme, and StructureNet shows a separate structure network restoring corpus-like repeat statistics in a 16-measure LSTM melody model, at phrase scale only (repeat distances up to 4 bars). Jointly the counted links entail that local generation does not reliably produce long-range recurrence and that an added coordinating layer can supply repeats, though the plan evidence is phrase-scale; De Berardinis et al. (partial, not counted) add only that older RNN outputs had shallower multi-level segmentation. Partly answered: the gap is measured in the Jazz Transformer, Music Transformer and other sequence models, while Museformer narrows it at full-song length with structure-related attention to selected earlier bars, itself a built-in structural prior rather than a section plan, and Yin et al. found parity over short spans. NotaGen won 41.7% of A/B votes against human scores (humans 50.0%) without a section plan, with no significance test and coherence not scored separately, so plans are not the only route to coherence.",
+   "no_direct_search": "RP-102 (2026-12-03, rewritten round 3): counted direct links now exist at phrase scale (StructureNet) and for long-range repetition gaps (Jazz Transformer, Theme Transformer, Dai et al. 2022, direct per C17 rule), but 9 queries (6 OpenAlex incl. a cites step from Dai et al. 2022, 3 Crossref) found no study of section-level coordination by an LLM-authored or explicit full-song plan; closure provisional: TOMI (arXiv 2506.23094) and M6(GPT)3 were screened at title/abstract only and handed to the lead / RP-154 for full reading; trail in search-log-C17.jsonl tagged RP-102."
   },
   {
    "id": "C17-R2",
@@ -218,7 +228,8 @@
      "limitations": "Preprint; one corpus/style.",
      "directness": "direct",
      "counterevidence": "none found",
-     "cache_sha256": "0932bc22d7905f683f6654806584677a5bedf659651e427c25d1ad7a82d74c5b"
+     "cache_sha256": "0932bc22d7905f683f6654806584677a5bedf659651e427c25d1ad7a82d74c5b",
+     "lead_fix": "directness per C17 rule (round-3 review): direct confirmed (symbolic corpus measurement), consistent with C17-R3"
     },
     {
      "work_key": "doi:10.5281/zenodo.1415037",
@@ -266,7 +277,9 @@
      "source_url": "https://journals.library.columbia.edu/index.php/currentmusicology/article/download/5312/2542",
      "revision": 3,
      "change": "2026-12-03 evidence round 2 (worker ev2-a): new link, needs independent re-review",
-     "lead_fix": "context corrected from 'about fifty cultures and genres' to 'fifty recorded works' with the selection criteria, per review-round2-C01-C02-C03-C17.json"
+     "lead_fix": "context corrected from 'about fifty cultures and genres' to 'fifty recorded works' with the selection criteria, per review-round2-C01-C02-C03-C17.json",
+     "verdict": "partial (not counted; round-2 review)",
+     "counted": false
     },
     {
      "work_key": "doi:10.5281/zenodo.1415623",
@@ -280,11 +293,11 @@
      "url": "https://pure.uva.nl/ws/files/1916419/149122_Van_Balen_Burgoyne_alii_2013.pdf",
      "version": "published",
      "access": "full_text",
-     "locator": "Sec 2.1 (PDF p.3); Sec 3 and Table 1 (PDF p.6); Sec 4-5 (PDF p.7)",
-     "finding": "Across 7762 annotated sections of 649 Billboard songs, chorus-like sections were louder, sharper and rougher, with higher and more salient pitch, than other sections; a classifier on these non-repetition features beat chance (F=0.52 vs 0.36) but did not reach methods that use repetition.",
-     "entailment": "Choruses, the most repeated sections, are also acoustically prominent, supporting their role as structural anchors; the weaker result without repetition cues indicates repetition remains the main marker.",
+     "locator": "Sec 2.1 (PDF p.3); Sec 2.3 (PDF p.5, 6462 sections); Sec 3-3.2 and Table 1 (PDF pp.5-6); Sec 4-5 (PDF p.7)",
+     "finding": "Across 7762 annotated sections of 649 Billboard songs (6462 after outlier removal for the graphical model), chorus-like sections were louder, sharper and rougher, with higher and more salient pitch, than other sections; a classifier on these deliberately repetition-free audio features beat chance (F=0.52 vs 0.36) but did not reach methods that use repetition.",
+     "entailment": "Context only: choruses, the most repeated sections, are also acoustically marked; it bears on acoustic prominence, not on repetition share, recognisability or perceptual salience.",
      "context": "McGill Billboard dataset structure annotations with audio descriptors; probabilistic graphical model.",
-     "limitations": "Audio descriptors, correlational, no perception data; the model deliberately excludes repetition, so it shows that choruses are salient beyond repetition rather than that repetition anchors; same Hooked! research programme and authors as Van Balen et al. 2015 (counted), so not independent.",
+     "limitations": "Audio descriptors only, correlational, no perception data; the model deliberately excludes repetition, so it does not bear on repetition share or recognisability; uses McGill Billboard data (not Hooked! data) but shares first author, group and hook research programme with Van Balen et al. 2015 (counted), so not an independent second support.",
      "directness": "indirect",
      "counterevidence": "none found",
      "cache_sha256": "84df6a7484d6b06984e2d9d79d57ed595ba530e3277e5991d8e551a315360dcd",
@@ -293,8 +306,11 @@
      "revision": 3,
      "merged_from": "scout-music",
      "music_domain": true,
-     "review_status": "awaiting re-review",
-     "verification": "RP-103 2026-12-03: identity DataCite + OpenAlex W1500744329; cached PDF sha256 matches; locator read, finding confirmed."
+     "review_status": "reviewed: partial, indirect, not counted (context only) (independent-review-round3-C17, 2026-12-03)",
+     "verification": "RP-103 2026-12-03: identity DataCite + OpenAlex W1500744329; cached PDF sha256 matches; locator read, finding confirmed.",
+     "verdict": "partial (not counted; context only)",
+     "counted": false,
+     "lead_fix": "limitation corrected (Billboard data, not Hooked!); 6462 sections noted; marked partial, context only, per review-round3-C17.json"
     },
     {
      "work_key": "hal:hal-01798672",
@@ -308,21 +324,24 @@
      "url": "https://hal.science/hal-01798672",
      "version": "published",
      "access": "full_text",
-     "locator": "Sec II.B-C (PDF p.3); Sec II.E-F (PDF pp.3-4); Fig. 2 (PDF p.4)",
-     "finding": "Twenty listeners rated 56 thirty-second uplifting-trance excerpts whose chord-repetition pattern varied while rhythm and instrumentation stayed fixed: enjoyment was lowest when the second 8 bars only partly repeated the first, most of the highest-rated patterns were the most repetitive, and patterns found in the study corpus were preferred.",
-     "entailment": "Manipulating repetition structure alone changed listener response, so repetition structure is perceptually consequential, though not monotonically.",
-     "context": "Uplifting trance anthems; harmonic repetition only; stimuli rendered from MIDI chord sequences sampled from a 100-loop corpus built for the study.",
+     "locator": "Sec II.B-C, II.E-F and Fig. 2 (HAL PDF pp.2-4; proceedings pp.280-282)",
+     "finding": "Twenty listeners rated 30-second, 16-bar uplifting-trance chord-loop stimuli (rhythm and instrumentation fixed) in a 2x3x4 ANOVA: the only significant main effect ran toward less repetition (more unique chords in the second 8 bars gave higher enjoyment, F = 4.24, p < 0.01); an interaction (F = 4.09, p < 0.05) showed full repetition or none liked and partial repetition liked least; a post hoc test preferred patterns found in the study corpus (t = 2.36).",
+     "entailment": "Counterevidence for \"more repetition is better\": repetition structure changes enjoyment, but non-monotonically and with a main effect favouring chord diversity; enjoyment is not recognisability or anchoring.",
+     "context": "Uplifting trance anthems; harmonic repetition only; stimuli rendered from MIDI chord sequences sampled from a 100-loop corpus built for the study, so the in-corpus preference is post hoc.",
      "limitations": "Small sample, one EDM sub-genre, enjoyment rather than recognisability; preliminary conference paper.",
      "directness": "indirect",
-     "counterevidence": "Moderate repetition was liked less than both extremes, so more repetition is not uniformly better.",
+     "counterevidence": "The significant main effect favoured more chord diversity, and partial repetition was liked least, so more repetition is not uniformly better.",
      "cache_sha256": "e7e6d65a1324dead80bfe75897411c3c369924ae9b696441453703a1b4eb5104",
      "cache_file": "agres2016-trance-repetition.pdf",
      "source_url": "https://hal.archives-ouvertes.fr/hal-01798672/document",
      "revision": 3,
      "merged_from": "scout-music",
      "music_domain": true,
-     "review_status": "awaiting re-review",
-     "verification": "RP-103 2026-12-03: identity HAL API + OpenAlex W2589014638; cached PDF sha256 matches; locator read, finding confirmed with refined context."
+     "review_status": "reviewed: partial, indirect, not counted (independent-review-round3-C17, 2026-12-03)",
+     "verification": "RP-103 2026-12-03: identity HAL API + OpenAlex W2589014638; cached PDF sha256 matches; locator read, finding confirmed with refined context.",
+     "verdict": "partial (not counted; counterevidence on the monotonic reading)",
+     "counted": false,
+     "lead_fix": "finding restated with the F = 4.24 chord-variety main effect, the interaction and the post hoc t = 2.36; HAL pagination; marked partial, per review-round3-C17.json"
     },
     {
      "work_key": "doi:10.3389/fpsyg.2017.00416",
@@ -338,9 +357,9 @@
      "access": "full_text",
      "locator": "Sec 2.2 (PDF pp.3-4); Sec 3.3 (PDF p.6); Fig. 5 (PDF p.10)",
      "finding": "Across 188 million Shazam queries for the top 20 Billboard songs of 2015 (one omitted), query volume rose after three structurally salient events (song start, first vocal onset, first chorus onset) and not after random time points; the rise was more consistent after vocal onset than after chorus onset.",
-     "entailment": "Large-scale listener behaviour concentrates at structurally salient sections, consistent with recurring choruses/hooks acting as anchors, though the chorus effect is weaker than the vocal-entry effect.",
+     "entailment": "Context only: listener queries concentrate after structurally marked section onsets; the analysis is time-locked to the first chorus onset, before any recurrence, so it measures salience of section onsets, not of repeated material.",
      "context": "Industrial query logs aligned with manually annotated song structure.",
-     "limitations": "Behavioural proxy (desire to identify a song), not recognition or preference; correlational; 20 songs.",
+     "limitations": "Exploratory (median and quartile percentile slopes, no inferential test, first 1M queries per song); behavioural proxy (desire to identify a song), not recognition or preference; time-locked to the FIRST chorus onset only; 20 songs.",
      "directness": "indirect",
      "counterevidence": "Chorus onset effect was less consistent than vocal onset.",
      "cache_sha256": "47081fa0cdf4108e0816ba3bde4ac26e1fad1c7bcabfe663df55730ddf3591a3",
@@ -349,12 +368,15 @@
      "revision": 3,
      "merged_from": "scout-theory",
      "music_domain": true,
-     "review_status": "awaiting re-review",
-     "verification": "RP-103 2026-12-03: identity Crossref + OpenAlex W2600458274; cached PDF sha256 matches; locator read; figure corrected from Fig. 4 to Fig. 5."
+     "review_status": "reviewed: partial, indirect, not counted (independent-review-round3-C17, 2026-12-03)",
+     "verification": "RP-103 2026-12-03: identity Crossref + OpenAlex W2600458274; cached PDF sha256 matches; locator read; figure corrected from Fig. 4 to Fig. 5.",
+     "verdict": "partial (not counted; context only)",
+     "counted": false,
+     "lead_fix": "marked partial, context only (exploratory, first chorus onset only), per review-round3-C17.json"
     }
    ],
    "contrary": [],
-   "note": "No study shows hooks function as anchors for generation or brief adherence. Revision 2: Hooked 2013 dropped; 2 links remain. Revision 3 (RP-103): Van Balen et al. 2013, Agres et al. 2016 and Kaneshiro et al. 2017 merged as indirect links awaiting re-review; both scout copies of Hooked 2013 skipped as the dropped ismir:2013-000101.",
+   "note": "No study shows hooks function as anchors for generation or brief adherence. Revision 2: Hooked 2013 dropped; 2 links remain. Revision 3 (RP-103): Van Balen et al. 2013, Agres et al. 2016 and Kaneshiro et al. 2017 merged as indirect links awaiting re-review; both scout copies of Hooked 2013 skipped as the dropped ismir:2013-000101. Round 3 (review-round3-C17.json): Van Balen et al. 2013, Agres et al. 2016 and Kaneshiro et al. 2017 reviewed partial, not counted (context or counterevidence); counted 2, direct 1, below the 3-link target.",
    "dropped_links": [
     {
      "work_key": "ismir:2013-000101",
@@ -364,12 +386,12 @@
      "revision": 2
     }
    ],
-   "argument_note": "Dai et al. (2020) measure that repeated sections dominate POP909 songs and Van Balen et al. (2015) link repetition-related features to the recognisability of song sections; pending re-review, Van Balen et al. (2013, same research programme) find choruses acoustically prominent and Kaneshiro et al. find listener queries rising after the first chorus and vocal entry. Huron (2013, partial, not counted) reports second-hand that about 94% of passages recur in fifty recorded works, but the sample excluded vocal works and was selected for repetition units, so the figure is partly by construction. Jointly the links support recurring material as pervasive and perceptually salient in popular songs, but the evidence is correlational, Agres et al. (pending re-review) found enjoyment non-monotonic in repetition, and no study shows that hooks anchor generation or brief adherence."
+   "argument_note": "Dai et al. (2020) measure that repeated melodic phrases cover 50-90% of most POP909 songs, and Van Balen et al. (2015) link repetition-related features to how recognisable a song section is. Jointly the counted links support recurring material as pervasive in popular songs and repetition as correlated with recognisability; Huron (2013, partial: a non-vocal sample selected for repetition units), Van Balen et al. (2013, acoustically marked choruses, no perception data) and Kaneshiro et al. (exploratory listener queries after the first chorus onset) are context, not support. Conceded: the evidence is correlational, and Agres et al. found the only significant main effect favouring more chord diversity, with partial repetition liked least, so more repetition is not uniformly better. No study shows that hooks anchor generation or brief adherence."
   },
   {
    "id": "C17-R3",
    "text": "Because transitions permit compatibility checks.",
-   "revised_text": "Because section seams can be generated conditioned on both neighbouring sections and tested for fit, and real songs mark boundaries with checkable harmonic conventions.",
+   "revised_text": "Because section seams can be generated conditioned on both neighbouring sections and tested for fit, and real songs mark boundaries with checkable tonal and harmonic conventions.",
    "status": "narrowed",
    "links": [
     {
@@ -389,9 +411,11 @@
      "entailment": "Shows that fit between a generated span and both neighbours is both generatable and testable, i.e., a compatibility check at a seam.",
      "context": "Pop piano score infilling (up to 128 notes).",
      "limitations": "Trained model; seam = arbitrary gap, not section transitions specifically.",
-     "directness": "indirect",
+     "directness": "direct",
      "counterevidence": "Still a gap to real data in the 'favorite' rating.",
-     "cache_sha256": "04b15eef61ef43a745090ac3b7993d566e3486483718664e6e8b480415d225c5"
+     "cache_sha256": "04b15eef61ef43a745090ac3b7993d566e3486483718664e6e8b480415d225c5",
+     "lead_fix": "directness per C17 rule (round-3 review)",
+     "review_status": "reviewed: supports, direct, counted (directness per C17 rule; independent-review-round3-C17, 2026-12-03)"
     },
     {
      "work_key": "arxiv:2010.07518",
@@ -410,11 +434,13 @@
      "entailment": "Provides concrete, checkable boundary conventions for transitions.",
      "context": "Corpus analysis (POP909).",
      "limitations": "Preprint; one style.",
-     "directness": "indirect",
+     "directness": "direct",
      "counterevidence": "none found",
      "cache_sha256": "0932bc22d7905f683f6654806584677a5bedf659651e427c25d1ad7a82d74c5b",
      "revision": 2,
-     "change": "dropped the unmeasured 'non-melodic phrases act as transitions' half (a labelling remark in Sec 3/4.2)"
+     "change": "dropped the unmeasured 'non-melodic phrases act as transitions' half (a labelling remark in Sec 3/4.2)",
+     "lead_fix": "directness per C17 rule (round-3 review)",
+     "review_status": "reviewed: supports, direct, counted (directness per C17 rule; independent-review-round3-C17, 2026-12-03)"
     },
     {
      "work_key": "arxiv:1907.01164",
@@ -445,18 +471,18 @@
      "title": "Melody Infilling with User-Provided Structural Context",
      "authors": "Chih-Pin Tan; Alvin W.Y. Su; Yi-Hsuan Yang",
      "year": 2022,
-     "venue": "arXiv preprint (ISMIR-style paper; published venue not verified here)",
+     "venue": "Proceedings of the 23rd International Society for Music Information Retrieval Conference (ISMIR 2022); arXiv 2210.02829",
      "doi": "",
      "arxiv": "2210.02829",
      "openalex": "W4303647705",
      "url": "https://arxiv.org/abs/2210.02829",
-     "version": "preprint",
+     "version": "published (arXiv copy with ISMIR 2022 footer read)",
      "access": "full_text",
      "locator": "Sec 5 and Table 2 (PDF p.5); Sec 6 and Table 3 (PDF pp.5-6); Fig. 7 (PDF p.6)",
-     "finding": "Infilling a 4-bar pop melody gap between 6-bar past and future contexts, with an added same-label structural context, scored closer to the original than two structure-agnostic infilling models on objective metrics and higher in a 91-volunteer listening test that asked whether the gap connected its contexts fluently (overall MOS 3.42 vs 2.97 and 2.64; real music 3.66).",
+     "finding": "Infilling a 4-bar pop melody gap between 6-bar past and future contexts, with an added same-label structural context, scored closer to the original than two structure-agnostic infilling models on objective metrics and, in a 91-volunteer listening test, higher on melodic fluency (\"connects the contexts fluently\": M 3.46 vs 2.96 and 2.60; real music 3.77) and on overall liking (3.42 vs 2.97 and 2.64; real 3.66).",
      "entailment": "Seams can be generated conditioned on both neighbours and their fit tested objectively and by listeners.",
-     "context": "Transformer infilling of 4-bar pop melodies (POP909 with structure labels) between 6-bar past and future contexts, with a user-supplied same-label structural context; objective metrics and an online listening test (91 raters, 12 professionals).",
-     "limitations": "Monophonic 4-bar melody gaps in POP909, not multitrack section transitions; structure labels supplied by the user; arXiv copy read, ISMIR 2022 version of record at doi:10.5281/zenodo.7316792 (DataCite) not read.",
+     "context": "Transformer infilling of 4-bar pop melodies (POP909 with structure labels) between 6-bar past and future contexts; 156 test cases built so the gap shares a label with one neighbour and differs from the other (AA'B / ABB'), so one side is a section-label change; structural context taken from ground-truth labels; objective metrics and an online listening test (91 raters, 12 professionals; each rater heard 3 of 15 sets).",
+     "limitations": "Monophonic 4-bar melody gaps in POP909, not multitrack section transitions; structural context from ground-truth labels; no significance test reported; each rater heard 3 of 15 sets; arXiv copy read (carries the ISMIR 2022 licence footer).",
      "directness": "direct",
      "counterevidence": "The model sometimes copied the structural context too closely and sounded rigid (Sec 6, Fig 7).",
      "cache_sha256": "4442f25c976e7a742aedc2b657213eb25ce975519a9a9a2913460e3776fd0bf5",
@@ -465,9 +491,10 @@
      "revision": 3,
      "merged_from": "scout-hci",
      "music_domain": true,
-     "review_status": "awaiting re-review",
+     "review_status": "reviewed: supports, direct, counted after the MOS correction (independent-review-round3-C17, 2026-12-03)",
      "published_doi": "10.5281/zenodo.7316792",
-     "verification": "RP-104 2026-12-03: identity OpenAlex W4303647705 + DataCite (arXiv and ISMIR 2022 Zenodo record); cached PDF sha256 matches; locator read, finding confirmed with context lengths added."
+     "verification": "RP-104 2026-12-03: identity OpenAlex W4303647705 + DataCite (arXiv and ISMIR 2022 Zenodo record); cached PDF sha256 matches; locator read, finding confirmed with context lengths added.",
+     "lead_fix": "fluency MOS 3.46/2.96/2.60 (real 3.77) separated from liking 3.42/2.97/2.64 (real 3.66), Table 3; no significance test, 3 of 15 sets, ground-truth labels; ISMIR 2022 venue with published_doi 10.5281/zenodo.7316792, per review-round3-C17.json"
     },
     {
      "work_key": "doi:10.30535/mto.17.1.8",
@@ -482,9 +509,9 @@
      "version": "published",
      "access": "full_text",
      "locator": "Para 2.4 (definition, PDF p.3); para 2.8 (PDF p.4); paras 3.1-3.4 and Table 4 (PDF pp.4-5)",
-     "finding": "With a sectional cadence defined as the end of the chorus vocal line coinciding with a move to tonic, 118 of 200 highly ranked Rolling Stone songs (59%) had one; V-I was most common (32% of songs) and IV-I second (18.5%).",
+     "finding": "With a sectional cadence defined as the end of the vocal line of the verse-chorus unit (usually, but not always, the chorus) coinciding with a move to tonic, 118 of 200 Rolling Stone songs (59%) had one by the author's own judgements; V-I was most common (32% of songs) and IV-I second (18.5%).",
      "entailment": "Corpus evidence that section ends in popular songs often carry a specific, checkable harmonic convention (arrival on tonic from V or IV), so a seam check can test for it.",
-     "context": "Rolling Stone 200 rock corpus analysed by two expert annotators.",
+     "context": "Rolling Stone 200 rock corpus (heavily weighted to the 1960s, para 3.1); the cadence counts are Temperley's own judgements (para 3.4), not two annotators combined.",
      "limitations": "Corpus statistic from an analytical definition, not a check on generated output (hence indirect, overriding the scout label); classic rock canon; 41% of songs have no sectional cadence, so any check must be optional and style-relative.",
      "directness": "indirect",
      "counterevidence": "Many songs lack sectional cadences or end choruses without closure (para 2.8).",
@@ -494,8 +521,9 @@
      "revision": 3,
      "merged_from": "scout-music",
      "music_domain": true,
-     "review_status": "awaiting re-review",
-     "verification": "RP-104 2026-12-03: identity Crossref + OpenAlex W1555860499; cached PDF sha256 matches; locator read, finding confirmed; directness overridden to indirect (research D2)."
+     "review_status": "reviewed: supports, indirect, counted (independent-review-round3-C17, 2026-12-03)",
+     "verification": "RP-104 2026-12-03: identity Crossref + OpenAlex W1555860499; cached PDF sha256 matches; locator read, finding confirmed; directness overridden to indirect (research D2).",
+     "lead_fix": "context corrected: author's own judgements; cadence at the end of the verse-chorus unit's vocal line, per review-round3-C17.json"
     },
     {
      "work_key": "doi:10.5281/zenodo.5574609",
@@ -513,7 +541,7 @@
      "finding": "In POP909 training melodies the melody ends on the tonic at 86.57% of section ends versus 49.01% of phrase ends, and a structure-conditioned generator reproduced these rates (87.63% and 48.28%).",
      "entailment": "A measurable symbolic boundary convention (tonic at section ends) exists in pop data and can be checked on generated output.",
      "context": "POP909 Chinese pop melodies with phrase/section annotations.",
-     "limitations": "Final melody note only; one dataset; generator trained on that dataset; same lab and data as Dai et al. 2020 (not independent). Alias: the scout record used doi:10.5281/zenodo.5625667, a second Zenodo record of the same ISMIR 2021 paper; work_key doi:10.5281/zenodo.5574609 follows C01 and C02 (lead decision). arXiv copy read.",
+     "limitations": "Aggregate rate match, not a per-seam check; final melody note only (a tonal, melodic convention, not a harmonic one); major-mode POP909 subset; generator trained on that dataset; same lab and data as Dai et al. 2020 (not independent); arXiv copy read.",
      "directness": "direct",
      "counterevidence": "none found",
      "cache_sha256": "22730e83dd5713a48e42a0878dcf8c4bf25d9240301ec16c52e1f309eebce892",
@@ -522,8 +550,11 @@
      "revision": 3,
      "merged_from": "scout-music",
      "music_domain": true,
-     "review_status": "awaiting re-review",
-     "verification": "RP-104 2026-12-03: both Zenodo DOIs resolve in DataCite to the same title and 4 authors (2021); OpenAlex W3196954682 (arXiv 2109.00663); cached PDF sha256 matches the C01 record; locator read, finding confirmed."
+     "review_status": "reviewed: supports, direct, counted (same lab as Dai 2020) (independent-review-round3-C17, 2026-12-03)",
+     "verification": "RP-104 2026-12-03: both Zenodo DOIs resolve in DataCite to the same title and 4 authors (2021); OpenAlex W3196954682 (arXiv 2109.00663); cached PDF sha256 matches the C01 record; locator read, finding confirmed.",
+     "bibliography_doi": "10.5281/zenodo.5625667",
+     "alias_note": "Work key doi:10.5281/zenodo.5574609 kept for cross-claim de-duplication with C01/C02 (lead decision 2); the bibliography cites doi:10.5281/zenodo.5625667, the record in the ISMIR proceedings community (same file 000017.pdf); 5574609 is an earlier separate upload of the same paper.",
+     "lead_fix": "alias recorded (bibliography cites zenodo.5625667, ISMIR community; key 5574609 kept), melodic-tonic and aggregate-rate limits added, per lead decision 2 and review-round3-C17.json"
     },
     {
      "work_key": "doi:10.30535/mto.28.3.8",
@@ -541,7 +572,7 @@
      "finding": "In verse-prechorus-chorus songs of the 1960s-80s the prechorus typically moves from tonic to pre-dominant and ends on dominant, with a cadential tonic arrival on the chorus downbeat; after 1991, texture, timbre and voice increasingly carry this goal-directed motion and harmony may be only tonic/non-tonic.",
      "entailment": "Identifies a concrete harmonic convention at section seams (prechorus ends on V, chorus starts on I) that a plan can check, and its stylistic limits.",
      "context": "Music-theoretical analysis of Anglo-American pop/rock, citing chart statistics from Summach.",
-     "limitations": "Analytical, not a quantitative corpus count; the convention weakens after 1991.",
+     "limitations": "Weak, analytical support only: a prototype T-PD-D-T trajectory synthesised from prior scholarship (largely Nobile 2020 and Summach 2011) with no count of its own; the convention weakens after 1991 (harmony may be only tonic/non-tonic); not a corpus statistic.",
      "directness": "indirect",
      "counterevidence": "Post-1991 songs often mark the chorus arrival by texture rather than harmony.",
      "cache_sha256": "e62c9079da46dddcb621908114fd4dc76fbe557affa9f923978befaa7139dfc3",
@@ -550,26 +581,28 @@
      "revision": 3,
      "merged_from": "scout-music",
      "music_domain": true,
-     "review_status": "awaiting re-review",
-     "verification": "RP-104 2026-12-03: identity Crossref + OpenAlex W4392836381; cached PDF sha256 matches; locator paras 0.1, 1.1-1.2, 3.12 read, finding confirmed."
+     "review_status": "reviewed: supports weakly, indirect, counted as analytical evidence only (independent-review-round3-C17, 2026-12-03)",
+     "verification": "RP-104 2026-12-03: identity Crossref + OpenAlex W4392836381; cached PDF sha256 matches; locator paras 0.1, 1.1-1.2, 3.12 read, finding confirmed.",
+     "verdict": "supports (weak; analytical)",
+     "lead_fix": "marked weak analytical support, not a corpus statistic, per review-round3-C17.json"
     },
     {
      "work_key": "arxiv:2209.00291",
      "title": "Generating Coherent Drum Accompaniment With Fills And Improvisations",
      "authors": "Rishabh A. Dahale; Vaibhav Vinayak Talwadker; Preeti Rao; Prateek Verma",
      "year": 2022,
-     "venue": "arXiv preprint",
+     "venue": "ISMIR 2022 (Bengaluru); arXiv 2209.00291",
      "doi": "10.48550/arXiv.2209.00291",
      "arxiv": "2209.00291",
      "openalex": "W4294530677",
      "url": "https://arxiv.org/abs/2209.00291",
-     "version": "preprint",
+     "version": "published (arXiv copy with ISMIR 2022 footer read)",
      "access": "full_text",
      "locator": "Abstract and Sec 1 (PDF p.1); Sec 4.4 novelty function (PDF p.4); Table 1 (PDF p.5)",
-     "finding": "A sequence model generating drums from the melodic accompaniment largely omitted the fills drummers place at section boundaries; a separate model located improvised bars from the accompaniment (79% validation F1), and an infilling model then wrote those bars from an 11-bar context with 5 bars on each side.",
-     "entailment": "Boundary events follow conventions predictable from context but need explicit handling and two-sided infilling, consistent with generating seams conditioned on both neighbouring sections.",
+     "finding": "Improvisation bars located by a model trained on a novelty function (fills or improvisations, including sparse passages; 79% validation F1) were infilled from an 11-bar context with 5 bars on each side; fit was checked only by onset and instrument-count distributions and free comments from three musicians, with no test at section seams.",
+     "entailment": "Context only: two-sided infilling of detected bars exists for drums, but the paper does not measure that fills fall at section boundaries or that the infills fit a seam.",
      "context": "Multi-track MIDI (piano, guitar, bass, strings); transformer seq2seq plus BERT-style infilling.",
-     "limitations": "Preprint; drums only; boundaries detected by a learned model.",
+     "limitations": "Drums only; the section-transition role of fills is asserted only in the introduction; locations are novelty peaks, not section boundaries; no seam fit test.",
      "directness": "indirect",
      "counterevidence": "none found",
      "cache_sha256": "f5d5decbaa978b93b54189b2ddbd4fd47112c44765ab4ec4369de588a6eb6159",
@@ -578,8 +611,12 @@
      "revision": 3,
      "merged_from": "scout-music",
      "music_domain": true,
-     "review_status": "awaiting re-review",
-     "verification": "RP-104 2026-12-03: identity OpenAlex W4294530677 (arXiv preprint); cached PDF sha256 matches; locator read, finding confirmed with context size added."
+     "review_status": "reviewed: partial, indirect, not counted (independent-review-round3-C17, 2026-12-03)",
+     "verification": "RP-104 2026-12-03: identity OpenAlex W4294530677 (arXiv preprint); cached PDF sha256 matches; locator read, finding confirmed with context size added.",
+     "published_doi": "10.5281/zenodo.7316646",
+     "verdict": "partial (not counted)",
+     "counted": false,
+     "lead_fix": "finding rewritten (novelty-located bars, no section-seam test); ISMIR 2022 version doi:10.5281/zenodo.7316646 recorded; partial, per review-round3-C17.json"
     }
    ],
    "contrary": [
@@ -595,10 +632,10 @@
      "url": "https://mtosmt.org/issues/mto.17.23.3/mto.17.23.3.de_clercq.html",
      "version": "published",
      "access": "full_text",
-     "locator": "Paras 1.2-1.5 (PDF pp.1-2)",
-     "finding": "Section boundaries and labels in pop/rock are often ambiguous: cited studies report boundary agreement among trained musicians of about 77% and section-label agreement between two expert analysts of 67%, with harmony, melody, texture and lyrics giving conflicting cues.",
-     "entailment": "Limits the reason: boundary conventions are not uniformly marked, so harmonic seam checks will meet genuine ambiguity.",
-     "context": "Pop/rock 1982-1991; analytical, with agreement figures cited from other studies.",
+     "locator": "Paras 1.2-1.5 (PDF pp.1-2); note 5 (PDF p.15)",
+     "finding": "Section boundaries and labels in pop/rock are often ambiguous: Smith (2014) found a median inter-annotator boundary F-measure of 0.769 (about 77%, 3-second window) over 492 doubly annotated recordings from a stylistically diverse corpus, and de Clercq's section labels matched Temperley's 67% of the time; analysts rarely disagree wildly.",
+     "entailment": "contrary (limit): A limit, not a refutation: about three in four boundaries agree across a mixed-genre corpus and two analysts share two-thirds of labels, so seam checks will meet genuine ambiguity at a minority of boundaries.",
+     "context": "Analytical essay on pop/rock 1982-1991; the 77% figure is Smith's mixed-genre corpus (note 5), the 67% figure the de Clercq-Temperley rock corpus.",
      "limitations": "Agreement figures are cited from Smith (2014) and de Clercq (2017, corpus built with Temperley), not measured in this article; analytical essay on 1982-1991 pop/rock.",
      "directness": "indirect",
      "counterevidence": "This item is itself contrary evidence.",
@@ -608,12 +645,13 @@
      "revision": 3,
      "merged_from": "scout-music",
      "music_domain": true,
-     "review_status": "awaiting re-review",
-     "bearing": "Boundary conventions are not uniformly marked: cited studies report about 77% boundary agreement among trained musicians and 67% section-label agreement between two analysts, so harmonic seam checks will meet genuine ambiguity.",
-     "verification": "RP-104 2026-12-03: identity Crossref + OpenAlex W2757114578; cached PDF sha256 matches; paras 1.2-1.5 read, cited figures confirmed as cited."
+     "review_status": "reviewed: contrary, accurate; bearing softened to a limit (independent-review-round3-C17, 2026-12-03)",
+     "bearing": "A limit, not a refutation: about three in four boundaries agree across a mixed-genre corpus and two analysts share two-thirds of labels, so seam checks will meet genuine ambiguity at a minority of boundaries.",
+     "verification": "RP-104 2026-12-03: identity Crossref + OpenAlex W2757114578; cached PDF sha256 matches; paras 1.2-1.5 read, cited figures confirmed as cited.",
+     "lead_fix": "77% attributed to Smith's median F-measure, mixed genre, note 5; bearing as a limit, per review-round3-C17.json"
     }
    ],
-   "note": "Revision 2: SketchNet dropped (copyability, not seam difficulty); 'seams are harder when neighbours differ' removed from the reason. Revision 3 (RP-104): Tan et al., Dai et al. 2021 (work_key doi:10.5281/zenodo.5574609; alias doi:10.5281/zenodo.5625667), Temperley, Nobile and Dahale et al. merged to links and de Clercq to contrary, all awaiting re-review; Temperley overridden to indirect; Chang et al. aligned to indirect; AI Song Contest (arXiv 2010.05388) not merged (fails the two-sided seam test; better fit C17-R1).",
+   "note": "Revision 2: SketchNet dropped (copyability, not seam difficulty); 'seams are harder when neighbours differ' removed from the reason. Revision 3 (RP-104): Tan et al., Dai et al. 2021 (work_key doi:10.5281/zenodo.5574609; alias doi:10.5281/zenodo.5625667), Temperley, Nobile and Dahale et al. merged to links and de Clercq to contrary, all awaiting re-review; Temperley overridden to indirect; Chang et al. aligned to indirect; AI Song Contest (arXiv 2010.05388) not merged (fails the two-sided seam test; better fit C17-R1). Round 3 (review-round3-C17.json): Chang et al. and Dai et al. 2020 set to direct under the C17 rule; Tan, Dai 2021, Temperley and Nobile (weak, analytical) counted; Dahale partial; Dai 2021 bibliography cites doi:10.5281/zenodo.5625667; counted 7, direct 5.",
    "dropped_links": [
     {
      "work_key": "arxiv:2008.01291",
@@ -623,7 +661,7 @@
      "revision": 2
     }
    ],
-   "argument_note": "Chang et al. (variable-length infilling) and Pati et al. (score inpainting) generate a span conditioned on both neighbours and test its fit objectively and by listeners, and Tan et al. (pending re-review) add a 91-volunteer test in which structure-aware infilling connected its contexts more fluently than two baselines. Dai et al. (2020) show that real songs mark boundaries with checkable harmonic and durational conventions; pending re-review, Dai et al. (2021, same lab and data) check a tonic-at-section-end rate on generated output, and Temperley and Nobile document rock and pop cadence conventions at chorus arrivals. Jointly they entail that seams can be generated from both sides and checked against stated conventions. Conceded: listeners did not prefer Pati et al.'s two-sided inpainter over baselines, section boundaries are often ambiguous (de Clercq, pending re-review), and cadences are optional and style-relative (41% of Temperley's songs have none; Nobile finds harmony displaced by texture after 1991), so a passed check is not a seamless transition."
+   "argument_note": "Chang et al. (variable-length infilling), Pati et al. (score inpainting) and Tan et al. generate a span conditioned on both neighbours and test its fit, Tan et al. with listeners rating structure-aware infilling more fluent than two baselines (3.46 vs 2.96 and 2.60; real 3.77; no significance test). Dai et al. (2020) show that real songs mark boundaries with checkable harmonic and durational conventions, Dai et al. (2021, same lab and data) check a melodic tonic-at-section-end rate on generated output, Temperley counts tonic arrivals at the end of the verse-chorus unit (59% of 200 rock songs), and Nobile describes, analytically, a cadential tonic at chorus arrivals. Jointly they entail that seams can be generated from both sides and checked against stated tonal and harmonic conventions; Dahale et al. (partial) is not counted. Conceded: listeners did not prefer Pati et al.'s two-sided inpainter over baselines, about one boundary in four is disputed between annotators (de Clercq, citing Smith), and cadences are optional and style-relative (41% of Temperley's songs have none; harmony may be displaced by texture after 1991), so a passed check is not a seamless transition."
   },
   {
    "id": "C17-R4",
@@ -671,9 +709,11 @@
      "entailment": "Tension can be adjusted largely independently of rhythmic structure.",
      "context": "VAE on melody+bass fragments.",
      "limitations": "Preprint; trained model; partial independence only.",
-     "directness": "indirect",
+     "directness": "direct",
      "counterevidence": "Cloud-diameter manipulation altered rhythm, so separation is incomplete.",
-     "cache_sha256": "e79e1b9284ca04d117d10348b82f31c09c40b0955d44fa2bf5d61eae70d6916d"
+     "cache_sha256": "e79e1b9284ca04d117d10348b82f31c09c40b0955d44fa2bf5d61eae70d6916d",
+     "lead_fix": "directness per C17 rule (round-3 review)",
+     "review_status": "reviewed: supports, direct, counted (directness per C17 rule; independent-review-round3-C17, 2026-12-03)"
     },
     {
      "work_key": "arxiv:2511.19342",
@@ -714,10 +754,10 @@
      "access": "full_text",
      "locator": "Sec 3.1 (control tokens, PDF pp.4-5); Sec 5.1-5.2 (PDF pp.10-12); Figs 6-7 (PDF pp.13-14); Sec 6 (PDF p.12)",
      "finding": "Per-bar tonal-tension tokens (spiral-array tensile strain and cloud diameter) are separate from track-level density/polyphony/occupation tokens; raising one bar's tension level while re-infilling that bar changed its harmony (to a subdominant) with the bar grid and neighbouring bars fixed.",
-     "entailment": "Tension specified as its own per-bar field, independent of density and bar length, can steer a symbolic generator, as the reason proposes.",
+     "entailment": "Design plus one example: the token layout exposes tension as its own per-bar field next to track density tokens, and one worked example (Fig. 7) shows a raised tension level changing a bar's harmony; tension adherence is never measured, so it does not show that tension can steer a generator.",
      "context": "3-track pop MIDI infilling.",
      "limitations": "Tension control is shown by one worked example (Fig. 7); the objective evaluation (Sec 5.1) compares infills with and without all control tokens against the original music, not tension adherence; arXiv copy read, LNCS chapter (EvoMUSART 2022, pp.341-356) is the version of record; Herremans group, like MorpheuS and Guo et al. 2020, so not independent of them; also used as C01-R4 evidence (labelled direct there for a different reason).",
-     "directness": "indirect",
+     "directness": "direct",
      "counterevidence": "none found",
      "cache_sha256": "7ccef1b56509d62fe81a127ba6210231e46afa00332d83b043337b290d2033e7",
      "cache_file": "arxiv-2202.05528.pdf",
@@ -726,7 +766,10 @@
      "merged_from": "scout-music",
      "music_domain": true,
      "verification": "RP-105 2026-12-03: identity Crossref (LNCS, 5 authors, 2022, pp.341-356); OpenAlex W4225570023 as recorded by C01 (OpenAlex budget exhausted, not re-queried); cached docs/pdf/arxiv-2202.05528.pdf sha256 matches; Sec 3.1, 5.2, Fig. 7, Sec 6 read; limitation corrected (no tension-adherence test).",
-     "review_status": "awaiting re-review"
+     "review_status": "reviewed: partial, direct, not counted (independent-review-round3-C17, 2026-12-03)",
+     "verdict": "partial (not counted; design plus one example)",
+     "counted": false,
+     "lead_fix": "directness per C17 rule (round-3 review) (consistent with C01-R4); verdict partial: \"separate from density\" is design, tension adherence never measured, per review-round3-C17.json"
     }
    ],
    "contrary": [
@@ -755,8 +798,8 @@
      "change": "2026-12-03 evidence round 2 (worker ev2-a): new link, needs independent re-review"
     }
    ],
-   "note": "Original claim of separability is a design premise; evidence is limited to tension-vs-rhythm separation. Only 2 support links. Revision 3 (RP-105): 3 counted links (2 direct) since round 2, so 'Only 2 support links' above is superseded; MusIAC merged as an indirect link awaiting re-review (same work also cited under C01-R4).",
-   "argument_note": "MorpheuS and Guo et al. (2020) target tonal tension while a template or latent factor fixes rhythm, and MusIAC (pending re-review; also cited under C01) exposes tension as per-bar tokens separate from track density tokens; all three come from the Herremans group, so they are not independent. Ebrahimzadeh et al. (an independent group) follow a per-bar tension curve for a fixed number of bars with separate instrument and density controls. Jointly they entail that tension can be specified as its own target for a section of given length. Strongest counterevidence, conceded: in Ebrahimzadeh et al. tension control degraded note-density adherence (0.88 to 0.62 with the token alone; 0.85 at 8 bars but 0.62 at 16 bars with beam search), MusIAC shows tension steering in one example only, and Music FaderNets found attributes entangled, so the fields are approximately separable only at short lengths and the evidence concerns tonal tension only."
+   "note": "Original claim of separability is a design premise; evidence is limited to tension-vs-rhythm separation. Only 2 support links. Revision 3 (RP-105): 3 counted links (2 direct) since round 2, so 'Only 2 support links' above is superseded; MusIAC merged as an indirect link awaiting re-review (same work also cited under C01-R4). Round 3 (review-round3-C17.json): Guo et al. 2020 set to direct under the C17 rule; MusIAC direct but partial, not counted (design plus one example); counted 3, direct 3.",
+   "argument_note": "MorpheuS and Guo et al. (2020) target tonal tension while a template or latent factor fixes rhythm, and Ebrahimzadeh et al. (an independent group) follow a per-bar tension curve for a fixed number of bars with separate instrument and density controls; two of the three counted links come from the Herremans group. Jointly they entail that tension can be specified as its own target for a section of given length; MusIAC (partial, not counted; same group) only exposes tension as a separate per-bar token (design), shown in one example. Strongest counterevidence, conceded: in Ebrahimzadeh et al. tension control degraded note-density adherence (0.88 to 0.62 with the token alone; 0.85 at 8 bars but 0.62 at 16 bars with beam search), and Music FaderNets found attributes entangled, so the fields are approximately separable only at short lengths. The evidence concerns tonal tension only, not energy in general."
   }
  ],
  "counterargument": "Full-song structure may emerge from scale and better attention (Music Transformer, Text2midi's higher compression ratio than MuseCoco) without section plans; and measured 'brief adherence' improvements could reflect the metric matching the plan format (circularity). The literature shows weak long-range structure in local models but does not show that LLM-authored section plans fix it. Museformer (NeurIPS 2022) improves long-term repetition structure without section plans; no study measures full-song brief adherence, and plan-shaped metrics risk circularity.",
@@ -774,6 +817,12 @@
  "wording_log": [
   "2026-12-03 lead: applied wording corrections from review-rereview-C01-C02-C03-C17.json",
   "2026-12-03 evidence round 2 (ev2-a): links added with revision 3 (need independent re-review); argument_note added per reason; reason wording unchanged",
-  "2026-12-03 lead pass: C17-R4 revised_text reworded to match counted evidence, from review-round2-C01-C02-C03-C17.json"
+  "2026-12-03 lead pass: C17-R4 revised_text reworded to match counted evidence, from review-round2-C01-C02-C03-C17.json",
+  "2026-12-03 RP-102 round 3: C17-R1 argument_note and no_direct_search rewritten, NotaGen bearing reworded, StructureNet scoped to phrase scale, directness per C17 rule, per review-round3-C17.json",
+  "2026-12-03 RP-103 round 3: C17-R2 argument_note rests on counted links only; Van Balen 2013, Agres 2016 and Kaneshiro 2017 marked partial, per review-round3-C17.json",
+  "2026-12-03 RP-104 round 3: C17-R3 revised_text \"tonal and harmonic\", argument_note rewritten (Tan fluency numbers, Temperley VCU ends vs Nobile chorus arrivals, Dai 2021 melodic), per review-round3-C17.json",
+  "2026-12-03 RP-105 round 3: C17-R4 argument_note presents MusIAC as design, not counted; Guo 2020 and MusIAC direct per C17 rule, per review-round3-C17.json",
+  "2026-12-03 RP-134 round 3: revised_claim changed from \"Because end-to-end generators show weak long-range structure and repeated, boundary-marked sections are pervasive in popular songs, explicit section-level plans are a plausible route to measurable full-song structure (section counts, recurrence, boundary cadences, tension curves); direct evidence that section plans improve brief adherence is limited to trained hierarchical systems, and no study measures full-song brief adherence for LLM-authored section plans.\" to \"Explicit section plans give checkable full-song targets: long-range recurrence, which local note-level generation does not reliably produce and an added structure layer restores at phrase scale, plus checkable boundary-convention (tonal and harmonic) and per-section tonal-tension targets; whether LLM-authored section plans improve full-song brief adherence is untested, and trained models (Museformer, NotaGen) narrow the structure gap without a section plan.\" (review-round3-C17.json node_review issue 1 and claim_wording.node_claim_proposal (RP-134 T014): aligned with argument-nodes/C17.md; scope narrowed to recurrence plus checkable boundary and tension targets; \"section order\" dropped)",
+  "2026-12-03 RP-104 round 3: C17-R3 revised_text changed from \"Because section seams can be generated conditioned on both neighbouring sections and tested for fit, and real songs mark boundaries with checkable harmonic conventions.\" to \"Because section seams can be generated conditioned on both neighbouring sections and tested for fit, and real songs mark boundaries with checkable tonal and harmonic conventions.\" (review-round3-C17.json claim_wording.r3_revised_text (Dai 2021 is a melodic tonic rate))"
  ]
 }
