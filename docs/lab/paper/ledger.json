@@ -2415,7 +2415,7 @@
     "direct": 0
    },
    "acceptance": "Raise C19-R1 from 2 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 0 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "implemented_awaiting_review",
+   "status": "in_progress",
    "evidence": [],
    "blockers": [],
    "progress": {
@@ -2429,7 +2429,7 @@
      "claim-evidence-matrix.csv",
      "lit/C19.json"
     ],
-    "speckit": "RP-156 answered; 13 merges awaiting re-review; RP-110 T019 OpenAlex open"
+    "speckit": "applying round-3 re-review fixes (licence and screen scope vs code)"
    },
    "spec": "specs/rp-110-c19-r1-evidence"
   },
@@ -2443,7 +2443,7 @@
     "direct": 3
    },
    "acceptance": "Raise C19-R2 from 3 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 3 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "implemented_awaiting_review",
+   "status": "in_progress",
    "evidence": [],
    "blockers": [],
    "progress": {
@@ -2457,7 +2457,7 @@
      "claim-evidence-matrix.csv",
      "lit/C19.json"
     ],
-    "speckit": "RP-156 answered; 13 merges awaiting re-review; RP-110 T019 OpenAlex open"
+    "speckit": "applying round-3 re-review fixes (licence and screen scope vs code)"
    },
    "spec": "specs/rp-111-c19-r2-evidence"
   },
@@ -2471,7 +2471,7 @@
     "direct": 0
    },
    "acceptance": "Raise C19-R3 from 2 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 0 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "implemented_awaiting_review",
+   "status": "in_progress",
    "evidence": [],
    "blockers": [],
    "progress": {
@@ -2485,7 +2485,7 @@
      "claim-evidence-matrix.csv",
      "lit/C19.json"
     ],
-    "speckit": "RP-156 answered; 13 merges awaiting re-review; RP-110 T019 OpenAlex open"
+    "speckit": "applying round-3 re-review fixes (licence and screen scope vs code)"
    },
    "spec": "specs/rp-112-c19-r3-evidence"
   },
@@ -2499,7 +2499,7 @@
     "direct": 1
    },
    "acceptance": "Raise C19-R4 from 2 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 1 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "implemented_awaiting_review",
+   "status": "in_progress",
    "evidence": [],
    "blockers": [],
    "progress": {
@@ -2513,7 +2513,7 @@
      "claim-evidence-matrix.csv",
      "lit/C19.json"
     ],
-    "speckit": "RP-156 answered; 13 merges awaiting re-review; RP-110 T019 OpenAlex open"
+    "speckit": "applying round-3 re-review fixes (licence and screen scope vs code)"
    },
    "spec": "specs/rp-113-c19-r4-evidence"
   },
@@ -2923,14 +2923,14 @@
    "kind": "argument",
    "priority": "P1",
    "acceptance": "After the C19 evidence tasks: write the claim's argument in argument-map.md - claim as finally worded, warrant (why the four reasons together entail it), scope qualifiers, the strongest counterargument from counterarguments.md with rebuttal or concession, the experiment results (X1-X7) that bear on it, and its links to other claims (which claims it supports or depends on) in the combined thesis. Independent adversarial check of the node; manuscript sentences updated to match. Every finding of the red team RP-156 (lit/redteam-C19.json) is answered in the node and in lit/C19.json (rebuttal with evidence, narrowed wording, concession or dropped reason); the node may not close while a finding is unanswered.",
-   "status": "implemented_awaiting_review",
+   "status": "in_progress",
    "evidence": [],
    "blockers": [
     "RP-156 red team"
    ],
    "spec": "specs/rp-136-c19-argument",
    "progress": {
-    "speckit": "RP-156 answered; 13 merges awaiting re-review; RP-110 T019 OpenAlex open"
+    "speckit": "applying round-3 re-review fixes (licence and screen scope vs code)"
    }
   },
   {
@@ -3820,6 +3820,10 @@
   {
    "date": "2026-12-03",
    "event": "RP-062,RP-063,RP-064,RP-065,RP-124: implemented_awaiting_review - round-4 fixes applied; lead re-check items open"
+  },
+  {
+   "date": "2026-12-03",
+   "event": "RP-110,RP-111,RP-112,RP-113,RP-136: in_progress - applying round-3 re-review fixes (licence and screen scope vs code)"
   }
  ]
 }
