@@ -67,3 +67,11 @@ Round-3 write scope adds the claim-level fields of lit/C01.json (revised_claim, 
 - [X] T029 Update the node's Experiments and Edges: X1 moves with repeatability to C20 (proposal), X2 bears on the new R4 as limited evidence; drop "(b) supports C20" per lead rule 1 (partial)
 - [X] T030 Rewrite the node's Open items: a per-finding red-team response summary (a/b/c/d), proposals to move repeatability to C20 and edit locality to C07 with the red team's wordings, no edits to other claims' files per lead rule 1 (missing)
 - [X] T031 Recount the six fields (<= 275 words) and trace every statement to counted links after the red-team merges per FR-002 and FR-004 (partial)
+
+## Phase 9: Convergence
+
+- [X] T032 Shorten revised_claim to the review's proposed wording (numbers and concessions move to counterargument/qualifiers; two preprints; compiler untested; checking or verifier training raise adherence without a plan, incl. inference-time reranking 0.393) and log it in wording_log per review-round4 claim_wording (partial)
+- [X] T033 Update the claim-level counterargument and gaps: Text2midi with correct key-agreement meaning and TB p = 0.1102; inference-time rerank 0.393; narrowed gaps for R3/R4 referencing the logged no-direct trails per review-round4 claim_wording and no_direct_search_review (partial)
+- [X] T034 Rewrite the node: only counted links in the warrant, compiler "designed to" not achieved, mention the twelve-tone harness (comparative, mechanism not isolated), MusicRLVR answer weakened by Table 3, <= 275 words per review-round4 node_review (contradicts)
+- [X] T035 Update Open items: new R3/R4 had no blind red team of their own (open item); explain the C17 edge (same pillar, not "enables" per argument-map); stale C01-R3 pointers in argument-map.md and experiments.md X1 for the lead per review-round4 node_review and displaced_reasons_review (partial)
+- [X] T036 Add a wording_log entry for this round's corrections per review-round4 wording_log_review (missing)

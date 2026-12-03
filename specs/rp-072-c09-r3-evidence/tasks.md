@@ -74,3 +74,17 @@ Source: round-3 independent re-review `docs/lab/paper/lit/review-round3-C09.json
 added SHARP wording is inaccurate). The re-review completes T011.
 
 - [X] T012 Replace the SHARP clause of the C09-R3 `argument_note` in `docs/lab/paper/lit/C09.json` with the reviewer's wording: same version-tree design (Sec 4.3), different observed uses (backtracking Sec 6.2.1-6.2.2 for R2; comparing variants Sec 6.2.3-6.2.4 for R3), so the two links are not independent; at most 4 sentences per FR-003 (contradicts)
+
+## Phase 9: Convergence
+
+Source: red team RP-146 `docs/lab/paper/lit/redteam-C09.json` reason C09-R3 (verdict narrow). Answers are recorded in a
+`redteam_response` list on C09-R3 in `docs/lab/paper/lit/C09.json`.
+
+- [X] T013 Verify (Crossref, sha256 of the docs/pdf copy, locator read) and merge Shen et al. TOSEM 2023 (13.6% of 117,218 merge scenarios conflicted; build and test conflicts harder) into C09-R3 `contrary` with `merged_from: "redteam-RP-146"`, `revision: 3`, `review_status: "awaiting re-review"` per RP-146 audit.missed_contrary[0] (missing)
+- [X] T014 Verify and merge Xu et al. 2026 (agent PR textual conflicts 19.8% intra-agent, 41.7% cross-agent) into C09-R3 `contrary` per RP-146 audit.missed_contrary[1] (missing)
+- [X] T015 Screen the Variolite (Kery CHI 2017) and Sterman (CSCW 2022) leads, full text not read: log decisions and record in `redteam_response` per RP-146 audit.missed_contrary[2] (missing)
+- [X] T016 Narrow C09-R3 `revised_text` to isolation and whole-alternative promotion, not merging, with the measured recombination cost; status `narrowed`; `wording_log` entry citing RP-146; rewrite `argument_note` (at most 4 sentences) per RP-146 verdict, proposed_wording, cherry_picking and FR-003 (contradicts)
+- [X] T017 Scope SHARP and MOODS as per-pattern / per-command-list variants (`directness_scope`), and state that R3 has at most two independent music sources shared with R2, per RP-146 overstated_links and directness_disputes (partial)
+- [X] T018 Answer must_answer: how MidiGenesis promotes or merges a draft branch, stale-revision handling and which engineering tests exist (MG-385, MG-388, MG-565), with no measured conflict rate, per RP-146 must_answer (partial)
+- [X] T019 Record answers to the base_rate_comment and the claim-level strongest_counterargument in `redteam_response` per RP-146 (partial)
+- [X] T020 Append screening rows and one search-log line (tag RP-072 redteam) per FR-004 (missing)

@@ -52,3 +52,24 @@ Fixes applied in `lit/C12.json` (backup `sk-c12/backup-r3/`):
 Counts after review: **counted 9 (4 direct)**. BATS stays partial.
 
 **Status: round-3 fixes applied.**
+
+## Red team RP-149 (2026-12-03)
+
+Input: `docs/lab/paper/lit/redteam-C12.json`, C12-R1 verdict **stands**. Every merged work verified here (identity, sha256 of
+`docs/pdf/<file>` against the red team's `cache_sha256`, locator read in our own pdftotext extraction).
+
+| Work | Role | Identity | sha256 | Locator read |
+|---|---|---|---|---|
+| arxiv:2611.26172 Budget Internalization | contrary | OpenAlex W7237195458 | match | Table 2 (truncation 100/100/95/66.67/33.33/6.67% at 2k-64k), App. Table 8 (AIME 0.00-78.33%) |
+| arxiv:2604.07931 Robust Length Prediction | contrary | OpenAlex W7153279935 | match | Sec 2.1 paragraph (red team said 2.2), max/median 1.98-4.03x |
+| arxiv:2507.02076 Reasoning on a Budget | link | DataCite (OpenAlex: no record, then 429) | match | Sec 3.1, Fig. 2 long tail over budget |
+| arxiv:2607.05316 How Much is Left? | contrary | OpenAlex W7167622760 | match | Abstract; probe error 0.57-0.88 of baseline |
+
+Findings answered (full text in `redteam_response` on C12-R1): both missed contrary merged; OverThink and Persistent
+Billable State flagged adversarial maxima; "or the provider" dropped; FrugalGPT routing conceded as an alternative; HPCA
+direct for heterogeneity, indirect for spend; base rate accepted; proposed wording adopted (`wording_log`); must_answer
+conceded as unmeasured (per-request caps are defaults: Claude 8,192 after MG-375 cut-offs at 4,096, `src/ai/model_parameters.cpp`;
+cap-hit rate not reported) and added to `gaps`.
+
+Counts after merge: counted links unchanged (9 counted, 4 direct) until re-review; 1 new link and 3 new contrary entries
+awaiting re-review (links 11, contrary 7). `argument_note_revision` 6, 4 sentences.

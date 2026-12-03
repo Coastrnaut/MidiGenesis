@@ -45,3 +45,14 @@ Independent test: quickstart.md steps 5-6.
 ## Dependencies
 T001 → T002 → T003..T006 (T004, T005 parallel with T003) → T007/T008 → T009 → T010 (conditional) → T011 → T012 →
 T013 → T014 → T015 → T016. MVP: US1.
+
+## Phase 8: Convergence
+- [X] T017 Correct the Makris et al. 2022 link in lit/C16.json C16-R2: only the Grooviness listener rating is a cross-part measure; the objective groove consistency is defined in one sentence (formula not specified) and reported as distance to the reference value, so it is fidelity, not alignment; no unconditioned or shuffled-accompaniment control; same group as Makris et al. 2019 (C16-R2 contrary); add lead_fix, per review-round3-C16 R2 link (partial)
+- [X] T018 Relabel PopMAG and JukeDrummer (C16-R2 links) directness "direct" with lead_fix "directness per C16 rule (round-3 review)", per lead decision 1 and review-round3-C16 reasons C16-R2 (missing)
+- [X] T019 Adopt the review's C16-R2 revised_text and the C16 revised_claim verbatim in lit/C16.json and log both in wording_log, per lead decision 3 and review-round3-C16 claim_wording (missing)
+- [X] T020 Rewrite C16-R2.argument_note: symbolic evidence for rhythmic relations between parts is one listener rating of fit (Makris et al. 2022, all systems conditioned, no unconditioned control); no symbolic onset-alignment measure was found; groove consistency "defined only in one sentence and reported as distance to the reference value"; keep the three concessions, per review-round3-C16 argument_notes C16-R2 (partial)
+- [X] T021 Mark the round-2 Makris 2022 exclude row in lit/screening-C16.csv as superseded (reason prefixed "superseded by RP-099 include row per review-round3-C16:"), not deleted, per review-round3-C16 R2 link notes (missing)
+- [X] T022 Mark the proposed rewording in specs/rp-099-c16-r2-evidence/research.md as superseded by the adopted review wording and record round-3 counts (R2 3 counted, 3 direct after relabel), per review-round3-C16 no_direct_search_review (partial)
+
+## Phase 9: Convergence
+- [X] T023 Restrict the Makris et al. 2022 verdict_rule in lit/C16.json C16-R2 to the Grooviness listener rating (groove consistency is fidelity to the reference, not cross-part), consistent with T017, per FR-013 (contradicts)

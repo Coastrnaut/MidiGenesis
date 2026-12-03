@@ -46,3 +46,8 @@ US2 depends on US1's merge decisions; US3 records US1's calls.
 ## Implementation strategy
 MVP = US1 (merge decisions). Then US2 note, US3 logs, polish. Writes limited to lit/C15.json,
 lit/search-log-C15.jsonl, lit/screening-C15.csv; no git writes; `.specify/feature.json` untouched.
+
+## Phase 7: Convergence
+- [X] T014 Mark Bogaard et al. 2025 (doi:10.1038/s41598-025-16404-8) in C15-R4.links of lit/C15.json partial, not counted (directness kept direct): exploratory post hoc register-position (edge vs inner) effect; separation and crossing not manipulated; identical-note overlaps excluded and crossings in about 10% of passages; does not lift the one-lab concession, per FR-009/FR-011 and review-round3-C15 (partial)
+- [X] T015 Rewrite C15-R4.argument_note replacing "pending re-review" with Bogaard partial (second lab, exploratory register-position effect only; separation and crossing not manipulated; not counted) per FR-006/FR-012 (partial)
+- [X] T016 Add C15-R4.no_direct_search naming the collision-gap queries already in lit/search-log-C15.jsonl (Huron 2001 paywalled; voice-crossing/overlap metric search; "voice crossing frequency corpus Bach chorales register overlap"; Bach or Mock and voice-separation PDFs checked), add a wording_log entry and validate JSON per spec acceptance and review no_direct_search_review (missing)

@@ -77,3 +77,15 @@ MVP = US1. Then the note, then the directness check. Stop and report on any iden
 - [X] T019 False Success: add the ICML 2026 FAGEN workshop venue, limit `entailment` to "misreported termination is common", add the one-domain caveat to its contrary entry per FR-002 (partial)
 - [X] T020 Adopt the reviewer's optional C12-R4 `revised_text` ("unrecognised or misreported termination") and log it in `wording_log` per FR-007 (partial)
 - [X] T021 Append a round-3 section to `specs/rp-085-c12-r4-evidence/verification.md` (counted 7, 5 direct) per plan: audit trace (partial)
+
+## Phase 9: Convergence
+
+- [X] T022 Merge ECT (arxiv:2608.23623, abstract and Sec 1: 252/288 unsafe completions under the termination critic vs 0/288 with evidence-carrying termination; 40/66 premature terminations for the controller) as a C12-R4 `contrary` entry, `merged_from` "redteam-RP-149", `revision` 3, "awaiting re-review", after own identity, sha256 and locator check per FR-002 / FR-003 / redteam-C12 R4 missed_contrary (missing)
+- [X] T023 Merge Groot and Valdenegro-Toro (doi:10.18653/v1/2024.trustnlp-1.13; NCE positive for all models) and Chhikara (arxiv:2502.11028; GPT-4o 35% accuracy, ECE 0.45 on SimpleQA) as indirect C12-R4 `contrary` entries per FR-002 / FR-003 / FR-007 / redteam-C12 R4 missed_contrary (missing)
+- [X] T024 Make the False Success contrary entry (arxiv:2606.09863) state its bearing against stop reasons (a falsely successful run ends with a normal stop reason) and answer the 2-vs-9 imbalance (contrary list now 5) per FR-006 / redteam-C12 R4 cherry_picking (partial)
+- [X] T025 Concede: narrow C12-R4 `revised_text` to the red team's proposed wording (stop reasons expose cap, timeout, cancellation and error only; normal-but-incomplete runs need a state check) with a `wording_log` entry per FR-006 / redteam-C12 R4 verdict "concede" and overstated_links (contradicts)
+- [X] T026 Add `directness_note` to Zilberstein and Dean and Boddy: home field, indirect, and they assume measurable quality of partial results, which LLM music output lacks per FR-007 / redteam-C12 R4 directness_disputes (partial)
+- [X] T027 Answer must_answer from code facts: a plan reply ending at max_tokens, pause or context limit is marked incomplete (`llm_song_plan.cpp`); a normally ended reply is checked only structurally (MGL validates, lint, at least one SECTION) and then proposed for the person's approval; no check compares delivered sections with the requested form; record in `argument_note` and `gaps` per FR-006 / redteam-C12 R4 must_answer (missing)
+- [X] T028 Accept the base-rate comment (19 supports, 20 opposes; only ECT tests termination signals) and log RP-149 identity/full-text checks in `search-log-C12.jsonl` with screening rows per FR-005 / redteam-C12 R4 base_rate_comment (partial)
+- [X] T029 Add a `redteam_response` list to C12-R4 covering every audit item, verdict and must_answer; rewrite `argument_note` (<= 4 sentences, revision 6) per FR-006 / reconcile brief (missing)
+- [X] T030 Append a red-team RP-149 section to `specs/rp-085-c12-r4-evidence/verification.md` per plan: audit trace (missing)

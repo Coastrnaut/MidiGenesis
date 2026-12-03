@@ -39,3 +39,11 @@ T001 → T002/T003 (parallel) → T004 → T005 → T006 → T007 → T008 → T
 
 ## Phase 7: Convergence
 - [X] T013 Give the C15/C18 sibling edges and the C19 no-edge a one-line justification in docs/lab/paper/argument-nodes/C16.md, keeping the six field bodies <= 250 words (hard 275) per FR-007 (partial)
+
+## Phase 8: Convergence
+- [X] T014 Align **Claim (final)** with the adopted revised_claim: timing and density controllable; timing, density and dynamics measurable (dynamics control only jointly, FIGARO Table 3c); symbolic cross-part evidence is one listener rating of fit; style- and tempo-relative soft ranges, per review-round3-C16 node_review issue 1 and lead decision 3 (contradicts)
+- [X] T015 Make the counterargument response concede exactly: performed or random microtiming did not raise rated groove or swing over quantized timing and exaggeration lowered it (Senn; Datseris); one systematic jazz pattern did (Nelias, same group as Datseris); cite BEAT only as fidelity that partly answers over-regularisation for its metric, per node_review issues 3-4 (partial)
+- [X] T016 Replace "monotone" in **Experiments** with "rank-ordered over 3 distinct sampled levels" (truncation: 0.4 and 0.6 identical), per node_review x_numbers (partial)
+- [X] T017 Update **Qualifiers** and **Open items**: symbolic cross-part evidence is one listener rating, onset alignment only in audio; R4 adds Hindustani and Malian corpora (indirect); counted 19 after relabels and R4 rewording (R1 4, R2 3, R3 4, R4 6 incl. Nelias, 0 pending), Datseris and Senn accurate contrary; drop stale pending items, per node_review issues 2 and 6 and lead decisions 1-2 (partial)
+- [X] T018 Make **Edges** consistent with C01.md, C03.md, C13.md, C15.md and C18.md as they stand: C01 edge proposed (C01 still reads proposed); depends on C03 (engines realise the parameters), not "supports C03"; C13 qualifier proposed (unreciprocated); C15/C18 sibling proposed, per node_review issue 5 (contradicts)
+- [X] T019 Keep the six field bodies <= 275 words and refresh the trace table in specs/rp-133-c16-argument/research.md for every changed statement, per FR-002/FR-004 and lead instruction (partial)

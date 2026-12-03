@@ -90,3 +90,19 @@ accepted, with wording fixes; R1 stays 3 counted / 0 direct). The re-review comp
 - [X] T020 Rewrite the C09-R1 `argument_note` in `docs/lab/paper/lit/C09.json`: drop both "pending re-review" markers; Rebello wording (fsync I/O errors on durability calls, emulated per file system); state that the MidiGenesis save path has not been fault-injected (X4 excludes crash recovery), so the fault-injection requirement is unmet; at most 4 sentences per FR-006 (partial)
 - [X] T021 Set `review_status` of both merged R1 `contrary` entries to the round-3 verdict (accepted as contrary, reviewer `independent-review-round3-C09`) and make `no_direct_search` say "among examined results" in `docs/lab/paper/lit/C09.json` per FR-010 (partial)
 - [X] T022 Add the reviewer's proposed sentence (fsync failures in five stores; crash-consistency bugs in mature and verified file systems) to `revised_claim` in `docs/lab/paper/lit/C09.json` per review `claim_wording` (partial)
+
+## Phase 9: Convergence
+
+Source: red team RP-146 `docs/lab/paper/lit/redteam-C09.json` reason C09-R1 (verdict narrow). Each task answers one
+red-team item; answers are recorded in a `redteam_response` list on C09-R1 in `docs/lab/paper/lit/C09.json`.
+
+- [X] T023 Verify (Crossref/DataCite or PDF front matter, sha256 of the docs/pdf copy, locator read) and merge Zheng et al. FAST 2013 (SSD power faults, 13 of 15 devices) into C09-R1 `contrary` with `merged_from: "redteam-RP-146"`, `revision: 3`, `review_status: "awaiting re-review"` per RP-146 audit.missed_contrary[0] and FR-002 (missing)
+- [X] T024 Verify and merge Warszawski and Bailis SIGMOD 2017 (ACIDRain, 17 of 22 from incorrect transaction use) into C09-R1 `contrary` the same way per RP-146 audit.missed_contrary[1] and FR-002 (missing)
+- [X] T025 Screen Gao et al. FSE 2018 (crash-recovery bugs; no open-access text read by the red team): log the decision in `screening-C09.csv` and record in `redteam_response` per RP-146 audit.missed_contrary[2] and FR-005 (missing)
+- [X] T026 Count Pillai et al. once, as contrary: remove it from C09-R1 `links` and consolidate its three `contrary` entries into one (SQLite rollback journal, Git and Mercurial, 60 vulnerabilities) per RP-146 audit.cherry_picking[0] (contradicts)
+- [X] T027 Label Haerder and Reuter and Gray as principle papers (design, no measured recovery) in their `limitations` and concede in `argument_note` that all measured R1 evidence is contrary per RP-146 audit.cherry_picking[1] (partial)
+- [X] T028 Replace the near-unfalsifiable proviso: set C09-R1 `revised_text` to a design-property wording naming the conditions (device, file system, fsync error handling, transaction scope) with a `wording_log` entry citing RP-146, status `narrowed` per RP-146 audit.overstated_links[0], verdict and proposed_wording (contradicts)
+- [X] T029 Answer must_answer: state the MidiGenesis save-path facts and engineering tests that exist (WAL, synchronous FULL, BEGIN IMMEDIATE single writer; process-kill and simulated write-failure tests MG-339/MG-351, real disk faults MG-350, edit race MG-565) and what does not exist (hardware power cut, failed fsync on real hardware, any paper experiment) per RP-146 must_answer (partial)
+- [X] T030 Record answers to the directness dispute (agreed) and the base-rate comment, and the claim-level strongest counterargument as it bears on R1, in `redteam_response` per RP-146 audit.directness_disputes, base_rate_comment, strongest_counterargument (partial)
+- [X] T031 Record that C09-R1 now has 2 counted links (both principle papers, 0 direct), below the FR-001 target of 3, with the reason (Pillai moved to contrary) rather than adding a weak link per FR-001/SC-002 (partial)
+- [X] T032 Append search-log and screening rows for the RP-146 merges (tag RP-070 redteam) per FR-005 (missing)

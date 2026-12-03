@@ -7,35 +7,35 @@ Format: `- [ ] T### [P] [US#] description path`. No test tasks beyond the quicks
 Scratch: C:/Users/rpanc/AppData/Local/Temp/claude/86cb68cd55a1d0bc/11a82ecd-8dae-4e3c-9afd-47feb53dc079/scratchpad/sk-c18/
 
 ## Phase 1: Setup
-- [ ] T001 Create the scratch subdir sk-c18/r3/ for extracted PDF text and registry responses (never inside the repo)
+- [X] T001 Create the scratch subdir sk-c18/r3/ for extracted PDF text and registry responses (never inside the repo)
 
 ## Phase 2: Foundational
-- [ ] T002 After "proceed", re-read lit/C18.json and save a snapshot of reason C18-R3 (links: Neto et al. 2024, Bittner et al. 2017, Neto et al. 2025; contrary: Neto et al. 2025 x2, Kell and Tzanetakis 2013; argument_note) to sk-c18/r3/pre.json
+- [X] T002 After "proceed", re-read lit/C18.json and save a snapshot of reason C18-R3 (links: Neto et al. 2024, Bittner et al. 2017, Neto et al. 2025; contrary: Neto et al. 2025 x2, Kell and Tzanetakis 2013; argument_note) to sk-c18/r3/pre.json
 
 ## Phase 3: User Story 1 - Evidence complete and verified (P1)
 Goal: Schweiger et al. 2025 into C18-R3.links and Vall et al. 2019 once into C18-R3.contrary, or dropped with logged reasons.
 Independent test: quickstart.md steps 1-3.
-- [ ] T003 [P] [US1] Identity via Crossref (User-Agent `MidiGenesis-research/0.1`) for 10.1140/epjds/s13688-025-00531-3 (Schweiger; Parada-Cabaleiro; Schedl; 2025; EPJ Data Science 14:24) and 10.1007/s13735-019-00169-8 (Vall; Quadrana; Schedl; Widmer; 2019; IJMIR 8(2):101-113); one line per call in lit/search-log-C18.jsonl with notes starting "RP-108"
-- [ ] T004 [P] [US1] Recompute sha256 and compare: docs/pdf/epjds2025-playlist-coherence.pdf = 2da0237a2bf4cb5bb8a19ff2dd2660ced598bdfb1524223127bc0fcc81723934; docs/pdf/ijmir-s13735-019-00169-8.pdf and docs/pdf/vall2019-ijmir-order.pdf = 5e8407ee27fb69c2156e77e72e270fe7946c93679e4f825ceee3d2a34f664325
-- [ ] T005 [US1] Extract text with pdftotext into sk-c18/r3/ and read the locators: Schweiger Abstract, Sec 4.3-4.5 (coherence definition, Eq. 9, shuffle baseline near zero; pp. 15-17) and Sec 5 results (length, popularity, edit effects); Vall Sec 6.3 and Figure 6 (pp. 108-111): shuffled vs original order at training and test time on AotM-2011 and 8tracks. Correct findings or bearings if needed (<= 2 sentences, quotes < 15 words)
-- [ ] T006 [US1] Duplicate check of both work_keys, DOIs and titles against all C18-R3 links and contrary items
-- [ ] T007 [US1] Merge verified Schweiger et al. into C18-R3.links keeping every scout-theory field, with "revision": 3, "merged_from": "scout-theory", "music_domain": true, "directness": "indirect", "verified" {identity, hash_match, locator_read, date}; no review verdict
-- [ ] T008 [US1] Merge verified Vall et al. once into C18-R3.contrary from lit/candidates/scout-contra/C18.json, keeping every field, with "revision": 3, "merged_from": "scout-contra", "also_offered_by": "scout-theory", "music_domain": true, "directness": "indirect", the page-level locator (Sec 6.3, Figure 6, pp. 108-111) if T005 confirms it, cache_file of the matching hash, and "verified"; never in links
-- [ ] T009 [US1] For any work failing T003-T006, do not merge; record the reason for T012
+- [X] T003 [P] [US1] Identity via Crossref (User-Agent `MidiGenesis-research/0.1`) for 10.1140/epjds/s13688-025-00531-3 (Schweiger; Parada-Cabaleiro; Schedl; 2025; EPJ Data Science 14:24) and 10.1007/s13735-019-00169-8 (Vall; Quadrana; Schedl; Widmer; 2019; IJMIR 8(2):101-113); one line per call in lit/search-log-C18.jsonl with notes starting "RP-108"
+- [X] T004 [P] [US1] Recompute sha256 and compare: docs/pdf/epjds2025-playlist-coherence.pdf = 2da0237a2bf4cb5bb8a19ff2dd2660ced598bdfb1524223127bc0fcc81723934; docs/pdf/ijmir-s13735-019-00169-8.pdf and docs/pdf/vall2019-ijmir-order.pdf = 5e8407ee27fb69c2156e77e72e270fe7946c93679e4f825ceee3d2a34f664325
+- [X] T005 [US1] Extract text with pdftotext into sk-c18/r3/ and read the locators: Schweiger Abstract, Sec 4.3-4.5 (coherence definition, Eq. 9, shuffle baseline near zero; pp. 15-17) and Sec 5 results (length, popularity, edit effects); Vall Sec 6.3 and Figure 6 (pp. 108-111): shuffled vs original order at training and test time on AotM-2011 and 8tracks. Correct findings or bearings if needed (<= 2 sentences, quotes < 15 words)
+- [X] T006 [US1] Duplicate check of both work_keys, DOIs and titles against all C18-R3 links and contrary items
+- [X] T007 [US1] Merge verified Schweiger et al. into C18-R3.links keeping every scout-theory field, with "revision": 3, "merged_from": "scout-theory", "music_domain": true, "directness": "indirect", "verified" {identity, hash_match, locator_read, date}; no review verdict
+- [X] T008 [US1] Merge verified Vall et al. once into C18-R3.contrary from lit/candidates/scout-contra/C18.json, keeping every field, with "revision": 3, "merged_from": "scout-contra", "also_offered_by": "scout-theory", "music_domain": true, "directness": "indirect", the page-level locator (Sec 6.3, Figure 6, pp. 108-111) if T005 confirms it, cache_file of the matching hash, and "verified"; never in links
+- [X] T009 [US1] For any work failing T003-T006, do not merge; record the reason for T012
 
 ## Phase 4: User Story 2 - Argument note follows from counted and merged evidence (P2)
 Goal: minimal edit to C18-R3.argument_note, at most 4 sentences, Vall et al. conceded.
 Independent test: quickstart.md step 4.
-- [ ] T010 [US2] Revise C18-R3.argument_note in lit/C18.json per research.md D5: keep Neto 2024, Bittner and Neto 2025 as the basis; add Schweiger et al. (order statistic with shuffle baseline, user playlists); concede Vall et al. (order carried little next-song information), the arc-shape disagreement and the missing consecutive-track contrast effect; keep "user-chosen settings, not a validated template"
-- [ ] T011 [US2] Check the note names only C18-R3 links or contrary items and has <= 4 sentences
+- [X] T010 [US2] Revise C18-R3.argument_note in lit/C18.json per research.md D5: keep Neto 2024, Bittner and Neto 2025 as the basis; add Schweiger et al. (order statistic with shuffle baseline, user playlists); concede Vall et al. (order carried little next-song information), the arc-shape disagreement and the missing consecutive-track contrast effect; keep "user-chosen settings, not a validated template"
+- [X] T011 [US2] Check the note names only C18-R3 links or contrary items and has <= 4 sentences
 
 ## Phase 5: Logging (P1, part of FR-005)
-- [ ] T012 [US1] Append one screening row per distinct work (2) to lit/screening-C18.csv: stage=full_text, decision include|exclude, reason (Vall: "include as contrary; offered by scout-theory and scout-contra"), claim_reason=C18-R3
-- [ ] T013 [US1] Confirm every T003 registry call has a line in lit/search-log-C18.jsonl tagged "RP-108"
+- [X] T012 [US1] Append one screening row per distinct work (2) to lit/screening-C18.csv: stage=full_text, decision include|exclude, reason (Vall: "include as contrary; offered by scout-theory and scout-contra"), claim_reason=C18-R3
+- [X] T013 [US1] Confirm every T003 registry call has a line in lit/search-log-C18.jsonl tagged "RP-108"
 
 ## Phase 6: Polish
 - [ ] T014 Run quickstart.md steps 1-6 and fix any failure in the three lit files only
-- [ ] T015 Validate lit/C18.json parses; C18-R3 still has its 3 counted links and 1 direct; report "counted 3 + merged pending M", status "implemented, awaiting re-review", the Bittner directness mismatch (direct in lit/C18.json, indirect in the matrix) and the duplicate Neto et al. 2025 contrary entries for the lead (no relabel, no ledger edit)
+- [X] T015 Validate lit/C18.json parses; C18-R3 still has its 3 counted links and 1 direct; report "counted 3 + merged pending M", status "implemented, awaiting re-review", the Bittner directness mismatch (direct in lit/C18.json, indirect in the matrix) and the duplicate Neto et al. 2025 contrary entries for the lead (no relabel, no ledger edit)
 
 ## Dependencies
 T001 → T002 → T003, T004 (parallel) → T005 → T006 → T007/T008/T009 → T010 → T011 → T012 → T013 → T014 → T015.
@@ -47,3 +47,7 @@ T003 (Crossref) and T004 (hashes) touch different resources and can run together
 
 ## Implementation strategy
 MVP = US1 (verified merges, contrary placed); then the note (US2); logging and polish close the feature.
+
+## Phase 7: Lead decisions of 2026-12-03 (supersede the "report only" parts of T015)
+- [X] T016 [US1] Set Bittner et al. 2017 (`ismir:2017-bittner`) in C18-R3.links to "directness": "indirect" with "lead_fix": "directness per round-2 review" and record a row in specs/rp-108-c18-r3-evidence/audit.md
+- [X] T017 [US1] Collapse the two Neto et al. 2025 entries in C18-R3.contrary into one keeping all distinct locators, findings and bearings; keep the links entry only if it supports a different clause than the contrary entry (say so in both), otherwise move it to contrary; record in audit.md

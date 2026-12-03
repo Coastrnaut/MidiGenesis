@@ -70,3 +70,12 @@ Source: lit/review-round3-C01.json (independent re-review, round 3) and the lead
 - [X] T027 Record the red team's edit-locality wording as the proposed C07 wording in the displaced block per redteam R4 proposed_wording (missing)
 - [X] T028 Add `redteam_response` to the new C01-R4 and to the displaced block mapping each R4 finding to answer a/b/c/d per lead rule 1 (missing)
 - [X] T029 Log identity lookups as search-log lines tagged "RP-041 redteam", add screening rows, validate C01.json and recount the new R4 links/direct per FR-007 (missing)
+
+## Phase 9: Convergence
+
+- [X] T030 Add the twelve-tone Table 6 contrast as a direct C01-R4 link (properties set by code near ceiling: row-form/order 27.1 -> 99.4%, no premature repetition 85.2 -> 99.8%, segmentation 85.4 -> 99.8%; left to the LLM partial: vertical non-collision 33.5 -> 58.3%, texture 69.0 -> 74.6%) per lead decision 2 and review-round4 missed_support (missing)
+- [X] T031 Remove Text2midi from the R4 links (prose captions, estimated-key agreement with the reference, missing provenance fields); keep it in the claim-level counterargument with locator Table 2, PDF p.7 and TB p = 0.1102 (not significant) per lead decision 2 and review-round4 links C01-R4 (contradicts)
+- [X] T032 Fix the MuseCoco R4 locator to "App. B.4, Table 13 (PDF p.16)", remove the 57.42 vs 57.64 equivalence from its limitations, and note extractor/listening-test measurement error per review-round4 links C01-R4 (contradicts)
+- [X] T033 Rewrite C01-R4 revised_text and argument_note per the review's proposed R4 text: state attribute-extractor error, describe X2 as a tie at ceiling with no LLM (no system evidence of an advantage), compiler "designed to" not achieved; note MusicRLVR still falls to 0.419 at four constraints per review-round4 argument_notes C01-R4 and claim_wording (partial)
+- [X] T034 Run and log a contrary/no-direct search of at least 6 queries for the new R4 and write the C01-R4 `no_direct_search` string (narrow gap: no study compares a deterministic compiler with a learned attribute-conditioned realiser on the same brief) per review-round4 no_direct_search_review (missing)
+- [X] T035 Record Tan et al.'s published ISMIR 2022 version (Zenodo 10.5281/zenodo.7316792) in the displaced C07 block and log "RP-041 round4" per review-round4 contrary_reviews and FR-007 (partial)

@@ -37,3 +37,25 @@ implementation date (2026-12-03), and the merged links are not counted. 0 untrac
 Edge check: the P1 to P2 provisional edge in argument-map.md is confirmed for C01 and C03. The C02 node's "supports
 C15, to confirm" is left for the lead's map merge (listed under Open items). Relations used: depends on, qualifies,
 supports. There is no reverse edge, so there is no circular support.
+
+## Round 3 update (review-round3-C15, 2026-12-03)
+
+Rows 3, 5, 8, 9 and 16-17 above are superseded where they conflict with the rows below. The node now cites the
+round-3 counted links; the Genchel and MuseGAN concessions stay in lit/C15.json C15-R1 argument_note (cut from the
+node for length). Whole node file: 272 words (wc), <= 275; Experiments field restored per FR-011 (T020).
+
+| # | Field | Statement | source_type | source_ref |
+|---|-------|-----------|-------------|------------|
+| 22 | Warrant | chord-relative measures computed on real symbolic melodies (Dai, MPB, NCT) | matrix | C15-R1 arxiv:2010.07518, doi:10.5334/tismir.357, doi:10.2197/ipsjjip.34.998 (direct, counted per review-round3-C15) |
+| 23 | Warrant | R3 adds Richards | matrix | C15-R3 doi:10.30535/mto.22.1.3 (indirect, counted) |
+| 24 | Qualifiers | Brazilian popular and film corpora | matrix | MPB Corpus (C15-R1); Richards (C15-R3) |
+| 25 | Qualifiers | R3: generators among counted links | matrix | lit/C15.json C15-R3 revised_text (round 3) |
+| 26 | Counterargument | chord-tone ratio is a proxy; ~11% NCTs; one fifth inflections, MAI 0.58-0.74; Reed | matrix + counterargument | C15-R1 NCT and MPB rows; C15-R1 contrary doi:10.30535/mto.28.2.6; review-round3-C15 argument_notes C15-R1 |
+| 27 | Counterargument | 100% repetition control scored worse in listening (MeloForm) | counterargument | C15-R3 contrary arxiv:2208.14345 (POP909_lm, Sec 4.2-4.3, Table 1) |
+| 28 | Edges | C01 proposed; C13 proposed, not reciprocated; C03, C17 confirmed; C02 to confirm | node | C01.md line 17 ("proposed: plan layer"); C13.md (no C15 edge); C03.md line 13; C17.md line 22; C02.md line 21 |
+
+## Open items (moved out of the node)
+- Red team RP-152 (lit/redteam-C15.json) pending; the node may not close until every finding is answered.
+- Bogaard et al. 2025 (C15-R4), van Balen et al. 2013 (C15-R3) and Richards on C15-R2 are partial and not cited.
+- C02 edge to C15 ("to confirm" in the C02 node) and the C13 reciprocal edge are left for the lead's map merge.
+- Check: lead adversarial check pending.

@@ -41,3 +41,11 @@ Independent test: quickstart.md step 5.
 T001 → T002 → T003..T006 (T004, T005 parallel with T003) → T007/T008/T009 → T010 → T011 → T012 → T013 → T014.
 RP-101 also merges Nelias (different finding) under C16-R4; run RP-100 and RP-101 writes sequentially on lit/C16.json.
 MVP: US1.
+
+## Phase 7: Convergence
+- [X] T015 Add to the Nelias et al. 2022 C16-R3 link limitations: the quantized-original baseline is the soloist with microtiming removed on an optimised swing-ratio grid, and the downbeat-delayed version also moves the rhythm-section offbeats (a soloist-rhythm-section relation, not a soloist parameter alone); add lead_fix, per review-round3-C16 R3 link (partial)
+- [X] T016 Add to the Datseris et al. 2019 contrary entry: naturalness of quantized versions did not differ from originals (OR 0.98), and Datseris and Nelias are one research group and paradigm; add lead_fix, per review-round3-C16 contrary_reviews Datseris (partial)
+- [X] T017 Label the Senn et al. 2016 limitation "MIDI humanization is random, which is if anything less favourable" as the curator's inference; add lead_fix, per review-round3-C16 contrary_reviews Senn (partial)
+- [X] T018 Relabel Oore et al. (C16-R3 link) directness "direct" with lead_fix "directness per C16 rule (round-3 review)", per lead decision 1 (missing)
+- [X] T019 Revise C16-R3.argument_note: drop "pending re-review"; Nelias's gain required moving the rhythm-section offbeats too, its groove ratings moved much less than swing; Datseris and Nelias are one group; keep the closing sentence, per review-round3-C16 argument_notes C16-R3 (partial)
+- [X] T020 Record round-3 counts (R3 4 counted, 4 direct after Oore relabel) in specs/rp-100-c16-r3-evidence/research.md, per review-round3-C16 reasons C16-R3 (missing)

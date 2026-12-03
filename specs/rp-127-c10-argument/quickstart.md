@@ -42,3 +42,17 @@ Run 2026-12-03 (RP-127 implement), node `docs/lab/paper/argument-nodes/C10.md`:
 - Open items list the round-3 statuses (Rescriber, CHI walkthrough and Wang under R4 not counted; Silent Egress one
   ablation; shared AgentDojo/CaMeL authorship) and the counterargument note left out for length.
 - Six fields: 275 words; trace table updated (untraced 0). T017 (heading form) stays open for the lead.
+
+## Results (red team RP-147, 2026-12-03)
+
+- Claim (final) and `revised_claim` (lit/C10.json, wording_log entry) take the red team's proposed wording: fewer
+  content categories, effect on MidiGenesis traffic unmeasured (RQ10 deferred), minimization does not bound
+  inference, no guarantee, provider retention after consent; the non-provider clause is kept.
+- Counterargument field states the red team's strongest counterargument (declared boundaries are not measured
+  disclosure) and concedes it; rebuttal limited to the offline path and the off-by-default transcript setting. The
+  claim-level `counterargument` in lit/C10.json records the same.
+- Warrant: R1 limited to the offline generation path, PAPILLON marked hybrid; R2 to payload excess (LLM-judged);
+  R4 to chatbot transcripts. Qualifiers add unmeasured whole-application egress (Kollnig, pending re-review) and
+  inference from what is sent (Staab); LLM-Redactor and the PAPILLON redaction cost moved to the reason notes.
+- Open items list all red-team merges pending re-review and the qualifiers to add once counted.
+- Six fields: 272 words; trace table updated (untraced 0). T017 (heading form) stays open for the lead.

@@ -56,3 +56,23 @@ T002 and T003 are independent; T004/T005 (PDF reading) and T008 (registry querie
 ## Implementation strategy
 
 MVP = US1 (the multi-objective link). US2 closes direct and contrary searches; US3 writes the note.
+
+## Phase 7: Convergence
+
+- [X] T014 Correct the Shadbahr et al. (doi:10.1038/s43856-023-00356-z) `finding` and `counterevidence` with the main result (imputation method had minimal effect on downstream classifier performance; ANOVA p. 7, Fig. 4 p. 8, Discussion p. 12; satisfactory performance from poor imputation, p. 2; interpretation, not accuracy, compromised) after re-reading the cached PDF (sha256 recomputed) and set `status` partial (supports only "imputation can distort model interpretation") per review-round3-C14.json (contradicts)
+- [X] T015 Add a C14-R4 `contrary` entry for Shadbahr et al. (same work, minimal performance effect of the imputation method) per review-round3-C14.json missed_contrary (missing)
+- [X] T016 Change the Bussemaker et al. (doi:10.2514/6.2024-4401) `finding` "including multi-objective ones" to "including one multi-objective problem" and mark it counted (supports, indirect) per review-round3-C14.json worker_field_fixes (contradicts)
+- [X] T017 Rewrite C14-R4 `argument_note` with the review's replacements (Bussemaker clause: up to 44% across 18 test problems, one multi-objective; Shadbahr partial clause; ending "a logged search found no direct study; the one partly contrary result is Shadbahr et al.'s minimal performance effect"; entailment rests on Le Digabel and Wild, Sterne et al., Gelbart et al. and Bussemaker et al.); bump revision per FR-007 (contradicts)
+- [X] T018 Replace the `no_direct_search` ending "found no direct and no contrary study" with the review's replacement ending citing Shadbahr et al. per review-round3-C14.json no_direct_search_review (contradicts)
+- [X] T019 Update the Shadbahr row reason in `docs/lab/paper/lit/screening-C14.csv` to record the round-3 partial/partly contrary status per FR-009 (partial)
+- [X] T020 Validate `docs/lab/paper/lit/C14.json` parses and only C14-R4 changed in this phase per FR-010 (partial)
+
+## Phase 8: Convergence
+
+- [X] T021 Verify Stavseth et al. 2019 (doi:10.1177/2050312118822912; Europe PMC XML) yourself and add it as a C14-R4 `contrary` entry (mixed; merged_from redteam-RP-151, revision 3, awaiting re-review) per redteam R4 missed_contrary (missing)
+- [X] T022 Narrow C14-R4 `revised_text` to the red team's conditional wording (handling changes results when values are often missing or samples small; matters little with few missing values on large samples), set status narrowed, log it per R4 verdict narrow (contradicts)
+- [X] T023 Add `directness_music_rule` to every C14-R4 link (all indirect under both rules) per R4 directness_disputes (partial)
+- [X] T024 Rewrite C14-R4 `argument_note` to concede the condition (Stavseth; Shadbahr) and answer must_answer (how often MidiGenesis values are unknown per pool and whether ranking changes is untested; proposed X experiment), <= 4 sentences per FR-007 (missing)
+- [X] T025 Add `redteam_response` to C14-R4 answering every audit item, verdict, must_answer, base_rate_comment and sc003_statement (Shadbahr cherry-picking and "no contrary study" already fixed in round 3) (missing)
+- [X] T026 Add a screening row for Stavseth et al. 2019 per FR-009 (missing)
+- [X] T027 Validate C14.json parses and only C14-R4 changed per FR-010 (partial)

@@ -46,3 +46,17 @@ Run 2026-12-03 (RP-077 implement):
 - Status per the review: 4 countable links (Mireshghallah, Zhang, Tran, ACL), all 4 direct after the relabels; note
   4 sentences, `argument_note_revision` 5, CHI cited only as context outside the evidence chain; 1 log line tagged
   RP-077 (round 3).
+
+## Results (red team RP-147, 2026-12-03)
+
+- Verdict narrow accepted. `revised_text` now covers general-purpose chatbot transcripts (public or fictional names
+  caveat; self-reports vary), default-off retention steered by defaults (Grassl et al.), no effect on provider-side
+  retention, and unmeasured MidiGenesis composition transcripts (wording_log entry).
+- Merged as contrary after own verification, `merged_from` "redteam-RP-147", awaiting re-review: Grassl et al. JDSR
+  2021 (Crossref; 93.8% agree, 4.0% changed; indirect) and Grosse and Ebert 2025 (DataCite; about half report not
+  sharing or editing; 76.5% unsure about training opt-out; direct). Brandimarte et al. 2013 (Crossref identity
+  checked) recorded as a lead, not merged: no open-access copy.
+- Must answer: transcript keeping is an off-by-default settings checkbox, not a consent prompt
+  (src/gui/transcript_controls.cpp); uptake is not measured.
+- `redteam_response` RT4-01..RT4-11. Counted: 4 links, 4 direct (unchanged); note 4 sentences,
+  `argument_note_revision` 6; 3 screening rows and 1 log line tagged RP-077.

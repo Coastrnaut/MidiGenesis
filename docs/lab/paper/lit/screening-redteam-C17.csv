@@ -1,0 +1,720 @@
+work_key,title,year,reason,stance,decision,exclusion_reason
+doi:10.1038/s41598-026-46750-0,Enhancing long-term structure in symbolic music generation via a cascaded Skeleton-to-texture framework,2026,R1,supports,exclude,new 2026 hierarchical skeleton-to-texture system; abstract unavailable; same mechanism as other included trained hierarchical systems
+doi:10.1038/s41598-026-79563-2,A long-term memory variational GAN for high-quality music generation and its application in music education,2026,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.1007/s00502-026-01452-3,Residential photovoltaic generation forecast via long short-term memory and transformer,2026,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.1117/12.2622869,Music generation with long short-term memory network,2021,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.1109/ijcnn60899.2024.10651198,The Long-Term Memory Transformer with Multimodal Fusion for Radiology Report Generation,2024,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.1109/iciteics61368.2024.10625468,Music Generation with Long Short-Term Memory Networks from MIDI Data of Classical Music,2024,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.54254/2755-2721/2026.tj29826,Medium- and Long-term Forecast of Wind Farm Generation Power Based on Time Attention Transformer Approach,2025,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.7717/peerj-cs.916/fig-2,Figure 2: Captioning content generation module structure composed of Transformer and LSTM.,,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.5920/jcms.2017.02,Computer-Generated Stylistic Compositions with Long-Term Repetitive and Phrasal Structure,2017,R1,supports,exclude,explicit template structure (Collins & Laney); supports reason; not an opposing work
+doi:10.31274/etd-180810-3695,Scenario generation and reduction for long-term and short-term power system generation planning under uncertainties,,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.7717/peerj-cs.916/supp-2,Supplemental Information 2: Captioning content generation module structure composed of Transformer and LSTM.,,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.1109/icce55644.2022.9852030,Enhanced Model of Long-Short Term Memory for Music Generation in Hardware,2022,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.5220/0013212500004568,"Prediction of DOGE Based on Random Forest, Long Short-Term Memory and Transformer",2024,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.23919/ccc63176.2024.10661937,Structured Music Transformer: Structured conditional music generation based on stylistic clustering using Transformer,2024,R1,supports,exclude,structured conditional generation; not opposing; not read: paywalled or no open-access full text reachable without bot-check
+doi:10.31274/etd-180810-3102,Long Term Power Generation Planning Under Uncertainty,,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.1007/s44163-026-00982-1,Long-term symbolic music generation based on dilated convolutional adversarial networks and LM-VGAN,2026,R1,supports,exclude,long-term structure method; not opposing; not read: paywalled or no open-access full text reachable without bot-check
+doi:10.1109/itnec48623.2020.9085207,SSCL: Music Generation in Long-term with Cluster Learning,2020,R1,supports,exclude,long-term structure method; not opposing; not read: paywalled or no open-access full text reachable without bot-check
+doi:10.21203/rs.3.rs-1941223/v1,Long-term tracking with Transformer and Template update,2022,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.1117/12.2636491,The insulation structure of the outgoing device area of UHV converter transformer and its' long-term aging performance,2022,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.31224/4295,Forecasting Long-term Spatial-temporal Dynamics with Generative Transformer Networks,2025,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.48550/arxiv.2603.21282,"Fusing Memory and Attention: A study on LSTM, Transformer and Hybrid Architectures for Symbolic Music Generation",2026,R1,mixed,exclude,LSTM vs Transformer vs hybrid comparison; no plan arm
+doi:10.48550/arxiv.2501.17759,Yin-Yang: Developing Motifs With Long-Term Structure And Controllability,2025,R1,supports,exclude,motivates with note-by-note models failing to keep motifs; supports reason
+doi:10.48550/arxiv.2310.16334,Structured Multi-Track Accompaniment Arrangement via Style Prior Modelling,2023,R1,supports,exclude,structured arrangement via style prior; supports reason
+doi:10.48550/arxiv.2303.16856,Robust Dancer: Long-term 3D Dance Synthesis Using Unpaired Data,2023,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.48550/arxiv.1907.04868,LakhNES: Improving multi-instrumental music generation with cross-domain pre-training,2019,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.48550/arxiv.2110.05020,MELONS: generating melody with long-term structure using transformers and structure graph,2021,R1,supports,exclude,MELONS structure graph; supports reason
+doi:10.48550/arxiv.2109.00663,Controllable deep melody generation via hierarchical music structure representation,2021,R1,supports,exclude,MusicFrameworks hierarchical plan; supports reason
+doi:10.1093/oso/9780198790037.003.0006,Going Flat: Post-Hierarchical Music Theory and the Musical Surface,1999,R1,mixed,exclude,post-hierarchical music theory chapter; theoretical; not read: paywalled or no open-access full text reachable without bot-check
+doi:10.1007/s43926-026-00491-8,Hierarchical versus flat machine learning model for intrusion detection in secure IoT healthcare environment,2026,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.1117/12.793111,Comparison of verification methods for OASIS files: hierarchical or flat?,2008,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.1002/pts.2098,Corner Foam Versus Flat Foam: An Experimental Comparison on Cushion Performance,2014,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.1093/gmo/9781561592630.article.09785,Flat,2001,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.1017/9789048503834.003,The Dutch Model: Magic in a Flat Landscape?,2005,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.1093/gmo/9781561592630.article.09787,Flat trumpet,2001,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.2307/j.ctt1xp3tqk.6,A MODEL OF HIERARCHICAL STRUCTURE,,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.26226/morressier.5885d716d462b8028d891b22,Comparison of Hospitalization Rates in Schizophrenic Patients on First Generation Versus Second Generation Antipsychotic Depots,2017,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.1039/d5sc02113h/v1/review1,"Review for ""Molecule Generation for Target Protein Binding with Hierarchical Consistency Diffusion Model""",2025,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.1039/d5sc02113h/v2/review1,"Review for ""Molecule Generation for Target Protein Binding with Hierarchical Consistency Diffusion Model""",2025,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.1039/d5sc02113h/v1/review2,"Review for ""Molecule Generation for Target Protein Binding with Hierarchical Consistency Diffusion Model""",2025,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.1016/j.future.2013.09.009,Flat and hierarchical epidemics in P2P systems: Energy cost models and analysis,2014,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.7717/peerj-cs.3053/fig-4,Figure 4: Comparison of 3D model generation.,,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.1109/icon.2006.302584,The Comparison Study of Flat Routing and Hierarchical Routing in Ad Hoc Wireless Networks,2006,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.26226/morressier.5a6ef3f1d462b80290b58bd5,Comparison of Effectiveness of Antipsychotics in Schizophrenia in South Asian Population: Second-generation Versus the First-generation,2018,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.2139/ssrn.5247627,Hierarchical risk clustering versus traditional risk-based portfolios: an empirical out-of-sample comparison,2025,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.1109/tvcg.2026.3730373/mm2,Controllable Music-to-Dance Generation with Hierarchical Motion Representation Learning_supp1-3730373.pdf,,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.1115/gt2015-43298,Comparison of the Three-Dimensional Boundary Layer on Flat Versus Contoured Turbine Endwalls,2015,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.1109/tvcg.2026.3730373/mm1,Controllable Music-to-Dance Generation with Hierarchical Motion Representation Learning_supp2-3730373.mp4,,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.1109/tmm.2023.3321495,The Beauty of Repetition: An Algorithmic Composition Model With Motif-Level Repetition Generator and Outline-to-Music Generator in Symbolic Music Generation,2024,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.4324/9781315607566-3,Repetition in music and literature,2017,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.35199/dfx2023.20,Structure-based Similarity Searches for Improving Component Repetition in Plant Engineering,2023,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.70675/63433a1ezc187z4a00z8651z306eb36a9dc5,Unsupervised machine learning paradigms for the representation of music similarity and structure,,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.1109/icmult.2010.5629532,No Reference Evaluation of Image Quality Based on Structure Self-Similarity and Wavelet Transform Coefficients,2010,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.21275/sr251001171758,Fractals and Fugues: How Self-Similarity Emerges in Musical Structure,2025,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.31234/osf.io/aqt4n,Effects of Self-similarity and Self-Generation on the Perceptual Prioritisation of Voices,2024,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.12987/9780300156720-005,Appendix 2. Similarity Relations,2017,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.1177/0022429410391541,"The Impact of Self-Evaluation Instruction on Student Self-Evaluation, Music Performance, and Self-Evaluation Accuracy",2010,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.1007/s11042-013-1761-9,Music structure analysis using self-similarity matrix and two-stage categorization,2013,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.5040/9781350932401,Track 43 Music with AB form of repetition and contrast.,2021,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.1177/0305735616656789,Self-to-stereotype matching and musical taste: Is there a link between self-to-stereotype similarity and self-rated music-genre preferences?,2016,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.5040/9781472548092.ch-001,"Music, difference and repetition",2013,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.7202/1014783ar,Self-Similarity and Compositional Strategies in the Music of Milton Babbitt,2013,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.1109/icassp.2018.8461319,Music Structure Boundary Detection and Labelling by a Deconvolution of Path-Enhanced Self-Similarity Matrix,2018,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.5040/9781501324871.ch-002,Time and Time Again,2018,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.21437/interspeech.2025-766,TVC-MusicGen: Time-Varying Structure Control for Background Music Generation via Self-Supervised Training,2025,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.1037/e665402011-264,Orthographic versus phonological similarity in repetition blindness,1991,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.1163/9789004758155-002,Repetition in Literature and Music,2026,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.5040/9781501324871.ch-009,A Psychological Perspective on Repetition in Popular Music,2018,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.1016/j.inffus.2020.10.009,"Survey and challenges of story generation models - A multimodal perspective with five steps: Data embedding, topic modeling, storyline generation, draft story generation, and story evaluation",2021,R1,mixed,exclude,story generation survey; no adherence data
+doi:10.1201/9781420012859-6,"So, You Want to Write a Disaster Recovery Plan …",2008,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.18653/v1/n19-4016,"Plan, Write, and Revise: an Interactive System for Open-Domain Story Generation",2019,R1,supports,exclude,plan-write-revise demo; supports planning; no adherence measure
+doi:10.52107/mrc.ajgsk5,Mekong Basin Planning: The Story Behind the Basin Development Plan,2013,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.4324/9780203056370-5,/ Introduction to Marketing Planning,2012,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.4018/978-1-878289-81-0.ch012,Write the Plan,2000,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.1016/0024-6301(92)90397-k,"The total business plan: How to write, rewrite, and revise",1992,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.4337/9781847201652.00015,Can You Teach Entrepreneurs to Write their Business Plan? An Empirical Evaluation of Business Plan Competitions,2006,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.21236/ada123169,Domain Independent Planning: Representation and Plan Generation.,1982,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.70675/ec296eb8z87a1z4fdbzbbbdz12bb27449b8f,Meta-Evaluation Methodology and Benchmark for Automatic Story Generation,,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.1016/b978-0-443-22063-0.00020-1,Clinical evaluation plan/performance evaluation plan requirements checklist,2025,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.4135/9781036219390,Janine Hiring - 3. Write Job Description &amp; Plan Interview Process,2020,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.1201/9781420012859.ch1,"So, You Want to Write a Disaster Recovery Plan ‚Ä¶",2008,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.1007/978-88-470-0696-6_8,Planning and Plan Evaluation: SomeWell-Known and Often Neglected Pitfalls,,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.4324/9781315823904-13,Designs and plan generation,2014,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.1016/0149-7189(83)90024-1,A response to the BPA evaluation plan,1983,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.1201/9781420012859.ax1,Now Pull It All Together and Write a Great Disaster Recovery Plan,2008,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.1201/9781315215006-11,Distributed Generation Systems: Planning and Comparison,2018,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.4135/9781849209601.n4,Negotiating an Evaluation Plan: The Importance of Negotiation and                     Planning,1999,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.55277/researchhub.qky13pof.1,[Grab] How to Write a Love Story,2026,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.18653/v1/2022.acl-long.163,PLANET: Dynamic Content Planning in Autoregressive Transformers for Long-form Text Generation,2022,R1,supports,exclude,PLANET content planning; supports planning
+doi:10.1515/9783110854831.150,"Remarks on Form, Coherence, and Knowledge. Comment on Lita Lundquist’s “Coherence in Scientific Texts”",1989,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.1145/3746027.3755170,FreeAudio: Training-Free Timing Planning for Controllable Long-Form Text-to-Audio Generation,2025,R1,supports,exclude,timing planning for long-form audio; supports planning
+doi:10.18653/v1/2022.emnlp-main.815,Model Criticism for Long-Form Text Generation,2022,R1,supports,include,
+doi:10.2139/ssrn.5996414,Temporal Coherence in Text-to-Video Generation via Causal Scene Editing,2026,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.18653/v1/2025.findings-emnlp.908,FinLFQA: Evaluating Attributed Text Generation of LLMs in Financial Long-Form Question Answering,2025,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.18653/v1/2025.findings-acl.900,ExPerT: Effective and Explainable Evaluation of Personalized Long-Form Text Generation,2025,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.18653/v1/2024.findings-emnlp.94,Suri: Multi-constraint Instruction Following in Long-form Text Generation,2024,R1,mixed,include,
+doi:10.18653/v1/2024.findings-emnlp.552,VeriScore: Evaluating the factuality of verifiable claims in long-form text generation,2024,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.1515/9783110808414.143,Comprehension Processes as a Means for Text Generation,,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.15368/theses.2017.112,Genealogy Extraction and Tree Generation from Free Form Text,,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.1016/0024-6301(78)90012-2,"A look at major planning methods: Development, implementation, strengths and limitations",1978,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.1016/0024-6301(92)90226-r,Marketing: An introductory text,1992,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.18653/v1/2025.acl-long.347,PIC: Unlocking Long-Form Text Generation Capabilities of Large Language Models via Position ID Compression,2025,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.1016/0024-6301(78)90014-6,Production operations planning and control—text and cases,1978,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.25148/etd.fidc006995,Automatic Extraction of Narrative Structure from Long Form Text,,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.1016/0024-6301(93)90022-8,Strategic management: Text and cases,1993,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.1016/0024-6301(90)90134-p,"Human resources management, cases and text",1990,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.1016/s0024-6301(97)00075-7,The superstore format in Australia: Opportunities and limitations,1997,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.1016/j.lrp.2009.12.004,"Strategic Performance Measurement: Benefits, Limitations and Paradoxes",2010,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.48550/arxiv.2509.12811,ConvergeWriter: Data-Driven Bottom-Up Article Construction,2025,R1,supports,exclude,article construction by planning; supports planning
+doi:10.48550/arxiv.2506.04180,SuperWriter: Reflection-Driven Long-Form Generation with Large Language Models,2025,R1,supports,exclude,long-form LLM writing with reflection/planning; supports
+doi:10.1145/3597493,"A Survey on Deep Learning for Symbolic Music Generation: Representations, Algorithms, Evaluations, and Challenges",2023,R1,supports,exclude,survey lists structure as open challenge; supports reason
+doi:10.1504/ijict.2026.10076785,Multi-track symbolic music generation algorithm based on diffusion model and music structure constraints,2026,R1,supports,exclude,structure-constrained diffusion; supports; not read: paywalled or no open-access full text reachable without bot-check
+doi:10.7764/tesisuc/ing/60993,Exploring symbolic music generation techniques using conditional generative adversarial networks,,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.1504/ijict.2026.152436,Multi-track symbolic music generation algorithm based on diffusion model and music structure constraints,2026,R1,supports,exclude,duplicate record of structure-constrained diffusion
+doi:10.1109/mmrp.2019.00022,The Effect of Explicit Structure Encoding of Deep Neural Networks for Symbolic Music Generation,2019,R1,mixed,exclude,explicit structure encoding study; result direction not in metadata; not read: paywalled or no open-access full text reachable without bot-check
+doi:10.1109/icassp49660.2025.10888904,F-StrIPE: Fast Structure-Informed Positional Encoding for Symbolic Music Generation,2025,R1,opposes,exclude,structure-informed positional encoding: implicit structure without plan; not read: paywalled or no open-access full text reachable without bot-check; weaker than included Museformer
+doi:10.20944/preprints202507.0851.v1,ERLD-HC：Entropy-Regularized Latent Diffusion for Harmony-Constrained Symbolic Music Generation,2025,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.36948/ijfmr.2026.v08i05.89740,Audio Analysis and Symbolic Music Note Generation,2026,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.1002/symb.150,Talking About My Generation: A Sociology of Baby Boomer Music Fans,2015,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.2139/ssrn.6211879,Computational Creativity in Algorithmic Music Composition: Symbolic Deep Learning Generation Inspired by Beethoven,2026,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.4324/9781315091792-7,Chapter Seven: Instrumental Music (1): the Founding Generation,2017,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.14264/3e7140b,"The solo piano music of Australia's ""younger generation"" composers : a stylistic survey",,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.3390/e27090901,ERLD-HC: Entropy-Regularized Latent Diffusion for Harmony-Constrained Symbolic Music Generation,2025,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.1109/icngis54955.2022.10079872,Symbolic Domain Music Generation System Based on LSTM Architecture,2022,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.18653/v1/2024.inlg-genchal.5,pyrealb at the GEM’24 Data-to-text Task: Symbolic English Text Generation from RDF Triples,2024,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.5220/0014201000004932,A Hybrid Ensemble Architecture for Symbolic and Acoustic Feature Fusion in AI-Based Music Generation,2025,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.1109/bigdata62323.2024.10825900,Integrating Machine Learning and Rule-Based Approaches in Symbolic Music Generation,2024,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.4324/9781315091792-14,Chapter Fourteen: Instrumental Music (3): the Post-World War 1 Generation,2017,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.1080/09298215.2025.2540434,"Pytakt: a Python library for symbolic music description, generation, and real-time processing",2025,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.48550/arxiv.2503.21254,Vision-to-Music Generation: A Survey,2025,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.1145/1389095.1389399,Genetic algorithms and the abc music notation language for rock music composition,2008,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.58837/chula.the.2025.193,Music generation using large language models : a case study on traditional Thai music,,R1,mixed,exclude,LLM music case study thesis; no structure measure reported in metadata
+doi:10.1109/isemantic71495.2026.11742798,Combining Retrieval-Augmented Generation and Intermediate Representation for Business Process Model and Notation Generation Using Large Language Models,2026,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.1007/978-3-031-56992-0_6,Investigating the Viability of Masked Language Modeling for Symbolic Music Generation in abc-notation,2024,R1,mixed,exclude,masked LM in ABC; no structure comparison
+doi:10.18653/v1/2025.findings-naacl.399,NOTA: Multimodal Music Notation Understanding for Visual Large Language Model,2025,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.21125/inted.2025.0016,AUTOMATED GENERATION AND EVALUATION OF VOCABULARY TESTS: A LARGE LANGUAGE MODEL APPROACH,2025,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.20944/preprints202607.0315.v1,The Augmented Behavioural Capacity (ABC) Model: Large Language Model Assistance and Calibrated Retail-Investor Decision-Making,2026,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.1109/access.2026.3707409,A Comprehensive Empirical Evaluation of Token-Oriented Object Notation (TOON) for Large Language Model Applications,2026,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.14711/thesis-hdl152429,Multimodal Large Language Model for Medical Report Generation,,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.5220/0014756900004940,Large Language Model Generation Safety: A Comprehensive Investigation,2025,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.1109/cai54212.2023.00118,Autoregressive Self-Evaluation: A Case Study of Music Generation Using Large Language Models,2023,R1,mixed,exclude,LLM music self-evaluation; not read: paywalled or no open-access full text reachable without bot-check
+doi:10.14711/thesis-991013340350903412,Educational question generation and evaluation with large language models,,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.56902/etdcrp.2026.69,Evaluation and Distillation of Source Code Generation Tasks by Large Language Models,,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.21203/rs.3.rs-11354680/v1,Disrupting convergence in large language model generation,2026,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.1093/gmo/9781561592630.article.04247,Buckwheat notation,2001,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.1093/gmo/9781561592630.article.05444,Character notation,2001,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.1088/2515-7647/ae7491/v1/review1,"Review for ""OptoChat: A large language model with retrieval augmented generation for optics""",2025,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.2139/ssrn.6017544,LLM4SGG: Large Language Model for Scene Graph Generation,2026,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.1093/gmo/9781561592630.article.53117,Orthochronic notation,2001,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.1093/gmo/9781561592630.article.a2284062,Character notation,2015,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.48550/arxiv.2609.34994,From One-Shot Generation to Incremental Music Composition: Adapting a General-Purpose Instruction LLM for Persistent Symbolic Editing,2026,R1,mixed,exclude,LLM incremental ABC editing with preserve rules; relevant to claim but no section-plan arm
+doi:10.4324/9781315089669-13,Modelling the Groove: Conceptual Structure and Popular Music,2017,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.2139/ssrn.7587760,"Juridical Exclusion and Symbolic Resonance in Romania, 2024-2026: A Single Pre-Specified Descriptive Test, and a Null Result",2026,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.17313/jkorle.2015..36.309,The Correlation between Listening to Classical Music and the Reading Comprehension of Korean Texts : Using Mozart as Background Music,2015,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.1016/j.cardfail.2020.06.013,Can Music Touch the Heart? Commentary on the Benefits of Music Listening for People Living With Heart Failure,2020,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.1353/pnm.2012.0043,Structure and Infra-Structure in Milton Babbitt's Music: Listening to Babbitt's Concerti for Orchestra,2012,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.18625/jsc.2009..14.277,Listening Ability and Goals of the Test －focused on Korean SAT－,2009,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.1162/lmj_a_00932,Glitch/Failure: Constructing a Queer Politics of Listening,2015,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.3724/sp.j.1187.2009.07084,AC parameters test by failure capture methods,2009,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.1093/gmo/9781561592630.article.a2240755,Easy listening,2013,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.31234/osf.io/abngt_v1,A Null Result for Using a Simulated Vehicle Console Safety Message Nudge to Reduce Speeding Propensity in a Video Speed Test,2025,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.31234/osf.io/abngt_v2,A Null Result for Using a Simulated Vehicle Console Safety Message Nudge to Reduce Speeding Propensity in a Video Speed Test,2025,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.5040/9781611464139.ch-5,The Starry Choir (And Other Listening Things),2017,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.1007/978-3-319-68480-2_12,World Music: Listening to Steve Reich Listening to Africa; Listening to György Ligeti Listening to Reich,2018,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.58809/rqeg4177,Teacher Attrition: Listening to Teachers to Find a Solution,2009,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.2307/3344937,A Graduate Level Listening Test in Music History and Analysis,1976,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.58809/eusv8907,Instrumental Music in Western Kansas Public Schools,1951,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.7757/persnewmusi.49.2s.0390,Structure and Infra-Structure in Milton Babbitt's Music: Listening to Babbitt's &lt;em&gt;Concerti for Orchestra&lt;/em&gt;,2012,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.17091/kswm.2014..30.177,Interaction between Narrative Structure and Drama Music in Women Who Stole the Battlefield,2014,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.4324/9781315378466-12,119The Experience of Listening to Music within Psychotherapy,,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.15200/winn.142593.30710,Intelligence GWAS hits: Selection signal or population structure? A test of the null hypothesis,2015,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.2139/ssrn.7324332,Section-Aware Hybrid Summarization for Scientific Abstract Generation: Integrating LightGBM Extraction with Transformer-Based Generation,2026,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.14324/000.ds.1503636,"Aspromallis, C; Gold, NE; (2016) Form-Aware, Real-Time Adaptive Music Generation for Interactive Experiences Data. [Dataset].",,R1,supports,exclude,form-aware adaptive generation; supports
+doi:10.1145/3503161.3548084,Structure-Enhanced Pop Music Generation via Harmony-Aware Learning,2022,R1,supports,exclude,structure-enhanced pop generation; supports; not read: paywalled or no open-access full text reachable without bot-check
+doi:10.1021/acs.jcim.6c01357.s001,DASH: A Pocket-Aware and Objective-Aware Framework for Million-Scale Structure-Based Molecular Generation,,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.25172/jour.8.2.1,Context Aware Music Recommendation and Playlist Generation,2024,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.1609/aaai.v39i21.34375,S²MILE: Semantic-and-Structure-Aware Music-Driven Lyric Generation,2025,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.1109/icmew69720.2026.11720767,Instrumental Text-To-Music Generation With Auxiliary Conditioning Branches,2026,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.1109/tnnls.2026.3724694,Latent Diffusion With Topology-Preserving Conditioning for Structure-Aware Data Generation,2026,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.1109/icpr56361.2022.9956682,Scene Aware Person Image Generation through Global Contextual Conditioning,2022,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.2139/ssrn.6624820,BrainSketcher: Emotion-Aware Image Generation via Dual-Conditioning on EEG and Sketches,2026,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.1109/icc.2016.7511602,Privacy-aware social music playlist generation,2016,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.20944/preprints202509.2169.v1,Structure-Aware Multi-Stage Adaptation of Qwen-72B for Code Generation,2025,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.20944/preprints202509.2169.v2,Structure-Aware Multi-Stage Adaptation of Qwen-72B for Code Generation,2025,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.1109/ictai.2017.00085,JamBot: Music Theory Aware Chord Based Generation of Polyphonic Music with LSTMs,2017,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.1093/gmo/9781561592630.article.j401800,Section,2003,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.2139/ssrn.5355959,Physics-Aware Diffusion for Structure-Consistent Defect Generation,2025,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.21203/rs.3.rs-7582846/v1,CalliFormer: A Structure-Aware Transformer for Chinese Calligraphy Generation,2025,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.1109/click68749.2026.11741974,SCALE-AD: A Severity-Aware 3D Counterfactual Generation for Alzheimer’s Disease MRI via Prototype-Guided Latent Conditioning,2026,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.1109/spin57001.2023.10117324,Temporally Conditioning of Generative Adversarial Networks with LSTM for Music Generation,2023,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.1093/gmo/9781561592630.article.j373200,Reed section,2003,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.48550/arxiv.2610.15960,TASTE: Taxonomy-Aware Symbolic Piano Generation from Textual Description,2026,R1,irrelevant,exclude,off-topic: not about long-range structure/planning in generation
+doi:10.48550/arxiv.1809.04281,Music Transformer,2018,R1,mixed,include,
+doi:10.48550/arxiv.2210.10349,Museformer: Transformer with Fine- and Coarse-Grained Attention for Music Generation,2022,R1,opposes,include,
+doi:10.18653/v1/2024.findings-acl.373,ChatMusician: Understanding and Generating Music Intrinsically with LLM,2024,R1,mixed,include,
+doi:10.48550/arxiv.2506.23094,TOMI: Transforming and Organizing Music Ideas for Multi-Track Compositions with Full-Song Structure,2025,R1,mixed,include,
+doi:10.5040/9781501324871.ch-009,A Psychological Perspective on Repetition in Popular Music,2018,R2,supports,exclude,repetition in popular music chapter; supports reason; not read: paywalled or no open-access full text reachable without bot-check
+doi:10.5040/9781501324871.ch-002,Time and Time Again,2018,R2,irrelevant,exclude,off-topic: not about musical repetition/hooks or generative repetition
+doi:10.5040/9781501324871.0012,References,2018,R2,irrelevant,exclude,off-topic: not about musical repetition/hooks or generative repetition
+doi:10.1093/oxfordhb/9780190945442.013.29,Corpus Formation in Popular Music Scholarship,2023,R2,irrelevant,exclude,off-topic: not about musical repetition/hooks or generative repetition
+doi:10.1017/s0261143000001641,‘Play it again Sam’: Some notes on the productivity of repetition in popular music,1983,R2,supports,exclude,productivity of repetition in popular music; not read: paywalled or no open-access full text reachable without bot-check
+doi:10.36775/kjpm.2022.29.9,The Aesthetics of Repetition in Jazz: A Focus on Difference and Repetition by Gilles Deleuze,2022,R2,irrelevant,exclude,off-topic: not about musical repetition/hooks or generative repetition
+doi:10.5040/9781501324871,Over and Over,2018,R2,supports,exclude,book on repetition; not read: paywalled or no open-access full text reachable without bot-check
+doi:10.5040/9781501329234-009109,Repetition,2003,R2,irrelevant,exclude,off-topic: not about musical repetition/hooks or generative repetition
+doi:10.5040/9781501324871.ch-001,When the Music Stutters,2018,R2,irrelevant,exclude,off-topic: not about musical repetition/hooks or generative repetition
+doi:10.5040/9781501342363.ch-014,“How Does a Story Get Told from Fractured Bits?”Laurie Anderson’s Transformative Repetition,2019,R2,irrelevant,exclude,off-topic: not about musical repetition/hooks or generative repetition
+doi:10.18061/fdmc.2021.0014,Deployments of change and novelty in a corpus of popular music,2021,R2,mixed,exclude,"change/novelty events in McGill-Billboard corpus; abstract only, no full text read"
+doi:10.5040/9781501324871.ch-004,"Loops, Memories, and Meanings",2018,R2,mixed,exclude,loops and memory chapter; not read: paywalled or no open-access full text reachable without bot-check
+doi:10.5040/9781501329234-online-011,Repetition (Revised 2018),2003,R2,irrelevant,exclude,off-topic: not about musical repetition/hooks or generative repetition
+doi:10.5040/9781501324871.ch-006,Repetition and Musical Meaning,2018,R2,supports,exclude,repetition and meaning chapter; not read: paywalled or no open-access full text reachable without bot-check
+doi:10.1017/s026114301000067x,A corpus analysis of rock harmony,2011,R2,irrelevant,exclude,off-topic: not about musical repetition/hooks or generative repetition
+doi:10.18061/fdmc.2021.0006,How should corpus studies of harmony in popular music handle the minor tonic?,2021,R2,irrelevant,exclude,off-topic: not about musical repetition/hooks or generative repetition
+doi:10.1111/j.1533-1598.2007.00132.x,Weaponizing Classical Music: Crime Prevention and Symbolic Power in the Age of Repetition,2007,R2,irrelevant,exclude,off-topic: not about musical repetition/hooks or generative repetition
+doi:10.1080/03007768908591362,Cultural heterogeneity in capitalist society: In defense of repetition on the billboard hot 100,1989,R2,supports,exclude,defence of repetition on Billboard; not read: paywalled or no open-access full text reachable without bot-check
+doi:10.1111/jpms.12149,Against the Flow of Time: The Politics of Repetition in Postwar Japan,2015,R2,irrelevant,exclude,off-topic: not about musical repetition/hooks or generative repetition
+doi:10.1017/s0261143020000173,Popular music analysis too often neglects the analysis of popular music,2020,R2,irrelevant,exclude,off-topic: not about musical repetition/hooks or generative repetition
+doi:10.1093/oed/7022620337,"catchiness, n.",2023,R2,irrelevant,exclude,off-topic: not about musical repetition/hooks or generative repetition
+doi:10.33915/etd.8154,Validating the Representativeness of Test Samples for Performance Prediction of Face Recognition,,R2,irrelevant,exclude,off-topic: not about musical repetition/hooks or generative repetition
+doi:10.1109/icmew63481.2024.10645427,Popular Hooks: A Multimodal Dataset of Musical Hooks for Music Understanding and Generation,2024,R2,mixed,exclude,hook dataset; no anchor test
+doi:10.7717/peerjcs.1410/table-22,Table 22: Catchiness average value of the five experts on the 15 generated tracks.,,R2,irrelevant,exclude,off-topic: not about musical repetition/hooks or generative repetition
+doi:10.34096/oidopensante.v9n1.8360,Musical Nuances and the Aesthetic Experience of Popular Music Hooks: Theoretical Considerations and Analytical Approaches,2021,R2,mixed,exclude,theoretical hooks essay
+doi:10.3840/08003508,Musical Interval Recognition,2008,R2,irrelevant,exclude,off-topic: not about musical repetition/hooks or generative repetition
+doi:10.3840/003508,Musical Interval Recognition,2008,R2,irrelevant,exclude,off-topic: not about musical repetition/hooks or generative repetition
+doi:10.25144/15183,THE AUTOMATIC RECOGNITION OF MUSICAL INSTRUMENTS,2023,R2,irrelevant,exclude,off-topic: not about musical repetition/hooks or generative repetition
+doi:10.2307/919916,'Recognition of Key',1933,R2,irrelevant,exclude,off-topic: not about musical repetition/hooks or generative repetition
+doi:10.2307/918878,Recognition of Key,1934,R2,irrelevant,exclude,off-topic: not about musical repetition/hooks or generative repetition
+doi:10.2307/919966,Recognition of Key,1933,R2,irrelevant,exclude,off-topic: not about musical repetition/hooks or generative repetition
+doi:10.3724/sp.j.1087.2010.02928,Musical named entity recognition method,2010,R2,irrelevant,exclude,off-topic: not about musical repetition/hooks or generative repetition
+doi:10.2307/919669,'Recognition of Key',1934,R2,irrelevant,exclude,off-topic: not about musical repetition/hooks or generative repetition
+doi:10.2307/919079,Recognition of Key,1933,R2,irrelevant,exclude,off-topic: not about musical repetition/hooks or generative repetition
+doi:10.2307/918261,Recognition of Key,1933,R2,irrelevant,exclude,off-topic: not about musical repetition/hooks or generative repetition
+doi:10.18178/joig.12.1.32-39,Musical Note Position and Duration Recognition Model in Optical Music Recognition Using Convolutional Neural Network,2024,R2,irrelevant,exclude,off-topic: not about musical repetition/hooks or generative repetition
+doi:10.4995/thesis/10251/243939,"Recognition, alignment and search in historical musical documents",,R2,irrelevant,exclude,off-topic: not about musical repetition/hooks or generative repetition
+doi:10.1093/mq/78.2.358,II. THE MUSIC APPRECIATION HOUR AS PROMOTER OF MUSICAL PSEUDO-CULTURE,1994,R2,irrelevant,exclude,off-topic: not about musical repetition/hooks or generative repetition
+doi:10.2307/918708,Recognition of Key,1934,R2,irrelevant,exclude,off-topic: not about musical repetition/hooks or generative repetition
+doi:10.5220/0009856406630667,Interactive Musical Setting with Deep Learning and Object Recognition,2020,R2,irrelevant,exclude,off-topic: not about musical repetition/hooks or generative repetition
+doi:10.2307/3345279,The Effects of Repetition on Liking for Music,1984,R2,mixed,exclude,repetition and liking (1984); not read: paywalled or no open-access full text reachable without bot-check
+doi:10.1177/0305735615577248,The effect of repetition on preference ratings for select unfamiliar musical examples: Does preference transfer?,2015,R2,mixed,exclude,repetition and preference for unfamiliar music; not read: paywalled or no open-access full text reachable without bot-check
+doi:10.1016/j.foodqual.2006.03.017,Creating memorable products: Actual liking and remembered liking,2006,R2,irrelevant,exclude,off-topic: not about musical repetition/hooks or generative repetition
+doi:10.1016/j.foodqual.2012.04.012,Changes in liking for a no added salt soup as a function of exposure,2012,R2,irrelevant,exclude,off-topic: not about musical repetition/hooks or generative repetition
+doi:10.1177/0305735612440611,Enhancing genre-based measures of music preference by user-defined liking and social tags,2012,R2,irrelevant,exclude,off-topic: not about musical repetition/hooks or generative repetition
+doi:10.1016/j.foodqual.2016.10.004,Ethnic congruence of music and food affects food selection but not liking,2017,R2,irrelevant,exclude,off-topic: not about musical repetition/hooks or generative repetition
+doi:10.1016/j.foodqual.2025.105576,When the music stops: Crossmodal effects of sounds on taste do not explain changes in liking,2025,R2,irrelevant,exclude,off-topic: not about musical repetition/hooks or generative repetition
+doi:10.2139/ssrn.2606687,Liking Goes with Liking: An Intuitive Congruence between Preference and Prominence,2015,R2,irrelevant,exclude,off-topic: not about musical repetition/hooks or generative repetition
+doi:10.1016/0950-3293(95)98552-t,The contribution of sensory liking to overall liking: An analysis of six food categories,1995,R2,irrelevant,exclude,off-topic: not about musical repetition/hooks or generative repetition
+doi:10.1016/j.foodqual.2025.105645,Corrigendum to “When the music stops: Crossmodal effects of sounds on taste do not explain changes in liking” [Food Qual. Prefer. 131 (2025) 105576,2025,R2,irrelevant,exclude,off-topic: not about musical repetition/hooks or generative repetition
+doi:10.1016/j.foodqual.2025.105684,Corrigendum to “When the music stops: Crossmodal effects of sounds on taste do not explain changes in liking” [Food Qual. Prefer. 131 (2025) 105576],2026,R2,irrelevant,exclude,off-topic: not about musical repetition/hooks or generative repetition
+doi:10.1037/e520592012-307,Effect of tune repetition on the preference for nontonal music,2010,R2,mixed,exclude,tune repetition preference; not read: paywalled or no open-access full text reachable without bot-check
+doi:10.1177/0305735617697507,Back to the inverted-U for music preference: A review of the literature,2017,R2,opposes,exclude,inverted-U review (57 studies); not read: paywalled or no open-access full text reachable without bot-check (SAGE returned bot page)
+doi:10.4324/9781315607566-3,Repetition in music and literature,2017,R2,irrelevant,exclude,off-topic: not about musical repetition/hooks or generative repetition
+doi:10.1016/j.foodqual.2014.07.012,Initial liking influences the development of acceptance learning across repeated exposure to fruit juices in 9–11 year-old children,2015,R2,irrelevant,exclude,off-topic: not about musical repetition/hooks or generative repetition
+doi:10.1016/j.foodqual.2010.03.002,"Paired preference tests: ‘Liking’, ‘Buying’ and ‘Take Away’ preferences",2010,R2,irrelevant,exclude,off-topic: not about musical repetition/hooks or generative repetition
+doi:10.1016/j.foodqual.2025.105825,Effects of repeated visual and olfactory exposure to sweet and sour cues on appetite and food liking,2026,R2,irrelevant,exclude,off-topic: not about musical repetition/hooks or generative repetition
+doi:10.1016/s0950-3293(01)00020-9,Permutation tests: are there differences in product liking?,2001,R2,irrelevant,exclude,off-topic: not about musical repetition/hooks or generative repetition
+doi:10.5040/9781350932401,Track 43 Music with AB form of repetition and contrast.,2021,R2,irrelevant,exclude,off-topic: not about musical repetition/hooks or generative repetition
+doi:10.1016/j.foodqual.2014.03.003,Temporal Drivers of Liking,2015,R2,irrelevant,exclude,off-topic: not about musical repetition/hooks or generative repetition
+doi:10.18653/v1/2022.blackboxnlp-1.36,A Continuum of Generation Tasks for Investigating Length Bias and Degenerate Repetition,2022,R2,opposes,exclude,degenerate repetition in generation (indirect); weaker than included Li 2023
+doi:10.37514/twr-j.2023.2982.2.21,Repetition,2023,R2,irrelevant,exclude,off-topic: not about musical repetition/hooks or generative repetition
+doi:10.52202/075280-3187,Repetition In Repetition Out: Towards Understanding Neural Text Degeneration from the Data Perspective,2023,R2,opposes,include,
+doi:10.32657/10356/182528,Controllable neural text generation in persona-based dialogue systems,,R2,irrelevant,exclude,off-topic: not about musical repetition/hooks or generative repetition
+doi:10.3115/1610163.1610170,Avoiding repetition in generated text,2007,R2,opposes,exclude,"avoiding repetition in generated text (indirect); older, weaker than included"
+doi:10.3998/etlc.13455322.0001.001.cmp.19,13455322.0001.001-00000016.jpg,,R2,irrelevant,exclude,off-topic: not about musical repetition/hooks or generative repetition
+doi:10.18653/v1/2022.acl-long.3,Rare Tokens Degenerate All Tokens: Improving Neural Text Generation via Adaptive Gradient Gating for Rare Token Embeddings,2022,R2,irrelevant,exclude,off-topic: not about musical repetition/hooks or generative repetition
+doi:10.70675/b0563a9fz0ff1z4daaza710za9e4d3ed4301,Neural graph-to-text generation with euclidean and riemannian graph encoding,,R2,irrelevant,exclude,off-topic: not about musical repetition/hooks or generative repetition
+doi:10.3998/etlc.13455322.0001.001.cmp.18,13455322.0001.001-00000015.jpg,,R2,irrelevant,exclude,off-topic: not about musical repetition/hooks or generative repetition
+doi:10.15476/elte.2015.180,Lexical Repetition in Academic Discourse: A Computer-aided Study of the Text-organizing Role of Repetition,,R2,irrelevant,exclude,off-topic: not about musical repetition/hooks or generative repetition
+doi:10.4324/9780203138144-5,WORD REPETITION,2006,R2,irrelevant,exclude,off-topic: not about musical repetition/hooks or generative repetition
+doi:10.5821/dissertation-2117-341598,Injection of linguistic knowledge into neural text generation models,,R2,irrelevant,exclude,off-topic: not about musical repetition/hooks or generative repetition
+doi:10.17760/d20467253,Self-repetition in abstractive neural summarizers,,R2,opposes,exclude,"self-repetition in summarizers (indirect); thesis, weaker than included"
+doi:10.18653/v1/2020.ngt-1.6,Automatically Ranked Russian Paraphrase Corpus for Text Generation,2020,R2,irrelevant,exclude,off-topic: not about musical repetition/hooks or generative repetition
+doi:10.18653/v1/d19-5615,Enhanced Transformer Model for Data-to-Text Generation,2019,R2,irrelevant,exclude,off-topic: not about musical repetition/hooks or generative repetition
+doi:10.52202/068431-0160,CoNT: Contrastive Neural Text Generation,2022,R2,irrelevant,exclude,off-topic: not about musical repetition/hooks or generative repetition
+doi:10.22215/etd/1982-12814,Repetition in Vergilian simile passages : a study of verbal repetition in the similes and surrounding text in Books 1 - 6 of Vergil's Aeneid,,R2,irrelevant,exclude,off-topic: not about musical repetition/hooks or generative repetition
+doi:10.5040/9781472546326.ch-003,Reading the Text,,R2,irrelevant,exclude,off-topic: not about musical repetition/hooks or generative repetition
+doi:10.1386/maska.33.191-192.95_1,Repetitions of a text: A text on repetition,2018,R2,irrelevant,exclude,off-topic: not about musical repetition/hooks or generative repetition
+doi:10.1007/978-1-4842-6150-7_7,Text Generation,2020,R2,irrelevant,exclude,off-topic: not about musical repetition/hooks or generative repetition
+doi:10.1093/gmo/9781561592630.article.l2232600,Loops console,2013,R2,irrelevant,exclude,off-topic: not about musical repetition/hooks or generative repetition
+doi:10.33915/etd.8297,"The Memorization, Preparation, and Performance of Piano Music: Cognitive Foundations and Current Neuro-Music Research",,R2,irrelevant,exclude,off-topic: not about musical repetition/hooks or generative repetition
+doi:10.1002/prot.26083/v2/review2,"Review for ""Insights into Modular Polyketide Synthase Loops Aided by Repetitive Sequences""",2021,R2,irrelevant,exclude,off-topic: not about musical repetition/hooks or generative repetition
+doi:10.1002/prot.26083/v1/review2,"Review for ""Insights into Modular Polyketide Synthase Loops Aided by Repetitive Sequences""",2020,R2,irrelevant,exclude,off-topic: not about musical repetition/hooks or generative repetition
+doi:10.1002/prot.26083/v1/review1,"Review for ""Insights into Modular Polyketide Synthase Loops Aided by Repetitive Sequences""",2020,R2,irrelevant,exclude,off-topic: not about musical repetition/hooks or generative repetition
+doi:10.1002/prot.26083/v2/review1,"Review for ""Insights into Modular Polyketide Synthase Loops Aided by Repetitive Sequences""",2021,R2,irrelevant,exclude,off-topic: not about musical repetition/hooks or generative repetition
+doi:10.1093/oxfordhb/9780190056285.013.12,Memorization,2022,R2,irrelevant,exclude,off-topic: not about musical repetition/hooks or generative repetition
+doi:10.1002/prot.26083/v2/decision1,"Decision letter for ""Insights into Modular Polyketide Synthase Loops Aided by Repetitive Sequences""",2021,R2,irrelevant,exclude,off-topic: not about musical repetition/hooks or generative repetition
+doi:10.1002/prot.26083/v1/decision1,"Decision letter for ""Insights into Modular Polyketide Synthase Loops Aided by Repetitive Sequences""",2020,R2,irrelevant,exclude,off-topic: not about musical repetition/hooks or generative repetition
+doi:10.1109/icdsis65355.2025.11070575,Melodic Integrity: Enhanced Approach for Music Generation and Plagiarism Detection Model,2025,R2,mixed,exclude,plagiarism detection in generation; not read: paywalled or no open-access full text reachable without bot-check
+doi:10.4324/9781315085807-12,Singing by Heart: Memorization Strategies for the Words and Music of Songs,2017,R2,irrelevant,exclude,off-topic: not about musical repetition/hooks or generative repetition
+doi:10.1007/978-3-030-42109-0_1,What Is Plagiarism and What Is Musical Plagiarism?,2020,R2,irrelevant,exclude,off-topic: not about musical repetition/hooks or generative repetition
+doi:10.1093/oso/9780197523889.003.0012,"Music, Loops, Coding, OH MY! (Beginner)",2020,R2,irrelevant,exclude,off-topic: not about musical repetition/hooks or generative repetition
+doi:10.2307/3343717,Improving Facility in Music Memorization,1964,R2,irrelevant,exclude,off-topic: not about musical repetition/hooks or generative repetition
+doi:10.1525/9780520930643-010,"4. The Memorization Of Organum, Discant, And Counterpoint Treatises",2019,R2,irrelevant,exclude,off-topic: not about musical repetition/hooks or generative repetition
+doi:10.1037/e653142007-001,Improving Music Memorization and Recall: Comparison of two Mnemonic Devices,2007,R2,irrelevant,exclude,off-topic: not about musical repetition/hooks or generative repetition
+doi:10.1007/978-1-349-92421-9_2,Tales of Plagiarism and Pastiche,2010,R2,irrelevant,exclude,off-topic: not about musical repetition/hooks or generative repetition
+doi:10.1109/candar.2013.67,CAM Size Reduction Method for Auto-memorization Processor by Considering Characteristics of Loops,2013,R2,irrelevant,exclude,off-topic: not about musical repetition/hooks or generative repetition
+doi:10.21203/rs.3.rs-9733633/v1,Cross-Model Memorization Thresholds in Citation Generation: Evidence from Field-Level Cloze on Bibliographic Records,2026,R2,irrelevant,exclude,off-topic: not about musical repetition/hooks or generative repetition
+doi:10.7551/mitpress/7723.003.0005,The Ecstasy of Influence: A Plagiarism Mosaic,2008,R2,irrelevant,exclude,off-topic: not about musical repetition/hooks or generative repetition
+doi:10.5040/9781501329234-009011,Chorus,2003,R2,irrelevant,exclude,off-topic: not about musical repetition/hooks or generative repetition
+doi:10.5429/2225-0301.2009.09,"Verse, chorus (refrain), bridge: Analysing formal structures of the Beatles' songs",2011,R2,mixed,exclude,Beatles form analysis; descriptive
+doi:10.5040/9781501329234-02045,Chorus Line,2003,R2,irrelevant,exclude,off-topic: not about musical repetition/hooks or generative repetition
+doi:10.1386/jpme.1.3.297_1,Incorporating popular music and dance: A student-centred approach to middle school chorus,2017,R2,irrelevant,exclude,off-topic: not about musical repetition/hooks or generative repetition
+doi:10.5040/9781501329234-online-004,Chorus (Revised 2018),2003,R2,irrelevant,exclude,off-topic: not about musical repetition/hooks or generative repetition
+doi:10.1093/gmo/9781561592630.article.49262,Chorus (iv),2001,R2,irrelevant,exclude,off-topic: not about musical repetition/hooks or generative repetition
+doi:10.1093/gmo/9781561592630.article.j085800,Chorus effect,2003,R2,irrelevant,exclude,off-topic: not about musical repetition/hooks or generative repetition
+doi:10.1093/gmo/9781561592630.article.05687,Chorus (ii),2001,R2,irrelevant,exclude,off-topic: not about musical repetition/hooks or generative repetition
+doi:10.1093/gmo/9781561592630.article.j341400,Out chorus,2003,R2,irrelevant,exclude,off-topic: not about musical repetition/hooks or generative repetition
+doi:10.1093/gmo/9781561592630.article.j085700,Chorus (jazz),2003,R2,irrelevant,exclude,off-topic: not about musical repetition/hooks or generative repetition
+doi:10.30535/smtpod.3.9,Three's a Crowd: Understanding the Rise of Two-Chorus Form in Recent Popular Music,2024,R2,mixed,exclude,two-chorus form trend; descriptive
+doi:10.1093/gmo/9781561592630.article.o002397,Chorus master,2002,R2,irrelevant,exclude,off-topic: not about musical repetition/hooks or generative repetition
+doi:10.1007/978-3-031-19000-1_7,"Don’t Bore Us, Get to the Chorus: Structural Hooks",2022,R2,supports,exclude,choruses as structural hooks; not read: paywalled or no open-access full text reachable without bot-check
+doi:10.1093/gmo/9781561592630.article.a2218880,Chorus America,2012,R2,irrelevant,exclude,off-topic: not about musical repetition/hooks or generative repetition
+doi:10.1093/gmo/9781561592630.article.05688,Chorus (iii),2001,R2,irrelevant,exclude,off-topic: not about musical repetition/hooks or generative repetition
+doi:10.4324/9781003331155-43,Verse-Chorus Templates,2024,R2,supports,exclude,verse-chorus templates; not read: paywalled or no open-access full text reachable without bot-check
+doi:10.1093/gmo/9781561592630.article.o008616,Chorus (opera),2002,R2,irrelevant,exclude,off-topic: not about musical repetition/hooks or generative repetition
+doi:10.1109/icassp39728.2021.9413773,Supervised Chorus Detection for Popular Music Using Convolutional Neural Network and Multi-Task Learning,2021,R2,supports,exclude,"chorus detection method; MIR, not perception"
+doi:10.1093/gmo/9781561592630.article.05684,Chorus (i),2001,R2,irrelevant,exclude,off-topic: not about musical repetition/hooks or generative repetition
+doi:10.1093/omo/9781561592630.013.90000382060,The Chorus (i) in the Baroque,2001,R2,irrelevant,exclude,off-topic: not about musical repetition/hooks or generative repetition
+doi:10.48550/arxiv.2103.14253,Supervised Chorus Detection for Popular Music Using Convolutional Neural Network and Multi-task Learning,2021,R2,supports,exclude,arXiv duplicate of chorus detection
+doi:10.3758/mc.38.5.641,Dynamic melody recognition: Distinctiveness and the role of musical expertise,2010,R2,opposes,exclude,distinctiveness drives melody recognition; not read: paywalled or no open-access full text reachable without bot-check
+doi:10.4324/9781315606200-3,“We Have Nonesuch”: The Haunting Melody,2016,R2,irrelevant,exclude,off-topic: not about musical repetition/hooks or generative repetition
+doi:10.1017/9781800103634.014,“This Shepherd’s Metaphysical Melody”,2021,R2,irrelevant,exclude,off-topic: not about musical repetition/hooks or generative repetition
+doi:10.3758/bf03198492,Some influences of accent structure on melody recognition,1991,R2,mixed,exclude,accent structure and melody recognition; not read: paywalled or no open-access full text reachable without bot-check
+doi:10.5040/9780755695249.ch-013,Musical Processes and Social Change,2016,R2,irrelevant,exclude,off-topic: not about musical repetition/hooks or generative repetition
+doi:10.2307/j.ctv1m8d69n.16,“This Shepherd’s Metaphysical Melody”,2021,R2,irrelevant,exclude,off-topic: not about musical repetition/hooks or generative repetition
+doi:10.1017/9781800103634.012,The Shepherd’s Melody at Risk of Psychoanalysis,2021,R2,irrelevant,exclude,off-topic: not about musical repetition/hooks or generative repetition
+doi:10.2307/966206,Mozart's Lost Melody,1991,R2,irrelevant,exclude,off-topic: not about musical repetition/hooks or generative repetition
+doi:10.2307/935464,Melody Required,1952,R2,irrelevant,exclude,off-topic: not about musical repetition/hooks or generative repetition
+doi:10.1515/9781800103634-014,11. “This Shepherd’s Metaphysical Melody”,2021,R2,irrelevant,exclude,off-topic: not about musical repetition/hooks or generative repetition
+doi:10.3758/bf03195003,Serial processing in melody identification and the organization of musical semantic memory,2004,R2,irrelevant,exclude,off-topic: not about musical repetition/hooks or generative repetition
+doi:10.2307/953929,Melody,1967,R2,irrelevant,exclude,off-topic: not about musical repetition/hooks or generative repetition
+doi:10.2307/j.ctv1m8d69n.14,The Shepherd’s Melody at Risk of Psychoanalysis,2021,R2,irrelevant,exclude,off-topic: not about musical repetition/hooks or generative repetition
+doi:10.1093/mq/ii.3.402,MELODY,1916,R2,irrelevant,exclude,off-topic: not about musical repetition/hooks or generative repetition
+doi:10.54014/cxst-sg45,Machine learned melody matching using strictly relative musical abstractions,,R2,irrelevant,exclude,off-topic: not about musical repetition/hooks or generative repetition
+doi:10.1017/9781800103634.013,The Shepherd’s Melody and the English Horn in Tristan,2021,R2,irrelevant,exclude,off-topic: not about musical repetition/hooks or generative repetition
+doi:10.1016/0010-0277(81)90012-3,Recognition hypermnesia: The growth of recognition memory (d') over time with repeated testing,1981,R2,irrelevant,exclude,off-topic: not about musical repetition/hooks or generative repetition
+doi:10.1097/aud.0000000000000749,Electro-Tactile Stimulation Enhances Cochlear-Implant Melody Recognition: Effects of Rhythm and Musical Training,2019,R2,irrelevant,exclude,off-topic: not about musical repetition/hooks or generative repetition
+doi:10.2307/j.ctv1m8d69n.15,The Shepherd’s Melody and the English Horn in Tristan,2021,R2,irrelevant,exclude,off-topic: not about musical repetition/hooks or generative repetition
+doi:10.2307/907015,The 'Eternal Melody': An Eastern Legend,1911,R2,irrelevant,exclude,off-topic: not about musical repetition/hooks or generative repetition
+doi:10.1525/mp.2016.34.2.152,Repetition and Prominence,2016,R2,opposes,exclude,"prominent lines less repetitive (Beatles, quartets); not read: paywalled or no open-access full text reachable without bot-check (UC Press returned HTML)"
+doi:10.1525/mp.2012.29.4.377,Musical Repetition Detection Across Multiple Exposures,2012,R2,supports,exclude,repetition detection across exposures; not read: paywalled or no open-access full text reachable without bot-check
+doi:10.2307/40285332,Representation of Phrase Structure in the Perception of Music,1985,R2,irrelevant,exclude,off-topic: not about musical repetition/hooks or generative repetition
+doi:10.1525/mp.2016.33.3.306,Effects of Repetition on Attention in Two-Part Counterpoint,2016,R2,mixed,exclude,repetition and attention in counterpoint; not read: paywalled or no open-access full text reachable without bot-check
+doi:10.1525/mp.2016.33.4.509,Repetition Enhances the Musicality of Randomly Generated Tone Sequences,2016,R2,supports,exclude,repetition enhances musicality; not read: paywalled or no open-access full text reachable without bot-check
+doi:10.2307/40285492,The Psychological Structure of Music,1990,R2,irrelevant,exclude,off-topic: not about musical repetition/hooks or generative repetition
+doi:10.1525/mp.2014.31.3.288,Surveying the Temporal Structure of Sounds Used in Music Perception,2012,R2,irrelevant,exclude,off-topic: not about musical repetition/hooks or generative repetition
+doi:10.1525/mp.2022.39.3.320,The Idiosyncrasy of Involuntary Musical Imagery Repetition (IMIR) Experiences,2022,R2,irrelevant,exclude,off-topic: not about musical repetition/hooks or generative repetition
+doi:10.2307/40285257,An Overview of Hierarchical Structure in Music,1983,R2,irrelevant,exclude,off-topic: not about musical repetition/hooks or generative repetition
+doi:10.5040/9781472548092.ch-001,"Music, difference and repetition",2013,R2,irrelevant,exclude,off-topic: not about musical repetition/hooks or generative repetition
+doi:10.1525/mp.2003.21.1.135,"Conceptualizing Music: Cognitive Structure, Theory, and Analysis",2003,R2,irrelevant,exclude,off-topic: not about musical repetition/hooks or generative repetition
+doi:10.1525/mp.2018.35.5.573,Repetition Enhances the Musicality of Speech and Tone Stimuli to Similar Degrees,2018,R2,supports,exclude,repetition enhances musicality speech/tone; not read: paywalled or no open-access full text reachable without bot-check
+doi:10.2307/40285708,On the Assignment of Structure in Music Performance,1996,R2,irrelevant,exclude,off-topic: not about musical repetition/hooks or generative repetition
+doi:10.1525/mp.2001.18.3.245,Motivic Structure and the Perception of Similarity,2001,R2,mixed,exclude,motivic structure similarity; not read: paywalled or no open-access full text reachable without bot-check
+doi:10.2307/40285683,Cue Trading in the Perception of Rhythmic Structure,1995,R2,irrelevant,exclude,off-topic: not about musical repetition/hooks or generative repetition
+doi:10.1163/9789004758155-002,Repetition in Literature and Music,2026,R2,irrelevant,exclude,off-topic: not about musical repetition/hooks or generative repetition
+doi:10.1525/mp.2015.33.1.20,"Statistics, Structure, and Style in Music",2015,R2,irrelevant,exclude,off-topic: not about musical repetition/hooks or generative repetition
+doi:10.1109/tmm.2023.3321495,The Beauty of Repetition: An Algorithmic Composition Model With Motif-Level Repetition Generator and Outline-to-Music Generator in Symbolic Music Generation,2024,R2,supports,exclude,motif-level repetition generator; supports; not read: paywalled or no open-access full text reachable without bot-check
+doi:10.1093/gmo/9781561592630.article.19221,Motif,2001,R2,irrelevant,exclude,off-topic: not about musical repetition/hooks or generative repetition
+doi:10.1093/gmo/9781561592630.article.o009217,Reminiscence motif,2002,R2,irrelevant,exclude,off-topic: not about musical repetition/hooks or generative repetition
+doi:10.1093/gmo/9781561592630.article.12638,Head-motif,2001,R2,irrelevant,exclude,off-topic: not about musical repetition/hooks or generative repetition
+doi:10.13109/9783666251795.73,Chapter 5: Motif-sequences and their repetition with variation,1984,R2,irrelevant,exclude,off-topic: not about musical repetition/hooks or generative repetition
+doi:10.1109/bigdata66926.2025.11401732,Neural Motif Recombination: A Transformer-Based Framework for Cross-Genre Music Generation,2025,R2,irrelevant,exclude,off-topic: not about musical repetition/hooks or generative repetition
+doi:10.1525/california/9780520279360.003.0013,Repetition (2),2017,R2,irrelevant,exclude,off-topic: not about musical repetition/hooks or generative repetition
+doi:10.1163/9789004758155-013,Kae Tempest’s Brand New Ancients: Repetition and Variation in Spoken Word (and Music) Performance,2026,R2,irrelevant,exclude,off-topic: not about musical repetition/hooks or generative repetition
+doi:10.1525/california/9780520279360.003.0012,Repetition (1),2017,R2,irrelevant,exclude,off-topic: not about musical repetition/hooks or generative repetition
+doi:10.1525/california/9780520279360.003.0014,Repetition (3),2017,R2,irrelevant,exclude,off-topic: not about musical repetition/hooks or generative repetition
+doi:10.1525/california/9780520279360.003.0015,Repetition (4),2017,R2,irrelevant,exclude,off-topic: not about musical repetition/hooks or generative repetition
+doi:10.4324/9781315607566-2,Music and literature,2017,R2,irrelevant,exclude,off-topic: not about musical repetition/hooks or generative repetition
+doi:10.2210/pdb7blm/pdb,AG repetition attached to a compact i-motif clip at 3'-end,2021,R2,irrelevant,exclude,off-topic: not about musical repetition/hooks or generative repetition
+doi:10.1525/9780520945692-005,"2. Recording, Repetition, and Memory in Absolute Music",2019,R2,irrelevant,exclude,off-topic: not about musical repetition/hooks or generative repetition
+doi:10.48550/arxiv.1904.09751,The Curious Case of Neural Text Degeneration,2019,R2,opposes,include,
+doi:10.48550/arxiv.2210.10349,Museformer: Transformer with Fine- and Coarse-Grained Attention for Music Generation,2022,R2,mixed,include,
+doi:10.7717/peerj-cs.3862/table-7,Table 7: Inter-annotator agreement (Cohen’s $\kappa$) between annotators.,,R3,irrelevant,exclude,off-topic: not about section boundaries/seams/harmonic boundary conventions
+doi:10.7717/peerj.1811/table-3,Table 3: Inter-annotator agreement of constructed ME corpus.,,R3,irrelevant,exclude,off-topic: not about section boundaries/seams/harmonic boundary conventions
+doi:10.7717/peerjcs.913/table-2,Table 2: Inter-annotator agreement for the Cancer dataset.,,R3,irrelevant,exclude,off-topic: not about section boundaries/seams/harmonic boundary conventions
+doi:10.7717/peerj-cs.4049/table-3,Table 3: The inter-annotator agreement for the ten experts.,,R3,irrelevant,exclude,off-topic: not about section boundaries/seams/harmonic boundary conventions
+doi:10.15460/repohh/bfg/140059,tɣ – Inter-Annotator Agreement for categorization with simultaneous segmentation and transcription-error correction,2016,R3,irrelevant,exclude,off-topic: not about section boundaries/seams/harmonic boundary conventions
+doi:10.47952/gro-publ-103,Messverfahren zum Inter-annotator-agreement (IAA),2022,R3,irrelevant,exclude,off-topic: not about section boundaries/seams/harmonic boundary conventions
+doi:10.1007/978-94-024-0881-2_11,Inter-annotator Agreement,2017,R3,irrelevant,exclude,off-topic: not about section boundaries/seams/harmonic boundary conventions
+doi:10.7717/peerj-cs.3204/table-6,Table 6: Inter-annotator agreement scores between all possible LLM pairs for the CQ categorical responses.,,R3,irrelevant,exclude,off-topic: not about section boundaries/seams/harmonic boundary conventions
+doi:10.7717/peerjcs.200/table-3,Table 3: Inter-annotator agreement (Krippendorff’s alpha) of estimated behavior ratings using different incorporation methods.,,R3,irrelevant,exclude,off-topic: not about section boundaries/seams/harmonic boundary conventions
+doi:10.22363/2687-0088-2021-25-2-478-506,Inter-annotator agreement in spoken language annotation: Applying uα-family coefficients to discourse segmentation,2021,R3,irrelevant,exclude,off-topic: not about section boundaries/seams/harmonic boundary conventions
+doi:10.7717/peerj-cs.4115/table-3,"Table 3: Pairwise inter-annotator agreement on our dataset measured with Cohen’s $\kappa$, Spearman’s rank correlation ($\rho$), and Krippendorff’s $\alpha$.",,R3,irrelevant,exclude,off-topic: not about section boundaries/seams/harmonic boundary conventions
+doi:10.7717/peerj-cs.3862/supp-1,Supplemental Information 1: Human Annotation Process and Inter-Annotator Agreement for Automatic Error Category Validation in LLM-Generated Mathematical Solutions.,,R3,irrelevant,exclude,off-topic: not about section boundaries/seams/harmonic boundary conventions
+doi:10.25205/1818-7935-2025-23-3-123-135,Methods for Improving Inter-Annotator Agreement in Modelling Argumentation Structure of a Text,2026,R3,irrelevant,exclude,off-topic: not about section boundaries/seams/harmonic boundary conventions
+doi:10.3897/aca.9.e205952,Accelerating EICAT Assessments Using AI &amp;amp; Evaluating inter-annotator/LLM agreement,2026,R3,irrelevant,exclude,off-topic: not about section boundaries/seams/harmonic boundary conventions
+doi:10.1007/978-3-319-43958-7_55,Low Inter-Annotator Agreement in Sentence Boundary Detection and Annotator Personality,2016,R3,irrelevant,exclude,off-topic: not about section boundaries/seams/harmonic boundary conventions
+doi:10.3115/v1/w14-2904,Inter-annotator Agreement for ERE annotation,2014,R3,irrelevant,exclude,off-topic: not about section boundaries/seams/harmonic boundary conventions
+doi:10.21105/joss.02989,pygamma-agreement: Gamma $\gamma$ measure for inter/intra-annotator agreement in Python,2021,R3,irrelevant,exclude,off-topic: not about section boundaries/seams/harmonic boundary conventions
+doi:10.1088/2632-2153/ae5442/data1,Supplementary data,,R3,irrelevant,exclude,off-topic: not about section boundaries/seams/harmonic boundary conventions
+doi:10.1016/j.pragma.2017.06.020,"A quantitative approach to conceptual, procedural and pragmatic meaning: Evidence from inter-annotator agreement",2017,R3,irrelevant,exclude,off-topic: not about section boundaries/seams/harmonic boundary conventions
+doi:10.18653/v1/2020.wmt-1.137,On the Same Page? Comparing Inter-Annotator Agreement in Sentence and Document Level Human Machine Translation Evaluation,2020,R3,irrelevant,exclude,off-topic: not about section boundaries/seams/harmonic boundary conventions
+doi:10.1109/access.2025.3554648,An Exploration of Controllability in Symbolic Music Infilling,2025,R3,mixed,exclude,controllability of symbolic infilling (Guo & Herremans 2025); IEEE PDF returned bot page; not read
+doi:10.1609/aaai.v39i2.32122,Compose with Me: Collaborative Music Inpainter for Symbolic Music Infilling,2025,R3,supports,exclude,collaborative inpainter conditioned on context; not read: paywalled or no open-access full text reachable without bot-check
+doi:10.1109/icme59968.2025.11208972,Pop-Diffuseq: Controllable Symbolic Music Multi-Instrument Infilling and Accompaniment Generation with Long-Axis Attention,2025,R3,supports,exclude,controllable infilling; not read: paywalled or no open-access full text reachable without bot-check
+doi:10.1093/gmo/9781561592630.article.l2291557,Symbolic Sound Corporation,2016,R3,irrelevant,exclude,off-topic: not about section boundaries/seams/harmonic boundary conventions
+doi:10.1108/s0163-2396(2014)0000042018,Revisiting Symbolic Interaction in Music Studies and New Interpretive Works,,R3,irrelevant,exclude,off-topic: not about section boundaries/seams/harmonic boundary conventions
+doi:10.1007/s00138-015-0661-6,Auto-inpainting heritage scenes: a complete framework for detecting and infilling cracks in images and videos with quantitative assessment,2015,R3,irrelevant,exclude,off-topic: not about section boundaries/seams/harmonic boundary conventions
+doi:10.1080/07494460802664015,Split Levels: Symbolic to Sub-symbolic Interactive Music Systems,2009,R3,irrelevant,exclude,off-topic: not about section boundaries/seams/harmonic boundary conventions
+doi:10.1108/s0163-239620140000042018,Revisiting Symbolic Interaction in Music Studies and New Interpretive Works,2014,R3,irrelevant,exclude,off-topic: not about section boundaries/seams/harmonic boundary conventions
+doi:10.1109/synasc51798.2020.00034,Semantic Image Inpainting via Maximum Likelihood,2020,R3,irrelevant,exclude,off-topic: not about section boundaries/seams/harmonic boundary conventions
+doi:10.1108/s0163-2396(2014)0000042016,Studies in Symbolic Interaction,,R3,irrelevant,exclude,off-topic: not about section boundaries/seams/harmonic boundary conventions
+doi:10.1108/s0163-239620140000042017,Revisiting Symbolic Interaction in Music Studies and New Interpretive Works,2014,R3,irrelevant,exclude,off-topic: not about section boundaries/seams/harmonic boundary conventions
+doi:10.1108/s0163-2396(2014)0000042017,Studies in Symbolic Interaction,,R3,irrelevant,exclude,off-topic: not about section boundaries/seams/harmonic boundary conventions
+doi:10.70675/80198e44zea9cz47b1zafedz0cf3541abc13,"perceptual approach of image inpainting : algorithms, evaluation and detection",,R3,irrelevant,exclude,off-topic: not about section boundaries/seams/harmonic boundary conventions
+doi:10.70675/cfdfcdaaz4844z47bczb4cbze6a2ecfc4ac7,Representation learning for symbolic music,,R3,irrelevant,exclude,off-topic: not about section boundaries/seams/harmonic boundary conventions
+doi:10.7763/lnse.2015.v3.192,Discovering Hidden Themes in Symbolic Music Text,2015,R3,irrelevant,exclude,off-topic: not about section boundaries/seams/harmonic boundary conventions
+doi:10.63317/495qbkvs5cdk,Large Language Models' Internal Perception of Symbolic Music,2026,R3,irrelevant,exclude,off-topic: not about section boundaries/seams/harmonic boundary conventions
+doi:10.1093/oxfordhb/9780190082161.013.28,Symbolic Interaction and Music,2022,R3,irrelevant,exclude,off-topic: not about section boundaries/seams/harmonic boundary conventions
+doi:10.1108/s0163-239620140000042016,Studies in Symbolic Interaction,2014,R3,irrelevant,exclude,off-topic: not about section boundaries/seams/harmonic boundary conventions
+doi:10.1108/s0163-2396201647,Symbolic Interactionist Takes on Music,2016,R3,irrelevant,exclude,off-topic: not about section boundaries/seams/harmonic boundary conventions
+doi:10.1108/s0163-2396(2014)0000042019,Copyright Page,,R3,irrelevant,exclude,off-topic: not about section boundaries/seams/harmonic boundary conventions
+doi:10.18061/fdmc.2021.0006,How should corpus studies of harmony in popular music handle the minor tonic?,2021,R3,mixed,exclude,minor tonic in pop corpus studies; methodological
+doi:10.18061/emr.v10i3.4842,Corpus Studies of Harmony in Popular Music: A Response to Gauvin,2015,R3,mixed,exclude,response on pop harmony corpus studies; methodological
+doi:10.1017/s026114301000067x,A corpus analysis of rock harmony,2011,R3,mixed,exclude,rock harmony corpus (de Clercq & Temperley 2011); not read: paywalled or no open-access full text reachable without bot-check
+doi:10.1093/oxfordhb/9780190945442.013.22,A Corpus Analysis of Harmony in Country Music,2022,R3,mixed,exclude,country harmony corpus; not read: paywalled or no open-access full text reachable without bot-check
+doi:10.4324/9781315568058-9,In Perfect Harmony: Popular Music and Cola Advertising,2016,R3,irrelevant,exclude,off-topic: not about section boundaries/seams/harmonic boundary conventions
+doi:10.5334/tismir.357,"The MPB Corpus: A Dataset of Melody, Rhythm, Harmony, and Melody–Harmony Relationships in Brazilian Popular Music",2026,R3,mixed,exclude,MPB melody/harmony dataset; no boundary analysis
+doi:10.1093/oxfordhb/9780190945442.013.26,Models of Classical Cadence Perception,2023,R3,supports,exclude,"classical cadence perception models; classical, not read: paywalled or no open-access full text reachable without bot-check"
+doi:10.1080/03007760601061290,In Perfect Harmony: Popular Music and Cola Advertising,2008,R3,irrelevant,exclude,off-topic: not about section boundaries/seams/harmonic boundary conventions
+doi:10.1007/978-3-319-64364-9_26,Cadence,2017,R3,irrelevant,exclude,off-topic: not about section boundaries/seams/harmonic boundary conventions
+doi:10.5429/2225-0301.2009.08,Between rock and a harmony place,2011,R3,mixed,exclude,rock harmony essay; not read
+doi:10.1080/03007766.2013.791068,Victory through Harmony: The BBC and Popular Music in World War II,2013,R3,irrelevant,exclude,off-topic: not about section boundaries/seams/harmonic boundary conventions
+doi:10.5040/9781501329210-0001060,Cadence-Lypso,2014,R3,irrelevant,exclude,off-topic: not about section boundaries/seams/harmonic boundary conventions
+doi:10.1093/gmo/9781561592630.article.13864,Interrupted cadence,2001,R3,irrelevant,exclude,off-topic: not about section boundaries/seams/harmonic boundary conventions
+doi:10.1093/gmo/9781561592630.article.13734,Imperfect cadence,2001,R3,irrelevant,exclude,off-topic: not about section boundaries/seams/harmonic boundary conventions
+doi:10.1093/gmo/9781561592630.article.21601,Phrygian cadence,2001,R3,irrelevant,exclude,off-topic: not about section boundaries/seams/harmonic boundary conventions
+doi:10.1093/gmo/9781561592630.article.50675,Mixed cadence,2001,R3,irrelevant,exclude,off-topic: not about section boundaries/seams/harmonic boundary conventions
+doi:10.1093/gmo/9781561592630.article.18241,Medial cadence,2001,R3,irrelevant,exclude,off-topic: not about section boundaries/seams/harmonic boundary conventions
+doi:10.4324/9781003285663-3,What is Harmony?,2022,R3,irrelevant,exclude,off-topic: not about section boundaries/seams/harmonic boundary conventions
+doi:10.1093/gmo/9781561592630.article.01564,Authentic cadence,2001,R3,irrelevant,exclude,off-topic: not about section boundaries/seams/harmonic boundary conventions
+doi:10.1093/gmo/9781561592630.article.22794,Radical cadence,2001,R3,irrelevant,exclude,off-topic: not about section boundaries/seams/harmonic boundary conventions
+doi:10.2307/40285811,A Cross-Cultural Investigation of the Perception of Emotion in Music: Psychophysical and Cultural Cues,1999,R3,irrelevant,exclude,off-topic: not about section boundaries/seams/harmonic boundary conventions
+doi:10.1525/mp.2005.23.2.153,Cues for Key Perception of a Melody,2005,R3,irrelevant,exclude,off-topic: not about section boundaries/seams/harmonic boundary conventions
+doi:10.1525/mp.2016.33.5.601,Cues to Perceiving Tonal Stability in Music,2016,R3,irrelevant,exclude,off-topic: not about section boundaries/seams/harmonic boundary conventions
+doi:10.21437/speechprosody.2008-164,Duration and intensity as perceptual cues for naïve listeners' prominence and boundary perception,2008,R3,irrelevant,exclude,off-topic: not about section boundaries/seams/harmonic boundary conventions
+doi:10.1037/a0026872.supp,Supplemental Material for Perceptual Evaluation of Musicological Cues for Automatic Song Segmentation,2012,R3,mixed,exclude,musicological cues for song segmentation (supplement only)
+doi:10.21437/speechprosody.2020-12,Intonational cues to prosodic boundary influence perception of contrastive vowel length in Tokyo Japanese,2020,R3,irrelevant,exclude,off-topic: not about section boundaries/seams/harmonic boundary conventions
+doi:10.1167/jov.21.9.1827,Boundary segmentation from luminance and texture cues:  Underlying mechanisms,2021,R3,irrelevant,exclude,off-topic: not about section boundaries/seams/harmonic boundary conventions
+doi:10.1525/mp.2001.18.4.455,Tapping to Ragtime: Cues to Pulse Finding,2001,R3,irrelevant,exclude,off-topic: not about section boundaries/seams/harmonic boundary conventions
+doi:10.3758/bf03213111,Infants’ sensitivity to allophonic cues for word segmentation,1999,R3,irrelevant,exclude,off-topic: not about section boundaries/seams/harmonic boundary conventions
+doi:10.1177/2041669517699222,Stereoscopic Segmentation Cues Improve Visual Timing Performance in Spatiotemporally Cluttered Environments,2017,R3,irrelevant,exclude,off-topic: not about section boundaries/seams/harmonic boundary conventions
+doi:10.1525/mp.2020.38.2.106,Metrical Restoration From Local and Global Melodic Cues,2020,R3,irrelevant,exclude,off-topic: not about section boundaries/seams/harmonic boundary conventions
+doi:10.1525/mp.2006.23.4.319,A Comparison of Acoustic Cues in Music and Speech for Three Dimensions of Affect,2006,R3,irrelevant,exclude,off-topic: not about section boundaries/seams/harmonic boundary conventions
+doi:10.1525/mp.2009.26.5.465,Spatio-Temporal Cues for Visually Mediated Synchronization,2009,R3,irrelevant,exclude,off-topic: not about section boundaries/seams/harmonic boundary conventions
+doi:10.3758/bf03205553,Infants’ and adults’ use of duration and intensity cues in the segmentation of tone patterns,2000,R3,irrelevant,exclude,off-topic: not about section boundaries/seams/harmonic boundary conventions
+doi:10.1525/mp.2013.31.1.46,Auditory Streaming Cues in Eighteenth- and Early Nineteenth-Century String Quartets,2013,R3,irrelevant,exclude,off-topic: not about section boundaries/seams/harmonic boundary conventions
+doi:10.1525/mp.2006.23.3.249,Musical Parallelism and Melodic Segmentation,2006,R3,mixed,exclude,parallelism and melodic segmentation; not read: paywalled or no open-access full text reachable without bot-check
+doi:10.17154/kjal.2014.12.30.4.235,Acoustic Cues in Korean High School Students’ L2 Phoneme Perception and Speech Segmentation,2014,R3,irrelevant,exclude,off-topic: not about section boundaries/seams/harmonic boundary conventions
+doi:10.1068/p250543,"Cortical Dynamics of Boundary Segmentation and Reset: Persistence, Afterimages, and Residual Traces",1996,R3,irrelevant,exclude,off-topic: not about section boundaries/seams/harmonic boundary conventions
+doi:10.1525/mp.2016.33.5.590,The Influence of Contextual Cues on Cultural Bias in Music Memory,2016,R3,irrelevant,exclude,off-topic: not about section boundaries/seams/harmonic boundary conventions
+doi:10.1007/s00371-025-04318-5,Path-based dominant sets integrating region and boundary cues for image segmentation,2026,R3,irrelevant,exclude,off-topic: not about section boundaries/seams/harmonic boundary conventions
+doi:10.54499/if/01566/2015/cp1314/ct0010,,2020,R3,irrelevant,exclude,off-topic: not about section boundaries/seams/harmonic boundary conventions
+doi:10.1145/3478384.3478424,Leveraging Compatibility and Diversity in Computational Music Mashup Creation,2021,R3,supports,exclude,"mashup compatibility computable; audio, not seams"
+doi:10.1017/cbo9780511732539.006,"Select, remix, mashup",2011,R3,irrelevant,exclude,off-topic: not about section boundaries/seams/harmonic boundary conventions
+doi:10.7551/mitpress/14509.003.0004,Mashup Music as Parody: Its Roots and Specificity,2023,R3,irrelevant,exclude,off-topic: not about section boundaries/seams/harmonic boundary conventions
+doi:10.14711/thesis-hdl174717,Automatic Classical Music and Pop Song Mashup Systems,,R3,irrelevant,exclude,off-topic: not about section boundaries/seams/harmonic boundary conventions
+doi:10.5040/9798216419402.ch-013.a301,Mashup.,2018,R3,irrelevant,exclude,off-topic: not about section boundaries/seams/harmonic boundary conventions
+doi:10.1007/s00779-022-01702-z,Leveraging compatibility and diversity in computer-aided music mashup creation,2022,R3,supports,exclude,journal version of mashup compatibility
+doi:10.4324/9781315600826-21,The Mashup Mindset: Will Pop Eat Itself?,2016,R3,irrelevant,exclude,off-topic: not about section boundaries/seams/harmonic boundary conventions
+doi:10.1525/jpms.2019.313003,A Mashup Returns,2019,R3,irrelevant,exclude,off-topic: not about section boundaries/seams/harmonic boundary conventions
+doi:10.15695/hmltc.v37i1.3627,"John S. McClure, Mashup Religion: Pop Music and Theological Invention",2012,R3,irrelevant,exclude,off-topic: not about section boundaries/seams/harmonic boundary conventions
+doi:10.1093/oxfordhb/9780199733866.013.0005,Beyond Music,2013,R3,irrelevant,exclude,off-topic: not about section boundaries/seams/harmonic boundary conventions
+doi:10.1080/03007766.2011.627729,The Media Contingencies of Generation Mashup: A Žižekian Critique,2013,R3,irrelevant,exclude,off-topic: not about section boundaries/seams/harmonic boundary conventions
+doi:10.14763/2021.4.1604,Mashup music as expression displaced and expression foregone,2021,R3,irrelevant,exclude,off-topic: not about section boundaries/seams/harmonic boundary conventions
+doi:10.1109/bigdata62323.2024.10825542,Graph Neural Network Guided Music Mashup Generation,2024,R3,supports,exclude,GNN mashup generation
+doi:10.5040/9798216407843.ch-16,Mashup Poetics as Pedagogical Practice,2010,R3,irrelevant,exclude,off-topic: not about section boundaries/seams/harmonic boundary conventions
+doi:10.4324/9781315107288-5,Mashup Theory,2018,R3,irrelevant,exclude,off-topic: not about section boundaries/seams/harmonic boundary conventions
+doi:10.1109/apemc.2010.5475678,Distributed vector sensor cross product added with MUSIC for direction of arrival estimation,2010,R3,irrelevant,exclude,off-topic: not about section boundaries/seams/harmonic boundary conventions
+doi:10.31722/ejmd.1521111,MASHUP FORMUNUN KLASİK TÜRK VE BATI MÜZİĞİNDE KULLANIMI,2024,R3,irrelevant,exclude,off-topic: not about section boundaries/seams/harmonic boundary conventions
+doi:10.1080/03007766.2010.538228,"What Does it Matter Who is Speaking? Authorship, Authority, and the Mashup",2012,R3,irrelevant,exclude,off-topic: not about section boundaries/seams/harmonic boundary conventions
+doi:10.3102/2196130,Resisting a Mashup/Remix: The Need for Culturally Sustaining Pedagogies in Israeli-Palestinian Music Education Spaces,2025,R3,irrelevant,exclude,off-topic: not about section boundaries/seams/harmonic boundary conventions
+doi:10.48550/arxiv.2508.06516,AutoMashup: Automatic Music Mashups Creation,2025,R3,supports,exclude,automatic mashups
+doi:10.70675/0f8dca19z2eb4z4acfza31fz6caf9a8272c8,Deep Learning Methods for Music Structure Analysis : Addressing Data Scarcity and Ambiguity,,R3,mixed,exclude,music structure analysis thesis
+doi:10.1007/978-3-642-13287-2_5,Evaluation Metrics,2010,R3,irrelevant,exclude,off-topic: not about section boundaries/seams/harmonic boundary conventions
+doi:10.5220/0013512500004619,Analysis of the Metrics and Evaluations Methods for Music,2024,R3,mixed,exclude,music evaluation metrics analysis
+doi:10.7717/peerj-cs.3260/fig-3,Figure 3: Evaluation metrics for security analysis.,,R3,irrelevant,exclude,off-topic: not about section boundaries/seams/harmonic boundary conventions
+doi:10.1109/qomex.2016.7498944,Ambiguity-based evaluation of objective quality metrics for image compression,2016,R3,irrelevant,exclude,off-topic: not about section boundaries/seams/harmonic boundary conventions
+doi:10.2307/939247,Foreground Motivic Ambiguity: Its Clarification at Middleground Levels in Selected Late Piano Pieces of Johannes Brahms,1988,R3,irrelevant,exclude,off-topic: not about section boundaries/seams/harmonic boundary conventions
+doi:10.31274/rtd-180814-6137,Information flow metrics for the evaluation of operating systems' structure,,R3,irrelevant,exclude,off-topic: not about section boundaries/seams/harmonic boundary conventions
+doi:10.30535/mto.23.3.4,"Embracing Ambiguity in the Analysis of Form in Pop/Rock Music, 1982–1991",2017,R3,opposes,include,
+doi:10.3403/30444386,Health informatics � Datasets and data structure for clinical and biological evaluation metrics in radiotherapy,,R3,irrelevant,exclude,off-topic: not about section boundaries/seams/harmonic boundary conventions
+doi:10.3403/30444386u,Health informatics � Datasets and data structure for clinical and biological evaluation metrics in radiotherapy,,R3,irrelevant,exclude,off-topic: not about section boundaries/seams/harmonic boundary conventions
+doi:10.1201/b13126-6,A Preliminary Analysis of Software Engineering Metrics-based Criteria for the Evaluation of Learning Objects Reusability,2016,R3,irrelevant,exclude,off-topic: not about section boundaries/seams/harmonic boundary conventions
+doi:10.3389/fnhum.2011.00158,Auditory scene analysis: the sweet music of ambiguity,2011,R3,irrelevant,exclude,off-topic: not about section boundaries/seams/harmonic boundary conventions
+doi:10.1007/978-3-032-09675-3_7,"Beyond Completeness: Designing DAO Governance for Ambiguity, Dissent, and Memory",2025,R3,irrelevant,exclude,off-topic: not about section boundaries/seams/harmonic boundary conventions
+doi:10.2307/j.ctv1htpf51.7,The Interpretive Ambiguity of Metrics,2021,R3,irrelevant,exclude,off-topic: not about section boundaries/seams/harmonic boundary conventions
+doi:10.63802/resonance.v1.i1.106,音乐分析可以模棱两可吗？,2025,R3,irrelevant,exclude,off-topic: not about section boundaries/seams/harmonic boundary conventions
+doi:10.1016/j.microrel.2025.115867,Toward robust structure function-based thermal analysis: Quantitative metrics for semiconductor packaging evaluation,2025,R3,irrelevant,exclude,off-topic: not about section boundaries/seams/harmonic boundary conventions
+doi:10.4324/9781315573885-24,"Music, Ambiguity, Buddhism: A Composer’s Perspective",2016,R3,irrelevant,exclude,off-topic: not about section boundaries/seams/harmonic boundary conventions
+doi:10.7551/mitpress/10044.003.0022,Structure and Ambiguity in a Schumann Song,2015,R3,irrelevant,exclude,off-topic: not about section boundaries/seams/harmonic boundary conventions
+doi:10.4324/9781315589589-10,Phrase Structure and Metric Ambiguity: Prelude No. 12,2017,R3,irrelevant,exclude,off-topic: not about section boundaries/seams/harmonic boundary conventions
+doi:10.1515/9780691228754-005,4 The Interpretive Ambiguity of Metrics,2020,R3,irrelevant,exclude,off-topic: not about section boundaries/seams/harmonic boundary conventions
+doi:10.1525/mp.2018.35.5.607,Did You Hear the Vocalist? Differences in Processing Between Short Segments of Familiar and Unfamiliar Music,2018,R3,irrelevant,exclude,off-topic: not about section boundaries/seams/harmonic boundary conventions
+doi:10.3901/jme.2015.05.151,An Adaptive Look-ahead Control Algorithm Using Optimized Transition Velocity between Two Trajectory Segments,2015,R3,irrelevant,exclude,off-topic: not about section boundaries/seams/harmonic boundary conventions
+doi:10.4324/9781315596914-2,National Identity and Music in Transition,2016,R3,irrelevant,exclude,off-topic: not about section boundaries/seams/harmonic boundary conventions
+doi:10.1093/gmo/9781561592630.article.28271,Transition (i),2001,R3,irrelevant,exclude,off-topic: not about section boundaries/seams/harmonic boundary conventions
+doi:10.1109/icton.2015.7193475,Prospects for transparent handover between the metro and core segments of next-generation transport networks,2015,R3,irrelevant,exclude,off-topic: not about section boundaries/seams/harmonic boundary conventions
+doi:10.1093/gmo/9781561592630.article.j455000,Transition (ii),2003,R3,irrelevant,exclude,off-topic: not about section boundaries/seams/harmonic boundary conventions
+doi:10.1080/14613808.2024.2403397,Crossing borders and generations: examining the relationship between music engagement and immigration generation,2024,R3,irrelevant,exclude,off-topic: not about section boundaries/seams/harmonic boundary conventions
+doi:10.1109/usys.2018.8778863,Numerical path planning for autonomous marine vehicle smooth transition between multi-survey segments,2018,R3,irrelevant,exclude,off-topic: not about section boundaries/seams/harmonic boundary conventions
+doi:10.1093/gmo/9781561592630.article.j710700,Trio Transition,2003,R3,irrelevant,exclude,off-topic: not about section boundaries/seams/harmonic boundary conventions
+doi:10.2307/3394925,Expanding Music Education to all Segments of Society,1975,R3,irrelevant,exclude,off-topic: not about section boundaries/seams/harmonic boundary conventions
+doi:10.52413/mm.2024.34,Researching a Community in Transition,2024,R3,irrelevant,exclude,off-topic: not about section boundaries/seams/harmonic boundary conventions
+doi:10.5800/gt-2018-9-2-0357,ON THE GEOELECTRICAL DIFFERENCE BETWEEN THE KURIL‐KAMCHATKA AND BERING SEA SEGMENTS OF THE PACIFIC TRANSITION ZONE,2018,R3,irrelevant,exclude,off-topic: not about section boundaries/seams/harmonic boundary conventions
+doi:10.26686/wgtn.17013959,"The relationship between music therapy goals, health goals and education goals in a transition school for adolescents with mental health needs",,R3,irrelevant,exclude,off-topic: not about section boundaries/seams/harmonic boundary conventions
+doi:10.2139/ssrn.4028643,Substitutability between Clean and Dirty Electricity Generation Under a Clean Transition,2022,R3,irrelevant,exclude,off-topic: not about section boundaries/seams/harmonic boundary conventions
+doi:10.2139/ssrn.4028642,Substitutability between Clean and Dirty Electricity Generation Under a Clean Transition,2022,R3,irrelevant,exclude,off-topic: not about section boundaries/seams/harmonic boundary conventions
+doi:10.2307/3653443,"Orientations, Criteria, Segments: A General Theory of Segmentation for Music Analysis",2001,R3,mixed,exclude,segmentation theory; not read: paywalled or no open-access full text reachable without bot-check
+doi:10.1109/ism.2014.27,Speech/Music Classification of Short Audio Segments,2014,R3,irrelevant,exclude,off-topic: not about section boundaries/seams/harmonic boundary conventions
+doi:10.32846/2306-9716/2026.eco.2-65.17,Ecological and Toxicological Factors of Transition Between Saprobic Zones (Case Study of Specific Water Segments in the Siversky Donets River Basin),2026,R3,irrelevant,exclude,off-topic: not about section boundaries/seams/harmonic boundary conventions
+doi:10.1177/030573567421002,An Investigation into Some Factors Affecting the Carry-Over of Music                Interest and Involvement During the Transition Period between Primary and Secondary                Education,1974,R3,irrelevant,exclude,off-topic: not about section boundaries/seams/harmonic boundary conventions
+doi:10.5406/illinois/9780252039102.003.0003,Sacred Music in Transition,2017,R3,irrelevant,exclude,off-topic: not about section boundaries/seams/harmonic boundary conventions
+doi:10.12987/yale/9780300092394.003.0004,Cadences,2002,R3,irrelevant,exclude,off-topic: not about section boundaries/seams/harmonic boundary conventions
+doi:10.12987/9780300128239-005,3 Cadences,2017,R3,irrelevant,exclude,off-topic: not about section boundaries/seams/harmonic boundary conventions
+doi:10.1215/00222909-4149525,Interactions between Harmony and Form in a Corpus of Rock Music,2017,R3,mixed,exclude,harmony and form in rock corpus (de Clercq 2017 JMT); not read: paywalled or no open-access full text reachable without bot-check
+doi:10.1093/oso/9780190948351.001.0001,Form as Harmony in Rock Music,2020,R3,supports,exclude,harmony as form in rock (Nobile 2020 book); not read: paywalled or no open-access full text reachable without bot-check
+doi:10.1093/oso/9780190948351.003.0002,Verses,2020,R3,supports,exclude,chapter of Nobile 2020; duplicate of book record
+doi:10.1093/oso/9780190948351.003.0003,Choruses,2020,R3,supports,exclude,chapter of Nobile 2020; duplicate
+doi:10.1093/oso/9780190948351.003.0009,Conclusion,2020,R3,irrelevant,exclude,off-topic: not about section boundaries/seams/harmonic boundary conventions
+doi:10.2307/j.ctt14jxt45.5,BEYOND ‘HARMONY’,2015,R3,irrelevant,exclude,off-topic: not about section boundaries/seams/harmonic boundary conventions
+doi:10.2307/j.ctt14jxt45.4,HARMONY AND CADENCE IN GJERDINGEN’S “PRINNER”,2015,R3,irrelevant,exclude,off-topic: not about section boundaries/seams/harmonic boundary conventions
+doi:10.70675/a3c2ec32zf3ecz4c33za53bzd4f048168cdc,Le concept de liberté de l'interprète dans le corpus orchestral d'Antonio Vivaldi : entre rigueur et caprice : Une étude des cadences vivaldiennes au regard des pratiques d'époques,,R3,irrelevant,exclude,off-topic: not about section boundaries/seams/harmonic boundary conventions
+doi:10.1093/oso/9780190948351.003.0001,Harmonic Syntax,2020,R3,supports,exclude,chapter of Nobile 2020; duplicate
+doi:10.1093/oso/9780190948351.003.0006,Sectional Verse–Chorus,2020,R3,supports,exclude,chapter of Nobile 2020; duplicate
+doi:10.1093/oso/9780190948351.003.0008,Verse–Prechorus–Chorus,2020,R3,supports,exclude,chapter of Nobile 2020; duplicate
+doi:10.1093/oso/9780190948351.003.0007,Continuous Verse–Chorus,2020,R3,supports,exclude,chapter of Nobile 2020; duplicate
+doi:10.33015/dominican.edu/2020.hum.04,In Search of Harmony in Culture: An Analysis of American Rock Music and the African American Experience,,R3,irrelevant,exclude,off-topic: not about section boundaries/seams/harmonic boundary conventions
+doi:10.7763/ijlll.2015.v1.9,Corpus-Based Vocabulary Analysis of Rock Guitar Lessons and a Sample Dictionary,2015,R3,irrelevant,exclude,off-topic: not about section boundaries/seams/harmonic boundary conventions
+doi:10.1093/oso/9780190948351.003.0005,AABA and Strophic Forms,2020,R3,supports,exclude,chapter of Nobile 2020; duplicate
+doi:10.5406/ethnomusicology.58.1.0083,"Musical Boundary-Work: Ethnomusicology, Symbolic Boundary Studies, and Music in the Afro-Gaucho Religious Community of Southern Brazil",2014,R3,irrelevant,exclude,off-topic: not about section boundaries/seams/harmonic boundary conventions
+doi:10.2174/978160805095611201010445,Application of Symbolic Circuit Analysis for Failure Detection and Optimization of Industrial Integrated Circuits,2012,R3,irrelevant,exclude,off-topic: not about section boundaries/seams/harmonic boundary conventions
+doi:10.1093/gmo/9781561592630.article.j401800,Section,2003,R3,irrelevant,exclude,off-topic: not about section boundaries/seams/harmonic boundary conventions
+doi:10.1109/epia.2005.341271,Scene Boundary Detection by using Shot Clustering and Music Detection,2005,R3,irrelevant,exclude,off-topic: not about section boundaries/seams/harmonic boundary conventions
+doi:10.1109/acc.2005.1470481,Online detection of fatigue failure via symbolic time series analysis,,R3,irrelevant,exclude,off-topic: not about section boundaries/seams/harmonic boundary conventions
+doi:10.7763/ijeeee.2014.v4.297,Detection of Historical Period in Symbolic Music Text,2014,R3,irrelevant,exclude,off-topic: not about section boundaries/seams/harmonic boundary conventions
+doi:10.1109/mpcon69668.2026.11508511,A Neuro-Symbolic Kolmogorov–Arnold Network Model for Dyslexia Detection from EEG Signals,2026,R3,irrelevant,exclude,off-topic: not about section boundaries/seams/harmonic boundary conventions
+doi:10.1093/gmo/9781561592630.article.j373200,Reed section,2003,R3,irrelevant,exclude,off-topic: not about section boundaries/seams/harmonic boundary conventions
+doi:10.1093/gmo/9781561592630.article.j377900,Rhythm section,2003,R3,irrelevant,exclude,off-topic: not about section boundaries/seams/harmonic boundary conventions
+doi:10.1109/iros58592.2024.10801853,Recover: A Neuro-Symbolic Framework for Failure Detection and Recovery,2024,R3,irrelevant,exclude,off-topic: not about section boundaries/seams/harmonic boundary conventions
+doi:10.1109/mmsp.2007.4412898,Music Boundary Detection Using Similarity in a Music Selection,2007,R3,mixed,exclude,boundary detection by similarity; audio MIR
+doi:10.3389/fpsyg.2017.01337,Evaluating Hierarchical Structure in Music Annotations,2017,R3,opposes,include,
+doi:10.3828/liverpool/9781802078312.001.0001,Musical Wordsworth,2023,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.3828/liverpool/9781802078312.003.0001,Introduction,2023,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.1080/07494469300640391,"The influence of implicit harmony, rhythm and musical training on the abstraction of “tension-relaxation schemas” in tonal musical phrases",1993,R4,opposes,exclude,implicit harmony and rhythm both shape tension-relaxation (Bigand 1993); not read: paywalled or no open-access full text reachable without bot-check
+doi:10.7551/mitpress/4360.003.0031,MUSACT: A Connectionist Model of Musical Harmony,1993,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.14325/mississippi/9781496830876.001.0001,Harmony and Normalization,2020,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.3828/liverpool/9781802078312.003.0003,Breath and Harmony,2023,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.3828/liverpool/9781802078312.002.0003,Dedication,2023,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.3828/liverpool/9781802078312.002.0006,Abbreviations,2023,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.2307/916983,The Nature of Harmony: The Minor Harmony (Continued),1928,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.3138/9781487577889-015,12. Tension and Harmony,1967,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.3828/liverpool/9781802078312.002.0002,Copyright Page,2023,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.1002/9781119388548.ch8,Harmony,2017,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.1093/mq/xxxiii.4.481,THE LOUDNESS OF PURE TONES,1947,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.9734/bpi/cpms/v5/15862d,Heart Sounds Classification Using Loudness Features and Gaussian Mixture Model,2022,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.3828/liverpool/9781802078312.003.0002,Lyricism and Musicality,2023,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.31234/osf.io/xck3w,TenseMusic: An automatic prediction model for musical tension,2022,R4,opposes,include,
+doi:10.14325/mississippi/9781496830876.003.0001,US-Cuban Musical Relations before and after the Revolution,2020,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.2307/j.ctv33b9wfv.5,Introduction:,2023,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.1162/leon_a_02606,Musical Color Harmony: Application of the Principles of Musical Harmony to Produce Color Hue Sets,2025,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.4159/harvard.9780674188310.c2,Musical Characters,1961,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.48550/arxiv.1910.02049,Midi Miner -- A Python library for tonal tension and track classification,2019,R4,supports,exclude,tonal tension computable from MIDI (tool)
+doi:10.1109/ijcnn64981.2025.11228274,Mamba-Diffusion Model with Learnable Wavelet for Controllable Symbolic Music Generation,2025,R4,mixed,exclude,controllable symbolic generation; not read: paywalled or no open-access full text reachable without bot-check
+doi:10.1504/ijict.2026.10082620,Transformer architectures enhanced by attribute conditioning for controllable music generation under specified emotional and cultural stylistic constraints,2026,R4,mixed,exclude,attribute-conditioned generation; not read: paywalled or no open-access full text reachable without bot-check
+doi:10.18653/v1/2022.gem-1.20,Towards Attribute-Entangled Controllable Text Generation: A Pilot Study of Blessing Generation,2022,R4,opposes,exclude,attribute entanglement in controllable text (indirect); weaker than included
+doi:10.3169/mta.14.110,[Paper] TPSMG: Text-Controllable Polyphonic Symbolic Music Generation,2026,R4,mixed,exclude,text-controllable polyphonic generation; not read: paywalled or no open-access full text reachable without bot-check
+doi:10.1109/tmm.2025.3590912,XMusic: Towards a Generalized and Controllable Symbolic Music Generation Framework,2025,R4,mixed,exclude,XMusic controllable framework; not read: paywalled or no open-access full text reachable without bot-check
+doi:10.3390/info17060568,Controllable Symbolic Music Generation via Stage-Aware Style Routing and Differentiable Melody Regularization,2026,R4,mixed,exclude,style routing; not read: paywalled or no open-access full text reachable without bot-check
+doi:10.23919/eusipco63237.2025.11226365,On the Joint Minimization of Regularization Loss Functions in Deep Variational Bayesian Methods for Attribute-Controlled Symbolic Music Generation,2025,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.1145/3727648.3727721,Rank Attribute Strength for Controllable Text Generation,2025,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.20944/preprints202604.0984.v1,"&lt;p style=""-qt-block-indent: 0; text-indent: 0px; margin: 0px;""&gt;Controllable Symbolic Music Generation via Stage-Aware Style Routing and Differentiable Melody Regularization",2026,R4,mixed,exclude,controllable symbolic music preprint; not read
+doi:10.18653/v1/2024.findings-emnlp.734,TARA: Token-level Attribute Relation Adaptation for Multi-Attribute Controllable Text Generation,2024,R4,mixed,exclude,multi-attribute text control (indirect)
+doi:10.1109/access.2026.3750386,Causal Local Modeling for Bar-Level Rhythmic-Density Control in Symbolic Music Generation,2026,R4,mixed,exclude,bar-level rhythmic density control; not read: paywalled or no open-access full text reachable without bot-check
+doi:10.7764/tesisuc/ing/60993,Exploring symbolic music generation techniques using conditional generative adversarial networks,,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.1145/3746278.3759392,SyMuRBench: Benchmark for Symbolic Music Representations,2025,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.1109/icme59968.2025.11208972,Pop-Diffuseq: Controllable Symbolic Music Multi-Instrument Infilling and Accompaniment Generation with Long-Axis Attention,2025,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.1145/3746027.3755871,SyMuPe: Affective and Controllable Symbolic Music Performance,2025,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.18653/v1/2022.findings-aacl.40,BeamR: Beam Reweighing with Attribute Discriminators for Controllable Text Generation,2022,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.20944/preprints202507.0851.v1,ERLD-HC：Entropy-Regularized Latent Diffusion for Harmony-Constrained Symbolic Music Generation,2025,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.18653/v1/2023.emnlp-main.817,Semantic Space Grounded Weighted Decoding for Multi-Attribute Controllable Dialogue Generation,2023,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.1109/itnec.2019.8729266,An Emotional Symbolic Music Generation System based on LSTM Networks,2019,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.1109/tvcg.2026.3730373/mm2,Controllable Music-to-Dance Generation with Hierarchical Motion Representation Learning_supp1-3730373.pdf,,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.1093/gmo/9781561592630.article.49503,Variable tension chordophone,2001,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.36227/techrxiv.21231116.v1,Difficulty Controlled Piano Music Generation using GAN Approach,2022,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.36227/techrxiv.21231116,Difficulty Controlled Piano Music Generation using GAN Approach,2022,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.1109/tencon.2016.7848007,MorpheuS: automatic music generation with recurrent pattern constraints and tension profiles,2016,R4,supports,exclude,MorpheuS tension profiles with repeated patterns; not read: paywalled or no open-access full text reachable without bot-check
+doi:10.1186/s13636-022-00267-2,A latent rhythm complexity model for attribute-controlled drum pattern generation,2023,R4,mixed,exclude,rhythm complexity control for drums; not read
+doi:10.1007/s40747-025-02210-2,A chord-controlled transformer for controllable and coherent music generation,2026,R4,mixed,exclude,chord-controlled transformer; not read: paywalled or no open-access full text reachable without bot-check
+doi:10.22215/etd/1965-13094,A study of a controlled tension helicopter hauldown system,,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.4135/9781452283012.n387,Tension,2014,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.7551/mitpress/6575.003.0017,Creating Tension,2006,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.1093/jmt/37.1.40,Perception of Tension in Music: Musicians versus Nonmusicians,2000,R4,mixed,exclude,tension perception musicians vs nonmusicians; not read: paywalled or no open-access full text reachable without bot-check
+doi:10.1021/acsanm.0c01304.s001,Surface Tension Nanogates for Controlled Ion Transport,,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.1002/itl2.70025,Fog‐Platform‐Enabled Controlled Music Generation via Transformer Networks With Integrated Style Analysis,2025,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.18061/fdmc.2021.0037,Post-tonal harmonic tension and theoretical hybridity,2021,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.2307/40286174,Calculating Tonal Tension,1996,R4,supports,exclude,Lerdahl tonal tension calculation; not read: paywalled or no open-access full text reachable without bot-check
+doi:10.3403/00235105u,Specification for cable ties for installation under controlled tension on aircraft electric cable harnesses,,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.3403/00235105,Specification for cable ties for installation under controlled tension on aircraft electric cable harnesses,,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.54499/2022.09594.bd,,2022,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.31995/book.ab127-ju20.chapter6,Impact of Music and Yoga in Tension on Mental Issues,2020,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.21061/jrmp.v0i0.728,The Effect of Performance Experience on Vocal Music Major's Perception of Musical Tension,2012,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.1017/s0265051720000352,"Teacher perceptions of A-level music: tension, dilemmas and decline",2021,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.48550/arxiv.2010.06230,A variational autoencoder for music generation controlled by tonal tension,2020,R4,mixed,include,
+doi:10.15368/theses.2020.35,Dynamic Procedural Music Generation from NPC Attributes,,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.4324/9781003085270-6,Disentanglement,2024,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.4324/9781003353461-16,Writing History as Disentanglement,2022,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.1021/acs.macromol.4c01788.s001,Competition between Disentanglement Effect and Interfacial Effect Determines the Chain Relaxation Dynamics of Entangled Ultrathin Polystyrene Films,,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.1364/opticaopen.29487890.v2,Separating the Wave and Particle Attributes of Two Entangled Photons,2025,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.1145/3402942.3409785,Dynamic Procedural Music Generation from NPC Attributes,2020,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.1364/opticaopen.29487890.v1,Separating the Wave and Particle Attributes of Two Entangled Photons,2025,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.2139/ssrn.3331197,Inequality within a System of Entangled Political Economy: Reflections on Mikayla Novak’S Disentanglement of Fact and Value,2019,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.1364/opticaopen.29487890,Separating the Wave and Particle Attributes of Two Entangled Photons,2025,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.1021/ma0490855,Nonlinear Flow Behavior of Entangled Polymer Solutions:  Yieldlike Entanglement−Disentanglement Transition,2004,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.1038/srep44475,Avoiding disentanglement of multipartite entangled optical beams with a correlated noisy channel,2017,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.2139/ssrn.5345267,Separating the Wave and Particle Attributes of Two Entangled Photons,2025,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.5325/aboriginal.2.2.0157,“The First Real Indians That I Have Seen”: Franz Boas and the Disentanglement of the Entangled,2018,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.18653/v1/2021.emnlp-main.400,Zero-Shot Dialogue Disentanglement by Self-Supervised Entangled Response Selection,2021,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.1007/s00340-021-07707-5,Entangled nonlinear coherent-squeezed states: inhibition of depolarization and disentanglement,2022,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.18653/v1/2026.semeval-1.274,CUNI at SemEval-2026 Task 4: Multi-Head Narrative Aspect Disentanglement via Entangled Synthetic Dataset,2026,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.36227/techrxiv.177136406.65079018/v1,Training-Free Concept Disentanglement in Text-to-Image  Generation via Detection-Guided Attention Control,2026,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.70675/342331f7z1f85z4765z8683zccc9846dbcfd,Advancements in generative models : enhancing interpretability and control of complex data through disentanglement and conditional generation,,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.21428/92fbeb44.45ad0094,Entangled instruments: exploring  participatory digital music making environments,,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.1163/9789004250765_004,"From Imperial Entanglements to National Disentanglement: The “Greek Question” in Moldavia and Wallachia, 1611–1863",2013,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.54499/2023.01403.bd,,2024,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.1007/978-3-642-21478-3_11,"About Musical Time – Effect of Age, Enjoyment, and Practical Musical Experience on Retrospective Estimate of Elapsed Duration during Music Listening",2011,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.1163/22134468-20181135,Duration Perception Versus Perception Duration: A Proposed Model for the Consciously Experienced Moment,2019,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.31234/osf.io/pz724_v1,Musical training attenuates self-reference effects on duration perception,2025,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.3758/bf03205482,"Perception of musical tension in short chord sequences: The influence of harmonic function, sensory dissonance, horizontal motion, and musical training",1996,R4,mixed,exclude,"harmonic function, dissonance and tension (Bigand 1996); not read: paywalled or no open-access full text reachable without bot-check"
+doi:10.1525/mp.2012.29.4.387,"A Parametric, Temporal Model of Musical Tension",2012,R4,opposes,exclude,parametric temporal multi-feature tension model (Farbood 2012); not read: paywalled or no open-access full text reachable without bot-check
+doi:10.2307/40285320,Pitch and Duration as Determinants of Musical Space,1985,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.3758/bf03212061,Perception of musical tension for nontonal orchestral timbres and its relation to psychoacoustic roughness,2000,R4,opposes,exclude,timbre/roughness drives tension for nontonal timbres; not read: paywalled or no open-access full text reachable without bot-check
+doi:10.31234/osf.io/3bcfy,Lost in time: relocating the perception of duration  outside the brain.,2021,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.2307/40285356,Errata: Pitch and Duration as Determinants of Musical Space,1986,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.1525/mp.2011.28.3.219,Musical Tension and the Interaction of Dynamic Auditory Parameters,2011,R4,opposes,exclude,tension from interacting dynamic parameters (Granot & Eitan 2011); not read: paywalled or no open-access full text reachable without bot-check
+doi:10.3758/bf03206040,Judgments of the duration of visually marked empty time intervals: Linking perceived duration and sensitivity,1998,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.70675/6eb34d37z395fz496az8b89z36962eefb60f,"How to best assess duration perception in the lab and the wild? : an exploratory journey into measuring time perception in train travels, and challenging the automaticity of duration deviance with neuroimaging",,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.3389/fnins.2019.00987,Perception of Musical Tension in Cochlear Implant Listeners,2019,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.1068/p110097,Duration Differences: Attentional Demand or Time Error?,1982,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.1525/9780520967465-020,14. Time and Duration,2019,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.1007/978-3-030-22048-8_4,The Perception of Duration and the Judgment of the Passage of Time,2019,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.3758/bf03210704,"Duration, time constant, and decay of the linear motion aftereffect as a function of inspection duration",1989,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.1525/mp.2020.37.4.298,"Perceived Tension, Movement, and Pleasantness in Harmonic Musical Intervals and Noises",2020,R4,mixed,exclude,tension in intervals and noises; not read: paywalled or no open-access full text reachable without bot-check
+doi:10.1515/9781474470629-005,Chapter Three. Music's Arousal of Emotion,2002,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.1093/acprof:oso/9780199682713.003.0002,Music and the Arousal of Emotion,2014,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.7717/peerjcs.785/table-1,Table 1: Correlation between lyric features and perceived arousal in music.,,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.21203/rs.3.rs-9027741/v1,AImoclips: Benchmarking Emotion Conveyance in Text-to-Music Generation Using a Dimensional Valence-Arousal Framework,2026,R4,mixed,exclude,emotion conveyance benchmark text-to-music; not read
+doi:10.1201/b10731-6,Music Features,2011,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.1038/s41598-026-76372-5,Automatic music emotion tag generation for short-video platforms: a self-supervised audio-lyric fusion network with valence-arousal regularization,2026,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.1007/978-3-319-70609-2_9,Music Emotion Maps in the Arousal-Valence Space,2017,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.1049/icp.2025.4209,Arousal classification of music emotion based on multi-segment dynamic rhythmic EEG features,2025,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.1093/acprof:oso/9780199654888.003.0012,Three theories of emotion—three routes for musical arousal,2013,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.1093/acprof:oso/9780199654888.003.0010,How music creates emotion,2013,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.1109/icmew63481.2024.10645420,MemoMusic 4.0: Personalized Emotion Music Generation Conditioned by Valence and Arousal as Virtual Tokens,2024,R4,mixed,exclude,valence-arousal conditioned generation; not read: paywalled or no open-access full text reachable without bot-check
+doi:10.5220/0006466900640068,Cochlea-based Features for Music Emotion Classification,2017,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.1093/acprof:oso/9780199654888.003.0016,Rhythmic entrainment as a mechanism for emotion induction by music,2013,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.1111/1540_6245.jaac52.1.0013,The Expression and Arousal of Emotion in Music,1994,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.1177/1029864912459046,"Music-enhanced recall: An effect of mood congruence, emotion arousal or emotion function?",2012,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.32920/25413184.v1,Predicting Emotion from Music Audio Features Using Neural Networks,2024,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.32920/25413184,Predicting Emotion from Music Audio Features Using Neural Networks,2024,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.1007/978-3-319-70609-2_10,Comparative Analysis of Musical Performances by Using Emotion Tracking on the Arousal-Valence Plane,2017,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.1093/bjaesthetics/30.1.57,THE AROUSAL AND EXPRESSION OF EMOTION BY MUSIC,1990,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.2307/431581,The Expression and Arousal of Emotion in Music,1994,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.1109/ijcnn64981.2025.11228294,PG-CE: A Progressive Generation Dataset with Constraint Enhancement for Controllable Text Generation,2025,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.1016/j.future.2018.06.037,Constraint verification failure recovery in web service composition,2018,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.26434/chemrxiv.15006239/v1,CensorADMET: Controllable Constraint-Satisficing Regression for Censored ADMET Data,2026,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.1109/gaiis69281.2026.11519175,TCG-CTG: A Thinking-based Constraint Guidance Dataset for Controllable Text Generation,2026,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.1109/ats.2008.32,A Test Generation Method for State-Observable FSMs to Increase Defect Coverage under the Test Length Constraint,2008,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.1109/tip.2026.3654412/mm1,LaCon: Late-Constraint Controllable Visual Generation_supp1-3654412.pdf,,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.1117/12.2187146.4519370471001,,,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.17760/d20412319,Towards controllable neural generation of arguments,,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.14711/thesis-hdl174760,High-Fidelity and Controllable 3D Generation Framework,,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.1117/12.2685819,Optimizing terahertz generation via axial-length controllable filaments with spatial light modulator,2023,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.1145/3833541.3833789,Controllable Layout Generation for Age-Friendly Barrier-Free Residential Spaces Based on Diffusion Models with Accessibility Constraint Encoding,2026,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.1007/0-306-48171-5_5,Constraint Generation,,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.14711/thesis-991013401042803412,"Text-to-video generation : from foundational models to higher-resolution, controllable and multimodal generation",,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.32657/10356/224325,Neural scene synthesis for controllable and infinite generation,,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.1021/acs.biomac.4c00125.s001,Polydopamine-Coated Silk Fiber with Controllable Length for Enhanced Hemostatic Application,,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.1021/acs.biomac.4c00125.s002,Polydopamine-Coated Silk Fiber with Controllable Length for Enhanced Hemostatic Application,,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.1021/acsapm.2c01484.s001,Protein-Resistant Amphiphilic Copolymers Containing Fluorosiloxane Side Chains with Controllable Length,,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.32657/10356/182528,Controllable neural text generation in persona-based dialogue systems,,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.1117/12.2249452.5398643906001,,,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.1109/asru65441.2025.11434644,DiffRhythm+: Controllable and Flexible Full-Length Song Generation with Preference Optimization,2025,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.21236/ada465589,Authentic Attributes with Fine-Grained Anonymity Protection,2000,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.67546/mu.th.6438233,Context-aware text classification for fine-grained entity attributes in privacy notice,,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.2139/ssrn.5418377,"Fine-Grained, Document-Level Sentiment Mining on Big Data using a state-of-the-art Representation-based Transformer: ModernBERT",2025,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.2139/ssrn.4781948,Loopnet for Fine-Grained Fashion Attributes Editing,2024,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.1109/tip.2023.3278474/mm1,Fine-Grained Video Retrieval with Scene Sketches_supp1-3278474.mp4,,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.21203/rs.3.rs-7595618/v1,"Fine-Grained Sentiment Mining, at Document Level on Big Data, using a state-of-the-art Representation-based Transformer: ModernBERT",2025,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.1109/icaace69793.2026.11509096,Fine-grained Segmentation Method for Steel Surface Defects Based on Dual-Branch Transformer,2026,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.7717/peerj-cs.1905/fig-5,Figure 5: Fine-grained control generation process.,,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.2139/ssrn.4529274,Fine-Grained Sentiment Analysis of College Email Texts Based on Transformer,2023,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.1007/978-1-4842-8038-6_13,Row-Level Permissioning and Fine-Grained Access Control,2022,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.1007/978-3-319-50077-5_6,Fine-Grained Comparisons with Attributes,2017,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.5220/0011611100003417,Salient Mask-Guided Vision Transformer for Fine-Grained Classification,2023,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.55776/v579,,2017,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.21203/rs.3.rs-9996272/v1,Cross-Attention Hybrid Transformer for Fine-Grained Visual Recognition: A Unified Encoder–Decoder Framework,2026,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.1109/icassp43922.2022.9747747,Fine-Grained Style Control In Transformer-Based Text-To-Speech Synthesis,2022,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.1007/978-1-4302-0019-2_23,Fine Grained Access Control,,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.5220/0007257803110318,Supervised Spatial Transformer Networks for Attention Learning in Fine-grained Action Recognition,2019,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.1109/ict.2019.8798859,An access control scheme with fine-grained time constrained attributes based on smart contract and trapdoor,2019,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.1109/eespe68405.2026.11648903,Steerable Rhythmic Complexity in Autoregressive Music Generation: A Bar-Level Conditional Transformer Approach,2026,R4,mixed,exclude,bar-level rhythmic complexity control; not read: paywalled or no open-access full text reachable without bot-check
+doi:10.1109/edcc.2016.24,A System-Level Architecture for Fine-Grained Privacy Control in Location-Based Services,2016,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.1093/acprof:oso/9780195178296.003.0004,Tonal Tension and Attraction,2005,R4,supports,exclude,tonal tension theory chapter; not read: paywalled or no open-access full text reachable without bot-check
+doi:10.1520/f1050-87r05,Test Method for Determining Winding Torque and Tension of Typewriter Ribbons,,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.12783/dtcse/cmsam2016/3612,A Musical Expression Model Using Tonal Tension,2016,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.1520/f1050_f1050m-87r10e01,Test Method for Determining Winding Torque and Tension of Typewriter Ribbons,,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.1520/f1050-87r00e01,Test Method for Determining Winding Torque and Tension of Typewriter Ribbons,,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.1520/f1050-87r95,Test Method for Determining Winding Torque and Tension of Typewriter Ribbons,,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.1520/f1050_f1050m,Test Method for Determining Winding Torque and Tension of Typewriter Ribbons,,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.1520/f1050,Test Method for Determining Winding Torque and Tension of Typewriter Ribbons,1900,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.3389/conf.neuro.09.2009.02.026,Estimating tonal tension from audio content,2009,R4,supports,exclude,tonal tension from audio; abstract
+doi:10.1525/mp.2007.24.4.329,Modeling Tonal Tension,2007,R4,supports,exclude,modeling tonal tension (Lerdahl & Krumhansl 2007); not read: paywalled or no open-access full text reachable without bot-check
+doi:10.14359/520,Truss Model for Tension Bars in Reinforced Concrete Beams: Tension-Tension-Compression Regions,1996,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.18061/emr.v15i1-2.6994,Measuring Harmonic Tension in Post-Tonal Repertoire,2020,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.3390/e22111291,A Computational Model of Tonal Tension Profile of Chord Progressions in the Tonal Interval Space,2020,R4,supports,exclude,tonal tension profile model (Entropy 2020); MDPI returned access denied
+doi:10.1109/intmag.1999.837560,Influence of tension on magnetic properties of surface-crystallized Fe-based amorphous ribbons,1999,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.1016/0016-0032(57)90330-7,Testing tension of tapes and ribbons,1957,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.12783/dtetr/amsm2017/14868,Analysis of Musical Expression Using Tonal Tension and Attraction Models,2017,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.1093/oso/9780198167341.003.0005,Perception of Tonal Pitch Space and Tonal Tension,2000,R4,supports,exclude,tonal pitch space and tension chapter; not read: paywalled or no open-access full text reachable without bot-check
+doi:10.4271/uscar11,Torque-Tension Testing and Evaluation of Fastener Finishes,,R4,irrelevant,exclude,off-topic: not about tension/energy/attribute control or duration
+doi:10.1109/taslp.2023.3270726,MuseMorphose: Full-Song and Fine-Grained Piano Music Style Transfer With One Transformer VAE,2023,R4,mixed,include,

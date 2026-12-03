@@ -61,3 +61,13 @@ MVP = US1 (node without edges is not mergeable, so US2 follows immediately). Reo
 - [X] T015 Align the Claim with "predictable and visible", drop all "pending" markers, keep <= 275 words per FR-006 / FR-009 (partial)
 - [X] T016 Adopt the reviewer's `revised_claim` in `docs/lab/paper/lit/C12.json`, fix the stale "two works only" in `gaps` (add: no study tests reservation or no-resend for LLM billing; R3 LLM-agent evidence from two groups), log both in `wording_log` per plan D1 (missing)
 - [X] T017 Update `specs/rp-129-c12-argument/trace.md` for the revised node per plan: trace (partial)
+
+## Phase 7: Convergence
+
+- [X] T018 Adopt the red team's proposed claim wording as `revised_claim` in `docs/lab/paper/lit/C12.json` ("bound LLM spend by construction", "mechanically detectable incompleteness", cost in completion and throughput, no net predictability gain measured) with a `wording_log` entry citing RP-149 per FR-006 / redteam-C12 claim_verdict "narrow" (contradicts)
+- [X] T019 Rewrite the node Claim to the narrowed wording (spend bounded by construction; mechanically detectable incompleteness visible; normal-but-incomplete runs not revealed; no net gain measured) in `docs/lab/paper/argument-nodes/C12.md` per FR-001 / FR-006 (contradicts)
+- [X] T020 Replace the node's strongest counterargument with the red team's (spend predictability bought with completion predictability: 95-100% truncation at 2k-8k, multi-call throttling, incidents every ~2 days, normal-ending incompleteness; no net gain measured) and give the honest answer (conceded; spend bounded by construction, completion cost unmeasured); mark merged-only facts "(pending re-review)" per FR-004 / FR-009 / redteam-C12 strongest_counterargument (contradicts)
+- [X] T021 Align Warrant and Qualifiers with the narrowed reasons (R1 truncation cost; R2 serving not spend; R3 true by construction; R4 mechanical terminations only) per FR-002 / FR-003 (partial)
+- [X] T022 Update the C12.json `counterargument` field to the red team's strongest counterargument with the answer, logged in `wording_log` per FR-004 (partial)
+- [X] T023 Keep the node <= 275 words (target 250) and set Check to "red team RP-149 answered; pending re-review" per FR-006 (partial)
+- [X] T024 Append a red-team RP-149 section to `specs/rp-129-c12-argument/trace.md` (claim change, counterargument, word count) per plan: trace (missing)

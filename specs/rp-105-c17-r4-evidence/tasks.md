@@ -73,3 +73,16 @@ MVP = US1 (verified merge). Then US2 note, then polish. Stop and report on any i
 - The stale reason note ("Only 2 support links") is superseded by an appended Revision 3 sentence.
 - Ledger baseline for RP-105 (2/1) is stale against the matrix (3/2); the lead fixes it.
 - Reviewer checklist `checklists/evidence.md` left open. No ledger, git or argument-map writes.
+
+## Phase 7: Convergence
+
+- [X] T016 Set MusIAC (doi:10.1007/978-3-031-03789-4_22) `directness` to `direct` (consistent with C01-R4) with verdict partial, not counted (design plus one example; tension adherence never measured; "separate from density" is design), and narrow its entailment, per lead decision 1 and review-round3-C17.json (contradicts)
+- [X] T017 Set Guo et al. 2020 (arxiv:2010.06230) `directness` to `direct` with `lead_fix` "directness per C17 rule (round-3 review)" per lead decision 1 (contradicts)
+- [X] T018 Rewrite the C17-R4 `argument_note` so MusIAC is "exposes tension as a separate per-bar token (design), shown in one example", not counted and not evidence that tension can steer a generator, per FR-005 and review-round3-C17.json argument_notes (partial)
+- [X] T019 Append a round-3 sentence to the C17-R4 reason `note` (counted 3 / direct 3 under the C17 rule; MusIAC partial) and record status in this file per FR-006 and FR-009 (partial)
+
+## Status round 3 (2026-12-03)
+
+- Review fixes applied. C17-R4 counted 3 / direct 3 under the C17 rule (MorpheuS, Guo 2020, Ebrahimzadeh); MusIAC
+  direct, partial, not counted. Two of three counted links from the Herremans group. Ledger baseline for RP-105 and
+  its title (superseded R4 text) stale (lead). Red-team answers pending.

@@ -64,3 +64,11 @@ Source: lit/review-round3-C01.json (independent re-review, round 3) and the lead
 - [X] T026 Record the red team's reproducibility wording ("is one route"; report X1 across several seeds) as the proposed C20 wording in the displaced block per redteam R3 proposed_wording (missing)
 - [X] T027 Add `redteam_response` to the new C01-R3 and to the displaced block mapping each R3 finding to answer a/b/c/d per lead rule 1 (missing)
 - [X] T028 Log identity lookups as search-log lines tagged "RP-040 redteam", add screening rows, validate C01.json and recount the new R3 links/direct per FR-007 (missing)
+
+## Phase 9: Convergence
+
+- [X] T029 Reword C01-R3 to review option (a): verification against explicit targets at inference time; re-point MusicConstraintBench to Table 3 (best-of-8 verifier rerank 0.160 -> 0.393; Single 0.225 -> 0.685) and PICARD to execution accuracy 74.4 -> 79.3% (exact match 71.5 -> 75.5%, Table 1) per lead decision 1 and review-round4 reasons C01-R3 (contradicts)
+- [X] T030 Mark the twelve-tone harness and the MusicConstraintBench training figure (0.797) partial for R3 (mechanism not isolated; training effect), keep 0.797 as contrary only, and move the harness's comparative use to R1 per lead decisions 1 and 3 (contradicts)
+- [X] T031 Rewrite C01-R3 argument_note and redteam_response: concede plan independence (the same verification is available to a direct generator whose brief is explicit), drop "tested only in X2" (X2 has no LLM and ties at ceiling) per review-round4 argument_notes C01-R3 (partial)
+- [X] T032 Run and log a contrary/no-direct search of at least 6 queries for the new R3 (OpenAlex if budget allows, else Crossref/DataCite, never keyless), screen results, and write the C01-R3 `no_direct_search` string per review-round4 no_direct_search_review and FR-002 (missing)
+- [X] T033 Fix Bouthillier's preferred citation (MLSys 2021, no Crossref DOI) in the displaced block and record that the new R3 had no blind red team of its own per review-round4 contrary_reviews and redteam_response_review (partial)

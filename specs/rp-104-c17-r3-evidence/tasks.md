@@ -85,3 +85,25 @@ MVP = US1 (verified merges). Then US2 note, US3 alignment, polish. Stop and repo
   lead fixes it.
 - OpenAlex daily budget ran out after the identity lookups; published-version checks used DataCite.
 - Reviewer checklist `checklists/evidence.md` left open. No ledger, git or argument-map writes.
+
+## Phase 8: Convergence
+
+- [X] T020 Set `directness` to `direct` for Chang et al. (arxiv:2108.05064) and Dai et al. 2020 (arxiv:2010.07518) in C17-R3 with `lead_fix` "directness per C17 rule (round-3 review)" so Dai 2020 matches C17-R2, per lead decision 1 and FR-007 (contradicts)
+- [X] T021 Correct Tan et al. 2022 (arxiv:2210.02829): fluency MOS 3.46 vs 2.96 and 2.60 (real 3.77), liking (Overall) 3.42 vs 2.97 and 2.64 (real 3.66); add AA'B/ABB' test construction, no significance test, 3 of 15 sets per rater, ground-truth labels; set venue/version to ISMIR 2022 with `published_doi` 10.5281/zenodo.7316792 and drop "published venue not verified", per review-round3-C17.json (partial)
+- [X] T022 Correct Temperley 2011 context: figures are the author's own judgements (para 3.4), sectional cadence at the end of the verse-chorus unit's vocal line (usually but not always the chorus); add 1960s weighting, per review-round3-C17.json (partial)
+- [X] T023 Record on Dai et al. 2021 that the work_key doi:10.5281/zenodo.5574609 is kept for de-duplication while the bibliography cites doi:10.5281/zenodo.5625667 (ISMIR proceedings community); add aggregate-rate, melodic (tonal) convention and major-mode limits, per lead decision 2 (partial)
+- [X] T024 Mark Nobile 2022 as weak, analytical support (synthesised from prior scholarship, no own count), per review-round3-C17.json (partial)
+- [X] T025 Mark Dahale et al. 2022 partial, not counted; rewrite the finding (novelty-located improvisation bars infilled from both sides; no section-seam test) and record the ISMIR 2022 version doi:10.5281/zenodo.7316646, per review-round3-C17.json (partial)
+- [X] T026 Correct de Clercq 2017 contrary: 77% is Smith's (2014) median boundary F-measure (3-s window, 492 recordings, mixed genre), 67% label agreement de Clercq vs Temperley; bearing as a limit, not a refutation, per review-round3-C17.json (partial)
+- [X] T027 Change C17-R3 `revised_text` to "checkable tonal and harmonic conventions" with a wording_log entry, and rewrite the `argument_note` (Tan fluency numbers, no test; Temperley chorus ends vs Nobile chorus arrivals; Dai 2021 melodic tonic; drop pending markers), per review-round3-C17.json claim_wording and argument_notes (contradicts)
+- [X] T028 Record the round-3 status (counted 7 / direct 5 under the C17 rule; Dahale partial) in this file (missing)
+
+## Status round 3 (2026-12-03)
+
+- Review fixes applied. C17-R3 counted 7 / direct 5 under the C17 rule (Chang, Dai 2020, Pati, Tan, Dai 2021 direct;
+  Temperley, Nobile indirect, Nobile weak/analytical); Dahale partial, not counted; de Clercq contrary corrected.
+  Dai 2021 and Dai 2020 share lab and data. Ledger baseline for RP-104 stale (lead). Red-team answers pending.
+
+## Phase 9: Convergence
+
+- [X] T029 Append a round-3 sentence to the C17-R3 reason `note` (review outcome, Chang and Dai 2020 direct per C17 rule, Dahale partial) per FR-010 and trace (partial)

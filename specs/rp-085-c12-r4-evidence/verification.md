@@ -48,3 +48,24 @@ is accepted. Fixes in `lit/C12.json` (backup `sk-c12/backup-r3/`):
 Counts after review: **counted 7 (5 direct)**.
 
 **Status: round-3 fixes applied.**
+
+## Red team RP-149 (2026-12-03)
+
+Input: `docs/lab/paper/lit/redteam-C12.json`, C12-R4 verdict **concede**.
+
+| Work | Role | Identity | sha256 | Locator read |
+|---|---|---|---|---|
+| arxiv:2608.23623 ECT | contrary (direct) | OpenAlex W7204230136 | match | Abstract; results 252/288 vs 0/288; 40/66 vs 0/66 |
+| doi:10.18653/v1/2024.trustnlp-1.13 Groot and Valdenegro-Toro | contrary (indirect) | Crossref + OpenAlex W4401042415 | match | Sec 4.1.1-4.1.2; NCE definition |
+| arxiv:2502.11028 Chhikara | contrary (indirect) | OpenAlex W4407690020 | match | Sec 5: GPT-4o 35%, ECE 0.45 on SimpleQA |
+
+Correction found in verification: the red team's Groot locator ("NCE positive for all models") is the sentiment result,
+and a positive NCE means underconfidence (paper's own definition); the overconfidence evidence is the math word problems
+task (all models except GPT-4, Fig. 5). Recorded as `lead_fix`; the work stays contrary (self-report miscalibrated).
+
+Findings answered (full text in `redteam_response` on C12-R4): conceded; proposed wording adopted; False Success contrary
+bearing made explicit; contrary list 2 -> 5 against 9 links; Zilberstein and Dean and Boddy directness notes; base rate
+accepted; must_answer: no check compares a normally ended reply with the requested sections or length
+(`llm_song_plan.cpp` marks only max_tokens/pause/context stops incomplete; structural checks plus person approval), added to `gaps`.
+
+Counts: counted links unchanged until re-review. Note revision 6, 4 sentences.
