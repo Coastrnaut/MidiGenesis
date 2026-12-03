@@ -99,7 +99,7 @@ target_compile_features(mg_core PUBLIC cxx_std_20)
 target_compile_definitions(mg_core PUBLIC MIDIGENESIS_VERSION="${PROJECT_VERSION}")
 mg_apply_flags(mg_core)
 
-add_executable(midigenesis cli/main.cpp cli/mgl_cli.cpp)
+add_executable(midigenesis cli/main.cpp cli/mgl_cli.cpp cli/judge_cli.cpp)
 target_link_libraries(midigenesis PRIVATE mg_core)
 mg_apply_flags(midigenesis)
 

@@ -73,6 +73,7 @@ std::string entryPointName(ProviderEntryPoint e) {
         case ProviderEntryPoint::ModelsConnectionTest: return "models_connection_test";
         case ProviderEntryPoint::SmokeTool: return "smoke_tool";
         case ProviderEntryPoint::HybridRunTool: return "hybrid_run_tool";
+        case ProviderEntryPoint::PairwiseJudge: return "pairwise_judge";
         case ProviderEntryPoint::Test: return "test";
     }
     return "unknown";
