@@ -1,0 +1,2382 @@
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  1>Automatic MOC and UIC for target mg_core
+  1>
+  adversarial_worker.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\adversarial_worker.dir\Release\adversarial_worker.lib
+  1>
+  1>
+  accessible_arrangement.cpp
+  fake_fluidsynth.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\fake_fluidsynth\Release\fake_fluidsynth\fake_fluidsynth.dll
+  fault_lock_holder.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\fault_lock_holder.dir\Release\fault_lock_holder.lib
+  1>
+  mock_worker.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\mock_worker.dir\Release\mock_worker.lib
+  agent_overlay.cpp
+  1>
+  fake_fluidsynth_incomplete.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\fake_fluidsynth\Release\fake_fluidsynth_incomplete\fake_fluidsynth_incomplete.dll
+  1>
+  fake_fluidsynth_old.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\fake_fluidsynth\Release\fake_fluidsynth_old\fake_fluidsynth_old.dll
+  1>
+  1>
+  projectm_stub_incomplete.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\Release\projectm_stub_incomplete.dll
+  projectm_stub.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\Release\projectm_stub.dll
+  template_alternative.cpp
+  timeline_compare.cpp
+  ai_song_flow.cpp
+  album.cpp
+  album_metrics.cpp
+  brief.cpp
+  plan_card.cpp
+  prompt_history.cpp
+  quickstart.cpp
+  comparative_benchmark.cpp
+  arrangement.cpp
+  ast_json.cpp
+  compiler.cpp
+  decompiler.cpp
+  diagnostic.cpp
+  editor.cpp
+  format.cpp
+  lexer.cpp
+  Generating Code...
+  Compiling...
+  lint.cpp
+  motif.cpp
+  notation.cpp
+  parser.cpp
+  patch.cpp
+  preview.cpp
+  robustness.cpp
+  semantic.cpp
+  timeline.cpp
+  transaction.cpp
+  recording.cpp
+  agent_filters.cpp
+  agent_findings.cpp
+  agent_handoff.cpp
+  ai_activity.cpp
+  approval_inbox.cpp
+  autonomous_mode.cpp
+  bass_specialist.cpp
+  cancellation.cpp
+  candidate_annotations.cpp
+  Generating Code...
+  Compiling...
+  candidate_branch.cpp
+  candidate_browser.cpp
+  candidate_export.cpp
+  candidate_note_diff.cpp
+  candidate_rejection.cpp
+  candidate_store.cpp
+  collaborative_mode.cpp
+  compare_metrics.cpp
+  comparison_journey.cpp
+  conflict_resolution.cpp
+  context_compression.cpp
+  contextual_actions.cpp
+  coordinator.cpp
+  counterpoint_specialist.cpp
+  critique_iteration.cpp
+  dependency_invalidation.cpp
+  durable_critique.cpp
+  durable_role_loops.cpp
+  edit_sync.cpp
+  expression_specialist.cpp
+  Generating Code...
+  Compiling...
+  form_specialist.cpp
+  full_song_workflow.cpp
+  genre_specialist.cpp
+  guided_mode.cpp
+  harmony_specialist.cpp
+  independent_critic.cpp
+  inline_correction.cpp
+  lead_composer.cpp
+  llm_song_plan.cpp
+  melody_specialist.cpp
+  next_action.cpp
+  offline_fallback.cpp
+  orchestrator.cpp
+  pairwise_judge.cpp
+  parallel_roles.cpp
+  pause_resume.cpp
+  percussion_specialist.cpp
+  plan_editing.cpp
+  preference_feedback.cpp
+  progress_map.cpp
+  Generating Code...
+  Compiling...
+  proposal_detail.cpp
+  provenance_badges.cpp
+  provider_handoff.cpp
+  queue_controls.cpp
+  region_instructions.cpp
+  result_ingestion.cpp
+  result_summaries.cpp
+  resume_routing.cpp
+  reviewer_dashboard.cpp
+  revision_request.cpp
+  revision_specialist.cpp
+  rhythm_specialist.cpp
+  role.cpp
+  role_catalog_view.cpp
+  role_configuration.cpp
+  role_context.cpp
+  role_task_cards.cpp
+  role_tool_session.cpp
+  role_tools.cpp
+  routing.cpp
+  Generating Code...
+  Compiling...
+  run_policy.cpp
+  selective_acceptance.cpp
+  session_controls.cpp
+  session_gate.cpp
+  session_service.cpp
+  song_tools.cpp
+  specialist_stage.cpp
+  specialist_util.cpp
+  stage_history.cpp
+  state.cpp
+  task_assignment.cpp
+  task_conflicts.cpp
+  task_dag.cpp
+  task_lifecycle.cpp
+  task_timeline_events.cpp
+  theorist.cpp
+  transition_specialist.cpp
+  variant_jobs.cpp
+  variant_ranking.cpp
+  workbench.cpp
+  Generating Code...
+  Compiling...
+  project_header.cpp
+  hierarchy.cpp
+  album_store.cpp
+  archive.cpp
+  archive_import.cpp
+  autosave.cpp
+  backup.cpp
+  backup_schedule.cpp
+  branch_switch.cpp
+  candidate_promotion.cpp
+  checkpoint_scheduler.cpp
+  cost_token_view.cpp
+  document_bridge.cpp
+  durability.cpp
+  durable_tool_loop.cpp
+  envelope.cpp
+  health.cpp
+  history_manifest.cpp
+  history_search.cpp
+  journal_maintenance.cpp
+  Generating Code...
+  Compiling...
+  legacy_import.cpp
+  library_index.cpp
+  merge_conflicts.cpp
+  mgl_compile_guard.cpp
+  plan_bridge.cpp
+  provider_audit.cpp
+  provider_budget.cpp
+  provider_pause.cpp
+  read_model.cpp
+  request_journal.cpp
+  restore.cpp
+  retry_policy.cpp
+  revision_graph.cpp
+  revision_restore.cpp
+  selective_merge.cpp
+  service.cpp
+  shutdown.cpp
+  startup_recovery.cpp
+  storage_budget.cpp
+  store.cpp
+  Generating Code...
+  Compiling...
+  transcripts.cpp
+  version_diff.cpp
+  workbench_bridge.cpp
+  writer_queue.cpp
+  Generating Code...
+  harmony.cpp
+  schema.cpp
+  commands.cpp
+  templates.cpp
+  templates.cpp
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\src\Release\mg_core.lib
+  1>
+  1>
+  1>
+  key_accounts_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\key_accounts_check.dir\Release\key_accounts_check.lib
+  1>
+  1>
+  1>
+  1>
+  1>
+  collaborative_mode_check.cpp
+  agent_findings_check.cpp
+  1>
+  1>
+  1>
+  agent_filters_check.cpp
+  1>
+  agent_handoff_check.cpp
+  agentviz_progress_map_check.cpp
+  1>
+  agent_overlay_check.cpp
+  1>
+  accessible_arrangement_check.cpp
+  project_lock.cpp
+  ai_activity_check.cpp
+  arrangement_templates_check.cpp
+  collaborative_mode_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\collaborative_mode_check.dir\Release\collaborative_mode_check.lib
+  agent_overlay_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\agent_overlay_check.dir\Release\agent_overlay_check.lib
+  agentviz_progress_map_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\agentviz_progress_map_check.dir\Release\agentviz_progress_map_check.lib
+  1>
+  agent_findings_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\agent_findings_check.dir\Release\agent_findings_check.lib
+  agent_handoff_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\agent_handoff_check.dir\Release\agent_handoff_check.lib
+  sql_split.cpp
+  provider_factory.cpp
+  accessible_arrangement_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\accessible_arrangement_check.dir\Release\accessible_arrangement_check.lib
+  1>
+  agent_filters_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\agent_filters_check.dir\Release\agent_filters_check.lib
+  1>
+  1>
+  composer_brief_check.cpp
+  1>
+  guided_mode_check.cpp
+  1>
+  1>
+  arrangement_integration_check.cpp
+  agentviz_task_cards_check.cpp
+  composer_workbench_check.cpp
+  arrangement_templates_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\arrangement_templates_check.dir\Release\arrangement_templates_check.lib
+  next_action_check.cpp
+  1>
+  sqlite_store.cpp
+  ai_activity_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\ai_activity_check.dir\Release\ai_activity_check.lib
+  jobs_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\jobs_core_check.dir\Release\jobs_core_check.lib
+  midi_recording_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\midi_recording_core_check.dir\Release\midi_recording_core_check.lib
+  1>
+  1>
+  mgl_lint_check.cpp
+  arrangement_tools.cpp
+  composer_workbench_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\composer_workbench_core_check.dir\Release\composer_workbench_core_check.lib
+  transcript_cipher.cpp
+  composer_brief_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\composer_brief_check.dir\Release\composer_brief_check.lib
+  melody_guard_sweep.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\melody_guard_sweep.dir\Release\melody_guard_sweep.lib
+  1>
+  midi_output_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\midi_output_core_check.dir\Release\midi_output_core_check.lib
+  1>
+  1>
+  1>
+  candidate_rejection_check.cpp
+  agentviz_task_cards_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\agentviz_task_cards_check.dir\Release\agentviz_task_cards_check.lib
+  pianoroll_accessible_notes_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\pianoroll_accessible_notes_check.dir\Release\pianoroll_accessible_notes_check.lib
+  1>
+  arrangement_integration_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\arrangement_integration_check.dir\Release\arrangement_integration_check.lib
+  guided_mode_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\guided_mode_check.dir\Release\guided_mode_check.lib
+  pianoroll_ghosts_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\pianoroll_ghosts_check.dir\Release\pianoroll_ghosts_check.lib
+  authoring_tools.cpp
+  1>
+  1>
+  1>
+  1>
+  1>
+  provider_ops_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\provider_ops_check.dir\Release\provider_ops_check.lib
+  album_check.cpp
+  compare_metrics_check.cpp
+  offline_fallback_check.cpp
+  next_action_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\next_action_check.dir\Release\next_action_check.lib
+  Generating Code...
+  mgl_lint_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\mgl_lint_check.dir\Release\mgl_lint_check.lib
+  1>
+  1>
+  pianoroll_move_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\pianoroll_move_check.dir\Release\pianoroll_move_check.lib
+  noncolor_cues_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\noncolor_cues_check.dir\Release\noncolor_cues_check.lib
+  orchestration_headers_check.cpp
+  composer_plan_card_check.cpp
+  1>
+  mg_qtsupport.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\src\qt\Release\mg_qtsupport.lib
+  1>
+  1>
+  pianoroll_expression_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\pianoroll_expression_check.dir\Release\pianoroll_expression_check.lib
+  refused_plan_check.cpp
+  Generating Code...
+  1>
+  pianoroll_proposal_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\pianoroll_proposal_check.dir\Release\pianoroll_proposal_check.lib
+  edit_tools.cpp
+  candidate_rejection_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\candidate_rejection_core_check.dir\Release\candidate_rejection_core_check.lib
+  core_standalone_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\core_standalone_check.dir\Release\core_standalone_check.lib
+  1>
+  1>
+  orchestration_headers_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\orchestration_headers_check.dir\Release\orchestration_headers_check.lib
+  1>
+  1>
+  role_configuration_check.cpp
+  dependency_invalidation_check.cpp
+  1>
+  compare_metrics_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\compare_metrics_check.dir\Release\compare_metrics_check.lib
+  1>
+  1>
+  1>
+  evaluation_tools.cpp
+  offline_fallback_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\offline_fallback_check.dir\Release\offline_fallback_check.lib
+  1>
+  failover_policy_check.cpp
+  1>
+  mg_workspace_qt.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\src\workspace_qt\Release\mg_workspace_qt.lib
+  1>
+  shell_header_check.cpp
+  composer_plan_card_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\composer_plan_card_check.dir\Release\composer_plan_card_check.lib
+  album_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\album_check.dir\Release\album_check.lib
+  full_song_check.cpp
+  refused_plan_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\refused_plan_check.dir\Release\refused_plan_check.lib
+  1>
+  1>
+  midi_roundtrip_probe.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\midi_roundtrip_probe.dir\Release\midi_roundtrip_probe.lib
+  1>
+  test_meter_service.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_meter_service.dir\Release\test_meter_service.lib
+  1>
+  test_claude_messages.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_claude_messages.dir\Release\test_claude_messages.lib
+  1>
+  test_endpoint_policy.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_endpoint_policy.dir\Release\test_endpoint_policy.lib
+  evolution_tools.cpp
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  production_midi_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\production_midi_check.dir\Release\production_midi_check.lib
+  bench_tool.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\bench_tool.dir\Release\bench_tool.lib
+  1>Automatic MOC and UIC for target test_pairwise_judge_chain
+  1>
+  1>Automatic MOC and UIC for target test_context_chain
+  1>
+  dependency_invalidation_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\dependency_invalidation_check.dir\Release\dependency_invalidation_check.lib
+  test_provider_profiles_store.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_provider_profiles_store.dir\Release\test_provider_profiles_store.lib
+  1>Automatic MOC and UIC for target test_payload_inspector
+  1>
+  test_provider_parameters.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_provider_parameters.dir\Release\test_provider_parameters.lib
+  role_configuration_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\role_configuration_check.dir\Release\role_configuration_check.lib
+  export_tools.cpp
+  1>
+  1>
+  1>
+  failover_policy_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\failover_policy_core_check.dir\Release\failover_policy_core_check.lib
+  shell_header_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\shell_header_check.dir\Release\shell_header_check.lib
+  test_tool_use_claude.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_tool_use_claude.dir\Release\test_tool_use_claude.lib
+  full_song_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\full_song_core_check.dir\Release\full_song_core_check.lib
+  1>
+  1>
+  1>
+  1>
+  test_streaming_preview.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_streaming_preview.dir\Release\test_streaming_preview.lib
+  test_structured_claude.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_structured_claude.dir\Release\test_structured_claude.lib
+  1>Automatic MOC and UIC for target test_consent_gate
+  test_sandbox.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_sandbox.dir\Release\test_sandbox.lib
+  1>
+  1>
+  1>
+  1>
+  1>
+  test_local_compatible.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_local_compatible.dir\Release\test_local_compatible.lib
+  1>Automatic MOC and UIC for target test_provider_factory_outcome
+  1>
+  1>
+  1>
+  1>
+  test_budget_http.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_budget_http.dir\Release\test_budget_http.lib
+  test_ai_account.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_ai_account.dir\Release\test_ai_account.lib
+  test_transport_cache.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_transport_cache.dir\Release\test_transport_cache.lib
+  1>
+  1>
+  1>
+  1>Automatic MOC and UIC for target test_provider_factory
+  1>Automatic MOC and UIC for target test_response_isolation_chain
+  energy_curve_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\energy_curve_check.dir\Release\energy_curve_check.lib
+  test_privacy_payload.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_privacy_payload.dir\Release\test_privacy_payload.lib
+  pianoroll_multiedit_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\pianoroll_multiedit_check.dir\Release\pianoroll_multiedit_check.lib
+  pianoroll_render_fallback_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\pianoroll_render_fallback_check.dir\Release\pianoroll_render_fallback_check.lib
+  1>
+  1>
+  1>
+  1>
+  test_context_chain.cpp
+  1>
+  1>
+  agentviz_timeline_events_check.cpp
+  1>
+  shell_notifications_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\shell_notifications_check.dir\Release\shell_notifications_check.lib
+  1>
+  agentviz_provenance_badges_check.cpp
+  test_consent_gate.cpp
+  pianoroll_velocity_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\pianoroll_velocity_check.dir\Release\pianoroll_velocity_check.lib
+  1>
+  1>
+  test_prompt_kit_local_body.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_prompt_kit_local_body.dir\Release\test_prompt_kit_local_body.lib
+  test_pairwise_judge_chain.cpp
+  privacy_summary_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\privacy_summary_check.dir\Release\privacy_summary_check.lib
+  proposal_detail_check.cpp
+  memory_budget_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\memory_budget_core_check.dir\Release\memory_budget_core_check.lib
+  1>
+  generator_tools.cpp
+  test_local_detect.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_local_detect.dir\Release\test_local_detect.lib
+  1>
+  test_transport_service.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_transport_service.dir\Release\test_transport_service.lib
+  1>
+  shell_settings_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\shell_settings_check.dir\Release\shell_settings_check.lib
+  orchestration_tasks_check.cpp
+  1>
+  shell_switcher_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\shell_switcher_check.dir\Release\shell_switcher_check.lib
+  1>
+  queue_controls_check.cpp
+  1>
+  agentviz_timeline_events_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\agentviz_timeline_events_check.dir\Release\agentviz_timeline_events_check.lib
+  mgl_compile_guard_check.cpp
+  agentviz_provenance_badges_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\agentviz_provenance_badges_check.dir\Release\agentviz_provenance_badges_check.lib
+  harmony_tools.cpp
+  1>
+  proposal_detail_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\proposal_detail_check.dir\Release\proposal_detail_check.lib
+  orchestration_tasks_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\orchestration_tasks_check.dir\Release\orchestration_tasks_check.lib
+  stage_history_check.cpp
+  1>
+  1>
+  1>
+  mgl_compile_guard_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\mgl_compile_guard_check.dir\Release\mgl_compile_guard_check.lib
+  1>Automatic MOC and UIC for target test_workspace_journal
+  1>Automatic MOC and UIC for target test_fault_archive_portability
+  fault_portable_import.cpp
+  1>Automatic MOC and UIC for target test_workspace_disk_faults
+  fault_approval_child.cpp
+  inspection_tools.cpp
+  1>Automatic MOC and UIC for target test_candidate_store_sqlite
+  1>
+  test_context_chain.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_context_chain.dir\Release\test_context_chain.lib
+  test_consent_gate.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_consent_gate.dir\Release\test_consent_gate.lib
+  1>
+  test_pairwise_judge_chain.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_pairwise_judge_chain.dir\Release\test_pairwise_judge_chain.lib
+  1>
+  queue_controls_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\queue_controls_check.dir\Release\queue_controls_check.lib
+  1>Automatic MOC and UIC for target test_prompt_history_sqlite
+  1>Automatic MOC and UIC for target test_fault_corruption
+  1>Automatic MOC and UIC for target test_autonomous_sqlite
+  stage_history_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\stage_history_check.dir\Release\stage_history_check.lib
+  melody_tools.cpp
+  workspace_scale_bench.cpp
+  1>
+  1>Automatic MOC and UIC for target test_fault_consent_race
+  1>Automatic MOC and UIC for target test_history_integration
+  1>Automatic MOC and UIC for target test_budget_link_sqlite
+  1>Automatic MOC and UIC for target test_workspace_archive_import
+  1>Automatic MOC and UIC for target test_workspace_archive
+  1>Automatic MOC and UIC for target test_cancellation_sqlite
+  1>Automatic MOC and UIC for target test_history_portability
+  1>Automatic MOC and UIC for target test_workspace_restore
+  1>Automatic MOC and UIC for target test_fault_disk_access
+  1>Automatic MOC and UIC for target test_workspace_atomic
+  mgl_tools.cpp
+  1>
+  fault_approval_child.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\fault_approval_child.dir\Release\fault_approval_child.lib
+  1>Automatic MOC and UIC for target test_workspace_lock
+  fault_portable_import.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\fault_portable_import.dir\Release\fault_portable_import.lib
+  test_prompt_history_sqlite.cpp
+  1>Automatic MOC and UIC for target test_workspace_portable_transcripts
+  fault_dispatch_child.cpp
+  1>Automatic MOC and UIC for target test_workspace_migration
+  test_workspace_disk_faults.cpp
+  1>
+  1>Automatic MOC and UIC for target test_session_sqlite
+  music_context.cpp
+  workspace_fault_fixture.cpp
+  test_fault_corruption.cpp
+  test_workspace_portable_transcripts.cpp
+  1>Automatic MOC and UIC for target test_workspace_powerloss
+  workspace_scale_bench.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\workspace_scale_bench.dir\Release\workspace_scale_bench.lib
+  test_netpolicy.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_netpolicy.dir\Release\test_netpolicy.lib
+  permissions.cpp
+  workspace_sqlite_fixture.cpp
+  1>
+  test_fault_consent_race.cpp
+  quotas.cpp
+  test_workspace_powerloss.cpp
+  test_prompt_history_sqlite.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_prompt_history_sqlite.dir\Release\test_prompt_history_sqlite.lib
+  1>Automatic MOC and UIC for target test_provider_budget_sqlite
+  prompt_kit_check.cpp
+  workspace_fault_fixture.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\workspace_fault_fixture.dir\Release\workspace_fault_fixture.lib
+  resources.cpp
+  fault_dispatch_child.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\fault_dispatch_child.dir\Release\fault_dispatch_child.lib
+  test_session_sqlite.cpp
+  1>Automatic MOC and UIC for target test_provider_audit_sqlite
+  test_workspace_journal.cpp
+  test_workspace_disk_faults.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_workspace_disk_faults.dir\Release\test_workspace_disk_faults.lib
+  1>Automatic MOC and UIC for target test_workspace_writer
+  workspace_sqlite_fixture.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\workspace_sqlite_fixture.dir\Release\workspace_sqlite_fixture.lib
+  workspace_powerloss_child.cpp
+  test_fault_corruption.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_fault_corruption.dir\Release\test_fault_corruption.lib
+  test_fault_archive_portability.cpp
+  prompt_kit_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\prompt_kit_check.dir\Release\prompt_kit_check.lib
+  test_workspace_portable_transcripts.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_workspace_portable_transcripts.dir\Release\test_workspace_portable_transcripts.lib
+  test_provider_budget_sqlite.cpp
+  test_audit_replay.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_audit_replay.dir\Release\test_audit_replay.lib
+  rhythm_tools.cpp
+  test_payload_inspector.cpp
+  1>Automatic MOC and UIC for target test_session_gate_sqlite
+  test_fault_consent_race.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_fault_consent_race.dir\Release\test_fault_consent_race.lib
+  test_workspace_powerloss.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_workspace_powerloss.dir\Release\test_workspace_powerloss.lib
+  1>
+  ai_song_flow_check.cpp
+  test_workspace_archive_import.cpp
+  role_ingestion.cpp
+  workspace_powerloss_child.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\workspace_powerloss_child.dir\Release\workspace_powerloss_child.lib
+  1>
+  test_history_portability.cpp
+  1>
+  test_session_gate_sqlite.cpp
+  test_session_sqlite.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_session_sqlite.dir\Release\test_session_sqlite.lib
+  test_workspace_journal.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_workspace_journal.dir\Release\test_workspace_journal.lib
+  audio_integration_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\audio_integration_check.dir\Release\audio_integration_check.lib
+  1>Automatic MOC and UIC for target test_transcript_dpapi
+  1>
+  role_tools.cpp
+  1>
+  test_provider_budget_sqlite.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_provider_budget_sqlite.dir\Release\test_provider_budget_sqlite.lib
+  ai_song_flow_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\ai_song_flow_check.dir\Release\ai_song_flow_check.lib
+  test_payload_inspector.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_payload_inspector.dir\Release\test_payload_inspector.lib
+  test_provider_factory_outcome.cpp
+  test_candidate_store_sqlite.cpp
+  test_fault_archive_portability.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_fault_archive_portability.dir\Release\test_fault_archive_portability.lib
+  candidate_annotations_check.cpp
+  test_budget_link_sqlite.cpp
+  workspace_e2e_child.cpp
+  ws_cli.cpp
+  server.cpp
+  test_workspace_archive_import.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_workspace_archive_import.dir\Release\test_workspace_archive_import.lib
+  song_workspace_tools.cpp
+  1>
+  pianoroll_clipboard_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\pianoroll_clipboard_check.dir\Release\pianoroll_clipboard_check.lib
+  test_history_portability.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_history_portability.dir\Release\test_history_portability.lib
+  candidate_annotations_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\candidate_annotations_check.dir\Release\candidate_annotations_check.lib
+  pianoroll_stress_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\pianoroll_stress_check.dir\Release\pianoroll_stress_check.lib
+  test_transcript_dpapi.cpp
+  test_workspace_atomic.cpp
+  test_provider_audit_sqlite.cpp
+  workspace_e2e_child.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\workspace_e2e_child.dir\Release\workspace_e2e_child.lib
+  Generating Code...
+  test_credentials.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_credentials.dir\Release\test_credentials.lib
+  test_llm_client.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_llm_client.dir\Release\test_llm_client.lib
+  provider_routing_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\provider_routing_check.dir\Release\provider_routing_check.lib
+  1>Automatic MOC and UIC for target test_guided_sqlite
+  test_candidate_store_sqlite.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_candidate_store_sqlite.dir\Release\test_candidate_store_sqlite.lib
+  1>
+  1>
+  test_workspace_lock.cpp
+  test_provider_factory_outcome.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_provider_factory_outcome.dir\Release\test_provider_factory_outcome.lib
+  1>
+  test_workspace_restore.cpp
+  1>
+  autonomous_mode_check.cpp
+  test_session_gate_sqlite.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_session_gate_sqlite.dir\Release\test_session_gate_sqlite.lib
+  1>
+  test_cloud_regression.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_cloud_regression.dir\Release\test_cloud_regression.lib
+  test_resilience_http.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_resilience_http.dir\Release\test_resilience_http.lib
+  test_claude_connect.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_claude_connect.dir\Release\test_claude_connect.lib
+  test_history_integration.cpp
+  candidate_store_check.cpp
+  test_transcript_dpapi.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_transcript_dpapi.dir\Release\test_transcript_dpapi.lib
+  mg_ws_cli.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\src\cli_ws\Release\mg_ws_cli.lib
+  test_workspace_atomic.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_workspace_atomic.dir\Release\test_workspace_atomic.lib
+  test_studio_prefs.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_studio_prefs.dir\Release\test_studio_prefs.lib
+  test_provider_local.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_provider_local.dir\Release\test_provider_local.lib
+  test_provider_audit_sqlite.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_provider_audit_sqlite.dir\Release\test_provider_audit_sqlite.lib
+  test_provider_settings.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_provider_settings.dir\Release\test_provider_settings.lib
+  render_cache_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\render_cache_core_check.dir\Release\render_cache_core_check.lib
+  autonomous_mode_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\autonomous_mode_check.dir\Release\autonomous_mode_check.lib
+  1>
+  1>
+  test_budget_link_sqlite.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_budget_link_sqlite.dir\Release\test_budget_link_sqlite.lib
+  1>
+  test_consent.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_consent.dir\Release\test_consent.lib
+  compare_tool.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\compare_tool.dir\Release\compare_tool.lib
+  1>
+  1>
+  test_workspace_lock.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_workspace_lock.dir\Release\test_workspace_lock.lib
+  album_metrics_check.cpp
+  test_cancellation_sqlite.cpp
+  1>
+  1>
+  1>Automatic MOC and UIC for target test_workspace_sqlite
+  test_workspace_writer.cpp
+  composer_quickstart_check.cpp
+  1>
+  connection_status_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\connection_status_check.dir\Release\connection_status_check.lib
+  1>
+  test_workspace_restore.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_workspace_restore.dir\Release\test_workspace_restore.lib
+  cancellation_check.cpp
+  test_provider_factory.cpp
+  candidate_store_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\candidate_store_check.dir\Release\candidate_store_check.lib
+  test_workspace_sqlite.cpp
+  test_guided_sqlite.cpp
+  album_metrics_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\album_metrics_check.dir\Release\album_metrics_check.lib
+  composer_quickstart_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\composer_quickstart_check.dir\Release\composer_quickstart_check.lib
+  1>
+  workspace_migration_child.cpp
+  cancellation_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\cancellation_check.dir\Release\cancellation_check.lib
+  test_history_integration.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_history_integration.dir\Release\test_history_integration.lib
+  1>
+  candidate_branch_promotion_check.cpp
+  1>
+  candidate_browser_check.cpp
+  1>
+  claude_connect_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\claude_connect_check.dir\Release\claude_connect_check.lib
+  Compiling...
+  tool_registry.cpp
+  1>
+  test_cancellation_sqlite.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_cancellation_sqlite.dir\Release\test_cancellation_sqlite.lib
+  1>
+  1>
+  test_workspace_writer.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_workspace_writer.dir\Release\test_workspace_writer.lib
+  workspace.cpp
+  workspace_migration_child.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\workspace_migration_child.dir\Release\workspace_migration_child.lib
+  1>Automatic MOC and UIC for target test_candidate_store
+  test_workspace_sqlite.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_workspace_sqlite.dir\Release\test_workspace_sqlite.lib
+  agentviz_role_catalog_check.cpp
+  1>
+  1>
+  durable_critique_check.cpp
+  1>
+  test_provider_factory.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_provider_factory.dir\Release\test_provider_factory.lib
+  test_guided_sqlite.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_guided_sqlite.dir\Release\test_guided_sqlite.lib
+  1>
+  candidate_browser_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\candidate_browser_check.dir\Release\candidate_browser_check.lib
+  1>
+  approval_inbox_check.cpp
+  1>
+  region_instructions_check.cpp
+  task_conflicts_check.cpp
+  mgl_check.cpp
+  1>
+  workspace_tools.cpp
+  candidate_branch_promotion_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\candidate_branch_promotion_core_check.dir\Release\candidate_branch_promotion_core_check.lib
+  composer_access_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\composer_access_check.dir\Release\composer_access_check.lib
+  1>
+  1>
+  1>
+  1>
+  test_playback_library.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_playback_library.dir\Release\test_playback_library.lib
+  1>
+  1>
+  evaluation_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\evaluation_core_check.dir\Release\evaluation_core_check.lib
+  conflict_resolution_check.cpp
+  Generating Code...
+  1>
+  1>
+  1>
+  agentviz_role_catalog_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\agentviz_role_catalog_check.dir\Release\agentviz_role_catalog_check.lib
+  catalog_tool.cpp
+  durable_critique_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\durable_critique_core_check.dir\Release\durable_critique_core_check.lib
+  fault_autosave_uncertain_check.cpp
+  1>
+  1>
+  1>
+  1>
+  mgl_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\mgl_core_check.dir\Release\mgl_core_check.lib
+  region_instructions_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\region_instructions_check.dir\Release\region_instructions_check.lib
+  1>
+  task_conflicts_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\task_conflicts_check.dir\Release\task_conflicts_check.lib
+  comparison_journey_check.cpp
+  1>
+  shell_integration_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\shell_integration_check.dir\Release\shell_integration_check.lib
+  approval_inbox_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\approval_inbox_check.dir\Release\approval_inbox_check.lib
+  1>
+  1>
+  genre_presets_check.cpp
+  1>
+  1>
+  1>
+  conflict_resolution_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\conflict_resolution_check.dir\Release\conflict_resolution_check.lib
+  test_streaming_claude.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_streaming_claude.dir\Release\test_streaming_claude.lib
+  baseline_tool.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\baseline_tool.dir\Release\baseline_tool.lib
+  test_worker_host.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_worker_host.dir\Release\test_worker_host.lib
+  test_response_isolation_chain.cpp
+  metric_tool.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\metric_tool.dir\Release\metric_tool.lib
+  inline_correction_check.cpp
+  1>
+  composer_templates_check.cpp
+  mg_mcp.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\src\Release\mg_mcp.lib
+  1>
+  1>
+  test_autonomous_sqlite.cpp
+  1>
+  contextual_actions_check.cpp
+  1>
+  export_assistant_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\export_assistant_core_check.dir\Release\export_assistant_core_check.lib
+  fault_autosave_uncertain_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\fault_autosave_uncertain_core_check.dir\Release\fault_autosave_uncertain_core_check.lib
+  1>
+  online_offer_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\online_offer_check.dir\Release\online_offer_check.lib
+  1>
+  contextual_actions_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\contextual_actions_check.dir\Release\contextual_actions_check.lib
+  shell_first_run_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\shell_first_run_check.dir\Release\shell_first_run_check.lib
+  test_instrument_idioms.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_instrument_idioms.dir\Release\test_instrument_idioms.lib
+  test_arrangement_templates.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_arrangement_templates.dir\Release\test_arrangement_templates.lib
+  test_ai.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_ai.dir\Release\test_ai.lib
+  motif_lane_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\motif_lane_check.dir\Release\motif_lane_check.lib
+  pairwise_judge_check.cpp
+  role_loop_resume_check.cpp
+  catalog_tool.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\catalog_tool.dir\Release\catalog_tool.lib
+  genre_presets_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\genre_presets_check.dir\Release\genre_presets_check.lib
+  test_workspace_archive.cpp
+  pianoroll_guides_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\pianoroll_guides_check.dir\Release\pianoroll_guides_check.lib
+  test_candidate_store.cpp
+  pianoroll_navigation_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\pianoroll_navigation_check.dir\Release\pianoroll_navigation_check.lib
+  comparison_journey_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\comparison_journey_core_check.dir\Release\comparison_journey_core_check.lib
+  inline_correction_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\inline_correction_check.dir\Release\inline_correction_check.lib
+  1>
+  1>
+  composer_templates_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\composer_templates_check.dir\Release\composer_templates_check.lib
+  mcp_usability_check.cpp
+  cloud_regression_check.cpp
+  1>Automatic MOC and UIC for target test_mcp_arrangement
+  1>Automatic MOC and UIC for target mg_gui
+  test_autonomous_sqlite.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_autonomous_sqlite.dir\Release\test_autonomous_sqlite.lib
+  role_loop_resume_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\role_loop_resume_check.dir\Release\role_loop_resume_check.lib
+  1>
+  test_response_isolation_chain.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_response_isolation_chain.dir\Release\test_response_isolation_chain.lib
+  1>
+  1>
+  1>Automatic MOC and UIC for target test_mcp_role_ingestion
+  pairwise_judge_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\pairwise_judge_check.dir\Release\pairwise_judge_check.lib
+  cloud_regression_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\cloud_regression_check.dir\Release\cloud_regression_check.lib
+  mcp_usability_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\mcp_usability_core_check.dir\Release\mcp_usability_core_check.lib
+  mcp_song_workspace_check.cpp
+  mcp_authoring_check.cpp
+  1>
+  1>Automatic MOC and UIC for target test_mcp_evolution
+  test_mcp_arrangement.cpp
+  1>Automatic MOC and UIC for target test_provider_integration_gate
+  1>
+  melody_guards_check.cpp
+  1>Automatic MOC and UIC for target test_mcp_registry
+  1>Automatic MOC and UIC for target test_mcp_export
+  test_workspace_archive.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_workspace_archive.dir\Release\test_workspace_archive.lib
+  1>Automatic MOC and UIC for target test_mcp_workspace
+  1>
+  mcp_song_workspace_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\mcp_song_workspace_core_check.dir\Release\mcp_song_workspace_core_check.lib
+  1>
+  1>Automatic MOC and UIC for target test_mcp_evaluation
+  1>Automatic MOC and UIC for target test_mcp_fuzz
+  1>Automatic MOC and UIC for target test_mcp_catalog
+  1>Automatic MOC and UIC for target test_mcp_permissions
+  mcp_authoring_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\mcp_authoring_core_check.dir\Release\mcp_authoring_core_check.lib
+  1>Automatic MOC and UIC for target test_mcp_generators
+  test_candidate_store.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_candidate_store.dir\Release\test_candidate_store.lib
+  1>Automatic MOC and UIC for target test_mcp_edit
+  1>Automatic MOC and UIC for target test_mcp_melody
+  1>Automatic MOC and UIC for target test_mcp_resources
+  melody_guards_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\melody_guards_check.dir\Release\melody_guards_check.lib
+  1>Automatic MOC and UIC for target test_mcp_inspection
+  1>
+  1>Automatic MOC and UIC for target test_mcp_rhythm
+  1>
+  1>Automatic MOC and UIC for target test_mcp_role_tools
+  test_mcp_evaluation.cpp
+  1>Automatic MOC and UIC for target test_mcp_quotas
+  1>
+  candidate_export_check.cpp
+  shell_inspector_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\shell_inspector_check.dir\Release\shell_inspector_check.lib
+  test_mcp_melody.cpp
+  1>
+  test_mcp_evolution.cpp
+  test_mcp_role_tools.cpp
+  test_mcp_permissions.cpp
+  specialist_roles_check.cpp
+  fluidsynth_tool.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\fluidsynth_tool.dir\Release\fluidsynth_tool.lib
+  mocs_compilation_Release.cpp
+  test_mcp_arrangement.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_mcp_arrangement.dir\Release\test_mcp_arrangement.lib
+  1>
+  test_mcp_edit.cpp
+  mcp_check.cpp
+  candidate_export_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\candidate_export_core_check.dir\Release\candidate_export_core_check.lib
+  specialist_roles_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\specialist_roles_check.dir\Release\specialist_roles_check.lib
+  1>
+  test_mcp_export.cpp
+  test_mcp_role_ingestion.cpp
+  mcp_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\mcp_core_check.dir\Release\mcp_core_check.lib
+  1>
+  test_mcp_melody.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_mcp_melody.dir\Release\test_mcp_melody.lib
+  large_song_path_check.cpp
+  test_mcp_permissions.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_mcp_permissions.dir\Release\test_mcp_permissions.lib
+  test_mcp_edit.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_mcp_edit.dir\Release\test_mcp_edit.lib
+  large_song_path_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\large_song_path_check.dir\Release\large_song_path_check.lib
+  test_mcp_registry.cpp
+  shell_pages_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\shell_pages_check.dir\Release\shell_pages_check.lib
+  mcp_export_dump.cpp
+  test_mcp_role_tools.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_mcp_role_tools.dir\Release\test_mcp_role_tools.lib
+  1>
+  test_mcp_evolution.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_mcp_evolution.dir\Release\test_mcp_evolution.lib
+  1>
+  1>
+  pianoroll_scene_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\pianoroll_scene_check.dir\Release\pianoroll_scene_check.lib
+  section_edit_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\section_edit_check.dir\Release\section_edit_check.lib
+  1>
+  1>
+  shell_palette_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\shell_palette_check.dir\Release\shell_palette_check.lib
+  test_mcp_evaluation.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_mcp_evaluation.dir\Release\test_mcp_evaluation.lib
+  1>
+  1>Automatic MOC and UIC for target test_mcp_harmony
+  mcp_export_dump.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\mcp_export_dump.dir\Release\mcp_export_dump.lib
+  test_mcp_generators.cpp
+  test_mcp_workspace.cpp
+  preference_feedback_check.cpp
+  test_mcp_role_ingestion.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_mcp_role_ingestion.dir\Release\test_mcp_role_ingestion.lib
+  1>
+  test_mcp_harmony.cpp
+  prompt_kit_plan_check.cpp
+  shell_simple_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\shell_simple_check.dir\Release\shell_simple_check.lib
+  test_mcp_export.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_mcp_export.dir\Release\test_mcp_export.lib
+  shell_start_screen_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\shell_start_screen_check.dir\Release\shell_start_screen_check.lib
+  test_mcp_quotas.cpp
+  1>
+  prompt_kit_plan_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\prompt_kit_plan_check.dir\Release\prompt_kit_plan_check.lib
+  test_metric_development.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_metric_development.dir\Release\test_metric_development.lib
+  test_mcp_rhythm.cpp
+  test_mcp_registry.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_mcp_registry.dir\Release\test_mcp_registry.lib
+  pianoroll_palette_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\pianoroll_palette_check.dir\Release\pianoroll_palette_check.lib
+  1>
+  1>
+  preference_feedback_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\preference_feedback_check.dir\Release\preference_feedback_check.lib
+  1>
+  role_tools_check.cpp
+  test_mcp_server.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_mcp_server.dir\Release\test_mcp_server.lib
+  1>
+  stress_fixtures_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\stress_fixtures_check.dir\Release\stress_fixtures_check.lib
+  test_mcp_protocol.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_mcp_protocol.dir\Release\test_mcp_protocol.lib
+  test_mcp_fuzz.cpp
+  test_provider_integration_gate.cpp
+  role_tools_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\role_tools_check.dir\Release\role_tools_check.lib
+  test_mcp_host_config.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_mcp_host_config.dir\Release\test_mcp_host_config.lib
+  accessible_alerts.cpp
+  test_mcp_workspace.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_mcp_workspace.dir\Release\test_mcp_workspace.lib
+  shell_transport_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\shell_transport_check.dir\Release\shell_transport_check.lib
+  1>
+  test_mcp_harmony.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_mcp_harmony.dir\Release\test_mcp_harmony.lib
+  mixer_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\mixer_core_check.dir\Release\mixer_core_check.lib
+  revision_request_check.cpp
+  test_mcp_generators.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_mcp_generators.dir\Release\test_mcp_generators.lib
+  1>
+  orchestration_check.cpp
+  compare_sync_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\compare_sync_check.dir\Release\compare_sync_check.lib
+  1>
+  1>
+  1>
+  composer_history_check.cpp
+  1>
+  test_mcp_quotas.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_mcp_quotas.dir\Release\test_mcp_quotas.lib
+  test_mcp_rhythm.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_mcp_rhythm.dir\Release\test_mcp_rhythm.lib
+  reviewer_dashboard_check.cpp
+  pause_resume_check.cpp
+  selective_acceptance_check.cpp
+  composer_history_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\composer_history_check.dir\Release\composer_history_check.lib
+  test_mcp_fuzz.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_mcp_fuzz.dir\Release\test_mcp_fuzz.lib
+  agent_filters_panel.cpp
+  1>
+  1>
+  revision_request_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\revision_request_check.dir\Release\revision_request_check.lib
+  cost_token_view_check.cpp
+  orchestration_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\orchestration_core_check.dir\Release\orchestration_core_check.lib
+  1>
+  1>Automatic MOC and UIC for target test_composer_workbench_core
+  pause_resume_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\pause_resume_check.dir\Release\pause_resume_check.lib
+  pianoroll_multitrack_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\pianoroll_multitrack_check.dir\Release\pianoroll_multitrack_check.lib
+  1>
+  test_mcp_resources.cpp
+  1>
+  1>
+  1>
+  selective_acceptance_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\selective_acceptance_core_check.dir\Release\selective_acceptance_core_check.lib
+  role_tool_use_check.cpp
+  test_mcp_catalog.cpp
+  edit_sync_check.cpp
+  test_mcp_inspection.cpp
+  reviewer_dashboard_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\reviewer_dashboard_check.dir\Release\reviewer_dashboard_check.lib
+  1>
+  1>
+  1>
+  1>
+  1>Automatic MOC and UIC for target test_mgl_cli
+  cost_token_view_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\cost_token_view_check.dir\Release\cost_token_view_check.lib
+  fluidsynth_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\fluidsynth_core_check.dir\Release\fluidsynth_core_check.lib
+  pianoroll_overlap_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\pianoroll_overlap_check.dir\Release\pianoroll_overlap_check.lib
+  1>
+  test_budget.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_budget.dir\Release\test_budget.lib
+  test_mgl_cli.cpp
+  shell_guided_tour_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\shell_guided_tour_check.dir\Release\shell_guided_tour_check.lib
+  gate_reasons_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\gate_reasons_check.dir\Release\gate_reasons_check.lib
+  test_provider_integration_gate.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_provider_integration_gate.dir\Release\test_provider_integration_gate.lib
+  1>
+  edit_sync_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\edit_sync_check.dir\Release\edit_sync_check.lib
+  1>
+  instrument_browser_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\instrument_browser_core_check.dir\Release\instrument_browser_core_check.lib
+  test_key_accounts.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_key_accounts.dir\Release\test_key_accounts.lib
+  test_human_study.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_human_study.dir\Release\test_human_study.lib
+  1>
+  lab_tool.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\lab_tool.dir\Release\lab_tool.lib
+  shell_consolidation_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\shell_consolidation_check.dir\Release\shell_consolidation_check.lib
+  test_crossover_catalog.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_crossover_catalog.dir\Release\test_crossover_catalog.lib
+  test_dynamical_systems.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_dynamical_systems.dir\Release\test_dynamical_systems.lib
+  1>
+  test_metric_validity.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_metric_validity.dir\Release\test_metric_validity.lib
+  test_composer_workbench_core.cpp
+  pianoroll_create_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\pianoroll_create_check.dir\Release\pianoroll_create_check.lib
+  role_tool_use_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\role_tool_use_check.dir\Release\role_tool_use_check.lib
+  1>
+  loop_region_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\loop_region_check.dir\Release\loop_region_check.lib
+  1>
+  pianoroll_layers_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\pianoroll_layers_check.dir\Release\pianoroll_layers_check.lib
+  agent_findings_panel.cpp
+  pianoroll_selection_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\pianoroll_selection_check.dir\Release\pianoroll_selection_check.lib
+  1>Automatic MOC and UIC for target test_ws_cli
+  1>
+  1>
+  test_mcp_catalog.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_mcp_catalog.dir\Release\test_mcp_catalog.lib
+  model_parameters_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\model_parameters_check.dir\Release\model_parameters_check.lib
+  1>
+  1>
+  1>
+  1>
+  test_mcp_resources.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_mcp_resources.dir\Release\test_mcp_resources.lib
+  1>
+  1>
+  1>
+  1>Automatic MOC and UIC for target test_workspace_crash
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>Automatic MOC and UIC for target test_resume_routing_sqlite
+  pianoroll_focus_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\pianoroll_focus_check.dir\Release\pianoroll_focus_check.lib
+  1>Automatic MOC and UIC for target test_orch_iteration
+  1>Automatic MOC and UIC for target test_dependency_invalidation
+  1>
+  1>Automatic MOC and UIC for target test_collaborative_sqlite
+  1>
+  test_mgl_cli.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_mgl_cli.dir\Release\test_mgl_cli.lib
+  agent_handoff_panel.cpp
+  1>
+  1>
+  1>
+  1>
+  test_mcp_inspection.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_mcp_inspection.dir\Release\test_mcp_inspection.lib
+  1>Automatic MOC and UIC for target test_retry_policy_sqlite
+  agent_overlay_panel.cpp
+  1>
+  1>
+  1>Automatic MOC and UIC for target test_refused_plan_archive
+  1>
+  1>Automatic MOC and UIC for target test_orch_theorist
+  pianoroll_snap_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\pianoroll_snap_check.dir\Release\pianoroll_snap_check.lib
+  1>Automatic MOC and UIC for target test_candidate_feedback_sqlite
+  1>
+  1>Automatic MOC and UIC for target test_mgl_preview
+  1>Automatic MOC and UIC for target test_workspace_persistence_e2e
+  1>
+  1>
+  test_mgl_lexer.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_mgl_lexer.dir\Release\test_mgl_lexer.lib
+  1>
+  test_metric_registry.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_metric_registry.dir\Release\test_metric_registry.lib
+  1>
+  1>
+  1>
+  1>
+  test_algorithmic_form.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_algorithmic_form.dir\Release\test_algorithmic_form.lib
+  pianoroll_viewport_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\pianoroll_viewport_check.dir\Release\pianoroll_viewport_check.lib
+  1>
+  1>Automatic MOC and UIC for target test_mgl_time
+  planner_forms_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\planner_forms_check.dir\Release\planner_forms_check.lib
+  test_composer_workbench_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_composer_workbench_core.dir\Release\test_composer_workbench_core.lib
+  test_project.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_project.dir\Release\test_project.lib
+  1>Automatic MOC and UIC for target test_role_routing
+  1>Automatic MOC and UIC for target test_workspace_durability
+  project_large_import_check.cpp
+  1>
+  1>
+  test_fluidsynth_loader.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_fluidsynth_loader.dir\Release\test_fluidsynth_loader.lib
+  1>
+  shell_layout_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\shell_layout_check.dir\Release\shell_layout_check.lib
+  1>
+  1>Automatic MOC and UIC for target test_comparison_journey_sqlite
+  1>Automatic MOC and UIC for target test_autonomous_mode
+  test_fault_disk_access.cpp
+  1>Automatic MOC and UIC for target test_orch_coordination
+  ai_activity_view.cpp
+  result_ingestion_check.cpp
+  pianoroll_backend_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\pianoroll_backend_check.dir\Release\pianoroll_backend_check.lib
+  1>
+  1>
+  test_narrative_energy.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_narrative_energy.dir\Release\test_narrative_energy.lib
+  test_workspace_migration.cpp
+  test_diversity.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_diversity.dir\Release\test_diversity.lib
+  1>Automatic MOC and UIC for target test_pause_resume_sqlite
+  test_analysis.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_analysis.dir\Release\test_analysis.lib
+  test_expression_generation.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_expression_generation.dir\Release\test_expression_generation.lib
+  1>
+  test_mgl_time.cpp
+  test_calibration.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_calibration.dir\Release\test_calibration.lib
+  project_large_import_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\project_large_import_check.dir\Release\project_large_import_check.lib
+  result_ingestion_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\result_ingestion_check.dir\Release\result_ingestion_check.lib
+  test_edit.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_edit.dir\Release\test_edit.lib
+  1>Automatic MOC and UIC for target test_orch_expression
+  1>Automatic MOC and UIC for target test_cancellation
+  test_orch_iteration.cpp
+  test_candidate_feedback_sqlite.cpp
+  result_summaries_check.cpp
+  1>Automatic MOC and UIC for target test_fault_edit_race
+  test_bass_interaction.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_bass_interaction.dir\Release\test_bass_interaction.lib
+  test_workspace_persistence_e2e.cpp
+  test_fault_disk_access.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_fault_disk_access.dir\Release\test_fault_disk_access.lib
+  test_orch_coordination.cpp
+  ai_connection.cpp
+  1>
+  stress_fixture_tool.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\stress_fixture_tool.dir\Release\stress_fixture_tool.lib
+  run_policy_check.cpp
+  1>Automatic MOC and UIC for target test_workspace_versions
+  result_summaries_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\result_summaries_check.dir\Release\result_summaries_check.lib
+  1>Automatic MOC and UIC for target test_workspace_backup
+  streaming_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\streaming_core_check.dir\Release\streaming_core_check.lib
+  test_workspace_migration.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_workspace_migration.dir\Release\test_workspace_migration.lib
+  pianoroll_keyboard_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\pianoroll_keyboard_check.dir\Release\pianoroll_keyboard_check.lib
+  1>
+  quality_probe.cpp
+  session_gate_check.cpp
+  test_workspace_crash.cpp
+  test_resume_routing_sqlite.cpp
+  test_privacy.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_privacy.dir\Release\test_privacy.lib
+  quality_probe.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\quality_probe.dir\Release\quality_probe.lib
+  test_candidate_feedback_sqlite.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_candidate_feedback_sqlite.dir\Release\test_candidate_feedback_sqlite.lib
+  test_mgl_time.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_mgl_time.dir\Release\test_mgl_time.lib
+  test_orch_iteration.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_orch_iteration.dir\Release\test_orch_iteration.lib
+  run_policy_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\run_policy_check.dir\Release\run_policy_check.lib
+  test_refused_plan_archive.cpp
+  ai_connection_wiring.cpp
+  test_fault_edit_race.cpp
+  test_pause_resume_sqlite.cpp
+  test_workspace_backup.cpp
+  test_workspace_persistence_e2e.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_workspace_persistence_e2e.dir\Release\test_workspace_persistence_e2e.lib
+  test_orch_coordination.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_orch_coordination.dir\Release\test_orch_coordination.lib
+  test_workspace_durability.cpp
+  workspace_lock_holder.cpp
+  session_gate_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\session_gate_core_check.dir\Release\session_gate_core_check.lib
+  test_workspace_crash.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_workspace_crash.dir\Release\test_workspace_crash.lib
+  plan_editing_check.cpp
+  session_controls_check.cpp
+  test_resume_routing_sqlite.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_resume_routing_sqlite.dir\Release\test_resume_routing_sqlite.lib
+  1>Automatic MOC and UIC for target test_mgl_ast
+  test_comparison_journey_sqlite.cpp
+  ai_song_flow.cpp
+  test_refused_plan_archive.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_refused_plan_archive.dir\Release\test_refused_plan_archive.lib
+  test_retry_policy_sqlite.cpp
+  test_ws_cli.cpp
+  plan_editing_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\plan_editing_check.dir\Release\plan_editing_check.lib
+  1>
+  test_workspace_backup.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_workspace_backup.dir\Release\test_workspace_backup.lib
+  workspace_lock_holder.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\workspace_lock_holder.dir\Release\workspace_lock_holder.lib
+  test_counterpoint_expansion.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_counterpoint_expansion.dir\Release\test_counterpoint_expansion.lib
+  1>
+  1>
+  test_smf_export_v2.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_smf_export_v2.dir\Release\test_smf_export_v2.lib
+  1>
+  1>
+  1>
+  test_orch_theorist.cpp
+  test_response_isolation.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_response_isolation.dir\Release\test_response_isolation.lib
+  1>
+  test_pause_resume_sqlite.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_pause_resume_sqlite.dir\Release\test_pause_resume_sqlite.lib
+  test_metric_texture.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_metric_texture.dir\Release\test_metric_texture.lib
+  1>Automatic MOC and UIC for target test_mgl_decompiler
+  1>
+  session_controls_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\session_controls_check.dir\Release\session_controls_check.lib
+  test_key_file.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_key_file.dir\Release\test_key_file.lib
+  harmony_lane_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\harmony_lane_check.dir\Release\harmony_lane_check.lib
+  fault_candidate_child.cpp
+  test_dependency_invalidation.cpp
+  approval_inbox_panel.cpp
+  hybrid_run_lib.cpp
+  test_workspace_durability.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_workspace_durability.dir\Release\test_workspace_durability.lib
+  test_fault_edit_race.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_fault_edit_race.dir\Release\test_fault_edit_race.lib
+  test_projectm_loader.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_projectm_loader.dir\Release\test_projectm_loader.lib
+  test_extensions.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_extensions.dir\Release\test_extensions.lib
+  1>
+  test_comparison_journey_sqlite.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_comparison_journey_sqlite.dir\Release\test_comparison_journey_sqlite.lib
+  test_workspace_versions.cpp
+  instrument_source_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\instrument_source_core_check.dir\Release\instrument_source_core_check.lib
+  test_mgl_ast.cpp
+  test_ws_cli.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_ws_cli.dir\Release\test_ws_cli.lib
+  test_canonic_forms.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_canonic_forms.dir\Release\test_canonic_forms.lib
+  1>
+  test_orch_theorist.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_orch_theorist.dir\Release\test_orch_theorist.lib
+  1>Automatic MOC and UIC for target test_orch_revision
+  1>
+  test_retry_policy_sqlite.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_retry_policy_sqlite.dir\Release\test_retry_policy_sqlite.lib
+  1>
+  study_tool.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\study_tool.dir\Release\study_tool.lib
+  shell_theme_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\shell_theme_check.dir\Release\shell_theme_check.lib
+  shell_review_hub_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\shell_review_hub_check.dir\Release\shell_review_hub_check.lib
+  arrangement_template_panel.cpp
+  1>Automatic MOC and UIC for target test_task_assignment
+  1>
+  1>
+  test_visual.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_visual.dir\Release\test_visual.lib
+  test_staged_campaign.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_staged_campaign.dir\Release\test_staged_campaign.lib
+  fault_candidate_child.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\fault_candidate_child.dir\Release\fault_candidate_child.lib
+  test_provider_contract.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_provider_contract.dir\Release\test_provider_contract.lib
+  1>
+  llm_song_plan_check.cpp
+  test_mgl_preview.cpp
+  test_dependency_invalidation.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_dependency_invalidation.dir\Release\test_dependency_invalidation.lib
+  1>
+  test_melody_search.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_melody_search.dir\Release\test_melody_search.lib
+  test_metric_pitch.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_metric_pitch.dir\Release\test_metric_pitch.lib
+  mg_hybrid_run.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\Release\mg_hybrid_run.lib
+  workspace_crash_child.cpp
+  test_cancellation.cpp
+  test_orch_revision.cpp
+  test_collaborative_sqlite.cpp
+  test_mgl_ast.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_mgl_ast.dir\Release\test_mgl_ast.lib
+  test_workspace_versions.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_workspace_versions.dir\Release\test_workspace_versions.lib
+  aux_window.cpp
+  test_graph_composition.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_graph_composition.dir\Release\test_graph_composition.lib
+  1>
+  test_instrument_browser.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_instrument_browser.dir\Release\test_instrument_browser.lib
+  test_fluidsynth_backend.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_fluidsynth_backend.dir\Release\test_fluidsynth_backend.lib
+  test_voice_leading.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_voice_leading.dir\Release\test_voice_leading.lib
+  test_mgl_decompiler.cpp
+  1>Automatic MOC and UIC for target test_mgl_motif
+  test_tempo_position.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_tempo_position.dir\Release\test_tempo_position.lib
+  test_autonomous_mode.cpp
+  llm_song_plan_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\llm_song_plan_check.dir\Release\llm_song_plan_check.lib
+  1>
+  workspace_crash_child.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\workspace_crash_child.dir\Release\workspace_crash_child.lib
+  provider_budget_check.cpp
+  1>
+  test_mgl_preview.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_mgl_preview.dir\Release\test_mgl_preview.lib
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  hybrid_run.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\hybrid_run.dir\Release\hybrid_run.lib
+  meters_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\meters_core_check.dir\Release\meters_core_check.lib
+  brief_panel.cpp
+  test_orch_revision.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_orch_revision.dir\Release\test_orch_revision.lib
+  test_collaborative_sqlite.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_collaborative_sqlite.dir\Release\test_collaborative_sqlite.lib
+  1>
+  test_cancellation.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_cancellation.dir\Release\test_cancellation.lib
+  1>Automatic MOC and UIC for target test_mgl_parser
+  1>
+  test_critic_guided.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_critic_guided.dir\Release\test_critic_guided.lib
+  1>
+  1>
+  shell_icons_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\shell_icons_check.dir\Release\shell_icons_check.lib
+  1>
+  1>Automatic MOC and UIC for target test_edit_sync
+  1>
+  test_audio_listening.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_audio_listening.dir\Release\test_audio_listening.lib
+  test_export.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_export.dir\Release\test_export.lib
+  1>
+  1>
+  provider_handoff_check.cpp
+  test_mgl_decompiler.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_mgl_decompiler.dir\Release\test_mgl_decompiler.lib
+  test_chunked_render.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_chunked_render.dir\Release\test_chunked_render.lib
+  1>Automatic MOC and UIC for target test_orch_critic
+  test_task_assignment.cpp
+  test_hybrid_run.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_hybrid_run.dir\Release\test_hybrid_run.lib
+  1>Automatic MOC and UIC for target test_orch_transition
+  provider_smoke_lib.cpp
+  1>
+  1>
+  1>
+  shell_palette_catalogue_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\shell_palette_catalogue_check.dir\Release\shell_palette_catalogue_check.lib
+  test_phrase_architecture.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_phrase_architecture.dir\Release\test_phrase_architecture.lib
+  1>Automatic MOC and UIC for target test_mgl_corpus
+  candidate_annotation_panel.cpp
+  1>
+  test_melodic_expectation.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_melodic_expectation.dir\Release\test_melodic_expectation.lib
+  1>Automatic MOC and UIC for target test_mgl_compiler
+  1>
+  1>
+  1>
+  1>
+  1>Automatic MOC and UIC for target test_pause_resume
+  1>
+  resume_routing_check.cpp
+  1>
+  1>
+  candidate_browser_panel.cpp
+  1>
+  1>Automatic MOC and UIC for target test_orch_orchestrator
+  1>
+  provider_handoff_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\provider_handoff_check.dir\Release\provider_handoff_check.lib
+  1>
+  test_diversity_search.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_diversity_search.dir\Release\test_diversity_search.lib
+  1>
+  1>
+  1>Automatic MOC and UIC for target test_mgl_editor_support
+  timeline_navigation_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\timeline_navigation_check.dir\Release\timeline_navigation_check.lib
+  ab_audition_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\ab_audition_check.dir\Release\ab_audition_check.lib
+  1>
+  1>Automatic MOC and UIC for target test_mgl_robustness
+  1>Automatic MOC and UIC for target test_mgl_semantic
+  1>Automatic MOC and UIC for target test_orch_lead_composer
+  mg_provider_smoke.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\Release\mg_provider_smoke.lib
+  test_task_assignment.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_task_assignment.dir\Release\test_task_assignment.lib
+  1>Automatic MOC and UIC for target test_orch_bass
+  test_generators.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_generators.dir\Release\test_generators.lib
+  1>Automatic MOC and UIC for target test_mgl_patch
+  test_harmonic_progressions.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_harmonic_progressions.dir\Release\test_harmonic_progressions.lib
+  test_metric_catalog.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_metric_catalog.dir\Release\test_metric_catalog.lib
+  shell_levels_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\shell_levels_check.dir\Release\shell_levels_check.lib
+  1>
+  1>
+  test_metric_expressive.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_metric_expressive.dir\Release\test_metric_expressive.lib
+  1>
+  profile_tool.cpp
+  1>
+  1>
+  1>
+  1>Automatic MOC and UIC for target test_orch_counterpoint
+  test_mgl_editor_support.cpp
+  1>Automatic MOC and UIC for target test_collaborative_mode
+  1>Automatic MOC and UIC for target test_mgl_harmony
+  test_orch_critic.cpp
+  test_reaction_automata.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_reaction_automata.dir\Release\test_reaction_automata.lib
+  test_stream.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_stream.dir\Release\test_stream.lib
+  resume_routing_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\resume_routing_core_check.dir\Release\resume_routing_core_check.lib
+  candidate_decisions_panel.cpp
+  provider_budget_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\provider_budget_core_check.dir\Release\provider_budget_core_check.lib
+  1>
+  test_mgl_compiler.cpp
+  test_autonomous_mode.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_autonomous_mode.dir\Release\test_autonomous_mode.lib
+  workspace_blob_check.cpp
+  tempo_position_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\tempo_position_core_check.dir\Release\tempo_position_core_check.lib
+  1>
+  1>
+  test_edit_sync.cpp
+  1>
+  1>
+  timeline_hierarchy_check.cpp
+  timeline_compare_check.cpp
+  1>
+  workspace_health_check.cpp
+  profile_tool.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\profile_tool.dir\Release\profile_tool.lib
+  test_orch_expression.cpp
+  workspace_blob_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\workspace_blob_core_check.dir\Release\workspace_blob_core_check.lib
+  test_comparative_real_arms.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_comparative_real_arms.dir\Release\test_comparative_real_arms.lib
+  1>
+  workspace_autosave_check.cpp
+  candidate_diff_panel.cpp
+  test_mgl_editor_support.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_mgl_editor_support.dir\Release\test_mgl_editor_support.lib
+  timeline_hierarchy_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\timeline_hierarchy_check.dir\Release\timeline_hierarchy_check.lib
+  strategy_browser_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\strategy_browser_check.dir\Release\strategy_browser_check.lib
+  test_metric_interval.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_metric_interval.dir\Release\test_metric_interval.lib
+  1>Automatic MOC and UIC for target test_orch_percussion
+  shell_responsive_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\shell_responsive_check.dir\Release\shell_responsive_check.lib
+  test_tool_loop.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_tool_loop.dir\Release\test_tool_loop.lib
+  timeline_compare_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\timeline_compare_check.dir\Release\timeline_compare_check.lib
+  test_metric_harmonic.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_metric_harmonic.dir\Release\test_metric_harmonic.lib
+  test_metric_audio.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_metric_audio.dir\Release\test_metric_audio.lib
+  test_instrument_source.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_instrument_source.dir\Release\test_instrument_source.lib
+  workspace_health_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\workspace_health_core_check.dir\Release\workspace_health_core_check.lib
+  1>
+  workspace_archive_check.cpp
+  test_mgl_motif.cpp
+  workspace_budget_link_check.cpp
+  1>
+  test_orch_critic.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_orch_critic.dir\Release\test_orch_critic.lib
+  shell_view_session_check.cpp
+  test_mgl_compiler.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_mgl_compiler.dir\Release\test_mgl_compiler.lib
+  workspace_autosave_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\workspace_autosave_core_check.dir\Release\workspace_autosave_core_check.lib
+  test_mgl_corpus.cpp
+  provider_smoke.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\provider_smoke.dir\Release\provider_smoke.lib
+  test_edit_sync.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_edit_sync.dir\Release\test_edit_sync.lib
+  command_palette.cpp
+  workspace_archive_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\workspace_archive_core_check.dir\Release\workspace_archive_core_check.lib
+  test_core_model.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_core_model.dir\Release\test_core_model.lib
+  test_orch_orchestrator.cpp
+  test_orch_expression.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_orch_expression.dir\Release\test_orch_expression.lib
+  test_orch_percussion.cpp
+  workspace_disk_fault_check.cpp
+  workspace_budget_link_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\workspace_budget_link_core_check.dir\Release\workspace_budget_link_core_check.lib
+  test_orch_transition.cpp
+  shell_view_session_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\shell_view_session_check.dir\Release\shell_view_session_check.lib
+  1>
+  1>
+  test_mgl_motif.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_mgl_motif.dir\Release\test_mgl_motif.lib
+  1>
+  transcript_vault_check.cpp
+  test_paired_stats.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_paired_stats.dir\Release\test_paired_stats.lib
+  test_rhythm_grammar.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_rhythm_grammar.dir\Release\test_rhythm_grammar.lib
+  1>
+  test_metric_tension.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_metric_tension.dir\Release\test_metric_tension.lib
+  1>
+  1>
+  workspace_disk_fault_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\workspace_disk_fault_core_check.dir\Release\workspace_disk_fault_core_check.lib
+  test_mutation_catalog.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_mutation_catalog.dir\Release\test_mutation_catalog.lib
+  1>Automatic MOC and UIC for target test_session_service
+  workspace_atomic_check.cpp
+  1>
+  1>
+  test_mgl_corpus.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_mgl_corpus.dir\Release\test_mgl_corpus.lib
+  test_ranking.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_ranking.dir\Release\test_ranking.lib
+  transcript_vault_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\transcript_vault_core_check.dir\Release\transcript_vault_core_check.lib
+  compare_dock.cpp
+  test_orch_orchestrator.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_orch_orchestrator.dir\Release\test_orch_orchestrator.lib
+  1>Automatic MOC and UIC for target test_orch_context
+  1>
+  test_mgl_parser.cpp
+  test_orch_percussion.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_orch_percussion.dir\Release\test_orch_percussion.lib
+  test_preference_model.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_preference_model.dir\Release\test_preference_model.lib
+  test_track_naming.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_track_naming.dir\Release\test_track_naming.lib
+  1>
+  1>Automatic MOC and UIC for target test_guided_mode
+  parallel_roles_check.cpp
+  test_provider_smoke.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_provider_smoke.dir\Release\test_provider_smoke.lib
+  1>
+  test_orch_transition.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_orch_transition.dir\Release\test_orch_transition.lib
+  1>
+  1>
+  1>
+  region_locks_check.cpp
+  test_task_lifecycle.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_task_lifecycle.dir\Release\test_task_lifecycle.lib
+  workspace_backup_schedule_check.cpp
+  test_mgl_robustness.cpp
+  1>
+  1>
+  1>
+  1>
+  test_session_service.cpp
+  Generating Code...
+  workspace_atomic_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\workspace_atomic_core_check.dir\Release\workspace_atomic_core_check.lib
+  1>Automatic MOC and UIC for target test_orch_form
+  1>
+  1>
+  provider_audit_check.cpp
+  test_mgl_parser.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_mgl_parser.dir\Release\test_mgl_parser.lib
+  parallel_roles_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\parallel_roles_core_check.dir\Release\parallel_roles_core_check.lib
+  1>
+  workspace_history_search_check.cpp
+  test_localization.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_localization.dir\Release\test_localization.lib
+  workspace_backup_schedule_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\workspace_backup_schedule_core_check.dir\Release\workspace_backup_schedule_core_check.lib
+  provider_audit_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\provider_audit_core_check.dir\Release\provider_audit_core_check.lib
+  1>
+  regression_tool.cpp
+  test_blind_listening.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_blind_listening.dir\Release\test_blind_listening.lib
+  test_tonal_motion.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_tonal_motion.dir\Release\test_tonal_motion.lib
+  workspace_journal_maintenance_check.cpp
+  1>
+  test_spectral_mappings.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_spectral_mappings.dir\Release\test_spectral_mappings.lib
+  test_orch_form.cpp
+  region_locks_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\region_locks_check.dir\Release\region_locks_check.lib
+  1>
+  1>Automatic MOC and UIC for target test_mgl_transaction
+  1>Automatic MOC and UIC for target test_orch_rhythm
+  1>
+  workspace_journal_maintenance_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\workspace_journal_maintenance_core_check.dir\Release\workspace_journal_maintenance_core_check.lib
+  test_orch_counterpoint.cpp
+  test_role_routing.cpp
+  test_arpeggio_extensions.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_arpeggio_extensions.dir\Release\test_arpeggio_extensions.lib
+  song_metrics_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\song_metrics_check.dir\Release\song_metrics_check.lib
+  test_mgl_robustness.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_mgl_robustness.dir\Release\test_mgl_robustness.lib
+  validity_tool.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\validity_tool.dir\Release\validity_tool.lib
+  1>
+  shell_aux_windows_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\shell_aux_windows_check.dir\Release\shell_aux_windows_check.lib
+  test_mgl_harmony.cpp
+  1>
+  workspace_history_search_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\workspace_history_search_core_check.dir\Release\workspace_history_search_core_check.lib
+  test_orch_bass.cpp
+  test_mgl_transaction.cpp
+  test_theory.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_theory.dir\Release\test_theory.lib
+  workspace_envelope_check.cpp
+  regression_tool.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\regression_tool.dir\Release\regression_tool.lib
+  test_session_service.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_session_service.dir\Release\test_session_service.lib
+  1>
+  test_campaign.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_campaign.dir\Release\test_campaign.lib
+  test_mixer.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_mixer.dir\Release\test_mixer.lib
+  workspace_branch_switch_check.cpp
+  workspace_envelope_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\workspace_envelope_core_check.dir\Release\workspace_envelope_core_check.lib
+  test_role_routing.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_role_routing.dir\Release\test_role_routing.lib
+  1>
+  test_audit.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_audit.dir\Release\test_audit.lib
+  test_mgl_semantic.cpp
+  workspace_service_check.cpp
+  workspace_branch_switch_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\workspace_branch_switch_core_check.dir\Release\workspace_branch_switch_core_check.lib
+  shell_presentation_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\shell_presentation_check.dir\Release\shell_presentation_check.lib
+  test_orch_rhythm.cpp
+  test_orch_counterpoint.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_orch_counterpoint.dir\Release\test_orch_counterpoint.lib
+  1>
+  test_orch_form.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_orch_form.dir\Release\test_orch_form.lib
+  1>
+  workspace_service_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\workspace_service_core_check.dir\Release\workspace_service_core_check.lib
+  test_mgl_harmony.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_mgl_harmony.dir\Release\test_mgl_harmony.lib
+  1>
+  pipeline_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\pipeline_core_check.dir\Release\pipeline_core_check.lib
+  visual_feed_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\visual_feed_check.dir\Release\visual_feed_check.lib
+  test_orch_context.cpp
+  test_catalog.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_catalog.dir\Release\test_catalog.lib
+  1>
+  1>
+  test_mgl_patch.cpp
+  Compiling...
+  compare_metrics_panel.cpp
+  1>
+  retry_policy_check.cpp
+  timeline_range_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\timeline_range_check.dir\Release\timeline_range_check.lib
+  test_lab.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_lab.dir\Release\test_lab.lib
+  test_render_cache.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_render_cache.dir\Release\test_render_cache.lib
+  test_consent_policy.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_consent_policy.dir\Release\test_consent_policy.lib
+  workspace_history_manifest_check.cpp
+  workspace_persistent_undo_check.cpp
+  test_orch_bass.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_orch_bass.dir\Release\test_orch_bass.lib
+  test_mgl_semantic.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_mgl_semantic.dir\Release\test_mgl_semantic.lib
+  test_mgl_transaction.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_mgl_transaction.dir\Release\test_mgl_transaction.lib
+  1>
+  1>Automatic MOC and UIC for target test_conflict_resolution
+  1>Automatic MOC and UIC for target test_mgl_coverage
+  1>
+  1>
+  workspace_restore_check.cpp
+  test_orch_rhythm.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_orch_rhythm.dir\Release\test_orch_rhythm.lib
+  workspace_archive_import_check.cpp
+  workspace_restore_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\workspace_restore_core_check.dir\Release\workspace_restore_core_check.lib
+  1>
+  workspace_archive_import_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\workspace_archive_import_core_check.dir\Release\workspace_archive_import_core_check.lib
+  test_mgl_patch.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_mgl_patch.dir\Release\test_mgl_patch.lib
+  test_conflict_resolution.cpp
+  workspace_persistent_undo_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\workspace_persistent_undo_core_check.dir\Release\workspace_persistent_undo_core_check.lib
+  1>
+  1>
+  1>Automatic MOC and UIC for target test_mgl_arrangement
+  1>
+  workspace_merge_conflicts_check.cpp
+  1>
+  1>
+  1>
+  1>
+  test_accompaniment_textures.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_accompaniment_textures.dir\Release\test_accompaniment_textures.lib
+  1>
+  1>
+  note_diff_check.cpp
+  1>
+  test_orch_context.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_orch_context.dir\Release\test_orch_context.lib
+  workspace_history_manifest_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\workspace_history_manifest_core_check.dir\Release\workspace_history_manifest_core_check.lib
+  test_midi.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_midi.dir\Release\test_midi.lib
+  composer_session.cpp
+  1>
+  1>
+  variant_ranking_check.cpp
+  retry_policy_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\retry_policy_core_check.dir\Release\retry_policy_core_check.lib
+  1>
+  1>
+  1>
+  test_pause_resume.cpp
+  test_metric_form.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_metric_form.dir\Release\test_metric_form.lib
+  1>
+  1>Automatic MOC and UIC for target test_orch_harmony
+  test_orch_lead_composer.cpp
+  workspace_merge_conflicts_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\workspace_merge_conflicts_core_check.dir\Release\workspace_merge_conflicts_core_check.lib
+  test_guided_mode.cpp
+  test_orchestration_textures.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_orchestration_textures.dir\Release\test_orchestration_textures.lib
+  test_motif_transforms.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_motif_transforms.dir\Release\test_motif_transforms.lib
+  test_genre_profiles.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_genre_profiles.dir\Release\test_genre_profiles.lib
+  workspace_library_check.cpp
+  test_metric_rhythm.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_metric_rhythm.dir\Release\test_metric_rhythm.lib
+  1>
+  midi_live_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\midi_live_core_check.dir\Release\midi_live_core_check.lib
+  workspace_schema_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\workspace_schema_core_check.dir\Release\workspace_schema_core_check.lib
+  note_diff_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\note_diff_check.dir\Release\note_diff_check.lib
+  test_groove_algorithms.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_groove_algorithms.dir\Release\test_groove_algorithms.lib
+  1>
+  real_validation.cpp
+  test_collaborative_mode.cpp
+  workspace_version_diff_check.cpp
+  variant_ranking_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\variant_ranking_check.dir\Release\variant_ranking_check.lib
+  workspace_library_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\workspace_library_core_check.dir\Release\workspace_library_core_check.lib
+  1>
+  test_mgl_arrangement.cpp
+  1>Automatic MOC and UIC for target test_orch_state
+  test_conflict_resolution.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_conflict_resolution.dir\Release\test_conflict_resolution.lib
+  test_orch_state.cpp
+  1>
+  workspace_version_diff_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\workspace_version_diff_core_check.dir\Release\workspace_version_diff_core_check.lib
+  test_comparative_benchmark.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_comparative_benchmark.dir\Release\test_comparative_benchmark.lib
+  test_evolution.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_evolution.dir\Release\test_evolution.lib
+  test_pause_resume.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_pause_resume.dir\Release\test_pause_resume.lib
+  pianoroll_drums_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\pianoroll_drums_check.dir\Release\pianoroll_drums_check.lib
+  1>
+  workspace_plan_bridge_check.cpp
+  workspace_selective_merge_check.cpp
+  test_orch_lead_composer.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_orch_lead_composer.dir\Release\test_orch_lead_composer.lib
+  1>
+  1>
+  pianoroll_playhead_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\pianoroll_playhead_check.dir\Release\pianoroll_playhead_check.lib
+  workspace_legacy_import_check.cpp
+  composer_tabs.cpp
+  test_context_minimization.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_context_minimization.dir\Release\test_context_minimization.lib
+  workspace_backup_check.cpp
+  test_guided_mode.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_guided_mode.dir\Release\test_guided_mode.lib
+  1>Automatic MOC and UIC for target test_task_dag
+  test_collaborative_mode.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_collaborative_mode.dir\Release\test_collaborative_mode.lib
+  test_math.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_math.dir\Release\test_math.lib
+  test_mgl_arrangement.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_mgl_arrangement.dir\Release\test_mgl_arrangement.lib
+  1>
+  test_percussion_composition.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_percussion_composition.dir\Release\test_percussion_composition.lib
+  1>
+  workspace_plan_bridge_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\workspace_plan_bridge_core_check.dir\Release\workspace_plan_bridge_core_check.lib
+  1>Automatic MOC and UIC for target test_mgl_format
+  workspace_selective_merge_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\workspace_selective_merge_core_check.dir\Release\workspace_selective_merge_core_check.lib
+  test_integer_sequences.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_integer_sequences.dir\Release\test_integer_sequences.lib
+  composer_workbench.cpp
+  1>Automatic MOC and UIC for target test_result_ingestion
+  workspace_writer_check.cpp
+  1>
+  test_orch_state.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_orch_state.dir\Release\test_orch_state.lib
+  1>
+  workspace_recovery_check.cpp
+  1>
+  timeline_lanes_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\timeline_lanes_check.dir\Release\timeline_lanes_check.lib
+  1>
+  1>
+  mg_real_validation.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\Release\mg_real_validation.lib
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  workspace_storage_budget_check.cpp
+  test_mgl_coverage.cpp
+  workspace_journal_lifecycle_check.cpp
+  1>
+  1>
+  workspace_legacy_import_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\workspace_legacy_import_core_check.dir\Release\workspace_legacy_import_core_check.lib
+  1>
+  1>Automatic MOC and UIC for target test_mgl_schema
+  workspace_writer_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\workspace_writer_core_check.dir\Release\workspace_writer_core_check.lib
+  1>
+  1>
+  1>
+  context_action_dialog.cpp
+  test_structured.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_structured.dir\Release\test_structured.lib
+  workspace_migration_safety_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\workspace_migration_safety_core_check.dir\Release\workspace_migration_safety_core_check.lib
+  test_metric_groove.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_metric_groove.dir\Release\test_metric_groove.lib
+  test_metric_voice.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_metric_voice.dir\Release\test_metric_voice.lib
+  test_stochastic_phrases.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_stochastic_phrases.dir\Release\test_stochastic_phrases.lib
+  workspace_branch_creation_check.cpp
+  workspace_backup_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\workspace_backup_core_check.dir\Release\workspace_backup_core_check.lib
+  1>
+  workspace_shutdown_check.cpp
+  1>
+  1>
+  workspace_revision_metadata_check.cpp
+  workspace_session_record_check.cpp
+  workspace_workbench_bridge_check.cpp
+  workspace_recovery_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\workspace_recovery_core_check.dir\Release\workspace_recovery_core_check.lib
+  workspace_journal_lifecycle_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\workspace_journal_lifecycle_core_check.dir\Release\workspace_journal_lifecycle_core_check.lib
+  test_orch_harmony.cpp
+  1>
+  real_validation.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\real_validation.dir\Release\real_validation.lib
+  1>
+  test_real_validation_connect.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_real_validation_connect.dir\Release\test_real_validation_connect.lib
+  workspace_storage_budget_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\workspace_storage_budget_core_check.dir\Release\workspace_storage_budget_core_check.lib
+  workspace_identity_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\workspace_identity_core_check.dir\Release\workspace_identity_core_check.lib
+  context_ai_actions.cpp
+  workspace_session_record_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\workspace_session_record_core_check.dir\Release\workspace_session_record_core_check.lib
+  workspace_branch_creation_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\workspace_branch_creation_core_check.dir\Release\workspace_branch_creation_core_check.lib
+  workspace_open_progress_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\workspace_open_progress_check.dir\Release\workspace_open_progress_check.lib
+  test_meters.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_meters.dir\Release\test_meters.lib
+  workspace_shutdown_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\workspace_shutdown_core_check.dir\Release\workspace_shutdown_core_check.lib
+  1>
+  1>
+  1>
+  workspace_document_bridge_check.cpp
+  test_result_ingestion.cpp
+  test_mgl_schema.cpp
+  test_task_dag.cpp
+  workspace_revision_metadata_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\workspace_revision_metadata_core_check.dir\Release\workspace_revision_metadata_core_check.lib
+  workspace_revision_graph_check.cpp
+  workspace_inflight_check.cpp
+  workspace_workbench_bridge_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\workspace_workbench_bridge_core_check.dir\Release\workspace_workbench_bridge_core_check.lib
+  test_mgl_coverage.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_mgl_coverage.dir\Release\test_mgl_coverage.lib
+  workspace_receipt_check.cpp
+  workspace_read_model_check.cpp
+  test_transition_generation.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_transition_generation.dir\Release\test_transition_generation.lib
+  workspace_document_bridge_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\workspace_document_bridge_core_check.dir\Release\workspace_document_bridge_core_check.lib
+  workspace_revision_graph_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\workspace_revision_graph_core_check.dir\Release\workspace_revision_graph_core_check.lib
+  workspace_inflight_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\workspace_inflight_core_check.dir\Release\workspace_inflight_core_check.lib
+  workspace_named_versions_check.cpp
+  test_orch_harmony.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_orch_harmony.dir\Release\test_orch_harmony.lib
+  test_security.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_security.dir\Release\test_security.lib
+  1>
+  context_inspector.cpp
+  workspace_revision_restore_check.cpp
+  1>
+  workspace_receipt_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\workspace_receipt_core_check.dir\Release\workspace_receipt_core_check.lib
+  test_task_dag.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_task_dag.dir\Release\test_task_dag.lib
+  test_result_ingestion.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_result_ingestion.dir\Release\test_result_ingestion.lib
+  test_mgl_schema.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_mgl_schema.dir\Release\test_mgl_schema.lib
+  1>
+  cost_token_panel.cpp
+  workspace_named_versions_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\workspace_named_versions_core_check.dir\Release\workspace_named_versions_core_check.lib
+  1>
+  1>
+  workspace_revision_restore_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\workspace_revision_restore_core_check.dir\Release\workspace_revision_restore_core_check.lib
+  1>
+  1>
+  1>
+  1>Automatic MOC and UIC for target test_role_context
+  document.cpp
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>Automatic MOC and UIC for target test_orch_melody
+  1>
+  1>Automatic MOC and UIC for target test_orch_genre
+  editors.cpp
+  test_local_refinement.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_local_refinement.dir\Release\test_local_refinement.lib
+  1>
+  workspace_read_model_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\workspace_read_model_core_check.dir\Release\workspace_read_model_core_check.lib
+  test_minimalism_phase.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_minimalism_phase.dir\Release\test_minimalism_phase.lib
+  test_production_midi.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_production_midi.dir\Release\test_production_midi.lib
+  test_provider_profile.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_provider_profile.dir\Release\test_provider_profile.lib
+  test_resilience.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_resilience.dir\Release\test_resilience.lib
+  test_orch_genre.cpp
+  test_orch_melody.cpp
+  test_song.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_song.dir\Release\test_song.lib
+  test_structure_adherence.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_structure_adherence.dir\Release\test_structure_adherence.lib
+  test_transport_state.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_transport_state.dir\Release\test_transport_state.lib
+  track_ops_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\track_ops_check.dir\Release\track_ops_check.lib
+  timeline_markers_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\timeline_markers_check.dir\Release\timeline_markers_check.lib
+  test_role_context.cpp
+  variant_jobs_check.cpp
+  visualization_integration_check.cpp
+  workspace_agent_provider_check.cpp
+  test_mgl_format.cpp
+  workspace_history_integration_check.cpp
+  workspace_intent_check.cpp
+  energy_curve_panel.cpp
+  evaluation.cpp
+  transport_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\transport_core_check.dir\Release\transport_core_check.lib
+  workspace_checkpoint_check.cpp
+  workspace_agent_provider_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\workspace_agent_provider_core_check.dir\Release\workspace_agent_provider_core_check.lib
+  test_orch_melody.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_orch_melody.dir\Release\test_orch_melody.lib
+  workspace_history_integration_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\workspace_history_integration_core_check.dir\Release\workspace_history_integration_core_check.lib
+  visualization_integration_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\visualization_integration_check.dir\Release\visualization_integration_check.lib
+  workspace_intent_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\workspace_intent_core_check.dir\Release\workspace_intent_core_check.lib
+  test_mgl_format.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_mgl_format.dir\Release\test_mgl_format.lib
+  workspace_durability_check.cpp
+  variant_jobs_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\variant_jobs_check.dir\Release\variant_jobs_check.lib
+  test_role_context.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_role_context.dir\Release\test_role_context.lib
+  workspace_candidate_promotion_check.cpp
+  test_orch_genre.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_orch_genre.dir\Release\test_orch_genre.lib
+  workspace_checkpoint_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\workspace_checkpoint_core_check.dir\Release\workspace_checkpoint_core_check.lib
+  export_assistant_dialog.cpp
+  workspace_durability_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\workspace_durability_core_check.dir\Release\workspace_durability_core_check.lib
+  workspace_candidate_promotion_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\workspace_candidate_promotion_core_check.dir\Release\workspace_candidate_promotion_core_check.lib
+  generator_browser.cpp
+  global_transport_bar.cpp
+  harmony_lane_panel.cpp
+  history_search_dialog.cpp
+  inline_correction_panel.cpp
+  instrument_browser.cpp
+  instrument_preview.cpp
+  Generating Code...
+  Compiling...
+  key_audition.cpp
+  level_presenter.cpp
+  mainwindow.cpp
+  merge_dialog.cpp
+  mgl_editor.cpp
+  midi_recorder.cpp
+  motif_lane_panel.cpp
+  next_action_card.cpp
+  notification_area.cpp
+  offline_fallback_panel.cpp
+  palette_routes.cpp
+  panel_help.cpp
+  panels.cpp
+  panels_tab.cpp
+  pianoroll_edit.cpp
+  plan_card_panel.cpp
+  plan_editor_panel.cpp
+  preference_feedback_panel.cpp
+  progress_map_panel.cpp
+  project_header_bar.cpp
+  Generating Code...
+  Compiling...
+  prompt_history_panel.cpp
+  proposal_detail_panel.cpp
+  provenance_badge_label.cpp
+  provider_handoff_dialog.cpp
+  provider_studio.cpp
+  queue_controls_panel.cpp
+  quick_start_wizard.cpp
+  refused_plan_dialog.cpp
+  region_instruction_panel.cpp
+  region_lock_panel.cpp
+  result_summary_panel.cpp
+  review_hub.cpp
+  review_hub_wiring.cpp
+  reviewer_dashboard_panel.cpp
+  revision_request_panel.cpp
+  role_catalog_panel.cpp
+  role_config_panel.cpp
+  role_task_cards_panel.cpp
+  role_views_host.cpp
+  roll_audition_bridge.cpp
+  Generating Code...
+  Compiling...
+  run_policy_panel.cpp
+  section_edit_panel.cpp
+  session_controls_bar.cpp
+  settings_window.cpp
+  shell_presentation.cpp
+  side_by_side_panel.cpp
+  simple_compose_page.cpp
+  stage_history_panel.cpp
+  start_screen.cpp
+  storage_dialog.cpp
+  studio_pages.cpp
+  studio_shell.cpp
+  take_review_dialog.cpp
+  task_conflict_panel.cpp
+  task_event_strip.cpp
+  template_panel.cpp
+  timeline_compare_panel.cpp
+  timeline_view.cpp
+  track_manager_panel.cpp
+  track_mixer.cpp
+  Generating Code...
+  Compiling...
+  transcript_controls.cpp
+  transport_status.cpp
+  variant_generation_panel.cpp
+  variant_ranking_panel.cpp
+  Generating Code...
+  mg_gui.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\src\gui\Release\mg_gui.lib
+  1>
+  1>
+  1>
+  1>Automatic MOC and UIC for target test_professional_mode
+  1>Automatic MOC and UIC for target test_accessibility_review
+  1>Automatic MOC and UIC for target test_key_audition
+  roll_render_bench.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\roll_render_bench.dir\Release\roll_render_bench.lib
+  1>Automatic MOC and UIC for target test_provider_entrypoints
+  1>Automatic MOC and UIC for target test_accessible_alerts
+  screenshot_inventory.cpp
+  1>
+  memory_budget_bench.cpp
+  1>Automatic MOC and UIC for target test_preference_feedback_panel
+  1>
+  fault_edit_child.cpp
+  1>Automatic MOC and UIC for target test_agent_handoff_panel
+  1>Automatic MOC and UIC for target test_agent_overlay_panel
+  startup_resume_bench.cpp
+  1>Automatic MOC and UIC for target test_brief_panel
+  1>
+  1>Automatic MOC and UIC for target test_arrangement_template_panel
+  1>Automatic MOC and UIC for target test_agent_filters_panel
+  1>Automatic MOC and UIC for target test_composer_accessibility
+  frame_budget_bench.cpp
+  1>Automatic MOC and UIC for target test_ai_connection_wiring
+  1>
+  interaction_latency_bench.cpp
+  test_agent_filters_panel.cpp
+  test_accessible_alerts.cpp
+  1>Automatic MOC and UIC for target test_energy_curve_panel
+  test_brief_panel.cpp
+  1>Automatic MOC and UIC for target test_compare_metrics_panel
+  memory_budget_bench.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\memory_budget_bench.dir\Release\memory_budget_bench.lib
+  test_provider_entrypoints.cpp
+  test_ai_connection_wiring.cpp
+  fault_edit_child.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\fault_edit_child.dir\Release\fault_edit_child.lib
+  test_energy_curve_panel.cpp
+  startup_resume_bench.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\startup_resume_bench.dir\Release\startup_resume_bench.lib
+  frame_budget_bench.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\frame_budget_bench.dir\Release\frame_budget_bench.lib
+  test_agent_handoff_panel.cpp
+  test_composer_accessibility.cpp
+  interaction_latency_bench.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\interaction_latency_bench.dir\Release\interaction_latency_bench.lib
+  1>Automatic MOC and UIC for target test_layered_roll_accessibility
+  screenshot_inventory.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\screenshot_inventory.dir\Release\screenshot_inventory.lib
+  1>Automatic MOC and UIC for target test_notifications
+  test_agent_filters_panel.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_agent_filters_panel.dir\Release\test_agent_filters_panel.lib
+  1>Automatic MOC and UIC for target test_agent_findings_panel
+  1>Automatic MOC and UIC for target test_layered_roll_focus
+  1>Automatic MOC and UIC for target test_accessible_arrangement
+  test_agent_findings_panel.cpp
+  test_layered_roll_accessibility.cpp
+  test_brief_panel.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_brief_panel.dir\Release\test_brief_panel.lib
+  test_accessible_alerts.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_accessible_alerts.dir\Release\test_accessible_alerts.lib
+  1>Automatic MOC and UIC for target test_layered_roll_move
+  1>
+  1>Automatic MOC and UIC for target test_composer_session
+  test_preference_feedback_panel.cpp
+  1>Automatic MOC and UIC for target test_layered_roll_proposal
+  1>Automatic MOC and UIC for target test_command_palette
+  1>Automatic MOC and UIC for target test_accessibility_gate
+  test_provider_entrypoints.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_provider_entrypoints.dir\Release\test_provider_entrypoints.lib
+  test_compare_metrics_panel.cpp
+  1>Automatic MOC and UIC for target test_contrast_audit
+  test_arrangement_template_panel.cpp
+  test_ai_connection_wiring.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_ai_connection_wiring.dir\Release\test_ai_connection_wiring.lib
+  1>Automatic MOC and UIC for target test_inline_correction_panel
+  test_energy_curve_panel.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_energy_curve_panel.dir\Release\test_energy_curve_panel.lib
+  1>Automatic MOC and UIC for target test_aux_windows
+  test_agent_handoff_panel.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_agent_handoff_panel.dir\Release\test_agent_handoff_panel.lib
+  1>Automatic MOC and UIC for target test_export_assistant
+  1>Automatic MOC and UIC for target test_responsive_layout
+  1>Automatic MOC and UIC for target test_arrangement_integration
+  test_composer_accessibility.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_composer_accessibility.dir\Release\test_composer_accessibility.lib
+  test_key_audition.cpp
+  1>Automatic MOC and UIC for target test_offline_fallback_panel
+  test_command_palette.cpp
+  test_arrangement_integration.cpp
+  1>Automatic MOC and UIC for target test_crash_before_dispatch
+  test_layered_roll_accessibility.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_layered_roll_accessibility.dir\Release\test_layered_roll_accessibility.lib
+  test_layered_roll_move.cpp
+  test_agent_findings_panel.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_agent_findings_panel.dir\Release\test_agent_findings_panel.lib
+  test_preference_feedback_panel.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_preference_feedback_panel.dir\Release\test_preference_feedback_panel.lib
+  test_accessibility_gate.cpp
+  test_responsive_layout.cpp
+  test_accessible_arrangement.cpp
+  test_inline_correction_panel.cpp
+  1>Automatic MOC and UIC for target test_candidate_annotation_panel
+  test_arrangement_template_panel.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_arrangement_template_panel.dir\Release\test_arrangement_template_panel.lib
+  test_compare_metrics_panel.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_compare_metrics_panel.dir\Release\test_compare_metrics_panel.lib
+  1>
+  1>Automatic MOC and UIC for target test_generator_browser
+  1>Automatic MOC and UIC for target test_progress_map_panel
+  test_generator_browser.cpp
+  1>Automatic MOC and UIC for target test_proposal_detail_panel
+  test_key_audition.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_key_audition.dir\Release\test_key_audition.lib
+  test_aux_windows.cpp
+  test_layered_roll_move.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_layered_roll_move.dir\Release\test_layered_roll_move.lib
+  test_arrangement_integration.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_arrangement_integration.dir\Release\test_arrangement_integration.lib
+  test_layered_roll_proposal.cpp
+  test_progress_map_panel.cpp
+  1>Automatic MOC and UIC for target test_composer_resume_run
+  test_inline_correction_panel.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_inline_correction_panel.dir\Release\test_inline_correction_panel.lib
+  test_command_palette.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_command_palette.dir\Release\test_command_palette.lib
+  1>Automatic MOC and UIC for target test_guided_tour
+  test_accessible_arrangement.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_accessible_arrangement.dir\Release\test_accessible_arrangement.lib
+  1>Automatic MOC and UIC for target test_candidate_decisions_panel
+  test_ai_settings_page.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_ai_settings_page.dir\Release\test_ai_settings_page.lib
+  1>Automatic MOC and UIC for target test_crash_after_candidate
+  1>Automatic MOC and UIC for target test_async_jobs
+  test_accessibility_gate.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_accessibility_gate.dir\Release\test_accessibility_gate.lib
+  1>Automatic MOC and UIC for target test_first_run_accessibility
+  1>Automatic MOC and UIC for target test_provider_handoff_dialog
+  1>Automatic MOC and UIC for target test_composer_workbench
+  1>Automatic MOC and UIC for target test_mgl_advanced_panel
+  1>Automatic MOC and UIC for target test_harmony_lane_panel
+  test_responsive_layout.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_responsive_layout.dir\Release\test_responsive_layout.lib
+  1>Automatic MOC and UIC for target test_result_summary_panel
+  test_contrast_audit.cpp
+  1>Automatic MOC and UIC for target test_layered_roll_gate
+  1>
+  1>Automatic MOC and UIC for target test_ai_song_flow
+  1>Automatic MOC and UIC for target test_composer_role_tools
+  1>Automatic MOC and UIC for target test_instrument_preview
+  test_composer_resume_run.cpp
+  1>Automatic MOC and UIC for target test_levels
+  1>Automatic MOC and UIC for target test_layered_roll_selection
+  test_instrument_preview.cpp
+  test_layered_roll_focus.cpp
+  test_layered_roll_proposal.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_layered_roll_proposal.dir\Release\test_layered_roll_proposal.lib
+  1>Automatic MOC and UIC for target test_cost_token_panel
+  test_progress_map_panel.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_progress_map_panel.dir\Release\test_progress_map_panel.lib
+  1>Automatic MOC and UIC for target test_document_workspace
+  test_crash_before_dispatch.cpp
+  test_candidate_annotation_panel.cpp
+  test_aux_windows.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_aux_windows.dir\Release\test_aux_windows.lib
+  1>Automatic MOC and UIC for target test_layered_roll_accel
+  test_generator_browser.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_generator_browser.dir\Release\test_generator_browser.lib
+  test_cost_token_panel.cpp
+  1>Automatic MOC and UIC for target test_mgl_editor
+  test_proposal_detail_panel.cpp
+  test_provider_handoff_dialog.cpp
+  test_export_assistant.cpp
+  test_contrast_audit.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_contrast_audit.dir\Release\test_contrast_audit.lib
+  test_composer_resume_run.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_composer_resume_run.dir\Release\test_composer_resume_run.lib
+  1>Automatic MOC and UIC for target test_dpi_scaling
+  test_layered_roll_accel.cpp
+  test_mgl_editor.cpp
+  test_instrument_preview.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_instrument_preview.dir\Release\test_instrument_preview.lib
+  test_layered_roll_focus.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_layered_roll_focus.dir\Release\test_layered_roll_focus.lib
+  test_offline_fallback_panel.cpp
+  1>Automatic MOC and UIC for target test_layered_roll_stress
+  test_dpi_scaling.cpp
+  test_cost_token_panel.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_cost_token_panel.dir\Release\test_cost_token_panel.lib
+  test_candidate_annotation_panel.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_candidate_annotation_panel.dir\Release\test_candidate_annotation_panel.lib
+  1>Automatic MOC and UIC for target test_layered_roll_multiedit
+  test_crash_before_dispatch.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_crash_before_dispatch.dir\Release\test_crash_before_dispatch.lib
+  1>Automatic MOC and UIC for target test_key_file_panel
+  1>Automatic MOC and UIC for target test_motif_lane_panel
+  test_accessibility_review.cpp
+  1>Automatic MOC and UIC for target test_next_action_card
+  1>Automatic MOC and UIC for target test_refused_plan_view
+  1>Automatic MOC and UIC for target test_memory_budget
+  test_proposal_detail_panel.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_proposal_detail_panel.dir\Release\test_proposal_detail_panel.lib
+  test_next_action_card.cpp
+  test_result_summary_panel.cpp
+  test_provider_handoff_dialog.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_provider_handoff_dialog.dir\Release\test_provider_handoff_dialog.lib
+  test_layered_roll_accel.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_layered_roll_accel.dir\Release\test_layered_roll_accel.lib
+  1>Automatic MOC and UIC for target test_candidate_browser_panel
+  test_export_assistant.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_export_assistant.dir\Release\test_export_assistant.lib
+  test_agent_overlay_panel.cpp
+  test_key_file_panel.cpp
+  test_motif_lane_panel.cpp
+  1>Automatic MOC and UIC for target test_midi_input
+  test_refused_plan_view.cpp
+  test_offline_fallback_panel.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_offline_fallback_panel.dir\Release\test_offline_fallback_panel.lib
+  test_mgl_editor.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_mgl_editor.dir\Release\test_mgl_editor.lib
+  1>Automatic MOC and UIC for target test_journey_followups
+  test_layered_roll_gate.cpp
+  test_dpi_scaling.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_dpi_scaling.dir\Release\test_dpi_scaling.lib
+  test_layered_roll_multiedit.cpp
+  test_consent_dialog.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_consent_dialog.dir\Release\test_consent_dialog.lib
+  test_harmony_lane_panel.cpp
+  test_accessibility_review.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_accessibility_review.dir\Release\test_accessibility_review.lib
+  test_composer_session.cpp
+  test_agent_overlay_panel.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_agent_overlay_panel.dir\Release\test_agent_overlay_panel.lib
+  test_motif_lane_panel.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_motif_lane_panel.dir\Release\test_motif_lane_panel.lib
+  test_async_jobs.cpp
+  test_result_summary_panel.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_result_summary_panel.dir\Release\test_result_summary_panel.lib
+  test_notifications.cpp
+  test_next_action_card.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_next_action_card.dir\Release\test_next_action_card.lib
+  test_ai_song_flow.cpp
+  1>Automatic MOC and UIC for target test_midi_recording
+  test_key_file_panel.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_key_file_panel.dir\Release\test_key_file_panel.lib
+  1>Automatic MOC and UIC for target test_prompt_history_panel
+  test_crash_after_candidate.cpp
+  test_layered_roll_gate.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_layered_roll_gate.dir\Release\test_layered_roll_gate.lib
+  test_journey_followups.cpp
+  test_mgl_advanced_panel.cpp
+  test_refused_plan_view.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_refused_plan_view.dir\Release\test_refused_plan_view.lib
+  test_layered_roll_multiedit.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_layered_roll_multiedit.dir\Release\test_layered_roll_multiedit.lib
+  test_connect_claude_dialog.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_connect_claude_dialog.dir\Release\test_connect_claude_dialog.lib
+  test_composer_role_tools.cpp
+  test_candidate_browser_panel.cpp
+  test_harmony_lane_panel.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_harmony_lane_panel.dir\Release\test_harmony_lane_panel.lib
+  test_levels.cpp
+  test_async_jobs.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_async_jobs.dir\Release\test_async_jobs.lib
+  test_layered_roll_stress.cpp
+  test_composer_session.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_composer_session.dir\Release\test_composer_session.lib
+  test_midi_input.cpp
+  test_notifications.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_notifications.dir\Release\test_notifications.lib
+  1>Automatic MOC and UIC for target test_open_progress
+  test_ai_song_flow.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_ai_song_flow.dir\Release\test_ai_song_flow.lib
+  test_memory_budget.cpp
+  test_open_progress.cpp
+  test_mgl_advanced_panel.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_mgl_advanced_panel.dir\Release\test_mgl_advanced_panel.lib
+  test_crash_after_candidate.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_crash_after_candidate.dir\Release\test_crash_after_candidate.lib
+  1>Automatic MOC and UIC for target test_panels_tab
+  test_candidate_browser_panel.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_candidate_browser_panel.dir\Release\test_candidate_browser_panel.lib
+  test_professional_mode.cpp
+  test_composer_role_tools.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_composer_role_tools.dir\Release\test_composer_role_tools.lib
+  1>
+  test_ab_audition.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_ab_audition.dir\Release\test_ab_audition.lib
+  test_journey_followups.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_journey_followups.dir\Release\test_journey_followups.lib
+  test_document_workspace.cpp
+  1>
+  1>Automatic MOC and UIC for target test_provider_panel
+  studio_baseline.cpp
+  test_layered_roll_stress.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_layered_roll_stress.dir\Release\test_layered_roll_stress.lib
+  1>Automatic MOC and UIC for target test_layered_roll_navigation
+  test_levels.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_levels.dir\Release\test_levels.lib
+  1>Automatic MOC and UIC for target test_layered_roll_create
+  1>Automatic MOC and UIC for target test_layered_roll_clipboard
+  test_midi_input.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_midi_input.dir\Release\test_midi_input.lib
+  1>Automatic MOC and UIC for target test_keyboard_action_map
+  test_layered_roll_clipboard.cpp
+  test_first_run_accessibility.cpp
+  1>
+  test_guided_tour.cpp
+  1>Automatic MOC and UIC for target test_queue_controls_panel
+  1>Automatic MOC and UIC for target test_layered_roll_guides
+  test_memory_budget.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_memory_budget.dir\Release\test_memory_budget.lib
+  test_open_progress.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_open_progress.dir\Release\test_open_progress.lib
+  test_provider_panel.cpp
+  test_composer_workbench.cpp
+  1>Automatic MOC and UIC for target test_payload_inspector_dialog
+  1>Automatic MOC and UIC for target test_revision_request_panel
+  test_layered_roll_create.cpp
+  test_keyboard_action_map.cpp
+  test_document_workspace.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_document_workspace.dir\Release\test_document_workspace.lib
+  1>Automatic MOC and UIC for target test_roll_commit_rebind
+  studio_baseline.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\studio_baseline.dir\Release\studio_baseline.lib
+  test_professional_mode.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_professional_mode.dir\Release\test_professional_mode.lib
+  1>
+  test_layered_roll_selection.cpp
+  1>Automatic MOC and UIC for target test_provenance_badge_label
+  test_layered_roll_clipboard.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_layered_roll_clipboard.dir\Release\test_layered_roll_clipboard.lib
+  test_connection_status_indicator.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_connection_status_indicator.dir\Release\test_connection_status_indicator.lib
+  test_layered_roll_guides.cpp
+  test_queue_controls_panel.cpp
+  test_first_run_accessibility.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_first_run_accessibility.dir\Release\test_first_run_accessibility.lib
+  1>Automatic MOC and UIC for target test_role_views_dock
+  1>Automatic MOC and UIC for target test_section_edit_panel
+  test_guided_tour.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_guided_tour.dir\Release\test_guided_tour.lib
+  1>
+  1>Automatic MOC and UIC for target test_project_header
+  1>
+  test_composer_workbench.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_composer_workbench.dir\Release\test_composer_workbench.lib
+  1>Automatic MOC and UIC for target test_region_instruction_panel
+  test_layered_roll_create.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_layered_roll_create.dir\Release\test_layered_roll_create.lib
+  test_loop_region_audition.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_loop_region_audition.dir\Release\test_loop_region_audition.lib
+  test_candidate_decisions_panel.cpp
+  test_provider_panel.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_provider_panel.dir\Release\test_provider_panel.lib
+  1>Automatic MOC and UIC for target test_shell_presentation
+  1>Automatic MOC and UIC for target test_accessible_naming
+  1>Automatic MOC and UIC for target test_role_config_panel
+  test_prompt_history_panel.cpp
+  test_layered_roll_navigation.cpp
+  test_layered_roll_selection.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_layered_roll_selection.dir\Release\test_layered_roll_selection.lib
+  1>
+  test_keyboard_action_map.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_keyboard_action_map.dir\Release\test_keyboard_action_map.lib
+  test_midi_recording.cpp
+  1>Automatic MOC and UIC for target test_session_view_restore
+  1>Automatic MOC and UIC for target test_stage_history_panel
+  1>Automatic MOC and UIC for target test_ai_connection_e2e
+  test_region_instruction_panel.cpp
+  test_layered_roll_guides.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_layered_roll_guides.dir\Release\test_layered_roll_guides.lib
+  test_roll_commit_rebind.cpp
+  test_role_views_dock.cpp
+  test_panels_tab.cpp
+  1>Automatic MOC and UIC for target test_context_inspector
+  test_queue_controls_panel.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_queue_controls_panel.dir\Release\test_queue_controls_panel.lib
+  1>Automatic MOC and UIC for target test_ai_activity_view
+  1>Automatic MOC and UIC for target test_midi_output
+  test_provider_parameters_panel.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_provider_parameters_panel.dir\Release\test_provider_parameters_panel.lib
+  1>Automatic MOC and UIC for target test_simple_mode
+  test_candidate_decisions_panel.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_candidate_decisions_panel.dir\Release\test_candidate_decisions_panel.lib
+  1>Automatic MOC and UIC for target test_provider_studio
+  harness.cpp
+  test_layered_roll_navigation.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_layered_roll_navigation.dir\Release\test_layered_roll_navigation.lib
+  test_layered_roll_raster.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_layered_roll_raster.dir\Release\test_layered_roll_raster.lib
+  1>Automatic MOC and UIC for target test_approval_inbox_panel
+  test_session_view_restore.cpp
+  test_prompt_history_panel.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_prompt_history_panel.dir\Release\test_prompt_history_panel.lib
+  test_context_inspector.cpp
+  1>Automatic MOC and UIC for target test_dock_consolidation
+  test_region_instruction_panel.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_region_instruction_panel.dir\Release\test_region_instruction_panel.lib
+  test_provenance_badge_label.cpp
+  test_midi_recording.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_midi_recording.dir\Release\test_midi_recording.lib
+  test_roll_commit_rebind.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_roll_commit_rebind.dir\Release\test_roll_commit_rebind.lib
+  1>Automatic MOC and UIC for target test_streaming_studio
+  test_accessible_naming.cpp
+  1>Automatic MOC and UIC for target test_studio
+  1>Automatic MOC and UIC for target test_reduced_motion
+  1>Automatic MOC and UIC for target test_render_fallback
+  1>Automatic MOC and UIC for target test_crash_during_manual_edit
+  test_panels_tab.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_panels_tab.dir\Release\test_panels_tab.lib
+  test_role_views_dock.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_role_views_dock.dir\Release\test_role_views_dock.lib
+  test_revision_request_panel.cpp
+  test_dock_consolidation.cpp
+  1>Automatic MOC and UIC for target test_role_catalog_panel
+  test_role_config_panel.cpp
+  test_payload_inspector_dialog.cpp
+  journeys_autonomous.cpp
+  test_reduced_motion.cpp
+  test_provenance_badge_label.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_provenance_badge_label.dir\Release\test_provenance_badge_label.lib
+  test_provider_studio.cpp
+  test_session_view_restore.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_session_view_restore.dir\Release\test_session_view_restore.lib
+  test_context_inspector.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_context_inspector.dir\Release\test_context_inspector.lib
+  test_project_header.cpp
+  test_ai_connection_e2e.cpp
+  test_accessible_naming.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_accessible_naming.dir\Release\test_accessible_naming.lib
+  test_simple_mode.cpp
+  test_revision_request_panel.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_revision_request_panel.dir\Release\test_revision_request_panel.lib
+  test_role_config_panel.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_role_config_panel.dir\Release\test_role_config_panel.lib
+  1>Automatic MOC and UIC for target test_studio_disk_fault
+  test_role_catalog_panel.cpp
+  test_dock_consolidation.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_dock_consolidation.dir\Release\test_dock_consolidation.lib
+  test_stage_history_panel.cpp
+  journeys_base.cpp
+  test_payload_inspector_dialog.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_payload_inspector_dialog.dir\Release\test_payload_inspector_dialog.lib
+  1>Automatic MOC and UIC for target test_layered_roll_overlap
+  test_reduced_motion.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_reduced_motion.dir\Release\test_reduced_motion.lib
+  test_section_edit_panel.cpp
+  1>Automatic MOC and UIC for target test_shortcut_help
+  test_layered_roll_overlap.cpp
+  1>Automatic MOC and UIC for target test_workspace_switcher
+  test_provider_studio.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_provider_studio.dir\Release\test_provider_studio.lib
+  test_approval_inbox_panel.cpp
+  test_ai_connection_e2e.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_ai_connection_e2e.dir\Release\test_ai_connection_e2e.lib
+  test_project_header.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_project_header.dir\Release\test_project_header.lib
+  1>Automatic MOC and UIC for target test_noncolor_cues
+  1>Automatic MOC and UIC for target test_transcript_controls
+  test_simple_mode.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_simple_mode.dir\Release\test_simple_mode.lib
+  test_shortcut_help.cpp
+  test_studio_disk_fault.cpp
+  test_role_catalog_panel.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_role_catalog_panel.dir\Release\test_role_catalog_panel.lib
+  1>Automatic MOC and UIC for target test_start_screen
+  test_stage_history_panel.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_stage_history_panel.dir\Release\test_stage_history_panel.lib
+  1>Automatic MOC and UIC for target test_context_ai_actions
+  1>Automatic MOC and UIC for target test_velocity_lane
+  test_studio.cpp
+  journeys_collaborative.cpp
+  test_start_screen.cpp
+  test_section_edit_panel.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_section_edit_panel.dir\Release\test_section_edit_panel.lib
+  1>Automatic MOC and UIC for target test_evaluation
+  1>Automatic MOC and UIC for target test_plan_card_panel
+  test_crash_during_manual_edit.cpp
+  test_layered_roll_overlap.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_layered_roll_overlap.dir\Release\test_layered_roll_overlap.lib
+  1>Automatic MOC and UIC for target test_layered_roll_snap
+  1>Automatic MOC and UIC for target test_session_workspace
+  test_approval_inbox_panel.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_approval_inbox_panel.dir\Release\test_approval_inbox_panel.lib
+  test_workspace_switcher.cpp
+  test_render_fallback.cpp
+  1>Automatic MOC and UIC for target test_studio_restore
+  test_shortcut_help.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_shortcut_help.dir\Release\test_shortcut_help.lib
+  test_studio_disk_fault.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_studio_disk_fault.dir\Release\test_studio_disk_fault.lib
+  1>Automatic MOC and UIC for target test_crash_after_dispatch
+  1>Automatic MOC and UIC for target test_crash_during_approval
+  journeys_guided.cpp
+  1>Automatic MOC and UIC for target test_studio_checkpoint
+  1>Automatic MOC and UIC for target test_layered_roll_audition_bridge
+  test_studio.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_studio.dir\Release\test_studio.lib
+  1>Automatic MOC and UIC for target test_task_event_strip
+  1>Automatic MOC and UIC for target test_quick_start_wizard
+  1>Automatic MOC and UIC for target test_region_lock_panel
+  1>Automatic MOC and UIC for target test_focus_traversal
+  test_start_screen.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_start_screen.dir\Release\test_start_screen.lib
+  1>Automatic MOC and UIC for target test_plan_editor_panel
+  1>Automatic MOC and UIC for target test_text_scale
+  test_crash_during_manual_edit.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_crash_during_manual_edit.dir\Release\test_crash_during_manual_edit.lib
+  test_transcript_controls.cpp
+  1>Automatic MOC and UIC for target test_run_policy_panel
+  1>Automatic MOC and UIC for target test_variant_ranking_panel
+  1>Automatic MOC and UIC for target test_composer_journey
+  1>Automatic MOC and UIC for target test_studio_recovery
+  journeys_new_user.cpp
+  1>Automatic MOC and UIC for target test_system_prefs
+  test_workspace_switcher.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_workspace_switcher.dir\Release\test_workspace_switcher.lib
+  1>Automatic MOC and UIC for target test_mgl_workspace
+  1>Automatic MOC and UIC for target test_studio_merge
+  test_render_fallback.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_render_fallback.dir\Release\test_render_fallback.lib
+  test_text_scale.cpp
+  test_shell_presentation.cpp
+  1>
+  1>Automatic MOC and UIC for target test_layered_roll_keyboard
+  1>Automatic MOC and UIC for target test_audio_integration
+  1>Automatic MOC and UIC for target test_studio_backup
+  1>Automatic MOC and UIC for target test_palette_catalogue
+  1>Automatic MOC and UIC for target test_studio_promotion
+  1>Automatic MOC and UIC for target test_expression_lane
+  1>Automatic MOC and UIC for target test_playback_accessibility
+  1>Automatic MOC and UIC for target test_side_by_side_panel
+  1>
+  1>Automatic MOC and UIC for target test_studio_autosave
+  1>Automatic MOC and UIC for target test_studio_history_search
+  1>Automatic MOC and UIC for target test_review_hub
+  1>Automatic MOC and UIC for target test_track_manager_panel
+  test_noncolor_cues.cpp
+  test_layered_roll_audition_bridge.cpp
+  test_expression_lane.cpp
+  1>Automatic MOC and UIC for target test_task_conflict_panel
+  1>Automatic MOC and UIC for target test_candidate_diff_panel
+  test_transcript_controls.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_transcript_controls.dir\Release\test_transcript_controls.lib
+  journeys_professional.cpp
+  test_plan_card_panel.cpp
+  1>Automatic MOC and UIC for target test_track_mixer
+  1>Automatic MOC and UIC for target test_timeline_view
+  1>Automatic MOC and UIC for target test_instrument_browser_panel
+  1>Automatic MOC and UIC for target test_studio_shutdown
+  test_text_scale.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_text_scale.dir\Release\test_text_scale.lib
+  test_shell_presentation.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_shell_presentation.dir\Release\test_shell_presentation.lib
+  test_composer_journey.cpp
+  1>Automatic MOC and UIC for target test_settings_window
+  test_studio_restore.cpp
+  1>Automatic MOC and UIC for target test_shell_parity
+  1>Automatic MOC and UIC for target test_variant_generation_panel
+  1>Automatic MOC and UIC for target test_layered_roll_playhead
+  test_noncolor_cues.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_noncolor_cues.dir\Release\test_noncolor_cues.lib
+  test_velocity_lane.cpp
+  test_midi_output.cpp
+  test_audio_integration.cpp
+  test_expression_lane.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_expression_lane.dir\Release\test_expression_lane.lib
+  1>Automatic MOC and UIC for target test_session_controls_bar
+  1>Automatic MOC and UIC for target test_timeline_compare_panel
+  journeys_round4.cpp
+  test_layered_roll_audition_bridge.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_layered_roll_audition_bridge.dir\Release\test_layered_roll_audition_bridge.lib
+  1>Automatic MOC and UIC for target test_round4_accessibility_gate
+  1>Automatic MOC and UIC for target test_visualization_integration
+  1>Automatic MOC and UIC for target test_layered_roll_drums
+  test_plan_card_panel.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_plan_card_panel.dir\Release\test_plan_card_panel.lib
+  test_layered_roll_snap.cpp
+  1>Automatic MOC and UIC for target test_theme_tokens
+  1>Automatic MOC and UIC for target test_role_task_cards_panel
+  test_crash_after_dispatch.cpp
+  1>Automatic MOC and UIC for target test_keyboard_journey
+  test_studio_restore.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_studio_restore.dir\Release\test_studio_restore.lib
+  1>Automatic MOC and UIC for target test_studio_branch_switch
+  test_evaluation.cpp
+  test_velocity_lane.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_velocity_lane.dir\Release\test_velocity_lane.lib
+  test_context_ai_actions.cpp
+  main.cpp
+  test_task_event_strip.cpp
+  1>Automatic MOC and UIC for target test_workbench_workspace
+  test_composer_journey.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_composer_journey.dir\Release\test_composer_journey.lib
+  test_audio_integration.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_audio_integration.dir\Release\test_audio_integration.lib
+  test_midi_output.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_midi_output.dir\Release\test_midi_output.lib
+  test_session_workspace.cpp
+  1>Automatic MOC and UIC for target test_panel_help
+  test_studio_recovery.cpp
+  test_layered_roll_snap.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_layered_roll_snap.dir\Release\test_layered_roll_snap.lib
+  test_side_by_side_panel.cpp
+  test_crash_during_approval.cpp
+  test_studio_autosave.cpp
+  1>Automatic MOC and UIC for target test_reviewer_dashboard_panel
+  Generating Code...
+  1>Automatic MOC and UIC for target test_studio_pages
+  test_crash_after_dispatch.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_crash_after_dispatch.dir\Release\test_crash_after_dispatch.lib
+  test_task_event_strip.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_task_event_strip.dir\Release\test_task_event_strip.lib
+  test_context_ai_actions.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_context_ai_actions.dir\Release\test_context_ai_actions.lib
+  test_evaluation.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_evaluation.dir\Release\test_evaluation.lib
+  test_focus_traversal.cpp
+  test_session_workspace.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_session_workspace.dir\Release\test_session_workspace.lib
+  test_studio_recovery.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_studio_recovery.dir\Release\test_studio_recovery.lib
+  test_instrument_browser_panel.cpp
+  test_candidate_diff_panel.cpp
+  test_studio_promotion.cpp
+  test_streaming_studio.cpp
+  1>Automatic MOC and UIC for target test_template_panel
+  test_system_prefs.cpp
+  test_crash_during_approval.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_crash_during_approval.dir\Release\test_crash_during_approval.lib
+  test_side_by_side_panel.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_side_by_side_panel.dir\Release\test_side_by_side_panel.lib
+  test_studio_history_search.cpp
+  test_shell_parity.cpp
+  task_success_harness.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\task_success_harness.dir\Release\task_success_harness.lib
+  test_round4_accessibility_gate.cpp
+  test_studio_autosave.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_studio_autosave.dir\Release\test_studio_autosave.lib
+  1>Automatic MOC and UIC for target test_studio_storage
+  test_track_mixer.cpp
+  test_candidate_diff_panel.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_candidate_diff_panel.dir\Release\test_candidate_diff_panel.lib
+  test_focus_traversal.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_focus_traversal.dir\Release\test_focus_traversal.lib
+  test_streaming_studio.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_streaming_studio.dir\Release\test_streaming_studio.lib
+  1>Automatic MOC and UIC for target test_global_transport
+  test_studio_promotion.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_studio_promotion.dir\Release\test_studio_promotion.lib
+  test_instrument_browser_panel.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_instrument_browser_panel.dir\Release\test_instrument_browser_panel.lib
+  test_studio_checkpoint.cpp
+  test_variant_generation_panel.cpp
+  test_timeline_compare_panel.cpp
+  test_system_prefs.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_system_prefs.dir\Release\test_system_prefs.lib
+  test_studio_shutdown.cpp
+  test_studio_branch_switch.cpp
+  test_visualization_integration.cpp
+  test_studio_history_search.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_studio_history_search.dir\Release\test_studio_history_search.lib
+  test_shell_parity.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_shell_parity.dir\Release\test_shell_parity.lib
+  test_theme_tokens.cpp
+  test_track_manager_panel.cpp
+  test_round4_accessibility_gate.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_round4_accessibility_gate.dir\Release\test_round4_accessibility_gate.lib
+  test_panel_help.cpp
+  test_track_mixer.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_track_mixer.dir\Release\test_track_mixer.lib
+  test_variant_ranking_panel.cpp
+  test_variant_generation_panel.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_variant_generation_panel.dir\Release\test_variant_generation_panel.lib
+  test_timeline_compare_panel.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_timeline_compare_panel.dir\Release\test_timeline_compare_panel.lib
+  test_playback_accessibility.cpp
+  test_studio_backup.cpp
+  test_studio_checkpoint.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_studio_checkpoint.dir\Release\test_studio_checkpoint.lib
+  test_layered_roll_keyboard.cpp
+  test_studio_shutdown.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_studio_shutdown.dir\Release\test_studio_shutdown.lib
+  test_mgl_workspace.cpp
+  test_studio_branch_switch.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_studio_branch_switch.dir\Release\test_studio_branch_switch.lib
+  test_visualization_integration.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_visualization_integration.dir\Release\test_visualization_integration.lib
+  test_track_manager_panel.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_track_manager_panel.dir\Release\test_track_manager_panel.lib
+  ux_inventory.cpp
+  test_run_policy_panel.cpp
+  test_theme_tokens.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_theme_tokens.dir\Release\test_theme_tokens.lib
+  test_studio_merge.cpp
+  test_plan_editor_panel.cpp
+  test_variant_ranking_panel.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_variant_ranking_panel.dir\Release\test_variant_ranking_panel.lib
+  test_palette_catalogue.cpp
+  test_panel_help.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_panel_help.dir\Release\test_panel_help.lib
+  ux_baseline.cpp
+  test_layered_roll_keyboard.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_layered_roll_keyboard.dir\Release\test_layered_roll_keyboard.lib
+  test_playback_accessibility.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_playback_accessibility.dir\Release\test_playback_accessibility.lib
+  test_task_conflict_panel.cpp
+  test_settings_window.cpp
+  test_mgl_workspace.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_mgl_workspace.dir\Release\test_mgl_workspace.lib
+  test_session_controls_bar.cpp
+  test_studio_backup.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_studio_backup.dir\Release\test_studio_backup.lib
+  test_layered_roll_playhead.cpp
+  test_run_policy_panel.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_run_policy_panel.dir\Release\test_run_policy_panel.lib
+  test_studio_merge.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_studio_merge.dir\Release\test_studio_merge.lib
+  ux_inventory.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\ux_inventory.dir\Release\ux_inventory.lib
+  test_plan_editor_panel.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_plan_editor_panel.dir\Release\test_plan_editor_panel.lib
+  test_workbench_workspace.cpp
+  test_role_task_cards_panel.cpp
+  test_reviewer_dashboard_panel.cpp
+  test_keyboard_journey.cpp
+  test_palette_catalogue.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_palette_catalogue.dir\Release\test_palette_catalogue.lib
+  test_task_conflict_panel.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_task_conflict_panel.dir\Release\test_task_conflict_panel.lib
+  test_session_controls_bar.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_session_controls_bar.dir\Release\test_session_controls_bar.lib
+  test_global_transport.cpp
+  test_studio_pages.cpp
+  ux_baseline.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\ux_baseline.dir\Release\ux_baseline.lib
+  test_studio_storage.cpp
+  test_layered_roll_playhead.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_layered_roll_playhead.dir\Release\test_layered_roll_playhead.lib
+  test_settings_window.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_settings_window.dir\Release\test_settings_window.lib
+  test_timeline_view.cpp
+  test_workbench_workspace.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_workbench_workspace.dir\Release\test_workbench_workspace.lib
+  test_layered_roll_drums.cpp
+  test_ai_activity_view.cpp
+  test_template_panel.cpp
+  test_role_task_cards_panel.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_role_task_cards_panel.dir\Release\test_role_task_cards_panel.lib
+  test_reviewer_dashboard_panel.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_reviewer_dashboard_panel.dir\Release\test_reviewer_dashboard_panel.lib
+  test_review_hub.cpp
+  test_quick_start_wizard.cpp
+  test_keyboard_journey.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_keyboard_journey.dir\Release\test_keyboard_journey.lib
+  test_region_lock_panel.cpp
+  test_template_panel.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_template_panel.dir\Release\test_template_panel.lib
+  test_layered_roll_drums.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_layered_roll_drums.dir\Release\test_layered_roll_drums.lib
+  test_timeline_view.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_timeline_view.dir\Release\test_timeline_view.lib
+  test_studio_storage.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_studio_storage.dir\Release\test_studio_storage.lib
+  test_studio_pages.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_studio_pages.dir\Release\test_studio_pages.lib
+  test_global_transport.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_global_transport.dir\Release\test_global_transport.lib
+  test_ai_activity_view.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_ai_activity_view.dir\Release\test_ai_activity_view.lib
+  test_quick_start_wizard.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_quick_start_wizard.dir\Release\test_quick_start_wizard.lib
+  test_review_hub.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_review_hub.dir\Release\test_review_hub.lib
+  test_region_lock_panel.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\tests\test_region_lock_panel.dir\Release\test_region_lock_panel.lib
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  main.cpp
+  judge_cli.cpp
+  1>
+  main.cpp
+  sample_extension.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\Release\sample_extension.exe
+  mcp_main.cpp
+  midigenesis_visualhost.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\Release\midigenesis_visualhost.exe
+  midigenesis_ws.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\Release\midigenesis_ws.exe
+  mgl_cli.cpp
+  1>
+  midigenesis_mcp.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\Release\midigenesis_mcp.exe
+  Generating Code...
+  midigenesis.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\Release\midigenesis.exe
+  mg_core_tests.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\Release\mg_core_tests.exe
+  midigenesis_studio.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\Release\midigenesis_studio.exe
+  midigenesis_ws_mcp.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\Release\midigenesis_ws_mcp.exe
+  1>
+  1>
+  mg_studio_tests.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\Release\mg_studio_tests.exe
+  mg_qt_tests.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\b0\build\f\Release\mg_qt_tests.exe

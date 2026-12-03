@@ -69,8 +69,8 @@ the runner changes. The full Release and core Release suites are the no-behaviou
 - [ ] T020 Multi-ToolTask settings in mg_apply_flags with option MIDIGENESIS_VS_PARALLEL_COMPILE and cache MIDIGENESIS_VS_COMPILE_PROCESSES in cmake/MidiGenesisCompilerFlags.cmake (FR-014)
 - [ ] T021 Test build.parallel_compile (tests/cmake/parallel_compile_test.cmake, registered in tests/build.cmake for Visual Studio generators) checking the generated mg_core project, incl. negative runs (FR-014)
 - [ ] T022 Qt code generation off for every target that links no Qt in cmake/MidiGenesisAutogen.cmake, called at the end of CMakeLists.txt (FR-016)
-- [ ] T023 Measuring script: below-normal priority, -j 8 default, touch-ast step (include/midigenesis/mgl/ast.h), -Config/-Target/-SourceRoot/-ConfigureArgs in scripts/build_timing.ps1; re-measure before at df3281c4 from a local clone build/b0 (full, core, Debug mg_core subset) (FR-015)
-- [ ] T024 After measurements with the same steps (full, core, Debug mg_core subset), plus one Debug mg_core run with MIDIGENESIS_VS_PARALLEL_COMPILE=OFF to isolate the Multi-ToolTask effect (FR-015)
+- [ ] T023 Measuring script: below-normal priority, -j 8 default, touch-ast step (include/midigenesis/mgl/ast.h), -Config/-Target/-SourceRoot/-ConfigureArgs in scripts/build_timing.ps1; re-measure before at df3281c4 from a local clone build/b0 (full, core; the Debug mg_core subset was cancelled by the owner rule of 2026-12-03: no Debug core builds outside CI) (FR-015)
+- [ ] T024 After measurements with the same steps (full, core), plus a cold Release mg_core build (core-release preset) with Multi-ToolTask ON and with MIDIGENESIS_VS_PARALLEL_COMPILE=OFF to isolate its effect on the critical path (FR-015)
 - [ ] T025 Test scripts print OK only when no check failed (SEND_ERROR does not stop -P scripts; PASS_REGULAR_EXPRESSION would otherwise hide failures) in tests/cmake/*_test.cmake
 
 ## Optional real validation (not performed here)
