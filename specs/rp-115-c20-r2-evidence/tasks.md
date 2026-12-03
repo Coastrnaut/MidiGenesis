@@ -69,3 +69,12 @@ Independent test: quickstart.md step 3; contract item 4.
 
 MVP: US1 (reach 3 links or report the shortfall). Then labels (US2) and note (US3). Stop at "implemented, awaiting
 re-review".
+
+## Phase 7: Convergence
+
+- [X] T019 Verify (OpenAlex + DataCite identity, sha256, locator read) and merge Biderman et al. 2024, Engstrom et al. 2020, Dehghani et al. 2021, Henderson et al. 2018 and Bouthillier et al. 2021 into C20-R2 contrary (mixed or opposing, with bearing) with merged_from "redteam-RP-157", revision 3, review_status "awaiting re-review"; log Sturm 2014 "horse" as lead-only, per FR-005 and RP-157 R2 missed_contrary and cherry_picking (missing)
+- [X] T020 Rewrite C20-R2 argument_note (revision 4): mir_eval "avoids differences between implementations by fixing one documented implementation"; MARBLE not counted; state the Musgrave directness convention (research-software reproducibility, not music); concede interaction and variance from the merged works, per FR-009, FR-012 and RP-157 R2 overstated_links and directness_disputes (partial)
+- [X] T021 Set C20-R2 revised_text from the RP-157 proposed wording (repeated over seeds and data; conditional on fixed data, prompts and metrics; may not transfer) and add a wording_log entry citing RP-157, per RP-157 R2 proposed_wording (partial)
+- [X] T022 Add reasons[C20-R2].redteam_response with one {finding, answer_type, response, action} per audit item, verdict, base_rate_comment and must_answer; answer the must_answer honestly (no repeated-seed component-swap study run; X2/X3 average seeds 1-3 per brief only; interaction untested; proposed experiment) (missing)
+- [X] T023 Add screening-C20.csv rows and search-log-C20.jsonl entries for every RP-157 R2 candidate, including the lead-only Sturm 2014, per FR-007 (missing)
+- [X] T024 Validate C20.json (parses; R1, R3, R4 and claim fields unchanged by this feature), CSV 7 columns, and append the RP-157 results to quickstart.md and verification.md per SC-005 (missing)

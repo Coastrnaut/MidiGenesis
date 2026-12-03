@@ -68,3 +68,12 @@ Independent test: quickstart.md step 3; contract item 4.
 ## Implementation strategy
 
 MVP: US1. Then US2 and US3. Stop at "implemented, awaiting re-review".
+
+## Phase 7: Convergence
+
+- [X] T019 Verify (OpenAlex + Crossref identity, sha256, locator read) and merge Liang et al. 2024 (contrary) and Kapoor and Narayanan 2023 (contrary, mixed bearing) into C20-R4 with merged_from "redteam-RP-157", revision 3, review_status "awaiting re-review"; merge Raff and Farris 2023 as a weak contrary (position paper) only after verification; log Stodden 2018 and Gabelica 2022 as lead-only, per FR-004 and RP-157 R4 missed_contrary (missing)
+- [X] T020 Set C20-R4 revised_text from the RP-157 proposed wording (precondition; makes audit possible, not shown to occur or detect errors; documentation often incomplete; trails self-recorded), status "conceded", and add a wording_log entry citing RP-157, per RP-157 R4 verdict and proposed_wording (partial)
+- [X] T021 Rewrite C20-R4 argument_note (revision 4, at most 4 sentences): "can"; Pineau as reviewer self-reports from the 40% that provided code; Raji and Simmhan as frameworks (indirect); documentation gap (Gundersen and Kjensmo, moved from R1; Liang); keep the code-release concession, per FR-008, SC-005 and RP-157 R4 cherry_picking, overstated_links and directness_disputes (partial)
+- [X] T022 Add reasons[C20-R4].redteam_response for every audit item, verdict, base_rate_comment and must_answer; answer the must_answer from artifact-manifest.json honestly (coverage not measured; manifest covers X1-X7 only; no independent check) and list the proposed experiment (missing)
+- [X] T023 Add screening-C20.csv rows and search-log-C20.jsonl entries for every RP-157 R4 candidate per FR-007 (missing)
+- [X] T024 Validate C20.json (parses; C20-R1..R3 and claim fields unchanged by this feature), CSV 7 columns; append RP-157 results to quickstart.md and verification.md per SC-006 (missing)
