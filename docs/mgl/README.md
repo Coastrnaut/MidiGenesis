@@ -6,12 +6,17 @@ models and the MCP tools exchange with MidiGenesis; they never contain URLs, pat
 
 | Page | Contents | Produced by |
 |---|---|---|
+| [grammar.md](grammar.md) | Complete text grammar: every keyword (including `BPM`, `CLEAR`, `LOCK`, `TENSION`) and statement form with a validated example | written by hand, checked by `docs.mgl_grammar_complete` |
 | [model-reference.md](model-reference.md) | Rules and eight worked examples (the quick reference given to models) | `midigenesis mgl examples` |
 | [coverage-matrix.md](coverage-matrix.md) | Every construct with its realization (compiled, validated or recorded) | `midigenesis mgl coverage` |
 | [mgl-1.schema.json](mgl-1.schema.json) | JSON Schema of the JSON form of MGL 1 | `midigenesis mgl schema` |
 
-The three pages are generated; the documentation checker regenerates them with the built tool and fails when a
+The last three pages are generated; the documentation checker regenerates them with the built tool and fails when a
 committed copy is stale. MGL 1 has <!--count:mgl-constructs-->129 constructs (aliases not counted).
+
+model-reference.md is the short quick reference given to models and is regenerated from the product, so it is
+not edited by hand; it does not cover `BPM`, `CLEAR`, `LOCK` or `TENSION`. [grammar.md](grammar.md#keyword-index)
+lists every keyword, including those four.
 
 ## Commands
 
@@ -25,6 +30,7 @@ midigenesis mgl patch PLAN PROJECT.mgproj PATCH.json (--dry-run | --out-plan FIL
 midigenesis mgl decompile FILE.mid|FILE.mgproj [--out FILE] [--json]
 midigenesis mgl schema|examples|coverage [--out FILE]
 midigenesis mgl fuzz [--seed N] [--iterations N] PLAN...
+midigenesis mgl registers PLAN [--seeds N[,N[,N]]] [--json] [--out FILE]
 ```
 
 Exit codes: 0 ok, 2 usage, 3 I/O, 4 parse, 5 validation or refusal, 6 generation or export.
@@ -35,6 +41,16 @@ section, bar sums and bar-line crossings, theme strong beats against the plan's 
 channel budget. Each finding prints its rule id, severity, line and a fix hint; `--json` prints the structured report.
 Lint errors exit 5, warnings alone exit 0, and lint never changes the plan. Rules and severities:
 `specs/619-mg-619-mgl-plan-lint/contracts/lint.md`.
+
+`registers` (MG-638) plans registers for the whole mix: it suggests a REGISTER band per pitched engine track (bass
+low, harmony in the middle, melody above, a high layer above the melody; one sustained harmony part per band among
+parts that play together), flags overlapping parts with their colliding notes, and measures
+`arrangement.register_collisions` by compiling the plan and each candidate layout over the seeds (default 1,2,3). A
+changed layout is suggested only when its mean collision rate is strictly lower; otherwise the plan is kept. `--out`
+writes the proposed plan to a new file (the input path is refused with `registers.same_path`); the plan itself is never
+changed. The MCP tool `mgl.registers` returns the same report and proposed text, and the studio offers octave moves
+for the song on screen under Tools > Register planner. Contract:
+`specs/638-mg-638-whole-mix-register-planner/contracts/register-planner.md`.
 
 ## A plan from start to finish
 
@@ -107,6 +123,10 @@ the choice as `melodySource` and says "no Lead-role track" when there is none.
 - `PARAM chord_snap = 1` on a motif or phrase engine moves each strong-beat note that is not a chord tone to a nearby
   chord tone in the register; onsets, durations and other notes stay as they were. The default `0` keeps the
   earlier output.
+- Leads written for you (owner decision 2026-12-03): when an AI plan (Claude, Qwen or the announced offline plan in the
+  AI song flow) or the built-in planner gives a `LEAD` (or `MELODY`) track a motif or phrase engine, the studio adds
+  `PARAM chord_snap = 1` to the plan it generates from. A `chord_snap` value already in the plan, `0` included, is kept;
+  plans you write yourself are never changed, and the engine default stays `0`.
 - `PARAM span = 7` on a `contour_*` engine draws the contour over eight scale pitches centred in the register, so the
   line moves by step more often (`0`, the default, uses the whole register).
 - `PARAM density_mode = 1` on a track (or an `IN` block) with `DENSITY` below 1 keeps the same thinned notes but holds

@@ -46,6 +46,9 @@ struct ComposeRequest {
     std::vector<FormSection> sections;       // explicit sections (override form) e.g. from an AI plan
     std::vector<TrackRole> roles;            // empty = all preset roles; roles outside the preset need a strategyOverride
     std::map<TrackRole, std::string> strategyOverride;
+    // MG-621 amendment 2026-12-03 (second): engine parameter values per role, set by AI-authored requests (the one-step
+    // plan sets chord_snap = 1 on the lead). A value is passed only when the role's engine declares that parameter.
+    std::map<TrackRole, std::map<std::string, double>> roleParams;
     std::uint64_t seed = 1;
     bool humanize = true;
 };

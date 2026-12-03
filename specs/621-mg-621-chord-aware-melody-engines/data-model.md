@@ -32,3 +32,14 @@ Onset exactly on beat index 0, or 2 (numerator 4), or 3 (numerator 6), of the ba
 
 Lifetime: one engine call (one track section); never persisted; only used with `chord_snap = 1` on plans with a
 continuation unit.
+
+## Authored-lead snap (amendment 2026-12-03, second)
+| item | rule |
+|---|---|
+| lead track | ROLE `lead` or `melody` (case-insensitive) |
+| chord-aware engine | the engine declares a `chord_snap` parameter in the registry |
+| track-level write | track ENGINE chord-aware, every IN-block ENGINE chord-aware, no `chord_snap` on the track (an explicit IN-block value wins over the track value and is kept) |
+| IN-block write | otherwise (an IN block switches to an engine without the parameter), each IN block whose effective engine is chord-aware and that has no `chord_snap` (and the track has none) |
+| explicit value | any `chord_snap` already present (0 or 1) is kept |
+| Addition | track name, section ("" = all sections), engine |
+| ComposeRequest.roleParams | role -> {parameter -> value}; applied only if the role's engine declares the parameter |

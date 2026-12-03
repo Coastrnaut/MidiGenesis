@@ -96,3 +96,22 @@ interrupted run is resumable by the person (never automatically). Contract: cont
 Remaining limitation: single provider requests outside a tool loop (roles without tools or with fewer than 2 calls
 left) are not journaled per run and are sent again by a resumed run; decisions on restored proposals made before
 resuming are not carried into the resumed run (resume is refused once the song changed).
+
+## Follow-up 2026-12-03: track names withheld from tool traffic (FR-008 redaction, MG-179 policy)
+
+Research finding: the privacy layer redacted prompts but not tool results, so `song_summary`, `song_notes` and
+`song_plan` sent track names that the privacy summary says are not sent. Contract: contracts/role-tool-use.md section
+"Privacy of tool traffic". FR-008 already requires every loop turn to pass the chain's redaction; this makes that
+redaction cover tool results and withheld track names (spec.md unchanged, so the gated evidence stays current).
+
+- [X] T030 Red check in tests/core_standalone/role_tool_use_check.cpp (CTest `core.role_tool_use`): a melody
+  specialist tool loop through `PrivacyFilteredProvider` over a recording mock; the private track name reaches the
+  provider (red log .autonomy/evidence/MG-611/privacy-fix/red-phase.log)
+- [X] T031 `TrackAlias`, `StructuredRequest::songTracks`, `songTrackAliases`, `effectiveTrackAliases`,
+  `replaceTrackNames`, `SongScopedProvider`; `sanitizeRequest` aliases and redacts tool traffic, the privacy layer
+  restores names in the reply (include/midigenesis/ai/provider.h, include/midigenesis/ai/privacy.h,
+  src/ai/privacy.cpp)
+- [X] T032 Song scope around the provider of coordinator role steps, critique iterations and full-song windows
+  (src/orchestration/coordinator.cpp, critique_iteration.cpp, full_song_workflow.cpp)
+- [X] T033 Regression checks: withheld names never in anything sent and `lead 1` reaches the real track; shared names
+  appear (core.role_tool_use); alias rules, JSON structure, redaction of tool results and restore (tests/unit/test_privacy.cpp)
