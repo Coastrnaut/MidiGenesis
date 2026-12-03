@@ -94,6 +94,10 @@ std::vector<MetricValue> computeExpressiveMetrics(const Composition& c);
 std::vector<MetricSpec> audioSpecs();
 std::vector<MetricValue> computeAudioMetrics(const Composition& c);
 
+// MG-623 song family
+std::vector<MetricSpec> songSpecs();
+std::vector<MetricValue> computeSongMetrics(const Composition& c);
+
 // MG-272: values of one round-2 family exactly as computeExtendedMetrics computes them (audio not dispatched;
 // empty for unknown family names).
 std::vector<MetricValue> computeFamilyMetrics(const Composition& c, const std::string& family);

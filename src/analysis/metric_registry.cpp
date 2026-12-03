@@ -24,7 +24,7 @@ MetricValue knownValue(const MetricSpec& s, double raw, double normalized, doubl
 MetricValue unknownValue(const MetricSpec& s, const std::string& why) { return {s.id, 0.0, s.units, 0.0, 0.0, true, "unknown: " + why}; }
 }  // namespace detail
 
-std::string kindName(MetricKind k) { return k == MetricKind::Descriptor ? "descriptor" : "conformance"; }
+std::string kindName(MetricKind k) { return k == MetricKind::Descriptor ? "descriptor" : k == MetricKind::Guard ? "guard" : "conformance"; }
 
 namespace {
 using K = MetricKind;
