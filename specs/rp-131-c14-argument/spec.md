@@ -48,7 +48,7 @@ Resolved autonomously with documented defaults (no owner questions asked).
   (diversity needs a valid similarity measure), and has music evidence in the paper's own X7. Response: concession on
   many objectives and on X7; rebuttal on scope (the claim compares one fixed weighted sum, which X7's composite was).
 - Q: Which experiments are listed? → A: X7 only, with its numbers and its explicit non-findings (no better music; ND
-  exclusion at the random rate; weak conflict; composite weights never varied). X1-X6 do not test selection per
+  exclusion at the random rate; near-zero correlations, median |rho| <= 0.22, read as neither conflict nor agreement; composite weights never varied). X1-X6 do not test selection per
   `experiments.md`; the node says "only X7 bears". X6 is mentioned only if the edge to C13 needs it, not as C14 evidence.
 - Q: Which edges are named? → A: C13 (objectives are diagnostics, not quality; C14 depends on it), C06 (bounded revision
   selects among candidates; C14 qualifies its selection step), C05 (tools produce the metrics being ranked), and P5
@@ -76,7 +76,7 @@ statement traces to a counted or newly merged C14 link, a `counterarguments.md` 
 
 1. **Given** RP-090..RP-093 are implemented, **When** the node is written, **Then** its warrant uses only their final
    links and argument notes, and links merged in revision 3 are marked "(unreviewed)".
-2. **Given** X7 found weak conflict and composite top-3 exclusion at the random rate, **When** the experiments field is
+2. **Given** X7 found near-zero correlations (neither conflict nor agreement) and composite top-3 exclusion at the random rate, **When** the experiments field is
    written, **Then** it reports 8 of 10 nondominated, 0.68 vs 0.70 and median |rho| <= 0.22, and says X7 does not show
    that Pareto retention helps or finds better music.
 3. **Given** no study compares Pareto and scalar ranking for symbolic music candidates, **When** the final wording is
