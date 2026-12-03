@@ -81,3 +81,10 @@ MVP: US1 (music link). Then US2 (contrary search) and US3 (note). Stop at "imple
 - [X] T021 Add reasons[C20-R3].redteam_response covering every audit item, verdict, base_rate_comment and must_answer, answering for MG-286 (H2 contradiction), MG-287, the Qwen tool-loop runs (MG-375, MG-607, P1a) and the P1a refusals the configuration, number of runs and effect ruled out (or that none was bounded), per RP-157 R3 must_answer (missing)
 - [X] T022 Add screening-C20.csv rows and search-log-C20.jsonl entries for every RP-157 R3 candidate, including lead-only Aczel et al. 2018 and Lakens 2017, per FR-007 (missing)
 - [X] T023 Validate C20.json (parses; C20-R1, R2, R4 and claim fields unchanged by this feature), CSV 7 columns; append RP-157 results to quickstart.md and verification.md per SC-005 (missing)
+
+## Phase 9: Convergence
+
+- [X] T024 Replace "Sturm's GTZAN re-evaluation (provisional, preprint)" with "(preprint)" and "Conceded contrary evidence (merged, provisional)" with "Conceded contrary evidence" in the C20-R3 argument_note (revision 4), keeping the favourable-subset concession and the Pawel design condition, per FR-008 and review-round3-C20 argument_notes C20-R3 (partial)
+- [X] T025 Set count_status "not counted: partial (measures uptake, not informativeness)" on the C20-R3 Clark et al. 2023 link, keeping all provenance fields, per FR-010 and review-round3-C20 links C20-R3 (partial)
+- [X] T026 Correct the C20-R3 Bouthillier contrary verification note ("added here for its bearing on R2" -> R3), per FR-004 and review-round3-C20 contrary C20-R3 (partial)
+- [X] T027 Add reasons[C20-R3].round3_review_response and a wording_log entry; validate C20.json (parses; R1, R2, R4 unchanged by this feature) and append results to quickstart.md and verification.md, per SC-005 (missing)

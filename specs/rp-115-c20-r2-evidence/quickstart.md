@@ -37,3 +37,15 @@ From `C:/GIT/MidiGenesis/docs/lab/paper` (Python `-I`):
 - Validation: C20.json parses; C20-R1, R3, R4 and claim-level fields unchanged by this feature; CSV 7 columns.
 - Checklist gate: checklists/evidence.md has 18 unchecked reviewer items; continued under the lead's standing
   "proceed", recorded here.
+
+### Results - round-3 re-review fixes (Phase 8, 2026-12-03)
+
+- Expected after review: C20-R2 4 counted / 4 direct (mir_eval, Musgrave, mirdata, Six).
+- MARBLE: directness indirect, doi 10.48550/arxiv.2306.10548 added (DataCite: Yuan et al., 25 creators, 2023); verdict
+  partial unchanged. Review round 3 supersedes FR-012 "unchanged" for these two fields only.
+- Dehghani et al. 2021 contrary: directness indirect.
+- argument_note revision 5: four counted links; removal half on mir_eval and Musgrave; confound half on mirdata and Six;
+  provisional markers removed. `round3_review_response` (6 items).
+- Validation: C20.json parses; R1, R3, R4 equal fix-c20b/C20.before-r2.json; R2 links keep access/cache_sha256;
+  revision-3 links keep source_url (revision<3 mir_eval, Musgrave, MusPy have no source_url field, pre-existing).
+- Checklist gate: evidence.md 18 unchecked reviewer items; continued under the lead's standing proceed.

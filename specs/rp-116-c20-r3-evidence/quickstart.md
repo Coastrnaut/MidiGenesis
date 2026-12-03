@@ -38,3 +38,14 @@ From `C:/GIT/MidiGenesis/docs/lab/paper` (Python `-I`):
   the Qwen tool-loop runs and the P1a refusals; only the MG-286 A2 vs A1 null has an interval (r -0.33 to +0.34);
   none had a preregistered equivalence bound.
 - Validation: C20.json parses; C20-R1, R2, R4 and claim fields unchanged by this feature; CSV 7 columns.
+
+### Results - round-3 re-review fixes (Phase 9, 2026-12-03)
+
+- Expected after review: C20-R3 4 counted / 4 direct (Dacrema, Melis, Musgrave, Sturm GTZAN preprint).
+- argument_note revision 4: "(provisional, preprint)" -> "(preprint)"; "(merged, provisional)" removed; favourable-subset
+  concession and Pawel design condition kept.
+- Clark et al. 2023: count_status not counted (uptake). Bouthillier R3 verification note corrected to R3.
+- `round3_review_response` (6 items). Validation: C20.json parses; R1, R2, R4 equal fix-c20b/C20.before-r3.json;
+  revision-3 links keep source_url, full_text, cache_sha256 (revision<3 Dacrema, Melis, Musgrave lack a source_url field,
+  pre-existing).
+- Checklist gate: evidence.md 16 unchecked reviewer items; continued under the lead's standing proceed.

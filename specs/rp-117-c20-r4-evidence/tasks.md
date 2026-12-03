@@ -77,3 +77,15 @@ MVP: US1. Then US2 and US3. Stop at "implemented, awaiting re-review".
 - [X] T022 Add reasons[C20-R4].redteam_response for every audit item, verdict, base_rate_comment and must_answer; answer the must_answer from artifact-manifest.json honestly (coverage not measured; manifest covers X1-X7 only; no independent check) and list the proposed experiment (missing)
 - [X] T023 Add screening-C20.csv rows and search-log-C20.jsonl entries for every RP-157 R4 candidate per FR-007 (missing)
 - [X] T024 Validate C20.json (parses; C20-R1..R3 and claim fields unchanged by this feature), CSV 7 columns; append RP-157 results to quickstart.md and verification.md per SC-006 (missing)
+
+## Phase 8: Convergence
+
+- [X] T025 Move Gundersen and Kjensmo 2018 (doi:10.1609/aaai.v32i1.11503) from C20-R4 links to C20-R4 contrary (documentation gap), adding source_url and cache_source_url (OJS PDF download, sha256 re-verified against docs/pdf/gundersen2018.pdf) and cache_file gundersen2018.pdf, per FR-004 and review-round3-C20 links C20-R4 provenance_failures (contradicts)
+- [X] T026 Drop Raff and Farris 2023 (doi:10.1145/3589806.3600042) from C20-R4 contrary (position paper, no new measurement) and change its screening-C20.csv row to excluded, logging the decision in search-log-C20.jsonl, per FR-005 and review-round3-C20 rejected_or_drop (contradicts)
+- [X] T027 Rewrite the C20-R4 argument_note (revision 5): delete Raff and Farris; restore Raff 2019's caveat (the reproducer did not use released code); scope Kapoor and Narayanan's 'not catchable by reading' to the civil-war reproductions; Hentschel partial; Gundersen and Kjensmo as contrary; remove provisional markers, per FR-008 and review-round3-C20 argument_notes C20-R4 (partial)
+- [X] T028 Scope the Kapoor and Narayanan contrary finding/entailment/bearing: 'artifacts available' and 'not catchable by reading' apply to the civil-war reproduction; for the 329 papers say only that errors were published and found by later re-examination, per FR-003 and review-round3-C20 contrary C20-R4 (partial)
+- [X] T029 Copy provenance fields (authors, year, venue, url, access, cache_sha256, cache_file, source_url) from the Raff 2019 link to its C20-R4 contrary entry, per FR-004 and review-round3-C20 contrary C20-R4 (partial)
+- [X] T030 Correct the Urbano et al. locator: trec_eval/ntcireval observation on author-copy p. 19 (Sec 8 'Software standardization'), per FR-003 and review-round3-C20 links C20-R4 (partial)
+- [X] T031 Add issue and pages to the Liang et al. 2024 venue (Nature Machine Intelligence 6(7):744-753), per FR-004 and review-round3-C20 contrary C20-R4 (partial)
+- [X] T032 Set count_status "not counted: partial (design description)" on the Hentschel et al. 2025 link, per FR-010 and review-round3-C20 links C20-R4 (partial)
+- [X] T033 Add reasons[C20-R4].round3_review_response and a wording_log entry; validate C20.json (parses; R1-R3 unchanged by this feature; every R4 link has source_url, access full_text, cache_sha256 where revision>=3), CSV 7 columns; append results to quickstart.md and verification.md, per SC-006 (missing)
