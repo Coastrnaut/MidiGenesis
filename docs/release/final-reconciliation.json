@@ -1,7 +1,7 @@
 {
   "schema": "midigenesis.final_reconciliation",
   "version": 1,
-  "revision": "1da9e80b2b3e653f901bb10dbca0d9d1a7e0e107",
+  "revision": "5aa2eb4608a67bf26dc6a927e01bade67a778f71",
   "result": "incomplete",
   "plan_count": 611,
   "ledger_count": 611,
@@ -13,8 +13,8 @@
   },
   "states": {
     "blocked": 2,
-    "pass": 607,
-    "pending": 2
+    "pass": 608,
+    "pending": 1
   },
   "not_passed": [
     {
@@ -30,12 +30,6 @@
       "spec_dir": null
     },
     {
-      "id": "MG-607",
-      "name": "Real provider connect check",
-      "state": "pending",
-      "spec_dir": true
-    },
-    {
       "id": "MG-610",
       "name": "Round 4 integration and reconciliation",
       "state": "pending",
@@ -43,10 +37,10 @@
     }
   ],
   "evidence": {
-    "passed": 607,
-    "checks_verified": 4312,
-    "logs_verified": 391,
-    "real_passes": 14,
+    "passed": 608,
+    "checks_verified": 4319,
+    "logs_verified": 402,
+    "real_passes": 15,
     "round1_outside_history": 130,
     "round1_revisions_outside_history": 15
   },
@@ -422,9 +416,11 @@
     {
       "id": "MG-607",
       "scope": "approved real Claude and local Qwen connect run within the owner spend cap",
-      "state": "pending",
-      "kinds": [],
-      "note": ""
+      "state": "pass",
+      "kinds": [
+        "real-model"
+      ],
+      "note": "MG-607 real connect and AI song runs 2026-12-02/03: LM Studio Qwen3.8 27B detect and AI song (no charge); Claude claude-opus-5-5 paste-key connect (1 models request) and AI song (0.53 USD, 35 tool calls); cumulative Claude spend about 62.24 of the 71.71 USD cap"
     },
     {
       "id": "MG-608",
@@ -463,15 +459,14 @@
     "note": "none: the ledger declares the Round 3 extension (ledger round4: 581 + 29 + 1 owner amendment(s) (MG-611))"
   },
   "history": {
-    "revision": "1da9e80b2b3e653f901bb10dbca0d9d1a7e0e107",
-    "commits": 998,
+    "revision": "5aa2eb4608a67bf26dc6a927e01bade67a778f71",
+    "commits": 1003,
     "attribution_findings": 0,
     "wording_findings": 0
   },
   "errors": [],
   "next_actions": [
     "Lead: release readiness verdict is no-go (areas: workspace go, provider go, performance no-go, accessibility go, faults go, journeys go, docs go, ci no-go, licensing hold, round4 pending); see docs/release/release-readiness.md. Release stays on HOLD.",
-    "Lead: land, gate and record MG-607 (Real provider connect check); ledger state is pending.",
     "Lead: land, gate and record MG-610 (Round 4 integration and reconciliation); ledger state is pending.",
     "Lead: after the last feature is recorded on clean main, run `python -I scripts/final_reconcile.py verify --require-complete`, then `write`, commit the report and run `check`.",
     "Owner: MG-092 real-validation sub-gate 'real rendered audio comparison' is pending: Synth renders and descriptors are real computation; cross-engine listening comparison with approved instruments not yet performed",
@@ -496,7 +491,6 @@
     "Owner: MG-569 real-validation sub-gate 'owner feedback/listening, optional' is pending: provide real evidence or record not_applicable with a reason",
     "Owner: MG-571 real-validation sub-gate 'owner release approvals and real validation' is pending: provide real evidence or record not_applicable with a reason",
     "Owner: MG-579 real-validation sub-gate 'clean Windows VM and distribution rights' is pending: provide real evidence or record not_applicable with a reason",
-    "Owner: MG-607 real-validation sub-gate 'approved real Claude and local Qwen connect run within the owner spend cap' is pending: provide real evidence or record not_applicable with a reason",
     "Owner: MG-608 real-validation sub-gate 'owner Narrator checks' is pending: provide real evidence or record not_applicable with a reason",
     "Owner: MG-609 real-validation sub-gate 'owner visual review of native screenshots' is pending: provide real evidence or record not_applicable with a reason",
     "Owner: Round 4 owner check NR-R4 (Narrator over the Round 4 surfaces) is owner-pending; procedure: docs/round4/accessibility-gate.md; tracked by MG-608 real-validation sub-gate(s).",
@@ -555,11 +549,11 @@
       "ids": "MG-582..MG-611",
       "plan": "autocreator.md",
       "states": {
-        "pass": 28,
-        "pending": 2
+        "pass": 29,
+        "pending": 1
       },
-      "passed": 28,
-      "source_revisions": 4
+      "passed": 29,
+      "source_revisions": 5
     }
   ],
   "evidence_index": {
@@ -588,23 +582,18 @@
       "licensing": "hold",
       "round4": "pending"
     },
-    "owner_pending": 14,
+    "owner_pending": 13,
     "errors": 0
   },
   "round4": {
     "ids": "MG-582..MG-611",
     "count": 30,
     "states": {
-      "pass": 28,
-      "pending": 2
+      "pass": 29,
+      "pending": 1
     },
-    "passed": 28,
+    "passed": 29,
     "open": [
-      {
-        "id": "MG-607",
-        "name": "Real provider connect check",
-        "state": "pending"
-      },
       {
         "id": "MG-610",
         "name": "Round 4 integration and reconciliation",
@@ -616,8 +605,8 @@
       {
         "id": "MG-607",
         "scope": "approved real Claude and local Qwen connect run within the owner spend cap",
-        "state": "pending",
-        "note": ""
+        "state": "pass",
+        "note": "MG-607 real connect and AI song runs 2026-12-02/03: LM Studio Qwen3.8 27B detect and AI song (no charge); Claude claude-opus-5-5 paste-key connect (1 models request) and AI song (0.53 USD, 35 tool calls); cumulative Claude spend about 62.24 of the 71.71 USD cap"
       },
       {
         "id": "MG-608",
@@ -632,7 +621,7 @@
         "note": ""
       }
     ],
-    "owner_pending": 3,
+    "owner_pending": 2,
     "owner_checks": [
       {
         "key": "NR-R4",
