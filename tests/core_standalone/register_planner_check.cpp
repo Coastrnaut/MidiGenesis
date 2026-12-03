@@ -14,6 +14,7 @@
 
 #include "midigenesis/analysis/analysis.h"
 #include "midigenesis/arrange/register_planner.h"
+#include "midigenesis/generators/math.h"
 #include "midigenesis/mgl/ast.h"
 #include "midigenesis/mgl/compiler.h"
 #include "midigenesis/mgl/format.h"
@@ -298,6 +299,73 @@ MG_TEST_MAIN_ARGS(register_planner_check, int argc, char** argv) {
         mgl::RegisterPlanOptions four;
         four.seeds = {1, 2, 3, 4};
         CHECK(mgl::planRegisters(*crowded, four).errorCode == "registers.seeds");
+    }
+
+    // ---- convergence (T023-T025): failing candidates, no pitched parts, a current plan that does not compile ----
+    {
+        // Test registry: the documented catalogue plus two lead engines. "lead_fails" always fails; "lead_low_only"
+        // works only while the band stays at or below C5, so layouts that lift the lead fail to compile.
+        gen::GeneratorRegistry reg;
+        gen::registerBuiltinStrategies(reg);
+        gen::StrategyInfo always{"lead_fails", "Always fails", 1, "melody", {TrackRole::Lead}, "test engine", "original", {}};
+        CHECK(reg.add(always, [](const gen::StrategyInput&, RandomStream&) -> Result<std::vector<Note>> {
+                     return Result<std::vector<Note>>::fail("test.engine_failed", "test engine always fails");
+                 }).ok());
+        gen::StrategyInfo lowOnly{"lead_low_only", "Low lead only", 1, "melody", {TrackRole::Lead}, "test engine", "original", {}};
+        CHECK(reg.add(lowOnly, [](const gen::StrategyInput& in, RandomStream&) -> Result<std::vector<Note>> {
+                     if (in.high > 72) return Result<std::vector<Note>>::fail("test.too_high", "test engine refuses bands above C5");
+                     std::vector<Note> notes;
+                     for (int b = 0; b < in.bars; ++b) {
+                         Note n;
+                         n.start = in.ctx.barTick(in.startBar + b);
+                         n.duration = in.ctx.barTick(in.startBar + b + 1) - n.start;
+                         n.pitch = std::clamp(60, in.low, in.high);
+                         notes.push_back(n);
+                     }
+                     return notes;
+                 }).ok());
+        mgl::RegisterPlanOptions o;
+        o.registry = &reg;
+
+        // T025: the current plan does not compile -> registers.compile, no proposal.
+        auto failing = *crowded;
+        for (auto& t : failing.tracks)
+            if (t.name == "LEAD") t.engine = "lead_fails";
+        auto pf = mgl::planRegisters(failing, o);
+        CHECK_MSG(pf.errorCode == "registers.compile", pf.errorCode);
+        CHECK(!pf.proposed && pf.proposedText.empty() && !pf.changed);
+
+        // T023: a candidate that fails to compile is listed with its failure and never chosen.
+        auto low = *crowded;
+        for (auto& t : low.tracks)
+            if (t.name == "LEAD") {
+                t.engine = "lead_low_only";
+                t.registerLow = "C3";
+                t.registerHigh = "C5";
+            }
+        const std::string lowBefore = mgl::dumpCanonical(low);
+        auto pl = mgl::planRegisters(low, o);
+        CHECK_MSG(pl.ok(), pl.errorCode);
+        CHECK(mgl::dumpCanonical(low) == lowBefore);
+        bool sawFailure = false;
+        for (const auto& c : pl.candidates)
+            if (!c.compiled) {
+                sawFailure = true;
+                CHECK_MSG(!c.failure.empty(), c.name);
+                CHECK_MSG(pl.chosen != c.name, c.name);
+            }
+        CHECK(sawFailure);
+        CHECK(pl.afterMean <= pl.beforeMean);
+
+        // T024: a plan without pitched parts is ok, unchanged, with a note.
+        auto drumsOnly = *crowded;
+        drumsOnly.tracks.erase(std::remove_if(drumsOnly.tracks.begin(), drumsOnly.tracks.end(),
+                                              [](const mgl::TrackStmt& t) { return t.name != "DRUMS"; }),
+                               drumsOnly.tracks.end());
+        auto pd = mgl::planRegisters(drumsOnly);
+        CHECK_MSG(pd.ok(), pd.errorCode);
+        CHECK(!pd.changed && pd.chosen == "current" && pd.tracks.empty() && pd.beforeMean == 0.0);
+        CHECK(std::any_of(pd.notes.begin(), pd.notes.end(), [](const std::string& n) { return n.find("no pitched parts") != std::string::npos; }));
     }
 
     std::puts("register_planner_check: OK");

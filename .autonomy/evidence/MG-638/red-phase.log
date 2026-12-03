@@ -1,0 +1,15 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-5/build/windows-msvc
+    Start 1086: core.register_planner
+1/1 Test #1086: core.register_planner ............***Failed  Required regular expression not found. Regex=[register_planner_check: OK
+]  0.78 sec
+CHECK failed: arrange::registerLanes().size() == 4 (C:\GIT\MidiGenesis\.claude\worktrees\slot-5\tests\core_standalone\register_planner_check.cpp:121)
+
+
+0% tests passed, 1 tests failed out of 1
+
+Total Test time (real) =   2.34 sec
+
+The following tests FAILED:
+	1086 - core.register_planner (Failed)
+Errors while running CTest
+9a14a05e7476cd6dafcfc8fdb5e58560ecbd7e68

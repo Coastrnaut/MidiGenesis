@@ -1,0 +1,33 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-5/build/windows-msvc-core
+    Start  18: core.melody_guards
+    Start 584: core.register_planner
+1/2 Test #584: core.register_planner ............   Passed    0.20 sec
+2/2 Test  #18: core.melody_guards ...............***Failed  Required regular expression not found. Regex=[melody_guards_check: OK
+]  6.87 sec
+legacy digests: search b63e48428646c28b rank b1866549be802f07 refine 3d4285a0eb0ae2d4
+FAIL guards:false search equals the pre-feature response
+FAIL guards:false rank equals the pre-feature response
+table: 5 bands, 3 objectives, all sourced
+measure oracle: region measure equals the melody metrics on 3 preset songs
+synthetic: trill rejected (entropy 0.000), stepwise 0.789 alarm only, sweep 51 semitones rejected, note-count alarm
+ranking: guards off top 'gamed', guards on top 'varied', with gate top 'plain'
+search: 17 guard rejections, 4 alarms, 4 stored candidates pass the region guards; guards off: 0 guard rejections
+lofi require_gate winner i0: gate passed, MELODY B2 notes 88, interval entropy 0.633, stepwise 0.524, range 12
+lofi guards off winner i1 (contour_flat, gate_passed false): MELODY B2 notes 99 of 55, interval entropy 0.312, stepwise 0.932, range 6 (measured, not asserted)
+lofi guards on winner i14 (phrase_sentence, gate_passed false): MELODY B2 notes 60 of 55, interval entropy 0.574, stepwise 0.696, range 12 (measured, not asserted)
+rank/refine: lofi gate-failing project ineligible with require_gate; refine refused (gate_failed); guarded refine 0.606410 -> 0.751323
+sweep synthwave: guards on top contour_flat (entropy 0.505), guards off top lsys_dragon_turns (entropy 0.268)
+sweep jazz: guards on top motif_interpolation (entropy 0.679), guards off top lsys_dragon_turns (entropy 0.352)
+sweep piano_solo: guards on top motif_interpolation (entropy 0.578), guards off top lsys_dragon_turns (entropy 0.297)
+sweep (reduced): 3 genres; guards off top below 0.5 in 3
+design note: 5 bands and 3 objectives match the core table
+melody_guards_check: 2 failure(s)
+
+
+50% tests passed, 1 tests failed out of 2
+
+Total Test time (real) =   7.76 sec
+
+The following tests FAILED:
+	 18 - core.melody_guards (Failed)
+Errors while running CTest

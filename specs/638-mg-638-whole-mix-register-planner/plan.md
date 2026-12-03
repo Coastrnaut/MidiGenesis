@@ -12,9 +12,10 @@ A deterministic, Qt-free register planner (research EP-17) with two cores and th
    `arrangement.register_collisions` does, lists per-pair overlap flags, and proposes whole-octave shifts per pitched
    track (coordinate descent over {0, -12, +12, -24, +24}, accepted only when the colliding-note count strictly falls),
    keeping notes inside each track's gate range, the bass lowest and locked tracks/notes fixed.
-2. **Plan core** (`mg::mgl`, `register_plan.h`): builds up to three candidate whole-mix REGISTER layouts for an MGL
+2. **Plan core** (`mg::mgl`, `register_plan.h`): builds up to five candidate whole-mix REGISTER layouts for an MGL
    plan (role-lane layout for every engine track; role-lane layout only for engine tracks without REGISTER; octave
-   layout derived from the score core on the compiled song), widens bands to the engines' measured minimums inside
+   layout derived from the score core on the compiled song; lanes plus octaves; lanes with comping parts in the
+   under-melody band D2..D4), widens bands to the engines' measured minimums inside
    the gate range, compiles the current plan and each candidate over fixed seeds, and suggests the candidate with the
    lowest mean collision rate only when it is strictly lower than the current one. The proposed plan is returned as
    a new document and canonical text; the input is never modified.
@@ -36,7 +37,7 @@ existing MCP test (`test_mcp_registry`), studio offscreen test in `mg_studio_tes
 smoke via CTest, golden refresh of the MCP catalogue/interop fixtures
 **Target Platform**: Windows x64
 **Project Type**: desktop app + CLI + MCP server over one Qt-free core
-**Performance Goals**: plan mode bounded by (1 + candidates) x seeds compiles = at most 12 compiles; score mode
+**Performance Goals**: plan mode bounded by (1 + candidates) x seeds compiles = at most 18 compiles; score mode
 precomputes per-note collision masks once (O(sum Na*Nb) over time-overlapping pairs) and evaluates each shift in
 O(notes x tracks)
 **Constraints**: core Qt/network-free; deterministic; never mutates inputs; no persisted state

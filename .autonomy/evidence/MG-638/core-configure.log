@@ -1,0 +1,5 @@
+-- Selecting Windows SDK version 10.0.26100.0 to target Windows 10.0.26300.
+-- MidiGenesis: test runner mg_core_tests holds 264 test programs
+-- Configuring done (4.1s)
+-- Generating done (12.6s)
+-- Build files have been written to: C:/GIT/MidiGenesis/.claude/worktrees/slot-5/build/windows-msvc-core

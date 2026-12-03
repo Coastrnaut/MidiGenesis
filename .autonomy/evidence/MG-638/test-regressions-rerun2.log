@@ -1,0 +1,56 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-5/build/windows-msvc
+      Start  580: ux.inventory_drift
+ 1/23 Test  #580: ux.inventory_drift .........................   Passed   14.52 sec
+      Start  628: governance.ledger_extend_round5_negative
+      Start  687: ux.capability_map_negative
+      Start  689: ux.glossary_negative
+      Start  691: ux.wireframes_negative
+      Start  695: ux.trust_language_negative
+ 2/23 Test  #695: ux.trust_language_negative .................   Passed    5.81 sec
+      Start  631: ux.task_analysis_negative
+ 3/23 Test  #689: ux.glossary_negative .......................   Passed    8.18 sec
+      Start  696: ux.usability_baseline_negative
+ 4/23 Test  #691: ux.wireframes_negative .....................   Passed    8.84 sec
+      Start  686: ux.capability_map
+ 5/23 Test  #686: ux.capability_map ..........................   Passed    1.33 sec
+      Start  863: core.pianoroll_palette_oracle
+ 6/23 Test  #696: ux.usability_baseline_negative .............   Passed    2.66 sec
+      Start  579: ux.inventory_negative
+ 7/23 Test  #579: ux.inventory_negative ......................   Passed    0.85 sec
+      Start  688: ux.glossary
+ 8/23 Test  #863: core.pianoroll_palette_oracle ..............   Passed    2.19 sec
+      Start  690: ux.wireframes
+ 9/23 Test  #688: ux.glossary ................................   Passed    1.08 sec
+      Start  630: ux.task_analysis
+10/23 Test  #690: ux.wireframes ..............................   Passed    0.87 sec
+      Start  694: ux.trust_language
+11/23 Test  #630: ux.task_analysis ...........................   Passed    0.81 sec
+      Start 1009: core.shell_palette
+12/23 Test  #694: ux.trust_language ..........................   Passed    0.73 sec
+      Start  862: core.pianoroll_palette
+13/23 Test #1009: core.shell_palette .........................   Passed    0.73 sec
+      Start 1020: core.shell_palette_catalogue
+14/23 Test  #862: core.pianoroll_palette .....................   Passed    0.79 sec
+15/23 Test #1020: core.shell_palette_catalogue ...............   Passed    0.58 sec
+16/23 Test  #631: ux.task_analysis_negative ..................   Passed   12.36 sec
+17/23 Test  #687: ux.capability_map_negative .................   Passed  102.82 sec
+18/23 Test  #628: governance.ledger_extend_round5_negative ...   Passed  351.27 sec
+      Start  581: ux.usability_baseline
+19/23 Test  #581: ux.usability_baseline ......................   Passed   40.28 sec
+      Start  578: ux.screenshot_inventory_plan
+20/23 Test  #578: ux.screenshot_inventory_plan ...............   Passed   26.33 sec
+      Start  582: ux.studio2_first_song
+21/23 Test  #582: ux.studio2_first_song ......................   Passed    5.48 sec
+      Start  482: test_palette_catalogue
+22/23 Test  #482: test_palette_catalogue .....................***Failed    3.05 sec
+
+      Start  411: test_command_palette
+23/23 Test  #411: test_command_palette .......................   Passed    4.53 sec
+
+96% tests passed, 1 tests failed out of 23
+
+Total Test time (real) = 445.77 sec
+
+The following tests FAILED:
+	482 - test_palette_catalogue (Failed)
+Errors while running CTest

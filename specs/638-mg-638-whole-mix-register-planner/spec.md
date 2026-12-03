@@ -194,7 +194,7 @@ proposal; cancelling leaves the song unchanged; applying produces one undo step 
 ### Non-functional requirements
 
 - **NFR-001**: The planner lives in the Qt-free core; no network, no provider calls, no Qt.
-- **NFR-002**: Bounded cost: at most 4 candidate layouts and 3 seeds per plan; score planning examines at most
+- **NFR-002**: Bounded cost: at most 5 candidate layouts and 3 seeds per plan; score planning examines at most
   5 octave offsets per track and stops after a bounded number of passes.
 - **NFR-003**: Existing MGL validate/lint/compile, MCP tools and studio behaviour are unchanged; existing fixture hashes
   are preserved (new tool entries are additive).
