@@ -76,3 +76,14 @@ Independent test: quickstart.md step 3; contract item 4.
 
 MVP: US1 (verified placements). Then US2 (labels) and US3 (note). Stop at "implemented, awaiting re-review"; the lead
 re-reviews, counts and runs tools/integrate.py.
+
+## Phase 7: Convergence
+
+- [X] T020 Verify (OpenAlex + DataCite/Crossref identity, sha256 of docs/pdf copy, locator read) and merge Gundersen et al. 2022 (arXiv 2204.07610) and Rahman 2026 (rs-11098237, single-author preprint, illustrative) as C20-R1 contrary entries with merged_from "redteam-RP-157", revision 3, review_status "awaiting re-review" per FR-005 and RP-157 R1 missed_contrary (missing)
+- [X] T021 Verify and merge Ouyang et al. 2025 (10.1145/3697010) and Chen, Zaharia and Zou 2024 (10.1162/99608f92.5317da47) as C20-R1 contrary entries (LLM outputs not re-runnable) per FR-005 and RP-157 claim-level evidence (missing)
+- [X] T022 Move Gundersen and Kjensmo 2018 from C20-R1 links to C20-R4 links (documentation gap, mixed) with a change note, and mark Boettiger 2015 as a perspective that does not count, per FR-008 and RP-157 R1 overstated_links (contradicts)
+- [X] T023 Rewrite C20-R1 argument_note (revision 3): state the rebuild links are indirect with 9-31% non-identical under full pinning (Malka) and >95% only after removing timestamps and paths (Lamb and Zacchiroli); state Pimentel 4.9-15% and Samuel 879 of 10,388 reproduced; name Gundersen 2022 and the LLM contrary, per FR-010 and RP-157 R1 cherry_picking and directness_disputes (partial)
+- [X] T024 Set C20-R1 revised_text from the RP-157 proposed wording with cross-run and cross-machine hashes as a proposal (X1 measured cross-run on one machine only), and add a wording_log entry citing RP-157, per RP-157 R1 proposed_wording and must_answer (partial)
+- [X] T025 Add reasons[C20-R1].redteam_response: one {finding, answer_type, response, action} per audit item, verdict, base_rate_comment and must_answer (missing)
+- [X] T026 Add screening-C20.csv rows and search-log-C20.jsonl entries for every RP-157 R1 candidate (merged, lead-only Pham 2020) per FR-007 (missing)
+- [X] T027 Validate C20.json (parses; R2/R3 unchanged against fix-c20/C20.before.json except R4 gaining Gundersen-Kjensmo), CSV 7 columns, and append the RP-157 results to quickstart.md Results per SC-006 (missing)

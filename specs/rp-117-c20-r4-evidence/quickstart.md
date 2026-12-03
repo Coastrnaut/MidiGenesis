@@ -22,3 +22,15 @@ From `C:/GIT/MidiGenesis/docs/lab/paper` (Python `-I`):
 - Status: counted 3 + merged pending 4, with 4 music-domain links. The ledger baseline value of 2 is stale; the matrix
   shows 3.
 - Implemented, awaiting re-review.
+
+### Results - red team RP-157 (Phase 7, 2026-12-03)
+
+- Counted links unchanged: Pineau, Raji, Raff (3; Raji indirect). Simmhan partial. Provisional merges unchanged (Six,
+  Urbano, Hentschel, Boutard). Gundersen and Kjensmo 2018 placed here from C20-R1 (moved by RP-114; not counted).
+- Merged contrary, awaiting re-review (redteam-RP-157, revision 3): Liang 2024 (direct), Kapoor and Narayanan 2023
+  (direct, mixed), Raff and Farris 2023 (indirect, weak position paper; not on the lead's list, may be dropped).
+  Excluded: Stodden 2018, Gabelica 2022 (no OA copy).
+- Status narrowed -> conceded; revised_text adopted verbatim; argument_note revision 4 (4 sentences, 225 words).
+- redteam_response: 14 items (c 12, b 2). Must-answer: regeneration coverage not measured; manifest covers X1-X7 only
+  (X4 command pending); no independent check; outsider regeneration check proposed.
+- Validation: C20.json parses; C20-R1..R3 and claim fields unchanged by this feature; CSV 7 columns.

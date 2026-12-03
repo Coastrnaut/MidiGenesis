@@ -21,3 +21,12 @@ sha256sum on `docs/pdf/` files. Locators read in text extracted with pdftotext.
 - `no_direct_search` is not added: C20-R1 has 3 direct counted links. The only direct music-computing entry is mirdata, and
   it is in contrary.
 - The note names Bouthillier et al. and Atil et al. These are existing C20-R1 contrary entries, unchanged.
+
+## Red team RP-157 merges (2026-12-03)
+
+| Work | Identity | sha256 equal | Locator read | Placement |
+|---|---|---|---|---|
+| doi:10.48550/arxiv.2204.07610 (RP-157) | OpenAlex W4224280420 + DataCite | yes (f14c31e3...) | Abstract; p. 5 implementation factors | contrary, direct |
+| doi:10.21203/rs.3.rs-11098237/v1 (RP-157) | OpenAlex W7213976253 + Crossref | yes (a69cdd5e...) | Abstract Results/Conclusion | contrary, direct, illustrative |
+| doi:10.1145/3697010 (RP-157) | OpenAlex W4402860127 + Crossref | yes (88003da1...) | Abstract; worst-case ratio table | contrary, indirect |
+| doi:10.1162/99608f92.5317da47 (RP-157) | OpenAlex W4392681182 + Crossref | yes (7b77f272...) | Abstract | contrary, indirect |

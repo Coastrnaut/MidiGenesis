@@ -35,3 +35,12 @@ Publication-bias frequency is context only; the note keeps the earlier concessio
 
 The sentence "No contrary study was found" is removed. The note now reports the search and concedes that negative
 findings delimit slowly in practice.
+
+## T017 and red team RP-157 (2026-12-03)
+
+| Work | Identity | sha256 equal | Locator read | Placement |
+|---|---|---|---|---|
+| arxiv:1306.1461 (T017) | OpenAlex W3102568015 + DataCite | yes (unchanged) | unchanged | link (music), no published version found (Crossref) |
+| doi:10.48550/arxiv.2305.04587 | OpenAlex W4388912610 + DataCite | yes (75ae8f3f...) | pp. 2, 5, 7 | contrary, indirect |
+| doi:10.48550/arxiv.1709.06560 | as RP-115 | yes (0fc34bc1...) | Random seeds section | contrary, direct |
+| doi:10.48550/arxiv.2103.03098 | as RP-115 | yes (1f458f7e...) | Abstract; Sec 2.1 | contrary, direct |

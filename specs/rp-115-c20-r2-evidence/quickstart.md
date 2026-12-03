@@ -22,3 +22,18 @@ From `C:/GIT/MidiGenesis/docs/lab/paper` (Python `-I`):
   re-reviewed, so the conditional search was not needed.
 - MARBLE label note: see verification.md.
 - Implemented, awaiting re-review.
+
+### Results - red team RP-157 (Phase 7, 2026-12-03)
+
+- Counted links unchanged: mir_eval, Musgrave (2). Provisional music merges unchanged (mirdata, Six). MusPy and MARBLE
+  partial, not counted.
+- Merged contrary, awaiting re-review (redteam-RP-157, revision 3, all direct): Biderman 2024 (mixed), Engstrom 2020
+  (mixed), Dehghani 2021, Henderson 2018 (mixed; also R3), Bouthillier 2021 (also R1). Excluded: Sturm 2014 "horse"
+  (no OA copy).
+- revised_text adopted verbatim from the red-team wording; argument_note revision 4 (4 sentences, 212 words);
+  mir_eval "removes" reworded; Musgrave convention stated.
+- redteam_response: 14 items (c 9, b 5). Must-answer answered partly (X2 seeds within brief; X3 against between-seed
+  SD); component swaps over seeds and data and interaction untested; factorial swap proposed.
+- Validation: C20.json parses; C20-R1, R3, R4 and claim-level fields unchanged by this feature; CSV 7 columns.
+- Checklist gate: checklists/evidence.md has 18 unchecked reviewer items; continued under the lead's standing
+  "proceed", recorded here.

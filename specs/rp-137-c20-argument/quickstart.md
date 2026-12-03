@@ -29,3 +29,15 @@ argument-map.md, the ledger and git were not touched.
 
 Status: implemented, blocked on RP-157. T013 (answering the red-team findings) stays open until
 lit/redteam-C20.json exists.
+
+### Results - red team RP-157 (T013, T019, T020, T022, T023; 2026-12-03)
+
+- lit/C20.json claim level: revised_claim from the RP-157 wording with cross-run measured (X1, one machine, one build)
+  and cross-machine/cross-compiler hashes proposed; counterargument rewritten around the red team's strongest
+  counterargument, conceded in scope; claim-level redteam_response CL-01..CL-07; wording_log entry.
+- Node rewritten: 275 words (limit 275); counterargument field states the red-team counterargument and the response;
+  RP-157 merges marked pending re-review; Check line updated.
+- trace.md: 24-row statement trace (0 untraced); 63 RP-157 findings answered (56 reason-level, 7 claim-level).
+- T020: edge justifications kept in trace.md rows 18-24 (word limit); needs the lead's acceptance.
+- T021 open: blocked on the lead's re-review of the RP-114..RP-117 and RP-157 merges.
+- Status: implemented, awaiting re-review.

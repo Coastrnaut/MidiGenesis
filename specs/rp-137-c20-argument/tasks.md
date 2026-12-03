@@ -43,7 +43,7 @@ Independent test: quickstart.md steps 1-3; contract items 1-4; SC-001..SC-004.
 
 Independent test: quickstart.md step 4; contract item 5; SC-005.
 
-- [ ] T013 [US2] If lit/redteam-C20.json exists: add one answer row per finding id (rebut with evidence / narrow / concede / drop with reason) to specs/rp-137-c20-argument/trace.md and apply narrowings or concessions to docs/lab/paper/argument-nodes/C20.md; replace the counterargument if a finding defeats more reasons than the register entry
+- [X] T013 [US2] If lit/redteam-C20.json exists: add one answer row per finding id (rebut with evidence / narrow / concede / drop with reason) to specs/rp-137-c20-argument/trace.md and apply narrowings or concessions to docs/lab/paper/argument-nodes/C20.md; replace the counterargument if a finding defeats more reasons than the register entry
 - [X] T014 [US2] If lit/redteam-C20.json is absent: set the Check line to "pending adversarial check (lead); awaiting RP-157 red-team findings" in docs/lab/paper/argument-nodes/C20.md and write "awaiting RP-157" in the answer table of specs/rp-137-c20-argument/trace.md
 
 ## Phase 5: User Story 3 - Edges are consistent with the combined thesis (P2)
@@ -74,6 +74,11 @@ manuscript update belong to the lead.
 
 ## Phase 7: Convergence
 
-- [ ] T019 When lit/redteam-C20.json exists (RP-157), answer every finding id in specs/rp-137-c20-argument/trace.md (rebut with evidence, narrow, concede or drop), apply narrowings and concessions to docs/lab/paper/argument-nodes/C20.md within 275 words, replace the counterargument if a finding defeats more reasons, and update the Check line per FR-013/FR-017 (missing)
-- [ ] T020 At the T019 rewrite, add a short justification to each edge in docs/lab/paper/argument-nodes/C20.md (now kept only in trace.md rows 18-24 because of the word limit), or record the lead's acceptance of the trace as the justification, per SC-006 (partial)
+- [X] T019 When lit/redteam-C20.json exists (RP-157), answer every finding id in specs/rp-137-c20-argument/trace.md (rebut with evidence, narrow, concede or drop), apply narrowings and concessions to docs/lab/paper/argument-nodes/C20.md within 275 words, replace the counterargument if a finding defeats more reasons, and update the Check line per FR-013/FR-017 (missing)
+- [X] T020 At the T019 rewrite, add a short justification to each edge in docs/lab/paper/argument-nodes/C20.md (now kept only in trace.md rows 18-24 because of the word limit), or record the lead's acceptance of the trace as the justification, per SC-006 (partial)
 - [ ] T021 After the lead's re-review of the RP-114..RP-117 merges, update the provisional markers and counts in docs/lab/paper/argument-nodes/C20.md (Qualifiers; counterargument) per FR-010 and spec Edge Cases (partial)
+
+## Phase 8: Convergence
+
+- [X] T022 Set lit/C20.json revised_claim from the RP-157 proposed_claim_wording with cross-run measured on one machine (X1) and cross-machine hashes proposed, rewrite the claim-level counterargument around the red team's strongest counterargument (Ouyang, Atil, Chen-Zaharia-Zou, Kapoor-Narayanan; no cross-machine measurement), add a claim-level redteam_response (CL-01.. for claim_verdict, strongest_counterargument, proposed_claim_wording and each claim_level_evidence item) and a wording_log entry citing RP-157, per FR-013 and FR-016 (missing)
+- [X] T023 Validate lit/C20.json (parses; reasons unchanged by this feature), count the node's words (at most 275) and confirm every RP-157 finding id has a row in the trace.md answer table, per SC-003 and SC-005 (missing)

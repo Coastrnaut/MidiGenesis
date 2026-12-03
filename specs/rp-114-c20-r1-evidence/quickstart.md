@@ -25,3 +25,19 @@ From `C:/GIT/MidiGenesis/docs/lab/paper` (Python `-I`):
 
 Status: counted 3 + merged pending 4 (links 2 indirect, not music; contrary 2: mirdata direct and music, Chen
 indirect). Excluded: Six et al. (off-reason). Skipped: Trisovic (duplicate). Implemented, awaiting re-review.
+
+### Results - red team RP-157 (Phase 7, 2026-12-03)
+
+- Counted links unchanged: Trisovic, Pimentel, Samuel (3, direct). Gundersen and Kjensmo 2018 moved to C20-R4 (was
+  partial here); Boettiger marked not counted (perspective).
+- Merged contrary, awaiting re-review (merged_from redteam-RP-157, revision 3): Gundersen et al. 2022 (direct),
+  Rahman 2026 (direct, single-author preprint, illustrative), Ouyang et al. 2025 (indirect), Chen, Zaharia and Zou 2024
+  (indirect). Directness for Ouyang and Chen-Zaharia-Zou differs from the red team's label (direct); the lead decides.
+- Excluded: Pham et al. 2020 (no open-access copy; covered through Gundersen et al. 2022).
+- revised_text adopted from the red-team wording; cross-machine and cross-compiler hashes stated as a proposal; X1
+  (72 of 72, 60 of 60, one machine, one build) is the only measurement. argument_note revision 3 (4 sentences).
+- redteam_response: 13 items (answer types c 9, d 2, b 2).
+- Validation: C20.json parses, LF; C20-R2, C20-R3 and claim-level fields equal fix-c20/C20.before.json; C20-R4
+  differs only by the appended Gundersen-Kjensmo link; screening-C20.csv 7 columns on every row; search log parses.
+- Checklist gate: checklists/evidence.md has 20 unchecked reviewer items; continued under the lead's standing
+  "proceed" (Phase B), recorded here.
