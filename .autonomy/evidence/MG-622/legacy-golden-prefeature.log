@@ -1,0 +1,6 @@
+Recorded on the pre-feature product code (HEAD d967bd4b, src/mcp/evolution_tools.cpp unchanged), requests sent without the guards field (run twice: identical).
+legacy digests: search 997c5f9045819cb2 rank f3d85ee363b01751 refine 3d4285a0eb0ae2d4
+FAIL guards:false search equals the pre-feature response
+FAIL guards:false rank equals the pre-feature response
+FAIL guards:false refine equals the pre-feature response
+melody_guards_check: 3 failure(s)
