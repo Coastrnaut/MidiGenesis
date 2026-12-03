@@ -1,0 +1,14 @@
+# midigenesis listening sheet v1
+package,lp-5e7a1c0de0000632
+provenance,synthetic-test
+# Write A, B or = (or same) in the choice column for each trial; leave blank to skip.
+# Set provenance to owner-run if you filled this sheet yourself (synthetic-test is for generated fixtures).
+trial,clip_a,clip_b,choice
+1,trial001_A.clip,trial001_B.clip,A
+2,trial002_A.clip,trial002_B.clip,A
+3,trial003_A.clip,trial003_B.clip,B
+4,trial004_A.clip,trial004_B.clip,B
+5,trial005_A.clip,trial005_B.clip,A
+6,trial006_A.clip,trial006_B.clip,B
+7,trial007_A.clip,trial007_B.clip,B
+8,trial008_A.clip,trial008_B.clip,A
