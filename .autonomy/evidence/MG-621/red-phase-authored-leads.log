@@ -1,0 +1,10 @@
+MG-621 amendment (authored-lead snap) red phase 2026-12-03T16:05:50Z: stub engineTakesChordSnap/snapAuthoredLeads, roleParams not set or applied
+
+0% tests passed, 1 tests failed out of 1
+
+Total Test time (real) =   0.96 sec
+
+The following tests FAILED:
+	1092 - core.authored_leads (Failed)
+Errors while running CTest
+authored_leads_check: FAIL mgl::engineTakesChordSnap("motif_interval_contraction") && mgl::engineTakesChordSnap("phrase_sentence") (line 75)

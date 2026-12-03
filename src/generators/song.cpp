@@ -241,6 +241,11 @@ Result<Composition> composeSong(const ComposeRequest& req, ComposeReport* report
                 if (p.name == "energy") in.params["energy"] = std::clamp(s.energy, p.min, p.max);
                 if (p.name == "density") in.params["density"] = std::clamp(std::round(1.0 + s.energy * 2.0), p.min, p.max);
             }
+            // MG-621 amendment 2026-12-03 (second): role parameters of AI-authored requests, only where the engine declares them.
+            if (auto rp = req.roleParams.find(rs.role); rp != req.roleParams.end())
+                for (const auto& [name, value] : rp->second)
+                    for (const auto& p : info.params)
+                        if (p.name == name) in.params[name] = std::clamp(value, p.min, p.max);
             // MG-636: a failing engine is replaced for this section only by the role's fallback engine, always reported.
             auto run = runWithFallback(reg, rs.strategy, in, root.substream(t.name + "#" + std::to_string(si)));
             if (run.fallback) {

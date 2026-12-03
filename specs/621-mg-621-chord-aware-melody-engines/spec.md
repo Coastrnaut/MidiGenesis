@@ -18,6 +18,13 @@ required to make it work". The phrase_sentence redesign under `chord_snap = 1` (
 adopts the research proposal docs/lab/mg621-sentence/README.md (variant C-sec with hybrid shifts) and its acceptance
 numbers. Work happens on the slot branch `feat/mg-621-sentence-redesign`.
 
+**Amendment 2026-12-03, second (owner-directed): snap on for authored leads**: the lead asked the owner "Turn
+chord_snap on for AI- and template-written leads, keeping the engine default off?" and the owner answered "Yes, do
+item 1". The research recommendation behind it: no global default flip (the gains are metrics only and were never
+heard; there is no per-genre band; the byte-identical default guarantee stays), instead set the parameter where a lead
+line is authored by AI or a template. User Story 7, FR-019..FR-024 and SC-007 add this. Work happens on the slot branch
+`feat/mg-621-snap-for-authored-leads`, based on the sentence redesign branch.
+
 ## Context
 
 The research lead swept seven lead engines over 2,592 runs inside four lab songs (docs/lab/params/REPORT.md). Five of
@@ -32,6 +39,30 @@ share of only 0.23-0.44 against the 0.60-0.75 band, because their contour spans 
 phrase.
 
 ## Clarifications
+
+### Session 2026-12-03 (owner amendment, second: snap on for authored leads)
+
+Resolved autonomously with documented, reversible defaults (owner rule: work autonomously).
+
+- Q: In the AI song flow, is the parameter written into the stored proposal or into the plan the song is generated
+  from? → A: Into the generation plan (the reviewed plan turned back into MGL before roles generate). The stored
+  proposal keeps the model's text verbatim (provenance, refusal and repair records stay exactly what the model wrote);
+  the generated song's plan shows the added `PARAM chord_snap = 1` line.
+- Q: Which tracks count as a lead? → A: Tracks whose ROLE is `lead` or `melody` (case-insensitive), the same test the
+  plan kit uses; a track without ROLE is not treated as a lead. MGL validation knows no `melody` role today, so in
+  practice the rule applies to `ROLE LEAD`; `melody` is accepted only so the test matches the plan kit's.
+- Q: How does the one-step AI plan (JSON plan to compose request) carry the setting? → A: The compose request gets
+  per-role engine parameter values; the plan conversion asks for `chord_snap = 1` on the lead role and the composer
+  applies a value only when the role's engine declares that parameter. Every caller of the conversion (CLI
+  `generate --prompt`, the Simple shell, the main window's AI compose, the comparative benchmark's round-1 arm) follows
+  the product path. A compose request built without an AI plan stays unchanged.
+- Q: When an IN block switches the lead to a different engine, where is the value written? → A: At track level when
+  the track engine and every IN-block engine declare the parameter; otherwise in each IN block whose engine (its own
+  or the inherited track engine) declares it. Explicit values at either level are kept; a track-level value stops any
+  addition, while an explicit IN-block value only keeps that block's value (the track value still covers the other
+  sections, and a block value wins over the track value; convergence T053).
+- Q: Is the person told about the addition? → A: The shared function returns one line per addition (track, section or
+  "all sections"); the generated plan text shows the parameter. No new screen or prompt text.
 
 ### Session 2026-12-03 (owner amendment: sentence redesign)
 
@@ -231,6 +262,33 @@ measure strong-beat chord tones, motif recurrence and consecutive bar copies; re
    two consecutive fragments never have the same pitches.
 4. **Given** `chord_snap = 0`, **When** any plan is compiled, **Then** the output is byte-identical to before.
 
+### User Story 7 - AI- and template-written leads agree with the chords (Priority: P1, owner amendment 2026-12-03, second)
+
+A person asks the studio for a song. Whoever writes the lead line for them (Claude or Qwen planning in MGL, the
+built-in planner when the studio falls back offline, or the older one-step AI plan and its algorithmic fallback)
+picks a motif or phrase engine for the lead. The studio turns the chord snap on for that lead, so the person's AI song
+gets a lead that agrees with the harmony, while a plan the person wrote by hand plays exactly as before.
+
+**Why this priority**: The owner chose this over a global default change ("Yes, do item 1"); the measured chord fit of
+those engines only improves when the parameter is set, and models and templates never set it today.
+
+**Independent Test**: Give the authored-plan paths a plan whose LEAD uses a chord-aware engine and check the plan or
+request they produce; compile a hand-written plan without the parameter and compare its text and notes with before.
+
+**Acceptance Scenarios**:
+
+1. **Given** an AI-proposed plan whose LEAD (or MELODY) track uses a motif or phrase engine without `chord_snap`,
+   **When** the studio prepares the plan it generates from, **Then** that track carries `PARAM chord_snap = 1`.
+2. **Given** the same plan with `PARAM chord_snap = 0` on the lead, **When** prepared, **Then** the value stays 0.
+3. **Given** a lead using an engine without the parameter (for example `search_cadence_target` or a contour engine),
+   or a non-lead track using a motif engine, **When** prepared, **Then** no parameter is added.
+4. **Given** a one-step AI plan (model or algorithmic fallback) whose lead engine is a motif or phrase engine, **When**
+   the song is composed, **Then** the lead runs with the snap on and the other tracks keep their onsets, durations and
+   pitch classes (the composer's clash resolution may move a note of a lower-priority track by an octave where it meets
+   the changed lead).
+5. **Given** a hand-written MGL plan without `chord_snap`, **When** formatted, validated or compiled, **Then** its text
+   and notes are byte-identical to before.
+
 ### Edge Cases
 
 - No chord at a strong-beat position (plan without harmony): the note is left unchanged.
@@ -248,6 +306,14 @@ measure strong-beat chord tones, motif recurrence and consecutive bar copies; re
 - `DENSITY 0` keeps no notes: no strong-beat warning (the author asked for silence); `DENSITY >= 1`: mode has no effect.
 - 3/4 `phrase_bars = 3` over 1 or 2 bars: a single phrase; still compiles.
 - `span` larger than the scale pitches in the register: the whole register is used.
+- (US7) A lead whose track engine is chord-aware but one IN block switches to an engine without the parameter: the
+  parameter is written in the IN blocks that keep a chord-aware engine (a track-level value would be invalid for the
+  other engine); sections without an IN block then play unsnapped (documented limit).
+- (US7) A lead whose track engine lacks the parameter but an IN block switches to a chord-aware engine: the parameter
+  is written in that IN block only.
+- (US7) A lead with a THEME and no engine (the built-in planner's hook lead): nothing is added.
+- (US7) A lead whose engines all take the parameter and one IN block sets `chord_snap` explicitly: the track gets
+  `chord_snap = 1` for its other sections and the block keeps its own value (a block value wins over the track value).
 
 ## Requirements *(mandatory)*
 
@@ -312,6 +378,20 @@ measure strong-beat chord tones, motif recurrence and consecutive bar copies; re
 - **FR-018**: The other phrase_* structures and every other engine keep their MG-621 D8 behaviour; with `chord_snap = 0`
   every output is byte-identical (FR-003). Random draws stay aligned: every sentence still draws its three materials.
 
+- **FR-019** (owner amendment 2026-12-03, second): A lead track (ROLE `lead` or `melody`) in a plan authored by AI or
+  a template MUST carry `chord_snap = 1` for each engine it uses that declares the `chord_snap` parameter, unless the
+  plan already gives a `chord_snap` value for that track or section.
+- **FR-020**: The rule MUST be applied by one shared, deterministic core function over a plan, which reports what it
+  added; applying it twice MUST add nothing the second time.
+- **FR-021**: The paths that MUST apply it: the plan the AI song flow generates from (model plans and the announced
+  offline plan alike), the built-in lead-composer planner, and the one-step AI plan turned into a compose request (model
+  plan and algorithmic fallback), where the lead runs with `chord_snap = 1` when its engine declares it.
+- **FR-022**: An explicit `chord_snap` value (0 or 1) written by a person or a model MUST never be changed.
+- **FR-023**: The engine default MUST stay 0. Plans and requests that do not pass through an FR-021 path (hand-written
+  MGL, MCP tools, the CLI `compile`, the catalogue, genre songs composed without an AI plan) MUST stay byte-identical.
+- **FR-024**: Tracks that are not leads and engines without the parameter MUST NOT receive it; the result MUST still
+  validate as MGL.
+
 ### Non-functional Requirements
 
 - **NFR-001**: All changes in generation stay in the Qt-free, network-free core; the Qt-free core build and its tests
@@ -365,6 +445,10 @@ measure strong-beat chord tones, motif recurrence and consecutive bar copies; re
   >= 0.82; motif recurrence mean >= 0.75 and every run >= 0.70; snap-on recurrence mean >= snap-off mean - 0.02; at
   most 1 consecutive bar copy in every run; with `unit_bars = 4` >= 0.85 / >= 0.7; snap off byte-identical (snap-off
   rows 0.499 / 0.702 and catalogue fixtures unchanged); the four other chord-blind engines keep their measured values.
+- **SC-007** (owner amendment 2026-12-03, second): 100% of chord-aware lead engines in authored plans and one-step AI
+  requests on the tested paths get the snap; 0 explicit values changed; 0 non-lead tracks or non-chord-aware engines
+  changed; 0 changes in hand-written plan text, catalogue fixture fingerprints or existing fixture hashes outside the
+  changed AI paths.
 - **SC-002**: 0 catalogue fixture fingerprints and 0 existing fixture hashes change with the new options off.
 - **SC-003**: The lab folk song compiles with `search_cadence_target` and `phrase_bars = 3` for seeds 1-3 (0 failures,
   against 27 of 27 before).
@@ -373,6 +457,15 @@ measure strong-beat chord tones, motif recurrence and consecutive bar copies; re
   (`contour_arch`) or `span = 4` (`contour_wave`, whose contour turns twice per phrase), against under 0.05 by default.
 
 ## Assumptions
+
+- (US7) "Template" means a path in the product that writes a lead engine for the person without them typing it: the
+  built-in planner and the one-step AI plan's algorithmic planner. The start screen's prompt templates (MG-449) only
+  fill brief text and the arrangement templates (MG-442) write no engines, so they need no change. The songwriter
+  guide and model reference are not changed: the studio adds the parameter itself, so models need not write it and the
+  MG-628 prompt hashes stay pinned. Specialist roles that swap a lead engine through a transaction are out of scope
+  (the transaction operation carries no parameters); recorded as a follow-up.
+- (US7) MG-641 (journey oracles) is not on this branch's base; if its oracles exercise the changed paths they are
+  regenerated by the lead after merging.
 
 - The lab songs are the four `docs/lab/songs/*_E.mgl` plans with only the lead engine, parameters, DENSITY and
   REGISTER changed, as in the research sweep; strong-beat chord tones are measured with docs/lab/songs/fit.py.
