@@ -20,7 +20,7 @@
   "contrary_entries": 455,
   "counted_links": 369,
   "counted_links_with_pdf_url": 348,
-  "counted_links_hash_verified": 365,
+  "counted_links_hash_verified": 366,
   "verdicts": {
    "counted": 369,
    "contrary": 455,
@@ -38,16 +38,16 @@
    "acl": 3
   },
   "cache_status": {
-   "hash-verified": 582,
+   "hash-verified": 583,
    "name-only": 20,
-   "hash-not-found": 2,
    "not-cached": 7,
+   "hash-not-found": 1,
    "hash-mismatch": 1
   },
-  "hash_verified": 582,
+  "hash_verified": 583,
   "cache_root": {
-   "../../../docs/pdf": 603,
-   "none": 9
+   "../../../docs/pdf": 604,
+   "none": 8
   },
   "venue_type": {
    "conference": 273,
@@ -13538,14 +13538,14 @@
    "license": null,
    "oa_status": "green",
    "access": "full_text",
-   "cache_file": "",
-   "cache_root": "",
+   "cache_file": "doi_10.1007_s10664-021-09961-9.xml",
+   "cache_root": "../../../docs/pdf",
    "cache_sha256": "61c442be316efa7ad2fcd8ff014337ff20d034e9802ef25ed73e78fa51e10ffd",
    "cache_sha256_all": [
     "61c442be316efa7ad2fcd8ff014337ff20d034e9802ef25ed73e78fa51e10ffd"
    ],
-   "sha_match": false,
-   "cache_status": "hash-not-found",
+   "sha_match": true,
+   "cache_status": "hash-verified",
    "expected_sha256": null,
    "arxiv_version_check": null,
    "source_urls": [],
