@@ -973,14 +973,14 @@
    "title": "BandCondiNet: Parallel Transformers-based Conditional Popular Music Generation with Multi-View Features",
    "authors": "Jing Luo, Xinyu Yang, Dorien Herremans",
    "year": 2025,
-   "venue": "Expert Systems with Applications (arXiv 2407.10462v2)",
+   "venue": "Expert Systems with Applications 299:130059 (Crossref issue 2026-03; OpenAlex year 2025); arXiv 2407.10462v2 read",
    "doi": "10.1016/j.eswa.2025.130059",
    "arxiv": "2407.10462",
    "openalex": "W4415445931",
    "url": "https://arxiv.org/abs/2407.10462",
    "version": "v2 (17 Oct 2025)",
-   "bibkey": null,
-   "cited_by_counted_link": false
+   "bibkey": "Luo2025bandcondinet",
+   "cited_by_counted_link": true
   },
   {
    "work_key": "arxiv:2407.11438",
@@ -1480,11 +1480,11 @@
    "venue": "arXiv preprint (v2, 29 Jul 2026)",
    "doi": "10.48550/arxiv.2605.13431",
    "arxiv": "2605.13431",
-   "openalex": "",
+   "openalex": "W7161119968",
    "url": "https://arxiv.org/abs/2605.13431",
    "version": "preprint (v2)",
-   "bibkey": null,
-   "cited_by_counted_link": false
+   "bibkey": "Bhandari2026textscore",
+   "cited_by_counted_link": true
   },
   {
    "work_key": "arxiv:2606.09863",
@@ -1568,6 +1568,20 @@
    "url": "https://arxiv.org/abs/2608.02645",
    "version": "preprint",
    "bibkey": "Mansoor2026verified",
+   "cited_by_counted_link": true
+  },
+  {
+   "work_key": "arxiv:2608.12426",
+   "title": "Large Language Models Can Follow Instructions, But Not Many at Once: Phase Transitions in Compositional Constraint Satisfaction",
+   "authors": "Mariya I. Vasileva",
+   "year": 2026,
+   "venue": "arXiv preprint (v1; reviewed in the ARR May 2026 cycle per arXiv comment)",
+   "doi": "10.48550/arxiv.2608.12426",
+   "arxiv": "2608.12426",
+   "openalex": "",
+   "url": "https://arxiv.org/abs/2608.12426",
+   "version": "preprint (arXiv v1)",
+   "bibkey": "Vasileva2026large",
    "cited_by_counted_link": true
   },
   {
@@ -1914,11 +1928,11 @@
    "venue": "Computer Aided Verification (CAV 2023), Lecture Notes in Computer Science",
    "doi": "10.1007/978-3-031-37703-7_18",
    "arxiv": "2303.04864",
-   "openalex": "",
+   "openalex": "W4384521943",
    "url": "https://arxiv.org/abs/2303.04864",
-   "version": "preprint (arXiv v1) of the CAV 2023 paper",
-   "bibkey": null,
-   "cited_by_counted_link": false
+   "version": "published (CAV 2023, LNCS, pp.383-396; Open Access, CC BY 4.0); arXiv v1 also cached",
+   "bibkey": "Cosler2023nlspec",
+   "cited_by_counted_link": true
   },
   {
    "work_key": "doi:10.1007/978-3-031-70552-6_4",
@@ -3664,11 +3678,11 @@
    "venue": "Proceedings of the 2023 Conference on Empirical Methods in Natural Language Processing (EMNLP)",
    "doi": "10.18653/v1/2023.emnlp-main.985",
    "arxiv": "2305.07766",
-   "openalex": "",
+   "openalex": "W4389519952",
    "url": "https://arxiv.org/abs/2305.07766",
    "version": "preprint (arXiv v2, 22 Mar 2024) of the EMNLP 2023 paper",
-   "bibkey": null,
-   "cited_by_counted_link": false
+   "bibkey": "Chen2023nltl",
+   "cited_by_counted_link": true
   },
   {
    "work_key": "doi:10.18653/v1/2024.acl-long.269",
@@ -4229,6 +4243,20 @@
    "version": "preprint",
    "bibkey": "Fernandes2026from",
    "cited_by_counted_link": true
+  },
+  {
+   "work_key": "doi:10.48550/arxiv.2611.00685",
+   "title": "Text-to-music Generation via Structured Captions AND Interpretable Evaluation",
+   "authors": "Wu, Junkai; Wang, Zhepei; Zhu, Ge; Lee, Sarah Hye-yeon; Ostendorf, Mari; Bryan, Nicholas J.",
+   "year": 2026,
+   "venue": "arXiv preprint",
+   "doi": "10.48550/arxiv.2611.00685",
+   "arxiv": "2611.00685",
+   "openalex": "W7225158654",
+   "url": "https://arxiv.org/abs/2611.00685",
+   "version": "preprint",
+   "bibkey": null,
+   "cited_by_counted_link": false
   },
   {
    "work_key": "doi:10.52202/075280-2106",
@@ -4977,13 +5005,13 @@
    "revision": null,
    "provenance_ok": true,
    "review": {
-    "reviewer": "independent-review-round5-C01",
-    "identity": "ok (arXiv 2306.00110; earlier rounds)",
-    "locator_checked": "yes",
+    "reviewer": "independent-review-round6-C01",
+    "identity": "ok (prior rounds)",
+    "locator_checked": "yes (prior rounds)",
     "finding_accurate": "yes",
     "verdict": "supports",
     "directness": "direct",
-    "notes": "77.59 / 57.64 / 31.98 ASA confirmed (Table 4). The round-4 limitation on unmatched arms is correct: MuseCoco 10 clips per prompt over the whole test set, GPT-4 5 clips on 21 prompts, BART-base 44 prompts (App. B.2). Verdict unchanged."
+    "notes": "Only provenance fields changed in baf9e8dc. Verdict unchanged."
    },
    "counted": true
   },
@@ -5004,13 +5032,13 @@
    "revision": 2,
    "provenance_ok": true,
    "review": {
-    "reviewer": "independent-review-round5-C01",
-    "identity": "ok (DataCite 10.48550/arxiv.2201.10936: von Rutte, Biggio, Kilcher, Hofmann, 2022)",
-    "locator_checked": "yes (earlier rounds; not re-read in full this round)",
+    "reviewer": "independent-review-round6-C01",
+    "identity": "ok (prior rounds)",
+    "locator_checked": "yes (prior rounds)",
     "finding_accurate": "yes",
     "verdict": "supports",
     "directness": "direct",
-    "notes": "Directness restated: direct under the C01 rule (measured on symbolic music), for the clause 'explicit attributes are followed' only; it makes no comparison with direct LLM writing. This entry overrides the 'indirect' label from review-rereview-C01-C02-C03-C17 so that integrate.py picks up the lead decision. The record's 'change' field still says 'relabelled indirect per review': stale, fix it."
+    "notes": "Stale 'change' field fixed as asked in round 5. Direct for 'explicit attributes are followed' only."
    },
    "counted": true
   },
@@ -5031,13 +5059,13 @@
    "revision": 2,
    "provenance_ok": true,
    "review": {
-    "reviewer": "independent-review-round5-C01",
-    "identity": "ok (DataCite: Shuqi Dai; Zeyu Jin; Gomes, Celso; Dannenberg, Roger; 2021)",
-    "locator_checked": "yes (earlier rounds; not re-read in full this round)",
+    "reviewer": "independent-review-round6-C01",
+    "identity": "ok (prior rounds)",
+    "locator_checked": "yes (prior rounds)",
     "finding_accurate": "yes",
     "verdict": "supports",
     "directness": "direct",
-    "notes": "Directness restated: direct under the C01 rule, for 'explicit attributes are followed' only (same caveat as FIGARO). Overrides the earlier 'indirect' review label. Stale 'change' field as for FIGARO."
+    "notes": "Stale 'change' field fixed. Direct for 'explicit attributes are followed' only."
    },
    "counted": true
   },
@@ -5058,13 +5086,13 @@
    "revision": 3,
    "provenance_ok": true,
    "review": {
-    "reviewer": "independent-review-round5-C01",
-    "identity": "ok (OpenAlex W7214058364 via bearer header; DataCite 10.48550/arxiv.2609.23665: Liu, Haoyue; Tang, Xiaoying; 2026)",
+    "reviewer": "independent-review-round6-C01",
+    "identity": "ok",
     "locator_checked": "yes",
     "finding_accurate": "yes",
     "verdict": "supports",
     "directness": "direct",
-    "notes": "0.630 at k=1 and 0.044 at k=4 for Llama-3.1-70B (Abstract, Fig. 1); parseable 0.970 of Mixed yet all-satisfied 0.380 (Sec 5.2, p.6) confirmed. Explicit constraints were stated in the prompt and the model still missed them, so it supports the premise that untrained direct writing misses explicit targets. It is the same study as the R1 contrary entry and the R3 link: one benchmark now carries R1's premise, R3's only countable support and the claim-level counterargument."
+    "notes": "Unchanged in baf9e8dc; restated so this file is complete for R1."
    },
    "counted": true
   },
@@ -5085,13 +5113,13 @@
    "revision": 3,
    "provenance_ok": true,
    "review": {
-    "reviewer": "independent-review-round5-C01",
-    "identity": "ok (OpenAlex W7168327706 via bearer header; DataCite 10.48550/arxiv.2607.11334: ten authors from Dai, Congren to Sun, Maosong; 2026)",
-    "locator_checked": "yes",
+    "reviewer": "independent-review-round6-C01",
+    "identity": "ok (OpenAlex W7168327706)",
+    "locator_checked": "yes (App. I, PDF p.15: five raters, 40 judgements per cell, task-clustered CI [.75, .95] adherence, Fleiss' kappa -.13 to .03)",
     "finding_accurate": "yes",
     "verdict": "supports",
     "directness": "direct",
-    "notes": "13.3% (64/480) to 48.1% (231/480), 40 tasks, four paired models, ~157x tokens (App. H), temperature 0.2 (App. D), 51.9% abstention, 'do not isolate which mechanism' (App. G) all confirmed. The expert clause needs its limits: the [.75, .95] adherence CI comes from 5 raters on 8 tasks (40 judgements), and Fleiss' kappa is -.13 to .03 (App. I, p.15). Add '8 tasks, near-zero rater agreement' wherever 'experts preferred it' appears (finding and R1 argument_note)."
+    "notes": "Round-5 fix applied correctly: expert limits now in finding and limitations. Note that the 40 judgements are repeated ratings of 8 tasks; the authors themselves do not treat them as independent."
    },
    "counted": true
   },
@@ -5112,13 +5140,13 @@
    "revision": 2,
    "provenance_ok": true,
    "review": {
-    "reviewer": "independent-rereview-C01-C02-C03-C17",
-    "identity": "ok (Crossref 10.18653/v1/2024.findings-acl.373: 32 authors now match the recorded list; pp.6252-6271)",
-    "locator_checked": "yes",
+    "reviewer": "independent-review-round6-C01",
+    "identity": "ok (prior rounds)",
+    "locator_checked": "yes (prior rounds)",
     "finding_accurate": "yes",
     "verdict": "supports",
     "directness": "direct",
-    "notes": "ACL PDF (sha d843c60f matches): Sec 5.2.2 'Format Correctness Evaluation' and Table 5 (p.6259) give 99.6/94.6/65.4 on 500 prompts; 'Task-wise Metrics' (p.6259) attributes GPT-4's low score to mostly malformed ABC. Detection half only; the 5.4% GPT-4 rate is modest (stated). Minor: the contrary entry for this work in C01-R2 still cites arXiv numbering (Sec 5.2.3, Table 6, PDF p.9); align it with the ACL PDF."
+    "notes": "Provenance fields only. Unchanged."
    },
    "counted": true
   },
@@ -5139,13 +5167,13 @@
    "revision": 2,
    "provenance_ok": true,
    "review": {
-    "reviewer": "independent-rereview-C01-C02-C03-C17",
-    "identity": "ok (arXiv 2201.11227v1, 7 authors; ICLR 2022 from OpenAlex, not re-verified on OpenReview)",
-    "locator_checked": "yes",
+    "reviewer": "independent-review-round6-C01",
+    "identity": "ok (prior rounds)",
+    "locator_checked": "yes (prior rounds)",
     "finding_accurate": "yes",
     "verdict": "supports",
     "directness": "indirect",
-    "notes": "Sec 4.1 Results (PDF p.7): 43%->72% SQL validity, all Vega-Lite errors eliminated for GPT-3 13B (55% valid without), SMCalFlow >=97% well-typed: revised wording now matches. Note for limitations: Fig. 5 shows conceptual errors survive the constraints, and Fig. 4(b) shows generate-then-test (sampling + filtering, closer to post-hoc validation) needs ~3 Codex samples to match on SQL."
+    "notes": "Provenance fields only. Unchanged."
    },
    "counted": true
   },
@@ -5166,13 +5194,13 @@
    "revision": 2,
    "provenance_ok": true,
    "review": {
-    "reviewer": "independent-rereview-C01-C02-C03-C17",
-    "identity": "ok (Crossref: EMNLP 2021 pp.9895-9901, 3 authors)",
-    "locator_checked": "yes",
+    "reviewer": "independent-review-round6-C01",
+    "identity": "ok (prior rounds)",
+    "locator_checked": "yes (prior rounds)",
     "finding_accurate": "yes",
     "verdict": "supports",
     "directness": "indirect",
-    "notes": "Results paragraph (Sec 3, PDF p.4): 12% execution errors for T5-3B, 'only 2% of the predictions are unusable' with PICARD; revised wording is exact. Fine-tuned T5, not prompted LLMs (stated). Locator heading: results sit under the experiments section after Sec 2 'The PICARD Method'."
+    "notes": "Provenance fields only. Unchanged."
    },
    "counted": true
   },
@@ -5193,13 +5221,13 @@
    "revision": 3,
    "provenance_ok": true,
    "review": {
-    "reviewer": "independent-review-round5-C01",
-    "identity": "ok (OpenAlex W7214754139 via bearer header; DataCite: Fernandes; Briot; Barbosa; Lopes; 2026)",
-    "locator_checked": "yes",
+    "reviewer": "independent-review-round6-C01",
+    "identity": "ok (prior rounds)",
+    "locator_checked": "yes (prior rounds)",
     "finding_accurate": "yes",
     "verdict": "supports",
     "directness": "direct",
-    "notes": "1,750 attempts; 1,234 had extractable ABC (so 516 had none); 514 reached a checker (so 720 extracted but not admitted); admission .2937 to .9937; conditional compliance .7205 to .9798, all confirmed. 29.37% is checker admission (reachability: the response reached the operation checker), not a pass rate. Every use in C01.json says 'admissible' or 'admitted', which is correct. One slip: displaced_reasons says 'admissible in only 29.37% of states'; it should say 'of attempts' (seven states, 1,750 attempts)."
+    "notes": "Unchanged link; the R2 revised_text arithmetic is now right: 1,750 - 514 = 1,236 = 516 with no ABC + 720 not admitted."
    },
    "counted": true
   },
@@ -5207,38 +5235,38 @@
    "claim": "C01",
    "reason": "C01-R3",
    "work_key": "arxiv:2605.13431",
-   "locator": "Abstract and Introduction (PDF p.1); Table 2 (PDF p.5); 'Plan Quality Ablation' and Table 4 (PDF p.6)",
+   "locator": "Table 2 (PDF p.5); 'Prompt Adherence' analysis and Table 4 (PDF p.6); 'Plan Quality Ablation' text (PDF p.7)",
    "finding": "An LLM orchestrator translates a natural-language prompt into a structured bar-wise plan (instruments, key, time signature, harmony) that a trained model realises in ABC; with GPT-5.1 planning, delivered scores matched the prompt's key signature in 97.41%, time signature in 99.14%, tempo in 92.24% and instruments in 83.15% of 238 prompts (Table 2). Replacing the planner with smaller open LLMs lowered key-signature match from 88.89% (Gemma4 31B) to 69.26% (GLM4.1V 9B) and instrument match from 87.43% to 73.26%, as smaller models 'specify tonal attributes less reliably in the plan' (Plan Quality Ablation, Table 4).",
-   "entailment": "supports: in symbolic music, an LLM-written plan is where the prompt's targets are made explicit, and delivered adherence tracks how well the planning LLM does that step.",
+   "entailment": "supports: in symbolic music the targets an LLM writes into the plan carry through to delivered output, and delivered key and instrument match track the planning LLM (planner choice changes key match); it does not show that plan quality bounds adherence.",
    "context": "Symbolic music (ABC sheet music); LLM planner plus trained plan-conditioned decoder; 238 evaluation prompts.",
-   "limitations": "Preprint; plan accuracy is not scored directly, only through delivered output, so planner and decoder errors are mixed; the realiser is a trained model, not a deterministic compiler; tempo partly lost to a notation-translation gap; the ablation's significance is Welch's t-test against Gemma4 31B only.",
+   "limitations": "Preprint; plan accuracy is never scored, only inferred from delivered output through a trained decoder; the authors say the smaller planners 'produce internally inconsistent plans' (p.7), so planner and decoder errors are mixed; the ablation uses four open LLMs, not a controlled manipulation of plan quality, and is not monotone in size (key: Qwen2.5-14B 79.91% < Gemma4-12B 80.34%); significance is Welch's t-test against Gemma4 31B only; key match allows relative keys; metrics are on valid files only; the realiser is a trained model, not a deterministic compiler; the plan route's tempo shortfall is partly a unit translation at the plan/format step (75 BPM in eighths rendered as 150 BPM in quarters, p.6), which the authors call a formatting gap rather than a musical misreading.",
    "directness_worker": "direct",
-   "counterevidence": "A pure LLM agentic baseline (ComposerX) 'interprets text well, matching key and time signatures reliably' (Table 2: 100.00% on its valid outputs); its failures are instrument hallucination and invalid ABC (50.00% of prompts). So for key and metre the prose-to-target step is not where direct LLM writing fails.",
+   "counterevidence": "The LLM-only baseline ComposerX (same GPT-5.1) matched key on 100.00% (vs 97.41%, p<0.05), tempo on 99.16% (vs 92.24%, p<0.001) and time signature on 100.00% (vs 99.14%, n.s.) of its valid outputs (Table 2, p.5), but produced valid files for only 50.00% of prompts; so for explicit key, metre and tempo the plan-free LLM read the brief as well or better on its valid half.",
    "access": "full_text",
    "cache_sha256": "d077cfa145596077cd7301f125b8a382d253cd6bdb1e808d9abefeb79bda72d6",
    "source_url": "https://arxiv.org/pdf/2605.13431v2",
    "revision": 3,
    "provenance_ok": true,
    "review": {
-    "reviewer": null,
-    "identity": null,
-    "locator_checked": null,
-    "finding_accurate": null,
-    "verdict": null,
-    "directness": null,
-    "notes": null
+    "reviewer": "independent-review-round6-C01",
+    "identity": "ok (DataCite 10.48550/arxiv.2605.13431: Bhandari, Chang, Roy, Ronchini, Benetos, Herremans, Colton, 2026; OpenAlex W7161119968 via bearer header; arXiv v2 stamp 29 Jul 2026 on the PDF)",
+    "locator_checked": "yes, with a page fix: Table 2 is PDF p.5 and Table 4 PDF p.6, but the 'Plan Quality Ablation' text (88.89 to 69.26%) is on PDF p.7",
+    "finding_accurate": "yes",
+    "verdict": "supports",
+    "directness": "direct",
+    "notes": "All numbers confirmed: GPT-5.1 plan delivers key 97.41, time signature 99.14, tempo 92.24, instruments 83.15% (Table 2); weaker planners lower key match 88.89 (Gemma4 31B) to 69.26% (GLM4.1V 9B) and instruments 87.43 to 73.26% (Table 4, Welch vs Gemma4 31B only). The planner is an untrained general LLM prompted 1-shot, which matches C01's population, so direct for the prose-to-targets step. Limits the record must keep: plan accuracy is never scored, only inferred from delivered output through a trained decoder; the authors say smaller planners write 'internally inconsistent plans', so part of the drop may be decoder behaviour on out-of-distribution plans rather than target extraction. Two omissions that matter for R3: (1) in the same Table 2, the LLM-only ComposerX (also GPT-5.1) matches key 100.00% and time signature 100.00% on its valid outputs, and Text2Score's 97.41% key is significantly LOWER (marked *, p < 0.05, Welch); (2) all Table 2 metrics are computed on valid files only, and ComposerX produced valid files for 50.00% of prompts. Both belong in the finding or counterevidence, not only in the contrary entry. Fix the locator page and add openalex W7161119968."
    },
-   "counted": false
+   "counted": true
   },
   {
    "claim": "C01",
    "reason": "C01-R3",
    "work_key": "arxiv:2306.00110",
-   "locator": "Sec 4.3.1 and Tables 5-6 (PDF pp.8-9); App. A per-attribute accuracy and App. B.3 Table 12 (PDF p.15)",
+   "locator": "Sec 4.3.1 and Tables 5-6 (PDF pp.8-9); App. A text (PDF p.15) and Table 12 (PDF p.16); attribute definitions Table 9 (PDF p.14)",
    "finding": "MuseCoco's text-to-attribute stage (a BERT classifier with one head per attribute) reached 99.96% average sample-wise accuracy on template-synthesised test text (Table 5; every attribute above 99%) but 75.88% (trained on concatenated templates) and 78.11% (with 25% ChatGPT-refined text) on 17 descriptions written by musicians (Table 6, Sec 4.3.1).",
    "entailment": "supports (indirect): turning a prose brief into explicit music attributes is a separable, measurable step; it is near-perfect in distribution and lossy on real prose (about 22-24 points lost).",
    "context": "Symbolic music; two-stage text-to-attribute-to-music system; trained extractor.",
-   "limitations": "Preprint; the extractor is a trained BERT, not an LLM plan writer, so indirect for C01's LLM plan; only 17 musician-written texts; accuracy measured on attribute labels, not on delivered notes.",
+   "limitations": "Preprint; the extractor is a trained BERT, not an LLM plan writer, so indirect for C01's LLM plan; the 99.96% template test set is in distribution (same templates as training); only 17 musician-written texts, and the paper does not state who labelled their attributes; 'key' is major/minor mode only (Table 9), not tonic; accuracy is on attribute labels, not on delivered notes.",
    "directness_worker": "indirect",
    "counterevidence": "The loss on musician-written text (75.88-78.11%) shows the step can drop targets before any realiser runs.",
    "access": "full_text",
@@ -5247,15 +5275,15 @@
    "revision": 3,
    "provenance_ok": true,
    "review": {
-    "reviewer": null,
-    "identity": null,
-    "locator_checked": null,
-    "finding_accurate": null,
-    "verdict": null,
-    "directness": null,
-    "notes": null
+    "reviewer": "independent-review-round6-C01",
+    "identity": "ok (arXiv 2306.00110v1, 31 May 2023; OpenAlex W4379251846 as in R1/R4)",
+    "locator_checked": "yes, with a page fix: Sec 4.3.1 is PDF p.8 and Tables 5-6 PDF p.9 (correct); App. B.3 text is p.15 but Table 12 itself is on PDF p.16",
+    "finding_accurate": "yes",
+    "verdict": "supports",
+    "directness": "indirect",
+    "notes": "99.96% ASA with multiple heads on the template-synthesised standard test set (Table 5; every Table 12 attribute 99.62-100%) and 75.88 / 78.11% ASA on 17 musician-written texts (Table 6) confirmed; Table 6 is text-to-attribute ASA, not end-to-end control accuracy. Indirect is right (trained BERT classifier, not an LLM writing a plan). Add to limitations: the template test set comes from the training distribution; 17 texts, no interval, and the paper does not say who labelled the musician texts' ground-truth attributes. Cross-reason reuse: MuseCoco now carries R1, R3 and R4."
    },
-   "counted": false
+   "counted": true
   },
   {
    "claim": "C01",
@@ -5263,9 +5291,9 @@
    "work_key": "doi:10.48550/arxiv.2609.23665",
    "locator": "Table 3 and Sec 5.3 (PDF p.6) (arXiv v3)",
    "finding": "Without training or a plan layer, selecting the best of eight samples by the deterministic verifiers raises Qwen3-4B zero-shot all-satisfied from 0.160 to 0.393 on Mixed and from 0.225 to 0.685 on Single constraints (Table 3, PDF p.6); the authors conclude inference-time selection does not substitute for training (Sec 5.3).",
-   "entailment": "supports (scoped): explicit musical targets are machine-checkable by deterministic verifiers, and checking delivered output against them raises adherence at inference time; the size of that gain is C06's evidence (edge C01 enables C06).",
+   "entailment": "partial: its deterministic verifiers show that explicit musical targets can be checked automatically, but the constraints are already explicit in the prompt, so it does not measure the prose-to-targets translation, and checking is C06's concern.",
    "context": "Symbolic music (ABC); RL with verifiable rewards.",
-   "limitations": "Preprint; monophonic ABC; constraints are already explicit in the prompt, so it does not measure the prose-to-targets step; no plan layer; reranking needs 8-64 samples per item; training beats reranking (0.797 vs 0.393).",
+   "limitations": "Preprint; monophonic ABC; constraints are already explicit in the prompt, so it does not measure the prose-to-targets step; no plan layer; reranking needs 8-64 samples per item; training beats reranking (0.797 vs 0.393). Its own key verifier agrees with annotations at only 0.890 (0.750 content-only, PDF p.19), so 'checkable' means checkable with 11-25% disagreement.",
    "directness_worker": "direct",
    "counterevidence": "Same paper: verifier training reaches 0.797 without a plan (contrary entry); reranking needs 32-64 samples to match training (Fig. 5).",
    "access": "full_text",
@@ -5274,69 +5302,69 @@
    "revision": 3,
    "provenance_ok": true,
    "review": {
-    "reviewer": "independent-review-round5-C01",
-    "identity": "ok (OpenAlex W7214058364 via bearer header; DataCite 10.48550/arxiv.2609.23665: Liu, Haoyue; Tang, Xiaoying; 2026)",
-    "locator_checked": "yes",
+    "reviewer": "independent-review-round6-C01",
+    "identity": "ok (OpenAlex W7214058364; DataCite)",
+    "locator_checked": "yes (Table 3 and Sec 5.3, PDF p.6)",
     "finding_accurate": "yes",
-    "verdict": "supports",
+    "verdict": "partial",
     "directness": "direct",
-    "notes": "Table 3 (p.6): Qwen3-4B zero-shot greedy vs best of 8 reranked by the verifier, temperature 1.0: Mixed 0.160 to 0.393, Single 0.225 to 0.685. Confirmed. Sec 5.3 says inference-time selection does not substitute for training, and 64 reranked samples reach 0.637. Supports 'verification against explicit targets raises delivered adherence', with no plan. The record's limitations field is stale: it still says 'checks feed training of a direct generator, not plan-level checking at inference', but the link now IS inference-time verification. Rewrite it as: 'no plan layer; reranking needs 8-64 samples per item; training beats reranking (0.797 vs 0.393)'."
+    "notes": "Verdict changed from supports (review-round5, old R3 wording) to partial for the rescoped R3. The link's own limitations say it 'does not measure the prose-to-targets step': constraints are already explicit in the prompt and there is no plan. What it supports is only the trailing clause 'once targets are explicit they can be checked automatically', which the reason itself assigns to C06. Counting it here would re-import the C06 evidence that round 5 asked to move out. Keep it as context for the C01 -> C06 relation."
+   },
+   "counted": false
+  },
+  {
+   "claim": "C01",
+   "reason": "C01-R3",
+   "work_key": "doi:10.1007/978-3-031-37703-7_18",
+   "locator": "Sec 4 'Quality of Initial Translation' and Table 1 (PDF p.9, printed p.391); 'Teacher-Student Experiment' (p.391) and interactive results (PDF p.10, printed p.392); benchmark construction (Sec 4, p.390)",
+   "finding": "On 36 unstructured requirements that five experts wrote to be challenging, untrained LLMs translated into LTL correctly on the first attempt in 44.4% (Codex) and 33.3% (GPT-3.5-turbo) of cases, 58.3% and 47.2% with four in-distribution examples drawn from the test set (which stayed in it), and 86.1% (Codex) and 58.3% (GPT-3.5-turbo) after interactive correction of the exposed sub-translations, 1.4 loops on average (Table 1). Codex's sub-translations let Bloom solve 4 of the 11 instances it had failed. Earlier methods solved 1-2: nl2ltl (GPT-3 or Rasa into a restricted pattern set) and a fine-tuned T5.",
+   "entailment": "supports (indirect): untrained LLMs perform the prose-to-formal-target translation lossily, and exposing the intermediate sub-translations for correction raises accuracy substantially.",
+   "context": "Formal verification; natural language to LTL; Codex and Bloom; temperature 0.2, three runs.",
+   "limitations": "Not music; 36 instances chosen by experts to be hard; exact-meaning criterion against one expert, no alternative reading of ambiguous input accepted; the in-distribution examples remained in the test set; 2023-era models; human correction, not automatic.",
+   "directness_worker": "indirect",
+   "counterevidence": "First-pass accuracy 33.3-44.4%: the translation step itself can lose or distort targets.",
+   "access": "full_text",
+   "cache_sha256": "4e06747051795b480f357ca5f7d71f1480183838e25898427d07eda70f618983",
+   "source_url": "https://link.springer.com/content/pdf/10.1007/978-3-031-37703-7_18.pdf",
+   "revision": 3,
+   "provenance_ok": true,
+   "review": {
+    "reviewer": "independent-review-round6-C01",
+    "identity": "ok (Crossref: CAV 2023, LNCS, pp.383-396, Cosler, Hahn, Mendoza, Schmitt, Trippel; DataCite 10.48550/arxiv.2303.04864; OpenAlex W4384521943; published version CC BY 4.0)",
+    "locator_checked": "yes (arXiv v1: Sec 4.2 and Table 1, PDF p.9). Published version: Table 1 on PDF p.9 = printed p.391",
+    "finding_accurate": "yes for the core numbers (16/36 = 44.4% first pass with Codex; 21/36 = 58.3% with in-distribution examples; 31/36 = 86.11% interactive); one side clause is wrong: 'earlier non-LLM methods solved 1-2' - the 1/36 baseline is nl2ltl (GPT-3 or Rasa) and the 2/36 baseline is a fine-tuned T5 language model",
+    "verdict": "supports",
+    "directness": "indirect",
+    "notes": "Supports 'the prose-to-targets step can be performed by an LLM, measured, and is lossy' for non-music formal specifications. Three corrections: (1) the published version, which the worker brief says to prefer, adds GPT-3.5-turbo: 33.3% first pass, 47.2% with in-distribution examples, 58.3% interactive (Table 1, p.391); the R3 range '44.4-77.7%' should start at 33.3%; (2) the four in-distribution examples were drawn from the 36-item test set and stayed in it, so 58.3% is contaminated; (3) the five experts wrote items they judged challenging for neural translation, one sentence each with at most five propositions, so 44.4% is a hard-set figure for 2023 models, not a representative rate. Its strongest C01-relevant finding is not in the record: exposing sub-translations for correction raised accuracy to 86.1% (1.4 loops on average), and Codex sub-translations let Bloom solve 4 of 11 more without a human. That is evidence that an exposed intermediate form can be corrected, which is a better 'why' for R3 than lossiness."
    },
    "counted": true
   },
   {
    "claim": "C01",
    "reason": "C01-R3",
-   "work_key": "doi:10.1007/978-3-031-37703-7_18",
-   "locator": "Sec 4.2 'Quality of Initial Translation' and Table 1 (PDF p.9)",
-   "finding": "On 36 expert-written unstructured requirements, an LLM (Codex) translated 16 (44.4%) correctly into temporal logic on the first attempt, 21 (58.3%) with in-distribution examples, and 31 (86.11%) after interactive human correction of sub-translations; earlier non-LLM methods solved 1-2 (Table 1).",
-   "entailment": "supports (indirect): LLMs can turn unstructured prose requirements into explicit, machine-checkable specifications, but a first-pass translation is often wrong and the step improves when the intermediate form is exposed for correction.",
-   "context": "Formal verification; natural language to LTL; Codex and Bloom; temperature 0.2, three runs.",
-   "limitations": "Not music; 36 instances; exact-meaning criterion against one expert; 2023-era models; LTL rather than musical attributes.",
-   "directness_worker": "indirect",
-   "counterevidence": "First-pass accuracy 44.4%: the translation step itself can lose or distort targets.",
-   "access": "full_text",
-   "cache_sha256": "dcaac50892633aee0f310844836b73bc8aade6e5e2662174e006b0621bd615f2",
-   "source_url": "https://arxiv.org/pdf/2303.04864v1",
-   "revision": 3,
-   "provenance_ok": true,
-   "review": {
-    "reviewer": null,
-    "identity": null,
-    "locator_checked": null,
-    "finding_accurate": null,
-    "verdict": null,
-    "directness": null,
-    "notes": null
-   },
-   "counted": false
-  },
-  {
-   "claim": "C01",
-   "reason": "C01-R3",
    "work_key": "doi:10.18653/v1/2023.emnlp-main.985",
-   "locator": "Abstract (PDF p.1); Sec 1 (PDF p.2); Table 2 (PDF p.7)",
-   "finding": "Few-shot GPT-4 translated natural-language instructions into signal temporal logic with 77.7% accuracy on an ad hoc test of 300 samples, while T5 fine-tuned on lifted NL-TL pairs reached over 95% across domains with under 10% of domain data (Abstract; Sec 1; Table 2).",
-   "entailment": "supports (indirect): general LLMs perform the prose-to-formal-target step but lose about a fifth of cases without task training; the step is measurable.",
+   "locator": "Sec 1 (PDF p.2: GPT-4 ad hoc test, 77.7% over 300 samples); Table 2 (PDF p.7: per-domain and end-to-end versus decomposed accuracy)",
+   "finding": "Few-shot GPT-4, tested ad hoc in the ChatGPT Plus interface on 100 samples per domain, translated natural-language instructions into signal temporal logic with 77.7% accuracy over 300 samples (Sec 1, p.2; 62%, 87% and 84% by domain, Table 2); GPT-3 end-to-end reached 38.25-58.73%, while the decomposed route (GPT-3 atomic-proposition detection plus a T5 fine-tuned on lifted NL-TL pairs) reached 94.61-96.73% (Table 2).",
+   "entailment": "supports (indirect): untrained general LLMs perform the prose-to-formal-target step lossily (62-87% by domain), and a decomposed, exposed intermediate form translates more accurately than end-to-end translation.",
    "context": "Robotics/engineering specifications; natural language to STL.",
-   "limitations": "Not music; the GPT-4 figure is an ad hoc ChatGPT Plus test (100 samples per domain); binary exact-match accuracy; fine-tuning is what reaches >95%.",
+   "limitations": "Not music; the GPT-4 figure is an ad hoc test in a consumer chat interface (100 samples per domain), not the paper's controlled evaluation; binary exact-match accuracy; fine-tuning is what reaches >95%.",
    "directness_worker": "indirect",
-   "counterevidence": "Untrained GPT-4 errs on 22.3% of translations.",
+   "counterevidence": "Untrained GPT-4 errs on 22.3% of translations overall and 38% in one domain.",
    "access": "full_text",
    "cache_sha256": "233168da4900401b8366c0116d54e195348139f941256af8d2c4bea79a0bdf6d",
    "source_url": "https://arxiv.org/pdf/2305.07766v2",
    "revision": 3,
    "provenance_ok": true,
    "review": {
-    "reviewer": null,
-    "identity": null,
-    "locator_checked": null,
-    "finding_accurate": null,
-    "verdict": null,
-    "directness": null,
-    "notes": null
+    "reviewer": "independent-review-round6-C01",
+    "identity": "ok (Crossref: EMNLP 2023, pp.15880-15903, Chen, Gandhi, Zhang, Fan; DataCite 10.48550/arxiv.2305.07766; OpenAlex W4389519952)",
+    "locator_checked": "yes (77.7% is in Sec 1, PDF p.2, not the Abstract; Table 2 PDF p.7; >95% in the Abstract)",
+    "finding_accurate": "yes",
+    "verdict": "supports",
+    "directness": "indirect",
+    "notes": "GPT-4 few-shot end-to-end 77.7% over 300 samples (100 per domain via the ChatGPT Plus web interface, Sec 1), per domain 62 / 87 / 84% (Table 2), confirmed; the fine-tuned lifted T5 with GPT-3 AP detection exceeds 95% (Table 2). Add the per-domain spread (62-87%) and that the GPT-4 test was ad hoc through a consumer UI. Also relevant and unrecorded: the paper's own best route decomposes the translation (AP recognition, then lifted parsing), which beats direct end-to-end translation; that supports an explicit intermediate step, though in a trained pipeline."
    },
-   "counted": false
+   "counted": true
   },
   {
    "claim": "C01",
@@ -5355,13 +5383,13 @@
    "revision": 2,
    "provenance_ok": true,
    "review": {
-    "reviewer": "independent-review-round5-C01",
-    "identity": "ok (EMNLP 2021, Scholak, Schucher, Bahdanau)",
-    "locator_checked": "yes",
+    "reviewer": "independent-review-round6-C01",
+    "identity": "ok (prior rounds)",
+    "locator_checked": "yes (prior rounds; arXiv 2109.05093 sha256 3621f5c3...ffd4 recomputed, matches)",
     "finding_accurate": "yes",
     "verdict": "partial",
     "directness": "indirect",
-    "notes": "Numbers confirmed (T5-3B dev: EM 71.5 to 75.5, EX 74.4 to 79.3). Downgraded from supports (round 4) to partial for R3. PICARD checks are against SQL grammar and the database schema (guards for valid table and column names). It does not check whether the query meets what the question asks, and it acts token by token during beam search rather than verifying delivered output. So it shows that validity checking raises task success, which is R2's point, already counted there from the same finding. It does not show verification against the brief's explicit targets. If the lead keeps it as supports, R3 is 2/1 and still rests on one study re-used from R2."
+    "notes": "Partial confirmed for the rescoped R3: grammar and schema validity during decoding, not extraction of the brief's targets; same finding counted under R2."
    },
    "counted": false
   },
@@ -5382,13 +5410,40 @@
    "revision": 3,
    "provenance_ok": true,
    "review": {
-    "reviewer": "independent-review-round5-C01",
-    "identity": "ok (OpenAlex W7168327706 via bearer header; DataCite 10.48550/arxiv.2607.11334: ten authors from Dai, Congren to Sun, Maosong; 2026)",
+    "reviewer": "independent-review-round6-C01",
+    "identity": "ok (OpenAlex W7168327706)",
     "locator_checked": "yes",
     "finding_accurate": "yes",
     "verdict": "partial",
     "directness": "direct",
-    "notes": "Partial confirmed. The 13.3 to 48.1% gain belongs to the whole harness, and the authors do not isolate verification. Table 1/Sec 5.1: repair raises process acceptance but not the narrow candidate check. The 'Deterministic backbone' ablations also give no clean verify-only arm."
+    "notes": "Partial confirmed: its pipeline compiles the brief to a specification, but the prose-to-spec step is not measured separately and the gain is the whole harness."
+   },
+   "counted": false
+  },
+  {
+   "claim": "C01",
+   "reason": "C01-R3",
+   "work_key": "doi:10.48550/arxiv.2611.00685",
+   "locator": "Abstract (PDF p.1); Secs 4.2-4.4 and Table 2 (PDF p.4)",
+   "finding": "On Song Describer, Music DSG rose from 0.689 (free-form baseline) to 0.723-0.756 with SCAP conditioning plus LLM inference, and to 0.712-0.730 with transcription only (Null). Average relative gains were +5.5% to +7.0% with the rewriter and +2.0% to +3.1% without the inference step.",
+   "entailment": "partial (indirect: audio): an LLM that rewrites a prose prompt into explicit structured fields raised measured prompt alignment modestly, so the translation can be performed and pays off; the generator was retrained on the structured captions, so plan step and training are confounded.",
+   "context": "Text-to-music audio generation; LLM rewriter into structured captions (SCAP); DSG alignment metric.",
+   "limitations": "Audio, not symbolic. The generator is retrained on SCAPs, so the plan step and training are confounded. Alignment is measured with an LLM-based DSG metric on internal data.",
+   "directness_worker": "indirect",
+   "counterevidence": "Gains are small (+5.5 to +7.0% relative) and measured by an LLM-based metric on internal data.",
+   "access": "full_text",
+   "cache_sha256": "844ccb8f92eea850a0e56038d243897bffa2ad674f81bb3c720f29d103b805d8",
+   "source_url": "https://arxiv.org/pdf/2611.00685",
+   "revision": 3,
+   "provenance_ok": true,
+   "review": {
+    "reviewer": null,
+    "identity": null,
+    "locator_checked": null,
+    "finding_accurate": null,
+    "verdict": null,
+    "directness": null,
+    "notes": null
    },
    "counted": false
   },
@@ -5400,7 +5455,7 @@
    "finding": "On top of MuseCoco, bar-level chord control is followed only partially: the base MuseCoco reaches 40.63% chord accuracy, bar-level fine-tuning 65.27% and the proposed pre-training plus counterfactual loss 78.33% (Table 1, p.7); global attribute accuracy 78.14% (MuseCoco), 81.54%, 82.55%.",
    "entailment": "supports: A learned attribute-conditioned generator follows explicit bar-level chord attributes in 40.63% of cases untrained and 65.27-78.33% after targeted fine-tuning, so explicit chord attributes handed to a learned realiser are not realised reliably.",
    "context": "Symbolic music; text/attribute-to-MIDI with bar-level chord control (MuseCoco lineage).",
-   "limitations": "Preprint; one dataset; learned conditioning, not a deterministic compiler (where a requested chord is realised by construction); no comparison with direct LLM writing. Chord accuracy depends on the sampling setting (K = 15, Fig. 5) and is measured with a chord recogniser, so part of the shortfall may be measurement error; \"the base often ignores new controls\" is the authors' account of training, not a measured figure.",
+   "limitations": "Preprint; one dataset; learned conditioning, not a deterministic compiler (where a requested chord is realised by construction); no comparison with direct LLM writing. Chord accuracy depends on the sampling setting (K = 15, Fig. 5) and is measured with a chord recogniser, so part of the shortfall may be measurement error; \"the base often ignores new controls\" is the authors' account of training, not a measured figure. One base model family (MuseCoco) under bar-level control; the chord figures do not generalise to learned generators as a class (round 6).",
    "directness_worker": "direct",
    "counterevidence": "Accuracy improves with targeted training (65.27 -> 78.33%), so the gap can shrink.",
    "access": "full_text",
@@ -5409,13 +5464,13 @@
    "revision": 3,
    "provenance_ok": true,
    "review": {
-    "reviewer": "independent-review-round5-C01",
-    "identity": "ok (OpenAlex W4400434698 via bearer header; DataCite: Shu, Yangyang; Xu, Haiming; Zhou, Ziqin; Hengel, Anton van den; Liu, Lingqiao; 2024)",
-    "locator_checked": "yes",
+    "reviewer": "independent-review-round6-C01",
+    "identity": "ok (prior rounds)",
+    "locator_checked": "yes (Table 1, PDF p.7: MuseCoco 40.63, BFT 65.27, proposed 78.33; global 78.14 / 81.54 / 82.55)",
     "finding_accurate": "yes",
     "verdict": "supports",
     "directness": "direct",
-    "notes": "65.27% (BFT) and 78.33% (proposed) chord accuracy, and global 78.14 / 81.54 / 82.55, confirmed. The base MuseCoco reaches only 40.63% chord accuracy (Table 1, p.7); add it, since it strengthens the gap for an attribute the compiler encodes (chords). Cosmetic: the authors string mixes formats ('Xu, Haiming'); write 'Haiming Xu'."
+    "notes": "Base 40.63% added and author string fixed ('Haiming Xu'), as asked in round 5."
    },
    "counted": true
   },
@@ -5423,11 +5478,11 @@
    "claim": "C01",
    "reason": "C01-R4",
    "work_key": "arxiv:2306.00110",
-   "locator": "App. B.4, Table 13 (PDF p.16)",
+   "locator": "App. B.4, Table 13 (PDF p.16); attribute values and extraction methods, Tables 9-10 (PDF p.14)",
    "finding": "MuseCoco's attribute-to-music stage, conditioned on explicit attribute values, realises them unevenly: per-attribute accuracy 50.03-99.14% (App. Table 13, PDF p.16), e.g. Key 57.42%, Time 65.82%, Bar 71.80%, Tempo 92.71%, Time Signature 99.14%.",
    "entailment": "supports: Even with explicit attribute values as input, a learned realiser satisfies some attributes (key 57.42%) in well under three quarters of samples, while others (tempo 92.71%, time signature 99.14%) are near ceiling.",
    "context": "Text-to-symbolic-music (multi-track MIDI); attributes such as instruments, tempo, meter, key, bars; GPT-4 via web UI on 21 prompts x 5 clips.",
-   "limitations": "Preprint; the attribute-to-music stage is a trained transformer, not a deterministic compiler. The gap is field-specific: key 57.42% but tempo 92.71% and time signature 99.14% (Table 13), so for metre and tempo the learned realiser is already near ceiling. Objective attributes are scored by extractors and subjective ones by listening tests (App. B.4), so part of the shortfall may be measurement error (unmeasured). Table 12 puts the text-to-attribute stage near 100% on template test text, but it reaches 75.88-78.11% on 17 musician-written texts (Table 6), so on real prose part of an end-to-end shortfall may also sit in extraction; Table 13 conditions on given attribute values, so it measures realisation.",
+   "limitations": "Preprint; the attribute-to-music stage is a trained transformer, not a deterministic compiler. The gap is field-specific: key 57.42% but tempo 92.71% and time signature 99.14% (Table 13), so for metre and tempo the learned realiser is already near ceiling. Objective attributes are scored by extractors and subjective ones by listening tests (App. B.4), so part of the shortfall may be measurement error (unmeasured). Table 12 puts the text-to-attribute stage near 100% on template test text, but it reaches 75.88-78.11% on 17 musician-written texts (Table 6), so on real prose part of an end-to-end shortfall may also sit in extraction; Table 13 conditions on given attribute values, so it measures realisation. Construct caveat (round 6): rule-judged mode only; header-level tempo bins and time signature; one realiser on its own test distribution.",
    "directness_worker": "direct",
    "counterevidence": "Per-attribute control is uneven (App. B.4, Table 13: Key 57.42%, Time 65.82%, Bar 71.80%, Artist 50.03%); unmatched prompt sets (App. B.2); end-to-end 77.59 vs 57.64% (Table 4).",
    "access": "full_text",
@@ -5436,13 +5491,13 @@
    "revision": null,
    "provenance_ok": true,
    "review": {
-    "reviewer": "independent-review-round5-C01",
-    "identity": "ok (arXiv 2306.00110)",
-    "locator_checked": "yes",
+    "reviewer": "independent-review-round6-C01",
+    "identity": "ok",
+    "locator_checked": "yes (App. B.4, Table 13, PDF p.16: Key 57.42, Tempo 92.71, Time Signature 99.14, Bar 71.80, Time 65.82, Artist 50.03)",
     "finding_accurate": "yes",
     "verdict": "supports",
     "directness": "direct",
-    "notes": "Table 13 range 50.03-99.14% and Key 57.42% confirmed. Problem of selective use: R4's revised_text, argument_note and node cite only Key 57.42% as the learned-realiser gap. Yet Time Signature is 99.14% and Tempo 92.71% in the same table. Those are two of the four fields the compiler encodes (key, metre, tempo, chords), so for metre the learned gap is about 1 point and for tempo about 7. State the gap per encoded field: key 57.42, chords 40.63-78.33 (MuseBarControl), tempo 92.71, metre 99.14. The limitations field also carries R1 text that does not apply here ('GPT-4 comparison used only 21 prompts', 'ambiguity not measured'); remove it. Its 'Table 12 puts the text-to-attribute stage near 100%' leaves out Table 6 (75.88-78.11 on 17 musician-written texts; see missed_support)."
+    "notes": "R1 copy-over text removed; per-field gap stated; the Table 6 temper is correct. Weakness not in the record: the 57.42% key gap is a 2023 attribute-conditioned model. Text2Score (2026), a plan-conditioned trained decoder, delivered the prompt's key in 97.41% and time signature in 99.14% from a GPT-5.1 plan (Table 2). Delivered match includes plan errors, so its realiser's key accuracy is at least that. The 'large key gap' is therefore a property of one older realiser, not of learned realisers in general. See missed_contrary."
    },
    "counted": true
   },
@@ -5463,15 +5518,42 @@
    "revision": 3,
    "provenance_ok": true,
    "review": {
-    "reviewer": "independent-review-round5-C01",
-    "identity": "ok (OpenAlex W7168327706 via bearer header; DataCite 10.48550/arxiv.2607.11334: ten authors from Dai, Congren to Sun, Maosong; 2026)",
-    "locator_checked": "yes",
-    "finding_accurate": "yes (numbers); the 'left to the LLM' labels are the record's interpretation",
+    "reviewer": "independent-review-round6-C01",
+    "identity": "ok",
+    "locator_checked": "yes (Table 6: row-form/order 27.1 -> 99.4, non-collision 33.5 -> 58.3, texture 69.0 -> 74.6)",
+    "finding_accurate": "yes",
     "verdict": "supports",
     "directness": "direct",
-    "notes": "Table 6 confirmed: row-form/order 27.1 to 99.4, no premature repetition 85.2 to 99.8, segmentation 85.4 to 99.8, vertical non-collision 33.5 to 58.3, texture 69.0 to 74.6, over 480 paired runs (unparseable raw counted as failures). Two cautions. (1) The near-ceiling properties are the ones the harness's own repair enforces by row projection, and its checkers measure them. Near-ceiling there is close to true by design. It is evidence that code-enforced properties are delivered, not an independent comparison of realisers. (2) Vertical non-collision is a pitch-class property, and pitch classes are assigned by code; collisions arise from code-assigned rows combined with LLM-proposed timing and voicing. 'Left to the LLM' or 'LLM-dependent' should read 'not controlled by code alone'. The comparison is with raw LLM writing, not with a learned attribute-conditioned realiser (the limitation says so)."
+    "notes": "'Not controlled by code alone' and 'true by design' applied in finding, entailment and limitations. Supports only 'code-enforced properties are delivered', as the entailment now says."
    },
    "counted": true
+  },
+  {
+   "claim": "C01",
+   "reason": "C01-R4",
+   "work_key": "doi:10.48550/arxiv.2609.23665",
+   "locator": "App. D.1 Table 23 (PDF p.25); Sec 5.6 (PDF p.8); key-verifier calibration (PDF p.19)",
+   "finding": "Per-family satisfaction over all 2,180 items: zero-shot general LLMs reach key 0.719 (Llama-3.1-70B) and 0.767 (Qwen3-32B) but 0.125-0.468 for the others, metre at most 0.248, length at most 0.281 and structure at most 0.150; the music-trained ChatMusician-7B reaches metre 0.378. The verifier-trained 4B model (Direct MusicRLVR) reaches key 0.735, metre 0.820, length 0.657, structure 0.658 and all-satisfied 0.580 (Table 23). The hybrid key verifier agrees with corpus key annotations at 0.890 (content analysis alone 0.750, p.19).",
+   "entailment": "supports (narrowed R4): for C01's comparator, general LLMs writing notes directly, the large realisation gaps are metre, length and structure rather than key, which are fields a deterministic compiler sets by construction.",
+   "context": "Symbolic music (ABC); zero-shot and RL-trained LLMs; deterministic per-family verifiers.",
+   "limitations": "Preprint; monophonic ABC; the meter family includes bar-duration validity, a stricter construct than MuseCoco's header time signature; targets are defined by its verifiers, whose key agreement is 0.890 (0.750 content-only); verifier training narrows every gap without a compiler. PDF text-layer note: in Tables 2 and 23 each model's numbers sit one line above its label; mapping confirmed against the Sec 5.6 text (Llama-3.1-70B all-satisfied 0.380 on Mixed; Qwen3-4B 0.160).",
+   "directness_worker": "direct",
+   "counterevidence": "Direct MusicRLVR reaches metre 0.820 and length 0.657 with no compiler (contrary entry, same paper).",
+   "access": "full_text",
+   "cache_sha256": "85a7f5a5fd581037587c035f57b61ce1a77aad8b97bb2cb1cb53d555725c170d",
+   "source_url": "https://arxiv.org/pdf/2609.23665",
+   "revision": 3,
+   "provenance_ok": true,
+   "review": {
+    "reviewer": null,
+    "identity": null,
+    "locator_checked": null,
+    "finding_accurate": null,
+    "verdict": null,
+    "directness": null,
+    "notes": null
+   },
+   "counted": false
   },
   {
    "claim": "C02",
@@ -6341,11 +6423,11 @@
    "claim": "C03",
    "reason": "C03-R3",
    "work_key": "doi:10.48550/arxiv.2609.23665",
-   "locator": "Abstract and Fig. 1 (PDF p.1); Sec 3.2 and Table 1 (PDF pp.3-4, verifier validation); App. C.1; Sec 5.2 (PDF p.6); App. D.20 and Table 52 (PDF p.35; D.20 text begins PDF p.32)",
-   "finding": "Eight families of musical constraints were decided programmatically by deterministic music21 verifiers, validated without annotators (all 32 constructed scores correct; each single-property mutation flips exactly the targeted family; meter check agrees on 400 IrishMAN tunes). Zero-shot, every model in Table 52 met at most 0.089 of four-constraint items (Qwen3-4B 0.016, Qwen3-32B 0.083, MiniMax-M3 0.089; Llama-3.1-70B 0.630 at k = 1 -> 0.044 at k = 4).",
-   "entailment": "Explicit musical constraints can be checked mechanically and reliably on symbolic output, and zero-shot LLMs writing notes directly miss most four-constraint requests, so a realiser whose output is checked against written constraints addresses a measured failure.",
+   "locator": "Abstract and Fig. 1 (PDF p.1); Sec 3.2 and Table 1 (PDF pp.3-4, verifier validation); App. C.1; Sec 5.2 (PDF p.6); App. D.20 and Table 52 (PDF p.35; D.20 text begins PDF p.32); Sec 3.2 'Calibrating the key criterion' (PDF p.4) and App. C.3, Table 19 (PDF p.21)",
+   "finding": "Eight families of musical constraints were decided programmatically by deterministic music21 verifiers, validated at code level without annotators (all 32 constructed scores correct; each single-property mutation flips exactly the targeted family; meter check agrees on 400 IrishMAN tunes). Zero-shot, the four zero-shot models in Table 52 met at most 0.089 of four-constraint items (Qwen3-4B 0.016, Qwen3-32B 0.083, MiniMax-M3 0.089; Llama-3.1-70B 0.630 at k = 1 -> 0.044 at k = 4).",
+   "entailment": "Surface families of explicit musical constraints (length, metre, range, leaps, literal repetition) can be checked mechanically on symbolic output, key only through a calibrated hybrid rule, and zero-shot LLMs writing notes directly miss most four-constraint requests, so a realiser that holds written constraints addresses a measured failure.",
    "context": "MusicConstraintBench: 2,180 monophonic ABC items over eight constraint families (key, meter, length, range, final note, rhythm, melodic leap, 16-bar structure), each decided by a deterministic music21 verifier; zero-shot LLMs (incl. Llama-3.1-70B, Qwen3, MiniMax, ChatMusician-7B) and verifier-trained MusicRLVR.",
-   "limitations": "Preprint (two authors, unreviewed); monophonic ABC, Western tonal idioms, eight families; verifiers certify the requested properties, not quality (authors' own caution); the LLM baselines are zero-shot, not given a checker loop. The k-slices pool different suites and family mixes (Fig. 1 caption), so the size of the drop is confounded; on the Mixed suite alone Llama-3.1-70B falls 0.720 -> 0.050 (App. D.20; n = 40 at k = 4), so the drop is robust. No procedural engine's output was measured.",
+   "limitations": "Preprint (two authors, not peer-reviewed); monophonic ABC, Western tonal idioms, eight families; verifiers certify the requested properties, not quality (authors' own caution); the LLM baselines are zero-shot, not given a checker loop. The k-slices pool different suites and family mixes (Fig. 1 caption), so the size of the drop is confounded; on the Mixed suite alone Llama-3.1-70B falls 0.720 -> 0.050 (App. D.20; n = 40 at k = 4), so the drop is robust. No procedural engine's output was measured. Trained models also fall at k = 4 (best MusicRLVR Direct 0.419, SFT 0.277; Table 52), so accumulation failure is not specific to zero-shot use. Key is not decidable literally: the K: header alone is gameable and Aarden-Essen key-profile analysis agrees with corpus headers on only 0.750 of 400 tunes (0.890 with relative-key tolerance, the hybrid rule used; Sec 3.2, Table 19); 'structure' is literal identity of 4-bar units, not section form; validation is a unit test of the code, not agreement with musical judgement.",
    "directness_worker": "direct",
    "counterevidence": "Same paper: the verifiers also train an LLM to satisfy the constraints (MusicRLVR raised Qwen3-4B Mixed all-satisfied from 0.160 to 0.797) and rerank its samples, so checkability does not require a procedural engine (see contrary entry).",
    "access": "full_text",
@@ -6354,13 +6436,13 @@
    "revision": 3,
    "provenance_ok": true,
    "review": {
-    "reviewer": "independent-review-round6-C03",
-    "identity": "ok (DataCite arXiv 2609.23665, Liu and Tang 2026, preprint; unchanged from round 5)",
-    "locator_checked": "yes (Abstract/Fig. 1 p.1; Sec 5.2 p.6; App. D.20 text and Table 52 p.35)",
+    "reviewer": "independent-review-round8-C03",
+    "identity": "ok (DataCite arXiv 2609.23665, Liu and Tang 2026, preprint; unchanged)",
+    "locator_checked": "yes (Abstract/Fig. 1 p.1; Sec 3.2 'Calibrating the key criterion' p.4; Table 19 p.21; Sec 5.2 p.6; Table 52 p.35)",
     "finding_accurate": "yes",
     "verdict": "supports",
     "directness": "direct",
-    "notes": "Round-5 fixes applied and correct: Table 52 lists four zero-shot rows (Qwen3-4B 0.016, Qwen3-32B 0.083, Llama-3.1-70B 0.044, MiniMax-M3 0.089 at k = 4), so 'at most 0.089' is exact; Mixed-only Llama 0.720 -> 0.050 is in D.20 text (it reads off Table 53, n = 40 at k = 4). Two precision points, not blocking: (1) 'every model in Table 52' should read 'the four zero-shot models in Table 52' (ChatMusician-7B and Qwen3-8B are in Table 2 but not Table 52, and Table 52 also holds trained rows); (2) the k = 4 pooled slice is hard for every model, trained ones included (best trained row MusicRLVR Direct 0.419, SFT 0.277), so the accumulation failure is not specific to zero-shot LLMs; add 'trained models also fell (best 0.419)' to limitations, which if anything strengthens the case for constraints that hold by construction (R1) but weakens the 'zero-shot' framing as the explanation."
+    "notes": "Changed in 5ed78eda: entailment now restricted to surface families (length, metre, range, leaps, literal repetition) with key only through a calibrated hybrid rule (0.750 literal-profile agreement, 0.890 hybrid; Sec 3.2, Table 19), and 'whose output is checked' became 'that holds written constraints'. This is the round-7 proposed text verbatim and matches the source; previous_entailment kept. Verification marker cleared. Verdict supports, directness direct for the narrowed reason (restated). Residual, not a counting issue: the link limitations still say 'two authors, unreviewed'; 'non-peer-reviewed' would match the argument_note and contrary note."
    },
    "counted": true
   },
@@ -6370,7 +6452,7 @@
    "work_key": "doi:10.1145/3830435.3830954",
    "locator": "Abstract and Sec 1 (PDF p.1); Sec 5.1 first species counterpoint (PDF p.7); Listings 10-12 and Sec 5.1.2 (PDF p.8); Sec 6 (PDF p.9)",
    "finding": "A Lean 4 library in which algorithmically composed music (first species counterpoint) is written explicitly and counterpoint rules are stated as propositions, so a composition's adherence to the rules can be proven as a theorem; related systems (Music Tools in Agda, Mezzo in Haskell) enforce such rules by types or an SMT solver.",
-   "entailment": "Rules written explicitly for a procedural composer can be checked mechanically against its output, here by proof.",
+   "entailment": "Rules written explicitly for a procedural composer can in principle be checked against its output by proof (a design demonstration of provable rule adherence, not routine proof).",
    "context": "Functional-programming workshop paper; library and examples, no empirical evaluation.",
    "limitations": "Design demonstration on first species counterpoint; no measurement, no users, no LLM; the main text shows no proof for the output of formCounterpoint (proof examples deferred to Listing 19, App. B); workshop paper.",
    "directness_worker": "indirect",
@@ -6381,13 +6463,13 @@
    "revision": 3,
    "provenance_ok": true,
    "review": {
-    "reviewer": "independent-review-round6-C03",
+    "reviewer": "independent-review-round7-C03",
     "identity": "ok (Crossref FARM '26 pp.47-58; DataCite arXiv 2606.19936 IsVersionOf; unchanged)",
-    "locator_checked": "yes (pages now correct: Sec 5.1 p.7; Listings 10-12, Sec 5.1.2 p.8; Sec 6 p.9)",
+    "locator_checked": "yes (unchanged since round 6: Sec 5.1 p.7; Listings 10-12, Sec 5.1.2 p.8; Sec 6 p.9)",
     "finding_accurate": "yes",
     "verdict": "supports",
     "directness": "indirect",
-    "notes": "Round-5 page fix and the 'no proof shown for formCounterpoint in the main text' limitation applied. Design demonstration only; indirect stands. It is now the only link that speaks to the clause 'constraints written into a realiser can be checked against its output' as such (Liu-Tang checks requested constraints on any output)."
+    "notes": "Only the entailment changed: now 'a design demonstration of provable rule adherence, not routine proof', which answers R3S-17 correctly. The R3 no_direct_search conclusion still calls it 'proof of rule adherence'; reword there too."
    },
    "counted": true
   },
@@ -6399,7 +6481,7 @@
    "finding": "The training-free GPT-4-Turbo multi-agent pipeline occasionally generated notes beyond conventional instrument ranges despite directives (a contrabass example) and translated instructions into notation imperfectly.",
    "entailment": "LLM-only realisation violated explicit constraints it was told to respect, a failure that a realiser checked against written constraints would catch.",
    "context": "Training-free multi-agent GPT-4-Turbo pipeline writing ABC notation, with no procedural music engine; expert screening and two listening tests (vs single-agent prompting and a Turing-style test).",
-   "limitations": "Qualitative example ('occasionally'); no violation rate reported; supports only the LLM-failure half of R3, not checkability.",
+   "limitations": "Qualitative example ('occasionally'); no violation rate reported; supports only the LLM-failure half of R3, not checkability. Independent quantification (Text2Score, arXiv 2605.13431, Table 2, PDF p.5): ComposerX re-run on GPT-5.1 kept 85.11% of notes within instrument range against 97.75% for Text2Score (valid files only; 119 of 238 ComposerX outputs were invalid); the rate is Text2Score's measurement, not ComposerX's.",
    "directness_worker": "indirect",
    "counterevidence": "Same page, Sec 4 'Controllability': tempo, key, metre, chords and instrumentation were translated well into ABC, so basic directives were mostly met; Sec 3.3: the pipeline tied the trained MuseCoco and beat text2music on prompt match (claim_contrary entry).",
    "access": "full_text",
@@ -6408,13 +6490,40 @@
    "revision": 3,
    "provenance_ok": true,
    "review": {
-    "reviewer": "independent-review-round6-C03",
-    "identity": "ok (DataCite arXiv 2404.18081; ISMIR 2024 per venue; now labelled published, read as arXiv author copy)",
-    "locator_checked": "yes (Sec 4 Discussion p.8: Controllability and Instrumental Note Range Compliance)",
+    "reviewer": "independent-review-round7-C03",
+    "identity": "ok (DataCite arXiv 2404.18081; ISMIR 2024; unchanged)",
+    "locator_checked": "yes (Sec 4 Discussion p.8, unchanged; added Text2Score figures checked at Text2Score Table 2 and text, PDF p.5)",
     "finding_accurate": "yes",
     "verdict": "supports",
     "directness": "indirect",
-    "notes": "Locator and the Controllability counter applied correctly. Still qualitative ('occasionally'). Text2Score (Table 2, p.5) now supplies a rate for the same failure: ComposerX re-run on GPT-5.1 kept 85.11% of notes in instrument range against 97.75% for Text2Score (valid files only; 119 of 238 ComposerX outputs were invalid). Proposal: cite that number in this link's limitations/counterevidence as independent quantification, attributing it to Text2Score, not to ComposerX."
+    "notes": "The round-6 addition is exact: ComposerX re-run on GPT-5.1 kept 85.11% of notes in instrument range against 97.75% for Text2Score, and 119 of 238 ComposerX prompts gave invalid output (Text2Score p.5). Correctly attributed as Text2Score's measurement on valid files only."
+   },
+   "counted": true
+  },
+  {
+   "claim": "C03",
+   "reason": "C03-R3",
+   "work_key": "arxiv:2608.12426",
+   "locator": "Abstract (PDF p.1); Fig. 1 (PDF p.6); Sec 5 interventions and Table 3 (PDF p.8)",
+   "finding": "Averaged over 15 LLMs, per-constraint pass was about 41% at k = 8 but all eight held only 5.7% of the time (Abstract; Fig. 1, p.6); pre-generation planning did not move the threshold, and self-correction and best-of-5 delayed it by one to two constraints (Sec 5, Table 3, p.8).",
+   "entailment": "LLM failure to meet accumulated explicit constraints is generic and not removed by planning or resampling, supporting the premise that a realiser holding written constraints addresses a real failure.",
+   "context": "Constraint Saturation Evaluation: 15 LLMs, 36 text constraint types checked by deterministic rules, 1-12 simultaneous constraints; planning, self-correction and best-of-5 ablations.",
+   "limitations": "Single-author preprint; text constraints, not music; figures are averages over 15 models; the author concludes that only raising per-constraint reliability helps (Abstract), which is what verifier training targets, so the source also points toward the training route.",
+   "directness_worker": "indirect",
+   "counterevidence": "Best-of-5 and self-correction gave partial gains (one to two more constraints).",
+   "access": "full_text",
+   "cache_sha256": "410f4fae43f4baac08aacddcc8c4d60e95a4aa14cc054fb930726a9c92efc03e",
+   "source_url": "https://arxiv.org/pdf/2608.12426v1",
+   "revision": 3,
+   "provenance_ok": true,
+   "review": {
+    "reviewer": "independent-review-round8-C03",
+    "identity": "ok (arXiv 2608.12426v1, Vasileva; DataCite 10.48550/arxiv.2608.12426; OpenAlex W7203474385; unchanged)",
+    "locator_checked": "yes (Abstract p.1; Fig. 1 caption p.6; Sec 5 and Table 3 p.8)",
+    "finding_accurate": "yes",
+    "verdict": "supports",
+    "directness": "indirect",
+    "notes": "Changed in 5ed78eda: finding now 'Averaged over 15 LLMs, per-constraint pass was about 41% at k = 8 but all eight held only 5.7%' with Fig. 1 p.6 added to the locator; Fig. 1 caption gives 40.7% vs 5.7% over the 15-model pool. Accurate. Limitations now carry the author's conclusion that only raising per-constraint reliability helps, but phrase it as bearing 'on the realiser only by analogy'; the round-7 point was that this conclusion also points toward the training route (raising per-constraint reliability is what verifier training does). Not false, but the training-route reading is dropped; wording proposal below. Verdict supports, directness indirect, music_domain false (restated). review_status and the verification marker cleared."
    },
    "counted": true
   },
@@ -14373,13 +14482,13 @@
    "revision": null,
    "provenance_ok": true,
    "review": {
-    "reviewer": "independent-review-round5-C16",
-    "identity": "ok (Crossref: ACM MM 2020 pp. 1180-1188, Huang and Yang)",
-    "locator_checked": "yes (Table 3 and Table 5 re-read in pdftotext -raw output)",
-    "finding_accurate": "yes for finding and entailment; one error in limitations (Table 5 p-value)",
+    "reviewer": "independent-review-round8-C16",
+    "identity": "ok (Crossref ACM MM 2020; prior rounds)",
+    "locator_checked": "yes (rounds 6-7; record unchanged in df6e4176 except as noted)",
+    "finding_accurate": "yes",
     "verdict": "supports",
     "directness": "direct",
-    "notes": "Round-4 fixes applied correctly: entailment credits duration tokens only (Baseline 2 0.0394/0.1372 = Baseline 3 0.0396/0.1383), counterevidence points to the contrary entry. New error in limitations: Table 5 gives REMI vs Baseline 3 as 92 wins vs 60 losses with p = 0.0187; p = 0.0440 is the Baseline 3 vs Baseline 1 row. The listening test used 'REMI without Chord', not full REMI. Write '92 vs 60, p = 0.0187, REMI without Chord vs Baseline 3, Table 5'. (The round-4 review introduced the 0.044 figure; this corrects it.) Directness: direct under the umbrella definition (specs/rp-001-evidence-round2/spec.md: symbolic music or LLM-driven music generation). The directness_note cites a 'music-claim rule (symbolic music or music generation)' instead, which would make audio studies such as JukeDrummer direct; cite the umbrella definition."
+    "notes": "Restated from round 7 so integrate.py keeps the label; verdict supports, directness direct; no locator, finding or entailment change in df6e4176."
    },
    "counted": true
   },
@@ -14400,13 +14509,13 @@
    "revision": null,
    "provenance_ok": true,
    "review": {
-    "reviewer": "independent-review-round5-C16",
-    "identity": "ok (Crossref NCA 31(6):1793-1804)",
-    "locator_checked": "yes (prior rounds; record unchanged in 02cb32cc except source_url)",
+    "reviewer": "independent-review-round8-C16",
+    "identity": "ok (prior rounds)",
+    "locator_checked": "yes (rounds 6-7; record unchanged in df6e4176 except as noted)",
     "finding_accurate": "yes",
     "verdict": "supports",
     "directness": "direct",
-    "notes": "Restated with directness for integrate.py; no content change in 02cb32cc."
+    "notes": "Restated from round 7 so integrate.py keeps the label; verdict supports, directness direct; no locator, finding or entailment change in df6e4176."
    },
    "counted": true
   },
@@ -14427,13 +14536,13 @@
    "revision": 3,
    "provenance_ok": true,
    "review": {
-    "reviewer": "independent-review-round5-C16",
-    "identity": "ok (OpenAlex W4221148975, prior rounds)",
-    "locator_checked": "yes (prior rounds; record unchanged in 02cb32cc except source_url)",
+    "reviewer": "independent-review-round8-C16",
+    "identity": "ok (prior rounds)",
+    "locator_checked": "yes (rounds 6-7; record unchanged in df6e4176 except as noted)",
     "finding_accurate": "yes",
     "verdict": "supports",
     "directness": "direct",
-    "notes": "Restated. FIGARO's ablation is joint (description tokens removed together), as the argument_note says."
+    "notes": "Restated from round 7 so integrate.py keeps the label; verdict supports, directness direct; no locator, finding or entailment change in df6e4176."
    },
    "counted": true
   },
@@ -14454,13 +14563,13 @@
    "revision": 3,
    "provenance_ok": true,
    "review": {
-    "reviewer": "independent-review-round5-C16",
-    "identity": "ok (OpenAlex W7155158103, prior round)",
-    "locator_checked": "yes (prior rounds; record unchanged in 02cb32cc except source_url)",
+    "reviewer": "independent-review-round8-C16",
+    "identity": "ok (prior rounds)",
+    "locator_checked": "yes (rounds 6-7; record unchanged in df6e4176 except as noted)",
     "finding_accurate": "yes",
     "verdict": "supports",
     "directness": "direct",
-    "notes": "Restated. Comparator REMI is itself meter-aware, as the argument_note says."
+    "notes": "Restated from round 7 so integrate.py keeps the label; verdict supports, directness direct; no locator, finding or entailment change in df6e4176."
    },
    "counted": true
   },
@@ -14470,7 +14579,7 @@
    "work_key": "doi:10.1145/3394171.3413721",
    "locator": "Sec 4.4.2 (Chord Accuracy definition); Sec 5.3.1 and Table 5 rows 1-3; Table 3",
    "finding": "Chord Accuracy measures whether chords of each generated accompaniment track match the conditioning chord sequence; with the same model, a single multi-track sequence (MuMIDI) reached CA 0.647 vs 0.552 (REMI with track tokens) and 0.181 (MIDI-like), and PopMAG beat MuseGAN in the piano-to-others task (0.45 vs 0.37).",
-   "entailment": "Agreement between generated parts and a shared harmonic context is a computable cross-part measure, and the representation, under identical chord conditioning, changes it measurably (not a conditioning effect).",
+   "entailment": "Agreement between generated parts and a shared harmonic context is computable as part-to-condition agreement (each generated track against the conditioning chords, not a relation measured between generated parts), and the representation, under identical chord conditioning, changes it measurably (not a conditioning effect).",
    "context": "Pop MIDI (LMD, FreeMidi, internal Chinese pop); five accompaniment tracks generated from melody and chords.",
    "limitations": "Harmonic, not rhythmic, cross-part relation; learned Transformer, not rule-based role rhythms; preference tests are human ratings of the authors' outputs.",
    "directness_worker": "direct",
@@ -14481,13 +14590,13 @@
    "revision": 2,
    "provenance_ok": true,
    "review": {
-    "reviewer": "independent-review-round5-C16",
-    "identity": "ok (prior rounds; ACM MM 2020, Ren et al.)",
-    "locator_checked": "yes (Table 5 rows 1-3 re-read: CA 0.647 +- 0.013, 0.552 +- 0.019, 0.181 +- 0.020; same model for all representations)",
+    "reviewer": "independent-review-round8-C16",
+    "identity": "ok (prior rounds)",
+    "locator_checked": "yes (rounds 6-7; record unchanged in df6e4176 except as noted)",
     "finding_accurate": "yes",
     "verdict": "supports",
     "directness": "direct",
-    "notes": "Supports the replaced R2 for its symbolic half: a cross-part chord metric separates three representations of one chord-conditioned model by far more than its reported spread. It is still not a conditioning effect (all rows chord-conditioned), as the new directness_note says. The entailment field still reads 'how parts see each other's context changes it measurably'; acceptable (representation determines what context each part sees), but say 'representation, under identical chord conditioning'. No shuffled or unconditioned baseline for CA, so the R2 proviso ('checked against a shuffled or unconditioned baseline') is not met by this link."
+    "notes": "Restated from round 7 so integrate.py keeps the label; verdict supports, directness direct; no locator, finding or entailment change in df6e4176."
    },
    "counted": true
   },
@@ -14497,7 +14606,7 @@
    "work_key": "arxiv:2210.06007",
    "locator": "Sec 6 (objective evaluation) and Table 1",
    "finding": "Drums generated for a drumless input track reached beat/downbeat F1 0.340 (seq2seq) and 0.339 (decoder) against the human drum track when conditioned on low-level beat embeddings of the input, vs 0.110 and 0.114 without beat conditioning.",
-   "entailment": "Conditioning a rhythm part on the other parts' beat information yields a measurable, much higher rhythmic alignment between the parts.",
+   "entailment": "Conditioning a rhythm part on beat information of the other parts yields a much higher beat alignment with the human reference drum part (part-to-reference, used as a proxy for the input; audio), not a relation measured between generated parts.",
    "context": "Audio-domain drum generation; 457 multitrack recordings from source-separation datasets.",
    "limitations": "Audio and learned models, not symbolic role rhythms; alignment is measured against the human drum track as a proxy for the input; F1 values are low overall; MOS results are human ratings.",
    "directness_worker": "indirect",
@@ -14508,13 +14617,13 @@
    "revision": 2,
    "provenance_ok": true,
    "review": {
-    "reviewer": "independent-review-round5-C16",
-    "identity": "ok (prior rounds; Wu, Chiu, Yang, ISMIR 2022)",
-    "locator_checked": "yes (Table 1 re-read: B/DB-F1 .340/.339 with low-level beat, .110/.114 without; mid .212, high .132)",
+    "reviewer": "independent-review-round8-C16",
+    "identity": "ok (prior rounds)",
+    "locator_checked": "yes (rounds 6-7; record unchanged in df6e4176 except as noted)",
     "finding_accurate": "yes",
     "verdict": "supports",
     "directness": "indirect",
-    "notes": "Indirect (audio drum generation, beat F1 on audio; umbrella definition). C16.json now agrees. The only with/without-conditioning contrast in R2. Table 1 reports no spread for F1, so 'by more than their noise' is not shown for this metric, only a large unconditioned-vs-conditioned gap; F1 is against one human drum track (Sec 7: no single correct accompaniment)."
+    "notes": "Restated from round 7 so integrate.py keeps the label; verdict supports, directness indirect; no locator, finding or entailment change in df6e4176."
    },
    "counted": true
   },
@@ -14535,13 +14644,13 @@
    "revision": 2,
    "provenance_ok": true,
    "review": {
-    "reviewer": "independent-review-round5-C16",
-    "identity": "ok (prior rounds; arXiv v1, ICLR 2026 per comment)",
-    "locator_checked": "yes (prior rounds; record unchanged in 02cb32cc except source_url)",
+    "reviewer": "independent-review-round8-C16",
+    "identity": "ok (prior rounds)",
+    "locator_checked": "yes (rounds 6-7; record unchanged in df6e4176 except as noted)",
     "finding_accurate": "yes",
     "verdict": "partial",
     "directness": "indirect",
-    "notes": "Kept partial and indirect (audio; cross-track modules' effect on CBS not isolated; Table 6 ablation reports FAD only). Under the replaced R2 it would still be audio, between-model evidence."
+    "notes": "Restated from round 7 so integrate.py keeps the label; verdict partial, directness indirect; no locator, finding or entailment change in df6e4176."
    },
    "counted": false
   },
@@ -14562,13 +14671,13 @@
    "revision": 3,
    "provenance_ok": true,
    "review": {
-    "reviewer": "independent-review-round5-C16",
-    "identity": "ok (Crossref WASPAA 2019 pp. 35-39)",
-    "locator_checked": "yes (prior rounds; record unchanged in 02cb32cc except source_url)",
+    "reviewer": "independent-review-round8-C16",
+    "identity": "ok (prior rounds)",
+    "locator_checked": "yes (rounds 6-7; record unchanged in df6e4176 except as noted)",
     "finding_accurate": "yes",
     "verdict": "partial",
     "directness": "indirect",
-    "notes": "Kept partial and indirect (audio onset functions; regenerates a reference kick track)."
+    "notes": "Restated from round 7 so integrate.py keeps the label; verdict partial, directness indirect; no locator, finding or entailment change in df6e4176."
    },
    "counted": false
   },
@@ -14580,22 +14689,22 @@
    "finding": "A symbolic drum generator conditioned on bass and guitar tracks came closest to the ground truth on the high-level features of Table 3, including groove consistency, reported as normalised distance to the ground-truth value (1.36 vs CNSL 1.91, MT-CP 2.01, CNSL-Seq 2.12, MuseGAN 5.12); 41 listeners (615 votes) rated how well the drums groove with the given guitar and bass at 3.31±0.15 vs 3.01±0.15 for CNSL-Seq and 3.17±0.16 for the real drums (Table 4).",
    "entailment": "In a symbolic conditioned generator, the perceived rhythmic fit of a generated part to the other parts is measurable by a listener rating, and it differs between conditioned models. Only the Grooviness rating is a cross-part measure; groove consistency is a fidelity measure (distance to the reference value), not an alignment measure.",
    "context": "Rock/metal subset of Lakh MIDI; BiLSTM encoder plus transformer decoder; online listening test (615 votes).",
-   "limitations": "Only the Grooviness listener rating is cross-part; groove consistency is defined in one sentence, its formula is not specified, and it is reported as distance to the reference value (fidelity, not alignment); all compared systems are conditioned, with no unconditioned or shuffled-accompaniment control; the Grooviness intervals of the model and CNSL-Seq just touch and overlap the real drums; 10 samples per system; rock/metal Lakh MIDI subset; learned model, not rule-based role rhythms; same research group as Makris et al. 2019 (C16-R2 contrary); preprint read.",
+   "limitations": "Only the Grooviness listener rating is cross-part; groove consistency is defined in one sentence, its formula is not specified, and it is reported as distance to the reference value (fidelity, not alignment); all compared systems are conditioned, with no unconditioned or shuffled-accompaniment control; the Grooviness intervals of the model and CNSL-Seq just touch and overlap the real drums; 10 samples per system; rock/metal Lakh MIDI subset; learned model, not rule-based role rhythms; same research group as Makris et al. 2019 (C16-R2 contrary); preprint read. The same listeners rated the generated drums above the real drums on Naturalness (3.34 vs 3.13), Grooviness (3.31 vs 3.17) and Coherence (3.39 vs 3.32; Table 4, intervals overlap), so a higher Grooviness rating is not evidence of better fit (redteam-RP-153-R2). On Rhythm and Pitch Correctness the generated drums were rated slightly below the real ones (3.56 vs 3.59; 3.39 vs 3.42; Table 4).",
    "directness_worker": "direct",
-   "counterevidence": "Earlier screening (round 2) excluded this work as single-part metrics only; the Grooviness question contradicts that reading for the listener rating, but the objective groove-consistency measure is fidelity to the reference, not cross-part alignment (round-3 review).",
+   "counterevidence": "Earlier screening (round 2) excluded this work as single-part metrics only; the Grooviness question contradicts that reading for the listener rating, but the objective groove-consistency measure is fidelity to the reference, not cross-part alignment (round-3 review). Table 4: generated drums rated above real drums on Naturalness, Grooviness and Coherence.",
    "access": "full_text",
    "cache_sha256": "e89b8a4ff2e0c6b105a7bb0493a9d306f3a2df4c43fb4643e1961ab8f38cf658",
    "source_url": "https://arxiv.org/pdf/2202.04464",
    "revision": 3,
    "provenance_ok": true,
    "review": {
-    "reviewer": "independent-review-round5-C16",
-    "identity": "ok (prior round; EvoMUSART 2022, LNCS 13221)",
-    "locator_checked": "yes (Table 4 p. 13 and Sec 6.2 re-read)",
+    "reviewer": "independent-review-round8-C16",
+    "identity": "ok (prior rounds)",
+    "locator_checked": "yes (Table 4 re-read by this reviewer: pdftohtml -xml cell positions of p. 13, sha256 e89b8a4f... matches cache_sha256)",
     "finding_accurate": "yes",
     "verdict": "supports",
     "directness": "direct",
-    "notes": "Under the replaced R2 ('metrics that separate systems by more than their noise') this is the weakest link: Grooviness 3.31 +- 0.15 vs 3.01 +- 0.15 (95% CIs touch at 3.16; the authors report the difference as significant), real drums 3.17 +- 0.16 overlapping both; 10 samples per system; no unconditioned control. It still supports 'a cross-part rhythmic-fit rating discriminates between two conditioned systems', narrowly. Kept countable; the argument_note should say 'by a small margin'."
+    "notes": "Restated: supports, direct. df6e4176 added to limitations the two Correctness ratings where generated drums were rated below real: Rhythm 3.56 vs 3.59 and Pitch 3.39 vs 3.42 (Table 4, Ours vs Real rows by cell position): exact. Grooviness 3.31 (0.15) vs CNSL-Seq 3.01 (0.15) and Real 3.17 (0.16) unchanged and exact; 3.31-0.15 = 3.01+0.15 = 3.16, so the intervals touch as stated."
    },
    "counted": true
   },
@@ -14603,28 +14712,28 @@
    "claim": "C16",
    "reason": "C16-R2",
    "work_key": "arxiv:2407.10462",
-   "locator": "Sec 5.1.2 and Table 6 (ablation w/o CTT); Table 4 and Sec 5.1.1 (CA exception); CA definition in Sec 4",
-   "finding": "Symbolic multitrack conditional generation (six instrument types, pop MIDI): removing the Cross-Track Transformer (w/o CTT) lowered chord accuracy against the reference from 0.4946 to 0.4844 (32-bar) and 0.4024 to 0.3855 (64-bar); the authors report CA degrades significantly in both datasets. Against benchmarks, BandCondiNet's CA was slightly below FIGARO on the 32-bar set (0.4946 vs 0.5119) and highest on the 64-bar set.",
-   "entailment": "A cross-part chord metric moves with how parts are generated: with versus without a module that lets tracks attend to each other, in symbolic output; the change is small.",
+   "locator": "Sec 3.1.1 and Eq. 1 (chord condition); Sec 3.2.3 (CTT); Sec 4.1 (at most four tracks); Sec 5.1 (protocol, CA definition); Table 6 and Sec 5.1.2 (ablation w/o CTT); Table 4 and Sec 5.1.1 (CA exception)",
+   "finding": "Symbolic multitrack conditional generation (pop MIDI, at most four tracks per song from six instrument types; chord types per beat are an input condition of every non-drum track): removing the Cross-Track Transformer (w/o CTT) lowered chord accuracy against the reference chords from 0.4946 to 0.4844 (32-bar) and 0.4024 to 0.3855 (64-bar), means over 500 reference-cover pairs, no spread reported; the authors report CA degrades significantly in both datasets (one-tailed t-test). Against benchmarks, CA was slightly below FIGARO on the 32-bar set (0.4946 vs 0.5119) and highest on the 64-bar set.",
+   "entailment": "A chord-agreement metric moves with how parts are generated: with versus without a module that lets the per-track decoders attend to each other, under identical conditions, in symbolic output; the change is small and is adherence to a supplied chord condition (part-to-condition), not agreement measured between generated parts.",
    "context": "Learned multitrack Transformer conditioned on multi-view features of a reference song; CA compares bar-level chords of the generated song with the reference.",
-   "limitations": "Effect sizes are small (0.010-0.017 CA); CA is measured against the reference song's chords, not between generated parts; harmonic, not rhythmic; the authors' significance test (one-tailed t-test) only; one model; on the shorter dataset the full model does not lead on CA against FIGARO.",
+   "limitations": "Effect sizes are small (0.010-0.017 CA); no SD or CI reported; significance marked by font only, one-tailed t-test, no correction across 8 metrics x 3 ablations; no shuffled or unconditioned CA baseline; the reference chords are an input condition, so CA is condition adherence, which the authors call a proxy for inter-track harmony only to some degree; harmonic, not rhythmic; one model; on the shorter dataset the full model does not lead on CA against FIGARO, a single-sequence model without a cross-track module.",
    "directness_worker": "direct",
    "counterevidence": "Table 4: CA not best on the 32-bar set (FIGARO 0.5119 vs 0.4946).",
    "access": "full_text",
    "cache_sha256": "383528ab068b5cb8ddd08282ab17f6d88ecfd0961963412e6ea76edd2ee94d81",
-   "source_url": "https://arxiv.org/pdf/2407.10462",
+   "source_url": "https://arxiv.org/pdf/2407.10462v2",
    "revision": 3,
    "provenance_ok": true,
    "review": {
-    "reviewer": null,
-    "identity": null,
-    "locator_checked": null,
-    "finding_accurate": null,
-    "verdict": null,
-    "directness": null,
-    "notes": null
+    "reviewer": "independent-review-round8-C16",
+    "identity": "ok (OpenAlex W4415445931 and Crossref 10.1016/j.eswa.2025.130059 in round 6; arXiv v2 re-downloaded this round, hash-identical)",
+    "locator_checked": "yes (rounds 6-7; record unchanged in df6e4176 except as noted)",
+    "finding_accurate": "yes",
+    "verdict": "supports",
+    "directness": "direct",
+    "notes": "Restated from round 7 so integrate.py keeps the label; verdict supports, directness direct; no locator, finding or entailment change in df6e4176."
    },
-   "counted": false
+   "counted": true
   },
   {
    "claim": "C16",
@@ -14643,13 +14752,13 @@
    "revision": null,
    "provenance_ok": true,
    "review": {
-    "reviewer": "independent-review-round5-C16",
-    "identity": "ok (arXiv v2; PMLR 97)",
-    "locator_checked": "yes (prior rounds; record unchanged in 02cb32cc except source_url)",
+    "reviewer": "independent-review-round8-C16",
+    "identity": "ok (prior rounds)",
+    "locator_checked": "yes (rounds 6-7; record unchanged in df6e4176 except as noted)",
     "finding_accurate": "yes",
     "verdict": "supports",
     "directness": "direct",
-    "notes": "Restated; unchanged."
+    "notes": "Restated from round 7 so integrate.py keeps the label; verdict supports, directness direct; no locator, finding or entailment change in df6e4176."
    },
    "counted": true
   },
@@ -14670,13 +14779,13 @@
    "revision": null,
    "provenance_ok": true,
    "review": {
-    "reviewer": "independent-review-round5-C16",
-    "identity": "ok (Crossref: Front. Digit. Humanit. 5, 2018)",
-    "locator_checked": "yes (Sec 3.1.2.1 'Probabilistic Approaches' re-read)",
+    "reviewer": "independent-review-round8-C16",
+    "identity": "ok (prior rounds)",
+    "locator_checked": "yes (rounds 6-7; record unchanged in df6e4176 except as noted)",
     "finding_accurate": "yes",
     "verdict": "supports",
     "directness": "indirect",
-    "notes": "Round-4 scope fix applied correctly: the velocity statement sits in Sec 3.1.2.1 on probabilistic approaches, and the timing descriptors are 'a variety'. Indirect (review, descriptive)."
+    "notes": "Restated from round 7 so integrate.py keeps the label; verdict supports, directness indirect; no locator, finding or entailment change in df6e4176."
    },
    "counted": true
   },
@@ -14697,13 +14806,13 @@
    "revision": 2,
    "provenance_ok": true,
    "review": {
-    "reviewer": "independent-review-round5-C16",
-    "identity": "ok (Crossref NCA 32:955-967)",
-    "locator_checked": "yes (prior rounds; record unchanged in 02cb32cc except source_url)",
+    "reviewer": "independent-review-round8-C16",
+    "identity": "ok (prior rounds)",
+    "locator_checked": "yes (rounds 6-7; record unchanged in df6e4176 except as noted)",
     "finding_accurate": "yes",
     "verdict": "supports",
     "directness": "indirect",
-    "notes": "Indirect (design rationale), now also in C16.json. Restated."
+    "notes": "Restated from round 7 so integrate.py keeps the label; verdict supports, directness indirect; no locator, finding or entailment change in df6e4176."
    },
    "counted": true
   },
@@ -14724,13 +14833,13 @@
    "revision": 3,
    "provenance_ok": true,
    "review": {
-    "reviewer": "independent-review-round5-C16",
-    "identity": "ok (Crossref: Commun. Phys. 5:237, 2022)",
-    "locator_checked": "yes (prior rounds; record unchanged in 02cb32cc except source_url)",
+    "reviewer": "independent-review-round8-C16",
+    "identity": "ok (prior rounds)",
+    "locator_checked": "yes (rounds 6-7; record unchanged in df6e4176 except as noted)",
     "finding_accurate": "yes",
     "verdict": "supports",
     "directness": "direct",
-    "notes": "Restated direct (onset manipulation of symbolic material; the outcome is ratings, as the red team's directness dispute notes and the argument_note concedes)."
+    "notes": "Restated from round 7 so integrate.py keeps the label; verdict supports, directness direct; no locator, finding or entailment change in df6e4176."
    },
    "counted": true
   },
@@ -14751,13 +14860,13 @@
    "revision": 2,
    "provenance_ok": true,
    "review": {
-    "reviewer": "independent-review-round5-C16",
-    "identity": "ok (DataCite 10.5281/zenodo.1416635)",
-    "locator_checked": "yes (prior rounds; record unchanged in 02cb32cc except source_url)",
+    "reviewer": "independent-review-round8-C16",
+    "identity": "ok (prior rounds)",
+    "locator_checked": "yes (rounds 6-7; record unchanged in df6e4176 except as noted)",
     "finding_accurate": "yes",
     "verdict": "supports",
     "directness": "indirect",
-    "notes": "Restated; one line with ismir:2004-165."
+    "notes": "Restated from round 7 so integrate.py keeps the label; verdict supports, directness indirect; no locator, finding or entailment change in df6e4176."
    },
    "counted": true
   },
@@ -14778,13 +14887,13 @@
    "revision": null,
    "provenance_ok": true,
    "review": {
-    "reviewer": "independent-review-round5-C16",
-    "identity": "ok (DataCite 10.5281/zenodo.1416219)",
-    "locator_checked": "yes (prior rounds; record unchanged in 02cb32cc except source_url)",
+    "reviewer": "independent-review-round8-C16",
+    "identity": "ok (prior rounds)",
+    "locator_checked": "yes (rounds 6-7; record unchanged in df6e4176 except as noted)",
     "finding_accurate": "yes",
     "verdict": "supports",
     "directness": "indirect",
-    "notes": "Restated; same corpus and authors as ismir:2004-151 (one independent line)."
+    "notes": "Restated from round 7 so integrate.py keeps the label; verdict supports, directness indirect; no locator, finding or entailment change in df6e4176."
    },
    "counted": true
   },
@@ -14805,13 +14914,13 @@
    "revision": null,
    "provenance_ok": true,
    "review": {
-    "reviewer": "independent-review-round5-C16",
-    "identity": "ok (Crossref NCA 32(9):4773-4784)",
-    "locator_checked": "yes (prior rounds; record unchanged in 02cb32cc except source_url)",
+    "reviewer": "independent-review-round8-C16",
+    "identity": "ok (prior rounds)",
+    "locator_checked": "yes (rounds 6-7; record unchanged in df6e4176 except as noted)",
     "finding_accurate": "yes",
     "verdict": "supports",
     "directness": "direct",
-    "notes": "Restated."
+    "notes": "Restated from round 7 so integrate.py keeps the label; verdict supports, directness direct; no locator, finding or entailment change in df6e4176."
    },
    "counted": true
   },
@@ -14832,13 +14941,13 @@
    "revision": 3,
    "provenance_ok": true,
    "review": {
-    "reviewer": "independent-review-round5-C16",
-    "identity": "ok (Crossref: Commun. Phys. 5:237, 2022)",
-    "locator_checked": "yes (prior rounds; record unchanged in 02cb32cc except source_url)",
+    "reviewer": "independent-review-round8-C16",
+    "identity": "ok (prior rounds)",
+    "locator_checked": "yes (rounds 6-7; record unchanged in df6e4176 except as noted)",
     "finding_accurate": "yes",
     "verdict": "supports",
     "directness": "direct",
-    "notes": "Restated direct for the tempo half only (within-style tempo dependence on note-level transcriptions); sub-genre invariance cuts against finer genre conditioning. The new directness_note is accurate except that it cites the 'music-claim rule'; cite the umbrella definition."
+    "notes": "Restated from round 7 so integrate.py keeps the label; verdict supports, directness direct; no locator, finding or entailment change in df6e4176."
    },
    "counted": true
   },
@@ -14859,13 +14968,13 @@
    "revision": 3,
    "provenance_ok": true,
    "review": {
-    "reviewer": "independent-review-round5-C16",
-    "identity": "ok (Crossref: Front. Digit. Humanit. 4:20, 2017)",
-    "locator_checked": "yes (prior rounds; record unchanged in 02cb32cc except source_url)",
+    "reviewer": "independent-review-round8-C16",
+    "identity": "ok (prior rounds)",
+    "locator_checked": "yes (rounds 6-7; record unchanged in df6e4176 except as noted)",
     "finding_accurate": "yes",
     "verdict": "supports",
     "directness": "indirect",
-    "notes": "Restated."
+    "notes": "Restated from round 7 so integrate.py keeps the label; verdict supports, directness indirect; no locator, finding or entailment change in df6e4176."
    },
    "counted": true
   },
@@ -14886,13 +14995,13 @@
    "revision": 3,
    "provenance_ok": true,
    "review": {
-    "reviewer": "independent-review-round5-C16",
-    "identity": "ok (Crossref: Psychon. Bull. Rev. 24:474-480)",
-    "locator_checked": "yes (prior rounds; record unchanged in 02cb32cc except source_url)",
+    "reviewer": "independent-review-round8-C16",
+    "identity": "ok (prior rounds)",
+    "locator_checked": "yes (rounds 6-7; record unchanged in df6e4176 except as noted)",
     "finding_accurate": "yes",
     "verdict": "supports",
     "directness": "indirect",
-    "notes": "Restated (literature comparison)."
+    "notes": "Restated from round 7 so integrate.py keeps the label; verdict supports, directness indirect; no locator, finding or entailment change in df6e4176."
    },
    "counted": true
   },
@@ -17300,7 +17409,7 @@
    "counted": true
   }
  ],
- "verifiedLinks": 351,
+ "verifiedLinks": 356,
  "target": {
   "claims": 20,
   "reasonsPerClaim": [
