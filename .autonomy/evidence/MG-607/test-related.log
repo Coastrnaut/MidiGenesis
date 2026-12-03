@@ -1,0 +1,65 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-ab516348f409b94b9/build/windows-msvc
+      Start  677: docs.guide_ai_composer
+      Start   60: benchmark.comparative_report
+      Start  321: test_local_detect
+      Start  139: test_comparative_benchmark
+      Start   61: benchmark.comparative_reduced
+      Start  404: test_composer_session
+ 1/30 Test  #404: test_composer_session ................   Passed    1.19 sec
+      Start    4: core.claude_connect
+ 2/30 Test   #61: benchmark.comparative_reduced ........   Passed    1.42 sec
+      Start  305: test_claude_connect
+ 3/30 Test    #4: core.claude_connect ..................   Passed    0.15 sec
+      Start    7: core.role_tools
+ 4/30 Test    #7: core.role_tools ......................   Passed    0.04 sec
+      Start   29: core.composer_workbench_standalone
+ 5/30 Test  #305: test_claude_connect ..................   Passed    0.42 sec
+      Start  403: test_composer_role_tools
+ 6/30 Test   #29: core.composer_workbench_standalone ...   Passed    0.25 sec
+      Start    8: core.role_tool_use
+ 7/30 Test    #8: core.role_tool_use ...................   Passed    0.05 sec
+      Start   18: core.role_toolsets_doc
+ 8/30 Test   #18: core.role_toolsets_doc ...............   Passed    0.08 sec
+      Start  251: test_orch_lead_composer
+ 9/30 Test  #139: test_comparative_benchmark ...........   Passed    2.19 sec
+      Start  141: test_composer_workbench_core
+10/30 Test  #403: test_composer_role_tools .............   Passed    0.33 sec
+      Start  194: test_mcp_role_tools
+11/30 Test  #677: docs.guide_ai_composer ...............   Passed    2.41 sec
+      Start 1033: core.composer_plan_card
+12/30 Test  #141: test_composer_workbench_core .........   Passed    0.16 sec
+13/30 Test  #251: test_orch_lead_composer ..............   Passed    0.25 sec
+14/30 Test  #194: test_mcp_role_tools ..................   Passed    0.11 sec
+      Start 1036: core.ai_song_flow
+      Start  296: test_tool_loop
+      Start  140: test_comparative_real_arms
+15/30 Test  #296: test_tool_loop .......................   Passed    0.07 sec
+      Start 1029: core.composer_brief
+16/30 Test #1033: core.composer_plan_card ..............   Passed    0.26 sec
+17/30 Test #1036: core.ai_song_flow ....................   Passed    0.19 sec
+18/30 Test  #140: test_comparative_real_arms ...........   Passed    0.10 sec
+      Start 1032: core.composer_history
+      Start  992: core.composer_access
+      Start 1030: core.composer_quickstart
+19/30 Test #1029: core.composer_brief ..................   Passed    0.19 sec
+20/30 Test #1032: core.composer_history ................   Passed    0.13 sec
+      Start 1031: core.composer_templates
+21/30 Test  #992: core.composer_access .................   Passed    0.15 sec
+22/30 Test #1030: core.composer_quickstart .............   Passed    0.11 sec
+23/30 Test #1031: core.composer_templates ..............   Passed    0.04 sec
+24/30 Test   #60: benchmark.comparative_report .........   Passed    3.01 sec
+25/30 Test  #321: test_local_detect ....................   Passed    3.56 sec
+      Start  402: test_composer_journey
+26/30 Test  #402: test_composer_journey ................   Passed    3.29 sec
+      Start  405: test_composer_workbench
+27/30 Test  #405: test_composer_workbench ..............   Passed    0.93 sec
+      Start  387: test_ai_song_flow
+28/30 Test  #387: test_ai_song_flow ....................   Passed    1.10 sec
+      Start  401: test_composer_accessibility
+29/30 Test  #401: test_composer_accessibility ..........   Passed    0.67 sec
+      Start  336: test_real_validation_connect
+30/30 Test  #336: test_real_validation_connect .........   Passed    0.66 sec
+
+100% tests passed out of 30
+
+Total Test time (real) =  10.57 sec
