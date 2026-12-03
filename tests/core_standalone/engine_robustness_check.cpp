@@ -105,6 +105,19 @@ MG_TEST_MAIN_ARGS(engine_robustness_check, int argc, char** argv) {
               text.find(a.fallback->used) != std::string::npos && text.find(a.fallback->code) != std::string::npos);
     }
 
+    // 3b. T021: the requested engine is never retried as its own fallback (contour_arch heads the lead chain and needs a
+    // register of at least 2 semitones, so at 1 semitone the next chain engine writes the section).
+    {
+        auto info = reg.info("contour_arch").value();
+        auto narrow = gen::catalogFixtureInput(info);
+        narrow.low = 70;
+        narrow.high = 71;
+        CHECK(!reg.run("contour_arch", narrow, RandomStream(5)).ok());
+        auto r = gen::runWithFallback(reg, "contour_arch", narrow, RandomStream(5));
+        CHECK(gen::fallbackChain(TrackRole::Lead).front() == "contour_arch");
+        CHECK(r.fallback && r.fallback->used == "chord_tone_weighted" && r.fallback->attempts.empty());
+    }
+
     // 4. a registry without the chain engines leaves the section silent, announced (FR-003).
     {
         gen::GeneratorRegistry custom;
@@ -132,6 +145,12 @@ MG_TEST_MAIN_ARGS(engine_robustness_check, int argc, char** argv) {
         const bool failsAt2 = !reg.run(s.id, in, RandomStream(gen::kCatalogFixtureSeed)).ok();
         if (l.minBars > 2) CHECK(failsAt2);
         CHECK(warnings <= 2);  // at most the two LEAD cells (INTRO and VERSE)
+        // T022 (SC-001): an engine that needs more than 2 bars fails only in the 2-bar INTRO (the 8-bar VERSE is above its
+        // limit), so there is exactly one announcement and it names INTRO.
+        if (l.minBars > 2) {
+            CHECK(warnings == 1);
+            CHECK(firstCode(r.diagnostics, "mgl.compile.engine_fallback")->message.find("section INTRO") != std::string::npos);
+        }
         if (warnings > 0) {
             ++afFallbacks;
             const auto* d = firstCode(r.diagnostics, "mgl.compile.engine_fallback");

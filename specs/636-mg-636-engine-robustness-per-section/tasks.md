@@ -64,3 +64,8 @@ T001-T002 → T003-T005 (red) → US1 (T006-T012) and US2 (T013-T016) in paralle
 ## Implementation strategy
 
 MVP = US1 (no song lost to one short section). US2 adds prevention via documented limits. US3 is a guard on existing contracts.
+
+## Phase 7: Convergence
+
+- [X] T021 Test that runWithFallback skips the requested engine when it is in its own role chain (`contour_arch` at a 1-semitone register falls back to `chord_tone_weighted`) in tests/core_standalone/engine_robustness_check.cpp per Spec Edge Cases (partial)
+- [X] T022 Assert exactly one `mgl.compile.engine_fallback` warning per failing cell (an `af_*` engine failing only in the 2-bar INTRO) in tests/core_standalone/engine_robustness_check.cpp per SC-001 (partial)
