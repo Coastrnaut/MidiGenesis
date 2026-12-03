@@ -53,7 +53,7 @@
 
 - [X] T020 Update hard-coded metric totals in existing tests (tests/unit/test_metric_*.cpp, test_mcp_inspection.cpp, test_calibration.cpp, oracles) only where they assert exact counts
 - [X] T021 [P] Design note docs/round5/research/song-level-metrics.md (sources, formulas, fit.py parity table, limitations); run `python -I scripts/research_check.py`
-- [ ] T022 Build Release and core-release (-j 16), run `core.song_metrics`, `oracle.song_fit`, metric/analysis/mcp/oracle regressions in both presets; save logs and source revision under .autonomy/evidence/MG-623/
+- [X] T022 Build Release and core-release (-j 16), run `core.song_metrics`, `oracle.song_fit`, metric/analysis/mcp/oracle regressions in both presets; save logs and source revision under .autonomy/evidence/MG-623/
 - [X] T023 Record fixture/hash changes (docs/metrics, interop expected files) with old/new SHA-256 in .autonomy/evidence/MG-623/
 
 ## Optional real validation (not required, not run)
@@ -76,3 +76,7 @@
 
 Setup -> Foundational -> US1, US2, US5 (any order, same source file so sequential) -> US3, US4 -> Polish. T004 is
 parallel to T003 (different files). MVP: US1 + US2 + US5.
+
+## Phase 9: Convergence
+
+- [X] T024 Measure the song family on the real 160-bar probe (about 7000 notes) by timing computeSongDescriptors through a project load in the oracle path and record it in .autonomy/evidence/MG-623/ per NFR-002 (partial)
