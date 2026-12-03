@@ -37,7 +37,7 @@
 
 - [X] T016 [P] Document `mgl validate --lint` and mgl.lint in docs/mgl/README.md
 - [X] T017 Build the Qt-free core release preset and run core.mgl_lint there; /W4 /WX clean
-- [ ] T018 Save test logs and source revision in .autonomy/evidence/MG-619/ and commit scoped on feat/mg-619-plan-lint
+- [X] T018 Save test logs and source revision in .autonomy/evidence/MG-619/ and commit scoped on feat/mg-619-plan-lint
 
 ## Dependencies
 
@@ -50,3 +50,8 @@ T002, T003, T004 are independent fixture files; T016 docs can be written alongsi
 ## Implementation strategy
 
 MVP = US1 (core + CLI). US2 adds the MCP tool on the same core; US3 is the JSON contract already produced by the core.
+
+## Phase 7: Convergence
+
+- [X] T019 Measure theme bar sums and bar-line crossings in the meter in force at the first section where a track plays the theme (src/mgl/lint.cpp checkThemeBars) per Spec Edge Cases: several meters (partial)
+- [X] T020 Add a bounded-output test (more than 100 findings gives 100 plus lint.too_many_findings) to tests/core_standalone/mgl_lint_check.cpp per Spec Edge Cases: very large plans (partial)

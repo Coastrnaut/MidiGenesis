@@ -342,9 +342,25 @@ std::vector<std::string> playedThemes(const Document& doc) {
     return out;
 }
 
+// MGL bar where a theme is first played: the first section (in plan order) of the first theme track playing it; bar 1 when
+// unknown. Bar arithmetic for the theme uses the meter in force there.
+int firstPlayedBar(const Document& doc, const std::string& theme) {
+    for (const auto& t : doc.tracks) {
+        if (t.engine || !t.theme || *t.theme != theme) continue;
+        int bar = 1;
+        for (const auto& s : doc.sections) {
+            const bool plays = t.sections.empty() || std::find(t.sections.begin(), t.sections.end(), s.name) != t.sections.end();
+            const bool muted = std::any_of(t.overrides.begin(), t.overrides.end(), [&](const SectionOverride& o) { return o.section == s.name && o.mute; });
+            if (plays && !muted) return bar;
+            bar += std::max(0, s.bars);
+        }
+    }
+    return 1;
+}
+
 void checkThemeBars(Collector& c, const Document& doc, const MotifResolution& m) {
-    const Rational bar = barLength(doc, 1);
     for (const auto& name : playedThemes(doc)) {
+        const Rational bar = barLength(doc, firstPlayedBar(doc, name));
         SourceLocation loc;
         std::string path;
         const auto* notes = motifNotes(m, name, loc, path, doc);
