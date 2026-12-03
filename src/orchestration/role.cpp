@@ -350,13 +350,17 @@ ProviderAnswer askProvider(ai::ModelProvider& provider, ai::StructuredRequest re
             ai::ToolLoopOptions opts;
             opts.maxIterations = turns;
             const ai::ToolLoopResult r = tools->run(guard, req, offered, opts);
-            prov.calls += guard.sent();
-            if (guard.usage().reported) {
+            // MG-611 follow-up: turns replayed from a durable loop's records were sent (and paid) by an earlier run of
+            // this session; they count against the session's call and token budgets exactly as when they were sent.
+            prov.calls += guard.sent() + r.replayedTurns;
+            if (guard.usage().reported || (r.replayedTurns > 0 && r.usage.reported)) {
+                const bool replayUsage = r.replayedTurns > 0 && r.usage.reported;
+                const ai::TokenUsage& u = replayUsage ? r.usage : guard.usage();  // the loop's sum covers sent + replayed turns
                 prov.usage.reported = true;
-                prov.usage.inputTokens += guard.usage().inputTokens;
-                prov.usage.outputTokens += guard.usage().outputTokens;
-                prov.usage.cacheCreationInputTokens += guard.usage().cacheCreationInputTokens;
-                prov.usage.cacheReadInputTokens += guard.usage().cacheReadInputTokens;
+                prov.usage.inputTokens += u.inputTokens;
+                prov.usage.outputTokens += u.outputTokens;
+                prov.usage.cacheCreationInputTokens += u.cacheCreationInputTokens;
+                prov.usage.cacheReadInputTokens += u.cacheReadInputTokens;
             }
             prov.toolCalls += r.toolCallsExecuted;
             tools->addToolCalls(r.toolCallsExecuted);

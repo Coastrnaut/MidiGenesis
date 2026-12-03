@@ -2,6 +2,7 @@
 #include "composer_session.h"
 
 #include <QAbstractButton>
+#include <QApplication>
 #include <QCheckBox>
 #include <QComboBox>
 #include <QFormLayout>
@@ -74,6 +75,17 @@ QTableWidget* makeTable(QWidget* parent, const QStringList& headers, const QStri
 
 bool awaiting(orch::ProposalStatus s) { return s == orch::ProposalStatus::Staged || s == orch::ProposalStatus::Restaged; }
 
+// MG-611 follow-up: the resume record of a durable run (workspace draft; no provider, consent or credential data).
+constexpr const char* kResumeDraftKey = "composer.resume";
+constexpr const char* kResumeSchema = "mg.composer.resume/1";
+constexpr std::size_t kMaxResumePlanBytes = 256 * 1024;
+
+std::string newRunId(const std::string& previous) {
+    std::string id = "c" + std::to_string(QDateTime::currentMSecsSinceEpoch());
+    for (qint64 bump = 1; id == previous; ++bump) id = "c" + std::to_string(QDateTime::currentMSecsSinceEpoch() + bump);
+    return id;
+}
+
 }  // namespace
 
 // ======================================================================= service
@@ -83,6 +95,7 @@ ComposerSessionService::ComposerSessionService(StudioDocument* doc, QObject* par
     connect(watcher_, &QFutureWatcher<void>::finished, this, [this] {
         finishRefresh();
         persist();  // MG-330: outcomes are saved before they are listed as approvable in a later panel or session
+        settleResumeRecord();  // MG-611 follow-up
         emit updated();
     });
     setStatus(tr("Offline by default. Start a session from a brief or from the current MGL plan."));
@@ -155,6 +168,7 @@ bool ComposerSessionService::startFromPlanText(const QString& text, const StartP
     if (!mayReplaceRestored()) return false;
     params_ = p;
     origin_ = QStringLiteral("plan");
+    planText_ = text;  // MG-611 follow-up: kept with a durable run so the person can resume it
     overrideProvider_ = p.useProvider ? std::move(provider) : nullptr;
     const bool started = start(std::move(*project), std::nullopt);
     overrideProvider_.reset();
@@ -253,37 +267,18 @@ std::shared_ptr<const orch::RoleToolPolicy> ComposerSessionService::buildToolPol
     if (toolsDisabled_) policy->disabledRoles = toolsDisabled_();
     const StudioDocument::WorkerStoreFactory openStore = doc_->workerStoreFactory();
     if (durableSession_ && openStore) {
-        const ws::SessionId session = *durableSession_;
-        auto counter = std::make_shared<std::atomic<int>>(0);
-        const auto stamp = std::to_string(QDateTime::currentSecsSinceEpoch() % 100000000);
-        policy->loopLabel = "durably on the AI song session's task of the role (in memory when the role has no task)";
-        policy->runner = [openStore, session, counter, stamp](std::string_view role, ai::ModelProvider& provider, const ai::StructuredRequest& req,
-                                                      const std::vector<ai::ClientTool>& tools, const ai::ToolLoopOptions& opts) {
-            auto inMemory = [&] { return ai::runToolLoop(provider, req, tools, opts); };
-            auto store = openStore();  // this run's thread gets its own connection
-            if (!store.ok()) return inMemory();
-            auto view = orch::SessionService(*store.value()).load(session);
-            if (!view.ok()) return inMemory();
-            const orch::SessionTaskView* task = nullptr;
-            for (const auto& t : view.value().tasks)
-                if (t.assignment.role == role || t.record.role == role) {
-                    task = &t;
-                    break;
-                }
-            if (!task) return inMemory();
-            ws::DurableLoopOptions o;
-            o.loop = opts;
-            o.rerunSafe = [](std::string_view tool) { return tool != orch::songToolProviderName(orch::kSessionProposeTool); };
-            const std::string loopId = "coord-" + stamp + "-" + std::to_string(++*counter);
-            auto r = ws::runDurableToolLoop(*store.value(), task->record.id, loopId, provider, req, tools, o);
-            if (!r.ok()) {
-                ai::ToolLoopResult failed;
-                failed.ok = false;
-                failed.failure = ai::makeFailure(ai::FailureKind::InvalidRequest, r.error().code, r.error().message);
-                return failed;
-            }
-            return r.value().result;
+        // MG-611 follow-up: stable loop ids per (run, role, attempt), so the person can resume an interrupted run.
+        orch::DurableRoleLoopConfig c;
+        c.openStore = [openStore]() -> Result<std::shared_ptr<ws::WorkspaceStore>> {
+            auto s = openStore();  // this run's thread gets its own connection
+            if (!s.ok()) return s.error();
+            return std::shared_ptr<ws::WorkspaceStore>(std::move(s).take());
         };
+        c.taskFor = loopTaskResolver_ ? loopTaskResolver_ : orch::sessionRoleTask(*durableSession_);
+        c.runId = runId_;
+        policy->loopLabel = "durably on the AI song session's task of the role, run " + runId_ +
+                            " (resumable after an interruption; in memory when the role has no task)";
+        policy->runner = orch::durableRoleLoopRunner(std::move(c));
     }
     return policy;
 }
@@ -315,6 +310,7 @@ bool ComposerSessionService::start(mgl::Project project, std::optional<orch::Com
     setStatus(tr("Starting offline."));
     chooseProvider(cfg);
     toolPolicy_.reset();
+    if (!resuming_) runId_ = newRunId(runId_);  // MG-611 follow-up: a resumed run keeps its id (and so its loop records)
     if (cfg.provider && params_.useTools) cfg.tools = toolPolicy_ = buildToolPolicy();  // MG-611
     if (auto bad = orch::validateSessionConfig(cfg)) {
         setStatus(tr("Cannot start: %1").arg(q(*bad)));
@@ -325,8 +321,29 @@ bool ComposerSessionService::start(mgl::Project project, std::optional<orch::Com
     state_ = std::move(created.state);
     docBase_ = doc_->revisionToken();  // MG-327: approvals are prepared against this version of the song
     docBranch_ = doc_->activeBranchId();  // MG-382: and only on this branch
-    restored_.reset();
     saved_.clear();
+    if (resuming_ && restored_) {  // MG-611 follow-up: candidates stored before the interruption are reused, not saved twice
+        for (const auto& p : restored_->proposals)
+            if (p.candidateRevision && p.baseToken == docBase_.toStdString()) saved_[p.id] = p;
+    }
+    restored_.reset();
+    // MG-611 follow-up: a durable run keeps a resume record before anything is sent; any other run retires the old one.
+    const bool durable = cfg.tools && cfg.tools->runner && origin_ == QStringLiteral("plan") && durableSession_;
+    if (durable) {
+        ResumeRecord r;
+        r.run = runId_;
+        r.session = durableSession_->str();
+        r.plan = planText_.toStdString();
+        r.origin = "plan";
+        r.state = "running";
+        r.baseToken = docBase_.toStdString();
+        r.params = params_;
+        resume_ = r;
+        saveResumeRecord();
+    } else if (resume_ && resume_->state != "done") {
+        resume_->state = "done";
+        saveResumeRecord();
+    }
     coordinator_ = std::make_unique<orch::Coordinator>(*state_, cfg);
     runAsync();
     return true;
@@ -574,7 +591,12 @@ Status ComposerSessionService::persist() {
     // on top of the document version the session was prepared against.
     if (bridge->token() == docBase_.toStdString()) {
         for (const auto& p : coordinator_->proposals()) {
-            if (!awaiting(p.status) || p.pendingId.empty() || saved_.count(p.id)) continue;
+            if (!awaiting(p.status) || p.pendingId.empty()) continue;
+            if (auto it = saved_.find(p.id); it != saved_.end()) {
+                // MG-611 follow-up: a candidate carried over from before a resume is reused only for the same proposal.
+                if (it->second.role.empty() || (it->second.role == p.role && it->second.summary == p.summary.substr(0, ws::kMaxSessionText))) continue;
+                saved_.erase(it);
+            }
             auto result = state_->pendingResult(p.pendingId);
             if (!result) continue;
             const std::string reason = "composer session candidate " + p.id + " (" + p.role + ")";
@@ -602,8 +624,15 @@ Status ComposerSessionService::persist() {
 
 bool ComposerSessionService::restoreFromWorkspace() {
     if (coordinator_ || isRunning()) return false;
+    loadResumeRecord();  // MG-611 follow-up: read only; nothing is sent until the person resumes
     const auto text = doc_->draft(QString::fromUtf8(ws::kSessionDraftKey));
-    if (!text) return false;
+    if (!text) {
+        if (resumeInfo().available) {
+            setStatus(tr("An AI run was interrupted before its first save; nothing was sent. Choose Resume interrupted run to continue it."));
+            emit updated();
+        }
+        return false;
+    }
     auto rec = ws::parseSessionRecord(text->toStdString());
     if (!rec.ok()) {
         setStatus(tr("The saved composer session could not be read (%1); it was ignored.").arg(q(rec.error().code)));
@@ -619,8 +648,164 @@ bool ComposerSessionService::restoreFromWorkspace() {
     setStatus(tr("Restored the saved composer session (%1): %2 change(s) can still be approved or rejected; nothing was sent.")
                   .arg(q(restored_->status))
                   .arg(open));
+    if (resumeInfo().available) setStatus(status_ + tr(" The AI run was interrupted: choose Resume interrupted run to continue it."));
     emit updated();
     return true;
+}
+
+// ---------------------------------------------------------------- MG-611 follow-up: resumable runs
+
+void ComposerSessionService::saveResumeRecord() {
+    if (!resume_ || !doc_->workspaceService()) return;
+    Json j = Json::object();
+    j["schema"] = kResumeSchema;
+    j["run"] = resume_->run;
+    j["session"] = resume_->session;
+    j["plan"] = resume_->plan.size() <= kMaxResumePlanBytes ? resume_->plan : std::string();
+    j["origin"] = resume_->origin;
+    j["state"] = resume_->state;
+    j["base_token"] = resume_->baseToken;
+    const auto& p = resume_->params;
+    Json pj = Json::object();
+    pj["genre"] = p.genre.toStdString();
+    pj["duration_seconds"] = p.durationSeconds;
+    pj["seed"] = p.seed;
+    pj["max_steps"] = p.maxSteps;
+    pj["provider_calls"] = p.providerCalls;
+    pj["use_provider"] = p.useProvider;
+    pj["use_tools"] = p.useTools;
+    j["params"] = pj;
+    auto st = doc_->saveDraft(QString::fromUtf8(kResumeDraftKey), q(j.dump()), true);
+    if (!st.ok()) setStatus(status_ + tr(" (resume record not saved: %1)").arg(q(st.error().code)));
+}
+
+void ComposerSessionService::loadResumeRecord() {
+    resume_.reset();
+    const auto text = doc_->draft(QString::fromUtf8(kResumeDraftKey));
+    if (!text) return;
+    auto j = Json::parse(text->toStdString());
+    if (!j.ok() || !j.value().isObject() || j.value()["schema"].asString() != kResumeSchema) return;  // never guessed
+    const Json& v = j.value();
+    ResumeRecord r;
+    r.run = v["run"].asString();
+    r.session = v["session"].asString();
+    r.plan = v["plan"].asString();
+    r.origin = v["origin"].asString();
+    r.state = v["state"].asString();
+    r.baseToken = v["base_token"].asString();
+    const Json& p = v["params"];
+    r.params.genre = q(p["genre"].asString());
+    r.params.durationSeconds = static_cast<int>(p["duration_seconds"].asInt(60));
+    r.params.seed = static_cast<int>(p["seed"].asInt(1));
+    r.params.maxSteps = static_cast<int>(p["max_steps"].asInt(16));
+    r.params.providerCalls = static_cast<int>(p["provider_calls"].asInt(4));
+    r.params.useProvider = p["use_provider"].asBool();
+    r.params.useTools = p["use_tools"].asBool();
+    if (!orch::validRoleLoopRunId(r.run) || !ws::SessionId::parse(r.session).ok()) return;
+    resume_ = std::move(r);
+}
+
+void ComposerSessionService::settleResumeRecord() {
+    if (!resume_ || resume_->run != runId_ || resume_->state == "done") return;
+    auto* svc = doc_->workspaceService();
+    if (!svc) return;
+    auto open = orch::openRunLoops(svc->store(), runId_);
+    const bool cancelled = coordinator_ && coordinator_->status() == orch::SessionStatus::Cancelled;
+    resume_->state = (cancelled || !open.ok() || !open.value().empty()) ? "interrupted" : "done";
+    saveResumeRecord();
+    if (resume_->state == "interrupted")
+        setStatus(status_ + tr(" The AI run did not finish; choose Resume interrupted run to continue it (answered turns are not sent again)."));
+}
+
+ComposerSessionService::ResumeInfo ComposerSessionService::resumeInfo() const {
+    ResumeInfo i;
+    if (!resume_) {
+        i.reason = tr("there is no interrupted AI run");
+        return i;
+    }
+    i.runId = q(resume_->run);
+    i.state = q(resume_->state);
+    if (resume_->state == "done") {
+        i.reason = tr("the last AI run finished");
+        return i;
+    }
+    if (isRunning()) {
+        i.reason = tr("a session is running");
+        return i;
+    }
+    if (resume_->plan.empty() || resume_->origin != "plan") {
+        i.reason = tr("the run's plan was not kept");
+        return i;
+    }
+    auto* svc = doc_->workspaceService();
+    if (!svc) {
+        i.reason = tr("no song workspace is open");
+        return i;
+    }
+    if (doc_->revisionToken().toStdString() != resume_->baseToken) {
+        i.reason = tr("the song changed since the run started; start a new generation instead");
+        return i;
+    }
+    auto open = orch::openRunLoops(svc->store(), resume_->run);
+    if (!open.ok()) {
+        i.reason = tr("the run's records cannot be read (%1)").arg(q(open.error().code));
+        return i;
+    }
+    i.openLoops = static_cast<int>(open.value().size());
+    auto rd = svc->store().read();
+    for (const auto& l : open.value()) {
+        if (l.status != ws::LoopStatus::DecisionNeeded || !l.unknownTurn) continue;
+        LoopDecision d;
+        d.loop = q(l.loop);
+        d.turn = *l.unknownTurn;
+        d.task = l.task;
+        if (rd.ok())
+            if (auto t = rd.value()->task(l.task); t.ok() && t.value()) d.role = q(t.value()->role);
+        i.decisions.push_back(std::move(d));
+    }
+    i.available = true;
+    return i;
+}
+
+bool ComposerSessionService::resumeRun(std::shared_ptr<ai::ModelProvider> provider) {
+    const ResumeInfo info = resumeInfo();
+    auto refuse = [this](const QString& why) {
+        setStatus(why);
+        emit updated();
+        return false;
+    };
+    if (!info.available) return refuse(tr("Nothing to resume: %1.").arg(info.reason));
+    if (!info.decisions.empty() && !loopPrompter_)
+        return refuse(tr("Not resumed: %n turn(s) were sent but their answers were lost; decide each one first.", "", int(info.decisions.size())));
+    auto* svc = doc_->workspaceService();
+    for (const auto& d : info.decisions) {  // the person's decision; never an automatic resend
+        const LoopChoice choice = loopPrompter_(d);
+        if (choice == LoopChoice::Cancel)
+            return refuse(tr("Not resumed: the decision about turn %1 of %2 is still open; nothing was sent.").arg(d.turn).arg(d.role));
+        const auto st = ws::resolveUnknownTurn(svc->store(), d.task, d.loop.toStdString(),
+                                               choice == LoopChoice::Retry ? ws::Resolution::Retry : ws::Resolution::Abandon, ws::Actor::user(),
+                                               choice == LoopChoice::Retry, true);
+        if (!st.ok()) return refuse(tr("Not resumed: %1 (%2)").arg(q(st.error().message), q(st.error().code)));
+    }
+    QString why;
+    auto project = compilePlan(q(resume_->plan), &why);
+    if (!project) return refuse(tr("Not resumed: %1").arg(why));
+    const ResumeRecord rec = *resume_;
+    params_ = rec.params;
+    origin_ = QStringLiteral("plan");
+    planText_ = q(rec.plan);
+    durableSession_ = ws::SessionId::parse(rec.session).value();
+    runId_ = rec.run;
+    overrideProvider_ = params_.useProvider ? std::move(provider) : nullptr;
+    resuming_ = true;
+    const bool started = start(std::move(*project), std::nullopt);
+    resuming_ = false;
+    overrideProvider_.reset();
+    if (started) {
+        setStatus(tr("Resuming run %1 from its saved records (%2)...").arg(q(rec.run), providerModeText()));
+        emit updated();
+    }
+    return started;
 }
 
 // ======================================================================= panel
@@ -715,6 +900,9 @@ void ComposerSessionPanel::build() {
     cancel_ = button(tr("Cancel"), "sessionCancel", tr("Cancel the composer session"));
     approve_ = button(tr("Approve"), "sessionApprove", tr("Approve the selected change"));
     reject_ = button(tr("Reject"), "sessionReject", tr("Reject the selected change"));
+    resume_ = button(tr("Resume interrupted run"), "sessionResumeRun", tr("Resume the interrupted AI run"));  // MG-611 follow-up
+    resume_->setAccessibleDescription(tr("Continues the interrupted AI run from its saved records; answered turns are not sent again."));
+    resume_->setToolTip(resume_->accessibleDescription());
     root->addLayout(buttons);
 
     plan_ = new QLabel(tr("No session"), this);
@@ -761,6 +949,25 @@ void ComposerSessionPanel::build() {
     connect(cancel_, &QPushButton::clicked, this, [this] { cancel(); });
     connect(approve_, &QPushButton::clicked, this, [this] { approveRow(proposals_->currentRow()); });
     connect(reject_, &QPushButton::clicked, this, [this] { rejectRow(proposals_->currentRow()); });
+    connect(resume_, &QPushButton::clicked, this, [this] { resumeRun(); });
+    if (!svc_->hasLoopDecisionPrompter()) {  // MG-611 follow-up: the person decides each lost-answer turn
+        svc_->setLoopDecisionPrompter([](const ComposerSessionService::LoopDecision& d) {
+            QMessageBox box(QMessageBox::Warning, tr("Answer lost"),
+                            tr("Turn %1 of %2 was sent, but its answer was not saved. It may already have been charged.\n\n"
+                               "Retry sends that turn again (it may be charged again and the new answer can differ). "
+                               "Abandon stops this role's loop; nothing more is sent for it.")
+                                .arg(d.turn)
+                                .arg(d.role.isEmpty() ? tr("a role") : d.role),
+                            QMessageBox::NoButton, QApplication::activeWindow());
+            auto* retry = box.addButton(tr("Retry (may charge again)"), QMessageBox::AcceptRole);
+            auto* abandon = box.addButton(tr("Abandon"), QMessageBox::DestructiveRole);
+            box.addButton(QMessageBox::Cancel);
+            box.exec();
+            if (box.clickedButton() == retry) return ComposerSessionService::LoopChoice::Retry;
+            if (box.clickedButton() == abandon) return ComposerSessionService::LoopChoice::Abandon;
+            return ComposerSessionService::LoopChoice::Cancel;
+        });
+    }
     refreshViews();
 }
 
@@ -789,6 +996,7 @@ void ComposerSessionPanel::refreshViews() {
     const bool any = !rows.empty();
     approve_->setEnabled(!running && any);
     reject_->setEnabled(!running && any);
+    resume_->setEnabled(!running && svc_->resumeInfo().available);  // MG-611 follow-up
     statusLabel_->setText(svc_->statusText());
     proposals_->setRowCount(static_cast<int>(rows.size()));
     for (int i = 0; i < static_cast<int>(rows.size()); ++i) {

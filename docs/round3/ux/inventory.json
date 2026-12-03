@@ -1378,6 +1378,7 @@
         "control:dockComposerSession/sessionCancel",
         "control:dockComposerSession/sessionApprove",
         "control:dockComposerSession/sessionReject",
+        "control:dockComposerSession/sessionResumeRun",
         "control:dockComposerSession/sessionProposals",
         "control:dockComposerSession/sessionFindings",
         "control:dockComposerSession/sessionLog"
@@ -2149,11 +2150,13 @@
       "title": "",
       "modal": true,
       "entries": [
+        "dock:dockComposerSession",
         "function:ExportAssistantDialog::askReplace",
         "function:MainWindow::MainWindow",
         "function:TrackManagerPanel::confirmRemoval"
       ],
       "files": [
+        "src/gui/composer_session.cpp",
         "src/gui/export_assistant_dialog.cpp",
         "src/gui/mainwindow.cpp",
         "src/gui/track_manager_panel.cpp"
@@ -3891,6 +3894,21 @@
       "tool_tip": "",
       "accessible_name": "Reject the selected change",
       "spoken_name": "Reject the selected change",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": false,
+      "hidden": false,
+      "focusable": true
+    },
+    {
+      "id": "control:dockComposerSession/sessionResumeRun",
+      "owner": "dock:dockComposerSession",
+      "type": "QPushButton",
+      "kind": "button",
+      "text": "Resume interrupted run",
+      "tool_tip": "Continues the interrupted AI run from its saved records; answered turns are not sent again.",
+      "accessible_name": "Resume the interrupted AI run",
+      "spoken_name": "Resume the interrupted AI run",
       "has_object_name": true,
       "has_accessible_name": true,
       "enabled": false,
@@ -6225,7 +6243,7 @@
     "menus": 9,
     "actions": 78,
     "docks": 16,
-    "controls": 221,
+    "controls": 222,
     "dialogs": 56
   }
 }

@@ -49,6 +49,12 @@ target_link_libraries(role_tool_use_check PRIVATE mg_mcp)
 mg_apply_flags(role_tool_use_check)
 add_test(NAME core.role_tool_use COMMAND role_tool_use_check)
 set_tests_properties(core.role_tool_use PROPERTIES PASS_REGULAR_EXPRESSION "role_tool_use_check: OK")
+# MG-611 follow-up: resumable role tool loops (stable loop ids, replay, unknown-outcome decision, budget carry-over).
+add_executable(role_loop_resume_check core_standalone/role_loop_resume_check.cpp)
+target_link_libraries(role_loop_resume_check PRIVATE mg_core)
+mg_apply_flags(role_loop_resume_check)
+add_test(NAME core.role_tool_loop_resume COMMAND role_loop_resume_check)
+set_tests_properties(core.role_tool_loop_resume PROPERTIES PASS_REGULAR_EXPRESSION "role_loop_resume_check: OK")
 # Orchestration headers in one translation unit: coordinator (MG-218) and durable sessions (MG-359) coexist.
 add_executable(orchestration_headers_check core_standalone/orchestration_headers_check.cpp)
 target_link_libraries(orchestration_headers_check PRIVATE mg_core)

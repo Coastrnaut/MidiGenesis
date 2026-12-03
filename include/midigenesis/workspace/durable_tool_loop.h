@@ -14,6 +14,12 @@
 //   abandon). A re-sent turn is a NEW answer that may differ from the lost one (model nondeterminism): the run reports
 //   resentAfterUnknown and the record carries "send" > 1. A failure that provably sent nothing (consent, budget,
 //   policy refusals) leaves the turn sendable without a decision.
+// - MG-611 follow-up (2026-12-02): a caller whose tools keep their effects in the resuming run's memory (the composer's
+//   propose tool stages into a fresh role session) names them in `recompute`: on replay their handlers run again for
+//   that effect while the loop continues with the saved result the model already saw (a differing recomputed result is
+//   counted, never sent). `maxSends` caps the loop's delivered sends (refusals that sent nothing excluded) across
+//   every run: a resumed loop whose earlier sends already spent its budget refuses the next turn before sending
+//   (budget.calls, unsent, so it stays sendable).
 // Records hold ids, codes, digests and blob hashes only; turn and tool-result content lives in local blobs and is
 // never logged. Nothing here retries or sends on its own. Part of mg_core: no Qt, no network.
 #include <functional>
@@ -44,6 +50,7 @@ struct LoopInfo {
     int turnsAnswered = 0;
     int toolResults = 0;
     int sends = 0;                    // recorded dispatches (every send of every turn)
+    int deliveredSends = 0;           // MG-611 follow-up: dispatches minus refusals that provably sent nothing
     std::optional<int> unknownTurn;   // the turn waiting for a person's decision (DecisionNeeded)
     std::string requestDigest;
     std::string finishCode;           // finished loops: "" (ok) or the failure code
@@ -58,6 +65,12 @@ struct DurableLoopOptions {
     // Test seam: the run writes at most this many records; every later record fails (code toolloop.interrupted), which
     // stops the loop exactly as a crash at that point would.
     std::optional<int> recordLimit;
+    // MG-611 follow-up: provider tool names whose handlers run again when their saved result is replayed (effects kept
+    // only in the resuming run's memory); the saved result is still what the loop continues with. Empty = none.
+    std::function<bool(std::string_view providerToolName)> recompute;
+    // MG-611 follow-up: the loop's delivered sends (all runs; refusals that provably sent nothing excluded) may not
+    // exceed this; the next turn is refused unsent (budget.calls) once they do. Empty = no cap beyond the iteration bound.
+    std::optional<int> maxSends;
 };
 
 struct DurableLoopRun {
@@ -68,6 +81,9 @@ struct DurableLoopRun {
     int replayedToolResults = 0;  // tool results taken from the workspace (lost substitutes included)
     int lostToolResults = 0;      // started tools answered with the "result lost" error instead of running again
     bool resentAfterUnknown = false;  // this run re-sent a turn whose earlier answer was lost (may differ)
+    int recomputedToolResults = 0;    // MG-611 follow-up: replayed results whose handler ran again (`recompute`)
+    int recomputeMismatches = 0;      // ... and whose recomputed result differed from the saved one (saved one kept)
+    int priorSends = 0;               // sends recorded by earlier runs of this loop before this run started
 };
 
 // Digest of what a loop is started with: model, system, turns, output schema, limits and the tool definitions.
