@@ -1,0 +1,44 @@
+# Tasks: Evidence C07-R4 (RP-065)
+
+**Input**: Design documents from `specs/rp-065-c07-r4-evidence/`
+**Prerequisites**: plan.md, spec.md, research.md, data-model.md, contracts/reason-evidence.md, quickstart.md
+**Tests**: none requested (research data); validation by quickstart.md checks.
+**Order**: runs after RP-064 (T008 done); last of the four C07 evidence features. Phase B starts only after the lead's
+"proceed".
+
+## Phase 1: Setup
+
+- [ ] T001 Snapshot `docs/lab/paper/lit/C07.json` to the scratchpad `sk-c07/C07.before-rp065.json`, confirm it parses, and re-derive the C07-R4 baseline (6 links; matrix: Kung-Robinson, Bernstein et al., SeraEdit, IteraSong counted; Haerder-Reuter, Berenson partial; 4 contrary entries)
+
+## Phase 2: Foundational
+
+- [ ] T002 Extract the round-2 C07-R4 comment ("accept with note") and the claim-level SeraEdit contrary check from `docs/lab/paper/lit/review-round2-C07-C08-C09-C20.json` as the compliance test (derivative of R1/R2; 183-fingerprint measurement shared with R2; IteraSong pre-mutation; 34/110 and 73 vs 105 cost, -8.18 points [-21.10, 5.50] for balance)
+
+## Phase 3: User Story 1 - Target met honestly (P1)
+
+**Goal**: >= 3 counted, >= 1 direct, derivative status stated. **Independent test**: quickstart steps 1-2.
+
+- [ ] T003 [US1] Check the 6 C07-R4 links in `docs/lab/paper/lit/C07.json` against `docs/lab/paper/claim-evidence-matrix.csv`; keep Haerder-Reuter and Berenson as partial links ("MUST stay recorded as partial and MUST NOT be cited in the argument note"); change no link field
+- [ ] T004 [US1] Compare C07-R4 `argument_note` sentence by sentence with the T002 test and the counted links; keep if compliant (<= 4 sentences, names derivative status, shared SeraEdit measurement, IteraSong pre-mutation checks, completion cost), otherwise minimally edit
+
+## Phase 4: User Story 2 - Contrary list clean (P2)
+
+**Goal**: no true duplicates; decision recorded. **Independent test**: quickstart step 1 (second line `True`).
+
+- [ ] T005 [US2] Apply the duplicate rule (an entry is a duplicate iff work_key, locator and finding coincide) to C07-R4 `contrary` in `docs/lab/paper/lit/C07.json`; expected: no duplicates (Gray TR p. 2 vs TR pp. 9-10 differ), so no entry is removed
+- [ ] T006 [US2] Append to C07-R4 `note` in `docs/lab/paper/lit/C07.json` one dated sentence: the two Gray 1981 contrary entries are distinct findings (side effects outside the store; waits are aborts) and both stay
+- [ ] T007 [US2] Append a file-check line to `docs/lab/paper/lit/search-log-C07.jsonl` (source "file", notes starting "C07-R4", outcome of T004-T005)
+
+## Phase 5: Polish
+
+- [ ] T008 Run quickstart.md steps 1-3 and the contract checks in `specs/rp-065-c07-r4-evidence/contracts/reason-evidence.md`; confirm C07-R1..R3 are byte-identical to the T001 snapshot
+- [ ] T009 Record the outcome for the Phase B report; status "implemented, awaiting re-review"
+
+## Dependencies
+
+T001-T002 → US1 (T003-T004) → US2 (T005-T007) → T008-T009 → RP-124 (argument node) may start.
+Parallel: none (single shared file); T002 reads a different file [P-eligible with T001].
+
+## Implementation strategy
+
+MVP = US1 (count and derivative status). US2 is record hygiene.
