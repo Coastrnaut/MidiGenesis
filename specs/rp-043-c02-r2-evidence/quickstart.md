@@ -8,3 +8,9 @@ From `C:/GIT/MidiGenesis/docs/lab/paper`:
 2. Compare each merged `cache_sha256` with the sha256 of the `docs/pdf` file. They must be equal.
 3. `argument_note` has 4 or fewer sentences and mentions looping inflation and the Collins null result.
 4. `grep C02-R2 lit/screening-C02.csv` shows 2 new rows.
+
+## Results (2026-12-03)
+
+- C02-R2: counted 3 (Theme Transformer, MorpheuS, Yin-Yang; 2 direct per matrix), merged links 1 (arXiv 2611.01047, direct, provisional), merged contrary 1 (Collins et al. 2016), dropped 0; MeloForm stays partial.
+- Note: 3 sentences, names three contrary findings. JSON parses; CSV 7 columns.
+- Status: implemented, awaiting re-review.

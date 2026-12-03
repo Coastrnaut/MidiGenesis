@@ -10,3 +10,10 @@ From `C:/GIT/MidiGenesis/docs/lab/paper` (Python `-I`):
    queries.
 5. `grep C02-R1 lit/screening-C02.csv` should show one row per candidate.
 6. Optional, lead only: `python -I tools/integrate.py`, then read `validation-report.md` after the re-review.
+
+## Results (2026-12-03)
+
+- C02-R1 links: counted 2 (Wang 2024, MELONS; both indirect), merged 1 (CAST, Sci Rep 2026, indirect, music_domain true, merged_from search-RP-042, found by the no-direct trail), partial 1 (Compose & Embellish, direct), dropped 2 scout candidates (MusicFrameworks, CM-HRNN).
+- no_direct_search: present (10 queries, OpenAlex and Crossref). CAST was read in full after converge (T018) and merged.
+- JSON parses; screening CSV keeps 7 columns; other reasons unchanged by RP-042.
+- Status: implemented, awaiting re-review.

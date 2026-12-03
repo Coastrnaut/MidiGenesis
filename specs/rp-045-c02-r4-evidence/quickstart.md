@@ -8,3 +8,8 @@ From `C:/GIT/MidiGenesis/docs/lab/paper`:
 3. `argument_note` has 4 or fewer sentences and contains the concessions.
 4. `grep C02-R4 lit/screening-C02.csv` shows 3 new rows; `grep "RP-045" lit/search-log-C02.jsonl` shows at least 3
    new queries.
+
+## Results (2026-12-03)
+
+- C02-R4: counted 3 (all indirect), merged links 4 (3 scout-llm indirect; StruSpec direct, music), merged contrary 1 (DJustify), partial 1 (Dai 2026), dropped 0; 2 search hits excluded.
+- no_direct_search present (one line). Status: implemented, awaiting re-review.

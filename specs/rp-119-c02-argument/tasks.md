@@ -10,14 +10,14 @@ quickstart.md)
 
 ## Phase 1: Setup
 
-- [ ] T001 Collect the counted C02 links per reason (work_key, directness, verdict) into sk-c02/node-sources.csv from claim-evidence-matrix.csv
-- [ ] T002 [P] Collect the C02 entries (line numbers and short labels) into sk-c02/node-sources.csv from counterarguments.md
-- [ ] T003 [P] Collect the X1, X2 and X6 results bearing on C02 (exact numbers) and note that no X compares hierarchical with flat generation, in sk-c02/node-sources.csv from experiments.md
+- [X] T001 Collect the counted C02 links per reason (work_key, directness, verdict) into sk-c02/node-sources.csv from claim-evidence-matrix.csv
+- [X] T002 [P] Collect the C02 entries (line numbers and short labels) into sk-c02/node-sources.csv from counterarguments.md
+- [X] T003 [P] Collect the X1, X2 and X6 results bearing on C02 (exact numbers) and note that no X compares hierarchical with flat generation, in sk-c02/node-sources.csv from experiments.md
 
 ## Phase 2: Foundational
 
-- [ ] T004 Read the post-RP-042..045 state of lit/C02.json (revised claim, the four argument notes, the merged links marked provisional) and update sk-c02/node-sources.csv with the merged-but-unreviewed links flagged "provisional"
-- [ ] T005 Create the directory argument-nodes/ (new) for argument-nodes/C02.md
+- [X] T004 Read the post-RP-042..045 state of lit/C02.json (revised claim, the four argument notes, the merged links marked provisional) and update sk-c02/node-sources.csv with the merged-but-unreviewed links flagged "provisional"
+- [X] T005 Create the directory argument-nodes/ (new) for argument-nodes/C02.md
 
 ## Phase 3: User Story 1 - complete, traceable node (P1)
 
@@ -25,9 +25,9 @@ Goal: `## C02` with six bold-labelled fields totalling 275 words or fewer, plus 
 
 Independent test: quickstart.md steps 1-3.
 
-- [ ] T006 [US1] Write **Final wording** (one sentence of about 40 words or fewer, from the revised claim; association, explicit structure, gains not universal) in argument-nodes/C02.md
-- [ ] T007 [US1] Write the **Warrant** as "C02, because" R1 (whole-song upper layer), R2 (given motifs with named operations), R3 (explicit boundary positions) and R4 (external validator catches plan errors), jointly covering form, material, boundaries and plan correctness, in argument-nodes/C02.md
-- [ ] T008 [US1] Write the **Qualifiers**:
+- [X] T006 [US1] Write **Final wording** (one sentence of about 40 words or fewer, from the revised claim; association, explicit structure, gains not universal) in argument-nodes/C02.md
+- [X] T007 [US1] Write the **Warrant** as "C02, because" R1 (whole-song upper layer), R2 (given motifs with named operations), R3 (explicit boundary positions) and R4 (external validator catches plan errors), jointly covering form, material, boundaries and plan correctness, in argument-nodes/C02.md
+- [X] T008 [US1] Write the **Qualifiers**:
   - association, not causation;
   - trained models only;
   - most hierarchies copied from real songs (Compose & Embellish the exception);
@@ -35,8 +35,8 @@ Independent test: quickstart.md steps 1-3.
   - R4 evidence is non-music.
 
   Edit argument-nodes/C02.md.
-- [ ] T009 [US1] Write the **Counterargument** "structure can be learned implicitly" (Museformer; Yin et al. parity over 30 s; ChatMusician repeat signs; Jazz Transformer and Museformer-extension nulls), rebutted by the explicit-control scope (named, checkable targets; 30 s limit; Museformer's prior is itself a fixed assumption), with the label-only nulls conceded, in argument-nodes/C02.md
-- [ ] T010 [US1] Write the **Experiments** field:
+- [X] T009 [US1] Write the **Counterargument** "structure can be learned implicitly" (Museformer; Yin et al. parity over 30 s; ChatMusician repeat signs; Jazz Transformer and Museformer-extension nulls), rebutted by the explicit-control scope (named, checkable targets; 30 s limit; Museformer's prior is itself a fixed assumption), with the label-only nulls conceded, in argument-nodes/C02.md
+- [X] T010 [US1] Write the **Experiments** field:
   - X6: motif_recurrence fell 24 of 24 and phrase_development fell 19 of 24 under shuffle (construct checks for R2's
     "measurable");
   - X1: 60 of 60 identical MGL compiles (a stable plan target);
@@ -44,7 +44,7 @@ Independent test: quickstart.md steps 1-3.
   - no X compares hierarchical with flat generation, and none is quality or listening evidence.
 
   Edit argument-nodes/C02.md.
-- [ ] T011 [US1] Write the **Edges**, each with a relation, a justification and "to confirm":
+- [X] T011 [US1] Write the **Edges**, each with a relation, a justification and "to confirm":
   - depends on C01: the typed plan is where the hierarchy lives and is checked;
   - supports C17: section-level plans;
   - supports C15: explicit motifs and harmonic context;
@@ -52,19 +52,19 @@ Independent test: quickstart.md steps 1-3.
   - qualified by C13: structure metrics are diagnostics.
 
   Edit argument-nodes/C02.md.
-- [ ] T012 [US1] Add the **Sources** note (excluded from the word count) listing the matrix rows, the counterarguments.md C02 entries and the experiments.md sections used, in argument-nodes/C02.md
+- [X] T012 [US1] Add the **Sources** note (excluded from the word count) listing the matrix rows, the counterarguments.md C02 entries and the experiments.md sections used, in argument-nodes/C02.md
 
 ## Phase 4: User Story 2 - edges consistent with the thesis (P2)
 
 Independent test: contract item 6.
 
-- [ ] T013 [US2] Compare the edges with argument-map.md's pillars and provisional dependencies (P1 → P2; C01 enables C15-C18). Flag any edge that conflicts, or that would be circular as justification, for the lead in sk-c02/node-edges-check.txt, and adjust argument-nodes/C02.md
+- [X] T013 [US2] Compare the edges with argument-map.md's pillars and provisional dependencies (P1 → P2; C01 enables C15-C18). Flag any edge that conflicts, or that would be circular as justification, for the lead in sk-c02/node-edges-check.txt, and adjust argument-nodes/C02.md
 
 ## Phase 5: Polish
 
-- [ ] T014 Trace every factual sentence of argument-nodes/C02.md to a source row in sk-c02/node-trace.csv. Remove or mark "(provisional)" any sentence without a counted source, and make sure no provisional link is the sole support
-- [ ] T015 Run the quickstart.md word count and field check (6 fields, 275 words or fewer), compare the X numbers with experiments.md, and append the results under "Results" in specs/rp-119-c02-argument/quickstart.md
-- [ ] T016 Confirm `git status --short docs/lab/paper/argument-map.md docs/lab/paper/manuscript.md` shows no change from this feature, for docs/lab/paper/argument-map.md
+- [X] T014 Trace every factual sentence of argument-nodes/C02.md to a source row in sk-c02/node-trace.csv. Remove or mark "(provisional)" any sentence without a counted source, and make sure no provisional link is the sole support
+- [X] T015 Run the quickstart.md word count and field check (6 fields, 275 words or fewer), compare the X numbers with experiments.md, and append the results under "Results" in specs/rp-119-c02-argument/quickstart.md
+- [X] T016 Confirm `git status --short docs/lab/paper/argument-map.md docs/lab/paper/manuscript.md` shows no change from this feature, for docs/lab/paper/argument-map.md
 
 ## Dependencies
 
@@ -75,3 +75,21 @@ Independent test: contract item 6.
 
 MVP is US1 (complete node). US2 checks the edges. The lead runs the adversarial check and merges the node into
 argument-map.md.
+
+## Implementation notes (2026-12-03, Phase B)
+
+- argument-nodes/ already existed (other claims' nodes); C02.md created there.
+- The heading follows the peer nodes (`### C02 (RP-119) - ...`, with the field "Claim (final)") instead of the planned `## C02`, so the lead can merge the nodes uniformly.
+- The six fields total exactly 275 words (sources and open items excluded).
+- Provisional merged links are listed only under "Open items", never as support.
+- T013: the C02 -> C01 "depends on" edge conflicts with C01's node ("C02 sibling, no edge"); flagged for the lead (scratch node-edges-check.txt). No circular justification.
+- T016: argument-map.md and manuscript.md unchanged by this feature.
+- Reviewer checklist checklists/argument.md left open (lead decision).
+
+## Phase 6: Convergence
+
+- [ ] T017 Lead: settle the C02 -> C01 edge. The C02 node says "depends on C01" but the C01 node says "C02 sibling, no edge"; align one of the two nodes when merging into argument-map.md, per contract item 6 (partial)
+- [ ] T018 Lead: accept the peer-node heading `### C02 (RP-119) - ...` (used by C01, C04-C06) or switch to the contract's `## C02` when merging, in argument-nodes/C02.md per contract item 1 (contradicts)
+- [ ] T019 Lead: run the adversarial check on argument-nodes/C02.md and, after the RP-042..045 re-review, move any confirmed merged link from "Open items" into the Qualifiers or Experiments text if it changes them, per FR on provisional links (partial)
+
+Status: implemented, awaiting the lead's re-review and adversarial check.

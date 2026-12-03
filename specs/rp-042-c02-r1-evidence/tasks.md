@@ -14,13 +14,13 @@ Format: `- [ ] T### [P] [US#] description path`.
 
 ## Phase 1: Setup
 
-- [ ] T001 Read the current C02-R1 entry (links, contrary, argument_note, wording_log) and record a pre-merge snapshot (counts: counted 2, direct 0, partial 1) in the scratch file sk-c02/r1-before.json from lit/C02.json
-- [ ] T002 [P] Read lit/candidates/scout-music/C02-R1.json and list both candidates with work_key, cache_file, cache_sha256, locator and verdict_proposed in sk-c02/r1-candidates.txt
+- [X] T001 Read the current C02-R1 entry (links, contrary, argument_note, wording_log) and record a pre-merge snapshot (counts: counted 2, direct 0, partial 1) in the scratch file sk-c02/r1-before.json from lit/C02.json
+- [X] T002 [P] Read lit/candidates/scout-music/C02-R1.json and list both candidates with work_key, cache_file, cache_sha256, locator and verdict_proposed in sk-c02/r1-candidates.txt
 
 ## Phase 2: Foundational (blocking)
 
-- [ ] T003 Re-read lit/C02.json just before editing, and confirm the lead has said "proceed" and no other writer holds the file (spec: concurrent edit edge case) in lit/C02.json
-- [ ] T004 Check for duplicates: compare both candidates (DOIs, arXiv IDs, titles) with all C02-R1 links and contrary entries, and note the MusicFrameworks key rule ("one DataCite-resolving key shared with C01") in sk-c02/r1-candidates.txt
+- [X] T003 Re-read lit/C02.json just before editing, and confirm the lead has said "proceed" and no other writer holds the file (spec: concurrent edit edge case) in lit/C02.json
+- [X] T004 Check for duplicates: compare both candidates (DOIs, arXiv IDs, titles) with all C02-R1 links and contrary entries, and note the MusicFrameworks key rule ("one DataCite-resolving key shared with C01") in sk-c02/r1-candidates.txt
 
 ## Phase 3: User Story 1 - three verified links with a direct one (P1)
 
@@ -29,14 +29,14 @@ no_direct_search trail.
 
 Independent test: quickstart.md steps 1, 2, 4 and 5.
 
-- [ ] T005 [P] [US1] Verify MusicFrameworks identity: DataCite for 10.5281/zenodo.5574609 and 10.5281/zenodo.5625667, plus OpenAlex W3196954682 (bearer header from the key file, never printed); choose the key and log both lookups in lit/search-log-C02.jsonl
-- [ ] T006 [P] [US1] Verify the IJCNN 2021 hierarchical-RNN identity: Crossref 10.1109/ijcnn52387.2021.9533493 plus OpenAlex/arXiv 2102.09794; log it in lit/search-log-C02.jsonl
-- [ ] T007 [P] [US1] Compute the sha256 of docs/pdf/arxiv-2109.00663.pdf and docs/pdf/arxiv-2102.09794.pdf, compare them with the scout values (22730e83..., 9f788712...) and record the result in sk-c02/r1-verify.json
-- [ ] T008 [US1] Read the MusicFrameworks locators (Sec 4.1 and Table 1, p.4; Sec 4.2, p.5; Sec 4.3, Figs 8-9, pp.5-6) in docs/pdf/arxiv-2109.00663.pdf; check the finding (rated above generation without frameworks; 92% basic-melody following) and the counterevidence (short phrases competitive); decide directness under FR-012 ("whole-song upper layer" plus a flat comparison) in sk-c02/r1-verify.json
-- [ ] T009 [US1] Read the IJCNN locators (Abstract, p.1; Sec VI-D and Table V) in docs/pdf/arxiv-2102.09794.pdf; check the compression ratio and the listener ratings (3.32 vs 2.85; 3.42 vs 2.80) and confirm "indirect" (no whole-song layer) in sk-c02/r1-verify.json
-- [ ] T010 [US1] Merge each passing candidate into reasons[C02-R1].links, keeping all scout fields and adding "revision": 3, "merged_from": "scout-music" and a verification block {identity_source, identity_ok, sha256_ok, locator_read, notes}; record the alternative Zenodo DOI in notes, in lit/C02.json
-- [ ] T011 [US1] Add one screening row per candidate (stage full_text, decision include/exclude, reason including the verification result, claim_reason C02-R1) to lit/screening-C02.csv
-- [ ] T012 [US1] If no direct link survives, run at least 3 new targeted queries (OpenAlex plus Crossref), log them, and write reasons[C02-R1].no_direct_search with at least 6 queries over at least 2 sources in lit/C02.json and lit/search-log-C02.jsonl
+- [X] T005 [P] [US1] Verify MusicFrameworks identity: DataCite for 10.5281/zenodo.5574609 and 10.5281/zenodo.5625667, plus OpenAlex W3196954682 (bearer header from the key file, never printed); choose the key and log both lookups in lit/search-log-C02.jsonl
+- [X] T006 [P] [US1] Verify the IJCNN 2021 hierarchical-RNN identity: Crossref 10.1109/ijcnn52387.2021.9533493 plus OpenAlex/arXiv 2102.09794; log it in lit/search-log-C02.jsonl
+- [X] T007 [P] [US1] Compute the sha256 of docs/pdf/arxiv-2109.00663.pdf and docs/pdf/arxiv-2102.09794.pdf, compare them with the scout values (22730e83..., 9f788712...) and record the result in sk-c02/r1-verify.json
+- [X] T008 [US1] Read the MusicFrameworks locators (Sec 4.1 and Table 1, p.4; Sec 4.2, p.5; Sec 4.3, Figs 8-9, pp.5-6) in docs/pdf/arxiv-2109.00663.pdf; check the finding (rated above generation without frameworks; 92% basic-melody following) and the counterevidence (short phrases competitive); decide directness under FR-012 ("whole-song upper layer" plus a flat comparison) in sk-c02/r1-verify.json
+- [X] T009 [US1] Read the IJCNN locators (Abstract, p.1; Sec VI-D and Table V) in docs/pdf/arxiv-2102.09794.pdf; check the compression ratio and the listener ratings (3.32 vs 2.85; 3.42 vs 2.80) and confirm "indirect" (no whole-song layer) in sk-c02/r1-verify.json
+- [X] T010 [US1] Merge each passing candidate into reasons[C02-R1].links, keeping all scout fields and adding "revision": 3, "merged_from": "scout-music" and a verification block {identity_source, identity_ok, sha256_ok, locator_read, notes}; record the alternative Zenodo DOI in notes, in lit/C02.json
+- [X] T011 [US1] Add one screening row per candidate (stage full_text, decision include/exclude, reason including the verification result, claim_reason C02-R1) to lit/screening-C02.csv
+- [X] T012 [US1] If no direct link survives, run at least 3 new targeted queries (OpenAlex plus Crossref), log them, and write reasons[C02-R1].no_direct_search with at least 6 queries over at least 2 sources in lit/C02.json and lit/search-log-C02.jsonl
 
 ## Phase 4: User Story 2 - argument note (P1)
 
@@ -44,7 +44,7 @@ Goal: The note follows only from counted and merged links and concedes the stron
 
 Independent test: quickstart.md step 3; contract item 4.
 
-- [ ] T013 [US2] Rewrite reasons[C02-R1].argument_note in 4 sentences or fewer:
+- [X] T013 [US2] Rewrite reasons[C02-R1].argument_note in 4 sentences or fewer:
   1. Joint entailment from Wang 2024, MELONS and the merged links (MusicFrameworks or Hierarchical RNN marked
      provisional). Compose & Embellish is not used as support while it is partial.
   2. Answer: labels or graphs given to flat generators did not help (Jazz Transformer SI15, PopMNet 2.31 vs 2.41,
@@ -52,18 +52,18 @@ Independent test: quickstart.md step 3; contract item 4.
   3. Concede that implicit priors (Museformer) also help, and that the evidence is association across trained models.
 
   Edit lit/C02.json.
-- [ ] T014 [US2] Count the sentences and check that every work named in the note is counted (claim-evidence-matrix.csv) or merged in this feature; fix the note if not, in lit/C02.json
+- [X] T014 [US2] Count the sentences and check that every work named in the note is counted (claim-evidence-matrix.csv) or merged in this feature; fix the note if not, in lit/C02.json
 
 ## Phase 5: User Story 3 - search recorded (P2)
 
 Independent test: quickstart.md step 5.
 
-- [ ] T015 [US3] Check that every lookup from T005-T012 appears in lit/search-log-C02.jsonl with date, source, query, returned, examined and notes "RP-042", and that both candidates appear in lit/screening-C02.csv
+- [X] T015 [US3] Check that every lookup from T005-T012 appears in lit/search-log-C02.jsonl with date, source, query, returned, examined and notes "RP-042", and that both candidates appear in lit/screening-C02.csv
 
 ## Phase 6: Polish
 
-- [ ] T016 Validate the JSON (parse), the CSV (constant column count) and the unchanged other reasons (diff against the sk-c02/r1-before.json snapshot) for lit/C02.json and lit/screening-C02.csv
-- [ ] T017 Run quickstart.md steps 1-5 and record the counts (counted / merged / partial / dropped) for the lead's report in specs/rp-042-c02-r1-evidence/quickstart.md (results appended under a "Results" heading)
+- [X] T016 Validate the JSON (parse), the CSV (constant column count) and the unchanged other reasons (diff against the sk-c02/r1-before.json snapshot) for lit/C02.json and lit/screening-C02.csv
+- [X] T017 Run quickstart.md steps 1-5 and record the counts (counted / merged / partial / dropped) for the lead's report in specs/rp-042-c02-r1-evidence/quickstart.md (results appended under a "Results" heading)
 
 ## Dependencies
 
@@ -79,3 +79,19 @@ Independent test: quickstart.md step 5.
 
 MVP: US1 (verified merge). Then US2 (note), then US3 (log check). Stop at "implemented, awaiting re-review"; the lead
 re-reviews, counts and runs tools/integrate.py.
+
+## Implementation notes (2026-12-03, Phase B)
+
+- T003: lead said "proceed"; C02.json re-read after the review-fix commit f274dff4. That pass reworded C02-R1 to "a whole-song upper layer (a form plan or a lead sheet)", so Compose & Embellish is labelled direct but stays partial (not counted) until re-review.
+- T005-T009: both candidates verified (DataCite, Crossref, OpenAlex; sha256 match in docs/pdf; locators read). Both dropped (see the search log, RP-042): MusicFrameworks copies the section structure in every listening condition and rates melody liking on ~1 min excerpts (the revision-2 review drop stands); CM-HRNN is a bar-level hierarchy rated on 13-44 s fragments.
+- T010: nothing merged. T011: 4 screening rows (2 excludes, 1 deferred lead, 1 audio exclude).
+- T012: no_direct_search written (one line); trail of 6 new queries over OpenAlex and Crossref plus 4 earlier ones.
+- T013 deviation: the note no longer uses Compose & Embellish as support; it is named as the partial direct contrast.
+- Reviewer checklist checklists/evidence.md left open for the independent reviewer (lead decision).
+
+## Phase 7: Convergence
+
+- [X] T018 Read the full text of the deferred lead CAST (Sci Rep 2026, doi:10.1038/s41598-026-46750-0, gold OA): verify identity, cache the PDF in docs/pdf with its sha256, read the skeleton-vs-MuseFormer comparison, and merge it into C02-R1 (with "music_domain": true) only if it compares whole-piece structure with a flat baseline, in lit/C02.json per SC-001 (partial)
+- [ ] T019 Lead: independently re-review Compose & Embellish against the reworded C02-R1 (whole-song upper layer, form plan or lead sheet); if it counts, R1 reaches 3 links with 1 direct and the no_direct_search line can be retired, in lit/C02.json and claim-evidence-matrix.csv per SC-001 and SC-002 (partial)
+
+Status: implemented, awaiting re-review.
