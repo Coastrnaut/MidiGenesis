@@ -30,7 +30,7 @@ as shown.
 ## Dependency structure (from the node Edges lines)
 Each node's Edges line is the source of truth. An inferential edge holds in this map only when both nodes state it;
 the others are listed under "Not reciprocated" below and do not carry the argument. Reconciled 2026-12-03 (RP-002
-phase 9): every one-sided edge was reciprocated or dropped except those listed below.
+phase 9; last two closed in phase 10): every one-sided inferential edge is reciprocated or dropped.
 - **P1 → P2:** the plan is where the control surfaces live (C01 supports C15, C16, C17, C18, one entry each; each
   states "depends on C01", C18 as proposed). C01's old link to C06 (one source of targets) was non-inferential and is
   dropped; C06 never stated it.
@@ -60,6 +60,7 @@ Reciprocated edges (both nodes state them):
 | C01 → C16 | C01 supports C16 (timing parameters); C16 depends on C01 |
 | C01 → C17 | C01 supports C17 (section plans); C17 depends on C01 |
 | C01 → C18 | C01 supports C18 (album plan); C18 depends on C01 |
+| C01 → C20 | C01 supports C20 (repeatability, X1: its deterministic realisation is part of the re-executable offline path); C20 depends on C01 |
 | C02 → C15 | C02 supports C15 (R2, motif recurrence); C15 supported by C02 |
 | C02 → C17 | C02 supports C17 (R1, R3); C17 supported by C02 |
 | C03 → C15, C16, C17, C18 | C03 supports; each depends on or is supported by C03 |
@@ -74,7 +75,7 @@ Reciprocated edges (both nodes state them):
 | C09 → C19 | C09 supports C19 (in-workspace audit trail only); C19 depends on C09 |
 | C09 → C20 | C09 supports C20 for auditability only; C20 supported by C09 for auditability only |
 | C10 → C04, C05, C06 | C10 qualifies (consent); each qualified by C10 |
-| C10 → C09 | C10 qualifies C09 (opt-in transcripts limit what versioned storage keeps); C09 does not yet name the edge (C10 marks it flagged) |
+| C10 → C09 | C10 qualifies C09 (opt-in transcripts limit what versioned storage keeps); C09 qualified by C10 (opt-in transcripts) |
 | C10 → C11 | C10 qualifies C11 (consent, same payload) |
 | C10 → C12 | C10 qualifies C12 (consent) |
 | C11 → C12 | C11 supports C12 (shared caps); C12 depends on C11 |
@@ -104,10 +105,9 @@ Non-inferential links (stated by both nodes; carry no argument):
 
 Not reciprocated (stated by one node only; not used in the argument until the other node states it or drops it):
 
-| Stated by | Edge | Missing from | Resolution proposed |
-|---|---|---|---|
-| C10 | qualifies C09 (opt-in transcripts limit what versioned storage keeps) | C09 | C09 to state "qualified by C10" or C10 to drop it |
-| C20 | depends on C01 (C01's repeatability and X1 moved to C20) | C01 Edges field (C01 names C20 only in Experiments and its displaced-reasons proposal) | C01 to state "supports C20" or the edge stays a displaced reason |
+None (2026-12-03, RP-002 phase 10). C09 already stated "qualified by C10", so only C10's "flagged" note was stale;
+C01 now states "supports C20 (repeatability, X1)". C17's edges to C13 (C13 "qualifies C02-C06, C08, C15-C17") and
+C16 (C16 "relates to C17") were already stated on both sides.
 
 C02's "relates to C01" was dropped from C02 (2026-12-03), matching C01.
 
