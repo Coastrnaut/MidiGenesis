@@ -20,8 +20,8 @@
         "{out}"
       ],
       "seed": 300,
-      "sha256": "c0500d173edd4a24bb67ea6964ca4b2da99bc55ac5447ef725a2f57c14260637",
-      "bytes": 1058,
+      "sha256": "30cc12f9f933eb6cfb27b00594f550dbbd0cd7e4dec4e6c9b24ca6025ab63452",
+      "bytes": 1055,
       "notes": "Genre profile ambient_piano (MG-250) with a short two-section form."
     },
     {
@@ -42,7 +42,7 @@
         "{out}"
       ],
       "seed": 301,
-      "sha256": "ff26796f7008fc3aa6857e77d656dd9c48fb646f4d5f4a9e667a767aea0ec6da",
+      "sha256": "e9e6fdad7ae3ea3362eca856a98de78ad2c4cb3ad11db902c2b77ca578a9e9ee",
       "bytes": 2125,
       "notes": "Genre profile folk_waltz in 3/4 (the profile's own metre)."
     },
@@ -64,7 +64,7 @@
         "{out}"
       ],
       "seed": 302,
-      "sha256": "c5c9541158418c5a0ea8ea8e0360e5a76f7e37bed79728b7c2de12a18c8de170",
+      "sha256": "f2e891d3ddba6e3c89cebad91ed2777804b2cf983d3bdf08eff5a266c2038c79",
       "bytes": 4823,
       "notes": "Genre profile cool_jazz with two eight-bar sections."
     },
