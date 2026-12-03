@@ -162,3 +162,8 @@ MVP = US1 (verified merges). Then US2 note, then US3 directness and trail, then 
 ## Phase 16: Convergence
 
 - [X] T052 Replace "(awaiting re-review)" after M6(GPT)3 in the C17-R1 note with "(reviewed partial in review-round5-C17)", per review-round5-C17.json claim_wording stale_text pending markers (partial)
+
+## Phase 17: Convergence
+
+- [X] T053 Reword the C17-R1 argument_note M6(GPT)3 clause "it beat the unplanned MMT" -> "it scored above the unplanned MMT" (point estimates, CIs overlapping), with a wording_log entry, per review-round6-C17.json argument_notes C17-R1 and fixes_needed 6 (partial)
+- [X] T054 Append a Round 6 sentence to the C17-R1 note (counts 4 / 4 unchanged) and record the review-round6 findings for R1 in a `review_response` list with answer_type, per review-round6-C17.json fixes_needed 5 (partial)

@@ -130,3 +130,7 @@ MVP = US1 (verified merges, Hooked skipped). Then US2 note, then polish. Stop an
 ## Phase 13: Convergence
 
 - [X] T036 Add source_url to the C17-R2 contrary entries Museformer (arxiv:2210.10349), Holtzman (arxiv:1904.09751) and Li (doi:10.52202/075280-3187), and append a round-5 sentence to the R2 note (argument_note follows; counts 2 / 1 unchanged), per review-round5-C17.json provenance contrary_hygiene (partial)
+
+## Phase 14: Convergence
+
+- [X] T037 Append a Round 6 sentence to the C17-R2 note (argument_note follows, unchanged; counts 2 / 1), per review-round6-C17.json fixes_needed 5 and reasons C17-R2 (partial)
