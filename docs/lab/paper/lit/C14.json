@@ -1341,7 +1341,9 @@
      "limitations": "Statistical inference, not optimization.",
      "directness": "indirect",
      "counterevidence": "none found",
-     "cache_sha256": "0cf7a1690d92bffe9e9240823761c75226922162470999f2d6b2f675b390aa03",
+     "cache_sha256": "58689e026f25e0f6513aabecb6da45d16d3bbde3d071e284ffcfff2fbfb84d9d",
+     "cache_sha256_previous": "0cf7a1690d92bffe9e9240823761c75226922162470999f2d6b2f675b390aa03",
+     "cache_sha256_note": "Europe PMC re-rendered XML (JATS 1.4, 2024-10-31); content re-verified 2026-12-03 (review-round8-C14.json); cached as docs/pdf/doi_10.1136_bmj.b2393.xml (PMC2714692 fullTextXML, 55504 bytes)",
      "directness_music_rule": "indirect",
      "directness_music_rule_note": "round 4 (review-round4-C14.json): direct under the music rule only if music_domain and directness == \"direct\" under the C14 rule",
      "music_domain": false

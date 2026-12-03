@@ -6434,18 +6434,18 @@
    "directness_worker": "indirect",
    "counterevidence": "Valence ratings compressed at the extremes (Sec 3.2.1). Sec 3.2.1 multiple regression: perceived valence also depends on the arousal setting (F = 11, p < 0.01), the same interaction Wallis et al. report.",
    "access": "full_text",
-   "cache_sha256": "aa17d36857be2799232562692e0491850ed91676f56d6bc45c3cf8670efe944b",
+   "cache_sha256": "ecbe3947289a8d5256456e82d60b792b67f5976905076327cb2c4319a57cd557",
    "source_url": null,
    "revision": 2,
    "provenance_ok": true,
    "review": {
-    "reviewer": "independent-review-round4-C03",
-    "identity": "ok (Crossref: Frontiers in Psychology 14:1158172, 2023, Agres, Dash, Chua)",
-    "locator_checked": "yes (Sec 3.2.1 and Fig. 1 in the publisher PDF)",
-    "finding_accurate": "yes",
+    "reviewer": "independent-review-round10-C03",
+    "identity": "ok (Europe PMC fullTextXML PMC10281186 re-rendered, JATS 1.4: pmcid, pmid 37346414, doi 10.3389/fpsyg.2023.1158172, title, authors Agres, Dash, Chua match the record; CC BY 4.0 licence element unchanged)",
+    "locator_checked": "yes (Sec 1.3 'probabilistic, rule-based approach', developed with a classically trained composer; Sec 2 and 2.1 bespoke probabilistic chord progression matrix, transition matrices 'composed for each region'; Sec 3.1.1 26 participants; Sec 3.2.1 and Figure 1 linear regressions of average ratings on parameter settings; all present in the new XML)",
+    "finding_accurate": "yes (new XML Sec 3.2.1: R2 = 0.90 (F = 27, p < 0.05) for valence and R2 = 0.96 (F = 74, p < 0.01) for arousal, regressions of average ratings; 26 participants (3.1.1); SAM 9-point scale; extremes of valence less distinguishable; multiple regression: valence also depends on the arousal setting (F = 11, p < 0.01); all values identical to the record)",
     "verdict": "supports",
     "directness": "direct",
-    "notes": "Red-team fix verified. R2 = 0.90 (F = 27) and 0.96 (F = 74) are regressions of average ratings on settings; F = R2/(1-R2)*(n-2) gives n-2 = 3, i.e. five level means (consistent with settings 0-1 in steps of 0.25). The link's limitation is now correct. Add to counterevidence: the paper's own multiple regression shows perceived valence also depends on the arousal setting (F = 11, p < 0.01, Sec 3.2.1), the same interaction Wallis report."
+    "notes": "Same article, new rendering only; no content change found in the passages the link relies on. Verdict and directness copied from review-round4-C03.json (supports, direct), the latest earlier review of this link, so the effective verdict is the same whichever of the two files integrate.py reads last. cache_sha256 updated to ecbe3947..., previous aa17d368... kept as cache_sha256_previous."
    },
    "counted": true
   },
@@ -13238,18 +13238,18 @@
    "directness_worker": "indirect",
    "counterevidence": "none found",
    "access": "full_text",
-   "cache_sha256": "0cf7a1690d92bffe9e9240823761c75226922162470999f2d6b2f675b390aa03",
+   "cache_sha256": "58689e026f25e0f6513aabecb6da45d16d3bbde3d071e284ffcfff2fbfb84d9d",
    "source_url": null,
    "revision": null,
    "provenance_ok": true,
    "review": {
-    "reviewer": "independent-review-2",
-    "identity": "ok",
-    "locator_checked": "yes",
-    "finding_accurate": "yes",
+    "reviewer": "independent-review-round6-C13",
+    "identity": "ok (Europe PMC fullTextXML PMC2714692 re-rendered, JATS 1.4: pmcid, pmid 19564179, doi 10.1136/bmj.b2393, title and 8 authors match the record)",
+    "locator_checked": "yes (Box 1 'Types of missing data' with MCAR/MAR/MNAR definitions; 'Consequences of missing data' on complete-case analysis; 'Data that are missing not at random' and Box 2 on sensitivity analyses; all present in the new XML)",
+    "finding_accurate": "yes (new XML: 'When it is plausible that data are missing at random, but not completely at random, analyses based on complete cases may be biased'; 'it is not possible to distinguish between missing at random and missing not at random using observed data'; MNAR biases 'can be addressed only by sensitivity analyses'; wording identical to the finding)",
     "verdict": "supports",
     "directness": "indirect",
-    "notes": "Box 1 and the complete-case and MAR/MNAR text verified in the PMC HTML. In MidiGenesis an undefined metric (no melody) is a 'not applicable' value fully determined by observed content. Complete-case selection bias still transfers, but imputation does not."
+    "notes": "Same article, new rendering only; no content change found in the passages the link relies on. cache_sha256 updated to 58689e02..., previous 0cf7a169... kept as cache_sha256_previous."
    },
    "counted": true
   },
@@ -13994,18 +13994,18 @@
    "directness_worker": "indirect",
    "counterevidence": "none found",
    "access": "full_text",
-   "cache_sha256": "0cf7a1690d92bffe9e9240823761c75226922162470999f2d6b2f675b390aa03",
+   "cache_sha256": "58689e026f25e0f6513aabecb6da45d16d3bbde3d071e284ffcfff2fbfb84d9d",
    "source_url": null,
    "revision": null,
    "provenance_ok": true,
    "review": {
-    "reviewer": "independent-review-2",
-    "identity": "ok",
-    "locator_checked": "yes",
-    "finding_accurate": "yes",
+    "reviewer": "independent-review-round8-C14",
+    "identity": "ok (Europe PMC fullTextXML PMC2714692 re-rendered, JATS 1.4: pmcid, pmid 19564179, doi 10.1136/bmj.b2393, title and 8 authors match the record)",
+    "locator_checked": "yes (Box 1 'Types of missing data' with MCAR/MAR/MNAR definitions; 'Consequences of missing data' on complete-case analysis; 'Data that are missing not at random' and Box 2 on sensitivity analyses; all present in the new XML)",
+    "finding_accurate": "yes (new XML: complete-case analyses 'may be biased' when data are missing at random but not completely at random, and 'it is not possible to distinguish between missing at random and missing not at random using observed data'; the paper's stated exceptions (complete cases unbiased when missingness is only in a once-measured outcome with all predictors of missingness as covariates, or in predictors unrelated to the outcome) are also unchanged from the earlier rendering)",
     "verdict": "supports",
     "directness": "indirect",
-    "notes": "Same passage as C13-R4. Transfers as a selection-bias argument against silently dropping candidates with unknown values."
+    "notes": "Same article, new rendering only; no content change found in the passages the link relies on. cache_sha256 updated to 58689e02..., previous 0cf7a169... kept as cache_sha256_previous."
    },
    "counted": true
   },

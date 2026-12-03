@@ -122,3 +122,12 @@ Every post hoc analysis is labelled exploratory, reads the saved run outputs, an
     results are disclosed in the `search_note` of `lit/redteam-C09.json` and `lit/redteam-C11.json`. The queries will
     be re-run with the bearer key when OpenAlex is available, and the base rates (and the C11 identity results) will be
     replaced if they differ.
+20. **2026-12-03, Europe PMC re-rendered two cached full-text XML files (version change; content unchanged).** Europe
+    PMC now serves the full-text XML of PMC2714692 (Sterne et al. 2009, doi:10.1136/bmj.b2393, counted for C13-R4 and
+    C14-R4) and PMC10281186 (Agres et al. 2023, doi:10.3389/fpsyg.2023.1158172, counted for C03-R2) in the JATS
+    Journal Archiving DTD v1.4 (2024-10-31), so the recorded `cache_sha256` values (0cf7a169... and aa17d368...) no
+    longer matched any cached file. Both XML files were fetched again (sha256 58689e02... and ecbe3947...), cached in
+    `docs/pdf/` and re-read; identity (pmcid, doi, title, authors) and every locator and finding of the three links
+    are unchanged. The link records carry the new hash, with the old one kept as `cache_sha256_previous`; verdicts and
+    directness are unchanged (`lit/review-round6-C13.json`, `lit/review-round8-C14.json`,
+    `lit/review-round10-C03.json`).
