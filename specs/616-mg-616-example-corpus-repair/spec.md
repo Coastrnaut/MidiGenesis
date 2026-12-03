@@ -34,6 +34,10 @@ Answered autonomously with documented, reversible defaults (Round 5 agent rules;
 - Q: How are hash changes recorded for later re-pinning if a parallel feature (MG-615, MG-621) also changes compiled
   bytes? → A: The manifest pins this branch's output; the evidence table lists old hash (main 01480aaf), new hash and
   reason; on a merge conflict the lead re-pins by compiling at seed 1 and the reasons stay valid.
+- Q (lead, after MG-619 plan lint merged): must the repaired songs lint clean? → A: Yes for every non-theme rule: the
+  nine songs and ex11 get REGISTERs on every melodic engine track (one sustained harmony part per band) and report no
+  register, band, range or channel finding; the remaining `lint.theme.*` findings on the four themed songs are listed
+  with reasons and asserted by exact count, because themes stay as written (MG-620 owns harmony-following themes).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -137,6 +141,9 @@ pre-repair copy compiles to the old pop fingerprint.
   hash, new hash and reason; any other place that pins corpus output MUST be updated or shown unaffected.
 - **FR-009**: The evidence MUST give, per song, before and after: gate result, lead range, stepwise ratio and
   strong-beat chord-tone share of the lead where it can be measured, with the measuring method named.
+- **FR-011**: The repaired songs (and ex11) MUST report no MG-619 lint finding other than `lint.theme.*`; the
+  lint check MUST assert this with the exact remaining theme-finding count per plan, and accompaniment REGISTERs MUST
+  not raise whole-mix register collisions by more than 0.05 on any song (lab collide.py).
 - **FR-010**: Corpus provenance MUST stay original: no copied songs, no artist imitation; existing originality guards
   MUST keep passing.
 

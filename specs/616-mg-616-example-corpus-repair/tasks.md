@@ -35,11 +35,11 @@ contracts/corpus-gate-test.md, quickstart)
 - [x] T010 [P] [US2] tests/fixtures/mgl/corpus/songs/rock_iron_road.mgl: LEAD `REGISTER E4..E5`; SOLO override `beam_search_melody` -> `motif_interpolation`
 - [x] T011 [P] [US2] tests/fixtures/mgl/corpus/songs/house_night_signal.mgl: LEAD `REGISTER F4..F5`
 - [x] T012 [P] [US1] tests/fixtures/mgl/corpus/songs/lofi_rain_study.mgl: BASS `REGISTER D1..D3` -> `E1..E3`
-- [x] T013 [P] [US1] [US2] tests/fixtures/mgl/corpus/songs/jazz_late_set.mgl: BASS `Bb0..Bb2` -> `F1..F3`; SAX `beam_search_melody` -> `search_cadence_target` with `REGISTER Bb3..Bb4`; TRUMPET `REGISTER F4..F5`
+- [x] T013 [P] [US1] [US2] tests/fixtures/mgl/corpus/songs/jazz_late_set.mgl: BASS `Bb0..Bb2` -> `F1..F3`; SAX `beam_search_melody` -> `search_cadence_target` with `REGISTER Bb3..Bb4` (moved to D4..D5 in T030); TRUMPET `REGISTER F4..F5`
 - [x] T014 [P] [US2] tests/fixtures/mgl/corpus/songs/ambient_tidal_glass.mgl: GLINT `REGISTER A4..A5`
 - [x] T015 [P] [US2] tests/fixtures/mgl/corpus/songs/folk_hill_country.mgl: WHISTLE `REGISTER D5..D6`
 - [x] T016 [P] [US1] tests/fixtures/mgl/corpus/songs/cinematic_northern_gate.mgl: LOW `REGISTER C1..C3` -> `E1..C3`
-- [x] T017 [P] [US2] tests/fixtures/mgl/corpus/songs/latin_salt_harbor.mgl: FLUTE `contour_wave` -> `search_cadence_target` with `REGISTER G4..G5`
+- [x] T017 [P] [US2] tests/fixtures/mgl/corpus/songs/latin_salt_harbor.mgl: FLUTE `contour_wave` -> `search_cadence_target` with `REGISTER G4..G5` (moved to A4..A5 in T030)
 - [x] T017a [US1] tests/fixtures/mgl/corpus/exercises/ex11_walking_bass.mgl: BASS `REGISTER Bb0..Bb2` -> `F1..F3` (found by the new test: walking bass on MIDI 24 fails the gate)
 - [x] T018 [US1] Keep every plan canonical: run `midigenesis mgl format`/validate on each changed plan; zero warnings; durations 285-315 s unchanged (existing slots `everyPlanValidatesCleanly`, `songsLastFiveMinutesAndExercisesAreShort`)
 
@@ -77,3 +77,11 @@ T009..T017 touch one plan each and can be edited together; measure once with mea
 
 MVP = US1 (gate passes: T012, T013 bass, T016) - then US2 leads, then US3 pins. Optional real validation (listening)
 is outside this feature and not claimed.
+
+## Phase 7: Lead request after MG-619 (plan lint) merged
+
+- [x] T029 Merge main (MG-615, MG-619); resolve the test_mgl_corpus.cpp slot conflict keeping MG-615's `themeRecurrenceIsMeasured`
+- [x] T030 [US2] Give every melodic engine track of the nine songs and ex11 a REGISTER so `mgl validate --lint` reports no register/band finding (tests/fixtures/mgl/corpus/songs/*.mgl, exercises/ex11_walking_bass.mgl); tune with .autonomy/evidence/MG-616/collsweep.py so no song's collisions rise more than 0.05 (FR-011)
+- [x] T031 [US3] Re-pin the 10 changed plans in tests/fixtures/mgl/corpus/corpus.json (previous hash stays the main original) and regenerate .autonomy/evidence/MG-616/hash-changes.md, after.json, before-after.md, lint-before.txt, lint-after.txt
+- [x] T032 Replace the "MG-616 pending" corpus baseline in tests/core_standalone/mgl_lint_check.cpp with assertions: repaired plans have no error and only `lint.theme.*` findings, with exact per-plan counts (pop 3, cinematic 7, folk 4, lofi 5, others 0)
+- [ ] T033 Rebuild Release and core-release; rerun core.mgl_lint, test_mgl_corpus, mgl/cli corpus tests; log ctest-release-final.log and ctest-core-final.log
