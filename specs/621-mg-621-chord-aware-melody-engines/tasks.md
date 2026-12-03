@@ -144,3 +144,11 @@ plans byte-identical. Independent test: `core.authored_leads` (Release and Qt-fr
 - [X] T051 [US7] Update the MGL reference note on chord_snap if it describes who sets it (docs/mgl), commit scoped on feat/mg-621-snap-for-authored-leads (no attribution)
 
 Dependencies: T046 -> T047 -> T048, T049 -> T050 -> T051.
+
+## Phase 15: Convergence
+
+- [X] T052 Reword US7 acceptance scenario 4 in specs/621-mg-621-chord-aware-melody-engines/spec.md so the other tracks keep their onsets, durations and pitch classes (composeSong's clash resolution may move their notes by an octave where they meet the snapped lead), matching tests/core_standalone/authored_leads_check.cpp per US7/AC4 (contradicts)
+
+## Phase 16: Convergence
+
+- [ ] T053 Write the track-level `chord_snap = 1` in src/mgl/authored_leads.cpp when every engine of the lead takes the parameter, no track-level value exists and only some IN blocks set it explicitly (block values win over the track value, so they stay), so sections without an IN block are snapped too; update the track-level rule in specs/621-mg-621-chord-aware-melody-engines/data-model.md and cover the case in tests/core_standalone/authored_leads_check.cpp per FR-019 (partial)

@@ -89,7 +89,7 @@ MG_TEST_MAIN(authored_leads_check) {
     AL_CHECK(mgl::checkPlan(kPlan).ok());
     mgl::Document doc = *loaded.document;
     const auto adds = mgl::snapAuthoredLeads(doc);
-    AL_CHECK(adds.size() == 3);  // LEAD (track), SWITCH B1, MIXED A1
+    AL_CHECK(adds.size() == 4);  // LEAD (track), SWITCH B1, MIXED A1, PART (track)
     AL_CHECK(hasSnap(track(doc, "LEAD")->params, 1.0));
     AL_CHECK(hasSnap(track(doc, "KEEP0")->params, 0.0));                          // explicit 0 kept
     AL_CHECK(noSnap(track(doc, "SEARCH")->params));                               // engine without the parameter
@@ -99,6 +99,8 @@ MG_TEST_MAIN(authored_leads_check) {
     AL_CHECK(noSnap(track(doc, "MIXED")->params) && hasSnap(block(*track(doc, "MIXED"), "A1")->params, 1.0));
     AL_CHECK(noSnap(block(*track(doc, "MIXED"), "B1")->params));                  // contour engine in that block
     AL_CHECK(noSnap(track(doc, "INKEEP")->params) && hasSnap(block(*track(doc, "INKEEP"), "B1")->params, 0.0));
+    // explicit value in one IN block only: the track value covers the other sections, the block keeps its 0 (T053)
+    AL_CHECK(hasSnap(track(doc, "PART")->params, 1.0) && hasSnap(block(*track(doc, "PART"), "B1")->params, 0.0));
     bool sawTrackLevel = false;
     for (const auto& a : adds) sawTrackLevel = sawTrackLevel || (a.track == "LEAD" && a.section.empty() && a.engine == "motif_interval_contraction");
     AL_CHECK(sawTrackLevel);
@@ -181,7 +183,7 @@ MG_TEST_MAIN(authored_leads_check) {
     // a compose request without an AI plan carries no role parameters
     AL_CHECK(gen::ComposeRequest{}.roleParams.empty());
 
-    std::printf("authored_leads_check: plan rewrite (3 additions, explicit values kept, idempotent), hand-written identity, "
+    std::printf("authored_leads_check: plan rewrite (4 additions, explicit values kept, idempotent), hand-written identity, "
                 "generation plan, offline planner, one-step request passed; network requests: 0\n");
     std::printf("authored_leads_check: OK\n");
     return 0;
