@@ -574,7 +574,7 @@ Per claim: contrary entries (claim_contrary, reasons[].contrary, displaced_reaso
 - Red-team answers (41 items): a 0, b 18, c 23, d 0; no answer_type 0
 - Review-response answers (12 items): a 0, b 4, c 5, d 3; no answer_type 0
 - Claim-level CL- items (4): a 0, b 2, c 2, d 0; no answer_type 0
-- wording_log entries: 41
+- wording_log entries: 42
 
 | Level | Scope | Work | Stance | review_status | Reviewed by |
 |---|---|---|---|---|---|
@@ -588,7 +588,7 @@ Per claim: contrary entries (claim_contrary, reasons[].contrary, displaced_reaso
 | reason | C17-R2 | Museformer: Transformer with Fine- and Coarse-Grained Attention for Music Generation (arxiv:2210.10349) | - | reviewed: contrary, sentence confirmed, bearing narrowed to an anecdote (indepen | review-round4-C17.json, review-round6-C17.json |
 | reason | C17-R2 | The Curious Case of Neural Text Degeneration (arxiv:1904.09751) | - | reviewed: contrary, numbers confirmed, bearing narrowed to greedy or beam decodi | review-round4-C17.json, review-round6-C17.json |
 | reason | C17-R2 | Repetition In Repetition Out: Towards Understanding Neural Text Degeneration from the Data (doi:10.52202/075280-3187) | - | reviewed: contrary, quotes confirmed, music bearing marked as extrapolation (ind | review-round4-C17.json, review-round6-C17.json |
-| reason | C17-R2 | Developing and evaluating computational models of musical style (doi:10.1017/s0890060414000687) | - | reviewed: contrary (weak null), direct, access not open, never counted; Table 3  | review-round7-C17.json |
+| reason | C17-R2 | Developing and evaluating computational models of musical style (doi:10.1017/s0890060414000687) | - | reviewed: contrary (weak null), direct, never counted; Table 3 p. 38 (independen | review-round7-C17.json |
 | reason | C17-R3 | Embracing Ambiguity in the Analysis of Form in Pop/Rock Music, 1982-1991 (doi:10.30535/mto.23.3.4) | - | reviewed: contrary, accurate; bearing softened to a limit (independent-review-ro | review-round3-C17.json |
 | reason | C17-R3 | Evaluating Hierarchical Structure in Music Annotations (doi:10.3389/fpsyg.2017.01337) | - | reviewed: contrary, accurate; genre mix and SPAM difficulty sampling added (inde | review-round4-C17.json, review-round6-C17.json |
 | reason | C17-R4 | Music FaderNets: Controllable Music Generation Based On High-Level Features via Low-Level  (arxiv:2007.15474) | - | - | none |

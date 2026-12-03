@@ -5018,7 +5018,7 @@
      "work_key": "doi:10.1017/s0890060414000687",
      "title": "Developing and evaluating computational models of musical style",
      "stance": null,
-     "review_status": "reviewed: contrary (weak null), direct, access not open, never counted; Table 3 p. 38 (independent-review-round7-C17, 2026-12-03)",
+     "review_status": "reviewed: contrary (weak null), direct, never counted; Table 3 p. 38 (independent-review-round7-C17, 2026-12-03); access recorded by that review as 'not open' (no CC licence), harmonized 2026-12-03 to full_text (bronze, free to read) as in C02/C03",
      "reviewed_by": [
       "review-round7-C17.json"
      ]
@@ -5142,7 +5142,7 @@
     "items": 4
    },
    "unanswered": [],
-   "wording_log": 41,
+   "wording_log": 42,
    "unknown_shapes": []
   },
   {
