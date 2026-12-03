@@ -1,0 +1,34 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-4/build/windows-msvc-core
+    Start 433: core.mcp_usability_standalone
+1/1 Test #433: core.mcp_usability_standalone ....***Failed  Required regular expression not found. Regex=[mcp_usability_check: OK
+]  0.19 sec
+CHECK failed: tracks[i]["id"].asInt() > 0 (C:\GIT\MidiGenesis\.claude\worktrees\slot-4\tests\core_standalone\mcp_usability_check.cpp:200)
+FAILED: checkActivityMap
+CHECK failed: !isError(st) (C:\GIT\MidiGenesis\.claude\worktrees\slot-4\tests\core_standalone\mcp_usability_check.cpp:224)
+FAILED: checkStyles
+CHECK failed: f["track_name"].asString() == tracks[ti]["name"].asString() (C:\GIT\MidiGenesis\.claude\worktrees\slot-4\tests\core_standalone\mcp_usability_check.cpp:282)
+FAILED: checkDiagnoseTrack
+CHECK failed: sc(whole)["scope"]["whole_song"].asBool(false) (C:\GIT\MidiGenesis\.claude\worktrees\slot-4\tests\core_standalone\mcp_usability_check.cpp:304)
+FAILED: checkScope
+CHECK failed: v.contains("score") && v["score"].asDouble() == v["value"].asDouble() (C:\GIT\MidiGenesis\.claude\worktrees\slot-4\tests\core_standalone\mcp_usability_check.cpp:411)
+FAILED: checkScoreLabels
+CHECK failed: has(msg, "gene 0") && has(msg, "LEAD") && has(msg, "INTRO") (C:\GIT\MidiGenesis\.claude\worktrees\slot-4\tests\core_standalone\mcp_usability_check.cpp:462)
+FAILED: checkSearchGene
+CHECK failed: !isError(full) && !isError(compact) (C:\GIT\MidiGenesis\.claude\worktrees\slot-4\tests\core_standalone\mcp_usability_check.cpp:503)
+FAILED: checkCompact
+CHECK failed: c["roman_source"].asString() == "derived" || c["roman_source"].asString() == "score" (C:\GIT\MidiGenesis\.claude\worktrees\slot-4\tests\core_standalone\mcp_usability_check.cpp:544)
+FAILED: checkRoman
+CHECK failed: !isError(styles) (C:\GIT\MidiGenesis\.claude\worktrees\slot-4\tests\core_standalone\mcp_usability_check.cpp:583)
+FAILED: checkDegenerate
+CHECK failed: r (C:\GIT\MidiGenesis\.claude\worktrees\slot-4\tests\core_standalone\mcp_usability_check.cpp:713)
+FAILED: checkJourney
+mcp_usability_check: 10 group(s) failed
+
+
+0% tests passed, 1 tests failed out of 1
+
+Total Test time (real) =   0.70 sec
+
+The following tests FAILED:
+	433 - core.mcp_usability_standalone (Failed)
+Errors while running CTest

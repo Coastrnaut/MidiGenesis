@@ -485,6 +485,39 @@ Journey (CTest `core.mcp_authoring_standalone`): `song.read` -> `mgl.compile_can
 four MCP calls, no path argument. On the plain session server, a compiled or refined candidate leaves the session as content
 only through `export.midi`, under the export grant the person gives at launch.
 
+## Usability (MG-627)
+
+Additive output fields and opt-in inputs (research EP-19, MCP trial P4-P8, P10-P12); existing fields keep their names and
+meaning.
+
+- Section activity map: `score.summary` tracks carry `index` (0-based, as gate `track_index`), `id` (stable, as gate
+  `track_id`) and `active_sections` (sections with a note onset of the track); `score.sections` items carry `active_tracks`.
+- `metrics.styles` (catalog.read) lists every style `evaluate.metrics` accepts, with calibrated/advisory counts and the
+  degenerate calibrated bands; an unknown style refusal names the tool.
+- `evaluate.diagnose` slices carry `track_name`; `track` is the 0-based score.summary index (-1 for bar/phrase slices).
+- `evaluate.metrics` scope: `track` (name) and `section` or `from_bar`/`to_bar` (1-based score bars, as `score.notes`) measure
+  only those notes; the result's `scope` states it (`mcp.evaluate.unknown_track`, `mcp.evaluate.unknown_section`,
+  `mcp.evaluate.scope` refusals). `compact: true` keeps id, value, confidence, unknown and the fit only (less than half the size).
+- `evolve.search`: genome entries name their region; refused individuals carry `rejected_gene`; `mcp.evolve.no_candidate`
+  names `code xN [gene i TRACK region]`; `compact: true` returns no lineage (`individuals_omitted`).
+- Objective labels: `evolve.rank` values and `evolve.search` objectives carry `score` (0..1 satisfaction; `value` is the same
+  number, kept) and `metric_value`; `evaluate.compare` objectives carry `a_score`/`b_score` (= `a`/`b`) and `a_value`/`b_value`.
+- `score.harmony` derives a roman numeral the score does not store from the key in force (degree and quality, b/# for
+  chromatic roots, no inversions) and says so in `roman_source` (`score`, `derived`, `none`).
+- Degenerate calibrated bands: when a style's calibration values have no spread (10th = 90th percentile) the band collapses to
+  width <= 0.04 (for example `harmony.cadence_strength` and `melody.leap_recovery` 0..0.02 for `pop_rock`). Such a band is
+  reported with `band_degenerate: true` and the fit is read from the advisory range (`fit_source: advisory`). Review result
+  on the synthetic calibration set: 35 of 94 `pop_rock`, 43 of 95 `common_practice` and 25 of 95 `electronic` bands are
+  degenerate (the ids are listed by `metrics.styles`). The calibration data is unchanged; a richer calibration set is a
+  follow-up for its owner.
+
+Journey (CTest `core.mcp_usability_standalone`, a SCRIPTED primed agent: a fixed call sequence, not a model):
+`workspace.open_session`, `workspace.list_projects`, `workspace.open_project` (corpus `rock_iron_road`), `score.summary`
+(LEAD plays in SOLO and CHORUS_C), `evaluate.metrics` (LEAD scope, `pop_rock`, compact: `melody.stepwise_ratio` 0.406 below
+the band 0.458..0.783), `evolve.search` (LEAD in those sections, target objective on the band, require_gate, compact),
+`evaluate.metrics` on the candidate (0.491, within) and `evaluate.gate` on the candidate (passed): 8 calls, none failed.
+Symbolic metric movement only; no listening and no quality judgement.
+
 ## Registering the server (MG-198)
 
 See [host-configuration.md](host-configuration.md): install a copy outside the build tree, then

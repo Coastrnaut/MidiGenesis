@@ -92,7 +92,11 @@ Json objectiveValuesJson(const std::vector<analysis::Objective>& obs, const std:
     for (const auto& ob : obs) {
         Json e = Json::object();
         e["metric"] = Json(ob.metricId);
-        if (auto v = analysis::objectiveValue(ob, findValue(m, ob.metricId)); v && std::isfinite(*v)) e["value"] = Json(*v);
+        if (auto v = analysis::objectiveValue(ob, findValue(m, ob.metricId)); v && std::isfinite(*v)) {
+            e["value"] = Json(*v);  // kept for compatibility: the 0..1 satisfaction score
+            e["score"] = Json(*v);  // MG-627: the same score under its own name
+        }
+        if (const auto* x = findValue(m, ob.metricId); x && !x->unknown && std::isfinite(x->value)) e["metric_value"] = Json(x->value);  // MG-627
         a.push_back(std::move(e));
     }
     return Json(std::move(a));
@@ -224,6 +228,7 @@ using Genome = std::vector<Allele>;
 
 struct Individual {
     std::string id;
+    int rejectedGene = -1;  // MG-627: gene index the refusal is attributed to, -1 when not attributable
     std::vector<std::string> parents;
     std::string operation;
     int generation = 0;
@@ -302,7 +307,12 @@ ToolOutcome search(const Json& a, ToolContext& ctx) {
     const Composition* lockRef = lockReferenceOf(a, t.value(), ctx);
     // MG-622: the regenerated region of each gene (melodic tracks are guarded; others are skipped by the core check).
     std::vector<evo::GuardRegion> regions;
-    for (const auto& g : genes) {
+    std::map<std::string, int> regionGene;  // MG-627: guard region label -> gene index
+    auto regionText = [&](const Gene& g) {
+        return g.section ? "section " + *g.section : "bars " + std::to_string(g.from) + "-" + std::to_string(g.to);
+    };
+    for (std::size_t gi = 0; gi < genes.size(); ++gi) {
+        const Gene& g = genes[gi];
         std::size_t ti = base.score.tracks.size();
         for (std::size_t k = 0; k < base.score.tracks.size(); ++k)
             if (base.score.tracks[k].name == g.track) { ti = k; break; }
@@ -320,11 +330,13 @@ ToolOutcome search(const Json& a, ToolContext& ctx) {
             std::tie(r.from, r.to) = barTicks(base.score, g.from, g.to);
             r.label = g.track + " bars " + std::to_string(g.from) + "-" + std::to_string(g.to);
         }
+        regionGene[r.label] = static_cast<int>(gi);
         if (r.to > r.from) regions.push_back(std::move(r));
     }
 
     std::vector<Individual> all;
     std::map<std::string, std::int64_t> rejectedCodes;
+    std::map<std::pair<std::string, int>, std::int64_t> rejectedByGene;  // MG-627: (code, gene) -> count
     std::string stop;
     auto evaluate = [&](Individual ind) {
         ind.id = "i" + std::to_string(all.size());
@@ -337,7 +349,14 @@ ToolOutcome search(const Json& a, ToolContext& ctx) {
             std::string reject;
             if (gs.on) {
                 const auto rep = evo::checkRegionGuards(copy.score, base.score, regions);
-                if (!rep.passed) reject = rep.rejectCodes().front();
+                if (!rep.passed) {
+                    reject = rep.rejectCodes().front();
+                    for (const auto& f : rep.findings)
+                        if (f.level == evo::GuardLevel::Reject && f.code == reject) {
+                            if (auto it = regionGene.find(f.scope); it != regionGene.end()) ind.rejectedGene = it->second;
+                            break;
+                        }
+                }
                 ind.alarms = rep.alarmCodes();
             }
             const auto gate = gateOf(copy.score, lockRef);
@@ -352,12 +371,25 @@ ToolOutcome search(const Json& a, ToolContext& ctx) {
                 ind.alarms.clear();
                 ind.rejected = reject;
                 ++rejectedCodes[reject];
+                ++rejectedByGene[{reject, ind.rejectedGene}];
             }
         } else {
             ind.rejected = "mgl.tx.rejected";
             for (const auto& d : receipt.diagnostics)
-                if (d.severity == mgl::Severity::Error) { ind.rejected = d.code; break; }
+                if (d.severity == mgl::Severity::Error) {
+                    ind.rejected = d.code;
+                    // MG-627: errors carry "/ops/<i>"; each gene contributes two operations (adjust, regenerate)
+                    if (d.path.rfind("/ops/", 0) == 0) {
+                        const std::string digits = d.path.substr(5, d.path.find('/', 5) == std::string::npos ? std::string::npos : d.path.find('/', 5) - 5);
+                        if (!digits.empty() && digits.size() < 6 && std::all_of(digits.begin(), digits.end(), [](char ch) { return ch >= '0' && ch <= '9'; })) {
+                            const int gi = std::stoi(digits) / 2;
+                            if (gi < static_cast<int>(genes.size())) ind.rejectedGene = gi;
+                        }
+                    }
+                    break;
+                }
             ++rejectedCodes[ind.rejected];
+            ++rejectedByGene[{ind.rejected, ind.rejectedGene}];
         }
         all.push_back(std::move(ind));
         return all.size() - 1;
@@ -438,7 +470,13 @@ ToolOutcome search(const Json& a, ToolContext& ctx) {
     if (stop.empty()) stop = "generations";
     if (pop.empty()) {
         std::string why;
-        for (const auto& [code, n] : rejectedCodes) why += (why.empty() ? "" : ", ") + code + " x" + std::to_string(n);
+        for (const auto& [key, n] : rejectedByGene) {
+            why += (why.empty() ? "" : ", ") + key.first + " x" + std::to_string(n);
+            if (key.second >= 0) {  // MG-627: name the failing gene, its track and region
+                const Gene& g = genes[static_cast<std::size_t>(key.second)];
+                why += " [gene " + std::to_string(key.second) + " " + g.track + " " + regionText(g) + "]";
+            }
+        }
         return fail("mcp.evolve.no_candidate", "no evaluation was accepted (" + why + "); nothing was stored");
     }
     auto finalRank = rankOrder(pop);
@@ -463,8 +501,10 @@ ToolOutcome search(const Json& a, ToolContext& ctx) {
         stored.emplace_back(idx, c.value());
     }
 
+    const bool compact = a["compact"].asBool(false);  // MG-627: compact output omits the per-individual lineage
     JsonArray inds;
     for (const auto& ind : all) {
+        if (compact) break;
         Json e = Json::object();
         e["id"] = Json(ind.id);
         JsonArray ps;
@@ -478,11 +518,19 @@ ToolOutcome search(const Json& a, ToolContext& ctx) {
             x["track"] = Json(genes[i].track);
             x["strategy"] = Json(genes[i].strategies[ind.genome[i].strategy]);
             x["seed"] = Json(static_cast<std::int64_t>(ind.genome[i].seed));
+            if (genes[i].section) x["section"] = Json(*genes[i].section);  // MG-627: the gene's region
+            else {
+                x["from_bar"] = Json(genes[i].from);
+                x["to_bar"] = Json(genes[i].to);
+            }
             gj.push_back(std::move(x));
         }
         e["genome"] = Json(std::move(gj));
         if (ind.accepted) e["objectives"] = objectiveValuesJson(obs.value(), ind.metrics);
-        else e["rejected"] = Json(ind.rejected);
+        else {
+            e["rejected"] = Json(ind.rejected);
+            if (ind.rejectedGene >= 0) e["rejected_gene"] = Json(ind.rejectedGene);  // MG-627
+        }
         if (!ind.alarms.empty()) e["guard_alarms"] = Json(stringList(ind.alarms));
         inds.push_back(std::move(e));
     }
@@ -551,6 +599,8 @@ ToolOutcome search(const Json& a, ToolContext& ctx) {
     Json r = Json::object();
     r["revision"] = Json(t.value().revision);
     r["individuals"] = Json(std::move(inds));
+    r["compact"] = Json(compact);
+    r["individuals_omitted"] = Json(compact ? static_cast<std::int64_t>(all.size()) : std::int64_t{0});
     r["population_final"] = Json(std::move(fin));
     r["stored"] = Json(std::move(st));
     r["report"] = std::move(rep);
@@ -970,13 +1020,16 @@ void registerEvolutionTools(ToolRegistry& r) {
             "metrics) by Pareto fronts, crowding distance and a weighted preference inside a front, with an explicit unknown policy and "
             "a diversity archive. Melody guards are on by default: versions whose melody has interval entropy below 0.5 (and, with "
             "require_gate, versions failing the hard gate) are listed after every eligible version, and guard target bands are added to "
-            "the objectives (guards false turns this off). A ranking on those objectives only, not a judgement of musical quality. Read only.",
+            "the objectives (guards false turns this off). values give per objective score (0..1 satisfaction; value is the same score, "
+            "kept for compatibility) and metric_value (the metric's value). A ranking on those objectives only, not a judgement of "
+            "musical quality. Read only.",
             std::move(rin),
             parseS(std::string(R"({"type":"object","required":["ranked","fronts","archive","policy","guards","note"],"properties":{"guards":)") + kGuardsOut + R"(,
               "ranked":{"type":"array","items":{"type":"object","required":["id","rank","front","boundary","dominated_by","values","unknown_objectives","eligible","guard_findings","gate_passed"],"properties":{
                 "eligible":{"type":"boolean"},"guard_findings":{"type":"array","items":{"type":"string"}},"gate_passed":{"type":"boolean"},
                 "id":{"type":"string"},"rank":{"type":"integer"},"front":{"type":"integer"},"crowding":{"type":"number"},"boundary":{"type":"boolean"},
-                "preference":{"type":"number"},"dominated_by":{"type":"integer"},"values":{"type":"array","items":{"type":"object"}},
+                "preference":{"type":"number"},"dominated_by":{"type":"integer"},"values":{"type":"array","items":{"type":"object","required":["metric"],"properties":{
+                  "metric":{"type":"string"},"value":{"type":"number"},"score":{"type":"number","minimum":0,"maximum":1},"metric_value":{"type":"number"}}}},
                 "unknown_objectives":{"type":"array","items":{"type":"string"}}}}},
               "fronts":{"type":"array","items":{"type":"array","items":{"type":"string"}}},"archive":{"type":"array","items":{"type":"string"}},
               "policy":{"type":"string"},"note":{"type":"string"}}})"),
@@ -1089,25 +1142,27 @@ void registerEvolutionTools(ToolRegistry& r) {
     sin["properties"]["keep"] = intSchema(1, 4, "best distinct individuals stored as candidates (default 1)");
     sin["properties"]["seed"] = music::seedSchema();
     addGuardSwitches(sin);
+    sin["properties"]["compact"] = parse(R"J({"type":"boolean","description":"omit the per-individual lineage (individuals is empty, individuals_omitted counts them; default false)"})J");
     for (const char* k : {"base_revision", "genes", "objectives", "seed"}) sin["required"].push(Json(k));
     addTool(r, "evolve.search", "Run a bounded evolutionary search",
             "Searches region regenerations of an opened project (or candidate): each gene names a part, a section or bar range and 1..8 "
-            "allowed strategies; a genome picks a strategy and a seed per gene and is evaluated by applying its MGL transaction to a copy "
-            "(locks and base revision enforced), ranked on stated objectives, varied by recombination and mutation, within hard caps "
-            "(population <= 16, generations <= 8, evaluations <= 64). Returns the full lineage and stores the best keep <= 4 distinct "
-            "genomes as candidates through the same transactions (each returned for exact replay). Melody guards are on by default: an "
-            "individual whose regenerated melody region has interval entropy below 0.5 or spans more than 36 semitones is rejected, soft "
-            "alarms are reported, and guard target bands join the ranking (guards false turns this off); require_gate rejects individuals "
-            "that fail the hard gate, and each stored entry reports gate_passed. Deterministic from the seed; nothing is written to disk "
-            "and the project is unchanged.",
+            "strategies; a genome picks a strategy and seed per gene, is applied as an MGL transaction to a copy (locks and base revision "
+            "enforced), ranked on stated objectives and varied within hard caps (population <= 16, generations <= 8, evaluations <= 64). "
+            "Returns the lineage (compact omits it) and stores the best keep <= 4 distinct genomes as candidates, each with its "
+            "transaction. Melody guards are on by default (reject regenerated regions with interval entropy below 0.5 or wider than 36 "
+            "semitones; guards false turns them off); require_gate rejects gate failures. Genome entries name their region; a refusal "
+            "names its gene (rejected_gene; with no accepted evaluation the error names gene, track and region). Objective score is the "
+            "0..1 satisfaction (value: same, kept), metric_value the metric. Deterministic; nothing is written to disk.",
             std::move(sin),
-            parseS(std::string(R"({"type":"object","required":["revision","individuals","population_final","stored","report","diversity","replay","guards","note"],"properties":{"guards":)") + kGuardsOut + R"(,
-              "revision":{"type":"string"},"note":{"type":"string"},
+            parseS(std::string(R"({"type":"object","required":["revision","individuals","individuals_omitted","compact","population_final","stored","report","diversity","replay","guards","note"],"properties":{"guards":)") + kGuardsOut + R"(,
+              "revision":{"type":"string"},"note":{"type":"string"},"compact":{"type":"boolean"},"individuals_omitted":{"type":"integer","minimum":0},
               "individuals":{"type":"array","items":{"type":"object","required":["id","parents","operation","generation","genome"],"properties":{
                 "id":{"type":"string"},"parents":{"type":"array","items":{"type":"string"}},"operation":{"type":"string","enum":["initial","mutation","recombination"]},
                 "generation":{"type":"integer"},"genome":{"type":"array","items":{"type":"object","required":["track","strategy","seed"],"properties":{
-                  "track":{"type":"string"},"strategy":{"type":"string"},"seed":{"type":"integer"}}}},
-                "objectives":{"type":"array","items":{"type":"object"}},"rejected":{"type":"string"},"guard_alarms":{"type":"array","items":{"type":"string"}}}}},
+                  "track":{"type":"string"},"strategy":{"type":"string"},"seed":{"type":"integer"},"section":{"type":"string"},"from_bar":{"type":"integer"},"to_bar":{"type":"integer"}}}},
+                "objectives":{"type":"array","items":{"type":"object","required":["metric"],"properties":{
+                  "metric":{"type":"string"},"value":{"type":"number"},"score":{"type":"number","minimum":0,"maximum":1},"metric_value":{"type":"number"}}}},
+                "rejected":{"type":"string"},"rejected_gene":{"type":"integer","minimum":0},"guard_alarms":{"type":"array","items":{"type":"string"}}}}},
               "population_final":{"type":"array","items":{"type":"object","required":["id","rank","front"],"properties":{"id":{"type":"string"},"rank":{"type":"integer"},"front":{"type":"integer"}}}},
               "stored":{"type":"array","items":{"type":"object","required":["individual","candidate_id","revision","transaction","gate_passed"],"properties":{
                 "gate_passed":{"type":"boolean"},"individual":{"type":"string"},"candidate_id":{"type":"string","pattern":"^c_[0-9a-f]{32}$"},"revision":{"type":"string"},"transaction":{"type":"string"}}}},

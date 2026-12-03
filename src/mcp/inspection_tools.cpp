@@ -5,17 +5,70 @@
 #include <algorithm>
 #include <cctype>
 #include <limits>
+#include <set>
 #include <string>
 #include <vector>
 
 #include "midigenesis/analysis/metric_registry.h"
 #include "midigenesis/generators/math.h"
+#include "midigenesis/mcp/harmony_view.h"
 #include "midigenesis/mcp/music_tools.h"
 #include "midigenesis/mcp/tool_registry.h"
 #include "midigenesis/theory/theory.h"
 #include "tool_support.h"
 
 namespace mg::mcp {
+
+// MG-627: roman numerals for score.harmony (see harmony_view.h).
+RomanView romanNumeralOf(const Composition& c, const ChordEvent& chord) {
+    if (!chord.roman.empty()) return {chord.roman, "score"};
+    const int bar = c.timeMap.tickToBar(chord.start).bar;
+    KeySignature key = c.key;
+    for (const auto& kc : c.keyChanges)
+        if (kc.bar <= bar) key = kc.key;
+    auto scale = theory::findScale(key.scale);
+    if (!scale.ok() || !scale.value().heptatonic()) return {"", "none"};
+    const int root = ((chord.root % 12) + 12) % 12;
+    // quality suffix: from the symbol (slash bass dropped), else by matching the pitch classes
+    std::string quality;
+    bool known = false;
+    if (!chord.symbol.empty()) {
+        const auto slash = chord.symbol.find('/');
+        auto parsed = theory::parseChordSymbol(slash == std::string::npos ? chord.symbol : chord.symbol.substr(0, slash));
+        if (parsed.ok() && parsed.value().root == root) {
+            quality = parsed.value().quality.symbol;
+            known = true;
+        }
+    }
+    if (!known) {
+        std::set<int> rel;
+        for (int p : chord.pitchClasses) rel.insert(((p - root) % 12 + 12) % 12);
+        for (const auto& q : theory::chordQualities()) {
+            if (std::any_of(q.intervals.begin(), q.intervals.end(), [](int iv) { return iv >= 12; })) continue;
+            if (std::set<int>(q.intervals.begin(), q.intervals.end()) == rel) {
+                quality = q.symbol;
+                known = true;
+                break;
+            }
+        }
+    }
+    if (!known) return {"", "none"};
+    static const char* upper[] = {"I", "II", "III", "IV", "V", "VI", "VII"};
+    static const char* lowerCase[] = {"i", "ii", "iii", "iv", "v", "vi", "vii"};
+    std::string accidental;
+    int degree = theory::degreeOf(root, key.tonic, scale.value());
+    if (degree < 0) {
+        const int up = theory::degreeOf(root + 1, key.tonic, scale.value()), down = theory::degreeOf(root + 11, key.tonic, scale.value());
+        if (up >= 0) { degree = up; accidental = "b"; }
+        else if (down >= 0) { degree = down; accidental = "#"; }
+    }
+    if (degree < 0 || degree > 6) return {"", "none"};
+    const bool minor = (quality.rfind("m", 0) == 0 && quality.rfind("maj", 0) != 0) || quality.rfind("dim", 0) == 0;
+    std::string rest = quality;
+    if (rest.rfind("m", 0) == 0 && rest.rfind("maj", 0) != 0) rest = rest.substr(1);
+    if (rest.rfind("dim", 0) == 0) rest = "o" + rest.substr(3);
+    return {accidental + (minor ? lowerCase[degree] : upper[degree]) + rest, "derived"};
+}
 
 namespace {
 
@@ -78,6 +131,12 @@ Json intArray(const std::vector<int>& v) {
     return Json(std::move(a));
 }
 
+// MG-627: a track is active in a section when one of its notes starts inside the section's tick window.
+bool activeIn(const Track& t, const Composition& c, const Section& s) {
+    const Tick a = c.timeMap.barToTick(s.startBar), b = c.timeMap.barToTick(s.startBar + s.bars);
+    return std::any_of(t.notes.begin(), t.notes.end(), [&](const Note& n) { return n.start >= a && n.start < b; });
+}
+
 // ---------------- score.summary ----------------
 
 ToolOutcome summary(const Json& a, ToolContext& ctx) {
@@ -104,7 +163,8 @@ ToolOutcome summary(const Json& a, ToolContext& ctx) {
     r["seed"] = Json(c.seed);
     std::int64_t notes = 0;
     JsonArray tracks;
-    for (const auto& tr : c.tracks) {
+    for (std::size_t ti = 0; ti < c.tracks.size(); ++ti) {
+        const Track& tr = c.tracks[ti];
         notes += static_cast<std::int64_t>(tr.notes.size());
         int lo = 128, hi = -1;
         for (const auto& n : tr.notes) {
@@ -122,6 +182,12 @@ ToolOutcome summary(const Json& a, ToolContext& ctx) {
         e["high"] = Json(hi);
         e["locked"] = Json(tr.locked);
         e["muted"] = Json(tr.muted);
+        e["index"] = Json(static_cast<std::int64_t>(ti));       // MG-627: 0-based, as gate track_index
+        e["id"] = Json(static_cast<std::int64_t>(tr.id));       // MG-627: stable id, as gate track_id
+        JsonArray active;
+        for (const auto& s : c.sections)
+            if (activeIn(tr, c, s)) active.emplace_back(clip(s.label));
+        e["active_sections"] = Json(std::move(active));
         tracks.push_back(std::move(e));
     }
     Json counts = Json::object();
@@ -156,6 +222,10 @@ ToolOutcome sections(const Json& a, ToolContext& ctx) {
         e["energy"] = Json(s.energy);
         e["tension"] = Json(s.tension);
         e["locked"] = Json(s.locked);
+        JsonArray active;  // MG-627
+        for (const auto& tr : c.tracks)
+            if (activeIn(tr, c, s)) active.emplace_back(tr.name);
+        e["active_tracks"] = Json(std::move(active));
         items.push_back(std::move(e));
     }
     return ok(pageResult(p, c.sections.size(), std::move(items)));
@@ -226,7 +296,9 @@ ToolOutcome harmony(const Json& a, ToolContext& ctx) {
         e["duration"] = Json(static_cast<std::int64_t>(ch.duration));
         e["bar"] = Json(c.timeMap.tickToBar(ch.start).bar + 1);
         e["symbol"] = Json(clip(ch.symbol, 64));
-        e["roman"] = Json(clip(ch.roman, 64));
+        const RomanView rv = romanNumeralOf(c, ch);  // MG-627: derived from the key in force when not stored
+        e["roman"] = Json(clip(rv.roman, 64));
+        e["roman_source"] = Json(rv.source);
         e["root"] = Json(ch.root);
         e["pitch_classes"] = intArray(ch.pitchClasses);
         e["bass"] = Json(ch.bass);
@@ -359,7 +431,8 @@ void registerInspectionTools(ToolRegistry& r) {
     const Json offset = offsetSchema();
     addTool(r, "score.summary", "Summarize a score",
             "Summarizes an opened project (or one of its candidates): revision, title, key, tempo, meter, PPQ, bars, counts and "
-            "per track name, role, channel, program, engine, note count, pitch range and lock/mute flags. Read only.",
+            "per track name, role, channel, program, engine, note count, pitch range, lock/mute flags, 0-based index (as gate "
+            "track_index), stable id (as gate track_id) and active_sections (sections in which the track has a note onset). Read only.",
             targetSchema({}),
             parse(R"({"type":"object","required":["revision","candidate","title","key","bpm","meter","ppq","bars","end_tick","seed","counts","tracks"],
               "properties":{"revision":{"type":"string"},"candidate":{"type":"boolean"},"title":{"type":"string"},
@@ -367,16 +440,18 @@ void registerInspectionTools(ToolRegistry& r) {
               "bpm":{"type":"number"},"meter":{"type":"object","required":["numerator","denominator"],"properties":{"numerator":{"type":"integer"},"denominator":{"type":"integer"}}},
               "ppq":{"type":"integer"},"bars":{"type":"integer","minimum":0},"end_tick":{"type":"integer","minimum":0},"seed":{"type":"integer"},
               "counts":{"type":"object","required":["tracks","sections","chords","motifs","notes","key_changes"],"properties":{"tracks":{"type":"integer"},"sections":{"type":"integer"},"chords":{"type":"integer"},"motifs":{"type":"integer"},"notes":{"type":"integer"},"key_changes":{"type":"integer"}}},
-              "tracks":{"type":"array","items":{"type":"object","required":["name","role","channel","program","engine","notes","low","high","locked","muted"],"properties":{
+              "tracks":{"type":"array","items":{"type":"object","required":["name","role","channel","program","engine","notes","low","high","locked","muted","index","id","active_sections"],"properties":{
+                "index":{"type":"integer","minimum":0},"id":{"type":"integer","minimum":0},"active_sections":{"type":"array","items":{"type":"string"}},
                 "name":{"type":"string"},"role":{"type":"string"},"channel":{"type":"integer","minimum":1,"maximum":16},"program":{"type":"integer","minimum":0,"maximum":127},
                 "engine":{"type":"string"},"notes":{"type":"integer","minimum":0},"low":{"type":"integer","minimum":-1,"maximum":127},"high":{"type":"integer","minimum":-1,"maximum":127},
                 "locked":{"type":"boolean"},"muted":{"type":"boolean"}}}}}})"),
             scoreCaps(), SideEffect::ReadOnly, summary);
     addTool(r, "score.sections", "List score sections",
             "Lists the sections of an opened project or candidate in score order (label, type, 1-based start bar, bars, energy, "
-            "tension, lock flag), paged. Read only.",
+            "tension, lock flag, active_tracks: tracks with a note onset in the section), paged. Read only.",
             targetSchema({{"offset", offset}, {"limit", limitSchema(kListMax, kListDefault)}}),
-            pageOut(R"({"type":"object","required":["index","label","type","start_bar","bars","energy","tension","locked"],"properties":{
+            pageOut(R"({"type":"object","required":["index","label","type","start_bar","bars","energy","tension","locked","active_tracks"],"properties":{
+              "active_tracks":{"type":"array","items":{"type":"string"}},
               "index":{"type":"integer","minimum":0},"label":{"type":"string"},"type":{"type":"string"},"start_bar":{"type":"integer","minimum":1},
               "bars":{"type":"integer","minimum":0},"energy":{"type":"number"},"tension":{"type":"number"},"locked":{"type":"boolean"}}})"),
             scoreCaps(), SideEffect::ReadOnly, sections);
@@ -395,10 +470,13 @@ void registerInspectionTools(ToolRegistry& r) {
             scoreCaps(), SideEffect::ReadOnly, notes);
     addTool(r, "score.harmony", "List the chord timeline",
             "Lists the chords of an opened project or candidate in time order (ticks, 1-based bar, symbol, roman numeral, root, "
-            "pitch classes, bass, lock flag), optionally within a 1-based inclusive bar range; paged. Read only.",
+            "pitch classes, bass, lock flag), optionally within a 1-based inclusive bar range; paged. A roman numeral the score does not "
+            "store is derived from the key in force at the chord (degree and quality, b/# for chromatic roots, no inversions); "
+            "roman_source says score, derived or none. Read only.",
             targetSchema({{"from_bar", barSchema("first bar")}, {"to_bar", barSchema("last bar")}, {"offset", offset},
                           {"limit", limitSchema(kListMax, kListDefault)}}),
-            pageOut(R"({"type":"object","required":["index","start","duration","bar","symbol","roman","root","pitch_classes","bass","locked"],"properties":{
+            pageOut(R"({"type":"object","required":["index","start","duration","bar","symbol","roman","roman_source","root","pitch_classes","bass","locked"],"properties":{
+              "roman_source":{"type":"string","enum":["score","derived","none"]},
               "index":{"type":"integer","minimum":0},"start":{"type":"integer","minimum":0},"duration":{"type":"integer","minimum":0},"bar":{"type":"integer","minimum":1},
               "symbol":{"type":"string"},"roman":{"type":"string"},"root":{"type":"integer","minimum":0,"maximum":11},
               "pitch_classes":{"type":"array","items":{"type":"integer","minimum":0,"maximum":11}},"bass":{"type":"integer","minimum":-1,"maximum":11},"locked":{"type":"boolean"}}})"),
