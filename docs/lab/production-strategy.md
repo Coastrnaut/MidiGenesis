@@ -123,3 +123,41 @@ Key flow is only a soft tie-break (L11). Each track gets a spec (S0) derived fro
 - **LLM critique that never becomes notes:** only MGL diffs are accepted.
 - **Position bias:** both-order judging; A/B order randomized.
 - **Spend:** the budget is reserved before every call; Qwen does the volume; a pilot comes before the album.
+
+## 7. Corrections from pilot P0 (applied 2026-12-02, see [ep-pilot/REPORT.md](ep-pilot/REPORT.md))
+
+P0 produced the 4-track EP "Lantern Hours" offline. All guards and album checks pass after at most 3 revision
+rounds; nobody has listened yet. It changes the method as follows.
+
+1. **Stages:**
+   - **S1 and S2 become one stage, "plan with hook".** The motifs' chord contexts fix the loops, so the harmony and
+     the hook are written together. Qwen's alternative hooks come afterwards, against the fixed loop.
+   - **New S1.5: an offline lint before any compile.** It checks:
+     - role gate ranges: BASS from E1, ARPEGGIO up to C7, LEAD and PAD 36..96, set by role and not by PROGRAM;
+     - engine register minimums: `gv_*` need 24 semitones, accompaniment engines more than an octave, `bi_*` 15;
+     - one sustained harmony part per register band per section;
+     - theme length equals the loop, bar sums, and no bar-line crossings;
+     - THEME strong beats against the plan's chords.
+
+     Half of P0's failures were of these deterministic kinds.
+2. **Guards and variants:**
+   - **Melody guards are measured over all lead tracks merged.** `analyze` reads only the first LEAD track (EP-20).
+   - The stepwise ceiling of 0.75 is a soft alarm.
+   - **S3 variants are spent on hook and engine options, not seeds.** Once hooks are written, the guards give the
+     same values on every seed.
+3. **Album bible additions:**
+   - each motif's harmonic context;
+   - a per-key transform table (TRANSPOSE amounts, in-key INVERT axes, re-harmonizing after AUGMENT);
+   - one meter per album;
+   - role ranges and engine minimums in the register layout.
+4. **Energy and arc:**
+   - **Energy is defined** as bar-weighted plan ENERGY plus notes per second and mean velocity, with a margin.
+   - The tempo peak goes in slot 3 for 4 tracks and slots 4-7 for 10 tracks.
+   - The opener states the album motifs untransformed.
+5. **Cross-track motif metric:** the first version is P0's interval-sequence search (transposition- and
+   rhythm-invariant), for EP-9.
+6. **Budget update:**
+   - About 1 LLM-driven revision round per track once the lint exists.
+   - EP in P1: Claude 14-19 calls, about **0.5-1.0 USD**; Qwen 24-36 calls.
+   - The prompt-kit test protocol proposes caps of 1.50 USD for P1 and 1.00 USD for P2. Both need the owner's
+     approval.
