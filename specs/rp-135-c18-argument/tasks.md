@@ -30,7 +30,7 @@ Independent test: quickstart.md step 4.
 
 ## Phase 5: Polish
 - [X] T012 Build the trace table (sentence → matrix row | counterarguments.md entry | X result | claim text) in specs/rp-135-c18-argument/trace.md; remove or reword any untraced sentence in argument-nodes/C18.md
-- [ ] T013 Run quickstart.md steps 1-6 (six fields, <= ~250 words with heading and Check line excluded, traces, no perceived-coherence claim, edges, write scope) and fix failures in argument-nodes/C18.md only
+- [X] T013 Run quickstart.md steps 1-6 (six fields, <= ~250 words with heading and Check line excluded, traces, no perceived-coherence claim, edges, write scope) and fix failures in argument-nodes/C18.md only
 - [X] T014 Report to the lead: node path, word count, edges kept or dropped, and that argument-map.md, adversarial-review.md, lit/C18.json, the ledger and the manuscript were not edited
 
 ## Dependencies
@@ -41,3 +41,19 @@ T003 (register and experiments) and T004 (other claims' texts) read different fi
 
 ## Implementation strategy
 MVP = the six-field node (US1 + US2 together, as the node is one block); then trace audit.
+
+## Phase 6: Convergence
+- [X] T015 Bring argument-nodes/C18.md to <= 275 words including the heading (target ~250) per FR-007/SC-003 and review node_review word_count (partial)
+- [X] T016 Fix the warrant: R3 cites Neto 2024/2025 for position regularities only and Bittner/Schweiger for checkable transition objectives (not Neto 2025 for transitions); name Flexer and Schnitzer 2009 vs Flexer 2007; add Savage (R2) and Choi/Sturm (R4) as counted per FR-002/FR-003 and review node_review issues 1-2 (contradicts)
+- [X] T017 Qualifiers: say the album plan is an unimplemented design (no album layer, preregistration RQ18), replace "corpus-to-output" with "corpus-to-output and within one dataset, never among generated album tracks", note R3 has 0 direct and no study tests motif reuse across album tracks per FR-003 and review node_review issues 4-5 (partial)
+- [X] T018 Counterargument: remove the stale "pending re-review: Vall et al." (now reviewed: valid but weak), add the second strongest counterargument (album plan unimplemented, so joint satisfiability with diversity is untested) per FR-006 and review node_review issues 3 and 7 (partial)
+- [X] T019 Experiments: "RQ18 blocked, RQ19 deferred" per preregistration.json and FR-005 (contradicts)
+- [X] T020 Claim: use "similarity-based duplication thresholds" and say diversity was dropped and why per review claim_wording (partial)
+- [X] T021 Edges consistent with the other nodes (read, not edited): depends on C01 (proposed; reciprocated by C01), supported by C03 and C17 (both list "supports C18"), related to C15 (proposed; C15 has no C18 edge) and C19 (proposed; C19 says related), sibling of C16, qualified by C13 (proposed, not reciprocated); drop "depends on C15/C19"; update trace.md per SC-004 and review node_review issue 6 (contradicts)
+
+## Phase 7: Convergence
+- [X] T022 Add the claim-level `redteam_response` to lit/C18.json (lead brief for red team RP-155; it overrides FR-008 for this field only): CL-01 claim_verdict narrow (b), CL-02 strongest_counterargument (c), CL-03 proposed_claim_wording adopted with adaptations (b: RQ19 deferred, not blocked; the album plan is a design with no album layer in MidiGenesis), CL-04 the red team's disclosed blindness lapse (PDF cache listed and C18 sources read in Phase 1, flagged as citation-chased and excluded from base rates), CL-05 source deviation, base rates and unread paywalled leads per FR-006 (missing)
+- [X] T023 Replace `revised_claim` with the red team's proposed wording, adapted (keep the old text in `revised_claim_before_redteam`); set `counterargument` to the red team's strongest counterargument (keep the old text in `counterargument_before_redteam`); add a wording_log entry citing redteam-RP-155 per FR-006 (partial)
+- [X] T024 Rewrite argument-nodes/C18.md to at most 275 words including the heading: narrowed claim; R1 states only the audio property and is conceded (0 direct for a MIDI plan); R1 and R3 0 direct; counterargument field = the red team's strongest counterargument plus the honest answer (conceded: a design description, no album plan run); new merges marked "(pending re-review)"; drop "Red team RP-155 (pending)"; keep the edges, RQ18 blocked and RQ19 deferred per FR-001/FR-003/FR-006/FR-007 (partial)
+- [X] T025 Append a "Red team RP-155 revision" section to specs/rp-135-c18-argument/trace.md that maps each new node sentence to its source per SC-002 (partial)
+- [X] T026 Run the counting-field check (every link has non-empty source_url, access == "full_text" and a sha256) and confirm that C18.json parses; list the exceptions for the lead per the brief's "Never break counting" rule (partial)

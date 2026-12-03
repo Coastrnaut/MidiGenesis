@@ -34,7 +34,7 @@ Independent test: quickstart.md step 4.
 - [X] T013 [US1] Confirm every T003-T004 registry call has a line in lit/search-log-C18.jsonl tagged "RP-107"
 
 ## Phase 6: Polish
-- [ ] T014 Run quickstart.md steps 1-6 and fix any failure in the three lit files only
+- [X] T014 Run quickstart.md steps 1-6 and fix any failure in the three lit files only
 - [X] T015 Validate lit/C18.json parses; C18-R2 still has its 3 counted links and 1 direct; report "counted 3 + merged pending M" and status "implemented, awaiting re-review" (no ledger edit)
 
 ## Dependencies
@@ -47,3 +47,17 @@ T003 (Crossref), T004 (OpenAlex/DOI) and T005 (hashes) touch different resources
 
 ## Implementation strategy
 MVP = US1 (verified merges); then the note (US2); logging and polish close the feature.
+
+## Phase 7: Convergence
+- [X] T015 Rewrite the Savage and Atkinson 2015 finding (doi:10.5281/zenodo.1417134) per review-round3-C18 and lead decision (b): settings chosen on the same 26 tunes; 26/26 nearest neighbours in their own family but only 22/26 grouped into significantly similar families, with tune family 2 split in two (J = .64, false positives somewhat high); add "Sec 4.3, p. 167" and Sec 5 to the locator after re-reading them in docs/pdf/savage2015-ismir-tunefamily.pdf; record the round-3 verdict (supports, direct) per FR-004/FR-007 (partial)
+- [X] T016 Mark Baker and Mullensiefen 2017 (doi:10.3389/fpsyg.2017.00662) partial, not countable for C18-R2 (fails the because test: within one work, not transformation, not computational; listener perception), keeping it as a qualifier with the review verdict recorded, per FR-004 and review links (partial)
+- [X] T017 Revise C18-R2.argument_note: drop Baker and Mullensiefen from support and move it to a qualifier (listeners without work-specific expertise often miss recurring motives), replace "measurable accuracy" with the measurable-error Savage and Atkinson wording, and add that no study tests motif reuse across tracks of an album; update C18-R2.note and add a wording_log entry per FR-006 and review argument_notes C18-R2 (partial)
+
+## Phase 8: Convergence
+- [X] T018 Merge Ren et al. 2017 (doi:10.5281/zenodo.1417105) and Wang et al. 2025 (doi:10.5334/tismir.250) into C18-R2.contrary after own verification (DataCite/Crossref identity, sha256, Table 1 / Tables 4-6 read) with merged_from "redteam-RP-155", revision 3, awaiting re-review, source_url, cache_sha256; screening and search-log rows, per RP-155 R2 missed_contrary (missing)
+- [X] T019 Reword the overstated entailments of Meredith 2023 (single run, no test) and Baker and Mullensiefen (within one excerpt, Wagner expertise), state Janssen's annotator ceiling (kappa 0.51) and Savage's in-sample fit and oral-transmission directness caveat in note, per RP-155 R2 cherry_picking/overstated_links/directness_disputes (contradicts)
+- [X] T020 Narrow R2 per RP-155 verdict: revised_text from the red team's wording adapted (detection at about annotator level only inside known tune families; open motif discovery F1 0.28-0.40 and algorithm disagreement; listener recognition only within one work; no cross-album-track study), status narrowed, revised argument_note, wording_log; record the paywalled perception leads (Marvin and Brinkman 1999, Orosz 2026, Tillmann and Bigand 2004) as unread in gaps (missing)
+- [X] T021 Record C18-R2.redteam_response items for every RP-155 R2 audit item, verdict, must_answer (checker false-positive rate unmeasured: concede) and base_rate_comment (missing)
+
+## Phase 9: Convergence
+- [X] T022 Restore in C18-R2.argument_note the conceded counterevidence (leitmotif detectors exploited confounds and broke under pitch shift; richer transformation classes did not help where transformations were rare) while keeping <= 4 sentences, per SC-004/FR-006 (partial)

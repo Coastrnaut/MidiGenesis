@@ -48,3 +48,42 @@ RP-106..RP-109 await re-review and are not cited as support.
 - Untraced statements: 0.
 - Music-quality or perceived-coherence claims: none.
 - Reviewer checklist `checklists/argumentation.md`: left open for the independent reviewer (noted, proceeded).
+
+## Round-3 re-review revision (2026-12-03, review-round3-C18.json, lead decision e)
+
+Node rewritten to 274 words including the heading and the Check line (whitespace tokens). Supersedes the edge table above:
+
+| Edge | Relation | Reciprocation in the other node (read, not edited) |
+|---|---|---|
+| C01 | depends on (proposed) | C01.md: "enables ... C18 (proposed: plan layer)" |
+| C03 | supported by | C03.md: "supports C15, C16, C18" |
+| C17 | supported by | C17.md: "supports C18" |
+| C15 | related to (proposed) | C15.md lists no C18 edge; C16.md calls C15 and C18 siblings; motif-recurrence checks (X6) bear on R2 |
+| C19 | related to (proposed) | C19.md: "related to C18 (proposed: C18-R4 screens within albums)" |
+| C16 | sibling | C16.md: "C15, C18 siblings" |
+| C13 | qualified by (proposed) | not reciprocated in C13.md; cross-track metrics are diagnostics |
+
+"depends on C15" and "depends on C19" were dropped (not reciprocated; C19 calls the relation "related"). Circular support: none (C18 supports no claim; C17 is supported by C15, which C18 only relates to).
+
+Sentence changes: warrant R3 no longer cites Neto 2025 for transitions (positions only; transitions from Bittner and Schweiger); Flexer 2007 and Flexer and Schnitzer 2009 named separately; Savage, Choi and Sturm added as counted; Baker and Mullensiefen not cited (partial). Qualifiers: album plan an unimplemented design (preregistration.json RQ18); duplication "corpus-to-output or within one dataset"; R3 0 direct; no album-level motif study. Counterargument: stale "pending re-review: Vall" removed; second strongest added (joint satisfiability untested). Experiments: RQ18 blocked, RQ19 deferred. Claim: "similarity-based duplication thresholds"; diversity dropped and why. Red team RP-155 marked pending.
+
+## Red team RP-155 revision (2026-12-03, redteam-C18.json; T022-T026)
+
+Node rewritten to 275 words including the heading and the Check line (whitespace tokens). The edges, experiments and Check line did not change.
+
+| Node sentence | Source |
+|---|---|
+| Claim: an unimplemented MidiGenesis design could state and check the constraints with reported error | lit/C18.json revised_claim (red team proposed wording adapted, CL-03); preregistration.json RQ18 (no album layer) |
+| Claim: only counterparts are measurable; perceived coherence, heard links and diversity are not claimed | revised_claim; CL-01, CL-02 |
+| Warrant R1: spectral similarity in audio, largely production | C18-R1 revised_text (conceded) and counted links Mandel, Nasrullah, Flexer and Schnitzer 2009, Flexer 2007 |
+| Warrant R2: detected near annotator level only inside known tune families | C18-R2 revised_text (Janssen F1 0.73 vs 0.75-0.78; kappa 0.51); counted links Janssen, Savage (re-review pending), Meredith, Krause |
+| Warrant R3: small regularities against shuffles; effect about .02 | C18-R3 revised_text (Neto 2025 .018); counted links Neto 2024, Neto 2025, Bittner, Schweiger |
+| Warrant R4: near-verbatim copies, method-dependent recall | C18-R4 revised_text (Choi recall 0.34-0.41); counted links Yin, Choi, Sturm, Batlle-Roca |
+| Qualifier: R1 conceded, 0 direct for a MIDI plan | C18-R1 status and redteam_response (red team R1 verdict concede) |
+| Qualifier: R3 0 direct; no study tests motif reuse across album tracks | gaps (round 3) |
+| Qualifier: screens agree poorly with listeners (pending re-review) | C18-R4 contrary Flexer 2014 (r 0.37-0.43) and Daikoku 2020 (r < 0.2), merged_from redteam-RP-155 |
+| Counterargument and response | counterargument field (red team strongest_counterargument); CL-02 conceded |
+
+Untraced statements: 0. Perceived-coherence or quality claims: none. The red team's "RQ19 blocked" is kept as "RQ19 deferred" per preregistration.json (CL-03). Write scope: this task also edited lit/C18.json (claim-level redteam_response, revised_claim, counterargument, wording_log) under the lead's reconcile brief, which overrides FR-008 for these fields. The checklist `checklists/argumentation.md` is still open for the reviewer.
+
+Counting-field check (T026): C18.json parses; 19 links, all `access == "full_text"` with a sha256. Three revision-3 links had only `cache_source_url` (Mandel 2005, Nasrullah IJCNN 2019, Batlle-Roca arxiv:2407.14364), so `source_url` was set to that same URL. Ten links below revision 3 have no `source_url`; integrate.py accepts them, and they are reported to the lead: ismir:2013-210, ismir:2007-341, doi:10.1007/978-3-031-34732-0_24, doi:10.5334/tismir.116, ismir:2015-janssen, doi:10.1080/09298215.2024.2423610, ismir:2017-bittner, doi:10.1371/journal.pone.0316963, doi:10.1007/s42979-022-01220-y, arxiv:2509.13658. All nine redteam-RP-155 merges have `source_url` and `cache_sha256`.

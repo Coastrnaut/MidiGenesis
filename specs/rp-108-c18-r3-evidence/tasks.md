@@ -34,7 +34,7 @@ Independent test: quickstart.md step 4.
 - [X] T013 [US1] Confirm every T003 registry call has a line in lit/search-log-C18.jsonl tagged "RP-108"
 
 ## Phase 6: Polish
-- [ ] T014 Run quickstart.md steps 1-6 and fix any failure in the three lit files only
+- [X] T014 Run quickstart.md steps 1-6 and fix any failure in the three lit files only
 - [X] T015 Validate lit/C18.json parses; C18-R3 still has its 3 counted links and 1 direct; report "counted 3 + merged pending M", status "implemented, awaiting re-review", the Bittner directness mismatch (direct in lit/C18.json, indirect in the matrix) and the duplicate Neto et al. 2025 contrary entries for the lead (no relabel, no ledger edit)
 
 ## Dependencies
@@ -51,3 +51,15 @@ MVP = US1 (verified merges, contrary placed); then the note (US2); logging and p
 ## Phase 7: Lead decisions of 2026-12-03 (supersede the "report only" parts of T015)
 - [X] T016 [US1] Set Bittner et al. 2017 (`ismir:2017-bittner`) in C18-R3.links to "directness": "indirect" with "lead_fix": "directness per round-2 review" and record a row in specs/rp-108-c18-r3-evidence/audit.md
 - [X] T017 [US1] Collapse the two Neto et al. 2025 entries in C18-R3.contrary into one keeping all distinct locators, findings and bearings; keep the links entry only if it supports a different clause than the contrary entry (say so in both), otherwise move it to contrary; record in audit.md
+
+## Phase 8: Convergence
+- [X] T018 Apply lead decision (c) directness rule to C18-R3 in lit/C18.json: relabel Neto et al. 2024 indirect (audio features; R3 not an audio reason), add a no_direct_search string (6 logged queries over 2+ sources; OpenAlex 429 fallback to Crossref/DataCite) and state R3 = 0 direct in gaps; record the decision in audit.md per FR-002 and review relabel_reviews (missing in audit.md)
+- [X] T019 Verify in docs/pdf/epjds2025-playlist-coherence.pdf and record that the Schweiger et al. finding has the Sec 6.1 main result (playlists above the shuffled level) and the empirical-shuffle-distribution caveat (median not zero for skewed features; supplement unread) per FR-004 and review links C18-R3 (missing in audit.md)
+- [X] T020 Verify in docs/pdf/vall2019-ijmir-order.pdf and record that the Vall et al. contrary finding/bearing states the two readings, the Fig. 7d noisy-order limit, item identity vs position profiles, with the duplicate entailment field removed, per FR-004 and review contrary_reviews (missing in audit.md)
+- [X] T021 Confirm C18-R3.revised_text equals the reviewer's proposed wording and the argument_note (<= 4 sentences) states Neto 2025's small effect (eta2 about .02), Schweiger's main result and caveat, and Vall's limit, with a wording_log entry, per FR-006/SC-004 and review argument_notes/reason_texts (missing in audit.md)
+
+## Phase 9: Convergence
+- [X] T022 Merge Zamani et al. 2019 (doi:10.48550/arxiv.1810.01520) and Kamehkhosh et al. 2019 (doi:10.1007/s11257-019-09237-4) into C18-R3.contrary after own verification (DataCite/Crossref identity, sha256, Sec 7 / Table 4 read), merged_from "redteam-RP-155", revision 3, awaiting re-review, source_url, cache_sha256; remove Kamehkhosh from the gaps "not used" list; screening and log rows, per RP-155 R3 missed_contrary (missing)
+- [X] T023 Reword overstated entailments of Neto 2025 (effect .018), Neto 2024 (17% vs 9%) and Schweiger (defines a statistic), and reconcile the Vall reading (red team: RNN detected synthetic order; review: degraded on several noisy orders, Fig. 7d), per RP-155 R3 cherry_picking/overstated_links (contradicts)
+- [X] T024 Narrow R3 per RP-155 verdict: revised_text from the red team's wording adapted, argument_note (state 0 direct and Zamani/Kamehkhosh), Tang and Chiu 2026 unread, wording_log (missing)
+- [X] T025 Record C18-R3.redteam_response items for every RP-155 R3 audit item, verdict, must_answer (no evidence a listener notices: concede) and base_rate_comment (missing)
