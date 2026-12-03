@@ -1405,6 +1405,16 @@ if(Python3_FOUND)
     set_tests_properties(docs.check PROPERTIES TIMEOUT 900 PASS_REGULAR_EXPRESSION "docs check: [0-9]+ blocks/[0-9]+ commands verified, .*[^0-9] 0 defects")
     # MG-572: midigenesis_ws (mg_workspace_qt) needs the Qt runtime and its SQL driver plugin, as workspace.ws_cli_process.
     set_tests_properties(docs.check PROPERTIES ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-149 follow-up: docs/mgl/grammar.md names every lexer keyword (src/mgl/lexer.cpp) and every mgl example in it
+    # validates with the built CLI; negative self-test injects one defect per rule.
+    add_test(NAME docs.mgl_grammar_complete COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/check_mgl_grammar_doc.py"
+        --midigenesis $<TARGET_FILE:midigenesis>)
+    set_tests_properties(docs.mgl_grammar_complete PROPERTIES TIMEOUT 300
+        PASS_REGULAR_EXPRESSION "mgl grammar doc: OK keywords=[0-9]+ examples=[0-9]+ validated=[1-9]")
+    add_test(NAME docs.mgl_grammar_complete_negative COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/check_mgl_grammar_doc.py"
+        --midigenesis $<TARGET_FILE:midigenesis> --self-test)
+    set_tests_properties(docs.mgl_grammar_complete_negative PROPERTIES TIMEOUT 300
+        PASS_REGULAR_EXPRESSION "mgl grammar doc selftest: all [0-9]+ defects detected")
     # MG-572..MG-574: Round 3 user guides - schema tables and migration numbers, menu paths and keys, cited tests
     # (registered names from ctest itself), workflow traceability, native screenshots and links; negative self-test.
     foreach(_guide_feature 572 573 574)
