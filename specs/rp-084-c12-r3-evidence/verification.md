@@ -65,3 +65,23 @@ comes from the reviewer's lookup.
 Counts after review: **counted 6 (2 direct, from 2 independent groups)**.
 
 **Status: round-3 fixes applied.**
+
+## Red team RP-149 (2026-12-03)
+
+Input: `docs/lab/paper/lit/redteam-C12.json`, C12-R3 verdict **narrow**.
+
+| Work | Role | Identity | sha256 | Locator read |
+|---|---|---|---|---|
+| doi:10.1145/3676151.3719372 Chu et al. ICPE 2025 | contrary (reconsidered) | Crossref (4 authors); arXiv 2501.12469 v2 | match (both cached copies identical) | Sec 4 Obs. #5-#6 (MTTR OpenAI API 1.23 h, Anthropic API 0.77 h, Claude 0.93 h), MTBF paragraph (1.99 / 2.09 / 1.74 days); summary range 4-40 days conflicts with the medians (noted) |
+| arxiv:2512.16959 Resilient Microservices | contrary | OpenAlex W7126208952 (ICICyTA 2025 DOI) | match | Abstract; "High duplication risk" row; T4 |
+
+ICPE decision: the RP-084 exclusion (why test) holds for the premise; for the cost side of no-resend it is admitted as
+contrary. Screening gets a new decision row; the old row stays as history.
+
+Findings answered (full text in `redteam_response` on C12-R3): proposed wording adopted (true by construction, completion
+traded for spend safety, post-execution failure rate unmeasured); tool-side-effect limit and same-author caveat in the note;
+duplicate-billing prevention labelled design rationale; Exactly-Once and Verified Tool Calls direct for agents, indirect for
+billing; base rate accepted; must_answer: incomplete fraction unmeasured (gaps), user-visible acknowledged retry exists
+(`ai_activity.cpp`, `queue_controls_panel.cpp`), automatic retry only for rate-limit refusals (`resilience.cpp`).
+
+Counts: counted links unchanged until re-review; contrary 7 (2 new awaiting re-review). Note revision 6, 4 sentences.

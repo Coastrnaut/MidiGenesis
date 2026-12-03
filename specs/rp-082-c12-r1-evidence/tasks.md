@@ -85,3 +85,18 @@ failure instead of guessing.
 - [X] T024 Do NOT Think That Much contrary: `year` 2025, `venue` ICML 2025, `openalex` W4405957960 per T019 (partial)
 - [X] T025 HPCA entry: say latency/GPU compute, not provider dollars; persistent-billable-state `entailment` reworded per the reviewer per FR-006 (partial)
 - [X] T026 Append a round-3 section to `specs/rp-082-c12-r1-evidence/verification.md` (counted 9, 4 direct) per plan: audit trace (partial)
+
+## Phase 9: Convergence
+
+- [X] T027 Merge Budget Internalization (arxiv:2611.26172, Table 2 truncation 100/100/95% at 2k/4k/8k, App. Table 8 accuracy 0.00-7.78%) as a C12-R1 `contrary` entry, `merged_from` "redteam-RP-149", `revision` 3, "awaiting re-review", after own identity, sha256 and locator check per FR-002 / FR-003 / redteam-C12 R1 missed_contrary (missing)
+- [X] T028 Merge Robust Length Prediction (arxiv:2604.07931, Sec 2.1-2.2, per-prompt max/median 1.98-4.03x) as a C12-R1 `contrary` entry and answer it with the worst-case preflight (manuscript Sec 3.4), which over-reserves per FR-002 / FR-003 / redteam-C12 R1 missed_contrary (missing)
+- [X] T029 Label OverThink and Persistent Billable State as adversarial maxima in their entries and in the `argument_note`, and state that MidiGenesis's billed tool loop returns only its own musical-tool results per FR-006 / redteam-C12 R1 cherry_picking (contradicts)
+- [X] T030 Replace "rather than left to the model or the provider" in the `argument_note` with "not left to the model; provider max_tokens bounds one call, not cumulative spend" per FR-006 / redteam-C12 R1 overstated_links[0] (contradicts)
+- [X] T031 Record in the FrugalGPT link and contrary entries that its mechanism is budget-constrained routing on average cost, an alternative to hard reservation, conceded per FR-006 / redteam-C12 R1 overstated_links[1] (partial)
+- [X] T032 HPCA link: `directness_note` direct for cost heterogeneity, indirect for provider spend; CoIn stays indirect (agreed) per FR-007 / redteam-C12 R1 directness_disputes (partial)
+- [X] T033 Accept the base-rate comment (194 screened, 0 opposes; screening-C12.csv logs only selected works) in `redteam_response`; log RP-149 identity checks in `search-log-C12.jsonl` and screening rows for the new works per FR-005 / redteam-C12 R1 base_rate_comment (partial)
+- [X] T034 Adopt the red team's proposed wording for C12-R1 `revised_text` (cap bounds spend by construction; cap below natural length gives truncated, still-billed calls; cap per model and task, truncation rate reported) with a `wording_log` entry per FR-006 / redteam-C12 R1 verdict "stands" (partial)
+- [X] T035 Answer must_answer: concede that per-role caps are not set from measured output lengths and the cap-hit rate is unmeasured (P1a: Qwen reasoning 94% of output tokens); add it to `gaps` and the `argument_note` per FR-006 / redteam-C12 R1 must_answer (missing)
+- [X] T036 Merge Reasoning on a Budget survey (arxiv:2507.02076, Sec 3.1 Fig. 2, DataCite identity) as a C12-R1 link and How Much is Left? (arxiv:2607.05316, abstract, probe error 0.57-0.88 of baseline, white-box only) as a C12-R1 contrary entry, both "awaiting re-review" per FR-002 / FR-003 / redteam-C12 R1 evidence (missing)
+- [X] T037 Add a `redteam_response` list ({finding, response, action}) to C12-R1 covering every audit item, the verdict and must_answer; bump `argument_note_revision` to 6 per FR-006 / reconcile brief (missing)
+- [X] T038 Append a red-team RP-149 section to `specs/rp-082-c12-r1-evidence/verification.md` (identity, sha256, own locator per merged work; counted/direct counts unchanged until re-review) per plan: audit trace (missing)
