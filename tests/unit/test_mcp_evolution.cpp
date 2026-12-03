@@ -403,9 +403,17 @@ void TestMcpEvolution::refineKeep() {
     QVERIFY(!again.isError);
     QCOMPARE(again.structured["candidate_revision"].asString(), kept.structured["candidate_revision"].asString());
     QCOMPARE(mgl::revisionOf(s->open.at(o.project).project), o.revision);
-    // a region with no notes changes nothing: refused, nothing stored
+    // a run that can change nothing (every note of the track locked) is refused and stores nothing
     const std::size_t stored = s->candidates.size();
-    auto none = f.call("evolve.refine_keep", with(a, {{"start_bar", Json(9)}, {"bars", Json(1)}}));
+    {
+        auto& proj = f.ws()->session(o.session)->open.at(o.project);
+        for (auto& t : proj.project.score.tracks)
+            if (t.name == "LEAD")
+                for (auto& n : t.notes) n.locked = true;
+        proj.revision = mgl::revisionOf(proj.project);
+        o.revision = proj.revision;
+    }
+    auto none = f.call("evolve.refine_keep", with(target(o), {{"method", Json("hill_climb")}, {"objectives", objectives()}, {"iterations", Json(20)}, {"seed", Json(5)}, {"track", Json(1)}}));
     QVERIFY(none.isError);
     QVERIFY2(none.text.find("mcp.evolve.no_change") != std::string::npos, none.text.c_str());
     QCOMPARE(s->candidates.size(), stored);
