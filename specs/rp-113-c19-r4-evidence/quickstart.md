@@ -12,3 +12,16 @@ From `C:/GIT/MidiGenesis/docs/lab/paper` (Python `-I`):
    identity lookups.
 6. Reasons C19-R1..R3 and claim-level fields are unchanged by RP-113 (diff against the pre-edit snapshot).
 7. `specs/rp-113-c19-r4-evidence/verification.md` has one row per candidate with the statistic checked.
+
+## Results (2026-12-03)
+
+- Merged into `links`: O'Toole and Horvát 2023, Zioga et al. 2024 and Albury et al. 2023, all direct,
+  `music_domain: true`, `revision: 3`, `merged_from: "scout-eval"`, with a verification block; sha256 recomputed equal;
+  statistic F(1,39)=21.967 matches the text.
+- Argument note: 4 sentences, `argument_note_revision` 4; the "No counterevidence ... was found" sentence is gone,
+  replaced by the concession that novelty relates to liking and success non-monotonically; proxy and novelty-meaning
+  limits stated; liking and success never called merit.
+- Claim-level `gaps` sentence corrected under lead decision 2 and logged in `wording_log`; no other claim-level field
+  or reason changed against the pre-edit snapshot.
+- 3 screening rows and 2 search-log lines tagged RP-113; CSV keeps 7 columns.
+- Closure: counted 3 + merged pending 3; dropped 0. Implemented, awaiting re-review.

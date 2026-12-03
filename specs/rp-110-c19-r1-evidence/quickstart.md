@@ -14,3 +14,17 @@ From `C:/GIT/MidiGenesis/docs/lab/paper` (Python `-I`):
    snapshot in the scratch directory).
 7. `specs/rp-110-c19-r1-evidence/verification.md` has one row per candidate.
 8. Optional, lead only: `python -I tools/integrate.py` after the re-review.
+
+## Results (2026-12-03)
+
+- Step 1: C19-R1 has 5 links; merged: doi:10.1002/cpe.6544 (indirect, music_domain false) and arxiv:2510.08062
+  (indirect, music_domain true), both `merged_from: "scout-eval"`; `no_direct_search` present (one line).
+- Step 2: both sha256 values recomputed equal to `docs/pdf`.
+- Step 3: argument note 4 sentences; `argument_note_revision` 4; it states plainly that R1 has no direct support.
+- Step 4: both merged entries have `music_domain`, `revision: 3` and a `verification` block.
+- Step 5: 5 screening rows tagged RP-110 (2 includes, 3 title-stage excludes); 11 search-log lines tagged RP-110
+  (2 identity lookups, 1 failed OpenAlex attempt, 6 Crossref and 2 DataCite queries).
+- Step 6: reasons C19-R2..R4 and claim-level fields equal to the pre-edit snapshot.
+- Step 7: verification.md has one row per candidate.
+- Deviation: OpenAlex searches were rate-limited (budget exhausted), so the queries ran on Crossref and DataCite.
+- Closure: counted 2 + merged pending 2; dropped 0; counted direct 0. Implemented, awaiting re-review.

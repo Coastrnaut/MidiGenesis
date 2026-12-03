@@ -12,3 +12,14 @@ From `C:/GIT/MidiGenesis/docs/lab/paper` (Python `-I`):
    identity lookups.
 6. Reasons C19-R1, R3, R4 and claim-level fields are unchanged by RP-111 (diff against the pre-edit snapshot).
 7. `specs/rp-111-c19-r2-evidence/verification.md` has one row per candidate.
+
+## Results (2026-12-03)
+
+- Merged: Deng et al. (arxiv:2312.06646) into `links` (direct, symbolic, `merged_from: "scout-eval"`); Flexer 2014 and
+  Daikoku et al. 2020 into `contrary` (direct, audio, `merged_from: "scout-contra"`); all `revision: 3`,
+  `music_domain: true`, with a verification block; sha256 recomputed equal for all three.
+- Argument note: 4 sentences, `argument_note_revision` 4; names the bounded-validity findings, Deng et al.'s miss and
+  the audio-to-symbolic gap, and keeps "possible overlap, never proof of copying or of originality".
+- 3 screening rows and 3 search-log lines tagged RP-111; reasons C19-R1, R3, R4 and claim-level fields unchanged
+  against the pre-edit snapshot.
+- Closure: links counted 3 + merged pending 1; contrary merged pending 2; dropped 0. Implemented, awaiting re-review.

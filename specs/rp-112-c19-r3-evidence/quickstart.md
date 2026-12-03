@@ -11,3 +11,14 @@ From `C:/GIT/MidiGenesis/docs/lab/paper` (Python `-I`):
    identity lookups.
 6. Reasons C19-R1, R2, R4 and claim-level fields are unchanged by RP-112 (diff against the pre-edit snapshot).
 7. `specs/rp-112-c19-r3-evidence/verification.md` has one row per candidate.
+
+## Results (2026-12-03)
+
+- Merged into `links`: Stober and Dornis (doi:10.5334/tismir.258; indirect, music_domain true, worded as the authors'
+  argument) and Bandy and Vincent (arxiv:2105.05241; indirect, music_domain false); both `revision: 3`,
+  `merged_from: "scout-eval"`, verification block; sha256 recomputed equal.
+- Argument note: 4 sentences, `argument_note_revision` 4; concedes that metadata documents origins only when present
+  and verified, and states the transfer limit (dataset-level evidence, not per-reference records).
+- 2 screening rows and 2 search-log lines tagged RP-112; other reasons and claim-level fields unchanged against the
+  pre-edit snapshot; CSV keeps 7 columns.
+- Closure: counted 3 + merged pending 2; dropped 0; counted direct 1. Implemented, awaiting re-review.
