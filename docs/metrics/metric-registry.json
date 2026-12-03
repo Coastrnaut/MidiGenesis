@@ -598,7 +598,7 @@
       "direction": "main theme present in more sections",
       "family": "baseline.longform",
       "fixture": "c_major_song, reference_trance",
-      "formula": "sections containing a note tagged with the first motif's id / sections",
+      "formula": "max over recorded motifs (ties: first recorded) of sections containing a note tagged with the motif's id / sections (MG-615)",
       "id": "longform.theme_recurrence",
       "kind": "conformance",
       "overlap": "independent",
@@ -609,7 +609,7 @@
         1.0
       ],
       "units": "ratio 0..1 (normalized; raw = value)",
-      "unknown_when": "no motifs or no sections",
+      "unknown_when": "no motifs, no sections, or no note tagged with a recorded motif",
       "version": 1
     },
     {

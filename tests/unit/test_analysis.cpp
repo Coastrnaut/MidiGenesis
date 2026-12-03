@@ -2,9 +2,12 @@
 #include "mg_test_main.h"
 #include <QtTest>
 
+#include <algorithm>
+#include <cmath>
 #include <set>
 
 #include "midigenesis/analysis/analysis.h"
+#include "midigenesis/midi/smf.h"
 
 using namespace mg;
 using namespace mg::analysis;
@@ -226,6 +229,52 @@ private slots:
             QVERIFY(std::abs(sum - 1.0) < 1e-9);  // normalized
             for (auto& [k, v] : p.weights) QVERIFY2(std::any_of(metricCatalog().begin(), metricCatalog().end(), [&](auto& mi) { return mi.id == k; }), k.c_str());
         }
+    }
+    // MG-615: no tagged notes -> unknown (never 0), and it is excluded from the composite
+    void themeRecurrenceUnknownWithoutTags() {
+        auto c = base(8);
+        c.sections = {{"a", "verse", 0, 4, 0.5, 0.5, false}, {"b", "chorus", 4, 4, 0.8, 0.5, false}};
+        c.motifs.push_back({"HOOK", {0, 1, 2}, {480, 480, 480}, "declared, never played"});
+        Track lead = track(c, TrackRole::Lead, 0);
+        for (int i = 0; i < 16; ++i) add(c, lead, i * 960, 900, 72);
+        c.tracks.push_back(lead);
+        const auto m = computeMetrics(c);
+        const auto r = findMetric(m, "longform.theme_recurrence");
+        QVERIFY(r && r->unknown);
+        QVERIFY2(r->explanation.find("no notes tagged") != std::string::npos, r->explanation.c_str());
+        const auto cs = compositeScore(m, weightProfileFor("synthwave").value());
+        QVERIFY(std::find(cs.excluded.begin(), cs.excluded.end(), "longform.theme_recurrence") != cs.excluded.end());
+    }
+    void themeRecurrenceUnknownForImportedMidi() {
+        gen::ComposeRequest req; req.preset = "progressive_trance"; req.seed = 9;
+        auto song = gen::composeSong(req).value();
+        QVERIFY(val(computeMetrics(song), "longform.theme_recurrence") > 0.0);
+        midi::ImportReport rep;
+        auto imported = midi::smfToComposition(midi::compositionToSmf(song), rep);
+        QVERIFY(imported.ok());
+        Composition c = imported.value();
+        c.sections = song.sections;  // even with the song's sections, untagged MIDI carries no theme evidence
+        const auto r = findMetric(computeMetrics(c), "longform.theme_recurrence");
+        QVERIFY(r && r->unknown);
+    }
+    void themeRecurrencePicksMostRecurrentMotif() {
+        auto c = base(12);
+        c.sections = {{"a", "verse", 0, 4, 0.5, 0.5, false}, {"b", "chorus", 4, 4, 0.8, 0.5, false}, {"c", "chorus", 8, 4, 0.8, 0.5, false}};
+        c.motifs.push_back({"VERSE", {0, 1}, {480, 480}, "t"});
+        c.motifs.push_back({"HOOK", {0, 2}, {480, 480}, "t"});
+        Track lead = track(c, TrackRole::Lead, 0);
+        auto tagged = [&](int bar, const char* id) { add(c, lead, c.timeMap.barToTick(bar), 480, 72); lead.notes.back().motifId = id; };
+        tagged(0, "VERSE"); tagged(4, "HOOK"); tagged(8, "HOOK");
+        c.tracks.push_back(lead);
+        auto r = findMetric(computeMetrics(c), "longform.theme_recurrence");
+        QVERIFY(r && !r->unknown);
+        QVERIFY(std::abs(r->value - 2.0 / 3.0) < 1e-9);
+        QVERIFY2(r->explanation.find("HOOK") != std::string::npos, r->explanation.c_str());
+        // tie: the first recorded motif wins
+        c.tracks.back().notes.pop_back();
+        r = findMetric(computeMetrics(c), "longform.theme_recurrence");
+        QVERIFY(r && !r->unknown && std::abs(r->value - 1.0 / 3.0) < 1e-9);
+        QVERIFY2(r->explanation.find("VERSE") != std::string::npos, r->explanation.c_str());
     }
 };
 

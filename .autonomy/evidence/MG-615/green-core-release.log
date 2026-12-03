@@ -1,0 +1,169 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-3/build/windows-msvc-core
+      Start 255: cli.generate
+      Start 310: cli.mgl_compile_a
+      Start 311: cli.mgl_compile_b
+      Start  81: cli.av_package
+      Start  84: cli.midi_export
+      Start 308: cli.mgl_format_out
+      Start 329: cli.mgl_schema_out
+      Start 330: cli.mgl_examples_out
+      Start 337: cli.mgl_coverage_out
+      Start 341: cli.mgl_corpus_song_a
+      Start 342: cli.mgl_corpus_song_b
+      Start   2: core.mgl_standalone
+      Start  63: metrics.validity_report
+      Start  92: oracle.smf_reader_selftest
+      Start  93: oracle.tempo_map
+      Start 164: ux.task_analysis
+ 1/82 Test #255: cli.generate ............................   Passed    1.34 sec
+ 2/82 Test #311: cli.mgl_compile_b .......................   Passed    1.06 sec
+ 3/82 Test #310: cli.mgl_compile_a .......................   Passed    1.11 sec
+ 4/82 Test #308: cli.mgl_format_out ......................   Passed    0.93 sec
+ 5/82 Test #329: cli.mgl_schema_out ......................   Passed    0.92 sec
+ 6/82 Test #337: cli.mgl_coverage_out ....................   Passed    0.90 sec
+ 7/82 Test #330: cli.mgl_examples_out ....................   Passed    0.91 sec
+ 8/82 Test #342: cli.mgl_corpus_song_b ...................   Passed    0.87 sec
+ 9/82 Test #341: cli.mgl_corpus_song_a ...................   Passed    0.89 sec
+10/82 Test  #84: cli.midi_export .........................   Passed    0.97 sec
+      Start 267: cli.export
+      Start 315: cli.mgl_decompile_midi
+      Start  90: oracle.production_midi
+      Start  91: oracle.production_midi_negative
+      Start 165: ux.task_analysis_negative
+      Start 214: oracle.rng_reference
+      Start 215: oracle.metric_families
+      Start 216: oracle.metric_calibration
+      Start 217: oracle.multiobjective_ranking
+      Start 218: oracle.study_statistics
+11/82 Test  #81: cli.av_package ..........................   Passed    1.26 sec
+      Start  82: oracle.visual_feed_alignment
+12/82 Test  #92: oracle.smf_reader_selftest ..............   Passed    0.32 sec
+13/82 Test  #93: oracle.tempo_map ........................   Passed    0.30 sec
+14/82 Test #315: cli.mgl_decompile_midi ..................   Passed    0.23 sec
+15/82 Test #214: oracle.rng_reference ....................   Passed    0.15 sec
+16/82 Test  #90: oracle.production_midi ..................   Passed    0.20 sec
+      Start 219: oracle.validity_statistics
+      Start 252: core.metric_baseline
+      Start 253: core.metric_freeze_refuses
+      Start 254: core.metric_catalog_target
+      Start 296: cli.mgl_validate_ok
+17/82 Test #164: ux.task_analysis ........................   Passed    0.49 sec
+      Start 297: cli.mgl_validate_json_ok
+18/82 Test #253: core.metric_freeze_refuses ..............   Passed    0.10 sec
+      Start 298: cli.mgl_validate_parse_error
+19/82 Test  #82: oracle.visual_feed_alignment ............   Passed    0.35 sec
+20/82 Test #252: core.metric_baseline ....................   Passed    0.32 sec
+      Start 299: cli.mgl_validate_semantic_error
+      Start 300: cli.mgl_validate_missing_file
+21/82 Test #217: oracle.multiobjective_ranking ...........   Passed    0.41 sec
+      Start 301: cli.mgl_usage_no_subcommand
+22/82 Test #296: cli.mgl_validate_ok .....................   Passed    0.20 sec
+      Start 302: cli.mgl_usage_unknown_subcommand
+23/82 Test #297: cli.mgl_validate_json_ok ................   Passed    0.20 sec
+      Start 303: cli.mgl_usage_unknown_option
+24/82 Test #216: oracle.metric_calibration ...............   Passed    0.54 sec
+      Start 304: cli.mgl_format_check_canonical
+25/82 Test   #2: core.mgl_standalone .....................   Passed    1.08 sec
+      Start 305: cli.mgl_format_check_loose
+26/82 Test  #91: oracle.production_midi_negative .........   Passed    0.80 sec
+      Start 306: cli.mgl_format_json
+27/82 Test #300: cli.mgl_validate_missing_file ...........   Passed    0.27 sec
+      Start 307: cli.mgl_format_parse_error
+28/82 Test #299: cli.mgl_validate_semantic_error .........   Passed    0.31 sec
+29/82 Test #303: cli.mgl_usage_unknown_option ............   Passed    0.24 sec
+      Start 309: cli.mgl_format_check_written
+      Start 312: cli.mgl_compile_deterministic_midi
+30/82 Test #298: cli.mgl_validate_parse_error ............   Passed    0.46 sec
+31/82 Test #302: cli.mgl_usage_unknown_subcommand ........   Passed    0.29 sec
+32/82 Test #301: cli.mgl_usage_no_subcommand .............   Passed    0.32 sec
+      Start 313: cli.mgl_compile_deterministic_project
+      Start 314: cli.mgl_compile_validates_midi
+      Start 316: cli.mgl_decompile_project
+33/82 Test #304: cli.mgl_format_check_canonical ..........   Passed    0.33 sec
+      Start 317: cli.mgl_validate_decompiled
+34/82 Test #305: cli.mgl_format_check_loose ..............   Passed    0.31 sec
+      Start 318: cli.mgl_decompile_bad_midi
+35/82 Test #313: cli.mgl_compile_deterministic_project ...   Passed    0.15 sec
+      Start 319: cli.mgl_compile_bad_seed
+36/82 Test #307: cli.mgl_format_parse_error ..............   Passed    0.22 sec
+      Start 320: cli.mgl_compile_missing_out
+37/82 Test #312: cli.mgl_compile_deterministic_midi ......   Passed    0.19 sec
+      Start 321: cli.mgl_compile_semantic_error
+38/82 Test #306: cli.mgl_format_json .....................   Passed    0.31 sec
+      Start 322: cli.mgl_compile_refused_score
+39/82 Test #317: cli.mgl_validate_decompiled .............   Passed    0.14 sec
+      Start 323: cli.mgl_compile_unwritable
+40/82 Test #316: cli.mgl_decompile_project ...............   Passed    0.21 sec
+      Start 324: cli.mgl_inspect
+41/82 Test #309: cli.mgl_format_check_written ............   Passed    0.30 sec
+      Start 325: cli.mgl_inspect_semantic_error
+42/82 Test #314: cli.mgl_compile_validates_midi ..........   Passed    0.30 sec
+      Start 326: cli.mgl_compile_with_base
+43/82 Test #320: cli.mgl_compile_missing_out .............   Passed    0.22 sec
+      Start 327: cli.mgl_inspect_with_base
+44/82 Test #318: cli.mgl_decompile_bad_midi ..............   Passed    0.28 sec
+45/82 Test #319: cli.mgl_compile_bad_seed ................   Passed    0.25 sec
+      Start 328: cli.mgl_revision_missing_project
+      Start 331: cli.mgl_schema_drift
+46/82 Test #321: cli.mgl_compile_semantic_error ..........   Passed    0.24 sec
+      Start 332: cli.mgl_examples_drift
+47/82 Test #323: cli.mgl_compile_unwritable ..............   Passed    0.24 sec
+      Start 333: cli.mgl_schema_stdout
+48/82 Test #325: cli.mgl_inspect_semantic_error ..........   Passed    0.22 sec
+      Start 334: cli.mgl_schema_usage
+49/82 Test #322: cli.mgl_compile_refused_score ...........   Passed    0.30 sec
+      Start 335: cli.mgl_examples_flag_usage
+50/82 Test #326: cli.mgl_compile_with_base ...............   Passed    0.24 sec
+51/82 Test #327: cli.mgl_inspect_with_base ...............   Passed    0.20 sec
+      Start 336: cli.mgl_examples_unwritable
+      Start 338: cli.mgl_coverage_drift
+52/82 Test #332: cli.mgl_examples_drift ..................   Passed    0.20 sec
+53/82 Test #331: cli.mgl_schema_drift ....................   Passed    0.22 sec
+      Start 339: cli.mgl_coverage_usage
+      Start 340: cli.mgl_corpus_validate_song
+54/82 Test #324: cli.mgl_inspect .........................   Passed    0.44 sec
+      Start 343: cli.mgl_corpus_reproduce
+55/82 Test #328: cli.mgl_revision_missing_project ........   Passed    0.33 sec
+56/82 Test #333: cli.mgl_schema_stdout ...................   Passed    0.24 sec
+      Start 344: cli.mgl_fuzz_corpus
+      Start 345: cli.mgl_fuzz_usage
+57/82 Test #338: cli.mgl_coverage_drift ..................   Passed    0.17 sec
+      Start 346: cli.mgl_fuzz_bad_iterations
+58/82 Test #336: cli.mgl_examples_unwritable .............   Passed    0.21 sec
+      Start 347: cli.mgl_fuzz_missing_input
+59/82 Test #343: cli.mgl_corpus_reproduce ................   Passed    0.12 sec
+      Start 348: cli.mgl_patch_flow
+60/82 Test #334: cli.mgl_schema_usage ....................   Passed    0.40 sec
+      Start 351: oracle.visual_fixture
+61/82 Test #335: cli.mgl_examples_flag_usage .............   Passed    0.43 sec
+62/82 Test #340: cli.mgl_corpus_validate_song ............   Passed    0.32 sec
+63/82 Test #339: cli.mgl_coverage_usage ..................   Passed    0.34 sec
+      Start 380: core.pianoroll_palette_oracle
+      Start 387: core.pianoroll_keyboard_oracle
+      Start 398: core.pianoroll_drums_oracle
+64/82 Test #346: cli.mgl_fuzz_bad_iterations .............   Passed    0.36 sec
+65/82 Test #344: cli.mgl_fuzz_corpus .....................   Passed    0.48 sec
+      Start 518: core.mgl_compile_guard
+      Start 552: core.compare_metrics
+66/82 Test #345: cli.mgl_fuzz_usage ......................   Passed    0.49 sec
+67/82 Test #347: cli.mgl_fuzz_missing_input ..............   Passed    0.44 sec
+68/82 Test #351: oracle.visual_fixture ...................   Passed    0.34 sec
+69/82 Test #518: core.mgl_compile_guard ..................   Passed    0.10 sec
+70/82 Test #387: core.pianoroll_keyboard_oracle ..........   Passed    0.35 sec
+71/82 Test #398: core.pianoroll_drums_oracle .............   Passed    0.34 sec
+72/82 Test #380: core.pianoroll_palette_oracle ...........   Passed    0.49 sec
+73/82 Test #552: core.compare_metrics ....................   Passed    0.24 sec
+74/82 Test #348: cli.mgl_patch_flow ......................   Passed    1.30 sec
+75/82 Test  #63: metrics.validity_report .................   Passed    3.20 sec
+76/82 Test #267: cli.export ..............................   Passed    3.83 sec
+      Start 349: oracle.cli_bundle
+77/82 Test #165: ux.task_analysis_negative ...............   Passed    3.83 sec
+78/82 Test #349: oracle.cli_bundle .......................   Passed    0.33 sec
+79/82 Test #218: oracle.study_statistics .................   Passed    7.56 sec
+80/82 Test #219: oracle.validity_statistics ..............   Passed    7.95 sec
+81/82 Test #254: core.metric_catalog_target ..............   Passed    8.55 sec
+82/82 Test #215: oracle.metric_families ..................   Passed   33.79 sec
+
+100% tests passed out of 82
+
+Total Test time (real) =  35.37 sec
