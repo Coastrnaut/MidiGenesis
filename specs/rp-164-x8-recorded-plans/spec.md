@@ -96,6 +96,9 @@ arm's plan files.
 - Recorded hash written with MIDI export version 1 while the pinned CLI writes version 2: compared directly only when
   the two versions are provably identical for that realisation, otherwise through a version-1 re-encoding that passed a 100% version-2 self-check against the pinned CLI bytes,
   otherwise not comparable.
+- Census categories: identical = the recorded hash equals the pinned realisation's version-1 bytes (directly, when the
+  realisation has no same-pitch overlap, or via the self-checked re-encoder); drift = a comparable pair that differs;
+  not comparable = no pinned realisation, or overlaps present and the re-encoder self-check failed.
 - A4 (Claude plan followed by critique refinement): not realisable through the pinned CLI; reported as not_estimable.
 - Genre: MGL has no genre field, so genre adherence of LLM plans is not_estimable.
 

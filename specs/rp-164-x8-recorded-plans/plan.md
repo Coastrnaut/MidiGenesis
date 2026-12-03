@@ -64,6 +64,16 @@ out/paper-exp/x8/     # gitignored: plans/, proxy/, attempts.jsonl, rows.jsonl, 
 
 **Structure Decision**: same layout as X1-X7 (`exp/` scripts, `out/paper-exp/` raw outputs).
 
+## Inputs and units
+
+Inputs (read only, hashed into the manifest), under `C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/`:
+`real-claude-20261201T2103Z/{cells.jsonl,mgl/*.mgl}` (165 cells, 109 plans), `real-qwen-ctx66048-20261202T0220Z/{cells.jsonl,mgl/*.mgl}`
+(118 cells, 74 plans), `real-comparative-report-20261202.json` (A0-A3 recorded cells, used only for the not_estimable
+statement and coverage), and `docs/protocol/prompts/tuning.json` (30 prompts, sha256 9e7b95a7…).
+
+Units: measures 1-4 and 6 are per plan file (183); measure 5 is per (provider, arm, prompt, seed) cell, paired with the
+proxy cell of the same prompt and seed; the summary unit of measure 5 is the prompt at seed 2026 (n = 30 per arm).
+
 ## Design decisions (see research.md)
 
 - D1 Realiser: `mgl compile PLAN --seed S --out .mid --project .mgproj` (validator: `mgl validate PLAN`).
@@ -78,8 +88,9 @@ out/paper-exp/x8/     # gitignored: plans/, proxy/, attempts.jsonl, rows.jsonl, 
 - D6 Scoring: tempo first tempo vs hint ±1; key declared project key vs stated key (mode rules in spec
   Clarifications); metre only P021 6/8, P028 7/8. Genre: parser arms only (printed preset vs hint when hint is a
   preset), LLM not_estimable.
-- D7 Pairing: within provider, prompt and seed; ITT (missing/rejected LLM cell = not adherent) and PP (realised LLM
-  cells only); b/c counts and exact McNemar p (exploratory).
+- D7 Pairing: within provider, prompt and seed; ITT (a failed recorded cell, a plan the pinned validator rejects or a
+  plan that fails to compile = not adherent on every attribute) and PP (realised LLM cells only); a proxy cell that fails
+  counts as not adherent in both sets; b/c counts and exact McNemar p (exploratory).
 - D8 Constructs: regex keyword counts over plan files per arm.
 
 ## Complexity Tracking
