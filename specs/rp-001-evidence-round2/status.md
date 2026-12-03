@@ -54,16 +54,16 @@ the red-team reconcile RP-150 (OpenAlex search rerun). Earlier sync line: "Ledge
 | T044 ledger closure | all | open | 76 of 80 done; RP-086..RP-089 (C13) implemented_awaiting_review until RP-150 is reconciled |
 | T045 shortfall record | all | done | "Outcome against SC-001..SC-005" below |
 | T046 contrary-query audit | all | done | lit/search-log-redteam-C##.jsonl (80 of 80 reasons) |
-| T047 checklist second review | - | done | checklists/evidence.md 22 of 22 ticked; spec.md Clarifications "Checklist review 2026-12-03" |
+| T047 checklist second review | - | done | checklists/evidence.md 22 of 22 ticked; spec.md Clarifications "Checklist review 2026-12-03"; independent verification pass 2026-12-03 (tasks.md T047 note) |
 | T048 argument_note and no_direct_search | all | done | 80/80 notes; trail on all 8 reasons without a counted direct link (C03-R1: 10 queries, 3 sources) |
 
 ## Outcome against SC-001..SC-005 (T045), 2026-12-03
 
 Numbers from the generated `docs/lab/paper/validation-report.md` and `claim-evidence-matrix.csv` (tools/integrate.py
-output committed at 4edc693b; neither file is hand-edited, FR-009):
-- Links: 460 proposed, 366 verified and counted (target 240), 292 unique works, 158 of the counted links indirect.
-- SC-001: 76 of 80 reasons have 3 or more counted links (target 75): met. Shortfall: C09-R1, C14-R1, C17-R2 and C19-R2
-  stay at 2 counted links each.
+output rerun 2026-12-03, committed at e9dec9d9; neither file is hand-edited, FR-009):
+- Links: 467 proposed, 369 verified and counted (target 240), 295 unique works, 160 of the counted links indirect.
+- SC-001: 79 of 80 reasons have 3 or more counted links (target 75): met. Shortfall: C14-R1 stays at 2 counted links
+  (C09-R1, C17-R2 and C19-R2 reached 3 in e9dec9d9).
 - 80 of 80 reasons have at least 2 counted links; 0 blocked (C04-R4, blocked in round 1, now has 3 counted links).
 - SC-002: 8 reasons have no counted direct link (C03-R1, C03-R4, C07-R3, C09-R1, C09-R4, C14-R4, C18-R3, C19-R1; target
   at most 15): met; each has a no_direct_search trail in lit/C##.json.

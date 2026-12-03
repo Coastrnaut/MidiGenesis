@@ -108,7 +108,7 @@ Single pass after the evidence features; MVP = US1 (six fields), US2 adds the ed
 
 ## Phase 16: Convergence
 
-- [X] T048 Lead: re-review the round-7 node (FR-005 sentence, 275 words), counterargument correction and CL-14..CL-17, then rerun integrate.py per review-round7-C03.json fr005_decision and matrix_check (missing; owned by the lead)
+- [X] T048 Lead: re-review the round-7 node (FR-005 sentence, 275 words), counterargument correction and CL-14..CL-17, then rerun integrate.py per review-round7-C03.json fr005_decision and matrix_check (missing; owned by the lead) — verified 2026-12-03: committed claim-evidence-matrix.csv (integrate.py rerun, e9dec9d9, 369 counted) lists Vasileva2026large under C03-R3 (indirect, independent-review-round8-C03, supports, counted True); C03 counts R1 3/0, R2 4/4, R3 4/1, R4 6/0 match review-round8-C03.json matrix_check
 
 ## Phase 17: Convergence
 
