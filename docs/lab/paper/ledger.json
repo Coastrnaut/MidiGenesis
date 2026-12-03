@@ -2205,7 +2205,7 @@
      "claim-evidence-matrix.csv",
      "lit/C17.json"
     ],
-    "speckit": "RP-154 answered; merges awaiting re-review"
+    "speckit": "C17 round-4 review applied; counts R1 4/4 R2 2/1 R3 7/5 R4 3/3; M6(GPT)3 and Guo-Herremans await re-review"
    },
    "spec": "specs/rp-102-c17-r1-evidence"
   },
@@ -2233,7 +2233,7 @@
      "claim-evidence-matrix.csv",
      "lit/C17.json"
     ],
-    "speckit": "RP-154 answered; merges awaiting re-review"
+    "speckit": "C17 round-4 review applied; counts R1 4/4 R2 2/1 R3 7/5 R4 3/3; M6(GPT)3 and Guo-Herremans await re-review"
    },
    "spec": "specs/rp-103-c17-r2-evidence"
   },
@@ -2261,7 +2261,7 @@
      "claim-evidence-matrix.csv",
      "lit/C17.json"
     ],
-    "speckit": "RP-154 answered; merges awaiting re-review"
+    "speckit": "C17 round-4 review applied; counts R1 4/4 R2 2/1 R3 7/5 R4 3/3; M6(GPT)3 and Guo-Herremans await re-review"
    },
    "spec": "specs/rp-104-c17-r3-evidence"
   },
@@ -2289,7 +2289,7 @@
      "claim-evidence-matrix.csv",
      "lit/C17.json"
     ],
-    "speckit": "RP-154 answered; merges awaiting re-review"
+    "speckit": "C17 round-4 review applied; counts R1 4/4 R2 2/1 R3 7/5 R4 3/3; M6(GPT)3 and Guo-Herremans await re-review"
    },
    "spec": "specs/rp-105-c17-r4-evidence"
   },
@@ -2898,7 +2898,7 @@
    ],
    "spec": "specs/rp-134-c17-argument",
    "progress": {
-    "speckit": "RP-154 answered; merges awaiting re-review"
+    "speckit": "C17 round-4 review applied; counts R1 4/4 R2 2/1 R3 7/5 R4 3/3; M6(GPT)3 and Guo-Herremans await re-review"
    }
   },
   {
@@ -3872,6 +3872,10 @@
   {
    "date": "2026-12-03",
    "event": "RP-047,RP-048,RP-049,RP-120: implemented_awaiting_review - C03 round-5 review applied; counts R1 3/0 R2 4/4 R3 3/1 R4 6/0; Text2Score and Meng await re-review; new R3 needs blind red team"
+  },
+  {
+   "date": "2026-12-03",
+   "event": "RP-102,RP-103,RP-104,RP-105,RP-134: implemented_awaiting_review - C17 round-4 review applied; counts R1 4/4 R2 2/1 R3 7/5 R4 3/3; M6(GPT)3 and Guo-Herremans await re-review"
   }
  ]
 }
