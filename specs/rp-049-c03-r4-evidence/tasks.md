@@ -82,3 +82,7 @@ MVP = US1 (first music evidence for R4); then the trail and the nuances.
 
 - [X] T029 Add source_url and cache_sha256 (with cache_file) to the C03-R4 FID Lottery contrary entry (arxiv:2606.20536), copied from the same work's R4 link and re-hashed from docs/pdf per review-round5-C03.json contrary_reviews[R4 arxiv:2606.20536] (partial)
 - [X] T030 Add source_url (arXiv 2506.09501 v2 PDF) and cache_sha256 to the Yuan et al. contrary entry (doi:10.52202/085713-5653) and trim its 'task-dependent' FID-Lottery nuance to match the argument_note per review-round5-C03.json contrary_reviews[R4 doi:10.52202/085713-5653] (partial)
+
+## Phase 13: Convergence
+
+- [X] T031 Add answer_type (equal to the recorded answer code) to the three C03-R4 redteam_response items that lack it per review-round6-C03.json structural_check (partial)
