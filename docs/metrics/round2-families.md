@@ -449,7 +449,7 @@ exclusive, tick range, track, offending note ids). Score = satisfied weight / to
 | `section.excluded_role` | hard | no note of the role starts in the section; one item per offending track | track, offending notes |
 | `section.motif_return` | soft | a note tagged with the motif id starts in the section (untagged reuse: MG-266/267 metrics) | section |
 | `section.key` | hard | declared key at the section start (last key change at or before it, else the global key): same tonic and scale family | section |
-| `section.key_estimate` | soft | Krumhansl-Schmuckler estimate of the section's own notes matches | section |
+| `section.key_estimate` | soft | Krumhansl-Schmuckler estimate of the section's own notes matches; estimated from notes only (no chord-map emphasis, never the song's last chord; actual reads "estimated from notes") | section |
 | `song.duration` | hard | within one bar (MG-084 rule) | whole song |
 | `song.required_role` / `song.excluded_role` | hard | role plays / is silent anywhere | whole song or offending track |
 | `song.excluded_pitch_class` | hard | no pitched (non-drum) note with the pitch class; one item per offending track | track, offending notes |

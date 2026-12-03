@@ -213,7 +213,7 @@ std::optional<MetricResult> findMetric(const std::vector<MetricResult>& r, const
     return std::nullopt;
 }
 
-KeyEstimate estimateKey(const Composition& c) {
+KeyEstimate estimateKey(const Composition& c, KeyEvidence evidence) {
     static const double major[12] = {6.35, 2.23, 3.48, 2.33, 4.38, 4.09, 2.52, 5.19, 2.39, 3.66, 2.29, 2.88};
     static const double minor[12] = {6.33, 2.68, 3.52, 5.38, 2.60, 3.53, 2.54, 4.75, 3.98, 2.69, 3.34, 3.17};
     std::vector<double> h(12, 0.0);
@@ -222,7 +222,8 @@ KeyEstimate estimateKey(const Composition& c) {
         double w = t.role == TrackRole::Bass ? 2.0 : 1.0;
         for (const auto& n : t.notes) h[static_cast<std::size_t>(pc(n.pitch))] += w * double(n.duration);
     }
-    if (!c.chords.empty()) h[static_cast<std::size_t>(pc(c.chords.back().root))] *= 1.25;  // cadential emphasis
+    if (evidence == KeyEvidence::NotesAndFinalChord && !c.chords.empty())
+        h[static_cast<std::size_t>(pc(c.chords.back().root))] *= 1.25;  // cadential emphasis (reads the chord map)
     KeyEstimate best{{0, "major"}, -2.0};
     for (int k = 0; k < 12; ++k)
         for (int mode = 0; mode < 2; ++mode) {
@@ -564,10 +565,10 @@ AdherenceReport promptAdherence(const ai::ConstraintSet& q, const Composition& c
     auto addItem = [&](std::string name, std::string req, std::string act, bool hard, bool ok) { rep.items.push_back({std::move(name), std::move(req), std::move(act), hard, ok}); };
     double bpm = c.timeMap.bpmAt(0);
     if (q.tempo) addItem("tempo", std::to_string(*q.tempo).substr(0, 6), std::to_string(bpm).substr(0, 6), true, std::abs(*q.tempo - bpm) <= 0.5);
-    auto est = estimateKey(c);
+    auto est = estimateKey(c, KeyEvidence::NotesOnly);  // realised key from notes, not the chord map
     auto family = [](const std::string& s) { return (s == "minor" || s == "aeolian" || s == "harmonic_minor" || s == "melodic_minor") ? "minor" : s == "major" || s == "ionian" ? "major" : s; };
     if (q.key) addItem("key", theory::spellPitchClass(q.key->tonic, false) + " " + q.key->scale,
-                       theory::spellPitchClass(c.key.tonic, false) + " " + c.key.scale + " (estimated " + theory::spellPitchClass(est.key.tonic, false) + " " + est.key.scale + ")",
+                       theory::spellPitchClass(c.key.tonic, false) + " " + c.key.scale + " (estimated from notes " + theory::spellPitchClass(est.key.tonic, false) + " " + est.key.scale + ")",
                        true, q.key->tonic == c.key.tonic && std::string(family(q.key->scale)) == family(c.key.scale));
     if (q.meter) { auto m = c.timeMap.meterAtBar(0); addItem("meter", std::to_string(q.meter->first) + "/" + std::to_string(q.meter->second), std::to_string(m.numerator) + "/" + std::to_string(m.denominator), true, m.numerator == q.meter->first && m.denominator == q.meter->second); }
     if (q.durationSeconds) {
