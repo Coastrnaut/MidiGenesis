@@ -397,7 +397,8 @@ SpecialistOutput runSpecialist(const std::string& role, const Snapshot& s, const
         }
         if (!slots.empty()) brief["chords_per_beat"] = formatChordSlots(slots, beatsPerBar);
     }
-    const std::string commentary = detail::providerCommentary(ctx, titleOf(role), brief, out.provenance);
+    // MG-628: the specialist's commentary prompt carries the songwriter rules of its part (role.commentary.system v2).
+    const std::string commentary = detail::providerCommentary(ctx, titleOf(role), brief, out.provenance, role);
     if (!commentary.empty()) out.notes.push_back("commentary: " + commentary);
     // Native candidate (offline) for the window, else a deterministic regeneration of the window.
     RoleContext offline = ctx;

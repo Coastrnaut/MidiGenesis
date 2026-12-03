@@ -1,0 +1,41 @@
+# tail of the Release build log (full log 204 KB not kept); 0 lines matched 'error C|error LNK|: error'
+  test_layered_roll_accel.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-3\build\windows-msvc\tests\test_layered_roll_accel.dir\Release\test_layered_roll_accel.lib
+  test_context_ai_actions.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-3\build\windows-msvc\tests\test_context_ai_actions.dir\Release\test_context_ai_actions.lib
+  test_streaming_studio.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-3\build\windows-msvc\tests\test_streaming_studio.dir\Release\test_streaming_studio.lib
+  test_loop_region_audition.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-3\build\windows-msvc\tests\test_loop_region_audition.dir\Release\test_loop_region_audition.lib
+  test_variant_generation_panel.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-3\build\windows-msvc\tests\test_variant_generation_panel.dir\Release\test_variant_generation_panel.lib
+  test_session_view_restore.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-3\build\windows-msvc\tests\test_session_view_restore.dir\Release\test_session_view_restore.lib
+  test_studio_shutdown.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-3\build\windows-msvc\tests\test_studio_shutdown.dir\Release\test_studio_shutdown.lib
+  test_panels_tab.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-3\build\windows-msvc\tests\test_panels_tab.dir\Release\test_panels_tab.lib
+  test_crash_during_approval.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-3\build\windows-msvc\tests\test_crash_during_approval.dir\Release\test_crash_during_approval.lib
+  test_journey_followups.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-3\build\windows-msvc\tests\test_journey_followups.dir\Release\test_journey_followups.lib
+  test_studio_backup.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-3\build\windows-msvc\tests\test_studio_backup.dir\Release\test_studio_backup.lib
+  test_variant_ranking_panel.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-3\build\windows-msvc\tests\test_variant_ranking_panel.dir\Release\test_variant_ranking_panel.lib
+  1>
+  1>
+  sample_extension.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-3\build\windows-msvc\Release\sample_extension.exe
+  1>
+  1>
+  main.cpp
+  1>Automatic MOC and UIC for target midigenesis_mcp
+  1>
+  mcp_main.cpp
+  midigenesis_visualhost.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-3\build\windows-msvc\Release\midigenesis_visualhost.exe
+  1>Automatic MOC and UIC for target midigenesis
+  midigenesis_ws.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-3\build\windows-msvc\Release\midigenesis_ws.exe
+  main.cpp
+  main.cpp
+  mgl_cli.cpp
+  midigenesis_studio.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-3\build\windows-msvc\Release\midigenesis_studio.exe
+  midigenesis_ws_mcp.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-3\build\windows-msvc\Release\midigenesis_ws_mcp.exe
+  judge_cli.cpp
+  midigenesis_mcp.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-3\build\windows-msvc\Release\midigenesis_mcp.exe
+  listen_cli.cpp
+  1>Automatic MOC and UIC for target mg_core_tests
+  Generating Code...
+  mg_core_tests.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-3\build\windows-msvc\Release\mg_core_tests.exe
+  midigenesis.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-3\build\windows-msvc\Release\midigenesis.exe
+  1>Automatic MOC and UIC for target mg_qt_tests
+  1>Automatic MOC and UIC for target mg_studio_tests
+  mg_qt_tests.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-3\build\windows-msvc\Release\mg_qt_tests.exe
+  mg_studio_tests.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-3\build\windows-msvc\Release\mg_studio_tests.exe

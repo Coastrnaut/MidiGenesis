@@ -1,0 +1,31 @@
+[
+ {
+  "work_key": "doi:10.1080/09298215.2021.1873392",
+  "title": "Automatic melody harmonization with triad chords: A comparative study",
+  "authors": "Yin-Cheng Yeh; Wen-Yi Hsiao; Satoru Fukayama; Tetsuro Kitahara; Benjamin Genchel; Hao-Min Liu; Hao-Wen Dong; Yian Chen; Terence Leong; Yi-Hsuan Yang",
+  "year": 2021,
+  "venue": "Journal of New Music Research (arXiv 2001.02360)",
+  "doi": "10.1080/09298215.2021.1873392",
+  "arxiv": "2001.02360",
+  "openalex": "",
+  "url": "https://arxiv.org/abs/2001.02360",
+  "version": "published (read as arXiv v3 author copy)",
+  "access": "full_text",
+  "locator": "Sec 5.1.2, Figures 5-6; Sec 5.2, Table 1",
+  "finding": "In a 202-participant study, the two deep harmonizers generally won pairwise comparisons over the three non-deep methods (template matching, HMM, and a genetic algorithm whose fitness encodes music-theory rules) on harmonicity and overall preference; the rule-based GA was rated lowest of the automatic methods overall, though highest on interestingness.",
+  "entailment": "contrary: Encoding known constraints in rules or a theory-based fitness did not make the non-learned harmonizers competitive with trained models in listener preference.",
+  "bearing": "Encoding known constraints in rules or a theory-based fitness did not make the non-learned harmonizers competitive with trained models in listener preference.",
+  "context": "Six harmonizers (template matching, HMM, genetic algorithm with music-theory fitness, BiLSTM, MTHarmonizer, human) on HTPD3 lead sheets; online study with 202 participants.",
+  "limitations": "Melody harmonization with root-position triads only; one dataset (HTPD3); the GA and template methods are simple baselines, not tuned modern rule systems; online volunteer listeners.",
+  "directness": "indirect",
+  "counterevidence": "n/a (this entry is itself contrary evidence)",
+  "cache_sha256": "ee378f047ab702ea8a5d7c704a44bb80be19220e98d9ca5507b078e556bfb312",
+  "cache_file": "ax-2001.02360.pdf",
+  "source_url": "https://arxiv.org/pdf/2001.02360",
+  "target_reason": "C03-R1",
+  "verdict_proposed": "contrary",
+  "rebuttal_hint": "Concede that rule encodings lose to trained models in rated harmonic quality in this task; the claim only says rules encode constraints and expose parameters without training, not that they sound better. State this limitation explicitly next to Deep learning shallow gains, which points the other way.",
+  "revision": 3,
+  "scout": "contra"
+ }
+]

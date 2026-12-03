@@ -1,0 +1,31 @@
+[
+ {
+  "work_key": "url:usenix.org/conference/atc20/presentation/rebello",
+  "title": "Can Applications Recover from fsync Failures?",
+  "authors": "Anthony Rebello; Yuvraj Patel; Ramnatthan Alagappan; Andrea C. Arpaci-Dusseau; Remzi H. Arpaci-Dusseau",
+  "year": 2020,
+  "venue": "USENIX ATC 2020",
+  "doi": "",
+  "arxiv": "",
+  "openalex": "",
+  "url": "https://www.usenix.org/conference/atc20/presentation/rebello",
+  "version": "published",
+  "access": "full_text",
+  "locator": "Abstract; Sec 4.3, Table 2 (application findings)",
+  "finding": "Under injected fsync failures, none of five widely used stores (PostgreSQL, LMDB, LevelDB, SQLite, Redis) handled the failure correctly; outcomes included data loss, corruption, returning old versions and false failure reports, partly because file systems mark pages clean after a failed fsync so retry is ineffective.",
+  "entailment": "contrary: Transactional writes do not by themselves guard interrupted writes: mature transactional engines lost or corrupted data when the durability primitive failed.",
+  "bearing": "Transactional writes do not by themselves guard interrupted writes: mature transactional engines lost or corrupted data when the durability primitive failed.",
+  "context": "Fault injection of fsync failures on ext4/XFS/Btrfs and five applications (PostgreSQL, LMDB, LevelDB, SQLite, Redis) via the CuttleFS FUSE file system.",
+  "limitations": "Linux file systems (ext4, XFS, Btrfs), not Windows NTFS; single fsync-failure fault model; 2020 versions.",
+  "directness": "indirect",
+  "counterevidence": "n/a (this entry is itself contrary evidence)",
+  "cache_sha256": "81793e13087ca8b5922baa9356cee7c43f51c0c690fe178dc9fedb6f6a1d9c7a",
+  "cache_file": "usenix-atc20-rebello.pdf",
+  "source_url": "https://www.usenix.org/system/files/atc20-rebello.pdf",
+  "target_reason": "C09-R1",
+  "verdict_proposed": "contrary",
+  "rebuttal_hint": "Concede and keep the claim conditional on storage honouring durability; answer with fault-injection tests of the MidiGenesis save path (failed flush, torn write, rename failure) and the rule that billable work pauses on save failure; do not claim recoverability without those tests.",
+  "revision": 3,
+  "scout": "contra"
+ }
+]

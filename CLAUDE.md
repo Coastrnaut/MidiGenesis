@@ -39,15 +39,17 @@ After every ledger update regenerate `python -I scripts/feature_evidence.py` and
   is not a blocker (disjoint files plus a divergence note); gates and CI never hold a slot empty. Check the
   running agent count at every notification.
 - **Gates skip the Debug tests**: always use
-  `scripts/run-gates.ps1 -Steps "configure,build-debug,build-release,test-release,core-configure,core-build,core-test"`
-  (Debug is still built). Test presets run ctest in parallel (`jobs` 16); mark any test that shares
+  `scripts/run-gates.ps1 -Steps "configure,build-debug,build-release,test-release,core-configure,core-build-release,core-test-release"`
+  (Debug is still built as a compile check; owner 2026-12-03: core tests run on the Release core build, ~45 s instead
+  of ~210 s, and the Debug core build is left to CI). Test presets run ctest in parallel (`jobs` 16); mark any test that shares
   files with others `RUN_SERIAL`.
 - **Speed rules (owner, 2026-11-30)**: worktree agents build Release + the Qt-free core only (no Debug build; the
   lead gate and CI still compile Debug). Research/design-only features (no C++/CMake changes) skip native builds and
   run only their Python checkers plus `ctest --preset windows-msvc-release -R "^(governance|docs)\."`. The core-only
   test presets exclude the build-independent `governance.*`/`docs.*` Python checks (they run in the Release suite).
-  Agent cap: 6 build-heavy agents plus up to 2 doc/research-only agents. Agents build and test with at most 16 jobs
-  (`-j 16`); scripts start at most 4 helper processes at once (process-start failures 0xc0000142 seen under load).
+  Agent cap: 6 build-heavy agents plus up to 2 doc/research-only agents. Owner 2026-12-03: agents build and test with at most 8
+  jobs (`-j 8`, ctest `-j 8`) at below-normal priority (`cmd //c "start /belownormal /wait /b cmake --build ... -j 8"`,
+  children inherit it) so a running gate keeps the CPU; scripts start at most 4 helper processes at once (process-start failures 0xc0000142 seen under load).
   Owner 2026-12-01: agents build and test the Qt-free core with the `windows-msvc-core-release` presets (a Debug core
   build is ~25 GB per worktree); the lead gate and CI keep the Debug core build.
 - **Warm build slots (owner, 2026-12-03)**: build-heavy agents work in persistent slots
@@ -89,6 +91,17 @@ Spec Kit 1.2.4, Claude integration, Python scripts (`.specify/scripts/python`). 
 **Run the full Spec Kit skill workflow for every feature**: bind it (`python -I scripts/speckit_feature.py MG-XXX`),
 then invoke all eight skills in order — specify, clarify, plan, checklist, tasks, analyze, implement,
 converge — before gating. Never substitute scripts that write spec artifacts directly.
+**Review checklists before implement, not after the gate (lesson 2026-12-03)**: Round 5 agents generated checklists
+but left every item `[ ]`. `ledger.py set pass` refuses unchecked items, and editing spec.md/plan.md after the gated
+revision makes the evidence stale, so 23 of 27 gated features needed spec fixes and a second gate. Every feature agent
+therefore evaluates each checklist item against spec/plan/contracts right after `/speckit-checklist` and before
+`/speckit-analyze`. It ticks only items that are really met, fixes the spec or plan for the rest (contradictions
+between FR and Clarifications, undefined terms such as "fair share" or "the test set", Given/When/Then missing for
+a story, evidence logs not named, unstated privacy/no-resend/no-silent-switch rules), and reports 100% ticked
+before the branch is merged. The lead checks `grep -c "\- \[ \]" specs/<feature>/checklists/*.md` is 0 at merge.
+Generic requirements.md items: product-facing names (CLI commands, MCP tools, diagnostic codes, test names) and
+constitution-mandated constraints (Qt-free core, `python -I`) are not implementation details; internal function or
+class names in a spec are.
 
 ## Research lead (owner, 2026-12-02)
 - A separate research lead session studies how AI (in-app Claude API and local Qwen, and Claude Code over MCP/CLI)

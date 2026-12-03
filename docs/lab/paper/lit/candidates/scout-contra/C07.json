@@ -1,0 +1,31 @@
+[
+ {
+  "work_key": "doi:10.14778/2735508.2735509",
+  "title": "Coordination Avoidance in Database Systems",
+  "authors": "Peter Bailis; Alan Fekete; Michael J. Franklin; Ali Ghodsi; Joseph M. Hellerstein; Ion Stoica",
+  "year": 2014,
+  "venue": "Proceedings of the VLDB Endowment 8(3) (extended version arXiv 1402.2237)",
+  "doi": "10.14778/2735508.2735509",
+  "arxiv": "1402.2237",
+  "openalex": "",
+  "url": "https://arxiv.org/abs/1402.2237",
+  "version": "published (read as extended arXiv version)",
+  "access": "full_text",
+  "locator": "Abstract; Sec 1; Sec 6 (Experiences with coordination, TPC-C)",
+  "finding": "Serializable isolation is sufficient but often not necessary for correctness; invariant-confluence analysis showed many real integrity constraints (including most TPC-C invariants) can be maintained without coordination, giving a 25-fold throughput gain over prior TPC-C New-Order results.",
+  "entailment": "contrary: A whole-state revision check refuses concurrent proposals that would be safe to merge; checking only the invariants a change can violate would refuse fewer valid proposals.",
+  "bearing": "A whole-state revision check refuses concurrent proposals that would be safe to merge; checking only the invariants a change can violate would refuse fewer valid proposals.",
+  "context": "Invariant confluence analysis of database integrity constraints; TPC-C prototype on up to 200 servers.",
+  "limitations": "Distributed databases and throughput, not interactive music editing or refusal rates; analogical only.",
+  "directness": "indirect",
+  "counterevidence": "n/a (this entry is itself contrary evidence)",
+  "cache_sha256": "f392e0c2a3925f8b69dff6d99a0eaf1ea08f243c8f0af39310f3c56a986032b9",
+  "cache_file": "arxiv-1402.2237.pdf",
+  "source_url": "https://arxiv.org/pdf/1402.2237",
+  "target_reason": "C07-R1",
+  "verdict_proposed": "contrary",
+  "rebuttal_hint": "Concede the over-refusal cost already named in the claim and cite this as its principled source; answer that MidiGenesis scopes staleness to locked units and touched tracks rather than whole-project serializability where possible, and propose measuring false refusals of stale-but-disjoint proposals.",
+  "revision": 3,
+  "scout": "contra"
+ }
+]

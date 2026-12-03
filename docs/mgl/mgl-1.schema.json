@@ -53,6 +53,13 @@
           ],
           "type": "string"
         },
+        "mode": {
+          "enum": [
+            "snap",
+            "transpose"
+          ],
+          "type": "string"
+        },
         "target": {
           "$ref": "#/$defs/identifier"
         }
@@ -745,5 +752,5 @@
   ],
   "title": "MGL plan, version 1",
   "type": "object",
-  "x-mgl-schema-revision": 2
+  "x-mgl-schema-revision": 3
 }

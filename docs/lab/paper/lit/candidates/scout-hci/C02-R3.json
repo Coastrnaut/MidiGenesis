@@ -1,0 +1,36 @@
+{
+ "reason": "C02-R3",
+ "reason_text": "Because in real songs phrase and section boundaries are marked by cadential harmony and long notes, generators without explicit position information do not reproduce this marking, and a generator given an explicit timeline of boundary positions marks boundaries with a closing melodic tonic and long notes at the designated positions more often than its ablations, though listeners still identified them less often than in real songs.",
+ "scout": "hci",
+ "revision": 3,
+ "links": [
+  {
+   "work_key": "doi:10.1525/mp.2014.31.5.397",
+   "title": "Perceiving the Classical Cadence",
+   "authors": "David Sears; William E. Caplin; Stephen McAdams",
+   "year": 2014,
+   "venue": "Music Perception 31(5) (Crossref issued-date 2012; volume year 2014)",
+   "doi": "10.1525/mp.2014.31.5.397",
+   "arxiv": "",
+   "openalex": "W2028427866",
+   "url": "https://doi.org/10.1525/mp.2014.31.5.397",
+   "version": "published",
+   "access": "full_text",
+   "locator": "Results: Cadence categories, Fig 3 (p405-406, PDF p9-10); phrase-completion Fig 5 (p407, PDF p11)",
+   "finding": "Listeners' completion ratings differed strongly by cadence category, descending from perfect authentic to evaded cadences (large main effect of category), and in 85% of trials musicians strongly agreed that perfect authentic cadence excerpts could end a phrase.",
+   "entailment": "Perceptual evidence that listeners hear phrase closure through cadential harmony, supporting the first clause (boundaries are marked, and heard, through cadences).",
+   "context": "40 listeners (20 musicians, 20 nonmusicians) rated completion of 50 Mozart keyboard-sonata excerpts ending in five cadence categories (PAC, IAC, HC, DC, EV); mixed ANOVA. McGill repository copy (journal-paginated pp. 397-).",
+   "limitations": "Mozart keyboard sonatas, not popular songs; says nothing about generators or long notes.",
+   "directness": "indirect",
+   "counterevidence": "none found",
+   "cache_sha256": "47e3c6b1574287fb06278ada31ea3aa4d761892d732d63920e932d8fc1ed4a9c",
+   "cache_file": "sears2014-perceiving-cadence-mcgill.pdf",
+   "source_url": "https://mcgill.scholaris.ca/bitstreams/c009a21f-4472-449c-b71a-7232c427fdae/download",
+   "verdict_proposed": "include as perceptual support for the first clause only",
+   "revision": 3,
+   "scout": "hci"
+  }
+ ],
+ "contrary": [],
+ "note": "HCI/co-creativity venues yielded no study on boundary marking in generated music; the generator clauses rest on the existing music evidence."
+}

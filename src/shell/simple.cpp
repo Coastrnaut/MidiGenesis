@@ -15,7 +15,7 @@ bool blank(std::string_view s) {
 }
 }  // namespace
 
-Result<gen::ComposeRequest> simpleRequest(std::string_view prompt, const SimpleSettings& s) {
+Result<gen::ComposeRequest> simpleRequest(std::string_view prompt, const SimpleSettings& s, gen::PresetResolution* resolution) {
     const bool anySetting = s.genre || s.tempo || s.seconds || s.key;
     if (blank(prompt) && !anySetting)
         return Result<gen::ComposeRequest>::fail("shell.simple.empty_brief", "describe the song or choose at least one musical setting");
@@ -25,6 +25,7 @@ Result<gen::ComposeRequest> simpleRequest(std::string_view prompt, const SimpleS
     if (s.genre) {
         if (!gen::findPreset(*s.genre)) return Result<gen::ComposeRequest>::fail("shell.simple.genre", "unknown style " + *s.genre);
         c.genre = *s.genre;
+        c.presetResolution = gen::PresetResolution{*s.genre, "", 0, false, {}, *s.genre + " (chosen style)"};
     }
     if (s.tempo) {
         if (*s.tempo < kMinTempo || *s.tempo > kMaxTempo)
@@ -43,6 +44,7 @@ Result<gen::ComposeRequest> simpleRequest(std::string_view prompt, const SimpleS
     }
     auto plan = ai::planFromConstraints(c, s.seed);
     if (!plan) return Result<gen::ComposeRequest>::fail("shell.simple.plan", plan.error().message);
+    if (resolution) *resolution = c.presetResolution;
     gen::ComposeRequest req = ai::requestFromPlan(plan.value(), s.seed);
     std::string title(prompt.substr(0, 60));
     while (!title.empty() && std::isspace(static_cast<unsigned char>(title.back()))) title.pop_back();

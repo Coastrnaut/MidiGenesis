@@ -1,0 +1,77 @@
+# Tasks: Argument node C01 (RP-118)
+
+**Input**: specs/rp-118-c01-argument/ (spec.md, plan.md, research.md, data-model.md, contracts/c01-node.md, quickstart.md)
+**Prerequisites**: Phase B, after RP-038..RP-041 are implemented and the lead says "proceed".
+Paths are relative to `docs/lab/paper/` unless they start with `specs/`.
+Format: `- [ ] T### [P] [US#] description path`. No test tasks beyond the quickstart checks (research-only).
+
+## Phase 1: Setup
+- [X] T001 Create directory argument-nodes/ if missing (only C01.md is written there by this feature)
+
+## Phase 2: Foundational
+- [X] T002 [P] Collect the counted C01 links from claim-evidence-matrix.csv (rows starting `C01,`) into a trace table in the scratch dir C:/Users/rpanc/AppData/Local/Temp/claude/86cb68cd55a1d0bc/11a82ecd-8dae-4e3c-9afd-47feb53dc079/scratchpad/sk-c01/trace-C01.md
+- [X] T003 [P] Read the final C01 revised_claim, reason texts and argument notes from lit/C01.json (after RP-038..041) and the C01 section of counterarguments.md; add to the trace table
+- [X] T004 [P] Read X1-X7 results and RQ labels in experiments.md; record X1 (72/72, 60/60; fixed build, input, seed, one machine) and X2 (tempo/key/metre tie, ceiling; genre 24/24 vs 6/24 exploratory, offline parser, no LLM path) in the trace table
+- [X] T005 [P] Read revised claims of C02, C03, C07, C08, C15, C16, C17, C18, C20 in lit/C##.json and the provisional edges in argument-map.md (read only)
+
+## Phase 3: User Story 1 - Reader sees why C01 holds and how far (P1)
+Goal: six-field node in argument-nodes/C01.md. Independent test: quickstart.md steps 1-3.
+- [X] T006 [US1] Write the heading `### C01 (RP-118) - Plan, then compile` and **Claim (final)** in argument-nodes/C01.md: two clauses per research.md D1 (primary: checkable targets and attribute adherence for general-purpose LLMs; secondary: repeatable realisation of a fixed plan and local edits), saying no more than lit/C01.json revised_claim
+- [X] T007 [US1] Write **Warrant** in "C01, because R1 ...; R2 ...; R3 ...; R4 ..." form, stating that R1+R2 carry adherence and R3+R4 the secondary clause (research.md D2)
+- [X] T008 [US1] Write **Qualifiers**: general-purpose LLMs; symbolic output; one 21-prompt preprint comparison (MuseCoco); no published compiler test; X1 scope (fixed build, input, seed, one machine)
+- [X] T009 [US1] Write **Experiments**: X1 for (secondary clause) with numbers; X2 as limit (tie at ceiling, exploratory genre result, no LLM path); X3 (C03/C16), X4 (C07), X5 (C08), X6 (C13), X7 (C14) not bearing
+
+## Phase 4: User Story 2 - Counterargument answered or conceded (P1)
+Independent test: quickstart.md step 3 (counterargument traced to counterarguments.md C01).
+- [X] T010 [US2] Write **Strongest counterargument** = the C01 entry of counterarguments.md (adherence from domain training: ChatMusician 99.6% parseable; Text2midi beats two-stage MuseCoco) and **Response**: rebut only in scope (general-purpose LLMs without music fine-tuning); concede fine-tuned models, the format cost (Tam et al.) and the missing compiler test
+
+## Phase 5: User Story 3 - Edges explicit and non-circular (P2)
+Independent test: quickstart.md step 3 and SC-004.
+- [X] T011 [US3] Write **Edges** with relation (supports | depends on | qualifies) and one-line justification each, per research.md D5: confirm/revise/drop C01→C15, C16, C17, C18 (supports only where the target's revised claim relies on an explicit plan), C01 (secondary)→C20 supports, C03 relation, C07 qualifies, C02 sibling; mark each as confirmed | revised | dropped | new; no edge used as support in both directions
+- [X] T012 [US3] Add `Open items` (outside the six fields): recommended split of C01 into adherence vs reproducibility/edit-locality; merged links pending re-review (named, not used as support); and `Check: pending (lead adversarial check)`
+
+## Phase 6: Polish
+- [X] T013 Count words of the six field bodies (quickstart step 2): <= 250, hard limit 275; trim if over
+- [X] T014 Trace every factual statement to the trace table (matrix row, counterargument entry or X result); remove or fix any untraced statement; grep for music-quality wording (quickstart step 4)
+- [X] T015 Confirm `git diff --stat argument-map.md` is empty and only argument-nodes/C01.md was created; report to the lead
+
+## Dependencies
+RP-038..RP-041 done → T001 → T002-T005 [P] → T006 → T007 → T008 → T009 → T010 → T011 → T012 → T013 → T014 → T015.
+
+## Parallel opportunities
+T002-T005 read different sources and can run together.
+
+## Implementation strategy
+MVP = US1 (claim, warrant, qualifiers, experiments), then US2 counterargument, US3 edges, then the word and trace
+checks. One file written; no git writes.
+
+## Phase 7: Convergence
+Source: lit/review-round3-C01.json node_review and claim_wording, and the lead's round-3 decisions (2026-12-03).
+Round-3 write scope adds the claim-level fields of lit/C01.json (revised_claim, counterargument, wording_log).
+- [X] T016 Align lit/C01.json `revised_claim` with the node (one claim, two clauses: adherence via R1+R2; repeatable realisation (X1) and local edits via R3+R4) and mention NotaGen and GAD; append a wording_log entry per review claim_wording (contradicts)
+- [X] T017 Replace the qualifier "counted R3 links are outside music" with the reviewer's qualifier ("R3's music link is one 11-run example with unstated settings") per review node_review issue 1 (contradicts)
+- [X] T018 Add NotaGen to the counterargument field, described as attribute-conditioned, domain-trained and single-stage, close to the classifier ceiling, human scores still preferred per review node_review issue 2 (missing)
+- [X] T019 Add Grammar-Aligned Decoding beside Tam et al. in the R2 cost concession per review node_review issue 3 (missing)
+- [X] T020 Cite X1 in claim clause (b) per review node_review issue 4 (partial)
+- [X] T021 Rewrite Open items (all five merges reviewed in round 3; NotaGen moved to the counterargument; red team RP-138 pending) per review node_review issue 6 (partial)
+- [X] T022 Change the C15-C18 edge from "confirmed" to proposed, and the C02 edge to "same pillar (P1), no inferential edge; in MidiGenesis the typed plan carries the hierarchy (design)" per review node_review issue 7 and edge_c01_c02 (contradicts)
+- [X] T023 Recount the six field bodies (<= 275 words, target 250) and re-trace every statement to the round-3 counted links per FR-002 and FR-004 (partial)
+
+## Phase 8: Convergence
+
+- [X] T024 Adapt the red team's proposed claim wording into lit/C01.json `revised_claim` (LLMs without music training; checkable targets and detectable malformed output; one small preprint; untested compiler; music-trained or verifier-trained direct generators can match or exceed; format cost; repeatability and edit locality argued elsewhere) and log it in `wording_log` per redteam proposed_claim_wording and lead rule 5 (contradicts)
+- [X] T025 Rewrite the claim-level `counterargument` around the strongest counterargument (MusicConstraintBench/MusicRLVR 0.797 with no plan layer plus Text2midi): concede that adherence can come from checking plus training and state what the typed plan still adds only where evidenced per redteam strongest_counterargument and lead rule 2 (partial)
+- [X] T026 Correct `gaps` (preservation is measured: 2609.34994; add MusicConstraintBench as the scoped-baseline measurement; record the R3/R4 replacement) per redteam R4 overstated_links and lead rule 3 (contradicts)
+- [X] T027 Add a claim-level `redteam_response` summary (claim verdict narrow, adopted) beside the per-reason fields per lead rule 1 (missing)
+- [X] T028 Rewrite the node's Claim, Warrant, Qualifiers and Strongest counterargument + Response for the new R3 (plan-level checking) and R4 (realisation by construction), answering MusicRLVR + Text2midi head-on; drop the two-clause (b) form; keep <= 275 words per lead rules 1-2 and FR-002 (contradicts)
+- [X] T029 Update the node's Experiments and Edges: X1 moves with repeatability to C20 (proposal), X2 bears on the new R4 as limited evidence; drop "(b) supports C20" per lead rule 1 (partial)
+- [X] T030 Rewrite the node's Open items: a per-finding red-team response summary (a/b/c/d), proposals to move repeatability to C20 and edit locality to C07 with the red team's wordings, no edits to other claims' files per lead rule 1 (missing)
+- [X] T031 Recount the six fields (<= 275 words) and trace every statement to counted links after the red-team merges per FR-002 and FR-004 (partial)
+
+## Phase 9: Convergence
+
+- [X] T032 Shorten revised_claim to the review's proposed wording (numbers and concessions move to counterargument/qualifiers; two preprints; compiler untested; checking or verifier training raise adherence without a plan, incl. inference-time reranking 0.393) and log it in wording_log per review-round4 claim_wording (partial)
+- [X] T033 Update the claim-level counterargument and gaps: Text2midi with correct key-agreement meaning and TB p = 0.1102; inference-time rerank 0.393; narrowed gaps for R3/R4 referencing the logged no-direct trails per review-round4 claim_wording and no_direct_search_review (partial)
+- [X] T034 Rewrite the node: only counted links in the warrant, compiler "designed to" not achieved, mention the twelve-tone harness (comparative, mechanism not isolated), MusicRLVR answer weakened by Table 3, <= 275 words per review-round4 node_review (contradicts)
+- [X] T035 Update Open items: new R3/R4 had no blind red team of their own (open item); explain the C17 edge (same pillar, not "enables" per argument-map); stale C01-R3 pointers in argument-map.md and experiments.md X1 for the lead per review-round4 node_review and displaced_reasons_review (partial)
+- [X] T036 Add a wording_log entry for this round's corrections per review-round4 wording_log_review (missing)

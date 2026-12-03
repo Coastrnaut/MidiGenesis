@@ -1,0 +1,5 @@
+# CTest must fail on an injected quality claim (guide restored afterwards)
+1117: QUALITY-CLAIM docs/guides/song-and-album.md:55 musical-quality claim 'great-sounding'
+1117: song album guide: 15 steps, 27 commands, 20 tools, 10 metrics, 1 presets checked; 1 defects
+1/1 Test #1117: docs.song_album_guide_mg640 ......***Failed  Required regular expression not found. Regex=[song album guide: [0-9]+ steps, [0-9]+ commands, [0-9]+ tools, [0-9]+ metrics, [0-9]+ presets checked[^ ]* 0 defects
+	1117 - docs.song_album_guide_mg640 (Failed)

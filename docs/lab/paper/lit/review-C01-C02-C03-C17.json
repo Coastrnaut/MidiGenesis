@@ -1,0 +1,609 @@
+{
+ "reviewer": "independent-review-4",
+ "date": "2026-12-03",
+ "method": "Recomputed sha256 of every cached PDF (all 32 recorded hashes match cache files). Resolved all DOIs via doi.org CSL-JSON (Crossref/DataCite) and all arXiv IDs via the arXiv API. Read each locator in the cached text (pdftotext for Yin 2023, Van Balen 2015, Hooked 2013). Fetched the ACL Anthology PDF of ChatMusician to compare with the arXiv copy (stored only in the session scratchpad). The 'missed_contrary' items marked abstract_only were not read in full. Text2midi and Schon-Tompits contrary numbers were not re-verified (DOIs resolve).",
+ "links": [
+  {
+   "reason": "C01-R1",
+   "work_key": "arxiv:2306.00110",
+   "identity": "ok (arXiv 2306.00110v1, 2023-05-31; authors/title match; unpublished preprint, correctly marked)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "notes": "Table 4 (PDF p.8) confirms ASA 77.59 / 57.64 (GPT-4) / 31.98 (BART-base); Sec 4.2 confirms 21 test prompts and manual GPT-4 web-UI generation. Only link under R1 that actually compares against direct LLM note writing; small n and manual generation are correctly stated. sha256 matches cache."
+  },
+  {
+   "reason": "C01-R1",
+   "work_key": "arxiv:2201.10936",
+   "identity": "ok (arXiv v4 comment 'Published in ICLR 2023'; arXiv year 2022, venue year 2023)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "notes": "Supports only the first half of the revised reason (explicit attributes act as followed targets); FIGARO is compared with other controllable trained baselines, not with direct LLM note generation. Trained generator, descriptions extracted from ground truth: relabel indirect."
+  },
+  {
+   "reason": "C01-R1",
+   "work_key": "doi:10.5281/zenodo.5574609",
+   "identity": "ok (DataCite record and arXiv 2109.00663 match; ISMIR 2021)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "notes": "Sec 4.2 (PDF p.5): 92.27% / 94.63% confirmed on 500 phrases from 20 test songs. Trained generators, plan copied from real songs; no comparison with direct LLM generation. Relabel indirect."
+  },
+  {
+   "reason": "C01-R2",
+   "work_key": "acl:2024.findings-acl.373",
+   "identity": "mismatch: author list is the arXiv v1 list (35 names incl. Ziyu Wang, Pengfei Li, Jingcheng Wu, different order); the ACL Findings version per Crossref has 32 authors and pages 6252-6271. Text read was the arXiv PDF (sha matches arxiv-2402.16153). I fetched the ACL PDF: Table 6 values (99.6/94.6/65.4) and the malformed-ABC sentence are identical, so only metadata needs fixing",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "notes": "Countable once authors/pages are taken from the published record and the ACL PDF sha is recorded. Note GPT-4 invalid rate is only 5.4%, so the size of the problem for strong LLMs is modest; parseability is not musical validity (stated)."
+  },
+  {
+   "reason": "C01-R2",
+   "work_key": "arxiv:2201.11227",
+   "identity": "ok (ICLR 2022)",
+   "locator_checked": "yes",
+   "finding_accurate": "overstated",
+   "verdict": "weak",
+   "directness": "indirect",
+   "notes": "Sec 4.1 / Table 2: SQL validity 43%->72% for GPT-3 13B confirmed and Vega-Lite errors eliminated for GPT-3 13B, but for SMCalFlow the paper says models produce well-typed programs '97% of the time or more' with CSD, i.e. not eliminated. Rephrase to 'eliminated for Vega-Lite (GPT-3 13B) and raised SMCalFlow validity to >=97%'. Also: constraints act during decoding, MidiGenesis validates after generation (stated)."
+  },
+  {
+   "reason": "C01-R2",
+   "work_key": "doi:10.18653/v1/2021.emnlp-main.779",
+   "identity": "ok",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "notes": "Results text (PDF p.4): 12% of T5-3B Spider predictions cause execution errors; with PICARD 'only 2% of the predictions are unusable' (beam search found no valid query). Close paraphrase; strictly the 2% are unusable outputs, not execution errors. Fine-tuned T5, not prompted general LLMs (stated)."
+  },
+  {
+   "reason": "C01-R3",
+   "work_key": "arxiv:2408.04667",
+   "identity": "ok (v5 title matches; preprint, venue unverified as stated)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "notes": "Abstract numbers (up to 15% accuracy variation, up to 70% best-worst gap, temperature 0 / top-p 1 / fixed seed, 5 models x 8 tasks x 10 runs) confirmed. Entailment overstates: 'irreducibly nondeterministic' does not follow; the study used hosted APIs, and local greedy decoding can be repeatable. Supports only the premise that LLM outputs vary in practice."
+  },
+  {
+   "reason": "C01-R3",
+   "work_key": "doi:10.1145/3697010",
+   "identity": "ok (TOSEM 34(2):1-28, 2025; read arXiv 2308.02828v2)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "notes": "75.76/51.00/47.56% confirmed (Table 2 / RQ1.1); RQ2 answer confirms temperature 0 does not guarantee determinism. Code domain; premise-only support, as above."
+  },
+  {
+   "reason": "C01-R4",
+   "work_key": "arxiv:1612.01010",
+   "identity": "ok (ICML 2017, PMLR 70:1362-1371)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "notes": "Sec 4.1 'Description' (PDF p.7) confirms regenerating any rectangular region (chord, bar or part) in MuseScore, and Sec 1 the positional unary constraints. Mechanism by construction only, as the worker states."
+  },
+  {
+   "reason": "C01-R4",
+   "work_key": "arxiv:2306.08620",
+   "identity": "ok (TMLR 04/2024 per PDF header and arXiv comment)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "notes": "Infilling-control definition and match with autoregressive models for prompted generation confirmed (abstract, Sec 1-2). Mechanism only."
+  },
+  {
+   "reason": "C01-R4",
+   "work_key": "arxiv:2008.06048",
+   "identity": "ok (arXiv preprint, correctly marked)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "notes": "Abstract/Sec 1-3 confirm track- and bar-level inpainting so users can regenerate sections they are unsatisfied with. Capability description, no measurement (stated)."
+  },
+  {
+   "reason": "C02-R1",
+   "work_key": "arxiv:2405.09901",
+   "identity": "ok (ICLR 2024)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "notes": "Sec 5.3 confirms significant ILS advantage for chord and accompaniment. Caveat the worker missed: both baselines are also given phrase labels ('+ ph.l.'), so the comparison isolates the cascaded multi-level hierarchy, not the presence of explicit form labels; ILS is the authors' own metric. Trained diffusion models: indirect."
+  },
+  {
+   "reason": "C02-R1",
+   "work_key": "doi:10.5281/zenodo.5574609",
+   "identity": "ok",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "weak",
+   "directness": "indirect",
+   "notes": "Numbers confirmed (Sec 4.2), but the tonic-at-boundary rates have no ablation (they only match the corpus), and the listener comparison removes the basic melody/rhythm framework, not the section/phrase hierarchy. So the finding does not isolate 'section hierarchy exposes global form'."
+  },
+  {
+   "reason": "C02-R1",
+   "work_key": "doi:10.5281/zenodo.4245389",
+   "identity": "ok (ISMIR 2020; Zenodo record matches)",
+   "locator_checked": "yes",
+   "finding_accurate": "overstated",
+   "verdict": "weak",
+   "directness": "indirect",
+   "notes": "Table 2 (PDF p.6): Model B (with structure events) beats Model A on most metrics, BUT on the long-term structureness indicator SI15 Model A without structure events scored 0.14 vs 0.12 for Model B at the same loss (0.11 at the best checkpoint). So structure tokens did not improve the global-form measure; 'improved most objective metrics' hides that the improvement is in pitch/groove/chord metrics. This is closer to contrary evidence for R1."
+  },
+  {
+   "reason": "C02-R2",
+   "work_key": "doi:10.1109/tmm.2022.3161851",
+   "identity": "ok (IEEE TMM 25:3495-3508, 2023; read arXiv v2)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "notes": "Table II: melody inconsistency .33 prompt-based vs .13 Theme Transformer vs .09 original confirmed; drift shown in Fig. 1 for one example. Theme gap 9.48 vs 12.24 bars (SD 11.32), authors themselves note the gap. Trained model: indirect."
+  },
+  {
+   "reason": "C02-R2",
+   "work_key": "arxiv:2208.14345",
+   "identity": "ok (ISMIR 2022 per PDF footer)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "notes": "97.79% confirmed (Sec 4.3), with an ablation (Settings 1-2) showing the expert system/development strategies are preferred. Caveats: 'form accuracy' is similarity among same-labelled phrases, so copying would score highly; subjective test has 10 listeners; the full system includes a trained refinement network."
+  },
+  {
+   "reason": "C02-R2",
+   "work_key": "doi:10.1109/taffc.2017.2737984",
+   "identity": "ok (IEEE TAFFC 10(4):510-523, 2019; read arXiv 1812.04832 preprint)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "notes": "Sec 5.4 confirms detected patterns are imposed as hard constraints that ensure themes and motives recur. Guarantee by construction (stated)."
+  },
+  {
+   "reason": "C02-R3",
+   "work_key": "arxiv:2010.07518",
+   "identity": "ok (preprint; arXiv comment gives the venue as Proc. 2020 Joint Conference on AI Music Creativity, CSMC-MuMe 2020, so the venue can be recorded)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "notes": "Sec 5 confirms P<.0001, V-I 0.89/0.84/0.94 vs 0.47, 72% of whole-or-longer notes at section-closing phrase ends. Single corpus (POP909)."
+  },
+  {
+   "reason": "C02-R3",
+   "work_key": "doi:10.5281/zenodo.5574609",
+   "identity": "ok",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "weak",
+   "directness": "indirect",
+   "notes": "Same Sec 4.2 numbers as C02-R1. No condition without the harmonic frame is reported for tonic closure, and the chords are copied from source songs, so matching corpus closure rates does not show that the frame causes the alignment."
+  },
+  {
+   "reason": "C02-R3",
+   "work_key": "arxiv:1811.08380",
+   "identity": "ok (MMRP 2019 per arXiv journal-ref)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "weak",
+   "directness": "indirect",
+   "notes": "Table I / Fig. 6 confirm n=106 and p<0.05 for all pairs. But the study does not examine phrase or section boundaries at all: it shows that seeing future chords improves a composite rating (interactivity/complexity/structure) and VMO repetition. It fails the because test for the boundary-synchronization reason."
+  },
+  {
+   "reason": "C02-R4",
+   "work_key": "arxiv:2305.15771",
+   "identity": "ok (NeurIPS 2023 spotlight per arXiv comment)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "notes": "~12% autonomous success and 41/50 (82%) BW, 35/50 (70%) Logistics with VAL backprompting confirmed (Table 4); Mystery BW 5/50 (stated). PDDL plans, not music."
+  },
+  {
+   "reason": "C02-R4",
+   "work_key": "arxiv:2310.01798",
+   "identity": "ok (ICLR 2024)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "notes": "Sec 3 Tables 2-3 confirm that gains depend on oracle labels and that intrinsic self-correction does not help and can lower accuracy. Reasoning benchmarks only; see missed contrary (Self-Refine) for generation tasks."
+  },
+  {
+   "reason": "C03-R1",
+   "work_key": "doi:10.1613/jair.3908",
+   "identity": "ok (JAIR 48:513-582; arXiv 1402.0585 is the journal PDF with journal pagination)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "notes": "Sec 4.2 (journal p.560) confirms 'very effective', 'very popular', 'very labor-intensive' and the trend to constraint satisfaction. Same page also says almost all approaches fall short of professional composers (not reported as contrary)."
+  },
+  {
+   "reason": "C03-R1",
+   "work_key": "doi:10.1145/3108242",
+   "identity": "ok (ACM CSUR 50(5), 2017; read arXiv copy, pagination caveat stated)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "notes": "Confirmed cadence as a hard constraint (arXiv line ~909) and metaheuristics allowing any type of constraint (~539). Survey (secondary)."
+  },
+  {
+   "reason": "C03-R1",
+   "work_key": "doi:10.1109/taffc.2017.2737984",
+   "identity": "ok",
+   "locator_checked": "yes",
+   "finding_accurate": "overstated",
+   "verdict": "weak",
+   "directness": "direct",
+   "notes": "The correlations 0.9748/0.9918/0.9993 (vs random 0.41/0.21/0.62) are the three tension measures of ONE piece (Kabalevsky's 'Clowns', Fig. 10, Sec 7.2), not 'optimized pieces'. The target is the template's own profile and Sec 7.3 notes outputs tend to revert to the template. Restate as a single-example result."
+  },
+  {
+   "reason": "C03-R2",
+   "work_key": "arxiv:2208.14345",
+   "identity": "ok",
+   "locator_checked": "yes",
+   "finding_accurate": "overstated",
+   "verdict": "weak",
+   "directness": "indirect",
+   "notes": "The finding attributes 97.79% form accuracy to 'the rule-based expert system'; the paper reports it for MeloForm as a whole (expert system plus trained refinement network). Verse-chorus, rondo, variational and sonata forms are described as possible uses (Sec 4.4), not evaluated. Because the full system includes a trained component it is also only partial support for 'without training'."
+  },
+  {
+   "reason": "C03-R2",
+   "work_key": "doi:10.1109/taffc.2017.2737984",
+   "identity": "ok",
+   "locator_checked": "yes",
+   "finding_accurate": "overstated",
+   "verdict": "weak",
+   "directness": "direct",
+   "notes": "Same issue as C03-R1: 'outputs matched the target profiles with correlations 0.97-0.999' generalizes a single example piece; targets were taken from the template, not freely supplied by a user."
+  },
+  {
+   "reason": "C03-R3",
+   "work_key": "doi:10.1613/jair.3908",
+   "identity": "ok",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "notes": "Sec 4.2 (journal pp.560-561) confirms 'no silver bullet', CA material 'very rough' and lacking structure, and hybridization as the way forward. Qualitative survey judgement."
+  },
+  {
+   "reason": "C03-R3",
+   "work_key": "arxiv:1709.01620",
+   "identity": "ok (preprint of a Springer book, stated)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "notes": "Sec 1.2.3 confirms the pros/cons list. It is a 'quick comparison' inspired by Mozer (1994) between two LEARNED families (Markov vs deep nets), not procedural vs learned; secondary and qualitative. Acceptable but thin."
+  },
+  {
+   "reason": "C03-R3",
+   "work_key": "doi:10.1007/s10994-023-06309-w",
+   "identity": "ok (Machine Learning 112(5):1785-1822)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "weak",
+   "directness": "direct",
+   "notes": "Finding confirmed (Sec 6, PDF p.24; Sec 7, PDF p.29). The entailment is wrong in one respect: MAIA Markov is a corpus-trained statistical model, so this is not evidence that 'non-trained methods remain competitive'. And equal ratings from different mechanisms show parity, not differing inductive biases; it fails the why test for R3. Better used as context for C03 overall (non-deep methods remain competitive)."
+  },
+  {
+   "reason": "C03-R4",
+   "work_key": "doi:10.1609/aaai.v32i1.11694",
+   "identity": "ok (AAAI 2018)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "notes": "Fig. 5 / 'Random Seeds and Trials' confirms two 5-seed groups giving statistically different distributions. RL training variance, not sampling from a procedural generator."
+  },
+  {
+   "reason": "C03-R4",
+   "work_key": "arxiv:2103.03098",
+   "identity": "ok (MLSys 2021 = Proceedings of MLSys vol. 3; the PDF header 'Proceedings of the 3rd MLSys Conference, Austin' is template text in the submitted arXiv v1)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "weak",
+   "directness": "indirect",
+   "notes": "The paper recommends randomizing seed-controlled sources rather than fixing them; this supports 'sample several seeds' but cuts against 'fixing seeds' as the route to comparable results. Only half the revised reason is supported; the other half is mildly contrary."
+  },
+  {
+   "reason": "C17-R1",
+   "work_key": "doi:10.5281/zenodo.4245389",
+   "identity": "ok",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "notes": "Table 2 SI15 0.10-0.14 vs 0.35 and Fig. 4 (no repetition beyond ~10 s vs 20-30 s in the human piece) confirmed. Structureness was computed on audio renderings (stated). Trained model: indirect."
+  },
+  {
+   "reason": "C17-R1",
+   "work_key": "arxiv:1809.04281",
+   "identity": "ok (ICLR 2019; arXiv title is just 'Music Transformer')",
+   "locator_checked": "yes",
+   "finding_accurate": "overstated",
+   "verdict": "weak",
+   "directness": "indirect",
+   "notes": "Sec 4.2.1 is a qualitative observation from a single priming example (Chopin Op. 10 No. 5); 'relative attention was needed' overstates it. As the worker notes, the remedy is learned attention, so it supports the implicit alternative as much as explicit coordination."
+  },
+  {
+   "reason": "C17-R1",
+   "work_key": "doi:10.1109/tmm.2022.3161851",
+   "identity": "ok",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "notes": "Sec VII-B confirms the drift and that the model cannot learn when to reuse the theme across sections, which the authors attribute to 512-token training sequences (stated)."
+  },
+  {
+   "reason": "C17-R2",
+   "work_key": "arxiv:2010.07518",
+   "identity": "ok",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "notes": "Sec 4 confirms 50-90% coverage by repeated melodic phrases and 20% exact section repetition (29% suffix, 18% prefix repeats). Corpus evidence for recurrence only, not for anchoring."
+  },
+  {
+   "reason": "C17-R2",
+   "work_key": "doi:10.5281/zenodo.1415037",
+   "identity": "ok (ISMIR 2015; Zenodo record matches)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "notes": "Confirmed: timbral recurrence predicts recognizability (coefficient 0.05, CI 0.01-0.10) and symbolic models suggest recognizable melodies are more repetitive; marginal R2 only .06-.10. Small, correlational, audio-based effect; vocal prominence dominates (stated). Uses Hooked! data, so it is not independent of the 2013 pilot."
+  },
+  {
+   "reason": "C17-R2",
+   "work_key": "ismir:2013-000101",
+   "identity": "ok (ISMIR 2013 PDF title/authors match; no DOI recorded)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "weak",
+   "directness": "indirect",
+   "notes": "Results are in Sec 4 (not Sec 3). This is a 26-tester pilot showing only that recognition times differ between sections of a song (F(128,964)=1.55, p<.001). It says nothing about repetition; the entailment's '(often repeated)' is not in the paper, and in its example the verse and bridge differ from the vocal entry and pre-chorus, not the chorus. Fails the why test for 'repeated hooks are anchors'."
+  },
+  {
+   "reason": "C17-R3",
+   "work_key": "arxiv:2108.05064",
+   "identity": "ok (ISMIR 2021)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "notes": "Table 2 confirms the hard (same-song) test 0.467 vs 0.361/0.398 and Table 3 the user study (30 subjects) with a remaining 'favorite' gap. Arbitrary 4-bar gaps, not section seams."
+  },
+  {
+   "reason": "C17-R3",
+   "work_key": "arxiv:2008.01291",
+   "identity": "ok (ISMIR 2020)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "weak",
+   "directness": "indirect",
+   "notes": "Table 1 confirms pitch accuracy 0.799 (similar contexts, top 10%) vs 0.461 (dissimilar, bottom 10%). But accuracy is reconstruction of the held-out original: when past and future contexts are near-identical the answer can be copied. Lower accuracy for dissimilar contexts does not show that seams are harder to make compatible."
+  },
+  {
+   "reason": "C17-R3",
+   "work_key": "arxiv:2010.07518",
+   "identity": "ok",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "notes": "The V-I boundary statistics are in Sec 5. The second half ('non-melodic phrases often act as transitions') comes from the structure-labelling description in Sec 3 (~PDF p.4), a labelling remark rather than a measured finding; fix the locator or drop that half."
+  },
+  {
+   "reason": "C17-R4",
+   "work_key": "doi:10.1109/taffc.2017.2737984",
+   "identity": "ok",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "notes": "Sec 5.1 confirms that the template's rhythm and dynamics are constants and Sec 7.2 confirms the correlations. Separation holds by construction, for a single example piece (should be stated), and for tonal tension rather than loudness/density energy (stated)."
+  },
+  {
+   "reason": "C17-R4",
+   "work_key": "arxiv:2010.06230",
+   "identity": "ok (preprint; the arXiv comment gives the venue as 2020 Joint Conference on AI Music Creativity, which can be recorded)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "notes": "Results text and Fig. 2 confirm that the tensile-strain direction largely keeps rhythm while cloud diameter changes the melody rhythm somewhat (stated as partial)."
+  }
+ ],
+ "reasons": [
+  {
+   "id": "C01-R1",
+   "countable_links": 3,
+   "comment": "Countable, but only MuseCoco tests the 'vs direct LLM note generation' clause (21 prompts, manual web UI, preprint). FIGARO and Dai support only 'explicit attributes are followed'. Relabel both indirect."
+  },
+  {
+   "id": "C01-R2",
+   "countable_links": 1,
+   "comment": "PICARD only. ChatMusician becomes countable once its author list/pages are taken from the ACL record; Synchromesh once the SMCalFlow wording is fixed (then 3). The detection half is true by construction; the literature supports the prevention half via decoding-time constraints, not post-hoc validation."
+  },
+  {
+   "id": "C01-R3",
+   "countable_links": 2,
+   "comment": "Both support only the premise that LLM outputs vary in practice (hosted APIs, non-music tasks). The isolation conclusion is a design property, not an empirical finding. R3 does not bear on constraint adherence, the subject of C01."
+  },
+  {
+   "id": "C01-R4",
+   "countable_links": 3,
+   "comment": "Mechanism-by-construction only; no measurement of preserved material. Like R3, it is weakly related to constraint adherence."
+  },
+  {
+   "id": "C02-R1",
+   "countable_links": 1,
+   "comment": "Only Wang et al. 2024 survives, and its baselines also receive phrase labels. The Jazz Transformer's own Table 2 shows structure events did NOT raise long-term structureness (SI15). Dai 2021 does not ablate the hierarchy. The reason is under-supported."
+  },
+  {
+   "id": "C02-R2",
+   "countable_links": 3,
+   "comment": "Adequate. Two of three are by-construction guarantees (MeloForm, MorpheuS); only Theme Transformer is a comparative measurement."
+  },
+  {
+   "id": "C02-R3",
+   "countable_links": 1,
+   "comment": "Only the Dai 2020 corpus analysis survives. The generation-side 'explicit frame places boundary events' has no counterfactual evidence, and Chen 2019 does not address boundaries."
+  },
+  {
+   "id": "C02-R4",
+   "countable_links": 2,
+   "comment": "Both indirect (PDDL, reasoning QA). Self-Refine-type contrary evidence for generative tasks is missing."
+  },
+  {
+   "id": "C03-R1",
+   "countable_links": 2,
+   "comment": "Two surveys. The MorpheuS wording needs fixing (single piece)."
+  },
+  {
+   "id": "C03-R2",
+   "countable_links": 0,
+   "comment": "Both findings are overstated: MeloForm's 97.79% belongs to the hybrid that includes a trained network, and MorpheuS is a single example with template-derived targets. With corrected wording MorpheuS becomes countable (1); MeloForm stays only partial support for 'without training'. The reason needs a third, clean procedural-control study (e.g. Pachet and Roy Markov constraints, unread)."
+  },
+  {
+   "id": "C03-R3",
+   "countable_links": 2,
+   "comment": "Fernandez and Vico plus Briot (qualitative, secondary, comparing two learned families). Yin et al. fails the why test and MAIA Markov is trained, not training-free."
+  },
+  {
+   "id": "C03-R4",
+   "countable_links": 1,
+   "comment": "Henderson only. Bouthillier recommends randomizing rather than fixing seeds. For seeded deterministic engines the reason is close to a tautology; consider dropping the literature requirement and stating it as a design property."
+  },
+  {
+   "id": "C17-R1",
+   "countable_links": 2,
+   "comment": "Jazz Transformer and Theme Transformer. The Music Transformer evidence is a single qualitative example and itself shows a learned remedy."
+  },
+  {
+   "id": "C17-R2",
+   "countable_links": 2,
+   "comment": "Dai 2020 (recurrence prevalence) and Van Balen 2015 (small correlational effect). Hooked 2013 does not involve repetition. Nothing links hooks to generation or brief adherence."
+  },
+  {
+   "id": "C17-R3",
+   "countable_links": 2,
+   "comment": "VLI and the Dai 2020 boundary statistics. SketchNet's similar/dissimilar gap measures copyability, not seam difficulty."
+  },
+  {
+   "id": "C17-R4",
+   "countable_links": 2,
+   "comment": "Both indirect (tonal tension, by-construction or partial separation). Two links, as stated."
+  }
+ ],
+ "claims": [
+  {
+   "id": "C01",
+   "comment": "The revised claim is defensible if worded as 'associated with' and if it explicitly says that only one preprint (MuseCoco, 21 prompts, manual GPT-4) compares an explicit attribute layer with direct LLM note writing. Strongest objection: adherence gains come from trained second stages and domain training (Text2midi beats two-stage MuseCoco; ChatMusician 99.6% parseable). R3 and R4 do not bear on constraint adherence and should move to a reproducibility/editing claim. Also add Tam et al. 2024 (format restrictions can degrade LLM reasoning) as contrary."
+  },
+  {
+   "id": "C02",
+   "comment": "Defensible only after weakening: just 1 countable link each for R1 and R3. The Jazz Transformer's own data shows explicit structure tokens did not improve long-term structureness; Wang et al.'s baselines also had phrase labels. Strongest objection: hierarchy in all music studies is copied from real songs and executed by trained models; nothing tests an LLM-authored plan. R4 is entirely non-music and is challenged by Self-Refine-type results on generation tasks."
+  },
+  {
+   "id": "C03",
+   "comment": "Needs revision. R2 has 0 countable links as written. MeloForm includes a trained refinement network, and MAIA Markov (Yin et al.) is a corpus-trained statistical model, so 'non-deep ... rated on par' must not be read as 'training-free'. Fernandez and Vico (Sec 4.2) also report that almost all algorithmic composition approaches fall short of professional composers; include this. Complementarity with general LLMs remains untested (stated)."
+  },
+  {
+   "id": "C17",
+   "comment": "The revised claim is appropriately hedged ('plausible route'). Strongest objections: (1) no study measures full-song brief adherence, and plan-shaped metrics risk circularity; (2) the hook evidence is perceptual and correlational (Hooked 2013 does not support it); (3) learned long-range models (Music Transformer relative attention; Museformer, NeurIPS 2022) improve repetition structure without section plans, though Yin et al. limit learned/imposed parity to 30 s spans, which leaves full-song scale open."
+  }
+ ],
+ "missed_contrary": [
+  {
+   "reason": "C02-R1",
+   "work_key": "doi:10.5281/zenodo.4245389",
+   "locator": "Table 2 (PDF p.6)",
+   "finding": "Long-term structureness SI15: Model A without structure events 0.14 vs Model B with them 0.12 at the same loss; structure tokens did not improve global structure.",
+   "bearing": "Contrary to using this work as support for R1; the worker cited it as support.",
+   "access": "full_text (cache)"
+  },
+  {
+   "reason": "C02-R1/C17-R1 (qualifies the worker's own contrary)",
+   "work_key": "doi:10.1007/s10994-023-06309-w",
+   "locator": "Sec 6 discussion of hypothesis #2 (PDF p.24)",
+   "finding": "The learned/imposed parity on repetitive structure holds over 30 s spans; the authors say whether it holds beyond 30 s 'remains to be seen'.",
+   "bearing": "Weakens this paper as contrary evidence for full-song structure; it should be cited with that limit.",
+   "access": "full_text (cache)"
+  },
+  {
+   "reason": "C03 (claim)",
+   "work_key": "doi:10.1613/jair.3908",
+   "locator": "Sec 4.2 (journal p.560)",
+   "finding": "Almost all algorithmic composition approaches seem unable to produce content on a par with professional composers.",
+   "bearing": "Limits any quality implication of procedural generators.",
+   "access": "full_text (cache)"
+  },
+  {
+   "reason": "C03-R4",
+   "work_key": "arxiv:2103.03098",
+   "locator": "Abstract; Sec 5 recommendations",
+   "finding": "Recommends randomizing seed-controlled sources of variation rather than fixing them.",
+   "bearing": "Partly contrary to 'fixing seeds' as the route to comparable results.",
+   "access": "full_text (cache)"
+  },
+  {
+   "reason": "C01-R2 / C01",
+   "work_key": "arxiv:2408.02442",
+   "title": "Let Me Speak Freely? A Study on the Impact of Format Restrictions on Performance of Large Language Models (Tam et al., 2024)",
+   "finding": "Per its abstract, LLM reasoning declines significantly under strict structured-format restrictions (JSON/XML).",
+   "bearing": "Forcing an LLM into a typed DSL may cost plan quality; this is a competing effect to validity gains.",
+   "access": "abstract_only (this review); needs screening"
+  },
+  {
+   "reason": "C02-R4",
+   "work_key": "arxiv:2303.17651",
+   "title": "Self-Refine: Iterative Refinement with Self-Feedback (Madaan et al., NeurIPS 2023)",
+   "finding": "Per its abstract, a single LLM giving itself feedback improves outputs across generation tasks without external feedback.",
+   "bearing": "Contrary to the generalization that LLMs cannot catch their own plan defects; see also Kamoi et al. 2024 TACL survey (arXiv 2406.01297) on the conditions for self-correction.",
+   "access": "abstract_only (this review); needs screening"
+  },
+  {
+   "reason": "C17-R1 / C02-R1",
+   "work_key": "arxiv:2210.10349",
+   "title": "Museformer: Transformer with Fine- and Coarse-Grained Attention for Music Generation (Yu et al., NeurIPS 2022)",
+   "finding": "Per its abstract, a fine-/coarse-grained attention architecture generates long full-song sequences with better repetition structure, without explicit section plans.",
+   "bearing": "Implicit architectural alternative to explicit global coordination. It is in the cache but not used by the worker.",
+   "access": "abstract_only (this review); needs screening"
+  },
+  {
+   "reason": "C01-R3",
+   "work_key": "doi:10.1145/3697010",
+   "locator": "RQ2",
+   "finding": "Temperature 0 substantially reduces nondeterminism (the worker noted this). In addition, both studies used hosted APIs, and nothing shows that local greedy decoding is irreproducible.",
+   "bearing": "The entailment 'irreducibly nondeterministic' is overstated.",
+   "access": "full_text (cache)"
+  }
+ ],
+ "duplicates": "No study appears twice under one reason. Cross-reason reuse is heavy: MorpheuS in 4 reasons, Dai 2021 in 3, Dai 2020 in 3. Van Balen 2015 and Hooked 2013 (both C17-R2) come from the same Hooked! research program and are not independent.",
+ "directness_note": "The worker labels trained music models with explicit conditioning as 'direct'. None of the links tests an LLM-authored plan compiled by deterministic engines; at most they are direct to the narrowed reason. This review relabels trained-generator studies as indirect wherever the mechanism differs from MidiGenesis's.",
+ "totals": {
+  "links_reviewed": 43,
+  "countable": 29
+ }
+}

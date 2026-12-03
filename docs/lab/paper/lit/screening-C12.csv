@@ -1,0 +1,54 @@
+work_key,title,year,stage,decision,reason,claim_reason
+arxiv:2305.05176,FrugalGPT,2023,full_text,include,API cost heterogeneity; budget constraint,C12-R1
+arxiv:2407.01502,AI Agents That Matter,2024,full_text,include,Agent cost variance,C12-R1
+doi:10.18653/v1/2025.findings-acl.1274,Token-Budget-Aware LLM Reasoning,2025,full_text,include,Models exceed stated token budgets,C12-R1
+arxiv:2401.00588,Fairness in Serving Large Language Models,2024,full_text,include,Per-client isolation; RPM limits contrary,C12-R2
+openalex:W2111087562,Lottery scheduling,1994,full_text,include,Currency load insulation,C12-R2
+doi:10.1145/2080.357392,Implementing remote procedure calls,1984,full_text,include,Once-or-not-at-all on exception; duplicate suppression,C12-R3
+doi:10.1145/568522.568525,A survey of rollback-recovery protocols,2002,full_text,include,Output commit problem,C12-R3
+doi:10.1145/2429069.2429100,Fault tolerance via idempotence,2013,full_text,include,Retries duplicate non-idempotent work; contrary remedy,C12-R3
+doi:10.1609/aimag.v17i3.1232,Using anytime algorithms in intelligent systems,1996,full_text,include,Measurable/recognizable quality on interruption,C12-R4
+aaai:AAAI88-009,An Analysis of Time-Dependent Planning,1988,full_text,include,Anytime definition,C12-R4
+doi:10.52202/085713-4082,Why Do Multi-Agent LLM Systems Fail?,2025,full_text,include,Termination failure modes,C12-R4
+arxiv:2406.18665,RouteLLM,2024,title,exclude,"Cost routing, does not address reservation or caps",C12-R1
+title:Demers-Keshav-Shenker-1989-fair-queueing,Analysis and simulation of a fair queueing algorithm,1989,title,exclude,Full text not retrieved; Sheng et al. cover fair queueing for LLMs,C12-R2
+arxiv:2401.00588,Fairness in Serving Large Language Models (OSDI 2024),2024,full_text,include,revision 2: published venue recorded,C12-R2
+arxiv:2503.04697,L1: Controlling How Long A Reasoning Model Thinks,2025,full_text,include,ev2 revision 3: models do not bound own length,C12-R1
+arxiv:2511.17006,Budget-Aware Tool Use Enables Effective Agent Scaling,2025,full_text,include,ev2 revision 3: caller-side budget tracking cuts cost,C12-R1
+arxiv:2411.15997,Ensuring Fair LLM Serving Amid Diverse Applications,2024,full_text,include,ev2 revision 3: per-user/app limits insulate tenants,C12-R2
+arxiv:2611.23307,Checking Retry Transparency in Agent Tools,2026,full_text,include,ev2 revision 3: blind retry after lost reply duplicates effects,C12-R3
+doi:10.52202/085713-0793,Optimizing Anytime Reasoning via Budget Relative Policy Optimization,2025,full_text,include,ev2 revision 3: truncated LLM reasoning quality depends on budget,C12-R4
+arxiv:2308.03688,AgentBench: Evaluating LLMs as Agents,2024,full_text,include,ev2 revision 3: finish-reason categories; task limit exceeded predominant,C12-R4
+doi:10.5281/zenodo.24166026,Do LLM Agents Act Exactly Once? Measuring Idempotency Violations Under Retries,2026,title,exclude,Zenodo metadata not retrievable; not read,C12-R3
+arxiv:2609.28585,Persistent Billable State: Denial-of-Wallet Attacks and Defenses in Tool-Calling LLM Agents,2026,full_text,include,RP-082 merged (scout-sys): host-side budgets contain billable-state growth; finding reworded (replay),C12-R1
+arxiv:2502.02542,OverThink: Slowdown Attacks on Reasoning LLMs,2025,full_text,include,RP-082 merged (scout-sys): input-driven reasoning-token blow-up,C12-R1
+doi:10.18653/2026.findings-emnlp.363,CoIn: Counting the Invisible Reasoning Tokens in Commercial Opaque LLM APIs,2026,full_text,include,RP-082 merged (scout-sys) as indirect: unverifiable hidden billed tokens; motivation wording corrected,C12-R1
+doi:10.1109/hpca68181.2026.11408569,The Cost of Dynamic Reasoning,2026,full_text,include,RP-082 merged (scout-sys): agent call counts and heavy-tailed cost; iteration-budget outliers,C12-R1
+doi:10.18653/v1/2023.emnlp-main.614,Do All Languages Cost the Same? Tokenization in the Era of Commercial Language Models,2023,full_text,include,RP-082 merged (scout-sys) as indirect: per-token price heterogeneity,C12-R1
+arxiv:2609.38699,Budget Boundary Effects in Test-Time Mathematical Reasoning,2026,full_text,include,RP-082 merged as contrary only (fails why test as R1 support; strict caps waste billed prefixes),C12-R1
+arxiv:2412.21187,Do NOT Think That Much for 2+3=? On the Overthinking of o1-Like LLMs,2025,full_text,include,RP-082 merged as contrary (scout-contra): reasoning length unpredictable before dispatch,C12-R1
+arxiv:2609.18112,Token Latency Fairness: Performance Isolation for Multi-Tenant LLM Serving,2026,full_text,include,RP-083 merged (scout-sys): per-client deadlines isolate well-behaved clients (SGLang); Table 1 relative to FairInference,C12-R2
+arxiv:2611.23558,Towards Fair Resource Sharing in Agentic LLM Serving,2026,full_text,include,RP-083 merged (scout-sys) as link and contrary (admission shifts unfairness to waiting),C12-R2
+arxiv:2603.00356,Token Management in Multi-Tenant AI Inference Platforms,2026,full_text,include,RP-083 merged (scout-sys) as link and contrary (spot traffic throttled); request-count claim is motivation,C12-R2
+arxiv:2609.29095,"Where Does Exactly-Once Live? Model, Harness, and Tool-Contract Effects on Duplicate Side Effects in LLM Agents",2026,full_text,include,RP-084 merged (scout-sys) as link and contrary (idempotency keys),C12-R3
+arxiv:2610.15884,RetryBench (v4 title: Evaluating Retry Decisions and Idempotent Recovery of LLM Agents after Tool-Call Timeouts),2026,full_text,include,RP-084 merged (scout-sys): retry permitted only with key or proof of non-execution; model retry choices unstable,C12-R3
+arxiv:2608.02645,Verified Tool Calls Improve LLM Agent Reliability Under Non-Atomic Failures,2026,full_text,include,RP-084 merged (scout-sys) as link and contrary (verify-before-retry); finding numbers corrected,C12-R3
+url:https://www.usenix.org/conference/osdi22/presentation/huang-lexiang,Metastable Failures in the Wild,2022,full_text,include,RP-084 merged (scout-sys) as indirect: retries sustain outages,C12-R3
+doi:10.1145/3676151.3719372,An Empirical Characterization of Outages and Incidents in Public Services for Large Language Models,2025,full_text,exclude,"RP-084: identity and hash verified, but outage frequency does not show uncertain execution or duplicates (fails why test for C12-R3; context only)",C12-R3
+arxiv:2504.08865,An Empirical Study of Production Incidents in Generative AI Cloud Services,2025,full_text,include,RP-084 merged as contrary only (provider-internal back-off retry aids recovery); published ISSRE 2025,C12-R3
+arxiv:2606.09863,From Confident Closing to Silent Failure: Characterizing False Success in LLM Agents,2026,full_text,include,RP-085 merged (scout-sys) as link and contrary (state verification catches false success),C12-R4
+doi:10.1007/978-3-032-37682-4_29,The Illusion of Success: Procedure-Aware Evaluation is Critical for LLM Agents,2026,full_text,include,RP-085 merged (scout-sys); arXiv v1 under earlier title read,C12-R4
+arxiv:2610.25768,Truncated Reasoning Under a Budget: Evaluating System-1 Models as Decision-Makers,2026,full_text,include,RP-085 merged (scout-sys): budget-dependent partial quality,C12-R4
+arxiv:2609.38699,Budget Boundary Effects in Test-Time Mathematical Reasoning,2026,full_text,include,RP-085 merged (scout-sys) as link: stopping rule must be reported (R1 contrary entry kept),C12-R4
+url:https://www.researchsquare.com/article/rs-10730245/v1,Did it happen? Counterfactual evaluation of LLM agent recovery from ambiguous tool outcomes (Sun 2026),2026,title,defer,"RP-084 round-3: unread lead cited in Exactly-Once Sec 1-2 (five models retried blindly about half the time without a status query or stable key); Research Square preprint, not read",C12-R3
+url:https://github.com/gssanjana4/idempotencybench,"Do LLM agents act exactly once? Measuring idempotency violations under retries (IdempotencyBench, Gopnal Swamy 2026)",2026,title,defer,"RP-084 round-3: unread lead cited in Exactly-Once Sec 1-2 and Sec 6 (scripted agents; keys protect only when stable across retries); GitHub repository, not read",C12-R3
+arxiv:2611.26172,Budget Internalization: Fixed-Budget RLVR Trades Test-Time Scaling for In-Budget Accuracy,2026,full_text,include,RP-149 red team: contrary (truncation at hard caps),C12-R1
+arxiv:2604.07931,Robust Length Prediction: A Perspective from Heavy-Tailed Prompt-Conditioned Distributions,2026,full_text,include,RP-149 red team: contrary (heavy-tailed per-prompt length),C12-R1
+arxiv:2507.02076,Reasoning on a Budget: A Survey of Adaptive and Controllable Test-Time Compute in LLMs,2025,full_text,include,RP-149 red team: link (thinking budget exceeded on long tail),C12-R1
+arxiv:2607.05316,How Much is Left? LLMs Linearly Encode Their Remaining Output Length,2026,full_text,include,RP-149 red team: contrary (white-box length estimation),C12-R1
+arxiv:2604.05164,Not All Turns Are Equally Hard: Adaptive Thinking Budgets For Efficient Multi-Turn Reasoning in Agents,2026,full_text,include,RP-149 red team: contrary (static vs adaptive per-turn budgets),C12-R2
+doi:10.1145/3676151.3719372,An Empirical Characterization of Outages and Incidents in Public Services for Large Language Models,2025,full_text,include,RP-149 red team reconsideration: earlier exclusion (why test) holds for the premise only; admitted as contrary for the cost side of no-resend,C12-R3
+arxiv:2512.16959,"Resilient Microservices: A Systematic Review of Recovery Patterns, Strategies, and Evaluation Frameworks",2025,full_text,include,"RP-149 red team: contrary (idempotency keys and bounded retries, not refusal)",C12-R3
+arxiv:2608.23623,When May an Agent Stop? Evidence-Carrying Termination for Tool-Using LLMs,2026,full_text,include,RP-149 red team: contrary (normal termination signals do not expose incompleteness),C12-R4
+doi:10.18653/v1/2024.trustnlp-1.13,Overconfidence is Key: Verbalized Uncertainty Evaluation in Large Language and Vision-Language Models,2024,full_text,include,RP-149 red team: indirect contrary (self-report miscalibrated; red-team NCE locator inverted),C12-R4
+arxiv:2502.11028,"Mind the Confidence Gap: Overconfidence, Calibration, and Distractor Effects in Large Language Models",2025,full_text,include,RP-149 red team: indirect contrary (overconfidence on hard QA),C12-R4

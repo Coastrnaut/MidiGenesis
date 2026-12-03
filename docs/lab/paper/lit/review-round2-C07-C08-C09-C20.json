@@ -1,0 +1,344 @@
+{
+ "reviewer": "independent-review-round2-C07-C08-C09-C20",
+ "date": "2026-12-03",
+ "supersedes": "earlier reviews for the (reason, work_key) pairs listed in 'links'. This file sorts after review-rereview-C07-C08-C09-C20.json, so tools/integrate.py lets these entries override earlier ones for the same reason and work_key. The 'claims' entries replace the earlier claim comments for C07, C09 and C20; C08 keeps the re-review comment.",
+ "method": "Scope: every link and contrary entry with revision 3 in C07, C08, C09 and C20 (C08 has none), plus every reason's argument_note. Identity: Crossref for the four DOIs, the arXiv export API for 2611.29225, 2306.10548 and 1909.06674 (requests 4 s apart), the Zenodo/DataCite API for 10.5281/zenodo.23117392 and 924191, and the papers' own title pages for the USENIX and HAL items. No OpenAlex or Semantic Scholar calls were needed. sha256 was recomputed for every cached file, and all match the worker records. The nine PDFs have identical hashes in docs/pdf/ and out/paper-cache/. The SeraEdit Zenodo deposit (zenodo-23117392/) exists only in out/paper-cache/, not yet in docs/pdf/. No new files were downloaded. For SeraEdit, the R1 manuscript Markdown (a06d02d8) and the snapshot zip (1b5b1205, matching the deposit's SHA256SUMS.txt) were checked. Text was extracted with pdftotext into a scratch folder, and every cited locator was read. Strictness rules: (1) 'direct' only if the mechanism is tested on symbolic music or LLM-driven music editing or generation; design-only and qualitative music evidence is labelled direct, but its limits are recorded. (2) A reused work counts for another reason only at a distinct passage with a distinct finding that entails that reason; shared measurements are flagged. (3) An undefined metric or a design statement by the authors is not treated as a measurement.",
+ "links": [
+  {
+   "reason": "C07-R1",
+   "work_key": "doi:10.1016/j.softx.2026.103158",
+   "identity": "ok (Crossref: Yuan Gao, 'SeraEdit: Scoped and validated language-guided MusicXML editing', SoftwareX 36:103158, issued 2026-12; read as the author's R1 manuscript in DataCite/Zenodo 10.5281/zenodo.23117392, version softwarex-r1-20261003, creator Gao, Yuan; not the version of record)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes",
+   "notes": "sha256 a06d02d8 recomputed; it matches seraedit_softwarex.md (both the ms/ and src/ copies), and the snapshot zip 1b5b1205 matches the deposit's SHA256SUMS.txt. Read Sec 2.1 (canonical SHA-256 source fingerprint), Sec 2.2 (source binding and pre-apply checks come before cloning), Sec 3 (a stale fingerprint rejects and rolls back the whole patch) and VALIDATOR_DETECTION_REPORT.md (stale_source detected with code E05 in 20/20, before and after the fix). This entails the reason: a proposal bound to the state it was made against is refused when that state has changed. Limits: the 20 stale cases were made by altering the fingerprint, not by a real intervening commit from another actor. Detection works at whole-score granularity, so any change makes a proposal stale (the reason's granularity caveat, at its coarse end). SeraEdit limits: single author; the author's R1 manuscript (Markdown), not the journal version; 20 synthetic CC0 scores and 120 development tasks (no held-out set); the faults are constructed mutations, which the manuscript says do not estimate real-model error prevalence; one DeepSeek alias; a dynamics detector was fixed after the study exposed it, so that result is regression evidence on the same cases."
+  },
+  {
+   "reason": "C07-R1",
+   "work_key": "doi:10.1145/568513.568515",
+   "identity": "ok (Crossref: P. Bellini, P. Nesi, M. B. Spinu; ACM TOCHI 9(3):194-237, 2002-09; authors' lab copy of the published article)",
+   "locator_checked": "yes",
+   "finding_accurate": "partly",
+   "verdict": "partial",
+   "directness": "direct",
+   "full_text": "yes",
+   "notes": "sha256 f3d3da67 matches bellini2002-moods-tochi.pdf. Read Sec 3.3 pp. 208-210, Sec 3.4 pp. 214-216 and Sec 5 pp. 222-225. The cited p. 223 filter removes commands that create conflict (example: a change command on a deleted symbol). It runs when an operator derives a new version from a command list; it is not a commit-time check of a proposal against the state it was based on. The text does not say the deletion came from another user. For live concurrent edits, MOODS prevents conflicts by serialising every command through the master copy (pp. 215-216), which avoids lost updates rather than detecting them. The closest R1 passage is p. 225: each command list names, and can only be reapplied to, the Neutral Version it was created from (a base-version binding), but no detection of invalidated edits is tested. Design description; no measured conflicts. The topic overlaps the reason, but the cited finding does not entail commit-time stale detection, so partial."
+  },
+  {
+   "reason": "C07-R2",
+   "work_key": "arxiv:2611.29225",
+   "identity": "ok (arXiv export API: 2611.29225v1, 2026-11-22, Di Lu ... Maosong Sun, Central Conservatory of Music / Tsinghua. The arXiv comment says it was accepted to the AAAI 2027 Demonstration Program (extended version with appendix), so it is a lightly reviewed demo, not unreviewed)",
+   "locator_checked": "yes",
+   "finding_accurate": "partly",
+   "verdict": "partial",
+   "directness": "direct",
+   "full_text": "yes",
+   "notes": "sha256 a846b761 matches arxiv-2611.29225.pdf. p. 2 'State Control': each mutation is applied transactionally, and failed operations leave the previous state unchanged (a design statement by the authors). p. 2 'Validation' reports 100% state consistency (200/200), but the paper never defines 'state consistency' and injected no mid-mutation failure or crash. The 200/200 figure therefore cannot be read as 'no partially applied edit'; the worker's entailment over-reads it. The 40/40 safe rejections come from pre-mutation checks, so they are R4 evidence, not partial-commit evidence. Five-page demo with appendix, scored by the authors, one model (Qwen-Max), five projects from one rule-based generator; App. C says the results are descriptive and do not establish generalization. Partial for R2; counted under C07-R4 instead."
+  },
+  {
+   "reason": "C07-R2",
+   "work_key": "doi:10.1016/j.softx.2026.103158",
+   "identity": "ok (Crossref: Yuan Gao, 'SeraEdit: Scoped and validated language-guided MusicXML editing', SoftwareX 36:103158, issued 2026-12; read as the author's R1 manuscript in DataCite/Zenodo 10.5281/zenodo.23117392, version softwarex-r1-20261003, creator Gao, Yuan; not the version of record)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes",
+   "notes": "Read Sec 2.2 (post-apply checks come before commit; Sera Full uses atomic execution), Sec 3 (a failed check rolls back the whole patch), Sec 3.2 and the detection report. All 183 rejections, including 3 valid controls rejected at the post-apply round-trip stage, returned the original fingerprint. Rejections after the patch was applied to the clone are exactly the partial-change case, and none leaked into the source. Dependence: the 183-fingerprint measurement is also the core of SeraEdit's C07-R4 link. What is specific to R2 is the apply-to-clone, commit-after-checks design and the post-apply rejections. The transaction runs in memory only; there was no crash, disk or storage-stack test, so the reason's 'actual storage stack' proviso still rests on Pillai et al. SeraEdit limits: single author; the author's R1 manuscript (Markdown), not the journal version; 20 synthetic CC0 scores and 120 development tasks (no held-out set); the faults are constructed mutations, which the manuscript says do not estimate real-model error prevalence; one DeepSeek alias; a dynamics detector was fixed after the study exposed it, so that result is regression evidence on the same cases."
+  },
+  {
+   "reason": "C07-R3",
+   "work_key": "doi:10.1145/568513.568515",
+   "identity": "ok (Crossref: P. Bellini, P. Nesi, M. B. Spinu; ACM TOCHI 9(3):194-237, 2002-09; authors' lab copy of the published article)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes",
+   "notes": "Read p. 208 (sections are kept locked so other users cannot manipulate them; section size sets the cooperative trade-off) and p. 209 (music has many candidate lockable units: part, voice, measure, chord, note, symbol; the authors chose the single symbol). Also read p. 210 and pp. 221-222 (each lectern is bound to one part and a permission table; part lecterns have no access to other parts) and p. 232 (annotation-only profiles were judged satisfactory in rehearsals; some orchestras need more permissive profiles). In a symbolic-score editor this entails both halves of the reason: units such as a part are protected from other actors, and the authors treat the choice of unit as the trade-off between protection and editing. Limits: 2002 human orchestra editing; protection comes from pre-configured permission profiles, not user-set locks; the evidence is design plus questionnaire-based rehearsal assessment, with no measured protection or refusal rates."
+  },
+  {
+   "reason": "C07-R3",
+   "work_key": "doi:10.1016/j.softx.2026.103158",
+   "identity": "ok (Crossref: Yuan Gao, 'SeraEdit: Scoped and validated language-guided MusicXML editing', SoftwareX 36:103158, issued 2026-12; read as the author's R1 manuscript in DataCite/Zenodo 10.5281/zenodo.23117392, version softwarex-r1-20261003, creator Gao, Yuan; not the version of record)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes",
+   "notes": "Read Sec 2.2 (each patch declares a target scope, a protected scope and exclusions; ScoreScope selects measures, parts, staves, voices and events), Sec 3 (protected content compared event by event) and the Sec 3.1 table (Sera Full: 0/73 produced scores with a measured non-target change, vs 17/105 for Full Rewrite and 18/92 for Patch Only). The detection report adds protected_edit (E11) detected in 20/20. This entails the protection half of the reason on music scores, with an LLM as the other actor. Caveats: protected scopes are declared per patch, not persistent locks. 'Leakage' counts any non-target change, not only protected-scope changes. The paper does not attribute the 34/110 erroneous refusals to the protected-scope check (they are refusals by the whole validated pipeline), so the cost side of the reason is shown only for the pipeline as a whole. SeraEdit limits: single author; the author's R1 manuscript (Markdown), not the journal version; 20 synthetic CC0 scores and 120 development tasks (no held-out set); the faults are constructed mutations, which the manuscript says do not estimate real-model error prevalence; one DeepSeek alias; a dynamics detector was fixed after the study exposed it, so that result is regression evidence on the same cases."
+  },
+  {
+   "reason": "C07-R4",
+   "work_key": "doi:10.1016/j.softx.2026.103158",
+   "identity": "ok (Crossref: Yuan Gao, 'SeraEdit: Scoped and validated language-guided MusicXML editing', SoftwareX 36:103158, issued 2026-12; read as the author's R1 manuscript in DataCite/Zenodo 10.5281/zenodo.23117392, version softwarex-r1-20261003, creator Gao, Yuan; not the version of record)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes",
+   "notes": "Read Sec 3.2 (all 200 caller inputs unchanged; all 183 rejected transactions kept their original fingerprints), the Fig. 3 caption (unsupported instruction: apply disabled, score unchanged) and the detection report ('Design and results'). This directly measures the reason's property on music scores. It shares the 183-fingerprint measurement with the C07-R2 link (same study, same table), so R2 and R4 do not confirm each other independently; R4's own text also declares it derivative of R1/R2. SeraEdit limits: single author; the author's R1 manuscript (Markdown), not the journal version; 20 synthetic CC0 scores and 120 development tasks (no held-out set); the faults are constructed mutations, which the manuscript says do not estimate real-model error prevalence; one DeepSeek alias; a dynamics detector was fixed after the study exposed it, so that result is regression evidence on the same cases."
+  },
+  {
+   "reason": "C07-R4",
+   "work_key": "arxiv:2611.29225",
+   "identity": "ok (arXiv export API: 2611.29225v1, 2026-11-22, Di Lu ... Maosong Sun, Central Conservatory of Music / Tsinghua. The arXiv comment says it was accepted to the AAAI 2027 Demonstration Program (extended version with appendix), so it is a lightly reviewed demo, not unreviewed)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes",
+   "notes": "p. 2 'Safety Control' (requests that fail target, argument or operation checks are rejected without modifying the project), p. 2 'Validation' (100% safe rejection, 40/40) and App. A Table 3 (turns 6-7 'Rejected without mutation'; the revision stays at 5, and the next commit is revision 6). This entails the reason in an LLM-driven symbolic-music workspace. Limits: the 40 invalid requests are constructed, two per session (a non-existent section, an out-of-range transposition); the demo is scored by its authors (AAAI 2027 demo track) and uses one model. Rejection is pre-mutation validation, so this shows refusal before apply, not rollback. Authors and institution differ from SeraEdit's (Yan Gao at the Central Conservatory vs Yuan Gao at the Zhejiang Conservatory), so the two music links are independent."
+  },
+  {
+   "reason": "C09-R2",
+   "work_key": "doi:10.1145/568513.568515",
+   "identity": "ok (Crossref: P. Bellini, P. Nesi, M. B. Spinu; ACM TOCHI 9(3):194-237, 2002-09; authors' lab copy of the published article)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes",
+   "notes": "Read Sec 5 pp. 222-223 and Fig. 11: the publisher's Neutral Version is kept apart from additional command lists, and Version 1.1 is obtained by loading the Neutral Version and applying ACL1 and ACL1.1. Also read p. 225 (command lists are saved to files and reapplied only to their own Neutral Version) and p. 230 (rehearsal pieces restarted from the Neutral Version, producing distinct command lists). This entails the reason: a recorded change history over a fixed base reconstructs any version. Limits: design description and rehearsal use; replay fidelity, determinism and crash behaviour are not tested. The same Sec 5 design also supports C09-R3 (a distinct property, separation of alternatives), and the work is also used for C07-R3."
+  },
+  {
+   "reason": "C09-R2",
+   "work_key": "doi:10.1145/3635636.3656195",
+   "identity": "ok (Crossref: Daniel Manesh, Douglas Bowman Jr., Sang Won Lee; Creativity and Cognition (C&C '24) pp. 426-437, 2024-06-23)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes",
+   "notes": "sha256 7c1bfc01 matches manesh2024-sharp-cc.pdf. Read Sec 4.1-4.3 (a version is saved on every evaluation; clicking a node retrieves that version's code), Sec 6.2.1-6.2.2 (backtracking to 'safe points'; P6's piece wound down to earlier versions), Sec 6.3.1 (the researchers confirmed the winding down in P6's recording) and Sec 6.3.2. This entails the reason qualitatively in music making. Limits that matter for a persistence claim: Sec 6.3.2 says SHARP did not keep version trees between sessions and that reconstruction was exact or partial; Sec 6.5 says execution order, timing and which patterns played together are not recorded. Six participants, thematic analysis of self-reports, no measured reconstruction accuracy. The versions are live-coding code text, not a score workspace."
+  },
+  {
+   "reason": "C09-R2",
+   "work_key": "arxiv:2611.29225",
+   "identity": "ok (arXiv export API: 2611.29225v1, 2026-11-22, Di Lu ... Maosong Sun, Central Conservatory of Music / Tsinghua. The arXiv comment says it was accepted to the AAAI 2027 Demonstration Program (extended version with appendix), so it is a lightly reviewed demo, not unreviewed)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes",
+   "notes": "p. 2 'State Control' (successful edits create a new revision and history entry; undo and rollback continue from an explicitly selected earlier state), p. 2 'Demonstration Scenario' (revision history used to revisit previous versions) and App. A Table 3 (turn 3 undo restored the original notes and harmony; turn 10 undo restored prior content; each undo itself creates a new revision). This entails the reason in an LLM-driven music workspace. Limits: only one recorded session is shown; the demo is scored by its authors; the paper does not say whether the history survives a restart or crash."
+  },
+  {
+   "reason": "C09-R3",
+   "work_key": "doi:10.1145/568513.568515",
+   "identity": "ok (Crossref: P. Bellini, P. Nesi, M. B. Spinu; ACM TOCHI 9(3):194-237, 2002-09; authors' lab copy of the published article)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes",
+   "notes": "Read Sec 5 pp. 222-223 and Fig. 11: Versions 1 and 2 are separate command lists over one untouched Neutral Version; derived lists (ACL1.1) branch from a parent, and a derived list can be produced only once its parent is fully accepted. This entails the reason: alternatives are kept apart over a shared, unchanged base. The passage overlaps the C09-R2 link but states a different property (isolation, not reconstruction). Limits: version management is centralised at one operator station (single musicians cannot manage versions, p. 222); design description with no test of isolation."
+  },
+  {
+   "reason": "C09-R3",
+   "work_key": "doi:10.1145/3635636.3656195",
+   "identity": "ok (Crossref: Daniel Manesh, Douglas Bowman Jr., Sang Won Lee; Creativity and Cognition (C&C '24) pp. 426-437, 2024-06-23)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes",
+   "notes": "Read Sec 4.2 (per-pattern trees let a performer bring back an old drum version without changing the drone pattern), Sec 4.3.1 (retrieving a node loads its code without running it, so a new variation can branch from an earlier sound), Sec 4.4.2 (what is heard vs what is selected) and Fig. 3 (two branches from one node). Sec 6.2.3 adds that participants toggled between variants to compare and choose. This entails the reason qualitatively: branching from a past version keeps alternatives separate without disturbing what is playing. Limits: isolation is per pattern in an in-memory editor buffer, not a workspace branch; six participants; no measured outcome."
+  },
+  {
+   "reason": "C09-R4",
+   "work_key": "doi:10.29173/iq969",
+   "identity": "ok (Crossref: Vicky Steeves, Remi Rampin, Fernando Chirigati; IASSIST Quarterly 44(1-2):1-11, 2020-06-29)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "partial",
+   "directness": "indirect",
+   "full_text": "yes",
+   "notes": "sha256 e85471cd matches iq969-reprozip.pdf. Read Sec 2.1 pp. 3-4, Sec 2.2 p. 4 and p. 5. The paper is a tool description by the tool's developers. Cross-OS unpacking is asserted, illustrated with a hypothetical user example (Alice/Bob) and attributed to Chirigati et al. 2016, which was not read. 'Completeness' (a machine-readable environment description) is a design claim. The only outcome reports are 'preliminary tests' of a web-archiving prototype and use in artifact-evaluation venues, with no results given. Packing is Linux-only, and unpacking needs extra software (p. 5). The worker's own revision-2 screening called it 'a tool description without evaluation', and nothing in the text changes that. It passes the because test but not the why test with representative evidence, so partial (consistent with Boettiger's perspective being non-countable)."
+  },
+  {
+   "reason": "C20-R2",
+   "work_key": "arxiv:2306.10548",
+   "identity": "ok (arXiv export API: 2306.10548, latest v4 2023-11-23 'camera-ready version for NeurIPS 2023'; cached PDF is v4)",
+   "locator_checked": "yes",
+   "finding_accurate": "partly",
+   "verdict": "partial",
+   "directness": "indirect",
+   "full_text": "yes",
+   "notes": "sha256 b89593b9 matches arxiv-2306.10548.pdf (v4). Sec 1 p. 2 says prior music SSL models were evaluated with different experimental setups; this is a motivating statement with citations, not a measurement of the confound. Sec 3.2: the constrained track freezes the encoder and trains a fixed one-layer MLP with a limited hyper-parameter search. Sec 4 p. 9: the authors say both the pre-training method AND model size influence performance. MAP-Music2Vec (95M) is compared with MusiCNN (8M) and CLMR (2.5M), so the example varies size and architecture as well as method and does not isolate one component. The worker's 'attribute to the pre-training method' drops 'and model size'. Directness: this is music audio representation learning, and the Discussion says symbolic-music MIR is excluded, so it is indirect under the brief's definition (neither symbolic music nor LLM music generation). MARBLE describes a fixed interface but gives no evidence that fixing it removed confounds, so it does not answer 'why' for the reason. Not countable."
+  },
+  {
+   "reason": "C20-R4",
+   "work_key": "arxiv:1909.06674",
+   "identity": "ok (arXiv export API: 1909.06674v1, Edward Raff, comment 'to appear in Proc. NeurIPS 2019')",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "full_text": "yes",
+   "notes": "sha256 7debaf60 matches arxiv-1909.06674.pdf. Read Sec 2 (255 papers, 162 reproduced, 63.5%), Sec 3.1 (specifying hyper-parameters is positively related to reproduction, Table 17 chi-squared p = 8.45e-6; when authors replied, 22 of 26 were reproduced, vs 1 of 24 without a reply) and Sec 3.2 (code release not significant). This supports the 'documented settings' part: documented settings went with an outsider being able to rebuild how a result was produced. Limits: the result is correlational; there was a single reproducer who deliberately avoided the authors' code (Sec 4, selection bias); and the outcome is reimplementation success, not inspection or audit. The argument note's 'raised' should read 'were associated with higher' independent reproduction. Sec 3.2 of the same work is correctly recorded as contrary for 'available code'."
+  }
+ ],
+ "contrary_review": [
+  {
+   "claim": "C07",
+   "reason": "C07-R1",
+   "work_key": "url:zenodo.org/records/924191",
+   "identity": "ok (DataCite/Zenodo 10.5281/zenodo.924191: Antila, Trevino, Weaver; TENOR 2017, A Coruna, ISBN 978-84-9749-666-7; the Zenodo title has the typo 'algorith')",
+   "locator_checked": "yes (Sec 1.4 p. 2 is accurate; the single worked MEI example is in Sec 2.2-2.3, not Sec 3, which is the conclusion)",
+   "finding_accurate": "yes",
+   "verdict": "context, not contrary",
+   "notes": "sha256 c69d0400 matches. The finding is a 2017 remark about a gap in the literature (most notation software is single-user, and version control is addressed only implicitly). It does not contradict the reason's mechanism. It predates SeraEdit and IteraSong and does not cite MOODS. Keep it as context on how thin the music evidence is, not as counterevidence."
+  },
+  {
+   "claim": "C07",
+   "reason": "C07-R4",
+   "work_key": "doi:10.1016/j.softx.2026.103158",
+   "identity": "ok (Crossref: Yuan Gao, 'SeraEdit: Scoped and validated language-guided MusicXML editing', SoftwareX 36:103158, issued 2026-12; read as the author's R1 manuscript in DataCite/Zenodo 10.5281/zenodo.23117392, version softwarex-r1-20261003, creator Gao, Yuan; not the version of record)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "contrary (valid)",
+   "notes": "Sec 3.1 table: strict success 63/110 for Sera Full vs 72/110 for Full Rewrite; 34/110 erroneous refusals vs 5/110. Sec 3.2: 3/20 valid controls were rejected because of a round-trip limitation (grace-note dynamics). For balance, add that the paired cluster bootstrap gave a difference of -8.18 points with a 95% interval of [-21.10, 5.50], so lower strict success is not established either. The robust contrary point is the higher refusal count and the lower output coverage (73 vs 105 produced scores)."
+  },
+  {
+   "claim": "C09",
+   "reason": "C09-R1",
+   "work_key": "url:usenix.org/conference/osdi14/technical-sessions/presentation/zheng_mai",
+   "identity": "ok (USENIX OSDI '14 proceedings pp. 449-464, ISBN 978-1-931971-16-4; authors Zheng, Tucek, Huang, Qin, Lillibridge, Yang, Zhao, Singh, as on the paper)",
+   "locator_checked": "yes",
+   "finding_accurate": "partly",
+   "verdict": "contrary (valid)",
+   "notes": "sha256 4aaaa0ed matches. Read the abstract (all 8 databases misbehave), Sec 5.1.3 p. 459 (in its default DELETE/rollback-journal mode, SQLite loses a transaction committed before the fault under every workload; root cause: unlink without fsync), and Sec 5.2 with Table 1 (12 of 15 database/file-system combinations with at least one ACID violation). Two corrections to the bearing: (1) 'Tests ran on Linux ext3/XFS, not Windows NTFS' is wrong. The study also ran a commercial database (SQL-C) on Windows 7 NTFS, which showed durability violations; only SQLite itself was limited to ext3/XFS. (2) The WAL-mode atomicity error could be reproduced without a power fault and was excluded from Table 1, so it is a bug report, not a crash-recovery result. The paper matters here because the MidiGenesis workspace store is SQLite-based (src/workspace_qt/sqlite_store.cpp). It strongly supports the C09 claim's fault-injection proviso."
+  },
+  {
+   "claim": "C09",
+   "reason": "C09-R4",
+   "work_key": "url:hal.science/hal-01161037",
+   "identity": "ok (HAL hal-01161037v1: Guercio, Barthelemy, Bonardi; 4th Sound and Music Computing Conference SMC'07, Lefkada, pp. 226-229)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "limiting caveat (supports the narrowed clause rather than contradicting it)",
+   "notes": "sha256 7fc86135 matches. Sec I: live-electronics systems become obsolete, and works are preserved either by maintaining or by reimplementing them. Sec III.C: parts of Manoury's Jupiter were reimplemented with completely different technologies, and the implementation does not represent the composer's intentions. A four-page position paper with case examples, not a measured study; music domain, but audio and live electronics rather than symbolic project archives."
+  },
+  {
+   "claim": "C20",
+   "reason": "C20-R4",
+   "work_key": "arxiv:1909.06674",
+   "identity": "ok (arXiv export API: 1909.06674v1, Edward Raff, comment 'to appear in Proc. NeurIPS 2019')",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "contrary (valid)",
+   "notes": "Sec 3.2: whether the authors released code had no significant relationship with independent reproduction. A caveat the worker records only in part: the reproducer excluded papers whose code he had looked at and did not use the authors' code (Sec 4), so this says little about code used for inspection."
+  }
+ ],
+ "argument_notes": [
+  {
+   "reason": "C07-R1",
+   "verdict": "revise",
+   "comment": "Follows for the database works and SeraEdit, and concedes granularity, refusal cost and the merging alternative honestly. It overstates MOODS. The p. 223 filter drops conflicting commands when an operator derives a version, and live conflicts are avoided by serialising through the master copy. So MOODS does not show commit-time stale detection (partial here). Also state that SeraEdit's 20 stale cases are constructed fingerprint mismatches, not real intervening commits. Music-domain support for R1 is one single-author study on a development set."
+  },
+  {
+   "reason": "C07-R2",
+   "verdict": "revise",
+   "comment": "The SeraEdit part follows (apply to a clone, commit after checks; post-apply rejections left the source intact). 'No partially applied edit in 200/200 IteraSong turns' over-reads a 'state consistency' metric that the paper never defines and that involved no injected mid-mutation failure. Drop it, or report it as the authors' undefined consistency figure. The crash and storage caveat is conceded honestly and correctly left to Pillai et al."
+  },
+  {
+   "reason": "C07-R3",
+   "verdict": "minor revision",
+   "comment": "Follows from Gray et al., the groupware works, MOODS and SeraEdit. 'Protection costs permitted edits (34/110 erroneous refusals)' attributes all of the pipeline's refusals to protection, but the paper does not break refusals down by check. Use MOODS p. 232 (some orchestras need more permissive profiles) as the cost evidence, and call SeraEdit's 34/110 the refusal cost of the whole pipeline. The caveat that protection is per patch or per role, not a persistent lock, is correct."
+  },
+  {
+   "reason": "C07-R4",
+   "verdict": "accept with note",
+   "comment": "Follows: SeraEdit (200/200 inputs unchanged, 183 fingerprints kept) and IteraSong (40/40 rejected, revision not advanced) come from independent groups. Add that SeraEdit's measurement is the same one used for R2, and that IteraSong's rejections are pre-mutation checks, so R4 stays derivative of R1/R2, as its own text says. The refusal cost is conceded honestly."
+  },
+  {
+   "reason": "C08-R1",
+   "verdict": "accept",
+   "comment": "No revision-3 links. Follows from the three counted links and says plainly that the metadata counterevidence is not answered."
+  },
+  {
+   "reason": "C08-R2",
+   "verdict": "accept",
+   "comment": "No revision-3 links. Follows from Raffel and Ellis, Huang and Yang, and Fradet et al.; the counterevidence is built into the narrowed reason."
+  },
+  {
+   "reason": "C08-R3",
+   "verdict": "minor revision",
+   "comment": "Follows from MusPy, Partitura and music21. The note attributes 'weak on playback data' to Foscarin et al., but the recorded Foscarin contrary entry says only that one score can have many XML encodings. Give the playback weakness its own source or drop the attribution."
+  },
+  {
+   "reason": "C08-R4",
+   "verdict": "minor revision",
+   "comment": "Follows from the three counted links (Foscarin; Hajic jr. et al.; Mayer et al., one group, as the note says). MV2H and mir_eval were reviewed as partial, so the note should not lean on them. The recorded Hajic contrary says c14n Levenshtein agreed poorly with human judgements, and 'only moderately' softens that."
+  },
+  {
+   "reason": "C09-R1",
+   "verdict": "minor revision",
+   "comment": "Follows, and handles Zheng et al. honestly through the proviso and the fault-injection requirement. Correct the platform point: Zheng et al. also found durability violations for a commercial database on Windows NTFS (SQLite was tested only on ext3/XFS), and the WAL atomicity error occurred without a power fault."
+  },
+  {
+   "reason": "C09-R2",
+   "verdict": "minor revision",
+   "comment": "Follows from Gray, Decibel and the three music systems, and admits that reconstruction fidelity was not measured. Because the claim is about persistence, add that SHARP did not keep its trees between sessions (Sec 6.3.2) and that IteraSong does not say whether its history survives a restart."
+  },
+  {
+   "reason": "C09-R3",
+   "verdict": "accept with note",
+   "comment": "Follows from Decibel, OrpheusDB, MOODS and SHARP. The note already says isolation is per pattern or per operator. MOODS supports R2 and R3 from the same Sec 5 design, so those two links do not confirm each other independently."
+  },
+  {
+   "reason": "C09-R4",
+   "verdict": "revise",
+   "comment": "The ReproZip half of 'CDE and ReproZip show captured files plus dependencies rerunning on another machine, ReproZip across operating systems' is unsupported. The IASSIST paper asserts cross-OS unpacking with a hypothetical example and cites a demo paper that was not read (partial here). R4 rests on RO-Crate and CDE (2 countable, both indirect). The Guercio caveat is used fairly."
+  },
+  {
+   "reason": "C20-R1",
+   "verdict": "accept",
+   "comment": "No revision-3 links. Follows from Trisovic, Pimentel and Samuel/Mietchen; counterevidence is handled by narrowing the scope. These are research-code studies, not music, so under the brief's strict definition 'direct' here means direct for research reproducibility."
+  },
+  {
+   "reason": "C20-R2",
+   "verdict": "revise",
+   "comment": "mir_eval and Musgrave et al. carry the reason (2 countable). MARBLE describes a fixed interface, but its own example compares models that differ in size and architecture as well as pre-training method, and its statement about confounds is only motivation. Remove 'so that differences between music models are attributed to the swapped encoder' as evidence, or keep MARBLE only as an illustration."
+  },
+  {
+   "reason": "C20-R3",
+   "verdict": "accept",
+   "comment": "No revision-3 links; follows from three counted negative-result studies."
+  },
+  {
+   "reason": "C20-R4",
+   "verdict": "minor revision",
+   "comment": "Follows from Pineau, Raji and Raff, and concedes Raff's null result for code release honestly. Replace 'significantly raised independent reproduction' with 'were significantly associated with independent reproduction' (correlational, single reproducer)."
+  }
+ ],
+ "claims": [
+  {
+   "id": "C07",
+   "comment": "Round-2 review: SeraEdit (author R1 manuscript, read in full) and IteraSong now give direct music-domain evidence for preservation by refusal (R4), protection of declared scopes (R3), stale detection (R1, constructed cases only) and no partial change on rejection (R2, in memory only). MOODS counts for R3 only and is partial for R1; IteraSong is partial for R2. All direct C07 evidence comes from three systems, and SeraEdit alone covers R1-R4: one author, 20 synthetic scores, constructed faults, one model alias, not the version of record. Its measured cost (34/110 erroneous refusals; 73 vs 105 produced scores) must stay in the claim. The revised claim's statements that all support is indirect and that SeraEdit was read as abstract only are now false; see claim_wording. Carried forward from the re-review: R4 is derivative of R1/R2, and the Gray/Haerder-Reuter/Pillai trio also supports C09, so it is not independent corroboration across claims."
+  },
+  {
+   "id": "C09",
+   "comment": "Round-2 review: R2 and R3 gain direct but qualitative music-domain support (MOODS, SHARP; IteraSong for R2), with no measured reconstruction fidelity and no test of persistence under failure (SHARP did not even keep its histories between sessions). R1 and R4 remain analogy only; ReproZip is partial (a tool description). Zheng et al. is a strong, correctly placed contrary for R1 and matters directly because the workspace store is SQLite-based; its bearing wrongly says NTFS was not tested. 'All support is by analogy' in the revised claim is now false for R2 and R3; see claim_wording."
+  },
+  {
+   "id": "C20",
+   "comment": "Round-2 review: MARBLE is partial for R2 (an audio benchmark whose example does not isolate one component), so R2 keeps 2 countable links (mir_eval, Musgrave et al.). Raff 2019 counts for R4 (indirect, correlational) and is a valid contrary for code release. Carried forward: the claim's scope (deterministic offline path only, LLM outputs excluded, repeatability is not robustness) is honest; MusPy stays non-countable for R2 and Simmhan et al. for R4."
+  }
+ ],
+ "claim_wording": {
+  "C07": {
+   "problem": "The current revised_claim says SeraEdit 'was read as abstract only' and that 'all support comes from ... literature by analogy (indirect links), not from music-editing studies'. After this review both statements are false: SeraEdit was read in full (author R1 manuscript), and direct music-domain links now count for R1-R4.",
+   "proposed_revised_claim": "Revision-aware, atomic edit contracts with lock checks can keep accepted composition state unchanged when proposals are stale or touch protected units (and, by general abort behaviour only, when they are otherwise invalid), at the cost of refusing some valid proposals (a protection-versus-completion tradeoff). The mechanism comes, by analogy, from transaction, recovery and groupware research. Direct music-domain evidence is narrow. It comes from one single-author LLM MusicXML editor (SeraEdit, read as the author's R1 manuscript; constructed faults on 20 synthetic scores and one model alias), one LLM-driven web-DAW demonstration (IteraSong, arXiv) and a 2002 cooperative score editor (MOODS, design and rehearsal assessment). In SeraEdit, stale and protected-scope patches were refused, and refused patches left the score unchanged. The validated pipeline also wrongly refused 34 of 110 executable tasks and produced fewer scores than full rewriting. None of these studies tested crash-time atomicity or persistent user-set track or note locks, so the claim covers preservation, not usefulness or durability. Gray, Haerder & Reuter and Pillai also support C09; they are not independent corroboration across the two claims.",
+   "gaps_update": "Replace 'SeraEdit (the closest system) is abstract-only' and 'direct countable links: 0' with: direct countable links R1 1 (SeraEdit), R2 1 (SeraEdit), R3 2 (MOODS, SeraEdit), R4 2 (SeraEdit, IteraSong); MOODS partial for R1, IteraSong partial for R2."
+  },
+  "C09": {
+   "problem": "The current revised_claim ends 'All support is by analogy from database, file-system and research-packaging literature (indirect links).' That no longer holds for R2 and R3, which now have direct (qualitative) music-domain links. It still holds for R1 and R4.",
+   "proposed_revised_claim": "Transactional, versioned workspace persistence can improve crash recoverability and the reconstruction of prior states, provided the storage engine and file system honour its durability and ordering assumptions. Under injected crashes, versioned stores such as Git and Mercurial showed vulnerabilities, and under injected power faults, databases including SQLite lost committed transactions. Recoverability must therefore be verified by fault injection rather than assumed. Archives must also carry descriptive metadata. Versioned persistence records change provenance but does not by itself guarantee long-term reproducibility. Crash recovery and archive transfer are supported only by analogy from database, file-system and research-packaging literature. Reconstruction of earlier states and isolation of alternatives also have music-domain support, but only from design reports and small qualitative studies (a 2002 cooperative score editor, a six-person live-coding version-control study, an LLM web-DAW demonstration). None of these measured reconstruction fidelity or tested stored histories under failure.",
+   "gaps_update": "Direct countable links: R1 0, R2 3 (MOODS, SHARP, IteraSong; qualitative), R3 2 (MOODS, SHARP; qualitative), R4 0. ReproZip (IASSIST Quarterly 2020) is partial: a tool description without evaluation."
+  }
+ }
+}

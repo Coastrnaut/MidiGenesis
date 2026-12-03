@@ -1,0 +1,17 @@
+# MG-628 red phase, source 233102c0f92a74b36d55e8b2b4e20c99890da9e4 (main 450e5a69 + spec docs; no product source changed)
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-3/build/windows-msvc
+    Start 1076: core.songwriter_guide
+1/1 Test #1076: core.songwriter_guide ............***Failed  Required regular expression not found. Regex=[songwriter_guide_check: OK
+]  0.33 sec
+songwriter_guide_check: pin composed.plan.system v1 = 8913feade4c9f515524624bc4f03eb893484454852b4cb2bd378db624d52cf44 (6253 bytes)
+songwriter_guide_check: pin composed.plan.system v2 = 62eb61837e2cb8cb3fb48a5821f77393d9c82c65405730329622edf9f91086d5 (8045 bytes)
+songwriter_guide_check: FAIL ok (line 60)
+
+
+0% tests passed, 1 tests failed out of 1
+
+Total Test time (real) =   1.89 sec
+
+The following tests FAILED:
+	1076 - core.songwriter_guide (Failed)
+Errors while running CTest

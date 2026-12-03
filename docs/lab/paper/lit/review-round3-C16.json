@@ -1,0 +1,194 @@
+{
+ "reviewer": "independent-review-round3-C16",
+ "date": "2026-12-03",
+ "scope": "Round-3 independent re-review of C16 (RP-098..RP-101, RP-133) at commit a36dee8a: every entry merged in that commit (BEAT 2026 R1; Makris et al. 2022 R2; Nelias et al. 2022 R3 and R4; Datseris et al. 2019 and Senn et al. 2016 R3 contrary; Srinivasamurthy et al. 2017 and London, Polak, Jacoby 2016 R4), all four argument_note fields, the R2 screening conflict and argument-nodes/C16.md. FIGARO, Lattner-Grachten and the JukeDrummer and Gouyon-Dixon contrary entries were reviewed in review-round2-C15-C16-C18-C19.json and are unchanged in this commit. Sorts after review-round2-* and review-rereview-*, so its verdicts override earlier ones for the same reason+work_key.",
+ "method": "Identity via OpenAlex with bearer header (7 works), Crossref (6 DOIs) and DataCite (arXiv DOI of BEAT). Every cached PDF's sha256 recomputed in docs/pdf and matched the record (the two Senn copies are byte-identical). Text extracted with pdftotext -layout, and -table for BEAT Table 2, Makris Table 4 and FIGARO Table 3, whose -layout output scrambles columns; every locator read by the reviewer. Directness for C16 = measured on symbolic music or music generation. no_direct_search: no C16 reason carries the field; the R2 'no symbolic evidence' statement rests on the search-log-C16.jsonl queries of 2026-12-03 (arXiv and OpenAlex, lines 15-16), which are logged with counts.",
+ "links": [
+  {
+   "reason": "C16-R1",
+   "work_key": "arxiv:2604.19532",
+   "reviewer": "independent-review-round3-C16",
+   "identity": "ok (OpenAlex W7155158103: title, Qian/Gu/Zhao/Wang, 2026, conference-paper, primary location PMLR v306 qian26a; DataCite 10.48550/arXiv.2604.19532 matches title, 4 creators, 2026; cached PDF carries the ICML 2026 PMLR 306 footer)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: docs/pdf/pmlr2026-beat-tokenization.pdf sha256 40f8d4d9... matches; Sec 4.2-4.4 and Table 2 (p. 6, re-extracted with pdftotext -table to fix column order), Table 4c (p. 8), App. A.1 Table 5 (p. 12), App. E.4 and App. F (GC definition) read",
+   "notes": "Table 2 confirmed: piano JSGC BEAT .039, Naive Piano-Roll .051, REMI .552, CPW .634, Int. ABC .677 (released AMT-S/L .603/.625); JSSC .021 vs .106 for the naive grid; FMD 436.7 vs 582.3. Multi-track JSGC .043 vs .313 (REMI+) to .594 (ABC). Table 4c: REMI 78.0/79.3 at 2-beat shift, BEAT 93.9-97.0. Countable for R1 only in this sense: the representation of the metrical grid measurably constrains generated onset regularity toward real-music distributions (fidelity). It does NOT test control: no attribute target is set and checked, and the baseline REMI is itself meter-aware (Bar/Position tokens), so the contrast is uniform beat steps vs meter-aware event tokens, not meter-aware vs meter-free. Fix the entailment: the authors write that the naive-grid ablation confirms 'the gains arise from the encoding rather than the grid' (said of JSSC/FMD); the record's 'the grid itself carries the groove-consistency effect' is the curator's reading of the JSGC column only and must be labelled as such. 'Identical models' holds for REMI/CPW/ABC/Naive; AMT rows are released models of other sizes. Note also that JSGC is a two-sided distribution match, so this result partly answers the over-regularisation counterargument for this metric; it does not answer the Pop Music Transformer or Theme Transformer findings. Listening results (32 raters) concern the authors' own systems and stay out of the argument."
+  },
+  {
+   "reason": "C16-R2",
+   "work_key": "doi:10.1007/978-3-031-03789-4_12",
+   "reviewer": "independent-review-round3-C16",
+   "identity": "ok (Crossref: LNCS / EvoMUSART 2022, pp. 179-194, Makris, Zixun, Kaliakatsos-Papakostas, Herremans; OpenAlex W4225759400)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes (preprint): docs/pdf/arxiv-2202.04464.pdf sha256 e89b8a4f... matches; Sec 5 metric list and listening setup (pp. 9-10), Sec 6 baselines, Table 3 (p. 12), Table 4 (p. 13, re-extracted with -table), Table 5 read. Published LNCS chapter not read (paywalled)",
+   "notes": "Conflict with the round-2 screening exclusion settled: the exclusion reason ('only single-part metrics vs ground truth; no cross-part measure') is factually wrong for the listening test, whose Grooviness item asks whether the drums groove 'with the given Guitar and Bass accompaniment' (p. 10). The include row supersedes it; mark the old row superseded rather than deleting it. What the two measures test: (1) objective Groove Consistency is defined in one sentence ('takes into account the conditional tracks as well', p. 9) with no formula, and Table 3 reports it as normalised distance to the ground-truth value (Ours 1.36, CNSL 1.91, MT-CP 2.01, CNSL-Seq 2.12, MuseGAN 5.12). It is fidelity of an under-specified statistic, not a cross-part alignment measure; do not cite it as one. The record's 'mixes within-track and cross-track similarity' is itself an inference: say 'not specified'. (2) Grooviness is a genuine cross-part relation, measured perceptually: Ours 3.31 (95% CI +-0.15), CNSL-Seq 3.01 (+-0.15, intervals just touch), Real 3.17 (+-0.16, overlapping); 41 raters, 615 votes, 10 samples per system. Neither measure tests conditioning as such: every compared system is conditioned, no unconditioned or shuffled-accompaniment control exists. Countable on the same footing as PopMAG (all-conditioned representation comparison), and only for 'a cross-part rhythmic fit is measurable in symbolic conditioned generation (listener rating)'. It is not onset-level alignment, and it does not show that conditioning causes the fit. Rock/metal Lakh subset; same group as Makris 2019 (contrary under R2)."
+  },
+  {
+   "reason": "C16-R3",
+   "work_key": "doi:10.1038/s42005-022-00995-z",
+   "reviewer": "independent-review-round3-C16",
+   "identity": "ok (Crossref: Communications Physics 5:237, 2022-10-06, Nelias, Sturm, Albrecht, Hagmayer, Geisel; OpenAlex W4302362833)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: docs/pdf/nelias2022-commphys-swing.pdf sha256 248a479c... matches; Abstract, Results (Figs. 1-4, Table 1, pp. 3-5), Discussion and Methods read",
+   "notes": "Confirmed: live MIDI recordings of two pianists; 19 semiprofessional + 18 professional raters analysed; 3 of 4 pieces (Serenade to a Cuckoo dropped); DD vs QO OR 7.48 [3.19; 17.54], p < 0.001; BD vs QO p = 0.440; AUC 0.69-0.71 per piece. Direct (manipulation is on MIDI onsets). Add two limits to the record: (a) the 'quantized original' baseline is the soloist with microtiming removed on an optimised swing-ratio grid, not the performed original; (b) the downbeat-delayed version also moves the rhythm-section offbeats (raises its swing ratio), so the effect is a soloist-rhythm-section timing relation, not a soloist parameter alone. Groove ratings showed considerably smaller effects (Supplementary, not read). Supports R3 ('timing parameters encode performance variation listeners respond to'), and it is the only counted evidence that one systematic timing pattern raised a rated property."
+  },
+  {
+   "reason": "C16-R4",
+   "work_key": "doi:10.1038/s42005-022-00995-z",
+   "reviewer": "independent-review-round3-C16",
+   "identity": "ok (same record as the C16-R3 link)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "partial",
+   "directness": "direct",
+   "full_text": "yes: same PDF; Figs. 1-2 and text p. 3, Discussion p. 6 (Latin-music remark), Methods (transcription error) read",
+   "notes": "Not countable for R4 as worded ('genre-conditioned ranges'). The finding shows tempo dependence within one genre, and p. 3 states the downbeat-delay trend 'did not change' when bebop, swing and hardbop were analysed separately, which, if anything, cuts against finer genre conditioning. It supports only 'no single universal value' and 'condition on tempo'. A cross-genre remark exists (Discussion: downbeat delays in Latin piano music are very small, sometimes negative, mostly below timing accuracy), but it is unquantified and not a locator-grade finding. The 'triplet 2:1 swing is a myth for soloists' result (most soloist swing ratios < 1.5) is the stronger R4-relevant point: textbook defaults misfit measured practice. Count it only if R4 is reworded to 'style- and tempo-conditioned reference ranges'. Directness: Weimar Jazz Database is a symbolic note-level transcription (made by hand from audio, about 20 ms RMS onset error), so 'direct' is defensible under the C16 definition but borderline; London-Polak-Jacoby (onset tables from audio) is labelled indirect, so state the rule (note-level symbolic dataset = direct; onset/beat annotations of audio = indirect) in the matrix notes. Re-use of one work in R3 and R4 is acceptable only with distinct findings, which holds here."
+  },
+  {
+   "reason": "C16-R4",
+   "work_key": "doi:10.3389/fdigh.2017.00020",
+   "reviewer": "independent-review-round3-C16",
+   "identity": "ok (Crossref: Frontiers in Digital Humanities 4:20, 2017-10-31, Srinivasamurthy, Holzapfel, Ganguli, Serra; OpenAlex W2765705850)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "full_text": "yes: docs/pdf/srinivasamurthy2017-fdigh-hindustani.pdf sha256 b90624e1... matches; Sec 2-3 (p. 5 tempo classes), Table 3 (151 excerpts), Tables 4-5 and text (p. 6) read",
+   "notes": "Confirmed: lay classes vilambit 10-60, madhya 60-150, drut > 150 MPM, set 'in correspondence with our coauthor' (a professional musician); 151 excerpts, 4 tals; ektal cycle lengths 14.43-69.73 s (HMR1) and 2.23-4.11 s (HMRs), i.e. 2.2-69.7 s, about 5 tempo octaves. Indirect label is correct (beat/cycle annotations of audio; no generated or symbolic note data). Entailment overreaches: the paper makes no comparison with 'common Western defaults'; drop that phrase. Add the paper's own caveat that lay boundaries are 'not well defined with possible overlaps', which supports soft (tolerant) ranges. Note that the conditioning variable shown is lay within one tradition, so this also shows a single per-genre range would be too coarse."
+  },
+  {
+   "reason": "C16-R4",
+   "work_key": "doi:10.3758/s13423-016-1093-7",
+   "reviewer": "independent-review-round3-C16",
+   "identity": "ok (Crossref: Psychonomic Bulletin & Review 24:474-480, issue 2017-04, online 2016-07-06, London, Polak, Jacoby; OpenAlex W2468584096)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "full_text": "yes: docs/pdf/polak2016-pbr-malian.pdf sha256 82f0042f... matches; full brief report read (Method, Results, Discussion, Figs. 2-6)",
+   "notes": "Confirmed. Indirect label correct: onsets auto-detected from multitrack audio and checked by eye; the authors themselves contrast their data with 'score-based symbolic representations'. Fix the finding: '15 performances of three pieces' (Manjanin, Maraka, Woloso), about 42,297 onsets. The Western accent-onset correspondence is taken from earlier corpora (Palmer and Krumhansl; Huron and Ommen; Holzapfel), not measured here with a common method, so the cross-tradition contrast is a literature comparison. Supports 'an on-beat-share threshold calibrated on Western corpora would misjudge contrametric styles'."
+  }
+ ],
+ "contrary_reviews": [
+  {
+   "reason": "C16-R3",
+   "work_key": "doi:10.1038/s41598-019-55981-3",
+   "reviewer": "independent-review-round3-C16",
+   "identity": "ok (Crossref: Scientific Reports 9:19824, 2019-12-27, Datseris, Ziereis, Albrecht, Hagmayer, Priesemann, Geisel; OpenAlex W2997488645)",
+   "locator_checked": "yes (datseris2019-scirep-swing.pdf sha256 21648f17... matches; Abstract, Results pp. 4-6 read)",
+   "accurate": "yes",
+   "notes": "Quantized vs original OR 1.65 (95% CI 1.03-2.65, p = 0.037); exaggerated OR 0.23; inversion OR 0.75, p = 0.224 (negative only in Jordu and Yardbird Suite). 160 listeners (24.4% professional jazz), one professional pianist, twelve standards recorded as MIDI over a quantized rhythm section; direct is correct. Bearing is fair. Add: naturalness of quantized versions did not differ from originals (OR 0.98), which strengthens the point that removing performed microtiming cost nothing here. Same group and paradigm as Nelias 2022, so Datseris and Nelias are one research line, not independent confirmations."
+  },
+  {
+   "reason": "C16-R3",
+   "work_key": "doi:10.3389/fpsyg.2016.01487",
+   "reviewer": "independent-review-round3-C16",
+   "identity": "ok (Crossref: Frontiers in Psychology 7:1487, 2016-10-05, Senn, Kilchenmann, von Georgi, Bullerjahn; OpenAlex W2528520169)",
+   "locator_checked": "yes (fpsyg-2016.01487.pdf and senn2016-fpsyg-microtiming.pdf byte-identical, sha256 905733c1... matches; Abstract, Sec 2.1, Sec 3, Fig. 3, Table 5 read)",
+   "accurate": "yes",
+   "notes": "Confirmed: 79 expert and 81 non-expert listeners; two 20 s bass/drum audio recordings (funk 100 bpm, swing 150 bpm); quantized and performed timing equally high; no pairwise differences from -100% up to +20%, lower ratings at +40% and above. Indirect is correct (audio recordings manipulated, not symbolic or generated). The limitation 'MIDI humanization is random, which is if anything less favourable' is the curator's inference, not the paper's; label it so."
+  }
+ ],
+ "reasons": [
+  {
+   "id": "C16-R1",
+   "countable_links": 4,
+   "direct_links": 4,
+   "comment": "Huang, Makris 2019, FIGARO (prior rounds) plus BEAT (direct; fidelity of onset regularity, not control). Was 3/3 in the matrix."
+  },
+  {
+   "id": "C16-R2",
+   "countable_links": 3,
+   "direct_links": 1,
+   "comment": "PopMAG and JukeDrummer (prior rounds, labelled indirect) plus Makris 2022 (direct, Grooviness rating only). SyncTrack and Lattner stay partial. Under the stated C16 directness rule (symbolic music or music generation), PopMAG (symbolic accompaniment generation) and JukeDrummer (audio drum generation) are music-generation studies and should be relabelled direct by their prior reviewer or the lead; if relabelled: 3 countable, 3 direct. Was 2/0."
+  },
+  {
+   "id": "C16-R3",
+   "countable_links": 4,
+   "direct_links": 3,
+   "comment": "Gillick, Cancino-Chacon (direct), Oore (indirect, prior rounds) plus Nelias (direct). Oore's Performance RNN is symbolic music generation, so by the C16 rule it is direct too (then 4/4). Datseris and Senn are accurate contrary entries, not counted links. Was 3/2."
+  },
+  {
+   "id": "C16-R4",
+   "countable_links": 5,
+   "direct_links": 1,
+   "comment": "Gouyon-Dixon and Dixon et al. (one ballroom line), Yang and Lerch (direct), plus Srinivasamurthy and London-Polak-Jacoby (both indirect). Nelias is partial here (within-genre tempo dependence; trend unchanged across jazz sub-genres). Independent lines: ballroom, Yang-Lerch, Hindustani, Malian = 4. Was 3/1."
+  }
+ ],
+ "argument_notes": [
+  {
+   "reason": "C16-R1",
+   "verdict": "follows; two fixes",
+   "comment": "The BEAT clause is accurate in numbers but omits that REMI, the main comparator, is itself meter-aware (Bar/Position), so BEAT shows that the form of the grid matters, not that meter-awareness does. Replace 'with identical models' by 'with identical 150M models (released AMT models aside)'. Drop '(merged, pending re-review)'. The concession sentence is honest; add that BEAT's two-sided distribution metric did not show over-regularisation for its grid, while Pop Music Transformer and Theme Transformer still do for theirs. 'All four are learned models' is correct."
+  },
+  {
+   "reason": "C16-R2",
+   "verdict": "follows for counted links; must be updated now that Makris 2022 counts",
+   "comment": "Replace 'until re-review counts Makris et al. 2022 the reason keeps its statement that no symbolic evidence for rhythmic alignment between parts was found' by: 'symbolic evidence for rhythmic relations between parts is one listener rating of fit (Makris et al. 2022, all systems conditioned, no unconditioned control); no symbolic onset-alignment measure was found.' Replace 'mixes within-track and cross-track similarity' by 'is defined only in one sentence and reported as distance to the reference value'. The concessions (MuseGAN overshoot, Makris 2019 metre-only, JukeDrummer single reference) are correct and answer the strongest counterevidence."
+  },
+  {
+   "reason": "C16-R3",
+   "verdict": "follows; honest; one precision fix",
+   "comment": "Counted links entail encoding and measurement; the concession of Senn and Datseris is correct and stated at the right strength. Add that Nelias's gain required moving the rhythm-section offbeats too (a relation between parts), that its groove ratings moved much less than swing, and that Datseris and Nelias are one research group and paradigm. The closing sentence ('supports control and measurement of performance variation, not quality gains from adding it') is right."
+  },
+  {
+   "reason": "C16-R4",
+   "verdict": "partly follows; Nelias overstated as R4 support",
+   "comment": "Srinivasamurthy and London-Polak-Jacoby can now be stated without 'pending'. Nelias should be described as context: within-genre tempo dependence, with the trend unchanged across jazz sub-genres, so it supports 'no universal threshold' and tempo conditioning, not genre conditioning. Remove 'far wider than Western defaults' wherever it travels from the Srinivasamurthy entailment. The 54-of-698 outlier and moderate-syncopation counterevidence is answered correctly by soft, non-monotone ranges."
+  }
+ ],
+ "no_direct_search_review": [
+  {
+   "reason": "C16-R2",
+   "verdict": "adequate but now partly falsified",
+   "comment": "No no_direct_search field exists, but revised_text asserts that no symbolic evidence for cross-part rhythmic alignment was found. The logged queries are real (arXiv 5 queries, OpenAlex 5 queries, examined 6 and 14). Makris 2022 was in that net and was excluded on a wrong reading; the 'none found' statement must be narrowed to onset-alignment measures."
+  }
+ ],
+ "node_review": {
+  "file": "docs/lab/paper/argument-nodes/C16.md",
+  "words_six_fields": "272 including the heading (limit 275): passes, with no slack for additions; any additions below need equal cuts",
+  "follows_from_counted_links": "mostly",
+  "x_numbers": "match experiments.md X3: density 6 of 6 rho >= 0.8 (0.88-0.89), post hoc 0.97-0.98; energy mean velocity rho >= 0.8 in 0 of 6. 'Monotone' is slightly loose: levels 0.4 and 0.6 gave identical output (truncation) and the test does not establish fine-grained control; 'monotone non-decreasing over 3 distinct levels' or 'rank-ordered' is exact.",
+  "issues": [
+   "Claim (final) says the parameters make 'dynamics controllable'. No counted R3 link tests velocity control (they encode, model and evaluate it), and X3 shows MidiGenesis 'energy' does not control velocity. The only control-type evidence is FIGARO Table 3c, where velocity MOA fell from .646 to .205 when meta tokens (velocity with time signature, density, pitch, duration) were removed together. Either cite that joint ablation or reword to 'make timing and density controllable and dynamics encoded and measurable'.",
+   "Qualifiers 'cross-part rhythm alignment only in audio, against one reference drum track' is stale once Makris 2022 counts: 'symbolic cross-part evidence is one listener rating of fit (all systems conditioned); onset alignment only in audio'. 'R4 is one ballroom corpus plus Yang and Lerch' is stale: add Hindustani and Malian corpora (indirect).",
+   "Counterargument response: with Senn and Datseris reviewed as accurate (contrary entries), the concession must be made in the node, but the open item's phrase 'timing parameters are not a quality lever' overstates in the other direction because Nelias shows one systematic pattern raising expert swing ratings (OR 7.48). Exact concession: 'adding performed or random microtiming did not raise groove or swing over quantized timing and exaggeration lowered it (Senn; Datseris); one systematic jazz pattern raised expert swing ratings (Nelias, same research group as Datseris)'.",
+   "BEAT may now be cited, only as fidelity: a beat-step grid brought generated groove-consistency distributions closer to real music than meter-aware event tokens; it partly answers over-regularisation for that metric and says nothing about control or quality.",
+   "Edges: (a) 'depends on C01 ... provisional edge confirmed' conflicts with C01.md, which still reads 'supports C15, C16, C18 (proposed: plan layer)'; mark it proposed or have C01 confirm. (b) 'supports C03 for measurability only' reverses the direction in C03.md ('supports C15, C16, C18', i.e. C03 supports C16) and in C15.md ('depends on ... C03 (engines realise)'); C16 should read 'depends on C03 (engines realise the parameters)' unless the lead justifies a C16->C03 edge. (c) 'qualified by C13' is not reciprocated in C13.md (still 'proposed, unconfirmed'); C15 and C18 do not list C16 as sibling. Mark these edges proposed.",
+   "Open items 'Counted 11 + merged pending 8' becomes counted 16 after this review (R1 4, R2 3, R3 4, R4 5), Nelias-R4 partial, Datseris and Senn accurate contrary."
+  ]
+ },
+ "claim_wording": {
+  "claim": "C16",
+  "revised_claim_current_issue": "revised_claim says 'make timing, density and dynamics attributes controllable' and 'beat alignment, shown only for audio'. Both need updates: dynamics control is shown only jointly (FIGARO), and a symbolic listener rating of cross-part rhythmic fit now counts.",
+  "proposed_revised_claim": "Explicit meter-aware rhythm representations and velocity/timing parameters make timing and density controllable and timing, density and dynamics measurable in learned generators (dynamics control shown only jointly with other meta tokens); conditioning a part on shared context gives measurable cross-part relations (chord agreement, symbolic; beat alignment, audio, against one reference drum track; perceived rhythmic fit, symbolic, one listener study with no unconditioned control). Adding performed or random microtiming did not raise rated groove or swing; one systematic jazz pattern did. Targets must be style- and tempo-relative soft ranges, not maxima. No quality claim for MidiGenesis output.",
+  "r2_revised_text": "Because, in learned generators, conditioning one part on other parts or on shared context yields measurable cross-part relations (chord agreement in a symbolic system; beat alignment in an audio system; listener-rated rhythmic fit in a symbolic system); no symbolic onset-alignment measure between parts was found.",
+  "r4_revised_text": "Optional, needed only if Nelias is to count: 'Because style- and tempo-conditioned reference ranges avoid universal thresholds.'"
+ },
+ "claims": [
+  {
+   "id": "C16",
+   "comment": "Round 3: counts rise to R1 4/4, R2 3/1, R3 4/3, R4 5/1 (16 counted). BEAT counts as fidelity only; Makris 2022 counts only for the listener rating of fit (the round-2 exclusion was a misreading); Nelias counts for R3, partial for R4. 'Dynamics controllable' is not shown by counted links except jointly in FIGARO. The node must concede that performed or random microtiming did not raise rated groove or swing, while one systematic jazz pattern did. Fix the edge directions with C01 and C03."
+  }
+ ],
+ "totals": {
+  "links_reviewed": 6,
+  "supports": 5,
+  "partial": 1,
+  "contrary_entries_reviewed": 2,
+  "directness_changed": [],
+  "directness_recommended": [
+   "C16-R2 PopMAG indirect -> direct (symbolic generation; prior reviewer to confirm)",
+   "C16-R2 JukeDrummer indirect -> direct (audio music generation; prior reviewer to confirm)",
+   "C16-R3 Oore et al. indirect -> direct (symbolic performance generation; prior reviewer to confirm)"
+  ]
+ }
+}

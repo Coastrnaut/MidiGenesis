@@ -150,25 +150,45 @@ void TestMglCorpus::manifestIsCompleteAndConsistent() {
 }
 
 void TestMglCorpus::everyPlanValidatesCleanly() {
+    // MG-620: the only warnings allowed are the theme/harmony-loop mismatches of the melodies MG-616 kept as written
+    // (themes that drift against their loop; FOLLOW HARMONY or a fitting theme length removes them), exactly these.
+    const std::map<std::string, std::size_t> themeLoop = {{"songs/cinematic_northern_gate.mgl", 2}, {"songs/folk_hill_country.mgl", 1},
+                                                          {"songs/lofi_rain_study.mgl", 1}, {"songs/pop_bright_window.mgl", 1}};
+    // MG-637: CADENCE goals are checked, never generated, so each HARMONY with CADENCE also carries the no-effect warning
+    // (folk_hill_country, pop_bright_window and ex03_cadences keep their cadence checks on purpose).
+    const std::map<std::string, std::size_t> cadenceNoEffect = {{"songs/folk_hill_country.mgl", 1}, {"songs/pop_bright_window.mgl", 1},
+                                                                {"exercises/ex03_cadences.mgl", 1}};
+    auto allowed = [&](const std::string& file, const std::vector<mgl::Diagnostic>& ds) {
+        std::size_t loops = 0, cadences = 0;
+        for (const auto& d : ds) {
+            if (d.code == "mgl.compile.theme_loop" && d.severity == mgl::Severity::Warning) { ++loops; continue; }
+            if (d.code == "mgl.compile.no_effect" && d.severity == mgl::Severity::Warning && d.path.size() > 9 &&
+                d.path.compare(d.path.size() - 9, 9, "/cadences") == 0) { ++cadences; continue; }
+            if (d.severity != mgl::Severity::Note) return false;
+        }
+        const auto it = themeLoop.find(file);
+        const auto ct = cadenceNoEffect.find(file);
+        return loops == (it == themeLoop.end() ? 0 : it->second) && cadences == (ct == cadenceNoEffect.end() ? 0 : ct->second);
+    };
     for (const auto& e : manifest()) {
         auto p = mgl::parseText(e.text);
         QVERIFY2(p.ok(), (e.file + "\n" + joined(p.diagnostics)).c_str());
         auto f = mgl::formatText(*p.document);
         QVERIFY2(f.ok() && *f.text == e.text, (e.file + " is not canonical:\n" + f.text.value_or("")).c_str());
         auto pv = mgl::previewCompile(*p.document);
-        for (const auto& d : pv.diagnostics)
-            QVERIFY2(d.severity == mgl::Severity::Note, (e.file + "\n" + joined(pv.diagnostics)).c_str());
+        QVERIFY2(allowed(e.file, pv.diagnostics), (e.file + "\n" + joined(pv.diagnostics)).c_str());
         mgl::CompileOptions o;
         o.seed = e.seed;
         auto c = mgl::compile(*p.document, o);
         QVERIFY2(c.ok(), (e.file + "\n" + joined(c.diagnostics)).c_str());
+        QVERIFY2(allowed(e.file, c.diagnostics), (e.file + "\n" + joined(c.diagnostics)).c_str());
         for (const auto& d : c.diagnostics) {
-            QVERIFY2(d.severity == mgl::Severity::Note, (e.file + "\n" + joined(c.diagnostics)).c_str());
             // recorded-only constructs (MG-164 matrix) would teach intent the compiler ignores
             bool recorded = false;
             for (const char* suffix : {"/variation", "/development", "/voicing", "/energy_to", "/follow"})
                 recorded = recorded || (d.path.size() >= std::strlen(suffix) && d.path.compare(d.path.size() - std::strlen(suffix), std::string::npos, suffix) == 0);
-            QVERIFY2(!(d.code == "mgl.compile.unrealized" && recorded), (e.file + " uses a recorded-only construct: " + mgl::formatDiagnostic(d)).c_str());
+            QVERIFY2(!((d.code == "mgl.compile.unrealized" || d.code == "mgl.compile.no_effect") && recorded),  // MG-637 no-effect too
+                     (e.file + " uses a recorded-only construct: " + mgl::formatDiagnostic(d)).c_str());
         }
         std::size_t notes = 0;
         for (const auto& t : c.composition->tracks) notes += t.notes.size();

@@ -1,0 +1,179 @@
+{
+ "reviewer": "independent-review-round4-C19",
+ "date": "2026-12-03",
+ "scope": "Round-4 independent re-review of commit 64e962c1 for C19 (RP-110..RP-113, RP-136), which answers review-round3-C19: Morreale et al. moved from C19-R1 links to C19-R2 contrary, Deng et al. moved from C19-R2 links to C19-R2 contrary, Velardo et al. and Stober and Dornis set to verdict_proposed partial, Pichot et al. given cache_source_url and version, source_url added to 11 contrary entries, Foscarin/Agnew/Velardo/Longpre contrary duplicates given cache fields, corrected Barron-Cedeno, Yuan and Miles wording, the four rewritten argument_notes and revised_texts, redteam_response and review_response items, the R1 no_direct_search string and argument-nodes/C19.md. Sorts after review-round3-*, so its entries override earlier ones for the same reason+work_key. integrate.py ignores verdict_proposed, so the verdicts of the changed links are restated here.",
+ "method": "Identity: Crossref for 10.31234/osf.io/wtd8n and its published twin 10.1080/10400419.2021.1997176 (Creativity Research Journal 34, pp. 2-13, online 2021-11-08, six authors) and 10.1162/comj_a_00359 (Computer Music Journal, 2016, pp. 70-83); DataCite for 10.48550/arXiv.2510.08062 (Morreale, Hutiri, Serra, Xiang, Mitsufuji, 2025) and 10.48550/arXiv.2312.06646 (Deng ... Ma, 8 authors, 2023); OpenAlex with bearer header resolved W4416401403 and W4389707967 to those DOIs. Crossref for tismir.258 timed out (prior rounds verified it). sha256 recomputed for every cache_file named in lit/C19.json: all equal the records; the Velardo and Longpre contrary hashes (no cache_file field) match velardo2016.pdf and ax-2310.16787.pdf. Provenance: downloaded the 16 PDF/DOCX source URLs added or relied on in this commit (Li v2, Cooper v6, Basu v2, Yuan, Barron-Cedeno, Batlle-Roca v2, Morreale, Deng, Stalnaker v2, Lee v3, Liang v1, Miles, Song, Pichot OSF docx) into the scratch directory: every file's sha256 equals cache_sha256 byte for byte. The HAL (Foscarin) and OJS (Agnew) cache_source_url requests returned an HTML bot-check page, so those two could not be re-downloaded here; their cached files match the records. Text: pdftotext -layout for Deng (Sec 4.3.1-4.3.4, App. D), Morreale (Abstract, Sec 2-3), Velardo (pp. 70, 79-80), Stober and Dornis (end of Sec 3.3.3), Miles (Results, Cohen's d), Barron-Cedeno (pp. 937-939); Pichot docx read as text from word/document.xml (nothing executed). Code read-only in the worktree: src/analysis/analysis.cpp:590-641, include/midigenesis/analysis/analysis.h:77-86, src/analysis/diversity.cpp:40-42 and 95-104, src/evolution/diversity_search.cpp:219, src/workspace/archive.cpp:50-53, 225, 278 and include/midigenesis/workspace/archive.h:39, src/export/package.cpp:44-51, plus a grep for other licence fields (src/qt/extensions.cpp:30-39, src/qt/worker.cpp:92) and for screenOriginality/ReferenceCorpus/analyzeBatchDiversity callers in src, include, tests, plugins, scripts and examples. Counts recomputed in memory with tools/integrate.py functions (load_reviews, countable, the provenance rule) over the current lit/C19.json and all review files including this one's verdicts (no files written). Node words by the rp-136 quickstart command.",
+ "links": [
+  {
+   "reason": "C19-R2",
+   "work_key": "doi:10.1162/comj_a_00359",
+   "reviewer": "independent-review-round4-C19",
+   "identity": "ok (Crossref: Computer Music Journal 40(2), 2016, pp. 70-83, Velardo, Vallati, Jan)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "partial",
+   "directness": "direct",
+   "full_text": "yes: velardo2016.pdf sha256 46e39307... recomputed, matches; p. 70 (plagiarism detection as an application) and pp. 79-80 (no shared ground truth) re-read",
+   "notes": "Restates the round-3 partial so the worker's verdict_proposed 'partial' and the review agree. Correctly conceded: one survey sentence naming plagiarism detection does not answer why similarity flags overlap. Uncounted. The ground-truth point is properly used only in the contrary duplicate."
+  },
+  {
+   "reason": "C19-R3",
+   "work_key": "doi:10.5334/tismir.258",
+   "reviewer": "independent-review-round4-C19",
+   "identity": "ok (prior rounds: TISMIR 9, 2026, pp. 606-624, Stober, Dornis; Crossref timed out in this review)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "partial",
+   "directness": "indirect",
+   "full_text": "yes: tismir258-copyright.pdf sha256 031ce5af... recomputed, matches; end of Sec 3.3.3 ('indispensable first step') and Sec 4 opening (p. 617) re-read",
+   "notes": "Partial confirmed: a legal argument for necessity, not evidence that documentation is sufficient or accurate. Uncounted; the argument_note now calls it partial. source_url present and its hash matches."
+  },
+  {
+   "reason": "C19-R4",
+   "work_key": "doi:10.31234/osf.io/wtd8n",
+   "reviewer": "independent-review-round4-C19",
+   "identity": "ok (Crossref: PsyArXiv 10.31234/osf.io/wtd8n, 2020-10-07, and published twin 10.1080/10400419.2021.1997176, Creativity Research Journal 34:2-13, same six authors Pichot, Bonetto, Pavani, Arciszewski, Bonnardel, Weisberg)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "full_text": "yes: psyarxiv-wtd8n.docx sha256 ae3ce16c... recomputed, matches; https://osf.io/wtd8n/download re-downloaded in this review and its sha256 equals cache_sha256; read as text: Abstract, 'Independence of Novelty and Value: Implications' ('largely independent') and 'The explained variance argument' (Acar et al.: novelty 79%, other criteria including value 3%)",
+   "notes": "Provenance fixed (cache_source_url, version 'accepted manuscript (PsyArXiv)'), so integrate.py now counts it: C19-R4 rises to 7 counted / 4 direct. Everyday objects and ideas, a review by proponents of a novelty-only definition; indirect. Minor: venue should carry 34(1):2-13. The R4 redteam_response action still says 'not counted'; update it."
+  }
+ ],
+ "contrary_reviews": [
+  {
+   "reason": "C19-R2",
+   "work_key": "arxiv:2510.08062",
+   "reviewer": "independent-review-round4-C19",
+   "identity": "ok (DataCite 10.48550/arXiv.2510.08062; OpenAlex W4416401403; Morreale, Hutiri, Serra, Xiang, Mitsufuji, 2025)",
+   "locator_checked": "yes (arxiv-2510.08062.pdf sha256 f1a7c372... matches; https://arxiv.org/pdf/2510.08062 re-downloaded, identical bytes; Abstract and Sec 2 'similarity does not imply causation', Sec 3.1-3.2 read)",
+   "accurate": "yes",
+   "verdict": "contrary (valid placement)",
+   "directness": "indirect",
+   "notes": "Move from R1 links to R2 contrary accepted. Its force against the narrowed R2 is limited: it argues similarity cannot establish which training source shaped an output, a derivation claim R2 no longer makes; it bounds interpretation of a flag rather than contradicting near-literal flagging. The argument_note uses it that way. Use the versioned URL https://arxiv.org/pdf/2510.08062v1 so the hash stays reproducible. redteam_response answer_type 'd' (drop or replace the reason) is the wrong code for moving one link: use 'c'."
+  },
+  {
+   "reason": "C19-R2",
+   "work_key": "arxiv:2312.06646",
+   "reviewer": "independent-review-round4-C19",
+   "identity": "ok (DataCite 10.48550/arXiv.2312.06646; OpenAlex W4389707967; 8 authors, 2023; v5 read)",
+   "locator_checked": "yes (arxiv-2312.06646.pdf sha256 d5911ab8... matches; https://arxiv.org/pdf/2312.06646 re-downloaded, identical bytes today; Sec 4.3.1-4.3.4, Table 2, Fig. 4-5, App. D read)",
+   "accurate": "partly",
+   "verdict": "contrary (valid placement)",
+   "directness": "direct",
+   "notes": "Numbers right: Table 2 MERT 0.016, CLAP 0.014, PMI 0.068 (average Spearman vs retraining); Result 2 top-influence agreement is computational (Fig. 4); 15 college students in the IRB study; 'Hidden Influencers' Sec 4.3.4. Fix: the finding says '(Music Transformer on MAESTRO; TheoryTab) ... (Table 2)', but Table 2 reports only the TheoryTab + Anticipatory Music Transformer setting (28,000 train, 500 generations); MAESTRO enters only the TDA validation (Table 1) and App. E. Write 'In symbolic music generation (Anticipatory Music Transformer fine-tuned on TheoryTab; Table 2)'. The unversioned source_url resolves to v5 today but will drift; use https://arxiv.org/pdf/2312.06646v5. Like Morreale, it bears on derivation, not on near-literal overlap; correctly framed as 'no complete account of derivation'. answer_type 'd' for the move should be 'c'."
+  },
+  {
+   "reason": "C19-R2",
+   "work_key": "doi:10.1162/comj_a_00359",
+   "reviewer": "independent-review-round4-C19",
+   "identity": "ok",
+   "locator_checked": "yes (cache_sha256 46e39307... equals velardo2016.pdf; no cache_file field)",
+   "accurate": "yes",
+   "notes": "url and cache_sha256 added; add cache_file 'velardo2016.pdf' for symmetry."
+  },
+  {
+   "reason": "C19-R2",
+   "work_key": "doi:10.1162/coli_a_00153",
+   "reviewer": "independent-review-round4-C19",
+   "identity": "ok (prior round)",
+   "locator_checked": "yes (acl-J13-4005.pdf; source_url re-downloaded, sha256 16e4cb14... equal; the 0.66 and 0.48 sentence and Table rows re-read)",
+   "accurate": "yes",
+   "notes": "Round-3 fix applied: the drop is now stated as across two competitions with a corpus change (corpus-confounded)."
+  },
+  {
+   "reason": "C19-R2",
+   "work_key": "doi:10.5334/tismir.151",
+   "reviewer": "independent-review-round4-C19",
+   "identity": "ok (prior round)",
+   "locator_checked": "yes (source_url re-downloaded, sha256 d5699fd4... equal)",
+   "accurate": "yes",
+   "notes": "Superlative removed ('an independent test') in entailment, bearing, revised_text, argument_note and node."
+  },
+  {
+   "reason": "C19-R3",
+   "work_key": "doi:10.1038/s42256-024-00878-8",
+   "reviewer": "independent-review-round4-C19",
+   "identity": "ok (prior rounds)",
+   "locator_checked": "yes (cache_sha256 6766e913... equals ax-2310.16787.pdf; url https://arxiv.org/abs/2310.16787)",
+   "accurate": "yes",
+   "notes": "Cache fields added to the contrary duplicate; add cache_file 'ax-2310.16787.pdf'."
+  },
+  {
+   "reason": "C19-R4",
+   "work_key": "doi:10.3389/fnhum.2017.00263",
+   "reviewer": "independent-review-round4-C19",
+   "identity": "ok (prior round)",
+   "locator_checked": "yes (source_url re-downloaded, sha256 6fc04d1f... equal; Results: t = 2.48, df = 299, Cohen's d = 0.289; chorus-to-chorus d = 0.960 read)",
+   "accurate": "yes",
+   "notes": "Round-3 effect-size fix applied correctly in finding, bearing, locator and argument_note."
+  }
+ ],
+ "reasons": [
+  {"id": "C19-R1", "countable_links": 3, "direct_links": 0, "comment": "Miles 2007, Missier 2016, Souza et al. (all indirect). Foscarin partial. Morreale no longer a link. Why test: passes only as feasibility ('recorded lineage can be queried and compared'); the note says so and puts the MidiGenesis-specific premise on X1/X4 and the code. Of the three, Miles is a requirements analysis; the demonstration of querying and differencing is Missier and Souza, so the node's warrant should cite one of those, not Miles."},
+  {"id": "C19-R2", "countable_links": 2, "direct_links": 2, "comment": "Yin 2022 and Malandrino 2022 only; Deng and Morreale now contrary, Velardo partial. Does R2 still answer 'why?': yes, minimally. Both counted links show a symbolic similarity measure flagging overlap with known material (copied training excerpts; held-out plagiarism cases), which is exactly the narrowed 'because'; the 'unmeasured error rate' clause rests on contrary evidence (Yuan) and the absence of RQ19, as it should. Weaknesses to state, not hide: (1) the gate passes at the minimum, so one downgrade blocks it; (2) Malandrino is evaluated by the method's authors and Yin's flags are not validated against a copying ground truth; (3) neither tests MidiGenesis's detector (top-line 6-grams of clamped interval and log2 duration-ratio class), so the link between them and the shipped screen is design similarity, not measurement; (4) eight contrary entries against two links. The reason is honest about all of this except the 're-harmonised' wording (see argument_notes)."},
+  {"id": "C19-R3", "countable_links": 4, "direct_links": 1, "comment": "Longpre, Gebru, Agnew (direct), Bandy and Vincent; Stober and Dornis partial. Conceded reason: it supports the claim's limiting clause, and its MidiGenesis half rests on code, which this review re-verified (see argument_notes). 'records declared origin and terms only when an audit checks it' is stronger than the links: they show audited documentation can record origin, not that unaudited documentation never does; write 'reliably only when'."},
+  {"id": "C19-R4", "countable_links": 7, "direct_links": 4, "comment": "Ritchie (indirect), Peeperkorn (indirect), Pichot (indirect, now counted), Madison and Schiolde, O'Toole and Horvat, Zioga, Albury (direct under the C19 rule). Why test passes for the scoped 'novelty is not merit'."}
+ ],
+ "argument_notes": [
+  {"reason": "C19-R1", "verdict": "follows from counted links; round-3 fixes applied", "comment": "Souza now cited for backward and forward lineage queries (0.67% overhead correct), markers dropped, Morreale removed, concession kept. No change needed."},
+  {"reason": "C19-R2", "verdict": "follows, with one code-description error", "comment": "Leads with the counted links, gives Yuan, Deng, Barron-Cedeno (corpus-confounded) and the rest accurately, and states the library-only status (verified: screenOriginality is called only from tests/unit/test_analysis.cpp:245,250 and tests/unit/test_diversity.cpp:212; diversity_search.cpp:219 passes {} as references). Error: 're-rhythmed, ornamented, re-harmonised or inner-voice borrowings are not compared' (wording this review's predecessor proposed) is wrong on two counts. Re-rhythmed and ornamented copies are compared; they change the duration-ratio classes or add intervals and so mostly fail to match. Re-harmonisation leaves a melody track's top line unchanged, so a re-harmonised melody on its own track IS caught; it escapes only if the accompaniment sits above the melody in the same track or the borrowed material is the harmony itself. Also note the coarse ratio class (log2 rounded, clamped to +/-2) and interval clamp (+/-12): some mild re-rhythmings and large leaps collapse to the same symbols, so the screen is not strictly literal either. Replace with: 'transposed and uniformly time-scaled copies of a top line are caught by design; re-rhythmed or ornamented copies change the n-grams and can pass, and inner voices are not compared (a re-harmonised melody is caught only while it stays its track's top line)'."},
+  {"reason": "C19-R3", "verdict": "follows; code description now correct with two precision fixes", "comment": "Verified: ReferenceCorpus::add (analysis.cpp:615-619) accepts 'original' or 'approved:*' and stores only fingerprint(melody, 6, source); Fingerprint holds grams and source (analysis.h:78); approvedProvenance (diversity.cpp:40-42) accepts 'original' or non-empty 'project:fixture:*'/'project:output:*', checked at 101-103 and not stored in the report; archive licence 1-300 bytes without control characters (archive.cpp:50-53, archive.h:39), stored in the archive manifest (archive.cpp:278). Fixes: (1) the SoundFont rule (package.cpp:49) applies only to entries marked approved; unapproved entries may carry any licence string, so write 'approved SoundFont entries (non-empty, not unknown, with hash and approver)'. (2) 'the only stored licence texts are ...' is literally false: extension manifests (src/qt/extensions.cpp:30, 39: non-empty check) and worker handshakes (src/qt/worker.cpp:92) also carry licence fields. They concern code and model weights, not musical material, and are also unverified declarations, so the conclusion stands; write 'the only licence texts attached to material are ...'."},
+  {"reason": "C19-R4", "verdict": "follows from counted links", "comment": "Pichot now counted and correctly labelled indirect; Madison novelty caveat and Miles d = 0.29 added. No change needed."}
+ ],
+ "no_direct_search_review": [
+  {"reason": "C19-R1", "verdict": "accurate", "comment": "search-log-C19.jsonl rows 19-23 are 5 Crossref direct-link queries and rows 24-25 2 DataCite queries (10 examined each); row 18 is the Morreale twin check; row 17 the OpenAlex attempt (0 examined). search-log-redteam-C19.jsonl rows 1-18 are the 9 preregistered R1 queries (redteam-C19.json preregistered_queries.R1) on Crossref (20 screened each) and DataCite. Only one of the nine ('music version tracking provenance score editing') targets a music provenance study; the rest seek contrary evidence. The string is accurate; T019 (OpenAlex repeat) remains open."}
+ ],
+ "redteam_answer_review": {
+  "answer_type_check": "Every redteam_response item has an answer_type: R1 10, R2 10, R3 11, R4 10, claim level 4.",
+  "answered": "The round-3 not-really-answered items (Morreale, Deng, Velardo, R3 must_answer, Ritchie) are now answered in substance: moves, partials and the code-checked R3 concession.",
+  "issues": [
+   "Answer codes: R1 Morreale and R2 Deng carry 'd' (drop or replace the reason), but the action moves one link to contrary; the reason stays. Use 'c'.",
+   "R2 must_answer response still says every flag and clean result 'is reported with its reference set, detector and threshold ... stated in the claim and node'. The node dropped that phrase in this commit, and OriginalityReport (analysis.h:85) stores neither threshold nor detector. Reword: 'a paper using the screen must report reference set, detector and threshold itself; the report stores neither'.",
+   "R4 Pichot action 'merged link (indirect, not counted, ...)' is stale: with cache_source_url it counts.",
+   "R3 must_answer response: same two precision fixes as the R3 argument_note (approved SoundFonts only; extension and worker manifests also carry licence fields)."
+  ]
+ },
+ "provenance_review": {
+  "verdict": "ok",
+  "comment": "All revision>=3 links (Foscarin, Souza, Agnew, Stober and Dornis, Bandy and Vincent, Madison and Schiolde, O'Toole and Horvat, Zioga, Albury, Pichot) have source_url or cache_source_url, cache_sha256 and access full_text; every hash matches docs/pdf. All revision-3 contrary entries now carry a URL and hash. The 14 new source URLs re-downloaded here are byte-identical to the caches. Remaining nits: unversioned arXiv URLs for Morreale, Deng, Souza (2010.00330) and Bandy (2105.05241) will drift when new versions appear (use vN); the HAL and OJS URLs serve a bot-check page to scripted clients, so record that the PDF was fetched by browser."
+ },
+ "node_review": {
+  "file": "docs/lab/paper/argument-nodes/C19.md",
+  "word_count": "275 by the rp-136 quickstart command (limit 275): passes at the limit, so any fix must be word-neutral.",
+  "follows_from_counted_links": "yes, with one citation and one code-description fix",
+  "experiments": "X1 72/72 and 60/60 (fixed build, input and seed, one machine) and X4 80/80 per class match experiments.md. Not added: X4's invalid class counts 56 exit-4 parameter refusals (24 of 80 if only exit codes 5 and 7 counted); acceptable at the word limit, but the paper text must say it.",
+  "issues": [
+   "Qualifiers: 'catching transposed but not re-rhythmed or re-harmonised copies' is wrong for re-harmonisation (a re-harmonised melody on its own track keeps its top line and is caught). Word-neutral replacement: 'catching transposed but not re-rhythmed or inner-voice copies'.",
+   "Warrant: 'recorded lineage can be queried and compared (R1: Miles et al.)': Miles et al. state requirements; querying and differencing are shown by Souza et al. and Missier et al. Write '(R1: Souza et al.)' (word-neutral; trace Q2 already lists Souza as counted).",
+   "Claim, Warrant R3 and Qualifiers otherwise match the code: labels checked for form only, no shipped GUI/CLI/MCP caller, top line only.",
+   "Counterargument and Response: honest; 'process record and screen design' correctly reflects that the screen is a library capability.",
+   "Edges: unchanged in substance; C18 and C20 marked proposed."
+  ],
+  "verdict": "acceptable after the 're-harmonised' and Miles-citation fixes"
+ },
+ "claim_wording": {
+  "claim": "C19",
+  "revised_claim_current_issue": "None material: the revised_claim adopts the round-3 proposed wording and matches the code.",
+  "reason_wording": {
+   "C19-R2": "Because similarity against a stated reference set flags near-literal overlap with those references at an error rate unmeasured for the MidiGenesis screen (an independent symbolic test matched 30/40 court outcomes at a cutoff fitted on the same cases); borrowings that are re-rhythmed, ornamented, placed in an inner voice or outside the reference set can pass unflagged.",
+   "C19-R3": "Because licence documentation records declared origin and terms reliably only when an audit checks it, and audits find published licence metadata mostly missing or wrong; in MidiGenesis reference and licence labels are user declarations checked only for form: reference labels are discarded after the check, and the licence texts attached to material (archive assets, approved SoundFonts) document a declaration, not where the material came from."
+  }
+ },
+ "claims": [
+  {"id": "C19", "comment": "Round 4: counts after integration R1 3/0, R2 2/2, R3 4/1, R4 7/4 (Pichot now counted). Morreale and Deng correctly moved to R2 contrary (Deng finding: Table 2 is the TheoryTab setting only); Velardo and Stober and Dornis partial confirmed. Code facts verified; two wording errors remain: 're-harmonised' copies are not generally missed (top line per track), and the R3 note overstates 'only stored licence texts' and omits that the SoundFont rule applies to approved entries only. claim-evidence-matrix.csv is stale (09:12, before round 3: R1 2/0, R2 3/3 with Velardo counted, R3 3/1, R4 3/2); re-run tools/integrate.py. Node acceptable after two word-neutral fixes."}
+ ],
+ "totals": {
+  "links_reviewed": 3,
+  "supports": 1,
+  "partial": 2,
+  "contrary_entries_reviewed": 7,
+  "contrary_accurate": {"yes": 6, "partly": 1, "no": 0},
+  "directness_changed": [],
+  "verdict_changed": [],
+  "verdicts_restated_for_integrate": ["C19-R2 Velardo partial", "C19-R3 Stober and Dornis partial", "C19-R4 Pichot supports (now counted)"],
+  "finding_corrections_required": ["C19-R2 contrary Deng et al. (Table 2 setting)", "C19-R2 argument_note, revised_text and node Qualifiers ('re-harmonised')", "C19-R3 argument_note and must_answer response (approved SoundFonts only; other licence fields exist)", "node Warrant R1 citation (Souza, not Miles)"],
+  "answer_type_corrections": ["C19-R1 Morreale d -> c", "C19-R2 Deng d -> c"]
+ }
+}

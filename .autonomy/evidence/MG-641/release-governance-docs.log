@@ -1,0 +1,219 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-7/build/windows-msvc
+        Start  850: governance.quality_gate_negative
+        Start  624: governance.ledger_extend_negative
+  1/107 Test  #624: governance.ledger_extend_negative ...............   Passed  148.81 sec
+        Start  613: governance.round2_audit
+  2/107 Test  #850: governance.quality_gate_negative ................   Passed  188.38 sec
+        Start  849: governance.quality_gate
+        Start  592: governance.baseline_negative
+        Start  653: governance.final_reconcile_round4_negative
+        Start  606: governance.architecture
+  3/107 Test  #849: governance.quality_gate .........................   Passed   25.09 sec
+        Start  622: governance.round4_migration
+  4/107 Test  #606: governance.architecture .........................   Passed   33.16 sec
+        Start  589: governance.sbom
+  5/107 Test  #589: governance.sbom .................................   Passed   38.33 sec
+        Start  620: governance.round3_migration
+  6/107 Test  #622: governance.round4_migration .....................   Passed   49.17 sec
+        Start  590: governance.distribution
+  7/107 Test  #653: governance.final_reconcile_round4_negative ......   Passed  103.68 sec
+        Start  625: governance.round5_migration
+  8/107 Test  #590: governance.distribution .........................   Passed   36.70 sec
+        Start  668: docs.check
+  9/107 Test  #620: governance.round3_migration .....................   Passed   48.33 sec
+        Start  677: docs.round3_guides_negative
+ 10/107 Test  #668: docs.check ......................................   Passed   17.85 sec
+        Start  601: governance.qt_forward_decl
+ 11/107 Test  #677: docs.round3_guides_negative .....................   Passed   12.91 sec
+        Start  609: governance.threat_model_negative
+ 12/107 Test  #601: governance.qt_forward_decl ......................   Passed    9.58 sec
+        Start  701: docs.guide_facts_negative
+ 13/107 Test  #625: governance.round5_migration .....................   Passed   35.22 sec
+        Start  610: governance.threat_model
+ 14/107 Test  #613: governance.round2_audit .........................   Passed  185.41 sec
+        Start  627: governance.ledger_extend_round5_negative
+ 15/107 Test  #609: governance.threat_model_negative ................   Passed   12.61 sec
+        Start  611: governance.protocol_negative
+ 16/107 Test  #701: docs.guide_facts_negative .......................   Passed    9.39 sec
+        Start  699: docs.guide_privacy_security
+ 17/107 Test  #699: docs.guide_privacy_security .....................   Passed    5.26 sec
+        Start  698: docs.guide_ai_composer
+ 18/107 Test  #611: governance.protocol_negative ....................   Passed   11.00 sec
+        Start  628: governance.research_register
+ 19/107 Test  #592: governance.baseline_negative ....................   Passed  158.61 sec
+        Start  595: governance.active_scope
+ 20/107 Test  #595: governance.active_scope .........................   Passed    1.02 sec
+        Start  588: governance.ledger_validator
+ 21/107 Test  #698: docs.guide_ai_composer ..........................   Passed    7.40 sec
+        Start  700: docs.guide_developer_architecture
+ 22/107 Test  #610: governance.threat_model .........................   Passed   22.77 sec
+        Start  605: governance.architecture_negative
+ 23/107 Test  #628: governance.research_register ....................   Passed    8.55 sec
+        Start  703: docs.round4_research_negative
+ 24/107 Test  #700: docs.guide_developer_architecture ...............   Passed    5.49 sec
+        Start  678: docs.check_negative
+ 25/107 Test  #703: docs.round4_research_negative ...................   Passed    4.50 sec
+        Start  651: governance.final_reconcile
+ 26/107 Test  #605: governance.architecture_negative ................   Passed    8.00 sec
+        Start  617: governance.owner_scripts
+ 27/107 Test  #678: docs.check_negative .............................   Passed    4.37 sec
+        Start  659: governance.handoff_negative
+ 28/107 Test  #588: governance.ledger_validator .....................   Passed   12.09 sec
+        Start  641: governance.evaluation_protocol_negative
+ 29/107 Test  #659: governance.handoff_negative .....................   Passed    5.53 sec
+        Start  852: governance.offline_probe_negative
+ 30/107 Test  #617: governance.owner_scripts ........................   Passed    6.57 sec
+        Start  649: governance.provider_privacy_negative
+ 31/107 Test  #641: governance.evaluation_protocol_negative .........   Passed    5.24 sec
+        Start  591: governance.qt_attribution
+ 32/107 Test  #651: governance.final_reconcile ......................   Passed   10.40 sec
+        Start  604: governance.gate_evidence_negative
+ 33/107 Test  #852: governance.offline_probe_negative ...............   Passed    5.75 sec
+        Start  644: governance.accessibility_claims
+ 34/107 Test  #591: governance.qt_attribution .......................   Passed    5.68 sec
+        Start  632: governance.research_backlog_negative
+ 35/107 Test  #649: governance.provider_privacy_negative ............   Passed    6.52 sec
+        Start  576: governance.screenshot_inventory_selftest
+ 36/107 Test  #644: governance.accessibility_claims .................   Passed    1.46 sec
+        Start  853: governance.evidence_map_negative
+ 37/107 Test  #576: governance.screenshot_inventory_selftest ........   Passed    1.72 sec
+        Start  661: governance.release_docs_negative
+ 38/107 Test  #853: governance.evidence_map_negative ................   Passed    2.04 sec
+        Start  367: governance.workspace_fault_oracle
+ 39/107 Test  #661: governance.release_docs_negative ................   Passed    2.01 sec
+        Start  594: governance.active_scope_negative
+ 40/107 Test  #604: governance.gate_evidence_negative ...............   Passed    6.91 sec
+        Start  655: governance.ia_catalogue_negative
+ 41/107 Test  #655: governance.ia_catalogue_negative ................   Passed    1.22 sec
+        Start  851: governance.offline_probe_selftest
+ 42/107 Test  #594: governance.active_scope_negative ................   Passed    1.77 sec
+        Start  596: governance.ci_evidence
+ 43/107 Test  #367: governance.workspace_fault_oracle ...............   Passed    3.00 sec
+        Start  607: governance.edit_paths_negative
+ 44/107 Test  #607: governance.edit_paths_negative ..................   Passed    0.78 sec
+        Start  657: governance.release_readiness
+ 45/107 Test  #596: governance.ci_evidence ..........................   Passed    1.08 sec
+        Start  593: governance.baseline_integrity
+ 46/107 Test  #851: governance.offline_probe_selftest ...............   Passed    1.39 sec
+        Start  671: docs.round3_guide_mg574
+ 47/107 Test  #632: governance.research_backlog_negative ............   Passed    6.88 sec
+        Start  670: docs.round3_guide_mg573
+ 48/107 Test  #657: governance.release_readiness ....................   Passed    0.48 sec
+        Start  612: governance.protocol
+ 49/107 Test  #593: governance.baseline_integrity ...................   Passed    0.42 sec
+        Start  615: governance.daw_reaper_reports
+ 50/107 Test  #671: docs.round3_guide_mg574 .........................   Passed    0.68 sec
+        Start  676: docs.round4_guide_mg604
+ 51/107 Test  #670: docs.round3_guide_mg573 .........................   Passed    0.61 sec
+        Start  669: docs.round3_guide_mg572
+ 52/107 Test  #612: governance.protocol .............................   Passed    0.63 sec
+        Start  673: docs.panel_reference_negative
+ 53/107 Test  #615: governance.daw_reaper_reports ...................   Passed    0.66 sec
+        Start  603: governance.gate_evidence
+ 54/107 Test  #673: docs.panel_reference_negative ...................   Passed    0.45 sec
+        Start  654: governance.ia_catalogue
+ 55/107 Test  #669: docs.round3_guide_mg572 .........................   Passed    0.62 sec
+        Start  643: governance.accessibility_review_negative
+ 56/107 Test  #676: docs.round4_guide_mg604 .........................   Passed    0.76 sec
+        Start  600: governance.owner_walkthrough_negative
+ 57/107 Test  #603: governance.gate_evidence ........................   Passed    0.54 sec
+        Start  598: governance.keyboard_journey_negative
+ 58/107 Test  #654: governance.ia_catalogue .........................   Passed    0.50 sec
+        Start  635: governance.workspace_schema_oracle
+ 59/107 Test  #598: governance.keyboard_journey_negative ............   Passed    0.38 sec
+ 60/107 Test  #643: governance.accessibility_review_negative ........   Passed    0.50 sec
+        Start  637: governance.workspace_access
+        Start  647: governance.round4_accessibility_gate_negative
+ 61/107 Test  #600: governance.owner_walkthrough_negative ...........   Passed    0.48 sec
+        Start  705: docs.round5_research_negative
+ 62/107 Test  #635: governance.workspace_schema_oracle ..............   Passed    0.27 sec
+        Start  631: governance.research_backlog
+ 63/107 Test  #647: governance.round4_accessibility_gate_negative ...   Passed    0.20 sec
+        Start 1012: docs.artwork
+ 64/107 Test  #637: governance.workspace_access .....................   Passed    0.34 sec
+        Start  854: governance.evidence_map
+ 65/107 Test  #705: docs.round5_research_negative ...................   Passed    0.31 sec
+        Start  575: governance.screenshot_inventory
+ 66/107 Test #1012: docs.artwork ....................................   Passed    0.21 sec
+        Start  658: governance.handoff
+ 67/107 Test  #854: governance.evidence_map .........................   Passed    0.27 sec
+        Start  636: governance.workspace_envelope_oracle
+ 68/107 Test  #658: governance.handoff ..............................   Passed    0.25 sec
+ 69/107 Test  #575: governance.screenshot_inventory .................   Passed    0.33 sec
+        Start  384: governance.workspace_sqlite_oracle
+        Start  675: docs.round4_scripted_journeys_negative
+ 70/107 Test  #631: governance.research_backlog .....................   Passed    0.71 sec
+        Start  660: governance.release_docs
+ 71/107 Test  #636: governance.workspace_envelope_oracle ............   Passed    0.36 sec
+        Start  645: governance.accessibility_claims_negative
+ 72/107 Test  #675: docs.round4_scripted_journeys_negative ..........   Passed    0.20 sec
+        Start  674: docs.round4_scripted_journeys
+ 73/107 Test  #384: governance.workspace_sqlite_oracle ..............   Passed    0.38 sec
+        Start 1077: docs.prompt_kit_ab_mg625
+ 74/107 Test  #660: governance.release_docs .........................   Passed    0.34 sec
+ 75/107 Test  #674: docs.round4_scripted_journeys ...................   Passed    0.23 sec
+        Start 1078: docs.prompt_kit_ab_negative
+        Start  704: docs.round5_research_mg613
+ 76/107 Test  #645: governance.accessibility_claims_negative ........   Passed    0.36 sec
+        Start  646: governance.round4_accessibility_gate
+ 77/107 Test #1077: docs.prompt_kit_ab_mg625 ........................   Passed    0.26 sec
+        Start  619: governance.baseline_report
+ 78/107 Test #1078: docs.prompt_kit_ab_negative .....................   Passed    0.21 sec
+ 79/107 Test  #704: docs.round5_research_mg613 ......................   Passed    0.14 sec
+        Start  672: docs.panel_reference
+        Start  614: governance.owner_review
+ 80/107 Test  #646: governance.round4_accessibility_gate ............   Passed    0.28 sec
+ 81/107 Test  #619: governance.baseline_report ......................   Passed    0.18 sec
+        Start  599: governance.owner_walkthrough
+        Start  597: governance.keyboard_journey
+ 82/107 Test  #672: docs.panel_reference ............................   Passed    0.20 sec
+        Start  702: docs.round4_research_mg583
+ 83/107 Test  #599: governance.owner_walkthrough ....................   Passed    0.12 sec
+        Start  608: governance.edit_paths
+ 84/107 Test  #614: governance.owner_review .........................   Passed    0.23 sec
+        Start  642: governance.accessibility_review
+ 85/107 Test  #597: governance.keyboard_journey .....................   Passed    0.18 sec
+        Start  638: governance.workspace_access_negative
+ 86/107 Test  #702: docs.round4_research_mg583 ......................   Passed    0.22 sec
+        Start 1096: docs.online_offer_policy
+ 87/107 Test  #608: governance.edit_paths ...........................   Passed    0.23 sec
+ 88/107 Test  #642: governance.accessibility_review .................   Passed    0.20 sec
+        Start  616: governance.daw_ableton_reports
+        Start  640: governance.evaluation_protocol
+ 89/107 Test  #638: governance.workspace_access_negative ............   Passed    0.25 sec
+        Start  602: governance.qt_forward_decl_negative
+ 90/107 Test #1096: docs.online_offer_policy ........................   Passed    0.22 sec
+ 91/107 Test  #616: governance.daw_ableton_reports ..................   Passed    0.13 sec
+        Start  633: governance.workspace_adr
+        Start  639: governance.workspace_access_negative_sql
+ 92/107 Test  #640: governance.evaluation_protocol ..................   Passed    0.26 sec
+        Start  648: governance.provider_privacy
+ 93/107 Test  #602: governance.qt_forward_decl_negative .............   Passed    0.22 sec
+        Start  634: governance.workspace_adr_negative
+ 94/107 Test  #633: governance.workspace_adr ........................   Passed    0.26 sec
+        Start  618: governance.owner_scripts_selftest
+ 95/107 Test  #639: governance.workspace_access_negative_sql ........   Passed    0.25 sec
+        Start 1087: docs.round5_journey_oracles_negative
+ 96/107 Test  #648: governance.provider_privacy .....................   Passed    0.29 sec
+        Start 1086: docs.round5_journey_oracles
+ 97/107 Test  #634: governance.workspace_adr_negative ...............   Passed    0.28 sec
+ 98/107 Test  #618: governance.owner_scripts_selftest ...............   Passed    0.22 sec
+ 99/107 Test #1086: docs.round5_journey_oracles .....................   Passed    0.11 sec
+100/107 Test #1087: docs.round5_journey_oracles_negative ............   Passed    0.24 sec
+        Start  623: governance.round4_migration_negative
+101/107 Test  #623: governance.round4_migration_negative ............   Passed  122.41 sec
+        Start  652: governance.final_reconcile_round3_negative
+102/107 Test  #627: governance.ledger_extend_round5_negative ........   Passed  177.95 sec
+        Start  626: governance.round5_migration_negative
+103/107 Test  #626: governance.round5_migration_negative ............   Passed   31.61 sec
+        Start  650: governance.final_reconcile_negative
+104/107 Test  #652: governance.final_reconcile_round3_negative ......   Passed   57.11 sec
+        Start  621: governance.round3_migration_negative
+105/107 Test  #621: governance.round3_migration_negative ............   Passed    5.29 sec
+        Start  656: governance.release_readiness_negative
+106/107 Test  #656: governance.release_readiness_negative ...........   Passed    5.64 sec
+107/107 Test  #650: governance.final_reconcile_negative .............   Passed   33.47 sec
+
+100% tests passed out of 107
+
+Total Test time (real) = 577.40 sec

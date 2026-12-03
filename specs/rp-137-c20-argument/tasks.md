@@ -1,0 +1,100 @@
+# Tasks: Argument node C20 (RP-137)
+
+**Input**: specs/rp-137-c20-argument/ (spec.md, plan.md, research.md, data-model.md, contracts/c20-node.md,
+quickstart.md)
+
+**Paths**: relative to `docs/lab/paper/` unless they start with `specs/`. Scratch:
+`<scratch>/sk-c20/`.
+
+**Tests**: none requested (research feature). Validation follows quickstart.md.
+
+**Gate**: Phases 2+ start only after the lead's "proceed" and after RP-114..RP-117 reach "implemented, awaiting
+re-review" (FR-008). Writes only to argument-nodes/C20.md and this feature directory; argument-map.md, the ledger and
+git are not touched (FR-001, FR-009).
+
+Format: `- [ ] T### [P] [US#] description path`.
+
+## Phase 1: Setup
+
+- [X] T001 Snapshot the C20 rows of claim-evidence-matrix.csv (counted links per reason) and the C20 entries of counterarguments.md, experiments.md (X1-X7) and deviations.md (8, 9) to sk-c20/node-inputs.md
+- [X] T002 [P] Record whether lit/redteam-C20.json exists and, if so, list its finding ids in sk-c20/node-inputs.md
+- [X] T003 [P] List every mention of C20 in argument-nodes/C01.md, C03.md, C07.md, C08.md, C09.md, C11.md, C14.md, C19.md with the stated relation in sk-c20/node-inputs.md
+
+## Phase 2: Foundational (blocking)
+
+- [X] T004 Confirm "proceed" and that RP-114..RP-117 tasks.md end "implemented, awaiting re-review"; re-read lit/C20.json (revised claim text, argument notes, merged entries and their "revision": 3 marks) into sk-c20/node-inputs.md
+
+## Phase 3: User Story 1 - A reader sees what "reproducible instrument" covers and what it does not (P1)
+
+Goal: a six-field node, at most 275 words, every statement traced.
+
+Independent test: quickstart.md steps 1-3; contract items 1-4; SC-001..SC-004.
+
+- [X] T005 [US1] Write docs/lab/paper/argument-nodes/C20.md in the existing node style: heading `### C20 (RP-137) - <short title>`, six bold fields in order (final wording; warrant; qualifiers; strongest counterargument with rebuttal or concession; experiments; edges) and a "**Check:**" line
+- [X] T006 [US1] Final wording: the revised claim from lit/C20.json, with "hybrid" dropped or limited so no LLM-dependent output is called reproducible (FR-016), in docs/lab/paper/argument-nodes/C20.md
+- [X] T007 [US1] Warrant in "C20, because R1-R4 ..." form naming the joint entailment (repeat, compare, delimit, inspect), counting Musgrave et al. once across R2 and R3; merged-not-re-reviewed links only marked "provisional" and never sole support (FR-010), in docs/lab/paper/argument-nodes/C20.md
+- [X] T008 [US1] Qualifiers: deterministic offline path only; one machine and build for X1; nondeterminism, data and seed variance outside scope; R2 shortfall stated if RP-115 stayed below 3 links, in docs/lab/paper/argument-nodes/C20.md
+- [X] T009 [US1] Counterargument: the register lead entry ("openness necessary, not sufficient") conceded through scope, residual rebutted with X1 and R1, unless a red-team finding defeats more reasons (then that finding), in docs/lab/paper/argument-nodes/C20.md
+- [X] T010 [US1] Experiments: X1 (72/72 and 60/60 byte-identical; one machine, fixed build, input and seed, no perturbation; preregistered), X7 as R3 instance, X5 as R4 instance, deviations 8 and 9 conceded (FR-015); X2/X3/X4/X6 not cited, in docs/lab/paper/argument-nodes/C20.md
+- [X] T011 [US1] Write the statement trace (one row per factual statement: statement, source file, entry id or link key) to specs/rp-137-c20-argument/trace.md
+- [X] T012 [US1] Count words of the six fields (heading and Check line excluded); must be "at most 275"; trim if over; record the count in specs/rp-137-c20-argument/trace.md
+
+## Phase 4: User Story 2 - Every red-team finding is answered (P1)
+
+Independent test: quickstart.md step 4; contract item 5; SC-005.
+
+- [X] T013 [US2] If lit/redteam-C20.json exists: add one answer row per finding id (rebut with evidence / narrow / concede / drop with reason) to specs/rp-137-c20-argument/trace.md and apply narrowings or concessions to docs/lab/paper/argument-nodes/C20.md; replace the counterargument if a finding defeats more reasons than the register entry
+- [X] T014 [US2] If lit/redteam-C20.json is absent: set the Check line to "pending adversarial check (lead); awaiting RP-157 red-team findings" in docs/lab/paper/argument-nodes/C20.md and write "awaiting RP-157" in the answer table of specs/rp-137-c20-argument/trace.md
+
+## Phase 5: User Story 3 - Edges are consistent with the combined thesis (P2)
+
+Independent test: quickstart.md step 5; contract item 6; SC-006.
+
+- [X] T015 [US3] Edges field: depends on C01; supported by C09; qualifies C11; related to C19 and C14; pillar P4 with C07, C08; each with relation, one-line justification and "confirmed" or "flagged for the lead" (C03 flagged if its relation is unclear), in docs/lab/paper/argument-nodes/C20.md
+- [X] T016 [US3] Compare each edge with the T003 mentions; list contradictions as "flagged for the lead" in specs/rp-137-c20-argument/trace.md
+
+## Phase 6: Polish
+
+- [X] T017 Re-count words after T013-T015 edits (at most 275) and re-check 0 untraced statements in specs/rp-137-c20-argument/trace.md
+- [X] T018 Run quickstart.md steps 1-6 and append results under "Results" in specs/rp-137-c20-argument/quickstart.md; end the feature "implemented, blocked on RP-157" if T014 applied (FR-017), else "implemented, awaiting adversarial check (lead)"
+
+## Dependencies
+
+- Phase 1 → Phase 2 (proceed; RP-114..RP-117 implemented) → US1 → US2 → US3 → Polish.
+- T006-T010 edit one file in sequence; T011-T012 need T005-T010. T013 or T014 (exactly one) after T012.
+
+## Parallel example
+
+- T002 and T003 read different files and can run beside T001.
+
+## Implementation strategy
+
+MVP: US1 (node with trace). Then US2 (red-team answers or the pending mark) and US3 (edges). The adversarial check and
+manuscript update belong to the lead.
+
+## Phase 7: Convergence
+
+- [X] T019 When lit/redteam-C20.json exists (RP-157), answer every finding id in specs/rp-137-c20-argument/trace.md (rebut with evidence, narrow, concede or drop), apply narrowings and concessions to docs/lab/paper/argument-nodes/C20.md within 275 words, replace the counterargument if a finding defeats more reasons, and update the Check line per FR-013/FR-017 (missing)
+- [X] T020 At the T019 rewrite, add a short justification to each edge in docs/lab/paper/argument-nodes/C20.md (now kept only in trace.md rows 18-24 because of the word limit), or record the lead's acceptance of the trace as the justification, per SC-006 (partial)
+- [X] T021 After the lead's re-review of the RP-114..RP-117 merges, update the provisional markers and counts in docs/lab/paper/argument-nodes/C20.md (Qualifiers; counterargument) per FR-010 and spec Edge Cases (partial)
+
+## Phase 8: Convergence
+
+- [X] T022 Set lit/C20.json revised_claim from the RP-157 proposed_claim_wording with cross-run measured on one machine (X1) and cross-machine hashes proposed, rewrite the claim-level counterargument around the red team's strongest counterargument (Ouyang, Atil, Chen-Zaharia-Zou, Kapoor-Narayanan; no cross-machine measurement), add a claim-level redteam_response (CL-01.. for claim_verdict, strongest_counterargument, proposed_claim_wording and each claim_level_evidence item) and a wording_log entry citing RP-157, per FR-013 and FR-016 (missing)
+- [X] T023 Validate lit/C20.json (parses; reasons unchanged by this feature), count the node's words (at most 275) and confirm every RP-157 finding id has a row in the trace.md answer table, per SC-003 and SC-005 (missing)
+
+## Phase 9: Convergence
+
+- [X] T024 Replace the node Warrant with the review-round3-C20 word-neutral text (R1 adds Malka; R2 adds mirdata, Six and attributes repeated seeds to Henderson; R3 names Sturm and the condition from Pawel; R4 Pineau, Raff, Six), per FR-004 and review-round3-C20 node_review issues 1-2 (contradicts)
+- [X] T025 Replace the node Response with "conceded in scope; what remains is a re-runnable realisation and scoring path (one machine, one build)", per FR-006 and review-round3-C20 node_review issue 3 (contradicts)
+- [X] T026 Replace the node Qualifiers (drop "RP-157 merges pending re-review"; Gundersen 2022; Chen 2022) and update the Check line, completing T021, per FR-010 and review-round3-C20 node_review issue 4 (partial)
+- [X] T027 End the node Edges with "related to C14 via X7 (flagged); justifications: trace.md" and state the P4 basis (argument-map.md P4) in trace.md row 24; record the argument-map.md line 32 "reproducible" conflict in trace.md as flagged for the lead (no argument-map edit), per SC-006 and review-round3-C20 node_review issue 5 (partial)
+- [X] T028 Scope the last sentence of lit/C20.json counterargument to "on one machine and one build (X1, research-authored fixtures, not recorded LLM plans)", with a wording_log entry, per FR-005 and review-round3-C20 claim_wording.counterargument_field (partial)
+- [X] T029 Rewrite lit/C20.json gaps to the round-3 state (MARBLE indirect partial; counts R1 4/3, R2 4/4, R3 4/4, R4 6/2; no music-generation reproducibility study found), per FR-004 and review-round3-C20 claim_wording.gaps_field (partial)
+- [X] T030 Update trace.md (word count, rows 3-8, 12-13, 24, answer table rows C20-R4-03 and C20-R4-13, round-3 section) and validate: node <=275 words, C20.json parses, reasons unchanged by this feature, per FR-007, FR-014, SC-003 (partial)
+
+## Phase 10: Convergence
+
+- [X] T031 Tighten the lit/C20.json counterargument's last sentence to "so that differences between LLM runs can be separated from realisation, to the extent the plans take the deterministic path X1 tested (one machine, one build; fixtures and briefs, not recorded LLM plans)", with a wording_log entry and claim-level round4_review_response, per FR-005 and review-round4-C20 claim_wording (partial)
+- [X] T032 In argument-nodes/C20.md replace the Check line with "review-round4-C20 confirmed round-3 fixes" and "Chen 2022" with "Chen et al. 2022", keeping at most 275 words, per FR-007, FR-010 and review-round4-C20 node_review (partial)
+- [X] T033 Extend the trace.md lead flag to argument-map.md lines 27, 32-33 and 69 and update the word count, per SC-006 and review-round4-C20 node_review (partial)

@@ -1,0 +1,11 @@
+COUNT docs/guides/api-mcp-setup.md:50 mcp-tools: documented 69, product reports 74
+COUNT docs/metrics/README.md:5 metrics: documented 110, product reports 118
+COUNT docs/mgl/README.md:14 mgl-constructs: documented 127, product reports 129
+COUNT README.md:23 mgl-constructs: documented 126, product reports 129
+COUNT README.md:24 metrics: documented 110, product reports 118
+COUNT README.md:29 mcp-tools: documented 69, product reports 74
+SAMPLE docs/samples/samples.json:1 ambient_piano_sketch: regenerated sha256 30cc12f9f933 != manifest c0500d173edd
+SAMPLE docs/samples/samples.json:1 folk_waltz_sketch: regenerated sha256 e9e6fdad7ae3 != manifest ff26796f7008
+SAMPLE docs/samples/samples.json:1 cool_jazz_sketch: regenerated sha256 f2e891d3ddba != manifest c5c954115841
+docs check: 25 blocks/56 commands verified, 13 count markers, 3 generated pages, 4 samples, 1633 links; 9 defects
+[exit 1]

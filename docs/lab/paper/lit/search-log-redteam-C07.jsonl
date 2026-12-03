@@ -1,0 +1,64 @@
+{"ts": "2026-12-03T15:15:58Z", "rp": "RP-144", "reason": "C07-R1", "source": "openalex", "query": "optimistic concurrency control high contention abort rate", "hits": 1320, "screened": 20}
+{"ts": "2026-12-03T15:15:59Z", "rp": "RP-144", "reason": "C07-R1", "source": "openalex", "query": "snapshot isolation write skew anomalies", "hits": 1446, "screened": 20}
+{"ts": "2026-12-03T15:16:00Z", "rp": "RP-144", "reason": "C07-R1", "source": "openalex", "query": "semantic merge conflicts not detected by version control", "hits": 55358, "screened": 20}
+{"ts": "2026-12-03T15:16:02Z", "rp": "RP-144", "reason": "C07-R1", "source": "openalex", "query": "intention preservation collaborative editing lost update", "hits": 9194, "screened": 20}
+{"ts": "2026-12-03T15:16:03Z", "rp": "RP-144", "reason": "C07-R1", "source": "openalex", "query": "isolation anomalies database-backed applications empirical study", "hits": 22539, "screened": 20}
+{"ts": "2026-12-03T15:16:04Z", "rp": "RP-144", "reason": "C07-R1", "source": "openalex", "query": "LLM agent stale context concurrent edits", "hits": 1560, "screened": 20}
+{"ts": "2026-12-03T15:16:05Z", "rp": "RP-144", "reason": "C07-R1", "source": "openalex", "query": "operational transformation correctness counterexamples", "hits": 10432, "screened": 20}
+{"ts": "2026-12-03T15:16:07Z", "rp": "RP-144", "reason": "C07-R1", "source": "openalex", "query": "optimistic versus pessimistic concurrency control performance evaluation", "hits": 10106, "screened": 20}
+{"ts": "2026-12-03T15:16:08Z", "rp": "RP-144", "reason": "C07-R1", "source": "openalex", "query": "survey concurrency control conflict detection limitations", "hits": 130298, "screened": 20}
+{"ts": "2026-12-03T15:16:09Z", "rp": "RP-144", "reason": "C07-R2", "source": "openalex", "query": "crash consistency bugs applications file systems", "hits": 9093, "screened": 20}
+{"ts": "2026-12-03T15:16:10Z", "rp": "RP-144", "reason": "C07-R2", "source": "openalex", "query": "all file systems are not created equal crash-consistent applications", "hits": 48553, "screened": 20}
+{"ts": "2026-12-03T15:16:11Z", "rp": "RP-144", "reason": "C07-R2", "source": "openalex", "query": "ACID violations database isolation testing", "hits": 19804, "screened": 20}
+{"ts": "2026-12-03T15:16:13Z", "rp": "RP-144", "reason": "C07-R2", "source": "openalex", "query": "fsync failure durability data loss", "hits": 263, "screened": 20}
+{"ts": "2026-12-03T15:16:13Z", "rp": "RP-144", "reason": "C07-R2", "source": "openalex", "query": "atomic rename crash vulnerability", "hits": 1018, "screened": 20}
+{"ts": "2026-12-03T15:16:14Z", "rp": "RP-144", "reason": "C07-R2", "source": "openalex", "query": "transaction misuse web applications ORM empirical study", "hits": 168, "screened": 20}
+{"ts": "2026-12-03T15:16:16Z", "rp": "RP-144", "reason": "C07-R2", "source": "openalex", "query": "atomicity violation bugs empirical study", "hits": 5187, "screened": 20}
+{"ts": "2026-12-03T15:16:17Z", "rp": "RP-144", "reason": "C07-R2", "source": "openalex", "query": "crash recovery testing replication study", "hits": 30902, "screened": 20}
+{"ts": "2026-12-03T15:16:18Z", "rp": "RP-144", "reason": "C07-R2", "source": "openalex", "query": "LLM agent transactional rollback tool calls", "hits": 1397, "screened": 20}
+{"ts": "2026-12-03T15:21:33Z", "rp": "RP-144", "reason": "C07-R3", "source": "crossref", "query": "locking collaborative editing user study", "hits": 7251270, "screened": 15}
+{"ts": "2026-12-03T15:21:34Z", "rp": "RP-144", "reason": "C07-R3", "source": "datacite", "query": "locking collaborative editing user study", "hits": 1, "screened": 1}
+{"ts": "2026-12-03T15:21:35Z", "rp": "RP-144", "reason": "C07-R3", "source": "crossref", "query": "floor control locking groupware usability", "hits": 3108755, "screened": 15}
+{"ts": "2026-12-03T15:21:36Z", "rp": "RP-144", "reason": "C07-R3", "source": "datacite", "query": "floor control locking groupware usability", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T15:21:36Z", "rp": "RP-144", "reason": "C07-R3", "source": "crossref", "query": "lock granularity performance contention evaluation", "hits": 4482276, "screened": 15}
+{"ts": "2026-12-03T15:21:37Z", "rp": "RP-144", "reason": "C07-R3", "source": "datacite", "query": "lock granularity performance contention evaluation", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T15:21:38Z", "rp": "RP-144", "reason": "C07-R3", "source": "crossref", "query": "deadlock bugs empirical study", "hits": 6986701, "screened": 15}
+{"ts": "2026-12-03T15:21:39Z", "rp": "RP-144", "reason": "C07-R3", "source": "datacite", "query": "deadlock bugs empirical study", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T15:21:40Z", "rp": "RP-144", "reason": "C07-R3", "source": "crossref", "query": "LLM agents violate constraints instruction following failure", "hits": 1856705, "screened": 15}
+{"ts": "2026-12-03T15:21:41Z", "rp": "RP-144", "reason": "C07-R3", "source": "datacite", "query": "LLM agents violate constraints instruction following failure", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T15:21:42Z", "rp": "RP-144", "reason": "C07-R3", "source": "crossref", "query": "LLM agent permission guardrail bypass tool use", "hits": 2634963, "screened": 15}
+{"ts": "2026-12-03T15:21:43Z", "rp": "RP-144", "reason": "C07-R3", "source": "datacite", "query": "LLM agent permission guardrail bypass tool use", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T15:21:44Z", "rp": "RP-144", "reason": "C07-R3", "source": "crossref", "query": "pessimistic locking versus optimistic replication real-time collaborative editing", "hits": 3325791, "screened": 15}
+{"ts": "2026-12-03T15:21:45Z", "rp": "RP-144", "reason": "C07-R3", "source": "datacite", "query": "pessimistic locking versus optimistic replication real-time collaborative editing", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T15:21:46Z", "rp": "RP-144", "reason": "C07-R3", "source": "crossref", "query": "collaborative music editing conflicts", "hits": 832666, "screened": 15}
+{"ts": "2026-12-03T15:21:47Z", "rp": "RP-144", "reason": "C07-R3", "source": "datacite", "query": "collaborative music editing conflicts", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T15:21:48Z", "rp": "RP-144", "reason": "C07-R3", "source": "crossref", "query": "multi-granularity locking hierarchical evaluation", "hits": 3656634, "screened": 15}
+{"ts": "2026-12-03T15:21:50Z", "rp": "RP-144", "reason": "C07-R3", "source": "datacite", "query": "multi-granularity locking hierarchical evaluation", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T15:21:50Z", "rp": "RP-144", "reason": "C07-R4", "source": "crossref", "query": "rollback irreversible side effects LLM agent actions", "hits": 3537091, "screened": 15}
+{"ts": "2026-12-03T15:21:52Z", "rp": "RP-144", "reason": "C07-R4", "source": "datacite", "query": "rollback irreversible side effects LLM agent actions", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T15:21:52Z", "rp": "RP-144", "reason": "C07-R4", "source": "crossref", "query": "LLM agent undo checkpoint recovery", "hits": 783569, "screened": 15}
+{"ts": "2026-12-03T15:21:53Z", "rp": "RP-144", "reason": "C07-R4", "source": "datacite", "query": "LLM agent undo checkpoint recovery", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T15:21:54Z", "rp": "RP-144", "reason": "C07-R4", "source": "crossref", "query": "abort wasted work transactions contention", "hits": 2852741, "screened": 15}
+{"ts": "2026-12-03T15:21:55Z", "rp": "RP-144", "reason": "C07-R4", "source": "datacite", "query": "abort wasted work transactions contention", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T15:21:58Z", "rp": "RP-144", "reason": "C07-R4", "source": "crossref", "query": "recovery bugs distributed systems study", "hits": 11890242, "screened": 15}
+{"ts": "2026-12-03T15:22:00Z", "rp": "RP-144", "reason": "C07-R4", "source": "datacite", "query": "recovery bugs distributed systems study", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T15:22:00Z", "rp": "RP-144", "reason": "C07-R4", "source": "crossref", "query": "shadow paging versus write-ahead logging performance", "hits": 3189307, "screened": 15}
+{"ts": "2026-12-03T15:22:01Z", "rp": "RP-144", "reason": "C07-R4", "source": "datacite", "query": "shadow paging versus write-ahead logging performance", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T15:22:02Z", "rp": "RP-144", "reason": "C07-R4", "source": "crossref", "query": "acceptance rate AI code suggestions rejected", "hits": 1584494, "screened": 15}
+{"ts": "2026-12-03T15:22:05Z", "rp": "RP-144", "reason": "C07-R4", "source": "datacite", "query": "acceptance rate AI code suggestions rejected", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T15:22:09Z", "rp": "RP-144", "reason": "C07-R4", "source": "crossref", "query": "user rejection AI suggestions co-creative system study", "hits": 12335477, "screened": 15}
+{"ts": "2026-12-03T15:22:10Z", "rp": "RP-144", "reason": "C07-R4", "source": "datacite", "query": "user rejection AI suggestions co-creative system study", "hits": 0, "screened": 0}
+{"ts": "2026-12-03T15:22:14Z", "rp": "RP-144", "reason": "C07-R4", "source": "crossref", "query": "data loss version control study", "hits": 13118250, "screened": 15}
+{"ts": "2026-12-03T15:22:15Z", "rp": "RP-144", "reason": "C07-R4", "source": "datacite", "query": "data loss version control study", "hits": 18, "screened": 18}
+{"ts": "2026-12-03T15:22:16Z", "rp": "RP-144", "reason": "C07-R4", "source": "crossref", "query": "deferred update recovery evaluation", "hits": 2735068, "screened": 15}
+{"ts": "2026-12-03T15:22:17Z", "rp": "RP-144", "reason": "C07-R4", "source": "datacite", "query": "deferred update recovery evaluation", "hits": 1, "screened": 1}
+{"ts": "2026-12-03T15:22:44Z", "rp": "RP-144", "reason": "C07-R1", "source": "crossref", "query": "optimistic concurrency control high contention abort rate", "hits": 6808975, "screened": 15}
+{"ts": "2026-12-03T15:22:45Z", "rp": "RP-144", "reason": "C07-R1", "source": "crossref", "query": "semantic merge conflicts not detected by version control", "hits": 3475589, "screened": 15}
+{"ts": "2026-12-03T15:22:46Z", "rp": "RP-144", "reason": "C07-R2", "source": "crossref", "query": "crash consistency bugs applications file systems", "hits": 7313891, "screened": 15}
+{"ts": "2026-12-03T15:22:47Z", "rp": "RP-144", "reason": "C07-R2", "source": "crossref", "query": "transaction misuse web applications ORM empirical study", "hits": 10177441, "screened": 15}
+{"ts": "2026-12-03T15:24:09Z", "rp": "RP-144", "reason": "C07-R3", "source": "datacite", "query": "LLM AND agent AND constraint AND violation", "hits": 13, "screened": 13}
+{"ts": "2026-12-03T15:24:11Z", "rp": "RP-144", "reason": "C07-R3", "source": "datacite", "query": "LLM AND agent AND guardrail", "hits": 66, "screened": 20}
+{"ts": "2026-12-03T15:24:12Z", "rp": "RP-144", "reason": "C07-R4", "source": "datacite", "query": "LLM AND agent AND rollback", "hits": 51, "screened": 20}
+{"ts": "2026-12-03T15:24:14Z", "rp": "RP-144", "reason": "C07-R4", "source": "datacite", "query": "agent AND undo", "hits": 30, "screened": 20}
+{"ts": "2026-12-03T15:24:16Z", "rp": "RP-144", "reason": "C07-R4", "source": "datacite", "query": "code AND suggestions AND acceptance", "hits": 21, "screened": 20}
+{"ts": "2026-12-03T15:24:17Z", "rp": "RP-144", "reason": "C07-R4", "source": "datacite", "query": "co-creative AND AI AND suggestions", "hits": 7, "screened": 7}

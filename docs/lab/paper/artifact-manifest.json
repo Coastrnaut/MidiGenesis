@@ -1,0 +1,78 @@
+{
+ "schema": "midigenesis.paper.manifest.v1",
+ "source_sha": "6e97dd06f563ef370748d0d44026196355d76552",
+ "worktree_head_at_run": "c3d16288 (paper docs only on top of the pin; source diff empty)",
+ "executables": {
+  "build/windows-msvc/Release/midigenesis.exe": "d5590d71cc7a0a892859617780ce7884d2b655ed5f3c4d27b0dcfc7dbe5f67b7",
+  "build/windows-msvc/Release/midigenesis_ws.exe": "69333a7542cf4e28f24ae5fbb7b989f1f5e6beee280eb569f89e361be0e83371"
+ },
+ "environment": {
+  "os": "Windows-11-10.0.26300-SP0",
+  "python": "3.12.10",
+  "qt": "6.11.1 msvc2022_64",
+  "compiler": "MSVC (CMake CXX compiler id MSVC)"
+ },
+ "inputs": {
+  "docs/lab/paper/exp/briefs.json": "6e44663ca11ef42f2f4fadb72d061c4967b72345ad0f4da223e1d29f6761f737",
+  "docs/lab/paper/preregistration.json": "b99cfe4e87efb6008f293278597ce3d9f7d6f698185512d6dacd5e4fc11953f7"
+ },
+ "scripts": {
+  "docs/lab/paper/exp\\briefs.py": "96b6fa836c74057a1d8ebb14f45c20e69a7473469a8b1e0c324b700cdff21906",
+  "docs/lab/paper/exp\\common.py": "bf1b876d9c198cbde19ed9dec408f48e11a54a5085df9e7ab570a703196f8719",
+  "docs/lab/paper/exp\\stats.py": "1b924fc97b0ed661fa45735186d7a7e13becb7b5b8717274e85e4e3ddf71d095",
+  "docs/lab/paper/exp\\x12_analyze.py": "e163b2e1189e6281460e1cbecec5071076f54fda732074bb2483c3866f0a06e5",
+  "docs/lab/paper/exp\\x12_run.py": "4a0bdc8907cc537a0f2296e4422d17609243701884bad33aed9f60c0bc1d6bef",
+  "docs/lab/paper/exp\\x3_run.py": "2e9109f8368a61b4b8ac59f3e612dcd3f3d18480e80b170da8e6bd9adb048c6e",
+  "docs/lab/paper/exp\\x567_run.py": "4d8286a48a3ec129ef0507275dc66448add50b5e83da9140c4832dfea2587028",
+  "docs/lab/paper/exp\\x4_run.py": "232453de0f0bf7599a993cb171b0dc9a94e15033b0811c85fda07c384f5b2ef0",
+  "docs/lab/paper/exp\\posthoc_genre.py": "9775001367e374f8ae4e763ee3eee2b78bd3f916f4ce74bfb92c3d2d8c2d8d43",
+  "docs/lab/paper/exp\\posthoc_x3_levels.py": "58915060a5cda4902c1c2144d6464dc79e8ba00a0c5f2373ea6b3d88b453f071",
+  "docs/lab/paper/exp\\posthoc_x5_losses.py": "e49b9eb1269f97212b838ff5e05b4c8cd02b44edf2fd2c2f579dc31813b407e6",
+  "docs/lab/paper/exp\\posthoc_x7_null.py": "a82705d56961bf4935db28bfeb4286256c123ee6703a4b56a869410279a9d39f"
+ },
+ "fixtures": {
+  "01_ignition.mgl": "de3a22efd27acf23560e3a22aec1e94c35e5cd4e813d8230551e9d85aa6fa786",
+  "02_long_watch.mgl": "4aee8172ab55bce9e08b555441767951dd00fc7c8aadeb72b05de904f40ce712",
+  "03_squall_line.mgl": "d8813bd8a865262599f46fb1b7daed3d91d7c96ee3089452b3a23644291c2522",
+  "04_first_light.mgl": "0e3be3d914c42f9a73cd16994cd1b9e3fd0e9266bc2b26c1b853fdabd2bcbb65",
+  "folk_hill_road_E.mgl": "f3f6d5e47ce0d7460cec4516a3fca685f1773be4b28710c561129c6a83a5712c",
+  "folk_hill_road_H.mgl": "c4d03469e8173f1fbf7c65ced5de1f8f5e3caa0b96cc0d9e68f74a242df28fa1",
+  "lofi_window_seat_E.mgl": "4634cd2ee3c808700a43ed1d7dd08b77089c0b5e36741ba48524e57604708c0e",
+  "lofi_window_seat_H.mgl": "4e394b7d7e2a3a3939667b6dbeea6ab60d85a668157abb06810b04e2395e9e0a",
+  "pop_paper_planes_E.mgl": "762509eb3c2a8658ec23143d2128684cc12ea1d658189b136f04c115bd022240",
+  "pop_paper_planes_H.mgl": "a3c9d98838f751689d67eb466ce7437bbd8a677e1850bc1a391a50c3c531b27f",
+  "synthwave_night_drive_E.mgl": "2eb242168ebdacb50c649deb3fbed1405194792d4aca0a301236359deec2bba6",
+  "synthwave_night_drive_H.mgl": "ccb112ea1d4ccccb542a481aac3074bce71f71aab504f6602b66e16cb9862c05",
+  "boombap_corner_light_E.mgl": "68f6adc92d3fe951bfa5142555ac63e70ecd485a5d1a6090c8f382422ebac75f",
+  "boombap_corner_light_H.mgl": "fb100d6c795e8ee565a5f645565e73154ddd62d4391eedd0d69dfd9db6708009",
+  "cinematic_first_light_E.mgl": "382dd396c3a570ec7238e254f6fabd1602e8d56e85cc428a47be97e2bc5ce56f",
+  "cinematic_first_light_H.mgl": "adba102f7d2d1c386c6898f595633c5812721253ee128681423619ab15c2427e",
+  "deephouse_after_hours_E.mgl": "ad4408fb05ae0190badeb652329946948f5183a1d22cb6a8a397195938ab06ca",
+  "deephouse_after_hours_H.mgl": "c06bfef0f571f84932e4edbd5b9f943261961e05dfe0f311eeffe74b68d3abdd",
+  "neosoul_slow_hours_E.mgl": "f12af98afc7fcc0078ecf2e021d3cd7999b1d4e6bdf29cc42c7855dd8a5986dc",
+  "neosoul_slow_hours_H.mgl": "371fc733d02d93e348541dd4bd57e29649a4535c3ee943b3f9eef072bf0fcdeb"
+ },
+ "outputs": {
+  "x12_results.json": "51f3de7a14e85be7eb9e71ec70acb5c13f3dfcd0d76cee336633ace31721793b",
+  "x3_results.json": "e7f780c01c91c8cbd942559893b3b08e85678d3b74b158c5dc95d8248997f071",
+  "x567_results.json": "cbe391ce825001bc77e9a34cb5c91413250d72515359676e05fc60599c566f66",
+  "attempts.jsonl": "b4a4b9ac34d255d25f146f0bf72b7f5096fdfbe8cc0fb1fd46955683522edea4",
+  "attempts_x3.jsonl": "0fa4bacde089015b3ae1915af1aae24765a72abd9ed64982d31c14bfd7ad35b1",
+  "attempts_x567.jsonl": "467b3e9959708846aebcf4efe0b78ccb47f668e6f1e7d1c06f2a69db138a0069",
+  "x1_pairs.jsonl": "210327256f9b38c7d7ef15c7045be9adee0776f07ef128f3a99aa89acbd7a9ec",
+  "x2_runs.jsonl": "f0ff34cc0e51993aa76e488c6f2bbb2964d376efce2f411124afc2b38c838472",
+  "out/paper-exp/run1/x4_results.json": "30bc39eed9cb93372791ffe8d3bf8af359ae54aaba44763298fde973031a27cb",
+  "out/paper-exp/run1/attempts_x4.jsonl": "f92e4a081dac35fd2cb8eb529ecc6c4f83ae5fb518f6f62f37301f84a06aa91d",
+  "out/paper-exp/run1/x4_cases.jsonl": "3e2406e5e01a65ddf6271c2167ee6d8bff75b498fdc43f96bd9ed05160f27fdc"
+ },
+ "commands": [
+  "python -I docs/lab/paper/exp/briefs.py out/paper-exp/presets.tsv docs/lab/paper/exp/briefs.json",
+  "python -I docs/lab/paper/exp/x12_run.py build/windows-msvc/Release/midigenesis.exe docs/lab/paper/exp/briefs.json out/paper-exp/run1 <repo>/docs/lab/ep-pilot <repo>/docs/lab/songs <repo>/docs/lab/songs2",
+  "python -I docs/lab/paper/exp/x12_analyze.py out/paper-exp/run1",
+  "python -I docs/lab/paper/exp/x3_run.py build/windows-msvc/Release/midigenesis.exe out/paper-exp/run1",
+  "python -I docs/lab/paper/exp/x567_run.py build/windows-msvc/Release/midigenesis.exe docs/lab/paper/exp/briefs.json out/paper-exp/run1",
+  "python -I docs/lab/paper/exp/x4_run.py (pending)"
+ ],
+ "build": "cmake --preset windows-msvc; cmake --build --preset windows-msvc-release --target midigenesis midigenesis_ws",
+ "network": "none; no provider calls in X experiments"
+}

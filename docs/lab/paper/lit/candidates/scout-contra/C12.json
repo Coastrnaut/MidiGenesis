@@ -1,0 +1,31 @@
+[
+ {
+  "work_key": "arxiv:2412.21187",
+  "title": "Do NOT Think That Much for 2+3=? On the Overthinking of o1-Like LLMs",
+  "authors": "Xingyu Chen; Jiahao Xu; Tian Liang; Zhiwei He; Jianhui Pang; Dian Yu; Linfeng Song; Qiuzhi Liu; Mengfei Zhou; Zhuosheng Zhang; Rui Wang; Zhaopeng Tu; Haitao Mi; Dong Yu",
+  "year": 2024,
+  "venue": "arXiv preprint (v2 2025)",
+  "doi": "10.48550/arXiv.2412.21187",
+  "arxiv": "2412.21187",
+  "openalex": "",
+  "url": "https://arxiv.org/abs/2412.21187",
+  "version": "preprint",
+  "access": "full_text",
+  "locator": "Sec 1 and Figure 1(a)",
+  "finding": "On a trivial question, o1-like models used on average 1,953% more tokens than conventional models, and reasoning length varied widely with little accuracy benefit on easy problems.",
+  "entailment": "contrary: Token use of reasoning models is hard to predict before dispatch, so pre-dispatch reservations are either loose (over-reserve) or truncate runs.",
+  "bearing": "Token use of reasoning models is hard to predict before dispatch, so pre-dispatch reservations are either loose (over-reserve) or truncate runs.",
+  "context": "Token usage of o1-like reasoning models (QwQ-32B-Preview, DeepSeek-R1-Preview) vs conventional LLMs on GSM8K, MATH500, GPQA, AIME.",
+  "limitations": "QwQ/DeepSeek preview reasoning models on math; preprint; does not test budget enforcement.",
+  "directness": "indirect",
+  "counterevidence": "n/a (this entry is itself contrary evidence)",
+  "cache_sha256": "6f2406a07d8c1c710ced3f41b37d54f14ee5f126494889c2a362633e0de534da",
+  "cache_file": "arxiv-2412.21187.pdf",
+  "source_url": "https://arxiv.org/pdf/2412.21187",
+  "target_reason": "C12-R1",
+  "verdict_proposed": "contrary",
+  "rebuttal_hint": "Answer by design: reservations use the hard max-token cap, so overspend is bounded by construction; concede that the price is over-reservation and truncated (incomplete) results, which is why stop reasons are reported; measure reserved-versus-spent ratios.",
+  "revision": 3,
+  "scout": "contra"
+ }
+]

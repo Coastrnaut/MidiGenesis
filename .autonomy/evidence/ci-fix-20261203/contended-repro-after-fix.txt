@@ -1,0 +1,9 @@
+test_budget pinned to CPU 0 with 3 busy loops on that CPU: 0 / 30 failed
+workspace_read_model_core_check pinned to CPU 0 with 3 busy loops on that CPU: 0 / 60 failed
+concurrent read models: 4728 loads during 60 publications
+concurrent read models: 2667 loads during 60 publications
+concurrent read models: 3915 loads during 60 publications
+--- uncontended timings of bounded checks added after 75d96e85 (host also building other slots) ---
+resolve 4000 chars: 0.167 ms
+pairwise_judge_check: 500 pairs (1000 mock requests, durable) in 0.518 s
+fixture EP measured in 0.0016 s

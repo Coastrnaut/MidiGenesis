@@ -9,6 +9,7 @@
 #include <utility>
 
 #include "midigenesis/core/project.h"
+#include "midigenesis/mgl/examples.h"
 #include "midigenesis/theory/theory.h"
 
 namespace mg::orch {
@@ -187,6 +188,120 @@ const char* kJudgeUser =
 
 const char* kJudgeFormatRepair = "Your reply was not the JSON object required. Reply with the verdict JSON only.";
 
+// ---- songwriter guide (MG-628, research EP-18: docs/lab/songwriter-guide.md) ----
+const char* kSongwriterGuide =
+    "Songwriter guide (rules measured in MidiGenesis song trials; metrics are guards, not goals, and only listening "
+    "decides quality). Write original music: no artist imitation, no quoted melodies.\n"
+    "Form and harmony:\n"
+    "- Sections play in order from bar 1. Every section is at least 8 bars unless it is an intro or outro; algorithmic "
+    "form engines (af_*) fail on sections shorter than 5 bars.\n"
+    "- Use one 4-bar harmony loop per section type (verse, pre-chorus, chorus, bridge); section lengths are multiples "
+    "of the loop length.\n"
+    "- Contrast between sections comes from harmony, register and density. ENERGY values reach engines that have an "
+    "energy parameter; ENERGY ... TO, VARIATION, DEVELOPMENT, VOICING and FOLLOW are recorded but not generated, so do "
+    "not rely on them.\n"
+    "Melody (the part that matters most):\n"
+    "- The lead engine moves the measured scores more than any other part; spend your care there.\n"
+    "- A written THEME loops verbatim through its section at a fixed pitch and does not follow chord changes, so make "
+    "it exactly as long as the harmony loop (a 3-bar hook over a 4-bar loop drifted to 49% chord fit).\n"
+    "- Notes on strong beats (1 and 3 in 4/4, 1 in 3/4) are chord tones; weak beats take steps, passing and neighbour "
+    "tones. About 60-75% of moves are steps: chord outlines come out near 0.3 and lines near 0.9 sound dull.\n"
+    "- Count durations per bar: every bar sums to the metre. Put the chorus peak above every verse note.\n"
+    "- For an engine melody always set REGISTER (without it a contour engine spanned MIDI 36-96). Phrase and motif "
+    "engines (antecedent_consequent, motif_sequence_up, motif_interpolation, motif_interval_contraction, "
+    "phrase_compound_period) ignore chords; for a chord-fitting engine line use search_cadence_target with "
+    "PARAM phrase_bars = 4 and DENSITY 0.55.\n"
+    "- More is not better: repetitive stepwise noodling maximises recurrence and step share. Keep interval entropy at "
+    "least 0.5 and check range with it.\n"
+    "Arrangement and registers:\n"
+    "- Plan registers for the whole mix, not part by part. A layout that cut register clashes from 0.68 to 0.11: bass "
+    "A1..A2, pad and chords C3..G4, lead C4..C6, arpeggio A5..A6.\n"
+    "- Accompaniment engines need more than an octave; gv_ghost_variation and at_ostinato_development need at least 24 "
+    "semitones; bi_* bass engines need at least 15. The gate checks each role's instrument range whatever REGISTER "
+    "says: the bass never goes below E1.\n"
+    "- Mute the drums in the intro (IN INTRO { MUTE }); switch the drum engine per section for lift (IN CHORUS { "
+    "ENGINE drums_rock }).\n"
+    "- Avoid in full songs: cpx_contrary_motion, vl_register_aware, vl_contrary_outer, cnf_fugal_exposition and "
+    "expect_phrase_arch (search or voicing failures in some sections).\n"
+    "Revise the plan, not the notes: fix registers, engines, theme lengths and section lengths.";
+
+const char* kMglReferenceSongwriting =
+    "## Songwriting rules (additions to the reference)\n"
+    "\n"
+    "- Theme length: a THEME lasts exactly its harmony loop or a whole multiple of it; it loops verbatim at a fixed "
+    "pitch and does not follow the chords. Every bar of its RHYTHM sums to the metre and no note crosses a bar line; "
+    "strong-beat notes are chord tones of the chord sounding there.\n"
+    "- Register layout: plan REGISTER bands for the whole mix. Example layout: bass A1..A2, pad and chords C3..G4, lead "
+    "C4..C6, arpeggio A5..A6. The bass stays at or above E1; accompaniment parts span at least 24 semitones (bi_* bass "
+    "engines at least 15); two sustained harmony parts never share a band, only the lead may overlap one "
+    "accompaniment part.\n"
+    "- Avoid list: do not use the engines cpx_contrary_motion, vl_register_aware, vl_contrary_outer, "
+    "cnf_fugal_exposition or expect_phrase_arch, and do not rely on FOLLOW, VARIATION, DEVELOPMENT, VOICING or "
+    "ENERGY ... TO (recorded but not realised).\n";
+
+// ---- commentary role prompts (v1: the MG-206 inline text; v2: MG-628 with the part excerpt) ----
+const char* kRoleCommentaryV1 =
+    "You are the {{ROLE_TITLE}} role of an offline-first MIDI composition tool. Write a short commentary (at most 600 characters) on the findings given as "
+    "JSON. Answer with one JSON object only: {\"commentary\": string}. Do not mention artists or existing songs.";
+
+const char* kRoleCommentaryV2 =
+    "You are the {{ROLE_TITLE}} role of an offline-first MIDI composition tool. Write a short commentary (at most 600 characters) on the findings given as "
+    "JSON. Answer with one JSON object only: {\"commentary\": string}. Do not mention artists or existing songs; write original music only.\n"
+    "Songwriter rules for your part (measured in song trials; the guard facts are alarms with bands, not goals, and you "
+    "have not heard the song):\n"
+    "{{ROLE_GUIDE}}";
+
+const char* kRoleForm =
+    "- Sections play in order from bar 1; every section is 8 to 16 bars and a multiple of its 4-bar harmony loop; only "
+    "an intro or outro may be 4 bars. Repeat sections instead of padding one long section.\n"
+    "- Algorithmic form engines (af_*) fail on sections shorter than 5 bars.\n"
+    "- Contrast between sections comes from harmony, register and density; ENERGY ... TO, VARIATION, DEVELOPMENT, "
+    "VOICING and FOLLOW are recorded but not realised, so do not rely on them.";
+
+const char* kRoleMelody =
+    "- A THEME lasts exactly its harmony loop (or a whole multiple): it loops verbatim at a fixed pitch and does not "
+    "follow chord changes, so a shorter hook drifts off the chords.\n"
+    "- Strong-beat notes (1 and 3 in 4/4, 1 in 3/4) are chord tones of the chord sounding there; weak beats take steps, "
+    "passing and neighbour tones.\n"
+    "- About 60-75% of moves are steps (chord outlines near 0.3 are too jumpy, near 0.9 is dull); keep interval "
+    "entropy at least 0.5. Every bar sums to the metre. The chorus peak is above every verse note.\n"
+    "- An engine melody always has a REGISTER; motif and phrase engines ignore chords.";
+
+const char* kRoleBass =
+    "- The bass never goes below E1 (the gate checks the bass range whatever REGISTER says).\n"
+    "- A bi_* bass engine needs at least 15 semitones of REGISTER.\n"
+    "- Plan the band against the whole mix; a measured layout: bass A1..A2, pad and chords C3..G4, lead C4..C6, "
+    "arpeggio A5..A6. Leave the band above the bass to the harmony parts.";
+
+const char* kRoleRhythm =
+    "- Mute the drums in the intro (IN INTRO { MUTE }).\n"
+    "- Lift a chorus by switching the drum engine per section (IN CHORUS { ENGINE drums_rock }) or by DENSITY, not by "
+    "filling every beat.\n"
+    "- Keep the groove steady inside a section; drums need no REGISTER.";
+
+const char* kRoleOrchestrator =
+    "- Plan registers for the whole mix (measured layout: bass A1..A2, pad and chords C3..G4, lead C4..C6, arpeggio "
+    "A5..A6); two sustained harmony parts never share a band, only the lead may overlap one accompaniment part.\n"
+    "- Accompaniment parts span at least 24 semitones (gv_ghost_variation and at_ostinato_development too).\n"
+    "- Contrast comes from register, density and muting per section.\n"
+    "- Avoid cpx_contrary_motion, vl_register_aware, vl_contrary_outer, cnf_fugal_exposition and expect_phrase_arch.";
+
+
+// plan.system v3 (MG-628): the v2 rules plus rule 10 pointing at the songwriter guide and the songwriting rules that the
+// v3 composition adds around the MGL model reference (composedPlanSystemPrompt).
+const char* kPlanSystemV3Rule10 =
+    "10. The songwriter guide below explains these rules with the measured reasons, and the songwriting rules after "
+    "the reference restate the theme length, register layout and avoid list; follow both.\n";
+
+std::string planSystemV3() {
+    std::string t = kPlanSystemV2;
+    const std::string last = "Use only the constructs of the reference below.";
+    const auto at = t.rfind(last);
+    return at == std::string::npos ? t : t.insert(at, kPlanSystemV3Rule10);
+}
+
+constexpr const char* kLabGuide = "docs/lab/songwriter-guide.md";
+
 constexpr const char* kLabPlan = "docs/lab/prompt-kit/04-s1-mgl-plan.md";
 
 std::vector<PromptEntry> buildCatalogue() {
@@ -211,6 +326,17 @@ std::vector<PromptEntry> buildCatalogue() {
         {"plan.repair", 2, "plan repair turn: check, where, found, required, plus the lint report", kLabPlan, kPlanRepairV2},
         {"plan.system", 1, "song session plan (historical)", "MG-593", kPlanSystemV1},
         {"plan.system", 2, "song session plan with the kit plan rules", kLabPlan, kPlanSystemV2},
+        // MG-628 (research EP-18): songwriter guide, model-reference rules, part excerpts, role prompts, plan v3.
+        {"mgl.reference.songwriting", 1, "model-reference additions: theme length, register layout, avoid list", kLabGuide, kMglReferenceSongwriting},
+        {"plan.system", 3, "song session plan: kit rules plus the songwriter guide (A/B arm B, opt-in)", kLabGuide, planSystemV3()},
+        {"role.commentary.system", 1, "short role commentary on findings (historical inline text)", "MG-206", kRoleCommentaryV1},
+        {"role.commentary.system", 2, "short role commentary with the songwriter rules of the part", kLabGuide, kRoleCommentaryV2},
+        {"songwriter.guide", 1, "songwriter guide: form, harmony, melody, arrangement, avoid list", kLabGuide, kSongwriterGuide},
+        {"songwriter.role.bass_specialist", 1, "songwriter rules of the bass part", kLabGuide, kRoleBass},
+        {"songwriter.role.form_specialist", 1, "songwriter rules of the form part", kLabGuide, kRoleForm},
+        {"songwriter.role.melody_specialist", 1, "songwriter rules of the melody part", kLabGuide, kRoleMelody},
+        {"songwriter.role.orchestrator", 1, "songwriter rules of the orchestration", kLabGuide, kRoleOrchestrator},
+        {"songwriter.role.rhythm_specialist", 1, "songwriter rules of the rhythm part", kLabGuide, kRoleRhythm},
     };
     std::sort(v.begin(), v.end(), [](const PromptEntry& a, const PromptEntry& b) { return a.id != b.id ? a.id < b.id : a.version < b.version; });
     return v;
@@ -378,6 +504,35 @@ const std::vector<std::string>& planAvoidEngines() {
 const std::vector<std::string>& planUnrealisedConstructs() {
     static const std::vector<std::string> v = {"FOLLOW", "VARIATION", "DEVELOPMENT", "VOICING", "ENERGY ... TO"};
     return v;
+}
+
+const std::vector<std::string>& songwriterGuideRoles() {
+    static const std::vector<std::string> v = {"form_specialist", "melody_specialist", "bass_specialist", "rhythm_specialist", "orchestrator"};
+    return v;
+}
+
+const PromptEntry* songwriterRoleExcerpt(std::string_view role) {
+    if (role.empty()) return nullptr;
+    return findPrompt("songwriter.role." + std::string(role));
+}
+
+std::string roleCommentarySystem(std::string_view roleTitle, std::string_view guideRole) {
+    const std::string title(roleTitle);
+    if (const PromptEntry* excerpt = songwriterRoleExcerpt(guideRole)) {
+        auto r = renderPrompt(*findPrompt("role.commentary.system", kRolePromptVersionGuide), {{"ROLE_TITLE", title}, {"ROLE_GUIDE", excerpt->text}});
+        if (r.ok()) return r.value();
+    }
+    auto v1 = renderPrompt(*findPrompt("role.commentary.system", kRolePromptVersionHistorical), {{"ROLE_TITLE", title}});
+    return v1.ok() ? v1.value() : std::string();
+}
+
+std::string composedPlanSystemPrompt(int version) {
+    const std::string sep = "\n\n";
+    if (version == 3)
+        return findPrompt("plan.system", 3)->text + sep + findPrompt("songwriter.guide", 1)->text + sep + mgl::modelReference() + sep +
+               findPrompt("mgl.reference.songwriting", 1)->text;
+    const int v = version == 1 ? 1 : 2;
+    return findPrompt("plan.system", v)->text + sep + mgl::modelReference();
 }
 
 bool isStrongBeat(int beat, int beatsPerBar) { return beat == 1 || (beatsPerBar >= 4 && beat == 3); }

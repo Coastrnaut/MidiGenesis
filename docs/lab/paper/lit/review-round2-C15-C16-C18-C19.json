@@ -1,0 +1,296 @@
+{
+ "reviewer": "independent-rereview-round2-c",
+ "date": "2026-12-03",
+ "scope": "Round-2 re-review of C15, C16, C18, C19: every link and contrary entry with revision 3 (8 links, 7 contrary entries), every reason's argument_note, and the C19 revised_claim/wording_log. All 9 cached PDFs' sha256 recomputed in out/paper-cache and match; contrary PDFs for 1907.05208, 2210.06007 and ismir2004-151 read from the same cache. Identities via Crossref (5 DOIs), DataCite (Mandel 10.7916/d8qv3wwq) and OpenAlex (4 arXiv IDs). Locators read in pdftotext extractions (Agnew Table 1 re-extracted in raw order). Named review-round2-* so it sorts after review-rereview-* in tools/integrate.py and overrides it for the same reason+work_key.",
+ "links": [
+  {
+   "reason": "C16-R1",
+   "work_key": "arxiv:2201.10936",
+   "identity": "ok (OpenAlex W4221148975: von Rütte, Biggio, Kilcher, Hofmann, 2023; OpenAlex/arXiv metadata carry the earlier title 'FIGARO: Generating Symbolic Music with Fine-Grained Artistic Control'; arXiv v4 PDF header reads 'Published as a conference paper at ICLR 2023' with the recorded title)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes (with two precision notes)",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: cached PDF sha256 recomputed and matches the recorded value; text extracted with pdftotext and the locator read",
+   "notes": "Sec 6.4 and Table 3c (p. 8) confirmed by row decoding (extraction shifts labels): FIGARO (expert) TS .996, ND NRMSE 0.360; w/o meta info. TS .795, ND 0.878, grooving .639 -> .584. Sec 5.2 defines TS accuracy and bar-wise density NRMSE. Precision notes: (1) the 0.997/0.238 figures (Table 3a) belong to the combined expert+learned FIGARO model, not the expert-only description; (2) the removed meta-tokens are time signature, note density AND mean pitch, velocity and duration (Sec 6.4), so the ablation does not isolate metre/density. It still entails the reason: removing explicit per-bar metre/density information sharply degrades time-signature and density fidelity. Learned seq2seq model on Lakh MIDI, fidelity against the source piece, not rule-based rendering."
+  },
+  {
+   "reason": "C16-R2",
+   "work_key": "doi:10.1109/waspaa.2019.8937261",
+   "identity": "ok (Crossref: Lattner; Grachten, WASPAA 2019, pp. 35-39; OpenAlex W2966220025 for arXiv 1908.00948)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "partial",
+   "directness": "indirect",
+   "full_text": "yes: cached PDF sha256 recomputed and matches the recorded value; text extracted with pdftotext and the locator read",
+   "notes": "Sec 3.2 (665/193 songs, stems), Sec 4 and Table 1 confirmed: validation P .943, R .816, F .867 with ground-truth codes (50 ms tolerance); style-transfer-to-self with the largest-cluster centroid F .723. Not counted because the finding does not entail the reason: (a) the 'ground truth' mapping code is inferred from the target kick track itself (Eq. 1), so 0.867 is a reconstruction check of the autoencoder, which the authors themselves frame as validating model assumptions, not as cross-part alignment; (b) alignment is measured against the reference kick, not between the generated kick and the bass/snare parts; (c) there is no condition without the other parts (or without beat/downbeat inputs), so the effect of conditioning on other parts is not isolated; (d) audio onset functions, learned model. It shows a learned relation code can carry inter-part rhythmic information, which is topical, not the reason's measured cross-part relation."
+  },
+  {
+   "reason": "C18-R1",
+   "work_key": "ismir:2005-mandel",
+   "identity": "ok (DataCite 10.7916/d8qv3wwq: Mandel; Ellis, 2005, Columbia Academic Commons record with the same title; proceedings PDF p. 594-599, ISMIR 2005)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: cached PDF sha256 recomputed and matches the recorded value; text extracted with pdftotext and the locator read",
+   "notes": "Sec 3.1, 3.3, Tables 2-3 (p. 598) confirmed: SVM KL-1G .648 Sep vs .839 Same; kNN KL-1G .524 vs .722; SVM KL-20G .431 vs .365 the exception; authors call it the album effect (Sec 4). Strictness caveats: (1) the 'Same' condition is 3-fold song-level cross-validation, which also changes training-set size and composition, so the gap is not a clean within-album similarity measure; (2) the quantity is a classifier accuracy gap on MFCC models, a proxy for spectral similarity, and neither this paper nor Kim et al. separates instrument palette from recording/mastering. Supports the narrowed reason only as 'within-album timbral (spectral) consistency is measurable in real albums'; it does not show that a shared palette causes it, and it is no evidence that a shared album plan coordinates anything (the claim's coordination part rests on the plan design, not on this link). Audio; for MIDI the analogue is untested."
+  },
+  {
+   "reason": "C18-R1",
+   "work_key": "doi:10.1109/ijcnn.2019.8851988",
+   "identity": "ok (Crossref: Nasrullah; Zhao, IJCNN 2019, pp. 1-8; OpenAlex W2977423666 for arXiv 1901.04555)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes (range slightly off)",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: cached PDF sha256 recomputed and matches the recorded value; text extracted with pdftotext and the locator read",
+   "notes": "Sec III-A and Table V (song level) confirmed: song split average F1 .846-.937 (best up to .966); album split .568-.700 across clip lengths (worker wrote 0.57-0.69; the album-split best row reaches .700). Sec IV-A: the discrepancy 'verifies the producer effect'. Caveats: song split trains on about 81% of songs, album split on four of six albums, so training size differs; artist20 and uspop2002 come from the same LabROSA lineage as Mandel and Ellis, so the two links are partly non-independent (different authors, features and models). Audio; attribution to production is the authors' reading."
+  },
+  {
+   "reason": "C18-R4",
+   "work_key": "arxiv:2407.14364",
+   "identity": "ok (OpenAlex W4402856492: Batlle-Roca, Liao, Serra, Mitsufuji, Gómez, 2024; arXiv v1 first-page footer 'Proc. of the 25th Int. Society for Music Information Retrieval Conf., San Francisco')",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: cached PDF sha256 recomputed and matches the recorded value; text extracted with pdftotext and the locator read",
+   "notes": "Sec 3.2, 4.1-4.2 confirmed: 120,000 synthetic 30 s samples, 5-50% exact copies; CoverID significant vs baseline at 5% in afrobeat, cumbia, techno and at 10% in the other three genres; CLAP and DEfNet already at 5% in all genres (the worker's sentence understates these two); KL detects but does not grade replication (heavy metal the exception); CLAP-FAD fails. Supports 'similarity screening detects duplication with a measurable floor'. Transfer limits stated correctly: audio, exact copies only, corpus-to-output, not within-album duplication."
+  },
+  {
+   "reason": "C19-R1",
+   "work_key": "doi:10.1145/3358664.3358671",
+   "identity": "ok (Crossref: Foscarin; Jacquemard; Fournier-S'niehotta, DLfM 2019, pp. 58-64; HAL hal-02267454 author copy read)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "partial",
+   "directness": "direct",
+   "full_text": "yes: cached PDF sha256 recomputed and matches the recorded value; text extracted with pdftotext and the locator read",
+   "notes": "Sec 1, 3.5, Sec 4 (HAL p. 7) confirmed: diff as list of (operation, subtree, subtree) triples with MEI element ids; voice and part insertion/deletion handled; made-up versioning scores and 21 Rameau overtures (OMR vs corrected). Not counted: (a) this is an after-the-fact diff between two versions, not provenance (no record of derivation, inputs, agent or order of operations), so it shows that differences can be recovered, not that provenance traces transformations; the edit script is the minimal-cost one, not the edits actually made; (b) evaluation is qualitative only ('promising results', no accuracy measure), and many OMR scores could not be compared. It is a useful closest-work citation for a music diff, not a countable support for the reason."
+  },
+  {
+   "reason": "C19-R3",
+   "work_key": "doi:10.1609/aies.v8i1.36528",
+   "identity": "ok (Crossref: Agnew et al., 9 authors, AIES 8(1), 2025, pp. 26-40)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: cached PDF sha256 recomputed and matches the recorded value; text extracted with pdftotext and the locator read",
+   "notes": "Table 1 (printed p. 28; re-extracted in raw order to resolve the garbled layout): music 61 datasets, 36% scraped, 33% likely infringing (conservative), two authors independently evaluating each dataset. Sec 4.3 (p. 31): Lakh MIDI derived from MSD/Echo Nest, whose licence prohibits commercial use; FMA and Jamendo under several CC licences. Supports 'licensing metadata documents reference origins' in the sense that documented licences let auditors trace lineage and terms; the same paper shows documentation is often missing or inadequate, which the worker recorded as contrary. Dataset-level audit, not per-work provenance."
+  },
+  {
+   "reason": "C19-R4",
+   "work_key": "doi:10.3389/fnins.2017.00147",
+   "identity": "ok (Crossref: Madison; Schiölde, Frontiers in Neuroscience 11:147, 2017)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: cached PDF sha256 recomputed and matches the recorded value; text extracted with pdftotext and the locator read",
+   "notes": "Abstract, Results (p. 6: F(3,42)=12.35, p<.00001, no Complexity effect, 4 of 15 non-significant declines) and regression (p. 8: presentations and prior familiarity as predictors, 57.2% variance) confirmed. Entailment holds with a transfer caveat: 'novelty' here is unfamiliarity to the listener, not dissimilarity of a work to a reference corpus, and liking is not merit. It still shows that less novel (more familiar) music was liked more, so novelty is not a proxy for judged value. Small, music-involved convenience sample."
+  }
+ ],
+ "contrary_reviews": [
+  {
+   "reason": "C15-R1",
+   "work_key": "arxiv:1907.05208",
+   "accurate": "yes, with a caveat",
+   "notes": "Sec 5.2 (p. 5-6) confirmed: Table 4 does not follow the NLL trend; training improves but musical properties relative to the data 'do not necessarily improve'. The statement concerns conditioning inputs in general and MGEval (not chord-relative) features; the same section reports significant chord-conditioning effects in both datasets. The bearing 'chord inputs do not uniformly bring pitch statistics closer to the data' should read 'conditioning that lowers training loss did not necessarily bring generated statistics closer to the data'. Fit as contrary for 'measure on output, do not assume from conditioning'."
+  },
+  {
+   "reason": "C16-R2",
+   "work_key": "arxiv:2210.06007",
+   "accurate": "yes",
+   "notes": "Sec 7, paragraph on Fig. 5 confirmed: no single golden drum accompaniment, which may explain the low F1. Bearing is fair."
+  },
+  {
+   "reason": "C16-R4",
+   "work_key": "ismir:2004-151",
+   "accurate": "yes, with a caveat",
+   "notes": "Sec 4-5 confirmed: 54 of 698 outliers outside their class tempo range; 67.6% overall. The 79% tempo-independent result is cited from the authors' other paper [3] with a different classifier, not tested in this paper; say so."
+  },
+  {
+   "reason": "C18-R1",
+   "work_key": "zenodo:1415721",
+   "accurate": "partly",
+   "notes": "2-page paper: the production cause is a hypothesis ('We hypothesize...'), supported by one remaster example (U2, one album; Figs. 1-2), not a quantification. The paper also says instrumentation is fairly consistent within an album, which partly favours the palette reading. Rewrite finding as 'hypothesise ... illustrate with one remastered recording' and bearing as 'may be largely production imprint'."
+  },
+  {
+   "reason": "C18-R4",
+   "work_key": "arxiv:2407.14364",
+   "accurate": "yes",
+   "notes": "Sec 4.1 confirmed (FAD-CLAP always rated baseline more similar; KL detects without grading). Same work as the supporting link; fine as an internal limitation."
+  },
+  {
+   "reason": "C19-R1",
+   "work_key": "doi:10.1145/3358664.3358671",
+   "accurate": "yes",
+   "notes": "Sec 4 (HAL p. 7) confirmed: OMR comparisons failed for many scores due to XML errors (non-consecutive ties, unclosed beams)."
+  },
+  {
+   "reason": "C19-R3",
+   "work_key": "doi:10.1609/aies.v8i1.36528",
+   "accurate": "yes",
+   "notes": "Table 1 and Sec 4.3 confirmed (33% of 61 music datasets; inherited and per-item mixed licences)."
+  }
+ ],
+ "argument_notes": [
+  {
+   "reason": "C15-R1",
+   "verdict": "sound with edit",
+   "comment": "Fix the Genchel paraphrase: 'conditioning that improved training loss did not necessarily improve match to data statistics (MGEval)', not 'did not reliably move pitch statistics'."
+  },
+  {
+   "reason": "C15-R2",
+   "verdict": "sound",
+   "comment": "Matches the narrowed reason; recurrence, not development."
+  },
+  {
+   "reason": "C15-R3",
+   "verdict": "sound with caveat",
+   "comment": "'Unconstrained generators tend to lack' rests on one generator family (Jazz Transformer); say 'one unconstrained generator fell short'."
+  },
+  {
+   "reason": "C15-R4",
+   "verdict": "sound",
+   "comment": "Concedes one-lab orchestral perceptual evidence and the absence of collision evidence."
+  },
+  {
+   "reason": "C16-R1",
+   "verdict": "sound with edit",
+   "comment": "FIGARO's ablation removes all meta-tokens (time signature, density, mean pitch, velocity, duration) together; say 'removing the meta-information tokens, including time signature and density'. All three links are learned models."
+  },
+  {
+   "reason": "C16-R2",
+   "verdict": "overstated",
+   "comment": "Lattner and Grachten do not show that conditioning a drum part on other parts yields measurable onset alignment: the 0.867 F is reconstruction with codes inferred from the target, measured against the reference kick, with no unconditioned comparison. Rewrite: 'JukeDrummer shows beat-conditioning measurably improves beat alignment in audio; Lattner and Grachten show a learned inter-part relation code can regenerate a reference kick track (reconstruction, not counted)'. Countable support stays PopMAG + JukeDrummer, one per relation."
+  },
+  {
+   "reason": "C16-R3",
+   "verdict": "sound",
+   "comment": "No change."
+  },
+  {
+   "reason": "C16-R4",
+   "verdict": "sound with edit",
+   "comment": "Note that the 79% tempo-independent figure is cited from another paper; the ballroom pair is one line of evidence, as stated."
+  },
+  {
+   "reason": "C18-R1",
+   "verdict": "sound with edits",
+   "comment": "'Measurably more alike' is inferred from classifier accuracy gaps whose same-album conditions also change training composition; Kim et al. hypothesise production as the cause with one example rather than show it. Say 'classifiers do markedly better when test songs share albums with training songs (album effect), which the authors attribute largely to production'. The note correctly keeps the MIDI palette analogue untested."
+  },
+  {
+   "reason": "C18-R2",
+   "verdict": "sound",
+   "comment": "No change."
+  },
+  {
+   "reason": "C18-R3",
+   "verdict": "sound",
+   "comment": "No change."
+  },
+  {
+   "reason": "C18-R4",
+   "verdict": "sound",
+   "comment": "Floor statement accurate (CLAP/DEfNet at 5%, CoverID at 5-10%); transfer to within-album duplication conceded."
+  },
+  {
+   "reason": "C19-R1",
+   "verdict": "overstated",
+   "comment": "Foscarin et al. is a score diff, not provenance, and is evaluated qualitatively; it does not show provenance traces musical transformations. Countable support is Miles et al. and Missier et al. only (both scientific workflows, indirect). Say 'all countable evidence is from scientific workflows; a music score diff (Foscarin et al.) shows version differences can be recovered after the fact, on well-formed encodings'."
+  },
+  {
+   "reason": "C19-R2",
+   "verdict": "sound",
+   "comment": "No change."
+  },
+  {
+   "reason": "C19-R3",
+   "verdict": "sound",
+   "comment": "Agnew counted; Gebru et al. is a documentation proposal, not an audit."
+  },
+  {
+   "reason": "C19-R4",
+   "verdict": "sound with edit",
+   "comment": "Madison's novelty is listener unfamiliarity, not corpus dissimilarity; say so. The inverted-U sentence cites no source and Madison found no inverted U; drop it or cite a work."
+  }
+ ],
+ "reasons": [
+  {
+   "id": "C15-R1",
+   "countable_links": 3,
+   "direct": 2,
+   "comment": "Unchanged (Yeh, Choi direct; Dai indirect). Genchel contrary verified with caveat."
+  },
+  {
+   "id": "C16-R1",
+   "countable_links": 3,
+   "direct": 3,
+   "comment": "Huang, Makris (prior) + FIGARO (new). All learned models."
+  },
+  {
+   "id": "C16-R2",
+   "countable_links": 2,
+   "direct": 0,
+   "comment": "PopMAG, JukeDrummer. Lattner and Grachten partial (reconstruction, not cross-part alignment). SyncTrack partial (prior)."
+  },
+  {
+   "id": "C16-R4",
+   "countable_links": 3,
+   "direct": 1,
+   "comment": "Unchanged; Gouyon contrary verified."
+  },
+  {
+   "id": "C18-R1",
+   "countable_links": 4,
+   "direct": 2,
+   "comment": "Kell and Tzanetakis, Flexer (prior, indirect) + Mandel and Ellis, Nasrullah and Zhao (direct, audio, partly shared data lineage). All audio; none separates palette from production."
+  },
+  {
+   "id": "C18-R4",
+   "countable_links": 3,
+   "direct": 3,
+   "comment": "Yin, SSIMuse (prior) + Batlle-Roca. All corpus-to-output copying."
+  },
+  {
+   "id": "C19-R1",
+   "countable_links": 2,
+   "direct": 0,
+   "comment": "Miles, Missier (scientific workflows). Foscarin partial."
+  },
+  {
+   "id": "C19-R3",
+   "countable_links": 3,
+   "direct": 1,
+   "comment": "Longpre, Gebru (prior) + Agnew."
+  },
+  {
+   "id": "C19-R4",
+   "countable_links": 3,
+   "direct": 2,
+   "comment": "Ritchie, Peeperkorn (prior) + Madison and Schiölde."
+  }
+ ],
+ "claims": [
+  {
+   "id": "C15",
+   "comment": "Round 2: no change to wording; the only new item (Genchel contrary) is accurate with a caveat."
+  },
+  {
+   "id": "C16",
+   "comment": "Round 2: wording honest. FIGARO strengthens 'timing, density ... controllable and measurable' but again only for a learned model; keep 'in learned generators'. Lattner and Grachten does not add a countable beat-alignment link, so 'beat alignment, shown only for audio against a reference drum track' still rests on JukeDrummer alone."
+  },
+  {
+   "id": "C18",
+   "comment": "Round 2: palette evidence is now four works but all audio and confounded with production (album effect). Add '(palette consistency evidence is from audio and partly production imprint)' after 'sound palette', or the claim reads as if instrument palettes were shown to be measurable album properties. The album effect is evidence that within-album consistency is a measurable property of real albums, not that a shared plan coordinates tracks; the claim's 'can encode and check' framing is consistent with that."
+  },
+  {
+   "id": "C19",
+   "comment": "Round 2: revised_claim slightly overstated. Foscarin et al. is not counted (diff, not provenance; qualitative), so '(one music-score diff method)' implies music provenance support that does not exist. Suggested: 'provenance evidence comes from scientific-workflow studies (a music-score diff method shows version differences can be recovered, but is not provenance), and licensing evidence from a documentation framework and from text-dataset and audio/music-dataset audits'. The wording_log statement that Foscarin supports R1 should be corrected; Agnew does support R3."
+  }
+ ],
+ "missed_contrary": []
+}

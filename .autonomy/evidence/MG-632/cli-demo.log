@@ -1,0 +1,73 @@
+# MG-632 CLI acceptance demonstration, rev 9bd47786f40ac26ec0d2b01999ee6c3c120ddbd9. All ratings are SYNTHETIC (provenance synthetic-test, hand-written fixture); no one listened. Placeholder clips are not audio.
+
+$ midigenesis listen rank --key tests/fixtures/listening_loop/key.json --sheet tests/fixtures/listening_loop/sheet-blank.csv --text   (before ratings)
+package lp-5e7a1c0de0000632 provenance=none owner_listening=no rated=0/8
+data: no data; estimate none; no comparisons
+consistency: unknown (0 of 0 repeated pairs)
+side_a_share: unknown (0 of 0 decisive choices)
+1. v1 weight=unknown preferred_over_average=unknown strength=unknown comparisons=0
+2. v2 weight=unknown preferred_over_average=unknown strength=unknown comparisons=0
+3. v3 weight=unknown preferred_over_average=unknown strength=unknown comparisons=0
+4. v4 weight=unknown preferred_over_average=unknown strength=unknown comparisons=0
+exit=0
+
+$ midigenesis listen rank --key tests/fixtures/listening_loop/key.json --sheet tests/fixtures/listening_loop/sheet-synthetic.csv --text   (after synthetic ratings)
+package lp-5e7a1c0de0000632 provenance=synthetic-test owner_listening=no rated=8/8
+data: synthetic fixture only (not a human preference); estimate insufficient; fewer than 20 comparisons
+consistency: 0.500 (1 of 2 repeated pairs)
+side_a_share: 0.500 (4 of 8 decisive choices)
+1. v1 weight=0.851 preferred_over_average=0.897 strength=2.163 comparisons=4
+2. v3 weight=0.070 preferred_over_average=0.417 strength=-0.334 comparisons=4
+3. v2 weight=0.046 preferred_over_average=0.319 strength=-0.758 comparisons=4
+4. v4 weight=0.034 preferred_over_average=0.255 strength=-1.071 comparisons=4
+note: synthetic-test ratings are a labelled fixture, not owner listening
+exit=0
+
+$ midigenesis listen rank --key tests/fixtures/listening_loop/key.json --sheet tests/fixtures/listening_loop/sheet-bad-provenance.csv
+error: [pref.loop.provenance] set provenance to owner-run (you filled the sheet) or synthetic-test (a generated fixture)
+exit=5
+
+$ midigenesis listen package --variants tests/fixtures/listening_loop/variants.json --out build/windows-msvc/mg632-demo/listen --key build/windows-msvc/mg632-demo/listen/key.json   (key inside: refused)
+error: [pref.loop.key_inside] the answer key must be written outside the listening folder
+exit=5
+folder exists after refusal: no
+
+$ midigenesis listen package --variants tests/fixtures/listening_loop/variants.json --out build/windows-msvc/mg632-demo/listen --key build/windows-msvc/mg632-demo/keys/key.json --seed 632
+package lp-ac04e7c93d2e63b6 trials=8 repeats=2 max_side_imbalance=0 folder=build/windows-msvc/mg632-demo/listen key=build/windows-msvc/mg632-demo/keys/key.json
+note: keep the key away from the listener; the folder holds only the trial clips and sheet.csv
+exit=0
+listening folder contents:
+sheet.csv
+trial001_A.clip
+trial001_B.clip
+trial002_A.clip
+trial002_B.clip
+trial003_A.clip
+trial003_B.clip
+trial004_A.clip
+trial004_B.clip
+trial005_A.clip
+trial005_B.clip
+trial006_A.clip
+trial006_B.clip
+trial007_A.clip
+trial007_B.clip
+trial008_A.clip
+trial008_B.clip
+key outside: key.json
+
+sheet.csv:
+# midigenesis listening sheet v1
+package,lp-ac04e7c93d2e63b6
+provenance,
+# Write A, B or = (or same) in the choice column for each trial; leave blank to skip.
+# Set provenance to owner-run if you filled this sheet yourself (synthetic-test is for generated fixtures).
+trial,clip_a,clip_b,choice
+1,trial001_A.clip,trial001_B.clip,
+2,trial002_A.clip,trial002_B.clip,
+3,trial003_A.clip,trial003_B.clip,
+4,trial004_A.clip,trial004_B.clip,
+5,trial005_A.clip,trial005_B.clip,
+6,trial006_A.clip,trial006_B.clip,
+7,trial007_A.clip,trial007_B.clip,
+8,trial008_A.clip,trial008_B.clip,

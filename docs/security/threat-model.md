@@ -169,7 +169,7 @@ when every mitigation is implemented and cites a registered automated test.
 
 ### T21: Unlisted or incompatibly licensed components, or removed neural runtimes, re-enter the build
 
-- implemented: SBOM and active-scope checks (tests: `governance.sbom`, `governance.active_scope`, `test_worker_host::removedModelKindsAreNeverSupported`)
+- implemented: SBOM, active-scope and distribution checks (no model files shipped) (tests: `governance.sbom`, `governance.active_scope`, `governance.distribution`)
 
 ### T22: Network or Qt code leaks into the Qt-free core, widening the attack surface of every consumer
 
