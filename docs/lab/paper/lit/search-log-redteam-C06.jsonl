@@ -1,0 +1,58 @@
+{"ts": "2026-12-03T15:13:21Z", "rp": "RP-143", "reason": "C06-R1", "source": "openalex", "query": "large language models cannot self-correct reasoning yet", "hits": 366592, "screened": 20}
+{"ts": "2026-12-03T15:13:22Z", "rp": "RP-143", "reason": "C06-R1", "source": "crossref", "query": "large language models cannot self-correct reasoning yet", "hits": 4708798, "screened": 15}
+{"ts": "2026-12-03T15:13:23Z", "rp": "RP-143", "reason": "C06-R1", "source": "openalex", "query": "self-correction large language models survey when does it work", "hits": 304130, "screened": 20}
+{"ts": "2026-12-03T15:13:25Z", "rp": "RP-143", "reason": "C06-R1", "source": "openalex", "query": "LLM critique ability benchmark error identification", "hits": 6024, "screened": 20}
+{"ts": "2026-12-03T15:13:26Z", "rp": "RP-143", "reason": "C06-R1", "source": "openalex", "query": "self-refine iterative refinement evaluation limitations", "hits": 155219, "screened": 20}
+{"ts": "2026-12-03T15:13:28Z", "rp": "RP-143", "reason": "C06-R1", "source": "openalex", "query": "feedback quality large language model revision fails to improve", "hits": 147972, "screened": 20}
+{"ts": "2026-12-03T15:13:29Z", "rp": "RP-143", "reason": "C06-R1", "source": "openalex", "query": "self-verification versus sampling compute matched comparison", "hits": 435951, "screened": 20}
+{"ts": "2026-12-03T15:13:31Z", "rp": "RP-143", "reason": "C06-R1", "source": "openalex", "query": "natural language feedback code generation repair effectiveness", "hits": 43734, "screened": 20}
+{"ts": "2026-12-03T15:13:32Z", "rp": "RP-143", "reason": "C06-R1", "source": "crossref", "query": "natural language feedback code generation repair effectiveness", "hits": 8412737, "screened": 15}
+{"ts": "2026-12-03T15:13:33Z", "rp": "RP-143", "reason": "C06-R1", "source": "openalex", "query": "LLM feedback music generation revision", "hits": 2720, "screened": 20}
+{"ts": "2026-12-03T15:13:35Z", "rp": "RP-143", "reason": "C06-R1", "source": "openalex", "query": "self-critique null result planning large language models", "hits": 26527, "screened": 20}
+{"ts": "2026-12-03T15:13:37Z", "rp": "RP-143", "reason": "C06-R2", "source": "openalex", "query": "knowledge editing ripple effects side effects language models", "hits": 15078, "screened": 20}
+{"ts": "2026-12-03T15:13:38Z", "rp": "RP-143", "reason": "C06-R2", "source": "crossref", "query": "knowledge editing ripple effects side effects language models", "hits": 6478488, "screened": 15}
+{"ts": "2026-12-03T15:13:40Z", "rp": "RP-143", "reason": "C06-R2", "source": "openalex", "query": "automated program repair patch overfitting regression", "hits": 2091, "screened": 20}
+{"ts": "2026-12-03T15:13:41Z", "rp": "RP-143", "reason": "C06-R2", "source": "openalex", "query": "large language model fault localization accuracy", "hits": 44985, "screened": 20}
+{"ts": "2026-12-03T15:13:43Z", "rp": "RP-143", "reason": "C06-R2", "source": "openalex", "query": "LLM code editing introduces new bugs regression", "hits": 3485, "screened": 20}
+{"ts": "2026-12-03T15:13:44Z", "rp": "RP-143", "reason": "C06-R2", "source": "openalex", "query": "localized edit versus full regeneration large language model", "hits": 22720, "screened": 20}
+{"ts": "2026-12-03T15:13:46Z", "rp": "RP-143", "reason": "C06-R2", "source": "openalex", "query": "self-correction changes correct answers to incorrect", "hits": 146522, "screened": 20}
+{"ts": "2026-12-03T15:13:47Z", "rp": "RP-143", "reason": "C06-R2", "source": "openalex", "query": "constraint interaction symbolic music generation inpainting", "hits": 233, "screened": 20}
+{"ts": "2026-12-03T15:13:48Z", "rp": "RP-143", "reason": "C06-R2", "source": "crossref", "query": "constraint interaction symbolic music generation inpainting", "hits": 2125753, "screened": 15}
+{"ts": "2026-12-03T15:13:50Z", "rp": "RP-143", "reason": "C06-R2", "source": "openalex", "query": "targeted revision preserve content text editing evaluation", "hits": 65974, "screened": 20}
+{"ts": "2026-12-03T15:13:51Z", "rp": "RP-143", "reason": "C06-R2", "source": "openalex", "query": "iterative refinement degrades previously correct output", "hits": 78322, "screened": 20}
+{"ts": "2026-12-03T15:13:53Z", "rp": "RP-143", "reason": "C06-R3", "source": "openalex", "query": "number of refinement iterations diminishing returns large language model", "hits": 17190, "screened": 20}
+{"ts": "2026-12-03T15:13:54Z", "rp": "RP-143", "reason": "C06-R3", "source": "crossref", "query": "number of refinement iterations diminishing returns large language model", "hits": 5790132, "screened": 15}
+{"ts": "2026-12-03T15:13:55Z", "rp": "RP-143", "reason": "C06-R3", "source": "openalex", "query": "scaling test-time compute sampling versus revision", "hits": 422285, "screened": 20}
+{"ts": "2026-12-03T15:13:57Z", "rp": "RP-143", "reason": "C06-R3", "source": "openalex", "query": "iterative self-refinement oscillation over-correction", "hits": 14013, "screened": 20}
+{"ts": "2026-12-03T15:13:58Z", "rp": "RP-143", "reason": "C06-R3", "source": "openalex", "query": "LLM know when to stop self-evaluation calibration", "hits": 6840, "screened": 20}
+{"ts": "2026-12-03T15:14:00Z", "rp": "RP-143", "reason": "C06-R3", "source": "openalex", "query": "repeated sampling coverage scaling inference", "hits": 197872, "screened": 20}
+{"ts": "2026-12-03T15:14:01Z", "rp": "RP-143", "reason": "C06-R3", "source": "openalex", "query": "self-debugging iterations performance curve", "hits": 20617, "screened": 20}
+{"ts": "2026-12-03T15:14:03Z", "rp": "RP-143", "reason": "C06-R3", "source": "openalex", "query": "stopping criterion iterative generation language model", "hits": 34428, "screened": 20}
+{"ts": "2026-12-03T15:14:04Z", "rp": "RP-143", "reason": "C06-R3", "source": "crossref", "query": "stopping criterion iterative generation language model", "hits": 5412960, "screened": 15}
+{"ts": "2026-12-03T15:14:07Z", "rp": "RP-143", "reason": "C06-R3", "source": "openalex", "query": "self-repair cost effectiveness code generation", "hits": 103300, "screened": 20}
+{"ts": "2026-12-03T15:14:10Z", "rp": "RP-143", "reason": "C06-R3", "source": "openalex", "query": "adaptive computation early stopping reasoning LLM", "hits": 16602, "screened": 20}
+{"ts": "2026-12-03T15:14:13Z", "rp": "RP-143", "reason": "C06-R4", "source": "openalex", "query": "test suite overfitting automated program repair weak tests", "hits": 1464, "screened": 20}
+{"ts": "2026-12-03T15:14:15Z", "rp": "RP-143", "reason": "C06-R4", "source": "crossref", "query": "test suite overfitting automated program repair weak tests", "hits": 4190281, "screened": 15}
+{"ts": "2026-12-03T15:14:16Z", "rp": "RP-143", "reason": "C06-R4", "source": "openalex", "query": "reward hacking LLM agents test manipulation", "hits": 2793, "screened": 20}
+{"ts": "2026-12-03T15:14:19Z", "rp": "RP-143", "reason": "C06-R4", "source": "openalex", "query": "LLM-as-a-judge reliability errors bias", "hits": 30891, "screened": 20}
+{"ts": "2026-12-03T15:14:20Z", "rp": "RP-143", "reason": "C06-R4", "source": "crossref", "query": "LLM-as-a-judge reliability errors bias", "hits": 679448, "screened": 15}
+{"ts": "2026-12-03T15:14:24Z", "rp": "RP-143", "reason": "C06-R4", "source": "openalex", "query": "external verifier large language model planning soundness", "hits": 205797, "screened": 20}
+{"ts": "2026-12-03T15:14:27Z", "rp": "RP-143", "reason": "C06-R4", "source": "openalex", "query": "stronger model feedback weak-to-strong critique", "hits": 150829, "screened": 20}
+{"ts": "2026-12-03T15:14:29Z", "rp": "RP-143", "reason": "C06-R4", "source": "openalex", "query": "specification gaming language models", "hits": 177000, "screened": 20}
+{"ts": "2026-12-03T15:14:32Z", "rp": "RP-143", "reason": "C06-R4", "source": "openalex", "query": "objective evaluation metrics symbolic music generation validity", "hits": 9473, "screened": 20}
+{"ts": "2026-12-03T15:14:33Z", "rp": "RP-143", "reason": "C06-R4", "source": "crossref", "query": "objective evaluation metrics symbolic music generation validity", "hits": 3760915, "screened": 15}
+{"ts": "2026-12-03T15:14:35Z", "rp": "RP-143", "reason": "C06-R4", "source": "openalex", "query": "regression testing LLM-generated code detection", "hits": 35813, "screened": 20}
+{"ts": "2026-12-03T15:14:37Z", "rp": "RP-143", "reason": "C06-R4", "source": "openalex", "query": "tool-interactive critiquing verification large language models", "hits": 116352, "screened": 20}
+{"ts": "2026-12-03T15:14:40Z", "rp": "RP-143", "reason": "C06-claim", "source": "openalex", "query": "controllable symbolic music generation constraint accuracy quality trade-off", "hits": 8480, "screened": 20}
+{"ts": "2026-12-03T15:14:42Z", "rp": "RP-143", "reason": "C06-claim", "source": "crossref", "query": "controllable symbolic music generation constraint accuracy quality trade-off", "hits": 3882447, "screened": 15}
+{"ts": "2026-12-03T15:14:44Z", "rp": "RP-143", "reason": "C06-claim", "source": "openalex", "query": "music generation attribute control musical quality evaluation", "hits": 44768, "screened": 20}
+{"ts": "2026-12-03T15:14:47Z", "rp": "RP-143", "reason": "C06-claim", "source": "openalex", "query": "constrained decoding output quality degradation language models", "hits": 51424, "screened": 20}
+{"ts": "2026-12-03T15:14:49Z", "rp": "RP-143", "reason": "C06-claim", "source": "openalex", "query": "alignment tax capability trade-off fine-tuning constraints", "hits": 4390, "screened": 20}
+{"ts": "2026-12-03T15:14:51Z", "rp": "RP-143", "reason": "C06-claim", "source": "openalex", "query": "iterative refinement music composition large language model evaluation", "hits": 10628, "screened": 20}
+{"ts": "2026-12-03T15:14:53Z", "rp": "RP-143", "reason": "C06-claim", "source": "openalex", "query": "rule-based music evaluation versus listener judgement", "hits": 13603, "screened": 20}
+{"ts": "2026-12-03T15:14:55Z", "rp": "RP-143", "reason": "C06-claim", "source": "openalex", "query": "steerable music generation fidelity controllability", "hits": 6822, "screened": 20}
+{"ts": "2026-12-03T15:14:57Z", "rp": "RP-143", "reason": "C06-claim", "source": "openalex", "query": "format constraints degrade LLM performance", "hits": 50876, "screened": 20}
+{"ts": "2026-12-03T15:49:42Z", "rp": "RP-143", "reason": "C06-R3", "source": "openalex-title", "query": "doi:10.48550/arXiv.2306.09896 (Olausson et al., self-repair; known compute-matched revision study missing from top 20)", "hits": 1, "screened": 1}
+{"ts": "2026-12-03T15:49:42Z", "rp": "RP-143", "reason": "C06-R4", "source": "openalex-title", "query": "doi:10.48550/arXiv.2407.04549 (Pan et al., reward hacking in self-refinement; found under R2 query)", "hits": 1, "screened": 1}
+{"ts": "2026-12-03T15:49:42Z", "rp": "RP-143", "reason": "C06-R4", "source": "openalex-title", "query": "doi:10.48550/arXiv.2305.01210 (Liu et al., EvalPlus; found under R1 query)", "hits": 1, "screened": 1}
+{"ts": "2026-12-03T15:49:42Z", "rp": "RP-143", "reason": "C06-claim", "source": "openalex-title", "query": "doi:10.48550/arXiv.2407.04549 (Pan et al.; human-judged quality alongside evaluator score)", "hits": 1, "screened": 1}
