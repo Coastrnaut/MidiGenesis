@@ -1,31 +1,86 @@
-// MG-259 interval descriptors. Monophonic policy (documented, identical to the baseline melody metrics):
-// the melody line is the Lead track, else the non-empty pitched track with the highest mean pitch; it is
-// monophonized by keeping the highest note per onset. Intervals iv[k] = pitch[k+1] - pitch[k] in semitones.
+// MG-259 interval descriptors. Monophonic policy (documented, identical to the baseline melody metrics; MG-617):
+// the melody line merges all Lead-role tracks, else all non-bass theme tracks, else the non-empty pitched track with
+// the highest mean pitch; it is monophonized by keeping the highest note per onset. Intervals iv[k] = pitch[k+1] - pitch[k] in semitones.
 // Each metric is distinct from the baseline melody metrics (see docs/metrics/round2-families.md).
 #include <algorithm>
 #include <cmath>
 #include <map>
 
 #include "metric_families.h"
+#include "midigenesis/analysis/analysis.h"
 
 namespace mg::analysis {
 
-namespace detail {
-
-std::vector<Note> melodyLineOf(const Composition& c) {
+// ---------------- MG-617 whole-song melody line ----------------
+namespace {
+std::vector<const Track*> melodyTracks(const Composition& c, MelodySourceKind& kind) {
+    std::vector<const Track*> out;
+    for (const auto& t : c.tracks)
+        if (detail::isPitched(t) && !t.notes.empty() && t.role == TrackRole::Lead) out.push_back(&t);
+    if (!out.empty()) { kind = MelodySourceKind::Lead; return out; }
+    for (const auto& t : c.tracks)
+        if (detail::isPitched(t) && !t.notes.empty() && t.role != TrackRole::Bass &&
+            std::any_of(t.notes.begin(), t.notes.end(), [](const Note& n) { return !n.motifId.empty(); }))
+            out.push_back(&t);
+    if (!out.empty()) { kind = MelodySourceKind::Theme; return out; }
     const Track* best = nullptr;
     double bestMean = -1;
     for (const auto& t : c.tracks) {
-        if (!isPitched(t) || t.notes.empty()) continue;
-        if (t.role == TrackRole::Lead) { best = &t; break; }
+        if (!detail::isPitched(t) || t.notes.empty()) continue;
         double m = 0;
         for (auto& n : t.notes) m += n.pitch;
         m /= double(t.notes.size());
         if (m > bestMean) { bestMean = m; best = &t; }
     }
-    if (!best) return {};
-    return skylineLine(*best);
+    if (best) { kind = MelodySourceKind::Fallback; out.push_back(best); }
+    else kind = MelodySourceKind::None;
+    return out;
 }
+std::string joinNames(const std::vector<std::string>& v) {
+    std::string s;
+    for (const auto& x : v) s += (s.empty() ? "" : ", ") + x;
+    return s;
+}
+}  // namespace
+
+std::string melodySourceKindName(MelodySourceKind k) {
+    switch (k) {
+        case MelodySourceKind::Lead: return "lead";
+        case MelodySourceKind::Theme: return "theme";
+        case MelodySourceKind::Fallback: return "fallback";
+        default: return "none";
+    }
+}
+
+MelodySource melodySource(const Composition& c) {
+    MelodySource s;
+    for (const Track* t : melodyTracks(c, s.kind)) s.tracks.push_back(t->name);
+    switch (s.kind) {
+        case MelodySourceKind::Lead: s.note = "lead tracks " + joinNames(s.tracks); break;
+        case MelodySourceKind::Theme: s.note = "no Lead-role track; theme tracks " + joinNames(s.tracks); break;
+        case MelodySourceKind::Fallback: s.note = "no Lead-role track and no theme track; highest track " + joinNames(s.tracks); break;
+        default: s.note = "no Lead-role track and no pitched track"; break;
+    }
+    return s;
+}
+
+std::vector<Note> melodyNotes(const Composition& c) {
+    MelodySourceKind kind = MelodySourceKind::None;
+    std::map<Tick, Note> top;
+    for (const Track* t : melodyTracks(c, kind))
+        for (const auto& n : t->notes) {
+            auto it = top.find(n.start);
+            if (it == top.end() || n.pitch > it->second.pitch) top[n.start] = n;
+        }
+    std::vector<Note> out;
+    out.reserve(top.size());
+    for (auto& [k, n] : top) out.push_back(n);
+    return out;
+}
+
+namespace detail {
+
+std::vector<Note> melodyLineOf(const Composition& c) { return melodyNotes(c); }
 
 std::size_t longestNonOverlappingRepeat(const std::vector<int>& s) {
     // L[i][j] (i < j, 1-based) = length of the longest common suffix of s[..i] and s[..j] that does not overlap
@@ -50,7 +105,7 @@ std::size_t longestNonOverlappingRepeat(const std::vector<int>& s) {
 
 namespace {
 constexpr std::size_t kMaxIntervals = 4096;  // bound for the O(n^2) repeat search (documented)
-const std::string kLine = "melody line (Lead track, else highest-mean pitched track; top note per onset)";
+const std::string kLine = "whole-song melody line (MG-617: all Lead-role tracks merged, else all non-bass theme tracks, else the highest-mean pitched track; top note per onset)";
 
 MetricSpec intervalSpec(std::string id, MetricKind kind, std::string formula, std::string units, std::string direction, double lo, double hi,
                         std::string confidence, std::string unknownWhen, std::string overlap) {

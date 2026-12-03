@@ -191,6 +191,12 @@ int cmdAnalyze(const Args& a) {
     Json m = Json::object();
     for (auto& r : metrics) { Json e = Json::object(); e["value"] = r.value; e["unknown"] = r.unknown; e["confidence"] = r.confidence; e["explanation"] = r.explanation; m[r.id] = e; }
     out["metrics"] = m;
+    {  // MG-617: which tracks formed the melody line; says "no Lead-role track" when there is none
+        const auto src = analysis::melodySource(c.value());
+        JsonArray names;
+        for (const auto& t : src.tracks) names.emplace_back(t);
+        out["melodySource"] = Json(JsonObject{{"kind", Json(analysis::melodySourceKindName(src.kind))}, {"tracks", Json(std::move(names))}, {"note", Json(src.note)}});
+    }
     std::string genre = a.get("weights");
     if (genre.empty()) { auto p = c.value().metadata.find("preset"); genre = p == c.value().metadata.end() ? "progressive_trance" : p->second; }
     auto w = analysis::weightProfileFor(genre);
