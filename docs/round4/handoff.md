@@ -42,7 +42,7 @@ generated reports ([final reconciliation](../release/final-reconciliation.md),
 - Defect fixes found by the end-of-round checks (2026-12-03): the AI song flow shares its provider calls fairly between
   roles with a 32-call budget (the first roles no longer spend it all); retired main-window dock tab strips no longer
   float over the Studio pages (seen in the first native capture, gone in the second); the Hyper-V clean-VM dry run no
-  longer needs a PowerShell module that cannot load on the CI runner.
+  longer needs a PowerShell module that cannot load on the CI runner; a tempo or metre written only in the brief's prose ("at 84 BPM in 6/8") now reaches the plan and the offline composer instead of the 120 BPM 4/4 default (EP-25, found by the research pilot).
 - Build and test speed (owner, 2026-12-03): 732 test programs consolidated into three runners (`mg_core_tests`,
   `mg_qt_tests`, `mg_studio_tests`; run one program as `<runner> <program> [args]`), CMake regeneration suppressed in
   the presets (re-run `cmake --preset` after changing CMake files), warm agent build slots (`scripts/agent_slot.ps1`),
@@ -100,7 +100,7 @@ Every Round 4 ledger record that is not pass at writing time.
 
 | ID | Name | State | Next step |
 |---|---|---|---|
-| MG-610 | Round 4 integration and reconciliation | pending | recorded from the gate run on this revision; then the reports are regenerated |
+| MG-610 | Round 4 integration and reconciliation | pass (2026-12-03) | recorded from gate 20261203T033829Z; final reconciliation complete; kept here as the last Round 4 record closed |
 
 The owner holds MG-010 (withdrawn) and MG-135 (release candidate, OD-4) stay blocked; see the Round 3 handoff.
 Two hosted-CI-only test failures are open: `test_local_detect` and `test_real_validation_connect` pass locally and
@@ -158,7 +158,6 @@ no musical-quality claim. The spend ledger `.autonomy/evidence/real-runs-2026120
 | Tool loop resume | An interrupted tool loop is resumable by the person (Resume interrupted run); single requests outside a tool loop are sent again on resume. | `docs/round2-owner-review.md` |
 | Accessibility | Narrator, high-contrast and Axe.Windows checks of the Round 4 surfaces are owner-pending; contrast on the custom-drawn Edit and Arrange pages and stylesheet-only colours is not measured. | `docs/round4/accessibility-gate.md` |
 | Screenshots | Native screenshots were re-captured (MG-609); their visual review is owner-only. | `.autonomy/evidence/MG-609/native-20261203T030258Z/README.md` |
-| AI brief tempo | A prose brief's tempo ("at 92 BPM") is overridden: the plan text always states 120 BPM when the form leaves tempo unset (found by the research pilot; EP-25). | `docs/lab/p1/RESULTS.md` |
 | Hosted CI | `test_local_detect` and `test_real_validation_connect` fail only on the hosted runner (Qt 6.8.3); cause not yet named. | `.github/workflows/windows-ci.yml` |
 | Performance and CI | Round 3 performance misses and the hosted CI verdict keep the engineering verdict no-go. | `docs/release/release-readiness.md` |
 | Owner validation | Clean VM, devices, GPU console, speakers, Narrator and listening are owner-only and not performed; automation is not user research. | `docs/guides/owner-validation.md` |
@@ -169,7 +168,7 @@ In priority order; each item names its source. Nothing here starts before the ow
 
 1. Fix the two hosted-CI-only test failures (`test_local_detect`, `test_real_validation_connect`) once the new CI step names the failing check (`.github/workflows/windows-ci.yml`).
 2. Owner checks in "Owner actions" (MG-609 review, NR-R4, HC-R4, AX-R4, MG-521, MG-523, MG-429, MG-123, MG-351), then the release decision (MG-135, OD-4).
-3. Research engineering plan `docs/lab/engineering-plan.md` (proposals EP-1..EP-26, no MG IDs yet). P0 items: EP-1 run the melody, bass, rhythm, orchestrator and form roles in the AI song flow; EP-2 harmony-aware themes; EP-3 the theme-recurrence metric reads 0 for MGL songs; EP-5 anti-gaming guards for search and ranking; EP-6 degenerate corpus leads; EP-7 MCP compile, refine and export gaps. Also EP-20 melody metrics over every lead, EP-21 gate ranges from REGISTER/PROGRAM, EP-22 chord-aware lead engines, EP-23 product prompts vs the prompt kit, EP-24 plan lint, EP-25 brief tempo from prose, EP-26 keep refused plan text.
+3. Research engineering plan `docs/lab/engineering-plan.md` (proposals EP-1..EP-26, no MG IDs yet). P0 items: EP-1 run the melody, bass, rhythm, orchestrator and form roles in the AI song flow; EP-2 harmony-aware themes; EP-3 the theme-recurrence metric reads 0 for MGL songs; EP-5 anti-gaming guards for search and ranking; EP-6 degenerate corpus leads; EP-7 MCP compile, refine and export gaps. Also EP-20 melody metrics over every lead, EP-21 gate ranges from REGISTER/PROGRAM, EP-22 chord-aware lead engines, EP-23 product prompts vs the prompt kit, EP-24 plan lint, EP-26 keep refused plan text (EP-25, the brief tempo and metre from the prose, was fixed in Round 4 on 2026-12-03 at the owner's request).
 4. Song and album production strategy `docs/lab/production-strategy.md` (Claude for the high-leverage stages, Qwen for volume, the owner listens blind); needs its own owner spend cap.
 5. Build proposals not yet taken: a compiler cache (sccache) and further project-count reduction (each test program is still its own OBJECT library); compare the Release ctest time of the consolidated runners with the earlier 500 s baseline (`tests/CMakeLists.txt`).
 6. Carry over the Round 3 backlog items still open in `docs/round3/handoff.md` (performance, packaging, CI Qt version).
