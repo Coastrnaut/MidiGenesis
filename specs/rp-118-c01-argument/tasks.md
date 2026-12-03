@@ -99,3 +99,8 @@ Round-3 write scope adds the claim-level fields of lit/C01.json (revised_claim, 
 
 - [X] T047 Revise revised_claim per review-round7 claim_wording (validity, bar-duration and bar-count bookkeeping; a plan-free LLM reads an explicitly requested key and time signature as well; drop bar-level chords), with wording_log and correction notes in counterargument_round5/wording_log for the 40.63% error per FR-006 (contradicts)
 - [X] T048 Fix the claim counterargument (Text2Score formatting gap during generation, not the plan step), CL-R6-05 (scope error, not row offset) and the node (claim aligned, no chords, <=275 words by the round-6 method counting bullet markers) per FR-001/FR-002/FR-004 (contradicts)
+
+## Phase 14: Convergence
+
+- [X] T049 Fix the claim counterargument: "Text2Score's lower tempo match, which its authors compare with Midi-LLM, ..." and ComposerX "key and time signature" (also "on explicit key, time signature and tempo"); add CL-R8 items and a round-8 wording_log entry per review-round8-C01 and FR-004 (contradicts)
+- [X] T050 Remove the stale argument-map line-32 open item from the node and the gaps text; keep the node at <=275 words with Claim equal to revised_claim per FR-002/FR-008 (partial)
