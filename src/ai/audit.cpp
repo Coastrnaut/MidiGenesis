@@ -51,9 +51,10 @@ std::string requestSchemaHash(const StructuredRequest& r) {
 std::string requestHash(const StructuredRequest& r) {
     JsonArray turns;
     for (const auto& t : r.turns) turns.push_back(Json(JsonObject{{"role", Json(t.role)}, {"text", Json(t.text)}}));
-    return sha256Hex(Json(JsonObject{{"max_tokens", Json(r.maxTokens)}, {"model", Json(r.model)}, {"schema_hash", Json(requestSchemaHash(r))},
-                                     {"system", Json(r.system)}, {"turns", Json(turns)}})
-                         .dump());
+    JsonObject o{{"max_tokens", Json(r.maxTokens)}, {"model", Json(r.model)}, {"schema_hash", Json(requestSchemaHash(r))},
+                 {"system", Json(r.system)}, {"turns", Json(turns)}};
+    if (!r.reasoning.empty()) o["reasoning"] = Json(r.reasoning);  // MG-625: only when set, so earlier hashes stay
+    return sha256Hex(Json(std::move(o)).dump());
 }
 
 std::string responseHash(const StructuredResponse& r) {
