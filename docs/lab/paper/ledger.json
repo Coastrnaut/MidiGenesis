@@ -615,7 +615,7 @@
     "direct": 3
    },
    "acceptance": "Raise C03-R1 from 3 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 3 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "in_progress",
+   "status": "implemented_awaiting_rereview",
    "evidence": [],
    "blockers": [],
    "progress": {
@@ -628,7 +628,8 @@
     "evidence": [
      "claim-evidence-matrix.csv",
      "lit/C03.json"
-    ]
+    ],
+    "speckit": "all eight Spec Kit skills run (specify..converge); scout candidates verified and merged (revision 3); argument-nodes/C03.md drafted; independent re-review pending"
    },
    "spec": "specs/rp-046-c03-r1-evidence"
   },
@@ -642,7 +643,7 @@
     "direct": 1
    },
    "acceptance": "Raise C03-R2 from 3 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 1 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "in_progress",
+   "status": "implemented_awaiting_rereview",
    "evidence": [],
    "blockers": [],
    "progress": {
@@ -655,7 +656,8 @@
     "evidence": [
      "claim-evidence-matrix.csv",
      "lit/C03.json"
-    ]
+    ],
+    "speckit": "all eight Spec Kit skills run (specify..converge); scout candidates verified and merged (revision 3); argument-nodes/C03.md drafted; independent re-review pending"
    },
    "spec": "specs/rp-047-c03-r2-evidence"
   },
@@ -669,7 +671,7 @@
     "direct": 1
    },
    "acceptance": "Raise C03-R3 from 2 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 1 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "in_progress",
+   "status": "implemented_awaiting_rereview",
    "evidence": [],
    "blockers": [],
    "progress": {
@@ -682,7 +684,8 @@
     "evidence": [
      "claim-evidence-matrix.csv",
      "lit/C03.json"
-    ]
+    ],
+    "speckit": "all eight Spec Kit skills run (specify..converge); scout candidates verified and merged (revision 3); argument-nodes/C03.md drafted; independent re-review pending"
    },
    "spec": "specs/rp-048-c03-r3-evidence"
   },
@@ -696,7 +699,7 @@
     "direct": 0
    },
    "acceptance": "Raise C03-R4 from 3 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 0 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "in_progress",
+   "status": "implemented_awaiting_rereview",
    "evidence": [],
    "blockers": [],
    "progress": {
@@ -709,7 +712,8 @@
     "evidence": [
      "claim-evidence-matrix.csv",
      "lit/C03.json"
-    ]
+    ],
+    "speckit": "all eight Spec Kit skills run (specify..converge); scout candidates verified and merged (revision 3); argument-nodes/C03.md drafted; independent re-review pending"
    },
    "spec": "specs/rp-049-c03-r4-evidence"
   },
@@ -2577,10 +2581,13 @@
    "kind": "argument",
    "priority": "P1",
    "acceptance": "After the C03 evidence tasks: write the claim's argument in argument-map.md - claim as finally worded, warrant (why the four reasons together entail it), scope qualifiers, the strongest counterargument from counterarguments.md with rebuttal or concession, the experiment results (X1-X7) that bear on it, and its links to other claims (which claims it supports or depends on) in the combined thesis. Independent adversarial check of the node; manuscript sentences updated to match.",
-   "status": "pending",
+   "status": "implemented_awaiting_rereview",
    "evidence": [],
    "blockers": [],
-   "spec": "specs/rp-120-c03-argument"
+   "spec": "specs/rp-120-c03-argument",
+   "progress": {
+    "speckit": "all eight Spec Kit skills run (specify..converge); scout candidates verified and merged (revision 3); argument-nodes/C03.md drafted; independent re-review pending"
+   }
   },
   {
    "id": "RP-121",
@@ -2780,6 +2787,10 @@
   {
    "date": "2026-12-03",
    "event": "Owner decision: split into 100 Spec Kit features, one per ledger feature RP-038..RP-137 (specs/rp-NNN-cXX-...); each runs all eight Spec Kit skills (specify..converge). rp-001/rp-002 remain as umbrella packages. Wave 1 (C01-C06) started: Phase A specify..analyze; Phase B implement+converge after the review-fix pass releases lit/C##.json."
+  },
+  {
+   "date": "2026-12-03",
+   "event": "RP-046,RP-047,RP-048,RP-049,RP-120: implemented_awaiting_rereview - all eight Spec Kit skills run (specify..converge); scout candidates verified and merged (revision 3); argument-nodes/C03.md drafted; independent re-review pending"
   }
  ]
 }
