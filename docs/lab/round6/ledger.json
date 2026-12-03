@@ -2,8 +2,8 @@
  "schema": "midigenesis.paper.ledger.v1",
  "scope": "computational-only; no participant research; Round 6 planning (research side, proposals only, no product changes)",
  "baseline": "089194fa",
- "current": "RP-158",
- "next_action": "RP-158 inventory (phase 1). Phase 2 (RP-159..RP-162) starts when about 75% of MG-612..MG-643 have passed on main (4 of 32 on 2026-12-03).",
+ "current": "RP-158 awaiting research-lead review; RP-159..RP-162 on hold",
+ "next_action": "Research lead reviews inventory.md. Phase 2 (RP-159..RP-162) starts when the research lead reports about 75% of MG-612..MG-643 passed (4 of 32 on 2026-12-03).",
  "features": [
   {
    "id": "RP-158",
@@ -11,12 +11,16 @@
    "kind": "plan",
    "priority": "P1",
    "acceptance": "For every claim C01..C20 and reason R1..R4: what the paper says the system does or should measure, what the code does (file:line, read-only), the gap, the unmeasured quantity or untested comparison named by reviews and red teams, gap type (software-missing / experiment-missing / both / none) and whether a Round 5 MG feature closes it. Output docs/lab/round6/inventory.md.",
-   "status": "in_progress",
-   "evidence": [],
+   "status": "implemented_awaiting_review",
+   "evidence": [
+    "docs/lab/round6/inventory.md",
+    "specs/rp-158-round6-inventory/contracts/check_inventory.py",
+    "specs/rp-158-round6-inventory/status.md"
+   ],
    "blockers": [],
    "spec": "specs/rp-158-round6-inventory",
    "progress": {
-    "speckit": "not started"
+    "speckit": "specify, clarify, plan, checklist (39/39), tasks, analyze (3 fixed), implement, converge (1 partial fixed) done"
    }
   },
   {
@@ -93,6 +97,10 @@
   {
    "date": "2026-12-03",
    "event": "owner requirement via research lead: eight Spec Kit prompts per R6 feature (RP-160, RP-161 acceptance updated)"
+  },
+  {
+   "date": "2026-12-03",
+   "event": "RP-158 inventory implemented: 20 claims, 80 rows, roll-up 7/24/48/1/0, 40/40 citations ok, SC-005 72/72"
   }
  ]
 }
