@@ -246,7 +246,8 @@ void TestLocalDetect::everyRequestIsLoopback() {
     QCOMPARE(r.state, DetectState::Found);
     QCOMPARE(int(r.probed.size()), r.requests);
     for (const auto& u : r.probed) QVERIFY2(u.startsWith("http://127.0.0.1:"), qPrintable(u));
-    for (const auto& raw : a.requests + b.requests) QVERIFY(raw.contains("Host: 127.0.0.1:"));
+    for (const auto& raw : a.requests + b.requests)
+        QVERIFY2(mgtest::hostHeader(raw).startsWith("127.0.0.1:"), raw.left(300).constData());
 }
 
 void TestLocalDetect::noServerIsTyped() {

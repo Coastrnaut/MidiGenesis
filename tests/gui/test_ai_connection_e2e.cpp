@@ -567,7 +567,7 @@ void TestAiConnectionE2e::localJourney() {
     QCOMPARE(lm.requests.size(), 2);
     const QByteArray chat = lm.requests.value(1);
     QVERIFY2(requestLine(chat).startsWith("POST /v1/chat/completions "), chat.left(200).constData());
-    QVERIFY(chat.contains("Host: 127.0.0.1:" + QByteArray::number(port(lm))));
+    QVERIFY2(mgtest::hostHeader(chat) == "127.0.0.1:" + QByteArray::number(port(lm)), chat.left(300).constData());
     QVERIFY(chat.contains("test/mock-local-27b"));
     QVERIFY(!chat.contains("Authorization"));  // no token configured, nothing else sent
     QVERIFY2(chat.contains("\"max_tokens\":16512"), chat.right(300).constData());  // the plan request uses the derived limit

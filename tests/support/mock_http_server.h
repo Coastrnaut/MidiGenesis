@@ -117,4 +117,16 @@ public:
     }
 };
 
+// The value of a raw request's Host header. Header names are case-insensitive (RFC 9110) and their spelling differs
+// between Qt versions (checks for "Host: 127.0.0.1:" passed with Qt 6.11 and failed on the hosted CI's Qt 6.8.3), so
+// tests read the header by name instead of searching for the literal text "Host: ".
+inline QByteArray hostHeader(const QByteArray& raw) {
+    for (const QByteArray& line : raw.split('\n')) {
+        const int colon = line.indexOf(':');
+        if (colon > 0 && line.left(colon).trimmed().toLower() == "host") return line.mid(colon + 1).trimmed();
+        if (line.trimmed().isEmpty()) break;  // end of the header block
+    }
+    return {};
+}
+
 }  // namespace mgtest

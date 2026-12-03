@@ -5,6 +5,7 @@
 // The keyboard reference is opened first because its controls exist only on demand. This is automated evidence about
 // the software's accessibility tree, not a Narrator observation; the owner walkthrough stays pending.
 #include "mg_test_main.h"
+#include <QDockWidget>
 #include <QAccessible>
 #include <QAction>
 #include <QFile>
@@ -93,7 +94,13 @@ QStringList compare(MainWindow& w, const QString& shell, const QList<Row>& rows,
             bad << QStringLiteral("%1 (%2): no accessible interface").arg(r.object, shell);
             continue;
         }
-        const QString role = roleKey(iface->role());
+        QString role = roleKey(iface->role());
+#if QT_VERSION < QT_VERSION_CHECK(6, 11, 0)
+        // The hosted CI builds with Qt 6.8.3, whose dock widgets report the Window role; the shipped Qt 6.11 reports
+        // Pane, which is what the table records. Accept the older role only for a dock widget on an older Qt.
+        if (r.role == QStringLiteral("Pane") && role == QStringLiteral("Window") && qobject_cast<QDockWidget*>(wid))
+            role = r.role;
+#endif
         const QString name = iface->text(QAccessible::Name);
         ++*checked;
         if (role != r.role || name != r.name)
