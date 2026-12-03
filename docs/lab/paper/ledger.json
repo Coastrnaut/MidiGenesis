@@ -2590,10 +2590,12 @@
    "title": "Argument C01: A structured planning and deterministic compilation pipeline can improve constraint adhere",
    "kind": "argument",
    "priority": "P1",
-   "acceptance": "After the C01 evidence tasks: write the claim's argument in argument-map.md - claim as finally worded, warrant (why the four reasons together entail it), scope qualifiers, the strongest counterargument from counterarguments.md with rebuttal or concession, the experiment results (X1-X7) that bear on it, and its links to other claims (which claims it supports or depends on) in the combined thesis. Independent adversarial check of the node; manuscript sentences updated to match.",
+   "acceptance": "After the C01 evidence tasks: write the claim's argument in argument-map.md - claim as finally worded, warrant (why the four reasons together entail it), scope qualifiers, the strongest counterargument from counterarguments.md with rebuttal or concession, the experiment results (X1-X7) that bear on it, and its links to other claims (which claims it supports or depends on) in the combined thesis. Independent adversarial check of the node; manuscript sentences updated to match. Every finding of the red team RP-138 (lit/redteam-C01.json) is answered in the node and in lit/C01.json (rebuttal with evidence, narrowed wording, concession or dropped reason); the node may not close while a finding is unanswered.",
    "status": "implemented_awaiting_rereview",
    "evidence": [],
-   "blockers": [],
+   "blockers": [
+    "RP-138 red team"
+   ],
    "spec": "specs/rp-118-c01-argument",
    "progress": {
     "speckit": "C01 Phase B implement+converge committed 8ce325d7; independent re-review next"
@@ -2604,10 +2606,12 @@
    "title": "Argument C02: Hierarchical musical plans can improve explicit long-form structural control.",
    "kind": "argument",
    "priority": "P1",
-   "acceptance": "After the C02 evidence tasks: write the claim's argument in argument-map.md - claim as finally worded, warrant (why the four reasons together entail it), scope qualifiers, the strongest counterargument from counterarguments.md with rebuttal or concession, the experiment results (X1-X7) that bear on it, and its links to other claims (which claims it supports or depends on) in the combined thesis. Independent adversarial check of the node; manuscript sentences updated to match.",
+   "acceptance": "After the C02 evidence tasks: write the claim's argument in argument-map.md - claim as finally worded, warrant (why the four reasons together entail it), scope qualifiers, the strongest counterargument from counterarguments.md with rebuttal or concession, the experiment results (X1-X7) that bear on it, and its links to other claims (which claims it supports or depends on) in the combined thesis. Independent adversarial check of the node; manuscript sentences updated to match. Every finding of the red team RP-139 (lit/redteam-C02.json) is answered in the node and in lit/C02.json (rebuttal with evidence, narrowed wording, concession or dropped reason); the node may not close while a finding is unanswered.",
    "status": "implemented_awaiting_rereview",
    "evidence": [],
-   "blockers": [],
+   "blockers": [
+    "RP-139 red team"
+   ],
    "spec": "specs/rp-119-c02-argument",
    "progress": {
     "speckit": "C02 Phase B committed 5849d180; open lead items: Compose&Embellish verdict, StruSpec directness, C01-C02 edge"
@@ -2618,10 +2622,12 @@
    "title": "Argument C03: Procedural generators complement general-purpose LLMs without requiring specialized model ",
    "kind": "argument",
    "priority": "P1",
-   "acceptance": "After the C03 evidence tasks: write the claim's argument in argument-map.md - claim as finally worded, warrant (why the four reasons together entail it), scope qualifiers, the strongest counterargument from counterarguments.md with rebuttal or concession, the experiment results (X1-X7) that bear on it, and its links to other claims (which claims it supports or depends on) in the combined thesis. Independent adversarial check of the node; manuscript sentences updated to match.",
+   "acceptance": "After the C03 evidence tasks: write the claim's argument in argument-map.md - claim as finally worded, warrant (why the four reasons together entail it), scope qualifiers, the strongest counterargument from counterarguments.md with rebuttal or concession, the experiment results (X1-X7) that bear on it, and its links to other claims (which claims it supports or depends on) in the combined thesis. Independent adversarial check of the node; manuscript sentences updated to match. Every finding of the red team RP-140 (lit/redteam-C03.json) is answered in the node and in lit/C03.json (rebuttal with evidence, narrowed wording, concession or dropped reason); the node may not close while a finding is unanswered.",
    "status": "implemented_awaiting_rereview",
    "evidence": [],
-   "blockers": [],
+   "blockers": [
+    "RP-140 red team"
+   ],
    "spec": "specs/rp-120-c03-argument",
    "progress": {
     "speckit": "all eight Spec Kit skills run (specify..converge); scout candidates verified and merged (revision 3); argument-nodes/C03.md drafted; independent re-review pending"
@@ -2632,10 +2638,12 @@
    "title": "Argument C04: Specialized agents may improve multitrack coordination under matched inference budgets.",
    "kind": "argument",
    "priority": "P1",
-   "acceptance": "After the C04 evidence tasks: write the claim's argument in argument-map.md - claim as finally worded, warrant (why the four reasons together entail it), scope qualifiers, the strongest counterargument from counterarguments.md with rebuttal or concession, the experiment results (X1-X7) that bear on it, and its links to other claims (which claims it supports or depends on) in the combined thesis. Independent adversarial check of the node; manuscript sentences updated to match.",
+   "acceptance": "After the C04 evidence tasks: write the claim's argument in argument-map.md - claim as finally worded, warrant (why the four reasons together entail it), scope qualifiers, the strongest counterargument from counterarguments.md with rebuttal or concession, the experiment results (X1-X7) that bear on it, and its links to other claims (which claims it supports or depends on) in the combined thesis. Independent adversarial check of the node; manuscript sentences updated to match. Every finding of the red team RP-141 (lit/redteam-C04.json) is answered in the node and in lit/C04.json (rebuttal with evidence, narrowed wording, concession or dropped reason); the node may not close while a finding is unanswered.",
    "status": "implemented_awaiting_rereview",
    "evidence": [],
-   "blockers": [],
+   "blockers": [
+    "RP-141 red team"
+   ],
    "spec": "specs/rp-121-c04-argument",
    "progress": {
     "speckit": "all eight Spec Kit skills run (specify..converge); 18 scout works verified and merged (AgentVerse, MapCoder, HMAS, STALE, RoCo, CriticGPT, EvalGen, AI Song Contest...; budget-matched multi-agent studies contrary); Cassandra/TeamWATCH moved to removed_links; argument-nodes/C04.md with trace; independent re-review pending"
@@ -2646,10 +2654,12 @@
    "title": "Argument C05: Executable musical tools can reduce unsupported revision diagnoses.",
    "kind": "argument",
    "priority": "P1",
-   "acceptance": "After the C05 evidence tasks: write the claim's argument in argument-map.md - claim as finally worded, warrant (why the four reasons together entail it), scope qualifiers, the strongest counterargument from counterarguments.md with rebuttal or concession, the experiment results (X1-X7) that bear on it, and its links to other claims (which claims it supports or depends on) in the combined thesis. Independent adversarial check of the node; manuscript sentences updated to match.",
+   "acceptance": "After the C05 evidence tasks: write the claim's argument in argument-map.md - claim as finally worded, warrant (why the four reasons together entail it), scope qualifiers, the strongest counterargument from counterarguments.md with rebuttal or concession, the experiment results (X1-X7) that bear on it, and its links to other claims (which claims it supports or depends on) in the combined thesis. Independent adversarial check of the node; manuscript sentences updated to match. Every finding of the red team RP-142 (lit/redteam-C05.json) is answered in the node and in lit/C05.json (rebuttal with evidence, narrowed wording, concession or dropped reason); the node may not close while a finding is unanswered.",
    "status": "implemented_awaiting_rereview",
    "evidence": [],
-   "blockers": [],
+   "blockers": [
+    "RP-142 red team"
+   ],
    "spec": "specs/rp-122-c05-argument",
    "progress": {
     "speckit": "all eight Spec Kit skills run (specify..converge); scout candidates verified and merged (CSyMR, Diff-XYZ, Ferdowsi, AI Chains, Cococo; ToolBeHonest, EvalGen, tau-bench, AGDebugger contrary); argument-nodes/C05.md drafted; independent re-review pending"
@@ -2660,10 +2670,12 @@
    "title": "Argument C06: Bounded critique and revision can improve specified constraints without necessarily improv",
    "kind": "argument",
    "priority": "P1",
-   "acceptance": "After the C06 evidence tasks: write the claim's argument in argument-map.md - claim as finally worded, warrant (why the four reasons together entail it), scope qualifiers, the strongest counterargument from counterarguments.md with rebuttal or concession, the experiment results (X1-X7) that bear on it, and its links to other claims (which claims it supports or depends on) in the combined thesis. Independent adversarial check of the node; manuscript sentences updated to match.",
+   "acceptance": "After the C06 evidence tasks: write the claim's argument in argument-map.md - claim as finally worded, warrant (why the four reasons together entail it), scope qualifiers, the strongest counterargument from counterarguments.md with rebuttal or concession, the experiment results (X1-X7) that bear on it, and its links to other claims (which claims it supports or depends on) in the combined thesis. Independent adversarial check of the node; manuscript sentences updated to match. Every finding of the red team RP-143 (lit/redteam-C06.json) is answered in the node and in lit/C06.json (rebuttal with evidence, narrowed wording, concession or dropped reason); the node may not close while a finding is unanswered.",
    "status": "implemented_awaiting_rereview",
    "evidence": [],
-   "blockers": [],
+   "blockers": [
+    "RP-143 red team"
+   ],
    "spec": "specs/rp-123-c06-argument",
    "progress": {
     "speckit": "all eight Spec Kit skills run (specify..converge); scout merges verified (Saunders, MusiChat, Louie, RARR, Snell, McAleese, Ferdowsi...; Valmeekam, MINT, Shankar contrary); direct music studies found by search (StruSpec/Ding 2026, Dai 2026) merged with found_by; argument-nodes/C06.md; independent re-review pending"
@@ -2674,10 +2686,12 @@
    "title": "Argument C07: Revision-aware edit contracts can preserve accepted composition state under conflicting pr",
    "kind": "argument",
    "priority": "P1",
-   "acceptance": "After the C07 evidence tasks: write the claim's argument in argument-map.md - claim as finally worded, warrant (why the four reasons together entail it), scope qualifiers, the strongest counterargument from counterarguments.md with rebuttal or concession, the experiment results (X1-X7) that bear on it, and its links to other claims (which claims it supports or depends on) in the combined thesis. Independent adversarial check of the node; manuscript sentences updated to match.",
+   "acceptance": "After the C07 evidence tasks: write the claim's argument in argument-map.md - claim as finally worded, warrant (why the four reasons together entail it), scope qualifiers, the strongest counterargument from counterarguments.md with rebuttal or concession, the experiment results (X1-X7) that bear on it, and its links to other claims (which claims it supports or depends on) in the combined thesis. Independent adversarial check of the node; manuscript sentences updated to match. Every finding of the red team RP-144 (lit/redteam-C07.json) is answered in the node and in lit/C07.json (rebuttal with evidence, narrowed wording, concession or dropped reason); the node may not close while a finding is unanswered.",
    "status": "implemented_awaiting_rereview",
    "evidence": [],
-   "blockers": [],
+   "blockers": [
+    "RP-144 red team"
+   ],
    "spec": "specs/rp-124-c07-argument",
    "progress": {
     "speckit": "all eight Spec Kit skills run (specify..converge); Bailis 2014 merged as R1 contrary; crash-time and persistent-lock searches logged (no music study found); gaps/closest_work corrected; argument-nodes/C07.md; independent re-review pending"
@@ -2688,10 +2702,12 @@
    "title": "Argument C08: Editable symbolic outputs can support deterministic roundtrip and cross-tool inspection.",
    "kind": "argument",
    "priority": "P1",
-   "acceptance": "After the C08 evidence tasks: write the claim's argument in argument-map.md - claim as finally worded, warrant (why the four reasons together entail it), scope qualifiers, the strongest counterargument from counterarguments.md with rebuttal or concession, the experiment results (X1-X7) that bear on it, and its links to other claims (which claims it supports or depends on) in the combined thesis. Independent adversarial check of the node; manuscript sentences updated to match.",
+   "acceptance": "After the C08 evidence tasks: write the claim's argument in argument-map.md - claim as finally worded, warrant (why the four reasons together entail it), scope qualifiers, the strongest counterargument from counterarguments.md with rebuttal or concession, the experiment results (X1-X7) that bear on it, and its links to other claims (which claims it supports or depends on) in the combined thesis. Independent adversarial check of the node; manuscript sentences updated to match. Every finding of the red team RP-145 (lit/redteam-C08.json) is answered in the node and in lit/C08.json (rebuttal with evidence, narrowed wording, concession or dropped reason); the node may not close while a finding is unanswered.",
    "status": "implemented_awaiting_rereview",
    "evidence": [],
-   "blockers": [],
+   "blockers": [
+    "RP-145 red team"
+   ],
    "spec": "specs/rp-125-c08-argument",
    "progress": {
     "speckit": "C08 Phase B committed 9bf8c347; open: revised_claim half 'each format omits' after R3 clause drop, C05 edge omitted"
@@ -2702,10 +2718,12 @@
    "title": "Argument C09: Versioned workspace persistence can improve computational recoverability and provenance.",
    "kind": "argument",
    "priority": "P1",
-   "acceptance": "After the C09 evidence tasks: write the claim's argument in argument-map.md - claim as finally worded, warrant (why the four reasons together entail it), scope qualifiers, the strongest counterargument from counterarguments.md with rebuttal or concession, the experiment results (X1-X7) that bear on it, and its links to other claims (which claims it supports or depends on) in the combined thesis. Independent adversarial check of the node; manuscript sentences updated to match.",
+   "acceptance": "After the C09 evidence tasks: write the claim's argument in argument-map.md - claim as finally worded, warrant (why the four reasons together entail it), scope qualifiers, the strongest counterargument from counterarguments.md with rebuttal or concession, the experiment results (X1-X7) that bear on it, and its links to other claims (which claims it supports or depends on) in the combined thesis. Independent adversarial check of the node; manuscript sentences updated to match. Every finding of the red team RP-146 (lit/redteam-C09.json) is answered in the node and in lit/C09.json (rebuttal with evidence, narrowed wording, concession or dropped reason); the node may not close while a finding is unanswered.",
    "status": "pending",
    "evidence": [],
-   "blockers": [],
+   "blockers": [
+    "RP-146 red team"
+   ],
    "spec": "specs/rp-126-c09-argument"
   },
   {
@@ -2713,10 +2731,12 @@
    "title": "Argument C10: Explicit offline and remote execution boundaries can reduce unnecessary network disclosure",
    "kind": "argument",
    "priority": "P1",
-   "acceptance": "After the C10 evidence tasks: write the claim's argument in argument-map.md - claim as finally worded, warrant (why the four reasons together entail it), scope qualifiers, the strongest counterargument from counterarguments.md with rebuttal or concession, the experiment results (X1-X7) that bear on it, and its links to other claims (which claims it supports or depends on) in the combined thesis. Independent adversarial check of the node; manuscript sentences updated to match.",
+   "acceptance": "After the C10 evidence tasks: write the claim's argument in argument-map.md - claim as finally worded, warrant (why the four reasons together entail it), scope qualifiers, the strongest counterargument from counterarguments.md with rebuttal or concession, the experiment results (X1-X7) that bear on it, and its links to other claims (which claims it supports or depends on) in the combined thesis. Independent adversarial check of the node; manuscript sentences updated to match. Every finding of the red team RP-147 (lit/redteam-C10.json) is answered in the node and in lit/C10.json (rebuttal with evidence, narrowed wording, concession or dropped reason); the node may not close while a finding is unanswered.",
    "status": "pending",
    "evidence": [],
-   "blockers": [],
+   "blockers": [
+    "RP-147 red team"
+   ],
    "spec": "specs/rp-127-c10-argument"
   },
   {
@@ -2724,10 +2744,12 @@
    "title": "Argument C11: A provider-neutral layer enables scoped local-versus-remote comparison.",
    "kind": "argument",
    "priority": "P1",
-   "acceptance": "After the C11 evidence tasks: write the claim's argument in argument-map.md - claim as finally worded, warrant (why the four reasons together entail it), scope qualifiers, the strongest counterargument from counterarguments.md with rebuttal or concession, the experiment results (X1-X7) that bear on it, and its links to other claims (which claims it supports or depends on) in the combined thesis. Independent adversarial check of the node; manuscript sentences updated to match.",
+   "acceptance": "After the C11 evidence tasks: write the claim's argument in argument-map.md - claim as finally worded, warrant (why the four reasons together entail it), scope qualifiers, the strongest counterargument from counterarguments.md with rebuttal or concession, the experiment results (X1-X7) that bear on it, and its links to other claims (which claims it supports or depends on) in the combined thesis. Independent adversarial check of the node; manuscript sentences updated to match. Every finding of the red team RP-148 (lit/redteam-C11.json) is answered in the node and in lit/C11.json (rebuttal with evidence, narrowed wording, concession or dropped reason); the node may not close while a finding is unanswered.",
    "status": "pending",
    "evidence": [],
-   "blockers": [],
+   "blockers": [
+    "RP-148 red team"
+   ],
    "spec": "specs/rp-128-c11-argument"
   },
   {
@@ -2735,10 +2757,12 @@
    "title": "Argument C12: Budget reservation and bounded calls can improve operational predictability.",
    "kind": "argument",
    "priority": "P1",
-   "acceptance": "After the C12 evidence tasks: write the claim's argument in argument-map.md - claim as finally worded, warrant (why the four reasons together entail it), scope qualifiers, the strongest counterargument from counterarguments.md with rebuttal or concession, the experiment results (X1-X7) that bear on it, and its links to other claims (which claims it supports or depends on) in the combined thesis. Independent adversarial check of the node; manuscript sentences updated to match.",
+   "acceptance": "After the C12 evidence tasks: write the claim's argument in argument-map.md - claim as finally worded, warrant (why the four reasons together entail it), scope qualifiers, the strongest counterargument from counterarguments.md with rebuttal or concession, the experiment results (X1-X7) that bear on it, and its links to other claims (which claims it supports or depends on) in the combined thesis. Independent adversarial check of the node; manuscript sentences updated to match. Every finding of the red team RP-149 (lit/redteam-C12.json) is answered in the node and in lit/C12.json (rebuttal with evidence, narrowed wording, concession or dropped reason); the node may not close while a finding is unanswered.",
    "status": "pending",
    "evidence": [],
-   "blockers": [],
+   "blockers": [
+    "RP-149 red team"
+   ],
    "spec": "specs/rp-129-c12-argument"
   },
   {
@@ -2746,10 +2770,12 @@
    "title": "Argument C13: Symbolic metrics are diagnostics rather than universal musical-quality measures.",
    "kind": "argument",
    "priority": "P1",
-   "acceptance": "After the C13 evidence tasks: write the claim's argument in argument-map.md - claim as finally worded, warrant (why the four reasons together entail it), scope qualifiers, the strongest counterargument from counterarguments.md with rebuttal or concession, the experiment results (X1-X7) that bear on it, and its links to other claims (which claims it supports or depends on) in the combined thesis. Independent adversarial check of the node; manuscript sentences updated to match.",
+   "acceptance": "After the C13 evidence tasks: write the claim's argument in argument-map.md - claim as finally worded, warrant (why the four reasons together entail it), scope qualifiers, the strongest counterargument from counterarguments.md with rebuttal or concession, the experiment results (X1-X7) that bear on it, and its links to other claims (which claims it supports or depends on) in the combined thesis. Independent adversarial check of the node; manuscript sentences updated to match. Every finding of the red team RP-150 (lit/redteam-C13.json) is answered in the node and in lit/C13.json (rebuttal with evidence, narrowed wording, concession or dropped reason); the node may not close while a finding is unanswered.",
    "status": "specified",
    "evidence": [],
-   "blockers": [],
+   "blockers": [
+    "RP-150 red team"
+   ],
    "spec": "specs/rp-130-c13-argument",
    "progress": {
     "speckit": "C13 Phase A committed b4ad3136; Phase B started"
@@ -2760,10 +2786,12 @@
    "title": "Argument C14: Pareto search can retain distinct tradeoffs better than an unqualified single score.",
    "kind": "argument",
    "priority": "P1",
-   "acceptance": "After the C14 evidence tasks: write the claim's argument in argument-map.md - claim as finally worded, warrant (why the four reasons together entail it), scope qualifiers, the strongest counterargument from counterarguments.md with rebuttal or concession, the experiment results (X1-X7) that bear on it, and its links to other claims (which claims it supports or depends on) in the combined thesis. Independent adversarial check of the node; manuscript sentences updated to match.",
+   "acceptance": "After the C14 evidence tasks: write the claim's argument in argument-map.md - claim as finally worded, warrant (why the four reasons together entail it), scope qualifiers, the strongest counterargument from counterarguments.md with rebuttal or concession, the experiment results (X1-X7) that bear on it, and its links to other claims (which claims it supports or depends on) in the combined thesis. Independent adversarial check of the node; manuscript sentences updated to match. Every finding of the red team RP-151 (lit/redteam-C14.json) is answered in the node and in lit/C14.json (rebuttal with evidence, narrowed wording, concession or dropped reason); the node may not close while a finding is unanswered.",
    "status": "pending",
    "evidence": [],
-   "blockers": [],
+   "blockers": [
+    "RP-151 red team"
+   ],
    "spec": "specs/rp-131-c14-argument"
   },
   {
@@ -2771,10 +2799,12 @@
    "title": "Argument C15: Explicit harmonic context and motifs can improve defined melody-structure measures.",
    "kind": "argument",
    "priority": "P1",
-   "acceptance": "After the C15 evidence tasks: write the claim's argument in argument-map.md - claim as finally worded, warrant (why the four reasons together entail it), scope qualifiers, the strongest counterargument from counterarguments.md with rebuttal or concession, the experiment results (X1-X7) that bear on it, and its links to other claims (which claims it supports or depends on) in the combined thesis. Independent adversarial check of the node; manuscript sentences updated to match.",
+   "acceptance": "After the C15 evidence tasks: write the claim's argument in argument-map.md - claim as finally worded, warrant (why the four reasons together entail it), scope qualifiers, the strongest counterargument from counterarguments.md with rebuttal or concession, the experiment results (X1-X7) that bear on it, and its links to other claims (which claims it supports or depends on) in the combined thesis. Independent adversarial check of the node; manuscript sentences updated to match. Every finding of the red team RP-152 (lit/redteam-C15.json) is answered in the node and in lit/C15.json (rebuttal with evidence, narrowed wording, concession or dropped reason); the node may not close while a finding is unanswered.",
    "status": "pending",
    "evidence": [],
-   "blockers": [],
+   "blockers": [
+    "RP-152 red team"
+   ],
    "spec": "specs/rp-132-c15-argument"
   },
   {
@@ -2782,10 +2812,12 @@
    "title": "Argument C16: Explicit rhythmic and expressive parameters can improve control of measurable performance ",
    "kind": "argument",
    "priority": "P1",
-   "acceptance": "After the C16 evidence tasks: write the claim's argument in argument-map.md - claim as finally worded, warrant (why the four reasons together entail it), scope qualifiers, the strongest counterargument from counterarguments.md with rebuttal or concession, the experiment results (X1-X7) that bear on it, and its links to other claims (which claims it supports or depends on) in the combined thesis. Independent adversarial check of the node; manuscript sentences updated to match.",
+   "acceptance": "After the C16 evidence tasks: write the claim's argument in argument-map.md - claim as finally worded, warrant (why the four reasons together entail it), scope qualifiers, the strongest counterargument from counterarguments.md with rebuttal or concession, the experiment results (X1-X7) that bear on it, and its links to other claims (which claims it supports or depends on) in the combined thesis. Independent adversarial check of the node; manuscript sentences updated to match. Every finding of the red team RP-153 (lit/redteam-C16.json) is answered in the node and in lit/C16.json (rebuttal with evidence, narrowed wording, concession or dropped reason); the node may not close while a finding is unanswered.",
    "status": "pending",
    "evidence": [],
-   "blockers": [],
+   "blockers": [
+    "RP-153 red team"
+   ],
    "spec": "specs/rp-133-c16-argument"
   },
   {
@@ -2793,10 +2825,12 @@
    "title": "Argument C17: Section-level plans can improve measurable full-song brief adherence.",
    "kind": "argument",
    "priority": "P1",
-   "acceptance": "After the C17 evidence tasks: write the claim's argument in argument-map.md - claim as finally worded, warrant (why the four reasons together entail it), scope qualifiers, the strongest counterargument from counterarguments.md with rebuttal or concession, the experiment results (X1-X7) that bear on it, and its links to other claims (which claims it supports or depends on) in the combined thesis. Independent adversarial check of the node; manuscript sentences updated to match.",
+   "acceptance": "After the C17 evidence tasks: write the claim's argument in argument-map.md - claim as finally worded, warrant (why the four reasons together entail it), scope qualifiers, the strongest counterargument from counterarguments.md with rebuttal or concession, the experiment results (X1-X7) that bear on it, and its links to other claims (which claims it supports or depends on) in the combined thesis. Independent adversarial check of the node; manuscript sentences updated to match. Every finding of the red team RP-154 (lit/redteam-C17.json) is answered in the node and in lit/C17.json (rebuttal with evidence, narrowed wording, concession or dropped reason); the node may not close while a finding is unanswered.",
    "status": "pending",
    "evidence": [],
-   "blockers": [],
+   "blockers": [
+    "RP-154 red team"
+   ],
    "spec": "specs/rp-134-c17-argument"
   },
   {
@@ -2804,10 +2838,12 @@
    "title": "Argument C18: A shared album plan can coordinate measurable cross-track constraints while retaining dive",
    "kind": "argument",
    "priority": "P1",
-   "acceptance": "After the C18 evidence tasks: write the claim's argument in argument-map.md - claim as finally worded, warrant (why the four reasons together entail it), scope qualifiers, the strongest counterargument from counterarguments.md with rebuttal or concession, the experiment results (X1-X7) that bear on it, and its links to other claims (which claims it supports or depends on) in the combined thesis. Independent adversarial check of the node; manuscript sentences updated to match.",
+   "acceptance": "After the C18 evidence tasks: write the claim's argument in argument-map.md - claim as finally worded, warrant (why the four reasons together entail it), scope qualifiers, the strongest counterargument from counterarguments.md with rebuttal or concession, the experiment results (X1-X7) that bear on it, and its links to other claims (which claims it supports or depends on) in the combined thesis. Independent adversarial check of the node; manuscript sentences updated to match. Every finding of the red team RP-155 (lit/redteam-C18.json) is answered in the node and in lit/C18.json (rebuttal with evidence, narrowed wording, concession or dropped reason); the node may not close while a finding is unanswered.",
    "status": "pending",
    "evidence": [],
-   "blockers": [],
+   "blockers": [
+    "RP-155 red team"
+   ],
    "spec": "specs/rp-135-c18-argument"
   },
   {
@@ -2815,10 +2851,12 @@
    "title": "Argument C19: Provenance and similarity screening support auditable overlap-risk assessment, not proof o",
    "kind": "argument",
    "priority": "P1",
-   "acceptance": "After the C19 evidence tasks: write the claim's argument in argument-map.md - claim as finally worded, warrant (why the four reasons together entail it), scope qualifiers, the strongest counterargument from counterarguments.md with rebuttal or concession, the experiment results (X1-X7) that bear on it, and its links to other claims (which claims it supports or depends on) in the combined thesis. Independent adversarial check of the node; manuscript sentences updated to match.",
+   "acceptance": "After the C19 evidence tasks: write the claim's argument in argument-map.md - claim as finally worded, warrant (why the four reasons together entail it), scope qualifiers, the strongest counterargument from counterarguments.md with rebuttal or concession, the experiment results (X1-X7) that bear on it, and its links to other claims (which claims it supports or depends on) in the combined thesis. Independent adversarial check of the node; manuscript sentences updated to match. Every finding of the red team RP-156 (lit/redteam-C19.json) is answered in the node and in lit/C19.json (rebuttal with evidence, narrowed wording, concession or dropped reason); the node may not close while a finding is unanswered.",
    "status": "pending",
    "evidence": [],
-   "blockers": [],
+   "blockers": [
+    "RP-156 red team"
+   ],
    "spec": "specs/rp-136-c19-argument"
   },
   {
@@ -2826,11 +2864,233 @@
    "title": "Argument C20: An openly documented hybrid platform can serve as a reproducible computational research in",
    "kind": "argument",
    "priority": "P1",
-   "acceptance": "After the C20 evidence tasks: write the claim's argument in argument-map.md - claim as finally worded, warrant (why the four reasons together entail it), scope qualifiers, the strongest counterargument from counterarguments.md with rebuttal or concession, the experiment results (X1-X7) that bear on it, and its links to other claims (which claims it supports or depends on) in the combined thesis. Independent adversarial check of the node; manuscript sentences updated to match.",
+   "acceptance": "After the C20 evidence tasks: write the claim's argument in argument-map.md - claim as finally worded, warrant (why the four reasons together entail it), scope qualifiers, the strongest counterargument from counterarguments.md with rebuttal or concession, the experiment results (X1-X7) that bear on it, and its links to other claims (which claims it supports or depends on) in the combined thesis. Independent adversarial check of the node; manuscript sentences updated to match. Every finding of the red team RP-157 (lit/redteam-C20.json) is answered in the node and in lit/C20.json (rebuttal with evidence, narrowed wording, concession or dropped reason); the node may not close while a finding is unanswered.",
+   "status": "pending",
+   "evidence": [],
+   "blockers": [
+    "RP-157 red team"
+   ],
+   "spec": "specs/rp-137-c20-argument"
+  },
+  {
+   "id": "RP-138",
+   "title": "Red team C01: systematic opposing literature review against 'A structured planning and deterministic compilation pipeline can improve constraint adhere'",
+   "kind": "redteam",
+   "priority": "P1",
+   "acceptance": "An agent that did not build C01 argues the opposite. Blind phase: from the claim and four reason texts only (no lit/C01.json links, notes or argument node), state the negation per reason, preregister the queries before running them (OpenAlex, Crossref, arXiv via OpenAlex; at least 8 queries per reason incl. failure, null-result and replication terms), log every query with hit counts, screen the top hits per query with recorded include/exclude reasons, read open-access full text, and build the strongest opposing case per reason from verified evidence (identity, sha256 of docs/pdf copy, locator, quote under 15 words). Unblinded phase: audit C01's selection against the red-team corpus - missed or screened-out contrary works, unrepresentative or cherry-picked links, overstated directness, base rates - and give a verdict per reason (stands / narrow / concede / drop) with proposed wording. Output lit/redteam-C01.json, lit/search-log-redteam-C01.jsonl, lit/screening-redteam-C01.csv. Every finding must be answered in RP-118 (rebut with evidence, narrow, concede or drop) before RP-118 closes.",
    "status": "pending",
    "evidence": [],
    "blockers": [],
-   "spec": "specs/rp-137-c20-argument"
+   "spec": "specs/rp-138-c01-redteam"
+  },
+  {
+   "id": "RP-139",
+   "title": "Red team C02: systematic opposing literature review against 'Hierarchical musical plans can improve explicit long-form structural control.'",
+   "kind": "redteam",
+   "priority": "P1",
+   "acceptance": "An agent that did not build C02 argues the opposite. Blind phase: from the claim and four reason texts only (no lit/C02.json links, notes or argument node), state the negation per reason, preregister the queries before running them (OpenAlex, Crossref, arXiv via OpenAlex; at least 8 queries per reason incl. failure, null-result and replication terms), log every query with hit counts, screen the top hits per query with recorded include/exclude reasons, read open-access full text, and build the strongest opposing case per reason from verified evidence (identity, sha256 of docs/pdf copy, locator, quote under 15 words). Unblinded phase: audit C02's selection against the red-team corpus - missed or screened-out contrary works, unrepresentative or cherry-picked links, overstated directness, base rates - and give a verdict per reason (stands / narrow / concede / drop) with proposed wording. Output lit/redteam-C02.json, lit/search-log-redteam-C02.jsonl, lit/screening-redteam-C02.csv. Every finding must be answered in RP-119 (rebut with evidence, narrow, concede or drop) before RP-119 closes.",
+   "status": "pending",
+   "evidence": [],
+   "blockers": [],
+   "spec": "specs/rp-139-c02-redteam"
+  },
+  {
+   "id": "RP-140",
+   "title": "Red team C03: systematic opposing literature review against 'Procedural generators complement general-purpose LLMs without requiring specialized model '",
+   "kind": "redteam",
+   "priority": "P1",
+   "acceptance": "An agent that did not build C03 argues the opposite. Blind phase: from the claim and four reason texts only (no lit/C03.json links, notes or argument node), state the negation per reason, preregister the queries before running them (OpenAlex, Crossref, arXiv via OpenAlex; at least 8 queries per reason incl. failure, null-result and replication terms), log every query with hit counts, screen the top hits per query with recorded include/exclude reasons, read open-access full text, and build the strongest opposing case per reason from verified evidence (identity, sha256 of docs/pdf copy, locator, quote under 15 words). Unblinded phase: audit C03's selection against the red-team corpus - missed or screened-out contrary works, unrepresentative or cherry-picked links, overstated directness, base rates - and give a verdict per reason (stands / narrow / concede / drop) with proposed wording. Output lit/redteam-C03.json, lit/search-log-redteam-C03.jsonl, lit/screening-redteam-C03.csv. Every finding must be answered in RP-120 (rebut with evidence, narrow, concede or drop) before RP-120 closes.",
+   "status": "pending",
+   "evidence": [],
+   "blockers": [],
+   "spec": "specs/rp-140-c03-redteam"
+  },
+  {
+   "id": "RP-141",
+   "title": "Red team C04: systematic opposing literature review against 'Specialized agents may improve multitrack coordination under matched inference budgets.'",
+   "kind": "redteam",
+   "priority": "P1",
+   "acceptance": "An agent that did not build C04 argues the opposite. Blind phase: from the claim and four reason texts only (no lit/C04.json links, notes or argument node), state the negation per reason, preregister the queries before running them (OpenAlex, Crossref, arXiv via OpenAlex; at least 8 queries per reason incl. failure, null-result and replication terms), log every query with hit counts, screen the top hits per query with recorded include/exclude reasons, read open-access full text, and build the strongest opposing case per reason from verified evidence (identity, sha256 of docs/pdf copy, locator, quote under 15 words). Unblinded phase: audit C04's selection against the red-team corpus - missed or screened-out contrary works, unrepresentative or cherry-picked links, overstated directness, base rates - and give a verdict per reason (stands / narrow / concede / drop) with proposed wording. Output lit/redteam-C04.json, lit/search-log-redteam-C04.jsonl, lit/screening-redteam-C04.csv. Every finding must be answered in RP-121 (rebut with evidence, narrow, concede or drop) before RP-121 closes.",
+   "status": "pending",
+   "evidence": [],
+   "blockers": [],
+   "spec": "specs/rp-141-c04-redteam"
+  },
+  {
+   "id": "RP-142",
+   "title": "Red team C05: systematic opposing literature review against 'Executable musical tools can reduce unsupported revision diagnoses.'",
+   "kind": "redteam",
+   "priority": "P1",
+   "acceptance": "An agent that did not build C05 argues the opposite. Blind phase: from the claim and four reason texts only (no lit/C05.json links, notes or argument node), state the negation per reason, preregister the queries before running them (OpenAlex, Crossref, arXiv via OpenAlex; at least 8 queries per reason incl. failure, null-result and replication terms), log every query with hit counts, screen the top hits per query with recorded include/exclude reasons, read open-access full text, and build the strongest opposing case per reason from verified evidence (identity, sha256 of docs/pdf copy, locator, quote under 15 words). Unblinded phase: audit C05's selection against the red-team corpus - missed or screened-out contrary works, unrepresentative or cherry-picked links, overstated directness, base rates - and give a verdict per reason (stands / narrow / concede / drop) with proposed wording. Output lit/redteam-C05.json, lit/search-log-redteam-C05.jsonl, lit/screening-redteam-C05.csv. Every finding must be answered in RP-122 (rebut with evidence, narrow, concede or drop) before RP-122 closes.",
+   "status": "pending",
+   "evidence": [],
+   "blockers": [],
+   "spec": "specs/rp-142-c05-redteam"
+  },
+  {
+   "id": "RP-143",
+   "title": "Red team C06: systematic opposing literature review against 'Bounded critique and revision can improve specified constraints without necessarily improv'",
+   "kind": "redteam",
+   "priority": "P1",
+   "acceptance": "An agent that did not build C06 argues the opposite. Blind phase: from the claim and four reason texts only (no lit/C06.json links, notes or argument node), state the negation per reason, preregister the queries before running them (OpenAlex, Crossref, arXiv via OpenAlex; at least 8 queries per reason incl. failure, null-result and replication terms), log every query with hit counts, screen the top hits per query with recorded include/exclude reasons, read open-access full text, and build the strongest opposing case per reason from verified evidence (identity, sha256 of docs/pdf copy, locator, quote under 15 words). Unblinded phase: audit C06's selection against the red-team corpus - missed or screened-out contrary works, unrepresentative or cherry-picked links, overstated directness, base rates - and give a verdict per reason (stands / narrow / concede / drop) with proposed wording. Output lit/redteam-C06.json, lit/search-log-redteam-C06.jsonl, lit/screening-redteam-C06.csv. Every finding must be answered in RP-123 (rebut with evidence, narrow, concede or drop) before RP-123 closes.",
+   "status": "pending",
+   "evidence": [],
+   "blockers": [],
+   "spec": "specs/rp-143-c06-redteam"
+  },
+  {
+   "id": "RP-144",
+   "title": "Red team C07: systematic opposing literature review against 'Revision-aware edit contracts can preserve accepted composition state under conflicting pr'",
+   "kind": "redteam",
+   "priority": "P1",
+   "acceptance": "An agent that did not build C07 argues the opposite. Blind phase: from the claim and four reason texts only (no lit/C07.json links, notes or argument node), state the negation per reason, preregister the queries before running them (OpenAlex, Crossref, arXiv via OpenAlex; at least 8 queries per reason incl. failure, null-result and replication terms), log every query with hit counts, screen the top hits per query with recorded include/exclude reasons, read open-access full text, and build the strongest opposing case per reason from verified evidence (identity, sha256 of docs/pdf copy, locator, quote under 15 words). Unblinded phase: audit C07's selection against the red-team corpus - missed or screened-out contrary works, unrepresentative or cherry-picked links, overstated directness, base rates - and give a verdict per reason (stands / narrow / concede / drop) with proposed wording. Output lit/redteam-C07.json, lit/search-log-redteam-C07.jsonl, lit/screening-redteam-C07.csv. Every finding must be answered in RP-124 (rebut with evidence, narrow, concede or drop) before RP-124 closes.",
+   "status": "pending",
+   "evidence": [],
+   "blockers": [],
+   "spec": "specs/rp-144-c07-redteam"
+  },
+  {
+   "id": "RP-145",
+   "title": "Red team C08: systematic opposing literature review against 'Editable symbolic outputs can support deterministic roundtrip and cross-tool inspection.'",
+   "kind": "redteam",
+   "priority": "P1",
+   "acceptance": "An agent that did not build C08 argues the opposite. Blind phase: from the claim and four reason texts only (no lit/C08.json links, notes or argument node), state the negation per reason, preregister the queries before running them (OpenAlex, Crossref, arXiv via OpenAlex; at least 8 queries per reason incl. failure, null-result and replication terms), log every query with hit counts, screen the top hits per query with recorded include/exclude reasons, read open-access full text, and build the strongest opposing case per reason from verified evidence (identity, sha256 of docs/pdf copy, locator, quote under 15 words). Unblinded phase: audit C08's selection against the red-team corpus - missed or screened-out contrary works, unrepresentative or cherry-picked links, overstated directness, base rates - and give a verdict per reason (stands / narrow / concede / drop) with proposed wording. Output lit/redteam-C08.json, lit/search-log-redteam-C08.jsonl, lit/screening-redteam-C08.csv. Every finding must be answered in RP-125 (rebut with evidence, narrow, concede or drop) before RP-125 closes.",
+   "status": "pending",
+   "evidence": [],
+   "blockers": [],
+   "spec": "specs/rp-145-c08-redteam"
+  },
+  {
+   "id": "RP-146",
+   "title": "Red team C09: systematic opposing literature review against 'Versioned workspace persistence can improve computational recoverability and provenance.'",
+   "kind": "redteam",
+   "priority": "P1",
+   "acceptance": "An agent that did not build C09 argues the opposite. Blind phase: from the claim and four reason texts only (no lit/C09.json links, notes or argument node), state the negation per reason, preregister the queries before running them (OpenAlex, Crossref, arXiv via OpenAlex; at least 8 queries per reason incl. failure, null-result and replication terms), log every query with hit counts, screen the top hits per query with recorded include/exclude reasons, read open-access full text, and build the strongest opposing case per reason from verified evidence (identity, sha256 of docs/pdf copy, locator, quote under 15 words). Unblinded phase: audit C09's selection against the red-team corpus - missed or screened-out contrary works, unrepresentative or cherry-picked links, overstated directness, base rates - and give a verdict per reason (stands / narrow / concede / drop) with proposed wording. Output lit/redteam-C09.json, lit/search-log-redteam-C09.jsonl, lit/screening-redteam-C09.csv. Every finding must be answered in RP-126 (rebut with evidence, narrow, concede or drop) before RP-126 closes.",
+   "status": "pending",
+   "evidence": [],
+   "blockers": [],
+   "spec": "specs/rp-146-c09-redteam"
+  },
+  {
+   "id": "RP-147",
+   "title": "Red team C10: systematic opposing literature review against 'Explicit offline and remote execution boundaries can reduce unnecessary network disclosure'",
+   "kind": "redteam",
+   "priority": "P1",
+   "acceptance": "An agent that did not build C10 argues the opposite. Blind phase: from the claim and four reason texts only (no lit/C10.json links, notes or argument node), state the negation per reason, preregister the queries before running them (OpenAlex, Crossref, arXiv via OpenAlex; at least 8 queries per reason incl. failure, null-result and replication terms), log every query with hit counts, screen the top hits per query with recorded include/exclude reasons, read open-access full text, and build the strongest opposing case per reason from verified evidence (identity, sha256 of docs/pdf copy, locator, quote under 15 words). Unblinded phase: audit C10's selection against the red-team corpus - missed or screened-out contrary works, unrepresentative or cherry-picked links, overstated directness, base rates - and give a verdict per reason (stands / narrow / concede / drop) with proposed wording. Output lit/redteam-C10.json, lit/search-log-redteam-C10.jsonl, lit/screening-redteam-C10.csv. Every finding must be answered in RP-127 (rebut with evidence, narrow, concede or drop) before RP-127 closes.",
+   "status": "pending",
+   "evidence": [],
+   "blockers": [],
+   "spec": "specs/rp-147-c10-redteam"
+  },
+  {
+   "id": "RP-148",
+   "title": "Red team C11: systematic opposing literature review against 'A provider-neutral layer enables scoped local-versus-remote comparison.'",
+   "kind": "redteam",
+   "priority": "P1",
+   "acceptance": "An agent that did not build C11 argues the opposite. Blind phase: from the claim and four reason texts only (no lit/C11.json links, notes or argument node), state the negation per reason, preregister the queries before running them (OpenAlex, Crossref, arXiv via OpenAlex; at least 8 queries per reason incl. failure, null-result and replication terms), log every query with hit counts, screen the top hits per query with recorded include/exclude reasons, read open-access full text, and build the strongest opposing case per reason from verified evidence (identity, sha256 of docs/pdf copy, locator, quote under 15 words). Unblinded phase: audit C11's selection against the red-team corpus - missed or screened-out contrary works, unrepresentative or cherry-picked links, overstated directness, base rates - and give a verdict per reason (stands / narrow / concede / drop) with proposed wording. Output lit/redteam-C11.json, lit/search-log-redteam-C11.jsonl, lit/screening-redteam-C11.csv. Every finding must be answered in RP-128 (rebut with evidence, narrow, concede or drop) before RP-128 closes.",
+   "status": "pending",
+   "evidence": [],
+   "blockers": [],
+   "spec": "specs/rp-148-c11-redteam"
+  },
+  {
+   "id": "RP-149",
+   "title": "Red team C12: systematic opposing literature review against 'Budget reservation and bounded calls can improve operational predictability.'",
+   "kind": "redteam",
+   "priority": "P1",
+   "acceptance": "An agent that did not build C12 argues the opposite. Blind phase: from the claim and four reason texts only (no lit/C12.json links, notes or argument node), state the negation per reason, preregister the queries before running them (OpenAlex, Crossref, arXiv via OpenAlex; at least 8 queries per reason incl. failure, null-result and replication terms), log every query with hit counts, screen the top hits per query with recorded include/exclude reasons, read open-access full text, and build the strongest opposing case per reason from verified evidence (identity, sha256 of docs/pdf copy, locator, quote under 15 words). Unblinded phase: audit C12's selection against the red-team corpus - missed or screened-out contrary works, unrepresentative or cherry-picked links, overstated directness, base rates - and give a verdict per reason (stands / narrow / concede / drop) with proposed wording. Output lit/redteam-C12.json, lit/search-log-redteam-C12.jsonl, lit/screening-redteam-C12.csv. Every finding must be answered in RP-129 (rebut with evidence, narrow, concede or drop) before RP-129 closes.",
+   "status": "pending",
+   "evidence": [],
+   "blockers": [],
+   "spec": "specs/rp-149-c12-redteam"
+  },
+  {
+   "id": "RP-150",
+   "title": "Red team C13: systematic opposing literature review against 'Symbolic metrics are diagnostics rather than universal musical-quality measures.'",
+   "kind": "redteam",
+   "priority": "P1",
+   "acceptance": "An agent that did not build C13 argues the opposite. Blind phase: from the claim and four reason texts only (no lit/C13.json links, notes or argument node), state the negation per reason, preregister the queries before running them (OpenAlex, Crossref, arXiv via OpenAlex; at least 8 queries per reason incl. failure, null-result and replication terms), log every query with hit counts, screen the top hits per query with recorded include/exclude reasons, read open-access full text, and build the strongest opposing case per reason from verified evidence (identity, sha256 of docs/pdf copy, locator, quote under 15 words). Unblinded phase: audit C13's selection against the red-team corpus - missed or screened-out contrary works, unrepresentative or cherry-picked links, overstated directness, base rates - and give a verdict per reason (stands / narrow / concede / drop) with proposed wording. Output lit/redteam-C13.json, lit/search-log-redteam-C13.jsonl, lit/screening-redteam-C13.csv. Every finding must be answered in RP-130 (rebut with evidence, narrow, concede or drop) before RP-130 closes.",
+   "status": "pending",
+   "evidence": [],
+   "blockers": [],
+   "spec": "specs/rp-150-c13-redteam"
+  },
+  {
+   "id": "RP-151",
+   "title": "Red team C14: systematic opposing literature review against 'Pareto search can retain distinct tradeoffs better than an unqualified single score.'",
+   "kind": "redteam",
+   "priority": "P1",
+   "acceptance": "An agent that did not build C14 argues the opposite. Blind phase: from the claim and four reason texts only (no lit/C14.json links, notes or argument node), state the negation per reason, preregister the queries before running them (OpenAlex, Crossref, arXiv via OpenAlex; at least 8 queries per reason incl. failure, null-result and replication terms), log every query with hit counts, screen the top hits per query with recorded include/exclude reasons, read open-access full text, and build the strongest opposing case per reason from verified evidence (identity, sha256 of docs/pdf copy, locator, quote under 15 words). Unblinded phase: audit C14's selection against the red-team corpus - missed or screened-out contrary works, unrepresentative or cherry-picked links, overstated directness, base rates - and give a verdict per reason (stands / narrow / concede / drop) with proposed wording. Output lit/redteam-C14.json, lit/search-log-redteam-C14.jsonl, lit/screening-redteam-C14.csv. Every finding must be answered in RP-131 (rebut with evidence, narrow, concede or drop) before RP-131 closes.",
+   "status": "pending",
+   "evidence": [],
+   "blockers": [],
+   "spec": "specs/rp-151-c14-redteam"
+  },
+  {
+   "id": "RP-152",
+   "title": "Red team C15: systematic opposing literature review against 'Explicit harmonic context and motifs can improve defined melody-structure measures.'",
+   "kind": "redteam",
+   "priority": "P1",
+   "acceptance": "An agent that did not build C15 argues the opposite. Blind phase: from the claim and four reason texts only (no lit/C15.json links, notes or argument node), state the negation per reason, preregister the queries before running them (OpenAlex, Crossref, arXiv via OpenAlex; at least 8 queries per reason incl. failure, null-result and replication terms), log every query with hit counts, screen the top hits per query with recorded include/exclude reasons, read open-access full text, and build the strongest opposing case per reason from verified evidence (identity, sha256 of docs/pdf copy, locator, quote under 15 words). Unblinded phase: audit C15's selection against the red-team corpus - missed or screened-out contrary works, unrepresentative or cherry-picked links, overstated directness, base rates - and give a verdict per reason (stands / narrow / concede / drop) with proposed wording. Output lit/redteam-C15.json, lit/search-log-redteam-C15.jsonl, lit/screening-redteam-C15.csv. Every finding must be answered in RP-132 (rebut with evidence, narrow, concede or drop) before RP-132 closes.",
+   "status": "pending",
+   "evidence": [],
+   "blockers": [],
+   "spec": "specs/rp-152-c15-redteam"
+  },
+  {
+   "id": "RP-153",
+   "title": "Red team C16: systematic opposing literature review against 'Explicit rhythmic and expressive parameters can improve control of measurable performance '",
+   "kind": "redteam",
+   "priority": "P1",
+   "acceptance": "An agent that did not build C16 argues the opposite. Blind phase: from the claim and four reason texts only (no lit/C16.json links, notes or argument node), state the negation per reason, preregister the queries before running them (OpenAlex, Crossref, arXiv via OpenAlex; at least 8 queries per reason incl. failure, null-result and replication terms), log every query with hit counts, screen the top hits per query with recorded include/exclude reasons, read open-access full text, and build the strongest opposing case per reason from verified evidence (identity, sha256 of docs/pdf copy, locator, quote under 15 words). Unblinded phase: audit C16's selection against the red-team corpus - missed or screened-out contrary works, unrepresentative or cherry-picked links, overstated directness, base rates - and give a verdict per reason (stands / narrow / concede / drop) with proposed wording. Output lit/redteam-C16.json, lit/search-log-redteam-C16.jsonl, lit/screening-redteam-C16.csv. Every finding must be answered in RP-133 (rebut with evidence, narrow, concede or drop) before RP-133 closes.",
+   "status": "pending",
+   "evidence": [],
+   "blockers": [],
+   "spec": "specs/rp-153-c16-redteam"
+  },
+  {
+   "id": "RP-154",
+   "title": "Red team C17: systematic opposing literature review against 'Section-level plans can improve measurable full-song brief adherence.'",
+   "kind": "redteam",
+   "priority": "P1",
+   "acceptance": "An agent that did not build C17 argues the opposite. Blind phase: from the claim and four reason texts only (no lit/C17.json links, notes or argument node), state the negation per reason, preregister the queries before running them (OpenAlex, Crossref, arXiv via OpenAlex; at least 8 queries per reason incl. failure, null-result and replication terms), log every query with hit counts, screen the top hits per query with recorded include/exclude reasons, read open-access full text, and build the strongest opposing case per reason from verified evidence (identity, sha256 of docs/pdf copy, locator, quote under 15 words). Unblinded phase: audit C17's selection against the red-team corpus - missed or screened-out contrary works, unrepresentative or cherry-picked links, overstated directness, base rates - and give a verdict per reason (stands / narrow / concede / drop) with proposed wording. Output lit/redteam-C17.json, lit/search-log-redteam-C17.jsonl, lit/screening-redteam-C17.csv. Every finding must be answered in RP-134 (rebut with evidence, narrow, concede or drop) before RP-134 closes.",
+   "status": "pending",
+   "evidence": [],
+   "blockers": [],
+   "spec": "specs/rp-154-c17-redteam"
+  },
+  {
+   "id": "RP-155",
+   "title": "Red team C18: systematic opposing literature review against 'A shared album plan can coordinate measurable cross-track constraints while retaining dive'",
+   "kind": "redteam",
+   "priority": "P1",
+   "acceptance": "An agent that did not build C18 argues the opposite. Blind phase: from the claim and four reason texts only (no lit/C18.json links, notes or argument node), state the negation per reason, preregister the queries before running them (OpenAlex, Crossref, arXiv via OpenAlex; at least 8 queries per reason incl. failure, null-result and replication terms), log every query with hit counts, screen the top hits per query with recorded include/exclude reasons, read open-access full text, and build the strongest opposing case per reason from verified evidence (identity, sha256 of docs/pdf copy, locator, quote under 15 words). Unblinded phase: audit C18's selection against the red-team corpus - missed or screened-out contrary works, unrepresentative or cherry-picked links, overstated directness, base rates - and give a verdict per reason (stands / narrow / concede / drop) with proposed wording. Output lit/redteam-C18.json, lit/search-log-redteam-C18.jsonl, lit/screening-redteam-C18.csv. Every finding must be answered in RP-135 (rebut with evidence, narrow, concede or drop) before RP-135 closes.",
+   "status": "pending",
+   "evidence": [],
+   "blockers": [],
+   "spec": "specs/rp-155-c18-redteam"
+  },
+  {
+   "id": "RP-156",
+   "title": "Red team C19: systematic opposing literature review against 'Provenance and similarity screening support auditable overlap-risk assessment, not proof o'",
+   "kind": "redteam",
+   "priority": "P1",
+   "acceptance": "An agent that did not build C19 argues the opposite. Blind phase: from the claim and four reason texts only (no lit/C19.json links, notes or argument node), state the negation per reason, preregister the queries before running them (OpenAlex, Crossref, arXiv via OpenAlex; at least 8 queries per reason incl. failure, null-result and replication terms), log every query with hit counts, screen the top hits per query with recorded include/exclude reasons, read open-access full text, and build the strongest opposing case per reason from verified evidence (identity, sha256 of docs/pdf copy, locator, quote under 15 words). Unblinded phase: audit C19's selection against the red-team corpus - missed or screened-out contrary works, unrepresentative or cherry-picked links, overstated directness, base rates - and give a verdict per reason (stands / narrow / concede / drop) with proposed wording. Output lit/redteam-C19.json, lit/search-log-redteam-C19.jsonl, lit/screening-redteam-C19.csv. Every finding must be answered in RP-136 (rebut with evidence, narrow, concede or drop) before RP-136 closes.",
+   "status": "pending",
+   "evidence": [],
+   "blockers": [],
+   "spec": "specs/rp-156-c19-redteam"
+  },
+  {
+   "id": "RP-157",
+   "title": "Red team C20: systematic opposing literature review against 'An openly documented hybrid platform can serve as a reproducible computational research in'",
+   "kind": "redteam",
+   "priority": "P1",
+   "acceptance": "An agent that did not build C20 argues the opposite. Blind phase: from the claim and four reason texts only (no lit/C20.json links, notes or argument node), state the negation per reason, preregister the queries before running them (OpenAlex, Crossref, arXiv via OpenAlex; at least 8 queries per reason incl. failure, null-result and replication terms), log every query with hit counts, screen the top hits per query with recorded include/exclude reasons, read open-access full text, and build the strongest opposing case per reason from verified evidence (identity, sha256 of docs/pdf copy, locator, quote under 15 words). Unblinded phase: audit C20's selection against the red-team corpus - missed or screened-out contrary works, unrepresentative or cherry-picked links, overstated directness, base rates - and give a verdict per reason (stands / narrow / concede / drop) with proposed wording. Output lit/redteam-C20.json, lit/search-log-redteam-C20.jsonl, lit/screening-redteam-C20.csv. Every finding must be answered in RP-137 (rebut with evidence, narrow, concede or drop) before RP-137 closes.",
+   "status": "pending",
+   "evidence": [],
+   "blockers": [],
+   "spec": "specs/rp-157-c20-redteam"
   }
  ],
  "baseline_note": "Pinned 2026-12-03 at origin/main 6e97dd06 (previous value aa2f8a9c did not match docs/research.md, which names 00e82f9b; changes since 00e82f9b are listed in baseline.md).",
@@ -2879,6 +3139,10 @@
   {
    "date": "2026-12-03",
    "event": "RP-086,RP-087,RP-088,RP-089,RP-130: specified - C13 Phase A committed b4ad3136; Phase B started"
+  },
+  {
+   "date": "2026-12-03",
+   "event": "RP-138..RP-157 added: owner asked for literature-review red teams per claim ('consider the opposite argument and adjust our argument ... not cherry pick sources'). One blind red-team feature per claim; argument features RP-118..RP-137 now require every red-team finding to be answered before closing."
   }
  ]
 }
