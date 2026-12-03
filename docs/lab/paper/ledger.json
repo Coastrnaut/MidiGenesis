@@ -1,23 +1,33 @@
 {
   "schema": "midigenesis.paper.ledger.v1",
   "scope": "computational-only; no participant research",
-  "baseline": "aa2f8a9caaf9553238a95a1bdd971b9fa939c327",
-  "current": "RP-001",
-  "next_action": "Read repository baseline in separate research worktree",
+  "baseline": "6e97dd06f563ef370748d0d44026196355d76552",
+  "current": "RP-005",
+  "next_action": "Literature workers running for C01-C20 (RP-005..RP-024) in parallel; then independent link review, integration into assertionoutline.md, RP-003/RP-004 scope and search-design docs",
   "features": [
     {
       "id": "RP-001",
       "title": "Baseline",
       "acceptance": "Pin SHA, inventory actual vs planned implementation, existing lab and source registers.",
-      "status": "pending",
-      "evidence": []
+      "status": "done",
+      "evidence": [
+        "docs/lab/paper/baseline.md"
+      ],
+      "blockers": [
+        "main-checkout binary used for reproduced counts carried uncommitted engineering edits; a clean pinned Release build in the research worktree is needed before citing reproduced numbers (RP-030)"
+      ]
     },
     {
       "id": "RP-002",
       "title": "Capability probes",
       "acceptance": "Test OpenAlex, Crossref, Semantic Scholar, web and full-text access; log failures.",
-      "status": "pending",
-      "evidence": []
+      "status": "done",
+      "evidence": [
+        "docs/lab/paper/access-probes.jsonl"
+      ],
+      "blockers": [
+        "Semantic Scholar API 429 without key (fallback: OpenAlex citation filters)"
+      ]
     },
     {
       "id": "RP-003",
@@ -264,5 +274,6 @@
       "status": "pending",
       "evidence": []
     }
-  ]
+  ],
+  "baseline_note": "Pinned 2026-12-03 at origin/main 6e97dd06 (previous value aa2f8a9c did not match docs/research.md, which names 00e82f9b; changes since 00e82f9b are listed in baseline.md)."
 }
