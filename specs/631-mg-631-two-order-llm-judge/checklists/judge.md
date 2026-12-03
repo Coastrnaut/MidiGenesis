@@ -47,12 +47,12 @@ judged the requirement criterion satisfied, not that implementation is complete.
 ## Edge Case Coverage
 
 - [x] CHK021 - Are both-tie, candidate-vs-tie, duplicate pair ids, identical candidate ids and empty sets addressed? [Edge Case, Spec §Edge Cases]
-- [ ] CHK022 - Are oversize replies and oversize facts bounded by stated limits? [Edge Case, data-model.md]
+- [x] CHK022 - Are oversize replies and oversize facts bounded by stated limits? [Edge Case, data-model.md]
 
 ## Non-Functional Requirements
 
 - [x] CHK023 - Is it required that no network connection is opened by the core judge, the command or the tests? [Security, Spec §FR-008, §FR-011, §SC-004]
-- [ ] CHK024 - Is it required that real judges pass consent, budget reservation, privacy and audit, with no silent provider switch? [Security, Spec §FR-011]
+- [x] CHK024 - Is it required that real judges pass consent, budget reservation, privacy and audit, with no silent provider switch? [Security, Spec §FR-011]
 - [x] CHK025 - Are privacy rules for stored data stated (no raw replies, hashes only, no credentials)? [Privacy, Spec §FR-009]
 - [x] CHK026 - Are durability ordering rules (request before send, result before display) stated? [Durability, Spec §FR-009, §SC-005]
 - [x] CHK027 - Is the absence of song mutation (no revision, no lock interaction) stated? [Lock/revision invariants, Spec §FR-013]
