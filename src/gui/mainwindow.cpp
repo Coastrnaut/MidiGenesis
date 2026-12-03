@@ -2,6 +2,7 @@
 #include "level_presenter.h"
 #include "settings_window.h"
 #include "command_palette.h"
+#include "register_planner_dialog.h"
 #include "panel_help.h"
 #include "text_scale.h"
 #include "motion_prefs.h"
@@ -832,6 +833,11 @@ void MainWindow::buildMenus() {
             return;
         }
         StorageDialog dlg(doc_, this);
+        dlg.exec();
+    });
+    // MG-638: whole-mix register planner: review octave moves that lower register collisions; nothing changes until Apply.
+    act(tools, tr("&Register planner..."), "actionRegisterPlanner", QKeySequence(), [this] {
+        RegisterPlannerDialog dlg(doc_, this);
         dlg.exec();
     });
     act(tools, tr("Command &palette..."), "actionCommandPalette", QKeySequence(Qt::CTRL | Qt::Key_K), [this] { commandPalette()->open(); });
