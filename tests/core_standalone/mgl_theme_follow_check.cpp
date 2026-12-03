@@ -217,6 +217,20 @@ MG_TEST_MAIN_ARGS(mgl_theme_follow_check, int argc, char** argv) {
         CHECK(strong0 > 0);
         CHECK(loop0 == 1);  // FR-002: the 1.5-bar hook is checked against the loop too
     }
+    // locked material is kept: recompiling with FOLLOW HARMONY over a base whose HOOK_LINE is locked keeps its notes exactly
+    {
+        Composition base = *before;
+        for (auto& t : base.tracks)
+            if (t.name == "HOOK_LINE") t.locked = true;
+        auto d = parse(popFollow);
+        CHECK(d.has_value());
+        CompileOptions o;
+        o.base = &base;
+        const auto r = compile(*d, o);
+        CHECK(r.ok());
+        const Track* kept = track(*r.composition, "HOOK_LINE");
+        CHECK(kept != nullptr && kept->notes == track(base, "HOOK_LINE")->notes);
+    }
     // the explicit SNAP word gives the same notes as the default
     {
         const auto a = build(popFollow);

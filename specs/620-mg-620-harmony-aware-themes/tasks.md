@@ -37,9 +37,9 @@
 ## Phase 7: Polish
 
 - [X] T014 Regenerate docs/mgl/mgl-1.schema.json, docs/mgl/coverage-matrix.md, docs/mgl/model-reference.md from the CLI; mention FOLLOW HARMONY realization in src/mgl/examples.cpp reference text
-- [ ] T015 Run Release build, targeted ctest (core.mgl_theme_follow, core.mgl_lint, mgl parser/format/semantic/coverage/schema drift, corpus pins), core-release build and targeted core ctest; logs in .autonomy/evidence/MG-620/
-- [ ] T016 Measure HOOK_LINE fit before/after with docs/lab/songs/fit.py (read-only) into .autonomy/evidence/MG-620/fit.txt
-- [ ] T017 Merge main, rerun targeted tests, commit scoped
+- [X] T015 Run Release build, targeted ctest (core.mgl_theme_follow, core.mgl_lint, mgl parser/format/semantic/coverage/schema drift, corpus pins), core-release build and targeted core ctest; logs in .autonomy/evidence/MG-620/
+- [X] T016 Measure HOOK_LINE fit before/after with docs/lab/songs/fit.py (read-only) into .autonomy/evidence/MG-620/fit.txt
+- [X] T017 Merge main, rerun targeted tests, commit scoped
 
 ## Dependencies
 
@@ -53,3 +53,8 @@ FR-001 T003/T009; FR-002 T010; FR-003 T005-T007; FR-004 T011; FR-005 T013; FR-00
 ## MVP
 
 US1 + US2 (warning + snap) meet the acceptance; US3 adds the second option.
+
+## Phase 8: Convergence
+
+- [X] T018 Add a locked-base regression to tests/core_standalone/mgl_theme_follow_check.cpp: recompiling the pinned pop song with FOLLOW HARMONY over a base whose HOOK_LINE track is locked keeps the locked notes exactly, per spec Edge Cases / Clarifications (partial)
+- [X] T019 Record in the report that the MCP schema resource title and description now read kMglSchemaRevision (needed by the revision 2 bump) per plan: schema (unrequested)
