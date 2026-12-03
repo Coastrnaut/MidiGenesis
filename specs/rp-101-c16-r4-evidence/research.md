@@ -96,3 +96,15 @@
 - T034: the argument_note and the must_answer response now say "theory, method, composer-writing or single-study sources" (S059 is Reich's collected writings).
 - T035: the revision-3 Gouyon 54/698 contrary entry (ismir:2004-151) now carries source_url https://archives.ismir.net/ismir2004/paper/000151.pdf, cache_sha256 a5f76452... (the same as the parent link) and access full_text.
 - Counts unchanged: R4 6/2.
+
+## Lead paper-vs-code audit: tempo ranges (2026-12-03, main 9f61236b)
+
+- Verified in src/ at main 9f61236b:
+  - `src/orchestration/genre_specialist.cpp:55-70` scores tempo as met or missed against [tempoMin - 0.01, tempoMax + 0.01].
+  - 181-200 treats a hard user tempo outside the range as an explicit exception record.
+  - 495-545 proposes a staged plan revision that clamps every tempo into the range.
+  - `src/generators/song.cpp:105` keeps an out-of-range tempo with a note.
+  - `src/ai/ai.cpp:345-347` warns only beyond 0.9 x min or 1.1 x max and keeps the explicit choice.
+- T037: R4 revised_text no longer calls the ranges soft throughout; it states the per-component behaviour. Logged in wording_log.
+- T038: the argument_note and red-team response item 9 were made component-specific in the same way. Item 8 already stated the hard check.
+- Counts unchanged (R4 6/2).

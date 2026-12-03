@@ -124,3 +124,25 @@ counts Makris et al. 2022 as a supporting symbolic link.
   32-bar. Added as a C16-R2 link (verdict_proposed supports, direct, revision 3, awaiting re-review); not counted until
   a review records it. It is a harmonic, reference-relative metric, so the onset-alignment gap stays open.
 - Three round-4 search-log lines rewritten to the schema fields; two new lines and one screening row added.
+
+## Review round 6 and supplementary red team redteam-RP-153-R2 (2026-12-03)
+
+- **Review round 6** counts BandCondiNet as direct support, so R2 is now 4 counted, 3 direct. Changes applied (T048):
+  - locator corrected to Sec 5.1 (CA definition), plus Sec 3.1.1/Eq. 1 for the chord condition and Sec 4.1 for the four-track limit;
+  - finding, entailment and limitations taken from the reviewer's wording, which identifies CA as condition adherence and records no SD/CI and no correction across 8 metrics x 3 ablations;
+  - `source_url` pinned to https://arxiv.org/pdf/2407.10462v2; venue ESWA 299:130059;
+  - review_status set to reviewed; screening row updated.
+- **Red team** (verdict narrow; T045-T047, T049-T050): R2 `revised_text` was rewritten from the red team's proposed wording, with three changes:
+  - BandCondiNet added (counted);
+  - the Makris 2022 above-real ratings added;
+  - the SyncTrack sentence moved to the argument_note, since SyncTrack is a partial link and not counted.
+- The reason now claims computability and responsiveness, not validity. Counted measures are part-to-condition (PopMAG, BandCondiNet), part-to-reference (JukeDrummer) or ratings (Makris 2022), none part-to-part. Each cross-part metric is to be reported with a shuffled-pairing and a real-music reference. Deterministic role-rhythm alignment holds by construction (rule conformance).
+- Five works were merged as contrary entries (`merged_from` redteam-RP-153-R2, revision 3, awaiting re-review). Each was verified independently: OpenAlex id, download hash-identical to the cache, passages read.
+  - **Salem et al. 2025** (W4416235016): Unique PC Ratio was not separated from ground truth without chords. Their PCS did move with chord conditioning (0.248 -> 0.261-0.360; ground truth 0.402), so the response is narrowed (b), not a blanket concession.
+  - **COCOLA** (W4408345573): FAD (CLAP) was best for Random on both test sets. GMSDI scored below Random only on MoisesDB.
+  - **Jacoby, Polak and London 2021** (W3192385750): asynchrony 15.6-35.2 ms across traditions and 30-50 ms for European chamber music; role explains about 56-57% of variance. This also gives a verified source for the doi:10.2307/843786 point.
+  - **APA** (W6947885727): real and random anchors; 875 ratings of 100 segments.
+  - **Kader and Karmaker 2025** (W4416681998): survey; its misalignment claim is second-hand.
+- **Makris 2022** Table 4 verified: generated drums rated above real drums on Naturalness 3.34 vs 3.13, Grooviness 3.31 vs 3.17 and Coherence 3.39 vs 3.32 (intervals overlap).
+- The PopMAG entailment is now labelled part-to-condition and the JukeDrummer entailment part-to-reference.
+- 25 red-team items were answered with round tag redteam-RP-153-R2 (answer_type: 23 c, 2 b). The four claim-level items are answered in RP-133.
