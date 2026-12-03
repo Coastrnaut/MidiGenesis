@@ -30,3 +30,21 @@ uncounted until re-reviewed).
 Checklist `checklists/evidence.md` (0/20) stays open for the independent reviewer; implementation proceeded.
 
 **Status: implemented, awaiting re-review.**
+
+## Round 3 (review-round3-C12, lead decisions of 2026-12-03)
+
+All 3 merged links and FairServe are confirmed as countable (supports, direct). `review_status` is set for them and for
+the merged contrary entries. Fixes in `lit/C12.json` (backup `sk-c12/backup-r3/`):
+
+| Item | Fix |
+|---|---|
+| FairServe (arxiv:2411.15997) | counts; "simulator" replaced by "trace-replay evaluation" in finding and context. Own read: the paper integrates FairServe in an open-source serving platform and reports a testbed of over a thousand users |
+| FairServe contrary | the two duplicate entries merged into one (RPM throttles low-distribution users; 21.15x more interactions throttled; wasted tokens) |
+| Token Latency Fairness | new contrary entry: VTC and DLPM left 28-32x TTFT spikes relative to FairInference (Sec 1, Table 1, read in RP-083) |
+| Duru | entailment: slowdown-driven admission, not a fixed share |
+| Cunningham (arxiv:2603.00356) | entailment limited to per-tenant entitlements during overload; single-author testbed limitation |
+| Argument note | revision 5: TLF counterevidence conceded (shares insulate only on the dimension they enforce); latency, not spend; transfer argued, not measured; no "pending re-review" |
+
+Counts after review: **counted 6 (4 direct)**. C12-R2 meets the 3-link acceptance.
+
+**Status: round-3 fixes applied.**

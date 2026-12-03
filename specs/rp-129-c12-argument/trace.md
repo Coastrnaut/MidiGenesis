@@ -36,3 +36,33 @@ Quickstart: 1 file exists; 2 fields = 6; 3 words = 273 (<= 275; above the ~250 t
 Checklist `checklists/argument.md` (0/17) stays open for the reviewer.
 
 **Status: implemented, awaiting adversarial check.**
+
+## Round 3 (review-round3-C12 node_review and claim_wording; lead decisions of 2026-12-03)
+
+The node was rewritten (274 words, 6 fields plus Check). `lit/C12.json`: `revised_claim` now the reviewer's proposed
+wording; `gaps` fixed (stale "C12-R2 has two works only" removed; no study tests reservation or no-resend for LLM
+billing; R3 LLM-agent evidence from two groups; unread leads); both logged in `wording_log`.
+
+| # | Field / sentence | Source type | Key or section | Status |
+|---|---|---|---|---|
+| 1 | Claim: "predictable and visible"; no predictability gain measured | `revised_claim`; experiments.md §2 | C12 claim | aligned with revised_claim |
+| 2 | Warrant R1 | lit link | arxiv:2305.05176 (Chen), arxiv:2503.04697 (Aggarwal and Welleck) | counted |
+| 3 | Warrant R2 | lit link | openalex:w2111087562, arxiv:2401.00588 | counted |
+| 4 | Warrant R3 | lit link | doi:10.1145/2080.357392 (Birrell and Nelson); arxiv:2609.29095 (Exactly-Once, Abstract: 56% in flight, 74% redelivery) | counted (round 3, direct) |
+| 5 | Warrant R4 | lit link | doi:10.1609/aimag.v17i3.1232 (Zilberstein), arxiv:2308.03688 (Liu) | counted |
+| 6 | Warrant "Jointly" | inference from 2-5 | research D2 | n/a |
+| 7 | Qualifiers | review-round3-C12 node_review; C12 links | dates and authorship in C12.json; R2 links measure TTFT/slowdown; R3 links measure tool side effects | counted |
+| 8 | Counterargument: FrugalGPT | contrary | arxiv:2305.05176 (Sec 4, Table 3) | counted |
+| 9 | Counterargument: callee keys 28% to 4% | contrary | arxiv:2609.29095 contrary (Abstract; Sec 1) | reviewed, accepted |
+| 10 | Counterargument: false completions end normally | link entailment + contrary | arxiv:2606.09863 (Advani 2026), C12-R4 note | counted (round 3) |
+| 11 | Response, concession | register + R4 note | counterarguments.md §C12 (throughput); C12-R4 note (state check) | n/a |
+| 12 | Rebuttal: per call or account; no client policy exactly-once without a key | register + lit | counterarguments.md §C12; arxiv:2609.29095 (proof, Sec 1) | counted. The uncited "billable LLM calls lack idempotency guarantees" was dropped (T011) |
+| 13 | Experiments | experiments.md | §2 network line; §3 X4 (80/80 per class; controls before locks, concurrency untested in the scope list); §4 | n/a |
+| 14 | Edges | argument-map.md + research D5 | P5 row | proposed |
+
+Untraced sentences: 0. No "(pending re-review)" marker remains: every cited item is counted or an accepted contrary
+entry after round 3. Quickstart: fields 6; words 274 (<= 275); prohibited phrases none; `argument-map.md` diff empty.
+
+Checklist `checklists/argument.md` (0/17) stays open for the reviewer.
+
+**Status: round-3 fixes applied, awaiting adversarial check.**

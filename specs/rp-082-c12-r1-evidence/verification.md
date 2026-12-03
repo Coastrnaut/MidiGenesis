@@ -33,3 +33,22 @@ Checklist `checklists/evidence.md` (0/20 checked) stays open for the independent
 decision; implementation proceeded.
 
 **Status: implemented, awaiting re-review.**
+
+## Round 3 (review-round3-C12, lead decisions of 2026-12-03)
+
+The reviewer confirmed all 5 merged links (supports) and both merged contrary entries; `review_status` set accordingly.
+Fixes applied in `lit/C12.json` (backup `sk-c12/backup-r3/`):
+
+| Item | Fix |
+|---|---|
+| arxiv:2609.28585 | entailment: maximum under attack; host-side caps contained every replayed attack (offline replay) |
+| arxiv:2502.02542 | entailment: no caller-side cap tested |
+| CoIn (doi:10.18653/2026.findings-emnlp.363) | Fig. 1 read (reasoning tokens often exceed answer tokens by an order of magnitude); entailment limited to "billed cost is large and opaque"; stays indirect |
+| HPCA | latency and GPU compute on local serving, not provider dollars |
+| Budget Boundary Effects (contrary) | unusable prefix worded as the declared completed-only rule (Sec 2: "a declared terminal rule"); equal-compute caveat; advisory overshoot; stays contrary-only in R1 |
+| Do NOT Think That Much (contrary) | year 2025, ICML 2025, OpenAlex W4405957960 |
+| Argument note | revision 5: containment attached only to the persistent-billable-state study; OverThink only decoy blow-ups; no "pending re-review" |
+
+Counts after review: **counted 9 (4 direct)**. BATS stays partial.
+
+**Status: round-3 fixes applied.**

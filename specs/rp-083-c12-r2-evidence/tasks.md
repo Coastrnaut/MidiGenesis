@@ -68,5 +68,14 @@ MVP = US1. Then the note, then the honest closure statement. Stop and report on 
 
 ## Phase 7: Convergence
 
-- [ ] T016 Lead's independent re-review of the 3 merged C12-R2 links (arxiv:2609.18112, arxiv:2611.23558, arxiv:2603.00356) and 2 merged contrary entries; C12-R2 stays at counted 2 until at least one passes, so the 3-link acceptance is not yet met per FR-001, FR-010, SC-002 (partial)
-- [ ] T017 Lead's re-review of FairServe (arxiv:2411.15997) wording after f274dff4, so the already-merged direct LLM-serving link can count per FR-001 (partial)
+- [X] T016 Lead's independent re-review of the 3 merged C12-R2 links (arxiv:2609.18112, arxiv:2611.23558, arxiv:2603.00356) and 2 merged contrary entries; C12-R2 stays at counted 2 until at least one passes, so the 3-link acceptance is not yet met per FR-001, FR-010, SC-002 (partial)
+- [X] T017 Lead's re-review of FairServe (arxiv:2411.15997) wording after f274dff4, so the already-merged direct LLM-serving link can count per FR-001 (partial)
+
+## Phase 8: Convergence
+
+- [X] T018 Rewrite C12-R2 `argument_note` per review-round3-C12: concede that throughput-fair shares (VTC, DLPM) left 28-32x TTFT spikes (Token Latency Fairness), FairServe in a trace-replay evaluation, Duru as slowdown-driven admission, latency not spend, transfer to per-role spend argued not measured, no "pending re-review" per FR-006 (missing)
+- [X] T019 Add a Token Latency Fairness contrary entry (Sec 1, Table 1) to C12-R2 per FR-006 (missing)
+- [X] T020 FairServe (arxiv:2411.15997): replace "simulator" with "trace-replay evaluation" in its link entry, set it to counted (round-3 verdict), `lead_fix` recorded per T017 (partial)
+- [X] T021 Merge the two FairServe C12-R2 contrary entries into one per T016 (partial)
+- [X] T022 Set `review_status` of the 3 merged links and 2 merged contrary entries to the round-3 verdict; Cunningham `entailment` limited to "per-tenant entitlements protected guaranteed tenants during overload"; Duru `entailment` worded as admission limits per FR-010 (partial)
+- [X] T023 Append a round-3 section to `specs/rp-083-c12-r2-evidence/verification.md` (counted 6, 4 direct) per plan: audit trace (partial)
