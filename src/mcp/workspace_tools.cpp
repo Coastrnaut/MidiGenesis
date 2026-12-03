@@ -220,9 +220,10 @@ void registerWorkspaceTools(ToolRegistry& r) {
            "tracks":{"type":"integer","minimum":0},"sections":{"type":"integer","minimum":0},"notes":{"type":"integer","minimum":0}}})",
         {"workspace.session", "score.read"}, SideEffect::ReadOnly, openProject);
     Json candIn = inputSchema({{"session_id", kSessionId}, {"project_id", kProjectId},
-                               {"transaction", R"({"type":"string","minLength":2,"maxLength":262144,"description":"MGL patch transaction JSON with base_revision and ops, as used by midigenesis mgl apply"})"},
+                               {"transaction", R"({"type":"string","minLength":2,"maxLength":262144})"},
                                {"from_candidate_id", kCandidateId}},
                               {"session_id", "project_id", "transaction"});
+    candIn["properties"]["transaction"]["description"] = Json(std::string(transactionOpsDoc()) + " Same format as midigenesis mgl apply.");  // MG-626
     Json candOut = Json::parse(R"({"type":"object","required":["candidate_id","project_id","base_revision","revision","notes_added","notes_removed","notes_modified","tracks_changed","sections_changed"],
         "properties":{"candidate_id":{"type":"string","pattern":"^c_[0-9a-f]{32}$"},"project_id":{"type":"string"},
         "notes_added":{"type":"integer","minimum":0},"notes_removed":{"type":"integer","minimum":0},"notes_modified":{"type":"integer","minimum":0}}})").value();

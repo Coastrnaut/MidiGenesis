@@ -56,8 +56,11 @@ Result<AiFlowSnapshot> flowSnapshot(ws::WorkspaceService& song, std::string_view
             break;
         case orch::LlmPlanStatus::Refused:
             snap.step = AiFlowStep::Plan;
-            snap.note = "The last plan was refused: " + (v.reasons.empty() ? std::string("no reason stored") : v.reasons.front().code) +
-                        ". Ask again or continue offline.";
+            snap.note = "The last plan was refused: " + (v.reasons.empty() ? std::string("no reason stored") : v.reasons.front().code) + ".";
+            // MG-624: the refused text is kept locally beside its reasons and can be repaired without sending anything.
+            if (!v.refusedMgl.empty()) snap.note += " Its text is kept in this song: choose Show refused plan to read and repair it.";
+            else if (v.refusedMglMissing) snap.note += " Its text is not in this copy (archives leave refused plans out).";
+            snap.note += " Ask again or continue offline.";
             break;
         case orch::LlmPlanStatus::ProviderFailed:
             snap.step = AiFlowStep::Plan;

@@ -109,6 +109,38 @@ midigenesis_ws health DIR [--min-free-mb N] [--json]
 - Disk-full behaviour is tested by simulation (a margin above the drive's free space, and an injected store failure),
   not by filling a real drive.
 
+## Albums (MG-629)
+
+A workspace can hold one album: a bible (album motifs as MGL THEME bodies, a harmonic signature, an instrument
+palette, a tempo band and a key set) and an ordered track list. Each produced track is a branch of the workspace named
+`album-<track id>`. The album format is `mg.album/1`; [tests/fixtures/album/album.json](../../tests/fixtures/album/album.json)
+is a 4-track example.
+
+| Command | What it does | Changes the workspace? |
+|---|---|---|
+| `midigenesis_ws album show DIR` | The album, its revision token and its tracks | no |
+| `midigenesis_ws album set DIR --file ALBUM.json [--base TOKEN] [--reason TEXT]` | Saves the whole album as a new revision (`--base` is required once an album exists) | yes |
+| `midigenesis_ws album add-track DIR --mgl FILE --id ID --base TOKEN [--title T] [--slot S] [--seed N]` | Compiles the plan into the new branch `album-ID` and adds or completes the track; key, tempo and energy come from the plan | yes |
+| `midigenesis_ws album sequence DIR [--apply --base TOKEN]` | Orders the tracks by the arc template; a preview unless `--apply` | only with `--apply` |
+| `midigenesis_ws album check DIR` | Arc report: readings per track and every template rule with the numbers that decided it | no |
+| `midigenesis_ws album history DIR` | Every album revision, oldest first | no |
+| `midigenesis_ws album export DIR --out FOLDER [--overwrite]` | Writes `NN-title.mid` and `NN-title.mgl` per track plus `manifest.json` | no |
+
+- **Arc template `classic-v1`**: the opener has the most energy (within the margin), energy alternates between
+  neighbours, the tempo peaks inside the album (not first or last), the closer is calmer than the opener and not
+  weaker than the weakest inner track by more than the margin, and neighbours do not share key, tempo and form. Tempo
+  outside the band and keys outside the key set are reported as album findings. Key flow (distance on the circle of
+  fifths) only breaks ties.
+- **Energy** of a produced track is the mean of its bar-weighted plan ENERGY (sections without ENERGY count 0.5),
+  notes per second divided by 32 (at most 1) and mean velocity divided by 127. A planned track without music uses its
+  planned energy. The margin (default 0.05) lets a fast middle track be slightly denser than the opener.
+- These readings are guards, not judgements of quality; only listening can judge the album.
+- Every change names the revision it was prepared against and is refused as stale (exit 7) when the album changed in
+  between. Album changes are the person's: assistants may read the album but cannot change it. A track's song
+  version and the album revision that names it are saved together.
+- Export writes only to the folder you name, never inside the workspace, never over an existing folder without
+  `--overwrite`, and through a temporary folder so the target never holds a partial album.
+
 ## Exit codes
 
 0 ok, 2 usage or unknown branch/version, 3 I/O (missing directory, not a workspace, cannot open or write),

@@ -1,0 +1,29 @@
+{
+  "schema": "mg.album/1",
+  "title": "Lantern Hours",
+  "concept": "One night at a coastal lighthouse in four watches (research pilot P0 bible, docs/lab/ep-pilot/BIBLE.md).",
+  "bible": {
+    "motifs": [
+      {"name": "BEACON", "mgl": "MOTIF A4 D5 E5 F#5 E5 E5 C#5 B4 A4; RHYTHM 1/4 1/8 1/8 1/4. 1/8 1/4 1/8 1/8 1/2"},
+      {"name": "TIDE", "mgl": "MOTIF F5 E5 D5 C5 Bb4 C5 D5 E5 D5; RHYTHM 1/4. 1/8 1/4 1/8 1/8 1/4. 1/8 1/4 1/4"}
+    ],
+    "harmonic_signature": "bVI-bVII-I",
+    "palette": [
+      {"part": "bass", "program": 38},
+      {"part": "pad", "program": 89},
+      {"part": "keys", "program": 4},
+      {"part": "lead", "program": 81},
+      {"part": "arpeggio", "program": 80}
+    ],
+    "tempo_band": {"min": 84, "max": 124},
+    "keys": ["D major", "B minor", "E minor", "G major"]
+  },
+  "arc_template": "classic-v1",
+  "margin": 0.05,
+  "tracks": [
+    {"id": "first-light", "title": "First Light", "key": "G major", "tempo": 84, "energy": 0.52, "slot": "unassigned"},
+    {"id": "squall-line", "title": "Squall Line", "key": "E minor", "tempo": 124, "energy": 0.78, "slot": "unassigned"},
+    {"id": "ignition", "title": "Ignition", "key": "D major", "tempo": 116, "energy": 0.82, "slot": "unassigned"},
+    {"id": "long-watch", "title": "Long Watch", "key": "B minor", "tempo": 92, "energy": 0.47, "slot": "unassigned"}
+  ]
+}
