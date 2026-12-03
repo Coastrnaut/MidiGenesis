@@ -1,0 +1,19 @@
+melody_guard_sweep: mg.melody_guards.v1, 187 lead engines, 3 seeds, objectives melody.motif_recurrence more + melody.stepwise_ratio more
+preset	engines	failures	top_on	entropy_on	stepwise_on	top_off	entropy_off	stepwise_off
+progressive_trance	187	0	lsys_algae_rhythm	0.547	0.832	lsys_dragon_turns	0.265	0.990
+techno	187	3	lsys_algae_rhythm	0.513	0.881	lsys_dragon_turns	0.304	0.969
+ambient	187	1	brownian_bridge_melody	0.513	0.890	lsys_dragon_turns	0.327	0.956
+synthwave	187	0	lsys_algae_rhythm	0.547	0.830	lsys_dragon_turns	0.269	0.986
+classical	187	1	lsys_algae_rhythm	0.563	0.807	lsys_dragon_turns	0.303	0.969
+cinematic	185	7	shepard_ascent	0.524	0.845	lsys_koch_melody	0.221	0.981
+jazz	173	45	collatz_melody	0.552	0.884	lsys_dragon_turns	0.364	0.931
+progressive_rock	187	5	lsys_algae_rhythm	0.508	0.892	lsys_dragon_turns	0.288	0.979
+piano_solo	187	1	lsys_algae_rhythm	0.538	0.807	lsys_dragon_turns	0.303	0.969
+house	(no lead role: skipped, as in the cookbook)
+downtempo	187	1	lsys_algae_rhythm	0.568	0.817	lsys_dragon_turns	0.297	0.974
+boom_bap	186	5	lsys_algae_rhythm	0.506	0.895	lsys_dragon_turns	0.287	0.980
+singer_songwriter	182	17	lsys_algae_rhythm	0.540	0.827	lsys_dragon_turns	0.279	0.983
+funk	(no lead role: skipped, as in the cookbook)
+bossa_nova	182	16	lsys_algae_rhythm	0.552	0.821	lsys_dragon_turns	0.296	0.975
+summary: 13 genres with a lead; guards on: top lead interval entropy >= 0.5 in 13; guards off: below 0.5 in 13
+exit 0
