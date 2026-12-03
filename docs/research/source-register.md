@@ -7112,6 +7112,383 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Decision: MG-595: progress as 'N of M' counts with text states.
 - Informs: MG-595
 
+### Round 5 song craft sources (MG-613)
+
+**S1100** Qixin Deng; Qikai Yang; Ruibin Yuan; Yipeng Huang; Yi Wang; Xubo Liu; Zeyue Tian; Jiahao Pan; Ge Zhang; Hanfeng Lin; Yizhi Li; Yinghao Ma; Jie Fu; Chenghua Lin; Emmanouil Benetos; Wenwu Wang; Guangyu Xia; Wei Xue; Yike Guo (2024). *ComposerX: Multi-Agent Symbolic Music Composition with LLMs*. arXiv preprint arXiv:2404.18081 (v2, 30 Apr 2024). DOI 10.48550/arXiv.2404.18081; <https://arxiv.org/abs/2404.18081>. Accessed 2026-12-02; verification: abstract (One read-only page fetch on 2026-12-02 (MG-613 research))
+
+- Claim (Abstract): LLMs struggle to produce well-structured music even with in-context learning and chain-of-thought prompting; a multi-agent framework markedly improves GPT-4's composition quality and yields coherent polyphonic pieces that follow user instructions.
+- Method: System paper with author evaluation (details in the full paper, not read).
+- Limitations / opposing findings: Abstract only: agent roles, listener numbers, success rates and costs quoted in the lab review were not re-verified here; the LLM writes every note in ABC; no external tools.
+- Provenance / licence: Cited and paraphrased only; no text copied.
+- Design hypothesis: Role specialization helps an LLM compose, and in MidiGenesis the specialists should plan and propose while engines write notes.
+- Alternatives: Single coordinator prompt (today's flow); LLM writing notes directly (rejected: notes not grounded in tools).
+- Test: scripts/round5_research_check.py (CTest docs.round5_research_mg613); owning feature tests per the Round 5 note
+- Decision: MG-614: run the generation specialists per track in the AI song flow.
+- Informs: MG-614
+
+**S1101** Peiling Lu; Xin Xu; Chenfei Kang; Botao Yu; Chengyi Xing; Xu Tan; Jiang Bian (2023). *MuseCoco: Generating Symbolic Music from Text*. arXiv preprint arXiv:2306.00110 (v1, 31 May 2023). DOI 10.48550/arXiv.2306.00110; <https://arxiv.org/abs/2306.00110>. Accessed 2026-12-02; verification: abstract (One read-only page fetch on 2026-12-02 (MG-613 research))
+
+- Claim (Abstract): Text-to-music is split into text-to-attribute understanding and attribute-to-music generation, with musical attributes as an explicit intermediate layer; the authors report about 20% higher objective control accuracy than baselines.
+- Method: System paper with objective and subjective evaluation.
+- Limitations / opposing findings: The attribute-to-music stage is a trained model (out of scope); fixed attribute set; abstract-level verification.
+- Provenance / licence: Cited and paraphrased only; no text copied.
+- Design hypothesis: An explicit, checkable attribute layer (MGL plan, lint and realized directives) gives an LLM controllable output.
+- Alternatives: Free-text prompts straight to engines (today's preset fallback).
+- Test: scripts/round5_research_check.py (CTest docs.round5_research_mg613); owning feature tests per the Round 5 note
+- Decision: MG-619 lint, MG-625 plan prompts, MG-637 realized directives.
+- Informs: MG-619, MG-625, MG-637
+
+**S1102** Peiwen Xing; Aske Plaat; Niki van Stein (2025). *CoComposer: LLM Multi-agent Collaborative Music Composition*. arXiv preprint arXiv:2509.00132 (v1, 29 Aug 2025). No DOI; <https://arxiv.org/abs/2509.00132>. Accessed 2026-12-02; verification: abstract (One read-only page fetch on 2026-12-02 (MG-613 research))
+
+- Claim (Abstract): Five cooperating agents modelled on the composition process, tested with GPT-4o, DeepSeek-V3 and Gemini-2.5-Flash and scored with an automatic audio aesthetics tool, beat earlier LLM multi-agent systems; MusicLM still sounded better, but CoComposer was more interpretable and editable.
+- Method: System paper with automatic aesthetics scoring.
+- Limitations / opposing findings: Evaluation by an aesthetics predictor, not listeners; abstract-level verification.
+- Provenance / licence: Cited and paraphrased only; no text copied.
+- Design hypothesis: Separate revision and review roles keep critique actionable and editable.
+- Alternatives: One combined critic-reviser role.
+- Test: scripts/round5_research_check.py (CTest docs.round5_research_mg613); owning feature tests per the Round 5 note
+- Decision: MG-614: specialist and reviewer roles kept separate.
+- Informs: MG-614
+
+**S1103** Xia Liang; Xingjian Du; Jiaju Lin; Pei Zou; Yuan Wan; Bilei Zhu (2024). *ByteComposer: a Human-like Melody Composition Method based on Language Model Agent*. arXiv preprint arXiv:2402.17785 (v2, 7 Mar 2024). No DOI; <https://arxiv.org/abs/2402.17785>. Accessed 2026-12-02; verification: abstract (One read-only page fetch on 2026-12-02 (MG-613 research))
+
+- Claim (Abstract): A four-stage agent workflow (conception analysis, draft composition, self-evaluation and modification, aesthetic selection) combining LLMs with symbolic generation models was rated by professional composers at about novice-composer level.
+- Method: System paper with expert multi-dimensional ratings.
+- Limitations / opposing findings: Melody only; small expert panel; abstract-level verification.
+- Provenance / licence: Cited and paraphrased only; no text copied.
+- Design hypothesis: Generating several drafts and then selecting is a distinct stage worth budgeting in campaigns.
+- Alternatives: One draft per brief.
+- Test: scripts/round5_research_check.py (CTest docs.round5_research_mg613); owning feature tests per the Round 5 note
+- Decision: MG-633: campaign stages include variants then selection.
+- Informs: MG-633
+
+**S1104** Ruibin Yuan; Hanfeng Lin; Yi Wang; Zeyue Tian; Shangda Wu; and 30 further authors (2024). *ChatMusician: Understanding and Generating Music Intrinsically with LLM*. arXiv preprint arXiv:2402.16153 (v1, 25 Feb 2024). No DOI; <https://arxiv.org/abs/2402.16153>. Accessed 2026-12-02; verification: abstract (One read-only page fetch on 2026-12-02 (MG-613 research))
+
+- Claim (Abstract): General-purpose LLMs do not yet transfer well to music; a LLaMA2 model continually trained on ABC notation composes structured pieces conditioned on chords, motifs and form and beats LLaMA2 and GPT-3.5 zero-shot on a college-level theory benchmark.
+- Method: Model paper with benchmark evaluation.
+- Limitations / opposing findings: A fine-tuned model (training is out of scope here); abstract-level verification.
+- Provenance / licence: Cited and paraphrased only; no text copied.
+- Design hypothesis: Without music training, an LLM needs explicit music rules and computed facts in its prompt.
+- Alternatives: Fine-tuning a music model (out of scope by project rule).
+- Test: scripts/round5_research_check.py (CTest docs.round5_research_mg613); owning feature tests per the Round 5 note
+- Decision: MG-628: songwriter rules in role prompts.
+- Informs: MG-628
+
+**S1105** Ziya Zhou; Yuhang Wu; Zhiyue Wu; Xinyue Zhang; Ruibin Yuan; Yinghao Ma; Lu Wang; Emmanouil Benetos; Wei Xue; Yike Guo (2024). *Can LLMs "Reason" in Music? An Evaluation of LLMs' Capability of Music Understanding and Generation*. ISMIR 2024 (arXiv:2407.21531). No DOI; <https://arxiv.org/abs/2407.21531>. Accessed 2026-12-02; verification: abstract (One read-only page fetch on 2026-12-02 (MG-613 research))
+
+- Claim (Abstract): Current LLMs struggle with song-level multi-step musical reasoning and often fail to apply the music knowledge they have learned.
+- Method: Benchmark evaluation of several LLMs.
+- Limitations / opposing findings: 2024-era models; prompting only; abstract-level verification.
+- Provenance / licence: Cited and paraphrased only; no text copied.
+- Design hypothesis: LLM claims about what notes do must be checked by tools, and rules must be given explicitly.
+- Alternatives: Trusting the model's own description of its music.
+- Test: scripts/round5_research_check.py (CTest docs.round5_research_mg613); owning feature tests per the Round 5 note
+- Decision: MG-613 method; MG-628 rules in prompts.
+- Informs: MG-613, MG-628
+
+**S1106** Kun Fang; Ziyu Wang; Gus Xia; Ichiro Fujinaga (2025). *Exploring GPT's Ability as a Judge in Music Understanding*. arXiv preprint arXiv:2501.13261 (v1, 22 Jan 2025). No DOI; <https://arxiv.org/abs/2501.13261>. Accessed 2026-12-02; verification: abstract (One read-only page fetch on 2026-12-02 (MG-613 research))
+
+- Claim (Abstract): GPT detected annotation errors in symbolic music at about 65% (beats), 65% (chords) and 60% (keys), above chance, and detection tended to improve when more music-concept information was given in the prompt.
+- Method: Experimental evaluation on three MIR tasks.
+- Limitations / opposing findings: Three tasks; preprint; model version not stated in the abstract.
+- Provenance / licence: Cited and paraphrased only; no text copied.
+- Design hypothesis: Critique and repair prompts should carry computed facts (lint findings, chord tones, metrics).
+- Alternatives: Raw notes only in the critic prompt.
+- Test: scripts/round5_research_check.py (CTest docs.round5_research_mg613); owning feature tests per the Round 5 note
+- Decision: MG-625: lint report and facts in repair and critic turns.
+- Informs: MG-625
+
+**S1107** Boyang Wang; Yash Vishe; Xin Xu; Zachary Novack; Xunyi Jiang; Julian McAuley; Junda Wu (2025). *CSyMR: Benchmarking Compositional Music Information Retrieval in Symbolic Music Reasoning*. arXiv preprint arXiv:2601.11556 (v1 16 Dec 2025, v2 27 Feb 2026). No DOI; <https://arxiv.org/abs/2601.11556>. Accessed 2026-12-02; verification: abstract (One read-only page fetch on 2026-12-02 (MG-613 research))
+
+- Claim (Abstract): On 126 multi-step symbolic music questions, a tool-augmented agent (ReAct controller with deterministic music21 analysis operators) beats LLM-only approaches by about 5-7 absolute accuracy points.
+- Method: Benchmark with a tool-augmented baseline.
+- Limitations / opposing findings: Analysis questions, not composition; multiple choice; abstract-level verification.
+- Provenance / licence: Cited and paraphrased only; no text copied.
+- Design hypothesis: Agents working through MidiGenesis's deterministic MCP tools should outperform unaided reasoning, so MCP tools must let them finish and keep work.
+- Alternatives: Prose-only agent interaction.
+- Test: scripts/round5_research_check.py (CTest docs.round5_research_mg613); owning feature tests per the Round 5 note
+- Decision: MG-626 authoring over MCP; MG-627 MCP usability.
+- Informs: MG-626, MG-627
+
+**S1108** Yichen Xu (2026). *Libretto: Giving LLM Agents a Sense of Musical Structure*. arXiv preprint arXiv:2606.22708 (v1, 21 Jun 2026). No DOI; <https://arxiv.org/abs/2606.22708>. Accessed 2026-12-02; verification: abstract (One read-only page fetch on 2026-12-02 (MG-613 research))
+
+- Claim (Abstract): LLM agents write and revise symbolic music in an LLM-oriented grammar with timing slots, voices and bars; each piece is placed in a corpus-calibrated space over rhythm, harmony, melody, texture, form and variation, used for retrieval, diagnosis, copy-risk control and self-revision.
+- Method: System paper.
+- Limitations / opposing findings: Abstract only: gate pass-rate changes and corpus size quoted in the lab review were not visible and are not claimed; no listening study stated.
+- Provenance / licence: Cited and paraphrased only; no text copied.
+- Design hypothesis: Measure against calibrated bands and revise only on detected failures; treat positions in the space as descriptive, not quality.
+- Alternatives: Optimizing metric scores directly (gameable).
+- Test: scripts/round5_research_check.py (CTest docs.round5_research_mg613); owning feature tests per the Round 5 note
+- Decision: MG-613 method; MG-619 lint before compile; MG-622 guards as alarms.
+- Informs: MG-613, MG-619, MG-622
+
+**S1109** Aman Madaan; Niket Tandon; Prakhar Gupta; Skyler Hallinan; Luyu Gao; Sarah Wiegreffe; Uri Alon; Nouha Dziri; Shrimai Prabhumoye; Yiming Yang; Shashank Gupta; Bodhisattwa Prasad Majumder; Katherine Hermann; Sean Welleck; Amir Yazdanbakhsh; Peter Clark (2023). *Self-Refine: Iterative Refinement with Self-Feedback*. arXiv preprint arXiv:2303.17651 (v2, 25 May 2023). No DOI; <https://arxiv.org/abs/2303.17651>. Accessed 2026-12-02; verification: abstract (One read-only page fetch on 2026-12-02 (MG-613 research))
+
+- Claim (Abstract): One LLM generating, critiquing and revising its own output over several rounds improved task performance by about 20% absolute on average across seven tasks, without extra training.
+- Method: Experimental, seven text tasks, human and automatic evaluation.
+- Limitations / opposing findings: Text tasks where the model can judge its own output; no music.
+- Provenance / licence: Cited and paraphrased only; no text copied.
+- Design hypothesis: A bounded repair turn helps when it carries specific feedback.
+- Alternatives: No repair turn.
+- Test: scripts/round5_research_check.py (CTest docs.round5_research_mg613); owning feature tests per the Round 5 note
+- Decision: MG-625: repair turn with the full lint report.
+- Informs: MG-625
+
+**S1110** Jie Huang; Xinyun Chen; Swaroop Mishra; Huaixiu Steven Zheng; Adams Wei Yu; Xinying Song; Denny Zhou (2024). *Large Language Models Cannot Self-Correct Reasoning Yet*. ICLR 2024 (arXiv:2310.01798). No DOI; <https://arxiv.org/abs/2310.01798>. Accessed 2026-12-02; verification: abstract (One read-only page fetch on 2026-12-02 (MG-613 research))
+
+- Claim (Abstract): Without external feedback, LLMs generally cannot correct their own reasoning and their accuracy sometimes drops after trying.
+- Method: Experimental, reasoning benchmarks.
+- Limitations / opposing findings: Reasoning tasks, not creative work; abstract-level verification.
+- Provenance / licence: Cited and paraphrased only; no text copied.
+- Design hypothesis: Repair must be grounded in external checks (validator, lint, metrics), not in self-critique alone.
+- Alternatives: Free self-critique rounds.
+- Test: scripts/round5_research_check.py (CTest docs.round5_research_mg613); owning feature tests per the Round 5 note
+- Decision: MG-625: repair driven by validator and lint output.
+- Informs: MG-625
+
+**S1111** Pedro Neto; Martin Hartmann; Geoff Luck; Petri Toiviainen (2024). *The algorithmic nature of song-sequencing: statistical regularities in music albums*. arXiv preprint arXiv:2408.04383 (v1, 8 Aug 2024). DOI 10.48550/arXiv.2408.04383; <https://arxiv.org/abs/2408.04383>. Accessed 2026-12-02; verification: abstract (One read-only page fetch on 2026-12-02 (MG-613 research))
+
+- Claim (Abstract): In professional albums, songs with higher valence, energy and loudness tend to open the album and consecutive tracks often alternate up and down in valence and energy; the regularities were used to automate sequencing.
+- Method: Corpus study of album track order.
+- Limitations / opposing findings: Album count not stated on the abstract page; audio features, not symbolic; weak-to-moderate support per the authors.
+- Provenance / licence: Cited and paraphrased only; no text copied.
+- Design hypothesis: A default arc template (strong opener, alternating energy) is a defensible, testable sequencing rule.
+- Alternatives: Sequencing by similarity; learned sequencing (out of scope).
+- Test: scripts/round5_research_check.py (CTest docs.round5_research_mg613); owning feature tests per the Round 5 note
+- Decision: MG-629 arc template.
+- Informs: MG-629
+
+**S1112** Pedro Neto; Martin Hartmann; Geoff Luck; Petri Toiviainen (2025). *An album is a story: Feature arcs in sequences of tracks*. PLOS ONE 20(7): e0316963. DOI 10.1371/journal.pone.0316963; <https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0316963>. Accessed 2026-12-02; verification: abstract (One read-only page fetch on 2026-12-02 (MG-613 research))
+
+- Claim (Abstract): 130 music professionals sequenced a hypothetical album: tempo followed an inverted U across positions, valence, arousal and loudness a U; key showed no sequencing pattern except one position pair; agreement was highest on the opener.
+- Method: Behavioural sequencing experiment with feature analysis.
+- Limitations / opposing findings: Hypothetical album sets and audio features; small effects per the lab review (not re-read).
+- Provenance / licence: Cited and paraphrased only; no text copied.
+- Design hypothesis: Use a tempo peak mid-album and energy U-shape as the arc template, with key flow only a soft tie-break.
+- Alternatives: Hard key-flow constraints (not supported).
+- Test: scripts/round5_research_check.py (CTest docs.round5_research_mg613); owning feature tests per the Round 5 note
+- Decision: MG-629 arc and key tie-break; MG-630 curves.
+- Informs: MG-629, MG-630
+
+**S1113** Vincent Herrmann; Dylan R. Ashley; Juergen Schmidhuber (2024). *Automatic Album Sequencing*. ISMIR 2024 late-breaking demo (arXiv:2411.07772, v2 26 Nov 2024). No DOI; <https://arxiv.org/abs/2411.07772>. Accessed 2026-12-02; verification: abstract (One read-only page fetch on 2026-12-02 (MG-613 research))
+
+- Claim (Abstract): A tool sequences uploaded tracks with a narrative-essence method; a direct transformer orderer beats random but not the narrative method.
+- Method: Demo paper.
+- Limitations / opposing findings: Learned audio features (training out of scope); no numbers in the abstract.
+- Provenance / licence: Cited and paraphrased only; no text copied.
+- Design hypothesis: Explicit hand-defined arc templates over computable features are a practical substitute for learned ordering.
+- Alternatives: Learned sequencer (out of scope).
+- Test: scripts/round5_research_check.py (CTest docs.round5_research_mg613); owning feature tests per the Round 5 note
+- Decision: MG-629 explicit arc templates.
+- Informs: MG-629
+
+**S1114** J. A. Burgoyne; D. Bountouridis; J. M. H. van Balen; H. Honing (2013). *Hooked: A Game for Discovering What Makes Music Catchy*. Proceedings of the 14th International Society for Music Information Retrieval Conference (ISMIR 2013). No DOI; <https://research-portal.uu.nl/en/publications/hooked-a-game-for-discovering-what-makes-music-catchy/>. Accessed 2026-12-02; verification: abstract (One read-only page fetch on 2026-12-02 (MG-613 research); the ISMIR PDF returned binary content, metadata and abstract read from the Utrecht research portal)
+
+- Claim (Abstract (Utrecht research portal record)): A recognition game showed that recall times differ across song segments and that players were less accurate than expected at predicting their own recall.
+- Method: Game-based pilot study.
+- Limitations / opposing findings: Known commercial songs; recognition, not first-listen appeal; pilot scale.
+- Provenance / licence: Cited and paraphrased only; no text copied.
+- Design hypothesis: Hook recurrence should be measured, and a single listener's self-report of catchiness is weak evidence.
+- Alternatives: Asking the model or listener whether a hook is catchy.
+- Test: scripts/round5_research_check.py (CTest docs.round5_research_mg613); owning feature tests per the Round 5 note
+- Decision: MG-615 recurrence measurable; MG-623 hook metrics; MG-632 owner ratings framed as preference.
+- Informs: MG-615, MG-623, MG-632
+
+**S1115** J. Van Balen; J. A. Burgoyne; D. Bountouridis; D. Muellensiefen; R. C. Veltkamp (2015). *Corpus Analysis Tools for Computational Hook Discovery*. ISMIR 2015: Proceedings of the 16th International Society for Music Information Retrieval Conference, pp. 227-233. No DOI; <https://dare.uva.nl/id/0e1ecfa0-23fe-451d-bc60-3d5f73d8209f>. Accessed 2026-12-02; verification: abstract (One read-only page fetch on 2026-12-02 (MG-613 research); UvA repository record read)
+
+- Claim (Abstract (UvA repository record)): Corpus-relative (second-order) audio descriptors and audio bigram distributions explain song recognition data from a music game about as well as symbolic features and improve the model when combined with them.
+- Method: Corpus analysis with recognition data.
+- Limitations / opposing findings: Audio of known commercial pop; recognition, not appeal.
+- Provenance / licence: Cited and paraphrased only; no text copied.
+- Design hypothesis: A hook metric should measure distinctiveness relative to the rest of the song as well as recurrence.
+- Alternatives: Recurrence only.
+- Test: scripts/round5_research_check.py (CTest docs.round5_research_mg613); owning feature tests per the Round 5 note
+- Decision: MG-623 hook distinctiveness.
+- Informs: MG-623
+
+**S1116** Elizabeth Hellmuth Margulis (2013). *On Repeat: How Music Plays the Mind*. Oxford University Press (print 9 Dec 2013; Oxford Academic online 23 Jan 2014). DOI 10.1093/acprof:oso/9780199990825.001.0001; <https://academic.oup.com/book/9924>. Accessed 2026-12-02; verification: publisher page (One read-only page fetch on 2026-12-02 (MG-613 research))
+
+- Claim (Book landing page: abstract): Repetition is treated as central to how people experience music, drawing on cognitive science, ritual, infant-directed speech and neuroscience to explain why people enjoy hearing music again.
+- Method: Book-length synthesis.
+- Limitations / opposing findings: No prescriptive repetition ratios; publisher abstract only; mostly Western evidence.
+- Provenance / licence: Cited and paraphrased only; no text copied.
+- Design hypothesis: Recurrence of themes within a song and of motifs across an album is worth measuring as a descriptor.
+- Alternatives: Ignoring recurrence (today's 0 reading).
+- Test: scripts/round5_research_check.py (CTest docs.round5_research_mg613); owning feature tests per the Round 5 note
+- Decision: MG-615 theme recurrence; MG-630 cross-track motifs.
+- Informs: MG-615, MG-630
+
+**S1117** Lianmin Zheng; Wei-Lin Chiang; Ying Sheng; and 10 further authors (2023). *Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena*. NeurIPS 2023 Datasets and Benchmarks Track (arXiv:2306.05685). No DOI; <https://arxiv.org/abs/2306.05685>. Accessed 2026-12-02; verification: abstract (One read-only page fetch on 2026-12-02 (MG-613 research))
+
+- Claim (Abstract): LLM judges show position bias, verbosity bias, self-enhancement bias and limited reasoning; the authors propose mitigations for some of these.
+- Method: Benchmark study.
+- Limitations / opposing findings: Text chat tasks; the mitigation method is not described in the abstract.
+- Provenance / licence: Cited and paraphrased only; no text copied.
+- Design hypothesis: Any LLM A/B between song candidates must control for answer position.
+- Alternatives: Single-order judging.
+- Test: scripts/round5_research_check.py (CTest docs.round5_research_mg613); owning feature tests per the Round 5 note
+- Decision: MG-631 two-order judge.
+- Informs: MG-631
+
+**S1118** Peiyi Wang; Lei Li; Liang Chen; Zefan Cai; Dawei Zhu; Binghuai Lin; Yunbo Cao; Qi Liu; Tianyu Liu; Zhifang Sui (2023). *Large Language Models are not Fair Evaluators*. arXiv preprint arXiv:2305.17926 (v2, 30 Aug 2023). No DOI; <https://arxiv.org/abs/2305.17926>. Accessed 2026-12-02; verification: abstract (One read-only page fetch on 2026-12-02 (MG-613 research))
+
+- Claim (Abstract): Swapping the order of candidates can change an LLM judge's ranking; the proposed calibration uses evidence before rating, balanced position calibration over both orders, and human-in-the-loop review of hard cases.
+- Method: Experimental study with human annotations.
+- Limitations / opposing findings: Text responses; abstract-level verification.
+- Provenance / licence: Cited and paraphrased only; no text copied.
+- Design hypothesis: Run each A/B in both orders, aggregate, and escalate disagreements to the owner.
+- Alternatives: Random order once.
+- Test: scripts/round5_research_check.py (CTest docs.round5_research_mg613); owning feature tests per the Round 5 note
+- Decision: MG-631 both orders, tie or escalation.
+- Informs: MG-631
+
+**S1119** Lin Shi; Chiyu Ma; Wenhua Liang; Xingjian Diao; Weicheng Ma; Soroush Vosoughi (2025). *Judging the Judges: A Systematic Study of Position Bias in LLM-as-a-Judge*. AACL-IJCNLP 2025 (arXiv:2406.07791, v9 11 Nov 2025). No DOI; <https://arxiv.org/abs/2406.07791>. Accessed 2026-12-02; verification: abstract (One read-only page fetch on 2026-12-02 (MG-613 research))
+
+- Claim (Abstract): Across 15 judges and over 150,000 evaluations, position bias is not random, varies by judge and task, and depends strongly on the quality gap between candidates; repetition stability, position consistency and preference fairness are used as measures.
+- Method: Large-scale empirical study.
+- Limitations / opposing findings: Text and code tasks; no music.
+- Provenance / licence: Cited and paraphrased only; no text copied.
+- Design hypothesis: Close song candidates are where judges flip most, so the flip rate must be recorded per provider.
+- Alternatives: Assuming bias is random noise.
+- Test: scripts/round5_research_check.py (CTest docs.round5_research_mg613); owning feature tests per the Round 5 note
+- Decision: MG-631 flip rate per provider.
+- Informs: MG-631
+
+**S1120** David Temperley (2007). *The melodic-harmonic 'divorce' in rock*. Popular Music 26(2), 323-342 (Cambridge University Press). DOI 10.1017/S0261143007001249; <https://www.cambridge.org/core/journals/popular-music/article/melodicharmonic-divorce-in-rock/33D93CFAE1EDBC800B86318078D35F7C>. Accessed 2026-12-02; verification: abstract (One read-only page fetch on 2026-12-02 (MG-613 research))
+
+- Claim (Abstract): Rock melodies often separate from the harmony (non-chord tones that do not resolve by step), mainly in pentatonic melodies and in verses rather than choruses; a common pattern is a stratified verse followed by a unified chorus.
+- Method: Music-theoretic analysis of rock examples.
+- Limitations / opposing findings: Rock repertoire; abstract-level verification.
+- Provenance / licence: Cited and paraphrased only; no text copied.
+- Design hypothesis: Melody-chord fit guards and snapping must be optional and style- and section-aware (stricter in choruses).
+- Alternatives: One strict chord-tone rule for every style.
+- Test: scripts/round5_research_check.py (CTest docs.round5_research_mg613); owning feature tests per the Round 5 note
+- Decision: MG-620, MG-621 optional fit realizations; MG-623 section-aware fit; MG-635 genre conventions.
+- Informs: MG-620, MG-621, MG-623, MG-635
+
+**S1121** David Temperley; Trevor de Clercq (2013). *Statistical Analysis of Harmony and Melody in Rock Music*. Journal of New Music Research 42(3), 187-204. DOI 10.1080/09298215.2013.788039; <https://api.crossref.org/works/10.1080/09298215.2013.788039>. Accessed 2026-12-02; verification: bibliographic record (One read-only page fetch on 2026-12-02 (MG-613 research); Crossref record (publisher page refused automated access))
+
+- Claim (Crossref metadata record): The article presents a statistical analysis of harmony and melody in a rock corpus (title, authors, journal, volume, issue and pages confirmed).
+- Method: Corpus study.
+- Limitations / opposing findings: Bibliographic record only: no abstract or numbers were read; cited for its existence as a rock corpus source.
+- Provenance / licence: Cited and paraphrased only; no text copied.
+- Design hypothesis: Genre presets and section-aware fit metrics should cite corpus statistics where they exist.
+- Alternatives: Uncited conventions.
+- Test: scripts/round5_research_check.py (CTest docs.round5_research_mg613); owning feature tests per the Round 5 note
+- Decision: MG-623 section-aware fit; MG-635 rock preset conventions.
+- Informs: MG-623, MG-635
+
+**S1122** David R. Hunter (2004). *MM algorithms for generalized Bradley-Terry models*. The Annals of Statistics 32(1), 384-406. DOI 10.1214/aos/1079120141; <https://api.crossref.org/works/10.1214/aos/1079120141>. Accessed 2026-12-02; verification: abstract (One read-only page fetch on 2026-12-02 (MG-613 research); Crossref record with abstract)
+
+- Claim (Abstract (Crossref record)): Minorization-maximization gives iterative maximum likelihood algorithms for a wide class of Bradley-Terry generalizations, with simple conditions that guarantee convergence to the unique maximum likelihood estimator.
+- Method: Statistical methods paper.
+- Limitations / opposing findings: Estimation method only; says nothing about listener reliability.
+- Provenance / licence: Cited and paraphrased only; no text copied.
+- Design hypothesis: Owner A/B ratings can be fitted with a convergent Bradley-Terry estimator; disconnected comparison graphs need handling.
+- Alternatives: Win counts only.
+- Test: scripts/round5_research_check.py (CTest docs.round5_research_mg613); owning feature tests per the Round 5 note
+- Decision: MG-632 Bradley-Terry ratings.
+- Informs: MG-632
+
+**S1123** Mozilla sccache contributors (2026). *sccache - Shared Compilation Cache (README)*. GitHub repository mozilla/sccache. No DOI; <https://github.com/mozilla/sccache>. Accessed 2026-12-02; verification: official page (One read-only page fetch on 2026-12-02 (MG-613 research))
+
+- Claim (README: Usage (CMake; MSVC debug info), Installation): sccache is a ccache-like compiler cache supporting MSVC among others; with CMake 3.4+ it is set through CMAKE_C_COMPILER_LAUNCHER and CMAKE_CXX_COMPILER_LAUNCHER; MSVC builds need /Z7 debug info (CMake 3.25+: CMAKE_MSVC_DEBUG_INFORMATION_FORMAT with CMP0141 NEW); Windows installs via scoop, winget or cargo; Apache-2.0.
+- Method: Project documentation.
+- Limitations / opposing findings: No performance figures; behaviour with the Visual Studio generator not stated.
+- Provenance / licence: Cited and paraphrased only; no text copied.
+- Design hypothesis: Use sccache only when already installed (never downloaded by the build) and switch debug info to embedded for cached configurations.
+- Alternatives: No cache; a different launcher.
+- Test: scripts/round5_research_check.py (CTest docs.round5_research_mg613); owning feature tests per the Round 5 note
+- Decision: MG-639 build cache.
+- Informs: MG-639
+
+**S1124** Kitware (CMake documentation) (2026). *<LANG>_COMPILER_LAUNCHER (target property)*. CMake documentation (latest). No DOI; <https://cmake.org/cmake/help/latest/prop_tgt/LANG_COMPILER_LAUNCHER.html>. Accessed 2026-12-02; verification: official page (One read-only page fetch on 2026-12-02 (MG-613 research))
+
+- Claim (Property description): The property gives a launcher command line that the build runs with the compiler and its arguments (examples distcc, ccache); it is supported by the Makefile and Ninja generators, added in CMake 3.4 and initialized from CMAKE_<LANG>_COMPILER_LAUNCHER.
+- Method: Tool documentation.
+- Limitations / opposing findings: Visual Studio generators are not listed as supported.
+- Provenance / licence: Cited and paraphrased only; no text copied.
+- Design hypothesis: Enable the launcher only for Ninja/Makefile presets and only when the cache tool is found.
+- Alternatives: Wrapper scripts replacing cl.exe.
+- Test: scripts/round5_research_check.py (CTest docs.round5_research_mg613); owning feature tests per the Round 5 note
+- Decision: MG-639 build cache.
+- Informs: MG-639
+
+**S1125** Kitware (CMake documentation) (2026). *CMAKE_MSVC_DEBUG_INFORMATION_FORMAT*. CMake documentation (latest). No DOI; <https://cmake.org/cmake/help/latest/variable/CMAKE_MSVC_DEBUG_INFORMATION_FORMAT.html>. Accessed 2026-12-02; verification: official page (One read-only page fetch on 2026-12-02 (MG-613 research))
+
+- Claim (Variable description; values; CMP0141 note): Since CMake 3.25 the variable selects Embedded (-Z7), ProgramDatabase (-Zi) or EditAndContinue (-ZI) per configuration and only takes effect when policy CMP0141 is NEW before the first project() call.
+- Method: Tool documentation.
+- Limitations / opposing findings: Says nothing about compiler caches.
+- Provenance / licence: Cited and paraphrased only; no text copied.
+- Design hypothesis: Embedded debug info makes MSVC objects cacheable without changing program behaviour.
+- Alternatives: Keeping /Zi (not cacheable per S1123).
+- Test: scripts/round5_research_check.py (CTest docs.round5_research_mg613); owning feature tests per the Round 5 note
+- Decision: MG-639 build cache.
+- Informs: MG-639
+
+**S1126** Qwen team (Alibaba) (2026). *Qwen3.8-27B model card (thinking control)*. Hugging Face model card Qwen/Qwen3.8-27B. No DOI; <https://huggingface.co/Qwen/Qwen3.8-27B>. Accessed 2026-12-02; verification: official page (One read-only page fetch on 2026-12-02 (MG-613 research))
+
+- Claim (Qwen3.8 Highlights (Flexible Thinking Control); Instruct (or Non-Thinking) Mode; Best Practices): Thinking is on by default and can be switched off per request with enable_thinking false; reasoning depth is set with reasoning_effort (default xhigh, also medium and low); separate sampling settings are recommended for thinking and non-thinking modes.
+- Method: Vendor model documentation.
+- Limitations / opposing findings: Whether LM Studio forwards these chat-template arguments was not checked; no thinking token budget is described.
+- Provenance / licence: Cited and paraphrased only; no text copied.
+- Design hypothesis: The plan stage for local Qwen should request low reasoning effort or non-thinking mode to cut the 94% reasoning share seen in pilot P1a.
+- Alternatives: Leaving default thinking (4-14 minutes per plan).
+- Test: scripts/round5_research_check.py (CTest docs.round5_research_mg613); owning feature tests per the Round 5 note
+- Decision: MG-625 Qwen reasoning control; MG-642 real run settings.
+- Informs: MG-625, MG-642
+
+**S1127** Anthropic (2026). *Batch processing (Message Batches API)*. Claude Platform documentation. No DOI; <https://platform.claude.com/docs/en/build-with-claude/batch-processing>. Accessed 2026-12-02; verification: official page (One read-only page fetch on 2026-12-02 (MG-613 research))
+
+- Claim (Message Batches API; Batch limitations; Pricing; Retrieving batch results): Batches run Messages requests asynchronously at 50% of standard prices, up to 100,000 requests or 256 MB; results are available when all complete or after 24 hours, expire if unfinished in 24 hours, are kept 29 days, and may come back in any order, matched by custom_id.
+- Method: Official API documentation.
+- Limitations / opposing findings: Not eligible for zero data retention; asynchronous results do not suit interactive stages.
+- Provenance / licence: Cited and paraphrased only; no text copied.
+- Design hypothesis: Campaign checkpoints must key every request by a stable id so resume never duplicates spend, whether or not batches are used.
+- Alternatives: Synchronous requests only.
+- Test: scripts/round5_research_check.py (CTest docs.round5_research_mg613); owning feature tests per the Round 5 note
+- Decision: MG-633 campaigns.
+- Informs: MG-633
+
+**S1128** Diataxis documentation framework (2026). *How-to guides (Diataxis)*. diataxis.fr. No DOI; <https://diataxis.fr/how-to-guides/>. Accessed 2026-12-02; verification: official page (One read-only page fetch on 2026-12-02 (MG-613 research))
+
+- Claim (Key principles (Address real-world complexity; Omit the unnecessary; Provide a set of instructions; Describe a logical sequence; Pay attention to naming)): A how-to guide is goal-oriented: a logical sequence of actions for a real-world task, without explanation or reference digressions, titled by what it achieves.
+- Method: Documentation framework guidance.
+- Limitations / opposing findings: No empirical evaluation; author not named on the page.
+- Provenance / licence: Cited and paraphrased only; no text copied.
+- Design hypothesis: The song and album chapter is a sequence of reachable commands per stage, with explanations linked rather than inline.
+- Alternatives: Narrative tutorial chapter.
+- Test: scripts/round5_research_check.py (CTest docs.round5_research_mg613); owning feature tests per the Round 5 note
+- Decision: MG-640 song and album guide.
+- Informs: MG-640
+
+### Round 5 features (sources added so far)
+
+| Feature | Sources or rationale |
+|---|---|
+| MG-613 | S1105, S1108 |
+| MG-614 | S1100, S1102 |
+| MG-615 | S1114, S1116 |
+| MG-619 | S1101, S1108 |
+| MG-620 | S1120 |
+| MG-621 | S1120 |
+| MG-622 | S1108 |
+| MG-623 | S1114, S1115, S1120, S1121 |
+| MG-625 | S1101, S1106, S1109, S1110, S1126 |
+| MG-626 | S1107 |
+| MG-627 | S1107 |
+| MG-628 | S1104, S1105 |
+| MG-629 | S1111, S1112, S1113 |
+| MG-630 | S1112, S1116 |
+| MG-631 | S1117, S1118, S1119 |
+| MG-632 | S1114, S1122 |
+| MG-633 | S1103, S1127 |
+| MG-635 | S1120, S1121 |
+| MG-637 | S1101 |
+| MG-639 | S1123, S1124, S1125 |
+| MG-640 | S1128 |
+| MG-642 | S1126 |
+
 ## Excluded candidates (not counted)
 
 | Candidate | Reason |
@@ -7138,6 +7515,8 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | Scarr, Cockburn, Gutwin and Quinn, Dips and ceilings (CHI 2011) | Publisher page refused automated fetch (HTTP 403, 2026-12-01, MG-583) and the metadata record had no abstract; not relied on. |
 | Kelleher and Pausch, Stencils-based tutorials (CHI 2005) | Publisher page refused automated fetch (HTTP 403, 2026-12-01, MG-583) and the metadata record had no abstract; not relied on. |
 | Logic Pro User Guide: Main window interface (Apple) | Automated retrieval (2026-12-01, MG-583) returned only the guide's navigation, not the article body; not relied on. |
+| Adams, On the Metrical Techniques of Flow in Rap Music (Music Theory Online 15.5, 2009) | Fetched 2026-12-02 (MG-613); concerns rap vocal delivery, not instrumental preset conventions; not relied on. |
+| Wickelmaier and Umbach (2009) AES 126th Convention paired-comparison paper | Exact title not captured in the lab review and not re-fetched (MG-613); Bradley-Terry sources S039 and S1122 used instead. |
 
 **S815** The Qt Company (living document (Qt 6)). *QThreadPool Class (Qt 6)*. Qt 6 documentation. DOI none; <https://doc.qt.io/qt-6/qthreadpool.html>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-547 research); start, tryStart, maxThreadCount and tryTake descriptions read.)
 
