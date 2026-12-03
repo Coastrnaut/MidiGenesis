@@ -16,6 +16,7 @@
 #include "midigenesis/mcp/tool_registry.h"
 #include "midigenesis/mgl/lint.h"
 #include "midigenesis/mgl/parser.h"
+#include "midigenesis/mgl/register_plan.h"
 
 using namespace mg;
 namespace mcp = mg::mcp;
@@ -84,6 +85,7 @@ private slots:
     void annotationsAndOrder();
     void mglToolsEndToEnd();
     void mglLintTool();  // MG-619
+    void mglRegistersTool();  // MG-638
 };
 
 void TestMcpRegistry::registrySchemaExportValidates() {
@@ -332,6 +334,51 @@ void TestMcpRegistry::mglLintTool() {
     args["extra"] = Json(1);
     auto strict = reg.call("mgl.lint", args, ctx);
     QVERIFY(strict && strict->isError);
+}
+
+// MG-638: whole-mix register planner over MCP is read/propose only: the proposal comes back as text, nothing is applied.
+void TestMcpRegistry::mglRegistersTool() {
+    const auto reg = mcp::builtinRegistry();
+    const auto* spec = reg.find("mgl.registers");
+    QVERIFY(spec);
+    QCOMPARE(spec->sideEffect, mcp::SideEffect::ReadOnly);
+    QCOMPARE(spec->capabilities, std::vector<std::string>{"mgl.read"});
+    QVERIFY(!spec->inputSchema["additionalProperties"].asBool(true));
+    QVERIFY(!spec->outputSchema["additionalProperties"].asBool(true));
+    const std::string plan = mgtest::readText(std::string(MG_FIXTURE_DIR) + "/mgl/register_planner/crowded.mgl");
+    QVERIFY(!plan.empty());
+    mcp::ToolContext ctx;
+    Json args = Json::object();
+    args["source"] = Json(plan);
+    JsonArray seeds;
+    seeds.push_back(Json(1));
+    args["seeds"] = Json(seeds);
+    auto r = reg.call("mgl.registers", args, ctx);
+    QVERIFY(r && !r->isError);
+    const auto errs = mcp::validate(spec->outputSchema, r->structured);
+    for (const auto& e : errs) qWarning() << QString::fromStdString(e.path) << QString::fromStdString(e.message);
+    QVERIFY(errs.empty());
+    QVERIFY(r->structured["ok"].asBool(false) && r->structured["parseOk"].asBool(false));
+    mgl::RegisterPlanOptions o;
+    o.seeds = {1};
+    const auto core = mgl::planRegisters(*mgl::parseAny(plan).document, o);
+    QCOMPARE(r->structured["changed"].asBool(false), core.changed);
+    QCOMPARE(QString::fromStdString(r->structured["proposedText"].asString()), QString::fromStdString(core.proposedText));
+    QVERIFY(core.changed && core.afterMean < core.beforeMean);
+    QVERIFY(!r->structured["proposedText"].asString().empty());
+
+    Json bad = Json::object();
+    bad["source"] = Json("this is not { valid mgl");
+    auto b = reg.call("mgl.registers", bad, ctx);
+    QVERIFY(b && !b->isError);
+    QVERIFY(!b->structured["parseOk"].asBool(true) && !b->structured["ok"].asBool(true));
+    QVERIFY(mcp::validate(spec->outputSchema, b->structured).empty());
+
+    JsonArray four;
+    for (int i = 1; i <= 4; ++i) four.push_back(Json(i));
+    args["seeds"] = Json(four);
+    auto tooMany = reg.call("mgl.registers", args, ctx);
+    QVERIFY(tooMany && tooMany->isError);
 }
 
 MG_QTEST_APPLESS_MAIN(test_mcp_registry, TestMcpRegistry)
