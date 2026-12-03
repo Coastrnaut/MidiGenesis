@@ -124,7 +124,7 @@ def check(text, register, root):
                 errs.append(f"ERROR evidence: {fid} path '{p}' is outside the allowed roots")
             elif not path_exists(root, p):
                 errs.append(f"ERROR evidence: {fid} path '{p}' does not exist")
-            elif p.startswith("docs/lab/"):
+            elif p.startswith("docs/lab/") and not p.startswith("docs/lab/engineering/"):  # engineering records are not research evidence
                 lab = True
         if not lab and not (sids & set(sources)):
             errs.append(f"ERROR evidence: {fid} cites neither a docs/lab path nor a registered source")

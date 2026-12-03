@@ -438,7 +438,7 @@ class ReportsTest(unittest.TestCase):
             self.assertEqual(r["scope"]["last"], "MG-643")
             self.assertEqual([x["round"] for x in r["rounds"]], [1, 2, 3, 4, 5])
             self.assertEqual([sum(x["states"].values()) for x in r["rounds"]], [136, 165, 280, 30, 32])
-            self.assertEqual(r["rounds"][4]["plan"], "autocreator.md")
+            self.assertEqual(r["rounds"][4]["plan"], "docs/lab/engineering/autocreator.md")
             self.assertEqual(r["rounds"][3]["plan"], "docs/lab/engineering/rounds/archive/autocreator-round4.md")
             self.assertEqual(r["round4"]["ids"], "MG-582..MG-611")
             self.assertIn("round5", r["spec_dirs"])

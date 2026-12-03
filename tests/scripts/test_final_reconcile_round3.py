@@ -431,7 +431,7 @@ class FinalReconcileRound4LayoutTest(FinalReconcileRound3Test):
         act.write_text(act.read_text(encoding="utf-8") + "\n#### MG-450 — Feature 450\n", encoding="utf-8")
         r, out = self.verify()
         self.assertEqual(r.returncode, 1, out)
-        self.assertIn("MG-450: defined in autocreator.md, expected docs/lab/engineering/rounds/archive/autocreator-round3.md", out)
+        self.assertIn("MG-450: defined in docs/lab/engineering/autocreator.md, expected docs/lab/engineering/rounds/archive/autocreator-round3.md", out)
 
     def test_duplicated_planned_id_is_an_error(self):
         act = self.repo / "docs/lab/engineering/autocreator.md"
@@ -450,7 +450,7 @@ class FinalReconcileRound4LayoutTest(FinalReconcileRound3Test):
         self.assertNotIn("planned (not in the ledger yet)", out)
         rep = self.report()
         self.assertEqual(rep["scope"]["last"], "MG-610")
-        self.assertEqual([x["plan"] for x in rep["rounds"]][2:], ["docs/lab/engineering/rounds/archive/autocreator-round3.md", "autocreator.md"])
+        self.assertEqual([x["plan"] for x in rep["rounds"]][2:], ["docs/lab/engineering/rounds/archive/autocreator-round3.md", "docs/lab/engineering/autocreator.md"])
         self.assertIn("round4", rep["spec_dirs"])
         md = (self.repo / "docs" / "lab" / "engineering" / "release" / "final-reconciliation.md").read_text(encoding="utf-8")
         self.assertIn("# Final reconciliation (MG-580, MG-001..MG-610)", md)
