@@ -104,3 +104,8 @@ Round-3 write scope adds the claim-level fields of lit/C01.json (revised_claim, 
 
 - [X] T049 Fix the claim counterargument: "Text2Score's lower tempo match, which its authors compare with Midi-LLM, ..." and ComposerX "key and time signature" (also "on explicit key, time signature and tempo"); add CL-R8 items and a round-8 wording_log entry per review-round8-C01 and FR-004 (contradicts)
 - [X] T050 Remove the stale argument-map line-32 open item from the node and the gaps text; keep the node at <=275 words with Claim equal to revised_claim per FR-002/FR-008 (partial)
+
+## Phase 15: Convergence (RP-002 FR-002 joining clause, 2026-12-03)
+
+- [X] T051 Add a joining clause to the C01 Warrant in docs/lab/paper/argument-nodes/C01.md saying how R1-R4 together reach the claim: "Jointly, R1 gives the gap; R2 and R4 confine it to structure; R3 bounds plan fidelity." (R1 adherence gap; R2 validity and R4 bar-duration/length bookkeeping = 'mainly where direct writing fails structurally'; R3 lossy translation = 'brief-to-target fidelity is lossy and unmeasured'); nothing stronger than Claim (final), no new facts, per specs/rp-002-argument-nodes/spec.md FR-002 and its 'Checklist review 2026-12-03' clarification (missing)
+- [X] T052 Keep the six fields <= 275 words by the RP-002 count (node_words.py): trimmed 'and' to ';' in R4 and 'Not bearing: X3 (C03, C16), X4 (C07), X5 (C08), X6 (C13), X7 (C14)' to 'Not bearing: X3-X7' (the mapping is in the other nodes' Experiments fields); 269 -> 274 (partial)

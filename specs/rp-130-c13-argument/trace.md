@@ -132,3 +132,11 @@ Node words: 268 in the six fields including bold labels (heading and Check line 
 | Warrant | uncertainty changes comparisons | counted link | C13-R4 Radzikowski accepted (review-round5-C13), '(pending re-review)' dropped from the R4 argument_note; warrant still cites Agarwal and Yin | Table 1 |
 | Qualifiers | MG-622 guards cover MCP evolve tools only; CLI campaign unguarded | repository | src/mcp/evolution_tools.cpp; src/evolution/campaign.cpp:160-164; MG-622 pass (gate 20261203T181655Z) | origin/main |
 | Check | review-round5-C13 fixes applied (pending lead) | outside word count | lit/C13.json round5_review_response | - |
+
+## FR-002 joining clause (2026-12-03, RP-002)
+
+Node words: 275 by node_words.py (RP-002 rule); 269 before.
+
+| Field | Statement | Source | Locator |
+|---|---|---|---|
+| Warrant | Jointly: R1 bars a quality reading; R2-R4 make values conditional: diagnostics | lit/C13.json revised_claim; C13-R1..R4 revised_text and argument_note | R1 'none has been shown to stand for overall quality'; R2 matched reference; R3 'exploitation is a risk that grows with optimisation pressure'; R4 'gaps of a few percent can be seed artefacts' |
