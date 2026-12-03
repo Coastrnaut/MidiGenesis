@@ -41,7 +41,7 @@ Single pass after the evidence features; MVP = US1 (six fields), US2 adds the ed
 
 ## Phase 6: Convergence
 
-- [ ] T011 Lead: run the adversarial check on `docs/lab/paper/argument-nodes/C08.md` after the RP-066..RP-069 re-reviews; drop or keep the "(unreviewed)" Nápoles et al. 2018 qualifier per the re-review verdict and confirm the omitted C05 edge per spec Assumptions (partial)
+- [X] T011 Lead: run the adversarial check on `docs/lab/paper/argument-nodes/C08.md` after the RP-066..RP-069 re-reviews; drop or keep the "(unreviewed)" Nápoles et al. 2018 qualifier per the re-review verdict and confirm the omitted C05 edge per spec Assumptions (partial) — done: lit/review-round3-C08.json and review-round4/5-C08.json node_review (C05 non-edge confirmed; no '(unreviewed)' marker left in argument-nodes/C08.md), applied in 0bcb5a4e; ledger RP-125 done 28db304c
 
 ## Phase 7: Convergence
 

@@ -44,7 +44,7 @@ Single pass after the evidence features; MVP = US1 (six fields), US2 adds the ed
 - [X] T011 Lead adversarial check (review-round8-C03.json: node follows from counted links) of `docs/lab/paper/argument-nodes/C03.md`; set node status from "drafted" to checked per FR-001 (partial)
 - [X] T012 After lead re-review of the revision 3 links (Yeh 2021, Aspromallis 2016, Braga 2025, Brown 2004, Collins 2015, Hsu-Greer 2023, Gui 2024, Retkowski 2024), drop the "unreviewed" markers or remove dropped citations from the node per FR-003 (partial)
 - [X] T013 Align C03 claim-level revised_claim in `docs/lab/paper/lit/C03.json` with the R2 revised_text ("no graded form or length adherence study") per RP-047 T014 and plan: claim wording (partial)
-- [ ] T014 Lead merges the node's Edges into `docs/lab/paper/argument-map.md` (no dependency corrections proposed) per plan: merge owned by lead (missing)
+- [X] T014 Lead merges the node's Edges into `docs/lab/paper/argument-map.md` (no dependency corrections proposed) per plan: merge owned by lead (missing) — done: 64d59a13 (argument-map edges reconciliation, C03 node edges); docs/lab/paper/argument-map.md Edges rows for C03
 
 ## Phase 7: Convergence
 
@@ -64,7 +64,7 @@ Single pass after the evidence features; MVP = US1 (six fields), US2 adds the ed
 
 ## Phase 9: Convergence
 
-- [ ] T025 Lead: independent re-review of the four claim_contrary entries merged from redteam-RP-140 (ChatMusician, MIDI-LLM, ComposerX, Zhou et al.), the new revised_claim and the claim-level redteam_response; teach integrate.py to read claim_contrary if it should appear in the register per redteam-C03.json (RP-140) and the merge rule (revision 3 needs independent re-review) (missing; owned by the lead)
+- [X] T025 Lead: independent re-review of the four claim_contrary entries merged from redteam-RP-140 (ChatMusician, MIDI-LLM, ComposerX, Zhou et al.), the new revised_claim and the claim-level redteam_response; teach integrate.py to read claim_contrary if it should appear in the register per redteam-C03.json (RP-140) and the merge rule (revision 3 needs independent re-review) (missing; owned by the lead) — done (re-review): lit/review-round4-C03.json and review-round5-C03.json contrary_reviews (claim: ChatMusician, MIDI-LLM, ComposerX, Zhou et al.); integrate.py still ignores claim_contrary (review-round5-C03.json integrate_py_note); the four works reach counterarguments.md through the counterargument prose; a tools/integrate.py change is a lead decision outside this feature
 
 ## Phase 10: Convergence
 
@@ -113,3 +113,7 @@ Single pass after the evidence features; MVP = US1 (six fields), US2 adds the ed
 ## Phase 17: Convergence
 
 - [X] T049 Apply the CALIF trade-off to the claim-level counterargument field and add a round-8 wording_log entry; node untouched unless needed (<=275 words) per review-round8-C03.json fixes_needed (partial)
+
+## Phase 18: Convergence
+
+- [ ] T050 Lead: decide whether `docs/lab/paper/tools/integrate.py` renders the claim-level `claim_contrary` entries (ChatMusician, MIDI-LLM, ComposerX, Zhou et al., Text2Score) in counterarguments.md and the evidence register with role contrary, or record that the counterargument prose suffices, per T025 and review-round5-C03.json integrate_py_note (partial)

@@ -89,8 +89,8 @@ argument-map.md.
 ## Phase 6: Convergence
 
 - [X] T017 Lead: settle the C02 -> C01 edge. The C02 node says "depends on C01" but the C01 node says "C02 sibling, no edge"; align one of the two nodes when merging into argument-map.md, per contract item 6 (partial)
-- [ ] T018 Lead: accept the peer-node heading `### C02 (RP-119) - ...` (used by C01, C04-C06) or switch to the contract's `## C02` when merging, in argument-nodes/C02.md per contract item 1 (contradicts)
-- [ ] T019 Lead: run the adversarial check on argument-nodes/C02.md and, after the RP-042..045 re-review, move any confirmed merged link from "Open items" into the Qualifiers or Experiments text if it changes them, per FR on provisional links (partial)
+- [X] T018 Lead: accept the peer-node heading `### C02 (RP-119) - ...` (used by C01, C04-C06) or switch to the contract's `## C02` when merging, in argument-nodes/C02.md per contract item 1 (contradicts) — done: peer-node heading accepted; spec.md Clarifications and FR-011 now name `### C02 (RP-119) - <short title>` (checklist pass, 2026-12-03); node unchanged
+- [X] T019 Lead: run the adversarial check on argument-nodes/C02.md and, after the RP-042..045 re-review, move any confirmed merged link from "Open items" into the Qualifiers or Experiments text if it changes them, per FR on provisional links (partial) — done: adversarial node checks in lit/review-round3-C02.json, review-round4-C02.json and review-round5-C02.json node_review, applied in c2129540, 4c842a7d, 26269853; no confirmed merged link is left in Open items; ledger RP-119 done 7167a7a4. The node's closing Check line still says 'lead adversarial check pending' (stale; node file outside this tidy-up)
 
 Status: implemented, awaiting the lead's re-review and adversarial check.
 
@@ -124,3 +124,7 @@ Status: implemented, awaiting the lead's re-review and adversarial check.
 - [X] T036 Record a claim-level round-5 review_response and wording_log entry in lit/C02.json; update quickstart Results (missing)
 
 Note (round 5): results recorded in research.md (the round-5 brief limits writes to tasks.md, research.md and trace.md, so quickstart.md was left unchanged).
+
+## Phase 11: Convergence
+
+- [ ] T037 Lead: update the stale closing Check line of `docs/lab/paper/argument-nodes/C02.md` ("lead adversarial check pending") to record the completed node checks (review-round3..5-C02.json node_review; T019) per FR on node status (partial)

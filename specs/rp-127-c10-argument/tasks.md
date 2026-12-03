@@ -70,7 +70,7 @@ adversarial check"; the lead merges the node into argument-map.md.
 
 ## Phase 6: Convergence
 
-- [ ] T017 Reconcile the node heading with FR-011: the node uses the sibling-node form `### C10 (RP-127) - ...` with "Claim (final)" and "Strongest counterargument" labels, while FR-011 names a `## C10` heading; the lead chooses one form for all nodes when merging into argument-map.md, in docs/lab/paper/argument-nodes/C10.md per FR-011 (contradicts)
+- [X] T017 Reconcile the node heading with FR-011: the node uses the sibling-node form `### C10 (RP-127) - ...` with "Claim (final)" and "Strongest counterargument" labels, while FR-011 names a `## C10` heading; the lead chooses one form for all nodes when merging into argument-map.md, in docs/lab/paper/argument-nodes/C10.md per FR-011 (contradicts) — done: spec.md FR-011 and Clarifications now name the sibling-node form `### C10 (RP-127) - <short title>` (checklist pass, 2026-12-03); node heading unchanged. 15 of 20 nodes use this form; C03, C07, C08, C14 and C15 use `## Cxx`
 
 ## Phase 7: Convergence
 
