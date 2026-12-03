@@ -58,3 +58,24 @@ The R4 warrant does not say "not a monotonic proxy": the inverted-U links are me
 FR-013 asks for "confirmed" or "flagged for the lead". The lead's Phase B decision 3 (2026-12-03) set the C20 and C18
 edges to "related to (proposed)" and allowed the C09 edge only when scoped to the audit trail of in-workspace changes,
 matching C09's own node. The node follows the lead decision; "proposed" stands in for "flagged for the lead".
+
+## Red team RP-156 revision (2026-12-03, T018-T021)
+
+Strongest counterargument now the RP-156 one (LLM-imported material), which reaches all four reasons; the earlier false-assurance entry is subsumed (lit/C19.json counterargument). Claim adopts the RP-156 proposed wording, adapted (wording_log; claim-level redteam_response CL-01..CL-04).
+
+| # | Field | Statement | Source | Kind |
+|---|---|---|---|---|
+| R1 | Claim | Deterministic part auditable; near-literal overlap flagged at an unmeasured error rate; misses LLM-imported material; licence fields an unverified user declaration; not proof of originality, lawful use or quality | lit/C19.json revised_claim; R1-R4 revised_text | counted links + red-team record |
+| R2 | Warrant | Provenance traces recorded steps | matrix C19-R1 Miles2007the (counted, indirect) | counted |
+| R3 | Warrant | Similarity flags near-literal overlap with stated references | matrix C19-R2 Yin2022measuring (counted, direct) | counted |
+| R4 | Warrant | Licence record documents only the user's declaration (conceded) | matrix C19-R3 Longpre2024a (counted; main finding contrary); MidiGenesis records a user-declared licence (R3 must_answer) | counted + concession |
+| R5 | Warrant | Novelty differs from merit; R4 bars merit, R2 bars originality | matrix C19-R4 Madison2017repeated (counted, direct); RP-156 R4 must_answer | counted |
+| R6 | Qualifiers | Largest symbolic test 30/40 at an in-sample cutoff | Yuan et al. 2023, C19-R2 contrary (merged redteam-RP-156) | provisional (pending re-review), not sole support for any warrant |
+| R7 | Counterargument | Provenance cannot see, attribution cannot recover LLM-imported material | Li et al. 2025, Cooper et al. 2025, C19-R1 contrary (merged redteam-RP-156) | provisional (pending re-review); red-team record |
+| R8 | Response | Conceded; overlap-risk assessment awaits RQ19 | preregistration.json deferred arm (RQ19) | prereg record |
+| R9 | Experiments | X1 72/72, 60/60; X4 80/80 each | experiments.md X1, X4 (unchanged) | experiment result |
+| R10 | Edges | Unchanged statuses (C09, C13 confirmed; C20, C18 proposed) | rows 21-24 above | unchanged |
+
+Node words (excluding heading and Check line, wc): 270 (limit 275). Untraced statements: 0. Provisional items marked "(pending re-review)": Yuan et al.; Li et al.; Cooper et al.
+
+Evidence state after RP-156: C19-R1 counted 2 (0 direct), merged pending 2 links + 3 contrary; C19-R2 counted 3 (3 direct), merged pending 1 link + 5 contrary; C19-R3 counted 3 (1 direct), merged pending 2 links + 3 contrary; C19-R4 counted 3 (1 direct after Ritchie relabel), merged pending 4 links + 2 contrary.
