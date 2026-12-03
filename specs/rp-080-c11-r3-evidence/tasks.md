@@ -61,3 +61,7 @@ lit/search-log-C11.jsonl, lit/screening-C11.csv; no git writes; `.specify/featur
 
 ## Phase 10: Convergence
 - [X] T024 Rajesh et al.: "the paper does not hold the weight format fixed across runtimes, which support different formats"; extend locator and verified.locator_read to setup (p. 2) and Table 1, per review-round6 contrary_reviews (partial)
+
+## Phase 11: Convergence
+- [X] T025 C11-R3 revised_text and argument_note: latency reports state the configuration and provider-reported cache counts, stay descriptive and compare only interleaved repeated runs; the build records per-call cost and cache counts but no per-call latency (include/midigenesis/ai/audit.h:40-57; include/midigenesis/ai/budget.h:97-110), per lit/review-round7-C11.json issue 3 (contradicts)
+- [X] T026 Rajesh et al. finding: "the paper does not report which weight format each ranking figure used"; add the MLC ablation (about 210 tok/s AWQ 4-bit vs 190 tok/s FP16); align limitations, per review-round7 issue 8 (partial)

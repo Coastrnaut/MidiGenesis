@@ -1,7 +1,7 @@
 {
  "claim": "C11",
  "claim_text": "A provider-neutral layer enables scoped local-versus-remote comparison.",
- "revised_claim": "Design rationale, not an empirical finding: a provider-neutral layer can make comparisons between stated configurations (model version, weight precision, runtime, hardware, provider) more interpretable; it does not isolate locality, because the local and remote arms differ below the layer and the same weights diverge across serving stacks (Gao et al.; Cai et al., preprint), mostly in surface form where measured (Reddy, preprint), so isolating local-versus-remote serving would need the same open weights run locally and through a hosted provider. No study found evaluates such a layer; the closest, HAL (Kapoor et al., ICLR 2026), runs a cross-provider harness with cost logging and failure rubrics but does not test whether it makes comparisons more interpretable. The cited work motivates its parts: a common task contract, per-provider and per-model-version capability checks backed by output validation, per-call cost and latency records, and failure categories reported both separately and inside model results; but a single common prompt and format can itself favour some models (multi-prompt evaluation is preferable); one provider documents its thinking budget as a guide rather than a cap and reports thought-token counts above its visible summarised output (Tran and Kiela), and hidden reasoning tokens are billed but not inspectable by the client (argued by CoIn), so cost records state that token counts come from the provider; token counts are not comparable across tokenizers; latency depends on the local runtime and weight format and on provider cache state and load, so it is recorded with the stated configuration and reported cache counts and kept descriptive; and conclusions stay scoped to the recorded model versions (the MidiGenesis Claude connect step selects the newest Opus available to the key rather than a user-pinned version, and no check compares the requested with the served model).",
+ "revised_claim": "Design rationale, not an empirical finding: a provider-neutral layer can make comparisons between stated configurations (model version, weight precision, runtime, hardware, provider) more interpretable; it does not isolate locality, because the local and remote arms differ below the layer and the same weights diverge across serving stacks (Gao et al.; Cai et al., preprint), mostly in surface form where measured (Reddy, preprint), so isolating local-versus-remote serving would need the same open weights run locally and through a hosted provider. No study found evaluates such a layer; the closest, HAL (Kapoor et al., ICLR 2026), runs a cross-provider harness with cost logging and failure rubrics but does not test whether it makes comparisons more interpretable. The cited work motivates its parts: a common task contract, per-provider and per-model-version capability checks backed by output validation, per-call cost records (latency is not yet recorded per call), and failure categories reported both separately and inside model results; but a single common prompt and format can itself favour some models (multi-prompt evaluation is preferable); one provider documents its thinking budget as a guide rather than a cap and reports thought-token counts above its visible summarised output (Tran and Kiela), and hidden reasoning tokens are billed but not inspectable by the client (argued by CoIn), so cost records state that token counts come from the provider; token counts are not comparable across tokenizers; latency depends on the local runtime and weight format and on provider cache state and load, so any latency report states the configuration and reported cache counts and stays descriptive; and conclusions stay scoped to the recorded model versions (the MidiGenesis Claude connect step selects the newest Opus available to the key rather than a user-pinned version, and no check compares the requested with the served Claude model).",
  "reasons": [
   {
    "id": "C11-R1",
@@ -230,9 +230,9 @@
      "version": "preprint",
      "access": "full_text",
      "locator": "Abstract; Sec 4.1-4.3 (pp. 6-8); Sec 5.3 Limitations",
-     "finding": "With the same declared open weights at temperature 0, inter-provider exact-output agreement on creative prompts was 0% for every model; agreement on code was 30-70%, which the Abstract calls semantic but Sec 4.2 reports as exact-match (the paper is inconsistent); exact repeats within a provider ranged from 67% to 100% per cell. Task correctness was similar across cells: every cell passed at least 92% of code test cases (18 of 22 at 100%) and at least 75% of factual prompts, except arithmetic, where 4 of 22 cells fell below 75% (the Sec 4.4 empty-output case) (Sec 4.1); the author says the creative divergence is not a model-quality finding, and semantic-match determinism exceeds 95% in most cells (Sec 4.3, non-determinism mostly format-level).",
-     "entailment": "contrary: The same declared weights diverge across serving stacks and runs mostly in surface form (task correctness was similar), so a common contract does not hold the serving stack fixed, and outputs compared through it differ in form by stack as well as by model.",
-     "bearing": "The same declared weights diverge across serving stacks and runs mostly in surface form (task correctness was similar), so a common contract does not hold the serving stack fixed, and outputs compared through it differ in form by stack as well as by model.",
+     "finding": "With the same declared open weights at temperature 0, inter-provider exact-output agreement on creative prompts was 0% for every model; agreement on code was 30-70%, which the Abstract calls semantic but Sec 4.2 reports as exact-match (the paper is inconsistent); exact repeats within a provider ranged from 67% to 100% per cell. Task correctness, by the author's Sec 4.1 counts, was similar across cells: every cell passed at least 92% of code test cases (18 of 22 at 100%), all 22 reached 75% on factual and 18 of 22 on arithmetic prompts; these counts do not reconcile with Sec 4.4, where two GPT-OSS-20B cells (DeepInfra, Novita) returned empty content on factual and arithmetic prompts, so the similarity holds for the non-empty cells; the author says the creative divergence is not a model-quality finding, and semantic-match determinism exceeds 95% in most cells (Sec 4.3, non-determinism mostly format-level).",
+     "entailment": "contrary: The same declared weights diverge across serving stacks and runs mostly in surface form (task correctness was similar in the non-empty cells), so a common contract does not hold the serving stack fixed, and outputs compared through it differ in form by stack as well as by model.",
+     "bearing": "The same declared weights diverge across serving stacks and runs mostly in surface form (task correctness was similar in the non-empty cells), so a common contract does not hold the serving stack fixed, and outputs compared through it differ in form by stack as well as by model.",
      "context": "3,564 temperature-zero completions through OpenRouter with provider pinning: 7 open-weight models in 22 (model, provider) cells (FP4 to BF16), 54 prompts, 3 repetitions.",
      "limitations": "Single-author, non-peer-reviewed preprint; one snapshot (May 2026); 54 hand-written prompts; creative tasks scored by exact match only; open-weight models on third-party hosts, no closed first-party provider. Calls went through OpenRouter (dependency listed in Sec 5.3).",
      "directness": "direct",
@@ -247,11 +247,11 @@
      "verified": {
       "identity": "OpenAlex W7162104115 (title, 1 author, 2026, Research Square; DOI 10.21203/rs.3.rs-9776212/v1)",
       "hash_match": true,
-      "locator_read": "Abstract; Sec 4.1 (correctness baseline, p. 6); Sec 4.2-4.3 (pp. 7-8); Sec 5.3",
+      "locator_read": "Abstract; Sec 4.1 (correctness baseline, p. 6); Sec 4.2-4.3 (pp. 7-8); Sec 5.3; Sec 4.4 (pp. 8-9, round 7)",
       "date": "2026-12-03",
       "by": "RP-078"
      },
-     "change": "round 5: Abstract vs Sec 4.2 inconsistency stated; correctness baseline, not-a-quality-finding and surface-form qualifiers added (review-round5-C11.json); round 6: arithmetic exception added"
+     "change": "round 5: Abstract vs Sec 4.2 inconsistency stated; correctness baseline, not-a-quality-finding and surface-form qualifiers added (review-round5-C11.json); round 6: arithmetic exception added; round 7: Sec 4.1 counts reported as the author's and the Sec 4.4 conflict named (review-round7-C11.json issue 1)"
     }
    ],
    "note": "Narrowed to acknowledge that the contract itself is a treatment. Evidence round 2: OLMES added (published setup differences change rankings).",
@@ -311,7 +311,7 @@
   {
    "id": "C11-R2",
    "text": "Because capability checks prevent unsupported requests.",
-   "revised_text": "Because providers and model versions differ in which structured-output and parameter features they actually support and in the behaviour served under a declared model name, declared capabilities are checked per provider and model version and backed by empirical probes and output validation; such checks reduce unsupported requests but cannot detect undeclared serving changes, model substitution or silent failures such as empty output returned as success, which validating each output (or flagging finish_reason length with empty content) catches (budget-control differences are documented by providers, not measured).",
+   "revised_text": "Because providers and model versions differ in which structured-output and parameter features they actually support and in the behaviour served under a declared model name, declared capabilities are checked per provider and model version against provider-listed and documented capabilities and backed by output validation (empirical probes would add evidence; the build runs none); such checks reduce unsupported requests but cannot detect undeclared serving changes, model substitution or silent failures such as empty output returned as success, which validating each output (or flagging finish_reason length with empty content) catches (budget-control differences are documented by providers, not measured).",
    "status": "narrowed",
    "links": [
     {
@@ -376,7 +376,7 @@
      "finding": "Between the March and June 2023 versions, GPT-4's directly executable code fell from 52.0% to 10.0%, because responses added markdown fences despite instructions (Sec 3.5, Fig. 9).",
      "entailment": "Behaviour served under the same model name, including its output formatting, changed across versions, so capability assumptions need per-version checks and validated outputs.",
      "context": "GPT-3.5 and GPT-4 API snapshots on LeetCode and other tasks.",
-     "limitations": "Drift study of one vendor; shows behaviour drift rather than feature support, so it supports only the pinned-version clause.",
+     "limitations": "Drift study of one vendor; shows behaviour drift rather than feature support, so it supports only the model-version clause.",
      "directness": "direct",
      "counterevidence": "none found",
      "cache_sha256": "7b77f2727a8e702607dd1bedfefdce1d26358619ef10be67746a445bb1efb96f",
@@ -399,7 +399,7 @@
      "access": "full_text",
      "locator": "Abstract and Sec 1 (pp. 1-2); Sec 5 \"Auditing Inference API Providers\" (pp. 7-8), footnote 7",
      "finding": "Auditing nine commercial providers that serve four Llama models, a two-sample test flagged 11 of 31 endpoints as serving output distributions different from Meta's reference weights; only two providers disclosed distribution-altering optimizations (quantization, semantic caching).",
-     "entailment": "Shows that a model name declared by a provider does not guarantee the behaviour actually served, so capabilities must be checked per provider and pinned version rather than assumed from the declaration.",
+     "entailment": "Shows that a model name declared by a provider does not guarantee the behaviour actually served, so capabilities must be checked per provider and model version rather than assumed from the declaration.",
      "context": "Llama-3/3.1 8B-405B endpoints from nine API providers, Summer 2024; MMD tests with a string kernel.",
      "limitations": "Tests output distributions, not structured-output or budget features; one model family; snapshot in time.",
      "directness": "direct",
@@ -427,7 +427,7 @@
      "access": "full_text",
      "locator": "Sec 3.2 (models and sampling, p. 6-7); Sec 4.1, Table 2 (p. 9)",
      "finding": "Nine OpenAI and Anthropic models (gpt-4o, gpt-4o-mini, gpt-5.6-luna, gpt-5.6-sol, gpt-5.6-terra, claude-haiku-4-5-20251001, claude-sonnet-4-6, claude-sonnet-5, claude-opus-4-8) called through the vendors' APIs in August 2026: the GPT-5.6 family, Sonnet 5 and Opus 4.8 rejected the temperature parameter and ran at provider defaults, only the Haiku request named a dated snapshot and most endpoints returned the requested alias, and per-model schema-validation failure rates at the medium tier ranged from 3.5% to 66.1% with different dominant failure categories; the author notes these per-model figures are not matched in sampling or collection and does not attribute the differences to model capability alone.",
-     "entailment": "Shows that request parameters and structured-output behaviour differ per provider and model alias, so capabilities must be checked per provider and pinned version rather than assumed.",
+     "entailment": "Shows that request parameters and structured-output behaviour differ per provider and model alias, so capabilities must be checked per provider and model version rather than assumed.",
      "context": "Prompt-enforced Pydantic schemas on HotpotQA and FinanceBench questions; 3,997 generation attempts, August 2026.",
      "limitations": "Single-author preprint; prompt-enforced schemas, not native structured-output modes; the author notes the per-model figures are not matched in sampling (temperature, token ceilings, collection dates); validation retries let 948 of 973 runs complete. Countable part: the request-parameter and alias facts and that failure patterns differ per model, not a ranking. The paper also names a matched subset (HotpotQA, medium tier, same questions; Table A1) comparable across models (round-4 review).",
      "directness": "direct",
@@ -611,8 +611,8 @@
     }
    ],
    "note": "No study directly evaluates request-time capability gating; reason narrowed to the variability that motivates it. Evidence round 2: Gao et al. (ICLR 2025) added; provider endpoints under one model name serve different models.",
-   "argument_note": "JSONSchemaBench (structured-output engines support different schema subsets, and a schema being accepted did not mean outputs complied), Chen et al. (the behaviour served under one model name changed between versions, including its output formatting), Gao et al. (endpoints serving the same named Llama models served different output distributions) and Verma (several current models rejected a temperature parameter, most endpoints returned only an alias, and failure patterns differed by model in figures the author notes are unmatched, so not a ranking) entail that declared capabilities and model names do not fix actual behaviour, so checks are made per provider and model version and backed by empirical probes. Budget controls rest only on provider documentation quoted by Tran and Kiela (partial), so they are stated as documented, not measured. Conceded: checks reduce rather than prevent unsupported requests, because empty output with finish_reason length billed as success (one documented case; Reddy, preprint), substituted models that text checks cannot detect (Cai et al., preprint) and identity failures on third-party compatible endpoints (Zhang et al.) pass declaration-based checks; validating every response as MGL books empty, truncated or invalid output as a failure but cannot detect a substitution. Also conceded: a passed check does not show that a model can do the task (ToolBeHonest), validation retries absorbed most of Verma's failures, some deviations Gao et al. detected were small in task terms, and no study evaluates request-time capability gating itself.",
-   "argument_note_revision": 7,
+   "argument_note": "JSONSchemaBench (structured-output engines support different schema subsets, and a schema being accepted did not mean outputs complied), Chen et al. (the behaviour served under one model name changed between versions, including its output formatting), Gao et al. (endpoints serving the same named Llama models served different output distributions) and Verma (several current models rejected a temperature parameter, most endpoints returned only an alias, and failure patterns differed by model in figures the author notes are unmatched, so not a ranking) entail that declared capabilities and model names do not fix actual behaviour, so checks are made per provider and model version against listed and documented capabilities and backed by validating each output. Budget controls rest only on provider documentation quoted by Tran and Kiela (partial), so they are stated as documented, not measured. Conceded: checks reduce rather than prevent unsupported requests, because empty output with finish_reason length billed as success (one documented case; Reddy, preprint), substituted models that text checks cannot detect (Cai et al., preprint) and identity failures on third-party compatible endpoints (Zhang et al.) pass declaration-based checks; validating every response as MGL books empty, truncated or invalid output as a failure but cannot detect a substitution. Also conceded: a passed check does not show that a model can do the task (ToolBeHonest), validation retries absorbed most of Verma's failures, some deviations Gao et al. detected were small in task terms, and no study evaluates request-time capability gating itself.",
+   "argument_note_revision": 8,
    "redteam_response": [
     {
      "finding": "verdict concede; must_answer: checks reduce rather than prevent; silent serving failures and identity substitution pass declaration-based checks; say which output validation catches them",
@@ -667,7 +667,7 @@
   {
    "id": "C11-R3",
    "text": "Because cost and latency records expose tradeoffs.",
-   "revised_text": "Because cost records expose cost-quality trade-offs between models and providers within a stated configuration, and per-call latency records show that the cheapest configuration is not always the fastest (one preprint); latency depends on the local runtime, weight format and hardware and on provider cache state and load, so it is recorded with the stated configuration and the provider-reported cache counts, kept descriptive, and not compared as a property of locality.",
+   "revised_text": "Because cost records expose cost-quality trade-offs between models and providers within a stated configuration, and per-call latency records in one preprint show that the cheapest configuration is not always the fastest; latency depends on the local runtime, weight format and hardware and on provider cache state and load, so latency reports state the configuration and the provider-reported cache counts, stay descriptive, and are not compared as a property of locality (the build records per-call cost and cache counts, not yet per-call latency).",
    "status": "narrowed",
    "links": [
     {
@@ -756,7 +756,7 @@
      "access": "full_text",
      "locator": "Abstract; Sec 1 contributions; Table 1 and Sec 4 (cost and TTFT per provider, Fig. 3); Sec 5.3 provider implementation variability; Sec 6 ablations",
      "finding": "Across over 500 agent sessions with OpenAI, Anthropic and Google models (GPT-5.2, GPT-4o, Claude Sonnet 4.5, Gemini 2.5 Pro), prompt caching cut API cost by 41-80% and time to first token by 6-31% in Table 1 (the Abstract and Sec 1 say 13-31%) depending on model and cache strategy; full-context caching regressed GPT-4o TTFT by 8.8%, the strategy that maximised cost savings did not always maximise latency gains, and TTFT varied with server load, network conditions and provider infrastructure.",
-     "entailment": "Per-call cost and latency records show that the cheapest cache setting is not always the fastest, with provider-specific gains, so latency is recorded with the cache configuration.",
+     "entailment": "Per-call cost and latency records show that the cheapest cache setting is not always the fastest, with provider-specific gains, so latency reports state the cache configuration.",
      "context": "Long-horizon web-search agent benchmark; flagship models of three providers; four cache strategies.",
      "limitations": "Industry preprint (PwC authors); one benchmark (DeepResearch Bench), one 10k-token prompt setting, n = 40 unpaired sessions per condition; the cost-latency divergence is between cache strategies within each model, not between models or providers, and no task quality is measured; TTFT only; load and network effects are the authors' attribution, not measured; the Abstract (13-31%) and Table 1 (6-31%) disagree on TTFT gains; the latency clause of C11-R3 rests on this one preprint.",
      "directness": "direct",
@@ -790,7 +790,7 @@
      "access": "full_text",
      "locator": "Abstract; Sec 1; Sec 3 (statistical audit of TTFT distributions); Sec 4.2 Tables 1-2",
      "finding": "Statistical audits of time-to-first-token distributions for cache hits versus misses detected prompt caching in 8 of 17 LLM API providers (September-October 2024) and global cache sharing across users in 7, so response times depend on provider cache state and policy.",
-     "entailment": "Qualifier only: provider response times depend on cache state, so latency is recorded with cache conditions; it does not show cost or latency records exposing trade-offs between models or providers.",
+     "entailment": "Qualifier only: provider response times depend on cache state, so latency reports state cache conditions; it does not show cost or latency records exposing trade-offs between models or providers.",
      "context": "Audit of 17 commercial and open-model API providers from clients in California; privacy motivation (timing side channels).",
      "limitations": "Measures caching-induced timing differences, not model-to-model latency comparisons; providers change policies over time; also bears on C10 (timing side channels leak prompts). Probe design (random-letter prompts, 1 response token), not workload latency; at least five providers changed policies after disclosure, so the snapshot is dated. Counted as partial (round-4 review): cited source of the cache-state qualifier only.",
      "directness": "direct",
@@ -884,12 +884,12 @@
      "url": "https://arxiv.org/abs/2511.05502",
      "version": "preprint",
      "access": "full_text",
-     "locator": "Abstract; setup and supported formats (p. 2); Table 1; results (p. 3, throughput ranking, MPS 4 GB tensor cap)",
-     "finding": "On one Mac Studio (M2 Ultra) with Qwen-2.5 models, sustained throughput was MLX about 230 tok/s, MLC-LLM about 190, llama.cpp about 150 (short context), Ollama 20-40 and PyTorch MPS 7-9 tok/s (N = 10 trials); the paper does not hold the weight format fixed across runtimes, which support different formats (MLX mixed 3/4/6/8-bit, MLC AWQ/GPTQ/FP16, llama.cpp and Ollama GGUF, MPS FP16/bf16), and PyTorch MPS often failed on 3B+ models at its 4 GB tensor cap.",
+     "locator": "Abstract; setup and supported formats (p. 2); Table 1; results (p. 3, throughput ranking, MPS 4 GB tensor cap); MLC quantization ablation (p. 3)",
+     "finding": "On one Mac Studio (M2 Ultra) with Qwen-2.5 models, sustained throughput was MLX about 230 tok/s, MLC-LLM about 190, llama.cpp about 150 (short context), Ollama 20-40 and PyTorch MPS 7-9 tok/s (N = 10 trials); the paper does not report which weight format each ranking figure used (runtimes support different formats: MLX mixed 3/4/6/8-bit, MLC AWQ/GPTQ/FP16, llama.cpp and Ollama GGUF, MPS FP16/bf16); in its one within-runtime ablation MLC ran about 210 tok/s at AWQ 4-bit vs 190 tok/s in FP16; PyTorch MPS often failed on 3B+ models at its 4 GB tensor cap.",
      "entailment": "contrary: Local speed differs by up to about 30x across runtimes that also differ in weight format on one machine, so a local latency record describes a runtime, format and hardware configuration, not the model or locality.",
      "bearing": "Local speed differs by up to about 30x across runtimes that also differ in weight format on one machine, so a local latency record describes a runtime, format and hardware configuration, not the model or locality.",
      "context": "Five local runtimes on Apple Silicon; TTFT, throughput, latency percentiles and long context.",
-     "limitations": "Industry preprint; one machine; Qwen-2.5 only; throughput, not task quality; weight format not held fixed across runtimes; not peer reviewed; LM Studio not tested.",
+     "limitations": "Industry preprint; one machine; Qwen-2.5 only; throughput, not task quality; weight format per ranking figure not reported; not peer reviewed; LM Studio not tested.",
      "directness": "direct",
      "counterevidence": "",
      "cache_sha256": "7139eb2846fa7295e935067f38b8e630f7d2e00504503301cadea8ead03d48ad",
@@ -902,11 +902,11 @@
      "verified": {
       "identity": "OpenAlex W7105244203 (title, 8 authors, 2025, arXiv)",
       "hash_match": true,
-      "locator_read": "Abstract; setup (p. 2); Table 1; p. 3 throughput and MPS text",
+      "locator_read": "Abstract; setup (p. 2); Table 1; p. 3 throughput and MPS text; MLC ablation (p. 3, round 7)",
       "date": "2026-12-03",
       "by": "RP-080"
      },
-     "change": "round 5: weight-format confound and MPS 4 GB cap added; \"depends mainly on the runtime\" dropped; round 6: format wording per review; locator extended to p. 2 setup and Table 1"
+     "change": "round 5: weight-format confound and MPS 4 GB cap added; \"depends mainly on the runtime\" dropped; round 6: format wording per review; locator extended to p. 2 setup and Table 1; round 7: format wording per review-round7 issue 8 (format per figure not reported; MLC ablation added)"
     },
     {
      "work_key": "arxiv:2402.18158",
@@ -946,8 +946,8 @@
     }
    ],
    "note": "RP-080: narrowed to cost records after a bounded latency search (7 queries) found no study measuring latency variance across providers or local versus remote serving; CoIn (contrary) added. Round 3: the RP-080 latency no_direct_search was withdrawn (falsified: Lumer et al. 2026; Gu et al. ICML 2025, both merged); latency restored with a cache-state and load caveat.",
-   "argument_note": "FrugalGPT and Kapoor et al. 2024 show API prices and agent costs differ by up to two orders of magnitude at similar accuracy, and Hybrid LLM shows routing between a small and a large model trades cost (the share of calls sent to the large model) against quality; together they entail that cost must be recorded alongside quality, and per-call records are the design choice that lets it be summed per task. Lumer et al. (preprint, one benchmark) recorded cost and time to first token per call and found that the cache strategy that saved most cost did not always save most latency, with provider-specific gains; Gu et al. show provider response times depend on cache state (partial). Latency is therefore recorded with the provider-reported cache read/write counts and compared only over interleaved repeated runs; server load cannot be observed by the client, so single-run latency differences stay descriptive. Conceded: local speed differs up to about 30x across runtimes and weight formats on one machine (Rajesh et al., preprint), local quality is close to full precision at 4 bits for larger models but drops below 4 bits and for small models (Li et al.), token counts are not comparable across tokenizers (Petrov et al.), and provider-reported hidden reasoning tokens cannot be inspected by the client (argued by CoIn; Tran and Kiela), so records are stated per configuration and never read as a property of locality.",
-   "argument_note_revision": 7,
+   "argument_note": "FrugalGPT and Kapoor et al. 2024 show API prices and agent costs differ by up to two orders of magnitude at similar accuracy, and Hybrid LLM shows routing between a small and a large model trades cost (the share of calls sent to the large model) against quality; together they entail that cost must be recorded alongside quality, and per-call records are the design choice that lets it be summed per task. Lumer et al. (preprint, one benchmark) recorded cost and time to first token per call and found that the cache strategy that saved most cost did not always save most latency, with provider-specific gains; Gu et al. show provider response times depend on cache state (partial). Latency reports therefore state the provider-reported cache read/write counts and compare only interleaved repeated runs (MidiGenesis records per-call cost and cache counts but not yet per-call latency); server load cannot be observed by the client, so single-run latency differences stay descriptive. Conceded: local speed differs up to about 30x across runtimes and weight formats on one machine (Rajesh et al., preprint), local quality is close to full precision at 4 bits for larger models but drops below 4 bits and for small models (Li et al.), token counts are not comparable across tokenizers (Petrov et al.), and provider-reported hidden reasoning tokens cannot be inspected by the client (argued by CoIn; Tran and Kiela), so records are stated per configuration and never read as a property of locality.",
+   "argument_note_revision": 8,
    "redteam_response": [
     {
      "finding": "verdict narrow; must_answer: name runtime, weight precision and hardware as variables of the local arm; limit latency to the recorded configuration; no locality comparison",
@@ -1008,7 +1008,7 @@
   {
    "id": "C11-R4",
    "text": "Because failure categories distinguish transport and composition.",
-   "revised_text": "Because separating infrastructure/API failures and parse failures from task failures lets each be counted, so outages and rate limits are not read as model quality; format adherence is itself a model capability that differs by model and version, so format failures are reported both separately and inside model results, and empty or truncated responses returned as success (finish_reason length with nonzero completion tokens) are classified as provider failures, not format failures.",
+   "revised_text": "Because, in the analysis, separating infrastructure/API failures and parse failures from task failures lets each be counted, so outages and rate limits are not read as model quality; format adherence is itself a model capability that differs by model and version, so format failures are reported both separately and inside model results, and empty responses returned as success at the output limit (finish_reason length) are typed as output-limit failures rather than parse failures, and truncated replies are not parsed.",
    "status": "narrowed",
    "links": [
     {
@@ -1126,9 +1126,24 @@
     {
      "work_key": "arxiv:2408.04667",
      "title": "Non-Determinism of \"Deterministic\" LLM Settings",
-     "locator": "Sec 7.1, Table 2",
+     "locator": "Abstract; Sec 7.1, Fig. 1, Table 2",
      "finding": "Accuracy varied up to 15% across runs under nominally deterministic settings.",
-     "bearing": "Even with separated categories, residual provider nondeterminism needs repeated runs before attributing differences."
+     "bearing": "Even with separated categories, residual provider nondeterminism needs repeated runs before attributing differences.",
+     "also_bears_on": [
+      "C11-R1"
+     ],
+     "openalex": "W4402385990",
+     "cache_file": "arxiv-2408.04667.pdf",
+     "cache_sha256": "8aa6e2f2488397d0ce305e8c97461d55123f87dbaa440230424a87f59d024056",
+     "source_url": "https://arxiv.org/pdf/2408.04667v5",
+     "verified": {
+      "identity": "OpenAlex W4402385990 (title, 13 authors, 2024, arXiv v5)",
+      "hash_match": true,
+      "locator_read": "Abstract; Sec 7.1 (Fig. 1, Table 2; parsed-answer vs string stability)",
+      "date": "2026-12-03",
+      "by": "RP-081"
+     },
+     "change": "round 7: record hygiene per review-round7-C11.json issue 7 (also bears on C11-R1; cache fields, source_url, locator)"
     },
     {
      "work_key": "arxiv:2503.13657",
@@ -1152,8 +1167,8 @@
      "access": "full_text",
      "locator": "Sec 4.4 (pp. 8-9); Sec 5.3 Limitations",
      "finding": "For GPT-OSS-20B, two of three pinned providers returned 100% empty visible content on short-output prompts (finish_reason length) while token counts and billing were normal; the failure is silent at the cost layer and visible only at the application layer.",
-     "entailment": "contrary: One documented case (same Sec 4.4 observation as under C11-R2): a serving fault returned as HTTP success with empty visible content and finish_reason length would be booked as a model format failure, because empty output fails MGL parsing, unless empty or truncated output with nonzero completion tokens is classified as a provider failure.",
-     "bearing": "One documented case (same Sec 4.4 observation as under C11-R2): a serving fault returned as HTTP success with empty visible content and finish_reason length would be booked as a model format failure, because empty output fails MGL parsing, unless empty or truncated output with nonzero completion tokens is classified as a provider failure.",
+     "entailment": "contrary: One documented case (same Sec 4.4 observation as under C11-R2): a serving fault returned as HTTP success with empty visible content and finish_reason length would be booked as a model format failure, because empty output fails MGL parsing, unless empty output at the output limit (finish_reason length) is typed as an output-limit failure rather than a parse failure.",
+     "bearing": "One documented case (same Sec 4.4 observation as under C11-R2): a serving fault returned as HTTP success with empty visible content and finish_reason length would be booked as a model format failure, because empty output fails MGL parsing, unless empty output at the output limit (finish_reason length) is typed as an output-limit failure rather than a parse failure.",
      "context": "3,564 temperature-zero completions through OpenRouter with provider pinning: 7 open-weight models in 22 (model, provider) cells (FP4 to BF16), 54 prompts, 3 repetitions.",
      "limitations": "Single-author, non-peer-reviewed preprint; one snapshot (May 2026); 54 hand-written prompts; creative tasks scored by exact match only; open-weight models on third-party hosts, no closed first-party provider.",
      "directness": "direct",
@@ -1172,7 +1187,7 @@
       "date": "2026-12-03",
       "by": "RP-081"
      },
-     "change": "round 5: bearing rewritten (parse-keyed schemes misbook it as a format failure; finish_reason length is a signal)"
+     "change": "round 5: bearing rewritten (parse-keyed schemes misbook it as a format failure; finish_reason length is a signal); round 7: classification wording aligned with the code (output-limit failure), review-round7 issue 5"
     },
     {
      "work_key": "doi:10.18653/2026.findings-emnlp.1963",
@@ -1250,8 +1265,8 @@
     }
    ],
    "note": "Narrowed from \"transport vs composition\" to infrastructure/format vs task failures.",
-   "argument_note": "StableToolBench shows many tool-benchmark failures came from unavailable or unauthorised APIs, and HAL found that agents encountered environmental barriers in roughly 40% of failed tasks and reports that unsurfaced provider rate-limit errors were scored as wrong answers; together they entail that infrastructure failures are misread as model quality unless counted separately. Chen et al. show both readings of one change: a version's directly executable code fell from 52% to 10%, yet after stripping formatting it rose to 70%, so format failures are reported separately and inside model results rather than removed; Tam et al. support counting parse errors separately (partial) but also show format constraints cost accuracy by model-dependent amounts. Conceded: format adherence is partly a model capability, and the sign of a format's effect depends on the model (Tam et al.; Fraile Navarro et al.); empty responses returned as success carry no HTTP error, only finish_reason length (one documented case; Reddy, preprint), and would otherwise be booked as model format failures, so they are classified as provider failures; attribution beyond obvious transport errors is approximate (Who&When; Cemri et al.; Atil et al.), so categories need repeated runs.",
-   "argument_note_revision": 7,
+   "argument_note": "StableToolBench shows many tool-benchmark failures came from unavailable or unauthorised APIs, and HAL found that agents encountered environmental barriers in roughly 40% of failed tasks and reports that unsurfaced provider rate-limit errors were scored as wrong answers; together they entail that infrastructure failures are misread as model quality unless counted separately. Chen et al. show both readings of one change: a version's directly executable code fell from 52% to 10%, yet after stripping formatting it rose to 70%, so format failures are reported separately and inside model results rather than removed; Tam et al. support counting parse errors separately (partial) but also show format constraints cost accuracy by model-dependent amounts. Conceded: format adherence is partly a model capability, and the sign of a format's effect depends on the model (Tam et al.; Fraile Navarro et al.); empty responses returned as success carry no HTTP error, only finish_reason length (one documented case; Reddy, preprint), and would otherwise be booked as model format failures, so they are typed as output-limit failures (raise the limit), not parse failures, and truncated replies are not parsed (the infrastructure/format/task categories are the analysis rule, not code categories); attribution beyond obvious transport errors is approximate (Who&When; Cemri et al.; Atil et al.), so categories need repeated runs.",
+   "argument_note_revision": 8,
    "redteam_response": [
     {
      "finding": "verdict concede; must_answer: resolve the double use of Chen; concede that format failures are partly a model capability; add an explicit check for empty responses returned as success",
@@ -1319,7 +1334,7 @@
    "how_it_compares": "Standardized multi-provider evaluation with efficiency metrics; not agentic or music-specific."
   }
  ],
- "gaps": "No study compares local (LM Studio/Qwen) versus remote Claude in a symbolic music pipeline; capability gating itself is not evaluated in the literature; RouteLLM (ICLR 2025) screened but not needed. No cited study evaluates a provider-neutral layer; the claim is a design rationale assembled from evidence about its parts. Code alignment (2026-12-03, origin/main): MidiGenesis does not pin the Claude model; the connect step selects the newest Opus available to the key (src/ai/claude_connect.cpp:229-245), the version is recorded, and the audit has no requested-vs-served model check, so comparisons are scoped to recorded, not pinned, versions.",
+ "gaps": "No study compares local (LM Studio/Qwen) versus remote Claude in a symbolic music pipeline; capability gating itself is not evaluated in the literature; RouteLLM (ICLR 2025) screened but not needed. No cited study evaluates a provider-neutral layer; the claim is a design rationale assembled from evidence about its parts. Code alignment (2026-12-03, origin/main): MidiGenesis does not pin the Claude model; the connect step selects the newest Opus available to the key (src/ai/claude_connect.cpp:229-245), the version is recorded, and the audit has no requested-vs-served model check for Claude (src/ai/audit.cpp:192; the smoke-evidence classifier compares them only for loopback endpoints, src/ai/smoke_evidence.cpp:232-235), so comparisons are scoped to recorded, not pinned, versions. Per-call records hold token usage, cache counts and a cost estimate from user-entered prices, but no latency (include/midigenesis/ai/audit.h:40-57; include/midigenesis/ai/budget.h:97-110); only the last exchange's elapsed time is kept (include/midigenesis/qt/provider_factory.h:178). Capability checks use declared per-provider capabilities (src/ai/provider.cpp:184-187) and provider-listed and documented per-model parameters (src/ai/claude_connect.cpp:175; src/ai/model_parameters.cpp:94-123); src/ai runs no feature probe (origin/main a3408665).",
  "wording_log": [
   "2026-12-03 lead: applied wording corrections from review-rereview-C04-...-C14.json",
   "2026-12-03 lead pass: C11-R2 revised_text reworded to match counted evidence, from review-round2-C10-C11-C12-C14.json",
@@ -1344,7 +1359,36 @@
   "2026-12-03 code alignment (paper-code-mismatches, origin/main 753a1b38) RP-128 item 3 C11.revised_claim: replaced; previous wording: \"and conclusions stay scoped to pinned model versions.\"",
   "2026-12-03 code alignment (paper-code-mismatches, origin/main 753a1b38) RP-128 item 3 C11-R2.revised_text: replaced; previous wording: \"checked per provider and pinned version\"",
   "2026-12-03 code alignment (paper-code-mismatches, origin/main 753a1b38) RP-128 item 3 C11-R2.argument_note: replaced; previous wording: \"so checks are made per provider and pinned version\"",
-  "2026-12-03 code alignment (paper-code-mismatches, origin/main 753a1b38) RP-128 item 3 C11.gaps: appended code-alignment sentence(s); previous wording unchanged up to the appended text"
+  "2026-12-03 code alignment (paper-code-mismatches, origin/main 753a1b38) RP-128 item 3 C11.gaps: appended code-alignment sentence(s); previous wording unchanged up to the appended text",
+  "2026-12-03 review-round7-C11.json RP-078 issue 1 C11-R1 Reddy finding: replaced; previous wording: \"Task correctness was similar across cells: every cell passed at least 92% of code test cases (18 of 22 at 100%) and at least 75% of factual prompts, except arithmetic, where 4 of 22 cells fell below 75% (the Sec 4.4 empty-output case) (Sec 4.1);\"",
+  "2026-12-03 review-round7-C11.json RP-078 issue 1 C11-R1 Reddy entailment: replaced; previous wording: \"(task correctness was similar)\"",
+  "2026-12-03 review-round7-C11.json RP-078 issue 1 C11-R1 Reddy bearing: replaced; previous wording: \"(task correctness was similar)\"",
+  "2026-12-03 review-round7-C11.json RP-079 issue 2 C11-R2 Chen et al. limitations: replaced; previous wording: \"pinned-version clause\"",
+  "2026-12-03 review-round7-C11.json RP-079 issue 2 C11-R2 Gao et al. entailment: replaced; previous wording: \"per provider and pinned version\"",
+  "2026-12-03 review-round7-C11.json RP-079 issue 2 C11-R2 Verma entailment: replaced; previous wording: \"per provider and pinned version\"",
+  "2026-12-03 review-round7-C11.json RP-079 issue 4 C11-R2.revised_text: replaced; previous wording: \"declared capabilities are checked per provider and model version and backed by empirical probes and output validation;\"",
+  "2026-12-03 review-round7-C11.json RP-079 issue 4 C11-R2.argument_note: replaced; previous wording: \"so checks are made per provider and model version and backed by empirical probes.\"",
+  "2026-12-03 review-round7-C11.json RP-080 issue 3 C11-R3.revised_text: replaced; previous wording: \"so it is recorded with the stated configuration and the provider-reported cache counts, kept descriptive, and not compared as a property of locality.\"",
+  "2026-12-03 review-round7-C11.json RP-080 issue 3 C11-R3.argument_note: replaced; previous wording: \"Latency is therefore recorded with the provider-reported cache read/write counts and compared only over interleaved repeated runs;\"",
+  "2026-12-03 review-round7-C11.json RP-080 issue 8 C11-R3 Rajesh finding: replaced; previous wording: \"the paper does not hold the weight format fixed across runtimes, which support different formats (\"",
+  "2026-12-03 review-round7-C11.json RP-080 issue 8 C11-R3 Rajesh finding: replaced; previous wording: \"MPS FP16/bf16), and PyTorch\"",
+  "2026-12-03 review-round7-C11.json RP-080 issue 8 C11-R3 Rajesh limitations: replaced; previous wording: \"weight format not held fixed across runtimes;\"",
+  "2026-12-03 review-round7-C11.json RP-081 issue 5 C11-R4.revised_text: replaced; previous wording: \"Because separating infrastructure/API failures\"",
+  "2026-12-03 review-round7-C11.json RP-081 issue 5 C11-R4.revised_text: replaced; previous wording: \"and empty or truncated responses returned as success (finish_reason length with nonzero completion tokens) are classified as provider failures, not format failures.\"",
+  "2026-12-03 review-round7-C11.json RP-081 issue 5 C11-R4.argument_note: replaced; previous wording: \"and would otherwise be booked as model format failures, so they are classified as provider failures;\"",
+  "2026-12-03 review-round7-C11.json RP-081 issue 7 C11-R4 Atil locator: replaced; previous wording: \"Sec 7.1, Table 2\"",
+  "2026-12-03 review-round7-C11.json RP-128 issue 3 C11.revised_claim: replaced; previous wording: \"per-call cost and latency records,\"",
+  "2026-12-03 review-round7-C11.json RP-128 issue 3 C11.revised_claim: replaced; previous wording: \"so it is recorded with the stated configuration and reported cache counts and kept descriptive;\"",
+  "2026-12-03 review-round7-C11.json RP-128 issue 6 C11.revised_claim: replaced; previous wording: \"compares the requested with the served model)\"",
+  "2026-12-03 review-round7-C11.json RP-128 issue 6 C11.gaps: replaced; previous wording: \"the audit has no requested-vs-served model check,\"",
+  "2026-12-03 review-round7-C11.json RP-128 issues 3-4 C11.gaps: appended latency and capability-check code sentences; previous wording unchanged up to the appended text",
+  "2026-12-03 review-round7-C11.json RP-078..RP-081, RP-128 round 7: claim-level redteam_response CL-05..CL-14 answer review-round7 issues 1-10",
+  "2026-12-03 review-round7-C11.json RP-080 issue 10 (T031 re-run) C11-R3.revised_text: replaced; previous wording: \"and per-call latency records show\"",
+  "2026-12-03 review-round7-C11.json RP-080 issue 10 (T031 re-run) C11-R3.revised_text: replaced; previous wording: \"is not always the fastest (one preprint);\"",
+  "2026-12-03 review-round7-C11.json RP-080 issue 10 (T031 re-run) C11-R3 Lumer et al. entailment: replaced; previous wording: \"so latency is recorded with the cache configuration.\"",
+  "2026-12-03 review-round7-C11.json RP-080 issue 10 (T031 re-run) C11-R3 Gu et al. entailment: replaced; previous wording: \"so latency is recorded with cache conditions;\"",
+  "2026-12-03 review-round7-C11.json RP-081 issue 5 (T031 re-run) C11-R4 Reddy entailment: replaced; previous wording: \"unless empty or truncated output with nonzero completion tokens is classified as a provider failure.\"",
+  "2026-12-03 review-round7-C11.json RP-081 issue 5 (T031 re-run) C11-R4 Reddy bearing: replaced; previous wording: \"unless empty or truncated output with nonzero completion tokens is classified as a provider failure.\""
  ],
  "redteam_response": [
   {
@@ -1374,6 +1418,76 @@
    "response": "Accepted.",
    "action": "revised_claim, counterargument field and node lead with Gao and Cai, Reddy third as a preprint, with 'mostly in surface form'; Rajesh worded as runtime plus weight format. Round 6: divergence cited to Gao and Cai (preprint); \"mostly in surface form where measured\" attributed to Reddy (preprint) only.",
    "answer_type": "b"
+  },
+  {
+   "id": "CL-05",
+   "finding": "review-round7 issue 1: Reddy R1 finding repeats Sec 4.1 counts that conflict with Sec 4.4",
+   "response": "Accepted; re-read Sec 4.1 (p. 6) and Sec 4.4 (pp. 8-9): Sec 4.1 reports four arithmetic exceptions, Sec 4.4 describes two empty-output cells on factual and arithmetic prompts.",
+   "action": "Finding reports the Sec 4.1 counts as the author's and names the conflict; \"similar\" limited to the non-empty cells in finding, entailment and bearing.",
+   "answer_type": "b"
+  },
+  {
+   "id": "CL-06",
+   "finding": "review-round7 issue 2: \"pinned version\" left in Chen limitations and Gao/Verma entailments",
+   "response": "Accepted (recorded, not pinned, at origin/main).",
+   "action": "Replaced by \"model-version clause\" / \"per provider and model version\".",
+   "answer_type": "b"
+  },
+  {
+   "id": "CL-07",
+   "finding": "review-round7 issue 3: per-call latency records stated, but the build records none",
+   "response": "Accepted; verified at origin/main a3408665: AuditRecord (audit.h:40-57) and AttemptRecord (budget.h:97-110) hold usage, cache counts and cost, no latency; elapsed time only for the last exchange (provider_factory.h:178; llm.h:117).",
+   "action": "revised_claim, R3 revised_text and note now state the rule for any latency report and say per-call latency is not yet recorded; gaps cite the code; node Claim \"per-call cost records (latency unrecorded)\". Mismatch reported to the lead for paper-code-mismatches.md.",
+   "answer_type": "c"
+  },
+  {
+   "id": "CL-08",
+   "finding": "review-round7 issue 4: \"backed by empirical probes\" describes no shipped code",
+   "response": "Accepted; verified provider.cpp:184-187 (declared capabilities), claude_connect.cpp:175 and model_parameters.cpp:94-123; no probe in src/ai.",
+   "action": "R2 revised_text and note: checks against provider-listed and documented capabilities, backed by output validation; probes named as additional evidence the build does not run.",
+   "answer_type": "b"
+  },
+  {
+   "id": "CL-09",
+   "finding": "review-round7 issue 5: R4 \"classified as provider failures\" does not match code typing",
+   "response": "Accepted; verified resilience.cpp:95-99 and 148-156 (response.truncated, LimitExceeded, keyed on stop reason and empty text) and structured.cpp:372-373 (structured.truncated, not parsed).",
+   "action": "R4 revised_text and note: typed as output-limit failures, not parse failures; truncated replies not parsed; categories stated as the analysis rule.",
+   "answer_type": "b"
+  },
+  {
+   "id": "CL-10",
+   "finding": "review-round7 issue 6: requested-vs-served comparison exists for loopback endpoints",
+   "response": "Accepted; verified smoke_evidence.cpp:232-235.",
+   "action": "revised_claim \"served Claude model\"; gaps name the loopback-only comparison.",
+   "answer_type": "b"
+  },
+  {
+   "id": "CL-11",
+   "finding": "review-round7 issue 7: Atil cited in R1 note but recorded only under R4 without cache fields",
+   "response": "Accepted; sha256 of docs/pdf/arxiv-2408.04667.pdf recomputed (8aa6e2f2..., matches the review); Abstract and Sec 7.1 re-read (up to 15%).",
+   "action": "also_bears_on C11-R1, locator, cache_file, cache_sha256, source_url, openalex and verified block added; verdict and access unchanged.",
+   "answer_type": "c"
+  },
+  {
+   "id": "CL-12",
+   "finding": "review-round7 issue 8 (optional): Rajesh \"does not hold the weight format fixed\" asserts more than reported",
+   "response": "Accepted; p. 2 lists FP16/bf16 baselines with int8/int4 variants and logs format per run; p. 3 MLC ablation about 210 vs 190 tok/s.",
+   "action": "Finding: format per ranking figure not reported, MLC ablation added; limitations aligned.",
+   "answer_type": "b"
+  },
+  {
+   "id": "CL-13",
+   "finding": "review-round7 issue 9: node Open items label \"after round 5\"",
+   "response": "Accepted.",
+   "action": "Open items: \"counts after round 7 ... (unchanged since round 5)\".",
+   "answer_type": "c"
+  },
+  {
+   "id": "CL-14",
+   "finding": "review-round7 issue 10: T031 ticked though its independent test fails on issues 2-5",
+   "response": "Accepted.",
+   "action": "T031 unticked and re-run after the fixes (RP-128 T038); paper-code-mismatches.md and manuscript.md §3.4 are lead-owned, so the needed text is reported to the lead instead of edited. T031 re-run also narrowed the R3 revised_text attribution, the Lumer and Gu entailments (\"latency reports state\" for \"latency is recorded with\") and the Reddy R4 entailment/bearing (output-limit failure).",
+   "answer_type": "c"
   }
  ]
 }

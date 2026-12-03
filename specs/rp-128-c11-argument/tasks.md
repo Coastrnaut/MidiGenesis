@@ -77,3 +77,8 @@ checks. One file written; no git writes; `.specify/feature.json` untouched.
 - [X] T033 Correct `docs/lab/paper/argument-nodes/C11.md`: Qualifiers: recorded, not pinned, versions (six fields <= 275); shorten fields, never drop them
 - [X] T034 Correct the shared paper text that states the same thing: manuscript.md §3.4 model sentence and Table 7 RQ11 row
 - [X] T035 Run `python -I scripts/quality_gate.py scan` (T10: 0 wording hits) and check that `lit/C11.json` parses
+
+## Phase 12: Convergence
+- [X] T036 revised_claim: "per-call cost records (latency is not yet recorded per call)"; latency clause "any latency report states the configuration and reported cache counts and stays descriptive"; "served Claude model"; gaps: per-call latency sentence and the loopback-only smoke-evidence comparison (src/ai/smoke_evidence.cpp:232-235), per lit/review-round7-C11.json issues 3 and 6 (contradicts)
+- [X] T037 Node Claim (final): "per-call cost records (latency unrecorded)" (word-neutral, six fields <= 275); Open items "counts after round 7 ... (unchanged since round 5)", per review-round7 node_review and issue 9 (contradicts)
+- [X] T038 Re-run T031's independent test after T036-T037 and RP-079..RP-081 Phase 11 (no unchanged statement contradicts origin/main a3408665); record claim-level redteam_response items for review-round7 issues 1-10 with answer_type; report the latency and probe mismatches and the manuscript §3.4 check to the lead (paper-code-mismatches.md and manuscript.md are lead-owned), per review-round7 issue 10 (partial)
