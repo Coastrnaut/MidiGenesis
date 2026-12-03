@@ -24,6 +24,13 @@ plan (RP-159..RP-162), not a commitment, and not a quality judgement. Round 6 st
   use VS 2026) exists only for green CI runs. The last green `windows-ci` run on `main` is from 2026-12-01; later runs
   were cancelled or pending at the time of writing.
 
+- **Refresh 2026-12-03 (phase 2 start, `main` at `9f61236b`):** since the pin, `src/` and `include/` changed only in
+  7 GUI/Qt files (removal of the `models/` folder). Two citations moved: `src/gui/panels.cpp:864-865` (connectivity
+  latency text) is now `:843`, and `:272-282` (quality dashboard unknowns) is now about `:255-262`. All other cited files
+  are unchanged. The engineering ledger on `main` still records 4 of 32 Round 5 features as pass; per the owner, about
+  75% of Round 5 is implemented (merged, awaiting the gate). Paper-side mismatches (G13 and section B of the hand-over)
+  were sent to the research lead.
+
 ## Headline findings
 
 1. **No language model appears in any confirmatory experiment.** X1-X7 test the deterministic substrate only. Every
