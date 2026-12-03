@@ -7,3 +7,8 @@ From `C:/GIT/MidiGenesis/docs/lab/paper`:
 2. Compare each cited work in the node with `claim-evidence-matrix.csv`. Each must be counted, or marked provisional.
 3. Each X number in the node must match `experiments.md`.
 4. `git status --short docs/lab/paper/argument-map.md` should show no change from this feature.
+
+## Results (2026-12-03)
+
+- docs/lab/paper/argument-nodes/C02.md written: 6 fields, 275 words; X numbers match experiments.md (X6 24/24 and 19/24; X1 60/60; X2 24/24 vs 6/24).
+- Edge conflict with the C01 node flagged for the lead. Status: implemented, awaiting the lead's adversarial check.
