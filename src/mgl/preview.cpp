@@ -108,13 +108,13 @@ PreviewReport previewCompileImpl(const Document& doc, const PreviewOptions& opti
             e.engineNoteUpperBound += kEngineNotesPerBeatBound * beats;
             ch.kind = "regenerate";
             ch.engine = cell.engine;
-        } else if (ts.theme) {
+        } else if (!cell.theme.empty()) {  // MG-617: override THEME, else track THEME
             ++e.themeCells;
             // A theme or (MG-164) a phrase played by the engine-less track.
             const std::vector<MotifNote>* material = nullptr;
             bool isPhrase = false;
-            if (auto m = motifs.motifs.find(*ts.theme); m != motifs.motifs.end()) material = &m->second.notes;
-            else if (auto ph = motifs.phrases.find(*ts.theme); ph != motifs.phrases.end()) { material = &ph->second.notes; isPhrase = true; }
+            if (auto m = motifs.motifs.find(cell.theme); m != motifs.motifs.end()) material = &m->second.notes;
+            else if (auto ph = motifs.phrases.find(cell.theme); ph != motifs.phrases.end()) { material = &ph->second.notes; isPhrase = true; }
             if (!material) continue;
             std::vector<std::pair<bool, Tick>> items;
             Tick cycle = 0;
@@ -122,7 +122,7 @@ PreviewReport previewCompileImpl(const Document& doc, const PreviewOptions& opti
             for (const auto& mn : *material) {
                 const Rational ticks = mn.length * Rational(4LL * tl.ppq(), 1);
                 if (ticks.den != 1 || ticks.num <= 0) {
-                    error(ds, "mgl.time.inexact", "theme " + *ts.theme + " has a note value that is not a whole number of ticks at PPQ " + std::to_string(tl.ppq()),
+                    error(ds, "mgl.time.inexact", "theme " + cell.theme + " has a note value that is not a whole number of ticks at PPQ " + std::to_string(tl.ppq()),
                           idx("tracks", cell.track) + "/theme", ts.loc, "raise PPQ (e.g. PPQ 960) or change the theme rhythm");
                     return rep;
                 }
@@ -143,7 +143,7 @@ PreviewReport previewCompileImpl(const Document& doc, const PreviewOptions& opti
                 ch.count = count;
             }
             ch.kind = "retile";
-            ch.engine = (isPhrase ? "phrase:" : "theme:") + *ts.theme;
+            ch.engine = (isPhrase ? "phrase:" : "theme:") + cell.theme;
         } else {
             continue;
         }

@@ -256,6 +256,21 @@ MG_TEST_MAIN_ARGS(mgl_theme_follow_check, int argc, char** argv) {
         CHECK(c && pitches(*track(*c, "L")) == std::vector<int>({60, 62}));
     }
 
+    // ---- MG-617 section themes: `IN <SECTION> { THEME ... }` cells follow the harmony and are checked against the loop ----
+    {
+        const std::string two = "MGL 1\nCOMPOSITION \"T\"\nKEY C_MAJOR\nTEMPO 100\nMETER 4/4\nSECTION A 1 BARS { TYPE VERSE }\nSECTION B 1 BARS { TYPE CHORUS }\n"
+                                "HARMONY { C }\nTHEME V { MOTIF C4; RHYTHM 1/1 }\nTHEME H { MOTIF D4; RHYTHM 1/1 }\n";
+        const auto a = build(two + "TRACK L { ROLE LEAD; FOLLOW HARMONY; IN B { THEME H } }\n");
+        CHECK(a && pitches(*track(*a, "L")) == std::vector<int>({60}));  // override-only theme track: D4 snapped to C4
+        const auto b = build(two + "TRACK L { ROLE LEAD; THEME V; IN B { THEME H } }\n");
+        CHECK(b && pitches(*track(*b, "L")) == std::vector<int>({60, 62}));  // without FOLLOW: unchanged
+        auto d = parse("MGL 1\nKEY C_MAJOR\nSECTION A 4 BARS\nSECTION B 4 BARS\nHARMONY { C | F | G | C }\nTHEME V { MOTIF C5; RHYTHM 1/1 }\n"
+                       "THEME H { MOTIF C5 E5 G5; RHYTHM 1/1 1/1 1/1 }\nTRACK L { ROLE LEAD; THEME V; IN B { THEME H } }\n");
+        CHECK(d.has_value());
+        const auto rep = previewCompile(*d);
+        CHECK(count(rep.diagnostics, "mgl.compile.theme_loop", "THEME H") == 1 && count(rep.diagnostics, "mgl.compile.theme_loop", "THEME V") == 0);
+    }
+
     // ---- FR-005 transpose ----
     {
         const auto t = build(plan("I | IV | V | vi", "MOTIF C5 E5 G5 E5; RHYTHM 1/4 1/4 1/4 1/4", "TRACK L { ROLE LEAD; THEME T; FOLLOW HARMONY main TRANSPOSE }"));

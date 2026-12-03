@@ -17,6 +17,7 @@
 #include "midigenesis/core/score.h"
 #include "midigenesis/mgl/ast.h"
 #include "midigenesis/mgl/motif.h"
+#include "midigenesis/orchestration/prompt_kit.h"
 #include "midigenesis/orchestration/role.h"
 #include "midigenesis/orchestration/state.h"
 
@@ -34,7 +35,11 @@ struct MelodyRequest {
     int low = 60, high = 81;        // MIDI range, at least an octave (12..48 semitones)
     int bars = 1;                   // 1..4 (hooks: 1..2)
     std::size_t candidates = 4;     // 1..16
+    // MG-625: the chord on every beat of the requested bars (bar 1 = the first requested bar); empty = unknown. With
+    // chords, the provider is shown them and its hooks need >= kMinHookStrongBeatChordTones on strong beats.
+    std::vector<MelodyChordSlot> chords;
 };
+inline constexpr double kMinHookStrongBeatChordTones = 0.9;  // lab prompt kit K5 guard
 
 struct MelodyCandidate {
     std::string id;  // e.g. "hook-1"

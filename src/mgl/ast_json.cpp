@@ -520,10 +520,11 @@ public:
             for (std::size_t k = 0; k < ov->size(); ++k) {
                 const std::string op = at(at(p, "overrides"), k);
                 const Json& o = (*ov)[k];
-                if (!object(o, op, "override", {"density", "engine", "mute", "params", "section", "variation"}, {"section"})) continue;
+                if (!object(o, op, "override", {"density", "engine", "mute", "params", "section", "theme", "variation"}, {"section"})) continue;
                 SectionOverride so;
                 if (auto v = identifier(o, "section", op)) so.section = *v;
                 so.engine = identifier(o, "engine", op);
+                so.theme = identifier(o, "theme", op);  // MG-617
                 so.density = number(o, "density", op);
                 so.variation = number(o, "variation", op);
                 if (const Json* m = field(o, "mute", op)) {
@@ -913,6 +914,7 @@ Json toJson(const Document& d) {
                     JsonObject oo;
                     oo["section"] = Json(so.section);
                     if (so.engine) oo["engine"] = Json(*so.engine);
+                    if (so.theme) oo["theme"] = Json(*so.theme);  // MG-617
                     if (so.density) oo["density"] = Json(*so.density);
                     if (!so.params.empty()) {
                         JsonObject ps;

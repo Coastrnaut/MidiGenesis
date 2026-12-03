@@ -106,7 +106,11 @@ bool isStrongBeat(const MusicalTimeline& tl, Tick tick) {
     return num == 4 && b.beat == Rational(3, 1);
 }
 
-bool followsHarmony(const TrackStmt& t) { return !t.engine && t.theme && t.follow && t.follow->kind == FollowKind::Harmony; }
+bool followsHarmony(const TrackStmt& t) {
+    if (t.engine || !t.follow || t.follow->kind != FollowKind::Harmony) return false;
+    // a THEME on the track or (MG-617) in a section override
+    return t.theme || std::any_of(t.overrides.begin(), t.overrides.end(), [](const SectionOverride& o) { return o.theme.has_value(); });
+}
 
 void followHarmony(std::vector<Note>& notes, const std::vector<ChordEvent>& chords, const MusicalTimeline& tl, const KeySignature& key, FollowMode mode) {
     std::optional<int> prev;
@@ -130,18 +134,19 @@ std::vector<Diagnostic> themeLoopDiagnostics(const Document& doc, const Arrangem
     for (const auto& cell : a.cells) {
         if (cell.muted || !cell.engine.empty() || cell.track >= doc.tracks.size() || cell.section >= a.sections.size()) continue;
         const auto& t = doc.tracks[cell.track];
-        if (t.engine || !t.theme) continue;
+        if (t.engine || cell.theme.empty()) continue;  // MG-617: the cell's theme (section override THEME, else track THEME)
+        const std::string* theme = &cell.theme;
         const std::vector<MotifNote>* notes = nullptr;
         std::string path;
         SourceLocation loc;
-        if (auto m = motifs.motifs.find(*t.theme); m != motifs.motifs.end()) notes = &m->second.notes;
-        else if (auto p = motifs.phrases.find(*t.theme); p != motifs.phrases.end()) notes = &p->second.notes;
+        if (auto m = motifs.motifs.find(*theme); m != motifs.motifs.end()) notes = &m->second.notes;
+        else if (auto p = motifs.phrases.find(*theme); p != motifs.phrases.end()) notes = &p->second.notes;
         if (!notes || notes->empty()) continue;
         if (std::none_of(notes->begin(), notes->end(), [](const MotifNote& n) { return n.pitch.has_value(); })) continue;
         for (std::size_t i = 0; i < doc.themes.size(); ++i)
-            if (doc.themes[i].name == *t.theme) { loc = doc.themes[i].loc; path = "/themes/" + std::to_string(i); }
+            if (doc.themes[i].name == *theme) { loc = doc.themes[i].loc; path = "/themes/" + std::to_string(i); }
         for (std::size_t i = 0; i < doc.phrases.size(); ++i)
-            if (doc.phrases[i].name == *t.theme) { loc = doc.phrases[i].loc; path = "/phrases/" + std::to_string(i); }
+            if (doc.phrases[i].name == *theme) { loc = doc.phrases[i].loc; path = "/phrases/" + std::to_string(i); }
         const auto& sec = a.sections[cell.section];
         const std::string hname = sec.harmony.value_or("main");
         const auto h = harmonyIndex.find(hname);
@@ -150,12 +155,12 @@ std::vector<Diagnostic> themeLoopDiagnostics(const Document& doc, const Arrangem
         auto perBar = tl.ticksPerBar(sec.startBar);
         if (loopBars <= 0 || !perBar.ok()) continue;
         const Rational loop = tl.ticksToWholeNotes(perBar.value() * loopBars);
-        const Rational theme = totalLength(*notes);
-        if (themeFitsLoop(theme, loop) || !seen.insert(*t.theme + "|" + hname).second) continue;
+        const Rational themeLen = totalLength(*notes);
+        if (themeFitsLoop(themeLen, loop) || !seen.insert(*theme + "|" + hname).second) continue;
         Diagnostic d;
         d.severity = Severity::Warning;
         d.code = "mgl.compile.theme_loop";
-        d.message = "THEME " + *t.theme + " lasts " + ratText(theme) + " whole notes but harmony " + hname + " loops every " + ratText(loop) +
+        d.message = "THEME " + *theme + " lasts " + ratText(themeLen) + " whole notes but harmony " + hname + " loops every " + ratText(loop) +
                     " whole notes, so the melody starts each cycle over a different chord (track '" + t.name + "')";
         d.hint = "make the theme " + ratText(loop) + " whole notes long (or a whole fraction or multiple of it), change the harmony loop" +
                  std::string(followsHarmony(t) ? "" : ", or add FOLLOW HARMONY to track " + t.name + " so its strong beats land on chord tones");

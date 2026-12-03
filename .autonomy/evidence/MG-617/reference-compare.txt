@@ -1,0 +1,25 @@
+boombap_corner_light_H s1 tracks=SAMPLE_TOP,HOOK_VIBES source=lead:SAMPLE_TOP,HOOK_VIBES | stepwise ref=0.589 prod=0.589 d=0.000 | interval_entropy ref=0.637 prod=0.637 d=0.000 | range_usage ref=0.625 prod=0.625 d=0.000
+boombap_corner_light_H s2 tracks=SAMPLE_TOP,HOOK_VIBES source=lead:SAMPLE_TOP,HOOK_VIBES | stepwise ref=0.589 prod=0.589 d=0.000 | interval_entropy ref=0.637 prod=0.637 d=0.000 | range_usage ref=0.625 prod=0.625 d=0.000
+boombap_corner_light_H s3 tracks=SAMPLE_TOP,HOOK_VIBES source=lead:SAMPLE_TOP,HOOK_VIBES | stepwise ref=0.589 prod=0.589 d=0.000 | interval_entropy ref=0.637 prod=0.637 d=0.000 | range_usage ref=0.625 prod=0.625 d=0.000
+boombap_corner_light_E s1 tracks=LEAD source=lead:LEAD | stepwise ref=0.650 prod=0.650 d=0.000 | interval_entropy ref=0.448 prod=0.448 d=0.000 | range_usage ref=0.292 prod=0.292 d=0.000
+boombap_corner_light_E s2 tracks=LEAD source=lead:LEAD | stepwise ref=0.706 prod=0.706 d=0.000 | interval_entropy ref=0.462 prod=0.462 d=0.000 | range_usage ref=0.292 prod=0.292 d=0.000
+boombap_corner_light_E s3 tracks=LEAD source=lead:LEAD | stepwise ref=0.635 prod=0.635 d=0.000 | interval_entropy ref=0.464 prod=0.464 d=0.000 | range_usage ref=0.292 prod=0.292 d=0.000
+cinematic_first_light_H s1 tracks=HORNS,VIOLINS,VIOLINS_HI source=theme:HORNS,VIOLINS,VIOLINS_HI | stepwise ref=0.642 prod=0.642 d=0.000 | interval_entropy ref=0.531 prod=0.531 d=0.000 | range_usage ref=1.292 prod=1.000 (raw 31/24=1.292) d=0.000
+cinematic_first_light_H s2 tracks=HORNS,VIOLINS,VIOLINS_HI source=theme:HORNS,VIOLINS,VIOLINS_HI | stepwise ref=0.642 prod=0.642 d=0.000 | interval_entropy ref=0.531 prod=0.531 d=0.000 | range_usage ref=1.292 prod=1.000 (raw 31/24=1.292) d=0.000
+cinematic_first_light_H s3 tracks=HORNS,VIOLINS,VIOLINS_HI source=theme:HORNS,VIOLINS,VIOLINS_HI | stepwise ref=0.642 prod=0.642 d=0.000 | interval_entropy ref=0.531 prod=0.531 d=0.000 | range_usage ref=1.292 prod=1.000 (raw 31/24=1.292) d=0.000
+cinematic_first_light_E s1 tracks=LEAD source=lead:LEAD | stepwise ref=0.709 prod=0.709 d=0.000 | interval_entropy ref=0.573 prod=0.573 d=0.000 | range_usage ref=0.583 prod=0.583 d=0.000
+cinematic_first_light_E s2 tracks=LEAD source=lead:LEAD | stepwise ref=0.792 prod=0.792 d=0.000 | interval_entropy ref=0.495 prod=0.495 d=0.000 | range_usage ref=0.500 prod=0.500 d=0.000
+cinematic_first_light_E s3 tracks=LEAD source=lead:LEAD | stepwise ref=0.729 prod=0.729 d=0.000 | interval_entropy ref=0.569 prod=0.569 d=0.000 | range_usage ref=0.667 prod=0.667 d=0.000
+neosoul_slow_hours_H s1 tracks=VOX_VERSE,VOX_CHORUS source=lead:VOX_VERSE,VOX_CHORUS | stepwise ref=0.644 prod=0.644 d=0.000 | interval_entropy ref=0.575 prod=0.575 d=0.000 | range_usage ref=0.583 prod=0.583 d=0.000
+neosoul_slow_hours_H s2 tracks=VOX_VERSE,VOX_CHORUS source=lead:VOX_VERSE,VOX_CHORUS | stepwise ref=0.644 prod=0.644 d=0.000 | interval_entropy ref=0.575 prod=0.575 d=0.000 | range_usage ref=0.583 prod=0.583 d=0.000
+neosoul_slow_hours_H s3 tracks=VOX_VERSE,VOX_CHORUS source=lead:VOX_VERSE,VOX_CHORUS | stepwise ref=0.644 prod=0.644 d=0.000 | interval_entropy ref=0.575 prod=0.575 d=0.000 | range_usage ref=0.583 prod=0.583 d=0.000
+neosoul_slow_hours_E s1 tracks=VOX source=lead:VOX | stepwise ref=0.532 prod=0.532 d=0.000 | interval_entropy ref=0.716 prod=0.716 d=0.000 | range_usage ref=0.417 prod=0.417 d=0.000
+neosoul_slow_hours_E s2 tracks=VOX source=lead:VOX | stepwise ref=0.515 prod=0.515 d=0.000 | interval_entropy ref=0.709 prod=0.709 d=0.000 | range_usage ref=0.583 prod=0.583 d=0.000
+neosoul_slow_hours_E s3 tracks=VOX source=lead:VOX | stepwise ref=0.371 prod=0.371 d=0.000 | interval_entropy ref=0.741 prod=0.741 d=0.000 | range_usage ref=0.583 prod=0.583 d=0.000
+deephouse_after_hours_H s1 tracks=VOX_HOOK,VOX_ADLIB source=lead:VOX_HOOK,VOX_ADLIB | stepwise ref=0.613 prod=0.613 d=0.000 | interval_entropy ref=0.665 prod=0.665 d=0.000 | range_usage ref=0.583 prod=0.583 d=0.000
+deephouse_after_hours_H s2 tracks=VOX_HOOK,VOX_ADLIB source=lead:VOX_HOOK,VOX_ADLIB | stepwise ref=0.613 prod=0.613 d=0.000 | interval_entropy ref=0.665 prod=0.665 d=0.000 | range_usage ref=0.583 prod=0.583 d=0.000
+deephouse_after_hours_H s3 tracks=VOX_HOOK,VOX_ADLIB source=lead:VOX_HOOK,VOX_ADLIB | stepwise ref=0.613 prod=0.613 d=0.000 | interval_entropy ref=0.665 prod=0.665 d=0.000 | range_usage ref=0.583 prod=0.583 d=0.000
+deephouse_after_hours_E s1 tracks=VOX source=lead:VOX | stepwise ref=0.606 prod=0.606 d=0.000 | interval_entropy ref=0.627 prod=0.627 d=0.000 | range_usage ref=0.375 prod=0.375 d=0.000
+deephouse_after_hours_E s2 tracks=VOX source=lead:VOX | stepwise ref=0.621 prod=0.621 d=0.000 | interval_entropy ref=0.689 prod=0.689 d=0.000 | range_usage ref=0.583 prod=0.583 d=0.000
+deephouse_after_hours_E s3 tracks=VOX source=lead:VOX | stepwise ref=0.629 prod=0.629 d=0.000 | interval_entropy ref=0.619 prod=0.619 d=0.000 | range_usage ref=0.417 prod=0.417 d=0.000
+rows=24 max_abs_diff=0.0005

@@ -26,8 +26,8 @@ double jensenShannonBits(const std::map<int, double>& p, const std::map<int, dou
 std::vector<MetricSpec> pitchSpecs();
 std::vector<MetricValue> computePitchMetrics(const Composition& c);
 
-// MG-259 interval family. Melody line = baseline policy: Lead track, else the non-empty pitched track with the
-// highest mean pitch (first such track on ties); highest note per onset.
+// MG-259 interval family. Melody line = analysis::melodyNotes (MG-617): all Lead-role tracks merged, else all non-bass
+// theme tracks, else the non-empty pitched track with the highest mean pitch (first on ties); highest note per onset.
 std::vector<Note> melodyLineOf(const Composition& c);
 std::size_t longestNonOverlappingRepeat(const std::vector<int>& s);
 std::vector<MetricSpec> intervalSpecs();

@@ -105,6 +105,7 @@ std::vector<ConstructInfo> build() {
     v.push_back(c("track.density", K::Field, "/tracks/*/density", "DENSITY 0.6", "Arrangement density 0..1: keeps an evenly spread share of each engine cell's notes (MG-164).", R::Compiled, "MG-154"));
     v.push_back(c("override.section", K::Field, "/tracks/*/overrides/*/section", "IN CHORUS { ... }", "Section to which a track override applies.", R::Compiled, "MG-154"));
     v.push_back(c("override.engine", K::Field, "/tracks/*/overrides/*/engine", "IN CHORUS { ENGINE bass_walking }", "Engine used in that section only.", R::Compiled, "MG-154"));
+    v.push_back(c("override.theme", K::Field, "/tracks/*/overrides/*/theme", "IN CHORUS { THEME HOOK }", "Theme or phrase the track tiles in that section instead of its THEME or ENGINE (an ENGINE in the same block wins).", R::Compiled, "MG-617"));
     v.push_back(c("override.density", K::Field, "/tracks/*/overrides/*/density", "IN CHORUS { DENSITY 0.9 }", "Density in that section only (MG-164).", R::Compiled, "MG-154"));
     v.push_back(c("override.param", K::Field, "/tracks/*/overrides/*/params/*", "IN CHORUS { PARAM rest = 0.5 }", "Engine parameter merged over the track's parameters in that section.", R::Compiled, "MG-154"));
     v.push_back(c("override.variation", K::Field, "/tracks/*/overrides/*/variation", "IN CHORUS { VARIATION 0.4 }", "Variation in that section only; not yet passed to engines.", R::Recorded, "MG-154"));

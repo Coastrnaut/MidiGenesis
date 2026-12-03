@@ -37,8 +37,8 @@ track lead strategy=contour_wave notes=...
 
 ## Genre presets and profiles
 
-`--preset` accepts <!--count:presets-->52 genre profiles: the 10 historical presets below (unchanged since round 1)
-and the profiles added in MG-250, each with its family, metre, tempo range, form and the strategy for each role.
+`--preset` accepts <!--count:presets-->57 genre profiles: the 10 historical presets below (unchanged since round 1)
+and the profiles added in MG-250 and MG-635, each with its family, metre, tempo range, form and the strategy for each role.
 `midigenesis presets` lists them (id, family, metre, default tempo, name); [genre profiles](genre-profiles.md)
 documents every one. Profiles describe generic stylistic conventions; none names or imitates an artist or a work.
 
@@ -48,7 +48,7 @@ progressive_trance	electronic	4/4	128	Progressive trance	historical
 ...
 folk_waltz	acoustic	3/4	96	Folk waltz
 ...
-52 presets
+57 presets
 $ midigenesis generate --preset folk_waltz --form verse:8 --seed 2 --out waltz.mid
 wrote waltz.mid bars=8 ...
 ```

@@ -1,0 +1,15 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-5/build/windows-msvc-core
+    Start  17: core.genre_presets
+    Start 170: ux.task_analysis
+    Start 171: ux.task_analysis_negative
+    Start 251: catalog.integration
+    Start 252: catalog.integration_negative
+1/5 Test #252: catalog.integration_negative .....   Passed    0.02 sec
+2/5 Test #170: ux.task_analysis .................   Passed    0.10 sec
+3/5 Test #251: catalog.integration ..............   Passed    0.22 sec
+4/5 Test  #17: core.genre_presets ...............   Passed    0.54 sec
+5/5 Test #171: ux.task_analysis_negative ........   Passed    1.45 sec
+
+100% tests passed out of 5
+
+Total Test time (real) =   2.07 sec

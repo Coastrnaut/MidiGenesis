@@ -94,6 +94,7 @@ private slots:
     void countingRegistryCounts();
     void exactEstimate();
     void projectEstimate();
+    void overrideThemeEstimate();
     void invalidPlansReportCompileCodes();
     void baseDiff();
     void baseLockConflictsMatchCompile();
@@ -166,6 +167,34 @@ void TestMglPreview::projectEstimate() {
     QCOMPARE(countKind(r, "regenerate"), std::size_t(3));
     for (const auto& c : r.changes)
         if (c.kind == "regenerate" && c.track == "LEAD") { QCOMPARE(c.start, Tick(768)); QCOMPARE(c.end, Tick(1536)); QCOMPARE(c.engine, std::string("contour_arch")); }
+}
+
+// MG-617: IN <SECTION> { THEME ... } turns an engine cell into a theme cell and swaps the theme of a theme cell.
+void TestMglPreview::overrideThemeEstimate() {
+    gCalls = 0;
+    const auto d = parseOk(R"MGL(MGL 1
+KEY C_MAJOR
+TEMPO 100
+SECTION VERSE 2 BARS
+SECTION CHORUS 2 BARS
+HARMONY { C | F | G | C }
+THEME V { MOTIF C5 D5 E5 D5; RHYTHM 1/4 1/4 1/4 1/4 }
+THEME H { MOTIF G5 E5 C5 A5; RHYTHM 1/4 1/4 1/4 1/4 }
+TRACK VOX { ROLE LEAD; THEME V; IN CHORUS { THEME H } }
+TRACK LOW { ENGINE bass_octave; ROLE BASS; REGISTER C2..C3; IN CHORUS { THEME V } }
+)MGL");
+    auto r = mgl::previewCompile(d, countingOptions());
+    QVERIFY2(r.ok, describe(r.diagnostics).c_str());
+    QCOMPARE(gCalls.load(), 0);
+    const auto& e = r.estimate;
+    QCOMPARE(e.activeCells, std::size_t(4));
+    QCOMPARE(e.engineCells, std::size_t(1));  // LOW in VERSE only
+    QCOMPARE(e.themeCells, std::size_t(3));   // VOX VERSE (V), VOX CHORUS (H), LOW CHORUS (V)
+    QCOMPARE(e.themeNotes, std::size_t(24));  // 4 notes per bar x 2 bars x 3 cells
+    QCOMPARE(countKind(r, "retile"), std::size_t(3));
+    QCOMPARE(countKind(r, "regenerate"), std::size_t(1));
+    for (const auto& c : r.changes)
+        if (c.kind == "regenerate") { QCOMPARE(c.track, std::string("LOW")); QCOMPARE(c.end, Tick(3840)); }  // default PPQ 480: 2 bars
 }
 
 void TestMglPreview::invalidPlansReportCompileCodes() {

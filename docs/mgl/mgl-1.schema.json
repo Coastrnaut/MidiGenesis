@@ -282,6 +282,9 @@
         "section": {
           "$ref": "#/$defs/identifier"
         },
+        "theme": {
+          "$ref": "#/$defs/identifier"
+        },
         "variation": {
           "type": "number"
         }
@@ -749,5 +752,5 @@
   ],
   "title": "MGL plan, version 1",
   "type": "object",
-  "x-mgl-schema-revision": 2
+  "x-mgl-schema-revision": 3
 }

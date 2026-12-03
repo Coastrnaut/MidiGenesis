@@ -21,7 +21,7 @@ constexpr std::array<const char*, 5> kThemeItems = {"MOTIF", "RHYTHM", "DEVELOPM
 const std::vector<std::string> kTransformOps = {"transpose", "invert", "retrograde", "augment", "diminish", "fragment"};  // MG-153
 constexpr std::array<const char*, 13> kTrackItems = {"ENGINE", "ROLE",  "FOLLOW",   "REGISTER", "THEME",      "VARIATION", "PARAM",
                                                      "SECTIONS", "CHANNEL", "PROGRAM", "INSTRUMENT", "DENSITY", "IN"};
-constexpr std::array<const char*, 5> kOverrideItems = {"ENGINE", "DENSITY", "PARAM", "VARIATION", "MUTE"};  // MG-154
+constexpr std::array<const char*, 6> kOverrideItems = {"ENGINE", "THEME", "DENSITY", "PARAM", "VARIATION", "MUTE"};  // MG-154, MG-617 THEME
 constexpr std::array<const char*, 8> kDevelopments = {
     "none", "sequential", "inversion", "retrograde", "retrograde_inversion", "augmentation", "diminution", "fragmentation"};
 
@@ -414,7 +414,7 @@ private:
             case Ctx::Section: return "section items: TYPE, ENERGY, TENSION, HARMONY";
             case Ctx::Theme: return "theme items: MOTIF, INTERVALS, RHYTHM, DEVELOPMENT, TRANSFORM";
             case Ctx::Track: return "track items: ENGINE, ROLE, FOLLOW, REGISTER, THEME, VARIATION, PARAM, SECTIONS, CHANNEL, PROGRAM, INSTRUMENT, DENSITY, IN";
-            case Ctx::Override: return "section override items: ENGINE, DENSITY, PARAM, VARIATION, MUTE";
+            case Ctx::Override: return "section override items: ENGINE, THEME, DENSITY, PARAM, VARIATION, MUTE";
         }
         return {};
     }
@@ -1045,6 +1045,7 @@ private:
                         bump();
                         return true;
                     }
+                    if (ok2.text == "THEME") { auto v = name("a theme or phrase name"); if (!v) return false; if (!d2) so.theme = *v; return true; }  // MG-617
                     if (ok2.text == "DENSITY") { auto v = number("a density 0..1"); if (!v) return false; if (!d2) so.density = *v; return true; }
                     if (ok2.text == "VARIATION") { auto v = number("a variation amount"); if (!v) return false; if (!d2) so.variation = *v; return true; }
                     if (ok2.text == "MUTE") { so.mute = true; return true; }

@@ -36,7 +36,7 @@ preset including core-only) regenerates it and fails when this copy is stale or 
 
 ## Genre profile references
 
-- Profiles: 52; role assignments: 198; distinct strategies referenced: 104
+- Profiles: 57; role assignments: 221; distinct strategies referenced: 105
 - Rule: every referenced strategy is registered. A strategy assigned to a role it does not declare is a cross-role use: the compose
   engine renders any strategy in that role's register, so each distinct cross-role use must compile through MGL in that role.
 - Cross-role uses (31, all compiled in the assigned role): `additive_meter_riff as guitar`; `at_broken_contrary as guitar`; `at_ragtime_alternating as guitar`; `at_waltz as guitar`; `ca_rule30_rhythm as arpeggio`; `ca_rule90_texture as arpeggio`; `canon_at_octave as strings`; `comp_block as brass`; `comp_broken as guitar`; `comp_comping as guitar`; `comp_ostinato as guitar`; `drone_fifths as bass`; `fourier_contour as strings`; `groove_swing_riff as guitar`; `gv_ghost_variation as guitar`; `gv_laid_back_bass as bass`; `gv_push_pull as bass`; `levy_flight_melody as strings`; `lsys_dragon_turns as bass`; `lsys_plant_branching as arpeggio`; `motif_inversion_answer as strings`; `pad_evolving_sparse as strings`; `pad_voice_led as strings`; `pad_voice_led as winds`; `phasing_process as piano`; `poisson_onsets as percussion`; `recaman_melody as bass`; `rg_additive_grouping as bass`; `rg_complementary as brass`; `tintinnabuli as piano`; `twelve_tone_retrograde_inversion as strings`;
