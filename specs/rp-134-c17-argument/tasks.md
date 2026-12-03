@@ -115,3 +115,16 @@ MVP = US1 (six fields with trace). Then edges, then the word-count trim. Do not 
 - [X] T025 Replace the revised_claim M6 clause with the reviewer's wording "M6(GPT)3 realises an LLM-authored plan but has no plan ablation: its brief-match test compares it only with the dataset songs the descriptions came from, and its quality test uses curated outputs", per review-round5-C17.json claim_wording m6_clause (contradicts)
 - [X] T026 Counterargument "has no unplanned arm" -> "has no plan ablation"; closest_work M6(GPT)3: drop "(pending re-review)", add "CIs overlap", "no plan ablation"; gaps: mark "TOMI gave both LLM arms the plan" corrected in round 4 and fix the round-4 M6 sentence and "both await re-review"; CL-04 response: "no plan ablation", drop "awaiting re-review", per review-round5-C17.json claim_wording counterargument_field and stale_text (contradicts)
 - [X] T027 Node argument-nodes/C17.md: "has no plan ablation" without the pending marker; open items "reviewed in review-round5-C17 (partial / mixed)"; counts cite review-round5; keep <= 275 words in the six fields; wording_log entry, per review-round5-C17.json node_review (partial)
+
+## Phase 11: Code alignment (paper-code-mismatches item(s) 11, 14, 2026-12-03)
+
+**Goal**: paper text for C17 matches the code on origin/main (753a1b38). **Independent test**: each stated code fact has a file:line on origin/main; no unchanged statement contradicts it.
+
+- [X] T028 Verify the code facts of paper-code-mismatches item(s) 11, 14 (docs/lab/round6/paper-code-mismatches.md) at origin/main and record file:line: src/analysis/analysis.cpp:562, :569-571 and src/analysis/structure_adherence.cpp:76 (no src/ caller), src/orchestration/llm_song_plan.cpp:414-421 (plan TEMPO/METER replace the brief's), src/mgl/compiler.cpp:693 (TENSION lossy), MG-637 CADENCE no-effect warning
+- [X] T029 Correct `docs/lab/paper/lit/C17.json` to match the code, neutrally and without product promises: C17-R4 `argument_note`, `gaps`; add a `wording_log` entry per change with the previous wording; do not change links, verdicts, access, source_url, cache_sha256, directness or review files
+- [X] T030 Correct `docs/lab/paper/argument-nodes/C17.md`: Qualifiers: no engine realises TENSION (six fields <= 275); shorten fields, never drop them
+- [X] T031 Run `python -I scripts/quality_gate.py scan` (T10: 0 wording hits) and check that `lit/C17.json` parses
+
+## Phase 12: Convergence
+
+- [X] T032 Add a row to `trace.md` for the code-alignment C17 node change: Qualifiers clause (no engine realises our TENSION), sourced to lit/C17.json C17-R4 argument_note and gaps (src/mgl/compiler.cpp:693), so every node sentence stays traced per quickstart trace audit (partial)

@@ -115,3 +115,12 @@ Counting-field check: all 9 revision-3 links have source_url, access full_text a
 | Counterargument cites "(RP-155)" | shortened from "(red team RP-155)" for the word limit |
 
 Word count: 275 (wc -w, heading included). Counted links (integrate.py on a scratch copy): R1 4/3, R2 4/2, R3 4/0, R4 5/4. Counting-field check unchanged: all revision-3 links complete; the same 10 older links (revision < 3) lack source_url but carry url, full_text and sha256 and are counted.
+
+## Code alignment (2026-12-03, paper-code-mismatches)
+
+| Field | Statement | Source |
+|---|---|---|
+| Claim | 'an unimplemented MidiGenesis design' removed | lit/C18.json revised_claim (code alignment 2026-12-03) |
+| Qualifiers | album layer merged, not gated; measures motif recurrence, checks one fixed arc only | lit/C18.json revised_claim and gaps (src/composer/album.cpp:254, :266-284; src/composer/album_metrics.cpp; src/cli_ws/ws_cli.cpp:994-1001) |
+| Response | C18 untested, not a supported capability | lit/C18.json counterargument |
+| Experiments | RQ18 runnable offline, not run | lit/C18.json revised_claim and gaps; manuscript.md Table 7 |

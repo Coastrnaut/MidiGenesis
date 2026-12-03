@@ -72,3 +72,12 @@ Note (T021, 2026-12-03): node is 260 words (251 excluding field labels and headi
 - [X] T025 Check the node word count and that every cited work is a counted link (revision >= 3 with source_url and cache_sha256) or a reviewed contrary entry; record the count as a note, per FR-003/FR-004 (missing)
 
 Note (T025, 2026-12-03): node is 275 words by wc -w (limit 275), six fields, no pending markers. Warrant cites only C07 links (Kung-Robinson, Berenson, Gray, Haerder-Reuter, Bernstein Ch.6, Gray et al. 1976, Ellis-Gibbs, SeraEdit, arXiv 2609.34994); Counterargument cites reviewed contrary entries (Pinckard, Gomez Ferro-Yabandeh, de Jesus, Pillai, Rebello). C05 edge dropped; C06 edge justified.
+
+## Phase 10: Code alignment (paper-code-mismatches item(s) 7, 2026-12-03)
+
+**Goal**: paper text for C07 matches the code on origin/main (753a1b38). **Independent test**: each stated code fact has a file:line on origin/main; no unchanged statement contradicts it.
+
+- [X] T026 Verify the code facts of paper-code-mismatches item(s) 7 (docs/lab/round6/paper-code-mismatches.md) at origin/main and record file:line: src/orchestration/state.cpp:363-368 and include/midigenesis/core/score.h:67-76 (section lock compares the Section record, not notes)
+- [X] T027 Correct `docs/lab/paper/lit/C07.json` to match the code, neutrally and without product promises: C07-R3 `revised_text` (lock grain), `gaps`; add a `wording_log` entry per change with the previous wording; do not change links, verdicts, access, source_url, cache_sha256, directness or review files
+- [X] T028 Correct `docs/lab/paper/argument-nodes/C07.md`: Qualifiers: section locks check metadata at commit, MGL refuses note edits (<= 275 words, whole file); shorten fields, never drop them
+- [X] T029 Run `python -I scripts/quality_gate.py scan` (T10: 0 wording hits) and check that `lit/C07.json` parses

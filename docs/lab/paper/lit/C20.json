@@ -1,7 +1,7 @@
 {
  "claim": "C20",
  "claim_text": "An openly documented hybrid platform can serve as a reproducible computational research instrument.",
- "revised_claim": "An openly documented platform with pinned artifacts, stable interfaces and recorded evidence can make its deterministic offline path (seeded procedural generation, MGL compilation, export and metrics) re-executable and inspectable; for that path we measured byte-identical output across runs on one machine and one build (X1) and propose cross-machine and cross-compiler output hashes as a further experiment. LLM-dependent results are recorded (what was sent and received) but not reproducible; repeating one pinned configuration is neither independent replication nor evidence of robustness, and re-execution does not establish that a result is correct.",
+ "revised_claim": "An openly documented platform with pinned artifacts, stable interfaces and recorded evidence can make its deterministic offline path (seeded procedural generation, MGL compilation, export and metrics) re-executable and inspectable; for that path we measured byte-identical output across runs on one machine and one build (X1) and propose cross-machine and cross-compiler output hashes as a further experiment. LLM-dependent results are recorded (by default request and response hashes, usage and the validated musical result; full prompts and replies only in opt-in transcripts, which are off by default) but not reproducible; repeating one pinned configuration is neither independent replication nor evidence of robustness, and re-execution does not establish that a result is correct.",
  "reasons": [
   {
    "id": "C20-R1",
@@ -102,7 +102,7 @@
     {
      "work_key": "doi:10.1109/MSR66628.2025.00115",
      "title": "Does Functional Package Management Enable Reproducible Builds at Scale? Yes.",
-     "authors": "Julien Malka; Stefano Zacchiroli; Th\u00e9o Zimmermann",
+     "authors": "Julien Malka; Stefano Zacchiroli; Théo Zimmermann",
      "year": 2025,
      "venue": "2025 IEEE/ACM 22nd International Conference on Mining Software Repositories (MSR), pp. 775-787",
      "doi": "10.1109/MSR66628.2025.00115",
@@ -1701,7 +1701,7 @@
     {
      "work_key": "doi:10.1007/s10844-013-0249-4",
      "title": "Evaluation in Music Information Retrieval",
-     "authors": "Juli\u00e1n Urbano; Markus Schedl; Xavier Serra",
+     "authors": "Julián Urbano; Markus Schedl; Xavier Serra",
      "year": 2013,
      "venue": "Journal of Intelligent Information Systems 41(3), pp. 345-369",
      "doi": "10.1007/s10844-013-0249-4",
@@ -2149,7 +2149,7 @@
    "how_it_compares": "mir_eval standardizes MIR evaluation implementations; MidiGenesis metrics registry plays a similar role."
   }
  ],
- "gaps": "Collberg and Proebsting (CACM 2016) not obtained in full (CACM 403; the 2013 Arizona TR is not peer reviewed and not counted). McFee et al. on open MIR practice and ACM artifact-evaluation literature not covered. No music-generation reproducibility study was found: the music-computing entries are MIR audio datasets and loaders (mirdata), an audio fingerprinter replication (Six et al.), a genre benchmark re-evaluation (Sturm GTZAN, preprint), an evaluation survey (Urbano et al.) and documentation cases (Boutard and Guastavino; Hentschel et al., partial); MARBLE is a benchmark (partial, indirect). LLM nondeterminism evidence includes a preprint (Atil et al.) and two peer-reviewed studies (Ouyang et al. 2025; Chen, Zaharia and Zou 2024), used only for the claim's LLM exclusion. The Pimentel and Samuel studies concern notebooks, not a symbolic-music platform. Counts after review-round3-C20 (counted/direct): R1 4/3, R2 4/4, R3 4/4, R4 6/2. Still missing: a music-generation reproducibility study, a cross-machine measurement of the deterministic path, and peer-reviewed artifact-evaluation outcome data.",
+ "gaps": "Collberg and Proebsting (CACM 2016) not obtained in full (CACM 403; the 2013 Arizona TR is not peer reviewed and not counted). McFee et al. on open MIR practice and ACM artifact-evaluation literature not covered. No music-generation reproducibility study was found: the music-computing entries are MIR audio datasets and loaders (mirdata), an audio fingerprinter replication (Six et al.), a genre benchmark re-evaluation (Sturm GTZAN, preprint), an evaluation survey (Urbano et al.) and documentation cases (Boutard and Guastavino; Hentschel et al., partial); MARBLE is a benchmark (partial, indirect). LLM nondeterminism evidence includes a preprint (Atil et al.) and two peer-reviewed studies (Ouyang et al. 2025; Chen, Zaharia and Zou 2024), used only for the claim's LLM exclusion. The Pimentel and Samuel studies concern notebooks, not a symbolic-music platform. Counts after review-round3-C20 (counted/direct): R1 4/3, R2 4/4, R3 4/4, R4 6/2. Still missing: a music-generation reproducibility study, a cross-machine measurement of the deterministic path, and peer-reviewed artifact-evaluation outcome data. Code alignment (2026-12-03, origin/main): by default the provider audit stores request and response hashes and the musical result, not the text sent and received; transcripts are opt-in (include/midigenesis/workspace/transcripts.h:40, src/workspace/transcripts.cpp:64), as C09 states. Unreported cross-compiler signal: CI builds with Visual Studio 2022 on windows-2022 (.github/workflows/windows-ci.yml, windows-msvc-vs2022 presets) while the local presets use Visual Studio 2026, and both run the pinned-fingerprint and compiled-MIDI hash tests (e.g. tests/unit/test_mgl_corpus.cpp); this implicit cross-compiler agreement holds only for green CI runs and is not reported as a result here. The artifact manifest records the compiler as 'MSVC' without the version the preregistration environment promised (deviation to log).",
  "wording_log": [
   "2026-12-03 lead: applied wording corrections from review-rereview-C07-C08-C09-C20.json",
   "2026-12-03 worker ev2-d: revision-3 links and argument notes added",
@@ -2165,7 +2165,9 @@
   "2026-12-03 RP-117 round 3: C20-R4 argument_note revision 5 (Raff caveat restored; Raff and Farris removed; Kapoor scoped to the civil-war reproductions; Hentschel partial; provisional markers removed); Gundersen and Kjensmo moved to contrary with source URL; Raff and Farris dropped; per review-round3-C20.json",
   "2026-12-03 RP-137 round 3: counterargument scoped to one machine and one build (X1); gaps rewritten with round-3 counts; node warrant, qualifiers, response and edges per review-round3-C20.json",
   "2026-12-03 RP-117 round 4: C20-R4 argument_note revision 6 (Simmhan partial, not counted; 329 papers a lower bound found mostly from paper content; model info sheets in the civil-war case), Kapoor bearing, music_domain fields, per review-round4-C20.json",
-  "2026-12-03 RP-137 round 4: counterargument last sentence tightened (separable only to the extent plans take the deterministic path X1 tested), per review-round4-C20.json"
+  "2026-12-03 RP-137 round 4: counterargument last sentence tightened (separable only to the extent plans take the deterministic path X1 tested), per review-round4-C20.json",
+  "2026-12-03 code alignment (paper-code-mismatches, origin/main 753a1b38) RP-137 items 4, 16 C20.revised_claim: replaced; previous wording: \"LLM-dependent results are recorded (what was sent and received) but not reproducible\"",
+  "2026-12-03 code alignment (paper-code-mismatches, origin/main 753a1b38) RP-137 items 4, 16 C20.gaps: appended code-alignment sentence(s); previous wording unchanged up to the appended text"
  ],
  "revised_claim_previous": "An openly documented platform with pinned artifacts, stable interfaces and traceable evidence can make the results of its deterministic offline path (seeded procedural generation, MGL compilation, export and metrics) more repeatable and auditable. Outputs that depend on a language model (remote Claude, local Qwen) are excluded from this reproducibility scope: hosted model versions cannot be pinned and LLM outputs vary across runs even at settings meant to be deterministic, so for them the platform can at most record what was sent and received. Repeatability of one pinned configuration also does not establish robustness across seeds, data, model versions or environments.",
  "counterargument_previous": "Openness and documentation are necessary but not sufficient. Model-dependent outputs (remote Claude, local Qwen) cannot be pinned by the platform, and LLM outputs vary across runs even at temperature 0 with a fixed seed (Atil et al., preprint), so the claim is limited to the deterministic offline path. Repeatability of one configuration does not imply robustness (Bouthillier et al. 2021), and providing artifacts does not ensure that they build (Collberg and Proebsting 2016, not read in full; Pimentel et al. 2021 found pinned requirement files often failed to install).",

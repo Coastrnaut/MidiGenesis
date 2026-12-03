@@ -17,7 +17,7 @@ a language model; X1-X7 test the deterministic substrate (engines, compiler, wor
 | **Exploratory provider logs** | MG-286 real arms, MG-375, MG-607, P1a (Qwen Q1-Q4, Claude C1-C2) | Exploratory system observations (feasibility, failure modes, cost); never confirmatory |
 | **Exploratory lab** | P0 EP pilot, parameter sweep, song trials, MCP trial | Exploratory; the planner in P0 was this research session (Claude Code), not an in-app provider |
 | **Excluded** | Owner listening and ratings, human-study tooling | Out of scope (no human-participant evidence) |
-| **Blocked arms** | Direct-notation LLM vs MGL+engines (RQ01), roles vs generalist (RQ04), LLM tool-grounded diagnosis (RQ05), matched Claude vs Qwen (RQ11), album plan (RQ18), and the deferred RQ09, RQ10, RQ19 tests | Listed in preregistration.json; need a provider cap, a product feature or more harness work |
+| **Blocked arms** | Direct-notation LLM vs MGL+engines (RQ01), roles vs generalist (RQ04), LLM tool-grounded diagnosis (RQ05), matched Claude vs Qwen (RQ11), album plan (RQ18; no longer blocked by software: an album layer was merged after the pinned build, not yet gated), and the deferred RQ09, RQ10, RQ19 tests | Listed in preregistration.json; need a provider cap, a product feature or more harness work |
 
 ## 2. Setup
 - **Source:** pinned at 6e97dd06. The worktree builds equal the pin for every source path (deviations.md item 4).
