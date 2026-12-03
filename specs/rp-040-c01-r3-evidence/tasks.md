@@ -72,3 +72,16 @@ Source: lit/review-round3-C01.json (independent re-review, round 3) and the lead
 - [X] T031 Rewrite C01-R3 argument_note and redteam_response: concede plan independence (the same verification is available to a direct generator whose brief is explicit), drop "tested only in X2" (X2 has no LLM and ties at ceiling) per review-round4 argument_notes C01-R3 (partial)
 - [X] T032 Run and log a contrary/no-direct search of at least 6 queries for the new R3 (OpenAlex if budget allows, else Crossref/DataCite, never keyless), screen results, and write the C01-R3 `no_direct_search` string per review-round4 no_direct_search_review and FR-002 (missing)
 - [X] T033 Fix Bouthillier's preferred citation (MLSys 2021, no Crossref DOI) in the displaced block and record that the new R3 had no blind red team of its own per review-round4 contrary_reviews and redteam_response_review (partial)
+
+## Phase 10: Convergence
+
+- [X] T034 Rescope C01-R3 (owner rule: keep four reasons) to the prose-to-targets step: a typed plan is where a prose brief becomes explicit, checkable targets; rewrite revised_text, status ("narrowed"), argument_note and note; record the "C01 enables C06" relation as an edge (verification gains belong to C06) per review-round5 reason_tests C01-R3 option (b) and claim_wording proposals (contradicts)
+- [X] T035 Merge MuseCoco's text-to-attribute result (99.96% template text vs 75.88-78.11% on 17 musician-written texts; Sec 4.3.1, Tables 5-6, PDF pp.8-9; App. A/B.3 Table 12) as a C01-R3 link (trained BERT: indirect for an LLM plan writer), revision 3 with source_url and cache_sha256 per review-round5 missed_support C01-R3 (missing)
+- [X] T036 Search (arXiv API; OpenAlex if budget allows; Crossref/DataCite for identity) for verified evidence on LLM or model extraction of structured targets from free-text music (or analogous) briefs; verify identity, sha256 and locators, merge supporting works as revision-3 links and opposing findings as contrary, log every query and screen results, so R3 reaches at least two proposed links, else record the honest count and gap per review-round5 claims C01 and FR-002/FR-007 (missing)
+- [X] T037 Mark PICARD verdict_proposed "partial" for C01-R3 (grammar/schema validity during decoding, not the brief's targets; same finding as R2) and update the MusicConstraintBench R3 link's stale limitations ("no plan layer; reranking needs 8-64 samples per item; training beats reranking (0.797 vs 0.393)") and its bearing for the rescoped reason per review-round5 links C01-R3 (contradicts)
+- [X] T038 Add source_url and cache_sha256 (with identity fields) to the two revision-3 R3 contrary entries (MusicConstraintBench 2609.23665; twelve-tone 2607.11334) per review-round5 contrary_reviews C01-R3 (partial)
+- [X] T039 Add round-5 redteam_response items for R3 (because test, PICARD, restates C06/C02-R4, missed MuseCoco support), rewrite the no_direct_search string with the arXiv trail, keep the "needs a blind red team" open item and log "RP-040 round5" per review-round5 no_direct_search_review and redteam_needed (partial)
+
+## Phase 11: Convergence
+
+- [X] T040 Normalise `merged_from` of the round-5 C01-R3 links and contrary entries to the "scout-<name>" form ("scout-RP-040-round5"), keeping their origin in `scout` per FR-004 (partial)

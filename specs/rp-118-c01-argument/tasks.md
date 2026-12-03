@@ -75,3 +75,15 @@ Round-3 write scope adds the claim-level fields of lit/C01.json (revised_claim, 
 - [X] T034 Rewrite the node: only counted links in the warrant, compiler "designed to" not achieved, mention the twelve-tone harness (comparative, mechanism not isolated), MusicRLVR answer weakened by Table 3, <= 275 words per review-round4 node_review (contradicts)
 - [X] T035 Update Open items: new R3/R4 had no blind red team of their own (open item); explain the C17 edge (same pillar, not "enables" per argument-map); stale C01-R3 pointers in argument-map.md and experiments.md X1 for the lead per review-round4 node_review and displaced_reasons_review (partial)
 - [X] T036 Add a wording_log entry for this round's corrections per review-round4 wording_log_review (missing)
+
+## Phase 10: Convergence
+
+- [X] T037 Align the node's Claim (final) word-for-word with lit/C01.json revised_claim (the JSON wording carries the concession) per review-round5 node_review (contradicts)
+- [X] T038 Rewrite the node's Warrant and Response for the rescoped R3 (the plan is where a prose brief becomes explicit, checkable targets; Text2Score, MuseCoco text-to-attribute, nl2spec/NL2TL, marked pending re-review) so "plan makes prose briefs explicit targets" rests on R3's links; add the edge "C01 enables C06"; state the learned realisation gap as large for key and chords, small for tempo and metre (MuseCoco 92.71, 99.14); keep Text2midi to key; <= 275 words per review-round5 node_review and reason_tests (contradicts)
+- [X] T039 Update the claim-level counterargument and gaps: "LLM-dependent properties" -> "properties not controlled by code alone", Table 6 true by design, per-field realiser gap, R3 rescoped (prose-to-targets) with the C06 edge, round-5 trails; add CL redteam_response items for the round-5 claim-level findings (cross-reason reuse of MusicConstraintBench/twelve-tone/MuseCoco stated) per review-round5 claim_wording and fixes_needed (partial)
+- [X] T040 Update the node's Open items: round-5 applied; R3/R4 reworded need a blind red team before RP-118 closes; argument-map.md line 32 still cites C01-R3/X1 for deterministic compilation (lead to repoint); claim-evidence-matrix regeneration and verdict_proposed not applied by integrate.py (lead) per review-round5 node_review, redteam_needed and fixes_needed (partial)
+- [X] T041 Run the never-break-counting check (every link has non-empty source_url, access "full_text", sha256) across all C01 reasons, adding source_url only where the cached PDF hash matches the stored cache_sha256, and report the rest per brief "Never break counting" and FR-004 (missing)
+
+## Phase 11: Convergence
+
+- [X] T042 Restore in the node's Experiments field X1 with its result (moves with repeatability to C20) and "X3-X7 do not bear", keeping the six fields within 275 words per FR-012 and FR-002 (partial)
