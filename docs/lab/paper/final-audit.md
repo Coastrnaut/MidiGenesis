@@ -291,3 +291,6 @@ sentence against the reason wording.
   4. Velardo et al. 2016 (§9, similarity screening) is `partial` (not counted) for C19-R2.
   5. Khatua et al. 2026 has no reference entry (see Resolution).
 - **Cosmetic, unchanged:** the bibliography key for Hajic et al. 2016 is still `jr2016further`.
+
+### §3 recount follow-up 2026-12-03
+All five citation-rule findings above are fixed in manuscript.md: Khatua 2026 reference entry added (89 entries); Atil/Ouyang, Du, Pillai and Velardo now cited with explicit contrary markers matching their lit entries.

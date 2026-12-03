@@ -216,8 +216,9 @@ subproblems, a partition that one agent can also follow; the evidence comes from
 not budget-matched (Deng et al. 2024; Qian et al. 2024; Dong et al. 2024), and separate specialized agents have gained
 only conditionally, with parity or loss in most comparisons at matched budgets or workloads (Khatua et al. 2026). <!-- bib: Khatua2026cooperbench (counted link C04-R4). Tran and Kiela (arxiv:2604.02460) and OneFlow (arxiv:2601.12307) are lit/C04.json C04-R1 contrary entries, not counted links, so uncited (RP-002 T060d). --> The music comparisons are
 mixed and unmatched. A separate critic exposes errors mainly when it
-brings information or capability the generator lacks (Olausson et al. 2024; Du et al. 2024; Stechly et al. 2024); but
-see Huang et al. (2024), where multi-agent debate did worse than self-consistency with an equal number of responses, so
+brings information or capability the generator lacks (Olausson et al. 2024; Stechly et al. 2024). In contrast, Du et
+al. (2024) report that multi-agent debate raised accuracy above single-agent reflection, rising with up to four rounds,
+at several times the calls; but see Huang et al. (2024), where multi-agent debate did worse than self-consistency with an equal number of responses, so
 reported multi-agent gains may come from larger inference budgets. For the reason that explicit staged workflows make
 failures attributable to a stage or role, no supporting study was found. MidiGenesis has 20 role profiles, but only 9
 run in its AI song flow, and we did not test roles against a single agent (Section 6). <!-- node: C04, C06 -->
@@ -473,8 +474,9 @@ covered by 13 recovery and archive tests in the repository, but not by experimen
 reasons come, by analogy, from transaction, recovery and groupware work, and these mechanisms are standard there; the
 workspace applies them to a music score. Commit-time validation against the state a proposal was based on detects
 proposals invalidated by intervening commits, but only at the granularity of what is checked, and it misses write
-skew (Kung and Robinson 1981; Berenson et al. 1995). Atomic commit avoids partial changes when it is correctly implemented on the actual storage stack (Pillai et
-al. 2014). Locks on hierarchical units, such as a track over its notes, keep other actors from modifying the locked
+skew (Kung and Robinson 1981; Berenson et al. 1995). Atomic commit avoids partial changes only when it is correctly implemented on the actual storage stack; but see
+Pillai et al. (2014), who found 60 crash vulnerabilities in the update protocols of 11 widely used applications,
+including SQLite and Git. Locks on hierarchical units, such as a track over its notes, keep other actors from modifying the locked
 unit, and lock granularity sets the trade-off between protection and permitted edits (Gray et al. 1976). A refused
 proposal is never applied to the committed store, so rejection leaves accepted state unchanged; this follows from the
 previous mechanisms and is not independent evidence of benefit; it holds only at the checked granularity and costs
@@ -676,9 +678,10 @@ directory and environment. No perturbation was tried: no other working directory
 build directory or machine. The 20 MGL fixtures were written by the research session, not by the product's provider
 path. Distinct hashes across seeds show only that outputs differ, not by how much. X1 says nothing about other
 machines or compilers, where missing dependencies and environment drift are measured leading causes of failed
-re-execution (Trisovic et al. 2022; Pimentel et al. 2021), nor about the model step: hosted LLM APIs have been
-measured to vary across runs even at temperature 0 (Atil et al. 2024; Ouyang et al. 2025), so LLM results are
-recorded, not reproducible. Repetition on one machine is not replication, robustness or correctness. <!-- node: C20 -->
+re-execution (Trisovic et al. 2022; Pimentel et al. 2021), nor about the model step, where in contrast to the engine
+hosted LLMs varied across runs even at temperature 0 (Atil et al. 2024, accuracy by up to 15% over 10 runs; Ouyang et
+al. 2025, no equal test outputs for 48% to 76% of code tasks over five requests), so LLM results are recorded, not
+reproducible. Repetition on one machine is not replication, robustness or correctness. <!-- node: C20 -->
 
 ### 5.2 X2: Brief-constraint adherence, prose vs structured (RQ01, RQ17; offline path)
 
@@ -1142,7 +1145,8 @@ count. We therefore report them only as exploratory observations (Section 5.9).
 - **Not that the plan/engine separation causes any result.** No ablation tested it.
 - **Not originality or legal non-infringement.** Similarity measures can flag near-literal overlap with stated
   references (Yin et al. 2022;
-  Malandrino et al. 2022; Velardo et al. 2016), at an error rate we did not measure. Screening exists in the core but
+  Malandrino et al. 2022), at an error rate we did not measure; but see Velardo et al. (2016): melodic similarity has
+  no agreed definition or shared ground truth, so a flag is not proof of copying. Screening exists in the core but
   was not tested here. Neither provenance records nor such a screen trace material a language model imports from its
   training data, and reference and licence labels are user declarations checked only for form. <!-- node: C19 -->
 
@@ -1259,6 +1263,7 @@ preprint. Venue notes in parentheses are the provenance notes recorded in the bi
 - Natasha Jaques, Shixiang Gu, Dzmitry Bahdanau, Jose Miguel Hernandez-Lobato, Richard E. Turner and Douglas Eck (2017). Sequence Tutor: Conservative Fine-Tuning of Sequence Generation Models with KL-control. ICML 2017, PMLR 70 (per arXiv v9 footer). arXiv:1611.02796.
 - Sayash Kapoor, Benedikt Stroebl, Zachary S. Siegel, Nitya Nadgir and Arvind Narayanan (2025). AI Agents That Matter. Transactions on Machine Learning Research (per OpenAlex locations). arXiv:2407.01502.
 - Karystinaios (2025). WeaveMuse: An Open Agentic System for Multimodal Music Understanding and Generation. ISMIR 2025 / LLM4MA. arXiv:2509.11183v1. **Preprint.** (identity from novelty-matrix.md)
+- Arpandeep Khatua, Hao Zhu, Peter Tran, Arya Prabhudesai, Frederic Sadrieh, et al. (2026). CooperBench: Why Coding Agents Cannot be Your Teammates Yet. arXiv preprint; publication venue not verified. arXiv:2601.13295. **Preprint.**
 - Kim, Gandhi, Chung, Neubig and Donahue (2026). Decomposer: Learning to Decompile Symbolic Music to Programs. arXiv preprint. arXiv:2607.01849v1. **Preprint.** (identity from novelty-matrix.md)
 - Martin Kleppmann, Adam Wiggins, Peter van Hardenberg and Mark McGranaghan (2019). Local-first software: you own your data, in spite of the cloud. Proceedings of the 2019 ACM SIGPLAN International Symposium on New Ideas, New Paradigms, and Reflections on Programming and Software (Onward! 2019), pp. 154-178. doi:10.1145/3359591.3359737.
 - H. T. Kung and John T. Robinson (1981). On optimistic methods for concurrency control. ACM Transactions on Database Systems 6(2):213-226. doi:10.1145/319566.319567.
