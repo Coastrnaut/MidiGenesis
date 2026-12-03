@@ -1,0 +1,428 @@
+{
+ "reviewer": "independent-review-round6-C16",
+ "date": "2026-12-03",
+ "scope": "Round-6 independent re-review of C16 (RP-098..RP-101, RP-133) after commit cda77c0f, which answered review-round5-C16.json: the new revision-3 C16-R2 link BandCondiNet (arXiv 2407.10462; ESWA, doi 10.1016/j.eswa.2025.130059) for identity, sha256, locators and numbers; the aligned revised_claim sentence 2 and node Claim; the C16-R2 revised_text and argument_note (cross-metric comparison removed); the Huang Table 5 p-value; the two contrary provenance fixes (R2 JukeDrummer Sec 7; R4 Gouyon and Dixon 54/698); the other round-5 fixes (R1 'timing statistics', MuseGAN bearing, directness_notes, doi:10.2307/843786 recode, R4 'composer-writing', search-log schema); redteam_response answer_type coverage; revision>=3 provenance; argument-nodes/C16.md; per-reason counts. The blind R2 red team running in parallel (redteam-C16-R2.*) was not read. Sorts after review-round5-C16.json, so its link verdicts and directness override earlier ones for the same reason+work_key.",
+ "method": "git show cda77c0f for C16.json, the node, screening, search log and specs research.md. Identity: OpenAlex works/W4415445931 (bearer header) and Crossref works/10.1016/j.eswa.2025.130059 queried by this reviewer. sha256 recomputed for every file in C:/GIT/MidiGenesis/docs/pdf and matched to all 35 cache_sha256 values in C16.json (links and contrary). BandCondiNet v2 re-downloaded from arXiv: hash-identical. Text by pdftotext -layout and -raw; read by this reviewer: BandCondiNet Abstract, Sec 3.1.1/Eq. 1, 3.2.3, 4.1, 5.1 (protocol and metric list), Tables 4, 6, 7, Sec 5.1.1-5.1.2, 6 (limitations); Pop Music Transformer Table 5. Provenance and answer_type coverage checked by script over C16.json. Counts simulated with tools/integrate.py's countable and provenance rules (no files written by integrate.py). Directness: umbrella definition, specs/rp-001-evidence-round2/spec.md. Every C16 link restated so integrate.py reads this file's labels; links whose content did not change in cda77c0f were not re-read this round beyond the hash check.",
+ "links": [
+  {
+   "reason": "C16-R1",
+   "work_key": "doi:10.1145/3394171.3413671",
+   "reviewer": "independent-review-round6-C16",
+   "identity": "ok (Crossref: ACM MM 2020 pp. 1180-1188, Huang and Yang)",
+   "locator_checked": "yes (Table 5 re-read in pdftotext -raw: 'REMI / Baseline 3 / 92 / 60 / 0.0187'; 'Baseline 3 / Baseline 1 / 90 / 62 / 0.0440'; caption text 'REMI without Chord')",
+   "finding_accurate": "yes (finding, entailment and limitations now correct)",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: docs/pdf/2002.00212.pdf sha256 fc12c621... recomputed, matches",
+   "notes": "Round-5 fix applied exactly: limitations now read 'REMI without Chord over Baseline 3 ... (92 vs 60, p = 0.0187, Table 5)'. directness_note now cites the umbrella definition (specs/rp-001-evidence-round2/spec.md). Direct (symbolic generation)."
+  },
+  {
+   "reason": "C16-R1",
+   "work_key": "doi:10.1007/s00521-018-3708-6",
+   "reviewer": "independent-review-round6-C16",
+   "identity": "ok (Crossref NCA 31(6):1793-1804)",
+   "locator_checked": "yes (rounds 2-5; record content unchanged in cda77c0f)",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: cache_sha256 recomputed in docs/pdf this round, matches",
+   "notes": "Restated from round 5 with its directness so integrate.py keeps the label; no content change in cda77c0f."
+  },
+  {
+   "reason": "C16-R1",
+   "work_key": "arxiv:2201.10936",
+   "reviewer": "independent-review-round6-C16",
+   "identity": "ok (OpenAlex W4221148975, prior rounds)",
+   "locator_checked": "yes (rounds 2-5; record content unchanged in cda77c0f)",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: cache_sha256 recomputed in docs/pdf this round, matches",
+   "notes": "Restated from round 5 with its directness so integrate.py keeps the label; no content change in cda77c0f."
+  },
+  {
+   "reason": "C16-R1",
+   "work_key": "arxiv:2604.19532",
+   "reviewer": "independent-review-round6-C16",
+   "identity": "ok (OpenAlex W7155158103, prior round)",
+   "locator_checked": "yes (rounds 2-5; record content unchanged in cda77c0f)",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: cache_sha256 recomputed in docs/pdf this round, matches",
+   "notes": "Restated from round 5 with its directness so integrate.py keeps the label; no content change in cda77c0f."
+  },
+  {
+   "reason": "C16-R2",
+   "work_key": "doi:10.1145/3394171.3413721",
+   "reviewer": "independent-review-round6-C16",
+   "identity": "ok (prior rounds; ACM MM 2020, Ren et al.)",
+   "locator_checked": "yes (prior round; Table 5 rows 1-3 unchanged in cda77c0f)",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: docs/pdf/arxiv-2008.07703.pdf sha256 3b558025... recomputed, matches",
+   "notes": "Round-5 fixes applied: entailment now 'the representation, under identical chord conditioning, changes it measurably (not a conditioning effect)'; directness_note cites the umbrella definition. Direct."
+  },
+  {
+   "reason": "C16-R2",
+   "work_key": "arxiv:2210.06007",
+   "reviewer": "independent-review-round6-C16",
+   "identity": "ok (prior rounds; Wu, Chiu, Yang, ISMIR 2022)",
+   "locator_checked": "yes (prior round; Table 1 unchanged)",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "full_text": "yes: docs/pdf/arxiv-2210.06007.pdf sha256 33480d14... recomputed, matches",
+   "notes": "directness_note now cites the umbrella definition and states indirect (audio). Unchanged verdict; still the only with/without-conditioning contrast in R2, no spread reported."
+  },
+  {
+   "reason": "C16-R2",
+   "work_key": "arxiv:2603.01101",
+   "reviewer": "independent-review-round6-C16",
+   "identity": "ok (prior rounds; arXiv v1, ICLR 2026 per comment)",
+   "locator_checked": "yes (rounds 2-5; record content unchanged in cda77c0f)",
+   "finding_accurate": "yes",
+   "verdict": "partial",
+   "directness": "indirect",
+   "full_text": "yes: cache_sha256 recomputed in docs/pdf this round, matches",
+   "notes": "Restated from round 5 with its directness so integrate.py keeps the label; no content change in cda77c0f."
+  },
+  {
+   "reason": "C16-R2",
+   "work_key": "doi:10.1109/waspaa.2019.8937261",
+   "reviewer": "independent-review-round6-C16",
+   "identity": "ok (Crossref WASPAA 2019 pp. 35-39)",
+   "locator_checked": "yes (rounds 2-5; record content unchanged in cda77c0f)",
+   "finding_accurate": "yes",
+   "verdict": "partial",
+   "directness": "indirect",
+   "full_text": "yes: cache_sha256 recomputed in docs/pdf this round, matches",
+   "notes": "Restated from round 5 with its directness so integrate.py keeps the label; no content change in cda77c0f."
+  },
+  {
+   "reason": "C16-R2",
+   "work_key": "doi:10.1007/978-3-031-03789-4_12",
+   "reviewer": "independent-review-round6-C16",
+   "identity": "ok (prior round; EvoMUSART 2022, LNCS 13221)",
+   "locator_checked": "yes (rounds 2-5; record content unchanged in cda77c0f)",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: cache_sha256 recomputed in docs/pdf this round, matches",
+   "notes": "Restated from round 5 with its directness so integrate.py keeps the label; no content change in cda77c0f."
+  },
+  {
+   "reason": "C16-R2",
+   "work_key": "arxiv:2407.10462",
+   "reviewer": "independent-review-round6-C16",
+   "identity": "ok (OpenAlex W4415445931 with bearer header: title, Luo/Yang/Herremans, Expert Systems with Applications, doi 10.1016/j.eswa.2025.130059, ids.arxiv 2407.10462; Crossref works/10.1016/j.eswa.2025.130059: ESWA vol 299, article 130059, published-print 2026-03, same three authors). Year: OpenAlex 2025, Crossref issue 2026-03; cite as ESWA 299:130059.",
+   "locator_checked": "yes, with one locator error: the CA definition is in Sec 5.1 (Objective Evaluation, metric list after Table 5), not 'Sec 4'. Read: Sec 3.1.1 and Eq. 1 (chord types per beat are an input condition of every non-drum track), Sec 3.2.3 (CTT), Sec 4.1 (four tracks per song from six instrument types), Sec 5.1 protocol (500 reference pieces, means over 500 reference-cover pairs), Table 4, Table 6, Sec 5.1.1, Sec 5.1.2.",
+   "finding_accurate": "yes: Table 6 CA 0.4946 -> 0.4844 (32-bar, w/o CTT) and 0.4024 -> 0.3855 (64-bar); Table 4 FIGARO 0.5119 vs 0.4946 (32-bar), BandCondiNet highest on 64-bar (0.4024 vs FIGARO 0.2941); Sec 5.1.2 'CA scores degrade significantly in both two datasets'. Two precision gaps: songs keep at most four tracks (melody, drums, two accompaniment) chosen from six instrument types; the reference chords are also an input condition, so CA is chord-condition adherence, which the record does not say.",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: docs/pdf/arxiv-2407.10462.pdf sha256 383528ab068b5cb8... recomputed, matches the record; source_url re-downloaded as https://arxiv.org/pdf/2407.10462v2 by this reviewer, hash-identical (v2, 17 Oct 2025)",
+   "music_domain": "symbolic",
+   "notes": "Countable, narrowly. It is the first symbolic with/without cross-part-context contrast in R2: CTT (Sec 3.2.3) is the only path by which the otherwise independent per-track Bottom Decoders attend to each other, and removing it under identical multi-view conditions lowered CA by 0.010 (32-bar) and 0.017 (64-bar). That fits the revised R2 ('metrics that move with how the parts are generated'). Limits the record must carry: (1) CA compares bar-level chords of the generated cover with the reference, and the authors call it a proxy for inter-track harmony only 'to some degree'; because chord types per beat are fed to every non-drum track (Sec 3.1.1, Eq. 1), CA is adherence to the chord condition, as in PopMAG, not a measured relation between generated parts; (2) no SD or CI is reported (Table 6 marks significance by font only, one-tailed t-test over 500 pairs, no correction across 8 metrics x 3 ablations), so effect size relative to noise is unknown; (3) no shuffled or unconditioned baseline for CA, so R2's per-metric baseline proviso is not met by this link; (4) the rhythmic reference-relative metric GCS also drops (0.8930 -> 0.8821 at 32 bars; 0.8914 -> 0.8902 at 64), but GCS is not cross-part either, so the onset-alignment gap stays open, as the gaps field says; (5) FIGARO, a single-sequence model without any cross-track module, has the higher CA at 32 bars (0.5119), consistent with PopMAG's single-sequence MuMIDI being best: cross-track attention is one way, not the only way, to get chord agreement. Directness: direct under the umbrella definition (symbolic multitrack generation, metric on symbolic output). Verdict and directness agree with the record's verdict_proposed and directness."
+  },
+  {
+   "reason": "C16-R3",
+   "work_key": "arxiv:1905.06118",
+   "reviewer": "independent-review-round6-C16",
+   "identity": "ok (arXiv v2; PMLR 97)",
+   "locator_checked": "yes (rounds 2-5; record content unchanged in cda77c0f)",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: cache_sha256 recomputed in docs/pdf this round, matches",
+   "notes": "Restated from round 5 with its directness so integrate.py keeps the label; no content change in cda77c0f."
+  },
+  {
+   "reason": "C16-R3",
+   "work_key": "doi:10.3389/fdigh.2018.00025",
+   "reviewer": "independent-review-round6-C16",
+   "identity": "ok (Crossref: Front. Digit. Humanit. 5, 2018)",
+   "locator_checked": "yes (rounds 2-5; record content unchanged in cda77c0f)",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "full_text": "yes: cache_sha256 recomputed in docs/pdf this round, matches",
+   "notes": "Restated from round 5 with its directness so integrate.py keeps the label; no content change in cda77c0f."
+  },
+  {
+   "reason": "C16-R3",
+   "work_key": "doi:10.1007/s00521-018-3758-9",
+   "reviewer": "independent-review-round6-C16",
+   "identity": "ok (Crossref NCA 32:955-967)",
+   "locator_checked": "yes (rounds 2-5; record content unchanged in cda77c0f)",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "full_text": "yes: cache_sha256 recomputed in docs/pdf this round, matches",
+   "notes": "Restated from round 5 with its directness so integrate.py keeps the label; no content change in cda77c0f."
+  },
+  {
+   "reason": "C16-R3",
+   "work_key": "doi:10.1038/s42005-022-00995-z",
+   "reviewer": "independent-review-round6-C16",
+   "identity": "ok (Crossref: Commun. Phys. 5:237, 2022)",
+   "locator_checked": "yes (rounds 2-5; record content unchanged in cda77c0f)",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: cache_sha256 recomputed in docs/pdf this round, matches",
+   "notes": "Restated from round 5 with its directness so integrate.py keeps the label; no content change in cda77c0f."
+  },
+  {
+   "reason": "C16-R4",
+   "work_key": "ismir:2004-151",
+   "reviewer": "independent-review-round6-C16",
+   "identity": "ok (DataCite 10.5281/zenodo.1416635)",
+   "locator_checked": "yes (rounds 2-5; record content unchanged in cda77c0f)",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "full_text": "yes: cache_sha256 recomputed in docs/pdf this round, matches",
+   "notes": "Restated from round 5 with its directness so integrate.py keeps the label; no content change in cda77c0f."
+  },
+  {
+   "reason": "C16-R4",
+   "work_key": "ismir:2004-165",
+   "reviewer": "independent-review-round6-C16",
+   "identity": "ok (DataCite 10.5281/zenodo.1416219)",
+   "locator_checked": "yes (rounds 2-5; record content unchanged in cda77c0f)",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "full_text": "yes: cache_sha256 recomputed in docs/pdf this round, matches",
+   "notes": "Restated from round 5 with its directness so integrate.py keeps the label; no content change in cda77c0f."
+  },
+  {
+   "reason": "C16-R4",
+   "work_key": "doi:10.1007/s00521-018-3849-7",
+   "reviewer": "independent-review-round6-C16",
+   "identity": "ok (Crossref NCA 32(9):4773-4784)",
+   "locator_checked": "yes (rounds 2-5; record content unchanged in cda77c0f)",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: cache_sha256 recomputed in docs/pdf this round, matches",
+   "notes": "Restated from round 5 with its directness so integrate.py keeps the label; no content change in cda77c0f."
+  },
+  {
+   "reason": "C16-R4",
+   "work_key": "doi:10.1038/s42005-022-00995-z",
+   "reviewer": "independent-review-round6-C16",
+   "identity": "ok (Crossref: Commun. Phys. 5:237, 2022)",
+   "locator_checked": "yes (prior rounds; record unchanged except directness_note)",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: docs/pdf/nelias2022-commphys-swing.pdf sha256 248a479c... recomputed, matches",
+   "notes": "directness_note now cites the umbrella definition; tempo half only. Direct (symbolic transcriptions)."
+  },
+  {
+   "reason": "C16-R4",
+   "work_key": "doi:10.3389/fdigh.2017.00020",
+   "reviewer": "independent-review-round6-C16",
+   "identity": "ok (Crossref: Front. Digit. Humanit. 4:20, 2017)",
+   "locator_checked": "yes (rounds 2-5; record content unchanged in cda77c0f)",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "full_text": "yes: cache_sha256 recomputed in docs/pdf this round, matches",
+   "notes": "Restated from round 5 with its directness so integrate.py keeps the label; no content change in cda77c0f."
+  },
+  {
+   "reason": "C16-R4",
+   "work_key": "doi:10.3758/s13423-016-1093-7",
+   "reviewer": "independent-review-round6-C16",
+   "identity": "ok (Crossref: Psychon. Bull. Rev. 24:474-480)",
+   "locator_checked": "yes (rounds 2-5; record content unchanged in cda77c0f)",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "full_text": "yes: cache_sha256 recomputed in docs/pdf this round, matches",
+   "notes": "Restated from round 5 with its directness so integrate.py keeps the label; no content change in cda77c0f."
+  }
+ ],
+ "contrary_reviews": [
+  {
+   "reason": "C16-R2",
+   "work_key": "arxiv:2210.06007",
+   "reviewer": "independent-review-round6-C16",
+   "identity": "ok",
+   "sha256": "match (33480d14..., recomputed; equals the parent link)",
+   "locator_checked": "yes (prior round, Sec 7)",
+   "accurate": "yes",
+   "notes": "Round-5 provenance fix applied: source_url https://arxiv.org/pdf/2210.06007, cache_sha256, access full_text and cache_file now on the contrary entry."
+  },
+  {
+   "reason": "C16-R4",
+   "work_key": "ismir:2004-151",
+   "reviewer": "independent-review-round6-C16",
+   "identity": "ok",
+   "sha256": "match (a5f76452..., recomputed; equals the parent link)",
+   "locator_checked": "yes (prior rounds, Sec 5)",
+   "accurate": "yes",
+   "notes": "Round-5 provenance fix applied: source_url (ISMIR archive 000151.pdf), cache_sha256 and access full_text added. cache_file is absent here (present on neither the parent link); optional."
+  },
+  {
+   "reason": "C16-R2",
+   "work_key": "doi:10.1609/aaai.v32i1.11312",
+   "reviewer": "independent-review-round6-C16",
+   "identity": "ok",
+   "sha256": "match",
+   "locator_checked": "yes (round 5, Table 2)",
+   "accurate": "yes",
+   "notes": "Bearing now says composer and hybrid models differ from the training value, the jamming model sits at it (1.56), and the overshoot reading is the reviewers' and red team's, not the authors'. Exactly as round 5 asked."
+  },
+  {
+   "reason": "C16-R2",
+   "work_key": "arxiv:2207.06983",
+   "reviewer": "independent-review-round6-C16",
+   "identity": "ok",
+   "sha256": "match",
+   "locator_checked": "yes (round 5)",
+   "accurate": "yes",
+   "notes": "MMM vs MMT overlapping intervals now stated in the R2 argument_note."
+  }
+ ],
+ "reasons": [
+  {
+   "id": "C16-R1",
+   "countable_links": 4,
+   "direct_links": 4,
+   "comment": "Huang, Makris 2019, FIGARO, BEAT; all direct. Huang limitations p-value fixed (0.0187, REMI without Chord). revised_text now 'timing statistics (downbeat salience, groove consistency, metre adherence)', matching the note. The node Warrant still says 'timing regularity (R1)'; align (word-neutral)."
+  },
+  {
+   "id": "C16-R2",
+   "countable_links": 4,
+   "direct_links": 3,
+   "comment": "PopMAG (direct), JukeDrummer (indirect, audio), Makris 2022 (direct, small margin), BandCondiNet (direct, new, small CA drop without cross-track attention, no spread). SyncTrack and Lattner-Grachten partial. Count rises from 3/2 to 4/3 with this file. All symbolic chord evidence (PopMAG, BandCondiNet) is chord-condition adherence, not a measured relation between generated parts; no counted link meets the per-metric shuffled-baseline proviso except JukeDrummer's unconditioned row (audio). The blind R2 red team may still change this."
+  },
+  {
+   "id": "C16-R3",
+   "countable_links": 4,
+   "direct_links": 2,
+   "comment": "Unchanged: Gillick and Nelias direct; Cancino-Chacon and Oore indirect."
+  },
+  {
+   "id": "C16-R4",
+   "countable_links": 6,
+   "direct_links": 2,
+   "comment": "Unchanged: 6 links in 5 independent lines, 2 direct (Yang-Lerch; Nelias tempo half). 'composer-writing' added to the code-fact sentence."
+  }
+ ],
+ "matrix_check": "claim-evidence-matrix.csv (regenerated at 6c4476bb) shows R1 4/4, R2 3/2, R3 4/2, R4 6/2 and BandCondiNet uncounted with no reviewer; this matches the state before this file. Simulated with integrate.py's load_reviews/countable rules and the revision>=3 provenance gate including this file: R1 4/4, R2 4/3, R3 4/2, R4 6/2; 18 counted, 11 direct. Re-run integrate.py after this file lands; the node's Open items must then say 18 and 11.",
+ "argument_notes": [
+  {
+   "reason": "C16-R1",
+   "verdict": "follows",
+   "comment": "No change beyond the revised_text alignment; still answers Fradet, Jazz Transformer, PMT Baseline 3 and Oore."
+  },
+  {
+   "reason": "C16-R2",
+   "verdict": "follows; cross-metric comparison removed; two precision fixes",
+   "comment": "The invalid comparison of gaps across CA, F1 and TD is gone: the note now judges each metric on its own spread ('a gap on one metric says nothing about another'), adds 'small margin (95% intervals touch)' for Makris 2022 and overlapping intervals for MMT, and states the doi:10.2307/843786 point (alignment is not a universal target). Arithmetic checked: PopMAG gap 0.466 is 23-36 times the reported +-0.013-0.020 ('about 20 times' is conservative; 'more than 20 times' is exact); MuseGAN TD real vs shuffled 1.3-9.8%. BandCondiNet rounding (0.495 to 0.484; 0.402 to 0.386) is correct. Fixes: (1) drop '(pending re-review)' now that it is counted; (2) 'chord accuracy against the reference' should say 'against the reference chords, which are also its chord condition, with no spread reported', so the reader sees it is condition adherence like PopMAG, not agreement measured between generated parts. Counterevidence answered: MuseGAN shuffle, MMT, Makris 2019, Lattner-Grachten, paywalled 843786. Strongest remaining counterevidence for the replaced R2 is that both symbolic chord links measure adherence to a supplied chord condition; the note concedes the onset gap but not this; add half a sentence."
+  },
+  {
+   "reason": "C16-R3",
+   "verdict": "follows",
+   "comment": "Unchanged."
+  },
+  {
+   "reason": "C16-R4",
+   "verdict": "follows",
+   "comment": "'theory, method, composer-writing or single-study sources' applied in both the note and the must_answer response."
+  }
+ ],
+ "why_because_review": {
+  "reason": "C16-R2",
+  "verdict": "passes the why and because tests for the aligned claim",
+  "comment": "Claim sentence 2 now reads 'relations between parts are measurable and move with the generation setup (chord agreement across representations under identical chord conditioning, symbolic; beat alignment with and without beat conditioning, audio; one listener rating of rhythmic fit, symbolic, with no unconditioned control)'. It no longer credits conditioning with the symbolic chord effect, so R2 ('relations between generated parts can be measured with metrics that move with how the parts are generated') supports it with 'because' and is not a restatement. With BandCondiNet counted, the parenthesis can add 'and with or without cross-track attention' (see wording_proposals). Residual: 'relations between parts' is generous for chord-condition adherence (PopMAG, BandCondiNet); the honest reading is 'agreement of the parts with a shared chord condition'."
+ },
+ "redteam_response_check": {
+  "answer_type_present": "48 of 48 items carry answer_type (45 reason-level, 3 claim-level CL-01..03; round 5's '48 + 3' double-counted the claim items). Reason-level codes: c 34, b 10, d 1.",
+  "issues": [
+   "doi:10.2307/843786 recoded b -> c and its point is now stated in the R2 argument_note: consistent.",
+   "The R2 must_answer response (why is a 0.01-0.10 metric evidence) now judges per metric; consistent with the note."
+  ]
+ },
+ "provenance_review": {
+  "verdict": "pass",
+  "comment": "Every revision>=3 entry in links and contrary (including BandCondiNet and the two contrary entries fixed in cda77c0f) has source_url, cache_sha256 and access 'full_text'. All 35 cache_sha256 values match files in C:/GIT/MidiGenesis/docs/pdf (recomputed). BandCondiNet's source_url is unversioned (https://arxiv.org/pdf/2407.10462) and today resolves to v2, hash-identical; record 'https://arxiv.org/pdf/2407.10462v2' so a later v3 cannot break the hash. Search log: the three round-4 lines now use the schema fields; the two new BandCondiNet lines are identity/download actions."
+ },
+ "no_direct_search_review": [
+  {
+   "reason": "all",
+   "verdict": "not applicable",
+   "comment": "No C16 reason carries no_direct_search. The onset-alignment gap is stated as 'no study found', and BandCondiNet does not close it (harmonic, reference-relative)."
+  }
+ ],
+ "node_review": {
+  "file": "docs/lab/paper/argument-nodes/C16.md",
+  "word_count": "265 words in the six field bodies by whitespace split (labels and **Response:** excluded); limit 275; 10 words of slack.",
+  "follows_from_counted_links": "yes, with two stale spots",
+  "issues": [
+   "Claim now matches revised_claim sentence 2 in substance ('metre information changes timing statistics, and cross-part relations are measurable (chord agreement across representations; audio beat alignment under conditioning; one symbolic fit rating)'): no longer attributes the symbolic chord change to conditioning. Accepted.",
+   "Warrant R1 still says 'changes generated timing regularity'; R1 revised_text says 'timing statistics'. Replace 'timing regularity' with 'timing statistics' (word-neutral).",
+   "Open items: 'Counted 17, 10 direct ... R2 3 (2 ...)' and 'BandCondiNet ... awaits review, not counted' become stale with this file: write 'Counted 18, 11 direct ... R2 4 (3; JukeDrummer audio, indirect)'; BandCondiNet reviewed round 6, counted.",
+   "Optional (budget 10 words): Claim parenthesis 'chord agreement across representations and without cross-track attention;' (+4 words).",
+   "Response numbers match experiments.md X3 (density 0.4 and 0.6 truncated to identical output; energy rho >= 0.8 in 0 of 6 for mean velocity; rho 0.88-0.89, post hoc 0.97-0.98).",
+   "Counterargument honest and unchanged. Edges unchanged from round 5 (C03 reciprocated; others proposed)."
+  ]
+ },
+ "claim_wording": {
+  "claim": "C16",
+  "revised_claim_verdict": "acceptable",
+  "issues": [
+   "Sentence 2 replaced verbatim by round-5 wording_proposals.revised_claim_sentence_2; wording_log records the previous text. Accepted.",
+   "With BandCondiNet counted, add the cross-track ablation to the parenthesis (wording_proposals.revised_claim_parenthesis).",
+   "gaps: 'the symbolic cross-part evidence is PopMAG chord agreement and one listener rating' should now include BandCondiNet (counted) and say both chord links measure adherence to a supplied chord condition."
+  ]
+ },
+ "wording_proposals": {
+  "bandcondinet_finding": "Symbolic multitrack conditional generation (pop MIDI, at most four tracks per song from six instrument types; chord types per beat are an input condition of every non-drum track): removing the Cross-Track Transformer (w/o CTT) lowered chord accuracy against the reference chords from 0.4946 to 0.4844 (32-bar) and 0.4024 to 0.3855 (64-bar), means over 500 reference-cover pairs, no spread reported; the authors report CA degrades significantly in both datasets (one-tailed t-test). Against benchmarks, CA was slightly below FIGARO on the 32-bar set (0.4946 vs 0.5119) and highest on the 64-bar set.",
+  "bandcondinet_entailment": "A chord-agreement metric moves with how parts are generated: with versus without a module that lets the per-track decoders attend to each other, under identical conditions, in symbolic output; the change is small and is adherence to a supplied chord condition, not agreement measured between generated parts.",
+  "bandcondinet_locator": "Sec 3.1.1 and Eq. 1 (chord condition); Sec 3.2.3 (CTT); Sec 5.1 (protocol, CA definition); Table 6 and Sec 5.1.2 (ablation w/o CTT); Table 4 and Sec 5.1.1 (CA exception)",
+  "bandcondinet_limitations_add": "No SD or CI reported; significance marked by font only, no correction across 8 metrics x 3 ablations; no shuffled or unconditioned CA baseline; the reference chords are an input condition, so CA is condition adherence.",
+  "bandcondinet_source_url": "https://arxiv.org/pdf/2407.10462v2",
+  "r2_revised_text_insert": "after '... across representations (symbolic),' insert 'removing cross-track attention lowered it slightly in another model (symbolic),'",
+  "revised_claim_parenthesis": "(chord agreement across representations under identical chord conditioning and with or without cross-track attention, symbolic; beat alignment with and without beat conditioning, audio; one listener rating of rhythmic fit, symbolic, with no unconditioned control)",
+  "r2_argument_note_bandcondinet": "BandCondiNet is the one symbolic with/without cross-track ablation found: removing its cross-track module lowered chord accuracy against the reference chords, which are also its chord condition, from 0.495 to 0.484 (32 bars) and 0.402 to 0.386 (64 bars), a small change with no spread reported. Both symbolic chord links (PopMAG, BandCondiNet) measure the parts' adherence to a supplied chord condition, not agreement measured between the parts.",
+  "node_warrant_r1": "because metre information changes generated timing statistics (R1);",
+  "node_open_items": "Counted 18, 11 direct: R1 4 (4), R2 4 (3; JukeDrummer audio, indirect), R3 4 (2; ...), R4 6 links in 5 independent lines (2; ...). BandCondiNet reviewed in round 6 and counted; the narrow blind red team on the replaced R2 is pending."
+ },
+ "fixes_needed": [
+  "BandCondiNet record: locator 'CA definition in Sec 4' -> 'Sec 5.1'; finding and entailment per wording_proposals (four tracks; chord condition; no spread); limitations add no SD/CI, no baseline, condition adherence; review_status from 'awaiting re-review' to reviewed round 6; source_url pinned to v2; year note (Crossref issue 2026-03, vol 299, art. 130059).",
+  "C16-R2 argument_note: drop '(pending re-review)'; state that CA is adherence to a chord condition with no spread (wording_proposals.r2_argument_note_bandcondinet).",
+  "C16-R2 revised_text and revised_claim parenthesis: add the cross-track ablation (optional but recommended now it counts).",
+  "gaps: include BandCondiNet among the counted symbolic cross-part evidence and say both chord links measure condition adherence.",
+  "Node: Warrant R1 'timing regularity' -> 'timing statistics'; Open items 18/11 and R2 4 (3); BandCondiNet counted.",
+  "screening-C16.csv BandCondiNet row: 'link awaiting re-review' -> reviewed round 6, counted.",
+  "Re-run tools/integrate.py (R2 becomes 4/3)."
+ ],
+ "integrate_py_note": "integrate.py ignores contrary_reviews, redteam_response and directness_note; it takes verdict and directness from the latest review per reason+work_key. This file restates all 20 C16 links, so its labels apply.",
+ "claims": [
+  {
+   "id": "C16",
+   "comment": "Round 6: all round-5 fixes applied correctly (Huang p = 0.0187 and REMI without Chord; claim sentence 2 and node Claim no longer credit conditioning with the symbolic chord effect; R2 note judges each metric on its own spread; 843786 point stated and recoded c; MuseGAN bearing; umbrella directness_notes; two contrary provenance fixes hash-identical; R4 composer-writing; search-log schema). BandCondiNet verified (identity OpenAlex + Crossref, sha256 match, v2 re-download identical, every number read in Tables 4 and 6) and counted as direct support for R2, narrowly: small CA drop without cross-track attention, no spread, and CA is adherence to a supplied chord condition. Counts become R1 4/4, R2 4/3, R3 4/2, R4 6/2 (18 counted, 11 direct). One locator error (CA definition Sec 5.1, not Sec 4); node Warrant R1 and Open items stale."
+  }
+ ],
+ "totals": {
+  "links_reviewed": 20,
+  "supports": 18,
+  "partial": 2,
+  "contrary_entries_reviewed": 4,
+  "directness_changed": [],
+  "directness_restated": "all 20 links",
+  "countable_added": [
+   "C16-R2 arxiv:2407.10462 (direct)"
+  ],
+  "countable_removed": [],
+  "missed_works": 0,
+  "numeric_errors_found": 0,
+  "locator_errors_found": 1
+ }
+}
