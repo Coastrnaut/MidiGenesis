@@ -33,7 +33,7 @@ and `SPECIFY_FEATURE_NO_PERSIST=1`; Python runs with `-I`.
 **Goal**: each edge has target, relation and one-line justification; no circular support.
 **Independent test**: contract acceptance item 1 and spec SC-005.
 
-- [X] T008 [US2] Add Edges per research D5 to `docs/lab/paper/argument-nodes/C12.md` (qualifies C04, C05, C06; depends on C09; depends on C11; depends on C10; contract relations only), each marked proposed, and the line "Check: pending adversarial check (lead)"
+- [X] T008 [US2] Add Edges per research D5 to `docs/lab/paper/argument-nodes/C12.md` (qualifies C04, C05, C06; depends on C09; depends on C11; depends on C10; contract relations only), each marked proposed, and the line "Check: review-round6-C12 — revise, applied; closed (adversarial-review.md, Round 2 (node checks)) [updated 2026-12-03]"
 
 ## Phase 5: Polish
 
@@ -130,4 +130,4 @@ MVP = US1 (node without edges is not mergeable, so US2 follows immediately). Reo
 ## Phase 15: Convergence
 
 - [X] T053 Replace quickstart step 3 (whole-file `split()`, prints 291 > 275) with the RP-002 six-field one-liner (six field lines, bold labels included; heading, bullet markers and Check line excluded), with a dated note, per SC-003 and contracts/node.md item 2 (contradicts) — done: quickstart step 3 runs the RP-002 one-liner (prints '6 271') with a dated note
-- [ ] T054 Restyle the C12 node Check line ("round-6 re-review applied") to the recorded form "- **Check:** review-round6-C12 — revise, applied; closed (adversarial-review.md, Round 2 (node checks))" (outside the word count) and update the contracts/node.md and data-model.md Check rows ("pending adversarial check (lead)") with dated notes, per rp-002 FR-007 and contracts/node.md (partial) — open: the C12 node edit was not in this pass's node touch-ups (lead decision)
+- [X] T054 Restyle the C12 node Check line ("round-6 re-review applied") to the recorded form "- **Check:** review-round6-C12 — revise, applied; closed (adversarial-review.md, Round 2 (node checks))" (outside the word count) and update the contracts/node.md and data-model.md Check rows ("review-round6-C12 — revise, applied; closed (adversarial-review.md, Round 2 (node checks)) [updated 2026-12-03]") with dated notes, per rp-002 FR-007 and contracts/node.md (partial) — open: the C12 node edit was not in this pass's node touch-ups (lead decision) — done: node Check line in the recorded form (lead, 2026-12-03)

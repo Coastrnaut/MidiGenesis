@@ -10,7 +10,7 @@ Uses the block of `specs/rp-002-argument-nodes/contracts/argument-node.md`:
 - **Strongest counterargument:** <C12 register entry>. **Response:** concession (trade-off) ...; rebuttal (scope) ...
 - **Experiments:** no X tests C12 (no network, no spend); X4 ... (substrate); §4 ... (exploratory)
 - **Edges:** qualifies C04, C05, C06 (...); depends on C09 (...); depends on C11 (...); depends on C10 (...)
-- **Check:** pending adversarial check (lead)
+- **Check:** review-round6-C12 — revise, applied; closed (adversarial-review.md, Round 2 (node checks)) [updated 2026-12-03]
 ```
 
 Acceptance:

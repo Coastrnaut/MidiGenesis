@@ -141,4 +141,4 @@ manuscript update belong to the lead.
 ## Phase 16: Convergence
 
 - [X] T048 Update the data-model field label "Edges (proposed)" to the node's "Edges" (T046), with a dated note, per FR-011 (contradicts) — done: data-model names **Edges** with a dated note
-- [ ] T049 Restyle the C20 node Check line ("RP-157 findings answered (trace.md); review-round5-C20 confirmed ...") to the recorded form "- **Check:** review-round5-C20 — revise, applied; closed (adversarial-review.md, Round 2 (node checks))" (detail can move to trace.md), outside the word count, per rp-002 FR-007 (partial) — open: the C20 node edit was not in this pass's node touch-ups (lead decision)
+- [X] T049 Restyle the C20 node Check line ("RP-157 findings answered (trace.md); review-round5-C20 confirmed ...") to the recorded form "- **Check:** review-round5-C20 — revise, applied; closed (adversarial-review.md, Round 2 (node checks))" (detail can move to trace.md), outside the word count, per rp-002 FR-007 (partial) — open: the C20 node edit was not in this pass's node touch-ups (lead decision) — done: node Check line in the recorded form (lead, 2026-12-03)
