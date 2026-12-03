@@ -76,3 +76,11 @@ lit/search-log-C15.jsonl, lit/screening-C15.csv; no git writes; `.specify/featur
 - [X] T031 Fix the Yin et al. locator: outcome #2 with the Bayes factors is Sec 6.2.1, journal p. 1805 (not pp. 1806-1807); add note 23's fairness argument (both deep models claim long-term structure), per review-round5 contrary_reviews (partial)
 - [X] T032 Add "Sec III-B and IV-D, Table I (survey, n = 106)" to the Chen et al. 2019 locator, and make the Popescu et al. 2021 locator agree with its verified.locator_read (abstract), per review-round5 links (partial)
 - [X] T033 Scope the Yin clause in C15-R3.revised_text "(30 s string-quartet excerpts)"; add a round-5 redteam_response item, note and wording_log entry; validate JSON, per review-round5 argument_notes R3 (partial)
+
+## Phase 12: Round-6 review (review-round6-C15)
+
+**Goal**: the Chen et al. 2019 locator names the survey sections correctly. **Independent test**: `lit/C15.json` contains no "Sec III-B" in a live locator; arxiv-1811.08380.pdf section headings read with pdftotext -layout.
+
+- [X] T034 Re-read arxiv-1811.08380.pdf section headings and change the Chen et al. 2019 locator "Sec III-B and IV-D, Table I" to "Sec IV-B to IV-D, Table I" (III-B is Data Representation), per review-round6-C15 fix 3 (contradicts)
+- [X] T035 Correct the same wrong section in the C15-R3 round-5 redteam_response item ("Chen locator adds Sec III-B/IV-D") and the round-4 item ("Chen re-read (Sec III-B, ...)"), per review-round6-C15 stale_text (partial)
+- [X] T036 Add a round-6 C15-R3 redteam_response item (answer_type c) and a wording_log entry with the previous wording; validate JSON and confirm 4 counted / 3 direct with integrate.py on a scratch copy (missing)
