@@ -97,3 +97,9 @@ MVP = Phase 1-3 (snap with its measurement). Then US2 (a bug fix), US4 and US3 (
 ## Phase 10: Convergence
 
 - [X] T027 Describe `chord_snap`, `span`, `density_mode`, whole-number parameters and the strong-beat note in docs/mgl/README.md (the SHA-256-pinned model reference stays unchanged) per FR-012 (partial)
+
+## Phase 11: Lead follow-up (merge of main 924c01fb, snap consistency attempt)
+
+- [X] T028 Merge main (MG-615/616/618/619/622 and fixture fixes) into the branch; re-run CMake (new sources); regenerate the MCP interop fixtures tests/fixtures/mcp/interop/legacy_2025-11-25.expected.jsonl and resources_2026-07-28.expected.jsonl from the server's actual output (only the engine-catalog resource size changes, 42623 -> 44550, from the new parameters; version kept as @VERSION@)
+- [X] T029 Re-count `mgl.compile.density_strong_beats` notes on the repaired corpus (ambient_tidal_glass 4, house_night_signal 5; 2 of 9 songs; 0 on the 8 lint songs)
+- [X] T030 Try one per-motif-instance snap design (whole-bar chromatic cell shift before the note snap), re-measure the five engines at defaults, keep the best (the gram-aware note snap) and record the values and reason in research.md D7
