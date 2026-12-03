@@ -37,6 +37,7 @@ def pre_extend_ledger() -> dict:
     d = json.loads((ROOT / ".autonomy" / "ledger.json").read_text(encoding="utf-8"))
     d["features"] = [f for f in d["features"] if int(f["id"][3:]) <= 581]
     d.pop("round4", None)
+    d.pop("round5", None)  # MG-612: the live ledger may already declare Round 5 (MG-612..MG-643)
     # the live ledger may already point at a Round 4 feature; before the extend the current feature must be a
     # pre-Round-4 one
     if int(str(d.get("current", "MG-001"))[3:]) > 581:

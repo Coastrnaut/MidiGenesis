@@ -532,6 +532,7 @@ Result<BundleResult> exportBundle(const Composition& c, const gen::ComposeReques
     analysis::GateConfig gc;
     auto gate = analysis::hardGate(c, gc);
     q["hardGatePassed"] = gate.passed;
+    if (!gate.passed) q["hardGateReasons"] = analysis::gateReasonsJson(c, gate);  // MG-618
     q["disclaimer"] = "Metrics are explained estimates, not aesthetic judgements; no originality or noninfringement guarantee.";
     if (opt.includeMusicXml) {
         auto mx = toMusicXml(c);

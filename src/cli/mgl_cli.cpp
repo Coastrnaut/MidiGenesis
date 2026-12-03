@@ -11,6 +11,7 @@
 #include <string>
 #include <vector>
 
+#include "midigenesis/analysis/analysis.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/project.h"
@@ -21,6 +22,7 @@
 #include "midigenesis/mgl/examples.h"
 #include "midigenesis/mgl/exit_codes.h"
 #include "midigenesis/mgl/schema.h"
+#include "midigenesis/mgl/semantic.h"
 #include "midigenesis/mgl/format.h"
 #include "midigenesis/mgl/lint.h"
 #include "midigenesis/mgl/parser.h"
@@ -320,6 +322,21 @@ int cmdCompile(const Args& a) {
     std::size_t notes = 0;
     for (const auto& t : c.tracks) notes += t.notes.size();
     std::cout << "wrote " << a.get("out") << " tracks=" << c.tracks.size() << " notes=" << notes << " bars=" << c.totalBars() << " seed=" << o.seed << "\n";
+    // MG-618: run the hard gate with the plan's REGISTERs and list every reason when it fails (the compile still succeeded).
+    analysis::GateConfig gc;
+    for (const auto& ts : doc->tracks)
+        if (ts.registerLow && ts.registerHigh) {
+            auto lo = mgl::pitchToMidi(*ts.registerLow), hi = mgl::pitchToMidi(*ts.registerHigh);
+            if (lo.ok() && hi.ok()) gc.declaredRegisters[ts.name] = {lo.value(), hi.value(), *ts.registerLow + ".." + *ts.registerHigh};
+        }
+    const auto gate = analysis::hardGate(c, gc);
+    if (!gate.passed) {
+        std::size_t n = 0;
+        for (const auto& d : gate.diagnostics) n += d.severity == Severity::Error ? 1 : 0;
+        std::cout << "gate: fail (" << n << (n == 1 ? " reason)" : " reasons)") << "\n";
+        for (const auto& d : gate.diagnostics)
+            if (d.severity == Severity::Error) std::cout << "  [" << d.code << "] " << d.message << "\n";
+    }
     return 0;
 }
 

@@ -154,6 +154,14 @@ struct InstrumentProfile {
 const std::vector<InstrumentProfile>& instruments();
 Result<InstrumentProfile> findInstrument(const std::string& name);
 const InstrumentProfile& defaultInstrumentFor(TrackRole r);
+// MG-618: the catalogued instrument with this role AND GM program, else the role default; `source` says which.
+enum class RangeSource { Program, RoleDefault };
+struct ResolvedInstrument {
+    const InstrumentProfile* profile = nullptr;
+    RangeSource source = RangeSource::RoleDefault;
+};
+ResolvedInstrument instrumentForTrack(TrackRole role, int program);
+std::string midiPitchName(int pitch);  // 26 -> "D1", 60 -> "C4" (sharps)
 struct InstrumentIssue { StableId noteId; std::string rule; };
 std::vector<InstrumentIssue> checkInstrument(const Track& t, const InstrumentProfile& p);
 // Octave-shifts out-of-range notes into range (deterministic); returns number changed. Locked notes untouched.

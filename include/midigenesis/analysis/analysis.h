@@ -12,6 +12,12 @@
 namespace mg::analysis {
 
 // ---------------- MG-077 hard gate ----------------
+// MG-618: a REGISTER the plan declared for a track (by name); quoted in range reasons, ignored when low > high.
+struct DeclaredRegister {
+    int low = 0;
+    int high = 127;
+    std::string text;  // as written, e.g. "D1..D3"
+};
 struct GateConfig {
     std::vector<TrackRole> requiredRoles;
     std::optional<int> exactBars;               // song length in bars
@@ -19,9 +25,15 @@ struct GateConfig {
     std::vector<TrackRole> rangeExceptions;     // artistic exceptions: roles allowed outside instrument range
     const Composition* lockReference = nullptr; // locked tracks/notes must be identical to this reference
     ValidationOptions validation;
+    std::map<std::string, DeclaredRegister> declaredRegisters;  // MG-618: by track name
+    int maxRangeReasonsPerTrack = 32;                           // MG-618: then one summary reason per track
 };
 struct GateResult { bool passed = false; std::vector<Diagnostic> diagnostics; };
+// Reports every failing condition (MG-618): structure, roles, duration, each out-of-range note (capped per track with a
+// summary naming the instrument range used and its source), locks.
 GateResult hardGate(const Composition& c, const GateConfig& cfg);
+// MG-618: the error-severity diagnostics as [{code, message, track, tick}] for the CLI and export surfaces.
+Json gateReasonsJson(const Composition& c, const GateResult& g);
 
 // ---------------- MG-078..MG-083 metrics ----------------
 enum class MetricCategory { Harmony, Melody, Rhythm, Arrangement, LongForm, Expression };

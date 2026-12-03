@@ -140,7 +140,8 @@ ToolOutcome gate(const Json& a, ToolContext& ctx) {
         reference = &s->open.at(a["project_id"].asString()).project.score;
         cfg.lockReference = reference;
     }
-    const auto g = analysis::hardGate(t.value().project->score, cfg);
+    const Composition& score = t.value().project->score;
+    const auto g = analysis::hardGate(score, cfg);
     std::int64_t errors = 0, warnings = 0;
     JsonArray d;
     for (const auto& x : g.diagnostics) {
@@ -152,6 +153,18 @@ ToolOutcome gate(const Json& a, ToolContext& ctx) {
         e["code"] = Json(x.code);
         e["message"] = Json(clip(x.message));
         e["track_id"] = Json(static_cast<std::int64_t>(x.trackId));
+        // MG-618: the track's name and 0-based position in the score's track list (the order of score.summary).
+        std::string trackName;
+        std::int64_t trackIndex = -1;
+        if (x.trackId != 0)
+            for (std::size_t i = 0; i < score.tracks.size(); ++i)
+                if (score.tracks[i].id == x.trackId) {
+                    trackName = score.tracks[i].name;
+                    trackIndex = static_cast<std::int64_t>(i);
+                    break;
+                }
+        e["track"] = Json(clip(trackName));
+        e["track_index"] = Json(trackIndex);
         e["note_id"] = Json(static_cast<std::int64_t>(x.noteId));
         e["tick"] = Json(static_cast<std::int64_t>(x.tick));
         d.push_back(std::move(e));
@@ -450,14 +463,16 @@ void registerEvaluationTools(ToolRegistry& r) {
     addTool(r, "evaluate.gate", "Run the hard validation gate",
             "Runs the hard validation gate on an opened project or candidate: structural validity, optional required roles and exact "
             "length, playable ranges (optional), and for a candidate that its project's locked material is untouched. Reports pass or "
-            "fail and every diagnostic with severity and location (at most 200). Read only; never refuses an invalid score.",
+            "fail and every diagnostic with severity and location (at most 200). Range errors list every out-of-range note (32 per "
+            "track, then a summary) and name the instrument range used (from the track's PROGRAM or the role default); track and "
+            "track_index give the track's name and 0-based position as in score.summary. Read only; never refuses an invalid score.",
             std::move(gin),
             parse(R"({"type":"object","required":["revision","passed","errors","warnings","truncated","diagnostics","lock_reference"],"properties":{
               "revision":{"type":"string"},"passed":{"type":"boolean"},"errors":{"type":"integer","minimum":0},"warnings":{"type":"integer","minimum":0},
               "truncated":{"type":"boolean"},"lock_reference":{"type":"string","enum":["project","none"]},
-              "diagnostics":{"type":"array","items":{"type":"object","required":["severity","code","message","track_id","note_id","tick"],"properties":{
+              "diagnostics":{"type":"array","items":{"type":"object","required":["severity","code","message","track_id","track","track_index","note_id","tick"],"properties":{
                 "severity":{"type":"string","enum":["info","warning","error"]},"code":{"type":"string"},"message":{"type":"string"},
-                "track_id":{"type":"integer"},"note_id":{"type":"integer"},"tick":{"type":"integer"}}}}}})"),
+                "track_id":{"type":"integer"},"track":{"type":"string"},"track_index":{"type":"integer","minimum":-1},"note_id":{"type":"integer"},"tick":{"type":"integer"}}}}}})"),
             {"score.read"}, SideEffect::ReadOnly, gate);
 
     Json mschema = targetSchema();
