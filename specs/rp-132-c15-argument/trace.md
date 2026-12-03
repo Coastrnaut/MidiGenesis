@@ -84,3 +84,24 @@ appear only in the Counterargument and are marked pending re-review.
 - 12 entries merged from redteam-RP-152 and the DeepBach directness change (indirect -> direct) await the lead's re-review.
 - Human-referenced per-style target bands and plan-referenced motif verification are proposals for engineering; research does not implement.
 - Unread leads (no open access): Parncutt 2021, Koops et al. 2018, Tomasevic et al. 2021, Huron 1989.
+
+## Round 4 update (review-round4-C15, 2026-12-03)
+
+The independent re-review verified the red-team merges. The rows below supersede rows 32, 34, 35, 37 and 38 (kept above as history). The node no longer marks the merges as pending. Whole node file: 275 words (wc), six fields 266, <= 275.
+
+| # | Field | Statement | source_type | source_ref |
+|---|-------|-----------|-------------|------------|
+| 40 | Qualifiers | timbre also matters ("attention" dropped: Disbergen Exp. 1 null uninformative by design; no read source) | contrary | C15-R4 contrary doi:10.3389/fnins.2018.00121 Exp. 2 (main effect driven by smallest timbre distance, none within attention conditions); Jhang abstract; review-round4-C15 claim_wording |
+| 41 | Counterargument | DeepChoir ratings fell slightly past a moderate setting (untested, one study) | contrary | C15-R1 contrary doi:10.1109/icassp49357.2023.10096398 Sec 3.3, Fig. 6 (about 0.06 on 0.2-1; per-h means, no test); verified round 4 |
+| 42 | Counterargument | a survey asserts objective metrics track judgement weakly (Ji) | contrary | C15-R1 contrary doi:10.1145/3597493 Sec 6.2 opening (p. 74), Sec 7.1 (p. 78), arXiv draft; narrative assertion; verified round 4 |
+| 43 | Counterargument | Music Transformer matched imposed repetition without a plan (Yin; 30 s, string quartet) | contrary | C15-R3 contrary doi:10.1007/s10994-023-06309-w outcome #2 (BF10 0.11; CSQ), Sec 6, note 23; verified round 4 |
+| 44 | Counterargument | re-review outcome: DeepChoir, Wang, Yin verified; Chen, Popescu not counted | review | review-round4-C15 links and contrary_reviews; C15-R3 links doi:10.1109/mmrp.2019.00022, doi:10.1038/s41598-021-82629-y (partial) |
+| 45 | Warrant | R3 generators differ in realising repetition (status narrowed) | matrix + red team | C15-R3 revised_text; Jazz Transformer counted; Yin contrary verified (MusicVAE and CoRe fell short, Music Transformer parity) |
+| 46 | Experiments | X6 is a construct check of exact recurrence only | experiment | experiments.md X6; review-round4-C15 node_review (4-gram motif_recurrence reacts to pitch shuffles; not planned-motif verification) |
+| 47 | Warrant | R4 DeepBach direct accepted (enforcement by construction, not a measurement) | matrix | C15-R4 link arxiv:1612.01010 review_status round 4 |
+
+## Open items (round 4)
+- Re-review of the RP-152 merges is done (review-round4-C15). The round-4 corrections in lit/C15.json await the lead's next review.
+- Human-referenced per-style target bands and verification of realised notes against the planned motif (longform.theme_recurrence checks tag presence only) are proposals for engineering; research does not implement.
+- Unread leads (no open access): Parncutt 2021, Koops et al. 2018, Tomasevic et al. 2021, Huron 1989 (sought round 4: publisher PDF HTTP 403).
+- claim-evidence-matrix.csv is stale (review-round4-C15); regenerating it is the lead's integrate.py step.
