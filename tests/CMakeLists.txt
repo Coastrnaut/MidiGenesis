@@ -849,9 +849,16 @@ if(MIDIGENESIS_BUILD_QT)
 
     # Owner-approved real-provider validation runs (2026-12-01: MG-494 crash-resume, MG-375 full song). Contacts LM Studio
     # on loopback and, when asked, the Claude API under a hard spend cap, so it is never run by CTest.
-    add_executable(real_validation tools/real_validation.cpp)
-    target_link_libraries(real_validation PRIVATE mg_provider_smoke mg_workspace_qt mg_mcp)
+    # MG-607: the commands live in a library so the mock-only test drives the same code in process (connect, aisong).
+    add_library(mg_real_validation STATIC tools/real_validation.cpp tools/real_validation.h)
+    target_link_libraries(mg_real_validation PUBLIC mg_provider_smoke mg_workspace_qt mg_mcp Qt6::Core Qt6::Network)
+    mg_apply_flags(mg_real_validation)
+    add_executable(real_validation tools/real_validation_main.cpp)
+    target_link_libraries(real_validation PRIVATE mg_real_validation)
     mg_apply_flags(real_validation)
+    target_link_libraries(test_real_validation_connect PRIVATE mg_real_validation)
+    # Uses the real Windows Credential Manager (unique test target) and the shared tool code: serial.
+    set_tests_properties(test_real_validation_connect PROPERTIES RUN_SERIAL TRUE TIMEOUT 300)
 
     file(GLOB _gui_tests CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/gui/test_*.cpp")
     foreach(src IN LISTS _gui_tests)
