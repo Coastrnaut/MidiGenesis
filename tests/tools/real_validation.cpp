@@ -2006,7 +2006,9 @@ int cmdAiSong(const Args& a) {
     ChainBuilder cb;
     cb.provider = provider;
     cb.model = model;
-    cb.maxTokens = a.num("max-tokens", 8192);
+    // As the studio derives it (MG-588): Claude a modest 8192; a local reasoning model with a large loaded context gets
+    // up to 32768, since its hidden reasoning spends most of the output (the first Qwen run was cut off at 4096).
+    cb.maxTokens = a.num("max-tokens", provider == "local" ? ai::kLocalMaxRequestOutputTokens : 8192);
     cb.effort = a.get("effort", provider == "claude" ? "medium" : "");
     cb.timeoutSeconds = a.num("timeout", provider == "local" ? 900 : 300);
     cb.localEndpoint = QStringLiteral("http://127.0.0.1:%1/v1").arg(localPortOf(a.get("local-url", "http://127.0.0.1:1234")));
@@ -2088,7 +2090,7 @@ int cmdAiSong(const Args& a) {
     // 2. LLM plan through the MG-593 planner (at most one repair turn; never the offline planner here).
     orch::SongSessionPlanner planner(song, ids);
     const orch::PlanDraft base = composer::planDraftFromBrief(brief);
-    auto planned = planner.run(p, base, ticket.value().hash, model, a.num("plan-max-tokens", orch::kDefaultLlmPlanMaxTokens));
+    auto planned = planner.run(p, base, ticket.value().hash, model, a.num("plan-max-tokens", cb.maxTokens));  // the studio passes its derived limit
     Json pj = Json::object();
     pj["offline_fallback_used"] = false;
     if (!planned.ok()) {
