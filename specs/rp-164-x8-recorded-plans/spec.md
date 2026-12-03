@@ -11,6 +11,18 @@ the recorded, accepted LLM-written MGL plans of MG-286 offline through the PINNE
 acceptance, (2) X1-style determinism, (3) X5-style roundtrip, (4) recorded vs pinned MIDI identity census, (5) plan +
 engines vs parser-only arms on the same prompts scored on stated attributes, (6) construct usage; 0 USD, no network.
 
+## Clarifications
+
+### Session 2026-12-03
+
+Resolved autonomously with documented defaults (research lead brief: answer clarify questions yourself).
+
+- Q: Which project scale names count as the stated mode? → A: minor matches minor or aeolian; major matches major or ionian; any other stated mode (mixolydian) must match exactly; a prompt with no stated mode scores tonic only.
+- Q: Which tempo is scored when a plan declares tempo changes? → A: the first tempo of the realised project, against the prompt's tempo hint, satisfied within ±1 BPM (X2 scorer); tempo changes are only counted in construct usage.
+- Q: Which cells enter the paired comparison? → A: seeds 2026 (primary, 30 prompts) and 7 (sensitivity, prompts with a cell at that seed); the four extra Qwen seed-7/99 cells of P001-P004 from the first pass are realised and counted in measures 1-4 and 6 but kept out of the paired tables except where their seed is 7 and the prompt has no other seed-7 cell (none expected; checked at run time).
+- Q: What statistic accompanies the paired counts? → A: discordant counts b (LLM only) and c (parser only), with an exact two-sided McNemar p labelled exploratory, no multiplicity correction and no intervals; deterministic measures 1-4 are counts only.
+- Q: When is a version-1 re-encoding of a pinned realisation trusted for the census? → A: only if the same re-encoder, run in version-2 mode, reproduces the pinned CLI MIDI bytes for every realisation (a 100% self-check); otherwise rows whose two versions can differ (same-pitch overlaps in a track) are not comparable.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Paper author reports what the recorded LLM plans do on the pinned build (Priority: P1)
@@ -78,11 +90,11 @@ arm's plan files.
 
 - A recorded plan the pinned validator now rejects: counted as rejected, still reported; excluded from per-protocol.
 - A cell with status failed (no plan file): counted in intention-to-treat as not adherent; no realisation.
-- A prompt with no stated mode ("in F"): tonic only is scored; mode is "unstated".
+- A prompt with no stated mode ("in F"): tonic only is scored; mode is "unstated". minor ≡ aeolian, major ≡ ionian; other modes exact.
 - A prompt with no stated metre: metre not scored (only P021 6/8 and P028 7/8 state one; "waltz" is not a stated
   metre).
 - Recorded hash written with MIDI export version 1 while the pinned CLI writes version 2: compared directly only when
-  the two versions are provably identical for that realisation, otherwise through a validated version-1 re-encoding,
+  the two versions are provably identical for that realisation, otherwise through a version-1 re-encoding that passed a 100% version-2 self-check against the pinned CLI bytes,
   otherwise not comparable.
 - A4 (Claude plan followed by critique refinement): not realisable through the pinned CLI; reported as not_estimable.
 - Genre: MGL has no genre field, so genre adherence of LLM plans is not_estimable.
@@ -106,7 +118,7 @@ arm's plan files.
   of canonical note events, preserved fraction and the full decompiler warning text.
 - **FR-007**: For each realisation the run MUST compare the recorded midi_sha256 with the pinned realisation
   (export-version aware, see Edge Cases) and classify identical / drift / not comparable.
-- **FR-008**: The analysis MUST score tempo (hint ±1 BPM, X2 scorer), declared key against the stated key and stated
+- **FR-008**: The analysis MUST score tempo (first tempo, hint ±1 BPM, X2 scorer), declared key against the stated key and stated
   metre for every LLM cell and every parser-only proxy cell, paired within prompt and seed and within provider,
   reported for intention-to-treat and per-protocol separately, seed 2026 primary and seed 7 sensitivity.
 - **FR-009**: The analysis MUST report recorded A0-A3 stated-attribute adherence as not_estimable (no realisations
