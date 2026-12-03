@@ -1,0 +1,12 @@
+MG-639 equality check (T011), before = df3281c4 (build/b0 clone), after = feature head merged with main b1938e75.
+Registered tests (ctest -N, full preset): before 1102, after 1155; removed 0; added 53 = 3 feature checks
+(build.autogen_guard, build.compiler_cache, build.parallel_compile) + 50 tests registered by main commits between
+df3281c4 and b1938e75 (each name found in `git diff df3281c4 main`; cli.mgl_directive_no_effect[_lint] via
+mg_mgl_cli(directive_no_effect...) from MG-637). List: ctest-added-names.txt.
+Runner program lists (--list, Release): mg_core_tests 265 -> 274 (removed 0; added 9: batch_campaign_check MG-633,
+chord_aware_engines_check MG-621, engine_robustness_check MG-636, mgl_directives_check MG-637, mgl_theme_follow_check
+MG-620, preference_loop_check MG-632, preset_aliases_check MG-634, round5_journeys_check MG-641,
+songwriter_guide_check MG-628); mg_qt_tests 291 -> 292 (removed 0; added test_real_song_production MG-642);
+mg_studio_tests 195 -> 195 (identical). No added name comes from an MG-639 commit (git log -S over df3281c4..f6945ca2).
+Limitation: the after tree includes main's new work, so equality is shown as "nothing removed, every addition
+attributed", not byte-identical files.

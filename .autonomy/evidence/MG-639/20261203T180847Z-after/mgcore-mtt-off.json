@@ -1,0 +1,68 @@
+﻿{
+    "label":  "mgcore-mtt-off",
+    "preset":  "windows-msvc-core",
+    "configuration":  "Release",
+    "target":  "mg_core",
+    "configure_args":  "-DMIDIGENESIS_VS_PARALLEL_COMPILE=OFF",
+    "jobs":  8,
+    "priority":  "belownormal",
+    "source_revision":  "fc469f112e5e9e46074e30c4a1a0dd4dbadebdc9",
+    "source_dirty":  false,
+    "binary_dir":  "C:\\GIT\\MidiGenesis\\.claude\\worktrees\\slot-6\\build\\mg639-mgcore-off",
+    "logical_processors":  32,
+    "vs_projects":  282,
+    "autogen_projects":  0,
+    "compiler_cache_status":  "absent",
+    "steps":  [
+                  {
+                      "step":  "configure",
+                      "command":  "C:\\Program Files\\CMake\\bin\\cmake.exe --preset windows-msvc-core -B C:\\GIT\\MidiGenesis\\.claude\\worktrees\\slot-6\\build\\mg639-mgcore-off -DMIDIGENESIS_VS_PARALLEL_COMPILE=OFF",
+                      "exit_code":  0,
+                      "started_utc":  "2026-12-03T18:52:36Z",
+                      "seconds":  6.7,
+                      "host_before":  {
+                                          "cpu_load_percent":  50,
+                                          "cl":  1,
+                                          "link":  0,
+                                          "msbuild":  23
+                                      },
+                      "host_after":  {
+                                         "cpu_load_percent":  64,
+                                         "cl":  2,
+                                         "link":  0,
+                                         "msbuild":  24
+                                     },
+                      "samples":  1,
+                      "cpu_load_mean":  54,
+                      "cpu_load_max":  54,
+                      "cl_max":  1,
+                      "msbuild_max":  24,
+                      "log":  "mgcore-mtt-off-configure.log"
+                  },
+                  {
+                      "step":  "clean-build",
+                      "command":  "C:\\Program Files\\CMake\\bin\\cmake.exe --build C:\\GIT\\MidiGenesis\\.claude\\worktrees\\slot-6\\build\\mg639-mgcore-off --config Release -j 8 --target mg_core",
+                      "exit_code":  0,
+                      "started_utc":  "2026-12-03T18:52:45Z",
+                      "seconds":  911.8,
+                      "host_before":  {
+                                          "cpu_load_percent":  31,
+                                          "cl":  2,
+                                          "link":  0,
+                                          "msbuild":  24
+                                      },
+                      "host_after":  {
+                                         "cpu_load_percent":  65,
+                                         "cl":  0,
+                                         "link":  0,
+                                         "msbuild":  14
+                                     },
+                      "samples":  83,
+                      "cpu_load_mean":  75.3,
+                      "cpu_load_max":  100,
+                      "cl_max":  12,
+                      "msbuild_max":  25,
+                      "log":  "mgcore-mtt-off-clean-build.log"
+                  }
+              ]
+}
