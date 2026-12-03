@@ -62,7 +62,12 @@ struct StructuredRequest {
     std::vector<ToolDefinition> tools;
     std::optional<Json> outputSchema;  // JSON-Schema object for structured output
     int maxTokens = 1024;
+    // MG-625: local reasoning control for OpenAI-compatible local servers: "" = model default (nothing sent), "off" =
+    // thinking switched off (chat_template_kwargs.enable_thinking=false), "low" | "medium" | "high" = reasoning_effort.
+    // The Claude adapter ignores it (its effort is the MG-588 connection setting). Hashed only when set.
+    std::string reasoning;
 };
+bool validReasoningSetting(std::string_view value);  // "", off, low, medium, high
 
 enum class StopReason { None, EndTurn, MaxTokens, StopSequence, ToolUse, PauseTurn, Refusal, ContextWindowExceeded, Unknown };
 StopReason parseStopReason(std::string_view value);              // Anthropic stop_reason values; "" -> None

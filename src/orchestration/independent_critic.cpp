@@ -176,7 +176,40 @@ CriticReport critique(const CriticInput& input, const CriticOptions& options, co
     rp.summary = std::to_string(rp.findings.size()) + " localized findings from " + std::to_string(rp.metrics.size() - rp.unknowns.size()) + " of " +
                  std::to_string(rp.metrics.size()) + " metrics" + (rp.unknowns.empty() ? "" : " (" + std::to_string(rp.unknowns.size()) + " unknown)") + "." +
                  (rp.findings.empty() ? " No slice deviates beyond the threshold; this does not show that the piece has no problems." : "");
-    if (ctx.provider) {
+    if (ctx.provider && !options.planMgl.empty()) {
+        // MG-625: ask for an MGL statement diff citing the findings as facts (lab K6); checked, never applied.
+        rp.diffRequested = true;
+        std::vector<CriticFact> facts;
+        for (std::size_t i = 0; i < rp.findings.size() && i < 24; ++i) {
+            const auto& f = rp.findings[i];
+            facts.push_back(CriticFact{"F" + std::to_string(i + 1),
+                                       f.text + " [" + f.metric + " " + std::to_string(f.value) + ", typical " + std::to_string(f.typical) + "]", true});
+        }
+        const ProviderAnswer ans = askProvider(*ctx.provider, criticDiffRequest(options.planMgl, options.planRevision, facts, options.locks, ctx.model, 800),
+                                               ctx.budget, rp.provenance, ctx.tools.get());
+        std::string why;
+        if (!ans.ok) {
+            why = ans.failure;
+        } else {
+            auto chk = checkCriticDiff(ans.data, options.planMgl, options.planRevision, facts, options.locks);
+            bool listened = false;
+            for (const auto& ch : chk.changes) listened = listened || claimsListening(ch.expected);
+            if (chk.ok && listened) {
+                chk.ok = false;
+                chk.reasons.push_back("a change claims listening to audio");
+            }
+            if (chk.ok) rp.diff = std::move(chk.changes);
+            else {
+                rp.diffReasons = chk.reasons;
+                why = "critic diff not used: " + (chk.reasons.empty() ? std::string("invalid") : chk.reasons.front());
+            }
+        }
+        if (!why.empty()) {
+            if (rp.diffReasons.empty()) rp.diffReasons.push_back(why);
+            rp.provenance.source = ProvenanceSource::Offline;
+            rp.provenance.fallbackReason = why;
+        }
+    } else if (ctx.provider) {
         Json brief = Json::object();
         brief["summary"] = rp.summary;
         brief["basis"] = rp.basis;
@@ -213,6 +246,24 @@ Json criticReportToJson(const CriticReport& r) {
     j["basis"] = r.basis;
     j["summary"] = r.summary;
     j["commentary"] = r.commentary;
+    if (r.diffRequested) {  // MG-625: only when a diff was asked for, so earlier reports serialize the same
+        Json d = Json::array();
+        for (const auto& c : r.diff) {
+            Json o = Json::object();
+            o["op"] = c.op;
+            o["statement"] = c.statement;
+            if (!c.newText.empty()) o["new"] = c.newText;
+            Json ev = Json::array();
+            for (const auto& e : c.evidence) ev.push(e);
+            o["evidence"] = ev;
+            o["expected"] = c.expected;
+            d.push(o);
+        }
+        j["diff"] = d;
+        Json why = Json::array();
+        for (const auto& s : r.diffReasons) why.push(s);
+        j["diffReasons"] = why;
+    }
     j["truncated"] = r.truncated;
     j["provenance"] = provenanceToJson(r.provenance);
     Json ms = Json::array();

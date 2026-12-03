@@ -38,6 +38,7 @@
 #include "midigenesis/ai/provider.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/result.h"
+#include "midigenesis/mgl/lint.h"
 #include "midigenesis/orchestration/plan_editing.h"
 #include "midigenesis/orchestration/session_service.h"
 #include "midigenesis/workspace/ids.h"
@@ -73,8 +74,31 @@ struct PlanReason {
     std::string code;     // plan.llm.* | mgl.* | plan.*
     std::string where;    // "line:col", plan field, or ""
     std::string message;  // checker text, sanitized, <= 300 bytes
+    std::string hint;     // MG-625: concrete fix (lint hint or kit rule), <= 300 bytes; stored only when non-empty
     bool operator==(const PlanReason&) const = default;
 };
+
+// MG-625 prompt options of the planner (contract specs/625-mg-625-prompt-kit-in-the-product/contracts/prompt-kit.md).
+inline constexpr int kPlanPromptVersionMg593 = 1;  // the MG-593 plan prompt and repair wording (historical)
+inline constexpr int kPlanPromptVersionKit = 2;    // the lab prompt kit K4 rules and repair wording
+inline constexpr std::size_t kMaxPlanLintFindingsInRepair = 20;
+inline constexpr std::size_t kMaxPlanLintTextBytes = 12288;
+// Local reasoning default of the plan stage: low effort (research R4: pilot P1a F-P1-3 measured 94% of local output as
+// reasoning; register S1126 documents low as a supported level and `reasoning_effort` is the OpenAI-compatible field).
+inline constexpr const char* kDefaultPlanReasoning = "low";
+struct PlanPromptOptions {
+    int version = kPlanPromptVersionKit;   // 1 = MG-593, 2 = kit
+    bool enforceKit = false;               // plan.kit.* findings send the reply back (default: advisories only)
+    std::string reasoning = kDefaultPlanReasoning;  // ai::StructuredRequest::reasoning ("" = model default)
+};
+struct PlanCheckOptions {
+    bool lintErrorsRefuse = false;  // MG-619 lint errors become refusal reasons (the planner sets this for model replies)
+    bool enforceKit = false;        // plan.kit.* findings become refusal reasons
+};
+// Kit rule codes (advisories unless enforced): plan.kit.no_harmony, plan.kit.no_bass, plan.kit.no_lead,
+// plan.kit.no_harmony_part, plan.kit.no_register, plan.kit.section_length, plan.kit.loop_length, plan.kit.avoid_engine,
+// plan.kit.unrealised.
+const std::vector<std::string>& planKitRules();
 
 // The MG-590 seam: the presentation sets `shown` only after the person saw the notice naming `reason`.
 struct FallbackAnnouncement {
@@ -88,8 +112,13 @@ std::string_view llmPlanStatusName(LlmPlanStatus s);  // proposed | needs_repair
 // ---------------- pure helpers ----------------
 // The request: system = planner role + the MG-163 MGL model reference; one user turn = planBriefText(base) plus the
 // structural rules and, for a repair, the reason codes of the rejected reply.
+// This signature builds the MG-593 (v1) request byte for byte; the planner uses the options overload below.
 ai::StructuredRequest llmPlanRequest(const PlanDraft& base, const std::string& model = {}, int maxTokens = kDefaultLlmPlanMaxTokens,
                                      const std::vector<PlanReason>& repairReasons = {});
+// MG-625: the request for a prompt version (catalogue plan.system / plan.repair). `lintText` (planLintText) is added to
+// a v2 repair turn; "" = no lint report (the reply did not load).
+ai::StructuredRequest llmPlanRequest(const PlanDraft& base, const std::string& model, int maxTokens, const std::vector<PlanReason>& repairReasons,
+                                     const PlanPromptOptions& options, const std::string& lintText = {});
 std::string llmPlanRequestDigest(const ai::StructuredRequest& req);  // SHA-256 hex of the canonical request JSON
 std::optional<std::string> extractMgl(std::string_view reply);
 
@@ -98,8 +127,17 @@ struct LlmPlanCheck {
     PlanDraft draft;  // valid when ok
     std::string mgl;  // extracted MGL text
     std::vector<PlanReason> reasons;  // empty when ok; bounded
+    // MG-625: the MG-619 lint report of the loaded plan (absent when it did not load) and the kit rule findings.
+    bool linted = false;
+    std::string lintText;                 // planLintText of the report ("" when not linted)
+    std::size_t lintErrors = 0, lintWarnings = 0;
+    std::vector<PlanReason> advisories;   // plan.kit.* and lint warnings, not refusal reasons unless enforced
 };
 LlmPlanCheck checkLlmPlanReply(std::string_view reply, const PlanDraft& base);
+LlmPlanCheck checkLlmPlanReply(std::string_view reply, const PlanDraft& base, const PlanCheckOptions& options);
+// The lint report as repair-turn text: "Lint report (MG-619): N errors, M warnings", then up to `maxFindings`
+// formatLintFinding lines, the count left out and the skipped rules; at most kMaxPlanLintTextBytes.
+std::string planLintText(const mgl::LintReport& report, std::size_t maxFindings = kMaxPlanLintFindingsInRepair);
 
 // ---------------- durable planner ----------------
 struct PlanProvenance {
@@ -129,6 +167,7 @@ struct PlanAsk {
     PlanDraft base;
     std::string briefHash;
     PlanProviderLabel who;
+    PlanPromptOptions options;  // MG-625: the planner's prompt options when the attempt began
     std::vector<std::string> digests;
     std::int64_t inputTokens = 0, outputTokens = 0;
     bool usageReported = true;
@@ -206,6 +245,9 @@ public:
     Result<std::vector<PlanAttemptView>> history();  // oldest first; read-only
     Result<std::optional<PlanAttemptView>> attempt(std::string_view id);
     Result<std::optional<PlanProvenance>> provenanceOf(std::string_view plan);
+    // MG-625: prompt version, kit enforcement and local reasoning of the requests this planner builds.
+    void setPromptOptions(PlanPromptOptions options) { options_ = std::move(options); }
+    const PlanPromptOptions& promptOptions() const { return options_; }
 
 private:
     ws::UtcTime now() const;
@@ -213,6 +255,7 @@ private:
     ws::WorkspaceService* song_;
     ws::IdGenerator* ids_;
     Clock clock_;
+    PlanPromptOptions options_;
 };
 
 }  // namespace mg::orch
