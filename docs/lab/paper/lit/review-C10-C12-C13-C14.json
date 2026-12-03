@@ -1,0 +1,594 @@
+{
+ "reviewer": "independent-review-2",
+ "date": "2026-12-03",
+ "links": [
+  {
+   "reason": "C10-R1",
+   "work_key": "doi:10.1145/3359591.3359737",
+   "identity": "ok",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "notes": "Crossref matches. sha256 matches kleppmann2019.pdf. Sec 2.3 (proc. p.156) and Sec 2.6 (pp.160-161) say what is paraphrased; worker's 'pp. 3-4/7-8' are PDF page numbers, give proceedings pages. Design essay about storage and sync, not inference requests."
+  },
+  {
+   "reason": "C10-R1",
+   "work_key": "doi:10.1109/TSE.2008.88",
+   "identity": "ok",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "notes": "Crossref matches. Sec 4.2 defines network centricity ('more network centricity means potentially less privacy'); Sec 4.2.1 GPS example: no information sent upstream. Labelled direct by worker; it is a normative framework from privacy engineering, so I record indirect."
+  },
+  {
+   "reason": "C10-R1",
+   "work_key": "doi:10.1007/978-3-642-55415-5_38",
+   "identity": "ok (arXiv 1210.6621v2 read; its comment says it was presented at PLSC 2013, so it is an earlier version of the IFIP SEC 2014 chapter; correctly labelled preprint)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "notes": "SEPARATE (Sec 5.1.3, arXiv p.8) says to process locally whenever possible. Its own rationale is to stop profile linking, not to cut operator access. Normative, with no evaluation."
+  },
+  {
+   "reason": "C10-R2",
+   "work_key": "doi:10.1007/978-3-642-55415-5_38",
+   "identity": "ok (preprint version read, see C10-R1)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "notes": "MINIMISE text (Sec 5.1.1, pp.7-8) matches. Normative only. Worker labelled it direct; it supports the principle, not any bound measured on an LLM payload."
+  },
+  {
+   "reason": "C10-R2",
+   "work_key": "arxiv:2310.07298",
+   "identity": "ok (ICLR 2024 per the arXiv v2 header)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "notes": "85.5% top-1 accuracy (Sec 5) and location 86%->55% after anonymisation (Sec 6, Table 3) verified. Adversarial inference threat model on Reddit text; a structured music plan carries far less free text. So it supports the 'free text leaks' half, not 'more than the task needs'."
+  },
+  {
+   "reason": "C10-R2",
+   "work_key": "doi:10.1145/3613904.3642385",
+   "identity": "ok",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "notes": "Sec 3.2.1 verified: the paper says PII 'may not always have been necessary' and gives two phone numbers in code as the example. The excess-data point rests on one anecdote in a qualitative sample, so it is weak in strength but accurately stated."
+  },
+  {
+   "reason": "C10-R3",
+   "work_key": "doi:10.1109/PROC.1975.9939",
+   "identity": "ok (course-hosted HTML read)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "notes": "Fail-safe defaults (b) and least privilege (f) text verified. A general design principle, not empirical."
+  },
+  {
+   "reason": "C10-R3",
+   "work_key": "doi:10.1145/3605764.3623985",
+   "identity": "ok (arXiv v2 read)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "notes": "Sec 4.2.1 verified: exfiltration via search or URL retrieval and attacker links, tested on a synthetic app and Bing Chat. Transfer caveat: MidiGenesis models have no egress tools, and the host allowlist governs the app's own HTTP client, so this exfiltration path is mostly absent. The finding supports only 'unrestricted egress is a leak path'."
+  },
+  {
+   "reason": "C10-R3",
+   "work_key": "arxiv:2503.18813",
+   "identity": "ok (preprint v2)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "notes": "77% vs 84% on AgentDojo appears in the abstract; Sec 5.2 Security Policies and the text-to-text limitation (p.~5) verified. Per-value data-flow policy is much finer than a host allowlist."
+  },
+  {
+   "reason": "C10-R4",
+   "work_key": "arxiv:2407.11438",
+   "identity": "ok (COLM 2024 per the arXiv v2 header)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "notes": "Over 70% of queries with detected PII after Presidio scrubbing, 48%/16% for translation/code editing, and ~15% sensitive topics: verified (Sec 1, Sec 3.2). 'Detected PII' includes names and organisations, many of them public or fictional."
+  },
+  {
+   "reason": "C10-R4",
+   "work_key": "arxiv:2012.07805",
+   "identity": "ok (USENIX Security 2021; arXiv v2 read)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "weak",
+   "directness": "indirect",
+   "notes": "604 memorised sequences, PII included, verified. Entailment fails the why test: the exposure is extraction from provider training data, not a retained local transcript. Local opt-in encrypted transcripts do not affect provider-side training retention. Topical, not a reason."
+  },
+  {
+   "reason": "C10-R4",
+   "work_key": "doi:10.1145/3613904.3642385",
+   "identity": "ok",
+   "locator_checked": "yes",
+   "finding_accurate": "overstated",
+   "verdict": "weak",
+   "directness": "indirect",
+   "notes": "Sec 5.5.2 records the concern from only 2 of 19 interviewees (P2, P17); 'interviewees worried' overstates it. The concern is provider training use, not local transcript retention. The opt-out finding (most did not know) is accurate but concerns a provider setting."
+  },
+  {
+   "reason": "C12-R1",
+   "work_key": "arxiv:2305.05176",
+   "identity": "ok (preprint v1)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "notes": "Up to two orders of magnitude across 12 APIs (Sec 1, Table 1) and the budget-constrained formulation (Sec 2) verified. The budget bounds average cost only. Shows heterogeneity across models, not unpredictability within one session."
+  },
+  {
+   "reason": "C12-R1",
+   "work_key": "arxiv:2407.01502",
+   "identity": "ok (preprint v1; TMLR 2025 version not read)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "notes": "Sec 2.2 verified: almost two orders of magnitude cost difference at similar accuracy; LATS over 50x; cost not reported."
+  },
+  {
+   "reason": "C12-R1",
+   "work_key": "doi:10.18653/v1/2025.findings-acl.1274",
+   "identity": "ok (Crossref: Findings ACL 2025 pp.24842-24855; arXiv v6 read)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "notes": "Token elasticity verified (Sec 1, Sec 4, Fig. 2). This is about budgets stated in the prompt; the API max_tokens parameter does bound output per call, which weakens 'not reliably bounded'."
+  },
+  {
+   "reason": "C12-R2",
+   "work_key": "arxiv:2401.00588",
+   "identity": "ok (preprint v2; I believe an OSDI 2024 version exists, not verified)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "notes": "Isolation experiment (Fig. 9: client 1 response time roughly unchanged) and RPM under-utilisation (Sec 2.2, Fig. 13-14) verified. The entailment text says 'direct evidence'; it is server-side GPU scheduling, so indirect."
+  },
+  {
+   "reason": "C12-R2",
+   "work_key": "openalex:W2111087562",
+   "identity": "ok (OpenAlex W2111087562 = OSDI 1994; no DOI)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "notes": "Sec 5.5 Load Insulation verified (1.01:1 before and 1.00:1 after B3). CPU scheduling transferred to monetary per-role budgets."
+  },
+  {
+   "reason": "C12-R3",
+   "work_key": "doi:10.1145/2080.357392",
+   "identity": "ok",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "notes": "Sec 3.1 semantics verified: exactly once on return, otherwise once or not at all, and the user is not told which; call identifiers allow duplicate elimination (Sec 3.2). Labelled direct; it is RPC transferred to HTTP LLM APIs. Its own remedy is callee-side deduplication, not refusing to resend."
+  },
+  {
+   "reason": "C12-R3",
+   "work_key": "doi:10.1145/568522.568525",
+   "identity": "ok",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "notes": "Sec 2.3 output commit verified."
+  },
+  {
+   "reason": "C12-R3",
+   "work_key": "doi:10.1145/2429069.2429100",
+   "identity": "ok",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "notes": "Sec 1: retry produces duplicates, and conservative failure detection duplicates computation; verified. The paper's thesis (idempotent retry gives fault tolerance) argues for safe resend, as the worker discloses. 'LLM calls are not idempotent' is the worker's premise, not the paper's finding."
+  },
+  {
+   "reason": "C12-R4",
+   "work_key": "doi:10.1609/aimag.v17i3.1232",
+   "identity": "ok (DOI resolves to AI Magazine article 1232; not in Crossref)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "notes": "Measurable and recognizable quality, interruptibility, and contract algorithms are all in 'Desired properties'; verified."
+  },
+  {
+   "reason": "C12-R4",
+   "work_key": "aaai:AAAI88-009",
+   "identity": "ok (AAAI-88 header in PDF)",
+   "locator_checked": "yes (abstract only)",
+   "finding_accurate": "yes",
+   "verdict": "weak",
+   "directness": "indirect",
+   "notes": "Locator is the abstract, and the worker admits only the opening was read closely. The definition of anytime algorithms does not say that the stop or bound must be reported. The second half of the entailment is the worker's inference. Definitional; adds nothing beyond Zilberstein."
+  },
+  {
+   "reason": "C12-R4",
+   "work_key": "doi:10.52202/085713-4082",
+   "identity": "ok (Crossref NeurIPS 38, 2025)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "notes": "FM-1.3 15.7%, FM-1.5 12.4% and FM-3.1 6.2% verified (Sec 4). These are shares of annotated failures, not of traces. Concerns agents misjudging completion, while MidiGenesis stop reasons report orchestrator caps; partial fit."
+  },
+  {
+   "reason": "C13-R1",
+   "work_key": "doi:10.1145/3769106",
+   "identity": "ok (Crossref published online 2025-10-25, print 2026; arXiv v4 read)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "notes": "Sec 2.1.4 verified: proxies for an overall assessment are 'at best, questionable', and the 'snapshot of one facet' wording is there. Sec 5.1 quotes Theis et al. on one criterion vs others."
+  },
+  {
+   "reason": "C13-R1",
+   "work_key": "doi:10.1007/s00521-018-3849-7",
+   "identity": "ok (author postprint read)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "notes": "Abstract and Sec 1: subjective evaluation is the ultimate choice, and the proposed method is formative. Sec 4.2.2 shows partial agreement and partial contradiction with the listening test; disclosed."
+  },
+  {
+   "reason": "C13-R2",
+   "work_key": "doi:10.1007/s00521-018-3849-7",
+   "identity": "ok",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "notes": "Sec 4.1, Table 2, Fig. 3 verified (jazz more diverse, note count and IOI differ, folk PCTM sparser)."
+  },
+  {
+   "reason": "C13-R2",
+   "work_key": "arxiv:2008.01951",
+   "identity": "ok (ISMIR 2020 per arXiv comment)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "notes": "Sec 4 verified: lengths differ greatly; LMD tempo peaks at 100/120 attributed to software defaults; under 3% minor keys in most datasets."
+  },
+  {
+   "reason": "C13-R2",
+   "work_key": "doi:10.1145/3394171.3413671",
+   "identity": "ok (Crossref short title 'Pop Music Transformer')",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "weak",
+   "directness": "indirect",
+   "notes": "Table 3 verified. The differences come from models trained on different encodings, a generation-quality effect the authors read as improvement, not encoding-dependence of the metric. Fails the why test for 'value interpretable only against a matched reference'. After this, the encoding part of R2 is unsupported."
+  },
+  {
+   "reason": "C13-R3",
+   "work_key": "arxiv:2210.10760",
+   "identity": "ok (ICML 2023)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "notes": "Abstract, Sec 1 and Fig. 1 verified: gold reward first rises, then falls. Uses learned RM proxies with a synthetic gold RM."
+  },
+  {
+   "reason": "C13-R3",
+   "work_key": "doi:10.52202/068431-0687",
+   "identity": "ok",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "weak",
+   "directness": "indirect",
+   "notes": "Theorem 1 is stated accurately (policy sets that contain an open set). The same paper shows that on finite policy sets non-trivial unhackable pairs (simplifications) always exist (abstract; Sec 5.2). Selecting from a finite candidate pool, as MidiGenesis does, is closer to that case. So 'a narrower metric set is in general hackable' does not transfer, and the worker missed this contrary result."
+  },
+  {
+   "reason": "C13-R3",
+   "work_key": "arxiv:1611.02796",
+   "identity": "ok (ICML 2017)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "notes": "Sec 5.1 verified: RL-only log p reaches -3.65, essentially random over 38 actions. Quality loss is inferred from likelihood, not rated."
+  },
+  {
+   "reason": "C13-R4",
+   "work_key": "arxiv:2108.13264",
+   "identity": "ok (NeurIPS 2021)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "notes": "Abstract verified (discrepancies between point-estimate and interval conclusions). RL domain."
+  },
+  {
+   "reason": "C13-R4",
+   "work_key": "doi:10.1136/bmj.b2393",
+   "identity": "ok",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "notes": "Box 1 and the complete-case and MAR/MNAR text verified in the PMC HTML. In MidiGenesis an undefined metric (no melody) is a 'not applicable' value fully determined by observed content. Complete-case selection bias still transfers, but imputation does not."
+  },
+  {
+   "reason": "C14-R1",
+   "work_key": "doi:10.5281/zenodo.849964",
+   "identity": "ok (DataCite: Zenodo record, SMC 2011)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "notes": "Sec 3.4 verified. The conflict is built in by design (f2 rewards the dissonance f1 penalises), so this is an existence illustration, not an empirical finding about general music metrics. The worker's limitation 'without listening tests' is wrong: the paper reports a 12-participant survey (Sec 4). Worker labelled it direct; I record indirect."
+  },
+  {
+   "reason": "C14-R1",
+   "work_key": "arxiv:1611.02796",
+   "identity": "ok",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "notes": "Sec 5.1 G-learning compromise verified. The RL-only result is a stronger instance of likelihood vs rule conflict. The user study shows the G model rated below Q/Psi."
+  },
+  {
+   "reason": "C14-R1",
+   "work_key": "arxiv:2407.01502",
+   "identity": "ok (preprint v1)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "weak",
+   "directness": "indirect",
+   "notes": "The frontier exists, but the headline finding is that simple baselines dominate costly SOTA agents, i.e. little genuine accuracy-cost conflict among the systems studied. The paper also constrains the frontier to be convex (footnote 2). Not music. Weak as evidence that objectives conflict."
+  },
+  {
+   "reason": "C14-R2",
+   "work_key": "arxiv:2405.01480",
+   "identity": "ok (preprint v2)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "notes": "Sec 2.2 and Fig. 2 verified: WS cannot find non-convex parts. The worker misreads this paper elsewhere: 'scale poorly with higher dimensions' (Sec 1, p.3; Sec 2.3) refers to parameter/decision dimensions in deep learning, not the number of objectives. The C14-R2 contrary and the gaps entry that use it for many-objective degradation are unsupported."
+  },
+  {
+   "reason": "C14-R2",
+   "work_key": "doi:10.5281/zenodo.849964",
+   "identity": "ok",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "notes": "Sec 3.4 verified: the user obtains a set of trade-off harmonies and chooses by listening. No scalar baseline is compared."
+  },
+  {
+   "reason": "C14-R2",
+   "work_key": "arxiv:2407.01502",
+   "identity": "ok (preprint v1)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "notes": "Sec 2.2 and Fig. 1: the frontier shows alternatives that an accuracy-only ranking hides. The comparison is with a single-metric leaderboard, not a weighted sum, and the authors use a convex hull, so it does not support the non-convex half of the reason."
+  },
+  {
+   "reason": "C14-R3",
+   "work_key": "arxiv:1504.04909",
+   "identity": "ok (arXiv early draft; no published version claimed)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "notes": "Abstract and Sec 2-3 verified: one elite per cell, returning a map rather than a single best."
+  },
+  {
+   "reason": "C14-R3",
+   "work_key": "doi:10.3389/frobt.2016.00040",
+   "identity": "ok",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "notes": "Sec 1 QD aim and the effect of BC alignment verified (unaligned BCs can stop working). Robotics/maze domain."
+  },
+  {
+   "reason": "C14-R4",
+   "work_key": "doi:10.1007/s11081-023-09839-3",
+   "identity": "ok with note: arXiv 1505.07881v1 has a different title ('A Taxonomy of Constraints in Simulation-Based Optimization'); content of the 2024 journal version not checked",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "notes": "Eq. (1) extended-value objective, 'may fail to return a value even inside the feasible set', and Sec 2.4 hidden constraints verified. Single-objective."
+  },
+  {
+   "reason": "C14-R4",
+   "work_key": "doi:10.1136/bmj.b2393",
+   "identity": "ok",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "notes": "Same passage as C13-R4. Transfers as a selection-bias argument against silently dropping candidates with unknown values."
+  }
+ ],
+ "reasons": [
+  {
+   "id": "C10-R1",
+   "countable_links": 3,
+   "comment": "Three normative/design works from privacy engineering; none measures disclosure. Adequate for a design rationale only."
+  },
+  {
+   "id": "C10-R2",
+   "countable_links": 3,
+   "comment": "Hoepman is normative. Staab and Zhang are about human-written chat text, while MidiGenesis sends structured plans. The 'more than the task needs' part rests on one anecdote in Zhang."
+  },
+  {
+   "id": "C10-R3",
+   "countable_links": 3,
+   "comment": "Saltzer and CaMeL support default-deny. Greshake shows the leak path, but MidiGenesis models have no egress tools."
+  },
+  {
+   "id": "C10-R4",
+   "countable_links": 1,
+   "comment": "Below the 2-3 target. Carlini and Zhang concern provider training retention, not local transcript retention. Narrow R4 further or mark it thin."
+  },
+  {
+   "id": "C12-R1",
+   "countable_links": 3,
+   "comment": "Supports heterogeneous, uncapped cost. Nothing tests reservation before dispatch, and the provider max_tokens bound is not discussed."
+  },
+  {
+   "id": "C12-R2",
+   "countable_links": 2,
+   "comment": "Two works, both scheduling transfers (GPU serving, CPU lottery)."
+  },
+  {
+   "id": "C12-R3",
+   "countable_links": 3,
+   "comment": "Classic distributed-systems rationale. Ramalingam's thesis favours idempotent retry over refusing resend."
+  },
+  {
+   "id": "C12-R4",
+   "countable_links": 2,
+   "comment": "Zilberstein and Cemri count. Dean & Boddy is definitional and locator-only (abstract)."
+  },
+  {
+   "id": "C13-R1",
+   "countable_links": 2,
+   "comment": "Two direct music-evaluation works, sharing an author (Lerch)."
+  },
+  {
+   "id": "C13-R2",
+   "countable_links": 2,
+   "comment": "Genre and corpus part supported. The encoding part is unsupported once Pop Music Transformer is excluded."
+  },
+  {
+   "id": "C13-R3",
+   "countable_links": 2,
+   "comment": "Gao and Sequence Tutor count. Skalse's finite-policy-set result undercuts its transfer to candidate-pool selection."
+  },
+  {
+   "id": "C13-R4",
+   "countable_links": 2,
+   "comment": "Both are analogical transfers (RL benchmarks, epidemiology)."
+  },
+  {
+   "id": "C14-R1",
+   "countable_links": 2,
+   "comment": "The music evidence is a constructed conflict (Freitas) or a conflict across training methods (Sequence Tutor). Nothing shows that MidiGenesis-style metrics conflict."
+  },
+  {
+   "id": "C14-R2",
+   "countable_links": 3,
+   "comment": "Supported for the weighted-sum limitation and for frontier vs single metric."
+  },
+  {
+   "id": "C14-R3",
+   "countable_links": 2,
+   "comment": "Two quality-diversity works from robotics. A valid musical similarity measure is an assumption the evidence does not test."
+  },
+  {
+   "id": "C14-R4",
+   "countable_links": 2,
+   "comment": "Two indirect works (optimization taxonomy, epidemiology)."
+  }
+ ],
+ "claims": [
+  {
+   "id": "C10",
+   "comment": "Defensible as revised (design rationale, no measured reduction, no guarantee). Strongest objection: after consent the full plan goes to the provider under the provider's retention, so the boundaries cut disclosure only to non-provider parties and on declined runs. Much of the support is normative privacy-engineering transfer (Spiekermann, Hoepman, Saltzer). R4 has 1 countable link and needs narrowing to 'transcripts contain sensitive content' or a stated gap."
+  },
+  {
+   "id": "C12",
+   "comment": "Defensible only as a rationale: every mechanism is supported by transfer from RPC, rollback recovery, OS or GPU scheduling, or anytime algorithms, and none by an LLM-API study. Strongest objection: provider-side max_tokens and rate limits already bound per-call spend, and no-resend trades availability for spend safety. The revised claim says the support comes from home fields; keep that wording."
+  },
+  {
+   "id": "C13",
+   "comment": "Defensible and fairly uncontroversial. Strongest objection: some symbolic metric sets agree directionally with listening tests (Jazz Transformer, Sequence Tutor), so 'diagnostic' should not imply 'uncorrelated with quality'. R2 should drop 'representation/encoding' or find a direct source. R3 should not lean on Skalse's continuous-policy theorem."
+  },
+  {
+   "id": "C14",
+   "comment": "The revised claim is reasonable, but its many-objective caveat is currently attributed to Akhter et al., who discuss parameter dimension, not the number of objectives. Cite many-objective EMO literature (e.g. Ishibuchi et al. 2008; Purshouse & Fleming 2007) after reading it, or drop the attribution. Strongest objection: with ~100 metrics almost every candidate is nondominated, so Pareto retention degenerates unless objectives are few. Also, a Chebyshev/achievement scalarisation (a single score) can reach non-convex Pareto points, so 'single score' must mean weighted sum."
+  }
+ ],
+ "missed_contrary": [
+  {
+   "claim": "C13",
+   "work_key": "arxiv:2008.01307",
+   "title": "The Jazz Transformer on the Front Line: Exploring the Shortcomings of AI-composed Music through Quantitative Measures (Wu & Yang, ISMIR 2020)",
+   "locator": "Sec 4-5, Sec 7 (cached arxiv-2008.01307.pdf)",
+   "finding": "Objective symbolic metrics exposed deficits consistent with a blind listening test in which the model lost on all aspects; the authors propose the metrics as effective quantitative measures (correlation not computed).",
+   "status": "read in cache by reviewer"
+  },
+  {
+   "claim": "C13",
+   "work_key": "doi:10.52202/068431-0687",
+   "title": "Defining and Characterizing Reward Hacking (Sec 5.2 Finite Policy Sets)",
+   "locator": "Abstract; Sec 5.2",
+   "finding": "On finite policy sets, non-trivial unhackable proxy pairs always exist, so proxy exploitation is not inevitable when choosing among a finite candidate pool.",
+   "status": "read by reviewer"
+  },
+  {
+   "claim": "C13",
+   "work_key": "doi:10.21437/Interspeech.2019-2219",
+   "title": "Frechet Audio Distance: A Reference-Free Metric for Evaluating Music Enhancement Algorithms (Kilgour et al., Interspeech 2019)",
+   "locator": "not read",
+   "finding": "Lead only: reported correlation of an objective metric with human ratings (audio, not symbolic). Identity checked via Crossref; full text not read.",
+   "status": "lead, not verified"
+  },
+  {
+   "claim": "C14",
+   "work_key": "doi:10.1109/CEC.2008.4631121",
+   "title": "Evolutionary many-objective optimization: A short review (Ishibuchi, Tsukamoto, Nojima, CEC 2008)",
+   "locator": "not read",
+   "finding": "Lead: the share of nondominated solutions grows quickly with the number of objectives, weakening Pareto-dominance selection. Identity checked via Crossref only.",
+   "status": "lead, not verified"
+  },
+  {
+   "claim": "C14",
+   "work_key": "doi:10.1109/TEVC.2007.910138",
+   "title": "On the Evolutionary Optimization of Many Conflicting Objectives (Purshouse & Fleming, IEEE TEC 2007)",
+   "locator": "not read",
+   "finding": "Lead: many-objective degradation of dominance-based EMO. Identity checked via Crossref only.",
+   "status": "lead, not verified"
+  },
+  {
+   "claim": "C14",
+   "work_key": "arxiv:2407.01502",
+   "title": "AI Agents That Matter",
+   "locator": "Sec 2.2, Fig. 1",
+   "finding": "Simple baselines dominate costly agents, i.e. objectives often fail to conflict in practice; the paper's frontier is convexified.",
+   "status": "read by reviewer"
+  },
+  {
+   "claim": "C12",
+   "work_key": "doi:10.1145/2429069.2429100",
+   "title": "Fault tolerance via idempotence",
+   "locator": "Sec 1-3",
+   "finding": "Idempotent retry gives fault tolerance without coordination. The worker notes this, but it is contrary to no-resend as a design principle and belongs in the counterargument.",
+   "status": "read by reviewer"
+  }
+ ]
+}
