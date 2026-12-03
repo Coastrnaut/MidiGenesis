@@ -1,0 +1,49 @@
+# Tasks: Evidence C13-R1 (RP-086)
+
+**Input**: specs/rp-086-c13-r1-evidence/ (spec.md, plan.md, research.md, data-model.md, contracts/merge-record.md, quickstart.md)
+**Prerequisites**: Phase B only after the lead's "proceed" (another agent edits lit/C13.json).
+Paths are relative to `docs/lab/paper/` unless they start with `specs/` or `docs/pdf/`.
+Format: `- [ ] T### [P] [US#] description path`. No test tasks beyond the quickstart checks (research-only).
+Scratch: C:/Users/rpanc/AppData/Local/Temp/claude/86cb68cd55a1d0bc/11a82ecd-8dae-4e3c-9afd-47feb53dc079/scratchpad/sk-c13/
+
+## Phase 1: Setup
+- [ ] T001 Create the scratch subdir sk-c13/r1/ for extracted PDF text and registry responses (never inside the repo)
+
+## Phase 2: Foundational
+- [ ] T002 After "proceed", re-read lit/C13.json (state at or after commit f274dff4) and save a snapshot of C13-R1 (links: Lerch et al. 2025, Yang and Lerch 2020, Theis et al. 2016; contrary: Sequence Tutor, Jazz Transformer; argument_note) to sk-c13/r1/pre.json
+
+## Phase 3: User Story 1 - Evidence complete and verified (P1)
+Goal: each of the 3 scout works verified and merged into C13-R1 links, or dropped with a logged reason.
+Independent test: quickstart.md steps 1-3.
+- [ ] T003 [P] [US1] Identity via Crossref (plain User-Agent `MidiGenesis-research/0.1`) for doi:10.1007/s10994-023-06309-w (Yin et al., Machine Learning 112) and doi:10.1007/s10844-013-0249-4 (Urbano, Schedl and Serra, JIIS 41(3)); compare title, authors, year, venue with lit/candidates/scout-eval/C13-R1.json; one line each in lit/search-log-C13.jsonl with notes starting "RP-086"
+- [ ] T004 [P] [US1] Identity via OpenAlex (bearer header from C:/GIT/MidiGenesis/openalex_key, never printed; `select=` fields) for arXiv 2503.16669 / W4417150325 (Huang et al. 2025); record any published version; log the call in lit/search-log-C13.jsonl
+- [ ] T005 [P] [US1] Recompute sha256 and compare: docs/pdf/arxiv-2503.16669.pdf = 773472cc847c856766e9c5bc0e5dd0d251a37d667c4bf72840a0afeade360fb7; docs/pdf/doi-10.1007_s10994-023-06309-w.pdf = 65509fcdd9dea45e3b6dffdc7ab3d711004384c9d0e873cc6feea722eae3fdc1; docs/pdf/urbano2013-jiis.pdf = 02015c13742f5550912903c9b07ef98608c86875b3e7b245715810b000dd0cd2
+- [ ] T006 [US1] Extract text with pdftotext into sk-c13/r1/ and read each locator: Huang et al. Abstract, Sec. 2.1, Sec. 3 Table 1, Sec. 4 Table 2 (FAD tau 0.14, MAD tau 0.62); Yin et al. Sect. 1 (p. 1787) and Sect. 3 (p. 1792); Urbano et al. 2013 Sec. 3.3, Sec. 4 opening, Sec. 4.1 (manuscript pp. 8-9). Correct findings if needed (<= 2 sentences, quotes < 15 words)
+- [ ] T007 [US1] Duplicate check of every work_key, DOI and arXiv ID against all C13-R1 links and contrary items in lit/C13.json
+- [ ] T008 [US1] Merge the verified works into C13-R1.links: keep every candidate field, set "revision": 3, "merged_from": "scout-eval", "music_domain": true, add "verified" {identity, hash_match, locator_read, date}; keep scout directness as proposals (Huang direct, Yin direct, Urbano 2013 direct) and keep Huang's partly contrary MAD result in its "counterevidence" field; Yin and Urbano 2013 limitations state "reasoned position / survey, not a measured correlation"; no work in both lists
+- [ ] T009 [US1] For any candidate failing T003-T007, do not merge; record the reason for T012
+
+## Phase 4: User Story 2 - Argument note follows from counted evidence (P1)
+Goal: C13-R1.argument_note, at most 4 sentences, strongest contrary conceded.
+Independent test: quickstart.md step 4.
+- [ ] T010 [US2] Rewrite C13-R1.argument_note in lit/C13.json per research.md D5: counted Lerch et al., Yang and Lerch, Theis et al.; merged Huang et al. and Yin et al. named as awaiting re-review; concede Jazz Transformer and Sequence Tutor (directional agreement in narrow settings); conclude diagnostics, not universal quality measures
+- [ ] T011 [US2] Check the note names only C13-R1 links or contrary items, has <= 4 sentences and does not say metrics are unrelated to quality
+
+## Phase 5: Logging (P1, part of FR-005)
+- [ ] T012 [US1] Append one screening row per candidate (3) to lit/screening-C13.csv: stage=full_text, decision include|exclude, reason, claim_reason=C13-R1
+- [ ] T013 [US1] Confirm every T003-T004 registry call has a line in lit/search-log-C13.jsonl tagged RP-086
+
+## Phase 6: Polish
+- [ ] T014 Run quickstart.md steps 1-6 and fix any failure in the three lit files only; note that checklists/evidence.md stays open for the independent reviewer
+- [ ] T015 Validate lit/C13.json parses, C13-R1 still has its 3 counted links and 2 counted direct; status for the lead: "implemented, awaiting re-review"
+
+## Dependencies
+T001 → T002 → T003, T004, T005 (parallel) → T006 → T007 → T008/T009 → T010 → T011 → T012 → T013 → T014 → T015.
+US2 depends on US1's merge decisions. Sibling features RP-087..RP-089 edit other reasons of lit/C13.json: run their
+write steps sequentially, re-reading the file before each write.
+
+## Parallel example
+T003, T004 and T005 touch different sources (Crossref, OpenAlex, local hashes) and can run together.
+
+## Implementation strategy
+MVP = US1 (verified merges); then the note (US2); logging and polish close the feature.

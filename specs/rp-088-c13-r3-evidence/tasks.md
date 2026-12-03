@@ -1,0 +1,50 @@
+# Tasks: Evidence C13-R3 (RP-088)
+
+**Input**: specs/rp-088-c13-r3-evidence/ (spec.md, plan.md, research.md, data-model.md, contracts/merge-record.md, quickstart.md)
+**Prerequisites**: Phase B only after the lead's "proceed" (another agent edits lit/C13.json).
+Paths are relative to `docs/lab/paper/` unless they start with `specs/` or `docs/pdf/`.
+Format: `- [ ] T### [P] [US#] description path`. No test tasks beyond the quickstart checks (research-only).
+Scratch: C:/Users/rpanc/AppData/Local/Temp/claude/86cb68cd55a1d0bc/11a82ecd-8dae-4e3c-9afd-47feb53dc079/scratchpad/sk-c13/
+
+## Phase 1: Setup
+- [ ] T001 Create the scratch subdir sk-c13/r3/ for extracted PDF text and registry responses (never inside the repo)
+
+## Phase 2: Foundational
+- [ ] T002 After "proceed", re-read lit/C13.json (state at or after commit f274dff4) and save a snapshot of C13-R3 (links: Gao et al., Sequence Tutor, Pan et al.; contrary: Sequence Tutor, Skalse et al.; removed_links: Skalse; argument_note) to sk-c13/r3/pre.json
+
+## Phase 3: User Story 1 - Evidence complete and verified (P1)
+Goal: 5 scout works verified and placed by bearing (3 links, 2 contrary), or dropped with a logged reason.
+Independent test: quickstart.md steps 1-3.
+- [ ] T003 [P] [US1] Identity via OpenAlex (bearer header from C:/GIT/MidiGenesis/openalex_key, never printed) for arXiv 2511.17879 / W4416815079 (Wu et al., ICLR 2026), 2406.03460 / W4402111353 (PESQetarian, Interspeech 2024), 2401.01879 / W4390602519 (Beirami et al., ICML 2025), 2503.21878 / W4416526658 (Huang et al., ICML 2025); record confirmed venues or "per arXiv header"; log each call in lit/search-log-C13.jsonl with notes starting "RP-088"
+- [ ] T004 [P] [US1] Identity via Crossref for doi:10.24963/ijcai.2025/1134 (NotaGen) and doi:10.21437/Interspeech.2024-2051 (PESQetarian published version); log each call
+- [ ] T005 [P] [US1] Recompute sha256 and compare: docs/pdf/arxiv-2511.17879.pdf = e31316d3620007b2b3c3ee25a7cfc4114899f3e04d56c7e6057cde59e7b519d7; docs/pdf/arxiv-2406.03460.pdf = 528135b8625645c201beb7749254d0a8a6939ffa52b89226a7313f347a46b7b4; docs/pdf/arxiv-2401.01879.pdf = 98df91a09ada8f451ddf55bbd911a56074c443da6c409309991e7a24e4ddb40d; docs/pdf/arxiv-2503.21878.pdf = 22e38d7247f00628347c54cb9aea87a774954b18010ebf988a8d8fb99d02022a; docs/pdf/arxiv-2502.18008.pdf = b10f17fd4e0a5914f50a491b5c7a473d8cf6c755691521e8573197f4e6bf1431
+- [ ] T006 [US1] Extract text with pdftotext into sk-c13/r3/ and read each locator: Wu et al. Abstract, Sec. 1 Fig. 1, Sec. 3.2, Tables 1-2 (p. 15); PESQetarian Abstract, Sec. 1, Table 1 and Fig. 2; Beirami et al. Sec. 1 Eq. 4 Fig. 1, Sec. 3 Eq. 18; Huang et al. Abstract, Sec. 1 Fig. 1; NotaGen Sec. 4.2 Table 2 Fig. 3. Correct findings if needed (<= 2 sentences, quotes < 15 words)
+- [ ] T007 [US1] Duplicate check of every work_key, DOI and arXiv ID against C13-R3 links, contrary and removed_links in lit/C13.json
+- [ ] T008 [US1] Merge into C13-R3.links the verified Wu et al. ("directness": "direct", "music_domain": true; counterevidence notes the KL constraint was insufficient there, unlike Sequence Tutor), PESQetarian (indirect, "music_domain": false) and Beirami et al. (indirect, "music_domain": false; entailment states it supports the finite-pool qualifier only): keep every candidate field, set "revision": 3, "merged_from": "scout-eval", add "verified" {identity, hash_match, locator_read, date}
+- [ ] T009 [US1] Merge into C13-R3.contrary the verified Huang et al. ("merged_from": "scout-eval", "music_domain": false, bearing: large pools ranked by an imperfect score can still be exploited) and NotaGen ("merged_from": "scout-contra", "music_domain": true, bearing from the scout entry: proxy tracked preference at moderate pressure), each keeping full identity fields; no work in both lists
+- [ ] T010 [US1] For any candidate failing T003-T007, do not merge; record the reason for T013
+
+## Phase 4: User Story 2 - Argument note follows from counted evidence (P1)
+Goal: C13-R3.argument_note, at most 4 sentences, strong-pressure qualifier kept, NotaGen conceded.
+Independent test: quickstart.md step 4.
+- [ ] T011 [US2] Rewrite C13-R3.argument_note in lit/C13.json per research.md D4: counted Gao, Pan, Sequence Tutor plus merged Wu et al. and PESQetarian (awaiting re-review); Skalse and Beirami bound finite-pool risk while Huang et al. show it returns for large pools; concede NotaGen; conclude metrics are guards whose exploitation risk grows with pressure and pool size
+- [ ] T012 [US2] Check the note names only C13-R3 items, has <= 4 sentences and keeps "strong optimisation pressure"
+
+## Phase 5: Logging (P1, part of FR-005)
+- [ ] T013 [US1] Append 5 screening rows to lit/screening-C13.csv: stage=full_text, decision include|exclude, reason (list placed: links or contrary), claim_reason=C13-R3
+- [ ] T014 [US1] Confirm every T003-T004 registry call has a line in lit/search-log-C13.jsonl tagged RP-088
+
+## Phase 6: Polish
+- [ ] T015 Run quickstart.md steps 1-6 and fix any failure in the three lit files only; note that checklists/evidence.md stays open for the independent reviewer
+- [ ] T016 Validate lit/C13.json parses, C13-R3 still has its 3 counted links and 1 counted direct; status for the lead: "implemented, awaiting re-review"
+
+## Dependencies
+T001 → T002 → T003, T004, T005 (parallel) → T006 → T007 → T008/T009/T010 → T011 → T012 → T013 → T014 → T015 → T016.
+US2 depends on US1's placement decisions. Sibling features RP-086, RP-087, RP-089 edit other reasons of lit/C13.json:
+run write steps sequentially, re-reading the file before each write.
+
+## Parallel example
+T003, T004 and T005 touch different sources and can run together.
+
+## Implementation strategy
+MVP = US1 (verified placements); then the note (US2); logging and polish close the feature.
