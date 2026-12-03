@@ -43,8 +43,9 @@ comes from. Metrics are guards, not goals; only listening decides quality.
   - Prefer phrase and motif engines: `antecedent_consequent`, `motif_sequence_up`, `motif_interpolation`,
     `motif_interval_contraction`, `phrase_compound_period`.
   - Always set REGISTER. Without it `contour_arch` spanned MIDI 36-96.
-  - Expect 44-77% strong-beat chord tones. See [params/REPORT.md](params/REPORT.md) for parameter settings
-    (pending).
+  - The motif and phrase engines ignore chords: expect 43-60% strong-beat chord tones whatever the parameters.
+  - For a chord-fitting engine melody use `ENGINE search_cadence_target; PARAM phrase_bars = 4; DENSITY 0.55`
+    (strong-beat chord tones 0.95, stepwise 0.67; avoid `phrase_bars = 3` in 3/4) ([params/REPORT.md](params/REPORT.md)).
 - Don't trust "more is better" on melody metrics. Repetitive stepwise noodling maximizes motif recurrence and
   stepwise ratio (L-system and cellular-automaton engines). Check interval entropy (at least 0.5) and range
   together.

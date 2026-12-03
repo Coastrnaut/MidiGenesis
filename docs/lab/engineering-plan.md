@@ -20,6 +20,7 @@ Earlier proposals R5-A..R5-G (sent 2026-12-02) are folded in as noted. MCP items
 | EP-7 | **MCP: author and keep work** (R5-D, MCP P1-P3). `mgl.compile_candidate` from MGL text; `evolve_refine` keeps its best result as a candidate; documented transaction ops; candidate export after explicit user approval (or returned as an MGL/MIDI blob, no file write). | Nothing an agent does over MCP can leave the session ([mcp-trial](mcp-trial.md)). | An agent goes from MGL text to an approved .mid in at most 4 calls; no path arguments; locks are respected. |
 | EP-20 | **Melody metrics over the whole melody.** Score all melody tracks merged (or per section) instead of the first LEAD track; when no LEAD exists say so; allow `IN <SECTION> { THEME ... }` so one track can carry verse and chorus themes. | Metrics read only the first LEAD track; a split verse/chorus melody is scored on the verse; editing a chorus theme changed nothing ([songs2/NOTES.md](songs2/NOTES.md)). | A song whose chorus theme changes shows changed melody metrics; lab `songs2/melody.py` numbers reproduced. |
 | EP-21 | **Explain gate failures.** `hardGatePassed=false` must list each reason; the range check should honour REGISTER/PROGRAM or say which default instrument range it used. | Silent gate failure for a D1 bass (default bass range lowest E1) ([songs2/NOTES.md](songs2/NOTES.md)); MCP gate lists one range error per run ([mcp-trial](mcp-trial.md)). | Every failed gate prints its reasons; a REGISTER inside the chosen instrument's range passes. |
+| EP-22 | **Chord-aware melody engines** (params P1-P5). Optional strong-beat snap to the nearest chord tone for the motif/phrase engines (as `contour_*` does); fix `search_cadence_target` in 3/4 with `phrase_bars = 3`; a DENSITY mode that lengthens kept notes instead of leaving gaps; reject fractional integer params; warn when DENSITY empties strong beats. | Five of seven top lead engines ignore chords: strong-beat chord tones stay 0.43-0.60 across 2,592 parameter runs; only `search_cadence_target` with `phrase_bars 4` and `DENSITY 0.55` reaches 0.95 ([params/REPORT.md](params/REPORT.md)). | With the snap option, the five engines reach at least 0.85 strong-beat chord tones on the lab songs and keep motif recurrence at least 0.7; the 3/4 case compiles. |
 
 ## P1: needed for an album
 
@@ -46,7 +47,7 @@ Earlier proposals R5-A..R5-G (sent 2026-12-02) are folded in as noted. MCP items
 ## Suggested sequencing
 
 1. EP-1, EP-3, EP-6, EP-20, EP-21: quick and unblocking.
-2. EP-2, EP-5.
+2. EP-2, EP-5, EP-22.
 3. EP-7, EP-4.
 4. Pilot P1 (needs an owner cap).
 5. EP-8..EP-12 for the album.
