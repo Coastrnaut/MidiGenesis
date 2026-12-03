@@ -43,3 +43,11 @@ T009 can run in parallel with T003-T006 (different queries, log appends only).
 
 ## Implementation strategy
 MVP = verified merges plus the no-direct trail (US1); then the note (US2).
+
+## Phase 7: Convergence
+
+- [X] T017 Correct MapCoder (doi:10.18653/v1/2024.acl-long.269) in lit/C04.json: 16.7 calls and 21.25k tokens average ChatGPT and GPT-4 over five benchmarks (Table 8); 16.7% is the average drop over ablation combinations that exclude planning (ChatGPT, HumanEval), planning alone about 12.5-15%, per FR-003 and review-round3 links (partial)
+- [X] T018 Add to HMAS under C04-R2 that HMAS-1 stayed below the single central planner CMAS in all four tasks and that "significantly" is the authors' word (no test), per FR-003 and review-round3 links (partial)
+- [X] T019 Rewrite C04-R2.argument_note (<= 4 sentences) with the MapCoder and HMAS corrections, per FR-006 and review-round3 argument_notes C04-R2 (partial)
+- [X] T020 Adopt the reviewer's C04-R2 revised_text ("at extra inference cost"; central planner did better still) and log it in wording_log, per FR-010 and review-round3 claim_wording (partial)
+- [X] T021 Add to Self-Planning's limitations that the ground-truth plans are derived from reference code, per review-round3 links (partial)

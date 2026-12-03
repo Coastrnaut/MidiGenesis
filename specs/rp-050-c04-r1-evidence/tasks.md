@@ -45,3 +45,11 @@ write steps sequentially, re-reading the file before each write.
 
 ## Implementation strategy
 MVP = US1 (verified merges); then the note (US2); logging and polish close the feature.
+
+## Phase 7: Convergence
+
+- [X] T017 Rewrite C04-R1.argument_note in lit/C04.json (<= 4 sentences): add Kim et al.'s mean -0.3% (95% CI -58.7% to +77.2%) over 260 configurations matched in reasoning budget (it varies coordination topology, not role specialization); demote AgentVerse to context; replace "people do better" with the reviewer's AI Chains / AI Song Contest (hand stitching) / Cococo-bundle wording; keep the final sentence, per FR-006 and review-round3 argument_notes C04-R1 (partial)
+- [X] T018 Fix the Kim et al. contrary entry (arxiv:2512.08296): bearing about multi-agent coordination, not role partitioning; overall mean -0.3% with CI; "matched" = reasoning tokens, total-token overhead 1.6-6.2x; record the round-3 review, per FR-004 and review-round3 contrary_reviews (partial)
+- [X] T019 Correct the AgentVerse finding (GPT-3.5 Solo below CoT on FED 81.1 vs 81.6; GPT-4 Group tied CoT on MGSM 95.2) and set its round-3 verdict to partial (not countable), per FR-003 and review-round3 links (partial)
+- [X] T020 Fix the Cococo entailment (tool bundle, partitioning only qualitative), add the AI Song Contest coordination cost (no global context, parts stitched by hand), and add "compared with published ChatGPT numbers" to Single-or-Multi, per review-round3 links/contrary (partial)
+- [X] T021 Adopt the reviewer's C04-R1 revised_text and revised_claim sentence (two budget-matched studies) in lit/C04.json and log both in wording_log, per review-round3 claim_wording (missing)
