@@ -1,4 +1,4 @@
-# Cumulative owner review (Rounds 1–4)
+# Cumulative owner review (Rounds 1–5)
 
 Generated from `.autonomy/ledger.json` by `python scripts/ledger.py owner-review --write` (MG-146).
 Do not edit by hand; CTest `governance.owner_review` fails when this file is stale.
@@ -38,6 +38,7 @@ Do not edit by hand; CTest `governance.owner_review` fails when this file is sta
 | MG-579 | clean Windows VM and distribution rights | pending | not started |
 | MG-608 | owner Narrator checks | pending | not started |
 | MG-609 | owner visual review of native screenshots | pending | not started |
+| MG-642 | approved real Claude and local Qwen song and album production run within a new owner spend cap | pending | not started |
 
 ## Autonomous decisions recorded in the ledger
 
@@ -201,4 +202,4 @@ Divergence notes and notes that record autonomous or lead-session decisions. The
 - MG-609 (Native screenshot re-capture): divergence: Owner visual review of the native screenshots is the pending real sub-gate (human-only). Lead spot check found a Create page layout defect (stray dock tab strip over the page), recorded in the native evidence README for the owner review.
 - MG-611 (Role tool sets and tool-use prompting): divergence: Re-recorded after the MG-608 journeys found that response isolation rejected tool-use turns (fixed in src/ai/response_isolation.cpp with a regression case). Real-model use, observed in MG-607's real AI song runs on 2026-12-03: Claude made 35 tool calls over 6 tool loops; Qwen made none (it answered in one turn). No quality benefit is claimed from one run each (see MG-375 for the measured comparison). The MG-593 planner keeps one request without tools. An interrupted tool loop is resumable by the person (Resume interrupted run); single non-loop requests are re-sent on resume.
 
-Totals: 2 blocked feature(s), 24 real-validation sub-gate(s) awaiting the owner, 157 recorded decision(s).
+Totals: 2 blocked feature(s), 25 real-validation sub-gate(s) awaiting the owner, 157 recorded decision(s).
