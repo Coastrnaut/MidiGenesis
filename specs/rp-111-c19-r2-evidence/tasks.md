@@ -14,13 +14,13 @@ Format: `- [ ] T### [P] [US#] description path`.
 
 ## Phase 1: Setup
 
-- [ ] T001 Write a pre-merge snapshot of all four reasons and claim-level fields (C19-R2 counted 3, all direct; contrary Velardo et al.) to sk-c19/before-rp111.json from lit/C19.json
-- [ ] T002 [P] List the 3 candidates (1 from lit/candidates/scout-eval/C19-R2-offscope.json, 2 from lit/candidates/scout-contra/C19.json) with work_key, cache_file, cache_sha256, locator, verdict_proposed and directness in sk-c19/r2-candidates.txt
+- [X] T001 Write a pre-merge snapshot of all four reasons and claim-level fields (C19-R2 counted 3, all direct; contrary Velardo et al.) to sk-c19/before-rp111.json from lit/C19.json
+- [X] T002 [P] List the 3 candidates (1 from lit/candidates/scout-eval/C19-R2-offscope.json, 2 from lit/candidates/scout-contra/C19.json) with work_key, cache_file, cache_sha256, locator, verdict_proposed and directness in sk-c19/r2-candidates.txt
 
 ## Phase 2: Foundational (blocking)
 
-- [ ] T003 Re-read lit/C19.json just before editing; confirm the lead has said "proceed" and that only C19-R2 will be touched, in lit/C19.json
-- [ ] T004 Check for duplicates: compare each candidate's DOI, arXiv ID and title with every C19-R2 link and contrary entry; log the result in sk-c19/r2-candidates.txt
+- [X] T003 Re-read lit/C19.json just before editing; confirm the lead has said "proceed" and that only C19-R2 will be touched, in lit/C19.json
+- [X] T004 Check for duplicates: compare each candidate's DOI, arXiv ID and title with every C19-R2 link and contrary entry; log the result in sk-c19/r2-candidates.txt
 
 ## Phase 3: User Story 2 - The validity limits of similarity are conceded (P1)
 
@@ -28,11 +28,11 @@ Goal: contrary evidence on similarity validity (Flexer; Daikoku et al.) is verif
 
 Independent test: quickstart.md steps 1, 2, 4; contract items 1-3.
 
-- [ ] T005 [P] [US2] Verify identity of Flexer 2014 (DataCite/OpenAlex for 10.5281/zenodo.1416969; Zenodo record 1416970 recorded) and Daikoku et al. 2020 (DataCite/OpenAlex for 10.31234/osf.io/76fmq; look for a published twin and record it); log each lookup with notes starting "RP-111" in lit/search-log-C19.jsonl
-- [ ] T006 [P] [US2] Recompute sha256 of docs/pdf/zenodo-1416970-flexer14.pdf (5ecdcd59...) and docs/pdf/osf-76fmq-v5.pdf (1e1b6dc0...) and record the comparison in specs/rp-111-c19-r2-evidence/verification.md
-- [ ] T007 [US2] Read Flexer Abstract, Sec. 4.1 and Table 2, Sec. 4.2, and Daikoku et al. Sec. 4.1, Figure 2 and Sec. 4.2; confirm the grader-agreement upper bound and the r < .2 human-machine correlations; decide directness "direct" (audio, measured on music) and record the relabel from the scout's "indirect", in specs/rp-111-c19-r2-evidence/verification.md
-- [ ] T008 [US2] Merge each passing contrary candidate into reasons[C19-R2].contrary keeping all scout fields (bearing, rebuttal_hint) and adding "revision": 3, "merged_from": "scout-contra", "music_domain": true and a verification block {identity_source, identity_ok, sha256_ok, locator_read, notes}, in lit/C19.json
-- [ ] T009 [US2] Add one screening row per contrary candidate (7 columns; stage full_text; reason starting "RP-111:"; claim_reason C19-R2) to lit/screening-C19.csv
+- [X] T005 [P] [US2] Verify identity of Flexer 2014 (DataCite/OpenAlex for 10.5281/zenodo.1416969; Zenodo record 1416970 recorded) and Daikoku et al. 2020 (DataCite/OpenAlex for 10.31234/osf.io/76fmq; look for a published twin and record it); log each lookup with notes starting "RP-111" in lit/search-log-C19.jsonl
+- [X] T006 [P] [US2] Recompute sha256 of docs/pdf/zenodo-1416970-flexer14.pdf (5ecdcd59...) and docs/pdf/osf-76fmq-v5.pdf (1e1b6dc0...) and record the comparison in specs/rp-111-c19-r2-evidence/verification.md
+- [X] T007 [US2] Read Flexer Abstract, Sec. 4.1 and Table 2, Sec. 4.2, and Daikoku et al. Sec. 4.1, Figure 2 and Sec. 4.2; confirm the grader-agreement upper bound and the r < .2 human-machine correlations; decide directness "direct" (audio, measured on music) and record the relabel from the scout's "indirect", in specs/rp-111-c19-r2-evidence/verification.md
+- [X] T008 [US2] Merge each passing contrary candidate into reasons[C19-R2].contrary keeping all scout fields (bearing, rebuttal_hint) and adding "revision": 3, "merged_from": "scout-contra", "music_domain": true and a verification block {identity_source, identity_ok, sha256_ok, locator_read, notes}, in lit/C19.json
+- [X] T009 [US2] Add one screening row per contrary candidate (7 columns; stage full_text; reason starting "RP-111:"; claim_reason C19-R2) to lit/screening-C19.csv
 
 ## Phase 4: User Story 1 - Similarity flags are tied to a music-measured study (P2)
 
@@ -40,22 +40,22 @@ Goal: Deng et al. is verified and merged as a supporting link.
 
 Independent test: quickstart.md steps 1, 2, 4 and 7.
 
-- [ ] T010 [P] [US1] Verify identity of Deng et al. (arXiv 2312.06646; OpenAlex W4389707967; version v5 recorded); log the lookup with notes starting "RP-111" in lit/search-log-C19.jsonl
-- [ ] T011 [P] [US1] Recompute sha256 of docs/pdf/arxiv-2312.06646.pdf (d5911ab8...) and record it in specs/rp-111-c19-r2-evidence/verification.md
-- [ ] T012 [US1] Read Deng et al. Abstract and Sec. 4.3 (pp. 12-14); confirm the listening-study and attribution findings (perceived similarity captured the most influential samples; some low-similarity samples had high attribution) and the modality; record in specs/rp-111-c19-r2-evidence/verification.md
-- [ ] T013 [US1] Merge Deng et al. (if passing) into reasons[C19-R2].links with all scout fields plus "revision": 3, "merged_from": "scout-eval", "music_domain": true, a verification block, directness "direct" and its miss stated in counterevidence; note the lead's assignment to C19-R2 next to the scout claim_reason, in lit/C19.json
-- [ ] T014 [US1] Add the screening row for Deng et al. (reason starting "RP-111:") to lit/screening-C19.csv
+- [X] T010 [P] [US1] Verify identity of Deng et al. (arXiv 2312.06646; OpenAlex W4389707967; version v5 recorded); log the lookup with notes starting "RP-111" in lit/search-log-C19.jsonl
+- [X] T011 [P] [US1] Recompute sha256 of docs/pdf/arxiv-2312.06646.pdf (d5911ab8...) and record it in specs/rp-111-c19-r2-evidence/verification.md
+- [X] T012 [US1] Read Deng et al. Abstract and Sec. 4.3 (pp. 12-14); confirm the listening-study and attribution findings (perceived similarity captured the most influential samples; some low-similarity samples had high attribution) and the modality; record in specs/rp-111-c19-r2-evidence/verification.md
+- [X] T013 [US1] Merge Deng et al. (if passing) into reasons[C19-R2].links with all scout fields plus "revision": 3, "merged_from": "scout-eval", "music_domain": true, a verification block, directness "direct" and its miss stated in counterevidence; note the lead's assignment to C19-R2 next to the scout claim_reason, in lit/C19.json
+- [X] T014 [US1] Add the screening row for Deng et al. (reason starting "RP-111:") to lit/screening-C19.csv
 
 ## Phase 5: User Story 2 (continued) - Argument note
 
-- [ ] T015 [US2] Rewrite reasons[C19-R2].argument_note in 4 sentences or fewer (research R4): detection evidence (Yin et al., Malandrino et al., Deng et al. if merged); Velardo et al. as basis; concession naming Velardo's missing ground truth, Flexer and Daikoku et al. as two findings, Deng et al.'s miss, and the audio-to-symbolic gap; "possible overlap, not proof of copying or originality"; create argument_note_revision = 4, in lit/C19.json
-- [ ] T016 [US2] Count the note's sentences and check that every work it names is counted (claim-evidence-matrix.csv) or merged by this feature; fix if not, in lit/C19.json
+- [X] T015 [US2] Rewrite reasons[C19-R2].argument_note in 4 sentences or fewer (research R4): detection evidence (Yin et al., Malandrino et al., Deng et al. if merged); Velardo et al. as basis; concession naming Velardo's missing ground truth, Flexer and Daikoku et al. as two findings, Deng et al.'s miss, and the audio-to-symbolic gap; "possible overlap, not proof of copying or originality"; create argument_note_revision = 4, in lit/C19.json
+- [X] T016 [US2] Count the note's sentences and check that every work it names is counted (claim-evidence-matrix.csv) or merged by this feature; fix if not, in lit/C19.json
 
 ## Phase 6: Polish
 
-- [ ] T017 Check that every lookup from T005-T014 appears in lit/search-log-C19.jsonl and every candidate in lit/screening-C19.csv
-- [ ] T018 Validate the JSON (parse), the CSV (7 columns on every row) and the unchanged other reasons and claim-level fields (diff against sk-c19/before-rp111.json) for lit/C19.json and lit/screening-C19.csv
-- [ ] T019 Run quickstart.md steps 1-7 and append the counts ("counted 3 + merged pending M" links, merged contrary, dropped) under a "Results" heading in specs/rp-111-c19-r2-evidence/quickstart.md
+- [X] T017 Check that every lookup from T005-T014 appears in lit/search-log-C19.jsonl and every candidate in lit/screening-C19.csv
+- [X] T018 Validate the JSON (parse), the CSV (7 columns on every row) and the unchanged other reasons and claim-level fields (diff against sk-c19/before-rp111.json) for lit/C19.json and lit/screening-C19.csv
+- [X] T019 Run quickstart.md steps 1-7 and append the counts ("counted 3 + merged pending M" links, merged contrary, dropped) under a "Results" heading in specs/rp-111-c19-r2-evidence/quickstart.md
 
 ## Dependencies
 
@@ -70,3 +70,7 @@ Independent test: quickstart.md steps 1, 2, 4 and 7.
 
 MVP: the contrary merges and the concession (US2, P1). Then the supporting merge (US1, P2) and the note. Stop at
 "implemented, awaiting re-review"; the lead re-reviews, counts and runs tools/integrate.py.
+
+## Phase 7: Convergence
+
+- [X] T020 Record the OpenAlex identity (W2293132876 for Flexer; W3160765307 for Daikoku et al.) in the `openalex` field and verification.identity_source of both contrary entries, and log the lookups tagged RP-111, in lit/C19.json and lit/search-log-C19.jsonl per FR-001 (partial)
