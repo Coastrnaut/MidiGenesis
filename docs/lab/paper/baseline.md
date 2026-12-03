@@ -183,6 +183,10 @@ entry points (ComposerX, MuseCoco, ChatMusician, ByteComposer, an evaluation sur
 source register (`docs/research/source-register.md`) references about 589 distinct S-IDs; reuse only after
 independent verification. `access-probes.jsonl` (8 lines) and `lit/` are untracked RP-002 work in progress.
 
+> Update 2026-12-03 (later): superseded. The regenerated register counts 366 of 460 proposed links (292 distinct
+> works); 80 of 80 reasons have at least 2 counted links, 76 have at least 3, and 8 have no counted direct link
+> (`validation-report.md`, `claim-evidence-matrix.csv`).
+
 ## 5. Feasibility of RQ01..RQ20 tests
 
 Offline = existing binaries, 0 network, 0 USD (`midigenesis`, `midigenesis_ws`, `midigenesis_mcp` over stdio,
@@ -225,6 +229,14 @@ no album layer in the product).
 > engineering ledger records 28 of 32 Round 5 features (MG-612..643) as pass, MG-629/630 among them, at the batch gate
 > of 2026-12-03; MG-638, MG-639 and MG-643 are pending and MG-642 is in progress. Passing a gate is not an evaluation:
 > the album layer is still not evaluated here.
+>
+> Update 2026-12-03 (latest): on `origin/main` 85739b61 the engineering ledger records 29 of 32 Round 5 features as
+> pass (MG-642 recorded pass); MG-638, MG-639 and MG-643 are pending.
+>
+> Update 2026-12-03 (node alignment): RQ19 is held to node C19. The library screen flags near-literal overlap of a
+> track's top line with approved references at an unmeasured error rate; no shipped GUI, CLI or MCP path runs it, and
+> it is not overlap-risk assessment or proof of originality. <!-- node: C19 --> RQ18 is held to C18: an album plan
+> could state and check album-level constraints; perceived coherence and diversity are not claimed. <!-- node: C18 -->
 
 ## 6. Open items for later RP tasks
 
