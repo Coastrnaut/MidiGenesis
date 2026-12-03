@@ -44,7 +44,7 @@ Resolved autonomously with documented defaults (no owner questions asked).
 - Q: Which experiments are listed? → A: X5 (with its negative 2/24 result, the overlap-drop cause and the unrun MIDI
   re-import) and X1 (determinism, one machine); others only if `experiments.md` attributes a result to export or
   roundtrip.
-- Q: What is the file format? → A: Markdown, heading `## C08`, six bold-labelled fields in the `argument-map.md` order
+- Q: What is the file format? → A: Markdown, heading `### C08 (RP-125) - <title>` (updated 2026-12-03, RP-002 T049: was `## C08`; all 20 nodes now use this heading form), six bold-labelled fields in the `argument-map.md` order
   (final wording, warrant, qualifiers, counterargument, experiments, edges), ready for the lead to paste.
 - Q: Which counterargument is used if RP-068/RP-069 drop "Encoding Matters"? → A: The `counterarguments.md` C08 entry
   alone (tool-pair dependence, with mir_eval as its analogy), answered the same way.
@@ -62,8 +62,7 @@ Resolved autonomously with documented defaults (no owner questions asked).
 - Q (checklist review): How is "every statement traces to a source" checked? → A: Each sentence of the warrant,
   qualifiers, counterargument and experiments fields names a work that is a link or contrary entry of `lit/C08.json`, a
   reason ID (R1-R4), the red team (`redteam-C08.json`) or `counterarguments.md`, or an X ID from `experiments.md`; the
-  lead checks this by reading the node against those files. Words are counted with `wc -w` on the whole file,
-  heading included (at most 275).
+  lead checks this by reading the node against those files. Words are counted by the RP-002 rule (six field lines, bold labels included; heading, bullet markers and Check excluded), at most 275 (updated 2026-12-03, RP-002 T049: was `wc -w` on the whole file, heading included).
 
 ## User Scenarios & Testing *(mandatory)*
 

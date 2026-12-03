@@ -102,3 +102,11 @@ MVP = US1 (wording + warrant + qualifiers); then US2 and US3; write the file onc
 
 - [X] T031 Add claim-level review_response items RV6-01..RV6-08 in docs/lab/paper/lit/C05.json answering review-round6-C05 fixes_needed 1-7 and the partial caveat (OpenAlex identity pending, counts not re-simulated) with answer_type a/b/c/d per FR-003 (missing)
 - [X] T032 Update the Check line of argument-nodes/C05.md to name review-round6-C05 and confirm the node body quotes none of the corrected figures; recount body words (<= 275, same rule as rounds 3-5) per FR-006/FR-010 (partial) — body 269 words (lines 2-8, heading and Check excluded, as rounds 3-5)
+
+## Phase 12: Warrant joining clause (RP-002 FR-002, checklist review 2026-12-03)
+
+- [X] T033 Add the FR-002 joining clause to the Warrant of docs/lab/paper/argument-nodes/C05.md (RP-002 T046): "Jointly, R1 grounds facts, R2-R3 check edits, R4 classifies failures." (revised_claim sentence 1; C05-R1..R4 revised_text). FR-002 "claim, because ..." form kept. Trims: Counterargument "Llama-3.1-8B calling tools itself: GSM8K 83.47% to 60.23%" (same numbers); Experiments "by exit codes 5, 7" and "Claude 31, 36 tool calls" (same numbers). Six fields 270 -> 275 (RP-002 rule: six field lines, bold labels included; heading, bullet markers, Check excluded); Edges unchanged
+
+## Phase 13: Convergence
+
+- [ ] T034 Refresh the stale "(delivered: 274)" length note in spec.md Clarifications (checklist review 2026-12-03) to the RP-002 rule count after T033 (275: six field lines, bold labels included, bullet markers excluded) with a dated note per FR-006 (partial)

@@ -92,3 +92,12 @@ Note (T025, 2026-12-03): node is 275 words by wc -w (limit 275), six fields, no 
 - [X] T035 Validate: C07.json parses and keeps indent=1 format; every reason link has non-empty source_url and access full_text; simulate counts (R1 4/1, R2 5/1, R3 3/0, R4 4/2); `python -I scripts/quality_gate.py scan` clean; record node word count as a note, per FR-003/FR-004 and the brief (missing)
 
 Note (T035, 2026-12-03): node is 275 words by wc -w on the whole file (limit 275; same rule as rounds 3-5), six fields. Counts simulated with tools/integrate.py load_reviews()/countable() and the revision-3 provenance gate: R1 4/1, R2 5/1, R3 3/0, R4 4/2 (unchanged). Eight revision-2 links have no source_url (allowed by the revision < 3 rule; unchanged). quality_gate scan: 0 wording hits. Map edits left to the lead: argument-map.md 'P3 needs P4 ... (C05 -> C07)' and C06.md reciprocity of 'supports C06'.
+
+## Phase 12: Warrant joining clause (RP-002 FR-002, checklist review 2026-12-03)
+
+- [X] T036 Add the FR-002 joining clause to the Warrant of docs/lab/paper/argument-nodes/C07.md (RP-002 T046): "Jointly, R1-R3 make refusals change nothing; R4 confines edits." (revised_claim sentence 1; C07-R1..R4 revised_text). Trims: R1 "refuses proposals predating an intervening commit, missing write skew" (same content); Experiments "stale, locked-track, invalid edits ...; stale cases whole older scores; no AI actor, concurrency, crash, false-refusal test" (all four SC-003 scope limits kept). Six fields 271 -> 275 (RP-002 rule: six field lines, bold labels included; heading, bullet markers, Check excluded); Edges unchanged
+- [X] T037 Update the node heading in spec.md, contracts/node.md and data-model.md from `## C07` to `### C07 (RP-124) - <title>` and the SC-001 counting note from whole-file `wc -w` to the RP-002 rule, with dated notes (RP-002 T049)
+
+## Phase 13: Convergence
+
+- [ ] T038 Update quickstart.md step 1: it counts the whole file with `split()` (spec SC-001 now uses the RP-002 rule) and checks labels `**Final wording` and `**Counterargument`, which the node no longer uses (`**Claim (final)`, `**Strongest counterargument`), so it prints False for two fields; replace with the RP-002 six-field count and the six current labels per SC-001 (contradicts)

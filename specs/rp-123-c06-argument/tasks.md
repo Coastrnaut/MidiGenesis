@@ -95,3 +95,12 @@ MVP = US1 (claim, warrant, qualifiers, counterargument, experiments); then edges
 - [X] T036 Replace `docs/lab/paper/argument-nodes/C06.md` with the review's proposed_node (one of four domains; ImpossibleBench 'near zero' without pending tag; reviser keeps other notes and guarded metrics; studios one pass, multi-round test-only) and confirm <= 275 words by the six-bullet whitespace count, per review W9 and node_review, FR-006 (contradicts)
 - [X] T037 Add CL-01.. ids and `answer_type` to every claim-level `redteam_response` item and add round-5 items, per review W11, fixes_needed 5 (missing)
 - [X] T038 Run `python -I scripts/quality_gate.py scan`, check `lit/C06.json` parses, every link keeps source_url/access full_text where it had them, and simulate integrate.py counts (R1 3/3, R2 6/5, R3 7/6, R4 5/4), per review fixes_needed 7 and SC checks (missing)
+
+## Phase 12: Warrant joining clause (RP-002 FR-002, checklist review 2026-12-03)
+
+- [X] T039 Add the FR-002 joining clause to the Warrant of docs/lab/paper/argument-nodes/C06.md (RP-002 T046): "Jointly: R1 repairs; R2, R4 guard checked constraints; R3 bounds rounds." (revised_claim; C06-R1..R4 revised_text) and bring the node from 278 (over) to 275 (RP-002 rule: six field lines, bold labels included; heading, bullet markers, Check excluded). FR-002 "claim, because ..." form kept. Trims, no qualifier, concession or reviewed number removed: "that" dropped in R1; "Ding 2026" -> "Ding" in the Warrant (year stays in Qualifiers); R2 "re-checks preserve accepted constraints, by design"; R3 "in many code, reasoning settings"; R4 "only those they specify"; Qualifiers "Evidence: code, reasoning, text"; Counterargument "gains depend on checker and reviser"; Response "located feedback beat generic" and "(Ding: +10.8, +14.8)" (unit "points" dropped; values unchanged). Edges unchanged
+- [X] T040 Replace the whole-file word count in quickstart.md step 3 with the RP-002 rule (six field lines; one-line python -I check matching node_words.py)
+
+## Phase 13: Convergence
+
+- [ ] T041 Align SC-003's counting rule ("heading and bold labels excluded, as the review files count") with the RP-002 rule now used by quickstart.md step 3 and the lead (bold labels included; heading, bullet markers and Check excluded), with a dated note; the node is 275 by the RP-002 rule per SC-003 (contradicts)

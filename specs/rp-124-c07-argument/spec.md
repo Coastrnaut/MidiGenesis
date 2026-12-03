@@ -48,7 +48,7 @@ Resolved autonomously with documented defaults (no owner questions asked).
 - Q: Which edges are named? → A: C05 (depends on C07: tool proposals are safe because edits are transactional), C06
   (bounded revision relies on preserved accepted state), C09 (shares Gray, Haerder-Reuter and Pillai, so not independent
   corroboration; versioning complements refusal), C20 (pillar P4 reproducible state); each confirmed or corrected.
-- Q: What is the file format? → A: Markdown, heading `## C07`, six bold-labelled fields in the `argument-map.md`
+- Q: What is the file format? → A: Markdown, heading `### C07 (RP-124) - <title>` (updated 2026-12-03, RP-002 T049: was `## C07`; all 20 nodes now use this heading form), six bold-labelled fields in the `argument-map.md`
   order (final wording, warrant, qualifiers, counterargument, experiments, edges), "(unreviewed)" after each revision-3
   merged work, ready for the lead to paste.
 
@@ -79,7 +79,7 @@ the spec with what later review rounds did; they do not change what this feature
   work key; once review rounds 3-5 reviewed every merged work, the marks were removed. A merged work rejected at
   re-review is removed from the node and the word count rechecked.
 - Q (checklist review 2026-12-03): How are the success criteria checked? → A: SC-001: six bold-labelled fields in the
-  order of `argument-map.md`; words counted with `wc -w` on the whole file, heading included (at most 275). SC-002:
+  order of `argument-map.md`; words counted by the RP-002 rule (six field lines, bold labels included; heading, bullet markers and Check excluded), at most 275 (updated 2026-12-03, RP-002 T049: was `wc -w` on the whole file, heading included). SC-002:
   each sentence names a source of the kinds above; the lead checks it by reading the node against those files.
   SC-003: the X4 field names at least 3 of: no AI actor, no concurrency, no crash, no false-refusal test. SC-004: each
   edge names a claim ID and a relation phrase.
