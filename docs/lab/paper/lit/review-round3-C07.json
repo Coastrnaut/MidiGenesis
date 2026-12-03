@@ -1,0 +1,133 @@
+{
+ "reviewer": "independent-review-round3-C07",
+ "date": "2026-12-03",
+ "scope": "Round-3 independent re-review of C07 (RP-062..RP-065, RP-124): the Bailis et al. 2014 contrary entry merged from scout-contra (C07-R1), the Agrawal et al. 1987 contrary entry cited in the node, the C07-R2 no_direct_search string and its RP-063 trail, the C07-R3 persistent-lock trail (RP-064), the four dated note sentences and argument_notes, the claim-level gaps, closest_work and wording_log edits, and argument-nodes/C07.md. No new supporting links were added in this round, so 'links' is empty and the round-2 verdicts stand. Sorts after review-round2-*, so any entry here overrides earlier ones for the same reason+work_key.",
+ "method": "Identity via Crossref (10.14778/2735508.2735509, 10.1145/32204.32220, 10.1016/j.softx.2026.103158), OpenAlex with bearer header (W2209943643, the SeraEdit DOI) and DataCite (10.5281/zenodo.23117392). sha256 recomputed: docs/pdf/arxiv-1402.2237.pdf f392e0c2... matches the record; docs/pdf/agrawal1987-tods.pdf d6b37df3... matches; docs/pdf/arxiv-2611.29225.pdf a846b761... matches; SeraEdit R1 manuscript seraedit_softwarex.md a06d02d8... matches (cache in .claude/worktrees/research-paper/out/paper-cache/zenodo-23117392). Text extracted with pdftotext -layout; Bailis abstract, Sec 1 contributions, Sec 6.1 Table 3 and Sec 6.2 read; Agrawal Sec 7 pp.650-651 read; SeraEdit Sec 3.1 table (lines 262-272) and Sec 3.2 re-read for 34/110, 73 vs 105, -8.18 [-21.10, 5.50], 183 fingerprints. Search trails: three logged OpenAlex queries re-run (counts 155, 22539 and 4101 reproduced exactly, top hits match the notes); two extra persistent-lock queries run by the reviewer (see no_direct_search_review). X4 checked against experiments.md Sec X4. Directness for C07 = tested in music or score editing systems.",
+ "links": [],
+ "contrary_reviews": [
+  {
+   "reason": "C07-R1",
+   "work_key": "doi:10.14778/2735508.2735509",
+   "reviewer": "independent-review-round3-C07",
+   "identity": "ok (Crossref: 'Coordination avoidance in database systems', PVLDB 8(3):185-196, issued 2014-11, Bailis, Fekete, Franklin, Ghodsi, Hellerstein, Stoica; OpenAlex W2209943643, same six authors; read as arXiv 1402.2237v4, 30 Oct 2014, 'Extended Version', which states it extends the PVLDB 8(3) paper)",
+   "locator_checked": "yes (sha256 f392e0c2... matches; abstract, Sec 1 contribution list, Sec 6.1 Table 3 and the two non-I-confluent invariants, Sec 6.2 read)",
+   "accurate": "yes, with one nuance",
+   "notes": "Finding accurate: serializability is sufficient but not necessary for correctness; 10 of 12 TPC-C consistency conditions are I-confluent; prototype scales to over 12.7M New-Order transactions/s on 200 servers, 25-fold over prior results. Nuance for the bearing and the R1 argument note: the paper studies coordination (blocking/communication), not refusal, and its condition is that MERGED states still satisfy the invariants (I-confluence), not merely that each change preserves them. The transfer 'a whole-state revision check refuses changes that could have been merged' is a fair analogy (under optimistic validation, coordination takes the form of aborts) but is the reviewer's/worker's inference, so keep 'by analogy'. Valid contrary, indirect, music_domain false. Rebuttal_hint problem: it says MidiGenesis 'scopes staleness to locked units and touched tracks rather than whole-project serializability where possible'. X4 contradicts this: stale edits are whole older scores and an edit replaces the whole score (experiments.md X4, deviation 7), so the shipped stale check is at whole-workspace granularity, the coarse end where Bailis's point bites hardest. Do not use the hint as a rebuttal; concede instead and keep 'false refusals of stale-but-disjoint proposals unmeasured' as a gap."
+  },
+  {
+   "reason": "C07-R1",
+   "work_key": "doi:10.1145/32204.32220",
+   "reviewer": "independent-review-round3-C07",
+   "identity": "ok (Crossref: ACM TODS 12(4):609-654, issued 1987-11, Agrawal, Carey, Livny)",
+   "locator_checked": "yes (docs/pdf/agrawal1987-tods.pdf sha256 d6b37df3... matches the record; Sec 7 'Conclusions and implications' pp.650-651 read)",
+   "accurate": "yes",
+   "notes": "First independent check of this entry (review-C07-C08-C09-C20.json listed it only as an unread candidate; later reviews did not cover it). Sec 7: blocking beat immediate-restart and optimistic control at medium to high resource utilization; optimistic control did best when utilization is low, which the authors say could arise in interactive applications with large think times; both blocking and optimistic schemes thrash as the multiprogramming level rises. The finding and bearing are accurate. Balance point the node omits: a single-owner song workspace with AI proposals is closer to the low-utilization, interactive case where optimistic (validate-and-refuse) control did best, so this contrary weakens under MidiGenesis's own workload. It measures throughput lost to restarts in a simulation, not false refusals of valid proposals. Same verdict applies to the duplicate C07-R4 contrary entry (Sec 7 pp.650-651)."
+  }
+ ],
+ "reasons": [
+  {
+   "id": "C07-R1",
+   "countable_links": 4,
+   "direct_links": 1,
+   "comment": "Kung-Robinson, Berenson et al., Gray 1981 (indirect) and SeraEdit (direct; constructed fingerprint mismatches). MOODS partial (direct but not commit-time stale detection). Matrix and gaps agree: direct 1."
+  },
+  {
+   "id": "C07-R2",
+   "countable_links": 4,
+   "direct_links": 1,
+   "comment": "Gray 1981, Haerder-Reuter, Pillai et al. (indirect; shared with C09-R1) and SeraEdit (direct, in memory). IteraSong partial (undefined 'state consistency'). Direct 1 is right."
+  },
+  {
+   "id": "C07-R3",
+   "countable_links": 5,
+   "direct_links": 2,
+   "comment": "Gray et al. 1976, Greenberg-Marwood, Ellis-Gibbs (indirect) plus MOODS and SeraEdit (direct; per-role profiles and per-patch scopes, not persistent user locks). Direct 2 is right. Work-key case mismatch cs542-20Spr/cs542-20spr is normalised by integrate.py (norm_key lowercases)."
+  },
+  {
+   "id": "C07-R4",
+   "countable_links": 4,
+   "direct_links": 2,
+   "comment": "Kung-Robinson and Bernstein et al. Ch.6 (indirect) plus SeraEdit and IteraSong (direct). Haerder-Reuter and Berenson partial for R4. Direct 2 is right; SeraEdit's 183-fingerprint measurement is shared with R2, so R4 stays derivative as worded."
+  }
+ ],
+ "argument_notes": [
+  {
+   "reason": "C07-R1",
+   "verdict": "follows; one wording fix",
+   "comment": "Counted links are cited correctly; MOODS is not used as support; the constructed-fault caveat and the 34/110 concession are right. Fix the Bailis sentence, which conflates per-change invariant preservation with I-confluence and presents an analogy as a direct finding. Proposed: 'By analogy from databases, Bailis et al. show that serializable checking coordinates more than correctness requires, so a whole-state check can also refuse concurrent changes whose merged result would keep every invariant.' Dated note sentence (RP-062) accurate per review-round2."
+  },
+  {
+   "reason": "C07-R2",
+   "verdict": "follows",
+   "comment": "IteraSong removed from the support as the round-2 review asked; SeraEdit apply-to-clone and 183 post-apply-inclusive rejections stated correctly; in-memory and crash caveats correct and tied to the logged RP-063 search. Dated note sentence (C09 overlap; IteraSong partial) accurate."
+  },
+  {
+   "reason": "C07-R3",
+   "verdict": "follows",
+   "comment": "Matches the round-2 'minor revision' request: MOODS p. 232 as cost evidence, 34/110 attributed to the whole pipeline, per-role/per-patch caveat. 0/73 and 20/20 verified. The dated 'Revision 3' note sentence is accurate. Optional: say the persistent-lock gap rests on a logged search (RP-064), as R2 does for crashes."
+  },
+  {
+   "reason": "C07-R4",
+   "verdict": "follows",
+   "comment": "Cites only R4-countable works (Kung-Robinson, Bernstein et al., SeraEdit, IteraSong); derivative status, shared measurement and pre-mutation checks stated; 34/110 conceded. Dated note sentence accurate: the two Gray 1981 contrary entries (TR p.2 side effects; TR pp.9-10 waits are aborts) are distinct findings. Note for the lead: Gray TR pp.9-10 and Agrawal also appear as C07-R1 contrary entries; the counterargument register will list them twice, which is fine if the paper cites each once."
+  }
+ ],
+ "no_direct_search_review": [
+  {
+   "reason": "C07-R2",
+   "verdict": "adequate",
+   "comment": "The string's '6 queries over OpenAlex, Crossref and web search' matches search-log-C07.jsonl lines 29-34 (4 OpenAlex, 1 Crossref, 1 web search, all tagged C07-R2 RP-063). Re-ran 'crash consistency music editor' and 'collaborative music editing transaction rollback': counts 4101 and 155 reproduced, top hits as logged (IteraSong the only relevant one). Screening rows 34-37 record the exclusions. The conclusion (no music crash-time study; only forum bug reports and general file-system work) holds."
+  },
+  {
+   "reason": "C07-R3",
+   "verdict": "adequate, but not recorded as a no_direct_search string",
+   "comment": "Four OpenAlex queries (lines 36-39, RP-064) plus screening rows 38-40; re-ran 'track lock music editor' (22539 reproduced). Reviewer added two queries ('AI music generation interface preserve user edits regenerate selected region'; 'inpainting symbolic music user constraints fixed tracks interface study'): no study of persistent user-set locks. One relevant lead candidate surfaced, arXiv 2609.34994 (incremental ABC editing with per-operation preserve requirements and a checker admitting outputs; abstract only, not screened for C07; see missed_candidates). The trail is OpenAlex-only. Proposed string for C07-R3: 'Persistent user-set lock sub-question only (R3 keeps MOODS and SeraEdit as direct per-role/per-patch protection): 4 OpenAlex queries on 2026-12-03 (search-log-C07.jsonl, notes C07-R3 RP-064) plus 2 reviewer queries found no study of persistent track or note locks constraining edits in music software.'"
+  }
+ ],
+ "missed_candidates": [
+  {
+   "claim": "C07",
+   "reason": "C07-R3/C07-R4",
+   "work_key": "arxiv:2609.34994",
+   "title": "From One-Shot Generation to Incremental Music Composition: Adapting a General-Purpose Instruction LLM for Persistent Symbolic Editing (2026, arXiv)",
+   "status": "abstract only (OpenAlex W7214754139); already a lead candidate for C05/C06, unscreened for C07",
+   "finding": "Abstract: edits over persistent ABC with explicit must-preserve requirements per operation; checker admission and conditional compliance reported over 500 dialogues per model.",
+   "bearing": "Possible direct evidence for protected-unit preservation via a checker in symbolic music; read in full before use. Uses a LoRA-adapted model, which matters only as context."
+  }
+ ],
+ "node_review": {
+  "file": "docs/lab/paper/argument-nodes/C07.md",
+  "word_count": 275,
+  "follows_from_counted_links": "yes, with three fixes",
+  "issues": [
+   "Bailis et al. '(unreviewed)' is now stale: this review verifies identity, hash and locators. Reword the clause as an analogy and to match I-confluence: 'whole-state checks can refuse changes whose merge keeps every invariant (Bailis et al., by analogy)'.",
+   "Agrawal et al. is a contrary entry, not a link. FR-004 allows it (counterarguments.md entry) but contract item 3 / SC-002 literally require cited works to be counted or rev-3 merged links. This review is the first independent check of the entry (accurate). Record the interpretation (reviewed contrary entries are allowed in the Counterargument field) in rp-124 or the contract. For balance add that optimistic control did best at low, interactive load (Agrawal Sec 7), which is closer to a single-owner workspace.",
+   "Warrant 'SeraEdit and IteraSong observe it in music editors' reads as both covering R1-R4; IteraSong counts for R4 only (partial for R2). Say 'SeraEdit (R1-R4) and IteraSong (R4) observe it in music editors'.",
+   "X4 limits are correct per experiments.md (80/80 per class, 8/8 workspaces Wilson 0.68-1.00, one process, no AI actor, no concurrency or crash test, false refusals under locks untested, 56 invalid cases range checks, harness post hoc). Add the limit most relevant to the counterargument: stale cases are whole older scores, so any check refuses them, and the stale check is whole-score granularity. Optionally: locks are a flag inside the submitted score.",
+   "Refusal cost stated correctly: 34/110 erroneous refusals and 73 vs 105 produced scores (verified in the R1 manuscript Sec 3.1 table). Optionally add that the strict-success gap (-8.18 points, CI -21.10 to 5.50) is not established, as counterarguments.md does.",
+   "Word budget: 275 is the FR-003 maximum. To make room, drop the Qualifiers sentence 'Gray, Haerder and Reuter, and Pillai also support C09.' (the Edges line already says C07 shares sources with C09)."
+  ],
+  "experiments_use": "X4 used correctly as system evidence, not literature; limits accurate. See issue 4 for the missing whole-score stale caveat.",
+  "proposed_counterargument_field": "Conservatism alone preserves state; the test is completion: SeraEdit wrongly refused 34/110 tasks and produced 73 vs 105 scores. Restart costs grow under contention, though optimistic control did best at low, interactive load (Agrawal et al.); whole-state checks can refuse changes whose merge keeps every invariant (Bailis et al., by analogy); merging (CRDTs) avoids rejection. Conceded: the claim is preservation, not completion or the only design.",
+  "verdict": "acceptable after the Bailis marker/wording fix, the IteraSong scope fix in the Warrant and the X4 whole-score caveat; Agrawal citation acceptable under FR-004 once the SC-002 interpretation is recorded"
+ },
+ "claim_level_review": {
+  "gaps": "Direct counts R1 1, R2 1, R3 2, R4 2 and the MOODS/IteraSong partials match review-round2-C07-C08-C09-C20.json and the matrix. RP-063/RP-064 searches are logged. Fixes: (1) first sentence 'No version-of-record full-text study ... was found' is garbled; say 'SeraEdit, the closest system, was read in full as the author's R1 manuscript, not the SoftwareX version of record.' (2) Add: 'Stale refusal is checked at whole-score granularity in SeraEdit and in X4, so refusals of stale but disjoint, mergeable proposals (Bailis et al., by analogy) are unmeasured.'",
+  "closest_work": "SeraEdit entry no longer says abstract only (correct). Two factual errors: (1) 'Zenodo 10.5281/zenodo.23117392, CC BY 4.0': DataCite lists the deposit's rights as MIT License plus 'Copyright (C) 2026 Yuan Gao'; the manuscript gives code MIT and benchmark CC0-1.0. CC BY 4.0 is the license of the SoftwareX version of record (Crossref license list; OpenAlex primary_location license cc-by, gold OA). (2) 'the ScienceDirect version of record was not reachable lawfully' is wrong: it is gold OA under CC BY; it was not retrieved by our tools (publisher PDF returned 403). Proposed: 'read in full as the author's R1 manuscript (Zenodo 10.5281/zenodo.23117392, version softwarex-r1-20261003, issued 2026-10-03, MIT); the SoftwareX version of record (CC BY 4.0, gold OA) returned 403 to automated retrieval and was not read.'",
+  "wording_log": "The last line (RP-062..RP-065) accurately describes the gaps and closest_work edits, but its closest_work edit introduced the CC BY misattribution above. Add a line when fixed.",
+  "revised_claim": "Accurate against review-round2 claim_wording (applied verbatim). No change needed; optionally add 'stale checks at whole-score granularity also refuse mergeable proposals' to the cost clause."
+ },
+ "claims": [
+  {
+   "id": "C07",
+   "comment": "Round 3: Bailis et al. 2014 contrary verified (identity, hash, locators; analogy only; rebuttal_hint contradicted by X4's whole-score stale check). Agrawal et al. 1987 contrary checked for the first time (accurate; also shows optimistic control did best at low interactive load). Direct counts R1 1, R2 1, R3 2, R4 2 confirmed. closest_work misattributes CC BY 4.0 to the Zenodo deposit (it is MIT; CC BY is the version of record) and wrongly says the VoR was not lawfully reachable. Node acceptable after small fixes."
+  }
+ ],
+ "totals": {
+  "links_reviewed": 0,
+  "contrary_entries_reviewed": 2,
+  "argument_notes_reviewed": 4,
+  "search_trails_reviewed": 2,
+  "directness_changed": []
+ }
+}
