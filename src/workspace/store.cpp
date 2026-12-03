@@ -739,6 +739,8 @@ public:
         if (s_.revisions.count(r.id)) return fail("ws.store.constraint", "revision id exists");
         if (r.sequence <= s_.maxSequence) return fail("ws.store.constraint", "revision sequence must increase");
         if (r.parents.size() > 8) return fail("ws.store.constraint", "too many parents");
+        if (r.engineVersion && (r.engineVersion->empty() || r.engineVersion->size() > kMaxEngineVersionBytes))
+            return fail("ws.store.constraint", "engine version must be 1..64 bytes");
         for (const auto& p : r.parents)
             if (!s_.revisions.count(p)) return fail("ws.store.constraint", "parent revision does not exist");
         for (const auto* h : {&r.envelopeHash, &r.scoreHash, &r.constraintHash, &r.lockHash})

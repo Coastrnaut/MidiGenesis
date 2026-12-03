@@ -387,6 +387,7 @@ Result<WorkspaceService> WorkspaceService::create(WorkspaceStore& store, std::st
     root.lockHash = enc->locks.hash;
     root.author = Actor::system().label();
     root.reason = "workspace created";
+    root.engineVersion = std::string(kEngineVersion);
     root.createdAt = t;
     if (auto s = w.insertRevision(root); !s.ok()) return s.error();
     if (auto s = w.setBranchHead(main.id, root.id); !s.ok()) return s.error();
@@ -662,6 +663,7 @@ Result<CommitResult> WorkspaceService::writeCommit(StoreTransaction& w, const Ch
     r.reason = request.reason;
     r.scope = request.scope;
     r.createdAt = t;
+    r.engineVersion = std::string(kEngineVersion);  // research mismatch item 8: the engine that produced this revision
     r.parents.push_back(p->head.id);
     for (const auto& m : request.mergeParents) r.parents.push_back(m);
     if (auto s = w.insertRevision(r); !s.ok()) return s.error();

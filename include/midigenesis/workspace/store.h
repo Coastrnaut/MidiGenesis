@@ -32,6 +32,13 @@ enum class CheckpointReason { Timer, Stage, Close, Manual };
 std::string_view checkpointReasonName(CheckpointReason r);  // timer | stage | close | manual
 std::optional<CheckpointReason> checkpointReasonFromName(std::string_view name);
 
+// Engine identity recorded with every revision this build writes (research mismatch item 8, C19-R1): the generator and
+// evaluation engine of mg_core, the same identity the bundle reproducibility manifest names as engineVersion.
+// WorkspaceRecord::appVersion names only the program that created the workspace; revisions written before schema 9
+// have no engine version (unknown).
+inline constexpr std::string_view kEngineVersion = "midigenesis " MIDIGENESIS_VERSION;
+inline constexpr std::size_t kMaxEngineVersionBytes = 64;
+
 struct WorkspaceRecord {
     WorkspaceId id;
     std::string title;
@@ -63,6 +70,9 @@ struct RevisionRecord {
     std::string scope;   // <= 2000 bytes
     UtcTime createdAt;
     std::vector<RevisionId> parents;  // ordinal order; [0] = first parent; at most 8
+    // Engine that produced the revision (kEngineVersion of the writing build), 1..64 bytes; nullopt = unknown (a
+    // revision written before schema 9, migration 0009_revision_engine_version).
+    std::optional<std::string> engineVersion;
 };
 
 struct CheckpointRecord {
