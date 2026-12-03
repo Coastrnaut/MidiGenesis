@@ -1,0 +1,115 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-2/build/windows-msvc
+      Start 1040: usability.task_success_smoke
+ 1/55 Test #1040: usability.task_success_smoke .............   Passed   15.41 sec
+      Start  252: test_orch_iteration
+      Start   54: core.full_song_standalone
+      Start  687: docs.guide_ai_composer
+      Start  257: test_orch_revision
+      Start    9: core.specialist_roles
+      Start  249: test_orch_form
+      Start  255: test_orch_orchestrator
+      Start  246: test_orch_counterpoint
+      Start  261: test_orch_transition
+      Start  244: test_orch_context
+      Start  250: test_orch_genre
+      Start  407: test_composer_session
+      Start  245: test_orch_coordination
+      Start  405: test_composer_resume_run
+      Start  251: test_orch_harmony
+      Start  406: test_composer_role_tools
+ 2/55 Test  #406: test_composer_role_tools .................   Passed    0.45 sec
+      Start  502: test_role_catalog_panel
+ 3/55 Test  #251: test_orch_harmony ........................   Passed    0.59 sec
+      Start  253: test_orch_lead_composer
+ 4/55 Test  #405: test_composer_resume_run .................   Passed    0.74 sec
+      Start 1039: usability.round4_journeys_record
+ 5/55 Test  #502: test_role_catalog_panel ..................   Passed    0.34 sec
+      Start 1032: usability.task_success_checker
+ 6/55 Test  #253: test_orch_lead_composer ..................   Passed    0.27 sec
+      Start   20: core.role_toolsets_doc
+ 7/55 Test #1039: usability.round4_journeys_record .........   Passed    0.14 sec
+      Start  664: docs.round4_scripted_journeys_negative
+ 8/55 Test   #20: core.role_toolsets_doc ...................   Passed    0.16 sec
+      Start 1033: usability.task_success_record
+ 9/55 Test #1032: usability.task_success_checker ...........   Passed    0.24 sec
+      Start  243: test_orch_bass
+10/55 Test  #664: docs.round4_scripted_journeys_negative ...   Passed    0.19 sec
+      Start  663: docs.round4_scripted_journeys
+11/55 Test #1033: usability.task_success_record ............   Passed    0.14 sec
+      Start 1004: core.composer_access
+12/55 Test #1004: core.composer_access .....................   Passed    0.02 sec
+      Start  256: test_orch_percussion
+13/55 Test  #663: docs.round4_scripted_journeys ............   Passed    0.15 sec
+      Start    8: core.role_tool_use
+14/55 Test    #8: core.role_tool_use .......................   Passed    0.04 sec
+      Start  143: test_composer_workbench_core
+15/55 Test  #243: test_orch_bass ...........................   Passed    0.23 sec
+      Start   31: core.composer_workbench_standalone
+16/55 Test   #31: core.composer_workbench_standalone .......   Passed    0.03 sec
+      Start 1045: core.composer_plan_card
+17/55 Test #1045: core.composer_plan_card ..................   Passed    0.05 sec
+      Start  258: test_orch_rhythm
+18/55 Test  #143: test_composer_workbench_core .............   Passed    0.10 sec
+      Start  248: test_orch_expression
+19/55 Test  #256: test_orch_percussion .....................   Passed    0.24 sec
+      Start  247: test_orch_critic
+20/55 Test  #407: test_composer_session ....................   Passed    1.47 sec
+      Start  196: test_mcp_role_tools
+21/55 Test  #248: test_orch_expression .....................   Passed    0.15 sec
+      Start  259: test_orch_state
+22/55 Test  #247: test_orch_critic .........................   Passed    0.13 sec
+      Start  904: core.agentviz_role_catalog
+23/55 Test  #258: test_orch_rhythm .........................   Passed    0.24 sec
+      Start  254: test_orch_melody
+24/55 Test  #196: test_mcp_role_tools ......................   Passed    0.17 sec
+      Start 1042: core.composer_quickstart
+25/55 Test  #904: core.agentviz_role_catalog ...............   Passed    0.08 sec
+      Start 1041: core.composer_brief
+26/55 Test  #250: test_orch_genre ..........................   Passed    1.72 sec
+      Start    7: core.role_tools
+27/55 Test #1042: core.composer_quickstart .................   Passed    0.08 sec
+      Start 1043: core.composer_templates
+28/55 Test #1041: core.composer_brief ......................   Passed    0.08 sec
+      Start   10: core.role_tool_loop_resume
+29/55 Test    #7: core.role_tools ..........................   Passed    0.07 sec
+      Start 1044: core.composer_history
+30/55 Test  #245: test_orch_coordination ...................   Passed    1.79 sec
+31/55 Test  #254: test_orch_melody .........................   Passed    0.18 sec
+      Start  260: test_orch_theorist
+      Start 1048: core.ai_song_flow
+32/55 Test #1043: core.composer_templates ..................   Passed    0.08 sec
+      Start  906: core.agentviz_progress_map
+33/55 Test #1044: core.composer_history ....................   Passed    0.05 sec
+      Start  908: core.agentviz_provenance_badges
+34/55 Test  #259: test_orch_state ..........................   Passed    0.31 sec
+35/55 Test #1048: core.ai_song_flow ........................   Passed    0.05 sec
+      Start  905: core.agentviz_task_cards
+      Start  907: core.agentviz_timeline_events
+36/55 Test  #906: core.agentviz_progress_map ...............   Passed    0.06 sec
+37/55 Test   #10: core.role_tool_loop_resume ...............   Passed    0.13 sec
+38/55 Test  #908: core.agentviz_provenance_badges ..........   Passed    0.06 sec
+39/55 Test  #905: core.agentviz_task_cards .................   Passed    0.04 sec
+40/55 Test  #907: core.agentviz_timeline_events ............   Passed    0.04 sec
+41/55 Test  #260: test_orch_theorist .......................   Passed    0.12 sec
+42/55 Test  #244: test_orch_context ........................   Passed    1.95 sec
+43/55 Test  #246: test_orch_counterpoint ...................   Passed    2.43 sec
+44/55 Test  #261: test_orch_transition .....................   Passed    2.74 sec
+45/55 Test  #255: test_orch_orchestrator ...................   Passed    3.08 sec
+46/55 Test  #249: test_orch_form ...........................   Passed    3.31 sec
+47/55 Test  #257: test_orch_revision .......................   Passed    4.46 sec
+48/55 Test    #9: core.specialist_roles ....................   Passed    4.46 sec
+49/55 Test   #54: core.full_song_standalone ................   Passed   10.40 sec
+50/55 Test  #687: docs.guide_ai_composer ...................   Passed   13.96 sec
+51/55 Test  #252: test_orch_iteration ......................   Passed   18.67 sec
+      Start  404: test_composer_journey
+52/55 Test  #404: test_composer_journey ....................   Passed    8.12 sec
+      Start  389: test_ai_song_flow
+53/55 Test  #389: test_ai_song_flow ........................   Passed    1.84 sec
+      Start  408: test_composer_workbench
+54/55 Test  #408: test_composer_workbench ..................   Passed    1.60 sec
+      Start  403: test_composer_accessibility
+55/55 Test  #403: test_composer_accessibility ..............   Passed    1.03 sec
+
+100% tests passed out of 55
+
+Total Test time (real) =  46.79 sec
