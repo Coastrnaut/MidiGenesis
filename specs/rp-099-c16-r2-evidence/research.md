@@ -43,8 +43,19 @@
 
 | Work | Identity (registry, id) | sha256 match | Locator read | Directness | Verdict | Decision | Reason |
 |---|---|---|---|---|---|---|---|
-| doi:10.1007/978-3-031-03789-4_12 Makris 2022 | pending | pending | pending | direct (proposed) | pending | pending | |
+| doi:10.1007/978-3-031-03789-4_12 Makris 2022 | Crossref (LNCS 13221 pp. 179-194, 2022) and OpenAlex W4225759400; match | yes (e89b8a4f..., both cache copies) | Sec 5 metrics + listening setup pp. 9-10; Table 3 p. 12; Table 4 p. 13 | direct | supports (FR-013: Grooviness rating with the given guitar and bass; groove consistency includes conditioning tracks) | merged (revision 3, scout-music), pending re-review | No with/without-conditioning comparison; GC mixes within- and cross-track similarity, reported as distance to reference; round-2 screening row had excluded it as single-part only (contradicted by the paper's metric definition); new include row appended, old row kept |
 
 ## Proposed rewording for the lead (filled in Phase B if applicable)
 
-None yet.
+Not applied: `revised_text` and the claim's clause stay unchanged until re-review (FR-011). Apply only if the re-review
+counts Makris et al. 2022 as a supporting symbolic link.
+
+- C16-R2 `revised_text`, proposed: "Because, in learned generators, conditioning one part on other parts or on shared
+  context yields measurable cross-part relations (chord agreement with a shared progression and rated rhythmic fit of
+  drums to bass and guitar in symbolic systems; beat alignment with the accompaniment in an audio system); no symbolic
+  study isolating rhythmic alignment between parts against an unconditioned baseline was found."
+- Claim clause, proposed: replace "no symbolic evidence was found for rhythmic alignment between parts" with "symbolic
+  evidence for rhythmic fit between parts is limited to one conditioned drum generator without an unconditioned
+  baseline".
+- If the re-review rejects the link: keep both texts, and the C16-R2 closure search reopens (at least 6 queries across
+  2 or more sources, tag RP-099, one-line `no_direct_search`).

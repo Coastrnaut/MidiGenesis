@@ -35,4 +35,4 @@
 
 | Work | Identity (registry, id) | sha256 match | Locator read | Directness | Decision | Reason |
 |---|---|---|---|---|---|---|
-| arxiv:2604.19532 BEAT | pending | pending | pending | direct (proposed) | pending | |
+| arxiv:2604.19532 BEAT | OpenAlex W7155158103; PMLR v306 qian26a (ICML 2026); title, 4 authors, year match | yes (40f8d4d9...) | Table 2 p. 6, Table 4c p. 8, Table 5 p. 12 (scout said p. 30; corrected) | direct | merged (revision 3, scout-music), pending re-review | JS 0.039 vs 0.552-0.677 confirmed; naive piano-roll JSGC 0.051 added; counterevidence restated with Table 2 values |

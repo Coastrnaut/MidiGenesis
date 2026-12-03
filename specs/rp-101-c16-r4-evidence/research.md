@@ -35,6 +35,6 @@
 
 | Work | Identity | sha256 match | Locator read | Directness | Decision | Reason |
 |---|---|---|---|---|---|---|
-| doi:10.1038/s42005-022-00995-z Nelias 2022 | pending | pending | pending | direct (proposed) | pending | |
-| doi:10.3389/fdigh.2017.00020 Srinivasamurthy 2017 | pending | pending | pending | indirect (proposed) | pending | |
-| doi:10.3758/s13423-016-1093-7 Polak 2016/2017 | pending | pending | pending | indirect (proposed) | pending | |
+| doi:10.1038/s42005-022-00995-z Nelias 2022 | Crossref + OpenAlex W4302362833; match | yes (248a479c...) | Fig. 1-2, p. 3; Methods | direct (symbolic transcriptions) | merged (revision 3, scout-theory), pending re-review | Entailment narrowed to within-style (tempo) dependence (FR-012); context corrected to the corpus |
+| doi:10.3389/fdigh.2017.00020 Srinivasamurthy 2017 | Crossref + OpenAlex W2765705850; match | yes (b90624e1...) | Sec 3 p. 5; Tables 3-5 p. 6 | indirect (audio annotations; scout said direct) | merged (revision 3, scout-theory), pending re-review | Finding corrected: the 2.2-69.7 s range is for ektal cycles, not all tals |
+| doi:10.3758/s13423-016-1093-7 Polak 2016/2017 | Crossref (online 2016-07-06; vol 24, 2017, pp. 474-480) + OpenAlex W2468584096; match | yes (82f0042f...) | Abstract; pp. 476-479 | indirect (audio onset data; scout said direct) | merged (revision 3, scout-theory), pending re-review | First author is London (London, Polak, Jacoby); year 2016 kept with issue year noted in venue |
