@@ -83,3 +83,19 @@ MVP = US2 (the strongest objections recorded). US1 adds support; US3 closes the 
 ## Phase 10: Convergence
 
 - [X] T028 Append screening rows (stage full_text; include as contrary or link; reason "RP-091: red team RP-151 ...") for Kurin et al. 2022, Jakob and Blume 2014, Royer et al. 2023 and Hu et al. 2023 to `docs/lab/paper/lit/screening-C14.csv` (claim_reason C14-R2) per FR-009 (missing)
+
+## Phase 11: Convergence
+
+- [X] T029 Set the Hu et al. 2023 (doi:10.52202/075280-2106) `counterevidence` to "Sec 4.2 and App. D.3: randomizing between two scalarized models convexifies the region so scalarization traces the whole front, and the MGDA solutions become dominated"; delete "even where the front is reachable" from `entailment`; describe the mechanism as "unsupported points of a non-convex front, including balanced interior ones"; set `review_status` reviewed round 4 (supports, indirect) per FR-003 and review-round4-C14.json links[] (contradicts)
+- [X] T030 Set C14-R2 `status` to "narrowed" (schema vocabulary) and keep the concession in `note` and `redteam_response` per review-round4-C14.json status_review (contradicts)
+- [X] T031 Rewrite the Hu mechanism in C14-R2 `revised_text` as unsupported points of a non-convex front, including balanced interior ones (one mechanism), per review-round4-C14.json links[] (contradicts)
+- [X] T032 Kurin et al. (doi:10.52202/068431-0884) contrary: "independent replication of Xin et al." -> "concurrent independent study"; add that both arms return one trained model judged by averaged metrics, so it says nothing about retaining a set, per review-round4-C14.json contrary_reviews (partial)
+- [X] T033 Jakob and Blume (doi:10.3390/a7010166) contrary: method -> "Conceptual comparison with a support-point count"; bearing adds that CWS is a weighted sum with epsilon-type constraints compared against a cascaded weighted sum and its advantage is optimization cost, not applicable to ranking a pool of ten, per review-round4-C14.json contrary_reviews (partial)
+- [X] T034 Royer et al. (doi:10.52202/075280-0740) contrary: add locator "Sec 5, Tables 1-2 (pp. 8-9)" and the finding that PBT-tuned weights beat all MTO methods on DomainNet and tied the best on CelebA by average accuracy, per review-round4-C14.json contrary_reviews (partial)
+- [X] T035 Apply the two C14-R2 `argument_note` replacements (Hu: theory and a 3-task experiment, full sweep still misses balanced interior points of a non-convex front, randomizing recovers them; "matched Pareto-seeking optimizers in training, each returning one model judged by averaged metrics"); <= 4 sentences; bump revision per FR-007 (contradicts)
+- [X] T036 Correct RT2-03 ("in training", one model each, averaged metrics) and RT2-06 (Hu counterevidence Sec 4.2/App. D.3 recorded) in C14-R2 `redteam_response` per review-round4-C14.json redteam_answers_review (contradicts)
+- [X] T037 Fill `music_domain` on every C14-R2 link and contrary entry where missing and recompute `directness_music_rule` (direct only if music_domain and directness == "direct") per FR-002 and review-round4-C14.json directness_rule_review (partial)
+
+## Phase 12: Convergence
+
+- [X] T038 Update the `docs/lab/paper/lit/screening-C14.csv` rows for Hu et al. 2023 (reviewed round 4, countable, unsupported points of a non-convex front) and Kurin et al. 2022 (in training; one model per arm; concurrent independent study) to match the round-4 C14.json state per FR-009 (partial)
