@@ -22,3 +22,6 @@ doi:10.1016/j.softx.2026.103158,SeraEdit: Scoped and validated language-guided M
 doi:10.1007/978-3-642-24550-3_29,Conflict-free Replicated Data Types,2011,full_text,exclude,alternative to rejection; cited in counterargument via Kleppmann; not a support link,C07-R1
 doi:10.1145/3359591.3359737,Local-first software,2019,full_text,include,contrary for C07-R1 (merge instead of reject),C07-R1
 url:ARIES,ARIES (Mohan et al. 1992),1992,title,exclude,no lawful full text fetched; H&R covers recovery,C07-R2
+isbn:0-201-10715-5,Concurrency Control and Recovery in Database Systems (Ch.6),1987,full_text,include,revision 2: distinct work for narrowed R4 (deferred update/shadowing); indirect,C07-R4
+doi:10.1145/32204.32220,Concurrency control performance modeling: alternatives and implications,1987,full_text,include,revision 2: contrary (restart costs under contention),C07-R1
+doi:10.1145/1071610.1071615,Making snapshot isolation serializable,2005,title,exclude,revision 2: no lawful full text obtained; not read,C07-R1

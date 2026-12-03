@@ -1,12 +1,12 @@
 {
  "claim": "C20",
  "claim_text": "An openly documented hybrid platform can serve as a reproducible computational research instrument.",
- "revised_claim": "An openly documented platform with pinned artifacts, stable interfaces and traceable evidence can make its computational results more repeatable and auditable; repeatability of one pinned configuration does not establish robustness across seeds, data, model versions or environments.",
+ "revised_claim": "An openly documented platform with pinned artifacts, stable interfaces and traceable evidence can make the results of its deterministic offline path (seeded procedural generation, MGL compilation, export and metrics) more repeatable and auditable. Outputs that depend on a language model (remote Claude, local Qwen) are excluded from this reproducibility scope: hosted model versions cannot be pinned and LLM outputs vary across runs even at settings meant to be deterministic, so for them the platform can at most record what was sent and received. Repeatability of one pinned configuration also does not establish robustness across seeds, data, model versions or environments.",
  "reasons": [
   {
    "id": "C20-R1",
    "text": "Because pinned artifacts enable replication.",
-   "revised_text": "Because unpinned code, dependencies and environments are documented causes of failed re-execution, so pinning them removes that failure source (but not variance across seeds or data).",
+   "revised_text": "Because missing, undeclared or unpinned dependencies and environment drift are measured leading causes of failed re-execution of shared research code, so pinning them removes that failure source (but not data, path or nondeterminism failures, nor variance across seeds or data).",
    "status": "narrowed",
    "links": [
     {
@@ -71,6 +71,52 @@
      "directness": "indirect",
      "counterevidence": "none found",
      "cache_sha256": "2fdba2d91307e48f5e6bb6d9fb69e762c82bc1a23fca284f0504c7e3947edb5a"
+    },
+    {
+     "work_key": "doi:10.1007/s10664-021-09961-9",
+     "title": "Understanding and improving the quality and reproducibility of Jupyter notebooks",
+     "authors": "Joao Felipe Pimentel; Leonardo Murta; Vanessa Braganholo; Juliana Freire",
+     "year": 2021,
+     "venue": "Empirical Software Engineering 26(4), article 65",
+     "doi": "10.1007/s10664-021-09961-9",
+     "arxiv": "",
+     "openalex": "",
+     "url": "https://europepmc.org/article/PMC/PMC8106381",
+     "version": "published",
+     "access": "full_text",
+     "locator": "Sec 3.6.7 'RQ7. How reproducible are notebooks?' (Handling dependencies; Notebook executions, Fig. 18; Table 6); section 'Best practices for the reproducibility of notebooks'",
+     "finding": "Of about 753,000 GitHub notebooks only 12.5% came from repositories declaring dependencies, and installing declared dependencies failed for 59.3%; ImportError and ModuleNotFoundError were among the most common execution failures, and adding packages without versions shifted failures to API-change errors, so only 4.9-15% reproduced the original results.",
+     "entailment": "Undeclared and unversioned dependencies are a measured, leading cause of failed re-execution; the authors recommend declaring and pinning versions, which is the mechanism the reason names.",
+     "context": "Python Jupyter notebooks on GitHub; automated re-execution in conda and Docker environments",
+     "limitations": "Notebooks, not a music platform; automated re-execution counts exceptions as non-reproducible; installing pinned requirement files itself failed often (requirements.txt 57%), so pinning alone does not guarantee rebuildability. Full text read as PMC/Europe PMC XML (no page numbers)",
+     "directness": "direct",
+     "counterevidence": "Sec 3.6.7: FileNotFoundError (absolute paths, missing data) and NameError (out-of-order cells) were also common, so dependencies are one failure source among several.",
+     "cache_sha256": "61c442be316efa7ad2fcd8ff014337ff20d034e9802ef25ed73e78fa51e10ffd",
+     "change": "new supporting work for thin reason C20-R1 (cache file is the Europe PMC full-text XML)",
+     "revision": 2
+    },
+    {
+     "work_key": "doi:10.1093/gigascience/giad113",
+     "title": "Computational reproducibility of Jupyter notebooks from biomedical publications",
+     "authors": "Sheeba Samuel; Daniel Mietchen",
+     "year": 2024,
+     "venue": "GigaScience 13, giad113",
+     "doi": "10.1093/gigascience/giad113",
+     "arxiv": "2209.04308",
+     "openalex": "",
+     "url": "https://europepmc.org/article/PMC/PMC10783158",
+     "version": "published",
+     "access": "full_text",
+     "locator": "Abstract (Results); Results 'Notebook reproducibility' and 'Exceptions' (Fig. 19, Table 5); Limitations",
+     "finding": "Of 15,817 Python notebooks from PubMed Central-linked repositories with declared dependencies, dependencies failed to install for 34.3%; of 10,388 rerun, only 1,203 ran without errors and 879 matched the original results, and ModuleNotFoundError and ImportError (mainly missing dependencies) caused 41.65% of failed executions.",
+     "entailment": "Missing or incompletely declared dependencies were the largest measured cause of failed re-execution, supporting pinning a complete environment.",
+     "context": "Jupyter notebooks associated with biomedical publications; automated rerun in conda environments (2021 and 2023 runs)",
+     "limitations": "Notebooks from one literature domain; only the first error per notebook was recorded; no Docker images used; reasons for many install failures unknown (suspected higher-order dependencies). Full text read as Europe PMC XML",
+     "directness": "direct",
+     "counterevidence": "FileNotFoundError was the third most common exception, and many notebooks failed even after all declared requirements installed.",
+     "cache_sha256": "9455c1e6165b2341d56063baeda62778b40a836525cb0a91bfc55ca81e8fa0c2",
+     "change": "new supporting work for thin reason C20-R1 (cache file is the Europe PMC full-text XML)",
+     "revision": 2
     }
    ],
    "contrary": [
@@ -80,9 +126,18 @@
      "locator": "Abstract; Sec 2, Fig. 1",
      "finding": "Variance from data sampling, initialization and hyperparameter choice markedly changes benchmark conclusions; fixed seeds still leave numerical noise.",
      "bearing": "Replicating one pinned run does not show that a conclusion is robust; seeds must be varied."
+    },
+    {
+     "work_key": "arxiv:2408.04667",
+     "title": "Non-Determinism of \"Deterministic\" LLM Settings (Atil et al.; arXiv preprint v5, 2025, under review)",
+     "locator": "Sec 5 Methods; Sec 7.1; Sec 8 and 8.1",
+     "finding": "Five LLMs run 10 times at temperature 0, top-p 1 and a fixed seed showed accuracy swings of up to about 15% between runs and rarely identical output strings; a local Llama-3-8B run without serving optimizations was deterministic, suggesting hosted-serving optimizations as one source.",
+     "bearing": "Pinning cannot make hosted-LLM outputs repeatable; model-dependent results fall outside the reproducibility claim. Read in full (cache sha256 8aa6e2f2488397d0ce305e8c97461d55123f87dbaa440230424a87f59d024056); preprint.",
+     "revision": 2,
+     "change": "reviewer candidate read in full and added as contrary"
     }
    ],
-   "note": "Narrowed to separate repeatability from robustness."
+   "note": "Narrowed to separate repeatability from robustness (revision 1); revision 2 adds two large-scale re-execution studies (Pimentel et al. 2021; Samuel and Mietchen 2024) because review counted only Trisovic et al.; Gundersen and Kjensmo (documentation rates) and Boettiger (perspective) remain but were judged weak."
   },
   {
    "id": "C20-R2",
@@ -137,21 +192,23 @@
      "title": "MusPy: A Toolkit for Symbolic Music Generation",
      "authors": "Hao-Wen Dong; Ke Chen; Julian McAuley; Taylor Berg-Kirkpatrick",
      "year": 2020,
-     "venue": "ISMIR 2020 (read: arXiv v1)",
-     "doi": "",
+     "venue": "Proceedings of the 21st International Society for Music Information Retrieval Conference (ISMIR 2020), Montreal, pp. 101-108",
+     "doi": "10.5281/zenodo.4245380",
      "arxiv": "2008.01951",
      "openalex": "W3047386385",
-     "url": "https://arxiv.org/abs/2008.01951",
-     "version": "preprint",
+     "url": "https://zenodo.org/record/4245380",
+     "version": "published",
      "access": "full_text",
      "locator": "Sec 3.2; Sec 5.3 (cross-dataset generalizability)",
      "finding": "A common dataset class and representation interface over eleven datasets enabled training the same models on each dataset and comparing cross-dataset generalization.",
      "entailment": "Shows a common interface enabling systematic substitution of one component (the dataset).",
      "context": "Symbolic music generation",
-     "limitations": "Preprint read; exploratory experiment",
+     "limitations": "Exploratory perplexity experiment; shows dataset substitution through a common interface, not removal of confounds",
      "directness": "indirect",
      "counterevidence": "none found",
-     "cache_sha256": "4706fd3f3a41b469ca2ab7f58c64359bcf844ef7ca8082f1fea22eb753f3c4e8"
+     "cache_sha256": "c9cea32c21645d0512cc451226d687d2b7c567866fb92953644902ef67a2f7c4",
+     "revision": 2,
+     "change": "published ISMIR 2020 version recorded (Zenodo ISMIR record 4245380, Sec 5.3 cross-dataset text confirmed); limitation added per review (weak for isolation)"
     }
    ],
    "contrary": [
@@ -196,22 +253,24 @@
      "work_key": "arxiv:1707.05589",
      "title": "On the State of the Art of Evaluation in Neural Language Models",
      "authors": "Gabor Melis; Chris Dyer; Phil Blunsom",
-     "year": 2017,
-     "venue": "arXiv v2 (marked 'under review at ICLR 2018'; ICLR 2018 publication not independently verified)",
+     "year": 2018,
+     "venue": "6th International Conference on Learning Representations (ICLR 2018), OpenReview forum ByJHuTgA- (read: arXiv v2)",
      "doi": "",
      "arxiv": "1707.05589",
      "openalex": "W2739255396",
-     "url": "https://arxiv.org/abs/1707.05589",
-     "version": "preprint",
+     "url": "https://openreview.net/forum?id=ByJHuTgA-",
+     "version": "published",
      "access": "full_text",
-     "locator": "Abstract; Sec 6.1, Table 1",
+     "locator": "Abstract; Sec 6.1, Table 1 (Penn Treebank); Sec 6.2, Table 2 (Wikitext-2)",
      "finding": "With large-scale hyperparameter tuning, standard LSTMs outperformed more recent architectures on Penn Treebank and Wikitext-2.",
      "entailment": "A null result for newer architectures delimited claims attributed to them.",
      "context": "Neural language modelling",
-     "limitations": "Preprint version read",
+     "limitations": "Language modelling, not music; arXiv v2 text read (ICLR 2018 identity via iclr.cc poster page and ML Anthology)",
      "directness": "direct",
      "counterevidence": "none found",
-     "cache_sha256": "a4f5bd479f3e660d6d9a0a8b3fbb2960066975e3846e21defdc4f9ac537a7e89"
+     "cache_sha256": "a4f5bd479f3e660d6d9a0a8b3fbb2960066975e3846e21defdc4f9ac537a7e89",
+     "revision": 2,
+     "change": "published ICLR 2018 version recorded; Wikitext-2 locator Sec 6.2/Table 2 added per review"
     },
     {
      "work_key": "doi:10.1007/978-3-030-58595-2_41",
@@ -320,7 +379,7 @@
    "note": "Narrowed to what the evidence shows: artifacts are used in review; audit benefit is framework-level."
   }
  ],
- "counterargument": "Openness and documentation are necessary but not sufficient: results involving remote LLMs depend on model versions the platform cannot pin, and repeatability of the deterministic compiler does not imply reproducibility of model-dependent outputs (Bouthillier et al. 2021 on variance).",
+ "counterargument": "Openness and documentation are necessary but not sufficient. Model-dependent outputs (remote Claude, local Qwen) cannot be pinned by the platform, and LLM outputs vary across runs even at temperature 0 with a fixed seed (Atil et al., preprint), so the claim is limited to the deterministic offline path. Repeatability of one configuration does not imply robustness (Bouthillier et al. 2021), and providing artifacts does not ensure that they build (Collberg and Proebsting 2016, not read in full; Pimentel et al. 2021 found pinned requirement files often failed to install).",
  "closest_work": [
   {
    "work_key": "arxiv:2008.01951",
@@ -331,5 +390,5 @@
    "how_it_compares": "mir_eval standardizes MIR evaluation implementations; MidiGenesis metrics registry plays a similar role."
   }
  ],
- "gaps": "McFee et al. on open MIR practice and Collberg & Proebsting CACM 2016 were not obtained in full (CACM 403); the 2013 Arizona TR was read but is not peer-reviewed and is not counted. ACM artifact-evaluation literature not covered. Music-specific reproducibility studies of generation systems were not found."
+ "gaps": "Collberg and Proebsting (CACM 2016) not obtained in full (CACM 403; the 2013 Arizona TR is not peer reviewed and not counted). McFee et al. on open MIR practice and ACM artifact-evaluation literature not covered. No music-specific reproducibility study of generation systems was found. LLM nondeterminism evidence is a preprint. The Pimentel and Samuel studies concern notebooks, not a symbolic-music platform."
 }

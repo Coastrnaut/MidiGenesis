@@ -1,7 +1,7 @@
 {
  "claim": "C07",
  "claim_text": "Revision-aware edit contracts can preserve accepted composition state under conflicting proposals.",
- "revised_claim": "Revision-aware, atomic edit contracts with lock checks can keep accepted composition state unchanged when proposals are stale, invalid or touch locked units, at the cost of refusing some valid proposals (a protection-versus-completion tradeoff); support comes from transaction and groupware literature by analogy, not from music-editing studies.",
+ "revised_claim": "Revision-aware, atomic edit contracts with lock checks can keep accepted composition state unchanged when proposals are stale, invalid or touch locked units, at the cost of refusing some valid proposals (a protection-versus-completion tradeoff). The false-refusal (valid proposals refused) and completion rates of such contracts are unmeasured in the literature found here (the only music-domain report, SeraEdit, was read as abstract only), so the claim covers preservation only, not usefulness; all support comes from transaction, recovery and groupware literature by analogy (indirect links), not from music-editing studies.",
  "reasons": [
   {
    "id": "C07-R1",
@@ -26,9 +26,11 @@
      "entailment": "This is the canonical optimistic scheme a revision check instantiates: conflict with intervening commits is detected at commit time rather than prevented up front.",
      "context": "Database/transaction systems; not music, not AI-proposed edits",
      "limitations": "Transfer to a single-user song workspace with AI proposals is by analogy; no music or LLM data; validation is on read/write sets, whereas a revision check compares whole-state revision numbers (coarser).",
-     "directness": "direct",
+     "directness": "indirect",
      "counterevidence": "p.219: repeated validation failure can starve a transaction; the authors fall back to locking the whole database.",
-     "cache_sha256": "5bd2f2e7b2356de972e7e6bd19ebc229568dd7968bc01acc3583038003ce364e"
+     "cache_sha256": "5bd2f2e7b2356de972e7e6bd19ebc229568dd7968bc01acc3583038003ce364e",
+     "revision": 2,
+     "change": "relabelled direct->indirect per review-C07-C08-C09-C20 (database/file-system/versioning result transfers to a music workspace only by analogy)"
     },
     {
      "work_key": "doi:10.1145/223784.223785",
@@ -47,9 +49,11 @@
      "entailment": "Stale edits in a workspace are lost updates; the paper shows that a commit-time check on concurrent writes is sufficient to prevent them.",
      "context": "Database/transaction systems; not music, not AI-proposed edits",
      "limitations": "Transfer to a single-user song workspace with AI proposals is by analogy; no music or LLM data",
-     "directness": "direct",
+     "directness": "indirect",
      "counterevidence": "Sec 4.2: Snapshot Isolation still permits write skew (A5B), i.e. per-item conflict checks miss violations of constraints spanning items.",
-     "cache_sha256": "734e83d498b9730ed5a2c73edbff9785df965b64f67a4924ea2672d7f757c818"
+     "cache_sha256": "734e83d498b9730ed5a2c73edbff9785df965b64f67a4924ea2672d7f757c818",
+     "revision": 2,
+     "change": "relabelled direct->indirect per review-C07-C08-C09-C20 (database/file-system/versioning result transfers to a music workspace only by analogy)"
     },
     {
      "work_key": "url:jimgray.azurewebsites.net/papers/thetransactionconcept.pdf",
@@ -67,10 +71,12 @@
      "finding": "In Reed's version-oriented scheme each write starts a new version interval, and a transaction whose time does not exceed the latest version's start is aborted as an attempt to rewrite history.",
      "entailment": "Shows a version/timestamp comparison used as a staleness test that refuses out-of-date writes.",
      "context": "Database/transaction systems; not music, not AI-proposed edits",
-     "limitations": "Secondary description of Reed's proposal inside a position paper; Transfer to a single-user song workspace with AI proposals is by analogy; no music or LLM data",
+     "limitations": "Secondary description of Reed's proposal inside a position paper; Transfer to a single-user song workspace with AI proposals is by analogy; no music or LLM data; cite Reed (1978) directly if a copy is obtained",
      "directness": "indirect",
-     "counterevidence": "none found",
-     "cache_sha256": "d1ea5a8e011ba6432f40fb5eaa7f9afdf665969a5b91cdf8037a235bbc7b3398"
+     "counterevidence": "TR pp.9-10 ('Waits are aborts'): in time-domain (version-oriented) systems conflicts abort the writer, which may preclude long-running update transactions.",
+     "cache_sha256": "d1ea5a8e011ba6432f40fb5eaa7f9afdf665969a5b91cdf8037a235bbc7b3398",
+     "revision": 2,
+     "change": "counterevidence 'none found' replaced with the reviewer-identified TR pp.9-10 passage (re-read in cache gray1981.txt lines 353-355)"
     }
    ],
    "contrary": [
@@ -94,6 +100,24 @@
      "locator": "Sec 4.1, p.168",
      "finding": "CRDTs merge concurrent changes automatically and keep conflicting values for the same property for later resolution instead of rejecting one side.",
      "bearing": "Merging is a credible alternative to refusal; rejection is a design choice, not the only way to preserve accepted state."
+    },
+    {
+     "work_key": "url:jimgray.azurewebsites.net/papers/thetransactionconcept.pdf",
+     "title": "The Transaction Concept: Virtues and Limitations",
+     "locator": "TR pp.9-10 (problems of time-domain addressing, item 2)",
+     "finding": "In version-oriented systems conflicts abort the writer rather than making it wait, which may preclude long-running update transactions.",
+     "bearing": "Revision checks protect accepted state by refusing; long or frequently overlapping AI proposals on an actively edited song may be refused repeatedly.",
+     "revision": 2,
+     "change": "added from review missed_contrary"
+    },
+    {
+     "work_key": "doi:10.1145/32204.32220",
+     "title": "Concurrency control performance modeling: alternatives and implications (Agrawal, Carey, Livny; ACM TODS 12(4):609-654, 1987)",
+     "locator": "Sec 7 'Conclusions and implications', pp.650-651",
+     "finding": "In simulation, blocking (two-phase locking) outperformed immediate-restart and optimistic control at medium to high resource utilization; the optimistic algorithm did best only when utilization was low (e.g. interactive use with long think times), and both blocking and optimistic schemes thrash as concurrency grows.",
+     "bearing": "Validate-and-refuse schemes pay restart (redo) costs under contention; the benefit depends on workload, so refusal cost must be measured in-system. Read via a course-hosted copy (web.eecs.umich.edu), cache sha256 d6b37df3db8655bdb94642a7ce4877713a99c21b860eaae763816bbe651410b8; Crossref identity verified.",
+     "revision": 2,
+     "change": "reviewer candidate read in full and added as contrary"
     }
    ],
    "note": "Original wording implies revision checks detect all stale edits; literature supports detection of write-write/read-write conflicts at the checked granularity only."
@@ -101,8 +125,8 @@
   {
    "id": "C07-R2",
    "text": "Because atomic commit avoids partial changes.",
-   "revised_text": "same",
-   "status": "supported",
+   "revised_text": "Because atomic commit, when correctly implemented on the actual storage stack, avoids partial changes.",
+   "status": "narrowed",
    "links": [
     {
      "work_key": "url:jimgray.azurewebsites.net/papers/thetransactionconcept.pdf",
@@ -120,10 +144,12 @@
      "finding": "Defines transactions as atomic and durable: either all actions are done and the transaction commits, or none of its effects survive and it aborts.",
      "entailment": "Atomic commit is defined exactly as the absence of partial effects.",
      "context": "Database/transaction systems; not music, not AI-proposed edits",
-     "limitations": "Conceptual definition, not an empirical result; Transfer to a single-user song workspace with AI proposals is by analogy; no music or LLM data",
-     "directness": "direct",
+     "limitations": "Conceptual definition, not an empirical result; Transfer to a single-user song workspace with AI proposals is by analogy; no music or LLM data; definitional rather than empirical",
+     "directness": "indirect",
      "counterevidence": "pp.1-2: 'real' actions cannot be undone and must be deferred until commit.",
-     "cache_sha256": "d1ea5a8e011ba6432f40fb5eaa7f9afdf665969a5b91cdf8037a235bbc7b3398"
+     "cache_sha256": "d1ea5a8e011ba6432f40fb5eaa7f9afdf665969a5b91cdf8037a235bbc7b3398",
+     "revision": 2,
+     "change": "relabelled direct->indirect per review-C07-C08-C09-C20 (database/file-system/versioning result transfers to a music workspace only by analogy); noted definitional character"
     },
     {
      "work_key": "doi:10.1145/289.291",
@@ -141,10 +167,12 @@
      "finding": "States the all-or-nothing atomicity property and specifies that recovery after a crash must remove all effects of incomplete transactions, yielding a transaction-consistent database.",
      "entailment": "Explains how an atomic commit protocol guarantees that a crash or abort leaves no partially applied change.",
      "context": "Database/transaction systems; not music, not AI-proposed edits",
-     "limitations": "Transfer to a single-user song workspace with AI proposals is by analogy; no music or LLM data",
-     "directness": "direct",
+     "limitations": "Transfer to a single-user song workspace with AI proposals is by analogy; no music or LLM data; definitional rather than empirical",
+     "directness": "indirect",
      "counterevidence": "p.292: CAD design steps lasting days are treated as non-atomic long transactions.",
-     "cache_sha256": "13dc152edc43c749f094bef0d60d4faf5c9596406c2b39c8d3f57f818e207055"
+     "cache_sha256": "13dc152edc43c749f094bef0d60d4faf5c9596406c2b39c8d3f57f818e207055",
+     "revision": 2,
+     "change": "relabelled direct->indirect per review-C07-C08-C09-C20 (database/file-system/versioning result transfers to a music workspace only by analogy); noted definitional character"
     },
     {
      "work_key": "url:usenix.org/conference/osdi14/technical-sessions/presentation/pillai",
@@ -160,21 +188,25 @@
      "access": "full_text",
      "locator": "Sec 4.3 'Summary' (60 vulnerabilities); Sec 4.4.1 'Atomicity across system calls'; Table 3",
      "finding": "Testing 11 applications found 60 crash vulnerabilities in their update protocols, including cases where updates spanning several system calls were not atomic, causing corruption or inaccessible data.",
-     "entailment": "Empirical evidence that without a correct atomic update protocol, interrupted multi-step writes leave partial, damaging state.",
+     "entailment": "Empirical evidence that atomicity is a property of a correct implementation on a given storage stack: update protocols that assumed atomic multi-call updates were vulnerable to crashes, so the reason holds only conditionally.",
      "context": "Crash-state exploration of real applications (databases, version control, key-value stores) on Linux file systems",
      "limitations": "Applications were not music tools; results depend on file-system behaviour",
-     "directness": "direct",
-     "counterevidence": "Sec 4.1 and discussion before Sec 5: SQLite's default rollback journal did not provide durability, so atomicity claims depend on configuration.",
-     "cache_sha256": "4f802c5aa5f5d6f367d0fc14a6314cf26972065bfaf4bfd3d45867b1606da47e"
+     "directness": "indirect",
+     "counterevidence": "Sec 4.4.1: atomicity-across-system-calls vulnerabilities had minor consequences for three of four affected applications and this class seemed to affect applications less than other classes. Sec 4.1/discussion: SQLite's default rollback journal did not provide durability.",
+     "cache_sha256": "4f802c5aa5f5d6f367d0fc14a6314cf26972065bfaf4bfd3d45867b1606da47e",
+     "revision": 2,
+     "change": "relabelled direct->indirect per review-C07-C08-C09-C20 (database/file-system/versioning result transfers to a music workspace only by analogy); entailment toned down and Sec 4.4.1 qualifier added per review"
     }
    ],
    "contrary": [
     {
      "work_key": "doi:10.1145/289.291",
      "title": "Principles of transaction-oriented database recovery",
-     "locator": "Sec 1.2, p.292",
+     "locator": "Sec 1.3, p.292",
      "finding": "Long design transactions (CAD) are consistent, isolated and durable but not atomic.",
-     "bearing": "Very long creative edits may not fit a single atomic commit; MidiGenesis-style small commits are needed."
+     "bearing": "Very long creative edits may not fit a single atomic commit; MidiGenesis-style small commits are needed.",
+     "revision": 2,
+     "change": "locator corrected from Sec 1.2 to Sec 1.3 per review"
     },
     {
      "work_key": "url:jimgray.azurewebsites.net/papers/thetransactionconcept.pdf",
@@ -182,9 +214,18 @@
      "locator": "'Long-lived transactions', TR p.19",
      "finding": "Locking-based transactions scale poorly to lifetimes of days; Gray proposes lower consistency and save points.",
      "bearing": "Atomicity is cheap only for short changes."
+    },
+    {
+     "work_key": "url:usenix.org/conference/osdi14/technical-sessions/presentation/pillai",
+     "title": "All File Systems Are Not Created Equal: On the Complexity of Crafting Crash-Consistent Applications",
+     "locator": "Sec 4.4.1",
+     "finding": "Atomicity-across-system-call vulnerabilities mostly had minor consequences and affected applications less than other vulnerability classes.",
+     "bearing": "Tempers the claim that non-atomic multi-step writes necessarily leave damaging state; ordering and durability failures matter more.",
+     "revision": 2,
+     "change": "added from review missed_contrary"
     }
    ],
-   "note": ""
+   "note": "Narrowed per review: Gray and Haerder/Reuter define atomicity (definitional, not empirical); Pillai et al. show that claimed atomic update protocols often fail on real file systems, so atomicity holds only if correctly implemented."
   },
   {
    "id": "C07-R3",
@@ -231,8 +272,10 @@
      "context": "Real-time groupware design analysis (drawing and text editors); no controlled experiment",
      "limitations": "Design analysis with anecdotal examples; not music, no AI",
      "directness": "indirect",
-     "counterevidence": "Same section: blocking on locks interrupts interaction flow.",
-     "cache_sha256": "fe6dc79db0e23ed3f3d0d12fc80966d32046e3ebf6ae93a9e521508934ee955a"
+     "counterevidence": "Same section: blocking on locks interrupts interaction flow. Preceding section: conflicts in groupware may be rare because people mediate their own actions, so computer-mediated concurrency control may matter little.",
+     "cache_sha256": "fe6dc79db0e23ed3f3d0d12fc80966d32046e3ebf6ae93a9e521508934ee955a",
+     "revision": 2,
+     "change": "added reviewer-identified contrary from the section preceding Groupware and Locking"
     },
     {
      "work_key": "doi:10.1145/67544.66963",
@@ -252,8 +295,10 @@
      "context": "Real-time groupware (GROVE outline editor)",
      "limitations": "Argument rather than measurement; the paper then proposes operational transformation instead of locks",
      "directness": "indirect",
-     "counterevidence": "none found",
-     "cache_sha256": "529b5cd8ada1e6fd4c297e149fa2d83bad46e886399886f94b5b64821b9fa73c"
+     "counterevidence": "Sec 2.2 onward: the authors reject locking for real-time groupware and propose operation transformation (same work also listed under contrary; one work, two bearings).",
+     "cache_sha256": "529b5cd8ada1e6fd4c297e149fa2d83bad46e886399886f94b5b64821b9fa73c",
+     "revision": 2,
+     "change": "counterevidence now states the same-work contrary bearing, per review (present once with both bearings)"
     }
    ],
    "contrary": [
@@ -263,6 +308,15 @@
      "locator": "Sec 2.2",
      "finding": "Authors reject locking for real-time groupware in favour of operation transformation.",
      "bearing": "Locks are not the only way to protect content; they may over-constrain collaboration."
+    },
+    {
+     "work_key": "doi:10.1145/192844.193011",
+     "title": "Real time groupware as a distributed system: concurrency control and its effect on the interface",
+     "locator": "Section preceding 'Groupware and Locking'",
+     "finding": "Conflicts may be rare in groupware because people mediate themselves (social protocol), so computer-mediated concurrency control may be largely unnecessary.",
+     "bearing": "Locks may add little protection when a single owner coordinates edits; their value in a song workspace depends on how often AI proposals collide with locked material, which is unmeasured.",
+     "revision": 2,
+     "change": "added from review missed_contrary"
     }
    ],
    "note": "Literature concerns concurrency locks; MidiGenesis track/note locks are authorization-style policy locks. The analogy is explicit, so links are indirect."
@@ -270,8 +324,8 @@
   {
    "id": "C07-R4",
    "text": "Because rejection preserves previous state.",
-   "revised_text": "same",
-   "status": "supported",
+   "revised_text": "Because a refused proposal is never applied to the committed store (deferred-update, intentions-list or shadow-version designs keep the last committed state intact), rejection leaves previously accepted state unchanged; this is a consequence of the R1/R2 mechanisms rather than independent evidence of benefit.",
+   "status": "narrowed",
    "links": [
     {
      "work_key": "doi:10.1145/319566.319567",
@@ -289,10 +343,12 @@
      "finding": "All writes during the read phase go to local copies that become global only in the write phase after successful validation; on abort the copies are simply deleted.",
      "entailment": "Rejection before the write phase leaves the shared state untouched by construction.",
      "context": "Database/transaction systems; not music, not AI-proposed edits",
-     "limitations": "Transfer to a single-user song workspace with AI proposals is by analogy; no music or LLM data",
-     "directness": "direct",
+     "limitations": "Transfer to a single-user song workspace with AI proposals is by analogy; no music or LLM data; same work as used under R1/R2 (not independent support for R4)",
+     "directness": "indirect",
      "counterevidence": "none found",
-     "cache_sha256": "5bd2f2e7b2356de972e7e6bd19ebc229568dd7968bc01acc3583038003ce364e"
+     "cache_sha256": "5bd2f2e7b2356de972e7e6bd19ebc229568dd7968bc01acc3583038003ce364e",
+     "revision": 2,
+     "change": "relabelled direct->indirect per review-C07-C08-C09-C20 (database/file-system/versioning result transfers to a music workspace only by analogy); flagged as reused from R1/R2"
     },
     {
      "work_key": "doi:10.1145/289.291",
@@ -310,10 +366,12 @@
      "finding": "Transaction UNDO removes all effects of an aborted transaction from the database and does not influence any other transaction.",
      "entailment": "A rejected (aborted) change leaves the previously committed state intact.",
      "context": "Database/transaction systems; not music, not AI-proposed edits",
-     "limitations": "Transfer to a single-user song workspace with AI proposals is by analogy; no music or LLM data",
-     "directness": "direct",
+     "limitations": "Transfer to a single-user song workspace with AI proposals is by analogy; no music or LLM data; same work as used under R1/R2 (not independent support for R4)",
+     "directness": "indirect",
      "counterevidence": "none found",
-     "cache_sha256": "13dc152edc43c749f094bef0d60d4faf5c9596406c2b39c8d3f57f818e207055"
+     "cache_sha256": "13dc152edc43c749f094bef0d60d4faf5c9596406c2b39c8d3f57f818e207055",
+     "revision": 2,
+     "change": "relabelled direct->indirect per review-C07-C08-C09-C20 (database/file-system/versioning result transfers to a music workspace only by analogy); flagged as reused from R1/R2"
     },
     {
      "work_key": "doi:10.1145/223784.223785",
@@ -328,13 +386,38 @@
      "version": "published",
      "access": "full_text",
      "locator": "Sec 4.2, TR p.6",
-     "finding": "Under first-committer-wins the later conflicting writer aborts, and the earlier committed write remains visible to later transactions.",
+     "finding": "Under first-committer-wins the later conflicting writer aborts, which prevents the lost-update phenomenon P4; that the earlier committed write stays in place is an inference from Snapshot Isolation semantics, not a stated sentence.",
      "entailment": "Shows that refusing the conflicting proposal is what preserves already-accepted work.",
      "context": "Database/transaction systems; not music, not AI-proposed edits",
-     "limitations": "Transfer to a single-user song workspace with AI proposals is by analogy; no music or LLM data",
-     "directness": "direct",
+     "limitations": "Transfer to a single-user song workspace with AI proposals is by analogy; no music or LLM data; same work as used under R1 (not independent support for R4)",
+     "directness": "indirect",
      "counterevidence": "none found",
-     "cache_sha256": "734e83d498b9730ed5a2c73edbff9785df965b64f67a4924ea2672d7f757c818"
+     "cache_sha256": "734e83d498b9730ed5a2c73edbff9785df965b64f67a4924ea2672d7f757c818",
+     "revision": 2,
+     "change": "relabelled direct->indirect per review-C07-C08-C09-C20 (database/file-system/versioning result transfers to a music workspace only by analogy); finding corrected (persistence of the earlier write is inferred, per review); flagged as reused"
+    },
+    {
+     "work_key": "isbn:0-201-10715-5",
+     "title": "Concurrency Control and Recovery in Database Systems (Chapter 6, Centralized Recovery)",
+     "authors": "Philip A. Bernstein; Vassos Hadzilacos; Nathan Goodman",
+     "year": 1987,
+     "venue": "Addison-Wesley, Reading MA (book; author-hosted free copy at Microsoft Research)",
+     "doi": "",
+     "arxiv": "",
+     "openalex": "",
+     "url": "https://www.microsoft.com/en-us/research/people/philbe/book/",
+     "version": "published",
+     "access": "full_text",
+     "locator": "Ch.6, Sec 6.6 'The no-undo/redo algorithm' pp.198-200 (intentions lists); Sec 6.7 'The no-undo/no-redo algorithm' pp.201-205 (shadow versions, Comments A and D)",
+     "finding": "In no-undo recovery designs the updates of an uncommitted transaction are kept out of the stable database (in an intentions list or as new versions beside the shadow copy); an aborting transaction's intentions list is simply discarded, and under the shadow-version algorithm the stable database always contains the last committed state.",
+     "entailment": "Refusing a proposal whose changes were staged outside the committed store leaves the committed state untouched by construction.",
+     "context": "Database recovery algorithms (textbook chapter); not music, not AI-proposed edits",
+     "limitations": "Textbook exposition of algorithms, not an empirical study; transfers to a song workspace by analogy. The chapter notes costs: indirect access and loss of data layout for shadowing (p.205). Chapter read as an author-hosted PDF; use is governed by the copyright notice in the book preface.",
+     "directness": "indirect",
+     "counterevidence": "p.205: shadow versions make storage access indirect and destroy the original layout; reclaiming uncommitted versions may be costly.",
+     "cache_sha256": "b08a2aa3f5cebfd07e1d8c2f30c5855295feffeedd589e6f27f77f2f8856e702",
+     "change": "new distinct work for R4 (review: R4 reused only R1/R2 works)",
+     "revision": 2
     }
    ],
    "contrary": [
@@ -347,16 +430,36 @@
     },
     {
      "work_key": "doi:10.1016/j.softx.2026.103158",
-     "title": "",
+     "title": "SeraEdit: Scoped and validated language-guided MusicXML editing (Yuan Gao; SoftwareX 36, 2026)",
      "locator": "Abstract (abstract only, provisional)",
      "finding": "SeraEdit, a scoped and validated MusicXML editing system, reports no measured non-target changes in 73 outputs but 34 erroneous refusals of executable tasks.",
-     "bearing": "Closest music-domain evidence: preservation is bought with false rejections. Abstract only; full text not accessible (403)."
+     "bearing": "Closest music-domain evidence: preservation is bought with false rejections. Abstract only; full text not accessible (403).",
+     "revision": 2,
+     "change": "title filled from Crossref (identity verified by reviewer); still abstract-only, provisional"
+    },
+    {
+     "work_key": "url:jimgray.azurewebsites.net/papers/thetransactionconcept.pdf",
+     "title": "The Transaction Concept: Virtues and Limitations",
+     "locator": "TR pp.9-10 (item 2, 'Waits are aborts')",
+     "finding": "In version-oriented systems conflicts abort the writer, which may preclude long-running update transactions.",
+     "bearing": "Preservation by refusal can starve long or overlapping proposals; preserved state does not imply completed work.",
+     "revision": 2,
+     "change": "added from review missed_contrary"
+    },
+    {
+     "work_key": "doi:10.1145/32204.32220",
+     "title": "Concurrency control performance modeling: alternatives and implications",
+     "locator": "Sec 7, pp.650-651",
+     "finding": "Restart-oriented (optimistic, immediate-restart) control lost to blocking at medium-high resource utilization and thrashed at high concurrency.",
+     "bearing": "Rejection has a cost (wasted and repeated work) that grows with contention.",
+     "revision": 2,
+     "change": "reviewer candidate read in full and added as contrary"
     }
    ],
-   "note": ""
+   "note": "Original: 'Because rejection preserves previous state.' Review found it near-tautological and supported only by works reused from R1/R2. Narrowed to the deferred-update property and given one distinct work (Bernstein, Hadzilacos and Goodman 1987, Ch.6). The reused works remain but add no independent support. Preservation by refusal says nothing about how many valid proposals are refused; that rate is unmeasured here."
   }
  ],
- "counterargument": "State preservation may come from conservatism rather than revision awareness: any system that refuses most proposals preserves state. The relevant metric is the protection-versus-completion tradeoff (false refusals), as SeraEdit's abstract reports. Merging approaches (OT, CRDTs; Ellis and Gibbs 1989; Kleppmann et al. 2019) preserve concurrent work without rejection, so rejection-based contracts are one option among several.",
+ "counterargument": "State preservation may come from conservatism rather than revision awareness: any system that refuses most proposals preserves state, so the relevant metric is the protection-versus-completion tradeoff (false refusals), which no full-text work found here measures (SeraEdit's abstract reports 34 erroneous refusals, abstract only). Optimistic validate-and-refuse schemes also degrade under contention (Agrawal et al. 1987; Gray 1981 'waits are aborts'), and merging approaches (OT, CRDTs; Ellis and Gibbs 1989; Kleppmann et al. 2019) preserve concurrent work without rejection, so rejection-based contracts are one option among several.",
  "closest_work": [
   {
    "work_key": "doi:10.1016/j.softx.2026.103158",
@@ -367,5 +470,5 @@
    "how_it_compares": "Local-first software with CRDTs merges concurrent edits instead of refusing stale ones; MidiGenesis instead refuses stale revisions."
   }
  ],
- "gaps": "No peer-reviewed study of revision-checked edit contracts for AI-proposed music edits was found apart from SeraEdit (abstract only). All transaction literature is database or groupware; transfer is by analogy. ARIES (Mohan et al. 1992) not read in full (no lawful copy fetched). Track-lock evidence concerns concurrency locks, not policy locks."
+ "gaps": "No peer-reviewed full-text study of revision-checked edit contracts for AI-proposed music edits was found; SeraEdit (the closest system) is abstract-only. The false-refusal and completion rates of refusal-based contracts are unmeasured in the literature found here and must come from the paper's own experiment, labelled as such. All transaction, recovery and groupware links are indirect (analogy); direct countable links: 0. Fekete et al. 2005 (Making snapshot isolation serializable) and Reed 1978 were not read; ARIES not read in full. Track-lock evidence concerns concurrency locks, not policy locks."
 }

@@ -17,3 +17,10 @@ url:colinraffel.com/publications/ismir2014mir_eval.pdf,mir_eval: A Transparent I
 arxiv:2008.07142,POP909 (wrong ID fetched),2020,title,exclude,wrong arXiv ID; not MusPy,C08-R1
 doi:10.48550/arxiv.2606.31595,Dilemmadata: On the Interoperability of Heterogeneous Roman Numeral Datasets,2026,title,exclude,"harmonic annotation datasets, not MIDI/MusicXML roundtrip; not read",C08-R1
 doi:10.48550/arxiv.2610.38545,TSM diff: parallel-tree-traversal comparison of music score files,2026,title,exclude,not read in time; candidate for C08-R4 follow-up,C08-R4
+doi:10.5281/zenodo.1418160,Further Steps Towards a Standard Testbed for Optical Music Recognition,2016,full_text,include,revision 2: canonized MusicXML comparison metrics vs human judgements,C08-R4
+doi:10.1007/978-3-031-70552-6_4,Practical End-to-End Optical Music Recognition for Pianoform Music,2024,full_text,include,revision 2: canonicalization + TEDn measures representation loss,C08-R4
+arxiv:2506.10488,Sheet Music Benchmark: Standardized Optical Music Recognition Evaluation,2025,abstract,exclude,"revision 2: OMR-NED via musicdiff; overlaps Hajic/Mayer; not needed, not read in full",C08-R4
+doi:10.1007/s10032-024-00485-8,A unified representation framework for the evaluation of Optical Music Recognition systems,2024,abstract,exclude,revision 2: proposes a new representation; not read in full,C08-R4
+doi:10.1162/comj_a_00691,Using Music Features for Managing Revisions and Variants of Musical Scores,2023,title,exclude,revision 2: PDF not retrievable (HTML returned),C08-R4
+doi:10.5281/zenodo.4245380,MusPy: A Toolkit for Symbolic Music Generation (ISMIR 2020),2020,full_text,include,revision 2: published version of arxiv:2008.01951,C08-R1
+doi:10.5281/zenodo.10265229,Impact of Time and Note Duration Tokenizations on Deep Learning Symbolic Music Modeling (ISMIR 2023),2023,full_text,include,revision 2: published version of arxiv:2310.08497,C08-R2
