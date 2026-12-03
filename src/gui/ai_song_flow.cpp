@@ -295,10 +295,12 @@ bool AiSongFlow::approvePlan() {
     }
     p.useProvider = roleProvider != nullptr;
     // MG-611: the roles use their musical tools when the connection reports tool use; each tool loop is recorded on the
-    // adopted session's task of the same role. A tool loop makes up to 4 provider calls, so the generation gets 12 in
-    // all (the connection's spend limit still applies); without tool use the old single requests stay within the same cap.
+    // adopted session's task of the same role. MG-607 follow-up 2026-12-02: the generation gets the session maximum of 32
+    // provider calls, shared fairly between the roles that may use the provider (Coordinator::fairCallShare), so every
+    // generation role gets a short tool loop instead of the first few roles spending the budget (the connection's spend
+    // limit still applies); without tool use the single requests stay within the same cap.
     p.useTools = true;
-    p.providerCalls = 12;
+    p.providerCalls = 32;
     if (roleProvider && roleProvider->capabilities().toolUse)  // MG-611 T022: say so, with the cost note
         generationNote += tr(" The roles may use musical tools: up to %1 provider calls (%2).")
                               .arg(p.providerCalls)
