@@ -24,6 +24,7 @@
 #include "midigenesis/mgl/schema.h"
 #include "midigenesis/mgl/semantic.h"
 #include "midigenesis/mgl/format.h"
+#include "midigenesis/mgl/lint.h"
 #include "midigenesis/mgl/parser.h"
 #include "midigenesis/mgl/preview.h"
 #include "midigenesis/mgl/robustness.h"
@@ -208,6 +209,22 @@ int cmdValidate(const Args& a) {
     if (!doc) return ec;
     auto r = mgl::previewCompile(*doc);
     printDiagnostics(a.positional[0], r.diagnostics);
+    if (a.has("lint")) {  // MG-619: plan lint after validation (also when validation failed, so structural findings still show)
+        const auto lint = mgl::lintPlan(*doc);
+        if (a.has("json")) {
+            Json out = mgl::lintReportJson(lint);
+            out["validation"] = diagnosticsJson(r.diagnostics);
+            out["validationOk"] = Json(r.ok);
+            std::cout << out.dump(2) << "\n";
+        } else {
+            for (const auto& f : lint.findings) std::cout << a.positional[0] << ": " << mgl::formatLintFinding(f) << "\n";
+            for (const auto& [rule, why] : lint.rulesSkipped) std::cout << a.positional[0] << ": skipped " << rule << ": " << why << "\n";
+            std::cout << "lint " << a.positional[0] << " errors=" << lint.errors() << " warnings=" << lint.warnings() << "\n";
+        }
+        if (!r.ok) return code(mgl::cliExitCode(r.diagnostics));
+        if (!lint.ok()) return code(CliExit::Validation);
+        if (a.has("json")) return 0;
+    }
     if (!r.ok) return code(mgl::cliExitCode(r.diagnostics));
     std::size_t warnings = 0, notes = 0;
     for (const auto& d : r.diagnostics) {
@@ -538,7 +555,7 @@ int runMglCommand(int argc, char** argv) {
     if (argc < 3) return usage("missing subcommand");
     const std::string sub = argv[2];
     const std::set<std::string> valued = {"out", "seed", "project", "base", "source-map", "out-plan", "out-project", "iterations"};
-    const std::set<std::string> boolean = {"json", "check", "dry-run"};
+    const std::set<std::string> boolean = {"json", "check", "dry-run", "lint"};
     Args a = parseArgs(argc, argv, 3, valued, boolean);
     if (!a.error.empty()) return usage(a.error);
     if (sub == "validate") return cmdValidate(a);

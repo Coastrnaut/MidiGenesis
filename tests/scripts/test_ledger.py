@@ -137,6 +137,8 @@ class LedgerValidatorTest(unittest.TestCase):
         # MG-611: plus the Round 4 owner amendments appended with `amend-round4`
         amended = sum(1 for a in L.ROUND4_AMENDMENTS if a in ids) if "round4" in self.d else 0
         last = (610 if "round4" in self.d else 581) + amended
+        if "round5" in self.d:  # MG-612: the Round 5 extension appends MG-612..MG-643 after the amendments
+            last = 643
         self.assertEqual(ids, [f"MG-{i:03d}" for i in range(1, last + 1)])
         self.assertEqual(self.d["features"][301]["predecessors"], ["MG-301"])
         self.d["features"][301]["predecessors"] = ["MG-300"]
