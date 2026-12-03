@@ -149,3 +149,16 @@ MVP = US1 (verified merges). Then US2 note, then US3 directness and trail, then 
 
 - [X] T044 Mark M6(GPT)3 "(pending re-review)" in the C17-R1 argument_note, per FR-006 (partial)
 - [X] T045 Add `answer_type` (a/b/c/d) to every C17-R1 `redteam_response` item, per the redteam_response answer-code contract (missing)
+
+## Phase 15: Convergence
+
+- [X] T046 Fix the M6(GPT)3 link: overlapping CIs only vs MMT (3.29 +/- 0.09 vs 3.20 +/- 0.09), not vs ComposerX (2.97 +/- 0.10); Table 6 CIs overlap on every aspect, no test; it compares with the unplanned MMT on curated outputs but has no plan ablation and no brief-adherence comparison with an unplanned arm; MIDICaps descriptions derive from the reference songs (reviewer's background, not in the paper); openalex W4414140891; review_status reviewed (review-round5), per review-round5-C17.json links M6(GPT)3 (contradicts)
+- [X] T047 Reword the C17-R1 argument_note M6 clause to "has no plan ablation (it beat the unplanned MMT only on curated best outputs, CIs overlapping)" and drop "(pending re-review)", per review-round5-C17.json argument_notes C17-R1 (contradicts)
+- [X] T048 Replace the stale R1 must_answer redteam_response TOMI wording with "every arm had the same given section sequence, so plan vs no plan was not tested; the gain needed the LLM plus reuse links", per review-round5-C17.json claim_wording stale_text (contradicts)
+- [X] T049 Add "on brief adherence" to the R1 no_direct_search sentence on comparing an LLM-authored plan with an unplanned arm, per review-round5-C17.json no_direct_search_review (partial)
+- [X] T050 TOMI contrary: note the given section sequence holds for the evaluation only (Sec 3.2: the ICL prompt can let the LLM plan structure); record that ILS/FAD are computed on audio embeddings, so under the strict rule directness is indirect (contrary, no count effect), per review-round5-C17.json contrary_reviews TOMI (partial)
+- [X] T051 Add source_url to the TOMI, ChatMusician and Suri contrary entries, append a round-5 sentence to the R1 note and a wording_log entry, per review-round5-C17.json provenance contrary_hygiene (partial)
+
+## Phase 16: Convergence
+
+- [X] T052 Replace "(awaiting re-review)" after M6(GPT)3 in the C17-R1 note with "(reviewed partial in review-round5-C17)", per review-round5-C17.json claim_wording stale_text pending markers (partial)
