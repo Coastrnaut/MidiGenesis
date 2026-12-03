@@ -1,0 +1,13 @@
+work_key,title,year,stage,decision,reason,claim_reason
+doi:10.1613/jair.3908,AI Methods in Algorithmic Composition: A Comprehensive Survey,2013,full_text,include,finding verified in full text,C03-R1; C03-R3
+doi:10.1145/3108242,A Functional Taxonomy of Music Generation Systems,2017,full_text,include,finding verified in full text,C03-R1
+doi:10.1109/taffc.2017.2737984,MorpheuS: Generating Structured Music with Constrained Patterns and Tension,2019,full_text,include,finding verified in full text,C03-R1; C03-R2
+arxiv:2208.14345,MeloForm: Generating Melody with Musical Form based on Expert Systems and Neural Networks,2022,full_text,include,finding verified in full text,C03-R2
+arxiv:1709.01620,Deep Learning Techniques for Music Generation -- A Survey,2017,full_text,include,finding verified in full text,C03-R3
+doi:10.1007/s10994-023-06309-w,Deep learning's shallow gains: a comparative evaluation of algorithms for automatic music generation,2023,full_text,include,finding verified in full text,C03-R3
+doi:10.1609/aaai.v32i1.11694,Deep Reinforcement Learning That Matters,2018,full_text,include,finding verified in full text,C03-R4
+arxiv:2103.03098,Accounting for Variance in Machine Learning Benchmarks,2021,full_text,include,finding verified in full text,C03-R4
+arxiv:1612.01010,DeepBach: a Steerable Model for Bach Chorales Generation,2017,full_text,include,contrary statement verified,C03-R1
+arxiv:2008.01951,MusPy: A Toolkit for Symbolic Music Generation,2020,full_text,exclude,"reproducibility is a motivation, no empirical reproducibility finding",C03-R4
+doi:10.1007/978-3-319-70163-9,Deep Learning Techniques for Music Generation (book),2019,title,exclude,book not read; arXiv survey version used,C03-R3
+doi:10.1007/s00521-020-05399-0,"From artificial neural networks to deep learning for music generation: history, concepts and trends",2020,title,exclude,not read,C03-R3

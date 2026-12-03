@@ -1,0 +1,21 @@
+work_key,title,year,stage,decision,reason,claim_reason
+arxiv:2306.00110,MuseCoco: Generating Symbolic Music from Text,2023,full_text,include,finding verified in full text,C01-R1
+arxiv:2201.10936,FIGARO: Generating Symbolic Music with Fine-Grained Artistic Control,2023,full_text,include,finding verified in full text,C01-R1
+doi:10.5281/zenodo.5574609,Controllable deep melody generation via hierarchical music structure representation,2021,full_text,include,finding verified in full text,C01-R1
+acl:2024.findings-acl.373,ChatMusician: Understanding and Generating Music Intrinsically with LLM,2024,full_text,include,finding verified in full text,C01-R2
+arxiv:2201.11227,Synchromesh: Reliable code generation from pre-trained language models,2022,full_text,include,finding verified in full text,C01-R2
+doi:10.18653/v1/2021.emnlp-main.779,PICARD: Parsing Incrementally for Constrained Auto-Regressive Decoding from Language Models,2021,full_text,include,finding verified in full text,C01-R2
+arxiv:2408.04667,"Non-Determinism of ""Deterministic"" LLM Settings",2024,full_text,include,finding verified in full text,C01-R3
+doi:10.1145/3697010,An Empirical Study of the Non-Determinism of ChatGPT in Code Generation,2025,full_text,include,finding verified in full text,C01-R3
+arxiv:1612.01010,DeepBach: a Steerable Model for Bach Chorales Generation,2017,full_text,include,finding verified in full text,C01-R4
+arxiv:2306.08620,Anticipatory Music Transformer,2024,full_text,include,finding verified in full text,C01-R4
+arxiv:2008.06048,MMM : Exploring Conditional Multi-Track Music Generation with the Transformer,2020,full_text,include,finding verified in full text,C01-R4
+doi:10.1609/aaai.v39i22.34516,Text2midi: Generating Symbolic Music from Captions,2025,full_text,include,contrary evidence verified in full text,C01-R1
+arxiv:2404.06393,MuPT: A Generative Symbolic Music Pretrained Transformer,2024,full_text,include,contrary/qualifying evidence verified,C01-R2
+arxiv:2305.13971,Grammar-Constrained Decoding for Structured NLP Tasks without Finetuning,2023,title,exclude,overlaps Synchromesh/PICARD; not read to save budget,C01-R2
+arxiv:2107.05944,The Piano Inpainting Application,2021,full_text,exclude,"capability only, same evidence type as MMM; kept MMM/DeepBach",C01-R4
+arxiv:2404.18081,ComposerX: Multi-Agent Symbolic Music Composition with LLMs,2024,full_text,exclude,"used as closest work, not as support (no typed plan)",C01
+arxiv:2606.22708,Libretto: Giving LLM Agents a Sense of Musical Structure,2026,abstract,exclude,abstract only; closest-work mention,C01
+arxiv:2407.21531,Can LLMs Reason in Music?,2024,title,exclude,about LLM understanding; better fit for other claims,C01
+doi:10.24963/ijcai.2026/614,Music Atelier: Exploring the Knowing-Doing Gap in LLM Creativity via Symbolic Music Composition,2026,title,exclude,not read (time); lead for lead integrator,C01
+arxiv:2304.11477,LLM+P: Empowering Large Language Models with Optimal Planning Proficiency,2023,title,exclude,not read,C01

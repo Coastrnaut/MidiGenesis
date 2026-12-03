@@ -1,0 +1,292 @@
+{
+ "claim": "C18",
+ "claim_text": "A shared album plan can coordinate measurable cross-track constraints while retaining diversity.",
+ "revised_claim": "A shared album plan can encode and check explicit cross-track constraints (sound palette, transformed motif reuse, order/position profiles, duplication thresholds); the literature shows these are measurable properties of real collections, not that satisfying them yields perceived album coherence.",
+ "reasons": [
+  {
+   "id": "C18-R1",
+   "text": "Because shared palette defines consistency.",
+   "revised_text": "Because a shared sound palette shows up as measurable within-collection timbral consistency in real albums and artists' catalogues.",
+   "status": "narrowed",
+   "links": [
+    {
+     "work_key": "ismir:2013-210",
+     "title": "Empirical Analysis of Track Selection and Ordering in Electronic Dance Music Using Audio Feature Extraction",
+     "authors": "Thor Kell; George Tzanetakis",
+     "year": 2013,
+     "venue": "Proc. 14th ISMIR Conference 2013",
+     "doi": "10.5281/zenodo.1415653",
+     "arxiv": "",
+     "openalex": "W2398097552",
+     "url": "https://archives.ismir.net/ismir2013/paper/000210.pdf",
+     "version": "published",
+     "access": "full_text",
+     "locator": "Sec 5.1, Table 1",
+     "finding": "Timbral transitions between tracks were smallest within artist albums, smaller than in DJ sets and random EDM selections, which the authors attribute to albums using the same instruments and orchestration.",
+     "entailment": "Consistency of palette within an album is measurable as small feature distances between tracks.",
+     "context": "114 BBC Essential Mix DJ sets, 189 artist albums, random EDM sets; Echo Nest and Marsyas features.",
+     "limitations": "Audio timbre features; albums from one author's collection; no symbolic palette.",
+     "directness": "indirect",
+     "counterevidence": "none found",
+     "cache_sha256": "8ce42479e7f1be9a559746911069d66eebfd03e531b698f493f1154bb18b8ca0"
+    },
+    {
+     "work_key": "ismir:2007-341",
+     "title": "A Closer Look on Artist Filters for Musical Genre Classification",
+     "authors": "Arthur Flexer",
+     "year": 2007,
+     "venue": "Proc. 8th ISMIR Conference 2007, pp. 341-344 (page range per citing reference list)",
+     "doi": "",
+     "arxiv": "",
+     "openalex": "",
+     "url": "https://archives.ismir.net/ismir2007/paper/000341.pdf",
+     "version": "published",
+     "access": "full_text",
+     "locator": "Sec 2 (artist filter), Table 2, Sec 5",
+     "finding": "Without an artist filter, the nearest neighbour of 48.84% of test songs was by the same artist, and accuracy dropped from about 76% to about 59% with the filter; production effects and artist style were offered as explanation.",
+     "entailment": "Tracks from the same artist share measurable spectral characteristics, i.e. a shared palette produces consistency.",
+     "context": "ISMIR 2004 genre contest data, MFCC GMM models.",
+     "limitations": "Artist-level, not album; audio; the explanation is the author's interpretation.",
+     "directness": "indirect",
+     "counterevidence": "none found",
+     "cache_sha256": "c2d24ac0efa0a9dc42543d84d46e2a82607db5c493ead1015db2adbbeff03795"
+    }
+   ],
+   "contrary": [],
+   "note": "Narrowed: evidence is audio and concerns timbre/production; for MIDI the analogue is instrument program and register overlap, which must be tested directly."
+  },
+  {
+   "id": "C18-R2",
+   "text": "Because transformed motifs link tracks.",
+   "revised_text": "Because transformed motif recurrence across separate pieces is a recognised compositional link that can be detected computationally, with nontrivial error.",
+   "status": "narrowed",
+   "links": [
+    {
+     "work_key": "doi:10.1007/978-3-031-34732-0_24",
+     "title": "Understanding and Compressing Music with Maximal Transformable Patterns",
+     "authors": "David Meredith",
+     "year": 2023,
+     "venue": "Artificial Intelligence in HCI (HCII 2023), LNCS; arXiv:2201.11085v2 read",
+     "doi": "10.1007/978-3-031-34732-0_24",
+     "arxiv": "2201.11085",
+     "openalex": "W4383900931",
+     "url": "https://arxiv.org/abs/2201.11085",
+     "version": "preprint",
+     "access": "full_text",
+     "locator": "Sec 5, Table 1 (arXiv v2 pp. 15-16)",
+     "finding": "Encoding melodies as patterns plus transformations (transposition, inversion, retrograde, augmentation, diminution) raised tune-family classification success from 0.61 to 0.69 on 360 Dutch folk melodies.",
+     "entailment": "Transformed patterns shared across different pieces measurably link related pieces.",
+     "context": "Annotated Corpus of Dutch folk song melodies; compression distance + 1-NN.",
+     "limitations": "Folk melodies, not albums; compression factor did not improve; arXiv version read.",
+     "directness": "direct",
+     "counterevidence": "Broader transformation classes did not improve compression.",
+     "cache_sha256": "fffc7d9963ebcd63261d04c72bcbc380ebd7a3a5e2ff3f1708869be063c330e3"
+    },
+    {
+     "work_key": "doi:10.5334/tismir.116",
+     "title": "Towards Leitmotif Activity Detection in Opera Recordings",
+     "authors": "Michael Krause; Meinard Müller; Christof Weiß",
+     "year": 2021,
+     "venue": "Transactions of the International Society for Music Information Retrieval 4(1):127-140",
+     "doi": "10.5334/tismir.116",
+     "arxiv": "",
+     "openalex": "",
+     "url": "https://doi.org/10.5334/tismir.116",
+     "version": "published",
+     "access": "full_text",
+     "locator": "Sec 1; Sec 3.5 (results table); Sec 4.2 (pitch shifts) and Sec 4.4 (shuffling)",
+     "finding": "Leitmotifs recur with transposition, tempo and instrumentation changes across a four-opera cycle; detectors reached mean F-measure around 0.8 but relied on confounds such as pitch distributions and failed under transposition without augmentation.",
+     "entailment": "Cross-work motif recurrence is real practice and partially detectable, but transformations make detection fragile.",
+     "context": "16 audio recordings of Wagner's Ring, 50,000+ annotated motif instances.",
+     "limitations": "Audio, opera; deep-learning detectors.",
+     "directness": "indirect",
+     "counterevidence": "Detectors captured confounds rather than motif melody/rhythm.",
+     "cache_sha256": "bbc4d5534d160a8953c81aa6d8bdc133d4f5c2c2f6653ceb82d2998c425ecca4"
+    }
+   ],
+   "contrary": [
+    {
+     "work_key": "doi:10.5334/tismir.116",
+     "title": "Towards Leitmotif Activity Detection in Opera Recordings",
+     "locator": "Sec 4.2, Sec 4.4",
+     "finding": "Models detected leitmotifs using pitch-distribution confounds and broke under pitch shifts.",
+     "bearing": "Motif-link checks must be symbolic and transformation-aware, and their error reported."
+    }
+   ],
+   "note": "No primary study of cross-track motif reuse in pop/concept albums was found; evidence transfers from folk tune families and opera."
+  },
+  {
+   "id": "C18-R3",
+   "text": "Because sequence constraints define contrast.",
+   "revised_text": "Because track order shows measurable position and transition regularities, so order constraints can be stated and checked (arcs and transition sizes), while pairwise contrast norms are weak.",
+   "status": "narrowed",
+   "links": [
+    {
+     "work_key": "doi:10.1080/09298215.2024.2423610",
+     "title": "The algorithmic nature of song-sequencing: statistical regularities in music albums",
+     "authors": "Pedro A. S. O. Neto; Martin Hartmann; Geoff Luck; Petri Toiviainen",
+     "year": 2023,
+     "venue": "Journal of New Music Research 52:410-424 (Crossref issued 2023); arXiv:2408.04383v1 read",
+     "doi": "10.1080/09298215.2024.2423610",
+     "arxiv": "2408.04383",
+     "openalex": "",
+     "url": "https://arxiv.org/abs/2408.04383",
+     "version": "preprint",
+     "access": "full_text",
+     "locator": "Sec 6.1-6.3, Fig. 2-4; Sec 7 (Fig. 5)",
+     "finding": "In a large set of commercial albums, original orders were more likely than random permutations under empirical transition matrices (t(19)=5.01, d=1.79); transitions tended to alternate up/down in valence and energy, and a sequencer recovered 17% of correct sequences vs 9% for random.",
+     "entailment": "Order-dependent regularities exist and can be encoded as constraints and tested against shuffles.",
+     "context": "51,010 albums from 8,190 artists with Spotify audio features (Sec 4; preprint version read).",
+     "limitations": "Audio descriptors; effect sizes for transitions modest; probabilities slightly above chance.",
+     "directness": "direct",
+     "counterevidence": "none found",
+     "cache_sha256": "319472bc152e9612f9502477f65518a524b79a80782ea61135076c3a0442096d"
+    },
+    {
+     "work_key": "ismir:2017-bittner",
+     "title": "Automatic Playlist Sequencing and Transitions",
+     "authors": "Rachel M. Bittner; Minwei Gu; Gandalf Hernandez; Eric J. Humphrey; Tristan Jehan; Hunter McCurry; Nicola Montecchio",
+     "year": 2017,
+     "venue": "Proc. 18th ISMIR Conference, Suzhou, pp. 442-448",
+     "doi": "10.5281/zenodo.1417027",
+     "arxiv": "",
+     "openalex": "W2772600958",
+     "url": "https://zenodo.org/record/1417028",
+     "version": "published",
+     "access": "full_text",
+     "locator": "Sec 3.1 (feature distances; Hamiltonian path), Sec 3.2, Table 1",
+     "finding": "Sequencing a playlist as a shortest Hamiltonian path over weighted key/tempo/timbre features gave fewer pairs marked abrupt by professional curators than random order on average (Table 1), though not in every playlist.",
+     "entailment": "A sequence objective over explicit features operationalises transitions and is checkable.",
+     "context": "Spotify playlists, curator pilot study.",
+     "limitations": "Pilot with small curator sample; smoothness rather than contrast objective; party music focus.",
+     "directness": "direct",
+     "counterevidence": "none found",
+     "cache_sha256": "debebcb9165701c9872dc25c3857238ecaab0999c8ceb2e1b9f671e94ce16eba"
+    },
+    {
+     "work_key": "doi:10.1371/journal.pone.0316963",
+     "title": "An album is a story: Feature arcs in sequences of tracks",
+     "authors": "Pedro Neto; Martin Hartmann; Geoff Luck; Petri Toiviainen",
+     "year": 2025,
+     "venue": "PLOS One 20(7): e0316963",
+     "doi": "10.1371/journal.pone.0316963",
+     "arxiv": "",
+     "openalex": "",
+     "url": "https://doi.org/10.1371/journal.pone.0316963",
+     "version": "published",
+     "access": "full_text",
+     "locator": "Sec 3.1-3.2, Fig. 3-6",
+     "finding": "When 130 music professionals sequenced 5-track sets, positions were non-random, tempo followed an inverted U and valence/arousal/loudness a U shape, but consecutive-track tempo, key and overall dissimilarity did not differ from random.",
+     "entailment": "Position profiles (arcs) are measurable sequencing constraints; pairwise contrast is not a reliable norm.",
+     "context": "Jazz/classical 60-second clips, MIRtoolbox features.",
+     "limitations": "Small effects (eta2 about .01-.02); short sets; human sequencing behaviour, not listener outcome.",
+     "directness": "indirect",
+     "counterevidence": "Pairwise contrast indistinguishable from random.",
+     "cache_sha256": "b42f91ca819ead4058c5e71afe6295ff681c605b873b133063fb54177a165c5c"
+    }
+   ],
+   "contrary": [
+    {
+     "work_key": "doi:10.1371/journal.pone.0316963",
+     "title": "An album is a story: Feature arcs in sequences of tracks",
+     "locator": "Sec 3.2, Fig. 6; Sec 4",
+     "finding": "Consecutive-track dissimilarities were not distinct from a random control, despite stated beliefs.",
+     "bearing": "Contrast constraints between neighbours lack empirical support; arcs are better supported."
+    },
+    {
+     "work_key": "ismir:2013-210",
+     "title": "Empirical Analysis of Track Selection and Ordering in Electronic Dance Music Using Audio Feature Extraction",
+     "locator": "Sec 5.1-5.2, Table 4",
+     "finding": "Key showed no significant ordering effect, and ranking by decreasing similarity was not optimal.",
+     "bearing": "Key-flow and similarity-ranking constraints should not be assumed."
+    }
+   ],
+   "note": "Narrowed from 'define contrast' to measurable order/position regularities."
+  },
+  {
+   "id": "C18-R4",
+   "text": "Because diversity screening detects duplication.",
+   "revised_text": "same",
+   "status": "supported",
+   "links": [
+    {
+     "work_key": "doi:10.1007/s00521-018-3849-7",
+     "title": "On the evaluation of generative models in music",
+     "authors": "Li-Chia Yang; Alexander Lerch",
+     "year": 2020,
+     "venue": "Neural Computing and Applications 32 (online 2018); accepted manuscript read",
+     "doi": "10.1007/s00521-018-3849-7",
+     "arxiv": "",
+     "openalex": "",
+     "url": "https://musicinformatics.gatech.edu/wp-content_nondefault/uploads/2018/11/postprint.pdf",
+     "version": "published",
+     "access": "full_text",
+     "locator": "Sec 3.4 (intra-/inter-set distances, KDE, KLD/overlap), Sec 4.1",
+     "finding": "Proposes intra-set distance distributions as a diversity measure for a collection and inter-set distances/overlap to compare collections, demonstrated on folk vs jazz and two generators.",
+     "entailment": "Within-collection diversity, and therefore near-duplication, is quantifiable with symbolic features.",
+     "context": "Symbolic folk/jazz datasets and MidiNet/Lookback RNN outputs.",
+     "limitations": "Feature-level distances can miss duplication not captured by the features.",
+     "directness": "direct",
+     "counterevidence": "none found",
+     "cache_sha256": "5420e9b38d82305acf7e4dc91101773b096666baf92de95247fa1764589e343c"
+    },
+    {
+     "work_key": "doi:10.1007/s42979-022-01220-y",
+     "title": "Measuring When a Music Generation Algorithm Copies Too Much: The Originality Report, Cardinality Score, and Symbolic Fingerprinting by Geometric Hashing",
+     "authors": "Zongyu Yin; Federico Reuben; Susan Stepney; Tom Collins",
+     "year": 2022,
+     "venue": "SN Computer Science 3:340",
+     "doi": "10.1007/s42979-022-01220-y",
+     "arxiv": "",
+     "openalex": "W4283077020",
+     "url": "https://doi.org/10.1007/s42979-022-01220-y",
+     "version": "published",
+     "access": "full_text",
+     "locator": "Sections 'Determining the Baseline Level of Originality Within a Corpus' and results (Figs. 6-8)",
+     "finding": "Computes a corpus self-originality baseline (e.g. 0.699 for a string-quartet set) and flags generated excerpts whose originality falls below its 95% interval; Music Transformer outputs at later epochs copied distinctive training chunks.",
+     "entailment": "A similarity-based screen with a within-collection baseline detects duplication.",
+     "context": "Classical string quartets and MAESTRO piano; MAIA Markov and Music Transformer.",
+     "limitations": "Thresholds depend on the corpus and similarity measure; 4-bar windows.",
+     "directness": "direct",
+     "counterevidence": "none found",
+     "cache_sha256": "063003340e64b678c13fe30074725c2194549fe11d00b4703f13270fb0aed8ac"
+    },
+    {
+     "work_key": "arxiv:2509.13658",
+     "title": "SSIMuse: Assessing Data Replication in Symbolic Music via an Adapted Structural Similarity Index Measure",
+     "authors": "Shulei Ji; Zihao Wang; Le Ma; Jiaxing Yu",
+     "year": 2025,
+     "venue": "arXiv preprint (v2)",
+     "doi": "",
+     "arxiv": "2509.13658",
+     "openalex": "W4416254766",
+     "url": "https://arxiv.org/abs/2509.13658",
+     "version": "preprint",
+     "access": "full_text",
+     "locator": "Sec 4.4-4.6, Figs. 2-4, Table 1",
+     "finding": "A piano-roll SSIM measure detected replication of at least one bar under exact and time-scaled conditions and retrieved 23/29 and 9/18 real-case sources.",
+     "entailment": "Symbolic duplication down to bar level is detectable, with measured error.",
+     "context": "POP909, Ailabs and melody datasets; real plagiarism-case sets.",
+     "limitations": "Preprint; retrieval accuracy only 50% on the harder set.",
+     "directness": "direct",
+     "counterevidence": "none found",
+     "cache_sha256": "228121e90d5a990a4bcbc2f7235f9a5487a9c9e718d7a6aa0bf14e214b05a6ac"
+    }
+   ],
+   "contrary": [],
+   "note": ""
+  }
+ ],
+ "counterargument": "Album coherence may come mostly from shared production and performer identity (audio-level palette) that MIDI plans cannot capture, and order effects in real albums are small; measured cross-track constraint satisfaction therefore does not establish coherence as perceived.",
+ "closest_work": [
+  {
+   "work_key": "doi:10.1080/09298215.2024.2423610",
+   "how_it_compares": "Data-driven album sequencer from audio features; MidiGenesis plans order symbolically before generation."
+  },
+  {
+   "work_key": "ismir:2017-bittner",
+   "how_it_compares": "Constraint/objective-based playlist sequencing over features; MidiGenesis applies sequence constraints to generated tracks."
+  }
+ ],
+ "gaps": "No primary study of cross-track motif reuse in albums; palette evidence is audio-only; sequencing studies use audio features and small effects. Herrmann et al. 2024 (album sequencing, ISMIR LBD) and Kamehkhosh et al. not used (LBD without numbers; latter not read)."
+}
