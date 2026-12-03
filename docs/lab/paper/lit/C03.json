@@ -94,7 +94,8 @@
      "change": "added missed contrary named by review"
     }
    ],
-   "note": ""
+   "note": "",
+   "argument_note": "Fernandez and Vico and Herremans et al. survey rule-, grammar- and constraint-based systems that encode music-theoretic knowledge explicitly, and MorpheuS is a worked example in which repeated patterns and tension are imposed as hard and soft constraints without training. Jointly they entail that rules encode known constraints. Answered: DeepBach shows learned models can also honour positional constraints, but that does not contradict rules encoding them, and the surveys themselves note the knowledge-engineering cost."
   },
   {
    "id": "C03-R2",
@@ -197,7 +198,8 @@
     }
    ],
    "contrary": [],
-   "note": "Narrowed from 'controlled variation' (unmeasured) to measured parameter adherence. Revision 2: MeloForm relabelled as partial (hybrid with a trained network); MorpheuS restated as one example; two training-free rule-based systems with measured setting-output correspondence added (Wallis et al. 2011; Agres et al. 2023). AffectMachine-Pop (arXiv 2506.08200, same group, preprint, R2 0.93/0.86) read but not added (same method line). Pachet and Roy's Markov constraints not used: corpus-trained."
+   "note": "Narrowed from 'controlled variation' (unmeasured) to measured parameter adherence. Revision 2: MeloForm relabelled as partial (hybrid with a trained network); MorpheuS restated as one example; two training-free rule-based systems with measured setting-output correspondence added (Wallis et al. 2011; Agres et al. 2023). AffectMachine-Pop (arXiv 2506.08200, same group, preprint, R2 0.93/0.86) read but not added (same method line). Pachet and Roy's Markov constraints not used: corpus-trained.",
+   "argument_note": "MorpheuS follows target tension profiles by optimisation, and Wallis et al. (2011) and Agres et al. (2023) show that the valence and arousal settings of rule-based generators correspond to listener ratings of the output. Jointly they entail that explicit parameters of training-free generators are followed with measured correspondence. Conceded: the measured parameters are affect settings (perceptual) and one tension example; no form or length parameter of a procedural engine has an adherence study, and MeloForm counts only as partial because a trained network realises its form."
   },
   {
    "id": "C03-R3",
@@ -248,6 +250,30 @@
      "cache_sha256": "0ebb19027aea28326b8d514165619ab5c264a374d9cdc238702a73e0e32e9549",
      "revision": 2,
      "change": "limitation states the comparison is between two learned families; relabelled indirect per review"
+    },
+    {
+     "work_key": "doi:10.3389/frai.2020.00014",
+     "title": "Computational Creativity and Music Generation Systems: An Introduction to the State of the Art",
+     "authors": "Filippo Carnovalini; Antonio Rodà",
+     "year": 2020,
+     "venue": "Frontiers in Artificial Intelligence 3:14 (Crossref)",
+     "doi": "10.3389/frai.2020.00014",
+     "arxiv": "",
+     "openalex": "W3014731244",
+     "url": "https://www.frontiersin.org/articles/10.3389/frai.2020.00014/full",
+     "version": "published",
+     "access": "full_text",
+     "locator": "Sec 3.2 list of seven families (p.8); Sec 3.2.3 Rule/Constraint based (p.10); Sec 3.2.5 Genetic/Evolutionary (p.11); Sec 4.3 Hybridization (p.14)",
+     "finding": "The survey groups music generation systems into seven method families and describes family-specific trade-offs: rules give explicit control but are costly to encode and narrow the output space; it reports that a genetic algorithm was outperformed by a rule-based system using the same rules (Phon-Amnuaisuk and Wiggins 1999), and states that no single method has been shown to be more effective or to handle all issues.",
+     "entailment": "Independent review-level support that method families carry different built-in strengths and limits, which is why combining them (hybridization) is recommended.",
+     "context": "Narrative review of music generation systems and computational creativity, 2020.",
+     "limitations": "Qualitative secondary review; the one comparative result it cites (Phon-Amnuaisuk and Wiggins 1999) was not read; predates LLM-based generation.",
+     "directness": "direct",
+     "counterevidence": "none found in this work",
+     "cache_sha256": "7a25510cf21cf8855bd7fec8981cf7327cc815a7e5be15585f5f7b0107c9499b",
+     "source_url": "https://www.frontiersin.org/articles/10.3389/frai.2020.00014/pdf",
+     "revision": 3,
+     "change": "2026-12-03 evidence round 2 (worker ev2-a): new link, needs independent re-review"
     }
    ],
    "contrary": [],
@@ -260,7 +286,8 @@
      "reason_dropped": "Fails the why test (review): MAIA Markov is corpus-trained, and equal ratings from different mechanisms show parity, not differing inductive biases. Kept as claim-level context (non-deep methods remain competitive).",
      "revision": 2
     }
-   ]
+   ],
+   "argument_note": "Fernandez and Vico, Briot et al. and Carnovalini and Roda each review the method families and attribute family-specific strengths and limits (explicit control and narrow output for rules, data fit and opacity for learned models); Carnovalini and Roda cite a direct rule-versus-GA comparison and conclude that no single family dominates. Jointly they support differing inductive biases at review level. Conceded: all three are qualitative and secondary, and no study measures complementarity of procedural engines with general LLMs."
   },
   {
    "id": "C03-R4",
@@ -334,6 +361,30 @@
      "cache_sha256": "68ae08d15db8130fe6d261562437725977a3dfe112e974839d7c760c464aa6e5",
      "revision": 2,
      "change": "new third link for the narrowed R4"
+    },
+    {
+     "work_key": "arxiv:2606.20536",
+     "title": "The FID Lottery: Quantifying Hidden Randomness in Generative-Model Evaluation",
+     "authors": "Nicolas Dufour; Alexei A. Efros; Patrick Pérez",
+     "year": 2026,
+     "venue": "arXiv preprint (v1, 18 Jun 2026); not peer reviewed",
+     "doi": "",
+     "arxiv": "2606.20536",
+     "openalex": "W7165397863",
+     "url": "https://arxiv.org/abs/2606.20536",
+     "version": "preprint",
+     "access": "full_text",
+     "locator": "Abstract and Sec 1 (PDF pp.1-2); Sec 4.1 (PDF p.5); Sec 4.4 (PDF pp.8-9); Sec 5 limitations and outlook (PDF p.11)",
+     "finding": "Across several hundred image-generation networks, retraining with a different seed moved FID about 3.2 times more than resampling a fixed network with a different sampling seed; the seed-induced coefficient of variation stayed at 1-2% across model sizes and compute, so the authors recommend error bars over several seeds and treating gaps below about 1.3% as inconclusive.",
+     "entailment": "In stochastic generation, seed choice alone changes the measured outcome enough to reorder systems, so comparisons should sample several seeds rather than one.",
+     "context": "Class-conditional ImageNet 256x256 flow-matching (SiT) models; panels of 20-25 training seeds by 10 sampling seeds.",
+     "limitations": "Image generation and FID, not symbolic music; most of the variance comes from training seeds, which a training-free engine does not have.",
+     "directness": "indirect",
+     "counterevidence": "Same work: for a fixed model the sampling-seed component is the smaller one, so for an untrained, seeded procedural engine the variance between seeds may be small; this narrows \"major source\" to trained or retrained systems.",
+     "cache_sha256": "258b616c4718c94ef4569925816d0d6823a694d8ebc584067381f898f1d80297",
+     "source_url": "https://arxiv.org/pdf/2606.20536",
+     "revision": 3,
+     "change": "2026-12-03 evidence round 2 (worker ev2-a): new link, needs independent re-review"
     }
    ],
    "contrary": [
@@ -346,9 +397,20 @@
      "access": "full_text",
      "revision": 2,
      "change": "missed contrary named by review"
+    },
+    {
+     "work_key": "doi:10.52202/085713-5653",
+     "title": "Understanding and Mitigating Numerical Sources of Nondeterminism in LLM Inference (Yuan et al., NeurIPS 2025)",
+     "locator": "Abstract; Sec 3.2 and Table 3 (arXiv v2 PDF pp.1, 6)",
+     "finding": "With the same seed and greedy decoding, outputs changed with GPU type, GPU count and batch size (up to about 9% accuracy standard deviation in BF16).",
+     "bearing": "Recording the seed is not sufficient for reproducing a run of a neural generator on different hardware; supports the reason's 'necessary, not sufficient' wording.",
+     "access": "full_text",
+     "revision": 3,
+     "change": "2026-12-03 evidence round 2 (worker ev2-a): new link, needs independent re-review"
     }
    ],
-   "note": "No music-generation study tests seeded reproducibility; narrowed to ML evidence. Revision 2: reason narrowed to 'record and sample seeds'; for seeded deterministic engines the reproducibility half is close to a design property (reviewer suggests stating it as such); Dodge et al. 2020 added. MusPy (ISMIR 2020) excluded (no empirical reproducibility result)."
+   "note": "No music-generation study tests seeded reproducibility; narrowed to ML evidence. Revision 2: reason narrowed to 'record and sample seeds'; for seeded deterministic engines the reproducibility half is close to a design property (reviewer suggests stating it as such); Dodge et al. 2020 added. MusPy (ISMIR 2020) excluded (no empirical reproducibility result).",
+   "argument_note": "Henderson et al., Dodge et al. and Bouthillier et al. show that seeds alone move results enough to reverse comparisons in ML training, and the FID Lottery shows the same for generative-model evaluation, recommending several seeds and error bars. Jointly they entail that seeds must be recorded and that several should be sampled. Conceded: fixed seeds do not make neural pipelines reproducible across hardware (Yuan et al., Bouthillier App. A), and for a fixed model the sampling-seed component is the smaller one, so for an untrained seeded engine reproducibility is a design property rather than a literature finding."
   }
  ],
  "counterargument": "End-to-end trained models increasingly match or exceed hand-built systems (Text2midi, ChatMusician), and procedural systems require labor-intensive knowledge engineering and can sound generic (Fernández and Vico 2013; Herremans et al. 2017, Sec 2.2.4, note generic chord sequences from one surveyed system). Complementarity with LLMs specifically is unshown; LLMs might instead be fine-tuned to write notes directly. Fernandez and Vico (2013, Sec 4.2) also judge that almost all algorithmic composition approaches fall short of professional composers. Yin et al. (2023) show parity of a corpus-trained Markov model with Music Transformer, which is not evidence for training-free engines.",
@@ -367,8 +429,9 @@
    "revision": 2
   }
  ],
- "gaps": "No study pairs general-purpose LLM planning with procedural engines and measures complementarity; R4 rests on non-music ML; Papadopoulos and Wiggins (1999), Anders and Miranda (2011) and Pachet and Roy (2011) not read. Revision 2: training-free parameter control now rests on affect-mapping rule systems (perceptual ratings) and one MorpheuS example; symbolic-structure parameters (form, length) in purely procedural engines lack measured adherence studies.",
+ "gaps": "No study pairs general-purpose LLM planning with procedural engines and measures complementarity; R4 rests on non-music ML; Papadopoulos and Wiggins (1999), Anders and Miranda (2011) and Pachet and Roy (2011) not read. Revision 2: training-free parameter control now rests on affect-mapping rule systems (perceptual ratings) and one MorpheuS example; symbolic-structure parameters (form, length) in purely procedural engines lack measured adherence studies. Evidence round 2: R3 gained a third review (Carnovalini and Roda 2020), still all qualitative; R4 gained a generative-model seed study (image domain) whose sampling-seed share is small; no music-generation seed study found.",
  "wording_log": [
-  "2026-12-03 lead: applied wording corrections from review-rereview-C01-C02-C03-C17.json"
+  "2026-12-03 lead: applied wording corrections from review-rereview-C01-C02-C03-C17.json",
+  "2026-12-03 evidence round 2 (ev2-a): links added with revision 3 (need independent re-review); argument_note added per reason; reason wording unchanged"
  ]
 }

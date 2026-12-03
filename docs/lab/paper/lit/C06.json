@@ -99,7 +99,8 @@
      "revision": 2
     }
    ],
-   "note": "Narrowed to specific/external feedback; intrinsic feedback is contested."
+   "note": "Narrowed to specific/external feedback; intrinsic feedback is contested.",
+   "argument_note": "Self-Refine (concept coverage 29.0 to 49.7 over three rounds), CRITIC (tool-grounded critiques beat best-of-N rejection sampling) and Self-Debug (richer execution-based feedback helps more) jointly show that specific feedback lets a reviser repair omissions. The strongest counterevidence (Huang et al.: intrinsic self-correction without external signal hurts; Stechly et al.: critique content matters little when a sound verifier and resampling are available) is accepted in the narrowed wording, which rests the reason on checkable criteria; MidiGenesis feedback comes from deterministic checks. No new links in revision 3."
   },
   {
    "id": "C06-R2",
@@ -148,6 +149,30 @@
      "directness": "indirect",
      "counterevidence": "Some originally correct traces became incorrect after backtracking.",
      "cache_sha256": "3e9628eed8871638b3caff05fe57e5c41001477590b65c8ffdda78a82e3d2055"
+    },
+    {
+     "work_key": "doi:10.1109/icst.2019.00020",
+     "title": "You Cannot Fix What You Cannot Find! An Investigation of Fault Localization Bias in Benchmarking Automated Program Repair Systems",
+     "authors": "Kui Liu; Anil Koyuncu; Tegawende F. Bissyande; Dongsun Kim; Jacques Klein; Yves Le Traon",
+     "year": 2019,
+     "venue": "2019 12th IEEE Conference on Software Testing, Validation and Verification (ICST), pp. 102-113",
+     "doi": "10.1109/icst.2019.00020",
+     "arxiv": "1812.07283",
+     "openalex": "W2905489084",
+     "url": "https://doi.org/10.1109/icst.2019.00020",
+     "version": "published",
+     "access": "full_text",
+     "locator": "Sec IV.C (RQ2, plausible patches at non-faulty locations) and Table IX; Sec IV.D, Table X and Fig. 4 (kPAR under four localisation configurations)",
+     "finding": "The same repair tool (kPAR) correctly fixed 18 Defects4J bugs (of 49 with test-passing patches) when it searched locations ranked by a fault localiser, but 36 (of 55) when changes were confined to the known faulty lines; across tools, patches that changed non-faulty locations could pass all tests without being correct.",
+     "entailment": "Confining changes to an identified location roughly doubled correct fixes and raised the share of test-passing patches that were actually correct, whereas unconfined search changed other code and produced overfitting patches.",
+     "context": "Automated program repair of Java bugs (Defects4J), template-based kPAR and 13 other APR tools, spectrum-based fault localisation (GZoltar, Ochiai), 3-hour limit per bug.",
+     "limitations": "Not LLM revision and not music; the known faulty lines are an oracle location (as in Tyen et al.), so it shows the value of a correct location, not of a localiser. Correctness judged against developer patches.",
+     "directness": "direct",
+     "counterevidence": "Sec IV.C: some tools fixed bugs that the localiser could not find, so confinement to a wrong location also loses fixes.",
+     "cache_sha256": "13ad102d75cb5dd89e396772054efe91f2281a55176201e3b6b8d715a08e92d5",
+     "source_url": "https://arxiv.org/pdf/1812.07283",
+     "revision": 3,
+     "change": "new link added in revision 3 (evidence round 2)"
     }
    ],
    "contrary": [
@@ -168,7 +193,8 @@
      "revision": 2,
      "change": "removed from links: reviewer verdict weak: the paper never measures preserved or collateral content; \"reduced collateral damage\" was inferred, and the effect bundles editing with file-viewer feedback."
     }
-   ]
+   ],
+   "argument_note": "Huang et al. show that unrestricted intrinsic revision changes correct answers to wrong ones more often than the reverse; Tyen et al. show that regenerating only from a known mistake step helps incorrect traces more than it harms correct ones; Liu et al. show in program repair that confining edits to the known faulty lines doubles correct fixes and reduces test-passing but wrong patches. Together they support both halves of the reason, each from a different domain, and the location-confined results rely on oracle locations. The strongest counterevidence (Self-Refine: open revision improved several tasks; Liu et al.: a wrong localisation loses fixes) is conceded: confinement helps only when the location is right, which in MidiGenesis is given by deterministic checks on named bars and notes rather than guessed."
   },
   {
    "id": "C06-R3",
@@ -217,6 +243,30 @@
      "directness": "direct",
      "counterevidence": "none found",
      "cache_sha256": "81e44592314d80218ad108d3490cd0b84ba5962fefd5c84819987afd77a57087"
+    },
+    {
+     "work_key": "arxiv:2304.05128",
+     "title": "Teaching Large Language Models to Self-Debug",
+     "authors": "Xinyun Chen; Maxwell Lin; Nathanael Schärli; Denny Zhou",
+     "year": 2024,
+     "venue": "ICLR 2024 (per OpenAlex locations)",
+     "doi": "",
+     "arxiv": "2304.05128",
+     "openalex": "W4365205411",
+     "url": "https://arxiv.org/abs/2304.05128",
+     "version": "published",
+     "access": "full_text",
+     "locator": "Sec 5 setup (pp. 6-7, maximum of 10 turns); Sec 5.2.1 and Fig. 6a; Appendix C.1 and Fig. 8a",
+     "finding": "With up to ten debugging turns allowed, successful debugging mostly ended within three turns; on Spider one turn was typically sufficient (later turns added under 0.1%), and on code translation the major improvement came from the first turn (about 12 points over greedy decoding).",
+     "entailment": "Execution-feedback revision gains concentrate in the first one to three rounds, so a small fixed bound keeps most of the benefit.",
+     "context": "Text-to-SQL (Spider), C++-to-Python translation (TransCoder), text-to-Python (MBPP); Codex, GPT-3.5, GPT-4, StarCoder.",
+     "limitations": "Code and SQL with unit tests or execution, not music; turn-level curves are shown for some settings only; the \"within 3 turns\" statement is the authors' summary without a table.",
+     "directness": "direct",
+     "counterevidence": "Self-Debug's gains depend on execution feedback; without it, simple feedback can fall below baseline (Sec 5.2.2, Table 3).",
+     "cache_sha256": "020e06b1fb9e1d4b6c33016a9471e8bd31f8ecfd7a22335d85956c14efa39f75",
+     "source_url": "https://arxiv.org/pdf/2304.05128",
+     "revision": 3,
+     "change": "new link added in revision 3 (evidence round 2)"
     }
    ],
    "contrary": [
@@ -253,7 +303,8 @@
      "revision": 2,
      "change": "removed from links: reviewer verdict weak: nfr is repair breadth within one round, not number of rounds; moved to contrary as a revision-vs-resampling caveat."
     }
-   ]
+   ],
+   "argument_note": "CRITIC (two to three rounds give most of the benefit), Self-Refine (diminishing per-iteration gains of +11.3, +6.4 and +3.0) and Self-Debug (successful debugging mostly ends within three turns, one turn often suffices) jointly show diminishing returns from extra revision rounds, which motivates a small fixed bound. The strongest counterevidence (Reflexion and multi-agent debate keep improving over more rounds; Olausson et al.: breadth of initial samples can beat more repair) is partly conceded: more rounds can help in some tasks, so the bound is a cost-quality choice to be measured, not a proven optimum."
   },
   {
    "id": "C06-R4",
@@ -353,7 +404,8 @@
      "revision": 2,
      "change": "removed from links: reviewer verdict weak: Codex MBPP Simple is the only one of six Table 3 cells below baseline; moved to contrary."
     }
-   ]
+   ],
+   "argument_note": "Huang et al. (oracle stopping helps, self-judged stopping hurts), Stechly et al. (LLM self-verifiers reject correct answers; a sound verifier helps) and Kamoi et al. (self-correction succeeds with reliable external feedback) jointly support checks independent of the reviser. The strongest counterevidence (Self-Debug: self-generated explanations without execution sometimes help) is minor and selective; it is answered because the reason concerns catching regressions, which only the independent checks did reliably. No new links in revision 3."
   }
  ],
  "counterargument": "Improvements credited to critique may come from extra samples or from information moved into feedback that could have been in the first prompt (Huang et al. Sec 4-5; Kamoi et al. Sec 5.1), and at matched budgets resampling can match repair (Olausson et al.). Stechly et al. (2024) show that with a sound verifier critique content barely matters and plain resampling keeps most of the gain.",
@@ -371,6 +423,7 @@
  ],
  "gaps": "No study of bounded revision on symbolic music constraints; no literature found on whether bounded revision changes aesthetic or musical quality (the original aesthetics clause is untested); most evidence from code and reasoning tasks.",
  "wording_log": [
-  "2026-12-03 lead: applied wording corrections from review-rereview-C04-...-C14.json"
+  "2026-12-03 lead: applied wording corrections from review-rereview-C04-...-C14.json",
+  "2026-12-03 evidence round 2 worker: C06-R2 and C06-R3 each gain one link (revision 3); argument notes added."
  ]
 }

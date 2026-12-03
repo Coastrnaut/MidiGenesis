@@ -19,3 +19,8 @@ arxiv:2210.10349,Museformer: Transformer with Fine- and Coarse-Grained Attention
 arxiv:1809.04281,Music Transformer: Generating Music with Long-Term Structure,2019,full_text,include,"revision 2: moved to contrary (single example, learned remedy)",C17-R1
 ismir:2013-000101,Hooked: A Game for Discovering What Makes Music Catchy,2013,full_text,exclude,revision 2: dropped per review (no repetition),C17-R2
 arxiv:2008.01291,Music SketchNet,2020,full_text,exclude,"revision 2: dropped per review (copyability, not seam difficulty)",C17-R3
+doi:10.1109/taslp.2022.3178203,Measuring the Structural Complexity of Music: From Structural Segmentations to the Automatic Evaluation of Models for Music Generation,2022,full_text,include,generated music has weaker hierarchical structure than human music,C17-R1
+doi:10.7916/cm.v0i96.5312,A Psychological Approach to Musical Form: The Habituation-Fluency Theory of Repetition,2013,full_text,include,"94% of passages repeated (cross-cultural, non-vocal sample)",C17-R2
+arxiv:1907.01164,Learning to Traverse Latent Spaces for Musical Score Inpainting,2019,full_text,include,"two-sided context inpainting, ablation and fit listening test",C17-R3
+arxiv:2511.19342,Explicit Tonal Tension Conditioning via Dual-Level Beam Search for Symbolic Music Generation,2025,full_text,include,"tension curve targeting at fixed length, independent lab",C17-R4
+doi:10.24963/ijcai.2025/1116,Algorithmic Composition Using Narrative Structure and Tension,2025,full_text,exclude,tension used as an optimisation objective but achieved adherence not reported,C17-R4

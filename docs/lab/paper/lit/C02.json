@@ -54,6 +54,30 @@
      "cache_sha256": "c68d7896cd000aeb436263714d961e8f274586705c86c562bbd9f7ca0bdce5d0",
      "revision": 2,
      "change": "new supporting link for narrowed C02-R1"
+    },
+    {
+     "work_key": "doi:10.1109/icassp49357.2023.10095098",
+     "title": "Compose & Embellish: Well-Structured Piano Performance Generation via A Two-Stage Approach",
+     "authors": "Shih-Lun Wu; Yi-Hsuan Yang",
+     "year": 2023,
+     "venue": "ICASSP 2023 - IEEE International Conference on Acoustics, Speech and Signal Processing, pp.1-5 (Crossref)",
+     "doi": "10.1109/icassp49357.2023.10095098",
+     "arxiv": "2209.08212",
+     "openalex": "W4372260493",
+     "url": "https://arxiv.org/abs/2209.08212",
+     "version": "published",
+     "access": "full_text",
+     "locator": "Sec 3 and Fig. 2 (PDF p.2); Sec 4.3-4.5 (PDF p.3); Sec 5, Tables 2-4 (PDF p.4) (arXiv v4 PDF)",
+     "finding": "A cascade that first generates a whole-song lead sheet and then a piano performance conditioned on it scored higher than an end-to-end CP Transformer on audio structureness indicators (SI_mid 35.1 vs 29.9, SI_long 25.8 vs 17.9; real 43.1 and 34.8), and 15 listeners rated its structureness 3.36 vs 2.33 (real 4.44, p<.01).",
+     "entailment": "Direct music comparison of cascaded versus flat generation of whole songs: conditioning on a whole-song upper layer is associated with better measured and rated long-range structure.",
+     "context": "Pop piano performances with lead sheets extracted from them, lead-sheet model pretrained on Lakh MIDI; 100 generated songs per model; 15-subject listening test.",
+     "limitations": "The upper layer is a lead sheet (melody and chords, optionally with phrase tokens), not a pure form layer; removing phrase tokens changed SI only slightly (SI_long 23.8 vs 25.8), so the gain comes from the cascade more than from form labels. Same lab as the Jazz Transformer (contrary entry for this reason). Trained models; one end-to-end baseline.",
+     "directness": "direct",
+     "counterevidence": "Same work (Table 3): the performance stage loses structure relative to its own lead sheet, and all systems stay well below real music on SI and listener ratings.",
+     "cache_sha256": "310f56e437d250b0ec5f873377fc9e91d2773f8241de592112a252697131a051",
+     "source_url": "https://arxiv.org/pdf/2209.08212",
+     "revision": 3,
+     "change": "2026-12-03 evidence round 2 (worker ev2-a): new link, needs independent re-review"
     }
    ],
    "contrary": [
@@ -114,7 +138,8 @@
      "reason_dropped": "Weak (review): tonic-at-boundary rates have no ablation and the listener comparison removes the melody/rhythm framework, not the section/phrase hierarchy; does not isolate the reason.",
      "revision": 2
     }
-   ]
+   ],
+   "argument_note": "Wang et al. (cascaded diffusion with a form layer) and Compose & Embellish (lead-sheet-then-performance cascade) both measure better whole-song structure for cascaded than for flat generation, and MELONS adds a structure-graph-then-melody system rated above a flat baseline. Jointly they make the association between a whole-song upper layer and measured structure consistent across three labs and representations. Answered in part: the Jazz Transformer, PopMNet and Museformer negative results show that structure labels or graphs alone did not help, and Compose & Embellish's own ablation agrees (phrase tokens added little), so the reason credits the hierarchy, not the labels."
   },
   {
    "id": "C02-R2",
@@ -186,6 +211,30 @@
      "directness": "direct",
      "counterevidence": "none found",
      "cache_sha256": "7d00aaa2a2b6035eedcefccdc866a759b390c9b18a8927751ddd385fbf3c39d0"
+    },
+    {
+     "work_key": "doi:10.1007/978-3-031-90167-6_1",
+     "title": "Yin-Yang: Developing Motifs with Long-Term Structure and Controllability",
+     "authors": "Keshav Bhandari; Geraint A. Wiggins; Simon Colton",
+     "year": 2025,
+     "venue": "Artificial Intelligence in Music, Sound, Art and Design (EvoMUSART 2025), Lecture Notes in Computer Science, pp.1-17 (Crossref)",
+     "doi": "10.1007/978-3-031-90167-6_1",
+     "arxiv": "2501.17759",
+     "openalex": "W4409637102",
+     "url": "https://arxiv.org/abs/2501.17759",
+     "version": "published",
+     "access": "full_text",
+     "locator": "Sec 2 and Table 1 (PDF pp.4-9, named motif transformations); Sec 3.3 (PDF p.11); Sec 4.1-4.3, Tables 4-5 (PDF pp.11-14) (arXiv v1 PDF)",
+     "finding": "A given 2-bar motif is developed into a melody through explicit, named transformations (fragmentation, inversion, retrograde, masking) applied by a phrase refiner; 22 listeners rated structureness (3.59 vs 2.71 and 2.88) and similarity to the motif significantly higher than Music Transformer and CP Transformer continuations of the same motif prompt, and a motif-derivation score measured each phrase against the motif.",
+     "entailment": "An explicitly given motif plus explicit development operations makes recurrence and development both controllable (the operation is chosen) and measurable (derivation score, listener similarity), whereas prompting a model with the motif gave either over-repetition or drift.",
+     "context": "Monophonic folk-melody datasets; phrase generator, refiner and selector transformers; objective metrics and a 22-person MOS study.",
+     "limitations": "Monophonic folk melodies; small listening study (4 samples per model, 8 of 22 listeners with musical knowledge); the derivation score is the authors' own learned model; trained networks realise the transformations.",
+     "directness": "direct",
+     "counterevidence": "Same work (Table 4): the prompt-only Music Transformer scored a higher motif-derivation score (0.67 vs 0.63) through excessive repetition, so recurrence measures alone do not separate explicit development from looping; the full system did not differ significantly from its ablation.",
+     "cache_sha256": "22424808f592cd28dad850125bcfe38a1f72e5a2f159986fbc936b07b1f36b67",
+     "source_url": "https://arxiv.org/pdf/2501.17759",
+     "revision": 3,
+     "change": "2026-12-03 evidence round 2 (worker ev2-a): new link, needs independent re-review"
     }
    ],
    "contrary": [
@@ -209,7 +258,8 @@
      "change": "new contrary"
     }
    ],
-   "note": "'Named' motifs as such are not studied; narrowed to explicitly specified themes/motifs."
+   "note": "'Named' motifs as such are not studied; narrowed to explicitly specified themes/motifs.",
+   "argument_note": "Theme Transformer, MorpheuS and Yin-Yang each give the generator an explicit theme, pattern or motif and measure its recurrence or development (theme-conditioned recurrence, imposed repeated patterns, motif-derivation scores and listener similarity). Yin-Yang adds the explicit contrast with prompt continuation: named development operations gave higher rated structure than motif-prompted transformers. Strongest counterevidence, conceded: recurrence metrics are inflated by looping (Music Transformer scored higher motif derivation; POP909_lm reached 100% label repetition in MeloForm), so measurability needs a diversity guard."
   },
   {
    "id": "C02-R3",
@@ -313,7 +363,8 @@
      "reason_dropped": "Fails the because test (review): the study does not examine phrase or section boundaries; it shows only that seeing future chords raises a composite rating and VMO repetition.",
      "revision": 2
     }
-   ]
+   ],
+   "argument_note": "Dai et al. (2020) measure that real pop-song boundaries carry cadential harmony and long notes, Dai, Yu and Dannenberg (2022) show a learned generator without position information does not reproduce this marking, and Naruse et al. (2022) show explicit boundary-position events restore it at the designated positions more often than ablations. Jointly they entail that an explicit timeline of boundaries is what lets a generator mark them. Conceded: the first two share a lab and corpus (POP909), listeners still identified generated boundaries less often than real ones, and harmony-frame causation remains untested."
   },
   {
    "id": "C02-R4",
@@ -385,6 +436,30 @@
      "cache_sha256": "fedd930e357c7f38bcbfb5c472d74575d31d874e743fbcf685a526867e695d69",
      "revision": 2,
      "change": "new supporting link (found when screening Self-Refine, which review named)"
+    },
+    {
+     "work_key": "arxiv:2607.11334",
+     "title": "Verifier-Guided Twelve-Tone Composition: A Generate-Verify-Repair Harness for Symbolic Music Generation",
+     "authors": "Congren Dai; Danni Zhao; Enyang Liu; Michael Ching Yam; Zhancheng Guo; Siyi Gu; Wentao Yang; Bo Dai; Xiaobing Li; Maosong Sun",
+     "year": 2026,
+     "venue": "arXiv preprint (v2, 14 Jul 2026); not peer reviewed",
+     "doi": "",
+     "arxiv": "2607.11334",
+     "openalex": "W7168327706",
+     "url": "https://arxiv.org/abs/2607.11334",
+     "version": "preprint",
+     "access": "full_text",
+     "locator": "Abstract (PDF p.1); Sec 4 (PDF p.5); Sec 5.1, Table 1 and Fig. 3 text (PDF p.6); Sec 6 (PDF p.7); App. G, Table 16 (PDF p.15)",
+     "finding": "Raw LLM-written twelve-tone scores passed the full constraint check in 13.3% of 480 runs across four models; an external symbolic verifier with repair raised this to 48.1% and abstained on the rest. A prompt-only Self-Refine baseline accepted 18.3 points fewer candidates and passed an independent collision and serialisation check 33.3 points less often than the verifier harness.",
+     "entailment": "Music-domain evidence that LLM-written symbolic output frequently violates stated rules, that LLM self-refinement catches fewer violations than an external symbolic checker, and that checker feedback improves the delivered result.",
+     "context": "40 controlled twelve-tone tasks; DeepSeek V4 Pro/Flash, GPT-5 Nano and Qwen3 235B via one API, 3 seeds; ablations and Self-Refine on Qwen3 235B; 5-expert blind comparison.",
+     "limitations": "Recent preprint; scores rather than plans; twelve-tone rules are crisp and formal, unlike most song-plan checks; costly (about 638 LLM calls and 823k tokens per run on Qwen3 235B); expert agreement low.",
+     "directness": "direct",
+     "counterevidence": "Same work: even with the verifier, 51.9% of runs ended in abstention and repair did not raise the narrow candidate check, so external checking improves delivery but does not guarantee valid output.",
+     "cache_sha256": "55b8cfd140588f6313442a079733605ff20c327b92e1f912f21d7f263aa7d762",
+     "source_url": "https://arxiv.org/pdf/2607.11334",
+     "revision": 3,
+     "change": "2026-12-03 evidence round 2 (worker ev2-a): new link, needs independent re-review"
     }
    ],
    "contrary": [
@@ -400,7 +475,8 @@
      "change": "added missed contrary named by review"
     }
    ],
-   "note": "Original reason ('plan lint detects omissions') has no music-specific literature; replaced by the general finding that external validators catch LLM plan errors that self-critique misses. Only 2 indirect works; LLM+P (arXiv 2304.11477) was found but not read. Revision 2: Kamoi et al. 2024 (TACL) added as support; Self-Refine added as contrary. LLM+P (cached) not used: it replaces planning rather than validating LLM plans."
+   "note": "Original reason ('plan lint detects omissions') has no music-specific literature; replaced by the general finding that external validators catch LLM plan errors that self-critique misses. Only 2 indirect works; LLM+P (arXiv 2304.11477) was found but not read. Revision 2: Kamoi et al. 2024 (TACL) added as support; Self-Refine added as contrary. LLM+P (cached) not used: it replaces planning rather than validating LLM plans.",
+   "argument_note": "Valmeekam et al. and Huang et al. show that LLM plans and answers contain errors that self-critique does not fix, Kamoi et al. survey when external feedback helps (partly restating Huang), and Dai et al. (2026) show the same pattern in symbolic music: an external rule checker with repair beat LLM Self-Refine on constraint violations. Jointly they entail that an external validator catches errors the LLM misses. Conceded: on easily verifiable constraints self-correction can work (Kamoi), external checking abstained on half the twelve-tone runs at high token cost, and the music evidence is a single recent preprint on scores rather than plans."
   }
  ],
  "counterargument": "Structure may be learnable implicitly: Music Transformer-style and Museformer-style models capture repetition, Yin et al. (2023) found learned and explicitly imposed structure rated equally for repetition, and Schön and Tompits (2026) found explicit hierarchy tokens did not help a strong baseline. Gains reported for hierarchical systems may also reflect the hierarchy being copied from real songs rather than planned. The Jazz Transformer's own Table 2 shows structure events did not raise long-term structureness, and Museformer improves long-term structure with an attention prior instead of a plan.",
@@ -414,8 +490,9 @@
    "how_it_compares": "Review that identifies 'sub-task decomposition' (structural planning then content) as an emerging approach (Sec 4); a review, so not used as a support link."
   }
  ],
- "gaps": "No study of LLM-authored hierarchical plans; R4 is supported only by non-music planning/reasoning work; meter-boundary synchronization lacks direct evidence; Dai et al. 2024 journal version unread (publisher bot check).",
+ "gaps": "No study of LLM-authored hierarchical plans; R4 is supported only by non-music planning/reasoning work; meter-boundary synchronization lacks direct evidence; Dai et al. 2024 journal version unread (publisher bot check). Evidence round 2: R1 gained Compose & Embellish (cascade vs flat, whole songs) but its upper layer is a lead sheet, not a form layer; R4 gained one music-domain preprint (twelve-tone verifier vs Self-Refine) on scores, not plans; still no study of LLM-authored song plans checked by a validator.",
  "wording_log": [
-  "2026-12-03 lead: applied wording corrections from review-rereview-C01-C02-C03-C17.json"
+  "2026-12-03 lead: applied wording corrections from review-rereview-C01-C02-C03-C17.json",
+  "2026-12-03 evidence round 2 (ev2-a): links added with revision 3 (need independent re-review); argument_note added per reason; reason wording unchanged"
  ]
 }

@@ -14,3 +14,9 @@ arxiv:2008.01307,The Jazz Transformer on the Front Line,2020,full_text,include,c
 doi:10.1145/3394171.3413671,Pop Music Transformer,2020,full_text,exclude,revision 2: encoding effect mediated by trained models; why test fails,C13-R2
 doi:10.52202/068431-0687,Defining and Characterizing Reward Hacking,2022,full_text,exclude,revision 2: finite policy sets result contrary to transfer; moved to contrary,C13-R3
 doi:10.21437/Interspeech.2019-2219,Frechet Audio Distance,2019,title,exclude,"audio, not read; lead only",C13-R1
+arxiv:1511.01844,A note on the evaluation of generative models,2016,full_text,include,revision 3: common metrics largely independent,C13-R1
+ismir:2004-000240,Automatic Genre Classification Using Large High-Level Musical Feature Sets,2004,full_text,include,revision 3: symbolic features separate MIDI genres,C13-R2
+arxiv:2201.03544,The Effects of Reward Misspecification: Mapping and Mitigating Misaligned Models,2022,full_text,include,"revision 3: proxy up, true reward down with capability",C13-R3
+ismir:2011-000023,Audio Music Similarity and Retrieval: Evaluation Power and Stability,2011,full_text,include,revision 3: significance and sample size change MIREX conclusions,C13-R4
+doi:10.1007/s10844-013-0249-4,Evaluation in Music Information Retrieval,2013,title,exclude,"revision 3: repository copy behind bot check, CORE 403; not accessed",C13-R4
+ismir:2011-000025,Information Retrieval Meta-Evaluation: Challenges and Opportunities in the Music Domain,2011,title,exclude,revision 3: position paper; Urbano et al. 2011 empirical study preferred (same author),C13-R4

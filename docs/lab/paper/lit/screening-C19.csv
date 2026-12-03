@@ -19,3 +19,10 @@ doi:10.1007/s12559-012-9156-1,A Standardised Procedure for Evaluating Creative S
 doi:10.1007/s10994-023-06309-w,Deep learning's shallow gains,2023,full_text,exclude,listening comparison; no originality-vs-merit result,C19-R4
 doi:10.1145/3600211.3604686,The Ethical Implications of Generative Audio Models,2023,full_text,exclude,"revision 2: fails why test (ethics discussion rates, not licensing metadata)",C19-R3
 aaai:SS-08-03-003,Creativity versus the Perception of Creativity in Computational Systems,2008,full_text,exclude,"revision 2: concerns perceived process creativity, not novelty vs merit",C19-R4
+doi:10.1145/3358664.3358671,A diff procedure for music score files,2019,full_text,include,revision 3: score version diff as list of edit operations,C19-R1
+doi:10.5281/zenodo.1289525,A Hierarchic Diff Algorithm for Collaborative Music Document Editing,2017,title,exclude,revision 3: same purpose as Foscarin et al.; not needed,C19-R1
+doi:10.1609/aies.v8i1.36528,Sound Check: Auditing Recent Audio Dataset Practices,2025,full_text,include,revision 3: licence/origin audit of 61 music datasets incl. Lakh MIDI,C19-R3
+doi:10.3389/fnins.2017.00147,Repeated Listening Increases the Liking for Music Regardless of Its Complexity,2017,full_text,include,revision 3: liking rises as novelty falls,C19-R4
+doi:10.3389/fpsyg.2019.00674,Decomposing Complexity Preferences for Music,2019,full_text,exclude,"revision 3: complexity preference clusters, not novelty vs merit",C19-R4
+doi:10.1523/jneurosci.0428-19.2019,Predictability and Uncertainty in the Pleasure of Music: A Reward for Learning?,2019,title,exclude,revision 3: publisher and Europe PMC PDFs behind a bot challenge; OSF record has no file; not read,C19-R4
+doi:10.1016/j.cub.2019.09.067,Uncertainty and Surprise Jointly Predict Musical Pleasure,2019,title,exclude,revision 3: no open-access copy found (Europe PMC: not OA); not read,C19-R4

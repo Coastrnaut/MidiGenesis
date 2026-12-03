@@ -86,7 +86,8 @@
      "bearing": "Explicit two-stage attribute pipelines are not necessarily more adherent than a well-trained end-to-end model; the advantage in MuseCoco is relative to prompted general LLMs only."
     }
    ],
-   "note": "Original reason asserted reduced ambiguity; no study measures ambiguity. Narrowed to measured attribute adherence. Indirect transfer: none of these use an LLM-written plan plus a deterministic compiler. Revision 2: only MuseCoco tests the 'versus direct LLM note generation' clause; FIGARO and Dai et al. 2021 support only 'explicit attributes act as followed targets' and are indirect."
+   "note": "Original reason asserted reduced ambiguity; no study measures ambiguity. Narrowed to measured attribute adherence. Indirect transfer: none of these use an LLM-written plan plus a deterministic compiler. Revision 2: only MuseCoco tests the 'versus direct LLM note generation' clause; FIGARO and Dai et al. 2021 support only 'explicit attributes act as followed targets' and are indirect.",
+   "argument_note": "MuseCoco compares an attribute-conditioned system with direct GPT-4 note writing and reports higher attribute control accuracy, while FIGARO and Dai et al. (2021) show that explicit descriptions or structure inputs are followed measurably by trained generators. Jointly they entail that explicit attributes act as checkable, followed targets; only MuseCoco carries the comparison with direct LLM output. Conceded rather than answered: that comparison is one preprint with 21 prompts and a manual web interface, and Text2midi shows end-to-end caption-conditioned models can also follow attributes."
   },
   {
    "id": "C01-R2",
@@ -193,7 +194,8 @@
      "change": "added missed contrary named by review"
     }
    ],
-   "note": "Original reason is about 'typed constraints'; evidence on validity comes partly from code generation (indirect). Narrowed to detection/removal of malformed output; whether MGL types catch musically invalid events is untested in the literature. Revision 2: the literature supports the prevention half through decoding-time constraints (Synchromesh, PICARD); the detection half is true by construction. Tam et al. 2024 added as contrary."
+   "note": "Original reason is about 'typed constraints'; evidence on validity comes partly from code generation (indirect). Narrowed to detection/removal of malformed output; whether MGL types catch musically invalid events is untested in the literature. Revision 2: the literature supports the prevention half through decoding-time constraints (Synchromesh, PICARD); the detection half is true by construction. Tam et al. 2024 added as contrary.",
+   "argument_note": "ChatMusician measures malformed or unparseable output from LLMs writing ABC notation, and Synchromesh and PICARD show that constraining decoding to a grammar removes whole classes of invalid outputs in code and SQL. Jointly they entail that malformed LLM output occurs and that a typed or grammar-checked target makes it detectable or preventable. Conceded: the prevention evidence is outside music, MuPT shows trained symbolic models can have low format error rates, and Tam et al. show strict output formats can cost LLM reasoning quality."
   },
   {
    "id": "C01-R3",
@@ -246,10 +248,35 @@
      "cache_sha256": "88003da1f9cee4461c580c6b1d94fbbbfeebd2ee3057dd71b540f9d709efef9f",
      "revision": 2,
      "change": "entailment narrowed per review: premise-only support, 'irreducibly nondeterministic' removed"
+    },
+    {
+     "work_key": "doi:10.52202/085713-5653",
+     "title": "Understanding and Mitigating Numerical Sources of Nondeterminism in LLM Inference",
+     "authors": "Jiayi Yuan; Hao Li; Xinheng Ding; Wenya Xie; Yu-Jhe Li; Wentian Zhao; Kun Wan; Jing Shi; Xia Hu; Zirui Liu",
+     "year": 2025,
+     "venue": "Advances in Neural Information Processing Systems 38 (NeurIPS 2025), pp.188045-188077 (Crossref); arXiv v2 read (v1 title: Give Me FP32 or Give Me Death?)",
+     "doi": "10.52202/085713-5653",
+     "arxiv": "2506.09501",
+     "openalex": "W7196924653",
+     "url": "https://arxiv.org/abs/2506.09501",
+     "version": "published",
+     "access": "full_text",
+     "locator": "Abstract and Sec 1 (PDF pp.1-2); Sec 3.2 and Table 3 (PDF p.6); Sec 3.3 (PDF pp.7-8); Sec 5 Conclusion (PDF p.10) (arXiv v2 PDF)",
+     "finding": "With the same prompt, seed and greedy (temperature 0) decoding, changing only GPU type, GPU count or batch size changed outputs; in BF16 one reasoning model showed up to about 9% standard deviation in accuracy on AIME 2024 across 12 runtime settings, traced to non-associative floating-point arithmetic. FP32 inference gave near-zero variance.",
+     "entailment": "Shows the mechanism behind run-to-run variation at temperature 0 and fixed seed: the LLM stage is not reliably repeatable across serving configurations, so repeatability has to come from a stage downstream of the LLM (or from controlled FP32 serving).",
+     "context": "Open-weight LLMs (DeepSeek-R1-Distill, Qwen2.5, Llama-3.1, Qwen3-32B) on math and code benchmarks, vLLM and HF Transformers, A100/L40S GPUs.",
+     "limitations": "Text reasoning and code, not music; self-hosted open models rather than hosted APIs; variance is largest for long reasoning chains and may be smaller for short structured outputs. Directness is for the exact mechanism (temperature-0, fixed-seed variation), not for the music domain.",
+     "directness": "direct",
+     "counterevidence": "Same work: FP32 (or the proposed LayerCast) makes greedy inference near-deterministic, so for a locally served model the variation is controllable rather than inherent; this does not apply to hosted APIs whose serving stack the user cannot fix.",
+     "cache_sha256": "39822f2798f17bbb1845b3d8e2f0356640771a219be76ac67d5c7b8ed46b2edb",
+     "source_url": "https://arxiv.org/pdf/2506.09501",
+     "revision": 3,
+     "change": "2026-12-03 evidence round 2 (worker ev2-a): new link, needs independent re-review"
     }
    ],
    "contrary": [],
-   "note": "No literature tests variance isolation in plan-and-compile music systems; support is limited to evidence that hosted LLMs vary across runs. Revision 2: reviewer judged R3 not to bear on constraint adherence; it is kept only as a reproducibility property and the claim text says so; recommend moving R3 to a reproducibility claim."
+   "note": "No literature tests variance isolation in plan-and-compile music systems; support is limited to evidence that hosted LLMs vary across runs. Revision 2: reviewer judged R3 not to bear on constraint adherence; it is kept only as a reproducibility property and the claim text says so; recommend moving R3 to a reproducibility claim.",
+   "argument_note": "Atil et al. and Ouyang et al. show run-to-run variation of hosted LLMs at temperature 0 and fixed seed; Yuan et al. (NeurIPS 2025) supply the mechanism (floating-point non-associativity across serving configurations) and show it also affects self-hosted models. Jointly they entail that the LLM stage cannot be relied on for repeatable note-level output, so repeatability must come from a downstream seeded stage; that the compiler provides it remains a design property tested in X1. Strongest counterevidence, conceded: FP32 serving makes greedy inference near-deterministic (Yuan et al.), so the variation is controllable for local models, though not for hosted APIs."
   },
   {
    "id": "C01-R4",
@@ -319,10 +346,35 @@
      "directness": "indirect",
      "counterevidence": "none found",
      "cache_sha256": "58b51e6e23c962fb19d2e4f314dca9176c36d74f6351010ebd178da38b6a8f7d"
+    },
+    {
+     "work_key": "arxiv:2008.01291",
+     "title": "Music SketchNet: Controllable Music Generation via Factorized Representations of Pitch and Rhythm",
+     "authors": "Ke Chen; Cheng-i Wang; Taylor Berg-Kirkpatrick; Shlomo Dubnov",
+     "year": 2020,
+     "venue": "Proceedings of the 21st International Society for Music Information Retrieval Conference (ISMIR 2020) (per arXiv comment)",
+     "doi": "",
+     "arxiv": "2008.01291",
+     "openalex": "W3047453285",
+     "url": "https://arxiv.org/abs/2008.01291",
+     "version": "published",
+     "access": "full_text",
+     "locator": "Sec 2 and Fig. 5 (PDF pp.2-4); Sec 3.3.1-3.3.2, Tables 1-2 (PDF pp.5-6); Sec 3.4 and Table 3 (PDF p.6)",
+     "finding": "The system regenerates 4 missing bars between 6 fixed bars of past and 6 of future context; on non-repeating Irish tunes, 106 listeners rated its infills above Music InpaintNet on structure (3.29 vs 3.01) and musicality but below the originals (3.47). Rhythm or pitch sketches placed at the selected span were followed with 97.3% and 88.1% accuracy.",
+     "entailment": "Region-scoped regeneration in the music domain: only the selected span is rewritten, the fixed past and future condition it, and the span both fits its context measurably and obeys local controls.",
+     "context": "Monophonic Irish folk melodies (Session dataset), VAE plus GRU inpainter, listening test with 318 ratings.",
+     "limitations": "Preservation of unaffected material is by construction and not measured; monophonic, 4-bar spans; ratings were on complexity, structure and musicality rather than seam quality as such; trained model.",
+     "directness": "direct",
+     "counterevidence": "Same work: infilled versions were rated below the originals on all criteria, so a context-conditioned span is not seamless.",
+     "cache_sha256": "377c971d45ff330b9a1ba255dc3217ada34ce22a5b0bc9d6016ea21e2a4d8255",
+     "source_url": "https://arxiv.org/pdf/2008.01291",
+     "revision": 3,
+     "change": "2026-12-03 evidence round 2 (worker ev2-a): new link, needs independent re-review"
     }
    ],
    "contrary": [],
-   "note": "Original reason implies an empirical effect; the literature only shows the mechanism (locality by construction). No study was found that measures preservation of unaffected material, so the reason is narrowed to the mechanism. Revision 2: reviewer judged R4 not to bear on constraint adherence; claim text now separates it; recommend moving R4 to an editing/locality claim."
+   "note": "Original reason implies an empirical effect; the literature only shows the mechanism (locality by construction). No study was found that measures preservation of unaffected material, so the reason is narrowed to the mechanism. Revision 2: reviewer judged R4 not to bear on constraint adherence; claim text now separates it; recommend moving R4 to an editing/locality claim.",
+   "argument_note": "DeepBach, the Anticipatory Music Transformer and MMM establish region-scoped regeneration with fixed context as a mechanism; Music SketchNet adds a music-domain measurement that a span regenerated between fixed past and future fits its context and follows local controls. Together they entail that a selected span can be changed while the rest is held fixed. Conceded: preservation of unaffected material is by construction in all four, and infilled spans were rated below originals, so locality does not imply seamlessness."
   }
  ],
  "counterargument": "The strongest alternative is that adherence gains come from domain training rather than from planning/compilation: fine-tuned end-to-end models (ChatMusician 99.6% parseable; Text2midi beating two-stage MuseCoco on tempo/key adherence) reach high validity and adherence without an intermediate plan. Also, comparisons in MuseCoco are against prompted GPT-4 on few prompts. MidiGenesis's own advantage (a deterministic compiler) has no direct published test. Format restrictions can also degrade LLM reasoning (Tam et al. 2024), so a typed plan may trade quality for validity.",
@@ -340,8 +392,9 @@
    "how_it_compares": "Libretto (Yichen Xu, 2026; identity checked via arXiv API, full text not read): LLM agent writes a bar-level symbolic grammar, measured on structural axes and revised. Closest published analogue; abstract-level only."
   }
  ],
- "gaps": "No published study compares LLM-plan + deterministic compiler vs direct LLM notes on constraint adherence; R3 rests on LLM-nondeterminism evidence from non-music tasks; R4 has only mechanism evidence; ambiguity reduction is unmeasured. Dai et al. 2024 (Music & Science) and several 2025-2026 LLM-music papers (e.g., Music Atelier, IJCAI 2026) were found but not read. Revision 2: no study measures adherence for a typed music DSL written by a general LLM; Tam et al. 2024 shows a possible cost of strict formats in non-music tasks.",
+ "gaps": "No published study compares LLM-plan + deterministic compiler vs direct LLM notes on constraint adherence; R3 rests on LLM-nondeterminism evidence from non-music tasks; R4 has only mechanism evidence; ambiguity reduction is unmeasured. Dai et al. 2024 (Music & Science) and several 2025-2026 LLM-music papers (e.g., Music Atelier, IJCAI 2026) were found but not read. Revision 2: no study measures adherence for a typed music DSL written by a general LLM; Tam et al. 2024 shows a possible cost of strict formats in non-music tasks. Evidence round 2: R3 now has a mechanism-level direct link (Yuan et al., NeurIPS 2025) but still no music-domain study of LLM run-to-run variation; R4 gained a music-domain measured infilling link (Music SketchNet), yet preservation of unaffected material is still unmeasured anywhere.",
  "wording_log": [
-  "2026-12-03 lead: applied wording corrections from review-rereview-C01-C02-C03-C17.json"
+  "2026-12-03 lead: applied wording corrections from review-rereview-C01-C02-C03-C17.json",
+  "2026-12-03 evidence round 2 (ev2-a): links added with revision 3 (need independent re-review); argument_note added per reason; reason wording unchanged"
  ]
 }

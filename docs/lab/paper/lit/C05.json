@@ -82,7 +82,8 @@
      "bearing": "Observations help only when informative and correctly used."
     }
    ],
-   "note": "Narrowed: evidence concerns generic tools; note-level inspection tools are untested."
+   "note": "Narrowed: evidence concerns generic tools; note-level inspection tools are untested.",
+   "argument_note": "ReAct (hallucination 56% of CoT failures vs 0% of ReAct failures), CRITIC (removing the tool lowers correction quality) and Toolformer (calculator calls double arithmetic accuracy) jointly show that tool observations replace guessed facts with retrieved or computed ones. The strongest counterevidence (ReAct's own search-error failure mode; Kamoi et al. on comparisons that add information) is conceded: tools add new failure modes and part of the gain is extra information, which is the intended mechanism. No study tests note-inspection tools for music, so transfer to MidiGenesis analyzers is an analogy. No new links in revision 3."
   },
   {
    "id": "C05-R2",
@@ -160,9 +161,20 @@
      "finding": "For two small code models trained in both regimes, direct whole-file generation beat iterative search/replace edits on every metric, except for short, spatially local edits.",
      "bearing": "Edit-format advantages are not universal: they depend on edit locality and on the model being trained or prompted for the format. Single-author preprint (2026) with small trained models.",
      "revision": 2
+    },
+    {
+     "work_key": "doi:10.18653/v1/2026.findings-acl.1483",
+     "title": "To Diff or Not to Diff? Structure-Aware and Adaptive Output Formats for Efficient LLM-based Code Editing",
+     "locator": "Sec 3.2-3.3 and Table 1 (p. 29679); Sec 5.4 and Table 2",
+     "finding": "For fine-tuned Qwen2.5-Coder-7B, line-number unified diffs averaged 14-37 pass@1 against 57 for full-code output and content-anchored diffs still lagged; only structure-aware block or function diffs matched or slightly exceeded full code, at lower cost.",
+     "bearing": "Bounded edits do not by themselves resolve more tasks: line-range formats written by the model can be much worse than whole-file rewrites, and the advantage needs edits anchored to content or syntactic units.",
+     "access": "full_text",
+     "cache_sha256": "84828e2be68176194883f98c1f768f8bceca563cc8014fa8984e9a211a49f071",
+     "source_url": "https://aclanthology.org/2026.findings-acl.1483.pdf",
+     "revision": 3
     }
    ],
-   "note": "Revision 2: narrowed to range- or diff-bounded edit actions (reviewer suggestion); CodeAct and JSONSchemaBench removed as topical; SWE-bench added (patch vs whole-file). Original revision-1 text: 'Because edits expressed as constrained, machine-executable actions (an edit command with explicit ranges, code actions, or schema-constrained outputs) can be applied and checked mechanically, whereas free-form rewrites are error-prone.' Original reason: 'Because structured patches make edits executable.'",
+   "note": "Revision 2: narrowed to range- or diff-bounded edit actions (reviewer suggestion); CodeAct and JSONSchemaBench removed as topical; SWE-bench added (patch vs whole-file). Original revision-1 text: 'Because edits expressed as constrained, machine-executable actions (an edit command with explicit ranges, code actions, or schema-constrained outputs) can be applied and checked mechanically, whereas free-form rewrites are error-prone.' Original reason: 'Because structured patches make edits executable.' Revision 3: no third supporting study found; format-comparison searches returned mixed results (SWE-Edit, arXiv 2604.26102: an adaptive find-replace/whole-file policy beat fixed find-replace; Cheng et al., Findings ACL 2026: line-number diffs far below full code). Cheng et al. added as contrary; SWE-Edit screened out (no bounded-vs-whole-file contrast).",
    "removed_links": [
     {
      "work_key": "arxiv:2402.01030",
@@ -178,7 +190,8 @@
      "revision": 2,
      "change": "removed from links: reviewer verdict weak: measures schema validity, not whether edits apply or can be checked; topical only."
     }
-   ]
+   ],
+   "argument_note": "SWE-agent (a range-bounded edit command beat whole-file redirection or sed, 10.3% to 15.0%) and SWE-bench (patches beat whole-file regeneration for Claude 2, 4.8% vs 2.2%) support bounded edits in code repair, where the edit can be applied and checked mechanically. The strongest counterevidence (Cheng et al. 2026: model-written line-number diffs fall far below full-code output; Andrejev 2026: whole files win for non-local edits) is partly conceded: the benefit depends on how the edit is anchored, so the paper should claim that MidiGenesis edits are bounded by bar ranges and identifiers resolved by the tool rather than by model-written offsets, and should not claim a general win over regeneration. The reason stays at 2 supporting links."
   },
   {
    "id": "C05-R3",
@@ -259,7 +272,8 @@
      "bearing": "Validation benefits must be compared with giving the same information up front."
     }
    ],
-   "note": ""
+   "note": "",
+   "argument_note": "SWE-agent's linter guardrail (reject and show the error; removing it lowers resolution from 18.0% to 15.0%), Self-Debug (execution results beat feedback without execution) and Kamoi et al.'s survey (self-correction works with reliable external feedback) jointly support validating edits before accepting them. The strongest counterevidence (Kamoi et al.: many reported gains rest on unfair comparisons or oracle information) is answered because the validator here is a deterministic check, not an oracle label. No new links in revision 3."
   },
   {
    "id": "C05-R4",
@@ -342,7 +356,8 @@
      "bearing": "Traces alone do not yield accurate automatic attribution."
     }
    ],
-   "note": "Narrowed: attribution by category or agent is supported; precise automated step attribution is not."
+   "note": "Narrowed: attribution by category or agent is supported; precise automated step attribution is not.",
+   "argument_note": "ReAct and MAST show that recorded action-observation traces can be classified into failure modes by people (kappa 0.88) and by an LLM judge (kappa 0.77), and Who&When shows that agent-level attribution from full logs is possible (53.5%) while step-level attribution is weak (14.2%). The strongest counterevidence, Who&When's low step accuracy, is conceded in the reason's wording: traces support classification and coarse attribution by inspection, not reliable automated step attribution. No new links in revision 3."
   }
  ],
  "counterargument": "Gains attributed to tools may come from extra information or extra calls rather than from grounding (Kamoi et al. 2024 Sec 5.1 on unfair comparisons); strict structured formats can lower reasoning quality (Tam et al. 2024), and tool observations add new failure modes (ReAct search errors). Diff-form edits can lose to whole-file generation for non-local edits (Andrejev 2026, preprint), and Tam et al.'s format effects are contested.",
@@ -358,6 +373,7 @@
  ],
  "gaps": "No study of tool grounding for symbolic music diagnoses; no evidence on \"unsupported revision diagnoses\" as an endpoint; most evidence is code/QA. C05-R2 rests on two code-repair studies (SWE-agent, SWE-bench); the SWE-bench whole-file comparison covers one model.",
  "wording_log": [
-  "2026-12-03 lead: applied wording corrections from review-rereview-C04-...-C14.json"
+  "2026-12-03 lead: applied wording corrections from review-rereview-C04-...-C14.json",
+  "2026-12-03 evidence round 2 worker: argument notes added; C05-R2 new contrary (Cheng et al., Findings ACL 2026), revision 3."
  ]
 }
