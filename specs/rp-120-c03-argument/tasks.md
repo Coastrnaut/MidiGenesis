@@ -65,3 +65,12 @@ Single pass after the evidence features; MVP = US1 (six fields), US2 adds the ed
 ## Phase 9: Convergence
 
 - [ ] T025 Lead: independent re-review of the four claim_contrary entries merged from redteam-RP-140 (ChatMusician, MIDI-LLM, ComposerX, Zhou et al.), the new revised_claim and the claim-level redteam_response; teach integrate.py to read claim_contrary if it should appear in the register per redteam-C03.json (RP-140) and the merge rule (revision 3 needs independent re-review) (missing; owned by the lead)
+
+## Phase 10: Convergence
+
+- [X] T026 Mark the reproducibility clause of revised_claim "by design; measured for this engine in X1" (reviewer proposed_revised_claim) and log it in wording_log per review-round4-C03.json claim_wording and lead decision 3 (partial)
+- [X] T027 Fix MIDI-LLM: 14.8% is pooled over all three systems; one user-study baseline is MIDI-LLM with text controls stripped, so 13.0% vs 7-8% measures text control plus adaptation per review-round4-C03.json contrary_reviews (contradicts)
+- [X] T028 Fix ComposerX in both directions: training-free pipeline tied MuseCoco and beat text2music on prompt match (Sec 3.3), and wrote notes outside instrument ranges despite directives (Sec 4); use both in counterargument and redteam_response ("mostly" specialized training) per review-round4-C03.json contrary_reviews and redteam_response_review[claim] (contradicts)
+- [X] T029 Fix Zhou et al. 2024: GPT-4 25.6/36.7 are taken from ChatMusician (Table 2 caption), the AB-form failure is one illustrative example per review-round4-C03.json contrary_reviews (contradicts)
+- [X] T030 Align the ChatMusician work_key with C01 (acl:2024.findings-acl.373); record published versions (rule-guided diffusion ICML 2024 PMLR 235; ComposerX and Zhou ISMIR 2024); add music_domain to claim_contrary per review-round4-C03.json consistency_notes (partial)
+- [X] T031 Rewrite docs/lab/paper/argument-nodes/C03.md from the reviewer's proposed_node adjusted to the new R3, <= 275 words per review-round4-C03.json node_review (contradicts)
