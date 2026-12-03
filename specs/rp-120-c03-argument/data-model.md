@@ -2,7 +2,7 @@
 
 Base: `specs/rp-002-argument-nodes/data-model.md`.
 
-- **Claim node** (`argument-nodes/C03.md`, heading `## C03`): fields in order
+- **Claim node** (`argument-nodes/C03.md`, heading `### C03 (RP-120) - <title>` (updated 2026-12-03, RP-002 T049: was `## C03`; all 20 nodes now use this heading form)): fields in order
   1. **Final wording** (one sentence);
   2. **Warrant** (because R1-R4 -> claim);
   3. **Qualifiers** (scope limits);

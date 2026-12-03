@@ -40,7 +40,7 @@ Resolved autonomously with documented defaults (no owner questions asked).
 - Q: How are unreviewed links shown? → A: A "(unreviewed)" marker after each work merged in revision 3.
 - Q: Which experiments are listed? → A: X1 (determinism, one machine) and X3 (density strong, energy weak); another X
   only if `experiments.md` attributes its result to procedural engines.
-- Q: What is the file format? → A: Markdown, heading `## C03`, six bold-labelled fields in the `argument-map.md`
+- Q: What is the file format? → A: Markdown, heading `### C03 (RP-120) - <title>` (updated 2026-12-03, RP-002 T049: was `## C03`; all 20 nodes now use this heading form), six bold-labelled fields in the `argument-map.md`
   order (final wording, warrant, qualifiers, counterargument, experiments, edges), ready for the lead to paste.
 
 ### Session 2026-12-03 (checklist review, after delivery)

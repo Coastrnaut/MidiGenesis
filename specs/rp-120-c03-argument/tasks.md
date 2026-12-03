@@ -121,3 +121,8 @@ Single pass after the evidence features; MVP = US1 (six fields), US2 adds the ed
 ## Phase 19: Red-team side in integrate.py
 
 - [X] T051 Verify the T050 integrate.py extension on a scratch copy of docs/lab/paper (old vs new script on one snapshot: counted-link outputs byte-identical, counterarguments.md old text is an exact prefix) and run `python -I docs/lab/paper/tools/test_integrate_redteam.py` — done: identical outputs, prefix identical, self-check ok; integrate.py is not run in the repo (lead reruns it once all fixes land)
+
+## Phase 20: Warrant joining clause (RP-002 FR-002, checklist review 2026-12-03)
+
+- [X] T052 Add the FR-002 joining clause to the Warrant of docs/lab/paper/argument-nodes/C03.md (RP-002 T046, spec Checklist review 2026-12-03): "Jointly, R1 addresses R3's zero-shot failure; R2 and R4 add some steering and reproducibility." (from revised_claim and C03-R1..R4 argument_notes; review-round7-C03 suggested tying R3 to R1's measured need). Trims, no qualifier, concession or reviewed number removed: "Tested affect and tension settings" (word order), Warrant R4 tag "; X1" (X1 stays in Claim and Experiments), Qualifiers "seed evidence: trained models only", Response "narrowed (see Claim);" (scope restated by Claim), Experiments "byte-identical" ("repeats" dropped), "X3 (mixed)" for "(for and against)", "`energy` weak, thresholded". Six fields 273 -> 275 (RP-002 rule: six field lines, bold labels included; heading, bullet markers, Check excluded); Edges unchanged
+- [X] T053 Update the node heading in spec.md (Clarifications), contracts/node.md and data-model.md from `## C03` to `### C03 (RP-120) - <title>` with a dated note (RP-002 T049)
