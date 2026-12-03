@@ -127,4 +127,13 @@ Note (round 5): results recorded in research.md (the round-5 brief limits writes
 
 ## Phase 11: Convergence
 
-- [ ] T037 Lead: update the stale closing Check line of `docs/lab/paper/argument-nodes/C02.md` ("lead adversarial check pending") to record the completed node checks (review-round3..5-C02.json node_review; T019) per FR on node status (partial)
+- [X] T037 Lead: update the stale closing Check line of `docs/lab/paper/argument-nodes/C02.md` ("lead adversarial check pending") to record the completed node checks (review-round3..5-C02.json node_review; T019) per FR on node status (partial) — done: C02.md Check line now names lit/review-round5-C02.json (highest round; node_review applied as W1-W12) as the completed lead check, red team RP-139 answered
+
+## Phase 12: Checklist-review node fixes (2026-12-03)
+
+**Goal**: the node meets its own feature spec after the checklist pass. **Independent test**: the six fields are <= 275 words by the stated count and every changed statement traces to a counted link, register entry or experiments.md.
+
+- [X] T038 Add one warrant sentence saying why R1-R4 jointly entail the claim (R1 the association; R2-R4 control: countable, locatable, enforced targets) to docs/lab/paper/argument-nodes/C02.md, trimming elsewhere; six fields <= 275 words (whitespace tokens of the six bulleted fields with bold labels; heading, open items, Sources and Check excluded), per checklist review FR-003 — done: warrant ends "Jointly, R1 gives the association; R2-R4 give control, making targets countable, locatable and enforced"; 263 words
+- [X] T039 Check that every C02 node statement follows from counted links, counterarguments.md, redteam-C02.json or experiments.md (X6 24/24 and 19/24; X1 60/60; X2 24/24 vs 6/24), per checklist review SC-002 — done: X6 24/24 and 19/24, X1 60/60, X2 24/24 vs 6/24 match experiments.md; claim and counterargument trace to lit/C02.json and redteam-C02.json
+- [X] T040 Run `python -I scripts/quality_gate.py scan` (T10 clean) and record the word count — done: quality_gate scan 0 wording hits; six fields 263 words
+- [X] T041 Drop the C02 "relates to C01" edge (C01 dropped it as non-inferential; edges reconciliation) and refresh the Open items note; update docs/lab/paper/argument-map.md (C02 status row, "Not reciprocated" table, label-fixes note, C01-C18, C10-C04..C06, C10-C09, C14-C20 rows) to match the nodes after this phase (C10, C17, C18, C19, C20 edges) — done: C02 Edges start "supports C17"; argument-map.md not-reciprocated table now lists C10-C09 and C20-C01, label-fixes note says none left, C02 status row updated

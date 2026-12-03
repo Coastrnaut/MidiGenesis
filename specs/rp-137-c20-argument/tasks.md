@@ -114,3 +114,11 @@ manuscript update belong to the lead.
 - [X] T037 In lit/C20.json gaps apply W4 (counts after review-round5-C20), W5 (store.h:265-289 transcript-free audit row; transcripts.cpp:63-64; verified at origin/main a3408665) and W6 ('(deviations.md item 18)'), with a wording_log entry carrying the previous wording, per FR-005 and review-round5-C20 W4-W6 (required)
 - [X] T038 Replace the node Check line with "review-round5-C20 confirmed round-4 fixes and code alignment; Kapoor info-sheet wording fixed" (outside the word count), per FR-007 and review-round5-C20 W7 (optional)
 - [X] T039 Add claim-level round5_review_response (answer_type per item, argument-map.md flag carried to the lead) and a round-5 section in trace.md with the node word count; run `python -I scripts/quality_gate.py scan`, per SC-006
+
+## Phase 13: Checklist-review node fixes (2026-12-03)
+
+**Goal**: the node meets its own feature spec after the checklist pass. **Independent test**: the six fields are <= 275 words by the stated count and every changed statement traces to a counted link, register entry or experiments.md.
+
+- [X] T040 Node docs/lab/paper/argument-nodes/C20.md: replace 'takes over C01's repeatability' with 'depends on C01' (allowed relation); six fields <= 275 words (whitespace tokens of the six bulleted fields with bold labels; heading, open items, Sources and Check excluded) — done: Edges "depends on C01 (its repeatability and X1)"; 273 words
+- [X] T041 Check read-only whether C01, C03, C09, C11 (and C14, C19, P4) state the edges reciprocally and mark each edge's status in the node; update trace.md rows 14, 18, 23, the departures notes and a checklist-review section — done: statuses in node (C03, C09, C11, C14, C19, C07, C08 reciprocated; C01 flagged); trace rows 14, 18, 23, departures and status table updated
+- [X] T042 Run `python -I scripts/quality_gate.py scan` (T10 clean) — done: quality_gate scan 0 wording hits

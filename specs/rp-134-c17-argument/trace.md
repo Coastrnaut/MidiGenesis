@@ -44,3 +44,28 @@
 | Field | Statement | Source |
 |---|---|---|
 | Qualifiers R4 | no engine realises our TENSION | lit/C17.json C17-R4 argument_note and gaps: no engine reads TENSION; the compose-request projection reports it lossy (src/mgl/compiler.cpp:693); the direct compile only stores it (src/mgl/arrangement.cpp:332); origin/main a3408665 |
+
+## Checklist-review node fixes (2026-12-03)
+
+Checked against the current node. Rows above that trace the NotaGen and register (Museformer emergence) counterargument
+are superseded by the red-team rows (RP-154); the current counterargument and the fields changed here trace as follows.
+
+| Field | Statement | Source |
+|---|---|---|
+| Counterargument | Plan-shaped metrics are circular and the plan is not shown to help | lit/redteam-C17.json strongest_counterargument; spec Clarification (checklist review) |
+| Counterargument | TOMI's arms shared a given section sequence; its LLM without reuse links matched or trailed random schema filling (ILS) | TOMI contrary entry (C17-R1), ILS 0.16=0.16, 0.10<0.22, 0.09<0.48 (numbers moved out of the node for words) |
+| Counterargument | Museformer scored best on full-song structure without a plan; M6(GPT)3 has no plan ablation | Museformer contrary (C17-R1, arxiv:2210.10349 Sec 4.2, Tables 1-3); M6(GPT)3 link (review-round5-C17, partial) |
+| Response | Conceded; narrowed to checkable targets; no LLM judge scores adherence (Suri: 24-39%) | lit/C17.json redteam_response; Suri contrary entry ("checks report conformance" now only in Qualifiers R3) |
+| Qualifiers | "two counted links" and "POP909 used twice" dropped for words | Open items counts (R2 2 / 1) unchanged |
+| Experiments | None tests plans; X2 ceiling, duration scored for prose only; X3 energy weak; X6 shuffles lowered motif_recurrence 24/24 (construct check) | experiments.md X2, X3, X6 |
+| Experiments | X1 (72/72, 60/60): repeatable realisation only; X4, X5, X7 do not bear | experiments.md X1; spec Clarification "Which experiments does the node cite?" |
+| Edges | depends on C01 (plan layer) | C01.md Edges "supports C17 (section plans)"; reciprocated |
+| Edges | depends on C03 (engines realise sections; MorpheuS shared) | C03.md Edges "Supports ... C17"; reciprocated; FR-010 shared source |
+| Edges | supported by C02 (R1, R3; shares Dai 2022, Museformer, Yin et al.) | C02.md Edges "supports C17 (R1, R3)"; reciprocated; FR-010 shared sources |
+| Edges | supported by C15 (motif recurrence) | C15.md Edges "supports C17"; reciprocated |
+| Edges | qualified by C13 (metrics are diagnostics) | argument-map.md lead edge set; C13.md names no C17 edge: proposed |
+| Edges | supports C18 (album plans build on section plans) | C18.md Edges "supported by C03, C17"; reciprocated |
+| Edges | relates to C16 (energy parameter, X3) | experiments.md X3; C16.md names no C17 edge: proposed |
+
+Six fields 270 words (whitespace tokens of the six bulleted fields with their bold labels; heading, Open items and
+Check excluded; limit 275).

@@ -26,16 +26,16 @@ line excluded; the reviewer's count of the previous version was 275 where this c
 | 11 | Counterargument | Cross-machine repeatability unmeasured | experiments.md X1 Scope bullet; manuscript.md limitations ("Not cross-machine") |
 | 12 | Counterargument | Re-execution is not correctness | C20-R4 contrary doi:10.1016/j.patter.2023.100804 (Kapoor-Narayanan; civil-war reproductions; verified by review-round3-C20) |
 | 13 | Response | Re-runnable realisation and scoring path (one machine, one build) | experiments.md X1 (byte-identical generate 72/72 and MGL compile 60/60 on research-authored fixtures and prose briefs, one machine, fixed build); lit/C20.json counterargument (scoped per review-round3-C20); the earlier "LLM-run differences are not realisation artefacts" was dropped as beyond X1 |
-| 14 | Experiments | X1 72/72 and 60/60, scope; cross-machine and cross-compiler proposed | experiments.md X1 (Scope bullet); manuscript.md future work items 7 and 9 |
+| 14 | Experiments | X1 72/72 and 60/60, scope (the "cross-machine and cross-compiler proposed" clause was dropped for words on 2026-12-03; cross-machine stays in row 11) | experiments.md X1 (Scope bullet); manuscript.md future work items 7 and 9 |
 | 15 | Experiments | X5 re-captured warnings corrected an explanation | experiments.md X5 post hoc; deviations.md item 14 |
 | 16 | Experiments | X7 composite top 3 at a random ranking's rate | experiments.md X7 Interpretation; deviations.md item 16 |
 | 17 | Experiments | X4 harness postdates its run; X6/X7 unlogged runs; no outsider regeneration | deviations.md items 8 and 9; artifact-manifest.json (X4 command pending); C20-R4 redteam_response must_answer |
-| 18 | Edges | Takes over C01's repeatability and X1 | argument-nodes/C01.md ("Proposal for C20"; "X1 moves with repeatability") |
+| 18 | Edges | Depends on C01 (its repeatability and X1); flagged: C01 names no C20 edge | argument-nodes/C01.md Experiments ("X1 ... bears on C20") and Open items ("Proposals: C20 (repeatability, old R3, X1)"); C01 Edges field lists no C20 edge (checklist review 2026-12-03) |
 | 19 | Edges | Supports C03 | argument-nodes/C03.md Edges (C03 depends on C20) |
 | 20 | Edges | Supported by C09 for auditability only | argument-nodes/C09.md Edges |
 | 21 | Edges | Supports C11-R1, qualifies C11 | argument-nodes/C11.md Edges |
 | 22 | Edges | Related to C19 (provenance) | argument-nodes/C19.md Edges |
-| 23 | Edges | Related to C14 via X7 (flagged) | experiments.md X7; argument-nodes/C14.md (no reciprocal mention) |
+| 23 | Edges | Related to C14 via X7 (reciprocated) | experiments.md X7; argument-nodes/C14.md Edges ("relates to C20 (X7 negative)"; checked 2026-12-03) |
 | 24 | Edges | P4 with C07, C08, C09 | argument-map.md P4 row (the confirmation rests on it); C07.md, C08.md Edges; C09.md does not name P4 (it states C09 supports C20 auditability) |
 
 There are 0 untraced factual statements.
@@ -43,9 +43,10 @@ There are 0 untraced factual statements.
 ## Departures from the plan (research.md D5/D6)
 
 - Edge to C01: planned as "depends on C01". C01's node instead hands its repeatability statement and X1 to C20, so the
-  edge reads "takes over C01's repeatability statement".
+  edge reads "takes over C01's repeatability statement". Superseded 2026-12-03 (checklist review): the edge reads "depends on C01", as
+  planned, because "takes over" is not an allowed relation.
 - Edge to C11: planned as "qualifies C11". C11's node says C20 supports C11-R1 and qualifies C11, so both are stated.
-- C14: no reciprocal mention exists, so the edge is flagged for the lead.
+- C14: no reciprocal mention exists, so the edge is flagged for the lead. Superseded 2026-12-03: C14 now states "relates to C20 (X7 negative)", so the edge is reciprocated.
 - C03: its relation is clear (C03 depends on C20), so it is confirmed rather than flagged.
 - Counterargument: the register's lead entry is kept. Two newly merged contrary works (RP-116) are added to it as
   provisional.
@@ -159,3 +160,21 @@ One row per finding in lit/redteam-C20.json; details in the `redteam_response` f
   Check line changed; the node never named model info sheets.
 - Counts unchanged (simulated integrate.py rules): R1 4/3, R2 4/4, R3 4/4, R4 6/2.
 - Still flagged for the lead (not edited): argument-map.md lines 27, 32-33 and 69 (C20 scope).
+
+## Checklist-review node fixes (2026-12-03)
+
+Edge relation to C01 is now "depends on C01" (an allowed relation), replacing "takes over C01's repeatability". Edge
+statuses checked read-only against the target nodes:
+
+| Edge | Target node says | Status |
+|---|---|---|
+| depends on C01 | Edges field has no C20 edge (C20 named only in Experiments and the displaced-reasons proposal) | flagged |
+| supports C03 | "depends on C20" | reciprocated |
+| supported by C09 (auditability only) | "supports C20 auditability, not repeatability" | reciprocated |
+| supports C11-R1, qualifies C11 | "C20 supports C11-R1 (fixed interface) and qualifies C11 (proposed; reciprocated)" | reciprocated |
+| related to C19 (provenance) | "related to ... C20 (proposed)" | reciprocated (proposed) |
+| related to C14 (X7) | "relates to C20 (X7 negative)" | reciprocated |
+| P4 with C07, C08, C09 | C07, C08 list C20 in P4; C09 states C20 (auditability); argument-map.md P4 row | reciprocated |
+
+The node states the statuses in its Edges field; justifications stay in rows 18-24. Six fields 273 words (whitespace
+tokens of the six bulleted fields with their bold labels; heading and Check line excluded).
