@@ -122,6 +122,7 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `candidateDecisionsRefresh` | control | Edit > Candidate decisions... (window) | History | Both | Edit menu > Candidate decisions | 3 | MG-507 re-read the saved candidates (Alt+U) |
 | `candidateDecisionsDetail` | control | Edit > Candidate decisions... (window) | History | Both | Edit menu > Candidate decisions | 3 | MG-507 details of the last decision (origin, receipt) |
 | `candidateDecisionsStatus` | control | Edit > Candidate decisions... (window) | History | Both | Edit menu > Candidate decisions | 2 | MG-507 status sentence of the last action |
+| `actionRegisterPlanner` | action | Tools > Register planner... | Analyze | Both | Tools menu > Register planner; command palette "Register planner" | 2 | MG-638: whole-mix register proposal (octave moves); nothing changes until Apply |
 | `actionStorageCleanup` | action | Tools > Storage and cleanup... | History | Both | Tools menu > Storage and cleanup; budget warning in the status bar after opening | 1 | MG-389: report, budget (warning only) and explicit, previewed removal of unwanted assistant candidates |
 | `actionSearchHistory` | action | Edit > Search history... (Ctrl+Alt+H) | History | Both | Edit menu or Ctrl+Alt+H; opens the history search dialog | 1 | MG-387: filters every retained version; reads only |
 | `actionRegenerate` | action | Generate > Regenerate selection (Ctrl+R) | Edit | Both | Select notes or bars, then Ctrl+R or context menu > Regenerate | 2 |  |
@@ -224,6 +225,12 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `mergeScope` | control | Merge dialog: Scope (whole song, active track, bar range) | History | Both | Edit menu > Merge from branch | 1 | MG-385 |
 | `mergeSource` | control | Merge dialog: Merge from (branch or named version) | History | Both | Edit menu > Merge from branch | 1 | MG-385 |
 | `mergeStatus` | control | Merge dialog: Status text (changes taken, conflicts left) | History | Both | Edit menu > Merge from branch | 0 | MG-385 |
+| `registerPlannerApply` | control | Register planner dialog: Apply proposal button (one undoable step) | Analyze | Both | Tools menu > Register planner | 2 | MG-638: person only; stale and locked changes refused |
+| `registerPlannerClose` | control | Register planner dialog: Close without changing the song | Analyze | Both | Tools menu > Register planner | 1 | MG-638 |
+| `registerPlannerDialog` | control | Register planner dialog: whole-mix register planner root | Analyze | Both | Tools menu > Register planner | 1 | MG-638: proposal only |
+| `registerPlannerOverlaps` | control | Register planner dialog: Overlapping parts that collide (bands, notes, sections) | Analyze | Both | Tools menu > Register planner | 1 | MG-638 |
+| `registerPlannerSummary` | control | Register planner dialog: Collisions before and after the proposal | Analyze | Both | Tools menu > Register planner | 1 | MG-638 |
+| `registerPlannerTable` | control | Register planner dialog: Bands per track (role, lane, current, suggested, shift, status; locked parts fixed) | Analyze | Both | Tools menu > Register planner | 1 | MG-638 |
 | `storageApplyBudget` | control | Storage dialog: Apply budget button | History | Both | Tools menu > Storage and cleanup | 1 | MG-389: person only |
 | `storageBudget` | control | Storage dialog: Storage budget in MiB | History | Both | Tools menu > Storage and cleanup | 1 | MG-389: default 2048 MiB |
 | `storageCandidates` | control | Storage dialog: Assistant candidates with eligibility and reasons (checkable when removable) | History | Both | Tools menu > Storage and cleanup | 1 | MG-389: rejected candidates marked; kept until removed here |

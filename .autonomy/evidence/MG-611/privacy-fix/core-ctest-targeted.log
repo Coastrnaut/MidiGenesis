@@ -1,0 +1,71 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-1/build/windows-msvc-core
+      Start  66: core.full_song_standalone
+      Start  65: core.durable_critique_standalone
+      Start 462: core.mcp_usability_standalone
+      Start  64: core.parallel_roles_standalone
+      Start  21: core.mcp_standalone
+      Start  25: mcp.export_musicxml_xsd
+      Start  42: core.orchestration_standalone
+      Start  34: mcp.end_to_end
+ 1/33 Test  #34: mcp.end_to_end .......................   Passed    0.52 sec
+      Start  32: core.role_toolsets_doc
+ 2/33 Test  #32: core.role_toolsets_doc ...............   Passed    0.12 sec
+      Start  33: mcp.stdio_interactive
+ 3/33 Test  #33: mcp.stdio_interactive ................   Passed    0.18 sec
+      Start  72: core.cloud_regression
+ 4/33 Test  #72: core.cloud_regression ................   Passed    0.08 sec
+      Start  31: mcp.stdio_noise
+ 5/33 Test  #25: mcp.export_musicxml_xsd ..............   Passed    0.97 sec
+      Start  30: mcp.stdio_modern
+ 6/33 Test  #42: core.orchestration_standalone ........   Passed    1.02 sec
+      Start 638: core.contextual_actions
+ 7/33 Test  #31: mcp.stdio_noise ......................   Passed    0.14 sec
+      Start  19: core.role_tool_loop_resume
+ 8/33 Test  #30: mcp.stdio_modern .....................   Passed    0.09 sec
+      Start  27: mcp.stdio_resources
+ 9/33 Test #638: core.contextual_actions ..............   Passed    0.06 sec
+      Start  29: mcp.stdio_legacy
+10/33 Test  #19: core.role_tool_loop_resume ...........   Passed    0.05 sec
+      Start  39: mcp.print_config_refused
+11/33 Test  #27: mcp.stdio_resources ..................   Passed    0.06 sec
+      Start  40: mcp.print_config_bad_host
+12/33 Test  #39: mcp.print_config_refused .............   Passed    0.04 sec
+      Start  41: mcp.tool_catalog_current
+13/33 Test  #40: mcp.print_config_bad_host ............   Passed    0.03 sec
+      Start  16: core.role_tools
+14/33 Test  #29: mcp.stdio_legacy .....................   Passed    0.09 sec
+      Start  28: mcp.stdio_grant_project_mutate
+15/33 Test  #16: core.role_tools ......................   Passed    0.02 sec
+      Start  17: core.role_tool_use
+16/33 Test  #41: mcp.tool_catalog_current .............   Passed    0.05 sec
+      Start  38: mcp.print_config
+17/33 Test  #28: mcp.stdio_grant_project_mutate .......   Passed    0.03 sec
+      Start 461: core.mcp_authoring_standalone
+18/33 Test  #17: core.role_tool_use ...................   Passed    0.05 sec
+      Start  26: mcp.stdio_bad_grant
+19/33 Test  #38: mcp.print_config .....................   Passed    0.04 sec
+      Start  15: core.orchestration_tasks
+20/33 Test  #26: mcp.stdio_bad_grant ..................   Passed    0.59 sec
+      Start  37: mcp.stdio_usage
+21/33 Test  #64: core.parallel_roles_standalone .......   Passed    1.89 sec
+      Start  35: mcp.stdio_purity_negative
+22/33 Test  #15: core.orchestration_tasks .............   Passed    0.07 sec
+      Start  20: core.orchestration_headers
+23/33 Test #461: core.mcp_authoring_standalone ........   Passed    0.69 sec
+      Start 132: core.privacy_summary
+24/33 Test  #20: core.orchestration_headers ...........   Passed    0.01 sec
+      Start 460: core.mcp_song_workspace_standalone
+25/33 Test #132: core.privacy_summary .................   Passed    0.01 sec
+      Start  36: mcp.stdio_bad_root
+26/33 Test  #37: mcp.stdio_usage ......................   Passed    0.09 sec
+27/33 Test #460: core.mcp_song_workspace_standalone ...   Passed    0.04 sec
+28/33 Test  #36: mcp.stdio_bad_root ...................   Passed    0.04 sec
+29/33 Test  #35: mcp.stdio_purity_negative ............   Passed    0.11 sec
+30/33 Test  #21: core.mcp_standalone ..................   Passed    2.31 sec
+31/33 Test #462: core.mcp_usability_standalone ........   Passed    2.51 sec
+32/33 Test  #65: core.durable_critique_standalone .....   Passed    2.82 sec
+33/33 Test  #66: core.full_song_standalone ............   Passed    8.32 sec
+
+100% tests passed out of 33
+
+Total Test time (real) =   8.38 sec

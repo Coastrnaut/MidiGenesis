@@ -1,0 +1,193 @@
+﻿{
+    "label":  "full-after",
+    "preset":  "windows-msvc",
+    "configuration":  "Release",
+    "target":  "",
+    "configure_args":  "-DMIDIGENESIS_VS_COMPILE_PROCESSES=8",
+    "jobs":  8,
+    "priority":  "belownormal",
+    "source_revision":  "fc469f112e5e9e46074e30c4a1a0dd4dbadebdc9",
+    "source_dirty":  false,
+    "binary_dir":  "C:\\GIT\\MidiGenesis\\.claude\\worktrees\\slot-6\\build\\mg639-after-full",
+    "logical_processors":  32,
+    "vs_projects":  1731,
+    "autogen_projects":  942,
+    "compiler_cache_status":  "absent",
+    "steps":  [
+                  {
+                      "step":  "configure",
+                      "command":  "C:\\Program Files\\CMake\\bin\\cmake.exe --preset windows-msvc -B C:\\GIT\\MidiGenesis\\.claude\\worktrees\\slot-6\\build\\mg639-after-full -DMIDIGENESIS_VS_COMPILE_PROCESSES=8",
+                      "exit_code":  0,
+                      "started_utc":  "2026-12-03T19:10:13Z",
+                      "seconds":  26.1,
+                      "host_before":  {
+                                          "cpu_load_percent":  11,
+                                          "cl":  1,
+                                          "link":  0,
+                                          "msbuild":  15
+                                      },
+                      "host_after":  {
+                                         "cpu_load_percent":  49,
+                                         "cl":  1,
+                                         "link":  0,
+                                         "msbuild":  16
+                                     },
+                      "samples":  3,
+                      "cpu_load_mean":  26.3,
+                      "cpu_load_max":  41,
+                      "cl_max":  1,
+                      "msbuild_max":  16,
+                      "log":  "full-after-configure.log"
+                  },
+                  {
+                      "step":  "clean-build",
+                      "command":  "C:\\Program Files\\CMake\\bin\\cmake.exe --build C:\\GIT\\MidiGenesis\\.claude\\worktrees\\slot-6\\build\\mg639-after-full --config Release -j 8",
+                      "exit_code":  0,
+                      "started_utc":  "2026-12-03T19:10:42Z",
+                      "seconds":  863.7,
+                      "host_before":  {
+                                          "cpu_load_percent":  51,
+                                          "cl":  2,
+                                          "link":  0,
+                                          "msbuild":  16
+                                      },
+                      "host_after":  {
+                                         "cpu_load_percent":  24,
+                                         "cl":  3,
+                                         "link":  0,
+                                         "msbuild":  31
+                                     },
+                      "samples":  77,
+                      "cpu_load_mean":  69.5,
+                      "cpu_load_max":  100,
+                      "cl_max":  18,
+                      "msbuild_max":  33,
+                      "log":  "full-after-clean-build.log"
+                  },
+                  {
+                      "step":  "noop-build",
+                      "command":  "C:\\Program Files\\CMake\\bin\\cmake.exe --build C:\\GIT\\MidiGenesis\\.claude\\worktrees\\slot-6\\build\\mg639-after-full --config Release -j 8",
+                      "exit_code":  0,
+                      "started_utc":  "2026-12-03T19:25:08Z",
+                      "seconds":  34.3,
+                      "host_before":  {
+                                          "cpu_load_percent":  25,
+                                          "cl":  3,
+                                          "link":  0,
+                                          "msbuild":  31
+                                      },
+                      "host_after":  {
+                                         "cpu_load_percent":  10,
+                                         "cl":  3,
+                                         "link":  0,
+                                         "msbuild":  31
+                                     },
+                      "samples":  4,
+                      "cpu_load_mean":  20.2,
+                      "cpu_load_max":  28,
+                      "cl_max":  4,
+                      "msbuild_max":  33,
+                      "log":  "full-after-noop-build.log"
+                  },
+                  {
+                      "step":  "touch-test",
+                      "command":  "C:\\Program Files\\CMake\\bin\\cmake.exe --build C:\\GIT\\MidiGenesis\\.claude\\worktrees\\slot-6\\build\\mg639-after-full --config Release -j 8",
+                      "exit_code":  0,
+                      "started_utc":  "2026-12-03T19:25:44Z",
+                      "seconds":  33.6,
+                      "host_before":  {
+                                          "cpu_load_percent":  22,
+                                          "cl":  3,
+                                          "link":  0,
+                                          "msbuild":  31
+                                      },
+                      "host_after":  {
+                                         "cpu_load_percent":  21,
+                                         "cl":  3,
+                                         "link":  0,
+                                         "msbuild":  31
+                                     },
+                      "samples":  4,
+                      "cpu_load_mean":  19.5,
+                      "cpu_load_max":  25,
+                      "cl_max":  3,
+                      "msbuild_max":  32,
+                      "log":  "full-after-touch-test.log"
+                  },
+                  {
+                      "step":  "touch-core",
+                      "command":  "C:\\Program Files\\CMake\\bin\\cmake.exe --build C:\\GIT\\MidiGenesis\\.claude\\worktrees\\slot-6\\build\\mg639-after-full --config Release -j 8",
+                      "exit_code":  0,
+                      "started_utc":  "2026-12-03T19:26:20Z",
+                      "seconds":  45.1,
+                      "host_before":  {
+                                          "cpu_load_percent":  2,
+                                          "cl":  3,
+                                          "link":  0,
+                                          "msbuild":  31
+                                      },
+                      "host_after":  {
+                                         "cpu_load_percent":  20,
+                                         "cl":  3,
+                                         "link":  0,
+                                         "msbuild":  31
+                                     },
+                      "samples":  5,
+                      "cpu_load_mean":  8.2,
+                      "cpu_load_max":  14,
+                      "cl_max":  3,
+                      "msbuild_max":  32,
+                      "log":  "full-after-touch-core.log"
+                  },
+                  {
+                      "step":  "touch-ast",
+                      "command":  "C:\\Program Files\\CMake\\bin\\cmake.exe --build C:\\GIT\\MidiGenesis\\.claude\\worktrees\\slot-6\\build\\mg639-after-full --config Release -j 8",
+                      "exit_code":  0,
+                      "started_utc":  "2026-12-03T19:27:07Z",
+                      "seconds":  540,
+                      "host_before":  {
+                                          "cpu_load_percent":  14,
+                                          "cl":  3,
+                                          "link":  0,
+                                          "msbuild":  31
+                                      },
+                      "host_after":  {
+                                         "cpu_load_percent":  94,
+                                         "cl":  11,
+                                         "link":  0,
+                                         "msbuild":  31
+                                     },
+                      "samples":  49,
+                      "cpu_load_mean":  56.2,
+                      "cpu_load_max":  97,
+                      "cl_max":  12,
+                      "msbuild_max":  32,
+                      "log":  "full-after-touch-ast.log"
+                  },
+                  {
+                      "step":  "ctest-list",
+                      "command":  "C:\\Program Files\\CMake\\bin\\ctest.exe --test-dir C:\\GIT\\MidiGenesis\\.claude\\worktrees\\slot-6\\build\\mg639-after-full -C Release -N",
+                      "exit_code":  0,
+                      "started_utc":  "2026-12-03T19:36:10Z",
+                      "seconds":  1.3,
+                      "host_before":  {
+                                          "cpu_load_percent":  91,
+                                          "cl":  12,
+                                          "link":  0,
+                                          "msbuild":  31
+                                      },
+                      "host_after":  {
+                                         "cpu_load_percent":  83,
+                                         "cl":  12,
+                                         "link":  0,
+                                         "msbuild":  31
+                                     },
+                      "samples":  1,
+                      "cpu_load_mean":  84,
+                      "cpu_load_max":  84,
+                      "cl_max":  12,
+                      "msbuild_max":  31,
+                      "log":  "full-after-ctest-list.log"
+                  }
+              ]
+}

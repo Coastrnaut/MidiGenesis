@@ -793,6 +793,19 @@ Every panel has one anchor group in the Panels tab.
 - **Today:** Arrangement templates > Create alternative
 - **Moved by:** MG-596
 
+<a id="ref-dialog-registerplannerdialog"></a>
+### Register planner
+
+- **Id:** `dialog:RegisterPlannerDialog` (window or dialog)
+- **What it does:** Per-part bands, colliding parts and collisions before and after the proposal.
+- **When you need it:** Sometimes; task: arrange; for composer, producer
+- **On the Studio tab:** The Arrange page (Ctrl+3); region: lanes
+- **In the Panels tab:** Not anchored in the Panels tab
+- **Keys:** Alt+T, R
+- **Help line:** Review the suggested octave moves. Apply makes them one undoable step; Close changes nothing.
+- **Today:** Tools > Register planner...
+- **Moved by:** MG-596
+
 ## Review
 
 <a id="ref-page-analyze"></a>

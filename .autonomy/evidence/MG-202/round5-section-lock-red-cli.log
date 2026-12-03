@@ -1,0 +1,21 @@
+# Red phase (before the fix), base 9e918880 + uncommitted spec wording only, Release build
+$ ctest --preset windows-msvc-release -R '^test_ws_cli$' --output-on-failure
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-2/build/windows-msvc
+    Start 388: test_ws_cli
+1/1 Test #388: test_ws_cli ......................***Failed    1.57 sec
+
+
+0% tests passed, 1 tests failed out of 1
+
+Total Test time (real) =   1.87 sec
+
+The following tests FAILED:
+	388 - test_ws_cli (Failed)
+Errors while running CTest
+
+# Detail: mg_qt_tests.exe test_ws_cli -o file,txt (ctest prints no QtTest output for this target)
+  FAIL!  : TestWsCli::lockedSectionNotesRefused() Compared values are not the same
+     Actual   (refused.code)           : 0
+     Expected (mg::wscli::kExitRefused): 7
+  C:\GIT\MidiGenesis\.claude\worktrees\slot-2\tests\workspace_qt\test_ws_cli.cpp(366) : failure location
+  Totals: 20 passed, 1 failed, 0 skipped, 0 blacklisted, 1085ms

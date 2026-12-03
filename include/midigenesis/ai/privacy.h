@@ -29,9 +29,10 @@ struct PrivacyPolicy {
 
 struct RedactionReport {
     int paths = 0, emails = 0, secrets = 0, personal = 0;
+    int trackNames = 0;  // MG-611/MG-179: withheld track names replaced by their "<role> <n>" alias
     std::size_t charsBefore = 0, charsAfter = 0;
     bool truncated = false;
-    int total() const { return paths + emails + secrets + personal; }
+    int total() const { return paths + emails + secrets + personal + trackNames; }
     RedactionReport& operator+=(const RedactionReport& o);
 };
 
@@ -48,12 +49,27 @@ std::string redactText(std::string_view text, const PrivacyPolicy& p, RedactionR
 // Musical summary for providers: tempo, meter, key, sections (label/type, bars, energy, chords), tracks (role,
 // note count, range). Title/track names only when shared (and redacted); metadata never.
 std::string minimalScoreContext(const Composition& c, const PrivacyPolicy& p, RedactionReport* report = nullptr);
-// Redacts and caps the system prompt and every turn; redacts tool descriptions (names and schemas are product
-// constants and stay unchanged).
+// MG-611/MG-179 privacy fix: the song's tracks with their "<role> <n>" alias, numbered per role in track order exactly
+// as minimalScoreContext and the scoped context name them.
+std::vector<TrackAlias> songTrackAliases(const Composition& c);
+// The aliases that are applied: a track is left out when its name is empty, already its alias, or a role name (any
+// case; it says nothing private and replacing it would rewrite role fields); later duplicates of a name are left out.
+std::vector<TrackAlias> effectiveTrackAliases(const std::vector<TrackAlias>& tracks);
+// Withheld track names -> aliases (restore = false) or aliases -> names (restore = true) in one pass (no chaining),
+// case-insensitive, whole words. Text: names of at least 3 characters, also in their JSON-escaped form. JSON: every
+// string value (never keys) that equals a name is replaced whatever its length, longer strings as text.
+std::string replaceTrackNames(std::string_view text, const std::vector<TrackAlias>& aliases, bool restore, int* count = nullptr);
+Json replaceTrackNamesInJson(const Json& value, const std::vector<TrackAlias>& aliases, bool restore, int* count = nullptr);
+
+// Redacts and caps the system prompt, every turn and every tool result; redacts tool descriptions (names and schemas
+// are product constants and stay unchanged). MG-611/MG-179: unless the policy shares track names, the request's song
+// tracks are replaced by their aliases first in the system prompt, turn text, tool results (JSON structure kept) and
+// the tool inputs of earlier assistant turns; the returned request carries no songTracks.
 StructuredRequest sanitizeRequest(StructuredRequest req, const PrivacyPolicy& p, RedactionReport* report = nullptr);
 
 // Decorator: every request is sanitised before the inner provider sees it; MG-488: a request carrying raw media or
-// file content is refused (privacy.raw_media) unless the policy allows it.
+// file content is refused (privacy.raw_media) unless the policy allows it. MG-611/MG-179: with track names withheld the
+// reply's text and tool inputs get the real names back, so tools and callers see the song's own names.
 class PrivacyFilteredProvider : public ModelProvider {
 public:
     PrivacyFilteredProvider(ModelProvider& inner, PrivacyPolicy policy) : inner_(inner), policy_(std::move(policy)) {}
@@ -69,6 +85,23 @@ private:
     ModelProvider& inner_;
     PrivacyPolicy policy_;
     RedactionReport last_;
+};
+
+// MG-611/MG-179: attaches the song's tracks to every request (StructuredRequest::songTracks) so the privacy layer
+// below can withhold their names; everything else passes through unchanged.
+class SongScopedProvider : public ModelProvider {
+public:
+    SongScopedProvider(ModelProvider& inner, std::vector<TrackAlias> tracks) : inner_(inner), tracks_(std::move(tracks)) {}
+    SongScopedProvider(ModelProvider& inner, const Composition& song) : SongScopedProvider(inner, songTrackAliases(song)) {}
+    std::string name() const override { return inner_.name(); }
+    bool isMock() const override { return inner_.isMock(); }
+    ProviderCapabilities capabilities() const override { return inner_.capabilities(); }
+    StructuredResponse send(const StructuredRequest& req) override;
+    void cancel() override { inner_.cancel(); }
+
+private:
+    ModelProvider& inner_;
+    std::vector<TrackAlias> tracks_;
 };
 
 struct RetentionDisclosure {

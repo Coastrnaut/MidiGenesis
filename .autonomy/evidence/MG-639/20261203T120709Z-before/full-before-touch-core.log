@@ -1,0 +1,1553 @@
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  1>
+  1>Automatic MOC and UIC for target mg_core
+  adversarial_worker.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\adversarial_worker.dir\Release\adversarial_worker.lib
+  1>
+  1>
+  fault_lock_holder.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\fault_lock_holder.dir\Release\fault_lock_holder.lib
+  fake_fluidsynth.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\fake_fluidsynth\Release\fake_fluidsynth\fake_fluidsynth.dll
+  1>
+  mock_worker.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\mock_worker.dir\Release\mock_worker.lib
+  random.cpp
+  1>
+  fake_fluidsynth_incomplete.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\fake_fluidsynth\Release\fake_fluidsynth_incomplete\fake_fluidsynth_incomplete.dll
+  1>
+  fake_fluidsynth_old.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\fake_fluidsynth\Release\fake_fluidsynth_old\fake_fluidsynth_old.dll
+  1>
+  1>
+  projectm_stub_incomplete.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\Release\projectm_stub_incomplete.dll
+  projectm_stub.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\Release\projectm_stub.dll
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\src\Release\mg_core.lib
+  1>
+  ab_audition_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\ab_audition_check.dir\Release\ab_audition_check.lib
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  large_song_path_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\large_song_path_check.dir\Release\large_song_path_check.lib
+  energy_curve_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\energy_curve_check.dir\Release\energy_curve_check.lib
+  agent_filters_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\agent_filters_check.dir\Release\agent_filters_check.lib
+  1>
+  1>
+  melody_guard_sweep.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\melody_guard_sweep.dir\Release\melody_guard_sweep.lib
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  test_groove_algorithms.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_groove_algorithms.dir\Release\test_groove_algorithms.lib
+  1>
+  1>
+  1>
+  1>
+  1>
+  instrument_browser_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\instrument_browser_core_check.dir\Release\instrument_browser_core_check.lib
+  cost_token_view_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\cost_token_view_check.dir\Release\cost_token_view_check.lib
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  contextual_actions_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\contextual_actions_check.dir\Release\contextual_actions_check.lib
+  loop_region_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\loop_region_check.dir\Release\loop_region_check.lib
+  1>
+  composer_access_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\composer_access_check.dir\Release\composer_access_check.lib
+  dependency_invalidation_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\dependency_invalidation_check.dir\Release\dependency_invalidation_check.lib
+  baseline_tool.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\baseline_tool.dir\Release\baseline_tool.lib
+  instrument_source_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\instrument_source_core_check.dir\Release\instrument_source_core_check.lib
+  genre_presets_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\genre_presets_check.dir\Release\genre_presets_check.lib
+  1>
+  1>
+  1>
+  guided_mode_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\guided_mode_check.dir\Release\guided_mode_check.lib
+  1>
+  1>
+  1>
+  agent_overlay_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\agent_overlay_check.dir\Release\agent_overlay_check.lib
+  jobs_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\jobs_core_check.dir\Release\jobs_core_check.lib
+  composer_templates_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\composer_templates_check.dir\Release\composer_templates_check.lib
+  1>
+  fault_autosave_uncertain_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\fault_autosave_uncertain_core_check.dir\Release\fault_autosave_uncertain_core_check.lib
+  inline_correction_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\inline_correction_check.dir\Release\inline_correction_check.lib
+  compare_metrics_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\compare_metrics_check.dir\Release\compare_metrics_check.lib
+  1>
+  1>
+  1>
+  gate_reasons_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\gate_reasons_check.dir\Release\gate_reasons_check.lib
+  memory_budget_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\memory_budget_core_check.dir\Release\memory_budget_core_check.lib
+  compare_sync_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\compare_sync_check.dir\Release\compare_sync_check.lib
+  meters_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\meters_core_check.dir\Release\meters_core_check.lib
+  metric_tool.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\metric_tool.dir\Release\metric_tool.lib
+  1>
+  key_accounts_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\key_accounts_check.dir\Release\key_accounts_check.lib
+  conflict_resolution_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\conflict_resolution_check.dir\Release\conflict_resolution_check.lib
+  export_assistant_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\export_assistant_core_check.dir\Release\export_assistant_core_check.lib
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  test_arpeggio_extensions.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_arpeggio_extensions.dir\Release\test_arpeggio_extensions.lib
+  1>
+  autonomous_mode_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\autonomous_mode_check.dir\Release\autonomous_mode_check.lib
+  composer_plan_card_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\composer_plan_card_check.dir\Release\composer_plan_card_check.lib
+  durable_critique_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\durable_critique_core_check.dir\Release\durable_critique_core_check.lib
+  1>
+  connection_status_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\connection_status_check.dir\Release\connection_status_check.lib
+  1>
+  1>
+  approval_inbox_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\approval_inbox_check.dir\Release\approval_inbox_check.lib
+  1>
+  lab_tool.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\lab_tool.dir\Release\lab_tool.lib
+  evaluation_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\evaluation_core_check.dir\Release\evaluation_core_check.lib
+  fluidsynth_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\fluidsynth_core_check.dir\Release\fluidsynth_core_check.lib
+  1>
+  mixer_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\mixer_core_check.dir\Release\mixer_core_check.lib
+  shell_notifications_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\shell_notifications_check.dir\Release\shell_notifications_check.lib
+  1>
+  1>
+  1>
+  claude_connect_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\claude_connect_check.dir\Release\claude_connect_check.lib
+  1>
+  mg_workspace_qt.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\src\workspace_qt\Release\mg_workspace_qt.lib
+  pianoroll_create_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\pianoroll_create_check.dir\Release\pianoroll_create_check.lib
+  agentviz_task_cards_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\agentviz_task_cards_check.dir\Release\agentviz_task_cards_check.lib
+  ai_activity_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\ai_activity_check.dir\Release\ai_activity_check.lib
+  test_canonic_forms.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_canonic_forms.dir\Release\test_canonic_forms.lib
+  collaborative_mode_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\collaborative_mode_check.dir\Release\collaborative_mode_check.lib
+  1>
+  composer_history_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\composer_history_check.dir\Release\composer_history_check.lib
+  1>
+  candidate_browser_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\candidate_browser_check.dir\Release\candidate_browser_check.lib
+  candidate_annotations_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\candidate_annotations_check.dir\Release\candidate_annotations_check.lib
+  1>
+  llm_song_plan_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\llm_song_plan_check.dir\Release\llm_song_plan_check.lib
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  composer_quickstart_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\composer_quickstart_check.dir\Release\composer_quickstart_check.lib
+  orchestration_tasks_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\orchestration_tasks_check.dir\Release\orchestration_tasks_check.lib
+  1>
+  compare_tool.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\compare_tool.dir\Release\compare_tool.lib
+  edit_sync_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\edit_sync_check.dir\Release\edit_sync_check.lib
+  arrangement_templates_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\arrangement_templates_check.dir\Release\arrangement_templates_check.lib
+  1>
+  1>
+  1>
+  1>
+  pianoroll_guides_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\pianoroll_guides_check.dir\Release\pianoroll_guides_check.lib
+  candidate_branch_promotion_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\candidate_branch_promotion_core_check.dir\Release\candidate_branch_promotion_core_check.lib
+  audio_integration_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\audio_integration_check.dir\Release\audio_integration_check.lib
+  ai_song_flow_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\ai_song_flow_check.dir\Release\ai_song_flow_check.lib
+  full_song_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\full_song_core_check.dir\Release\full_song_core_check.lib
+  candidate_rejection_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\candidate_rejection_core_check.dir\Release\candidate_rejection_core_check.lib
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  selective_acceptance_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\selective_acceptance_core_check.dir\Release\selective_acceptance_core_check.lib
+  1>
+  role_configuration_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\role_configuration_check.dir\Release\role_configuration_check.lib
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  fault_approval_child.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\fault_approval_child.dir\Release\fault_approval_child.lib
+  1>
+  1>
+  1>
+  1>
+  test_refused_plan_archive.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_refused_plan_archive.dir\Release\test_refused_plan_archive.lib
+  test_cancellation_sqlite.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_cancellation_sqlite.dir\Release\test_cancellation_sqlite.lib
+  test_candidate_feedback_sqlite.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_candidate_feedback_sqlite.dir\Release\test_candidate_feedback_sqlite.lib
+  1>
+  fault_portable_import.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\fault_portable_import.dir\Release\fault_portable_import.lib
+  test_prompt_history_sqlite.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_prompt_history_sqlite.dir\Release\test_prompt_history_sqlite.lib
+  1>
+  test_workspace_disk_faults.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_workspace_disk_faults.dir\Release\test_workspace_disk_faults.lib
+  test_session_sqlite.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_session_sqlite.dir\Release\test_session_sqlite.lib
+  refused_plan_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\refused_plan_check.dir\Release\refused_plan_check.lib
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  pianoroll_accessible_notes_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\pianoroll_accessible_notes_check.dir\Release\pianoroll_accessible_notes_check.lib
+  test_history_integration.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_history_integration.dir\Release\test_history_integration.lib
+  1>
+  test_candidate_store_sqlite.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_candidate_store_sqlite.dir\Release\test_candidate_store_sqlite.lib
+  1>
+  harmony_lane_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\harmony_lane_check.dir\Release\harmony_lane_check.lib
+  accessible_arrangement_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\accessible_arrangement_check.dir\Release\accessible_arrangement_check.lib
+  test_fault_corruption.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_fault_corruption.dir\Release\test_fault_corruption.lib
+  1>
+  test_fault_disk_access.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_fault_disk_access.dir\Release\test_fault_disk_access.lib
+  test_autonomous_sqlite.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_autonomous_sqlite.dir\Release\test_autonomous_sqlite.lib
+  test_budget_link_sqlite.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_budget_link_sqlite.dir\Release\test_budget_link_sqlite.lib
+  1>
+  1>
+  1>
+  fault_candidate_child.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\fault_candidate_child.dir\Release\fault_candidate_child.lib
+  1>
+  mg_mcp.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\src\Release\mg_mcp.lib
+  1>
+  1>
+  album_metrics_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\album_metrics_check.dir\Release\album_metrics_check.lib
+  cancellation_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\cancellation_check.dir\Release\cancellation_check.lib
+  agentviz_timeline_events_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\agentviz_timeline_events_check.dir\Release\agentviz_timeline_events_check.lib
+  1>
+  test_provider_budget_sqlite.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_provider_budget_sqlite.dir\Release\test_provider_budget_sqlite.lib
+  1>
+  test_workspace_restore.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_workspace_restore.dir\Release\test_workspace_restore.lib
+  test_resume_routing_sqlite.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_resume_routing_sqlite.dir\Release\test_resume_routing_sqlite.lib
+  workspace_scale_bench.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\workspace_scale_bench.dir\Release\workspace_scale_bench.lib
+  1>
+  1>
+  1>
+  1>
+  1>
+  composer_brief_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\composer_brief_check.dir\Release\composer_brief_check.lib
+  1>
+  1>
+  1>
+  test_collaborative_sqlite.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_collaborative_sqlite.dir\Release\test_collaborative_sqlite.lib
+  note_diff_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\note_diff_check.dir\Release\note_diff_check.lib
+  1>
+  1>
+  1>
+  workspace_e2e_child.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\workspace_e2e_child.dir\Release\workspace_e2e_child.lib
+  pianoroll_proposal_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\pianoroll_proposal_check.dir\Release\pianoroll_proposal_check.lib
+  mg_ws_cli.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\src\cli_ws\Release\mg_ws_cli.lib
+  test_workspace_crash.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_workspace_crash.dir\Release\test_workspace_crash.lib
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  mcp_export_dump.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\mcp_export_dump.dir\Release\mcp_export_dump.lib
+  mcp_authoring_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\mcp_authoring_core_check.dir\Release\mcp_authoring_core_check.lib
+  melody_guards_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\melody_guards_check.dir\Release\melody_guards_check.lib
+  mcp_song_workspace_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\mcp_song_workspace_core_check.dir\Release\mcp_song_workspace_core_check.lib
+  test_mcp_evolution.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_mcp_evolution.dir\Release\test_mcp_evolution.lib
+  test_mcp_arrangement.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_mcp_arrangement.dir\Release\test_mcp_arrangement.lib
+  test_mcp_inspection.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_mcp_inspection.dir\Release\test_mcp_inspection.lib
+  mcp_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\mcp_core_check.dir\Release\mcp_core_check.lib
+  test_mcp_melody.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_mcp_melody.dir\Release\test_mcp_melody.lib
+  1>
+  test_mcp_generators.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_mcp_generators.dir\Release\test_mcp_generators.lib
+  test_mcp_harmony.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_mcp_harmony.dir\Release\test_mcp_harmony.lib
+  test_mcp_evaluation.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_mcp_evaluation.dir\Release\test_mcp_evaluation.lib
+  1>
+  1>
+  1>
+  test_mcp_fuzz.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_mcp_fuzz.dir\Release\test_mcp_fuzz.lib
+  1>
+  1>
+  workspace_sqlite_fixture.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\workspace_sqlite_fixture.dir\Release\workspace_sqlite_fixture.lib
+  mgl_lint_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\mgl_lint_check.dir\Release\mgl_lint_check.lib
+  1>
+  mcp_usability_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\mcp_usability_core_check.dir\Release\mcp_usability_core_check.lib
+  role_tool_use_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\role_tool_use_check.dir\Release\role_tool_use_check.lib
+  1>
+  offline_fallback_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\offline_fallback_check.dir\Release\offline_fallback_check.lib
+  cloud_regression_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\cloud_regression_check.dir\Release\cloud_regression_check.lib
+  1>
+  1>
+  1>
+  workspace_lock_holder.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\workspace_lock_holder.dir\Release\workspace_lock_holder.lib
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  workspace_crash_child.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\workspace_crash_child.dir\Release\workspace_crash_child.lib
+  test_workspace_versions.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_workspace_versions.dir\Release\test_workspace_versions.lib
+  test_guided_sqlite.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_guided_sqlite.dir\Release\test_guided_sqlite.lib
+  1>
+  pairwise_judge_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\pairwise_judge_check.dir\Release\pairwise_judge_check.lib
+  1>
+  test_mcp_role_tools.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_mcp_role_tools.dir\Release\test_mcp_role_tools.lib
+  1>
+  1>
+  test_workspace_journal.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_workspace_journal.dir\Release\test_workspace_journal.lib
+  1>
+  1>
+  agentviz_role_catalog_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\agentviz_role_catalog_check.dir\Release\agentviz_role_catalog_check.lib
+  test_mcp_host_config.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_mcp_host_config.dir\Release\test_mcp_host_config.lib
+  test_provider_audit_sqlite.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_provider_audit_sqlite.dir\Release\test_provider_audit_sqlite.lib
+  test_context_minimization.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_context_minimization.dir\Release\test_context_minimization.lib
+  role_tools_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\role_tools_check.dir\Release\role_tools_check.lib
+  agentviz_provenance_badges_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\agentviz_provenance_badges_check.dir\Release\agentviz_provenance_badges_check.lib
+  test_workspace_durability.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_workspace_durability.dir\Release\test_workspace_durability.lib
+  1>
+  test_mcp_resources.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_mcp_resources.dir\Release\test_mcp_resources.lib
+  1>
+  1>
+  1>
+  shell_view_session_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\shell_view_session_check.dir\Release\shell_view_session_check.lib
+  1>
+  test_workspace_atomic.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_workspace_atomic.dir\Release\test_workspace_atomic.lib
+  1>
+  1>
+  test_history_portability.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_history_portability.dir\Release\test_history_portability.lib
+  1>
+  1>
+  test_pause_resume_sqlite.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_pause_resume_sqlite.dir\Release\test_pause_resume_sqlite.lib
+  1>
+  1>
+  core_standalone_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\core_standalone_check.dir\Release\core_standalone_check.lib
+  model_parameters_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\model_parameters_check.dir\Release\model_parameters_check.lib
+  1>
+  1>
+  1>
+  midi_recording_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\midi_recording_core_check.dir\Release\midi_recording_core_check.lib
+  1>
+  1>
+  1>
+  test_workspace_lock.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_workspace_lock.dir\Release\test_workspace_lock.lib
+  1>
+  candidate_export_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\candidate_export_core_check.dir\Release\candidate_export_core_check.lib
+  candidate_store_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\candidate_store_check.dir\Release\candidate_store_check.lib
+  1>
+  test_workspace_portable_transcripts.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_workspace_portable_transcripts.dir\Release\test_workspace_portable_transcripts.lib
+  1>
+  test_workspace_persistence_e2e.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_workspace_persistence_e2e.dir\Release\test_workspace_persistence_e2e.lib
+  1>
+  specialist_roles_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\specialist_roles_check.dir\Release\specialist_roles_check.lib
+  1>
+  pianoroll_backend_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\pianoroll_backend_check.dir\Release\pianoroll_backend_check.lib
+  test_workspace_migration.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_workspace_migration.dir\Release\test_workspace_migration.lib
+  mg_qtsupport.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\src\qt\Release\mg_qtsupport.lib
+  1>
+  1>
+  test_workspace_backup.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_workspace_backup.dir\Release\test_workspace_backup.lib
+  1>
+  test_mcp_export.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_mcp_export.dir\Release\test_mcp_export.lib
+  1>
+  test_workspace_archive_import.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_workspace_archive_import.dir\Release\test_workspace_archive_import.lib
+  test_mcp_server.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_mcp_server.dir\Release\test_mcp_server.lib
+  pianoroll_drums_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\pianoroll_drums_check.dir\Release\pianoroll_drums_check.lib
+  1>
+  failover_policy_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\failover_policy_core_check.dir\Release\failover_policy_core_check.lib
+  1>
+  test_workspace_archive.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_workspace_archive.dir\Release\test_workspace_archive.lib
+  test_retry_policy_sqlite.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_retry_policy_sqlite.dir\Release\test_retry_policy_sqlite.lib
+  1>
+  test_workspace_powerloss.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_workspace_powerloss.dir\Release\test_workspace_powerloss.lib
+  1>
+  workspace_migration_child.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\workspace_migration_child.dir\Release\workspace_migration_child.lib
+  agentviz_progress_map_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\agentviz_progress_map_check.dir\Release\agentviz_progress_map_check.lib
+  1>
+  1>
+  1>
+  pianoroll_navigation_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\pianoroll_navigation_check.dir\Release\pianoroll_navigation_check.lib
+  1>
+  pianoroll_multiedit_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\pianoroll_multiedit_check.dir\Release\pianoroll_multiedit_check.lib
+  1>
+  test_mcp_role_ingestion.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_mcp_role_ingestion.dir\Release\test_mcp_role_ingestion.lib
+  1>
+  test_workspace_writer.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_workspace_writer.dir\Release\test_workspace_writer.lib
+  1>
+  comparison_journey_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\comparison_journey_core_check.dir\Release\comparison_journey_core_check.lib
+  test_mcp_permissions.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_mcp_permissions.dir\Release\test_mcp_permissions.lib
+  1>
+  composer_workbench_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\composer_workbench_core_check.dir\Release\composer_workbench_core_check.lib
+  test_dynamical_systems.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_dynamical_systems.dir\Release\test_dynamical_systems.lib
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  orchestration_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\orchestration_core_check.dir\Release\orchestration_core_check.lib
+  test_mcp_protocol.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_mcp_protocol.dir\Release\test_mcp_protocol.lib
+  workspace_powerloss_child.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\workspace_powerloss_child.dir\Release\workspace_powerloss_child.lib
+  1>
+  1>
+  test_fault_edit_race.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_fault_edit_race.dir\Release\test_fault_edit_race.lib
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  test_extensions.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_extensions.dir\Release\test_extensions.lib
+  test_fault_consent_race.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_fault_consent_race.dir\Release\test_fault_consent_race.lib
+  test_claude_messages.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_claude_messages.dir\Release\test_claude_messages.lib
+  test_llm_client.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_llm_client.dir\Release\test_llm_client.lib
+  test_audit_replay.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_audit_replay.dir\Release\test_audit_replay.lib
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  fault_dispatch_child.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\fault_dispatch_child.dir\Release\fault_dispatch_child.lib
+  1>
+  mg_hybrid_run.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\Release\mg_hybrid_run.lib
+  pianoroll_ghosts_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\pianoroll_ghosts_check.dir\Release\pianoroll_ghosts_check.lib
+  test_consent_gate.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_consent_gate.dir\Release\test_consent_gate.lib
+  test_provider_integration_gate.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_provider_integration_gate.dir\Release\test_provider_integration_gate.lib
+  1>
+  fluidsynth_tool.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\fluidsynth_tool.dir\Release\fluidsynth_tool.lib
+  pianoroll_expression_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\pianoroll_expression_check.dir\Release\pianoroll_expression_check.lib
+  midi_roundtrip_probe.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\midi_roundtrip_probe.dir\Release\midi_roundtrip_probe.lib
+  test_payload_inspector.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_payload_inspector.dir\Release\test_payload_inspector.lib
+  test_local_compatible.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_local_compatible.dir\Release\test_local_compatible.lib
+  1>
+  album_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\album_check.dir\Release\album_check.lib
+  1>
+  online_offer_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\online_offer_check.dir\Release\online_offer_check.lib
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  provider_handoff_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\provider_handoff_check.dir\Release\provider_handoff_check.lib
+  bench_tool.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\bench_tool.dir\Release\bench_tool.lib
+  1>
+  1>
+  1>
+  1>
+  mg_provider_smoke.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\Release\mg_provider_smoke.lib
+  1>
+  1>
+  pianoroll_playhead_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\pianoroll_playhead_check.dir\Release\pianoroll_playhead_check.lib
+  test_streaming_preview.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_streaming_preview.dir\Release\test_streaming_preview.lib
+  test_endpoint_policy.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_endpoint_policy.dir\Release\test_endpoint_policy.lib
+  pianoroll_stress_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\pianoroll_stress_check.dir\Release\pianoroll_stress_check.lib
+  regression_tool.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\regression_tool.dir\Release\regression_tool.lib
+  1>
+  pianoroll_focus_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\pianoroll_focus_check.dir\Release\pianoroll_focus_check.lib
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  pianoroll_velocity_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\pianoroll_velocity_check.dir\Release\pianoroll_velocity_check.lib
+  test_transcript_dpapi.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_transcript_dpapi.dir\Release\test_transcript_dpapi.lib
+  1>
+  1>
+  pause_resume_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\pause_resume_check.dir\Release\pause_resume_check.lib
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  test_provider_settings.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_provider_settings.dir\Release\test_provider_settings.lib
+  test_mcp_edit.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_mcp_edit.dir\Release\test_mcp_edit.lib
+  test_context_chain.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_context_chain.dir\Release\test_context_chain.lib
+  1>
+  provider_routing_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\provider_routing_check.dir\Release\provider_routing_check.lib
+  1>
+  1>
+  agent_handoff_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\agent_handoff_check.dir\Release\agent_handoff_check.lib
+  test_fault_archive_portability.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_fault_archive_portability.dir\Release\test_fault_archive_portability.lib
+  1>
+  1>
+  test_mcp_workspace.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_mcp_workspace.dir\Release\test_mcp_workspace.lib
+  test_studio_prefs.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_studio_prefs.dir\Release\test_studio_prefs.lib
+  workspace_fault_fixture.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\workspace_fault_fixture.dir\Release\workspace_fault_fixture.lib
+  provider_budget_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\provider_budget_core_check.dir\Release\provider_budget_core_check.lib
+  test_comparison_journey_sqlite.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_comparison_journey_sqlite.dir\Release\test_comparison_journey_sqlite.lib
+  test_budget_http.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_budget_http.dir\Release\test_budget_http.lib
+  pianoroll_move_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\pianoroll_move_check.dir\Release\pianoroll_move_check.lib
+  test_provider_factory_outcome.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_provider_factory_outcome.dir\Release\test_provider_factory_outcome.lib
+  test_privacy_payload.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_privacy_payload.dir\Release\test_privacy_payload.lib
+  test_mcp_registry.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_mcp_registry.dir\Release\test_mcp_registry.lib
+  parallel_roles_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\parallel_roles_core_check.dir\Release\parallel_roles_core_check.lib
+  plan_editing_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\plan_editing_check.dir\Release\plan_editing_check.lib
+  region_locks_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\region_locks_check.dir\Release\region_locks_check.lib
+  test_mcp_catalog.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_mcp_catalog.dir\Release\test_mcp_catalog.lib
+  test_mcp_rhythm.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_mcp_rhythm.dir\Release\test_mcp_rhythm.lib
+  planner_forms_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\planner_forms_check.dir\Release\planner_forms_check.lib
+  1>
+  prompt_kit_plan_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\prompt_kit_plan_check.dir\Release\prompt_kit_plan_check.lib
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  mgl_compile_guard_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\mgl_compile_guard_check.dir\Release\mgl_compile_guard_check.lib
+  1>
+  1>
+  orchestration_headers_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\orchestration_headers_check.dir\Release\orchestration_headers_check.lib
+  1>
+  pianoroll_render_fallback_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\pianoroll_render_fallback_check.dir\Release\pianoroll_render_fallback_check.lib
+  test_ai_account.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_ai_account.dir\Release\test_ai_account.lib
+  test_response_isolation_chain.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_response_isolation_chain.dir\Release\test_response_isolation_chain.lib
+  region_instructions_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\region_instructions_check.dir\Release\region_instructions_check.lib
+  midi_live_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\midi_live_core_check.dir\Release\midi_live_core_check.lib
+  test_provider_parameters.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_provider_parameters.dir\Release\test_provider_parameters.lib
+  midi_output_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\midi_output_core_check.dir\Release\midi_output_core_check.lib
+  1>
+  test_evolution.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_evolution.dir\Release\test_evolution.lib
+  test_hybrid_run.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_hybrid_run.dir\Release\test_hybrid_run.lib
+  pianoroll_overlap_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\pianoroll_overlap_check.dir\Release\pianoroll_overlap_check.lib
+  1>
+  shell_first_run_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\shell_first_run_check.dir\Release\shell_first_run_check.lib
+  test_provider_profiles_store.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_provider_profiles_store.dir\Release\test_provider_profiles_store.lib
+  1>
+  test_projectm_loader.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_projectm_loader.dir\Release\test_projectm_loader.lib
+  1>
+  1>
+  1>
+  1>
+  test_cloud_regression.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_cloud_regression.dir\Release\test_cloud_regression.lib
+  1>
+  1>
+  test_credentials.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_credentials.dir\Release\test_credentials.lib
+  motif_lane_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\motif_lane_check.dir\Release\motif_lane_check.lib
+  test_tool_use_claude.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_tool_use_claude.dir\Release\test_tool_use_claude.lib
+  1>
+  test_pairwise_judge_chain.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_pairwise_judge_chain.dir\Release\test_pairwise_judge_chain.lib
+  test_transport_service.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_transport_service.dir\Release\test_transport_service.lib
+  1>
+  test_provider_factory.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_provider_factory.dir\Release\test_provider_factory.lib
+  proposal_detail_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\proposal_detail_check.dir\Release\proposal_detail_check.lib
+  run_policy_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\run_policy_check.dir\Release\run_policy_check.lib
+  test_claude_connect.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_claude_connect.dir\Release\test_claude_connect.lib
+  test_resilience_http.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_resilience_http.dir\Release\test_resilience_http.lib
+  next_action_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\next_action_check.dir\Release\next_action_check.lib
+  test_provider_local.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_provider_local.dir\Release\test_provider_local.lib
+  1>
+  pianoroll_palette_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\pianoroll_palette_check.dir\Release\pianoroll_palette_check.lib
+  preference_feedback_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\preference_feedback_check.dir\Release\preference_feedback_check.lib
+  1>
+  test_worker_host.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_worker_host.dir\Release\test_worker_host.lib
+  test_netpolicy.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_netpolicy.dir\Release\test_netpolicy.lib
+  catalog_tool.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\catalog_tool.dir\Release\catalog_tool.lib
+  1>
+  test_key_accounts.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_key_accounts.dir\Release\test_key_accounts.lib
+  test_sandbox.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_sandbox.dir\Release\test_sandbox.lib
+  test_local_detect.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_local_detect.dir\Release\test_local_detect.lib
+  shell_integration_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\shell_integration_check.dir\Release\shell_integration_check.lib
+  test_structured_claude.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_structured_claude.dir\Release\test_structured_claude.lib
+  test_streaming_claude.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_streaming_claude.dir\Release\test_streaming_claude.lib
+  provider_ops_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\provider_ops_check.dir\Release\provider_ops_check.lib
+  mgl_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\mgl_core_check.dir\Release\mgl_core_check.lib
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  mg_gui.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\src\gui\Release\mg_gui.lib
+  1>
+  1>
+  test_provider_smoke.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_provider_smoke.dir\Release\test_provider_smoke.lib
+  1>
+  arrangement_integration_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\arrangement_integration_check.dir\Release\arrangement_integration_check.lib
+  test_crossover_catalog.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_crossover_catalog.dir\Release\test_crossover_catalog.lib
+  test_consent.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_consent.dir\Release\test_consent.lib
+  1>
+  test_human_study.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_human_study.dir\Release\test_human_study.lib
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  memory_budget_bench.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\memory_budget_bench.dir\Release\memory_budget_bench.lib
+  1>
+  interaction_latency_bench.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\interaction_latency_bench.dir\Release\interaction_latency_bench.lib
+  test_accessible_arrangement.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_accessible_arrangement.dir\Release\test_accessible_arrangement.lib
+  1>
+  test_command_palette.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_command_palette.dir\Release\test_command_palette.lib
+  1>
+  1>
+  1>
+  1>
+  1>
+  test_accessibility_gate.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_accessibility_gate.dir\Release\test_accessibility_gate.lib
+  test_audio_integration.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_audio_integration.dir\Release\test_audio_integration.lib
+  roll_render_bench.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\roll_render_bench.dir\Release\roll_render_bench.lib
+  test_candidate_decisions_panel.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_candidate_decisions_panel.dir\Release\test_candidate_decisions_panel.lib
+  test_first_run_accessibility.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_first_run_accessibility.dir\Release\test_first_run_accessibility.lib
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  fault_edit_child.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\fault_edit_child.dir\Release\fault_edit_child.lib
+  1>
+  pianoroll_keyboard_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\pianoroll_keyboard_check.dir\Release\pianoroll_keyboard_check.lib
+  test_ab_audition.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_ab_audition.dir\Release\test_ab_audition.lib
+  1>
+  1>
+  1>
+  test_accessibility_review.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_accessibility_review.dir\Release\test_accessibility_review.lib
+  1>
+  1>
+  1>
+  1>
+  result_summaries_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\result_summaries_check.dir\Release\result_summaries_check.lib
+  1>
+  1>
+  1>
+  1>
+  1>
+  test_connection_status_indicator.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_connection_status_indicator.dir\Release\test_connection_status_indicator.lib
+  1>
+  1>
+  1>
+  1>
+  1>
+  role_loop_resume_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\role_loop_resume_check.dir\Release\role_loop_resume_check.lib
+  1>
+  1>
+  test_expression_lane.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_expression_lane.dir\Release\test_expression_lane.lib
+  test_context_inspector.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_context_inspector.dir\Release\test_context_inspector.lib
+  1>
+  test_ai_settings_page.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_ai_settings_page.dir\Release\test_ai_settings_page.lib
+  1>
+  1>
+  1>
+  1>
+  test_layered_roll_snap.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_layered_roll_snap.dir\Release\test_layered_roll_snap.lib
+  1>
+  1>
+  1>
+  screenshot_inventory.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\screenshot_inventory.dir\Release\screenshot_inventory.lib
+  1>
+  test_studio_storage.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_studio_storage.dir\Release\test_studio_storage.lib
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  test_evaluation.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_evaluation.dir\Release\test_evaluation.lib
+  test_studio_restore.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_studio_restore.dir\Release\test_studio_restore.lib
+  test_layered_roll_create.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_layered_roll_create.dir\Release\test_layered_roll_create.lib
+  frame_budget_bench.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\frame_budget_bench.dir\Release\frame_budget_bench.lib
+  test_accessible_naming.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_accessible_naming.dir\Release\test_accessible_naming.lib
+  1>
+  1>
+  1>
+  test_export_assistant.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_export_assistant.dir\Release\test_export_assistant.lib
+  test_accessible_alerts.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_accessible_alerts.dir\Release\test_accessible_alerts.lib
+  test_stage_history_panel.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_stage_history_panel.dir\Release\test_stage_history_panel.lib
+  test_visualization_integration.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_visualization_integration.dir\Release\test_visualization_integration.lib
+  1>
+  test_midi_recording.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_midi_recording.dir\Release\test_midi_recording.lib
+  1>
+  1>
+  1>
+  test_crash_after_dispatch.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_crash_after_dispatch.dir\Release\test_crash_after_dispatch.lib
+  1>
+  tempo_position_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\tempo_position_core_check.dir\Release\tempo_position_core_check.lib
+  test_arrangement_template_panel.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_arrangement_template_panel.dir\Release\test_arrangement_template_panel.lib
+  shell_start_screen_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\shell_start_screen_check.dir\Release\shell_start_screen_check.lib
+  1>
+  1>
+  1>
+  1>
+  test_crash_during_approval.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_crash_during_approval.dir\Release\test_crash_during_approval.lib
+  1>
+  test_next_action_card.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_next_action_card.dir\Release\test_next_action_card.lib
+  1>
+  test_approval_inbox_panel.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_approval_inbox_panel.dir\Release\test_approval_inbox_panel.lib
+  test_studio_branch_switch.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_studio_branch_switch.dir\Release\test_studio_branch_switch.lib
+  1>
+  test_agent_findings_panel.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_agent_findings_panel.dir\Release\test_agent_findings_panel.lib
+  test_consent_dialog.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_consent_dialog.dir\Release\test_consent_dialog.lib
+  1>
+  test_focus_traversal.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_focus_traversal.dir\Release\test_focus_traversal.lib
+  production_midi_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\production_midi_check.dir\Release\production_midi_check.lib
+  test_layered_roll_navigation.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_layered_roll_navigation.dir\Release\test_layered_roll_navigation.lib
+  test_roll_commit_rebind.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_roll_commit_rebind.dir\Release\test_roll_commit_rebind.lib
+  test_mgl_workspace.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_mgl_workspace.dir\Release\test_mgl_workspace.lib
+  test_workbench_workspace.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_workbench_workspace.dir\Release\test_workbench_workspace.lib
+  test_start_screen.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_start_screen.dir\Release\test_start_screen.lib
+  test_workspace_switcher.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_workspace_switcher.dir\Release\test_workspace_switcher.lib
+  test_aux_windows.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_aux_windows.dir\Release\test_aux_windows.lib
+  test_studio_recovery.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_studio_recovery.dir\Release\test_studio_recovery.lib
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  test_layered_roll_proposal.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_layered_roll_proposal.dir\Release\test_layered_roll_proposal.lib
+  test_ai_song_flow.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_ai_song_flow.dir\Release\test_ai_song_flow.lib
+  test_offline_fallback_panel.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_offline_fallback_panel.dir\Release\test_offline_fallback_panel.lib
+  test_quick_start_wizard.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_quick_start_wizard.dir\Release\test_quick_start_wizard.lib
+  test_session_view_restore.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_session_view_restore.dir\Release\test_session_view_restore.lib
+  test_composer_journey.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_composer_journey.dir\Release\test_composer_journey.lib
+  1>
+  test_result_summary_panel.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_result_summary_panel.dir\Release\test_result_summary_panel.lib
+  test_midi_input.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_midi_input.dir\Release\test_midi_input.lib
+  test_palette_catalogue.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_palette_catalogue.dir\Release\test_palette_catalogue.lib
+  test_open_progress.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_open_progress.dir\Release\test_open_progress.lib
+  1>
+  test_panels_tab.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_panels_tab.dir\Release\test_panels_tab.lib
+  test_studio_disk_fault.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_studio_disk_fault.dir\Release\test_studio_disk_fault.lib
+  test_settings_window.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_settings_window.dir\Release\test_settings_window.lib
+  test_composer_resume_run.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_composer_resume_run.dir\Release\test_composer_resume_run.lib
+  test_memory_budget.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_memory_budget.dir\Release\test_memory_budget.lib
+  test_composer_accessibility.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_composer_accessibility.dir\Release\test_composer_accessibility.lib
+  1>
+  test_progress_map_panel.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_progress_map_panel.dir\Release\test_progress_map_panel.lib
+  test_playback_accessibility.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_playback_accessibility.dir\Release\test_playback_accessibility.lib
+  1>
+  test_studio_shutdown.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_studio_shutdown.dir\Release\test_studio_shutdown.lib
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  test_queue_controls_panel.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_queue_controls_panel.dir\Release\test_queue_controls_panel.lib
+  1>
+  test_layered_roll_guides.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_layered_roll_guides.dir\Release\test_layered_roll_guides.lib
+  test_timeline_compare_panel.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_timeline_compare_panel.dir\Release\test_timeline_compare_panel.lib
+  studio_baseline.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\studio_baseline.dir\Release\studio_baseline.lib
+  test_ai_connection_wiring.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_ai_connection_wiring.dir\Release\test_ai_connection_wiring.lib
+  1>
+  session_gate_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\session_gate_core_check.dir\Release\session_gate_core_check.lib
+  test_keyboard_action_map.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_keyboard_action_map.dir\Release\test_keyboard_action_map.lib
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  test_compare_metrics_panel.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_compare_metrics_panel.dir\Release\test_compare_metrics_panel.lib
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  test_role_task_cards_panel.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_role_task_cards_panel.dir\Release\test_role_task_cards_panel.lib
+  1>
+  test_role_config_panel.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_role_config_panel.dir\Release\test_role_config_panel.lib
+  1>
+  test_project_header.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_project_header.dir\Release\test_project_header.lib
+  1>
+  test_document_workspace.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_document_workspace.dir\Release\test_document_workspace.lib
+  1>
+  test_guided_tour.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_guided_tour.dir\Release\test_guided_tour.lib
+  test_energy_curve_panel.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_energy_curve_panel.dir\Release\test_energy_curve_panel.lib
+  test_crash_after_candidate.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_crash_after_candidate.dir\Release\test_crash_after_candidate.lib
+  test_preference_feedback_panel.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_preference_feedback_panel.dir\Release\test_preference_feedback_panel.lib
+  1>
+  test_agent_filters_panel.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_agent_filters_panel.dir\Release\test_agent_filters_panel.lib
+  1>
+  1>
+  test_noncolor_cues.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_noncolor_cues.dir\Release\test_noncolor_cues.lib
+  section_edit_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\section_edit_check.dir\Release\section_edit_check.lib
+  test_key_file_panel.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_key_file_panel.dir\Release\test_key_file_panel.lib
+  test_contrast_audit.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_contrast_audit.dir\Release\test_contrast_audit.lib
+  1>
+  test_reduced_motion.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_reduced_motion.dir\Release\test_reduced_motion.lib
+  1>
+  test_layered_roll_accessibility.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_layered_roll_accessibility.dir\Release\test_layered_roll_accessibility.lib
+  song_metrics_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\song_metrics_check.dir\Release\song_metrics_check.lib
+  test_task_conflict_panel.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_task_conflict_panel.dir\Release\test_task_conflict_panel.lib
+  test_role_views_dock.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_role_views_dock.dir\Release\test_role_views_dock.lib
+  test_harmony_lane_panel.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_harmony_lane_panel.dir\Release\test_harmony_lane_panel.lib
+  1>
+  test_variant_generation_panel.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_variant_generation_panel.dir\Release\test_variant_generation_panel.lib
+  test_role_catalog_panel.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_role_catalog_panel.dir\Release\test_role_catalog_panel.lib
+  1>
+  1>
+  test_cost_token_panel.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_cost_token_panel.dir\Release\test_cost_token_panel.lib
+  test_region_lock_panel.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_region_lock_panel.dir\Release\test_region_lock_panel.lib
+  test_section_edit_panel.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_section_edit_panel.dir\Release\test_section_edit_panel.lib
+  test_levels.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_levels.dir\Release\test_levels.lib
+  1>
+  1>
+  1>
+  1>
+  1>
+  test_review_hub.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_review_hub.dir\Release\test_review_hub.lib
+  test_candidate_browser_panel.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_candidate_browser_panel.dir\Release\test_candidate_browser_panel.lib
+  test_keyboard_journey.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_keyboard_journey.dir\Release\test_keyboard_journey.lib
+  1>
+  1>
+  1>
+  test_timeline_view.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_timeline_view.dir\Release\test_timeline_view.lib
+  1>
+  test_dpi_scaling.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_dpi_scaling.dir\Release\test_dpi_scaling.lib
+  test_provider_panel.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_provider_panel.dir\Release\test_provider_panel.lib
+  1>
+  test_metric_tension.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_metric_tension.dir\Release\test_metric_tension.lib
+  1>
+  test_proposal_detail_panel.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_proposal_detail_panel.dir\Release\test_proposal_detail_panel.lib
+  1>
+  1>
+  1>
+  1>
+  1>
+  startup_resume_bench.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\startup_resume_bench.dir\Release\startup_resume_bench.lib
+  1>
+  1>
+  test_context_ai_actions.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_context_ai_actions.dir\Release\test_context_ai_actions.lib
+  1>
+  test_panel_help.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_panel_help.dir\Release\test_panel_help.lib
+  test_layered_roll_accel.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_layered_roll_accel.dir\Release\test_layered_roll_accel.lib
+  1>
+  test_revision_request_panel.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_revision_request_panel.dir\Release\test_revision_request_panel.lib
+  test_instrument_preview.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_instrument_preview.dir\Release\test_instrument_preview.lib
+  1>
+  test_candidate_annotation_panel.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_candidate_annotation_panel.dir\Release\test_candidate_annotation_panel.lib
+  test_render_fallback.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_render_fallback.dir\Release\test_render_fallback.lib
+  1>
+  1>
+  test_layered_roll_multiedit.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_layered_roll_multiedit.dir\Release\test_layered_roll_multiedit.lib
+  1>
+  test_round4_accessibility_gate.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_round4_accessibility_gate.dir\Release\test_round4_accessibility_gate.lib
+  1>
+  test_velocity_lane.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_velocity_lane.dir\Release\test_velocity_lane.lib
+  test_brief_panel.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_brief_panel.dir\Release\test_brief_panel.lib
+  1>
+  1>
+  1>
+  test_midi_output.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_midi_output.dir\Release\test_midi_output.lib
+  1>
+  1>
+  1>
+  test_studio_history_search.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_studio_history_search.dir\Release\test_studio_history_search.lib
+  test_crash_during_manual_edit.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_crash_during_manual_edit.dir\Release\test_crash_during_manual_edit.lib
+  test_provider_studio.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_provider_studio.dir\Release\test_provider_studio.lib
+  test_shell_presentation.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_shell_presentation.dir\Release\test_shell_presentation.lib
+  1>
+  test_layered_roll_gate.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_layered_roll_gate.dir\Release\test_layered_roll_gate.lib
+  test_plan_editor_panel.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_plan_editor_panel.dir\Release\test_plan_editor_panel.lib
+  pianoroll_selection_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\pianoroll_selection_check.dir\Release\pianoroll_selection_check.lib
+  test_connect_claude_dialog.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_connect_claude_dialog.dir\Release\test_connect_claude_dialog.lib
+  test_layered_roll_clipboard.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_layered_roll_clipboard.dir\Release\test_layered_roll_clipboard.lib
+  1>
+  test_session_workspace.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_session_workspace.dir\Release\test_session_workspace.lib
+  test_template_panel.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_template_panel.dir\Release\test_template_panel.lib
+  test_studio_promotion.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_studio_promotion.dir\Release\test_studio_promotion.lib
+  1>
+  test_dock_consolidation.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_dock_consolidation.dir\Release\test_dock_consolidation.lib
+  mg_real_validation.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\Release\mg_real_validation.lib
+  test_track_manager_panel.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_track_manager_panel.dir\Release\test_track_manager_panel.lib
+  test_shell_parity.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_shell_parity.dir\Release\test_shell_parity.lib
+  task_success_harness.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\task_success_harness.dir\Release\task_success_harness.lib
+  test_generator_browser.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_generator_browser.dir\Release\test_generator_browser.lib
+  test_side_by_side_panel.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_side_by_side_panel.dir\Release\test_side_by_side_panel.lib
+  test_composer_role_tools.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_composer_role_tools.dir\Release\test_composer_role_tools.lib
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  test_layered_roll_raster.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_layered_roll_raster.dir\Release\test_layered_roll_raster.lib
+  test_inline_correction_panel.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_inline_correction_panel.dir\Release\test_inline_correction_panel.lib
+  test_composer_session.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_composer_session.dir\Release\test_composer_session.lib
+  1>
+  test_agent_overlay_panel.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_agent_overlay_panel.dir\Release\test_agent_overlay_panel.lib
+  test_studio.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_studio.dir\Release\test_studio.lib
+  test_professional_mode.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_professional_mode.dir\Release\test_professional_mode.lib
+  test_provider_entrypoints.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_provider_entrypoints.dir\Release\test_provider_entrypoints.lib
+  1>
+  test_key_audition.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_key_audition.dir\Release\test_key_audition.lib
+  test_studio_pages.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_studio_pages.dir\Release\test_studio_pages.lib
+  stress_fixture_tool.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\stress_fixture_tool.dir\Release\stress_fixture_tool.lib
+  shell_simple_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\shell_simple_check.dir\Release\shell_simple_check.lib
+  test_session_controls_bar.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_session_controls_bar.dir\Release\test_session_controls_bar.lib
+  test_streaming_studio.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_streaming_studio.dir\Release\test_streaming_studio.lib
+  test_provider_parameters_panel.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_provider_parameters_panel.dir\Release\test_provider_parameters_panel.lib
+  test_arrangement_integration.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_arrangement_integration.dir\Release\test_arrangement_integration.lib
+  1>
+  test_refused_plan_view.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_refused_plan_view.dir\Release\test_refused_plan_view.lib
+  1>
+  test_notifications.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_notifications.dir\Release\test_notifications.lib
+  test_layered_roll_stress.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_layered_roll_stress.dir\Release\test_layered_roll_stress.lib
+  1>
+  1>
+  1>
+  test_layered_roll_move.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_layered_roll_move.dir\Release\test_layered_roll_move.lib
+  1>
+  test_layered_roll_audition_bridge.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_layered_roll_audition_bridge.dir\Release\test_layered_roll_audition_bridge.lib
+  1>
+  1>
+  1>
+  test_agent_handoff_panel.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_agent_handoff_panel.dir\Release\test_agent_handoff_panel.lib
+  1>
+  1>
+  1>
+  1>
+  test_session_gate_sqlite.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_session_gate_sqlite.dir\Release\test_session_gate_sqlite.lib
+  1>
+  test_mgl_advanced_panel.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_mgl_advanced_panel.dir\Release\test_mgl_advanced_panel.lib
+  test_localization.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_localization.dir\Release\test_localization.lib
+  test_ai_connection_e2e.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_ai_connection_e2e.dir\Release\test_ai_connection_e2e.lib
+  test_layered_roll_keyboard.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_layered_roll_keyboard.dir\Release\test_layered_roll_keyboard.lib
+  1>
+  1>
+  test_fluidsynth_loader.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_fluidsynth_loader.dir\Release\test_fluidsynth_loader.lib
+  pipeline_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\pipeline_core_check.dir\Release\pipeline_core_check.lib
+  1>
+  test_responsive_layout.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_responsive_layout.dir\Release\test_responsive_layout.lib
+  1>
+  project_large_import_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\project_large_import_check.dir\Release\project_large_import_check.lib
+  test_async_jobs.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_async_jobs.dir\Release\test_async_jobs.lib
+  quality_probe.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\quality_probe.dir\Release\quality_probe.lib
+  test_key_file.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_key_file.dir\Release\test_key_file.lib
+  test_global_transport.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_global_transport.dir\Release\test_global_transport.lib
+  test_theme_tokens.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_theme_tokens.dir\Release\test_theme_tokens.lib
+  1>
+  pianoroll_clipboard_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\pianoroll_clipboard_check.dir\Release\pianoroll_clipboard_check.lib
+  test_composer_workbench.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_composer_workbench.dir\Release\test_composer_workbench.lib
+  1>
+  1>
+  test_layered_roll_playhead.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_layered_roll_playhead.dir\Release\test_layered_roll_playhead.lib
+  pianoroll_scene_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\pianoroll_scene_check.dir\Release\pianoroll_scene_check.lib
+  1>
+  1>
+  1>
+  1>
+  1>
+  agent_findings_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\agent_findings_check.dir\Release\agent_findings_check.lib
+  1>
+  1>
+  test_system_prefs.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_system_prefs.dir\Release\test_system_prefs.lib
+  test_motif_lane_panel.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_motif_lane_panel.dir\Release\test_motif_lane_panel.lib
+  profile_tool.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\profile_tool.dir\Release\profile_tool.lib
+  pianoroll_layers_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\pianoroll_layers_check.dir\Release\pianoroll_layers_check.lib
+  session_controls_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\session_controls_check.dir\Release\session_controls_check.lib
+  1>
+  1>
+  provider_smoke.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\provider_smoke.dir\Release\provider_smoke.lib
+  test_candidate_diff_panel.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_candidate_diff_panel.dir\Release\test_candidate_diff_panel.lib
+  noncolor_cues_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\noncolor_cues_check.dir\Release\noncolor_cues_check.lib
+  test_run_policy_panel.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_run_policy_panel.dir\Release\test_run_policy_panel.lib
+  1>
+  1>
+  1>
+  test_studio_checkpoint.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_studio_checkpoint.dir\Release\test_studio_checkpoint.lib
+  test_variant_ranking_panel.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_variant_ranking_panel.dir\Release\test_variant_ranking_panel.lib
+  test_provenance_badge_label.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_provenance_badge_label.dir\Release\test_provenance_badge_label.lib
+  test_track_mixer.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_track_mixer.dir\Release\test_track_mixer.lib
+  test_payload_inspector_dialog.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_payload_inspector_dialog.dir\Release\test_payload_inspector_dialog.lib
+  test_layered_roll_drums.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_layered_roll_drums.dir\Release\test_layered_roll_drums.lib
+  test_prompt_kit_local_body.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_prompt_kit_local_body.dir\Release\test_prompt_kit_local_body.lib
+  reviewer_dashboard_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\reviewer_dashboard_check.dir\Release\reviewer_dashboard_check.lib
+  1>
+  render_cache_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\render_cache_core_check.dir\Release\render_cache_core_check.lib
+  test_reviewer_dashboard_panel.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_reviewer_dashboard_panel.dir\Release\test_reviewer_dashboard_panel.lib
+  1>
+  1>
+  test_studio_backup.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_studio_backup.dir\Release\test_studio_backup.lib
+  1>
+  shell_guided_tour_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\shell_guided_tour_check.dir\Release\shell_guided_tour_check.lib
+  shell_icons_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\shell_icons_check.dir\Release\shell_icons_check.lib
+  1>
+  1>
+  test_studio_merge.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_studio_merge.dir\Release\test_studio_merge.lib
+  1>
+  test_critic_guided.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_critic_guided.dir\Release\test_critic_guided.lib
+  test_mgl_editor.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_mgl_editor.dir\Release\test_mgl_editor.lib
+  1>
+  revision_request_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\revision_request_check.dir\Release\revision_request_check.lib
+  test_instrument_browser_panel.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_instrument_browser_panel.dir\Release\test_instrument_browser_panel.lib
+  test_studio_autosave.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_studio_autosave.dir\Release\test_studio_autosave.lib
+  1>
+  test_prompt_history_panel.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_prompt_history_panel.dir\Release\test_prompt_history_panel.lib
+  queue_controls_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\queue_controls_check.dir\Release\queue_controls_check.lib
+  shell_levels_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\shell_levels_check.dir\Release\shell_levels_check.lib
+  test_comparative_benchmark.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_comparative_benchmark.dir\Release\test_comparative_benchmark.lib
+  test_transcript_controls.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_transcript_controls.dir\Release\test_transcript_controls.lib
+  1>
+  1>
+  shell_layout_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\shell_layout_check.dir\Release\shell_layout_check.lib
+  test_arrangement_templates.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_arrangement_templates.dir\Release\test_arrangement_templates.lib
+  shell_palette_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\shell_palette_check.dir\Release\shell_palette_check.lib
+  1>
+  test_playback_library.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_playback_library.dir\Release\test_playback_library.lib
+  1>
+  1>
+  test_shortcut_help.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_shortcut_help.dir\Release\test_shortcut_help.lib
+  test_audit.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_audit.dir\Release\test_audit.lib
+  strategy_browser_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\strategy_browser_check.dir\Release\strategy_browser_check.lib
+  stress_fixtures_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\stress_fixtures_check.dir\Release\stress_fixtures_check.lib
+  shell_review_hub_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\shell_review_hub_check.dir\Release\shell_review_hub_check.lib
+  pianoroll_snap_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\pianoroll_snap_check.dir\Release\pianoroll_snap_check.lib
+  1>
+  test_accompaniment_textures.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_accompaniment_textures.dir\Release\test_accompaniment_textures.lib
+  1>
+  prompt_kit_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\prompt_kit_check.dir\Release\prompt_kit_check.lib
+  hybrid_run.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\hybrid_run.dir\Release\hybrid_run.lib
+  test_mcp_quotas.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_mcp_quotas.dir\Release\test_mcp_quotas.lib
+  test_counterpoint_expansion.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_counterpoint_expansion.dir\Release\test_counterpoint_expansion.lib
+  test_workspace_sqlite.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_workspace_sqlite.dir\Release\test_workspace_sqlite.lib
+  1>
+  1>
+  1>
+  test_plan_card_panel.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_plan_card_panel.dir\Release\test_plan_card_panel.lib
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  test_diversity_search.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_diversity_search.dir\Release\test_diversity_search.lib
+  shell_theme_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\shell_theme_check.dir\Release\shell_theme_check.lib
+  test_layered_roll_focus.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_layered_roll_focus.dir\Release\test_layered_roll_focus.lib
+  1>
+  1>
+  test_simple_mode.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_simple_mode.dir\Release\test_simple_mode.lib
+  test_task_event_strip.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_task_event_strip.dir\Release\test_task_event_strip.lib
+  result_ingestion_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\result_ingestion_check.dir\Release\result_ingestion_check.lib
+  1>
+  1>
+  1>
+  1>
+  test_layered_roll_selection.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_layered_roll_selection.dir\Release\test_layered_roll_selection.lib
+  1>
+  test_real_validation_connect.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_real_validation_connect.dir\Release\test_real_validation_connect.lib
+  test_loop_region_audition.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_loop_region_audition.dir\Release\test_loop_region_audition.lib
+  provider_audit_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\provider_audit_core_check.dir\Release\provider_audit_core_check.lib
+  1>
+  shell_consolidation_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\shell_consolidation_check.dir\Release\shell_consolidation_check.lib
+  test_crash_before_dispatch.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_crash_before_dispatch.dir\Release\test_crash_before_dispatch.lib
+  test_ws_cli.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_ws_cli.dir\Release\test_ws_cli.lib
+  pianoroll_viewport_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\pianoroll_viewport_check.dir\Release\pianoroll_viewport_check.lib
+  resume_routing_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\resume_routing_core_check.dir\Release\resume_routing_core_check.lib
+  1>
+  test_autonomous_mode.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_autonomous_mode.dir\Release\test_autonomous_mode.lib
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  test_ai_activity_view.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_ai_activity_view.dir\Release\test_ai_activity_view.lib
+  test_budget.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_budget.dir\Release\test_budget.lib
+  ux_inventory.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\ux_inventory.dir\Release\ux_inventory.lib
+  privacy_summary_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\privacy_summary_check.dir\Release\privacy_summary_check.lib
+  test_instrument_idioms.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_instrument_idioms.dir\Release\test_instrument_idioms.lib
+  1>
+  shell_switcher_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\shell_switcher_check.dir\Release\shell_switcher_check.lib
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  test_metric_development.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_metric_development.dir\Release\test_metric_development.lib
+  1>
+  test_blind_listening.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_blind_listening.dir\Release\test_blind_listening.lib
+  1>
+  test_metric_validity.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_metric_validity.dir\Release\test_metric_validity.lib
+  1>
+  1>
+  shell_transport_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\shell_transport_check.dir\Release\shell_transport_check.lib
+  1>
+  test_genre_profiles.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_genre_profiles.dir\Release\test_genre_profiles.lib
+  shell_settings_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\shell_settings_check.dir\Release\shell_settings_check.lib
+  test_metric_expressive.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_metric_expressive.dir\Release\test_metric_expressive.lib
+  1>
+  1>
+  stage_history_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\stage_history_check.dir\Release\stage_history_check.lib
+  1>
+  test_dependency_invalidation.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_dependency_invalidation.dir\Release\test_dependency_invalidation.lib
+  ux_baseline.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\ux_baseline.dir\Release\ux_baseline.lib
+  1>
+  test_mgl_robustness.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_mgl_robustness.dir\Release\test_mgl_robustness.lib
+  shell_palette_catalogue_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\shell_palette_catalogue_check.dir\Release\shell_palette_catalogue_check.lib
+  test_journey_followups.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_journey_followups.dir\Release\test_journey_followups.lib
+  test_harmonic_progressions.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_harmonic_progressions.dir\Release\test_harmonic_progressions.lib
+  test_meter_service.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_meter_service.dir\Release\test_meter_service.lib
+  1>
+  1>
+  1>
+  1>
+  1>
+  test_fluidsynth_backend.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_fluidsynth_backend.dir\Release\test_fluidsynth_backend.lib
+  test_mgl_motif.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_mgl_motif.dir\Release\test_mgl_motif.lib
+  test_text_scale.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_text_scale.dir\Release\test_text_scale.lib
+  shell_header_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\shell_header_check.dir\Release\shell_header_check.lib
+  1>
+  1>
+  test_comparative_real_arms.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_comparative_real_arms.dir\Release\test_comparative_real_arms.lib
+  1>
+  test_metric_form.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_metric_form.dir\Release\test_metric_form.lib
+  test_consent_policy.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_consent_policy.dir\Release\test_consent_policy.lib
+  1>
+  1>
+  task_conflicts_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\task_conflicts_check.dir\Release\task_conflicts_check.lib
+  test_provider_handoff_dialog.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_provider_handoff_dialog.dir\Release\test_provider_handoff_dialog.lib
+  1>
+  1>
+  1>
+  1>
+  1>
+  shell_pages_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\shell_pages_check.dir\Release\shell_pages_check.lib
+  test_mgl_compiler.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_mgl_compiler.dir\Release\test_mgl_compiler.lib
+  test_layered_roll_overlap.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_layered_roll_overlap.dir\Release\test_layered_roll_overlap.lib
+  test_mutation_catalog.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_mutation_catalog.dir\Release\test_mutation_catalog.lib
+  1>
+  pianoroll_multitrack_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\pianoroll_multitrack_check.dir\Release\pianoroll_multitrack_check.lib
+  shell_presentation_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\shell_presentation_check.dir\Release\shell_presentation_check.lib
+  test_candidate_store.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_candidate_store.dir\Release\test_candidate_store.lib
+  test_mgl_coverage.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_mgl_coverage.dir\Release\test_mgl_coverage.lib
+  test_audio_listening.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_audio_listening.dir\Release\test_audio_listening.lib
+  test_expression_generation.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_expression_generation.dir\Release\test_expression_generation.lib
+  test_bass_interaction.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_bass_interaction.dir\Release\test_bass_interaction.lib
+  1>
+  1>
+  1>
+  1>
+  test_orch_context.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_orch_context.dir\Release\test_orch_context.lib
+  1>
+  test_composer_workbench_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_composer_workbench_core.dir\Release\test_composer_workbench_core.lib
+  test_orch_percussion.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_orch_percussion.dir\Release\test_orch_percussion.lib
+  test_lab.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_lab.dir\Release\test_lab.lib
+  shell_inspector_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\shell_inspector_check.dir\Release\shell_inspector_check.lib
+  1>
+  1>
+  test_response_isolation.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_response_isolation.dir\Release\test_response_isolation.lib
+  test_catalog.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_catalog.dir\Release\test_catalog.lib
+  1>
+  1>
+  test_orch_form.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_orch_form.dir\Release\test_orch_form.lib
+  test_instrument_browser.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_instrument_browser.dir\Release\test_instrument_browser.lib
+  test_melodic_expectation.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_melodic_expectation.dir\Release\test_melodic_expectation.lib
+  shell_aux_windows_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\shell_aux_windows_check.dir\Release\shell_aux_windows_check.lib
+  test_ai.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_ai.dir\Release\test_ai.lib
+  1>
+  retry_policy_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\retry_policy_core_check.dir\Release\retry_policy_core_check.lib
+  1>
+  test_resilience.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_resilience.dir\Release\test_resilience.lib
+  1>
+  1>
+  study_tool.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\study_tool.dir\Release\study_tool.lib
+  test_orch_state.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_orch_state.dir\Release\test_orch_state.lib
+  shell_responsive_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\shell_responsive_check.dir\Release\shell_responsive_check.lib
+  test_cancellation.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_cancellation.dir\Release\test_cancellation.lib
+  test_conflict_resolution.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_conflict_resolution.dir\Release\test_conflict_resolution.lib
+  test_core_model.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_core_model.dir\Release\test_core_model.lib
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  test_meters.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_meters.dir\Release\test_meters.lib
+  test_metric_registry.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_metric_registry.dir\Release\test_metric_registry.lib
+  1>
+  1>
+  test_diversity.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_diversity.dir\Release\test_diversity.lib
+  test_minimalism_phase.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_minimalism_phase.dir\Release\test_minimalism_phase.lib
+  1>
+  1>
+  test_orch_melody.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_orch_melody.dir\Release\test_orch_melody.lib
+  1>
+  test_mgl_patch.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_mgl_patch.dir\Release\test_mgl_patch.lib
+  test_mgl_format.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_mgl_format.dir\Release\test_mgl_format.lib
+  1>
+  test_metric_rhythm.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_metric_rhythm.dir\Release\test_metric_rhythm.lib
+  1>
+  test_region_instruction_panel.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_region_instruction_panel.dir\Release\test_region_instruction_panel.lib
+  test_metric_texture.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_metric_texture.dir\Release\test_metric_texture.lib
+  1>
+  1>
+  1>
+  test_provider_profile.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_provider_profile.dir\Release\test_provider_profile.lib
+  test_algorithmic_form.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_algorithmic_form.dir\Release\test_algorithmic_form.lib
+  1>
+  test_orch_bass.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_orch_bass.dir\Release\test_orch_bass.lib
+  test_campaign.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_campaign.dir\Release\test_campaign.lib
+  test_calibration.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_calibration.dir\Release\test_calibration.lib
+  1>
+  1>
+  test_transport_cache.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_transport_cache.dir\Release\test_transport_cache.lib
+  test_analysis.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_analysis.dir\Release\test_analysis.lib
+  test_metric_interval.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_metric_interval.dir\Release\test_metric_interval.lib
+  test_generators.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_generators.dir\Release\test_generators.lib
+  test_guided_mode.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_guided_mode.dir\Release\test_guided_mode.lib
+  test_mgl_transaction.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_mgl_transaction.dir\Release\test_mgl_transaction.lib
+  test_edit_sync.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_edit_sync.dir\Release\test_edit_sync.lib
+  1>
+  test_metric_harmonic.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_metric_harmonic.dir\Release\test_metric_harmonic.lib
+  test_mgl_lexer.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_mgl_lexer.dir\Release\test_mgl_lexer.lib
+  test_orch_revision.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_orch_revision.dir\Release\test_orch_revision.lib
+  test_percussion_composition.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_percussion_composition.dir\Release\test_percussion_composition.lib
+  1>
+  test_metric_groove.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_metric_groove.dir\Release\test_metric_groove.lib
+  test_collaborative_mode.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_collaborative_mode.dir\Release\test_collaborative_mode.lib
+  test_mgl_ast.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_mgl_ast.dir\Release\test_mgl_ast.lib
+  test_mgl_preview.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_mgl_preview.dir\Release\test_mgl_preview.lib
+  test_orch_theorist.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_orch_theorist.dir\Release\test_orch_theorist.lib
+  1>
+  1>
+  1>
+  1>
+  test_task_assignment.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_task_assignment.dir\Release\test_task_assignment.lib
+  1>
+  1>
+  1>
+  1>
+  test_orch_coordination.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_orch_coordination.dir\Release\test_orch_coordination.lib
+  1>
+  1>
+  test_task_dag.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_task_dag.dir\Release\test_task_dag.lib
+  1>
+  test_mgl_editor_support.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_mgl_editor_support.dir\Release\test_mgl_editor_support.lib
+  1>
+  test_mgl_semantic.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_mgl_semantic.dir\Release\test_mgl_semantic.lib
+  test_export.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_export.dir\Release\test_export.lib
+  test_math.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_math.dir\Release\test_math.lib
+  test_melody_search.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_melody_search.dir\Release\test_melody_search.lib
+  test_phrase_architecture.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_phrase_architecture.dir\Release\test_phrase_architecture.lib
+  1>
+  1>
+  1>
+  1>
+  1>
+  test_instrument_source.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_instrument_source.dir\Release\test_instrument_source.lib
+  1>
+  real_validation.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\real_validation.dir\Release\real_validation.lib
+  1>
+  1>
+  streaming_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\streaming_core_check.dir\Release\streaming_core_check.lib
+  test_mgl_cli.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_mgl_cli.dir\Release\test_mgl_cli.lib
+  test_graph_composition.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_graph_composition.dir\Release\test_graph_composition.lib
+  test_midi.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_midi.dir\Release\test_midi.lib
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  test_preference_model.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_preference_model.dir\Release\test_preference_model.lib
+  test_edit.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_edit.dir\Release\test_edit.lib
+  1>
+  test_structure_adherence.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_structure_adherence.dir\Release\test_structure_adherence.lib
+  test_tempo_position.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_tempo_position.dir\Release\test_tempo_position.lib
+  test_tonal_motion.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_tonal_motion.dir\Release\test_tonal_motion.lib
+  timeline_compare_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\timeline_compare_check.dir\Release\timeline_compare_check.lib
+  test_reaction_automata.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_reaction_automata.dir\Release\test_reaction_automata.lib
+  1>
+  1>
+  1>
+  1>
+  test_stream.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_stream.dir\Release\test_stream.lib
+  1>
+  1>
+  test_metric_pitch.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_metric_pitch.dir\Release\test_metric_pitch.lib
+  validity_tool.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\validity_tool.dir\Release\validity_tool.lib
+  test_track_naming.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_track_naming.dir\Release\test_track_naming.lib
+  1>
+  1>
+  1>
+  1>
+  1>
+  test_smf_export_v2.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_smf_export_v2.dir\Release\test_smf_export_v2.lib
+  test_orch_transition.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_orch_transition.dir\Release\test_orch_transition.lib
+  test_structured.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_structured.dir\Release\test_structured.lib
+  1>
+  1>
+  test_integer_sequences.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_integer_sequences.dir\Release\test_integer_sequences.lib
+  transport_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\transport_core_check.dir\Release\transport_core_check.lib
+  1>
+  1>
+  1>
+  test_metric_catalog.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_metric_catalog.dir\Release\test_metric_catalog.lib
+  workspace_backup_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\workspace_backup_core_check.dir\Release\workspace_backup_core_check.lib
+  test_motif_transforms.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_motif_transforms.dir\Release\test_motif_transforms.lib
+  test_spectral_mappings.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_spectral_mappings.dir\Release\test_spectral_mappings.lib
+  test_theory.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_theory.dir\Release\test_theory.lib
+  1>
+  1>
+  1>
+  1>
+  1>
+  test_transition_generation.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_transition_generation.dir\Release\test_transition_generation.lib
+  test_paired_stats.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_paired_stats.dir\Release\test_paired_stats.lib
+  test_orchestration_textures.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_orchestration_textures.dir\Release\test_orchestration_textures.lib
+  test_orch_iteration.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_orch_iteration.dir\Release\test_orch_iteration.lib
+  1>
+  test_mgl_time.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_mgl_time.dir\Release\test_mgl_time.lib
+  1>
+  test_visual.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_visual.dir\Release\test_visual.lib
+  1>
+  test_orch_orchestrator.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_orch_orchestrator.dir\Release\test_orch_orchestrator.lib
+  test_ranking.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_ranking.dir\Release\test_ranking.lib
+  test_rhythm_grammar.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_rhythm_grammar.dir\Release\test_rhythm_grammar.lib
+  1>
+  timeline_hierarchy_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\timeline_hierarchy_check.dir\Release\timeline_hierarchy_check.lib
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  test_production_midi.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_production_midi.dir\Release\test_production_midi.lib
+  1>
+  test_orch_genre.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_orch_genre.dir\Release\test_orch_genre.lib
+  1>
+  variant_jobs_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\variant_jobs_check.dir\Release\variant_jobs_check.lib
+  workspace_durability_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\workspace_durability_core_check.dir\Release\workspace_durability_core_check.lib
+  1>
+  workspace_agent_provider_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\workspace_agent_provider_core_check.dir\Release\workspace_agent_provider_core_check.lib
+  1>
+  1>
+  1>
+  1>
+  1>
+  workspace_branch_creation_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\workspace_branch_creation_core_check.dir\Release\workspace_branch_creation_core_check.lib
+  track_ops_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\track_ops_check.dir\Release\track_ops_check.lib
+  test_tool_loop.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_tool_loop.dir\Release\test_tool_loop.lib
+  1>
+  test_mgl_corpus.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_mgl_corpus.dir\Release\test_mgl_corpus.lib
+  test_provider_contract.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_provider_contract.dir\Release\test_provider_contract.lib
+  1>
+  1>
+  1>
+  1>
+  test_render_cache.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_render_cache.dir\Release\test_render_cache.lib
+  test_voice_leading.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_voice_leading.dir\Release\test_voice_leading.lib
+  test_mgl_harmony.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_mgl_harmony.dir\Release\test_mgl_harmony.lib
+  workspace_document_bridge_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\workspace_document_bridge_core_check.dir\Release\workspace_document_bridge_core_check.lib
+  1>
+  1>
+  test_mixer.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_mixer.dir\Release\test_mixer.lib
+  test_song.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_song.dir\Release\test_song.lib
+  1>
+  test_role_routing.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_role_routing.dir\Release\test_role_routing.lib
+  test_orch_critic.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_orch_critic.dir\Release\test_orch_critic.lib
+  1>
+  1>
+  1>
+  test_stochastic_phrases.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_stochastic_phrases.dir\Release\test_stochastic_phrases.lib
+  test_session_service.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_session_service.dir\Release\test_session_service.lib
+  1>
+  1>
+  1>
+  1>
+  1>
+  test_task_lifecycle.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_task_lifecycle.dir\Release\test_task_lifecycle.lib
+  test_role_context.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_role_context.dir\Release\test_role_context.lib
+  workspace_backup_schedule_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\workspace_backup_schedule_core_check.dir\Release\workspace_backup_schedule_core_check.lib
+  test_project.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_project.dir\Release\test_project.lib
+  test_metric_audio.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_metric_audio.dir\Release\test_metric_audio.lib
+  test_local_refinement.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_local_refinement.dir\Release\test_local_refinement.lib
+  1>
+  1>
+  workspace_named_versions_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\workspace_named_versions_core_check.dir\Release\workspace_named_versions_core_check.lib
+  test_chunked_render.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_chunked_render.dir\Release\test_chunked_render.lib
+  1>
+  1>
+  test_orch_counterpoint.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_orch_counterpoint.dir\Release\test_orch_counterpoint.lib
+  1>
+  test_mgl_arrangement.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_mgl_arrangement.dir\Release\test_mgl_arrangement.lib
+  test_orch_harmony.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_orch_harmony.dir\Release\test_orch_harmony.lib
+  timeline_range_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\timeline_range_check.dir\Release\timeline_range_check.lib
+  workspace_checkpoint_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\workspace_checkpoint_core_check.dir\Release\workspace_checkpoint_core_check.lib
+  1>
+  1>
+  1>
+  test_transport_state.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_transport_state.dir\Release\test_transport_state.lib
+  1>
+  test_orch_expression.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_orch_expression.dir\Release\test_orch_expression.lib
+  test_security.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_security.dir\Release\test_security.lib
+  workspace_budget_link_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\workspace_budget_link_core_check.dir\Release\workspace_budget_link_core_check.lib
+  workspace_health_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\workspace_health_core_check.dir\Release\workspace_health_core_check.lib
+  test_pause_resume.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_pause_resume.dir\Release\test_pause_resume.lib
+  1>
+  workspace_archive_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\workspace_archive_core_check.dir\Release\workspace_archive_core_check.lib
+  workspace_merge_conflicts_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\workspace_merge_conflicts_core_check.dir\Release\workspace_merge_conflicts_core_check.lib
+  workspace_migration_safety_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\workspace_migration_safety_core_check.dir\Release\workspace_migration_safety_core_check.lib
+  test_result_ingestion.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_result_ingestion.dir\Release\test_result_ingestion.lib
+  1>
+  1>
+  workspace_atomic_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\workspace_atomic_core_check.dir\Release\workspace_atomic_core_check.lib
+  test_mgl_parser.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_mgl_parser.dir\Release\test_mgl_parser.lib
+  1>
+  1>
+  test_staged_campaign.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_staged_campaign.dir\Release\test_staged_campaign.lib
+  workspace_open_progress_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\workspace_open_progress_check.dir\Release\workspace_open_progress_check.lib
+  workspace_schema_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\workspace_schema_core_check.dir\Release\workspace_schema_core_check.lib
+  1>
+  test_orch_rhythm.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_orch_rhythm.dir\Release\test_orch_rhythm.lib
+  workspace_library_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\workspace_library_core_check.dir\Release\workspace_library_core_check.lib
+  1>
+  visualization_integration_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\visualization_integration_check.dir\Release\visualization_integration_check.lib
+  workspace_storage_budget_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\workspace_storage_budget_core_check.dir\Release\workspace_storage_budget_core_check.lib
+  workspace_journal_lifecycle_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\workspace_journal_lifecycle_core_check.dir\Release\workspace_journal_lifecycle_core_check.lib
+  workspace_selective_merge_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\workspace_selective_merge_core_check.dir\Release\workspace_selective_merge_core_check.lib
+  workspace_blob_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\workspace_blob_core_check.dir\Release\workspace_blob_core_check.lib
+  workspace_legacy_import_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\workspace_legacy_import_core_check.dir\Release\workspace_legacy_import_core_check.lib
+  workspace_revision_restore_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\workspace_revision_restore_core_check.dir\Release\workspace_revision_restore_core_check.lib
+  variant_ranking_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\variant_ranking_check.dir\Release\variant_ranking_check.lib
+  workspace_version_diff_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\workspace_version_diff_core_check.dir\Release\workspace_version_diff_core_check.lib
+  workspace_session_record_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\workspace_session_record_core_check.dir\Release\workspace_session_record_core_check.lib
+  workspace_autosave_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\workspace_autosave_core_check.dir\Release\workspace_autosave_core_check.lib
+  workspace_history_integration_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\workspace_history_integration_core_check.dir\Release\workspace_history_integration_core_check.lib
+  visual_feed_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\visual_feed_check.dir\Release\visual_feed_check.lib
+  workspace_inflight_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\workspace_inflight_core_check.dir\Release\workspace_inflight_core_check.lib
+  1>
+  workspace_service_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\workspace_service_core_check.dir\Release\workspace_service_core_check.lib
+  timeline_lanes_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\timeline_lanes_check.dir\Release\timeline_lanes_check.lib
+  1>
+  1>
+  1>
+  test_mgl_decompiler.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_mgl_decompiler.dir\Release\test_mgl_decompiler.lib
+  workspace_history_manifest_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\workspace_history_manifest_core_check.dir\Release\workspace_history_manifest_core_check.lib
+  1>
+  1>
+  workspace_recovery_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\workspace_recovery_core_check.dir\Release\workspace_recovery_core_check.lib
+  workspace_archive_import_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\workspace_archive_import_core_check.dir\Release\workspace_archive_import_core_check.lib
+  timeline_markers_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\timeline_markers_check.dir\Release\timeline_markers_check.lib
+  workspace_disk_fault_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\workspace_disk_fault_core_check.dir\Release\workspace_disk_fault_core_check.lib
+  timeline_navigation_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\timeline_navigation_check.dir\Release\timeline_navigation_check.lib
+  transcript_vault_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\transcript_vault_core_check.dir\Release\transcript_vault_core_check.lib
+  workspace_identity_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\workspace_identity_core_check.dir\Release\workspace_identity_core_check.lib
+  test_privacy.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_privacy.dir\Release\test_privacy.lib
+  workspace_workbench_bridge_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\workspace_workbench_bridge_core_check.dir\Release\workspace_workbench_bridge_core_check.lib
+  workspace_revision_metadata_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\workspace_revision_metadata_core_check.dir\Release\workspace_revision_metadata_core_check.lib
+  1>
+  workspace_writer_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\workspace_writer_core_check.dir\Release\workspace_writer_core_check.lib
+  test_narrative_energy.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_narrative_energy.dir\Release\test_narrative_energy.lib
+  workspace_branch_switch_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\workspace_branch_switch_core_check.dir\Release\workspace_branch_switch_core_check.lib
+  workspace_envelope_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\workspace_envelope_core_check.dir\Release\workspace_envelope_core_check.lib
+  workspace_journal_maintenance_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\workspace_journal_maintenance_core_check.dir\Release\workspace_journal_maintenance_core_check.lib
+  test_orch_lead_composer.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_orch_lead_composer.dir\Release\test_orch_lead_composer.lib
+  workspace_intent_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\workspace_intent_core_check.dir\Release\workspace_intent_core_check.lib
+  workspace_plan_bridge_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\workspace_plan_bridge_core_check.dir\Release\workspace_plan_bridge_core_check.lib
+  workspace_shutdown_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\workspace_shutdown_core_check.dir\Release\workspace_shutdown_core_check.lib
+  workspace_restore_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\workspace_restore_core_check.dir\Release\workspace_restore_core_check.lib
+  test_mgl_schema.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_mgl_schema.dir\Release\test_mgl_schema.lib
+  workspace_read_model_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\workspace_read_model_core_check.dir\Release\workspace_read_model_core_check.lib
+  workspace_receipt_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\workspace_receipt_core_check.dir\Release\workspace_receipt_core_check.lib
+  workspace_candidate_promotion_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\workspace_candidate_promotion_core_check.dir\Release\workspace_candidate_promotion_core_check.lib
+  workspace_revision_graph_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\workspace_revision_graph_core_check.dir\Release\workspace_revision_graph_core_check.lib
+  workspace_history_search_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\workspace_history_search_core_check.dir\Release\workspace_history_search_core_check.lib
+  test_metric_voice.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\test_metric_voice.dir\Release\test_metric_voice.lib
+  workspace_persistent_undo_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\tests\workspace_persistent_undo_core_check.dir\Release\workspace_persistent_undo_core_check.lib
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  sample_extension.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\Release\sample_extension.exe
+  midigenesis_visualhost.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\Release\midigenesis_visualhost.exe
+  midigenesis_ws.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\Release\midigenesis_ws.exe
+  midigenesis.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\Release\midigenesis.exe
+  midigenesis_mcp.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\Release\midigenesis_mcp.exe
+  midigenesis_ws_mcp.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\Release\midigenesis_ws_mcp.exe
+  midigenesis_studio.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\Release\midigenesis_studio.exe
+  1>
+  mg_core_tests.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\Release\mg_core_tests.exe
+  1>
+  mg_qt_tests.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\Release\mg_qt_tests.exe
+  1>
+  mg_studio_tests.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\mg639-before-full\Release\mg_studio_tests.exe

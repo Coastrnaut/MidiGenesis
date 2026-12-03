@@ -1,0 +1,35 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-5/build/windows-msvc
+      Start  576: governance.screenshot_inventory
+      Start  673: docs.panel_reference
+      Start  577: governance.screenshot_inventory_selftest
+      Start  656: governance.ia_catalogue_negative
+      Start  655: governance.ia_catalogue
+      Start  863: core.pianoroll_palette_oracle
+      Start  674: docs.panel_reference_negative
+      Start  862: core.pianoroll_palette
+ 1/15 Test  #673: docs.panel_reference .......................   Passed    0.42 sec
+ 2/15 Test  #576: governance.screenshot_inventory ............   Passed    0.44 sec
+      Start 1009: core.shell_palette
+      Start 1106: core.shell_levels
+ 3/15 Test #1106: core.shell_levels ..........................   Passed    0.04 sec
+      Start 1020: core.shell_palette_catalogue
+ 4/15 Test  #862: core.pianoroll_palette .....................   Passed    0.20 sec
+ 5/15 Test #1009: core.shell_palette .........................   Passed    0.15 sec
+ 6/15 Test #1020: core.shell_palette_catalogue ...............   Passed    0.18 sec
+ 7/15 Test  #863: core.pianoroll_palette_oracle ..............   Passed    0.52 sec
+ 8/15 Test  #655: governance.ia_catalogue ....................   Passed    0.87 sec
+ 9/15 Test  #674: docs.panel_reference_negative ..............   Passed    0.75 sec
+10/15 Test  #656: governance.ia_catalogue_negative ...........   Passed    1.64 sec
+11/15 Test  #577: governance.screenshot_inventory_selftest ...   Passed    3.88 sec
+      Start  578: ux.screenshot_inventory_plan
+12/15 Test  #578: ux.screenshot_inventory_plan ...............   Passed   26.19 sec
+      Start  580: ux.inventory_drift
+13/15 Test  #580: ux.inventory_drift .........................   Passed   31.89 sec
+      Start  411: test_command_palette
+14/15 Test  #411: test_command_palette .......................   Passed    2.96 sec
+      Start  482: test_palette_catalogue
+15/15 Test  #482: test_palette_catalogue .....................   Passed    5.20 sec
+
+100% tests passed out of 15
+
+Total Test time (real) =  70.63 sec

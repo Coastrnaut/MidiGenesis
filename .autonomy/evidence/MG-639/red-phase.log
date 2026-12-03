@@ -1,0 +1,17 @@
+# MG-639 red phase 2026-12-03T12:11:40Z at df3281c4 (helpers not implemented yet)
+$ cmake -DFIXTURES=tests/fixtures/build/autogen -P tests/cmake/autogen_guard_test.cmake
+CMake Error at tests/cmake/autogen_guard_test.cmake:11 (message):
+  autogen_guard: mg_sources_need_autogen is not defined
+
+
+exit=1
+
+# compiler cache test with the module absent (module file moved aside to record the red run; written before this run)
+$ cmake -DWORK=<tmp> -P tests/cmake/compiler_cache_test.cmake
+CMake Error at tests/cmake/compiler_cache_test.cmake:12 (message):
+  compiler_cache: module
+  C:/GIT/MidiGenesis/.claude/worktrees/slot-6/tests/cmake/../../cmake/MidiGenesisCompilerCache.cmake
+  is missing
+
+
+exit=1
