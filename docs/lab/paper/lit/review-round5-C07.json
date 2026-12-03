@@ -1,0 +1,299 @@
+{
+ "reviewer": "independent-review-round5-C07",
+ "date": "2026-12-03",
+ "scope": "Round-5 independent re-review of C07 (RP-062..RP-065, RP-124): everything changed in lit/C07.json and argument-nodes/C07.md since review-round4-C07.json (commit 8fea79b3), i.e. commit cb69a200 (round-4 fixes: MOODS partial/context, R3 lock grains and 'whether or not the model honours them', source_url for Kung-Robinson, Bernstein Ch.6 and DeepBach, arXiv 2609.34994 recast as a supporting R4 link, SeraEdit R3 label, R4 note and because_test caveat, answer_type on every redteam_response, CL-01..CL-06, node rewrite) and commit 1d809e76 (code alignment item 7: R3 revised_text section-lock grain and the gaps code sentence). Sorts after review-round4-C07.json, so its link verdicts override earlier ones for the same reason+work_key; links not listed keep their earlier verdicts.",
+ "method": "Diff 8fea79b3..HEAD read in full. Identity: OpenAlex with bearer header for 4 works (all HTTP 200: W2133386065, W1991893750, W2560316200, W7214754139), Crossref for Kung-Robinson and MOODS, DataCite for 2609.34994 and 1612.01010. sha256 recomputed for kung1981, bhg1987-chapter6, arxiv-1612.01010, arxiv-2609.34994, bellini2002-moods-tochi and the SeraEdit manuscript (extracted from the snapshot zip): all equal to the records. source_url provenance checked by HEAD requests only (Content-Length equal to local size for Kung, DeepBach, 2609.34994; microsoft.com answered 403 for Bernstein Ch.6). Text extracted with pdftotext -layout; changed locators read by the reviewer. Code read with git show origin/main (a3408665; the cited lines are unchanged from 753a1b38): src/orchestration/state.cpp, include/midigenesis/core/score.h, src/core/region_locks.cpp, src/mgl/transaction.cpp, src/workspace/service.cpp, envelope.cpp, document_bridge.cpp, src/orchestration/context_compression.cpp, role_context.cpp, region_instructions.cpp. Counts simulated with tools/integrate.py load_reviews()/countable() plus the revision-3 provenance gate, with this file included. Node counted with wc -w on the whole file, as in rounds 3-4.",
+ "links": [
+  {
+   "reason": "C07-R2",
+   "work_key": "doi:10.1145/319566.319567",
+   "identity": "ok (Crossref: TODS 6(2) pp.213-226, 1981, Kung; Robinson; OpenAlex W2133386065 bearer lookup: title, year, 2 authors match)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "full_text": "yes: docs/pdf/kung1981.pdf sha256 5bd2f2e7... recomputed and equal; Sec 1 p.215 (read, validation and write phases; local copies made global in the write phase) re-read",
+   "notes": "Round-4 provenance fix verified: source_url https://www.eecs.harvard.edu/~htk/publication/1981-tods-kung-robinson.pdf answers HTTP 200 application/pdf with Content-Length 1009216, equal to the local file size (HEAD request only; no re-download); cache_file docs/pdf/kung1981.pdf present. Now counts for R2. Same work also counts for R1 (revision-2 link); count it once in any cross-reason tally of independent works.",
+   "reviewer": "independent-review-round5-C07"
+  },
+  {
+   "reason": "C07-R2",
+   "work_key": "isbn:0-201-10715-5",
+   "identity": "ok (book, no DOI; title, authors, Addison-Wesley 1987 from the author-hosted chapter and prior rounds; Crossref has no record)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "full_text": "yes: docs/pdf/bhg1987-chapter6.pdf sha256 b08a2aa3... recomputed and equal; Sec 6.6 (intentions list) and Sec 6.7 (shadow version left untouched in the stable database) re-read",
+   "notes": "Round-4 provenance fix verified in the record (source_url, cache_file, provenance_check). The microsoft.com chapter URL answered a HEAD request with HTTP 403 (automated client), so the reviewer could not re-confirm the remote bytes; the local hash equals the record and the lead's provenance_check, which is what integrate.py needs. Now counts for R2.",
+   "reviewer": "independent-review-round5-C07"
+  },
+  {
+   "reason": "C07-R3",
+   "work_key": "doi:10.1145/568513.568515",
+   "identity": "ok (Crossref: ACM TOCHI 9(3) pp.194-237, 2002, Bellini; Nesi; Spinu; OpenAlex W1991893750 bearer lookup)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "partial",
+   "directness": "direct",
+   "full_text": "yes: docs/pdf/bellini2002-moods-tochi.pdf sha256 f3d3da67... equal; p.209 (lockable section hard to agree on; symbol chosen as section), p.221 (profile imposed per instrument and task; the archivist may decide; group leaders more editing power), p.232 (profiles limited musicians to annotations; a musician may change other lecterns where orchestra etiquette allows; fixed rules hard to set) read",
+   "notes": "Rewritten finding and entailment are accurate: 'configured in advance by the archivist' slightly overstates the text ('The archivist may decide these details'), acceptable. Partial for R3 (context only), as decided in round 4; the review_decision field replaces the rebuttal correctly.",
+   "reviewer": "independent-review-round5-C07"
+  },
+  {
+   "reason": "C07-R3",
+   "work_key": "doi:10.1016/j.softx.2026.103158",
+   "identity": "ok (Crossref: SoftwareX 2026, 1 author Gao; DataCite 10.5281/zenodo.23117392 for the R1 manuscript deposit, prior rounds)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "partial",
+   "directness": "direct",
+   "full_text": "yes: R1 manuscript seraedit_softwarex.md extracted by the reviewer from out/paper-cache/zenodo-23117392/seraedit-softwarex-r1-20261003-manuscript-snapshot.zip (zip sha256 1b5b1205...f391, member sha256 a06d02d8... recomputed and equal to cache_sha256)",
+   "notes": "Record label reset to 'direct' (domain) with a partial directness_scope, as round 4 asked; verdict stays partial (per-patch declared scope, not a lock against other actors). Not counted for R3.",
+   "reviewer": "independent-review-round5-C07"
+  },
+  {
+   "reason": "C07-R4",
+   "work_key": "doi:10.1016/j.softx.2026.103158",
+   "identity": "ok (Crossref: SoftwareX 2026, 1 author Gao; DataCite 10.5281/zenodo.23117392 for the R1 manuscript deposit, prior rounds)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes (added sentence is an inference from the design, see notes)",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: R1 manuscript seraedit_softwarex.md extracted by the reviewer from out/paper-cache/zenodo-23117392/seraedit-softwarex-r1-20261003-manuscript-snapshot.zip (zip sha256 1b5b1205...f391, member sha256 a06d02d8... recomputed and equal to cache_sha256); Sec 2.3/3 lines on event-by-event protected-content comparison and whole-patch rollback, and the Sec 3.1 table (17/105, 18/92, 0/73; 5, 10, 34 of 110 erroneous refusals) re-read",
+   "notes": "Numbers correct. The new sentence 'leaking patches were refused' is not reported as such: the manuscript says a protected-scope difference rolls back the whole patch (design) and that Sera Full 'constrained measured leakage while reducing output coverage', but does not break the 34 refusals down by cause. Reword as in wording_proposals W8. Does not change the verdict.",
+   "reviewer": "independent-review-round5-C07"
+  },
+  {
+   "reason": "C07-R4",
+   "work_key": "doi:10.48550/arxiv.2609.34994",
+   "identity": "ok (DataCite: Fernandes, Briot, Barbosa, Lopes (Helio Cortes Vieira), 2026; OpenAlex W7214754139 bearer lookup lists 'Helio Lopes'; the PDF title page gives the full name, which the corrected authors field now uses)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: docs/pdf/arxiv-2609.34994.pdf sha256 320272f3... recomputed and equal; source_url HEAD 200 with Content-Length equal to the local size; Abstract p.1, Sec 3.1 p.5 (inpainting: material outside selected bars must remain unchanged), Sec 4.1 and Table 1 pp.8-9 read",
+   "notes": "Recast from contrary to supporting link verified: 8,886 of 9,043 compared non-target bars preserved and 1,168 of 1,230 target bars modified after adaptation (p.9). Dropping the 29.37% admission is right (admission = extractable ABC reaching a checker). One imprecision: 'base-model preservation is not reported' — bar counts are not reported for the base model, but its conditional compliance is (Table 1: .7942 inpaint+chords, .6944 melody inpainting), a combined change-and-preservation score; write 'not reported separately' (W7). The bearing 'supports' and the counterevidence (98.3% preserved) are fair; cache_file path fixed.",
+   "reviewer": "independent-review-round5-C07"
+  },
+  {
+   "reason": "C07-R4",
+   "work_key": "arxiv:1612.01010",
+   "identity": "ok (DataCite 10.48550/arxiv.1612.01010: Hadjeres, Pachet, Nielsen, 2016 deposit; OpenAlex W2560316200 bearer lookup: 2017, ICML)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "full_text": "yes: docs/pdf/arxiv-1612.01010.pdf sha256 be2bf8c5... recomputed and equal; source_url https://arxiv.org/pdf/1612.01010 HEAD 200 with Content-Length 1417094 equal to the local size; Sec 1 (positional constraints, MuseScore plugin) re-read",
+   "notes": "Round-4 provenance fix verified; now counts for R4 (mechanism by construction, indirect).",
+   "reviewer": "independent-review-round5-C07"
+  }
+ ],
+ "contrary_reviews": [
+  {
+   "reason": "C07-R2",
+   "work_key": "doi:10.14778/3681954.3681980",
+   "identity": "ok (prior round: Crossref PVLDB 2024)",
+   "locator_checked": "yes (lazyfs2024-vldb.pdf sha256 8852da1b... equal; Abstract read)",
+   "accurate": "yes, but the bearing string is malformed",
+   "notes": "Bearing now reads '... (a separate study, not a replication)., so atomic commit ...': stray '.,'. Content fix from round 4 (separate study, not replication) is right. See W1.",
+   "reviewer": "independent-review-round5-C07"
+  },
+  {
+   "reason": "C07-R3",
+   "work_key": "doi:10.48550/arxiv.2606.22528",
+   "identity": "ok (prior round)",
+   "locator_checked": "yes (2606.22528.pdf sha256 bdefc230... equal, prior round; code re-read on origin/main)",
+   "accurate": "partly",
+   "notes": "New bearing correctly says locks are stated to the model (context_compression.cpp:196,208,390; role_context.cpp:83; region_instructions.cpp:110-144) and enforced independently. But 'the workspace refuses any change to locked material at commit' is too broad after the code-alignment finding: for a locked section the commit compares only the Section record (state.cpp:363-368; score.h:67-76), so an envelope-level edit to notes inside a locked section's bars passes unless a region lock covers them (MGL replaceRegion refuses it, transaction.cpp:93-103). See W2.",
+   "reviewer": "independent-review-round5-C07"
+  }
+ ],
+ "reasons": [
+  {
+   "id": "C07-R1",
+   "countable_links": 4,
+   "direct_links": 1,
+   "comment": "Kung-Robinson, Berenson, Gray 1981 (indirect) and SeraEdit (direct, constructed mismatches only); MOODS partial. Unchanged; matches the matrix (4/1). New note sentence on the approval path verified: DocumentBridge::approve passes the proposal's base token to submit (document_bridge.cpp:157-164), and prepare() refuses any token other than the branch head (service.cpp:493-496, ws.service.stale)."
+  },
+  {
+   "id": "C07-R2",
+   "countable_links": 5,
+   "direct_links": 1,
+   "comment": "Gray 1981, Haerder-Reuter, Bernstein Ch.6, Kung-Robinson (indirect) and SeraEdit (direct, in memory); IteraSong partial. Provenance fixes make Kung-Robinson and Bernstein count; matches the matrix (5/1). Gray, Kung-Robinson and SeraEdit are also counted under R1, so R2 adds two independent works (Haerder-Reuter, Bernstein)."
+  },
+  {
+   "id": "C07-R3",
+   "countable_links": 3,
+   "direct_links": 0,
+   "comment": "Gray et al. 1976, Greenberg-Marwood, Ellis-Gibbs (indirect, concurrency-lock analogy); MOODS and SeraEdit partial. Matches the matrix (3/0). no_direct_search now covers the whole reason as required."
+  },
+  {
+   "id": "C07-R4",
+   "countable_links": 4,
+   "direct_links": 2,
+   "comment": "SeraEdit leakage table and arXiv 2609.34994 (direct), Composer's Assistant and DeepBach (indirect, mechanism). DeepBach now counts after the provenance fix; matches the matrix (4/2)."
+  }
+ ],
+ "argument_notes": [
+  {
+   "reason": "C07-R1",
+   "verdict": "follows; no fix",
+   "comment": "Unchanged since round 4 apart from the verified approval-path note."
+  },
+  {
+   "reason": "C07-R2",
+   "verdict": "follows; fixed as asked",
+   "comment": "'reported repeatedly from 2014 to 2024' replaces 'replicated'; Kung-Robinson and Bernstein now count, so the note no longer leans on uncounted works."
+  },
+  {
+   "reason": "C07-R3",
+   "verdict": "follows, one precision fix",
+   "comment": "MOODS sentence replaced with the round-4 wording; 'states locks to the model but enforces them at commit whether or not the model honours them' is correct for tracks, notes, chords and region locks, but for sections the commit checks only the section record. Add the grain caveat (W3) so the note matches R3's revised_text and gaps."
+  },
+  {
+   "reason": "C07-R4",
+   "verdict": "follows, one wording fix",
+   "comment": "29% admission removed as asked. '(enforced partly by refusing leaking patches)' states as observed what the manuscript gives only as design (whole-patch rollback on a protected-scope difference) plus reduced output coverage; reword (W8)."
+  }
+ ],
+ "no_direct_search_review": [
+  {
+   "reason": "C07-R3",
+   "verdict": "stands",
+   "comment": "Rewritten to the whole reason with MOODS and SeraEdit partial, 4 + 2 logged queries and the red team's 163 screened works (base_rate R3 screened 163), as proposed in round 4."
+  },
+  {
+   "reason": "C07-R2",
+   "verdict": "stands",
+   "comment": "Unchanged."
+  }
+ ],
+ "redteam_response_audit": {
+  "verdict": "complete: every finding of lit/redteam-C07.json (R1 12, R2 12, R3 10, displaced old R4 8, new R4 2, claim CL-01..CL-06) has a response with answer_type in a/b/c/d; all red-team evidence items (R1 3, R2 4, R3 2, old R4 4) are merged as contrary or answered item by item; the MOODS rebuttal is withdrawn as required",
+  "issues": [
+   "Codes are defensible under the reconcile-brief legend. Two are weak but acceptable: R1 and R3 'Tang et al. 2024' and R2 'CrashMonkey/ACE' are coded c although nothing is conceded beyond listing them as unverified leads in gaps; better d-free wording would be 'c (logged as unverified lead in gaps)', no change needed.",
+   "Stale status strings: two action fields still say 'merged contrary (revision 3, awaiting re-review)' (C07-R1 redteam_response[0], C07-R2 redteam_response[0]) and 11 link or displaced-link 'change' fields still say 'needs independent re-review' (or 'needs lead re-review'). integrate.py ignores them, but they read as open items (W9)."
+  ]
+ },
+ "code_citation_audit": {
+  "verdict": "accurate at origin/main (a3408665; the cited lines are identical to 753a1b38), with one over-broad sentence",
+  "verified": [
+   "src/orchestration/state.cpp:363-368: a locked section is checked by finding the section with the same label after the change and comparing the whole Section record (operator==), so the gaps citation is exact.",
+   "include/midigenesis/core/score.h:67-76: struct Section {label, type, startBar, bars, energy, tension, locked; operator== defaulted}; no notes inside, as stated.",
+   "state.cpp:369 and src/core/region_locks.cpp:210: regionLockViolations (MG-443) is called from lockViolations, so region locks protect notes, controller events and chords at commit.",
+   "src/mgl/transaction.cpp:93-103: replaceRegion refuses a locked track or an overlapping locked section (mgl.tx.locked_section).",
+   "src/workspace/service.cpp:493-496 (stale check against the branch head token), 508-524 (only the person may change the lock summary; orch::lockViolations on every commit); envelope.cpp:245-247 applies the same check to manual edits.",
+   "Locks in model context: context_compression.cpp:196, 208, 342, 359, 390; role_context.cpp:83; region_instructions.cpp:110-144."
+  ],
+  "errors": [
+   "R3 revised_text '(for a locked section the commit compares the section record, not the notes in its bars, which region locks and MGL region operations protect)' and the gaps sentence 'notes are protected by region locks at commit ... and by MGL replaceRegion' read as if the notes of a locked section are always protected. They are protected only when the person also set a region lock over those bars, or when the edit goes through an MGL region operation; an envelope-level proposal (agent or manual edit replacing the score) that changes notes inside a locked section passes the commit check. Say so (W4, W5). Read from code, not tested.",
+   "R3 Governance Decay bearing and R3 argument_note: 'the workspace refuses any change to locked material at commit' needs the same section caveat (W2, W3)."
+  ]
+ },
+ "node_review": {
+  "file": "docs/lab/paper/argument-nodes/C07.md",
+  "word_count": "274 by wc -w for the whole file (limit 275)",
+  "experiments_match": "yes: X4 stale, locked-track and invalid classes 80/80 each, state unchanged; stale cases whole older scores; no AI actor, concurrency, crash or false-refusal test (experiments.md X4). The locked class tests track locks only; optional 'locked-track'.",
+  "follows_from_counted_links": "yes: R1 Kung-Robinson, Berenson; R2 Gray, Haerder-Reuter, Bernstein (now counted); R3 Gray et al. 1976, Ellis-Gibbs (indirect, stated as analogy, no counted music link); R4 SeraEdit and 2609.34994 (direct). Counterargument cites reviewed contrary entries only.",
+  "issues": [
+   "Qualifiers: 'Section locks check metadata at commit; MGL refuses their note edits.' is true but omits that envelope-level edits to those notes pass the commit; use W6 (word-neutral with the trims given there).",
+   "Edges: 'P4 with C08, C20' omits C09, which argument-map.md lists in P4 and whose node lists C07; write 'P4 with C08, C09, C20' (C09 already appears as 'shares sources', so alternatively 'P4 with C08, C09, C20' replacing both). argument-map.md line 35 still says 'P3 needs P4: ... (C05 -> C07)' while the node dropped the C05 edge in round 4: either restore 'qualifies C05 (tool proposals are safe only through transactional commits)' or remove C07 from that map sentence. 'Supports C06' is not reciprocated in argument-nodes/C06.md (lead's map pass).",
+   "Final wording, Warrant, Counterargument: accurate after the round-4 fixes; '(pending re-review)' markers gone."
+  ],
+  "counterargument": "Honest: coarse-check over-refusal and semantic interference on item-level merges conceded with numbers; same-branch staleness rebutted from code (service.cpp:493-496, approval path included).",
+  "verdict": "acceptable after W6 and the Edges fix"
+ },
+ "claim_wording": {
+  "claim": "C07",
+  "revised_claim_issue": "Content accurate (MOODS context only). Grammar of the closing list: '... one model alias), and an LLM ABC-editing study (preservation measured offline); and, as context only, ...' has a stray 'and'. See W10.",
+  "gaps_fix": "Direct counts R1 1, R2 1, R3 0, R4 2 are correct. Fix the code-alignment sentence (W5)."
+ },
+ "wording_proposals": [
+  {
+   "id": "W1",
+   "path": "reasons[C07-R2].contrary[Ramos et al. 2024 doi:10.14778/3681954.3681980].bearing",
+   "replace": "(a separate study, not a replication)., so",
+   "with": "(a separate study, not a replication), so"
+  },
+  {
+   "id": "W2",
+   "path": "reasons[C07-R3].contrary[Governance Decay doi:10.48550/arxiv.2606.22528].bearing",
+   "replace": "the workspace refuses any change to locked material at commit (src/workspace/service.cpp: only the person may lock or unlock; locked material that stays locked must be unchanged)",
+   "with": "the workspace refuses any change to locked tracks, notes, chords and region locks, and to a locked section's record, at commit (src/workspace/service.cpp:508-524; src/orchestration/state.cpp:333-369; notes inside a locked section are protected only by MGL operations or a region lock)"
+  },
+  {
+   "id": "W3",
+   "path": "reasons[C07-R3].argument_note",
+   "replace": "MidiGenesis states locks to the model but enforces them at commit whether or not the model honours them,",
+   "with": "MidiGenesis states locks to the model but enforces them at commit whether or not the model honours them (for a locked section only its record; its notes through MGL operations or a region lock),"
+  },
+  {
+   "id": "W4",
+   "path": "reasons[C07-R3].revised_text",
+   "replace": "(for a locked section the commit compares the section record, not the notes in its bars, which region locks and MGL region operations protect)",
+   "with": "(for a locked section the commit compares the section record, not the notes in its bars; those notes are protected only by MGL region operations, which refuse edits overlapping a locked section, or by a region lock, so an envelope-level proposal that changes them is accepted)"
+  },
+  {
+   "id": "W5",
+   "path": "gaps (code-alignment sentence)",
+   "replace": "notes are protected by region locks at commit (regionLockViolations) and by MGL replaceRegion, which refuses edits in locked sections. Lock statements hold at these checked grains only.",
+   "with": "its notes are protected only by a region lock over those bars (regionLockViolations, state.cpp:369) or by MGL replaceRegion, which refuses edits overlapping a locked section (src/mgl/transaction.cpp:93-103); an envelope-level proposal that changes notes inside a locked section passes the commit (read from code, not tested). Lock statements hold at these checked grains only."
+  },
+  {
+   "id": "W6",
+   "path": "argument-nodes/C07.md Qualifiers, Final wording, Experiments",
+   "replace": "Qualifiers: 'Section locks check metadata at commit; MGL refuses their note edits.' / Final wording: '; this holds only at the checked granularity' / Experiments: 'state unchanged; stale cases are whole older scores, with no AI actor'",
+   "with": "Qualifiers: 'Section locks guard only section metadata at commit; envelope edits to their notes pass.' / Final wording: '; only at the checked granularity' / Experiments: 'state unchanged; stale cases are whole older scores; no AI actor' (net -1 word: 273)"
+  },
+  {
+   "id": "W7",
+   "path": "reasons[C07-R4].links[doi:10.48550/arxiv.2609.34994].entailment",
+   "replace": "and base-model preservation is not reported, so it is not used here.",
+   "with": "and base-model preservation is not reported separately (its conditional compliance, which mixes change and preservation, is .79 and .69 for the two inpainting states), so it is not used here."
+  },
+  {
+   "id": "W8",
+   "path": "reasons[C07-R4].links[SeraEdit].finding and reasons[C07-R4].argument_note",
+   "replace": "finding: 'The 0/73 is among produced scores: leaking patches were refused, so locality was enforced partly by refusing.' / argument_note: '(enforced partly by refusing leaking patches)'",
+   "with": "finding: 'The 0/73 is among produced scores: by design a protected-scope difference rolls back the whole patch, and Sera Full produced 32 fewer scores than full rewriting; refusals are not broken down by cause.' / argument_note: '(among produced scores; out-of-scope patches are rolled back by design)'"
+  },
+  {
+   "id": "W9",
+   "path": "reasons[C07-R1].redteam_response[0].action; reasons[C07-R2].redteam_response[0].action; 'change' fields with 'needs independent re-review' or 'needs lead re-review'",
+   "replace": "'(revision 3, awaiting re-review)' / 'needs independent re-review'",
+   "with": "'(revision 3; reviewed in review-round4-C07)' / append '; reviewed (review-round4-C07)' or '; reviewed (review-round5-C07)'"
+  },
+  {
+   "id": "W10",
+   "path": "revised_claim (closing sentence)",
+   "replace": "one model alias), and an LLM ABC-editing study (preservation measured offline); and, as context only,",
+   "with": "one model alias) and an LLM ABC-editing study (preservation measured offline), and, as context only,"
+  },
+  {
+   "id": "W11",
+   "path": "argument-nodes/C07.md Edges",
+   "replace": "shares sources with C09; R4 from C01; P4 with C08, C20.",
+   "with": "shares sources with C09; R4 from C01; P4 with C08, C09, C20."
+  }
+ ],
+ "closure": {
+  "verdict": "C07 can close after W1-W6 and W11 (W7-W10 are precision and housekeeping fixes; apply in the same commit). None changes a count: R1 4/1, R2 5/1, R3 3/0, R4 4/2; every reason has at least 2 counted links.",
+  "new_red_team_needed": "No. The only material rewording since RP-144 is the R3 section-grain narrowing from the code alignment, which narrows in the direction the red team asked (checked granularity) rather than replacing the reason. R4 was replaced without a C07-specific blind red team; round 4 accepted its C01 red team (RP-138) and its C07 caveat in the note, and nothing in R4 changed materially since.",
+  "remaining_weakness": "Direct music evidence for R1, R2 and half of R4 is one single-author development study (SeraEdit); R3 has no counted music link; the false-refusal rate of the shipped checks is unmeasured."
+ },
+ "missed_contrary": [],
+ "claims": [
+  {
+   "id": "C07",
+   "comment": "Round 5 (changes since review-round4-C07: commits cb69a200 and 1d809e76): all round-4 fixes applied and verified (identity via OpenAlex bearer/Crossref/DataCite, sha256 of six caches equal, changed locators re-read). Counts under integrate.py with this review included: R1 4/1, R2 5/1 (Kung-Robinson and Bernstein now count), R3 3/0, R4 4/2 (DeepBach now counts); matrix matches. Code-alignment facts verified at origin/main (section lock = Section record, state.cpp:363-368, score.h:67-76), but three texts (R3 revised_text, gaps, Governance Decay bearing; R3 argument_note) imply a locked section's notes are always protected, whereas envelope-level edits to them pass unless a region lock covers them. Small fixes: Ramos bearing typo, 2609.34994 'not reported separately', SeraEdit 'leaking patches were refused' is inferred, stale 'awaiting re-review' strings, claim grammar, node Qualifiers and P4 edge (add C09). Closable after these; no new red team needed."
+  }
+ ],
+ "totals": {
+  "links_reviewed": 7,
+  "supports": 5,
+  "partial": 2,
+  "contrary_entries_reviewed": 2,
+  "directness_changed": []
+ }
+}
