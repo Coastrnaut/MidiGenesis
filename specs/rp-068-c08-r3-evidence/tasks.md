@@ -61,3 +61,14 @@ MVP = US1 + US2 (verified contrary merge). US3 follows in the same pass over C08
 - [X] T015 Correct the Encoding Matters contrary entry in C08-R3: bearing names encoder and software (not exporter), locator "Sec. 3.2-3.3 (pp. 70-72), Figs. 3-8" per review contrary_reviews (partial)
 - [X] T016 Rewrite the C08-R3 argument_note: MusPy supports the playback clause qualitatively; Encoding Matters concession names encoder and software, unclosed tie as a parser difference; no "unreviewed" per FR-007, review R3 (contradicts)
 - [X] T017 Record the reversal of the earlier lead decision in `specs/rp-068-c08-r3-evidence/spec.md` Clarifications per lead message 2026-12-03 (missing)
+
+## Phase 9: Convergence
+
+- [X] T018 Verify (DataCite/OpenAlex identity, sha256 of docs/pdf copy, pp. 106-107 read) and merge Parada-Cabaleiro and Torrente 2020 into C08-R3 `contrary` (Segno, repeat brackets, tremolos lost from Finale MusicXML to MEI/**kern) with `merged_from: "redteam-RP-145"`, `revision: 3`, `review_status: "awaiting re-review"` per RP-145 redteam C08-R3 missed_contrary (missing)
+- [X] T019 Merge PDMX 2025 and MusPyExpress 2026 into C08-R3 `contrary` (MusPy, an R3 link, drops MusicXML notation and expression text) per RP-145 redteam C08-R3 missed_contrary (missing)
+- [X] T020 Verify SeraEdit (Gao 2026; author R1 manuscript sha256, Sec 3.2) myself and merge it into C08-R3 `contrary` (3/20 valid controls rejected: grace-note dynamics changed in MusicXML export/re-import) per RP-145 redteam C08-R3 missed_contrary (missing)
+- [X] T021 Add Beyer and Dai 2024 Table 5 (MusicXML encoding 0.00 error vs MIDI 13.63% durations, stems unrepresentable) as the measured support link for C08-R3 (direct, awaiting re-review) per RP-145 redteam C08-R3 directness_disputes and cherry_picking (missing)
+- [X] T022 Answer cherry-picking (all three supports are capability descriptions) and correct the overstated MusPy entailment ("directly states") per RP-145 redteam C08-R3 cherry_picking/overstated_links (contradicts)
+- [X] T023 Relabel MusPy and Partitura for C08-R3 as indirect (design statements) with a directness_note, recount per RP-145 redteam C08-R3 directness_disputes / FR-002 (contradicts)
+- [X] T024 Record the base-rate answer and apply verdict "narrow" in `revised_text` (format can encode structure; whether a file carries it and a reader keeps it depends on encoder and tool) with a `wording_log` entry per RP-145 redteam C08-R3 base_rate_comment/verdict (partial)
+- [X] T025 Answer must_answer: name the MusicXML reader question honestly (the paper has not shown any reader keeps its exported structure; no MusicXML re-import was run) in `redteam_response`; rewrite argument_note (4 sentences or fewer); log searches and screening rows; validate JSON per RP-145 must_answer / FR-007 / FR-008 (missing)

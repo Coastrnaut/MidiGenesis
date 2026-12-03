@@ -46,3 +46,9 @@ Single pass after the evidence features; MVP = US1 (six fields), US2 adds the ed
 ## Phase 7: Convergence
 
 - [X] T012 Rewrite `docs/lab/paper/argument-nodes/C08.md` per review node_review and lead message: reviewer's counterargument response (concession: losses on every tested path; X5 MGL-only; MIDI/MusicXML pair untested); qualifier with reviewed Napoles et al., "encoder and software", "none was found"; R4 warrant adds Encoding Matters; R3 warrant notes playback (MusPy, qualitative) if words allow; restated C05 omission; align Final wording with the new revised_claim; <= 275 words per FR-003/FR-004/FR-006 (contradicts)
+
+## Phase 8: Convergence
+
+- [X] T013 Apply the RP-145 claim_verdict in `docs/lab/paper/lit/C08.json`: concede in `revised_claim` that "deterministic roundtrip" (claim_text) is unsupported for MIDI and MusicXML, that the only roundtrip measured is MGL-only X5 (21/44 identical) and that no MIDI or MusicXML re-import was run; name reader/converter and diff-tool/metric dependence; add a `wording_log` entry and a claim-level `redteam_response` per RP-145 claim_verdict / proposed_claim_wording (contradicts)
+- [X] T014 Answer the RP-145 `strongest_counterargument` in the claim-level `redteam_response` (concede: tools, not formats, decide what is read; counts vary with tool and metric; no own MIDI/MusicXML roundtrip) and keep `counterargument` consistent per RP-145 strongest_counterargument (missing)
+- [X] T015 Rewrite `docs/lab/paper/argument-nodes/C08.md` (six fields, <=275 words, target 250) to follow only from counted links after the reconcile: warrant with relabelled directness, qualifiers with the new contrary evidence, counterargument field stating RP-145's strongest counterargument and the honest answer, experiments X5/X1 with "MIDI re-import not run", new merges marked "(pending re-review)" per FR-003/FR-004/FR-006 and RP-125 acceptance (contradicts)
