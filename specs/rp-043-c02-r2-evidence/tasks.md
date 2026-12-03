@@ -76,3 +76,10 @@ MVP is US1. End state: "implemented, awaiting re-review".
 - Collins et al. (AIEDAM 30(1), 2016 issue, online 2015) to contrary with a narrow bearing (rated stylistic success). The publisher copy is free to read (bronze), not openly licensed.
 - Theme Transformer directness mismatch (file "direct", matrix "indirect") noted in screening for the lead, not changed.
 - Reviewer checklist checklists/evidence.md left open (lead decision).
+
+## Phase 7: Convergence
+
+- [X] T016 Relabel Theme Transformer "directness": "direct" with "lead_fix": "directness per music-claim rule (lead, round 3)" in lit/C02.json per review-round3-C02 reasons[C02-R2] and the lead's music-claim rule (contradicts)
+- [X] T017 Mark the similarity-label preprint (arXiv 2611.01047) as context only, not support (prompt continuation plus a label, no named operations; its listening test missed the effect; best-of-12 selection matched), with a lead_fix, and use the reviewer's suggested wording in the note, in lit/C02.json per review-round3-C02 links[2611.01047] and argument_notes[C02-R2] (contradicts)
+- [X] T018 Extend the Collins bearing: tangential to R2 (which claims controllability and measurability, not quality); belongs equally to the claim-level counterargument, in lit/C02.json per review-round3-C02 contrary_reviews (partial)
+- [X] T019 Log the round-3 fixes (notes "RP-043 round-3 fix") in lit/search-log-C02.jsonl and update quickstart Results per FR on logging (missing)

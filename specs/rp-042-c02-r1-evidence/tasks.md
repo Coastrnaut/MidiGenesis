@@ -92,6 +92,14 @@ re-reviews, counts and runs tools/integrate.py.
 ## Phase 7: Convergence
 
 - [X] T018 Read the full text of the deferred lead CAST (Sci Rep 2026, doi:10.1038/s41598-026-46750-0, gold OA): verify identity, cache the PDF in docs/pdf with its sha256, read the skeleton-vs-MuseFormer comparison, and merge it into C02-R1 (with "music_domain": true) only if it compares whole-piece structure with a flat baseline, in lit/C02.json per SC-001 (partial)
-- [ ] T019 Lead: independently re-review Compose & Embellish against the reworded C02-R1 (whole-song upper layer, form plan or lead sheet); if it counts, R1 reaches 3 links with 1 direct and the no_direct_search line can be retired, in lit/C02.json and claim-evidence-matrix.csv per SC-001 and SC-002 (partial)
+- [X] T019 Lead: independently re-review Compose & Embellish against the reworded C02-R1 (whole-song upper layer, form plan or lead sheet); if it counts, R1 reaches 3 links with 1 direct and the no_direct_search line can be retired, in lit/C02.json and claim-evidence-matrix.csv per SC-001 and SC-002 (partial)
 
 Status: implemented, awaiting re-review.
+
+## Phase 8: Convergence
+
+- [X] T020 Relabel Wang 2024 and MELONS "directness": "direct" with "lead_fix": "directness per music-claim rule (lead, round 3)" in lit/C02.json per review-round3-C02 reasons[C02-R1] and the lead's music-claim rule (contradicts)
+- [X] T021 Mark Compose & Embellish as counted direct support (review round 3: supports); keep its caveats in limitations: one flat baseline, shared 8-bar real prompt, naive repetition scores far higher on SI so the listener ratings (15 subjects, full songs, p<.01) carry the result, in lit/C02.json per review-round3-C02 links[C&E] (partial)
+- [X] T022 Downgrade CAST: "directness": "direct" (domain) but not support; add the reviewer's protocol problems to limitations (reference-SSM metric, unspecified skeleton source, Table 7 near-identity to extracted skeleton, <=1000 tokens, no listening test, unmatched capacity, table inconsistencies) and a lead_fix, in lit/C02.json per review-round3-C02 links[CAST] (contradicts)
+- [X] T023 Rewrite reasons[C02-R1].argument_note (CAST as concession only; C&E as the one direct whole-song comparison; SI rewards naive repetition) and replace the stale no_direct_search line with the reviewer's text, in lit/C02.json per review-round3-C02 argument_notes and no_direct_search_review (contradicts)
+- [X] T024 Log the round-3 fixes (notes "RP-042 round-3 fix") in lit/search-log-C02.jsonl and update quickstart Results per FR-009 (missing)

@@ -13,3 +13,14 @@ From `C:/GIT/MidiGenesis/docs/lab/paper`:
 - C02-R3: counted 3 (Dai 2020 direct, Naruse 2022, Dai 2022), merged 3 (van Kranenburg 2020 direct-a, Sears 2017 direct-a, Sears 2014 indirect), dropped 0.
 - Clauses (b) and (c) gain nothing new; (c) still rests on Naruse et al. alone.
 - Status: implemented, awaiting re-review.
+
+## Results (round-3 fixes, 2026-12-03)
+
+Applied review-round3-C02 to C02-R3 in lit/C02.json (T018-T023):
+- Naruse 2022 and Dai, Yu and Dannenberg 2022: directness direct (music-claim rule, lead, round 3).
+- Sears et al. 2017: partial, context only, not counted; counterevidence now records the cello reversal and that half cadences were no more predictable than any root-position dominant.
+- van Kranenburg 2020: quoted rules are the MTC (Dutch folk) set; long notes only; rests explain about 30% of boundaries in MTC and ESSEN.
+- Sears 2014: musicians and nonmusicians differed for half and evaded cadences (40 listeners, 50 Mozart excerpts).
+- argument_note: reviewer wording replaces "three merged studies ... beyond pop"; clause (b) rests on Dai 2022 alone, clause (c) on Naruse alone.
+- Counts after round 3: 5 counted (Dai 2020, Naruse 2022, Dai 2022, van Kranenburg 2020 direct; Sears 2014 indirect); Sears 2017 partial.
+- Search-log entry "RP-044 round-3 fix". The reviewer checklist (checklists/evidence.md) stays open for the independent reviewer.

@@ -13,3 +13,14 @@ From `C:/GIT/MidiGenesis/docs/lab/paper`:
 
 - C02-R4: counted 3 (all indirect), merged links 4 (3 scout-llm indirect; StruSpec direct, music), merged contrary 1 (DJustify), partial 1 (Dai 2026), dropped 0; 2 search hits excluded.
 - no_direct_search present (one line). Status: implemented, awaiting re-review.
+
+## Results (round-3 fixes, 2026-12-03)
+
+Applied review-round3-C02 to C02-R4 in lit/C02.json (T021-T025):
+- argument_note: four of the six non-music links come from one group (Kambhampati, ASU), and Kamoi partly restates Huang; the travel contrast is GPT-4-Turbo with critics against GPT-3.5-Turbo self-reflection, with the benchmark's own checks as critics; StruSpec is counted and direct ("provisional" dropped) but compares localized with generic verifier feedback and has no self-check arm; DJustify is a ceiling case (98% already renderable).
+- Limitations added: Gundawar (mismatched models, benchmark-evaluator critics), Guan (no self-critique arm; VAL against an expert-corrected model), Valmeekam-Marquez (not independent; one-group count).
+- DJustify contrary bearing: ceiling point added.
+- no_direct_search: reviewer text (no music study compares an external validator with self-critique).
+- Counts after round 3: 7 counted (StruSpec direct; six non-music indirect); Dai 2026 partial; contrary Self-Refine, Dai 2026 App. G, DJustify.
+- Search-log entry "RP-045 round-3 fix". The reviewer checklist stays open.
+- T019/T020 (lead decisions) resolved by review-round3-C02 and the lead's round-3 message: StruSpec confirmed as a counted direct link (feedback half only, no self-critique arm), DJustify accepted as contrary; no_direct_search kept (rewritten), not retired, because the self-critique half still has no music evidence.

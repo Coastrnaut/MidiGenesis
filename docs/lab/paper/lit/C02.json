@@ -1,7 +1,7 @@
 {
  "claim": "C02",
  "claim_text": "Hierarchical musical plans can improve explicit long-form structural control.",
- "revised_claim": "Explicit hierarchical structure (a whole-song upper layer such as a form plan or lead sheet, named themes or motifs, boundary-position timelines) is associated in symbolic-generation studies with better measured or rated structural consistency and controllability than flat or prompt-only generation; gains are not universal (structure tokens did not raise long-term structureness in the Jazz Transformer, and hierarchy tokens did not help a Museformer-style baseline), most music evidence uses hierarchies taken from real songs (one cascade, Compose & Embellish, generates its own whole-song lead sheet), all of it executed by trained models, the upper layer in the strongest cascade study is a lead sheet rather than a form plan, and evidence for automatic plan checking comes from non-music planning. Explicit labels alone, without a hierarchical generator, did not yield structure in the studies found.",
+ "revised_claim": "Explicit hierarchical structure (a whole-song upper layer such as a form plan or lead sheet, named themes or motifs, boundary-position timelines) is associated in symbolic-generation studies with better measured or rated structural consistency and controllability than flat or prompt-only generation; gains are not universal (structure tokens did not raise long-term structureness in the Jazz Transformer, and hierarchy tokens did not help a Museformer-style baseline), most music evidence uses hierarchies taken from real songs (one cascade, Compose & Embellish, generates its own whole-song lead sheet), all of it executed by trained models, the upper layer in the strongest cascade study is a lead sheet rather than a form plan, and evidence for automatic checking comes mostly from non-music planning; one music preprint (StruSpec) shows verifier feedback improves repair of LLM-written music programs, without a self-critique comparison. Explicit labels alone, without a hierarchical generator, did not yield structure in the studies found.",
  "reasons": [
   {
    "id": "C02-R1",
@@ -26,11 +26,12 @@
      "entailment": "Making form an explicit top layer let the generator realize section-level repetition and contrast measurably better.",
      "context": "Pop lead sheet + accompaniment generation (POP909), 128 generated songs.",
      "limitations": "Diffusion models trained on POP909; ILS is the authors' own metric; melody-level ILS advantage not claimed in the same sentence. Both phrase-level baselines are also given phrase labels ('+ ph.l.'), so the comparison isolates the cascaded multi-level hierarchy rather than the presence of explicit form labels.",
-     "directness": "indirect",
+     "directness": "direct",
      "counterevidence": "Baselines also receive phrase labels; the advantage is for the cascaded hierarchy, not for labels as such.",
      "cache_sha256": "1979340e00546c6208f6f17e69f0b434bde6cdbe3f7118af301bbf0165634823",
      "revision": 2,
-     "change": "caveat added (baselines also get phrase labels); relabelled indirect per review"
+     "change": "caveat added (baselines also get phrase labels); relabelled indirect per review",
+     "lead_fix": "directness per music-claim rule (lead, round 3)"
     },
     {
      "work_key": "doi:10.1109/icassp43922.2022.9747802",
@@ -49,11 +50,12 @@
      "entailment": "Giving a generator an explicit whole-song structure layer is associated with better rated global structure, and a richer explicit layer helps more.",
      "context": "Pop melody generation; transformer structure and melody networks; 10 motifs, 80 samples rated.",
      "limitations": "Arxiv copy read (ICASSP version identity via Crossref); structure is a bar-relation graph, not section labels; trained models; small listening test; the comparison with CP-Transformer also changes the architecture; table cells were read from a two-column text extraction.",
-     "directness": "indirect",
+     "directness": "direct",
      "counterevidence": "Large remaining gap to human melodies (about 4.5 for structure).",
      "cache_sha256": "c68d7896cd000aeb436263714d961e8f274586705c86c562bbd9f7ca0bdce5d0",
      "revision": 2,
-     "change": "new supporting link for narrowed C02-R1"
+     "change": "new supporting link for narrowed C02-R1",
+     "lead_fix": "directness per music-claim rule (lead, round 3)"
     },
     {
      "work_key": "doi:10.1109/icassp49357.2023.10095098",
@@ -71,13 +73,14 @@
      "finding": "A cascade that first generates a whole-song lead sheet and then a piano performance conditioned on it scored higher than an end-to-end CP Transformer on audio structureness indicators (SI_mid 35.1 vs 29.9, SI_long 25.8 vs 17.9; real 43.1 and 34.8), and 15 listeners rated its structureness 3.36 vs 2.33 (real 4.44, p<.01).",
      "entailment": "Direct music comparison of cascaded versus flat generation of whole songs: conditioning on a whole-song upper layer is associated with better measured and rated long-range structure.",
      "context": "Pop piano performances with lead sheets extracted from them, lead-sheet model pretrained on Lakh MIDI; 100 generated songs per model; 15-subject listening test.",
-     "limitations": "The upper layer is a lead sheet (melody and chords, optionally with phrase tokens), not a pure form layer; removing phrase tokens changed SI only slightly (SI_long 23.8 vs 25.8), so the gain comes from the cascade more than from form labels. Same lab as the Jazz Transformer (contrary entry for this reason). Trained models; one end-to-end baseline.",
+     "limitations": "The upper layer is a generated lead sheet (melody and chords, optionally with phrase tokens), not a pure form layer; removing phrase tokens changed SI only slightly (SI_long 23.8 vs 25.8), so it credits the melody-and-harmony layer, not form labels. One end-to-end baseline (CP Transformer); both systems share an 8-bar real prompt; naive repetition scores far higher on SI than any model, so SI alone rewards looping and the listener ratings (15 subjects, full songs, p<.01) carry the structure result. Same lab as the Jazz Transformer (contrary entry for this reason).",
      "directness": "direct",
      "counterevidence": "Same work (Table 3): the performance stage loses structure relative to its own lead sheet, and all systems stay well below real music on SI and listener ratings.",
      "cache_sha256": "310f56e437d250b0ec5f873377fc9e91d2773f8241de592112a252697131a051",
      "source_url": "https://arxiv.org/pdf/2209.08212",
      "revision": 3,
-     "change": "2026-12-03 evidence round 2 (worker ev2-a): new link, needs independent re-review"
+     "change": "2026-12-03 evidence round 2 (worker ev2-a): new link, needs independent re-review",
+     "lead_fix": "verdict supports, direct, under the reworded reason (review-round3-C02); caveats per review"
     },
     {
      "work_key": "doi:10.1038/s41598-026-46750-0",
@@ -95,8 +98,8 @@
      "finding": "A two-stage cascade that first samples a harmonic skeleton for the whole sequence and then fills in piano texture conditioned on it cut a self-similarity structural error against the reference from 0.58 (flat MuseFormer) to 0.22, with chord accuracy 0.64 to 0.96 (5 runs, 723 held-out pieces, paired t-tests p<.01).",
      "entailment": "Symbolic-music comparison of a cascaded generator with an explicit upper (harmonic skeleton) layer against a flat sparse-attention generator: the upper layer is associated with better measured long-range repetition structure.",
      "context": "GiantMIDI-Piano solo piano performances; MusicBERT-based skeleton generator plus MuseFormer texture generator with cross-attention; sequences up to 1000 tokens.",
-     "limitations": "Objective metrics only (no listening test); sequences of up to 1000 tokens rather than whole pieces; the upper layer is a harmonic skeleton, not a form plan; the cascade adds a 142M-parameter skeleton model, so capacity is not matched; single-author paper.",
-     "directness": "indirect",
+     "limitations": "Partial, not counted (review-round3-C02). Structural Error (Eq. 26) is the distance to one ground-truth test piece's chroma self-similarity matrix, so it measures fidelity to a reference, not structural quality; chord accuracy is scored against the guiding skeleton, which the baseline never sees; how each generation is tied to a test piece (prompt, infilling or skeleton source) is not stated, and in Table 7 a Gibbs-sampled skeleton (0.22, 0.96) comes within 0.03 of the test piece's own extracted skeleton (0.19, 0.97), so the hierarchy is likely copied from the evaluated piece. Sequences of up to 1000 tokens of classical piano, not whole songs; no listening test; capacity not matched (284M vs 142M); internal inconsistencies (Table 4 PPL column offset from the text; 0.38 vs 0.36 for the cross-attention ablation in Tables 4 and 8); a fully random skeleton still beats the baseline (0.52 vs 0.58); single-author paper.",
+     "directness": "direct",
      "counterevidence": "Same work: the variant without cross-attention already cut structural error to 0.38, and how the error to the ground-truth self-similarity is computed for a sampled skeleton is not fully specified.",
      "cache_sha256": "62e47f3b3540176cca53270a04b770f8392f22cddd3e2882afb24eb300909580",
      "cache_file": "yang2026-scirep-cast.pdf",
@@ -104,7 +107,8 @@
      "music_domain": true,
      "revision": 3,
      "merged_from": "search-RP-042",
-     "change": "2026-12-03 RP-042: found by the no-direct trail (Crossref), identity (Crossref, OpenAlex), CC BY-NC-ND PDF sha256 and locators verified by the worker; indirect under FR-012 (not whole pieces); needs independent re-review"
+     "change": "2026-12-03 RP-042: found by the no-direct trail (Crossref), identity (Crossref, OpenAlex), CC BY-NC-ND PDF sha256 and locators verified by the worker; indirect under FR-012 (not whole pieces); needs independent re-review",
+     "lead_fix": "directness per music-claim rule (lead, round 3); verdict partial per review-round3-C02 (reference-matching protocol), not support"
     }
    ],
    "contrary": [
@@ -166,8 +170,8 @@
      "revision": 2
     }
    ],
-   "argument_note": "Wang et al. (form and reduced lead-sheet layers above the realisation) measure better whole-song structure for cascaded than flat generation, MELONS pairs a bar-level structure graph over the song with a hierarchical melody generator and is rated above a flat baseline, and CAST (merged, provisional) cuts a self-similarity structural error against flat MuseFormer with a sampled harmonic skeleton, so these studies associate an explicit upper layer with better long-range structure; Compose & Embellish (a generated whole-song lead sheet, then the performance) gives the same contrast for whole songs but stays partial until the reworded reason is re-reviewed. Partly answered: labels or graphs given to a flat generator did not help (Jazz Transformer, PopMNet, Museformer extensions), and Compose & Embellish's own ablation kept most of its gain without phrase tokens, so the evidence credits the hierarchy, often melody and harmony, not form labels. Conceded: the support is an association across separately trained models with no counted direct whole-song comparison, CAST uses objective metrics on excerpts and an unmatched model size, and two further hierarchical systems (MusicFrameworks, a bar-level hierarchical RNN) were excluded because their listening tests rated short excerpts rather than whole-song structure.",
-   "no_direct_search": "RP-042 (2026-12-03): no counted direct link; 4 earlier targeted OpenAlex queries plus 6 new (4 OpenAlex, 2 Crossref) found only Compose & Embellish (direct, partial pending re-review) and CAST (merged as indirect: excerpts, objective metrics only); trail in search-log-C02.jsonl tagged RP-042."
+   "argument_note": "Wang et al. (form and reduced lead-sheet layers above the realisation) measure better whole-song structure for cascaded than flat generation, MELONS pairs a bar-level structure graph over the song with a hierarchical melody generator and is rated above a flat baseline, and Compose & Embellish (a generated whole-song lead sheet, then the performance) is rated above a flat end-to-end model by listeners on full songs, so three studies associate a whole-song upper layer with better structure. Partly answered: labels or graphs given to a flat generator did not help (Jazz Transformer, PopMNet, Museformer extensions), and Compose & Embellish's own ablation kept most of its gain without phrase tokens, so the evidence credits the hierarchy, often melody and harmony, not form labels. Conceded: there is one direct whole-song comparison (Compose & Embellish: one flat baseline; its upper layer is a lead sheet), its structureness indicator rewards naive repetition so the listener ratings carry its result, an objective-only skeleton cascade (CAST) reports lower reference-SSM error with its evaluation protocol underspecified, and MusicFrameworks and a bar-level hierarchical RNN were excluded because their listening tests rated short excerpts rather than whole-song structure.",
+   "no_direct_search": "RP-042 (2026-12-03): one counted direct link (Compose & Embellish, lead-sheet layer, one flat baseline); no direct study found with a form-plan-only upper layer or more than one flat baseline after 4 earlier plus 6 new queries; CAST partial (objective reference-matching only); trail tagged RP-042."
   },
   {
    "id": "C02-R2",
@@ -194,7 +198,8 @@
      "limitations": "Trained model; themes are retrieved from the original pieces.",
      "directness": "direct",
      "counterevidence": "Theme gap (timing of theme reuse) remained far from the original pieces; the model could not learn when to reuse themes across sections (Sec VII-B, PDF p.8).",
-     "cache_sha256": "4862b01ca8826cf418e9b1e1d7a14c77f88f60374f63f22561e27430f0d92c2a"
+     "cache_sha256": "4862b01ca8826cf418e9b1e1d7a14c77f88f60374f63f22561e27430f0d92c2a",
+     "lead_fix": "directness per music-claim rule (lead, round 3)"
     },
     {
      "work_key": "arxiv:2208.14345",
@@ -278,9 +283,9 @@
      "access": "full_text",
      "locator": "Measures and Table 1 (PDF pp.11-12); Results, Table 2 and Fig. 2 (PDF p.13); Label Against No Label, Table 3 (PDF pp.15-16)",
      "finding": "Conditioning a generator on an explicitly given theme plus a similarity label moved outputs in the requested direction on all main melodic similarity measures (Holm-corrected), with the high-similarity label beating no label in 66% of contexts; but the gap produced between labels was only 3-21% of the real gap, and the low label did not move outputs.",
-     "entailment": "When a theme is supplied explicitly, its recurrence/similarity in new sections becomes measurable (with a measure validated against annotations and listeners) and steerable in direction, which is the reason; it also bounds how strong learned control is.",
+     "entailment": "Context, not support for R2 as worded: the system is prompt continuation plus a three-level similarity label, with no named development operations. It shows that a given theme's recurrence is measurable with validated measures and steerable only in direction, by the high label only (3-21% of the real gap), which bounds how much control learned conditioning gives.",
      "context": "Game-music sections generated against an explicit theme; transposition-invariant melodic similarity measures.",
-     "limitations": "Preprint; learned conditioning sets direction, not degree; listening analysis exploratory.",
+     "limitations": "Preprint; learned conditioning sets direction, not degree; listening analysis exploratory. Review round 3: partial (no named operations); the authors' own listening test did not detect the label effect, and best-of-12 no-label selection matched one high-label output on Melody.",
      "directness": "direct",
      "counterevidence": "Labels covered a small fraction of the real similarity difference; low/mid labels had no measurable effect (Tables 2-3). Same work (PDF p.15): keeping the closest of twelve no-label outputs could not be told apart from one high-label output on Melody.",
      "cache_sha256": "cf77aef4854cfc887616633ab14a76061599f49540cc88c490e7bdea2ca9af26",
@@ -291,7 +296,8 @@
      "scout": "music",
      "music_domain": true,
      "merged_from": "scout-music",
-     "change": "2026-12-03 RP-043: identity (OpenAlex W7225194237, green OA arXiv), sha256 and locators verified by the worker; supports only the 'controllable and measurable' half, not the named-operations contrast; needs independent re-review"
+     "change": "2026-12-03 RP-043: identity (OpenAlex W7225194237, green OA arXiv), sha256 and locators verified by the worker; supports only the 'controllable and measurable' half, not the named-operations contrast; needs independent re-review",
+     "lead_fix": "verdict partial per review-round3-C02: context only, not counted"
     }
    ],
    "contrary": [
@@ -339,14 +345,15 @@
      "verdict_proposed": "contrary",
      "revision": 3,
      "scout": "music",
-     "bearing": "Imposing a source piece's discovered repetition pattern makes recurrence controllable by construction, but the pattern-inheriting system (B*) was not rated significantly more stylistically successful than the plain constrained Markov system (A) by 16 concertgoers or 16 experts; so explicit recurrence alone does not guarantee rated quality. Bearing limited to rated stylistic success in one style (Chopin mazurkas); it does not test measurability.",
+     "bearing": "Imposing a source piece's discovered repetition pattern makes recurrence controllable by construction, but the pattern-inheriting system (B*) was not rated significantly more stylistically successful than the plain constrained Markov system (A) by 16 concertgoers or 16 experts; so explicit recurrence alone does not guarantee rated quality. Bearing limited to rated stylistic success in one style (Chopin mazurkas); it does not test measurability. Review round 3: tangential to R2, which claims controllability and measurability rather than quality; it belongs equally to the claim-level counterargument that explicit recurrence does not guarantee rated quality.",
      "music_domain": true,
      "merged_from": "scout-music",
-     "change": "2026-12-03 RP-043: merged as contrary (narrow bearing, lead decision); identity (Crossref, OpenAlex W1968754505), sha256 and Sec 4.3.2 verified by the worker; needs independent re-review"
+     "change": "2026-12-03 RP-043: merged as contrary (narrow bearing, lead decision); identity (Crossref, OpenAlex W1968754505), sha256 and Sec 4.3.2 verified by the worker; needs independent re-review",
+     "lead_fix": "bearing per review-round3-C02"
     }
    ],
    "note": "'Named' motifs as such are not studied; narrowed to explicitly specified themes/motifs.",
-   "argument_note": "Theme Transformer, MorpheuS and Yin-Yang each give the generator an explicit theme, pattern or motif and measure its recurrence or development (theme-conditioned recurrence, imposed repeated patterns, motif-derivation scores and listener similarity), and a 2026 similarity-label preprint (merged, provisional) shows that the recurrence of a given theme can be steered in direction and measured with validated similarity measures. Yin-Yang adds the explicit contrast with prompt continuation: named development operations gave higher rated structure than motif-prompted transformers. Strongest counterevidence, conceded: recurrence metrics are inflated by looping (Music Transformer scored higher motif derivation; POP909_lm reached 100% label repetition in MeloForm), so measurability needs a diversity guard; learned control is weak in degree (labels moved similarity by 3-21% of the real gap); and inheriting a source's repetition form did not by itself raise rated stylistic success (Collins et al.)."
+   "argument_note": "Theme Transformer, MorpheuS and Yin-Yang each give the generator an explicit theme, pattern or motif and measure its recurrence or development (theme-conditioned recurrence, imposed repeated patterns, motif-derivation scores and listener similarity), and a 2026 similarity-label preprint (context, not counted) shows a given theme's recurrence is measurable with validated measures but steerable only in direction, by the high label only (3-21% of the real gap). Yin-Yang adds the explicit contrast with prompt continuation: named development operations gave higher rated structure than motif-prompted transformers. Strongest counterevidence, conceded: recurrence metrics are inflated by looping (Music Transformer scored higher motif derivation; POP909_lm reached 100% label repetition in MeloForm), so measurability needs a diversity guard, and inheriting a source's repetition form did not by itself raise rated stylistic success (Collins et al.), a limit on quality rather than on control."
   },
   {
    "id": "C02-R3",
@@ -394,9 +401,11 @@
      "entailment": "An explicit metrical timeline relative to designated boundaries lets a generator mark boundaries and closure where the form needs them.",
      "context": "Pop piano (POP909) with REMI and CP representations; Mechanical Turk listeners screened by qualification tests.",
      "limitations": "Trained generator; boundary placement judged by listeners (no objective metric available, as the authors note); meter/position only, no harmony frame; table values read from a two-column text extraction.",
-     "directness": "indirect",
+     "directness": "direct",
      "counterevidence": "Boundary detection stayed significantly below the real POP909 pieces; repeated labels did not yield repeated phrases (Sec 4.6).",
-     "change": "new generation-side counterfactual evidence (ablation of explicit position events)"
+     "change": "new generation-side counterfactual evidence (ablation of explicit position events)",
+     "lead_fix": "directness per music-claim rule (lead, round 3)",
+     "music_domain": true
     },
     {
      "work_key": "arxiv:2209.00182",
@@ -411,7 +420,7 @@
      "version": "published",
      "access": "full_text",
      "cache_sha256": "1730781570fd0111fa906bf3fbadf38c5e93ff7d5d646344577aa386612368f6",
-     "directness": "indirect",
+     "directness": "direct",
      "revision": 2,
      "locator": "Sec 3.2 (PDF pp.4-5); Sec 4.1.1 and Fig. 8 (PDF p.5)",
      "finding": "In POP909 the tonic appears at phrase ends about 35% of the time versus about 20% elsewhere, but in 4- and 8-bar phrases from a VAE generator the tonic rate was 20-21% at every position, and pitch-distribution entropy did not differ between phrase start, middle and end, unlike real phrases.",
@@ -419,7 +428,9 @@
      "context": "Corpus analysis (POP909, American pop) and analysis of VAE and Music Transformer outputs.",
      "limitations": "One VAE model analysed for this point; phrase-level only; generators trained by the authors.",
      "counterevidence": "Sec 3.2 also argues that structure interacts with melody, rhythm and harmony, so simply pasting phrases into a template cannot reproduce real songs.",
-     "change": "new link: learned generator without boundary information fails to mark phrase ends"
+     "change": "new link: learned generator without boundary information fails to mark phrase ends",
+     "lead_fix": "directness per music-claim rule (lead, round 3)",
+     "music_domain": true
     },
     {
      "work_key": "doi:10.5281/zenodo.4245421",
@@ -434,12 +445,12 @@
      "version": "published",
      "access": "full_text",
      "locator": "Sec 3 and Table 1 (PDF p.2); Sec 5, Table 2 and the MTC rules (PDF pp.4-5); Sec 5 rule comparison across data sets (PDF p.6)",
-     "finding": "RIPPER rules and a random forest trained on thousands of annotated phrase endings in Dutch and German folk songs and Bach chorale melodies show that rhythm features outperform pitch features; the top rules mark a phrase end when the note is long (at least 1.25 beats) and followed by a shorter note at a measure-completing position.",
-     "entailment": "Clause (a) only: in real (folk and chorale) melodies phrase boundaries are marked by long notes followed by shorter ones at measure-completing positions, a measurable surface property that an explicit boundary timeline can target.",
+     "finding": "RIPPER rules and a random forest trained on annotated phrase endings in Dutch folk songs (MTC), German folk songs (ESSEN) and Bach chorale melodies show that rhythm features outperform pitch features in all three corpora; the rules shown, for MTC only, mark a phrase end when the note is long (at least 1.25 beats) and followed by a shorter note at a measure-completing position; a rest explains about 30% of boundaries in MTC and ESSEN.",
+     "entailment": "Long-note part of clause (a) only: in real folk melodies phrase boundaries are marked by long notes followed by shorter ones at measure-completing positions; it does not support the cadential-harmony part.",
      "context": "Symbolic folk-song and chorale melodies with expert phrase annotations.",
-     "limitations": "Folk/chorale melodies rather than popular songs; pitch (e.g. tonic) features were weaker, so the cadential-pitch part of the reason gets less support here.",
+     "limitations": "Folk and chorale melodies rather than popular songs; the quoted rules are the MTC (Dutch folk) set, with only classifier scores for ESSEN and the chorales; pitch features were weak and the only harmony feature appears in one minor rule, so cadential harmony gets no support here; rests, a boundary cue the reason omits, explain about 30% of boundaries in MTC and ESSEN.",
      "directness": "direct",
-     "counterevidence": "Pitch features alone performed poorly relative to rhythm features.",
+     "counterevidence": "Pitch features alone performed poorly relative to rhythm features; rests rather than long notes mark about 30% of boundaries in MTC and ESSEN.",
      "cache_sha256": "3dfd0edddb3ee4f07b87609866c4d5f0d6d65f080585ca060535c097b59addfc",
      "cache_file": "vankranenburg2020-ismir-boundary.pdf",
      "source_url": "https://zenodo.org/api/records/4245422/files/226.pdf/content",
@@ -449,7 +460,8 @@
      "identity_note": "DataCite (Zenodo 4245421, version of 4245422, ISMIR community) and OpenAlex W3184135543; open PDF from Zenodo",
      "music_domain": true,
      "merged_from": "scout-theory",
-     "change": "2026-12-03 RP-044: identity, sha256 and locators verified by the worker; direct for clause (a) only; needs independent re-review"
+     "change": "2026-12-03 RP-044: identity, sha256 and locators verified by the worker; direct for clause (a) only; needs independent re-review",
+     "lead_fix": "precision fixes per review-round3-C02 (MTC rules, long notes only, rests about 30%)"
     },
     {
      "work_key": "doi:10.1080/09298215.2017.1367010",
@@ -464,12 +476,12 @@
      "version": "accepted_manuscript",
      "access": "full_text",
      "locator": "Abstract; Sec 5 Methods (corpus of 50 Haydn string-quartet expositions, 245 cadences; AM pp. 18-24); Sec 6-7 results and conclusions (AM pp. 24-40)",
-     "finding": "IDyOM n-gram models trained on Haydn quartet expositions found terminal melodic and harmonic events of 245 annotated cadences more predictable than non-cadential events, predictability ordered by cadence strength, and a drop in predictability after the cadential arrival.",
-     "entailment": "Clause (a) only: phrase and section endings in real tonal music carry a statistically distinctive, learnable melodic and harmonic signature (cadences), and predictability drops after the cadential arrival, supporting that boundaries are marked by cadential harmony.",
+     "finding": "IDyOM n-gram models trained on 50 Haydn quartet expositions (245 annotated cadences) found terminal events of cadences more predictable than non-cadential events for the first violin, chord and composite viewpoints, with predictability dropping after the cadential arrival; the advantage did not hold for every voice or category.",
+     "entailment": "Context, not support: cadential endings carry a learnable melodic and harmonic signature for some voices and categories only; cadences were annotated a priori at phrase endings, so the study does not show how often real boundaries carry cadential harmony.",
      "context": "Symbolic classical corpus with expert cadence annotations; computational simulation of listener expectation.",
-     "limitations": "Accepted manuscript read (McGill repository, green OA); classical string quartets, not popular songs; cadences are annotated a priori at phrase endings, so the study shows that cadential endings are distinctive rather than measuring how often boundaries carry cadences; model simulation rather than listener data.",
+     "limitations": "Accepted manuscript read (McGill repository, green OA); classical string quartets, not popular songs; cadences are annotated a priori at phrase endings, so the study shows that cadential endings are distinctive rather than measuring how often boundaries carry cadences; model simulation rather than listener data. Not counted (review-round3-C02: partial; because-test weak for clause (a)).",
      "directness": "direct",
-     "counterevidence": "none found",
+     "counterevidence": "Cello terminal events in cadential contexts were less predictable than non-cadential ones, and half-cadence terminal events were no more predictable than any root-position dominant (Experiment 1).",
      "cache_sha256": "f73512844d969dc8998660b8bfaa730fbd703b22a6f6d986081486765ae0f622",
      "cache_file": "sears2017-jnmr-cadence-am.pdf",
      "source_url": "https://mcgill.scholaris.ca/bitstreams/ccf0f5f0-a91f-4071-b880-9ac03720e1d4/download",
@@ -479,7 +491,8 @@
      "identity_note": "Crossref (JNMR 47(1):29-52, online 2017-09-08) and OpenAlex W2751829044",
      "music_domain": true,
      "merged_from": "scout-theory",
-     "change": "2026-12-03 RP-044: identity, sha256 and locators verified by the worker; direct for clause (a) only; needs independent re-review"
+     "change": "2026-12-03 RP-044: identity, sha256 and locators verified by the worker; direct for clause (a) only; needs independent re-review",
+     "lead_fix": "verdict partial per review-round3-C02: context only, not counted; counterevidence rewritten"
     },
     {
      "work_key": "doi:10.1525/mp.2014.31.5.397",
@@ -497,9 +510,9 @@
      "finding": "Listeners' completion ratings differed strongly by cadence category, descending from perfect authentic to evaded cadences (large main effect of category), and in 85% of trials musicians strongly agreed that perfect authentic cadence excerpts could end a phrase.",
      "entailment": "Indirect support for clause (a): listeners hear phrase closure through cadence category (truncated Mozart excerpts), which is why cadential marking of boundaries matters perceptually.",
      "context": "40 listeners (20 musicians, 20 nonmusicians) rated completion of 50 Mozart keyboard-sonata excerpts ending in five cadence categories (PAC, IAC, HC, DC, EV); mixed ANOVA. McGill repository copy (journal-paginated pp. 397-).",
-     "limitations": "Mozart keyboard sonatas, not popular songs; says nothing about generators or long notes.",
+     "limitations": "Mozart keyboard sonatas, not popular songs; says nothing about generators or long notes. Musicians and nonmusicians differed for half and evaded cadences, so listener responses were not uniform.",
      "directness": "indirect",
-     "counterevidence": "none found",
+     "counterevidence": "Musicians and nonmusicians differed for half and evaded cadences (40 listeners, 50 Mozart excerpts).",
      "cache_sha256": "47e3c6b1574287fb06278ada31ea3aa4d761892d732d63920e932d8fc1ed4a9c",
      "cache_file": "sears2014-perceiving-cadence-mcgill.pdf",
      "source_url": "https://mcgill.scholaris.ca/bitstreams/c009a21f-4472-449c-b71a-7232c427fdae/download",
@@ -509,7 +522,8 @@
      "identity_note": "Crossref (Music Perception 31(5):397-417; Crossref issued 2012-12, volume year 2014) and OpenAlex W2028427866; publisher PDF in the McGill repository (green OA)",
      "music_domain": true,
      "merged_from": "scout-hci",
-     "change": "2026-12-03 RP-044: identity, sha256 and locators verified by the worker; indirect; needs independent re-review"
+     "change": "2026-12-03 RP-044: identity, sha256 and locators verified by the worker; indirect; needs independent re-review",
+     "lead_fix": "musician/nonmusician difference added per review-round3-C02"
     }
    ],
    "contrary": [
@@ -541,7 +555,7 @@
      "revision": 2
     }
    ],
-   "argument_note": "Dai et al. (2020) measure that real pop-song boundaries carry cadential harmony and long notes, and three merged studies (provisional) find the same marking beyond pop: long notes followed by shorter ones dominate learned boundary rules in folk and chorale melodies (van Kranenburg), cadential endings are statistically distinctive in Haydn quartets (Sears et al. 2017), and listeners hear closure through cadence category (Sears et al. 2014, indirect). Dai, Yu and Dannenberg (2022) show that a learned generator without position information does not reproduce this marking, and only Naruse et al. (2022) show that explicit boundary-position events restore it at the designated positions more often than ablations, so the explicit-timeline clause rests on one study. Conceded: the two Dai studies share a lab and corpus (POP909), pitch features were weak boundary cues in the folk corpora, listeners still identified generated boundaries less often than real ones, and harmony-frame causation remains untested."
+   "argument_note": "Dai et al. (2020) measure that real pop-song boundaries carry cadential harmony and long notes. Beyond pop, van Kranenburg finds long notes followed by shorter ones dominate learned boundary rules in Dutch folk melodies (rhythm beats pitch in folk and chorale melodies), and listeners hear phrase closure through cadence category (Sears et al. 2014, indirect); Sears et al. 2017 (context) find cadential endings predictable for some voices and categories only. Clause (b) rests on Dai, Yu and Dannenberg (2022) alone: a learned generator without position information does not reproduce this marking. Clause (c) rests on Naruse et al. (2022) alone: explicit boundary-position events restore it at the designated positions more often than ablations. Conceded: the two Dai studies share a lab and corpus (POP909), the cadential-harmony evidence for real songs is Dai 2020 plus perceptual Sears 2014, rests also mark folk boundaries, listeners still identified generated boundaries less often than real ones, and harmony-frame causation remains untested."
   },
   {
    "id": "C02-R4",
@@ -655,7 +669,7 @@
      "finding": "On 100 Blocksworld instances with GPT-4, a plan generator backprompted by a GPT-4 verifier reached 55% valid plans versus 88% when backprompted by the external sound validator VAL (40% without backprompting). The LLM verifier accepted 38 of 45 invalid plans (false-positive rate about 84%).",
      "entailment": "Outside music: LLM-written plans contain errors the same LLM fails to flag (GPT-4 verifier accepted 38 of 45 invalid plans), while the external sound validator VAL detects them and its backprompts raise plan validity (88% vs 55% with LLM feedback and 40% without); this is the reason's mechanism in classical planning.",
      "context": "Classical planning (PDDL Blocksworld), GPT-4 at temperature 0, iterative backprompting up to 15 rounds; ground truth by VAL.",
-     "limitations": "Short workshop-style preprint; one domain, 100 instances, one model (GPT-4, 2023). Same research group as the already-cited Valmeekam et al. 2023 (arXiv 2305.15771), so not independent of it. Plans are action sequences, not musical plans.",
+     "limitations": "Short workshop-style preprint; one domain, 100 instances, one model (GPT-4, 2023). Same research group as the already-cited Valmeekam et al. 2023 (arXiv 2305.15771), so not independent of it. Plans are action sequences, not musical plans. With Gundawar 2024 and Guan 2023 it makes four of the six non-music links from one group (Kambhampati, ASU).",
      "directness": "indirect",
      "counterevidence": "Table 3: detailed error feedback gave little gain over binary valid/invalid feedback (86% vs 74% on 50 instances), so the benefit is mainly the sound check plus retries, not rich critique.",
      "cache_sha256": "56495b52c8bf00de04ac997026933636692eff32b9fe4b707e79528145d4d362",
@@ -667,7 +681,8 @@
      "identity_note": "OpenAlex W4387635374; arXiv 2310.08118 v1 (12 Oct 2023), no published version found",
      "music_domain": false,
      "merged_from": "scout-llm",
-     "change": "2026-12-03 RP-045: identity, sha256 and locators verified by the worker; directness indirect (not music) - overrides the scout's 'direct' label (Blocksworld planning); same research group (Kambhampati, ASU) as Valmeekam et al. 2023; needs independent re-review"
+     "change": "2026-12-03 RP-045: identity, sha256 and locators verified by the worker; directness indirect (not music) - overrides the scout's 'direct' label (Blocksworld planning); same research group (Kambhampati, ASU) as Valmeekam et al. 2023; needs independent re-review",
+     "lead_fix": "limitations per review-round3-C02"
     },
     {
      "work_key": "arxiv:2405.20625",
@@ -685,7 +700,7 @@
      "finding": "On the TravelPlanning validation set (180 queries), wrapping GPT-4-Turbo in a loop of external model-based critics (format, hard and commonsense constraint checks; up to 10 iterations) raised the final pass rate from 4.4% to 20.6%, while CoT, ReAct and Reflexion (LLM self-reflection) gave 0-0.6% with GPT-3.5-Turbo. Using only a subset of critics gave smaller gains (1.1-2.8%).",
      "entailment": "Outside music: LLM-generated multi-constraint travel plans mostly violate constraints; rule-based critics (format, hard and commonsense constraint checks) catch the violations and their backprompts raise the final pass rate (4.4% to 20.6% with GPT-4-Turbo), whereas CoT, ReAct and Reflexion stay at 0-0.6% (GPT-3.5-Turbo).",
      "context": "LLM agents producing JSON travel itineraries under budget, room-type, cuisine and commonsense constraints; GPT-3.5-Turbo and GPT-4-Turbo.",
-     "limitations": "Preprint (workshop); critics are essentially the benchmark evaluator turned into feedback, so gains partly reflect optimising against the test checker; absolute pass rate stays low (20.6%); not music.",
+     "limitations": "Preprint (workshop); critics are essentially the benchmark evaluator turned into feedback, so gains partly reflect optimising against the test checker; absolute pass rate stays low (20.6%); not music. Mismatched models: GPT-4-Turbo with critics is compared against GPT-3.5-Turbo self-reflection, and the critics are the benchmark's own evaluator checks.",
      "directness": "indirect",
      "counterevidence": "Even with all critics most plans still fail; same author group as other LLM-Modulo work.",
      "cache_sha256": "972d77dcfd046ce9507c6690c280249d6e99588b67e34945df06cac408fba556",
@@ -697,7 +712,8 @@
      "identity_note": "OpenAlex W4399317195; arXiv 2405.20625 v1 (31 May 2024); authors Gundawar, Verma, Guan, Valmeekam, Bhambri, Kambhampati",
      "music_domain": false,
      "merged_from": "scout-llm",
-     "change": "2026-12-03 RP-045: identity, sha256 and locators verified by the worker; directness indirect (not music); same research group (Kambhampati, ASU) as Valmeekam et al. 2023; needs independent re-review"
+     "change": "2026-12-03 RP-045: identity, sha256 and locators verified by the worker; directness indirect (not music); same research group (Kambhampati, ASU) as Valmeekam et al. 2023; needs independent re-review",
+     "lead_fix": "limitations per review-round3-C02"
     },
     {
      "work_key": "doi:10.52202/075280-3459",
@@ -715,7 +731,7 @@
      "finding": "GPT-4-generated PDDL domain models contained 59 errors across three domains (56 factual, 3 syntax); syntax errors were caught by a PDDL validator and factual ones by expert feedback, and GPT-4 corrected them with 59 feedback messages. LLM plans validated by VAL and backprompted reached 48%/33% success (Household/Logistics) versus 15%/0% for the LLM planner alone.",
      "entailment": "Outside music, same research group as the other merged links: GPT-4-written PDDL models carried 59 errors; only the 3 syntax errors were caught by an automatic validator, the 56 factual ones by human PDDL experts. The validator half is shown by plan backprompting: plans checked by VAL against the acquired model reached 48%/33% success versus 15%/0% for the LLM planner alone.",
      "context": "LLM-constructed PDDL world models and LLM planners on household, logistics and tyreworld domains; GPT-4 and GPT-3.5-Turbo (May 2023).",
-     "limitations": "Factual-error detection relied on human PDDL experts, not an automatic validator; small task samples (27 and 21 tasks); feedback limited to 8 rounds; not music.",
+     "limitations": "Factual-error detection relied on human PDDL experts, not an automatic validator; small task samples (27 and 21 tasks); feedback limited to 8 rounds; not music. No self-critique arm; VAL checks plans against an expert-corrected domain model.",
      "directness": "indirect",
      "counterevidence": "GPT-3.5-Turbo failed to correct errors and introduced new ones; success after VAL feedback remains below 50%.",
      "cache_sha256": "4f0e4581bd7584c6879961fbbcc8d589997993ece53a405ee5c45cb64d466c16",
@@ -727,7 +743,8 @@
      "identity_note": "Crossref (NeurIPS 36, pp.79081-79094; Guan, Valmeekam, Sreedharan, Kambhampati) and OpenAlex W7133188479; arXiv 2305.14909 v2 read",
      "music_domain": false,
      "merged_from": "scout-llm",
-     "change": "2026-12-03 RP-045: identity, sha256 and locators verified by the worker; directness indirect (not music); same research group (Kambhampati, ASU) as Valmeekam et al. 2023; needs independent re-review"
+     "change": "2026-12-03 RP-045: identity, sha256 and locators verified by the worker; directness indirect (not music); same research group (Kambhampati, ASU) as Valmeekam et al. 2023; needs independent re-review",
+     "lead_fix": "limitations per review-round3-C02"
     },
     {
      "work_key": "doi:10.31224/7995",
@@ -788,7 +805,7 @@
      "version": "preprint",
      "locator": "Sec 4.3 and Table 2; Sec 4.2 listening test of Ours-C-R, Ours-C and Ours (PDF p.4)",
      "finding": "An LLM plans DJ transitions and an external deterministic acoustic checker triggers repair; adding the checker raised renderability only from 98% to 99% (most of the gain came from reasoning) and listeners rated the variants without and with checker-driven repair with no significant overall difference (p > .3), although repair removed rare audible vocal cuts.",
-     "bearing": "In a music planning loop, an external checker improved reliability on rare failures but did not measurably improve rated plan quality, which limits the 'feedback improves the plans' half of the reason for music.",
+     "bearing": "In a music planning loop, an external checker improved reliability on rare failures but did not measurably improve rated plan quality, which limits the 'feedback improves the plans' half of the reason for music. It is a ceiling case: 98% of plans already rendered without the checker, so the checker had few errors to fix and gains shrink when base errors are rare.",
      "access": "full_text",
      "cache_sha256": "e0432da9b342d17be7a324c9b11c490df9a829522e882506c5557473326bdce9",
      "cache_file": "arxiv-2610.33434.pdf",
@@ -796,12 +813,13 @@
      "music_domain": true,
      "merged_from": "search-RP-045",
      "revision": 3,
-     "change": "2026-12-03 RP-045: found by the no-direct trail (OpenAlex); verified by the worker; audio DJ planning, not symbolic generation; needs independent re-review"
+     "change": "2026-12-03 RP-045: found by the no-direct trail (OpenAlex); verified by the worker; audio DJ planning, not symbolic generation; needs independent re-review",
+     "lead_fix": "ceiling point per review-round3-C02"
     }
    ],
    "note": "Original reason ('plan lint detects omissions') has no music-specific literature; replaced by the general finding that external validators catch LLM plan errors that self-critique misses. Only 2 indirect works; LLM+P (arXiv 2304.11477) was found but not read. Revision 2: Kamoi et al. 2024 (TACL) added as support; Self-Refine added as contrary. LLM+P (cached) not used: it replaces planning rather than validating LLM plans.",
-   "argument_note": "Outside music, Valmeekam et al. and Huang et al. show that LLM plans and answers contain errors that self-critique does not fix, and three merged studies from the same group (provisional) add that a GPT-4 verifier accepted 38 of 45 invalid plans while backprompting by the sound validator VAL raised plan validity from 40% to 88% (55% with LLM feedback), that rule-based critics raised travel-plan pass rates from 4.4% to 20.6%, and that VAL-checked planning reached 48%/33% success against 15%/0%; with Kamoi et al.'s survey they entail that an external validator catches errors the LLM misses and its feedback improves plans. In music, a merged preprint (StruSpec, provisional) finds that only 16% of 4,000 LLM-written music programs met every stated constraint although 81% compiled, and that localized verifier counterexamples raised verified repair by 11-15 points over generic messages, while Dai et al. (2026, partial) report 13.3% full rule compliance for raw LLM twelve-tone scores without isolating the feedback. Conceded: self-correction works on easily verifiable constraints (Kamoi); much of the planning gain comes from the sound check plus retries (binary feedback reached 74% vs 86%); Guan et al.'s factual corrections came from human experts, not a validator; no music study compares a validator with self-critique; and in an LLM DJ-planning loop an external checker repaired rare audible errors without raising rated quality (DJustify).",
-   "no_direct_search": "RP-045 (2026-12-03): no counted direct link; earlier targeted queries plus 4 new (3 OpenAlex, 1 Crossref) found StruSpec (merged, direct, provisional), DJustify (contrary) and Dai 2026 (partial); no music study compares an external validator with self-critique; trail in search-log-C02.jsonl tagged RP-045."
+   "argument_note": "Outside music, Valmeekam et al. and Huang et al. show that LLM plans and answers contain errors that self-critique does not fix, and three merged studies that share a group with Valmeekam et al. (four of the six non-music links come from one group, and Kamoi et al. partly restate Huang et al.) add that a GPT-4 verifier accepted 38 of 45 invalid plans while backprompting by the sound validator VAL raised plan validity from 40% to 88% (55% with LLM feedback), that rule-based critics raised travel-plan pass rates from 4.4% to 20.6% (GPT-4-Turbo with critics against GPT-3.5-Turbo self-reflection; the critics are the benchmark's own checks), and that VAL-checked planning reached 48%/33% success against 15%/0%; with Kamoi et al.'s survey they entail that an external validator catches errors the LLM misses and its feedback improves plans. In music, StruSpec (a counted, direct preprint) finds that only 16% of 4,000 LLM-written music programs met every stated constraint although 81% compiled, and that localized verifier counterexamples raised verified repair by 11-15 points over generic verifier messages (no self-check arm), while Dai et al. (2026, partial) report 13.3% full rule compliance for raw LLM twelve-tone scores without isolating the feedback. Conceded: self-correction works on easily verifiable constraints (Kamoi); much of the planning gain comes from the sound check plus retries (binary feedback reached 74% vs 86%); Guan et al.'s factual corrections came from human experts, not a validator; no music study compares a validator with self-critique; and in an LLM DJ-planning loop an external checker repaired rare audible errors without raising rated quality, a ceiling case where 98% of plans already rendered (DJustify).",
+   "no_direct_search": "RP-045 (2026-12-03): one counted direct music link (StruSpec: localized vs generic verifier feedback, no self-check arm); Dai 2026 partial (harness confounded with call count); DJustify contrary; no music study compares an external validator with self-critique after earlier plus 4 new queries; trail tagged RP-045."
   }
  ],
  "counterargument": "Structure may be learnable implicitly: Music Transformer-style and Museformer-style models capture repetition, Yin et al. (2023) found learned and explicitly imposed structure rated equally for repetition, and Schön and Tompits (2026) found explicit hierarchy tokens did not help a strong baseline. Gains reported for hierarchical systems may also reflect the hierarchy being copied from real songs rather than planned. The Jazz Transformer's own Table 2 shows structure events did not raise long-term structureness, and Museformer improves long-term structure with an attention prior instead of a plan.",
