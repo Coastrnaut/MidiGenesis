@@ -3,7 +3,7 @@
 Generated from the repository state by `python -I scripts/final_reconcile.py write`; verify with `check`.
 Do not edit by hand.
 
-**Result: incomplete** at revision `7aedb5025a`.
+**Result: incomplete** at revision `abfde1f41e`.
 
 ## Release hold
 
@@ -29,7 +29,7 @@ This is a technical reconciliation of identifiers, evidence and history. It make
 | 2 | MG-137..MG-301 | `docs/lab/engineering/rounds/archive/autocreator-round2.md` | 165 | pass 165 | 17 |
 | 3 | MG-302..MG-581 | `docs/lab/engineering/rounds/archive/autocreator-round3.md` | 280 | pass 280 | 16 |
 | 4 | MG-582..MG-611 | `docs/lab/engineering/rounds/archive/autocreator-round4.md` | 30 | pass 30 | 6 |
-| 5 | MG-612..MG-643 | `autocreator.md` | 29 | pass 29, pending 3 | 2 |
+| 5 | MG-612..MG-643 | `docs/lab/engineering/autocreator.md` | 29 | pass 29, pending 3 | 2 |
 
 ## Evidence index and owner review
 
@@ -199,7 +199,7 @@ Tags present: none.
 
 ## Commit history
 
-Revision `7aedb5025a`; commits: 1681; attribution findings: 0; forbidden-wording findings: 0.
+Revision `abfde1f41e`; commits: 1733; attribution findings: 0; forbidden-wording findings: 0.
 
 ## Integrity errors
 
