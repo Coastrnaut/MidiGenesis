@@ -1,0 +1,531 @@
+{
+ "reviewer": "independent-review-round5-C02",
+ "date": "2026-12-03",
+ "scope": "Round-5 independent re-review of C02 (RP-042..RP-045, RP-119; red team RP-139): everything changed in lit/C02.json and argument-nodes/C02.md since review-round4-C02.json was committed (f32475c3), i.e. commit 4c842a7d (round-4 fixes). Commit 1d809e76 did not touch C02. Covers the changed R1-R3 links and their new text, the Naruse R3 link (restated directness), all eight R4 links (directness rule, StruSpec access), the changed contrary entries (Kader & Karmaker, Bhandari & Colton x2, Theme Transformer, Zhou, Stechly, Banayeeanzade, SIMMER), every redteam_response against lit/redteam-C02.json, revised_claim, revised_text and argument_note of all four reasons, no_direct_search R4 and its trail, the node, and code statements.",
+ "method": "Identity via OpenAlex with the bearer key header (19 works, all 200, IDs in each entry) plus Crossref (10.1162/tacl_a_00713, 10.52202/075280-3459, 10.31224/7995) and DataCite (arXiv 2305.15771, 2310.01798, 2310.08118, 2405.20625; zenodo 7316611); round-4 Crossref/DataCite checks reused for the rest. sha256 recomputed for every docs/pdf copy in scope: all match the records. Locators read by the reviewer in pdftotext -layout extractions; garbled tables (MELONS Table 3, Theme Transformer Table IV, Naruse Table 2, Stechly Table 1, SIMMER Tables 3 and 5) reconstructed by row order and checked against the prose. Counting simulated with tools/integrate.py functions (norm_key, countable, access and provenance rules), with and without this file. Directness: C02 rule (measured on symbolic music or music generation) for R1-R3; C02-R4 rule (mechanism tested in LLM agents; surveys indirect) for R4.",
+ "links": [
+  {
+   "reason": "C02-R1",
+   "work_key": "arxiv:2405.09901",
+   "reviewer": "independent-review-round5-C02",
+   "identity": "ok (OpenAlex W4397028279 with bearer key; DataCite 10.48550/arxiv.2405.09901 per round 4; ICLR 2024 header)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: arxiv-2405.09901.pdf sha256 1979340e... matches; Sec 5.3 'Subjective evaluation' (PDF pp.8-9), Fig. 3 caption and App. A re-read",
+   "notes": "New survey text verified: double-blind online survey, whole-song part of 32 measures with Boundary Clarity and Phrase Similarity, three selected samples per model, randomized group and sample order, 57 participants, 95% CIs from within-subject ANOVA. The authors' sentence is that the model 'significantly outperforms baselines in the structural metrics of whole-song generation, especially in accompaniment generation'; Fig. 3 bars are unreadable in extraction, so the record's 'significantly better than both phrase-labelled baselines on Boundary Clarity and Phrase Similarity' is slightly more specific than the text supports. Minor wording fix (see wording_proposals W5). The given-form limitation now matches Sec 5.3 and App. A."
+  },
+  {
+   "reason": "C02-R1",
+   "work_key": "doi:10.1109/icassp43922.2022.9747802",
+   "reviewer": "independent-review-round5-C02",
+   "identity": "ok (OpenAlex W3207149528; Crossref per round 4: ICASSP 2022 pp.191-195)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: arxiv-2110.05020.pdf sha256 c68d7896... matches; Sec 4.2, Table 3 (reconstructed by row order) and Fig. 4 re-read",
+   "notes": "PopMNet 2.31, PopMNet-R 2.54, CP-Transformer 2.41, MELONS 3.53, MELONS-R 3.60 confirmed. One inaccuracy in the new counterevidence: 'Holm-corrected tests are reported only for MELONS against the others' is wrong in the other direction too. Sec 4.2 also reports that differences between models using generated and real structure graphs 'are not significant', which covers PopMNet 2.31 vs PopMNet-R 2.54 as well as MELONS 3.53 vs 3.60. What is not reported is any PopMNet vs CP-Transformer test. Also, the authors say CP-Transformer had the lowest evaluation, which holds for Overall (2.13) but not for Structure, where PopMNet is lower. See W6."
+  },
+  {
+   "reason": "C02-R2",
+   "work_key": "doi:10.1109/tmm.2022.3161851",
+   "reviewer": "independent-review-round5-C02",
+   "identity": "ok (OpenAlex W3213549365; Crossref TMM 25:3495-3508 per round 4)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: arxiv-2111.04093.pdf sha256 4862b01c... matches; Table IV and Sec VIII-B/VIII-C (PDF p.9) and footnote 11 re-read",
+   "notes": "Balance sentence verified: group 2 (17 subjects) Theme Transformer V 3.25 +/- 1.06, S 3.16 +/- 1.00; originals V 3.29 +/- 1.11, S 3.39 +/- 0.97; Sec VIII-B says theme-related MOS were similar to the original data; VIII-C attributes the development failure to the authors' own listening plus overall structureness; footnote 11 says originals are degraded token renderings. Accurate."
+  },
+  {
+   "reason": "C02-R3",
+   "work_key": "arxiv:2209.00182",
+   "reviewer": "independent-review-round5-C02",
+   "identity": "ok (OpenAlex W4294534055; DataCite per round 4)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: arxiv-2209.00182.pdf sha256 17307815... matches; Sec 4.1.1 and Fig. 8 checked against the new entailment and limitation",
+   "notes": "Entailment and limitation now state what was measured (melodic tonic and scale-degree entropy; fixed-length VAE outputs assumed to be phrases). Accurate."
+  },
+  {
+   "reason": "C02-R3",
+   "work_key": "doi:10.5281/zenodo.7316611",
+   "reviewer": "independent-review-round5-C02",
+   "identity": "ok (OpenAlex W4308860650; DataCite 10.5281/zenodo.7316611, Naruse et al. 2022)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: zenodo-7316611-ismir2022-000014.pdf sha256 b68f0aa9... matches; Sec 4.3-4.6, Table 2 and Table 3 (pp.128-130) read in full",
+   "notes": "The link's own finding is accurate (listeners located designated phrase boundaries far above chance and better than ablations; closure about 3.0-3.3 of 4 vs 1.29 for cut-off pieces; still below POP909). Directness restated as direct under the C02 rule (it measures generated music), overriding the rereview 'indirect'. BUT the paper has no objective evaluation at all (Sec 4.3: no suitable boundary or closure detector, so only listening tests) and never measures a melodic tonic or note lengths. R3 revised_text clause (c) ('marked boundaries with a closing melodic tonic and long notes at the designated positions'), the R3 argument_note ('restore marking') and the node Warrant ('a closing tonic, which an explicit timeline restored') attribute to Naruse a measurement it did not make. The link supports clause (c) only once reworded to listener-located boundaries and rated closure (W1-W3)."
+  },
+  {
+   "reason": "C02-R4",
+   "work_key": "arxiv:2305.15771",
+   "reviewer": "independent-review-round5-C02",
+   "identity": "ok (OpenAlex W7133237860; DataCite 10.48550/arxiv.2305.15771)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: arxiv-2305.15771.pdf sha256 72f198a4... matches; Abstract, Sec 5.2 and Table 4 re-read (12% autonomous; 41/50 = 82% Blocksworld, 35/50 = 70% Logistics with VAL backprompting, 15-round threshold)",
+   "notes": "Finding accurate. Directness direct under the stated C02-R4 rule (mechanism tested in LLM agents); music_domain false. Recorded here because integrate.py takes directness from the latest review file, and the earlier 'indirect' review label otherwise overrides the record's new 'direct'."
+  },
+  {
+   "reason": "C02-R4",
+   "work_key": "arxiv:2310.01798",
+   "reviewer": "independent-review-round5-C02",
+   "identity": "ok (OpenAlex W4387355948; DataCite 10.48550/arxiv.2310.01798)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: arxiv-2310.01798.pdf sha256 15e1731e... matches; Sec 3.2-3.3 and Tables 2-3 re-read",
+   "notes": "Finding accurate (gains depended on oracle labels; intrinsic self-correction did not help). Direct under the C02-R4 rule; music_domain false."
+  },
+  {
+   "reason": "C02-R4",
+   "work_key": "doi:10.1162/tacl_a_00713",
+   "reviewer": "independent-review-round5-C02",
+   "identity": "ok (OpenAlex W4404131920; Crossref TACL 12:1417-1440)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "indirect",
+   "full_text": "yes: arxiv-2406.01297.pdf sha256 fedd930e... matches; Abstract and Sec 5.1/Table 5 re-read",
+   "notes": "Finding accurate. Indirect (critical survey), as the record says."
+  },
+  {
+   "reason": "C02-R4",
+   "work_key": "arxiv:2310.08118",
+   "reviewer": "independent-review-round5-C02",
+   "identity": "ok (OpenAlex W4387635374; DataCite 10.48550/arxiv.2310.08118)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: arxiv-2310.08118.pdf sha256 56495b52... matches; Tables 1-3 re-read (55/100, 88/100, 40/100; 38 of 45 false positives)",
+   "notes": "Finding accurate. Direct under the C02-R4 rule; same group as 2305.15771."
+  },
+  {
+   "reason": "C02-R4",
+   "work_key": "arxiv:2405.20625",
+   "reviewer": "independent-review-round5-C02",
+   "identity": "ok (OpenAlex W4399317195; DataCite 10.48550/arxiv.2405.20625)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: arxiv-2405.20625.pdf sha256 972d77dc... matches; Table 1 re-read (4.4% to 20.6%; Reflexion 0.6%)",
+   "notes": "Finding accurate, including the model mismatch in limitations. Direct under the C02-R4 rule."
+  },
+  {
+   "reason": "C02-R4",
+   "work_key": "doi:10.52202/075280-3459",
+   "reviewer": "independent-review-round5-C02",
+   "identity": "ok (OpenAlex W7133188479; Crossref NeurIPS 36 pp.79081-79094)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: arxiv-2305.14909.pdf sha256 4f0e4581... matches; Sec 5.1-5.3 re-read (59 errors, 3 syntax; 48%/33% vs 15%/0%)",
+   "notes": "Finding accurate. Direct under the C02-R4 rule; factual errors were found by human experts, as the record says."
+  },
+  {
+   "reason": "C02-R4",
+   "work_key": "doi:10.31224/7995",
+   "reviewer": "independent-review-round5-C02",
+   "identity": "ok (OpenAlex W7203779088; Crossref posted-content 10.31224/7995)",
+   "locator_checked": "yes",
+   "finding_accurate": "yes",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: engrxiv-7995.pdf sha256 26d650d4... matches; Sec 6.1-6.2 re-read (81.03%, 15.98%, 16.00% vs 5.17%, 19.17% vs 4.33%)",
+   "notes": "Access string is now exactly 'full_text' (licence moved to its own field), so the link counts. Direct, music_domain true."
+  }
+ ],
+ "contrary_reviews": [
+  {
+   "reason": "C02-R1",
+   "work_key": "arxiv:2509.00051",
+   "reviewer": "independent-review-round5-C02",
+   "identity": "ok (OpenAlex W4416681998)",
+   "locator_checked": "yes (unchanged since round 4)",
+   "accurate": "yes",
+   "directness": "indirect",
+   "notes": "Directness set to indirect as round 4 asked. No further change."
+  },
+  {
+   "reason": "C02-R1",
+   "work_key": "doi:10.1007/978-3-031-56992-0_3",
+   "reviewer": "independent-review-round5-C02",
+   "identity": "ok (OpenAlex W4395093993)",
+   "locator_checked": "yes",
+   "accurate": "yes",
+   "directness": "indirect",
+   "notes": "Directness indirect; locator unchanged and correct for R1 (p.14)."
+  },
+  {
+   "reason": "C02-R2",
+   "work_key": "doi:10.1007/978-3-031-56992-0_3",
+   "reviewer": "independent-review-round5-C02",
+   "identity": "ok (OpenAlex W4395093993)",
+   "locator_checked": "yes (p.7, p.13, p.14 as now recorded)",
+   "accurate": "yes",
+   "directness": "indirect",
+   "notes": "Locator and non-independence note fixed as round 4 asked."
+  },
+  {
+   "reason": "C02-R2",
+   "work_key": "doi:10.1109/tmm.2022.3161851",
+   "reviewer": "independent-review-round5-C02",
+   "identity": "ok",
+   "locator_checked": "yes",
+   "accurate": "yes",
+   "directness": "direct",
+   "notes": "Theme-variation balance (3.25 vs 3.29) added; accurate."
+  },
+  {
+   "reason": "C02-R2",
+   "work_key": "arxiv:2407.21531",
+   "reviewer": "independent-review-round5-C02",
+   "identity": "ok (OpenAlex W4401306660)",
+   "locator_checked": "yes (Sec 1, Fig. 1; Sec 4.2 and Table 4, PDF pp.4-5)",
+   "accurate": "yes",
+   "directness": "direct",
+   "notes": "MFMC condition-adherence values confirmed (GPT-4 6.3, Gemma 4.6, Llama2 4.3, Qwen 2.9). Two small notes: the ratings are on a 10-point scale (instruction-following tops at 10.0), which 'middling' should say; and Sec 4.2 also carries the authors' general sentence that seemingly well-formatted generations are merely copying the prompt. So 'occasionally' is the authors' word for copying motifs, but the authors' overall reading is stronger than 'sometimes'. The current wording is conservative but not wrong; the bearing ('indirectly') stands."
+  },
+  {
+   "reason": "C02-R4",
+   "work_key": "arxiv:2402.08115",
+   "reviewer": "independent-review-round5-C02",
+   "identity": "ok (OpenAlex W4391833261, year 2025 in OpenAlex; DataCite v2 2024)",
+   "locator_checked": "partly: the 15-round timeout is stated in Sec 5 (PDF pp.7-8: 'After 15 rounds ... will time out') and Sec 1, not in Sec 4",
+   "accurate": "partly",
+   "directness": "direct",
+   "notes": "Table 1 values all confirmed (GoT 5/3/36/38/-/28/42; GC 16/2/38/37/34/40/44; BW 40/55/60/87/83/68/72; Mystery 4/0/10/8/6/9/14). Error: the finding says feedback beat resampling at k=15 in Blocksworld '(binary 60%, first error 87%, all errors 83% vs 68%)'. Binary feedback (60%) was BELOW resampling (68%); only the detailed feedback types won. The same overstatement ('feedback beat resampling ... in Game of 24 and Blocksworld') is repeated in the R4 argument_note, the R4-F3 response, the R4 must_answer response and the node's red-team answers. See W7."
+  },
+  {
+   "reason": "C02-R4",
+   "work_key": "arxiv:2612.02313",
+   "reviewer": "independent-review-round5-C02",
+   "identity": "ok (OpenAlex W7242301453)",
+   "locator_checked": "yes (Sec 3.3, Sec 4 setup, Sec 4.2, Fig. 3)",
+   "accurate": "yes",
+   "directness": "direct",
+   "notes": "Oracle selection ('highest score on the test suite'), 40 problems (15/15/10), gpt-oss-120b, and 'multiple feedback types in easy and medium questions can outperform best-of-N' all verified."
+  },
+  {
+   "reason": "C02-R4",
+   "work_key": "arxiv:2606.14574",
+   "reviewer": "independent-review-round5-C02",
+   "identity": "ok (OpenAlex W7164837075)",
+   "locator_checked": "partly: the Self-Refine and foresight effects are in Sec 5.4 'Effect of Failure Mitigation Approaches' with Fig. 4 (PDF p.9), and Table 3 is on PDF p.7; Sec 5.1 'Overall Performance' does not hold them",
+   "accurate": "yes",
+   "directness": "direct",
+   "notes": "Mechanism now correct: Sec 4.3 open-loop Self-Refine with a structured checklist and counterfactual foresight; Sec 5.4 Self-Refine over 40% fewer total failures for GPT-5.4 and Claude Opus 4.6, marginal or negative for weaker models; foresight 69-72% fewer latent failures (GPT-5.4 1.11 to 0.34; Opus 1.06 to 0.30); Table 5 ReAct 1.98 and Inner Monologue 1.91 latent vs Vanilla 1.11, immediate 0.06 and 0.28. Bearing accurate. Fix locator 'Sec 5.1 with Table 3 and Fig. 4 (PDF p.9)' to 'Table 3 (PDF p.7); Sec 5.4 and Fig. 4 (PDF p.9)'."
+  },
+  {
+   "reason": "C02-R4",
+   "work_key": "arxiv:2607.11334",
+   "reviewer": "independent-review-round5-C02",
+   "identity": "ok",
+   "locator_checked": "not re-read (unchanged)",
+   "accurate": "n/a",
+   "directness": "direct",
+   "notes": "Unchanged since round 2, but its link record has music_domain null; it is a music study (twelve-tone scores): set music_domain true."
+  }
+ ],
+ "reasons": [
+  {
+   "id": "C02-R1",
+   "countable_links": 3,
+   "direct_links": 3,
+   "comment": "Wang 2024, MELONS (this file) and Compose & Embellish (round 3), all direct. Sci. Rep. 2026 and CAST stay partial. Fix MELONS 'tests reported only for MELONS' (W6) and soften Wang's survey wording (W5)."
+  },
+  {
+   "id": "C02-R2",
+   "countable_links": 3,
+   "direct_links": 3,
+   "comment": "Theme Transformer, MorpheuS (round 4) and Yin-Yang (round 2), all direct. MeloForm and the similarity-label preprint are partial. No issues in the changed text."
+  },
+  {
+   "id": "C02-R3",
+   "countable_links": 5,
+   "direct_links": 4,
+   "comment": "Dai 2020, van Kranenburg 2020, Dai-Yu-Dannenberg 2022 and Naruse 2022 (restated direct here) are direct; Sears et al. 2014 is indirect (perception). Material wording error: clause (c) and the node warrant say Naruse's timeline restored a closing tonic and long notes, but Naruse measured only listener boundary location and rated closure (W1-W3)."
+  },
+  {
+   "id": "C02-R4",
+   "countable_links": 7,
+   "direct_links": 6,
+   "comment": "With the StruSpec access fix and the directness recorded in this file under the stated C02-R4 rule: Valmeekam 2023, Huang 2024, Valmeekam-Marquez 2023, Gundawar 2024, Guan 2023 and StruSpec are direct; Kamoi is indirect (survey); 1 counted link is in music (StruSpec). Without this file, integrate.py gives 7 countable and 1 direct, because the earlier review labels ('indirect') override the record. The Stechly Blocksworld overstatement must be fixed in four places (W7)."
+  }
+ ],
+ "argument_notes": [
+  {
+   "reason": "C02-R1",
+   "verdict": "follows from counted links; one small inaccuracy",
+   "comment": "Round-4 fixes applied correctly (PopMNet moved out of the flat list, both arms, no test; Wang given form; 57-participant survey). Only the MELONS 'no test reported' framing should say that generated-vs-real graphs were reported n.s. (so PopMNet 2.31 vs 2.54 is not a difference either) and that no PopMNet vs CP-Transformer test is reported."
+  },
+  {
+   "reason": "C02-R2",
+   "verdict": "follows; honest",
+   "comment": "Recurrence/development split stands; Theme Transformer balance, Zhou 'one illustrative case ... occasionally' and Bhandari & Colton's partial dependence on Shih et al. are now stated. No change needed."
+  },
+  {
+   "reason": "C02-R3",
+   "verdict": "clause (c) misstated",
+   "comment": "Clause (b) is now correct. Clause (c) 'explicit boundary-position events restore marking at the designated positions' is ambiguous, and read with revised_text it claims a tonic and long-note restoration that Naruse never measured. Say 'let listeners locate phrase boundaries at the designated positions more often than ablations and gave endings rated as closed (3.00-3.28 of 4 vs 1.29 for cut-off pieces)' (W2)."
+  },
+  {
+   "reason": "C02-R4",
+   "verdict": "answers the strongest counterevidence now; one overstatement",
+   "comment": "SIMMER is now described and conceded correctly, the comparative half is scoped to GPT-4-era studies, and Banayeeanzade's oracle and n=10 are stated. Remaining fix: 'At the call-matched k=15, feedback beat resampling with the same verifier in Game of 24 and Blocksworld' must say 'detailed feedback' for Blocksworld (binary 60% < resampling 68%) (W7). Optional precision: SIMMER's self-checks beat execution-feedback loops on latent and total failures, while execution feedback nearly eliminated immediate failures (W8)."
+  }
+ ],
+ "reason_tests": [
+  {
+   "reason": "C02-R3",
+   "because_test": "passes once clause (c) is corrected",
+   "why_test": "passes: (a) real boundaries are marked, (b) one generator without position information did not mark them with the tonic, (c) a generator with explicit boundary positions made them audible to listeners. As currently worded, (c) asserts an unmeasured mechanism (tonic, long notes).",
+   "proposal": "See W1."
+  },
+  {
+   "reason": "C02-R4",
+   "because_test": "passes weakly (as in round 4): works only through C01/C03 compiled targets",
+   "why_test": "passes for the acceptance-test half; the comparative half is now honestly split by model era.",
+   "proposal": "No change beyond W7."
+  }
+ ],
+ "redteam_response_review": [
+  {
+   "id": "C-F1..C-F5",
+   "verdict": "answered",
+   "comment": "C-F2 and C-F5 responses now match the claim and node."
+  },
+  {
+   "id": "R1-F1",
+   "verdict": "stale",
+   "comment": "Response still describes revised_text as 'lead sheet or copied structure ... one 15-listener whole-song study'. revised_text now says 'generated lead sheet, generated structure graph or given form' and 'two listening studies'. Update the response (W9)."
+  },
+  {
+   "id": "R1-F5",
+   "verdict": "stale",
+   "comment": "Response quotes 'usually a generated lead sheet' and 'one 15-listener whole-song study', neither of which is in revised_text any more. Update (W9)."
+  },
+  {
+   "id": "R1-F6, R1-F7, R1-F10",
+   "verdict": "answered",
+   "comment": "Round-4 corrections applied; R1-F7 inherits the small MELONS test-reporting inaccuracy (W6)."
+  },
+  {
+   "id": "R1-F2..F4, F8, F9, F11, must_answer",
+   "verdict": "answered",
+   "comment": ""
+  },
+  {
+   "id": "R2-F1..F9, must_answer",
+   "verdict": "answered",
+   "comment": "R2-F3 now matches Zhou Sec 4.2/Table 4."
+  },
+  {
+   "id": "R3-F1, F2, F4, F5",
+   "verdict": "answered",
+   "comment": "R3-F5 recoded to c."
+  },
+  {
+   "id": "R3-F3 and R3 must_answer",
+   "verdict": "answered in form, but rests on a misstated clause (c)",
+   "comment": "The concession (one study each, POP909) is honest, but clause (c) itself misdescribes Naruse (W1)."
+  },
+  {
+   "id": "R4-F1",
+   "verdict": "stale",
+   "comment": "Response says R4 was reworded to 'validator more reliable than self-critique; self-critique fixes some errors'. revised_text was reworded again in round 4 (acceptance test with retries; GPT-4-era scope; 2026 frontier self-checks). Update (W9)."
+  },
+  {
+   "id": "R4-F2",
+   "verdict": "partly stale",
+   "comment": "Says 'Conceded in revised_text and argument_note'; revised_text no longer mentions 40% to 55%. The concession is in argument_note only. Say so."
+  },
+  {
+   "id": "R4-F3 and R4 must_answer",
+   "verdict": "partly answered",
+   "comment": "Call-matched framing right, but Blocksworld needs 'detailed feedback' (binary 60% < resampling 68%) (W7)."
+  },
+  {
+   "id": "R4-F4, R4-F5",
+   "verdict": "answered",
+   "comment": "Oracle best-of-N and SIMMER mechanism now correct; SIMMER locator should name Sec 5.4, not 5.1."
+  },
+  {
+   "id": "R4-F6",
+   "verdict": "answered (restates round-3 concession)",
+   "comment": ""
+  },
+  {
+   "id": "R4-F7",
+   "verdict": "answered, with an irrelevant appended sentence",
+   "comment": "The round-4 sentence about Stechly not diversifying the cluster was copied from R4-F6 and does not bear on Gundawar's model mismatch. Delete it."
+  },
+  {
+   "id": "R4-F8, R4-F10",
+   "verdict": "answered",
+   "comment": ""
+  },
+  {
+   "id": "R4-F9",
+   "verdict": "stale",
+   "comment": "Says 'revised_text concedes self-critique does well on easily checked omissions'; the round-4 revised_text no longer says that. The concession is in argument_note ('self-feedback works on easily verifiable omissions (Self-Refine 2023, Kamoi)'). Point the response there or restore a clause in revised_text."
+  }
+ ],
+ "no_direct_search_review": [
+  {
+   "reason": "C02-R4",
+   "verdict": "adequate; trail recorded",
+   "comment": "The five round-4 reviewer queries are logged in search-log-C02.jsonl lines 66-70 tagged RP-045, and the unbacked red-team parenthesis was dropped. No change needed."
+  }
+ ],
+ "node_review": {
+  "file": "docs/lab/paper/argument-nodes/C02.md",
+  "word_count": "273 in the six fields with the bold labels (same counting as rounds 3-4, wc -w of the lines between the title and **Sources**); 2 words of slack",
+  "follows_from_counted_links": "yes except the R3 warrant",
+  "issues": [
+   "Warrant R3 'real boundaries carry long notes and a closing tonic, which an explicit timeline restored (R3)': Naruse measured no tonic or note length, only listener boundary location and closure ratings. Replace with 'real boundaries carry long notes and a closing tonic; an explicit timeline made boundaries audible (R3)' (+1 word, 274).",
+   "Red-team answers R4 line '(call-matched k=15: feedback won in Game of 24 and Blocksworld)': say 'detailed feedback won in Blocksworld' or '(call-matched k=15: feedback won in Game of 24, detailed feedback in Blocksworld)'. Outside the six fields, so no word limit.",
+   "X-numbers match experiments.md: X6 motif_recurrence 24/24 and phrase_development 19/24; X1 mgl compile 60/60; X2 post hoc structured 24/24 vs prose 6/24.",
+   "Counterargument field now includes SIMMER and 'LLMs sometimes copy given motifs'; answered honestly by concession.",
+   "Edges: C02 says 'supports C15 (R2)' but C15.md line 13 still says 'C02 to confirm'; C02 says 'qualified by C13' but C13.md does not mention C02; C03.md says 'Supports ... C02' while C02 says 'relates to C03'; C01.md says 'C02 same pillar' while C02 says 'relates to C01'. Lead to make the pairs symmetric when merging (open item already lists C15, C01, C03)."
+  ],
+  "counterargument_handling": "Honest.",
+  "verdict": "acceptable after the R3 warrant fix"
+ },
+ "code_alignment": [
+  {
+   "statement": "C-F4 response and Zhou limitation: MidiGenesis compiles plans with deterministic engines and applies named development operations deterministically",
+   "verdict": "consistent with origin/main a3408665",
+   "evidence": "src/generators/algorithmic_form.cpp:24 (retrograde) and :122 (invert, retrograde, transpose, ornament variants); src/mcp/melody_tools.cpp:210-239 and :395 (melody.vary seeded by an explicit RandomStream seed); src/analysis/analysis.cpp:177 and :182 (melody.motif_recurrence, melody.phrase_development, the X6 metrics). Determinism for a fixed build and seed is X1 (60/60 mgl compile)."
+  },
+  {
+   "statement": "R4 'plan lint' (the reason's original object)",
+   "verdict": "exists on origin/main",
+   "evidence": "src/cli/mgl_cli.cpp:212-213 (mgl lint after validation, mgl::lintPlan, MG-619); src/mgl/transaction.cpp:42 (validatePlan). C02 makes no claim that the app retries until the lint accepts, so nothing to align."
+  },
+  {
+   "statement": "Commit 1d809e76 (paper-code alignment)",
+   "verdict": "did not touch C02.json or C02.md",
+   "evidence": "git show --stat 1d809e76"
+  }
+ ],
+ "wording_proposals": [
+  {
+   "id": "W1",
+   "field": "lit/C02.json reasons[C02-R3].revised_text",
+   "replace": "and one generator given an explicit timeline of boundary positions marked boundaries with a closing melodic tonic and long notes at the designated positions more often than its ablations, though listeners still identified them less often than in real songs.",
+   "with": "and one generator given an explicit timeline of boundary positions let listeners locate phrase boundaries at the designated positions, and end pieces with rated closure, more often than its ablations, though listeners still identified them less often than in real songs."
+  },
+  {
+   "id": "W2",
+   "field": "lit/C02.json reasons[C02-R3].argument_note",
+   "replace": "explicit boundary-position events restore marking at the designated positions more often than ablations.",
+   "with": "explicit boundary-position events let listeners locate boundaries at the designated positions more often than ablations and gave endings rated as closed (3.00-3.28 of 4 vs 1.29 for cut-off pieces); it measured no tonic or note lengths."
+  },
+  {
+   "id": "W3",
+   "field": "argument-nodes/C02.md Warrant",
+   "replace": "real boundaries carry long notes and a closing tonic, which an explicit timeline restored (R3);",
+   "with": "real boundaries carry long notes and a closing tonic; an explicit timeline made boundaries audible (R3);"
+  },
+  {
+   "id": "W4",
+   "field": "lit/C02.json reasons[C02-R3].links[zenodo.7316611].entailment (optional)",
+   "replace": "lets a generator mark boundaries and closure where the form needs them.",
+   "with": "lets a generator produce boundaries and closure that listeners hear where the form needs them (judged by listeners only; no objective marking measure)."
+  },
+  {
+   "id": "W5",
+   "field": "lit/C02.json reasons[C02-R1].links[arxiv:2405.09901].finding",
+   "replace": "the model was rated significantly better than both phrase-labelled baselines on Boundary Clarity and Phrase Similarity (Sec 5.3, Fig. 3; 95% CIs from within-subject ANOVA).",
+   "with": "the authors report the model significantly outperformed the phrase-labelled baselines on the structural criteria (Boundary Clarity, Phrase Similarity), especially in accompaniment generation (Sec 5.3, Fig. 3; 95% CIs from within-subject ANOVA)."
+  },
+  {
+   "id": "W6",
+   "field": "lit/C02.json reasons[C02-R1].links[icassp43922...].counterevidence, redteam_response R1-F7, argument_note R1",
+   "replace": "Holm-corrected tests are reported only for MELONS against the others, so the PopMNet gaps are not shown to be differences.",
+   "with": "Holm-corrected tests are reported for MELONS against the others and for generated vs real graphs (not significant, which covers PopMNet 2.31 vs 2.54); no PopMNet vs CP-Transformer test is reported, so that gap is not shown to be a difference."
+  },
+  {
+   "id": "W7",
+   "field": "lit/C02.json reasons[C02-R4].contrary[arxiv:2402.08115].finding and bearing; reasons[C02-R4].argument_note; redteam_response R4-F3 and must_answer; argument-nodes/C02.md red-team answers R4",
+   "replace": "feedback beat it in Game of 24 (binary 36%, first error 38% vs 28%) and Blocksworld (binary 60%, first error 87%, all errors 83% vs 68%)",
+   "with": "feedback beat it in Game of 24 (binary 36%, first error 38% vs 28%), and detailed feedback beat it in Blocksworld (first error 87%, all errors 83% vs 68%; binary 60% did not)",
+   "also": "In argument_note, R4-F3 and must_answer: 'feedback beat resampling ... in Game of 24 and Blocksworld' -> 'feedback beat resampling ... in Game of 24 and, with detailed error feedback only, in Blocksworld'. Locator 'Sec 4 (15-round timeout)' -> 'Sec 5 (15-round timeout, PDF pp.7-8)'."
+  },
+  {
+   "id": "W8",
+   "field": "lit/C02.json reasons[C02-R4].argument_note (optional precision)",
+   "replace": "beat execution-feedback loops, which increased latent failures;",
+   "with": "beat execution-feedback loops on latent and total failures (those loops nearly eliminated immediate failures but increased latent ones);"
+  },
+  {
+   "id": "W9",
+   "field": "lit/C02.json reasons[C02-R1].redteam_response R1-F1 and R1-F5; reasons[C02-R4].redteam_response R4-F1, R4-F2, R4-F7, R4-F9",
+   "replace": "stale quotations of earlier revised_text",
+   "with": "R1-F1: '... (trained generators; generated lead sheet, generated structure graph or given form; one or two flat baselines per study; two listening studies; Schoen & Tompits; unvalidated indicators; no LLM-written form plan) ...'. R1-F5: 'revised_text now names the upper layer as a generated lead sheet, generated structure graph or given form and reports two listening studies (15 listeners; 57 participants on 3 selected samples)'. R4-F1: 'Reworded (round 4): a validator as an acceptance test with retries raises the share of plans meeting its rules; the self-critique comparison is scoped to GPT-4-era studies, with 2026 frontier self-checks conceded; a validator detects only what it encodes.' R4-F2 and R4-F9: 'conceded in argument_note'. R4-F7: delete the copied Stechly sentence."
+  },
+  {
+   "id": "W10",
+   "field": "lit/C02.json reasons[C02-R4].contrary[arxiv:2606.14574].locator",
+   "replace": "Sec 5.1 with Table 3 and Fig. 4 (PDF p.9)",
+   "with": "Table 3 (PDF p.7); Sec 5.4 and Fig. 4 (PDF p.9)"
+  },
+  {
+   "id": "W11",
+   "field": "lit/C02.json reasons[C02-R4].links[arxiv:2607.11334].music_domain",
+   "replace": "null",
+   "with": "true"
+  },
+  {
+   "id": "W12",
+   "field": "lit/C02.json reasons[C02-R2].contrary[arxiv:2407.21531].finding (optional)",
+   "replace": "human condition-adherence ratings for this task were middling (GPT-4 6.3, Gemma 4.6, Llama2 4.3, Qwen 2.9; Table 4)",
+   "with": "human condition-adherence ratings for this task were middling on a 10-point scale (GPT-4 6.3, Gemma 4.6, Llama2 4.3, Qwen 2.9; Table 4)"
+  }
+ ],
+ "claim_wording": {
+  "claim": "C02",
+  "revised_claim_current_issue": "None material. 'The upper layers are learned from real songs or written by the authors (MELONS and Compose & Embellish also generate their own)' and the frontier self-check clause match the sources.",
+  "proposed_revised_claim_edits": []
+ },
+ "claims": [
+  {
+   "id": "C02",
+   "comment": "Round 5: round-4 fixes verified and mostly correct. Counts with this file: R1 3 (3 direct), R2 3 (3 direct), R3 5 (4 direct; Naruse restated direct), R4 7 (6 direct; StruSpec counts after the access fix; Kamoi indirect). Remaining fixes: R3 clause (c), R3 note and node warrant attribute a tonic and long-note measure to Naruse that it never made (material); Stechly Blocksworld 'feedback beat resampling' holds only for detailed feedback (four places); MELONS test-reporting wording; SIMMER and Stechly locators; stale red-team responses R1-F1, R1-F5, R4-F1, R4-F2, R4-F9 and the copied sentence in R4-F7; 2607.11334 music_domain. Rerun tools/integrate.py after the fixes (claim-evidence-matrix.csv shows R4 1 direct until this file is included)."
+  }
+ ],
+ "closure": {
+  "verdict": "C02 can close after W1-W3, W6, W7, W9-W11 (W4, W5, W8, W12 optional) and an integrate.py rerun; no further re-review needed if the lead applies them verbatim.",
+  "new_red_team_needed": "no: R4 was reworded in round 4 in the direction the RP-139 red team pushed (narrower, concessions added) and R3 clause (c) is a correction to match the source, not a replaced or broadened reason."
+ },
+ "totals": {
+  "links_reviewed": 12,
+  "supports": 12,
+  "partial": 0,
+  "contrary_entries_reviewed": 9,
+  "contrary_accurate": 7,
+  "contrary_partly_accurate": 1,
+  "contrary_inaccurate": 0,
+  "directness_changed": [
+   "C02-R3 Naruse 2022 indirect -> direct (C02 rule)",
+   "C02-R4 Valmeekam 2023, Huang 2024, Valmeekam-Marquez 2023, Gundawar 2024, Guan 2023 indirect -> direct (C02-R4 rule); StruSpec direct; Kamoi indirect"
+  ],
+  "openalex_calls": 19,
+  "openalex_note": "bearer key header only; no 429"
+ }
+}
