@@ -151,4 +151,4 @@ Dependencies: T046 -> T047 -> T048, T049 -> T050 -> T051.
 
 ## Phase 16: Convergence
 
-- [ ] T053 Write the track-level `chord_snap = 1` in src/mgl/authored_leads.cpp when every engine of the lead takes the parameter, no track-level value exists and only some IN blocks set it explicitly (block values win over the track value, so they stay), so sections without an IN block are snapped too; update the track-level rule in specs/621-mg-621-chord-aware-melody-engines/data-model.md and cover the case in tests/core_standalone/authored_leads_check.cpp per FR-019 (partial)
+- [X] T053 Write the track-level `chord_snap = 1` in src/mgl/authored_leads.cpp when every engine of the lead takes the parameter, no track-level value exists and only some IN blocks set it explicitly (block values win over the track value, so they stay), so sections without an IN block are snapped too; update the track-level rule in specs/621-mg-621-chord-aware-melody-engines/data-model.md and cover the case in tests/core_standalone/authored_leads_check.cpp per FR-019 (partial)

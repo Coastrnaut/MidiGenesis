@@ -310,6 +310,8 @@ request they produce; compile a hand-written plan without the parameter and comp
 - (US7) A lead whose track engine lacks the parameter but an IN block switches to a chord-aware engine: the parameter
   is written in that IN block only.
 - (US7) A lead with a THEME and no engine (the built-in planner's hook lead): nothing is added.
+- (US7) A lead whose engines all take the parameter and one IN block sets `chord_snap` explicitly: the track gets
+  `chord_snap = 1` for its other sections and the block keeps its own value (a block value wins over the track value).
 
 ## Requirements *(mandatory)*
 

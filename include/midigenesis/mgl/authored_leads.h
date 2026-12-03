@@ -25,7 +25,7 @@ struct AuthoredLeadAddition {
 bool engineTakesChordSnap(std::string_view engine);
 
 // Adds chord_snap = 1 per the rules above: at track level when the track engine and every IN-block engine declare it
-// and no chord_snap is present anywhere on the track; otherwise in each IN block whose effective engine (its own or
+// and the track sets no chord_snap (an explicit IN-block value wins over the track value and stays); otherwise in each IN block whose effective engine (its own or
 // the inherited track engine) declares it, unless the track or the block already sets chord_snap. Returns one entry per
 // addition; a second call returns none.
 std::vector<AuthoredLeadAddition> snapAuthoredLeads(Document& doc);

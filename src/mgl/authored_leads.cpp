@@ -34,12 +34,11 @@ std::vector<AuthoredLeadAddition> snapAuthoredLeads(Document& doc) {
     for (auto& t : doc.tracks) {
         if (!isLead(t) || t.params.count(kChordSnapParam)) continue;  // not a lead, or an explicit track value
         const bool trackAware = t.engine && engineTakesChordSnap(*t.engine);
-        bool anyExplicit = false, allAware = trackAware;
-        for (const auto& o : t.overrides) {
-            if (o.params.count(kChordSnapParam)) anyExplicit = true;
+        bool allAware = trackAware;
+        for (const auto& o : t.overrides)
             if (o.engine && !engineTakesChordSnap(*o.engine)) allAware = false;
-        }
-        if (allAware && !anyExplicit) {
+        // Every engine takes it: write the track value; an explicit IN-block value wins over it and stays (FR-022).
+        if (allAware) {
             t.params[kChordSnapParam] = 1.0;
             out.push_back({t.name, "", *t.engine});
             continue;

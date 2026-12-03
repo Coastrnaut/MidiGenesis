@@ -160,7 +160,9 @@ reference), the engine sources. No new external source was needed (S1190-S1199 l
 - **Result (implementation)**: `core.authored_leads` red (stub) then green in Release and core-release. Hand-written
   plans: no text or note change (absent and explicit 0 compile identically); the rewrite adds 3 parameters on the test
   plan (track level, IN block after a switch to a chord-aware engine, IN block keeping the inherited engine), keeps
-  explicit 0 at track and block level and is idempotent.
+  explicit 0 at track and block level and is idempotent. Convergence (T053): a lead whose engines all take the
+  parameter and whose only explicit value sits in one IN block now gets the track value too (the block's value wins
+  there), so its sections without an IN block are snapped; the test plan has 4 additions.
 - **One-step compose finding**: `composeSong` resolves pitch clashes after generation (`orchestrate`: lower-priority
   tracks move by an octave where they meet the lead), so a snapped lead can move other tracks' notes by octaves; their
   onsets, durations and pitch classes stay identical (checked). Songs composed from a one-step AI plan whose lead

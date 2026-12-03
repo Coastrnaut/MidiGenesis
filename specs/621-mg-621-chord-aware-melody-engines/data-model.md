@@ -38,8 +38,8 @@ continuation unit.
 |---|---|
 | lead track | ROLE `lead` or `melody` (case-insensitive) |
 | chord-aware engine | the engine declares a `chord_snap` parameter in the registry |
-| track-level write | track ENGINE chord-aware, every IN-block ENGINE chord-aware, no `chord_snap` on the track or any IN block |
-| IN-block write | otherwise, each IN block whose effective engine is chord-aware and that has no `chord_snap` (and the track has none) |
+| track-level write | track ENGINE chord-aware, every IN-block ENGINE chord-aware, no `chord_snap` on the track (an explicit IN-block value wins over the track value and is kept) |
+| IN-block write | otherwise (an IN block switches to an engine without the parameter), each IN block whose effective engine is chord-aware and that has no `chord_snap` (and the track has none) |
 | explicit value | any `chord_snap` already present (0 or 1) is kept |
 | Addition | track name, section ("" = all sections), engine |
 | ComposeRequest.roleParams | role -> {parameter -> value}; applied only if the role's engine declares the parameter |
