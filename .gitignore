@@ -88,3 +88,4 @@ claude-api.txt
 claude-api.txt
 *.keys.txt
 *-api-keys.txt
+openalex_key
