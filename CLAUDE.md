@@ -59,6 +59,19 @@ After every ledger update regenerate `python -I scripts/feature_evidence.py` and
   and deletes the branch; the slot and its build trees stay (`-List` shows the slots). `CMAKE_SUPPRESS_REGENERATION`
   is ON in the presets, so builds never re-run CMake by themselves: re-run `cmake --preset ...` after changing any
   CMake file (the gate, CI and `agent_slot.ps1` configure explicitly).
+- **Interrupted agents must be resumable (lesson 2026-12-03)**: three agents stopped on a usage limit. One was in
+  the middle of `git merge main` and two had uncommitted edits. Their agent IDs were lost when the lead's context was
+  compacted, so fresh agents had to work out the state again. The limit had also cleared long before the reset date
+  the error message gave. So:
+  - Agents commit work in progress after every Spec Kit step and every logical unit, so a stop leaves a clean slot.
+  - Agents merge main at the start or right before finishing, resolve the whole merge in one go and commit it at
+    once; a merge is never left open while building or testing.
+  - The lead keeps `.claude/worktrees/ROSTER.md` (gitignored) current: one line per running agent with agent id,
+    slot, branch, feature, stage and start time. The lead updates it at every spawn, report and failure, and reads it
+    after a compaction to resume agents with SendMessage instead of starting fresh ones.
+  - When an agent fails (limit, crash), the lead records the slot state in the roster immediately (`git status`,
+    MERGING or not, last commit). It retries a limit failure at the next natural checkpoint instead of waiting for
+    the date in the error message.
 - **Keep CI green**: GitHub Actions (`windows-ci`) must keep building and passing on main. After pushes, check
   `gh run list --branch main` at the next natural checkpoint and fix failures in a scoped commit; never wait or
   block on CI before continuing work.
