@@ -1,0 +1,14 @@
+Scan of tests/**/*.cmake, tests/**/CMakeLists.txt, cmake/*, CMakeLists.txt, src/**/CMakeLists.txt for
+PASS/FAIL/SKIP_REGULAR_EXPRESSION values containing an unescaped ';' (CMake splits them into a list of
+alternative regexes, so any one part matching makes the test pass).
+
+Before the fix (main):
+tests/CMakeLists.txt 1358 governance.release_readiness  "...release readiness: (go|pending|no-go); release: HOLD \(OD-4\)"
+tests/CMakeLists.txt 1394 docs.check                    "docs check: [0-9]+ blocks/[0-9]+ commands verified, .*; 0 defects"
+tests/CMakeLists.txt 1603 cli.aliases_resolve_fallback  "\"fallback\": true.*no genre word in the prompt matched a preset; using the default preset progressive_trance"
+tests/CMakeLists.txt 1611 cli.prompt_preset_fallback    "notice: no genre word in the prompt matched a preset; using the default preset progressive_trance"
+scanned 482
+
+After the fix (';' replaced by '.' in the three literal sentences and by '[^0-9]' before " 0 defects"):
+scanned 482
+Note: cli.aliases_resolve_fallback failed once with the ';'-free regex because MG-634's JSON output (sorted keys) puts "announcement" before "fallback"; the regex was corrected to the real order (product output unchanged) and all three pass.

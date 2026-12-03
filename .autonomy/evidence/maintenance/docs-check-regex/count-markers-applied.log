@@ -1,0 +1,13 @@
+COUNT docs/guides/api-mcp-setup.md:50 mcp-tools: documented 69, product reports 74
+COUNT docs/metrics/README.md:5 metrics: documented 110, product reports 118
+COUNT docs/mgl/README.md:14 mgl-constructs: documented 127, product reports 129
+COUNT README.md:23 mgl-constructs: documented 126, product reports 129
+COUNT README.md:24 metrics: documented 110, product reports 118
+COUNT README.md:29 mcp-tools: documented 69, product reports 74
+docs check: 0 blocks/0 commands verified, 13 count markers, 0 generated pages, 0 samples, 0 links; 6 defects
+applied docs/guides/api-mcp-setup.md:50 mcp-tools 69 -> 74
+applied docs/metrics/README.md:5 metrics 110 -> 118
+applied docs/mgl/README.md:14 mgl-constructs 127 -> 129
+applied README.md:23 mgl-constructs 126 -> 129
+applied README.md:24 metrics 110 -> 118
+applied README.md:29 mcp-tools 69 -> 74

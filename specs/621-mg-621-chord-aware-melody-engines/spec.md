@@ -13,6 +13,11 @@ engines, fix search_cadence_target in 3/4 with phrase_bars 3, add a DENSITY mode
 fractional integer parameters, warn when DENSITY empties strong beats and address the contour engines' low stepwise
 motion seen in pilot P1a."
 
+**Amendment 2026-12-03 (owner-directed)**: after research.md D8, the owner wrote "i think we should redesign as
+required to make it work". The phrase_sentence redesign under `chord_snap = 1` (User Story 6, FR-014..FR-018, SC-006)
+adopts the research proposal docs/lab/mg621-sentence/README.md (variant C-sec with hybrid shifts) and its acceptance
+numbers. Work happens on the slot branch `feat/mg-621-sentence-redesign`.
+
 ## Context
 
 The research lead swept seven lead engines over 2,592 runs inside four lab songs (docs/lab/params/REPORT.md). Five of
@@ -27,6 +32,25 @@ share of only 0.23-0.44 against the 0.60-0.75 band, because their contour spans 
 phrase.
 
 ## Clarifications
+
+### Session 2026-12-03 (owner amendment: sentence redesign)
+
+Resolved autonomously with documented defaults (owner rule: work autonomously).
+
+- Q: What is the "section" inside which the first sentence fixes the basic idea? → A: One engine call, which the MGL
+  compiler makes per track and section; a direct caller of the realiser without a shared theme gets the reuse inside
+  that one plan (a compound period's two sentences still share it).
+- Q: Does the first sentence's own basic idea also take a shift? → A: Yes, every statement (including the first) is
+  placed by the FR-016 rule; for the fitted first statement this is normally a zero shift.
+- Q: How are the guard values measured? → A: Recurrence and chord tones with the MG-621 measuring script
+  (.autonomy/evidence/MG-621/measure_snap.py) on the four lab songs, seeds 1-3; consecutive bar copies, per-song and
+  per-run minima and the relative guard with a companion guard script under the same evidence folder that applies the
+  research definition (a bar copies the bar before when its pitches, onsets within the bar and durations are equal).
+- Q: The core check required snapped output to keep every note's timing; does that still hold for phrase_sentence? →
+  A: No. Later sentences reuse the first sentence's rhythm and the third fragment replaces the approach line, so the
+  redesigned engines keep only the register and phrase layout; the timing check stays for every other engine.
+- Q: Which phrase_* structures take the redesign? → A: Those built from the sentence (plans with a continuation unit):
+  `phrase_sentence` and `phrase_compound_period`. The other six keep the D8 behaviour.
 
 ### Session 2026-12-02
 
@@ -175,11 +199,49 @@ without `span = 7`; compare stepwise ratio.
    least 0.5 and higher than with the default.
 2. **Given** `span` unset, **When** run, **Then** the output is identical to before.
 
+---
+
+### User Story 6 - A sentence lead that agrees with the chords and still recurs (Priority: P1, owner amendment 2026-12-03)
+
+A plan author uses `phrase_sentence` (or `phrase_compound_period`, built from the same sentence) as a lead with
+`PARAM chord_snap = 1`. Inside each section the first sentence fixes the basic idea, fitted to its chords; every later
+sentence of that section states the same idea again, and each continuation is built from fragments of it. Each
+statement is moved as a whole (an exact or a scale-step shift) to put its strong beats on chord tones, so the lead fits
+the harmony and its idea keeps recurring, without looping one bar.
+
+**Why this priority**: The owner directed the redesign ("i think we should redesign as required to make it work")
+after phrase_sentence missed the recurrence target with the statement snap (research.md D8). Research proposal:
+docs/lab/mg621-sentence/README.md (variant C-sec, hybrid shifts).
+
+**Independent Test**: Compile the four lab songs with `phrase_sentence`, `chord_snap = 1`, defaults and seeds 1-3;
+measure strong-beat chord tones, motif recurrence and consecutive bar copies; repeat with `unit_bars = 4` and with
+`chord_snap = 0`.
+
+**Acceptance Scenarios**:
+
+1. **Given** the lab songs with `phrase_sentence` and `chord_snap = 1` at defaults, **When** compiled with seeds 1-3,
+   **Then** the mean strong-beat chord-tone share is at least 0.85 and every song's mean (over seeds) is at least 0.82;
+   the mean motif recurrence is at least 0.75, every run is at least 0.70, and the mean is at least the snap-off mean
+   minus 0.02; no bar is copied by its next two bars.
+2. **Given** the same with `unit_bars = 4`, **When** compiled, **Then** chord tones are at least 0.85 and recurrence at
+   least 0.7 (means).
+3. **Given** a section of two or more sentences, **When** generated with `chord_snap = 1`, **Then** each later
+   sentence's basic idea and repetition restate the first sentence's basic idea, and the continuation fragments restate
+   its opening, each with the same semitone pattern (exact shift) or the same scale-step pattern (scale-step shift);
+   two consecutive fragments never have the same pitches.
+4. **Given** `chord_snap = 0`, **When** any plan is compiled, **Then** the output is byte-identical to before.
+
 ### Edge Cases
 
 - No chord at a strong-beat position (plan without harmony): the note is left unchanged.
 - A chord with chromatic tones (bVI, bVII): the snap may choose a chromatic chord tone; it is still a chord tone.
 - Several chord tones within a fourth: the Clarifications rule decides (deterministic).
+- A section shorter than one sentence: the first (truncated) sentence still fixes the basic idea; statements are cut
+  at the section end and only notes inside the section count when a shift is chosen.
+- `unit_bars = 1`: the cadential unit has no body, so there is no third fragment; `unit_bars` 3 or 4: the third
+  fragment fills half a unit and the rest of the cadential body keeps the stepwise approach line.
+- No shift keeps a statement inside the register and different from the previous fragment: the statement keeps its
+  unshifted pitches.
 - Locked notes (generated material is never locked; snap only touches freshly generated notes).
 - `density_mode = 1` with polyphonic engine output: notes sharing an onset are extended together to the next distinct
   kept onset.
@@ -201,7 +263,9 @@ without `span = 7`; compare stepwise ratio.
   engines move each motif statement as a whole by an extra diatonic shift (at most three scale steps), and the phrase_*
   engines move every statement of one material by the same per-note changes plus the note snap for the free notes, so
   repeated cells keep their intervals; there off-beat notes of a statement may move with it, onsets, durations and
-  velocities stay unchanged, and the strong-beat chord-tone share is at least 0.85 rather than complete.
+  velocities stay unchanged, and the strong-beat chord-tone share is at least 0.85 rather than complete. Amendment 2026-12-03: `phrase_sentence` and
+  `phrase_compound_period` follow FR-014..FR-017 instead, which also changes onsets and durations of later sentences
+  (they restate the first sentence's basic idea).
 - **FR-003**: With `chord_snap = 0` or absent, every engine's output MUST be byte-identical to the output before this
   feature (all catalogue fixture fingerprints and all existing fixture hashes unchanged).
 - **FR-004**: `search_cadence_target` MUST succeed in 3/4 with `phrase_bars = 3` on spans whose last phrase would be a
@@ -229,6 +293,20 @@ without `span = 7`; compare stepwise ratio.
 - **FR-013**: Each fix (3/4 cadence, fractional refusal, density mode, strong-beat warning, snap, span) MUST have a
   regression test.
 
+- **FR-014** (owner amendment 2026-12-03): With `chord_snap = 1`, `phrase_sentence` and `phrase_compound_period` MUST
+  fix the basic idea once per engine call (one track section): the first sentence's basic idea after the per-material
+  fit of FR-002; every basic-idea and repetition statement of that call MUST restate it.
+- **FR-015**: Under the same condition, the continuation MUST consist of fragments of that basic idea (its first half):
+  two in the continuation unit and a third in place of the cadential approach line (the approach line keeps any rest
+  of the cadential body longer than half a unit); the cadence note rule is unchanged.
+- **FR-016**: Each statement MUST take one whole-statement shift: an exact transposition of -12..12 semitones that keeps
+  every note in the scale (0 always allowed) or a scale-step shift of -3..3 that keeps each note's chromatic offset,
+  every note inside the register; the shift with the most strong-beat chord tones (notes inside the section only) wins,
+  exact over scale-step on equal counts, then the smaller shift, then downwards.
+- **FR-017**: A fragment MUST NOT take the same pitches as the fragment before it (the next best shift is used).
+- **FR-018**: The other phrase_* structures and every other engine keep their MG-621 D8 behaviour; with `chord_snap = 0`
+  every output is byte-identical (FR-003). Random draws stay aligned: every sentence still draws its three materials.
+
 ### Non-functional Requirements
 
 - **NFR-001**: All changes in generation stay in the Qt-free, network-free core; the Qt-free core build and its tests
@@ -242,6 +320,8 @@ without `span = 7`; compare stepwise ratio.
 - Changing any engine default, choosing the half-cadence pitch from the chord (research P2 part 1, left for later), a
   thinning mode that prefers strong-beat notes, a new MGL keyword, or any change to THEME tagging (MG-615) or plan lint
   (MG-619).
+- Reusing the basic idea across sections of the same type (research variant C): a later follow-up behind its own
+  opt-in parameter, not part of the amendment.
 - Any listening claim: the measures are symbolic guards, not quality judgements.
 
 ### Error states
@@ -269,8 +349,14 @@ without `span = 7`; compare stepwise ratio.
   share of at least 0.85 over the four lab songs (seeds 1-3) and a mean motif recurrence of at least 0.7, at the
   acceptance parameters of Clarifications (defaults; `motif_sequence_up` `length = 3`; `phrase_sentence`
   `unit_bars = 4`); the default-parameter rows of those two engines are reported, not hidden. Lead follow-up: the
-  target is all five at defaults; motif_sequence_up meets it with the statement snap, phrase_sentence does not (see
-  research.md D8 for the measured values and the reason).
+  target is all five at defaults; motif_sequence_up meets it with the statement snap, phrase_sentence did not with
+  the D8 statement snap (research.md D8); the owner-directed redesign (US6, FR-014..FR-018, SC-006) replaces its
+  target and meets it (0.941 / 0.868 at defaults, research.md D9).
+- **SC-006** (owner amendment 2026-12-03, research proposal docs/lab/mg621-sentence/README.md): `phrase_sentence` with
+  `chord_snap = 1` at defaults on the four lab songs (seeds 1-3): strong-beat chord tones mean >= 0.85 and every song
+  >= 0.82; motif recurrence mean >= 0.75 and every run >= 0.70; snap-on recurrence mean >= snap-off mean - 0.02; at
+  most 1 consecutive bar copy in every run; with `unit_bars = 4` >= 0.85 / >= 0.7; snap off byte-identical (snap-off
+  rows 0.499 / 0.702 and catalogue fixtures unchanged); the four other chord-blind engines keep their measured values.
 - **SC-002**: 0 catalogue fixture fingerprints and 0 existing fixture hashes change with the new options off.
 - **SC-003**: The lab folk song compiles with `search_cadence_target` and `phrase_bars = 3` for seeds 1-3 (0 failures,
   against 27 of 27 before).

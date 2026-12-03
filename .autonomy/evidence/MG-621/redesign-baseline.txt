@@ -1,0 +1,4 @@
+MG-621 sentence redesign: pre-change binary for the snap-off identity comparison
+source commit: 2970799e (main), phrase_architecture.cpp unchanged
+binary: build/windows-msvc/Release/midigenesis.exe copied to out/mg621-baseline/midigenesis.exe (gitignored)
+sha256: 7dc0c9ce260fc8c58d35d119f887176966c58855977ca980214a3be51ad63d81
