@@ -34,3 +34,7 @@ From `C:/GIT/MidiGenesis/docs/lab/paper` (Python `-I`):
 - R3 counts per review-round3-C19: 4 counted, 1 direct; Stober and Dornis recorded partial.
 - Restated to match the code: reference and licence labels are user declarations checked only for form. ReferenceCorpus::add discards the label (src/analysis/analysis.cpp:615-619), analyzeBatchDiversity checks and does not store it (src/analysis/diversity.cpp:40-42, 101-103), and licence text is stored only for archive assets (src/workspace/archive.cpp:50-53) and SoundFonts (src/export/package.cpp:47-50). Nothing is recorded for references.
 - Stalnaker, Lee and Liang contrary entries carry verified source_url; the Agnew contrary duplicate carries cache_source_url and cache_sha256.
+
+## Results (review-round4-C19)
+
+- revised_text: "reliably only when an audit checks it"; "licence texts attached to material (archive assets, approved SoundFonts)". Note and must_answer: SoundFont rule applies to approved entries only (package.cpp:49); extension and worker manifests (extensions.cpp:30-39, worker.cpp:92) carry code and model licences, equally unverified. Bandy URL versioned (v1). R3 stays 4 / 1.

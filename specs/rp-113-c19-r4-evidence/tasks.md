@@ -80,3 +80,7 @@ runs tools/integrate.py.
 - [X] T024 Add cache_source_url to Pichot et al. (OSF download URL whose download sha256 equals the cached docx), set version "accepted manuscript (PsyArXiv)" and review_status "reviewed (review-round3-C19)", in lit/C19.json per review-round3-C19 links[C19-R4 Pichot] and provenance_check (missing)
 - [X] T025 Correct Miles et al.: overall effect small (Cohen's d = 0.289); d = 0.96 is the positive chorus-to-chorus surprise difference only; add verified source_url to the Miles and Song contrary entries, in lit/C19.json per review-round3-C19 contrary_reviews[C19-R4] (partial)
 - [X] T026 Update reasons[C19-R4].argument_note: drop stale "awaiting re-review" markers for reviewed works, give Miles et al.'s small d, note that Madison and Schiolde's novelty is unfamiliarity through repetition; add reasons[C19-R4].review_response, in lit/C19.json per review-round3-C19 argument_notes[C19-R4] (partial)
+
+## Phase 8: Convergence
+
+- [X] T027 Add 34(1):2-13 to the Pichot et al. venue (Creativity Research Journal; published twin 10.1080/10400419.2021.1997176), update its R4 redteam_response action (counted, indirect, provenance recorded) and add R4 review_response items, in lit/C19.json per review-round4-C19 links[C19-R4 Pichot] and redteam_answer_review (partial)
