@@ -1,0 +1,96 @@
+---
+
+description: "Task list for MG-639 Build cache and project count"
+
+---
+
+# Tasks: MG-639 Build cache and project count
+
+**Input**: Design documents from `specs/639-mg-639-build-cache-and-project-count/`
+
+**Prerequisites**: plan.md, spec.md, research.md, data-model.md, contracts/build-interfaces.md, quickstart.md
+
+**Tests**: Test-first (constitution V): the detection and guard tests are written and run red before the module and
+the runner changes. The full Release and core Release suites are the no-behaviour-change regression.
+
+## Format: `[ID] [P?] [Story] Description`
+
+## Phase 1: Setup
+
+- [ ] T001 Measuring script with host-load sampling and refusal of preset trees in scripts/build_timing.ps1 (FR-009)
+- [ ] T002 Before measurement at df3281c4: full and core presets in fresh dirs build/mg639-before-full and build/mg639-before-core, results in .autonomy/evidence/MG-639/<stamp>-before/ (FR-010, SC-004)
+- [ ] T003 Before baselines: save `ctest -N` of both before trees and `mg_core_tests|mg_qt_tests|mg_studio_tests --list` of the before full tree to .autonomy/evidence/MG-639/<stamp>-before/ (FR-008)
+
+## Phase 2: Foundational
+
+- [ ] T004 Register a new test file tests/build.cmake with one `include()` line in tests/CMakeLists.txt (merge-friendly; plan Structure Decision)
+
+## Phase 3: User Story 1 - Fewer projects, identical results (Priority: P1) MVP
+
+**Goal**: remove Qt code-generation helper projects from test programs that do not need them, with a guard.
+
+**Independent Test**: project count and `ctest -N` / runner `--list` equality before vs after; suites pass.
+
+- [ ] T005 [P] [US1] Scanner fixtures in tests/fixtures/build/autogen/ (plain.cpp none; qobject.cpp Q_OBJECT; gadget_header.cpp + gadget_header.h with Q_GADGET in the same-name header; moc_include.cpp including "moc_include.moc"; ui_include.cpp including "ui_form.h"; comment_only.cpp mentioning QObject without macros)
+- [ ] T006 [US1] Guard test tests/cmake/autogen_guard_test.cmake (cmake -P: expected need/no-need per fixture) registered as `build.autogen_guard` in tests/build.cmake; run red (helper missing) and log to .autonomy/evidence/MG-639/red-phase.log
+- [ ] T007 [US1] Implement `mg_sources_need_autogen(<out> <base-dir> <sources>...)` in tests/cmake/MidiGenesisTestRunners.cmake (FR-006)
+- [ ] T008 [US1] `mg_test_program` sets AUTOMOC/AUTOUIC/AUTORCC OFF on each program right after add_library; runners get the same OFF; signature unchanged (FR-005, FR-007)
+- [ ] T009 [US1] `mg_finalize_test_runners` guard: for Qt programs (level >= 1) with AUTOMOC OFF, fail with the contract message naming program, runner, file and fix (FR-006); for Qt-free programs (level 0) force AUTOMOC/AUTOUIC/AUTORCC OFF even if set (FR-005, analyze finding I1)
+- [ ] T010 [US1] Reconfigure the slot trees (`cmake --preset windows-msvc`, `cmake --preset windows-msvc-core`), build Release and core Release with -j 16, run `ctest -R "^build\."` in both (green)
+- [ ] T011 [US1] After project counts and equality: `ctest -N` and runner `--list` diffs vs the before files, saved to .autonomy/evidence/MG-639/<stamp>-after/ (SC-001, SC-002)
+
+## Phase 4: User Story 2 - Compiler cache when installed (Priority: P2)
+
+**Goal**: optional sccache use only via supported launchers, never downloaded.
+
+**Independent Test**: `build.compiler_cache` covers all five statuses; real trees report `absent`.
+
+- [ ] T012 [US2] Cache test tests/cmake/compiler_cache_test.cmake (cmake -P scenarios: disabled; absent with MG_SCCACHE_PROGRAM NOTFOUND and empty search path; present+Ninja with a labelled stub file -> active, launcher set for C and CXX, MSVC debug format `$<$<CONFIG:Debug,RelWithDebInfo>:Embedded>`; present+user debug format kept; present+Visual Studio -> unsupported-generator, no launcher; user launcher -> user-launcher unchanged) registered as `build.compiler_cache` in tests/build.cmake; run red first (module missing), log appended to red-phase.log
+- [ ] T013 [US2] Implement cmake/MidiGenesisCompilerCache.cmake: option `MIDIGENESIS_COMPILER_CACHE` (default ON), `find_program(MG_SCCACHE_PROGRAM NAMES sccache)`, status `MG_COMPILER_CACHE_STATUS` in {disabled, user-launcher, absent, unsupported-generator, active}, status message; never runs the program (FR-001..FR-004, FR-012)
+- [ ] T014 [US2] Include the module in CMakeLists.txt after `project()` and before any target; reconfigure; check `MG_COMPILER_CACHE_STATUS=absent` in both slot caches; add a status assertion of the real tree to the test (VS generator never `active`)
+
+## Phase 5: User Story 3 - Measured before/after timings (Priority: P2)
+
+**Goal**: recorded timings with conditions.
+
+**Independent Test**: JSON files contain every step with exit code, seconds and host load.
+
+- [ ] T015 [US3] After measurement on the feature head: same script and steps, fresh dirs build/mg639-after-full and build/mg639-after-core, results in .autonomy/evidence/MG-639/<stamp>-after/ (FR-010, SC-004)
+- [ ] T016 [US3] Summary .autonomy/evidence/MG-639/README.md: table of before/after per step with load and concurrency, project counts, equality proof, suite results, limitations (loaded host; idle 500 s comparison open for the lead; cache-present path stub-only) (FR-013)
+
+## Phase 6: Polish & Cross-Cutting
+
+- [ ] T017 [P] Document the cache option, statuses, generator limit, /Z7 vs /Zi, code-generation default and the guard, and the measuring script in docs/guides/build.md (FR-011)
+- [ ] T018 Full Release ctest and core Release ctest on the slot trees; logs to .autonomy/evidence/MG-639/ (SC-003)
+- [ ] T019 Remove the measurement build dirs build/mg639-* (feature-owned, gitignored); leave the slot clean and committed
+
+## Optional real validation (not performed here)
+
+- An idle-machine rerun of `scripts/build_timing.ps1 -Steps ctest` by the lead, compared with the 500 s baseline.
+- A real sccache run with a Ninja configure on a machine where sccache is installed (not installed on this host).
+
+## Dependencies & Execution Order
+
+- T001 -> T002 -> T003 (before measurements must finish before any CMake/source edit).
+- T004 -> T005..T009 (US1) and T012..T014 (US2); US1 and US2 touch different files and can be implemented in either order.
+- T010/T011 after T009 and T014; T015 after T014; T016 after T015; T018 after T014; T019 last.
+
+## Parallel Opportunities
+
+- T005 fixtures and T017 documentation are independent of the CMake edits.
+- Measurement steps are serialized (one build at a time from this slot) to keep the pairs comparable.
+
+## Implementation Strategy
+
+MVP is US1 (project count with identical behaviour); US2 adds the optional cache; US3 records the evidence.
+
+## Requirement map
+
+| Requirement | Tasks / tests |
+|---|---|
+| FR-001..FR-004 | T012-T014, `build.compiler_cache` |
+| FR-005..FR-007 | T005-T009, `build.autogen_guard`, T010 |
+| FR-008 | T003, T011, T018 |
+| FR-009, FR-010, FR-013 | T001, T002, T015, T016 |
+| FR-011 | T017 |
+| FR-012 | T013 (no execution), T018 (unchanged suites) |
