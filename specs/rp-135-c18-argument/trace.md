@@ -103,3 +103,15 @@ Counting-field check (T026): C18.json parses; 19 links, all `access == "full_tex
 
 Word count after revision: 274 (wc -w, heading included). Counted links (integrate.py logic run on a scratch copy): R1 5/3, R2 4/2, R3 4/0, R4 5/4.
 Counting-field check: all 9 revision-3 links have source_url, access full_text and cache_sha256. 10 older links (revision < 3) have `url`, access full_text and cache_sha256 but no `source_url`; integrate.py counts them (provenance rule applies to revision >= 3 only). Reported to the lead, not changed.
+
+## Round 5 revision (review-round5-C18, 2026-12-03)
+
+| Node sentence (changed) | Source |
+|---|---|
+| Warrant R1 without Flexer 2007 | review-round5 links ismir:2007-341 partial (artist effect only, no album analysis) |
+| Warrant R4 names SSIMuse | counted direct link arxiv:2509.13658 |
+| Qualifier: R1 shows checkability against a baseline, not a palette effect | C18-R1 revised_text and argument_note (per-song album precision 13.86% vs artist 8.14%, Flexer and Schnitzer) |
+| Qualifier: transformed copies caught only inconsistently, even by experts (Sturm) | Sturm Table 2 (pdftotext -raw, re-read): 3745 flagged by judge A; 4589 A, D; 6951 A, B, C; 98 only in stage 3; Sec 4.1 prose conflicts (recorded as source_inconsistency) |
+| Counterargument cites "(RP-155)" | shortened from "(red team RP-155)" for the word limit |
+
+Word count: 275 (wc -w, heading included). Counted links (integrate.py on a scratch copy): R1 4/3, R2 4/2, R3 4/0, R4 5/4. Counting-field check unchanged: all revision-3 links complete; the same 10 older links (revision < 3) lack source_url but carry url, full_text and sha256 and are counted.
