@@ -2,6 +2,7 @@
 // Lane colours/patterns equal the piano roll's (makeRenderTheme + noteStyle) for every ID x theme x custom-colour
 // case; density counts equal a brute-force column oracle; mute/solo/lock cue truth table; shared selection property
 // test with the layer-model synchronizer; lane hit test; draw-list lanes; the song is never changed.
+#include "mg_test_main.h"
 #include <algorithm>
 #include <cstdint>
 #include <cstdio>
@@ -324,7 +325,7 @@ int hitsAndDraw() {
 
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(timeline_lanes_check) {
     if (colours()) return 1;
     if (density()) return 1;
     if (cues()) return 1;

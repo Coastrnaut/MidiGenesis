@@ -3,6 +3,7 @@
 // instrument-preview owner play that pitch (label "key audition", the active track's program, the keyboard's
 // velocity); release, Escape, focus loss, hide and destroying the keyboard leave nothing playing; another transport
 // owner ends the audition and the later release is harmless; nothing edits the song.
+#include "mg_test_main.h"
 #include <QAction>
 #include <QTemporaryDir>
 #include <QtTest>
@@ -162,5 +163,5 @@ private slots:
     }
 };
 
-QTEST_MAIN(TestLayeredRollAuditionBridge)
+MG_QTEST_MAIN(test_layered_roll_audition_bridge, TestLayeredRollAuditionBridge)
 #include "test_layered_roll_audition_bridge.moc"

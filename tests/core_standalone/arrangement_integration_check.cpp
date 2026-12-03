@@ -4,6 +4,7 @@
 // (section move, region lock, template alternative, agent candidate), restart (a new service over the same store), then
 // export the full song and the alternative and verify exact duration, the conductor track, constraints and branch
 // provenance; the agent overlay and the timeline comparison read without writing. Timings are printed as measurements.
+#include "mg_test_main.h"
 #include <chrono>
 #include <cstdio>
 #include <optional>
@@ -115,7 +116,7 @@ Result<Exported> exportAndReread(const Composition& c) {
 
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(arrangement_integration_check) {
     const auto t0 = std::chrono::steady_clock::now();
     ws::MemoryWorkspaceStore store;
     std::optional<ws::WorkspaceService> svc;

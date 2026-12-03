@@ -6,6 +6,7 @@
 // access key of the live menu bar and none repeats within a tab; an offline-fallback refusal and choice are announced
 // through the MG-537 alert center (assertive, then polite) without moving focus; decision rows state their state in words.
 // Automated offscreen evidence about the software only: not a Narrator walkthrough (owner-pending, MG-540).
+#include "mg_test_main.h"
 #include <QAbstractButton>
 #include <QDockWidget>
 #include <QGroupBox>
@@ -232,5 +233,5 @@ void TestComposerAccessibility::composerTabsAreKeyboardAccessible() {
           controlsChecked, int(menuKeys.size()));
 }
 
-QTEST_MAIN(TestComposerAccessibility)
+MG_QTEST_MAIN(test_composer_accessibility, TestComposerAccessibility)
 #include "test_composer_accessibility.moc"

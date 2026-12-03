@@ -1,6 +1,7 @@
 // MG-266 form and recurrence metrics: AABA vs shuffled controls, transposed repeats, phrase lengths, the
 // quadratic cap and unknowns (worked values in comments). Written before the implementation.
 // 4/4, PPQ 480: a sixteenth = 120 ticks, a bar = 1920 ticks.
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include <QElapsedTimer>
@@ -247,5 +248,5 @@ private slots:
     }
 };
 
-QTEST_GUILESS_MAIN(TestMetricForm)
+MG_QTEST_GUILESS_MAIN(test_metric_form, TestMetricForm)
 #include "test_metric_form.moc"

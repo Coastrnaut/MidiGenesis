@@ -12,6 +12,7 @@
 // target's discoverability when the step starts. Each plan ends with an oracle that decides completed / not_possible /
 // script_error, and is timed with QElapsedTimer. Five MG-303 failure points are replayed as probes.
 // Exit codes: 0 ok, 1 script error / unstable counts / network object / path leak, 2 usage or not offscreen.
+#include "mg_test_main.h"
 #include <QAbstractButton>
 #include <QAction>
 #include <QApplication>
@@ -1116,7 +1117,7 @@ QString cpuName() {
 
 }  // namespace
 
-int main(int argc, char** argv) {
+MG_TEST_MAIN_ARGS(ux_baseline, int argc, char** argv) {
     QApplication::setAttribute(Qt::AA_DontUseNativeDialogs);  // Qt widget dialogs, never OS pickers
     QApplication app(argc, argv);
     QApplication::setApplicationName(QStringLiteral("MidiGenesis UX baseline"));

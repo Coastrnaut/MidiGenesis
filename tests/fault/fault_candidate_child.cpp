@@ -11,6 +11,7 @@
 //   returned  prints "READY returned <json>" (fingerprint with the candidate record hash) after the store returned and
 //             before any view refresh; the test kills it.
 // Offline; the result is a scripted fixture, nothing is sent to any provider.
+#include "mg_test_main.h"
 #include <QCoreApplication>
 
 #include <cstdio>
@@ -31,7 +32,7 @@ constexpr const char* kTool = "fault_candidate_child";
 bool isCommit(const std::string& sql) { return sql.find("COMMIT") != std::string::npos && sql.size() < 32; }
 }  // namespace
 
-int main(int argc, char** argv) {
+MG_TEST_MAIN_ARGS(fault_candidate_child, int argc, char** argv) {
     QCoreApplication app(argc, argv);
     if (argc < 3) {
         std::fprintf(stderr, "usage: fault_candidate_child <song-folder> count|kill <tx> <before|after>|returned\n");

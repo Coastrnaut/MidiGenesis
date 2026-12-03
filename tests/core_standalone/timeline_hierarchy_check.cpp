@@ -3,6 +3,7 @@
 // gaps, overlaps); every valid note is in exactly one clip; the song is byte-identical after build and queries; a
 // model built before an edit is stale afterwards; plan status none/matched/detached/unloadable; typed refusals; the
 // type is read-only (compile-time checks); a 160-bar 100,000-note song builds (time printed, not a threshold).
+#include "mg_test_main.h"
 #include <algorithm>
 #include <chrono>
 #include <cstdint>
@@ -422,7 +423,7 @@ int large() {
 
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(timeline_hierarchy_check) {
     if (fixedFixture()) return 1;
     if (staleness()) return 1;
     if (planStatuses()) return 1;

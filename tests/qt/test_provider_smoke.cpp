@@ -3,6 +3,7 @@
 // The key file below holds fake keys and fake addresses; the tests prove that the tool never sends more than the
 // approved requests, never uses a model outside the approved scope, never talks to a non-HTTPS or non-allowlisted
 // host and never writes key text or the account e-mail into any evidence file.
+#include "mg_test_main.h"
 #include <QDir>
 #include <QFile>
 #include <QJsonArray>
@@ -439,5 +440,5 @@ void TestProviderSmoke::evidenceWriterRefusesSecrets() {
     QCOMPARE(mgsmoke::scanForSecrets(dir.path(), {}), QStringList({"leak.txt"}));
 }
 
-QTEST_MAIN(TestProviderSmoke)
+MG_QTEST_MAIN(test_provider_smoke, TestProviderSmoke)
 #include "test_provider_smoke.moc"

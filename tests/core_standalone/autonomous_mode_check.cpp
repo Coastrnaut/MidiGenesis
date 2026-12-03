@@ -1,6 +1,7 @@
 // Qt-free MG-369 autonomous mode check (mg_core only; every preset including core-only): explicit start, a request
 // limit enforced from journal rows, safe results staged on the draft with checkpoints, main unchanged until the
 // person's promotion.
+#include "mg_test_main.h"
 #include <cstdio>
 #include <string>
 
@@ -12,7 +13,7 @@
 using namespace mg;
 using namespace mg::orch;
 
-int main() {
+MG_TEST_MAIN(autonomous_mode_check) {
     ws::MemoryWorkspaceStore store;
     ws::IdGenerator ids;
     auto song = ws::WorkspaceService::create(store, "auto", ids).take();

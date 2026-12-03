@@ -2,6 +2,7 @@
 // (a replaceable hook; the default is a QMessageBox with Cancel as the default button), that cancelling writes
 // nothing, byte identity with File > Export production MIDI, that the song is unchanged, and naming.
 // No listening is claimed.
+#include "mg_test_main.h"
 #include <QAction>
 #include <QCheckBox>
 #include <QDir>
@@ -161,5 +162,5 @@ private slots:
     }
 };
 
-QTEST_MAIN(TestExportAssistant)
+MG_QTEST_MAIN(test_export_assistant, TestExportAssistant)
 #include "test_export_assistant.moc"

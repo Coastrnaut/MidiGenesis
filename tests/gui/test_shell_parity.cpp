@@ -7,6 +7,7 @@
 // - end to end in Studio 2.0 on a song workspace: compose offline, edit (one undo step), Arrange, Analyze, History,
 //   undo, reopen.
 // Prints the parity summary (recorded in docs/round3/ux/shell-parity.md).
+#include "mg_test_main.h"
 #include <QAction>
 #include <QCheckBox>
 #include <QPlainTextEdit>
@@ -405,5 +406,5 @@ void TestShellParity::endToEndInStudio2() {
     QCOMPARE(noteCount(again.document()->comp()), notesSaved);
 }
 
-QTEST_MAIN(TestShellParity)
+MG_QTEST_MAIN(test_shell_parity, TestShellParity)
 #include "test_shell_parity.moc"

@@ -8,6 +8,7 @@
 // - findNote / track equal a linear scan for every ID; unknown IDs -> null;
 // - GridCache: 2,000 random view sequences with revisits, cached == fresh, size <= 16, counters;
 // - timings with the host description (sanity bounds only; the distributions go to the evidence log).
+#include "mg_test_main.h"
 #include <algorithm>
 #include <chrono>
 #include <cstdint>
@@ -244,7 +245,7 @@ int cache(const Composition& song, const Scene& scene) {
 
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(pianoroll_stress_check) {
     std::printf("host: %s\n", hostDescription().c_str());
     const auto g0 = Clock::now();
     const Composition song = stressSong(7);

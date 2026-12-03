@@ -1,6 +1,7 @@
 // MG-520 piano key audition (offscreen studio, logical playback: no audio device, no speaker claim). A key plays
 // through the active track's instrument via the shared transport and every stop path leaves nothing sounding.
 // Also the MG-515 follow-up: the track panel program box refuses locked tracks.
+#include "mg_test_main.h"
 #include <QAction>
 #include <QSignalSpy>
 #include <QSpinBox>
@@ -299,5 +300,5 @@ private slots:
     }
 };
 
-QTEST_MAIN(TestKeyAudition)
+MG_QTEST_MAIN(test_key_audition, TestKeyAudition)
 #include "test_key_audition.moc"

@@ -4,6 +4,7 @@
 // summary (user provenance, sufficiency label) equal an independent fit; reset retires the task's choices while every
 // candidate, version, annotation and the music stay; choices after a reset count again; nothing creates a provider
 // attempt and no reason appears in the task's role context; everything survives reopen; read-only refuses changes.
+#include "mg_test_main.h"
 #include <cstdio>
 #include <string>
 
@@ -26,7 +27,7 @@ std::string heads(ws::WorkspaceService& song) {
 }
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(preference_feedback_check) {
     ws::MemoryWorkspaceStore store;
     ws::IdGenerator ids;
     auto song = ws::WorkspaceService::create(store, "prefer", ids).take();

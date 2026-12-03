@@ -2,6 +2,7 @@
 // One version per gesture, reattach reproduces the exact score, manual edits and approvals share the stale check and the
 // lock check (one table), lock changes as kind lock_change, undo/redo as appended versions, refresh after another
 // writer, no-op and malformed-token refusals, read-only storage and plan detachment without recompilation.
+#include "mg_test_main.h"
 #include <cstdio>
 #include <string>
 #include <vector>
@@ -231,7 +232,7 @@ int checkPlanDetachedNotRecompiled() {
 
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(workspace_document_bridge_core_check) {
     int fails = 0;
     fails += checkVersionsAndReattach();
     fails += checkNoopAndValidation();

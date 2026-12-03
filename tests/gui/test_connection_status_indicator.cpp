@@ -1,6 +1,7 @@
 // MG-590 persistent AI connection status widget: text for every state (never colour alone), Retry visibility and
 // keyboard reachability, alert-center posts for every announced transition (assertive for failures), Retry emits a
 // check of the SAME provider and never twice in a row. No provider, no network: failures are typed values.
+#include "mg_test_main.h"
 #include <QLabel>
 #include <QSignalSpy>
 #include <QToolButton>
@@ -123,5 +124,5 @@ void TestConnectionStatusIndicator::requestLevelFailureIsSilent() {
     QVERIFY(posts.empty());
 }
 
-QTEST_MAIN(TestConnectionStatusIndicator)
+MG_QTEST_MAIN(test_connection_status_indicator, TestConnectionStatusIndicator)
 #include "test_connection_status_indicator.moc"

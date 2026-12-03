@@ -3,6 +3,7 @@
 // independent per-item oracle (bar arithmetic on the fixture), preview == commit, undo exact, outside material
 // identical, every lock kind refused with the song unchanged, stale refusal, invalid arguments, overlap, meter
 // refusal, tempo notice, determinism and a 10,000-note timing (printed as a measurement; asserted under 1 s).
+#include "mg_test_main.h"
 #include <chrono>
 #include <cstdio>
 #include <map>
@@ -381,7 +382,7 @@ int checkPerformance() {
 
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(section_edit_check) {
     CHECK(checkMove() == 0);
     CHECK(checkDuplicate() == 0);
     CHECK(checkResizeSplit() == 0);

@@ -2,6 +2,7 @@
 // stored plan of the current version is shown with its source; a preview from the brief panel says it is a preview;
 // the advanced view is read-only and equals the canonical MGL text of the shown plan, which parses back to the same
 // document; showing, previewing and toggling change neither the revision token nor the checkpoints, and send nothing.
+#include "mg_test_main.h"
 #include <QCheckBox>
 #include <QLabel>
 #include <QPlainTextEdit>
@@ -127,5 +128,5 @@ private slots:
     }
 };
 
-QTEST_MAIN(TestPlanCardPanel)
+MG_QTEST_MAIN(test_plan_card_panel, TestPlanCardPanel)
 #include "test_plan_card_panel.moc"

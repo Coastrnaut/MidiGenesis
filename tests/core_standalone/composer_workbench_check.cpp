@@ -1,6 +1,7 @@
 // Qt-free composer workbench check (MG-293): links only mg_core and runs in every preset including the core-only one.
 // Load an inline original plan, lock a track, generate offline proposals, preview each without mutation, approve one
 // and confirm the lock digest is unchanged and the approved piece equals the previewed candidate.
+#include "mg_test_main.h"
 #include <cstdio>
 #include <string>
 
@@ -14,7 +15,7 @@ const char* kPlan = "MGL 1\nCOMPOSITION \"Workbench core check\"\nPPQ 96\nTEMPO 
                     "TRACK MEL { ROLE lead; THEME T }\nTRACK BASS { ENGINE bass_octave; ROLE bass }\n";
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(composer_workbench_core_check) {
     namespace wb = mg::orch::wb;
     auto loaded = wb::loadPlan(kPlan, 3);
     CHECK(loaded.ok());

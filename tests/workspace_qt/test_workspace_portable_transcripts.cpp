@@ -5,6 +5,7 @@
 // songs open through the workspace service and read every version without any cipher; the protected archive keeps the
 // ciphertext byte for byte, never the plaintext; on the import side a different key (another machine or account) is
 // refused while key A still opens it (the ciphertext is intact). Real DPAPI across machines is not exercised.
+#include "mg_test_main.h"
 #include <QDir>
 #include <QFile>
 #include <QTemporaryDir>
@@ -231,5 +232,5 @@ private slots:
     }
 };
 
-QTEST_GUILESS_MAIN(TestWorkspacePortableTranscripts)
+MG_QTEST_GUILESS_MAIN(test_workspace_portable_transcripts, TestWorkspacePortableTranscripts)
 #include "test_workspace_portable_transcripts.moc"

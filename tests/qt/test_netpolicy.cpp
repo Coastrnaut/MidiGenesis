@@ -1,5 +1,6 @@
 // MG-139: provider networking policy. Offline by default; loopback in local-only mode; explicit HTTPS allowlist
 // in approved-remote mode. Pure policy evaluation (no DNS) plus a zero-connection check for the offline default.
+#include "mg_test_main.h"
 #include <QSettings>
 #include <QTcpServer>
 #include <QTemporaryDir>
@@ -129,5 +130,5 @@ private slots:
     }
 };
 
-QTEST_GUILESS_MAIN(TestNetPolicy)
+MG_QTEST_GUILESS_MAIN(test_netpolicy, TestNetPolicy)
 #include "test_netpolicy.moc"

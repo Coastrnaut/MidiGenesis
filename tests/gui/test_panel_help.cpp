@@ -8,6 +8,7 @@
 //   with a song that has notes, the Tracks empty state is gone;
 // - the help button is focusable, named and emits helpRequested with the catalogue id; an unknown id shows no text;
 // - nothing is stored and no network object is created.
+#include "mg_test_main.h"
 #include <QAbstractButton>
 #include <QApplication>
 #include <QDockWidget>
@@ -270,5 +271,5 @@ void TestPanelHelp::helpButtonAndComponent() {
     QVERIFY(!h->emptyStateShown());
 }
 
-QTEST_MAIN(TestPanelHelp)
+MG_QTEST_MAIN(test_panel_help, TestPanelHelp)
 #include "test_panel_help.moc"

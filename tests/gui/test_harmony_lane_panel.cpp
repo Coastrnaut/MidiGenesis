@@ -1,6 +1,7 @@
 // MG-439 harmony lane panel (offscreen): spoken names; the lane lists chords by bar and beat; keyboard select, edit,
 // preview and commit is one undo step equal to the core preview; an outside edit drops the pending preview so a stale
 // reference is never committed; locked chords are refused with a reason.
+#include "mg_test_main.h"
 #include <QCheckBox>
 #include <QComboBox>
 #include <QLineEdit>
@@ -129,5 +130,5 @@ private slots:
     }
 };
 
-QTEST_MAIN(TestHarmonyLanePanel)
+MG_QTEST_MAIN(test_harmony_lane_panel, TestHarmonyLanePanel)
 #include "test_harmony_lane_panel.moc"

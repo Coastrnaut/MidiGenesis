@@ -2,6 +2,7 @@
 //   MOCK             every behaviour slot below drives MockMidiInputPort (no device, no driver);
 //   API-ENUMERATION  winmmEnumerationSmoke reads the real WinMM device list, opens nothing, asserts no count;
 //   ACTUAL           playing a real device is owner-pending and never performed or claimed here.
+#include "mg_test_main.h"
 #include <QComboBox>
 #include <QLabel>
 #include <QPushButton>
@@ -311,5 +312,5 @@ private slots:
     }
 };
 
-QTEST_MAIN(TestMidiInput)
+MG_QTEST_MAIN(test_midi_input, TestMidiInput)
 #include "test_midi_input.moc"

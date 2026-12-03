@@ -1,6 +1,7 @@
 // MG-180 acceptance: a score accepted from a provider answer (127.0.0.1 mock, synthetic plan) is reproduced
 // byte-for-byte by replaying the saved, redacted and encrypted transcript after the mock is gone. Also: audit file
 // integrity, encryption, privacy and retention. Fake strings only; a mock reply never counts as a real model result.
+#include "mg_test_main.h"
 #include <QDir>
 #include <QFile>
 #include <QJsonArray>
@@ -191,5 +192,5 @@ void TestAuditReplay::storeRetentionAndDeletion() {
     QVERIFY(store.sessions().isEmpty());
 }
 
-QTEST_GUILESS_MAIN(TestAuditReplay)
+MG_QTEST_GUILESS_MAIN(test_audit_replay, TestAuditReplay)
 #include "test_audit_replay.moc"

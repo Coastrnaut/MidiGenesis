@@ -1,6 +1,7 @@
 // MG-450 prompt history panel (offscreen, real SQLite workspace): Plan song in a brief panel records one history entry
 // before the plan request is emitted; spoken names; search narrows the list; Reuse fills the brief exactly and sends
 // nothing; Delete with confirmation marks the entry deleted and leaves the head version unchanged; declining keeps it.
+#include "mg_test_main.h"
 #include <QLineEdit>
 #include <QListWidget>
 #include <QTemporaryDir>
@@ -81,5 +82,5 @@ private slots:
     }
 };
 
-QTEST_MAIN(TestPromptHistoryPanel)
+MG_QTEST_MAIN(test_prompt_history_panel, TestPromptHistoryPanel)
 #include "test_prompt_history_panel.moc"

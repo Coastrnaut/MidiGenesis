@@ -1,6 +1,7 @@
 // MG-202 composition state: immutable shared snapshots, stale refusal, approvals, locks, history and revert.
 // Fixture: tests/fixtures/orchestration/state_project.mgl (original material, PPQ 96, 4 bars of 4/4). Expectations are
 // derived by hand from the fixture or from the public MGL API (resolveMotifs, revisionOf) as an independent oracle.
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include <QFile>
@@ -674,5 +675,5 @@ void TestOrchState::summaryJsonDeterministic() {
     QVERIFY(text.find("Users") == std::string::npos);
 }
 
-QTEST_GUILESS_MAIN(TestOrchState)
+MG_QTEST_GUILESS_MAIN(test_orch_state, TestOrchState)
 #include "test_orch_state.moc"

@@ -2,6 +2,7 @@
 // copies exactly scroll x/y, zoom and row height and keeps the target's size, so both views show the same first tick and
 // top pitch; mapSelection keeps the IDs present on the other side (unique, input order) and lists the others; the
 // read-only sink refuses note moves, deletes, creations and controller edits with pianoroll.read_only and counts them.
+#include "mg_test_main.h"
 #include <cstdio>
 #include <string>
 #include <vector>
@@ -41,7 +42,7 @@ Composition song(bool withExtra) {
 }
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(compare_sync_check) {
     Viewport a;
     a.width = 900;
     a.height = 300;

@@ -2,6 +2,7 @@
 // through the public API and also decoded independently from the rendered notes; both must agree and obey
 // the strategy's rule (checked here with code independent of the generator). Rule matrix, typed errors,
 // read-only chords and baseline preservation. Written before the implementation (red phase).
+#include "mg_test_main.h"
 #include <QElapsedTimer>
 #include <QtTest>
 
@@ -370,5 +371,5 @@ private slots:
     void baselineFingerprintsUnchanged() { verifyBaselineFingerprints(); }
 };
 
-QTEST_GUILESS_MAIN(TestHarmonicProgressions)
+MG_QTEST_GUILESS_MAIN(test_harmonic_progressions, TestHarmonicProgressions)
 #include "test_harmonic_progressions.moc"

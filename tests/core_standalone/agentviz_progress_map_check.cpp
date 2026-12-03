@@ -4,6 +4,7 @@
 // approved (the person's approve move), blocked (failed task, and queued behind a failed prerequisite). An independent
 // oracle recomputes every cell from the stored task rows; no cell text has a percent or an estimate; a task naming a
 // track the song lacks gets its own row; reading writes nothing.
+#include "mg_test_main.h"
 #include <cstdio>
 #include <map>
 #include <string>
@@ -53,7 +54,7 @@ std::size_t rowOf(const ProgressMap& m, const char* name) {
 }
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(agentviz_progress_map_check) {
     // No session: every cell not started; one row per track, one column per section (no outside column).
     const Composition s = song();
     const ProgressMap empty = buildProgressMap(s, nullptr);

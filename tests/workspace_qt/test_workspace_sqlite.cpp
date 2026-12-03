@@ -2,6 +2,7 @@
 // verified pragmas, effective foreign keys, hostile text, read-only store, busy writer, rollback on drop, corrupt blob,
 // foreign/newer/pin-mismatched databases, thread affinity, one transaction per store, and the DDL splitter.
 // Direct SQL below is test-only tampering through a separate connection; production code never does this.
+#include "mg_test_main.h"
 #include <QCryptographicHash>
 #include <QFile>
 #include <QFileInfo>
@@ -434,5 +435,5 @@ private slots:
     }
 };
 
-QTEST_GUILESS_MAIN(TestWorkspaceSqlite)
+MG_QTEST_GUILESS_MAIN(test_workspace_sqlite, TestWorkspaceSqlite)
 #include "test_workspace_sqlite.moc"

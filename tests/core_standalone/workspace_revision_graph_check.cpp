@@ -4,6 +4,7 @@
 // to the pure check; content damage uses the in-memory store's blob-corruption hook. History rewriting through a raw
 // store transaction (head moved backwards or sideways, duplicate identity or sequence) is refused, and a failed final
 // commit step leaves heads and the version count unchanged.
+#include "mg_test_main.h"
 #include <cstdio>
 #include <string>
 #include <vector>
@@ -317,7 +318,7 @@ int checkAtomicHead() {
 
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(workspace_revision_graph_core_check) {
     if (checkIntactFixture()) return 1;
     if (checkNavigation()) return 1;
     if (checkDamagedRecordSets()) return 1;

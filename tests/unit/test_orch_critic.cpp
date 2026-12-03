@@ -3,6 +3,7 @@
 // built only from the score and intent constraints; explicit context recorded and never changing findings), lock
 // marking, MG-281 critique schema conversion and provider commentary. Fixtures are original hand-built notes and
 // inline MGL plans (PPQ 96, 4/4 = 384 ticks per bar). The oracle in this file recomputes the stepwise ratio of a bar.
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include <algorithm>
@@ -324,5 +325,5 @@ void TestOrchCritic::providerCommentary() {
     }
 }
 
-QTEST_GUILESS_MAIN(TestOrchCritic)
+MG_QTEST_GUILESS_MAIN(test_orch_critic, TestOrchCritic)
 #include "test_orch_critic.moc"

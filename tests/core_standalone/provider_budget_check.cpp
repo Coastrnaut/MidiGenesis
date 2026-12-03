@@ -3,6 +3,7 @@
 // limit; a role limit binds before the session limit; an unknown cost is refused under a cost limit; the charging
 // table; overrun; double settlement; recovery of interrupted attempts; read-only and failed-commit refusals send
 // nothing; the PersistentBudgetProvider decorator calls its (counting mock) provider only after a durable reservation.
+#include "mg_test_main.h"
 #include <atomic>
 #include <cstdio>
 #include <exception>
@@ -302,7 +303,7 @@ int runAll() {
 
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(provider_budget_core_check) {
     try {
         if (runAll()) return 1;
     } catch (const std::exception& e) {

@@ -1,6 +1,7 @@
 // MG-296 visual feed and projectM driver check (Qt-free, every preset including core-only). Written before the
 // implementation. The driver is exercised with an in-process stub of the libprojectM C entry points; this is a
 // stub, never a claim of real projectM integration.
+#include "mg_test_main.h"
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
@@ -93,7 +94,7 @@ Json minimalEvents(double duration, std::vector<double> sectionStarts) {
 }
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(visual_feed_check) {
     // ---- frame clock and cue rules (exact integer arithmetic) ----
     CHECK(feedFrameStart(0, 44100, 30) == 0);
     CHECK(feedFrameStart(1, 44100, 30) == 1470);

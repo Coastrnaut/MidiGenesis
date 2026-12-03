@@ -2,6 +2,7 @@
 // Append and read order; validation refusals (text, hashes, tool names, usage); one-time links to the exact musical
 // result (stored blob, revision; candidates refused while the store has none); no prompt or answer text in any entry;
 // the PersistentAuditProvider records success, provider failure and budget refusal, each with its MG-485 attempt.
+#include "mg_test_main.h"
 #include <cstdio>
 #include <exception>
 
@@ -211,7 +212,7 @@ int checkRealAdapterNames() {
     return 0;
 }
 
-int main() {
+MG_TEST_MAIN(provider_audit_core_check) {
     try {
         if (checkRealAdapterNames()) return 1;
         if (checkAppendAndValidation()) return 1;

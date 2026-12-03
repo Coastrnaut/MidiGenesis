@@ -2,6 +2,7 @@
 // (no workspace event, version or session); Preview shows the section bar ranges, the estimate and the task list, and
 // problems as text by field; Save, Reject (reason), Create alternative and Start work through the panel's own buttons
 // and keys, an alternative leaves the source plan unchanged, and Start creates exactly one session with queued tasks.
+#include "mg_test_main.h"
 #include <QCheckBox>
 #include <QLineEdit>
 #include <QPlainTextEdit>
@@ -130,5 +131,5 @@ private slots:
     }
 };
 
-QTEST_MAIN(TestPlanEditorPanel)
+MG_QTEST_MAIN(test_plan_editor_panel, TestPlanEditorPanel)
 #include "test_plan_editor_panel.moc"

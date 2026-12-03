@@ -6,6 +6,7 @@
 //  2. stem and per-track bundle files carry the part name as the first track name a DAW sees, while the full-song
 //     file keeps the song title on the tempo track;
 //  3. the export version is explicit in stems.json, the bundle manifest and the reproducibility manifest.
+#include "mg_test_main.h"
 #include <QTemporaryDir>
 #include <QtTest>
 
@@ -212,5 +213,5 @@ private slots:
     }
 };
 
-QTEST_GUILESS_MAIN(TestSmfExportV2)
+MG_QTEST_GUILESS_MAIN(test_smf_export_v2, TestSmfExportV2)
 #include "test_smf_export_v2.moc"

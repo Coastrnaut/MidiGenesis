@@ -2,6 +2,7 @@
 // window's song workspace (song-wide views before any session; every view once a session exists); the dock is closed
 // by default and absent from the classic shell; the View menu access keys stay unique; labels never say "agent"; the
 // dock's views pass the accessible-naming scan and opening them writes nothing.
+#include "mg_test_main.h"
 #include <QAction>
 #include <QApplication>
 #include <QDockWidget>
@@ -141,5 +142,5 @@ private slots:
     }
 };
 
-QTEST_MAIN(TestRoleViewsDock)
+MG_QTEST_MAIN(test_role_views_dock, TestRoleViewsDock)
 #include "test_role_views_dock.moc"

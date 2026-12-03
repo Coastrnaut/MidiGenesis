@@ -6,6 +6,7 @@
 // table JSON, the other roles and every task are unchanged by saving; the apply plan equals an oracle and apply
 // reassigns exactly the planned tasks (through MG-360, person-only) with the request budget recorded; a profile missing
 // on this computer blocks apply; read-only refuses; no attempt or song version is created.
+#include "mg_test_main.h"
 #include <cstdio>
 #include <string>
 #include <vector>
@@ -34,7 +35,7 @@ std::string tasksFingerprint(SessionService& sessions, const ws::SessionId& sid)
 }
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(role_configuration_check) {
     ws::MemoryWorkspaceStore store;
     ws::IdGenerator ids;
     auto song = ws::WorkspaceService::create(store, "roles", ids).take();

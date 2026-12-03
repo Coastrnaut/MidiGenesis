@@ -29,7 +29,7 @@ real request: the tests use a scripted model list, a scripted adapter and a loop
 
 ## Commands (Qwen first, then Claude)
 
-Set `E=.autonomy/evidence/MG-607` and `RV=build/windows-msvc/Release/real_validation.exe`. LM Studio must be running
+Set `E=.autonomy/evidence/MG-607` and `RV=build/windows-msvc/Release/mg_qt_tests.exe real_validation` (the real_validation program of the mg_qt_tests test runner). LM Studio must be running
 with `qwen/qwen3.8-27b` loaded. Use a scratch directory outside the repository for `--work`.
 
 1. Local detect (no Claude):

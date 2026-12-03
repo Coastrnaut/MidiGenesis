@@ -13,6 +13,7 @@
 //   3. privacy: every body that reached the server equals the chain's payload preview byte for byte, carries only the
 //      minimized request (no paths, e-mail addresses, key text or transcript text), and secrets typed into the prompt
 //      are redacted before transmission.
+#include "mg_test_main.h"
 #include <QCoreApplication>
 #include <QTemporaryDir>
 #include <QTimer>
@@ -346,5 +347,5 @@ void TestFaultConsentRace::payloadMinimizedAndRedacted() {
           preview.report.secrets, preview.report.paths, preview.report.emails);
 }
 
-QTEST_MAIN(TestFaultConsentRace)
+MG_QTEST_MAIN(test_fault_consent_race, TestFaultConsentRace)
 #include "test_fault_consent_race.moc"

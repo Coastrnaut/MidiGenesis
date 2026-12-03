@@ -1,6 +1,7 @@
 // MG-223 acceptance: twelve motivic transforms with hand-computed reference fixtures, lock-aware fixtures,
 // semantic identities, a distinctness matrix against all other transforms (including the six existing ones)
 // and twelve catalog strategies. Written before the implementation (red phase).
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include <algorithm>
@@ -366,5 +367,5 @@ private slots:
     void baselineFingerprintsUnchanged() { verifyBaselineFingerprints(); }
 };
 
-QTEST_GUILESS_MAIN(TestMotifTransforms)
+MG_QTEST_GUILESS_MAIN(test_motif_transforms, TestMotifTransforms)
 #include "test_motif_transforms.moc"

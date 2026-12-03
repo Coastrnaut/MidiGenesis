@@ -48,33 +48,33 @@ if(Python3_EXECUTABLE)
 endif()
 
 # MG-543: stress-case catalogue (Qt-free, every preset): counts, recorded fingerprints, bounds, SMF re-import.
-add_executable(stress_fixtures_check core_standalone/stress_fixtures_check.cpp)
+mg_test_program(mg_core_tests stress_fixtures_check core_standalone/stress_fixtures_check.cpp)
 target_link_libraries(stress_fixtures_check PRIVATE mg_core)
 mg_apply_flags(stress_fixtures_check)
-add_test(NAME core.stress_fixtures COMMAND stress_fixtures_check)
+add_test(NAME core.stress_fixtures COMMAND mg_core_tests stress_fixtures_check)
 set_tests_properties(core.stress_fixtures PROPERTIES PASS_REGULAR_EXPRESSION "stress_fixtures_check: OK" TIMEOUT 1200)
 # MG-551 follow-up: a 1,000,000-note .mgproj imports (optimized builds) within the documented project JSON bounds,
 # and hostile project files (element bomb, nesting bomb, oversized file) are still refused. Large temp files: serial.
-add_executable(project_large_import_check core_standalone/project_large_import_check.cpp)
+mg_test_program(mg_core_tests project_large_import_check core_standalone/project_large_import_check.cpp)
 target_link_libraries(project_large_import_check PRIVATE mg_core)
 mg_apply_flags(project_large_import_check)
-add_test(NAME core.project_large_import COMMAND project_large_import_check)
+add_test(NAME core.project_large_import COMMAND mg_core_tests project_large_import_check)
 set_tests_properties(core.project_large_import PROPERTIES PASS_REGULAR_EXPRESSION "project_large_import_check: OK" TIMEOUT 1200 RUN_SERIAL TRUE)
 # MG-551 follow-up ("Optimize 1M-note path"): the faster validation, envelope id check and in-place score reading give
 # the same results as before; notes1m timing smoke bounds in optimized builds only (serial: timing).
-add_executable(large_song_path_check core_standalone/large_song_path_check.cpp)
+mg_test_program(mg_core_tests large_song_path_check core_standalone/large_song_path_check.cpp)
 target_link_libraries(large_song_path_check PRIVATE mg_core)
 mg_apply_flags(large_song_path_check)
-add_test(NAME core.large_song_path COMMAND large_song_path_check)
+add_test(NAME core.large_song_path COMMAND mg_core_tests large_song_path_check)
 set_tests_properties(core.large_song_path PROPERTIES PASS_REGULAR_EXPRESSION "large_song_path_check: OK" TIMEOUT 600 RUN_SERIAL TRUE)
 if(WIN32)
-    add_executable(stress_fixture_tool tools/stress_fixture_tool.cpp)
+    mg_test_program(mg_core_tests stress_fixture_tool tools/stress_fixture_tool.cpp)
     target_link_libraries(stress_fixture_tool PRIVATE mg_core psapi)
     mg_apply_flags(stress_fixture_tool)
-    add_test(NAME perf.stress_fixture_tool_list COMMAND stress_fixture_tool list)
+    add_test(NAME perf.stress_fixture_tool_list COMMAND mg_core_tests stress_fixture_tool list)
     set_tests_properties(perf.stress_fixture_tool_list PROPERTIES PASS_REGULAR_EXPRESSION "notes1m +seed 543999 notes 1000000 bars 160 tracks 300000 80000 200000 100000 50000 120000 150000" TIMEOUT 120)
     add_test(NAME perf.stress_fixture_tool_write
-             COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:stress_fixture_tool>" "-DOUT=${CMAKE_CURRENT_BINARY_DIR}/stress_song160_$<CONFIG>.mid"
+             COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_core_tests>" "-DPROGRAM=stress_fixture_tool" "-DOUT=${CMAKE_CURRENT_BINARY_DIR}/stress_song160_$<CONFIG>.mid"
                      -P "${CMAKE_CURRENT_SOURCE_DIR}/perf/stress_fixture_write.cmake")
     set_tests_properties(perf.stress_fixture_tool_write PROPERTIES PASS_REGULAR_EXPRESSION "stress_fixture_tool write: OK" TIMEOUT 300)
 endif()
@@ -82,13 +82,13 @@ endif()
 # MG-542: studio journeys baseline tool (paint, edit, save, open, generate, playback); smoke pass with 1 warm-up and
 # 3 repetitions on the offscreen platform, then the checker on its report.
 if(MIDIGENESIS_BUILD_QT AND TARGET mg_gui)
-    add_executable(studio_baseline tools/studio_baseline.cpp)
+    mg_test_program(mg_studio_tests studio_baseline tools/studio_baseline.cpp)
     target_link_libraries(studio_baseline PRIVATE mg_gui Qt6::Widgets psapi)
     target_compile_definitions(studio_baseline PRIVATE MG_BUILD_CONFIG=$<CONFIG>)
     mg_apply_flags(studio_baseline)
     if(Python3_EXECUTABLE)
         add_test(NAME perf.studio_baseline_smoke
-                 COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:studio_baseline>"
+                 COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_studio_tests>" "-DPROGRAM=studio_baseline"
                          "-DOUT=${CMAKE_CURRENT_BINARY_DIR}/studio_baseline_smoke_$<CONFIG>.json"
                          "-DPY=${Python3_EXECUTABLE}" "-DCHECK=${PROJECT_SOURCE_DIR}/scripts/perf_baseline_check.py"
                          -P "${CMAKE_CURRENT_SOURCE_DIR}/perf/studio_baseline_smoke.cmake")
@@ -97,13 +97,13 @@ if(MIDIGENESIS_BUILD_QT AND TARGET mg_gui)
             ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endif()
     # MG-544: frame budget under scroll/zoom/overlay (raster and, where a context exists, OpenGL); smoke on song160.
-    add_executable(frame_budget_bench tools/frame_budget_bench.cpp)
+    mg_test_program(mg_studio_tests frame_budget_bench tools/frame_budget_bench.cpp)
     target_link_libraries(frame_budget_bench PRIVATE mg_gui Qt6::Widgets)
     target_compile_definitions(frame_budget_bench PRIVATE MG_BUILD_CONFIG=$<CONFIG>)
     mg_apply_flags(frame_budget_bench)
     if(Python3_EXECUTABLE)
         add_test(NAME perf.frame_budget_smoke
-                 COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:frame_budget_bench>"
+                 COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_studio_tests>" "-DPROGRAM=frame_budget_bench"
                          "-DOUT=${CMAKE_CURRENT_BINARY_DIR}/frame_budget_smoke_$<CONFIG>.json"
                          "-DPY=${Python3_EXECUTABLE}" "-DCHECK=${PROJECT_SOURCE_DIR}/scripts/frame_budget_check.py"
                          -P "${CMAKE_CURRENT_SOURCE_DIR}/perf/frame_budget_smoke.cmake")
@@ -112,13 +112,13 @@ if(MIDIGENESIS_BUILD_QT AND TARGET mg_gui)
             ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endif()
     # MG-545: interaction latency through real mouse events on a durable workspace; smoke on song160.
-    add_executable(interaction_latency_bench tools/interaction_latency_bench.cpp)
+    mg_test_program(mg_studio_tests interaction_latency_bench tools/interaction_latency_bench.cpp)
     target_link_libraries(interaction_latency_bench PRIVATE mg_gui Qt6::Widgets)
     target_compile_definitions(interaction_latency_bench PRIVATE MG_BUILD_CONFIG=$<CONFIG>)
     mg_apply_flags(interaction_latency_bench)
     if(Python3_EXECUTABLE)
         add_test(NAME perf.interaction_latency_smoke
-                 COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:interaction_latency_bench>"
+                 COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_studio_tests>" "-DPROGRAM=interaction_latency_bench"
                          "-DOUT=${CMAKE_CURRENT_BINARY_DIR}/interaction_latency_smoke_$<CONFIG>.json"
                          "-DPY=${Python3_EXECUTABLE}" "-DCHECK=${PROJECT_SOURCE_DIR}/scripts/interaction_latency_check.py"
                          -P "${CMAKE_CURRENT_SOURCE_DIR}/perf/interaction_latency_smoke.cmake")
@@ -127,13 +127,13 @@ if(MIDIGENESIS_BUILD_QT AND TARGET mg_gui)
             ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endif()
     # MG-546: workspace database scale (Qt Core + Qt Sql through mg_workspace_qt); smoke with 60/120 versions.
-    add_executable(workspace_scale_bench tools/workspace_scale_bench.cpp)
+    mg_test_program(mg_qt_tests workspace_scale_bench tools/workspace_scale_bench.cpp)
     target_link_libraries(workspace_scale_bench PRIVATE mg_workspace_qt mg_core Qt6::Sql psapi)
     target_compile_definitions(workspace_scale_bench PRIVATE MG_BUILD_CONFIG=$<CONFIG>)
     mg_apply_flags(workspace_scale_bench)
     if(Python3_EXECUTABLE)
         add_test(NAME perf.workspace_scale_smoke
-                 COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:workspace_scale_bench>"
+                 COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_qt_tests>" "-DPROGRAM=workspace_scale_bench"
                          "-DOUT=${CMAKE_CURRENT_BINARY_DIR}/workspace_scale_smoke_$<CONFIG>.json"
                          "-DPY=${Python3_EXECUTABLE}" "-DCHECK=${PROJECT_SOURCE_DIR}/scripts/workspace_scale_check.py"
                          -P "${CMAKE_CURRENT_SOURCE_DIR}/perf/workspace_scale_smoke.cmake")
@@ -141,7 +141,7 @@ if(MIDIGENESIS_BUILD_QT AND TARGET mg_gui)
             RUN_SERIAL TRUE ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endif()
     # MG-550: startup/resume latency (open, open after an unclean session, .mgproj, SMF and archive import).
-    add_executable(startup_resume_bench tools/startup_resume_bench.cpp)
+    mg_test_program(mg_studio_tests startup_resume_bench tools/startup_resume_bench.cpp)
     target_link_libraries(startup_resume_bench PRIVATE mg_gui Qt6::Widgets)
     target_compile_definitions(startup_resume_bench PRIVATE MG_BUILD_CONFIG=$<CONFIG>)
     mg_apply_flags(startup_resume_bench)
@@ -154,7 +154,7 @@ if(MIDIGENESIS_BUILD_QT AND TARGET mg_gui)
                          "${PROJECT_SOURCE_DIR}/.autonomy/evidence/MG-550/startup.json" --record)
         set_tests_properties(perf.startup_resume_record PROPERTIES PASS_REGULAR_EXPRESSION "startup_resume_check: OK rows=15" TIMEOUT 120)
         add_test(NAME perf.startup_resume_smoke
-                 COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:startup_resume_bench>"
+                 COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_studio_tests>" "-DPROGRAM=startup_resume_bench"
                          "-DOUT=${CMAKE_CURRENT_BINARY_DIR}/startup_resume_smoke_$<CONFIG>.json"
                          "-DPY=${Python3_EXECUTABLE}" "-DCHECK=${PROJECT_SOURCE_DIR}/scripts/startup_resume_check.py"
                          -P "${CMAKE_CURRENT_SOURCE_DIR}/perf/startup_resume_smoke.cmake")
@@ -163,7 +163,7 @@ if(MIDIGENESIS_BUILD_QT AND TARGET mg_gui)
             ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endif()
     # MG-548: memory budgets (song copies, scene, workspace versions, legacy history with and without the cap, audio).
-    add_executable(memory_budget_bench tools/memory_budget_bench.cpp)
+    mg_test_program(mg_studio_tests memory_budget_bench tools/memory_budget_bench.cpp)
     target_link_libraries(memory_budget_bench PRIVATE mg_gui Qt6::Widgets psapi)
     target_compile_definitions(memory_budget_bench PRIVATE MG_BUILD_CONFIG=$<CONFIG>)
     mg_apply_flags(memory_budget_bench)
@@ -176,7 +176,7 @@ if(MIDIGENESIS_BUILD_QT AND TARGET mg_gui)
                          "${PROJECT_SOURCE_DIR}/.autonomy/evidence/MG-548/memory.json" --record)
         set_tests_properties(perf.memory_budget_record PROPERTIES PASS_REGULAR_EXPRESSION "memory_budget_check: OK rows=16" TIMEOUT 120)
         add_test(NAME perf.memory_budget_smoke
-                 COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:memory_budget_bench>"
+                 COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_studio_tests>" "-DPROGRAM=memory_budget_bench"
                          "-DOUT=${CMAKE_CURRENT_BINARY_DIR}/memory_budget_smoke_$<CONFIG>.json"
                          "-DPY=${Python3_EXECUTABLE}" "-DCHECK=${PROJECT_SOURCE_DIR}/scripts/memory_budget_check.py"
                          -P "${CMAKE_CURRENT_SOURCE_DIR}/perf/memory_budget_smoke.cmake")

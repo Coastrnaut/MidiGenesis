@@ -1,6 +1,7 @@
 // MG-169/MG-172 amendment (owner decision 2026-11-30): key-file parser, masking, precedence, account pool, failover
 // policy (unusable keys switch, usage limits never do), redaction of loaded keys and per-account ledger attribution.
 // Core only (no Qt network objects); every key below is an obviously fake fixture containing FAKE.
+#include "mg_test_main.h"
 #include <QtTest>
 #include <string>
 
@@ -434,5 +435,5 @@ void TestKeyAccounts::ledgerAttributesAttemptsPerAccount() {
     QCOMPARE(int(budget2.ledger().perAccount().size()), 1);
 }
 
-QTEST_APPLESS_MAIN(TestKeyAccounts)
+MG_QTEST_APPLESS_MAIN(test_key_accounts, TestKeyAccounts)
 #include "test_key_accounts.moc"

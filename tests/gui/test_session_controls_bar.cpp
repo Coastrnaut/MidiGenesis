@@ -4,6 +4,7 @@
 // closing and reopening in a new store instance the bar shows the interrupted/uncertain tasks, nothing was sent
 // (request journal unchanged; no provider exists) and nothing may start until Resume; counts are actual numbers in text,
 // never a percentage; names, descriptions and tab order. Automated offscreen checks only.
+#include "mg_test_main.h"
 #include <QLabel>
 #include <QPushButton>
 #include <QTemporaryDir>
@@ -141,5 +142,5 @@ private slots:
     }
 };
 
-QTEST_MAIN(TestSessionControlsBar)
+MG_QTEST_MAIN(test_session_controls_bar, TestSessionControlsBar)
 #include "test_session_controls_bar.moc"

@@ -3,6 +3,7 @@
 // every catalogued panel (the 16 classic docks and the shell's arrangement docks) has a Professional home and opens from
 // View > Panels at both levels; default layouts per workspace x level; the arrangement timeline above the layered roll
 // and the velocity/expression lanes below it only at the Professional level; Save/Reset layout per workspace and level.
+#include "mg_test_main.h"
 #include <QAction>
 #include <QDockWidget>
 #include <QSettings>
@@ -288,5 +289,5 @@ void TestProfessionalMode::savedLayoutRoundTripRestartAndReset() {
     }
 }
 
-QTEST_MAIN(TestProfessionalMode)
+MG_QTEST_MAIN(test_professional_mode, TestProfessionalMode)
 #include "test_professional_mode.moc"

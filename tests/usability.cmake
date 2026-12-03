@@ -60,7 +60,7 @@ endif()
 
 # MG-552: the harness itself (links the studio GUI library) and a counts-only smoke of every journey (one run).
 if(MIDIGENESIS_BUILD_QT AND TARGET mg_gui)
-    add_executable(task_success_harness tools/task_harness/main.cpp tools/task_harness/harness.cpp tools/task_harness/journeys_base.cpp
+    mg_test_program(mg_studio_tests task_success_harness tools/task_harness/main.cpp tools/task_harness/harness.cpp tools/task_harness/journeys_base.cpp
                                         tools/task_harness/journeys_new_user.cpp
                                         tools/task_harness/journeys_professional.cpp
                                         tools/task_harness/journeys_guided.cpp
@@ -70,10 +70,11 @@ if(MIDIGENESIS_BUILD_QT AND TARGET mg_gui)
     target_link_libraries(task_success_harness PRIVATE mg_gui Qt6::Widgets Qt6::Network Qt6::Test)
     target_compile_definitions(task_success_harness PRIVATE MG_BUILD_CONFIG=$<CONFIG>)
     mg_apply_flags(task_success_harness)
-    target_link_options(task_success_harness PRIVATE /MAP)  # resolves the crash report offsets printed by main.cpp
+    # /MAP on the runner that holds the harness resolves the crash report offsets printed by main.cpp.
+    set_property(TARGET task_success_harness PROPERTY MG_TEST_LINK_OPTIONS /MAP)
     if(Python3_EXECUTABLE)
         add_test(NAME usability.task_success_smoke
-                 COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:task_success_harness>"
+                 COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_studio_tests>" "-DPROGRAM=task_success_harness"
                          "-DOUT=${CMAKE_CURRENT_BINARY_DIR}/task_success_smoke_$<CONFIG>.json"
                          "-DPLAN=${CMAKE_CURRENT_SOURCE_DIR}/fixtures/mgl/workbench/plan.mgl"
                          "-DREQUIRE=first_song,edit,arrangement,compare,restore,resume,new_user,new_user_workspace,professional,guided,collaborative,autonomous,r4_start_offline,r4_claude_connect,r4_local_detect,r4_fallback,r4_ai_song,r4_tool_loop,r4_tabs,r4_review"

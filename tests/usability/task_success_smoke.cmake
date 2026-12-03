@@ -2,7 +2,7 @@
 # refusal of an existing report (exit 3). Scripted automation of the UI; not a usability result.
 file(REMOVE "${OUT}")
 string(REPLACE "," ";" _req "${REQUIRE}")
-execute_process(COMMAND "${EXE}" --plan "${PLAN}" --out "${OUT}" --runs 1 --counts-only --journeys "${REQUIRE}" --timeout-s 600
+execute_process(COMMAND "${EXE}" ${PROGRAM} --plan "${PLAN}" --out "${OUT}" --runs 1 --counts-only --journeys "${REQUIRE}" --timeout-s 600
                 RESULT_VARIABLE rc OUTPUT_VARIABLE out ERROR_VARIABLE err)
 message("${out}${err}")
 if(NOT rc EQUAL 0)
@@ -13,11 +13,11 @@ message("${out2}${err2}")
 if(NOT rc2 EQUAL 0)
     message(FATAL_ERROR "task_success_check exited ${rc2}")
 endif()
-execute_process(COMMAND "${EXE}" --plan "${PLAN}" --out "${OUT}" --runs 1 --counts-only RESULT_VARIABLE rc3 OUTPUT_QUIET ERROR_QUIET)
+execute_process(COMMAND "${EXE}" ${PROGRAM} --plan "${PLAN}" --out "${OUT}" --runs 1 --counts-only RESULT_VARIABLE rc3 OUTPUT_QUIET ERROR_QUIET)
 if(NOT rc3 EQUAL 3)
     message(FATAL_ERROR "existing report not refused (exit ${rc3})")
 endif()
-execute_process(COMMAND "${EXE}" --plan "${PLAN}" --runs 1 --counts-only RESULT_VARIABLE rc4 OUTPUT_QUIET ERROR_QUIET)
+execute_process(COMMAND "${EXE}" ${PROGRAM} --plan "${PLAN}" --runs 1 --counts-only RESULT_VARIABLE rc4 OUTPUT_QUIET ERROR_QUIET)
 if(NOT rc4 EQUAL 2)
     message(FATAL_ERROR "missing --out not refused as usage (exit ${rc4})")
 endif()

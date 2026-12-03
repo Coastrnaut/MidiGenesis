@@ -5,6 +5,7 @@
 //                                                     storage bytes, process peak working set after the case, fingerprint
 //   stress_fixture_tool write CASE FILE [--overwrite] SMF of the case; an existing FILE is refused (exit 3, untouched)
 // Exit 0 ok, 1 failure, 2 usage or unknown case, 3 FILE exists.
+#include "mg_test_main.h"
 #include <algorithm>
 #include <chrono>
 #include <cstdio>
@@ -148,7 +149,7 @@ int write(const std::string& name, const std::string& path, bool overwrite) {
 
 }  // namespace
 
-int main(int argc, char** argv) {
+MG_TEST_MAIN_ARGS(stress_fixture_tool, int argc, char** argv) {
     if (argc < 2) return usage();
     const std::string cmd = argv[1];
     if (cmd == "list" && argc == 2) return list();

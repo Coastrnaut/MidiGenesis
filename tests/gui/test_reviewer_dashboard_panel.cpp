@@ -1,6 +1,7 @@
 // MG-480 reviewer dashboard panel (offscreen): spoken names; the measurement basis is visible; counts equal the rows
 // listed; coverage rows say in words whether each section was reviewed; findings rows name metric, bars and section;
 // Refresh with Alt+U measures again after the song changed (coverage moves to "older version"); nothing is written.
+#include "mg_test_main.h"
 #include <QApplication>
 #include <QComboBox>
 #include <QLabel>
@@ -72,5 +73,5 @@ private slots:
     }
 };
 
-QTEST_MAIN(TestReviewerDashboardPanel)
+MG_QTEST_MAIN(test_reviewer_dashboard_panel, TestReviewerDashboardPanel)
 #include "test_reviewer_dashboard_panel.moc"

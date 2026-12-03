@@ -1,5 +1,6 @@
 // MG-588: the Advanced provider parameters panel and its place in the Connect Claude dialog (offscreen). The models port
 // is a scripted MOCK; no provider is contacted.
+#include "mg_test_main.h"
 #include <QCheckBox>
 #include <QComboBox>
 #include <QLabel>
@@ -198,5 +199,5 @@ void TestProviderParametersPanel::dialogShowsAdvancedAfterConnect() {
     QCOMPARE(d.parametersPanel()->valueText("effort"), QString("medium"));
 }
 
-QTEST_MAIN(TestProviderParametersPanel)
+MG_QTEST_MAIN(test_provider_parameters_panel, TestProviderParametersPanel)
 #include "test_provider_parameters_panel.moc"

@@ -1,6 +1,7 @@
 // MG-473 agent handoff panel (offscreen): spoken names; one row per task in queue order; the stale column says "stale"
 // and "behind the branch" in words; selecting a task by key or by keyboard shows its inputs, hand-offs, outputs, edges
 // and traces; a recorded summary appears under its heading; viewing stores nothing; an unknown session is reported.
+#include "mg_test_main.h"
 #include <QPlainTextEdit>
 #include <QTableWidget>
 #include <QtTest>
@@ -84,5 +85,5 @@ private slots:
     }
 };
 
-QTEST_MAIN(TestAgentHandoffPanel)
+MG_QTEST_MAIN(test_agent_handoff_panel, TestAgentHandoffPanel)
 #include "test_agent_handoff_panel.moc"

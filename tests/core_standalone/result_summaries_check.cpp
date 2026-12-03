@@ -6,6 +6,7 @@
 // reason of every line copied from the records, counts, grouping by role, artifact references load and verify, record
 // and event counts unchanged, summaries only under the MG-455 heading, "no reason recorded" when empty, no reasoning
 // claims, reopen identical, read-only works, damaged event note, 64-task timing smoke. Scripted fixtures only.
+#include "mg_test_main.h"
 #include <chrono>
 #include <cstdio>
 #include <stdexcept>
@@ -34,7 +35,7 @@ bool noReasoning(const std::string& t) {
 }
 }  // namespace
 
-int run() {
+static int run() {
     ws::MemoryWorkspaceStore store;
     ws::IdGenerator ids;
     auto song = ws::WorkspaceService::create(store, "summaries", ids).take();
@@ -236,7 +237,7 @@ int run() {
     return 0;
 }
 
-int main() {
+MG_TEST_MAIN(result_summaries_check) {
     try {
         return run();
     } catch (const std::exception& e) {

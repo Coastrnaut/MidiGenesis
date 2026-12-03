@@ -1,6 +1,7 @@
 // MG-169 secure API credentials. Uses a uniquely named Windows Credential Manager target per test run and
 // deletes it afterwards; the secrets are fake values generated here (never real keys, never stored in fixtures).
 // No network call is made: the Claude adapter is pointed at a 127.0.0.1 mock server.
+#include "mg_test_main.h"
 #include <QDirIterator>
 #include <QFile>
 #include <QSettings>
@@ -249,5 +250,5 @@ void TestCredentials::malformedStoredValueIsIgnored() {
     QVERIFY(store->remove(target).value());
 }
 
-QTEST_GUILESS_MAIN(TestCredentials)
+MG_QTEST_GUILESS_MAIN(test_credentials, TestCredentials)
 #include "test_credentials.moc"

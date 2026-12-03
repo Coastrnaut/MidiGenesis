@@ -1,5 +1,6 @@
 // MG-549 Qt-free check of the render-fallback wording: a sentence exactly for accelerated -> software transitions, one
 // plain reason text per decision reason, and the remote-session re-check interval.
+#include "mg_test_main.h"
 #include <cstdio>
 #include <string>
 
@@ -24,7 +25,7 @@ RenderProbe good() {
 }
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(pianoroll_render_fallback_check) {
     const BackendDecision accel = decideBackend(RenderPreference::On, good());
     CHECK(accel.path == RenderPath::Accelerated);
     RenderProbe lost = good();

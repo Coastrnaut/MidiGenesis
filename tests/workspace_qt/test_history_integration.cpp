@@ -6,6 +6,7 @@
 // prepared before a restart and committed after a later change is refused with nothing written; a manual edit of the
 // locked note is refused after a restart too. Finally the workspace is archived and imported: the imported history
 // description equals the source's and every version decodes with its content hash.
+#include "mg_test_main.h"
 #include <QDir>
 #include <QTemporaryDir>
 #include <QtTest>
@@ -272,5 +273,5 @@ private slots:
     }
 };
 
-QTEST_MAIN(TestHistoryIntegration)
+MG_QTEST_MAIN(test_history_integration, TestHistoryIntegration)
 #include "test_history_integration.moc"

@@ -3,6 +3,7 @@
 // tracks) against independent oracles for sections, chords per bar, themes, tracks and the duration estimate; the
 // advanced text re-parses to an equal document for the fixture, every model example and offline lead composer plans
 // for every genre preset; workspace plans (none, attached, detached) and the brief preview change no stored record.
+#include "mg_test_main.h"
 #include <cmath>
 #include <cstdio>
 #include <string>
@@ -70,7 +71,7 @@ std::string fingerprint(ws::WorkspaceStore& store) {
 
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(composer_plan_card_check) {
     const mgl::Document doc = parse(kFixture);
     CHECK(doc.sections.size() == 6);
     // ---- card content against oracles ----

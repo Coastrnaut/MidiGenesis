@@ -1,4 +1,5 @@
 // MG-257 metric registry and frozen baseline regression (written before implementation).
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include <fstream>
@@ -151,5 +152,5 @@ private slots:
     }
 };
 
-QTEST_GUILESS_MAIN(TestMetricRegistry)
+MG_QTEST_GUILESS_MAIN(test_metric_registry, TestMetricRegistry)
 #include "test_metric_registry.moc"

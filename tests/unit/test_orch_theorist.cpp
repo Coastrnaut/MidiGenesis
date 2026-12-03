@@ -2,6 +2,7 @@
 // lock-respecting proposals through the MG-202 state, optional provider commentary (scripted mock only).
 // Fixture: tests/fixtures/orchestration/theorist_project.mgl (original; planted events listed in its header). Bars
 // are recomputed independently from chord start ticks (PPQ 96, 4/4 = 384 ticks per bar).
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include <QFile>
@@ -342,5 +343,5 @@ void TestOrchTheorist::providerCommentary() {
     }
 }
 
-QTEST_GUILESS_MAIN(TestOrchTheorist)
+MG_QTEST_GUILESS_MAIN(test_orch_theorist, TestOrchTheorist)
 #include "test_orch_theorist.moc"

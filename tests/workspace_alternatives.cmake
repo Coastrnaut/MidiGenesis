@@ -4,99 +4,99 @@
 # MG-382: branch switch - round trip keeps heads and undo state, switching writes nothing, unknown/archived refused,
 # cross-branch guard on every approval path (even with equal heads), pending work per branch, synchronization only on
 # the session's branch, selection carry against an independent oracle.
-add_executable(workspace_branch_switch_core_check core_standalone/workspace_branch_switch_check.cpp)
+mg_test_program(mg_core_tests workspace_branch_switch_core_check core_standalone/workspace_branch_switch_check.cpp)
 target_link_libraries(workspace_branch_switch_core_check PRIVATE mg_core)
 mg_apply_flags(workspace_branch_switch_core_check)
-add_test(NAME core.workspace_branch_switch_standalone COMMAND workspace_branch_switch_core_check)
+add_test(NAME core.workspace_branch_switch_standalone COMMAND mg_core_tests workspace_branch_switch_core_check)
 set_tests_properties(core.workspace_branch_switch_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_branch_switch_check: OK")
 
 # MG-383: version diff - planted additions, removals, moves (start and track), field changes and every lock kind
 # reported exactly by identity; chords, sections, constraints, plan and song settings; 500 seeded edit sequences against
 # an independent oracle; resolution by revision id, branch and named version; nothing written; 100k-note timing.
-add_executable(workspace_version_diff_core_check core_standalone/workspace_version_diff_check.cpp)
+mg_test_program(mg_core_tests workspace_version_diff_core_check core_standalone/workspace_version_diff_check.cpp)
 target_link_libraries(workspace_version_diff_core_check PRIVATE mg_core)
 mg_apply_flags(workspace_version_diff_core_check)
-add_test(NAME core.workspace_version_diff_standalone COMMAND workspace_version_diff_core_check)
+add_test(NAME core.workspace_version_diff_standalone COMMAND mg_core_tests workspace_version_diff_core_check)
 set_tests_properties(core.workspace_version_diff_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_version_diff_check: OK")
 
 # MG-378 follow-up (scoped with MG-382..MG-386): agent paths pass provider profile and model into the change request, so
 # agent versions and the person's approvals of them name their provider in the revision metadata.
-add_executable(workspace_agent_provider_core_check core_standalone/workspace_agent_provider_check.cpp)
+mg_test_program(mg_core_tests workspace_agent_provider_core_check core_standalone/workspace_agent_provider_check.cpp)
 target_link_libraries(workspace_agent_provider_core_check PRIVATE mg_core)
 mg_apply_flags(workspace_agent_provider_core_check)
-add_test(NAME core.workspace_agent_provider_standalone COMMAND workspace_agent_provider_core_check)
+add_test(NAME core.workspace_agent_provider_standalone COMMAND mg_core_tests workspace_agent_provider_core_check)
 set_tests_properties(core.workspace_agent_provider_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_agent_provider_check: OK")
 
 # MG-384: selective merge - three-way rule table per item kind, scope by tracks and region, chords/sections/constraints
 # on request, plan never merged, locks never changed (note, track, chord, region), renumbering of independently created
 # notes, no-ancestor and nothing-to-merge refusals, merge commit with two parents and a clean graph, conflicts and stale
 # targets refused with nothing written, 300 seeded scenarios against an independent oracle.
-add_executable(workspace_selective_merge_core_check core_standalone/workspace_selective_merge_check.cpp)
+mg_test_program(mg_core_tests workspace_selective_merge_core_check core_standalone/workspace_selective_merge_check.cpp)
 target_link_libraries(workspace_selective_merge_core_check PRIVATE mg_core)
 mg_apply_flags(workspace_selective_merge_core_check)
-add_test(NAME core.workspace_selective_merge_standalone COMMAND workspace_selective_merge_core_check)
+add_test(NAME core.workspace_selective_merge_standalone COMMAND mg_core_tests workspace_selective_merge_core_check)
 set_tests_properties(core.workspace_selective_merge_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_selective_merge_check: OK")
 
 # MG-385: three-way conflict contract - rows with base/current/incoming text and allowed options, deterministic over
 # repeats and seeded merges, every choice applied exactly, invalid resolution sets refused, locked rows keep current,
 # no rows without a common ancestor (pure call and a separate-root branch), resolving writes nothing, merge commit.
-add_executable(workspace_merge_conflicts_core_check core_standalone/workspace_merge_conflicts_check.cpp)
+mg_test_program(mg_core_tests workspace_merge_conflicts_core_check core_standalone/workspace_merge_conflicts_check.cpp)
 target_link_libraries(workspace_merge_conflicts_core_check PRIVATE mg_core)
 mg_apply_flags(workspace_merge_conflicts_core_check)
-add_test(NAME core.workspace_merge_conflicts_standalone COMMAND workspace_merge_conflicts_core_check)
+add_test(NAME core.workspace_merge_conflicts_standalone COMMAND mg_core_tests workspace_merge_conflicts_core_check)
 set_tests_properties(core.workspace_merge_conflicts_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_merge_conflicts_check: OK")
 
 # MG-386: revision restore - restored content hash equals the target (by id, name and another branch), one version and
 # one restore decision more, metadata target, every earlier version still loadable and verified, undo/redo, preview equal
 # to the version diff, refusals (nothing to restore, unknown, stale, read-only) write nothing.
-add_executable(workspace_revision_restore_core_check core_standalone/workspace_revision_restore_check.cpp)
+mg_test_program(mg_core_tests workspace_revision_restore_core_check core_standalone/workspace_revision_restore_check.cpp)
 target_link_libraries(workspace_revision_restore_core_check PRIVATE mg_core)
 mg_apply_flags(workspace_revision_restore_core_check)
-add_test(NAME core.workspace_revision_restore_standalone COMMAND workspace_revision_restore_core_check)
+add_test(NAME core.workspace_revision_restore_standalone COMMAND mg_core_tests workspace_revision_restore_core_check)
 set_tests_properties(core.workspace_revision_restore_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_revision_restore_check: OK")
 
 # MG-387: history search - planted agent, provider, time-edge, instrument, section and decision filters; 200 seeded
 # histories x 20 queries equal to the reference scan (content and order), paging without repeats or gaps, examined
 # entries bounded by the most selective filter, incremental extension equal to a rebuild, nothing written; timing.
-add_executable(workspace_history_search_core_check core_standalone/workspace_history_search_check.cpp)
+mg_test_program(mg_core_tests workspace_history_search_core_check core_standalone/workspace_history_search_check.cpp)
 target_link_libraries(workspace_history_search_core_check PRIVATE mg_core)
 mg_apply_flags(workspace_history_search_core_check)
-add_test(NAME core.workspace_history_search_standalone COMMAND workspace_history_search_core_check)
+add_test(NAME core.workspace_history_search_standalone COMMAND mg_core_tests workspace_history_search_core_check)
 set_tests_properties(core.workspace_history_search_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_history_search_check: OK" TIMEOUT 600)
 
 # MG-388: candidate promotion - named alternative in one save (world of every other branch, name and stored content
 # unchanged, candidate hash retained, promote decision and record), staged patch writes nothing and its acceptance adds
 # one version with the candidate as second parent; stale, locked, contained and nine refusal cases write nothing.
-add_executable(workspace_candidate_promotion_core_check core_standalone/workspace_candidate_promotion_check.cpp)
+mg_test_program(mg_core_tests workspace_candidate_promotion_core_check core_standalone/workspace_candidate_promotion_check.cpp)
 target_link_libraries(workspace_candidate_promotion_core_check PRIVATE mg_core)
 mg_apply_flags(workspace_candidate_promotion_core_check)
-add_test(NAME core.workspace_candidate_promotion_standalone COMMAND workspace_candidate_promotion_core_check)
+add_test(NAME core.workspace_candidate_promotion_standalone COMMAND mg_core_tests workspace_candidate_promotion_core_check)
 set_tests_properties(core.workspace_candidate_promotion_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_candidate_promotion_check: OK")
 
 # MG-389: history storage budget - report against an independent oracle (referenced, stored, shared bytes; growth per
 # version; a restore adds nothing), exact budget thresholds, budget persistence, seven ineligibility reasons and
 # rejection marks, explicit cleanup frees exactly the previewed content and nothing else; refusals remove nothing.
-add_executable(workspace_storage_budget_core_check core_standalone/workspace_storage_budget_check.cpp)
+mg_test_program(mg_core_tests workspace_storage_budget_core_check core_standalone/workspace_storage_budget_check.cpp)
 target_link_libraries(workspace_storage_budget_core_check PRIVATE mg_core)
 mg_apply_flags(workspace_storage_budget_core_check)
-add_test(NAME core.workspace_storage_budget_standalone COMMAND workspace_storage_budget_core_check)
+add_test(NAME core.workspace_storage_budget_standalone COMMAND mg_core_tests workspace_storage_budget_core_check)
 set_tests_properties(core.workspace_storage_budget_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_storage_budget_check: OK")
 
 # MG-390: portable history - the history description lists every branch, version, name, removed sequence and referenced
 # object; deterministic, digest-guarded JSON, objects verified, carried in the backup summary, older manifests parse.
-add_executable(workspace_history_manifest_core_check core_standalone/workspace_history_manifest_check.cpp)
+mg_test_program(mg_core_tests workspace_history_manifest_core_check core_standalone/workspace_history_manifest_check.cpp)
 target_link_libraries(workspace_history_manifest_core_check PRIVATE mg_core)
 mg_apply_flags(workspace_history_manifest_core_check)
-add_test(NAME core.workspace_history_manifest_standalone COMMAND workspace_history_manifest_core_check)
+add_test(NAME core.workspace_history_manifest_standalone COMMAND mg_core_tests workspace_history_manifest_core_check)
 set_tests_properties(core.workspace_history_manifest_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_history_manifest_check: OK")
 
 # MG-391: history integration gate - 200 seeds x 30 random operations of the versions phase with invariants after every
 # step (no history loss outside explicit cleanup, clean graph, locked note unchanged, stale and lock-bypass attempts
 # refused with the store unchanged, restart reproduces heads, undo states, names and history).
-add_executable(workspace_history_integration_core_check core_standalone/workspace_history_integration_check.cpp)
+mg_test_program(mg_core_tests workspace_history_integration_core_check core_standalone/workspace_history_integration_check.cpp)
 target_link_libraries(workspace_history_integration_core_check PRIVATE mg_core)
 mg_apply_flags(workspace_history_integration_core_check)
-add_test(NAME core.workspace_history_integration_standalone COMMAND workspace_history_integration_core_check)
+add_test(NAME core.workspace_history_integration_standalone COMMAND mg_core_tests workspace_history_integration_core_check)
 set_tests_properties(core.workspace_history_integration_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_history_integration_check: OK" TIMEOUT 900)
-add_test(NAME core.workspace_history_integration_planted_loss COMMAND workspace_history_integration_core_check --planted-loss)
+add_test(NAME core.workspace_history_integration_planted_loss COMMAND mg_core_tests workspace_history_integration_core_check --planted-loss)
 set_tests_properties(core.workspace_history_integration_planted_loss PROPERTIES PASS_REGULAR_EXPRESSION "planted loss detected")

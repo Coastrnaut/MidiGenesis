@@ -3,6 +3,7 @@
 // RecoveryJournal::recoverLatest. For each format the imported version's score hash equals the content hash of the
 // legacy-read score; sources are byte-identical afterwards; unknown project keys and dropped MIDI content are reported;
 // a canonical project exported back with projectText is byte-identical; journals go to a recovery branch.
+#include "mg_test_main.h"
 #include <cstdio>
 #include <filesystem>
 #include <fstream>
@@ -292,7 +293,7 @@ int checkFormats() {
 }
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(workspace_legacy_import_core_check) {
     g_dir = fs::temp_directory_path() / ("mg_legacy_import_" + std::to_string(std::random_device{}()));
     fs::create_directories(g_dir);
     int rc = 0;

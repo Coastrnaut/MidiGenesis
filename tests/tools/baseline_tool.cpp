@@ -2,6 +2,7 @@
 //   baseline_tool generate <repo>   write docs/benchmarks/round1-baseline.json (first time, from the baseline build)
 //   baseline_tool check <repo>      regenerate restricted to the frozen identifier lists and compare exactly
 // Values are formatted as fixed 6-decimal strings so Debug and Release output is byte-identical.
+#include "mg_test_main.h"
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
@@ -178,7 +179,7 @@ void diff(const Json& want, const Json& got, const std::string& path, int& n) {
 }
 }  // namespace
 
-int main(int argc, char** argv) {
+MG_TEST_MAIN_ARGS(baseline_tool, int argc, char** argv) {
     if (argc != 3) { std::fprintf(stderr, "usage: baseline_tool generate|check <repo>\n"); return 2; }
     const std::string mode = argv[1], repo = argv[2];
     if (mode == "generate") {

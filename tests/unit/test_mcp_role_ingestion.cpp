@@ -2,6 +2,7 @@
 // real model) drives the bass specialist's strict tools; a valid song.propose stays a staged proposal on a draft branch
 // and passes ingestion; a run whose proposal changes a locked note is quarantined with every candidate withheld; a run
 // during which the person edited main is quarantined; main never changes through ingestion.
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include <optional>
@@ -148,5 +149,5 @@ private slots:
     }
 };
 
-QTEST_APPLESS_MAIN(TestMcpRoleIngestion)
+MG_QTEST_APPLESS_MAIN(test_mcp_role_ingestion, TestMcpRoleIngestion)
 #include "test_mcp_role_ingestion.moc"

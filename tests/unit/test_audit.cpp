@@ -1,6 +1,7 @@
 // MG-180 session audit and replay (core, Qt-free library code; QtTest only as the harness). Scripted providers only:
 // audit/replay protocol evidence, never a real model run. Hash expectations are recomputed here from the documented
 // canonical JSON (research R2) as an independent oracle.
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include <regex>
@@ -259,5 +260,5 @@ void TestAudit::acceptedHashAndNondeterminismNote() {
     QCOMPARE(j["nondeterminism"].asString(), std::string(kNondeterminismNote));
 }
 
-QTEST_GUILESS_MAIN(TestAudit)
+MG_QTEST_GUILESS_MAIN(test_audit, TestAudit)
 #include "test_audit.moc"

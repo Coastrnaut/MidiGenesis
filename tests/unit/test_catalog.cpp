@@ -1,5 +1,6 @@
 // MG-059 acceptance: the catalog validator proves >= 100 distinct runnable entries, each with a committed
 // fixture and provenance; no aliases are counted. Written before the catalog implementation.
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include <fstream>
@@ -99,5 +100,5 @@ private slots:
     }
 };
 
-QTEST_GUILESS_MAIN(TestCatalog)
+MG_QTEST_GUILESS_MAIN(test_catalog, TestCatalog)
 #include "test_catalog.moc"

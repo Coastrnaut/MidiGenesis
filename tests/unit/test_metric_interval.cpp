@@ -1,5 +1,6 @@
 // MG-259 interval descriptors: exact toy-melody oracles (arithmetic shown), documented monophonic policy,
 // non-redundancy against the baseline melody metrics and unknown handling. Written before the implementation.
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include <cmath>
@@ -136,5 +137,5 @@ private slots:
     }
 };
 
-QTEST_GUILESS_MAIN(TestMetricInterval)
+MG_QTEST_GUILESS_MAIN(test_metric_interval, TestMetricInterval)
 #include "test_metric_interval.moc"

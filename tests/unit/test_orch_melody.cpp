@@ -2,6 +2,7 @@
 // constrained revision, proposals through the MG-202 state (locks), optional provider hooks (scripted mock only).
 // Oracles are independent: pitch-class membership via the scale's interval set, lengths summed as rationals, and
 // head/lock preservation compared note by note.
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include <QFile>
@@ -395,5 +396,5 @@ void TestOrchMelody::providerHooks() {
     }
 }
 
-QTEST_GUILESS_MAIN(TestOrchMelody)
+MG_QTEST_GUILESS_MAIN(test_orch_melody, TestOrchMelody)
 #include "test_orch_melody.moc"

@@ -1,5 +1,6 @@
 // MG-269 audio preview descriptors: analytic PCM fixtures with closed-form values, timbre vs composition
 // separation on the project's own instrument set, and unknown / error paths. Written before the implementation.
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include <algorithm>
@@ -298,5 +299,5 @@ private slots:
     }
 };
 
-QTEST_GUILESS_MAIN(TestMetricAudio)
+MG_QTEST_GUILESS_MAIN(test_metric_audio, TestMetricAudio)
 #include "test_metric_audio.moc"

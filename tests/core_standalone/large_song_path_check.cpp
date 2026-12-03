@@ -9,6 +9,7 @@
 //     wrong schema, missing, newer and negative versions are refused with the same codes as before.
 //  4. Optimized builds: the MG-543 notes1m song. validateEnvelope, Scene::build and Scene::rebuild after a one-note move
 //     (bounds well above the measured values on the loaded baseline host; they catch a return of the slow paths only).
+#include "mg_test_main.h"
 #include <algorithm>
 #include <chrono>
 #include <cstdint>
@@ -258,7 +259,7 @@ void checkLargeTimings() {
 
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(large_song_path_check) {
     checkValidation();
     checkEnvelope();
     checkFromJson();

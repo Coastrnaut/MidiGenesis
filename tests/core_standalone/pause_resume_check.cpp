@@ -1,6 +1,7 @@
 // Qt-free MG-370 pause and resume check (mg_core only; every preset including core-only): pause waits for the running
 // task, cancels pending jobs and settles with a checkpoint; resume after a simulated crash keeps completed work,
 // requeues interrupted tasks and resends nothing.
+#include "mg_test_main.h"
 #include <cstdio>
 #include <string>
 
@@ -12,7 +13,7 @@
 using namespace mg;
 using namespace mg::orch;
 
-int main() {
+MG_TEST_MAIN(pause_resume_check) {
     ws::MemoryWorkspaceStore store;
     ws::IdGenerator ids;
     auto song = ws::WorkspaceService::create(store, "pause", ids).take();

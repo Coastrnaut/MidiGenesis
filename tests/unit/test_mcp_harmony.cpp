@@ -2,6 +2,7 @@
 // shapes, pivot vs direct modulation with their dominant-tonic endings, voicing tone content, locked substitution positions),
 // never derived from the code under test. Lock refusal: harmony.apply refuses plan lock ranges (mcp.harmony.locked_bar) and
 // score-locked chords (mgl.tx.locked_chord), is all-or-nothing, checks the base revision and never changes the project.
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include <algorithm>
@@ -393,5 +394,5 @@ void TestMcpHarmony::applyRefusesLocks() {
     QVERIFY(sp->candidates.empty());
 }
 
-QTEST_MAIN(TestMcpHarmony)
+MG_QTEST_MAIN(test_mcp_harmony, TestMcpHarmony)
 #include "test_mcp_harmony.moc"

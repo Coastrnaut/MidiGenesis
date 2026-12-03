@@ -3,6 +3,7 @@
 // positions as at fractional scales; the roll floors them. Checks: Ctrl+wheel time zoom keeps the anchor tick in the
 // anchor pixel, Alt+wheel keeps the anchor pitch row, plain/Shift wheel scroll by 3 rows / 48 px and back exactly,
 // fine wheels equal notched ones, keyboard zoom/scroll/fit, the piano keyboard follows, the song never changes.
+#include "mg_test_main.h"
 #include <QtTest>
 #include <QSignalSpy>
 #include <QWheelEvent>
@@ -221,5 +222,5 @@ void TestLayeredRollNavigation::keyboardZoomAnchorsAtPointerOverRoll() {
     QVERIFY(anchoredH(v0, r.view.viewport(), local.x()));
 }
 
-QTEST_MAIN(TestLayeredRollNavigation)
+MG_QTEST_MAIN(test_layered_roll_navigation, TestLayeredRollNavigation)
 #include "test_layered_roll_navigation.moc"

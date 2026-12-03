@@ -3,6 +3,7 @@
 // retrograde / augment / diminish / sequence). Every tagged note lands in exactly one occurrence, untagged notes in
 // none; known relations equal the applied transform; altered, out-of-scale, simultaneous, rhythm-changed and unstored
 // cases are labelled unknown with the right reason; the song is never changed and the lane is deterministic.
+#include "mg_test_main.h"
 #include <cstdio>
 #include <map>
 #include <set>
@@ -212,7 +213,7 @@ int checkRelations() {
 
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(motif_lane_check) {
     CHECK(checkOccurrences() == 0);
     CHECK(checkRelations() == 0);
     std::printf("motif_lane_check: OK\n");

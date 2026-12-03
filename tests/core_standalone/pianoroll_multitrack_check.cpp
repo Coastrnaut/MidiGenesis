@@ -4,6 +4,7 @@
 // front-most drawn note equal to hit testing at every pixel, bounded batching, determinism and the empty song.
 // Usage: pianoroll_multitrack_check <fixture.txt>            compare with the committed fixture
 //        pianoroll_multitrack_check --write-fixture <path>   regenerate it (review the diff by hand)
+#include "mg_test_main.h"
 #include <algorithm>
 #include <cstdint>
 #include <cstdio>
@@ -248,7 +249,7 @@ int checkRandom() {
 
 }  // namespace
 
-int main(int argc, char** argv) {
+MG_TEST_MAIN_ARGS(pianoroll_multitrack_check, int argc, char** argv) {
     if (argc == 3 && std::string(argv[1]) == "--write-fixture") return checkFixture(argv[2], true);
     if (argc != 2) {
         std::fprintf(stderr, "usage: pianoroll_multitrack_check <fixture.txt> | --write-fixture <path>\n");

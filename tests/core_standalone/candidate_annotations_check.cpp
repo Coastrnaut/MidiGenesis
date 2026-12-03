@@ -5,6 +5,7 @@
 // changes no version, branch head, revision count, candidate record or candidate music, task or proposal; the role
 // context of the task never contains annotation text; everything survives reopen; read-only reads but refuses saves;
 // a damaged annotation record is reported.
+#include "mg_test_main.h"
 #include <cstdio>
 #include <string>
 
@@ -28,7 +29,7 @@ std::string heads(ws::WorkspaceService& song) {
 }
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(candidate_annotations_check) {
     ws::MemoryWorkspaceStore store;
     ws::IdGenerator ids;
     auto song = ws::WorkspaceService::create(store, "annotate", ids).take();

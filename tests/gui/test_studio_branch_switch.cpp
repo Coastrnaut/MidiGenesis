@@ -4,6 +4,7 @@
 // refused on another branch even when both heads are the same version, with nothing written; a read-only second window
 // can switch without writing; the window's Switch branch command has a shortcut and the active branch is shown as text.
 // No provider exists in these tests.
+#include "mg_test_main.h"
 #include <QAction>
 #include <QCryptographicHash>
 #include <QFile>
@@ -261,5 +262,5 @@ void TestStudioBranchSwitch::windowCommandAndBadge() {
     QCOMPARE(badge->text(), QStringLiteral("Branch: alt"));
 }
 
-QTEST_MAIN(TestStudioBranchSwitch)
+MG_QTEST_MAIN(test_studio_branch_switch, TestStudioBranchSwitch)
 #include "test_studio_branch_switch.moc"

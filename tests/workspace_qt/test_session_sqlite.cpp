@@ -2,6 +2,7 @@
 // dependencies, history) survives close and reopen exactly; a simulated crash with running tasks is recovered to
 // interrupted / uncertain as recorded system transitions; nothing is ever sent to a provider (a scripted mock provider
 // in scope records zero calls, and the session service has no provider parameter at all).
+#include "mg_test_main.h"
 #include <QTemporaryDir>
 #include <QtTest>
 
@@ -168,5 +169,5 @@ private slots:
     }
 };
 
-QTEST_MAIN(TestSessionSqlite)
+MG_QTEST_MAIN(test_session_sqlite, TestSessionSqlite)
 #include "test_session_sqlite.moc"

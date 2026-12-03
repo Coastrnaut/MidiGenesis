@@ -2,6 +2,7 @@
 // request (bar length = numerator * 1920 / denominator ticks at PPQ 480) and every returned note is checked against it and
 // against the register, for every read-only tool over several seeds, meters, start bars and registers. melody.apply_motif creates
 // workspace candidates only through MGL replace_motif transactions (locks and base revision enforced).
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include <algorithm>
@@ -297,5 +298,5 @@ void TestMcpMelody::applyMotifRefusals() {
     QVERIFY(s->candidates.empty());
 }
 
-QTEST_MAIN(TestMcpMelody)
+MG_QTEST_MAIN(test_mcp_melody, TestMcpMelody)
 #include "test_mcp_melody.moc"

@@ -112,8 +112,8 @@ real-model arms and A4 (RB-012).
 
 ```powershell
 cmake --build --preset windows-msvc-release -j 16
-build\windows-msvc\Release\compare_tool.exe run --repo . --out docs\benchmarks\round2-comparative-tuning.json
-build\windows-msvc\Release\validity_tool.exe run . --out docs\metrics\validity-study.json
+build\windows-msvc\Release\mg_core_tests.exe compare_tool run --repo . --out docs\benchmarks\round2-comparative-tuning.json
+build\windows-msvc\Release\mg_core_tests.exe validity_tool run . --out docs\metrics\validity-study.json
 python -I scripts/research_backlog.py extract --before 2b960d1
 python -I scripts/research_backlog.py check
 ctest --preset windows-msvc-release -R "core.planner_inline_forms|benchmark.comparative_report|metrics.validity_report|governance.research"

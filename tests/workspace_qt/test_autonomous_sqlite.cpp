@@ -1,6 +1,7 @@
 // MG-369 on a real SQLite workspace file: the start (limits, policy, plan digest, start time), the request counters and a
 // recorded limit stop are identical after close and reopen; the reopened controller still refuses the next request and
 // main is unchanged. Scripted fixtures only; nothing is sent to any provider.
+#include "mg_test_main.h"
 #include <QTemporaryDir>
 #include <QtTest>
 
@@ -70,5 +71,5 @@ private slots:
     }
 };
 
-QTEST_GUILESS_MAIN(TestAutonomousSqlite)
+MG_QTEST_GUILESS_MAIN(test_autonomous_sqlite, TestAutonomousSqlite)
 #include "test_autonomous_sqlite.moc"

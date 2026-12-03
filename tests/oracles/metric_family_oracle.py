@@ -9,7 +9,7 @@ MG-272 localization: bar and track slices of pitch metrics from `metric_tool loc
 Runs `metric_tool dump <fixture>` (C++), which prints the fixture's notes and the C++ extended metric
 values as JSON, recomputes every covered metric here from the notes alone with an independent
 implementation of the documented formulas, and compares raw values (abs tol 1e-9) and unknown flags.
-Usage: metric_family_oracle.py <metric_tool> [fixture ...]
+Usage: metric_family_oracle.py <metric_tool> [--program NAME] [fixture ...]
 """
 import bisect
 import itertools
@@ -1187,7 +1187,7 @@ def audio_checks(tool, fixtures):
         for name, rate, ch, samples, closed in analytic_clips():
             path = Path(tmp) / f"{name}.wav"
             write_wav(path, rate, ch, samples)
-            doc = json.loads(subprocess.run([tool, "audio-describe", str(path)], check=True, capture_output=True, text=True).stdout)
+            doc = json.loads(subprocess.run([*tool, "audio-describe", str(path)], check=True, capture_output=True, text=True).stdout)
             actual = {m["id"]: m for m in doc["metrics"]}
             expected = audio_family(rate, ch, samples)
             bad += compare_audio("pcm:" + name, expected, actual)
@@ -1200,7 +1200,7 @@ def audio_checks(tool, fixtures):
                 checked += 1
         for fx, actual in fixtures:
             path = Path(tmp) / f"{fx}.wav"
-            subprocess.run([tool, "audio-render", fx, str(path)], check=True)
+            subprocess.run([*tool, "audio-render", fx, str(path)], check=True)
             rate, ch, samples = read_wav(path)
             expected = audio_family(rate, ch, samples)
             bad += compare_audio("preview:" + fx, expected, actual)
@@ -1237,7 +1237,7 @@ def py_jaccard(a, b):
 
 def diversity_checks(tool, docs):
     """Batch = reference fixtures + c_major_song transposed +3 + c_major_song with every tick doubled (built here from the dump)."""
-    out = json.loads(subprocess.run([tool, "diversity"], check=True, capture_output=True, text=True).stdout)
+    out = json.loads(subprocess.run([*tool, "diversity"], check=True, capture_output=True, text=True).stdout)
     cms = docs["c_major_song"]["tracks"]
     t3 = [dict(t, notes=[dict(n, pitch=n["pitch"] + (0 if t["role"] in DRUM_ROLES else 3)) for n in t["notes"]]) for t in cms]
     x2 = [dict(t, notes=[dict(n, start=2 * n["start"], duration=2 * n["duration"]) for n in t["notes"]]) for t in cms]
@@ -1362,7 +1362,7 @@ def adherence_checks(tool, docs):
     for fx in ("c_major_song", "reference_trance", "drums_only"):
         if fx not in docs:
             continue
-        out = json.loads(subprocess.run([tool, "adherence", fx], check=True, capture_output=True, text=True).stdout)
+        out = json.loads(subprocess.run([*tool, "adherence", fx], check=True, capture_output=True, text=True).stdout)
         exp = adherence_expected(docs[fx])
         got = out["items"]
         checked += 1
@@ -1414,7 +1414,7 @@ def localization_checks(tool, docs):
             if t["notes"]:
                 expected.append(("track", ti, pitch_family(sliced(lambda k, n: k == ti))))
         for mid in LOCALIZE_METRICS:
-            out = json.loads(subprocess.run([tool, "localize", fx, mid], check=True, capture_output=True, text=True).stdout)
+            out = json.loads(subprocess.run([*tool, "localize", fx, mid], check=True, capture_output=True, text=True).stdout)
             got = [s for s in out["slices"] if s["kind"] in ("bar", "track")]
             checked += 1
             if len(got) != len(expected):
@@ -1457,17 +1457,28 @@ def compare(name, expected, actual):
     return bad
 
 
+def take_program(argv):
+    """Removes `--program NAME` from argv (in place) and returns [NAME], or [] without it (runner program name)."""
+    if "--program" not in argv:
+        return []
+    i = argv.index("--program")
+    name = argv[i + 1:i + 2]
+    del argv[i:i + 2]
+    return name
+
+
 def main(argv):
+    program = take_program(argv)
     if len(argv) < 2:
         print(__doc__)
         return 2
-    tool = argv[1]
+    tool = [argv[1], *program]
     fixtures = argv[2:] or ["empty", "single_note", "drums_only", "c_major_song", "dissonant_cluster", "syncopated_expressive", "reference_trance"]
     bad = checked = 0
     previews = []
     docs = {}
     for fx in fixtures:
-        doc = json.loads(subprocess.run([tool, "dump", fx], check=True, capture_output=True, text=True).stdout)
+        doc = json.loads(subprocess.run([*tool, "dump", fx], check=True, capture_output=True, text=True).stdout)
         actual = {m["id"]: m for m in doc["metrics"]}
         previews.append((fx, {k: v for k, v in actual.items() if k.startswith("audio.")}))
         docs[fx] = doc

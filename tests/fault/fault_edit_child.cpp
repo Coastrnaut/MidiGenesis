@@ -14,6 +14,7 @@
 //   acked              a completed edit C stored by flushAutosave (badge "Saved")            -> READY
 // The JSON carries the score hashes of A, B and C, the badge state and the crash fingerprint where it can be read. The
 // test kills the process at READY (TerminateProcess). Offline; no provider exists here.
+#include "mg_test_main.h"
 #include <QApplication>
 #include <QElapsedTimer>
 #include <QEventLoop>
@@ -55,7 +56,7 @@ std::string verb(const std::string& sql) {
 
 }  // namespace
 
-int main(int argc, char** argv) {
+MG_TEST_MAIN_ARGS(fault_edit_child, int argc, char** argv) {
     QApplication app(argc, argv);  // QT_QPA_PLATFORM=offscreen is inherited from the test: no window is ever shown
     if (argc < 3) {
         std::fprintf(stderr, "usage: fault_edit_child <song-folder> <point> [<statement> <before|after>]\n");

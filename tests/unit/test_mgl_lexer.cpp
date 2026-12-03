@@ -1,6 +1,7 @@
 // MG-148 MGL lexical grammar: golden token streams (from an independent reference tokenizer), located
 // diagnostics for malformed input, resource caps and seeded random-input robustness.
 // Slots are declared in the class and defined out of line so moc never parses raw string literals.
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include <QDir>
@@ -292,5 +293,5 @@ void TestMglLexer::seededRandomInputs() {
     }
 }
 
-QTEST_GUILESS_MAIN(TestMglLexer)
+MG_QTEST_GUILESS_MAIN(test_mgl_lexer, TestMglLexer)
 #include "test_mgl_lexer.moc"

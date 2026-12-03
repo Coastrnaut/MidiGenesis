@@ -2,6 +2,7 @@
 // removal is proven in test_ai_account), set, detect and remove the local connection, and the "what is sent and to
 // whom" text generated from the payload policy. Detection uses a scripted runner (labelled mock): no LM Studio, no
 // loopback request, never port 1234. Settings go to a temporary INI file. Offscreen; no window is shown on screen.
+#include "mg_test_main.h"
 #include <QLineEdit>
 #include <QPushButton>
 #include <QSignalSpy>
@@ -197,5 +198,5 @@ void TestAiSettingsPage::outcomesArePostedAndKeyNeverShown() {
     }
 }
 
-QTEST_MAIN(TestAiSettingsPage)
+MG_QTEST_MAIN(test_ai_settings_page, TestAiSettingsPage)
 #include "test_ai_settings_page.moc"

@@ -1,6 +1,7 @@
 // MG-591 key and account management service. The removal test uses the REAL Windows Credential Manager with a unique
 // fake target (MidiGenesis/test/mg591-<uuid>) and a fake key, and proves the entry is gone afterwards; other slots use
 // an in-memory store. No network: key testing goes through an injected tester.
+#include "mg_test_main.h"
 #include <QUuid>
 #include <QtTest>
 #include <map>
@@ -175,5 +176,5 @@ void TestAiAccount::privacyInputFollowsSettings() {
     QCOMPARE(QString::fromStdString(in.destination), QString("127.0.0.1:1234"));
 }
 
-QTEST_GUILESS_MAIN(TestAiAccount)
+MG_QTEST_GUILESS_MAIN(test_ai_account, TestAiAccount)
 #include "test_ai_account.moc"

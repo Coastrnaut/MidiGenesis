@@ -8,6 +8,7 @@
 // branch (sessions, tasks, pending proposals, checkpoint drafts) from one read without writes; (4) the synchronized
 // document runs no pass for its session on a foreign branch and, on return, a pass from the last head seen there;
 // (5) selection carry against an independent oracle over 1,000 seeded selections.
+#include "mg_test_main.h"
 #include <algorithm>
 #include <cstdio>
 #include <optional>
@@ -434,7 +435,7 @@ int checkSelectionCarry() {
 
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(workspace_branch_switch_core_check) {
     if (checkRoundTrip()) return 1;
     if (checkCrossBranchGuard()) return 1;
     if (checkWorkbenchGuard()) return 1;

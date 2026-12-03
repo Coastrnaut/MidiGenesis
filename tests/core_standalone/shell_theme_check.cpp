@@ -2,6 +2,7 @@
 // - resolution table: 4 choices x system dark x system high contrast (high contrast wins, then dark, else light;
 //   explicit choices ignore the system);
 // - ids and actions round trip; unknown or empty ids -> Follow system theme (the default).
+#include "mg_test_main.h"
 #include <cstdio>
 #include <set>
 #include <string>
@@ -16,7 +17,7 @@ using namespace mg::shell;
 static_assert(kDefaultThemeChoice == ThemeChoice::System);
 static_assert(kThemeChoices.size() == 4);
 
-int main() {
+MG_TEST_MAIN(shell_theme_check) {
     int rows = 0;
     for (bool dark : {false, true})
         for (bool hc : {false, true}) {

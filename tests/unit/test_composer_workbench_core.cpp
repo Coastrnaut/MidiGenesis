@@ -2,6 +2,7 @@
 // revise, and the approval gate. Oracles are independent: direct MGL calls (parseText, compile, applyTransaction on a
 // separately built project) and hand-written expectations from the original fixture
 // tests/fixtures/mgl/workbench/plan.mgl (harmony bar 2 locked in the plan). Slots are defined out of line.
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include <QFile>
@@ -298,5 +299,5 @@ void TestComposerWorkbenchCore::noPlan() {
     QVERIFY(hasCode(pv.diagnostics, "workbench.no_plan"));
 }
 
-QTEST_GUILESS_MAIN(TestComposerWorkbenchCore)
+MG_QTEST_GUILESS_MAIN(test_composer_workbench_core, TestComposerWorkbenchCore)
 #include "test_composer_workbench_core.moc"

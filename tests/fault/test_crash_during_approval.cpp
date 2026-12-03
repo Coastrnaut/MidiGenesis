@@ -11,6 +11,7 @@
 // "new" outcome must be new), locks and locked material unchanged. Sensitivity: a half-applied state (head moved without
 // the decision), a lost approval and a duplicated version are reported. Process-kill simulation only; no power cut
 // (MG-351 owner step). No provider is involved.
+#include "mg_test_main.h"
 #include <QDir>
 #include <QTemporaryDir>
 #include <QtTest>
@@ -129,7 +130,7 @@ class TestCrashDuringApproval : public QObject {
     ChildRun runChild(const QTemporaryDir& dir, const QStringList& args, std::string& folder) {
         folder = u8(dir.filePath(QStringLiteral("song")));
         QDir().mkpath(QString::fromStdString(folder));
-        return runToReady(QStringLiteral(MG_FAULT_APPROVAL_CHILD), QStringList{QString::fromStdString(folder)} + args);
+        return runToReady(QStringLiteral(MG_FAULT_APPROVAL_CHILD), QStringList{QStringLiteral(MG_FAULT_APPROVAL_CHILD_PROGRAM), QString::fromStdString(folder)} + args);
     }
 
     // Approves the inbox's patch item again as the person; false when there is no item or the decision is refused.
@@ -209,7 +210,7 @@ private slots:
         QTemporaryDir dir;
         std::string folder = u8(dir.filePath(QStringLiteral("count")));
         QDir().mkpath(QString::fromStdString(folder));
-        const ChildRun counted = runToExit(QStringLiteral(MG_FAULT_APPROVAL_CHILD), {QString::fromStdString(folder), QStringLiteral("count")});
+        const ChildRun counted = runToExit(QStringLiteral(MG_FAULT_APPROVAL_CHILD), {QStringLiteral(MG_FAULT_APPROVAL_CHILD_PROGRAM), QString::fromStdString(folder), QStringLiteral("count")});
         QVERIFY2(counted.ok, qPrintable(counted.why));
         for (const QByteArray& raw : counted.output.split('\n')) {
             const QByteArray line = raw.trimmed();
@@ -288,5 +289,5 @@ private slots:
     }
 };
 
-QTEST_MAIN(TestCrashDuringApproval)
+MG_QTEST_MAIN(test_crash_during_approval, TestCrashDuringApproval)
 #include "test_crash_during_approval.moc"

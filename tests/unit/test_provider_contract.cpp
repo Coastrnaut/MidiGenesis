@@ -1,6 +1,7 @@
 // MG-167 provider contract (core, Qt-free library code; QtTest only as the harness). Every provider here is
 // either the offline provider or a scripted mock: these tests prove the contract and protocol handling only,
 // never model quality or a real model run (real-provider validation is MG-181).
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include "midigenesis/ai/provider.h"
@@ -293,5 +294,5 @@ void TestProviderContract::failureTextHasNoPrompt() {
     QCOMPARE(adapter.lastFailure().kind, FailureKind::ServerError);
 }
 
-QTEST_GUILESS_MAIN(TestProviderContract)
+MG_QTEST_GUILESS_MAIN(test_provider_contract, TestProviderContract)
 #include "test_provider_contract.moc"

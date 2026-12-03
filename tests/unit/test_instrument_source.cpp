@@ -1,5 +1,6 @@
 // MG-514 instrument source decision (Qt-free core through QtTest): the full source x FluidSynth-state table, stable
 // names, and SoundFont rights taken only from recorded approvals (deduplicated, sorted).
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include "midigenesis/export/instrument_source.h"
@@ -82,5 +83,5 @@ private slots:
     }
 };
 
-QTEST_APPLESS_MAIN(TestInstrumentSource)
+MG_QTEST_APPLESS_MAIN(test_instrument_source, TestInstrumentSource)
 #include "test_instrument_source.moc"

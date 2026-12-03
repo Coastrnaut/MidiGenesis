@@ -2,6 +2,7 @@
 // Sightings from memory workspaces (counts across branches, composer-session attention from the checkpoint drafts);
 // rebuild by identity (missing entries kept, last-opened carried over, copies ambiguous); recents; forget; JSON and
 // file roundtrip with missing/corrupt files; resolution of moved, copied and replaced locations.
+#include "mg_test_main.h"
 #include <cstdio>
 #include <filesystem>
 #include <fstream>
@@ -230,7 +231,7 @@ int checkResolve() {
 }
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(workspace_library_core_check) {
     g_dir = fs::temp_directory_path() / ("mg_library_" + std::to_string(std::random_device{}()));
     fs::create_directories(g_dir);
     int rc = 0;

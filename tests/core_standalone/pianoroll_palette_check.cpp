@@ -4,6 +4,7 @@
 // combination has a distinct non-colour cue; label ink reaches 4.5:1; custom colours are accepted or rejected per theme;
 // broken token documents are refused; the draw list carries patterns, dashed locked outlines and labels.
 // `--dump` prints the computed values as JSON for tests/scripts/pianoroll_palette_oracle.py (independent comparison).
+#include "mg_test_main.h"
 #include <cmath>
 #include <cstdio>
 #include <fstream>
@@ -280,7 +281,7 @@ int dump() {
 
 }  // namespace
 
-int main(int argc, char** argv) {
+MG_TEST_MAIN_ARGS(pianoroll_palette_check, int argc, char** argv) {
     if (argc > 1 && std::string(argv[1]) == "--dump") return dump();
     if (checkTokens() || checkMaths() || checkStyles() || checkCues() || checkCustom() || checkDrawList()) return 1;
     std::puts("pianoroll_palette_check: OK");

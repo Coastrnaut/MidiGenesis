@@ -1,6 +1,7 @@
 // MG-548 Qt-free check of the memory budget: validation and megabyte conversion, the song-copy estimate, and the byte
 // cap on the legacy undo history (bytes never above the cap after any push, the current state kept, an oversized copy
 // keeps only the current state, a cap change trims at once, dropped steps counted, cap 0 = the old step-only limit).
+#include "mg_test_main.h"
 #include <cstdio>
 #include <string>
 
@@ -112,7 +113,7 @@ int checkHistoryCap() {
 
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(memory_budget_core_check) {
     if (checkBudget()) return 1;
     if (checkEstimate()) return 1;
     if (checkHistoryCap()) return 1;

@@ -4,6 +4,7 @@
 // exactly (envelope hash, provenance); every refusal stores nothing; an injected commit failure leaves no candidate and
 // the attempt dispatched; recordFailure stores only a code; unknown usage stays unknown; recovery marks dispatched
 // attempts without a candidate uncertain, is idempotent and never touches completed attempts.
+#include "mg_test_main.h"
 #include <cstdio>
 #include <exception>
 #include <string>
@@ -189,7 +190,7 @@ int checkRecovery() {
 }
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(workspace_receipt_core_check) {
     try {
         if (checkReceiptIsOneUnit()) return 1;
         if (checkRefusalsStoreNothing()) return 1;

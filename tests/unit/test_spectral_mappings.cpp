@@ -4,6 +4,7 @@
 // strategy's notes must satisfy an exact rule recomputed here from those formulas over seeds and metres; each rule
 // fails for the other strategies and for existing spectral, rhythm and contour strategies. Written before the
 // implementation.
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include <cmath>
@@ -414,5 +415,5 @@ void TestSpectralMappings::contextChordsAreOnlyRead() {
 
 void TestSpectralMappings::baselineFingerprintsUnchanged() { verifyBaselineFingerprints(); }
 
-QTEST_GUILESS_MAIN(TestSpectralMappings)
+MG_QTEST_GUILESS_MAIN(test_spectral_mappings, TestSpectralMappings)
 #include "test_spectral_mappings.moc"

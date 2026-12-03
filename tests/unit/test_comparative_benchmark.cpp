@@ -1,6 +1,7 @@
 // MG-286 comparative benchmark (written before the implementation). Prompt-set tests use small original prompt
 // texts written here; the only repository prompt file read is the tuning set. The sealed holdout file is never read.
 // Results are metric differences between offline arms; no provider is called and no quality claim is tested.
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include <filesystem>
@@ -176,5 +177,5 @@ private slots:
     }
 };
 
-QTEST_GUILESS_MAIN(TestComparativeBenchmark)
+MG_QTEST_GUILESS_MAIN(test_comparative_benchmark, TestComparativeBenchmark)
 #include "test_comparative_benchmark.moc"

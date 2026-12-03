@@ -11,6 +11,7 @@
 // the run p95 values with 16.7 ms and 33 ms. Presentation (backing store flush, compositor, display) is excluded.
 // notes1m uses --frames-1m frames per run (default 24): one of its frames can take seconds on a software path.
 // Usage: frame_budget_bench --out FILE [--frames N] [--frames-1m N] [--runs R] [--cases a,b]   exit 0 ok, 1 failure, 2 usage, 3 FILE exists
+#include "mg_test_main.h"
 #include <QApplication>
 #include <QDateTime>
 #include <QFile>
@@ -186,7 +187,7 @@ int usage() {
 
 }  // namespace
 
-int main(int argc, char** argv) {
+MG_TEST_MAIN_ARGS(frame_budget_bench, int argc, char** argv) {
     QApplication app(argc, argv);
     std::setvbuf(stdout, nullptr, _IONBF, 0);  // progress lines appear immediately in logs
     QString out;

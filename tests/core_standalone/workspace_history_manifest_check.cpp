@@ -5,6 +5,7 @@
 // is deterministic, survives a JSON roundtrip, a tampered JSON is refused by its digest, every kind of history change
 // changes the digest, every listed object verifies (a corrupted one is reported), the backup snapshot summary carries it
 // and an older manifest without it still parses; no transcript or key text appears in it.
+#include "mg_test_main.h"
 #include <algorithm>
 #include <cstdio>
 #include <functional>
@@ -198,7 +199,7 @@ int run() {
 
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(workspace_history_manifest_core_check) {
     if (run() != 0) return 1;
     std::printf("workspace_history_manifest_check: OK\n");
     return 0;

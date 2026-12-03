@@ -15,7 +15,7 @@ excluded), then checks:
   - every before-phase fault leaves "before" and reports failure; every run reporting success is "after";
   - only the after-phase fault at the final COMMIT may be "after" while reporting failure (conservative);
   - integrity_check and foreign_key_check pass on every database.
-Usage: python -I tests/scripts/test_workspace_fault_oracle.py <fixture-exe> <work-dir>
+Usage: python -I tests/scripts/test_workspace_fault_oracle.py <fixture-exe> <work-dir> [--program NAME]
 Prints "workspace_fault_oracle: OK ..." and exits 0, or prints FAIL lines and exits 1. Offline; test-time only.
 """
 import hashlib
@@ -55,9 +55,20 @@ def digest(state):
     return hashlib.sha256(json.dumps(state, sort_keys=True).encode("utf-8")).hexdigest()
 
 
+def take_program(argv):
+    """Removes `--program NAME` from argv (in place) and returns [NAME], or [] without it (runner program name)."""
+    if "--program" not in argv:
+        return []
+    i = argv.index("--program")
+    name = argv[i + 1:i + 2]
+    del argv[i:i + 2]
+    return name
+
+
 def main() -> int:
+    program = take_program(sys.argv)
     exe, work = sys.argv[1], Path(sys.argv[2])
-    run = subprocess.run([exe, str(work)], capture_output=True, text=True, timeout=600)
+    run = subprocess.run([exe, *program, str(work)], capture_output=True, text=True, timeout=600)
     if run.returncode != 0:
         print(f"FAIL fixture exited {run.returncode}: {run.stderr.strip()}")
         return 1

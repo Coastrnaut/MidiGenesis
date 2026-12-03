@@ -4,6 +4,7 @@
 // The spoken status names the active track and section with the stored AI work of that cell; Ctrl+L gives the whole
 // arrangement as text; the agent overlay panel speaks each cell with its track and section and a keyboard cell change
 // lists the same ids as a click; docs/round3/ux/keyboard.md lists exactly the parity table; Tab leaves the view.
+#include "mg_test_main.h"
 #include <QFile>
 #include <QSignalSpy>
 #include <QTableWidget>
@@ -326,5 +327,5 @@ private slots:
     }
 };
 
-QTEST_MAIN(TestAccessibleArrangement)
+MG_QTEST_MAIN(test_accessible_arrangement, TestAccessibleArrangement)
 #include "test_accessible_arrangement.moc"

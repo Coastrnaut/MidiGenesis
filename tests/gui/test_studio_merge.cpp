@@ -3,6 +3,7 @@
 // as the default, refuses take incoming on a locked row, and merges as one version with two parents after the person's
 // choices; repeated preparation gives identical rows; a source without a shared ancestor is refused before any row; every
 // control has an accessible name. No provider exists in these tests.
+#include "mg_test_main.h"
 #include <QComboBox>
 #include <QPushButton>
 #include <QTableWidget>
@@ -99,5 +100,5 @@ void TestStudioMerge::noAncestorRefused() {
     QCOMPARE(doc.lastErrorCode(), QStringLiteral("ws.merge.unknown"));
 }
 
-QTEST_MAIN(TestStudioMerge)
+MG_QTEST_MAIN(test_studio_merge, TestStudioMerge)
 #include "test_studio_merge.moc"

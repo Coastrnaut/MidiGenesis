@@ -2,6 +2,7 @@
 // configured key file and selects the first account, Switch account persists the e-mail only, the add/edit fields
 // save to the key file or the (in-memory) credential store, every control has an accessible name, and the studio
 // applies the failover policy (401/403 switch, 429 does not) against a 127.0.0.1 mock. Fake keys only.
+#include "mg_test_main.h"
 #include <QAbstractButton>
 #include <QComboBox>
 #include <QFile>
@@ -276,5 +277,5 @@ void TestKeyFilePanel::studioDoesNotSwitchOnRateLimit() {
     QCOMPARE(m->activeAccountEmail(), QString("bob@example.com"));
 }
 
-QTEST_MAIN(TestKeyFilePanel)
+MG_QTEST_MAIN(test_key_file_panel, TestKeyFilePanel)
 #include "test_key_file_panel.moc"

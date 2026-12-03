@@ -4,6 +4,7 @@
 // (tests/support/mock_http_server.h) on a random 127.0.0.1 port - never port 1234 and never the Claude API. The test
 // credential goes to a unique test-scoped Windows Credential Manager target and must be gone afterwards. Every result
 // of these runs is labelled mock; none is a real model result.
+#include "mg_test_main.h"
 #include <QDateTime>
 #include <QDir>
 #include <QFile>
@@ -229,5 +230,5 @@ void TestRealValidationConnect::capIsClamped() {
     QCOMPARE(r["cap_usd"].asDouble(), 71.711733);
 }
 
-QTEST_GUILESS_MAIN(TestRealValidationConnect)
+MG_QTEST_GUILESS_MAIN(test_real_validation_connect, TestRealValidationConnect)
 #include "test_real_validation_connect.moc"

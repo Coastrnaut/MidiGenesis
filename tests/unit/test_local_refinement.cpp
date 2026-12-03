@@ -3,6 +3,7 @@
 // locked notes fixed). Every method must keep material outside the region, locked material and the hard
 // constraint intact; annealing at T0 = 0 must reproduce hill climbing exactly; the Pareto archive must stay
 // mutually non-dominated.
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include <cmath>
@@ -198,5 +199,5 @@ private slots:
     }
 };
 
-QTEST_GUILESS_MAIN(TestLocalRefinement)
+MG_QTEST_GUILESS_MAIN(test_local_refinement, TestLocalRefinement)
 #include "test_local_refinement.moc"

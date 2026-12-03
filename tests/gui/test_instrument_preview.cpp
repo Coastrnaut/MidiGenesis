@@ -2,6 +2,7 @@
 // on every control, a preview renders the selected track with the same instrument identity as the full render,
 // drum tracks stay on the drum channel, applying a program is one undo step and respects locks, and the backend
 // settings switch to the substitute library only after an explicit approval (oscillator with a reason otherwise).
+#include "mg_test_main.h"
 #include <QAbstractButton>
 #include <QAction>
 #include <QComboBox>
@@ -225,5 +226,5 @@ private slots:
     }
 };
 
-QTEST_MAIN(TestInstrumentPreview)
+MG_QTEST_MAIN(test_instrument_preview, TestInstrumentPreview)
 #include "test_instrument_preview.moc"

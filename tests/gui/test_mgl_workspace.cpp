@@ -2,6 +2,7 @@
 // workspace - preview + apply commits one mgl_compile version with the plan attached, a hand edit detaches it (state
 // shown as text, workbench proposals refused, music unchanged), a stale preview is refused, a saved draft is restored
 // after reopening without changing the plan, and legacy mode keeps the old behaviour.
+#include "mg_test_main.h"
 #include <QPushButton>
 #include <QTemporaryDir>
 #include <QtTest>
@@ -142,5 +143,5 @@ void TestMglWorkspace::legacyUnchanged() {
     QVERIFY(!doc.attached());
 }
 
-QTEST_MAIN(TestMglWorkspace)
+MG_QTEST_MAIN(test_mgl_workspace, TestMglWorkspace)
 #include "test_mgl_workspace.moc"

@@ -2,6 +2,7 @@
 // (tests/core_standalone/session_gate_scenario.h) for the guided, collaborative and autonomous modes with a real close
 // and reopen as every restart (no shutdown step), plus a read-only second instance whose recovery is computed but not
 // stored. No provider object is constructed; nothing is sent.
+#include "mg_test_main.h"
 #include <QTemporaryDir>
 #include <QtTest>
 
@@ -49,5 +50,5 @@ private slots:
     void autonomous() { runMode(ws::SessionMode::Autonomous); }
 };
 
-QTEST_GUILESS_MAIN(TestSessionGateSqlite)
+MG_QTEST_GUILESS_MAIN(test_session_gate_sqlite, TestSessionGateSqlite)
 #include "test_session_gate_sqlite.moc"

@@ -2,6 +2,7 @@
 // the recording oracle yields the same command stream; painting into a QImage and into a QPicture (replayed into a
 // second QImage) gives identical pixels, which shows the paint routine depends only on QPainter (the path an optional
 // QOpenGLWidget backend would reuse); sampled pixels match the draw list; the widget paints the same list.
+#include "mg_test_main.h"
 #include <QImage>
 #include <QPainter>
 #include <QPen>
@@ -392,5 +393,5 @@ void TestLayeredRollRaster::outlineStripsMatchDrawRect() {
     QCOMPARE(compared, 2 * 3 * 2 * 14 * 14 * 5);
 }
 
-QTEST_MAIN(TestLayeredRollRaster)
+MG_QTEST_MAIN(test_layered_roll_raster, TestLayeredRollRaster)
 #include "test_layered_roll_raster.moc"

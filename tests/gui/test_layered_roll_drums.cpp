@@ -3,6 +3,7 @@
 // a drums-role track on channel 2 keeps piano keys with a notice; switching the active track flips the strip;
 // Ctrl+Shift+D toggles pitch view; note labels of percussion tracks carry the drum name; the real audition path
 // (MG-520 KeyAuditioner) builds its note on the percussion channel; the song never changes.
+#include "mg_test_main.h"
 #include <QHBoxLayout>
 #include <QSignalSpy>
 #include <QtTest>
@@ -216,5 +217,5 @@ void TestLayeredRollDrums::songNeverChanges() {
     QCOMPARE(changes.count(), 0);  // no document change, so no undo step and no write
 }
 
-QTEST_MAIN(TestLayeredRollDrums)
+MG_QTEST_MAIN(test_layered_roll_drums, TestLayeredRollDrums)
 #include "test_layered_roll_drums.moc"

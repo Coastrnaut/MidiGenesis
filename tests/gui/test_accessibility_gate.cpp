@@ -7,6 +7,7 @@
 // - colour-only status: the MG-532 cue audit finds no pair of states told apart by colour alone in light, dark and high
 //   contrast; contrast: every MG-533 token audit row passes in the three themes.
 // Automated evidence about the software only; the owner walkthrough (MG-540) is not performed here.
+#include "mg_test_main.h"
 #include <QAbstractButton>
 #include <QAction>
 #include <QApplication>
@@ -219,5 +220,5 @@ void TestAccessibilityGate::guardOnlyTakesSpaceForFocusedButtons() {
     QVERIFY(!ButtonSpaceGuard::wantsSpace(b, Qt::Key_Space, Qt::NoModifier));
 }
 
-QTEST_MAIN(TestAccessibilityGate)
+MG_QTEST_MAIN(test_accessibility_gate, TestAccessibilityGate)
 #include "test_accessibility_gate.moc"

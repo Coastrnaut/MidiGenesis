@@ -1,6 +1,7 @@
 // Qt-free workspace identity check (MG-318): links only mg_core and runs in every preset including the core-only one.
 // Typed RFC 9562 v7 IDs (format, refusals, kinds), monotonic concurrent minting, UTC timestamps, project identity
 // rename / JSON round trip / v1 project-file export-import, and canonical MIDI unchanged by the stamp.
+#include "mg_test_main.h"
 #include <atomic>
 #include <cstdint>
 #include <cstdio>
@@ -231,7 +232,7 @@ int checkProjectIdentity() {
 }
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(workspace_identity_core_check) {
     if (checkUuidFormat()) return 1;
     if (checkTypedIds()) return 1;
     if (checkGeneratorMonotonic()) return 1;

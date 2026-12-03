@@ -2,6 +2,7 @@
 // a generic touch invariant (only declared fields of editable material change), an independent per-operator
 // postcondition oracle, full-lock refusal and partial-lock preservation. Oracles below re-implement the spec
 // formulas independently of src/evolution/mutation_catalog.cpp.
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include <algorithm>
@@ -836,5 +837,5 @@ private slots:
     }
 };
 
-QTEST_GUILESS_MAIN(TestMutationCatalog)
+MG_QTEST_GUILESS_MAIN(test_mutation_catalog, TestMutationCatalog)
 #include "test_mutation_catalog.moc"

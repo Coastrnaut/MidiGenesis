@@ -3,6 +3,7 @@
 // the new panel works. In a song workspace the session record and every staged proposal's candidate are saved; after
 // the studio closes, a new document and service restore the session from the workspace without contacting any provider,
 // and a restored proposal is approved exactly (hash) or refused as stale when the song changed.
+#include "mg_test_main.h"
 #include <QTableWidget>
 #include <QTemporaryDir>
 #include <QtTest>
@@ -182,5 +183,5 @@ void TestSessionWorkspace::restoredProposalStaleAfterEdit() {
     QVERIFY(svc2.coordinator() != nullptr && !svc2.restoredRecord().has_value());
 }
 
-QTEST_MAIN(TestSessionWorkspace)
+MG_QTEST_MAIN(test_session_workspace, TestSessionWorkspace)
 #include "test_session_workspace.moc"

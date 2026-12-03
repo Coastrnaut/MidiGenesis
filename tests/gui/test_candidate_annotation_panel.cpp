@@ -1,6 +1,7 @@
 // MG-503 candidate annotation panel (offscreen): spoken names; typing a note, ticking Favourite and entering tags then
 // Save (keyboard) stores version 1 with normalized tags while the music and branch heads stay unchanged; the list
 // filters by tag and favourites; an invalid tag is refused with nothing stored; Clear names the history notice.
+#include "mg_test_main.h"
 #include <QCheckBox>
 #include <QLineEdit>
 #include <QPlainTextEdit>
@@ -84,5 +85,5 @@ private slots:
     }
 };
 
-QTEST_MAIN(TestCandidateAnnotationPanel)
+MG_QTEST_MAIN(test_candidate_annotation_panel, TestCandidateAnnotationPanel)
 #include "test_candidate_annotation_panel.moc"

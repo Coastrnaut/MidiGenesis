@@ -2,6 +2,7 @@
 // consent need); the preview names problems and states that only this role changes; Save with Alt+S asks for consent
 // for a Claude profile (declined: nothing stored; accepted: version 1 stored with consent recorded); Apply with Alt+A
 // reassigns the role's unfinished tasks only; nothing else changes.
+#include "mg_test_main.h"
 #include <QApplication>
 #include <QCheckBox>
 #include <QComboBox>
@@ -110,5 +111,5 @@ private slots:
     }
 };
 
-QTEST_MAIN(TestRoleConfigPanel)
+MG_QTEST_MAIN(test_role_config_panel, TestRoleConfigPanel)
 #include "test_role_config_panel.moc"

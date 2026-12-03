@@ -1,6 +1,7 @@
 // MG-471 provenance badge label (offscreen): every author kind shows its symbol and text in the kind's token colour of
 // the light theme, the accessible name is the full badge text, mock and replay labels name no model, and a high-contrast
 // palette switches to the high-contrast tokens.
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include "accessible_naming.h"
@@ -46,5 +47,5 @@ private slots:
     }
 };
 
-QTEST_MAIN(TestProvenanceBadgeLabel)
+MG_QTEST_MAIN(test_provenance_badge_label, TestProvenanceBadgeLabel)
 #include "test_provenance_badge_label.moc"

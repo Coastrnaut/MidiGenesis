@@ -7,6 +7,7 @@
 // stays acceptable later. Unsafe partial patches are refused with nothing written: a note moved outside the selection,
 // notes without their changed chord, a note on an unselected new track, locked material, a selection with no change, a
 // moved target (stale), a confirmed hash different from the preview, and invalid selections.
+#include "mg_test_main.h"
 #include <cstdio>
 #include <functional>
 #include <string>
@@ -223,7 +224,7 @@ int run() {
 }
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(selective_acceptance_core_check) {
     const int rc = run();
     if (rc == 0) std::printf("selective_acceptance_check: OK\n");
     return rc;

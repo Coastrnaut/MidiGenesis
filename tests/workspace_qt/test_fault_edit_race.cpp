@@ -10,6 +10,7 @@
 // exactly the candidate's change, every manual edit changes only the note it meant to change, undo equals its target, no
 // approval applies a note the person changed after the candidate's base, and the number of versions equals the number of
 // successful commits.
+#include "mg_test_main.h"
 #include <QFile>
 #include <QTemporaryDir>
 #include <QtTest>
@@ -452,5 +453,5 @@ void TestFaultEditRace::randomizedThreads() {
           runsCount, baseSeed, baseSeed + runsCount - 1, stale, rebased, conflicts, approvals);
 }
 
-QTEST_GUILESS_MAIN(TestFaultEditRace)
+MG_QTEST_GUILESS_MAIN(test_fault_edit_race, TestFaultEditRace)
 #include "test_fault_edit_race.moc"

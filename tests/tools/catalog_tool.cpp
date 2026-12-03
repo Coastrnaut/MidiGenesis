@@ -12,6 +12,7 @@
 //                                               docs/catalog/semantic-diversity.md
 //   catalog_tool diversity-report <repo root>   MG-253: same, writes the report
 //   catalog_tool diversity-selftest             MG-253: descriptor oracle and planted defects
+#include "mg_test_main.h"
 #include <algorithm>
 #include <array>
 #include <chrono>
@@ -774,7 +775,7 @@ int usage() {
 
 }  // namespace
 
-int main(int argc, char** argv) {
+MG_TEST_MAIN_ARGS(catalog_tool, int argc, char** argv) {
     if (argc < 2) return usage();
     std::string cmd = argv[1];
     if (cmd == "integration-check" && argc == 3) return integration(argv[2], false);

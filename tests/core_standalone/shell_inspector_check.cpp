@@ -6,6 +6,7 @@
 //   ranges, positions, locked and missing counts, edit availability);
 // - every edit kind applies exactly its change; refusals (empty, missing, range, note/track/region locks, no change)
 //   leave the song byte-identical; labels.
+#include "mg_test_main.h"
 #include <algorithm>
 #include <cstdio>
 #include <set>
@@ -411,7 +412,7 @@ int edits() {
 }
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(shell_inspector_check) {
     if (contractTable() || randomSelections() || edits()) return 1;
     std::printf("shell_inspector_check: OK\n");
     return 0;

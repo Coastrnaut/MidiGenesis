@@ -6,6 +6,7 @@
 // transcript rows and settings are scrubbed from the copy by default (kept on request) while the live workspace keeps
 // them; a corrupted copy and a tampered manifest are rejected; a read-only opener can back up; the live workspace is not
 // written (event count and heads equal). Process-level evidence only; no power-cut claim.
+#include "mg_test_main.h"
 #include <QDir>
 #include <QElapsedTimer>
 #include <QFile>
@@ -296,5 +297,5 @@ void TestWorkspaceBackup::readOnlyOpenerAndTranscriptOptIn() {
     QCOMPARE(liveState(*copy.value()).transcripts, std::size_t(1));  // kept on request
 }
 
-QTEST_GUILESS_MAIN(TestWorkspaceBackup)
+MG_QTEST_GUILESS_MAIN(test_workspace_backup, TestWorkspaceBackup)
 #include "test_workspace_backup.moc"

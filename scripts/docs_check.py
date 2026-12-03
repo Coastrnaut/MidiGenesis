@@ -3,7 +3,7 @@
 
 Driven by the built product tools, so it can be rerun after every merge:
 
-  python -I scripts/docs_check.py --midigenesis EXE [--mcp EXE] [--metric-tool EXE] [--ws EXE] [--root DIR]
+  python -I scripts/docs_check.py --midigenesis EXE [--mcp EXE] [--metric-tool EXE [--program NAME]] [--ws EXE] [--root DIR]
                                   [--only examples,counts,generated,models,links,samples] [--write-samples]
 
 Sections
@@ -55,9 +55,10 @@ CODESPAN_RE = re.compile(r"`+[^`]*`+")
 
 
 class Checker:
-    def __init__(self, root: Path, tools: dict):
+    def __init__(self, root: Path, tools: dict, metric_program: str | None = None):
         self.root = root
         self.tools = tools
+        self.metric_program = metric_program  # runner program name for metric_tool (`<runner> NAME ...`)
         self.defects = []
         self.stats = {"blocks": 0, "commands": 0, "counts": 0, "generated": 0, "samples": 0, "links": 0}
         self._counts = {}
@@ -228,7 +229,7 @@ class Checker:
                     if not tool:
                         why = "metric_tool not supplied (--metric-tool)"
                     else:
-                        r = self.run_tool([str(tool), "write-docs", tmp], tmp)
+                        r = self.run_tool([str(tool), *([self.metric_program] if self.metric_program else []), "write-docs", tmp], tmp)
                         cat = Path(tmp) / "metric-catalog.md"
                         m = re.search(r"Registered metrics: \*\*(\d+)\*\*", cat.read_text(encoding="utf-8")) if cat.is_file() else None
                         value = int(m.group(1)) if r.returncode == 0 and m else None
@@ -445,6 +446,7 @@ def main() -> int:
     ap.add_argument("--midigenesis", required=True)
     ap.add_argument("--mcp")
     ap.add_argument("--metric-tool")
+    ap.add_argument("--program", default=None, help="program name passed first to --metric-tool (test runner)")
     ap.add_argument("--ws")
     ap.add_argument("--root")
     ap.add_argument("--only")
@@ -465,7 +467,7 @@ def main() -> int:
     if bad:
         print(f"docs check: unknown section(s) {', '.join(bad)}; known: {', '.join(SECTIONS)}")
         return 2
-    c = Checker(root, tools)
+    c = Checker(root, tools, a.program)
     if a.write_samples:
         c.check_samples(write=True)
         print(f"docs check: wrote {c.stats['samples']} samples; {len(c.defects)} defects")

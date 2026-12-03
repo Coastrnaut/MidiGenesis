@@ -8,6 +8,7 @@
 // graph check with content is clean; the locked note, when present on main, keeps its pitch and lock; every refused
 // attempt leaves the store unchanged (sequence, events, decisions, blob statistics); a restart reproduces heads, undo
 // states, names and history.
+#include "mg_test_main.h"
 #include <cstdio>
 #include <functional>
 #include <map>
@@ -449,7 +450,7 @@ int runSeed(unsigned seed, Counters& k) {
 
 }  // namespace
 
-int main(int argc, char** argv) {
+MG_TEST_MAIN_ARGS(workspace_history_integration_core_check, int argc, char** argv) {
     Counters k;
     if (argc > 1 && std::string(argv[1]) == "--planted-loss") {
         g_plantLoss = true;

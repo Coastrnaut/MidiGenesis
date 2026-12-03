@@ -4,6 +4,7 @@
 // the next turn, refuses a turn whose earlier send has an unknown outcome until a person decided it, and counts earlier
 // sends against the budget so a spent budget refuses before sending. Memory store; scripted mock providers only - no
 // real or paid provider request.
+#include "mg_test_main.h"
 #include <atomic>
 #include <cstdio>
 #include <memory>
@@ -176,7 +177,7 @@ RunOutcome runSession(ai::ModelProvider& provider, std::shared_ptr<RoleToolPolic
 }
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(role_loop_resume_check) {
     // ---- ids ----
     check(roleLoopId("c123", "music_theorist", 1) == "c123-music_theorist-1", "stable loop id");
     check(roleLoopId("c123", "Music Theorist", 2, 3) == "c123-music_theorist-2-g3", "id sanitised, attempt and generation");

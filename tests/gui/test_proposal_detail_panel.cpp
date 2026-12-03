@@ -1,6 +1,7 @@
 // MG-455 proposal detail panel (offscreen): spoken names; the header names role, source (mock), profile and model; the
 // changed note is one table row with bar and beat; without a recorded summary the panel says so; with one it shows it
 // with the disclaimer and never as reasoning; viewing stores nothing.
+#include "mg_test_main.h"
 #include <QPlainTextEdit>
 #include <QTableWidget>
 #include <QtTest>
@@ -57,5 +58,5 @@ private slots:
     }
 };
 
-QTEST_MAIN(TestProposalDetailPanel)
+MG_QTEST_MAIN(test_proposal_detail_panel, TestProposalDetailPanel)
 #include "test_proposal_detail_panel.moc"

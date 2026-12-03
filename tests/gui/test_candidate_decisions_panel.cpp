@@ -2,6 +2,7 @@
 // role, source, status, content) without relying on colour; MG-507 Alt+K keeps the selected candidate as an alternative
 // under the suggested name, main's token is unchanged, the origin is shown and a second panel over the same store reads
 // the candidate as kept.
+#include "mg_test_main.h"
 #include <QDir>
 #include <QFile>
 #include <QLineEdit>
@@ -192,5 +193,5 @@ private slots:
     }
 };
 
-QTEST_MAIN(TestCandidateDecisionsPanel)
+MG_QTEST_MAIN(test_candidate_decisions_panel, TestCandidateDecisionsPanel)
 #include "test_candidate_decisions_panel.moc"

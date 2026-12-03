@@ -1,5 +1,6 @@
 // MG-518 playback cache in the shared transport (logical playback; no audio device): repeated auditions reuse
 // immutable rendered audio without rendering, edits and instrument changes miss, scopes never mix.
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include "midigenesis/export/package.h"
@@ -102,5 +103,5 @@ private slots:
     }
 };
 
-QTEST_GUILESS_MAIN(TestTransportCache)
+MG_QTEST_GUILESS_MAIN(test_transport_cache, TestTransportCache)
 #include "test_transport_cache.moc"

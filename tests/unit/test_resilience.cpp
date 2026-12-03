@@ -1,6 +1,7 @@
 // MG-177 provider resilience (core, Qt-free library code; QtTest only as the harness): failure advice, context
 // exhaustion, HTTP error classification, deterministic backoff, bounded retries inside the MG-176 budget loop and
 // the no-silent-remote-fallback rule. Scripted providers only: protocol evidence, never a real model run (MG-181).
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include <cmath>
@@ -344,5 +345,5 @@ void TestResilience::cancelledPrimaryHasNoFallback() {
     QVERIFY(!notice.usedFallback);
 }
 
-QTEST_GUILESS_MAIN(TestResilience)
+MG_QTEST_GUILESS_MAIN(test_resilience, TestResilience)
 #include "test_resilience.moc"

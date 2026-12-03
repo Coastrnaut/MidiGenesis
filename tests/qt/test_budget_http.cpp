@@ -1,5 +1,6 @@
 // MG-176: bounded, visible 429 retries through the real Claude adapter and the single guarded transport. All
 // traffic goes to a 127.0.0.1 mock server with a fake key; protocol evidence only, never a real model or spend.
+#include "mg_test_main.h"
 #include <QElapsedTimer>
 #include <QTimer>
 #include <QtTest>
@@ -150,5 +151,5 @@ void TestBudgetHttp::cancelDuringRetryWait() {
     QVERIFY(elapsed < 5000);  // did not sit out the 5 s retry-after
 }
 
-QTEST_GUILESS_MAIN(TestBudgetHttp)
+MG_QTEST_GUILESS_MAIN(test_budget_http, TestBudgetHttp)
 #include "test_budget_http.moc"

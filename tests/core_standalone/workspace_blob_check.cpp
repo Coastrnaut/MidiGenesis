@@ -1,6 +1,7 @@
 // Qt-free content-addressed blob layer check (MG-321): links only mg_core and runs in every preset.
 // Dedupe of identical objects, verified reads, corruption detection, size bounds, simulated hash collisions refused,
 // caller-supplied hashes verified, store scoping (a hash is not a capability), concurrency, and envelope storage.
+#include "mg_test_main.h"
 #include <atomic>
 #include <cstdio>
 #include <string>
@@ -130,7 +131,7 @@ int checkEnvelopeStorage() {
 }
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(workspace_blob_core_check) {
     if (checkDedupeAndReads()) return 1;
     if (checkCorruption()) return 1;
     if (checkNoCollisionAssumption()) return 1;

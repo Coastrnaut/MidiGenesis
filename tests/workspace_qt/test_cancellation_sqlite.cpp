@@ -1,6 +1,7 @@
 // MG-371 on a real SQLite workspace file: the cancellation record (cancelled tasks, request in flight, abandoned
 // never-sent request, kept count) is identical after close and reopen; the in-flight request becomes an unresolved
 // MG-341 decision after recovery and is never retried; no request is admitted for the cancelled session.
+#include "mg_test_main.h"
 #include <QTemporaryDir>
 #include <QtTest>
 
@@ -74,5 +75,5 @@ private slots:
     }
 };
 
-QTEST_GUILESS_MAIN(TestCancellationSqlite)
+MG_QTEST_GUILESS_MAIN(test_cancellation_sqlite, TestCancellationSqlite)
 #include "test_cancellation_sqlite.moc"

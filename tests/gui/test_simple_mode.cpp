@@ -2,6 +2,7 @@
 // description, optional musical settings, the actual job state and one named next action. Offline: the page composes
 // through the window's job path; no network object is created. A completed job is one change through the document
 // (one committed version in an attached song workspace); a cancelled or refused brief changes nothing.
+#include "mg_test_main.h"
 #include <QAction>
 #include <QComboBox>
 #include <QLabel>
@@ -164,5 +165,5 @@ void TestSimpleMode::legacySaveText() {
     QCOMPARE(QString::fromStdString(w.document()->comp().title), QString("Untitled"));
 }
 
-QTEST_MAIN(TestSimpleMode)
+MG_QTEST_MAIN(test_simple_mode, TestSimpleMode)
 #include "test_simple_mode.moc"

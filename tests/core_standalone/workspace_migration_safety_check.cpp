@@ -3,6 +3,7 @@
 // folder name format, and the folder verification on real files (exact file set, size, SHA-256, bad manifest). The
 // engine part (the safety copy written before a migration, failures and process kill inside the migration) is tested
 // on real SQLite files by tests/workspace_qt/test_workspace_migration.cpp.
+#include "mg_test_main.h"
 #include <cstdio>
 #include <filesystem>
 #include <fstream>
@@ -147,7 +148,7 @@ int checkFolder() {
 
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(workspace_migration_safety_core_check) {
     if (checkClassify()) return 1;
     if (checkManifest()) return 1;
     if (checkFolder()) return 1;

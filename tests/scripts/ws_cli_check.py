@@ -1,6 +1,7 @@
 """MG-332 process test: the real midigenesis_ws executable against a real second session.
 
-Usage: ws_cli_check.py WS_EXE LOCK_HOLDER_EXE LEGACY_CLI_EXE WORK_DIR [WS_MCP_EXE]
+Usage: ws_cli_check.py WS_EXE LOCK_HOLDER_EXE LEGACY_CLI_EXE WORK_DIR [WS_MCP_EXE] [--program NAME]
+(--program NAME: LOCK_HOLDER_EXE is a test runner started as `LOCK_HOLDER_EXE NAME ...`; the product exes are unchanged.)
 Checks: create/info/history/export through the real program on a non-ASCII path; while workspace_lock_holder holds
 the project, info reports "in use" and exits 0, a write command exits 7 and stores nothing; after release the write
 succeeds; the legacy Qt-free CLI reads the exported .mgproj (`midigenesis analyze`). With WS_MCP_EXE, the
@@ -47,7 +48,18 @@ def mcp_session(exe, ws, extra, messages):
     return p.returncode, replies, err.decode("utf-8", "replace")
 
 
+def take_program(argv):
+    """Removes `--program NAME` from argv (in place) and returns [NAME], or [] without it (runner program name)."""
+    if "--program" not in argv:
+        return []
+    i = argv.index("--program")
+    name = argv[i + 1:i + 2]
+    del argv[i:i + 2]
+    return name
+
+
 def main() -> int:
+    holder_program = take_program(sys.argv)
     ws_exe, holder_exe, legacy_exe, work = sys.argv[1], sys.argv[2], sys.argv[3], Path(sys.argv[4])
     mcp_exe = sys.argv[5] if len(sys.argv) > 5 else None
     shutil.rmtree(work, ignore_errors=True)
@@ -69,7 +81,7 @@ def main() -> int:
     code, out, _ = run([ws_exe, "history", str(ws), "--json"])
     token = json.loads(out)["revisions"][0]["token"]
 
-    holder = subprocess.Popen([holder_exe, str(ws)], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    holder = subprocess.Popen([holder_exe, *holder_program, str(ws)], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
     line = holder.stdout.readline().decode()
     check(line.startswith("holding"), "lock holder did not start: " + line)
     try:

@@ -2,6 +2,7 @@
 // direct registry run on the catalog fixture input and to docs/catalog/strategies.md), parameter and context validation,
 // provenance, typed convenience tools, and generator.apply creating workspace candidates only through MGL transactions (locks,
 // base revision and section overrides respected; project unchanged).
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include <algorithm>
@@ -403,5 +404,5 @@ void TestMcpGenerators::boundedResults() {
     }
 }
 
-QTEST_MAIN(TestMcpGenerators)
+MG_QTEST_MAIN(test_mcp_generators, TestMcpGenerators)
 #include "test_mcp_generators.moc"

@@ -7,6 +7,7 @@
 // restart transitions; every contribution a view shows (inbox candidates, conflict records, dashboard findings) maps
 // to a durable record and tasks without candidates show none; no provider attempt was made; a read-only reopen maps
 // the same and writes nothing.
+#include "mg_test_main.h"
 #include <cstdio>
 #include <map>
 #include <set>
@@ -216,7 +217,7 @@ int mapViews(ws::WorkspaceService& song, ws::WorkspaceStore& store, SessionServi
 
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(visualization_integration_check) {
     ws::MemoryWorkspaceStore store;
     ws::IdGenerator ids;
     ws::SessionId sid;

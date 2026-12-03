@@ -2,6 +2,7 @@
 // candidates evaluated by dry runs, proposals through the MG-202 state, modulation plan revisions, provider commentary.
 // Fixture: tests/fixtures/orchestration/harmony_project.mgl (original). Oracles are independent of the specialist:
 // bars from start ticks (PPQ 96, 4/4 = 384 ticks), chord tones from theory::parseChordSymbol, note-by-note lock checks.
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include <QFile>
@@ -509,5 +510,5 @@ void TestOrchHarmony::providerCommentary() {
     QCOMPARE(orch::harmonyReviewToJson(offline).dump(), orch::harmonyReviewToJson(orch::reviewHarmonyPlan(*st->current())).dump());
 }
 
-QTEST_GUILESS_MAIN(TestOrchHarmony)
+MG_QTEST_GUILESS_MAIN(test_orch_harmony, TestOrchHarmony)
 #include "test_orch_harmony.moc"

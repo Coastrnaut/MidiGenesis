@@ -1,6 +1,7 @@
 // Qt-free canonical revision envelope check (MG-320): links only mg_core and runs in every preset.
 // Usage: workspace_envelope_core_check [dump-dir]   (with a directory, the component blobs of the golden envelope are
 // written as <kind>-<hash>.bin for the independent Python hash oracle tests/scripts/test_workspace_envelope.py).
+#include "mg_test_main.h"
 #include <cstdio>
 #include <filesystem>
 #include <fstream>
@@ -227,7 +228,7 @@ int checkPlanStatesWithoutRecompilation() {
 }
 }  // namespace
 
-int main(int argc, char** argv) {
+MG_TEST_MAIN_ARGS(workspace_envelope_core_check, int argc, char** argv) {
     if (checkHashingBasics()) return 1;
     if (checkCanonicalAndDecode(argc > 1 ? argv[1] : nullptr)) return 1;
     if (checkInvariantsCoverComponents()) return 1;

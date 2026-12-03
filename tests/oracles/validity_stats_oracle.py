@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """MG-287 independent oracle for the validity statistics (standard library only, run with `python -I`).
 
-  validity_stats_oracle.py VALIDITY_TOOL
+  validity_stats_oracle.py VALIDITY_TOOL [--program NAME]
 
 Recomputes Spearman rho (Pearson correlation of mid-ranks), Kendall tau-b (explicit pair counting with tie
 correction) and Krippendorff alpha (interval and ordinal, by enumerating every ordered pair of values inside each unit)
@@ -106,7 +106,7 @@ def alpha(matrix, level):
 
 
 def run(tool, *args):
-    return json.loads(subprocess.run([tool, *args], capture_output=True, text=True, check=True).stdout)
+    return json.loads(subprocess.run([*tool, *args], capture_output=True, text=True, check=True).stdout)
 
 
 def close(a, b):
@@ -115,11 +115,22 @@ def close(a, b):
     return abs(a - b) < 1e-9
 
 
+def take_program(argv):
+    """Removes `--program NAME` from argv (in place) and returns [NAME], or [] without it (runner program name)."""
+    if "--program" not in argv:
+        return []
+    i = argv.index("--program")
+    name = argv[i + 1:i + 2]
+    del argv[i:i + 2]
+    return name
+
+
 def main():
+    program = take_program(sys.argv)
     if len(sys.argv) != 2:
         print(__doc__)
         return 2
-    tool = sys.argv[1]
+    tool = [sys.argv[1], *program]
     rng = random.Random(20261130)
     cases = mismatches = 0
     corr = [([1, 2, 3, 4, 5], [2, 1, 4, 3, 5]), ([1, 2, 2, 3], [1, 2, 3, 4]), ([1, 1, 1], [1, 2, 3]), ([1, 2], [2, 1])]

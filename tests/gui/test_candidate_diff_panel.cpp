@@ -2,6 +2,7 @@
 // label and cue and drawn over the base in the read-only roll; the legend states the cues in words; arrow keys move
 // through the list and select the note in the roll when it exists in the shown version; edits in the roll are refused
 // (no edit path); viewing stores nothing; a missing candidate is reported.
+#include "mg_test_main.h"
 #include <QListWidget>
 #include <QtTest>
 
@@ -69,5 +70,5 @@ private slots:
     }
 };
 
-QTEST_MAIN(TestCandidateDiffPanel)
+MG_QTEST_MAIN(test_candidate_diff_panel, TestCandidateDiffPanel)
 #include "test_candidate_diff_panel.moc"

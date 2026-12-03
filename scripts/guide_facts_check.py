@@ -9,7 +9,7 @@ Every guide carries a `## Source facts` table (Claim | File | Symbol | Test | Co
   facts          the facts table exists with the right header and at least the guide's minimum number of rows
   file           each fact's File exists in the repository
   symbol         each fact's Symbol occurs literally in its File
-  test           each fact's Test is a registered CTest name (`add_test(NAME x` or `mg_add_qtest(x` in a tracked
+  test           each fact's Test is a registered CTest name (`add_test(NAME x` or `mg_add_qtest(<runner> x` in a tracked
                  CMakeLists.txt or tests/*.cmake) or `<file>::<function>` with `function(` in that file
   code           each fact's Code is a complete double-quoted string literal in src/ or include/ C++ sources
   required-code  every code the guide must explain appears in the Code column
@@ -209,7 +209,8 @@ class Repo:
                     continue
                 t = cm.read_text(encoding="utf-8", errors="replace")
                 names.update(re.findall(r"add_test\s*\(\s*NAME\s+([A-Za-z0-9_.\-]+)", t))
-                names.update(re.findall(r"mg_add_qtest\s*\(\s*([A-Za-z0-9_.\-]+)", t))
+                # mg_add_qtest(<runner> <name> ...): the first argument is the test runner (tests/cmake/MidiGenesisTestRunners.cmake).
+                names.update(re.findall(r"mg_add_qtest\s*\(\s*(?:mg_\w+_tests\s+)?([A-Za-z0-9_.\-]+)", t))
             # tests/CMakeLists.txt registers every tests/{unit,qt,gui}/test_*.cpp under its stem (file(GLOB) loops).
             for sub in ("unit", "qt", "gui"):
                 names.update(p.stem for p in (self.root / "tests" / sub).glob("test_*.cpp"))

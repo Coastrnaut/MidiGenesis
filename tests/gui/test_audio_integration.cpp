@@ -5,6 +5,7 @@
 //   [LOGICAL] the transport ran without an output device (Options::audioDevice = false);
 //   [MOCK]    the MG-521/MG-523 mock MIDI drivers (simulated device loss);
 //   [OWNER-PENDING] listed, never executed: speaker listening, DAW import, hardware MIDI unplug, audio device loss.
+#include "mg_test_main.h"
 #include <QCheckBox>
 #include <QSignalSpy>
 #include <QTemporaryDir>
@@ -438,5 +439,5 @@ private slots:
     }
 };
 
-QTEST_MAIN(TestAudioIntegration)
+MG_QTEST_MAIN(test_audio_integration, TestAudioIntegration)
 #include "test_audio_integration.moc"

@@ -8,6 +8,7 @@
 // - a damaged stored view is ignored with a message and the current view kept;
 // - a second window (read-only, the first holds the lock) restores the view but never writes it;
 // - views naming tracks that no longer exist drop them.
+#include "mg_test_main.h"
 #include <QDockWidget>
 #include <QSettings>
 #include <QStatusBar>
@@ -285,5 +286,5 @@ void TestSessionViewRestore::missingTracksAreDropped() {
     QVERIFY(got.activeTrack != 888888);
 }
 
-QTEST_MAIN(TestSessionViewRestore)
+MG_QTEST_MAIN(test_session_view_restore, TestSessionViewRestore)
 #include "test_session_view_restore.moc"

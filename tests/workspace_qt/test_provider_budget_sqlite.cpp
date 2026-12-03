@@ -2,6 +2,7 @@
 // states and totals; interrupted attempts recover as uncertain and stay charged; two store handles on two threads (each
 // its own connection, exclusive write transactions) cannot together overspend; a version-1 workspace upgrades to the
 // current schema in place.
+#include "mg_test_main.h"
 #include <QSqlDatabase>
 #include <QSqlQuery>
 #include <QTemporaryDir>
@@ -250,5 +251,5 @@ private slots:
     }
 };
 
-QTEST_GUILESS_MAIN(TestProviderBudgetSqlite)
+MG_QTEST_GUILESS_MAIN(test_provider_budget_sqlite, TestProviderBudgetSqlite)
 #include "test_provider_budget_sqlite.moc"

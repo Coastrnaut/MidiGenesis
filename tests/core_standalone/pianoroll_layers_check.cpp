@@ -2,6 +2,7 @@
 // Random operations never change the song (byte-identical JSON) and keep invariants; failed operations leave the
 // model unchanged; settings survive rename, song reorder and reopen (real project save/load plus the layer document);
 // visibility is independent of mute/solo/lock; refusals carry typed errors; the render order drives MG-407.
+#include "mg_test_main.h"
 #include <algorithm>
 #include <cstdint>
 #include <cstdio>
@@ -282,7 +283,7 @@ int checkRenderIntegration() {
 
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(pianoroll_layers_check) {
     if (checkRandomOps() || checkActiveRules() || checkVisibilityNotMute() || checkReopen() || checkDocumentErrors() ||
         checkRenderIntegration())
         return 1;

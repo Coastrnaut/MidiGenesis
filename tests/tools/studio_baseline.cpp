@@ -16,6 +16,7 @@
 //   studio_baseline baseline --out FILE --revision TEXT [--warmup W --reps N] [--journeys a,b]
 //       exit 0 ok, 1 a journey failed (report written), 2 usage, 3 --out exists (nothing written)
 //   studio_baseline run JOURNEY WARMUP|auto REPS|auto      child: prints one "RESULT {json}" line
+#include "mg_test_main.h"
 #include <QApplication>
 #include <QDateTime>
 #include <QFile>
@@ -394,7 +395,7 @@ int runParent(const QStringList& args) {
     for (const QString& j : journeys) {
         QProcess child;
         child.setProcessChannelMode(QProcess::SeparateChannels);
-        child.start(QCoreApplication::applicationFilePath(), {QStringLiteral("run"), j, warm, reps});
+        child.start(QCoreApplication::applicationFilePath(), {QStringLiteral("studio_baseline"), QStringLiteral("run"), j, warm, reps});
         QJsonObject result;
         const bool finished = child.waitForStarted(30000) && child.waitForFinished(600000);
         const QList<QByteArray> lines = child.readAllStandardOutput().split('\n');
@@ -429,7 +430,7 @@ int runParent(const QStringList& args) {
 
 }  // namespace
 
-int main(int argc, char** argv) {
+MG_TEST_MAIN_ARGS(studio_baseline, int argc, char** argv) {
     QApplication app(argc, argv);
     const QStringList args = QCoreApplication::arguments().mid(1);
     if (args.size() == 4 && args[0] == QLatin1String("run"))

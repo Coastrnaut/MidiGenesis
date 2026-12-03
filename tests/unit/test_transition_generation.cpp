@@ -3,6 +3,7 @@
 // the last note ends exactly at the boundary. Checked independently over 5 seeds x 5 contexts x window_bars {1, 2};
 // each property fails for the other six and six named existing strategies. Typed errors, read-only locked chords and
 // the frozen baseline are checked. Written before the implementation.
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include <algorithm>
@@ -404,5 +405,5 @@ void TestTransitionGeneration::contextChordsAreOnlyRead() {
 
 void TestTransitionGeneration::baselineFingerprintsUnchanged() { verifyBaselineFingerprints(); }
 
-QTEST_GUILESS_MAIN(TestTransitionGeneration)
+MG_QTEST_GUILESS_MAIN(test_transition_generation, TestTransitionGeneration)
 #include "test_transition_generation.moc"

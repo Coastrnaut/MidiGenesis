@@ -5,6 +5,7 @@
 // says so; a recorded summary is shown under "Summary supplied with the result" with the disclaimer and never as
 // reasoning; recording is validated, idempotent, refuses a different second summary and read-only workspaces; viewing
 // writes nothing; a stale base is reported after main moves; modified and removed notes are described before -> after.
+#include "mg_test_main.h"
 #include <cstdio>
 #include <string>
 
@@ -27,7 +28,7 @@ bool noReasoningClaim(const std::string& t) {
 }
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(proposal_detail_check) {
     ws::MemoryWorkspaceStore store;
     ws::IdGenerator ids;
     auto song = ws::WorkspaceService::create(store, "detail", ids).take();

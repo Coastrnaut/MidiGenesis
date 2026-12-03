@@ -7,6 +7,7 @@
 // the candidate, with a promote decision; a moved main, a locked note and a contained candidate are refused. Every
 // refusal (person's own version, wrong hash, unknown version, record mismatch, taken names, assistant caller, read-only)
 // writes nothing.
+#include "mg_test_main.h"
 #include <cstdio>
 #include <functional>
 #include <map>
@@ -260,7 +261,7 @@ int run() {
 
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(workspace_candidate_promotion_core_check) {
     if (run() != 0) return 1;
     std::printf("workspace_candidate_promotion_check: OK\n");
     return 0;

@@ -10,6 +10,7 @@
 // - Professional exposes track manager, arrangement (timeline page + arrangement docks), piano roll (Edit page),
 //   inspector and analysis panels;
 // - layout keys are distinct per workspace x level and are view preferences (shell/ prefix).
+#include "mg_test_main.h"
 #include <cstdio>
 #include <set>
 #include <string>
@@ -23,7 +24,7 @@ using namespace mg::shell;
 
 static_assert(kLayoutVersion == 596);  // MG-596 Studio task pages (was 399, MG-399 consolidated docks)
 
-int main() {
+MG_TEST_MAIN(shell_layout_check) {
     const char* classic[] = {"dockTracks", "dockChords", "dockQuality", "dockVariations", "dockJobs",
                              "dockEvaluation", "dockLibrary", "dockMgl", "dockGenerators",
                              "instrumentPreviewDock", "instrumentBrowserDock", "trackMixerDock"};

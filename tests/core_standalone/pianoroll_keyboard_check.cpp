@@ -7,6 +7,7 @@
 // - KeyAudition: pairing, slide off-before-on, cancel/release/out-of-range/second press/output swap/destruction, and a
 //   randomized driver (>= 6,000 events) checking that every note-on is matched by exactly one note-off, at most one
 //   note sounds across all outputs, and nothing sounds after cancel.
+#include "mg_test_main.h"
 #include <cstdint>
 #include <cstdio>
 #include <cstring>
@@ -269,7 +270,7 @@ int auditionRandom() {
 
 }  // namespace
 
-int main(int argc, char** argv) {
+MG_TEST_MAIN_ARGS(pianoroll_keyboard_check, int argc, char** argv) {
     if (argc > 1 && std::strcmp(argv[1], "--dump") == 0) return dump();
     if (labels() != 0) return 1;
     if (layout() != 0) return 1;

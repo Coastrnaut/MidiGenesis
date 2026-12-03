@@ -2,6 +2,7 @@
 // is one undo step that never changes the music; an empty reason is refused; removing is one undo step; the list shows
 // bars, tracks, protected kinds and reason with a non-colour lock glyph; a refusal is explained with the lock's reason;
 // in a workspace the lock is a person's lock_change version and an edit inside the region is refused.
+#include "mg_test_main.h"
 #include <QComboBox>
 #include <QLineEdit>
 #include <QListWidget>
@@ -157,5 +158,5 @@ private slots:
     }
 };
 
-QTEST_MAIN(TestRegionLockPanel)
+MG_QTEST_MAIN(test_region_lock_panel, TestRegionLockPanel)
 #include "test_region_lock_panel.moc"

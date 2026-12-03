@@ -3,6 +3,7 @@
 // and its keys; workspace and level switches never stop, restart or rewind playback; the readout (position, tempo, key,
 // meter) equals the Qt-free calculation; seek and loop act only on the loaded song; nothing plays by itself.
 // Logical transport (no audio device): actual sound output is not checked here.
+#include "mg_test_main.h"
 #include <QAction>
 #include <QLabel>
 #include <QSlider>
@@ -256,5 +257,5 @@ void TestGlobalTransport::nothingPlaysByItself() {
     QCOMPARE(s->transportBar()->readout().state, std::string("Stopped"));
 }
 
-QTEST_MAIN(TestGlobalTransport)
+MG_QTEST_MAIN(test_global_transport, TestGlobalTransport)
 #include "test_global_transport.moc"

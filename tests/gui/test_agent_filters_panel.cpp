@@ -2,6 +2,7 @@
 // with Space (keyboard only) shows exactly the number of rows its count promised and the summary sentence always equals
 // the row count; Tab reaches the next facet; Alt+L clears every filter; Refresh keeps selections; rows are text (state
 // in words, provider in words), nothing depends on colour; filtering writes nothing.
+#include "mg_test_main.h"
 #include <QApplication>
 #include <QLabel>
 #include <QListWidget>
@@ -129,5 +130,5 @@ private slots:
     }
 };
 
-QTEST_MAIN(TestAgentFiltersPanel)
+MG_QTEST_MAIN(test_agent_filters_panel, TestAgentFiltersPanel)
 #include "test_agent_filters_panel.moc"

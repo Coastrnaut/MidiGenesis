@@ -1,4 +1,5 @@
 // MG-060 genre presets and the song engine; includes the five-minute reference fixture specification.
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include <set>
@@ -136,5 +137,5 @@ private slots:
     }
 };
 
-QTEST_GUILESS_MAIN(TestSong)
+MG_QTEST_GUILESS_MAIN(test_song, TestSong)
 #include "test_song.moc"

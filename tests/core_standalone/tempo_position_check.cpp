@@ -1,5 +1,6 @@
 // Qt-free exact time and musical position check (MG-513): links only mg_core, runs in every preset.
 // Hand-checked probes from the reference fixture (tests/fixtures/tempo_map/reference_v1.json).
+#include "mg_test_main.h"
 #include <cstdio>
 
 #include "midigenesis/core/time.h"
@@ -39,7 +40,7 @@ int checkMeters() {
 }
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(tempo_position_core_check) {
     if (checkTempoStep()) return 1;
     if (checkMeters()) return 1;
     std::printf("tempo_position_check: OK\n");

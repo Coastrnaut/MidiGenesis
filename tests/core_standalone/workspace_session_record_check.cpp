@@ -1,6 +1,7 @@
 // Qt-free composer session record check (MG-330): links only mg_core and runs in every preset including core-only.
 // Round trip of mg.composer.session/1, bounds and refusals (schema, field types, limits), markInterrupted, and
 // CompositionState::pendingResult returning exactly the snapshot an approval installs (read only, gone after approval).
+#include "mg_test_main.h"
 #include <cstdio>
 #include <string>
 
@@ -123,7 +124,7 @@ int checkPendingResult() {
 
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(workspace_session_record_core_check) {
     int fails = 0;
     fails += checkRoundTripAndRefusals();
     fails += checkInterrupted();

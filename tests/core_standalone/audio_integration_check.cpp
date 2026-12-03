@@ -11,6 +11,7 @@
 //   - the external MIDI schedule and the safe reset used on device loss.
 // Labels: [ACTUAL] = produced by the product renderer/exporter on this host. Nothing here plays sound or opens a
 // device; speaker, DAW and hardware checks are owner-pending (see the studio gate and the evidence README).
+#include "mg_test_main.h"
 #include <algorithm>
 #include <chrono>
 #include <cmath>
@@ -124,7 +125,7 @@ bool near(double a, double b, double eps = 1e-9) { return std::fabs(a - b) <= ep
 
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(audio_integration_check) {
     const auto t0 = std::chrono::steady_clock::now();
     const Composition song = gateSong();
     const audio::RenderOptions ro;

@@ -5,6 +5,7 @@
 // identical stored draft); failing saves (read-only store, failed commit, failing saver, mismatching re-read, invalid
 // or empty brief) yield no ticket and no dispatch; the stored brief survives reopening; a malformed stored draft is
 // reported and left untouched.
+#include "mg_test_main.h"
 #include <cstdio>
 #include <limits>
 #include <optional>
@@ -59,7 +60,7 @@ bool issue(const SongBrief& b, const char* code) {
 
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(composer_brief_check) {
     // ---- round trip and canonical form (FR-001, FR-002) ----
     {
         const SongBrief b = full();

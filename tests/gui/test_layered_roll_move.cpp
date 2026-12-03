@@ -4,6 +4,7 @@
 // document (revision token, undo state) unchanged and restore the selection from before the press; hovering a handle
 // shows a horizontal resize cursor and a hint; Alt+Shift / Alt+Ctrl arrows resize the end / start edge; a locked note
 // is refused.
+#include "mg_test_main.h"
 #include <QSignalSpy>
 #include <QtTest>
 
@@ -193,5 +194,5 @@ void TestLayeredRollMove::lockedNoteRefused() {
     QCOMPARE(toJson(r.doc.comp()).dump(), before);
 }
 
-QTEST_MAIN(TestLayeredRollMove)
+MG_QTEST_MAIN(test_layered_roll_move, TestLayeredRollMove)
 #include "test_layered_roll_move.moc"

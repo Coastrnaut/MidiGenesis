@@ -9,6 +9,7 @@
 //   metric_tool diversity                MG-270: batch diversity report over the reference fixtures and two variants, as JSON
 //   metric_tool adherence <fixture>      MG-271: structure adherence report of a fixed request, as JSON
 //   metric_tool localize <fixture> <id>  MG-272: bar / track / phrase localization of one metric, as JSON
+#include "mg_test_main.h"
 #include <algorithm>
 #include <cstdio>
 #include <filesystem>
@@ -146,7 +147,7 @@ std::string dumpFixture(const mg::Composition& c, const std::string& name) {
 }
 }  // namespace
 
-int main(int argc, char** argv) {
+MG_TEST_MAIN_ARGS(metric_tool, int argc, char** argv) {
     using namespace mg::analysis;
     if (argc < 2) return usage();
     std::string cmd = argv[1];

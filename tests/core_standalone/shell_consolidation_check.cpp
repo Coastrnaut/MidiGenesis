@@ -3,6 +3,7 @@
 // test_dock_consolidation). Here: every old dock maps to an existing merged tab with a unique command; the studio2
 // catalog lists the merged docks and none of the old ones; every Professional layout union still covers the catalog;
 // hidden duplicates name a parity test, kept look-alikes name a reason; redirectFor.
+#include "mg_test_main.h"
 #include <cstdio>
 #include <set>
 #include <string>
@@ -15,7 +16,7 @@
 
 using namespace mg::shell;
 
-int main() {
+MG_TEST_MAIN(shell_consolidation_check) {
     std::set<std::string> commands, olds;
     for (const auto& c : consolidatedDocks()) {
         const MergedPanel* panel = nullptr;

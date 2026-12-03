@@ -3,6 +3,7 @@
 // the exact tick; another owner does not move it; F / G / Ctrl+L / Ctrl+Shift+L / Shift+double-click produce exactly
 // one request each; a manual Shift+wheel scroll while playing suspends follow and F resumes it; 1,000 playhead
 // updates with follow, loop and seeks leave the song bytes, the undo state and the document change count untouched.
+#include "mg_test_main.h"
 #include <QElapsedTimer>
 #include <QSignalSpy>
 #include <QWheelEvent>
@@ -198,5 +199,5 @@ void TestLayeredRollPlayhead::noFrameDrivenScoreWrites() {
     QCOMPARE(edits.count(), 0);
 }
 
-QTEST_MAIN(TestLayeredRollPlayhead)
+MG_QTEST_MAIN(test_layered_roll_playhead, TestLayeredRollPlayhead)
 #include "test_layered_roll_playhead.moc"

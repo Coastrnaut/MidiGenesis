@@ -4,41 +4,41 @@
 # MG-377: revision graph - immutable nodes, parent links and branch heads; acyclicity, sequence and branch-chain
 # findings on damaged record sets, content-hash validation, storage refusal of history rewriting, atomic head updates,
 # ancestor and nearest-common-ancestor queries against a hand-computed oracle.
-add_executable(workspace_revision_graph_core_check core_standalone/workspace_revision_graph_check.cpp)
+mg_test_program(mg_core_tests workspace_revision_graph_core_check core_standalone/workspace_revision_graph_check.cpp)
 target_link_libraries(workspace_revision_graph_core_check PRIVATE mg_core)
 mg_apply_flags(workspace_revision_graph_core_check)
-add_test(NAME core.workspace_revision_graph_standalone COMMAND workspace_revision_graph_core_check)
+add_test(NAME core.workspace_revision_graph_standalone COMMAND mg_core_tests workspace_revision_graph_core_check)
 set_tests_properties(core.workspace_revision_graph_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_revision_graph_check: OK")
 
 # MG-378: revision metadata - author type, role, operation, base/result hashes, merge parents, restored target, scope,
 # rationale and optional provider labels for every version; oracle table over all operation kinds, provider label
 # validation, no transcript/key/e-mail text stored, conflicting records and derived metadata for earlier versions.
-add_executable(workspace_revision_metadata_core_check core_standalone/workspace_revision_metadata_check.cpp)
+mg_test_program(mg_core_tests workspace_revision_metadata_core_check core_standalone/workspace_revision_metadata_check.cpp)
 target_link_libraries(workspace_revision_metadata_core_check PRIVATE mg_core)
 mg_apply_flags(workspace_revision_metadata_core_check)
-add_test(NAME core.workspace_revision_metadata_standalone COMMAND workspace_revision_metadata_core_check)
+add_test(NAME core.workspace_revision_metadata_standalone COMMAND mg_core_tests workspace_revision_metadata_core_check)
 set_tests_properties(core.workspace_revision_metadata_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_revision_metadata_check: OK")
 
 # MG-379: persistent undo - durable undo/redo stacks recorded with every version; scripted sequence against an
 # independent reference simulation, restart by reopening the store, exact content of every undo/redo result, refusals.
-add_executable(workspace_persistent_undo_core_check core_standalone/workspace_persistent_undo_check.cpp)
+mg_test_program(mg_core_tests workspace_persistent_undo_core_check core_standalone/workspace_persistent_undo_check.cpp)
 target_link_libraries(workspace_persistent_undo_core_check PRIVATE mg_core)
 mg_apply_flags(workspace_persistent_undo_core_check)
-add_test(NAME core.workspace_persistent_undo_standalone COMMAND workspace_persistent_undo_core_check)
+add_test(NAME core.workspace_persistent_undo_standalone COMMAND mg_core_tests workspace_persistent_undo_core_check)
 set_tests_properties(core.workspace_persistent_undo_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_persistent_undo_check: OK")
 
 # MG-380: named versions - bookmarks on any retained version that persist and resolve to the recorded content; no
 # silent move of an active name; remove-then-name kept in history; name rules; person only; damage reported.
-add_executable(workspace_named_versions_core_check core_standalone/workspace_named_versions_check.cpp)
+mg_test_program(mg_core_tests workspace_named_versions_core_check core_standalone/workspace_named_versions_check.cpp)
 target_link_libraries(workspace_named_versions_core_check PRIVATE mg_core)
 mg_apply_flags(workspace_named_versions_core_check)
-add_test(NAME core.workspace_named_versions_standalone COMMAND workspace_named_versions_core_check)
+add_test(NAME core.workspace_named_versions_standalone COMMAND mg_core_tests workspace_named_versions_core_check)
 set_tests_properties(core.workspace_named_versions_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_named_versions_check: OK")
 
 # MG-381: branch creation - alternatives from a version id, a named version or a branch head; every existing head,
 # history, undo state, name and stored content item unchanged; shared content; damaged or forged sources refused.
-add_executable(workspace_branch_creation_core_check core_standalone/workspace_branch_creation_check.cpp)
+mg_test_program(mg_core_tests workspace_branch_creation_core_check core_standalone/workspace_branch_creation_check.cpp)
 target_link_libraries(workspace_branch_creation_core_check PRIVATE mg_core)
 mg_apply_flags(workspace_branch_creation_core_check)
-add_test(NAME core.workspace_branch_creation_standalone COMMAND workspace_branch_creation_core_check)
+add_test(NAME core.workspace_branch_creation_standalone COMMAND mg_core_tests workspace_branch_creation_core_check)
 set_tests_properties(core.workspace_branch_creation_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_branch_creation_check: OK")

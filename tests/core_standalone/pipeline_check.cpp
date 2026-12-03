@@ -2,6 +2,7 @@
 // preset including the core-only one. Covers determinism, direct strategy equivalence, hand-computed transform
 // oracles, identities, order sensitivity, conditioning invariants, stream locality, provenance, lock-aware
 // transactional apply and a negative table of typed errors.
+#include "mg_test_main.h"
 #include <algorithm>
 #include <cstdio>
 #include <fstream>
@@ -401,7 +402,7 @@ int edgeCases() {
 }
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(pipeline_core_check) {
     try {
         if (determinismAndProvenance()) return 1;
         if (transformOracles()) return 1;

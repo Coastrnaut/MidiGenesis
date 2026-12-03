@@ -4,6 +4,7 @@
 // sent anywhere: evidence files are only read. (2) MCP refusals: an unknown tool and a project mutation without the
 // user's grant. (3) The core decorator chain over a scripted provider: privacy + recording + budget + account
 // failover, tool injection through the client tool loop. Fake keys only; account labels are built at run time.
+#include "mg_test_main.h"
 #include <algorithm>
 #include <cstdio>
 #include <fstream>
@@ -342,7 +343,7 @@ int toolInjectionStep() {
 
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(cloud_regression_check) {
     if (int rc = classifierStep()) return rc;
     if (int rc = negativeFixtureStep()) return rc;
     if (int rc = manifestStep()) return rc;

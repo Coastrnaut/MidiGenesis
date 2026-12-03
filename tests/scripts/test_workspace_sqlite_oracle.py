@@ -9,7 +9,7 @@ recorded migration hash (SHA-256 of the LF-normalised DDL), every blob's content
 reaching sequence 1 along first parents, the counts the fixture reported, and (MG-337) the recorded durability.verified
 event against the journal mode this reader sees.
 
-Usage: python -I tests/scripts/test_workspace_sqlite_oracle.py <fixture-exe> <work-dir>
+Usage: python -I tests/scripts/test_workspace_sqlite_oracle.py <fixture-exe> <work-dir> [--program NAME]
 Prints "workspace_sqlite_oracle: OK ..." and exits 0, or prints FAIL lines and exits 1. Offline; test-time only.
 """
 import hashlib
@@ -36,9 +36,20 @@ TABLES = {"schema_migrations", "workspace", "blobs", "branches", "revisions", "r
           "transcript_settings", "provider_transcripts", "request_journal", "prompt_history"}
 
 
+def take_program(argv):
+    """Removes `--program NAME` from argv (in place) and returns [NAME], or [] without it (runner program name)."""
+    if "--program" not in argv:
+        return []
+    i = argv.index("--program")
+    name = argv[i + 1:i + 2]
+    del argv[i:i + 2]
+    return name
+
+
 def main() -> int:
+    program = take_program(sys.argv)
     exe, work = sys.argv[1], Path(sys.argv[2])
-    run = subprocess.run([exe, str(work)], capture_output=True, text=True, timeout=120)
+    run = subprocess.run([exe, *program, str(work)], capture_output=True, text=True, timeout=120)
     if run.returncode != 0:
         print(f"FAIL fixture exited {run.returncode}: {run.stderr.strip()}")
         return 1

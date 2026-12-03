@@ -4,6 +4,7 @@
 // requested the song folder, its database and both stored drafts exist and the ticket matches the stored brief; no
 // transport activity; the kept draft is cleared after success; an occupied folder is refused with its file unchanged
 // and nothing requested; with planning skipped by the host the song still exists with its brief after reopening.
+#include "mg_test_main.h"
 #include <QCheckBox>
 #include <QDir>
 #include <QFile>
@@ -218,5 +219,5 @@ private slots:
     }
 };
 
-QTEST_MAIN(TestQuickStartWizard)
+MG_QTEST_MAIN(test_quick_start_wizard, TestQuickStartWizard)
 #include "test_quick_start_wizard.moc"

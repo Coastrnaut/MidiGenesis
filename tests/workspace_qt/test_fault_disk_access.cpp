@@ -13,6 +13,7 @@
 //                                 (write) and on its folder (create files: the journal cannot be created), always undone
 //   checkpoint faults  SIMULATED  the statement hook during periodic draft checkpoints
 // No studio window is opened; the badge is the Qt-free SaveBadge the studio displays.
+#include "mg_test_main.h"
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
@@ -473,7 +474,7 @@ void TestFaultDiskAccess::lockHeldByAnotherProcess() {
     QVERIFY(s.open(db, o));
     QProcess holder;
     holder.setProcessChannelMode(QProcess::SeparateChannels);
-    holder.start(QStringLiteral(MG_LOCK_HOLDER), {QString::fromStdString(db)});
+    holder.start(QStringLiteral(MG_LOCK_HOLDER), {QStringLiteral(MG_LOCK_HOLDER_PROGRAM), QString::fromStdString(db)});
     QVERIFY(holder.waitForStarted(10000));
     QByteArray out;
     for (int i = 0; i < 100 && !out.contains("locked"); ++i) {
@@ -612,5 +613,5 @@ void TestFaultDiskAccess::checkpointFaults() {
     qInfo("MG-563 checkpoints (SIMULATED hook, 4 codes): draft kept, failure sticky, paid work paused, never saved");
 }
 
-QTEST_GUILESS_MAIN(TestFaultDiskAccess)
+MG_QTEST_GUILESS_MAIN(test_fault_disk_access, TestFaultDiskAccess)
 #include "test_fault_disk_access.moc"

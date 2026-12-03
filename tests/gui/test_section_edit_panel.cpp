@@ -1,6 +1,7 @@
 // MG-437 section editing panel (offscreen): every control has a spoken name; preview then commit by keyboard is one
 // undo step equal to the preview; a document change invalidates the preview; a refused (locked) preview keeps commit
 // disabled and the song unchanged.
+#include "mg_test_main.h"
 #include <QComboBox>
 #include <QPlainTextEdit>
 #include <QPushButton>
@@ -143,5 +144,5 @@ private slots:
     }
 };
 
-QTEST_MAIN(TestSectionEditPanel)
+MG_QTEST_MAIN(test_section_edit_panel, TestSectionEditPanel)
 #include "test_section_edit_panel.moc"

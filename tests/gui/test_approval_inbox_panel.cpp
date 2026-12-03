@@ -2,6 +2,7 @@
 // without relying on colour; Approve, Reject and Compare work from the keyboard (Alt mnemonics and Space) on the
 // selected row; decisions are durable (a new panel over the same store shows the remaining items) and only the
 // remaining items are listed; compare shows the patch differences and stores nothing.
+#include "mg_test_main.h"
 #include <QComboBox>
 #include <QLineEdit>
 #include <QPlainTextEdit>
@@ -157,5 +158,5 @@ private slots:
     }
 };
 
-QTEST_MAIN(TestApprovalInboxPanel)
+MG_QTEST_MAIN(test_approval_inbox_panel, TestApprovalInboxPanel)
 #include "test_approval_inbox_panel.moc"

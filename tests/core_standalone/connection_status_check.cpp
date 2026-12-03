@@ -1,6 +1,7 @@
 // Qt-free MG-590 connection status check (mg_core only; every preset including core-only): every transition of the
 // AI connection state machine, the failure mapping shared with MG-493, announced (never silent) offline fallback,
 // one-click Retry that checks the SAME provider and never resends a request or switches provider.
+#include "mg_test_main.h"
 #include <cstdio>
 #include <string>
 
@@ -15,7 +16,7 @@ bool safe(const ConnectionTransition& t) { return !t.resendsRequest && !t.switch
 bool contains(const std::string& s, const char* what) { return s.find(what) != std::string::npos; }
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(connection_status_check) {
     // Initial: offline, not connected, no Retry.
     ConnectionStatusMachine m;
     CHECK(m.status().state == ConnectionState::Offline);

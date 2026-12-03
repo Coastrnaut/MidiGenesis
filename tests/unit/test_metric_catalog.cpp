@@ -1,5 +1,6 @@
 // MG-275 metric catalog target (written before implementation): unique ids, distinct after deduplication of
 // declared high-overlap groups, per-metric field audit incl. source, and fixture coverage.
+#include "mg_test_main.h"
 #include <QtTest>
 
 #include <algorithm>
@@ -164,5 +165,5 @@ private slots:
     }
 };
 
-QTEST_GUILESS_MAIN(TestMetricCatalog)
+MG_QTEST_GUILESS_MAIN(test_metric_catalog, TestMetricCatalog)
 #include "test_metric_catalog.moc"

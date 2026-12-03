@@ -1,6 +1,7 @@
 // MG-295 production MIDI check (Qt-free, every preset including core-only). Written before the implementation.
 // Exports a generated piece with the keyswitch profile and controller lanes, re-reads every file, checks the
 // default byte identity, a negative map, and prints the export time of a 64-bar piece (plan bound: 1 s).
+#include "mg_test_main.h"
 #include <chrono>
 #include <cstdio>
 #include <filesystem>
@@ -17,7 +18,7 @@ using namespace mg;
 using namespace mg::exporter;
 namespace fs = std::filesystem;
 
-int main() {
+MG_TEST_MAIN(production_midi_check) {
     gen::ComposeRequest r;
     r.preset = "synthwave";
     r.seed = 295;

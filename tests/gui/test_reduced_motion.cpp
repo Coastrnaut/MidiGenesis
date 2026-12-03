@@ -4,6 +4,7 @@
 // follow and every layered roll's follow and is stored at once; neither window runs an animation,
 // an indeterminate busy indicator or an animated image, so no task feedback depends on motion. Flags and objects are
 // checked; nobody judged how motion feels.
+#include "mg_test_main.h"
 #include <QAction>
 #include <QApplication>
 #include <QProgressBar>
@@ -148,5 +149,5 @@ void TestReducedMotion::noRequiredAnimation() {
     QVERIFY(found.join(QLatin1Char(' ')).contains(QStringLiteral("slide")));
 }
 
-QTEST_MAIN(TestReducedMotion)
+MG_QTEST_MAIN(test_reduced_motion, TestReducedMotion)
 #include "test_reduced_motion.moc"

@@ -9,6 +9,7 @@
 // Exit codes: 0 ok, 1 mismatch / failed check, 2 usage (including a missing or empty --reason), 3 re-pin target exists.
 // Tolerance: metric values are printed with 9 decimals and compared with absolute tolerance 1e-9; hashes, counts and
 // flags compare exactly. Existing pins elsewhere (round-1 benchmark songs, catalog fingerprints) are read, never copied.
+#include "mg_test_main.h"
 #include <chrono>
 #include <cmath>
 #include <cstdio>
@@ -663,7 +664,7 @@ int usage() {
 
 }  // namespace
 
-int main(int argc, char** argv) {
+MG_TEST_MAIN_ARGS(regression_tool, int argc, char** argv) {
     std::vector<std::string> a(argv + 1, argv + argc);
     if (a.size() < 2) return usage();
     const fs::path repo = a[1];
