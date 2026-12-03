@@ -66,3 +66,21 @@ entry after round 3. Quickstart: fields 6; words 274 (<= 275); prohibited phrase
 Checklist `checklists/argument.md` (0/17) stays open for the reviewer.
 
 **Status: round-3 fixes applied, awaiting adversarial check.**
+
+## Red team RP-149 (2026-12-03)
+
+Input: `docs/lab/paper/lit/redteam-C12.json` (claim_verdict **narrow**).
+
+| Node field | Change | Source |
+|---|---|---|
+| Claim | spend bounded by construction; mechanically detectable incompleteness (cap, timeout, cancellation, error); cost in completion; normal-but-incomplete runs missed; no net gain measured | red team proposed_claim_wording; `revised_claim` in C12.json (wording_log) |
+| Warrant | R2 "by construction"; R3 "no automatic resend means no automatic duplicate" (true by construction) | C12-R2/R3 revised_text (RP-083/084) |
+| Qualifiers | caps are defaults, cap-hit rate unmeasured | `src/ai/model_parameters.cpp`; C12-R1 must_answer (RP-082) |
+| Counterargument | red team's strongest: spend predictability bought with completion predictability | Budget Internalization and Chu et al. (merged, marked "(pending re-review)"); FairServe and Advani 2026 (counted) |
+| Response | conceded; completion cost unmeasured | C12 gaps |
+| Check | red team RP-149 answered; pending re-review | - |
+
+Also updated in C12.json: `counterargument` (red team's plus earlier ones, conceding answer), with `wording_log` entries.
+Words 271 (<= 275). Checklist `checklists/argument.md` stays open for the reviewer.
+
+**Status: red team RP-149 answered, awaiting re-review.**
