@@ -17,7 +17,7 @@ contacted.
 | ctest-release-targeted.log | `core.preference_loop` and 9 `cli.listening_loop_*` tests: 10/10 |
 | ctest-core-release.log | Core-only preset: preference loop, MG-283/504 preference, MG-506 variant ranking and MG-631 judge: 13/13 |
 | ctest-release-regression.log | preference, variant ranking, candidate, judge, `cli.*`, album, workspace, listening, blind: 253/253 |
-| ctest-governance-docs.log | `^(governance|docs).` and research checks: 113/113 |\|docs)\.` and research checks |
+| ctest-governance-docs.log | `^(governance\|docs)\.` and research checks: 113/113 |
 | cli-demo.log | Acceptance demonstration (below) |
 
 ## Acceptance
