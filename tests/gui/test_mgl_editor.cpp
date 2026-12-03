@@ -81,6 +81,7 @@ class TestMglEditor : public QObject {
 private slots:
     void typedValidAndInvalidEdits();
     void diagnosticActivationMovesCaret();
+    void noEffectWarningIsVisibleAndKeyboardReachable();
     void formatValidAndInvalid();
     void previewShowsEstimate();
     void applyUndoRedoExact();
@@ -156,6 +157,32 @@ void TestMglEditor::diagnosticActivationMovesCaret() {
     QCOMPARE(c.blockNumber() + 1, loc.line);
     QCOMPARE(c.positionInBlock() + 1, loc.column);
     p.activateDiagnostic(9999);  // out of range: ignored
+}
+
+// MG-637 (FR-012): a plan directive without effect (VOICING) is a warning row of the diagnostics list, counted in the
+// status, reachable with the keyboard; Return on the row moves the caret to the directive's statement.
+void TestMglEditor::noEffectWarningIsVisibleAndKeyboardReachable() {
+    StudioDocument doc;
+    MglEditorPanel p(&doc);
+    QString plan = QString(kPlan);
+    plan.replace("HARMONY main { C | F | G | C }", "HARMONY main { C | F | G | C; VOICING OPEN }");
+    p.setPlanText(plan);
+    QVERIFY(p.check());  // a warning never blocks the plan
+    int row = -1;
+    for (int i = 0; i < static_cast<int>(p.diagnostics().size()); ++i)
+        if (p.diagnostics()[i].code == "mgl.compile.no_effect" && p.diagnostics()[i].path == "/harmonies/0/voicing") row = i;
+    QVERIFY(row >= 0);
+    QCOMPARE(p.diagnostics()[row].severity, mgl::Severity::Warning);
+    QVERIFY(p.diagnosticsList()->item(row)->text().contains("VOICING has no effect"));
+    QVERIFY(p.diagnosticsList()->item(row)->text().contains("warning"));
+    QVERIFY(p.statusText().contains("1 warning"));
+    QVERIFY(p.diagnosticsList()->focusPolicy() & Qt::TabFocus);
+    p.diagnosticsList()->setFocus();
+    p.diagnosticsList()->setCurrentRow(row);
+    QTest::keyClick(p.diagnosticsList(), Qt::Key_Return);
+    const auto loc = p.diagnostics()[row].location;
+    QCOMPARE(loc.line, 8);  // the HARMONY statement
+    QCOMPARE(p.textEdit()->textCursor().blockNumber() + 1, loc.line);
 }
 
 void TestMglEditor::formatValidAndInvalid() {

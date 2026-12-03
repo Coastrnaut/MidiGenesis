@@ -31,7 +31,8 @@ inline constexpr double kBandOverlapShare = 0.5;
 
 // Stable rule ids (in this order): lint.names.duplicate, lint.channels.budget, lint.range.role_gate,
 // lint.register.engine_minimum, lint.register.missing, lint.band.sustained_overlap, lint.theme.bar_sum,
-// lint.theme.barline_crossing, lint.theme.loop_length, lint.theme.section_length, lint.theme.strong_beat_chord.
+// lint.theme.barline_crossing, lint.theme.loop_length, lint.theme.section_length, lint.theme.strong_beat_chord,
+// lint.directive.no_effect (MG-637: the validator's mgl.compile.no_effect warnings).
 const std::vector<std::string>& lintRules();
 
 struct LintFinding {

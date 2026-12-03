@@ -109,8 +109,8 @@ the run provenance. The cap needed for R1/R3 is whatever USD cap the owner appro
 | plan.repair | 2 | `dec69b6852861a8af1d4af58bad63cc710cca98c041a7f39d7c166013334980c` |
 | songwriter.guide | 1 | `e7b3109021899f937ef478b51b9ae3120f02bba8c1d7f8647d6f9acbc3e04151` |
 | mgl.reference.songwriting | 1 | `3037ce480695aaa82e712dee5f4fe6e1a759d290652fe4229d6814e88d3ee552` |
-| composed.plan.system | 2 | `40f9ca1dd74d2251ac817a77a83ef4010b49dbc96be095a00b8406d10f83c820` |
-| composed.plan.system | 3 | `80931bbe6da0213b8f4fc128810f07e25355a7cd5202b4d48b9e21c48a19dda0` |
+| composed.plan.system | 2 | `a87c38237fb777881d292bd8be7bbfb33d7ef75be11490c2638f29845400eb6a` |
+| composed.plan.system | 3 | `41fb70317c44595cf54a87ebf146d5b07924576d2b1b8d1a1d77f6a1b6f7ccdd` |
 
 ## Dry run (offline)
 
