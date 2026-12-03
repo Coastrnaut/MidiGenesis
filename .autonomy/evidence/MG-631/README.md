@@ -34,3 +34,8 @@ Acceptance:
 
 Limitations: mocks only; real flip rates for Qwen and Claude remain unmeasured until an owner-approved cap; the fixed
 set's facts are synthetic text, not computed from songs; there is no studio UI (CLI and core API only).
+
+Post-merge (main merged into the branch, Release and core-release rebuilt clean, /W4 /WX):
+- ctest-release-postmerge.log: targeted judge tests plus provider factory, entry points, shell parity, llm_song_plan: 11/11 passed.
+- ctest-core-release-postmerge.log: core.pairwise_judge, cli.judge_flip_*, core.llm_song_plan: 7/7 passed.
+- Spec Kit converge appended one LOW item (T021: CLI `--text` and `pairs_in_set` documented in the contract), done.
