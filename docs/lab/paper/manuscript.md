@@ -397,9 +397,21 @@ The layer is designed to enforce the following project requirements:
 - no silent switch between remote providers.
 
 These parts are tested in the repository. Request redaction covers the system text, turn text and tool descriptions,
-not the content of tool results, and nothing checks that the local server binds to loopback. On the shipped paths,
-automatic resend after a provider failure is limited to rate-limit refusals; a durable retry policy in the workspace
-library would retry HTTP 500, 502 and 503 twice, but only tests call it. There is no traffic capture, so we claim no
+not the content of tool results, so track names, which the prompt withholds by default, reach the provider through
+the `song.summary` and `song.notes` tool results (`src/orchestration/song_tools.cpp:118-131`, `:194`; engineering has
+accepted this as a Round 5 defect and is fixing it). Nothing checks that the local server binds to loopback. On the
+shipped paths, automatic resend after a provider failure is limited to rate-limit refusals and one exception: with a
+key file of several accounts, a 401 or 403 rejection resends the same request with the next account's key
+(`src/ai/keyfile.cpp:373-392`, wired through `src/qt/provider_factory.cpp:258` and `src/gui/mainwindow.cpp:1342`).
+A 401 or 403 is a known refusal, so a call whose outcome is uncertain is still never resent automatically. A durable
+retry policy in the workspace library would retry HTTP 500, 502 and 503 (and a 408 or an unresolved host name) at
+most twice and hands timeouts, 504 and network errors to the person (`src/workspace/retry_policy.cpp:60-76`, `:94`),
+but only tests call it. Per-call records hold token usage, cache counts and a cost estimate from user-entered prices,
+but no latency (`include/midigenesis/ai/audit.h:40-57`, `include/midigenesis/ai/budget.h:97-110`); only the last
+exchange's elapsed time is kept. Capability checks use the capabilities each provider declares and the per-model
+parameters from the provider's model list and a documented capability table (`src/ai/provider.cpp:184-187`,
+`src/ai/claude_connect.cpp:175`, `src/ai/model_parameters.cpp:94-123`); no empirical capability probe is shipped.
+There is no traffic capture, so we claim no
 privacy guarantee. The
 provider layer is design rationale, not an evaluated result; no study we found evaluates such a layer. One reason per
 mechanism: local processing sends no data to a remote operator (Kleppmann et al. 2019); free text sent to an LLM can
@@ -443,7 +455,12 @@ reconstruction of earlier states (Maddox et al. 2016).
 The metric registry lists 110 metrics with directions and validity tooling (baseline inventory, unpinned binary; the
 pinned CLI has no metric-listing command). The command line `analyze` of the pinned build reports 39 of them
 (Section 4.5). A ranking module provides non-dominated sorting and crowding distance; inside a front it orders candidates by the
-weighted preference score first and uses crowding distance only to break ties. A composite score is also
+weighted preference score first and uses crowding distance only to break ties, and it then keeps a small diversity
+archive (up to five candidates at least 0.05 apart in root-mean-square objective distance;
+`src/analysis/ranking.cpp:142-157`). A candidate with an unknown objective is incomparable for dominance, so it stays
+in the first front, and is ordered by a score averaged over its known objectives only. The discovery lab's shortlist
+skips semantic near-duplicates in rank order; MCP `evolve.search` does not use the archive and evaluates at most 64
+candidates. A composite score is also
 reported; it is a fixed weighted sum over the analyzer's metrics, with a weight profile chosen by the project's genre
 preset. Two analyzer limits matter for interpretation: the analyzer reads only the first lead track, and the theme
 recurrence metric reads 0 for MGL songs because their themes are not tagged. Metrics capture selected constructs
@@ -453,8 +470,8 @@ only (Yang and Lerch 2020; Lerch et al. 2025), so we treat all metrics as diagno
 
 An export bundle can be replayed with `reproduce`. During the baseline inventory, `generate --preset
 progressive_trance --seed 2026` matched the README's stated result exactly (160 bars, 7 tracks, 6,970 notes), and
-`reproduce` reported identical canonical MIDI. MusicXML 4.0 export exists; it drops percussion tracks and says so, but it also drops tempo changes after the
-first bar, key changes, differing durations within one chord and duplicate pitches without listing them, and MIDI export
+`reproduce` reported identical canonical MIDI. MusicXML 4.0 export exists; it drops percussion tracks and says so, but, without listing them, it also drops tempo changes after the
+first tick, key changes and duplicate pitches and unifies the durations within one chord to the longest, and MIDI export
 rewrites same-pitch overlaps without a count.
 
 ### 3.9 Not implemented

@@ -75,6 +75,28 @@ the paper, should change, the item is also planned as a Round 6 feature (R6 them
     623, 641), while code for most of MG-613..636 is merged. Cite Round 5 behaviour as "merged, not yet gated" until
     the gate records them.
 
+## C. Added from the paper's review rounds (research lead, 2026-12-03; lines re-read at origin/main 7aedb502)
+
+18. **C11 per-call latency:** the C11 wording named per-call latency records; the build records none. `AuditRecord`
+    (`include/midigenesis/ai/audit.h:40-57`) and the budget `AttemptRecord` (`include/midigenesis/ai/budget.h:97-110`)
+    hold token usage, cache counts and a cost estimate (plus `waitBeforeMs`), and only the last exchange's elapsed time
+    is kept (`include/midigenesis/qt/llm.h:117`, `include/midigenesis/qt/provider_factory.h:178`), not persisted. The
+    paper now says latency is unrecorded (node C11; manuscript Section 3.4). Code-side option: record per-call
+    duration in the audit. [T9]
+19. **C11-R2 "empirical probes":** capability checks use declared per-provider capabilities
+    (`src/ai/provider.cpp:184-187`), the provider's model list (`src/ai/claude_connect.cpp:175`) and a documented Claude
+    capability table (`src/ai/model_parameters.cpp:94-123`); `src/ai` runs no capability probe. The paper now says no
+    probe is shipped (manuscript Section 3.4; C11 round 7 issue 4). [T9]
+20. **C07 section locks vs whole-score edits** (extends item 7): `change.commit` replaces the whole score, and the
+    commit-time section lock compares only the Section record (`src/orchestration/state.cpp:363-369`), so a whole-score
+    edit can change notes inside a locked section unless a region lock covers them. Engineering has accepted this as a
+    Round 5 defect and is fixing it; cite the fix once it is gated. [T11]
+21. **C10 track names through tool results** (extends item 9): `sanitizeRequest` does not redact tool-result content
+    (`src/ai/privacy.cpp:250-258`), and `song.summary` and `song.notes` return track names
+    (`src/orchestration/song_tools.cpp:118-131`, `:194`), so names that the prompt withholds by default
+    (`shareTrackNames = false`) reach the provider. Engineering has accepted this as a Round 5 defect and is fixing
+    it; the manuscript (Section 3.4) states it. [T10]
+
 ## Already known to you (no action from this note)
 - argument-map.md lines 27 and 32-33 lack the one-machine scope (review-round4-C20).
 - C01-R3 and C01-R4 still lack their own blind red team.
