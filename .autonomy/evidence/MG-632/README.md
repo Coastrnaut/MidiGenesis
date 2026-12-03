@@ -42,3 +42,10 @@ contacted.
 - The consistency rate for one listener with a few repeats is a rough signal, not a reliability coefficient.
 - With the MG-283 default of 20 comparisons, small packages are reported as "insufficient".
 - Timing is printed by the check for information only, measured on a host shared with other agents' builds.
+
+## Converge
+
+One partial finding (FR-008): no test asserted the positive owner-run case. Task T018 adds an assertion that the
+in-memory code-path sheet ranks with `owner_listening=yes`, the "local user comparisons" label and no synthetic note.
+Reruns: ctest-release-converge.log (10/10) and ctest-core-release-converge.log. Not testable without fault
+injection: the copy-size-mismatch branch of FR-012 (limitation).

@@ -1,0 +1,27 @@
+# MG-632 converge rerun Release (T018), rev 028a333a31c6aec7b69dca9f491e9b79b8cc05fe + T018 test edit
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-1/build/windows-msvc
+      Start 1088: cli.listening_loop_package
+      Start 1082: core.preference_loop
+      Start 1085: cli.listening_loop_rank_json
+      Start 1084: cli.listening_loop_rank_synthetic
+      Start 1083: cli.listening_loop_rank_blank
+      Start 1087: cli.listening_loop_rank_other_package
+      Start 1086: cli.listening_loop_rank_bad_provenance
+      Start 1091: cli.listening_loop_usage
+ 1/10 Test #1088: cli.listening_loop_package ...............   Passed    0.73 sec
+      Start 1089: cli.listening_loop_package_write
+ 2/10 Test #1083: cli.listening_loop_rank_blank ............   Passed    0.07 sec
+ 3/10 Test #1091: cli.listening_loop_usage .................   Passed    0.04 sec
+ 4/10 Test #1084: cli.listening_loop_rank_synthetic ........   Passed    0.11 sec
+ 5/10 Test #1087: cli.listening_loop_rank_other_package ....   Passed    0.08 sec
+ 6/10 Test #1086: cli.listening_loop_rank_bad_provenance ...   Passed    0.06 sec
+ 7/10 Test #1085: cli.listening_loop_rank_json .............   Passed    0.18 sec
+ 8/10 Test #1089: cli.listening_loop_package_write .........   Passed    0.09 sec
+      Start 1090: cli.listening_loop_package_key_inside
+ 9/10 Test #1090: cli.listening_loop_package_key_inside ....   Passed    0.17 sec
+10/10 Test #1082: core.preference_loop .....................   Passed    0.77 sec
+
+100% tests passed out of 10
+
+Total Test time (real) =   1.52 sec
+exit=0
