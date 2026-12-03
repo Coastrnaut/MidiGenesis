@@ -49,7 +49,8 @@ Resolved autonomously with documented, reversible defaults (owner rule: work aut
   proposal keeps the model's text verbatim (provenance, refusal and repair records stay exactly what the model wrote);
   the generated song's plan shows the added `PARAM chord_snap = 1` line.
 - Q: Which tracks count as a lead? → A: Tracks whose ROLE is `lead` or `melody` (case-insensitive), the same test the
-  plan kit uses; a track without ROLE is not treated as a lead.
+  plan kit uses; a track without ROLE is not treated as a lead. MGL validation knows no `melody` role today, so in
+  practice the rule applies to `ROLE LEAD`; `melody` is accepted only so the test matches the plan kit's.
 - Q: How does the one-step AI plan (JSON plan to compose request) carry the setting? → A: The compose request gets
   per-role engine parameter values; the plan conversion asks for `chord_snap = 1` on the lead role and the composer
   applies a value only when the role's engine declares that parameter. Every caller of the conversion (CLI
@@ -57,8 +58,9 @@ Resolved autonomously with documented, reversible defaults (owner rule: work aut
   the product path. A compose request built without an AI plan stays unchanged.
 - Q: When an IN block switches the lead to a different engine, where is the value written? → A: At track level when
   the track engine and every IN-block engine declare the parameter; otherwise in each IN block whose engine (its own
-  or the inherited track engine) declares it. Explicit values at either level are kept and also stop the track-level
-  value from being added.
+  or the inherited track engine) declares it. Explicit values at either level are kept; a track-level value stops any
+  addition, while an explicit IN-block value only keeps that block's value (the track value still covers the other
+  sections, and a block value wins over the track value; convergence T053).
 - Q: Is the person told about the addition? → A: The shared function returns one line per addition (track, section or
   "all sections"); the generated plan text shows the parameter. No new screen or prompt text.
 

@@ -73,18 +73,22 @@ implementation is done. Generated items are left unchecked; `/speckit-implement`
 
 ## Authored-lead snap (amendment 2026-12-03, second)
 
-- [ ] CHK040 - Is the owner's decision quoted verbatim with the question it answers, and is the research reason for not flipping the default recorded? [Traceability, Spec §Amendment, §US7]
-- [ ] CHK041 - Is "lead track" defined unambiguously (which ROLE values, tracks without ROLE)? [Clarity, Spec §FR-019, §Clarifications]
-- [ ] CHK042 - Is "chord-aware engine" defined by an objective test rather than a hand-kept list? [Clarity, Spec §FR-019]
-- [ ] CHK043 - Are all authoring paths that must apply the rule enumerated, and are excluded paths (prompt templates, arrangement templates, MCP, CLI compile, specialist engine swaps) named with reasons? [Completeness, Spec §FR-021, §FR-023, §Assumptions]
-- [ ] CHK044 - Is the rule for explicit values (0 and 1, track and IN-block level) stated consistently across FR-022, the edge cases and the clarifications? [Consistency, Spec §FR-022]
-- [ ] CHK045 - Are IN-block engine switches (mixed chord-aware and other engines) covered, including the documented limit for sections without an IN block? [Edge Case, Spec §Edge Cases]
-- [ ] CHK046 - Is the byte-identity guarantee for hand-written plans and non-AI composition requests measurable (text, notes, fingerprints)? [Measurability, Spec §FR-023, §SC-007]
-- [ ] CHK047 - Is it specified whether the stored model proposal or only the generation plan carries the added parameter? [Clarity, Spec §Clarifications]
-- [ ] CHK048 - Is idempotence (applying the rule twice) required and testable? [Acceptance Criteria, Spec §FR-020]
-- [ ] CHK049 - Is the interaction with later specialist engine swaps on a lead that carries the parameter recorded as a known limit or follow-up? [Gap, Spec §Assumptions]
-- [ ] CHK050 - Is the decision not to change the songwriter guide / model reference (and to keep the MG-628 prompt hashes) recorded with its rationale? [Assumption, Spec §Assumptions]
+- [x] CHK040 - Is the owner's decision quoted verbatim with the question it answers, and is the research reason for not flipping the default recorded? [Traceability, Spec §Amendment, §US7]
+- [x] CHK041 - Is "lead track" defined unambiguously (which ROLE values, tracks without ROLE)? [Clarity, Spec §FR-019, §Clarifications]
+- [x] CHK042 - Is "chord-aware engine" defined by an objective test rather than a hand-kept list? [Clarity, Spec §FR-019]
+- [x] CHK043 - Are all authoring paths that must apply the rule enumerated, and are excluded paths (prompt templates, arrangement templates, MCP, CLI compile, specialist engine swaps) named with reasons? [Completeness, Spec §FR-021, §FR-023, §Assumptions]
+- [x] CHK044 - Is the rule for explicit values (0 and 1, track and IN-block level) stated consistently across FR-022, the edge cases and the clarifications? [Consistency, Spec §FR-022]
+- [x] CHK045 - Are IN-block engine switches (mixed chord-aware and other engines) covered, including the documented limit for sections without an IN block? [Edge Case, Spec §Edge Cases]
+- [x] CHK046 - Is the byte-identity guarantee for hand-written plans and non-AI composition requests measurable (text, notes, fingerprints)? [Measurability, Spec §FR-023, §SC-007]
+- [x] CHK047 - Is it specified whether the stored model proposal or only the generation plan carries the added parameter? [Clarity, Spec §Clarifications]
+- [x] CHK048 - Is idempotence (applying the rule twice) required and testable? [Acceptance Criteria, Spec §FR-020]
+- [x] CHK049 - Is the interaction with later specialist engine swaps on a lead that carries the parameter recorded as a known limit or follow-up? [Gap, Spec §Assumptions]
+- [x] CHK050 - Is the decision not to change the songwriter guide / model reference (and to keep the MG-628 prompt hashes) recorded with its rationale? [Assumption, Spec §Assumptions]
 
 ## Notes
 
 - Reviewer-owned; all items unchecked for the lead.
+- Agent review 2026-12-03 (US7, CHK040..CHK050): all items checked against spec/plan/contracts. CHK041: the
+  clarification now states MGL knows no `melody` role (the test matches the plan kit's). CHK044: the clarification on
+  explicit values was aligned with FR-022 and convergence T053 (an explicit IN-block value no longer suppresses the
+  track value for the other sections).
