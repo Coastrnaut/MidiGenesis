@@ -69,3 +69,7 @@ NFR-002 T007/T009; NFR-003 T012.
 
 - [X] T020 Show the selected model id in the status details (accessible description and tooltip) of `src/gui/connect_claude_dialog.cpp` per FR-009 (partial)
 - [X] T021 Add a dialog test in `tests/gui/test_connect_claude_dialog.cpp` that stops a running check (blocking scripted mock) and asserts "cancelled" with nothing stored per Spec Edge Cases (partial)
+
+## Follow-up: pinned model (fix 2026-12-03, paper/code mismatch item 3)
+
+- [X] T900 Follow-up note (spec.md/plan.md left unchanged to keep the gated evidence): a pinned model id beside the newest-Opus default. `ClaudeConnector::setPinnedModel` / `selectPinnedModel` select exactly the listed, non-retired pinned id (any line) or fail with `connect.pinned_unavailable` (nothing stored, no fallback); `ConnectResult::pinned`; the commit port exposes the pin (`providers/claude/pinnedModel`, `ProviderSettings::claudePinnedModel`, AI settings field `aiClaudePinnedModel`); the connect dialog applies it; `real_validation connect --pin-model <id>` records `pinned_model` and `model_id_used`; the session audit keeps `requested_model` beside the served `model` when they differ. Default (no pin) unchanged. Tests: core.claude_connect, core.provider_ops, test_provider_settings::roundTripAndInvalidValues, test_real_validation_connect::connectHonoursPinnedModel; red log .autonomy/evidence/MG-587/fix-provider-policy-red.log

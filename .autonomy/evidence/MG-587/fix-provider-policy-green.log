@@ -1,0 +1,36 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-8/build/windows-msvc-core
+    Start 12: core.claude_connect
+    Start 71: core.provider_ops
+1/2 Test #71: core.provider_ops ................   Passed    0.03 sec
+2/2 Test #12: core.claude_connect ..............   Passed    0.13 sec
+
+100% tests passed out of 2
+
+Total Test time (real) =   0.77 sec
+## release targeted (governance.round2_audit fails only on MG-621 stale spec/plan, pre-existing on main 83e3831d, not this change)
+ 1/22 Test #404: test_ai_settings_page ...............   Passed    0.78 sec
+ 2/22 Test  #71: core.provider_ops ...................   Passed    0.26 sec
+ 3/22 Test  #12: core.claude_connect .................   Passed    0.17 sec
+ 4/22 Test  #54: core.provider_audit_standalone ......   Passed    0.16 sec
+ 5/22 Test #140: test_audit ..........................   Passed    0.24 sec
+ 6/22 Test #317: test_audit_replay ...................   Passed    0.21 sec
+ 7/22 Test #348: test_provider_parameters ............   Passed    0.37 sec
+ 8/22 Test #319: test_claude_connect .................   Passed    0.43 sec
+ 9/22 Test #379: test_provider_audit_sqlite ..........   Passed    0.33 sec
+10/22 Test #425: test_connect_claude_dialog ..........   Passed    0.49 sec
+11/22 Test #505: test_provider_parameters_panel ......   Passed    0.43 sec
+12/22 Test #983: core.ab_audition ....................   Passed    0.05 sec
+13/22 Test #715: benchmark.round1_audit ..............   Passed    0.44 sec
+14/22 Test #714: benchmark.round1_audit_unit .........   Passed    2.51 sec
+15/22 Test #350: test_provider_settings ..............   Passed   10.60 sec
+16/22 Test #619: governance.round2_audit .............***Failed  119.33 sec
+AssertionError: 1 != 0 : ERROR MG-621: stale evidence: spec/plan changed after gated revision ce8d55a270 (specs/621-mg-621-chord-aware-melody-engines/plan.md, specs/621-mg-621-chord-aware-melody-engines/spec.md)
+AssertionError: 1 != 0 : ERROR MG-621: stale evidence: spec/plan changed after gated revision ce8d55a270 (specs/621-mg-621-chord-aware-melody-engines/plan.md, specs/621-mg-621-chord-aware-melody-engines/spec.md)
+17/22 Test #353: test_real_validation_connect ........   Passed    1.33 sec
+18/22 Test #391: test_ab_audition ....................   Passed    0.28 sec
+19/22 Test #430: test_contrast_audit .................   Passed    1.56 sec
+20/22 Test #449: test_key_audition ...................   Passed    3.26 sec
+21/22 Test #455: test_layered_roll_audition_bridge ...   Passed    1.10 sec
+22/22 Test #474: test_loop_region_audition ...........   Passed    0.54 sec
+95% tests passed, 1 tests failed out of 22
+	619 - governance.round2_audit (Failed)

@@ -59,7 +59,7 @@ Tested by `core.online_offer`, `release.offline_pre_acceptance` and `test_ai_con
 
 - **Claude**: paste your API key from the Claude Console into "Claude API key" and press **Connect**. The studio
   checks the key by listing the models (no generation, no cost), keeps it in Windows Credential Manager (never in the
-  song or a file), shows it masked afterwards and picks the newest Opus model. A rejected key is not stored; the
+  song or a file), shows it masked afterwards and picks the newest Opus model (or the model you pinned in AI settings). A rejected key is not stored; the
   dialog says so and you can paste it again. Use is billed to your key.
 - **Local model**: if LM Studio is running on this computer with a model loaded, the studio finds it on the local
   loopback address only (it never scans the network) and offers it; the status says "Local model ready", "LM Studio
