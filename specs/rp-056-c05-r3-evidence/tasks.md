@@ -109,3 +109,9 @@ MVP = US1 + US2 (both P1). US3 trail last.
 - [X] T040 Fix the SWE-Bench+ R3 limitation (Lite audit covers SWE-agent's default linting configuration) and name SWE-Bench+ in the SWE-agent R3 link counterevidence per review-round4-C05 (partial)
 - [X] T041 Record StruSpec's round-4 review (counted; first music-domain link; RQ2 compares verifier feedback formats after rejection; Strudel DSL not MIDI; 'sat' is explicit-obligation satisfaction) and drop "awaiting re-review" per review-round4-C05 links doi:10.31224/7995 (partial)
 - [X] T042 Adopt the reviewer's r3_revised_text, log in wording_log, rewrite argument_note (<= 4 sentences, counted links, StruSpec RQ2, meter 400/400, Jiang harness) and correct RT3-09 counts per review-round4-C05 because_tests R3, argument_notes C05-R3, redteam_response_review RT3-09 (contradicts)
+
+## Phase 11: Convergence
+
+- [X] T043 Correct the Done Is Not Correct authors field ('Carson Rodrigues', PDF p1) per review-round5-C05 fixes_needed 4 (contradicts)
+- [X] T044 Replace stale "awaiting/pending re-review" and "not yet counted" for Done Is Not Correct in its review_status and verdict_round3, the R3 note and argument_note, RT3-06 and RT3-09 (R3 now 5 counted, 4 direct), with wording_log entries, per review-round5-C05 fixes_needed 3 (contradicts)
+- [X] T045 Add the legacy-contract arm's success (64.1% vs 77.6%, p=0.013) to the Done Is Not Correct finding and record the R3 contrary review outcomes, per review-round5-C05 fixes_needed 7 and contrary_reviews (partial)

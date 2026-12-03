@@ -105,3 +105,10 @@ MVP = US1 (third link). Then US2 note, US3 trail.
 - [X] T035 Set Nashid et al. ASE 2025 directness to indirect for R2 (no patch-vs-whole-file contrast; Fragment class 11 bugs) per review-round4-C05 contrary_reviews doi:10.1109/ase63991.2025.00137 (contradicts)
 - [X] T036 Move Nguyen et al. 2026 out of reasons[1].links and record it on the Tam et al. contrary entry as context per review-round4-C05 links arxiv:2610.35328 (partial)
 - [X] T037 Adopt the reviewer's r2_revised_text (bounded edits fail visibly when malformed; Tao controlled comparison), log in wording_log, rewrite argument_note (<= 4 sentences, counted links, Tao and bash concessions, leakage on both arms) and correct RT2-10 counts per review-round4-C05 because_tests R2, argument_notes C05-R2, redteam_response_review RT2-10 (contradicts)
+
+## Phase 11: Convergence
+
+- [X] T038 Drop "controlled" for Tao et al. (recipes not fully matched; rows are operating points, Sec 4 and Table 1 caption) in the R2 revised_text, argument_note, Tao entailment and RT2-03, using the reviewer's wording and logging each change, per review-round5-C05 fixes_needed 1 (contradicts)
+- [X] T039 Add the search-and-replace parse 89% / apply 75% rates (Sec 5.1) to the Tao finding per review-round5-C05 fixes_needed 5 (partial)
+- [X] T040 Replace stale "awaiting re-review" for Tao (link review_status, argument_note, RT2-10: R2 now 4 counted, 2 direct) and record the R2 contrary review outcomes, per review-round5-C05 fixes_needed 3 (contradicts)
+- [X] T041 Record that the optional source_url pin to abs/2609.38257v1 is not applied (lead brief forbids source_url changes) in the claim-level review_response, per review-round5-C05 fixes_needed 7 (partial) — pin not applied (lead rule: never change source_url); recorded as RV5-07
