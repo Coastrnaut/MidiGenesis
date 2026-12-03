@@ -10,7 +10,7 @@ Repair the nine five-minute MGL corpus songs in `tests/fixtures/mgl/corpus/songs
 gate (default configuration, as `midigenesis analyze` reports it) and every role LEAD track spans at most 24
 semitones, with no two-pitch trills or multi-octave sweeps left in a lead section. Repairs edit only plan lines for
 REGISTER, ENGINE (existing engines) and engine parameters; themes, form, harmony and durations stay. A new QtTest slot
-in the existing corpus suite (`test_mgl_corpus`, also in the Qt-free core build) compiles every manifest plan, runs
+in the existing corpus suite (`test_mgl_corpus`, a QtTest program in the Release suite; the Qt-free core build keeps proving the corpus through the `cli.mgl_corpus_*` tests) compiles every manifest plan, runs
 `analysis::hardGate` and checks every LEAD track's span, naming song and track on failure; a second slot pins the
 unchanged pre-repair pop copy (`tests/fixtures/round5/pre-repair/`) to its original fingerprint for MG-620. The corpus
 manifest pins are updated, and the evidence lists old hash, new hash and reason per changed song, plus before/after
@@ -44,7 +44,7 @@ no copied songs or artist imitation; plans stay canonical (formatter round trip)
 | Principle | Status |
 |---|---|
 | I Native Windows toolchain | Pass: MSVC/CMake presets; no new toolchain |
-| II Offline deterministic core | Pass: core unchanged; test runs in the Qt-free core build; determinism re-asserted |
+| II Offline deterministic core | Pass: core unchanged; the corpus compiles in the Qt-free core build (`cli.mgl_corpus_*`); determinism re-asserted |
 | III Modular engines / optional integrations | Pass: only existing engines chosen in plans |
 | IV MIDI correctness | Pass: every repaired song still round-trips through the SMF reader; pins re-recorded |
 | V Test-first evidence | Pass: new gate/range test written first; red-phase log over the unrepaired corpus saved under `.autonomy/evidence/MG-616/` |

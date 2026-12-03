@@ -58,8 +58,8 @@ contracts/corpus-gate-test.md, quickstart)
 
 - [x] T023 Record after-measurements .autonomy/evidence/MG-616/after.json and a per-song before/after table .autonomy/evidence/MG-616/before-after.md (gate, lead span, stepwise, entropy, strong-beat chord tones); cite before.json as the gate negative oracle (lofi, jazz, cinematic fail through the same `hardGate`)
 - [x] T024 Build Release (`cmake --build --preset windows-msvc-release -j 16`), run `ctest --preset windows-msvc-release -R "test_mgl_corpus|test_mgl_robustness|test_mgl_schema|cli.mgl_corpus|cli.mgl_fuzz" -j 16` (existing slots cover FR-010 originality and NFR-002 determinism); log .autonomy/evidence/MG-616/ctest-release.log
-- [ ] T025 Qt-free core: `cmake --preset windows-msvc-core`, `cmake --build --preset windows-msvc-core-release -j 16`, `ctest --preset windows-msvc-core-release -R "mgl_corpus|mgl" -j 16`; log ctest-core.log
-- [x] T026 Run `ctest --preset windows-msvc-release -R "^(governance|docs)\." -j 16` (repo hygiene, docs) ; log ctest-governance.log
+- [x] T025 Qt-free core: `cmake --preset windows-msvc-core`, `cmake --build --preset windows-msvc-core-release -j 16`, `ctest --preset windows-msvc-core-release -R "mgl" -j 16` (55/55; `test_mgl_corpus` is QtTest and runs in the Release suite only); log ctest-core.log
+- [x] T026 Run `ctest --preset windows-msvc-release -R "^(governance|docs)\." -j 16` (repo hygiene, docs); log ctest-governance.log (98/103 pass; the 5 failures are ledger-count tests broken on main d967bd4b by the Round 5 ledger extension and read no file of this branch)
 - [x] T027 Grep for any other reader of corpus songs (tests/docs/examples) and confirm no stale expectation (e.g. docs quoting corpus engines)
 - [ ] T028 Commit scoped changes on feat/mg-616-corpus-repair; merge main again before the final commit and rerun T024 targets
 

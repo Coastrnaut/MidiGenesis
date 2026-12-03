@@ -142,7 +142,8 @@ pre-repair copy compiles to the old pop fingerprint.
 
 ### Non-functional requirements
 
-- **NFR-001**: The new test runs in the Qt-free core build and in the Release suite, and completes within the existing
+- **NFR-001**: The new test runs in the Release suite (the corpus QtTest program is not part of the Qt-free core
+  build, where the `cli.mgl_corpus_*` tests keep compiling a corpus song), and completes within the existing
   corpus test time budget (nine five-minute songs, a few seconds).
 - **NFR-002**: Compilation stays deterministic: two compiles of each repaired song give identical bytes.
 - **NFR-003**: No network, provider or model use; no listening is claimed; metrics are guards, not quality judgements.

@@ -48,7 +48,7 @@ acceptance and fixture-hash governance.
 ## Non-Functional Requirements
 
 - [ ] CHK020 Is determinism of repaired songs (identical bytes on recompile) required? [Non-Functional, Spec §NFR-002]
-- [ ] CHK021 Is the test required to run in the Qt-free core build as well as the Release suite? [Non-Functional, Spec §NFR-001]
+- [ ] CHK021 Is it stated which build configurations run the new test and which still prove the corpus Qt-free? [Non-Functional, Spec §NFR-001]
 - [ ] CHK022 Are no-network, no-provider and no-listening constraints stated? [Non-Functional, Spec §NFR-003]
 - [ ] CHK023 Are lock/revision, durability, consent, privacy and keyboard-access requirements explicitly marked not applicable with a reason? [Coverage, Spec §NFR-004]
 
