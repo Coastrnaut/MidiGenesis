@@ -23,7 +23,7 @@ real request: the tests use a scripted model list, a scripted adapter and a loop
   failure of the real path) -> approval (generation plan check, adopt and start the guided durable session) -> generation
   through the MG-218 coordinator with the MG-611 role tool loop on (song tools plus the in-app registry tools; a loop is
   recorded durably on the session's task of the role when the session has one, otherwise in memory, as in the studio;
-  the result reports `tool_loops` and `tool_loops_durable`) and the studio's budget of 12 provider calls -> approval of every staged
+  the result reports `tool_loops` and `tool_loops_durable`) and the studio's budget of 32 provider calls, shared fairly between the roles, -> approval of every staged
   proposal -> the final song as one version of the temporary workspace. The provider chain is the shared MG-482 chain
   (response isolation/validation, audit, privacy, budget, consent) with the tool's wire guard around the adapter.
 

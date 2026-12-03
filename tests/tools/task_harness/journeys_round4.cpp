@@ -631,7 +631,7 @@ void toolLoopRun(Harness& h) {
     const int row = approvableRow(p);
     h.oracle(QStringLiteral("proposals staged for approval"), row >= 0, QStringLiteral("first approvable row %1").arg(row));
     h.oracle(QStringLiteral("main unchanged until approval"), mainToken(h) == before);
-    h.oracle(QStringLiteral("within the 12-call generation budget"), p->coordinator() && p->coordinator()->usage().providerCalls <= 12,
+    h.oracle(QStringLiteral("within the 32-call generation budget"), p->coordinator() && p->coordinator()->usage().providerCalls <= 32,
              QStringLiteral("%1 role provider call(s)").arg(p->coordinator() ? p->coordinator()->usage().providerCalls : -1));
 }
 
