@@ -139,4 +139,4 @@ Node words: 275 by node_words.py (RP-002 rule); 269 before.
 
 | Field | Statement | Source | Locator |
 |---|---|---|---|
-| Warrant | Jointly: R1 bars a quality reading; R2-R4 make values conditional: diagnostics | lit/C13.json revised_claim; C13-R1..R4 revised_text and argument_note | R1 'none has been shown to stand for overall quality'; R2 matched reference; R3 'exploitation is a risk that grows with optimisation pressure'; R4 'gaps of a few percent can be seed artefacts' |
+| Warrant | Jointly, R1 bars reading quality; R2-R4 make values conditional, hence diagnostic. | lit/C13.json revised_claim; C13-R1..R4 revised_text and argument_note | R1 'none has been shown to stand for overall quality'; R2 matched reference; R3 'exploitation is a risk that grows with optimisation pressure'; R4 'gaps of a few percent can be seed artefacts' |

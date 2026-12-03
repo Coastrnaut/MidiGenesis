@@ -133,4 +133,8 @@ Single pass after the evidence features; MVP = US1 (six fields), US2 adds the ed
 
 ## Phase 22: Convergence
 
-- [ ] T055 Update quickstart.md step 1: it counts the whole file with `split()` (288 today; FR-003/SC-001 use the RP-002 rule since T049) and checks labels `Final wording` and `Counterargument`, which the node no longer uses (`Claim (final)`, `Strongest counterargument`), so it prints False for two fields; replace with the RP-002 six-field count over the six current labels per SC-001 (contradicts)
+- [X] T055 Update quickstart.md step 1: it counts the whole file with `split()` (288 today; FR-003/SC-001 use the RP-002 rule since T049) and checks labels `Final wording` and `Counterargument`, which the node no longer uses (`Claim (final)`, `Strongest counterargument`), so it prints False for two fields; replace with the RP-002 six-field count over the six current labels per SC-001 (contradicts) — done: quickstart step 1 now runs the RP-002 six-field count over the current labels (prints '6 275'), with a dated note on the old whole-file split() (288) and old labels; contracts/node.md item 2 states the RP-002 rule
+
+## Phase 23: Convergence
+
+- [ ] T056 Add the Check line to the C03 node (it has none) in the recorded form "- **Check:** review-round8-C03 — pass; closed (adversarial-review.md, Round 2 (node checks))" (lead decision 2026-12-03), outside the word count, per rp-002 FR-007 and the umbrella contract (missing) — open: C03 node edits belong to the agent holding C03-C08 (lead)

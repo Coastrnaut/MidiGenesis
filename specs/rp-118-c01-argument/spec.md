@@ -41,7 +41,7 @@ Resolved autonomously with documented defaults (research lead brief, autonomous 
 - Q: May the node cite links merged in RP-038..RP-041 that still await re-review? → A: No; only links counted in
   `claim-evidence-matrix.csv` at writing time. Pending merged links may be mentioned once as "pending re-review"
   without being used as support.
-- Q: Which experiments bear on C01? → A: X1 (determinism, for the secondary clause) and X2 (adherence, ceiling tie on
+- Q: Which experiments bear on C01? → A: X1 (determinism; since round 6 it bears on C20, see the 2026-12-03 note below) and X2 (adherence, ceiling tie on
   scored attributes; genre result exploratory). X3-X7 are named as not bearing (they test C03/C16, C07, C08, C13 and
   C14, per their RQ labels in `experiments.md`), so the reader sees they were considered.
 - Q: How are the ~250 words counted? → A: Words in the six field bodies, citation keys included, headings excluded;
@@ -52,6 +52,13 @@ Resolved autonomously with documented defaults (research lead brief, autonomous 
   each is confirmed, revised or dropped with a one-line reason.
 - Q: (Lead decision, Phase B) Split C01 into two claims? → A: No; C01 stays one claim and the node states its
   two-clause structure (adherence via R1+R2; repeatable realisation and local edits via R3+R4).
+- Note (2026-12-03, convergence T055): superseded by review rounds 6-8 (review-round6..8-C01). The reviewed node is
+  authoritative: R3 is now plan exposure (the lossy prose-to-targets translation is exposed for correction), R4 is
+  bar-duration and bar-count bookkeeping (where general LLMs fail), the old R3 (repeatable realisation) and old R4
+  (edit locality) are displaced to C20 and C07 (`displaced_reasons` in lit/C01.json), there is no secondary clause,
+  X1 bears on C20 rather than C01, and the strongest counterargument is ComposerX (LLM-only, same GPT-5.1) plus
+  verifier training without a plan, replacing the domain-training entry. US1/AC2, US2 and contracts/c01-node.md
+  items 2-5 are read accordingly.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -71,14 +78,19 @@ counted link in `claim-evidence-matrix.csv`, the C01 entry in `counterarguments.
 1. **Given** RP-038..RP-041 are implemented, **When** the node is written, **Then** the final wording says no more
    than the revised claim, and the warrant is in "claim, because ..." form.
 2. **Given** R3 and R4 do not bear on adherence, **When** the warrant is written, **Then** it restricts them to the
-   secondary clause (repeatable realisation, local edits) and does not use them as adherence evidence.
+   secondary clause (repeatable realisation, local edits) and does not use them as adherence evidence. *(Superseded
+   2026-12-03, T055: since round 6 R3 is plan exposure for correction and R4 bar bookkeeping; both place or bound
+   R1's adherence gap, and the old R3/R4 moved to C20/C07.)*
 3. **Given** X2 is a ceiling result with no LLM path, **When** experiments are cited, **Then** the node states the tie
    and the exploratory genre result as exploratory, and does not present X2 as confirming adherence gains.
 
 ### User Story 2 - The counterargument is answered or conceded (Priority: P1)
 
 **Independent Test**: The node names the domain-training alternative (the register entry that would defeat the most
-reasons), and gives a rebuttal limited to general-purpose LLMs without music fine-tuning or concedes it.
+reasons), and gives a rebuttal limited to general-purpose LLMs without music fine-tuning or concedes it. *(Updated
+2026-12-03, T055: after review round 6 the strongest counterargument is ComposerX, LLM-only with the same GPT-5.1,
+plus verifier training reaching 0.797 without a plan; the node concedes reading explicit fields and checking and
+rests the plan's case on validity and bar bookkeeping.)*
 
 ### User Story 3 - Edges are explicit and non-circular (Priority: P2)
 
@@ -107,7 +119,9 @@ justification; no edge is used as support in both directions.
 - **FR-005**: Bearing experiments MUST be cited with their actual result, including the X2 ceiling and its absent LLM
   path, and MUST NOT be read as quality or listening evidence.
 - **FR-006**: The strongest counterargument MUST be the register entry that would defeat the most reasons; on a
-  tie, the one resting on music-domain evidence is chosen.
+  tie, the one resting on music-domain evidence is chosen. *(Dated note 2026-12-03, T061: after review rounds 6-8 the
+  strongest objection is ComposerX plus verifier training (lit/C01.json, review-round6..8-C01), which bears on more
+  reasons than the register's domain-training entry; FR-006 is read as "register or red-team/review objection".)*
 - **FR-007**: Edges MUST be listed with relation and justification and confirm, revise or drop the provisional
   edges in `argument-map.md`. No pair of claims may support each other: if both directions are candidates, the edge
   is kept in the direction whose target's current text relies on the source, and the reverse is relabelled
@@ -121,7 +135,9 @@ justification; no edge is used as support in both directions.
 - **FR-012**: The bearing-experiments field MUST list X1 and X2 with results and name X3-X7 as not bearing, with the
   claim each tests.
 - **FR-013**: The node MUST record the split question (adherence vs reproducibility/edit-locality) and the lead's
-  Phase B decision on it (keep one claim with two clauses) under Open items; it does not reopen the split.
+  Phase B decision on it (keep one claim with two clauses) under Open items; it does not reopen the split. *(Dated
+  note 2026-12-03, T061: round 6 displaced the old R3/R4 to C20/C07, so the node has one adherence claim and records
+  the move under Open items ("Proposals: C20 ... and C07 ... in `displaced_reasons`").)*
 
 ### Key Entities
 

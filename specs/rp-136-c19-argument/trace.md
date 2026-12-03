@@ -156,3 +156,9 @@ excluded; limit 275).
 | J5 | Warrant | "Jointly, R1-R2 supply record and screen, which R3-R4 limit." replaces J1's telegraphic clause (same 9 words, same content) | as J1 | counted links + register |
 
 Node words: 275 -> 275 (RP-002 rule).
+
+## Edge status refresh (convergence T044, 2026-12-03)
+
+| # | Field | Statement | Source | Class |
+|---|---|---|---|---|
+| E1 | Edges | "related to C13, C18 and C20 (C18, C20 reciprocated)": the C18 and C20 edges, "proposed" in rows 23, 24, R10 and Q12, are now reciprocated (non-inferential "relates to", RP-002 edge clarification) | argument-nodes/C18.md Edges "relates to C19"; argument-nodes/C20.md Edges "related to C19 (provenance)" and "Reciprocated: ... C19" | node (reciprocated) |

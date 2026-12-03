@@ -108,4 +108,8 @@ checks. One file written; no git writes; `.specify/feature.json` untouched.
 
 ## Phase 17: Convergence
 
-- [ ] T046 Set the C11 Edges status of "supports C12 (shared caps; proposed)" to reciprocated (C12 Edges list "depends on ... C11 (caps)"), word-neutral, per contracts/c11-node.md item 6 (partial)
+- [X] T046 Set the C11 Edges status of "supports C12 (shared caps; proposed)" to reciprocated (C12 Edges list "depends on ... C11 (caps)"), word-neutral, per contracts/c11-node.md item 6 (partial) — done: C11 Edges now read "supports C12 (shared caps; reciprocated)" (word-neutral, node 275); spec.md line 77 updated to match
+
+## Phase 18: Convergence
+
+- [X] T047 Update the data-model Check row ("pending (lead adversarial check)") to the recorded state the node carries (review-round7-C11, revise, fixes applied; closed), with a dated note, per contracts/c11-node.md (contradicts) — done: data-model Check row now gives the recorded form with a dated note

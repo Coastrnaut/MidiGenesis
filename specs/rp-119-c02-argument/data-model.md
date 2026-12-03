@@ -30,6 +30,7 @@ earlier `## C02` heading and "Final wording"/"Counterargument" labels are supers
 - **Trace row** (scratch only, not committed): sentence id → source (matrix work_key, counterarguments or red-team
   entry, X section, or revised claim).
 
-Constraints: the six field lines total 275 words or fewer (target 250), counted with `wc -w` between the heading and
-the **Sources** note, bold labels included; a merged-but-unreviewed link is marked "(provisional)" and is never the
+Constraints: the six field lines total 275 words or fewer (target 250), counted by the RP-002 rule (six field lines,
+bold labels included; heading, bullet markers, notes and Check excluded; dated note 2026-12-03, T042: replaces the
+`wc -w` count between the heading and the **Sources** note, which counted the six bullet markers: 269 vs 263); a merged-but-unreviewed link is marked "(provisional)" and is never the
 sole support of a statement.

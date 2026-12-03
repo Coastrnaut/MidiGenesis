@@ -140,4 +140,8 @@ Note (round 5): results recorded in research.md (the round-5 brief limits writes
 
 ## Phase 13: Convergence
 
-- [ ] T042 Align the word-count rule in contracts/c02-node.md item 2 and data-model.md Constraints (`wc -w` of the field lines, which counts the six bullet markers: 269) with the RP-002 rule (six field lines, bold labels included; heading, bullet markers, notes and Check excluded: 263; hard limit 275) with a dated note, per contracts/c02-node.md item 2 (partial)
+- [X] T042 Align the word-count rule in contracts/c02-node.md item 2 and data-model.md Constraints (`wc -w` of the field lines, which counts the six bullet markers: 269) with the RP-002 rule (six field lines, bold labels included; heading, bullet markers, notes and Check excluded: 263; hard limit 275) with a dated note, per contracts/c02-node.md item 2 (partial) — done: contracts/c02-node.md item 2 and data-model.md Constraints now state the RP-002 rule (bullet markers, notes, Check excluded; 263, hard limit 275) with dated notes recording the old wc -w count (269)
+
+## Phase 14: Convergence
+
+- [X] T043 Replace the quickstart step 1 word count (field lines between heading and **Sources**, bullet markers included: 274 printed vs 263 by the RP-002 rule) with the RP-002 six-field count, per contracts/c02-node.md item 2 (contradicts) — done: quickstart step 1 keeps the label check and adds the RP-002 one-liner (prints '6 263') with a dated note

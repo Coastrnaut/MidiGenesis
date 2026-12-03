@@ -104,4 +104,9 @@ count. Writes limited to argument-nodes/C15.md and specs/rp-132-c15-argument/tra
 
 ## Phase 16: Convergence
 
-- [ ] T041 Amend contracts/c15-node.md item 4 ("the C15 entry of `counterarguments.md` (circularity)") with a dated note pointing to the closing-checklist Clarification: the node counterargument is the RP-152 red-team objection "not monotone in merit", per FR-006 and contracts/c15-node.md item 4 (partial)
+- [X] T041 Amend contracts/c15-node.md item 4 ("the C15 entry of `counterarguments.md` (circularity)") with a dated note pointing to the closing-checklist Clarification: the node counterargument is the RP-152 red-team objection "not monotone in merit", per FR-006 and contracts/c15-node.md item 4 (partial) — done: contracts/c15-node.md item 4 carries a dated note pointing to the closing-checklist Clarification: the counterargument is the RP-152 red-team objection 'not monotone in merit'
+
+## Phase 17: Convergence
+
+- [X] T042 Update the data-model Check row ("pending (lead adversarial check)") to the recorded state in adversarial-review.md (review-round6-C15, revise, applied), with a dated note, per contracts/c15-node.md item 7 (contradicts) — done: data-model Check row gives the recorded form with a dated note
+- [ ] T043 Add the Check line to the C15 node (it has none) in the recorded form "- **Check:** review-round6-C15 — revise, applied; closed (adversarial-review.md, Round 2 (node checks))", outside the word count, per contracts/c15-node.md item 7 and rp-002 FR-007 (missing) — open: C15 node edits are outside this pass's scope (lead)

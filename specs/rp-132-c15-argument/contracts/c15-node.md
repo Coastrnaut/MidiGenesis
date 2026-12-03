@@ -10,6 +10,10 @@ Form: `specs/rp-002-argument-nodes/contracts/argument-node.md`. C15-specific rul
    collisions; cited listening results concern their own systems.
 4. **Counterargument** is the C15 entry of `counterarguments.md` (circularity); the response concedes control, not
    merit, and rebuts only in scope.
+   *(Dated note 2026-12-03, convergence T041: per the spec Clarification "(Closing checklist pass) Which
+   counterargument applies after the red team?", the node's counterargument is the RP-152 red-team objection
+   (`lit/redteam-C15.json`) that the measures are "not monotone in merit", which bears on R1-R3 like circularity and
+   adds verified evidence; this item is read as "the strongest objection from the register or the red team".)*
 5. **Experiments**: X6 results with numbers (24/24, 24/24, 19/24; invariances) as construct checks; X7 named as
    touching; X1-X5 named as not bearing with the claim each tests; the missing plan-variation experiment stated.
 6. **Edges**: the provisional P1 → P2 edge is confirmed or revised against the C01 and C03 nodes; C13 qualifies;

@@ -32,7 +32,8 @@
 - Decision: C16 depends on C01 (the plan carries the parameters; confirm against C01's node); C16 supports C03 only if
   C03's revised text relies on exposed parameters being followed (it does: "expose parameters that listeners or
   measures confirm are followed"); C13 qualifies C16 (measures are diagnostics, not quality); C15 and C18 siblings, no
-  edge unless their text states a dependence; C19 no edge.
+  edge unless their text states a dependence; C19 no edge. (Updated 2026-12-03, T052: the node now "relates to C17
+  (energy), C18 (tempo)", the non-inferential label of the RP-002 edge clarification; the C15 sibling note is dropped.)
 
 ## R6. Word count
 - Decision: count words in the six field bodies, headings excluded; target 250, hard limit 275.
@@ -76,9 +77,12 @@ Counted total corrected to 17 (R1 4, R2 3, R3 4, R4 6); T017's "19" was an arith
 | BEAT partly answers over-regularisation (fidelity only) | C16-R1 link BEAT entailment (curator's reading of the groove-consistency column) | yes (as fidelity) |
 | density rank-ordered over 3 distinct sampled levels | experiments.md X3 (0.4 and 0.6 identical output) | X result |
 | Edge: depends on C03 | argument-nodes/C03.md ("supports C15, C16, C18") | node (reciprocated) |
-| Edge: depends on C01, proposed | argument-nodes/C01.md ("supports C15, C16, C18 (proposed: plan layer)") | node (proposed) |
-| Edge: qualified by C13, proposed | argument-nodes/C13.md lists no C16 edge | proposed, unreciprocated |
-| Edge: C15, C18 siblings, proposed | argument-nodes/C15.md and C18.md list no C16 edge | proposed, unreciprocated |
+| Edge: depends on C01 | argument-nodes/C01.md ("supports ... C16 (timing parameters)"; refreshed 2026-12-03, T052) | node (reciprocated) |
+| Edge: qualified by C13 | argument-nodes/C13.md ("qualifies C02-C06, C08, C15-C17"; refreshed 2026-12-03, T052) | node (reciprocated) |
+| Edge: relates to C17 (energy) | argument-nodes/C17.md ("relates to C16 (energy parameter, X3)") | non-inferential (reciprocated) |
+| Edge: relates to C18 (tempo) | argument-nodes/C18.md Response ("album layer checks motif recurrence, one arc, tempo and keys"); C18 Edges still read "C16 sibling" (T052, 2026-12-03: relabel flagged for RP-135); C15 sibling dropped (pillar table) | non-inferential (C18 label pending) |
+| X2, X4-X7 test C01, C07, C08, C13, C14 | experiments.md RQ labels (X2 RQ01/RQ17, X4 RQ07, X5 RQ08, X6 RQ13, X7 RQ14); C01 node "X3-X7 (test C03/C16, C07, C08, C13, C14)" (T053) | X design |
+| X3 density 0.4 and 0.6 truncated identically | experiments.md X3 ("levels 0.4 and 0.6 produce identical output") | X result |
 
 ## Red-team trace table (redteam-C16.json, RP-153; supersedes earlier rows where they differ)
 

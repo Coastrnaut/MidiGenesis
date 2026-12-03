@@ -73,7 +73,8 @@ Resolved autonomously with documented defaults (no owner questions asked; parent
 - Q: What format does the node file use? → A: The format of the existing nodes (`argument-nodes/C01.md` ..
   `C07.md`): a `### C19 (RP-136) - <short title>` heading, six bold-labelled bullet fields in parent order (Claim
   (final), Warrant, Qualifiers, Strongest counterargument with Response, Experiments, Edges) and a final
-  "**Check:** pending adversarial check (lead)" line; heading and check line are outside the word count; the six
+  "**Check:** pending adversarial check (lead)" line (dated note 2026-12-03, convergence: now the recorded form
+  "- **Check:** review-round5-C19 — pass; closed (adversarial-review.md, Round 2 (node checks))"); heading and check line are outside the word count; the six
   fields total at most 275 words.
 - Q: May the node cite links merged in RP-110..RP-113 but not yet re-reviewed? → A: Only marked "provisional (awaiting
   re-review)" and never as the sole support of a sentence; the warrant rests on counted links.

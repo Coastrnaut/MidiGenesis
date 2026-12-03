@@ -74,7 +74,7 @@ Resolved autonomously with documented defaults (research lead brief, autonomous 
   against this spec; later review rounds (`lit/review-round3-C11.json`..`review-round7-C11.json` `node_review`) and the
   red-team reconcile changed the revised claim, the counterargument and the edges, and those changes are governed by
   the review files. In particular the edges were revised against the other nodes: C10 qualifies C11 (not "C11 depends
-  on C10"), C20 supports C11-R1 and qualifies C11 (reciprocated), C11 supports C12 (proposed), and the C04 and C13
+  on C10"), C20 supports C11-R1 and qualifies C11 (reciprocated), C11 supports C12 (reciprocated 2026-12-03: C12 "depends on ... C11 (caps)"), and the C04 and C13
   edges were dropped as unreciprocated; the P5 group edge "C10-C12 bound the cost and disclosure of P3" in
   `argument-map.md` no longer names C11. The contract's qualifier "conclusions scoped to pinned versions" reads
   "recorded, not pinned, versions" after the code alignment recorded in the `gaps` field of `lit/C11.json`.

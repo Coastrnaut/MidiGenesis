@@ -112,4 +112,8 @@ Source: independent round-5 re-review `docs/lab/paper/lit/review-round5-C09.json
 
 ## Phase 13: Convergence
 
-- [ ] T034 Replace the whole-file `wc -w` word rule (spec.md Assumptions "FR-006 (word limit counted with `wc -w` on the whole file)"; contracts/node.md acceptance 2 "counted over the whole block") by the RP-002 rule (six field lines, bold labels included; heading, bullet markers and Check excluded; hard limit 275) with a dated note: the node is 274 by the RP-002 rule but 297 by whole-file `wc -w`, per FR-006 and contracts/node.md acceptance 2 (contradicts)
+- [X] T034 Replace the whole-file `wc -w` word rule (spec.md Assumptions "FR-006 (word limit counted with `wc -w` on the whole file)"; contracts/node.md acceptance 2 "counted over the whole block") by the RP-002 rule (six field lines, bold labels included; heading, bullet markers and Check excluded; hard limit 275) with a dated note: the node is 274 by the RP-002 rule but 297 by whole-file `wc -w`, per FR-006 and contracts/node.md acceptance 2 (contradicts) — done: spec.md Assumptions FR-006 parenthesis and contracts/node.md acceptance 2 now state the RP-002 rule with dated notes (274 vs 297 whole-file); trace.md got a closing note that its earlier counts used whole-file wc -w
+
+## Phase 14: Convergence
+
+- [X] T035 Replace quickstart step 3 (whole-file `split()`, 297 > 275) with the RP-002 six-field count, and the data-model/contract Check rows ("pending adversarial check (lead)") with the recorded form the node carries, with dated notes, per FR-006 and contracts/node.md (contradicts) — done: quickstart step 3 runs the RP-002 one-liner (prints '6 274'); data-model and contract Check rows give the recorded form with dated notes

@@ -157,7 +157,8 @@ qualifies) and a one-clause justification, consistent with the provisional P1 â†
 
 - **FR-001**: The node MUST be written to `docs/lab/paper/argument-nodes/C18.md` as one six-field block: final
   wording, warrant, qualifiers, strongest counterargument with rebuttal or concession, bearing experiments, edges
-  (plus a "Check: pending (lead)" line as in the existing nodes).
+  (plus a "Check: pending (lead)" line as in the existing nodes; dated note 2026-12-03, convergence: now the recorded
+  form "- **Check:** review-round6-C18 â€” revise, fixes applied; closed (adversarial-review.md, Round 2 (node checks))").
 - **FR-002**: The warrant MUST be in "claim, because R1 ...; R2 ...; R3 ...; R4 ..." form and say why the four
   together entail the claim as worded.
 - **FR-003**: Every factual statement MUST trace to a counted link in `claim-evidence-matrix.csv` (`counted = True`),

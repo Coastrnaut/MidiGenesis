@@ -79,7 +79,9 @@ Resolved autonomously with documented defaults (no owner questions asked; brief 
 - Q (checklist review 2026-12-03): Do later review rounds and thesis steps govern node revisions? → A: Yes. The node
   as first written follows this spec; revisions from review rounds 3-5 (`lit/review-round3-C09.json`..
   `review-round5-C09.json`), the RP-146 red-team response and the lead's thesis step (for example further edges) are
-  governed by those files, while FR-001, FR-003, FR-006 (word limit counted with `wc -w` on the whole file) and FR-007
+  governed by those files, while FR-001, FR-003, FR-006 (word limit counted by the RP-002 rule: six field lines, bold labels included; heading, bullet markers and
+  Check excluded; hard limit 275; dated note 2026-12-03, T034: replaces the whole-file `wc -w` count, by which the
+  node is 297 against 274 by the RP-002 rule) and FR-007
   apply to every revision. Engineering tests named in the Experiments field (labelled "not experiments") trace to the
   `engineering_citation_audit` of review rounds 4 and 5. Edge conflicts with other nodes stay for the lead (Edge Cases).
 

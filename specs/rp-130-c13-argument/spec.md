@@ -71,8 +71,10 @@ Resolved autonomously with documented defaults (no owner questions asked):
   diagnostics), C13 supports C14 (a single composite is not a quality measure, so trade-offs are kept), and C13 with C19
   sets what may not be concluded (P5); each edge is checked against the other claim's text at implementation and
   dropped with a reason in `trace.md` if it does not hold.
-- Q (checklist review 2026-12-03): How is "about 250 words" counted? → A: `wc -w` on the node file without its heading
-  line and its `Check:` line, at most 275 words (the lead's limit, recorded in `trace.md`).
+- Q (checklist review 2026-12-03): How is "about 250 words" counted? → A: the RP-002 rule: words of the six field
+  lines, bold labels included; heading, bullet markers and Check excluded; hard limit 275 (the lead's limit, recorded
+  in `trace.md`). Dated note 2026-12-03 (convergence T040): replaces "`wc -w` on the node file without its heading line
+  and its `Check:` line", which also counted bullet markers and the Open items (281); by the RP-002 rule the node is 275.
 - Q (checklist review 2026-12-03): When does each edge relation apply? → A: `qualifies` = C13 limits what the other
   claim may conclude from metrics (its diagnoses, critique or checks rest on metrics); `supports` = C13 is a reason for
   the other claim (C14: a single composite is not a quality measure, so trade-offs are kept); `jointly with` = both
