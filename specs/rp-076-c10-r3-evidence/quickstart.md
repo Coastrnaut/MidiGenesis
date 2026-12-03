@@ -60,3 +60,15 @@ Run 2026-12-03 (RP-076 implement):
   stated as unverified.
 - `redteam_response` RT3-01..RT3-10. Counted: 7 links, 5 direct (Zhan pending re-review); note 4 sentences,
   `argument_note_revision` 6; 2 screening rows and 1 log line tagged RP-076.
+
+## Results (round 4, review-round4-C10.json, 2026-12-03)
+
+- revised_text proviso now cites the host-allowlist base rate (Weichselbaum: 14 of the 15 most allowlisted hosts had
+  bypass endpoints; 75.81% of distinct policies allowlisted one); 94.68% (any-reason bypass) removed (wording_log).
+  RT3-01 and RT3-02 recoded b. Weichselbaum limitations: one built-in host plus user-added hosts and approved
+  private-network profiles, plus loopback (not a two-host allowlist).
+- Zhan et al.: entailment limited to the exposure premise (no elimination argument); white-box attacks on two open
+  7-8B agents; weaker on 16 AgentDojo cases (App. B). Counts per review: 8 countable, 6 direct.
+- CaMeL Sec 7: STRICT mode blocks the indirect-dependency channel and mitigates the exception channel; timing example
+  unavailable in the interpreter; RT3-05 recoded b.
+- argument_note rev 7, 4 sentences, no pending markers; 1 log line tagged RP-076 (round 4).

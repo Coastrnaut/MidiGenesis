@@ -57,3 +57,16 @@ Run 2026-12-03 (RP-074 implement):
   round 3), PoPETs directness (kept direct, scope limited) and the base rate.
 - Counted: 6 links, 3 direct (unchanged); note 4 sentences, `argument_note_revision` 6; 2 screening rows and 1 log
   line tagged RP-074.
+
+## Results (round 4, review-round4-C10.json, 2026-12-03)
+
+- Counted per the round-4 review: 6 links, 3 direct (LLM-Redactor counts from round 4; round 3 had left its finding
+  "partly" accurate, so RT1-07's earlier attribution was corrected and recoded b).
+- RT1-02 reworked (answer_type b): the MG-292 tests (tests/gui/test_provider_studio.cpp) are a partial in-process
+  no-egress check (counters unchanged at startup, idle, settings edits and declined consent; source scan of network
+  objects), not a traffic capture; revised_text says "checked only in process ... and not by traffic capture"
+  (wording_log).
+- Kollnig 2022a finding: 4.0 to 4.7 cited as "pre-consent tracker contacts remained common" (Firebase restructuring,
+  not ATT-caused); Kollnig 2022b: "potential violations". Both reviewed, indirect.
+- argument_note rev 7, 4 sentences, no pending markers; 1 log line tagged RP-074 (round 4).
+- Evidence checklists are reviewer-owned and stay unticked (documented default: proceed, as in earlier rounds).
