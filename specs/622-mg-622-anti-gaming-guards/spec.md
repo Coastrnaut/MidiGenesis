@@ -126,6 +126,18 @@ source). The bands are documented in a design note with their evidence and limit
 **Independent Test**: Every band and guard objective in the core table has a non-empty source that names a register
 source ID or a docs/lab file; the design note lists the same values (checked by a test).
 
+**Acceptance Scenarios**:
+
+1. **Given** any call of the three evolve tools (guards on or off), **When** it succeeds, **Then** the response carries
+   a `guards` block with version `mg.melody_guards.v1`, the guards and gate-requirement flags, and every band and guard
+   objective with its source.
+2. **Given** the core guard table, **When** the core check `core.melody_guards` runs, **Then** every band and
+   objective has a non-empty source, and the design note `docs/round5/research/anti-gaming-guards.md` lists exactly
+   the same bands and objectives with the same values and states that they are heuristic, not judgements of musical
+   quality.
+3. **Given** a design note row whose value differs from the core table, **When** the core check runs, **Then** it
+   fails naming that band or objective.
+
 ### Edge Cases
 
 - Region with fewer than 8 melodic intervals: measures are reported as unknown and no hard guard fires (too little material); the note-count alarm can still fire.

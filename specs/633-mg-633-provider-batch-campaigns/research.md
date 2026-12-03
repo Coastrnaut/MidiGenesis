@@ -33,6 +33,20 @@ Sources are the repository and the research lead's evidence; no new external sou
 - Decision: release (failed_unsent, no charge) and resend once automatically; after generic recovery made it
   uncertain, hold it for the person (retry needs no acknowledgement since `dispatched` is false).
 - Rationale: the ledger's `dispatched` flag is committed before any send, so a reserved attempt is provably unsent.
+- Comparison with MG-341 (request journal) and MG-593 (planner write-ahead events):
+  - Shared rules: a request is recorded before it can be sent; a request that may have reached the provider without a
+    stored result is uncertain, listed for the person and never resent automatically; only the person resolves;
+    retry of a billable possibly-sent request needs the duplicate-charge acknowledgement (MG-341 FR-007); opening,
+    recovery and reading the view send nothing (MG-341 FR-005, MG-593 FR-012).
+  - Intended difference 1: MG-593 treats every request event without a result as uncertain. The campaign separates
+    never-sent from uncertain with the budget ledger's dispatched flag (the MG-341 never_sent vs unknown split), so a
+    provably unsent request is not shown as a possible charge.
+  - Intended difference 2: MG-341 offers a never-sent attempt to the person ("send" or "abandon", FR-008). The
+    campaign's resume is itself an explicit request to continue the campaign (opening the workspace never starts it),
+    so it releases a never-dispatched
+    reservation without charge and sends that stage once as part of that resume; no charge can be duplicated because
+    the request provably never left. If startup recovery already turned it uncertain, the campaign follows MG-341 and
+    holds it for the person.
 
 ## R5 Interruption emulation
 

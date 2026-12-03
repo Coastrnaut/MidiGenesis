@@ -81,8 +81,8 @@ MG_TEST_MAIN_ARGS(mgl_lint_check, int argc, char** argv) {
 
     // Stable rule list.
     const auto& rules = lintRules();
-    CHECK(rules.size() == 11);
-    CHECK(std::set<std::string>(rules.begin(), rules.end()).size() == 11);
+    CHECK(rules.size() == 12);  // MG-637: lint.directive.no_effect
+    CHECK(std::set<std::string>(rules.begin(), rules.end()).size() == 12);
 
     // Every rule: the positive fixture is flagged, the negative fixture reports nothing; lint never changes the plan.
     const std::map<std::string, std::string> fixtureOf = {
@@ -97,6 +97,7 @@ MG_TEST_MAIN_ARGS(mgl_lint_check, int argc, char** argv) {
         {"lint.theme.loop_length", "theme_loop_length"},
         {"lint.theme.section_length", "theme_section_length"},
         {"lint.theme.strong_beat_chord", "theme_strong_beat_chord"},
+        {"lint.directive.no_effect", "directive_no_effect"},  // MG-637
     };
     CHECK(fixtureOf.size() == rules.size());
     for (const auto& rule : rules) {
@@ -212,7 +213,7 @@ MG_TEST_MAIN_ARGS(mgl_lint_check, int argc, char** argv) {
         const mg::Json& jj = j;
         CHECK(jj["ok"].asBool() == a.ok());
         CHECK(jj["findings"].size() == a.findings.size());
-        CHECK(jj["rulesRun"].size() == 11);
+        CHECK(jj["rulesRun"].size() == 12);
         const mg::Json& f0 = jj["findings"].asArray().front();
         for (const char* k : {"rule", "severity", "line", "column", "path", "message", "hint", "track", "section", "theme"}) CHECK_MSG(f0.contains(k), k);
         CHECK(formatLintFinding(a.findings[0]).find(a.findings[0].rule) != std::string::npos);
@@ -293,12 +294,19 @@ MG_TEST_MAIN_ARGS(mgl_lint_check, int argc, char** argv) {
                 }
                 ++repaired;
                 CHECK_MSG(r.errors() == 0, rel + "\n" + dump(r));
-                std::size_t theme = 0;
+                std::size_t theme = 0, cadence = 0;
                 for (const auto& f : r.findings) {
+                    // MG-637: a HARMONY with CADENCE goals is reported as having no effect on the notes (folk and pop, one each)
+                    if (f.rule == "lint.directive.no_effect" && f.path.size() > 9 && f.path.compare(f.path.size() - 9, 9, "/cadences") == 0) {
+                        ++cadence;
+                        continue;
+                    }
                     CHECK_MSG(f.rule.rfind("lint.theme.", 0) == 0, rel + ": unexpected " + formatLintFinding(f));
                     theme += f.rule.rfind("lint.theme.", 0) == 0 ? 1 : 0;
                 }
                 CHECK_MSG(theme == it->second, rel + ": " + std::to_string(theme) + " theme findings, expected " + std::to_string(it->second) + "\n" + dump(r));
+                const std::size_t wantCadence = (rel == "songs/folk_hill_country.mgl" || rel == "songs/pop_bright_window.mgl") ? 1 : 0;
+                CHECK_MSG(cadence == wantCadence, rel + ": " + std::to_string(cadence) + " cadence no-effect findings\n" + dump(r));
             }
         CHECK(plans == 21);
         CHECK(repaired == repairedThemeFindings.size());

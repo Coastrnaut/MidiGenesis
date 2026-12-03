@@ -1,0 +1,36 @@
+== mgl validate
+.autonomy/evidence/MG-637/no_effect.mgl: 3:1: warning mgl.compile.no_effect: section A: ENERGY 0.5 TO 0.5 has no effect (the ramp starts and ends at the same energy) (hint: give a different end energy, or write ENERGY 0.5 alone)
+.autonomy/evidence/MG-637/no_effect.mgl: 6:1: warning mgl.compile.no_effect: track B: VARIATION 0 has no effect (hint: raise VARIATION (0..1) or remove it)
+.autonomy/evidence/MG-637/no_effect.mgl: 7:1: warning mgl.compile.no_effect: track L: VARIATION has no effect (no section of the track plays ENGINE material with it) (hint: VARIATION shapes ENGINE material only: give the track or IN block an ENGINE, use DEVELOPMENT or TRANSFORM on a theme, or remove VARIATION)
+.autonomy/evidence/MG-637/no_effect.mgl: 5:1: warning mgl.compile.no_effect: theme N: DEVELOPMENT NONE has no effect (the theme is played as written) (hint: remove DEVELOPMENT NONE, or choose a development)
+.autonomy/evidence/MG-637/no_effect.mgl: 4:1: warning mgl.compile.no_effect: harmony main: VOICING has no effect (engines voice the chords; chord events keep pitch classes only) (hint: remove VOICING, or choose a chord or pad engine whose voicing you want)
+.autonomy/evidence/MG-637/no_effect.mgl: 4:1: warning mgl.compile.no_effect: harmony main: CADENCE is checked against the chords but does not change the notes (hint: write the cadence in the HARMONY bars (AUTHENTIC: V-I, HALF: ends on V, PLAGAL: IV-I, DECEPTIVE: V-vi))
+ok .autonomy/evidence/MG-637/no_effect.mgl warnings=6 notes=0
+exit=0
+== mgl validate --lint
+.autonomy/evidence/MG-637/no_effect.mgl: 3:1: warning mgl.compile.no_effect: section A: ENERGY 0.5 TO 0.5 has no effect (the ramp starts and ends at the same energy) (hint: give a different end energy, or write ENERGY 0.5 alone)
+.autonomy/evidence/MG-637/no_effect.mgl: 6:1: warning mgl.compile.no_effect: track B: VARIATION 0 has no effect (hint: raise VARIATION (0..1) or remove it)
+.autonomy/evidence/MG-637/no_effect.mgl: 7:1: warning mgl.compile.no_effect: track L: VARIATION has no effect (no section of the track plays ENGINE material with it) (hint: VARIATION shapes ENGINE material only: give the track or IN block an ENGINE, use DEVELOPMENT or TRANSFORM on a theme, or remove VARIATION)
+.autonomy/evidence/MG-637/no_effect.mgl: 5:1: warning mgl.compile.no_effect: theme N: DEVELOPMENT NONE has no effect (the theme is played as written) (hint: remove DEVELOPMENT NONE, or choose a development)
+.autonomy/evidence/MG-637/no_effect.mgl: 4:1: warning mgl.compile.no_effect: harmony main: VOICING has no effect (engines voice the chords; chord events keep pitch classes only) (hint: remove VOICING, or choose a chord or pad engine whose voicing you want)
+.autonomy/evidence/MG-637/no_effect.mgl: 4:1: warning mgl.compile.no_effect: harmony main: CADENCE is checked against the chords but does not change the notes (hint: write the cadence in the HARMONY bars (AUTHENTIC: V-I, HALF: ends on V, PLAGAL: IV-I, DECEPTIVE: V-vi))
+.autonomy/evidence/MG-637/no_effect.mgl: 3:1: warning lint.directive.no_effect: section A: ENERGY 0.5 TO 0.5 has no effect (the ramp starts and ends at the same energy) (fix: give a different end energy, or write ENERGY 0.5 alone)
+.autonomy/evidence/MG-637/no_effect.mgl: 4:1: warning lint.directive.no_effect: harmony main: CADENCE is checked against the chords but does not change the notes (fix: write the cadence in the HARMONY bars (AUTHENTIC: V-I, HALF: ends on V, PLAGAL: IV-I, DECEPTIVE: V-vi))
+.autonomy/evidence/MG-637/no_effect.mgl: 4:1: warning lint.directive.no_effect: harmony main: VOICING has no effect (engines voice the chords; chord events keep pitch classes only) (fix: remove VOICING, or choose a chord or pad engine whose voicing you want)
+.autonomy/evidence/MG-637/no_effect.mgl: 5:1: warning lint.theme.bar_sum: THEME N lasts 1/4 whole notes, which is not a whole number of 1-whole-note bars (fix: add 3/4 (a rest or a longer last note) to fill 1 bar(s))
+.autonomy/evidence/MG-637/no_effect.mgl: 5:1: warning lint.theme.strong_beat_chord: THEME N note 1 (C5) falls on a strong beat over G in section A (bar 2, beat 1) and is not a chord tone (fix: use a chord tone (G, B, D) there, move the note off the strong beat, or change the chord)
+.autonomy/evidence/MG-637/no_effect.mgl: 5:1: warning lint.directive.no_effect: theme N: DEVELOPMENT NONE has no effect (the theme is played as written) (fix: remove DEVELOPMENT NONE, or choose a development)
+.autonomy/evidence/MG-637/no_effect.mgl: 6:1: warning lint.directive.no_effect: track B: VARIATION 0 has no effect (fix: raise VARIATION (0..1) or remove it)
+.autonomy/evidence/MG-637/no_effect.mgl: 7:1: warning lint.directive.no_effect: track L: VARIATION has no effect (no section of the track plays ENGINE material with it) (fix: VARIATION shapes ENGINE material only: give the track or IN block an ENGINE, use DEVELOPMENT or TRANSFORM on a theme, or remove VARIATION)
+lint .autonomy/evidence/MG-637/no_effect.mgl errors=0 warnings=8
+ok .autonomy/evidence/MG-637/no_effect.mgl warnings=6 notes=0
+exit=0
+== mgl compile
+.autonomy/evidence/MG-637/no_effect.mgl: 3:1: warning mgl.compile.no_effect: section A: ENERGY 0.5 TO 0.5 has no effect (the ramp starts and ends at the same energy) (hint: give a different end energy, or write ENERGY 0.5 alone)
+.autonomy/evidence/MG-637/no_effect.mgl: 6:1: warning mgl.compile.no_effect: track B: VARIATION 0 has no effect (hint: raise VARIATION (0..1) or remove it)
+.autonomy/evidence/MG-637/no_effect.mgl: 7:1: warning mgl.compile.no_effect: track L: VARIATION has no effect (no section of the track plays ENGINE material with it) (hint: VARIATION shapes ENGINE material only: give the track or IN block an ENGINE, use DEVELOPMENT or TRANSFORM on a theme, or remove VARIATION)
+.autonomy/evidence/MG-637/no_effect.mgl: 5:1: warning mgl.compile.no_effect: theme N: DEVELOPMENT NONE has no effect (the theme is played as written) (hint: remove DEVELOPMENT NONE, or choose a development)
+.autonomy/evidence/MG-637/no_effect.mgl: 4:1: warning mgl.compile.no_effect: harmony main: VOICING has no effect (engines voice the chords; chord events keep pitch classes only) (hint: remove VOICING, or choose a chord or pad engine whose voicing you want)
+.autonomy/evidence/MG-637/no_effect.mgl: 4:1: warning mgl.compile.no_effect: harmony main: CADENCE is checked against the chords but does not change the notes (hint: write the cadence in the HARMONY bars (AUTHENTIC: V-I, HALF: ends on V, PLAGAL: IV-I, DECEPTIVE: V-vi))
+wrote <temp>\ne.mid tracks=2 notes=24 bars=2 seed=1
+exit=0

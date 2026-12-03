@@ -11,7 +11,7 @@ implementation is done. `/speckit-implement` reads these markers and never chang
 
 - [x] CHK001 - Is every scope item of EP-19 (activity map, failing gene, styles list, track ids, per-track scope, compact output, score labels, roman numerals, degenerate bands) mapped to at least one functional requirement? [Completeness, Spec §FR-001..FR-010]
 - [x] CHK002 - Are the exact new output fields and their presence rules (always, when known, when attributable) specified for each changed tool? [Completeness, Contract C-1..C-9]
-- [ ] CHK003 - Are the error codes and JSON pointer paths for each new input refusal specified? [Completeness, Spec §FR-006]
+- [x] CHK003 - Are the error codes and JSON pointer paths for each new input refusal specified? [Completeness, Spec §FR-006]
 - [x] CHK004 - Is the content of the improved `mcp.evolve.no_candidate` message specified, including the case where a refusal cannot be attributed to a gene? [Completeness, Spec §FR-003, Edge Cases]
 - [x] CHK005 - Is the review outcome for the degenerate calibrated bands (list of affected style/metric pairs and where it is recorded) required? [Completeness, Spec §FR-010]
 - [x] CHK006 - Are evidence artefacts (logs, journey line, source revision) required? [Completeness, Spec §NFR-008]

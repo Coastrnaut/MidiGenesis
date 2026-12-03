@@ -16,6 +16,7 @@
 #include <QSignalSpy>
 #include <QSlider>
 #include <QSpinBox>
+#include <QTableWidget>
 #include <QStatusBar>
 #include <QTcpServer>
 #include <QTcpSocket>
@@ -40,7 +41,6 @@ MainWindow::Options opts(QTemporaryDir& d) {
     o.settingsFile = d.filePath("settings.ini");
     o.journalPath = d.filePath("recovery.mgj");
     o.libraryPath = d.filePath("library.sqlite");
-    o.manifestDir = QString(MG_FIXTURE_DIR) + "/../../models/manifests";
     o.autosaveMs = 0;
     o.audioDevice = false;  // transport logic only; the real device is exercised by the MG-099 smoke
     return o;
@@ -80,13 +80,6 @@ private:
     QByteArray body_;
 };
 
-void writeApprovedLlmManifest(const QString& dir) {
-    QDir().mkpath(dir);
-    QFile f(dir + "/local_llm.json");
-    QVERIFY(f.open(QIODevice::WriteOnly));
-    f.write(R"({"schema":"midigenesis.model-manifest","version":1,"entries":[{"name":"Local LLM endpoint","kind":"local-llm-endpoint",)"
-            R"("approval":{"status":"approved","approver":"test-owner","evidence":"test fixture","reason":"test"}}]})");
-}
 }  // namespace
 
 class TestStudio : public QObject {
@@ -385,8 +378,8 @@ private slots:
         MainWindow w(opts(d));
         auto* mm = w.models();
         QVERIFY(mm->engineCount() >= 118);  // baseline catalog; round 2 adds strategies
-        // MG-138: no specialized neural adapters; the manager lists manifest entries read-only.
-        QCOMPARE(mm->manifestEntryCount(), 1);
+        // MG-138: no specialized neural adapters; the repository model manifest table was removed (owner 2026-12-03).
+        QVERIFY(!mm->findChild<QTableWidget*>());
         for (auto* b : mm->findChildren<QAbstractButton*>()) QVERIFY2(!b->objectName().startsWith("connect_"), b->objectName().toUtf8().constData());
         mm->setEndpoint("https://api.example.com/v1");
         QVERIFY(mm->endpointStatus().startsWith("Rejected"));
@@ -400,7 +393,7 @@ private slots:
         mm->setNetworkMode(qt::NetworkMode::LocalOnly);
         QVERIFY(!mm->llmGateReason().contains("networking is off"));
         {
-            ModelManager again(QString(MG_FIXTURE_DIR) + "/../../models/manifests", d.filePath("settings.ini"));
+            ModelManager again(d.filePath("settings.ini"));
             QCOMPARE(int(again.networkSettings().mode), int(qt::NetworkMode::LocalOnly));
         }
         mm->addKnownProvider("api.anthropic.com");
@@ -692,7 +685,7 @@ private slots:
         auto r = exporter::reproduce(m.value(), m.value()["midiSha256"].asString());
         QVERIFY2(r.identical, r.reason.c_str());
     }
-    void localLlmGating() {  // MG-062..066: disabled by default; only an approved loopback endpoint is ever contacted
+    void localLlmGating() {  // MG-062..066: disabled by default; only a loopback endpoint is ever contacted
         QTemporaryDir d;
         {
             MainWindow w(opts(d));
@@ -700,7 +693,7 @@ private slots:
             QVERIFY(test);
             QVERIFY(!test->isEnabled());
             w.models()->setEndpoint("http://127.0.0.1:1234/v1");
-            QVERIFY(!test->isEnabled());                      // configured, but the manifest does not approve it
+            QVERIFY(!test->isEnabled());                      // configured, but networking is off by default
             QVERIFY(!w.models()->approvedLlm().has_value());
             CompositionWizard wz;
             w.configureWizard(wz);
@@ -710,11 +703,9 @@ private slots:
             QCOMPARE(w.findChildren<QNetworkAccessManager*>().size(), qsizetype(0));
         }
         auto o = opts(d);
-        o.manifestDir = d.filePath("approved_manifests");
-        writeApprovedLlmManifest(o.manifestDir);
         MainWindow w(o);
         auto* test = w.findChild<QPushButton*>("testLlmConnection");
-        QVERIFY(!test->isEnabled());                          // approved, but no endpoint configured yet
+        QVERIFY(!test->isEnabled());                          // no endpoint configured yet
         w.models()->setEndpoint("https://api.example.com/v1");
         QVERIFY(!test->isEnabled());                          // never a remote endpoint
         FakeLlmServer fake(R"({"model":"fake-model","choices":[{"message":{"content":"this is not a plan"}}]})");

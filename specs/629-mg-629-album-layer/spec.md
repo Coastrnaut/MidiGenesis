@@ -90,7 +90,8 @@ The person asks for the track order. The system orders the tracks by the arc tem
 (within a margin), energy alternates between neighbours, tempo peaks inside the album (not at either end), the closer
 is calmer than the opener but not the weakest track, and no two neighbours share key, tempo and form. Key flow (closest
 key signatures between neighbours) only breaks ties between orders that satisfy the template equally well. The result
-is deterministic and is saved as a new album revision with each track's arc slot.
+is deterministic and is a preview that changes nothing; only when the person applies it is it saved as a new album
+revision with each track's arc slot.
 
 **Why this priority**: Sequencing is the album-level decision the research found most structured and checkable.
 
@@ -100,7 +101,7 @@ passes.
 **Acceptance Scenarios**:
 
 1. **Given** the 4-track fixture in any input order, **When** it is sequenced, **Then** the same order results every
-   time and the arc check of that order passes every rule.
+   time, the arc check of that order passes every rule and the album revision is unchanged (preview only).
 2. **Given** two orders that satisfy the template equally, **When** sequencing, **Then** the order with the smaller key
    flow distance wins; equal key flow falls back to the input order.
 3. **Given** a sequence result, **When** it is applied, **Then** it is a new album revision (through the same stale
@@ -149,12 +150,13 @@ note count as the stored song version, each .mgl parses, and the file hashes mat
 
 ### Edge Cases
 
-- One-track and two-track albums: rules that need 3 tracks (alternation, tempo peak, closer not weakest) report "not
-  applicable" instead of failing.
+- Empty, one-track and two-track albums: each rule reports "not applicable" instead of failing when the album has
+  fewer tracks than the rule needs (see the applicability list in FR-008).
 - More tracks than exhaustive search allows: a deterministic local search is used and the report says so.
 - Ties in maximum tempo between an end track and an interior track: the tempo-peak rule fails (the peak must be inside).
-- A track's song version has no plan (manual edits detached it): its plan energy comes from the detached plan
-  reference if present; with no plan at all the plan reading is absent and the track counts as "planned" for energy.
+- A track's song version has no attached plan (manual edits detached it): its plan energy comes from the detached plan
+  reference if present; with no plan at all the plan reading is absent and the combined energy is the mean of the
+  remaining measured readings (notes per second and mean velocity); the track is still reported "measured".
 - A track references a branch that does not exist: the album change is refused.
 - Track tempo outside the bible's tempo band or key outside the key set: reported as album check findings, not schema
   errors.
@@ -186,13 +188,21 @@ note count as the stored song version, each .mgl parses, and the file hashes mat
 - **FR-005**: Adding a track from an MGL plan MUST store the track's song version and the album revision that
   references it in one transaction.
 - **FR-006**: The album history MUST list every revision with author, reason and content hash.
-- **FR-007**: The system MUST compute per-track readings: bar-weighted plan ENERGY (sections without ENERGY count 0.5),
-  notes per second over the song length, mean velocity, and a combined energy = mean of plan energy, notes per second
-  divided by 32 (capped at 1) and mean velocity divided by 127.
+- **FR-007**: The system MUST compute per-track readings: bar-weighted plan ENERGY (sections without ENERGY count 0.5;
+  sections with no bars are skipped; a plan with no bars gives no reading), notes per second over the song length (all
+  notes of all tracks, drums included), mean velocity, and a combined energy = mean of plan energy, notes per second
+  divided by 32 (capped at 1) and mean velocity divided by 127. A reading that cannot be taken (no plan, no notes or a
+  zero-length song) is left out and the mean is taken over the readings that exist; if none exists, the combined
+  energy is the track's planned energy. A track without a song version is reported "planned" and its combined energy
+  is its planned energy; a track with a song version is reported "measured".
 - **FR-008**: The arc check MUST evaluate the template rules (opener strongest within margin, energy alternation,
   interior tempo peak, closer calmer than the opener, closer not weaker than the weakest interior track by more than the
   margin, neighbours not sharing key and tempo and form, tempo in band, key in key set) and report each rule with its
-  deciding values.
+  deciding values. Applicability by track count (a rule below its minimum reports "not applicable", never a failure):
+  opener strongest, closer calmer and neighbours distinct need 2 or more tracks; energy alternation, interior tempo
+  peak and closer not weakest need 3 or more; tempo in band and key in key set apply from 1 track. An empty album
+  reports every rule not applicable. Tempo-in-band and key-in-set failures count as findings (not order dependent);
+  the other rules count as template violations.
 - **FR-009**: Sequencing MUST choose the order with the fewest template violations, then the smallest key flow
   distance, then the earliest input order; it MUST be deterministic and MUST be exhaustive for up to 8 tracks.
 - **FR-010**: Sequencing MUST be a preview that changes nothing; applying it is an explicit person action that MUST
@@ -203,7 +213,11 @@ note count as the stored song version, each .mgl parses, and the file hashes mat
   whose song version has no plan (`ws.album.export_plan`); a refused export writes no file.
 - **FR-012**: The command line MUST offer album show, set, add-track, sequence, check, export and history commands with
   JSON output.
-- **FR-013**: Existing song workspace behaviour, fixtures and commands MUST stay unchanged.
+- **FR-013**: Existing song workspace behaviour, fixtures and commands MUST stay unchanged. Album changes MUST never
+  modify an existing song version, lock or branch: album set and sequence apply write only album revisions; add-track
+  only creates the track's own alternative branch `album-<id>` from the head of main (or reuses that branch when an
+  earlier failed attempt left it unreferenced) and appends a new song version to it through the normal song commit
+  with its lock and stale checks; main and every other branch, their versions and the locks stay as they were.
 
 ### Non-functional Requirements
 
@@ -247,4 +261,5 @@ note count as the stored song version, each .mgl parses, and the file hashes mat
 - One album per song workspace; its tracks are branches of that workspace.
 - Default arc template `classic-v1`, default margin 0.05 on the combined energy (documented default, reversible).
 - Notes per second counts every note of every track, drums included, as in P0.
-- The album record is stored as append-only album events in the existing workspace store (no schema migration).
+- The album record is kept inside the existing song workspace, append-only (every change adds a revision), with no change
+  to the workspace format that would need a migration.

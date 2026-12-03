@@ -18,6 +18,7 @@
 #include "midigenesis/generators/engine_limits.h"
 #include "midigenesis/generators/math.h"
 #include "midigenesis/mgl/arrangement.h"
+#include "midigenesis/mgl/directives.h"
 #include "midigenesis/mgl/harmony.h"
 #include "midigenesis/mgl/motif.h"
 #include "midigenesis/mgl/semantic.h"
@@ -133,31 +134,20 @@ void reportUnrealized(const Document& doc, std::vector<Diagnostic>& ds) {
     for (std::size_t i = 0; i < doc.tracks.size(); ++i) {
         const TrackStmt& t = doc.tracks[i];
         const std::string p = idx("tracks", i);
-        if (t.variation) note(ds, code, "track " + t.name + ": VARIATION is not realized by the compiler", p + "/variation", t.loc);
         if (t.follow && !followsHarmony(t))  // MG-620: FOLLOW HARMONY on a theme track is realized
             note(ds, code, "track " + t.name + ": FOLLOW is not realized (engines follow the plan harmony)", p + "/follow", t.loc);
         if (t.theme && t.engine) note(ds, code, "track " + t.name + ": THEME is ignored because the track has an ENGINE", p + "/theme", t.loc);
         for (std::size_t k = 0; k < t.overrides.size(); ++k) {
             const auto& o = t.overrides[k];
             const std::string op = p + "/overrides/" + std::to_string(k);
-            if (o.variation) note(ds, code, "track " + t.name + " in " + o.section + ": VARIATION is not realized", op + "/variation", t.loc);
             if (o.theme && o.engine)  // MG-617: same rule as a track THEME with an ENGINE
                 note(ds, code, "track " + t.name + " in " + o.section + ": THEME is ignored because the IN block has an ENGINE", op + "/theme", t.loc);
         }
     }
-    for (std::size_t i = 0; i < doc.themes.size(); ++i)
-        if (doc.themes[i].development)
-            note(ds, code, "theme " + doc.themes[i].name + ": DEVELOPMENT is not realized", idx("themes", i) + "/development", doc.themes[i].loc);
-    for (std::size_t i = 0; i < doc.sections.size(); ++i)
-        if (doc.sections[i].energyTo)
-            note(ds, code, "section " + doc.sections[i].name + ": the energy ramp end is not realized (engines get the start energy)",
-                 idx("sections", i) + "/energy_to", doc.sections[i].loc);
+    // MG-637: ENERGY ... TO, VARIATION and DEVELOPMENT are realized; VOICING and CADENCE (and the cases where a realized
+    // directive cannot act) are warnings from directiveNoEffectDiagnostics.
     for (std::size_t i = 0; i < doc.harmonies.size(); ++i) {
         const HarmonyStmt& h = doc.harmonies[i];
-        if (!h.cadences.empty())
-            note(ds, code, "harmony " + h.name + ": cadence goals are validated, not generated", idx("harmonies", i) + "/cadences", h.loc);
-        if (h.voicing)
-            note(ds, code, "harmony " + h.name + ": VOICING is not stored in the score (chord events keep pitch classes only)", idx("harmonies", i) + "/voicing", h.loc);
         if (!h.modulations.empty())
             note(ds, code, "harmony " + h.name + ": modulations resolve the chords but write no score key changes", idx("harmonies", i) + "/modulations", h.loc);
     }
@@ -282,6 +272,7 @@ CompileResult compileImpl(const Document& doc, const CompileOptions& options) {
     append(ds, motifs.diagnostics);
     if (!motifs.ok()) return fail();
     append(ds, themeLoopDiagnostics(doc, a, motifs, tl));  // MG-620
+    append(ds, directiveNoEffectDiagnostics(doc, a, motifs, tl));  // MG-637
     if (doc.sections.empty()) note(ds, "mgl.compile.no_sections", "the plan has no sections, so no notes are generated", "/sections", doc.loc,
                                    "add SECTION statements to give tracks bars to play in");
 
@@ -396,6 +387,10 @@ CompileResult compileImpl(const Document& doc, const CompileOptions& options) {
                             "track " + at.name + " in section " + sec.name + ": DENSITY " + fmtDensity(*cell.density) + " leaves no note on a strong beat", tpath,
                             ts.loc, "raise DENSITY, or use an engine with notes on the beat (the kept notes are evenly spaced, not metrically chosen)");
             }
+            // MG-637: VARIATION moves a seeded share of the engine notes to neighbouring chord tones (drums: velocity spread).
+            if (cell.variation && *cell.variation > 0.0)
+                applyVariation(out1.notes, *cell.variation, at.role == TrackRole::Drums || at.role == TrackRole::Percussion, c.chords, c.key, in.low, in.high,
+                               root.substream("mgl/" + at.name + "/" + sec.name + "/variation"));
         } else if (!cell.theme.empty()) {
             // A theme, or (MG-164) a phrase: both resolve to exact motif notes and are tiled the same way. MG-617: the cell's
             // theme is the section override's THEME, else the track's THEME.
@@ -431,8 +426,15 @@ CompileResult compileImpl(const Document& doc, const CompileOptions& options) {
             // MG-615: the played theme or phrase is a project motif (once, first use) and its tiled notes carry its id.
             if (std::none_of(c.motifs.begin(), c.motifs.end(), [&](const MotifDef& md) { return md.id == theme; }))
                 c.motifs.push_back(themeMotif(theme, kind, *identity, *material, c.key, tl.ppq()));
-            for (Tick pos = s0; pos < s1;) {
-                for (const auto& [pitch, len] : items) {
+            // MG-637: DEVELOPMENT develops every second statement (SEQUENTIAL: each statement a scale step further).
+            const std::string* development = nullptr;
+            if (std::string_view(kind) == "theme")
+                for (const auto& th : doc.themes)
+                    if (th.name == theme && th.development && *th.development != "none") development = &*th.development;
+            for (Tick pos = s0, statement = 0; pos < s1; ++statement) {
+                const std::vector<ThemeItem> developed =
+                    development ? developStatement(items, *development, static_cast<int>(statement % 6), c.key) : std::vector<ThemeItem>{};
+                for (const auto& [pitch, len] : development ? developed : items) {
                     if (pos >= s1) break;
                     if (pitch) {
                         Note n;
@@ -453,6 +455,8 @@ CompileResult compileImpl(const Document& doc, const CompileOptions& options) {
         } else {
             continue;
         }
+        // MG-637: ENERGY a TO b ramps velocities across the section (start unchanged; engines still get the start energy).
+        if (cell.energyStart && cell.energyEnd && *cell.energyEnd != *cell.energyStart) applyEnergyRamp(out1.notes, s0, s1, *cell.energyStart, *cell.energyEnd);
         total += out1.notes.size();
         if (total > options.limits.maxNotes) {
             error(ds, "mgl.compile.too_large", "the plan would produce more than " + std::to_string(options.limits.maxNotes) + " notes", tpath, ts.loc,

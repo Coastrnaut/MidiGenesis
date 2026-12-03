@@ -1,0 +1,14 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-1/build/windows-msvc
+    Start 5: core.mgl_directives
+1/1 Test #5: core.mgl_directives ..............***Failed  Required regular expression not found. Regex=[mgl_directives_check: OK
+]  0.46 sec
+CHECK failed: v[1].velocity == static_cast<int>(std::lround(90.0 * 0.8 / 0.68)) (C:\GIT\MidiGenesis\.claude\worktrees\slot-1\tests\core_standalone\mgl_directives_check.cpp:114)
+
+
+0% tests passed, 1 tests failed out of 1
+
+Total Test time (real) =   1.36 sec
+
+The following tests FAILED:
+	  5 - core.mgl_directives (Failed)
+Errors while running CTest

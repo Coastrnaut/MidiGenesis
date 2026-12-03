@@ -17,7 +17,7 @@ REPO = Path(__file__).resolve().parent.parent
 TERMS = ["text2midi", "midi-llm", "midi_llm", "midi-gpt", "midi_gpt", "anticipatory", "magenta",
          "neuraladapters", "neuraladapter", "tokenizerconfig", "tokenizereport", "detokenize(", "vocabularyjson"]
 
-INCLUDE_DIRS = ["src", "include", "models", "plugins", "scripts", "tests", "cmake", ".github",
+INCLUDE_DIRS = ["src", "include", "plugins", "scripts", "tests", "cmake", ".github",
                 "docs/guides", "docs/licenses", "docs/research", "docs/architecture", "examples"]
 INCLUDE_FILES = ["README.md", "CLAUDE.md", "CMakeLists.txt", "CMakePresets.json"]
 TEXT_SUFFIXES = {".cpp", ".h", ".hpp", ".c", ".py", ".ps1", ".cmake", ".txt", ".json", ".md", ".yml", ".yaml", ".in"}

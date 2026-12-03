@@ -1,9 +1,7 @@
 // MG-068 worker protocol host and MG-070..MG-074 rights-gated adapters.
 #include "midigenesis/qt/worker.h"
 
-#include <QDir>
 #include <QElapsedTimer>
-#include <QFile>
 #include <QJsonArray>
 #include <QJsonDocument>
 
@@ -105,50 +103,6 @@ Result<QJsonObject> WorkerHost::request(const QString& type, const QJsonObject& 
     if (r.value()["type"].toString() == "error") return Result<QJsonObject>::fail("worker.error", r.value()["message"].toString().toStdString());
     if (r.value()["type"].toString() != "result") return Result<QJsonObject>::fail("worker.bad_message", "unexpected message type");
     return r;
-}
-
-// ---------------- adapters ----------------
-ManifestDecision checkManifest(const QString& manifestDir, const QString& entryName) {
-    QDir d(manifestDir);
-    for (const auto& f : d.entryList({"*.json"}, QDir::Files)) {
-        QFile file(d.filePath(f));
-        if (!file.open(QIODevice::ReadOnly)) continue;
-        auto doc = QJsonDocument::fromJson(file.readAll());
-        for (const auto& e : doc.object()["entries"].toArray()) {
-            auto o = e.toObject();
-            if (o["name"].toString() != entryName) continue;
-            auto appr = o["approval"].toObject();
-            if (appr["status"].toString() == "approved" && !appr["approver"].toString().isEmpty()) return {true, "approved by " + appr["approver"].toString()};
-            return {false, "manifest status '" + appr["status"].toString() + "': " + appr["reason"].toString()};
-        }
-    }
-    return {false, "no manifest entry for '" + entryName + "'"};
-}
-
-bool isSupportedModelKind(const QString& kind) { return kind == "general-llm-planner" || kind == "local-llm-endpoint"; }
-
-std::vector<ManifestEntry> listManifestEntries(const QString& manifestDir) {
-    std::vector<ManifestEntry> out;
-    QDir d(manifestDir);
-    for (const auto& f : d.entryList({"*.json"}, QDir::Files, QDir::Name)) {
-        QFile file(d.filePath(f));
-        if (file.size() > 1024 * 1024 || !file.open(QIODevice::ReadOnly)) continue;
-        auto doc = QJsonDocument::fromJson(file.readAll());
-        for (const auto& e : doc.object()["entries"].toArray()) {
-            auto o = e.toObject();
-            ManifestEntry m;
-            m.name = o["name"].toString();
-            m.kind = o["kind"].toString();
-            m.file = f;
-            auto appr = o["approval"].toObject();
-            m.approved = appr["status"].toString() == "approved" && !appr["approver"].toString().isEmpty();
-            m.supported = isSupportedModelKind(m.kind);
-            m.reason = m.supported ? appr["reason"].toString()
-                                   : QString("kind '%1' was removed from scope in round 2 (MG-138); never enabled").arg(m.kind);
-            out.push_back(m);
-        }
-    }
-    return out;
 }
 
 }  // namespace mg::qt

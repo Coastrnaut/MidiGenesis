@@ -145,8 +145,15 @@ A person or agent can list the alias table (phrase, preset) and see how a prompt
 - Alias that would name a preset not in the catalogue: rejected by the table self-check (test fails).
 - Two aliases sharing a phrase for different presets: rejected by the table self-check.
 - Overlapping phrases at the same start ("lofi" and "lofi hip hop"): the longer phrase wins.
+- Prompts saying only "rock", "hip hop" or "waltz": intended output changes (rock, boom_bap, folk_waltz); see
+  Assumptions.
 - A prompt that names a genre and an explicit --preset: the explicit preset wins (existing behaviour) and nothing
-  about the prompt genre is hidden.
+  about the prompt genre is hidden: the command line prints `prompt preset: <id> overridden by --preset <id2>` (or
+  "no genre word matched; overridden by ...").
+- A prompt in the simple studio flow with a style the person chose explicitly: the chosen style wins, the
+  prompt's genre words are not applied, and the status text names the style as "<style> (chosen style)", so the
+  preset used is never hidden. Unlike the command line, the studio does not also show which preset the prompt words
+  would have selected (the person's choice is visible in the same form); this difference is intended.
 - Explicit weights name that is unknown: error message, no composite, exit status unchanged.
 
 ## Requirements *(mandatory)*
@@ -162,9 +169,19 @@ A person or agent can list the alias table (phrase, preset) and see how a prompt
   other matched presets MUST be reported as "also matched, not used".
 - **FR-004**: When no phrase matches, the reader MUST use the documented fallback preset and produce an announcement
   naming the fallback preset and saying that no genre word matched; the fallback is never silent.
-- **FR-005**: Every place that turns a prompt into a plan offline (command line generate, the simple studio flow, the
-  algorithmic planner's fallback report) MUST carry the resolution (matched phrase and preset, or the announcement).
-  The command line MUST print it.
+- **FR-005**: Every place that turns a prompt into a plan offline MUST use the resolution, as follows (complete list):
+  - command line `generate --prompt`: MUST print it (matched line, fallback notice, or "overridden by --preset");
+  - simple studio flow: MUST expose it to the studio, which shows it in the page's status text;
+  - composition wizard (prompt field): MUST show which words chose the genre, or that none matched and the genre field
+    was left as it is;
+  - algorithmic planner fallback report (no provider, or provider failed): MUST carry it as a preset note;
+  - lead composer: MUST take the resolved preset as the brief's genre when the brief names none; when no genre word
+    matched it keeps its existing announced default (a lead constraint naming the default profile);
+  - comparative benchmark: excluded on purpose; the frozen Round 2 protocol keeps the genre reading it was run with so
+    its committed report cells stay reproducible (research R10).
+  Built limitations: the structured-provider fallback report (used only by the main window's AI generation) does not
+  carry the preset note yet, and the main window does not display the preset note of either fallback report; the
+  command line never uses a provider and prints the resolution itself.
 - **FR-006**: The alias table MUST be listable (phrase, preset) and a prompt's resolution MUST be inspectable without
   generating.
 - **FR-007**: Every preset in the catalogue MUST have analysis weights: authored, derived from a named authored
@@ -218,12 +235,21 @@ A person or agent can list the alias table (phrase, preset) and see how a prompt
 ### Measurable Outcomes
 
 - **SC-001**: "lofi", "boom bap" and "pop" resolve to three different presets (lofi_hiphop, boom_bap, pop).
-- **SC-002**: 0 silent fallbacks: every prompt in the test set that matches no alias yields an announcement naming
-  the fallback preset.
+- **SC-002**: 0 silent fallbacks on the fallback test set: the nine prompts "a song about the sea", "" (empty), "   "
+  (spaces), "!!!", "reggaeton anthem", "popular music", "rocket launch", "trapped in a lift" and "popcorn" each
+  resolve with fallback set and an announcement naming progressive_trance (core check `core.preset_aliases`); the
+  algorithmic planner's fallback report carries that announcement for "a song about the sea" (same check); and the
+  command line prints it for that prompt in both `aliases --resolve` and `generate --prompt` (`cli.aliases_resolve_fallback`,
+  `cli.prompt_preset_fallback`).
 - **SC-003**: 57 of 57 presets have analysis weights with a recorded basis.
 - **SC-004**: Every preset is reachable from a prompt by its own id or name (57 of 57).
-- **SC-005**: Existing regression suites for analysis, presets, command line and MCP stay green; any changed fixture is
-  regenerated from actual output and explained.
+- **SC-005**: Existing regression suites for analysis, presets, command line, MCP, benchmark and orchestration stay
+  green with no committed fixture, golden hash or report changed: the 15 authored weight profiles keep their values,
+  prompts with no genre word keep their output (same fallback preset), and the frozen Round 2 comparative report keeps
+  every cell (its prompts keep their original genre reading). Output may change only for prompts that newly match a
+  preset (the intended changes in Assumptions), which no committed fixture records; if a committed fixture or hash
+  ever has to change, it is regenerated from actual output and the change is explained in the evidence README under
+  `.autonomy/evidence/MG-634/`.
 
 ## Assumptions
 
@@ -232,6 +258,10 @@ A person or agent can list the alias table (phrase, preset) and see how a prompt
 - "rock" now selects the MG-635 rock preset; "progressive rock" and "prog rock" still select progressive_rock (the
   longer phrase wins). This deliberately changes the output of prompts saying only "rock".
 - "hip hop" alone selects boom_bap, the catalogue's general hip-hop preset, while "lofi hip hop" selects lofi_hiphop
-  (earliest phrase wins).
+  (earliest phrase wins). This is an intended change: "hip hop" previously matched nothing and silently became
+  progressive_trance.
+- "waltz" now selects folk_waltz (still in 3/4) instead of only setting 3/4 on the default preset. This is an intended
+  change.
+- These three intended changes ("rock", "hip hop", "waltz") are the same list as research R4 and the Edge Cases.
 - Derived weights inherit from the authored profile of the same family; acoustic presets with no authored analogue use
   neutral (common-only) weights. Weights are guards, not quality judgements.
