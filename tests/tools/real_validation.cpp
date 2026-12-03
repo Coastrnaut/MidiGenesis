@@ -89,6 +89,7 @@
 #include "midigenesis/qt/provider_factory.h"
 #include "midigenesis/qt/providersettings.h"
 #include "midigenesis/qt/transport_counters.h"
+#include "midigenesis/workspace/content_hash.h"
 #include "midigenesis/workspace/document_bridge.h"
 #include "midigenesis/workspace/durable_tool_loop.h"
 #include "midigenesis/workspace/provider_audit.h"
@@ -2112,6 +2113,11 @@ int cmdAiSong(const Args& a) {
     Json reasons = Json::array();
     for (const auto& r : plan.reasons) reasons.push(Json(r.code + (r.where.empty() ? "" : " (" + r.where + ")")));
     pj["reasons"] = reasons;
+    if (!plan.refusedMgl.empty()) {
+        // MG-624: the refused text is kept in the song workspace (a local-only draft) beside these reasons.
+        pj["refused_mgl_hash"] = ws::contentHash(ws::BlobKind::Draft, plan.refusedMgl);
+        pj["refused_mgl_bytes"] = static_cast<std::int64_t>(plan.refusedMgl.size());
+    }
     const bool planOk = plan.status == orch::LlmPlanStatus::Proposed && plan.provenance.source == orch::kPlanSourceModel;
     pj["real_path"] = planOk ? "ok" : "failed";
     out["plan"] = pj;
