@@ -64,3 +64,9 @@ Run after RP-100's writes to lit/C16.json (shared file). MVP: US1.
 - [X] T030 Record Nelias et al. as direct and supporting the tempo half of R4 only (lead decision 2026-12-03) in its directness_note, and state in argument_note and note that R4 has 6 links in 5 independent lines (the two ballroom papers are one), 2 direct, per review-round4-C16 links and reasons C16-R4 (partial)
 - [X] T031 Add source_url to the three R4 merges and answer_type codes to every R4 redteam_response item, per review-round4-C16 provenance_review and reconcile-brief legend (partial)
 - [X] T032 Record the round-4 changes in specs/rp-101-c16-r4-evidence/research.md, per FR trace requirement (missing)
+
+## Phase 10: Convergence
+- [X] T033 Rewrite the Nelias R4 directness_note to cite the umbrella directness definition in specs/rp-001-evidence-round2/spec.md (tests the mechanism on symbolic music or LLM-driven music generation), removing the 'music-claim rule' wording, per review-round5-C16 directness_notes (contradicts)
+- [X] T034 Reword 'theory, method or single-study sources' to 'theory, method, composer-writing or single-study sources' in the R4 argument_note and must_answer redteam_response, per review-round5-C16 argument_notes C16-R4 (partial)
+- [X] T035 Add source_url, cache_sha256 and access to the revision-3 Gouyon 54/698 contrary entry (ismir:2004-151), per review-round5-C16 provenance_review (partial)
+- [X] T036 Record the round-5 changes in specs/rp-101-c16-r4-evidence/research.md, per FR trace requirement (missing)

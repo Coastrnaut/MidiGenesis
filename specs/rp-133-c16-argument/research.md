@@ -113,3 +113,15 @@ lit/C16.json (wording_log); claim-level answers in `redteam_response_claim`; per
 | C16.json counterargument, gaps, claim-level redteam_response CL-01..CL-03 with answer_type | review-round4-C16 claim_wording (3), redteam_coverage |
 
 Six field bodies: 265 words (whitespace split, labels and **Response:** excluded); limit 275.
+
+## Review round 5 (review-round5-C16.json, 2026-12-03)
+
+| Node or record element | Source |
+|---|---|
+| Claim sentence 2: 'metre information changes timing statistics, and cross-part relations are measurable (chord agreement across representations; audio beat alignment under conditioning; one symbolic fit rating)' | review-round5 wording_proposals.node_claim; PopMAG Table (representation contrast under identical chord conditioning); JukeDrummer (audio, indirect) |
+| C16.json revised_claim sentence 2 (reviewer text) and wording_log entry | review-round5 wording_proposals.revised_claim_sentence_2, claim_wording |
+| Qualifiers: 'renderer-dependent proxy (MIDI numbers)' (2 words trimmed to stay word-neutral) | unchanged meaning; RP-100 R3 |
+| Open items: merges reviewed in round 5; counts unchanged at 17/10; BandCondiNet awaiting review; narrow R2 red team pending | review-round5 node_review issue 6, matrix_check, redteam_recommendation |
+| C16.json gaps: BandCondiNet symbolic cross-track ablation on chord accuracy (0.4946 to 0.4844; 0.4024 to 0.3855), the onset gap stays open | arXiv 2407.10462 Table (screened full text; docs/pdf/arxiv-2407.10462.pdf sha256 383528ab...) |
+
+Six field bodies: 265 words (whitespace split, labels and **Response:** excluded); unchanged from round 4; limit 275.
