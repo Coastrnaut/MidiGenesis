@@ -48,7 +48,7 @@
     {"id": "U5", "question": "How likely are you to use the application again for this kind of task?", "levels": 7}
   ],
   "arms": [
-    {"id": "A0", "kind": "baseline", "description": "Round-1 reference engine and presets as frozen in docs/lab/engineering/benchmarks/round1-baseline.json"},
+    {"id": "A0", "kind": "baseline", "description": "Round-1 reference engine and presets as frozen in docs/benchmarks/round1-baseline.json"},
     {"id": "A1", "kind": "system", "description": "Round-2 offline deterministic system (MGL planning, round-2 strategies, critique iteration), no network"},
     {"id": "A2", "kind": "ablation", "reference": "A1", "changes": ["critique iteration disabled"], "description": "A1 without critique iteration"},
     {"id": "A3", "kind": "ablation", "reference": "A1", "changes": ["MGL planning replaced by direct preset strategy selection"], "description": "A1 without MGL planning"},
@@ -60,7 +60,7 @@
     "ordering": "Stimulus order is randomised independently per rater; no two consecutive stimuli share a prompt.",
     "renderer": "All arms are rendered with the same offline renderer and General MIDI program map, trimmed to the same length and loudness-matched before listening."
   },
-  "consent": "A rating form counts only when its consent line reads 'yes', set after the volunteer has read the information sheet (docs/lab/engineering/protocol/human-study/README.md) and agreed. Forms carry rater slot ids only; no names, contact details or free text are collected.",
+  "consent": "A rating form counts only when its consent line reads 'yes', set after the volunteer has read the information sheet (docs/protocol/human-study/README.md) and agreed. Forms carry rater slot ids only; no names, contact details or free text are collected.",
   "sample_size": {
     "min_pairs_per_comparison": 30,
     "seeds": 3,
@@ -93,5 +93,5 @@
   "prompts": {"tuning": "prompts/tuning.json", "holdout": "prompts/holdout.json", "min_total": 40, "min_holdout_fraction": 0.25,
               "split": "Holdout = the last 10 prompts in authoring order, fixed before any tuning."},
   "holdout_sha256": "c7073c6f4bda59e35523c32dd3fc3ee1298c7980b3ffb1e550783cc13e5fc6c4",
-  "tuning_paths": ["docs/lab/engineering/protocol/tuning", "src/generators", "include/midigenesis/generators", "docs/catalog"]
+  "tuning_paths": ["docs/protocol/tuning", "src/generators", "include/midigenesis/generators", "docs/catalog"]
 }

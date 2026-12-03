@@ -171,7 +171,7 @@ def check(root):
 
     # The owner validation guide is pinned by a recorded real-validation digest (MG-299 in the ledger), so it is not
     # edited here; the checklist must link to it instead.
-    if "](../../../../guides/owner-validation.md" not in sec.get("## Part D - Hardware and installation", ""):
+    if "](../../../../../guides/owner-validation.md" not in sec.get("## Part D - Hardware and installation", ""):
         err("Part D must link to docs/guides/owner-validation.md")
 
     for e in errors:
@@ -204,7 +204,7 @@ def self_test():
         "claim": (lambda t: t.replace("## Record form\n", "## Record form\n\nUsers found the checklist easy.\n", 1), None),
         "email": (lambda t: t + "\nContact: someone" + "@" + "example.org\n", None),
         "profile path": (lambda t: t + "\nC:" + "\\" + "Us" + "ers\\someone\\x\n", None),
-        "guide link": (lambda t: t.replace("(../../../../guides/owner-validation.md#", "(../../../../guides/daw-compatibility.md#"), None),
+        "guide link": (lambda t: t.replace("(../../../../../guides/owner-validation.md#", "(../../../../../guides/daw-compatibility.md#"), None),
     }
     failures = 0
     with tempfile.TemporaryDirectory() as tmp:

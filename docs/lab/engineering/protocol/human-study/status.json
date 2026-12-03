@@ -14,7 +14,7 @@
   ],
   "prerequisites": [
     "owner decides who takes part and checks any local ethics or data-protection requirement",
-    "freeze docs/lab/engineering/protocol/preregistration-v2.json (python -I scripts/protocol_check.py freeze 2 --by <name>) before collecting any rating",
+    "freeze docs/protocol/preregistration-v2.json (python -I scripts/protocol_check.py freeze 2 --by <name>) before collecting any rating",
     "generate arm outputs for the holdout prompts through the sealed final-evaluation procedure (MG-286), then build the MG-284 package",
     "obtain consent from every volunteer; at least 8 raters complete every form",
     "lock all forms, open sealed/key.json once, run study_tool analyze, record the owner-run study in human-evidence.json"
