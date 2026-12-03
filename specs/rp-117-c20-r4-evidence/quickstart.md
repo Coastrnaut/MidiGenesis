@@ -49,3 +49,12 @@ From `C:/GIT/MidiGenesis/docs/lab/paper` (Python `-I`):
 - Validation: C20.json parses; R1-R3 equal fix-c20b/C20.before-r4.json; all revision-3 R4 links have source_url,
   full_text, cache_sha256; screening-C20.csv 68 rows x 7 columns; search log parses.
 - Checklist gate: evidence.md 18 unchecked reviewer items; continued under the lead's standing proceed.
+
+### Results - round-4 wording fixes (Phase 9, 2026-12-03)
+
+- argument_note revision 6 (4 sentences): "(indirect; Simmhan partial, not counted)"; the 329 papers "were found only
+  later, mostly from the papers themselves (a lower bound)"; model info sheets detected the civil-war leakage in each case.
+- Kapoor and Narayanan bearing/entailment: model info sheets (Sec 4, App. C) and the Sec 2 lower bound (most reviews
+  read paper content only) added; Sec 2 text read in arxiv-2207.07048.pdf.
+- music_domain false on Raff 2019 (link and contrary) and Gundersen and Kjensmo; its finding says 325 of 400 surveyed.
+- round4_review_response (4 items). C20.json parses; R1-R3 unchanged by this feature; R4 counting fields intact.

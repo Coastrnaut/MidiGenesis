@@ -102,3 +102,7 @@ re-reviews, counts and runs tools/integrate.py.
 ## Phase 9: Convergence
 
 - [X] T036 Replace "five ways of loading iKala annotations" / "five loading variants" in the C20-R1 mirdata contrary entry (entailment, bearing, verification.locator_read) with "several" (three hop sizes x alignments), per FR-003 and review-round3-C20 links C20-R2 mirdata note (partial)
+
+## Phase 10: Convergence
+
+- [X] T037 Append the round-3 directness_note addition to the Rahman 2026 contrary entry's change field, per FR-004 and review-round4-C20 contrary C20-R1 (partial)

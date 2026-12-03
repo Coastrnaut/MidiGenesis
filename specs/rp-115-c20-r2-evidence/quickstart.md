@@ -49,3 +49,4 @@ From `C:/GIT/MidiGenesis/docs/lab/paper` (Python `-I`):
 - Validation: C20.json parses; R1, R3, R4 equal fix-c20b/C20.before-r2.json; R2 links keep access/cache_sha256;
   revision-3 links keep source_url (revision<3 mir_eval, Musgrave, MusPy have no source_url field, pre-existing).
 - Checklist gate: evidence.md 18 unchecked reviewer items; continued under the lead's standing proceed.
+- Phase 9 (T029, review-round4-C20): MARBLE music_domain true.

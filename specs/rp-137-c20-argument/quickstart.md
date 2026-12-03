@@ -50,3 +50,4 @@ lit/redteam-C20.json exists.
   rewritten (round-3 counts R1 4/3, R2 4/4, R3 4/4, R4 6/2; MARBLE partial, indirect); claim-level
   round3_review_response (5 items); reasons and revised_claim unchanged by this feature.
 - Flagged for the lead: argument-map.md lines 32-33 (not edited).
+- Phase 10 (T031-T033, review-round4-C20): counterargument tightened; node Check line and 'Chen et al. 2022'; trace flag lines 27, 32-33, 69.

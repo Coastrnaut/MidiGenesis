@@ -92,3 +92,9 @@ manuscript update belong to the lead.
 - [X] T028 Scope the last sentence of lit/C20.json counterargument to "on one machine and one build (X1, research-authored fixtures, not recorded LLM plans)", with a wording_log entry, per FR-005 and review-round3-C20 claim_wording.counterargument_field (partial)
 - [X] T029 Rewrite lit/C20.json gaps to the round-3 state (MARBLE indirect partial; counts R1 4/3, R2 4/4, R3 4/4, R4 6/2; no music-generation reproducibility study found), per FR-004 and review-round3-C20 claim_wording.gaps_field (partial)
 - [X] T030 Update trace.md (word count, rows 3-8, 12-13, 24, answer table rows C20-R4-03 and C20-R4-13, round-3 section) and validate: node <=275 words, C20.json parses, reasons unchanged by this feature, per FR-007, FR-014, SC-003 (partial)
+
+## Phase 10: Convergence
+
+- [X] T031 Tighten the lit/C20.json counterargument's last sentence to "so that differences between LLM runs can be separated from realisation, to the extent the plans take the deterministic path X1 tested (one machine, one build; fixtures and briefs, not recorded LLM plans)", with a wording_log entry and claim-level round4_review_response, per FR-005 and review-round4-C20 claim_wording (partial)
+- [X] T032 In argument-nodes/C20.md replace the Check line with "review-round4-C20 confirmed round-3 fixes" and "Chen 2022" with "Chen et al. 2022", keeping at most 275 words, per FR-007, FR-010 and review-round4-C20 node_review (partial)
+- [X] T033 Extend the trace.md lead flag to argument-map.md lines 27, 32-33 and 69 and update the word count, per SC-006 and review-round4-C20 node_review (partial)

@@ -85,3 +85,7 @@ re-review".
 - [X] T026 Rewrite the C20-R2 argument_note (revision 5): four counted links (mir_eval, Musgrave, mirdata, Six; mirdata and Six the confound half only), remove "(provisional)" markers, MARBLE "partial, indirect", keep the Henderson/Bouthillier/Biderman/Dehghani concessions, per FR-009 and review-round3-C20 argument_notes C20-R2 (partial)
 - [X] T027 Relabel C20-R2 contrary Dehghani et al. 2021 directness indirect (ranking sensitivity to task selection, not reproducibility), per FR-008 and review-round3-C20 contrary C20-R2 (contradicts)
 - [X] T028 Add reasons[C20-R2].round3_review_response (one item per review-round3-C20 R2 link and contrary entry) and a wording_log entry; validate C20.json (parses; R1, R3, R4 unchanged by this feature; R2 links keep source_url/access/cache_sha256) and append results to quickstart.md and verification.md, per SC-005 (missing)
+
+## Phase 9: Convergence
+
+- [X] T029 Set music_domain true on the C20-R2 MARBLE link (music audio benchmark) with a change note, per FR-004 and review-round4-C20 links C20-R2 (missing)
