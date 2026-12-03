@@ -511,6 +511,14 @@ void TestMcpInspection::metricCatalogMatchesRegistry() {
     std::int64_t nc = 0;
     for (const auto& s : reg) nc += s.kind == analysis::MetricKind::Conformance ? 1 : 0;
     QCOMPARE(conf.structured["total"].asInt(), nc);
+    // MG-623: the guard kind filters to exactly the guard metrics (the song family's fit and energy guards).
+    auto guard = f.call("metrics.catalog", args({{"kind", Json("guard")}, {"limit", Json(200)}}));
+    QVERIFY2(!guard.isError, guard.text.c_str());
+    std::int64_t ng = 0;
+    for (const auto& s : reg) ng += s.kind == analysis::MetricKind::Guard ? 1 : 0;
+    QCOMPARE(ng, std::int64_t(5));
+    QCOMPARE(guard.structured["total"].asInt(), ng);
+    for (const auto& e : guard.structured["items"].asArray()) QCOMPARE(e["kind"].asString(), std::string("guard"));
 }
 
 MG_QTEST_MAIN(test_mcp_inspection, TestMcpInspection)

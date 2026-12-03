@@ -1,0 +1,117 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-2/build/windows-msvc-core
+      Start 261: cli.generate
+      Start  87: cli.av_package
+      Start  90: cli.midi_export
+      Start 221: oracle.metric_families
+ 1/56 Test #261: cli.generate .........................   Passed    0.27 sec
+      Start 273: cli.export
+ 2/56 Test  #90: cli.midi_export ......................   Passed    0.74 sec
+      Start  59: core.full_song_standalone
+ 3/56 Test  #87: cli.av_package .......................   Passed    1.11 sec
+      Start 260: core.metric_catalog_target
+ 4/56 Test #260: core.metric_catalog_target ...........   Passed    0.51 sec
+      Start 224: oracle.study_statistics
+ 5/56 Test #273: cli.export ...........................   Passed    5.00 sec
+      Start 225: oracle.validity_statistics
+ 6/56 Test #224: oracle.study_statistics ..............   Passed   12.68 sec
+      Start 171: ux.task_analysis_negative
+ 7/56 Test #225: oracle.validity_statistics ...........   Passed   11.72 sec
+      Start  16: core.mcp_standalone
+ 8/56 Test  #59: core.full_song_standalone ............   Passed   16.39 sec
+      Start  69: metrics.validity_report
+ 9/56 Test #171: ux.task_analysis_negative ............   Passed    6.82 sec
+      Start  18: mcp.export_musicxml_xsd
+10/56 Test  #69: metrics.validity_report ..............   Passed    4.05 sec
+      Start 170: ux.task_analysis
+11/56 Test  #16: core.mcp_standalone ..................   Passed    4.73 sec
+      Start 222: oracle.metric_calibration
+12/56 Test #170: ux.task_analysis .....................   Passed    0.47 sec
+      Start  27: mcp.end_to_end
+13/56 Test #222: oracle.metric_calibration ............   Passed    0.53 sec
+      Start 358: cli.mgl_corpus_song_a
+14/56 Test #358: cli.mgl_corpus_song_a ................   Passed    0.47 sec
+      Start 359: cli.mgl_corpus_song_b
+15/56 Test #359: cli.mgl_corpus_song_b ................   Passed    0.34 sec
+      Start  97: oracle.production_midi_negative
+16/56 Test  #27: mcp.end_to_end .......................   Passed    1.44 sec
+      Start  26: mcp.stdio_interactive
+17/56 Test  #26: mcp.stdio_interactive ................   Passed    0.74 sec
+      Start  24: mcp.stdio_noise
+18/56 Test  #24: mcp.stdio_noise ......................   Passed    0.43 sec
+      Start 571: core.compare_metrics
+19/56 Test  #97: oracle.production_midi_negative ......   Passed    1.51 sec
+      Start 397: core.pianoroll_palette_oracle
+20/56 Test #571: core.compare_metrics .................   Passed    0.30 sec
+      Start 223: oracle.multiobjective_ranking
+21/56 Test #223: oracle.multiobjective_ranking ........   Passed    0.39 sec
+      Start  98: oracle.smf_reader_selftest
+22/56 Test #397: core.pianoroll_palette_oracle ........   Passed    0.65 sec
+      Start  20: mcp.stdio_resources
+23/56 Test  #18: mcp.export_musicxml_xsd ..............   Passed    4.15 sec
+24/56 Test  #98: oracle.smf_reader_selftest ...........   Passed    0.24 sec
+      Start 366: oracle.cli_bundle
+      Start  22: mcp.stdio_legacy
+25/56 Test  #20: mcp.stdio_resources ..................   Passed    0.30 sec
+      Start 404: core.pianoroll_keyboard_oracle
+26/56 Test #366: oracle.cli_bundle ....................   Passed    0.39 sec
+      Start  23: mcp.stdio_modern
+27/56 Test #404: core.pianoroll_keyboard_oracle .......   Passed    0.30 sec
+      Start  19: mcp.stdio_bad_grant
+28/56 Test  #22: mcp.stdio_legacy .....................   Passed    0.58 sec
+      Start  99: oracle.tempo_map
+29/56 Test  #23: mcp.stdio_modern .....................   Passed    0.41 sec
+      Start 357: cli.mgl_corpus_validate_song
+30/56 Test  #19: mcp.stdio_bad_grant ..................   Passed    0.43 sec
+31/56 Test  #99: oracle.tempo_map .....................   Passed    0.30 sec
+      Start 368: oracle.visual_fixture
+      Start  88: oracle.visual_feed_alignment
+32/56 Test #357: cli.mgl_corpus_validate_song .........   Passed    0.43 sec
+      Start  31: mcp.print_config
+33/56 Test #368: oracle.visual_fixture ................   Passed    0.46 sec
+      Start 258: core.metric_baseline
+34/56 Test  #88: oracle.visual_feed_alignment .........   Passed    0.55 sec
+      Start  30: mcp.stdio_usage
+35/56 Test  #31: mcp.print_config .....................   Passed    0.32 sec
+      Start  34: mcp.tool_catalog_current
+36/56 Test #258: core.metric_baseline .................   Passed    0.26 sec
+      Start  21: mcp.stdio_grant_project_mutate
+37/56 Test  #30: mcp.stdio_usage ......................   Passed    0.32 sec
+      Start 568: core.llm_song_plan
+38/56 Test  #34: mcp.tool_catalog_current .............   Passed    0.29 sec
+      Start  96: oracle.production_midi
+39/56 Test  #21: mcp.stdio_grant_project_mutate .......   Passed    0.26 sec
+      Start  32: mcp.print_config_refused
+40/56 Test #568: core.llm_song_plan ...................   Passed    0.22 sec
+      Start  28: mcp.stdio_purity_negative
+41/56 Test  #96: oracle.production_midi ...............   Passed    0.19 sec
+      Start 569: core.ai_song_flow
+42/56 Test #569: core.ai_song_flow ....................   Passed    0.05 sec
+      Start 367: e2e.reference_song
+43/56 Test  #32: mcp.print_config_refused .............   Passed    0.12 sec
+      Start  33: mcp.print_config_bad_host
+44/56 Test  #28: mcp.stdio_purity_negative ............   Passed    0.12 sec
+      Start  29: mcp.stdio_bad_root
+45/56 Test #367: e2e.reference_song ...................   Passed    0.19 sec
+      Start 415: core.pianoroll_drums_oracle
+46/56 Test  #33: mcp.print_config_bad_host ............   Passed    0.36 sec
+      Start 259: core.metric_freeze_refuses
+47/56 Test  #29: mcp.stdio_bad_root ...................   Passed    0.37 sec
+      Start 434: core.mcp_authoring_standalone
+48/56 Test #259: core.metric_freeze_refuses ...........   Passed    0.08 sec
+      Start 220: oracle.rng_reference
+49/56 Test #415: core.pianoroll_drums_oracle ..........   Passed    0.29 sec
+      Start 433: core.mcp_song_workspace_standalone
+50/56 Test #433: core.mcp_song_workspace_standalone ...   Passed    0.14 sec
+      Start   5: core.song_metrics
+51/56 Test #220: oracle.rng_reference .................   Passed    0.20 sec
+52/56 Test #434: core.mcp_authoring_standalone ........   Passed    0.25 sec
+      Start 586: oracle.song_fit
+53/56 Test   #5: core.song_metrics ....................   Passed    0.13 sec
+54/56 Test #586: oracle.song_fit ......................   Passed    2.52 sec
+55/56 Test #221: oracle.metric_families ...............   Passed   42.24 sec
+      Start 549: core.large_song_path
+56/56 Test #549: core.large_song_path .................   Passed    1.08 sec
+
+100% tests passed out of 56
+
+Total Test time (real) =  43.67 sec
