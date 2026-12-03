@@ -2179,7 +2179,7 @@
     "direct": 0
    },
    "acceptance": "Raise C17-R1 from 3 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 0 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "in_progress",
+   "status": "specified",
    "evidence": [],
    "blockers": [],
    "progress": {
@@ -2192,7 +2192,8 @@
     "evidence": [
      "claim-evidence-matrix.csv",
      "lit/C17.json"
-    ]
+    ],
+    "speckit": "C17 Phase A committed; Phase B started; RP-104/105 baselines stale (matrix 3/1, 3/2)"
    },
    "spec": "specs/rp-102-c17-r1-evidence"
   },
@@ -2206,7 +2207,7 @@
     "direct": 1
    },
    "acceptance": "Raise C17-R2 from 2 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 1 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "in_progress",
+   "status": "specified",
    "evidence": [],
    "blockers": [],
    "progress": {
@@ -2219,7 +2220,8 @@
     "evidence": [
      "claim-evidence-matrix.csv",
      "lit/C17.json"
-    ]
+    ],
+    "speckit": "C17 Phase A committed; Phase B started; RP-104/105 baselines stale (matrix 3/1, 3/2)"
    },
    "spec": "specs/rp-103-c17-r2-evidence"
   },
@@ -2233,7 +2235,7 @@
     "direct": 0
    },
    "acceptance": "Raise C17-R3 from 2 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 0 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "in_progress",
+   "status": "specified",
    "evidence": [],
    "blockers": [],
    "progress": {
@@ -2246,7 +2248,8 @@
     "evidence": [
      "claim-evidence-matrix.csv",
      "lit/C17.json"
-    ]
+    ],
+    "speckit": "C17 Phase A committed; Phase B started; RP-104/105 baselines stale (matrix 3/1, 3/2)"
    },
    "spec": "specs/rp-104-c17-r3-evidence"
   },
@@ -2260,7 +2263,7 @@
     "direct": 1
    },
    "acceptance": "Raise C17-R4 from 2 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 1 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "in_progress",
+   "status": "specified",
    "evidence": [],
    "blockers": [],
    "progress": {
@@ -2273,7 +2276,8 @@
     "evidence": [
      "claim-evidence-matrix.csv",
      "lit/C17.json"
-    ]
+    ],
+    "speckit": "C17 Phase A committed; Phase B started; RP-104/105 baselines stale (matrix 3/1, 3/2)"
    },
    "spec": "specs/rp-105-c17-r4-evidence"
   },
@@ -2854,12 +2858,15 @@
    "kind": "argument",
    "priority": "P1",
    "acceptance": "After the C17 evidence tasks: write the claim's argument in argument-map.md - claim as finally worded, warrant (why the four reasons together entail it), scope qualifiers, the strongest counterargument from counterarguments.md with rebuttal or concession, the experiment results (X1-X7) that bear on it, and its links to other claims (which claims it supports or depends on) in the combined thesis. Independent adversarial check of the node; manuscript sentences updated to match. Every finding of the red team RP-154 (lit/redteam-C17.json) is answered in the node and in lit/C17.json (rebuttal with evidence, narrowed wording, concession or dropped reason); the node may not close while a finding is unanswered.",
-   "status": "pending",
+   "status": "specified",
    "evidence": [],
    "blockers": [
     "RP-154 red team"
    ],
-   "spec": "specs/rp-134-c17-argument"
+   "spec": "specs/rp-134-c17-argument",
+   "progress": {
+    "speckit": "C17 Phase A committed; Phase B started; RP-104/105 baselines stale (matrix 3/1, 3/2)"
+   }
   },
   {
    "id": "RP-135",
@@ -3203,6 +3210,10 @@
   {
    "date": "2026-12-03",
    "event": "RP-098,RP-099,RP-100,RP-101,RP-133: specified - C16 Phase A committed; Phase B started; RP-098 baseline stale (matrix 3/3)"
+  },
+  {
+   "date": "2026-12-03",
+   "event": "RP-102,RP-103,RP-104,RP-105,RP-134: specified - C17 Phase A committed; Phase B started; RP-104/105 baselines stale (matrix 3/1, 3/2)"
   }
  ]
 }
