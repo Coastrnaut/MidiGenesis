@@ -7,35 +7,35 @@ Format: `- [ ] T### [P] [US#] description path`. No test tasks beyond the quicks
 Scratch: C:/Users/rpanc/AppData/Local/Temp/claude/86cb68cd55a1d0bc/11a82ecd-8dae-4e3c-9afd-47feb53dc079/scratchpad/sk-c13/
 
 ## Phase 1: Setup
-- [ ] T001 Create the scratch subdir sk-c13/r2/ for extracted PDF text and registry responses (never inside the repo)
+- [X] T001 Create the scratch subdir sk-c13/r2/ for extracted PDF text and registry responses (never inside the repo)
 
 ## Phase 2: Foundational
-- [ ] T002 After "proceed", re-read lit/C13.json (state at or after commit f274dff4) and save a snapshot of C13-R2 (links: Yang and Lerch, MusPy, McKay and Fujinaga; contrary: empty; removed_links: Pop Music Transformer; argument_note) to sk-c13/r2/pre.json
+- [X] T002 After "proceed", re-read lit/C13.json (state at or after commit f274dff4) and save a snapshot of C13-R2 (links: Yang and Lerch, MusPy, McKay and Fujinaga; contrary: empty; removed_links: Pop Music Transformer; argument_note) to sk-c13/r2/pre.json
 
 ## Phase 3: User Story 1 - Evidence complete and verified (P1)
 Goal: Kumar and Sarmento verified and merged, Pop Music Transformer screened out, McKay directness aligned with the review.
 Independent test: quickstart.md steps 1-2.
-- [ ] T003 [P] [US1] Identity via OpenAlex (bearer header from C:/GIT/MidiGenesis/openalex_key, never printed) for arXiv 2304.08953 / W4366459490 (Kumar and Sarmento 2023); record any published version; log in lit/search-log-C13.jsonl with notes starting "RP-087"
-- [ ] T004 [P] [US1] Identity via Crossref for doi:10.1145/3394171.3413671 (Pop Music Transformer) to document the screening decision; log the call
-- [ ] T005 [P] [US1] Recompute sha256 and compare: docs/pdf/arxiv-2304.08953.pdf = 7ed46d941ac0a58d7a7cde597f92404a0fdaee9fd55d70006fd16662da0ebd31; docs/pdf/ax-2002.00212.pdf = fc12c62131a7e2663e29ed620719702aa0f92a5b7f79c63e87ee3c4bcd19fc95
-- [ ] T006 [US1] Extract text with pdftotext into sk-c13/r2/ and read Kumar and Sarmento Sec. 3.1-3.3, Sec. 4.1, Sec. 5.2 Tables 2-4 (real-data reference values by corpus, e.g. SI-short Folk vs MAESTRO vs DadaGP); read Pop Music Transformer Sec. 5.2-5.3 Table 3 only to confirm the model-mediated effect; correct findings if needed (<= 2 sentences, quotes < 15 words)
-- [ ] T007 [US1] Duplicate check of both work_keys against C13-R2 links, contrary and removed_links in lit/C13.json
-- [ ] T008 [US1] Merge verified Kumar and Sarmento into C13-R2.links: keep every candidate field, set "revision": 3, "merged_from": "scout-eval", "music_domain": true, add "verified" {identity, hash_match, locator_read, date}; entailment rests on corpus-specific reference values; limitations state the tokenization effect is model-mediated, 20 songs, no significance tests, preprint
-- [ ] T009 [US1] Do not re-merge Pop Music Transformer: removed_links stays unchanged; record "reviewer removal (revision 2) stands; scout entry repeats the model-mediated finding" for T012
-- [ ] T010 [US1] Set C13-R2 McKay and Fujinaga (ismir:2004-000240) "directness": "indirect" and append to its lead_fix "directness aligned with review-round2-C04-C05-C06-C13.json (indirect)"
+- [X] T003 [P] [US1] Identity via OpenAlex (bearer header from C:/GIT/MidiGenesis/openalex_key, never printed) for arXiv 2304.08953 / W4366459490 (Kumar and Sarmento 2023); record any published version; log in lit/search-log-C13.jsonl with notes starting "RP-087"
+- [X] T004 [P] [US1] Identity via Crossref for doi:10.1145/3394171.3413671 (Pop Music Transformer) to document the screening decision; log the call
+- [X] T005 [P] [US1] Recompute sha256 and compare: docs/pdf/arxiv-2304.08953.pdf = 7ed46d941ac0a58d7a7cde597f92404a0fdaee9fd55d70006fd16662da0ebd31; docs/pdf/ax-2002.00212.pdf = fc12c62131a7e2663e29ed620719702aa0f92a5b7f79c63e87ee3c4bcd19fc95
+- [X] T006 [US1] Extract text with pdftotext into sk-c13/r2/ and read Kumar and Sarmento Sec. 3.1-3.3, Sec. 4.1, Sec. 5.2 Tables 2-4 (real-data reference values by corpus, e.g. SI-short Folk vs MAESTRO vs DadaGP); read Pop Music Transformer Sec. 5.2-5.3 Table 3 only to confirm the model-mediated effect; correct findings if needed (<= 2 sentences, quotes < 15 words)
+- [X] T007 [US1] Duplicate check of both work_keys against C13-R2 links, contrary and removed_links in lit/C13.json
+- [X] T008 [US1] Merge verified Kumar and Sarmento into C13-R2.links: keep every candidate field, set "revision": 3, "merged_from": "scout-eval", "music_domain": true, add "verified" {identity, hash_match, locator_read, date}; entailment rests on corpus-specific reference values; limitations state the tokenization effect is model-mediated, 20 songs, no significance tests, preprint
+- [X] T009 [US1] Do not re-merge Pop Music Transformer: removed_links stays unchanged; record "reviewer removal (revision 2) stands; scout entry repeats the model-mediated finding" for T012
+- [X] T010 [US1] Set C13-R2 McKay and Fujinaga (ismir:2004-000240) "directness": "indirect" and append to its lead_fix "directness aligned with review-round2-C04-C05-C06-C13.json (indirect)"
 
 ## Phase 4: User Story 2 - Argument note follows from counted evidence (P1)
 Goal: C13-R2.argument_note, at most 4 sentences, joint-feature narrowing and encoding concession kept.
 Independent test: quickstart.md step 3.
-- [ ] T011 [US2] Rewrite C13-R2.argument_note in lit/C13.json per research.md D5: Yang and Lerch and MusPy (per-metric genre and corpus differences); Kumar and Sarmento (merged, awaiting re-review: corpus-specific reference values); McKay and Fujinaga (joint, not per-metric); no contrary found; concede encoding alone not shown; then check <= 4 sentences and only C13-R2 items named
+- [X] T011 [US2] Rewrite C13-R2.argument_note in lit/C13.json per research.md D5: Yang and Lerch and MusPy (per-metric genre and corpus differences); Kumar and Sarmento (merged, awaiting re-review: corpus-specific reference values); McKay and Fujinaga (joint, not per-metric); no contrary found; concede encoding alone not shown; then check <= 4 sentences and only C13-R2 items named
 
 ## Phase 5: Logging (P1, part of FR-006)
-- [ ] T012 [US1] Append 2 screening rows to lit/screening-C13.csv: Kumar and Sarmento include; Pop Music Transformer exclude with the T009 reason; claim_reason=C13-R2, stage=full_text
-- [ ] T013 [US1] Confirm every T003-T004 registry call has a line in lit/search-log-C13.jsonl tagged RP-087
+- [X] T012 [US1] Append 2 screening rows to lit/screening-C13.csv: Kumar and Sarmento include; Pop Music Transformer exclude with the T009 reason; claim_reason=C13-R2, stage=full_text
+- [X] T013 [US1] Confirm every T003-T004 registry call has a line in lit/search-log-C13.jsonl tagged RP-087
 
 ## Phase 6: Polish
-- [ ] T014 Run quickstart.md steps 1-5 and fix any failure in the three lit files only; note that checklists/evidence.md stays open for the independent reviewer
-- [ ] T015 Validate lit/C13.json parses, C13-R2 still has its 3 counted links and 2 counted direct; status for the lead: "implemented, awaiting re-review"
+- [X] T014 Run quickstart.md steps 1-5 and fix any failure in the three lit files only; note that checklists/evidence.md stays open for the independent reviewer
+- [X] T015 Validate lit/C13.json parses, C13-R2 still has its 3 counted links and 2 counted direct; status for the lead: "implemented, awaiting re-review"
 
 ## Dependencies
 T001 → T002 → T003, T004, T005 (parallel) → T006 → T007 → T008/T009/T010 → T011 → T012 → T013 → T014 → T015.
