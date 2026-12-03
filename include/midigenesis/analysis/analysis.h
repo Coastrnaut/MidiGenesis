@@ -72,8 +72,12 @@ struct OriginalityReport { std::vector<OriginalityMatch> matches; double maxOver
 OriginalityReport screenOriginality(const Composition& c, const ReferenceCorpus& corpus, double flagThreshold = 0.35);
 
 // ---------------- MG-086 composite ----------------
-struct WeightProfile { std::string name; std::map<std::string, double> weights; std::map<std::string, double> targets; };
-const std::vector<WeightProfile>& genreWeightProfiles();
+// MG-634: `basis` is "authored" (written for the genre), "derived:<authored profile>" or "neutral" (common weights only).
+struct WeightProfile { std::string name; std::map<std::string, double> weights; std::map<std::string, double> targets; std::string basis = "authored"; };
+const std::vector<WeightProfile>& genreWeightProfiles();  // the authored profiles (unchanged order and values)
+// MG-634: one profile per catalogued preset, in catalogue order (authored, else derived or neutral).
+const std::vector<WeightProfile>& presetWeightProfiles();
+// An authored profile, else the preset's profile, else "score.unknown_profile".
 Result<WeightProfile> weightProfileFor(const std::string& genre);
 struct CompositeScore {
     double score = 0.0;            // 0..1 over known metrics only

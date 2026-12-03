@@ -2,6 +2,8 @@
 // screening and composite scores. Values are heuristics in [0,1]; "unknown" means not enough material.
 #include "midigenesis/analysis/analysis.h"
 
+#include "midigenesis/generators/genre_profiles.h"
+
 #include <algorithm>
 #include <cmath>
 #include <map>
@@ -651,6 +653,15 @@ OriginalityReport screenOriginality(const Composition& c, const ReferenceCorpus&
 }
 
 // ---------------- MG-086 ----------------
+namespace {
+// The weights every authored profile starts from (unnormalised); a neutral MG-634 profile uses exactly these.
+std::map<std::string, double> commonWeights() {
+    return {{"harmony.scale_alignment", 2}, {"harmony.chord_tone_ratio", 2}, {"harmony.cadence_strength", 1}, {"melody.motif_recurrence", 2},
+            {"melody.stepwise_ratio", 1}, {"rhythm.meter_coherence", 1}, {"arrangement.role_separation", 1}, {"longform.energy_arc_fit", 2},
+            {"longform.theme_recurrence", 1}, {"longform.final_resolution", 1}, {"expression.velocity_range", 1}};
+}
+}  // namespace
+
 const std::vector<WeightProfile>& genreWeightProfiles() {
     static const std::vector<WeightProfile> profiles = [] {
         std::vector<WeightProfile> v;
@@ -659,9 +670,7 @@ const std::vector<WeightProfile>& genreWeightProfiles() {
             for (auto& [k, x] : w) x /= s;
             v.push_back({std::move(name), std::move(w), std::move(targets)});
         };
-        std::map<std::string, double> common = {{"harmony.scale_alignment", 2}, {"harmony.chord_tone_ratio", 2}, {"harmony.cadence_strength", 1}, {"melody.motif_recurrence", 2},
-                                                {"melody.stepwise_ratio", 1}, {"rhythm.meter_coherence", 1}, {"arrangement.role_separation", 1}, {"longform.energy_arc_fit", 2},
-                                                {"longform.theme_recurrence", 1}, {"longform.final_resolution", 1}, {"expression.velocity_range", 1}};
+        const std::map<std::string, double> common = commonWeights();
         auto with = [&](std::map<std::string, double> extra) { auto w = common; for (auto& [k, x] : extra) w[k] = x; return w; };
         make("progressive_trance", with({{"rhythm.groove_consistency", 2}, {"arrangement.section_contrast", 1}}), {{"rhythm.syncopation", 0.3}});
         make("techno", with({{"rhythm.groove_consistency", 3}, {"longform.repetition_balance", 2}, {"melody.pitch_entropy", 1}}), {{"melody.pitch_entropy", 0.3}});
@@ -685,8 +694,51 @@ const std::vector<WeightProfile>& genreWeightProfiles() {
     return profiles;
 }
 
+// MG-634: one weight profile per catalogued preset. Authored profiles are used as they are; every other preset copies
+// the weights and targets of a related authored profile (explicit override first, then by family), or uses the common
+// weights only (neutral) when no authored profile fits. Derived and neutral weights are uncalibrated guards, not
+// quality judgements; the table and its rationale are in docs/round5/research/prompt-aliases.md.
+const std::vector<WeightProfile>& presetWeightProfiles() {
+    static const std::vector<WeightProfile> profiles = [] {
+        static const std::map<std::string, std::string> overrides = {{"chiptune", "synthwave"}, {"funk", "rnb"}, {"boom_bap", "lofi_hiphop"}};
+        static const std::map<std::string, std::string> byFamily = {
+            {"electronic", "techno"}, {"ambient", "ambient"}, {"classical", "classical"}, {"jazz", "jazz"}, {"experimental", "experimental"}};
+        const auto& authored = genreWeightProfiles();
+        auto findAuthored = [&](const std::string& n) -> const WeightProfile* {
+            for (const auto& p : authored) if (p.name == n) return &p;
+            return nullptr;
+        };
+        std::vector<WeightProfile> v;
+        for (const auto& g : gen::genreProfiles()) {
+            const std::string& id = g.preset.id;
+            if (const auto* own = findAuthored(id)) { v.push_back(*own); continue; }
+            std::string base;
+            if (auto o = overrides.find(id); o != overrides.end()) base = o->second;
+            else if (auto f = byFamily.find(g.family); f != byFamily.end()) base = f->second;
+            if (const auto* b = base.empty() ? nullptr : findAuthored(base)) {
+                WeightProfile p = *b;
+                p.name = id;
+                p.basis = "derived:" + base;
+                v.push_back(std::move(p));
+            } else {
+                WeightProfile p;
+                p.name = id;
+                p.weights = commonWeights();
+                double s = 0;
+                for (auto& [k, x] : p.weights) s += x;
+                for (auto& [k, x] : p.weights) x /= s;
+                p.basis = "neutral";
+                v.push_back(std::move(p));
+            }
+        }
+        return v;
+    }();
+    return profiles;
+}
+
 Result<WeightProfile> weightProfileFor(const std::string& genre) {
     for (const auto& p : genreWeightProfiles()) if (p.name == genre) return p;
+    for (const auto& p : presetWeightProfiles()) if (p.name == genre) return p;  // MG-634: every catalogued preset
     return Result<WeightProfile>::fail("score.unknown_profile", "no weight profile for '" + genre + "'");
 }
 

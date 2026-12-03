@@ -15,6 +15,7 @@
 #include <sstream>
 
 #include "midigenesis/ai/ai.h"
+#include "midigenesis/generators/genre_profiles.h"
 #include "midigenesis/generators/song.h"
 #include "midigenesis/mgl/semantic.h"
 #include "midigenesis/theory/theory.h"
@@ -394,11 +395,13 @@ LeadResult planComposition(const CompositionBrief& brief, const RoleContext& ctx
         const std::string want = lower(*b.genre);
         std::string wantId = want;
         std::replace(wantId.begin(), wantId.end(), ' ', '_');
-        for (const auto& p : gen::genrePresets())
-            if (p.id == wantId || lower(p.name) == want) preset = p;
+        // MG-634: every catalogued profile (the brief text resolves through the alias table to any of them), not
+        // only the ten historical presets.
+        for (const auto& g : gen::genreProfiles())
+            if (g.preset.id == wantId || lower(g.preset.name) == want) preset = g.preset;
         if (!preset) {
             std::string known;
-            for (const auto& p : gen::genrePresets()) known += (known.empty() ? "" : ", ") + p.id;
+            for (const auto& g : gen::genreProfiles()) known += (known.empty() ? "" : ", ") + g.preset.id;
             return refuse("orch.lead.unknown_genre", "unknown genre '" + b.genre->substr(0, 64) + "'; known profiles: " + known);
         }
         lp.userConstraints.push_back(makeConstraint("genre", ConstraintKind::Genre, preset->id, true, user, "explicit in the brief"));
