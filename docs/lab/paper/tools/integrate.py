@@ -19,6 +19,11 @@ from collections import defaultdict
 CLAIMS = [f"C{i:02d}" for i in range(1, 21)]
 
 
+
+def review_order(path):
+    """Later review rounds override earlier ones: sort round numbers numerically (round10 after round9)."""
+    return re.sub(r"round(\d+)", lambda m: "round%04d" % int(m.group(1)), path.replace("\\", "/"))
+
 def norm_key(k):
     return (k or "").strip().lower()
 
@@ -27,7 +32,7 @@ def load_reviews():
     rev = {}
     claims = {}
     missed = defaultdict(list)
-    for f in sorted(glob.glob("lit/review-*.json")):
+    for f in sorted(glob.glob("lit/review-*.json"), key=review_order):
         d = json.load(open(f, encoding="utf-8"))
         who = d.get("reviewer", os.path.basename(f))
         for l in d.get("links", []):
@@ -61,7 +66,7 @@ def load_contrary_reviews():
     """(scope, work_key) -> sorted review files whose contrary_reviews/contrary_review entries name that contrary entry.
     scope is a reason id (C03-R2) or '<claim>:claim' for claim-level entries."""
     out = defaultdict(set)
-    for f in sorted(glob.glob("lit/review-*.json")):
+    for f in sorted(glob.glob("lit/review-*.json"), key=review_order):
         try:
             d = json.load(open(f, encoding="utf-8"))
         except (OSError, ValueError):
