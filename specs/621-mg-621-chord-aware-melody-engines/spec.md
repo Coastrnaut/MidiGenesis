@@ -281,7 +281,9 @@ request they produce; compile a hand-written plan without the parameter and comp
 3. **Given** a lead using an engine without the parameter (for example `search_cadence_target` or a contour engine),
    or a non-lead track using a motif engine, **When** prepared, **Then** no parameter is added.
 4. **Given** a one-step AI plan (model or algorithmic fallback) whose lead engine is a motif or phrase engine, **When**
-   the song is composed, **Then** the lead runs with the snap on and the other tracks are unchanged.
+   the song is composed, **Then** the lead runs with the snap on and the other tracks keep their onsets, durations and
+   pitch classes (the composer's clash resolution may move a note of a lower-priority track by an octave where it meets
+   the changed lead).
 5. **Given** a hand-written MGL plan without `chord_snap`, **When** formatted, validated or compiled, **Then** its text
    and notes are byte-identical to before.
 
