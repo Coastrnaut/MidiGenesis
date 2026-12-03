@@ -399,7 +399,7 @@
     "direct": 1
    },
    "acceptance": "Raise C01-R1 from 3 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 1 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "implemented_awaiting_rereview",
+   "status": "in_progress",
    "evidence": [],
    "blockers": [],
    "progress": {
@@ -413,7 +413,7 @@
      "claim-evidence-matrix.csv",
      "lit/C01.json"
     ],
-    "speckit": "RP-138 reconciled; new R3/R4 and nine red-team merges need re-review; argument-map P1+P4 line must point to C20"
+    "speckit": "round-4 review: R3 blocked; applying fixes"
    },
    "spec": "specs/rp-038-c01-r1-evidence"
   },
@@ -427,7 +427,7 @@
     "direct": 1
    },
    "acceptance": "Raise C01-R2 from 3 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 1 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "implemented_awaiting_rereview",
+   "status": "in_progress",
    "evidence": [],
    "blockers": [],
    "progress": {
@@ -441,7 +441,7 @@
      "claim-evidence-matrix.csv",
      "lit/C01.json"
     ],
-    "speckit": "RP-138 reconciled; new R3/R4 and nine red-team merges need re-review; argument-map P1+P4 line must point to C20"
+    "speckit": "round-4 review: R3 blocked; applying fixes"
    },
    "spec": "specs/rp-039-c01-r2-evidence"
   },
@@ -455,7 +455,7 @@
     "direct": 0
    },
    "acceptance": "Raise C01-R3 from 2 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 0 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "implemented_awaiting_rereview",
+   "status": "in_progress",
    "evidence": [],
    "blockers": [],
    "progress": {
@@ -469,7 +469,7 @@
      "claim-evidence-matrix.csv",
      "lit/C01.json"
     ],
-    "speckit": "RP-138 reconciled; new R3/R4 and nine red-team merges need re-review; argument-map P1+P4 line must point to C20"
+    "speckit": "round-4 review: R3 blocked; applying fixes"
    },
    "spec": "specs/rp-040-c01-r3-evidence"
   },
@@ -483,7 +483,7 @@
     "direct": 0
    },
    "acceptance": "Raise C01-R4 from 3 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 0 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "implemented_awaiting_rereview",
+   "status": "in_progress",
    "evidence": [],
    "blockers": [],
    "progress": {
@@ -497,7 +497,7 @@
      "claim-evidence-matrix.csv",
      "lit/C01.json"
     ],
-    "speckit": "RP-138 reconciled; new R3/R4 and nine red-team merges need re-review; argument-map P1+P4 line must point to C20"
+    "speckit": "round-4 review: R3 blocked; applying fixes"
    },
    "spec": "specs/rp-041-c01-r4-evidence"
   },
@@ -2635,14 +2635,14 @@
    "kind": "argument",
    "priority": "P1",
    "acceptance": "After the C01 evidence tasks: write the claim's argument in argument-map.md - claim as finally worded, warrant (why the four reasons together entail it), scope qualifiers, the strongest counterargument from counterarguments.md with rebuttal or concession, the experiment results (X1-X7) that bear on it, and its links to other claims (which claims it supports or depends on) in the combined thesis. Independent adversarial check of the node; manuscript sentences updated to match. Every finding of the red team RP-138 (lit/redteam-C01.json) is answered in the node and in lit/C01.json (rebuttal with evidence, narrowed wording, concession or dropped reason); the node may not close while a finding is unanswered.",
-   "status": "implemented_awaiting_rereview",
+   "status": "in_progress",
    "evidence": [],
    "blockers": [
     "RP-138 red team"
    ],
    "spec": "specs/rp-118-c01-argument",
    "progress": {
-    "speckit": "RP-138 reconciled; new R3/R4 and nine red-team merges need re-review; argument-map P1+P4 line must point to C20"
+    "speckit": "round-4 review: R3 blocked; applying fixes"
    }
   },
   {
@@ -3612,6 +3612,10 @@
   {
    "date": "2026-12-03",
    "event": "RP-155: in_progress - red team launched"
+  },
+  {
+   "date": "2026-12-03",
+   "event": "RP-038,RP-039,RP-040,RP-041,RP-118: in_progress - round-4 review: R3 blocked; applying fixes"
   }
  ]
 }
