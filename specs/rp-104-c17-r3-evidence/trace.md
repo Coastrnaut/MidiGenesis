@@ -24,3 +24,7 @@
 | C17-R3 / revised_text | checkable harmonic conventions | checkable tonal and harmonic conventions | review-round3-C17.json claim_wording |
 | C17-R3 / argument_note | Tan 3.42; Temperley at chorus arrivals | fluency numbers; VCU ends vs chorus arrivals; Dai 2021 melodic | review-round3-C17.json |
 | C17 reason note | revision-3 text | round-3 sentence appended | review-round3-C17.json |
+| doi:10.3389/fpsyg.2017.01337 (McFee) / contrary | - | merged (verified) | redteam-C17.json R3 |
+| C17-R3 / leads | - | Guo and Herremans 2025 (not read, bot-check) | redteam-C17.json R3 |
+| C17-R3 / revised_text, argument_note, redteam_response | round-3 text | conformance not quality; phrase scale; POP909 non-independence; 8 responses | redteam-C17.json R3 |
+| reason note | round-3 text | red-team RP-154 sentence appended | redteam-C17.json |

@@ -104,3 +104,20 @@ MVP = US1 (verified merges). Then US2 note, then US3 directness and trail, then 
 ## Phase 9: Convergence
 
 - [X] T026 Append a round-3 sentence to the C17-R1 reason `note` (review outcome; directness reversed to direct per C17 rule) per FR-011 and trace (partial)
+
+## Phase 10: Convergence
+
+- [X] T027 Verify and add TOMI (arxiv:2506.23094, ISMIR 2025) as a C17-R1 contrary entry (both LLM arms had the same section plan; plan-only ILS 0.16/0.10/0.09 vs random 0.16/0.22/0.48; gain from reuse links; ILS plan-shaped) with merged_from "redteam-RP-154", revision 3, awaiting re-review, per redteam-C17.json R1 missed_contrary/must_answer (missing)
+- [X] T028 Verify and add ChatMusician (doi:10.18653/v1/2024.findings-acl.373; repeat signs 76.0%, GPT-4 70.2%) and Suri (doi:10.18653/v1/2024.findings-emnlp.94; 16% unmet, late constraints dropped, LLM judges 24-39% agreement) as R1 contrary entries, and Deng et al. 2022 (doi:10.18653/v1/2022.emnlp-main.815) as a not-counted text-analogue link, per R1 missed_contrary and evidence (missing)
+- [X] T029 Update the Museformer contrary (6.72 vs 5.30-6.26, Wilcoxon p 0.0003-0.0424) and the Music Transformer contrary (relative attention not different from real music, p = 0.020; 10-15 s excerpts weaken structure conclusions), per R1 overstated_links (partial)
+- [X] T030 Fill `directness` and `music_domain` on every C17-R1 link and contrary entry, per R1 directness_disputes (partial)
+- [X] T031 Narrow C17-R1 `revised_text` to the red team's wording (2018-2021 models; plan, architecture or representation as coordinating mechanism; plans chosen for checkability, not shown superior), rewrite the argument_note, add a wording_log entry and a `redteam_response` list answering every audit item, the verdict and must_answer, per redteam-C17.json R1 (contradicts)
+
+## Status red team RP-154 (2026-12-03)
+
+- Every finding of lit/redteam-C17.json for this feature answered in `redteam_response`; red-team merges verified
+  (identity, sha256, locator read) and marked awaiting re-review. Reviewer checklist left open.
+
+## Phase 11: Convergence
+
+- [X] T032 Append a red-team (RP-154) sentence to the C17-R1 reason `note` per the note-correction requirement and trace (partial)

@@ -29,3 +29,6 @@
 | Round 3 Experiments: X2 structured-arm duration unscored; prose arm within ±10% in 72/72; X1 dropped for length | experiments.md X2 lines 48, 58-59 | node_review 4 |
 | Round 3 Edges: justified by logical relation; shared sources listed as dependence, not support | C02/C03 nodes; lit/C02.json work keys | node_review 5 |
 | Round 3 word count: six fields 269 (labels included; heading, Open items, Check excluded) | node file | SC-003 |
+| Red team: Claim narrowed (architectures and explicit-repeat representations; recurrence within bounds; adherence untested) | lit/C17.json revised_claim (red-team wording adapted) | redteam-C17.json proposed_claim_wording |
+| Red team: Counterargument TOMI ILS 0.16/0.10/0.09 vs 0.16/0.22/0.48; Museformer; Suri 24-39% | TOMI, Museformer, Suri contrary entries (C17-R1) | redteam-C17.json strongest_counterargument |
+| Red team: qualifiers per narrowed R1-R4; six fields 273 words | lit/C17.json R1-R4 revised_text | SC-003 |

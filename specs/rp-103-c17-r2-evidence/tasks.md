@@ -91,3 +91,19 @@ MVP = US1 (verified merges, Hooked skipped). Then US2 note, then polish. Stop an
 ## Phase 8: Convergence
 
 - [X] T023 Append a round-3 sentence to the C17-R2 reason `note` (three merges reviewed partial, not counted) per FR-010 and trace (partial)
+
+## Phase 9: Convergence
+
+- [X] T024 Verify and add a C17-R2 contrary list: Museformer App. C (excess repetition judged annoying, lower musicality), Holtzman et al. 2020 (greedy 73.66% repetition loops), Li et al. 2023 (repetition amplified more than tenfold), merged_from "redteam-RP-154", revision 3, per R2 missed_contrary/must_answer (missing)
+- [X] T025 Record Duane 2016 (doi:10.1525/mp.2016.34.2.152) and Chmiel and Schubert 2017 (doi:10.1177/0305735617697507) as abstract-only leads, not counted and not contrary entries, per R2 missed_contrary (missing)
+- [X] T026 Concede: rewrite C17-R2 `revised_text` (one pop corpus; recurrence a measurable target needing upper and lower bounds; no anchoring study), argument_note, wording_log, and `redteam_response` answering every audit item (one-corpus generalisation, Kaneshiro, original anchor text, directness), verdict and must_answer; keep 4 reasons with R2 narrowed and below target, per R2 verdict concede (contradicts)
+- [X] T027 Fill `directness` and `music_domain` on every C17-R2 entry, per R2 directness_disputes (partial)
+
+## Status red team RP-154 (2026-12-03)
+
+- Every finding of lit/redteam-C17.json for this feature answered in `redteam_response`; red-team merges verified
+  (identity, sha256, locator read) and marked awaiting re-review. Reviewer checklist left open.
+
+## Phase 10: Convergence
+
+- [X] T028 Append a red-team (RP-154) sentence to the C17-R2 reason `note` per the note-correction requirement and trace (partial)

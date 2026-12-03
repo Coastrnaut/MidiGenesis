@@ -87,3 +87,13 @@ MVP = US1 (six fields with trace). Then edges, then the word-count trim. Do not 
   shares; Museformer structural prior conceded; LLM rebuttal labelled argued; X2 duration wording fixed; edges
   justified by relation, shared sources as dependence caveat. Six fields 269 words (limit 275, above the 250 target).
 - Awaiting blind red team RP-154 (lit/redteam-C17.json not yet read). Reviewer checklist left open.
+
+## Phase 8: Convergence
+
+- [X] T020 Adopt the red team's claim wording adapted to the narrowed claim in `lit/C17.json` revised_claim (wording_log), update claim-level `counterargument`, `gaps` and `closest_work` (TOMI), and record a claim-level `redteam_response` answering claim_verdict and strongest_counterargument, per redteam-C17.json (contradicts)
+- [X] T021 Rewrite argument-nodes/C17.md: Claim per the narrowed claim; counterargument = TOMI plan-shaped circularity plus Museformer, with the honest answer (conceded, narrowed); qualifiers per the four narrowed reasons; new merges marked "(pending re-review)"; <= 275 words; trace rows and status, per FR-001..FR-010 and redteam-C17.json (contradicts)
+
+## Status red team RP-154 (2026-12-03)
+
+- Every finding of lit/redteam-C17.json for this feature answered in `redteam_response`; red-team merges verified
+  (identity, sha256, locator read) and marked awaiting re-review. Reviewer checklist left open.

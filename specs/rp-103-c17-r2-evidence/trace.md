@@ -16,3 +16,7 @@
 | C17-R2 / argument_note | rested on Van Balen 2013, Kaneshiro | counted links only; partials as context; Agres concession corrected | review-round3-C17.json |
 | C17 reason note | revision-3 text | round-3 sentence appended | review-round3-C17.json |
 | doi:10.7916/cm.v0i96.5312 / verdict, counted | (unset) | partial, counted false (round-2 verdict recorded) | review-round2 / round3 R2 comment |
+| C17-R2 / contrary | none | Museformer App. C, Holtzman 2020, Li 2023 merged (verified) | redteam-C17.json R2 |
+| C17-R2 / leads | - | Duane 2016, Chmiel and Schubert 2017 (abstract only, Crossref identity) | redteam-C17.json R2 |
+| C17-R2 / revised_text, status, argument_note, redteam_response | round-3 text | conceded wording with upper bound; 10 responses | redteam-C17.json R2 |
+| reason note | round-3 text | red-team RP-154 sentence appended | redteam-C17.json |
