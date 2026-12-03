@@ -34,6 +34,12 @@ target_link_libraries(album_metrics_check PRIVATE mg_core)
 mg_apply_flags(album_metrics_check)
 add_test(NAME core.album_metrics COMMAND mg_core_tests album_metrics_check "${MG_FIXTURE_DIR}/album")
 set_tests_properties(core.album_metrics PROPERTIES PASS_REGULAR_EXPRESSION "album_metrics_check: OK")
+# MG-623: Qt-free song-level metrics (known-answer fixtures for fit, contrast, hook, energy; registry kinds; every preset).
+mg_test_program(mg_core_tests song_metrics_check core_standalone/song_metrics_check.cpp)
+target_link_libraries(song_metrics_check PRIVATE mg_core)
+mg_apply_flags(song_metrics_check)
+add_test(NAME core.song_metrics COMMAND mg_core_tests song_metrics_check)
+set_tests_properties(core.song_metrics PROPERTIES PASS_REGULAR_EXPRESSION "song_metrics_check: OK")
 
 # MG-483 (extended by MG-484): Qt-free provider profile and role routing check (every preset incl. core-only).
 mg_test_program(mg_core_tests provider_routing_check core_standalone/provider_routing_check.cpp)
@@ -1968,4 +1974,12 @@ mg_finalize_test_runners()
 get_property(_mg_all_tests DIRECTORY PROPERTY TESTS)
 if(_mg_all_tests)
     set_property(TEST ${_mg_all_tests} APPEND PROPERTY ENVIRONMENT "MIDIGENESIS_TEST_SYSTEM_PREFS=neutral")
+endif()
+
+# MG-623: parity with the research lab prototype docs/lab/songs/fit.py on the eight lab songs (read-only) and the
+# 160-bar probe section-contrast confidence; writes only under the build tree.
+if(Python3_FOUND)
+    add_test(NAME oracle.song_fit COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/oracles/song_fit_oracle.py"
+             --cli "$<TARGET_FILE:midigenesis>" --lab "${PROJECT_SOURCE_DIR}/docs/lab/songs" --work "${CMAKE_CURRENT_BINARY_DIR}/song_fit_oracle")
+    set_tests_properties(oracle.song_fit PROPERTIES PASS_REGULAR_EXPRESSION "song_fit_oracle: OK" TIMEOUT 600)
 endif()

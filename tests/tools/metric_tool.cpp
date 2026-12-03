@@ -9,8 +9,10 @@
 //   metric_tool diversity                MG-270: batch diversity report over the reference fixtures and two variants, as JSON
 //   metric_tool adherence <fixture>      MG-271: structure adherence report of a fixed request, as JSON
 //   metric_tool localize <fixture> <id>  MG-272: bar / track / phrase localization of one metric, as JSON
+//   metric_tool song-time <project>      MG-623: time the song family on a .mgproj (best of 5 runs, milliseconds)
 #include "mg_test_main.h"
 #include <algorithm>
+#include <chrono>
 #include <cstdio>
 #include <filesystem>
 #include <fstream>
@@ -24,6 +26,7 @@
 #include "midigenesis/analysis/metric_catalog.h"
 #include "midigenesis/analysis/ranking.h"
 #include "midigenesis/analysis/structure_adherence.h"
+#include "midigenesis/core/project.h"
 
 namespace {
 bool readFile(const std::filesystem::path& p, std::string& out) {
@@ -435,6 +438,21 @@ MG_TEST_MAIN_ARGS(metric_tool, int argc, char** argv) {
             return 3;
         }
         return writeFile(p, baselineSnapshot(mg::testfx::metricReferenceFixtures())) ? 0 : 2;
+    }
+    if (cmd == "song-time" && argc == 3) {  // MG-623 NFR-002
+        auto c = mg::loadProject(argv[2]);
+        if (!c) { std::fprintf(stderr, "cannot load %s: %s\n", argv[2], c.error().message.c_str()); return 2; }
+        std::size_t notes = 0;
+        for (const auto& t : c.value().tracks) notes += t.notes.size();
+        double best = 1e18;
+        std::size_t n = 0;
+        for (int i = 0; i < 5; ++i) {
+            const auto t0 = std::chrono::steady_clock::now();
+            n = computeSongDescriptors(c.value()).size();
+            best = std::min(best, std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count());
+        }
+        std::printf("song-time: %zu metrics, %d bars, %zu notes, best of 5: %.2f ms\n", n, c.value().totalBars(), notes, best);
+        return 0;
     }
     if (cmd == "write-docs" && argc == 3) {
         std::filesystem::path d = argv[2];

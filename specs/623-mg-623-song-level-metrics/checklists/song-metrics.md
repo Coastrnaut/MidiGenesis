@@ -1,0 +1,64 @@
+# Requirements Quality Checklist: MG-623 Song-level metrics
+
+**Purpose**: Unit tests for the requirements of the song-level metric family (reviewer, PR depth: standard)
+**Created**: 2026-12-03
+**Feature**: [spec.md](../spec.md), [plan.md](../plan.md), [data-model.md](../data-model.md)
+
+Ownership: `[x]` means the reviewer judged the requirement-quality criterion satisfied; it does not mean the
+implementation is complete. `/speckit-implement` reads these markers but never changes them.
+
+## Requirement Completeness
+
+- [ ] CHK001 - Is every one of the eight new metrics named with an exact ID, kind and category? [Completeness, Spec §FR-001, data-model]
+- [ ] CHK002 - Is a formula defined for each metric precisely enough to compute a known answer by hand? [Completeness, data-model]
+- [ ] CHK003 - Is the unknown condition stated for every metric, with "never 0" made explicit? [Completeness, Spec §FR-008]
+- [ ] CHK004 - Is the confidence rule defined for every metric, including how it grows with bars for section contrast? [Completeness, Spec §FR-005]
+- [ ] CHK005 - Are the sources for each metric named with register IDs rather than prose only? [Completeness, Spec §FR-009]
+- [ ] CHK006 - Is the guard kind defined in words a reader can apply to future metrics? [Completeness, Spec §FR-009, research R5]
+
+## Requirement Clarity
+
+- [ ] CHK007 - Is "matches fit.py within 0.02" specified per value, per track and per lab song, with seed and build fixed? [Clarity, Spec §SC-001, Clarifications]
+- [ ] CHK008 - Is "style-aware" defined by a concrete input (planned tensions) and its default behaviour? [Clarity, Spec §FR-004]
+- [ ] CHK009 - Is "section-aware" defined by a concrete output (lowest section and its name) and a minimum sample per section? [Clarity, Spec §FR-004]
+- [ ] CHK010 - Is "hook" defined (which section, how many notes, transposition handling)? [Clarity, Spec §FR-006]
+- [ ] CHK011 - Is "real confidence on long pieces" turned into a measurable threshold (above 0; 1.0 on 160 bars)? [Clarity, Spec §SC-002]
+- [ ] CHK012 - Are strong beats defined for meters other than 4/4 and 3/4 and for meter changes? [Clarity, Spec Edge Cases]
+
+## Requirement Consistency
+
+- [ ] CHK013 - Is the melody-track choice for fit consistent with the MG-617 melody source used by other melody metrics? [Consistency, Spec §FR-002]
+- [ ] CHK014 - Are the descriptor/guard assignments consistent between the spec, data model and plan? [Consistency, Spec §FR-009]
+- [ ] CHK015 - Does the new section contrast avoid contradicting the frozen baseline `arrangement.section_contrast` (both kept, different scope stated)? [Consistency, Spec §FR-011]
+- [ ] CHK016 - Is the energy curve fit distinguished from `longform.energy_arc_fit` in purpose and formula? [Consistency, research R4]
+
+## Acceptance Criteria Quality
+
+- [ ] CHK017 - Does each metric have at least two known-answer fixtures including one unknown case? [Measurability, Spec §SC-003]
+- [ ] CHK018 - Is the evidence for each acceptance item named (which test or log proves it)? [Traceability, plan Proof of acceptance]
+- [ ] CHK019 - Is the multi-track song-level comparison with fit.py stated as logged rather than asserted, with the reason? [Acceptance Criteria, Clarifications]
+
+## Scenario and Edge Case Coverage
+
+- [ ] CHK020 - Are no-chord, no-melody, single-chorus, no-section, short-piece and flat-plan cases specified? [Coverage, Spec Edge Cases]
+- [ ] CHK021 - Are overlapping chords, notes outside chords and zero-duration notes specified? [Edge Case, Spec Edge Cases]
+- [ ] CHK022 - Is behaviour for MIDI files without sections specified for every metric (not only contrast)? [Coverage, research Limitations]
+
+## Non-Functional, Safety and Invariants
+
+- [ ] CHK023 - Is the absence of network access and provider calls stated? [Security, Spec §NFR-003]
+- [ ] CHK024 - Is it stated that metrics never mutate the workspace, so lock and revision invariants are unaffected? [Invariants, Spec §NFR-003, Non-goals]
+- [ ] CHK025 - Is the absence of persistence (durability not affected) and of personal data stated? [Durability/Privacy, Spec Data ownership]
+- [ ] CHK026 - Is it stated that no UI changes are made, so keyboard access requirements are unaffected? [Accessibility, Spec Non-goals]
+- [ ] CHK027 - Is a performance bound given for long pieces? [Performance, Spec §NFR-002]
+- [ ] CHK028 - Is "not a quality score" required in the catalogue text and in the guard kind definition? [Honesty, Spec §FR-009]
+
+## Regression and Dependencies
+
+- [ ] CHK029 - Are prior regressions named (baseline snapshot, existing family values, composite, gate, MCP interop) with how they are kept? [Regression, Spec §FR-011, §SC-005]
+- [ ] CHK030 - Is the dependency on the unmerged MG-617 recorded as a divergence with disjoint scope? [Dependency, Spec Background]
+- [ ] CHK031 - Is the read-only use of docs/lab (fit.py, lab MGL files) stated so the oracle never edits research files? [Dependency, Spec Non-goals]
+
+## Notes
+
+- Generated by the agent for the lead's review; all items left unchecked by rule.
