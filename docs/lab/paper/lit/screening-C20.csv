@@ -1,0 +1,25 @@
+work_key,title,year,stage,decision,reason,claim_reason
+doi:10.1038/s41597-022-01143-6,A large-scale study on research code quality and execution,2022,full_text,include,supports reason (direct),C20-R1
+doi:10.1609/aaai.v32i1.11503,State of the Art: Reproducibility in Artificial Intelligence,2018,full_text,include,supports reason (direct),C20-R1
+doi:10.1145/2723872.2723882,An introduction to Docker for reproducible research,2015,full_text,include,supports reason (indirect),C20-R1
+arxiv:2103.03098,Accounting for Variance in Machine Learning Benchmarks,2021,full_text,include,contrary evidence,C20-R1
+url:colinraffel.com/publications/ismir2014mir_eval.pdf,mir_eval: A Transparent Implementation of Common MIR Metrics,2014,full_text,include,supports reason (direct),C20-R2
+doi:10.1007/978-3-030-58595-2_41,A Metric Learning Reality Check,2020,full_text,include,supports reason (direct),C20-R2
+arxiv:2008.01951,MusPy: A Toolkit for Symbolic Music Generation,2020,full_text,include,supports reason (indirect),C20-R2
+url:colinraffel.com/publications/ismir2014mir_eval.pdf,mir_eval: A Transparent Implementation of Common MIR Metrics,2014,full_text,include,contrary evidence,C20-R2
+doi:10.1145/3298689.3347058,Are we really making much progress? A worrying analysis of recent neural recommendation approaches,2019,full_text,include,supports reason (direct),C20-R3
+arxiv:1707.05589,On the State of the Art of Evaluation in Neural Language Models,2017,full_text,include,supports reason (direct),C20-R3
+doi:10.1007/978-3-030-58595-2_41,A Metric Learning Reality Check,2020,full_text,include,supports reason (direct),C20-R3
+url:jmlr.org/papers/v22/20-303.html,Improving Reproducibility in Machine Learning Research (A Report from the NeurIPS 2019 Reproducibility Program),2021,full_text,include,supports reason (direct),C20-R4
+doi:10.1145/1084805.1084812,A survey of data provenance in e-science,2005,full_text,include,supports reason (indirect),C20-R4
+doi:10.1145/3351095.3372873,Closing the AI accountability gap: defining an end-to-end framework for internal algorithmic auditing,2020,full_text,include,supports reason (indirect),C20-R4
+url:jmlr.org/papers/v22/20-303.html,Improving Reproducibility in Machine Learning Research (A Report from the NeurIPS 2019 Reproducibility Program),2021,full_text,include,contrary evidence,C20-R4
+url:cs.arizona.edu/TR13-03,Measuring Reproducibility in Computer Systems Research (TR 13-03),2013,full_text,exclude,"technical report, not peer reviewed; CACM 2016 version 403",C20-R1
+arxiv:1807.03341,Troubling Trends in Machine Learning Scholarship,2018,title,exclude,position/opinion piece,C20-R3
+doi:10.1007/s10664-021-09961-9,Understanding and improving the quality and reproducibility of Jupyter notebooks,2021,title,exclude,PDF not retrieved,C20-R1
+arxiv:2103.03098,Accounting for Variance in Machine Learning Benchmarks,2021,full_text,include,contrary for C20-R1,C20-R1
+doi:10.1007/s10664-021-09961-9,Understanding and improving the quality and reproducibility of Jupyter notebooks,2021,full_text,include,revision 2: dependency failures measured in re-execution,C20-R1
+doi:10.1093/gigascience/giad113,Computational reproducibility of Jupyter notebooks from biomedical publications,2024,full_text,include,revision 2: missing dependencies leading failure cause,C20-R1
+doi:10.1109/icse43902.2021.00144,Restoring Execution Environments of Jupyter Notebooks,2021,abstract,exclude,revision 2: tool for restoring environments; two empirical studies suffice; arXiv PDF cached but not used,C20-R1
+arxiv:2408.04667,"Non-Determinism of ""Deterministic"" LLM Settings",2024,full_text,include,revision 2: contrary/counterargument (LLM outputs not repeatable),C20-R1
+doi:10.1145/2812803,Repeatability in computer systems research,2016,title,exclude,revision 2: CACM full text 403; not read,C20-R1

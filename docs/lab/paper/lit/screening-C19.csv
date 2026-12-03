@@ -1,0 +1,21 @@
+work_key,title,year,stage,decision,reason,claim_reason
+doi:10.1007/s10723-006-9055-3,The Requirements of Using Provenance in e-Science Experiments,2007,full_text,include,trace results to intermediate data/config,C19-R1
+doi:10.1002/cpe.3035,Provenance and data differencing for workflow reproducibility analysis,2016,full_text,include,divergence localisation from provenance,C19-R1
+doi:10.1145/1084805.1084812,A survey of data provenance in e-science,2005,title,exclude,no lawful full text found,C19-R1
+arxiv:2401.14542,Exploring Musical Roots,2024,full_text,exclude,audio influence attribution; preprint; not needed,C19-R1
+doi:10.1007/s42979-022-01220-y,Measuring When a Music Generation Algorithm Copies Too Much,2022,full_text,include,originality report flags copying,C19-R2
+doi:10.1007/s10618-022-00835-2,An adaptive meta-heuristic for music plagiarism detection,2022,full_text,include,held-out case accuracy with errors,C19-R2
+doi:10.1162/comj_a_00359,Symbolic Melodic Similarity: State of the Art and Future Challenges,2016,full_text,include,no ground truth; plagiarism use,C19-R2
+arxiv:2509.13658,SSIMuse,2025,full_text,exclude,used for C18-R4 and closest work; preprint,C19-R2
+doi:10.1177/102986490901300111,Court decisions on music plagiarism and the predictive value of similarity algorithms,2009,abstract,exclude,only slides openly available; paper not read,C19-R2
+arxiv:2407.14364,Towards Assessing Data Replication in Music Generation with Music Similarity Metrics on Raw Audio,2024,abstract,exclude,audio domain; not needed,C19-R2
+doi:10.1038/s42256-024-00878-8,A large-scale audit of dataset licensing and attribution in AI,2024,full_text,include,license metadata audit,C19-R3
+doi:10.1145/3458723,Datasheets for datasets,2021,full_text,include,license/collection documentation,C19-R3
+doi:10.1145/3600211.3604686,The Ethical Implications of Generative Audio Models,2023,full_text,include,copyright discussion gap,C19-R3
+doi:10.1007/s11023-007-9066-2,Some Empirical Criteria for Attributing Creativity to a Computer Program,2007,full_text,include,novelty vs quality as separate criteria,C19-R4
+arxiv:2405.00492,Is Temperature the Creativity Parameter of Large Language Models?,2024,full_text,include,novelty-coherence dissociation,C19-R4
+aaai:SS-08-03-003,Creativity versus the Perception of Creativity in Computational Systems,2008,full_text,include,merit judgement depends on process (indirect),C19-R4
+doi:10.1007/s12559-012-9156-1,A Standardised Procedure for Evaluating Creative Systems (SPECS),2012,title,exclude,full text not retrievable lawfully by script,C19-R4
+doi:10.1007/s10994-023-06309-w,Deep learning's shallow gains,2023,full_text,exclude,listening comparison; no originality-vs-merit result,C19-R4
+doi:10.1145/3600211.3604686,The Ethical Implications of Generative Audio Models,2023,full_text,exclude,"revision 2: fails why test (ethics discussion rates, not licensing metadata)",C19-R3
+aaai:SS-08-03-003,Creativity versus the Perception of Creativity in Computational Systems,2008,full_text,exclude,"revision 2: concerns perceived process creativity, not novelty vs merit",C19-R4

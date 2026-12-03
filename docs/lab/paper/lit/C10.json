@@ -1,0 +1,349 @@
+{
+ "claim": "C10",
+ "claim_text": "Explicit offline and remote execution boundaries can reduce unnecessary network disclosure.",
+ "revised_claim": "Explicit offline and remote execution boundaries can reduce unnecessary network disclosure by design (fewer requests, smaller payloads, fewer destinations, less retained text); the literature supports the design rationale and the size of the exposure, not a measured disclosure reduction for MidiGenesis, and gives no privacy guarantee. After consent the plan goes to the accepted provider under that provider's retention, so the boundaries reduce disclosure chiefly to non-provider parties and on declined or offline runs.",
+ "reasons": [
+  {
+   "id": "C10-R1",
+   "text": "Because offline generation needs no provider request.",
+   "revised_text": "Because work that is processed locally sends no data to a remote operator, while network-centric designs give the operator access to and control over the client's data.",
+   "status": "narrowed",
+   "links": [
+    {
+     "work_key": "doi:10.1145/3359591.3359737",
+     "title": "Local-first software: you own your data, in spite of the cloud",
+     "authors": "Martin Kleppmann; Adam Wiggins; Peter van Hardenberg; Mark McGranaghan",
+     "year": 2019,
+     "venue": "Proceedings of the 2019 ACM SIGPLAN International Symposium on New Ideas, New Paradigms, and Reflections on Programming and Software (Onward! 2019), pp. 154-178",
+     "doi": "10.1145/3359591.3359737",
+     "arxiv": "",
+     "openalex": "",
+     "url": "https://martin.kleppmann.com/papers/local-first.pdf",
+     "version": "published",
+     "access": "full_text",
+     "locator": "Sec 2.3 \"The Network Is Optional\" (proc. p. 156) and Sec 2.6 \"Security and Privacy by Default\" (proc. pp. 160-161)",
+     "finding": "Argues that keeping the primary copy of data on the local device lets software work fully offline, and that centralised cloud storage makes all users' data a target for breaches and rogue insiders, so local-first apps have privacy built in at the core.",
+     "entailment": "Design argument that local processing removes the need for a server round-trip and the associated third-party access, i.e. offline operation implies no provider request.",
+     "context": "Essay plus prototypes on collaborative document apps (Ink & Switch); no LLM providers.",
+     "limitations": "Position/design paper with prototype experience, not a measured disclosure study; concerns data storage and sync rather than inference requests.",
+     "directness": "indirect",
+     "counterevidence": "Same work notes local-first gives up the easy real-time collaboration and cross-device access of cloud apps (Sec 1-2), a utility cost.",
+     "cache_sha256": "60c6e47c3b648fbe73c1613f28251bd5c3f4c3ecd534127653684ee3194c9aa2",
+     "revision": 2,
+     "change": "locator given in proceedings pages (reviewer)"
+    },
+    {
+     "work_key": "doi:10.1109/TSE.2008.88",
+     "title": "Engineering Privacy",
+     "authors": "Sarah Spiekermann; Lorrie Faith Cranor",
+     "year": 2009,
+     "venue": "IEEE Transactions on Software Engineering 35(1):67-82",
+     "doi": "10.1109/TSE.2008.88",
+     "arxiv": "",
+     "openalex": "",
+     "url": "https://www.andrew.cmu.edu/course/18-330/2023f/reading/EngineeringPrivacy.pdf",
+     "version": "published",
+     "access": "full_text",
+     "locator": "Sec 4.2.1 \"Network- versus Client-Centric Architectures\" (p. 8 of TSE 35(1))",
+     "finding": "Defines network centricity as reliance on network infrastructure and operator control, states that more network centricity means potentially less privacy for clients, and that client-side processing can eliminate data transfer and remote storage.",
+     "entailment": "Directly states that moving processing to the client (offline) avoids the transfer to a remote party that a network-centric design requires.",
+     "context": "Conceptual privacy-engineering framework; examples from location-based services and recommenders.",
+     "limitations": "Framework paper without quantitative evaluation; predates LLM APIs.",
+     "directness": "indirect",
+     "counterevidence": "none found",
+     "cache_sha256": "5c59dfba8a936ddec09721d339702c9d485663afdf4afe859db69f1bdc5d8746",
+     "revision": 2,
+     "change": "relabelled indirect (reviewer): normative privacy-engineering framework"
+    },
+    {
+     "work_key": "doi:10.1007/978-3-642-55415-5_38",
+     "title": "Privacy Design Strategies",
+     "authors": "Jaap-Henk Hoepman",
+     "year": 2014,
+     "venue": "IFIP Advances in Information and Communication Technology (IFIP SEC 2014), pp. 446-459",
+     "doi": "10.1007/978-3-642-55415-5_38",
+     "arxiv": "1210.6621",
+     "openalex": "",
+     "url": "https://arxiv.org/abs/1210.6621",
+     "version": "preprint",
+     "access": "full_text",
+     "locator": "Sec 5.1.3 \"Strategy #3: SEPARATE\" (arXiv v2 p. 8)",
+     "finding": "The SEPARATE strategy holds that personal data should be processed in a distributed fashion in separate compartments, and specifically that data should be processed locally whenever possible and stored locally if feasible.",
+     "entailment": "Provides an established privacy-by-design strategy whose prescription (process locally) is exactly the offline-first boundary.",
+     "context": "Privacy design strategies derived from EU data-protection law and the ISO 29100 framework.",
+     "limitations": "Normative strategy catalogue; no empirical evaluation; the paper itself notes no design patterns were known for SEPARATE (Sec 6.2).",
+     "directness": "indirect",
+     "counterevidence": "none found",
+     "cache_sha256": "ae9ae91720f011ac516708876e49ae9753d0bc08e01ccb23ae5f46832dafb350"
+    }
+   ],
+   "contrary": [
+    {
+     "work_key": "doi:10.1145/3359591.3359737",
+     "title": "Local-first software: you own your data, in spite of the cloud",
+     "locator": "Sec 2.2 (p. 3)",
+     "finding": "Local-first designs must still synchronise data across devices, and most cross-device sync services also store a copy on a server, so offline-by-default does not by itself mean zero network traffic.",
+     "bearing": "The reason holds only for work that truly stays local; any later sync or provider call reintroduces disclosure."
+    }
+   ],
+   "note": "Original reason was a tautology; narrowed to the design rationale that local processing avoids remote access. The literature supports the rationale, not a measured MidiGenesis outcome."
+  },
+  {
+   "id": "C10-R2",
+   "text": "Because data minimization bounds payload scope.",
+   "revised_text": "Because data minimization limits what a recipient can learn, and free text sent to an LLM can carry inferable personal information; that payloads carry more than the task needs rests on a single reported case.",
+   "status": "narrowed",
+   "links": [
+    {
+     "work_key": "doi:10.1007/978-3-642-55415-5_38",
+     "title": "Privacy Design Strategies",
+     "authors": "Jaap-Henk Hoepman",
+     "year": 2014,
+     "venue": "IFIP Advances in Information and Communication Technology (IFIP SEC 2014), pp. 446-459",
+     "doi": "10.1007/978-3-642-55415-5_38",
+     "arxiv": "1210.6621",
+     "openalex": "",
+     "url": "https://arxiv.org/abs/1210.6621",
+     "version": "preprint",
+     "access": "full_text",
+     "locator": "Sec 5.1.1 \"Strategy #1: MINIMISE\" (arXiv v2 pp. 7-8)",
+     "finding": "MINIMISE requires that the amount of personal data processed be restricted to the minimal amount possible; collecting no or no unnecessary data limits the possible privacy impact of a system.",
+     "entailment": "States the principle that bounding collected/sent data bounds privacy impact, which is the reason as stated.",
+     "context": "Privacy design strategies derived from data-protection law.",
+     "limitations": "Normative; does not quantify how much minimization reduces exposure.",
+     "directness": "indirect",
+     "counterevidence": "none found",
+     "cache_sha256": "ae9ae91720f011ac516708876e49ae9753d0bc08e01ccb23ae5f46832dafb350",
+     "revision": 2,
+     "change": "relabelled indirect (reviewer): normative principle, no measured bound"
+    },
+    {
+     "work_key": "arxiv:2310.07298",
+     "title": "Beyond Memorization: Violating Privacy via Inference with Large Language Models",
+     "authors": "Robin Staab; Mark Vero; Mislav Balunovic; Martin Vechev",
+     "year": 2024,
+     "venue": "ICLR 2024 (conference paper, per arXiv v2 header)",
+     "doi": "",
+     "arxiv": "2310.07298",
+     "openalex": "",
+     "url": "https://arxiv.org/abs/2310.07298",
+     "version": "published",
+     "access": "full_text",
+     "locator": "Sec 5, Fig. 4 (p. 7) and Sec 6, Table 3 (p. 8)",
+     "finding": "GPT-4 inferred personal attributes (location, income, sex and others) from real Reddit comments with 85.5% top-1 accuracy; after text anonymization with an industry tool, location accuracy only fell from 86% to 55%.",
+     "entailment": "Shows that any free text included in a request leaks inferable personal attributes, so excluding non-essential text (minimization) matters more than redaction alone.",
+     "context": "PersonalReddit dataset of 520 profiles; adversarial attribute inference by 9 LLMs.",
+     "limitations": "Attacker deliberately prompts for inference; a provider processing musical briefs is a different threat model; text is social media, not music plans.",
+     "directness": "indirect",
+     "counterevidence": "Same work shows anonymization of retained text is only partly effective (Table 3), so minimization of scope, not redaction, is needed; no evidence that minimal structured payloads are leak-free.",
+     "cache_sha256": "1acb05f148494739ba962d1387b0b7da09521313458906c4911bd689a2419e2c"
+    },
+    {
+     "work_key": "doi:10.1145/3613904.3642385",
+     "title": "'It's a Fair Game', or Is It? Examining How Users Navigate Disclosure Risks and Benefits When Using LLM-Based Conversational Agents",
+     "authors": "Zhiping Zhang; Michelle Jia; Hao-Ping (Hank) Lee; Bingsheng Yao; Sauvik Das; Ada Lerner; Dakuo Wang; Tianshi Li",
+     "year": 2024,
+     "venue": "Proceedings of the CHI Conference on Human Factors in Computing Systems (CHI 2024), pp. 1-26",
+     "doi": "10.1145/3613904.3642385",
+     "arxiv": "2309.11653",
+     "openalex": "",
+     "url": "https://arxiv.org/abs/2309.11653",
+     "version": "preprint",
+     "access": "full_text",
+     "locator": "Sec 3.2.1 \"Data Types Disclosed in ChatGPT Conversations\"",
+     "finding": "In ShareGPT conversations, users disclosed identifying and sensitive information, and some disclosed PII was not needed for the task (e.g., phone numbers inside code snippets submitted for debugging).",
+     "entailment": "Empirical evidence that real LLM payloads contain more personal data than the task requires, which a minimization boundary would bound.",
+     "context": "Qualitative analysis of sampled ShareGPT52K conversations plus 19 interviews (CHI 2024).",
+     "limitations": "Human-written chat payloads; MidiGenesis sends application-generated plans, where the excess-data mechanism may differ.",
+     "directness": "indirect",
+     "counterevidence": "none found",
+     "cache_sha256": "8397538ea7bbe340c9406b1f8454dd177656de95692c62b95ed9df8aaf68ae76"
+    }
+   ],
+   "contrary": [
+    {
+     "work_key": "arxiv:2310.07298",
+     "title": "Beyond Memorization",
+     "locator": "Sec 6, Table 3",
+     "finding": "Standard anonymization left substantial inferable information.",
+     "bearing": "Minimization by redaction is weak; only omitting free text bounds payload scope, and minimal payloads may still reduce output quality (not measured)."
+    },
+    {
+     "work_key": "doi:10.1145/3613904.3642385",
+     "title": "It's a Fair Game, or Is It?",
+     "locator": "Sec 5.3.1",
+     "finding": "Participants often judged that useful help required sharing private details.",
+     "bearing": "Minimization can cost utility; the tradeoff must be measured, not assumed."
+    }
+   ],
+   "note": "Narrowed to what the works show: minimization principle plus evidence that LLM payloads leak more than needed. Revision 2 caveat (reviewer): the 'more than the task needs' half rests on one anecdote in Zhang et al. (two phone numbers in code); Staab et al. support only 'free text leaks'."
+  },
+  {
+   "id": "C10-R3",
+   "text": "Because allowlisting narrows destinations.",
+   "revised_text": "Because default-deny (allowlisted) destinations and data-flow policies block exfiltration paths that LLM-integrated applications otherwise expose.",
+   "status": "narrowed",
+   "links": [
+    {
+     "work_key": "doi:10.1109/PROC.1975.9939",
+     "title": "The protection of information in computer systems",
+     "authors": "J.H. Saltzer; M.D. Schroeder",
+     "year": 1975,
+     "venue": "Proceedings of the IEEE 63(9):1278-1308",
+     "doi": "10.1109/PROC.1975.9939",
+     "arxiv": "",
+     "openalex": "",
+     "url": "https://www.cs.virginia.edu/~evans/cs551/saltzer/",
+     "version": "published",
+     "access": "full_text",
+     "locator": "Sec I.A.3 \"Design Principles\", items b) Fail-safe defaults and f) Least privilege",
+     "finding": "Recommends basing access decisions on permission rather than exclusion so that the default is no access, and running each program with the least privileges needed, which limits damage from accident or error.",
+     "entailment": "An allowlist of hosts is a fail-safe default: unlisted destinations are denied, so mistakes do not open new disclosure paths.",
+     "context": "Classic tutorial on protection mechanisms in computer systems.",
+     "limitations": "General principles, not an empirical test; read from a course-hosted HTML copy of the Proc. IEEE paper.",
+     "directness": "indirect",
+     "counterevidence": "none found",
+     "cache_sha256": "a05a95aa3951626594df2c92f468483ba00ca9d5c2f34cd5a0bd146e3913d30b"
+    },
+    {
+     "work_key": "doi:10.1145/3605764.3623985",
+     "title": "Not What You've Signed Up For: Compromising Real-World LLM-Integrated Applications with Indirect Prompt Injection",
+     "authors": "Kai Greshake; Sahar Abdelnabi; Shailesh Mishra; Christoph Endres; Thorsten Holz; Mario Fritz",
+     "year": 2023,
+     "venue": "Proceedings of the 16th ACM Workshop on Artificial Intelligence and Security (AISec 2023), pp. 79-90",
+     "doi": "10.1145/3605764.3623985",
+     "arxiv": "2302.12173",
+     "openalex": "",
+     "url": "https://arxiv.org/abs/2302.12173",
+     "version": "preprint",
+     "access": "full_text",
+     "locator": "Sec 4.2.1 \"Information Gathering\" (arXiv p. 6)",
+     "finding": "Indirect prompt injection made LLM-integrated applications (including Bing Chat) persuade users to reveal data and exfiltrate it through search requests, retrieved URLs or attacker links.",
+     "entailment": "Shows that an LLM component that can reach arbitrary destinations is an exfiltration channel, which restricting destinations narrows.",
+     "context": "Attacks demonstrated on synthetic applications and Bing Chat with tool access such as URL retrieval.",
+     "limitations": "MidiGenesis models have no web tools; the transferable point is that unrestricted egress is the leak path.",
+     "directness": "indirect",
+     "counterevidence": "none found",
+     "cache_sha256": "428e23e8c7e4f89310e113e38d082b3f65548a8b887188ebc536099061800e81"
+    },
+    {
+     "work_key": "arxiv:2503.18813",
+     "title": "Defeating Prompt Injections by Design",
+     "authors": "Edoardo Debenedetti; Ilia Shumailov; Tianqi Fan; Jamie Hayes; Nicholas Carlini; Daniel Fabian; Christoph Kern; Chongyang Shi; Andreas Terzis; Florian Tramer",
+     "year": 2025,
+     "venue": "arXiv preprint (cs.CR), v2",
+     "doi": "",
+     "arxiv": "2503.18813",
+     "openalex": "",
+     "url": "https://arxiv.org/abs/2503.18813",
+     "version": "preprint",
+     "access": "full_text",
+     "locator": "Abstract; Sec 5.2 \"Security Policies\" (p. 8); policy enforcement before tool execution (p. 11)",
+     "finding": "CaMeL enforces capability-based policies on data flows before tools run, blocking private data from reaching unauthorized tools, and solved 77% of AgentDojo tasks with provable security versus 84% undefended.",
+     "entailment": "Evidence that explicit allow rules on where data may flow prevent exfiltration by design, at a measured utility cost.",
+     "context": "Agentic tool-calling benchmark (AgentDojo); Google/DeepMind/ETH preprint.",
+     "limitations": "Preprint; policies are per-value data-flow rules, finer than host allowlists; utility loss reported.",
+     "directness": "indirect",
+     "counterevidence": "Reports utility degradation (77% vs 84% tasks) and notes that capability systems need ecosystem participation (p. 23).",
+     "cache_sha256": "c3719f6ce73eecf45e3764debef8a3d8ff8c9233b37d128c558b694ec3790cc7"
+    }
+   ],
+   "contrary": [
+    {
+     "work_key": "arxiv:2503.18813",
+     "title": "Defeating Prompt Injections by Design",
+     "locator": "Threat-model scope discussion (p. 5)",
+     "finding": "Policy enforcement cannot stop text-to-text manipulation that does not change data flow.",
+     "bearing": "Allowlisting narrows destinations but does not prevent disclosure to an allowed provider."
+    }
+   ],
+   "note": "Narrowed: destination allowlists reduce exfiltration channels; they do not reduce what is sent to an allowed provider."
+  },
+  {
+   "id": "C10-R4",
+   "text": "Because transcript controls limit retained sensitive artifacts.",
+   "revised_text": "Because LLM conversation transcripts often contain personal and sensitive material, so any retained transcript store holds such text; making retention opt-in avoids creating that store by default.",
+   "status": "narrowed",
+   "links": [
+    {
+     "work_key": "arxiv:2407.11438",
+     "title": "Trust No Bot: Discovering Personal Disclosures in Human-LLM Conversations in the Wild",
+     "authors": "Niloofar Mireshghallah; Maria Antoniak; Yash More; Yejin Choi; Golnoosh Farnadi",
+     "year": 2024,
+     "venue": "COLM 2024 (accepted per arXiv v2 header; OpenAlex lists arXiv only)",
+     "doi": "",
+     "arxiv": "2407.11438",
+     "openalex": "W4403754301",
+     "url": "https://arxiv.org/abs/2407.11438",
+     "version": "preprint",
+     "access": "full_text",
+     "locator": "Abstract; Sec 1 (p. 2); Sec 3.2 \"Detected PII Distribution\" (p. 5)",
+     "finding": "In WildChat conversations that had already undergone PII removal, over 70% of queries still contained detected PII, PII appeared in 48% of translation and 16% of code-editing queries, and almost 15% mentioned non-PII sensitive topics.",
+     "entailment": "Shows that transcripts of LLM sessions are dense in sensitive content, so retaining them by default retains sensitive artifacts.",
+     "context": "WildChat and ShareGPT logs; Azure PII detector with manual checks and GPT-4 topic labels.",
+     "limitations": "General chatbot use, not music-production sessions; detector error categories were dropped.",
+     "directness": "indirect",
+     "counterevidence": "none found",
+     "cache_sha256": "dfe3ab44254afce46828df573994211b2f992dbfcb29db40a2b9c5113233d25d"
+    },
+    {
+     "work_key": "doi:10.1145/3613904.3642385",
+     "title": "'It's a Fair Game', or Is It? Examining How Users Navigate Disclosure Risks and Benefits When Using LLM-Based Conversational Agents",
+     "authors": "Zhiping Zhang; Michelle Jia; Hao-Ping (Hank) Lee; Bingsheng Yao; Sauvik Das; Ada Lerner; Dakuo Wang; Tianshi Li",
+     "year": 2024,
+     "venue": "Proceedings of the CHI Conference on Human Factors in Computing Systems (CHI 2024), pp. 1-26",
+     "doi": "10.1145/3613904.3642385",
+     "arxiv": "2309.11653",
+     "openalex": "",
+     "url": "https://arxiv.org/abs/2309.11653",
+     "version": "preprint",
+     "access": "full_text",
+     "locator": "Sec 3.2.1 \"Data Types Disclosed in ChatGPT Conversations\" and Sec 3.2.2 (arXiv 2309.11653 v2 p. 5)",
+     "finding": "In a sample of real ShareGPT conversations the authors found names, email and IP addresses, phone and passport numbers, locations and many sensitive personal experiences, as well as other people's personal data disclosed by users.",
+     "entailment": "Shows that ordinary LLM transcripts contain identifying and sensitive material, the exposure an opt-in retention control addresses.",
+     "context": "19 semi-structured interviews with ChatGPT users plus ShareGPT analysis.",
+     "limitations": "Qualitative content analysis of a sample of shared conversations, no prevalence rates; general chatbot use, not music-production sessions.",
+     "directness": "indirect",
+     "counterevidence": "Interviewees often accepted disclosure for utility (Sec 5).",
+     "cache_sha256": "8397538ea7bbe340c9406b1f8454dd177656de95692c62b95ed9df8aaf68ae76",
+     "revision": 2,
+     "change": "locator and finding replaced (reviewer: Sec 5.5.2 concern came from 2 of 19 interviewees and concerns provider training); now cites the ShareGPT content analysis, which supports the narrowed reason"
+    }
+   ],
+   "contrary": [
+    {
+     "work_key": "doi:10.1145/3613904.3642385",
+     "title": "It's a Fair Game, or Is It?",
+     "locator": "Sec 5.3.1",
+     "finding": "Many users knowingly accept disclosure for utility.",
+     "bearing": "Retention controls do not address what the user chooses to send; and local encrypted storage was not evaluated in any work found."
+    }
+   ],
+   "note": "Revision 2: narrowed from 'retained text can later be exposed, so opt-in retention limits a known exposure' to the content of transcripts; Carlini et al. removed (provider training data); Zhang et al. relocated to Sec 3.2.1. No work evaluates opt-in encrypted local transcripts. Revision-1 text: 'Because LLM conversation transcripts routinely contain sensitive and creative material, and retained text can later be exposed, so opt-in retention limits a known exposure.'",
+   "removed_links": [
+    {
+     "work_key": "arxiv:2012.07805",
+     "title": "Extracting Training Data from Large Language Models",
+     "locator": "Abstract; Sec 6.2-6.3, Tables 1-3 (pp. 8-10)",
+     "revision": 2,
+     "change": "removed from links: reviewer verdict weak: extraction from provider training data does not bear on a retained local transcript."
+    }
+   ]
+  }
+ ],
+ "counterargument": "Disclosure is driven mainly by what is sent to an accepted provider, not by architecture: once the person opts in, a full plan is sent and the provider's own retention applies. Local-first and allowlists then only reduce disclosure to non-provider parties, and minimization may reduce output quality. Local models may be weaker, pushing users to cloud providers anyway.",
+ "closest_work": [
+  {
+   "work_key": "doi:10.1145/3359591.3359737",
+   "how_it_compares": "Local-first ideals for collaborative apps; MidiGenesis applies the offline default to optional LLM inference and adds consent, payload minimization and allowlists."
+  },
+  {
+   "work_key": "arxiv:2503.18813",
+   "how_it_compares": "Data-flow policies for tool-using agents; MidiGenesis enforces coarser host allowlists and propose-only tools."
+  }
+ ],
+ "gaps": "No study measures disclosure reduction from an offline-by-default LLM application; no work on music/creative-tool payloads; Hoepman and Spiekermann are normative; Gürses et al. 2011 and Little-and-Rubin-type privacy texts not read. Mireshghallah (COLM) and CaMeL read as preprints.",
+ "wording_log": [
+  "2026-12-03 lead: applied wording corrections from review-rereview-C04-...-C14.json"
+ ]
+}

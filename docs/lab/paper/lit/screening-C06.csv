@@ -1,0 +1,17 @@
+work_key,title,year,stage,decision,reason,claim_reason
+arxiv:2303.17651,Self-Refine: Iterative Refinement with Self-Feedback,2023,full_text,include,omission repair; iteration curve,C06-R1;C06-R3
+arxiv:2305.11738,CRITIC: Large Language Models Can Self-Correct with Tool-Interactive Critiquing,2024,full_text,include,critique vs rejection sampling; rounds,C06-R1;C06-R3
+arxiv:2304.05128,Teaching Large Language Models to Self-Debug,2024,full_text,include,feedback formats; execution check,C06-R1;C06-R4
+arxiv:2310.01798,Large Language Models Cannot Self-Correct Reasoning Yet,2024,full_text,include,correct-to-incorrect flips; oracle vs intrinsic,C06-R2;C06-R4;C06-R1 (contrary)
+doi:10.18653/v1/2024.findings-acl.826,"LLMs cannot find reasoning errors, but can correct them given the error location",2024,full_text,include,localized backtracking,C06-R2;C06-R1 (contrary)
+arxiv:2405.15793,SWE-agent: Agent-Computer Interfaces Enable Automated Software Engineering,2024,full_text,include,range edits vs whole-file rewrites,C06-R2
+arxiv:2306.09896,Is Self-Repair a Silver Bullet for Code Generation?,2024,full_text,include,repair depth vs budget,C06-R3
+doi:10.1162/tacl_a_00713,When Can LLMs Actually Correct Their Own Mistakes? A Critical Survey of Self-Correction of LLMs,2024,full_text,include,external feedback condition,C06-R4
+arxiv:2305.14325,Improving Factuality and Reasoning in Language Models through Multiagent Debate,2024,full_text,include,contrary: more rounds help up to four,C06-R3 (contrary)
+doi:10.1145/3672459,Self-Collaboration Code Generation via ChatGPT,2024,full_text,exclude,interaction-round table (Table 6) consistent with C06-R3 but three stronger links already,C06-R3
+arxiv:2303.11366,Reflexion: Language Agents with Verbal Reinforcement Learning,2023,title,exclude,not read; oracle-like test feedback (Huang et al. Table 1),C06-R4
+arxiv:2402.08115,On the Self-Verification Limitations of Large Language Models on Reasoning and Planning Tasks,2024,full_text,include,contrary for R1; link for R4,C06-R1 (contrary); C06-R4
+arxiv:2303.11366,Reflexion: Language Agents with Verbal Reinforcement Learning,2023,full_text,include,contrary: gains over 12 trials,C06-R3 (contrary)
+arxiv:2405.15793,SWE-agent (preservation),2024,full_text,exclude,revision 2: does not measure preserved content,C06-R2
+arxiv:2306.09896,Is Self-Repair a Silver Bullet for Code Generation?,2024,full_text,exclude,revision 2: breadth not rounds; moved to contrary,C06-R3
+arxiv:2304.05128,Teaching Large Language Models to Self-Debug,2024,full_text,exclude,revision 2: selective cell; moved to contrary,C06-R4
