@@ -42,3 +42,22 @@ T003-T005 (registry, hash, reading) are independent.
 
 ## Implementation strategy
 MVP = US1 merge decision; then US2 note; then US3 logs; polish. Writes only to the three lit files; no git writes.
+
+## Phase 7: Convergence
+Source: lit/review-round3-C01.json (independent re-review, round 3) and the lead's round-3 decisions (2026-12-03).
+- [X] T014 Narrow the design rebuttal in Grammar-Aligned Decoding's `bearing`/`entailment` and in C01-R2.argument_note: validating after generation avoids token-masking distortion; only blind reject-and-resample keeps the model's distribution (at the cost of retries), while repair or error-feedback re-prompting also shifts it per review contrary_reviews C01-R2 and argument_notes C01-R2 (contradicts)
+- [X] T015 Add `music_domain` to every C01-R2 link and contrary entry (ChatMusician true, Synchromesh false, PICARD false, MuPT true, Tam et al. false, GAD false) per lead decision (missing)
+- [X] T016 Drop "awaiting re-review" from C01-R2.argument_note and mark GAD's `change` as reviewed in round 3 per review argument_notes C01-R2 (partial)
+- [X] T017 Log the round-3 fixes (no new queries) as one search-log line tagged "RP-039 round3"; validate C01.json; R2 stays 3/1 per FR-007 (partial)
+
+## Phase 8: Convergence
+
+- [X] T018 Merge the twelve-tone harness (arXiv 2607.11334, W7168327706) into C01-R2 `contrary` (checks raise validity 13.3% to 48.1%, 51.9% abstain, legal output can be degenerate), revision 3, merged_from "redteam-RP-138", after identity/sha256/locator checks per FR-003 and redteam R2 missed_contrary (missing)
+- [X] T019 Merge DCCD (arXiv 2603.03305, W7133891395) into C01-R2 `contrary` (cost of hard structural constraints; drafting first +24 points) with revision 3 and merged_from "redteam-RP-138" per redteam R2 missed_contrary (missing)
+- [X] T020 Merge arXiv 2609.34994 (W7214754139) into C01-R2 `links` as music-direct premise support (base general LLM ABC admissible in 29.37% of states) and LilyBench (2606.08722, handed over by RP-038 T023) into `contrary` (validity 97-100% by demos without a typed layer), both revision 3, merged_from "redteam-RP-138" per redteam R2 missed_contrary (missing)
+- [X] T021 Replace "removes whole classes of such errors" with "detects" in C01-R2.revised_text and argument_note; state post-hoc validation vs decoding-time constraints in the reason text per redteam R2 overstated_links, must_answer and lead rule 3 (contradicts)
+- [X] T022 Make GPT-4's 94.6% parseable (about 5% malformed) the operative baseline in revised_text and argument_note, GPT-3.5 65.4% secondary per redteam R2 cherry_picking and lead rule 3 (partial)
+- [X] T023 Mark Synchromesh and PICARD `directness` indirect, as decoding-time constraint methods on code/SQL, in their entries per redteam R2 directness_disputes and lead rule 3 (partial)
+- [X] T024 Answer the twelve-tone finding (rule-valid output can be musically degenerate) in C01-R2.argument_note per redteam R2 must_answer (missing)
+- [X] T025 Add `redteam_response` to C01-R2 mapping each R2 finding to answer a/b/c/d per lead rule 1 (missing)
+- [X] T026 Log identity lookups as search-log lines tagged "RP-039 redteam", add screening rows, validate C01.json and recount R2 links/direct per FR-007 (missing)
