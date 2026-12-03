@@ -69,6 +69,16 @@ MVP = US1. Then the note, then the directness statement. Stop and report on any 
 
 ## Phase 7: Convergence
 
-- [ ] T017 Lead aligns the `directness` of counted link arxiv:2611.23307 in `docs/lab/paper/lit/C12.json` with the round-2 review label (`indirect`) per FR-007 (contradicts)
-- [ ] T018 Independent re-review of the 4 merged links and 3 merged contrary entries of C12-R3; count those that pass per FR-001 / FR-010 (partial)
-- [ ] T019 Reviewer confirms the ICPE exclusion (scout label direct) and weighs Exactly-Once as non-independent of Li 2026 (same single author) per FR-007 (partial)
+- [X] T017 Lead aligns the `directness` of counted link arxiv:2611.23307 in `docs/lab/paper/lit/C12.json` with the round-2 review label (`indirect`) per FR-007 (contradicts)
+- [X] T018 Independent re-review of the 4 merged links and 3 merged contrary entries of C12-R3; count those that pass per FR-001 / FR-010 (partial)
+- [X] T019 Reviewer confirms the ICPE exclusion (scout label direct) and weighs Exactly-Once as non-independent of Li 2026 (same single author) per FR-007 (partial)
+
+## Phase 8: Convergence
+
+- [X] T020 Set counted link arxiv:2611.23307 (Li 2026) `directness` to `indirect` with a `lead_fix` (no LLM in the loop; review-round3-C12) per FR-007 / T017 (contradicts)
+- [X] T021 Rewrite C12-R3 `argument_note` per review-round3-C12: 56% in flight and 74% redelivery stated separately; Verified Tool Calls baseline instructed to retry (one model, two templates); Huang dropped; LLM-agent evidence from two independent groups (never "several studies"); concession = Exactly-Once keys at the callee (28% to 4%, 99%) and no client policy is exactly-once without a key; tool side effects vs double billing; no "pending re-review" per FR-006 (contradicts)
+- [X] T022 Correct the Verified Tool Calls contrary bearing: verify-only (no resend) matched or beat verify-before-retry (about 80% vs 72% success, 20% vs 28% duplicates), which favours no automatic resend per FR-006 (contradicts)
+- [X] T023 Set `review_status`: Exactly-Once and Verified Tool Calls counted; RetryBench and Metastable Failures partial, not counted; contrary entries reviewed; record that Exactly-Once and Li 2026 weigh as one source per FR-010 / T018 / T019 (partial)
+- [X] T024 Field fixes: RetryBench finding limited to one model (GPT-5.6 Luna) for the 10/40 vs 39/40 swing; Verified Tool Calls limitation names Gemini Flash-Lite and the retry instruction; Exactly-Once contrary adds "waiting works only with a short known in-flight bound"; arxiv:2504.08865 `openalex` W6910750859 per FR-002 (partial)
+- [X] T025 Append screening rows for unread leads Sun (2026) and IdempotencyBench (Gopnal Swamy 2026), cited in Exactly-Once Sec 2, with claim_reason C12-R3 per FR-005 (missing)
+- [X] T026 Append a round-3 section to `specs/rp-084-c12-r3-evidence/verification.md` (counted 6, 2 direct from 2 groups) and correct the 2504.08865 OpenAlex row per plan: audit trace (partial)

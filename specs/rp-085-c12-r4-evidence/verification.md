@@ -28,3 +28,23 @@ re-review; 0 dropped.**
 Checklist `checklists/evidence.md` (0/20) stays open for the independent reviewer; implementation proceeded.
 
 **Status: implemented, awaiting re-review.**
+
+## Round 3 (review-round3-C12, lead decisions of 2026-12-03)
+
+Verdicts: False Success, Truncated Reasoning and Budget Boundary Effects are supports and counted (direct). Illusion of
+Success is partial and not counted (policy violations in completed tasks, not termination). The merged contrary entry
+is accepted. Fixes in `lit/C12.json` (backup `sk-c12/backup-r3/`):
+
+| Item | Fix |
+|---|---|
+| False Success | venue: ICML 2026 FAGEN workshop (own read, p. 1 footnote); entailment limited to "misreported termination is common", with the transfer limit (false successes end normally and would carry a "completed" stop reason) |
+| False Success contrary | 3% is one dual-control domain; the author's caveat that more environments are needed to isolate causality (own read, p. 1) |
+| Illusion of Success | partial; 27-78% removed from the note |
+| Truncated Reasoning | entailment: partial quality only, not stop-reason reporting |
+| Budget Boundary Effects (R4 link) | unusable prefix worded as the declared completed-only rule (eligibility by finish_reason=stop, Sec 2); "the authors recommend"; targets evaluation curves |
+| C12-R4 `revised_text` | reviewer's optional wording adopted ("unrecognised or misreported termination"), logged in `wording_log` |
+| Argument note | revision 5: 44-52% and 75.8% separate; transfer limit in the entailment; no "pending re-review" |
+
+Counts after review: **counted 7 (5 direct)**.
+
+**Status: round-3 fixes applied.**

@@ -15,7 +15,7 @@ Identity via OpenAlex (bearer header), Crossref and the USENIX proceedings page,
 | arxiv:2608.02645 | OpenAlex W7172533695, 3 authors match | arxiv-2608.02645.pdf | match | Abstract; Sec 6.2 Fig. 2; Sec 6.3 Fig. 3; Sec 6.4 | include, direct | links + contrary | Finding corrected: retry-only duplicates 32/52/76% (record_invoice) and 20/44/72% (activate_customer) at low/medium/high faults; wrapper 0-20%. Setting: simulated tools, one model, seed 42. Contrary: verify-before-retry |
 | url:...osdi22/presentation/huang-lexiang | USENIX OSDI 2022 page and PDF header (Lexiang Huang et al.); not found in OpenAlex title search | usenix-osdi22-huang-metastable.pdf | match | Abstract; Sec 3, Table 1 | include, indirect | links | 22 incidents, 11 organizations; retry policy the most common sustaining effect (over half); no LLM, load amplification rather than billing |
 | doi:10.1145/3676151.3719372 | Crossref + OpenAlex W4410049399 (ICPE 2025); twin arXiv 2501.12469 v2 | arxiv-2501.12469.pdf | match | Abstract; MTBF/MTTR results | exclude (scout: direct) | none | Outage frequency and recovery time do not show uncertain execution or duplicate effects: fails the why test for C12-R3. Screening row logged |
-| arxiv:2504.08865 | Not matched by arXiv DOI in OpenAlex; title search found ISSRE 2025, doi:10.1109/issre66568.2025.00044 (W4416222629) | arxiv-2504.08865.pdf | match | Sec VI-G | include, indirect | contrary only | 19.7% of GenAI cloud incidents self-recovered, e.g. by back-off retry; provider-internal retry, not client resend |
+| arxiv:2504.08865 | OpenAlex W6910750859 for the arXiv DOI (corrected in round 3: my filter query missed it); title search found ISSRE 2025, doi:10.1109/issre66568.2025.00044 (W4416222629) | arxiv-2504.08865.pdf | match | Sec VI-G | include, indirect | contrary only | 19.7% of GenAI cloud incidents self-recovered, e.g. by back-off retry; provider-internal retry, not client resend |
 
 All merged items: `music_domain: false`, `review_status: "awaiting re-review"`, scout finding kept in
 `scout_finding` where reworded (and `scout_locator` for contrary entries).
@@ -38,3 +38,30 @@ awaiting re-review; 1 dropped (ICPE).**
 Checklist `checklists/evidence.md` (0/20) stays open for the independent reviewer; implementation proceeded.
 
 **Status: implemented, awaiting re-review.**
+
+## Round 3 (review-round3-C12, lead decisions of 2026-12-03)
+
+Verdicts: Exactly-Once and Verified Tool Calls are supports and counted (direct). RetryBench and Metastable Failures
+are partial and not counted. All 3 merged contrary entries are accepted. Fixes in `lit/C12.json` (backup
+`sk-c12/backup-r3/`):
+
+| Item | Fix |
+|---|---|
+| Li 2026 (arxiv:2611.23307) | `directness` indirect in link and contrary (no LLM in the loop), `lead_fix`; resolves T017 |
+| Exactly-Once / Li 2026 | `independence_note`: same sole author, counted as two links but weighed as one source; R3 direct evidence comes from 2 independent groups (Li; Mansoor et al.) |
+| Exactly-Once | 56% (in flight) and 74% (redelivery) stated separately; transfer limit (tool side effects, not LLM billing) |
+| Exactly-Once contrary | keys attached in 98% of episodes; waiting works only with a short, known in-flight bound (own read, Abstract and Sec 1); bearing names keys at the callee as the real counter |
+| Verified Tool Calls | limitations name Gemini Flash-Lite and the baseline's instruction to retry (own read, Sec 4.6) |
+| Verified Tool Calls contrary | bearing was inverted; corrected: verify-only (no resend) about 80% success / 20% duplicates vs 72% / 28% for verify-before-retry (own read, Sec 6.3) |
+| RetryBench | finding limited to GPT-5.6 Luna (10/40 vs 39/40; Sol and Terra 40/40) and to Terra and GPT-5.4 for option order; partial |
+| Metastable Failures | partial: load amplification, not duplicate execution; dropped from the note |
+| arxiv:2504.08865 contrary | `openalex` W6910750859; table row above corrected |
+| Screening | 2 unread leads logged as `defer`: Sun (2026, Research Square) and IdempotencyBench (Gopnal Swamy 2026) |
+| Argument note | revision 5: Huang dropped; "two independent LLM-agent studies"; the concession is now Exactly-Once keys and the impossibility result; double billing vs external effect; no "pending re-review" |
+
+ICPE drop confirmed by the reviewer and the lead (T019). Identity source for round 3: none queried; the OpenAlex ID
+comes from the reviewer's lookup.
+
+Counts after review: **counted 6 (2 direct, from 2 independent groups)**.
+
+**Status: round-3 fixes applied.**

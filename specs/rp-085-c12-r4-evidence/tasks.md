@@ -66,5 +66,14 @@ MVP = US1. Then the note, then the directness check. Stop and report on any iden
 
 ## Phase 7: Convergence
 
-- [ ] T014 Independent re-review of the 4 merged links and 1 merged contrary entry of C12-R4; count those that pass per FR-001 / FR-009 (partial)
-- [ ] T015 Reviewer confirms Budget Boundary Effects as a C12-R4 link while it stays a C12-R1 contrary entry (RP-082 deviation) per FR-007 (partial)
+- [X] T014 Independent re-review of the 4 merged links and 1 merged contrary entry of C12-R4; count those that pass per FR-001 / FR-009 (partial)
+- [X] T015 Reviewer confirms Budget Boundary Effects as a C12-R4 link while it stays a C12-R1 contrary entry (RP-082 deviation) per FR-007 (partial)
+
+## Phase 8: Convergence
+
+- [X] T016 Rewrite C12-R4 `argument_note` per review-round3-C12: drop the Illusion of Success 27-78%; give 44-52% (tau2) and 75.8% (AppWorld) separately; put the transfer limit in the entailment (stop reasons expose cap, timeout and error terminations; false successes end normally and would carry a "completed" stop reason, so completion must be checked against state); "the authors recommend" for Budget Boundary Effects; no "pending re-review" per FR-006 (contradicts)
+- [X] T017 Set `review_status`: False Success, Truncated Reasoning, Budget Boundary Effects counted; Illusion of Success partial, not counted (policy violations, not termination); contrary reviewed per FR-009 / T014 (partial)
+- [X] T018 Budget Boundary Effects R4 entry: word the unusable prefix as the paper's declared completed-only rule, note eligibility by finish_reason=stop, "the authors recommend" for evaluation curves per T015 (partial)
+- [X] T019 False Success: add the ICML 2026 FAGEN workshop venue, limit `entailment` to "misreported termination is common", add the one-domain caveat to its contrary entry per FR-002 (partial)
+- [X] T020 Adopt the reviewer's optional C12-R4 `revised_text` ("unrecognised or misreported termination") and log it in `wording_log` per FR-007 (partial)
+- [X] T021 Append a round-3 section to `specs/rp-085-c12-r4-evidence/verification.md` (counted 7, 5 direct) per plan: audit trace (partial)

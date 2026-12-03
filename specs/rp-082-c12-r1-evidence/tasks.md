@@ -72,6 +72,16 @@ failure instead of guessing.
 
 ## Phase 7: Convergence
 
-- [ ] T017 Lead's independent re-review of the 5 merged C12-R1 links (arxiv:2609.28585, arxiv:2502.02542, doi:10.18653/2026.findings-emnlp.363, doi:10.1109/hpca68181.2026.11408569, doi:10.18653/v1/2023.emnlp-main.614) and 2 merged contrary entries; only then may they count in `claim-evidence-matrix.csv`; status stays "implemented, awaiting re-review" per FR-010, SC-002 (partial)
-- [ ] T018 Reviewer to confirm the deviation from research D4: Budget Boundary Effects (arxiv:2609.38699) merged into C12-R1 `contrary` only, not `links`, because as support it fails the why test (see `verification.md`) per plan: research D4 (contradicts)
-- [ ] T019 Reviewer to confirm two label decisions recorded in `verification.md`: CoIn set to `indirect` (scout: direct) and Do NOT Think That Much `version` set to published ICML 2025 (scout: preprint) per FR-007 (partial)
+- [X] T017 Lead's independent re-review of the 5 merged C12-R1 links (arxiv:2609.28585, arxiv:2502.02542, doi:10.18653/2026.findings-emnlp.363, doi:10.1109/hpca68181.2026.11408569, doi:10.18653/v1/2023.emnlp-main.614) and 2 merged contrary entries; only then may they count in `claim-evidence-matrix.csv`; status stays "implemented, awaiting re-review" per FR-010, SC-002 (partial)
+- [X] T018 Reviewer to confirm the deviation from research D4: Budget Boundary Effects (arxiv:2609.38699) merged into C12-R1 `contrary` only, not `links`, because as support it fails the why test (see `verification.md`) per plan: research D4 (contradicts)
+- [X] T019 Reviewer to confirm two label decisions recorded in `verification.md`: CoIn set to `indirect` (scout: direct) and Do NOT Think That Much `version` set to published ICML 2025 (scout: preprint) per FR-007 (partial)
+
+## Phase 8: Convergence
+
+- [X] T020 Rewrite C12-R1 `argument_note` per review-round3-C12: containment result attached only to the persistent-billable-state study (maximum 14,293x, under attack, offline replay), OverThink only 12-46x decoy blow-ups, "latency" for the HPCA heavy tail, no "pending re-review" per FR-006 (contradicts)
+- [X] T021 Set `review_status` of the 5 merged C12-R1 links and 2 merged contrary entries to the round-3 verdict (independent-review-round3-C12, 2026-12-03) per FR-010 / T017 (partial)
+- [X] T022 CoIn: add Fig. 1 (reasoning tokens an order of magnitude above answer tokens) to `locator`/`finding`; limit `entailment` to "billed reasoning cost is large and opaque"; keep `indirect` per FR-007 / T019 (partial)
+- [X] T023 Budget Boundary Effects R1 contrary: word the unusable prefix as the paper's declared completed-only rule, add the "does not establish equal-compute superiority" caveat and advisory overshoot (cost > cap) per T018 (partial)
+- [X] T024 Do NOT Think That Much contrary: `year` 2025, `venue` ICML 2025, `openalex` W4405957960 per T019 (partial)
+- [X] T025 HPCA entry: say latency/GPU compute, not provider dollars; persistent-billable-state `entailment` reworded per the reviewer per FR-006 (partial)
+- [X] T026 Append a round-3 section to `specs/rp-082-c12-r1-evidence/verification.md` (counted 9, 4 direct) per plan: audit trace (partial)

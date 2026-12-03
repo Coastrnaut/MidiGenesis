@@ -51,3 +51,13 @@ and `SPECIFY_FEATURE_NO_PERSIST=1`; Python runs with `-I`.
 ## Implementation strategy
 
 MVP = US1 (node without edges is not mergeable, so US2 follows immediately). Reopen the node if any C12 reason changes at re-review.
+
+## Phase 6: Convergence
+
+- [X] T011 Restate the rebuttal "billable LLM calls lack idempotency guarantees" as a design fact about the providers MidiGenesis uses (documentation, not literature) or drop it in `docs/lab/paper/argument-nodes/C12.md` per FR-003 (contradicts)
+- [X] T012 Rewrite Qualifiers: LLM evidence mostly 2026 preprints (several single-author); R2 measures serving latency, not spend; R3 measures tool side effects, not billing; no music tools per FR-001 / review node_review (partial)
+- [X] T013 Add the false-success counter (a stop reason does not catch a false completion; state checks did) and name Exactly-Once keys (28% to 4%) without the "pending" marker in the counterargument/response per FR-004 (missing)
+- [X] T014 Cite Exactly-Once or Verified Tool Calls in Warrant R3 with "tool side effects" as the limit, and say "two independent groups" per FR-003 (partial)
+- [X] T015 Align the Claim with "predictable and visible", drop all "pending" markers, keep <= 275 words per FR-006 / FR-009 (partial)
+- [X] T016 Adopt the reviewer's `revised_claim` in `docs/lab/paper/lit/C12.json`, fix the stale "two works only" in `gaps` (add: no study tests reservation or no-resend for LLM billing; R3 LLM-agent evidence from two groups), log both in `wording_log` per plan D1 (missing)
+- [X] T017 Update `specs/rp-129-c12-argument/trace.md` for the revised node per plan: trace (partial)
