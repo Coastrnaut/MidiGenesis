@@ -79,3 +79,16 @@ Source: lit/review-round3-C01.json (independent re-review, round 3) and the lead
 - [X] T033 Rewrite C01-R4 revised_text and argument_note per the review's proposed R4 text: state attribute-extractor error, describe X2 as a tie at ceiling with no LLM (no system evidence of an advantage), compiler "designed to" not achieved; note MusicRLVR still falls to 0.419 at four constraints per review-round4 argument_notes C01-R4 and claim_wording (partial)
 - [X] T034 Run and log a contrary/no-direct search of at least 6 queries for the new R4 and write the C01-R4 `no_direct_search` string (narrow gap: no study compares a deterministic compiler with a learned attribute-conditioned realiser on the same brief) per review-round4 no_direct_search_review (missing)
 - [X] T035 Record Tan et al.'s published ISMIR 2022 version (Zenodo 10.5281/zenodo.7316792) in the displaced C07 block and log "RP-041 round4" per review-round4 contrary_reviews and FR-007 (partial)
+
+## Phase 10: Convergence
+
+- [X] T036 State the learned-realiser gap per encoded field in C01-R4 revised_text and argument_note: key 57.42% but tempo 92.71% and time signature 99.14% (MuseCoco Table 13), chords 40.63% base and 65.27-78.33% after targeted training (MuseBarControl Table 1); large for key and chords, small for tempo and metre per review-round5 links C01-R4, reason_tests C01-R4 and claim_wording (contradicts)
+- [X] T037 Add the MuseBarControl base 40.63% to its finding and fix its author string ("Haiming Xu") per review-round5 links C01-R4 (partial)
+- [X] T038 Remove the R1 text copied into the MuseCoco R4 limitations (21 prompts, ambiguity, unmatched arms) and temper "Table 12 puts the text-to-attribute stage near 100%" with Table 6 (75.88-78.11% on 17 musician-written texts) per review-round5 links C01-R4 and missed_support (contradicts)
+- [X] T039 Replace "left to the LLM"/"LLM-dependent" with "not controlled by code alone" in the twelve-tone R4 link, revised_text and argument_note, and state that the near-ceiling Table 6 properties are enforced by the harness's own repair (row projection) and measured by its own checkers, so near-ceiling there is close to true by design per review-round5 links C01-R4 and reason_tests (contradicts)
+- [X] T040 Fix the 0.797 vs 0.419 conflation in the R4 contrary entry and argument_note ("0.797 on Mixed; over all items 0.992 at one constraint and 0.419 at four (Fig. 1)") and add source_url and cache_sha256 to that revision-3 contrary entry; say the extractor-error point is unmeasured per review-round5 contrary_reviews C01-R4 and argument_notes C01-R4 (contradicts)
+- [X] T041 Add round-5 redteam_response items for R4, keep the "needs a blind red team" open item, log "RP-041 round5" per review-round5 redteam_needed and FR-007 (partial)
+
+## Phase 11: Convergence
+
+- [X] T042 Rerun the C01-R4 contrary/no-direct trail on the arXiv API (OpenAlex if the budget allows), log and screen the results, and update the R4 no_direct_search string per review-round5 no_direct_search_review C01-R4 and fixes_needed (missing)
