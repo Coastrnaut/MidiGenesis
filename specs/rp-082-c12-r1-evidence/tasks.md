@@ -128,3 +128,10 @@ failure instead of guessing.
 ## Phase 12: Convergence
 
 - [X] T057 Correct C12-R1 redteam_response items 0 ("recovers much of the loss") and 10 ("cites black-box prompt-only predictors") to the round-5 readings (forcing recovers only part; "nonlinear methods", prompt-only predictors in Robust Length Prediction Sec 3.2) per review-round5-C12 contrary_reviews (contradicts)
+
+## Phase 13: Convergence
+
+- [X] T058 Budget Internalization (arxiv:2611.26172) entailment: replace "+8.9 pp from 1.11%" with the matched-cap pair (about a 4.2k total cap: AIME 0.56% to 9.44% against 78.33% at 64K; GPQA 4.04% to 60.27% against 78.28% at 64K; App. Table 7), "little on AIME and most on GPQA", verbatim per review-round6-C12 W1 / FR-007 (contradicts)
+- [X] T059 C12-R1 `argument_note` (revision 9): "recovers little on AIME (+8.9 pp at 4K, far below the 64K accuracy) and most on GPQA (+56.2 pp, 60% against 78% at 64K; Budget Internalization)" verbatim per review-round6-C12 W1b / FR-006 (contradicts)
+- [X] T060 C12-R1 redteam_response[0] response: "0.56% to 9.44% at a 4,216-token total cap ... 60.27% against 78.28% at 64K; round-6 correction" verbatim, with a wording_log entry for every changed field per review-round6-C12 W1c (contradicts)
+- [X] T061 Append a round-6 section to `specs/rp-082-c12-r1-evidence/verification.md` (App. Table 7 read, sha256, counts 10/5 unchanged, never-break-counting check) per plan: audit trace (missing)

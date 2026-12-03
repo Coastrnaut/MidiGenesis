@@ -119,3 +119,17 @@ C12.json: `counterargument` carries the same forcing fix; `wording_log` entry. W
 | Field | Statement | Source |
 |---|---|---|
 | Warrant R3 | shipped paths never auto-resend uncertain calls; a tests-only library policy retries 5xx twice | lit/C12.json C12-R3 argument_note and gaps (code alignment 2026-12-03; src/workspace/retry_policy.cpp:60-63, :94; runWithRetryPolicy called only from tests) |
+
+## Round 6 (review-round6-C12, 2026-12-03)
+
+| Field | Statement | Source |
+|---|---|---|
+| Warrant R3 | a tests-only policy retries HTTP 500/502/503 twice (was "5xx") | lit/C12.json gaps (W2c); src/workspace/retry_policy.cpp:60-63, :94 at origin/main a3408665 |
+| Counterargument | forcing an answer recovered little on AIME, most on GPQA (was "only part") | lit/C12.json counterargument (W1d); Budget Internalization App. Table 7 |
+| Check | round-6 re-review applied | - |
+
+C12.json: `counterargument` carries the same fix (wording_log); claim-level `redteam_response` CL-04 (c) answers the
+round-6 findings (1)-(5). Words: 260 in the six fields with bold labels, 251 without (whitespace split, heading and
+Check line excluded); <= 275. Counts R1 10/5, R2 6/4, R3 6/2, R4 7/5 (unchanged).
+
+**Status: round-6 re-review applied.**

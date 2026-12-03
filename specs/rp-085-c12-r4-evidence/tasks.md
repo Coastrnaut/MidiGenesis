@@ -108,3 +108,8 @@ MVP = US1. Then the note, then the directness check. Stop and report on any iden
 - [X] T041 Add a redteam_response item (c) for red-team evidence doi:10.52202/085713-4082 (Cemri et al., MAST, mixed): already a counted link, red-team figures premature termination 6.2% and missing verification 8.2%; cite the 12.4% not-recognising-completion share in the argument_note's "frequent" (revision 8) per review-round5-C12 redteam_response_review (missing)
 - [X] T042 Set `verdict_proposed` to "partial" on link doi:10.1007/978-3-032-37682-4_29 (The Illusion of Success) per review-round5-C12 verdict_proposed_audit (contradicts)
 - [X] T043 Append a round-5 section to `specs/rp-085-c12-r4-evidence/verification.md` (counted 7, direct 5) per plan: audit trace (missing)
+
+## Phase 12: Convergence
+
+- [X] T044 C12-R4 `argument_note` (revision 9): split the chained clauses with semicolons ("of annotated multi-agent failures; AgentBench finds such endings frequent; and False Success finds") with a wording_log entry per review-round6-C12 W4 / argument_notes C12-R4 (partial)
+- [X] T045 Record the round-6 Cemri re-verification (supports/indirect, 12.4% and 6.2% verified) and Illusion of Success partial in a round-6 section of `specs/rp-085-c12-r4-evidence/verification.md` (counts 7/5 unchanged) per plan: audit trace (missing)

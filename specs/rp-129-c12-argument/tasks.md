@@ -102,3 +102,11 @@ MVP = US1 (node without edges is not mergeable, so US2 follows immediately). Reo
 ## Phase 11: Convergence
 
 - [X] T041 Add a row to `trace.md` for the code-alignment C12 node change: Warrant R3 sentence (shipped paths never auto-resend uncertain calls; a tests-only policy retries 5xx twice), sourced to lit/C12.json C12-R3 argument_note and gaps (code alignment; src/workspace/retry_policy.cpp:60-63, :94), so every node sentence stays traced per quickstart trace audit (partial)
+
+## Phase 12: Convergence
+
+- [X] T042 `lit/C12.json` counterargument and node Strongest counterargument: "recovering little on AIME and most on GPQA" / "recovered little on AIME, most on GPQA" verbatim, with a wording_log entry per review-round6-C12 W1d / node_review (contradicts)
+- [X] T043 Node Warrant R3: "(a tests-only policy retries HTTP 500/502/503 twice)" per review-round6-C12 W3 (contradicts)
+- [X] T044 Node Check: "round-6 re-review applied"; node <= 275 words (state the counting rule) per review-round6-C12 W6 (partial)
+- [X] T045 Add claim-level redteam_response item CL-04 (answer_type c) answering the round-6 review findings (1)-(5) per reconcile brief answer codes (missing)
+- [X] T046 Append a round-6 section to `specs/rp-129-c12-argument/trace.md` (changed node sentences, sources, word count, counts per reason) per plan: trace (missing)
