@@ -1,0 +1,303 @@
+{
+ "reviewer": "independent-review-round7-C11",
+ "date": "2026-12-03",
+ "scope": "Round-7 independent re-review of C11 (RP-078..RP-081, RP-128): everything changed in lit/C11.json and argument-nodes/C11.md since review-round6-C11.json (commit be379ef6), i.e. ef655091 (round-6 wording fixes: surface-form attribution, Reddy arithmetic exception, R1 note Cai/Atil wording, R2 finish_reason wording, Rajesh format wording and locator, Tam answer_type, Yang response text, Zhu verdict_proposed) and 1d809e76 (code alignment of paper-code-mismatches item 3: pinned -> recorded model versions; newest-Opus connect step; gaps code sentence), plus the two new search-log lines. Red-team file lit/redteam-C11.json (RP-148) re-checked for answers. Code facts checked against origin/main (a3408665; the cited lines are unchanged from 753a1b38). File name sorts after review-round6-C11.json, so its verdicts override earlier ones for the same reason+work_key; links not listed keep earlier verdicts.",
+ "method": "Identity: OpenAlex with bearer header: W7162104115 (Reddy 2026, 1 author), W7105244203 (Rajesh et al. 2025, 8 authors), W4416117489 (Cai et al. 2025, 4 authors), doi:10.48550/arxiv.2408.04667 -> W4402385990 (Atil et al. 2024, 13 authors); all match the records (Crossref/DataCite checks of round 6 carried for the same DOIs). sha256 recomputed in C:/GIT/MidiGenesis/docs/pdf: rs-9776212-v1.pdf 4352910d..., arxiv-2511.05502.pdf 7139eb28..., arxiv-2504.04715.pdf 0397bc30... (all match the records); arxiv-2408.04667.pdf 8aa6e2f2... (the Atil record carries no cache fields). Full text read by the reviewer with pdftotext -layout: Reddy Sec 3.2-3.3, Sec 4.1, Sec 4.4; Cai Sec 4.1.5 and 4.1.6; Rajesh pp. 2-3 (setup, quantization list, ranking, MLC ablation, MPS) and Table 1; Atil Abstract and Sec 7.1 (Fig. 1, Table 2 text). Code: git show origin/main:<path> for src/ai/claude_connect.cpp, src/ai/audit.cpp, include/midigenesis/ai/audit.h, include/midigenesis/ai/budget.h, src/ai/stream.cpp, src/ai/smoke_evidence.cpp, src/ai/provider.cpp, src/ai/resilience.cpp, src/ai/structured.cpp, src/ai/model_parameters.cpp, include/midigenesis/qt/llm.h, include/midigenesis/qt/provider_factory.h, plus git grep for latency/elapsed/probe/infrastructure. Counts simulated with tools/integrate.py countable() and the revision<3-or-source_url+sha256 provenance rule, with this file included. Directness for C11 = mechanism tested in LLM agents or applications (provider APIs or local runtimes), as rounds 3-6.",
+ "links": [
+  {
+   "reason": "C11-R1",
+   "work_key": "doi:10.52202/085713-5547",
+   "reviewer": "independent-review-round7-C11",
+   "identity": "ok (Crossref NeurIPS 38, 26 authors; round 6)",
+   "locator_checked": "no (not changed; round-3 reading carried)",
+   "finding_accurate": "not re-checked",
+   "verdict": "partial",
+   "directness": "direct",
+   "full_text": "not re-read this round",
+   "notes": "Only verdict_proposed changed (supports -> partial), as round 6 asked. Effective verdict stays partial; restated so the latest review file carries it. Not counted."
+  }
+ ],
+ "contrary_reviews": [
+  {
+   "reason": "C11-R1",
+   "work_key": "doi:10.21203/rs.3.rs-9776212/v1",
+   "reviewer": "independent-review-round7-C11",
+   "identity": "ok (OpenAlex W7162104115, 1 author, 2026; sha256 4352910d... matches)",
+   "locator_checked": "yes (Sec 3.3 p. 5; Sec 4.1 p. 6; Sec 4.4 pp. 8-9)",
+   "accurate": "no: the new arithmetic clause repeats an internal inconsistency of the paper as fact",
+   "notes": "The round-6 clause 'except arithmetic, where 4 of 22 cells fell below 75% (the Sec 4.4 empty-output case)' copies Sec 4.1 ('18 of 22 cells achieved >= 75%; the four exceptions are discussed in Section 4.4'). But Sec 4.4 describes two cells (GPT-OSS-20B on DeepInfra and Novita) that returned 100% empty visible content on factual, arithmetic and creative prompts (max_tokens 30 for factual and arithmetic, Sec 3.3). Two empty cells cannot give four arithmetic exceptions, and they contradict Sec 4.1's 'all 22 cells achieved at least 75%' on factual prompts. The paper does not reconcile these counts. The finding should report Sec 4.1 as the author's counts and name the conflict, and 'task correctness was similar across cells' should exclude the empty-output cells. The surface-form bearing still holds for the non-empty cells."
+  },
+  {
+   "reason": "C11-R3",
+   "work_key": "arxiv:2511.05502",
+   "reviewer": "independent-review-round7-C11",
+   "identity": "ok (OpenAlex W7105244203, 8 authors, 2025; sha256 7139eb28... matches)",
+   "locator_checked": "yes (p. 2 setup and quantization list; p. 3 ranking and MPS; Table 1; MLC ablation)",
+   "accurate": "mostly",
+   "notes": "Locator now includes p. 2 and Table 1 as asked. 'The paper does not hold the weight format fixed across runtimes' is close but not literally supported. The paper lists FP16/bf16 baselines plus int8/int4 variants per runtime and says it logs the format of each run. It does not say which format each ranking figure used. The one within-runtime ablation (MLC: AWQ 4-bit about 210 tok/s vs 190 tok/s in FP16) shows format moved throughput by about 10%, against about 30x across runtimes. Optional precision fix below; the bearing (record runtime, format and hardware; never read latency as locality) is unaffected."
+  },
+  {
+   "reason": "C11-R1",
+   "work_key": "arxiv:2504.04715",
+   "reviewer": "independent-review-round7-C11",
+   "identity": "ok (OpenAlex W4416117489, 4 authors, 2025; sha256 0397bc30... matches)",
+   "locator_checked": "yes (Sec 4.1.5 with Fig. 3; Sec 4.1.6)",
+   "accurate": "yes",
+   "notes": "The new R1-note clause 'though local inference across frameworks was largely consistent' matches Sec 4.1.5 (said of Llama-3-8B local runs, against which quantized and fine-tuned variants diverge); Fig. 3's below-5% cross-provider agreement is Gemma-2-9B. Sec 4.1.6 adds that logprob traces 'can diverge across stacks' for the same model, so 'largely' is the right strength. Accurate; no change needed."
+  },
+  {
+   "reason": "C11-R4",
+   "work_key": "arxiv:2408.04667",
+   "reviewer": "independent-review-round7-C11",
+   "identity": "ok (OpenAlex W4402385990, 13 authors, 2024; arXiv v5; docs/pdf/arxiv-2408.04667.pdf sha256 8aa6e2f2...)",
+   "locator_checked": "yes (Abstract; Sec 7.1, Fig. 1, Table 2)",
+   "accurate": "yes",
+   "notes": "'Up to 15%' accuracy variation across naturally occurring runs is in the Abstract and Sec 7.1 (Fig. 1); Table 2 holds per-model BestAcc/WorstAcc. The R1 note now cites it for accuracy variation, which fixes the round-6 misattribution. Atil also says models are far more stable at the parsed-answer level than at the string level (Sec 7.1, TARa vs TARr), so it partly supports the surface-form reading as well. Record hygiene: the entry sits only under R4 and has no cache_file, cache_sha256, source_url or verified block, although the R1 note now relies on it. Add also_bears_on C11-R1, the cache fields and locator 'Abstract; Sec 7.1, Fig. 1, Table 2'."
+  }
+ ],
+ "reasons": [
+  {
+   "id": "C11-R1",
+   "countable_links": 4,
+   "direct_links": 2,
+   "comment": "HELM (direct), HAL (direct), Biderman et al. (indirect), OLMES (indirect); Kapoor et al. 2024 and Zhu et al. partial. Unchanged; gate ok."
+  },
+  {
+   "id": "C11-R2",
+   "countable_links": 4,
+   "direct_links": 4,
+   "comment": "JSONSchemaBench, Chen et al., Gao et al., Verma (all direct); Tran and Kiela partial. Unchanged. Three link fields still say 'pinned version' (issue 2), which does not change the verdicts."
+  },
+  {
+   "id": "C11-R3",
+   "countable_links": 4,
+   "direct_links": 3,
+   "comment": "FrugalGPT (direct), Kapoor et al. 2024 (direct), Hybrid LLM (indirect), Lumer et al. (direct, preprint); Gu et al. partial. Unchanged. Literature warrant holds, but the 'latency is recorded' design statements do not match the code (issue 3)."
+  },
+  {
+   "id": "C11-R4",
+   "countable_links": 3,
+   "direct_links": 3,
+   "comment": "StableToolBench, Chen et al., HAL (all direct); Tam et al. partial. Unchanged; gate ok (>= 2)."
+  }
+ ],
+ "matrix_check": "claim-evidence-matrix.csv has been regenerated since round 6 and now matches: C11 R1 4/2 (HELM, Biderman, OLMES, HAL True; Kapoor 2024, Zhu False), R2 4/4, R3 4/3, R4 3/3 (Tam False). The simulation with this file gives the same counts. Provenance: all revision-3 links have source_url, cache_sha256 and access full_text; the T028 counting-check line in search-log-C11.jsonl now records its result.",
+ "verdict_proposed_check": "Zhu et al. verdict_proposed is now partial, matching the effective verdict. No downgrade sits only in verdict_proposed.",
+ "redteam_answer_types": {
+  "verdict": "complete",
+  "comment": "lit/redteam-C11.json (RP-148) has must_answer items for R1-R4 and a claim-level strongest counterargument. C11.json answers every item: R1 8 items (b,c,c,c,c,b,c,c), R2 8, R3 9, R4 8, claim level CL-01..CL-04, all with answer_type a-d. Both round-6 questionable codes are fixed: Tam item is now c, and the Yang response names both the SSRN and the Finance Research Letters attempts. Substance still holds: R1 deletes the confound phrase and concedes contract-model interaction and below-contract serving differences; R2 concedes reduce-not-prevent, Reddy Sec 4.4 and Cai/Zhang substitution, and names output validation (now also the finish_reason signal); R3 names runtime, weight format and hardware and keeps latency descriptive; R4 resolves Chen's double use, concedes format as capability, and adds an explicit empty-success check. The red team's R2 proposed wording used 'pinned version'; the code alignment weakened that to 'model version' with a recorded-not-pinned concession, which narrows the claim and needs no new red-team answer. No unanswered or badly answered red-team finding."
+ },
+ "code_alignment": [
+  {
+   "statement": "revised_claim and gaps: the Claude connect step selects the newest Opus available to the key rather than a user-pinned version",
+   "verdict": "correct",
+   "evidence": "src/ai/claude_connect.cpp:229-245 (selectNewestOpus: newest non-retired Opus by release date and list order); :390 (connect calls it first); :395-401 (falls back to best available only with a NoOpus 'Use it instead?' prompt). Same lines at 753a1b38 and a3408665. The selected id is then stored as the configured model (src/ai/model_parameters.cpp:304)."
+  },
+  {
+   "statement": "gaps: the version is recorded",
+   "verdict": "correct",
+   "evidence": "src/ai/stream.cpp:115 reads the served model from message_start; src/ai/audit.cpp:192 records the response model (requested model only as fallback) in each audit record; include/midigenesis/ai/budget.h:101 AttemptRecord.model."
+  },
+  {
+   "statement": "revised_claim 'no check compares the requested with the served model'; gaps 'the audit has no requested-vs-served model check'",
+   "verdict": "correct for Claude and for the audit; slightly broad as written",
+   "evidence": "src/ai/audit.cpp:192 stores one model field and compares nothing. The MG-298 smoke-evidence classifier does compare the two, but only for loopback endpoints (src/ai/smoke_evidence.cpp:232-235, 'local response model ... differs from the configured model'). For remote sends it only requires a non-empty response_model (:223-227). Say 'served Claude model' (issue 6)."
+  },
+  {
+   "statement": "revised_claim 'per-call cost and latency records'; revised_claim 'latency ... is recorded with the stated configuration and reported cache counts'; C11-R3 revised_text 'so it is recorded with the stated configuration and the provider-reported cache counts'; C11-R3 argument_note 'Latency is therefore recorded with the provider-reported cache read/write counts and compared only over interleaved repeated runs'; node Claim (final) 'per-call cost and latency records'",
+   "verdict": "contradicted for latency; correct for cost and cache counts",
+   "evidence": "Per-call records hold no latency. AuditRecord (include/midigenesis/ai/audit.h:40-57) has model, hashes, stop reason, failure, request id and token usage, with cache_creation and cache_read (src/ai/audit.cpp:23). The budget AttemptRecord (include/midigenesis/ai/budget.h:97-110) has usage, a CostEstimate from user-entered prices (:106; header :1-8 says no prices are shipped and missing prices are labelled unknown) and only waitBeforeMs (:109). Elapsed time exists only for the last exchange: LlmEndpointConfig Telemetry (include/midigenesis/qt/llm.h:117) and adapterElapsedMs (include/midigenesis/qt/provider_factory.h:178), shown in the connectivity check (src/gui/panels.cpp:844) and not persisted. git grep finds no latency, TTFT or per-call duration field in src/ai. Not in paper-code-mismatches.md; new mismatch (issue 3)."
+  },
+  {
+   "statement": "C11-R2 revised_text and argument_note: capabilities 'checked per provider and model version and backed by empirical probes'",
+   "verdict": "partly contradicted",
+   "evidence": "Request-time checks use declared per-provider capabilities: tool use, structured output, system prompt and max output tokens (src/ai/provider.cpp:184-187, validateRequest). Per-model parameters come from the provider's model list (src/ai/claude_connect.cpp:175) and a documented Claude capability table (src/ai/model_parameters.cpp:94-123, 173-184). src/ai runs no feature probe; the only probes in src are LM Studio server detection (src/gui/ai_connection.cpp:161). So 'per provider and model version' holds as declared-and-documented checks, but 'backed by empirical probes' describes no shipped code (issue 4)."
+  },
+  {
+   "statement": "C11-R2 revised_text: empty output returned as success is caught by validating each output or flagging finish_reason length with empty content; R2 note: validating every response books empty, truncated or invalid output as a failure",
+   "verdict": "correct",
+   "evidence": "src/ai/resilience.cpp:148-156 (ok + MaxTokens, which includes OpenAI 'length' per src/ai/provider.cpp:57, + empty text and no tool calls -> response.truncated, usage kept for the budget); src/ai/structured.cpp:372-373 (truncated replies are not parsed)."
+  },
+  {
+   "statement": "C11-R4 revised_text 'empty or truncated responses returned as success (finish_reason length with nonzero completion tokens) are classified as provider failures, not format failures'; R4 note 'so they are classified as provider failures'",
+   "verdict": "contradicted in detail",
+   "evidence": "Empty output at the limit is typed FailureKind::LimitExceeded 'response.truncated' (src/ai/resilience.cpp:150-156), with user remediation 'raise the output limit' (:95-99). That is an output-limit failure for the user to fix, not a provider failure. The check uses stop reason plus empty text, not completion tokens. Non-empty truncated replies become FailureKind::MalformedResponse 'structured.truncated' (src/ai/structured.cpp:372-373), the malformed-response kind also used for parse failures. src has no infrastructure/format/task category scheme (git grep finds no such categories). The design statement should match what the code does or be marked as the analysis rule (issue 5)."
+  }
+ ],
+ "argument_notes": [
+  {
+   "reason": "C11-R1",
+   "verdict": "follows",
+   "comment": "Round-6 fixes applied correctly: 'diverge across serving stacks (Gao et al.; Cai et al., preprint, Fig. 3, though local inference across frameworks was largely consistent)', surface form attributed to Reddy with the empty-output exception, and Atil now cited for accuracy variation up to 15%. Atil is recorded only under R4 (see contrary_reviews)."
+  },
+  {
+   "reason": "C11-R2",
+   "verdict": "follows from counted links; code wording over-claims",
+   "comment": "The warrant (JSONSchemaBench, Chen, Gao, Verma) supports 'declared capabilities and model names do not fix actual behaviour'. But 'so checks are made per provider and model version and backed by empirical probes' describes no shipped probe (issue 4). Verma says most endpoints returned only an alias, and the code checks no requested-vs-served match for Claude, so 'per model version' means the listed and recorded version, not a verified served one. The revised_text finish_reason clause matches the code."
+  },
+  {
+   "reason": "C11-R3",
+   "verdict": "follows from counted links; latency design statement contradicted by code",
+   "comment": "FrugalGPT, Kapoor 2024, Hybrid LLM and Lumer carry the cost and remote-latency warrant. 'Latency is therefore recorded with the provider-reported cache read/write counts and compared only over interleaved repeated runs' is stated as practice, but MidiGenesis records cache counts and cost estimates per call, not latency (issue 3). State it as the rule for any latency report, and say the build does not yet record per-call latency."
+  },
+  {
+   "reason": "C11-R4",
+   "verdict": "follows from counted links; classification wording does not match code",
+   "comment": "StableToolBench, HAL and Chen carry the warrant. 'so they are classified as provider failures' does not match the code, which types empty-at-limit output as an output-limit failure (response.truncated) and truncated text as malformed (issue 5)."
+  }
+ ],
+ "no_direct_search_review": [
+  {
+   "reason": "all",
+   "verdict": "none present",
+   "comment": "No C11 reason has a no_direct_search string. The two new search-log lines are honest: the T028 counting check with its result, and the Cai Sec 4.1.5 read behind the new R1 clause."
+  }
+ ],
+ "round6_fix_audit": [
+  {
+   "fix": "surface form attributed to Reddy only (revised_claim, counterargument field, node)",
+   "applied": "yes"
+  },
+  {
+   "fix": "R1 note: Atil accuracy, empty-output exception, Cai local consistency",
+   "applied": "yes (accurate; Atil record hygiene open)"
+  },
+  {
+   "fix": "Reddy R1 arithmetic exception",
+   "applied": "yes, but the clause inherits the paper's unreconciled Sec 4.1 vs Sec 4.4 counts (issue 1)"
+  },
+  {
+   "fix": "R2 revised_text finish_reason",
+   "applied": "yes (matches code)"
+  },
+  {
+   "fix": "revised_claim tail 'runtime and weight format'",
+   "applied": "yes"
+  },
+  {
+   "fix": "Rajesh format wording and locator",
+   "applied": "yes (optional precision, issue 8)"
+  },
+  {
+   "fix": "Tam answer_type c; Yang response text",
+   "applied": "yes"
+  },
+  {
+   "fix": "Zhu verdict_proposed",
+   "applied": "yes"
+  },
+  {
+   "fix": "node Open items Tam restated",
+   "applied": "yes (counts line still says 'after round 5'; values unchanged)"
+  }
+ ],
+ "node_review": {
+  "file": "docs/lab/paper/argument-nodes/C11.md",
+  "word_count": "274 words in the six fields with bold labels, 265 without (same counting as round 6); within 275 with 1 word spare, so fixes must be word-neutral.",
+  "experiments_match": "yes: X1 72 of 72 and 60 of 60 (experiments.md lines 37 and 39); no X experiment includes a provider; RQ11 blocked; P1a exploratory.",
+  "follows_from_counted_links": "yes for the Warrant (all cited works are counted links).",
+  "issues": [
+   "Claim (final) lists 'per-call cost and latency records' as parts of the layer, but the build records no per-call latency (issue 3). Word-neutral fix: 'per-call cost records (latency unrecorded)'.",
+   "Qualifiers 'recorded, not pinned, versions' is correct (claude_connect.cpp:229-245).",
+   "Counterargument attribution is fixed: '(Gao; Cai, preprint), mostly in surface form (Reddy, preprint)'. It is honest and conceded."
+  ],
+  "edges": "unchanged since round 6 (C10, C20 and C12 reciprocated; C04 and C13 dropped consistently)",
+  "verdict": "acceptable after the word-neutral latency fix"
+ },
+ "issues": [
+  {
+   "n": 1,
+   "severity": "fix",
+   "field": "C11.json reasons[0].contrary[4].finding (C11-R1, Reddy doi:10.21203/rs.3.rs-9776212/v1)",
+   "problem": "'except arithmetic, where 4 of 22 cells fell below 75% (the Sec 4.4 empty-output case)' and 'at least 75% of factual prompts' repeat Sec 4.1. Sec 4.4 reports two cells with 100% empty content on factual and arithmetic prompts, so the paper's counts are inconsistent.",
+   "wording_proposal": "Task correctness, by the author's Sec 4.1 counts, was similar across cells: every cell passed at least 92% of code test cases (18 of 22 at 100%), all 22 reached 75% on factual and 18 of 22 on arithmetic prompts. These counts do not reconcile with Sec 4.4, where two GPT-OSS-20B cells returned empty content on factual and arithmetic prompts."
+  },
+  {
+   "n": 2,
+   "severity": "fix",
+   "field": "C11.json reasons[1].links[2].limitations (Chen et al.); reasons[1].links[3].entailment (Gao et al.); reasons[1].links[4].entailment (Verma)",
+   "problem": "The code alignment of 1d809e76 replaced 'pinned version' in revised_claim, R2 revised_text and R2 note, but not in these three fields. T031's independent test ('no unchanged statement contradicts it') therefore fails.",
+   "wording_proposal": "Chen limitations: '... so it supports only the model-version clause.' Gao and Verma entailments: '... so capabilities must be checked per provider and model version rather than assumed ...'."
+  },
+  {
+   "n": 3,
+   "severity": "fix",
+   "field": "C11.json revised_claim; reasons[2].revised_text; reasons[2].argument_note; gaps; argument-nodes/C11.md Claim (final)",
+   "problem": "The text states per-call latency records and says latency 'is recorded with' the configuration and cache counts. The build records per-call token usage, cache counts and cost estimates but no latency (audit.h:40-57; budget.h:97-110; only last-exchange elapsed time in llm.h:117 and provider_factory.h:178). New paper-code mismatch.",
+   "wording_proposal": "revised_claim: 'per-call cost records (latency is not yet recorded per call)' for 'per-call cost and latency records'; '... so any latency report states the configuration and reported cache counts and stays descriptive' for '... so it is recorded with the stated configuration and reported cache counts and kept descriptive'. R3 revised_text: '... so latency reports state the configuration and the provider-reported cache counts, stay descriptive, and are not compared as a property of locality'. R3 note: 'Latency reports therefore state the provider-reported cache read/write counts and compare only interleaved repeated runs'. gaps: append 'Per-call records hold token usage, cache counts and a cost estimate from user-entered prices, but no latency (include/midigenesis/ai/audit.h:40-57; include/midigenesis/ai/budget.h:97-110); only the last exchange's elapsed time is kept (include/midigenesis/qt/provider_factory.h:178).' Node Claim (final): 'per-call cost records (latency unrecorded)' (word-neutral)."
+  },
+  {
+   "n": 4,
+   "severity": "fix",
+   "field": "C11.json reasons[1].revised_text; reasons[1].argument_note",
+   "problem": "'backed by empirical probes' describes no shipped code. Checks are declared per-provider capabilities (provider.cpp:184-187) plus provider-listed and documented per-model parameters (claude_connect.cpp:175; model_parameters.cpp:94-123).",
+   "wording_proposal": "revised_text: '... declared capabilities are checked per provider and model version against provider-listed and documented capabilities and backed by output validation (empirical probes would add evidence; the build runs none); ...'. Note: '... so checks are made per provider and model version against listed and documented capabilities and backed by validating each output.'"
+  },
+  {
+   "n": 5,
+   "severity": "fix",
+   "field": "C11.json reasons[3].revised_text; reasons[3].argument_note",
+   "problem": "'classified as provider failures, not format failures' with 'nonzero completion tokens' does not match the code. Empty-at-limit output is a LimitExceeded output-limit failure (response.truncated, user remediation), keyed on stop reason and empty text (resilience.cpp:95-99, 150-156). Truncated text is MalformedResponse structured.truncated (structured.cpp:372-373). No infrastructure/format/task scheme exists in src.",
+   "wording_proposal": "revised_text: '... and empty responses returned as success at the output limit (finish_reason length) are typed as output-limit failures rather than parse failures, and truncated replies are not parsed.' Note: '... and would otherwise be booked as model format failures, so they are typed as output-limit failures (raise the limit), not parse failures; ...'. If the infrastructure/format/task categories are an analysis rule rather than code, say so once in R4: 'in the analysis, failures are categorised ...'."
+  },
+  {
+   "n": 6,
+   "severity": "minor",
+   "field": "C11.json revised_claim; gaps",
+   "problem": "'no check compares the requested with the served model' is true for Claude and the audit. The smoke-evidence classifier does compare them for loopback endpoints (smoke_evidence.cpp:232-235).",
+   "wording_proposal": "'... and no check compares the requested with the served Claude model'; gaps: '... the audit has no requested-vs-served model check for Claude (src/ai/audit.cpp:192; the smoke-evidence classifier compares them only for loopback endpoints, src/ai/smoke_evidence.cpp:232-235)'."
+  },
+  {
+   "n": 7,
+   "severity": "minor",
+   "field": "C11.json reasons[3].contrary[0] (Atil, arxiv:2408.04667)",
+   "problem": "Now cited in the R1 note but recorded only under R4; no cache_file, cache_sha256, source_url or verified block; locator omits the Abstract and Fig. 1 where 'up to 15%' is stated.",
+   "wording_proposal": "Add also_bears_on ['C11-R1']; locator 'Abstract; Sec 7.1, Fig. 1, Table 2'; cache_file 'arxiv-2408.04667.pdf', cache_sha256 '8aa6e2f2488397d0ce305e8c97461d55123f87dbaa440230424a87f59d024056', source_url 'https://arxiv.org/pdf/2408.04667v5', openalex 'W4402385990'."
+  },
+  {
+   "n": 8,
+   "severity": "optional",
+   "field": "C11.json reasons[2].contrary (Rajesh, arxiv:2511.05502).finding",
+   "problem": "'does not hold the weight format fixed' asserts more than the paper reports.",
+   "wording_proposal": "'...; the paper does not report which weight format each ranking figure used (runtimes support different formats: ...); in its one within-runtime ablation MLC ran about 210 tok/s at AWQ 4-bit vs 190 tok/s in FP16'."
+  },
+  {
+   "n": 9,
+   "severity": "minor",
+   "field": "argument-nodes/C11.md Open items",
+   "problem": "'counts after round 5' is still accurate in value but stale in label.",
+   "wording_proposal": "'counts after round 7: R1 4/2, R2 4/4, R3 4/3, R4 3/3 (unchanged since round 5)'."
+  },
+  {
+   "n": 10,
+   "severity": "process",
+   "field": "specs/rp-128-c11-argument/tasks.md T031",
+   "problem": "Ticked, but its independent test ('no unchanged statement contradicts it') fails on issues 2-5.",
+   "wording_proposal": "Add a converge task for issues 2-5 and log the latency and probe mismatches in paper-code-mismatches.md (new items), with manuscript.md §3.4 checked for the same wording."
+  }
+ ],
+ "claim_wording": {
+  "claim": "C11",
+  "revised_claim_issue": "Recorded-not-pinned code alignment is correct. Remaining: latency records (issue 3), 'served Claude model' (issue 6). Probes are not named in revised_claim, which already says 'backed by output validation'; fine.",
+  "counterargument_field_fix": "none"
+ },
+ "closure": {
+  "verdict": "C11 can close after fixes 1-5 (wording only; no count changes). Fixes 6-9 are minor or optional; 10 is bookkeeping.",
+  "new_red_team_needed": "no: no reason is replaced. The code-alignment edits and the proposed fixes only narrow statements about what MidiGenesis records or checks. The literature warrant of each reason and the RP-148 answers are unchanged.",
+  "counts": "R1 4/2, R2 4/4, R3 4/3, R4 3/3"
+ },
+ "claims": [
+  {
+   "id": "C11",
+   "comment": "Round 7: round-6 fixes verified (Reddy, Rajesh, Cai, Atil re-read; sha256 match). Code-alignment item 3 (newest Opus, recorded not pinned) is correct at origin/main. Open: Reddy Sec 4.1 vs 4.4 inconsistency copied as fact; 'pinned version' left in three R2 link fields; per-call latency claimed but not recorded in code; 'empirical probes' not implemented; R4 'provider failure' classification does not match the code's output-limit/malformed typing. Counts unchanged."
+  }
+ ],
+ "totals": {
+  "links_reviewed": 1,
+  "supports": 0,
+  "partial": 1,
+  "contrary_entries_reviewed": 4,
+  "code_statements_checked": 7,
+  "directness_changed": []
+ }
+}
