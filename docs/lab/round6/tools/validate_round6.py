@@ -3,7 +3,11 @@
 Usage: python -I docs/lab/round6/tools/validate_round6.py
 Checks ledger-proposal.json (schema parity with a pending Round 5 record, DAG, batches), prompts.md (one section per
 feature, brief headings, eight prompts in order), experiments-r6.md (all fields, 1:1 with the proposal), theme and
-inventory coverage, and round6-plan.md coverage when present. Exit 1 on any error.
+inventory coverage, and round6-plan.md coverage when present. Autonomy rules (owner 2026-12-03): every feature cost
+"offline" with no blocker and no owner-run wording in scope or acceptance, every experiment cost "offline", and every
+experiment feature depends (transitively) on the studio CLI core R6-061; each experiment is owned by exactly one
+experiment feature and vice versa. Feature and experiment ids may be non-contiguous but must be unique and sorted.
+Unresolved predecessors are errors. Exit 1 on any error.
 """
 import json
 import os
@@ -24,6 +28,8 @@ EXP_FIELDS = ["Research question", "Claims and reasons", "Features", "Design (ar
               "Stopping rule", "Exclusion rules", "Seeds and pinning", "Cost class", "Falsifier",
               "Back to the paper if supported", "Back to the paper if null", "Back to the paper if contrary"]
 SPLIT = re.compile(r"(?<!\\)\|")
+STUDIO_CLI = "R6-061"
+BANNED = ("owner-run", "owner approval", "owner gate")
 errors = []
 
 
@@ -67,6 +73,11 @@ def main():
         err("counts inconsistent")
     if len(set(ids)) != len(ids):
         err("duplicate ids")
+    if ids != sorted(ids):
+        err("feature ids not sorted")
+    for i in ids:
+        if not re.fullmatch(r"R6-\d{3}", i):
+            err("bad feature id " + i)
     byid = {f["id"]: f for f in feats}
     for f in feats:
         keys = set(f)
@@ -85,10 +96,17 @@ def main():
                 err("%s unknown predecessor %s" % (f["id"], p))
         if f["kind"] not in ("build", "experiment", "research-only"):
             err(f["id"] + " bad kind")
-        if f["cost"] not in ("offline", "local-model", "capped"):
-            err(f["id"] + " bad cost")
-        if f["cost"] != "offline" and not f["blocker"]:
-            err(f["id"] + " capped/local-model without blocker")
+        if f["cost"] != "offline":
+            err(f["id"] + " cost is not offline (full autonomy)")
+        if f["blocker"] is not None:
+            err(f["id"] + " has a blocker (full autonomy)")
+        if f["real_validation"] != {"state": "not_applicable"}:
+            err(f["id"] + " real_validation is not not_applicable (full autonomy)")
+        for k in ("scope", "acceptance"):
+            low = f[k].lower()
+            for bad in BANNED:
+                if bad in low:
+                    err("%s %s contains '%s' (full autonomy)" % (f["id"], k, bad))
         if f["kind"] == "experiment" and not f["experiments"]:
             err(f["id"] + " experiment feature without entry")
         if f["experiments"] and "null or contrary" not in f["acceptance"]:
@@ -112,6 +130,20 @@ def main():
         state[i] = 2
     for i in ids:
         visit(i, [])
+
+    def ancestors(i):
+        out, todo = set(), list(byid[i]["predecessors"])
+        while todo:
+            p = todo.pop()
+            if p in out:
+                continue
+            out.add(p)
+            if p in byid:
+                todo += byid[p]["predecessors"]
+        return out
+    for f in feats:
+        if f["kind"] == "experiment" and STUDIO_CLI not in ancestors(f["id"]):
+            err("%s experiment feature does not depend on the studio CLI %s" % (f["id"], STUDIO_CLI))
     # batches
     seen, pos = [], {"MG-643": 0}
     for b in prop["batches"]:
@@ -125,6 +157,8 @@ def main():
                     err("batch %d shares files: %s %s" % (b["index"], members[a]["id"], members[c]["id"]))
         for m in members:
             for p in m["predecessors"]:
+                if p != "MG-643" and p not in byid:
+                    continue  # already reported as an unknown predecessor
                 if pos.get(p, 10 ** 6) >= b["index"]:
                     err("batch %d: %s predecessor %s not earlier" % (b["index"], m["id"], p))
         for m in members:
@@ -159,6 +193,35 @@ def main():
             m = re.search(r"^- \*\*%s\*\*: (.+)$" % re.escape(fl), body, flags=re.M)
             if not m or not m.group(1).strip():
                 err("%s missing field %s" % (e, fl))
+    eids = re.findall(r"^## (E\d\d)\s*$", text, flags=re.M)
+    if len(set(eids)) != len(eids):
+        err("duplicate experiment ids")
+    if eids != sorted(eids):
+        err("experiment ids not sorted")
+    for e, body in ent.items():
+        m = re.search(r"^- \*\*Cost class\*\*: (.+)$", body, flags=re.M)
+        if not m or m.group(1).strip() != "offline":
+            err("%s cost class is not offline (full autonomy)" % e)
+    owners = {}
+    for f in feats:
+        if f["kind"] == "experiment" and len(f["experiments"]) != 1:
+            err("%s experiment feature must reference exactly one experiment (has %d)" % (f["id"], len(f["experiments"])))
+        if f["kind"] != "experiment" and f["experiments"]:
+            err("%s is not an experiment feature but references %s" % (f["id"], ", ".join(f["experiments"])))
+        for x in f["experiments"]:
+            owners.setdefault(x, []).append(f["id"])
+    for e, body in ent.items():
+        fs = owners.get(e, [])
+        if len(fs) != 1:
+            err("%s is referenced by %d experiment features (%s), need exactly one" % (e, len(fs), ", ".join(fs) or "-"))
+        m = re.search(r"^- \*\*Features\*\*: (.+)$", body, flags=re.M)
+        listed = set(re.findall(r"R6-\d{3}", m.group(1))) if m else set()
+        for fid in fs:
+            if fid not in listed:
+                err("%s Features field does not list its experiment feature %s" % (e, fid))
+        for fid in listed:
+            if fid not in byid:
+                err("%s Features field names unknown feature %s" % (e, fid))
     named = {x for f in feats for x in f["experiments"]}
     if named != set(ent):
         err("experiments not 1:1: proposal-only %s, entries-only %s" % (sorted(named - set(ent)),
@@ -210,7 +273,7 @@ def main():
                 for x in f["experiments"]:
                     if x not in blocks[5]:
                         err("%s analyze prompt does not compare with %s" % (i, x))
-    for bad in ("Co-Authored-By", "Generated with"):
+    for bad in ("Co-Authored-By", "Generated with", "Owner gate"):
         for name, t in (("prompts.md", ptext), ("experiments-r6.md", text)):
             if bad.lower() in t.lower():
                 err("%s contains %s" % (name, bad))
@@ -228,6 +291,12 @@ def main():
                    "Results back to the paper"):
             if plan.count("**%s**" % kw) < len(themes):
                 err("round6-plan.md: field %s not in every theme" % kw)
+        for kw in ("Round 6 evidence release", "Full autonomy", "Scriptable studio CLI", STUDIO_CLI):
+            if kw not in plan:
+                err("round6-plan.md lacks " + kw)
+        for bad in ("Owner gate", "Owner-gated"):
+            if bad in plan:
+                err("round6-plan.md contains " + bad)
     print("features %d, batches %d, experiments %d, prompt sections %d, gapped reasons %d covered %d" % (
         len(feats), len(prop["batches"]), len(ent), len(sec), n_gapped, len(covered & set(gap))))
     for e in errors:

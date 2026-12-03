@@ -30,13 +30,13 @@ plan (RP-159..RP-162), not a commitment, and not a quality judgement. Round 6 st
   are unchanged. The engineering ledger on `main` still records 4 of 32 Round 5 features as pass; per the owner, about
   75% of Round 5 is implemented (merged, awaiting the gate). Paper-side mismatches (G13 and section B of the hand-over)
   were sent to the research lead.
-- **Gate status update 2026-12-03 (`origin/main` at `a3408665`):** the counts above ("4 of 32", "merged, awaiting the
-  gate") are superseded. The engineering ledger now records 28 of 32 Round 5 features (MG-612..643) as pass at the
-  batch gate on main a3408665, 2026-12-03. Not pass: MG-638, MG-639 and MG-643 (pending) and MG-642 (in progress). In
-  column (f), "in tree", "merged, unrecorded", "code present, ledger pending" and "(merged)" now read as pass for every
-  MG ID except those four; "no code yet", "branch" and "unmerged" still describe MG-638, MG-639 and MG-642 as of the
-  read-only pass. Passing a gate is not an evaluation: rows that say "not evaluated" or "unmeasured" are unchanged, and
-  every gap in columns (d) and (e) stands until an experiment measures it.
+- **Gate status update 2026-12-03 (`origin/main` at `85739b61`):** the counts above ("4 of 32", "merged, awaiting the
+  gate") and the earlier update at `a3408665` (28 of 32) are superseded. Round 5 status: 29/32 pass at 85739b61
+  (MG-638, MG-639, MG-643 pending). In column (f), "in tree", "merged, unrecorded", "code present, ledger pending"
+  and "(merged)" now read as pass for every MG ID except those three; "no code yet", "branch" and "unmerged" still
+  describe MG-638 and MG-639 as of the read-only pass, and MG-642 is now pass. Passing a gate is not an evaluation:
+  rows that say "not evaluated" or "unmeasured" are unchanged, and every gap in columns (d) and (e) stands until an
+  experiment measures it.
 
 ## Headline findings
 
@@ -191,8 +191,8 @@ Helper notes (read-only pass at 089194fa):
 > them is already in this tree (merged, waiting for a gate): MG-614..636 have `MG-6xx` markers in `src/`. MG-637
 > (`feat/mg-637-directives`), MG-638, MG-639 and MG-642 are on unmerged branches; MG-642 also needs the owner's spend cap.
 > In column (f), "in tree" means the code is present but not yet recorded as pass.
-> Update 2026-12-03 (`origin/main` a3408665): of the features named here, all except MG-638, MG-639, MG-642 and
-> MG-643 are now pass at the batch gate on main a3408665, 2026-12-03 (see the gate status update at the top).
+> Update 2026-12-03 (`origin/main` 85739b61): Round 5 status 29/32 pass at 85739b61 (MG-638, MG-639, MG-643
+> pending); every other feature named here is pass (see the gate status update at the top).
 
 ### C01 - Plan, then compile
 **Revised claim (paper):** For general LLMs without music training, an explicit typed plan that is realised
@@ -465,8 +465,8 @@ Helper notes (read-only pass at 089194fa):
 > Round 5 note: code for many Round 5 features is already merged on this branch (e.g. MG-614 at
 > `src/orchestration/coordinator.cpp:35`, MG-619 lint, MG-625 critic diff), but the ledger records only MG-612/618/623/641
 > as pass. Column (f) gives the MG ID that closes or partly closes the gap; "(merged, unrecorded)" marks code present here.
-> Update 2026-12-03 (`origin/main` a3408665): of the features named here, all except MG-638, MG-639, MG-642 and
-> MG-643 are now pass at the batch gate on main a3408665, 2026-12-03 (see the gate status update at the top).
+> Update 2026-12-03 (`origin/main` 85739b61): Round 5 status 29/32 pass at 85739b61 (MG-638, MG-639, MG-643
+> pending); every other feature named here is pass (see the gate status update at the top).
 > Cross-cutting code facts used below (all read):
 > - Role list: `src/orchestration/coordinator.cpp:29-43` (lead composer, 3 analysts, theorist, 5 MG-614 specialists,
 >   transition, independent critic, revision specialist, reviewer). Shared call budget split by `fairCallShare`
@@ -773,8 +773,8 @@ Helper notes (read-only pass at 089194fa):
 > "Library only" means no caller in src/ outside the defining file (checked with grep). Round 5 status: brief says all but
 > MG-612/618/623/641 are pending in the ledger. Where Round 5 code is already merged on this branch (git log shows
 > feature commits, ledger state still `pending`), the cell says "merged, unrecorded".
-> Update 2026-12-03 (`origin/main` a3408665): of the features named here, all except MG-638, MG-639, MG-642 and
-> MG-643 are now pass at the batch gate on main a3408665, 2026-12-03 (see the gate status update at the top).
+> Update 2026-12-03 (`origin/main` 85739b61): Round 5 status 29/32 pass at 85739b61 (MG-638, MG-639, MG-643
+> pending); every other feature named here is pass (see the gate status update at the top).
 
 ### C10 - Explicit offline and remote boundaries (RP-127)
 **Revised claim (paper):** A design rationale. Explicit offline and remote boundaries can reduce unnecessary network

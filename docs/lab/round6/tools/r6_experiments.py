@@ -4,9 +4,14 @@ SEEDS = ("Seeds from the 20261203 family listed in the manifest; binaries pinned
          "and flags (R6-003); fixture set pinned by its manifest hash (R6-004); entry hash checked by the R6-002 runner.")
 EXCL = ("Only pre-declared technical failures (crash with recorded exit code, timeout, provider error) are excluded; "
         "every exclusion is counted and listed in attempts.jsonl; no exclusion based on a metric value.")
-PROVIDER = ("Mock arm (R6-032, 0 USD) first; paid arm only under a new owner cap, which is a stopping condition; "
-            "recorded consent; pinned model id (R6-044); no silent provider fallback or switch; no automatic resend of "
-            "uncertain requests; partial runs are reported, never silently re-run.")
+PROVIDER = ("Arms: deterministic mock (R6-032, 0 USD, pipeline check only, never reported as a model result) and replay "
+            "(R6-106, 0 USD) of stored redacted Round 5 responses with their recorded model ids; zero outbound "
+            "connections; no silent provider fallback or switch; no automatic resend of uncertain requests; replay "
+            "evidence covers the recorded model versions, prompts and dates only. A paid or live-local arm is an "
+            "optional extension (not part of pass; needs a new owner cap).")
+REPLAY = ("Replay arm: stored redacted Round 5 responses (R6-106) re-executed through the studio CLI (R6-061); a cell with no "
+          "stored response is a missing cell, counted and listed, never synthesised; the mock arm runs the same pipeline "
+          "as a check and is not analysed as model evidence.")
 
 E = []
 
@@ -108,7 +113,7 @@ X(6, "X4b edit contracts under several principals",
 X(7, "X5b MIDI export roundtrip",
   "Which note, tempo and metre information survives export and re-import, measured by two comparison methods?",
   ["C08-R2", "C08-R4", "C08-R1"], ["R6-028"],
-  "Export SMF and MusicXML, re-import with MidiGenesis; methods: exact event diff and onset/pitch F1. Optional third-party reader arm (owner download approval).",
+  "Export SMF and MusicXML, re-import with MidiGenesis through the studio CLI; methods: exact event diff and onset/pitch F1. A third-party reader arm is an optional extension (not part of pass; no download in Round 6).",
   "All engine fixtures plus R6-004 songs (census). " + CENSUS,
   "Fraction of notes round-tripped exactly (SMF).",
   "Tempo and metre map identity; MusicXML note F1; drop-report agreement with R6-027.",
@@ -121,7 +126,7 @@ X(7, "X5b MIDI export roundtrip",
 X(8, "X8 kill-and-recover over real histories",
   "After abrupt process termination during scripted histories, are all accepted revisions recovered intact?",
   ["C09-R1", "C09-R2", "C07-R2"], ["R6-026"],
-  "Kill points sampled uniformly in time during commit, autosave, promote, merge; recover and verify hashes. Owner-run power-cut arm optional.",
+  "Kill points sampled uniformly in time during commit, autosave, promote, merge; recover and verify hashes. A power-cut arm is an optional extension (not part of pass).",
   "400 kills; with 0 losses the Wilson upper bound on loss rate is about 0.01.",
   "Accepted-revision loss count.",
   "Recovery time; partial-write detection rate.",
@@ -210,13 +215,13 @@ X(14, "RQ12 mocked provider fault grid",
 X(15, "Canary egress test",
   "During full offline runs, does any canary string leave the process, and do enabled-provider runs send only declared categories?",
   ["C10-R1", "C10-R3", "C10-R4"], ["R6-048"],
-  "Offline runs with canaries in briefs and notes; mock-provider runs through a logging loopback mock; optional owner-run pktmon capture.",
+  "Offline runs with canaries in briefs and notes; mock-provider runs through a logging loopback mock; in-process socket audit of every studio CLI process. An OS packet capture arm is an optional extension (not part of pass).",
   "24 briefs x full offline flow (census). " + CENSUS,
   "Count of outbound connections and canary occurrences outside loopback in offline runs.",
   "Payload category census on mock runs; transcript content census.",
   CENSUS, "Census.", "offline",
   "Any outbound connection or canary egress in an offline run.",
-  "C10 may cite measured offline behaviour (process scope, plus OS capture if run).", "n/a.",
+  "C10 may cite measured offline behaviour (process scope; no OS-level capture in the pass).", "n/a.",
   "Egress found: C10 corrected; bug filed.")
 
 X(16, "Re-realisation of recorded LLM plans",
@@ -243,69 +248,69 @@ X(17, "Seam baseline",
   "C02/C17 may cite a seam improvement as diagnostic.", "Seams described as unmeasured benefit.",
   "Worse seams: reported; mode stays off.")
 
-X(18, "RQ01 plan vs direct notes vs checked LLM (capped)",
+X(18, "RQ01 plan vs direct notes vs checked LLM (mock and replay)",
   "On the same briefs, does an LLM writing an MGL plan compiled by engines meet stacked explicit constraints more often than the LLM writing notes directly, and than direct notes plus the same checks and best-of-k at matched calls?",
   ["C01-R1", "C03-R1", "C01-R2", "C01-R3"], ["R6-038", "R6-035"],
-  "Arms: A plan+compile; B direct notes; C B plus lint, verifiers and best-of-k (matched calls). Baseline: offline parser plan from the same brief.",
-  "24 briefs x 2 providers (Claude pinned; Qwen local if approved) x 3 replicates; unit = brief. McNemar on brief-level all-constraints-met: with discordance 30% and true effect 20 points, n=24 x 3 gives about 0.7 power; precision stated as Wilson intervals; this is reported as a pilot-scale confirmatory test.",
+  "Arms: A plan+compile; B direct notes; C B plus lint, verifiers and best-of-k (matched calls). Baseline: offline parser plan from the same brief. Each arm runs as mock (pipeline check) and replay (stored Round 5 responses, analysed). " + REPLAY,
+  "Up to 24 briefs x the providers present in the store (Claude and local Qwen as recorded) x the replicates stored; unit = brief. The achieved n of paired A/C briefs is fixed by the store before the run and stated; with 24 paired briefs and discordance 30%, McNemar has about 0.7 power for 20 points, less at smaller n; the MDE at the achieved n is reported. Below 10 paired briefs the primary is not estimable and reported as null with the MDE.",
   "Brief-level stacked-constraint satisfaction (all R6-007 fields pass), A vs C.",
   "A vs B; malformed/refusal rate per arm; plan-vs-brief field agreement vs offline parser; cost per satisfied brief.",
   "Exact McNemar A vs C (primary), Holm for secondaries; Wilson intervals per arm.",
-  "Fixed n, or the owner cap reached: partial results reported with n achieved.", "capped",
+  "Single pass over the frozen replay index; no new calls; no re-run to change n.", "offline",
   "A does not beat C (p >= 0.05 or C higher).",
-  "C01 may say the plan layer adds adherence beyond checking, for these providers.",
+  "C01 may say the plan layer adds adherence beyond checking, for the recorded model versions and prompts only.",
   "C01 states plan vs checked direct generation is not distinguished at this n.",
   "C beats A: C01 revised to credit checking, not the plan.", seeds=SEEDS + " " + PROVIDER)
 
-X(19, "RQ04 roles vs single agent (capped)",
+X(19, "RQ04 roles vs single agent (mock and replay)",
   "At matched token budget, do specialised roles produce higher plan adherence than one agent with the same tools?",
   ["C04-R1", "C04-R3"], ["R6-039", "R6-034"],
-  "Arms: role team vs single agent (R6-034); same partition, tools, budget.",
-  "24 briefs x 1 provider x 2 replicates; paired by brief; power about 0.6 for 20-point difference (pilot scale, stated).",
+  "Arms: role team vs single agent (R6-034); same partition, tools, budget; mock (pipeline check) and replay (analysed). " + REPLAY,
+  "Briefs with stored responses for both arms (at most 24) x the replicates stored; paired by brief; achieved n fixed by the store and stated; power about 0.6 for a 20-point difference at 24 pairs and lower below; MDE at the achieved n reported.",
   "Brief-level adherence pass (R6-007), roles vs single.",
   "Cost; critic flags; role-plan adherence per track.",
   "Exact McNemar; Holm for secondaries.",
-  "Fixed n or cap reached.", "capped",
+  "Single pass over the frozen replay index; no new calls.", "offline",
   "Roles not better (p >= 0.05).",
-  "C04 may say roles add adherence at matched budget.", "C04 says no difference detected at this n.",
+  "C04 may say roles add adherence at matched budget, for the recorded model versions only.", "C04 says no difference detected at this n.",
   "Single agent better: C04 revised.", seeds=SEEDS + " " + PROVIDER)
 
-X(20, "RQ05 seeded-fault diagnosis (capped)",
+X(20, "RQ05 seeded-fault diagnosis (mock and replay)",
   "Do tool calls or precomputed facts improve an LLM's localisation of seeded musical faults over no tools?",
   ["C05-R1", "C05-R4"], ["R6-040", "R6-036"],
-  "Arms: no tools; precomputed facts; tool calls. Labelled seeded faults (R6-036).",
-  "60 faulted songs x 3 arms; paired by song; precision Wilson half-width about 0.12.",
+  "Arms: no tools; precomputed facts; tool calls. Labelled seeded faults (R6-036); mock (pipeline check) and replay (analysed). " + REPLAY,
+  "Faulted songs with stored responses in all three arms (at most 60); paired by song; achieved n fixed by the store and stated; Wilson half-width about 0.12 at 60 and wider below.",
   "Correct localisation rate, tool calls vs no tools.",
   "Facts vs no tools; classification accuracy; tool-trace failure classes.",
   "Cochran Q then exact McNemar pairs with Holm.",
-  "Fixed n or cap reached.", "capped",
+  "Single pass over the frozen replay index; no new calls.", "offline",
   "Tool calls not better than no tools.",
-  "C05 may say tools improve diagnosis.", "C05 says not shown.", "No tools better: reported.",
+  "C05 may say tools improve diagnosis, for the recorded model versions only.", "C05 says not shown.", "No tools better: reported.",
   seeds=SEEDS + " " + PROVIDER)
 
-X(21, "Repair vs resample vs self-critique (capped)",
+X(21, "Repair vs resample vs self-critique (mock and replay)",
   "When a constraint fails, does located repair restore it more often than resampling or self-critique at matched budget, and how does it change with rounds?",
   ["C06-R1", "C06-R3", "C02-R4"], ["R6-041", "R6-037"],
-  "Arms: located repair; resample; self-critique; rounds 1..4 recorded.",
-  "48 failed-constraint cases x 3 arms; paired by case.",
+  "Arms: located repair; resample; self-critique; rounds 1..4 as recorded; mock (pipeline check) and replay (analysed). " + REPLAY,
+  "Failed-constraint cases with stored responses in the compared arms (at most 48); paired by case; achieved n fixed by the store and stated with the MDE.",
   "Constraint restored without breaking others (R6-017 re-check) by round 2, repair vs resample.",
   "Per-round curves; self-critique vs repair; cost.",
   "Exact McNemar; Holm across secondaries; curves descriptive.",
-  "Fixed n or cap reached.", "capped",
+  "Single pass over the frozen replay index; no new calls.", "offline",
   "Repair not better than resample.",
-  "C06 may cite located repair benefit.", "C06 says not shown.", "Resample better: C06 revised.",
+  "C06 may cite located repair benefit, for the recorded model versions only.", "C06 says not shown.", "Resample better: C06 revised.",
   seeds=SEEDS + " " + PROVIDER)
 
-X(22, "Local Qwen configuration spread",
+X(22, "Local Qwen configuration spread (mock and replay)",
   "How much do adherence and refusal rates vary across prompt wordings and repeated runs for one local configuration?",
   ["C11-R1"], ["R6-042"],
-  "One local Qwen configuration; 3 prompt wordings; 5 repeats; recorded runtime and quantisation.",
-  "24 briefs x 3 wordings x 5 repeats; descriptive spread.",
+  "One local Qwen configuration as recorded (runtime and quantisation from the audit); the prompt wordings and repeats present in the store; mock (pipeline check) and replay (analysed). " + REPLAY,
+  "Briefs x wordings x repeats present in the store (at most 24 x 3 x 5); descriptive spread; cell counts stated; fewer than 2 wordings means not estimable.",
   "Range (max minus min) of brief-level adherence pass rate across wordings.",
   "Refusal rate spread; latency distribution.",
   "Descriptive with bootstrap CI over briefs.",
-  "Fixed n or owner stop.", "local-model",
+  "Single pass over the frozen replay index; no LM Studio run.", "offline",
   "Spread > 0.2 (single-wording results not representative).",
-  "C11 may report measured spread.", "Spread small: single-wording comparisons allowed with caveat.",
+  "C11 may report measured spread for the recorded configuration only.", "Spread small: single-wording comparisons allowed with caveat.",
   "Large spread: paper requires multiple wordings.",
-  seeds=SEEDS + " Local model only with owner LM Studio approval per run; loopback only; no remote fallback.")
+  seeds=SEEDS + " " + PROVIDER)
