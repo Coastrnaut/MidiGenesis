@@ -7,11 +7,12 @@
 - **Work state** (`<work>/production.json`): campaign id, label, created utc. Song workspace `<work>/song.sqlite`.
 - **Stage output** (campaign result blob, JSON): S0 {spec}; S1/S2 {usable, mgl, reasons}; S1.5 lint report; S3
   {variants [{id, plan, seed, ok, bars, tracks, notes, score_hash, errors}]}; S4 {variants [{id, guards{...},
-  flags[], facts[]}]}; S5a {usable, text}; S5b {usable, changes[], reasons}; S6 {revised {usable, mgl, reasons},
+  flags[], facts[]}]}; S5a {usable, text (bounded 4000 bytes), parsed}; S5b {usable, changes[], reasons}; S6 {revised {usable, mgl, reasons},
   ranking [], top [a, b]}; S7a/S7b {pick, confidence, invalid_code}; S8 {selected, judge_outcome, files [{name,
   sha256, bytes}]}; AB {usable, bible}.
 - **Summary** (`summary.json`): `schema mg.real.production.summary/1`, mock, note, approval, models, cap figures
   before/after, campaign report, view totals per lane, held [{request, step, reason, dispatched}], song {source
   campaign|offline_finish|none, announcement, files, committed_revision}, stages [{key, state, turns, usable,
-  guards}], wire totals per lane, exit.
+  guards}], wire totals per lane (sends, charged, tokens, halted), mock_adapter_calls (mock only; the SC-002/003
+  counter), exit.
 - State transitions follow MG-633 (pending -> decided | held | failed | abandoned).
