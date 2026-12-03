@@ -122,8 +122,9 @@ std::string modelReference() {
          "  roman numerals (`ii`, `V7/V`, `bVII`) resolve in the key; `[ ... ] x2` repeats.\n";
     r += "- SECTION name N BARS sets the form; sections run in order from bar 1.\n";
     r += "- TRACK uses a registered ENGINE (generator) or plays a THEME or PHRASE; ROLE, REGISTER, INSTRUMENT, CHANNEL, PROGRAM,\n"
-         "  PARAM, SECTIONS, DENSITY (0..1, thins engine notes) and `IN <SECTION> { ENGINE ...; PARAM ...; DENSITY ...; MUTE }`\n"
-         "  overrides shape it. Engine-less tracks without a theme stay empty unless patched. Engines follow the plan harmony.\n";
+         "  PARAM, SECTIONS, DENSITY (0..1, thins engine notes) and `IN <SECTION> { ENGINE ...; THEME ...; PARAM ...; DENSITY ...; MUTE }`\n"
+         "  overrides shape it; `IN CHORUS { THEME HOOK }` lets one track play its verse theme and a chorus theme. Engine-less\n"
+         "  tracks without a theme stay empty unless patched. Engines follow the plan harmony.\n";
     r += "- Recorded but not yet realized (the compiler reports a note): FOLLOW, VARIATION, DEVELOPMENT, VOICING, ENERGY ... TO.\n"
          "  Prefer the realized constructs shown in the examples; `midigenesis mgl coverage` lists every construct.\n";
     r += "- PATCH TRACK t BARS a..b { NOTE ...; CC ...; BEND ... } writes exact events; locked material is never changed.\n";

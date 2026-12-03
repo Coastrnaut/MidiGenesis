@@ -289,6 +289,11 @@ private:
             }
             if (t.theme && !sym_.themes.count(*t.theme) && !sym_.phrases.count(*t.theme))  // MG-164: a track may play a phrase
                 unknownRef("theme", *t.theme, sym_.themes, p + "/theme", t.loc, "declare THEME " + *t.theme + " { ... }");
+            for (std::size_t k = 0; k < t.overrides.size(); ++k) {  // MG-617: IN <SECTION> { THEME ... } names a theme or phrase
+                const auto& ot = t.overrides[k].theme;
+                if (ot && !sym_.themes.count(*ot) && !sym_.phrases.count(*ot))
+                    unknownRef("theme", *ot, sym_.themes, p + "/overrides/" + std::to_string(k) + "/theme", t.loc, "declare THEME " + *ot + " { ... }");
+            }
             if (t.variation && !(*t.variation >= 0.0 && *t.variation <= 1.0)) range(p + "/variation", t.loc, "variation", fmt(*t.variation), "0..1");
             for (std::size_t k = 0; k < t.sections.size(); ++k)
                 if (!sym_.sections.count(t.sections[k]))

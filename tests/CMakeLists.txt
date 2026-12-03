@@ -1529,6 +1529,9 @@ set_tests_properties(cli.validate_generated cli.analyze cli.render cli.export PR
 set_tests_properties(cli.export PROPERTIES FIXTURES_SETUP cli_bundle)
 set_tests_properties(cli.reproduce PROPERTIES FIXTURES_REQUIRED cli_bundle PASS_REGULAR_EXPRESSION "identical")
 set_tests_properties(cli.analyze PROPERTIES PASS_REGULAR_EXPRESSION "\"harmony.scale_alignment\"")
+# MG-617: analyze reports which tracks formed the melody line.
+add_test(NAME cli.analyze_melody_source COMMAND midigenesis analyze "${MG_CLI_OUT}/ref.mgproj")
+set_tests_properties(cli.analyze_melody_source PROPERTIES FIXTURES_REQUIRED cli_song PASS_REGULAR_EXPRESSION "\"melodySource\": {[^}]*\"kind\": \"(lead|theme|fallback|none)\"")
 set_tests_properties(cli.catalog PROPERTIES PASS_REGULAR_EXPRESSION "292 strategies")
 # MG-300: genre profiles accepted by `generate --preset` (count source for the documentation checker).
 add_test(NAME cli.presets COMMAND midigenesis presets)

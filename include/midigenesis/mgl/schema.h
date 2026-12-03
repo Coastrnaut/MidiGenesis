@@ -16,8 +16,8 @@
 namespace mg::mgl {
 
 inline constexpr const char* kMglSchemaId = "urn:midigenesis:mgl:1";
-inline constexpr int kMglSchemaRevision = 1;
-inline constexpr const char* kMglSchemaSha256 = "12ffb69a60918241c6e0531ffafd2a52209a25aa73989d67c3a80b1f88eed826";
+inline constexpr int kMglSchemaRevision = 2;  // MG-617: overrides[*].theme
+inline constexpr const char* kMglSchemaSha256 = "bb1dcc5194adf510c6f36638b7aa9a7e5af26f90f055d5bd114837683d465104";
 
 Json mglJsonSchema();
 std::string mglSchemaText();  // mglJsonSchema().dump(2) + "\n" (sorted keys, LF)

@@ -150,8 +150,16 @@ std::optional<std::string> cellEngine(const TrackStmt& t, const std::string& sec
         if (o.section == section) {
             if (o.mute) return std::nullopt;
             if (o.engine) return *o.engine;
+            if (o.theme) return std::string();  // MG-617: an override THEME replaces the track engine in that section
         }
     return t.engine.value_or("");
+}
+
+// MG-617: theme or phrase a track tiles in a section (override THEME, else track THEME), or empty.
+std::string cellTheme(const TrackStmt& t, const std::string& section) {
+    for (const auto& o : t.overrides)
+        if (o.section == section && o.theme) return *o.theme;
+    return t.theme.value_or("");
 }
 
 OpResult replaceMotif(Project& p, const TxOp& op, const DryRun* dry) {
@@ -179,11 +187,16 @@ OpResult replaceMotif(Project& p, const TxOp& op, const DryRun* dry) {
                std::any_of(ph->second.recurrences.begin(), ph->second.recurrences.end(), [&](const Recurrence& r) { return r.ref == op.theme; });
     };
     for (const auto& t : p.plan.tracks) {
-        if (t.engine || !t.theme || !usesTheme(*t.theme)) continue;
+        const auto spans = sectionSpans(p.plan);
+        // MG-617: per section, the theme the cell tiles (override THEME or track THEME) decides whether it is re-tiled.
+        if (std::none_of(spans.begin(), spans.end(), [&](const SectionSpan& s) { const auto th = cellTheme(t, s.name); return !th.empty() && usesTheme(th); }))
+            continue;
         const auto notes = dry ? std::vector<Note>{} : notesOf(f, t.name);
-        for (const auto& s : sectionSpans(p.plan)) {
+        for (const auto& s : spans) {
             auto engine = cellEngine(t, s.name);
             if (!engine || !engine->empty()) continue;
+            const auto th = cellTheme(t, s.name);
+            if (th.empty() || !usesTheme(th)) continue;
             const Tick s0 = timeline.barStart(s.startBar).value(), s1 = timeline.barStart(s.startBar + s.bars).value();
             if (auto e = replaceRegion(p.score, t.name, s0, s1, notes, dry, "retile", s.name, "theme:" + op.theme)) return e;
         }
