@@ -412,7 +412,7 @@
     "items": 19
    },
    "unanswered": [],
-   "wording_log": 14,
+   "wording_log": 15,
    "unknown_shapes": []
   },
   {
@@ -1038,7 +1038,7 @@
     "items": 17
    },
    "unanswered": [],
-   "wording_log": 17,
+   "wording_log": 18,
    "unknown_shapes": []
   },
   {
@@ -1586,6 +1586,17 @@
     },
     {
      "level": "reason",
+     "scope": "C05-R2",
+     "work_key": "doi:10.48550/arxiv.2609.34994",
+     "title": "From One-Shot Generation to Incremental Music Composition: Adapting a General-Purpose Inst",
+     "stance": "mixed",
+     "review_status": "reviewed (review-round7-C05: mixed, indirect; contrary entry, never counted)",
+     "reviewed_by": [
+      "review-round7-C05.json"
+     ]
+    },
+    {
+     "level": "reason",
      "scope": "C05-R3",
      "work_key": "doi:10.1162/tacl_a_00713",
      "title": "When Can LLMs Actually Correct Their Own Mistakes? A Critical Survey of Self-Correction of",
@@ -1774,7 +1785,7 @@
     "items": 0
    },
    "unanswered": [],
-   "wording_log": 77,
+   "wording_log": 78,
    "unknown_shapes": []
   },
   {
@@ -3001,7 +3012,7 @@
     "items": 3
    },
    "unanswered": [],
-   "wording_log": 38,
+   "wording_log": 39,
    "unknown_shapes": []
   },
   {
@@ -4074,7 +4085,7 @@
     "items": 4
    },
    "unanswered": [],
-   "wording_log": 35,
+   "wording_log": 36,
    "unknown_shapes": []
   },
   {
@@ -4310,7 +4321,7 @@
     "items": 0
    },
    "unanswered": [],
-   "wording_log": 23,
+   "wording_log": 24,
    "unknown_shapes": []
   },
   {
@@ -5003,6 +5014,17 @@
     },
     {
      "level": "reason",
+     "scope": "C17-R2",
+     "work_key": "doi:10.1017/s0890060414000687",
+     "title": "Developing and evaluating computational models of musical style",
+     "stance": null,
+     "review_status": "reviewed: contrary (weak null), direct, access not open, never counted; Table 3 p. 38 (independent-review-round7-C17, 2026-12-03)",
+     "reviewed_by": [
+      "review-round7-C17.json"
+     ]
+    },
+    {
+     "level": "reason",
      "scope": "C17-R3",
      "work_key": "doi:10.30535/mto.23.3.4",
      "title": "Embracing Ambiguity in the Analysis of Form in Pop/Rock Music, 1982-1991",
@@ -5120,7 +5142,7 @@
     "items": 4
    },
    "unanswered": [],
-   "wording_log": 40,
+   "wording_log": 41,
    "unknown_shapes": []
   },
   {
@@ -5589,11 +5611,11 @@
    },
    "review": {
     "a": 0,
-    "b": 2,
-    "c": 9,
+    "b": 10,
+    "c": 50,
     "d": 0,
     "combined": 0,
-    "none": 49,
+    "none": 0,
     "items": 60
    },
    "claim_level_CL": {
@@ -5605,499 +5627,8 @@
     "none": 0,
     "items": 4
    },
-   "unanswered": [
-    {
-     "level": "reason",
-     "scope": "C19-R1",
-     "kind": "review",
-     "source": "review_response",
-     "id": "review_response[0]",
-     "finding": "links Foscarin: directness indirect (restated); finding overstated how many scores were compared",
-     "letters": null,
-     "raw": null
-    },
-    {
-     "level": "reason",
-     "scope": "C19-R1",
-     "kind": "review",
-     "source": "review_response",
-     "id": "review_response[1]",
-     "finding": "links Souza: the note undersells it as an overhead result",
-     "letters": null,
-     "raw": null
-    },
-    {
-     "level": "reason",
-     "scope": "C19-R1",
-     "kind": "review",
-     "source": "review_response",
-     "id": "review_response[2]",
-     "finding": "links Morreale: partial; keep as context or move to R2 contrary",
-     "letters": null,
-     "raw": null
-    },
-    {
-     "level": "reason",
-     "scope": "C19-R1",
-     "kind": "review",
-     "source": "review_response",
-     "id": "review_response[3]",
-     "finding": "contrary Li: cached copy is arXiv v2, not the EMNLP version; model labels rotated",
-     "letters": null,
-     "raw": null
-    },
-    {
-     "level": "reason",
-     "scope": "C19-R1",
-     "kind": "review",
-     "source": "review_response",
-     "id": "review_response[4]",
-     "finding": "contrary Li/Cooper/Basu: no source_url",
-     "letters": null,
-     "raw": null
-    },
-    {
-     "level": "reason",
-     "scope": "C19-R1",
-     "kind": "review",
-     "source": "review_response",
-     "id": "review_response[5]",
-     "finding": "provenance_check: Foscarin contrary duplicate carries no source fields",
-     "letters": null,
-     "raw": null
-    },
-    {
-     "level": "reason",
-     "scope": "C19-R1",
-     "kind": "review",
-     "source": "review_response",
-     "id": "review_response[6]",
-     "finding": "argument_note: drop 'awaiting re-review' markers; Souza finding",
-     "letters": null,
-     "raw": null
-    },
-    {
-     "level": "reason",
-     "scope": "C19-R1",
-     "kind": "review",
-     "source": "review_response",
-     "id": "review_response[7]",
-     "finding": "reason comment: R1 passes the why test only as feasibility; MidiGenesis recording rests on X1/X4 and code",
-     "letters": null,
-     "raw": null
-    },
-    {
-     "level": "reason",
-     "scope": "C19-R1",
-     "kind": "review",
-     "source": "review_response",
-     "id": "review_response[8]",
-     "finding": "no_direct_search: '6 Crossref' counted a twin check",
-     "letters": null,
-     "raw": null
-    },
-    {
-     "level": "reason",
-     "scope": "C19-R1",
-     "kind": "review",
-     "source": "review_response",
-     "id": "review_response[9]",
-     "finding": "no_direct_search: OpenAlex repeat still pending",
-     "letters": null,
-     "raw": null
-    },
-    {
-     "level": "reason",
-     "scope": "C19-R1",
-     "kind": "review",
-     "source": "review_response",
-     "id": "review_response[10]",
-     "finding": "redteam answer code: Morreale move coded d",
-     "letters": null,
-     "raw": null
-    },
-    {
-     "level": "reason",
-     "scope": "C19-R1",
-     "kind": "review",
-     "source": "review_response",
-     "id": "review_response[11]",
-     "finding": "provenance: unversioned arXiv URL for Souza et al.",
-     "letters": null,
-     "raw": null
-    },
-    {
-     "level": "reason",
-     "scope": "C19-R1",
-     "kind": "review",
-     "source": "review_response",
-     "id": "review_response[12]",
-     "finding": "provenance: HAL URL serves a bot-check page to scripts (Foscarin et al.)",
-     "letters": null,
-     "raw": null
-    },
-    {
-     "level": "reason",
-     "scope": "C19-R1",
-     "kind": "review",
-     "source": "review_response",
-     "id": "review_response[13]",
-     "finding": "node warrant cites Miles et al. for querying and differencing",
-     "letters": null,
-     "raw": null
-    },
-    {
-     "level": "reason",
-     "scope": "C19-R2",
-     "kind": "review",
-     "source": "review_response",
-     "id": "review_response[0]",
-     "finding": "links Deng: partial; headline contrary; move to contrary",
-     "letters": null,
-     "raw": null
-    },
-    {
-     "level": "reason",
-     "scope": "C19-R2",
-     "kind": "review",
-     "source": "review_response",
-     "id": "review_response[1]",
-     "finding": "links Velardo: downgraded to partial; 'counted context only' is not an answer",
-     "letters": null,
-     "raw": null
-    },
-    {
-     "level": "reason",
-     "scope": "C19-R2",
-     "kind": "review",
-     "source": "review_response",
-     "id": "review_response[2]",
-     "finding": "contrary Yuan: 'the largest independent symbolic test' is an unverified superlative",
-     "letters": null,
-     "raw": null
-    },
-    {
-     "level": "reason",
-     "scope": "C19-R2",
-     "kind": "review",
-     "source": "review_response",
-     "id": "review_response[3]",
-     "finding": "contrary Barron-Cedeno: 0.66 vs 0.48 compares two competitions with different corpora",
-     "letters": null,
-     "raw": null
-    },
-    {
-     "level": "reason",
-     "scope": "C19-R2",
-     "kind": "review",
-     "source": "review_response",
-     "id": "review_response[4]",
-     "finding": "argument_note: say what the shipped screen compares",
-     "letters": null,
-     "raw": null
-    },
-    {
-     "level": "reason",
-     "scope": "C19-R2",
-     "kind": "review",
-     "source": "review_response",
-     "id": "review_response[5]",
-     "finding": "contrary Yuan/Barron-Cedeno/Batlle-Roca: no source_url",
-     "letters": null,
-     "raw": null
-    },
-    {
-     "level": "reason",
-     "scope": "C19-R2",
-     "kind": "review",
-     "source": "review_response",
-     "id": "review_response[6]",
-     "finding": "argument_note: stale 'awaiting re-review' markers",
-     "letters": null,
-     "raw": null
-    },
-    {
-     "level": "reason",
-     "scope": "C19-R2",
-     "kind": "review",
-     "source": "review_response",
-     "id": "review_response[7]",
-     "finding": "argument_note, revised_text: 're-harmonised' copies are not generally missed (top line per track)",
-     "letters": null,
-     "raw": null
-    },
-    {
-     "level": "reason",
-     "scope": "C19-R2",
-     "kind": "review",
-     "source": "review_response",
-     "id": "review_response[8]",
-     "finding": "weaknesses of R2 to state openly",
-     "letters": null,
-     "raw": null
-    },
-    {
-     "level": "reason",
-     "scope": "C19-R2",
-     "kind": "review",
-     "source": "review_response",
-     "id": "review_response[9]",
-     "finding": "contrary Deng: Table 2 covers only the TheoryTab setting",
-     "letters": null,
-     "raw": null
-    },
-    {
-     "level": "reason",
-     "scope": "C19-R2",
-     "kind": "review",
-     "source": "review_response",
-     "id": "review_response[10]",
-     "finding": "provenance: unversioned arXiv URLs for Deng and Morreale",
-     "letters": null,
-     "raw": null
-    },
-    {
-     "level": "reason",
-     "scope": "C19-R2",
-     "kind": "review",
-     "source": "review_response",
-     "id": "review_response[11]",
-     "finding": "redteam answer code: Deng move coded d",
-     "letters": null,
-     "raw": null
-    },
-    {
-     "level": "reason",
-     "scope": "C19-R2",
-     "kind": "review",
-     "source": "review_response",
-     "id": "review_response[12]",
-     "finding": "must_answer still says flags are reported with reference set, detector and threshold",
-     "letters": null,
-     "raw": null
-    },
-    {
-     "level": "reason",
-     "scope": "C19-R2",
-     "kind": "review",
-     "source": "review_response",
-     "id": "review_response[13]",
-     "finding": "Velardo contrary duplicate lacks cache_file",
-     "letters": null,
-     "raw": null
-    },
-    {
-     "level": "reason",
-     "scope": "C19-R3",
-     "kind": "review",
-     "source": "review_response",
-     "id": "review_response[0]",
-     "finding": "argument_notes C19-R3: the MidiGenesis sentence does not match the code",
-     "letters": null,
-     "raw": null
-    },
-    {
-     "level": "reason",
-     "scope": "C19-R3",
-     "kind": "review",
-     "source": "review_response",
-     "id": "review_response[1]",
-     "finding": "links Stober and Dornis: partial (necessity, nothing measured)",
-     "letters": null,
-     "raw": null
-    },
-    {
-     "level": "reason",
-     "scope": "C19-R3",
-     "kind": "review",
-     "source": "review_response",
-     "id": "review_response[2]",
-     "finding": "links Bandy and Vincent: supports only checked, retrospective documentation",
-     "letters": null,
-     "raw": null
-    },
-    {
-     "level": "reason",
-     "scope": "C19-R3",
-     "kind": "review",
-     "source": "review_response",
-     "id": "review_response[3]",
-     "finding": "reason comment: 'at the point of use' unsupported",
-     "letters": null,
-     "raw": null
-    },
-    {
-     "level": "reason",
-     "scope": "C19-R3",
-     "kind": "review",
-     "source": "review_response",
-     "id": "review_response[4]",
-     "finding": "contrary Stalnaker/Lee/Liang: no source_url; Agnew contrary duplicate carries no source fields",
-     "letters": null,
-     "raw": null
-    },
-    {
-     "level": "reason",
-     "scope": "C19-R3",
-     "kind": "review",
-     "source": "review_response",
-     "id": "review_response[5]",
-     "finding": "argument_note: Stober and Dornis now partial, not merged support; stale markers",
-     "letters": null,
-     "raw": null
-    },
-    {
-     "level": "reason",
-     "scope": "C19-R3",
-     "kind": "review",
-     "source": "review_response",
-     "id": "review_response[6]",
-     "finding": "revised_text: 'only when an audit checks it' is stronger than the links",
-     "letters": null,
-     "raw": null
-    },
-    {
-     "level": "reason",
-     "scope": "C19-R3",
-     "kind": "review",
-     "source": "review_response",
-     "id": "review_response[7]",
-     "finding": "argument_note and must_answer: SoundFont rule applies only to approved entries",
-     "letters": null,
-     "raw": null
-    },
-    {
-     "level": "reason",
-     "scope": "C19-R3",
-     "kind": "review",
-     "source": "review_response",
-     "id": "review_response[8]",
-     "finding": "argument_note: 'the only stored licence texts' is literally false",
-     "letters": null,
-     "raw": null
-    },
-    {
-     "level": "reason",
-     "scope": "C19-R3",
-     "kind": "review",
-     "source": "review_response",
-     "id": "review_response[9]",
-     "finding": "provenance: unversioned arXiv URL (Bandy and Vincent); OJS bot-check (Agnew); Longpre contrary cache_file",
-     "letters": null,
-     "raw": null
-    },
-    {
-     "level": "reason",
-     "scope": "C19-R4",
-     "kind": "review",
-     "source": "review_response",
-     "id": "review_response[0]",
-     "finding": "links Pichot: no source_url or cache_source_url, so not counted; version should be accepted manuscript",
-     "letters": null,
-     "raw": null
-    },
-    {
-     "level": "reason",
-     "scope": "C19-R4",
-     "kind": "review",
-     "source": "review_response",
-     "id": "review_response[1]",
-     "finding": "links Ritchie: directness restated indirect",
-     "letters": null,
-     "raw": null
-    },
-    {
-     "level": "reason",
-     "scope": "C19-R4",
-     "kind": "review",
-     "source": "review_response",
-     "id": "review_response[2]",
-     "finding": "links Madison and Schiolde: novelty is unfamiliarity through repetition",
-     "letters": null,
-     "raw": null
-    },
-    {
-     "level": "reason",
-     "scope": "C19-R4",
-     "kind": "review",
-     "source": "review_response",
-     "id": "review_response[3]",
-     "finding": "contrary Miles: overall effect small (d = 0.289); d = 0.96 is only the chorus-to-chorus difference",
-     "letters": null,
-     "raw": null
-    },
-    {
-     "level": "reason",
-     "scope": "C19-R4",
-     "kind": "review",
-     "source": "review_response",
-     "id": "review_response[4]",
-     "finding": "contrary Miles/Song: no source_url",
-     "letters": null,
-     "raw": null
-    },
-    {
-     "level": "reason",
-     "scope": "C19-R4",
-     "kind": "review",
-     "source": "review_response",
-     "id": "review_response[5]",
-     "finding": "argument_note: stale markers; Pichot reliance",
-     "letters": null,
-     "raw": null
-    },
-    {
-     "level": "reason",
-     "scope": "C19-R4",
-     "kind": "review",
-     "source": "review_response",
-     "id": "review_response[6]",
-     "finding": "Pichot venue lacks volume and pages",
-     "letters": null,
-     "raw": null
-    },
-    {
-     "level": "reason",
-     "scope": "C19-R4",
-     "kind": "review",
-     "source": "review_response",
-     "id": "review_response[7]",
-     "finding": "Pichot redteam action says 'not counted'",
-     "letters": null,
-     "raw": null
-    },
-    {
-     "level": "claim",
-     "scope": "C19",
-     "kind": "review",
-     "source": "review_response",
-     "id": "review_response[0]",
-     "finding": "claim_wording: 'licence fields record an unverified user declaration' inaccurate for references; screen has no shipped user path",
-     "letters": null,
-     "raw": null
-    },
-    {
-     "level": "claim",
-     "scope": "C19",
-     "kind": "review",
-     "source": "review_response",
-     "id": "review_response[1]",
-     "finding": "node_review: R3 warrant mis-cites Longpre; 'reported with references, detector and threshold' not done by the code; superlative; pending markers; screen scope; ",
-     "letters": null,
-     "raw": null
-    },
-    {
-     "level": "claim",
-     "scope": "C19",
-     "kind": "review",
-     "source": "review_response",
-     "id": "review_response[2]",
-     "finding": "redteam_answer_review: not_really_answered items (Morreale, Deng, Velardo, R3 must_answer, Ritchie)",
-     "letters": null,
-     "raw": null
-    }
-   ],
-   "wording_log": 36,
+   "unanswered": [],
+   "wording_log": 38,
    "unknown_shapes": []
   },
   {
@@ -6391,10 +5922,10 @@
    "review": {
     "a": 0,
     "b": 0,
-    "c": 9,
-    "d": 0,
+    "c": 50,
+    "d": 1,
     "combined": 0,
-    "none": 42,
+    "none": 0,
     "items": 51
    },
    "claim_level_CL": {
@@ -6406,429 +5937,8 @@
     "none": 0,
     "items": 7
    },
-   "unanswered": [
-    {
-     "level": "reason",
-     "scope": "C20-R1",
-     "kind": "review",
-     "source": "round3_review_response",
-     "id": "round3_review_response[0]",
-     "finding": "Malka et al. 2025: countable, indirect; cache filename says guix",
-     "letters": null,
-     "raw": null
-    },
-    {
-     "level": "reason",
-     "scope": "C20-R1",
-     "kind": "review",
-     "source": "round3_review_response",
-     "id": "round3_review_response[1]",
-     "finding": "Lamb and Zacchiroli 2022: partial, limit half only",
-     "letters": null,
-     "raw": null
-    },
-    {
-     "level": "reason",
-     "scope": "C20-R1",
-     "kind": "review",
-     "source": "round3_review_response",
-     "id": "round3_review_response[2]",
-     "finding": "Chen et al. ICSE 2022 vs Rahman directness inconsistent; add pages",
-     "letters": null,
-     "raw": null
-    },
-    {
-     "level": "reason",
-     "scope": "C20-R1",
-     "kind": "review",
-     "source": "round3_review_response",
-     "id": "round3_review_response[3]",
-     "finding": "Gundersen et al. 2022 should be indirect (narrative review)",
-     "letters": null,
-     "raw": null
-    },
-    {
-     "level": "reason",
-     "scope": "C20-R1",
-     "kind": "review",
-     "source": "round3_review_response",
-     "id": "round3_review_response[4]",
-     "finding": "Ouyang et al. 2025 and Chen-Zaharia-Zou 2024: indirect for R1, direct only for the claim-level LLM clause",
-     "letters": null,
-     "raw": null
-    },
-    {
-     "level": "reason",
-     "scope": "C20-R1",
-     "kind": "review",
-     "source": "round3_review_response",
-     "id": "round3_review_response[5]",
-     "finding": "Bouthillier keyed arxiv:2103.03098 in R1 and doi:10.48550/arxiv.2103.03098 in R2/R3",
-     "letters": null,
-     "raw": null
-    },
-    {
-     "level": "reason",
-     "scope": "C20-R1",
-     "kind": "review",
-     "source": "round3_review_response",
-     "id": "round3_review_response[6]",
-     "finding": "argument_note stale markers ('provisional', 'merged entries provisional')",
-     "letters": null,
-     "raw": null
-    },
-    {
-     "level": "reason",
-     "scope": "C20-R1",
-     "kind": "review",
-     "source": "round3_review_response",
-     "id": "round3_review_response[7]",
-     "finding": "mirdata R1 contrary: scope-bounding contrary, consistent with R2 link",
-     "letters": null,
-     "raw": null
-    },
-    {
-     "level": "reason",
-     "scope": "C20-R2",
-     "kind": "review",
-     "source": "round3_review_response",
-     "id": "round3_review_response[0]",
-     "finding": "MARBLE: partial; directness should be indirect; add doi 10.48550/arxiv.2306.10548",
-     "letters": null,
-     "raw": null
-    },
-    {
-     "level": "reason",
-     "scope": "C20-R2",
-     "kind": "review",
-     "source": "round3_review_response",
-     "id": "round3_review_response[1]",
-     "finding": "mirdata: countable for the confound half only; 'five loading variants' approximate",
-     "letters": null,
-     "raw": null
-    },
-    {
-     "level": "reason",
-     "scope": "C20-R2",
-     "kind": "review",
-     "source": "round3_review_response",
-     "id": "round3_review_response[2]",
-     "finding": "Six et al. 2018: countable for the confound half; one system, one replication",
-     "letters": null,
-     "raw": null
-    },
-    {
-     "level": "reason",
-     "scope": "C20-R2",
-     "kind": "review",
-     "source": "round3_review_response",
-     "id": "round3_review_response[3]",
-     "finding": "argument_note: 'these two counted links' now four; stale 'provisional'",
-     "letters": null,
-     "raw": null
-    },
-    {
-     "level": "reason",
-     "scope": "C20-R2",
-     "kind": "review",
-     "source": "round3_review_response",
-     "id": "round3_review_response[4]",
-     "finding": "Dehghani et al. 2021 directness should be indirect",
-     "letters": null,
-     "raw": null
-    },
-    {
-     "level": "reason",
-     "scope": "C20-R2",
-     "kind": "review",
-     "source": "round3_review_response",
-     "id": "round3_review_response[5]",
-     "finding": "Biderman, Engstrom, Henderson, Bouthillier contrary entries correct",
-     "letters": null,
-     "raw": null
-    },
-    {
-     "level": "reason",
-     "scope": "C20-R3",
-     "kind": "review",
-     "source": "round3_review_response",
-     "id": "round3_review_response[0]",
-     "finding": "Sturm GTZAN (arXiv 1306.1461): countable, direct, preprint; favourable subset",
-     "letters": null,
-     "raw": null
-    },
-    {
-     "level": "reason",
-     "scope": "C20-R3",
-     "kind": "review",
-     "source": "round3_review_response",
-     "id": "round3_review_response[1]",
-     "finding": "Clark et al. 2023: partial, measures uptake; mark not counted",
-     "letters": null,
-     "raw": null
-    },
-    {
-     "level": "reason",
-     "scope": "C20-R3",
-     "kind": "review",
-     "source": "round3_review_response",
-     "id": "round3_review_response[2]",
-     "finding": "Pawel et al. is the decisive contrary and the source of the design condition",
-     "letters": null,
-     "raw": null
-    },
-    {
-     "level": "reason",
-     "scope": "C20-R3",
-     "kind": "review",
-     "source": "round3_review_response",
-     "id": "round3_review_response[3]",
-     "finding": "Bouthillier R3 verification note said 'R2'",
-     "letters": null,
-     "raw": null
-    },
-    {
-     "level": "reason",
-     "scope": "C20-R3",
-     "kind": "review",
-     "source": "round3_review_response",
-     "id": "round3_review_response[4]",
-     "finding": "Serra-Garcia and Gneezy, von Hippel, Henderson: correct",
-     "letters": null,
-     "raw": null
-    },
-    {
-     "level": "reason",
-     "scope": "C20-R3",
-     "kind": "review",
-     "source": "round3_review_response",
-     "id": "round3_review_response[5]",
-     "finding": "Stale marker 'merged, provisional'",
-     "letters": null,
-     "raw": null
-    },
-    {
-     "level": "reason",
-     "scope": "C20-R4",
-     "kind": "review",
-     "source": "round3_review_response",
-     "id": "round3_review_response[0]",
-     "finding": "Gundersen and Kjensmo 2018: revision 3 without source_url/cache_source_url; substantively contrary",
-     "letters": null,
-     "raw": null
-    },
-    {
-     "level": "reason",
-     "scope": "C20-R4",
-     "kind": "review",
-     "source": "round3_review_response",
-     "id": "round3_review_response[1]",
-     "finding": "Raff 2019 contrary entry lacks provenance fields",
-     "letters": null,
-     "raw": null
-    },
-    {
-     "level": "reason",
-     "scope": "C20-R4",
-     "kind": "review",
-     "source": "round3_review_response",
-     "id": "round3_review_response[2]",
-     "finding": "Raff 2019 caveat dropped from the note",
-     "letters": null,
-     "raw": null
-    },
-    {
-     "level": "reason",
-     "scope": "C20-R4",
-     "kind": "review",
-     "source": "round3_review_response",
-     "id": "round3_review_response[3]",
-     "finding": "Raff and Farris 2023: position paper, misattributed finding; drop",
-     "letters": null,
-     "raw": null
-    },
-    {
-     "level": "reason",
-     "scope": "C20-R4",
-     "kind": "review",
-     "source": "round3_review_response",
-     "id": "round3_review_response[4]",
-     "finding": "Kapoor and Narayanan: 'artifacts available' and 'not catchable by reading' apply to the civil-war reproductions only",
-     "letters": null,
-     "raw": null
-    },
-    {
-     "level": "reason",
-     "scope": "C20-R4",
-     "kind": "review",
-     "source": "round3_review_response",
-     "id": "round3_review_response[5]",
-     "finding": "Urbano locator: trec_eval/ntcireval on author-copy p. 19",
-     "letters": null,
-     "raw": null
-    },
-    {
-     "level": "reason",
-     "scope": "C20-R4",
-     "kind": "review",
-     "source": "round3_review_response",
-     "id": "round3_review_response[6]",
-     "finding": "Liang venue issue/pages",
-     "letters": null,
-     "raw": null
-    },
-    {
-     "level": "reason",
-     "scope": "C20-R4",
-     "kind": "review",
-     "source": "round3_review_response",
-     "id": "round3_review_response[7]",
-     "finding": "Hentschel et al.: partial, not countable",
-     "letters": null,
-     "raw": null
-    },
-    {
-     "level": "reason",
-     "scope": "C20-R4",
-     "kind": "review",
-     "source": "round3_review_response",
-     "id": "round3_review_response[8]",
-     "finding": "Six et al., Boutard and Guastavino, Urbano countable (Urbano and Boutard weak)",
-     "letters": null,
-     "raw": null
-    },
-    {
-     "level": "reason",
-     "scope": "C20-R4",
-     "kind": "review",
-     "source": "round3_review_response",
-     "id": "round3_review_response[9]",
-     "finding": "manifest command count: 6 commands, not five run commands",
-     "letters": null,
-     "raw": null
-    },
-    {
-     "level": "reason",
-     "scope": "C20-R4",
-     "kind": "review",
-     "source": "round4_review_response",
-     "id": "round4_review_response[0]",
-     "finding": "R4 note: Simmhan sits in the support sentence but is partial, not counted",
-     "letters": null,
-     "raw": null
-    },
-    {
-     "level": "reason",
-     "scope": "C20-R4",
-     "kind": "review",
-     "source": "round4_review_response",
-     "id": "round4_review_response[1]",
-     "finding": "R4 note: 'likewise' for the 329 papers suggests the same route",
-     "letters": null,
-     "raw": null
-    },
-    {
-     "level": "reason",
-     "scope": "C20-R4",
-     "kind": "review",
-     "source": "round4_review_response",
-     "id": "round4_review_response[2]",
-     "finding": "Kapoor bearing omits model info sheets (Sec 4, App. C) and Sec 2 lower bound",
-     "letters": null,
-     "raw": null
-    },
-    {
-     "level": "reason",
-     "scope": "C20-R4",
-     "kind": "review",
-     "source": "round4_review_response",
-     "id": "round4_review_response[3]",
-     "finding": "music_domain missing on Raff 2019 and Gundersen and Kjensmo; finding should keep 'of 400 surveyed'",
-     "letters": null,
-     "raw": null
-    },
-    {
-     "level": "claim",
-     "scope": "C20",
-     "kind": "review",
-     "source": "round3_review_response",
-     "id": "round3_review_response[0]",
-     "finding": "counterargument_field: last sentence should add 'on one machine and build' (X1 scope); X1 did not realise recorded LLM plans",
-     "letters": null,
-     "raw": null
-    },
-    {
-     "level": "claim",
-     "scope": "C20",
-     "kind": "review",
-     "source": "round3_review_response",
-     "id": "round3_review_response[1]",
-     "finding": "gaps_field: stale (MARBLE direct; 'R1 and R3 unchanged (3 direct each)')",
-     "letters": null,
-     "raw": null
-    },
-    {
-     "level": "claim",
-     "scope": "C20",
-     "kind": "review",
-     "source": "round3_review_response",
-     "id": "round3_review_response[2]",
-     "finding": "revised_claim acceptable",
-     "letters": null,
-     "raw": null
-    },
-    {
-     "level": "claim",
-     "scope": "C20",
-     "kind": "review",
-     "source": "round3_review_response",
-     "id": "round3_review_response[3]",
-     "finding": "node: warrant attributions (Pawel for R3 condition; Henderson for repeated seeds), X1-scoped response, stale qualifier marker, edges pointer to trace.md",
-     "letters": null,
-     "raw": null
-    },
-    {
-     "level": "claim",
-     "scope": "C20",
-     "kind": "review",
-     "source": "round3_review_response",
-     "id": "round3_review_response[4]",
-     "finding": "argument-map.md line 32 'pinned artifacts (C20) make outputs ... reproducible' contradicts the narrowed C20",
-     "letters": null,
-     "raw": null
-    },
-    {
-     "level": "claim",
-     "scope": "C20",
-     "kind": "review",
-     "source": "round4_review_response",
-     "id": "round4_review_response[0]",
-     "finding": "counterargument: still asserts 'not confounded' while conceding the premise was not tested on LLM plans",
-     "letters": null,
-     "raw": null
-    },
-    {
-     "level": "claim",
-     "scope": "C20",
-     "kind": "review",
-     "source": "round4_review_response",
-     "id": "round4_review_response[1]",
-     "finding": "node: stale Check line; 'Chen 2022' ambiguous with Chen-Zaharia-Zou",
-     "letters": null,
-     "raw": null
-    },
-    {
-     "level": "claim",
-     "scope": "C20",
-     "kind": "review",
-     "source": "round4_review_response",
-     "id": "round4_review_response[2]",
-     "finding": "argument-map.md lines 27, 32-33, 69 lack the narrowed C20 scope",
-     "letters": null,
-     "raw": null
-    }
-   ],
-   "wording_log": 22,
+   "unanswered": [],
+   "wording_log": 23,
    "unknown_shapes": []
   }
  ]

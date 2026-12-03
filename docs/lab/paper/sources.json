@@ -13,53 +13,53 @@
   "evidence-register.json"
  ],
  "summary": {
-  "works": 606,
-  "works_with_counted_link": 292,
+  "works": 612,
+  "works_with_counted_link": 295,
   "compared_systems": 16,
-  "links_total": 461,
-  "contrary_entries": 454,
-  "counted_links": 366,
-  "counted_links_with_pdf_url": 345,
-  "counted_links_hash_verified": 362,
+  "links_total": 467,
+  "contrary_entries": 455,
+  "counted_links": 369,
+  "counted_links_with_pdf_url": 348,
+  "counted_links_hash_verified": 365,
   "verdicts": {
-   "counted": 366,
-   "contrary": 454,
-   "partial": 93,
+   "counted": 369,
+   "contrary": 455,
+   "partial": 96,
    "unreviewed": 2
   },
-  "full_text": 599,
-  "with_pdf_url": 542,
+  "full_text": 605,
+  "with_pdf_url": 548,
   "pdf_url_method": {
    "manual": 31,
-   "cache-match": 232,
-   "arxiv": 247,
+   "cache-match": 236,
+   "arxiv": 249,
    "openalex-oa": 29,
    "none": 64,
    "acl": 3
   },
   "cache_status": {
-   "hash-verified": 576,
+   "hash-verified": 582,
    "name-only": 20,
    "hash-not-found": 2,
    "not-cached": 7,
    "hash-mismatch": 1
   },
-  "hash_verified": 576,
+  "hash_verified": 582,
   "cache_root": {
-   "../../../docs/pdf": 597,
+   "../../../docs/pdf": 603,
    "none": 9
   },
   "venue_type": {
-   "conference": 268,
-   "preprint": 191,
+   "conference": 273,
+   "preprint": 192,
    "journal": 96,
    "other": 45,
    "book/chapter": 6
   },
-  "preprint_share": 0.315,
+  "preprint_share": 0.314,
   "round": {
    "1": 181,
-   "2": 425
+   "2": 431
   },
   "with_license": 119
  },
@@ -1726,6 +1726,51 @@
      "verdict": "counted",
      "review_verdict": "supports",
      "directness": "indirect",
+     "round": 2
+    }
+   ],
+   "round": 2,
+   "compared_system": false
+  },
+  {
+   "work_key": "arxiv:2107.09889",
+   "bibkey": "Liu2021finegrained",
+   "authors": "Wenxuan Liu; Tianyao He; Chen Gong; Ning Zhang; Hua Yang; Junchi Yan",
+   "title": "Fine-Grained Music Plagiarism Detection: Revealing Plagiarists through Bipartite Graph Matching and a Comprehensive Large-Scale Dataset",
+   "year": 2021,
+   "venue": "arXiv preprint (v2, 2023)",
+   "venue_type": "preprint",
+   "version": "preprint",
+   "doi": "10.48550/arXiv.2107.09889",
+   "arxiv": "2107.09889",
+   "openalex": "openalex pending",
+   "landing_url": "https://arxiv.org/abs/2107.09889v2",
+   "pdf_url": "https://arxiv.org/pdf/2107.09889",
+   "pdf_url_method": "arxiv",
+   "pdf_url_none_reason": "",
+   "license": null,
+   "oa_status": null,
+   "access": "full_text",
+   "cache_file": "C19-R2-bmmdet.pdf",
+   "cache_root": "../../../docs/pdf",
+   "cache_sha256": "da00083d4cf57160b3f0a976c41bae805afe09eba7609b9cb82cc5efd63b0cd0",
+   "cache_sha256_all": [
+    "da00083d4cf57160b3f0a976c41bae805afe09eba7609b9cb82cc5efd63b0cd0"
+   ],
+   "sha_match": true,
+   "cache_status": "hash-verified",
+   "expected_sha256": "da00083d4cf57160b3f0a976c41bae805afe09eba7609b9cb82cc5efd63b0cd0",
+   "arxiv_version_check": null,
+   "source_urls": [
+    "https://arxiv.org/pdf/2107.09889v2"
+   ],
+   "used_in": [
+    {
+     "claim": "C19",
+     "reason": "C19-R2",
+     "verdict": "counted",
+     "review_verdict": "supports",
+     "directness": "direct",
      "round": 2
     }
    ],
@@ -14322,12 +14367,21 @@
    "expected_sha256": "467623eb931608ecd705bc1e11aea2dfc9b4b26644d6d18f2f0e34f083cb4872",
    "arxiv_version_check": null,
    "source_urls": [
-    "https://www.cambridge.org/core/services/aop-cambridge-core/content/view/2D13038AEC3BB894F1345C63F74F6CF4/S0890060414000687a.pdf/div-class-title-developing-and-evaluating-computational-models-of-musical-style-div.pdf"
+    "https://www.cambridge.org/core/services/aop-cambridge-core/content/view/2D13038AEC3BB894F1345C63F74F6CF4/S0890060414000687a.pdf/div-class-title-developing-and-evaluating-computational-models-of-musical-style-div.pdf",
+    "https://www.cambridge.org/core/services/aop-cambridge-core/content/view/2D13038AEC3BB894F1345C63F74F6CF4/S0890060414000687a.pdf/developing-and-evaluating-computational-models-of-musical-style.pdf"
    ],
    "used_in": [
     {
      "claim": "C02",
      "reason": "C02-R2",
+     "verdict": "contrary",
+     "review_verdict": null,
+     "directness": "direct",
+     "round": 2
+    },
+    {
+     "claim": "C17",
+     "reason": "C17-R2",
      "verdict": "contrary",
      "review_verdict": null,
      "directness": "direct",
@@ -17384,6 +17438,51 @@
    "compared_system": false
   },
   {
+   "work_key": "doi:10.1145/2517349.2522726",
+   "bibkey": "Chidambaram2013optimistic",
+   "authors": "Vijay Chidambaram; Thanumalayan Sankaranarayana Pillai; Andrea C. Arpaci-Dusseau; Remzi H. Arpaci-Dusseau",
+   "title": "Optimistic crash consistency",
+   "year": 2013,
+   "venue": "Proceedings of the 24th ACM Symposium on Operating Systems Principles (SOSP '13), pp. 228-243",
+   "venue_type": "conference",
+   "version": "published",
+   "doi": "10.1145/2517349.2522726",
+   "arxiv": "",
+   "openalex": "openalex pending",
+   "landing_url": "https://doi.org/10.1145/2517349.2522726",
+   "pdf_url": "https://research.cs.wisc.edu/adsl/Publications/optfs-sosp13.pdf",
+   "pdf_url_method": "cache-match",
+   "pdf_url_none_reason": "",
+   "license": null,
+   "oa_status": null,
+   "access": "full_text",
+   "cache_file": "C09-R1-optfs.pdf",
+   "cache_root": "../../../docs/pdf",
+   "cache_sha256": "0e4f93cd15702bf0ffd850372159ca6312288d0e061b61e37d55e5c3bd7b7071",
+   "cache_sha256_all": [
+    "0e4f93cd15702bf0ffd850372159ca6312288d0e061b61e37d55e5c3bd7b7071"
+   ],
+   "sha_match": true,
+   "cache_status": "hash-verified",
+   "expected_sha256": "0e4f93cd15702bf0ffd850372159ca6312288d0e061b61e37d55e5c3bd7b7071",
+   "arxiv_version_check": null,
+   "source_urls": [
+    "https://research.cs.wisc.edu/adsl/Publications/optfs-sosp13.pdf"
+   ],
+   "used_in": [
+    {
+     "claim": "C09",
+     "reason": "C09-R1",
+     "verdict": "counted",
+     "review_verdict": "supports",
+     "directness": "indirect",
+     "round": 2
+    }
+   ],
+   "round": 2,
+   "compared_system": false
+  },
+  {
    "work_key": "doi:10.1145/2723872.2723882",
    "bibkey": null,
    "authors": "Carl Boettiger",
@@ -17447,6 +17546,51 @@
     }
    ],
    "round": 1,
+   "compared_system": false
+  },
+  {
+   "work_key": "doi:10.1145/2815400.2815402",
+   "bibkey": null,
+   "authors": "Haogang Chen; Daniel Ziegler; Tej Chajed; Adam Chlipala; M. Frans Kaashoek; Nickolai Zeldovich",
+   "title": "Using Crash Hoare logic for certifying the FSCQ file system",
+   "year": 2015,
+   "venue": "Proceedings of the 25th Symposium on Operating Systems Principles (SOSP '15), pp. 18-37",
+   "venue_type": "conference",
+   "version": "published",
+   "doi": "10.1145/2815400.2815402",
+   "arxiv": "",
+   "openalex": "openalex pending",
+   "landing_url": "https://doi.org/10.1145/2815400.2815402",
+   "pdf_url": "https://pdos.csail.mit.edu/papers/fscq:sosp15.pdf",
+   "pdf_url_method": "cache-match",
+   "pdf_url_none_reason": "",
+   "license": null,
+   "oa_status": null,
+   "access": "full_text",
+   "cache_file": "C09-R1-fscq.pdf",
+   "cache_root": "../../../docs/pdf",
+   "cache_sha256": "24a77431800f9d771a97d7647039b3880b7aebdaa5814c78706786a3048c3613",
+   "cache_sha256_all": [
+    "24a77431800f9d771a97d7647039b3880b7aebdaa5814c78706786a3048c3613"
+   ],
+   "sha_match": true,
+   "cache_status": "hash-verified",
+   "expected_sha256": "24a77431800f9d771a97d7647039b3880b7aebdaa5814c78706786a3048c3613",
+   "arxiv_version_check": null,
+   "source_urls": [
+    "https://pdos.csail.mit.edu/papers/fscq:sosp15.pdf"
+   ],
+   "used_in": [
+    {
+     "claim": "C09",
+     "reason": "C09-R1",
+     "verdict": "partial",
+     "review_verdict": "partial",
+     "directness": "indirect",
+     "round": 2
+    }
+   ],
+   "round": 2,
    "compared_system": false
   },
   {
@@ -23702,6 +23846,51 @@
    "compared_system": false
   },
   {
+   "work_key": "doi:10.23919/eusipco63237.2025.11226365",
+   "bibkey": null,
+   "authors": "Matteo Petteno; Alessandro Ilic Mezza; Alberto Bernardini",
+   "title": "On the Joint Minimization of Regularization Loss Functions in Deep Variational Bayesian Methods for Attribute-Controlled Symbolic Music Generation",
+   "year": 2025,
+   "venue": "2025 33rd European Signal Processing Conference (EUSIPCO), pp. 441-445",
+   "venue_type": "conference",
+   "version": "published (read in the open arXiv v1 copy)",
+   "doi": "10.23919/EUSIPCO63237.2025.11226365",
+   "arxiv": "2511.07118",
+   "openalex": "openalex pending",
+   "landing_url": "https://doi.org/10.23919/EUSIPCO63237.2025.11226365",
+   "pdf_url": "https://arxiv.org/pdf/2511.07118",
+   "pdf_url_method": "arxiv",
+   "pdf_url_none_reason": "",
+   "license": null,
+   "oa_status": null,
+   "access": "full_text",
+   "cache_file": "C14-R1-petteno.pdf",
+   "cache_root": "../../../docs/pdf",
+   "cache_sha256": "70a8b71a8ec19a0f82bea33f666e3514c57fa306da5e8fb307446bd66ffc45b8",
+   "cache_sha256_all": [
+    "70a8b71a8ec19a0f82bea33f666e3514c57fa306da5e8fb307446bd66ffc45b8"
+   ],
+   "sha_match": true,
+   "cache_status": "hash-verified",
+   "expected_sha256": "70a8b71a8ec19a0f82bea33f666e3514c57fa306da5e8fb307446bd66ffc45b8",
+   "arxiv_version_check": null,
+   "source_urls": [
+    "https://arxiv.org/pdf/2511.07118v1"
+   ],
+   "used_in": [
+    {
+     "claim": "C14",
+     "reason": "C14-R1",
+     "verdict": "partial",
+     "review_verdict": "partial",
+     "directness": "indirect",
+     "round": 2
+    }
+   ],
+   "round": 2,
+   "compared_system": false
+  },
+  {
    "work_key": "doi:10.2478/popets-2022-0033",
    "bibkey": null,
    "authors": "Konrad Kollnig; Anastasia Shuba; Reuben Binns; Max Van Kleek; Nigel Shadbolt",
@@ -28655,6 +28844,51 @@
    "compared_system": false
   },
   {
+   "work_key": "doi:10.5281/zenodo.14877451",
+   "bibkey": null,
+   "authors": "Saebyul Park; Halla Kim; Jiye Jung; Juyong Park; Jeounghoon Kim; Juhan Nam",
+   "title": "Quantitative Analysis of Melodic Similarity in Music Copyright Infringement Cases",
+   "year": 2024,
+   "venue": "Proceedings of the 25th ISMIR Conference (ISMIR 2024), pp. 799-806",
+   "venue_type": "conference",
+   "version": "published",
+   "doi": "10.5281/zenodo.14877451",
+   "arxiv": "",
+   "openalex": "openalex pending",
+   "landing_url": "https://doi.org/10.5281/zenodo.14877451",
+   "pdf_url": "https://zenodo.org/api/records/14877451/files/000087.pdf/content",
+   "pdf_url_method": "cache-match",
+   "pdf_url_none_reason": "",
+   "license": null,
+   "oa_status": null,
+   "access": "full_text",
+   "cache_file": "C19-R2-park.pdf",
+   "cache_root": "../../../docs/pdf",
+   "cache_sha256": "cc833647635648f2c3e2e75cc1a1c4ddfc3ff9ba8b634fa44a91097fe88356cb",
+   "cache_sha256_all": [
+    "cc833647635648f2c3e2e75cc1a1c4ddfc3ff9ba8b634fa44a91097fe88356cb"
+   ],
+   "sha_match": true,
+   "cache_status": "hash-verified",
+   "expected_sha256": "cc833647635648f2c3e2e75cc1a1c4ddfc3ff9ba8b634fa44a91097fe88356cb",
+   "arxiv_version_check": null,
+   "source_urls": [
+    "https://zenodo.org/api/records/14877451/files/000087.pdf/content"
+   ],
+   "used_in": [
+    {
+     "claim": "C19",
+     "reason": "C19-R2",
+     "verdict": "partial",
+     "review_verdict": "partial",
+     "directness": "direct",
+     "round": 2
+    }
+   ],
+   "round": 2,
+   "compared_system": false
+  },
+  {
    "work_key": "doi:10.5281/zenodo.1492519",
    "bibkey": "Medeot2018structurenet",
    "authors": "Gabriele Medeot; Srikanth Cherla; Katerina Kosta; Matt McVicar; Samer Abdallah; Marco Selvi; Ed Newton-Rex; Kevin Webster",
@@ -28937,6 +29171,51 @@
      "reason": "C18-R4",
      "verdict": "contrary",
      "review_verdict": null,
+     "directness": "indirect",
+     "round": 2
+    }
+   ],
+   "round": 2,
+   "compared_system": false
+  },
+  {
+   "work_key": "doi:10.5281/zenodo.3527870",
+   "bibkey": "Nieto2019the",
+   "authors": "Oriol Nieto; Matthew McCallum; Matthew E. P. Davies; Andrew Robertson; Adam Stark; Eran Egozy",
+   "title": "The Harmonix Set: Beats, Downbeats, and Functional Segment Annotations of Western Popular Music",
+   "year": 2019,
+   "venue": "Proceedings of the 20th ISMIR Conference (ISMIR 2019), pp. 565-572",
+   "venue_type": "conference",
+   "version": "published",
+   "doi": "10.5281/zenodo.3527870",
+   "arxiv": "",
+   "openalex": "openalex pending",
+   "landing_url": "https://doi.org/10.5281/zenodo.3527870",
+   "pdf_url": "https://zenodo.org/api/records/3527870/files/ismir2019_paper_000068.pdf/content",
+   "pdf_url_method": "cache-match",
+   "pdf_url_none_reason": "",
+   "license": null,
+   "oa_status": null,
+   "access": "full_text",
+   "cache_file": "C17-R2-harmonix.pdf",
+   "cache_root": "../../../docs/pdf",
+   "cache_sha256": "a7febefae9ad90f93f4310245085c8d97c289ae2f97f00ccc4f2f0b6f2068552",
+   "cache_sha256_all": [
+    "a7febefae9ad90f93f4310245085c8d97c289ae2f97f00ccc4f2f0b6f2068552"
+   ],
+   "sha_match": true,
+   "cache_status": "hash-verified",
+   "expected_sha256": "a7febefae9ad90f93f4310245085c8d97c289ae2f97f00ccc4f2f0b6f2068552",
+   "arxiv_version_check": null,
+   "source_urls": [
+    "https://zenodo.org/api/records/3527870/files/ismir2019_paper_000068.pdf/content"
+   ],
+   "used_in": [
+    {
+     "claim": "C17",
+     "reason": "C17-R2",
+     "verdict": "counted",
+     "review_verdict": "supports",
      "directness": "indirect",
      "round": 2
     }

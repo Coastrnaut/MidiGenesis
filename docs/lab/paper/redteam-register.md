@@ -8,7 +8,7 @@ Per claim: contrary entries (claim_contrary, reasons[].contrary, displaced_reaso
 - Red-team answers (126 items): a 8, b 44, c 69, d 5; no answer_type 0
 - Review-response answers (0 items): a 0, b 0, c 0, d 0; no answer_type 0
 - Claim-level CL- items (19): a 2, b 8, c 8, d 1; no answer_type 0
-- wording_log entries: 14
+- wording_log entries: 15
 
 | Level | Scope | Work | Stance | review_status | Reviewed by |
 |---|---|---|---|---|---|
@@ -85,7 +85,7 @@ Per claim: contrary entries (claim_contrary, reasons[].contrary, displaced_reaso
 - Red-team answers (84 items): a 3, b 23, c 58, d 2 (combined 2); no answer_type 0
 - Review-response answers (0 items): a 0, b 0, c 0, d 0; no answer_type 0
 - Claim-level CL- items (17): a 0, b 4, c 14, d 0 (combined 1); no answer_type 0
-- wording_log entries: 17
+- wording_log entries: 18
 
 | Level | Scope | Work | Stance | review_status | Reviewed by |
 |---|---|---|---|---|---|
@@ -161,11 +161,11 @@ Per claim: contrary entries (claim_contrary, reasons[].contrary, displaced_reaso
 
 ## C05
 
-- Contrary entries: 30 (claim 0, reason 30, displaced 0); named in a review file: 26; removed_contrary: 0
+- Contrary entries: 31 (claim 0, reason 31, displaced 0); named in a review file: 27; removed_contrary: 0
 - Red-team answers (47 items): a 3, b 17, c 26, d 1; no answer_type 0
 - Review-response answers (17 items): a 0, b 3, c 14, d 0; no answer_type 0
 - Claim-level CL- items (0): a 0, b 0, c 0, d 0; no answer_type 0
-- wording_log entries: 77
+- wording_log entries: 78
 
 | Level | Scope | Work | Stance | review_status | Reviewed by |
 |---|---|---|---|---|---|
@@ -185,6 +185,7 @@ Per claim: contrary entries (claim_contrary, reasons[].contrary, displaced_reaso
 | reason | C05-R2 | SWE-Bench+: Enhanced Coding Benchmark for LLMs (arxiv:2410.06992) | - | reviewed (review-round5-C05: accurate yes, direct) | review-round4-C05.json, review-round5-C05.json |
 | reason | C05-R2 | Characterizing the Failure Modes of LLMs in Resolving Real-World GitHub Issues (arxiv:2605.12270) | - | reviewed (review-round5-C05: accurate yes, direct) | review-round4-C05.json, review-round5-C05.json |
 | reason | C05-R2 | Characterizing Multi-Hunk Patches: Divergence, Proximity, and LLM Repair Challenges (doi:10.1109/ase63991.2025.00137) | mixed | reviewed (review-round5-C05: accurate yes, indirect) | review-round4-C05.json, review-round5-C05.json |
+| reason | C05-R2 | From One-Shot Generation to Incremental Music Composition: Adapting a General-Purpose Inst (doi:10.48550/arxiv.2609.34994) | mixed | reviewed (review-round7-C05: mixed, indirect; contrary entry, never counted) | review-round7-C05.json |
 | reason | C05-R3 | When Can LLMs Actually Correct Their Own Mistakes? A Critical Survey of Self-Correction of (doi:10.1162/tacl_a_00713) | - | - | none |
 | reason | C05-R3 | Who Validates the Validators? Aligning LLM-Assisted Evaluation of LLM Outputs with Human P (doi:10.1145/3654777.3676450) | - | - | review-round3-C05.json |
 | reason | C05-R3 | tau-bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains (arxiv:2406.12045) | - | - | review-round3-C05.json |
@@ -316,7 +317,7 @@ Per claim: contrary entries (claim_contrary, reasons[].contrary, displaced_reaso
 - Red-team answers (52 items): a 0, b 19, c 29, d 4; no answer_type 0
 - Review-response answers (0 items): a 0, b 0, c 0, d 0; no answer_type 0
 - Claim-level CL- items (3): a 0, b 2, c 1, d 0; no answer_type 0
-- wording_log entries: 38
+- wording_log entries: 39
 
 | Level | Scope | Work | Stance | review_status | Reviewed by |
 |---|---|---|---|---|---|
@@ -452,7 +453,7 @@ Per claim: contrary entries (claim_contrary, reasons[].contrary, displaced_reaso
 - Red-team answers (52 items): a 6, b 16, c 30, d 0; no answer_type 0
 - Review-response answers (13 items): a 0, b 1, c 12, d 0; no answer_type 0
 - Claim-level CL- items (4): a 0, b 2, c 2, d 0; no answer_type 0
-- wording_log entries: 35
+- wording_log entries: 36
 
 | Level | Scope | Work | Stance | review_status | Reviewed by |
 |---|---|---|---|---|---|
@@ -478,7 +479,7 @@ Per claim: contrary entries (claim_contrary, reasons[].contrary, displaced_reaso
 - Red-team answers (43 items): a 2, b 20, c 21, d 0; no answer_type 0
 - Review-response answers (8 items): a 0, b 3, c 5, d 0; no answer_type 0
 - Claim-level CL- items (0): a 0, b 0, c 0, d 0; no answer_type 0
-- wording_log entries: 23
+- wording_log entries: 24
 
 | Level | Scope | Work | Stance | review_status | Reviewed by |
 |---|---|---|---|---|---|
@@ -569,11 +570,11 @@ Per claim: contrary entries (claim_contrary, reasons[].contrary, displaced_reaso
 
 ## C17
 
-- Contrary entries: 18 (claim 0, reason 18, displaced 0); named in a review file: 15; removed_contrary: 0
+- Contrary entries: 19 (claim 0, reason 19, displaced 0); named in a review file: 16; removed_contrary: 0
 - Red-team answers (41 items): a 0, b 18, c 23, d 0; no answer_type 0
 - Review-response answers (12 items): a 0, b 4, c 5, d 3; no answer_type 0
 - Claim-level CL- items (4): a 0, b 2, c 2, d 0; no answer_type 0
-- wording_log entries: 40
+- wording_log entries: 41
 
 | Level | Scope | Work | Stance | review_status | Reviewed by |
 |---|---|---|---|---|---|
@@ -587,6 +588,7 @@ Per claim: contrary entries (claim_contrary, reasons[].contrary, displaced_reaso
 | reason | C17-R2 | Museformer: Transformer with Fine- and Coarse-Grained Attention for Music Generation (arxiv:2210.10349) | - | reviewed: contrary, sentence confirmed, bearing narrowed to an anecdote (indepen | review-round4-C17.json, review-round6-C17.json |
 | reason | C17-R2 | The Curious Case of Neural Text Degeneration (arxiv:1904.09751) | - | reviewed: contrary, numbers confirmed, bearing narrowed to greedy or beam decodi | review-round4-C17.json, review-round6-C17.json |
 | reason | C17-R2 | Repetition In Repetition Out: Towards Understanding Neural Text Degeneration from the Data (doi:10.52202/075280-3187) | - | reviewed: contrary, quotes confirmed, music bearing marked as extrapolation (ind | review-round4-C17.json, review-round6-C17.json |
+| reason | C17-R2 | Developing and evaluating computational models of musical style (doi:10.1017/s0890060414000687) | - | reviewed: contrary (weak null), direct, access not open, never counted; Table 3  | review-round7-C17.json |
 | reason | C17-R3 | Embracing Ambiguity in the Analysis of Form in Pop/Rock Music, 1982-1991 (doi:10.30535/mto.23.3.4) | - | reviewed: contrary, accurate; bearing softened to a limit (independent-review-ro | review-round3-C17.json |
 | reason | C17-R3 | Evaluating Hierarchical Structure in Music Annotations (doi:10.3389/fpsyg.2017.01337) | - | reviewed: contrary, accurate; genre mix and SPAM difficulty sampling added (inde | review-round4-C17.json, review-round6-C17.json |
 | reason | C17-R4 | Music FaderNets: Controllable Music Generation Based On High-Level Features via Low-Level  (arxiv:2007.15474) | - | - | none |
@@ -628,9 +630,9 @@ Per claim: contrary entries (claim_contrary, reasons[].contrary, displaced_reaso
 
 - Contrary entries: 19 (claim 0, reason 19, displaced 0); named in a review file: 19; removed_contrary: 0
 - Red-team answers (45 items): a 4, b 12, c 29, d 0; no answer_type 0
-- Review-response answers (60 items): a 0, b 2, c 9, d 0; no answer_type 49
+- Review-response answers (60 items): a 0, b 10, c 50, d 0; no answer_type 0
 - Claim-level CL- items (4): a 0, b 2, c 2, d 0; no answer_type 0
-- wording_log entries: 36
+- wording_log entries: 38
 
 | Level | Scope | Work | Stance | review_status | Reviewed by |
 |---|---|---|---|---|---|
@@ -654,64 +656,13 @@ Per claim: contrary entries (claim_contrary, reasons[].contrary, displaced_reaso
 | reason | C19-R4 | A Statistical Analysis of the Relationship between Harmonic Surprise and Preference in Pop (doi:10.3389/fnhum.2017.00263) | - | reviewed (review-round3-C19) | review-round3-C19.json, review-round4-C19.json |
 | reason | C19-R4 | Familiarity and Novelty in Aesthetic Preference: The Effects of the Properties of the Artw (doi:10.3389/fpsyg.2021.694927) | - | reviewed (review-round3-C19) | review-round3-C19.json |
 
-Findings without an answer type:
-- review_response C19-R1 review_response[0]: links Foscarin: directness indirect (restated); finding overstated how many scores were compared
-- review_response C19-R1 review_response[1]: links Souza: the note undersells it as an overhead result
-- review_response C19-R1 review_response[2]: links Morreale: partial; keep as context or move to R2 contrary
-- review_response C19-R1 review_response[3]: contrary Li: cached copy is arXiv v2, not the EMNLP version; model labels rotated
-- review_response C19-R1 review_response[4]: contrary Li/Cooper/Basu: no source_url
-- review_response C19-R1 review_response[5]: provenance_check: Foscarin contrary duplicate carries no source fields
-- review_response C19-R1 review_response[6]: argument_note: drop 'awaiting re-review' markers; Souza finding
-- review_response C19-R1 review_response[7]: reason comment: R1 passes the why test only as feasibility; MidiGenesis recording rests on X1/X4 and code
-- review_response C19-R1 review_response[8]: no_direct_search: '6 Crossref' counted a twin check
-- review_response C19-R1 review_response[9]: no_direct_search: OpenAlex repeat still pending
-- review_response C19-R1 review_response[10]: redteam answer code: Morreale move coded d
-- review_response C19-R1 review_response[11]: provenance: unversioned arXiv URL for Souza et al.
-- review_response C19-R1 review_response[12]: provenance: HAL URL serves a bot-check page to scripts (Foscarin et al.)
-- review_response C19-R1 review_response[13]: node warrant cites Miles et al. for querying and differencing
-- review_response C19-R2 review_response[0]: links Deng: partial; headline contrary; move to contrary
-- review_response C19-R2 review_response[1]: links Velardo: downgraded to partial; 'counted context only' is not an answer
-- review_response C19-R2 review_response[2]: contrary Yuan: 'the largest independent symbolic test' is an unverified superlative
-- review_response C19-R2 review_response[3]: contrary Barron-Cedeno: 0.66 vs 0.48 compares two competitions with different corpora
-- review_response C19-R2 review_response[4]: argument_note: say what the shipped screen compares
-- review_response C19-R2 review_response[5]: contrary Yuan/Barron-Cedeno/Batlle-Roca: no source_url
-- review_response C19-R2 review_response[6]: argument_note: stale 'awaiting re-review' markers
-- review_response C19-R2 review_response[7]: argument_note, revised_text: 're-harmonised' copies are not generally missed (top line per track)
-- review_response C19-R2 review_response[8]: weaknesses of R2 to state openly
-- review_response C19-R2 review_response[9]: contrary Deng: Table 2 covers only the TheoryTab setting
-- review_response C19-R2 review_response[10]: provenance: unversioned arXiv URLs for Deng and Morreale
-- review_response C19-R2 review_response[11]: redteam answer code: Deng move coded d
-- review_response C19-R2 review_response[12]: must_answer still says flags are reported with reference set, detector and threshold
-- review_response C19-R2 review_response[13]: Velardo contrary duplicate lacks cache_file
-- review_response C19-R3 review_response[0]: argument_notes C19-R3: the MidiGenesis sentence does not match the code
-- review_response C19-R3 review_response[1]: links Stober and Dornis: partial (necessity, nothing measured)
-- review_response C19-R3 review_response[2]: links Bandy and Vincent: supports only checked, retrospective documentation
-- review_response C19-R3 review_response[3]: reason comment: 'at the point of use' unsupported
-- review_response C19-R3 review_response[4]: contrary Stalnaker/Lee/Liang: no source_url; Agnew contrary duplicate carries no source fields
-- review_response C19-R3 review_response[5]: argument_note: Stober and Dornis now partial, not merged support; stale markers
-- review_response C19-R3 review_response[6]: revised_text: 'only when an audit checks it' is stronger than the links
-- review_response C19-R3 review_response[7]: argument_note and must_answer: SoundFont rule applies only to approved entries
-- review_response C19-R3 review_response[8]: argument_note: 'the only stored licence texts' is literally false
-- review_response C19-R3 review_response[9]: provenance: unversioned arXiv URL (Bandy and Vincent); OJS bot-check (Agnew); Longpre contrary cache_file
-- review_response C19-R4 review_response[0]: links Pichot: no source_url or cache_source_url, so not counted; version should be accepted manuscript
-- review_response C19-R4 review_response[1]: links Ritchie: directness restated indirect
-- review_response C19-R4 review_response[2]: links Madison and Schiolde: novelty is unfamiliarity through repetition
-- review_response C19-R4 review_response[3]: contrary Miles: overall effect small (d = 0.289); d = 0.96 is only the chorus-to-chorus difference
-- review_response C19-R4 review_response[4]: contrary Miles/Song: no source_url
-- review_response C19-R4 review_response[5]: argument_note: stale markers; Pichot reliance
-- review_response C19-R4 review_response[6]: Pichot venue lacks volume and pages
-- review_response C19-R4 review_response[7]: Pichot redteam action says 'not counted'
-- review_response C19 review_response[0]: claim_wording: 'licence fields record an unverified user declaration' inaccurate for references; screen has no shipped user path
-- review_response C19 review_response[1]: node_review: R3 warrant mis-cites Longpre; 'reported with references, detector and threshold' not done by the code; superlative; pending markers; screen scope; 
-- review_response C19 review_response[2]: redteam_answer_review: not_really_answered items (Morreale, Deng, Velardo, R3 must_answer, Ritchie)
-
 ## C20
 
 - Contrary entries: 24 (claim 0, reason 24, displaced 0); named in a review file: 21; removed_contrary: 0
 - Red-team answers (63 items): a 0, b 12, c 48, d 3; no answer_type 0
-- Review-response answers (51 items): a 0, b 0, c 9, d 0; no answer_type 42
+- Review-response answers (51 items): a 0, b 0, c 50, d 1; no answer_type 0
 - Claim-level CL- items (7): a 0, b 2, c 5, d 0; no answer_type 0
-- wording_log entries: 22
+- wording_log entries: 23
 
 | Level | Scope | Work | Stance | review_status | Reviewed by |
 |---|---|---|---|---|---|
@@ -739,47 +690,3 @@ Findings without an answer type:
 | reason | C20-R4 | Systematic analysis of 32,111 AI model cards characterizes documentation practice in AI (doi:10.1038/s42256-024-00857-z) | - | awaiting re-review | review-round3-C20.json, review-round4-C20.json |
 | reason | C20-R4 | Leakage and the reproducibility crisis in machine-learning-based science (doi:10.1016/j.patter.2023.100804) | - | awaiting re-review | review-round3-C20.json, review-round4-C20.json, review-round5-C20.json |
 | reason | C20-R4 | State of the Art: Reproducibility in Artificial Intelligence (doi:10.1609/aaai.v32i1.11503) | - | awaiting re-review | review-round4-C20.json, review-round5-C20.json |
-
-Findings without an answer type:
-- round3_review_response C20-R1 round3_review_response[0]: Malka et al. 2025: countable, indirect; cache filename says guix
-- round3_review_response C20-R1 round3_review_response[1]: Lamb and Zacchiroli 2022: partial, limit half only
-- round3_review_response C20-R1 round3_review_response[2]: Chen et al. ICSE 2022 vs Rahman directness inconsistent; add pages
-- round3_review_response C20-R1 round3_review_response[3]: Gundersen et al. 2022 should be indirect (narrative review)
-- round3_review_response C20-R1 round3_review_response[4]: Ouyang et al. 2025 and Chen-Zaharia-Zou 2024: indirect for R1, direct only for the claim-level LLM clause
-- round3_review_response C20-R1 round3_review_response[5]: Bouthillier keyed arxiv:2103.03098 in R1 and doi:10.48550/arxiv.2103.03098 in R2/R3
-- round3_review_response C20-R1 round3_review_response[6]: argument_note stale markers ('provisional', 'merged entries provisional')
-- round3_review_response C20-R1 round3_review_response[7]: mirdata R1 contrary: scope-bounding contrary, consistent with R2 link
-- round3_review_response C20-R2 round3_review_response[0]: MARBLE: partial; directness should be indirect; add doi 10.48550/arxiv.2306.10548
-- round3_review_response C20-R2 round3_review_response[1]: mirdata: countable for the confound half only; 'five loading variants' approximate
-- round3_review_response C20-R2 round3_review_response[2]: Six et al. 2018: countable for the confound half; one system, one replication
-- round3_review_response C20-R2 round3_review_response[3]: argument_note: 'these two counted links' now four; stale 'provisional'
-- round3_review_response C20-R2 round3_review_response[4]: Dehghani et al. 2021 directness should be indirect
-- round3_review_response C20-R2 round3_review_response[5]: Biderman, Engstrom, Henderson, Bouthillier contrary entries correct
-- round3_review_response C20-R3 round3_review_response[0]: Sturm GTZAN (arXiv 1306.1461): countable, direct, preprint; favourable subset
-- round3_review_response C20-R3 round3_review_response[1]: Clark et al. 2023: partial, measures uptake; mark not counted
-- round3_review_response C20-R3 round3_review_response[2]: Pawel et al. is the decisive contrary and the source of the design condition
-- round3_review_response C20-R3 round3_review_response[3]: Bouthillier R3 verification note said 'R2'
-- round3_review_response C20-R3 round3_review_response[4]: Serra-Garcia and Gneezy, von Hippel, Henderson: correct
-- round3_review_response C20-R3 round3_review_response[5]: Stale marker 'merged, provisional'
-- round3_review_response C20-R4 round3_review_response[0]: Gundersen and Kjensmo 2018: revision 3 without source_url/cache_source_url; substantively contrary
-- round3_review_response C20-R4 round3_review_response[1]: Raff 2019 contrary entry lacks provenance fields
-- round3_review_response C20-R4 round3_review_response[2]: Raff 2019 caveat dropped from the note
-- round3_review_response C20-R4 round3_review_response[3]: Raff and Farris 2023: position paper, misattributed finding; drop
-- round3_review_response C20-R4 round3_review_response[4]: Kapoor and Narayanan: 'artifacts available' and 'not catchable by reading' apply to the civil-war reproductions only
-- round3_review_response C20-R4 round3_review_response[5]: Urbano locator: trec_eval/ntcireval on author-copy p. 19
-- round3_review_response C20-R4 round3_review_response[6]: Liang venue issue/pages
-- round3_review_response C20-R4 round3_review_response[7]: Hentschel et al.: partial, not countable
-- round3_review_response C20-R4 round3_review_response[8]: Six et al., Boutard and Guastavino, Urbano countable (Urbano and Boutard weak)
-- round3_review_response C20-R4 round3_review_response[9]: manifest command count: 6 commands, not five run commands
-- round4_review_response C20-R4 round4_review_response[0]: R4 note: Simmhan sits in the support sentence but is partial, not counted
-- round4_review_response C20-R4 round4_review_response[1]: R4 note: 'likewise' for the 329 papers suggests the same route
-- round4_review_response C20-R4 round4_review_response[2]: Kapoor bearing omits model info sheets (Sec 4, App. C) and Sec 2 lower bound
-- round4_review_response C20-R4 round4_review_response[3]: music_domain missing on Raff 2019 and Gundersen and Kjensmo; finding should keep 'of 400 surveyed'
-- round3_review_response C20 round3_review_response[0]: counterargument_field: last sentence should add 'on one machine and build' (X1 scope); X1 did not realise recorded LLM plans
-- round3_review_response C20 round3_review_response[1]: gaps_field: stale (MARBLE direct; 'R1 and R3 unchanged (3 direct each)')
-- round3_review_response C20 round3_review_response[2]: revised_claim acceptable
-- round3_review_response C20 round3_review_response[3]: node: warrant attributions (Pawel for R3 condition; Henderson for repeated seeds), X1-scoped response, stale qualifier marker, edges pointer to trace.md
-- round3_review_response C20 round3_review_response[4]: argument-map.md line 32 'pinned artifacts (C20) make outputs ... reproducible' contradicts the narrowed C20
-- round4_review_response C20 round4_review_response[0]: counterargument: still asserts 'not confounded' while conceding the premise was not tested on LLM plans
-- round4_review_response C20 round4_review_response[1]: node: stale Check line; 'Chen 2022' ambiguous with Chen-Zaharia-Zou
-- round4_review_response C20 round4_review_response[2]: argument-map.md lines 27, 32-33, 69 lack the narrowed C20 scope
