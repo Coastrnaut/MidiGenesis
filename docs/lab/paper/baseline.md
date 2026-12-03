@@ -161,7 +161,7 @@ input 4 / output 20 USD per MTok (official page, read 2026-12-01). Models: `clau
 | MG-607 connect + AI song | 1 models request + 23 | 0.530 | Claude: 22 role calls, 35 tool calls, 1 proposal applied, **20 bars** for a 60 s brief, 7 tracks. Qwen: 10 requests, 0 tool calls, 2 proposals applied, 30 bars, 5 tracks; 7,524 of 8,208 output tokens reasoning |
 | **Total Claude** | ~1,425 | **62.24** (62.207 from reported usage + 0.034 worst case) | Cap history: 10 -> 30 -> 79.23 USD; MG-607 cap 71.71 |
 
-The research P1 cap (total 63.741685 USD, i.e. +1.50) is **unused**: P1 Claude runs C1/C2 were not executed. All runs:
+The research P1 cap (total 63.741685 USD, i.e. +1.50) was used after this baseline was written: P1 Claude runs C1/C2 ran on 2026-12-03 for 1.211896 USD (main commits 3f71c7e7 and 5ec88740; summary in experiments.md §4). All runs:
 single model version, one run per variant (two for MG-375 reduced Claude), no quality claim, explicitly exploratory
 in their own notes. They can be cited only as exploratory system observations (feasibility, failure modes, cost, tool
 use rates), not as confirmatory comparisons.

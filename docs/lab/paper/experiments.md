@@ -130,7 +130,7 @@ differ only in the fault.
 | Control (valid edit) | 80 | 80 accepted, state changed | 0.95-1.00 | - |
 
 - All 41 lock-setup steps succeeded, and `validate` returned 0 for every workspace at the end.
-- Deviation 5: dangling track or note references cannot be written, because an edit replaces the whole score. The
+- Deviation 7: dangling track or note references cannot be written, because an edit replaces the whole score. The
   invalid class therefore uses unallocated note ids, duplicate note ids and duplicate track ids (10 types, fixed from
   the validator code before the run). If only exit codes 5 and 7 counted as refusals, the invalid class would be 24 of
   80. The 56 exit-4 cases return `ok: false` with an explicit code, which meets the preregistered rule.
