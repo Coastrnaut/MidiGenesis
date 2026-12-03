@@ -4,6 +4,7 @@
 #include <cstdint>
 #include <optional>
 #include <string>
+#include <string_view>
 #include <vector>
 
 #include "midigenesis/core/json.h"
@@ -51,6 +52,9 @@ DryRun planDryRun(const mgl::Project& base, const mgl::Document& plan, std::uint
 
 // Optional one-call commentary over a symbolic brief (MG-203 policy). Returns the commentary or "" and records a
 // fallback reason in `prov` when a consulted provider's answer is unusable. No provider: "" and prov untouched.
-std::string providerCommentary(const RoleContext& ctx, const std::string& roleTitle, const Json& brief, Provenance& prov);
+// MG-628: the system prompt is the catalogue's role.commentary.system (roleCommentarySystem): v2 with the songwriter
+// excerpt of `guideRole` when it has one (the AI song flow specialist stage), else v1, the earlier text byte for byte.
+std::string providerCommentary(const RoleContext& ctx, const std::string& roleTitle, const Json& brief, Provenance& prov,
+                               std::string_view guideRole = {});
 
 }  // namespace mg::orch::detail
