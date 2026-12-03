@@ -113,3 +113,12 @@ Every post hoc analysis is labelled exploratory, reads the saved run outputs, an
     but `artifact-manifest.json` records only "MSVC (CMake CXX compiler id MSVC)". CI builds with Visual Studio 2022
     and local builds with Visual Studio 2026; both run the same pinned-hash tests, and this implicit cross-compiler
     agreement (valid for green runs only) is not reported as a result.
+19. **2026-12-03, keyless OpenAlex calls in the C09 and C11 red teams (disclosure; nothing re-run).** The owner rule
+    allows OpenAlex only with the bearer key and forbids a keyless fallback after a 429. Both red teams broke it after
+    the authenticated quota returned 429. RP-146 (C09) ran its OpenAlex share of every preregistered query anonymously:
+    39 logged calls with source `openalex` in `lit/search-log-redteam-C09.jsonl`, page 1 only, per-page 10. RP-148
+    (C11) made two anonymous identity calls, logged with reason `verify` in `lit/search-log-redteam-C11.jsonl`: one
+    DOI-filter call covering 22 included DOIs and one title lookup. Its base rates come from Crossref and DataCite. The
+    results are disclosed in the `search_note` of `lit/redteam-C09.json` and `lit/redteam-C11.json`. The queries will
+    be re-run with the bearer key when OpenAlex is available, and the base rates (and the C11 identity results) will be
+    replaced if they differ.
