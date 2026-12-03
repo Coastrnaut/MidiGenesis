@@ -195,7 +195,9 @@ int cmdAnalyze(const Args& a) {
     if (genre.empty()) { auto p = c.value().metadata.find("preset"); genre = p == c.value().metadata.end() ? "progressive_trance" : p->second; }
     auto w = analysis::weightProfileFor(genre);
     if (w) { auto s = analysis::compositeScore(metrics, w.value()); out["composite"] = Json(JsonObject{{"profile", Json(genre)}, {"score", Json(s.score)}, {"coverage", Json(s.coverage)}}); }
-    out["hardGatePassed"] = analysis::hardGate(c.value(), {}).passed;
+    const auto gate = analysis::hardGate(c.value(), {});
+    out["hardGatePassed"] = gate.passed;
+    if (!gate.passed) out["hardGateReasons"] = analysis::gateReasonsJson(c.value(), gate);  // MG-618: never a silent failure
     out["note"] = "Metrics are explained estimates, not aesthetic judgements.";
     std::cout << out.dump(1) << "\n";
     return 0;
