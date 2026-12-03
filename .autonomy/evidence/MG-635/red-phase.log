@@ -1,0 +1,22 @@
+# MG-635 red phase: core.genre_presets before the presets exist (header field and fixtures present, profiles/weights absent)
+# source revision: 924c01fb8e0c42b99d774d374024244c42f0d043 + uncommitted test, header, fixtures
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-5/build/windows-msvc
+    Start 16: core.genre_presets
+1/1 Test #16: core.genre_presets ...............***Failed  Required regular expression not found. Regex=[genre_presets_check: OK
+]  0.19 sec
+FAIL catalogue has 57 profiles (got 52)
+FAIL pop: profile exists
+FAIL rock: profile exists
+FAIL lofi_hiphop: profile exists
+FAIL rnb: profile exists
+FAIL trap: profile exists
+genre_presets_check: 6 failure(s)
+
+
+0% tests passed, 1 tests failed out of 1
+
+Total Test time (real) =   1.42 sec
+
+The following tests FAILED:
+	 16 - core.genre_presets (Failed)
+Errors while running CTest
