@@ -1,0 +1,203 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-3/build/windows-msvc
+      Start   11: core.role_tool_use
+      Start  256: test_orch_iteration
+      Start  496: test_provider_studio
+      Start  326: test_local_compatible
+      Start  261: test_orch_revision
+      Start  338: test_provider_local
+      Start  342: test_provider_smoke
+      Start  492: test_provider_entrypoints
+      Start  494: test_provider_panel
+      Start  253: test_orch_form
+      Start  325: test_llm_client
+      Start   16: core.melody_guards
+      Start  259: test_orch_orchestrator
+      Start   56: core.parallel_roles_standalone
+      Start  265: test_orch_transition
+      Start  250: test_orch_counterpoint
+ 1/99 Test   #11: core.role_tool_use .........................   Passed    0.64 sec
+      Start  341: test_provider_settings
+ 2/99 Test  #492: test_provider_entrypoints ..................   Passed    2.66 sec
+      Start  249: test_orch_coordination
+ 3/99 Test   #56: core.parallel_roles_standalone .............   Passed    2.61 sec
+      Start  248: test_orch_context
+ 4/99 Test  #494: test_provider_panel ........................   Passed    3.33 sec
+      Start  254: test_orch_genre
+ 5/99 Test  #250: test_orch_counterpoint .....................   Passed    3.28 sec
+      Start  332: test_privacy_payload
+ 6/99 Test  #265: test_orch_transition .......................   Passed    3.57 sec
+      Start   34: core.orchestration_standalone
+ 7/99 Test  #325: test_llm_client ............................   Passed    3.93 sec
+      Start  704: benchmark.round1_audit_unit
+ 8/99 Test  #259: test_orch_orchestrator .....................   Passed    4.03 sec
+      Start  312: test_claude_messages
+ 9/99 Test  #253: test_orch_form .............................   Passed    4.27 sec
+      Start  481: test_payload_inspector_dialog
+10/99 Test   #16: core.melody_guards .........................   Passed    4.42 sec
+      Start  313: test_cloud_regression
+11/99 Test  #342: test_provider_smoke ........................   Passed    4.68 sec
+      Start  255: test_orch_harmony
+12/99 Test  #249: test_orch_coordination .....................   Passed    2.36 sec
+      Start  337: test_provider_integration_gate
+13/99 Test  #481: test_payload_inspector_dialog ..............   Passed    0.68 sec
+      Start  476: test_offline_fallback_panel
+14/99 Test  #313: test_cloud_regression ......................   Passed    0.69 sec
+      Start  364: test_provider_budget_sqlite
+15/99 Test  #338: test_provider_local ........................   Passed    5.29 sec
+      Start  412: test_composer_role_tools
+16/99 Test  #312: test_claude_messages .......................   Passed    1.10 sec
+      Start  493: test_provider_handoff_dialog
+17/99 Test  #476: test_offline_fallback_panel ................   Passed    0.30 sec
+      Start  495: test_provider_parameters_panel
+18/99 Test  #261: test_orch_revision .........................   Passed    5.48 sec
+      Start  257: test_orch_lead_composer
+19/99 Test  #255: test_orch_harmony ..........................   Passed    0.81 sec
+      Start  247: test_orch_bass
+20/99 Test  #704: benchmark.round1_audit_unit ................   Passed    1.50 sec
+      Start  339: test_provider_parameters
+21/99 Test   #34: core.orchestration_standalone ..............   Passed    1.84 sec
+      Start  260: test_orch_percussion
+22/99 Test  #248: test_orch_context ..........................   Passed    2.84 sec
+      Start  262: test_orch_rhythm
+23/99 Test  #493: test_provider_handoff_dialog ...............   Passed    0.37 sec
+      Start   24: core.role_toolsets_doc
+24/99 Test  #495: test_provider_parameters_panel .............   Passed    0.41 sec
+      Start  263: test_orch_state
+25/99 Test  #254: test_orch_genre ............................   Passed    2.39 sec
+      Start   64: core.cloud_regression
+26/99 Test  #247: test_orch_bass .............................   Passed    0.30 sec
+      Start  252: test_orch_expression
+27/99 Test  #412: test_composer_role_tools ...................   Passed    0.58 sec
+      Start  266: test_orchestration_textures
+28/99 Test  #364: test_provider_budget_sqlite ................   Passed    0.63 sec
+      Start  309: test_audit_replay
+29/99 Test  #257: test_orch_lead_composer ....................   Passed    0.45 sec
+      Start  251: test_orch_critic
+30/99 Test  #337: test_provider_integration_gate .............   Passed    0.94 sec
+      Start  369: test_provider_audit_sqlite
+31/99 Test  #262: test_orch_rhythm ...........................   Passed    0.34 sec
+      Start  192: test_mcp_melody
+32/99 Test   #24: core.role_toolsets_doc .....................   Passed    0.34 sec
+33/99 Test   #64: core.cloud_regression ......................   Passed    0.28 sec
+      Start  340: test_provider_profiles_store
+      Start  763: cli.mgl_lint_warnings_only
+34/99 Test  #260: test_orch_percussion .......................   Passed    0.53 sec
+35/99 Test  #263: test_orch_state ............................   Passed    0.42 sec
+36/99 Test  #252: test_orch_expression .......................   Passed    0.40 sec
+37/99 Test  #266: test_orchestration_textures ................   Passed    0.33 sec
+38/99 Test  #251: test_orch_critic ...........................   Passed    0.29 sec
+      Start  204: test_melody_search
+      Start  330: test_payload_inspector
+      Start  335: test_provider_factory
+      Start  258: test_orch_melody
+      Start  334: test_prompt_kit_local_body
+39/99 Test  #309: test_audit_replay ..........................   Passed    0.42 sec
+40/99 Test  #339: test_provider_parameters ...................   Passed    0.76 sec
+41/99 Test  #340: test_provider_profiles_store ...............   Passed    0.19 sec
+      Start  764: cli.mgl_lint_json
+      Start  762: cli.mgl_lint_p0_final
+      Start  200: test_mcp_role_tools
+42/99 Test  #369: test_provider_audit_sqlite .................   Passed    0.44 sec
+43/99 Test  #192: test_mcp_melody ............................   Passed    0.42 sec
+44/99 Test  #330: test_payload_inspector .....................   Passed    0.24 sec
+45/99 Test  #204: test_melody_search .........................   Passed    0.25 sec
+46/99 Test  #335: test_provider_factory ......................   Passed    0.21 sec
+47/99 Test  #334: test_prompt_kit_local_body .................   Passed    0.14 sec
+48/99 Test  #258: test_orch_melody ...........................   Passed    0.20 sec
+      Start  761: cli.mgl_lint_p0_round0
+      Start  705: benchmark.round1_audit
+      Start  153: test_critic_guided
+      Start  132: test_audit
+      Start  264: test_orch_theorist
+      Start  766: cli.mgl_lint_off_unchanged
+      Start    3: core.mgl_lint
+49/99 Test  #763: cli.mgl_lint_warnings_only .................   Passed    0.44 sec
+      Start  336: test_provider_factory_outcome
+50/99 Test  #764: cli.mgl_lint_json ..........................   Passed    0.30 sec
+51/99 Test  #761: cli.mgl_lint_p0_round0 .....................   Passed    0.17 sec
+52/99 Test  #762: cli.mgl_lint_p0_final ......................   Passed    0.21 sec
+      Start   13: core.role_tool_loop_resume
+      Start  276: test_provider_profile
+      Start   45: core.provider_budget_standalone
+53/99 Test  #200: test_mcp_role_tools ........................   Passed    0.28 sec
+54/99 Test  #332: test_privacy_payload .......................   Passed    3.18 sec
+55/99 Test  #132: test_audit .................................   Passed    0.23 sec
+56/99 Test  #153: test_critic_guided .........................   Passed    0.25 sec
+      Start  435: test_inline_correction_panel
+      Start 1071: docs.prompt_kit_ab_mg625
+      Start  942: core.inline_correction
+      Start  765: cli.mgl_lint_invalid_plan
+57/99 Test  #336: test_provider_factory_outcome ..............   Passed    0.24 sec
+58/99 Test  #264: test_orch_theorist .........................   Passed    0.29 sec
+59/99 Test  #276: test_provider_profile ......................   Passed    0.22 sec
+      Start 1018: core.provider_handoff
+      Start   46: core.provider_audit_standalone
+      Start  275: test_provider_contract
+60/99 Test   #13: core.role_tool_loop_resume .................   Passed    0.30 sec
+61/99 Test  #705: benchmark.round1_audit .....................   Passed    0.50 sec
+62/99 Test   #45: core.provider_budget_standalone ............   Passed    0.29 sec
+63/99 Test  #766: cli.mgl_lint_off_unchanged .................   Passed    0.38 sec
+64/99 Test  #435: test_inline_correction_panel ...............   Passed    0.21 sec
+      Start 1072: docs.prompt_kit_ab_negative
+      Start  906: core.workspace_agent_provider_standalone
+      Start 1019: core.offline_fallback
+      Start   63: core.provider_ops
+      Start 1065: core.llm_song_plan
+65/99 Test  #942: core.inline_correction .....................   Passed    0.28 sec
+66/99 Test  #275: test_provider_contract .....................   Passed    0.18 sec
+      Start    9: core.orchestration_tasks
+      Start   10: core.role_tools
+67/99 Test #1018: core.provider_handoff ......................   Passed    0.28 sec
+68/99 Test   #46: core.provider_audit_standalone .............   Passed    0.28 sec
+69/99 Test #1071: docs.prompt_kit_ab_mg625 ...................   Passed    0.37 sec
+70/99 Test  #765: cli.mgl_lint_invalid_plan ..................   Passed    0.34 sec
+      Start    5: core.provider_routing
+      Start   14: core.orchestration_headers
+      Start  951: core.ab_audition
+      Start 1067: core.refused_plan
+71/99 Test  #906: core.workspace_agent_provider_standalone ...   Passed    0.21 sec
+72/99 Test #1072: docs.prompt_kit_ab_negative ................   Passed    0.23 sec
+73/99 Test #1019: core.offline_fallback ......................   Passed    0.15 sec
+74/99 Test   #63: core.provider_ops ..........................   Passed    0.14 sec
+      Start 1069: core.prompt_kit
+      Start 1066: core.ai_song_flow
+      Start 1070: core.prompt_kit_plan
+      Start   12: core.specialist_roles
+75/99 Test    #9: core.orchestration_tasks ...................   Passed    0.18 sec
+76/99 Test #1065: core.llm_song_plan .........................   Passed    0.19 sec
+77/99 Test   #10: core.role_tools ............................   Passed    0.14 sec
+78/99 Test   #14: core.orchestration_headers .................   Passed    0.09 sec
+79/99 Test    #5: core.provider_routing ......................   Passed    0.10 sec
+80/99 Test  #951: core.ab_audition ...........................   Passed    0.08 sec
+81/99 Test #1067: core.refused_plan ..........................   Passed    0.08 sec
+82/99 Test #1066: core.ai_song_flow ..........................   Passed    0.05 sec
+83/99 Test #1069: core.prompt_kit ............................   Passed    0.08 sec
+84/99 Test #1070: core.prompt_kit_plan .......................   Passed    0.07 sec
+85/99 Test    #3: core.mgl_lint ..............................   Passed    0.75 sec
+86/99 Test  #341: test_provider_settings .....................   Passed    7.30 sec
+87/99 Test  #326: test_local_compatible ......................   Passed    8.66 sec
+88/99 Test  #496: test_provider_studio .......................   Passed   10.14 sec
+89/99 Test   #12: core.specialist_roles ......................   Passed    4.97 sec
+90/99 Test  #256: test_orch_iteration ........................   Passed   20.65 sec
+      Start  395: test_ai_song_flow
+91/99 Test  #395: test_ai_song_flow ..........................   Passed    2.22 sec
+      Start  500: test_refused_plan_view
+92/99 Test  #500: test_refused_plan_view .....................   Passed    0.88 sec
+      Start  439: test_key_audition
+93/99 Test  #439: test_key_audition ..........................   Passed    1.23 sec
+      Start  343: test_real_validation_connect
+94/99 Test  #343: test_real_validation_connect ...............   Passed    1.26 sec
+      Start 1068: test_refused_plan_archive
+95/99 Test #1068: test_refused_plan_archive ..................   Passed    0.71 sec
+      Start  420: test_contrast_audit
+96/99 Test  #420: test_contrast_audit ........................   Passed    1.03 sec
+      Start  445: test_layered_roll_audition_bridge
+97/99 Test  #445: test_layered_roll_audition_bridge ..........   Passed    0.40 sec
+      Start  464: test_loop_region_audition
+98/99 Test  #464: test_loop_region_audition ..................   Passed    0.30 sec
+      Start  381: test_ab_audition
+99/99 Test  #381: test_ab_audition ...........................   Passed    0.22 sec
+
+100% tests passed out of 99
+
+Total Test time (real) =  30.07 sec

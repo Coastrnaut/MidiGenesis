@@ -56,8 +56,15 @@ keeps some reasoning for the plan structure; `off` stays available, and "model d
 
 ## Tests
 
-See ctest-release.log, ctest-core-release.log and the after-merge logs in this folder; counts are in the final
-section below.
+After merging main (3079c809), clean rebuild (0 compiler warnings or errors in both trees):
+- Release targeted suite: 99/99 passed (ctest-release-after-merge.log): core.prompt_kit, core.prompt_kit_plan,
+  test_prompt_kit_local_body, docs.prompt_kit_ab_mg625, docs.prompt_kit_ab_negative (12/12 mutations), and the
+  regression suites core.llm_song_plan, core.refused_plan, core.ai_song_flow, core.specialist_roles, core.role_tool_*,
+  core.orchestration_standalone, test_orch_*, test_ai_song_flow, test_refused_plan_*, test_local_compatible,
+  test_claude_messages, test_llm_client, test_privacy_payload, test_audit*, test_provider_*, real_validation tests.
+- governance and docs: 105/105 passed (ctest-governance-docs.log).
+- Core release (Qt-free): 13/13 passed (ctest-core-release-after-merge.log).
+- Red phase: red-phase.log.
 
 ## Limitations
 

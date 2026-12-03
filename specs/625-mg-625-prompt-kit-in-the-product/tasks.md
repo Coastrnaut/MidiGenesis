@@ -46,9 +46,9 @@
 
 ## Phase 9: Polish
 
-- [ ] T018 Build Release and core-release; run targeted ctest (quickstart) plus prior suites `core.llm_song_plan`, `core.refused_plan`, `core.ai_song_flow`, specialist and critic tests; save logs to .autonomy/evidence/MG-625/
-- [ ] T019 Write .autonomy/evidence/MG-625/README.md: acceptance mapping, prompt versions and hashes, changed request hashes (FR-015), limitations (LM Studio forwarding unverified; A/B not run)
-- [ ] T020 Merge main, rebuild, rerun targeted tests, commit
+- [X] T018 Build Release and core-release; run targeted ctest (quickstart) plus prior suites `core.llm_song_plan`, `core.refused_plan`, `core.ai_song_flow`, specialist and critic tests; save logs to .autonomy/evidence/MG-625/
+- [X] T019 Write .autonomy/evidence/MG-625/README.md: acceptance mapping, prompt versions and hashes, changed request hashes (FR-015), limitations (LM Studio forwarding unverified; A/B not run)
+- [X] T020 Merge main, rebuild, rerun targeted tests, commit
 
 ## Optional real validation (blocked: owner cap)
 
