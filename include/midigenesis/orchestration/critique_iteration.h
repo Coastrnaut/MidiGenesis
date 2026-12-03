@@ -10,6 +10,8 @@
 // a rollback point: `iterationProposal` turns the accepted patches up to it into one MG-202 transaction that reproduces
 // it; nothing reaches the score without user approval. Improvements are measured symbolic deltas on registered metrics,
 // not listening results or quality judgments. Part of mg_core (ADR 0003).
+// The patches are the revision specialist's deterministic seeded regenerations (generate and test, not located note
+// repair): a round improves only what another seed of the same engine happens to produce.
 #include <atomic>
 #include <cstddef>
 #include <cstdint>
