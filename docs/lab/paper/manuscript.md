@@ -1,7 +1,8 @@
 # A Deterministic, Transactional Substrate for LLM-Planned Symbolic Composition: The MidiGenesis System and Seven Offline Tests
 
-Status: RP-034 draft with integrated citations, revised after the adversarial review (`adversarial-review.md`),
-2026-12-03. Not submitted. Every literature citation is author-year
+Status: RP-036 final-audit draft with integrated citations, revised after the adversarial review
+(`adversarial-review.md`) and the second closest-work reading (`novelty-matrix.md`, 16 works), 2026-12-03; audit log in
+`final-audit.md`. Not submitted. Every literature citation is author-year
 and is taken only from the counted (independently verified) links of the matching reason in
 `claim-evidence-matrix.csv`; "but see" marks contrary evidence from `counterarguments.md`. Sentences that rest on the
 literature follow the revised reason wording in `lit/C01.json`..`lit/C20.json`.
@@ -65,7 +66,9 @@ an approved provider budget.
 Large language models (LLMs) can write music in text notations. They can also call tools and coordinate as several
 "agents". Several recent systems combine these abilities for symbolic composition (Section 2). These systems differ
 in what the LLM writes. Some write the notes directly in ABC notation. Some write musical attributes that a trained
-model turns into notes. Some call editing tools on a project. These choices affect validity, control, reproducibility
+model turns into notes. Some write a song plan that non-neural engines expand into notes. Some write programs in a
+live-coding language that an interpreter renders. Some call editing tools on a project. These choices affect validity,
+control, reproducibility
 and safety of edits. They are rarely tested apart from listening quality.
 
 MidiGenesis takes one position in this design space. The LLM writes a *plan* in a typed language. Deterministic,
@@ -99,23 +102,28 @@ The paper has a narrow scope by choice:
    ranking matches (X7), and post hoc corrections found by an adversarial review (Section 4.5).
 3. **Reported negative results** from earlier protocols (MG-286, MG-287) and exploratory provider runs, kept separate
    from the confirmatory results.
-4. **A closest-work comparison** with eleven systems. Among these eleven systems we did not find:
-   - as a design (not tested with LLM authorship here): an LLM-authored typed plan expanded by seeded generative
-     engines into multitrack MIDI; what we tested is seeded, byte-identical replay of the offline generation path on
-     one machine (X1);
-   - track and note locks plus a stale-revision check in a music workspace, exercised on the command line with
-     injected faults and a positive control (X4); no AI actor or actor distinction was exercised, and one system,
-     read as abstract only, may cover the stale case;
-   - construct-validity tests of the system's own metrics (invariance, known groups, gaming) with failures reported.
+4. **A closest-work comparison** with sixteen systems (Section 2). Much of the design has prior work there: an LLM
+   song plan expanded by non-neural engines into multitrack MIDI (Poćwiardowski et al. 2025), LLM-written code in a
+   typed music language rendered deterministically (Ding 2026; Kim et al. 2026), and stale-source refusal with
+   protected scopes for LLM-proposed score edits (Gao 2026). What we did not find among the sixteen systems examined:
+   - a typed plan *language* (grammar, validation, formatting) between the LLM and *seeded* generative engines that
+     write notes the LLM did not write. This is a design difference; LLM authorship of such plans is not tested here.
+     What we tested is seeded, byte-identical replay of the offline generation path, on research-authored plans, on one
+     machine (X1);
+   - track and note locks that persist in workspace state and bind every later commit, combined with stale-revision
+     refusal, in one store shared by manual, plan, agent, command-line and MCP edits. This is design only: X4 did not
+     test persistent locks across actors. It tested one command-line principal, with the lock carried as a flag in the
+     submitted score and no AI actor;
+   - invariance, known-groups and gaming tests aimed at the system's own symbolic metrics, which the system uses as
+     quality diagnostics (not quality measures), with failures reported (X6, MG-287). Perturbation testing of
+     metrics is not a new method (Section 2.4);
+   - one system that joins a typed plan language and seeded engines, curated propose-only role tools, a revisioned
+     workspace, provider budget governance and an offline default (design; the parts are tested only as stated in
+     Section 3).
 
-   These are statements about the eleven works we examined, listed in Section 2. They are not claims to be first.
-   Any novelty lies in the combination and its tests, not in any single part.
-
-   <!-- RELATED-WORK-UPDATE: the bullets above and Section 2 (including Table 1) await the reading of SeraEdit,
-   M6(GPT)3, MusicAgent and the "LLM writes music-DSL or live-coding code rendered by a deterministic interpreter"
-   category (review M6, M7). Table 1 column 3 should be renamed to "LLM output expanded by seeded generative engines"
-   (ABC to MIDI is also a deterministic compile), and the MidiGenesis row's X4 cell should not imply AI-proposed edits
-   were tested. -->
+   These are statements about the sixteen works we examined, not claims to be first. Any novelty lies in the
+   combination and its tests, not in any single part. On edit safety, SeraEdit's evidence is stronger than ours: it
+   measures false refusals, and we do not.
 
 Byte-identical replay of a seeded procedural generator is a generic property of such generators; we report it because
 everything after a model's output depends on it, not as a differentiator.
@@ -128,11 +136,16 @@ to 9 cover threats to validity, limitations and claims we do not make. Section 1
 
 ## 2. Related work
 
-We compared MidiGenesis with eleven systems. Seven were the closest works we started from. Four (IteraSong,
-Text2Score, WeaveMuse, DAWZY) were added during the comparison because they are close on the editing, planning,
-local-model or tool-use side. We read ten of them in full text. We read SeraEdit (Gao 2026) as **abstract only**: its
-full text was not accessible to us. Every statement about SeraEdit below is therefore abstract-level. No matched
-comparison with any of these systems was run.
+We compared MidiGenesis with sixteen systems. Seven were the closest works we started from. Four (IteraSong,
+Text2Score, WeaveMuse, DAWZY) were added during the first comparison because they are close on the editing, planning,
+local-model or tool-use side. Five were added after an adversarial review of our first draft: M6(GPT)3 and MusicAgent,
+which the review flagged, and StruSpec, Decomposer and Okuda and Jo, found by an arXiv and OpenAlex search
+(2026-12-03) for work in which an LLM writes code in a music or live-coding language. We read fifteen of the sixteen in
+full text (main body; some appendices were not read). SeraEdit (Gao 2026) we read from the author's deposit on Zenodo
+(doi:10.5281/zenodo.23117392): the R1 manuscript and the source code. That manuscript is a preparation-stage snapshot,
+**not the published version of record**, which we could not reach; its abstract matches the published abstract word for
+word, but section wording and numbers may differ from the journal text. Statements about SeraEdit below cite the R1
+manuscript or its code. No matched comparison with any of these systems was run.
 
 ### 2.1 What the language model writes
 
@@ -140,106 +153,154 @@ comparison with any of these systems was run.
 from a plan. CoComposer (Xing, Plaat and van Stein 2025) also writes ABC directly. ChatMusician (Yuan et al. 2024) is a
 fine-tuned LLaMA2-7B that writes ABC. Libretto (Xu 2026) defines an LLM-native note grammar (bar blocks, chord labels,
 pitch at onset slot with duration). The grammar renders to MIDI by direct encoding, so the notes still come from the
-model.
+model. In all of these, converting the LLM's text to MIDI is deterministic; what differs from MidiGenesis is that no
+generative engine adds notes the LLM did not write.
 
-**A plan or attributes, executed by another stage.** ByteComposer (Liang et al. 2024) has an expert LLM choose
-musical attributes; the generator is GPT-4 writing ABC or a trained TunesFormer-Plus sampler. MuseCoco (Lu et al.
-2023) maps text to attributes with a fine-tuned BERT classifier, not a generative LLM, and a trained transformer
-samples the notes. Text2Score (Bhandari et al. 2026) is the closest work on the plan side. An LLM writes a structured
-bar-wise plan (instruments, range, density, tempo, metre, key, pitch-class harmony, dynamics). A trained decoder
-with a plan encoder generates ABC. Text2Score also reports a matched comparison of its plan-then-execute approach
-against direct LLM composition (ComposerX re-run with a newer model), in its favour, and tests open-weight planners.
-Any general statement that plans beat direct notes is therefore Text2Score's result, about trained executors, and not
-ours.
+**Code in a music language.** StruSpec (Ding 2026, a preprint) has LLMs write Strudel live-coding programs; a bounded,
+deterministic subset is executed by the pinned official runtime and checked against typed contracts, with
+counterexample-guided repair. Decomposer (Kim et al. 2026) has frontier LLMs and fine-tuned open Qwen3 models write
+Strudel programs that a deterministic headless runtime renders to MIDI; random modifiers are forbidden to keep rendering
+deterministic. Okuda and Jo (2023) had a fine-tuned GPT-3 write TidalCycles code that ChatGPT then modified during live
+performance. A typed, validated language between the LLM and the MIDI output is therefore not new. In these works the
+program's expressions denote the notes and their repetitions, so the LLM still writes the patterns that become notes.
+StruSpec also shows that admission is not correctness: of 4,000 generations from four models, 81.03% compiled but only
+15.98% met every hard constraint, and showing the correct contract before generation lowered first-attempt success
+(23.17% without it, 18.67% with it).
 
-**Tool calls.** IteraSong (Lu et al. 2026) is the closest work on the editing side. A single LLM agent (hosted
-Qwen-Max) calls MCP editing primitives at global, track, section and bar or note level on a persistent multitrack
-project. A rule-based pop generator produces drafts and generative edits. WeaveMuse (Karystinaios 2025) has a manager
-agent route tool graphs to neural generators. DAWZY (Elkins et al. 2025) generates Lua scripts and MCP calls for a
-digital audio workstation, mainly for audio, effects and track operations.
+**A plan or attributes, executed by another stage.** M6(GPT)3 (Poćwiardowski et al. 2025) is the closest work on the
+plan side. An LLM writes a JSON song template (sections, tempo, metre, scales, tracks with instruments, chord
+progressions, repeats, valence-arousal points), which the user can have the LLM revise. A genetic algorithm, Markov
+chains and rules then write melody, bass, motif, chord and drum tracks of a multi-minute, multitrack MIDI song. Its
+engines are randomised, and no seed or replay test is reported. This is the same architecture class as an MGL plan
+compiled by engines. ByteComposer (Liang et al. 2024) has an expert LLM choose musical attributes; the generator is
+GPT-4 writing ABC or a trained TunesFormer-Plus sampler. MuseCoco (Lu et al. 2023) maps text to attributes with a
+fine-tuned BERT classifier, not a generative LLM, and a trained transformer samples the notes. Text2Score (Bhandari et
+al. 2026) has an LLM write a structured bar-wise plan (instruments, range, density, tempo, metre, key, pitch-class
+harmony, dynamics). A trained decoder with a plan encoder generates ABC. Text2Score also reports a matched comparison of
+its plan-then-execute approach against direct LLM composition (ComposerX re-run with a newer model), in its favour, and
+tests open-weight planners. Any general statement that plans beat direct notes is therefore Text2Score's result, about
+trained executors, and not ours.
 
-MidiGenesis differs in what the LLM writes. It writes a typed plan language with sections, arrangement, engine
-choices and optional explicit theme notes. Seeded engines compile that plan. A direct-notes path also exists in the
-product, but this paper does not compare the two (Section 6).
+**Tool calls.** IteraSong (Lu et al. 2026) is the closest work on the tool side. A single LLM agent (hosted Qwen-Max)
+calls MCP editing primitives at global, track, section and bar or note level on a persistent multitrack project. A
+rule-based pop generator produces drafts and generative edits. WeaveMuse (Karystinaios 2025) has a manager agent route
+tool graphs to neural generators. MusicAgent (Yu et al. 2023) has an LLM task planner decompose a request into
+subtasks and select music tools, mostly trained neural models. DAWZY (Elkins et al. 2025) generates Lua scripts and MCP
+calls for a digital audio workstation, mainly for audio, effects and track operations.
+
+**Edits.** SeraEdit (Gao 2026) has an LLM write JSON patch operations on an existing MusicXML score, which deterministic
+operations apply. Its code, but not its paper, also has a small composition path: an LLM fills a schema-constrained
+JSON plan, and a seeded local realizer writes pitches for existing notes of a selection.
+
+MidiGenesis writes a typed plan language with sections, arrangement, engine choices and optional explicit theme notes,
+and seeded engines compile that plan. Relative to M6(GPT)3 the difference is a typed, validated language and seeded,
+replayable engines, not the plan-plus-engines idea. Relative to the Strudel and TidalCycles works, the difference is
+that the plan level leaves the notes to generative engines. A direct-notes path also exists in the product, but this
+paper does not compare the two (Section 6).
 
 ### 2.2 Roles and multiple agents
 
 ComposerX, CoComposer and WeaveMuse use several role or specialist agents. ByteComposer uses staged modules rather
-than peer roles. The evidence on benefit is mixed. In CoComposer's own comparison (its Table 2), a single GPT-4o agent
-scored above ComposerX on all four axes of an automatic audio-aesthetics predictor, and close to CoComposer on three
-of them; on production complexity CoComposer reports an advantage over the single agent. In Text2Score's
-comparison, ComposerX's multi-agent output was valid for only half of the prompts. In the wider literature, role
-prompts partition a task into subproblems that a single prompt handles less completely, but the evidence comes from
-code and symbolic-music agents and is not budget-matched (Deng et al. 2024; Qian et al. 2024; Dong et al. 2024). A
-separate critic exposes errors mainly when it brings information or capability the generator lacks (Olausson et al.
-2024; Du et al. 2024; Stechly et al. 2024); but see Huang et al. (2024), where multi-agent debate did worse than
-self-consistency with an equal number of responses, so reported multi-agent gains may come from larger inference
-budgets. For the reason that explicit staged workflows make failures attributable to a stage or role, no supporting
-study was found. MidiGenesis has 20
-role profiles, but only 9 run in its AI song flow, and we did not test roles against a single agent (Section 6).
+than peer roles, MusicAgent one LLM in planner and selector steps, and Okuda and Jo two models in a loop. The evidence
+on benefit is mixed. In CoComposer's own comparison (its Table 2), a single GPT-4o agent scored above ComposerX on all
+four axes of an automatic audio-aesthetics predictor, and close to CoComposer on three of them; on production
+complexity CoComposer reports an advantage over the single agent. In Text2Score's comparison, ComposerX's multi-agent
+output was valid for only half of the prompts. In the wider literature, role prompts partition a task into subproblems
+that a single prompt handles less completely, but the evidence comes from code and symbolic-music agents and is not
+budget-matched (Deng et al. 2024; Qian et al. 2024; Dong et al. 2024). A separate critic exposes errors mainly when it
+brings information or capability the generator lacks (Olausson et al. 2024; Du et al. 2024; Stechly et al. 2024); but
+see Huang et al. (2024), where multi-agent debate did worse than self-consistency with an equal number of responses, so
+reported multi-agent gains may come from larger inference budgets. For the reason that explicit staged workflows make
+failures attributable to a stage or role, no supporting study was found. MidiGenesis has 20 role profiles, but only 9
+run in its AI song flow, and we did not test roles against a single agent (Section 6).
 
 ### 2.3 Edits, transactions and safety
 
 IteraSong commits edits as revisions, validates targets and arguments before mutation, leaves state unchanged on
 failure, and supports undo, redo and rollback. It reports 40 of 40 safe rejections and 200 of 200 state-consistency
 checks over 20 ten-turn sessions. It does not describe locks or a stale-base check. DAWZY uses atomic scripts with
-undo and refreshes state before mutation; it does not describe locks or revision checks either. SeraEdit's abstract
-describes scoped, source-bound patch transactions on MusicXML with deterministic validation, rollback and user
-review. The abstract reports that 180 of 180 constructed invalid patches were rejected (after a detector fix), 3 of
-20 valid controls were rejected, and 34 executable tasks were wrongly refused. That is, SeraEdit reports the
-trade-off between protection and completion. We have no such completion measure (Section 8). Whether
-"source-bound" covers a stale revision is unconfirmed until we can read SeraEdit's full text.
+undo and refreshes state before mutation; it does not describe locks or revision checks either.
+
+SeraEdit covers the stale case, which our first draft left open. Each patch is bound to the score and to a SHA-256
+fingerprint of its canonical source, and a mismatch is refused before any change. Each patch also declares a target
+scope and a protected scope; protected content is compared event by event after a preview, and any difference rolls
+back the whole patch. Commits are atomic, with rollback, undo and redo by revision, and user review before apply. In a
+constructed-error study over 9 fault families and 20 scores, all 180 invalid patches were rejected (after one detector
+fix), including 20 of 20 stale-source and 20 of 20 protected-scope patches, and 3 of 20 valid controls were also
+rejected. With one live model on development tasks, the full SeraEdit pipeline changed no non-target content but
+erroneously refused 34 of 110 tasks. SeraEdit therefore measures the trade-off between protection and completion. We
+have no false-refusal or completion measure (Section 8). SeraEdit's protected scopes are declared per patch; we found no
+persistent lock state in its code. Like X4, its stale check has no stale-but-non-conflicting case. StruSpec's repair
+loop has a related guard: a repair is accepted only if every previously satisfied obligation stays satisfied.
 
 ### 2.4 Objective evaluation
 
-Most systems report listening tests or expert ratings: ComposerX, ByteComposer, MuseCoco, ChatMusician, Text2Score
-and DAWZY. Several also report objective measures. ByteComposer reports error rates. ChatMusician reports parse
-success and structure proxies. Text2Score labels its playability and readability metrics as diagnostic proxies.
-CoComposer uses an automatic audio-aesthetics predictor. Libretto is the closest on objective evaluation. It uses 29
-corpus-percentile structural axes, calibrated gates, a copy-risk check and a revise loop, and it checks its axes for
-redundancy and genre signal. It does not report perturbation (invariance or known-groups) or gaming tests. IteraSong
-reports functional task success and no perceptual evaluation. WeaveMuse reports no evaluation; it is a
-work-in-progress description.
+Most systems report listening tests or expert ratings: ComposerX, ByteComposer, MuseCoco, ChatMusician, Text2Score,
+DAWZY and M6(GPT)3 (23 listeners comparing it with ComposerX and another model). Several also report objective
+measures. ByteComposer reports error rates. ChatMusician reports parse success and structure proxies. Text2Score labels
+its playability and readability metrics as diagnostic proxies. M6(GPT)3 reports MusPy statistics. CoComposer uses an
+automatic audio-aesthetics predictor. Decomposer reports onset and instrument F1 and an LLM-judged readability rubric.
+StruSpec reports typed constraint checks over 4,000 generations and validates its checker itself (runtime
+differential, metamorphic relations and blind review). Libretto uses 29 corpus-percentile structural axes, calibrated
+gates, a copy-risk check and a revise loop, and it checks its axes for redundancy and genre signal. Neither Libretto nor
+StruSpec reports invariance, known-groups or gaming tests of symbolic metrics meant as quality diagnostics. Such checks are standard
+construct-validity practice, so our X6 and MG-287 tests are a methodological difference, not a new method; they test
+the system's own metrics, which capture selected constructs only (Yang and Lerch 2020; Lerch et al. 2025). SeraEdit reports constructed-error
+detection, false refusals and a same-reviewer task review. IteraSong reports functional task success and no perceptual
+evaluation. Okuda and Jo give a qualitative performance report. WeaveMuse and MusicAgent report no evaluation.
 
 ### 2.5 Local models and availability
 
 WeaveMuse runs local quantized models. ChatMusician is an open 7B model. ByteComposer uses a LLaMA2-70B variant.
-Text2Score tests open-weight planners. SeraEdit's abstract states that local processing supports offline use. Most
-systems release code, though several repositories have no licence file. MidiGenesis is offline by default, can use a
-local Qwen model through LM Studio on the loopback interface, and is MIT-licensed.
+Text2Score tests open-weight planners. Decomposer fine-tunes open Qwen3 models. SeraEdit states that local processing
+supports offline use, with optional remote models; no local LLM is described. M6(GPT)3, MusicAgent, StruSpec and Okuda
+and Jo use hosted models. Most systems release code, though several repositories have no licence file. MidiGenesis is
+offline by default, can use a local Qwen model through LM Studio on the loopback interface, and is MIT-licensed.
 
 ### 2.6 Works considered but not compared
 
-MusicAgent (Yu et al., EMNLP 2023 demo) routes requests to music tools, mostly for understanding and audio; we only
-skimmed its first four pages. NotaGen, MIDI-LLM, Text2midi and MetaScore are trained end-to-end generators and are
-further from our design. M6(GPT)3, which uses an LLM plan to seed a genetic algorithm, is cited by Text2Score. We have
-not read it, and it must be checked before submission, because it may be close to an LLM-plan-plus-procedural design.
-<!-- RELATED-WORK-UPDATE: replace the M6(GPT)3 and MusicAgent sentences with the result of the full reading. -->
+NotaGen, MIDI-LLM, Text2midi and MetaScore are trained end-to-end generators and are further from our design. The
+music-language search also found works we could read only as abstract or title, or that use no LLM: a live-coding
+companion in which an agent writes Strudel layers (abstract only), a closed-access evolutionary live-coding system,
+a chat model that replies in ABC or chord symbols for clips (abstract only; notation-level), reinforcement-learning
+agents that write TidalCycles mini-notation (no LLM), and a Max/MSP programming demo (title only). They are listed in
+our novelty matrix and are not counted among the sixteen. We found no work in which an LLM writes music21, LilyPond,
+Csound, ChucK, Faust or SuperCollider code as its composition output; absence from two indexes is not proof of absence.
 Rule-based and procedural algorithmic composition, in which rules encode known musical constraints, is decades old
-(Fernández and Vico 2013; Herremans et al. 2017). Hadjeres et al. (2017) report, about an earlier rule-based chorale
-system (Ebcioğlu's), the effort such rule bases take and their limited stylistic fidelity; this is second-hand
-evidence. We do not review this area here.
+(Fernández and Vico 2013; Herremans et al. 2017); but see Hadjeres et al. (2017), who report, about an earlier
+rule-based chorale system (Ebcioğlu's), the effort such rule bases take and their limited stylistic fidelity; this
+contrary evidence is second-hand. We do not review this area here.
 
 ### 2.7 Summary
 
-Table 1 condenses the comparison. "Partly" and "abstract only" are explained above.
+Table 1 condenses the comparison. "Level of the LLM output" is *notation* (the LLM writes every note), *pattern code*
+(a music-language program whose expressions denote the notes), *plan* (parameters or directives; an engine writes notes
+the LLM did not write), *edits* or *tool calls*. "Who writes the notes" separates deterministic transcription or
+interpretation of the LLM's text from a generative engine that adds notes. The third column records whether that
+generative step is seeded and whether a replay test is reported; for notation and pattern code the conversion is
+deterministic by construction ("n/a").
 
-**Table 1.** Closest-work comparison (from our novelty matrix; evidence locations are in the matrix).
+**Table 1.** Closest-work comparison (from our novelty matrix, where the evidence locations are given).
 
-| System | LLM writes | Deterministic compile of LLM output | Roles | Tool use | Edit transactions / locks | Evaluation | Local model |
-|---|---|---|---|---|---|---|---|
-| MidiGenesis | Typed plan (MGL); direct-notes path also exists | Yes; byte-identical for fixed build, input, seed (X1) | 20 profiles, 9 run | Curated propose-only per role; MCP | Revisions, locks, stale refusal (X4) | Objective only; no listening | Optional (Qwen via LM Studio) |
-| ComposerX | ABC | No | Yes | None | None | Objective + listening | No |
-| ByteComposer | Attributes + ABC | No (trained sampler) | Staged modules | Evaluation tools | Memory tree, no transactions | Objective + expert ratings | Open-weight 70B |
-| CoComposer | ABC | No | Yes | None | None | Audio-aesthetics predictor | No |
-| Libretto | Note grammar | Partly (direct encoding) | Single agent | Loop with retrieval | Best-candidate, no transactions | 29 axes, gates; no listening | No |
-| SeraEdit (abstract only) | Patch transactions on MusicXML | Validation of patches | Not stated | Not stated | Yes (source-bound, rollback) | Editing success, false refusals | Offline local processing |
-| MuseCoco | Attributes (BERT, not an LLM) | No (trained model) | No | No | None | Attribute accuracy + user study | Trained models |
-| ChatMusician | ABC (fine-tuned 7B) | No | No | No | None | Objective + listening | Open 7B |
-| IteraSong | MCP edit calls | Partly (rule-based generator) | Single agent | Yes, MCP | Revisions, rollback; no locks or stale check | Functional task success | No (hosted) |
-| Text2Score | Bar-wise plan | No (trained decoder) | No | No | None (plan editable) | Objective + experts; matched baseline | Open-weight planners tested |
-| WeaveMuse | Tool graphs | No (neural tools) | Yes | Yes | None | None reported | Yes |
-| DAWZY | Lua scripts, MCP calls | Partly | No | Yes, MCP | Atomic scripts, undo; no locks | Task success + MOS | Partly |
+| System | Level of the LLM output | Who writes the notes | Seeded; replay tested | Roles | Tool use | Edit transactions / locks | Evaluation | Local model |
+|---|---|---|---|---|---|---|---|---|
+| MidiGenesis | Plan in a typed language (MGL), may carry explicit theme notes; a direct-notes path also exists | Non-neural seeded engines | Seeded; byte-identical replay tested on research-authored MGL only (X1) | 20 profiles, 9 run | Curated propose-only per role; MCP | Revisions, persistent locks, stale refusal (design). Tested: CLI refusal of stale-token, lock-flag and invalid whole-score edits, one principal, no AI actor, no false-refusal measure (X4) | Objective only; no listening | Optional (Qwen via LM Studio) |
+| ComposerX | Notation (ABC) | The LLM | n/a | Yes | None | None | Objective + listening | No |
+| ByteComposer | Attributes + notation (ABC) | The LLM, or a trained sampler | Sampling; no replay test | Staged modules | Evaluation tools | Memory tree, no transactions | Objective + expert ratings | Open-weight 70B |
+| CoComposer | Notation (ABC) | The LLM | n/a | Yes | None | None | Audio-aesthetics predictor | No |
+| Libretto | Notation (note grammar) | The LLM (direct encoding) | n/a | Single agent | Revise loop with retrieval | Best candidate, no transactions | 29 axes, gates; no listening | No |
+| SeraEdit (R1 manuscript and code) | Edits (JSON patches on MusicXML); plan path in code only | The LLM, applied by deterministic operations | Rule path repeats identically; LLM path not replayed | Not described | Not described | Yes: source-fingerprint (stale) refusal, per-patch protected scopes, rollback; no persistent locks found | Constructed errors; false refusals measured | Offline local processing; no local LLM |
+| MuseCoco | Attributes (BERT, not an LLM) | Trained transformer | Sampling; no replay test | No | No | None | Attribute accuracy + user study | Trained models |
+| ChatMusician | Notation (ABC, fine-tuned 7B) | The LLM | n/a | No | No | None | Objective + listening | Open 7B |
+| IteraSong | Tool calls (MCP edit primitives) | Primitives plus a rule-based generator | Not described | Single agent | Yes, MCP | Revisions, rollback; no locks or stale check | Functional task success | No (hosted) |
+| Text2Score | Plan (bar-wise) | Trained decoder | Sampling; no replay test | No | No | None (plan editable) | Objective + experts; matched baseline | Open-weight planners tested |
+| WeaveMuse | Tool calls | Trained neural tools | Not reported | Yes | Yes | None | None reported | Yes |
+| DAWZY | Scripts and tool calls (Lua, MCP) | Scripts and tools; trained beat model | Not reported | No | Yes, MCP | Atomic scripts, undo; no locks | Task success + MOS | Partly |
+| M6(GPT)3 | Plan (JSON song template) | Non-neural engines (genetic algorithm, Markov chains, rules) | Randomised, no seed; no replay test | No | No | None (re-prompt and regenerate) | Listening test + MusPy statistics | No |
+| MusicAgent | Tool calls (task planner) | Trained neural tools | Not reported | One LLM, staged | Yes | None | None reported | No |
+| StruSpec | Pattern code (Strudel) | Deterministic interpretation | n/a; runtime differential tested | No | No (typed contracts, repair loop) | Preservation set in repair | Contracts over 4,000 generations; no listening | No |
+| Decomposer | Pattern code (Strudel) | Deterministic interpretation | n/a | No | No | None | Onset and instrument F1, readability; no listening | Fine-tuned open Qwen3 |
+| Okuda and Jo | Pattern code (TidalCycles) | Deterministic interpretation | n/a | Two models in a loop | No | None | Qualitative report | No |
 
 ---
 
@@ -933,8 +994,9 @@ count. We therefore report them only as exploratory observations (Section 5.9).
 5. **X4 scope.** Single process, sequential commands, one principal, command-line path only. No AI actor, no
    concurrent writers, crash recovery, studio or MCP path, no stale-but-non-conflicting edits, and no edits under
    locks that should have been accepted.
-6. **No false-refusal measure.** We measured protection, not completion. SeraEdit's abstract and IteraSong both report
-   a completion or safe-task measure; our lack of one is a gap, not a strength. That refused proposals leave accepted
+6. **No false-refusal measure.** We measured protection, not completion. SeraEdit reports measured false refusals (34
+   of 110 live-model tasks; 3 of 20 valid controls), and IteraSong reports task completion; our lack of either is a
+   gap, not a strength. That refused proposals leave accepted
    state unchanged follows from deferred-update designs (Kung and Robinson 1981; Bernstein et al. 1987); it says
    nothing about how often valid work is refused.
 7. **Literature is mostly indirect.** The reasons for transactional edits (C07) and persistence (C09) rest on
@@ -961,17 +1023,25 @@ count. We therefore report them only as exploratory observations (Section 5.9).
 ## 9. Claims this paper does not make
 
 - **No better music, quality, coherence or creativity,** in absolute terms or against any system in Table 1. No
-  listening test was run. No matched comparison with ComposerX, CoComposer, ByteComposer, Libretto, Text2Score or
-  IteraSong was run.
+  listening test was run. No matched comparison with ComposerX, CoComposer, ByteComposer, Libretto, Text2Score,
+  IteraSong, M6(GPT)3, SeraEdit, StruSpec or any other system in Table 1 was run. M6(GPT)3 reports a listening test
+  against ComposerX; we have nothing comparable.
 - **Not that a plan language beats direct LLM notes.** The RQ01 arm is blocked. X2 hit a ceiling and had no LLM arm.
   Published evidence for plan-then-execute (Text2Score, MuseCoco) concerns trained executors and other
-  representations.
+  representations. In StruSpec, showing a correct structured contract before generation lowered first-attempt success
+  (Ding 2026), so a typed intermediate language is not automatically a better generation interface.
+- **Not that "compiles" or "validates" means correct.** In StruSpec, 81.03% of LLM-written programs compiled but only
+  15.98% met every hard constraint (Ding 2026). MGL validation is an admission check, not evidence that a plan meets
+  the request.
 - **Not that roles help.** RQ04 is blocked, only 9 of 20 roles run, and the in-domain contrary result (CoComposer's
   Table 2) stands.
-- **Not "first" anything:** not the first MCP music system (IteraSong and DAWZY predate us), the first transactional
-  music editor (IteraSong, SeraEdit), the first LLM-plan-plus-generator design (ByteComposer, Text2Score), the first
-  local-model music agent (WeaveMuse), or the first open multitrack LLM composer. Our statements are limited to the
-  eleven works in Section 2.
+- **Not "first" anything:** not the first MCP music system (IteraSong and DAWZY predate us); not the first
+  transactional, stale-checked or scope-protected music editing (SeraEdit, IteraSong); not the first design in which
+  an LLM plans and a generator writes the notes, including non-neural generators (M6(GPT)3, ByteComposer, Text2Score);
+  not the first in which an LLM writes music-language code that is rendered deterministically (StruSpec, Decomposer,
+  Okuda and Jo); not the first local-model music agent (WeaveMuse); and not the first open multitrack LLM composer.
+  Our statements are limited to the sixteen works in Section 2, and are worded "not found among the sixteen systems
+  examined".
 - **Not that tools improve outcomes.** Tool use ranged from 0 to 520 calls with settings, LLM tool-grounded diagnosis
   is blocked, and the diagnosis tool misled on 2 of 4 songs in an exploratory trial.
 - **Not that metrics measure quality.** X6 and MG-287 are construct checks with failures. X7 shows that most
@@ -980,7 +1050,8 @@ count. We therefore report them only as exploratory observations (Section 5.9).
 - **Not cross-machine or LLM-level determinism.** X1 covers one build, one machine and fixed inputs.
 - **Not a privacy guarantee.** There is no traffic capture; RQ10 is deferred.
 - **Not edit safety beyond X4,** and not safety for AI-proposed edits. X4 covered single-process, sequential
-  command-line edits from one principal, with no false-refusal measure.
+  command-line edits from one principal, with the lock carried as a flag in the submitted score and no false-refusal
+  measure. Persistent locks across actors are design only.
 - **Not that the plan/engine separation causes any result.** No ablation tested it.
 - **Not originality or legal non-infringement.** Similarity measures can flag possible overlap (Yin et al. 2022;
   Malandrino et al. 2022; Velardo et al. 2016). Screening exists in the core but was not tested here.
@@ -1032,8 +1103,9 @@ produced (Pineau et al. 2021; Raji et al. 2020).
 8. Run the deferred tests: traffic capture (RQ10), crash injection and archive roundtrip (RQ09), and originality
    screening error rates (RQ19).
 9. Repeat X1 across machines and compilers.
-10. Read SeraEdit in full and M6(GPT)3 and MusicAgent in full, and update the comparison.
-    <!-- RELATED-WORK-UPDATE: remove item 10 once the full reading is integrated. -->
+10. Check the cited SeraEdit sections and numbers against the SoftwareX version of record, and the M6(GPT)3 plan
+    schema and evaluation against its IEEE ICMEW version, once those are reachable; measure false refusals as SeraEdit
+    does.
 
 ---
 
@@ -1050,8 +1122,9 @@ pinned commit `6e97dd06`. Run outputs are stored outside version control and ide
 ## References
 
 Literature entries come from `bibliography.bib` (generated from the verified evidence register); a citation in the
-text is used only for a reason where that work is a counted link, except where marked "but see" (contrary evidence).
-Entries marked "(identity from novelty-matrix.md)" or "(identity from counterarguments.md)" are not in
+text is used only for a reason where that work is a counted link, except where marked "but see" (contrary evidence)
+and except the sixteen compared systems of Section 2 and Table 1, which are cited as objects of comparison. One
+further exception is disclosed in its entry (Allmendinger et al. 2022). Entries marked "(identity from novelty-matrix.md)" or "(identity from counterarguments.md)" are not in
 `bibliography.bib`; their identifiers come from those files. **Preprint** marks works whose recorded venue is an arXiv
 preprint. Venue notes in parentheses are the provenance notes recorded in the bibliography.
 
@@ -1072,7 +1145,8 @@ preprint. Venue notes in parentheses are the provenance notes recorded in the bi
 - Shuqi Dai, Huan Zhang and Roger B. Dannenberg (2020). Automatic Analysis and Influence of Hierarchical Structure on Melody, Rhythm and Harmony in Popular Music. arXiv preprint (venue not verified; an extended journal article by the same authors, Music & Science 7, 2024, doi:10.1177/20592043241234758, could not be read: publisher bot check). arXiv:2010.07518. **Preprint.**
 - Shuqi Dai, Zeyu Jin, Celso Gomes and Roger B. Dannenberg (2021). Controllable deep melody generation via hierarchical music structure representation. Proceedings of the 22nd International Society for Music Information Retrieval Conference (ISMIR 2021). doi:10.5281/zenodo.5574609; arXiv:2109.00663.
 - Shuqi Dai, Huiran Yu and Roger B. Dannenberg (2022). What is missing in deep music generation? A study of repetition and structure in popular music. Proceedings of the 23rd International Society for Music Information Retrieval Conference (ISMIR 2022), per arXiv comment. arXiv:2209.00182.
-- Qixin Deng, Qikai Yang, Ruibin Yuan, Yipeng Huang, Yi Wang, Xubo Liu, et al. (2024). ComposerX: Multi-Agent Symbolic Music Composition with LLMs. Proceedings of the 25th International Society for Music Information Retrieval Conference (ISMIR 2024), San Francisco, p. 670 (Zenodo record 14877425). doi:10.5281/zenodo.14877425; arXiv:2404.18081.
+- Qixin Deng, Qikai Yang, Ruibin Yuan, Yipeng Huang, Yi Wang, Xubo Liu, et al. (2024). ComposerX: Multi-Agent Symbolic Music Composition with LLMs. Proceedings of the 25th International Society for Music Information Retrieval Conference (ISMIR 2024), San Francisco, pp. 669-679 (Zenodo record 14877425; camera-ready read). doi:10.5281/zenodo.14877425; arXiv:2404.18081.
+- Ding (2026). Executable but Wrong: Verifier-Grounded Contracts and Counterexamples for LLM-Generated Music Programs (StruSpec). engrXiv preprint, August 2026, not peer reviewed. doi:10.31224/7995. **Preprint.** (identity from novelty-matrix.md)
 - Yihong Dong, Xue Jiang, Zhi Jin and Ge Li (2024). Self-collaboration Code Generation via ChatGPT. ACM Transactions on Software Engineering and Methodology 33(7), pp. 1-38. doi:10.1145/3672459; arXiv:2304.07590.
 - Yilun Du, Shuang Li, Antonio Torralba, Joshua B. Tenenbaum and Igor Mordatch (2024). Improving Factuality and Reasoning in Language Models through Multiagent Debate. ICML 2024 (per OpenAlex locations). arXiv:2305.14325.
 - Elkins et al. (2025). DAWZY: A New Addition to AI powered "Human in the Loop" Music Co-creation. NeurIPS 2025 AI for Music workshop. arXiv:2512.03289v1. **Preprint.** (identity from novelty-matrix.md)
@@ -1080,7 +1154,7 @@ preprint. Venue notes in parentheses are the provenance notes recorded in the bi
 - Francesco Foscarin, Florent Jacquemard and Raphael Fournier-S'niehotta (2019). A diff procedure for music score files. 6th International Conference on Digital Libraries for Musicology (DLfM 2019), pp. 58-64. doi:10.1145/3358664.3358671.
 - A. R. R. Freitas and F. G. Guimaraes (2011). Melody Harmonization in Evolutionary Music Using Multiobjective Genetic Algorithms. Proceedings of the Sound and Music Computing Conference (SMC 2011); Zenodo record 849964. doi:10.5281/zenodo.849964.
 - Leo Gao, John Schulman and Jacob Hilton (2023). Scaling Laws for Reward Model Overoptimization. ICML 2023 (per OpenAlex W4307001524; arXiv v1 read). arXiv:2210.10760.
-- Gao (2026). SeraEdit: Scoped and validated language-guided MusicXML editing. SoftwareX 36, 103158. doi:10.1016/j.softx.2026.103158. Read as abstract only. (identity from novelty-matrix.md)
+- Gao (2026). SeraEdit: Scoped and validated language-guided MusicXML editing. SoftwareX 36, 103158. doi:10.1016/j.softx.2026.103158. Read from the author's R1 manuscript and source code in Zenodo deposit doi:10.5281/zenodo.23117392 ("SoftwareX R1 source and evidence", 2026-10-03); that manuscript is not the published version of record, which was not reachable, and its wording and numbers may differ from the journal text (the abstracts match). (identity from novelty-matrix.md)
 - Jon Gillick, Adam Roberts, Jesse Engel, Douglas Eck and David Bamman (2019). Learning to Groove with Inverse Sequence Transformations. Proceedings of the 36th International Conference on Machine Learning (ICML), PMLR 97. arXiv:1905.06118.
 - Zhibin Gou, Zhihong Shao, Yeyun Gong, Yelong Shen, Yujiu Yang, Nan Duan, et al. (2024). CRITIC: Large Language Models Can Self-Correct with Tool-Interactive Critiquing. ICLR 2024 (per arXiv comment). arXiv:2305.11738.
 - J. N. Gray, R. A. Lorie, G. R. Putzolu and I. L. Traiger (1976). Granularity of Locks and Degrees of Consistency in a Shared Data Base. Modelling in Data Base Management Systems (G. M. Nijssen, ed.), North-Holland, pp. 365ff. https://www.cs.purdue.edu/homes/bb/cs542-20Spr/readings/cc/granularity-locks.pdf.
@@ -1094,6 +1168,7 @@ preprint. Venue notes in parentheses are the provenance notes recorded in the bi
 - Natasha Jaques, Shixiang Gu, Dzmitry Bahdanau, Jose Miguel Hernandez-Lobato, Richard E. Turner and Douglas Eck (2017). Sequence Tutor: Conservative Fine-Tuning of Sequence Generation Models with KL-control. ICML 2017, PMLR 70 (per arXiv v9 footer). arXiv:1611.02796.
 - Sayash Kapoor, Benedikt Stroebl, Zachary S. Siegel, Nitya Nadgir and Arvind Narayanan (2025). AI Agents That Matter. Transactions on Machine Learning Research (per OpenAlex locations). arXiv:2407.01502.
 - Karystinaios (2025). WeaveMuse: An Open Agentic System for Multimodal Music Understanding and Generation. ISMIR 2025 / LLM4MA. arXiv:2509.11183v1. **Preprint.** (identity from novelty-matrix.md)
+- Kim, Gandhi, Chung, Neubig and Donahue (2026). Decomposer: Learning to Decompile Symbolic Music to Programs. arXiv preprint. arXiv:2607.01849v1. **Preprint.** (identity from novelty-matrix.md)
 - Martin Kleppmann, Adam Wiggins, Peter van Hardenberg and Mark McGranaghan (2019). Local-first software: you own your data, in spite of the cloud. Proceedings of the 2019 ACM SIGPLAN International Symposium on New Ideas, New Paradigms, and Reflections on Programming and Software (Onward! 2019), pp. 154-178. doi:10.1145/3359591.3359737.
 - H. T. Kung and John T. Robinson (1981). On optimistic methods for concurrency control. ACM Transactions on Database Systems 6(2):213-226. doi:10.1145/319566.319567.
 - Alexander Lerch, Claire Arthur, Nick Bryan-Kinns, Corey Ford, Qianyi Sun and Ashvala Vinay (2025). Survey on the Evaluation of Generative Models in Music. ACM Computing Surveys 58(4):1-36. doi:10.1145/3769106; arXiv:2506.05104.
@@ -1107,6 +1182,7 @@ preprint. Venue notes in parentheses are the provenance notes recorded in the bi
 - Gabor Melis, Chris Dyer and Phil Blunsom (2018). On the State of the Art of Evaluation in Neural Language Models. 6th International Conference on Learning Representations (ICLR 2018), OpenReview forum ByJHuTgA- (read: arXiv v2). arXiv:1707.05589.
 - Kevin Musgrave, Serge Belongie and Ser-Nam Lim (2020). A Metric Learning Reality Check. ECCV 2020, Lecture Notes in Computer Science, pp. 681-699. doi:10.1007/978-3-030-58595-2_41; arXiv:2003.08505.
 - Daiki Naruse, Tomoyuki Takahata, Yusuke Mukuta and Tatsuya Harada (2022). Pop Music Generation with Controllable Phrase Lengths. Proceedings of the 23rd International Society for Music Information Retrieval Conference (ISMIR 2022), Bengaluru, pp.125-131. doi:10.5281/zenodo.7316611.
+- Okuda and Jo (2023). Investigation of Live Coding Using a Combination of ChatGPT and Fine-Tuned GPT-3. Proceedings of the 4th Conference on AI Music Creativity (AIMC 2023). doi:10.5281/zenodo.8329764. (identity from novelty-matrix.md)
 - Theo X. Olausson, Jeevana Priya Inala, Chenglong Wang, Jianfeng Gao and Armando Solar-Lezama (2024). Is Self-Repair a Silver Bullet for Code Generation? ICLR 2024 (per arXiv comment). arXiv:2306.09896.
 - Sageev Oore, Ian Simon, Sander Dieleman, Douglas Eck and Karen Simonyan (2020). This time with feeling: learning expressive musical performance. Neural Computing and Applications 32:955-967 (online 2018). doi:10.1007/s00521-018-3758-9; arXiv:1808.03715.
 - Shuyin Ouyang, Jie M. Zhang, Mark Harman and Meng Wang (2025). An Empirical Study of the Non-Determinism of ChatGPT in Code Generation. ACM Transactions on Software Engineering and Methodology 34(2):1-28. doi:10.1145/3697010; arXiv:2308.02828.
@@ -1116,6 +1192,7 @@ preprint. Venue notes in parentheses are the provenance notes recorded in the bi
   2014). https://research.cs.wisc.edu/adsl/Publications/alice-osdi14.pdf.
 - Joao Felipe Pimentel, Leonardo Murta, Vanessa Braganholo and Juliana Freire (2021). Understanding and improving the quality and reproducibility of Jupyter notebooks. Empirical Software Engineering 26(4), article 65. doi:10.1007/s10664-021-09961-9.
 - Joelle Pineau, Philippe Vincent-Lamarre, Koustuv Sinha, Vincent Lariviere, Alina Beygelzimer, Florence d'Alche-Buc, et al. (2021). Improving Reproducibility in Machine Learning Research (A Report from the NeurIPS 2019 Reproducibility Program). Journal of Machine Learning Research 22(164):1-20 (read: arXiv 2003.12206). arXiv:2003.12206.
+- Poćwiardowski, Modrzejewski and Tatara (2025). M6(GPT)3: Generating Multitrack Modifiable Multi-Minute MIDI Music from Text using Genetic Algorithms, Probabilistic Methods and GPT Models in any Progression and Time Signature. IEEE ICME Workshops (ICMEW) 2025, pp. 1-6. doi:10.1109/ICMEW68306.2025.11152218; arXiv:2409.12638v3 (arXiv v3 read; the IEEE version was not read). (identity from novelty-matrix.md)
 - Gabriel Poesia, Oleksandr Polozov, Vu Le, Ashish Tiwari, Gustavo Soares, Christopher Meek, et al. (2022). Synchromesh: Reliable code generation from pre-trained language models. ICLR 2022 (per OpenAlex location). arXiv:2201.11227.
 - Chen Qian, Wei Liu, Hongzhang Liu, Nuo Chen, Yufan Dang, Jiahao Li, et al. (2024). ChatDev: Communicative Agents for Software Development. Proceedings of the 62nd Annual Meeting of the ACL (Volume 1: Long Papers), pp. 15174-15186. doi:10.18653/v1/2024.acl-long.810; arXiv:2307.07924.
 - Inioluwa Deborah Raji, Andrew Smart, Rebecca N. White, Margaret Mitchell, Timnit Gebru, Ben Hutchinson, et al. (2020). Closing the AI accountability gap: defining an end-to-end framework for internal algorithmic auditing. Proceedings of the 2020 Conference on Fairness, Accountability, and Transparency (FAT*), pp. 33-44. doi:10.1145/3351095.3372873; arXiv:2001.00973.
@@ -1138,7 +1215,7 @@ preprint. Venue notes in parentheses are the provenance notes recorded in the bi
 - Shunyu Yao, Jeffrey Zhao, Dian Yu, Nan Du, Izhak Shafran, Karthik Narasimhan, et al. (2023). ReAct: Synergizing Reasoning and Acting in Language Models. ICLR 2023 (per PDF header). arXiv:2210.03629.
 - Yin-Cheng Yeh, Wen-Yi Hsiao, Satoru Fukayama, Tetsuro Kitahara, Benjamin Genchel, Hao-Min Liu, et al. (2021). Automatic melody harmonization with triad chords: A comparative study. Journal of New Music Research 50(1):37-51. doi:10.1080/09298215.2021.1873392; arXiv:2001.02360.
 - Zongyu Yin, Federico Reuben, Susan Stepney and Tom Collins (2022). Measuring When a Music Generation Algorithm Copies Too Much: The Originality Report, Cardinality Score, and Symbolic Fingerprinting by Geometric Hashing. SN Computer Science 3:340. doi:10.1007/s42979-022-01220-y.
-- Yu et al. (2023). MusicAgent. EMNLP 2023 system demonstrations. arXiv:2310.11954. Only pp. 1-4 skimmed. (identity from novelty-matrix.md)
+- Yu et al. (2023). MusicAgent: An AI Agent for Music Understanding and Generation with Large Language Models. Proceedings of EMNLP 2023: System Demonstrations. arXiv:2310.11954v2 (full text read). (identity from novelty-matrix.md)
 - Ruibin Yuan, Hanfeng Lin, Yi Wang, Zeyue Tian, Shangda Wu, Tianhao Shen, et al. (2024). ChatMusician: Understanding and Generating Music Intrinsically with LLM. Findings of the Association for Computational Linguistics: ACL 2024, pages 6252-6271 (Bangkok, Thailand). doi:10.18653/v1/2024.findings-acl.373; arXiv:2402.16153.
 - Shaokun Zhang, Ming Yin, Jieyu Zhang, Jiale Liu, Zhiguang Han, Jingyang Zhang, et al. (2025). Which Agent Causes Task Failures and When? On Automated Failure Attribution of LLM Multi-Agent Systems. Proceedings of the 42nd ICML (per arXiv camera-ready PDF). arXiv:2505.00212.
 - Yi Zou, Pei Zou, Yi Zhao, Kaixiang Zhang, Ran Zhang and Xiaorui Wang (2022). MELONS: Generating Melody With Long-Term Structure Using Transformers And Structure Graph. ICASSP 2022 - 2022 IEEE International Conference on Acoustics, Speech and Signal Processing, pp.191-195. doi:10.1109/ICASSP43922.2022.9747802; arXiv:2110.05020.

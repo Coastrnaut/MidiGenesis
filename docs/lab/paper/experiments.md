@@ -171,7 +171,8 @@ differ only in the fault.
   treats 80 sequential cases as independent; deviations.md item 15).
 - Deviation 7: dangling track or note references cannot be written, because an edit replaces the whole score. The
   invalid class therefore uses unallocated note ids, duplicate note ids and duplicate track ids (10 types, fixed from
-  the validator code before the run). If only exit codes 5 and 7 counted as refusals, the invalid class would be 24 of
+  the validator code before the run, by the agent that ran it; the harness itself was committed only after the run,
+  deviation 8, so this is not externally verifiable). If only exit codes 5 and 7 counted as refusals, the invalid class would be 24 of
   80. The 56 exit-4 cases are out-of-range field values (schema or range checks, not semantic faults); they return
   `ok: false` with an explicit code, which meets the preregistered rule.
 - **Scope:** single-process, sequential commands on one machine. Concurrent writers, crash recovery and the GUI and

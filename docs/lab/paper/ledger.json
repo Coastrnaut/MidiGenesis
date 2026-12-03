@@ -2,8 +2,8 @@
  "schema": "midigenesis.paper.ledger.v1",
  "scope": "computational-only; no participant research",
  "baseline": "6e97dd06f563ef370748d0d44026196355d76552",
- "current": "RP-005..RP-024",
- "next_action": "RP-026 adversarial review of all 20 claims and the manuscript; replace [CITE] placeholders from claim-evidence-matrix.csv; re-take component counts from the pinned build; RP-035/036 citation and final audit; RP-037 handoff.",
+ "current": null,
+ "next_action": "Author decisions (AI-assistance statement, authors, URL, venue); published-version checks of SeraEdit and M6(GPT)3; blocked LLM arms need a new owner cap (handoff.md \u00a75 item 9).",
  "features": [
   {
    "id": "RP-001",
@@ -253,9 +253,10 @@
    "id": "RP-025",
    "title": "Novelty audit",
    "acceptance": "Compare closest work across architecture, controls, resource use and evidence; no first-ever assertions.",
-   "status": "in_review",
+   "status": "done",
    "evidence": [
-    "novelty-matrix.md"
+    "novelty-matrix.md",
+    "novelty-matrix.md (16 systems)"
    ],
    "note": "Open before citing: SeraEdit full text (403), ComposerX camera-ready pages, M6(GPT)3 and MusicAgent full reads, model licences."
   },
@@ -263,16 +264,19 @@
    "id": "RP-026",
    "title": "Adversarial review",
    "acceptance": "Independent reviewer challenges all 20 claims and all reasons; log contrary work.",
-   "status": "pending",
-   "evidence": []
+   "status": "done",
+   "evidence": [
+    "adversarial-review.md"
+   ]
   },
   {
    "id": "RP-027",
    "title": "Evidence audit",
    "acceptance": "Verify DOI, versions, locators, link counts, bibliography and directness; resolve or block gaps.",
-   "status": "in_progress",
+   "status": "done",
    "evidence": [
-    "validation-report.md generated"
+    "validation-report.md generated",
+    "validation-report.md, final-audit.md"
    ]
   },
   {
@@ -326,9 +330,10 @@
    "id": "RP-032",
    "title": "Analysis",
    "acceptance": "Report paired effects, uncertainty, multiple-testing handling and missingness; no human outcomes.",
-   "status": "in_progress",
+   "status": "done",
    "evidence": [
-    "docs/lab/paper/experiments.md"
+    "docs/lab/paper/experiments.md",
+    "experiments.md, exp/posthoc_*.py"
    ],
    "blockers": [
     "X4 pending"
@@ -338,9 +343,10 @@
    "id": "RP-033",
    "title": "Replication",
    "acceptance": "Manifest hashes, commands, inputs, outputs, environment and failure logs.",
-   "status": "in_progress",
+   "status": "done",
    "evidence": [
-    "docs/lab/paper/artifact-manifest.json"
+    "docs/lab/paper/artifact-manifest.json",
+    "experiments.md X6 replication of MG-287"
    ],
    "blockers": [
     "X4 outputs pending"
@@ -350,31 +356,38 @@
    "id": "RP-034",
    "title": "Draft",
    "acceptance": "Write introduction, related work, methods, results, discussion, limitations and conclusion from evidence.",
-   "status": "in_progress",
+   "status": "done",
    "evidence": [
-    "manuscript.md first draft b4eb6304"
+    "manuscript.md first draft b4eb6304",
+    "manuscript.md"
    ]
   },
   {
    "id": "RP-035",
    "title": "Citation review",
    "acceptance": "Check every sentence-level empirical attribution; remove unsupported claims.",
-   "status": "pending",
-   "evidence": []
+   "status": "done",
+   "evidence": [
+    "final-audit.md \u00a7citations"
+   ]
   },
   {
    "id": "RP-036",
    "title": "Final audit",
    "acceptance": "Validate all counts, claim traceability, negative results, reproducibility and no human-study scope.",
-   "status": "pending",
-   "evidence": []
+   "status": "done",
+   "evidence": [
+    "final-audit.md"
+   ]
   },
   {
    "id": "RP-037",
    "title": "Handoff",
    "acceptance": "Commit scoped work, report unresolved gaps and recommended engineering proposals separately.",
-   "status": "pending",
-   "evidence": []
+   "status": "done",
+   "evidence": [
+    "handoff.md"
+   ]
   }
  ],
  "baseline_note": "Pinned 2026-12-03 at origin/main 6e97dd06 (previous value aa2f8a9c did not match docs/research.md, which names 00e82f9b; changes since 00e82f9b are listed in baseline.md)."

@@ -24,7 +24,11 @@
   "docs/lab/paper/exp\\x12_run.py": "4a0bdc8907cc537a0f2296e4422d17609243701884bad33aed9f60c0bc1d6bef",
   "docs/lab/paper/exp\\x3_run.py": "2e9109f8368a61b4b8ac59f3e612dcd3f3d18480e80b170da8e6bd9adb048c6e",
   "docs/lab/paper/exp\\x567_run.py": "4d8286a48a3ec129ef0507275dc66448add50b5e83da9140c4832dfea2587028",
-  "docs/lab/paper/exp\\x4_run.py": "232453de0f0bf7599a993cb171b0dc9a94e15033b0811c85fda07c384f5b2ef0"
+  "docs/lab/paper/exp\\x4_run.py": "232453de0f0bf7599a993cb171b0dc9a94e15033b0811c85fda07c384f5b2ef0",
+  "docs/lab/paper/exp\\posthoc_genre.py": "9775001367e374f8ae4e763ee3eee2b78bd3f916f4ce74bfb92c3d2d8c2d8d43",
+  "docs/lab/paper/exp\\posthoc_x3_levels.py": "58915060a5cda4902c1c2144d6464dc79e8ba00a0c5f2373ea6b3d88b453f071",
+  "docs/lab/paper/exp\\posthoc_x5_losses.py": "e49b9eb1269f97212b838ff5e05b4c8cd02b44edf2fd2c2f579dc31813b407e6",
+  "docs/lab/paper/exp\\posthoc_x7_null.py": "a82705d56961bf4935db28bfeb4286256c123ee6703a4b56a869410279a9d39f"
  },
  "fixtures": {
   "01_ignition.mgl": "de3a22efd27acf23560e3a22aec1e94c35e5cd4e813d8230551e9d85aa6fa786",
