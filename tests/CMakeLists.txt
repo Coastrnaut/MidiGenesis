@@ -308,6 +308,14 @@ mg_apply_flags(workspace_service_core_check)
 add_test(NAME core.workspace_service_standalone COMMAND mg_core_tests workspace_service_core_check)
 set_tests_properties(core.workspace_service_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_service_check: OK")
 
+# MG-202 FR-006 (Round 5 fix): a locked section protects the notes, controller events and chords in its bar range on
+# every track at commit (lock invariant, workspace service, cli/gui/mcp command contract, agent patches), every preset.
+mg_test_program(mg_core_tests section_lock_notes_check core_standalone/section_lock_notes_check.cpp)
+target_link_libraries(section_lock_notes_check PRIVATE mg_core)
+mg_apply_flags(section_lock_notes_check)
+add_test(NAME core.section_lock_notes COMMAND mg_core_tests section_lock_notes_check)
+set_tests_properties(core.section_lock_notes PROPERTIES PASS_REGULAR_EXPRESSION "section_lock_notes_check: OK")
+
 # MG-324: Qt-free single writer queue check (ordered revisions under concurrency, non-blocking submission, lifecycle).
 mg_test_program(mg_core_tests workspace_writer_core_check core_standalone/workspace_writer_check.cpp)
 target_link_libraries(workspace_writer_core_check PRIVATE mg_core)
