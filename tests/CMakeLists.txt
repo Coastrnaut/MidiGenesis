@@ -28,6 +28,12 @@ target_link_libraries(album_check PRIVATE mg_core)
 mg_apply_flags(album_check)
 add_test(NAME core.album COMMAND mg_core_tests album_check "${MG_FIXTURE_DIR}/album")
 set_tests_properties(core.album PROPERTIES PASS_REGULAR_EXPRESSION "album_check: OK")
+# MG-630: cross-track album metrics (motif recurrence in four forms, energy/tempo/density curves; every preset).
+mg_test_program(mg_core_tests album_metrics_check core_standalone/album_metrics_check.cpp)
+target_link_libraries(album_metrics_check PRIVATE mg_core)
+mg_apply_flags(album_metrics_check)
+add_test(NAME core.album_metrics COMMAND mg_core_tests album_metrics_check "${MG_FIXTURE_DIR}/album")
+set_tests_properties(core.album_metrics PROPERTIES PASS_REGULAR_EXPRESSION "album_metrics_check: OK")
 
 # MG-483 (extended by MG-484): Qt-free provider profile and role routing check (every preset incl. core-only).
 mg_test_program(mg_core_tests provider_routing_check core_standalone/provider_routing_check.cpp)

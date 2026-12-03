@@ -1,0 +1,59 @@
+# MG-630 red phase: 318c4394 + uncommitted tests and stub, 2026-12-03T09:03:58Z
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-1/build/windows-msvc
+    Start 377: workspace.album_cli
+1/2 Test #377: workspace.album_cli ..............***Failed  Required regular expression not found. Regex=[album_cli_check: OK
+]  1.45 sec
+FAIL metrics without an album refused: rc=2 usage:
+  midigenesis_ws album show DIR [--json]
+  midigenesis_ws album set DIR --file ALBUM.json [--base TOKEN] [--reason TEXT] [--json]
+  midigenesis_ws album add-track DIR --mgl FILE --id ID [--title T] [--slot S] [--seed N] --base TOKEN [--json]
+  midigenesis_ws album sequence DIR [--apply --base TOKEN] [--json]
+  midigenesis_ws album check DIR [--json]
+  midigenesis_ws album history DIR [--json]
+  midigenesis_ws album export DIR --out FOLDER [--overwrite] [--json]
+
+
+    Start   5: core.album_metrics
+2/2 Test   #5: core.album_metrics ...............***Failed  Required regular expression not found. Regex=[album_metrics_check: OK
+]  0.20 sec
+C:/GIT/MidiGenesis/.claude/worktrees/slot-1/build/windows-msvc/Release/mg_core_tests.exe: no test program named 'album_metrics_check' (see --list)
+
+
+0% tests passed, 2 tests failed out of 2
+
+Total Test time (real) =   2.05 sec
+
+The following tests FAILED:
+	  5 - core.album_metrics (Failed)
+	377 - workspace.album_cli (Failed)
+Errors while running CTest
+# MG-630 red phase (test compiled against the stub): 318c4394 + uncommitted tests and stub, 2026-12-03T09:04:41Z
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-1/build/windows-msvc
+    Start   5: core.album_metrics
+1/2 Test   #5: core.album_metrics ...............***Failed  Required regular expression not found. Regex=[album_metrics_check: OK
+]  0.16 sec
+running checkShapes
+CHECK failed: beacon.ok() [not implemented] (C:\GIT\MidiGenesis\.claude\worktrees\slot-1\tests\core_standalone\album_metrics_check.cpp:93)
+
+    Start 377: workspace.album_cli
+2/2 Test #377: workspace.album_cli ..............***Failed  Required regular expression not found. Regex=[album_cli_check: OK
+]  1.32 sec
+FAIL metrics without an album refused: rc=2 usage:
+  midigenesis_ws album show DIR [--json]
+  midigenesis_ws album set DIR --file ALBUM.json [--base TOKEN] [--reason TEXT] [--json]
+  midigenesis_ws album add-track DIR --mgl FILE --id ID [--title T] [--slot S] [--seed N] --base TOKEN [--json]
+  midigenesis_ws album sequence DIR [--apply --base TOKEN] [--json]
+  midigenesis_ws album check DIR [--json]
+  midigenesis_ws album history DIR [--json]
+  midigenesis_ws album export DIR --out FOLDER [--overwrite] [--json]
+
+
+
+0% tests passed, 2 tests failed out of 2
+
+Total Test time (real) =   2.33 sec
+
+The following tests FAILED:
+	  5 - core.album_metrics (Failed)
+	377 - workspace.album_cli (Failed)
+Errors while running CTest

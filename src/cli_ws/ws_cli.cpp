@@ -11,6 +11,7 @@
 #include <optional>
 #include <ostream>
 #include <set>
+#include <sstream>
 #include <string_view>
 
 #include "midigenesis/core/fs.h"
@@ -18,6 +19,7 @@
 #include "midigenesis/core/project.h"
 #include "midigenesis/midi/smf.h"
 #include "midigenesis/composer/album.h"
+#include "midigenesis/composer/album_metrics.h"
 #include "midigenesis/workspace/album_store.h"
 #include "midigenesis/workspace/commands.h"
 #include "midigenesis/workspace/health.h"
@@ -994,6 +996,7 @@ int albumUsage(std::ostream& o) {
          "  midigenesis_ws album add-track DIR --mgl FILE --id ID [--title T] [--slot S] [--seed N] --base TOKEN [--json]\n"
          "  midigenesis_ws album sequence DIR [--apply --base TOKEN] [--json]\n"
          "  midigenesis_ws album check DIR [--json]\n"
+         "  midigenesis_ws album metrics DIR [--json]\n"
          "  midigenesis_ws album history DIR [--json]\n"
          "  midigenesis_ws album export DIR --out FOLDER [--overwrite] [--json]\n";
     return kExitUsage;
@@ -1011,7 +1014,8 @@ int cmdAlbum(Ctx& c, const std::vector<std::string>& args) {
     if (a.positional.size() != 1) return albumUsage(c.err);
     const std::string dir = a.positional[0];
     const bool write = verb == "set" || verb == "add-track" || (verb == "sequence" && a.has("apply"));
-    if (verb != "show" && verb != "set" && verb != "add-track" && verb != "sequence" && verb != "check" && verb != "history" && verb != "export")
+    if (verb != "show" && verb != "set" && verb != "add-track" && verb != "sequence" && verb != "check" && verb != "metrics" && verb != "history" &&
+        verb != "export")
         return albumUsage(c.err);
     if (verb == "export") {  // refuse a bad target before opening anything
         if (!a.has("out")) return albumUsage(c.err);
@@ -1163,6 +1167,59 @@ int cmdAlbum(Ctx& c, const std::vector<std::string>& args) {
             printArc(c.out, s.report);
             if (applied) printRevision(c.out, *applied);
             else c.out << "preview only; nothing was changed (apply with --apply --base " << current->token() << ")\n";
+        }
+        return kExitOk;
+    }
+    if (verb == "metrics") {  // MG-630: read-only cross-track metrics (guards/descriptors, not quality scores)
+        auto inputs = albums.exportInputs(al);
+        if (!inputs.ok()) return refuse(c, inputs.error());
+        std::vector<const Composition*> scores;
+        for (const auto& in : inputs.value()) scores.push_back(in.score ? &*in.score : nullptr);
+        auto metrics = album::measureAlbum(al, readings.value(), scores);
+        if (!metrics.ok()) return refuse(c, metrics.error());
+        const album::AlbumMetrics& m = metrics.value();
+        if (c.json) {
+            Json j = Json::object();
+            j["ok"] = true;
+            j["revision"] = albumRevisionJson(*current);
+            j["metrics"] = album::albumMetricsToJson(m);
+            c.out << j.dump(1) << "\n";
+            return kExitOk;
+        }
+        auto num = [](const std::optional<double>& v, int digits) {
+            if (!v) return std::string("-");
+            std::ostringstream o;
+            o.setf(std::ios::fixed);
+            o.precision(digits);
+            o << *v;
+            return o.str();
+        };
+        c.out << "album metrics (guards and descriptors, not quality scores); order:";
+        for (const auto& id : m.order) c.out << " " << id;
+        c.out << "\n";
+        for (const auto& r : m.motifs) {
+            c.out << "motif " << r.name << " (" << r.notes << " notes, " << r.status << "): in " << r.tracksWith << " track(s), "
+                  << (r.recurring ? "recurring" : "not recurring") << "\n";
+            for (const auto& t : r.tracks) {
+                c.out << "  " << t.trackId << ": ";
+                if (!t.searched) {
+                    c.out << "no song version\n";
+                    continue;
+                }
+                c.out << t.hits << " hit(s)";
+                for (std::size_t f = 0; f < album::kMotifFormCount; ++f)
+                    if (t.byForm[f]) c.out << ", " << album::motifFormName(static_cast<album::MotifForm>(f)) << " " << t.byForm[f];
+                for (std::size_t q = 0; q < album::kRhythmMatchCount; ++q)
+                    if (t.byRhythm[q]) c.out << ", rhythm " << album::rhythmMatchName(static_cast<album::RhythmMatch>(q)) << " " << t.byRhythm[q];
+                c.out << "\n";
+            }
+        }
+        for (const auto& cv : m.curves) {
+            const int digits = cv.id == "tempo" ? 0 : (cv.id == "density" ? 2 : 3);
+            c.out << cv.id << " (" << cv.units << "):";
+            for (const auto& v : cv.values) c.out << " " << num(v, digits);
+            c.out << " | " << (cv.directions.empty() ? "-" : cv.directions) << ", range " << num(cv.range, digits) << ", "
+                  << cv.directionChanges << " direction change(s)\n";
         }
         return kExitOk;
     }
