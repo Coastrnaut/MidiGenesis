@@ -128,9 +128,13 @@ std::string modelReference() {
     r += "- `FOLLOW HARMONY [name [SNAP|TRANSPOSE]]` on a THEME track bends the theme to the sounding chords: SNAP (default) moves\n"
          "  strong-beat notes to the nearest chord tone, TRANSPOSE moves the theme with each chord root. Validation warns when a\n"
          "  theme's length does not fit its section's harmony loop (mgl.compile.theme_loop).\n";
-    r += "- Recorded but not yet realized (the compiler reports a note): FOLLOW on ENGINE tracks and FOLLOW TRACK, VARIATION,\n"
-         "  DEVELOPMENT, VOICING, ENERGY ... TO.\n"
-         "  Prefer the realized constructs shown in the examples; `midigenesis mgl coverage` lists every construct.\n";
+    r += "- `ENERGY a TO b` ramps note velocities across the section; `VARIATION v` (track or IN block, ENGINE material only)\n"
+         "  moves about v/2 of the notes to neighbouring chord tones; `DEVELOPMENT` develops every second statement of a\n"
+         "  theme (SEQUENTIAL moves each statement a scale step further).\n";
+    r += "- VOICING and CADENCE do not change the notes: validation warns `mgl.compile.no_effect` (CADENCE is still checked\n"
+         "  against the chords), as it does when a directive cannot act. FOLLOW on ENGINE tracks and FOLLOW TRACK are recorded\n"
+         "  only (the compiler reports a note). Prefer the realized constructs shown in the examples; `midigenesis mgl coverage`\n"
+         "  lists every construct.\n";
     r += "- PATCH TRACK t BARS a..b { NOTE ...; CC ...; BEND ... } writes exact events; locked material is never changed.\n";
     r += "- The same plan and seed always compile to the same MIDI. Never include URLs, paths, code or copied music.\n\n";
     r += "## Examples\n\n";

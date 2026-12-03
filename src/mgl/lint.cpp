@@ -11,6 +11,7 @@
 #include "midigenesis/core/random.h"
 #include "midigenesis/generators/math.h"
 #include "midigenesis/mgl/arrangement.h"
+#include "midigenesis/mgl/directives.h"
 #include "midigenesis/mgl/harmony.h"
 #include "midigenesis/mgl/motif.h"
 #include "midigenesis/mgl/semantic.h"
@@ -32,6 +33,7 @@ const char* kBarline = "lint.theme.barline_crossing";
 const char* kLoop = "lint.theme.loop_length";
 const char* kSectionLength = "lint.theme.section_length";
 const char* kStrongBeat = "lint.theme.strong_beat_chord";
+const char* kDirective = "lint.directive.no_effect";  // MG-637
 
 constexpr int kMaxProbeSpan = 60;
 constexpr std::uint64_t kProbeSeed = 619;
@@ -513,7 +515,7 @@ void checkThemeHarmony(Collector& c, const Document& doc, const MotifResolution&
 
 const std::vector<std::string>& lintRules() {
     static const std::vector<std::string> rules{kNames,   kChannels, kRoleGate, kEngineMin,      kMissingRegister, kBand,
-                                                kBarSum,  kBarline,  kLoop,     kSectionLength,  kStrongBeat};
+                                                kBarSum,  kBarline,  kLoop,     kSectionLength,  kStrongBeat, kDirective};
     return rules;
 }
 
@@ -600,9 +602,12 @@ LintReport lintPlan(const Document& doc, const LintOptions& options) {
     if (arrangement) {
         checkBands(c, doc, *arrangement, reg);
         checkThemeHarmony(c, doc, motifs, *arrangement, *tl, *harm);
-        for (const char* r : {kBand, kLoop, kSectionLength, kStrongBeat}) report.rulesRun.emplace_back(r);
+        // MG-637: the validator's no-effect warnings for plan directives (one analysis with compile and preview).
+        for (const auto& d : directiveNoEffectDiagnostics(doc, *arrangement, motifs, *tl))
+            c.add(kDirective, Severity::Warning, d.location, d.path, d.message, d.hint);
+        for (const char* r : {kBand, kLoop, kSectionLength, kStrongBeat, kDirective}) report.rulesRun.emplace_back(r);
     } else {
-        for (const char* r : {kBand, kLoop, kSectionLength, kStrongBeat}) report.rulesSkipped.emplace_back(r, reason);
+        for (const char* r : {kBand, kLoop, kSectionLength, kStrongBeat, kDirective}) report.rulesSkipped.emplace_back(r, reason);
     }
 
     auto& f = c.out;
