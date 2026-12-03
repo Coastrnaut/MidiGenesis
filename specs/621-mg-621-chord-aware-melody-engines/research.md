@@ -11,6 +11,13 @@ reference), the engine sources. No new external source was needed (S1190-S1199 l
   and most intervals; draws no random numbers, so default output and the random stream are untouched.
 - **Alternatives**: transposing each motif statement to the best-fitting degree (keeps recurrence better but changes
   every note and can still miss); a search over degrees per note (heavier, changes the engines' character).
+- **Measured during implementation** (lab songs, seeds 1-3, .autonomy/evidence/MG-621/): plain nearest-tone snap gave
+  strong CT 1.0 for all five, recurrence 0.96/0.92/0.90 for antecedent_consequent, motif_interpolation,
+  motif_interval_contraction but 0.61 (motif_sequence_up) and 0.28 (phrase_sentence). A sticky diatonic shift of the
+  span between strong beats was worse (0.58, 0.23). The final rule prefers chord tones that repeat an interval pattern
+  already produced (0.62, 0.29 at defaults). With `length = 3` / `unit_bars = 4` the two engines keep 0.725 / 0.730.
+  Reason: their repeated material drifts against the bar lines (motif length is not a bar), so any pitch change that
+  follows the harmony alters different intervals in each repetition.
 
 ## D2 - Strong beats
 - **Decision**: beat 1 of each bar, beat 3 in 4/4, beat 4 in 6/x - the existing `strongBeat` rule of the search

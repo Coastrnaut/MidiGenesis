@@ -178,9 +178,10 @@ void add(GeneratorRegistry& r, StrategyInfo info, StrategyFn fn) {
 }
 
 const ParamSpec kRest{"rest", 0.0, 0.5, 0.1, "probability of a rest at each grid position"};
-const ParamSpec kDensity{"density", 1.0, 4.0, 2.0, "notes per beat", true};
+// Not marked integer (MG-621): historical MGL fixtures and saved plans use fractional values (e.g. 2.5, read as 2).
+const ParamSpec kDensity{"density", 1.0, 4.0, 2.0, "notes per beat"};
 // MG-621: scale degrees the contour covers, centred in the register (0 = the whole register, the original behaviour).
-const ParamSpec kSpan{"span", 0.0, 14.0, 0.0, "scale degrees the contour spans, centred in the register (0 = whole register)", true};
+const ParamSpec kSpan{"span", 0.0, 14.0, 0.0, "scale degrees the contour spans, centred in the register (0 = whole register)", true, true};
 
 // MG-253 seed policies. Verified by `catalog_tool diversity-check` over seeds 1..8 on the catalog fixture:
 // independent = all outputs identical; limited = the seed changes the output only among a few fixed options or in

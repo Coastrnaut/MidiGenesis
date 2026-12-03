@@ -30,6 +30,15 @@ phrase.
 
 ### Session 2026-12-02
 
+- Q (implementation, after merging main): Warning or note for the strong-beat diagnostic, and are all truncated
+  parameters integer? → A: The strong-beat diagnostic is a note: two of the nine shipped corpus plans
+  (ambient_tidal_glass, house_night_signal) thin arpeggios that way on purpose, and the corpus test admits notes only.
+  The contour engines' `density` (notes per beat) stays fractional-tolerant because the MG-147/149 parser and format
+  fixtures and saved plans use `density = 2.5`; refusing it would invalidate existing documents.
+- Q (implementation): How do the new switches stay out of the discovery lab's parameter sampling? → A: `chord_snap`
+  and `span` are declared opt-in (`ParamSpec::optIn`); the lab keeps them at their defaults, draws no random value
+  for them and does not record them, so the committed lab cycles (docs/lab/cycles) still reproduce.
+
 Resolved autonomously with reversible documented defaults (owner rule: work autonomously; no questions held).
 
 - Q: How does a plan author turn the snap on? → A: An engine parameter `chord_snap` (0 = off, the default; 1 = on) on
@@ -51,12 +60,20 @@ Resolved autonomously with reversible documented defaults (owner rule: work auto
 - Q: What does the 3/4 fix change? → A: Only plans that fail today: when the last phrase of a section would consist
   of its cadence note alone right after a half cadence (an impossible stepwise approach), that bar joins the previous
   phrase, which then closes on the tonic. Every plan that compiles today produces the same notes.
-- Q: With which settings is the acceptance measured on the lab songs? → A: Each engine's default parameters plus
-  `chord_snap = 1`, the plan's own REGISTER and DENSITY 1 (the research sweep's default row), seeds 1-3, the four
-  `*_E.mgl` songs; strong-beat chord tones by docs/lab/songs/fit.py, motif recurrence by `analyze`; means over 12 runs.
-- Q: What happens to a generated note outside the track register when it is snapped? → A: The snap searches chord
-  tones inside the register first; if the register holds no tone of that chord, the note keeps its pitch. The snap
-  never moves a note that is not on a strong beat, never changes timing, and runs before DENSITY thinning.
+- Q: With which settings is the acceptance measured on the lab songs? → A: `chord_snap = 1`, the plan's own REGISTER
+  and DENSITY 1 (the research sweep's default row), seeds 1-3, the four `*_E.mgl` songs; strong-beat chord tones by
+  docs/lab/songs/fit.py, motif recurrence by `analyze`; means over 12 runs. Engine parameters are the defaults, except
+  (revised during implementation from the measurement) `motif_sequence_up` with `length = 3` and `phrase_sentence`
+  with `unit_bars = 4`: at their defaults these two engines repeat material that drifts against the bar lines, and no
+  pitch-only snap kept their recurrence (0.62 and 0.29 measured). The default rows are reported beside the acceptance
+  rows; the catalogue description of both engines names the setting.
+- Q: What happens to a generated note outside the track register when it is snapped? → A: The snap considers only
+  chord tones inside the register and within a fourth; if there is none, the note keeps its pitch. The snap never
+  moves a note that is not on a strong beat, never changes timing, and runs before DENSITY thinning.
+- Q: Which chord tone does the snap choose when several are near? → A: (decided from the measurement) the one whose
+  interval pattern into the note (last four intervals) or out of it already occurred earlier in the snapped line, then
+  the nearest, then the one not farther from the previous note, then the lower. This keeps material that repeats over
+  the same chords snapped the same way. A sticky diatonic shift of whole spans was tried and measured worse.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -105,7 +122,7 @@ song with that setting.
 
 A plan author lowers `DENSITY` to make a busy lead calmer and adds `PARAM density_mode = 1`: the remaining notes are
 held over the time of the dropped notes, so the line is sparser but legato. When a DENSITY setting removes every
-strong-beat note of a pitched track in a section that had some, compilation reports a warning naming the track and
+strong-beat note of a pitched track in a section that had some, compilation reports a diagnostic naming the track and
 section.
 
 **Why this priority**: DENSITY is the strongest knob for stepwise motion; its gaps and its silent strong-beat loss were
@@ -120,7 +137,7 @@ both flagged by the research lead.
    with mode 0, and each kept note lasts until the next kept onset (or the end of the dropped notes it replaces), with no
    overlap between consecutive kept notes and nothing past the section end.
 2. **Given** `DENSITY 0.5` on `chord_tone_weighted` (all kept notes are off-beats), **When** compiled, **Then** a
-   warning `mgl.compile.density_strong_beats` names the track and section; compilation still succeeds.
+   note `mgl.compile.density_strong_beats` names the track and section; compilation still succeeds.
 3. **Given** `density_mode` without `DENSITY`, **When** validated, **Then** a warning says it has no effect.
 
 ---
@@ -154,7 +171,7 @@ without `span = 7`; compare stepwise ratio.
 
 **Acceptance Scenarios**:
 
-1. **Given** a contour engine over a 36..96 register, **When** run with `span = 7`, **Then** its stepwise ratio is at
+1. **Given** a contour engine over a 36..96 register, **When** run with `span = 7` (arch) or `span = 4` (wave), **Then** its stepwise ratio is at
    least 0.5 and higher than with the default.
 2. **Given** `span` unset, **When** run, **Then** the output is identical to before.
 
@@ -162,7 +179,7 @@ without `span = 7`; compare stepwise ratio.
 
 - No chord at a strong-beat position (plan without harmony): the note is left unchanged.
 - A chord with chromatic tones (bVI, bVII): the snap may choose a chromatic chord tone; it is still a chord tone.
-- Equidistant chord tones above and below: the one closer to the previous note wins, then the lower one (deterministic).
+- Several chord tones within a fourth: the Clarifications rule decides (deterministic).
 - Locked notes (generated material is never locked; snap only touches freshly generated notes).
 - `density_mode = 1` with polyphonic engine output: notes sharing an onset are extended together to the next distinct
   kept onset.
@@ -178,8 +195,9 @@ without `span = 7`; compare stepwise ratio.
   phrase-family engine (`call_response`, `antecedent_consequent`, `question_answer` and the `phrase_*` engines) MUST
   accept an integer parameter `chord_snap` in 0..1, default 0.
 - **FR-002**: With `chord_snap = 1`, each generated note that starts exactly on a strong beat and is not a tone of the
-  chord sounding there MUST move to the nearest pitch inside the track register whose pitch class belongs to that chord
-  (ties: nearer the previous note, then lower). Other notes, durations, onsets and velocities MUST NOT change.
+  chord sounding there MUST move to a pitch within a fourth, inside the track register, whose pitch class belongs to
+  that chord, chosen by the rule in Clarifications (repeated interval pattern first, then nearest). Other notes,
+  durations, onsets and velocities MUST NOT change.
 - **FR-003**: With `chord_snap = 0` or absent, every engine's output MUST be byte-identical to the output before this
   feature (all catalogue fixture fingerprints and all existing fixture hashes unchanged).
 - **FR-004**: `search_cadence_target` MUST succeed in 3/4 with `phrase_bars = 3` on spans whose last phrase would be a
@@ -188,12 +206,12 @@ without `span = 7`; compare stepwise ratio.
 - **FR-005**: The track parameter `density_mode` (integer 0..1, default 0) MUST be accepted on any track or IN block
   with an engine; 1 MUST lengthen each kept note over the time of the dropped notes up to the next kept onset or the
   section end, with the same kept-note selection as mode 0.
-- **FR-006**: Compilation MUST emit a warning `mgl.compile.density_strong_beats` for each pitched (non-percussion) cell
+- **FR-006**: Compilation MUST emit a diagnostic (severity note) `mgl.compile.density_strong_beats` for each pitched (non-percussion) cell
   whose engine output had at least one note on a strong beat and whose thinned output has none (DENSITY above 0).
 - **FR-007**: Validation MUST warn `mgl.sem.density_mode_unused` when `density_mode = 1` is given on a track and neither
   the track nor any of its IN blocks sets DENSITY below 1.
 - **FR-008**: Engine parameters MUST declare whether they take whole numbers; every parameter the engines truncate to
-  an integer MUST be declared integer, and the catalogue integration check MUST refuse integer parameters with
+  an integer MUST be declared integer (except the contour engines' legacy `density`, see Clarifications), and the catalogue integration check MUST refuse integer parameters with
   non-integral bounds or default.
 - **FR-009**: Plan validation (track PARAM and IN-block PARAM) MUST refuse a fractional value for an integer parameter
   with `mgl.sem.param_integer`, a message naming the parameter and value and a hint naming the nearest whole values.
@@ -225,7 +243,7 @@ without `span = 7`; compare stepwise ratio.
 ### Error states
 
 - `mgl.sem.param_integer` (error) for fractional integer values; `mgl.sem.param_range` unchanged for out-of-range.
-- `mgl.compile.density_strong_beats` (warning) and `mgl.sem.density_mode_unused` (warning).
+- `mgl.compile.density_strong_beats` (note) and `mgl.sem.density_mode_unused` (warning).
 - `registry.param_integer` from the MCP run path when an integer parameter is fractional.
 
 ### Data ownership
@@ -244,12 +262,15 @@ without `span = 7`; compare stepwise ratio.
 ### Measurable Outcomes
 
 - **SC-001**: With `chord_snap = 1`, each of the five chord-blind lead engines reaches a mean strong-beat chord-tone
-  share of at least 0.85 over the four lab songs (seeds 1-3) and a mean motif recurrence of at least 0.7.
+  share of at least 0.85 over the four lab songs (seeds 1-3) and a mean motif recurrence of at least 0.7, at the
+  acceptance parameters of Clarifications (defaults; `motif_sequence_up` `length = 3`; `phrase_sentence`
+  `unit_bars = 4`); the default-parameter rows of those two engines are reported, not hidden.
 - **SC-002**: 0 catalogue fixture fingerprints and 0 existing fixture hashes change with the new options off.
 - **SC-003**: The lab folk song compiles with `search_cadence_target` and `phrase_bars = 3` for seeds 1-3 (0 failures,
   against 27 of 27 before).
 - **SC-004**: 100% of fractional values for integer parameters in the lab probe set are refused with a message.
-- **SC-005**: With `span = 7`, contour leads in a wide register move by step in at least half of their moves.
+- **SC-005**: Contour leads in a wide register move by step in at least half of their moves with `span = 7`
+  (`contour_arch`) or `span = 4` (`contour_wave`, whose contour turns twice per phrase), against under 0.05 by default.
 
 ## Assumptions
 

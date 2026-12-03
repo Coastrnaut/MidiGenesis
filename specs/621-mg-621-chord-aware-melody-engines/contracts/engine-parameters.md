@@ -3,8 +3,9 @@
 ## chord_snap (integer 0..1, default 0)
 - 0: output identical to the engine before MG-621 (catalogue fingerprint unchanged).
 - 1: after generation, every note with an onset on a strong beat whose pitch class is not in the chord sounding at the
-  onset gets the nearest pitch in [register low, register high] with a chord pitch class; ties go to the pitch nearer
-  the previous note, then the lower one. Onsets, durations, velocities, motif ids and off-beat notes are unchanged. No
+  onset gets a pitch within a fourth in [register low, register high] with a chord pitch class: the candidate whose
+  incoming four-interval pattern or outgoing interval already occurred earlier in the snapped line, then the nearest,
+  then the one not farther from the previous note, then the lower one. Onsets, durations, velocities, motif ids and off-beat notes are unchanged. No
   chord at the onset, or no chord tone in the register: the note is unchanged.
 
 ## span (contour_* only, integer 0..14, default 0)
@@ -25,3 +26,10 @@
 ## search_cadence_target 3/4 fix
 - A section whose last phrase would be one bar with a single (cadence) slot after a half cadence joins it to the
   previous phrase. All previously successful inputs produce identical notes.
+
+## Opt-in switches (decided during implementation)
+
+`chord_snap` and `span` carry `ParamSpec::optIn = true`: their default reproduces the earlier output, and parameter
+samplers (the discovery lab) leave them out (no random draw, not recorded), so earlier lab cycles reproduce exactly.
+The contour engines' `density` stays non-integer (fractional legacy values are read as before). The strong-beat
+diagnostic `mgl.compile.density_strong_beats` has severity note.

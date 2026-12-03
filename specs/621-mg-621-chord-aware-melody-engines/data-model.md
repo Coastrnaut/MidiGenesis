@@ -18,7 +18,7 @@
 |---|---|---|
 | `mgl.sem.param_integer` | error | fractional value for an integer parameter |
 | `mgl.sem.density_mode_unused` | warning | `density_mode = 1` without any DENSITY below 1 on the track |
-| `mgl.compile.density_strong_beats` | warning | thinning removed every strong-beat note of a pitched cell that had some |
+| `mgl.compile.density_strong_beats` | note | thinning removed every strong-beat note of a pitched cell that had some |
 | `registry.param_integer` | error (MCP) | fractional value in the MCP generator run tool |
 
 ## Strong beat

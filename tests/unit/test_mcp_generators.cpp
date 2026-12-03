@@ -240,6 +240,9 @@ void TestMcpGenerators::parameterAndContextValidation() {
     const std::vector<Case> cases = {
         {"generator.run", with(base, {{"params", Json(JsonArray{param("speed", 1)})}}), "registry.unknown_param"},
         {"generator.run", with(base, {{"params", Json(JsonArray{param("gate", 5)})}}), "registry.param_range"},
+        // MG-621: a fractional value for a whole-number parameter is refused, never truncated
+        {"generator.run", args({{"strategy", Json("motif_sequence_up")}, {"seed", Json(1)},
+                                {"params", Json(JsonArray{param("length", 4.5)})}}), "registry.param_integer"},
         {"generator.run", with(base, {{"params", Json(JsonArray{param("gate", 0.5), param("gate", 0.6)})}}), "mcp.generator.duplicate_param"},
         {"generator.run", with(base, {{"strategy", Json("no_such_strategy")}}), "registry.unknown"},
         {"generator.run", with(base, {{"chords", Json(JsonArray{Json("C"), Json("Xq7")})}}), "mcp.context.bad_chord"},

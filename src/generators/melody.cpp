@@ -53,7 +53,7 @@ double shape(Contour c, double x, double climax) {
 
 // ---------------- MG-621 strong-beat chord snap ----------------
 ParamSpec chordSnapParam() {
-    return {"chord_snap", 0.0, 1.0, 0.0, "1 = move notes on strong beats to the nearest chord tone in the register (0 = off)", true};
+    return {"chord_snap", 0.0, 1.0, 0.0, "1 = move notes on strong beats to the nearest chord tone in the register (0 = off)", true, true};
 }
 
 bool isStrongBeat(const Context& ctx, Tick t) {

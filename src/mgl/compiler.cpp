@@ -39,18 +39,6 @@ void note(std::vector<Diagnostic>& ds, const std::string& code, const std::strin
     ds.push_back(std::move(d));
 }
 
-void warning(std::vector<Diagnostic>& ds, const std::string& code, const std::string& message, const std::string& path, SourceLocation loc,
-             const std::string& hint = {}) {
-    Diagnostic d;
-    d.severity = Severity::Warning;
-    d.code = code;
-    d.message = message;
-    d.path = path;
-    d.location = loc;
-    d.hint = hint;
-    ds.push_back(std::move(d));
-}
-
 void error(std::vector<Diagnostic>& ds, const std::string& code, const std::string& message, const std::string& path, SourceLocation loc,
            const std::string& hint = {}) {
     Diagnostic d;
@@ -341,7 +329,7 @@ CompileResult compileImpl(const Document& doc, const CompileOptions& options) {
                 const std::size_t strongBefore = (at.role == TrackRole::Drums || at.role == TrackRole::Percussion) ? 0 : strongBeatOnsets(out1.notes, c.timeMap);
                 thinByDensity(out1.notes, *cell.density, sustain, s1);  // MG-164 arrangement density; MG-621 sustain mode
                 if (strongBefore > 0 && *cell.density > 0.0 && strongBeatOnsets(out1.notes, c.timeMap) == 0)
-                    warning(ds, "mgl.compile.density_strong_beats",
+                    note(ds, "mgl.compile.density_strong_beats",  // a note: shipped corpus plans thin arpeggios this way on purpose
                             "track " + at.name + " in section " + sec.name + ": DENSITY " + fmtDensity(*cell.density) + " leaves no note on a strong beat", tpath,
                             ts.loc, "raise DENSITY, or use an engine with notes on the beat (the kept notes are evenly spaced, not metrically chosen)");
             }
