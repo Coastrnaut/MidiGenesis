@@ -50,7 +50,8 @@ PENDING_SECTION = "Not yet available"
 PENDING_IDS = ("MG-633", "MG-636", "MG-637", "MG-638", "MG-641", "MG-642")
 POLICY_PHRASES = ("nothing connects", "consent", "reserve", "never silent", "never resent automatically",
                   "never switches", "guards", "blind", "both orders", "spend cap", "approve", "locked", "stale",
-                  "draft", "every reason")
+                  "draft", "every reason", "cannot be saved, nothing is sent",
+                  "reopening a workspace never contacts a provider")
 QUALITY_CLAIMS = ("sounds good", "sounds great", "great-sounding", "good-sounding", "high-quality music",
                   "high quality music", "better music", "better songs", "better song", "hit song", "radio-ready",
                   "professional-sounding", "beautiful", "catchy", "guaranteed")

@@ -33,6 +33,7 @@ Three rules run through the whole chapter:
   studio never switches from one remote provider to another on its own.
 - **Uncertain requests.** A request whose answer was never saved (for example after a crash) is shown as uncertain.
   It is never resent automatically: you retry it after confirming the possible duplicate charge, or abandon it.
+  Reopening a workspace never contacts a provider.
 - **You stay in control.** Every AI or MCP change arrives as a candidate or proposal that you approve; locked tracks,
   chords and notes are never changed; a change prepared against an older version is refused as stale.
 
