@@ -44,6 +44,7 @@
 #include "shell_presentation.h"
 #include "midigenesis/shell/theme.h"
 
+class QLabel;
 class QTimer;
 
 namespace mg::gui {
@@ -289,11 +290,11 @@ private:
     LibraryPanel* libraryPanel_ = nullptr;
     MglEditorPanel* mgl_ = nullptr;
     QTimer* autosave_;
-    class QLabel* saveBadge_ = nullptr;  // MG-342: save status (pending / saving / saved version N / failed)
-    class QLabel* branchBadge_ = nullptr;  // MG-382: active branch as text (attached workspaces only)
+    QLabel* saveBadge_ = nullptr;  // MG-342: save status (pending / saving / saved version N / failed)
+    QLabel* branchBadge_ = nullptr;  // MG-382: active branch as text (attached workspaces only)
     QAction* retrySave_ = nullptr;      // MG-342: explicit retry after a storage failure
     void updateSaveBadge();
-    class QLabel* backupLabel_ = nullptr;  // MG-348: backup status (last success, sticky failure, next due, space)
+    QLabel* backupLabel_ = nullptr;  // MG-348: backup status (last success, sticky failure, next due, space)
     QTimer* backupTimer_ = nullptr;        // MG-348: scheduled backup check every 60 s while a workspace is attached
     void updateBackupStatus();
     void startBackups();

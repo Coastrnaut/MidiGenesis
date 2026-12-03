@@ -65,3 +65,17 @@ US1 + US2 (inbox and the 46-item reachability walk).
 ## Phase 10: Convergence
 
 - [x] T021 Add the hub to the MG-596 Review page container and route Ctrl+5 to ReviewHub::showHistory() (buildReviewHub with adoptPages) per FR-008 (partial; blocked: MG-596 is not in main at the end of this branch; the seam is documented in quickstart.md)
+
+## Follow-up 2026-12-02 (convergence, append-only)
+
+Divergence recorded at the MG-600 pass: the Review hub's last-section preference (ui/review/section) was not stored
+when the Studio shell built the hub, because `buildReviewHub` read the settings from `window->studioShell()`, which is
+still null while the shell's constructor runs. Fix: `ReviewHubWiringOptions::prefs` lets the caller hand the hub its
+settings; `StudioShell::buildReviewHub` passes its own `settings()` (the window's settings file). The level rule is
+unchanged: a section shown on explicit request (Ctrl+5 at Simple) stays revealed until the level changes; a stored
+section the level hides is not shown at start, but the stored choice is kept.
+
+- [x] T022 Test: the section chosen in the shell's hub list is written to the window's settings file and a new window over the same settings opens Review on it; Ctrl+5 stores History and a restart reopens Review > History; Ctrl+4 from History stores and restores the default section (tests/gui/test_review_hub.cpp shellSectionSurvivesRestart)
+- [x] T023 Test: at the Simple level Ctrl+5 reveals History, a later view-state change keeps it shown and in front, and a restart at Simple reopens Review > History shown (tests/gui/test_review_hub.cpp simpleLevelHistoryByCtrl5)
+- [x] T024 Implement `ReviewHubWiringOptions::prefs` (src/gui/review_hub_wiring.{h,cpp}) and pass the shell's settings from `StudioShell::buildReviewHub` (src/gui/studio_shell.cpp)
+- [x] T025 Run the Release build and `ctest --preset windows-msvc-release -R "review|level|studio_pages|panels_tab|palette|journey"` plus `-R "^(governance|docs)\."`; logs in .autonomy/evidence/MG-600/followup-20261202/

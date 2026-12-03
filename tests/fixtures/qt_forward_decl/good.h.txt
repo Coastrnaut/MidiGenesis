@@ -1,0 +1,32 @@
+// Positive fixture for scripts/qt_forward_decl_check.py --self-test (not compiled): nothing may be reported.
+#pragma once
+#include <QWidget>
+#define MAKE_LABEL(x) class QLabel* x
+
+class QLabel;
+class QTimer;
+
+extern "C" {
+class QPrinter* cPrinter;  // extern "C" block at global scope is transparent
+}
+
+namespace mg::gui {
+
+class QTimerOwner;  // a project class starting with Q, no pointer: not an elaborated pointer declaration
+
+class Panel : public QWidget {
+    QLabel* status_ = nullptr;
+    QTimer* timer_ = nullptr;
+    // class QLabel* status_ in a comment
+    /* struct QPoint* in a block comment */
+    const char* raw_ = R"(class QLabel* in a raw string)";
+    char brace_ = '{';
+    int big_ = 1'000;
+    friend class QObject;
+};
+
+}  // namespace mg::gui
+
+class Global {
+    class QMenu* menu_ = nullptr;
+};

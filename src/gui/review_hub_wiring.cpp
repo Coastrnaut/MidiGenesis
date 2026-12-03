@@ -49,8 +49,8 @@ QLabel* placeholderFor(QWidget* parent, const QString& text) {
 
 ReviewHub* buildReviewHub(MainWindow* window, QWidget* parent, ReviewHubWiringOptions options) {
     QPointer<StudioShell> shell = window->studioShell();
-    ReviewHub::SettingsFactory prefs;
-    if (shell) prefs = [shell]() -> std::unique_ptr<QSettings> { return shell ? shell->userSettings() : nullptr; };
+    ReviewHub::SettingsFactory prefs = std::move(options.prefs);
+    if (!prefs && shell) prefs = [shell]() -> std::unique_ptr<QSettings> { return shell ? shell->userSettings() : nullptr; };
     auto* hub = new ReviewHub(std::move(prefs), parent);
 
     // AI composer tabs (MG-399/MG-465): the page leaves the composer tab widget when it is moved.

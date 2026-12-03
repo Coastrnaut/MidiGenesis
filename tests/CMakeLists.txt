@@ -855,9 +855,16 @@ if(MIDIGENESIS_BUILD_QT)
 
     # Owner-approved real-provider validation runs (2026-12-01: MG-494 crash-resume, MG-375 full song). Contacts LM Studio
     # on loopback and, when asked, the Claude API under a hard spend cap, so it is never run by CTest.
-    add_executable(real_validation tools/real_validation.cpp)
-    target_link_libraries(real_validation PRIVATE mg_provider_smoke mg_workspace_qt mg_mcp)
+    # MG-607: the commands live in a library so the mock-only test drives the same code in process (connect, aisong).
+    add_library(mg_real_validation STATIC tools/real_validation.cpp tools/real_validation.h)
+    target_link_libraries(mg_real_validation PUBLIC mg_provider_smoke mg_workspace_qt mg_mcp Qt6::Core Qt6::Network)
+    mg_apply_flags(mg_real_validation)
+    add_executable(real_validation tools/real_validation_main.cpp)
+    target_link_libraries(real_validation PRIVATE mg_real_validation)
     mg_apply_flags(real_validation)
+    target_link_libraries(test_real_validation_connect PRIVATE mg_real_validation)
+    # Uses the real Windows Credential Manager (unique test target) and the shared tool code: serial.
+    set_tests_properties(test_real_validation_connect PROPERTIES RUN_SERIAL TRUE TIMEOUT 300)
 
     file(GLOB _gui_tests CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/gui/test_*.cpp")
     foreach(src IN LISTS _gui_tests)
@@ -1102,6 +1109,12 @@ if(Python3_FOUND)
     set_tests_properties(governance.owner_walkthrough PROPERTIES PASS_REGULAR_EXPRESSION "owner_walkthrough_check: OK")
     add_test(NAME governance.owner_walkthrough_negative COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/owner_walkthrough_check.py" --self-test)
     set_tests_properties(governance.owner_walkthrough_negative PROPERTIES PASS_REGULAR_EXPRESSION "self-test: OK")
+    # CI fix (Qt 6.8): no elaborated 'class QXxx*' inside a namespace (it declares a namespace-local QXxx when no Qt
+    # header pre-declared ::QXxx); the self-test runs the planted and clean fixtures of tests/fixtures/qt_forward_decl
+    add_test(NAME governance.qt_forward_decl COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/qt_forward_decl_check.py")
+    set_tests_properties(governance.qt_forward_decl PROPERTIES PASS_REGULAR_EXPRESSION "qt_forward_decl_check: OK")
+    add_test(NAME governance.qt_forward_decl_negative COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/qt_forward_decl_check.py" --self-test)
+    set_tests_properties(governance.qt_forward_decl_negative PROPERTIES PASS_REGULAR_EXPRESSION "self-test: OK")
     # MG-570: recorded gate evidence (exact commit, clean tree, log hashes, Release + Qt-free core steps, complete test
     # logs) for the latest recorded gate, offline; the self-test plants every refusal class including missing tests and
     # hosted-CI failures. The full verify (same-commit ctest -N list and hosted CI) is a lead step, not run here.
@@ -1224,6 +1237,10 @@ if(Python3_FOUND)
     # repositories; the MG-301 suite above stays unchanged)
     add_test(NAME governance.final_reconcile_round3_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_final_reconcile_round3.py")
     set_tests_properties(governance.final_reconcile_round3_negative PROPERTIES TIMEOUT 900)
+    # MG-610: Round 4 summary of the final reconciliation (611-ID synthetic repositories: incomplete while MG-607/609/610
+    # are pending, complete once they pass, owner checks never counted as passed, R13)
+    add_test(NAME governance.final_reconcile_round4_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_final_reconcile_round4.py")
+    set_tests_properties(governance.final_reconcile_round4_negative PROPERTIES TIMEOUT 900)
     # MG-584: Round 4 information-architecture catalogue covers every inventory menu, action, dock, dialog and Studio 2.0
     # dock tab; no primary item homed only in the View menu, Panels tab or palette; negative self-test on temp repos.
     add_test(NAME governance.ia_catalogue COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/ia_catalogue_check.py")

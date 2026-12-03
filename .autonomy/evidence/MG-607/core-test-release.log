@@ -1,0 +1,17 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-ab516348f409b94b9/build/windows-msvc-core
+    Start   4: core.claude_connect
+    Start   7: core.role_tools
+    Start   8: core.role_tool_use
+    Start  18: core.role_toolsets_doc
+    Start 542: core.llm_song_plan
+    Start 543: core.ai_song_flow
+1/6 Test   #4: core.claude_connect ..............   Passed    0.36 sec
+2/6 Test   #7: core.role_tools ..................   Passed    0.23 sec
+3/6 Test   #8: core.role_tool_use ...............   Passed    0.18 sec
+4/6 Test  #18: core.role_toolsets_doc ...........   Passed    0.14 sec
+5/6 Test #542: core.llm_song_plan ...............   Passed    0.10 sec
+6/6 Test #543: core.ai_song_flow ................   Passed    0.04 sec
+
+100% tests passed out of 6
+
+Total Test time (real) =   0.50 sec

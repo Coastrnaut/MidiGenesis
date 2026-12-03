@@ -531,7 +531,12 @@ QWidget* StudioShell::buildReviewPage() {
 }
 
 void StudioShell::buildReviewHub() {
-    auto* hub = mg::gui::buildReviewHub(w_, pageWidgets_[static_cast<std::size_t>(Workspace::Analyze)], ReviewHubWiringOptions{true});
+    // The window does not know this shell yet (constructor): hand the hub the shell's settings so the chosen section
+    // (ui/review/section) is stored and restored (MG-600 follow-up 2026-12-02).
+    ReviewHubWiringOptions options;
+    options.adoptPages = true;
+    options.prefs = [self = QPointer<StudioShell>(this)]() -> std::unique_ptr<QSettings> { return self ? self->settings() : nullptr; };
+    auto* hub = mg::gui::buildReviewHub(w_, pageWidgets_[static_cast<std::size_t>(Workspace::Analyze)], std::move(options));
     reviewHub_ = hub;
     // The hub sits in a frameless scroll area (as the docks, MG-402/MG-534): its sections never force the window past
     // 1280x720; it scrolls instead.

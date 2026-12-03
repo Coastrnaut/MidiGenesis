@@ -18,6 +18,8 @@ Area status (precedence no-go > pending > hold > go):
   hold     only owner holds remain (MG-010 withdrawn, MG-135 release candidate, open owner decisions)
   go       every feature passed with verified evidence and no blocking finding
 Owner-pending real-validation sub-gates are listed separately and never count as passes.
+MG-610: when the ledger declares Round 4, a tenth area `round4` covers MG-582..MG-610 plus recorded owner amendments
+(MG-611) with the owner sub-gates MG-607, MG-608 and MG-609.
 
 Rules: RR1 area ID not in the ledger; RR2 fake pass (no checks, no native-windows check, non-zero exit code, missing or
 changed log, no source revision); RR3 real-validation pass without real evidence, with missing or changed evidence or
@@ -39,7 +41,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from ledger import NON_MOCK_KINDS, REAL_GATES  # noqa: E402
-from final_reconcile import MOCK_WORD, mock_marker  # noqa: E402
+from final_reconcile import MOCK_WORD, ROUND4_AMENDMENTS, mock_marker  # noqa: E402
 
 SCHEMA = "midigenesis.release_readiness"
 LEDGER = ".autonomy/ledger.json"
@@ -76,6 +78,23 @@ AREAS = [
     ("licensing", "Licensing and distribution (MG-123, MG-133, MG-135, MG-299)", ["MG-123", "MG-133", "MG-135", "MG-299"],
      ["MG-123", "MG-135", "MG-299", "MG-579"]),
 ]
+ROUND4_OWNER_GATES = ["MG-607", "MG-608", "MG-609"]
+
+
+def round4_area(ledger: dict) -> list:
+    """MG-610: the Round 4 area (MG-582..MG-610 plus recorded owner amendments such as MG-611), only when the ledger
+    declares Round 4; older ledgers and fixtures keep the nine Round 3 areas unchanged."""
+    r4 = ledger.get("round4")
+    if not (isinstance(r4, dict) and isinstance(r4.get("baseline_count"), int)
+            and isinstance(r4.get("new_count"), int)):
+        return []
+    first, last = r4["baseline_count"] + 1, r4["baseline_count"] + r4["new_count"]
+    present = {str(f.get("id")) for f in ledger.get("features") or [] if isinstance(f, dict)}
+    members = ids(first, last) + [a for a in ROUND4_AMENDMENTS if a in present]
+    return [("round4", f"Round 4 AI-first studio ({members[0]}..{members[-1]})", members,
+             [g for g in ROUND4_OWNER_GATES if g in members])]
+
+
 OD_RE = re.compile(r"^- \*\*(OD-\d+)\*\*\s*(.+)$")
 QT_RE = re.compile(r"version:\s*'(\d+\.\d+\.\d+)'")
 RUN_RE = re.compile(r"^\d{8}T\d{6}Z$")
@@ -260,7 +279,7 @@ class Gate:
         for f in feats.values():
             self.real_ok(f)
         areas = []
-        for key, title, members, owner_ids in AREAS:
+        for key, title, members, owner_ids in AREAS + round4_area(ledger):
             area_errors_before = len(self.errors)
             passed, pending, failed, holds = [], [], [], []
             for fid in members:
