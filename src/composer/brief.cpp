@@ -3,6 +3,7 @@
 
 #include <cctype>
 #include <cmath>
+#include <cstdlib>
 #include <set>
 
 #include "midigenesis/core/project.h"
@@ -243,13 +244,85 @@ std::optional<std::string> briefArtistReference(const SongBrief& b) {
     return std::nullopt;
 }
 
+namespace {
+
+bool isDigit(char c) { return c >= '0' && c <= '9'; }
+bool isAlnum(char c) { return std::isalnum(static_cast<unsigned char>(c)) != 0; }
+
+// A number starting at i (digits, optionally ".digits"), not preceded by a letter, digit or '.'.
+std::optional<std::pair<double, std::size_t>> numberAt(std::string_view t, std::size_t i) {
+    if (i >= t.size() || !isDigit(t[i])) return std::nullopt;
+    if (i > 0 && (isAlnum(t[i - 1]) || t[i - 1] == '.')) return std::nullopt;
+    std::size_t j = i;
+    while (j < t.size() && isDigit(t[j])) ++j;
+    if (j - i > 4) return std::nullopt;
+    if (j + 1 < t.size() && t[j] == '.' && isDigit(t[j + 1])) {
+        ++j;
+        while (j < t.size() && isDigit(t[j])) ++j;
+    }
+    return std::make_pair(std::strtod(std::string(t.substr(i, j - i)).c_str(), nullptr), j);
+}
+
+bool bpmAt(std::string_view t, std::size_t i) {
+    if (i + 3 > t.size()) return false;
+    for (std::size_t k = 0; k < 3; ++k)
+        if (std::tolower(static_cast<unsigned char>(t[i + k])) != "bpm"[k]) return false;
+    return i + 3 == t.size() || !isAlnum(t[i + 3]);
+}
+
+std::size_t skipSpace(std::string_view t, std::size_t i, bool allowSeparator) {
+    while (i < t.size() && (t[i] == ' ' || t[i] == '\t' || (allowSeparator && (t[i] == ':' || t[i] == '=' || t[i] == '-')))) ++i;
+    return i;
+}
+
+}  // namespace
+
+std::optional<double> tempoFromText(std::string_view t) {
+    for (std::size_t i = 0; i < t.size(); ++i) {
+        double bpm = 0.0;
+        bool found = false;
+        if (auto n = numberAt(t, i)) {  // "<n> BPM", "<n>bpm", "<n>-bpm"
+            if (bpmAt(t, skipSpace(t, n->second, true))) {
+                bpm = n->first;
+                found = true;
+            }
+        } else if ((i == 0 || !isAlnum(t[i - 1])) && bpmAt(t, i)) {  // "BPM: <n>", "bpm 92"
+            if (auto m = numberAt(t, skipSpace(t, i + 3, true))) {
+                bpm = m->first;
+                found = true;
+            }
+        }
+        if (found && std::isfinite(bpm) && bpm >= kMinBriefTempo && bpm <= kMaxBriefTempo) return bpm;
+    }
+    return std::nullopt;
+}
+
+std::optional<Meter> meterFromText(std::string_view t) {
+    for (std::size_t i = 0; i < t.size(); ++i) {
+        if (!isDigit(t[i]) || (i > 0 && (isAlnum(t[i - 1]) || t[i - 1] == '/' || t[i - 1] == '.'))) continue;
+        std::size_t j = i;
+        while (j < t.size() && isDigit(t[j])) ++j;
+        if (j - i > 2 || j >= t.size() || t[j] != '/') continue;
+        std::size_t k = j + 1;
+        while (k < t.size() && isDigit(t[k])) ++k;
+        if (k == j + 1 || k - j - 1 > 2) continue;
+        if (k < t.size() && (isAlnum(t[k]) || t[k] == '/' || (t[k] == '.' && k + 1 < t.size() && isDigit(t[k + 1])))) continue;
+        const int n = std::atoi(std::string(t.substr(i, j - i)).c_str());
+        const int d = std::atoi(std::string(t.substr(j + 1, k - j - 1)).c_str());
+        const bool denOk = d == 1 || d == 2 || d == 4 || d == 8 || d == 16 || d == 32;
+        if (n >= 1 && n <= 32 && denOk) return Meter{n, d};
+    }
+    return std::nullopt;
+}
+
 orch::CompositionBrief toCompositionBrief(const SongBrief& b) {
     orch::CompositionBrief c;
     c.text = b.prompt;
     c.genre = b.genre;
     c.mood = b.mood;
-    c.tempo = b.tempo;
+    c.tempo = b.tempo ? b.tempo : tempoFromText(b.prompt);
     if (b.meter) c.meter = std::make_pair(b.meter->numerator, b.meter->denominator);
+    else if (auto m = meterFromText(b.prompt)) c.meter = std::make_pair(m->numerator, m->denominator);
     c.durationSeconds = b.durationSeconds;
     return c;
 }
@@ -258,10 +331,11 @@ orch::PlanBrief toPlanBrief(const SongBrief& b, orch::PlanBrief base) {
     base.prompt = b.prompt;
     if (b.genre) base.genre = *b.genre;
     if (b.mood) base.mood = *b.mood;
-    if (b.tempo && std::isfinite(*b.tempo)) base.tempoBpm = static_cast<int>(std::lround(*b.tempo));
-    if (b.meter) {
-        base.meterNumerator = b.meter->numerator;
-        base.meterDenominator = b.meter->denominator;
+    const std::optional<double> tempo = b.tempo ? b.tempo : tempoFromText(b.prompt);  // EP-25: the prose when unset
+    if (tempo && std::isfinite(*tempo)) base.tempoBpm = static_cast<int>(std::lround(*tempo));
+    if (const std::optional<Meter> meter = b.meter ? b.meter : meterFromText(b.prompt)) {
+        base.meterNumerator = meter->numerator;
+        base.meterDenominator = meter->denominator;
     }
     if (b.durationSeconds && std::isfinite(*b.durationSeconds)) base.targetSeconds = static_cast<int>(std::lround(*b.durationSeconds));
     if (!b.instruments.empty()) base.instruments = b.instruments;
