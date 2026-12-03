@@ -259,7 +259,10 @@ Snapshot buildSnapshot(mgl::Project project, std::vector<IntentConstraint> const
 
 // Independent lock invariant (FR-006): empty when every locked track (by name), note (by id), chord (exact event)
 // and section (by label) of `before` is present and identical in `after`, except the items in `exempt`
-// ("track:X", "note:N", "chord:I", "section:L") whose lock the user changed.
+// ("track:X", "note:N", "chord:I", "section:L") whose lock the user changed. A locked section is also violated
+// ("section:L") when the material in its bar range [barToTick(startBar), barToTick(startBar + bars)) of `before`
+// changes on any track: notes whose sounding interval overlaps it, controller events in it, chords overlapping it
+// (MG-443 region bounds; a note crossing the section boundary is protected, one ending at its start is not).
 std::vector<std::string> lockViolations(const Composition& before, const Composition& after, const std::vector<std::string>& exempt = {});
 
 }  // namespace mg::orch
