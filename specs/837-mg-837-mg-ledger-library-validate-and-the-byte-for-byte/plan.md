@@ -89,7 +89,7 @@ and stops at the same point (exit 1). Elsewhere stdout is UTF-8.
 ### Differential harness (`tests/ledger_cpp/`, `cmake/MidiGenesisLedger.cmake`)
 
 - `ledger_diff.cmake` (`cmake -P`): inputs `MG_LEDGER`, `PYTHON`, `REPO`, `SCRATCH`, `COMMAND` (list), `CASES`
-  (list of case files; empty = the unmodified real ledger only), optional `REPORT`, `PERTURB_CPP` (a case file
+  (list of case files; empty = the unmodified real ledger only), optional `REPORT`, per-case `CASE_ENV`, `PERTURB_CPP` (a case file
   applied only to the `mg_ledger` copy; negative test) and `NATIVE_EOL` (later write commands). For each case: read
   the real ledger, `include()` the case file which edits `doc` with `string(JSON)` and may write private files
   (manifest, spec copy, log) into its scratch folder and sets `EXPECT` (needle) and `EXPECT_EXIT`; write two copies;
@@ -158,6 +158,7 @@ round-trip hashes), plus the command, exit code, log sha256 and revision of the 
   in `repr()` of non-ASCII strings.
 - K3: deep JSON nesting where Python raises `RecursionError` (about 1,000 levels) is not emulated.
 - K4: if `git` cannot be started at all Python raises, while `mg_ledger` sees a failed query.
+- K5 (analyze D1, LOW): the slot builds and tests Release only; Debug and the core presets are built by the lead's gate and CI (owner rules B6 and 2026-12-04).
 
 ## Complexity Tracking
 

@@ -27,6 +27,7 @@ mg_ledger [--root DIR] roundtrip IN OUT
 | `CASES` | case files (empty: the real ledger only) |
 | `REPORT` | optional Markdown report path |
 | `PERTURB_CPP` | optional case file applied to the mg_ledger copy only (negative test) |
+| `CASE_ENV` (set by a case file) | extra `NAME=value` environment entries for both tools of that case |
 | `NATIVE_EOL` | ON: convert the input copy to the platform newline before both runs (write commands) |
 
 Result: `CASE <name>: SAME` lines; on any difference `CASE <name>: DIFFERENT ...` and a fatal error (exit 1).
