@@ -1,11 +1,13 @@
 #include "midigenesis/midi/smf.h"
 #include "midigenesis/core/fs.h"
+#include "midigenesis/theory/theory.h"
 
 #include <algorithm>
 #include <deque>
 #include <filesystem>
 #include <fstream>
 #include <map>
+#include <optional>
 #include <set>
 
 namespace mg::midi {
@@ -141,13 +143,16 @@ Result<SmfFile> readSmf(const std::vector<std::uint8_t>& b, const ReadLimits& li
     return f;
 }
 
-int eventOrderRank(const RawEvent& e) {
+int eventOrderRank(const RawEvent& e, bool bankSelectFirst) {
     if (e.isMeta()) {
         if (e.metaType == 0x2F) return 9;  // end of track last
         if (e.metaType == 0x03) return 0;  // track name first
         return 1;
     }
     if (e.isSysEx()) return 2;
+    // V3 (F3-05): program changes share the CC rank, so same-tick program and controller messages keep the order in
+    // which they were added (compositionToSmf puts the track's initial program after its tick-0 bank select).
+    if (bankSelectFirst && e.kind() == 0xC0) return 4;
     switch (e.kind()) {
         case 0xC0: return 3;  // program
         case 0xB0: return 4;  // CC
@@ -174,7 +179,7 @@ std::vector<std::uint8_t> writeSmf(const SmfFile& f) {
             const auto& x = tr.events[a];
             const auto& y = tr.events[c];
             if (x.tick != y.tick) return x.tick < y.tick;
-            return eventOrderRank(x) < eventOrderRank(y);
+            return eventOrderRank(x, f.bankSelectFirst) < eventOrderRank(y, f.bankSelectFirst);
         });
         std::vector<std::uint8_t> body;
         Tick last = 0;
@@ -225,6 +230,47 @@ int majorSf(int pc) {
     static const int sf[12] = {0, -5, 2, -3, 4, -1, 6, 1, -4, 3, -2, 5};
     return sf[((pc % 12) + 12) % 12];
 }
+bool isMinorScale(const std::string& s) { return s == "minor" || s == "aeolian" || s == "harmonic_minor" || s == "melodic_minor"; }
+bool isExactScale(const std::string& s) { return s == "major" || s == "ionian" || s == "minor" || s == "aeolian"; }
+
+struct WrittenKey { int sf = 0; bool minor = false; };
+// Versions 1 and 2: the tonic's major signature, or the tonic's minor signature for the minor scales.
+WrittenKey legacyKeySignature(const KeySignature& k) {
+    const bool minor = isMinorScale(k.scale);
+    return {minor ? majorSf(k.tonic + 3) : majorSf(k.tonic), minor};
+}
+// Version 3 (F3-03): a church mode is written with its parent major scale's signature (semitones from the parent
+// major tonic up to the mode tonic: dorian 2, phrygian 4, lydian 5, mixolydian 7, locrian 11), with the minor flag for
+// the minor-type modes (the signature then names the relative minor of the parent scale). Other scales as version 2.
+WrittenKey v3KeySignature(const KeySignature& k) {
+    int offset = -1;
+    bool minor = false;
+    if (k.scale == "dorian") { offset = 2; minor = true; }
+    else if (k.scale == "phrygian") { offset = 4; minor = true; }
+    else if (k.scale == "lydian") offset = 5;
+    else if (k.scale == "mixolydian") offset = 7;
+    else if (k.scale == "locrian") { offset = 11; minor = true; }
+    if (offset < 0) return legacyKeySignature(k);
+    return {majorSf(k.tonic - offset), minor};
+}
+const std::string kKeyTextPrefix = "mg:key ";
+std::string keyText(const KeySignature& k) { return kKeyTextPrefix + theory::spellPitchClass(k.tonic, theory::keyPrefersFlats(k.tonic, k.scale)) + " " + k.scale; }
+// Parses "mg:key <tonic> <scale>" (V3 text event); nullopt for any other text.
+std::optional<KeySignature> parseKeyText(const std::vector<std::uint8_t>& data) {
+    const std::string s(data.begin(), data.end());
+    if (s.rfind(kKeyTextPrefix, 0) != 0) return std::nullopt;
+    const std::string rest = s.substr(kKeyTextPrefix.size());
+    const auto sp = rest.find(' ');
+    if (sp == std::string::npos) return std::nullopt;
+    auto pc = theory::pitchClassFromName(rest.substr(0, sp));
+    const std::string scale = rest.substr(sp + 1);
+    if (!pc || !theory::findScale(scale)) return std::nullopt;
+    return KeySignature{pc.value(), scale};
+}
+bool isKeyText(const RawEvent& e) {
+    return e.isMeta() && e.metaType == 0x01 && e.data.size() >= kKeyTextPrefix.size() &&
+           std::equal(kKeyTextPrefix.begin(), kKeyTextPrefix.end(), e.data.begin());
+}
 }  // namespace
 
 namespace {
@@ -274,7 +320,9 @@ std::vector<std::string> SmfExportReport::describe() const {
     return out;
 }
 
-SmfExportVersion smfExportVersionFromInt(int v) { return v == 1 ? SmfExportVersion::V1 : SmfExportVersion::V2; }
+SmfExportVersion smfExportVersionFromInt(int v) {
+    return v == 1 ? SmfExportVersion::V1 : (v == 2 ? SmfExportVersion::V2 : SmfExportVersion::V3);
+}
 
 void namePartFile(SmfFile& f) {
     if (f.tracks.size() < 2) return;
@@ -291,6 +339,8 @@ SmfFile compositionToSmf(const Composition& c, SmfExportVersion version, SmfExpo
     SmfFile f;
     f.format = 1;
     f.division = c.timeMap.ppq();
+    const bool v3 = static_cast<int>(version) >= static_cast<int>(SmfExportVersion::V3);
+    f.bankSelectFirst = v3;  // F3-05
     Tick end = c.endTick();
     RawTrack conductor;
     conductor.events.push_back(meta(0, 0x03, textBytes(c.title)));
@@ -301,18 +351,21 @@ SmfFile compositionToSmf(const Composition& c, SmfExportVersion version, SmfExpo
                                         {static_cast<std::uint8_t>(m.numerator), static_cast<std::uint8_t>(dd), 24, 8}));
     }
     for (const auto& t : c.timeMap.tempos()) {
+        // OPP-14 (V3): an undeclared default tempo is not written; readers assume 120 qpm without a tempo event.
+        if (v3 && !c.tempoDeclared && t.tick == 0 && t.microsPerQuarter == 500000u) continue;
         std::uint32_t us = t.microsPerQuarter;
         conductor.events.push_back(meta(t.tick, 0x51, {static_cast<std::uint8_t>(us >> 16), static_cast<std::uint8_t>(us >> 8), static_cast<std::uint8_t>(us)}));
     }
     auto addKey = [&](Tick t, const KeySignature& k, int bar) {
-        bool minor = k.scale == "minor" || k.scale == "aeolian" || k.scale == "harmonic_minor" || k.scale == "melodic_minor";
-        // MG-648: a mode the signature cannot hold is listed (written as the major or minor signature above).
-        const bool exact = k.scale == "major" || k.scale == "ionian" || k.scale == "minor" || k.scale == "aeolian";
-        if (report && !exact) report->keyApprox.push_back({t, bar, k, minor});
-        int sf = minor ? majorSf(k.tonic + 3) : majorSf(k.tonic);
-        conductor.events.push_back(meta(t, 0x59, {static_cast<std::uint8_t>(static_cast<std::int8_t>(sf)), static_cast<std::uint8_t>(minor ? 1 : 0)}));
+        const WrittenKey w = v3 ? v3KeySignature(k) : legacyKeySignature(k);
+        // MG-648: a mode the signature cannot hold is listed. V3 also keeps the exact key in an "mg:key" text event.
+        const bool exact = isExactScale(k.scale);
+        if (report && !exact) report->keyApprox.push_back({t, bar, k, w.minor, w.sf, v3});
+        conductor.events.push_back(meta(t, 0x59, {static_cast<std::uint8_t>(static_cast<std::int8_t>(w.sf)), static_cast<std::uint8_t>(w.minor ? 1 : 0)}));
+        if (v3 && !exact) conductor.events.push_back(meta(t, 0x01, textBytes(keyText(k))));
     };
-    addKey(0, c.key, 0);
+    // OPP-14 (V3): an undeclared default key (C major) is not written; readers assume C major without a key event.
+    if (!(v3 && !c.keyDeclared && c.key == KeySignature{})) addKey(0, c.key, 0);
     for (const auto& kc : c.keyChanges) addKey(c.timeMap.barToTick(kc.bar), kc.key, kc.bar);
     for (const auto& s : c.sections) conductor.events.push_back(meta(c.timeMap.barToTick(s.startBar), 0x06, textBytes(s.label)));
     conductor.events.push_back(meta(end, 0x2F, {}));
@@ -323,8 +376,25 @@ SmfFile compositionToSmf(const Composition& c, SmfExportVersion version, SmfExpo
         RawTrack tr;
         int ch = t.channel & 0x0F;
         tr.events.push_back(meta(0, 0x03, textBytes(t.name.empty() ? roleName(t.role) : t.name)));
-        if (ch != kPercussionChannel || t.program != 0) tr.events.push_back(chan(0, 0xC0, ch, {static_cast<std::uint8_t>(t.program & 0x7F)}));
-        for (const auto& ce : t.controls) {
+        bool initialProgram = ch != kPercussionChannel || t.program != 0;
+        std::vector<ControlEvent> controls = t.controls;
+        std::size_t programAfter = 0;  // number of leading controls written before the initial program
+        if (v3) {
+            // V3 (F3-05): at tick 0 the bank select controls (CC0/CC32) come first, then the program, then the other
+            // controls (each group in score order). A tick-0 program change stored in the controls (projects imported
+            // before this fix) is the track's program, so the track program is not written in front of it.
+            auto zeroEnd = std::find_if(controls.begin(), controls.end(), [](const ControlEvent& ce) { return ce.tick != 0; });
+            auto bankEnd = std::stable_partition(controls.begin(), zeroEnd, [](const ControlEvent& ce) {
+                return ce.type == ControlType::ControlChange && (ce.a == 0 || ce.a == 32);
+            });
+            auto pcEnd = std::stable_partition(bankEnd, zeroEnd, [](const ControlEvent& ce) { return ce.type == ControlType::ProgramChange; });
+            if (pcEnd != bankEnd) initialProgram = false;
+            programAfter = static_cast<std::size_t>(bankEnd - controls.begin());
+        }
+        auto addInitialProgram = [&] { tr.events.push_back(chan(0, 0xC0, ch, {static_cast<std::uint8_t>(t.program & 0x7F)})); };
+        if (initialProgram && programAfter == 0) addInitialProgram();
+        for (std::size_t ci = 0; ci < controls.size(); ++ci) {
+            const auto& ce = controls[ci];
             switch (ce.type) {
                 case ControlType::ProgramChange: tr.events.push_back(chan(ce.tick, 0xC0, ch, {static_cast<std::uint8_t>(ce.a & 0x7F)})); break;
                 case ControlType::ControlChange: tr.events.push_back(chan(ce.tick, 0xB0, ch, {static_cast<std::uint8_t>(ce.a & 0x7F), static_cast<std::uint8_t>(ce.b & 0x7F)})); break;
@@ -336,6 +406,7 @@ SmfFile compositionToSmf(const Composition& c, SmfExportVersion version, SmfExpo
                 case ControlType::ChannelPressure: tr.events.push_back(chan(ce.tick, 0xD0, ch, {static_cast<std::uint8_t>(ce.b & 0x7F)})); break;
                 case ControlType::PolyPressure: tr.events.push_back(chan(ce.tick, 0xA0, ch, {static_cast<std::uint8_t>(ce.a & 0x7F), static_cast<std::uint8_t>(ce.b & 0x7F)})); break;
             }
+            if (initialProgram && programAfter == ci + 1) addInitialProgram();
         }
         std::vector<Note> notes = t.notes;
         std::stable_sort(notes.begin(), notes.end(), [](const Note& a, const Note& b) {
@@ -382,6 +453,10 @@ Result<Composition> smfToComposition(const SmfFile& smf, ImportReport& rep) {
     // Pass 1: global meta from all tracks (format 0 puts everything in one track).
     struct PendingMeter { Tick tick; int num; int den; };
     std::vector<PendingMeter> meters;
+    // OPP-14: the key and tempo count as declared only when the file has the event at tick 0.
+    c.keyDeclared = false;
+    c.tempoDeclared = false;
+    std::optional<KeySignature> keyText0;  // F3-03: a V3 "mg:key" text event at tick 0 on track 0
     for (std::size_t ti = 0; ti < smf.tracks.size(); ++ti) {
         for (const auto& e : smf.tracks[ti].events) {
             if (!e.isMeta()) continue;
@@ -389,6 +464,7 @@ Result<Composition> smfToComposition(const SmfFile& smf, ImportReport& rep) {
                 std::uint32_t us = (std::uint32_t(e.data[0]) << 16) | (std::uint32_t(e.data[1]) << 8) | e.data[2];
                 if (us == 0) { rep.warnings.push_back({"import.bad_tempo", "zero tempo ignored", static_cast<int>(ti), e.tick}); continue; }
                 c.timeMap.setTempoMicros(e.tick, us);
+                if (e.tick == 0) c.tempoDeclared = true;
             } else if (e.metaType == 0x58 && e.data.size() >= 2) {
                 int den = 1 << std::min<int>(e.data[1], 6);
                 meters.push_back({e.tick, std::max<int>(1, e.data[0]), den});
@@ -397,11 +473,20 @@ Result<Composition> smfToComposition(const SmfFile& smf, ImportReport& rep) {
                 bool minor = e.data[1] == 1;
                 int majorPc = ((sf * 7) % 12 + 12) % 12;
                 KeySignature k{minor ? (majorPc + 9) % 12 : majorPc, minor ? "minor" : "major"};
-                if (e.tick == 0) c.key = k;
+                if (e.tick == 0) { c.key = k; c.keyDeclared = true; }
+            } else if (isKeyText(e) && ti == 0 && e.tick == 0) {
+                keyText0 = parseKeyText(e.data);
             } else if (e.metaType == 0x03 && ti == 0 && smf.format == 1) {
                 c.title = std::string(e.data.begin(), e.data.end());
             }
         }
+    }
+    // F3-03: the exact key of a V3 "mg:key" text event replaces the parent-scale signature it agrees with.
+    if (keyText0) {
+        const WrittenKey w = v3KeySignature(*keyText0);
+        const KeySignature written{w.minor ? (((w.sf * 7) % 12 + 12) % 12 + 9) % 12 : ((w.sf * 7) % 12 + 12) % 12, w.minor ? "minor" : "major"};
+        if (c.keyDeclared && written == c.key) c.key = *keyText0;
+        else rep.warnings.push_back({"import.key_text_ignored", "mg:key text event does not agree with the key signature at tick 0; the signature is kept", 0, 0});
     }
     std::stable_sort(meters.begin(), meters.end(), [](const PendingMeter& a, const PendingMeter& b) { return a.tick < b.tick; });
     for (const auto& m : meters) {
@@ -420,12 +505,14 @@ Result<Composition> smfToComposition(const SmfFile& smf, ImportReport& rep) {
     for (std::size_t ti = 0; ti < smf.tracks.size(); ++ti) {
         std::string name;
         std::map<int, Track> byChannel;
+        std::set<int> programAtZero;  // F3-05: channels whose tick-0 program became the track program
         std::map<std::pair<int, int>, std::deque<std::pair<Tick, int>>> open;  // (ch,pitch) -> (start,vel)
         Tick lastTick = 0;
         for (const auto& e : smf.tracks[ti].events) {
             lastTick = std::max(lastTick, e.tick);
             if (e.isMeta()) {
                 if (e.metaType == 0x03) name = std::string(e.data.begin(), e.data.end());
+                else if (isKeyText(e)) continue;  // F3-03: key information (pass 1), not an unsupported meta event
                 else if (e.metaType != 0x51 && e.metaType != 0x58 && e.metaType != 0x59 && e.metaType != 0x2F && e.metaType != 0x06) {
                     ++rep.droppedMeta;
                     rep.warnings.push_back({"import.meta_unsupported", "unsupported meta type " + std::to_string(e.metaType) + " not preserved", static_cast<int>(ti), e.tick});
@@ -462,7 +549,9 @@ Result<Composition> smfToComposition(const SmfFile& smf, ImportReport& rep) {
                 n.velocity = vel;
                 tr.notes.push_back(n);
             } else if (kind == 0xC0) {
-                if (e.tick == 0 && tr.controls.empty()) tr.program = e.data[0];
+                // F3-05: the first tick-0 program is the track program even after tick-0 controls (bank select).
+                const bool earlierProgram = std::any_of(tr.controls.begin(), tr.controls.end(), [](const ControlEvent& ce) { return ce.type == ControlType::ProgramChange; });
+                if (e.tick == 0 && !earlierProgram && programAtZero.insert(ch).second) tr.program = e.data[0];
                 else tr.controls.push_back({e.tick, ControlType::ProgramChange, e.data[0], 0});
             } else if (kind == 0xB0) {
                 tr.controls.push_back({e.tick, ControlType::ControlChange, e.data[0], e.data[1]});
