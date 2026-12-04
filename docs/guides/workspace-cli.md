@@ -18,8 +18,11 @@ and the restore procedure are in the [workspace format guide](workspace-format.m
 | `midigenesis_ws export DIR --out FILE [--branch B \| --revision R] [--format mid\|mgproj\|json] [--overwrite]` | Writes a copy of one version | no |
 | `midigenesis_ws command DIR --request FILE\|-` | Runs one `mg.workspace.command/1` request as you (the person) | only for write commands |
 | `midigenesis_ws compose DIR [--preset ID] [--seed N] [--tempo BPM] [--key NOTE:scale] [--form F] [--title TEXT] [--rounds 0..3]` | Composes a full song offline with critique/revision rounds as draft proposals ([below](#composing-a-song-with-revision-rounds)) | draft branches only; main unchanged |
+| `midigenesis_ws merge DIR --from SOURCE --into BRANCH [--base TOKEN --apply]` | Merges a branch, revision or named version into the branch you name, like the studio's Merge from branch ([below](#merging-and-promoting-from-the-command-line)) | only with `--apply` |
+| `midigenesis_ws promote DIR --candidate REV --hash HASH --into BRANCH [--base TOKEN --apply]` | Promotes an assistant's candidate into the branch you name, like the studio's Promote candidate | only with `--apply` |
 
-Add `--json` to `create`, `info`, `history`, `validate`, `export` and `compose` for one machine-readable document.
+Add `--json` to `create`, `info`, `history`, `validate`, `export`, `compose`, `merge` and `promote` for one
+machine-readable document.
 
 ## Safety rules
 
@@ -167,6 +170,30 @@ critique stop reason, the size of the song and `provider_calls` 0; `proposal.bra
 Like other write commands, `compose` needs the project lock (exit 7 when the studio holds it). Unknown options,
 `--rounds` outside 0..3, an unknown preset or a malformed key exit 2 with nothing written.
 
+## Merging and promoting from the command line
+
+`merge` and `promote` run the studio's merge and candidate promotion as your explicit action, so scripts and experiment
+runners can merge draft work without the studio. The target branch is always named with `--into`; nothing is ever
+merged or promoted on its own.
+
+```
+midigenesis_ws merge out/song1 --from idea --into main --json                            # preview: writes nothing
+midigenesis_ws merge out/song1 --from idea --into main --base TOKEN --apply --json       # one merge version on main
+midigenesis_ws promote out/song1 --candidate REV --hash HASH --into main --base TOKEN --apply
+```
+
+Without `--apply` the command opens the workspace read-only and reports (schema `mg.ws.merge/1`) the target branch and
+its token, the incoming version, the common ancestor, the changes it would take and the conflicts (kind, identity and
+reason: `both_changed`, `delete_modify`, `add_add`, `locked`, `plan_not_merged`, `missing_track`); it exits 0 even when it
+lists conflicts. `--apply` needs `--base TOKEN`, the target token from the preview: the merge is stored as you against
+that version, so if the target changed since you reviewed it the command is refused (`ws.service.stale`, exit 7). Any
+conflict refuses the apply (`ws.merge.conflicts`, exit 7); a change to a locked region refuses the merge
+(`ws.merge.locked`, exit 7); resolve conflicts in the studio. `promote` checks that `--candidate` is an assistant's version
+whose content hash is `--hash` (`ws.promote.hash` / `ws.promote.candidate`, exit 7). Already merged sources exit 7
+(`ws.merge.nothing`), unknown sources exit 2 (`ws.merge.unknown`). Like other write commands `--apply` takes the
+project lock (exit 7 while the studio holds it). Refusals write nothing. The stored version (kind merge, the incoming
+or candidate version as second parent, a merge or promote decision) is the one the studio would store.
+
 ## Exit codes
 
 0 ok, 2 usage or unknown branch/version, 3 I/O (missing directory, not a workspace, cannot open or write),
@@ -184,5 +211,7 @@ the song tools from MG-331 (`song.info`, `song.read`, `song.history`, and `song.
 `--grant-propose`) and `song.export`. With `--grant-propose` it also offers `song.compose_draft`, the assistant's form
 of `compose`: the same offline workflow and revision rounds, stored as draft candidates by the assistant, returning
 the proposal branch and hash (`provider_calls` is always 0). Without the grant it opens the workspace read-only and takes no lock; with it, it takes the lock
-(exit 7 when held). There is no tool that approves, merges, changes locks or writes the main branch: you approve
-proposals in the studio. The legacy `midigenesis_mcp` server is unchanged.
+(exit 7 when held). There is no tool that approves or changes locks: you approve proposals in the studio. Only when
+you start the host with `--grant-merge BRANCH` does it also open as the writer and offer `song.merge` and
+`song.promote`, the MCP form of `merge` and `promote` (preview by default, `apply` with `base_revision`), which merge
+only into the branch you named (`mcp.song.merge_target` otherwise) and store the version as yours. The legacy `midigenesis_mcp` server is unchanged.

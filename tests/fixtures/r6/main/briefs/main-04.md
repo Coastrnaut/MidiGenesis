@@ -1,0 +1,2 @@
+<!-- provenance: main-04, written for MidiGenesis by a Claude Code agent session (model claude-opus-5-5) on 2026-12-04 for MG-659 (R6-004); prose composed for this project, not derived from any song, no artist imitation. The brief text is every line after this one. -->
+Give me a driving rock instrumental at 150 BPM. Four beats to the bar, home key G major. Big open power-chord energy, a busy kick and snare, and a bass that locks to the guitars. Think of a track that opens a live set.

@@ -1,0 +1,2 @@
+<!-- provenance: main-20, written for MidiGenesis by a Claude Code agent session (model claude-opus-5-5) on 2026-12-04 for MG-659 (R6-004); prose composed for this project, not derived from any song, no artist imitation. The brief text is every line after this one. -->
+Hip-hop instrumental, C minor, 92 bpm, four beats per bar, 52 bars in length. Head-nodding drums, a dark piano figure, a sub bass that follows the root, and enough space for someone to rap over it later.

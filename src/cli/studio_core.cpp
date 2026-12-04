@@ -118,9 +118,13 @@ int exitCodeFor(std::string_view codeView) {
     static const std::set<std::string> refused = {"ws.service.stale",    "ws.service.locked",  "ws.service.not_permitted", "ws.service.read_only",
                                                   "ws.service.noop",     "ws.service.exists",  "ws.store.read_only",       "ws.store.busy",
                                                   "ws.cli.in_use",       "ws.cli.exists",      "ws.cli.inside_workspace",  "ws.service.merge",
-                                                  "ws.import.not_empty"};
+                                                  "ws.import.not_empty",
+                                                  // MG-654 merge / promote (mappings only, no new exit code)
+                                                  "ws.merge.conflicts", "ws.merge.nothing", "ws.merge.locked", "ws.promote.hash",
+                                                  "ws.promote.candidate", "ws.bridge.branch", "ws.bridge.noop"};
     static const std::set<std::string> usageCodes = {"ws.cli.usage", "ws.service.branch", "ws.service.revision", "ws.service.limit",
-                                                     "ws.service.name", "ws.service.text"};
+                                                     "ws.service.name", "ws.service.text", "ws.merge.unknown", "ws.merge.scope",
+                                                     "ws.bridge.token"};
     if (refused.count(code)) return kExitRefused;
     // MG-629 album layer.
     if (code == "ws.album.stale" || code == "ws.album.not_permitted" || code == "ws.album.noop" || code == "ws.album.none") return kExitRefused;
@@ -129,6 +133,7 @@ int exitCodeFor(std::string_view codeView) {
     if (code.rfind("ws.album.export", 0) == 0) return kExitExport;
     if (code.rfind("ws.album.", 0) == 0) return kExitValidation;
     if (usageCodes.count(code)) return kExitUsage;
+    if (code == "ws.merge.no_ancestor" || code == "ws.merge.track") return kExitValidation;
     if (code.rfind("ws.command.", 0) == 0) return kExitParse;
     if (code.rfind("ws.blob.", 0) == 0 || code.rfind("ws.envelope.", 0) == 0 || code == "ws.store.corrupt") return kExitValidation;
     if (code == "ws.cli.export") return kExitExport;

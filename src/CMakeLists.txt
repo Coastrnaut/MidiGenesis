@@ -108,7 +108,7 @@ target_include_directories(mg_core PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/generate
 set_source_files_properties("${CMAKE_CURRENT_SOURCE_DIR}/core/build_provenance.cpp" PROPERTIES
     COMPILE_DEFINITIONS "MG_BUILD_TYPE=\"$<CONFIG>\"")
 
-add_executable(midigenesis cli/main.cpp cli/mgl_cli.cpp cli/judge_cli.cpp cli/listen_cli.cpp cli/adherence_cli.cpp cli/version_cli.cpp)
+add_executable(midigenesis cli/main.cpp cli/mgl_cli.cpp cli/judge_cli.cpp cli/listen_cli.cpp cli/adherence_cli.cpp cli/version_cli.cpp cli/param_parse.cpp)
 target_link_libraries(midigenesis PRIVATE mg_core)
 mg_apply_flags(midigenesis)
 
