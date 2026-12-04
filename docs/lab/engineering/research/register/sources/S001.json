@@ -1,0 +1,26 @@
+{
+  "id": "S001",
+  "category": "theory",
+  "title": "The Study of Counterpoint: From Johann Joseph Fux's Gradus ad Parnassum",
+  "authors": "Johann Joseph Fux; trans. and ed. Alfred Mann with John Edmunds",
+  "year": "1965",
+  "venue": "W. W. Norton (Norton Library N277), ISBN 978-0-393-00277-5; original Latin 1725",
+  "doi": "none",
+  "url": "https://wwnorton.co.uk/books/9780393002775-the-study-of-counterpoint",
+  "access_date": "2026-11-30",
+  "verification_level": "bibliographic record",
+  "verified_via": "Publisher listing wwnorton.co.uk; WorldCat OCLC 494781",
+  "claim": "Graded species pedagogy: cantus firmus plus added voices, each species with its own consonance, motion and dissonance rules.",
+  "locator": "whole work (species chapters not inspected)",
+  "limitations": "Prescriptive pedagogy for one historical vocal style, not a perceptual model; partial translation.",
+  "provenance_license": "1725 original public domain; Mann translation copyrighted - rules encoded in own words only.",
+  "decision": "Species counterpoint (1st-5th) as an explicit toggleable rule set with rule IDs so critics can cite violated rules; fixtures with planted parallel fifths/octaves, unprepared dissonance, voice crossing.",
+  "informs": [
+    "MG-204",
+    "MG-210",
+    "MG-216",
+    "MG-229",
+    "MG-230",
+    "MG-261"
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "id": "S071",
+  "category": "api-spec",
+  "title": "Errors; Rate limits",
+  "authors": "Anthropic",
+  "year": "living document",
+  "venue": "Claude Platform Docs",
+  "doi": "none",
+  "url": "https://platform.claude.com/docs/en/api/errors",
+  "access_date": "2026-11-30",
+  "verification_level": "official page",
+  "verified_via": "https://platform.claude.com/docs/en/api/errors ; https://platform.claude.com/docs/en/api/rate-limits",
+  "claim": "HTTP errors 400-529 with typed error bodies and request_id; retry-after on 429; spend-cap 429 without retry-after; anthropic-ratelimit-* headers; usage includes input/output/cache token counts.",
+  "locator": "Errors > HTTP errors, Retries; Rate limits > spend cap, Response headers",
+  "limitations": "Tier limits change; do not hard-code limits.",
+  "provenance_license": "Anthropic documentation, proprietary; reference only, not copied.",
+  "decision": "Retry policy: 429 only with retry-after (capped), never on spend-limit code; 529/500 bounded jittered backoff honouring x-should-retry; no 4xx retry; budget from actual usage; table-driven tests.",
+  "informs": [
+    "MG-168",
+    "MG-176",
+    "MG-177",
+    "MG-180",
+    "MG-220",
+    "MG-298"
+  ]
+}

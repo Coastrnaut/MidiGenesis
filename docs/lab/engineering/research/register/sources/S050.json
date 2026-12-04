@@ -1,0 +1,25 @@
+{
+  "id": "S050",
+  "category": "algorithmic",
+  "title": "Evolutionary Computer Music",
+  "authors": "Eduardo Reck Miranda; John Al Biles (eds.)",
+  "year": "2007",
+  "venue": "Springer London, ISBN 978-1-84628-599-8",
+  "doi": "10.1007/978-1-84628-600-1",
+  "url": "https://doi.org/10.1007/978-1-84628-600-1",
+  "access_date": "2026-11-30",
+  "verification_level": "bibliographic record",
+  "verified_via": "Crossref API record api.crossref.org/works/10.1007/978-1-84628-600-1",
+  "claim": "Edited volume on evolutionary computation in music (scope only).",
+  "locator": "bibliographic only",
+  "limitations": "Content not read.",
+  "provenance_license": "Springer copyright.",
+  "decision": "Background for mutation/crossover/fitness design; no numeric parameters taken from it.",
+  "informs": [
+    "MG-193",
+    "MG-277",
+    "MG-278",
+    "MG-279",
+    "MG-282"
+  ]
+}

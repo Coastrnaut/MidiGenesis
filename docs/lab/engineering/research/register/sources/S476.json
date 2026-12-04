@@ -1,0 +1,24 @@
+{
+  "id": "S476",
+  "category": "api-spec",
+  "title": "QLockFile Class (Qt 6)",
+  "authors": "The Qt Company",
+  "year": "living document (Qt 6)",
+  "venue": "doc.qt.io",
+  "doi": "none",
+  "url": "https://doc.qt.io/qt-6/qlockfile.html",
+  "access_date": "2026-11-30",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-11-30 (MG-322..MG-326 research)",
+  "claim": "QLockFile records PID, host name and application name; tryLock() treats a lock as stale (and deletes it) when no running process has that PID or the stale time has passed; setStaleLockTime(0) is advised for long-lived document locks; a lock from another host can only be judged by time.",
+  "locator": "Detailed Description; Limitations; setStaleLockTime(); removeStaleLockFile(); getLockInfo()",
+  "limitations": "Living document. PID-based staleness can be fooled by PID reuse, and the file records the host name.",
+  "provenance_license": "Qt documentation paraphrased; nothing copied or committed.",
+  "decision": "MG-325: rejected as the primary mechanism in favour of an OS byte-range lock (S474) that cannot outlive its process; its holder-description idea (PID, application, start time) is reused without the host name.",
+  "design_hypothesis": "The diagnosis should never silently delete another live instance's lock.",
+  "alternatives": "QLockFile with staleLockTime 0 (viable fallback; rejected for automatic stale deletion and host-name storage).",
+  "test": "tests/qt/test_workspace_lock.cpp staleDiagnosis",
+  "informs": [
+    "MG-325"
+  ]
+}

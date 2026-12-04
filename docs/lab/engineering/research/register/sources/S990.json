@@ -1,0 +1,29 @@
+{
+  "access_date": "2026-12-01",
+  "alternatives": "Hard-coded model ID and limits (rejected: stale when models change); a test generation call (rejected: billable).",
+  "authors": "Anthropic",
+  "category": "api-spec",
+  "claim": "The models list returns available models with the most recently released first; each entry has id, display_name, created_at, lifecycle (active, deprecated, retired; retired only when requested), line (for example opus; not to be inferred from the id; may be null), max_input_tokens, max_tokens and a capabilities object (effort levels, thinking types, structured outputs, image and PDF input, batch).",
+  "decision": "MG-583 R4-D05, R4-D06, R4-D07, R4-D24: key validation by listing models; newest active Opus by line and lifecycle; parameters from max_input_tokens/max_tokens; lifecycle changes announced.",
+  "design_hypothesis": "Validating a pasted key with the model list costs nothing and also yields everything needed to choose the newest Opus and its limits automatically.",
+  "doi": "none",
+  "id": "S990",
+  "informs": [
+    "MG-583",
+    "MG-587",
+    "MG-588",
+    "MG-590",
+    "MG-591"
+  ],
+  "limitations": "Reference page only; no live response inspected (no provider call in research); example values on the page are illustrative; fields may be null and the API version can add fields.",
+  "locator": "GET /v1/models: description; Query parameters (lifecycle, limit); Returns (ModelInfo fields)",
+  "method": "Official API reference.",
+  "provenance_license": "Documentation paraphrased; nothing copied.",
+  "test": "scripts/round4_research_check.py --feature MG-583 (CTest docs.round4_research_mg583); MG-587/MG-588 fake-server fixtures",
+  "title": "List Models (Claude API reference)",
+  "url": "https://platform.claude.com/docs/en/api/models/list",
+  "venue": "Claude Platform documentation (API reference)",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-12-01 (MG-583 research)",
+  "year": "2026"
+}

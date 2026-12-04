@@ -1,6 +1,6 @@
 # Data model: MG-643
 
-## Round 5 handoff row (docs/round5/handoff.md, "## Round 5 features" table)
+## Round 5 handoff row (docs/lab/engineering/rounds/round5/handoff.md, "## Round 5 features" table)
 
 | Field | Rule |
 |---|---|

@@ -1,0 +1,29 @@
+{
+  "access_date": "2026-12-01",
+  "alternatives": "Blank panels (rejected: no pathway); full tutorial inside each panel (rejected: noise).",
+  "authors": "Microsoft (Visual Studio Code)",
+  "category": "design-system",
+  "claim": "Views live in containers that users can move; authors should keep views few, give each an icon and short name and not duplicate functionality; welcome views appear when a view is empty, prefer links, keep buttons for primary actions, use specific link text, stay short and avoid promotion.",
+  "decision": "MG-583 R4-D13, R4-D19, R4-D20: few named panels, help per panel, guided empty states.",
+  "design_hypothesis": "An empty panel that says what it is for and offers one primary action turns a blank area into a next step.",
+  "doi": "none",
+  "id": "S997",
+  "informs": [
+    "MG-583",
+    "MG-584",
+    "MG-597",
+    "MG-599",
+    "MG-605"
+  ],
+  "limitations": "Extension-author guidance for one editor; no evidence base cited.",
+  "locator": "Views; View containers; The Panel; Welcome views (Do and Don't)",
+  "method": "Official design guidance.",
+  "provenance_license": "Documentation paraphrased; nothing copied.",
+  "test": "scripts/round4_research_check.py --feature MG-583 (CTest docs.round4_research_mg583); MG-599 empty-state test",
+  "title": "Views (VS Code extension UX guidelines), including Welcome views",
+  "url": "https://code.visualstudio.com/api/ux-guidelines/views",
+  "venue": "Visual Studio Code extension API documentation",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-12-01 (MG-583 research)",
+  "year": "2026"
+}

@@ -1,0 +1,27 @@
+{
+  "id": "S505",
+  "category": "hci",
+  "title": "Preventing User Errors: Avoiding Conscious Mistakes",
+  "authors": "Page Laubheimer (Nielsen Norman Group)",
+  "year": "2015",
+  "venue": "nngroup.com article",
+  "doi": "none",
+  "url": "https://www.nngroup.com/articles/user-mistakes/",
+  "access_date": "2026-11-30",
+  "verification_level": "official page",
+  "verified_via": "Read-only fetch of the article on 2026-11-30 (MG-414).",
+  "locator": "Sections The 2 Gulfs; Preview Results; Preventing Both Mistakes and Slips (Remove Memory Burdens, Confirm Before Destructive Actions, Support Undo, Warn Before Errors Are Made)",
+  "claim": "Mistakes arise when the user's mental model does not match the system and users cannot see how actions change state; recommended remedies include previewing results before committing, confirming consequential or destructive actions with specifically labelled controls while avoiding overuse of confirmations (which trains users to dismiss them), supporting undo as a safety net, and warning before errors are made.",
+  "method": "Practitioner guidance article synthesising usability observations.",
+  "limitations": "Expert guidance, not a controlled study of music editors; it does not prescribe how often a scope confirmation should be requested.",
+  "provenance_license": "Cited and paraphrased only.",
+  "design_hypothesis": "Showing the multi-track scope (tracks in and out, with reasons) and confirming it once per scope before the first bulk edit, plus exact undo, reduces unintended edits to other tracks without confirmation fatigue.",
+  "alternatives": "Confirm every bulk edit (confirmation fatigue); no confirmation and rely on undo only (scope not visible before acting).",
+  "test": "core.pianoroll_multiedit (unconfirmed bulk edits refused; confirmation bound to scope token; exact undo); test_layered_roll_multiedit (banner text, Enter confirms, undo exact).",
+  "decision": "Multi-track mode shows a scope description at all times; the first edit touching more than one track requires confirming the current scope; any scope change requires re-confirmation; every applied edit is one exact undo step.",
+  "informs": [
+    "MG-414",
+    "MG-415",
+    "MG-438"
+  ]
+}

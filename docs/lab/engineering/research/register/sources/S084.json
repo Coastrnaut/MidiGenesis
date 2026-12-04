@@ -1,0 +1,25 @@
+{
+  "id": "S084",
+  "category": "security",
+  "title": "RFC 9110: HTTP Semantics",
+  "authors": "R. Fielding; M. Nottingham; J. Reschke (eds.)",
+  "year": "2022",
+  "venue": "RFC Editor / IETF (STD 97)",
+  "doi": "10.17487/rfc9110",
+  "url": "https://www.rfc-editor.org/rfc/rfc9110.html",
+  "access_date": "2026-11-30",
+  "verification_level": "official page",
+  "verified_via": "https://www.rfc-editor.org/rfc/rfc9110.html ; Crossref API record api.crossref.org/works/10.17487/RFC9110",
+  "claim": "Clients may follow redirects automatically but should take care with unsafe methods, should drop origin-bound credentials on redirect and detect cycles.",
+  "locator": "Section 15.4 'Redirection 3xx'",
+  "limitations": "Client behaviour implementation-defined.",
+  "provenance_license": "IETF Trust Legal Provisions.",
+  "decision": "Provider calls never follow redirects; if ever enabled strip auth headers cross-origin; test no auth leak on 307 to another host.",
+  "informs": [
+    "MG-139",
+    "MG-144",
+    "MG-169",
+    "MG-170",
+    "MG-298"
+  ]
+}

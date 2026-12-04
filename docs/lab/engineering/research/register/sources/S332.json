@@ -1,0 +1,25 @@
+{
+  "id": "S332",
+  "category": "hci",
+  "title": "Expressive Communication: Evaluating Developments in Generative Models and Steering Interfaces for Music Creation",
+  "authors": "Ryan Louie; Jesse Engel; Cheng-Zhi Anna Huang",
+  "year": "2022",
+  "venue": "Proceedings of the 27th International Conference on Intelligent User Interfaces (IUI 2022), ACM, pp. 405-417",
+  "doi": "10.1145/3490099.3511159",
+  "url": "https://arxiv.org/abs/2111.14951",
+  "access_date": "2026-11-30",
+  "verification_level": "full text",
+  "verified_via": "Crossref record for the IUI DOI; arXiv abstract and ar5iv HTML full text of the preprint (titled 'Expressive Communication: A Common Framework for Evaluating Developments in Generative Models and Steering Interfaces'); the published IUI text was not read and may differ slightly.",
+  "locator": "Abstract; Sec. 4 systems; Sec. 5 composer and listener studies; Secs. 6-7 results",
+  "claim": "Comparing a pick-from-random-samples baseline with a chunk-wise steering interface on the same model, composers reported significantly more ownership, control and efficacy with steering, and listeners judged steered pieces better at conveying the intended imagery; a stronger model was preferred by listeners independently, so model and interface improvements helped in complementary ways.",
+  "method": "Within-subjects counterbalanced composer study with think-aloud, questionnaires and interviews, plus a crowdsourced pairwise listener study.",
+  "limitations": "Composers were largely non-musicians; short solo piano pieces; picture-card goals; preprint numbers may differ from the published version.",
+  "provenance_license": "Paper cited and paraphrased; nothing copied.",
+  "decision": "Support incremental, section-by-section generation with choice and continuation, and evaluate candidates with blind A/B audition kept separate from symbolic metrics.",
+  "alternatives": "Only improving the generator or provider model (study shows interface steering adds independent value).",
+  "test": "MG-500 test: A/B audition can hide candidate identity until the choice is recorded; MG-375 section-wise workflow test.",
+  "informs": [
+    "MG-307"
+  ],
+  "sample": "26 composers (12 women, 14 men, ages 24-60); 20 crowd listeners rating 51 pairs"
+}

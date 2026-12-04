@@ -1,0 +1,28 @@
+{
+  "access_date": "2026-12-01",
+  "alternatives": "Mandatory first-run tutorial (rejected).",
+  "authors": "Page Laubheimer (Nielsen Norman Group)",
+  "category": "hci",
+  "claim": "Push tutorials interrupt people who want to start (the paradox of the active user), are often skipped and forgotten and do not reliably improve performance; pull revelations shown when the person reaches a feature work better, should be easy to dismiss and recall, and walkthroughs suit genuinely novel interactions.",
+  "decision": "MG-583 R4-D02, R4-D19: pull-style help, opt-in tour.",
+  "design_hypothesis": "Contextual, dismissible help at first use teaches more than a startup tutorial for an AI MIDI studio.",
+  "doi": "none",
+  "id": "S1000",
+  "informs": [
+    "MG-583",
+    "MG-599",
+    "MG-603",
+    "MG-605"
+  ],
+  "limitations": "Practitioner research, mostly mobile and web apps; not peer-reviewed; populations not MidiGenesis users.",
+  "locator": "Tutorials: Disruptive, Often Skipped, and Easily Forgotten; Why Tutorials Don't Work; What Works: Pull Revelations; Guidelines",
+  "method": "Practitioner research article (NN/g).",
+  "provenance_license": "Documentation paraphrased; nothing copied.",
+  "test": "scripts/round4_research_check.py --feature MG-583 (CTest docs.round4_research_mg583); MG-603 and MG-599 tests",
+  "title": "Onboarding Tutorials vs. Contextual Help",
+  "url": "https://www.nngroup.com/articles/onboarding-tutorials/",
+  "venue": "Nielsen Norman Group articles",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-12-01 (MG-583 research)",
+  "year": "2023"
+}

@@ -1,0 +1,21 @@
+{
+  "id": "S374",
+  "category": "api-spec",
+  "title": "SQLite Over a Network, Caveats and Considerations",
+  "authors": "SQLite Consortium / D. Richard Hipp (sqlite.org)",
+  "year": "living page",
+  "venue": "sqlite.org",
+  "doi": "none",
+  "url": "https://www.sqlite.org/useovernet.html",
+  "access_date": "2026-11-30",
+  "verification_level": "official page",
+  "verified_via": "https://www.sqlite.org/useovernet.html",
+  "claim": "Network filesystems can lose or reorder writes and have unreliable locking, so a database on another machine risks corruption; recommended alternatives are a client/server database, a same-host WAL database behind a proxy, or rollback mode with exclusive access; SQLite is designed for data and application on one machine.",
+  "locator": "Issues arising with remote database files; Recommendations; Summary",
+  "limitations": "Living page; recommendations are general.",
+  "provenance_license": "SQLite documentation is in the public domain (S364); paraphrased, nothing copied or committed.",
+  "decision": "Workspace stays on a local filesystem; the app warns on network shares and cloud-sync folders and uses the portable archive for transfer.",
+  "informs": [
+    "MG-317"
+  ]
+}

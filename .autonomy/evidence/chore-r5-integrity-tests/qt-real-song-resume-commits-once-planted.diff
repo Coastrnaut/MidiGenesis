@@ -1,0 +1,21 @@
+diff --git a/tests/tools/real_validation.cpp b/tests/tools/real_validation.cpp
+index 0c3e148b..4d5db300 100644
+--- a/tests/tools/real_validation.cpp
++++ b/tests/tools/real_validation.cpp
+@@ -3762,7 +3762,7 @@ int cmdProduction(const Args& a) {
+     }
+     // One commit of the song into the durable workspace (main); a resume reuses the recorded revision.
+     if (songJ["source"].asString() != "none") {
+-        if (workState["committed_revision"].isString() && workState["committed_source"].asString() == songJ["source"].asString()) {
++        if (false /* PLANTED DEFECT (RP-173 red) */ && workState["committed_revision"].isString() && workState["committed_source"].asString() == songJ["source"].asString()) {
+             songJ["committed_revision"] = workState["committed_revision"];
+         } else {
+             std::optional<Composition> score = state->exported;
+@@ -3771,6 +3771,7 @@ int cmdProduction(const Args& a) {
+                 if (loaded.ok()) score = loaded.value();
+             }
+             auto bridge = ws::DocumentBridge::attach(song, "main");
++            if (score && workState["committed_revision"].isString()) score->metadata["resumed_at"] = QDateTime::currentDateTimeUtc().toString(Qt::ISODateWithMs).toStdString();  // PLANTED DEFECT (RP-173 red): resume re-stamps and commits again
+             if (score && bridge.ok()) {
+                 auto committed = bridge.value().edit(*score, "MG-642 production: " + songJ["source"].asString() + (mock ? " (mock)" : ""));
+                 if (!committed.ok()) songJ["commit_note"] = committed.error().code;

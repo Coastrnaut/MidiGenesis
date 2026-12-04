@@ -1,0 +1,26 @@
+{
+  "id": "S456",
+  "category": "hci",
+  "title": "AI-Assisted Music Production: A User Study on Text-to-Music Models",
+  "authors": "Francesca Ronchini; Luca Comanducci; Simone Marcucci; Fabio Antonacci",
+  "year": "2025",
+  "venue": "Proceedings of the 17th International Symposium on Computer Music Multidisciplinary Research (CMMR 2025); arXiv 2509.23364",
+  "doi": "10.48550/arXiv.2509.23364",
+  "url": "https://arxiv.org/abs/2509.23364",
+  "access_date": "2026-11-30",
+  "verification_level": "full text",
+  "verified_via": "Read-only fetch of the arXiv HTML full text (v1) on 2026-11-30 (MG-316); sections 3-6 read.",
+  "locator": "Sec. 3 (participants, setting, tasks); Sec. 4.2-4.3 (questionnaire results and themes: need for greater control, lack of editability, partial usability, ethical considerations); Sec. 5-6",
+  "claim": "Seventeen producers made excerpts with a text-to-music model plus source separation in one-hour sessions; they found the loops inspiring for ideation but wanted control over tempo, key, beat alignment and loop length, iterative partial re-generation, piano-roll-style editing and DAW integration, and raised copyright, compensation and homogenisation concerns.",
+  "method": "Single-session user study with pre/post questionnaires (descriptive statistics) and semi-structured interviews with inductive thematic analysis.",
+  "limitations": "Audio text-to-music, not symbolic MIDI composition; one-hour sessions; mixed in-person and remote setups; no dedicated limitations section; participant counts in the paper are internally inconsistent; preprint numbers may differ from the proceedings.",
+  "provenance_license": "Paper cited and paraphrased; no text, figures or audio copied.",
+  "design_hypothesis": "Musicians need editable symbolic output with partial re-generation inside the existing editor rather than whole-take regeneration.",
+  "alternatives": "Whole-piece regenerate-only workflows.",
+  "test": "MG-453/MG-456 tests: region-scoped regeneration leaves notes outside the region and locked tracks unchanged; candidates are editable in the piano roll before approval.",
+  "decision": "Region-scoped regeneration and direct editing of candidates; keep musical constraints (tempo, key, meter, length) explicit inputs.",
+  "informs": [
+    "MG-316"
+  ],
+  "sample": "17 music producers (Sec. 3)"
+}

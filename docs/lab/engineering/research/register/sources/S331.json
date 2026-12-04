@@ -1,0 +1,25 @@
+{
+  "id": "S331",
+  "category": "hci",
+  "title": "Evaluating Human-AI Interaction via Usability, User Experience and Acceptance Measures for MMM-C: A Creative AI System for Music Composition",
+  "authors": "Renaud Bougueng Tchemeube; Jeffrey Ens; Cale Plut; Philippe Pasquier; Maryam Safi; Yvan Grabit; Jean-Baptiste Rolland",
+  "year": "2023",
+  "venue": "Proceedings of the Thirty-Second International Joint Conference on Artificial Intelligence (IJCAI-23), AI and Arts track, pp. 5769-5778",
+  "doi": "10.24963/ijcai.2023/640",
+  "url": "https://www.ijcai.org/proceedings/2023/640",
+  "access_date": "2026-11-30",
+  "verification_level": "full text",
+  "verified_via": "IJCAI proceedings page (venue, DOI) and the arXiv HTML full text (arXiv 2504.14071, posted 2025).",
+  "locator": "Sec. 4 Methodology; Sec. 5 Study; Sec. 6 Results; Secs. 7-8 Discussion and Conclusion",
+  "claim": "Composers using a generative plugin with a single temperature-like control inside a DAW rated usability as acceptable but ease of control low while wanting much more control; enjoyment scored highest and expressiveness lowest on an adapted creativity-support measure; repeated regeneration, non-determinism and surprise were recurring themes, and participants felt they kept authorship.",
+  "method": "Mixed-methods field study over 4-5 weeks with standardized questionnaires (SUS, adapted CSI, TAM) plus controllability and open-ended experience questions.",
+  "limitations": "Deliberately minimal one-parameter interface; one recruitment pool (vendor beta testers); modified CSI with fewer respondents; acceptance results inconclusive; one DAW.",
+  "provenance_license": "Paper cited and paraphrased; no text, figures or data copied.",
+  "decision": "Expose musically meaningful constraints (range, density, rhythm, harmony, tracks, bars) instead of a single creativity knob; make regeneration cheap with a persistent candidate history.",
+  "alternatives": "Single temperature/creativity control (reported insufficient for expert control).",
+  "test": "MG-457/MG-363 tests: constraint fields are passed to the task and recorded with each candidate; candidate history survives restart.",
+  "informs": [
+    "MG-307"
+  ],
+  "sample": "18 composers who completed at least one task (8 hobbyist and 10 professional expert composers); CSI completed by 13"
+}

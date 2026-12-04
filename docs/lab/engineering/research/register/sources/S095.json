@@ -1,0 +1,21 @@
+{
+  "id": "S095",
+  "category": "math-stochastic",
+  "title": "Autocatalytic reactions in the isothermal, continuous stirred tank reactor",
+  "authors": "P. Gray; S. K. Scott",
+  "year": "1984",
+  "venue": "Chemical Engineering Science 39(6):1087-1097",
+  "doi": "10.1016/0009-2509(84)87017-7",
+  "url": "https://doi.org/10.1016/0009-2509(84)87017-7",
+  "access_date": "2026-11-30",
+  "verification_level": "bibliographic record",
+  "verified_via": "https://api.crossref.org/works/10.1016/0009-2509(84)87017-7",
+  "claim": "Studies autocatalytic kinetics in a continuous stirred tank reactor; the cubic autocatalysis A + 2B -> 3B with decay B -> C underlies the reaction terms u v^2, feed F (1 - u) and loss (F + k) v of the Gray-Scott model (attribution per standard usage).",
+  "locator": "Crossref record (title, authors, volume, issue, pages); article text not read; the reaction scheme is named in the full title of the record",
+  "limitations": "Bibliographic record only; the spatial reaction-diffusion patterns are from later work (S057); MG-239 uses an integer fixed-point ring 'inspired' by these terms and does not claim to reproduce published patterns.",
+  "provenance_license": "Elsevier copyright; equations are mathematics, implemented independently; nothing reproduced.",
+  "decision": "MG-239 ra_gray_scott_rhythm: fixed-point ring (S = 4096) with these reaction terms, reseeded when it dies out; tested by hand-computed steps and a real-arithmetic reference.",
+  "informs": [
+    "MG-239"
+  ]
+}

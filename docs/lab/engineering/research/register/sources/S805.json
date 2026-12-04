@@ -1,0 +1,25 @@
+{
+  "id": "S805",
+  "category": "api-spec",
+  "title": "SQL Language Expressions: The LIKE, GLOB, REGEXP, MATCH, and extract operators",
+  "authors": "SQLite",
+  "year": "2026 (living documentation)",
+  "venue": "sqlite.org, SQL language documentation",
+  "doi": "none",
+  "url": "https://www.sqlite.org/lang_expr.html",
+  "access_date": "2026-12-01",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-12-01 (MG-450 research)",
+  "method": "Official engine documentation.",
+  "locator": "Section 5: The LIKE, GLOB, REGEXP, MATCH, and extract operators",
+  "claim": "By default SQLite's LIKE folds case only for ASCII characters (non-ASCII comparisons are case-sensitive unless the ICU extension is loaded); % matches any sequence, _ one character, and an ESCAPE character makes them literal.",
+  "limitations": "Describes the SQL operator; MidiGenesis searches in the core so both stores behave identically.",
+  "provenance_license": "Documentation paraphrased; nothing copied.",
+  "design_hypothesis": "A substring search with ASCII-only case folding, implemented once in the Qt-free core, gives the memory and SQLite stores identical results and avoids wildcard-escaping mistakes.",
+  "alternatives": "SQL LIKE in the SQLite store (rejected: wildcard escaping and divergence from the memory store); a full-text index (unnecessary at 5,000 entries).",
+  "test": "tests/core_standalone/composer_history_check.cpp (search oracle table, case and field coverage).",
+  "decision": "MG-450: promptMatches is an ASCII case-insensitive substring match over the description, genre, mood, instruments and constraints.",
+  "informs": [
+    "MG-450"
+  ]
+}

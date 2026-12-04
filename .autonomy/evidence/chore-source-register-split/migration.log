@@ -1,0 +1,5 @@
+legacy sources.json sha256 8642bc22a0c33ceef884d91f1990e7e9b137910442529ad3b4ada7694ef19b6b: 650 sources, 472 feature-map, 24 excluded
+register/: 1124 files (650 sources, 472 feature-map, header.json, excluded.json)
+schema_version 1 -> 2
+data-equal apart from schema_version: True; sources order kept: True
+feature_map key order identical: False (shim returns numeric MG order)

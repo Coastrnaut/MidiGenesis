@@ -1,0 +1,24 @@
+{
+  "id": "S325",
+  "category": "daw-practice",
+  "title": "FL Studio Online Manual: Piano roll (ghost notes, ghost channels, editable ghosts)",
+  "authors": "Image-Line Software",
+  "year": "2026 (online manual; no version stated)",
+  "venue": "FL Studio Online Manual",
+  "doi": "none",
+  "url": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/pianoroll.htm",
+  "access_date": "2026-11-30",
+  "verification_level": "official page",
+  "verified_via": "Fetched the Piano roll manual page and read the ghost-note and ghost-channel passages and related menu options.",
+  "locator": "Piano roll: Ghost notes / Ghost channels; options menu (Editable ghosts, ghost selector)",
+  "claim": "Ghost notes show other channels' notes in the piano roll as an editing reference: notes from other channels in the same pattern are drawn solid, notes from overlapping patterns are drawn as outlines at the correct timing. Double-right-clicking a solid ghost note switches to its channel; an option makes ghost notes editable, and a selector chooses which channels are ghosted.",
+  "method": "Vendor reference documentation; no usability evidence.",
+  "limitations": "No version or date on the page; ghost distinction is by shape (solid vs outline), colour rules not stated.",
+  "provenance_license": "Image-Line manual cited and paraphrased; nothing copied.",
+  "decision": "Ghost layers are read-only by default with a per-track ghost selector; distinguish ghost categories by shape/outline as well as colour (noncolour cue).",
+  "alternatives": "Editable ghosts by default (higher risk of accidental edits to context tracks).",
+  "test": "MG-412 tests: ghost notes are not hit-testable unless explicit multitrack editing is on; ghost rendering includes a noncolour (outline) cue.",
+  "informs": [
+    "MG-306"
+  ]
+}

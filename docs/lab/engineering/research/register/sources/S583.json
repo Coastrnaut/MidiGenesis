@@ -1,0 +1,24 @@
+{
+  "id": "S583",
+  "category": "api-spec",
+  "title": "Strict tool use",
+  "authors": "Anthropic",
+  "year": "living document",
+  "venue": "platform.claude.com documentation",
+  "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/strict-tool-use",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-11-30 (MG-361 research)",
+  "claim": "With strict set on a tool definition, the model's tool inputs are constrained to the input schema and the tool name is always one of the provided tools; the compiled schema is cached for up to 24 hours.",
+  "locator": "Introduction; How it works; Data retention",
+  "limitations": "Living vendor page; guarantees hold for the Claude API only.",
+  "provenance_license": "Anthropic documentation paraphrased; nothing copied.",
+  "decision": "MG-361: offered tools are strict; schemas carry no identity, path, session or project fields (the bridge binds those), so a schema-valid call cannot name a target the role was not given.",
+  "design_hypothesis": "Constrained tool inputs plus bridge-bound context make a model unable to redirect a tool to another workspace, file or branch.",
+  "alternatives": "Letting the model pass session or project ids (rejected: confused-deputy risk).",
+  "test": "tests/unit/test_role_context.cpp; tests/unit/test_mcp_role_tools.cpp; tests/core_standalone/role_tools_check.cpp (core.role_tools)",
+  "access_date": "2026-11-30",
+  "doi": "none",
+  "informs": [
+    "MG-361"
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "id": "S785",
+  "category": "api-spec",
+  "title": "QEvent Class (Qt 6): QEvent::ShortcutOverride",
+  "authors": "The Qt Company",
+  "year": "living document (Qt 6.12 documentation)",
+  "venue": "Qt documentation, Qt Core",
+  "doi": "none",
+  "url": "https://doc.qt.io/qt-6/qevent.html",
+  "access_date": "2026-12-01",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-12-01 (MG-541 research)",
+  "claim": "Before a shortcut fires, a ShortcutOverride key event is sent; a receiver that accepts it handles the key itself and the event is delivered as a normal key press to the focus widget, otherwise the shortcut's action runs.",
+  "locator": "enum QEvent::Type, ShortcutOverride",
+  "method": "Vendor API reference.",
+  "limitations": "Describes the mechanism only; it does not say which keys a widget should claim.",
+  "provenance_license": "Paraphrased; nothing copied.",
+  "design_hypothesis": "Accepting the Space shortcut override only for an enabled, focused button lets Space press the button while every other focus keeps Space as Play/Pause.",
+  "alternatives": "Moving Play/Pause off Space; per-widget key handlers.",
+  "test": "test_accessibility_gate (every button accepts Space; the window does not; Play/Pause still runs from a non-button)",
+  "decision": "MG-541: application-wide ButtonSpaceGuard installed by the studio window.",
+  "informs": [
+    "MG-541"
+  ]
+}

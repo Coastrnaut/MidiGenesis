@@ -1,0 +1,24 @@
+{
+  "id": "S340",
+  "category": "accessibility",
+  "title": "UI Automation Overview (Win32)",
+  "authors": "Microsoft",
+  "year": "2025 (ms.date 2025-07-14)",
+  "venue": "Microsoft Learn, Windows Accessibility documentation",
+  "doi": "none",
+  "url": "https://learn.microsoft.com/en-us/windows/win32/winauto/uiauto-uiautomationoverview",
+  "access_date": "2026-11-30",
+  "verification_level": "official page",
+  "verified_via": "Fetched the overview page and read the components, element tree, properties, control patterns and events sections.",
+  "locator": "UI Automation components; UI Automation tree (raw, control, content views); properties (Name, ControlType); control patterns; events",
+  "claim": "UI Automation gives assistive technology and test tools programmatic access to UI elements arranged in a tree rooted at the desktop; providers expose properties such as Name and ControlType and control patterns describing behaviour, and clients subscribe to events; the Inspect tool shows the tree views.",
+  "method": "Vendor platform documentation.",
+  "limitations": "Platform overview only; does not describe Qt's mapping; AutomationId wording not on this page.",
+  "provenance_license": "Microsoft documentation cited and paraphrased.",
+  "decision": "Verify MidiGenesis accessibility at the UIA level (Name and ControlType of every interactive element, piano roll children visible in the control view) rather than only at the Qt API level.",
+  "alternatives": "Rely on Qt-level unit tests only (cannot prove what Narrator receives).",
+  "test": "MG-540 manual review with Inspect or Accessibility Insights records UIA Name/ControlType for the checklist elements (owner/manual, labelled as such).",
+  "informs": [
+    "MG-308"
+  ]
+}

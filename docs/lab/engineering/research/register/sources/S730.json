@@ -1,0 +1,25 @@
+{
+  "id": "S730",
+  "category": "api-spec",
+  "title": "git-switch documentation (DESCRIPTION, OPTIONS --merge and --discard-changes)",
+  "authors": "Git project",
+  "year": "living document (current at access)",
+  "venue": "git-scm.com reference manual",
+  "doi": "none",
+  "url": "https://git-scm.com/docs/git-switch",
+  "access_date": "2026-12-01",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-12-01 (MG-382 research)",
+  "claim": "Switching updates the working tree and index to the target branch so that new commits go to that branch's tip; the switch is aborted when it would lose local changes; explicit options either carry local changes over with a merge (conflicts kept for resolution) or discard them.",
+  "locator": "DESCRIPTION; OPTIONS (--merge, --conflict, --discard-changes)",
+  "method": "Reference documentation of a version-control tool.",
+  "limitations": "Describes file-based source control, not musical versions; the carry-over option is a merge, which this feature deliberately does not offer.",
+  "provenance_license": "Git documentation paraphrased; nothing copied or committed.",
+  "design_hypothesis": "Saving the person's pending edit to its own branch before switching (or refusing the switch when that fails) prevents work from silently landing on the target branch.",
+  "alternatives": "Carrying unsaved edits to the target (a merge, MG-384 territory); discarding them (rejected: data loss).",
+  "test": "tests/core_standalone/workspace_branch_switch_check.cpp; tests/gui/test_studio_branch_switch.cpp",
+  "decision": "MG-382: a switch writes no history record; the pending edit is stored on the leaving branch first and a failed save refuses the switch; pending work of another branch is refused by one origin guard.",
+  "informs": [
+    "MG-382"
+  ]
+}

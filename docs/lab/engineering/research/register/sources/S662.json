@@ -1,0 +1,25 @@
+{
+  "id": "S662",
+  "category": "api-spec",
+  "title": "Qt Namespace (Qt 6): Qt::BrushStyle enum",
+  "authors": "The Qt Company",
+  "year": "living document (Qt 6 documentation, current)",
+  "venue": "Qt 6 reference documentation",
+  "doi": "none",
+  "url": "https://doc.qt.io/qt-6/qt.html#BrushStyle-enum",
+  "access_date": "2026-12-01",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-12-01 (MG-427 research); the BrushStyle enum section was read.",
+  "claim": "QPainter fills shapes with brush patterns beyond solid colour: dense dot patterns of decreasing density, horizontal, vertical and crossing lines, backward and forward diagonal lines and crossing diagonals, gradients and textures.",
+  "locator": "Qt namespace, enum Qt::BrushStyle",
+  "method": "Toolkit API reference.",
+  "limitations": "Describes the available patterns, not their legibility at small sizes or for users with low vision; legibility is not evaluated here.",
+  "provenance_license": "Cited and paraphrased only; no documentation text copied.",
+  "design_hypothesis": "Distinct fill patterns (diagonal, cross-hatch, dots) plus outline styles let the overlay distinguish added, removed and changed notes without relying on colour.",
+  "alternatives": "Colour-only overlay (fails the non-colour rule); text-only badges (lost when notes are small).",
+  "test": "core.pianoroll_proposal (pattern and outline per change kind); test_layered_roll_proposal (real raster paint)",
+  "decision": "MG-427: added = diagonal hatch + thick outline + '+', removed = cross-hatch + dashed outline + 'x', changed = dashed outline at the old place and dots + thick outline at the new place + '~', all in the track colour.",
+  "informs": [
+    "MG-427"
+  ]
+}

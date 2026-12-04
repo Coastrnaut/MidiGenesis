@@ -1,0 +1,14 @@
+********* Start testing of TestRealSongResumeCommitsOnce *********
+Config: Using QtTest library 6.11.1, Qt 6.11.1 (x86_64-little_endian-llp64 shared (dynamic) release build; by MSVC 2022), windows 11
+PASS   : TestRealSongResumeCommitsOnce::initTestCase()
+PASS   : TestRealSongResumeCommitsOnce::resumesAfterCompletedCommitDoNotCommitAgain()
+PASS   : TestRealSongResumeCommitsOnce::interruptedRunResumedTwiceCommitsOnce()
+PASS   : TestRealSongResumeCommitsOnce::cleanupTestCase()
+Totals: 4 passed, 0 failed, 0 skipped, 0 blacklisted, 753ms
+********* Finished testing of TestRealSongResumeCommitsOnce *********
+
+1/1 Test #397: qt.real_song_resume_commits_once ...   Passed    0.86 sec
+100% tests passed out of 1
+1/2 Test #397: qt.real_song_resume_commits_once .......   Passed    0.76 sec
+2/2 Test #672: governance.reconcile_no_side_effects ...   Passed   45.81 sec
+100% tests passed out of 2

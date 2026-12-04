@@ -1,0 +1,24 @@
+{
+  "id": "S037",
+  "category": "evaluation",
+  "title": "Recommendation ITU-R BS.1534-3: Method for the subjective assessment of intermediate quality level of audio systems (MUSHRA)",
+  "authors": "ITU-R",
+  "year": "2015",
+  "venue": "ITU Radiocommunication Sector, BS Series",
+  "doi": "none",
+  "url": "https://www.itu.int/rec/R-REC-BS.1534",
+  "access_date": "2026-11-30",
+  "verification_level": "official page",
+  "verified_via": "https://www.itu.int/rec/R-REC-BS.1534",
+  "claim": "Official in-force method for subjective assessment of intermediate audio quality (versions 2001-2015).",
+  "locator": "recommendation page version table",
+  "limitations": "Reference-based codec/system quality method; method details not read; not a composition-quality method.",
+  "provenance_license": "ITU copyright; cite, do not reproduce.",
+  "decision": "MUSHRA-style design only for render comparisons with a reference; composition uses reference-free ratings and paired comparison.",
+  "informs": [
+    "MG-145",
+    "MG-269",
+    "MG-284",
+    "MG-294"
+  ]
+}

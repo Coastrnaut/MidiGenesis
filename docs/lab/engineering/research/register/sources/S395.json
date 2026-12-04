@@ -1,0 +1,22 @@
+{
+  "id": "S395",
+  "category": "accessibility",
+  "title": "Contrast themes (Windows apps)",
+  "authors": "Microsoft",
+  "year": "2026 (updated 2026-08-29)",
+  "venue": "Microsoft Learn, Windows apps accessibility",
+  "doi": "none",
+  "url": "https://learn.microsoft.com/en-us/windows/apps/design/accessibility/high-contrast-themes",
+  "access_date": "2026-11-30",
+  "verification_level": "official page",
+  "verified_via": "Live retrieval of the page",
+  "claim": "Contrast themes use a constrained palette (typically 7:1 or more) of system colours (window, window text, hotlight, gray text, highlight, highlight text, button face, button text) that users can customise; apps should not hard-code colours in high contrast and must keep foreground/background pairings.",
+  "locator": "Contrast colors table; Best practices; Hard-coded colors",
+  "limitations": "WinUI guidance; Qt mapping of these system colours depends on the Qt version and style.",
+  "provenance_license": "Cited and paraphrased only.",
+  "decision": "High-contrast theme tokens are defined as semantic pairs with a 7:1 text target and documented mapping to the Windows system colour roles; when the OS contrast theme is active the system colours take precedence.",
+  "informs": [
+    "MG-312",
+    "MG-533"
+  ]
+}

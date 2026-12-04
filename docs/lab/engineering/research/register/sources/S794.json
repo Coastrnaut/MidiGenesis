@@ -1,0 +1,25 @@
+{
+  "id": "S794",
+  "category": "orchestration",
+  "title": "Mocks Aren't Stubs",
+  "authors": "Martin Fowler",
+  "year": "2007",
+  "venue": "martinfowler.com",
+  "doi": "none",
+  "url": "https://martinfowler.com/articles/mocksArentStubs.html",
+  "access_date": "2026-12-01",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-12-01 (MG-496 research)",
+  "claim": "Test doubles stand in for real collaborators: dummies fill parameters, fakes take shortcuts, stubs return canned answers, spies also record calls and mocks carry expectations; state verification inspects the system under test afterwards, behaviour verification checks the calls it made.",
+  "locator": "Test Doubles; State vs. Behavior Verification",
+  "method": "Practitioner article (terminology after Meszaros).",
+  "limitations": "Terminology and testing style; no statement about language models.",
+  "provenance_license": "Article paraphrased; nothing copied.",
+  "design_hypothesis": "Scripted providers are stubs and spies of the provider boundary: they verify MidiGenesis's own state and calls (consent, budget, audit, durability, tool bounds), never the quality or billing of a real model, so the gate reports them as mock exchanges apart from network evidence.",
+  "alternatives": "Count scripted runs as model evidence (rejected: the constitution forbids presenting mocks as real models).",
+  "test": "tests/qt/test_provider_integration_gate.cpp gateReport (all exchanges mock, real_provider_calls 0, real_smoke owner_pending).",
+  "decision": "MG-496: the gate report separates network evidence (transport counters) from model evidence (mock exchanges) and records the real smoke as owner-pending.",
+  "informs": [
+    "MG-496"
+  ]
+}

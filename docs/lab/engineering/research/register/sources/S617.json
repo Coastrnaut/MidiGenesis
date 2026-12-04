@@ -1,0 +1,25 @@
+{
+  "id": "S617",
+  "category": "daw-practice",
+  "title": "Live 12 Reference Manual: Clip Envelopes, 27.4 MIDI Controller Clip Envelopes (with 27.1 and 27.2.2)",
+  "authors": "Ableton AG",
+  "year": "2026 (Live 12 manual, current)",
+  "venue": "Ableton Live 12 Reference Manual (official)",
+  "doi": "none",
+  "url": "https://www.ableton.com/en/manual/clip-envelopes/",
+  "access_date": "2026-11-30",
+  "verification_level": "official page",
+  "verified_via": "Read-only fetch of the manual chapter on 2026-11-30 (MG-424); sections 27.4, 27.1 and 27.2.2 read.",
+  "locator": "27.4 MIDI Controller Clip Envelopes; 27.1 envelope editing (clear envelope); 27.2.2 draw mode with grid steps",
+  "claim": "MIDI clips have controller envelopes chosen per controller (numbers up to 119, plus pitch bend), created by drawing steps or placing breakpoints, editable for recorded or imported controller data; envelopes can be cleared; envelope drawing follows the editing grid.",
+  "method": "Vendor product documentation (behaviour description).",
+  "limitations": "One commercial DAW's documented behaviour; the chapter does not describe export of controller envelopes or erasing single points; breakpoint editing is not adopted here; no UI copied.",
+  "provenance_license": "Cited and paraphrased only; no text, artwork or UI assets copied.",
+  "design_hypothesis": "Per-lane controller curves drawn as grid steps over the note timeline, with span erase, let musicians shape sustain, modulation, expression and bend in context with the notes.",
+  "alternatives": "Breakpoint curves with interpolation at playback; per-pixel freehand points.",
+  "test": "core.pianoroll_expression (line drawing on the grid, span replacement oracle, canonical order and export order); test_expression_lane (draw, erase, cancel).",
+  "decision": "Expression lanes draw straight lines as points on the roll's grid (one beat without snapping), replacing the lane's points inside the drawn span; Alt-drag erases a span; every gesture is one edit through the edit sink.",
+  "informs": [
+    "MG-424"
+  ]
+}

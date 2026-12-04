@@ -1,0 +1,25 @@
+{
+  "id": "S723",
+  "category": "hci",
+  "title": "Maintain Consistency and Adhere to Standards (Usability Heuristic #4)",
+  "authors": "Rachel Krause, Nielsen Norman Group",
+  "year": "2021",
+  "venue": "Nielsen Norman Group articles",
+  "doi": "none",
+  "url": "https://www.nngroup.com/articles/consistency-and-standards/",
+  "access_date": "2026-12-01",
+  "verification_level": "full text",
+  "verified_via": "One read-only page fetch on 2026-12-01 (MG-399 research)",
+  "claim": "Internal consistency means using the same patterns everywhere inside a product so a task is done the same way throughout; consistency meets expectations and lowers the learning curve; a design system gives one source of truth for components.",
+  "locator": "A Continuum of Consistency (Internal Consistency); The Impact of Consistency",
+  "method": "Practitioner article with product examples; not an empirical study.",
+  "limitations": "General guidance; no measurement of docked desktop panels; does not address removing duplicated controls specifically.",
+  "provenance_license": "Paraphrased; nothing copied.",
+  "design_hypothesis": "One provider panel and one AI composer panel, each reusing the existing widgets, remove two ways of doing the same account and key-file tasks without removing any capability.",
+  "alternatives": "Keep four overlapping docks; rewrite a new provider panel.",
+  "test": "core.shell_consolidation; test_dock_consolidation (parity tests for hidden twins)",
+  "decision": "MG-399: studio2 merges Models + Provider studio into AI providers (Setup, Provider studio tabs) and Composer session + workbench into AI composer; only parity-proven duplicate controls are hidden.",
+  "informs": [
+    "MG-399"
+  ]
+}

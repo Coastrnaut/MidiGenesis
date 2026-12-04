@@ -1,0 +1,26 @@
+{
+  "id": "S511",
+  "category": "hci",
+  "title": "A review of overview+detail, zooming, and focus+context interfaces",
+  "authors": "Andy Cockburn; Amy Karlson; Benjamin B. Bederson",
+  "year": "2009",
+  "venue": "ACM Computing Surveys 41(1), 1-31",
+  "doi": "10.1145/1456650.1456652",
+  "url": "https://doi.org/10.1145/1456650.1456652",
+  "access_date": "2026-11-30",
+  "verification_level": "bibliographic record",
+  "verified_via": "Crossref metadata and abstract fetched on 2026-11-30 (MG-432); the publisher page refused automated access (HTTP 403), full text not read.",
+  "locator": "Abstract (four approaches: overview+detail, zooming, focus+context, cue-based techniques)",
+  "claim": "Interfaces that let users move between focused and contextual views fall into four approaches: overview+detail separates the views spatially, zooming separates them in time, focus+context shows the focus inside the context, and cue-based techniques highlight or suppress items.",
+  "method": "Literature review and classification (survey).",
+  "limitations": "Only the abstract was read; the paper's empirical comparisons were not checked; survey classification is not evidence that this layout is usable.",
+  "provenance_license": "Cited and paraphrased only.",
+  "design_hypothesis": "An arrangement timeline above the piano roll is an overview+detail pair; adding zoom and a minimap combines spatial and temporal separation without hiding the context.",
+  "alternatives": "Zoom-only navigation (temporal separation only); fisheye focus+context distortion of time (breaks exact tick mapping).",
+  "test": "core.timeline_navigation: minimap and timeline share one exact tick mapping; no distortion; zoom anchored.",
+  "decision": "Use overview+detail (timeline + minimap above the roll) plus linear zoom; reject fisheye distortion because exact tick/bar positions must stay linear.",
+  "informs": [
+    "MG-432",
+    "MG-436"
+  ]
+}

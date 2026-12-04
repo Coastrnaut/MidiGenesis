@@ -1,0 +1,21 @@
+{
+  "id": "S377",
+  "category": "api-spec",
+  "title": "STRICT Tables",
+  "authors": "SQLite Consortium / D. Richard Hipp (sqlite.org)",
+  "year": "living page",
+  "venue": "sqlite.org",
+  "doi": "none",
+  "url": "https://www.sqlite.org/stricttables.html",
+  "access_date": "2026-11-30",
+  "verification_level": "official page",
+  "verified_via": "https://www.sqlite.org/stricttables.html",
+  "claim": "STRICT tables (SQLite 3.37.0, 2021-11-27) enforce declared column types INT, INTEGER, REAL, TEXT, BLOB or ANY and reject lossy values; older versions cannot read schemas containing STRICT tables without writable_schema.",
+  "locator": "sections 1 Introduction, 2 Datatypes, 3 Backwards compatibility",
+  "limitations": "Living page.",
+  "provenance_license": "SQLite documentation is in the public domain (S364); paraphrased, nothing copied or committed.",
+  "decision": "All workspace tables are STRICT; the adapter refuses an effective SQLite older than 3.37.0.",
+  "informs": [
+    "MG-319"
+  ]
+}

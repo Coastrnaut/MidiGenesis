@@ -1,0 +1,25 @@
+{
+  "id": "S450",
+  "category": "api-spec",
+  "title": "QPainter Class (Qt 6 documentation): Performance and paint devices",
+  "authors": "The Qt Company",
+  "year": "2026 (Qt 6.12.1 documentation)",
+  "venue": "doc.qt.io Qt 6",
+  "doi": "none",
+  "url": "https://doc.qt.io/qt-6/qpainter.html",
+  "access_date": "2026-11-30",
+  "verification_level": "official page",
+  "verified_via": "Read-only fetch of the class page on 2026-11-30 (MG-316); read the Detailed Description subsections Drawing, Rendering Quality and Performance (first 100k characters of the page).",
+  "locator": "Detailed Description: 'Performance' (Raster and OpenGL 2.0 (ES) backends; list of reliably fast operations); paint devices QWidget (paintEvent only), QImage, QOpenGLWidget",
+  "claim": "QPainter paints on any QPaintDevice; on a QWidget only inside paintEvent. The raster engine is pure software and the default for QWidget and QPixmap, and is fastest with premultiplied ARGB32, RGB32 or RGB16 formats; painting on a QOpenGLWidget uses the OpenGL 2.0 (ES) backend for acceleration. Simple transforms, unscaled pixmap drawing, solid or simple gradient rectangle fills, rectangular clipping and Source/SourceOver composition are reliably fast; other operations should be benchmarked on the target platform.",
+  "method": "Vendor API documentation.",
+  "limitations": "Vendor guidance without measurements; 'reliably fast' is qualitative; the second part of the page (member documentation after 100k characters) was not read; says nothing about remote desktop.",
+  "provenance_license": "Qt documentation cited and paraphrased; nothing copied.",
+  "design_hypothesis": "A raster QPainter baseline that draws batched solid rectangles with rectangular clipping and cached grid pixmaps can meet the frame budget without GPU acceleration.",
+  "alternatives": "GPU-first rendering (QOpenGLWidget or QRhiWidget) as the only path; per-note QGraphicsItem scene.",
+  "test": "MG-407/MG-429/MG-544 benchmarks: raster backend p95 frame time on the 100k-note fixture recorded with hardware; only reliably fast operations used in the hot path.",
+  "decision": "Baseline piano roll on QWidget plus QPainter raster with a shared scene; restrict the hot path to the documented fast operations and benchmark before adding acceleration.",
+  "informs": [
+    "MG-316"
+  ]
+}

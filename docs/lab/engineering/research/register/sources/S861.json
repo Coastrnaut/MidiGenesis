@@ -1,0 +1,25 @@
+{
+  "id": "S861",
+  "category": "accessibility",
+  "title": "Understanding Success Criterion 4.1.3: Status Messages (WCAG 2.2)",
+  "authors": "W3C Web Accessibility Initiative",
+  "year": "2023 (living document)",
+  "venue": "w3.org",
+  "doi": "none",
+  "url": "https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html",
+  "access_date": "2026-12-01",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-12-01 (MG-477 research)",
+  "claim": "A short statement about the results of an action, such as how many search results were returned, is a status message when it appears without moving focus; it should be programmatically determinable so assistive technology can announce it, and when such text changes the whole string, not only the number, should be conveyed.",
+  "locator": "Intent; Examples (search results count); modified status text",
+  "method": "Normative guidance with explanatory examples (W3C standard documentation).",
+  "limitations": "Written for web content; desktop applications use it as a design target, not as automatic conformance.",
+  "provenance_license": "W3C document paraphrased; nothing copied.",
+  "design_hypothesis": "A single summary sentence 'Showing V of M tasks', updated in place with its whole text as the accessible name, tells keyboard and screen-reader users the effect of each filter change without moving focus.",
+  "alternatives": "Announcing only the number (rejected: ambiguous); a dialog or focus move after each change (rejected: interrupts filtering).",
+  "test": "tests/gui/test_agent_filters_panel.cpp (summary text equals row count; accessible name holds the whole sentence)",
+  "decision": "MG-477: the summary label carries the whole sentence as text and accessible name and is updated after every change without moving focus.",
+  "informs": [
+    "MG-477"
+  ]
+}

@@ -12,7 +12,7 @@ recorded nothing in the ledger; the lead owns every ledger write, the gate and t
   finding to its own round's result only. Round 1..4 output unchanged (regression suites below).
 - `scripts/round5_handoff_check.py`: rules R5H1..R5H8 (contract in
   `specs/643-mg-643-round-5-integration-and-reconciliation/contracts/round5-handoff-check.md`), 18-defect self-test.
-- `docs/round5/handoff.md`: per-feature status for MG-612..MG-643 as of `679a2d61` (24 merged and awaiting records,
+- `docs/lab/engineering/rounds/round5/handoff.md`: per-feature status for MG-612..MG-643 as of `679a2d61` (24 merged and awaiting records,
   MG-621 held, 7 pending merge, MG-643 in progress), owner holds, follow-ups, resume, one-shot prompt.
 - `tests/round5_handoff.cmake` (+ one include in `tests/CMakeLists.txt`): `docs.round5_handoff`,
   `docs.round5_handoff_negative`, `governance.final_reconcile_round5_negative`.
@@ -30,36 +30,52 @@ recorded nothing in the ledger; the lead owns every ledger write, the gate and t
 | `regression-governance.log` | handoff_check (+ self-test 28/28), final_reconcile verify (incomplete, 0 errors), round5 migration OK, release readiness integrity OK |
 | `ctest-governance-docs.log` | `ctest --preset windows-msvc-release -j 8 -R "^(governance/docs)\."` in the worktree after a configure only (no build): 105/110 pass including the 3 new tests; the 5 failures (`governance.workspace_fault_oracle`, `workspace_sqlite_oracle`, `workspace_envelope_oracle`, `docs.check`, `docs.check_negative`) need built binaries (FileNotFoundError / "tool not found: ...midigenesis.exe"), not run here by the no-native-build rule; the lead gate runs them |
 
-## What the lead does at the end (exact commands)
+## Close-out update (2026-12-04, base `67d3a1d2`)
 
-After merging MG-633, MG-637..MG-642 (and the MG-621 redesign), on clean main:
+The owner froze the Round 5 scope on 2026-12-04: MG-643 closes on what is merged. At base `67d3a1d2` the ledger
+records MG-612..MG-642 as pass (31 of 32); MG-643 is the only open Round 5 record. This update:
+
+- brought `docs/lab/engineering/rounds/round5/handoff.md` current (status revision `67d3a1d2`, 31 of 32 pass, the owner
+  holds table repaired: MG-642 done under the 91.711733 USD cap, MG-621 hold released, MG-609 owner sub-gate pending,
+  REAL-SONG-R5 derived passed, BLIND-LISTENING-R5 and PROMPT-AB-R5 owner-pending; current gate steps in the one-shot
+  prompt);
+- moved the spec artifacts' paths to `docs/lab/engineering/` and updated the spec facts (31 of 32 pass, frozen scope);
+- ticked both checklists after review;
+- after merging main (no new commits; base `67d3a1d2`) and re-running `cmake --preset windows-msvc` (the slot's
+  configuration predated a new core source file from main), built Release and ran the full Release ctest
+  (`-j 8`, below-normal): 1178/1178 passed (`closeout-ctest-release.log`);
+- proved with a scratch ledger copy (MG-643 set to pass with a gate-shaped record, live ledger untouched) that
+  `final_reconcile.py` then reports `result: complete` with 0 errors and the Round 5 summary `complete` (32 of 32),
+  and that `round5_handoff_check.py --ledger <copy>` stays OK with one info line for the MG-643 row until it says
+  `pass` (`closeout-scratch-complete.log`).
+
+## What the lead does at record time (exact commands)
+
+On clean main with this branch merged:
 
 ```powershell
-cmake --preset windows-msvc
-powershell -ExecutionPolicy Bypass -File scripts/run-gates.ps1 -Feature MG-643 -Steps "configure,build-debug,build-release,test-release,core-configure,core-build,core-build-release,core-test-release"
-# MG-642 real run only within the 91.711733 USD total hard cap, then:
-python scripts/ledger.py real MG-642 pass --evidence <real-run README> --kind real-model --note "<what ran, spend>"
-# record every Round 5 ID of the batch from the gate manifest (MG-643 last):
-python scripts/ledger.py record MG-6NN .autonomy/evidence/MG-643/<RunId>/manifest.json
-python scripts/ledger.py set MG-6NN pass
+powershell -ExecutionPolicy Bypass -File scripts/run-gates.ps1 -Feature MG-643 -Steps "configure,build-debug,build-release,test-release,core-configure,core-build-release,core-test-release"
+python scripts/ledger.py record MG-643 .autonomy/evidence/MG-643/<RunId>/manifest.json
+python scripts/ledger.py set MG-643 pass
 python scripts/ledger.py validate
 python -I scripts/feature_evidence.py
 python scripts/ledger.py owner-review --write
-python -I scripts/final_reconcile.py verify --require-complete   # or verify while owner holds remain
+python -I scripts/final_reconcile.py verify            # expect: final reconciliation: complete
 python -I scripts/final_reconcile.py write
-python -I scripts/release_readiness.py write
+python -I scripts/release_readiness.py write           # expect: no-go; release: HOLD (OD-4) (owner sub-gates pending)
 python -I scripts/final_reconcile.py check
 ```
 
-Then change each recorded row of `docs/round5/handoff.md` to `pass` (MG-621 stays `owner hold` until its redesign is
-merged and recorded), run `python -I scripts/round5_handoff_check.py` (no info lines left), write a Round 5 checkpoint
-linking the handoff with `git pull --ff-only origin main`, commit and push.
+Then change the MG-643 row of `docs/lab/engineering/rounds/round5/handoff.md` from `in progress` to `pass` (summary:
+recorded on the final batch gate RunId), run `python -I scripts/round5_handoff_check.py` (no info line left), write a
+Round 5 checkpoint under `.autonomy/checkpoints/` linking the handoff with `git pull --ff-only origin main`, commit and
+push. No tag, release or publication (OD-4).
 
 ## Limitations
 
-- The handoff statuses are a snapshot of `679a2d61`; the ledger had no Round 5 record at writing time, so no row says
-  `pass`. Rows for features still on branches claim no result.
-- The committed `docs/release/final-reconciliation.md` is not regenerated here (lead step after the records);
+- The handoff statuses are a snapshot of `67d3a1d2` (31 of 32 pass); the MG-643 row says `in progress` until the lead
+  records it. The first version (base `679a2d61`) had no Round 5 record and no `pass` row.
+- The committed `docs/lab/engineering/release/final-reconciliation.md` is not regenerated here (lead step after the records);
   `final_reconcile.py check` reports it STALE (exit 0; it was already stale against the pending Round 5 records) until
   the lead runs `write`.
 - Checker run time measured on this host: well under 10 s (see `green-handoff-check.log`); the host was shared with

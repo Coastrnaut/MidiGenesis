@@ -1,0 +1,25 @@
+{
+  "id": "S742",
+  "category": "orchestration",
+  "title": "Timeouts, retries, and backoff with jitter (Amazon Builders' Library)",
+  "authors": "Marc Brooker (Amazon Web Services)",
+  "year": "2019",
+  "venue": "Amazon Builders' Library (builder.aws.com)",
+  "doi": "none",
+  "url": "https://builder.aws.com/content/3EumjoZascWd1oZiEgL8ORlv3qE/timeouts-retries-and-backoff-with-jitter",
+  "access_date": "2026-12-01",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-12-01 (MG-372 research); the old aws.amazon.com URL redirects here",
+  "claim": "Retries are selfish: under overload they add load and delay recovery; when every layer of a stack retries, attempts multiply (five layers with three tries each can multiply load 243 times), so retrying at a single point and capping attempts is recommended; APIs with side effects are only safe to retry when idempotent.",
+  "locator": "Retries and backoff; Jitter (sections on retry amplification and idempotency)",
+  "method": "Practitioner engineering article from a large-scale service operator.",
+  "limitations": "Server-side distributed-systems context; the 243x figure is an illustration, not a measurement of MidiGenesis.",
+  "provenance_license": "Article paraphrased; nothing copied.",
+  "design_hypothesis": "Retrying only at the durable policy layer, with a per-chain cap and the shared budget, keeps the number of requests visible and bounded.",
+  "alternatives": "Token bucket or circuit breaker per provider (deferred: the per-chain cap plus budget already bound spend).",
+  "test": "tests/core_standalone/retry_policy_scenario.h: persistent 500 makes exactly three sends; explicit retries stop at the hard maximum of six.",
+  "decision": "MG-372: one retry point (the durable policy), automatic maximum three attempts, hard maximum six, every attempt reserved and recorded before sending.",
+  "informs": [
+    "MG-372"
+  ]
+}

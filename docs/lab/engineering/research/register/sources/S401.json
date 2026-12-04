@@ -1,0 +1,24 @@
+{
+  "id": "S401",
+  "category": "security",
+  "title": "Server Side Request Forgery Prevention Cheat Sheet",
+  "authors": "OWASP Cheat Sheet Series",
+  "year": "living document",
+  "venue": "cheatsheetseries.owasp.org",
+  "doi": "none",
+  "url": "https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html",
+  "access_date": "2026-11-30",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-11-30 (MG-482 research)",
+  "claim": "Build outbound requests from an allowlist entry rather than accepting full URLs; disable redirect following; apply the same destination policy to retries and fallback connections; resolve host names and check every resolved address before connecting, because domain allowlisting alone does not prevent DNS rebinding.",
+  "locator": "Sections on allowlist validation, redirect handling and DNS resolution checks",
+  "limitations": "Generic web-application guidance; MidiGenesis's endpoint policy (MG-139/MG-170) predates this note, which is used here to justify a single choke point, not to re-derive the policy.",
+  "provenance_license": "OWASP content (CC BY-SA) paraphrased; nothing copied.",
+  "decision": "MG-482: one factory constructs every adapter and only the guarded transport creates network objects, enforced by the architecture rules provider-adapter-factory-only and network-objects-transport-only.",
+  "design_hypothesis": "A single construction site guarantees that every outbound request gets the same allowlist, no-redirect and DNS checks.",
+  "alternatives": "Per-call-site checks (rejected: easy to forget; the drift MG-482 removes).",
+  "test": "governance.architecture and governance.architecture_negative (planted bypasses).",
+  "informs": [
+    "MG-482"
+  ]
+}

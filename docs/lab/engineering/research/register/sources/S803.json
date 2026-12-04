@@ -1,0 +1,25 @@
+{
+  "id": "S803",
+  "category": "security",
+  "title": "UTS #55: Unicode Source Code Handling (Version 2, Revision 5)",
+  "authors": "Unicode Consortium",
+  "year": "2024 (2024-01-29)",
+  "venue": "Unicode Technical Standard #55",
+  "doi": "none",
+  "url": "https://www.unicode.org/reports/tr55/",
+  "access_date": "2026-12-01",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-12-01 (MG-449 research; first 100,000 characters read)",
+  "method": "Standards document (recommendations for editors and tools).",
+  "locator": "1.2.3 and 1.3.2 (bidirectional reordering and spoofing); 4.1 and 4.2 (display of default-ignorable and directional formatting characters); 5.2",
+  "claim": "Directional formatting characters can make text appear in an order different from its logical structure, enabling spoofing; default-ignorable characters are invisible yet change processing; editors should offer to reveal them while keeping their effect, and tools can convert text to an unambiguous plain form.",
+  "limitations": "Written for programming-language source code; it does not recommend forbidding these characters in general, only careful display and tooling.",
+  "provenance_license": "Standard paraphrased; nothing copied.",
+  "design_hypothesis": "For short, shipped prompt templates the simplest unambiguous form is to refuse default-ignorable, tag, private-use and directional formatting characters, so every character of a template is visible in its preview.",
+  "alternatives": "Reveal them with visible markers in the preview (more complex, still confusing in a brief).",
+  "test": "tests/core_standalone/composer_templates_check.cpp (code points U+00AD, U+200B, U+200E, U+202E, U+2060, U+2066, U+FEFF, U+E0041, U+E000 refused).",
+  "decision": "MG-449: the template safety scan lists the clarified code point classes and refuses them in every template string and typed value.",
+  "informs": [
+    "MG-449"
+  ]
+}

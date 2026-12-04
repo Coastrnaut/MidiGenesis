@@ -1,0 +1,24 @@
+{
+  "id": "S338",
+  "category": "accessibility",
+  "title": "Qt 6 documentation: Accessibility (overview)",
+  "authors": "The Qt Company",
+  "year": "2026 (Qt 6.12 documentation)",
+  "venue": "doc.qt.io Qt 6",
+  "doi": "none",
+  "url": "https://doc.qt.io/qt-6/accessible.html",
+  "access_date": "2026-11-30",
+  "verification_level": "official page",
+  "verified_via": "Fetched the overview page and read its sections on system settings, keyboard navigation and assistive technology support.",
+  "locator": "Overview sections: system palette and fonts; keyboard focus, navigation and shortcuts; do not rely on colour or sound alone; platform accessibility APIs",
+  "claim": "Qt widgets follow the system palette and fonts by default, support keyboard focus, navigation and shortcuts, and expose semantic structure through each platform's accessibility API; applications should not rely on colour alone or sound alone, and custom controls can expose additional information.",
+  "method": "Vendor documentation.",
+  "limitations": "The page does not name the Windows backend; that Qt uses UI Automation on Windows is known from Qt source and change logs (secondary, unverified on doc.qt.io).",
+  "provenance_license": "Qt documentation cited and paraphrased.",
+  "decision": "Prefer standard Qt widgets for every control except the canvas widgets; do not override the system palette in high-contrast mode; pair every colour cue with a shape, text or pattern.",
+  "alternatives": "Custom-styled controls throughout (loses platform accessibility and system colours).",
+  "test": "MG-532 test enumerates colour-coded states and asserts each has a noncolour cue; MG-541 gate.",
+  "informs": [
+    "MG-308"
+  ]
+}

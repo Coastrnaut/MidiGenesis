@@ -1,0 +1,21 @@
+{
+  "id": "S366",
+  "category": "api-spec",
+  "title": "Thread-Support in Qt Modules",
+  "authors": "The Qt Company",
+  "year": "living page (Qt 6)",
+  "venue": "doc.qt.io",
+  "doi": "none",
+  "url": "https://doc.qt.io/qt-6/threads-modules.html",
+  "access_date": "2026-11-30",
+  "verification_level": "official page",
+  "verified_via": "https://doc.qt.io/qt-6/threads-modules.html",
+  "claim": "A database connection must only be used from the thread that created it (it can be moved with moveToThread).",
+  "locator": "Threads and the SQL Module",
+  "limitations": "Living page; says nothing about SQLite-level concurrency.",
+  "provenance_license": "Qt documentation; paraphrased.",
+  "decision": "One writer connection owned by the workspace service thread; each reader thread opens its own connection; no connection crosses threads.",
+  "informs": [
+    "MG-317"
+  ]
+}

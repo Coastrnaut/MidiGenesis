@@ -1,0 +1,26 @@
+{
+  "id": "S033",
+  "category": "evaluation",
+  "title": "Survey on the Evaluation of Generative Models in Music",
+  "authors": "Alexander Lerch; Claire Arthur; Nick Bryan-Kinns; Corey Ford; Qianyi Sun; Ashvala Vinay",
+  "year": "2025",
+  "venue": "ACM Computing Surveys 58 (pp. 1-36)",
+  "doi": "10.1145/3769106",
+  "url": "https://doi.org/10.1145/3769106",
+  "access_date": "2026-11-30",
+  "verification_level": "abstract",
+  "verified_via": "Semantic Scholar record; https://arxiv.org/abs/2506.05104",
+  "claim": "Interdisciplinary review of evaluation targets (output vs use), methods and metrics, weighing subjective/objective and qualitative/quantitative approaches.",
+  "locator": "abstract",
+  "limitations": "Survey; does not quantify metric-human agreement.",
+  "provenance_license": "Open access CC BY (per Semantic Scholar).",
+  "decision": "Every reported number declares target (output vs use), method type and metric limits; checklist for MG-145 protocol.",
+  "informs": [
+    "MG-141",
+    "MG-145",
+    "MG-192",
+    "MG-287",
+    "MG-290",
+    "MG-291"
+  ]
+}

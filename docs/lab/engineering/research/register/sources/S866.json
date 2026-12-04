@@ -1,0 +1,25 @@
+{
+  "id": "S866",
+  "category": "evaluation",
+  "title": "TestCoverage",
+  "authors": "Martin Fowler",
+  "year": "2012",
+  "venue": "martinfowler.com (bliki)",
+  "doi": "none",
+  "url": "https://martinfowler.com/bliki/TestCoverage.html",
+  "access_date": "2026-12-01",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-12-01 (MG-480 research)",
+  "claim": "Coverage analysis is useful for finding parts that were not examined, but it is of little use as a numeric statement of how good something is: a coverage target invites meeting the number, high numbers can come from weak checks, and whether checking is sufficient cannot be answered by the number.",
+  "locator": "whole article (coverage as a target number vs. a tool for finding untested code)",
+  "method": "Practitioner essay.",
+  "limitations": "About software tests, not musical review; an opinion piece rather than a study.",
+  "provenance_license": "Essay paraphrased; nothing copied.",
+  "design_hypothesis": "A reviewer dashboard that shows which sections were reviewed at the current version and the measured findings themselves helps the musician find what was not examined without implying a quality level.",
+  "alternatives": "A single song-quality percentage (rejected: implies taste certainty and invites optimizing the number); hiding coverage gaps (rejected).",
+  "test": "tests/core_standalone/reviewer_dashboard_check.cpp (counts equal listed ids; wording scan for score and taste words)",
+  "decision": "MG-480: coverage per section and measured findings with their lists; no score, grade or percentage of quality.",
+  "informs": [
+    "MG-480"
+  ]
+}

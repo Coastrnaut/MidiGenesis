@@ -1,0 +1,23 @@
+{
+  "id": "S051",
+  "category": "algorithmic",
+  "title": "Algorithmic Composition: Paradigms of Automated Music Generation",
+  "authors": "Gerhard Nierhaus",
+  "year": "2009",
+  "venue": "Springer Vienna, ISBN 978-3-211-75539-6",
+  "doi": "10.1007/978-3-211-75540-2",
+  "url": "https://doi.org/10.1007/978-3-211-75540-2",
+  "access_date": "2026-11-30",
+  "verification_level": "bibliographic record",
+  "verified_via": "Crossref API record api.crossref.org/works/10.1007/978-3-211-75540-2",
+  "claim": "Monograph on algorithmic composition paradigms (scope only).",
+  "locator": "bibliographic only",
+  "limitations": "Content not read.",
+  "provenance_license": "Springer copyright.",
+  "decision": "Background reference for generator catalog taxonomy alongside S043.",
+  "informs": [
+    "MG-187",
+    "MG-252",
+    "MG-255"
+  ]
+}

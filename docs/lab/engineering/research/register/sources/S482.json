@@ -1,0 +1,25 @@
+{
+  "id": "S482",
+  "category": "api-spec",
+  "title": "FluidSynth API reference: MIDI Channel Messages",
+  "authors": "FluidSynth project",
+  "year": "living document",
+  "venue": "fluidsynth.org API documentation",
+  "doi": "none",
+  "url": "https://www.fluidsynth.org/api/group__midi__messages.html",
+  "access_date": "2026-11-30",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-11-30 (MG-514/MG-515 research)",
+  "claim": "fluid_synth_all_notes_off moves every voice on a channel (or all channels with -1) into its release phase; fluid_synth_all_sounds_off stops them immediately without release; fluid_synth_program_change selects program 0..127 on a channel; fluid_synth_cc sends a controller 0..127 with value 0..127.",
+  "locator": "Group 'MIDI Channel Messages': fluid_synth_all_notes_off, fluid_synth_all_sounds_off, fluid_synth_program_change, fluid_synth_cc",
+  "limitations": "API reference of the current FluidSynth 2.x; MidiGenesis renders offline through a run-time loaded library and tests use an original substitute library, never FluidSynth itself.",
+  "provenance_license": "FluidSynth documentation paraphrased; nothing copied or bundled.",
+  "design_hypothesis": "Instrument choice is a per-channel program selected before rendering; previews that render complete note-on/note-off pairs offline end in silence by construction.",
+  "alternatives": "Live synthesis with streamed note-ons (rejected for now: stuck notes on interruption need all-notes-off handling and a real-time thread).",
+  "test": "tests/gui/test_instrument_preview.cpp sourceSelectorRightsAndVisibleFallback; tests/unit/test_instrument_browser.cpp pitchPreviewEndsInSilence.",
+  "decision": "MG-514: FluidSynth remains an optional, explicitly selected source with oscillator fallback; MG-515: pitch auditions are offline one-note renders that always end in silence, and any new claim or stop silences the shared transport.",
+  "informs": [
+    "MG-514",
+    "MG-515"
+  ]
+}

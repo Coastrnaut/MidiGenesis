@@ -31,10 +31,10 @@ both written and run red before implementation.
 
 ## Phase 4: User Story 1 - Owner reads where Round 5 stands (P1)
 
-**Goal**: `docs/round5/handoff.md`. **Independent test**: `python -I scripts/round5_handoff_check.py` prints OK.
+**Goal**: `docs/lab/engineering/rounds/round5/handoff.md`. **Independent test**: `python -I scripts/round5_handoff_check.py` prints OK.
 
 - [X] T005 [US1] Collect per-feature facts for MG-612..MG-642 from `specs/*-mg-6NN-*/spec.md`, the merge commits on main and `.autonomy/evidence/MG-6NN/`; list unmerged branches as pending merge without results
-- [X] T006 [US1] Write `docs/round5/handoff.md` (Status, What changed in Round 5, Round 5 features table, Owner holds, Known follow-ups, Resume, One-shot prompt, Future backlog) and run the checker green; save `.autonomy/evidence/MG-643/green-handoff-check.log`
+- [X] T006 [US1] Write `docs/lab/engineering/rounds/round5/handoff.md` (Status, What changed in Round 5, Round 5 features table, Owner holds, Known follow-ups, Resume, One-shot prompt, Future backlog) and run the checker green; save `.autonomy/evidence/MG-643/green-handoff-check.log`
 
 ## Phase 5: User Story 3 - Final reconciliation summarises Round 5 (P2)
 
@@ -61,3 +61,8 @@ MVP: US2 + US1 (checked handoff). Then US3 (reconciliation summary). Each task i
 ## Phase 7: Convergence
 
 - [X] T012 Assert in tests/scripts/test_final_reconcile_round5.py that a Round 5 owner-check R13 (MG-642 missing) fails the Round 5 result but leaves the Round 4 result unaffected, covering the narrowed R13 attribution in scripts/final_reconcile.py per plan: Design 1 (unrequested)
+
+## Phase 8: Convergence
+
+- [X] T013 Bring docs/lab/engineering/rounds/round5/handoff.md and .autonomy/evidence/MG-643/README.md current for the frozen Round 5 scope (31 of 32 pass, owner holds, record-time commands) and prove with a scratch ledger copy that scripts/final_reconcile.py reports complete and scripts/round5_handoff_check.py stays OK once MG-643 is pass per plan: Design 4 (partial)
+- [X] T014 Merge main, build Release and run the full Release ctest; save the log under .autonomy/evidence/MG-643/ per plan: Design 4 (partial)

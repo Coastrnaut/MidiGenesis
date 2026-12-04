@@ -1,0 +1,25 @@
+{
+  "id": "S003",
+  "category": "cognition",
+  "title": "Sweet Anticipation: Music and the Psychology of Expectation",
+  "authors": "David Huron",
+  "year": "2006",
+  "venue": "MIT Press (Bradford), Cambridge MA",
+  "doi": "10.7551/mitpress/6575.001.0001",
+  "url": "https://doi.org/10.7551/mitpress/6575.001.0001",
+  "access_date": "2026-11-30",
+  "verification_level": "bibliographic record",
+  "verified_via": "TAMU library record listing the DOI; MIT Press bookstore listing; Empirical Musicology Review 2007 review",
+  "claim": "ITPRA theory: expectation-related feelings arise from imagination, tension, prediction, reaction and appraisal responses exploited by cadence, syncopation, meter and climax.",
+  "locator": "publisher description and review summary",
+  "limitations": "Broad, partly speculative; mostly Western examples; no calibrated emotion measure.",
+  "provenance_license": "Copyrighted book; bibliographic citation and own-words paraphrase only.",
+  "decision": "Expectation/surprise curves are reported as predictability proxies, never as felt emotion; ITPRA terms only as descriptive tags in critic text.",
+  "informs": [
+    "MG-205",
+    "MG-216",
+    "MG-224",
+    "MG-225",
+    "MG-245"
+  ]
+}

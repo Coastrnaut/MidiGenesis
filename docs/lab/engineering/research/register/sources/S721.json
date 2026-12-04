@@ -1,0 +1,25 @@
+{
+  "id": "S721",
+  "category": "hci",
+  "title": "Status Bars (Design basics), Windows app design guidelines",
+  "authors": "Microsoft",
+  "year": "living document (page dated 2020-10-20; written for Windows 7)",
+  "venue": "Microsoft Learn, Win32 UX guide",
+  "doi": "none",
+  "url": "https://learn.microsoft.com/en-us/windows/win32/uxguide/ctrl-status-bars",
+  "access_date": "2026-12-01",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-12-01 (MG-397 research)",
+  "claim": "Status bars are easily overlooked and must not carry crucial information; critical status that needs action belongs in the primary window; status text should be concise sentence fragments, in-progress labels use a gerund with an ellipsis, colour or emphasis should not be the cue, and unlabeled icons need tooltips.",
+  "locator": "Design concepts; Guidelines: Presentation, Icons; Text",
+  "method": "Platform design guideline.",
+  "limitations": "Written for Windows 7; the page says presentation examples are dated; guidance, not evidence of usability.",
+  "provenance_license": "Microsoft documentation paraphrased; nothing copied or committed.",
+  "design_hypothesis": "A save failure is crucial, so it appears in the window header with a retry action rather than only in the status bar; labels stay short text with tooltips.",
+  "alternatives": "Keep only the MG-342 status-bar badge; icon-only badges.",
+  "test": "core.shell_header (labels, Saving..., tooltips); test_project_header (retry action visible only on failure)",
+  "decision": "MG-397: short text labels with complete tooltips and spoken names, \"Saving...\" while writing, Retry save in the header when saving failed; the classic status-bar badge stays.",
+  "informs": [
+    "MG-397"
+  ]
+}

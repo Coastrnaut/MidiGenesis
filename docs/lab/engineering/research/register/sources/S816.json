@@ -1,0 +1,25 @@
+{
+  "id": "S816",
+  "category": "api-spec",
+  "title": "Threads and QObjects (Qt 6)",
+  "authors": "The Qt Company",
+  "year": "living document (Qt 6)",
+  "venue": "Qt 6 documentation",
+  "doi": "none",
+  "url": "https://doc.qt.io/qt-6/threads-qobject.html",
+  "access_date": "2026-12-01",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-12-01 (MG-547 research); QObject reentrancy, per-thread event loop and signals and slots across threads read.",
+  "claim": "Widget classes are not reentrant and are used only from the main thread, where the application's event loop runs; a queued connection or a posted event runs in the receiver's thread when its event loop reaches it, which is how worker threads hand results to the main thread.",
+  "locator": "QObject Reentrancy; Per-Thread Event Loop; Signals and Slots Across Threads",
+  "method": "Framework API documentation.",
+  "limitations": "States the threading rules, not responsiveness targets; does not forbid long work on the main thread, it only explains the consequences of the event-loop model.",
+  "provenance_license": "Cited and paraphrased only; no text copied.",
+  "design_hypothesis": "Job bodies and the durable store run on worker or writer threads and report back by queued calls to the owning widget or document, so the UI thread only paints and processes input (autocreator.md section 4).",
+  "alternatives": "Blocking waits on futures from the UI thread (freeze); polling timers (latency, wake-ups).",
+  "test": "test_async_jobs (UI turnaround under saturated workers); test_studio_autosave offThreadStoreIsHonest",
+  "decision": "MG-547: JobManager and StudioDocument receive worker results with QMetaObject::invokeMethod(..., Qt::QueuedConnection).",
+  "informs": [
+    "MG-547"
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "id": "S457",
+  "category": "hci",
+  "title": "Supporting Creative Ownership through Deep Learning-Based Music Variation",
+  "authors": "Stephen James Krol; Maria Teresa Llano; Jon McCormack",
+  "year": "2025",
+  "venue": "arXiv preprint 2509.25834 (cs.HC)",
+  "doi": "10.48550/arXiv.2509.25834",
+  "url": "https://arxiv.org/abs/2509.25834",
+  "access_date": "2026-11-30",
+  "verification_level": "full text",
+  "verified_via": "Read-only fetch of the arXiv HTML full text (v1) on 2026-11-30 (MG-316); method, findings (4.1-4.4), discussion and limitations read. The PDF rendering could not be read as text and was not used.",
+  "locator": "Sec. 2 (Rhapsody Refiner); Sec. 3 (method, Table 1); Sec. 4.1-4.4 (themes); Sec. 5.1-5.3 (discussion); Sec. 6 (limitations)",
+  "claim": "Eight practising musicians used a MIDI variation tool for four weeks in their own environments; they valued fragments rather than whole outputs, felt in control because the system depended on their input, mostly claimed full or near-full ownership, and wanted to supply the initial idea themselves; the authors argue ownership-supporting tools should require user effort and support rather than lead.",
+  "method": "Four-week ecological evaluation with composition journals, system logs and semi-structured interviews; inductive thematic analysis by two independent coders.",
+  "limitations": "n = 8 from the authors' networks; unpublished preprint; tool not a DAW plugin; no comparison condition; authors note imperfect outputs may disadvantage novices.",
+  "provenance_license": "Paper cited and paraphrased; no text, figures or music copied.",
+  "design_hypothesis": "Letting the musician seed the material and harvest fragments of candidates (selective acceptance) supports ownership better than all-or-nothing acceptance of AI output.",
+  "alternatives": "Accept/reject whole candidates only; AI-initiated full songs as default.",
+  "test": "MG-508 test: a subset of notes or bars of a candidate can be accepted as one revision with provenance; MG-471 provenance badges distinguish user-seeded from AI material.",
+  "decision": "Support selective (partial) acceptance and user-seeded generation; record provenance at note level.",
+  "informs": [
+    "MG-316"
+  ],
+  "sample": "8 practising musicians (Sec. 3, Table 1)"
+}

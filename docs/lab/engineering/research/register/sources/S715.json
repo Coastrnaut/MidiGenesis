@@ -1,0 +1,25 @@
+{
+  "id": "S715",
+  "category": "hci",
+  "title": "Keyboard (Windows UX guidelines for Win32 apps)",
+  "authors": "Microsoft",
+  "year": "2020",
+  "venue": "Microsoft Learn, Win32 UX guide (written for Windows 7)",
+  "doi": "none",
+  "url": "https://learn.microsoft.com/en-us/windows/win32/uxguide/inter-keyboard",
+  "access_date": "2026-12-01",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-12-01 (MG-538 research).",
+  "claim": "Shortcut keys are meant to be memorized and are documented only in menus, tooltips and Help; all shortcut keys should be documented in menu bar items, toolbar tooltips and a single Help article listing them; programs with many shortcut keys should let people customize them; F1 displays Help and Shift+F1 context-sensitive Help; shortcut keys are not localized while access keys are.",
+  "locator": "Design concepts: Shortcut keys; Guidelines: Shortcut keys (Document all shortcut keys); Choosing shortcut keys",
+  "method": "Platform design guideline (Windows 7 era; the page says much of it still applies in principle).",
+  "limitations": "Written for Windows 7 and not updated for current Windows design; it speaks of keys, not of how their names are translated for display, which this feature takes from Qt (S493).",
+  "provenance_license": "Microsoft documentation paraphrased; nothing copied.",
+  "design_hypothesis": "One live, searchable reference opened with F1 plus the current key in each command's tooltip lets people find and keep track of keys, including after they customize them.",
+  "alternatives": "Only the repository's keyboard.md (outside the program); a static printed sheet (goes stale after remapping).",
+  "test": "tests/gui/test_shortcut_help.cpp",
+  "decision": "MG-538: Help > Keyboard reference (F1) lists the live key map in native, translated key names plus the piano-roll and focus keys, with word search; command tooltips name the current key and follow remapping.",
+  "informs": [
+    "MG-538"
+  ]
+}

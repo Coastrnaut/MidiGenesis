@@ -1,0 +1,25 @@
+{
+  "id": "S043",
+  "category": "algorithmic",
+  "title": "AI Methods in Algorithmic Composition: A Comprehensive Survey",
+  "authors": "Jose David Fernandez; Francisco Vico",
+  "year": "2013",
+  "venue": "Journal of Artificial Intelligence Research 48:513-582",
+  "doi": "10.1613/jair.3908",
+  "url": "https://doi.org/10.1613/jair.3908",
+  "access_date": "2026-11-30",
+  "verification_level": "abstract",
+  "verified_via": "Crossref API record api.crossref.org/works/10.1613/jair.3908; JAIR abstract page",
+  "claim": "Surveys algorithmic composition organised by AI method families: grammars, probabilistic, neural, rule-based, constraint, evolutionary.",
+  "locator": "abstract",
+  "limitations": "No empirical comparison; coverage ends 2013.",
+  "provenance_license": "JAIR/author copyright.",
+  "decision": "Each generator declares one primary method family in metadata; catalog test asserts every generator has a family tag.",
+  "informs": [
+    "MG-187",
+    "MG-203",
+    "MG-252",
+    "MG-254",
+    "MG-255"
+  ]
+}

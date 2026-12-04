@@ -1,0 +1,25 @@
+{
+  "id": "S744",
+  "category": "orchestration",
+  "title": "Event Sourcing",
+  "authors": "Martin Fowler",
+  "year": "2005",
+  "venue": "martinfowler.com (Further Enterprise Application Architecture development)",
+  "doi": "none",
+  "url": "https://martinfowler.com/eaaDev/EventSourcing.html",
+  "access_date": "2026-12-01",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-12-01 (MG-374 research)",
+  "claim": "Event sourcing captures every change to application state as an event stored in sequence, so the state can be rebuilt by replaying the events (complete rebuild, temporal query, replay); replay must not resend messages to external systems, and answers of external queries must be recorded because they may differ on replay.",
+  "locator": "How it Works; External Updates; External Queries",
+  "method": "Practitioner pattern description.",
+  "limitations": "A pattern essay, not a measured study; MidiGenesis applies it to one loop's records, not to the whole workspace.",
+  "provenance_license": "Essay paraphrased; nothing copied.",
+  "design_hypothesis": "Persisting every evaluated critique round with its exact transaction and replaying the kept transactions on the base lets an interrupted loop continue exactly where it stopped, without re-running provider work or storing a candidate twice.",
+  "alternatives": "Keep the loop in memory and save only the final proposal (rejected: a crash loses the rounds); store full snapshots per round only (rejected: no verified replay of what changed).",
+  "test": "tests/core_standalone/durable_critique_check.cpp checkInterruptedEqualsUninterrupted and checkNoDuplicateAfterCrash.",
+  "decision": "MG-374: critique.round / critique.stopped events with the MG-202 transaction as a patch blob; resume replays kept transactions (verified against the recorded revision) and continues at the first round without a record.",
+  "informs": [
+    "MG-374"
+  ]
+}

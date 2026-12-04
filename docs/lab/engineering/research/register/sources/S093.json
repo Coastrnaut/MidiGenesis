@@ -1,0 +1,21 @@
+{
+  "id": "S093",
+  "category": "math-stochastic",
+  "title": "Complete Devil's Staircase, Fractal Dimension, and Universality of Mode-Locking Structure in the Circle Map",
+  "authors": "M. Høgh Jensen; Per Bak; Tomas Bohr",
+  "year": "1983",
+  "venue": "Physical Review Letters 50(21):1637-1639",
+  "doi": "10.1103/PhysRevLett.50.1637",
+  "url": "https://doi.org/10.1103/PhysRevLett.50.1637",
+  "access_date": "2026-11-30",
+  "verification_level": "bibliographic record",
+  "verified_via": "https://api.crossref.org/works/10.1103/PhysRevLett.50.1637",
+  "claim": "Mode locking in the circle map forms a complete devil's staircase at the critical coupling (per title).",
+  "locator": "Crossref record; article text not read",
+  "limitations": "Bibliographic record only; MG-238 uses K = 0.95 < 1 (below critical), so only the general mode-locking idea is relied on, plus elementary monotonicity of the lift for K < 1.",
+  "provenance_license": "APS copyright; equations implemented independently.",
+  "decision": "MG-238 places onsets where the circle-map lift passes an integer; tests check rigid rotation for K = 0, monotonicity and a period-2 lock.",
+  "informs": [
+    "MG-238"
+  ]
+}

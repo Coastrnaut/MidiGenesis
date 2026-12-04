@@ -1,0 +1,21 @@
+{
+  "id": "S107",
+  "category": "math-stochastic",
+  "title": "Renewal Theory and its Ramifications",
+  "authors": "Walter L. Smith",
+  "year": "1958",
+  "venue": "Journal of the Royal Statistical Society Series B 20(2):243-284",
+  "doi": "10.1111/j.2517-6161.1958.tb00294.x",
+  "url": "https://doi.org/10.1111/j.2517-6161.1958.tb00294.x",
+  "access_date": "2026-11-30",
+  "verification_level": "bibliographic record",
+  "verified_via": "https://api.crossref.org/works/10.1111/j.2517-6161.1958.tb00294.x",
+  "claim": "Survey of renewal theory: processes of events separated by independent, identically distributed intervals (scope from title and venue).",
+  "locator": "Crossref record; article text not read",
+  "limitations": "Bibliographic record only; MG-241 uses a discrete renewal process with three original interval distributions on 1-4 half beats.",
+  "provenance_license": "Royal Statistical Society / Oxford University Press copyright; nothing reproduced.",
+  "decision": "MG-241 sp_renewal_rhythm; tests check interval support and declared weights within 0.02.",
+  "informs": [
+    "MG-241"
+  ]
+}

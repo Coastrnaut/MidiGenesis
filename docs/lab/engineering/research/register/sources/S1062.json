@@ -1,0 +1,26 @@
+{
+  "access_date": "2026-12-01",
+  "doi": "none",
+  "provenance_license": "Documentation paraphrased; nothing copied.",
+  "year": "2026",
+  "id": "S1062",
+  "category": "hci",
+  "title": "HAX Toolkit Design Library: Guidelines for Human-AI Interaction (G1, G8, G9, G11, G17)",
+  "authors": "Microsoft (Amershi et al. guidelines)",
+  "venue": "Microsoft HAX Toolkit",
+  "url": "https://www.microsoft.com/en-us/haxtoolkit/library/",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-12-01 (MG-594 research)",
+  "locator": "Guidelines G1, G8, G9, G11, G17",
+  "claim": "AI features should make clear what the system can do (G1), make dismissal (G8) and correction (G9) efficient, let the user see why it acted (G11) and offer global controls (G17).",
+  "method": "Design guidance derived from a published study (Amershi et al., CHI 2019).",
+  "limitations": "General guidance validated with design practitioners, not with music software; no measured effect sizes here.",
+  "design_hypothesis": "A read-only preview with exact counts, results as dismissible candidates and a disabled-with-reason menu make AI edits predictable and cheap to reject.",
+  "alternatives": "Apply and undo (writes the song first); silent background generation.",
+  "test": "tests/core_standalone/contextual_actions_check.cpp (preview writes nothing; candidates wait for approval)",
+  "decision": "MG-594: every action previews first and creates approvable candidates; MG-595 links every activity row to its details.",
+  "informs": [
+    "MG-594",
+    "MG-595"
+  ]
+}

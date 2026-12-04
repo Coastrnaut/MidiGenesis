@@ -1,0 +1,25 @@
+{
+  "id": "S766",
+  "category": "design-system",
+  "title": "Positioning Objects on Multiple Display Monitors (Win32 apps)",
+  "authors": "Microsoft",
+  "year": "2018",
+  "venue": "Microsoft Learn, Win32 GDI guidance (page dated 2018-05-31, updated 2025-03-11)",
+  "doi": "none",
+  "url": "https://learn.microsoft.com/en-us/windows/win32/gdi/positioning-objects-on-multiple-display-monitors",
+  "access_date": "2026-12-01",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-12-01 (MG-405 research); the monitor table and the paragraphs on positioning and saving window placement read.",
+  "method": "Platform guidance read; implemented as a Qt-free placement rule with a table test.",
+  "locator": "Monitor table (a new window goes on the monitor holding its largest part); 'To position an object on a multiple monitor system'; paragraph on saving and restoring window placement (check that the position is still valid; the primary monitor when the monitor is gone); use the monitor's work area",
+  "claim": "A window belongs on one monitor, chosen as the one containing its largest part; a saved window position must be checked before reuse because the monitor may have moved or been removed, in which case the primary monitor is used; positions should use the monitor's work area rather than the virtual screen.",
+  "limitations": "Win32-level guidance; the studio uses Qt screens (available geometry) in logical pixels; real multi-monitor runs are owner-pending.",
+  "provenance_license": "Microsoft documentation paraphrased; nothing copied.",
+  "decision": "MG-405: an auxiliary window reopens at its saved rectangle only while a usable part of its title strip lies on a current monitor's work area; otherwise it moves onto the monitor it overlaps most, or the primary one, keeping its size but shrunk to fit.",
+  "design_hypothesis": "Checking the title strip against current work areas guarantees a reopened window can always be grabbed and moved, even after a monitor is unplugged.",
+  "alternatives": "Trusting the saved geometry (window can open invisible on a removed monitor); always centring on the primary monitor (loses the second-monitor setup).",
+  "test": "tests/core_standalone/shell_aux_windows_check.cpp (placement table)",
+  "informs": [
+    "MG-405"
+  ]
+}

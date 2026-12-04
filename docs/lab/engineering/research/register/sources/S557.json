@@ -1,0 +1,24 @@
+{
+  "id": "S557",
+  "category": "api-spec",
+  "title": "Streaming messages (Claude API documentation)",
+  "authors": "Anthropic",
+  "year": "living document",
+  "venue": "platform.claude.com documentation",
+  "doi": "none",
+  "url": "https://platform.claude.com/docs/en/build-with-claude/streaming",
+  "access_date": "2026-11-30",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-11-30 (MG-341 research)",
+  "claim": "A streamed Messages response is a sequence of server-sent events that ends with a message_stop event; the API may send error events such as overloaded_error in the middle of a stream, in which case the SDKs end the stream and raise an error to the reading code; tool-use inputs arrive as partial JSON deltas that are only complete at content_block_stop.",
+  "locator": "Event types (flow ending in message_stop); Error events; Content block delta types (Input JSON delta)",
+  "limitations": "Living document; describes Claude's API only - local OpenAI-compatible servers (LM Studio) have their own streaming behaviour; does not say whether an interrupted request was billed.",
+  "provenance_license": "Anthropic documentation paraphrased; nothing copied or committed.",
+  "decision": "MG-341: a response that ends without its completion marker (or with an error event) is recorded as response_incomplete - possibly charged, never saved - and offered to the person as Retry (with acknowledgement for billable endpoints) or Abandon; nothing is resent automatically.",
+  "design_hypothesis": "Distinguishing an incomplete response from 'no response known' and 'never sent' gives the musician an honest picture of possible charges.",
+  "alternatives": "Treat partial responses as failures without charge (rejected: may hide a billed request); keep partial content as a candidate (rejected: unvalidated musical output is never saved as a result).",
+  "test": "tests/core_standalone/workspace_inflight_check.cpp",
+  "informs": [
+    "MG-341"
+  ]
+}

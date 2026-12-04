@@ -1,0 +1,24 @@
+{
+  "id": "S530",
+  "category": "api-spec",
+  "title": "Partial Indexes",
+  "authors": "SQLite project (D. R. Hipp et al.)",
+  "year": "living document",
+  "venue": "sqlite.org",
+  "doi": "none",
+  "url": "https://www.sqlite.org/partialindex.html",
+  "access_date": "2026-11-30",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-11-30 (MG-485 research)",
+  "claim": "A partial index is a CREATE INDEX with a WHERE clause that indexes only the rows for which the expression is true; a UNIQUE partial index enforces uniqueness only among those rows. Partial indexes exist since SQLite 3.8.0; the WHERE expression may not use subqueries, other tables, non-deterministic functions or bound parameters.",
+  "locator": "Sections 2 (Creating Partial Indexes), 2.1 (Unique Partial Indexes), 4 (Supported Versions)",
+  "limitations": "Living document; describes the engine, not the MidiGenesis schema. Files with partial indexes cannot be read by SQLite before 3.8.0 (the workspace already requires 3.37.0).",
+  "provenance_license": "SQLite documentation (public domain) paraphrased; nothing copied.",
+  "decision": "MG-485: migration 0002 enforces one session budget per session label (UNIQUE partial index WHERE kind = 'session') and one role budget per role in a session (UNIQUE partial index WHERE kind = 'role') in the database itself, in addition to the ledger's own checks.",
+  "design_hypothesis": "Uniqueness enforced by the engine survives bugs in any single code path and concurrent writers.",
+  "alternatives": "Application-only uniqueness (kept as well, for the in-memory store); a separate table per budget kind (rejected: duplicates the limit columns).",
+  "test": "tests/scripts/test_workspace_schema.py test_provider_budget_constraints (duplicate session label, duplicate role budget).",
+  "informs": [
+    "MG-485"
+  ]
+}

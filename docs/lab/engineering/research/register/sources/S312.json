@@ -1,0 +1,24 @@
+{
+  "id": "S312",
+  "category": "hci",
+  "title": "HAX Toolkit: Guidelines for Human-AI Interaction overview and toolkit components (Design Patterns, Workbook, Playbook)",
+  "authors": "Microsoft (HAX Toolkit)",
+  "year": "2026 (living page; no update date shown)",
+  "venue": "Microsoft HAX Toolkit website",
+  "doi": "none",
+  "url": "https://www.microsoft.com/en-us/haxtoolkit/ai-guidelines/",
+  "access_date": "2026-11-30",
+  "verification_level": "official page",
+  "verified_via": "Fetched the guidelines overview page (four interaction phases and links to the toolkit components); component pages were identified from its links but their content was not read.",
+  "locator": "Guidelines overview page: phase headings and toolkit component links",
+  "claim": "The toolkit frames the guidelines by four interaction phases and offers companion tools: a design-pattern catalogue, a workbook for planning guideline implementation with a team, and a playbook for anticipating failures of AI features.",
+  "method": "Official product-guidance page; describes resources, reports no study.",
+  "limitations": "Workbook and Playbook content were not read in this pass; only their existence and purpose as stated on the overview page are recorded.",
+  "provenance_license": "Microsoft web content cited and paraphrased; nothing copied.",
+  "decision": "Adopt the playbook idea of enumerating failure scenarios up front: each MG-304 row carries a concrete failure case, and downstream failure-injection features (MG-552..MG-571) test them.",
+  "alternatives": "Ad hoc failure brainstorming per feature (less systematic); full HAX Workbook exercise with a team (no team or participants in scope).",
+  "test": "Checker requires a non-empty failure case and test in every MG-304 row; MG-552..MG-571 own executable fault-injection tests.",
+  "informs": [
+    "MG-304"
+  ]
+}

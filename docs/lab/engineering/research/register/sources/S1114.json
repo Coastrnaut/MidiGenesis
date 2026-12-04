@@ -1,0 +1,27 @@
+{
+  "id": "S1114",
+  "category": "cognition",
+  "title": "Hooked: A Game for Discovering What Makes Music Catchy",
+  "authors": "J. A. Burgoyne; D. Bountouridis; J. M. H. van Balen; H. Honing",
+  "year": "2013",
+  "venue": "Proceedings of the 14th International Society for Music Information Retrieval Conference (ISMIR 2013)",
+  "doi": "none",
+  "url": "https://research-portal.uu.nl/en/publications/hooked-a-game-for-discovering-what-makes-music-catchy/",
+  "access_date": "2026-12-02",
+  "verification_level": "abstract",
+  "verified_via": "One read-only page fetch on 2026-12-02 (MG-613 research); the ISMIR PDF returned binary content, metadata and abstract read from the Utrecht research portal",
+  "locator": "Abstract (Utrecht research portal record)",
+  "claim": "A recognition game showed that recall times differ across song segments and that players were less accurate than expected at predicting their own recall.",
+  "method": "Game-based pilot study.",
+  "limitations": "Known commercial songs; recognition, not first-listen appeal; pilot scale.",
+  "provenance_license": "Cited and paraphrased only; no text copied.",
+  "design_hypothesis": "Hook recurrence should be measured, and a single listener's self-report of catchiness is weak evidence.",
+  "alternatives": "Asking the model or listener whether a hook is catchy.",
+  "test": "scripts/round5_research_check.py (CTest docs.round5_research_mg613); owning feature tests per the Round 5 note",
+  "decision": "MG-615 recurrence measurable; MG-623 hook metrics; MG-632 owner ratings framed as preference.",
+  "informs": [
+    "MG-615",
+    "MG-623",
+    "MG-632"
+  ]
+}

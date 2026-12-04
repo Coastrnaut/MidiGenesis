@@ -1,0 +1,25 @@
+{
+  "id": "S661",
+  "category": "format-spec",
+  "title": "MIDI Chapter Three: Non-code MIDI Extensions (General MIDI)",
+  "authors": "Jeffrey Hass (Indiana University Jacobs School of Music)",
+  "year": "living document (Introduction to Computer Music, current edition)",
+  "venue": "cmtext.com, Introduction to Computer Music (Indiana University)",
+  "doi": "none",
+  "url": "https://cmtext.com/MIDI/chapter3_non-code_MIDI_extensions.php",
+  "access_date": "2026-12-01",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-12-01 (MG-426 research); the General MIDI section and its percussion table were read.",
+  "claim": "The General MIDI section lists the percussion key map of 47 sounds on notes 35 (Acoustic Bass Drum) to 81 (Open Triangle), for example 36 Bass Drum 1, 38 Acoustic Snare and 42 Closed Hi Hat, played on channel 10.",
+  "locator": "Section 9 Non-code MIDI Extensions, General MIDI (GM), percussion table",
+  "method": "University course text reproducing the GM1 table (secondary source).",
+  "limitations": "Secondary reproduction of the standard; spelling of a few names varies between reproductions (e.g. hyphenation of Hi-Hat); the table here is taken as the spelling of record.",
+  "provenance_license": "Cited; the 47 names are factual identifiers of the standard, written into an independent oracle table; no prose copied.",
+  "design_hypothesis": "An independent oracle table written from a second source catches typos in the implementation's table.",
+  "alternatives": "Rely on the implementation table only (rejected: no oracle).",
+  "test": "core.pianoroll_drums (committed oracle tests/fixtures/pianoroll/gm_percussion_oracle.txt); core.pianoroll_drums_oracle",
+  "decision": "MG-426: lane labels use these exact 47 names; other notes read 'Note N'.",
+  "informs": [
+    "MG-426"
+  ]
+}

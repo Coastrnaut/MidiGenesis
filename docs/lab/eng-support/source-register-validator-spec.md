@@ -3,6 +3,8 @@
 Research feature RP-174 (doc-only). Audited revision: origin/main `b6f72f14ca`. Merge list: RP-167 (`docs/lab/eng-support/rp167-data.json`, revision `fc24fa1b3e`). Spec Kit: `specs/rp-174-source-register-validator/`.
 Prototypes for engineering to port (not wired into tests): `docs/lab/eng-support/tools/rp174_layout.py` (converter, shim), `rp174_validate.py` (validator, `--self-test`), `rp174_replay.py` (merge replay; writes the gitignored `out/eng-support/rp174/replay.json`).
 
+Status 2026-12-04 (UTC): implemented on main at 4c4a5adf (chore/source-register-split). One file per entry under `docs/lab/engineering/research/register/sources/S<id>.json` and `register/feature-map/MG-<id>.json`; `source-register.md` merges by union; validator `scripts/source_register_check.py` (CTest `governance.source_register_duplicates`). On merged main it reports 650 sources, 0 errors and 10 near-duplicate-title warnings. Section 1 below describes the layout before the split.
+
 ## 1. Current state
 
 - `docs/lab/engineering/research/sources.json`: 1.2 MB, 19 088 lines, pretty JSON (indent 2, UTF-8, LF in the blob). Top-level keys `schema_version` (1), `access_date`, `description`, `sources` (650 entries), `feature_map` (472 entries, an object keyed by MG id), `excluded` (24).

@@ -1,0 +1,21 @@
+{
+  "id": "S365",
+  "category": "api-spec",
+  "title": "SQL Database Drivers (QSQLITE)",
+  "authors": "The Qt Company",
+  "year": "living page (Qt 6)",
+  "venue": "doc.qt.io",
+  "doi": "none",
+  "url": "https://doc.qt.io/qt-6/sql-driver.html",
+  "access_date": "2026-11-30",
+  "verification_level": "official page",
+  "verified_via": "https://doc.qt.io/qt-6/sql-driver.html",
+  "claim": "Qt ships SQLite 3 as a bundled third-party library for the QSQLITE driver (system SQLite optional at Qt build time); the driver retries locked writes up to QSQLITE_BUSY_TIMEOUT; reads and writes from different transactions can block until commit.",
+  "locator": "QSQLITE for SQLite (Version 3 and above); How to build the QSQLITE plugin; connection options",
+  "limitations": "Living page; the bundled SQLite version is not stated on the page (observed locally instead).",
+  "provenance_license": "Qt documentation; paraphrased.",
+  "decision": "Adapter uses QSQLITE with QSQLITE_BUSY_TIMEOUT and verifies sqlite_version() at open (minimum 3.37.0).",
+  "informs": [
+    "MG-317"
+  ]
+}

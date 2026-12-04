@@ -1,0 +1,25 @@
+{
+  "id": "S660",
+  "category": "format-spec",
+  "title": "General MIDI Level 1 (GM1) specification page",
+  "authors": "The MIDI Association (MIDI Manufacturers Association)",
+  "year": "1991 (GM1, RP-003); web page current",
+  "venue": "midi.org specifications",
+  "doi": "none",
+  "url": "https://midi.org/general-midi-level-1",
+  "access_date": "2026-12-01",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-12-01 (MG-426 research); the page describes the specification and links the RP-003 PDF, which was not downloaded or read.",
+  "claim": "General MIDI Level 1 is the MIDI association's baseline specification for interoperable instrument sounds and note mapping across GM devices; the full sound set and percussion key map are in the linked RP-003 document.",
+  "locator": "General MIDI Level 1 page (overview and specification download link)",
+  "method": "Standards body web page (overview).",
+  "limitations": "The overview page itself does not list the percussion key map; the names used here were verified through S661; the RP-003 PDF was not read.",
+  "provenance_license": "Cited and paraphrased only; the 47 percussion names are factual identifiers; no document text copied.",
+  "design_hypothesis": "Naming rows with the GM1 percussion map matches what any GM synthesizer plays on the percussion channel, so names and sounds agree.",
+  "alternatives": "GM2 extended map; vendor kit maps; user-defined maps (later features).",
+  "test": "core.pianoroll_drums; core.pianoroll_drums_oracle",
+  "decision": "MG-426: drum lanes use the GM1 percussion key map (notes 35..81) and treat only channel 10 (zero-based 9) as percussion.",
+  "informs": [
+    "MG-426"
+  ]
+}

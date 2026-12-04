@@ -1,0 +1,25 @@
+{
+  "id": "S328",
+  "category": "hci",
+  "title": "AI as Social Glue: Uncovering the Roles of Deep Generative AI during Social Music Composition",
+  "authors": "Minhyang (Mia) Suh; Emily Youngblom; Michael Terry; Carrie J. Cai",
+  "year": "2021",
+  "venue": "Proceedings of the 2021 CHI Conference on Human Factors in Computing Systems (CHI 2021), ACM",
+  "doi": "10.1145/3411764.3445219",
+  "url": "https://doi.org/10.1145/3411764.3445219",
+  "access_date": "2026-11-30",
+  "verification_level": "abstract",
+  "verified_via": "Crossref bibliographic record and the OpenAlex abstract for the DOI; the Google Research page returned 404.",
+  "locator": "Abstract",
+  "claim": "In pairs composing together, generative AI took on social roles: it helped establish common ground early, acted as a psychological safety net that encouraged creative risk-taking, helped groups progress past stalls and shifted collaborators' roles; the authors note AI could enrich, impede or alter social creativity.",
+  "method": "Qualitative lab study of pairs composing a short musical phrase with and without AI.",
+  "limitations": "Abstract-level verification; pairs only, short phrase task, lab setting; participant backgrounds and stated limitations unverified.",
+  "provenance_license": "Paper cited and paraphrased from its abstract; nothing copied.",
+  "decision": "Treat AI output as a cheap, discardable starting point: non-destructive draft branches, retained rejected candidates and approval before any change to accepted music.",
+  "alternatives": "Direct application of AI output to the score (removes the safety-net quality).",
+  "test": "MG-509/MG-369 tests: rejected candidates remain retrievable and autonomous output stays on a draft branch until promoted.",
+  "informs": [
+    "MG-307"
+  ],
+  "sample": "30 participants in 15 pairs (abstract)"
+}

@@ -1,0 +1,25 @@
+{
+  "id": "S817",
+  "category": "api-spec",
+  "title": "TerminateThread function (processthreadsapi.h)",
+  "authors": "Microsoft",
+  "year": "living document (page updated 2025)",
+  "venue": "Microsoft Learn, Win32 API reference",
+  "doi": "none",
+  "url": "https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-terminatethread",
+  "access_date": "2026-12-01",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-12-01 (MG-547 research); Remarks read.",
+  "claim": "Terminating a thread gives it no chance to run user-mode code; locks it holds (critical sections, the heap lock) are not released and process or DLL state can become inconsistent, so the function is for extreme cases only.",
+  "locator": "TerminateThread, Remarks",
+  "method": "Platform API documentation.",
+  "limitations": "Windows-specific; argues against forced termination but gives no guidance on cooperative designs.",
+  "provenance_license": "Cited and paraphrased only; no text copied.",
+  "design_hypothesis": "Cancellation must never kill a worker; a running job is asked to stop and shutdown joins every worker, so the database writer, heap and SQLite locks stay consistent.",
+  "alternatives": "Killing a worker on timeout (rejected); running jobs in child processes (heavier; used only for the existing sandboxed workers).",
+  "test": "core.jobs_standalone shutdown with running and waiting jobs; test_async_jobs destructionDrains",
+  "decision": "MG-547: no pre-emptive cancellation (non-goal in the spec); shutdown cancels waiting jobs, flags running ones and joins.",
+  "informs": [
+    "MG-547"
+  ]
+}

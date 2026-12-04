@@ -1,0 +1,25 @@
+{
+  "id": "S793",
+  "category": "orchestration",
+  "title": "Parallel tool use (Claude Platform documentation)",
+  "authors": "Anthropic",
+  "year": "2026 (living documentation)",
+  "venue": "platform.claude.com",
+  "doi": "none",
+  "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/parallel-tool-use",
+  "access_date": "2026-12-01",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-12-01 (MG-496 research)",
+  "claim": "By default one assistant response may contain several tool_use blocks; the API does not prescribe an execution order (the client may run them concurrently or in sequence); every tool result returns in a single user message with no text before the results; setting disable_parallel_tool_use in tool_choice limits a response to at most one tool call (exactly one for tool_choice any/tool).",
+  "locator": "Execution semantics; Disable parallel tool use",
+  "method": "Official API documentation (behaviour description).",
+  "limitations": "Describes Claude's API at the access date; local OpenAI-compatible servers (S584) differ; says nothing about MidiGenesis bounds.",
+  "provenance_license": "Documentation paraphrased; nothing copied.",
+  "design_hypothesis": "Because a single turn may request several calls, the client must bound calls per turn and turns per loop itself and answer every call of a turn in one user turn; the gate checks those bounds for both providers.",
+  "alternatives": "Rely on the provider to limit parallel calls (rejected: not guaranteed for a local model and not the default for Claude).",
+  "test": "tests/qt/test_provider_integration_gate.cpp curatedToolLoopClaude/curatedToolLoopQwen (three calls in one turn refused with tool.too_many_calls; nothing runs).",
+  "decision": "MG-496: the gate runs curated loops with maxToolCallsPerTurn 2 and maxIterations 4 and requires an over-long turn to run no tool.",
+  "informs": [
+    "MG-496"
+  ]
+}

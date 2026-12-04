@@ -1,0 +1,24 @@
+{
+  "id": "S022",
+  "category": "rhythm",
+  "title": "Mathematical Measures of Syncopation",
+  "authors": "F. Gomez; A. Melvin; D. Rappaport; G. T. Toussaint",
+  "year": "2005",
+  "venue": "Proc. BRIDGES 2005, pp. 73-84",
+  "doi": "none",
+  "url": "https://archive.bridgesmathart.org/2005/bridges2005-73.html",
+  "access_date": "2026-11-30",
+  "verification_level": "abstract",
+  "verified_via": "https://archive.bridgesmathart.org/2005/bridges2005-73.html",
+  "claim": "Proposes the weighted note-to-beat distance syncopation measure and compares it with other measures on rhythms from several traditions.",
+  "locator": "abstract",
+  "limitations": "Corpus comparison without listeners; single-voice timelines.",
+  "provenance_license": "No licence stated - copyrighted; formula implemented independently.",
+  "decision": "Catalog carries LHL and WNBD and reports both plus their rank correlation; calibration chooses per genre.",
+  "informs": [
+    "MG-263",
+    "MG-273",
+    "MG-275",
+    "MG-287"
+  ]
+}

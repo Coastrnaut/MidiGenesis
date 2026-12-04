@@ -1,0 +1,26 @@
+{
+  "id": "S500",
+  "category": "daw-practice",
+  "title": "FL Studio Online Manual: Piano roll (Ghost Notes, Ghost Note Menu, Editable ghosts option)",
+  "authors": "Image-Line Software",
+  "year": "2026 (FL Studio online manual, current)",
+  "venue": "FL Studio Online Manual (official)",
+  "doi": "none",
+  "url": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/pianoroll.htm",
+  "access_date": "2026-11-30",
+  "verification_level": "official page",
+  "verified_via": "Read-only fetch of the manual page on 2026-11-30 (MG-412).",
+  "locator": "Sections 'Piano roll Controls', 'Using the Piano roll', 'Ghost Notes', 'Ghost Note Menu (Icon)'",
+  "claim": "The piano roll shows ghost notes from other channels of the pattern and from overlapping pattern clips; in-pattern ghosts are drawn as solid blocks and out-of-pattern ghosts as open blocks; a toolbar control chooses which channels, tracks or clips show ghosts (show all/none); a dedicated gesture on a ghost note switches to the channel that owns it; an 'Editable ghosts' option, off unless chosen, lets ghost notes be edited like normal notes.",
+  "method": "Vendor product documentation (behaviour description).",
+  "limitations": "Product documentation of one commercial DAW; describes behaviour, not usability evidence; no UI copied; the editable-ghosts option is a counter-example to our focus rule and is recorded as a rejected alternative.",
+  "provenance_license": "Cited and paraphrased only; no text, artwork or UI assets copied.",
+  "design_hypothesis": "Context notes from other tracks help orientation, but editing them should require an explicit choice; a quick way to identify (and switch to) a ghost's track reduces mode errors.",
+  "alternatives": "Editable ghosts in focus mode (rejected: violates MG-412 acceptance); hiding ghosts entirely (that is layer visibility, MG-409).",
+  "test": "core.pianoroll_ghosts: focus hit tests never return context candidates; inspection marks ghosts context and not editable; ghost outline pass and dimming option.",
+  "decision": "Ghosts are context only in focus mode (never editable hit-test candidates); an inspection hit test identifies a ghost's track; dimming is optional with a visibility floor; outlines are drawn after all ghost fills so overlaps stay distinguishable.",
+  "informs": [
+    "MG-412",
+    "MG-413"
+  ]
+}
