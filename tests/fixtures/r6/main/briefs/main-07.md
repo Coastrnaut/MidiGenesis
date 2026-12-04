@@ -1,0 +1,2 @@
+<!-- provenance: main-07, written for MidiGenesis by a Claude Code agent session (model claude-opus-5-5) on 2026-12-04 for MG-659 (R6-004); prose composed for this project, not derived from any song, no artist imitation. The brief text is every line after this one. -->
+Picture a quick jazz waltz for a late club set: 3/4, around 170 on the metronome (170 BPM exactly), F major. Walking bass, brushed drums, comping piano, and a horn-like lead that plays with the swing of the triple meter.
