@@ -12,7 +12,7 @@ Ordering rule: every Phase 1 (blind) task completes before any Phase 2 (unblind,
 
 ## Phase 2: Foundational (blind search)
 
-- [X] T003 Run queries R1..R4 on OpenAlex (per_page=10, pages 1-2), falling back to Crossref (rows=10, offsets 0,10) on HTTP 429 or budget errors, plus Crossref runs for (X) queries; record `source` per call; append each call to docs/lab/paper/lit/search-log-redteam-C14.jsonl as `{"ts","rp":"RP-151","reason","source","query","hits","screened"}` (OpenAlex rerun 2026-12-04: all preregistered queries rerun unchanged, logged in openalex-rerun-2026-12-04.jsonl in this spec folder; low overlap with the Crossref set, new hits not stance-coded, base rates and verdicts unchanged; see redteam JSON)
+- [X] T003 Run queries R1..R4 on OpenAlex (per_page=10, pages 1-2), falling back to Crossref (rows=10, offsets 0,10) on HTTP 429 or budget errors, plus Crossref runs for (X) queries; record `source` per call; append each call to docs/lab/paper/lit/search-log-redteam-C14.jsonl as `{"ts","rp":"RP-151","reason","source","query","hits","screened"}` (OpenAlex rerun 2026-12-04: all preregistered queries rerun unchanged, logged in openalex-rerun-2026-12-04.jsonl in this spec folder; low overlap with the Crossref set; the 654 new hits were stance-coded on 2026-12-04 (T015), Crossref base_rate kept, verdicts unchanged; see redteam JSON)
 - [X] T004 Screen every returned hit (title + abstract) into docs/lab/paper/lit/screening-redteam-C14.csv with `work_key,title,year,reason,stance,decision,exclusion_reason`; stance in opposes|supports|mixed|irrelevant; "Unique on (work_key, reason)"; every exclude has a reason
 
 ## Phase 3: User Story 1 - Blind opposing case (P1)
@@ -55,3 +55,4 @@ MVP = US1 (blind opposing case). US2/US3 complete the deliverable; all three are
 ## Phase 6: Convergence
 
 - [X] T014 Add an explicit statement to C14-R3 and C14-R4 in docs/lab/paper/lit/redteam-C14.json that only one verified opposing/mixed work was found (with the unverified leads named) per SC-003 (partial)
+- [X] T015 Stance-code the OpenAlex rerun works of 2026-12-04 not in the Crossref screening (opposes/supports/mixed/irrelevant, directness) from title and abstract; append rows to docs/lab/paper/lit/screening-redteam-C14.csv and the rerun plus lookup calls to search-log-redteam-C14.jsonl; add base_rate_openalex_only_2026_12_04 to redteam-C14.json (done 2026-12-04: 654 rows, 35 overlap, 86 log lines; opposing share R1 7/161 -> 15/170, R2 22/171 -> 19/167, R3 2/187 -> 0/174, R4 0/190 -> 2/178 (both indirect or rank-aggregation, not dominance); verdicts unchanged)
