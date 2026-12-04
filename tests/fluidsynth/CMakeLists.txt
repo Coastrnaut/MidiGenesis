@@ -1,0 +1,52 @@
+# Per-area test list: fluidsynth (MG-652, RP-167 P4). Included by tests/CMakeLists.txt with include(), so
+# CMAKE_CURRENT_SOURCE_DIR is tests/ and CMAKE_CURRENT_BINARY_DIR is the tests build directory. Moved verbatim
+# from tests/CMakeLists.txt; register new tests of this area here.
+
+# MG-294 instrument preview / runtime-loaded FluidSynth backend. The core check runs in every preset (mock table).
+mg_test_program(mg_core_tests fluidsynth_core_check core_standalone/fluidsynth_check.cpp)
+target_link_libraries(fluidsynth_core_check PRIVATE mg_core)
+mg_apply_flags(fluidsynth_core_check)
+add_test(NAME core.fluidsynth_standalone COMMAND mg_core_tests fluidsynth_core_check)
+set_tests_properties(core.fluidsynth_standalone PROPERTIES PASS_REGULAR_EXPRESSION "fluidsynth_check: OK")
+if(MIDIGENESIS_BUILD_QT)
+    # Original substitute libraries exporting the FluidSynth entry points (not FluidSynth; never real evidence).
+    add_library(fake_fluidsynth SHARED tools/fake_fluidsynth.cpp)
+    add_library(fake_fluidsynth_incomplete SHARED tools/fake_fluidsynth.cpp)
+    target_compile_definitions(fake_fluidsynth_incomplete PRIVATE MG_FAKE_INCOMPLETE)
+    add_library(fake_fluidsynth_old SHARED tools/fake_fluidsynth.cpp)
+    target_compile_definitions(fake_fluidsynth_old PRIVATE MG_FAKE_OLD)
+    foreach(_fake fake_fluidsynth fake_fluidsynth_incomplete fake_fluidsynth_old)
+        mg_apply_flags(${_fake})
+        set_target_properties(${_fake} PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/fake_fluidsynth/$<CONFIG>/${_fake}")
+    endforeach()
+    set(_mg_fake_defs MG_FAKE_FLUIDSYNTH="$<TARGET_FILE:fake_fluidsynth>"
+        MG_FAKE_FLUIDSYNTH_INCOMPLETE="$<TARGET_FILE:fake_fluidsynth_incomplete>" MG_FAKE_FLUIDSYNTH_OLD="$<TARGET_FILE:fake_fluidsynth_old>")
+    foreach(_t test_fluidsynth_loader test_instrument_preview)
+        if(TARGET ${_t})
+            target_compile_definitions(${_t} PRIVATE ${_mg_fake_defs})
+            add_dependencies(${_t} fake_fluidsynth fake_fluidsynth_incomplete fake_fluidsynth_old)
+        endif()
+    endforeach()
+
+    # Evidence tool (developer tool, not shipped): selftest with the substitute library in the default suite.
+    mg_test_program(mg_qt_tests fluidsynth_tool tools/fluidsynth_tool.cpp)
+    target_link_libraries(fluidsynth_tool PRIVATE mg_qtsupport)
+    mg_apply_flags(fluidsynth_tool)
+    add_dependencies(fluidsynth_tool fake_fluidsynth)
+    set(_mg_qt_env "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    add_test(NAME fluidsynth.tool_selftest COMMAND mg_qt_tests fluidsynth_tool selftest --library $<TARGET_FILE:fake_fluidsynth>)
+    set_tests_properties(fluidsynth.tool_selftest PROPERTIES PASS_REGULAR_EXPRESSION "fluidsynth_tool: selftest OK" ENVIRONMENT "${_mg_qt_env}")
+
+    # Opt-in real validation (label real-fluidsynth): registered only when a user-installed FluidSynth library and an
+    # approved SoundFont are configured. The default configuration never runs it and never needs FluidSynth.
+    set(MIDIGENESIS_FLUIDSYNTH_LIBRARY "" CACHE FILEPATH "MG-294 opt-in: absolute path of a user-installed libfluidsynth DLL")
+    set(MIDIGENESIS_SOUNDFONT "" CACHE FILEPATH "MG-294 opt-in: absolute path of an approved SoundFont")
+    set(MIDIGENESIS_SOUNDFONT_MANIFEST "" CACHE FILEPATH "MG-294 opt-in: approval manifest that lists the SoundFont")
+    if(MIDIGENESIS_FLUIDSYNTH_LIBRARY AND MIDIGENESIS_SOUNDFONT AND MIDIGENESIS_SOUNDFONT_MANIFEST)
+        add_test(NAME real_fluidsynth.render COMMAND mg_qt_tests fluidsynth_tool render --library "${MIDIGENESIS_FLUIDSYNTH_LIBRARY}"
+                 --soundfont "${MIDIGENESIS_SOUNDFONT}" --manifest "${MIDIGENESIS_SOUNDFONT_MANIFEST}"
+                 --out "${CMAKE_BINARY_DIR}/real-fluidsynth/$<CONFIG>" --pieces 2)
+        set_tests_properties(real_fluidsynth.render PROPERTIES LABELS real-fluidsynth TIMEOUT 900
+            PASS_REGULAR_EXPRESSION "fluidsynth_tool: OK pieces=2 nonsilent=2" ENVIRONMENT "${_mg_qt_env}")
+    endif()
+endif()

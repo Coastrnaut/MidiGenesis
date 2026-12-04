@@ -1,0 +1,6 @@
+$ python -I scripts/premerge_check.py check --branch d119dc5bfe^ --base 8c9fb5a5^
+STALE MG-202 specs/202-mg-202-composition-state/checklists/state-quality.md (changed after gated revision 6e132d57d7)
+STALE MG-202 specs/202-mg-202-composition-state/spec.md (changed after gated revision 6e132d57d7)
+premerge_check check: FAIL (1 features in scope, 0.2 s)
+
+exit 1
