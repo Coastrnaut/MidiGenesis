@@ -65,9 +65,9 @@ core.r6_stats_parity_reference.
 - [X] T024 Re-run `cmake --preset windows-msvc`, build Release below normal (-j 8); count check `ctest --preset windows-msvc-release -N -R "^(governance\.r6_runner|governance\.r6_runner_method_gate|governance\.r6_runner_raw_p_only|governance\.r6_runner_wrong_build|governance\.r6_runner_bin_root|governance\.r6_claim_table_rules_frozen|governance\.r6_runner_refuses_changed_hash|governance\.r6_runner_null_report|governance\.r6_stats_parity|core\.r6_stats_parity_reference)"` gives Total Tests: 10
 - [X] T025 Run the ten named tests in windows-msvc-release (below normal, -j 8) and `ctest --preset windows-msvc-release -R "^(governance|docs)\." -j 8`; corpus single-reader scan (governance.r6_corpus_loader) and governance.r6_test_lists_per_area stay green
 - [X] T026 Core-release build and tests: skipped (B6, the lead's gate covers); recorded "skipped (B6, gate covers)"
-- [ ] T027 Write evidence .autonomy/evidence/MG-666/runner-selftest.json (command, exit code, log sha256, revision per named test run; home path replaced by %USERPROFILE%)
-- [ ] T028 Checklist count: `grep -c "\- \[ \]" specs/666-mg-666-preregistered-experiment-runner/checklists/*.md` prints 0 for each file
-- [ ] T029 Merge main (one go, committed at once), Release build, full `ctest --preset windows-msvc-release -j 8` (offscreen, below normal), rerun load-related timeouts alone, update evidence, commit; P9 report
+- [x] T027 Write evidence .autonomy/evidence/MG-666/runner-selftest.json (command, exit code, log sha256, revision per named test run; home path replaced by %USERPROFILE%)
+- [x] T028 Checklist count: `grep -c "\- \[ \]" specs/666-mg-666-preregistered-experiment-runner/checklists/*.md` prints 0 for each file
+- [x] T029 Merge main (one go, committed at once), Release build, full `ctest --preset windows-msvc-release -j 8` (offscreen, below normal), rerun load-related timeouts alone, update evidence, commit; P9 report
 
 ## Dependencies
 
