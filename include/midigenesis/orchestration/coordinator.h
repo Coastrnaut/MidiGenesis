@@ -31,6 +31,7 @@
 #include "midigenesis/orchestration/role.h"
 #include "midigenesis/orchestration/role_tool_session.h"
 #include "midigenesis/orchestration/state.h"
+#include "midigenesis/workspace/service.h"
 
 namespace mg::orch {
 
@@ -98,6 +99,31 @@ std::string mergeDecisionName(MergeDecision d);  // pending | kept | conflict | 
 enum class ProposalStatus { NotStaged, Staged, Restaged, Withdrawn, Applied, Rejected };
 std::string proposalStatusName(ProposalStatus s);  // not_staged | staged | restaged | withdrawn | applied | rejected
 
+// MG-834 (R6-258, RP-178 F5-08): who made a session proposal's content. Provider only when the content came from the
+// provider's answer (the lead composer's plan when its suggestion was used, proposals the model staged through the
+// role tool loop's propose tool); every proposal an offline engine computed is the offline engine's, also when the
+// provider was consulted for commentary, its budget was spent or its answer fell back; a caller's submission is the
+// person's. A scripted mock keeps its mock flag (never presented as a real model).
+enum class ProposalAuthorKind { OfflineEngine, Provider, Person };
+std::string proposalAuthorKindName(ProposalAuthorKind k);  // offline_engine | provider | person
+struct ProposalAuthor {
+    ProposalAuthorKind kind = ProposalAuthorKind::OfflineEngine;
+    std::string provider;  // provider name (provider kind only)
+    std::string model;     // model label reported by the role step ("" = not reported)
+    bool mock = false;     // a scripted mock provider (protocol test, not a real model)
+    std::string label() const;  // "offline engine" | "person" | "<provider> <model or unreported>"
+    Json toJson() const;
+    static ProposalAuthor person();
+    // Provider when the provenance used the provider (source model or mock and no fallback reason), else offline engine.
+    static ProposalAuthor fromProvenance(const Provenance& p);
+    bool operator==(const ProposalAuthor&) const = default;
+};
+inline constexpr const char* kOfflineEngineProfile = "offline";
+inline constexpr const char* kOfflineEngineModel = "offline-engine";
+// The provider labels recorded with an approval of a proposal by `author`: offline engine -> {offline, offline-engine};
+// person -> none; provider -> {sessionProfile, author model or else sessionModel} (sanitized labels, never credentials).
+std::optional<ws::ProviderRef> approvalProviderRef(const ProposalAuthor& author, std::string_view sessionProfile, std::string_view sessionModel);
+
 struct SessionProposal {
     std::string id;  // s1, s2, ... in submission order
     std::string role;
@@ -110,6 +136,7 @@ struct SessionProposal {
     std::string reason;
     std::string pendingId;  // MG-202 pending id when staged
     ProposalStatus status = ProposalStatus::NotStaged;
+    ProposalAuthor author;  // MG-834
 };
 // Deterministic merge (FR-004): stable order by (stage, order); invalid -> Invalid; overlapping an earlier Kept
 // footprint -> Conflict ("conflicts with <id> on <cells>; first wins"); else Kept. Proposals already decided
@@ -159,8 +186,10 @@ public:
     // Re-stages stale session proposals not touched by changes since their base; withdraws the others. Returns the
     // number re-staged. Never approves.
     std::size_t refresh();
-    // Adds a caller proposal (registered proposing role) that joins the next merge at the role's stage.
-    std::string submit(const std::string& role, ChangeRequest request, std::string summary = {});
+    // Adds a caller proposal (registered proposing role) that joins the next merge at the role's stage. MG-834: its
+    // author is the person unless the caller names another.
+    std::string submit(const std::string& role, ChangeRequest request, std::string summary = {},
+                       std::optional<ProposalAuthor> author = std::nullopt);
     void cancel() { cancelRequested_.store(true); }  // thread-safe
     bool cancelRequested() const { return cancelRequested_.load(); }
 
@@ -187,7 +216,7 @@ private:
     void attachTools(const std::string& role, SessionStage stage, const SnapshotPtr& snap, RoleContext& ctx);  // MG-611
     void account(const std::string& role, SessionStage stage, const std::vector<Provenance>& provs);
     void collect(const std::string& role, SessionStage stage, StepOutput&& out);
-    std::string queue(const std::string& role, SessionStage stage, ChangeRequest req, std::string summary);
+    std::string queue(const std::string& role, SessionStage stage, ChangeRequest req, std::string summary, ProposalAuthor author);
     StepOutput runRole(const std::string& role, const SnapshotPtr& snap, const RoleContext& ctx) const;
     void review(const SnapshotPtr& snap);
     void stageKept(SessionProposal& p);

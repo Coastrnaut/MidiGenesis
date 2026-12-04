@@ -84,12 +84,25 @@ Result<std::vector<StagingRecord>> sessionStagings(ws::StoreReader& reader, cons
 // orch.session.paused|closed, cand.*, ws.store.*.
 Result<StagingResult> stageOnDraft(ws::WorkspaceService& song, SessionService& sessions, ws::IdGenerator& ids, ws::UtcTime at,
                                  const SessionView& view, std::string_view candidateRecordHash, bool holdAll, std::string_view area);
+// MG-834 (R6-258, RP-178 F5-07): what a promotion took from the draft.
+struct PromotionSummary {
+    bool fastForward = false;       // main had not moved since the merge base: main now equals the draft exactly
+    std::size_t taken = 0;          // items taken from the draft by the three-way merge (0 for a fast forward)
+    std::size_t droppedLocked = 0;  // draft note changes not taken because the material is locked on main
+    ws::RevisionId baseRevision;    // merge base (common ancestor of main and the draft head)
+};
 // The person's merge of the session's draft head into main: one merge version (first parent = the main version the
-// bridge holds, second parent = draft head, content = draft head) with an MG-338 promote decision in the same
-// transaction, then a mode.decision event of subject promotion. Errors: orch.<area>.not_permitted, orch.<area>.candidate
-// (bridge not on main), ws.service.* (stale main, noop), ws.store.*.
+// bridge holds, second parent = draft head) with an MG-338 promote decision in the same transaction, then a
+// mode.decision event of subject promotion. MG-834: the content is the MG-384 three-way merge of the draft head into
+// main against their common ancestor (the merge `midigenesis_ws promote` and Edit > Merge from branch use): when main
+// has not moved since the merge base it is exactly the draft head; otherwise main's later edits are kept and every
+// non-conflicting draft change is taken; any conflict refuses with ws.merge.conflicts naming the count and the first
+// items (kind, identity, reason) and writes nothing. Errors: orch.<area>.not_permitted, orch.<area>.candidate (bridge
+// not on main), ws.merge.conflicts, ws.merge.* (nothing, no_ancestor, locked), ws.service.* (stale main, noop),
+// ws.store.*.
 Result<ModeDecision> promoteDraft(ws::WorkspaceService& song, ws::IdGenerator& ids, ws::UtcTime at, const SessionView& view,
-                                  ws::DocumentBridge& mainPerson, const TaskActor& actor, std::string rationale, std::string_view area);
+                                  ws::DocumentBridge& mainPerson, const TaskActor& actor, std::string rationale, std::string_view area,
+                                  PromotionSummary* summary = nullptr);
 
 class CollaborativeMode {
 public:
@@ -115,7 +128,8 @@ public:
     Result<ModeDecision> decideMilestone(const ws::SessionId& session, std::string_view name, DecisionChoice choice, const TaskActor& actor,
                                          std::string rationale);
     // Errors: orch.collab.not_ready (a milestone not approved), promoteDraft errors.
-    Result<ModeDecision> promote(const ws::SessionId& session, ws::DocumentBridge& mainPerson, const TaskActor& actor, std::string rationale);
+    Result<ModeDecision> promote(const ws::SessionId& session, ws::DocumentBridge& mainPerson, const TaskActor& actor, std::string rationale,
+                                 PromotionSummary* summary = nullptr);
 
 private:
     ws::UtcTime now() const;

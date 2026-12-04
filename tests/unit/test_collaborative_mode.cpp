@@ -5,6 +5,7 @@
 #include "mg_test_main.h"
 #include <QtTest>
 
+#include <algorithm>
 #include <optional>
 
 #include "../core_standalone/session_mode_fixture.h"
@@ -267,7 +268,17 @@ private slots:
         QVERIFY2(merged.ok(), merged.ok() ? "" : merged.error().message.c_str());
         const auto after = r.song->snapshot("main").take();
         const auto draft = r.song->snapshot("draft-1").take();
-        QCOMPARE(after.revision.envelopeHash, draft.revision.envelopeHash);
+        // MG-834 (R6-258, RP-178 F5-07): promotion merges the draft into main; the other person's main edit made after
+        // the draft started (velocity 33) is kept beside the draft's staged notes instead of being overwritten.
+        const auto& afterNotes = after.envelope.score.tracks[0].notes;
+        const auto& mainNote = edited.tracks[0].notes[0];
+        QVERIFY(std::any_of(afterNotes.begin(), afterNotes.end(), [&](const auto& n) {
+            return n.pitch == mainNote.pitch && n.start == mainNote.start && n.velocity == 33;
+        }));
+        for (std::size_t t = 0; t < draft.envelope.score.tracks.size(); ++t)
+            for (const auto& dn : draft.envelope.score.tracks[t].notes)
+                QVERIFY(std::any_of(after.envelope.score.tracks[t].notes.begin(), after.envelope.score.tracks[t].notes.end(),
+                                    [&](const auto& n) { return n.pitch == dn.pitch && n.start == dn.start; }));
         QCOMPARE(after.revision.parents.size(), std::size_t{2});
         QCOMPARE(after.revision.parents[0], mainHead.revision.id);
         QCOMPARE(after.revision.parents[1], draft.revision.id);

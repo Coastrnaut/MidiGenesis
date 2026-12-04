@@ -193,6 +193,18 @@ if(TARGET midigenesis_ws AND TARGET midigenesis_ws_mcp)
     set_tests_properties(cli.r6_ws_starts_without_qt_path PROPERTIES PASS_REGULAR_EXPRESSION "qt_path: OK")
 endif()
 
+# MG-834 (R6-258, RP-178 F5-09): `midigenesis_ws compose --rounds N` runs its rounds on the default song and reports
+# the stop, its detail and the rounds run (C++ check program driving the real CLI in fresh workspaces; offline).
+if(TARGET midigenesis_ws)
+    mg_test_program(mg_core_tests r6_compose_rounds_run_check ${PROJECT_SOURCE_DIR}/tests/r6/drafts_provenance/compose_rounds_run_check.cpp)
+    target_link_libraries(r6_compose_rounds_run_check PRIVATE mg_core)
+    mg_apply_flags(r6_compose_rounds_run_check)
+    add_test(NAME cli.r6_compose_rounds_run COMMAND mg_core_tests r6_compose_rounds_run_check $<TARGET_FILE:midigenesis_ws>
+             "${CMAKE_CURRENT_BINARY_DIR}/r6_compose_rounds_run")
+    set_tests_properties(cli.r6_compose_rounds_run PROPERTIES PASS_REGULAR_EXPRESSION "r6_compose_rounds_run_check: OK" TIMEOUT 900
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()
+
 # MG-653 (R6-015): fractional, malformed and no-effect parameter values on the legacy CLI (warnings, --strict, the
 # midigenesis.param_record manifest); writes the transcript r6_param_integrity.log next to the test work folder.
 add_test(NAME cli.r6_param_integrity COMMAND ${CMAKE_COMMAND} "-DCLI=$<TARGET_FILE:midigenesis>"
