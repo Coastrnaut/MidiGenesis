@@ -148,6 +148,7 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/round4_workspace.cmake")
 
 # Round 6 per-metric validity record (MG-646): metric cards in the registry and the generated validity table.
 include("${CMAKE_CURRENT_SOURCE_DIR}/r6_metric_validity.cmake")
+include("${CMAKE_CURRENT_SOURCE_DIR}/r6_mock_provider.cmake")
 
 # Build/test speed-up: these unittest modules run their cases in 4 worker processes (tests/scripts/mg_unittest_parallel.py;
 # same test name, passes only if every case passes). PROCESSORS reserves the 4 slots in the ctest -j budget.

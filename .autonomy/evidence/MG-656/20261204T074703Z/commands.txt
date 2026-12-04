@@ -1,0 +1,13 @@
+MG-656 (R6-032) evidence; revision 85b3f015313bb5ae9ad624cc703c5289b6dec647 (branch feat/mg-656-fault-injection, main merged: already up to date at 1761cd280f086d8a0a9a1c07d8834efb849c7ea3); UTC 20261204T074703Z
+1. cmake --preset windows-msvc -> exit 0
+2. cmd //c 'start /belownormal /wait /b cmake --build --preset windows-msvc-release -j 8' -> exit 0; build-release.log sha256 9566b0b96698ef3d584fd2a8ba122715c80fac0fed83d4fd423f3feb0bc81561
+3. ctest --preset windows-msvc-release -N -R "^(core\.r6_mock_provider)" -> Total Tests: 1; count-check.log sha256 4f2579a2be754ad2be1ee6acbc7979fd9da5d6606d4dc01b65d71c655b24e2f8
+4. R6RX='^^(core\.r6_mock_provider)' cmd //c 'start /belownormal /wait /b ctest --preset windows-msvc-release -R %R6RX% -j 8 --output-on-failure -V' -> exit 0, 1/1 passed; r6_mock_provider.log sha256 5509ef75f8c6e3d178cc4c77cc535ee11375c36b764728510fd4bffddd28e9d8
+5. cmd //c 'start /belownormal /wait /b ctest --preset windows-msvc-release -j 8' -> exit 8, 1213/1214 passed (test_studio_pages failed under parallel load); ctest-release-full.log sha256 13214f5243509bdbfa017fdba128277af98f3d19845954d81b79331b2512a3aa
+6. ctest --preset windows-msvc-release -R ^test_studio_pages$ --output-on-failure (alone) -> exit 0, 1/1 passed; rerun-test_studio_pages.log sha256 b0c6fbc830475fc378a7a40ae37fe6147e1d5f4f071f55c26314880b64f32b4a
+7. Core-release build and tests: skipped in the slot (lead override B6; the batch gate builds and tests windows-msvc-core-release).
+8. grep -c "\- \[ \]" specs/656-mg-656-fault-injection-decorator-over-the-scripted-mock/checklists/*.md -> specs/656-mg-656-fault-injection-decorator-over-the-scripted-mock/checklists/build.md:0 specs/656-mg-656-fault-injection-decorator-over-the-scripted-mock/checklists/requirements.md:0 
+No network, no provider contact, 0 USD. Logs hold no credentials.
+Final run after merging main (merge commit f9d8e3f94f30e5da0fb11475afa01c457c264394, main 1761cd280f086d8a0a9a1c07d8834efb849c7ea3; the merge brought ledger/docs/evidence files only):
+9. cmd //c 'start /belownormal /wait /b cmake --build --preset windows-msvc-release -j 8' -> exit 0; build-release-after-merge.log sha256 63baf54e36509e87b395a12fcfd85a6322be9cc468c2aab2c7fde7e7ed63276e
+10. cmd //c 'start /belownormal /wait /b ctest --preset windows-msvc-release -j 8' -> exit 0, 1214/1214 passed (core.r6_mock_provider included); ctest-release-full-after-merge.log sha256 c24b8ea49201eb4da8fc7fb3af99c3d9b4d684897a4388f658664eb134853b64
