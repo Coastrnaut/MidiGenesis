@@ -337,6 +337,15 @@ def main():
         if not re.fullmatch(r"R6-\d{3}", i):
             err("bad feature id " + i)
     byid = {f["id"]: f for f in feats}
+    # ledger.py validate requires every predecessor earlier in the plan: mg_order must be a topological order of all ids
+    order = prop.get("mg_order") or []
+    if sorted(order) != sorted(ids):
+        err("mg_order must list every feature id exactly once")
+    pos = {i: k for k, i in enumerate(order)}
+    for f in feats:
+        for q in f.get("predecessors", []):
+            if q in pos and f["id"] in pos and pos[q] >= pos[f["id"]]:
+                err("mg_order: %s precedes its predecessor %s" % (f["id"], q))
     for f in feats:
         keys = set(f)
         if keys - PENDING_KEYS - EXTRA or PENDING_KEYS - keys or EXTRA - keys:

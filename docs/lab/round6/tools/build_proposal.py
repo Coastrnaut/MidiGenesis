@@ -306,13 +306,15 @@ def render_proposal(feats, bl):
         "plan": AUTOCREATOR, "owner_plan": R6_DOCS + "/round6-plan.md",
         "warning": ("Research proposal, not a ledger record. Placeholder ids R6-NNN; engineering assigns MG ids when the "
                     "owner starts Round 6 and applies the records once with `python scripts/ledger.py extend`; never "
-                    "re-append. Proposal-only keys to strip or move into notes: speckit_prompts, paper_claims, theme, "
+                    "re-append. Assign MG ids in `mg_order` (batch order), not in R6 number order: `scripts/ledger.py validate` requires "
+                    "every predecessor earlier in the plan, and later R6 numbers feed early batches. Proposal-only keys to strip or move into notes: speckit_prompts, paper_claims, theme, "
                     "experiments, evidence_expected, files, kind, cost. Shared append-only registries (CMake source "
                     "lists, ctest registration, MCP tool table, CLI command table) are not file areas: the lead merges "
                     "their one-line appends."),
         "themes": THEMES,
         "batches": [{"index": k, "features": [rid(f["n"]) for f in b], "rationale": rationale[k]}
                     for k, b in enumerate(bl, 1)],
+        "mg_order": [rid(f["n"]) for b in bl for f in sorted(b, key=lambda f: f["n"])],
         "features": recs,
     }
 
