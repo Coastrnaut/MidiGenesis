@@ -351,6 +351,7 @@ private:
     QString closeFailureReason_;                       // RP-178 F2-01: why the last save on close failed
     QString closeRecoveryCopy_;                        // RP-178 F2-01: recovery copy written during this close, if any
     int askCloseAfterFailedSave();
+    void newSongCommand();                             // RP-178 F7-03
     std::function<QString()> savePathProvider_;  // MG-539
     QString askSavePath();
     qt::ExtensionHost extHost_;
