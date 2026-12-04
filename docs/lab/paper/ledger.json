@@ -3,7 +3,7 @@
  "scope": "computational-only; no participant research",
  "baseline": "6e97dd06f563ef370748d0d44026196355d76552",
  "current": "RP-165",
- "next_action": "RP-165 pass 3 (review-ms-v2); independent re-review of C08/C18 new contraries then close RP-145/155 notes; final integrate.py rerun",
+ "next_action": "RP-165 final independent review of manuscript pass 3; RP-031 stays blocked (provider runs need a new owner cap)",
  "features": [
   {
    "id": "RP-001",
@@ -3260,11 +3260,14 @@
    "kind": "writing",
    "priority": "P0",
    "acceptance": "Every audit finding answered (fixed, or rebutted with evidence) in specs/rp-165-manuscript-v2/status.md; deviation count and pinned-build scope consistent; no claim verdict or evidence count changed without an integrate.py rerun; nodes <=275 words; T10 scan 0.",
-   "status": "in_progress",
+   "status": "implemented_awaiting_review",
    "evidence": [],
    "blockers": [],
    "spec": "specs/rp-165-manuscript-v2",
-   "progress": {}
+   "progress": {
+    "passes": "pass 1 63e2d3e5, pass 2 6b2eeb7c, pass 3 686fe3c9^",
+    "reviews": "reeval-paper (23 findings), review-ms-v2 (20 findings) all answered in specs/rp-165-manuscript-v2/status.md"
+   }
   }
  ],
  "baseline_note": "Pinned 2026-12-03 at origin/main 6e97dd06 (previous value aa2f8a9c did not match docs/research.md, which names 00e82f9b; changes since 00e82f9b are listed in baseline.md).",
