@@ -160,7 +160,7 @@ F(92, "Stop rules and anytime-quality curve", "O", [R + "091", R + "010"], "T18"
 F(93, "Decision log and promotion guard", "O", [R + "091", R + "025"], "T18", "build", "offline",
   ["C20-R4", "C09-R3", "C07-R3"], [],
   ["src/orchestration/autonomy_log.cpp", "include/midigenesis/orchestration/autonomy_log.h",
-   "docs/lab/round6/contracts/autonomy-decision-log.md", "tests/r6/autonomy/log/"],
+   "docs/lab/engineering/rounds/round6/contracts/autonomy-decision-log.md", "tests/r6/autonomy/log/"],
   "Every loop step writes one record (schema mg.auto.decision/1) to the workspace before its effect is shown: step "
   "kind, iteration, input and output revision hashes, check results per field, located fault, action and its "
   "arguments, candidates considered with selection reason, stop evaluation, provider label (offline, mock, replay) and "
@@ -171,7 +171,7 @@ F(93, "Decision log and promotion guard", "O", [R + "091", R + "025"], "T18", "b
   ["core.r6_auto_decision_log", "core.r6_auto_never_promotes", "core.r6_auto_log_chain"],
   "Each scripted run yields one record per step in order with an intact hash chain; a replayed log reproduces the "
   "draft revisions; a planted loop-side promote call is refused and logged; no record contains a planted secret",
-  ["tests/r6/autonomy/log/ ctest logs", "docs/lab/round6/contracts/autonomy-decision-log.md"],
+  ["tests/r6/autonomy/log/ ctest logs", "docs/lab/engineering/rounds/round6/contracts/autonomy-decision-log.md"],
   "Behaviour: every autonomous decision is inspectable and replayable (C20-R4), and promotion stays a person's act "
   "(C09-R3, C07-R3). Basis: Cemri et al. 2025, doi:10.48550/arXiv.2503.13657 (failures of multi-agent LLM systems "
   "are diagnosed from execution traces, which requires complete step records).",
@@ -189,7 +189,7 @@ F(94, "Fault locator and failure taxonomy", "O", [R + "091", R + "018", R + "036
   "build", "offline",
   ["C05-R1", "C06-R1", "C12-R4"], [],
   ["src/orchestration/autonomy_faults.cpp", "include/midigenesis/orchestration/autonomy_faults.h",
-   "docs/lab/round6/contracts/autonomy-failure-taxonomy.md", "tests/r6/autonomy/faults/"],
+   "docs/lab/engineering/rounds/round6/contracts/autonomy-failure-taxonomy.md", "tests/r6/autonomy/faults/"],
   "A frozen failure taxonomy with stable codes in two families. Musical-check faults: tempo/metre, key (realised), "
   "length, section count or order, chord fit, register collision, recurrence over ceiling (R6-012), seam (R6-014), "
   "palette and duplicate (album, R6-099..R6-102). Process faults: provider refusal, malformed reply, lint failure, "
@@ -201,7 +201,7 @@ F(94, "Fault locator and failure taxonomy", "O", [R + "091", R + "018", R + "036
   "Each planted musical fault from R6-018 and each process fault from the mock scripts is located to the planted "
   "place and code (exact match on the answer key); unknown failures get code `unclassified` and are counted, never "
   "dropped",
-  ["tests/r6/autonomy/faults/ ctest logs", "docs/lab/round6/contracts/autonomy-failure-taxonomy.md"],
+  ["tests/r6/autonomy/faults/ ctest logs", "docs/lab/engineering/rounds/round6/contracts/autonomy-failure-taxonomy.md"],
   "Behaviour: the loop repairs a located fault rather than regenerating blindly, and every failure is counted by "
   "type (C05-R1, C06-R1, C12-R4). Basis: Tyen et al. 2024, doi:10.18653/v1/2024.findings-acl.826 (correction "
   "succeeds when the error location is given); Cemri et al. 2025, doi:10.48550/arXiv.2503.13657 (failure taxonomy "
@@ -255,7 +255,7 @@ STUDIO_EXITS = ("Exit codes are the R6-061 classes only (0 ok, 2 usage, 3 io, 4 
 F(96, "Studio CLI for autonomous runs", "O",
   [R + "061", R + "092", R + "093", R + "094", R + "095"], "T18", "build",
   "offline", ["C20-R2", "C20-R4"], [],
-  ["src/cli/studio_auto.cpp", "docs/lab/round6/contracts/auto-cli.md", "tests/r6/autonomy/cli/"],
+  ["src/cli/studio_auto.cpp", "docs/lab/engineering/rounds/round6/contracts/auto-cli.md", "tests/r6/autonomy/cli/"],
   "Headless group `auto` in the R6-061 studio table: `midigenesis_ws studio auto run --brief <json> --plan <mgl> "
   "--provider offline|mock --budget <json> --stop <json> --arm loop|best-of-n|single|resample|greedy --seed N`, `studio "
   "auto status`, `studio auto log`, `studio auto curve`, `studio auto faults`, `studio auto stop`; JSON in and out "
@@ -271,7 +271,7 @@ F(96, "Studio CLI for autonomous runs", "O",
   "reproduces byte-identical outputs on rerun; zero outbound connections (out-of-process connection poll of the "
   "child process); no command or flag promotes; no file under src/orchestration or any other mg_core module "
   "includes a src/cli header (governance scan)",
-  ["tests/r6/autonomy/cli/ transcripts", "docs/lab/round6/contracts/auto-cli.md"],
+  ["tests/r6/autonomy/cli/ transcripts", "docs/lab/engineering/rounds/round6/contracts/auto-cli.md"],
   "Behaviour: a Claude Code session can script and execute autonomous runs and their experiments headless with "
   "JSON in and out through one fixed interface (C20-R2), with the decision log as the trail (C20-R4). Basis: owner "
   "requirement 4 for Round 6 (studio CLI) and inventory row C20-R2.",

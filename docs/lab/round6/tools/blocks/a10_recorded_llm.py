@@ -47,7 +47,16 @@ same key outcomes); tempo, key and metre were met per-protocol by 100% of both C
 comes only from the 2 failed claude-direct-mgl cells at seed 2026. E57 is therefore a descriptive re-measurement on the
 evidence build with a non-circular key check, never a confirmation.
 """
-from r6_features import F, PH, THEMES, R, FIX, ENG, PTEXT_GRAMMAR
+from r6_features import F, PH, THEMES, R, FIX, ENG, PTEXT_GRAMMAR, HOLDOUT_DIR
+
+# RP-171 F8: the brief-target schema is written by R6-245 (before R6-004) so the sealed set and the main set share it.
+BRIEF_SCHEMA = "tests/fixtures/r6/brief-targets.schema.json"
+MGL_DOCS = "docs/mgl/README.md, docs/mgl/mgl-1.schema.json and the docs/samples/*.mgl examples"
+SEAL_FORMAT = ("one line per file `<sha256>  <relative path>` sorted by path, then one line `set <sha256>` where the "
+               "set hash is the sha256 of the preceding lines joined with LF")
+INSTRUMENT_PATHS = ("scripts/r6/, docs/lab/round6/experiments-r6.md, any part of docs/lab/round6/prompts.md other "
+                    "than the preamble and its own section, tests/fixtures/r6/ other than its own files, and "
+                    "src/analysis/, src/evolution/ and any metric, adherence or theory code")
 from r6_themes import th, OFF
 from r6_experiments import X, CHECK
 
@@ -150,29 +159,33 @@ F(220, "Recorded-plan corpus loader and source census", "AD", [R + "001"], "T31"
   "compare the census with the X8 counts in " + X8 + ".")
 
 F(245, "Sealed holdout authoring", "AD", [R + "001"], "T31", "research-only", "offline", [], [],
-  ["tests/fixtures/r6/holdout/sealed.sha256", "tests/r6/holdout_sealed/"],
+  ["tests/fixtures/r6/holdout/sealed.sha256", BRIEF_SCHEMA, "tests/r6/holdout_sealed/"],
   "Research-only, done by a fresh agent the lead spawns with this prompt and no other context, and without access to "
-  "the instruments: it does not read scripts/r6/, docs/lab/round6/experiments-r6.md, docs/lab/round6/prompts.md beyond "
-  "its own section, the R6-004 set or any metric, adherence or theory code. Working only from the MGL language "
-  "documentation and the brief schema (tempo, metre, key, length and section targets as checkable fields beside the "
-  "prose), it writes 12 prose briefs with JSON target sidecars and 12 independent MGL songs (no copied music, no artist "
-  "imitation), records its model id and date, stores the files in the main checkout's gitignored out/r6-holdout/ "
-  "directory (outside every slot, so a slot reset cannot delete them) and commits only "
-  "tests/fixtures/r6/holdout/sealed.sha256 (one sha256 per file plus the set hash) before batch 5, that is before the "
+  "the instruments: it reads none of " + INSTRUMENT_PATHS + ". Working only from the MGL documentation (" + MGL_DOCS + "), "
+  "it first writes and commits the brief-target schema " + BRIEF_SCHEMA + " (JSON Schema: tempo_bpm, metre, key, "
+  "length_bars and an ordered sections list as checkable fields beside the prose; R6-004 writes its sidecars to the "
+  "same schema), then writes 12 prose briefs, 12 JSON target sidecars valid against that schema and 12 independent MGL "
+  "songs (no copied music, no artist imitation; no native build, so MGL validity is checked by R6-235 at unseal), "
+  "records its model id, date and every file it read, stores the 36 files in " + HOLDOUT_DIR + " (the shared "
+  "directory of preamble P1, outside every slot, so a slot reset cannot delete them) and commits only "
+  "tests/fixtures/r6/holdout/sealed.sha256 (" + SEAL_FORMAT + ") before batch 5, that is before the "
   "runner, any instrument feature or the evidence build freeze. R6-004 lists the hash file; R6-235 unseals the files "
   "after R6-230",
   ["governance.r6_holdout_sealed"],
-  "sealed.sha256 lists 24 file hashes and one set hash in the documented format; no holdout brief or song is in the "
-  "repository; the authoring note records model id, date and the list of files the agent was allowed to read; the "
-  "commit lands in a batch before batch 5; tests named here pass",
+  "sealed.sha256 lists 36 file hashes (12 briefs, 12 sidecars, 12 MGL songs) and one set hash in the documented "
+  "format and the set hash recomputes; the brief-target schema is committed and parses; no file whose sha256 is listed "
+  "is in the repository; the authoring record names model id, date and every file read, and none of them is an "
+  "instrument path; the feature is batched before batch 5 (validator rule); tests named here pass",
   ["tests/fixtures/r6/holdout/sealed.sha256", ".autonomy/evidence/<MG>/holdout-authoring.json"],
   "Behaviour: the round has one set of LLM-written units that no instrument or entry was tuned on (M9), and its "
   "authoring is a feature with an owner, not a lead step.",
-  "A holdout file is committed, the hash file is missing before batch 5, or the agent read an instrument file.",
+  "A holdout file is committed, the hash file is missing before batch 5, or the authoring record lists an instrument "
+  "file as read.",
   "Written for the project by the feature agent; provenance note in the authoring record.",
-  [("Who writes the set?", "A fresh feature agent with no instrument access; the lead only spawns it with this "
-    "section and the MGL documentation."),
-   ("Where are the files?", "In the main checkout's gitignored out/r6-holdout/; only their hashes are committed."),
+  [("Who writes the set?", "A fresh feature agent with no instrument access; the lead only spawns it with the "
+    "preamble, this section and the MGL documentation."),
+   ("Where are the files?", "In " + HOLDOUT_DIR + " of the main checkout (preamble P1); only their hashes and the "
+    "brief-target schema are committed."),
    ("Why before batch 5?", "So the set exists, sealed, before the runner and the instruments are written.")],
   "Data plus a stdlib governance check (`python -I`) of the hash-file format and of the absence of holdout files "
   "from the repository; no C++ or CMake, so the Qt-free core is untouched.")
@@ -181,7 +194,8 @@ F(235, "Holdout unseal and verification after the evidence build freeze", "AD", 
   "research-only", "offline", [], [],
   ["tests/fixtures/r6/holdout/", "scripts/r6/corpus/unseal_holdout.py", "tests/r6/holdout/"],
   "Unseal the sealed holdout set written by R6-245 (12 briefs with target sidecars and 12 MGL songs, kept in the main "
-  "checkout's gitignored out/r6-holdout/, with only tests/fixtures/r6/holdout/sealed.sha256 committed before batch 5): "
+  "checkout's gitignored " + HOLDOUT_DIR + ", with only tests/fixtures/r6/holdout/sealed.sha256 committed before "
+  "batch 5): "
   "after R6-230 has recorded the evidence build, copy the files into tests/fixtures/r6/holdout/, verify every file and "
   "the set against sealed.sha256 and record the unseal commit; a file whose hash differs is never repaired and makes "
   "the set unusable (`not_estimable: holdout_hash_mismatch` for the entries that use it). Users of the set: E63 "
@@ -194,8 +208,9 @@ F(235, "Holdout unseal and verification after the evidence build freeze", "AD", 
   "Behaviour: the only new sealed LLM-written units of the round reach the entries after the build is frozen, so no "
   "instrument was tuned on them.",
   "A sealed file changes, or the set is unsealed before R6-230.",
-  "The R6-245 files in out/r6-holdout/; tests/fixtures/r6/holdout/sealed.sha256.",
-  [("Who unseals?", "A feature agent, after R6-230, reading out/r6-holdout/ of the main checkout."),
+  "The R6-245 files in " + HOLDOUT_DIR + "; tests/fixtures/r6/holdout/sealed.sha256.",
+  [("Who unseals?", "A feature agent, after R6-230, reading " + HOLDOUT_DIR + " of the main checkout and checking each MGL song with `midigenesis mgl check` (an "
+    "invalid song is excluded and listed, never repaired)."),
    ("Missing files?", "The entries that use the set record not_estimable with the reason; nothing else blocks.")],
   "Data plus a stdlib checker (`python -I`), no C++ or CMake, so the Qt-free core is untouched; the governance tests "
   "recompute the hashes and check the commit ancestry against the R6-230 record.")
@@ -664,3 +679,34 @@ X(65, "X2c adherence over the non-default genre presets",
   "Not applicable (check).",
   "Silent fallbacks are named and filed as defects; the paper's genre wording is limited to presets that pass.",
   weight="check", methods=[], fallback="descriptive", moves=[], support_rule="silent_fallbacks == 0")
+
+
+# ---------------------------------------------------------------- RP-171 F1: owner of the prompt key-parser merge
+F(246, "Prompt key-parser fix merge (pre-freeze parser input)", "A", [R + "001"], "T31", "build", "offline", [], [],
+  ["src/ai/ai.cpp", "include/midigenesis/ai/ai.h", "src/cli/main.cpp", "src/evolution/comparative_benchmark.cpp",
+   "tests/core_standalone/prompt_key_check.cpp", "docs/guides/prompt-aliases.md"],
+  "Merge the existing branch fix/r5-prompt-key-parser (commit 0770f7e8, MG-064: the prompt compiler reads the stated "
+  "key of all 30 MG-286 tuning prompts instead of 18, a bare tonic is major unless m or min follows, an unstated key "
+  "prints 'key not stated; using <key> (default of preset X)'; the MG-286 benchmark stays pinned to "
+  "PromptKeyGrammar::Round1) into the feature branch, resolve every conflict with main in one merge commit, keep its "
+  "tests green, and record the tempo branch decision: fix/r5-prompt-tempo-parser (16d16a5c) holds only the red phase "
+  "(failing tests, no implementation), so it is recorded as `excluded` with that commit; the record "
+  "" + ENG + "/parser-inputs.json (key: merged with the merge commit; tempo: excluded with 16d16a5c) is what R6-230 "
+  "copies into evidence-build.json. This feature owns the merge so that R6-230 never waits for a person",
+  ["core.prompt_key", "cli.prompt_key_bare", "cli.prompt_key_default", "cli.prompt_key_flat"],
+  "after the merge 0770f7e8 is an ancestor of the feature branch; the four named tests from the branch pass; "
+  "the MG-286 benchmark tests that pin PromptKeyGrammar::Round1 still pass unchanged; parser-inputs.json records the "
+  "key merge commit and the tempo branch as excluded with 16d16a5c; tests named here pass",
+  [ENG + "/parser-inputs.json", ".autonomy/evidence/<MG>/prompt-key-merge.log"],
+  "Behaviour: the evidence build parses the stated key of every tuning prompt, and the pre-freeze parser inputs have "
+  "an owning feature instead of a lead step.",
+  "0770f7e8 is not an ancestor of the freeze commit, a key test fails, or the pinned Round1 benchmark changes.",
+  "The branch's own fixtures (tests/core_standalone/prompt_key_check.cpp, the 30 MG-286 tuning prompts).",
+  [("Merge or cherry-pick?", "Merge (one merge commit) so 0770f7e8 itself becomes an ancestor and R6-230 can check "
+    "it with `git merge-base --is-ancestor`."),
+   ("Tempo branch?", "Excluded: 16d16a5c is a red phase with failing tests; finishing it is outside Round 6; the "
+    "exclusion is recorded, not silent."),
+   ("Conflicts with main?", "Resolve in favour of main's later changes plus the branch's key reading; rerun the named "
+    "tests and the existing prompt and benchmark suites (prefixes core.prompt_, cli.prompt_).")],
+  "Merge-only product change in mg_core (src/ai) and the legacy CLI; no new dependency, mg_core stays Qt-free; the "
+  "core-release build proves the boundary. The JSON record is written by hand from `git rev-parse` output.")
