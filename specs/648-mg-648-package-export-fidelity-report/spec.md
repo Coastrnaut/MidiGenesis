@@ -8,6 +8,13 @@
 
 **Input**: User description: "MG-648 (R6-027) Package export fidelity report. Why: theme T8 (Export fidelity); informs paper reasons C08-R3, C08-R1 (inventory.md; moves no claim reason). Who: people and agents using the MidiGenesis CLI and MCP tools, and experiment runners. What must be true when done: export differences are enumerable (C08). Acceptance scenarios: planted drop cases each appear in the report; no export silently drops. Failure that must be detectable: a planted drop is missing from the report."
 
+## Clarifications
+
+### Session 2026-12-04
+
+- Q: Fix drops or report? → A: Report all; fix the same-pitch overlap; others listed for later.
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound connections, 0 USD.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Every export difference is listed item by item (Priority: P1)
