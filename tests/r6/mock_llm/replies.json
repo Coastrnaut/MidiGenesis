@@ -1,0 +1,60 @@
+{
+  "format": "mg.authored_replies",
+  "version": 1,
+  "note": "Authored mock replies for MG-656 (R6-032) dry runs; written for the test, not recorded from any model.",
+  "replies": [
+    {
+      "text": "authored reply 01: TEMPO 96; KEY D minor",
+      "stop_reason": "end_turn"
+    },
+    {
+      "text": "authored reply 02: TEMPO 96; KEY D minor",
+      "stop_reason": "end_turn"
+    },
+    {
+      "text": "authored reply 03: TEMPO 96; KEY D minor",
+      "stop_reason": "end_turn"
+    },
+    {
+      "text": "authored reply 04: TEMPO 96; KEY D minor",
+      "stop_reason": "end_turn"
+    },
+    {
+      "text": "authored reply 05: TEMPO 96; KEY D minor",
+      "stop_reason": "end_turn"
+    },
+    {
+      "text": "authored reply 06: TEMPO 96; KEY D minor",
+      "stop_reason": "tool_use",
+      "tool_calls": [
+        {
+          "id": "toolu_mock_06",
+          "name": "score_summary",
+          "input": {
+            "section": "verse"
+          }
+        }
+      ]
+    },
+    {
+      "text": "authored reply 07: TEMPO 96; KEY D minor",
+      "stop_reason": "end_turn"
+    },
+    {
+      "text": "authored reply 08: TEMPO 96; KEY D minor",
+      "stop_reason": "end_turn"
+    },
+    {
+      "text": "authored reply 09: TEMPO 96; KEY D minor",
+      "stop_reason": "end_turn"
+    },
+    {
+      "text": "authored reply 10: TEMPO 96; KEY D minor",
+      "stop_reason": "end_turn"
+    },
+    {
+      "text": "authored reply 11: TEMPO 96; KEY D minor",
+      "stop_reason": "end_turn"
+    }
+  ]
+}
