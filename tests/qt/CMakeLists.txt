@@ -212,6 +212,20 @@ if(MIDIGENESIS_BUILD_QT)
     add_test(NAME gui.r6_composer_cancel_stops_request COMMAND mg_studio_tests test_r6_composer_cancel_stops_request)
     set_tests_properties(gui.r6_composer_cancel_stops_request PROPERTIES RUN_SERIAL TRUE TIMEOUT 120 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-833 (R6-257, RP-178 F5-04/F5-05/F5-06): Provider Studio limits and prices hold on the composer session and the AI
+    # song flow chain; spend is recorded in the song's ledger and shown in the Cost and tokens panel (scripted priced
+    # adapter, offscreen, no network, 0 USD). One program, two named ctests over its slot groups.
+    mg_test_program(mg_studio_tests test_r6_spend_safety ${CMAKE_CURRENT_SOURCE_DIR}/r6/spend_safety/test_spend_safety.cpp)
+    target_link_libraries(test_r6_spend_safety PRIVATE mg_core mg_gui Qt6::Test Qt6::Core Qt6::Widgets Qt6::Network)
+    target_compile_definitions(test_r6_spend_safety PRIVATE MG_FIXTURE_DIR="${MG_FIXTURE_DIR}" MG_ARTIFACT_DIR="${CMAKE_BINARY_DIR}/artifacts")
+    set_target_properties(test_r6_spend_safety PROPERTIES AUTOMOC ON)
+    mg_apply_flags(test_r6_spend_safety)
+    add_test(NAME gui.r6_composer_respects_session_limits COMMAND mg_studio_tests test_r6_spend_safety limitCostRefusedBeforeSending
+             limitRequestsHoldsExactly limitUnlimitedControl flowChainUsesStricterLimits saveFailurePausesComposer)
+    add_test(NAME gui.r6_cost_panel_shows_spend COMMAND mg_studio_tests test_r6_spend_safety costPanelShowsSummedSpend
+             costPanelUncertainAfterReopen costPanelKeyboardAndNames)
+    set_tests_properties(gui.r6_composer_respects_session_limits gui.r6_cost_panel_shows_spend PROPERTIES RUN_SERIAL TRUE TIMEOUT 300
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-530/MG-537: these suites turn accessibility on through the platform accessibility object (as Qt's own
     # accessibility tests do); QAccessible::setActive(true) does not make QAccessible::isActive() true in Qt 6.8.
     # Qt 6.8 defines Qt6::GuiPrivate with Qt6::Gui; newer Qt (6.11) ships it as a separate package.
