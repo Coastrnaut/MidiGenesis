@@ -1304,13 +1304,13 @@
      "work_key": "doi:10.48550/arxiv.2402.08115",
      "title": "On the Self-Verification Limitations of Large Language Models on Reasoning and Planning Tasks",
      "authors": "Stechly, Kaya; Valmeekam, Karthik; Kambhampati, Subbarao",
-     "year": 2024,
-     "venue": "ICLR (OpenAlex location); arXiv version read",
+     "year": 2025,
+     "venue": "Proceedings of ICLR 2025 (published version verified 2026-12-04 via OpenAlex W4391833261; arXiv v2 read, locators are v2 pages)",
      "doi": "10.48550/arxiv.2402.08115",
      "arxiv": "2402.08115",
      "openalex": "W4391833261",
-     "url": "https://arxiv.org/abs/2402.08115",
-     "version": "preprint",
+     "url": "https://proceedings.iclr.cc/paper_files/paper/2025/hash/f3c5e56274140e0420baa3916c529210-Abstract-Conference.html",
+     "version": "published",
      "access": "full_text",
      "locator": "Sec 5 and Table 1 (PDF p.7)",
      "finding": "Self-critique lowered accuracy in three of four domains (graph colouring 16% to 2%; Game of 24 5% to 3%; Mystery Blocksworld 4% to 0%) but raised Blocksworld from 40% to 55%. A sound external verifier raised it (graph colouring 16% to 34-38%; Blocksworld 40% to 60-87%). Resampling filtered only by a sound verifier gives comparable gains (graph colouring 40-44% at k = 15-25).",
@@ -2394,7 +2394,8 @@
    "field": "revised_claim",
    "previous": "For general-purpose LLMs used without music training, writing an explicit typed plan and realising it deterministically should satisfy explicit musical constraints better than direct note writing, mainly where direct writing goes structurally wrong (validity, bar-duration and bar-count bookkeeping), increasingly as constraints stack; a plan-free LLM can read an explicitly requested key and time signature as well. The plan's brief-to-target fidelity is lossy and unmeasured, the comparative evidence is two preprints whose mechanisms are not isolated, the compiler itself is untested, and checking or verifier training can raise adherence without a plan.",
    "change": "'the compiler itself is untested' -> 'the compiler's advantage is untested' (MGL compilation is tested: manuscript Table 2, X1, X5; the untested part is its advantage), matching argument-nodes/C01.md"
-  }
+  },
+  "2026-12-04 OpenAlex re-check: Stechly et al. (arXiv 2402.08115) works entry -> published ICLR 2025 (year 2024 -> 2025, version preprint -> published, openalex W4391833261); quoted numbers re-checked against the ICLR PDF in C06 (all same)"
  ],
  "displaced_reasons": [
   {

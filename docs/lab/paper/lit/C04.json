@@ -1530,13 +1530,13 @@
      "work_key": "arxiv:2402.08115",
      "title": "On the Self-Verification Limitations of Large Language Models on Reasoning and Planning Tasks",
      "authors": "Kaya Stechly; Karthik Valmeekam; Subbarao Kambhampati",
-     "year": 2024,
-     "venue": "arXiv preprint (v2, 3 Aug 2024; arXiv notes text overlap with arXiv:2310.12397)",
+     "year": 2025,
+     "venue": "Proceedings of ICLR 2025 (published version verified 2026-12-04 via OpenAlex W4391833261; arXiv v2 read, locators are v2 pages)",
      "doi": "",
      "arxiv": "2402.08115",
-     "openalex": "",
-     "url": "https://arxiv.org/abs/2402.08115",
-     "version": "preprint",
+     "openalex": "W4391833261",
+     "url": "https://proceedings.iclr.cc/paper_files/paper/2025/hash/f3c5e56274140e0420baa3916c529210-Abstract-Conference.html",
+     "version": "published",
      "access": "full_text",
      "locator": "Sec 1 (pp. 1-2); Sec 5, Table 1 and Table 2, Fig. 2 (pp. 6-8)",
      "finding": "With GPT-4 critiquing its own answers, accuracy collapsed (e.g. graph colouring 16% to 2%), largely because the LLM verifier rejected correct answers; with a sound external verifier in the loop accuracy rose in all domains (e.g. graph colouring 34-44% across feedback and resampling conditions).",
@@ -2952,7 +2952,8 @@
    "field": "reasons[C04-R4].links[arxiv:2601.13295].source_url",
    "previous": "https://arxiv.org/pdf/2601.13295"
   },
-  "2026-12-03 RP-050..053, RP-121 round 6 (review-round6-C04.json issues R6-1..R6-4): AECP bearing (same plan, free-form messaging below one agent, test-gated merges about level); RT2-01 round4_completion narrowed per round 5; CoComposer doubled AudioBox-Aesthetics mention merged; AECP and CooperBench source_url pinned to v2 after sha256 checks. R6-5 (integrate.py rerun) is the lead's step. No verdict, directness, access or cache_sha256 change."
+  "2026-12-03 RP-050..053, RP-121 round 6 (review-round6-C04.json issues R6-1..R6-4): AECP bearing (same plan, free-form messaging below one agent, test-gated merges about level); RT2-01 round4_completion narrowed per round 5; CoComposer doubled AudioBox-Aesthetics mention merged; AECP and CooperBench source_url pinned to v2 after sha256 checks. R6-5 (integrate.py rerun) is the lead's step. No verdict, directness, access or cache_sha256 change.",
+  "2026-12-04 OpenAlex re-check: Stechly et al. (arXiv 2402.08115) works entry -> published ICLR 2025 (year 2024 -> 2025, version preprint -> published, openalex W4391833261); quoted numbers re-checked against the ICLR PDF in C06 (all same)"
  ],
  "round5_review_response": [
   {
