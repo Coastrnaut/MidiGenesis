@@ -327,8 +327,12 @@ class AuditTest(unittest.TestCase):
         self.assertFails("id map: amended R6-252 maps to MG-829, expected MG-828")
 
     def test_amended_id_map_entry_drift(self):
-        next(e for e in self.x["id_map"]["features"] if e["r6"] == "R6-255")["batch"] = 99
+        next(e for e in self.x["id_map"]["features"] if e["r6"] == "R6-255")["theme"] = "T99"
         self.assertFails("amended entry R6-255 differs from the proposal")
+
+    def test_amended_id_map_batch_drift_allowed(self):
+        next(e for e in self.x["id_map"]["features"] if e["r6"] == "R6-255")["batch"] = 99
+        self.assertPasses()
 
     def test_new_proposal_feature_without_mg_id(self):
         extra = copy.deepcopy(self.x["proposal"]["features"][-1])
