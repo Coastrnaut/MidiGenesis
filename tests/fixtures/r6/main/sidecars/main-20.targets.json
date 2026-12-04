@@ -1,0 +1,48 @@
+{
+  "schema": "midigenesis.r6.brief_targets.v1",
+  "brief_id": "main-20",
+  "tempo_bpm": {
+    "value": 92,
+    "stated_in_text": true
+  },
+  "metre": {
+    "value": "4/4",
+    "stated_in_text": true
+  },
+  "key": {
+    "value": "C minor",
+    "stated_in_text": true
+  },
+  "length_bars": {
+    "value": 52,
+    "stated_in_text": true
+  },
+  "sections": {
+    "value": [
+      {
+        "name": "Intro",
+        "bars": 4
+      },
+      {
+        "name": "Verse 1",
+        "bars": 16
+      },
+      {
+        "name": "Hook 1",
+        "bars": 8
+      },
+      {
+        "name": "Verse 2",
+        "bars": 16
+      },
+      {
+        "name": "Hook 2",
+        "bars": 8
+      }
+    ],
+    "stated_in_text": false
+  },
+  "hints": {
+    "genre": "hiphop"
+  }
+}

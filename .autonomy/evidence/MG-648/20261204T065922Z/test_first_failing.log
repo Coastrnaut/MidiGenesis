@@ -1,0 +1,46 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-7/build/windows-msvc
+    Start  22: core.r6_export_drop_report
+    Start 780: cli.r6_export_report
+1/2 Test  #22: core.r6_export_drop_report .......***Failed  Required regular expression not found. Regex=[r6_export_drop_report_check: OK
+]  0.15 sec
+FAIL planted item missing: score.musicxml tempo_change tick 1920 pitch -1
+FAIL planted item missing: score.musicxml tempo_change tick 9600 pitch -1
+FAIL planted item missing: score.musicxml key_change tick 19200 pitch -1
+FAIL planted item missing: full_composition.mid key_change tick 1920 pitch -1
+FAIL planted item missing: score.musicxml chord_duration tick 0 pitch 64
+FAIL planted item missing: score.musicxml chord_duration tick 0 pitch 67
+FAIL planted item missing: score.musicxml duplicate_pitch tick 960 pitch 62
+FAIL planted item missing: full_composition.mid same_pitch_overlap tick 960 pitch 62
+FAIL planted item missing: full_composition.mid same_pitch_overlap tick 1920 pitch 65
+FAIL planted item missing: score.musicxml overlap_truncated tick 1920 pitch -1
+FAIL velocities item per part
+FAIL export_report.json written
+FAIL sidecar equals the returned report
+FAIL sidecar parses
+FAIL manifest lists the sidecar sha256
+FAIL clean song still writes the report
+FAIL one percussion_track item per drum track
+FAIL MIDI items still listed
+FAIL missing planted item is named
+r6_export_drop_report_check: 19 failure(s)
+
+2/2 Test #780: cli.r6_export_report .............***Failed  Required regular expression not found. Regex=[r6_export_report_check: OK items=[0-9]+
+]  0.20 sec
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-7\tests\scripts\r6_export_report_check.py", line 121, in <module>
+    sys.exit(main(sys.argv))
+             ^^^^^^^^^^^^^^
+  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-7\tests\scripts\r6_export_report_check.py", line 73, in main
+    with open(os.path.join(b1, "export_report.json"), "rb") as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'C:/GIT/MidiGenesis/.claude/worktrees/slot-7/build/windows-msvc/tests/r6_export_report\\planted\\export_report.json'
+
+
+0% tests passed, 2 tests failed out of 2
+
+Total Test time (real) =   0.35 sec
+
+The following tests FAILED:
+	 22 - core.r6_export_drop_report (Failed)
+	780 - cli.r6_export_report (Failed)
+Errors while running CTest

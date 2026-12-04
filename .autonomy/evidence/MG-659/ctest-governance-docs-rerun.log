@@ -1,0 +1,98 @@
+Test project <slot>/build/windows-msvc
+    Start  412: governance.workspace_sqlite_oracle
+    Start  677: governance.workspace_envelope_oracle
+    Start  699: governance.reconcile_no_side_effects
+    Start  710: docs.check
+    Start  724: docs.check_negative
+    Start  942: governance.offline_probe_negative
+    Start 1192: docs.song_album_guide_mg640
+    Start 1193: docs.song_album_guide_negative
+1/8 Test  #412: governance.workspace_sqlite_oracle .....***Failed  Required regular expression not found. Regex=[workspace_sqlite_oracle: OK
+]  0.13 sec
+Traceback (most recent call last):
+  File "<slot>\tests\scripts\test_workspace_sqlite_oracle.py", line 138, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "<slot>\tests\scripts\test_workspace_sqlite_oracle.py", line 54, in main
+    run = subprocess.run([exe, *program, str(work)], capture_output=True, text=True, timeout=120)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<python>\Lib\subprocess.py", line 548, in run
+    with Popen(*popenargs, **kwargs) as process:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<python>\Lib\subprocess.py", line 1026, in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+  File "<python>\Lib\subprocess.py", line 1538, in _execute_child
+    hp, ht, pid, tid = _winapi.CreateProcess(executable, args,
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [WinError 2] The system cannot find the file specified
+
+2/8 Test  #677: governance.workspace_envelope_oracle ...***Failed  Required regular expression not found. Regex=[workspace_envelope_oracle: OK
+]  0.12 sec
+Traceback (most recent call last):
+  File "<slot>\tests\scripts\test_workspace_envelope.py", line 67, in <module>
+    sys.exit(main(sys.argv))
+             ^^^^^^^^^^^^^^
+  File "<slot>\tests\scripts\test_workspace_envelope.py", line 29, in main
+    r = subprocess.run([str(exe), *program, str(work)], capture_output=True, text=True, timeout=120)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<python>\Lib\subprocess.py", line 548, in run
+    with Popen(*popenargs, **kwargs) as process:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<python>\Lib\subprocess.py", line 1026, in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+  File "<python>\Lib\subprocess.py", line 1538, in _execute_child
+    hp, ht, pid, tid = _winapi.CreateProcess(executable, args,
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [WinError 2] The system cannot find the file specified
+
+3/8 Test  #710: docs.check .............................***Failed  Required regular expression not found. Regex=[docs check: [0-9]+ blocks/[0-9]+ commands verified, .*[^0-9] 0 defects
+]  0.15 sec
+docs check: tool not found: <slot>/build/windows-msvc/Release/midigenesis.exe
+
+4/8 Test  #724: docs.check_negative ....................***Failed  Required regular expression not found. Regex=[docs check selftest: all [0-9]+ defects detected
+]  0.15 sec
+Traceback (most recent call last):
+  File "<slot>\tests\scripts\test_docs_check.py", line 158, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "<slot>\tests\scripts\test_docs_check.py", line 102, in main
+    clean_tree(exe, base)
+  File "<slot>\tests\scripts\test_docs_check.py", line 81, in clean_tree
+    write(root, "README.md", CLEAN_README.replace("{n}", str(strategy_count(exe))))
+                                                             ^^^^^^^^^^^^^^^^^^^
+  File "<slot>\tests\scripts\test_docs_check.py", line 39, in strategy_count
+    r = subprocess.run([str(exe), "catalog"], capture_output=True, text=True, timeout=120)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<python>\Lib\subprocess.py", line 548, in run
+    with Popen(*popenargs, **kwargs) as process:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<python>\Lib\subprocess.py", line 1026, in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+  File "<python>\Lib\subprocess.py", line 1538, in _execute_child
+    hp, ht, pid, tid = _winapi.CreateProcess(executable, args,
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [WinError 2] The system cannot find the file specified
+
+5/8 Test #1192: docs.song_album_guide_mg640 ............***Failed  Required regular expression not found. Regex=[song album guide: [0-9]+ steps, [0-9]+ commands, [0-9]+ tools, [0-9]+ metrics, [0-9]+ presets checked[^ ]* 0 defects
+]  0.15 sec
+song album guide: tool not found: <slot>/build/windows-msvc/Release/midigenesis.exe
+
+6/8 Test #1193: docs.song_album_guide_negative .........***Failed  Required regular expression not found. Regex=[song album guide selftest: all [0-9]+ defects detected
+]  0.15 sec
+song album guide: tool not found: <slot>/build/windows-msvc/Release/midigenesis.exe
+
+7/8 Test  #942: governance.offline_probe_negative ......   Passed    4.58 sec
+8/8 Test  #699: governance.reconcile_no_side_effects ...   Passed   15.41 sec
+
+25% tests passed, 6 tests failed out of 8
+
+Total Test time (real) =  15.59 sec
+
+The following tests FAILED:
+	412 - governance.workspace_sqlite_oracle (Failed)
+	677 - governance.workspace_envelope_oracle (Failed)
+	710 - docs.check (Failed)
+	724 - docs.check_negative (Failed)
+	1192 - docs.song_album_guide_mg640 (Failed)
+	1193 - docs.song_album_guide_negative (Failed)
+Errors while running CTest

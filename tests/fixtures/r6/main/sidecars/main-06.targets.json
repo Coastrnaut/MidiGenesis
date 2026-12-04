@@ -1,0 +1,56 @@
+{
+  "schema": "midigenesis.r6.brief_targets.v1",
+  "brief_id": "main-06",
+  "tempo_bpm": {
+    "value": 145,
+    "stated_in_text": true
+  },
+  "metre": {
+    "value": "4/4",
+    "stated_in_text": true
+  },
+  "key": {
+    "value": "A mixolydian",
+    "stated_in_text": true
+  },
+  "length_bars": {
+    "value": 52,
+    "stated_in_text": true
+  },
+  "sections": {
+    "value": [
+      {
+        "name": "Intro",
+        "bars": 4
+      },
+      {
+        "name": "Verse 1",
+        "bars": 8
+      },
+      {
+        "name": "Chorus 1",
+        "bars": 8
+      },
+      {
+        "name": "Verse 2",
+        "bars": 8
+      },
+      {
+        "name": "Chorus 2",
+        "bars": 8
+      },
+      {
+        "name": "Solo",
+        "bars": 8
+      },
+      {
+        "name": "Chorus 3",
+        "bars": 8
+      }
+    ],
+    "stated_in_text": true
+  },
+  "hints": {
+    "genre": "rock"
+  }
+}

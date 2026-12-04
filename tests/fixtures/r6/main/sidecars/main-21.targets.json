@@ -1,0 +1,48 @@
+{
+  "schema": "midigenesis.r6.brief_targets.v1",
+  "brief_id": "main-21",
+  "tempo_bpm": {
+    "value": 77,
+    "stated_in_text": true
+  },
+  "metre": {
+    "value": "4/4",
+    "stated_in_text": true
+  },
+  "key": {
+    "value": "F# minor",
+    "stated_in_text": true
+  },
+  "length_bars": {
+    "value": 36,
+    "stated_in_text": true
+  },
+  "sections": {
+    "value": [
+      {
+        "name": "Verse 1",
+        "bars": 8
+      },
+      {
+        "name": "Hook 1",
+        "bars": 8
+      },
+      {
+        "name": "Verse 2",
+        "bars": 8
+      },
+      {
+        "name": "Hook 2",
+        "bars": 8
+      },
+      {
+        "name": "Outro",
+        "bars": 4
+      }
+    ],
+    "stated_in_text": true
+  },
+  "hints": {
+    "genre": "hiphop"
+  }
+}
