@@ -132,6 +132,7 @@ Parameter grid (energy 0.0..1.0 step 0.1; velocity 0.5/1.0/1.5) on one fixture s
 ## Known issues
 
 - K1 File-list deviation from the prompt (A3).
+- K3 (analyze U1, MEDIUM) The no-effect example in US4 scenario 1 is confirmed or replaced by a confirmed one during implement.
 - K2 The full-song engine's own drum writer (section energies) is not covered; it has no declared `energy` parameter.
 
 ## Project Structure
