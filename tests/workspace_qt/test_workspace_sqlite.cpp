@@ -17,6 +17,8 @@
 #include <chrono>
 #include <thread>
 
+#include "midigenesis/core/build_provenance.h"
+#include "midigenesis/workspace/revision_provenance.h"
 #include "midigenesis/workspace/schema.h"
 #include "midigenesis/workspace/service.h"
 #include "midigenesis/workspace_qt/sqlite_store.h"
@@ -404,6 +406,9 @@ private slots:
         }
         {  // Turn the file back into a schema-8 workspace (test-only tampering through a separate connection).
             Raw raw(dbPath(dir));
+            QVERIFY(raw.exec(QStringLiteral("ALTER TABLE revisions DROP COLUMN build_compiler")));  // 0010 (MG-645)
+            QVERIFY(raw.exec(QStringLiteral("ALTER TABLE revisions DROP COLUMN build_fp_mode")));  // 0010 (MG-645)
+            QVERIFY(raw.exec(QStringLiteral("ALTER TABLE revisions DROP COLUMN build_type")));  // 0010 (MG-645)
             QVERIFY(raw.exec(QStringLiteral("ALTER TABLE revisions DROP COLUMN engine_version")));
             QVERIFY(raw.exec(QStringLiteral("DELETE FROM schema_migrations WHERE version > 8")));
             QVERIFY(raw.exec(QStringLiteral("PRAGMA user_version = 8")));
@@ -425,6 +430,59 @@ private slots:
         QVERIFY(store.value()->integrityProblems().value().empty());
     }
 
+    // MG-645 (R6-003): a schema-9 workspace (revisions without build provenance) upgrades in place and opens read-write;
+    // its revisions read compiler, /fp mode and build type as `unknown` (engine version kept), the head token is
+    // unchanged, the next commit records this build's provenance and the integrity check stays clean.
+    void schemaNineRevisionsLoadWithUnknownBuildProvenance() {
+        QTemporaryDir dir;
+        std::string head;
+        {
+            auto store = SqliteWorkspaceStore::open(utf8(dbPath(dir)));
+            QVERIFY(store.ok());
+            auto svc = WorkspaceService::create(*store.value(), "schema 9 song");
+            QVERIFY(svc.ok());
+            QVERIFY(svc->commit(change(svc->snapshot("main").value(), scoreWith(1)), Actor::user()).ok());
+            head = svc->snapshot("main").value().token.str();
+        }
+        {  // Turn the file back into a schema-9 workspace (test-only tampering through a separate connection).
+            Raw raw(dbPath(dir));
+            QVERIFY(raw.exec(QStringLiteral("ALTER TABLE revisions DROP COLUMN build_compiler")));
+            QVERIFY(raw.exec(QStringLiteral("ALTER TABLE revisions DROP COLUMN build_fp_mode")));
+            QVERIFY(raw.exec(QStringLiteral("ALTER TABLE revisions DROP COLUMN build_type")));
+            QVERIFY(raw.exec(QStringLiteral("DELETE FROM schema_migrations WHERE version > 9")));
+            QVERIFY(raw.exec(QStringLiteral("PRAGMA user_version = 9")));
+        }
+        auto store = SqliteWorkspaceStore::open(utf8(dbPath(dir)));
+        QVERIFY2(store.ok(), store.ok() ? "" : store.error().message.c_str());
+        QCOMPARE(store.value()->diagnostics()->userVersion, kSchemaVersion);
+        auto svc = WorkspaceService::open(*store.value());
+        QVERIFY(svc.ok());
+        auto snap = svc->snapshot("main").value();
+        QCOMPARE(snap.token.str(), head);
+        auto hist = svc->history("main", 10).value();
+        QCOMPARE(hist.size(), std::size_t(2));
+        for (const auto& h : hist) {
+            const auto p = revisionProvenance(h.record);
+            QCOMPARE(p.compiler, std::string("unknown"));
+            QCOMPARE(p.fpMode, std::string("unknown"));
+            QCOMPARE(p.buildType, std::string("unknown"));
+            QCOMPARE(p.engineVersion, std::string(kEngineVersion));
+        }
+        QVERIFY(svc->commit(change(snap, scoreWith(2)), Actor::user()).ok());
+        auto next = svc->snapshot("main").value();
+        const auto& b = mg::thisBuild();
+        const auto np = revisionProvenance(next.revision);
+        QCOMPARE(np.compiler, b.compiler);
+        QCOMPARE(np.fpMode, b.fpMode);
+        QCOMPARE(np.buildType, b.buildType);
+        QCOMPARE(np.engineVersion, b.engineVersion);
+        QVERIFY(store.value()->integrityProblems().value().empty());
+        // Reopen: the stamped values survive the round trip through SQLite.
+        auto again = WorkspaceService::open(*store.value());
+        QVERIFY(again.ok());
+        QCOMPARE(revisionProvenance(again->snapshot("main").value().revision), np);
+    }
+
     void upgradesVersionFourWorkspaceInPlace() {
         QTemporaryDir dir;
         std::string head;
@@ -439,6 +497,9 @@ private slots:
         {  // Turn the file back into a schema-4 workspace (test-only tampering through a separate connection).
             Raw raw(dbPath(dir));
             QVERIFY(raw.exec(QStringLiteral("DROP TABLE request_journal")));
+            QVERIFY(raw.exec(QStringLiteral("ALTER TABLE revisions DROP COLUMN build_compiler")));  // 0010 (MG-645)
+            QVERIFY(raw.exec(QStringLiteral("ALTER TABLE revisions DROP COLUMN build_fp_mode")));  // 0010 (MG-645)
+            QVERIFY(raw.exec(QStringLiteral("ALTER TABLE revisions DROP COLUMN build_type")));  // 0010 (MG-645)
             QVERIFY(raw.exec(QStringLiteral("ALTER TABLE revisions DROP COLUMN engine_version")));  // 0009 (research item 8)
             QVERIFY(raw.exec(QStringLiteral("DROP TABLE prompt_history")));  // MG-450 (0008)
             for (const char* idx : {"checkpoints_branch_created", "events_kind", "proposals_status", "decisions_created"})  // MG-546 (0007)
@@ -461,6 +522,9 @@ private slots:
         {
             Raw raw(dbPath(dir2));
             QVERIFY(raw.exec(QStringLiteral("DROP TABLE request_journal")));
+            QVERIFY(raw.exec(QStringLiteral("ALTER TABLE revisions DROP COLUMN build_compiler")));  // 0010 (MG-645)
+            QVERIFY(raw.exec(QStringLiteral("ALTER TABLE revisions DROP COLUMN build_fp_mode")));  // 0010 (MG-645)
+            QVERIFY(raw.exec(QStringLiteral("ALTER TABLE revisions DROP COLUMN build_type")));  // 0010 (MG-645)
             QVERIFY(raw.exec(QStringLiteral("ALTER TABLE revisions DROP COLUMN engine_version")));  // 0009 (research item 8)
             QVERIFY(raw.exec(QStringLiteral("DROP TABLE prompt_history")));  // MG-450 (0008)
             for (const char* idx : {"checkpoints_branch_created", "events_kind", "proposals_status", "decisions_created"})  // MG-546 (0007)

@@ -23,6 +23,7 @@ DDL6 = ROOT / "src" / "workspace" / "schema" / "0006_request_journal_provider_li
 DDL7 = ROOT / "src" / "workspace" / "schema" / "0007_history_indexes.sql"  # MG-546 history lookup indexes
 DDL8 = ROOT / "src" / "workspace" / "schema" / "0008_prompt_history.sql"  # MG-450 prompt history
 DDL9 = ROOT / "src" / "workspace" / "schema" / "0009_revision_engine_version.sql"  # engine version per revision (item 8)
+DDL10 = ROOT / "src" / "workspace" / "schema" / "0010_revision_build_provenance.sql"  # build provenance per revision (MG-645)
 FIX = ROOT / "tests" / "fixtures" / "workspace" / "schema"
 SCHEMA_CPP = ROOT / "src" / "workspace" / "schema.cpp"
 REQUIRED = ["schema_migrations", "workspace", "blobs", "revisions", "revision_parents", "branches", "sessions", "tasks",
@@ -271,6 +272,38 @@ class SchemaOracle(unittest.TestCase):
             with self.assertRaises(sqlite3.DatabaseError):
                 con.execute(ins, bad)
         self.assertEqual(con.execute("select count(*) from prompt_history").fetchone()[0], 2)
+        self.assertEqual(con.execute("PRAGMA foreign_key_check").fetchall(), [])
+
+    def test_migration_0010_revision_build_provenance(self):
+        # MG-645 (R6-003): three bounded columns with default 'unknown' on revisions; an existing schema-9 database
+        # upgrades in place, every existing revision keeps its row and reads 'unknown'; new values are 1..64 bytes.
+        ddl = [p.read_bytes().decode("utf-8").replace(chr(13) + chr(10), chr(10)) for p in (DDL5, DDL6, DDL7, DDL8, DDL9, DDL10)]
+        ddl10 = ddl[5]
+        self.assertIn(f'"{hashlib.sha256(ddl10.encode("utf-8")).hexdigest()}"', SCHEMA_CPP.read_text(encoding="utf-8"),
+                      "0010_revision_build_provenance.sql changed: add a new migration instead of editing a released one")
+        body = chr(10).join(x for x in ddl10.splitlines() if not x.startswith("--")).upper()
+        for word in ("DROP ", "DELETE ", "UPDATE ", "CREATE ", "VACUUM"):
+            self.assertNotIn(word, body, f"0010 must be additive ({word.strip()})")
+        con = seeded()
+        con.executescript("BEGIN;" + "".join(ddl[:5]) + "COMMIT;")
+        tables = [r[0] for r in con.execute("select name from sqlite_master where type = 'table' and name not like 'sqlite_%'")]
+        before = {t: con.execute(f"select count(*) from {t}").fetchone()[0] for t in tables}
+        rows_before = con.execute("select * from revisions order by sequence").fetchall()
+        con.executescript("BEGIN;" + ddl10 + "COMMIT;")
+        self.assertEqual(con.execute("PRAGMA user_version").fetchone()[0], 10)
+        self.assertEqual({t: con.execute(f"select count(*) from {t}").fetchone()[0] for t in tables}, before)
+        self.assertEqual([r[:-3] for r in con.execute("select * from revisions order by sequence").fetchall()], rows_before)
+        self.assertEqual(con.execute("select count(*) from revisions where build_compiler = 'unknown' and build_fp_mode = 'unknown' "
+                                     "and build_type = 'unknown'").fetchone()[0], len(rows_before))
+        rid = con.execute("select id from revisions order by sequence limit 1").fetchone()[0]
+        con.execute("update revisions set build_compiler = ?, build_fp_mode = ?, build_type = ? where id = ?",
+                    ("MSVC 19.50.35717.0", "precise", "Release", rid))
+        for col in ("build_compiler", "build_fp_mode", "build_type"):
+            for bad in ("", "e" * 65, None):
+                with self.assertRaises(sqlite3.DatabaseError):
+                    con.execute(f"update revisions set {col} = ? where id = ?", (bad, rid))
+        self.assertEqual(con.execute("select build_compiler, build_fp_mode, build_type from revisions where id = ?", (rid,)).fetchone(),
+                         ("MSVC 19.50.35717.0", "precise", "Release"))
         self.assertEqual(con.execute("PRAGMA foreign_key_check").fetchall(), [])
 
     def test_migration_0009_revision_engine_version(self):
