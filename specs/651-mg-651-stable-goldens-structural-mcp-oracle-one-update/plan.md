@@ -142,7 +142,8 @@ tests/CMakeLists.txt                      # one include() line + mcp.stdio_* arg
 - `{schema:"mg.pins.manifest/1", hash_pattern:"[0-9a-f]{64}", roots:["tests","include"], rules:[{glob, class,
   property_check?, why}], files:[{path, class, count, values? , property_check?, why}]}`.
 - `--check-pins` scans tracked files (git ls-files, or a walk for a planted non-git root) for the pattern with
-  hex-boundary guards, then: unlisted file -> fail; listed file missing -> fail; count differs -> fail; determinism
+  hex-boundary guards, then: unlisted file -> fail; listed file missing -> fail; count of a determinism or input entry differs -> fail (behaviour counts are informational: the tool
+  catalogue and examples.h change by design); determinism
   value missing -> fail ("in-place change"); behaviour without `property_check.test` or with a test name that does not
   occur in any `tests/**/CMakeLists.txt` / `tests/**/*.cmake` -> fail.
 - Determinism files: `tests/fixtures/regression/library_v*.txt`, `tests/fixtures/mgl/corpus/corpus.json`,

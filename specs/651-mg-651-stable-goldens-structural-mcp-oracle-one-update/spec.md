@@ -127,8 +127,8 @@ The lead verifying evidence needs to tell reproducibility pins from convenience 
 **Acceptance Scenarios**:
 
 1. **Given** the checked-in tree, **When** the manifest check runs, **Then** every tracked file under `tests/` and
-   `include/` that contains a SHA-256 literal is listed with a class and a constant count equal to the file's count,
-   and every listed file exists.
+   `include/` that contains a SHA-256 literal is listed with a class and its literal count (equal to the file's count
+   for `determinism` and `input` entries; informational for `behaviour` entries), and every listed file exists.
 2. **Given** a planted copy where one recorded determinism value is replaced in place, **When** the check runs,
    **Then** it fails and names the file and the missing value.
 3. **Given** a planted copy where a determinism file gains a new version (a new regression library version with a
@@ -227,7 +227,9 @@ The paper's determinism result rests on byte-exact replay. This feature must not
   contains a SHA-256 literal, with class `determinism`, `behaviour` or `input`, the literal count, for `determinism` the
   recorded values, and for `behaviour` the named property or tolerance check.
 - **FR-010**: The manifest check MUST fail when a recorded determinism value disappears (an in-place change), when a
-  SHA-256 literal appears in an unlisted file, when a count differs, or when a behaviour entry names no property check.
+  SHA-256 literal appears in an unlisted file, when the count of a `determinism` or `input` entry differs, or when a
+  behaviour entry names no property check. A `behaviour` entry's count is informational (refreshed by the `pins` class)
+  so that a tool addition or a model-reference edit, whose behaviour pins change by design, needs no manifest edit.
 - **FR-011**: `python -I scripts/repin_cause_check.py --range <rev-range>` MUST exit 1 for any non-merge commit that
   modifies an existing fixture-class file without a product change, a `Re-pin-cause:` line or an added reason entry, and
   exit 0 otherwise; usage errors exit 2. A cause line is `Re-pin-cause: <value>` at the start of a message line, where the

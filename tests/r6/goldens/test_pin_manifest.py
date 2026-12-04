@@ -122,10 +122,14 @@ def body():
         rc, out, _ = check_pins(root)
         g.check(rc == 1 and "not registered" in out, f"an unregistered property check test must fail: {out}")
         mpath.write_text(base_manifest, encoding="utf-8")
-        # count drift
+        # count drift: enforced for input and determinism entries, informational for behaviour entries
+        write(root, "include/x.h", f'// input literal {H[4]}\n// another {H[5]}\n')
+        rc, out, _ = check_pins(root)
+        g.check(rc == 1 and "include/x.h: count 1 != 2" in out, f"an input count drift must fail: {out}")
+        write(root, "include/x.h", f'// input literal {H[4]}\n')
         write(root, "tests/core/behaviour_check.cpp", f'const char* kPin = "{H[3]}";\nconst char* k2 = "{H[4]}";\n')
         rc, out, _ = check_pins(root)
-        g.check(rc == 1 and "count 1 != 2" in out, f"a count drift must fail: {out}")
+        g.check(rc == 0, f"a behaviour count change (e.g. a tool added) needs no manifest edit: {out}")
         write(root, "tests/core/behaviour_check.cpp", f'const char* kPin = "{H[3]}";\n')
 
         # 3. new versions pass after regeneration through the front end (git repo, pins class needs no binaries)
