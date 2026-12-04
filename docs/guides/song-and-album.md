@@ -126,6 +126,9 @@ Measure the compiled song and read the numbers as alarms:
   notes are tagged).
 - Over MCP: `evaluate.metrics` (with a track or section scope), `evaluate.diagnose` (bar and track slices),
   `score.summary` (which track plays in which section) and `metrics.styles` (the styles and their bands).
+- Against the brief: `midigenesis adherence song.mid --brief brief.json` (or the plan `.mgl`) lists every tempo, key,
+  meter, section, role and pitch-class item as met or not, with its region ([tutorial](tutorial.md)); over MCP
+  `evaluate.adherence`.
 
 ### S5 Critique
 
@@ -260,6 +263,7 @@ Every MCP tool, metric and preset this chapter names, with its entry in the live
 | MCP tool (midigenesis_mcp) | `evaluate.diagnose` | Recomputes one symbolic metric on bar, part and phrase slices and returns the slices that deviate from the typical value of their kind, ranked, with note ids... |
 | MCP tool (midigenesis_mcp) | `evaluate.gate` | Runs the hard validation gate on an opened project or candidate: structural validity, optional required roles and exact length, playable ranges (optional), a... |
 | MCP tool (midigenesis_mcp) | `evaluate.metrics` | Returns the symbolic registered metrics of an opened project or candidate in registry order (paged; filter by family or ids): value (omitted when unknown, ne... |
+| MCP tool (midigenesis_mcp) | `evaluate.adherence` | Compares an opened project or candidate with a brief, item by item: the MG-084 prompt items (tempo, key against the declared key with the notes-only estimate... |
 | MCP tool (midigenesis_mcp) | `evolve.rank` | Ranks the opened project and up to 16 of its candidates on stated objectives (more, less or a target band of symbolic metrics) by Pareto fronts, crowding dis... |
 | MCP tool (midigenesis_mcp) | `evolve.refine` | Refines a region of a copy of an opened project or candidate with mutation catalog proposals (hill climbing, beam, simulated annealing or Pareto acceptance)... |
 | MCP tool (midigenesis_mcp) | `evolve.refine_keep` | Runs exactly the refinement of evolve.refine (same input, same deterministic result) and keeps its best state as a temporary session candidate, so it can be... |

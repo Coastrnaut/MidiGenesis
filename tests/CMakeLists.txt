@@ -2062,6 +2062,8 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/round5_journeys.cmake")
 include("${CMAKE_CURRENT_SOURCE_DIR}/round5_handoff.cmake")
 # Round 5 whole-mix register planner (MG-638): Qt-free check and CLI smoke in every preset.
 include("${CMAKE_CURRENT_SOURCE_DIR}/round5_register_planner.cmake")
+# Research mismatch items 11a and 12: brief adherence and the full-song revision loop as product routes.
+include("${CMAKE_CURRENT_SOURCE_DIR}/brief_adherence.cmake")
 
 # Round 3 candidate comparison feedback (MG-502..MG-506): Qt-free checks in every preset.
 include("${CMAKE_CURRENT_SOURCE_DIR}/candidate_feedback.cmake")
