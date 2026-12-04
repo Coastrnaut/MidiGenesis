@@ -60,11 +60,11 @@ labelled block per acceptance scenario; each block must fail (compile or CHECK) 
 
 ## Phase 6: Polish and evidence
 
-- [ ] T022 Build windows-msvc-release (below-normal, -j 8); test-count check `ctest --preset windows-msvc-release -N -R "^(core\.r6_pin_model)"` gives Total Tests: 1
-- [ ] T023 Run `R6RX='^^(core\.r6_pin_model)'` ctest in windows-msvc-release plus `core\.(claude_connect|provider_ops)|docs\.audit_fields`; core-release build and tests skipped (B6, the gate covers them)
-- [ ] T024 Merge main (commit at once), rebuild, run the full Release ctest `-j 8` below-normal; rerun load-related timeouts alone
-- [ ] T025 Write evidence under .autonomy/evidence/MG-657/<utc>/ (commands, exit codes, log sha256, revision) and confirm `grep -c "\- \[ \]" checklists/*.md` prints 0 per file
-- [ ] T026 Final P9 report to the lead
+- [X] T022 Build windows-msvc-release (below-normal, -j 8); test-count check `ctest --preset windows-msvc-release -N -R "^(core\.r6_pin_model)"` gives Total Tests: 1
+- [X] T023 Run `R6RX='^^(core\.r6_pin_model)'` ctest in windows-msvc-release plus `core\.(claude_connect|provider_ops)|docs\.audit_fields`; core-release build and tests skipped (B6, the gate covers them)
+- [X] T024 Merge main (commit at once), rebuild, run the full Release ctest `-j 8` below-normal; rerun load-related timeouts alone
+- [X] T025 Write evidence under .autonomy/evidence/MG-657/<utc>/ (commands, exit codes, log sha256, revision) and confirm `grep -c "\- \[ \]" checklists/*.md` prints 0 per file
+- [X] T026 Final P9 report to the lead
 
 ## Dependencies
 
