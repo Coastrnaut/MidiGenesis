@@ -97,9 +97,18 @@ sitem   = "TYPE" word
 ```
 
 Sections run in order from bar 1 and define the form. `TYPE` is the section type (`INTRO`, `VERSE`, `CHORUS`,
-`BRIDGE`, `OUTRO` ...). `ENERGY a TO b` ramps note velocities across the section. `TENSION` (0..1) records the
-intended tension curve. `HARMONY` selects the named harmony the section plays (default `main`). Each item may
-appear once (`mgl.parse.duplicate_item`). The example above shows every section item.
+`BRIDGE`, `OUTRO` ...). `ENERGY a TO b` ramps note velocities across the section. `TENSION` (0..1) is stored on the
+section (the planned curve that `tension.curve_correlation` measures against) and shapes the ENGINE notes of the
+section; 0.5 is neutral, and a section without `TENSION` plays exactly as one with `TENSION 0.5`. With d = TENSION - 0.5:
+
+- dynamics: every velocity is scaled by 1 + 0.3 d (TENSION 1: +15 %, TENSION 0: -15 %);
+- pitch content (pitched tracks, not drums): a seeded share of 0.5 x 2|d| of the notes moves by one or two semitones,
+  above 0.5 to a tension tone (a scale tone outside the sounding chord and the tonic triad), below 0.5 to a stable
+  tone (a chord tone in the tonic triad). Bass notes on a chord change keep their pitch.
+
+Higher TENSION therefore raises the tonal tension proxy (MG-262) of the section and lower TENSION lowers it. THEME,
+PHRASE and PATCH notes are written material and are not changed. `HARMONY` selects the named harmony the section plays
+(default `main`). Each item may appear once (`mgl.parse.duplicate_item`). The example above shows every section item.
 
 ## HARMONY
 
@@ -118,8 +127,15 @@ The default harmony name is `main`. Bars are separated by `|`; several chords in
 `CADENCE`, `MODULATE` and `LOCK` count the expanded progression from 1.
 
 - `VOICING` is recorded; validation warns `mgl.compile.no_effect` because engines voice the chords.
-- `CADENCE` (repeatable) is checked against the chords at the given bar (default: the last bar) but does not change
-  notes; validation warns `mgl.compile.no_effect`.
+- `CADENCE` (repeatable) is checked against the chords at the given bar (default: the last bar) and shapes the ENGINE
+  notes on the last chord of that bar every time a section plays it. The target is the tonic for AUTHENTIC, PLAGAL
+  and DECEPTIVE (DECEPTIVE: the tonic of the preceding dominant, a tone of the deceptive chord) and the dominant's
+  root or fifth for HALF. Lead, winds and brass tracks land their last note of the cadence chord on the nearest
+  target pitch and hold it to the chord's end; for AUTHENTIC and DECEPTIVE the note before it steps in from the
+  leading tone or scale degree 2. Bass tracks play the chord root at the start of the cadence chord and, except for
+  HALF, of the chord before it. Chord, pad and other pitched tracks put the target on top and the root at the bottom of
+  the cadence chord's attack. Drums, THEME, PHRASE and PATCH notes are not changed. Validation warns
+  `mgl.compile.no_effect` only when no section playing the harmony reaches a goal bar with a pitched ENGINE track.
 - `MODULATE` (repeatable) changes the key from the given bar on, so later roman numerals resolve in the new key.
 - `LOCK BAR n` or `LOCK BARS a..b` (repeatable) protects harmony bars from changes by tools and agents.
 

@@ -65,7 +65,9 @@ before anything is asked. To see which preset a genre word selects, run
 The model answers with a full plan in MGL: KEY, TEMPO, sections (8 bars or more except intro and outro), 4-bar
 harmony loops, a register for every track, engines and the hook as a THEME as long as its harmony loop. Harmony and
 hook are written together. The planner's prompt carries the songwriter guide and the engine avoid list. The studio
-checks the plan, stores it and only then shows it in the Plan card. An invalid plan is sent back once with the
+checks the plan, stores it and only then shows it in the Plan card. A TEMPO or METER that differs from your brief
+does not replace it: the status names both values (stored with the proposal) and the brief's value stays unless you set
+the plan's value in the Plan editor before approving; the approval record says which you chose. An invalid plan is sent back once with the
 reasons; a plan that is still invalid is refused, and its text is kept as a local draft next to every reason, so you
 can open it with **Show refused plan**, repair it and choose **Check again**. Nothing is resent automatically.
 
@@ -124,6 +126,9 @@ Measure the compiled song and read the numbers as alarms:
   notes are tagged).
 - Over MCP: `evaluate.metrics` (with a track or section scope), `evaluate.diagnose` (bar and track slices),
   `score.summary` (which track plays in which section) and `metrics.styles` (the styles and their bands).
+- Against the brief: `midigenesis adherence song.mid --brief brief.json` (or the plan `.mgl`) lists every tempo, key,
+  meter, section, role and pitch-class item as met or not, with its region ([tutorial](tutorial.md)); over MCP
+  `evaluate.adherence`.
 
 ### S5 Critique
 
@@ -134,7 +139,10 @@ change is a candidate: it waits for your approval and never touches locked mater
 
 ### S6 Revise
 
-Repeat S3 to S5 at most 3 times, keep the best version and stop when no check improves. `evolve.refine` previews a
+Repeat S3 to S5 at most 3 times, keep the best version and stop when no check improves. Offline, without a model,
+`midigenesis_ws compose DIR --rounds 3` composes a song in a workspace and runs up to 3 critique/revision rounds itself,
+each kept round a draft candidate (over MCP `song.compose_draft`); see the
+[workspace command line](workspace-cli.md#composing-a-song-with-revision-rounds). `evolve.refine` previews a
 bounded refinement and `evolve.refine_keep` keeps its best state as a candidate; `evolve.search` and `evolve.rank`
 use the melody guard bands by default and can require that the gate passes. Every revision is a candidate you
 approve or reject in the Approvals tab.
@@ -255,6 +263,7 @@ Every MCP tool, metric and preset this chapter names, with its entry in the live
 | Kind | Name | Live catalogue entry |
 |---|---|---|
 | MCP tool (midigenesis_mcp) | `engines.search` | Searches the registered generator strategies (engines) by case-insensitive text over id, name, category and description, by category and by track role, in re... |
+| MCP tool (midigenesis_mcp) | `evaluate.adherence` | Compares an opened project or candidate with a brief, item by item: the MG-084 prompt items (tempo, key against the declared key with the notes-only estimate... |
 | MCP tool (midigenesis_mcp) | `evaluate.diagnose` | Recomputes one symbolic metric on bar, part and phrase slices and returns the slices that deviate from the typical value of their kind, ranked, with note ids... |
 | MCP tool (midigenesis_mcp) | `evaluate.gate` | Runs the hard validation gate on an opened project or candidate: structural validity, optional required roles and exact length, playable ranges (optional), a... |
 | MCP tool (midigenesis_mcp) | `evaluate.metrics` | Returns the symbolic registered metrics of an opened project or candidate in registry order (paged; filter by family or ids): value (omitted when unknown, ne... |
@@ -270,6 +279,7 @@ Every MCP tool, metric and preset this chapter names, with its entry in the live
 | MCP tool (midigenesis_mcp) | `score.notes` | Lists the notes of one track that start inside an optional 1-based inclusive bar range, ordered by start then pitch, with id, ticks, 1-based bar, tick in bar... |
 | MCP tool (midigenesis_mcp) | `score.sections` | Lists the sections of an opened project or candidate in score order (label, type, 1-based start bar, bars, energy, tension, lock flag, active_tracks: tracks... |
 | MCP tool (midigenesis_mcp) | `score.summary` | Summarizes an opened project (or one of its candidates): revision, title, key, tempo, meter, PPQ, bars, counts and per track name, role, channel, program, en... |
+| MCP tool (midigenesis_ws_mcp) | `song.compose_draft` | Composes a full song offline with the built-in engines in durable stages (plan, foundation, rhythm, orchestration) and runs the critique/revision rounds (0..... |
 | MCP tool (midigenesis_ws_mcp) | `song.export` | Returns a candidate the person approved in the studio as canonical MGL text (when its plan is attached) and a Standard MIDI File (base64, at most 180000 byte... |
 | MCP tool (midigenesis_ws_mcp) | `song.read` | The head version of a branch: revision id, the revision token a change must be prepared against, plan state, a track summary and optionally the full canonica... |
 | MCP tool (midigenesis_mcp) | `workspace.open_project` | Loads a listed project into session memory (parse + compile) and returns its revision and a short summary. The project file is read, never written. |

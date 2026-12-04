@@ -296,7 +296,8 @@ MG_TEST_MAIN_ARGS(mgl_lint_check, int argc, char** argv) {
                 CHECK_MSG(r.errors() == 0, rel + "\n" + dump(r));
                 std::size_t theme = 0, cadence = 0;
                 for (const auto& f : r.findings) {
-                    // MG-637: a HARMONY with CADENCE goals is reported as having no effect on the notes (folk and pop, one each)
+                    // MG-637: a HARMONY with CADENCE goals no ENGINE track plays is reported as having no effect on the notes; since
+                    // CADENCE is realized (research mismatch item 14) the repaired songs (folk and pop) play theirs, so none is left
                     if (f.rule == "lint.directive.no_effect" && f.path.size() > 9 && f.path.compare(f.path.size() - 9, 9, "/cadences") == 0) {
                         ++cadence;
                         continue;
@@ -305,7 +306,7 @@ MG_TEST_MAIN_ARGS(mgl_lint_check, int argc, char** argv) {
                     theme += f.rule.rfind("lint.theme.", 0) == 0 ? 1 : 0;
                 }
                 CHECK_MSG(theme == it->second, rel + ": " + std::to_string(theme) + " theme findings, expected " + std::to_string(it->second) + "\n" + dump(r));
-                const std::size_t wantCadence = (rel == "songs/folk_hill_country.mgl" || rel == "songs/pop_bright_window.mgl") ? 1 : 0;
+                const std::size_t wantCadence = 0;
                 CHECK_MSG(cadence == wantCadence, rel + ": " + std::to_string(cadence) + " cadence no-effect findings\n" + dump(r));
             }
         CHECK(plans == 21);

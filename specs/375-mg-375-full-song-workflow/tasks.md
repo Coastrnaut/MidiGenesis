@@ -45,3 +45,13 @@ Setup -> Foundational -> US1 -> US2 -> US3 -> Polish.
 
 - [X] T017 Add a check in tests/core_standalone/full_song_check.cpp with a mock that stays invalid on one window after every repair: that window is quarantined and reported in its stage, every other window is merged, repairTurns counts the repairs per US1/AC3 and Spec Edge Cases (partial)
 - [X] T018 Align data-model.md: stages store the merged draft per batch (per-window candidates only for conflicts, ParallelOptions::storeJobCandidates = false) per FR-002 (partial)
+
+## Follow-up (research mismatch item 12, 2026-12-03; defect fix, no Spec Kit run)
+
+- [X] F001 The full-song critique/revision loop was reachable only through `real_validation fullsong` (a test tool).
+  Product routes, offline only (deterministic engines, no provider): `FullSongOptions::request` (unset = the reference
+  study), CLI verb `midigenesis_ws compose DIR [--preset] [--seed] [--tempo] [--key] [--form] [--title] [--rounds 0..3]`
+  and MCP song tool `song.compose_draft` (candidate.write, `midigenesis_ws_mcp --grant-propose`). Every stage and kept
+  round is a draft candidate; main is never written; the review stage reports the newest kept round's branch. Tests
+  `core.revision_route_compose`, `workspace.ws_compose_cli`; evidence .autonomy/evidence/MG-375/fix-12-red.log and
+  fix-12-green.log. spec.md/plan.md unchanged (stale-evidence rule).
