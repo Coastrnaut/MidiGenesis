@@ -41,6 +41,9 @@ records MG-612..MG-642 as pass (31 of 32); MG-643 is the only open Round 5 recor
   prompt);
 - moved the spec artifacts' paths to `docs/lab/engineering/` and updated the spec facts (31 of 32 pass, frozen scope);
 - ticked both checklists after review;
+- after merging main (no new commits; base `67d3a1d2`) and re-running `cmake --preset windows-msvc` (the slot's
+  configuration predated a new core source file from main), built Release and ran the full Release ctest
+  (`-j 8`, below-normal): 1178/1178 passed (`closeout-ctest-release.log`);
 - proved with a scratch ledger copy (MG-643 set to pass with a gate-shaped record, live ledger untouched) that
   `final_reconcile.py` then reports `result: complete` with 0 errors and the Round 5 summary `complete` (32 of 32),
   and that `round5_handoff_check.py --ledger <copy>` stays OK with one info line for the MG-643 row until it says
