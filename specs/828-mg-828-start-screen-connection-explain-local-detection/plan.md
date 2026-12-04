@@ -99,6 +99,22 @@ Status withdraw(const OfferSnapshot& before);
   (counts runs); `setModelsPortFactory` scripted MOCK models port (asserts 0 calls); provider-factory observer (asserts 0
   chains); no `QNetworkAccessManager` created by the flow.
 
+### Test mapping
+
+| Acceptance scenario | Named test |
+|---|---|
+| US1-1, US1-2 (five not-ready states, sentence + two buttons with accessible names) | `gui.r6_connect_local_not_ready_explained` |
+| US1-3 (Compose offline -> offline, one announcement) | `gui.r6_connect_local_not_ready_explained` |
+| US1-4 (Open AI settings -> settings open, offer restored) | `gui.r6_connect_local_not_ready_explained` |
+| US1-5 (found path unchanged) | existing `test_ai_connection_e2e::localJourney` stays green |
+| US2-1 (start screen Cancel -> offered, "Not connected", key check refuses) | `gui.r6_connect_cancel_restores_offer` |
+| US2-2 (local-offer Cancel -> mode and provider restored) | `gui.r6_connect_cancel_restores_offer` |
+| US2-3 (offline session, File > Connect AI, Cancel -> offline, no new announcement) | `gui.r6_connect_cancel_restores_offer` |
+| US2-4 (zero outbound connections) | both GUI tests |
+| US3-1..US3-5 | `core.r6_online_offer_withdraw` |
+
+Each named test is run once before the implementation it guards and must fail (recorded in the evidence).
+
 ## Files
 
 | File | Change |
