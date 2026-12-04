@@ -578,27 +578,36 @@ F(290, "Round 6 Python test folders to CTest: claims docs, hardening, holdout se
   "Tests and registrations only.")
 
 # ------------------------------------------------------------------ owner decision, guard, close
-F(291, "Frozen-history checks: record their last results and port the Round 6 migration check", "AG", [SK], "T34",
-  "build", "offline", ["C20-R3"], [],
-  [RC, "scripts/round6_migration_check.py", "tests/governance/CMakeLists.txt",
-   "docs/lab/engineering/rounds/round6/retired-checks.md"],
-  "Plan step 7. Retiring checks removes tests and needs the owner's decision, which has not been given, so this feature "
-  "does not delete any. (1) Port round6_migration_check.py (Round 6 still needs it) to a mg_repo_check subcommand "
-  "under governance.round6_migration. (2) Record, for each frozen-history check (round3/4/5_migration_check.py, "
-  "benchmark_audit.py, evidence_map.py, research_backlog.py, final_reconcile.py; about 5,300 lines), its CTest names, "
-  "last verdict, output sha256 and commit in docs/lab/engineering/rounds/round6/retired-checks.md, with the proposal "
-  "that they be retired (deleted with their registrations) or ported, for the owner to decide. These files stay Python "
-  "until the owner decides; the close test allowlists them by name. " + HARNESS + " " + PARITY + " " + PORTABLE,
-  ["governance.round6_migration", "governance.r6_retired_checks_recorded", "governance.r6_repo_check_batch_parity"],
-  "governance.round6_migration keeps its name and verdict in C++ (parity record); retired-checks.md lists each frozen "
-  "check's test names, last verdict, output sha256 and commit, and the check that reads it fails on a planted missing "
-  "row; no frozen-history test is removed; tests named here pass",
-  ["docs/lab/engineering/rounds/round6/retired-checks.md", ".autonomy/evidence/<MG>/parity.md"],
-  "Behaviour: the frozen checks' results are on record, so the owner can decide on retirement with the facts.",
-  "A frozen check is removed without the owner's decision, or its record is missing.", "The current tree.",
-  [("Why not retire them now?", "Retiring removes tests; the owner has not agreed (engineering, 2026-12-04). The "
-    "decision is left to the owner outside this round's features.")],
-  "One ported check, one record page and registrations.")
+F(291, "Retire the round 3-5 migration audits and the R1/R2 frozen-history checks", "AG", [SK], "T34", "build",
+  "offline", ["C20-R3"], [],
+  [RC, "scripts/round3_migration_check.py", "scripts/round4_migration_check.py", "scripts/round5_migration_check.py",
+   "scripts/benchmark_audit.py", "scripts/evidence_map.py", "scripts/research_backlog.py", "scripts/final_reconcile.py",
+   "scripts/round6_migration_check.py", "tests/governance/CMakeLists.txt", "tests/catalog/CMakeLists.txt",
+   "tests/regression/CMakeLists.txt", "tests/scripts/", "docs/lab/engineering/rounds/round6/retired-checks.md"],
+  "Plan step 7, owner decision 2026-12-04 (\"Yes, retire them\", relayed by engineering): the round 3-5 migration "
+  "audits (round3/4/5_migration_check.py) and the R1/R2 frozen-history checks (benchmark_audit.py, evidence_map.py, "
+  "research_backlog.py, final_reconcile.py; about 5,300 lines) are retired with their tests, not ported. (1) On the "
+  "feature's base commit run each one once and record in docs/lab/engineering/rounds/round6/retired-checks.md, per "
+  "CTest name: last verdict, exit code, output sha256 (output files kept under .autonomy/evidence/<MG>/retired/), "
+  "the commit and the script's blob hash. (2) In one commit delete the seven scripts, their harnesses under "
+  "tests/scripts/ and their CTest registrations, and remove every reference to them from the remaining checks, CMake "
+  "files and scripts (the ledger tools that import final_reconcile or baseline helpers keep working; anything still "
+  "needed moves into mg_ledger or mg_repo_check). (3) round6_migration_check.py is still needed by Round 6: port it "
+  "to a mg_repo_check subcommand under governance.round6_migration. " + HARNESS + " " + PARITY + " " + PORTABLE,
+  ["governance.r6_retired_checks_recorded", "governance.round6_migration", "governance.r6_repo_check_batch_parity"],
+  "retired-checks.md lists every retired CTest name with its last verdict, exit code, output sha256, commit and "
+  "script blob hash, and the stored outputs match those hashes; `ctest -N` differs from the base commit by exactly "
+  "the retired names; `git grep` finds no reference to the seven deleted scripts or their test names outside "
+  "docs/lab, specs/ and .autonomy/; governance.round6_migration keeps its name and verdict in C++; tests named here "
+  "pass",
+  ["docs/lab/engineering/rounds/round6/retired-checks.md", ".autonomy/evidence/<MG>/retired/",
+   ".autonomy/evidence/<MG>/parity.md"],
+  "Behaviour: frozen-history checks are retired with their last results kept as evidence.",
+  "A retired check has no recorded result, a live check is removed, or a remaining check still references a retired "
+  "one.", "The current tree.",
+  [("Are the historical records changed?", "No: specs, the ledger, evidence folders and docs/lab records that name "
+    "these checks stay as they are; only live code, CMake and tests stop referencing them.")],
+  "Deletions, one record page, one ported check and registrations; no product source change.")
 
 F(292, "Portability guard for the tooling", "AG", [SK, LB], "T34", "build", "offline", ["C20-R3"], [],
   [RC, "tests/governance/CMakeLists.txt"],
@@ -623,7 +632,7 @@ F(293, "Close: no Python or PowerShell tooling outside the allowed places, docs 
   "its reason: docs/lab/** (research and experiments), .specify/** (vendored Spec Kit), .autonomy/evidence/** "
   "(frozen evidence measurements), scripts/r6/** and the tests/r6 folders that test it (the Round 6 experiment and "
   "paper-evidence pipeline, owner's experiments exception), scripts/daw/ableton/** (Live runs it), "
-  "scripts/owner/hyperv-clean-vm.ps1 (Hyper-V), and the eight frozen-history checks R6-291 records, by name, until the owner decides on them. Remove "
+  "scripts/owner/hyperv-clean-vm.ps1 (Hyper-V). Remove "
   "the run-gates.ps1 and agent_slot.ps1 wrappers and any `runpy` stubs; write scripts/README.md (what is left and "
   "why); switch CLAUDE.md (engineering sections, command names only), CONTRIBUTING.md and the guides to `cmake "
   "--workflow --preset gate`, `cmake -P cmake/agent_slot.cmake` and mg_ledger, with their docs checks. The guard then holds the rule for every later feature. " + PORTABLE,
