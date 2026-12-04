@@ -12,6 +12,7 @@
 #include <string>
 #include <vector>
 
+#include "midigenesis/ai/claude_connect.h"
 #include "midigenesis/ai/privacy.h"
 #include "midigenesis/ai/provider.h"
 #include "midigenesis/core/json.h"
@@ -37,7 +38,8 @@ inline constexpr std::size_t kMaxAuditRecords = 1000;
 inline constexpr const char* kAuditRecordFields[] = {"seq",          "provider",      "provider_kind",   "mock",           "model",
                                                      "schema_hash",  "request_hash",  "response_hash",   "tools",          "stop_reason",
                                                      "stop_reason_raw", "latency_ms", "failure_code",    "failure_kind",   "failure_status",
-                                                     "request_id",   "usage"};
+                                                     "request_id",   "usage",         "selection",       "pinned_model",   "pin_held",
+                                                     "capability_probe"};
 // Written only when it applies: the requested (pinned) model id when the provider served a different id (mismatch item 3).
 inline constexpr const char* kAuditRecordOptionalFields[] = {"requested_model"};
 inline constexpr const char* kAuditTranscriptFields[] = {"request", "response_text", "tool_calls", "stop_reason", "usage", "redaction_altered"};
@@ -78,6 +80,13 @@ struct AuditRecord {
     int failureStatus = 0;
     std::string requestId;  // secret-redacted
     TokenUsage usage;
+    // MG-657 (R6-044): the run's model selection on every record. selection: none | pinned | newest | best_available
+    // (older audits read as none); pinnedModel: the pin, empty unless pinned; pinHeld: false only when a pin exists and
+    // the requested or served id differs from it; capabilityProbe: always not_probed (no probe request is ever sent).
+    std::string selection = "none";
+    std::string pinnedModel;
+    bool pinHeld = true;
+    std::string capabilityProbe = kCapabilityProbeNotProbed;
     std::optional<AuditTranscript> transcript;
 };
 
@@ -95,6 +104,10 @@ struct SessionAudit {
     std::vector<AuditRecord> records;
     int overflow = 0;  // records not stored because of kMaxAuditRecords
     std::string acceptedScoreHash;
+    // MG-657 (R6-044): the run's model selection (JSON "model_selection", the run-record fragment of
+    // selectionRecordToJson). Set it from ConnectResult::selection before the first call; RecordingProvider stamps
+    // every record from it and, for a pinned run, refuses a request for any other model before the provider sees it.
+    ModelSelectionRecord modelSelection;
 };
 
 Json auditToJson(const SessionAudit& a);

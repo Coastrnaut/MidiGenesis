@@ -367,3 +367,6 @@ if(Python3_FOUND)
     add_test(NAME governance.r6_spec_frozen_at_gate COMMAND ${Python3_EXECUTABLE} -I "${_mg652}/test_spec_frozen.py")
     set_tests_properties(governance.r6_premerge_freshness governance.r6_ledger_lint PROPERTIES TIMEOUT 300)
 endif()
+
+# MG-651 (R6-249) stable goldens: structural MCP oracle, one update path, pin classes, re-pin causes (one include block).
+include("${CMAKE_CURRENT_SOURCE_DIR}/r6/goldens/goldens_tests.cmake")
