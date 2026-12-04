@@ -176,6 +176,11 @@ network) for the clean, `-dirty` and outside-git captures.
 - The source commit is captured at configure time; slot builds that are not reconfigured after new commits report the
   commit of the last configure (preamble: evidence builds configure fresh, so evidence is exact).
 
+- Analyze D1 (LOW): constitution V names a native Debug build; slots skip Debug under the owner speed rules and B6, and
+  the lead's gate compiles Debug and runs the core tests on the Release core build.
+- Analyze A1 (LOW): SC-002 is measured on the schema-9 upgrade case and the older-schema tampering cases of the SQLite
+  suite (the established pattern for additive migrations), not on a corpus of real user workspaces.
+
 ## Complexity Tracking
 
 No constitution violations.
