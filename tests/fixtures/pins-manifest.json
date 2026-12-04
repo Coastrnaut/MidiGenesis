@@ -160,6 +160,11 @@
         "test": "mcp.stdio_modern",
         "what": "protocol shape (ids, jsonrpc, one of result/error, line count, stderr) and the shared tool catalogue"
       }
+    },
+    {
+      "glob": "tests/fixtures/r6/holdout/sealed.sha256",
+      "class": "determinism",
+      "why": "MG-649 sealed holdout: SHA-256 of every sealed brief, target and song (files under out/r6-holdout); a sealed value never changes in place"
     }
   ],
   "files": [
