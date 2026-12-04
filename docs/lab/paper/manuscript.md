@@ -859,7 +859,7 @@ Appendices D-I keep the detailed text of the first revision, moved out of the ma
 
 Every experiment ran on the pinned build `6e97dd06`, which Section 3 describes. The rows below record behaviour and
 documentation that changed on the main branch afterwards (all on 2026-12-03), from the claims-versus-code audit
-(Section 5.12; item numbers refer to its list). None of them changes an X1-X7 number.
+(Section 5.12; item numbers refer to its list in Appendix G.10). None of them changes an X1-X7 number.
 
 **Table A1.** Changes after the pinned build.
 
@@ -1101,7 +1101,7 @@ gates, a copy-risk check and a revise loop, and it checks its axes for redundanc
 StruSpec reports invariance, known-groups or gaming tests of symbolic metrics meant as quality diagnostics. Such checks are standard
 construct-validity practice, so our X6 and MG-287 tests are a methodological difference, not a new method; they test
 the system's own metrics, which capture selected constructs only (Yang and Lerch 2020; Lerch et al. 2025).
- SeraEdit reports constructed-error
+SeraEdit reports constructed-error
 detection, false refusals and a same-reviewer task review. IteraSong reports functional task success and no perceptual
 evaluation. Okuda and Jo give a qualitative performance report. WeaveMuse and MusicAgent report no evaluation.
 
@@ -1225,7 +1225,7 @@ inconsistently: generation treats them as soft, the genre specialist checks temp
 0.01 BPM tolerance and proposes a clamp, and the AI layer warns only beyond ±10%. The engines need no model training. Rules
 encode known constraints, so written constraints hold by construction, at the cost of encoding them by hand
 (Fernández and Vico 2013; Herremans et al. 2017). Appendix C.2 summarises the evidence on parameter control.
- Section 5.3 shows how far parameter control holds for two of our parameters.
+Section 5.3 shows how far parameter control holds for two of our parameters.
 
 ### E.4 Provider layer (implemented, tested-repo, observed)
 
@@ -1273,7 +1273,7 @@ curated subset of at most 20 strict tools from the MCP registry. The tools only 
 changes are staged as proposals. No role gets shell, network, file or code tools. In the baseline inventory
 (unpinned binary) the MCP server listed 70 tool contracts (65 distinct operations and 5 variants); the README states
 69. The paper build tree has no MCP server executable, so this count was not re-taken on the pinned build and the
-discrepancy is unresolved. In exploratory logs, tool use ranged from 0 to 520 calls depending on settings (Section 5.9).
+discrepancy is unresolved. In exploratory logs, tool use ranged from 0 to 520 calls depending on settings (Section 5.11).
 
 ### E.6 Song workspace (implemented, tested-repo, tested-X4)
 
@@ -1299,7 +1299,7 @@ small diversity archive (up to five candidates at least 0.05 apart in root-mean-
 `src/analysis/ranking.cpp:142-157`). A candidate with an unknown objective is incomparable for dominance, so it stays
 in the first front, and is ordered by a score averaged over its known objectives only. Other components handle
 unknown values differently: the composite excludes them and rescales, and the diversity search imputes 0.5
-(`src/evolution/diversity_search.cpp:187`); the claims-versus-code audit (Section 5.10), read on the main branch,
+(`src/evolution/diversity_search.cpp:187`); the claims-versus-code audit (Section 5.12), read on the main branch,
 counts four different rules. The discovery lab's shortlist skips semantic near-duplicates in rank order; MCP
 `evolve.search` does not use the archive and evaluates at most 64 candidates (population at most 16, at most 8
 generations). The command-line `campaign`, by contrast, evolves on the composite score alone
@@ -1824,7 +1824,7 @@ as substrings.
 twice in separate processes (all pairs byte-identical and equal to the run's hashes); repeated 3 roundtrips (values
 equal to the run's); and confirmed the plan's commit order, the input counts and that no measure, arm, exclusion or
 test departed from the plan. Its presentation fixes (post hoc labels, removal of tempo p values against P-text, one key
-p per pairing, b and c counts, the parser-coverage reading) are applied above and in Section 5.10.
+p per pairing, b and c counts, the parser-coverage reading) are applied above and in Section 5.8.
 
 ### G.9 Earlier negative results
 
@@ -1942,7 +1942,7 @@ Three are deferred.
 | RQ19: originality screening error rates | Deferred | A command-line or harness entry point to the core screening (a product change), synthetic positive and negative controls, and lawful reference material; even then, the screen sees only user-chosen references |
 
 In the existing logs, any comparison across these arms is confounded by model, settings, prompt version and run
-count. We therefore report them only as exploratory observations (Section 5.9).
+count. We therefore report them only as exploratory observations (Section 5.11).
 
 ## Appendix I. Threats, limitations and claims in full
 
@@ -2005,7 +2005,7 @@ First-revision text (X1-X7); Sections 7-9 summarise it and add X8.
   environment drift are measured leading causes of failed re-execution (Trisovic et al. 2022; Samuel and Mietchen
   2024).
 - **Offline path only.** No X1-X7 experiment involved a language model. The LLM-planning part of the architecture is
-  covered by exploratory logs and by X8's offline replay of recorded plans (Section 5.10); no model is called.
+  covered by exploratory logs and by X8's offline replay of recorded plans (Section 5.8); no model is called.
 - **Material.** The briefs sample 24 of 52 presets with template prose, but 19 of the 24 seed-1 prose projects used
   for X4-X7 are `progressive_trance`. The MGL fixtures were written by one research session. Neither set represents
   real users' requests.
