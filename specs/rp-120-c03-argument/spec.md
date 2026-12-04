@@ -40,8 +40,21 @@ Resolved autonomously with documented defaults (no owner questions asked).
 - Q: How are unreviewed links shown? → A: A "(unreviewed)" marker after each work merged in revision 3.
 - Q: Which experiments are listed? → A: X1 (determinism, one machine) and X3 (density strong, energy weak); another X
   only if `experiments.md` attributes its result to procedural engines.
-- Q: What is the file format? → A: Markdown, heading `## C03`, six bold-labelled fields in the `argument-map.md`
+- Q: What is the file format? → A: Markdown, heading `### C03 (RP-120) - <title>` (updated 2026-12-03, RP-002 T049: was `## C03`; all 20 nodes now use this heading form), six bold-labelled fields in the `argument-map.md`
   order (final wording, warrant, qualifiers, counterargument, experiments, edges), ready for the lead to paste.
+
+### Session 2026-12-03 (checklist review, after delivery)
+
+- Q: Where does each field's content come from? → A: Final wording: `revised_claim` in `lit/C03.json` (shortened, not
+  changed in meaning). Warrant and qualifiers: the counted links, argument notes and `revised_text` of C03-R1..R4 in
+  `lit/C03.json`. Counterargument: the C03 section of `counterarguments.md` plus contrary entries and
+  `redteam_response` in `lit/C03.json` (red team RP-140). Experiments: X results in `experiments.md`. Edges: the
+  provisional dependencies in `argument-map.md` and the other claims' nodes.
+- Q: Must the warrant cover every reason? → A: Yes: it names each of R1-R4 by ID and states in one clause what each
+  contributes; a reason that was replaced (C03-R3, now checkability; the old R3 is in `displaced_reasons`) is cited
+  in its current form.
+- Q: When is the "(unreviewed)" marker removed? → A: When a `review-round*-C03.json` file records the independent
+  re-review of that work; the delivered node carries none because every cited work was reviewed by round 8.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -97,7 +110,8 @@ explicitly corrects a provisional dependency in `argument-map.md`.
 - **FR-003**: The node MUST be about 250 words or fewer (at most 275).
 - **FR-004**: Every factual statement MUST trace to a counted or newly merged link of C03, a `counterarguments.md`
   entry or an X1-X7 result; unreviewed links MUST be marked as such.
-- **FR-005**: The final wording MUST not claim better music or measured complementarity with LLMs.
+- **FR-005**: The final wording MUST not claim better music or measured complementarity with LLMs, and MUST agree in
+  meaning with `revised_claim` in `lit/C03.json` at the time of writing.
 - **FR-006**: The counterargument MUST be chosen by the umbrella rule and answered or conceded explicitly.
 - **FR-007**: Experiments MUST include X1 and X3 with their scope limits and any result against the claim.
 - **FR-008**: Edges MUST name claim IDs and a relation each.

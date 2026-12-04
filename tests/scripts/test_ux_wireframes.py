@@ -17,8 +17,8 @@ import ux_wireframes as wf  # noqa: E402
 class WireframeTests(unittest.TestCase):
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp(prefix="mg311_"))
-        shutil.copytree(ROOT / "docs" / "round3" / "ux", self.tmp / "docs" / "round3" / "ux")
-        self.wd = self.tmp / "docs" / "round3" / "ux" / "wireframes"
+        shutil.copytree(ROOT / "docs" / "lab" / "engineering" / "rounds" / "round3" / "ux", self.tmp / "docs" / "lab" / "engineering" / "rounds" / "round3" / "ux")
+        self.wd = self.tmp / "docs" / "lab" / "engineering" / "rounds" / "round3" / "ux" / "wireframes"
         self.svg = self.wd / "compose-1280x720.svg"
 
     def tearDown(self):
@@ -136,7 +136,7 @@ class WireframeTests(unittest.TestCase):
         self.assertFails("ERROR keyword recovery recovery-1920x1080.svg")
 
     def test_doc_not_listing_screen(self):
-        doc = self.tmp / "docs" / "round3" / "ux" / "wireframes.md"
+        doc = self.tmp / "docs" / "lab" / "engineering" / "rounds" / "round3" / "ux" / "wireframes.md"
         self.sub(doc, r"<!-- wireframes:begin -->", "<!-- wireframes:begun -->")
         self.assertFails("ERROR doc wireframes.md")
 

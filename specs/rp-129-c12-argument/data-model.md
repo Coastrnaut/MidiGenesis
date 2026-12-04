@@ -9,7 +9,7 @@
 | Strongest counterargument + response | register entry; concession on trade-off, rebuttal on scope | counterarguments.md §C12 |
 | Experiments | none tests C12; X4 substrate only; §4 exploratory costs | experiments.md §2, §3 X4, §4 |
 | Edges | qualifies C04, C05, C06; depends on C09, C10, C11 | argument-map.md dependency structure |
-| Check | "pending adversarial check (lead)" | rp-002 FR-007 |
+| Check | "review-round6-C12 — revise, applied; closed (adversarial-review.md, Round 2 (node checks)) [updated 2026-12-03]" | rp-002 FR-007 |
 
 ## Edge
 `{from: C12, to: C04|C05|C06|C09|C10|C11, relation: qualifies|depends on, justification: one line, status: proposed}`

@@ -1,0 +1,66 @@
+{
+ "reviewer": "independent-review-round7-C17",
+ "date": "2026-12-03",
+ "scope": "Round-7 independent re-review of C17-R2 thin-reason candidates (Harmonix Set; Collins et al. 2016) found by the thin-reason search of 2026-12-03. Verdicts copied verbatim from the independent reviewer's scratch file review-C17-R2.json (reviewer independent-review-thin-2026-12-03); the lead applied the required fixes. Sorts after review-round6-C17.json; links not listed keep their earlier verdicts.",
+ "method": "Reviewer did not rely on the candidate file's conclusions. Identity resolved via Crossref REST (plain UA, no email) for ACM/Cambridge DOIs, DataCite REST for Zenodo and arXiv DOIs, and the arXiv API for version/journal_ref; OpenAlex not called (openalex pending). sha256 recomputed with sha256sum on C:/GIT/MidiGenesis/docs/pdf; all equal the recorded values. Full text re-extracted by the reviewer (pdftotext -layout and -raw, per-page extraction to confirm page locators; Park Fig. 3 rendered with pdftoppm and read visually). Countability judged with tools/integrate.py countable() semantics (identity ok, locator yes, finding yes, verdict supports) plus access == full_text and provenance.",
+ "source_review": "independent-review-thin-2026-12-03 (scratch review-C17-R2.json)",
+ "links": [
+  {
+   "reason": "C17-R2",
+   "reviewer": "independent-review-round7-C17",
+   "work_key": "doi:10.5281/zenodo.3527870",
+   "identity": "ok (DataCite: 'The Harmonix Set: Beats, Downbeats, and Functional Segment Annotations of Western Popular Music'; Nieto, McCallum, Davies, Robertson, Stark, Egozy; 2019; rights CC BY 4.0, openAccess; PDF header: Proc. 20th ISMIR, Delft, pp. 565-572)",
+   "identity_ok": "yes",
+   "openalex": "openalex pending",
+   "sha256_check": "match (a7febefa...068552, docs/pdf/C17-R2-harmonix.pdf)",
+   "locator_checked": "yes: Sec 3.1 and 3.2 on PDF p. 3 (p. 567); Sec 3.3, Fig. 4 and Fig. 5 on PDF p. 4 (p. 568). Correction: the 81.1% downbeat figure is on PDF p. 5 (p. 569, Fig. 7 text), not p. 568.",
+   "finding_accurate": "yes: 912 tracks; segments per track centred around 10-11 and unique labels per track around 6-7 (text, from Fig. 4 histograms) vs about 4 unique segments in the Beatles set; 'chorus' and 'verse' dominate (Fig. 5); 81.1% of segments start on a downbeat.",
+   "verdict": "supports",
+   "directness": "indirect",
+   "access": "full_text (Zenodo, CC BY 4.0)",
+   "full_text": "read: Sec 1-3 in full",
+   "notes": "Supports only the first premise of the revised reason (recurring material is pervasive in popular songs), and narrowly: about 10-11 labelled segments over 6-7 distinct labels implies roughly 4 sections per track re-use a label, with chorus and verse most frequent. It is an independent corpus (Harmonix/Pandora annotators) from Dai et al. (CMU) and Van Balen et al. Caveats to carry in the link: label recurrence is not material identity (verses differ in lyrics and may vary); audio annotations, not symbolic; values are histogram centres stated in the text; the vocabulary is not unified (e.g. 'inst' and 'instrumental'), which would inflate distinct-label counts and so makes the recurrence estimate conservative; genre skewed to EDM/dance; says nothing on recognisability, hooks or generation. The finding sentence should not say 'so annotated sections typically recur' without the label-not-material caveat. Countable: yes, as an indirect link to the pervasiveness premise only."
+  }
+ ],
+ "contrary_reviews": [
+  {
+   "reason": "C17-R2",
+   "reviewer": "independent-review-round7-C17",
+   "work_key": "doi:10.1017/s0890060414000687",
+   "identity": "ok (Crossref: 'Developing and evaluating computational models of musical style'; Collins, Laney, Willis, Garthwaite; AI EDAM 30(1):16-43; published online 2015, issue 2016)",
+   "identity_ok": "yes",
+   "openalex": "openalex pending",
+   "sha256_check": "match (467623eb...4cb872, docs/pdf/C17-R2-collins.pdf)",
+   "locator_checked": "yes, with correction: Sec 4.2 system definitions (p. 35-36), Sec 4.3.2 B*-vs-A and B*-vs-B contrasts on PDF p. 21 (p. 36); Table 3 is on PDF p. 23 (p. 38), not pp. 36-37; Sec 5.1 discussion of the null on PDF p. 25 (p. 40).",
+   "finding_accurate": "yes for the numbers: 16 concertgoers + 16 experts, 32 stimuli; neither B* vs A (pattern inheritance) nor B* vs B (tighter parameters) reached significance; B* vs B increase 0.429 (concertgoers) and 0.421 (experts). Note B* vs B is a parameter-tightening contrast, not a repetition contrast; only B*/B vs A bears on inherited repetition.",
+   "verdict": "contrary",
+   "directness": "direct",
+   "access": "not open: PDF served free by cambridge.org, but the article carries '(c) Cambridge University Press 2015' with a fee code and Crossref licence https://www.cambridge.org/core/terms; no CC licence found. Not countable.",
+   "full_text": "read: Abstract, Sec 4.2-4.3.3, Table 3, Sec 5.1",
+   "notes": "Not countable (access not open; and as a null it does not support the reason). As a contrary/qualifier entry it is accurate but weak: stimuli were 45 beats (about 15 bars) faded out, judges spent about two minutes per excerpt, and the authors themselves attribute the null to short listening and to harmony/melody being modelled too poorly for repetition to matter (Sec 5.1), so it is an underpowered null on 'stylistic success' of Chopin-style mazurkas, not evidence that recurrence does not help. Some judges valued unity from repetition (Sec 5.1). It is consistent with the reason's existing caution ('more repetition is not shown to be better'); if recorded, record it in contrary with this framing and the publisher-terms access note, never in links.",
+   "accurate": "yes for the numbers: 16 concertgoers + 16 experts, 32 stimuli; neither B* vs A (pattern inheritance) nor B* vs B (tighter parameters) reached significance; B* vs B increase 0.429 (concertgoers) and 0.421 (experts). Note B* vs B is a parameter-tightening contrast, not a repetition contrast; only B*/B vs A bears on inherited repetition."
+  }
+ ],
+ "reasons": [
+  {
+   "id": "C17-R2",
+   "countable_links": 3,
+   "direct_links": 1,
+   "comment": "Dai 2020 (direct), Van Balen 2015 (indirect), Harmonix Set (indirect, pervasiveness premise only). Collins et al. 2016 contrary only (access not open; weak null). Meets the 3-link target."
+  }
+ ],
+ "required_fixes": [
+  "Harmonix finding carries 'a repeated label does not mean identical material' (applied).",
+  "Harmonix locator: the 81.1% downbeat figure is on p. 569 (Fig. 7 text), not p. 568 (applied).",
+  "Collins et al. 2016 recorded only as a contrary entry, access 'not open', Table 3 on p. 38, with its weak-null limitations (applied)."
+ ],
+ "summary": "Harmonix: count (supports, indirect, narrow: pervasiveness premise only) after adding the label-not-material caveat and the p. 569 locator fix. Collins: not countable (not open access, Cambridge terms; and a null); optional contrary/qualifier entry. C17-R2 would reach 3 counted links (1 direct).",
+ "missed_contrary": [],
+ "totals": {
+  "links_reviewed": 1,
+  "supports": 1,
+  "partial": 0,
+  "contrary_entries_reviewed": 1,
+  "directness_changed": []
+ }
+}

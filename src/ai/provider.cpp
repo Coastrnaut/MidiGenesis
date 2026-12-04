@@ -182,9 +182,11 @@ std::optional<ProviderFailure> validateRequest(const StructuredRequest& r, const
         if (!names.insert(t.name).second) return invalid("duplicate tool name");
     }
     if (r.outputSchema && !r.outputSchema->isObject()) return invalid("the output schema must be a JSON object");
-    if (!r.tools.empty() && !c.toolUse) return unsupported("this provider does not support tool use");
-    if (r.outputSchema && !c.structuredOutput) return unsupported("this provider does not support structured output");
-    if (!r.system.empty() && !c.systemPrompt && c.kind != ProviderKind::Offline) return unsupported("this provider does not accept a system prompt");
+    // Declared capabilities (fix 2026-12-03): the adapter's own statement, never measured by a probe request.
+    if (!r.tools.empty() && !c.toolUse) return unsupported("this provider does not declare tool use support");
+    if (r.outputSchema && !c.structuredOutput) return unsupported("this provider does not declare structured output support");
+    if (!r.system.empty() && !c.systemPrompt && c.kind != ProviderKind::Offline)
+        return unsupported("this provider does not declare system prompt support");
     if (c.maxOutputTokens > 0 && r.maxTokens > c.maxOutputTokens) return invalid("maximum output tokens exceed the provider limit");
     return std::nullopt;
 }

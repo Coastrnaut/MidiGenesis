@@ -44,7 +44,7 @@ MVP = US1 (the node's argument). US2 adds the edges for the lead's merge.
 
 ## Phase 6: Convergence
 
-- [ ] T011 Lead: adversarial check of `docs/lab/paper/argument-nodes/C07.md` before merging it into `argument-map.md`: (a) Agrawal et al. in the counterargument is a reviewed C07 contrary entry from `counterarguments.md` (allowed by FR-004; SC-002 names only links), (b) Bailis et al. is marked unreviewed pending RP-062 T012, (c) 275 words is at the FR-003 maximum above the ~250 target; node state until then: written, awaiting the lead's adversarial check (missing/partial; owned by the lead)
+- [X] T011 Lead: adversarial check of `docs/lab/paper/argument-nodes/C07.md` before merging it into `argument-map.md`: (a) Agrawal et al. in the counterargument is a reviewed C07 contrary entry from `counterarguments.md` (allowed by FR-004; SC-002 names only links), (b) Bailis et al. is marked unreviewed pending RP-062 T012, (c) 275 words is at the FR-003 maximum above the ~250 target; node state until then: written, awaiting the lead's adversarial check (missing/partial; owned by the lead) — done: lit/review-round3-C07.json node_review (Agrawal et al. allowed as a contrary entry, Bailis marker stale and removed, 275 words within FR-003)
 
 ## Phase 7: Convergence
 
@@ -53,7 +53,7 @@ MVP = US1 (the node's argument). US2 adds the edges for the lead's merge.
 - [X] T014 Add the X4 limit that stale cases are whole older scores, so any check refuses them (whole-score granularity), to the Experiments field of `docs/lab/paper/argument-nodes/C07.md`, per review-round3-C07.json node_review issue 4 (missing)
 - [X] T015 Drop the Qualifiers sentence on C09 source sharing (Edges already states it) and keep the node <= 275 words with six fields, per review-round3-C07.json node_review issue 6 and FR-003 (partial)
 - [X] T016 Record in `specs/rp-124-c07-argument/contracts/node.md` the reading that reviewed contrary entries from `counterarguments.md` (e.g. Agrawal et al.) may be cited in the Counterargument field under FR-004, which SC-002's link-only wording does not override, per review-round3-C07.json node_review issue 2 (partial)
-- [ ] T017 Lead: adversarial check and merge of the revised node into `argument-map.md` (missing; owned by the lead)
+- [X] T017 Lead: adversarial check and merge of the revised node into `argument-map.md` (missing; owned by the lead) — done: lit/review-round4-C07.json and review-round5-C07.json node_review, node applied in ad170529; C07 listed in argument-map.md Claim nodes and Edges (64d59a13); ledger RP-124 done ef1b3dff
 
 ## Phase 8: Convergence
 
@@ -92,3 +92,20 @@ Note (T025, 2026-12-03): node is 275 words by wc -w (limit 275), six fields, no 
 - [X] T035 Validate: C07.json parses and keeps indent=1 format; every reason link has non-empty source_url and access full_text; simulate counts (R1 4/1, R2 5/1, R3 3/0, R4 4/2); `python -I scripts/quality_gate.py scan` clean; record node word count as a note, per FR-003/FR-004 and the brief (missing)
 
 Note (T035, 2026-12-03): node is 275 words by wc -w on the whole file (limit 275; same rule as rounds 3-5), six fields. Counts simulated with tools/integrate.py load_reviews()/countable() and the revision-3 provenance gate: R1 4/1, R2 5/1, R3 3/0, R4 4/2 (unchanged). Eight revision-2 links have no source_url (allowed by the revision < 3 rule; unchanged). quality_gate scan: 0 wording hits. Map edits left to the lead: argument-map.md 'P3 needs P4 ... (C05 -> C07)' and C06.md reciprocity of 'supports C06'.
+
+## Phase 12: Warrant joining clause (RP-002 FR-002, checklist review 2026-12-03)
+
+- [X] T036 Add the FR-002 joining clause to the Warrant of docs/lab/paper/argument-nodes/C07.md (RP-002 T046): "Jointly, R1-R3 make refusals change nothing; R4 confines edits." (revised_claim sentence 1; C07-R1..R4 revised_text). Trims: R1 "refuses proposals predating an intervening commit, missing write skew" (same content); Experiments "stale, locked-track, invalid edits ...; stale cases whole older scores; no AI actor, concurrency, crash, false-refusal test" (all four SC-003 scope limits kept). Six fields 271 -> 275 (RP-002 rule: six field lines, bold labels included; heading, bullet markers, Check excluded); Edges unchanged
+- [X] T037 Update the node heading in spec.md, contracts/node.md and data-model.md from `## C07` to `### C07 (RP-124) - <title>` and the SC-001 counting note from whole-file `wc -w` to the RP-002 rule, with dated notes (RP-002 T049)
+
+## Phase 13: Convergence
+
+- [X] T038 Update quickstart.md step 1: it counts the whole file with `split()` (spec SC-001 now uses the RP-002 rule) and checks labels `**Final wording` and `**Counterargument`, which the node no longer uses (`**Claim (final)`, `**Strongest counterargument`), so it prints False for two fields; replace with the RP-002 six-field count and the six current labels per SC-001 (contradicts) — done: quickstart.md step 1 replaced with the RP-002 six-field count over the current labels (Claim (final), Warrant, Qualifiers, Strongest counterargument, Experiments, Edges) with a dated note; command run: prints `6 275`
+
+## Phase 14: Joining-clause review (independent reviewer, 2026-12-03)
+
+- [X] T039 Review the T036 joining clause and trims against lit/C07.json, FR-002 and review-round3..5-C07 — done: "R1-R3 make refusals change nothing" blurred which reason refuses and which keeps state; now "Jointly, refusals change nothing (R1-R3) and R4 confines region edits." (R1 stale and R3 locked refusals, R2 all-or-nothing; R4 region operations; within Claim (final)); trims keep every review-required limit (whole older scores; no AI actor, concurrency, crash, false-refusal test); to stay at 275: Qualifiers "Section locks guard only metadata at commit" (section implied by the subject). Six fields 275 by the RP-002 rule
+
+## Phase 15: Convergence
+
+- [x] T040 Add the Check line to the C07 node (it has none) in the recorded form "- **Check:** review-round5-C07 — revise, applied; closed (adversarial-review.md, Round 2 (node checks))" (lead decision 2026-12-03), outside the word count, per rp-002 FR-007 and the umbrella contract (missing) — open: C07 node edits belong to the agent holding C03-C08 (lead) — done: Check line added to C07 (2026-12-03), word count unchanged (275)

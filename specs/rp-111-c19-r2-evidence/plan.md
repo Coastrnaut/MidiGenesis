@@ -31,7 +31,9 @@ Per-candidate verification table: `specs/rp-111-c19-r2-evidence/verification.md`
 candidate; other reasons and claim-level fields unchanged by RP-111; `ctest --preset windows-msvc-release -R
 "^(governance|docs)\."` unaffected.
 
-**Target Platform**: shared checkout `C:/GIT/MidiGenesis`.
+**Target Platform**: research worktree `C:/GIT/MidiGenesis/.claude/worktrees/research-paper` (branch research/paper,
+owner rule 2026-12-03); PDFs in the shared gitignored cache `C:/GIT/MidiGenesis/docs/pdf/`. On a keyed OpenAlex HTTP 429
+the worker uses Crossref, DataCite, the arXiv API or Europe PMC (never keyless OpenAlex) and logs the 429.
 
 **Project Type**: research evidence record.
 

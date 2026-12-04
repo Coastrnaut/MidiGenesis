@@ -1,0 +1,65 @@
+{
+ "reviewer": "independent-review-round6-C19",
+ "date": "2026-12-03",
+ "scope": "Round-6 independent re-review of C19-R2 thin-reason candidates (Liu et al. BMM-Det; Park et al. 2024) found by the thin-reason search of 2026-12-03. Verdicts copied verbatim from the independent reviewer's scratch file review-C19-R2.json (reviewer independent-review-thin-2026-12-03); the lead applied the required fixes. Sorts after review-round5-C19.json; links not listed keep their earlier verdicts.",
+ "method": "Reviewer did not rely on the candidate file's conclusions. Identity resolved via Crossref REST (plain UA, no email) for ACM/Cambridge DOIs, DataCite REST for Zenodo and arXiv DOIs, and the arXiv API for version/journal_ref; OpenAlex not called (openalex pending). sha256 recomputed with sha256sum on C:/GIT/MidiGenesis/docs/pdf; all equal the recorded values. Full text re-extracted by the reviewer (pdftotext -layout and -raw, per-page extraction to confirm page locators; Park Fig. 3 rendered with pdftoppm and read visually). Countability judged with tools/integrate.py countable() semantics (identity ok, locator yes, finding yes, verdict supports) plus access == full_text and provenance.",
+ "source_review": "independent-review-thin-2026-12-03 (scratch review-C19-R2.json)",
+ "links": [
+  {
+   "reason": "C19-R2",
+   "reviewer": "independent-review-round6-C19",
+   "work_key": "arxiv:2107.09889",
+   "identity": "ok (DataCite 10.48550/arXiv.2107.09889 and arXiv API: title as recorded; Liu, He, Gong, Zhang, Yang, Yan; v1 2021-07-21, v2 2023-07-02; no journal_ref; DataCite rights CC BY 4.0)",
+   "identity_ok": "yes",
+   "openalex": "openalex pending",
+   "sha256_check": "match (da00083d...b63d0cd0, docs/pdf/C19-R2-bmmdet.pdf)",
+   "locator_checked": "yes: Sec 2 type definitions (PDF p. 3); Sec 4.1-4.2 datasets and metrics (PDF p. 5); Table 1 (PDF p. 6); Table 3 (PDF p. 7)",
+   "finding_accurate": "yes for the numbers: Table 3 baselines (TF-IDF, Tversky, Sum Common, Ukkonen) 1.00 on 'transposition' (= segment reordering), 0.82-0.98 on pitch shift (key change), 0.90-0.96 on duration variance, 0.04-0.14 on melody change; BMM-Det 1.00 / 0.98 / 1.00 / 0.33. Table 1 real-life (29 positive pairs) top-1 accuracy 0.655 / 0.655 / 0.724 / 0.759, BMM-Det 0.828. Sec 4.3 text swaps BMM-Det's pitch-shift and duration figures relative to Table 3, as the candidate noted.",
+   "verdict": "supports",
+   "directness": "direct",
+   "access": "full_text (arXiv v2, CC BY 4.0)",
+   "full_text": "read: Sec 1-2, 4.1-4.3, Tables 1-3",
+   "notes": "Supports the narrowed reason's main clause directly on symbolic melodies: n-gram similarity reliably surfaces near-literal copies (reordered, transposed) and mostly misses heavily altered ones (VAE melody+rhythm change, 0.04-0.14). Required corrections before merge: (1) the entailment overreaches: 'duration variance' re-times every note of the copied fragment, i.e. a re-rhythmed copy, and pitch-based n-gram measures still found it at 0.90-0.96, so this paper must NOT be cited for the reason's 're-rhythmed ... can pass unflagged' clause (it partly cuts against it for pitch-only features); cite it for near-literal vs heavily altered only. (2) 'Accuracy' is top-1 source ranking among the test songs, not a flag at a threshold, and both test sets are positives only, so no false-positive rate exists, consistent with 'error rate unmeasured'. (3) Melody-change cases are VAE outputs the authors say may not legally count as plagiarism, so low recall there is partly a label-validity issue. (4) Per-type n in Table 3 is not stated; baselines' hyperparameter tuned on 80% of MPD-Set; preprint, method authors evaluate. Independent of Yin et al. and Malandrino et al. Countable: yes, direct, with the narrowed entailment."
+  },
+  {
+   "reason": "C19-R2",
+   "reviewer": "independent-review-round6-C19",
+   "work_key": "doi:10.5281/zenodo.14877451",
+   "identity": "ok (DataCite: 'Quantitative Analysis of Melodic Similarity in Music Copyright Infringement Cases'; Park, Kim, Jung, Park, Kim, Nam; 2024; CC BY 4.0; PDF header Proc. 25th ISMIR, San Francisco)",
+   "identity_ok": "yes",
+   "openalex": "openalex pending",
+   "sha256_check": "match (cc833647...8356cb, docs/pdf/C19-R2-park.pdf)",
+   "locator_checked": "yes: Sec 4.1 (p. 802); Sec 4.7, Fig. 3 and Sec 5.1 (p. 803, Fig. 3 read from a rendered image); Table 2 and Sec 5.2 (pp. 803-804)",
+   "finding_accurate": "yes: 116 transcribed cases (32 infringed, 66 denied, 18 settled), 108 analysed; Fig. 3 (all features, TV*TF*IDF) AUC about 0.55-0.69 and accuracy about 0.60-0.69 across dictionary sizes, perceptual correlation about 0.43-0.72; Table 2 N=39: AUC 0.79 / ACC 0.79 vs Yuan2 0.73 / 0.75; N=17: 0.94 / 0.94. Accuracy threshold chosen as the best on the same cases (Sec 4.7), and the reported Table 2 configuration was chosen per subset (footnote 14), so both are in-sample.",
+   "verdict": "partial",
+   "directness": "direct",
+   "access": "full_text (Zenodo/ISMIR, CC BY 4.0)",
+   "full_text": "read in full (8 pages)",
+   "notes": "Agree with the candidate: partial, not counted. Ground truth is court outcomes, which the authors say depend on lyrics, access, arrangement and protectability, so the study measures agreement of a similarity score with rulings rather than flagging of near-literal overlap against a reference set. It corroborates the reason's error-rate clause (moderate AUC on the full set, optimistic in-sample subsets) and fits as a qualifier beside the existing Yuan et al. contrary entry (Yuan2 0.75 on 40 cases = the reason's 30/40). Independent of the counted links (KAIST group)."
+  }
+ ],
+ "contrary_reviews": [],
+ "additional_read_qualifier_check": "arxiv:2610.09075 (COPYCAT): scratch copy sha256 25e7380b...b9328 matches; Table 1 recall values 95.2% / 30.6% / 15.0% / 10.3% for the CLEWS threshold confirmed in the scratch text. Audio, not symbolic; not in docs/pdf; not reviewed for counting.",
+ "reasons": [
+  {
+   "id": "C19-R2",
+   "countable_links": 3,
+   "direct_links": 3,
+   "comment": "Yin et al. 2022, Malandrino et al. 2022, Liu et al. (BMM-Det; narrowed to near-literal vs heavily altered copies, not the re-rhythmed clause; no false-positive rate; model-generated alterations). Velardo and Park et al. partial, not counted."
+  }
+ ],
+ "required_fixes": [
+  "BMM-Det entailment narrowed to near-literal vs heavily altered copies (0.04-0.14 baselines, 0.33 BMM-Det); not cited for re-rhythmed copies passing unflagged (applied).",
+  "BMM-Det limitations note no false-positive rate (top-1 ranking, positives only) and model-generated alterations (applied).",
+  "Park et al. 2024 recorded as a partial qualifier, not counted (applied)."
+ ],
+ "summary": "BMM-Det: count (supports, direct) with the entailment narrowed to near-literal vs heavily altered and not cited for the re-rhythmed clause. Park et al.: partial, direct, not counted (qualifier). C19-R2 would reach 3 counted links (3 direct).",
+ "missed_contrary": [],
+ "totals": {
+  "links_reviewed": 2,
+  "supports": 1,
+  "partial": 1,
+  "contrary_entries_reviewed": 0,
+  "directness_changed": []
+ }
+}

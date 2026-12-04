@@ -42,6 +42,9 @@ Resolved autonomously with documented defaults (research lead brief, autonomous 
 - Q: ChatMusician is both a supporting link and a contrary item; is that a duplicate? → A: No; it is kept in both
   lists with different findings (malformed output from general LLMs vs low error after fine-tuning). Duplicates
   are checked within one list only.
+- Q: (Checklist review) If 4 sentences cannot hold both the cost-side concession and the design clause, which
+  yields? → A: The design clause yields (research.md D4 fallback); the concession of the strongest counterevidence and
+  of the cost-side items is never dropped.
 - Q: Does this task run new searches? → A: No; C01-R2 already meets 3/1. Only verification queries are logged.
 - Q: (Lead decision, Phase B) Where are cached PDFs kept? → A: `docs/pdf/` (gitignored; owner instruction);
   `out/paper-cache` is only the legacy fallback named in the umbrella spec.
@@ -107,9 +110,15 @@ task.
   writes; `.specify/feature.json` untouched.
 - **FR-009**: Merged items MUST stay unreviewed until the lead's independent re-review; the task ends "implemented,
   awaiting re-review".
-- **FR-010**: Quotes under 15 words; open-access full text only.
+- **FR-010**: Quotes under 15 words; open-access full text only; no paywall bypass; the OpenAlex key is sent only as
+  a bearer header and never printed or logged.
 - **FR-011**: Any statement in the note about this system's design MUST be labelled as a design property and MUST
-  NOT be presented as literature support.
+  NOT be presented as literature support. A "design property of this system" is a statement about how MidiGenesis
+  itself behaves (here: output is validated after generation, not constrained by token masking) whose source is the
+  product's own code or docs, not a cited work; in the note it is introduced as this system's design (for example
+  "in this system, ...") and carries no citation.
+- **FR-012**: The `argument_note` MUST NOT claim that typed output or grammar checks improve musical quality; the
+  reason and its links concern validity only.
 
 ### Key Entities
 

@@ -28,11 +28,12 @@ bypass. No `no_direct_search` (Progent is a counted direct link). Research only;
 candidate; other reasons unchanged; AgentDojo identity fields match the arXiv record;
 `ctest --preset windows-msvc-release -R "^(governance|docs)\."` unaffected.
 
-**Target Platform**: shared checkout `C:/GIT/MidiGenesis`.
+**Target Platform**: research worktree `C:/GIT/MidiGenesis/.claude/worktrees/research-paper` (branch
+research/paper; the shared checkout was used before the owner's 2026-12-03 worktree rule).
 
 **Project Type**: research evidence record.
 
-**Performance Goals**: shares the C10 budget of 60 OpenAlex calls; no arXiv fetches expected.
+**Performance Goals**: shares the C10 budget of 60 OpenAlex calls; no arXiv fetches expected; any fetch at least 3 s apart, 60 s wait on HTTP 429.
 
 **Constraints**: lawful open access; quotes under 15 words; writes limited to the three lit files; no
 `.specify/feature.json`; re-read `lit/C10.json` before editing (other C10 features edit sibling reasons).

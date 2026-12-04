@@ -10,39 +10,40 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 Are all three round-2 note points (derivative of R1/R2; SeraEdit measurement shared with R2; IteraSong pre-mutation) required? [Completeness, Spec §FR-002]
-- [ ] CHK002 Is the treatment of the partial links (Haerder-Reuter, Berenson) specified? [Completeness, Spec §FR-008]
-- [ ] CHK003 Is the completion cost required to be conceded with its figures? [Completeness, Spec §FR-003, §Clarifications]
+- [x] CHK001 Are all three round-2 note points (derivative of R1/R2; SeraEdit measurement shared with R2; IteraSong pre-mutation) required? [Completeness, Spec §FR-002] (Met: FR-002 (derivative, shared SeraEdit measurement, IteraSong pre-mutation))
+- [x] CHK002 Is the treatment of the partial links (Haerder-Reuter, Berenson) specified? [Completeness, Spec §FR-008] (Met: FR-008 and Clarification 2 (partial, kept, not cited))
+- [x] CHK003 Is the completion cost required to be conceded with its figures? [Completeness, Spec §FR-003, §Clarifications] (Met: FR-003 and Clarification 3 (34/110, 73 vs 105, -8.18 points))
 
 ## Requirement Clarity
 
-- [ ] CHK004 Is "duplicate contrary entry" defined by explicit fields (work, locator, finding)? [Clarity, Spec §FR-004]
-- [ ] CHK005 Is the conflict between the input's "de-duplicate" request and the clarified decision to keep both Gray entries resolved explicitly? [Conflict, Spec §Input, §Clarifications]
+- [x] CHK004 Is "duplicate contrary entry" defined by explicit fields (work, locator, finding)? [Clarity, Spec §FR-004] (Met: FR-004 and checklist-review Clarification: duplicate = same work_key and locator)
+- [x] CHK005 Is the conflict between the input's "de-duplicate" request and the clarified decision to keep both Gray entries resolved explicitly? [Conflict, Spec §Input, §Clarifications] (Met: Clarification 1: de-duplicate satisfied by checking; both Gray entries stay)
 
 ## Requirement Consistency
 
-- [ ] CHK006 Are the ledger baseline (2 verified, 0 direct) and the current state (4 counted, 2 direct) reconciled in the context? [Consistency, Spec §Context, SC-001]
-- [ ] CHK007 Is the statement that IteraSong and SeraEdit are from independent groups consistent with the claim that R4 is derivative of R1/R2? [Consistency, Spec §US1]
+- [x] CHK006 Are the ledger baseline (2 verified, 0 direct) and the current state (4 counted, 2 direct) reconciled in the context? [Consistency, Spec §Context, SC-001] (Met: checklist-review Clarification: ledger baseline predates evidence round 2)
+- [x] CHK007 Is the statement that IteraSong and SeraEdit are from independent groups consistent with the claim that R4 is derivative of R1/R2? [Consistency, Spec §US1] (Met: checklist-review Clarification: independent groups versus logical derivation)
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK008 Can SC-002 (no duplicate contrary entries) be checked mechanically from the record? [Measurability, Spec §SC-002]
-- [ ] CHK009 Can SC-003 (derivative status and completion cost in the note) be checked against fixed phrases or facts? [Measurability, Spec §SC-003]
+- [x] CHK008 Can SC-002 (no duplicate contrary entries) be checked mechanically from the record? [Measurability, Spec §SC-002] (Met: checklist-review Clarification: SC-002 mechanical work_key plus locator test)
+- [x] CHK009 Can SC-003 (derivative status and completion cost in the note) be checked against fixed phrases or facts? [Measurability, Spec §SC-003] (Met: checklist-review Clarification: SC-003 fixed phrase and 34/110 figure)
 
 ## Edge Case Coverage
 
-- [ ] CHK010 Is the path defined for an unexpected new direct study (verify, revision 3, unreviewed)? [Edge Case, Spec §Edge Cases]
-- [ ] CHK011 Is the "already compliant, no edit" outcome defined and recorded? [Edge Case, Spec §Edge Cases]
+- [x] CHK010 Is the path defined for an unexpected new direct study (verify, revision 3, unreviewed)? [Edge Case, Spec §Edge Cases] (Met: Edge Cases (revision 3, unreviewed))
+- [x] CHK011 Is the "already compliant, no edit" outcome defined and recorded? [Edge Case, Spec §Edge Cases] (Met: checklist-review Clarification: file line 'C07-R4 RP-065: argument note kept' in lit/search-log-C07.jsonl)
 
 ## Write Scope and Dependencies
 
-- [ ] CHK012 Is the write scope limited to the lit files, with no git writes? [Completeness, Spec §FR-006]
-- [ ] CHK013 Is the dependency on the lead's concurrent edits documented? [Dependency, Spec §Edge Cases]
+- [x] CHK012 Is the write scope limited to the lit files, with no git writes? [Completeness, Spec §FR-006] (Met: FR-006 plus checklist-review Clarification on access and privacy)
+- [x] CHK013 Is the dependency on the lead's concurrent edits documented? [Dependency, Spec §Edge Cases] (Met: Edge Cases (re-read and re-derive))
 
 ## Traceability (appended)
 
-- [ ] CHK014 Is the authoritative source of "counted" status (claim-evidence-matrix.csv) named for the 4-counted / 2-direct figures? [Traceability, Spec §Context, SC-001]
+- [x] CHK014 Is the authoritative source of "counted" status (claim-evidence-matrix.csv) named for the 4-counted / 2-direct figures? [Traceability, Spec §Context, SC-001] (Met: checklist-review Clarification: counted read from claim-evidence-matrix.csv; former R4 preserved in displaced_reasons)
 
 ## Notes
 
+- Reviewed 2026-12-03 (checklist pass): all items met; spec/plan fixes noted inline.
 - `/speckit-implement` reads checklist state but does not modify markers.

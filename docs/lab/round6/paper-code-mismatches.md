@@ -24,16 +24,37 @@ the paper, should change, the item is also planned as a Round 6 feature (R6 them
    result; transcripts are off (`include/midigenesis/workspace/transcripts.h:40`, `src/workspace/transcripts.cpp:64`).
    C09's wording matches the code; C20 should say "hashes and musical results recorded; full prompts and replies only
    with opt-in transcripts".
+   Status: fixed on main at 71c309d2 (2026-12-03): `kAuditRecordFields` and `kAuditTranscriptFields`
+   (`include/midigenesis/ai/audit.h`) list the exact default and opt-in transcript fields, documented in
+   `docs/guides/privacy-security.md` ("Recorded fields") and checked by CTest `docs.audit_fields`; the paper now says
+   LLM calls are recorded by default as hashes and musical results, text only with opt-in transcripts (manuscript
+   Sections 3.4 and 5.1, node C20 qualifiers).
 5. **C16 "style/tempo ranges are soft":** the genre specialist checks tempo against the preset range with a 0.01 BPM
    tolerance and proposes a clamp (`src/orchestration/genre_specialist.cpp:66`, `:192`, `:525`). The AI layer warns
    only beyond +-10% (`src/ai/ai.cpp:343-347`). State the inconsistency or wait for the fix. [T7/T12]
+   Status: fixed on main at ebe068d8 (merged a7b6f391, 2026-12-03): genre tempo and harmonic-rhythm ranges are soft
+   everywhere through the shared `gen::rangeDeviation`/`gen::softRangePenalty` (`include/midigenesis/generators/song.h`):
+   penalty min(1, deviation / 0.25); `genre.target_missed` is info up to 10% outside and a warning beyond, with partial
+   credit in the profile score; the tempo clamp is still an approval-gated proposal. The paper (node C16) already said
+   "soft in generation, genre specialist hard" for the pinned build; it now adds the current behaviour. The MG-215 spec
+   still says hard ranges (engineering follow-up).
 6. **C14 Pareto retention:** inside a front, `rankCandidates` orders by the weighted preference score first; crowding
    only breaks ties (`src/analysis/ranking.cpp:133-140`). If the text implies crowding-based diversity retention, say
    it is score-first. Also: evolve.search caps population at 16 and evaluations at 64
    (`src/mcp/evolution_tools.cpp:1147-1150`), far below the pool sizes the claim's condition needs. [T12]
+   Status: docs fixed, no behaviour change (82c27ea5, merged a7b6f391, 2026-12-03): `docs/metrics/ranking.md` and
+   `kRankingOrder` (`include/midigenesis/analysis/ranking.h`, emitted as "order" in the ranking JSON) state that the
+   weighted score decides first inside a front and crowding only breaks ties (not NSGA-II crowded selection), that the
+   diversity archive never reorders the ranking, and the product caps (population 16, 8 generations, 64 evaluations).
+   The paper's description was already correct (manuscript Section 3.7 and node C14 said score-first, 64 evaluations);
+   Section 3.7 now adds the population and generation caps and the pointer.
 7. **C07 locks:** the commit-time section lock compares the Section record (label, type, bars, energy), not the notes
    in its bars (`src/orchestration/state.cpp:363-368`); MGL `replaceRegion` does refuse such edits. Say "at the
    checked grain: section metadata at commit, notes via region locks and MGL". [T11]
+   Status: fixed on main at 01326a11 (2026-12-03): `lockViolations` (`src/orchestration/state.cpp`) now also reports
+   a locked section when the notes, controller events or chords in its bar range change on any track (via the new
+   `regionMaterialChanged`, `src/core/region_locks.cpp`), so `change.commit` refuses it and `midigenesis_ws` exits 7
+   with `ws.service.locked`; the paper's experiments ran on the earlier build.
 8. **C19-R1 "engine version" in lineage:** the app version is stored per workspace (`include/midigenesis/workspace/store.h:35-41`),
    not per revision. The screen half of C19 is a library function only (`src/analysis/analysis.cpp:622-640`, tests are
    its only callers), the reference's provenance label is checked but not stored, only its source name (`:615-619`), and the report carries no threshold or detector id
@@ -41,6 +62,10 @@ the paper, should change, the item is also planned as a Round 6 feature (R6 them
 9. **C10:** `sanitizeRequest` redacts and caps system and turn text and tool descriptions, but not tool-result content
    (`src/ai/privacy.cpp:250-258`). The "withheld categories" statement holds for prompts and turns only; nothing checks
    that the local server binds to loopback. [T10]
+   Status: fixed on main at 926478c7 (2026-12-03): `sanitizeRequest` (`src/ai/privacy.cpp`) now redacts and caps
+   every tool result like turn text and, unless track names are shared, replaces the song's track names with their
+   "<role> <n>" aliases in the system prompt, turns, tool results and earlier tool inputs (`SongScopedProvider` attaches
+   the tracks; `PrivacyFilteredProvider` restores names in the reply); the loopback-bind check is still absent.
 10. **C08 "differences are enumerable":** the bundle MusicXML export silently drops tempo changes after bar 0, key
     changes, within-chord duration differences and duplicate pitches (`src/export/package.cpp:223`, `:229`, `:244`,
     `:249-250`), and SMF v2 rewrites same-pitch overlaps without notice (`src/midi/smf.cpp:231-245`). The structure
@@ -53,11 +78,18 @@ the paper, should change, the item is also planned as a Round 6 feature (R6 them
     item compares the requested key with the composition's declared key (`analysis.cpp:569-571`; the estimate is shown
     but not scored). An accepted LLM plan's TEMPO and METER replace the brief's without comparison
     (`src/orchestration/llm_song_plan.cpp:414-421`). [T2]
+    Status: key part fixed on main at 5133b933 (2026-12-03): `promptAdherence` shows a notes-only key estimate
+    (`estimateKey` with `KeyEvidence::NotesOnly`) and still scores the declared key; the test-tools-only reach and the
+    TEMPO/METER replacement are unchanged.
 12. **C06 revision loop:** the shipped loop's reviser is deterministic seeded regeneration
     (`src/orchestration/revision_specialist.cpp:192-199`); its check is distance from the song's own median
     (`src/analysis/localization.cpp:136-147`), not a brief constraint; the critic receives brief constraints but does
     not use them (`src/orchestration/independent_critic.cpp:56-61`, `:91`); the loop is reachable only through
     `real_validation fullsong`. [T4/T12]
+    Status: docs fixed at b17e7f04 (merged a7b6f391, 2026-12-03; `docs/orchestration/revision-specialist.md`,
+    `critique-iteration.md`, `docs/guides/ai-composer.md`, header comments): seeded regeneration, not located repair;
+    deviation from the piece's own median; the critic lists intent constraints but does not evaluate them. No behaviour
+    change; product entry point pending. The paper's description (manuscript Section 5.8, node C06) was already correct.
 13. **C13:** CLI `analyze` reports 39 of about 110 metrics (`src/cli/main.cpp:204-235`); MG-622 guards cover the MCP
     evolve tools, but CLI `campaign` evolves on the unguarded composite (`src/evolution/campaign.cpp:160-164`); four
     different rules handle unknown values (Pareto incomparable, variant ranking last, QD imputes 0.5, composite
@@ -75,6 +107,85 @@ the paper, should change, the item is also planned as a Round 6 feature (R6 them
     623, 641), while code for most of MG-613..636 is merged. Cite Round 5 behaviour as "merged, not yet gated" until
     the gate records them.
 
+## C. Added from the paper's review rounds (research lead, 2026-12-03; lines re-read at origin/main 7aedb502)
+
+18. **C11 per-call latency:** the C11 wording named per-call latency records; the build records none. `AuditRecord`
+    (`include/midigenesis/ai/audit.h:40-57`) and the budget `AttemptRecord` (`include/midigenesis/ai/budget.h:97-110`)
+    hold token usage, cache counts and a cost estimate (plus `waitBeforeMs`), and only the last exchange's elapsed time
+    is kept (`include/midigenesis/qt/llm.h:117`, `include/midigenesis/qt/provider_factory.h:178`), not persisted. The
+    paper now says latency is unrecorded (node C11; manuscript Section 3.4). Code-side option: record per-call
+    duration in the audit. [T9]
+    Status: fixed on main at 71c309d2 (2026-12-03): audit format 2 records each call's latency (`latency_ms`, steady
+    clock around the call in `RecordingProvider::send`) and the provider's stop reason (`stop_reason_raw`); the
+    pinned build's developer wire log (`tests/tools/real_validation.cpp`) already held `wall_ms` and `stop_reason`
+    per call, which the paper now states (manuscript Section 3.4, node C11 qualifiers).
+    Replay correction (2026-12-03, not an item of this list): the core `ReplayProvider` (`src/ai/audit.cpp`) has
+    refused a request whose hash differs from the recorded one with `replay.diverged` since 29120a86 (MG-180, before
+    the pinned build 6e97dd06); the order-only replay was the real-run checkpoint replay in
+    `tests/tools/real_validation.cpp`, which since 71c309d2 stores the request hash and refuses a mismatch with
+    `real.replay_diverged`. No paper sentence said the core replay matched by order.
+19. **C11-R2 "empirical probes":** capability checks use declared per-provider capabilities
+    (`src/ai/provider.cpp:184-187`), the provider's model list (`src/ai/claude_connect.cpp:175`) and a documented Claude
+    capability table (`src/ai/model_parameters.cpp:94-123`); `src/ai` runs no capability probe. The paper now says no
+    probe is shipped (manuscript Section 3.4; C11 round 7 issue 4). [T9]
+20. **C07 section locks vs whole-score edits** (extends item 7): `change.commit` replaces the whole score, and the
+    commit-time section lock compares only the Section record (`src/orchestration/state.cpp:363-369`), so a whole-score
+    edit can change notes inside a locked section unless a region lock covers them. Engineering has accepted this as a
+    Round 5 defect and is fixing it; cite the fix once it is gated. [T11]
+    Status: fixed on main at 01326a11 (2026-12-03): a whole-score commit that changes notes, controller events or
+    chords inside a locked section's bars is now refused (`lockViolations` in `src/orchestration/state.cpp`; CLI exit 7,
+    `ws.service.locked`); edits outside the locked bars still commit.
+21. **C10 track names through tool results** (extends item 9): `sanitizeRequest` does not redact tool-result content
+    (`src/ai/privacy.cpp:250-258`), and `song.summary` and `song.notes` return track names
+    (`src/orchestration/song_tools.cpp:118-131`, `:194`), so names that the prompt withholds by default
+    (`shareTrackNames = false`) reach the provider. Engineering has accepted this as a Round 5 defect and is fixing
+    it; the manuscript (Section 3.4) states it. [T10]
+    Status: fixed on main at 926478c7 (2026-12-03): the coordinator wraps each role step's provider in
+    `SongScopedProvider`, so `sanitizeRequest` aliases withheld track names inside tool results (JSON structure kept)
+    and tool inputs, and redacts and caps tool results; the paper's runs used the earlier build.
+
+## D. Added from code verification (research lead, 2026-12-03; lines read at main 85739b61)
+
+22. **C01-R4 / C03 / C13 key adherence and the key estimate** (extends item 11): the paper scores X2 key adherence and
+    reports it met in 24 of 24 briefs per arm (Section 5.2, Table 3; nodes C01, C17). The scorer compares the
+    project's declared key field (`docs/lab/paper/exp/common.py:51-52`, `exp/x12_run.py:51`; preregistered as
+    "project key tonic and mode"), not a key realised in the notes. The product's only note-based estimate,
+    `estimateKey` (`src/analysis/analysis.cpp:216-235`), builds a duration-weighted pitch-class histogram (bass x2) and
+    then multiplies the bin of the chord map's last root by 1.25 (`analysis.cpp:225`, "cadential emphasis"), so it
+    partly reads the declared chord map. In `section.key_estimate` the section copy keeps the whole song's chord list
+    and filters only notes (`src/analysis/structure_adherence.cpp:167-176`), so every section is weighted by the
+    song's final chord, not its own. `promptAdherence` shows the estimate but scores the declared key
+    (`analysis.cpp:567-571`, item 11). No X1-X7 number uses `estimateKey`, and `computeMetrics` reads the declared key
+    (`analysis.cpp:247`). Consequence: no paper number is wrong, but "key met" means "declared key equals requested"
+    and cannot be upgraded to "realised key" with the current estimator, which is not independent of the plan. Paper
+    fixed: Section 5.2 and Section 7.1 now say the key was the declared key and describe the estimator's chord-map
+    weighting; nodes C01 and C17 say "declared key". Code side: a note-only estimate (or report both, with and
+    without the chord-map weight) and section-local chords [R6-177]; measure estimator accuracy and chord-map
+    circularity on labelled fixtures [R6-180, E52].
+    Status: fixed on main at 5133b933 (fix d3e43efc, 2026-12-03): `estimateKey` takes `KeyEvidence::NotesOnly` (the
+    default still applies the 1.25 final-chord weight), and `section.key_estimate` uses only the section's own chords
+    with NotesOnly; manuscript Section 7.1 now states the pinned-build behaviour and the fix. Estimator accuracy
+    [R6-180, E52] remains open.
+23. **MGL grammar contract coverage** (no paper sentence depends on it): the lexer accepts 53 keywords
+    (`src/mgl/lexer.cpp:16-22`). The MG-149 EBNF contract (`specs/149-mg-149-parser-and-ast/contracts/text-grammar.md`)
+    names 32 of them; the other 21 (ARTICULATION, BEND, CADENCE, CC, CLEAR, DENSITY, IN, INSTRUMENT, INTERVALS, LENGTH,
+    LOCK, MODULATE, MUTE, NOTE, PATCH, PHRASE, REST, TO, TRANSFORM, VELOCITY, VOICING) came with MG-152..155
+    (`lexer.cpp:14-15`) and are described only in prose or tables in those features' contracts
+    (`specs/152-*/contracts/harmony-language.md`, `specs/153-*/contracts/motif-language.md`,
+    `specs/154-*/contracts/arrangement-language.md`, `specs/155-*/contracts/patch-directives.md`). The user reference
+    `docs/mgl/model-reference.md` does not mention BPM, CLEAR, LOCK or TENSION. (The reported "31 of 51" is a
+    miscount; the gap is real.) The paper calls MGL a typed plan language with a grammar (Section 1, contribution 4)
+    and counts 126 constructs from `mgl coverage` (Section 3.2); it does not claim a complete written grammar, so no
+    paper sentence changes. Consequence: there is no single grammar of the accepted language for readers, for
+    LLM prompts or for fuzzing; any claim that MGL is formally specified must wait. Fix: generate the grammar from the
+    parser [R6-166] (agent bundle R6-173, fuzz census R6-174/E49).
+    Status: fixed (grammar.md); model-reference.md generator follow-up pending. Merged on main at 26fa60e6
+    (2026-12-03): `docs/mgl/grammar.md` documents all 53 lexer keywords with validated examples, checked by
+    `scripts/check_mgl_grammar_doc.py` (CTest `docs.mgl_grammar_complete`), and `docs/mgl/README.md` points to it;
+    `docs/mgl/model-reference.md` is generated by `src/mgl/examples.cpp` and still lacks BPM, CLEAR, LOCK and TENSION.
+
 ## Already known to you (no action from this note)
 - argument-map.md lines 27 and 32-33 lack the one-machine scope (review-round4-C20).
 - C01-R3 and C01-R4 still lack their own blind red team.
+
+Note 2026-12-03 (Round 6 plan): R6-107 had assumed the shipped ReplayProvider replays by order without a request check. It already refuses a request-hash mismatch (`replay.diverged`, 29120a86, before the pinned build). R6-107 is renamed "Hash-keyed cassette mode for the existing ReplayProvider" and reuses `replay.diverged` instead of a new `replay.mismatch` code.

@@ -20,7 +20,7 @@ scratch directory.
 
 **Primary Dependencies**:
 
-- OpenAlex (bearer key read from file at call time, never printed).
+- OpenAlex (bearer key read from file at call time, sent only as a header, never printed, logged or written).
 - Crossref and DataCite for identity.
 - Local PDF text extraction of cached files.
 
@@ -36,7 +36,9 @@ PDFs are in `docs/pdf/` (gitignored).
 - `ctest --preset windows-msvc-release -R "^(governance|docs)\."` is not affected, because nothing under `src/`,
   `specs/` for MG features or the ledger changes.
 
-**Target Platform**: shared checkout `C:/GIT/MidiGenesis` (shared with engineering).
+**Target Platform**: research worktree `.claude/worktrees/research-paper` (branch research/paper; the
+shared checkout was used before the owner moved research there on 2026-12-03); PDFs stay in the shared gitignored
+`docs/pdf/` cache.
 
 **Project Type**: research evidence record.
 

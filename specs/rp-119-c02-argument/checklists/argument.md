@@ -10,45 +10,45 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 Are all six node fields named, ordered and required to be non-empty? [Completeness, Spec §FR-002, FR-011]
-- [ ] CHK002 Is the content expected in each field (e.g. relation and justification per edge) specified? [Completeness, data-model.md]
-- [ ] CHK003 Is the source note's content and its exclusion from the word count specified? [Completeness, Spec §FR-011]
-- [ ] CHK004 Are the inputs the node may draw on (matrix, counterarguments.md, experiments.md, lit/C02.json) listed exhaustively? [Completeness, Spec §FR-004]
+- [x] CHK001 Are all six node fields named, ordered and required to be non-empty? [Completeness, Spec §FR-002, FR-011] (Met: FR-002, SC-001 and the checklist-review format Clarification: six parent-contract fields in order, non-empty)
+- [x] CHK002 Is the content expected in each field (e.g. relation and justification per edge) specified? [Completeness, data-model.md] (Met: data-model.md lists each field's content, including relation and justification per edge)
+- [x] CHK003 Is the source note's content and its exclusion from the word count specified? [Completeness, Spec §FR-011] (Met: FR-011 and checklist-review word-count rule: sources and everything after them excluded)
+- [x] CHK004 Are the inputs the node may draw on (matrix, counterarguments.md, experiments.md, lit/C02.json) listed exhaustively? [Completeness, Spec §FR-004] (Met: checklist-review Clarification lists the inputs exhaustively (matrix, counterarguments, experiments, lit/C02.json, redteam-C02.json, review files))
 
 ## Requirement Clarity
 
-- [ ] CHK005 Is "strongest counterargument" defined by an applicable rule with a tie-break? [Clarity, Spec §FR-005, Clarifications]
-- [ ] CHK006 Is "traces to" defined so a reviewer can map each sentence to one source type? [Clarity, Spec §FR-004]
-- [ ] CHK007 Is the warrant's required form ("C02, because ...") and its joint-entailment content stated precisely? [Clarity, Spec §FR-003]
-- [ ] CHK008 Is "provisional" marking for merged-but-unreviewed links defined, including what it may not do? [Clarity, Spec §FR-010]
+- [x] CHK005 Is "strongest counterargument" defined by an applicable rule with a tie-break? [Clarity, Spec §FR-005, Clarifications] (Met: FR-005 and Edge Cases: defeats the most reasons, ties to music evidence; red-team objection admitted)
+- [x] CHK006 Is "traces to" defined so a reviewer can map each sentence to one source type? [Clarity, Spec §FR-004] (Met: checklist-review Clarification: each sentence maps to one source type)
+- [x] CHK007 Is the warrant's required form ("C02, because ...") and its joint-entailment content stated precisely? [Clarity, Spec §FR-003] (Met: FR-003: 'C02, because' R1-R4 with the joint entailment)
+- [x] CHK008 Is "provisional" marking for merged-but-unreviewed links defined, including what it may not do? [Clarity, Spec §FR-010] (Met: FR-010 and Clarification 2: marked provisional, never sole support)
 
 ## Requirement Consistency
 
-- [ ] CHK009 Is the word limit stated consistently (about 250 vs 275 with tolerance) across the spec, the plan, the contract and the success criteria? [Consistency, Spec §FR-007, SC-003]
-- [ ] CHK010 Are the edges proposed in research.md consistent with the claim wordings in argument-map.md (C15 motifs, C17 section plans, C01, C03, C13)? [Consistency, research.md R5]
-- [ ] CHK011 Is the "do not edit argument-map.md" rule consistent with the parent spec's FR-001 (node in the argument map)? [Conflict, Spec §FR-001 vs specs/rp-002 FR-001]
+- [x] CHK009 Is the word limit stated consistently (about 250 vs 275 with tolerance) across the spec, the plan, the contract and the success criteria? [Consistency, Spec §FR-007, SC-003] (Met: FR-007, SC-003, plan and contract now all say 275 hard limit, 250 target)
+- [x] CHK010 Are the edges proposed in research.md consistent with the claim wordings in argument-map.md (C15 motifs, C17 section plans, C01, C03, C13)? [Consistency, research.md R5] (Met: research.md R5 edges match the delivered node; remaining asymmetries recorded in the node's open items for the lead)
+- [x] CHK011 Is the "do not edit argument-map.md" rule consistent with the parent spec's FR-001 (node in the argument map)? [Conflict, Spec §FR-001 vs specs/rp-002 FR-001] (Met: checklist-review Clarification: the lead's merge fulfils parent FR-001)
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK012 Can SC-002 (0 untraced statements) be evaluated with a defined procedure? [Measurability, Spec §SC-002, quickstart.md]
-- [ ] CHK013 Is "at least 1 experiment entry states a limit or null result" objectively checkable? [Measurability, Spec §SC-004]
+- [x] CHK012 Can SC-002 (0 untraced statements) be evaluated with a defined procedure? [Measurability, Spec §SC-002, quickstart.md] (Met: checklist-review Clarification gives the trace procedure (sentence list with source, 0 untraced))
+- [x] CHK013 Is "at least 1 experiment entry states a limit or null result" objectively checkable? [Measurability, Spec §SC-004] (Met: checklist-review Clarification: a sentence stating what an experiment does not show or a null/limit result)
 
 ## Scenario & Edge Case Coverage
 
-- [ ] CHK014 Is the behaviour defined when evidence counts change after the lead's re-review (node reopened)? [Edge Case, Spec §Edge Cases]
-- [ ] CHK015 Is the requirement to state that no X experiment compares hierarchical with flat generation explicit? [Coverage, Spec §US1 scenario 3]
-- [ ] CHK016 Are the concessions required for weak reasons (R1 without a counted direct link; R4 non-music) specified? [Coverage, Spec §US1 scenario 2]
-- [ ] CHK017 Is circular support among edges excluded by an explicit rule? [Edge Case, Spec §SC-005]
+- [x] CHK014 Is the behaviour defined when evidence counts change after the lead's re-review (node reopened)? [Edge Case, Spec §Edge Cases] (Met: checklist-review Clarification: rewrite, re-count, re-trace, adversarial check back to pending)
+- [x] CHK015 Is the requirement to state that no X experiment compares hierarchical with flat generation explicit? [Coverage, Spec §US1 scenario 3] (Met: US1 scenario 3, Clarification 5 and contract item 5)
+- [x] CHK016 Are the concessions required for weak reasons (R1 without a counted direct link; R4 non-music) specified? [Coverage, Spec §US1 scenario 2] (Met: US1 scenario 2: narrow or concede R1 and R4 weaknesses)
+- [x] CHK017 Is circular support among edges excluded by an explicit rule? [Edge Case, Spec §SC-005] (Met: SC-005 plus checklist-review edge rule: mutual support recorded as 'relates to')
 
 ## Non-Functional / Honesty
 
-- [ ] CHK018 Is the prohibition on presenting X results as quality or listening evidence stated? [Spec §FR-006]
-- [ ] CHK019 Is the prohibition on claiming better music stated or inherited from the parent? [Gap, specs/rp-002 FR-006]
+- [x] CHK018 Is the prohibition on presenting X results as quality or listening evidence stated? [Spec §FR-006] (Met: FR-006 and plan Constraints)
+- [x] CHK019 Is the prohibition on claiming better music stated or inherited from the parent? [Gap, specs/rp-002 FR-006] (Met: FR-009 now states the parent FR-006 ban on claiming better music)
 
 ## Dependencies & Assumptions
 
-- [ ] CHK020 Is the ordering dependency on RP-042..RP-045 stated as a precondition? [Dependency, Spec §FR-008]
-- [ ] CHK021 Is the handoff of the adversarial check and manuscript update to the lead documented? [Assumption, Spec §Assumptions]
+- [x] CHK020 Is the ordering dependency on RP-042..RP-045 stated as a precondition? [Dependency, Spec §FR-008] (Met: FR-008 and Assumptions: node written after RP-042..RP-045)
+- [x] CHK021 Is the handoff of the adversarial check and manuscript update to the lead documented? [Assumption, Spec §Assumptions] (Met: Assumptions: adversarial check and manuscript update by the lead (parent FR-007, FR-008))
 
 ## Notes
 

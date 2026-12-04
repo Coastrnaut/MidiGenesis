@@ -1,8 +1,9 @@
 #pragma once
 // MG-372 retry policy scenario, shared by the Qt-free memory-store check (core.retry_policy_standalone) and the SQLite
 // file test (test_retry_policy_sqlite). Mock providers only: a scripted provider returns queued failures or a success
-// and counts every send. Covers mock 503/500/408/DNS (bounded automatic retries with linked attempt ids and budget
-// refusal), timeout/504/stream cut (ambiguous: one send, MG-341 decision, acknowledged explicit retry), 429/529/spend
+// and counts every send. Covers a host name that could not be looked up (proven unsent: bounded automatic retries with
+// linked attempt ids and budget refusal), 500/502/503/408/timeout/504/stream cut (uncertain: one send, never resent
+// automatically, MG-341 decision, acknowledged explicit retry), 429/529/spend
 // (MG-493 pause, one send, wait-and-retry linked to the ledger attempt), permanent failures and cancellation, then a
 // restart: chains, attempt numbers, states, pending decisions and journal budget totals must be identical and no send
 // happens. Returns an empty string on success, else the failed check.
@@ -68,6 +69,8 @@ inline ai::ProviderFailure http(int status, int retryAfterMs = -1) {
     return ai::makeFailure(ai::failureKindForHttpStatus(status), "http." + std::to_string(status), "mock status", status, retryAfterMs);
 }
 inline ai::ProviderFailure kind(ai::FailureKind k, std::string code) { return ai::makeFailure(k, std::move(code), "mock failure"); }
+// The only automatically retried failure: the host name could not be looked up, so nothing left this computer.
+inline ai::ProviderFailure dns() { return kind(ai::FailureKind::PolicyRefused, "net.dns_failed"); }
 
 inline ai::StructuredRequest request() {
     ai::StructuredRequest r;
@@ -175,11 +178,11 @@ inline std::string run(const std::function<WorkspaceStore&()>& open, const std::
     RequestJournal journal(store);
     RetryPolicy policy(journal);
 
-    // ---- US1: 503, 503, success -> three linked attempts, three sends.
+    // ---- US1: DNS, DNS, success -> three linked attempts, three sends.
     {
         Task t = newTask(store, "melody");
         tasks.push_back(t);
-        ScriptedProvider p({http(503), http(503)}, true);
+        ScriptedProvider p({dns(), dns()}, true);
         auto run = runWithRetryPolicy(policy, p, request(), intentFor(t));
         RP_CHECK(run.ok());
         RP_CHECK(p.sends == 3 && run->requestsSent == 3);
@@ -196,17 +199,17 @@ inline std::string run(const std::function<WorkspaceStore&()>& open, const std::
         RP_CHECK(e && e->retryOf && *e->retryOf == run->attempts[1]);
         RP_CHECK(attemptState(store, run->attempts[0]) == DispatchState::Failed);
         RP_CHECK(attemptState(store, run->attempts[2]) == DispatchState::Dispatched);  // receipt is the caller's
-        // Two failures with unknown usage keep their reservations; the in-flight success holds its own.
-        RP_CHECK(journal.budgetUsage(t.session).value().countedMicros == 3000);
+        // Two proven-unsent failures cost nothing; the in-flight success holds its own reservation.
+        RP_CHECK(journal.budgetUsage(t.session).value().countedMicros == 1000);
         tails.push_back(run->attempts[2]);
         totalSends += p.sends;
     }
-    // ---- US1: 500 forever -> exactly three sends, exhausted, task failed; explicit retries bounded by the maximum.
+    // ---- US1: DNS forever -> exactly three tries, exhausted, task failed; explicit retries bounded by the maximum.
     AttemptId exhaustedTail;
     {
         Task t = newTask(store, "bass");
         tasks.push_back(t);
-        ScriptedProvider p({http(500)});
+        ScriptedProvider p({dns()});
         auto run = runWithRetryPolicy(policy, p, request(), intentFor(t));
         RP_CHECK(run.ok());
         RP_CHECK(p.sends == 3 && run->attempts.size() == 3 && !run->response);
@@ -226,7 +229,7 @@ inline std::string run(const std::function<WorkspaceStore&()>& open, const std::
                              (void)p.send(request());
                              return mg::okStatus();
                          }).ok());
-            auto step = policy.onFailure(r.value(), http(500), {}, nextOf());
+            auto step = policy.onFailure(r.value(), dns(), {}, nextOf());
             RP_CHECK(step.ok());
             RP_CHECK(step->action == RetryAction::Exhausted && !step->retryAttempt);  // beyond the automatic maximum
             last = r.value();
@@ -237,22 +240,30 @@ inline std::string run(const std::function<WorkspaceStore&()>& open, const std::
         tails.push_back(last);
         totalSends += p.sends;
     }
-    // ---- US1: budget covers two reservations only -> the third intent is refused, nothing more is sent.
+    // ---- US1: the successor's reservation exceeds the budget -> the retry intent is refused, nothing more is sent.
     {
         Task t = newTask(store, "drums");
         tasks.push_back(t);
-        ScriptedProvider p({http(503)});
-        auto run = runWithRetryPolicy(policy, p, request(), intentFor(t, 1000, 2000));
-        RP_CHECK(run.ok());
-        RP_CHECK(p.sends == 2 && run->attempts.size() == 2);
-        RP_CHECK(run->steps.back().action == RetryAction::BudgetRefused && !run->steps.back().retryAttempt);
+        ScriptedProvider p({dns()});
+        auto in = journal.recordIntent(intentFor(t, 1000, 2000));
+        RP_CHECK(in.ok());
+        RP_CHECK(journal.dispatch(in->attempt, [&](DispatchPermit permit) {
+                         if (auto s = permit.consume(); !s.ok()) return s;
+                         (void)p.send(request());
+                         return mg::okStatus();
+                     }).ok());
+        RetryRequest big = nextOf(3000);
+        big.budgetLimitMicros = 2000;
+        auto step = policy.onFailure(in->attempt, dns(), {}, big);
+        RP_CHECK(step.ok());
+        RP_CHECK(p.sends == 1 && step->action == RetryAction::BudgetRefused && !step->retryAttempt);
         RP_CHECK(taskStatus(store, t.task) == TaskStatus::Failed);
-        RP_CHECK(journal.budgetUsage(t.session).value().countedMicros == 2000);
-        const auto events = store.read().value()->eventsFor(run->attempts[1].str()).value();
+        RP_CHECK(journal.budgetUsage(t.session).value().countedMicros == 0);
+        const auto events = store.read().value()->eventsFor(in->attempt.str()).value();
         bool refused = false;
         for (const auto& e : events) refused = refused || e.kind == "attempt.retry_refused";
         RP_CHECK(refused);
-        tails.push_back(run->attempts[1]);
+        tails.push_back(in->attempt);
         totalSends += p.sends;
     }
     // ---- Edge case: saving starts failing during the request -> the automatic retry is refused, nothing more is sent.
@@ -271,7 +282,7 @@ inline std::string run(const std::function<WorkspaceStore&()>& open, const std::
                 ++sends;
                 tracker->failed(mg::Error{"ws.store.io", "disk full (simulated)"});
                 ai::StructuredResponse r;
-                r.failure = http(503);
+                r.failure = dns();
                 return r;
             }
         } p;
@@ -288,18 +299,40 @@ inline std::string run(const std::function<WorkspaceStore&()>& open, const std::
         tails.push_back(run->attempts[0]);
         totalSends += p.sends;
     }
-    // ---- US1: a host name that could not be looked up costs nothing; 408 is transient too.
+    // ---- US1: a host name that could not be looked up costs nothing and is retried; a 408 after it is held.
     {
         Task t = newTask(store, "harmony");
         tasks.push_back(t);
-        ScriptedProvider p({kind(ai::FailureKind::PolicyRefused, "net.dns_failed"), http(408)}, true);
+        ScriptedProvider p({dns(), http(408)}, true);
         auto run = runWithRetryPolicy(policy, p, request(), intentFor(t));
-        RP_CHECK(run.ok() && p.sends == 3 && run->response);
+        RP_CHECK(run.ok() && p.sends == 2 && !run->response);
         RP_CHECK(run->steps[0].classification.provenUnsent && run->steps[0].action == RetryAction::RetryNow);
-        RP_CHECK(run->steps[1].classification.cls == FailureClass::Transient && !run->steps[1].classification.provenUnsent);
-        // DNS attempt 0 + 408 attempt reservation 1000 + in-flight success 1000.
-        RP_CHECK(journal.budgetUsage(t.session).value().countedMicros == 2000);
+        RP_CHECK(run->steps[1].classification.cls == FailureClass::Ambiguous && run->steps[1].action == RetryAction::AskPerson);
+        RP_CHECK(attemptState(store, run->attempts[1]) == DispatchState::Uncertain);
+        // DNS attempt 0 + held 408 attempt keeps its reservation 1000.
+        RP_CHECK(journal.budgetUsage(t.session).value().countedMicros == 1000);
         tails.push_back(run->attempts.back());
+        totalSends += p.sends;
+    }
+    // ---- Owner rule: 500/502/503 after sending are uncertain -> one send each, held for the person, never resent.
+    for (int status : {500, 502, 503}) {
+        Task t = newTask(store, "server-error");
+        tasks.push_back(t);
+        ScriptedProvider p({http(status)}, true);
+        auto run = runWithRetryPolicy(policy, p, request(), intentFor(t));
+        RP_CHECK(run.ok() && p.sends == 1 && run->requestsSent == 1 && run->attempts.size() == 1 && !run->response);
+        RP_CHECK(run->steps.size() == 1 && run->steps[0].action == RetryAction::AskPerson && !run->steps[0].retryAttempt);
+        RP_CHECK(run->steps[0].classification.cls == FailureClass::Ambiguous);
+        RP_CHECK(attemptState(store, run->attempts[0]) == DispatchState::Uncertain);
+        RP_CHECK(taskStatus(store, t.task) == TaskStatus::Uncertain);
+        auto pend = journal.pendingDecisions(1000).value();
+        bool listed = false;
+        for (const auto& d : pend) listed = listed || (d.attempt.id == run->attempts[0] && d.outcome == Outcome::Unknown);
+        RP_CHECK(listed);
+        // Only the person resends it, after confirming the possible duplicate charge.
+        RP_CHECK(RP_CODE(policy.explicitRetry(run->attempts[0], Actor::user(), nextOf()), "ws.journal.confirmation"));
+        RP_CHECK(RP_CODE(policy.explicitRetry(run->attempts[0], Actor::agent("server-error"), nextOf(), true), "ws.retry.not_permitted"));
+        tails.push_back(run->attempts[0]);
         totalSends += p.sends;
     }
     // ---- US2: timeout after sending -> one send, uncertain, MG-341 decision, acknowledged explicit retry.
@@ -441,7 +474,7 @@ inline std::string run(const std::function<WorkspaceStore&()>& open, const std::
     RP_CHECK(before.counted == after.counted);
     RP_CHECK(before.pending == after.pending);
     RP_CHECK(before.pending >= 1);
-    RP_CHECK(totalSends == 3 + 6 + 2 + 1 + 3 + 1 + 2 + 4 + 5);  // no send happened outside the scripted runs
+    RP_CHECK(totalSends == 3 + 6 + 1 + 1 + 2 + 3 + 1 + 2 + 4 + 5);  // no send happened outside the scripted runs
     return {};
 }
 

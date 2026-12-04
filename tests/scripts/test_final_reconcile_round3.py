@@ -47,10 +47,10 @@ def write_json(p: Path, d):
 
 
 def build_template(dst: Path):
-    (dst / "docs" / "archive").mkdir(parents=True)
-    (dst / "docs" / "archive" / "autocreator-round1.md").write_text(plan_text(1, 136), encoding="utf-8", newline="\n")
-    (dst / "docs" / "archive" / "autocreator-round2.md").write_text(plan_text(137, 301), encoding="utf-8", newline="\n")
-    (dst / "autocreator.md").write_text(plan_text(302, LAST), encoding="utf-8", newline="\n")
+    (dst / "docs" / "lab" / "engineering" / "rounds" / "archive").mkdir(parents=True)
+    (dst / "docs" / "lab" / "engineering" / "rounds" / "archive" / "autocreator-round1.md").write_text(plan_text(1, 136), encoding="utf-8", newline="\n")
+    (dst / "docs" / "lab" / "engineering" / "rounds" / "archive" / "autocreator-round2.md").write_text(plan_text(137, 301), encoding="utf-8", newline="\n")
+    (dst / "docs/lab/engineering/autocreator.md").write_text(plan_text(302, LAST), encoding="utf-8", newline="\n")
     feats = []
     for i in range(1, LAST + 1):
         fid = f"MG-{i:03d}"
@@ -69,7 +69,7 @@ def build_template(dst: Path):
               "round3": {"baseline_count": 301, "new_count": 280, "plan": "autocreator.md"}}
     (dst / ".autonomy").mkdir()
     write_json(dst / ".autonomy" / "ledger.json", ledger)
-    idx = dst / "docs" / "guides" / "feature-evidence.md"
+    idx = dst / "docs" / "lab" / "engineering" / "reports" / "feature-evidence.md"
     idx.parent.mkdir(parents=True)
     idx.write_text("# Feature evidence\n\n" + "\n".join(f"| {f['id']} | {f['name']} | {f['state']} |" for f in feats)
                    + "\n", encoding="utf-8", newline="\n")
@@ -132,7 +132,7 @@ class FinalReconcileRound3Test(unittest.TestCase):
         self.save()
         r = self.run_tool("write")
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-        return json.loads((self.repo / "docs" / "release" / "final-reconciliation.json").read_text(encoding="utf-8"))
+        return json.loads((self.repo / "docs" / "lab" / "engineering" / "release" / "final-reconciliation.json").read_text(encoding="utf-8"))
 
     def pass_all(self):
         model = self.f("MG-005")
@@ -217,17 +217,17 @@ class FinalReconcileRound3Test(unittest.TestCase):
         self.assertRejected("R2", "MG-581", "unexpected ID in the ledger")
 
     def test_round3_heading_duplicated(self):
-        self.edit("autocreator.md", "#### MG-470 — Feature 470", "#### MG-470 — Feature 470\n\n#### MG-470 — Feature 470")
+        self.edit("docs/lab/engineering/autocreator.md", "#### MG-470 — Feature 470", "#### MG-470 — Feature 470\n\n#### MG-470 — Feature 470")
         self.assertRejected("R1", "MG-470", "2 time(s)")
 
     def test_round3_heading_in_archive(self):
-        self.edit("autocreator.md", "#### MG-500 — Feature 500", "#### MG-5OO — Feature 500")
-        p = self.repo / "docs" / "archive" / "autocreator-round2.md"
+        self.edit("docs/lab/engineering/autocreator.md", "#### MG-500 — Feature 500", "#### MG-5OO — Feature 500")
+        p = self.repo / "docs" / "lab" / "engineering" / "rounds" / "archive" / "autocreator-round2.md"
         p.write_text(p.read_text(encoding="utf-8") + "\n#### MG-500 — Feature 500\n", encoding="utf-8", newline="\n")
-        self.assertRejected("R1", "MG-500", "expected autocreator.md")
+        self.assertRejected("R1", "MG-500", "expected docs/lab/engineering/autocreator.md")
 
     def test_round3_table_row_missing(self):
-        self.edit("autocreator.md", "| MG-510 | Phase |", "| MG-5l0 | Phase |")
+        self.edit("docs/lab/engineering/autocreator.md", "| MG-510 | Phase |", "| MG-5l0 | Phase |")
         self.assertRejected("R1", "MG-510", "plan feature tables")
 
     def test_round3_pass_without_checks(self):
@@ -279,7 +279,7 @@ class FinalReconcileRound3Test(unittest.TestCase):
         self.assertIn("later records MG-302..MG-581 (280): out of scope: Round 3", out)
         rep = self.report()
         self.assertNotIn("scope", rep)
-        md = (self.repo / "docs" / "release" / "final-reconciliation.md").read_text(encoding="utf-8")
+        md = (self.repo / "docs" / "lab" / "engineering" / "release" / "final-reconciliation.md").read_text(encoding="utf-8")
         self.assertTrue(md.startswith("# Final reconciliation (MG-301)\n"))
 
     # US3 ------------------------------------------------------------------------------------------------------------
@@ -292,12 +292,12 @@ class FinalReconcileRound3Test(unittest.TestCase):
         self.assertEqual(rounds[1]["states"].get("blocked"), 2)
 
     def test_evidence_index_missing_id(self):
-        self.edit("docs/guides/feature-evidence.md", "| MG-555 |", "| MG-5x5 |")
+        self.edit("docs/lab/engineering/reports/feature-evidence.md", "| MG-555 |", "| MG-5x5 |")
         self.assertRejected("R11", "MG-555", "evidence index")
 
     def test_evidence_index_missing_file(self):
-        (self.repo / "docs" / "guides" / "feature-evidence.md").unlink()
-        self.assertRejected("R11", "docs/guides/feature-evidence.md", "missing")
+        (self.repo / "docs" / "lab" / "engineering" / "reports" / "feature-evidence.md").unlink()
+        self.assertRejected("R11", "docs/lab/engineering/reports/feature-evidence.md", "missing")
 
     def test_index_freshness_not_checked_without_generators(self):
         rep = self.report()
@@ -324,10 +324,10 @@ class FinalReconcileRound3Test(unittest.TestCase):
         self.assertTrue(any("release readiness" in a for a in rep["next_actions"]))
 
     def _readiness_inputs(self):
-        perf = self.repo / "docs" / "round3" / "performance"
+        perf = self.repo / "docs" / "lab" / "engineering" / "rounds" / "round3" / "performance"
         perf.mkdir(parents=True)
         write_json(perf / "gate-manifest.json", {"schema": "mg.performance.gate.manifest.v1", "blockers": []})
-        lic = self.repo / "docs" / "licenses"
+        lic = self.repo / "docs" / "lab" / "engineering" / "licenses-review"
         lic.mkdir(parents=True)
         (lic / "packaging-review.md").write_text("# Review\n\n## Open owner decisions\n\n- **OD-3** open.\n\n"
                                                  "## Decided owner decisions\n\n- **OD-4** hold.\n",
@@ -341,7 +341,7 @@ class FinalReconcileRound3Test(unittest.TestCase):
         self.assertEqual(rd["decision"], "HOLD")
         self.assertIn(rd["verdict"], ("go", "pending", "no-go"))
         self.assertIn("faults", rd["areas"])
-        md = (self.repo / "docs" / "release" / "final-reconciliation.md").read_text(encoding="utf-8")
+        md = (self.repo / "docs" / "lab" / "engineering" / "release" / "final-reconciliation.md").read_text(encoding="utf-8")
         self.assertIn("## Release readiness (MG-571)", md)
 
     def test_readiness_integrity_errors_fail(self):
@@ -352,7 +352,7 @@ class FinalReconcileRound3Test(unittest.TestCase):
 
     def test_write_check_round_trip_and_title(self):
         self.report()
-        md = (self.repo / "docs" / "release" / "final-reconciliation.md").read_text(encoding="utf-8")
+        md = (self.repo / "docs" / "lab" / "engineering" / "release" / "final-reconciliation.md").read_text(encoding="utf-8")
         self.assertTrue(md.startswith("# Final reconciliation (MG-580, MG-001..MG-581)\n"), md[:80])
         self.assertIn("**Result: incomplete**", md)
         git(self.repo, "add", "-A")
@@ -384,21 +384,21 @@ class FinalReconcileRound4LayoutTest(FinalReconcileRound3Test):
 
     def setUp(self):
         super().setUp()
-        arch = self.repo / "docs" / "archive" / "autocreator-round3.md"
-        (self.repo / "autocreator.md").replace(arch)
-        (self.repo / "autocreator.md").write_text(plan_text(582, 610), encoding="utf-8", newline="\n")
+        arch = self.repo / "docs" / "lab" / "engineering" / "rounds" / "archive" / "autocreator-round3.md"
+        (self.repo / "docs/lab/engineering/autocreator.md").replace(arch)
+        (self.repo / "docs/lab/engineering/autocreator.md").write_text(plan_text(582, 610), encoding="utf-8", newline="\n")
         git(self.repo, "add", "-A")
         git(self.repo, "commit", "-q", "-m", "archive round 3 plan, activate round 4")
 
     def edit(self, rel, old, new):
         # inherited Round 3 cases edit the Round 3 plan, which now lives in the archive
-        super().edit("docs/archive/autocreator-round3.md" if rel == "autocreator.md" else rel, old, new)
+        super().edit("docs/lab/engineering/rounds/archive/autocreator-round3.md" if rel == "docs/lab/engineering/autocreator.md" else rel, old, new)
 
     def test_round3_heading_in_archive(self):
-        self.edit("autocreator.md", "#### MG-500 — Feature 500", "#### MG-5OO — Feature 500")
-        p = self.repo / "docs" / "archive" / "autocreator-round2.md"
+        self.edit("docs/lab/engineering/autocreator.md", "#### MG-500 — Feature 500", "#### MG-5OO — Feature 500")
+        p = self.repo / "docs" / "lab" / "engineering" / "rounds" / "archive" / "autocreator-round2.md"
         p.write_text(p.read_text(encoding="utf-8") + "\n#### MG-500 — Feature 500\n", encoding="utf-8", newline="\n")
-        self.assertRejected("R1", "MG-500", "expected docs/archive/autocreator-round3.md")
+        self.assertRejected("R1", "MG-500", "expected docs/lab/engineering/rounds/archive/autocreator-round3.md")
 
     def extend(self):
         for i in range(582, 611):
@@ -409,7 +409,7 @@ class FinalReconcileRound4LayoutTest(FinalReconcileRound3Test):
                                        "real_validation": {"state": "not_applicable"},
                                        "predecessors": [f"MG-{i - 1:03d}"]})
         self.d["round4"] = {"baseline_count": 581, "new_count": 29, "plan": "autocreator.md"}
-        idx = self.repo / "docs" / "guides" / "feature-evidence.md"
+        idx = self.repo / "docs" / "lab" / "engineering" / "reports" / "feature-evidence.md"
         idx.write_text(idx.read_text(encoding="utf-8") + "".join(f"| MG-{i:03d} | Feature {i} | pending |\n"
                                                                   for i in range(582, 611)), encoding="utf-8")
 
@@ -421,20 +421,20 @@ class FinalReconcileRound4LayoutTest(FinalReconcileRound3Test):
         self.assertNotIn("ERROR [R1]", out)
         rep = self.report()
         self.assertEqual(rep["plan_count"], 581)
-        self.assertEqual(rep["rounds"][2]["plan"], "docs/archive/autocreator-round3.md")
+        self.assertEqual(rep["rounds"][2]["plan"], "docs/lab/engineering/rounds/archive/autocreator-round3.md")
         self.assertEqual(rep["planned"]["count"], 29)
 
     def test_round3_id_must_live_in_archive(self):
-        arch = self.repo / "docs" / "archive" / "autocreator-round3.md"
+        arch = self.repo / "docs" / "lab" / "engineering" / "rounds" / "archive" / "autocreator-round3.md"
         arch.write_text(arch.read_text(encoding="utf-8").replace("#### MG-450 — Feature 450\n", ""), encoding="utf-8")
-        act = self.repo / "autocreator.md"
+        act = self.repo / "docs/lab/engineering/autocreator.md"
         act.write_text(act.read_text(encoding="utf-8") + "\n#### MG-450 — Feature 450\n", encoding="utf-8")
         r, out = self.verify()
         self.assertEqual(r.returncode, 1, out)
-        self.assertIn("MG-450: defined in autocreator.md, expected docs/archive/autocreator-round3.md", out)
+        self.assertIn("MG-450: defined in docs/lab/engineering/autocreator.md, expected docs/lab/engineering/rounds/archive/autocreator-round3.md", out)
 
     def test_duplicated_planned_id_is_an_error(self):
-        act = self.repo / "autocreator.md"
+        act = self.repo / "docs/lab/engineering/autocreator.md"
         act.write_text(act.read_text(encoding="utf-8") + "\n#### MG-600 — Feature 600\n", encoding="utf-8")
         r, out = self.verify()
         self.assertEqual(r.returncode, 1, out)
@@ -450,9 +450,9 @@ class FinalReconcileRound4LayoutTest(FinalReconcileRound3Test):
         self.assertNotIn("planned (not in the ledger yet)", out)
         rep = self.report()
         self.assertEqual(rep["scope"]["last"], "MG-610")
-        self.assertEqual([x["plan"] for x in rep["rounds"]][2:], ["docs/archive/autocreator-round3.md", "autocreator.md"])
+        self.assertEqual([x["plan"] for x in rep["rounds"]][2:], ["docs/lab/engineering/rounds/archive/autocreator-round3.md", "docs/lab/engineering/autocreator.md"])
         self.assertIn("round4", rep["spec_dirs"])
-        md = (self.repo / "docs" / "release" / "final-reconciliation.md").read_text(encoding="utf-8")
+        md = (self.repo / "docs" / "lab" / "engineering" / "release" / "final-reconciliation.md").read_text(encoding="utf-8")
         self.assertIn("# Final reconciliation (MG-580, MG-001..MG-610)", md)
 
     def test_extended_missing_round4_record_fails(self):

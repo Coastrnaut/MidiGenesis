@@ -105,3 +105,11 @@ MVP = US1 (verified merges). Then US2 note, then US3 trail, then polish. Stop an
 ## Phase 11: Convergence
 
 - [X] T040 Add the Stechly Table 2 qualifier (64 of 345 invalid Blocksworld plans accepted, 18.55%) inside the Valmeekam (arxiv:2310.08118) C06-R1 contrary `finding` itself, where "38 of 45" is stated, per review links C06-R4 arxiv:2310.08118 ("must carry that qualifier wherever used") (partial)
+
+## Phase 12: Convergence (round-5 review, `lit/review-round5-C06.json` C06-R1)
+
+- [X] T041 Correct the Stechly (arxiv:2402.08115) C06-R1 contrary `finding`, `bearing` and `lead_fix`: Table 1 has four domains; add Mystery Blocksworld (binary 10%, first-error 8%, all-errors 6%, sampling 9%/14%); 'two of three' -> 'three of four' (wording_log), per review W1-W2, fixes_needed 1 (contradicts)
+- [X] T042 Replace 'two of three domains' with 'three of four domains' in C06-R1 `argument_note` and in the round-4 `redteam_response` item on Blocksworld (wording_log), per review W3-W4, FR-006 (contradicts)
+- [X] T043 Correct the Exact Feedback (arxiv:2609.28150) C06-R1 contrary `finding`: 33.3 -> 50.8 is Llama 3.1 8B's lexical row; local lexical mean about 24.6 -> 33.0 (computed from the 12 local rows; Table 1); controller means are equal-weight over the three family columns, the 240/120/120 weighting sits inside the lexical column (App. A.1), per review W6, fixes_needed 2 (contradicts)
+- [X] T044 Add `id` (RT1-NN) and `answer_type` (a/b/c/d) to every C06-R1 `redteam_response` item and add round-5 items for the Stechly and Exact Feedback corrections, per review W11, fixes_needed 5 (missing)
+- [X] T045 Log the round-5 reconciliation decision (OpenAlex not used: 429 per review; tables re-read with pdftotext -raw) in `search-log-C06.jsonl`, per FR-005 (missing)

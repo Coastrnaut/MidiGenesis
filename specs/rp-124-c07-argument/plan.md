@@ -12,10 +12,10 @@ C09, C20) of at most 275 words, built only from counted or newly merged C07 link
 
 ## Technical Context
 **Language/Version**: Markdown; Python 3 stdlib (`-I`) for word and field checks
-**Primary Dependencies**: `lit/C07.json` (post Phase B), `claim-evidence-matrix.csv`, `counterarguments.md`, `experiments.md` (X4), `argument-map.md` (read only)
+**Primary Dependencies**: `lit/C07.json` (post Phase B), `claim-evidence-matrix.csv`, `counterarguments.md`, `experiments.md` (X4), `argument-map.md`, `lit/redteam-C07.json` and `lit/review-round3..5-C07.json` (all read only)
 **Storage**: new file `docs/lab/paper/argument-nodes/C07.md`
 **Testing**: Python -I check: 6 bold field labels present in order; word count <= 275; every cited author name appears as a counted or revision-3 work in `lit/C07.json`; "X4" present with >= 3 limits; >= 3 claim IDs in edges
-**Target Platform**: Windows shared checkout `C:/GIT/MidiGenesis` (no git writes)
+**Target Platform**: research worktree `.claude/worktrees/research-paper` (branch research/paper; the shared checkout `C:/GIT/MidiGenesis` was used before the owner moved research there on 2026-12-03; no git writes)
 **Project Type**: research documentation (no native build, no ctest)
 **Performance Goals**: n/a
 **Constraints**: do not edit `argument-map.md`, `counterarguments.md`, `lit/C07.json` or the manuscript; quotes < 15 words; written only after the four evidence features (Phase B)

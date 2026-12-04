@@ -40,7 +40,8 @@ edited (the lead merges). Research only.
 - no link that is uncounted and not marked provisional;
 - edges with a relation and a justification.
 
-**Target Platform**: shared checkout `C:/GIT/MidiGenesis`.
+**Target Platform**: research worktree `C:/GIT/MidiGenesis/.claude/worktrees/research-paper` (branch
+research/paper; the shared checkout was used before the owner's 2026-12-03 worktree rule).
 
 **Project Type**: research argument record.
 

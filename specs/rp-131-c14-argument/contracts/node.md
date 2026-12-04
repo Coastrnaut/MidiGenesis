@@ -1,7 +1,8 @@
 # Contract: C14 argument node (worker -> lead)
 
 Complete when all hold:
-1. `docs/lab/paper/argument-nodes/C14.md` exists with heading `## C14` and the six fields in order.
+1. `docs/lab/paper/argument-nodes/C14.md` exists with heading `### C14 (RP-131) - <short title>` and the six fields in order
+   (2026-12-03, RP-002 T049: was `## C14`; all 20 nodes use the `### C## (RP-1xx) - <short title>` form).
 2. Word count <= 275 (target about 250).
 3. Every cited work is a counted C14 link or a revision-3 merged work marked "(unreviewed)"; no repository file is
    cited as literature.

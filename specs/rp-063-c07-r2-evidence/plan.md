@@ -12,10 +12,10 @@ minimally revise the argument note so it states the in-memory limit. Research da
 
 ## Technical Context
 **Language/Version**: Python 3 stdlib (run with `-I`); JSON/JSONL/CSV research files
-**Primary Dependencies**: OpenAlex (bearer key file, header only, `select=`, `per-page<=10`), Crossref (`User-Agent: MidiGenesis-research/0.1`), WebSearch; arXiv PDFs only via known IDs (>= 3 s, 60 s on 429)
+**Primary Dependencies**: OpenAlex (bearer key file, header only, never printed, logged or put in a URL; on HTTP 429 no keyless call, Crossref/DataCite/arXiv/Europe PMC instead, `select=`, `per-page<=10`), Crossref (`User-Agent: MidiGenesis-research/0.1`), WebSearch; arXiv PDFs only via known IDs (>= 3 s, 60 s on 429)
 **Storage**: `docs/lab/paper/lit/C07.json` (reason C07-R2), `lit/search-log-C07.jsonl`, `lit/screening-C07.csv`; PDFs in gitignored `docs/pdf/`
 **Testing**: Python -I validators: JSON parses; C07-R2 >= 3 counted full-text links, >= 1 direct; >= 6 new R2-tagged log lines across >= 2 sources; `no_direct_search` present if no direct crash study; argument_note <= 4 sentences
-**Target Platform**: Windows shared checkout `C:/GIT/MidiGenesis` (no git writes)
+**Target Platform**: research worktree `.claude/worktrees/research-paper` (branch research/paper; the shared checkout `C:/GIT/MidiGenesis` was used before the owner moved research there on 2026-12-03; no git writes)
 **Project Type**: research documentation (doc/research-only: no native build, no ctest)
 **Performance Goals**: n/a (<= 60 OpenAlex searches per worker across RP-062..RP-065; this feature budgets <= 10)
 **Constraints**: open access only; quotes < 15 words; writes only in the three lit files; Phase B waits for "proceed"

@@ -19,7 +19,7 @@ cached PDF in `docs/pdf/` (gitignored), `pdftotext` (present at /mingw64/bin) fo
 **Storage**: `docs/lab/paper/lit/C18.json` (reason C18-R1 only), `lit/search-log-C18.jsonl`, `lit/screening-C18.csv`
 **Testing**: quickstart checks (counts, hash, sentence count, write scope) and
 `ctest --preset windows-msvc-release -R "^(governance|docs)\."` (no product change)
-**Target Platform**: shared checkout `C:/GIT/MidiGenesis` (no git writes; lead commits)
+**Target Platform**: written in the shared checkout `C:/GIT/MidiGenesis`; since the owner rule of 2026-12-03 research files live in the research worktree `.claude/worktrees/research-paper` (branch research/paper); no git writes, the lead commits
 **Project Type**: research documentation (evidence feature)
 **Performance Goals**: at most ~4 registry calls for this reason; no arXiv fetch expected
 **Constraints**: open access only; quotes < 15 words; no provider spend; no edits outside the 3 lit files; another

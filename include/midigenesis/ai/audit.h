@@ -38,6 +38,8 @@ inline constexpr const char* kAuditRecordFields[] = {"seq",          "provider",
                                                      "schema_hash",  "request_hash",  "response_hash",   "tools",          "stop_reason",
                                                      "stop_reason_raw", "latency_ms", "failure_code",    "failure_kind",   "failure_status",
                                                      "request_id",   "usage"};
+// Written only when it applies: the requested (pinned) model id when the provider served a different id (mismatch item 3).
+inline constexpr const char* kAuditRecordOptionalFields[] = {"requested_model"};
 inline constexpr const char* kAuditTranscriptFields[] = {"request", "response_text", "tool_calls", "stop_reason", "usage", "redaction_altered"};
 
 // SHA-256 (lowercase hex) over canonical JSON (sorted keys), see specs/180-mg-180-session-audit-and-replay/research.md R2.
@@ -59,7 +61,9 @@ struct AuditRecord {
     std::string provider;
     std::string providerKind;
     bool mock = false;
-    std::string model;
+    std::string model;           // the model id the provider served (its answer's model), else the requested id
+    std::string requestedModel;  // fix 2026-12-03: the requested (e.g. pinned) id when it differs from `model`; JSON
+                                 // "requested_model", written only then (older audits without it read as equal)
     std::string schemaHash;
     std::string requestHash;
     std::string responseHash;  // empty for failures
@@ -84,7 +88,8 @@ struct SessionAudit {
     std::string createdUtc;
     std::string nondeterminism = kNondeterminismNote;
     bool transcriptIncluded = false;
-    // capabilities of the recorded provider chain (replay reports the same so the pipeline builds identical requests)
+    // declared capabilities of the recorded provider chain (JSON "capabilities"; declared by the adapter, never probed;
+    // replay reports the same so the pipeline builds identical requests)
     int maxOutputTokens = 0;
     bool toolUse = false, structuredOutput = false, systemPrompt = true;
     std::vector<AuditRecord> records;

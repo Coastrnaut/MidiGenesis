@@ -16,10 +16,10 @@ PROGRAM = os.environ.get("MG_BASELINE_TOOL_PROGRAM", "")  # runner program name:
 class BaselineToolTest(unittest.TestCase):
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp(prefix="mg_bl_"))
-        for rel in ("docs/benchmarks/round1-baseline.json", "docs/catalog/fixtures.json"):
+        for rel in ("docs/lab/engineering/benchmarks/round1-baseline.json", "docs/catalog/fixtures.json"):
             (self.tmp / rel).parent.mkdir(parents=True, exist_ok=True)
             shutil.copy(ROOT / rel, self.tmp / rel)
-        self.path = self.tmp / "docs/benchmarks/round1-baseline.json"
+        self.path = self.tmp / "docs/lab/engineering/benchmarks/round1-baseline.json"
 
     def tearDown(self):
         shutil.rmtree(self.tmp, ignore_errors=True)

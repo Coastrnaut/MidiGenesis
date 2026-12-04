@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""MG-303: check docs/round3/ux/task-analysis.md against the committed MG-302 UX inventory.
+"""MG-303: check docs/lab/engineering/rounds/round3/ux/task-analysis.md against the committed MG-302 UX inventory.
 
 Usage: python -I scripts/task_analysis_check.py [--doc PATH] [--inventory PATH]
 Checks: the six journeys J1..J6 exist with goal, preconditions, "Completable today", one Mermaid diagram, novice,
@@ -16,8 +16,8 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-DOC = ROOT / "docs" / "round3" / "ux" / "task-analysis.md"
-INVENTORY = ROOT / "docs" / "round3" / "ux" / "inventory.json"
+DOC = ROOT / "docs" / "lab" / "engineering" / "rounds" / "round3" / "ux" / "task-analysis.md"
+INVENTORY = ROOT / "docs" / "lab" / "engineering" / "rounds" / "round3" / "ux" / "inventory.json"
 JOURNEYS = {1: "First song", 2: "Edit", 3: "Revise", 4: "Pause and resume", 5: "Recover", 6: "Export"}
 METHODS = {"menu", "button", "shortcut", "typing", "dialog", "selection", "view"}
 WHO = {"novice", "experienced", "both"}

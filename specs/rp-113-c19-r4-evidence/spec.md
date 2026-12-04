@@ -85,6 +85,22 @@ Resolved autonomously with documented defaults (no owner questions asked; parent
 - Q: The claim-level `gaps` text still says novelty-and-pleasure studies were not read; is it updated here? → A: No.
   `gaps` lies outside the C19-R4 object; the needed update is reported to the lead in the hand-off.
 
+### Checklist review 2026-12-03
+
+Added in the checklist pass before closing (no owner questions; the delivered files were read).
+
+- Q: Which files decide the success criteria? → A: `lit/C19.json` (the C19-R4 object), `lit/search-log-C19.jsonl`,
+  `lit/screening-C19.csv`, the reviewer files `lit/review-round*-C19.json` (a link is "counted" only when the lead's
+  independent re-review gives it verdict `supports`, as read by `tools/integrate.py`), the cached PDFs in `docs/pdf/` and
+  this feature's `verification.md` (the per-candidate audit table). No other source is needed.
+- Q: Later review rounds and the red team changed C19-R4 after this feature closed; are FR and SC re-judged against the
+  current file? → A: No. The FR/SC counts and the 4-sentence argument-note limit bind this feature's own output (the
+  revision-4 note and the merges recorded in `screening-C19.csv` rows starting "RP-113:"), as checked in
+  `review-round3-C19.json`. Later changes by review rounds 3-5 (`review-round3/4/5-C19.json`) and red team RP-156
+  (`redteam-C19.json`): relabels, moves between reasons, red-team contrary merges, the narrowed `revised_text` and
+  longer notes (current revision 6) are governed by those review files and by the RP-136 node word budget; the
+  reviewer's label always wins over this feature's label (FR-008). For C19-R4: Ritchie was restated indirect in review round 3 (the later reviewer label wins over the round-2 label kept by this feature), and Pichot et al. was added as a link from red team RP-156.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - C19-R4 rests on several music-measured studies (Priority: P1)
@@ -124,7 +140,8 @@ non-monotonic concession, and no longer claims an absence of counterevidence.
 
 - O'Toole and Horvat also exists as arXiv 2206.07754: one work, keyed by the published DOI.
 - The scout file gives page-level locators with statistics (for example F(1,39)=21.97); numbers are checked against
-  the text before merging.
+  the text before merging; a recorded statistic that does not match the text is corrected in the merged
+  finding and the correction is logged in `verification.md`.
 - A candidate whose reading shows a monotonic positive relation (novelty predicts value) goes to `contrary` instead,
   with a bearing.
 - A cached PDF is missing or its sha256 differs: re-fetch the lawful open-access copy into `docs/pdf`; if impossible,
@@ -139,7 +156,8 @@ non-monotonic concession, and no longer claims an absence of counterevidence.
 - **FR-001**: Every merged candidate MUST have its identity confirmed against OpenAlex and Crossref: title, authors,
   year and venue as resolved.
 - **FR-002**: Every merged candidate MUST have a lawful open-access full text cached under `docs/pdf` (legacy fallback
-  `out/paper-cache`) whose recomputed sha256 equals the recorded value.
+  `out/paper-cache`) whose recomputed sha256 equals the recorded value; the
+  entry's `source_url` records where the copy was fetched.
 - **FR-003**: Every merged candidate's locator MUST be read by this feature's worker; the finding is a paraphrase of at
   most 2 sentences with quotes under 15 words, and numbers match the text.
 - **FR-004**: Merged entries MUST keep all scout fields and add `"revision": 3`, `"merged_from": "scout-eval"` and
@@ -156,7 +174,7 @@ non-monotonic concession, and no longer claims an absence of counterevidence.
   novelty-meaning limits; `argument_note_revision` is created with value 4.
 - **FR-010**: C19-R4 already has counted direct links, so no `no_direct_search` entry is added.
 - **FR-011**: Writes MUST be limited to the C19-R4 object of `lit/C19.json`, `lit/search-log-C19.jsonl` and
-  `lit/screening-C19.csv`; no git writes, no `.specify/feature.json`, no master artifacts.
+  `lit/screening-C19.csv`, plus this feature directory (`verification.md`); no git writes, no `.specify/feature.json`, no master artifacts.
 - **FR-012**: Merged entries MUST NOT be reported as counted; the feature ends "implemented, awaiting re-review" and
   reports "counted N + merged pending M".
 - **FR-013**: Screening rows MUST keep the existing seven CSV columns, with the `reason` text starting "RP-113:".
@@ -179,11 +197,11 @@ non-monotonic concession, and no longer claims an absence of counterevidence.
   and merged_from; 0 merged entries lack a cached file.
 - **SC-004**: The argument note has at most 4 sentences, concedes the non-monotonic relation, and contains no
   "no counterevidence" claim.
-- **SC-005**: No file outside the three permitted lit files changes during implement.
+- **SC-005**: No file outside the three permitted lit files and this feature directory changes during implement.
 
 ## Assumptions
 
 - The lead commits; this feature makes no git writes; the ledger baseline mismatch is reported, not edited.
 - Merged entries become counted only after the lead's independent re-review.
 - Implementation (Phase B) starts only after the lead's "proceed", because another agent is editing `lit/C19.json`.
-- Access limits from `lit/WORKER-BRIEF.md` and the RP brief apply.
+- Access limits from `lit/WORKER-BRIEF.md` and the RP brief apply; the OpenAlex key is sent only as a bearer header and is never printed, logged or stored; when keyed OpenAlex returns HTTP 429 the worker never falls back to keyless calls and uses Crossref, DataCite, the arXiv API or Europe PMC instead, logging the 429 in `search-log-C19.jsonl`; no Semantic Scholar, no paywall bypass, quotes under 15 words.

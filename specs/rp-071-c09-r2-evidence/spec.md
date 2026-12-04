@@ -62,6 +62,29 @@ Resolved autonomously with documented defaults (no owner questions asked; brief 
   each point and the 4-sentence rule, and edits only if a point is missing.
 - Q: Which counterevidence must the note concede? → A: Pillai et al. (version stores fail under crashes), conceded and
   routed to C09-R1, plus the absence of measured reconstruction fidelity in the music studies.
+- Q (checklist review 2026-12-03): How are sentences counted for SC-003? → A: A sentence ends at ".", "?" or "!"
+  followed by whitespace and a capital letter, or at the end of the note; periods inside abbreviations ("et al.",
+  "e.g.", "Sec.", "pp.") and numbers do not end a sentence, and semicolons or colons do not split one.
+- Q (checklist review 2026-12-03): What does a "minimal edit" (research D3) allow? → A: Only the C09-R2
+  `argument_note` text may change, and only to add a missing FR-003 point or remove support resting on a non-counted
+  link; sentences that already meet FR-003 keep their wording. `links`, `contrary`, `text`, `revised_text`, `status`
+  and directness fields are not touched; the edit is logged with tag `RP-071 note-edit` (FR-004).
+- Q (checklist review 2026-12-03): What if the sweep finds an unexpected C09-R2 candidate? → A: It is not merged by
+  this feature; it is reported to the lead in the converge note with its file and target, and handled as an RP-070
+  style merge (identity, cached PDF hash, own-read locator, screening row) in a later step. The sweep found none.
+- Q (checklist review 2026-12-03): What if a required note point cannot fit within 4 sentences? → A: The FR-003
+  points take priority: other wording is compressed (clauses joined with semicolons) until all points fit; if they
+  still do not, the note keeps the 4-sentence limit with the required points and the dropped detail is reported to the
+  lead in the converge note. The limit applies to the note as first written by this feature.
+- Q (checklist review 2026-12-03): Do later review rounds change this feature's targets? → A: No. Counts, FR-003 and
+  SC-003 describe RP-071 as implemented. Review rounds 3-5 (`lit/review-round3-C09.json`..`review-round5-C09.json`)
+  and the RP-146 red-team merges (`merged_from: "redteam-RP-146"`) later added R2 contrary entries (Maes-Bermejo et al.
+  2022 and 2024, Samuel and Mietchen, Wu et al.) and rewrote the note; those changes are governed by their review
+  files, the latest review round's labels supersede the round-2 files, and no R2 link was removed (5 counted, 3 direct
+  in `review-round5-C09.json`).
+- Q (checklist review 2026-12-03): Is OpenAlex used? → A: No new search is run. Any later identity lookup uses
+  OpenAlex only with the key file as a bearer header (never printed or logged); on HTTP 429 no keyless call is made and
+  Crossref, DataCite, the arXiv API or Europe PMC are used instead, with the 429 logged in `lit/search-log-C09.jsonl`.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -124,7 +147,8 @@ IteraSong); no `no_direct_search` is needed.
   none is needed.
 - **FR-005**: Writes MUST be limited to `lit/C09.json`, `lit/search-log-C09.jsonl`, `lit/screening-C09.csv` and this
   feature directory; no git writes, no `.specify/feature.json` edits.
-- **FR-006**: Directness MUST follow the round-2 review files over worker fields.
+- **FR-006**: Directness MUST follow the round-2 review files over worker fields (later review rounds supersede
+  them; see Clarifications).
 - **FR-007**: The feature ends "implemented, awaiting re-review" if the note was edited, otherwise "implemented, no
   change".
 - **FR-008**: Links MUST NOT be removed from C09-R2; no new search is run; the stale ledger baseline is reported to the

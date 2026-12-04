@@ -1,6 +1,6 @@
 #pragma once
 // Round 4 Panels tab (MG-597): the second top-level tab beside Studio (Ctrl+Tab or one click switches). Every panel of
-// docs/round4/ux/ia-catalogue.json with a Panels group is anchored here, in its group, with its catalogue name,
+// docs/lab/engineering/rounds/round4/ux/ia-catalogue.json with a Panels group is anchored here, in its group, with its catalogue name,
 // purpose and help line on top.
 //
 // Move semantics (owner decision 2026-12-02): opening a panel here MOVES its content (the dock's widget, the same

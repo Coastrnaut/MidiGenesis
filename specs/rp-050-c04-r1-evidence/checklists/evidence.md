@@ -14,39 +14,39 @@ verification rules and argument-note honesty.
 
 ## Requirement Completeness
 
-- [ ] CHK001 Are all three verification checks (identity, cached-PDF hash, locator read) required for every scout candidate, with no exemption for candidates already reviewed elsewhere? [Completeness, Spec §FR-003]
-- [ ] CHK002 Does the spec list every scout source file and entry that bears on C04-R1, including the scout-contra entries? [Completeness, Spec §Context, §SC-001]
-- [ ] CHK003 Is the required logging (one screening row per candidate, one search-log line per registry call) specified for dropped as well as merged candidates? [Completeness, Spec §FR-005]
-- [ ] CHK004 Are the fields that a merged item must keep and add (`revision`, `merged_from`) fully enumerated? [Completeness, Spec §FR-004, data-model.md]
+- [x] CHK001 Are all three verification checks (identity, cached-PDF hash, locator read) required for every scout candidate, with no exemption for candidates already reviewed elsewhere? [Completeness, Spec §FR-003] (Met: FR-003: every scout candidate verified by identity, docs/pdf sha256 and locator read; no exemption; red-team merges carry the same verified block in lit/C04.json)
+- [x] CHK002 Does the spec list every scout source file and entry that bears on C04-R1, including the scout-contra entries? [Completeness, Spec §Context, §SC-001] (Met: Context lists scout-hci, scout-llm and scout-contra files and works; SC-001 counts 9 entries / 7 works)
+- [x] CHK003 Is the required logging (one screening row per candidate, one search-log line per registry call) specified for dropped as well as merged candidates? [Completeness, Spec §FR-005] (Met: FR-005 plus checklist-review Clarification: one screening row per candidate (include or exclude), one search-log line per call)
+- [x] CHK004 Are the fields that a merged item must keep and add (`revision`, `merged_from`) fully enumerated? [Completeness, Spec §FR-004, data-model.md] (Met: FR-004 and data-model.md: fields kept, revision 3, merged_from, verified block, also_offered_by)
 
 ## Requirement Clarity
 
-- [ ] CHK005 Is "direct" defined once, with the music-only boundary applied to human co-creation studies stated explicitly? [Clarity, Spec §Clarifications]
-- [ ] CHK006 Is the rule that bearing, not the scout's label, decides `links` vs `contrary` stated unambiguously? [Clarity, Spec §Clarifications, §Edge Cases]
-- [ ] CHK007 Is the round-2 SPP wording fix specified precisely enough to check ("without extra agents or calls")? [Clarity, Spec §FR-006]
-- [ ] CHK008 Is "strongest counterevidence" for the note defined (which entry, by what criterion)? [Ambiguity, Spec §FR-006]
+- [x] CHK005 Is "direct" defined once, with the music-only boundary applied to human co-creation studies stated explicitly? [Clarity, Spec §Clarifications] (Met: checklist-review Clarification: lead decision supersedes inherited wording; music boundary via music_domain; co-creation studies indirect)
+- [x] CHK006 Is the rule that bearing, not the scout's label, decides `links` vs `contrary` stated unambiguously? [Clarity, Spec §Clarifications, §Edge Cases] (Met: Clarifications Q2 and Edge Cases: bearing decides the list, never both lists)
+- [x] CHK007 Is the round-2 SPP wording fix specified precisely enough to check ("without extra agents or calls")? [Clarity, Spec §FR-006] (Met: FR-006 plus checklist-review Clarification: one call, no extra agents or calls, never 'no extra budget')
+- [x] CHK008 Is "strongest counterevidence" for the note defined (which entry, by what criterion)? [Ambiguity, Spec §FR-006] (Met: checklist-review Clarification: budget- or workload-matched parity or loss (Tran and Kiela; after RP-141 CooperBench per redteam-C04.json))
 
 ## Requirement Consistency
 
-- [ ] CHK009 Is the clarification "merge every verified candidate" consistent with the umbrella's "fourth link only if direct or a different method" rule, and is the resolution (lead decides counting) stated? [Consistency, Spec §Clarifications]
-- [ ] CHK010 Do the success criteria counts (9 entries, 7 distinct works) match the context list and plan summary? [Consistency, Spec §SC-001, plan.md]
-- [ ] CHK011 Are existing directness labels (ComposerX direct in `C04.json`, indirect in the matrix) treated consistently, or is the discrepancy flagged? [Conflict, Gap]
+- [x] CHK009 Is the clarification "merge every verified candidate" consistent with the umbrella's "fourth link only if direct or a different method" rule, and is the resolution (lead decides counting) stated? [Consistency, Spec §Clarifications] (Met: Clarification Q4: merge every verified candidate; the lead's re-review decides counting under the fourth-link rule)
+- [x] CHK010 Do the success criteria counts (9 entries, 7 distinct works) match the context list and plan summary? [Consistency, Spec §SC-001, plan.md] (Met: SC-001 and plan.md Summary both give 9 entries / 7 works; later changes are a snapshot per checklist-review Clarification)
+- [x] CHK011 Are existing directness labels (ComposerX direct in `C04.json`, indirect in the matrix) treated consistently, or is the discrepancy flagged? [Conflict, Gap] (Met: checklist-review Clarification flags ComposerX direct in C04.json vs indirect in the matrix; matrix reviewer label counts; SPP is the direct link)
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK012 Can SC-002 ("at least 3 verified links and 1 direct") be checked from `C04.json` alone without the matrix? [Measurability, Spec §SC-002]
-- [ ] CHK013 Is "names the strongest contrary result" (SC-004) objectively checkable? [Measurability, Spec §SC-004]
+- [x] CHK012 Can SC-002 ("at least 3 verified links and 1 direct") be checked from `C04.json` alone without the matrix? [Measurability, Spec §SC-002] (Met: checklist-review Clarification: verified and direct links countable from C04.json; counting from the lead's re-review)
+- [x] CHK013 Is "names the strongest contrary result" (SC-004) objectively checkable? [Measurability, Spec §SC-004] (Met: SC-004 plus checklist-review Clarification naming the strongest contrary results)
 
 ## Scenario and Edge Case Coverage
 
-- [ ] CHK014 Are requirements defined for a preprint PDF cached under a published DOI (version recording)? [Coverage, research.md D2]
-- [ ] CHK015 Is the behaviour defined when another agent changes `lit/C04.json` between verification and write? [Coverage, Spec §Edge Cases, research.md D6]
-- [ ] CHK016 Is the outcome defined if every new candidate fails verification (reason stays at its 4 counted links)? [Edge Case, Gap]
+- [x] CHK014 Are requirements defined for a preprint PDF cached under a published DOI (version recording)? [Coverage, research.md D2] (Met: research.md D2: preprint copy accepted with version and preprint ID; delivered verified.identity for AI Chains)
+- [x] CHK015 Is the behaviour defined when another agent changes `lit/C04.json` between verification and write? [Coverage, Spec §Edge Cases, research.md D6] (Met: Edge Cases and research.md D6: wait for proceed, reload before each edit, change only C04-R1 keys)
+- [x] CHK016 Is the outcome defined if every new candidate fails verification (reason stays at its 4 counted links)? [Edge Case, Gap] (Met: checklist-review Clarification: all dropped and logged, reason keeps 4 counted links and SPP direct)
 
 ## Non-Functional and Dependencies
 
-- [ ] CHK017 Are access constraints (open access only, OpenAlex key handling, quotes < 15 words) stated as requirements? [Completeness, Spec §FR-009]
-- [ ] CHK018 Is the dependency on the lead's "proceed" and on the lead's re-review documented as a gate, not an assumption? [Dependency, Spec §Assumptions, §FR-007]
+- [x] CHK017 Are access constraints (open access only, OpenAlex key handling, quotes < 15 words) stated as requirements? [Completeness, Spec §FR-009] (Met: FR-009 plus checklist-review Clarification on bearer header and the OpenAlex 429 rule)
+- [x] CHK018 Is the dependency on the lead's "proceed" and on the lead's re-review documented as a gate, not an assumption? [Dependency, Spec §Assumptions, §FR-007] (Met: checklist-review Clarification: proceed and re-review are gates; FR-007 and lead-decision session)
 
 ## Notes
 
@@ -55,3 +55,4 @@ verification rules and argument-note honesty.
 - `/speckit-implement` reads checklist checkbox state as a gate and must not modify markers
 - `checklists/requirements.md` has a separate built-in lifecycle maintained by `/speckit-specify` and `/speckit-clarify`
 - Items are numbered sequentially for easy reference
+- Reviewed 2026-12-03 (checklist pass): all items met; spec/plan fixes noted inline.

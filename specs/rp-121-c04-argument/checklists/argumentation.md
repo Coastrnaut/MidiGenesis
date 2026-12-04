@@ -14,39 +14,39 @@ honesty of the claim wording and traceability of every statement.
 
 ## Requirement Completeness
 
-- [ ] CHK001 Are all six node fields required, with the source each must draw on? [Completeness, Spec §FR-001, data-model.md]
-- [ ] CHK002 Does the spec require the warrant to cover all four reasons, including R4 if it is narrowed or retired during RP-053? [Completeness, Spec §FR-002, §Edge Cases]
-- [ ] CHK003 Are qualifiers required for each evidence domain (text, code, robotics analogues; no budget-matched music test)? [Completeness, data-model.md]
-- [ ] CHK004 Is a trace record (sentence → matrix row, counterargument entry or X result) required as a deliverable? [Completeness, Spec §FR-003, research.md D5]
+- [x] CHK001 Are all six node fields required, with the source each must draw on? [Completeness, Spec §FR-001, data-model.md] (Met: FR-001 names the six fields; data-model.md gives each field's source)
+- [x] CHK002 Does the spec require the warrant to cover all four reasons, including R4 if it is narrowed or retired during RP-053? [Completeness, Spec §FR-002, §Edge Cases] (Met: FR-002, Edge Cases and checklist-review Clarification: all four reason IDs with final wording, or R4's retirement stated)
+- [x] CHK003 Are qualifiers required for each evidence domain (text, code, robotics analogues; no budget-matched music test)? [Completeness, data-model.md] (Met: data-model.md Qualifiers row: text/code/robot analogues, no budget-matched music test, R4 concurrent only)
+- [x] CHK004 Is a trace record (sentence → matrix row, counterargument entry or X result) required as a deliverable? [Completeness, Spec §FR-003, research.md D5] (Met: SC-002 and lead decision: trace.md in the feature directory; delivered specs/rp-121-c04-argument/trace.md)
 
 ## Requirement Clarity
 
-- [ ] CHK005 Is "final wording" bounded (length, no new content beyond the revised claim)? [Clarity, Spec §Clarifications]
-- [ ] CHK006 Is the rule for picking the strongest counterargument stated with its tie-break? [Clarity, Spec §Clarifications, §FR-006]
-- [ ] CHK007 Is "about 250 words" defined (which lines count; heading and Check line excluded or not)? [Ambiguity, Spec §FR-007, quickstart.md]
-- [ ] CHK008 Are the relation types for edges (supports, depends on, qualifies) defined with when each applies? [Clarity, Spec §US2]
+- [x] CHK005 Is "final wording" bounded (length, no new content beyond the revised claim)? [Clarity, Spec §Clarifications] (Met: Clarification Q1: one- or two-sentence form distilled from the revised claim, no new content)
+- [x] CHK006 Is the rule for picking the strongest counterargument stated with its tie-break? [Clarity, Spec §Clarifications, §FR-006] (Met: inherited rule (defeats most reasons, music evidence breaks ties) plus checklist-review Clarification on the RP-141 red team)
+- [x] CHK007 Is "about 250 words" defined (which lines count; heading and Check line excluded or not)? [Ambiguity, Spec §FR-007, quickstart.md] (Met: checklist-review Clarification: wc -w on the whole file incl. heading and Check line, at most 275)
+- [x] CHK008 Are the relation types for edges (supports, depends on, qualifies) defined with when each applies? [Clarity, Spec §US2] (Met: checklist-review Clarification defines depends on, qualified by, supports)
 
 ## Requirement Consistency
 
-- [ ] CHK009 Is the output location (`argument-nodes/C04.md`) consistent with the umbrella spec that says nodes live in `argument-map.md`, with the brief's override recorded? [Conflict, Spec §FR-001, §FR-008]
-- [ ] CHK010 Are the proposed edges consistent with the provisional dependencies in `argument-map.md` (P3 needs P4 and P5), and is any divergence to be justified? [Consistency, Spec §Context, research.md D4]
-- [ ] CHK011 Is the "only counted links" rule consistent with the evidence features ending "awaiting re-review"? [Consistency, Spec §FR-003, §Clarifications]
+- [x] CHK009 Is the output location (`argument-nodes/C04.md`) consistent with the umbrella spec that says nodes live in `argument-map.md`, with the brief's override recorded? [Conflict, Spec §FR-001, §FR-008] (Met: checklist-review Clarification: brief override to argument-nodes/C04.md, lead merges into argument-map.md)
+- [x] CHK010 Are the proposed edges consistent with the provisional dependencies in `argument-map.md` (P3 needs P4 and P5), and is any divergence to be justified? [Consistency, Spec §Context, research.md D4] (Met: Clarification Q5 plus checklist-review Clarification: P3 needs P4, P5 bounds P3; C10 edge from argument-map.md edge table)
+- [x] CHK011 Is the "only counted links" rule consistent with the evidence features ending "awaiting re-review"? [Consistency, Spec §FR-003, §Clarifications] (Met: Clarification Q2 (pending links marked pending) and checklist-review Clarification (links counted by later rounds))
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK012 Can SC-002 ("0 untraced statements") be audited without the writer's help? [Measurability, Spec §SC-002]
-- [ ] CHK013 Is "no music-quality claim" phrased so a reviewer can apply it sentence by sentence? [Measurability, Spec §FR-007]
+- [x] CHK012 Can SC-002 ("0 untraced statements") be audited without the writer's help? [Measurability, Spec §SC-002] (Met: SC-002 and FR-003: trace.md lists a source per statement)
+- [x] CHK013 Is "no music-quality claim" phrased so a reviewer can apply it sentence by sentence? [Measurability, Spec §FR-007] (Met: checklist-review Clarification: sentence-by-sentence rule, attributed study results only)
 
 ## Scenario and Edge Case Coverage
 
-- [ ] CHK014 Is the behaviour defined when no X result bears on the claim (state the absence and the blocked arm)? [Coverage, Spec §US1 scenario 3, §FR-005]
-- [ ] CHK015 Is the behaviour defined when a provisional edge does not hold or would be circular? [Edge Case, Spec §Edge Cases]
-- [ ] CHK016 Is the reopening rule defined if `lit/C04.json` changes after the node is written? [Edge Case, Gap]
+- [x] CHK014 Is the behaviour defined when no X result bears on the claim (state the absence and the blocked arm)? [Coverage, Spec §US1 scenario 3, §FR-005] (Met: US1 scenario 3 and FR-005: no LLM in X1-X7, RQ04 blocked named)
+- [x] CHK015 Is the behaviour defined when a provisional edge does not hold or would be circular? [Edge Case, Spec §Edge Cases] (Met: Edge Cases (dropped with reason) and SC-004 (0 circular supports))
+- [x] CHK016 Is the reopening rule defined if `lit/C04.json` changes after the node is written? [Edge Case, Gap] (Met: checklist-review Clarification: the changing review round re-checks node and trace.md)
 
 ## Dependencies and Assumptions
 
-- [ ] CHK017 Is the ordering dependency on RP-050..RP-053 stated as a gate? [Dependency, Spec §FR-004]
-- [ ] CHK018 Are the lead-only steps (merge, adversarial check, manuscript) excluded explicitly from this feature? [Scope, Spec §FR-008, §Assumptions]
+- [x] CHK017 Is the ordering dependency on RP-050..RP-053 stated as a gate? [Dependency, Spec §FR-004] (Met: FR-004: node not written before RP-050..RP-053 are implemented)
+- [x] CHK018 Are the lead-only steps (merge, adversarial check, manuscript) excluded explicitly from this feature? [Scope, Spec §FR-008, §Assumptions] (Met: FR-008 and Assumptions: merge, adversarial check and manuscript are the lead's)
 
 ## Notes
 
@@ -55,3 +55,4 @@ honesty of the claim wording and traceability of every statement.
 - `/speckit-implement` reads checklist checkbox state as a gate and must not modify markers
 - `checklists/requirements.md` has a separate built-in lifecycle maintained by `/speckit-specify` and `/speckit-clarify`
 - Items are numbered sequentially for easy reference
+- Reviewed 2026-12-03 (checklist pass): all items met; spec/plan fixes noted inline.

@@ -3,7 +3,7 @@
 
 Usage: python -I scripts/handoff_check.py [--root DIR] [--self-test]
 
-Checks docs/round3/handoff.md and the newest checkpoint against the live ledger:
+Checks docs/lab/engineering/rounds/round3/handoff.md and the newest checkpoint against the live ledger:
   H1 "## Status" names the research preview, the release HOLD and a source revision (hex, 8+ characters)
   H2 "## Resume" has a fenced block with every resume command
   H3 "## One-shot prompt for the next session" has a fenced block naming CLAUDE.md, the ledger and the checkpoint,
@@ -15,7 +15,7 @@ Checks docs/round3/handoff.md and the newest checkpoint against the live ledger:
   H8 the newest .autonomy/checkpoints/*.md has a "Next action" line, and a checkpoint links the handoff with the first
      resume command (later lead checkpoints in the usual format stay valid)
   H9 no user-profile path and no e-mail address in the handoff or the checkpoint
-MG-610, when the ledger declares Round 4, docs/round4/handoff.md is checked the same way for the Round 4 records:
+MG-610, when the ledger declares Round 4, docs/lab/engineering/rounds/round4/handoff.md is checked the same way for the Round 4 records:
   H10 sections (plus "## What changed in Round 4" and "## Real-run results" citing the spend ledger), status, resume
       block, one-shot prompt, limitation evidence paths, backlog, and every not-passed Round 4 record under "## Open work"
   H11 "## Owner actions" names every pending or blocked Round 4 real-validation sub-gate and every owner check key of
@@ -42,8 +42,15 @@ from ledger import REAL_GATES  # noqa: E402
 from quality_gate import ATTRIBUTION  # noqa: E402
 from final_reconcile import ROUND4_OWNER_CHECKS  # noqa: E402
 
-HANDOFF = "docs/round3/handoff.md"
-HANDOFF4 = "docs/round4/handoff.md"
+HANDOFF = "docs/lab/engineering/rounds/round3/handoff.md"
+HANDOFF4 = "docs/lab/engineering/rounds/round4/handoff.md"
+# Historical checkpoints (.autonomy/checkpoints, not rewritten) link the handoffs at their paths before the docs cleanup
+# of 2026-12-03; either spelling counts as a link.
+LEGACY = {HANDOFF: "docs/round3/handoff.md", HANDOFF4: "docs/round4/handoff.md"}
+
+
+def links(text: str, path: str) -> bool:
+    return path in text or LEGACY.get(path, path) in text
 SPEND = ".autonomy/evidence/real-runs-20261201/spend.md"
 SECTIONS4 = ("## What changed in Round 4", "## Real-run results")
 CHECKPOINTS = ".autonomy/checkpoints"
@@ -187,7 +194,7 @@ def check(root: Path, ledger: Path | None = None) -> tuple[list[str], list[str]]
             errs.append(f"ERROR H8 newest checkpoint {cps[-1]} has no 'Next action' line")
         # the handoff checkpoint (this one or an earlier one) links the handoff and carries the resume command, so
         # later lead checkpoints in the usual format stay valid
-        linked = [n for n in cps if HANDOFF in (t := (cdir / n).read_text(encoding="utf-8")) and RESUME_COMMANDS[0] in t]
+        linked = [n for n in cps if links(t := (cdir / n).read_text(encoding="utf-8"), HANDOFF) and RESUME_COMMANDS[0] in t]
         if not linked:
             errs.append(f"ERROR H8 no checkpoint links {HANDOFF} with the resume command")
     for name, t in ((HANDOFF, text), ("checkpoint", ctext)):
@@ -202,7 +209,7 @@ def check(root: Path, ledger: Path | None = None) -> tuple[list[str], list[str]]
 
 
 def check_round4(root: Path, data: dict, r3_text: str, cps: list[str], errs: list[str], info: list[str]) -> None:
-    """MG-610: the Round 4 handoff (docs/round4/handoff.md) against the Round 4 ledger records (MG-582..last)."""
+    """MG-610: the Round 4 handoff (docs/lab/engineering/rounds/round4/handoff.md) against the Round 4 ledger records (MG-582..last)."""
     rp = root / HANDOFF4
     if not rp.is_file():
         errs.append(f"ERROR H10 {HANDOFF4} missing while the ledger declares Round 4")
@@ -279,7 +286,7 @@ def check_round4(root: Path, data: dict, r3_text: str, cps: list[str], errs: lis
     if "round4/handoff.md" not in r3_text:
         errs.append(f"ERROR H12 {HANDOFF} does not link the Round 4 handoff ({HANDOFF4})")
     cdir = root / CHECKPOINTS
-    if not [n for n in cps if HANDOFF4 in (t := (cdir / n).read_text(encoding="utf-8")) and RESUME_COMMANDS[0] in t]:
+    if not [n for n in cps if links(t := (cdir / n).read_text(encoding="utf-8"), HANDOFF4) and RESUME_COMMANDS[0] in t]:
         errs.append(f"ERROR H12 no checkpoint links {HANDOFF4} with the resume command")
     for i, ln in enumerate(text.splitlines(), 1):
         if EMAIL.search(ln):
@@ -292,7 +299,7 @@ def check_round4(root: Path, data: dict, r3_text: str, cps: list[str], errs: lis
 def self_test() -> int:
     def fixture(tmp: Path) -> Path:
         root = tmp / "repo"
-        (root / "docs" / "round3").mkdir(parents=True)
+        (root / "docs" / "lab" / "engineering" / "rounds" / "round3").mkdir(parents=True)
         shutil.copyfile(ROOT / HANDOFF, root / HANDOFF)
         (root / ".autonomy").mkdir()
         shutil.copyfile(ROOT / LEDGER, root / LEDGER)
@@ -300,7 +307,7 @@ def self_test() -> int:
         cited = re.findall(r"`([^`]+)`", section((ROOT / HANDOFF).read_text(encoding="utf-8"),
                                                  "## Known limitations") or "")
         if (ROOT / HANDOFF4).is_file():
-            (root / "docs" / "round4").mkdir(parents=True, exist_ok=True)
+            (root / "docs" / "lab" / "engineering" / "rounds" / "round4").mkdir(parents=True, exist_ok=True)
             shutil.copyfile(ROOT / HANDOFF4, root / HANDOFF4)
             t4 = (ROOT / HANDOFF4).read_text(encoding="utf-8")
             cited += re.findall(r"`([^`]+)`", (section(t4, "## Known limitations") or "")
@@ -401,12 +408,12 @@ def self_test() -> int:
         ("resume command missing", "H2", lambda r: edit(r, HANDOFF, "python scripts/ledger.py validate", "python scripts/ledger.py summary")),
         ("prompt with attribution", "H3", lambda r: edit(r, HANDOFF, "Read CLAUDE.md", "Co-" + "Authored-" + "By: x\nRead CLAUDE.md")),
         ("prompt without ledger", "H3", lambda r: edit(r, HANDOFF, ".autonomy/ledger.json (current", "the ledger (current")),
-        ("limitation path missing", "H6", lambda r: edit(r, HANDOFF, "`docs/round3/performance/gate.md`", "`docs/round3/performance/none.md`")),
+        ("limitation path missing", "H6", lambda r: edit(r, HANDOFF, "`docs/lab/engineering/rounds/round3/performance/gate.md`", "`docs/lab/engineering/rounds/round3/performance/none.md`")),
         ("limitation topic missing", "H6", lambda r: edit(r, HANDOFF, r"^\| Undocked[^\n]*\n", "", True)),
         ("backlog too short", "H7", lambda r: edit(r, HANDOFF, r"^## Future backlog\n", "## Future backlog\n\n## Removed\n", True)),
         ("stale checkpoint", "H8", newer_checkpoint),
         ("checkpoint does not link the handoff", "H8",
-         lambda r: [p.write_text(p.read_text(encoding="utf-8").replace(HANDOFF, "docs/round3/other.md"), encoding="utf-8")
+         lambda r: [p.write_text(p.read_text(encoding="utf-8").replace(HANDOFF, "docs/lab/engineering/rounds/round3/other.md").replace(LEGACY[HANDOFF], "docs/round3/other.md"), encoding="utf-8")
                     for p in sorted((r / CHECKPOINTS).glob("*.md"))]),
         ("e-mail", "H9", lambda r: edit(r, HANDOFF, "## Status", "## Status\n\nContact someone@example.org.")),
         ("profile path", "H9", lambda r: edit(r, HANDOFF, "## Status", "## Status\n\nSee C:\\Users\\someone\\notes.")),
@@ -427,7 +434,7 @@ def self_test() -> int:
              lambda r: (r / HANDOFF).write_text((r / HANDOFF).read_text(encoding="utf-8")
                                                 .replace("round4/handoff.md", "round4/other.md"), encoding="utf-8")),
             ("no checkpoint links the round 4 handoff", "H12",
-             lambda r: [p.write_text(p.read_text(encoding="utf-8").replace(HANDOFF4, "docs/round4/other.md"),
+             lambda r: [p.write_text(p.read_text(encoding="utf-8").replace(HANDOFF4, "docs/lab/engineering/rounds/round4/other.md").replace(LEGACY[HANDOFF4], "docs/round4/other.md"),
                                      encoding="utf-8") for p in sorted((r / CHECKPOINTS).glob("*.md"))]),
             ("round 4 profile path", "H9",
              lambda r: edit(r, HANDOFF4, "## Status", "## Status\n\nSee C:\\Users\\someone\\notes.")),

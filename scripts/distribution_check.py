@@ -4,7 +4,8 @@ Usage:
   python -I scripts/distribution_check.py [--root DIR] [--manifest PACKAGE_MANIFEST.json | --package DIR]
                                           [--sbom SBOM.spdx.json] [--report OUT.json]
 
-Reads docs/licenses/{distribution-claims.json, dependencies.json, THIRD_PARTY_NOTICES.md, packaging-review.md}
+Reads docs/licenses/{dependencies.json, THIRD_PARTY_NOTICES.md} and docs/lab/engineering/licenses-review/{distribution-claims.json,
+packaging-review.md}
 under --root (default: this checkout) and refuses:
   * a claim whose status is not verified / not-shipped / open-owner-decision / pending-human-validation /
     on-hold (an "unresolved" claim), a verified claim without existing evidence, a not-shipped claim without
@@ -35,6 +36,7 @@ from pathlib import Path, PurePosixPath
 
 DEFAULT_ROOT = Path(__file__).resolve().parents[1]
 LIC = Path("docs") / "licenses"
+LICREV = Path("docs") / "lab" / "engineering" / "licenses-review"  # claim register and packaging review (docs cleanup 2026-12-03)
 SCHEMA = "midigenesis.distribution-claims"
 STATUSES = ("verified", "not-shipped", "open-owner-decision", "pending-human-validation", "on-hold")
 DEP_SECTIONS = ("runtime", "optional_not_bundled", "external_services")
@@ -325,10 +327,10 @@ def main(argv=None):
     root = a.root.resolve()
     problems = []
     try:
-        data = read_json(root / LIC / "distribution-claims.json", "claim register")
+        data = read_json(root / LICREV / "distribution-claims.json", "claim register")
         deps = read_json(root / LIC / "dependencies.json", "dependency manifest")
         notices = read_text(root / LIC / "THIRD_PARTY_NOTICES.md", "notices")
-        review = read_text(root / LIC / "packaging-review.md", "packaging review")
+        review = read_text(root / LICREV / "packaging-review.md", "packaging review")
         claims = check_register(root, data, deps, notices, review, problems)
         check_notices(notices, claims, problems)
         files = None

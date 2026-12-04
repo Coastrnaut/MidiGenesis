@@ -14,8 +14,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 TOOL = ROOT / "scripts" / "round3_research_check.py"
-NOTES = ROOT / "docs" / "round3" / "research"
-REGISTER = Path("docs/research/sources.json")
+NOTES = ROOT / "docs" / "lab" / "engineering" / "rounds" / "round3" / "research"
+REGISTER = Path("docs/lab/engineering/research/sources.json")
 DOCS = {
     "MG-304": "human-ai-guidelines.md",
     "MG-305": "usability-heuristics.md",
@@ -43,7 +43,7 @@ class Round3ResearchCheckTest(unittest.TestCase):
         root = self.tmp / self._testMethodName
         (root / REGISTER.parent).mkdir(parents=True)
         shutil.copy(ROOT / REGISTER, root / REGISTER)
-        shutil.copytree(NOTES, root / "docs" / "round3" / "research")
+        shutil.copytree(NOTES, root / "docs" / "lab" / "engineering" / "rounds" / "round3" / "research")
         for note in NOTES.glob("*.md"):
             for tok in re.findall(r"`([^`]+)`", note.read_text(encoding="utf-8")):
                 rel = re.sub(r":\d+$", "", tok.strip())
@@ -55,7 +55,7 @@ class Round3ResearchCheckTest(unittest.TestCase):
         return root
 
     def note(self, root, fid):
-        return root / "docs" / "round3" / "research" / DOCS[fid]
+        return root / "docs" / "lab" / "engineering" / "rounds" / "round3" / "research" / DOCS[fid]
 
     def edit_note(self, root, fid, fn):
         p = self.note(root, fid)

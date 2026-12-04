@@ -12,40 +12,41 @@ Depth: standard. Audience: the lead (reviewer) before Phase B. Defaults chosen a
 
 ## Requirement Completeness
 
-- [ ] CHK001 Is the set of scout directories to sweep enumerated (all eight) rather than implied? [Completeness, Spec §FR-002, Research D1]
-- [ ] CHK002 Are the matching rules for a C09-R3 candidate (file name and target field) specified? [Completeness, Research D1]
-- [ ] CHK003 Is every element of the note check listed (sentence count, counted-only support, MOODS non-independence across R2 and R3, concession)? [Completeness, Spec §FR-003, Contract]
-- [ ] CHK004 Is the end status defined for both outcomes (note edited vs unchanged)? [Completeness, Spec §FR-007]
+- [x] CHK001 Is the set of scout directories to sweep enumerated (all eight) rather than implied? [Completeness, Spec §FR-002, Research D1] (Met: FR-002 and SC-001 (all eight); research D1 same sweep as RP-071 D1 (eight named directories))
+- [x] CHK002 Are the matching rules for a C09-R3 candidate (file name and target field) specified? [Completeness, Research D1] (Met: research D1 (RP-071 D1 rule: file names C09* and target_reason or claim_reason C09-R3))
+- [x] CHK003 Is every element of the note check listed (sentence count, counted-only support, MOODS non-independence across R2 and R3, concession)? [Completeness, Spec §FR-003, Contract] (Met: FR-003 and research D2: sentence count, counted-only support, MOODS non-independence, merge-difficulty concession)
+- [x] CHK004 Is the end status defined for both outcomes (note edited vs unchanged)? [Completeness, Spec §FR-007] (Met: FR-007: awaiting re-review if edited, otherwise implemented, no change; Edge Cases)
 
 ## Requirement Clarity
 
-- [ ] CHK005 Is "counted link" pinned to a named list (Decibel, OrpheusDB, MOODS, SHARP) and to the matrix as authority? [Clarity, Spec §Context, §Assumptions]
-- [ ] CHK006 Is the sentence-count rule (at most 4) objectively countable? [Measurability, Spec §SC-003]
-- [ ] CHK007 Is "minimal edit" bounded (what may change, what may not)? [Clarity, Research D3, Gap]
+- [x] CHK005 Is "counted link" pinned to a named list (Decibel, OrpheusDB, MOODS, SHARP) and to the matrix as authority? [Clarity, Spec §Context, §Assumptions] (Met: Context table (Decibel, OrpheusDB, MOODS, SHARP) and Assumptions (matrix and review files are the authority))
+- [x] CHK006 Is the sentence-count rule (at most 4) objectively countable? [Measurability, Spec §SC-003] (Met: SC-003 plus checklist-review Clarification defining sentence ends and abbreviation handling)
+- [x] CHK007 Is "minimal edit" bounded (what may change, what may not)? [Clarity, Research D3, Gap] (Met: checklist-review Clarification: only argument_note text, only for a missing FR-003 point or the FR-008 remark)
 
 ## Requirement Consistency
 
-- [ ] CHK008 Are the reported counts (4 counted, 2 direct) consistent across spec context, success criteria and research? [Consistency]
-- [ ] CHK009 Is the treatment of the stale ledger baseline (report, not edit) consistent with the write-scope rule? [Consistency, Spec §FR-005]
-- [ ] CHK010 Is the "no new search" decision consistent with FR-004's logging requirement? [Consistency, Spec §Clarifications, §FR-004]
+- [x] CHK008 Are the reported counts (4 counted, 2 direct) consistent across spec context, success criteria and research? [Consistency] (Met: Context, FR-001, Clarification 1 and research D4 all give 4 counted, 2 direct; confirmed in review-round5-C09.json)
+- [x] CHK009 Is the treatment of the stale ledger baseline (report, not edit) consistent with the write-scope rule? [Consistency, Spec §FR-005] (Met: Clarification 1 (stale baseline reported, not edited) agrees with FR-005 write scope, which excludes the ledger)
+- [x] CHK010 Is the "no new search" decision consistent with FR-004's logging requirement? [Consistency, Spec §Clarifications, §FR-004] (Met: Clarification 2 (no new search) with FR-004 (log edits and any query; note edit tagged RP-072 note-edit in lit/search-log-C09.jsonl))
 
 ## Scenario and Edge Case Coverage
 
-- [ ] CHK011 Is the behaviour defined if the sweep finds an unexpected C09-R3 item? [Edge Case, Spec §US1]
-- [ ] CHK012 Is the behaviour defined if the other agent changed C09-R3 since the matrix was built? [Edge Case, Spec §Edge Cases]
-- [ ] CHK013 Is the behaviour defined if a required note point cannot fit within 4 sentences? [Edge Case, Gap]
+- [x] CHK011 Is the behaviour defined if the sweep finds an unexpected C09-R3 item? [Edge Case, Spec §US1] (Met: checklist-review Clarification: reported to lead, not merged here; none found)
+- [x] CHK012 Is the behaviour defined if the other agent changed C09-R3 since the matrix was built? [Edge Case, Spec §Edge Cases] (Met: Edge Cases: re-read and re-derive counts first)
+- [x] CHK013 Is the behaviour defined if a required note point cannot fit within 4 sentences? [Edge Case, Gap] (Met: checklist-review Clarification: FR-003 points first, compress, else converge note; limit applies to the note as first written)
 
 ## Dependencies and Constraints
 
-- [ ] CHK014 Is the serial writer order (after the previous C09 feature) documented? [Dependency, Spec §Assumptions]
-- [ ] CHK015 Is the rule "no link removed" stated as a requirement? [Constraint, Spec §FR-001]
+- [x] CHK014 Is the serial writer order (after the previous C09 feature) documented? [Dependency, Spec §Assumptions] (Met: Assumptions: RP-070..RP-073 edit lit/C09.json serially in ID order)
+- [x] CHK015 Is the rule "no link removed" stated as a requirement? [Constraint, Spec §FR-001] (Met: FR-001 keep at least 3 links plus checklist-review Clarification (no R3 link removed; 4 counted in review-round5-C09.json); edits limited to argument_note)
 
 ## SHARP Dual Use (appended)
 
-- [ ] CHK016 Is the decision rule for including SHARP's R2/R3 dual use in the note (fits within 4 sentences, else converge note) stated unambiguously? [Clarity, Spec §Clarifications, Research D3]
-- [ ] CHK017 Are the distinct SHARP locators for R2 and R3 recorded so the reviewer can judge independence? [Traceability, Spec §Clarifications]
-- [ ] CHK018 Is the treatment of shared sources across reasons (MOODS, SHARP) consistent with the umbrella rule on representative evidence? [Consistency, Assumption]
+- [x] CHK016 Is the decision rule for including SHARP's R2/R3 dual use in the note (fits within 4 sentences, else converge note) stated unambiguously? [Clarity, Spec §Clarifications, Research D3] (Met: FR-008, Clarification 3, Edge Cases and research D3: add only within 4 sentences with all required points, else converge note)
+- [x] CHK017 Are the distinct SHARP locators for R2 and R3 recorded so the reviewer can judge independence? [Traceability, Spec §Clarifications] (Met: checklist-review Clarification: per-link locators in lit/C09.json; round-3 finding that SHARP shares one design across R2 and R3 supersedes the different-sections remark)
+- [x] CHK018 Is the treatment of shared sources across reasons (MOODS, SHARP) consistent with the umbrella rule on representative evidence? [Consistency, Assumption] (Met: checklist-review Clarification: umbrella representative-evidence rule, shared-design works count per reason but not as independent corroboration, disclosed in the note)
 
 ## Notes
 
 - `/speckit-implement` reads checklist state but does not modify markers.
+- Reviewed 2026-12-03 (checklist pass): all items met; spec/plan fixes noted inline.

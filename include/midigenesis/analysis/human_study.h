@@ -1,6 +1,6 @@
 #pragma once
 // MG-285 human evaluation study: package and preregistered analysis. NO STUDY HAS BEEN RUN and no participant
-// exists; the study is owner-blocked (docs/protocol/human-study/status.json). This module provides what the owner
+// exists; the study is owner-blocked (docs/lab/engineering/protocol/human-study/status.json). This module provides what the owner
 // needs once volunteers take part: extended rating forms built on an MG-284 blind::StudyPackage (preregistered R1
 // coherence and R2 description match, exploratory melody, groove, emotional expression, arrangement and overall
 // liking, a once-per-session usability block, and a consent line that must read "yes"), strict form import, rating
@@ -8,7 +8,7 @@
 // sensitivity), and the preregistered analysis (Wilcoxon signed-rank, Holm step-down over a fixed family,
 // rank-biserial r with a percentile bootstrap interval, 10 000 resamples, seed 20261130). Synthetic data come only
 // from synthesize() and are always labelled "synthetic-test"; reports on them say they are not human evidence.
-// Nothing here writes docs/protocol/human-evidence.json. Pure C++20, no Qt, no network; deterministic.
+// Nothing here writes docs/lab/engineering/protocol/human-evidence.json. Pure C++20, no Qt, no network; deterministic.
 #include <cstdint>
 #include <map>
 #include <optional>
@@ -25,7 +25,7 @@ namespace mg::study {
 inline constexpr const char* kRatingsSchema = "midigenesis.study-ratings";
 inline constexpr const char* kReportSchema = "midigenesis.study-report";
 inline constexpr int kFormatVersion = 1;
-inline constexpr int kPreregistrationVersion = 2;          // docs/protocol/preregistration-v2.json (draft until frozen)
+inline constexpr int kPreregistrationVersion = 2;          // docs/lab/engineering/protocol/preregistration-v2.json (draft until frozen)
 inline constexpr int kBootstrapResamples = 10000;          // preregistered
 inline constexpr std::uint64_t kBootstrapSeed = 20261130;  // preregistered
 inline constexpr const char* kSyntheticLabel = "synthetic-test: not human evidence";

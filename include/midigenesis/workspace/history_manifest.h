@@ -34,6 +34,8 @@ struct HistoryRevisionEntry {
     std::vector<std::string> parents;  // ordinal order
     std::string envelope, score, plan, constraints, locks;  // plan "" when none
     std::string author;
+    std::string engine;  // engine version the revision was produced with; "" = unknown (written before schema 9) and
+                         // then left out of the JSON, so descriptions made before the field existed keep their digest
     bool operator==(const HistoryRevisionEntry&) const = default;
 };
 

@@ -1,6 +1,6 @@
 #pragma once
 // Durability policy and save status (MG-337). Contract: specs/337-mg-337-durability-policy/contracts/durability.md;
-// decision: docs/round3/adr/0001-workspace.md ("Durability and backup").
+// decision: docs/lab/engineering/rounds/round3/adr/0001-workspace.md ("Durability and backup").
 // - assessDurability classifies the effective (read-back) engine settings of a workspace connection: durable = WAL
 //   journal + synchronous FULL or EXTRA + foreign keys on; fallback = rollback journal (DELETE) + synchronous FULL or
 //   EXTRA + foreign keys on, only when the caller explicitly chose the fallback; read_only = any mode on a read-only

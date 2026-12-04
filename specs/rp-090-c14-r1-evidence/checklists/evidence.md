@@ -10,40 +10,40 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 Are all three verification steps (identity, cached PDF hash, locator read) required for every one of the three candidates? [Completeness, Spec §FR-003, §FR-004]
-- [ ] CHK002 Are the fields added on merge (revision 3, merged_from, music_domain) specified for each candidate, including the music_domain value per candidate? [Completeness, Spec §FR-005, §Clarifications]
-- [ ] CHK003 Is the content of a screening row for a dropped candidate (stage, decision, reason) specified? [Completeness, Spec §FR-006]
-- [ ] CHK004 Is the condition that triggers a no_direct_search closure (all direct candidates fail) and its minimum trail (6 queries, 2 sources) stated? [Completeness, Spec §FR-008, §Clarifications]
+- [x] CHK001 Are all three verification steps (identity, cached PDF hash, locator read) required for every one of the three candidates? [Completeness, Spec §FR-003, §FR-004] (Met: FR-003/FR-004 apply to each merged candidate; US1 scenario 1)
+- [x] CHK002 Are the fields added on merge (revision 3, merged_from, music_domain) specified for each candidate, including the music_domain value per candidate? [Completeness, Spec §FR-005, §Clarifications] (Met: FR-005 fields; Clarifications give music_domain true for MetaCompose and Wu et al., false for Caccia et al.)
+- [x] CHK003 Is the content of a screening row for a dropped candidate (stage, decision, reason) specified? [Completeness, Spec §FR-006] (Met: FR-006 plus Key Entities screening row (stage, decision, reason))
+- [x] CHK004 Is the condition that triggers a no_direct_search closure (all direct candidates fail) and its minimum trail (6 queries, 2 sources) stated? [Completeness, Spec §FR-008, §Clarifications] (Met: FR-008 and Clarification 1: all direct candidates fail, 6+ queries, 2+ sources)
 
 ## Requirement Clarity
 
-- [ ] CHK005 Is "direct" defined operationally (mechanism tested on symbolic music or LLM music generation), and is the precedence of review labels over worker fields stated? [Clarity, Spec §FR-002]
-- [ ] CHK006 Is MetaCompose's limit (conflict asserted by design, not measured) required to be recorded, so a reviewer can judge its directness? [Clarity, Spec §Edge Cases, §Clarifications]
-- [ ] CHK007 Is the distinction between per-candidate objective conflict and a set-level quality-diversity trade-off (Cideron, Caccia) stated precisely enough to keep set-level links out of the note's support? [Clarity, Spec §US3]
-- [ ] CHK008 Is the treatment of Wu et al.'s combined-reward result (counterevidence, conceded) specified without duplicating it in contrary? [Clarity, Spec §Clarifications]
+- [x] CHK005 Is "direct" defined operationally (mechanism tested on symbolic music or LLM music generation), and is the precedence of review labels over worker fields stated? [Clarity, Spec §FR-002] (Met: FR-002 strict definition; review labels win; later C14 rule recorded in the checklist-review Clarification)
+- [x] CHK006 Is MetaCompose's limit (conflict asserted by design, not measured) required to be recorded, so a reviewer can judge its directness? [Clarity, Spec §Edge Cases, §Clarifications] (Met: Edge Cases and Clarification 1: "conflict asserted by design, not measured" in limitations)
+- [x] CHK007 Is the distinction between per-candidate objective conflict and a set-level quality-diversity trade-off (Cideron, Caccia) stated precisely enough to keep set-level links out of the note's support? [Clarity, Spec §US3] (Met: US3 scenario and Clarification 3: set-level trade-off not used as per-candidate conflict)
+- [x] CHK008 Is the treatment of Wu et al.'s combined-reward result (counterevidence, conceded) specified without duplicating it in contrary? [Clarity, Spec §Clarifications] (Met: Clarification 2: links, combined-reward result in counterevidence, not duplicated in contrary)
 
 ## Requirement Consistency
 
-- [ ] CHK009 Is the cache location consistent between the spec (docs/pdf) and the ledger acceptance (out/paper-cache), with precedence stated? [Consistency, Spec §Clarifications, §Assumptions]
-- [ ] CHK010 Are "at least 3 verified links" (FR-001) and "counted total stays 2 until re-review" (US1) reconciled so closure is not claimed on unreviewed links? [Consistency, Spec §FR-001, §SC-001]
-- [ ] CHK011 Is the role of X7 consistent across the spec (concession only, never a link or count)? [Consistency, Spec §FR-007, §US2]
+- [x] CHK009 Is the cache location consistent between the spec (docs/pdf) and the ledger acceptance (out/paper-cache), with precedence stated? [Consistency, Spec §Clarifications, §Assumptions] (Met: Clarification 4 and Assumptions: docs/pdf wins, out/paper-cache superseded legacy fallback)
+- [x] CHK010 Are "at least 3 verified links" (FR-001) and "counted total stays 2 until re-review" (US1) reconciled so closure is not claimed on unreviewed links? [Consistency, Spec §FR-001, §SC-001] (Met: FR-001 counts counted plus merged; closure reported on counted only; US1 scenario 2)
+- [x] CHK011 Is the role of X7 consistent across the spec (concession only, never a link or count)? [Consistency, Spec §FR-007, §US2] (Met: FR-007, US2 and Clarification 5: X7 is conceded counterevidence only)
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK012 Can the 4-sentence limit of the argument note be objectively counted? [Measurability, Spec §SC-004]
-- [ ] CHK013 Are the X7 figures the note must state (median |rho| <= 0.22; median 8 of 10 nondominated) given exactly? [Measurability, Spec §US2]
-- [ ] CHK014 Is "merged items stay unreviewed" given an observable marker in the record? [Measurability, Spec §FR-001, Data model]
+- [x] CHK012 Can the 4-sentence limit of the argument note be objectively counted? [Measurability, Spec §SC-004] (Met: sentence rule added in the checklist-review Clarification)
+- [x] CHK013 Are the X7 figures the note must state (median |rho| <= 0.22; median 8 of 10 nondominated) given exactly? [Measurability, Spec §US2] (Met: US2 independent test gives median |rho| <= 0.22 and median 8 of 10 nondominated)
+- [x] CHK014 Is "merged items stay unreviewed" given an observable marker in the record? [Measurability, Spec §FR-001, Data model] (Met: revision 3 plus merged_from; unreviewed until a review-round verdict exists (checklist-review Clarification))
 
 ## Edge Case Coverage
 
-- [ ] CHK015 Is behaviour defined when a cached PDF hash differs from the recorded hash or the file is missing? [Edge Case, Spec §Edge Cases]
-- [ ] CHK016 Is author-manuscript pagination (MetaCompose) addressed in the locator rule? [Edge Case, Spec §Edge Cases]
-- [ ] CHK017 Is behaviour defined if `lit/C14.json` changes before Phase B? [Edge Case, Spec §Edge Cases]
+- [x] CHK015 Is behaviour defined when a cached PDF hash differs from the recorded hash or the file is missing? [Edge Case, Spec §Edge Cases] (Met: Edge Cases: re-download into docs/pdf, else drop and log)
+- [x] CHK016 Is author-manuscript pagination (MetaCompose) addressed in the locator rule? [Edge Case, Spec §Edge Cases] (Met: Edge Cases: locator names manuscript pages)
+- [x] CHK017 Is behaviour defined if `lit/C14.json` changes before Phase B? [Edge Case, Spec §Edge Cases] (Met: Edge Cases: re-read lit/C14.json and re-derive the baseline)
 
 ## Write Scope and Dependencies
 
-- [ ] CHK018 Is the write scope limited to three named files plus the gitignored PDF cache, with no git writes and no `.specify/feature.json` write? [Completeness, Spec §FR-010]
-- [ ] CHK019 Is the dependency on the lead's re-review and integrate.py rerun documented as outside this feature? [Assumption, Spec §Assumptions]
+- [x] CHK018 Is the write scope limited to three named files plus the gitignored PDF cache, with no git writes and no `.specify/feature.json` write? [Completeness, Spec §FR-010] (Met: FR-010)
+- [x] CHK019 Is the dependency on the lead's re-review and integrate.py rerun documented as outside this feature? [Assumption, Spec §Assumptions] (Met: Assumptions: re-review and integrate.py rerun by the lead)
 
 ## Notes
 

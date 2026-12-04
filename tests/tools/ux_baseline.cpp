@@ -2,7 +2,7 @@
 //
 //   ux_baseline --plan PLAN.mgl [--runs N] [--json OUT.json] [--only J1/novice]
 //
-// Replays the MG-303 journeys J1..J6 (novice and experienced plans, docs/round3/ux/task-analysis.md) on the real
+// Replays the MG-303 journeys J1..J6 (novice and experienced plans, docs/lab/engineering/rounds/round3/ux/task-analysis.md) on the real
 // mg::gui::MainWindow with synthetic QTest input: menu-bar titles and menu items are clicked, shortcuts and mnemonics
 // are sent as key events, panel controls are clicked or typed into and modal dialogs are answered by handlers that
 // run inside the dialog's own event loop. Every plan runs in a fresh window with temporary settings, journal, library,

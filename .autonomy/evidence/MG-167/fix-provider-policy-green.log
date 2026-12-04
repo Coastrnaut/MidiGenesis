@@ -1,0 +1,26 @@
+# Green: core-release full suite (before capability-map row) and targeted runs
+99% tests passed, 2 tests failed out of 537
+	150 - ux.capability_map (Failed)
+	151 - ux.capability_map_negative (Failed)
+## core targeted (provider|retry|transport|anthropic|lmstudio|capab|audit|ai|governance|docs|resilien|budget|claude|connect|ux.)
+100% tests passed out of 42
+## release targeted, same regex + real_validation (governance ledger/round2/round3-5 migration fail only on pre-existing MG-621 stale spec/plan from main 83e3831d; threat_model fixed after this run)
+97% tests passed, 6 tests failed out of 224
+	616 - governance.threat_model (Failed)
+	619 - governance.round2_audit (Failed)
+	626 - governance.round3_migration (Failed)
+	628 - governance.round4_migration (Failed)
+	631 - governance.round5_migration (Failed)
+	632 - governance.round5_migration_negative (Failed)
+## release rerun after fixes
+ 1/10 Test  #71: core.provider_ops ..................   Passed    0.04 sec
+ 2/10 Test  #19: core.role_tool_loop_resume .........   Passed    0.11 sec
+ 3/10 Test #310: test_tool_loop .....................   Passed    0.04 sec
+ 4/10 Test #350: test_provider_settings .............   Passed    0.50 sec
+ 5/10 Test #691: ux.capability_map ..................   Passed    0.63 sec
+ 6/10 Test #504: test_provider_panel ................   Passed    2.54 sec
+ 7/10 Test #506: test_provider_studio ...............   Passed    7.82 sec
+ 8/10 Test #615: governance.threat_model_negative ...   Passed    8.19 sec
+ 9/10 Test #616: governance.threat_model ............   Passed   12.09 sec
+10/10 Test #692: ux.capability_map_negative .........   Passed   29.86 sec
+100% tests passed out of 10

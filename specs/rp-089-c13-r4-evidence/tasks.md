@@ -72,3 +72,9 @@ MVP = US1 (verified merges plus the search outcome); then the note (US2); loggin
 - [X] T032 Correct the Radzikowski and Modrzejewski finding and verified.locator_read (rotation at most 4 of 20 per music/audio space; mean-matched mode drop only at about control level: Table 1 median 1/20-4/50, cubic 0/20-3/50; CLaMP 2 4/50 and 2/50, App. Table 6; n = 780 is the smallest per-genre symbolic subset; synthetic perturbations) per review-round4-C13 links arxiv:2610.34477 (contradicts)
 - [X] T033 Move Dufour et al. 2026 from C13-R4.contrary into links (record in removed_contrary) as supports, indirect, since R4's size statement rests on it and it passes the because test; add the per-seed mean span (about 5%) caveat per review-round4-C13 links arxiv:2606.20536 (partial)
 - [X] T034 Fix R4 revised_text/argument_note/note: "gaps of a few percent can be seed artefacts", Radzikowski mode-drop clause, counts 9/3; update RT4 responses with a review_round4 correction item per review-round4-C13 argument_notes C13-R4 (partial)
+
+## Phase 10: Convergence (review-round5-C13)
+
+- [X] T035 Delete '(pending re-review)' after the Radzikowski clause in C13-R4.argument_note (accepted, direct) and raise argument_note_revision to 7 per review-round5-C13 issue 8 (contradicts)
+- [X] T036 State in the Dufour et al. link limitations that the authors' rule is a 2% threshold (Sec. 6 item 2) and 'a few percent' rests on the per-seed span per review-round5-C13 links arxiv:2606.20536 note (partial)
+- [X] T037 Annotate RT4-01 action and RT4-08 response ('bounding contrary') as superseded by review-round4-C13 (see RT4-11) per review-round5-C13 issue 10 (partial)

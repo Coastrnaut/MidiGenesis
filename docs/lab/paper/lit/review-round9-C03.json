@@ -1,0 +1,125 @@
+{
+ "reviewer": "independent-review-round9-C03",
+ "date": "2026-12-03",
+ "scope": "Round-9 narrow review of one candidate for C03-R1: arXiv 2607.06296 (Pavlicek 2026), listed in C03.json reasons[C03-R1].no_direct_search.candidates_for_lead_review by the RP-046 T028 no-direct search (commit f009fa03; search-log-C03.jsonl line 96; screening-C03.csv row 73). Question: is it DIRECT evidence for C03-R1 under the C03 definition (a study that itself tests the mechanism on symbolic music: a training-free rule/constraint layer vs without, with measured rule satisfaction; review-round4-C03.json MorpheuS decision; specs/rp-046-c03-r1-evidence/spec.md FR-002, Clarifications; no_direct_search.scope). Sorts after review-round8-C03.json. No other C03 entry is re-reviewed.",
+ "method": "Read C03-R1 (text, revised_text, links, contrary, argument_note, note, no_direct_search with its 10-query trail and candidate entry), review-round4-C03.json (MorpheuS relabelled indirect for R1 as a design description: constraint satisfaction in output never measured), review-round8-C03.json (format, counts) and specs/rp-046-c03-r1-evidence/spec.md. Identity: arXiv API export.arxiv.org/api/query?id_list=2607.06296 (one entry, v1, published 2026-07-07, author Josef Pavlicek, arxiv:doi 10.62036/ISD.2026.56, comment '12 pages, 1 figure, 4 tables', journal_ref ISD2026 AIS eLibrary); DataCite api.datacite.org/dois/10.48550/arxiv.2607.06296 (creator Pavlicek, Josef; publicationYear 2026); Crossref works/10.62036/isd.2026.56 (proceedings-article, Proceedings of the 34th ISD, publisher Czech Technical University in Prague, issued 2026-09-17, same title and author). OpenAlex not called (429 earlier on 2026-12-03; owner rule: no keyless fallback): openalex pending (429). PDF: https://arxiv.org/pdf/2607.06296 fetched into a new empty scratch folder (HTTP 200, application/pdf, content-disposition 2607.06296v1.pdf, 3,873,640 bytes, 12 pages A4); sha256 computed and copied to C:/GIT/MidiGenesis/docs/pdf/c03-r1-pavlicek2026-hybrid-harmony.pdf (gitignored by docs/pdf/.gitignore; hash recomputed on the copy, equal). Full text extracted with pdftotext (-layout and -raw; -raw used for Tables 1-3, whose layout columns are scrambled) and read in full (Sec 1-6, references). Counts simulated with the tools/integrate.py rules over all lit/review-*.json files plus this file, with and without the proposed link.",
+ "identity_check": {
+  "work_key": "arxiv:2607.06296",
+  "arxiv": "ok: 2607.06296v1, single version, published 2026-07-07T14:03:10Z, Josef Pavlicek (Czech Technical University in Prague), primary cs.SD",
+  "datacite": "ok: 10.48550/arxiv.2607.06296, Pavlicek, Josef, 2026",
+  "crossref": "ok: 10.62036/isd.2026.56, proceedings-article, Proceedings of the 34th International Conference on Information Systems Development, issued 2026-09-17; the arXiv record links this DOI. The ISD version is the 4-page paper; the arXiv v1 read here is the 12-page extended version, so locators refer to arXiv v1.",
+  "openalex": "openalex pending (429)",
+  "verdict": "ok"
+ },
+ "full_text": {
+  "source_url": "https://arxiv.org/pdf/2607.06296v1",
+  "fetched_from": "https://arxiv.org/pdf/2607.06296 (served as 2607.06296v1.pdf)",
+  "cache_file": "docs/pdf/c03-r1-pavlicek2026-hybrid-harmony.pdf",
+  "sha256": "82c33e05bea999ab8a893ec97a05e97e2cb77343fa970bab86b0a8e901595028",
+  "pages": 12,
+  "read": "yes, in full"
+ },
+ "links": [
+  {
+   "reason": "C03-R1",
+   "work_key": "arxiv:2607.06296",
+   "reviewer": "independent-review-round9-C03",
+   "identity": "ok (arXiv API v1; DataCite 10.48550/arxiv.2607.06296; Crossref 10.62036/isd.2026.56; openalex pending (429))",
+   "locator_checked": "yes (Sec 2.2 pp.3-4; Sec 2.3-2.5 pp.4-5; Table 1 p.7; Table 2 pp.7-8; Table 3 p.8; Sec 4.1 p.9; Sec 4.2 p.10)",
+   "finding_accurate": "yes (for the finding text in proposed_link below)",
+   "verdict": "partial",
+   "directness": "indirect",
+   "full_text": "yes: docs/pdf/c03-r1-pavlicek2026-hybrid-harmony.pdf sha256 82c33e05... (arXiv v1)",
+   "notes": "Closer to R1 than any counted link: it is a primary, training-free, symbolic-music ablation (raw generator vs the same output after a hand-written rule layer; Sec 2.3, Tables 1-3). But it does not test R1's mechanism as C03 defines it. (1) No rule satisfaction is measured: the metrics are structural proxies (chord density, chord duration, bass jump, segment-length SD), reference agreement and run-to-run spread (Sec 2.6); no rule-violation or constraint-satisfaction rate appears anywhere. (2) The rules are not held by construction: the optimizer is a post-processing repair that 'selectively modifies' the sequence 'when structural inconsistencies are detected' (Sec 2.2 p.4), and the generator itself optimises a weighted soft objective E(H) (Sec 2.2 p.3). (3) Where a rule maps onto a metric, results are mixed: bass smoothing matches the bass-jump drop (3.56 -> 1.22 semitones, Table 1), but cadence enforcement left final-function match at 90.91% in both configurations (Table 2; 10 of 11 melodies), and 'reduction of excessive chord changes' coexists with density rising 1.59 -> 2.27, which the paper explains by a redefinition (segments after merging identical chords, Sec 2.7). (4) n is small and unstated in part: 11 melodies all transposed to C major, 5 of them composed by the author for the test; N runs per configuration never given; no per-melody table despite 'in all evaluated melodies' (Sec 3.1); no significance tests (Sec 4.1 p.9); 'significantly reduced' (Sec 3.1) is not statistical. (5) The 'lower variance' claim (Table 3) does not hold relative to the mean: SD/mean is about 0.18 vs 0.12 for density, 0.20 vs 0.19 for duration and 0.10 vs 0.16 for bass jump (raw vs optimized). Verdict partial and indirect, by the same rule that made MorpheuS indirect for R1 (round 4: constraint satisfaction in output never measured). With verdict partial it does not count under integrate.py."
+  }
+ ],
+ "contrary_reviews": [],
+ "missed_contrary": [],
+ "closest_work_review": [],
+ "direct_question": {
+  "reason": "C03-R1",
+  "definition_applied": "Direct only if the study itself tests R1's mechanism on symbolic music: rules or constraints written into a training-free engine, output measured for whether those rules hold (rule-violation or constraint-satisfaction rates), ideally with vs without the rule layer (no_direct_search.scope; spec FR-002 and Clarifications; review-round4-C03.json MorpheuS note).",
+  "tests_rule_layer_vs_without": "yes (Raw Generator vs Optimized Generator, Sec 2.3 p.4; same seeds, same 11 melodies)",
+  "symbolic_output": "yes (chord sequences over MusicXML melodies, Sec 2.4)",
+  "training_free": "yes (Sec 4.1 p.9 and Table 4: no training corpus)",
+  "measured_rule_satisfaction": "no (structural and reference metrics only, Sec 2.6; no rule-compliance rate)",
+  "rules_hard_or_optimised": "neither strictly hard nor scored: the generator optimises a weighted soft objective (melodic compatibility, function, root-motion smoothness, cadence; Sec 2.2 p.3); the optimizer applies six heuristic repair rules selectively (Sec 2.2 p.4); compliance is not verified",
+  "baselines": "only the raw generator without the rule layer; no other harmoniser, no learned baseline (Table 4 is a conceptual comparison, not an experiment)",
+  "n": "11 melodies (2 jazz, 2 country, 2 folk, 5 author-composed), about 16 bars each, all in C major; N seeded runs per configuration (N not stated)",
+  "answer": "not direct; partial, indirect"
+ },
+ "proposed_link": {
+  "work_key": "arxiv:2607.06296",
+  "title": "Designing Maintainable Hybrid Generative Systems: A Quantum-Inspired Approach to Automated Music Harmony Generation",
+  "authors": "Josef Pavlicek",
+  "year": 2026,
+  "venue": "34th International Conference on Information Systems Development (ISD2026, Prague), doi:10.62036/isd.2026.56 (4-page paper); read as arXiv 2607.06296v1, the 12-page extended version",
+  "doi": "10.62036/isd.2026.56",
+  "arxiv": "2607.06296",
+  "openalex": "",
+  "url": "https://arxiv.org/abs/2607.06296v1",
+  "version": "preprint (arXiv v1, extended version of the ISD2026 paper)",
+  "access": "full_text",
+  "source_url": "https://arxiv.org/pdf/2607.06296v1",
+  "cache_file": "c03-r1-pavlicek2026-hybrid-harmony.pdf",
+  "cache_sha256": "82c33e05bea999ab8a893ec97a05e97e2cb77343fa970bab86b0a8e901595028",
+  "locator": "Sec 2.2 (PDF pp.3-4, rule-based optimizer); Sec 2.3-2.5 (PDF pp.4-5); Sec 3.1 Table 1 (PDF p.7); Sec 3.2 Table 2 (PDF pp.7-8); Sec 3.3 Table 3 (PDF p.8); Sec 4.1 (PDF p.9, no significance tests); Sec 4.2 (PDF p.10)",
+  "finding": "On 11 short C-major melodies (MusicXML), a training-free harmoniser was run with and without a rule-based post-processing optimizer (N seeded runs each, N not stated); with the rule layer, mean bass jump fell from 3.56 to 1.22 semitones and segment-length SD from 2.16 to 1.31, while functional agreement (57.95% vs 57.98%) and final-function match (90.91% both) with reference harmonisations did not change and harmonic similarity fell slightly (50.90% vs 49.07%); no rule-violation or constraint-satisfaction rate is reported and no significance test was run.",
+  "entailment": "A hand-written, training-free rule layer measurably moved symbolic output toward the properties its rules target (smoother bass motion, more regular harmonic rhythm) in a with-versus-without comparison; it does not show that the written rules hold in the output, which is R1's by-construction clause.",
+  "context": "Melody harmonisation; generator scores candidate chords with a weighted soft objective (melodic fit, function, root-motion smoothness, cadence) and iterative reweighting; the optimizer then 'selectively modifies' the sequence with six heuristic rules (fewer chord changes, bass smoothing, function insertion, secondary dominants, chord complexity, cadence enforcement). Raw vs optimized configurations, seeded runs, 11 melodies (2 jazz, 2 country, 2 folk, 5 author-composed).",
+  "limitations": "Single-author paper; 11 melodies, all normalised to C major; number of runs per configuration not stated; no per-melody results and no significance tests (Sec 4.1); metrics are structural proxies, not rule-satisfaction rates; rules are heuristic repairs applied when 'inconsistencies are detected', not hard constraints whose satisfaction is checked; the 'reduction of excessive chord changes' rule coexists with a reported rise in chord density (1.59 to 2.27), explained only by a redefinition of density; the cadence-enforcement rule left final-function match unchanged at 90.91% (10 of 11); the claimed lower variance (Table 3) is not lower relative to the mean (coefficient of variation about 0.20 vs 0.19 for chord duration, 0.10 vs 0.16 for bass jump); no listening evaluation.",
+  "directness": "indirect",
+  "counterevidence": "Sec 3.2/4.2: the rule layer did not raise functional agreement or final-function match and lowered harmonic similarity slightly, so rule application changed structure without measurable gain against references.",
+  "bearing": "Partial support for R1's 'without training' and 'rules written into an engine shape its output' clauses (measured, ablated, symbolic); no evidence for 'hold by construction', since compliance with the written rules is never measured.",
+  "music_domain": true,
+  "revision": 3,
+  "verdict_proposed": "partial",
+  "verification": "Round-9 review 2026-12-03 (review-round9-C03.json): identity via arXiv API (2607.06296v1, Pavlicek, published 2026-07-07, arxiv:doi 10.62036/ISD.2026.56), DataCite 10.48550/arxiv.2607.06296 and Crossref 10.62036/isd.2026.56 (proceedings-article, ISD 2026, issued 2026-09-17); OpenAlex pending (429); PDF fetched from https://arxiv.org/pdf/2607.06296 (served as 2607.06296v1.pdf, 12 pages), sha256 82c33e05..., cached docs/pdf/c03-r1-pavlicek2026-hybrid-harmony.pdf; full text read."
+ },
+ "proposed_link_recommendation": "Do not add it to C03-R1 links as a counted link: under the integrate.py rule a 'partial' verdict never counts, and adding it would only produce a 'not counted' line in assertionoutline.md. Preferred handling: resolve the candidates_for_lead_review entry as 'reviewed (review-round9-C03.json): partial, indirect; not counted' and update no_direct_search.conclusion to say the one plausible candidate was read in full and measures structural proxies with vs without a rule layer, not rule satisfaction, so R1 stays 3/0 with the no-direct closure. If the lead wants the ablation visible, add the proposed_link entry to links with verdict partial (counts unchanged) and cite it in argument_note only as 'a training-free rule layer measurably shifted structural properties of harmonisations (11 melodies, no statistics; Pavlicek 2026)', never as evidence that rules hold.",
+ "reasons": [
+  {
+   "id": "C03-R1",
+   "countable_links": 3,
+   "direct_links": 0,
+   "comment": "Unchanged: Pavlicek 2026 reviewed partial/indirect, so it does not count. Simulated with tools/integrate.py rules: without the link 3/0; with the link added and this review (partial) 3/0; hypothetically, if a later review set supports/indirect, 4/0; it would be 4/1 only if labelled direct, which this review rejects. R2 4/4, R3 4/1, R4 6/0 unchanged."
+  }
+ ],
+ "matrix_check": "No change to claim-evidence-matrix.csv from this review if the proposed link is not added; if added, the matrix gains one row C03-R1 arxiv:2607.06296 with verdict partial, counted False. Simulated counts over all lit/review-*.json plus this file: R1 3/0, R2 4/4, R3 4/1, R4 6/0.",
+ "argument_notes": [
+  {
+   "reason": "C03-R1",
+   "verdict": "unchanged; follows",
+   "comment": "The note need not change. Optional: 'the one rule-layer ablation found (Pavlicek 2026, 11 melodies) measured structural shifts, not rule satisfaction' could be added to the no-direct closure rather than to the note."
+  }
+ ],
+ "no_direct_search_review": [
+  {
+   "reason": "C03-R1",
+   "verdict": "accurate; candidate resolved",
+   "comment": "The candidate entry's abstract-level description is accurate and its caveats were right: the full text confirms stochastic exploration plus heuristic repair, not rules held by construction, and no rule-satisfaction measure. Proposed conclusion update: replace 'One plausibly direct candidate, not counted: arXiv 2607.06296 (candidate for lead review). R1 stays 3 countable / 0 direct pending that review.' with 'One candidate, arXiv 2607.06296 (Pavlicek 2026), read in full in review-round9-C03.json: a with-vs-without ablation of a training-free rule layer on 11 harmonised melodies that reports structural proxies and reference agreement but no rule-satisfaction rate and no statistics; partial, indirect, not counted. R1 stays 3 countable / 0 direct under the no-direct closure.' Keep the OpenAlex rerun note (429)."
+  }
+ ],
+ "wording_proposals": {
+  "candidate_status": "reviewed (review-round9-C03.json): partial, indirect; not counted",
+  "no_direct_search_conclusion_tail": "One candidate, arXiv 2607.06296 (Pavlicek 2026), read in full in review-round9-C03.json: a with-vs-without ablation of a training-free rule layer on 11 harmonised melodies that reports structural proxies and reference agreement but no rule-satisfaction rate and no statistics; partial, indirect, not counted. R1 stays 3 countable / 0 direct under the no-direct closure."
+ },
+ "claims": [
+  {
+   "id": "C03",
+   "comment": "Round 9 (one candidate for C03-R1): arXiv 2607.06296 (Pavlicek 2026; ISD2026 doi:10.62036/isd.2026.56) read in full (v1, sha256 82c33e05...). It ablates a training-free rule layer on symbolic harmonisations but measures structural proxies, not rule satisfaction; rules are heuristic repairs, not held by construction; 11 melodies, N runs unstated, no statistics. Verdict partial, indirect; not counted. Counts unchanged: R1 3/0, R2 4/4, R3 4/1, R4 6/0."
+  }
+ ],
+ "totals": {
+  "links_reviewed": 1,
+  "supports": 0,
+  "partial": 1,
+  "contrary_entries_reviewed": 0,
+  "closest_work_reviewed": 0,
+  "directness_changed": [],
+  "missed_works": 0,
+  "false_statements_found": 0,
+  "locator_fixes": 0
+ },
+ "integrate_py_note": "This file's single links entry has verdict 'partial', so integrate.py will not count arxiv:2607.06296 for C03-R1 even if the lead adds it to C03.json links. It overrides no earlier verdict (no earlier review names this work_key)."
+}

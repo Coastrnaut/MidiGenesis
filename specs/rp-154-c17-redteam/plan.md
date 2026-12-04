@@ -1,6 +1,6 @@
 # Implementation Plan: RP-154 Red team C17
 
-**Branch**: `main` (no branch; research feature) | **Date**: 2026-12-03 | **Spec**: [spec.md](spec.md)
+**Branch**: `research/paper` (research worktree; no git writes by the worker) | **Date**: 2026-12-03 | **Spec**: [spec.md](spec.md)
 **Input**: Feature specification from `specs/rp-154-c17-redteam/spec.md`
 
 ## Summary
@@ -24,7 +24,8 @@ header only) when its budget allows; arxiv.org/pdf and OA publisher PDFs (ISMIR/
 **Performance Goals**: n/a (polite sequential API use, <=1 request/s)
 **Constraints**: blind phase ordering; write-set limited to spec dir + 3 lit files + new PDFs; no git writes; no LLM or
 paid APIs; no Semantic Scholar; no arXiv API; key never logged; never add OpenAlex funds
-**Scale/Scope**: 4 reasons, 36 queries x 2 sources = 72 logged calls, ~1200 screened rows, ~8-16 verified works
+**Scale/Scope**: 4 reasons, 36 queries x 2 sources = 72 logged calls, ~1200 screened rows estimated (delivered 719:
+DataCite returned 0-7 hits for most queries; plus 16 supplementary calls), ~8-16 verified works
 
 ## Constitution Check
 

@@ -3,7 +3,7 @@
 
 Usage: python -I scripts/round4_research_check.py --feature MG-583 [--root DIR] [--register PATH]
 
-Checks one Round 4 research note against docs/research/sources.json:
+Checks one Round 4 research note against docs/lab/engineering/research/sources.json:
   structure       required '## ' headings present (topic sections T1..Tn, decision table, limits, ...)
   decision        decision table rows R4-Dnn: unique ID, sources, decision text, verification of a known kind
                   ('test:', 'checker:', 'inspection:', 'owner-review:' plus an artefact), owners in the Round 4
@@ -25,11 +25,11 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-REGISTER = Path("docs") / "research" / "sources.json"
+REGISTER = Path("docs") / "lab" / "engineering" / "research" / "sources.json"
 
 FEATURES = {
     "MG-583": {
-        "doc": Path("docs") / "round4" / "research" / "onboarding-and-ia.md",
+        "doc": Path("docs") / "lab" / "engineering" / "rounds" / "round4" / "research" / "onboarding-and-ia.md",
         "topics": {
             "T1": "First-run onboarding",
             "T2": "AI connection from key to model",

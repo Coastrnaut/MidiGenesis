@@ -38,7 +38,7 @@ WebSocket transport and no listening socket (ADR 0005; `scripts/threat_check.py`
 | P15 | https://modelcontextprotocol.io/specification/2025-11-25/server/prompts (MG-197) | same prompt shapes; `-32602` for invalid name and missing arguments; input/output validation against injection. |
 
 Also: JSON-RPC 2.0 (https://www.jsonrpc.org/specification, register S077) and MCP security best practices (register S076).
-The register entry S075 in `docs/research/sources.json` records the same revision decision.
+The register entry S075 in `docs/lab/engineering/research/sources.json` records the same revision decision.
 
 ## Error-code policy
 

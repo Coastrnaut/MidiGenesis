@@ -53,6 +53,42 @@ Resolved autonomously with documented defaults (no owner questions asked):
 - Q: Where is the PDF cache? → A: `docs/pdf/`; `out/paper-cache` is only a legacy fallback.
 - Q: What form does `no_direct_search` take? → A: A one-line string; the full query trail goes in `lit/search-log-C04.jsonl`, tagged with the RP id.
 
+### Session 2026-12-03 (checklist review 2026-12-03)
+
+- Q (checklist review 2026-12-03): Must each merged link say which clause it supports? → A: Yes. Each merged entry's
+  `entailment` names its clause: a critic with information or capability the generator lacks (first clause) or
+  critics without independent, aligned criteria often not exposing errors (second clause, e.g. EvalGen).
+- Q (checklist review 2026-12-03): What counts as "information or capability the generator lacks"? → A: Any of: a sound
+  external signal (tests, verifiers, deterministic analyzers), a stronger or differently trained model, or training
+  specifically for critique; a trained critic whose output a human reads (CriticGPT, self-critiquing models) qualifies
+  indirectly, with the human-reader role stated.
+- Q (checklist review 2026-12-03): Which "direct" definition do SC-002 and Olausson follow? → A: The lead decision
+  above (mechanism tested in LLM agents or applications) replaces the inherited music-only wording for C04, so
+  Olausson (code) is direct under it and SC-002 is consistent; the music gap is carried by `music_domain` and stated in
+  the note. The earlier report-to-lead clarification is thereby resolved.
+- Q (checklist review 2026-12-03): When does the note "stay sound" (US2, SC-004)? → A: When, as first written by this
+  feature, it has at most 4 sentences, names only counted or merged links, names the strongest contrary result (the
+  budget-matched debate and self-correction results already in `contrary`), and states that no music critic study was
+  found.
+- Q (checklist review 2026-12-03): What if a merged critic study turns out to use the same model as generator and
+  critic? → A: Its bearing is re-judged: if its result shows the same-model critic failing, it moves to `contrary`
+  (never both lists); if it succeeds only with an external signal, it stays a link and the entry says so.
+- Q (checklist review 2026-12-03): What if a music critic study is found during verification? → A: It is verified like
+  any candidate and merged as a direct link with `music_domain: true`; the note then drops the "no music study" gap
+  statement.
+- Q (checklist review 2026-12-03): What if an arXiv-only work has a later published version with different numbers? →
+  A: The published version is preferred if open access; the entry records `version` and uses the numbers of the copy
+  actually read and hashed, noting the difference in `limitations`.
+- Q (checklist review 2026-12-03): Access rules? → A: As FR-009 plus: the OpenAlex key is sent only as a bearer header,
+  never printed or written; on HTTP 429 no keyless or anonymous OpenAlex call is made, Crossref, DataCite, the arXiv
+  API or Europe PMC are used instead and the 429 is logged in `lit/search-log-C04.jsonl`.
+- Q (checklist review 2026-12-03): Do later review rounds change this feature's targets? → A: No. Review rounds 3-6
+  (`lit/review-round3-C04.json`..`review-round6-C04.json`) and the RP-141 red-team merges (`merged_from:
+  "redteam-RP-141"`) later added contrary works (ReaLMistake, self-preference, debate) and rewrote the note (EvalGen is
+  now named as context); SC-001 is this feature's snapshot. The 4-sentence `argument_note` limit (FR-006, SC-004)
+  applies to the note as first written by this feature; later review rounds and red-team merges are governed by their
+  review files.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Candidates are verified and sorted by bearing (Priority: P2)
@@ -72,7 +108,8 @@ critics, evaluator alignment) and checks the "same-model critics often do not" h
 1. **Given** CriticGPT (a critic trained for error finding), **When** verified, **Then** it is merged as a link only if
    its locator shows errors exposed that the unaided reviewer missed.
 2. **Given** EvalGen (LLM evaluators inherit the generator's unreliability), **When** verified, **Then** it is placed
-   by its bearing: support for the second clause or contrary to unaligned critics, with the choice stated.
+   by its bearing, which the Clarifications fix as support for the second clause (merged as an indirect link), with
+   the reasoning stated in the entry.
 3. **Given** a candidate failing identity, cached-PDF or locator checks, **When** screened, **Then** it is dropped with
    a logged reason.
 

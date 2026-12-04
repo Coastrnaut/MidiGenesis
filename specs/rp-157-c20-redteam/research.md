@@ -16,3 +16,5 @@
 - **Result**: all 44 preregistered queries ran unchanged on Crossref (44 calls, rows 20) and DataCite arXiv (44 calls, page size 10); 19 OpenAlex singleton DOI ID lookups with the bearer key succeeded (one, doi:10.1145/3736731.3746153, was issued by mistake and is logged); targeted Crossref/DataCite title or DOI lookups and one Europe PMC lookup are logged. 188 log lines in total.
 - **Effect**: Crossref relevance ranking was noisy (708 of 944 screened rows irrelevant) and DataCite phrase matching returned 0 hits for most long queries, so arXiv coverage came mainly from targeted lookups. Stodden 2018 (PNAS), Gabelica 2022, Aczel 2018, Pham 2020, Sturm 2014, Liesenfeld 2024 and Arvan 2022 were screened but could not be verified from an open-access copy and are reported as leads only.
 - **Text extraction**: pypdf is not installed; pdftotext (mingw64) was used on the cached PDFs; locators were read in the extracted text.
+
+- Design-file refresh (2026-12-03): spec.md header refreshed to match delivery: work ran in the research worktree C:/GIT/MidiGenesis/.claude/worktrees/research-paper (branch research/paper).

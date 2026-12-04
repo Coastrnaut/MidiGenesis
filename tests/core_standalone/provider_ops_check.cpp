@@ -80,7 +80,18 @@ int resilienceStep() {
     const auto p = resilientRetryPolicy();
     for (int n = 0; n <= 5; ++n) CHECK(backoffDelayMs(p, n) <= p.maxDelayMs);
     CHECK(!decideRetry(p, makeFailure(FailureKind::Authentication, "c", "m", 401), 0).retry);
-    CHECK(decideRetry(p, makeFailure(FailureKind::Overloaded, "c", "m", 529), 0).retry);
+    // Owner rule: only rate limits are resent automatically; uncertain outcomes (5xx, timeouts, dropped connections)
+    // and overload are held for the person, even when a policy lists them.
+    CHECK(decideRetry(p, makeFailure(FailureKind::RateLimited, "c", "m", 429), 0).retry);
+    for (auto k : {FailureKind::Overloaded, FailureKind::ServerError, FailureKind::Timeout, FailureKind::Network}) {
+        CHECK(!decideRetry(p, makeFailure(k, "c", "m", 500), 0).retry);
+        CHECK(!isAutoResendable(k));
+        RetryPolicy wide = p;
+        wide.retryOn.push_back(k);
+        CHECK(!validateRetryPolicy(wide).ok());
+        CHECK(!decideRetry(wide, makeFailure(k, "c", "m", 500), 0).retry);
+    }
+    CHECK(isAutoResendable(FailureKind::RateLimited));
     ScriptedModelProvider primary("local", localCompatibleCapabilities(false), {ok()});
     ScriptedModelProvider remote("remote", localCompatibleCapabilities(true), {ok()});
     const auto r = sendWithVisibleFallback(primary, &remote, request());
@@ -132,6 +143,22 @@ int auditStep() {
         const auto served = strict.send(request());
         CHECK(served.ok && served.text == "ok" && strict.served() == 1);
     }
+    // Fix 2026-12-03 (paper item 3): the record keeps the model id the provider actually served; when it differs from
+    // the requested (pinned) id, the requested id is kept beside it so the mismatch is visible.
+    CHECK(audit.records[0].model == "check-model" && audit.records[0].requestedModel.empty());
+    CHECK(!auditToJson(audit)["records"].asArray()[0].contains("requested_model"));
+    auto served = ok();
+    served.model = "check-model-20261201";
+    ScriptedModelProvider aliased("scripted", localCompatibleCapabilities(false), {served});
+    SessionAudit a2;
+    RecordingProvider rec2(aliased, a2, false, PrivacyPolicy{});
+    CHECK(rec2.send(request()).ok && a2.records.size() == 1);
+    CHECK(a2.records[0].model == "check-model-20261201" && a2.records[0].requestedModel == "check-model");
+    const auto j2 = auditToJson(a2);
+    CHECK(j2["records"].asArray()[0]["requested_model"].asString() == "check-model");
+    CHECK(std::string(kAuditRecordOptionalFields[0]) == "requested_model");
+    const auto back2 = auditFromJson(j2);
+    CHECK(back2.ok() && back2.value().records[0].requestedModel == "check-model");
     return 0;
 }
 
@@ -204,9 +231,25 @@ int auditLatencyStep() {
     CHECK(auditFromJson(Json(newer)).error().code == "audit.version");
     return 0;
 }
+int declaredCapabilityStep() {
+    // Fix 2026-12-03 (paper item 19): capability checks use what the adapter declares (no probe); the refusal says so.
+    auto caps = localCompatibleCapabilities(false);
+    caps.toolUse = false;
+    caps.structuredOutput = false;
+    auto req = request();
+    req.tools.push_back({"set_tempo", "d", Json::parse(R"({"type":"object"})").value(), true});
+    const auto f = validateRequest(req, caps);
+    CHECK(f && f->kind == FailureKind::Unsupported && f->message.find("does not declare tool use") != std::string::npos);
+    auto schema = request();
+    schema.outputSchema = Json::parse(R"({"type":"object"})").value();
+    const auto g = validateRequest(schema, caps);
+    CHECK(g && g->message.find("does not declare structured output") != std::string::npos);
+    return 0;
+}
 }  // namespace
 
 MG_TEST_MAIN(provider_ops_check) {
+    if (int rc = declaredCapabilityStep()) return rc;
     if (int rc = budgetStep()) return rc;
     if (int rc = resilienceStep()) return rc;
     if (int rc = privacyStep()) return rc;

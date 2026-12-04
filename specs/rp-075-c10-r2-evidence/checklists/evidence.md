@@ -10,46 +10,46 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 Are identity-verification requirements specified for every candidate, naming the registries to use? [Completeness, Spec §FR-001]
-- [ ] CHK002 Is the cached-copy requirement (location, hash, source URL) stated for every merged entry? [Completeness, Spec §FR-002]
-- [ ] CHK003 Are the fields a merged entry must keep and add (revision, merged_from, music_domain, verification) fully listed? [Completeness, Spec §FR-004, data-model.md]
-- [ ] CHK004 Is the content of a dropped-candidate screening record specified (stage, decision, reason, RP tag)? [Completeness, Spec §FR-007]
+- [x] CHK001 Are identity-verification requirements specified for every candidate, naming the registries to use? [Completeness, Spec §FR-001] (Met: FR-001 names OpenAlex, Crossref or the arXiv record)
+- [x] CHK002 Is the cached-copy requirement (location, hash, source URL) stated for every merged entry? [Completeness, Spec §FR-002] (Met: FR-002 docs/pdf with recomputed sha256; source_url in data-model/contract item 2)
+- [x] CHK003 Are the fields a merged entry must keep and add (revision, merged_from, music_domain, verification) fully listed? [Completeness, Spec §FR-004, data-model.md] (Met: FR-004 plus data-model verification block and contract item 1)
+- [x] CHK004 Is the content of a dropped-candidate screening record specified (stage, decision, reason, RP tag)? [Completeness, Spec §FR-007] (Met: FR-007 and data-model screening row (stage, decision, reason with RP tag))
 
 ## Requirement Clarity
 
-- [ ] CHK005 Is "direct" defined for C10 with a test a reviewer can apply without judgement calls (study of LLM applications or agents)? [Clarity, Spec §FR-008]
-- [ ] CHK006 Is "follows only from counted or newly merged links" defined so that unreviewed or abstract-only links are clearly excluded from support counts? [Clarity, Spec §FR-009]
-- [ ] CHK007 Is the strongest counterevidence identified by name rather than left to the implementer? [Clarity, Spec §Clarifications]
-- [ ] CHK008 Is the directness decision rule for arXiv 2610.41045 (synthetic conversations) stated with a default for ambiguous text? [Clarity, Spec §Clarifications]
-- [ ] CHK009 Is the allowed answer to residual-leakage counterevidence limited to design rationale (omit whole content classes), not a measured result? [Clarity, Spec §SC-004]
+- [x] CHK005 Is "direct" defined for C10 with a test a reviewer can apply without judgement calls (study of LLM applications or agents)? [Clarity, Spec §FR-008] (Met: FR-008: direct = study of LLM applications or agents; round-2 labels authoritative)
+- [x] CHK006 Is "follows only from counted or newly merged links" defined so that unreviewed or abstract-only links are clearly excluded from support counts? [Clarity, Spec §FR-009] (Met: Clarification 'checklist review': counted vs newly merged defined, abstract-only never merged)
+- [x] CHK007 Is the strongest counterevidence identified by name rather than left to the implementer? [Clarity, Spec §Clarifications] (Met: Clarifications name the strongest counterevidence)
+- [x] CHK008 Is the directness decision rule for arXiv 2610.41045 (synthetic conversations) stated with a default for ambiguous text? [Clarity, Spec §Clarifications] (Met: Clarification 1: decided by the C10 rule on full text, default 'indirect' if ambiguous)
+- [x] CHK009 Is the allowed answer to residual-leakage counterevidence limited to design rationale (omit whole content classes), not a measured result? [Clarity, Spec §SC-004] (Met: SC-004 and Clarification 4: 'omit whole content classes' stated as rationale only)
 
 ## Requirement Consistency
 
-- [ ] CHK010 Are the baseline counts consistent with claim-evidence-matrix.csv and the ledger baseline, with the difference (round-2 additions) explained? [Consistency, Spec §Context]
-- [ ] CHK011 Is the end state ("implemented, awaiting re-review") consistent between the spec, the contract and the success criteria? [Consistency, Spec §FR-012, contracts/]
-- [ ] CHK012 Are the write-scope limits identical in the spec, the plan and the contract? [Consistency, Spec §FR-011]
-- [ ] CHK013 Are the identity, cache and sha256 fields required to be identical for a work merged under two reasons (LLM-Redactor in R1 and R2)? [Consistency, Spec §FR-014]
-- [ ] CHK014 Is the rule that revised_text stays unchanged consistent with the round-2 reviewer fix already applied to that text? [Consistency, Spec §FR-013]
+- [x] CHK010 Are the baseline counts consistent with claim-evidence-matrix.csv and the ledger baseline, with the difference (round-2 additions) explained? [Consistency, Spec §Context] (Met: Context baseline explains matrix 4/1 (R4 3/1) vs older ledger baseline (pre-round-2))
+- [x] CHK011 Is the end state ("implemented, awaiting re-review") consistent between the spec, the contract and the success criteria? [Consistency, Spec §FR-012, contracts/] (Met: FR-012 and contract header both 'implemented, awaiting re-review')
+- [x] CHK012 Are the write-scope limits identical in the spec, the plan and the contract? [Consistency, Spec §FR-011] (Met: FR-011, plan Constraints and contract item 5 agree on the three lit files)
+- [x] CHK013 Are the identity, cache and sha256 fields required to be identical for a work merged under two reasons (LLM-Redactor in R1 and R2)? [Consistency, Spec §FR-014] (Met: FR-014 and data-model contrary entry (verified identical to C10-R1 entry))
+- [x] CHK014 Is the rule that revised_text stays unchanged consistent with the round-2 reviewer fix already applied to that text? [Consistency, Spec §FR-013] (Met: Context says round-2 fix applied; FR-013 allows change only when contradicted and logged in wording_log (later changes logged there))
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK015 Can every success criterion be checked from the three lit files and docs/pdf alone? [Measurability, Spec §SC]
-- [ ] CHK016 Is the argument-note limit (4 sentences or fewer) stated as a countable criterion? [Measurability, Spec §SC-004]
+- [x] CHK015 Can every success criterion be checked from the three lit files and docs/pdf alone? [Measurability, Spec §SC] (Met: Clarification 'checklist review' maps SC-001..004 to the lit files and docs/pdf, SC-005 to git status)
+- [x] CHK016 Is the argument-note limit (4 sentences or fewer) stated as a countable criterion? [Measurability, Spec §SC-004] (Met: FR-009/SC-004 'at most 4 sentences', scoped to this feature's revision by the checklist-review Clarification)
 
 ## Scenario & Edge Case Coverage
 
-- [ ] CHK017 Is the behaviour defined when a candidate's cached copy is missing, altered or not open access? [Edge Case, Spec §Edge Cases]
-- [ ] CHK018 Is the preprint-versus-published case covered by a single-key rule with the other ID recorded? [Edge Case, Spec §Edge Cases]
-- [ ] CHK019 Is the concurrent-edit risk on lit/C10.json addressed (wait for proceed, edit only this reason)? [Coverage, Spec §Assumptions]
-- [ ] CHK020 Is the case where a candidate's finding turns out to limit rather than support the reason addressed? [Coverage, Spec §FR-005]
-- [ ] CHK021 Is the LLM-judged and judge-filtered caveat on Ngong et al. required to survive the note rewrite? [Coverage, Spec §FR-009]
-- [ ] CHK022 Are small-sample (Rescriber N=12) and synthetic-data (arXiv 2610.41045) limits required to appear in limitations and to bound how the note may cite them? [Coverage, Spec §Clarifications]
+- [x] CHK017 Is the behaviour defined when a candidate's cached copy is missing, altered or not open access? [Edge Case, Spec §Edge Cases] (Met: Edge Cases: re-fetch lawful open-access copy or drop and log)
+- [x] CHK018 Is the preprint-versus-published case covered by a single-key rule with the other ID recorded? [Edge Case, Spec §Edge Cases] (Met: Edge Cases: one work, one key (published DOI), other ID recorded)
+- [x] CHK019 Is the concurrent-edit risk on lit/C10.json addressed (wait for proceed, edit only this reason)? [Coverage, Spec §Assumptions] (Met: Edge Cases and Assumptions: wait for proceed, edit only this reason; plan: re-read before editing)
+- [x] CHK020 Is the case where a candidate's finding turns out to limit rather than support the reason addressed? [Coverage, Spec §FR-005] (Met: FR-005 now places a limiting finding in contrary with bearing, logged)
+- [x] CHK021 Is the LLM-judged and judge-filtered caveat on Ngong et al. required to survive the note rewrite? [Coverage, Spec §FR-009] (Met: FR-009 and US2 scenario 2 keep the LLM-judged caveat on Ngong)
+- [x] CHK022 Are small-sample (Rescriber N=12) and synthetic-data (arXiv 2610.41045) limits required to appear in limitations and to bound how the note may cite them? [Coverage, Spec §Clarifications] (Met: Clarifications on Rescriber and on how 2610.41045 may be cited; limits stay in limitations)
 
 ## Dependencies & Assumptions
 
-- [ ] CHK023 Are access limits (OpenAlex key handling, arXiv spacing, open access only) documented as constraints? [Dependency, plan.md]
-- [ ] CHK024 Is the dependency on the lead's independent re-review for counting stated? [Assumption, Spec §Assumptions]
-- [ ] CHK025 Is the music_domain default (false unless the text shows music) stated as an assumption? [Assumption, Spec §Assumptions]
+- [x] CHK023 Are access limits (OpenAlex key handling, arXiv spacing, open access only) documented as constraints? [Dependency, plan.md] (Met: plan Primary Dependencies/Performance Goals plus checklist-review Clarification (key header only, 3 s arXiv spacing, open access))
+- [x] CHK024 Is the dependency on the lead's independent re-review for counting stated? [Assumption, Spec §Assumptions] (Met: Assumptions: counting only after the lead's re-review)
+- [x] CHK025 Is the music_domain default (false unless the text shows music) stated as an assumption? [Assumption, Spec §Assumptions] (Met: Assumptions: music_domain false unless the full text shows music)
 
 ## Notes
 

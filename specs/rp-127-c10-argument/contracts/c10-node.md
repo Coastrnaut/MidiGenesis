@@ -1,6 +1,7 @@
 # Contract: C10 node (worker → lead)
 
-1. The file `docs/lab/paper/argument-nodes/C10.md` exists, with `## C10` and the six fields in order, each non-empty.
+1. The file `docs/lab/paper/argument-nodes/C10.md` exists, with the heading `### C10 (RP-127) - <short title>`
+   (FR-011, Clarifications; dated note 2026-12-03, T049: replaces `## C10`) and the six fields in order, each non-empty.
 2. The six fields total 275 words or fewer (the sources note is excluded).
 3. Every factual sentence traces to a counted link, a counterarguments.md entry or an X result. Provisional links are
    marked and are never the sole support.

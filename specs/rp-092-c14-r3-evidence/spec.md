@@ -52,6 +52,19 @@ Resolved autonomously with documented defaults (no owner questions asked).
 - Q: Does X7 bear on R3? → A: Only as a scope statement in the note: X7 compared Pareto selection with one score and
   did not test the near-duplicate or niche filter; X7 is never a link.
 
+- Q: How are this task's counts, directness labels and note limit read after later review rounds? (checklist
+  review 2026-12-03) → A: They are this task's snapshot. Later rounds changed them: `lit/review-round3-C14.json`
+  adopted the C14 directness rule (direct when the reason's own mechanism is tested in music generation or on outputs
+  or configurations of an LLM or other learned generative model; recorded in `gaps` as adopted post hoc, with the
+  music-only count beside it), which relabelled Jaques et al. (R1), Freitas and Guimaraes (R2), Kapoor et al. (R2) and
+  QDAIF (R3) direct and Akhter et al. (R2) indirect; RP-151 red-team merges (`merged_from: "redteam-RP-151"`) and
+  review rounds 4-6 added links and rewrote the argument notes past 4 sentences under the RP-131 word budget. Review
+  files are read last-wins per reason and work_key and govern the paper's state as `tools/integrate.py` builds it;
+  this task's FR/SC are judged on its own merge. A merged link counts as unreviewed while no review-round file holds a
+  verdict for its reason and work_key; `revision: 3` plus `merged_from` mark it as merged by this task. For the
+  4-sentence limit a sentence is text ending in '.', '?' or '!' followed by a space or the end of the note;
+  abbreviations (et al., e.g.) and decimals do not end a sentence.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The diversity reason gains independent support (Priority: P1)
@@ -115,7 +128,8 @@ filter.
 
 - **FR-001**: C14-R3 MUST keep at least 3 verified full-text counted links (current 3); closure is reported on counted
   links only and merged links end awaiting re-review.
-- **FR-002**: Directness MUST follow the umbrella definition; review labels win; QDAIF stays indirect.
+- **FR-002**: Directness MUST follow the umbrella definition; review labels win; QDAIF stays indirect in this task (the round-3 review later
+  relabelled it direct under the C14 rule; see Clarifications).
 - **FR-003**: Each merged candidate MUST have its identity checked against OpenAlex or Crossref.
 - **FR-004**: Each merged candidate MUST have a cached open-access PDF in `docs/pdf/` with recomputed sha256 and a
   locator read by the worker.
@@ -136,7 +150,9 @@ filter.
 - **Reason C14-R3**: text, revised text, status, links, contrary, note, argument note, no_direct_search.
 - **Link / contrary entry**: identity fields, access, locator, finding, entailment or bearing, directness,
   music_domain, cache sha256, source URL, revision, merged_from.
-- **Screening row** and **search-log line** as in the worker brief.
+- **Screening row**: work_key, title, year, stage, decision, reason, claim_reason (columns of
+  `lit/screening-C14.csv`); a dropped candidate has decision `exclude` and the failed check in `reason`.
+- **Search-log line**: date, source, query, filters, returned, examined, notes (the notes start with the task tag).
 
 ## Success Criteria *(mandatory)*
 

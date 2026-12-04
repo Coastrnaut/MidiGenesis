@@ -8,7 +8,7 @@ Usage:
   python -I scripts/quality_gate.py scan [--root DIR]
 
 run   records a test run (ctest with JUnit output, excluding the gate's own tests) or reads --junit, evaluates every
-      criterion and writes docs/release/quality-gate.json and docs/release/quality-gate.md.
+      criterion and writes docs/lab/engineering/release/quality-gate.json and docs/lab/engineering/release/quality-gate.md.
 check validates the committed report: every criterion present, owner criteria never passed, verdicts consistent,
       every criterion equal to a fresh recomputation from the recorded run plus the current static checks, and the
       recorded run covering every currently registered test.
@@ -25,8 +25,8 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-REPORT = Path("docs/release/quality-gate.json")
-SUMMARY = Path("docs/release/quality-gate.md")
+REPORT = Path("docs/lab/engineering/release/quality-gate.json")
+SUMMARY = Path("docs/lab/engineering/release/quality-gate.md")
 SCHEMA = "midigenesis.quality_gate"
 SELF_TESTS = re.compile(r"^governance\.quality_gate")
 RELEASE_STATUS = "research preview"
@@ -85,34 +85,34 @@ NOT_REQUIRED = {
 
 OWNER = [
     ("H1", "Blinded listening study (preregistered, owner-run)",
-     "consented ratings from the owner-run study in docs/protocol/human-evidence.json (status complete)",
-     "docs/protocol/human-evidence.json",
+     "consented ratings from the owner-run study in docs/lab/engineering/protocol/human-evidence.json (status complete)",
+     "docs/lab/engineering/protocol/human-evidence.json",
      "owner runs the MG-285 study under preregistration v2 and records the ratings; then the owner reviews them"),
     ("H2", "Usability sessions (owner-run)",
-     "owner-recorded results of at least 5 sessions x 5 tasks", "docs/release/owner-evidence/usability.json",
+     "owner-recorded results of at least 5 sessions x 5 tasks", "docs/lab/engineering/release/owner-evidence/usability.json",
      "owner runs the sessions on a clean install and records task outcomes without personal data"),
     ("O1", "Real-model runs (local LLM, Claude direct MGL, Claude tools, A4)",
-     "owner consent, credentials, endpoint and budget; recorded runs with cost", "docs/benchmarks/round2-comparative-tuning.json",
+     "owner consent, credentials, endpoint and budget; recorded runs with cost", "docs/lab/engineering/benchmarks/round2-comparative-tuning.json",
      "owner enables a provider and runs the blocked arms on the tuning set, then the holdout"),
     ("O2", "Sealed holdout final evaluation", "the one-time owner-run final evaluation report",
-     "docs/benchmarks/final-evaluation.json",
+     "docs/lab/engineering/benchmarks/final-evaluation.json",
      "owner runs compare_tool final-evaluation once, after tuning is finished"),
     ("O3", "Clean-machine install", "owner-recorded install and first-run on a clean Windows machine",
-     "docs/release/owner-evidence/clean-install.json", "owner installs the package on a clean machine and records the result"),
+     "docs/lab/engineering/release/owner-evidence/clean-install.json", "owner installs the package on a clean machine and records the result"),
     ("O4", "DAW imports", "owner-recorded imports of exported MIDI/MusicXML into named DAWs and notation programs",
-     "docs/release/owner-evidence/daw-imports.json", "owner imports the reference exports and records what opened correctly"),
+     "docs/lab/engineering/release/owner-evidence/daw-imports.json", "owner imports the reference exports and records what opened correctly"),
 ]
 
 MINIMUM_HUMAN_EVIDENCE = {
     "listening": {
-        "protocol": "docs/protocol/preregistration-v2.json (draft) on the frozen v1 outcomes and arms",
+        "protocol": "docs/lab/engineering/protocol/preregistration-v2.json (draft) on the frozen v1 outcomes and arms",
         "design": "blinded, loudness-matched, randomised order; anonymised stimulus codes; key opened once after all forms are locked",
         "raters": "at least 8 (target 12), consented",
         "pairs": "30 holdout prompt-seed pairs per comparison",
         "scales": "R1 coherence and R2 prompt fit, 7 levels (X1..X5 exploratory)",
         "decision": "a good-music claim needs A1 vs A0 on R1 rejected by the preregistered Holm-corrected Wilcoxon signed-rank test with a positive effect, Krippendorff alpha (interval) >= 0.667 on R1, and owner acceptance",
         "threshold_status": "0.667 is a project default, reversible by the owner; the rest is preregistered",
-        "evidence_file": "docs/protocol/human-evidence.json",
+        "evidence_file": "docs/lab/engineering/protocol/human-evidence.json",
     },
     "usability": {
         "sessions": "at least 5 owner-run sessions with distinct participants on a clean install",
@@ -121,7 +121,7 @@ MINIMUM_HUMAN_EVIDENCE = {
         "decision": "each task completed without help by at least 4 of 5 participants",
         "privacy": "recorded consent; no personal data in the repository",
         "threshold_status": "project default, reversible by the owner",
-        "evidence_file": "docs/release/owner-evidence/usability.json",
+        "evidence_file": "docs/lab/engineering/release/owner-evidence/usability.json",
     },
     "sources": ["S033", "S041", "S042", "S087"],
 }
@@ -385,7 +385,7 @@ def limitations(root):
         "Benchmark and validity results are exploratory tuning-set results; the sealed holdout has not been evaluated.",
     ]
     try:
-        b = json.loads((root / "docs/research/round2-backlog.json").read_text(encoding="utf-8"))
+        b = json.loads((root / "docs/lab/engineering/research/round2-backlog.json").read_text(encoding="utf-8"))
         openi = [f"{i['id']} ({i['status']})" for i in b["items"] if i["status"] != "fixed"]
         out.append("Unresolved research backlog items: " + ", ".join(openi) + ".")
     except (OSError, ValueError, KeyError):
@@ -503,7 +503,7 @@ def check_report(rep, root, build_dir, config, probe_exe, probe_program=None):
         errs.append("ERROR limitations: differ from the current limitations (re-run the gate)")
     md = root / SUMMARY
     if md.is_file() and md.read_text(encoding="utf-8").replace("\r\n", "\n") != to_markdown(rep):
-        errs.append("ERROR summary: docs/release/quality-gate.md does not match the report")
+        errs.append("ERROR summary: docs/lab/engineering/release/quality-gate.md does not match the report")
     return errs
 
 
