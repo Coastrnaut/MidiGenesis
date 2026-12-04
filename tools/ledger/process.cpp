@@ -36,21 +36,21 @@ std::optional<std::string> quote(const std::string& a) {
     size_t bs = 0;
     for (char c : a) {
         if (c == '"' || c == '%') return std::nullopt;
-        if (c == '\') {
+        if (c == '\\') {
             ++bs;
             continue;
         }
-        q.append(bs, '\');
+        q.append(bs, '\\');
         bs = 0;
         q.push_back(c);
     }
-    q.append(bs * 2, '\');  // backslashes before the closing quote are doubled (C runtime argument rules)
+    q.append(bs * 2, '\\');  // backslashes before the closing quote are doubled (C runtime argument rules)
     q.push_back('"');
     return q;
 #else
     std::string q = "'";
     for (char c : a) {
-        if (c == '\'') q += "'\''";
+        if (c == '\'') q += "'\\''";
         else q.push_back(c);
     }
     q.push_back('\'');

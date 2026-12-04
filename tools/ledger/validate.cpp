@@ -9,6 +9,8 @@
 #include "text.h"
 
 #include <algorithm>
+#include <cstdlib>
+#include <random>
 #include <future>
 #include <map>
 #include <memory>
@@ -39,6 +41,100 @@ std::string joinKey(const std::vector<std::string>& args) {
         k.push_back('\x1f');
     }
     return k;
+}
+
+std::vector<std::string> splitKey(const std::string& k) {
+    std::vector<std::string> out;
+    size_t s = 0;
+    for (size_t i = 0; i < k.size(); ++i) {
+        if (k[i] == '\x1f') {
+            out.push_back(k.substr(s, i - s));
+            s = i + 1;
+        }
+    }
+    return out;
+}
+
+// The git answer cache across runs at one HEAD, as ledger.py's _disk_cache_path() (RP-172 B) but in a file of its
+// own (mg-ledger-cpp-git-<tag>.json beside ledger.py's mg-ledger-git-<tag>.json) so the two tools never read each
+// other's files; R6-264 may merge them. Only answers that cannot change for a fixed (revision, HEAD) pair are kept.
+// MG_LEDGER_GIT_CACHE=0 turns it off. A cache problem only costs time, never changes a result.
+std::optional<fs::path> diskCachePath(const fs::path& root, const std::string& head) {
+    const char* env = std::getenv("MG_LEDGER_GIT_CACHE");  // NOLINT(concurrency-mt-unsafe): read once
+    if (env && std::string(env) == "0") return std::nullopt;
+    if (head.size() < 40 || head.size() > 64) return std::nullopt;
+    for (char c : head)
+        if (!((c >= '0' && c <= '9') || (c >= 'a' && c <= 'f'))) return std::nullopt;
+    std::error_code ec;
+    fs::path canon = fs::weakly_canonical(root, ec);
+    if (ec) canon = root;
+    std::string s = pathToUtf8(canon);
+    for (char& c : s)
+        if (c >= 'A' && c <= 'Z') c = static_cast<char>(c - 'A' + 'a');
+    fs::path dir = fs::temp_directory_path(ec);
+    if (ec) return std::nullopt;
+    return dir / ("mg-ledger-cpp-git-" + sha256Hex(s).substr(0, 16) + ".json");
+}
+
+std::map<std::string, GitAnswer> loadDiskCache(const fs::path& root, const std::string& head) {
+    std::map<std::string, GitAnswer> out;
+    auto p = diskCachePath(root, head);
+    if (!p) return out;
+    try {
+        auto bytes = readFileBytes(*p);
+        if (!bytes) return out;
+        Value v = parse(*bytes);
+        const Value* h = v.find("head");
+        const Value* e = v.find("entries");
+        if (!h || !h->isString() || h->text != head || !e || !e->isArray()) return out;
+        for (const Value& row : e->arr) {
+            if (!row.isArray() || row.arr.size() != 3 || !row.arr[0].isArray() ||
+                row.arr[1].kind != Value::Kind::Int || !row.arr[2].isString())
+                return {};
+            std::vector<std::string> args;
+            for (const Value& a : row.arr[0].arr) {
+                if (!a.isString()) return {};
+                args.push_back(a.text);
+            }
+            out[joinKey(args)] = {std::stoi(row.arr[1].text), row.arr[2].text};
+        }
+    } catch (const std::exception&) {
+        return {};
+    }
+    return out;
+}
+
+void storeDiskCache(const fs::path& root, const std::string& head, const std::map<std::string, GitAnswer>& cache) {
+    auto p = diskCachePath(root, head);
+    if (!p) return;
+    Value entries;
+    entries.kind = Value::Kind::Array;
+    for (const auto& [k, ans] : cache) {
+        std::vector<std::string> args = splitKey(k);
+        if (!args.empty() && args[0] == "cat-file" && ans.first != 0) continue;  // a missing object may arrive later
+        Value key;
+        key.kind = Value::Kind::Array;
+        for (auto& a : args) key.arr.push_back(Value::str(a));
+        Value row;
+        row.kind = Value::Kind::Array;
+        row.arr.push_back(std::move(key));
+        row.arr.push_back(Value::integer(ans.first));
+        row.arr.push_back(Value::str(ans.second));
+        entries.arr.push_back(std::move(row));
+    }
+    Value doc;
+    doc.kind = Value::Kind::Object;
+    doc.set("head", Value::str(head));
+    doc.set("entries", std::move(entries));
+    std::random_device rd;
+    fs::path tmp = *p;
+    tmp += "." + std::to_string(rd()) + ".tmp";
+    std::error_code ec;
+    if (writeFileBytes(tmp, dumpIndent2(doc))) {
+        fs::rename(tmp, *p, ec);
+        if (!ec) return;
+    }
+    fs::remove(tmp, ec);
 }
 
 // `x in SET_OF_STR` (absent counts as None); TypeError for unhashable values
@@ -180,6 +276,7 @@ private:
     std::vector<std::string> errs_;
     bool cacheOn_ = false;
     std::map<std::string, GitAnswer> cache_;
+    std::map<std::string, GitAnswer> stored_;  // answers of earlier runs at the same HEAD (disk cache)
     std::map<std::string, std::shared_ptr<Value>> manifests_;  // nullptr: unreadable
     std::vector<const Value*> feats_;
     std::vector<Value> featStore_;
@@ -278,6 +375,7 @@ void Validator::prefetch() {
         std::optional<std::string> sp;
     };
     std::vector<Want> want;
+    stored_ = loadDiskCache(root_, head_);
     for (const Value* f : feats_) {
         const Value* rev = pyGet(*f, "source_revision");
         if (!truthyOpt(rev) || !eqStr(pyGet(*f, "state"), "pass") || idNumber(pyItem(*f, "id")) < ROUND2_FIRST)
@@ -289,6 +387,16 @@ void Validator::prefetch() {
             if (!pathFromUtf8(s).is_absolute()) sp = s;
         }
         if (!rev->isString()) throw PythonError("TypeError: source_revision is not a str");
+        std::vector<std::string> keys = {joinKey({"cat-file", "-e", rev->text + "^{commit}"}),
+                                         joinKey({"merge-base", "--is-ancestor", rev->text, head_})};
+        if (sp)
+            keys.push_back(joinKey({"diff", "--name-only", rev->text, "HEAD", "--", *sp + "/spec.md", *sp + "/plan.md"}));
+        bool all = true;
+        for (const auto& k : keys) all = all && stored_.count(k) > 0;
+        if (all) {
+            for (const auto& k : keys) cache_[k] = stored_[k];
+            continue;
+        }
         want.push_back(Want{rev->text, sp});
     }
     std::set<std::string> revs;
@@ -354,6 +462,11 @@ void Validator::prefetch() {
             }
         }
         cache_[joinKey({"diff", "--name-only", w.rev, "HEAD", "--", a, b})] = {0, changed};
+    }
+    if (!want.empty()) {
+        std::map<std::string, GitAnswer> merged = stored_;
+        for (const auto& [k, v] : cache_) merged[k] = v;
+        storeDiskCache(root_, head_, merged);
     }
     cacheOn_ = true;
 }

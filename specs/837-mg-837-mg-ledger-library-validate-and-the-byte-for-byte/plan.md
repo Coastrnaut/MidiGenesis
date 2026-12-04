@@ -114,7 +114,7 @@ and stops at the same point (exit 1). Elsewhere stdout is UTF-8.
   `python -I -c "import json,sys; ..."`, command recorded in `fixtures/README.md`).
 
 Tests: `governance.r6_ledger_cpp_roundtrip` (TIMEOUT 300), `governance.r6_ledger_cpp_validate_diff` (TIMEOUT 600,
-`RUN_SERIAL` not needed: scratch folders are private per test; the git disk cache of ledger.py is written atomically),
+`RUN_SERIAL` not needed: scratch folders are private per test; the git disk caches of both tools are written atomically),
 `governance.r6_ledger_cpp_negative` (TIMEOUT 300). Registered only `if(Python3_EXECUTABLE)` for the two that run
 Python; all three need git history (full clone in CI, fetch-depth 0).
 
@@ -138,8 +138,9 @@ round-trip hashes), plus the command, exit code, log sha256 and revision of the 
   `round6` blocks of the real ledger, read from git at test time (no 3 MB copies checked in).
 - A3: the planted cases are applied to the real ledger as it is at test time (not to an all-pending copy); each case
   carries its expected message so a case that stops planting its defect fails.
-- A4: `mg_ledger` does not keep `ledger.py`'s per-HEAD git answer cache in the temp folder; it batches the same
-  queries. Output is unaffected; only speed differs.
+- A4: `mg_ledger` keeps the same per-HEAD git answer cache as `ledger.py` (same entries, same `MG_LEDGER_GIT_CACHE=0`
+  switch) in a file of its own, `mg-ledger-cpp-git-<tag>.json` in the temp folder, written atomically, so the two
+  tools never read each other's files (R6-264 may merge them). Output is unaffected; only speed differs.
 - A5: Python's platform rules are followed: Windows `Path.is_absolute` (drive or UNC needed), case-insensitive
   `glob` and path sorting on Windows, ANSI code page 1252 for `git` output and stdout on Windows, UTF-8 elsewhere.
 - A6: `mg_ledger` finds the repository root by walking up from the working directory to the first folder with a
