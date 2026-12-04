@@ -770,6 +770,29 @@ set_tests_properties(core.audio_integration PROPERTIES PASS_REGULAR_EXPRESSION "
 
 add_test(NAME cli.version COMMAND midigenesis --version)
 set_tests_properties(cli.version PROPERTIES PASS_REGULAR_EXPRESSION "midigenesis ${PROJECT_VERSION}")
+
+# MG-645 (R6-003): build provenance. core.r6_revision_provenance: every revision written by the workspace service
+# records compiler, /fp mode, build type and engine version; two-build fixture; pre-change revisions read `unknown`.
+mg_test_program(mg_core_tests r6_revision_provenance_core_check core_standalone/r6_revision_provenance_check.cpp)
+target_link_libraries(r6_revision_provenance_core_check PRIVATE mg_core)
+mg_apply_flags(r6_revision_provenance_core_check)
+add_test(NAME core.r6_revision_provenance COMMAND mg_core_tests r6_revision_provenance_core_check)
+set_tests_properties(core.r6_revision_provenance PROPERTIES PASS_REGULAR_EXPRESSION "r6_revision_provenance_check: OK")
+# cli.r6_version_json: `--version --json` of midigenesis (and midigenesis_ws, midigenesis_ws_mcp in Qt trees), the
+# configure-time source commit capture (clean, -dirty, outside git) and the reproducibility manifest's build object.
+if(Python3_EXECUTABLE)
+    set(_mg_r6vj_args $<TARGET_FILE:midigenesis> "${CMAKE_COMMAND}" "${PROJECT_SOURCE_DIR}" "${CMAKE_CURRENT_BINARY_DIR}/r6_version_json")
+    if(MIDIGENESIS_BUILD_QT)
+        list(APPEND _mg_r6vj_args $<TARGET_FILE:midigenesis_ws> $<TARGET_FILE:midigenesis_ws_mcp>)
+    endif()
+    add_test(NAME cli.r6_version_json
+        COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/r6_version_json_check.py" ${_mg_r6vj_args})
+    set_tests_properties(cli.r6_version_json PROPERTIES PASS_REGULAR_EXPRESSION "r6_version_json_check: OK" TIMEOUT 300)
+    if(MIDIGENESIS_BUILD_QT)
+        set_tests_properties(cli.r6_version_json PROPERTIES
+            ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endif()
+endif()
 add_test(NAME cli.usage_exit_code COMMAND midigenesis)
 set_tests_properties(cli.usage_exit_code PROPERTIES WILL_FAIL TRUE)
 
