@@ -10,6 +10,7 @@
 
 #include "midigenesis/core/project.h"
 #include "midigenesis/core/score.h"
+#include "midigenesis/export/package.h"
 #include "midigenesis/mcp/music_tools.h"
 #include "midigenesis/generators/genre_profiles.h"
 #include "midigenesis/midi/smf.h"
@@ -168,7 +169,8 @@ ToolOutcome exportSong(const Json& a, ToolContext& ctx) {
     auto snap = svc.snapshotAt(approved.value());
     if (!snap.ok()) return fail(snap.error());
     if (snap->revision.envelopeHash != hash) return errorOutcome("ws.workbench.hash: the approved version does not match the candidate");
-    const auto bytes = midi::writeSmf(midi::compositionToSmf(snap->envelope.score));
+    midi::SmfExportReport midiReport;  // MG-830: returned as export_report (the lines every CLI MIDI path prints)
+    const auto bytes = midi::writeSmf(midi::compositionToSmf(snap->envelope.score, midi::SmfExportVersion::V3, &midiReport));
     if (bytes.size() > kMaxExportBytes)
         return fail("mcp.export.too_large", "the Standard MIDI File exceeds " + std::to_string(kMaxExportBytes) + " bytes; export it from the studio");
     const auto view = ws::planViewOf(snap->envelope);
@@ -181,6 +183,7 @@ ToolOutcome exportSong(const Json& a, ToolContext& ctx) {
     out["midi_base64"] = Json(base64Encode(bytes));
     out["midi_bytes"] = Json(static_cast<std::int64_t>(bytes.size()));
     out["midi_sha256"] = Json(sha256Hex(bytes));
+    out["export_report"] = exporter::midiExportReportJson(midiReport);
     out["written_to_disk"] = Json(false);
     return ok(std::move(out));
 }
@@ -410,10 +413,14 @@ void registerSongWorkspaceTools(ToolRegistry& r) {
             objectSchema({{"candidate_revision", parse(R"J({"type":"string","minLength":40,"maxLength":40,"pattern":"^rev_[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$","description":"candidate revision from mgl.compile_candidate or song.propose"})J")},
                           {"candidate_hash", parse(R"J({"type":"string","minLength":64,"maxLength":64,"pattern":"^[0-9a-f]{64}$","description":"candidate content hash from mgl.compile_candidate or song.propose"})J")}},
                          {"candidate_revision", "candidate_hash"}),
-            parse(R"J({"type":"object","required":["candidate_revision","approved_revision","mgl","mgl_sha256","midi_base64","midi_bytes","midi_sha256","written_to_disk"],"properties":{
+            [] {
+                Json out = parse(R"J({"type":"object","required":["candidate_revision","approved_revision","mgl","mgl_sha256","midi_base64","midi_bytes","midi_sha256","export_report","written_to_disk"],"properties":{
               "candidate_revision":{"type":"string"},"approved_revision":{"type":"string"},"mgl":{"type":"string"},"mgl_sha256":{"type":"string"},
               "midi_base64":{"type":"string"},"midi_bytes":{"type":"integer","minimum":0,"maximum":180000},"midi_sha256":{"type":"string"},
-              "written_to_disk":{"type":"boolean","enum":[false]}}})J"),
+              "written_to_disk":{"type":"boolean","enum":[false]}}})J");
+                out["properties"]["export_report"] = parse(kExportReportSchema);  // MG-830
+                return out;
+            }(),
             {"score.read"}, SideEffect::ReadOnly, exportSong);
     addTool(r, "song.compose_draft", "Compose a full song as a draft proposal",
             "Composes a full song offline with the built-in engines in durable stages (plan, foundation, rhythm, orchestration) "
