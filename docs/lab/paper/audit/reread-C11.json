@@ -1,0 +1,1316 @@
+{
+  "claim": "C11",
+  "reader": "reread-C11",
+  "date": "2026-12-04",
+  "pin": {
+    "commit": "bedb6b5bd4a3a2795d8d9c65ce18df2066c766a7",
+    "register_sha256": "5705f398de0f0b1da30a9ded4c602b0b88f33b2909b4346450f4f56944c04b8f"
+  },
+  "links": [
+    {
+      "reason": "C11-R1",
+      "work_key": "arxiv:2211.09110",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2211.09110.pdf",
+      "sha256_expected": "30970bda8958a1a8adf6a0a82feef9728331840288b7d2b49368bac87fd25f18",
+      "sha256_actual": "30970bda8958a1a8adf6a0a82feef9728331840288b7d2b49368bac87fd25f18",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title, 50 authors in record order, TMLR (08/2023) header; arXiv v2 (1 Oct 2023) file"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.5 (printed p.5); PDF p.9 (printed p.9)",
+        "note": "Sec 1.1 Fig. 4 discussion on p.5 (inside the cited p.4-5); Sec 1.2 finding 22 (Prompting) on p.9"
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "17.9%",
+          "found": true,
+          "page": "5",
+          "note": "Fig. 4 discussion; also Abstract p.1"
+        },
+        {
+          "field": "finding",
+          "value": "96.0%",
+          "found": true,
+          "page": "5",
+          "note": "Fig. 4 discussion; also Abstract p.1"
+        }
+      ],
+      "quotes": [],
+      "entailment": {
+        "result": "defect",
+        "note": "source says standardization facilitates direct head-to-head comparisons (p.5); 'precondition' is stronger than stated"
+      },
+      "directness": {
+        "recorded": "direct",
+        "result": "ok",
+        "note": "HELM evaluates API-served models of several providers under one harness (C11 rule)"
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "ok",
+        "note": "LM text benchmarks; record value null, read as false"
+      },
+      "manuscript": [
+        {
+          "line": 110,
+          "sentence": "engines. ByteComposer (Liang et al. 2024), MuseCoco (Lu et al. 2023) and Text2Score (Bhandari et al. 2026) hand a plan",
+          "verdict": "false_match",
+          "note": "cites ByteComposer (Liang et al. 2024), a different work",
+          "fix": ""
+        },
+        {
+          "line": 2002,
+          "sentence": "| RQ11: matched Claude vs Qwen | Blocked (provider and LM Studio time) | A cap and local compute time; pinned model versions (the connect step currently selects the newest Opus, so a pin option or a served-model check is needed); one prompt contract with multiple prompt variants (Liang et al. 2023; Biderman et al. 2024); several runs per cell; results compare stated configurations (model, precision, runtime, hardware), not local against hosted execution, which needs the same open weights run both ways |",
+          "verdict": "ok",
+          "note": "finding 22 reports prompt-format and in-context-example sensitivity for all models; supports one contract with prompt variants",
+          "fix": ""
+        }
+      ],
+      "not_cited": false,
+      "reference_entry": {
+        "line": 803,
+        "result": "ok",
+        "note": "authors, 2023, title, TMLR (08/2023), arXiv id match"
+      },
+      "defects": [
+        {
+          "n": 1,
+          "field": "entailment",
+          "line": null,
+          "severity": "minor",
+          "current": "Shared task specifications are a precondition for comparing providers.",
+          "problem": "'precondition' overstates the source, which says shared scenarios and standardized prompting facilitate head-to-head comparison (p.5); conclusion unchanged",
+          "fix": "Shared scenarios and standardized prompting enable direct head-to-head comparison of models from different providers, which models evaluated on non-overlapping scenarios do not allow.",
+          "fix_kind": "replace_text",
+          "changes_counted": false
+        }
+      ],
+      "verdict": "minor",
+      "changes_counted": false
+    },
+    {
+      "reason": "C11-R1",
+      "work_key": "arxiv:2405.14782",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2405.14782.pdf",
+      "sha256_expected": "6d6d34212ad7ad1853190b0543f7c0d3bd71d96de1cb12eeb372f2450ebe1d9e",
+      "sha256_actual": "6d6d34212ad7ad1853190b0543f7c0d3bd71d96de1cb12eeb372f2450ebe1d9e",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "defect",
+        "note": "title and arXiv v3 (31 May 2026) match the record venue; same 30 authors, but v3 lists Abbasi 4th, Forde 5th, Gao 6th while the record keeps the earlier order"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.5 (printed p.5)",
+        "note": "Sec 3.1 and Table 1 (text calls it Table 3.1) on p.5; Fourrier et al. report on p.5"
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "over 20 points",
+          "found": true,
+          "page": "5",
+          "note": "text: '> 20%'; Table 1 ARC: Mixtral 24.6 and Mistral 22.3 points apart"
+        },
+        {
+          "field": "finding",
+          "value": "56.7",
+          "found": true,
+          "page": "5",
+          "note": "Table 1, Mixtral-8x7B ARC Cloze"
+        },
+        {
+          "field": "finding",
+          "value": "81.3",
+          "found": true,
+          "page": "5",
+          "note": "Table 1, Mixtral-8x7B ARC MMLU-style"
+        }
+      ],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "source says prompt choice affects rankings and conclusions as well as scores (p.5); the Fourrier reordering is attributed as secondary, as in the source"
+      },
+      "directness": {
+        "recorded": "indirect",
+        "result": "ok",
+        "note": "open models run locally on benchmarks: indirect under the C11 rule"
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "ok",
+        "note": "LM text benchmarks; record value null, read as false"
+      },
+      "manuscript": [
+        {
+          "line": 2002,
+          "sentence": "| RQ11: matched Claude vs Qwen | Blocked (provider and LM Studio time) | A cap and local compute time; pinned model versions (the connect step currently selects the newest Opus, so a pin option or a served-model check is needed); one prompt contract with multiple prompt variants (Liang et al. 2023; Biderman et al. 2024); several runs per cell; results compare stated configurations (model, precision, runtime, hardware), not local against hosted execution, which needs the same open weights run both ways |",
+          "verdict": "ok",
+          "note": "source shows prompt-style sensitivity (Sec 3.1) and supports multiprompt evaluation (Sec 4.3, p.11)",
+          "fix": ""
+        }
+      ],
+      "not_cited": false,
+      "reference_entry": {
+        "line": 761,
+        "result": "defect",
+        "note": "author order follows v1/v2; the v3 file read lists Abbasi and Forde before Gao and Tow"
+      },
+      "defects": [
+        {
+          "n": 1,
+          "field": "identity",
+          "line": null,
+          "severity": "minor",
+          "current": "Stella Biderman; Hailey Schoelkopf; Lintang Sutawika; Leo Gao; Jonathan Tow; Baber Abbasi; Alham Fikri Aji; Pawan Sasanka Ammanamanchi; Sidney Black; Jordan Clive; Anthony DiPofi; Julen Etxaniz; Benjamin Fattori; Jessica Zosa Forde; Charles Foster; Jeffrey Hsu; Mimansa Jaiswal; Wilson Y. Lee; Haonan Li; Charles Lovering; Niklas Muennighoff; Ellie Pavlick; Jason Phang; Aviya Skowron; Samson Tan; Xiangru Tang; Kevin A. Wang; Genta Indra Winata; François Yvon; Andy Zou",
+          "problem": "record authors follow the earlier arXiv order; the v3 file read lists Baber Abbasi 4th, Jessica Zosa Forde 5th, Leo Gao 6th",
+          "fix": "Stella Biderman; Hailey Schoelkopf; Lintang Sutawika; Baber Abbasi; Jessica Zosa Forde; Leo Gao; Jonathan Tow; Alham Fikri Aji; Pawan Sasanka Ammanamanchi; Sidney Black; Jordan Clive; Anthony DiPofi; Julen Etxaniz; Benjamin Fattori; Charles Foster; Jeffrey Hsu; Mimansa Jaiswal; Wilson Y. Lee; Haonan Li; Charles Lovering; Niklas Muennighoff; Ellie Pavlick; Jason Phang; Aviya Skowron; Samson Tan; Xiangru Tang; Kevin A. Wang; Genta Indra Winata; François Yvon; Andy Zou",
+          "fix_kind": "replace_text",
+          "changes_counted": false
+        },
+        {
+          "n": 2,
+          "field": "reference",
+          "line": 761,
+          "severity": "minor",
+          "current": "- Stella Biderman, Hailey Schoelkopf, Lintang Sutawika, Leo Gao, Jonathan Tow, Baber Abbasi, et al. (2024). Lessons from the Trenches on Reproducible Evaluation of Language Models. arXiv preprint. arXiv:2405.14782. **Preprint.**",
+          "problem": "author order and version do not match the v3 file read",
+          "fix": "- Stella Biderman, Hailey Schoelkopf, Lintang Sutawika, Baber Abbasi, Jessica Zosa Forde, Leo Gao, et al. (2024). Lessons from the Trenches on Reproducible Evaluation of Language Models. arXiv preprint (v3, 2026). arXiv:2405.14782. **Preprint.**",
+          "fix_kind": "replace_text",
+          "changes_counted": false
+        }
+      ],
+      "verdict": "minor",
+      "changes_counted": false
+    },
+    {
+      "reason": "C11-R1",
+      "work_key": "doi:10.18653/v1/2025.findings-naacl.282",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2406.08446.pdf",
+      "sha256_expected": "769ceafbf5f99bf62e579b3b54630b5e0f95852493ef0284182b6f6ff583f8cf",
+      "sha256_actual": "769ceafbf5f99bf62e579b3b54630b5e0f95852493ef0284182b6f6ff583f8cf",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title, 6 authors match; file is arXiv v2 (11 Feb 2025), as the record venue states for the NAACL 2025 Findings paper"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.1 (printed p.1); PDF p.2 (printed p.2)",
+        "note": "Abstract and Table 1 on p.1; Sec 1 problem (1) with the Llama2-13B/Llama3-8B example on p.2"
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "10 points",
+          "found": true,
+          "page": "2",
+          "note": "source: a gap of over 10% under Ref6"
+        }
+      ],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "Table 1 caption: conclusions on relative strengths not reproducible across setups; entailment already limited to changed gaps"
+      },
+      "directness": {
+        "recorded": "indirect",
+        "result": "ok",
+        "note": "open base models on MCQA: indirect under the C11 rule"
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "ok",
+        "note": "LM multiple-choice QA"
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "not cited in the manuscript"
+      },
+      "defects": [],
+      "verdict": "ok",
+      "changes_counted": false
+    },
+    {
+      "reason": "C11-R1",
+      "work_key": "arxiv:2510.11977",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2510.11977.pdf",
+      "sha256_expected": "f224b5ef6ec2a9e1606878e39e81acd4e0ed8ac9f4d80b120f17266c5c281d0f",
+      "sha256_actual": "f224b5ef6ec2a9e1606878e39e81acd4e0ed8ac9f4d80b120f17266c5c281d0f",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "defect",
+        "note": "title and 31 authors match; file is arXiv v1 (13 Oct 2025) while the record names only ICLR 2026 with version 'published'; record shortens Kangheng Liu to 'K. Liu'"
+      },
+      "locator": {
+        "result": "off_by_one",
+        "pages": "PDF p.6-8 (printed p.6-8); PDF p.21 (printed p.21)",
+        "note": "findings 4-6 and Fig. 2 on p.7, finding 7 on p.8, hurdles 8-9 on p.21; Fig. 3 is on p.6, one page before the cited pp. 7-8"
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "21,730",
+          "found": true,
+          "page": "1",
+          "note": "Abstract; also p.2, p.20"
+        },
+        {
+          "field": "finding",
+          "value": "9 models",
+          "found": true,
+          "page": "1",
+          "note": "Abstract"
+        },
+        {
+          "field": "finding",
+          "value": "9 benchmarks",
+          "found": true,
+          "page": "1",
+          "note": "Abstract"
+        },
+        {
+          "field": "finding",
+          "value": "9 of 12",
+          "found": true,
+          "page": "8",
+          "note": "finding 7, CORE-Bench Hard"
+        },
+        {
+          "field": "finding",
+          "value": "11 of 12",
+          "found": true,
+          "page": "8",
+          "note": "finding 7, SWE-bench Verified Mini"
+        },
+        {
+          "field": "finding",
+          "value": "20 of 24",
+          "found": true,
+          "page": "8",
+          "note": "finding 7, generalist cost less"
+        },
+        {
+          "field": "finding",
+          "value": "21 of 36",
+          "found": true,
+          "page": "7",
+          "note": "finding 5; also Fig. 3 caption p.6"
+        }
+      ],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "findings 4, 5 and 7 show scaffold, effort setting and cost accounting change scores and rankings; limitation concedes a common harness is one configuration"
+      },
+      "directness": {
+        "recorded": "direct",
+        "result": "ok",
+        "note": "harness runs provider-API models across providers (C11 rule)"
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "ok",
+        "note": "agent benchmarks"
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "not cited (Kapoor et al. 2025 at lines 795 and 957 is AI Agents That Matter, a different work)"
+      },
+      "defects": [
+        {
+          "n": 1,
+          "field": "identity",
+          "line": null,
+          "severity": "minor",
+          "current": "International Conference on Learning Representations (ICLR 2026)",
+          "problem": "venue/version label does not say the content was read from the cached arXiv v1 preprint rather than the ICLR camera-ready; record also abbreviates author Kangheng Liu as 'K. Liu'",
+          "fix": "International Conference on Learning Representations (ICLR 2026); arXiv v1 (13 Oct 2025) read",
+          "fix_kind": "replace_text",
+          "changes_counted": false
+        },
+        {
+          "n": 2,
+          "field": "locator",
+          "line": null,
+          "severity": "minor",
+          "current": "Sec 1; Sec 4.1 findings 4-7, Fig. 2-3 (pp. 7-8); App. A3 hurdles 8-9 (p. 21)",
+          "problem": "Fig. 3 (reasoning-effort effect) is on p.6, outside the cited pp. 7-8",
+          "fix": "Sec 1; Sec 4.1 findings 4-7 (pp. 7-8), Fig. 2 (p. 7), Fig. 3 (p. 6); App. A3 hurdles 8-9 (p. 21)",
+          "fix_kind": "replace_locator",
+          "changes_counted": false
+        }
+      ],
+      "verdict": "minor",
+      "changes_counted": false
+    },
+    {
+      "reason": "C11-R2",
+      "work_key": "arxiv:2501.10868",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2501.10868.pdf",
+      "sha256_expected": "0c540f59b5a143f2f18de79ede30ae16b109d13698a824316bda4190ca3aa50e",
+      "sha256_actual": "0c540f59b5a143f2f18de79ede30ae16b109d13698a824316bda4190ca3aa50e",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title, 9 authors match; arXiv v3 (27 Feb 2025), page footer 'Preprint. Under review.'"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.7 (printed p.7); PDF p.8 (printed p.8)",
+        "note": "Definitions 5.1-5.2 and upper-bound remark on p.7; Sec 5.2 Results (coverage, compliance, Outlines timeouts) on p.8"
+      },
+      "numbers": [],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "declared coverage is an upper bound of empirical coverage (p.7); limitations correctly scope the gap to open engines"
+      },
+      "directness": {
+        "recorded": "direct",
+        "result": "ok",
+        "note": "includes OpenAI and Gemini structured-output APIs"
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "ok",
+        "note": "JSON schema generation; record value null, read as false"
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "not cited in the manuscript"
+      },
+      "defects": [],
+      "verdict": "ok",
+      "changes_counted": false
+    },
+    {
+      "reason": "C11-R2",
+      "work_key": "doi:10.1162/99608f92.5317da47",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2307.09009.pdf",
+      "sha256_expected": "7b77f2727a8e702607dd1bedfefdce1d26358619ef10be67746a445bb1efb96f",
+      "sha256_actual": "7b77f2727a8e702607dd1bedfefdce1d26358619ef10be67746a445bb1efb96f",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "defect",
+        "note": "title and 3 authors match; file is arXiv v3 (31 Oct 2023) while the record names only HDSR 6(2) with version 'published'"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.11 (printed p.11); PDF p.12 (printed p.12)",
+        "note": "Sec 3.5 on p.11; Fig. 9 on p.12"
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "52.0%",
+          "found": true,
+          "page": "12",
+          "note": "Fig. 9(a), March"
+        },
+        {
+          "field": "finding",
+          "value": "10.0%",
+          "found": true,
+          "page": "12",
+          "note": "Fig. 9(a), June; text p.11"
+        }
+      ],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "Sec 3.5 calls it a change in behaviour between two versions; Table 4 confirms the formatting cause"
+      },
+      "directness": {
+        "recorded": "direct",
+        "result": "ok",
+        "note": "GPT-4 via API"
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "ok",
+        "note": "LM tasks; record value null, read as false"
+      },
+      "manuscript": [
+        {
+          "line": 827,
+          "sentence": "- Chen Qian, Wei Liu, Hongzhang Liu, Nuo Chen, Yufan Dang, Jiahao Li, et al. (2024). ChatDev: Communicative Agents for Software Development. Proceedings of the 62nd Annual Meeting of the ACL (Volume 1: Long Papers), pp. 15174-15186. doi:10.18653/v1/2024.acl-long.810; arXiv:2307.07924.",
+          "verdict": "false_match",
+          "note": "ChatDev reference entry; 'Nuo Chen ... (2024)' is a different work",
+          "fix": ""
+        },
+        {
+          "line": 838,
+          "sentence": "- Zhi Rui Tam, Cheng-Kuang Wu, Yi-Lin Tsai, Chieh-Yen Lin, Hung-yi Lee and Yun-Nung Chen (2024). Let Me Speak Freely? A Study On The Impact Of Format Restrictions On Large Language Model Performance. Proceedings of EMNLP 2024: Industry Track, pp. 1218-1236. doi:10.18653/v1/2024.emnlp-industry.91; arXiv:2408.02442.",
+          "verdict": "false_match",
+          "note": "Tam et al. reference entry; 'Yun-Nung Chen (2024)' is a different work",
+          "fix": ""
+        }
+      ],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "not cited in the manuscript"
+      },
+      "defects": [
+        {
+          "n": 1,
+          "field": "identity",
+          "line": null,
+          "severity": "minor",
+          "current": "Harvard Data Science Review 6(2) (2024)",
+          "problem": "venue/version label does not say the content was read from the cached arXiv v3 rather than the HDSR article",
+          "fix": "Harvard Data Science Review 6(2) (2024); arXiv v3 (31 Oct 2023) read",
+          "fix_kind": "replace_text",
+          "changes_counted": false
+        }
+      ],
+      "verdict": "minor",
+      "changes_counted": false
+    },
+    {
+      "reason": "C11-R2",
+      "work_key": "arxiv:2410.20247",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2410.20247.pdf",
+      "sha256_expected": "07aa991f780630045e3f44104f3f63fbc496c4abb431c0c2ca9c7bca3746e98d",
+      "sha256_actual": "07aa991f780630045e3f44104f3f63fbc496c4abb431c0c2ca9c7bca3746e98d",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title, 3 authors, ICLR 2025 header on arXiv v2 match"
+      },
+      "locator": {
+        "result": "off_by_one",
+        "pages": "PDF p.1-2 (printed p.1-2); PDF p.8-9 (printed p.8-9)",
+        "note": "11 of 31 in Abstract p.1 and Sec 1 p.2; Sec 5 starts on p.8 (not p.7), footnote 7 on p.8, Table 1 and Fig. 4 on p.9"
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "nine",
+          "found": true,
+          "page": "8",
+          "note": "nine API providers, Sec 5"
+        },
+        {
+          "field": "finding",
+          "value": "four",
+          "found": true,
+          "page": "1",
+          "note": "four Llama models"
+        },
+        {
+          "field": "finding",
+          "value": "11 of 31",
+          "found": true,
+          "page": "1",
+          "note": "Abstract; p.2"
+        },
+        {
+          "field": "finding",
+          "value": "two",
+          "found": true,
+          "page": "8",
+          "note": "footnote 7"
+        },
+        {
+          "field": "counterevidence",
+          "value": "0.39",
+          "found": true,
+          "page": "9",
+          "note": "Fig. 4 right R2 = 0.394, text R2 = 0.392"
+        }
+      ],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "endpoints with the same declared model served different distributions; counterevidence scopes the effect"
+      },
+      "directness": {
+        "recorded": "direct",
+        "result": "ok",
+        "note": "audits commercial inference APIs"
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "ok",
+        "note": "LM output distributions"
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "not cited (Gao et al. 2023 at lines 598, 779 and 1924 is a different work)"
+      },
+      "defects": [
+        {
+          "n": 1,
+          "field": "locator",
+          "line": null,
+          "severity": "minor",
+          "current": "Abstract and Sec 1 (pp. 1-2); Sec 5 \"Auditing Inference API Providers\" (pp. 7-8), footnote 7",
+          "problem": "Sec 5 runs pp. 8-9, not pp. 7-8; Table 1 is on p.9",
+          "fix": "Abstract and Sec 1 (pp. 1-2); Sec 5 \"Auditing Inference API Providers\" (pp. 8-9), footnote 7 (p. 8), Table 1 (p. 9)",
+          "fix_kind": "replace_locator",
+          "changes_counted": false
+        },
+        {
+          "n": 2,
+          "field": "counterevidence",
+          "line": null,
+          "severity": "minor",
+          "current": "Distributional distance correlated only moderately with HumanEval accuracy differences (R2 about 0.39) and was sometimes high where accuracy barely differed (Sec 5, Fig. 4 right, p. 8), so a detected difference need not matter for a given task.",
+          "problem": "Fig. 4 right and the R2 discussion are on p.9, not p.8",
+          "fix": "Distributional distance correlated only moderately with HumanEval accuracy differences (R2 about 0.39) and was sometimes high where accuracy barely differed (Sec 5, Fig. 4 right, p. 9), so a detected difference need not matter for a given task.",
+          "fix_kind": "replace_text",
+          "changes_counted": false
+        }
+      ],
+      "verdict": "minor",
+      "changes_counted": false
+    },
+    {
+      "reason": "C11-R2",
+      "work_key": "arxiv:2610.33949",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2610.33949.pdf",
+      "sha256_expected": "a14799a5caf6a115832b1ba670895ec83d27038c9b7d48f21f398bd9c91899aa",
+      "sha256_actual": "a14799a5caf6a115832b1ba670895ec83d27038c9b7d48f21f398bd9c91899aa",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title, single author, arXiv v1 (24 Oct 2026) match"
+      },
+      "locator": {
+        "result": "off_by_one",
+        "pages": "PDF p.6-7 (printed p.6-7); PDF p.9-10 (printed p.9-10)",
+        "note": "Sec 3.2 on pp.6-7 and Sec 4.1 on p.9 as cited; Table 2 is on p.10, not p.9"
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "Nine",
+          "found": true,
+          "page": "6",
+          "note": "Sec 3.2"
+        },
+        {
+          "field": "finding",
+          "value": "3.5%",
+          "found": true,
+          "page": "10",
+          "note": "Table 2, lowest medium-tier rate"
+        },
+        {
+          "field": "finding",
+          "value": "66.1%",
+          "found": true,
+          "page": "10",
+          "note": "Table 2, Haiku 4.5"
+        },
+        {
+          "field": "limitations",
+          "value": "948 of 973",
+          "found": true,
+          "page": "9",
+          "note": "Sec 4.1"
+        },
+        {
+          "field": "counterevidence",
+          "value": "948/973",
+          "found": true,
+          "page": "9",
+          "note": "Sec 4.1"
+        }
+      ],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "temperature rejection and alias return (Sec 3.2) support per-model checks; ranking not claimed"
+      },
+      "directness": {
+        "recorded": "direct",
+        "result": "ok",
+        "note": "vendor APIs"
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "ok",
+        "note": "structured QA outputs"
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "not cited in the manuscript"
+      },
+      "defects": [
+        {
+          "n": 1,
+          "field": "locator",
+          "line": null,
+          "severity": "minor",
+          "current": "Sec 3.2 (models and sampling, p. 6-7); Sec 4.1, Table 2 (p. 9)",
+          "problem": "Table 2 is on p.10; Sec 4.1 starts on p.9",
+          "fix": "Sec 3.2 (models and sampling, p. 6-7); Sec 4.1 (p. 9), Table 2 (p. 10)",
+          "fix_kind": "replace_locator",
+          "changes_counted": false
+        }
+      ],
+      "verdict": "minor",
+      "changes_counted": false
+    },
+    {
+      "reason": "C11-R3",
+      "work_key": "arxiv:2305.05176",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2305.05176.pdf",
+      "sha256_expected": "035ae8b90333dad8b7817fc8f55e7c4cbca435368c5c1a4dbf7bba9e5db87473",
+      "sha256_actual": "035ae8b90333dad8b7817fc8f55e7c4cbca435368c5c1a4dbf7bba9e5db87473",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title, 3 authors match; arXiv v1 file, as the limitations field states"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.1-2 (printed p.1-2); PDF p.7-10 (printed p.7-10)",
+        "note": "price spread Sec 1 and p.7; Table 3 on p.8; Fig. 5 discussion and cost-ranking change on pp.9-10"
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "two orders of magnitude",
+          "found": true,
+          "page": "1",
+          "note": "Abstract; p.7"
+        },
+        {
+          "field": "finding",
+          "value": "50-98%",
+          "found": true,
+          "page": "8",
+          "note": "Table 3 discussion"
+        }
+      ],
+      "quotes": [],
+      "entailment": {
+        "result": "defect",
+        "note": "source shows cost-quality trade-offs and cost rankings changing by dataset; it does not say only recorded cost exposes them"
+      },
+      "directness": {
+        "recorded": "direct",
+        "result": "ok",
+        "note": "commercial LLM APIs"
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "ok",
+        "note": "text QA and classification; record value null, read as false"
+      },
+      "manuscript": [
+        {
+          "line": 827,
+          "sentence": "- Chen Qian, Wei Liu, Hongzhang Liu, Nuo Chen, Yufan Dang, Jiahao Li, et al. (2024). ChatDev: Communicative Agents for Software Development. Proceedings of the 62nd Annual Meeting of the ACL (Volume 1: Long Papers), pp. 15174-15186. doi:10.18653/v1/2024.acl-long.810; arXiv:2307.07924.",
+          "verdict": "false_match",
+          "note": "ChatDev reference entry; 'Nuo Chen ... (2024)' is a different work",
+          "fix": ""
+        },
+        {
+          "line": 838,
+          "sentence": "- Zhi Rui Tam, Cheng-Kuang Wu, Yi-Lin Tsai, Chieh-Yen Lin, Hung-yi Lee and Yun-Nung Chen (2024). Let Me Speak Freely? A Study On The Impact Of Format Restrictions On Large Language Model Performance. Proceedings of EMNLP 2024: Industry Track, pp. 1218-1236. doi:10.18653/v1/2024.emnlp-industry.91; arXiv:2408.02442.",
+          "verdict": "false_match",
+          "note": "Tam et al. reference entry; 'Yun-Nung Chen (2024)' is a different work",
+          "fix": ""
+        }
+      ],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "not cited in the manuscript"
+      },
+      "defects": [
+        {
+          "n": 1,
+          "field": "finding",
+          "line": null,
+          "severity": "minor",
+          "current": "API prices differed by up to two orders of magnitude and cost rankings changed by dataset because of different input/output pricing; a cascade matched GPT-4 accuracy with 50-98% lower cost.",
+          "problem": "Table 3 matches the best individual LLM, which is GPT-3 on COQA, not GPT-4 on all datasets",
+          "fix": "API prices differed by up to two orders of magnitude and cost rankings changed by dataset because of different input/output pricing; a cascade matched the best individual LLM (GPT-4 on two of three datasets, GPT-3 on COQA) with 50-98% lower cost.",
+          "fix_kind": "replace_text",
+          "changes_counted": false
+        },
+        {
+          "n": 2,
+          "field": "entailment",
+          "line": null,
+          "severity": "minor",
+          "current": "Only recorded per-query cost exposes these tradeoffs between providers.",
+          "problem": "'Only' is not stated by the source; the trade-offs are shown by recorded per-query cost",
+          "fix": "Recorded per-query cost exposes these trade-offs between providers.",
+          "fix_kind": "replace_text",
+          "changes_counted": false
+        }
+      ],
+      "verdict": "minor",
+      "changes_counted": false
+    },
+    {
+      "reason": "C11-R3",
+      "work_key": "arxiv:2407.01502",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2407.01502.pdf",
+      "sha256_expected": "1681013e0421f9d193ca5bb556b566f50d1e5eaa43d7a9700a31ca3dd0e2ff7a",
+      "sha256_actual": "1681013e0421f9d193ca5bb556b566f50d1e5eaa43d7a9700a31ca3dd0e2ff7a",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title, 5 authors match; arXiv v1 file, as the limitations field states"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.3 (printed p.3); PDF p.4 (printed p.4)",
+        "note": "Sec 2.3 on p.3; Fig. 1 on p.4"
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "almost two orders of magnitude",
+          "found": true,
+          "page": "3",
+          "note": "Sec 2.3"
+        }
+      ],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "Fig. 1: simple baselines are Pareto improvements once cost is recorded"
+      },
+      "directness": {
+        "recorded": "direct",
+        "result": "ok",
+        "note": "GPT-4/GPT-3.5 API agents"
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "ok",
+        "note": "coding agents; record value null, read as false"
+      },
+      "manuscript": [
+        {
+          "line": 957,
+          "sentence": "LLM call costs are not reliably bounded by the model itself, so the caller must cap spend before dispatch (Kapoor et al. 2025).",
+          "verdict": "minor",
+          "note": "source shows that retries and sampling make cost unbounded and that evaluations must be cost-controlled (Sec 2.1, 2.3); pre-dispatch caps are the design's response, not the source's claim",
+          "fix": "Agent designs that retry or sample repeatedly can raise LLM call costs without a natural bound and should be evaluated with cost controlled (Kapoor et al. 2025), so the caller caps spend before dispatch."
+        }
+      ],
+      "not_cited": false,
+      "reference_entry": {
+        "line": 795,
+        "result": "ok",
+        "note": "5 authors, 2025, title, TMLR, arXiv id"
+      },
+      "defects": [
+        {
+          "n": 1,
+          "field": "manuscript",
+          "line": 957,
+          "severity": "minor",
+          "current": "LLM call costs are not reliably bounded by the model itself, so the caller must cap spend before dispatch (Kapoor et al. 2025).",
+          "problem": "attributes the pre-dispatch spend cap to the source, which argues that accuracy maximisation can make cost unbounded and that evaluations must control cost",
+          "fix": "Agent designs that retry or sample repeatedly can raise LLM call costs without a natural bound and should be evaluated with cost controlled (Kapoor et al. 2025), so the caller caps spend before dispatch.",
+          "fix_kind": "replace_text",
+          "changes_counted": false
+        }
+      ],
+      "verdict": "minor",
+      "changes_counted": false
+    },
+    {
+      "reason": "C11-R3",
+      "work_key": "arxiv:2404.14618",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2404.14618.pdf",
+      "sha256_expected": "c0ebc21073112b8f8e51c7ea279eeac4d5b62be88c69a5cd2bccc2d58ec28cbb",
+      "sha256_actual": "c0ebc21073112b8f8e51c7ea279eeac4d5b62be88c69a5cd2bccc2d58ec28cbb",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "defect",
+        "note": "title and 8 authors match; file is arXiv v1 (22 Apr 2024) with no venue line, while the record says version 'published' (ICLR 2024 per arXiv comment)"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.9 (printed p.9); PDF p.10-11 (printed p.10-11)",
+        "note": "Table 1 on p.9; Sec 4.2 on pp.10-11"
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "20-40%",
+          "found": true,
+          "page": "10",
+          "note": "Sec 4.2, cost advantage"
+        },
+        {
+          "field": "finding",
+          "value": "10.3%",
+          "found": true,
+          "page": "11",
+          "note": "Sec 4.2, large gap"
+        },
+        {
+          "field": "finding",
+          "value": "40%",
+          "found": true,
+          "page": "11",
+          "note": "Sec 4.2, large gap"
+        }
+      ],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "edge-cloud framing is the source's own (Sec 4.2 large gap)"
+      },
+      "directness": {
+        "recorded": "indirect",
+        "result": "ok",
+        "note": "open models routed offline: indirect under the C11 rule"
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "ok",
+        "note": "text generation; record value null, read as false"
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "not cited (Ding 2026 elsewhere is StruSpec, a different work)"
+      },
+      "defects": [
+        {
+          "n": 1,
+          "field": "identity",
+          "line": null,
+          "severity": "minor",
+          "current": "ICLR 2024 (per arXiv comment)",
+          "problem": "venue/version label does not say the content was read from the cached arXiv v1 preprint",
+          "fix": "ICLR 2024 (per arXiv comment); arXiv v1 (22 Apr 2024) read",
+          "fix_kind": "replace_text",
+          "changes_counted": false
+        }
+      ],
+      "verdict": "minor",
+      "changes_counted": false
+    },
+    {
+      "reason": "C11-R3",
+      "work_key": "arxiv:2601.06007",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2601.06007.pdf",
+      "sha256_expected": "a8906ab6bb45dc81fd42c37fa97957d7275fa7ebb4354ffecc3e237879942af0",
+      "sha256_actual": "a8906ab6bb45dc81fd42c37fa97957d7275fa7ebb4354ffecc3e237879942af0",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title, 7 PwC authors, arXiv v2 (31 Jan 2026) match"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.1-2; PDF p.4-7 (printed p.4-7)",
+        "note": "Abstract/Sec 1 p.1-2; Table 1 p.4; Sec 4 and Fig. 3 p.5; Table 2 and Sec 5.3 p.6; Sec 6 p.7"
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "over 500",
+          "found": true,
+          "page": "1",
+          "note": "Abstract"
+        },
+        {
+          "field": "finding",
+          "value": "41-80%",
+          "found": true,
+          "page": "4",
+          "note": "Table 1: 41.4-79.6%"
+        },
+        {
+          "field": "finding",
+          "value": "6-31%",
+          "found": true,
+          "page": "4",
+          "note": "Table 1: 6.1-30.9%"
+        },
+        {
+          "field": "finding",
+          "value": "13-31%",
+          "found": true,
+          "page": "1",
+          "note": "Abstract; Sec 1 p.2"
+        },
+        {
+          "field": "finding",
+          "value": "8.8%",
+          "found": true,
+          "page": "5",
+          "note": "Sec 4 text; Table 2 p.6 shows -8.8%"
+        },
+        {
+          "field": "limitations",
+          "value": "10k-token",
+          "found": true,
+          "page": "1",
+          "note": "10,000-token system prompts"
+        },
+        {
+          "field": "limitations",
+          "value": "n = 40",
+          "found": true,
+          "page": "4",
+          "note": "Table 1 note"
+        },
+        {
+          "field": "limitations",
+          "value": "13-31%",
+          "found": true,
+          "page": "1",
+          "note": "Abstract"
+        },
+        {
+          "field": "limitations",
+          "value": "6-31%",
+          "found": true,
+          "page": "4",
+          "note": "Table 1"
+        }
+      ],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "GPT-5.2: highest cost saving with system-prompt caching, best TTFT with exclude-tool-results (Table 2)"
+      },
+      "directness": {
+        "recorded": "direct",
+        "result": "ok",
+        "note": "provider APIs"
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "ok",
+        "note": "agentic research tasks"
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "not cited in the manuscript"
+      },
+      "defects": [],
+      "verdict": "ok",
+      "changes_counted": false
+    },
+    {
+      "reason": "C11-R4",
+      "work_key": "doi:10.18653/v1/2024.findings-acl.664",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/acl-2024.findings-acl.664.pdf",
+      "sha256_expected": "b74e974d3796662f3434fc28a716ac2f7eeef07ab398abe35c98f607d6be4876",
+      "sha256_actual": "b74e974d3796662f3434fc28a716ac2f7eeef07ab398abe35c98f607d6be4876",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title, 9 authors, Findings of ACL 2024 pp. 11143-11156 footer match"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.3 (printed p.11145); PDF p.4 (printed p.11146)",
+        "note": "Sec 2.3 and Fig. 3 on p.3; Fig. 4 on p.4"
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "44.4%",
+          "found": true,
+          "page": "3",
+          "note": "Sec 2.3, Fig. 3"
+        }
+      ],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "Fig. 4: solvable pass rate falls as tools are made to fail"
+      },
+      "directness": {
+        "recorded": "direct",
+        "result": "ok",
+        "note": "GPT API agents on tool calls"
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "ok",
+        "note": "tool-use benchmark; record value null, read as false"
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "not cited in the manuscript"
+      },
+      "defects": [],
+      "verdict": "ok",
+      "changes_counted": false
+    },
+    {
+      "reason": "C11-R4",
+      "work_key": "doi:10.1162/99608f92.5317da47",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2307.09009.pdf",
+      "sha256_expected": "7b77f2727a8e702607dd1bedfefdce1d26358619ef10be67746a445bb1efb96f",
+      "sha256_actual": "7b77f2727a8e702607dd1bedfefdce1d26358619ef10be67746a445bb1efb96f",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "defect",
+        "note": "title and 3 authors match; file is arXiv v3 (31 Oct 2023) while the record names only HDSR 6(2) with version 'published'"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.11 (printed p.11); PDF p.13",
+        "note": "Sec 3.5 on p.11; Table 4 on p.13"
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "10%",
+          "found": true,
+          "page": "13",
+          "note": "Table 4, GPT-4 June without stripping"
+        },
+        {
+          "field": "finding",
+          "value": "52%",
+          "found": true,
+          "page": "13",
+          "note": "Table 4, GPT-4 March"
+        },
+        {
+          "field": "finding",
+          "value": "70%",
+          "found": true,
+          "page": "13",
+          "note": "Table 4, GPT-4 June after stripping; text p.11"
+        }
+      ],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "Table 4 shows the June drop reverses once non-code text is removed"
+      },
+      "directness": {
+        "recorded": "direct",
+        "result": "ok",
+        "note": "GPT-4 via API"
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "ok",
+        "note": "LM tasks; record value null, read as false"
+      },
+      "manuscript": [
+        {
+          "line": 827,
+          "sentence": "- Chen Qian, Wei Liu, Hongzhang Liu, Nuo Chen, Yufan Dang, Jiahao Li, et al. (2024). ChatDev: Communicative Agents for Software Development. Proceedings of the 62nd Annual Meeting of the ACL (Volume 1: Long Papers), pp. 15174-15186. doi:10.18653/v1/2024.acl-long.810; arXiv:2307.07924.",
+          "verdict": "false_match",
+          "note": "ChatDev reference entry; 'Nuo Chen ... (2024)' is a different work",
+          "fix": ""
+        },
+        {
+          "line": 838,
+          "sentence": "- Zhi Rui Tam, Cheng-Kuang Wu, Yi-Lin Tsai, Chieh-Yen Lin, Hung-yi Lee and Yun-Nung Chen (2024). Let Me Speak Freely? A Study On The Impact Of Format Restrictions On Large Language Model Performance. Proceedings of EMNLP 2024: Industry Track, pp. 1218-1236. doi:10.18653/v1/2024.emnlp-industry.91; arXiv:2408.02442.",
+          "verdict": "false_match",
+          "note": "Tam et al. reference entry; 'Yun-Nung Chen (2024)' is a different work",
+          "fix": ""
+        }
+      ],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "not cited in the manuscript"
+      },
+      "defects": [
+        {
+          "n": 1,
+          "field": "identity",
+          "line": null,
+          "severity": "minor",
+          "current": "Harvard Data Science Review 6(2) (2024)",
+          "problem": "venue/version label does not say the content was read from the cached arXiv v3 rather than the HDSR article",
+          "fix": "Harvard Data Science Review 6(2) (2024); arXiv v3 (31 Oct 2023) read",
+          "fix_kind": "replace_text",
+          "changes_counted": false
+        }
+      ],
+      "verdict": "minor",
+      "changes_counted": false
+    },
+    {
+      "reason": "C11-R4",
+      "work_key": "arxiv:2510.11977",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2510.11977.pdf",
+      "sha256_expected": "f224b5ef6ec2a9e1606878e39e81acd4e0ed8ac9f4d80b120f17266c5c281d0f",
+      "sha256_actual": "f224b5ef6ec2a9e1606878e39e81acd4e0ed8ac9f4d80b120f17266c5c281d0f",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "defect",
+        "note": "title and 31 authors match; file is arXiv v1 (13 Oct 2025) while the record names only ICLR 2026 with version 'published'; record shortens Kangheng Liu to 'K. Liu'"
+      },
+      "locator": {
+        "result": "off_by_one",
+        "pages": "PDF p.9 (printed p.9); PDF p.8; PDF p.21 (printed p.21)",
+        "note": "Sec 4.2 finding 7 on p.9 and hurdle 5 on p.21 as cited; Fig. 4e is on p.8, not p.9"
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "roughly 40%",
+          "found": true,
+          "page": "9",
+          "note": "Sec 4.2 finding 7"
+        }
+      ],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "worded as shown for hurdle 5 (experience report) and suggested by finding 7; limitations state encountered, not caused"
+      },
+      "directness": {
+        "recorded": "direct",
+        "result": "ok",
+        "note": "provider-API agents (C11 rule)"
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "ok",
+        "note": "agent benchmarks"
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "not cited (Kapoor et al. 2025 at lines 795 and 957 is a different work)"
+      },
+      "defects": [
+        {
+          "n": 1,
+          "field": "identity",
+          "line": null,
+          "severity": "minor",
+          "current": "International Conference on Learning Representations (ICLR 2026)",
+          "problem": "venue/version label does not say the content was read from the cached arXiv v1 preprint rather than the ICLR camera-ready; record also abbreviates author Kangheng Liu as 'K. Liu'",
+          "fix": "International Conference on Learning Representations (ICLR 2026); arXiv v1 (13 Oct 2025) read",
+          "fix_kind": "replace_text",
+          "changes_counted": false
+        },
+        {
+          "n": 2,
+          "field": "locator",
+          "line": null,
+          "severity": "minor",
+          "current": "Sec 4.2 finding 7, Fig. 4e (p. 9); App. A3 hurdle 5 (p. 21)",
+          "problem": "Fig. 4e is on p.8; finding 7 is on p.9",
+          "fix": "Sec 4.2 finding 7 (p. 9), Fig. 4e (p. 8); App. A3 hurdle 5 (p. 21)",
+          "fix_kind": "replace_locator",
+          "changes_counted": false
+        }
+      ],
+      "verdict": "minor",
+      "changes_counted": false
+    }
+  ],
+  "totals": {
+    "links": 15,
+    "ok": 4,
+    "minor": 11,
+    "major": 0,
+    "hash_failed": 0,
+    "changes_counted": 0,
+    "manuscript_checks": 10,
+    "manuscript_non_ok": 1
+  },
+  "engineering_opportunities": [
+    {
+      "title": "Multi-prompt variants per cell in matched provider runs",
+      "sources": [
+        {
+          "work_key": "arxiv:2405.14782",
+          "locator": "Sec 3.1, Table 1 (PDF p.5)"
+        },
+        {
+          "work_key": "arxiv:2211.09110",
+          "locator": "Sec 1.2 finding 22 (PDF p.9)"
+        }
+      ],
+      "gap": "not checked in code; manuscript RQ11 row (line 2002) lists it as a requirement",
+      "proposal": "Let the studio CLI run one role task under several registered prompt variants and report the per-variant spread with the mean."
+    },
+    {
+      "title": "Record the provider-native effort parameter and served model per call",
+      "sources": [
+        {
+          "work_key": "arxiv:2510.11977",
+          "locator": "App. A3 hurdles 2, 8-9 (PDF p.20-21)"
+        },
+        {
+          "work_key": "arxiv:2410.20247",
+          "locator": "Sec 5, Table 1 (PDF p.8-9)"
+        }
+      ],
+      "gap": "not re-checked; the C11 record gaps field says Claude has no requested-versus-served model check",
+      "proposal": "Store the effort/thinking parameter actually sent and the served model id in each audit record so cross-provider runs state their compute setting."
+    },
+    {
+      "title": "Typed failure categories with first-attempt and completion rates",
+      "sources": [
+        {
+          "work_key": "arxiv:2610.33949",
+          "locator": "Sec 4.1, Table 2 (PDF p.9-10)"
+        }
+      ],
+      "gap": "not checked",
+      "proposal": "Report per-model attempt failure rate by category separately from run completion after repair, as Verma does."
+    }
+  ]
+}

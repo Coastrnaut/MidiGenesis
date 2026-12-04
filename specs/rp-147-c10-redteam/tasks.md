@@ -62,8 +62,13 @@ MVP = US1 (blind case with verified evidence); then US2 audit; then US3 and vali
 
 ## Phase 7: Convergence
 
-- [X] T013 Cross-reference the search-source deviation (OpenAlex 429; preregistered queries run on Crossref rows 20 + DataCite arXiv; identity via OpenAlex singleton DOI lookups) for T002/T003 in research.md and the search_deviation field of docs/lab/paper/lit/redteam-C10.json per plan: sources (partial)
+- [X] T013 Cross-reference the search-source deviation (OpenAlex 429; preregistered queries run on Crossref rows 20 + DataCite arXiv; identity via OpenAlex singleton DOI lookups) for T002/T003 in research.md and the search_deviation field of docs/lab/paper/lit/redteam-C10.json per plan: sources (partial) (OpenAlex rerun 2026-12-04: all preregistered queries rerun unchanged, logged in openalex-rerun-2026-12-04.jsonl in this spec folder; low overlap with the Crossref set, new hits not stance-coded, base rates and verdicts unchanged; see redteam JSON)
 
 ## Phase 8: Convergence
 
 - [X] T014 Record in research.md that the round-5 re-review (review-round5-C10.json closure.new_red_team_needed false) found no reason replaced or materially reworded since RP-147, so no new red team is needed; redteam-C10.json unchanged, in specs/rp-147-c10-redteam/research.md per review-round5-C10.json closure (missing)
+
+## Phase 9: OpenAlex rerun coding (2026-12-04)
+
+- [x] T015 Stance-code the 796 OpenAlex-rerun works not in the Crossref/DataCite screening (title + abstract via 16 batched openalex_id calls), append rows to docs/lab/paper/lit/screening-redteam-C10.csv and the rerun call lines to search-log-redteam-C10.jsonl, and record base_rate_openalex_only_2026_12_04 beside the unchanged base_rate in redteam-C10.json (done: opposes R1 17/179, R2 21/174, R3 12/174, R4 21/180, claim 16/159; 10 opposes-direct works flagged for full-text reading; verdicts unchanged)
+- [x] T016 Full-text follow-up 2026-12-04 of the 10 OpenAlex-rerun works coded opposes and direct: 8 checked (W4399640955 and W4415795387 skipped as the conceded Staab finding; EchoLeak already a counted C10-R3 contrary), 7 read in open full text with PDFs and sha256 in gitignored docs/lab/pdf/c10-redteam/ (1 OpenAlex id-filter request, 8/8 identities agree); per-work stance, directness, anchor, finding and quote in docs/lab/paper/lit/redteam-C10.json openalex_fulltext_reads_2026_12_04; the 8 screening-redteam-C10.csv rows updated with the title-only coding kept in the note; 3 counted contrary entries added to lit/C10.json (Tracking Conversations under R1, AgentDoxx under R2, Illusion of Local Privacy under R4; awaiting re-review) with RT1-10, RT2-11, RT3-11, RT4-12 responses; verdicts unchanged; one R4 revised_text qualifier proposed to the lead (not applied)
