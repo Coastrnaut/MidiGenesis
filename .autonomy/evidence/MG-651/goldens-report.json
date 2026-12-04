@@ -1,0 +1,213 @@
+{
+  "feature": "MG-651",
+  "r6": "R6-249",
+  "revision": "ba311395c9f00f720917311918a24dbec0039c03",
+  "update_reports": {
+    "mcp_conversion": {
+      "schema": "mg.goldens.report/1",
+      "reason": "MG-651: convert the MCP stdio goldens to the structural form (shared tool catalogue, masked header hashes)",
+      "revision": "a8a54306972b2875946be32eae70170a2799f630",
+      "dirty": false,
+      "classes": [
+        "mcp"
+      ],
+      "files": [
+        {
+          "path": "tests/fixtures/mcp/interop/legacy_2025-11-25.expected.jsonl",
+          "old_sha256": "f4d556e07ecb8d86e4228aa3f973230828952f6e52176ba3946ad0f76049bf81",
+          "new_sha256": "bf4c86d4ad6f1e9014469b0d6ae824df3d14f38ae02019ea4c33eeb2f78f3767",
+          "changed_lines": 2,
+          "tools_added": [],
+          "tools_removed": [],
+          "tools_changed": []
+        },
+        {
+          "path": "tests/fixtures/mcp/interop/modern_2026-07-28.expected.jsonl",
+          "old_sha256": "d227fb47745f1cd444a0a023c3ce3bf630608eb667f9ced68032d37d8c5b592b",
+          "new_sha256": "11f58715452e8653aed8764ec63ac91582c74b16b6541ca3191122b9da640357",
+          "changed_lines": 1,
+          "tools_added": [],
+          "tools_removed": [],
+          "tools_changed": []
+        },
+        {
+          "path": "tests/fixtures/mcp/interop/resources_2026-07-28.expected.jsonl",
+          "old_sha256": "806cc9269a5f676efcee6fa6fc1bef1e1d7a918ebfa995c77d8019381569a2d9",
+          "new_sha256": "da79ec07787f705101dfe59f1ca3d19d4c1280aa8ab71968dd0c01342b61d4e8",
+          "changed_lines": 1,
+          "tools_added": [],
+          "tools_removed": [],
+          "tools_changed": []
+        },
+        {
+          "path": "tests/fixtures/mcp/interop/tools.catalog.txt",
+          "old_sha256": null,
+          "new_sha256": "4a29c74c5e2d578d531eb058490adfb04a1e5f917a96e84650b536d020a20171",
+          "changed_lines": 76,
+          "tools_added": [
+            "arrangement.apply",
+            "arrangement.density",
+            "arrangement.orchestrate",
+            "arrangement.roles",
+            "arrangement.sections",
+            "arrangement.templates",
+            "arrangement.transition",
+            "candidate.create",
+            "candidate.discard",
+            "candidate.list",
+            "edit.apply",
+            "edit.compare",
+            "edit.preview",
+            "edit.undo",
+            "engines.search",
+            "evaluate.adherence",
+            "evaluate.compare",
+            "evaluate.diagnose",
+            "evaluate.gate",
+            "evaluate.metrics",
+            "evaluate.uncertainty",
+            "evolve.mutate",
+            "evolve.operators",
+            "evolve.rank",
+            "evolve.recombine",
+            "evolve.refine",
+            "evolve.refine_keep",
+            "evolve.search",
+            "export.audio_preview",
+            "export.midi",
+            "export.musicxml",
+            "generator.apply",
+            "generator.arpeggio",
+            "generator.bass",
+            "generator.chords",
+            "generator.describe",
+            "generator.drums",
+            "generator.melody",
+            "generator.run",
+            "guide.read",
+            "harmony.apply",
+            "harmony.cadence",
+            "harmony.modulation",
+            "harmony.progression",
+            "harmony.substitute",
+            "harmony.voicing",
+            "melody.apply_motif",
+            "melody.constrained",
+            "melody.counterpoint",
+            "melody.motif",
+            "melody.phrase",
+            "melody.vary",
+            "metrics.catalog",
+            "metrics.styles",
+            "mgl.compile_candidate",
+            "mgl.format",
+            "mgl.lint",
+            "mgl.registers",
+            "mgl.validate",
+            "permissions.status",
+            "rhythm.accent",
+            "rhythm.apply",
+            "rhythm.drums",
+            "rhythm.fill",
+            "rhythm.groove",
+            "rhythm.polyrhythm",
+            "score.harmony",
+            "score.motifs",
+            "score.notes",
+            "score.sections",
+            "score.summary",
+            "workspace.close_session",
+            "workspace.list_projects",
+            "workspace.open_project",
+            "workspace.open_session",
+            "workspace.quota"
+          ],
+          "tools_removed": [],
+          "tools_changed": []
+        }
+      ],
+      "changed_files": 4
+    },
+    "pins_initial": {
+      "schema": "mg.goldens.report/1",
+      "reason": "MG-651: initial pin manifest",
+      "revision": "9b2fbe3f3a89d86efa75efe6c6bcf651becf3394",
+      "dirty": false,
+      "classes": [
+        "pins"
+      ],
+      "files": [
+        {
+          "path": "tests/fixtures/pins-manifest.json",
+          "old_sha256": "623452214a988c09b4cf792f60f34b4e5b4d2e056d77093fa4e5b69c0a2c36b4",
+          "new_sha256": "ac37027c150b652ec258288d9649a49898d2c1c77ebaab39f4fe6888b570facc",
+          "changed_lines": 553,
+          "tools_added": [],
+          "tools_removed": [],
+          "tools_changed": []
+        }
+      ],
+      "changed_files": 1
+    },
+    "pins_after_main_merge": {
+      "schema": "mg.goldens.report/1",
+      "reason": "MG-651: classify the sealed holdout hashes merged from main (MG-649)",
+      "revision": "0e48c4c47509e5a9c28dba79c0f7455665500c45",
+      "dirty": false,
+      "classes": [
+        "pins"
+      ],
+      "files": [
+        {
+          "path": "tests/fixtures/pins-manifest.json",
+          "old_sha256": "54877b187e57e444413c4eb0fcb0155bbe4da2bfb3f4d1c39da03b9adcd1b53b",
+          "new_sha256": "4f9f6bf0e07fd417c4addbc155f01b746d8803416ca4af6b8b8f5753571c42ef",
+          "changed_lines": 81,
+          "tools_added": [],
+          "tools_removed": [],
+          "tools_changed": []
+        }
+      ],
+      "changed_files": 1
+    }
+  },
+  "determinism_fixtures": [
+    {
+      "path": "tests/fixtures/regression/library_v1.txt",
+      "main_529200f6_sha256": "ccb61c54817aef66b7f2d69a55927f23aa808c84597bb5b4d8a30580cdd3b3b5",
+      "branch_sha256": "ccb61c54817aef66b7f2d69a55927f23aa808c84597bb5b4d8a30580cdd3b3b5",
+      "identical": true
+    },
+    {
+      "path": "tests/fixtures/regression/library_v2.txt",
+      "main_529200f6_sha256": "5db106490dedd6e846a48ea05381ad2d2460b50041434153ec7a1b7993880283",
+      "branch_sha256": "5db106490dedd6e846a48ea05381ad2d2460b50041434153ec7a1b7993880283",
+      "identical": true
+    },
+    {
+      "path": "tests/fixtures/regression/library_v3.txt",
+      "main_529200f6_sha256": "c636d25077fb8a768043c2c7d268ff3d3ac7b6022dbde783a82ceebb152103a2",
+      "branch_sha256": "c636d25077fb8a768043c2c7d268ff3d3ac7b6022dbde783a82ceebb152103a2",
+      "identical": true
+    },
+    {
+      "path": "tests/fixtures/mgl/corpus/corpus.json",
+      "main_529200f6_sha256": "618980853a97181c110cd7974dc9fee0e9458ed5448b6b1ac33cdeeb12c66fff",
+      "branch_sha256": "618980853a97181c110cd7974dc9fee0e9458ed5448b6b1ac33cdeeb12c66fff",
+      "identical": true
+    },
+    {
+      "path": "tests/fixtures/mgl/compile/oracle.json",
+      "main_529200f6_sha256": "44ece6e4e7648271d6520d9150b369c23ff3a010e8408b4458156e15986d0bd9",
+      "branch_sha256": "44ece6e4e7648271d6520d9150b369c23ff3a010e8408b4458156e15986d0bd9",
+      "identical": true
+    },
+    {
+      "path": "tests/fixtures/round5/pre-repair/pre_repair.json",
+      "main_529200f6_sha256": "2e37baa500cd1f31deaf40d67cac8b258c5e42b78bb38036e485c7e9d16dd479",
+      "branch_sha256": "2e37baa500cd1f31deaf40d67cac8b258c5e42b78bb38036e485c7e9d16dd479",
+      "identical": true
+    }
+  ],
+  "all_determinism_fixtures_identical": true
+}
