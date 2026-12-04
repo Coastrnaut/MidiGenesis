@@ -124,10 +124,13 @@ def now() -> str:
 
 
 _GIT_CACHE: dict | None = None  # filled by _prefetch_git for the duration of one validate() run (HEAD is fixed then)
+_READ_CACHE: dict | None = None  # evidence bytes hashes / manifests read once per validate() run (files are fixed then)
+_SAFE_REV = re.compile(r"[0-9A-Za-z_./~^@{}-]+")
+_SAFE_SPEC = re.compile(r"[0-9A-Za-z_.-]+(?:/[0-9A-Za-z_.-]+)*")
 
 
-def _git_run(args: tuple) -> tuple[int, str]:
-    p = subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True)
+def _git_run(args: tuple, stdin: str | None = None) -> tuple[int, str]:
+    p = subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True, input=stdin)
     return p.returncode, p.stdout.strip()
 
 
@@ -137,24 +140,136 @@ def git(*args: str) -> tuple[int, str]:
     return _git_run(args)
 
 
+def _file_sha256(p: Path) -> str:
+    if _READ_CACHE is None:
+        return hashlib.sha256(p.read_bytes()).hexdigest()
+    key = ("sha256", str(p))
+    if key not in _READ_CACHE:
+        _READ_CACHE[key] = hashlib.sha256(p.read_bytes()).hexdigest()
+    return _READ_CACHE[key]
+
+
+def _read_manifest(p: Path):
+    """Parsed manifest JSON (ValueError when unreadable); cached within one validate() run."""
+    if _READ_CACHE is None:
+        return json.loads(p.read_text(encoding="utf-8-sig"))
+    key = ("manifest", str(p))
+    if key not in _READ_CACHE:
+        try:
+            _READ_CACHE[key] = json.loads(p.read_text(encoding="utf-8-sig"))
+        except ValueError as e:
+            _READ_CACHE[key] = e
+    v = _READ_CACHE[key]
+    if isinstance(v, ValueError):
+        raise v
+    return v
+
+
+def _disk_cache_path(head: str) -> Path | None:
+    """Per-checkout file holding the git answers for one HEAD (RP-172 B). The answers of these queries never change
+    for a fixed (revision, HEAD) pair, so later `ledger.py validate` runs at the same HEAD reuse them. Only answers that
+    cannot change are kept: existing commits, ancestry of an existing commit and spec/plan diffs. MG_LEDGER_GIT_CACHE=0
+    turns it off."""
+    if os.environ.get("MG_LEDGER_GIT_CACHE", "1") == "0" or not re.fullmatch(r"[0-9a-f]{40,64}", head or ""):
+        return None
+    import tempfile
+    tag = hashlib.sha256(str(ROOT.resolve()).lower().encode("utf-8")).hexdigest()[:16]
+    return Path(tempfile.gettempdir()) / f"mg-ledger-git-{tag}.json"
+
+
+def _load_disk_cache(head: str) -> dict:
+    path = _disk_cache_path(head)
+    if path is None:
+        return {}
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+        if data.get("head") != head:
+            return {}
+        return {tuple(k): (int(rc), str(out)) for k, rc, out in data["entries"]}
+    except (OSError, ValueError, KeyError, TypeError):
+        return {}
+
+
+def _store_disk_cache(head: str, cache: dict) -> None:
+    path = _disk_cache_path(head)
+    if path is None:
+        return
+    keep = [[list(k), rc, out] for k, (rc, out) in sorted(cache.items())
+            if not (k[0] == "cat-file" and rc != 0)]  # a missing object may arrive later: never kept
+    tmp = path.with_name(f"{path.name}.{os.getpid()}.tmp")
+    try:
+        tmp.write_text(json.dumps({"head": head, "entries": keep}), encoding="utf-8")
+        tmp.replace(path)
+    except OSError:
+        try:
+            tmp.unlink()
+        except OSError:
+            pass
+
+
 def _prefetch_git(d: dict, head: str) -> None:
-    """Run the read-only git queries validate() will ask, concurrently and once per distinct query.
-    Results are identical to sequential calls; only the wall time changes."""
+    """Answer the read-only git queries validate() will ask with a few batched git calls (RP-172 B).
+
+    Per passed Round 2+ record validate() asks `cat-file -e REV^{commit}`, `merge-base --is-ancestor REV HEAD` and
+    `diff --name-only REV HEAD -- SPEC/spec.md SPEC/plan.md`. Instead of one process per record (about 580), this runs
+    one `cat-file --batch-check` for all revisions, one `rev-list HEAD` for the ancestry test and one
+    `diff --name-only --no-renames REV HEAD` per distinct revision, filtered in Python (about 41 processes). Results
+    keep the keys and the meaning of the single queries; a query that cannot be batched safely runs on its own."""
     global _GIT_CACHE
     from concurrent.futures import ThreadPoolExecutor
-    keys = set()
+    stored = _load_disk_cache(head)
+    cache: dict = {}
+    want = []  # (rev, spec_path or None)
     for f in d["features"]:
         rev = f.get("source_revision")
         if not rev or f.get("state") != "pass" or int(f["id"][3:]) < ROUND2_FIRST:
             continue
-        keys.add(("cat-file", "-e", f"{rev}^{{commit}}"))
-        keys.add(("merge-base", "--is-ancestor", rev, head))
         sp = f.get("spec_path") or ""
-        if sp and not Path(sp).is_absolute():
-            keys.add(("diff", "--name-only", rev, "HEAD", "--", f"{sp}/spec.md", f"{sp}/plan.md"))
-    keys = sorted(keys)
-    with ThreadPoolExecutor(max_workers=min(4, len(keys) or 1)) as ex:
-        _GIT_CACHE = dict(zip(keys, ex.map(_git_run, keys)))
+        sp = sp if sp and not Path(sp).is_absolute() else None
+        keys = [("cat-file", "-e", f"{rev}^{{commit}}"), ("merge-base", "--is-ancestor", rev, head)]
+        if sp:
+            keys.append(("diff", "--name-only", rev, "HEAD", "--", f"{sp}/spec.md", f"{sp}/plan.md"))
+        if all(k in stored for k in keys):
+            cache.update((k, stored[k]) for k in keys)
+        else:
+            want.append((rev, sp))
+    revs = sorted({r for r, _ in want})
+    batch = [r for r in revs if _SAFE_REV.fullmatch(r)]
+    resolved: dict = {}
+    if batch:
+        rc, out = _git_run(("cat-file", "--batch-check"), "".join(f"{r}^{{commit}}\n" for r in batch))
+        lines = out.splitlines() if rc == 0 else []
+        if len(lines) == len(batch):
+            for r, line in zip(batch, lines):
+                parts = line.split()
+                if len(parts) == 3 and parts[1] == "commit":
+                    resolved[r] = parts[0]
+                    cache[("cat-file", "-e", f"{r}^{{commit}}")] = (0, "")
+                elif line.endswith(" missing"):
+                    cache[("cat-file", "-e", f"{r}^{{commit}}")] = (1, "")
+                # anything else (ambiguous names, ...) stays uncached and is asked on its own
+    if resolved:
+        rc, out = _git_run(("rev-list", head))
+        if rc == 0:
+            reach = set(out.split())
+            for r, full in resolved.items():
+                cache[("merge-base", "--is-ancestor", r, head)] = (0, "") if full in reach else (1, "")
+    diff_revs = sorted({r for r, sp in want if sp and r in resolved and _SAFE_SPEC.fullmatch(sp)})
+
+    def full_diff(r):
+        return r, _git_run(("diff", "--name-only", "--no-renames", r, "HEAD"))
+
+    with ThreadPoolExecutor(max_workers=min(4, len(diff_revs) or 1)) as ex:
+        diffs = dict(ex.map(full_diff, diff_revs))
+    for r, sp in want:
+        if not sp or r not in diffs or diffs[r][0] != 0:
+            continue
+        paths = (f"{sp}/spec.md", f"{sp}/plan.md")
+        changed = [p for p in diffs[r][1].splitlines() if p in paths]
+        cache[("diff", "--name-only", r, "HEAD", "--", *paths)] = (0, "\n".join(changed))
+    if want:
+        _store_disk_cache(head, {**stored, **cache})
+    _GIT_CACHE = cache
 
 
 def load() -> dict:
@@ -274,12 +389,15 @@ def validate(d: dict) -> list[str]:
     by = {f["id"]: f for f in d["features"]}
     rc, head = git("rev-parse", "HEAD")
     global _GIT_CACHE
+    global _READ_CACHE
     if rc == 0:
         _prefetch_git(d, head)
+    _READ_CACHE = {}
     try:
         return _validate_body(d, errs, by, rc, head)
     finally:
         _GIT_CACHE = None
+        _READ_CACHE = None
 
 
 def _validate_body(d: dict, errs: list, by: dict, rc: int, head: str) -> list[str]:
@@ -311,7 +429,7 @@ def _validate_body(d: dict, errs: list, by: dict, rc: int, head: str) -> list[st
             log = ROOT / c.get("log", "")
             if not log.is_file():
                 errs.append(f"{fid}: missing evidence log {c.get('log')}")
-            elif hashlib.sha256(log.read_bytes()).hexdigest() != c.get("log_sha256"):
+            elif _file_sha256(log) != c.get("log_sha256"):
                 errs.append(f"{fid}: evidence hash mismatch for {c.get('log')}")
         rev = f.get("source_revision")
         if not rev:
@@ -369,7 +487,7 @@ def round2_rules(f: dict, have_git: bool) -> list[str]:
             errs.append(f"{fid}: evidence manifest {e} missing")
             continue
         try:
-            m = json.loads(mp.read_text(encoding="utf-8-sig"))
+            m = _read_manifest(mp)
         except ValueError:
             errs.append(f"{fid}: evidence manifest {e} unreadable")
             continue
