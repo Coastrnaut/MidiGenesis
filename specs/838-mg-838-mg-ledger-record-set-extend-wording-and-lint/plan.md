@@ -133,6 +133,14 @@ the named-test and full Release runs.
   "15 to 20" each.
 - K5 (analyze I2, LOW): planted targets of the lint cases are listed in each case file, not all in data-model.md.
 - K3: the slot builds and tests Release only; Debug and core presets are covered by the lead's gate and CI (B6).
+- K6 (implement, LOW): where Python raises with an exception text (unreadable or invalid manifest, STALE checks of
+  `wording`), `mg_ledger` prints an approximate reason on stderr; exit code and stdout are equal (stderr is not compared).
+- K7 (implement, LOW): `record` resolves the manifest and the root (`weakly_canonical`) and compares path components
+  exactly; Python's `relative_to` ignores letter case on Windows, so a case difference left after resolving would be
+  accepted by ledger.py and refused (exit 1) by `mg_ledger`. No case hits it; the gate passes the root's own spelling.
+- K8 (implement): the recorded MG-836 gate manifest already starts with a UTF-8 BOM (PowerShell-written), so every
+  record case reads a BOM manifest; case 05 strips it and writes exactly one, so it stays a BOM case if the gate later
+  writes without one.
 
 ## Project Structure
 
