@@ -63,10 +63,10 @@ New public types in `include/midigenesis/analysis/metric_registry.h` (next to St
 functions:
 
 - `Result<StyleBandSet> parseStyleBandSources(std::string_view json)`: `style_band.bad_file` for unparsable or
-  wrong-schema input (no partial set); then each band is checked in the fixed order source listed
+  wrong-schema input (no partial set); then each band is checked in the fixed order citation complete
+  (`style_band.missing_citation`: source_key, quote, locator, measure non-empty), source listed
   (`style_band.source_not_listed`), mapping row exists for (source_key, measure, metric_id)
-  (`style_band.unmapped_measure`), row `definition_match` true (`style_band.measure_mismatch`), citation complete
-  (`style_band.missing_citation`: source_key, quote, locator, measure non-empty), range valid (`style_band.bad_range`:
+  (`style_band.unmapped_measure`), row `definition_match` true (`style_band.measure_mismatch`), range valid (`style_band.bad_range`:
   finite, 0 <= low <= high <= 1, metric registered), unique per style+metric (`style_band.duplicate`); the first failure
   refuses the band.
 - `const StyleBandSet& builtinStyleBands()`: compiled table of the frozen file (52 source keys, 16 mapping rows, 0
