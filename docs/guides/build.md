@@ -49,7 +49,11 @@ and test. CI builds only the Qt-free core with Visual Studio 2022 (`windows-msvc
 `windows-msvc-vs2022` preset is not run in CI.
 
 On the reference host the Release suite registers about 1,260 tests (`ctest --preset windows-msvc-release -N`,
-2026-12-04). Qt tests run with `QT_QPA_PLATFORM=offscreen`, so no window opens. Python-based tests are skipped
+2026-12-04). Qt tests run with `QT_QPA_PLATFORM=offscreen`, so no window opens. The test runners
+(`mg_qt_tests`, `mg_studio_tests`) are also headless when started directly from a shell: without
+`QT_QPA_PLATFORM` they use `offscreen` (an explicit value is respected), without `QT_PLUGIN_PATH` they use the
+configured Qt plugins folder, and a fatal Qt error is printed to stderr with a non-zero exit instead of a dialog
+(`governance.qt_tests_headless`). Python-based tests are skipped
 when Python is not installed.
 
 Build outputs (multi-config, `build/windows-msvc/<Config>/`):
