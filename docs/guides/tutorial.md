@@ -32,11 +32,14 @@ wrote ref.mid bars=160 tracks=7 notes=6970 seconds=300 engine=algorithmic
 - The same arguments and `--seed` always produce byte-identical MIDI.
 
 You can also start from a short text prompt. The command-line tool turns it into a request with the offline
-rule-based planner and never contacts a model. It first prints how it read the prompt (`prompt key:`, `prompt tempo:`
-and `prompt preset:` lines, not shown below), then the `wrote` line:
+rule-based planner and never contacts a model. It first prints how it read the prompt (the `prompt key:`,
+`prompt tempo:` and `prompt preset:` lines), then the `wrote` line:
 
 ```console mg-verify
 $ midigenesis generate --prompt "calm ambient piece at 70 bpm in C major, 1 minute" --seed 3 --out prompt.mid
+prompt key: C major (stated "in C major")
+prompt tempo: 70 BPM (stated "70 bpm")
+prompt preset: ambient (matched "ambient")
 wrote prompt.mid bars=18 tracks=5 notes=145 seconds=61.7143 engine=algorithmic
 ```
 
@@ -88,6 +91,7 @@ key estimated from the notes. Over MCP the same check is `evaluate.adherence`.
 $ midigenesis generate --preset progressive_trance --tempo 128 --key D:minor --seed 2026 --out ref.mid --project ref.mgproj
 wrote ref.mid ...
 $ midigenesis export ref.mgproj --dir . --name Composition_cli
+...
 bundle ...Composition_cli files=20
 $ midigenesis reproduce Composition_cli/generation_settings.json
 identical: identical canonical MIDI
@@ -96,7 +100,7 @@ identical: identical canonical MIDI
 Add `--no-audio` to skip `preview.wav`. When notes of the same key overlap on a track, the MIDI writer (SMF export
 version 2) ends the earlier note one tick before the restart in the written file; `export` prints every such rewrite in
 `full_composition.mid` as a `midi_rewritten:` line (track, key, note ids and the old and new ticks) before the
-`bundle` line (about 280 lines for this song, not shown below), so the difference from the stored score is never silent. Every export also writes `export_report.json`, which lists each
+`bundle` line (about 280 lines for this song, shown as `...` above), so the difference from the stored score is never silent. Every export also writes `export_report.json`, which lists each
 detail a written file drops, changes or fixes (tempo and key changes the score cannot hold, notes of one chord notated with
 one length, duplicate pitches, same-key overlaps and more) as one item with file, kind, track, tick and pitch; `export`
 prints its path and an `export_drop:` count per kind. Bundle contents: `full_composition.mid`, `tracks\NN_<role>.mid` (one file

@@ -55,10 +55,8 @@ enforced by `python -I scripts/arch_check.py` (CTest `governance.architecture`, 
 | workspace CLI (`mg_ws_cli`, `midigenesis_ws`, `midigenesis_ws_mcp`) | workspace command line and workspace MCP server (ADR 0008) | core, storage, `mg_mcp`, `mg_studio_cli`; no Qt Widgets, Gui or Network |
 | studio (`mg_gui`, `midigenesis_studio`) | Qt Widgets application | core, service, `mg_mcp`, storage |
 | CLI (`midigenesis`) | headless command line | core only |
-
-Not yet in dependency-rules.json: `src/shell` (built into `mg_core`), the Qt-free studio command family
-`mg_studio_cli`/`midigenesis_studio_core` (MG-662; its links are checked at configure time in src/CMakeLists.txt) and
-`midigenesis_visualhost` (src/visualhost, links `mg_qtsupport` and Qt Gui).
+| studio command family (`mg_studio_cli`, `midigenesis_studio_core`, MG-662) | Qt-free studio commands (src/cli/studio_*.cpp) | core and `mg_mcp`; no Qt, service, studio, storage or workspace CLI |
+| visualiser host (`midigenesis_visualhost`) | optional projectM host (src/visualhost) | service and Qt Gui; no studio, tool service, storage or Qt Widgets |
 
 Decisions and their rules:
 

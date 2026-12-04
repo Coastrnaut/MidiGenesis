@@ -31,7 +31,7 @@
   power cut of the guest (the guest's own caches are lost).
   What it does not prove: physical drive caches (the VHDX lives on the host, whose cache survives a guest power cut),
   other Windows editions/languages, the studio's interactive workflows (create, play, export) - do those by hand in
-  the VM with -KeepVm (see docs/guides/owner-validation.md), or any listening result.
+  the VM with -KeepVm (see docs/lab/owner/owner-validation.md), or any listening result.
 
 .EXAMPLE
   # As administrator, from the repository root, after building Release and running cpack:
