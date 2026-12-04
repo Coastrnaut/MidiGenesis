@@ -694,6 +694,55 @@ protocol asked for pilot variance to inform sample sizes; no sample-size or sens
 values and X7 intervals treat the 24 pieces as independent although 19 of them (and 190 of 240 composites) share one
 preset, so they overstate precision.
 
+### 7.1 Objections from a simulated review panel
+
+Before submission we ran a review panel that was **simulated by LLM agents, not people**. Six agent referees, each
+given the lens of one field (music information retrieval, LLM agents, human-computer interaction, evaluation
+statistics, software systems, and ethics and creative practice), read the claims assigned to their field, searched
+the literature through a metered scholarly index and read open-access full texts. They raised 63 objections, 29 of
+them major. Separate agent verifiers re-read every cited work; a work entered the paper's evidence only on a verifier's
+"supports" verdict, and they caught 14 false or overstated referee statements. We answered 5 objections with verified
+counter-evidence, 2 with evidence plus narrower wording, 34 by narrowing a claim, 20 by concession, and recorded 2 as
+already answered; none was dropped. Thirteen supporting links and 30 contrary or context entries were added.
+The record is in `docs/lab/paper/peer-review/` (reports, verifications, decisions, and a claim-strength register
+graded before and after). The major objections and where they changed the paper:
+
+- **Novelty of the pattern** (agents). A model writing a formal artefact that a deterministic program executes is
+  established outside music (Section 2.1). We now say MidiGenesis is a music instance of that pattern; what is new is
+  the instance and its audit.
+- **Music-trained generators and learned structure** (MIR). Layout-conditioned learned models recover long-range
+  structure without an LLM plan, and structure scores and listener ratings come apart. Music-trained generators are
+  named as the stronger comparator class, outside our comparison (Appendix C.1), and no structure claim is made for
+  realised plans (Section 9).
+- **X8 key adherence** (MIR, statistics, agents). The key contrast measures the rule parser's phrasing coverage on the
+  tuning prompts, not the models; the abstract and conclusion now say so.
+- **X7 is uninformative** (statistics). With 10 candidates and five independent objectives, 8.13 non-dominated
+  candidates are expected by chance, which X7 observed (Section 5.7); the rerun's secondary endpoint is redesigned
+  (Table 8).
+- **Statistics** (statistics). Pseudo-replication on one preset and the missing sample-size step are now named threats.
+  "Reproducible" is defined as same-machine, same-build repeatability, and outside readers cannot yet re-execute the
+  study.
+- **Determinism across machines** (systems). The Gaussian sampler and four engines call library transcendental
+  functions, so byte identity holds for one binary and runtime library (Section 5.1, limitation 10).
+- **Locks and the command line** (systems). Locks bind roles, not authenticated callers, and every command-line call
+  acts as the person (Section 3.6, limitation 11). A fix and an end-to-end refusal test are planned after the pin.
+- **Spend and resend bounds** (agents, systems). By construction the layer bounds the request count and declared
+  output; the money bound is an estimate, and resend below the application layer is untested (Section 3.4).
+- **Editability and export losses** (HCI). "Editable" became "standard-format"; no export was opened in a DAW or
+  notation editor, and MusicXML export losses are listed (Section 3.8).
+- **Disclosure through tools** (ethics). Tool-using role tasks sent note content (Section 3.4, Appendix C.3).
+- **Memorised melodies, cultural scope, AI involvement, effects on musicians** (ethics). Model-written motifs reach
+  the notes unscreened (Section 9); the musical scope is Western and twelve-tone (limitation 9); the statement on AI
+  assistance now lists the agent work; and a short section on ethical considerations was added.
+- **Missing co-creation and closest-work literature** (HCI, systems). Added to Section 2.
+- **Album claim** (MIR). Kept, as the project's claim set requires, but marked as a design proposal: no study of
+  generated albums exists and RQ18 has not run.
+
+Under a fixed rubric, the panel left 3 claims at grade A, 12 at B, 5 at C and none at D; before it, the split was
+4, 11, 5 and 0. One claim fell from A to B (the spend bound); two of the three A grades rest on the mechanical rule.
+A simulated panel does not replace review by people with standing in these fields; it can miss what they would see
+and agrees with itself more than independent referees would.
+
 ---
 
 ## 8. Limitations
