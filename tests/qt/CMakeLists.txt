@@ -36,6 +36,9 @@ if(MIDIGENESIS_BUILD_QT)
         target_link_libraries(${n} PRIVATE mg_qtsupport Qt6::Network Qt6::Sql Qt6::Multimedia)
         target_compile_definitions(${n} PRIVATE MG_MOCK_WORKER="$<TARGET_FILE:mg_core_tests>" MG_MOCK_WORKER_PROGRAM="mock_worker" MG_ADVERSARIAL_WORKER="$<TARGET_FILE:mg_core_tests>" MG_ADVERSARIAL_WORKER_PROGRAM="adversarial_worker" MG_SAMPLE_EXTENSION="$<TARGET_FILE:sample_extension>")
     endforeach()
+    # test_sandbox measures CPU-time and wall-time kills of a sandboxed worker (wall limit 6 s, whole case < 10 s); under a
+    # full parallel run the worker is starved and the case fails with no output (gates I and M, 2026-12-04; passes alone).
+    set_tests_properties(test_sandbox PROPERTIES RUN_SERIAL TRUE)
 
     # MG-323: SQLite workspace adapter (mg_workspace_qt) through the workspace service on real files, and the fixture
     # writer for the independent Python sqlite3 oracle (governance.workspace_sqlite_oracle).
