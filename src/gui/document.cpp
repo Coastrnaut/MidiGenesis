@@ -18,6 +18,7 @@
 #include "midigenesis/workspace/document_bridge.h"
 #include "midigenesis/workspace/plan_bridge.h"
 #include "midigenesis/workspace/workbench_bridge.h"
+#include "midigenesis/workspace/cost_token_view.h"
 #include "midigenesis/workspace/provider_budget.h"
 #include "midigenesis/workspace/writer_queue.h"
 #include "midigenesis/workspace_qt/project_lock.h"
@@ -963,10 +964,16 @@ Status StudioDocument::attachImpl(const QString& dir, const QString& title, bool
     }
     (void)proceed(ws::OpenPhase::SessionStart);
     if (!link->bridge->readOnly()) (void)link->checkpoints->stage(clock_.elapsed());
-    // MG-833 (RP-178 F5-06): provider attempts left reserved or dispatched by an earlier run (crash, or an answer that could
+    // MG-833 (RP-178 F5-06): studio provider attempts left reserved or dispatched by an earlier run (crash, or an answer that could
     // not be recorded) are marked uncertain and stay charged at their reservation; nothing is sent or resent. The
     // workspace lock makes this process the only writer. Read-only openers leave the ledger untouched.
-    if (!link->bridge->readOnly()) (void)ws::ProviderBudgetLedger(*link->store).recoverInterrupted();
+    if (!link->bridge->readOnly()) {
+        // Only the studio's own record-only periods ("studio <time>Z", MainWindow::applySpendSafety): attempts reserved
+        // for request-journal intents (MG-494) wait for the person's explicit send and are recovered by the journal.
+        if (auto periods = ws::budgetPeriods(*link->store); periods.ok())
+            for (const auto& p : periods.value())
+                if (p.exists && p.label.rfind("studio ", 0) == 0) (void)ws::ProviderBudgetLedger(*link->store).recoverInterrupted(p.label);
+    }
     (void)proceed(ws::OpenPhase::Services);
     // MG-344: journal maintenance on its own thread and connection (short busy timeout: a reset fold never holds the
     // writer lock waiting for readers). Only for a writable write-ahead-log workspace; failure to start is not fatal.
