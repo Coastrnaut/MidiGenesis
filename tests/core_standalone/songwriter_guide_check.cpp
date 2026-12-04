@@ -43,9 +43,9 @@ struct ComposedPin {
     const char* hash;
 };
 const ComposedPin kComposedPins[] = {
-    {"composed.plan.system", 1, "c186a882c5c26981364f51a235976c2c5e48e3b33e80533deefca350c55d1ea7"},
-    {"composed.plan.system", 2, "2167ad0019e766b4065904be20434956a4452b49e30eb311d91a69a5ad5a3326"},
-    {"composed.plan.system", 3, "7000f100bf85fc22a003ebdcebdbefd2766e8efef03d4d936016b0f9add99cb9"},
+    {"composed.plan.system", 1, "5fa0dbee5e61da82552d67bca22ca9372640ad1a87f03733fd13167bf0ec7428"},
+    {"composed.plan.system", 2, "839c54cc2f38b49535c45ea56c1b4ed733110af9078ab9efc9e5e3c6f04d4525"},
+    {"composed.plan.system", 3, "123208318ec18583f67d6ca8507652f925c606126deb0e08250d2eb036111ad8"},
 };
 
 // The commentary system prompt as every specialist built it inline before MG-628 (MG-206 text).
@@ -167,7 +167,7 @@ MG_TEST_MAIN(songwriter_guide_check) {
         const std::string v3 = composedPlanSystemPrompt(3);
         // 12,000 at MG-628; 12,800 after the Round 5 model-reference additions (theme overrides, FOLLOW HARMONY): about
         // 3,200 tokens, so system + 4,096 output + a brief still fit an 8,192-token local context. 13,300 after mismatch
-        // item 23 (keyword rules, TENSION/CADENCE wording; 13,228 bytes): about 3,310 tokens, about 780 left for the brief.
+        // item 23 (keyword rules, TENSION/CADENCE wording; 13,257 bytes): about 3,310 tokens, about 780 left for the brief.
         SG_CHECK(v3.size() <= 13300);
         for (const auto& role : songwriterGuideRoles()) {
             const PromptEntry* e = songwriterRoleExcerpt(role);
