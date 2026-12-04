@@ -609,6 +609,20 @@ Json ExportDropReport::toJson() const {
     return j;
 }
 
+// MG-648 detail of a key the MIDI key signature cannot name. SMF export version 3 (chore RP-178 F3-03) writes the
+// parent scale's signature and keeps the exact key in an mg:key text event.
+namespace {
+std::string keyApproxDetail(const midi::SmfKeyApprox& k) {
+    std::string d = "key " + keyName(k.key) + " at bar " + std::to_string(k.bar + 1) + " written as a " + (k.writtenMinor ? "minor" : "major") + " key signature";
+    if (!k.modeText) return d;
+    const int majorPc = ((k.sharpsFlats * 7) % 12 + 12) % 12;
+    const KeySignature written{k.writtenMinor ? (majorPc + 9) % 12 : majorPc, k.writtenMinor ? "minor" : "major"};
+    const int n = std::abs(k.sharpsFlats);
+    const std::string acc = n == 0 ? "no sharps or flats" : std::to_string(n) + (k.sharpsFlats < 0 ? (n == 1 ? " flat" : " flats") : (n == 1 ? " sharp" : " sharps"));
+    return d + " (" + keyName(written) + ", " + acc + "); the exact key is kept in an mg:key text event";
+}
+}  // namespace
+
 ExportDropReport makeExportDropReport(const MusicXmlReport* score, const std::vector<std::pair<std::string, midi::SmfExportReport>>& midiFiles) {
     ExportDropReport r;
     for (const auto& [target, m] : midiFiles) {
@@ -618,8 +632,7 @@ ExportDropReport makeExportDropReport(const MusicXmlReport* score, const std::ve
             r.items.push_back({target, "same_pitch_overlap", "fixed", w.track, w.trackName, w.earlierStart, w.pitch, lines[i]});
         }
         for (const auto& k : m.keyApprox)
-            r.items.push_back({target, "key_change", "changed", -1, "", k.tick, -1,
-                               "key " + keyName(k.key) + " at bar " + std::to_string(k.bar + 1) + " written as a " + (k.writtenMinor ? "minor" : "major") + " key signature"});
+            r.items.push_back({target, "key_change", "changed", -1, "", k.tick, -1, keyApproxDetail(k)});
     }
     if (score) {
         r.items.insert(r.items.end(), score->drops.begin(), score->drops.end());
@@ -671,7 +684,7 @@ Result<BundleResult> exportBundle(const Composition& c, const gen::ComposeReques
     auto writeText = [&](const std::string& rel, const std::string& text) { return writeBytes(rel, std::vector<std::uint8_t>(text.begin(), text.end())); };
 #define MG_TRY(expr) do { auto _st = (expr); if (!_st) { cleanup(); return _st.error(); } } while (0)
     midi::SmfExportReport midiReport;
-    MG_TRY(writeBytes("full_composition.mid", midi::writeSmf(midi::compositionToSmf(c, midi::SmfExportVersion::V2, &midiReport))));
+    MG_TRY(writeBytes("full_composition.mid", midi::writeSmf(midi::compositionToSmf(c, midi::SmfExportVersion::V3, &midiReport))));
     Json chords = Json::array();
     for (const auto& ch : c.chords) { Json e = Json::object(); e["start"] = static_cast<std::int64_t>(ch.start); e["duration"] = static_cast<std::int64_t>(ch.duration); e["symbol"] = ch.symbol; e["roman"] = ch.roman; chords.push(e); }
     Json chordDoc = Json::object(); chordDoc["key"] = theory::spellPitchClass(c.key.tonic, false) + " " + c.key.scale; chordDoc["ppq"] = c.timeMap.ppq(); chordDoc["chords"] = chords;
@@ -688,7 +701,7 @@ Result<BundleResult> exportBundle(const Composition& c, const gen::ComposeReques
             if (!var) continue;  // role absent or locked: skipped (recorded below)
         {
             midi::SmfExportReport vr;
-            MG_TRY(writeBytes("variations/" + v.name + ".mid", midi::writeSmf(midi::compositionToSmf(var.value(), midi::SmfExportVersion::V2, &vr))));
+            MG_TRY(writeBytes("variations/" + v.name + ".mid", midi::writeSmf(midi::compositionToSmf(var.value(), midi::SmfExportVersion::V3, &vr))));
             midiReports.emplace_back("variations/" + v.name + ".mid", std::move(vr));
         }
         }

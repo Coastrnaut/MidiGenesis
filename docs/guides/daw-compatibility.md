@@ -16,7 +16,7 @@ per-track files carrying the same tempo map, WAV format/duration, and every mani
 | REAPER | yes: 7.86/x64 portable, evaluation licence (owner approved 2026-12-01) | yes, 2026-12-01, automated ReaScript import (41 files, twice) | observed: with SMF export version 2, tracks and names, notes (counts, ranges, starts, ends), programs, controller lanes, tempo/meter and markers all agree with the independent reader |
 
 No result is claimed for a DAW until its import has been observed and recorded. The REAPER results are in
-`.autonomy/evidence/MG-104/reaper-20261201T2140Z/` (SMF export version 2, current) and
+`.autonomy/evidence/MG-104/reaper-20261201T2140Z/` (SMF export version 2) and
 `.autonomy/evidence/MG-104/reaper-20261201T2020Z/` (version 1, first run). Each holds README.md, reports/ and
 comparison.json. CTest `governance.daw_reaper_reports` re-checks the committed reports against the independent reader
 without REAPER, and requires the newest run to be version 2 with no findings.
@@ -29,6 +29,14 @@ without REAPER, and requires the newest run to be version 2 with no findings.
   - Same-key overlapping notes were shortened by REAPER. Version 2 ends the earlier note one tick before the restart in
     the written file, so REAPER and the file agree. The rewrite is reported, not silent: `SmfExportReport` lists each
     one and `midigenesis export` prints a `midi_rewritten:` line per rewrite (research mismatch item 10).
+- SMF export version 3 (chore RP-178, 2026-12-04; current; files that differ from version 2 only, the REAPER runs above
+  stay version 2 evidence):
+  - A modal key is written with its parent scale's key signature (D dorian: no sharps or flats, minor flag) instead of
+    the tonic's major signature, plus a text event `mg:key D dorian` that `midigenesis_ws import` reads back.
+  - Bank select (CC0/CC32) is written before the program change at the same tick, and import keeps the first tick-0
+    program as the track program, so no extra `program 0` is written.
+  - A song that declares no key or tempo (an imported file without those events) is written without a key signature
+    and without a tempo event; readers then apply the SMF defaults (C major, 120 qpm).
 - Still observed (informational): items end at the last bar with content rather than at End Of Track. All items start
   at 0, so files stay aligned.
 

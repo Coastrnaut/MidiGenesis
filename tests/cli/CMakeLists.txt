@@ -65,6 +65,9 @@ if(Python3_EXECUTABLE)
 endif()
 # MG-648 (R6-027): `export` writes export_report.json equal to the golden report of the planted fixture, prints the
 # export_report/export_drop lines, and a removed golden item is detected.
+# Version note (chore RP-178 F3-03, 2026-12-04): with SMF export version 3 the golden's D dorian key_change detail reads
+# "written as a minor key signature (A minor, no sharps or flats); the exact key is kept in an mg:key text event"
+# (was "written as a major key signature"); every other item is unchanged.
 if(Python3_EXECUTABLE)
   add_test(NAME cli.r6_export_report COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/r6_export_report_check.py"
            $<TARGET_FILE:midigenesis> "${MG_FIXTURE_DIR}/r6_export/planted.mgproj" "${MG_FIXTURE_DIR}/r6_export/planted.export_report.json"
