@@ -45,9 +45,10 @@ through `midigenesis mgl validate` and through `mgl.validate` in both MCP hosts 
    true.
 4. **Given** a plan with an unknown engine, **When** it is sent to `mgl.validate`, **Then** the diagnostic carries the same fix
    hint as the CLI (for example "did you mean bass_octave?").
-5. **Given** a source the MCP transport cannot carry as plan text (empty, not valid UTF-8, or over the tool's size bound),
-   **When** it is sent to `mgl.validate`, **Then** the tool call is refused (`isError`) and the CLI on the same file also
-   exits non-zero, so neither says ok (negative case).
+5. **Given** a source the MCP transport cannot carry as plan text (empty, not valid UTF-8, or over the tool's size bound of
+   262144 characters), **When** it is sent to `mgl.validate`, **Then** the tool call is refused (`isError`, never
+   `ok: true`); for empty and not-valid-UTF-8 files the CLI also exits non-zero (negative case). The CLI's own file-size
+   limit is separate, so an oversize but valid plan may pass the CLI.
 
 ---
 
