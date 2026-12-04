@@ -89,7 +89,8 @@ endif()
 
 # 5: portability scan. The patterns are assembled from pieces so this file does not match itself.
 set(_w "windows")
-set(_patterns "${_w}\.h" "objbase\.h" "comdef\.h" "cmd[ ./]+[cC] " "cmd\.exe" "power[s]hell" "Win32 API")
+set(_w32 "Win32")
+set(_patterns "${_w}\\.h" "objbase\\.h" "comdef\\.h" "cmd[ ./]+[cC] " "cmd\\.exe" "power[s]hell" "${_w32} API")
 file(GLOB_RECURSE _files "${REPO}/tools/ledger/*" "${REPO}/tests/ledger_cpp/*.cmake" "${REPO}/tests/ledger_cpp/*.txt")
 list(APPEND _files "${REPO}/cmake/MidiGenesisLedger.cmake")
 foreach(_f IN LISTS _files)
