@@ -26,7 +26,7 @@ Existing suites (`core.workspace`, `core.region_locks`, merge checks) are named 
 
 **Independent test**: `core.r6_section_lock_notes` (commit part).
 
-- [ ] T005 [US1] Write the commit-path cases of tests/core_standalone/r6_section_lock_notes_check.cpp first: whole-score pitch change, addition and deletion inside locked "chorus" (bars 3-4) refused `ws.service.locked` naming `section:chorus` and the note id, head unchanged; agent proposal on a draft branch refused; notes outside (including one ending exactly at the section start) commit; a note starting before the section and sounding into it is protected; unlock by the person then edit succeeds; observe the note-id assertion fail before T006
+- [ ] T005 [US1] Write the commit-path cases of tests/core_standalone/r6_section_lock_notes_check.cpp first: whole-score pitch change, addition and deletion inside locked "chorus" (bars 3-4) refused `ws.service.locked` naming `section:chorus` and the note id, head unchanged; agent proposal on a draft branch refused; notes outside (including one ending exactly at the section start) commit; a note starting before the section and sounding into it is protected; unlock by the person then edit succeeds; a refusal leaves the head envelope hash and the stored song bytes unchanged (FR-010); observe the note-id assertion fail before T006
 - [ ] T006 [US1] In src/workspace/service.cpp `prepare`, append the note ids of `lockedSectionNoteChanges` to a `ws.service.locked` refusal that names a `section:` item
 
 ## Phase 4: User Story 2 - A selective merge drops and reports clashing notes (P1)
