@@ -2,13 +2,13 @@
  "reviewer": "independent-review-round6-C06",
  "date": "2026-12-03",
  "scope": "Round-6 narrow confirmation pass requested by review-round5-C06.json (closure_verdict: 'a short confirmation pass on the edited fields'). Scope = git diff 2652d1f9 (commit that added review-round5-C06.json) HEAD on lit/C06.json and argument-nodes/C06.md, i.e. commit 17ae0f1f only: Stechly 'three of four' domains (W1-W5), Exact Feedback lexical row and means (W6), ImpossibleBench Sec 5.2 'near zero', tag removal and counting (W7), code-alignment gaps sentence (W8), node (W9), X6 wording (W10), answer ids/answer_type (W11), BeatEdit .152 (W12). No other field changed since round 5. Sorts after review-round5-C06.json, so its link verdicts override round 5 for the same reason+work_key.",
- "method": "git diff 2652d1f9 HEAD (681-line diff, 2 files) read in full; residual-string scan of every C06.json field for 'two of three', 'one of three', 'pending re-review', 'prompt-only AR', '5/5', 'unequally weighted', 'test-tool only', '192-199', 'stopped' (all remaining hits are in wording_log 'was:' entries, the appended Stechly lead_fix history, or the red-team 'finding' texts that describe the fix). OpenAlex NOT called (HTTP 429 reported by the lead; no keyless call): openalex pending. Identity via DataCite (10.48550/arxiv.2402.08115, .2609.28150, .2510.20270, .2607.11124) and Crossref (10.1145/3767308.3835589: Proc. 34th ACM MM, issued 2026-11-09, Gu, Qian, Zhou). All 38 cache_sha256/cache_file pairs in C06.json recomputed against C:/GIT/MidiGenesis/docs/pdf: 38 match, 0 mismatch. Full text extracted with pdftotext -raw and -layout: Stechly Table 1 p. 7; Exact Feedback Table 1, App. A.1 and Table 6 (lexical revision caps); ImpossibleBench Sec 5.2 and footnote 2; BeatEdit App. I.1 text and table. Local round-0/round-8 lexical means recomputed from the 12 local rows of Table 6. Code checked at origin/main 85739b61 with git show (src/orchestration/revision_specialist.cpp, coordinator.cpp, specialist_stage.cpp, independent_critic.cpp, full_song_workflow.cpp, src/analysis/localization.cpp; git grep for runFullSongWorkflow and DurableCritiqueLoop callers); these files are unchanged since a3408665. experiments.md X4 and X6 read. Node words counted by the round-4/5 method (whitespace split of the six '- ' bullets including markers). Counting simulated with tools/integrate.py load_reviews/countable and the provenance rule, with this file present. Red-team response ids and answer_type values enumerated programmatically.",
+ "method": "git diff 2652d1f9 HEAD (681-line diff, 2 files) read in full; residual-string scan of every C06.json field for 'two of three', 'one of three', 'pending re-review', 'prompt-only AR', '5/5', 'unequally weighted', 'test-tool only', '192-199', 'stopped' (all remaining hits are in wording_log 'was:' entries, the appended Stechly lead_fix history, or the red-team 'finding' texts that describe the fix). OpenAlex NOT called at review time (HTTP 429 reported by the lead; no keyless call); re-checked 2026-12-04 with the bearer key, outcome in each identity field and totals.openalex. Identity via DataCite (10.48550/arxiv.2402.08115, .2609.28150, .2510.20270, .2607.11124) and Crossref (10.1145/3767308.3835589: Proc. 34th ACM MM, issued 2026-11-09, Gu, Qian, Zhou). All 38 cache_sha256/cache_file pairs in C06.json recomputed against C:/GIT/MidiGenesis/docs/pdf: 38 match, 0 mismatch. Full text extracted with pdftotext -raw and -layout: Stechly Table 1 p. 7; Exact Feedback Table 1, App. A.1 and Table 6 (lexical revision caps); ImpossibleBench Sec 5.2 and footnote 2; BeatEdit App. I.1 text and table. Local round-0/round-8 lexical means recomputed from the 12 local rows of Table 6. Code checked at origin/main 85739b61 with git show (src/orchestration/revision_specialist.cpp, coordinator.cpp, specialist_stage.cpp, independent_critic.cpp, full_song_workflow.cpp, src/analysis/localization.cpp; git grep for runFullSongWorkflow and DurableCritiqueLoop callers); these files are unchanged since a3408665. experiments.md X4 and X6 read. Node words counted by the round-4/5 method (whitespace split of the six '- ' bullets including markers). Counting simulated with tools/integrate.py load_reviews/countable and the provenance rule, with this file present. Red-team response ids and answer_type values enumerated programmatically.",
  "links": [
   {
    "reason": "C06-R4",
    "work_key": "arxiv:2510.20270",
    "reviewer": "independent-review-round6-C06",
-   "identity": "ok (DataCite 10.48550/arxiv.2510.20270: 2025, Zhong, Raghunathan, Carlini; openalex pending: HTTP 429, not called)",
+   "identity": "ok (DataCite 10.48550/arxiv.2510.20270: 2025, Zhong, Raghunathan, Carlini; openalex verified 2026-12-04: W4416245187, title, DOI and arXiv id agree, matching the id recorded in C06.json; year mismatch recorded: OpenAlex publication_year 2026, recorded 2025 = arXiv v1 date)",
    "locator_checked": "yes (Sec 5.2 'Effect of Test Access', PDF pp. 7-8, Fig. 7 caption, footnote 2)",
    "finding_accurate": "yes",
    "verdict": "supports",
@@ -21,7 +21,7 @@
    "reason": "C06-R2",
    "work_key": "doi:10.1145/3767308.3835589",
    "reviewer": "independent-review-round6-C06",
-   "identity": "ok (Crossref: Proc. 34th ACM International Conference on Multimedia, issued 2026-11-09, Gu, Qian, Zhou; DataCite arXiv 2607.11124 2026; openalex pending)",
+   "identity": "ok (Crossref: Proc. 34th ACM International Conference on Multimedia, issued 2026-11-09, Gu, Qian, Zhou; DataCite arXiv 2607.11124 2026; openalex verified 2026-12-04: W7168285269, title, DOI 10.1145/3767308.3835589, arXiv 2607.11124 and year 2026 agree, matching the id recorded in C06.json)",
    "locator_checked": "yes (App. I.1 text and its table: 'AR-Prompt and AR-Teacher, which lack positional guidance, achieve at most 0.152'; AR-Prompt cell .152)",
    "finding_accurate": "yes",
    "verdict": "partial",
@@ -36,7 +36,7 @@
    "reason": "C06-R1",
    "work_key": "arxiv:2402.08115",
    "reviewer": "independent-review-round6-C06",
-   "identity": "ok (DataCite 2024, Stechly, Valmeekam, Kambhampati; openalex pending)",
+   "identity": "ok (DataCite 2024, Stechly, Valmeekam, Kambhampati; openalex verified 2026-12-04: W4391833261, title, DOI 10.48550/arxiv.2402.08115 and arXiv id agree; year mismatch recorded: OpenAlex publication_year 2025, recorded 2024 = arXiv v1 date; C06.json records no OpenAlex id for this work)",
    "sha256": "match (90544a98..., on the R4 link entry; the R1 contrary entry carries no hash field, unchanged since revision 2)",
    "locator_checked": "yes (Table 1 p. 7, pdftotext -raw)",
    "accurate": "yes",
@@ -47,7 +47,7 @@
    "reason": "C06-R1",
    "work_key": "arxiv:2609.28150",
    "reviewer": "independent-review-round6-C06",
-   "identity": "ok (DataCite 2026, Jiang, Liu, Wang; openalex pending)",
+   "identity": "ok (DataCite 2026, Jiang, Liu, Wang; openalex verified 2026-12-04: W7214178239, title, DOI, arXiv id and year 2026 agree, matching the id recorded in C06.json)",
    "sha256": "match (7eaa34e4...)",
    "locator_checked": "yes (Table 1; App. A.1; Table 6 lexical cumulative joint success by revision cap)",
    "accurate": "yes",
@@ -206,7 +206,7 @@
   "scope": "C06-R1..R4 and claim",
   "why": "Round-5 fixes corrected numbers, glosses, tags, format and code facts inside the existing narrowed reasons; no reason was replaced or materially reworded."
  },
- "closure_verdict": "C06 can close now. Every round-5 fix (W1-W12) was applied correctly by 17ae0f1f and verified against the full texts, experiments.md and origin/main 85739b61; no factual error remains. Counts with review-round5 and this file: R1 3/3, R2 6/5, R3 7/6, R4 5/4 (all >= 2). Remaining steps are mechanical: rerun integrate.py; W1/W2 optional. OpenAlex identity re-checks for the four arXiv works and BeatEdit are 'openalex pending' (429); DataCite/Crossref identity is ok, and the OpenAlex ids recorded in earlier rounds are unchanged, so this does not block closure.",
+ "closure_verdict": "C06 can close now. Every round-5 fix (W1-W12) was applied correctly by 17ae0f1f and verified against the full texts, experiments.md and origin/main 85739b61; no factual error remains. Counts with review-round5 and this file: R1 3/3, R2 6/5, R3 7/6, R4 5/4 (all >= 2). Remaining steps are mechanical: rerun integrate.py; W1/W2 optional. OpenAlex identity re-checks, pending (429) at review time, were run on 2026-12-04: all four reviewed works (ImpossibleBench W4416245187, BeatEdit W7168285269, Stechly et al. W4391833261, Jiang et al. W7214178239) agree on title, DOI and arXiv id, with OpenAlex years one later than the recorded arXiv v1 years for ImpossibleBench and Stechly et al.; nothing blocks closure.",
  "claims": [
   {
    "id": "C06",
@@ -222,6 +222,6 @@
   "contrary_partly_or_wrong": 0,
   "verdict_changed": [],
   "directness_changed": [],
-  "openalex": "pending (HTTP 429; not called)"
+  "openalex": "verified 2026-12-04: 4 of 4 works (W4416245187, W7168285269, W4391833261, W7214178239); 2 year mismatches recorded (OpenAlex year later than arXiv v1 year)"
  }
 }
