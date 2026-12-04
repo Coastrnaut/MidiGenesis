@@ -159,7 +159,26 @@ tests/core/CMakeLists.txt                    # registers core.r6_tension_realise
 
 ## Known issues
 
-- Pinned hashes of fixtures with TENSION change by design; re-pinned fixtures are listed here during implementation.
+- Pinned values that moved by design (FR-008; every moved plan declares TENSION, CADENCE, or both; old -> new):
+  - `tests/fixtures/mgl/compile/oracle.json` `reference_midi_sha256` (reference.mgl, INTRO TENSION 0.2):
+    026b08b8b91adad16d47922fcb5f1f6e188182c089fd71a9e72c7ee67ce8fa3b -> cb3934405c1630cf365c7b9d21279bf5f5b5e2d956c9498a45aa59561a02101d.
+  - `tests/fixtures/regression/library_v4.txt` (new version; v3 kept): `mgl.reference_compile` midi_sha256
+    70cdb0fb40da8e1bcc4b6fc12623548c2186b277b69d8fadf254a336d8f7ed65 -> f308234497181cff0807478298128ff2a7bee1bd3d55332e8c365d922d1a4b38,
+    notes 325 -> 311; the other 598 pins unchanged.
+  - `tests/fixtures/r6_decompile_overlap/no_overlap_reference.expected.mgl`: the BASS patch line of the decompiled
+    reference compile (octave moves in the TENSION 0.2 intro); `no_overlap_pad.expected.mgl` unchanged.
+  - `tests/fixtures/round5_journeys/oracles/provider_failure_offline.json` step 5: notes 735 -> 736, session revision
+    r1-1f7f9468... -> r1-c59ff56f..., song.energy_curve_fit 0.8874 -> 0.89, song.section_contrast 0.502 -> 0.5435 (the
+    built-in offline planner writes section TENSION and harmony CADENCE).
+  - `docs/mgl/coverage-matrix.md` (generated): the `section.tension` description names density, register and the
+    warning.
+- Deviation (reversible lead decision): the MGL model reference text (`src/mgl/examples.cpp`, pinned by
+  `kModelReferenceSha256` and part of the composed planner system prompts and MCP resources) is left unchanged, so no
+  prompt pin moves; its TENSION wording ("louder and more dissonant ... softer and closer to chord tones") is still true
+  but incomplete (density and register now also move). The wording update belongs to the queued prompt-kit chore that
+  owns prompt text (LOW).
+- The cadence check runs per compiled cell before global passes (energy ramps change velocities only); the named test
+  re-checks the final composition (LOW).
 
 ## Complexity Tracking
 
