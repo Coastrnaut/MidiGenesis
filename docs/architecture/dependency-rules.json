@@ -73,7 +73,8 @@
      "adr": "0008-workspace-single-authority"},
     {"id": "workspace-open-hosts-only", "paths": ["src", "include"],
      "allow": ["src/workspace_qt/sqlite_store.cpp", "src/workspace_qt/project_lock.cpp", "include/midigenesis/workspace_qt/project_lock.h",
-               "src/gui/document.cpp", "src/cli_ws/ws_cli.cpp", "src/cli_ws/mcp_main.cpp"],
+               "src/gui/document.cpp", "src/cli_ws/ws_cli.cpp", "src/cli_ws/mcp_main.cpp",
+               "src/cli_ws/studio_host.cpp"],
      "patterns": ["\\bSqliteWorkspaceStore::open\\s*\\(", "\\bopenWorkspaceDirectory\\s*\\(", "\\bProjectLock::tryAcquire\\s*\\(", "\\btryUpgrade\\s*\\("],
      "skip_preprocessor": true,
      "adr": "0008-workspace-single-authority"}
