@@ -1,0 +1,24 @@
+{
+  "id": "S581",
+  "category": "api-spec",
+  "title": "Tool search tool",
+  "authors": "Anthropic",
+  "year": "living document",
+  "venue": "platform.claude.com documentation",
+  "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-search-tool",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-11-30 (MG-361 research)",
+  "claim": "Loading every tool definition up front causes context bloat, and the vendor reports that tool selection accuracy degrades once more than about 30 to 50 tools are available; it recommends loading only the few tools a request needs.",
+  "locator": "Introduction (context bloat; tool selection accuracy); Limits and best practices",
+  "limitations": "Vendor statement without a published method or dataset in the page; concerns Claude models, not local models.",
+  "provenance_license": "Anthropic documentation paraphrased; nothing copied.",
+  "decision": "MG-361: per-role sets are capped at 12 tools, well below the range where the vendor reports degradation; the cap is checked by validation.",
+  "design_hypothesis": "Small role-specific sets keep tool selection accurate and focused on the role's musical task.",
+  "alternatives": "Deferred loading with tool search (rejected for now: Claude-only server tool, not usable for local Qwen).",
+  "test": "tests/unit/test_role_context.cpp; tests/unit/test_mcp_role_tools.cpp; tests/core_standalone/role_tools_check.cpp (core.role_tools)",
+  "access_date": "2026-11-30",
+  "doi": "none",
+  "informs": [
+    "MG-361"
+  ]
+}

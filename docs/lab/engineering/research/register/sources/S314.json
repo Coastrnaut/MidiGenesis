@@ -1,0 +1,24 @@
+{
+  "id": "S314",
+  "category": "hci",
+  "title": "10 Usability Heuristics Applied to Complex Applications",
+  "authors": "Kate Kaplan (Nielsen Norman Group)",
+  "year": "2021",
+  "venue": "Nielsen Norman Group article (2021-08-15)",
+  "doi": "none",
+  "url": "https://www.nngroup.com/articles/usability-heuristics-complex-applications/",
+  "access_date": "2026-11-30",
+  "verification_level": "official page",
+  "verified_via": "Fetched the article page: author, date and the per-heuristic adaptations for complex, specialist software.",
+  "locator": "Headings #1-#10",
+  "claim": "Applies each of the ten heuristics to complex specialist applications: e.g. show completed and remaining steps for long operations, undo and cancel without losing work, live previews before committing, keyboard accelerators for experts while keeping standard paths, progressive disclosure of advanced options and specific actionable error messages.",
+  "method": "Practitioner article with product examples; no new study reported.",
+  "limitations": "Examples are enterprise/specialist tools, not music software; guidance, not evidence of effect sizes.",
+  "provenance_license": "NN/g article cited and paraphrased; no text or images copied.",
+  "decision": "Use the complex-application reading of each heuristic when judging the multi-dock studio (long AI jobs, previews, expert shortcuts).",
+  "alternatives": "Apply only the generic heuristics (misses the long-task and expert-path aspects of a composition workstation).",
+  "test": "MG-305 findings cite S314 where the complex-application reading drives the severity or recommendation (checker verifies citation).",
+  "informs": [
+    "MG-305"
+  ]
+}

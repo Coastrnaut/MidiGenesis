@@ -1,0 +1,24 @@
+{
+  "id": "S902",
+  "category": "api-spec",
+  "title": "git-add: add file contents to the index (patch mode)",
+  "authors": "Git project",
+  "year": "living document",
+  "venue": "Git reference manual (git-scm.com)",
+  "doi": "none",
+  "url": "https://git-scm.com/docs/git-add",
+  "access_date": "2026-12-01",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-12-01 (MG-508 research); OPTIONS --patch, INTERACTIVE MODE (patch) and EDITING PATCHES read.",
+  "claim": "Patch mode lets a person choose individual hunks to stage after reviewing them; only the staged state changes; the manual warns that some hand edits produce a patch that cannot be applied and that partial edits can create confusing staged states.",
+  "locator": "OPTIONS -p/--patch; INTERACTIVE MODE (patch); EDITING PATCHES",
+  "limitations": "Text hunks have no musical dependencies; Git does not refuse semantically inconsistent partial staging, it only warns about edits that cannot apply.",
+  "provenance_license": "Git documentation paraphrased; nothing copied.",
+  "decision": "MG-508: a partial acceptance is computed as an exact staged version and refused (with reasons) when it would be unsafe - a note taken without its new track, a move across the selection boundary, notes taken without the changed chord they were written against, conflicts or locked material - instead of being applied with a warning.",
+  "design_hypothesis": "Refusing unsafe partial patches up front is safer than letting a musician discover an inconsistent song later.",
+  "alternatives": "Apply and warn (Git's approach for hand edits; rejected for musical consistency); silently widen the selection (rejected: changes more than chosen).",
+  "test": "core.selective_acceptance_standalone",
+  "informs": [
+    "MG-508"
+  ]
+}

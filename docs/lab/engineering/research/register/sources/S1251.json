@@ -1,0 +1,25 @@
+{
+  "id": "S1251",
+  "category": "theory",
+  "title": "Beats to Relax/Study To: Contradiction and Paradox in Lofi Hip Hop",
+  "authors": "Emma Winston; Laurence Saywood (Crossref lists 'Lawrence')",
+  "year": "2019",
+  "venue": "IASPM Journal 9(2), 40-54",
+  "doi": "10.5429/2079-3871(2019)v9i2.4en",
+  "url": "https://iaspmjournal.net/index.php/IASPM_Journal/article/view/949",
+  "access_date": "2026-12-03",
+  "verification_level": "abstract",
+  "verified_via": "One read-only page fetch on 2026-12-03 (MG-635 research); Crossref record for pages and DOI",
+  "locator": "Abstract",
+  "claim": "An introductory study defines lofi hip hop stylistically and aesthetically as an internet-born genre and examines its relation to nostalgia; listeners navigate its paradoxes with ease.",
+  "method": "Cultural and stylistic study.",
+  "limitations": "Abstract-level verification; no musical parameters were read.",
+  "provenance_license": "Cited and paraphrased only; no text copied.",
+  "design_hypothesis": "Treat lofi hip hop as a distinct, documented genre rather than a variant of downtempo or general hip hop.",
+  "alternatives": "Fold it into the existing downtempo profile.",
+  "test": "tests/core_standalone/genre_presets_check.cpp (CTest core.genre_presets); docs/lab/engineering/rounds/round5/research/genre-presets.md",
+  "decision": "MG-635 separate lofi_hiphop profile.",
+  "informs": [
+    "MG-635"
+  ]
+}

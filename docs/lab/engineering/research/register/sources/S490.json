@@ -1,0 +1,24 @@
+{
+  "id": "S490",
+  "category": "accessibility",
+  "title": "Access keys design guidelines (Windows apps)",
+  "authors": "Microsoft",
+  "year": "2024 (page dated 2024-06-11)",
+  "venue": "Microsoft Learn, Windows apps documentation",
+  "doi": "none",
+  "url": "https://learn.microsoft.com/en-us/windows/apps/design/input/access-keys",
+  "access_date": "2026-11-30",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-11-30 (MG-527 research)",
+  "locator": "sections 'Overview', 'Set access key scope', 'Avoid access key collisions', 'Choose access keys'",
+  "claim": "An access key is Alt plus one or more alphanumeric keys; access keys may be scoped (a primary scope such as the menu bar and secondary scopes inside it) and may repeat across scopes. A collision is two elements in the same scope with the same key, and the system then processes only the first, so keys should be unique within a scope. Single-character keys, the command's first letter or a distinctive consonant, and well-known precedents (F for File) are recommended.",
+  "limitations": "Written for WinUI/XAML access keys, not Qt menus; Qt maps '&' mnemonics to Alt+letter with comparable behaviour (S492). No user data in the page.",
+  "provenance_license": "Official documentation paraphrased; nothing copied.",
+  "decision": "MG-527: each menu-bar menu and each command inside a menu has an access key unique in its scope; duplicates are reported as conflicts; Transport moves to Alt+N so Tools keeps the conventional Alt+T.",
+  "design_hypothesis": "Unique access keys per scope make every menu command reachable with a short predictable key path.",
+  "alternatives": "Arrow-key menu navigation only (works but slow and not discoverable); renaming the Tools menu (rejected: convention).",
+  "test": "tests/gui/test_keyboard_action_map.cpp conflictKindsAreDetected, defaultMapHasNoConflictsAndKnownFixes, everyCriticalCommandReachable.",
+  "informs": [
+    "MG-527"
+  ]
+}

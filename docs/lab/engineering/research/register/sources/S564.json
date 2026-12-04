@@ -1,0 +1,25 @@
+{
+  "id": "S564",
+  "category": "daw-practice",
+  "title": "Live 12 Reference Manual: Editing MIDI, 10.2 Zooming and Navigating in the MIDI Note Editor",
+  "authors": "Ableton AG",
+  "year": "2026 (Live 12 manual, current)",
+  "venue": "Ableton Live 12 Reference Manual (official)",
+  "doi": "none",
+  "url": "https://www.ableton.com/en/manual/editing-midi/",
+  "access_date": "2026-11-30",
+  "verification_level": "official page",
+  "verified_via": "Read-only fetch of the manual chapter on 2026-11-30 (MG-418); section 10.2 read.",
+  "locator": "10.2 Zooming and Navigating in the MIDI Note Editor",
+  "claim": "Dragging in the time ruler zooms and scrolls; Ctrl (Win) with the scroll wheel changes time zoom and Alt (Win) with the wheel changes key-track height; scrolling over the note ruler changes the visible octaves; double-clicking a ruler zooms to the selection (or to the clip's notes when nothing is selected); Page Up/Down scrolls an octave, +/- zoom around the time selection, Z zooms to the selection and X zooms out to the whole clip.",
+  "method": "Vendor product documentation (behaviour description).",
+  "limitations": "One commercial DAW's documented behaviour, not usability evidence; the anchor point of wheel zoom is not stated; no UI copied.",
+  "provenance_license": "Cited and paraphrased only; no text, artwork or UI assets copied.",
+  "design_hypothesis": "Familiar wheel modifiers (Ctrl: time zoom, Alt: row height) plus keyboard zoom and fit commands make navigation transferable from common DAWs; anchoring zoom at the pointer keeps the musician's target in place.",
+  "alternatives": "Zoom buttons only; zoom around the view centre; Ctrl+wheel for vertical zoom.",
+  "test": "core.pianoroll_navigation (anchored zoom invariants, pan round trips, wheel accumulation, fits); test_layered_roll_navigation at several display scale factors.",
+  "decision": "Wheel: plain scrolls vertically, Shift horizontally, Ctrl zooms time at the pointer, Alt zooms rows at the pointer; keys: Ctrl+=/- time zoom, Ctrl+Shift+=/- row zoom, Z fit selection, X fit song, Page Up/Down one octave.",
+  "informs": [
+    "MG-418"
+  ]
+}

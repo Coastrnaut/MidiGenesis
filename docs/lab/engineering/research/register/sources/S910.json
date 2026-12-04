@@ -1,0 +1,29 @@
+{
+  "id": "S910",
+  "category": "api-spec",
+  "title": "Terminating a Process (Win32 apps)",
+  "authors": "Microsoft",
+  "year": "2025",
+  "venue": "Microsoft Learn, Win32 processes and threads documentation",
+  "doi": "none",
+  "url": "https://learn.microsoft.com/en-us/windows/win32/procthread/terminating-a-process",
+  "access_date": "2026-12-01",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-12-01 (MG-558 research); introduction and 'How Processes are Terminated' read.",
+  "claim": "A process ended with TerminateProcess has all its threads stopped at once without running further code: termination handlers do not run and attached DLLs receive no detach notification, unlike ExitProcess; kernel objects are closed and the process object becomes signalled.",
+  "locator": "Terminating a Process (introduction); How Processes are Terminated",
+  "method": "Vendor reference documentation.",
+  "limitations": "Describes process termination only; it says nothing about data the operating system or the drive still holds in caches, so a terminated process is not a model of a power cut.",
+  "provenance_license": "Microsoft documentation paraphrased; nothing copied.",
+  "decision": "MG-558..MG-562: crash points are produced by TerminateProcess (QProcess::kill or the helper terminating itself) so that no destructor, close, flush or atexit code of the killed program can write after the acknowledged point; evidence is labelled process-kill simulation.",
+  "design_hypothesis": "If no code of the killed program can run after the point, anything found after reopening was durable at that point.",
+  "alternatives": "Graceful exit (rejected: runs clean-up code); in-process simulated restart (rejected: the process does not die); debugger breaks (rejected: not reproducible in CTest).",
+  "test": "test_crash_before_dispatch; test_crash_after_dispatch; test_crash_after_candidate; test_crash_during_approval; test_crash_during_manual_edit",
+  "informs": [
+    "MG-558",
+    "MG-559",
+    "MG-560",
+    "MG-561",
+    "MG-562"
+  ]
+}

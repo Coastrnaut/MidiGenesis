@@ -1,0 +1,21 @@
+{
+  "id": "S387",
+  "category": "format-spec",
+  "title": "Scalable Vector Graphics (SVG) 2: Document Structure",
+  "authors": "W3C SVG Working Group",
+  "year": "2018 (Candidate Recommendation, living editor's drafts)",
+  "venue": "W3C",
+  "doi": "none",
+  "url": "https://www.w3.org/TR/SVG2/struct.html",
+  "access_date": "2026-11-30",
+  "verification_level": "official page",
+  "verified_via": "Live retrieval of the specification chapter (first part)",
+  "claim": "width and height on the outermost svg give the intrinsic size; viewBox lets the document scale to an arbitrary viewport; title, desc and metadata are permitted descriptive child elements.",
+  "locator": "5.1 svg element: width, height, viewBox; descriptive elements title and desc",
+  "limitations": "Only the first part of the chapter was read; accessible-name mapping of title/desc (section 5.7) not verified here.",
+  "provenance_license": "Cited and paraphrased only.",
+  "decision": "Wireframes are hand-written SVG with explicit width/height equal to the viewBox (1280x720 or 1920x1080) and a title element; checker validates these attributes.",
+  "informs": [
+    "MG-311"
+  ]
+}

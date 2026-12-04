@@ -1,0 +1,4 @@
+{
+  "sources": [],
+  "rationale": "No external source needed: the handoff collects the repository's own ledger states, evidence and divergence notes; research note docs/lab/engineering/rounds/round3/research/mg-581-handoff-and-next-steps.md."
+}

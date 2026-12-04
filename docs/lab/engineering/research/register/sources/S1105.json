@@ -1,0 +1,26 @@
+{
+  "id": "S1105",
+  "category": "evaluation",
+  "title": "Can LLMs \"Reason\" in Music? An Evaluation of LLMs' Capability of Music Understanding and Generation",
+  "authors": "Ziya Zhou; Yuhang Wu; Zhiyue Wu; Xinyue Zhang; Ruibin Yuan; Yinghao Ma; Lu Wang; Emmanouil Benetos; Wei Xue; Yike Guo",
+  "year": "2024",
+  "venue": "ISMIR 2024 (arXiv:2407.21531)",
+  "doi": "none",
+  "url": "https://arxiv.org/abs/2407.21531",
+  "access_date": "2026-12-02",
+  "verification_level": "abstract",
+  "verified_via": "One read-only page fetch on 2026-12-02 (MG-613 research)",
+  "locator": "Abstract",
+  "claim": "Current LLMs struggle with song-level multi-step musical reasoning and often fail to apply the music knowledge they have learned.",
+  "method": "Benchmark evaluation of several LLMs.",
+  "limitations": "2024-era models; prompting only; abstract-level verification.",
+  "provenance_license": "Cited and paraphrased only; no text copied.",
+  "design_hypothesis": "LLM claims about what notes do must be checked by tools, and rules must be given explicitly.",
+  "alternatives": "Trusting the model's own description of its music.",
+  "test": "scripts/round5_research_check.py (CTest docs.round5_research_mg613); owning feature tests per the Round 5 note",
+  "decision": "MG-613 method; MG-628 rules in prompts.",
+  "informs": [
+    "MG-613",
+    "MG-628"
+  ]
+}

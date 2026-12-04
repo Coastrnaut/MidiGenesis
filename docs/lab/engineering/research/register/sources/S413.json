@@ -1,0 +1,24 @@
+{
+  "id": "S413",
+  "category": "evaluation",
+  "title": "Thinking Aloud: The #1 Usability Tool",
+  "authors": "Jakob Nielsen (Nielsen Norman Group)",
+  "year": "2012",
+  "venue": "nngroup.com articles (published 2012-01-15)",
+  "doi": "none",
+  "url": "https://www.nngroup.com/articles/thinking-aloud-the-1-usability-tool/",
+  "access_date": "2026-11-30",
+  "verification_level": "official page",
+  "verified_via": "One read-only fetch of the article on 2026-11-30",
+  "claim": "Thinking aloud asks a representative user to perform representative tasks while verbalising their thoughts, with the facilitator mostly silent; a handful of users finds the most important problems; prompts can bias behaviour and the method does not support detailed statistics.",
+  "locator": "Article sections defining the method, its benefits and its downsides",
+  "method": "Practitioner essay summarising long industry experience; not a controlled study.",
+  "limitations": "Practitioner guidance, not peer reviewed; small-sample qualitative findings cannot support statistical or generalised claims; participants may filter remarks; the setting is unnatural.",
+  "provenance_license": "Article cited and paraphrased; one short phrase not quoted.",
+  "decision": "The optional consenting human session uses thinking aloud, reports only qualitative observations with n stated, and is never required by any gate.",
+  "alternatives": "Formal controlled user study with statistics (rejected: owner decision, no participant study); questionnaires such as SUS (not meaningful at n=1).",
+  "test": "Checker rejects participant sessions without a consent record and any wording presenting owner walkthroughs or automation as participant research.",
+  "informs": [
+    "MG-315"
+  ]
+}

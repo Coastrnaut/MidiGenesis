@@ -1,0 +1,27 @@
+{
+  "id": "S1101",
+  "category": "algorithmic",
+  "title": "MuseCoco: Generating Symbolic Music from Text",
+  "authors": "Peiling Lu; Xin Xu; Chenfei Kang; Botao Yu; Chengyi Xing; Xu Tan; Jiang Bian",
+  "year": "2023",
+  "venue": "arXiv preprint arXiv:2306.00110 (v1, 31 May 2023)",
+  "doi": "10.48550/arXiv.2306.00110",
+  "url": "https://arxiv.org/abs/2306.00110",
+  "access_date": "2026-12-02",
+  "verification_level": "abstract",
+  "verified_via": "One read-only page fetch on 2026-12-02 (MG-613 research)",
+  "locator": "Abstract",
+  "claim": "Text-to-music is split into text-to-attribute understanding and attribute-to-music generation, with musical attributes as an explicit intermediate layer; the authors report about 20% higher objective control accuracy than baselines.",
+  "method": "System paper with objective and subjective evaluation.",
+  "limitations": "The attribute-to-music stage is a trained model (out of scope); fixed attribute set; abstract-level verification.",
+  "provenance_license": "Cited and paraphrased only; no text copied.",
+  "design_hypothesis": "An explicit, checkable attribute layer (MGL plan, lint and realized directives) gives an LLM controllable output.",
+  "alternatives": "Free-text prompts straight to engines (today's preset fallback).",
+  "test": "scripts/round5_research_check.py (CTest docs.round5_research_mg613); owning feature tests per the Round 5 note",
+  "decision": "MG-619 lint, MG-625 plan prompts, MG-637 realized directives.",
+  "informs": [
+    "MG-619",
+    "MG-625",
+    "MG-637"
+  ]
+}

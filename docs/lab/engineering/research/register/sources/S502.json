@@ -1,0 +1,26 @@
+{
+  "id": "S502",
+  "category": "api-spec",
+  "title": "QUndoCommand Class (Qt 6): command compression (id, mergeWith) and pushing commands",
+  "authors": "The Qt Company",
+  "year": "2026 (Qt 6 documentation, current)",
+  "venue": "Qt documentation",
+  "doi": "none",
+  "url": "https://doc.qt.io/qt-6/qundocommand.html",
+  "access_date": "2026-11-30",
+  "verification_level": "official page",
+  "verified_via": "Read-only fetch of the class reference on 2026-11-30 (MG-413).",
+  "locator": "Detailed Description (command compression, macros, stack ownership); Member Function Documentation: id(), mergeWith(), isObsolete()",
+  "claim": "Undo commands represent single user actions pushed onto an undo stack that owns them; pushing after an undo discards the undone commands; consecutive commands with the same non-negative id may be merged by mergeWith so that undoing the merged command equals undoing both; several commands can be grouped as a macro; obsolete commands are removed on push.",
+  "method": "Vendor API documentation.",
+  "limitations": "Describes Qt's undo framework mechanics, not a usability finding; MidiGenesis uses its own snapshot undo (StudioDocument/UndoHistory) and later the workspace revision path.",
+  "provenance_license": "Cited and paraphrased only; no documentation text or code copied.",
+  "design_hypothesis": "An edit should be recorded once per completed user action; continuous pointer movement belongs to transient view state, not to the undo history, so no merging of per-move commands is needed.",
+  "alternatives": "Write on every mouse move and merge undo commands (rejected: document writes per pointer event, violates the Round 3 rule).",
+  "test": "core.pianoroll_focus (50 moves -> one edit result); test_layered_roll_focus (one document change and one undo step per drag; exact undo).",
+  "decision": "The gesture controller keeps drag state transient and emits one NoteEdit on release; the sink applies it as one undoable document step labelled with the action and counts.",
+  "informs": [
+    "MG-413",
+    "MG-414"
+  ]
+}

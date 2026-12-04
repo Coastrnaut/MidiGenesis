@@ -5,6 +5,7 @@ Copies the committed protocol and research register into temporary roots, plants
 the checker to exit 1 with the expected message. Also checks that the unmodified copy passes and that a correct
 filled owner record passes. Prints 'evaluation protocol selftest: all N defects detected'. Offline.
 """
+import json
 import shutil
 import subprocess
 import sys
@@ -12,6 +13,9 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "scripts"))
+from source_register import load_register  # noqa: E402
+LEGACY_REGISTER = json.dumps(load_register(ROOT / "docs/lab/engineering/research"), ensure_ascii=False, indent=2)
 CHECKER = ROOT / "scripts" / "evaluation_protocol_check.py"
 PROTO = Path("docs/lab/engineering/rounds/round3/evaluation/protocol.md")
 REG = Path("docs/lab/engineering/research/sources.json")
@@ -42,7 +46,10 @@ def make_root(tmp, name):
     root = Path(tmp) / name
     for rel in (PROTO, REG):
         (root / rel).parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(ROOT / rel, root / rel)
+        if rel == REG:
+            (root / rel).write_text(LEGACY_REGISTER, encoding="utf-8")
+        else:
+            shutil.copyfile(ROOT / rel, root / rel)
     (root / REC_DIR).mkdir(parents=True, exist_ok=True)
     return root
 

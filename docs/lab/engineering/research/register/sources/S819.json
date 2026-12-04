@@ -1,0 +1,25 @@
+{
+  "id": "S819",
+  "category": "api-spec",
+  "title": "Detecting the Remote Desktop Services environment",
+  "authors": "Microsoft",
+  "year": "living document (page updated 2025)",
+  "venue": "Microsoft Learn, Win32 Remote Desktop Services",
+  "doi": "none",
+  "url": "https://learn.microsoft.com/en-us/windows/win32/termserv/detecting-the-terminal-services-environment",
+  "access_date": "2026-12-01",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-12-01 (MG-549 research); the SM_REMOTESESSION example and the RemoteFX vGPU caveat with the GlassSessionId check read.",
+  "claim": "Applications in a remote session should drop unnecessary graphic effects; GetSystemMetrics(SM_REMOTESESSION) detects a remote session, but on Windows 8 and later a session using RemoteFX vGPU is reported as local, so the process's session id should also be compared with HKLM\\System\\CurrentControlSet\\Control\\Terminal Server\\GlassSessionId.",
+  "locator": "IsRemoteSession example; RemoteFX vGPU note; IsCurrentSessionRemoteable example",
+  "method": "Platform documentation with sample code.",
+  "limitations": "Describes detection, not notification of a session that changes while running; polling or WTS session notifications are needed for that.",
+  "provenance_license": "Cited and paraphrased only; no text copied.",
+  "design_hypothesis": "Checking both conditions every 2 s while the accelerated path is in use detects a Remote Desktop connection made after start, including RemoteFX sessions, at negligible cost.",
+  "alternatives": "WTSRegisterSessionNotification with a native event filter (event-driven, more plumbing); SM_REMOTESESSION alone (misses RemoteFX, MG-429's previous check).",
+  "test": "test_render_fallback remoteSessionStartingLaterFallsBack (simulated reader); real RDP owner-pending",
+  "decision": "MG-549: gui::isRemoteSessionNow() = SM_REMOTESESSION or session id != GlassSessionId, used by the probe and the 2 s watch.",
+  "informs": [
+    "MG-549"
+  ]
+}

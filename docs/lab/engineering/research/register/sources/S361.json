@@ -1,0 +1,23 @@
+{
+  "id": "S361",
+  "category": "api-spec",
+  "title": "Pragma statements supported by SQLite",
+  "authors": "SQLite Consortium / D. Richard Hipp (sqlite.org)",
+  "year": "living page",
+  "venue": "sqlite.org",
+  "doi": "none",
+  "url": "https://www.sqlite.org/pragma.html",
+  "access_date": "2026-11-30",
+  "verification_level": "official page",
+  "verified_via": "https://www.sqlite.org/pragma.html",
+  "claim": "synchronous=FULL is ACID-durable in WAL mode whereas NORMAL may roll back committed transactions after power loss or crash; foreign key enforcement defaults off and is a no-op inside a transaction; user_version and application_id are free application integers in the header; integrity_check finds structural damage but not foreign key errors (foreign_key_check does).",
+  "locator": "PRAGMA synchronous, foreign_keys, user_version, application_id, integrity_check, quick_check, busy_timeout",
+  "limitations": "Only the cited pragmas were read (first 100k characters of the page).",
+  "provenance_license": "SQLite documentation is in the public domain (S364); paraphrased, nothing copied or committed.",
+  "decision": "Open sequence sets journal_mode=WAL, synchronous=FULL, foreign_keys=ON outside any transaction and reads them back; schema version kept in a schema_migrations table and mirrored in user_version; application_id identifies workspace files; restore/verify runs integrity_check plus foreign_key_check.",
+  "informs": [
+    "MG-317",
+    "MG-319",
+    "MG-344"
+  ]
+}

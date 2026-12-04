@@ -1,0 +1,4 @@
+{
+  "sources": [],
+  "rationale": "No external source needed: generator UX exposes the project's registry in GUI/CLI."
+}

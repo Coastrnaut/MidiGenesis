@@ -1,0 +1,22 @@
+{
+  "id": "S390",
+  "category": "accessibility",
+  "title": "Color Universal Design (CUD): How to make figures and presentations that are friendly to Colorblind people",
+  "authors": "Masataka Okabe, Kei Ito",
+  "year": "2002 (modified 2008)",
+  "venue": "J*FLY data depository (University of Cologne mirror)",
+  "doi": "none",
+  "url": "https://jfly.uni-koeln.de/color/",
+  "access_date": "2026-11-30",
+  "verification_level": "official page",
+  "verified_via": "Live retrieval of the page",
+  "claim": "Recommends a palette of hues distinguishable by people with common colour-vision deficiencies and warns that simulations do not reproduce individual vision, that thin lines and small blue or yellow text are hard to read, and that colour-blind people should be consulted.",
+  "locator": "Palette figure and accompanying advice",
+  "limitations": "The palette values appear only as an image on the page (not copied); simulation is approximate; no consultation with colour-blind users has been performed for this project.",
+  "provenance_license": "Principle cited; palette values not copied; MidiGenesis track colours are original values chosen and checked by script.",
+  "decision": "Original 12-colour track palette spaced in hue and lightness, verified by simulated-deficiency distance check, always paired with track number/name label and pattern.",
+  "informs": [
+    "MG-312",
+    "MG-410"
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "id": "S791",
+  "category": "orchestration",
+  "title": "Idempotent requests (Stripe API reference)",
+  "authors": "Stripe",
+  "year": "2026 (living documentation)",
+  "venue": "docs.stripe.com",
+  "doi": "none",
+  "url": "https://docs.stripe.com/api/idempotent_requests",
+  "access_date": "2026-12-01",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-12-01 (MG-494 research)",
+  "claim": "A client-generated idempotency key lets the server recognise a retried request: for API v1 the status and body of the first request with a key are saved once execution begins and returned for retries with the same key (including 500 errors); parameters are compared and a mismatch is an error; keys may be pruned after 24 hours, after which a reused key creates a new request.",
+  "locator": "Idempotent requests",
+  "method": "Official API reference of a payment provider (behaviour description).",
+  "limitations": "Describes Stripe's service, not model providers; shown here as the mechanism a safe automatic retry requires, which the Messages API reference (S740) does not offer.",
+  "provenance_license": "Documentation paraphrased; nothing copied.",
+  "design_hypothesis": "Without a server-side idempotency key, only the client's durable record (journal, loop records) can prevent paying twice; an unknown outcome must therefore go to the person.",
+  "alternatives": "Client-side digest de-duplication (rejected: the client cannot know whether the provider processed the request).",
+  "test": "tests/core_standalone/resume_routing_scenario.h toolLoopMatrix (decision needed, refused without acknowledgement) and linkedCharge.",
+  "decision": "MG-494: no automatic re-send of an unknown request or loop turn; a person's acknowledged retry is recorded.",
+  "informs": [
+    "MG-494",
+    "MG-478"
+  ]
+}

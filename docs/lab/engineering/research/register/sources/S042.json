@@ -1,0 +1,23 @@
+{
+  "id": "S042",
+  "category": "evaluation",
+  "title": "A note on the evaluation of generative models",
+  "authors": "Lucas Theis; Aaron van den Oord; Matthias Bethge",
+  "year": "2015",
+  "venue": "arXiv:1511.01844 (stat.ML)",
+  "doi": "10.48550/arXiv.1511.01844",
+  "url": "https://arxiv.org/abs/1511.01844",
+  "access_date": "2026-11-30",
+  "verification_level": "abstract",
+  "verified_via": "https://arxiv.org/abs/1511.01844",
+  "claim": "Log-likelihood, Parzen estimates and perceived sample quality are largely independent; evaluate on the intended application.",
+  "locator": "abstract",
+  "limitations": "Image examples; transfer to music inferred.",
+  "provenance_license": "arXiv non-exclusive licence.",
+  "decision": "No single objective metric serves as quality proxy in the release gate unless MG-287 shows listener correlation; otherwise diagnostic only.",
+  "informs": [
+    "MG-273",
+    "MG-287",
+    "MG-291"
+  ]
+}

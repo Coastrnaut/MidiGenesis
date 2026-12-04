@@ -1,0 +1,21 @@
+{
+  "id": "S432",
+  "category": "api-spec",
+  "title": "QTest Namespace (Qt Test)",
+  "authors": "The Qt Company",
+  "year": "2026 (Qt 6.12 documentation)",
+  "venue": "Qt documentation",
+  "doi": "none",
+  "url": "https://doc.qt.io/qt-6/qtest.html",
+  "access_date": "2026-11-30",
+  "verification_level": "official page",
+  "verified_via": "Live retrieval of the reference page",
+  "claim": "mouseClick, mouseDClick, keyClick, keyClicks and keySequence simulate mouse clicks, double-clicks, single keys with modifiers, typed strings and key sequences on a widget or window; the click position defaults to the widget centre; individual press and release events need short delays to form a double-click, so mouseDClick is recommended.",
+  "locator": "Functions mouseClick, mouseDClick, keyClick, keyClicks, keySequence",
+  "limitations": "Synthetic events skip pointer travel, OS input handling and human timing; the page is for Qt 6.12 while the build uses Qt 6.11 (same functions).",
+  "provenance_license": "Cited and paraphrased only.",
+  "decision": "Hypothesis: driving the real menus, shortcuts and dialogs with QTest input counts clicks and keystrokes for the actual UI paths. Alternative: calling actions directly (rejected: bypasses menus and dialogs). Test: ux.usability_baseline reruns the replay and compares every count.",
+  "informs": [
+    "MG-314"
+  ]
+}

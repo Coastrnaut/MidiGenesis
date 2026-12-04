@@ -1,0 +1,25 @@
+{
+  "id": "S679",
+  "category": "accessibility",
+  "title": "Understanding Success Criterion 1.4.2: Audio Control (WCAG 2.2)",
+  "authors": "W3C Web Accessibility Initiative",
+  "year": "2023 (WCAG 2.2 Understanding document, current)",
+  "venue": "W3C WAI Understanding WCAG 2.2 (official)",
+  "doi": "none",
+  "url": "https://www.w3.org/WAI/WCAG22/Understanding/audio-control.html",
+  "access_date": "2026-12-01",
+  "verification_level": "official page",
+  "verified_via": "Read-only fetch of the Understanding page on 2026-12-01 (MG-396).",
+  "locator": "Success Criterion 1.4.2 Audio Control (Level A): intent",
+  "claim": "Audio that plays automatically for more than three seconds must be pausable or stoppable, or have its own volume control, so that it does not interfere with screen-reader speech.",
+  "method": "Standards body guidance (accessibility success criterion).",
+  "limitations": "Web content guidance applied to a desktop application by analogy; it does not prescribe transport design.",
+  "provenance_license": "Cited and paraphrased only; no text, artwork or UI assets copied.",
+  "design_hypothesis": "Playback never starts by itself on workspace switch or reopen, and Stop and Play/Pause stay reachable by key and button in every workspace.",
+  "alternatives": "Auto-play after generation (rejected).",
+  "test": "test_global_transport (no playback after switching or composing; Space and period work in every workspace).",
+  "decision": "The global transport starts only on an explicit Play; Stop and Play/Pause are in the header of every workspace with keys and accessible names.",
+  "informs": [
+    "MG-396"
+  ]
+}

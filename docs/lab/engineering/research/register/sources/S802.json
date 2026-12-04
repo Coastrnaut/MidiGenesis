@@ -1,0 +1,25 @@
+{
+  "id": "S802",
+  "category": "security",
+  "title": "Trojan Source: Invisible Vulnerabilities",
+  "authors": "Nicholas Boucher and Ross Anderson",
+  "year": "2021 (arXiv 2111.00169; accepted at the 32nd USENIX Security Symposium, 2023)",
+  "venue": "arXiv preprint (cs.CR)",
+  "doi": "none",
+  "url": "https://arxiv.org/abs/2111.00169",
+  "access_date": "2026-12-01",
+  "verification_level": "abstract",
+  "verified_via": "One read-only fetch of the arXiv abstract page on 2026-12-01 (MG-449 research); full text not read",
+  "method": "Security research paper (attack description and evaluation across compilers and editors).",
+  "locator": "Abstract",
+  "claim": "Subtleties of text encoding can make the logical order of characters differ from the order in which they are displayed, so text looks different to a human reviewer than to the program that processes it.",
+  "limitations": "Studies source code and compilers, not prompts or music software; only the abstract was read.",
+  "provenance_license": "Abstract paraphrased; nothing copied.",
+  "design_hypothesis": "Prompt templates must not contain characters whose effect on what a provider receives differs from what the musician sees; refusing them keeps the preview identical to the sent text.",
+  "alternatives": "Allow and display such characters (rejected for short prompt text with no legitimate need); strip them silently (rejected: changes the template without telling anyone).",
+  "test": "tests/core_standalone/composer_templates_check.cpp (hidden-character table on bodies, names and choices; typed values).",
+  "decision": "MG-449: templates and typed values containing bidirectional controls, zero-width or other invisible characters are refused.",
+  "informs": [
+    "MG-449"
+  ]
+}

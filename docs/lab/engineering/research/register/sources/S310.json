@@ -1,0 +1,29 @@
+{
+  "id": "S310",
+  "category": "hci",
+  "title": "Guidelines for Human-AI Interaction",
+  "authors": "Saleema Amershi; Dan Weld; Mihaela Vorvoreanu; Adam Fourney; Besmira Nushi; Penny Collisson; Jina Suh; Shamsi Iqbal; Paul N. Bennett; Kori Inkpen; Jaime Teevan; Ruth Kikin-Gil; Eric Horvitz",
+  "year": "2019",
+  "venue": "Proceedings of the 2019 CHI Conference on Human Factors in Computing Systems (CHI 2019), ACM",
+  "doi": "10.1145/3290605.3300233",
+  "url": "https://www.microsoft.com/en-us/research/publication/guidelines-for-human-ai-interaction/",
+  "access_date": "2026-11-30",
+  "verification_level": "full text",
+  "verified_via": "Crossref record for the DOI; Microsoft Research publication page (abstract); author-hosted camera-ready full text on the Microsoft Research site (Sections 1-8, Tables 1-4). The ACM Digital Library page refused automated access (HTTP 403) and was not read.",
+  "locator": "Table 1 (18 guidelines by phase); Sections 3-6 (four-phase method); Section 7 (Discussion and future work)",
+  "claim": "The paper condenses two decades of scattered human-AI design advice into 18 short, action-oriented guidelines for AI-infused products, grouped by when they apply: initially (G1-G2), during interaction (G3-G6), when the system is wrong (G7-G11) and over time (G12-G18). Applications and violations of every guideline were found across many product categories.",
+  "method": "Four phases: affinity clustering of 168 candidate recommendations from industry, public articles and scholarship into 20 guidelines; an internal modified heuristic evaluation by 11 team members on 13 AI products reducing them to 18; a heuristic-evaluation style user study with 49 HCI practitioners on 20 products in 10 categories (785 examples, with clarity ratings); and an expert review of revised wordings by 11 UX/HCI experts.",
+  "limitations": "Authors note a generality/specialization trade-off (weaker fit for non-GUI products and high-risk domains), deliberate exclusion of model-level principles not visible in the interface, trade-offs between guidelines (e.g. G13 vs G16), only light treatment of fairness and ethics, participants largely from one company, and some guidelines (G10, G14) hard to observe in a single session. The guidelines are not specific to music or creative tools.",
+  "provenance_license": "Paper cited and paraphrased; no text, tables or figures copied; PDF not committed.",
+  "decision": "Use the 18 guidelines as the requirement checklist for Studio 2.0 AI interaction: every guideline maps to an explicit MidiGenesis requirement, non-goal, failure case and test (docs/lab/engineering/rounds/round3/research/human-ai-guidelines.md).",
+  "alternatives": "Google People + AI Guidebook or Apple Human Interface Guidelines (Machine learning) as the organizing frame; rejected as primary because Amershi et al. is the peer-reviewed, empirically checked set named by the AutoCreator.",
+  "test": "python -I scripts/round3_research_check.py --feature MG-304 verifies 18/18 rows, phases and per-row test, failure case and owner features (CTest research.round3_mg304).",
+  "informs": [
+    "MG-304",
+    "MG-310",
+    "MG-313",
+    "MG-441",
+    "MG-444",
+    "MG-451"
+  ]
+}

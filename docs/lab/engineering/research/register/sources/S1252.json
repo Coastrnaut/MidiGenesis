@@ -1,0 +1,25 @@
+{
+  "id": "S1252",
+  "category": "rhythm",
+  "title": "Swing Rhythm in Classic Drum Breaks From Hip-Hop's Breakbeat Canon",
+  "authors": "Andrew V. Frane",
+  "year": "2017",
+  "venue": "Music Perception 34(3), 291-302",
+  "doi": "10.1525/mp.2017.34.3.291",
+  "url": "https://api.crossref.org/works/10.1525/mp.2017.34.3.291",
+  "access_date": "2026-12-03",
+  "verification_level": "abstract",
+  "verified_via": "One read-only page fetch on 2026-12-03 (MG-635 research); Crossref record with abstract",
+  "locator": "Abstract",
+  "claim": "In 30 classic drum breaks, sixteenth-note swing was common but usually subtle, with a median swing ratio of about 1.2:1; swing did not correlate with tempo; a delayed backbeat snare appeared often on beat 2 and rarely on beat 4.",
+  "method": "Timing measurement of 30 recorded drum breaks.",
+  "limitations": "Source breaks, not finished productions; abstract-level verification.",
+  "provenance_license": "Cited and paraphrased only; no text copied.",
+  "design_hypothesis": "Sample-based hip-hop beats use light sixteenth swing; a ratio near 1.2:1 maps to the swing_16th groove at amount 0.25 (ratio 1.18:1).",
+  "alternatives": "Triplet (2:1) swing; no swing.",
+  "test": "tests/core_standalone/genre_presets_check.cpp (CTest core.genre_presets); docs/lab/engineering/rounds/round5/research/genre-presets.md",
+  "decision": "MG-635 lofi_hiphop groove swing_16th at 0.25.",
+  "informs": [
+    "MG-635"
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "id": "S641",
+  "category": "hci",
+  "title": "What is AutoSave? (Microsoft 365 support)",
+  "authors": "Microsoft",
+  "year": "living document",
+  "venue": "Microsoft Support (support.microsoft.com)",
+  "doi": "none",
+  "url": "https://support.microsoft.com/en-us/office/what-is-autosave-6d6bd723-ebfd-4e40-b5f6-ae6e8088f7a5",
+  "access_date": "2026-11-30",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-11-30 (MG-342 research)",
+  "claim": "AutoSave in Word, Excel and PowerPoint saves a cloud-stored file automatically every few seconds while editing; version history adds a version at the first change and then roughly every 10 minutes; the page describes the on/off switch but no saved/saving status indicator.",
+  "locator": "What is AutoSave?; How often does it save / version history notes; Why is AutoSave disabled?",
+  "limitations": "Product help page for cloud-stored documents; no usability evidence about how users perceive save status; the 'few seconds' interval is not specified exactly.",
+  "provenance_license": "Microsoft documentation paraphrased; nothing copied or committed.",
+  "design_hypothesis": "Saving finished edits within seconds without a Save command is an established expectation, and separating frequent saves from coarser history versions keeps history useful; an explicit status badge fills the indicator gap the page leaves open.",
+  "alternatives": "Manual save only (rejected: section 5 item 4 requires automatic commit); a version per keystroke (rejected: floods history).",
+  "test": "tests/core_standalone/workspace_autosave_check.cpp checkBurstAndMaxDelay and badge oracle",
+  "decision": "MG-342: completed edits are stored after a 500 ms pause (2 s cap), bursts coalesce into one version, and the badge always states clean / unsaved / saving / saved (version N) / failed.",
+  "informs": [
+    "MG-342",
+    "MG-447"
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "access_date": "2026-12-01",
+  "alternatives": "Free floating windows (rejected: discoverability).",
+  "authors": "Bitwig GmbH",
+  "category": "daw-practice",
+  "claim": "The window body has a central panel that cannot be hidden, a secondary panel area below it, access panels on the right for content beyond the project (browser, project, monitoring, mappings) and an inspector on the left; empty areas give their space to the central panels.",
+  "decision": "MG-583 R4-D12, R4-D13: anchored panel areas.",
+  "design_hypothesis": "Fixed panel areas around a central workspace make every panel's location predictable.",
+  "doi": "none",
+  "id": "S1006",
+  "informs": [
+    "MG-583",
+    "MG-584",
+    "MG-597"
+  ],
+  "limitations": "One DAW's layout; display profiles alter placement; no usability evidence.",
+  "locator": "Central panel; secondary panel area; access panel area; Inspector panel",
+  "method": "Official product documentation.",
+  "provenance_license": "Documentation paraphrased; nothing copied.",
+  "test": "scripts/round4_research_check.py --feature MG-583 (CTest docs.round4_research_mg583); MG-597 Panels tab test",
+  "title": "Bitwig Studio User Guide: The Window Body",
+  "url": "https://www.bitwig.com/userguide/latest/the_window_body/",
+  "venue": "Bitwig Studio User Guide",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-12-01 (MG-583 research)",
+  "year": "2026"
+}

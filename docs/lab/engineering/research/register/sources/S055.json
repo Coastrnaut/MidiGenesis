@@ -1,0 +1,23 @@
+{
+  "id": "S055",
+  "category": "math-stochastic",
+  "title": "'1/f noise' in music and speech",
+  "authors": "Richard F. Voss; John Clarke",
+  "year": "1975",
+  "venue": "Nature 258(5533):317-318",
+  "doi": "10.1038/258317a0",
+  "url": "https://doi.org/10.1038/258317a0",
+  "access_date": "2026-11-30",
+  "verification_level": "bibliographic record",
+  "verified_via": "Crossref API record api.crossref.org/works/10.1038/258317a0; Semantic Scholar (green OA eScholarship)",
+  "claim": "Loudness and pitch fluctuations in music show approximately 1/f spectra.",
+  "locator": "bibliographic; content via secondary summaries",
+  "limitations": "Pleasingness claims belong to a 1978 paper not verified here; generality questioned.",
+  "provenance_license": "Nature copyright.",
+  "decision": "Seeded 1/f noise source beside white/brown for phrase parameters; spectral slope tested within a tolerance band; no 'sounds better' claim.",
+  "informs": [
+    "MG-238",
+    "MG-241",
+    "MG-242"
+  ]
+}

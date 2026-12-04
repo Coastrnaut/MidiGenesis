@@ -1,0 +1,25 @@
+{
+  "id": "S941",
+  "category": "api-spec",
+  "title": "SKIP_RETURN_CODE test property",
+  "authors": "Kitware",
+  "year": "2026",
+  "venue": "CMake documentation (latest)",
+  "doi": "none",
+  "url": "https://cmake.org/cmake/help/latest/prop_test/SKIP_RETURN_CODE.html",
+  "access_date": "2026-12-01",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-12-01 (MG-570 research)",
+  "claim": "A test exiting with its SKIP_RETURN_CODE is marked Not Run instead of failed; timeouts and system-level failures still fail.",
+  "locator": "SKIP_RETURN_CODE (test property)",
+  "method": "Official tool documentation.",
+  "limitations": "Other skip mechanisms (SKIP_REGULAR_EXPRESSION, DISABLED) are separate properties; summary wording depends on the CTest version.",
+  "provenance_license": "Documentation paraphrased; nothing copied.",
+  "design_hypothesis": "A green summary can hide skipped tests, so any Not Run, skipped or disabled result must refuse the evidence.",
+  "alternatives": "Trust the percentage line (rejected: skips are not failures there).",
+  "test": "scripts/gate_evidence_check.py --self-test (skipped, not run, disabled cases)",
+  "decision": "MG-570: not-run, skipped, disabled, failed and timeout results on ctest result lines or in the summary list refuse the gate.",
+  "informs": [
+    "MG-570"
+  ]
+}

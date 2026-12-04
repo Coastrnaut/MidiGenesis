@@ -1,0 +1,25 @@
+{
+  "id": "S670",
+  "category": "hci",
+  "title": "Presentation Model",
+  "authors": "Martin Fowler",
+  "year": "2004",
+  "venue": "martinfowler.com, Development of Further Patterns of Enterprise Application Architecture (author's site)",
+  "doi": "none",
+  "url": "https://martinfowler.com/eaaDev/PresentationModel.html",
+  "access_date": "2026-12-01",
+  "verification_level": "official page",
+  "verified_via": "Read-only fetch of the article on 2026-12-01 (MG-392).",
+  "locator": "Whole article: How it Works; When to Use It",
+  "claim": "A presentation model pulls the state and behaviour of a view (control contents, enablement, selection) into a model class so the view becomes a simple projection; views synchronise with it in coarse-grained updates while the domain model keeps the underlying data; drawbacks are repetitive synchronisation code and coupling.",
+  "method": "Practitioner design-pattern description (architecture essay).",
+  "limitations": "Pattern description, not an empirical study; written for form-based enterprise UIs; does not address multiple workspaces or revision tokens.",
+  "provenance_license": "Cited and paraphrased only; no text, artwork or UI assets copied.",
+  "design_hypothesis": "A Qt-free presentation model that holds view state and a reference to the one song owner lets every workspace show the same revision and makes that property testable without widgets.",
+  "alternatives": "Each workspace observing the document directly; a full immutable copy of the song per publish.",
+  "test": "core.shell_presentation (five-view revision oracle); test_shell_presentation.",
+  "decision": "mg::shell::PresentationModel keeps the revision token, a non-owning song reference, the read state of each workspace view and the workspace/level view state; it never copies music.",
+  "informs": [
+    "MG-392"
+  ]
+}

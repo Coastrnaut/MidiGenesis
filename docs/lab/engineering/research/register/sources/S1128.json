@@ -1,0 +1,25 @@
+{
+  "id": "S1128",
+  "category": "hci",
+  "title": "How-to guides (Diataxis)",
+  "authors": "Diataxis documentation framework",
+  "year": "2026",
+  "venue": "diataxis.fr",
+  "doi": "none",
+  "url": "https://diataxis.fr/how-to-guides/",
+  "access_date": "2026-12-02",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-12-02 (MG-613 research)",
+  "locator": "Key principles (Address real-world complexity; Omit the unnecessary; Provide a set of instructions; Describe a logical sequence; Pay attention to naming)",
+  "claim": "A how-to guide is goal-oriented: a logical sequence of actions for a real-world task, without explanation or reference digressions, titled by what it achieves.",
+  "method": "Documentation framework guidance.",
+  "limitations": "No empirical evaluation; author not named on the page.",
+  "provenance_license": "Cited and paraphrased only; no text copied.",
+  "design_hypothesis": "The song and album chapter is a sequence of reachable commands per stage, with explanations linked rather than inline.",
+  "alternatives": "Narrative tutorial chapter.",
+  "test": "scripts/round5_research_check.py (CTest docs.round5_research_mg613); owning feature tests per the Round 5 note",
+  "decision": "MG-640 song and album guide.",
+  "informs": [
+    "MG-640"
+  ]
+}

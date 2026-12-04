@@ -1,0 +1,25 @@
+{
+  "access_date": "2026-12-01",
+  "doi": "none",
+  "provenance_license": "Documentation paraphrased; nothing copied.",
+  "year": "2026",
+  "id": "S1065",
+  "category": "hci",
+  "title": "Guidelines for progress controls - Windows apps",
+  "authors": "Microsoft",
+  "venue": "Microsoft Learn (Windows app design)",
+  "url": "https://learn.microsoft.com/en-us/windows/apps/design/controls/progress-controls",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-12-01 (MG-595 research)",
+  "locator": "Types of progress; Is this the right control?",
+  "claim": "Determinate progress should be shown only when the duration or end is known; otherwise progress is indeterminate, and a line of text often explains what is underway.",
+  "method": "Platform design guidance.",
+  "limitations": "Speaks of percentages for determinate progress; says nothing about counted work items.",
+  "design_hypothesis": "AI work has no known duration, so the view shows counted steps (N of M tasks) and text, never a percentage or time estimate.",
+  "alternatives": "Percent bars from task counts (implies a duration); spinners only (no information).",
+  "test": "tests/core_standalone/ai_activity_check.cpp (no percent sign, no estimate words)",
+  "decision": "MG-595: progress as 'N of M' counts with text states.",
+  "informs": [
+    "MG-595"
+  ]
+}

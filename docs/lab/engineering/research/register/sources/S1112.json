@@ -1,0 +1,26 @@
+{
+  "id": "S1112",
+  "category": "mir-features",
+  "title": "An album is a story: Feature arcs in sequences of tracks",
+  "authors": "Pedro Neto; Martin Hartmann; Geoff Luck; Petri Toiviainen",
+  "year": "2025",
+  "venue": "PLOS ONE 20(7): e0316963",
+  "doi": "10.1371/journal.pone.0316963",
+  "url": "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0316963",
+  "access_date": "2026-12-02",
+  "verification_level": "abstract",
+  "verified_via": "One read-only page fetch on 2026-12-02 (MG-613 research)",
+  "locator": "Abstract",
+  "claim": "130 music professionals sequenced a hypothetical album: tempo followed an inverted U across positions, valence, arousal and loudness a U; key showed no sequencing pattern except one position pair; agreement was highest on the opener.",
+  "method": "Behavioural sequencing experiment with feature analysis.",
+  "limitations": "Hypothetical album sets and audio features; small effects per the lab review (not re-read).",
+  "provenance_license": "Cited and paraphrased only; no text copied.",
+  "design_hypothesis": "Use a tempo peak mid-album and energy U-shape as the arc template, with key flow only a soft tie-break.",
+  "alternatives": "Hard key-flow constraints (not supported).",
+  "test": "scripts/round5_research_check.py (CTest docs.round5_research_mg613); owning feature tests per the Round 5 note",
+  "decision": "MG-629 arc and key tie-break; MG-630 curves.",
+  "informs": [
+    "MG-629",
+    "MG-630"
+  ]
+}

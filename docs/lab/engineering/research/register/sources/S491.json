@@ -1,0 +1,25 @@
+{
+  "id": "S491",
+  "category": "accessibility",
+  "title": "Keyboard accelerators (Windows apps)",
+  "authors": "Microsoft",
+  "year": "2026 (page dated 2026-08-28)",
+  "venue": "Microsoft Learn, Windows apps documentation",
+  "doi": "none",
+  "url": "https://learn.microsoft.com/en-us/windows/apps/design/input/keyboard-accelerators",
+  "access_date": "2026-11-30",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-11-30 (MG-527 research)",
+  "locator": "sections 'Scoped accelerators', 'Resolving accelerators', 'Common Keyboard Accelerators'",
+  "claim": "Accelerators are app-wide or scoped to a region and fire only while focus is in that scope. When two accelerators share a key combination the first one found wins. Common accelerators include Ctrl+N (new item), Ctrl+Z undo, Ctrl+Y redo, Ctrl+S save, Ctrl+F find, F6 and Shift+F6 for the next and previous pane; apps should stay consistent with these.",
+  "limitations": "WinUI guidance; the page does not list a Quit accelerator; consistency, not a usability measurement.",
+  "provenance_license": "Official documentation paraphrased; nothing copied.",
+  "decision": "MG-527: window and panel scopes in the action map; the same key in overlapping scopes is a conflict because only one command can win; conventional Ctrl keys kept; F6/Shift+F6 reserved for pane movement (MG-528).",
+  "design_hypothesis": "Explicit scopes plus overlap detection prevent silent first-match shadowing.",
+  "alternatives": "Allow overlaps and rely on Qt's ambiguity signal (rejected: the user gets no feedback).",
+  "test": "tests/gui/test_keyboard_action_map.cpp conflictKindsAreDetected, assignClearResetAndRefusals.",
+  "informs": [
+    "MG-527",
+    "MG-528"
+  ]
+}

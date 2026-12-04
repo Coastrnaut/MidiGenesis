@@ -1,0 +1,25 @@
+{
+  "id": "S763",
+  "category": "api-spec",
+  "title": "QIconEngine Class (Qt 6)",
+  "authors": "The Qt Company",
+  "year": "2026",
+  "venue": "Qt 6 documentation, Qt GUI module (page shows Qt 6.12.1)",
+  "doi": "none",
+  "url": "https://doc.qt.io/qt-6/qiconengine.html",
+  "access_date": "2026-12-01",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-12-01 (MG-403 research); Detailed Description, paint(), pixmap() and scaledPixmap() read.",
+  "method": "Official API documentation read; behaviour exercised by a widget test at three toolkit scales.",
+  "locator": "Detailed Description; Member Function Documentation: paint() (pure virtual), pixmap() (default calls paint), scaledPixmap() (scale is usually the device pixel ratio; size in device-independent pixels)",
+  "claim": "A QIcon is drawn by its engine; a custom engine implements paint() and can provide pixmaps per size, mode, state and scale, where the scale is normally the display's device pixel ratio and sizes are device-independent.",
+  "limitations": "API reference only; the engine cannot see the widget it is drawn for, so a theme change re-creates icons with the new colour.",
+  "provenance_license": "Qt documentation paraphrased; nothing copied.",
+  "decision": "MG-403: a small icon engine paints each semantic icon from its parsed vector shapes at the requested size and device pixel ratio, in the colour of the current theme (disabled state uses the disabled text colour).",
+  "design_hypothesis": "Painting at the device pixel ratio keeps icons sharp at 150% and 200% without per-scale assets.",
+  "alternatives": "Fixed 16 px pixmaps scaled by Qt (blurry at 150%); QSvgRenderer (extra module).",
+  "test": "tests/gui/test_theme_tokens.cpp (icons at three toolkit scales)",
+  "informs": [
+    "MG-403"
+  ]
+}

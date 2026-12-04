@@ -1,0 +1,24 @@
+{
+  "id": "S647",
+  "category": "api-spec",
+  "title": "QGuiApplication Class (Qt 6): session management, commitDataRequest",
+  "authors": "The Qt Company",
+  "year": "living document (Qt 6)",
+  "venue": "Qt 6 documentation (doc.qt.io)",
+  "doi": "none",
+  "url": "https://doc.qt.io/qt-6/qguiapplication.html",
+  "access_date": "2026-12-01",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-12-01 (MG-345 research)",
+  "claim": "Session management lets an application shut down gracefully when the user logs out; commitDataRequest asks the application to commit its data (typically save open files), must not exit the application, allows no user interaction without the session manager's permission, and should be connected with a direct connection.",
+  "locator": "Detailed Description: Session management; commitDataRequest(); saveStateRequest(); isSavingSession()",
+  "limitations": "Behaviour depends on the platform session manager; on Windows it is driven by the end-session messages (S646).",
+  "provenance_license": "Qt documentation paraphrased; nothing copied or committed.",
+  "design_hypothesis": "Hooking commitDataRequest to the Qt-free shutdown sequence gives the same guarantees at logoff as at a normal close, without dialogs.",
+  "alternatives": "Saving only in closeEvent (rejected: not every session end closes windows normally); a separate logoff code path (rejected: two close sequences to keep consistent).",
+  "test": "tests/gui/test_studio_shutdown.cpp exercises StudioDocument::shutdown, which the signal handler calls",
+  "decision": "MG-345: MainWindow connects commitDataRequest (direct connection) to the document's shutdown with the composer run cancelled first.",
+  "informs": [
+    "MG-345"
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "id": "S013",
+  "category": "mir-features",
+  "title": "Detecting harmonic change in musical audio",
+  "authors": "Christopher Harte; Mark Sandler; Martin Gasser",
+  "year": "2006",
+  "venue": "Proc. 1st ACM Workshop on Audio and Music Computing Multimedia (AMCMM '06), pp. 21-26",
+  "doi": "10.1145/1178723.1178727",
+  "url": "https://doi.org/10.1145/1178723.1178727",
+  "access_date": "2026-11-30",
+  "verification_level": "bibliographic record",
+  "verified_via": "Crossref API record api.crossref.org/works/10.1145/1178723.1178727; content via search snippets",
+  "claim": "Chroma projected to a 6-D tonal centroid; distance between neighbouring centroids gives a harmonic change function whose peaks mark chord changes.",
+  "locator": "not confirmed beyond abstract-level descriptions",
+  "limitations": "Audio method; symbolic use is our adaptation; later work reports improvements.",
+  "provenance_license": "Copyrighted article; citation and own-words paraphrase only.",
+  "decision": "Per-beat 6-D tonal centroid from MIDI pitch-class weights and harmonic-change curve, labelled 'adapted from an audio method'; block-chord fixture with known change points.",
+  "informs": [
+    "MG-258",
+    "MG-260",
+    "MG-262",
+    "MG-266"
+  ]
+}

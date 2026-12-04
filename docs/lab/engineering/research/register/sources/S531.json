@@ -1,0 +1,25 @@
+{
+  "id": "S531",
+  "category": "api-spec",
+  "title": "Rate limits (Claude Platform documentation)",
+  "authors": "Anthropic",
+  "year": "living document",
+  "venue": "platform.claude.com",
+  "doi": "none",
+  "url": "https://platform.claude.com/docs/en/api/rate-limits",
+  "access_date": "2026-11-30",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-11-30 (MG-485 and MG-493 research)",
+  "claim": "Organizations have monthly spend limits and rate limits measured in requests, input tokens and output tokens per minute; exceeding a rate limit returns HTTP 429, with a retry-after header when there is one; reaching the tier spend cap also returns 429 (rate_limit_error, error_code enforced_spend_limit_reached) without retry-after, and retrying fails until access resumes; a user-set spend limit returns 400; output-token limits count actual tokens, not max_tokens.",
+  "locator": "About rate limits; Spend limits (Reaching your spend cap, Setting your own spend limit); Rate limits; Response headers (retry-after)",
+  "limitations": "Living vendor document about the Claude API only; local OpenAI-compatible servers have their own (or no) limits. Provider-side limits are enforced after the fact and per organization, not per MidiGenesis session.",
+  "provenance_license": "Vendor documentation paraphrased; nothing copied.",
+  "decision": "MG-485: the workspace ledger counts the same three dimensions (requests, input tokens, output tokens) plus user-priced cost, and reserves the worst case (max output tokens) locally before sending so a local limit cannot be crossed by racing calls. MG-493: rate-limit (429), spend (429 spend cap or 400 user limit) and overload conditions pause the work for a manual decision; no automatic retry, account switch or remote fallback.",
+  "design_hypothesis": "A conservative local reservation in the dimensions the provider meters keeps the musician's own limit binding even though the provider enforces its limits only per organization and after the fact.",
+  "alternatives": "Relying on provider limits alone (rejected: they are organization-wide and monthly, not the musician's per-session ceiling); reserving expected rather than worst-case output (rejected: admits overspend under concurrency).",
+  "test": "tests/core_standalone/provider_budget_check.cpp checkConcurrentSessionLimit and checkRoleAndDimensions.",
+  "informs": [
+    "MG-485",
+    "MG-493"
+  ]
+}

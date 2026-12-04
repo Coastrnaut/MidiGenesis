@@ -1,0 +1,25 @@
+{
+  "id": "S552",
+  "category": "evaluation",
+  "title": "All File Systems Are Not Created Equal: On the Complexity of Crafting Crash-Consistent Applications",
+  "authors": "Thanumalayan Sankaranarayana Pillai; Vijay Chidambaram; Ramnatthan Alagappan; Samer Al-Kiswany; Andrea C. Arpaci-Dusseau; Remzi H. Arpaci-Dusseau",
+  "year": "2014",
+  "venue": "11th USENIX Symposium on Operating Systems Design and Implementation (OSDI '14), pp. 433-448",
+  "doi": "none",
+  "url": "https://www.usenix.org/conference/osdi14/technical-sessions/presentation/pillai",
+  "access_date": "2026-11-30",
+  "verification_level": "abstract",
+  "verified_via": "USENIX presentation page with abstract, read-only fetch on 2026-11-30 (MG-337 research)",
+  "claim": "Application update protocols depend on file-system persistence properties that differ widely between file systems; the authors' tools (BOB to probe file systems, ALICE to analyse application protocols) found 60 crash vulnerabilities across eleven widely used applications including databases.",
+  "locator": "Abstract",
+  "limitations": "Abstract-level verification; Linux file systems, not NTFS; results date from 2014 and may not reflect current engine versions.",
+  "provenance_license": "Copyrighted paper; citation and own-words paraphrase only; PDF not downloaded.",
+  "decision": "MG-337/MG-338: MidiGenesis relies on SQLite's commit protocol on a verified mode and tests all-or-nothing behaviour at process level with injected statement faults; it does not claim crash consistency under every file system or power-loss ordering.",
+  "design_hypothesis": "A single, well-tested transactional engine with verified settings is safer than hand-written multi-file update protocols (the old .mgproj + journal).",
+  "alternatives": "Own file-based journal (rejected: exactly the protocol class the paper found fragile).",
+  "test": "tests/workspace_qt/test_workspace_durability.cpp; MG-338 fault matrix",
+  "informs": [
+    "MG-337",
+    "MG-338"
+  ]
+}

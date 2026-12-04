@@ -1,0 +1,24 @@
+{
+  "id": "S584",
+  "category": "api-spec",
+  "title": "Tool Use (LM Studio OpenAI-compatible API)",
+  "authors": "LM Studio",
+  "year": "living document",
+  "venue": "lmstudio.ai documentation",
+  "url": "https://lmstudio.ai/docs/developer/openai-compat/tools",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-11-30 (MG-361 research)",
+  "claim": "LM Studio accepts OpenAI-style tool definitions; models with native tool support use their chat template, others get a default system prompt; tool definitions are placed into the prompt, and smaller or untrained models can emit malformed calls that cannot be parsed.",
+  "locator": "Tool use overview; native versus default support",
+  "limitations": "Living product page; no quantitative accuracy data; behavior depends on the loaded model and template.",
+  "provenance_license": "LM Studio documentation paraphrased; nothing copied.",
+  "decision": "MG-361: the same small role sets serve the local Qwen path; malformed or unknown calls are refused by the MG-174 loop and never execute a handler.",
+  "design_hypothesis": "A short, role-specific tool list leaves more of a local model's context for the music and lowers the chance of malformed or wrong calls.",
+  "alternatives": "A separate, larger tool list for Claude only (rejected for now: two behaviors to test; MG-375 may revisit).",
+  "test": "tests/unit/test_role_context.cpp; tests/unit/test_mcp_role_tools.cpp; tests/core_standalone/role_tools_check.cpp (core.role_tools)",
+  "access_date": "2026-11-30",
+  "doi": "none",
+  "informs": [
+    "MG-361"
+  ]
+}

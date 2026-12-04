@@ -1,0 +1,28 @@
+{
+  "access_date": "2026-12-01",
+  "alternatives": "Document-style closable tabs (rejected: panels could be lost).",
+  "authors": "Microsoft",
+  "category": "design-system",
+  "claim": "Static tabs have a fixed set and order; there should always be an active tab; Ctrl+Tab and Ctrl+Shift+Tab cycle tabs, Ctrl+1..8 select by position and Ctrl+9 the last; arrow keys move focus within the tab strip and Tab leaves it.",
+  "decision": "MG-583 R4-D11, R4-D27: static Studio and Panels tabs with Windows keyboard behaviour.",
+  "design_hypothesis": "Two static, non-closable top-level tabs with Ctrl+1/Ctrl+2 give one-step switching that matches Windows conventions.",
+  "doi": "none",
+  "id": "S1004",
+  "informs": [
+    "MG-583",
+    "MG-596",
+    "MG-597",
+    "MG-608"
+  ],
+  "limitations": "WinUI guidance; MidiGenesis uses Qt Widgets, so behaviour must be implemented and tested there; shortcut collisions with existing commands must be checked.",
+  "locator": "Is this the right control? (static vs document tabs); Recommendations: Tab selection, Keyboard navigation; Keyboard guidance for developers",
+  "method": "Official design guidance.",
+  "provenance_license": "Documentation paraphrased; nothing copied.",
+  "test": "scripts/round4_research_check.py --feature MG-583 (CTest docs.round4_research_mg583); MG-596 tab test; MG-608 accessibility gate",
+  "title": "Tab View (Windows apps design guidance)",
+  "url": "https://learn.microsoft.com/en-us/windows/apps/design/controls/tab-view",
+  "venue": "Microsoft Learn (Windows apps)",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-12-01 (MG-583 research)",
+  "year": "2026"
+}

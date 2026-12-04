@@ -1,0 +1,25 @@
+{
+  "id": "S923",
+  "category": "evaluation",
+  "title": "A Randomized Scheduler with Probabilistic Guarantees of Finding Bugs",
+  "authors": "Sebastian Burckhardt, Pravesh Kothari, Madanlal Musuvathi, Santosh Nagarakatte",
+  "year": "2010",
+  "venue": "Microsoft Research technical report MSR-TR-2010-3 (also ASPLOS 2010)",
+  "doi": "none",
+  "url": "https://www.microsoft.com/en-us/research/publication/a-randomized-scheduler-with-probabilistic-guarantees-of-finding-bugs/",
+  "access_date": "2026-12-01",
+  "verification_level": "abstract",
+  "verified_via": "Read-only fetch of the Microsoft Research publication page (abstract) on 2026-12-01 (MG-565 research)",
+  "claim": "With a bug's depth defined as the number of ordering constraints needed to trigger it, a randomized priority scheduler finds a depth-d bug in one run with n threads and k steps with probability at least 1/(n k^(d-1)); many common bugs have small depth.",
+  "locator": "Abstract",
+  "method": "Algorithm with a probabilistic guarantee and an empirical evaluation.",
+  "limitations": "Abstract only; this project uses seeded random delays with real threads rather than the priority scheduler, so the bound does not transfer exactly.",
+  "provenance_license": "Paraphrased; nothing copied.",
+  "design_hypothesis": "Seeded randomized runs with real threads complement the exhaustive two-actor enumeration; recorded seeds make every failing run reproducible.",
+  "alternatives": "Unseeded stress (rejected: not reproducible).",
+  "test": "tests/workspace_qt/test_fault_edit_race.cpp (randomizedThreads, seeds printed)",
+  "decision": "MG-565: 40 randomized runs with real threads and recorded seeds follow the deterministic enumeration.",
+  "informs": [
+    "MG-565"
+  ]
+}

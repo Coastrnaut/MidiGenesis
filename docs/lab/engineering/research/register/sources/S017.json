@@ -1,0 +1,28 @@
+{
+  "id": "S017",
+  "category": "theory",
+  "title": "Classical Form: A Theory of Formal Functions for the Instrumental Music of Haydn, Mozart, and Beethoven",
+  "authors": "William E. Caplin",
+  "year": "1998",
+  "venue": "Oxford University Press, ISBN 0-19-510480-3",
+  "doi": "10.1093/oso/9780195104806.001.0001",
+  "url": "https://doi.org/10.1093/oso/9780195104806.001.0001",
+  "access_date": "2026-11-30",
+  "verification_level": "bibliographic record",
+  "verified_via": "Crossref API record api.crossref.org/works/10.1093/oso/9780195104806.001.0001 and chapter records",
+  "claim": "Formal functions (beginning, middle, end); sentence (presentation, continuation, cadential) and period (antecedent, consequent) theme types defined by harmony and cadence.",
+  "locator": "chapters 'Sentence' (pp. 35-48), 'Period' (pp. 49-58)",
+  "limitations": "Limited to Haydn, Mozart, Beethoven; other styles are extrapolation.",
+  "provenance_license": "Copyrighted book; bibliographic citation and own-words paraphrase only. Terms used as concepts with own definitions.",
+  "decision": "Phrase architecture templates scoped 'classical-style': 8-bar sentence 2+2+4 with cadence, 8-bar period 4+4 HC then PAC; test cadence at bar 8 and basic-idea repetition.",
+  "informs": [
+    "MG-153",
+    "MG-214",
+    "MG-224",
+    "MG-227",
+    "MG-244",
+    "MG-251",
+    "MG-266",
+    "MG-267"
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "id": "S1104",
+  "category": "algorithmic",
+  "title": "ChatMusician: Understanding and Generating Music Intrinsically with LLM",
+  "authors": "Ruibin Yuan; Hanfeng Lin; Yi Wang; Zeyue Tian; Shangda Wu; and 30 further authors",
+  "year": "2024",
+  "venue": "arXiv preprint arXiv:2402.16153 (v1, 25 Feb 2024)",
+  "doi": "none",
+  "url": "https://arxiv.org/abs/2402.16153",
+  "access_date": "2026-12-02",
+  "verification_level": "abstract",
+  "verified_via": "One read-only page fetch on 2026-12-02 (MG-613 research)",
+  "locator": "Abstract",
+  "claim": "General-purpose LLMs do not yet transfer well to music; a LLaMA2 model continually trained on ABC notation composes structured pieces conditioned on chords, motifs and form and beats LLaMA2 and GPT-3.5 zero-shot on a college-level theory benchmark.",
+  "method": "Model paper with benchmark evaluation.",
+  "limitations": "A fine-tuned model (training is out of scope here); abstract-level verification.",
+  "provenance_license": "Cited and paraphrased only; no text copied.",
+  "design_hypothesis": "Without music training, an LLM needs explicit music rules and computed facts in its prompt.",
+  "alternatives": "Fine-tuning a music model (out of scope by project rule).",
+  "test": "scripts/round5_research_check.py (CTest docs.round5_research_mg613); owning feature tests per the Round 5 note",
+  "decision": "MG-628: songwriter rules in role prompts.",
+  "informs": [
+    "MG-628"
+  ]
+}

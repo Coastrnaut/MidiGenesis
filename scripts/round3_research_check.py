@@ -5,7 +5,7 @@ Usage: python -I scripts/round3_research_check.py [--feature MG-304|...|all] [--
 
 Common rules (every feature): the note exists; required sections are present; the Evidence status section carries
 the marker sentence; no wording presents design intent as observed MidiGenesis user evidence; every cited S### exists
-in docs/lab/engineering/research/sources.json; every cited Round 3 source (S310..S349) lists the feature in `informs` and carries the
+in docs/lab/engineering/research/register/; every cited Round 3 source (S310..S349) lists the feature in `informs` and carries the
 Round 3 fields; every register source in S310..S349 that informs the feature is cited; every profile-required source
 is cited. Each feature then has its own profile (traceability completeness).
 Exit 0 all OK, 1 violations (one 'ERROR <feature> ...' line each), 2 unreadable input. Never touches the network.
@@ -16,8 +16,11 @@ import re
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from source_register import load_register  # noqa: E402
+
 ROOT = Path(__file__).resolve().parent.parent
-REGISTER = Path("docs/lab/engineering/research/sources.json")
+REGISTER = Path("docs/lab/engineering/research/register")
 ROUND3_SRC = range(310, 350)
 ROUND3_FEATURES = range(302, 582)
 MARKER = "No statement in this note is observed MidiGenesis user evidence."
@@ -539,7 +542,7 @@ def main(argv=None):
             print(f"ERROR unknown feature {f}; known: {', '.join(sorted(FEATURES))}")
             return 2
     try:
-        register = json.loads((a.root / REGISTER).read_text(encoding="utf-8"))
+        register = load_register(a.root / REGISTER.parent)
     except (OSError, ValueError) as e:
         print(f"ERROR cannot read {REGISTER.as_posix()}: {e}")
         return 2

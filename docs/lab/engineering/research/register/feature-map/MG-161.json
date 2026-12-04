@@ -1,0 +1,4 @@
+{
+  "sources": [],
+  "rationale": "No external source needed: MGL CLI extends the existing headless CLI."
+}

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""MG-140: offline structural check of the research source register (docs/lab/engineering/research/sources.json).
+"""MG-140: offline structural check of the research source register (docs/lab/engineering/research/register/, one file per entry; a legacy
+sources.json file is still accepted with --file).
 
 Usage: python -I scripts/research_check.py [--file PATH] [--register MD]
 Checks required fields, identifiers, URLs/DOIs, feature coverage, Markdown drift and forbidden clearance
@@ -13,8 +14,11 @@ import sys
 from collections import Counter
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from source_register import load_register  # noqa: E402
+
 ROOT = Path(__file__).resolve().parent.parent
-DEFAULT = ROOT / "docs" / "lab" / "engineering" / "research" / "sources.json"
+DEFAULT = ROOT / "docs" / "lab" / "engineering" / "research"
 DEFAULT_MD = ROOT / "docs" / "lab" / "engineering" / "research" / "source-register.md"
 MIN_SOURCES = 40
 ACTIVE = [f"MG-{n:03d}" for n in range(137, 302)]
@@ -59,8 +63,8 @@ def check(data):
     errs = []
     if not isinstance(data, dict):
         return ["ERROR register: top level must be an object"]
-    if data.get("schema_version") != 1:
-        errs.append("ERROR schema_version: must be 1")
+    if data.get("schema_version") not in (1, 2):
+        errs.append("ERROR schema_version: must be 1 (legacy sources.json) or 2 (register/ layout)")
     if not (isinstance(data.get("access_date"), str) and DATE_RE.match(data["access_date"])):
         errs.append("ERROR access_date: must be YYYY-MM-DD")
     sources = data.get("sources")
@@ -166,7 +170,7 @@ def check_register_md(data, text):
     for sid in sorted(known - seen):
         errs.append(f"ERROR register.md: source {sid} missing from Markdown register")
     for sid in sorted(seen - known):
-        errs.append(f"ERROR register.md: unknown source {sid} not in sources.json")
+        errs.append(f"ERROR register.md: unknown source {sid} not in the JSON register")
     rows = set(re.findall(r"^\| (MG-\d{3}) \|", text, flags=re.M))
     for fid in ACTIVE:
         if fid not in rows:
@@ -185,7 +189,7 @@ def main(argv=None):
         if a.register is None:
             a.register = DEFAULT_MD
     try:
-        data = json.loads(a.file.read_text(encoding="utf-8"))
+        data = load_register(a.file)
     except (OSError, ValueError) as e:
         print(f"ERROR cannot read {a.file}: {e}")
         return 2

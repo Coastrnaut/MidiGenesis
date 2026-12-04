@@ -1,0 +1,27 @@
+{
+  "id": "S008",
+  "category": "theory",
+  "title": "Tonal Pitch Space",
+  "authors": "Fred Lerdahl",
+  "year": "2001",
+  "venue": "Oxford University Press, ISBN 978-0-19-505834-5",
+  "doi": "10.1093/acprof:oso/9780195178296.001.0001",
+  "url": "https://doi.org/10.1093/acprof:oso/9780195178296.001.0001",
+  "access_date": "2026-11-30",
+  "verification_level": "bibliographic record",
+  "verified_via": "Crossref bibliographic query (book DOI and chapters 'Diatonic Space' pp. 41-88, 'Paths in Pitch Space' pp. 89-141)",
+  "claim": "Quantitative basic-space model giving distances between pitches, chords and keys relative to a tonic; basis of the later tension model.",
+  "locator": "chapters 'Diatonic Space' (pp. 41-88), 'Paths in Pitch Space' (pp. 89-141)",
+  "limitations": "Western tonal; distances theory-derived, partially validated; formula pages not checked.",
+  "provenance_license": "Copyrighted book; bibliographic citation and own-words paraphrase only.",
+  "decision": "Chord/region distance function as harmonic-distance core for tension proxy and modulation planner; fixture values for I-V, I-IV, I-ii hand-computed from the model.",
+  "informs": [
+    "MG-152",
+    "MG-188",
+    "MG-206",
+    "MG-227",
+    "MG-228",
+    "MG-260",
+    "MG-262"
+  ]
+}

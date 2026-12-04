@@ -1,0 +1,25 @@
+{
+  "id": "S1118",
+  "category": "evaluation",
+  "title": "Large Language Models are not Fair Evaluators",
+  "authors": "Peiyi Wang; Lei Li; Liang Chen; Zefan Cai; Dawei Zhu; Binghuai Lin; Yunbo Cao; Qi Liu; Tianyu Liu; Zhifang Sui",
+  "year": "2023",
+  "venue": "arXiv preprint arXiv:2305.17926 (v2, 30 Aug 2023)",
+  "doi": "none",
+  "url": "https://arxiv.org/abs/2305.17926",
+  "access_date": "2026-12-02",
+  "verification_level": "abstract",
+  "verified_via": "One read-only page fetch on 2026-12-02 (MG-613 research)",
+  "locator": "Abstract",
+  "claim": "Swapping the order of candidates can change an LLM judge's ranking; the proposed calibration uses evidence before rating, balanced position calibration over both orders, and human-in-the-loop review of hard cases.",
+  "method": "Experimental study with human annotations.",
+  "limitations": "Text responses; abstract-level verification.",
+  "provenance_license": "Cited and paraphrased only; no text copied.",
+  "design_hypothesis": "Run each A/B in both orders, aggregate, and escalate disagreements to the owner.",
+  "alternatives": "Random order once.",
+  "test": "scripts/round5_research_check.py (CTest docs.round5_research_mg613); owning feature tests per the Round 5 note",
+  "decision": "MG-631 both orders, tie or escalation.",
+  "informs": [
+    "MG-631"
+  ]
+}

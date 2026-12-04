@@ -1,0 +1,25 @@
+{
+  "id": "S534",
+  "category": "api-spec",
+  "title": "PRAGMA secure_delete (SQLite pragma statements)",
+  "authors": "SQLite project (D. R. Hipp et al.)",
+  "year": "living document",
+  "venue": "sqlite.org",
+  "doi": "none",
+  "url": "https://www.sqlite.org/pragma.html#pragma_secure_delete",
+  "access_date": "2026-11-30",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-11-30 (MG-491 research)",
+  "claim": "With secure_delete on, SQLite overwrites deleted content with zeros; the default is normally off, which leaves forensic traces. Applications that want no traces should enable it before deleting or updating, or run VACUUM afterwards. FAST mode zeroes b-tree pages but can leave traces on freelist pages. The setting does not scrub virtual-table shadow tables.",
+  "locator": "PRAGMA secure_delete",
+  "limitations": "Living document; the section does not discuss WAL frames or backups, so copies there are treated as residual risk.",
+  "provenance_license": "SQLite documentation (public domain) paraphrased; nothing copied.",
+  "decision": "MG-491: the workspace adapter enables secure_delete = ON on every connection and reads it back; deleting a transcript also overwrites its ciphertext with zeros before removing the row. Residual copies in not-yet-checkpointed WAL frames, backups and exports are documented limits.",
+  "design_hypothesis": "With secure_delete on, a deleted transcript's ciphertext no longer appears in the closed database file.",
+  "alternatives": "VACUUM after each deletion (rejected: rewrites the whole file); FAST mode (rejected: freelist traces).",
+  "test": "tests/qt/test_transcript_dpapi.cpp vaultOnWorkspaceFile (ciphertext slice absent from the files after delete and close).",
+  "informs": [
+    "MG-450",
+    "MG-491"
+  ]
+}

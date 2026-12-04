@@ -1,0 +1,25 @@
+{
+  "id": "S1250",
+  "category": "theory",
+  "title": "Lo-fi Today",
+  "authors": "Adam Scott Neal",
+  "year": "2022",
+  "venue": "Organised Sound 27(1), 32-40 (Cambridge University Press)",
+  "doi": "10.1017/S1355771822000188",
+  "url": "https://www.cambridge.org/core/journals/organised-sound/article/lofi-today/73B4DDB240C2B2DC0A0E64249AB44325",
+  "access_date": "2026-12-03",
+  "verification_level": "full text",
+  "verified_via": "One read-only page fetch on 2026-12-03 (MG-635 research)",
+  "locator": "1. Introduction; 2.1 Meaning through production values; 3.1 'Floating Away'",
+  "claim": "Lo-fi hip hop is described as sparse beats between about 60 and 80 BPM with deliberate imperfections (record-dust noise, rolled-off highs); the analysed track sits near 80 BPM with dry, close drums and a diatonic major four-chord loop; today's practice is mostly digital, recreating the sound of sampled records.",
+  "method": "Analytical essay with case studies of individual tracks.",
+  "limitations": "Few case studies; tempo range stated as description, not measured over a corpus; no swing measurement.",
+  "provenance_license": "Cited and paraphrased only; no text copied.",
+  "design_hypothesis": "A lo-fi hip-hop preset should default to a slow tempo band of about 60-84 BPM, sparse drums and a short diatonic chord loop.",
+  "alternatives": "A general hip-hop tempo band (85-100 BPM).",
+  "test": "tests/core_standalone/genre_presets_check.cpp (CTest core.genre_presets); docs/lab/engineering/rounds/round5/research/genre-presets.md",
+  "decision": "MG-635 lofi_hiphop tempo band 60-84 BPM (default 74), sparse loop form.",
+  "informs": [
+    "MG-635"
+  ]
+}
