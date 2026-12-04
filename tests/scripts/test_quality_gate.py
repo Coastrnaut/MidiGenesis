@@ -3,18 +3,23 @@
 Environment (set by CTest): MG_BUILD_DIR, MG_CONFIG, MG_PROBE (+ optional MG_PROBE_PROGRAM, the runner program name). The forbidden terms are assembled from fragments here
 too, so this file never contains them.
 """
+import contextlib
 import copy
+import io
 import json
 import os
 import shutil
 import subprocess
 import sys
 import tempfile
+import traceback
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 TOOL = ROOT / "scripts" / "quality_gate.py"
+sys.path.insert(0, str(ROOT / "scripts"))
+import quality_gate  # noqa: E402
 REPORT = ROOT / "docs" / "lab" / "engineering" / "release" / "quality-gate.json"
 TERM_A = "pat" + "ent"
 TERM_B = "I" + "P pol" + "icy"
@@ -48,8 +53,18 @@ class QualityGateTest(unittest.TestCase):
         self.path = self.tmp / f"{self._testMethodName}.json"
 
     def run_tool(self, *args):
-        return subprocess.run([sys.executable, "-I", str(TOOL), *args], cwd=ROOT, capture_output=True, text=True,
-                              timeout=600)
+        """quality_gate.main(args) in this process (RP-172 D): the repository scan behind every fresh recomputation
+        is read once per worker process instead of once per case; exit code and output are those of a CLI run."""
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                rc = quality_gate.main(list(args))
+            except SystemExit as e:
+                rc = e.code if isinstance(e.code, int) else (0 if e.code is None else 1)
+            except Exception:  # noqa: BLE001 - a crash is a failed run, as with a subprocess
+                traceback.print_exc()
+                rc = 1
+        return subprocess.CompletedProcess(["quality_gate.py", *args], rc, out.getvalue(), err.getvalue())
 
     def check(self, full=False):
         """Consistency check of the (tampered) report; full=True also compares against the build tree and probe."""
