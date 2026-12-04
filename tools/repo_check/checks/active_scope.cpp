@@ -24,6 +24,10 @@ const std::set<std::string> kTextSuffixes = {".cpp", ".h", ".hpp", ".c", ".py", 
 const std::set<std::string> kExcluded = {
     "docs/lab/engineering/reports/feature-evidence.md",  // generated index of all features incl. round-1 history
     kTermsFile,                                          // must name the banned terms
+    // The Python check and its harness named the terms; excluded as before so the parity run beside them (before their
+    // deletion in the same commit, MG-836) compares like with like.
+    "scripts/scope_check.py",
+    "tests/scripts/test_scope_check.py",
 };
 const std::vector<std::pair<std::string, std::string>> kAllowlist = {
     {"scripts/ledger.py", "historical real-validation gate labels for MG-070..MG-074 (round-1 records)"},

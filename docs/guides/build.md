@@ -219,6 +219,14 @@ python scripts/ledger.py validate          # ledger invariants
 python scripts/feature_evidence.py --check # docs/lab/engineering/reports/feature-evidence.md is up to date
 ```
 
+Repository and documentation checks move into one portable C++20 program, `mg_repo_check` (`tools/repo_check/`,
+built with the normal presets, never installed). Each check is a subcommand registered under its CTest name with
+`mg_add_repo_check` (`cmake/MidiGenesisRepoCheck.cmake`); `ctest --preset windows-msvc-release -R "^(governance|docs)\."`
+runs them. `mg_repo_check list` names the subcommands and `mg_repo_check self-test` runs the shared helper tests. A new
+repository check is a `mg_repo_check` subcommand (one file in `tools/repo_check/checks/`, its registration in
+`tests/repo_check/batches/`, its parity record in `tests/repo_check/parity/`), never a new `scripts/*.py`; the Round 6
+experiment pipeline `scripts/r6/` stays Python.
+
 ## 7. Research binary drop
 
 The lead runs this after each merge to main, once the Release build of that commit is done, so research sessions

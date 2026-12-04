@@ -1,0 +1,6 @@
+# MG-836 portability scan: tools/repo_check, tools/CMakeLists.txt, cmake/MidiGenesisRepoCheck.cmake, cmake/RepoCheckDriver.cmake
+# pattern: windows.h objbase.h comdef.h <windows CreateProcess ShellExecute system( popen _popen cmd powershell WIN32 _WIN32
+cmake/MidiGenesisRepoCheck.cmake:11:# Portable: no cmd, powershell or Windows-only CMake commands.
+cmake/RepoCheckDriver.cmake:4:# starts no process. Portable: execute_process only; no cmd or powershell.
+[grep exit 0 (1 = no match)]
+# result: the only matches are the two comments that state the rule; no include, call or command

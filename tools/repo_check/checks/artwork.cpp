@@ -53,7 +53,7 @@ int run(const Context& ctx) {
         if (!named.count(extra)) errs.push_back("ERROR icons: " + extra + " is not a token icon");
     for (const auto& missing : named)
         if (!present.count(missing)) errs.push_back("ERROR icons: " + missing + " named in tokens.json is missing");
-    static const std::regex paintRe(R"((?:fill|stroke)="([^"]*)")");
+    static const std::regex paintRe(R"re((?:fill|stroke)="([^"]*)")re");
     static const std::regex embedRe(R"(<(image|use|script|foreignObject)\b)");
     int icons_ok = 0;
     for (const auto& name : present) {

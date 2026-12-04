@@ -1,0 +1,38 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-8/build/windows-msvc
+        Start  669: governance.round2_audit
+        Start  650: governance.baseline_negative
+        Start 1261: governance.final_reconcile_round5_negative
+        Start  729: governance.final_reconcile_round4_negative
+        Start  734: governance.reconcile_no_side_effects
+  1/169 Test  #650: governance.baseline_negative ....................   Passed   37.51 sec
+        Start  647: governance.sbom
+  2/169 Test  #729: governance.final_reconcile_round4_negative ......   Passed   52.22 sec
+        Start  704: governance.source_register_negative
+  3/169 Test  #734: governance.reconcile_no_side_effects ............   Passed   58.27 sec
+        Start  796: governance.r6_premerge_freshness
+  4/169 Test  #669: governance.round2_audit .........................   Passed   59.40 sec
+        Start  680: governance.ledger_extend_negative
+  5/169 Test #1261: governance.final_reconcile_round5_negative ......   Passed   61.56 sec
+        Start  648: governance.distribution
+  6/169 Test  #647: governance.sbom .................................   Passed   49.29 sec
+        Start 1001: governance.quality_gate
+  7/169 Test  #680: governance.ledger_extend_negative ...............   Passed   39.53 sec
+        Start  683: governance.ledger_extend_round5_negative
+  8/169 Test  #704: governance.source_register_negative .............   Passed   50.70 sec
+        Start  646: governance.run_gates_worktree
+  9/169 Test  #648: governance.distribution .........................   Passed   69.24 sec
+        Start  664: governance.qt_free_core_selftest
+ 10/169 Test  #683: governance.ledger_extend_round5_negative ........   Passed   81.34 sec
+        Start  679: governance.round4_migration_negative
+ 11/169 Test  #664: governance.qt_free_core_selftest ................   Passed   52.20 sec
+        Start  665: governance.threat_model_negative
+ 12/169 Test  #679: governance.round4_migration_negative ............   Passed   35.16 sec
+        Start  728: governance.final_reconcile_round3_negative
+ 13/169 Test  #796: governance.r6_premerge_freshness ................   Passed  180.92 sec
+        Start  688: governance.r6_holdout_sealed
+ 14/169 Test  #646: governance.run_gates_worktree ...................   Passed  137.64 sec
+        Start  760: docs.round3_guides_negative
+ 15/169 Test  #760: docs.round3_guides_negative .....................   Passed   60.91 sec
+        Start 1252: governance.lab_bin_drop
+ 16/169 Test  #665: governance.threat_model_negative ................   Passed  119.05 sec
+        Start  745: docs.check

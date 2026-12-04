@@ -79,7 +79,7 @@ int run(const Context& ctx) {
         if (!kOperations.count(op))
             errs.push_back("ERROR row '" + name + "': service operation " + op + " is not one of " + operationsRepr());
     }
-    static const std::regex kindRe(R"(case\s+ChangeKind::\w+:\s*return\s+"([a-z_]+)")");
+    static const std::regex kindRe(R"re(case\s+ChangeKind::\w+:\s*return\s+"([a-z_]+)")re");
     std::set<std::string> kinds;
     for (std::sregex_iterator m(service->begin(), service->end(), kindRe), end; m != end; ++m) kinds.insert((*m)[1].str());
     if (kinds.empty()) errs.push_back(std::string("ERROR ") + kService + ": no change kinds found (changeKindName)");
