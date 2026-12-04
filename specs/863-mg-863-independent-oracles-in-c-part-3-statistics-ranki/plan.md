@@ -81,6 +81,7 @@ Inputs: ORACLE, CORE (mg_core_tests), CLI (midigenesis), LAB, BUNDLE (CLI bundle
 6. reference song: the real bundle passes; a copy with `musical_structure.json` bars changed to 159 fails naming the
    bar count.
 7. math, Euclid (fixed argument list) and xoshiro (seeds 0, 1, 2026): output equals the baseline text.
+8. none of the nine former Python oracle files exists under `tests/oracles/` (input ROOT).
 Success line: `oracle stats parity: <n>/<n> cases`. Requires the `cli_bundle` fixture.
 
 ### D4 Registration
@@ -96,6 +97,21 @@ commits that delete their Python files. `tests/oracles/OracleIndependenceTest.cm
 
 `docs/metrics/calibration.md`, `docs/metrics/ranking.md`, `docs/lab/engineering/protocol/human-study/README.md` and the
 comment of `tests/unit/test_math.cpp` name the C++ oracle instead of the Python file.
+
+## Traceability
+
+| Acceptance | Named test | Evidence |
+|---|---|---|
+| US1-1 counts, 0 mismatches | the four `oracle.*` statistics checks; `governance.r6_oracle_stats_parity` (case 1-4) | parity.md, ctest logs |
+| US1-2 same datasets | `governance.r6_oracle_stats_parity` (recorded counts) | parity.md dataset listing diff |
+| US1-3 side by side | - | parity.md (Python and C++ logs, sha256) |
+| US1-4/5/6 planted, within tolerance, missing | `governance.r6_oracle_stats_parity` (cases 1-4) | parity.md planted rows |
+| US2-1/2 song fit | `oracle.song_fit`; parity case 5 | parity.md |
+| US2-3 reference song | `e2e.reference_song`; parity case 6 | parity.md |
+| US2-4/5 xoshiro, math, Euclid | `oracle.rng_reference`; parity case 7 | parity.md |
+| US3-1 independence | `governance.oracle_independence` | ctest log |
+| US3-2 name list | - | ctest-names.diff |
+| US3-3/4 deletion, no .py | parity case 8 | git show of the switch commits, `ls tests/oracles` |
 
 ## Files
 
