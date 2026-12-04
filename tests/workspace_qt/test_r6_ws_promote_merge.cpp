@@ -392,13 +392,18 @@ private slots:
         QVERIFY(!a.empty());
         const std::string before = stateOf(a);
         const QByteArray bytes = dbHash(a);
+        // MG-655: notes sounding in the locked section are `locked` conflicts in the preview (which writes nothing);
+        // the apply is refused while they remain
         auto pv = runCli({"merge", a, "--from", "idea", "--into", "main", "--json"});
-        QCOMPARE(pv.code, 7);
-        QCOMPARE(pv.json()["error"]["code"].asString(), std::string("ws.merge.locked"));
+        QCOMPARE(pv.code, 0);
+        bool locked = false;
+        const auto pvj = pv.json();
+        for (const auto& c : pvj["conflicts"].asArray()) locked = locked || c["reason"].asString() == "locked";
+        QVERIFY(locked);
         QCOMPARE(dbHash(a), bytes);
         auto ap = runCli({"merge", a, "--from", "idea", "--into", "main", "--base", headToken(a, "main"), "--apply", "--json"});
         QCOMPARE(ap.code, 7);
-        QCOMPARE(ap.json()["error"]["code"].asString(), std::string("ws.merge.locked"));
+        QCOMPARE(ap.json()["error"]["code"].asString(), std::string("ws.merge.conflicts"));
         QCOMPARE(stateOf(a), before);
     }
 
