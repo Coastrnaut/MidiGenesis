@@ -70,3 +70,75 @@ Wanted node edits for the coordinator (C08 is owned by another agent; not applie
 
 Checks run: node_words.py on all nodes; no forbidden terms in the manuscript, nodes or map; no HTML comment left in
 the manuscript; every appendix the main text cites exists; CRLF line endings kept.
+
+## Pass 3 (2026-12-04 UTC)
+
+Source: independent review `review-ms-v2.md` of manuscript v2 (20 findings and three highest-value edits), plus the
+engineering fixes merged after the pin (3196e3e5, c7f9ed1c), the engineering-docs move (c9a05d51) and three newly
+counted C03-R1 links for Section 2.6. Files changed: `docs/lab/paper/manuscript.md`, `deviations.md` (entry 22 and a
+dated path note under entry 20), `argument-map.md` (combined thesis, pillars P1 and P3, one dependency line), nodes
+C01, C17 and C20, `docs/lab/round6/paper-code-mismatches.md` (status lines for items 2, 3, 8, 10, 19; path note), this
+file. Not edited: C08, C13, C18 (other agents), lit/, exp/, ledger, round6 tools. No claim verdict or evidence count
+changed.
+
+Facts established before writing:
+- `repairs` in the MG-286 `cells.jsonl` counts further attempts after a plan the compiler rejected (the loop in
+  `bench::generateRealArm`, `src/evolution/comparative_benchmark.cpp` at 15ddf6f1, increments it before each new
+  attempt and sends the diagnostics back; `maxRepairs = 2`, `real-run-meta.json` `"repairs": 2`; `requests` =
+  `repairs` + 1 for direct cells; in-loop `mgl_check` tool calls are not repairs). The product's song-session planner
+  allows one repair turn (`kMaxLlmPlanRepairTurns = 1`, `include/midigenesis/orchestration/llm_song_plan.h` at
+  6e97dd06). Accepted cells with 0 / 1 / 2 repair turns: Claude direct 0 / 12 / 42, Claude tools 14 / 41 / 0 (6 of
+  the 14 with tool calls), Qwen direct 6 / 24 / 16, Qwen tools 28 / 0 / 0 (all with tool calls); total 48 / 77 / 58;
+  125 of 183 within the product's limit.
+- Generation build: Claude cells on 15ddf6f1 (first request 2026-12-01 21:43:34 UTC, one minute after the commit);
+  Qwen cells 2026-12-02 11:37-18:08 UTC while the branch head moved 4bfaadf0 to 2f289c59 (`git diff 15ddf6f1 4bfaadf0
+  -- src` empty; to 2f289c59 only `src/orchestration/full_song_workflow.cpp`). `git diff --stat 15ddf6f1..6e97dd06`
+  over src and include for mgl, generators, theory, analysis, arrange, core, midi, export, evolution: 10 files, +164/-19
+  (core/project.cpp, core/score.cpp, core/validate.cpp, evolution/comparative_benchmark.cpp, export/package.cpp,
+  export/production_midi.cpp, midi/smf.cpp and three headers); nothing under src/mgl, src/generators, src/theory,
+  src/analysis, src/arrange or src/cli. Non-merge commits: 884a10d5 (SMF export v2; benchmark hash pinned to v1),
+  667f9405, 638aedf8 (performance and import bounds, identical results). 315 commits (233 non-merge) in the range.
+- Post-pin fixes verified with `git show --stat`: 3196e3e5 (retry_policy.cpp/.h, resilience.cpp, claude_connect.cpp
+  with `connect.pinned_unavailable`, audit.h `requested_model`, provider.cpp declared capabilities); c7f9ed1c (schema
+  migration 0009 `engine_version`, package.cpp fidelity report, cli/main.cpp `musicxml_not_exported:`); c9a05d51 (docs
+  moved to docs/lab/engineering and docs/lab/pdf). No paper file pointed at a moved engineering document; only
+  deviation 20's `docs/pdf/` needed a dated note.
+
+| # | Sev. | Status | Where / what |
+|---|---|---|---|
+| 1 | M | fixed | `repairs` meaning confirmed in code (above). Section 5.8 Inputs gives 48 / 77 / 58 accepted after 0 / 1 / 2 repair turns per arm, says the harness allowed two where the product allows one, and that tool arms could also check inside the loop; G.8 "Repair turns" paragraph with code locations; Table 6 column "Still valid and compile"; headline wording "remained valid" in abstract, thesis, scope box and conclusion; Section 9 adds "or that models write valid MGL unaided". |
+| 2 | M | fixed | Denominator (183 of 229 recorded cells, accepted by the earlier build) in abstract, thesis, scope box and conclusion; scope box restores "accepted" and "2 via version-1 re-encoding". |
+| 3 | M | fixed | Section 5.8 "The earlier build": commit 15ddf6f1 (Qwen up to 2f289c59), 10 files +164/-19 over the core paths from three commits, plan-language sources, engines and CLI unchanged, same workstation, earlier compiler unrecorded, harness vs CLI entry point, and the reading "cross-build identity is expected from this small code distance"; full file list in G.8; Limitation 1 and the argument map say "10 changed core files apart". |
+| 4 | M | fixed | Thesis split into a substrate claim and a separate description of what the models wrote (copied into metadata, unchecked by the compiler); same split in the conclusion and the argument-map combined thesis. |
+| 5 | M | fixed | Abstract and conclusion add the ITT clause: Qwen pipelines met the stated key in 23 and 13 of 30 prompts against the parser's 20; Section 5.8 states it too. |
+| 6 | M | fixed | Metre dropped from the abstract; thesis, 5.8 and scope box say "the 10 plans whose prompt stated a metre". |
+| 7 | M | fixed | "Declared keys are thus largely realised in the notes" replaced: P-text with wrong declared keys also scores 0.98, so the share checks that declaration and notes agree, not the key. |
+| 8 | m+ | fixed | Abstract: "makes the realisation of recorded LLM plans reproducible and inspectable"; conclusion: replay lets the engine stage be re-executed exactly for each plan and seed, so engine output can be held fixed or sampled deliberately. |
+| 9 | m+ | fixed | Section 4.3: all 20 fixtures written by the research session, an LLM coding agent (Claude Code), so X1 and X5 compile LLM-written plans, not from the product's provider path; Table 1 row, F.4, I.1.3, Section 7 external validity and the AI-assistance statement (facts for the authors' statement) updated. Verified in `docs/lab/songs/TRIAL.md`, `songs2/NOTES.md`, `ep-pilot/BIBLE.md`. |
+| 10 | m+ | fixed | "Section 7.1" pointers: 5.6 to Section 7, Table A1 and G.2 to Appendix I.1.1; E.7 pointer to Appendix F.2 deviation 5; appendix preface and J both say Appendices C-I; Section 3.4 now names the developer wire log, matching deviation 21. |
+| 11 | m+ | fixed | "But see Tam et al. (2024)" in Section 3.2; "but see Pillai et al. (2014)" in Section 3.6. |
+| 12 | m | fixed | Key p values removed from the main text (5.8 and Section 7 conclusion validity); b/c counts and phrasing classes kept; p values stay in G.8; contrast called a deterministic property of parser coverage. |
+| 13 | m | fixed | Main text: MG-286 and MG-287 named once each as "repository record" with descriptive names ("earlier plan benchmark", "earlier metric study"); Table 2 row without MG-375/MG-607/P1a; RQ numbers removed from Sections 6, 9 and future work (kept in Appendix H); Table 8 (was 9) without E-codes or "Round 6"; "engineering round" removed; "research session" defined in 4.3. |
+| 14 | m | fixed | One "Scope of X8" box ends 5.8; Sections 7 and 8 point to it; Table 8 (constructs) moved out (Table G8c holds all constructs), one sentence left; 5.10 and 5.11 cut to three sentences each; repeated caveats removed from 5.8, 7 and 9. Main body 8,994 words with tables (7,802 without) despite the new repair and build paragraphs. |
+| 15 | m | fixed | Abstract 219 words, no experiment labels, "two after a MIDI-export format change", "metrics assigned to the wrong test", "176 scored plans" stated as such. |
+| 16 | m | fixed | Orphan S. Dai et al. 2021 removed; reference preamble and "(identity from ...)" / counterarguments notes moved to Appendix J.3; text uses "C. Dai et al. 2026" and "S. Dai et al. 2020/2022" (main and C.1, D.1, E.2). |
+| 17 | m | fixed | J.4 corrected (C01, C17, C20 record X8; C08's entry is with its owner); C17 node gains an X8 line (275 words); argument-map pillars P1 (long-form structure untested) and P3 (design only, untested) narrowed. |
+| 18 | m | fixed | Deviation 22 appended for X8 (script timing, post hoc items, pass-3 additions, p values moved); Sections 4.5 and F.2 say 22 entries, "19 updated on 2026-12-04", and split 19 experiment entries from 3 process/wording entries (19-21); 5.8's deviations paragraph moved to G.8 and pointed to deviation 22. |
+| 19 | m | fixed | Contribution 1: 17 from re-reading design-based statements, 6 from review rounds and code checks; Table A1 marks items 11 and 23 (and the new 8, 10) "in part" and item 1 "not a fix"; MG-286's offline (5.10, G.9) and real-provider (5.8) arms named as one benchmark. |
+| 20 | m | fixed | Table 2 row: "observed (exploratory provider runs, Appendix B); tested-X8"; Table 6 All row "181 (the same 2 overlap plans)" and text "in the same two plans". |
+| E1 | - | done | Highest-value edit 1 (abstract, thesis, supports paragraph, conclusion rewritten together): findings 1, 2, 4, 5, 6, 8, 15. |
+| E2 | - | done | Highest-value edit 2 (earlier build and code distance): finding 3. |
+| E3 | - | done | Highest-value edit 3 (mechanical pass): findings 7, 9, 10, 11, 16, 17, 18. |
+
+Also in pass 3:
+- Appendix A: rows for items 2, 3, 19 (3196e3e5) and 8, 10 in part (c7f9ed1c; remainder: screen provenance, MODULATE
+  key changes, MIDI overlap report); Section 5.12 and G.10 now say 17 fixed (4 in part: 8, 10, 11, 23; 12 behaviour,
+  5 documentation or labels), 6 open (1, 13, 14, 15, 16, 17).
+- Section 2.6: Anders 2007, Pachet and Roy 2001 (with the Sec 2.3 plan-then-realise precedent, as described there),
+  Keller and Morrison 2007 cited as counted C03-R1 links; Hudak 2012 (HSoM draft v2.4) as related work only, disclosed
+  in J.3; four reference entries added.
+- Word counts: abstract 219 (from 246); main body 8,994 with tables, 7,802 without (from 8,814 / 7,535); references
+  3,002; appendices 20,603. Nodes: C01 275, C17 275, C20 275; all 20 six fields, max 275 (node_words.py).
+
+Checks run: node_words.py; ms word counter; every reference entry cited and the four new citations present; no
+forbidden terms in edited files; no HTML comment in the manuscript; CRLF kept in CRLF files.
