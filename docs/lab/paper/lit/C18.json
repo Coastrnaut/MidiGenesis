@@ -217,19 +217,26 @@
      "url": "https://vbn.aau.dk/ws/files/12795037/jensen07eusipco.pdf",
      "version": "published",
      "access": "full_text",
-     "locator": "Sec 2.1 (instrumentation versus notes); Sec 3 (112 MIDI songs, 112 General MIDI instruments, Fluid R3 and SGM-180 SoundFonts); Sec 4 and Fig. 1 (instrument and melody classification accuracy)",
-     "method": "Each of 30 random MIDI songs rendered with each of 30 random non-percussive General MIDI programs (ten subsets) through two SoundFonts; nearest-neighbour instrument and melody classification with Marsyas, MA-toolbox and ISP features, query and target from the same or different SoundFonts.",
-     "finding": "With query and target from the same SoundFont, MFCC-type timbre measures identified the instrument in 83-92% of cases; with different SoundFonts, average instrument accuracy never exceeded 30%, while melody-sensitive features (51-78%) were independent of the SoundFont.",
+     "locator": "Sec 2.1 (instrumentation versus notes); Sec 2.3 (112 MIDI songs made with Microsoft Music Producer, 112 non-percussive General MIDI instruments, ten random 30 x 30 subsets, TiMidity++ with Fluid R3 and SGM-180 SoundFonts); Sec 4 and Fig. 1 (instrument and melody classification accuracy); Sec 5",
+     "method": "Ten random subsets of 30 of 112 auto-generated MIDI songs x 30 of 112 non-percussive General MIDI programs; each song played entirely by one program and rendered with TiMidity++ through two SoundFonts; nearest-neighbour instrument and melody classification with Marsyas, MA-toolbox and ISP features, query and target from the same or different SoundFonts.",
+     "finding": "With query and target from the same SoundFont, the best timbral measures identified the instrument in 83-92% of cases (others 55-79%); with different SoundFonts, average instrument accuracy never exceeded 30%, while the three melody-sensitive measures (51%, 78%, 62%) were practically independent of the SoundFont.",
      "bearing": "Opposes R1 (supports its concession): a General MIDI program palette does not fix a timbral palette; the same program rendered by another SoundFont is mostly not matched as the same instrument, so palette consistency is a property of program numbers plus a fixed renderer, not of the plan.",
-     "limitations": "Synthesised single-instrument renders of generated MIDI; 2007-era features; classification, not listener judgements; no album or collection.",
+     "limitations": "Synthesised single-instrument renders of auto-generated MIDI; 2007-era features; nearest-neighbour classification among 30 instruments, not listener judgements (the authors note the SoundFont difference is clearly audible); no album or collection.",
      "directness": "direct",
      "quote": "the average instrument classification accuracy never exceeds 30%",
      "cache_sha256": "993b8c5c611a1cd7169fbd3d054785870476a5e1e79739330a944fc702607ece",
-     "cache_path": "C:/Users/rpanc/AppData/Local/Temp/claude/86cb68cd55a1d0bc/11a82ecd-8dae-4e3c-9afd-47feb53dc079/scratchpad/c08c18/dl/jensen2007.pdf (scratch download; volatile)",
+     "cache_path": "docs/lab/pdf/jensen2007.pdf",
      "music_domain": true,
      "merged_from": "redteam-OpenAlex-rerun",
-     "review_status": "awaiting re-review",
-     "verified_by": "OpenAlex rerun 2026-12-03: identity OpenAlex W1506810019; open-access PDF read; sha256 recorded"
+     "review_status": "reviewed (review-round7-C18: valid contrary, direct for the MIDI-palette concession; numbers ok; locator, method and finding made precise)",
+     "verified_by": "OpenAlex rerun 2026-12-03: identity OpenAlex W1506810019; open-access PDF read; sha256 recorded",
+     "verified": {
+      "identity": "OpenAlex W1506810019 (bearer header) and DataCite 10.5281/zenodo.40392: title, 2007 and authors match; EUSIPCO 2007 pp. 926-930 per the publisher PDF",
+      "hash_match": true,
+      "locator_read": "docs/lab/pdf/jensen2007.pdf sha256 993b8c5c... recomputed, matches; Sec 2.1, 2.3, 4, Fig. 1 and Sec 5 read",
+      "by": "independent-review-round7-C18",
+      "date": "2026-12-04"
+     }
     }
    ],
    "note": "Narrowed: evidence is audio and concerns timbre/production; for MIDI the analogue is instrument program and register overlap, which must be tested directly. Directness rule for C18 (lead decision, round 3): direct = measured on symbolic music or music generation, except that audio studies count as direct for R1 only, because R1 itself is worded about audio timbral consistency in real albums; no R1 link is direct evidence about a MIDI palette (programs, registers), and under a symbolic-only reading R1 would have 0 direct links. Revision 3: Mandel and Ellis 2005 and Nasrullah and Zhao 2019 added (direct, album-level); Kim et al. 2006 recorded as contrary (album effect attributed to production). Revision 3 (RP-106): Flexer and Schnitzer 2009 merged from scout-music; round-3 review: supports, direct (audio rule above). R1 has 5 counted links against a target of 2-3; Kell and Tzanetakis (mix-level) is kept, since the argument note already separates it from the album-level studies and trimming is not needed for clarity (lead decision a). Red team RP-155 (verdict concede): accepted. The audio links stay labelled direct only for R1's audio wording; for the claim, which is about a MIDI plan, R1 has 0 direct links. Siedenburg and Müllensiefen 2017 merged as contrary (awaiting re-review). Entailments of Flexer 2007 and Flexer and Schnitzer 2009 reworded (no causal palette). Round 4 (review-round4-C18): R1 failed the why-test because its text ended in a concession; owner rule keeps 4 reasons, so the symbolic-counterpart search was run (none found, see no_direct_search) and revised_text was rewritten to the measurable audio property its counted links support; the MIDI-palette concession now sits in argument_note. Siedenburg and Müllensiefen reviewed (valid, partly accurate; corrected). Kim et al. provenance completed. Round 5 (review-round5-C18): Flexer 2007 (ismir:2007-341) is partial for the rewritten R1 (artist effect only; the paper never mentions albums), so it no longer supports R1 and is kept only as background for the artist baseline; R1 counts 4 / direct 3 (Kell and Tzanetakis indirect; Mandel, Nasrullah, Flexer and Schnitzer direct under the R1-audio rule). 'Larger than the artist effect' holds per song only (Flexer and Schnitzer). PeerJ key corrected to doi:10.7717/peerj-cs.1410. Earlier 'awaiting re-review' remarks in this note are superseded: all R1 items are reviewed.",
@@ -291,8 +298,8 @@
      "answer_type": "b"
     },
     {
-     "finding": "OpenAlex rerun (T016): Jensen et al. 2007: the same General MIDI program rendered with a second SoundFont is matched as the same instrument by timbre measures in at most 30% of cases (83-92% within one SoundFont).",
-     "response": "Conceded and stated: a palette in the plan is a list of program numbers; whether it yields timbral consistency depends on the renderer and its SoundFont, so the plan can check program reuse, not sound.",
+     "finding": "OpenAlex rerun (T016): Batlle-Roca et al. 2026: experts agree substantially on melody matches (>85%), less on harmony and timbre, but audio metrics align only partially and per attribute; Yuan et al. 2020 and MelodySim 2025 (read; redteam items, not merged) are mixed in the same direction.",
+     "response": "Narrowed: low agreement holds for global similarity ratings; attribute-level expert agreement can be substantial (melody) but depends on attribute and source, and a screen is valid only for the attribute it measures. The claim already promises no listener-validated screen.",
      "action": "node qualifier extended (argument-nodes/C18.md)"
     }
    ],
@@ -1330,17 +1337,25 @@
      "access": "full_text",
      "locator": "Abstract; Sec 4.2 and Fig. 1 (inter-annotator agreement per attribute); Sec 4.3 and Fig. 2 (Kendall tau, metrics vs participants); Sec 5",
      "method": "Triplet forced-choice task on 300 cases (human plagiarism, human versions, two AI-generated sets) judged for melody, harmony, rhythm, voice and timbre by 83 expert participants (1,105 judgements); Kendall tau between aggregated judgements and CoverID, DEfNet, CLAP and KL-divergence similarity.",
-     "finding": "Case-level agreement ranged 50-100% (mean 77.3%); melody was most reliable (>85%, Fleiss kappa about 0.60 or more) and harmony and timbre lower; one AI subset was near chance (kappa 0.19); metric alignment was partial and attribute-specific (CoverID with melody and harmony, embeddings with rhythm, timbre and voice).",
-     "bearing": "Mixed for R4: experts agree substantially when asked which attribute matches (unlike global similarity ratings), but no audio similarity metric tracks all attributes, so a duplication screen is valid only for the attribute it measures.",
-     "limitations": "Audio excerpts and audio metrics, not symbolic screens; expert participants; preprint; AI-subset generation artefacts acknowledged.",
-     "directness": "direct",
+     "finding": "Case-level agreement ranged 50-100% (mean 77.3%); melody was most reliable (agreement >85%, Fleiss kappa at least 0.60) and harmony and timbre lower; the AI-SAO subset was near chance (kappa about 0.19); metric alignment was partial and attribute-specific (CoverID with melody and harmony, embeddings with rhythm, timbre and voice).",
+     "bearing": "Mixed for R4: experts agree substantially on melody matches, but agreement depends on attribute and source (harmony most contested; one AI subset near chance) and global ratings were not compared in the study; no audio similarity metric tracks all attributes, so a duplication screen is valid only for the attribute it measures.",
+     "limitations": "Audio excerpts and audio metrics, not symbolic screens; expert participants; preprint; AI-subset generation artefacts acknowledged; metric alignment on the 270 non-AI-SAO cases; plagiarism, version and AI-matched stimuli, not generated album tracks.",
+     "directness": "indirect",
      "quote": "No single metric aligns with all attributes",
      "cache_sha256": "b5f306cc1251f0fc57cecfbd8ada14c10c51d42d61626540e91c4b5c0ad4e796",
-     "cache_path": "C:/Users/rpanc/AppData/Local/Temp/claude/86cb68cd55a1d0bc/11a82ecd-8dae-4e3c-9afd-47feb53dc079/scratchpad/c08c18/dl/arxiv-2609.00987.pdf (scratch download; volatile)",
+     "cache_path": "docs/lab/pdf/arxiv-2609.00987.pdf",
      "music_domain": true,
      "merged_from": "redteam-OpenAlex-rerun",
-     "review_status": "awaiting re-review",
-     "verified_by": "OpenAlex rerun 2026-12-03: identity OpenAlex W7206193159; open-access PDF read; sha256 recorded"
+     "review_status": "reviewed (review-round7-C18: valid mixed contrary; numbers ok; directness direct -> indirect, bearing and limitations narrowed)",
+     "verified_by": "OpenAlex rerun 2026-12-03: identity OpenAlex W7206193159; open-access PDF read; sha256 recorded",
+     "directness_note": "Relabelled indirect (review-round7-C18) under the C18 rule: audio counts as direct only for R1; the same correction was applied to Batlle-Roca et al. 2024.",
+     "verified": {
+      "identity": "OpenAlex W7206193159 (bearer header) and arXiv API 2609.00987v1: title and eight authors match",
+      "hash_match": true,
+      "locator_read": "docs/lab/pdf/arxiv-2609.00987.pdf sha256 b5f306cc... recomputed, matches; Abstract, Sec 3, 4.1-4.3, Fig. 1-2 and Sec 5 read",
+      "by": "independent-review-round7-C18",
+      "date": "2026-12-04"
+     }
     }
    ],
    "note": "Narrowed (round 3): 'diversity screening' replaced by similarity screening, since every counted link measures similarity to references or within a collection and the only diversity link (Yang and Lerch) was removed in revision 2. Revision 3: Batlle-Roca et al. (ISMIR 2024) added; audio, exact copies only. Revision 3 (RP-109): Choi et al. 2025 (published ISMIR 2025 version cached; direct, symbolic) and Sturm and Maruri-Aguilar 2021 (relabelled direct, generated symbolic tunes) merged and reviewed in round 3 (both supports). Links concern corpus-to-output copying and duplicates within one dataset, never duplication among generated album tracks. Counted 5 / direct 4 after the red-team relabel of Batlle-Roca et al. (audio) to indirect. Red team RP-155 (verdict narrow): accepted; revised_text is the red team's wording, adapted (keeps the tool-assisted detection of transposed copies from Sturm and Maruri-Aguilar). Flexer 2014, Flexer and Lallai 2019, Daikoku et al. 2020 and Tevet and Berant 2021 (text, indirect) merged as contrary (awaiting re-review). Flexer and Grill 2016 (JNMR) is paywalled and was not read. Round 4 (review-round4-C18): Sturm argument_note, entailment and revised_text corrected (3745 caught by no judge, 98 only after rating: transformed copies largely evaded screening); Daikoku scoped to a cross-cultural sample (kappa .29, Crossref author order); Flexer 2014 bearing limited to general similarity; Flexer-Lallai and Tevet locators fixed; Choi source_url set to the PDF file; Batlle-Roca indirect restated by the review entry (R4 counted 5 / direct 4). Round 5 (review-round5-C18): the round-4 Sturm reading ('3745 caught by no judge', transformed copies largely evaded screening) is withdrawn: Table 2 marks 3745 flagged by judge A, so three of four whole-step, mode-changed copies were flagged at screening and one only after rating, none by every judge (inconsistent detection); the paper's Sec 4.1 prose conflicts with its Table 2. Batlle-Roca contrary provenance completed. Earlier 'awaiting re-review' remarks are superseded: all R4 contraries are reviewed.",
@@ -1426,8 +1441,8 @@
      "answer_type": "c"
     },
     {
-     "finding": "OpenAlex rerun (T016): Batlle-Roca et al. 2026: experts agree substantially on attribute-level matches (melody >85%), but audio metrics align only partially and per attribute; Yuan et al. 2020 and MelodySim 2025 (read) are mixed in the same direction.",
-     "response": "Narrowed: low agreement holds for global similarity ratings; attribute-level expert agreement is higher, and a screen is valid only for the attribute it measures. The claim already promises no listener-validated screen.",
+     "finding": "OpenAlex rerun (T016): Batlle-Roca et al. 2026: experts agree substantially on melody matches (>85%), less on harmony and timbre, but audio metrics align only partially and per attribute; Yuan et al. 2020 and MelodySim 2025 (read; redteam items, not merged) are mixed in the same direction.",
+     "response": "Narrowed: low agreement holds for global similarity ratings; attribute-level expert agreement can be substantial (melody) but depends on attribute and source, and a screen is valid only for the attribute it measures. The claim already promises no listener-validated screen.",
      "action": "node qualifier narrowed (argument-nodes/C18.md)"
     }
    ],
@@ -1483,7 +1498,8 @@
   "2026-12-03 RP-135 (review-round6-C18 fix 7; wording_proposals 6) C18.redteam_response CL-03 answer: round-6 addendum appended; previous wording unchanged up to the appended text",
   "2026-12-03 RP-109 (review-round6-C18 fix 8, optional) Sturm link locator: Table 2 rows and Sec 4.1 added; previous wording: \"Abstract; Sec 2.1 Design (stage 1 plagiarism screening); Sec 2.2 Results (seven rejected, none by all judges), PDF p. 7; Table 2 caption (1641 and 98 found in the third stage); Sec 3.1 (judge A 4, judge B 1), PDF p. 12; Sec 4.2 Consideration of plagiarism (judge A 5; tools; whole-step and mode-change copies), PDF pp. 16-17; Sec 5, PDF p. 23\"",
   "2026-12-03 RP-107 (review-round6-C18 fix 8, optional; argument_notes C18-R2) C18-R2.argument_note: album motif-recurrence metric named as a known-source checker; previous wording: \"A plan-level checker compares tracks against a known source motif, which matches the known-family setting better than open discovery, but its false-positive rate on independent tracks is unmeasured;\"",
-  "2026-12-03 RP-109 (review-round6-C18 redteam_answer_review, optional) C18-R4 must_answer response: round-6 addendum appended; previous wording unchanged up to the appended text"
+  "2026-12-03 RP-109 (review-round6-C18 redteam_answer_review, optional) C18-R4 must_answer response: round-6 addendum appended; previous wording unchanged up to the appended text",
+  "2026-12-04 review-round7-C18: Jensen 2007 and Batlle-Roca 2026 contraries reviewed (Batlle-Roca relabelled indirect under the audio rule); node qualifiers reworded ('mostly defeats'; 'substantial for melody' instead of 'higher'); cache paths -> docs/lab/pdf."
  ],
  "revised_claim_before_redteam": "A shared album plan can encode and check explicit cross-track constraints (sound palette, whose consistency evidence is from audio and partly production imprint; transformed motif reuse, order/position profiles chosen by the user, similarity-based duplication thresholds); the literature shows these are measurable properties of real collections, not that satisfying them yields perceived album coherence, and no single arc template is established, so arcs are user-set constraints. Listening-test results reported in the cited works concern those works' own systems and listeners; they do not show perceived quality for MidiGenesis output.",
  "counterargument_before_redteam": "Album coherence may come mostly from shared production and performer identity (audio-level palette) that MIDI plans cannot capture, and order effects in real albums are small; measured cross-track constraint satisfaction therefore does not establish coherence as perceived.",

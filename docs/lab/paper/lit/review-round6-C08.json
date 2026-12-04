@@ -1,0 +1,31 @@
+{
+ "reviewer": "independent-review-round6-C08",
+ "date": "2026-12-04",
+ "scope": "Independent re-review of the C08 entry added by the 2026-12-03/04 OpenAlex red-team rerun (T015): C08-R3 contrary Géré, Audebert, Jacquemard 2025 (arXiv 2510.02746), its redteam-C08 item and the C08.md qualifier citing it; X8 added to the node Experiments on lead request. Sorts after review-round5-C08.",
+ "method": "Hashes recomputed (sha256sum) on the docs/lab/pdf copies; text re-read with pdftotext (-layout for tables); identity by OpenAlex single-work lookups (bearer key header, about 1 req/s), arXiv API and DataCite. Counting unaffected: the reviewed items are contrary entries, not counted links.",
+ "contrary_reviews": [
+  {
+   "reason": "C08-R3",
+   "work_key": "gere2025-notationerrors",
+   "reviewer": "independent-review-round6-C08",
+   "identity": "ok (OpenAlex W4416369344, DOI 10.48550/arxiv.2510.02746; arXiv API 2510.02746v1, 2025-10-03; authors Géré, Audebert, Jacquemard)",
+   "locator_checked": "yes (docs/lab/pdf/arxiv-2510.02746.pdf sha256 c30c7bd0... matches; Abstract, Sec 1 Fig. 1, Sec 2.1.2, Sec 4.2 Table 2, Sec 5 read)",
+   "accurate": "yes after fixes",
+   "verdict": "opposes (narrows) R3; valid contrary",
+   "directness": "direct (MusicXML files measured with a named reader, Partitura)",
+   "notes": "All numbers verified: 65/235 (28%) individual errors in 692/36,496 bars (1.9%); 35/170 contextual; 100/235 (about 42%) overall; MuseScore 4.5.2, Dorico 6.0.22, Verovio 4.2.0 in Fig. 1; quote verbatim. Fixes: (1) the 35 contextual failures are 32 rule violations, 2 partly parsed scores and 1 two-part score (Sec 4.2.2), now stated; (2) the 480-divisions default applies to unusual tuplets in MuseScore up to 4.4, locator reworded; (3) limitation 'late-breaking style, 2 main pages plus appendix' was wrong: the PDF has 10 pages, 8 including references plus 2 appendix pages; added the authors' note that ASAP scores were not written by professionals; (4) cache_path moved from the volatile scratch download to docs/lab/pdf. Same fixes applied to the redteam-C08 item; its openalex_rerun summary now separates the 28% duration conflicts from the 42% flagged for any error."
+  }
+ ],
+ "node_review": {
+  "node": "argument-nodes/C08.md",
+  "verdict": "revise, applied",
+  "comment": "Qualifier 'MusicXML duration fields can conflict (42% of 235 ASAP scores)' was unfair: 42% is all flagged errors (duration plus contextual); duration-field conflicts are 65/235 = 28%. Reworded to 'conflicted in 28% of 235 ASAP scores (Géré et al. 2025)'. X8 added to Experiments as requested; to stay at 275 words, wording was compressed without changing meaning (design statements, R2 numbers, duration/staff, 'per format', diff-tool/metric qualifier). Word count 275 (node_words.py)."
+ },
+ "cache_path_fixes": "All docs/pdf/... paths in C08.json (2 source_url_notes) and redteam-C08.json (17 pdf_path values) now point to docs/lab/pdf/...; every target file exists there.",
+ "remaining": "Other C08 entries still marked 'awaiting re-review' (RP-145 reconcile items such as SeraEdit and the C08-R4 contraries) were outside this scope and are unchanged.",
+ "totals": {
+  "contrary_reviewed": 1,
+  "fixed": 1,
+  "node_fixes": 1
+ }
+}
