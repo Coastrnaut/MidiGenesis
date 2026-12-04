@@ -163,7 +163,7 @@ values equal that program's `--version --json`.
 
 ### Functional Requirements
 
-- **FR-001**: Every version the workspace service commits (root, commits, merges, promotions) MUST record four
+- **FR-001**: Every version the workspace service commits (root, edits, restores, merges, promotions) MUST record four
   provenance values: compiler (identity and full version), `/fp` mode, build type and engine version, each 1..64 bytes.
 - **FR-002**: The workspace store MUST refuse a version whose recorded provenance value is empty or longer than 64 bytes
   with the existing diagnostic `ws.store.constraint`.
