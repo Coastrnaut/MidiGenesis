@@ -63,6 +63,24 @@ judgements of quality ([metrics](../metrics/README.md)). `render` uses the built
 (`midigenesis-osc-v1`), not a SoundFont; sampled preview with a user-installed FluidSynth is a studio feature
 ([instrument preview](instrument-preview.md)).
 
+`midigenesis adherence ref.mgproj --brief brief.json` checks the piece against a brief and prints one JSON document
+(`midigenesis.adherence/1`): the prompt items (tempo, key, meter, duration, genre, instruments) and the structure items
+(sections by order with their bars, energy, roles, motif return and key; song roles and excluded pitch classes), each
+hard or soft, with requested and actual values and, for structure items, the exact region. The brief is a JSON object
+(`schema` `midigenesis.brief/1`, all fields optional: `prompt`, `tempo`, `key` such as `"D minor"`, `meter` such as
+`"3/4"`, `duration_seconds`, `genre`, `instruments`, `plan` (a song plan object), `sections` (`label`, `bars`, `energy`,
+`required_roles`, `excluded_roles`, `motif_return`, `key`), `required_roles`, `excluded_roles`,
+`excluded_pitch_classes`, `energy_tolerance`) or an MGL plan file (its KEY, TEMPO, METER, SECTIONs and track ROLEs);
+`--prompt TEXT` checks a prompt alone. A prompt is compiled offline; nothing contacts a model. Violations are reported
+in the JSON (exit 0); exit 2 usage, 3 unreadable file, 4 malformed brief, 5 an invalid brief value (for example an
+unknown field, `adherence.brief.field`). The key item compares the requested key with the declared key and shows the
+key estimated from the notes. Over MCP the same check is `evaluate.adherence`.
+
+```
+{"schema":"midigenesis.brief/1","tempo":128,"key":"D minor","meter":"4/4","required_roles":["drums","bass"],
+ "sections":[{"label":"intro","bars":16}]}
+```
+
 ### 3. Export a production bundle and reproduce it
 
 ```console mg-verify

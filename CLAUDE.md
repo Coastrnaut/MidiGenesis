@@ -39,10 +39,13 @@ Engineering plans, round folders, release, security, research register and repor
   BEFORE merging or gating its work; keep a ready queue of next features with briefs; an unrecorded predecessor
   is not a blocker (disjoint files plus a divergence note); gates and CI never hold a slot empty. Check the
   running agent count at every notification.
-- **Gates skip the Debug tests**: always use
-  `scripts/run-gates.ps1 -Steps "configure,build-debug,build-release,test-release,core-configure,core-build-release,core-test-release"`
-  (Debug is still built as a compile check; owner 2026-12-03: core tests run on the Release core build, ~45 s instead
-  of ~210 s, and the Debug core build is left to CI). Test presets run ctest in parallel (`jobs` 16); mark any test that shares
+- **Gates skip Debug**: always use
+  `scripts/run-gates.ps1 -Steps "configure,build-release,test-release,core-configure,core-build-release,core-test-release"`
+  (owner 2026-12-04: the local gate no longer builds Debug; CI keeps the Debug compile check for the full and the core
+  build. Owner 2026-12-03: core tests run on the Release core build). CI skips docs-only pushes (docs/lab/**,
+  specs/rp-*/**, top-level *.md) and caches compiles with sccache on CI only. Round 5 scope is frozen (owner
+  2026-12-04): new fixes get Round 6 IDs. After each merge run `ctest --preset windows-msvc-release -R
+  "^(governance|docs)\." -j 8` on main. Test presets run ctest in parallel (`jobs` 16); mark any test that shares
   files with others `RUN_SERIAL`.
 - **Speed rules (owner, 2026-11-30)**: worktree agents build Release only (no Debug build; the
   lead gate and CI still compile Debug). Research/design-only features (no C++/CMake changes) skip native builds and
@@ -61,7 +64,10 @@ Engineering plans, round folders, release, security, research register and repor
   3. The lead skips local re-verification when a branch already contains current main and has a green full-suite
      log; the gate is the backstop.
   4. A spec or plan edit that changes no FR/SC id gets a wording note (`ledger.py wording`) instead of a re-gate.
-  5. Batch gates run on a schedule (about every 2 h), not when everything is ready.
+  5. Batch gates run on a schedule (about every 2 h), not when everything is ready. Lesson 2026-12-04: MG-621/638/639
+     sat merged but unrecorded for hours because a fixed gate failure was not re-gated while more branches were
+     merged. The moment a gate failure is fixed, re-gate that commit in a gate worktree and keep merging meanwhile;
+     at every notification, if no gate runs and main has unrecorded merged features, start one.
   6. A failing batch gate still blocks the whole batch (per-feature recording despite unrelated failures rejected).
   7. Features estimated over 3 h are split; the largest are scheduled first.
   8. A change to a passed feature becomes a new MG ID (or next round), never a reopen.

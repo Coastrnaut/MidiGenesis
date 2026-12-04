@@ -8,8 +8,11 @@
 //   constructs a provider and never sends anything itself except in run(), which calls the provider it is handed.
 // - receive() checks the reply: the MGL text (first fenced block or from the `MGL` header line, at most 64 KiB) must
 //   load and validate (mgl::checkPlan) and the derived MG-452 PlanDraft must pass validatePlanDraft. The model supplies
-//   the title, tempo, metre, sections and (when the person left it empty) the key; the person's prompt, genre, mood,
-//   target duration, instruments, constraints and enabled task kinds are kept. An invalid first reply gets exactly one
+//   the title, sections and (when the person left it empty) the key; the person's prompt, genre, mood, target duration,
+//   instruments, constraints, enabled task kinds, tempo and metre are kept. Research mismatch item 11b (2026-12-03): a
+//   plan TEMPO or METER different from the brief's never replaces it; each difference is a PlanDivergence (brief value
+//   and plan value) stored with the result and shown with the proposal, and the plan's value is adopted only when the
+//   person chooses it (adoptPlanValue on the reviewed draft); the adoption record says which divergences were adopted. An invalid first reply gets exactly one
 //   repair turn (a second recorded request naming the reason codes); provider failures, refusals and truncation are
 //   never repaired or resent. The outcome is stored as one `plan.llm.result` event (proposed with the MGL and draft as
 //   blobs and the provenance, refused with bounded reasons, or provider_failed) before it is returned for display.
@@ -107,6 +110,23 @@ struct FallbackAnnouncement {
     bool shown = false;
 };
 
+// Research mismatch item 11b: a plan value that differs from the person's brief. The brief's value stays in the draft.
+inline constexpr const char* kDivergenceTempo = "tempo";
+inline constexpr const char* kDivergenceMeter = "meter";
+struct PlanDivergence {
+    std::string field;  // tempo | meter
+    std::string brief;  // the brief's value as text ("120", "4/4"), kept in the draft
+    std::string plan;   // the plan's value as text, adopted only by the person's choice
+    bool operator==(const PlanDivergence&) const = default;
+};
+// "The plan proposes tempo 140 BPM; your brief's 120 BPM is kept (choose the plan's value to use it)."
+std::string divergenceText(const PlanDivergence& d);
+// The person's explicit choice of the plan's value: the draft with that field set to `d.plan`. A malformed value or an
+// unknown field leaves the draft unchanged.
+PlanDraft adoptPlanValue(const PlanDraft& draft, const PlanDivergence& d);
+// Whether `draft` carries the plan's value of `d` (used for the adoption record).
+bool usesPlanValue(const PlanDraft& draft, const PlanDivergence& d);
+
 enum class LlmPlanStatus { Proposed, NeedsRepair, Refused, ProviderFailed, OfflineFallback, Uncertain };
 std::string_view llmPlanStatusName(LlmPlanStatus s);  // proposed | needs_repair | refused | provider_failed | offline_fallback | uncertain
 
@@ -133,6 +153,7 @@ struct LlmPlanCheck {
     std::string lintText;                 // planLintText of the report ("" when not linted)
     std::size_t lintErrors = 0, lintWarnings = 0;
     std::vector<PlanReason> advisories;   // plan.kit.* and lint warnings, not refusal reasons unless enforced
+    std::vector<PlanDivergence> divergences;  // item 11b: plan tempo / metre that differ from the brief (brief kept)
 };
 LlmPlanCheck checkLlmPlanReply(std::string_view reply, const PlanDraft& base);
 LlmPlanCheck checkLlmPlanReply(std::string_view reply, const PlanDraft& base, const PlanCheckOptions& options);
@@ -184,6 +205,7 @@ struct LlmPlanOutcome {
     PlanProvenance provenance;
     std::string failureKind, failureCode;  // provider_failed
     std::string refusedMgl;  // MG-624, refused: the kept MGL text the reasons point into ("" when the reply had none)
+    std::vector<PlanDivergence> divergences;  // item 11b, proposed: stored with the result before it is shown
 };
 
 struct PlanStep {
@@ -208,6 +230,8 @@ struct PlanAttemptView {
     std::string refusedMglHash;
     bool refusedMglMissing = false;  // recorded but not in this copy (e.g. a portable archive left it out)
     int repairs = 0;                 // person repairs stored for this attempt
+    std::vector<PlanDivergence> divergences;  // item 11b: of the stored proposal
+    std::vector<std::string> adoptedDivergences;  // item 11b: fields whose plan value the person adopted
 };
 
 struct PlanAdoption {
