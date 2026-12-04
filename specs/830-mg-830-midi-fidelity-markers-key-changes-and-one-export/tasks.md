@@ -42,8 +42,8 @@
 - [X] T014 Update `docs/guides/daw-compatibility.md` and `docs/guides/workspace-cli.md` (report lines on every MIDI path; markers and key changes kept on import)
 - [X] T015 Test-count check: `ctest --preset windows-msvc-release -N -R "^(core\.r6_smf_import_markers|core\.r6_smf_import_key_changes|cli\.r6_export_report_every_path|unit\.r6_mcp_export_report)"` gives `Total Tests: 4`
 - [X] T016 Run the four named tests in windows-msvc-release (below-normal, -j 8); core-release build and tests: skipped in the slot (B6, the gate covers them)
-- [ ] T017 Merge main (committed at once), Release build, full Release ctest `-j 8`; rerun load-related timeouts alone and record both counts
-- [ ] T018 Write `.autonomy/evidence/MG-830/midi-fidelity.md` (commands, exit codes, log sha256, revision); checklist count 0 (`grep -c "\- \[ \]" checklists/*.md`); P9 report
+- [X] T017 Merge main (committed at once), Release build, full Release ctest `-j 8`; rerun load-related timeouts alone and record both counts
+- [X] T018 Write `.autonomy/evidence/MG-830/midi-fidelity.md` (commands, exit codes, log sha256, revision); checklist count 0 (`grep -c "\- \[ \]" checklists/*.md`); P9 report
 
 ## Dependencies
 
