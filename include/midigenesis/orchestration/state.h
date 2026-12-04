@@ -259,7 +259,7 @@ std::optional<IntentConstraint> constraintFromJson(const Json& j);
 // Builds a snapshot (motif library, timeline, lock summary, sorted constraints) for a project.
 Snapshot buildSnapshot(mgl::Project project, std::vector<IntentConstraint> constraints, std::uint64_t sequence, std::uint64_t parent);
 
-// Independent lock invariant (FR-006): empty when every locked track (by name), note (by id), chord (exact event)
+// Independent lock invariant (FR-006): empty when every locked track (by track id, MG-829 rule below), note (by id), chord (exact event)
 // and section (by label) of `before` is present and identical in `after`, except the items in `exempt`
 // ("track:X", "note:N", "chord:I", "section:L") whose lock the user changed. A locked section is also violated
 // ("section:L") when the material in its bar range [barToTick(startBar), barToTick(startBar + bars)) of `before`
