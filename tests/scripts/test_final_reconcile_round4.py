@@ -35,14 +35,15 @@ class FinalReconcileRound4SummaryTest(r3.FinalReconcileRound3Test):
 
     def setUp(self):
         super().setUp()
+        self.layout("round 4 layout", self.build_round4_layout)
+
+    def build_round4_layout(self):
         arch = self.repo / "docs" / "lab" / "engineering" / "rounds" / "archive" / "autocreator-round3.md"
         (self.repo / "docs/lab/engineering/autocreator.md").replace(arch)
         (self.repo / "docs/lab/engineering/autocreator.md").write_text(plan_text(582, ROUND4_PLAN_LAST) + amendment_text(AMENDMENT),
                                                   encoding="utf-8", newline="\n")
         self.extend(with_amendment=True)
         self.save()
-        git(self.repo, "add", "-A")
-        git(self.repo, "commit", "-q", "-m", "round 4 layout")
 
     def edit(self, rel, old, new):
         super().edit("docs/lab/engineering/rounds/archive/autocreator-round3.md" if rel == "docs/lab/engineering/autocreator.md" else rel, old, new)

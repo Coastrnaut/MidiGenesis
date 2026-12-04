@@ -18,3 +18,6 @@ docs/lab/engineering/research/source-register.md text eol=lf merge=union
 # MG-651 structural MCP goldens, tool catalogue and pin manifest: LF so the update front end and the tests see one byte form
 tests/fixtures/mcp/interop/* text eol=lf
 tests/fixtures/pins-manifest.json text eol=lf
+# MG-649 sealed holdout: the hash file (and R6-235's unsealed copies) must stay byte-exact; the shared schema is LF
+tests/fixtures/r6/holdout/** -text
+tests/fixtures/r6/brief-targets.schema.json text eol=lf
