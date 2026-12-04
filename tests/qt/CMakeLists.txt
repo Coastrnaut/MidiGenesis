@@ -226,6 +226,16 @@ if(MIDIGENESIS_BUILD_QT)
              costPanelUncertainAfterReopen costPanelKeyboardAndNames)
     set_tests_properties(gui.r6_composer_respects_session_limits gui.r6_cost_panel_shows_spend PROPERTIES RUN_SERIAL TRUE TIMEOUT 300
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-834 (R6-258, RP-178 F5-07): the Run controls' Promote draft merges the draft into main (main edits made after
+    # the draft was created are kept; conflicts refuse with the items listed). Offscreen, scripted MOCK candidates only.
+    mg_test_program(mg_studio_tests test_r6_promote_merges_main_edits ${CMAKE_CURRENT_SOURCE_DIR}/r6/drafts_provenance/test_promote_merges_main_edits.cpp)
+    target_link_libraries(test_r6_promote_merges_main_edits PRIVATE mg_core mg_gui Qt6::Test Qt6::Core Qt6::Widgets Qt6::Network)
+    target_compile_definitions(test_r6_promote_merges_main_edits PRIVATE MG_FIXTURE_DIR="${MG_FIXTURE_DIR}" MG_ARTIFACT_DIR="${CMAKE_BINARY_DIR}/artifacts")
+    set_target_properties(test_r6_promote_merges_main_edits PROPERTIES AUTOMOC ON)
+    mg_apply_flags(test_r6_promote_merges_main_edits)
+    add_test(NAME gui.r6_promote_merges_main_edits COMMAND mg_studio_tests test_r6_promote_merges_main_edits)
+    set_tests_properties(gui.r6_promote_merges_main_edits PROPERTIES RUN_SERIAL TRUE TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-530/MG-537: these suites turn accessibility on through the platform accessibility object (as Qt's own
     # accessibility tests do); QAccessible::setActive(true) does not make QAccessible::isActive() true in Qt 6.8.
     # Qt 6.8 defines Qt6::GuiPrivate with Qt6::Gui; newer Qt (6.11) ships it as a separate package.
