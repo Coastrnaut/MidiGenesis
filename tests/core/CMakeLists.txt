@@ -250,6 +250,14 @@ add_test(NAME core.r6_studio_core_host COMMAND mg_core_tests r6_studio_core_chec
 add_test(NAME core.r6_exit_table_unified COMMAND mg_core_tests r6_studio_core_check exit_table "${PROJECT_SOURCE_DIR}/docs/cli/studio-cli.md")
 set_tests_properties(core.r6_studio_envelope core.r6_studio_exit_codes core.r6_studio_dry_run core.r6_studio_core_host
                      core.r6_exit_table_unified PROPERTIES PASS_REGULAR_EXPRESSION "r6_studio_core_check: OK")
+# MG-666 (R6-002): statistics parity program (links mg_core only, every preset): paired_stats.h against published worked
+# examples here; governance.r6_stats_parity compares the Python package scripts/r6/stats with its `write` output.
+mg_test_program(mg_core_tests r6_stats_parity r6/runner/stats_parity.cpp)
+target_link_libraries(r6_stats_parity PRIVATE mg_core)
+mg_apply_flags(r6_stats_parity)
+add_test(NAME core.r6_stats_parity_reference COMMAND mg_core_tests r6_stats_parity reference
+         "${CMAKE_CURRENT_SOURCE_DIR}/r6/runner/fixtures/published_examples.json")
+set_tests_properties(core.r6_stats_parity_reference PROPERTIES PASS_REGULAR_EXPRESSION "r6_stats_parity_reference: OK")
 
 # MG-660 (R6-047): Qt-free privacy checks. core.r6_tool_result_redaction: planted secrets in tool answers and earlier
 # tool-call inputs never reach the recorded payload (JSON credential fields, third-party keys, cap, musical text kept).
