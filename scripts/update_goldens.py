@@ -224,10 +224,14 @@ def scan_literals(root: Path, roots):
 
 
 def registered_tests(root: Path):
+    """Text in which every registered test name occurs: the tests' CMake files plus the names of the globbed Qt unit
+    tests (tests/unit/test_*.cpp registers a test named after the file stem)."""
     names = set()
     for rel in repo_files.repo_files(root):
         if rel.startswith("tests/") and (rel.endswith("CMakeLists.txt") or rel.endswith(".cmake")):
             names.add((root / rel).read_text(encoding="utf-8", errors="replace"))
+        elif rel.startswith("tests/unit/test_") and rel.endswith(".cpp"):
+            names.add(" " + rel.rsplit("/", 1)[1][: -len(".cpp")] + " ")
     return "\n".join(names)
 
 
