@@ -49,6 +49,7 @@ C03,C03-R1,doi:10.1109/taffc.2017.2737984,Herremans2019morpheus,Sec 5.2-5.4 (PDF
 C03,C03-R1,thesis:anders2007-strasheela,Anders2007composing,Sec 1.2 (pp.2-3); Sec 9.3 'Random Variable Ordering without Recomputation' (p.184); Sec 11.2 'User-Guided Search Process' and 'Integrating Soft Constraints' (pp.204-205),indirect,independent-review-round11-C03,supports,True
 C03,C03-R1,doi:10.5281/zenodo.849479,Keller2007a,Sec I and V (pp.330-331); Sec VII-VIII (p.332); Sec IX-XI (pp.332-334); Sec XV Evaluation (p.335); Sec XVI (p.336),indirect,independent-review-round11-C03,supports,True
 C03,C03-R1,doi:10.1023/a:1009897225381,Pachet2001musical,"Sec 1.1 last paragraph; Sec 1.4; Sec 2.3 (harmonisation plan then realisation); Sec 2.4 last paragraph; Sec 3 'Conclusion: Is the Problem Solved Now?' (author preprint, unpaginated)",indirect,independent-review-round11-C03,supports,True
+C03,C03-R1,doi:10.1016/j.eswa.2013.05.071,,"Sec 3, Eq 1 (pp.7-8); Sec 3 soft vs hard rules and Table 1 (p.8); Sec 4.1 initial feasible fragment and feasible-only neighbourhoods (p.10), Sec 4.2 (p.12); Sec 6, Table 3 and 2304-run full factorial (p.15); Table 4 R2 0.9836 (p.16); Table 6 (p.18); Fig 6 mean plots (p.19); Fig 7-8, 0.556776 vs about 10 random (p.20); subjective listening and conclusion (p.21); Appendix A (p.21 ff.)",direct (stance: qualifies),,,False
 C03,C03-R2,arxiv:2208.14345,Lu2022meloform,Sec 3.1 (PDF pp.3-4); Sec 4.2 (PDF pp.5-6),indirect,independent-rereview-C01-C02-C03-C17,partial,False
 C03,C03-R2,doi:10.1109/taffc.2017.2737984,Herremans2019morpheus,Sec 5.2 (PDF p.6); Sec 7.2 and Fig. 10 (PDF pp.10-11),direct,independent-review-round4-C03,supports,True
 C03,C03-R2,doi:10.5281/zenodo.849860,Wallis2011a,"Sec 2.3-2.4 and Table 1 (rule-based generation and parameter mapping); Sec 3.3, Table 2 and Figs 4-5 (results); Sec 4",direct,independent-review-round4-C03,supports,True
@@ -81,7 +82,7 @@ C04,C04-R2,doi:10.1145/3643757,Bairi2024codeplan,Abstract; Sec 5.1 RQ1 (Table 3)
 C04,C04-R2,doi:10.1109/icra57147.2024.10610676,Chen2024scalable,"Sec IV-C Results, Table I, Fig. 6 (pp. 4-5)",direct,independent-review-round3-C04,supports,True
 C04,C04-R2,arxiv:2610.06481,Xue2026aecp,"Abstract; Sec 5 (RQ1), Table 1",direct,independent-review-round6-C04,supports,True
 C04,C04-R3,arxiv:2306.09896,Olausson2024is,"Sec 4.2, Fig. 5; Sec 1 contributions",direct,independent-review-round5-C04,supports,True
-C04,C04-R3,arxiv:2402.08115,Stechly2024on,"Sec 1 (pp. 1-2); Sec 5, Table 1 and Table 2, Fig. 2 (pp. 6-8)",indirect,independent-rereview-a,supports,True
+C04,C04-R3,arxiv:2402.08115,Stechly2025on,"Sec 1 (pp. 1-2); Sec 5, Table 1 and Table 2, Fig. 2 (pp. 6-8)",indirect,independent-rereview-a,supports,True
 C04,C04-R3,arxiv:2407.00215,McAleese2024llm,Sec 1 and Fig 1 (p2); Sec 3.4 FSBS trade-off (p8),indirect,independent-review-round3-C04,supports,True
 C04,C04-R3,arxiv:2206.05802,Saunders2022selfcritiquing,Sec 1 contribution (1) and Fig 1 (p2); Sec 3.4 assistance results (p8); Sec 5 GDC gaps (summary p3),indirect,independent-review-round3-C04,supports,True
 C04,C04-R3,doi:10.1145/3654777.3676450,,Sec 1 (p1-2); Sec 5.2.2 (p6); Sec 7 user study findings (p7-9),indirect,independent-review-round3-C04,partial,False
@@ -136,7 +137,7 @@ C06,C06-R3,doi:10.1038/s41598-025-27846-5,Adnan2025measuring,Abstract (p. 1); Ta
 C06,C06-R3,arxiv:2411.17501,Stroebl2024the,"Abstract and Sec 1 (p. 1); Fig. 4 (optimal K, p. 4)",indirect,independent-review-round5-C06,supports,True
 C06,C06-R4,arxiv:2310.01798,Huang2024large,"Sec 3.2, Tables 2-3",direct,independent-review-round3-C06,supports,True
 C06,C06-R4,doi:10.1162/tacl_a_00713,Kamoi2024when,Abstract; Sec 4-5.1,indirect,independent-review-round3-C06,supports,True
-C06,C06-R4,arxiv:2402.08115,Stechly2024on,"Sec 5, Table 2 and Fig. 2 (pp. 6-7)",direct,independent-review-round3-C06,supports,True
+C06,C06-R4,arxiv:2402.08115,Stechly2025on,"Sec 5 (pp. 7-8), Fig. 2 (p. 7), Table 2 (p. 8) (ICLR 2025 pagination)",direct,independent-review-round3-C06,supports,True
 C06,C06-R4,arxiv:2407.00215,McAleese2024llm,Fig 1 (p2); Sec 3 results (p8),direct,independent-review-round3-C06,partial,False
 C06,C06-R4,doi:10.1145/3613904.3642495,,Sec 5.1 (p4),indirect,independent-review-round3-C06,partial,False
 C06,C06-R4,doi:10.31224/7995,Ding2026executable,Sec 3.5 (PDF p.6); Sec 6.1 RQ1 (PDF p.10-11); Sec 6.2 E9 (PDF p.12),direct,independent-review-round3-C06,supports,True
@@ -319,7 +320,7 @@ C14,C14-R1,doi:10.1007/s10710-017-9307-y,,Abstract; Sec. 3.1 Multi-Objective Opt
 C14,C14-R1,arxiv:2511.17879,Wu2026generative,Sec. 1 and Fig. 1 (pp. 1-2); Tables 1-2 (p. 15),direct,independent-review-round3-C14,partial,False
 C14,C14-R1,arxiv:1811.02549,,Sec. 1 (p. 2); Sec. 3 Temperature sweep and Fig. 1 (pp. 3-4),indirect,independent-review-round3-C14,partial,False
 C14,C14-R1,doi:10.23919/eusipco63237.2025.11226365,,Abstract and Sec I (p. 1); Sec II Eqs. 1-5 (p. 2); Sec V and Table I (p. 5); Sec VI (p. 5) (arXiv v1 pages),indirect,independent-review-round7-C14,partial,False
-C14,C14-R2,arxiv:2405.01480,Akhter2024common,"Sec 2.2 ""Weighted sum method"", Fig. 2 (p. 6); Sec 1 summary (p. 3)",indirect,independent-review-round3-C14,supports,True
+C14,C14-R2,arxiv:2405.01480,Akhter2026common,"Sec 2.2 ""Weighted sum method"", Fig. 2 (p. 6); Sec 1 summary (p. 3)",indirect,independent-review-round3-C14,supports,True
 C14,C14-R2,doi:10.5281/zenodo.849964,Freitas2011melody,Sec 3 (p. 4) and Sec 4 results,direct,independent-review-round3-C14,supports,True
 C14,C14-R2,arxiv:2407.01502,Kapoor2025ai,"Sec 2.2, Fig. 1 (pp. 3-4)",direct,independent-review-round3-C14,supports,True
 C14,C14-R2,doi:10.1145/3514233,,Abstract; Sec. 1 RQ findings (pp. 4-5); Sec. 5.1 RQ1 (p. 18); Sec. 5.2 RQ2 (pp. 21-24),indirect,independent-review-round3-C14,partial,False

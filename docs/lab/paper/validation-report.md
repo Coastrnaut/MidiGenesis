@@ -3,9 +3,9 @@
 - Claims with worker output: 20 of 20
 - Reasons: 80 (target 80; bounds 60-100); per claim: C01 4, C02 4, C03 4, C04 4, C05 4, C06 4, C07 4, C08 4, C09 4, C10 4, C11 4, C12 4, C13 4, C14 4, C15 4, C16 4, C17 4, C18 4, C19 4, C20 4
 - Reasons with >=2 verified links: 80; blocked: 0
-- Links proposed: 470; verified and counted: 372 (target 240; bounds 120-300)
+- Links proposed: 471; verified and counted: 372 (target 240; bounds 120-300)
 - Unique works cited by counted links: 298
-- Links without any review: 2
+- Links without any review: 3
 - Indirect counted links: 163
 - Duplicate study within a reason (counted twice): 0
 
@@ -40,7 +40,7 @@
 - Retkowski2024frechet: C03-R4, C13-R2
 - Dong2024selfcollaboration: C04-R1, C04-R2
 - Wu2022ai: C04-R1, C05-R4
-- Stechly2024on: C04-R3, C06-R4
+- Stechly2025on: C04-R3, C06-R4
 - Yang2024sweagent: C05-R2, C05-R3
 - Kung1981on: C07-R1, C07-R2
 - Haerder1983principles: C07-R2, C09-R1
