@@ -27,7 +27,7 @@ This feature fixes both. It contacts no provider and changes no offline behaviou
 ### Session 2026-12-04
 
 - Q: Does any test contact a provider? → A: No: scripted detect runners and a scripted Claude connect only.
-- Q: Why not reuse the existing start-screen test "cancelled flow changes nothing"? → A: It uses a mock flow that never accepts anything, so it cannot see F1-02; the new test drives the real studio flow.
+- Q: Why not reuse the existing start-screen test `test_start_screen::cancelledFlowChangesNothing`? → A: It uses a mock flow that never accepts anything, so it cannot see F1-02; the new test drives the real studio flow (FR-005, `gui.r6_connect_cancel_restores_offer`).
 - Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound connections, 0 USD.
 
 ## User Scenarios & Testing *(mandatory)*
