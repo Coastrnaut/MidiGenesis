@@ -3268,6 +3268,72 @@
     "passes": "pass 1 63e2d3e5, pass 2 6b2eeb7c, pass 3 686fe3c9^",
     "reviews": "reeval-paper (23 findings), review-ms-v2 (20 findings) all answered in specs/rp-165-manuscript-v2/status.md"
    }
+  },
+  {
+   "id": "RP-166",
+   "title": "Gate and CI time and flakiness profile: per-step and per-test wall time from recent gate logs and windows-ci runs, slowest tests, flaky or cancelled runs, RUN_SERIAL candidates; ranked speed proposals for engineering",
+   "kind": "engineering-support",
+   "priority": "P1",
+   "acceptance": "docs/lab/eng-support/gate-time-profile.md with measured numbers (source log named per number), top-20 slowest tests, flaky list with run ids, and >=5 ranked proposals each with expected saving and acceptance criteria",
+   "status": "in_progress",
+   "evidence": [],
+   "blockers": [],
+   "spec": "specs/rp-166-gate-time-profile"
+  },
+  {
+   "id": "RP-167",
+   "title": "Engineering process friction from the ledger and git history: attempts per feature, re-gates, stale-evidence and checklist failures, merge conflicts, golden re-pins; root causes and process proposals",
+   "kind": "engineering-support",
+   "priority": "P1",
+   "acceptance": "docs/lab/eng-support/process-friction.md: counts per cause with commit or ledger references, top-5 time sinks, >=5 proposals each with acceptance criteria; no claim without a reference",
+   "status": "in_progress",
+   "evidence": [],
+   "blockers": [],
+   "spec": "specs/rp-167-process-friction"
+  },
+  {
+   "id": "RP-168",
+   "title": "Claims-versus-code delta audit on current origin/main: verify the open paper-code-mismatch items, and find new mismatches between docs (docs/, specs contracts, CLI help, MCP tool descriptions) and code",
+   "kind": "engineering-support",
+   "priority": "P1",
+   "acceptance": "docs/lab/eng-support/claims-code-delta.md: each item with file:line evidence on a named origin/main commit, severity, and a proposed fix with acceptance test; open items in docs/lab/round6/paper-code-mismatches.md re-checked",
+   "status": "in_progress",
+   "evidence": [],
+   "blockers": [],
+   "spec": "specs/rp-168-claims-code-delta"
+  },
+  {
+   "id": "RP-169",
+   "title": "Studio CLI scriptability matrix for the Round 6 experiments: for each experiments-r6.md entry, which steps the existing midigenesis/midigenesis_ws CLIs already run (verified by running them), which are missing, and a minimal CLI contract for the gaps",
+   "kind": "engineering-support",
+   "priority": "P1",
+   "acceptance": "docs/lab/eng-support/cli-scriptability.md: per-experiment step table (exists/missing, command tried, exit code), a consolidated list of missing commands with proposed syntax, JSON output fields and exit codes, mapped to R6 feature ids",
+   "status": "in_progress",
+   "evidence": [],
+   "blockers": [],
+   "spec": "specs/rp-169-cli-scriptability"
+  },
+  {
+   "id": "RP-170",
+   "title": "Golden and fixture churn: how often goldens, oracles and pinned hashes are re-pinned per merge, which tests cause it, and proposals for more stable oracles (property or tolerance oracles, generated goldens)",
+   "kind": "engineering-support",
+   "priority": "P1",
+   "acceptance": "docs/lab/eng-support/golden-churn.md: churn counts per fixture file over git history with commits, top churners, cost estimate, >=4 proposals with acceptance criteria",
+   "status": "in_progress",
+   "evidence": [],
+   "blockers": [],
+   "spec": "specs/rp-170-golden-churn"
+  },
+  {
+   "id": "RP-171",
+   "title": "Round 6 prompt dry-run: walk 6 representative Round 6 feature prompts through S1-S4.1 on paper to find ambiguity, missing inputs, impossible steps or conflicts with the repo, and fix them in the generator",
+   "kind": "engineering-support",
+   "priority": "P1",
+   "acceptance": "specs/rp-171-r6-prompt-dryrun/status.md lists every finding with the generator fix applied; build_proposal.py re-rendered; validate_round6.py 0 errors",
+   "status": "in_progress",
+   "evidence": [],
+   "blockers": [],
+   "spec": "specs/rp-171-r6-prompt-dryrun"
   }
  ],
  "baseline_note": "Pinned 2026-12-03 at origin/main 6e97dd06 (previous value aa2f8a9c did not match docs/research.md, which names 00e82f9b; changes since 00e82f9b are listed in baseline.md).",
