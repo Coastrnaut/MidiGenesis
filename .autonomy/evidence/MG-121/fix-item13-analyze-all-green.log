@@ -1,0 +1,23 @@
+# MG-121 follow-up, mismatch item 13 green: Release, ctest -R ^(cli.|docs.|governance.) -j 8
+        Start  756: cli.analyze_all_metrics
+        Start  770: cli.analyze_profile_setup
+ 17/279 Test  #770: cli.analyze_profile_setup ..........................   Passed    0.03 sec
+ 23/279 Test  #756: cli.analyze_all_metrics ............................   Passed    4.31 sec
+        Start  838: cli.mgl_gate_e1_analyze
+167/279 Test  #838: cli.mgl_gate_e1_analyze ............................   Passed    0.15 sec
+        Start  836: cli.mgl_gate_d1_analyze
+176/279 Test  #836: cli.mgl_gate_d1_analyze ............................   Passed    0.17 sec
+        Start  738: cli.analyze
+180/279 Test  #738: cli.analyze ........................................   Passed    0.11 sec
+        Start  755: cli.analyze_melody_source
+230/279 Test  #755: cli.analyze_melody_source ..........................   Passed    0.26 sec
+        Start  771: cli.analyze_profile_project
+        Start  772: cli.analyze_profile_explicit_derived
+        Start  773: cli.analyze_profile_unknown
+241/279 Test  #771: cli.analyze_profile_project ........................   Passed    0.04 sec
+        Start  774: cli.analyze_profile_default
+242/279 Test  #772: cli.analyze_profile_explicit_derived ...............   Passed    0.04 sec
+243/279 Test  #773: cli.analyze_profile_unknown ........................   Passed    0.06 sec
+245/279 Test  #774: cli.analyze_profile_default ........................   Passed    0.04 sec
+100% tests passed out of 279
+Total Test time (real) = 721.36 sec

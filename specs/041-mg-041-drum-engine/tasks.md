@@ -10,3 +10,9 @@
 ## Dependencies
 
 Tests before implementation; gate run after all tasks; evidence recorded last.
+
+## Follow-up (2026-12-03, paper/code mismatch item 15)
+
+- [x] F001 The `energy` parameter description of every drums_* strategy states exactly what the engine does (0 to 0.5
+  play the same base pattern; style thresholds above 0.5); engine output unchanged. Recorded under MG-621 (commit
+  fix(MG-621), evidence .autonomy/evidence/MG-621/fix-item15-density-drum-energy-{red,green}.log).
