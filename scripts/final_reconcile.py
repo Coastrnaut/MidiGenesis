@@ -111,7 +111,7 @@ ROUND4_OWNER_CHECKS = (
      "docs/lab/engineering/rounds/round4/accessibility-gate.md"),
     ("SCREENSHOT-REVIEW", "Owner visual review of the native screenshots", ("MG-609",), "docs/lab/engineering/rounds/round4/handoff.md"),
     ("LISTENING", "Owner listening with approved instruments and speakers", ("MG-092", "MG-127", "MG-294"),
-     "docs/guides/owner-validation.md"),
+     "docs/lab/owner/owner-validation.md"),
     ("MIDI-DEVICE", "Actual MIDI input and output device (loopMIDI, then a physical device)", ("MG-521", "MG-523"),
      "scripts/owner/midi-device-check.ps1"),
     ("GPU-CONSOLE", "GPU check at the physical console on a quiet host", ("MG-429",),
@@ -130,7 +130,7 @@ ROUND5_OWNER_CHECKS = (
     ("REAL-SONG-R5", "Real Claude and local Qwen song and album production run within the owner spend cap",
      ("MG-642",), "docs/lab/engineering/rounds/round5/round5-plan.md"),
     ("BLIND-LISTENING-R5", "Owner blind A/B listening of the Round 5 songs with the preference loop", (),
-     "docs/guides/listening-loop.md"),
+     "docs/lab/owner/listening-loop.md"),
     ("PROMPT-AB-R5", "Real prompt A/Bs of the prompt kit and the songwriter guide under an owner cap (no benefit "
      "claimed before the result)", (), "specs/625-mg-625-prompt-kit-in-the-product/contracts/ab-protocol.md"),
 )
