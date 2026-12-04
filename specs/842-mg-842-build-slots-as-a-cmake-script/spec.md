@@ -8,6 +8,14 @@
 
 **Input**: User description: "MG-842 (R6-266) Build slots as a CMake script. Why: theme T34 (Portable C++ tooling); informs paper reasons C20-R3 (inventory.md; moves no claim reason). Who: people and agents using the MidiGenesis CLI and MCP tools, and experiment runners. What must be true when done: slots are prepared and released by a portable CMake script. Acceptance scenarios: on a scratch clone, prepare/check/release/list produce the same git state and the same refusals as agent_slot.ps1 (dirty slot refused, failed pre-merge refused); tests named here pass. Failure that must be detectable: a dirty slot is released, or a slot state differs from the PowerShell version. Lead overrides: agent_slot.ps1 is in live use; do not delete it or change its behaviour in this feature; parity proven in throwaway temporary repositories; parity recorded in .autonomy/evidence/MG-842/parity.md and switch-over steps in .autonomy/evidence/MG-842/switch.md."
 
+## Clarifications
+
+### Session 2026-12-04
+
+- Q: Does it touch the live slots? → A: Tests use a scratch clone only.
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound connections, 0 USD.
+- Q: Does agent_slot.ps1 become a wrapper in this feature? → A: No (lead override 2026-12-04): agent_slot.ps1 stays unchanged and in use; the wrapper and the switch-over steps are prepared in .autonomy/evidence/MG-842/switch.md and applied by the lead after a check.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Prepare, list and release a warm build slot with one standard CMake command (Priority: P1)
