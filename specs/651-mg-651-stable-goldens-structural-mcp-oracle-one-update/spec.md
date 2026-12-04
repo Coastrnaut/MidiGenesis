@@ -16,6 +16,15 @@ merges caused by those goldens, and one model-reference text edit cascading into
 makes golden maintenance cheap without weakening any determinism pin the paper relies on. It is test infrastructure only:
 no product behaviour changes.
 
+## Clarifications
+
+### Session 2026-12-04
+
+- Q: Does this feature weaken determinism? → A: No: the listed determinism pins stay byte-exact; only whole-stdout MCP goldens become structural, and their protocol shape stays exact (FR-001, FR-013, User Story 6).
+- Q: Which regeneration paths merge? → A: The MCP golden refresh script, `regression_tool repin` and `round5_journeys_check --write-oracles` become classes of the one front end (FR-006).
+- Q: Why is this feature scheduled first? → A: It changes test infrastructure that later features extend; scheduling it after the bootstrap keeps every later golden on the new rules (Assumptions).
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound connections, 0 USD (FR-014).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A tool addition changes one golden line (Priority: P1)
@@ -224,7 +233,7 @@ The paper's determinism result rests on byte-exact replay. This feature must not
   `tests/`.
 - **FR-013**: The determinism fixtures `tests/fixtures/regression/library_v*.txt`, `tests/fixtures/mgl/corpus/corpus.json`
   and `tests/fixtures/mgl/compile/oracle.json` MUST stay byte-identical, and the five determinism tests MUST pass.
-- **FR-014**: All new checks MUST be offline, read only the repository and planted temporary copies, run with
+- **FR-014**: All new checks MUST be offline (zero outbound connections, no provider contact, 0 USD), read only the repository and planted temporary copies, run with
   `python -I` or CMake script mode, and store no credentials; no product source changes; mg_core stays Qt-free.
 - **FR-015**: The new tests MUST be registered in one self-contained include block so they can move with the per-area
   test list split.
@@ -254,5 +263,7 @@ The paper's determinism result rests on byte-exact replay. This feature must not
 - The planted registry and server live in `tests/r6/goldens/`; they never contact a network or provider.
 - The re-pin cause check is wired as a self-test plus a range mode for the lead; wiring it into the pre-merge freshness
   step belongs to the process-tooling feature (R6-250).
+- The feature is scheduled right after the Round 6 bootstrap; every later build feature that edits files under
+  `tests/` follows the rules introduced here.
 - Hash constant means a 64-digit lowercase hexadecimal SHA-256 literal.
 - Previous full-text composed prompt pins stay recorded in comments and in the MG-628 protocol for history.
