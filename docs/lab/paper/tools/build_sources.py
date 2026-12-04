@@ -439,6 +439,16 @@ def main():
         w = works[match]
         w["compared_system"] = s["system"]
         w["compared_row"] = s["work"]
+        if s["dois"] and not w["meta"].get("doi"):
+            w["meta"]["doi"] = s["dois"][0]
+        for extra in s["dois"]:
+            if extra == norm_doi(w["meta"].get("doi") or "") or ("doi:" + extra) in works:
+                continue
+            # a second DOI in the row is the copy actually read (e.g. an author deposit), kept as its own record
+            works["doi:" + extra] = {"work_key": "doi:" + extra, "hashes": [], "source_urls": [], "cache_paths": [],
+                                     "uses": [], "meta": {"title": w["meta"].get("title", "") + " (copy read)",
+                                                          "doi": extra, "version": "deposit"},
+                                     "version_notes": [], "compared_system": s["system"], "compared_row": s["work"]}
         for aid, v in s["arxiv_versions"].items():
             if aid == w["meta"].get("arxiv"):
                 w["version_notes"].append(aid + v)
@@ -617,7 +627,7 @@ def main():
     summ = {
         "works": len(records),
         "works_with_counted_link": sum(1 for r in records if any(u["verdict"] == "counted" for u in r["used_in"])),
-        "compared_systems": sum(1 for r in records if r["compared_system"]),
+        "compared_systems": len({r["compared_system"] for r in records if r["compared_system"]}),
         "links_total": sum(1 for u in uses if u["kind"] == "link"),
         "contrary_entries": sum(1 for u in uses if u["kind"] == "contrary"),
         "counted_links": len(counted_links),
