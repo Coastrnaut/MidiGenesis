@@ -25,6 +25,15 @@ that no longer match what main does:
 This feature corrects the four statements and adds one automated check per statement, so a future change to the code
 or the ledger that makes a statement false again fails a named test.
 
+## Clarifications
+
+### Session 2026-12-04
+
+- Q: Should a cross-compiler test replace scoping the determinism claim? → A: Scoping now; the cross-compiler hash comparison is mismatch item 16 and stays with the E01 census, so this feature changes no build.
+- Q: May a historical (gated) spec be edited? → A: Only an appended amendment note with the commit; the original text stays readable. Under the Round 6 process rules the note is the appended file `specs/215-mg-215-genre-specialist/amendments/001.md`, and the gated `spec.md` stays byte-identical.
+- Q: Who owns the README wording? → A: This feature; the paper text is the research lead's.
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound connections, 0 USD.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - README round status cannot drift from the ledger (Priority: P1)
@@ -180,6 +189,9 @@ commit (fails), and on a planted amendment whose stated thresholds differ from t
   Release suite; no product source, C++ or build-target change is made, so the Qt-free core is untouched.
 - **FR-012**: An evidence file `.autonomy/evidence/MG-650/claims-docs-check.json` MUST record, per check, the command,
   exit code, log sha256 and the revision.
+- **FR-013**: The feature MUST NOT contact any provider, change offline or network behaviour, change any build
+  configuration or spend money (0 USD); cross-compiler hash comparison stays with the E01 census (mismatch item 16).
+- **FR-014**: The README wording is owned by this feature; nothing under docs/lab/paper/ is edited.
 
 ### Key Entities
 
