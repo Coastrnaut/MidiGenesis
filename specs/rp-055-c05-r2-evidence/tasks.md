@@ -125,3 +125,7 @@ MVP = US1 (third link). Then US2 note, US3 trail.
 - [X] T046 Update the two screening-C05.csv lead rows to full_text/include citing review-round7-C05, with Fernandes keyed doi:10.48550/arxiv.2609.34994, per review-round7-C05 fixes_needed 3 and FR-012 (partial)
 - [X] T047 Extend the C05-R2 argument_note final sentence with the review's wording_proposals text naming both music studies (still 4 sentences), per review-round7-C05 fixes_needed 4 and FR-006 (partial)
 - [X] T048 Add a wording_log entry recording the round-7 screening and the argument_note change, leaving the RP-055 and review-round3 history as is, and confirm by simulated integrate.py counting that C05-R2 stays 4 counted / 2 direct, per review-round7-C05 fixes_needed 5 and FR-009 (partial)
+
+## OpenAlex identity follow-up (2026-12-03)
+
+- [X] T049 Resolve the two 'openalex pending (429)' markers in docs/lab/paper/lit/C05.json with the bearer key: IteraSong arxiv:2611.29225 -> W7239380243, Fernandes et al. doi:10.48550/arxiv.2609.34994 -> W7214754139 (titles exact; same ID as C07); re-screen both at full text via the arXiv API and the cached PDFs (sha256 equal): decisions unchanged (include); log in lit/search-log-C05.jsonl
