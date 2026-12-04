@@ -5,6 +5,8 @@ only the `pass-probe` / `fail-probe` steps). Checks: a persistent detached gate 
 current main), evidence mirrored into the main checkout with the pinned commit as source_revision, refusal to move a
 worktree that has tracked changes, -Resume against the run's pinned commit after main moved on, and -Resume reusing
 the run's recorded step list (never the default list; a different -Steps is refused).
+Also: the gate ctest steps rerun failures once (--repeat until-pass:2) and known-flaky.txt lists the tests that passed
+only on the rerun (flaky-probe step), next to the step logs and mirrored with them.
 """
 import hashlib
 import json
@@ -143,6 +145,28 @@ class RunGatesWorktreeTest(unittest.TestCase):
         self.assertEqual(r.returncode, 7, r.stdout + r.stderr)
         self.assertIn("[skip] pass-probe", r.stdout)
         self.assertNotIn("cmake", r.stdout)
+
+    def test_ctest_steps_rerun_failures_once(self):
+        # Owner 2026-12-04: every gate ctest step reruns a failure once (--repeat until-pass:2).
+        text = SCRIPT.read_text(encoding="utf-8")
+        for preset in ("windows-msvc-debug", "windows-msvc-release", "windows-msvc-core-debug",
+                       "windows-msvc-core-release"):
+            self.assertIn(f"@('ctest', '--preset', '{preset}', '--repeat', 'until-pass:2')", text)
+
+    def test_known_flaky_list_written_and_mirrored(self):
+        r = self.gates("-GateWorktree", "-Steps", "pass-probe,flaky-probe")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)  # a pass on the rerun counts as passed
+        self.assertIn("[flaky] probe.flaky", r.stdout)
+        [run] = self.runs()
+        for root in (self.main, self.gate):  # next to the step logs, mirrored into the main checkout
+            flaky = root / ".autonomy" / "evidence" / "MG-999" / run / "known-flaky.txt"
+            self.assertEqual(flaky.read_text(encoding="utf-8"), "probe.flaky\n")
+        m = self.manifest(run)
+        self.assertEqual(sorted(m), sorted(["feature", "run_id", "source_revision", "worktree_dirty", "kind",
+                                            "environment", "requested_steps", "steps", "gate_worktree"]))
+        r = self.gates("-Steps", "pass-probe")  # no test step: no list written
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertNotIn("[flaky]", r.stdout)
 
     def test_unknown_commit_is_refused(self):
         r = self.gates("-Commit", "no-such-rev", "-Steps", "pass-probe")
