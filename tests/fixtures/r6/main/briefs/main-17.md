@@ -1,0 +1,2 @@
+<!-- provenance: main-17, written for MidiGenesis by a Claude Code agent session (model claude-opus-5-5) on 2026-12-04 for MG-659 (R6-004); prose composed for this project, not derived from any song, no artist imitation. The brief text is every line after this one. -->
+A deeper house groove: D minor, common time, tempo 120. Make the arrangement 48 bars from top to tail. Warm chords, a steady kick, a syncopated bassline, and a pared-back lead that enters later on.

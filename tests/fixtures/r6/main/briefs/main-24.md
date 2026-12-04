@@ -1,0 +1,2 @@
+<!-- provenance: main-24, written for MidiGenesis by a Claude Code agent session (model claude-opus-5-5) on 2026-12-04 for MG-659 (R6-004); prose composed for this project, not derived from any song, no artist imitation. The brief text is every line after this one. -->
+Chamber miniature in E minor, waltz time at 103 BPM, 28 bars. Structure: an exposition of 8 bars presenting the main motif, an episode of 8 bars that develops it in a related key area, a return of 8 bars bringing the motif back, and a short coda of 4 bars ending on the tonic.

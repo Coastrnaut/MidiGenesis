@@ -1,0 +1,857 @@
+{
+  "schema": "midigenesis.r6.planted_transform_seeds.v1",
+  "feature": "MG-659",
+  "family": 20261203,
+  "rule": "seed = 20261203 + 1000 * (transform index + 1) + song number (transform index 0..6 in list order)",
+  "transforms": [
+    "transpose",
+    "re_rhythm",
+    "ornament",
+    "inner_voice",
+    "reharmonise",
+    "fragment",
+    "augment"
+  ],
+  "entries": [
+    {
+      "song": "main-01",
+      "transform": "transpose",
+      "seed": 20262204
+    },
+    {
+      "song": "main-01",
+      "transform": "re_rhythm",
+      "seed": 20263204
+    },
+    {
+      "song": "main-01",
+      "transform": "ornament",
+      "seed": 20264204
+    },
+    {
+      "song": "main-01",
+      "transform": "inner_voice",
+      "seed": 20265204
+    },
+    {
+      "song": "main-01",
+      "transform": "reharmonise",
+      "seed": 20266204
+    },
+    {
+      "song": "main-01",
+      "transform": "fragment",
+      "seed": 20267204
+    },
+    {
+      "song": "main-01",
+      "transform": "augment",
+      "seed": 20268204
+    },
+    {
+      "song": "main-02",
+      "transform": "transpose",
+      "seed": 20262205
+    },
+    {
+      "song": "main-02",
+      "transform": "re_rhythm",
+      "seed": 20263205
+    },
+    {
+      "song": "main-02",
+      "transform": "ornament",
+      "seed": 20264205
+    },
+    {
+      "song": "main-02",
+      "transform": "inner_voice",
+      "seed": 20265205
+    },
+    {
+      "song": "main-02",
+      "transform": "reharmonise",
+      "seed": 20266205
+    },
+    {
+      "song": "main-02",
+      "transform": "fragment",
+      "seed": 20267205
+    },
+    {
+      "song": "main-02",
+      "transform": "augment",
+      "seed": 20268205
+    },
+    {
+      "song": "main-03",
+      "transform": "transpose",
+      "seed": 20262206
+    },
+    {
+      "song": "main-03",
+      "transform": "re_rhythm",
+      "seed": 20263206
+    },
+    {
+      "song": "main-03",
+      "transform": "ornament",
+      "seed": 20264206
+    },
+    {
+      "song": "main-03",
+      "transform": "inner_voice",
+      "seed": 20265206
+    },
+    {
+      "song": "main-03",
+      "transform": "reharmonise",
+      "seed": 20266206
+    },
+    {
+      "song": "main-03",
+      "transform": "fragment",
+      "seed": 20267206
+    },
+    {
+      "song": "main-03",
+      "transform": "augment",
+      "seed": 20268206
+    },
+    {
+      "song": "main-04",
+      "transform": "transpose",
+      "seed": 20262207
+    },
+    {
+      "song": "main-04",
+      "transform": "re_rhythm",
+      "seed": 20263207
+    },
+    {
+      "song": "main-04",
+      "transform": "ornament",
+      "seed": 20264207
+    },
+    {
+      "song": "main-04",
+      "transform": "inner_voice",
+      "seed": 20265207
+    },
+    {
+      "song": "main-04",
+      "transform": "reharmonise",
+      "seed": 20266207
+    },
+    {
+      "song": "main-04",
+      "transform": "fragment",
+      "seed": 20267207
+    },
+    {
+      "song": "main-04",
+      "transform": "augment",
+      "seed": 20268207
+    },
+    {
+      "song": "main-05",
+      "transform": "transpose",
+      "seed": 20262208
+    },
+    {
+      "song": "main-05",
+      "transform": "re_rhythm",
+      "seed": 20263208
+    },
+    {
+      "song": "main-05",
+      "transform": "ornament",
+      "seed": 20264208
+    },
+    {
+      "song": "main-05",
+      "transform": "inner_voice",
+      "seed": 20265208
+    },
+    {
+      "song": "main-05",
+      "transform": "reharmonise",
+      "seed": 20266208
+    },
+    {
+      "song": "main-05",
+      "transform": "fragment",
+      "seed": 20267208
+    },
+    {
+      "song": "main-05",
+      "transform": "augment",
+      "seed": 20268208
+    },
+    {
+      "song": "main-06",
+      "transform": "transpose",
+      "seed": 20262209
+    },
+    {
+      "song": "main-06",
+      "transform": "re_rhythm",
+      "seed": 20263209
+    },
+    {
+      "song": "main-06",
+      "transform": "ornament",
+      "seed": 20264209
+    },
+    {
+      "song": "main-06",
+      "transform": "inner_voice",
+      "seed": 20265209
+    },
+    {
+      "song": "main-06",
+      "transform": "reharmonise",
+      "seed": 20266209
+    },
+    {
+      "song": "main-06",
+      "transform": "fragment",
+      "seed": 20267209
+    },
+    {
+      "song": "main-06",
+      "transform": "augment",
+      "seed": 20268209
+    },
+    {
+      "song": "main-07",
+      "transform": "transpose",
+      "seed": 20262210
+    },
+    {
+      "song": "main-07",
+      "transform": "re_rhythm",
+      "seed": 20263210
+    },
+    {
+      "song": "main-07",
+      "transform": "ornament",
+      "seed": 20264210
+    },
+    {
+      "song": "main-07",
+      "transform": "inner_voice",
+      "seed": 20265210
+    },
+    {
+      "song": "main-07",
+      "transform": "reharmonise",
+      "seed": 20266210
+    },
+    {
+      "song": "main-07",
+      "transform": "fragment",
+      "seed": 20267210
+    },
+    {
+      "song": "main-07",
+      "transform": "augment",
+      "seed": 20268210
+    },
+    {
+      "song": "main-08",
+      "transform": "transpose",
+      "seed": 20262211
+    },
+    {
+      "song": "main-08",
+      "transform": "re_rhythm",
+      "seed": 20263211
+    },
+    {
+      "song": "main-08",
+      "transform": "ornament",
+      "seed": 20264211
+    },
+    {
+      "song": "main-08",
+      "transform": "inner_voice",
+      "seed": 20265211
+    },
+    {
+      "song": "main-08",
+      "transform": "reharmonise",
+      "seed": 20266211
+    },
+    {
+      "song": "main-08",
+      "transform": "fragment",
+      "seed": 20267211
+    },
+    {
+      "song": "main-08",
+      "transform": "augment",
+      "seed": 20268211
+    },
+    {
+      "song": "main-09",
+      "transform": "transpose",
+      "seed": 20262212
+    },
+    {
+      "song": "main-09",
+      "transform": "re_rhythm",
+      "seed": 20263212
+    },
+    {
+      "song": "main-09",
+      "transform": "ornament",
+      "seed": 20264212
+    },
+    {
+      "song": "main-09",
+      "transform": "inner_voice",
+      "seed": 20265212
+    },
+    {
+      "song": "main-09",
+      "transform": "reharmonise",
+      "seed": 20266212
+    },
+    {
+      "song": "main-09",
+      "transform": "fragment",
+      "seed": 20267212
+    },
+    {
+      "song": "main-09",
+      "transform": "augment",
+      "seed": 20268212
+    },
+    {
+      "song": "main-10",
+      "transform": "transpose",
+      "seed": 20262213
+    },
+    {
+      "song": "main-10",
+      "transform": "re_rhythm",
+      "seed": 20263213
+    },
+    {
+      "song": "main-10",
+      "transform": "ornament",
+      "seed": 20264213
+    },
+    {
+      "song": "main-10",
+      "transform": "inner_voice",
+      "seed": 20265213
+    },
+    {
+      "song": "main-10",
+      "transform": "reharmonise",
+      "seed": 20266213
+    },
+    {
+      "song": "main-10",
+      "transform": "fragment",
+      "seed": 20267213
+    },
+    {
+      "song": "main-10",
+      "transform": "augment",
+      "seed": 20268213
+    },
+    {
+      "song": "main-11",
+      "transform": "transpose",
+      "seed": 20262214
+    },
+    {
+      "song": "main-11",
+      "transform": "re_rhythm",
+      "seed": 20263214
+    },
+    {
+      "song": "main-11",
+      "transform": "ornament",
+      "seed": 20264214
+    },
+    {
+      "song": "main-11",
+      "transform": "inner_voice",
+      "seed": 20265214
+    },
+    {
+      "song": "main-11",
+      "transform": "reharmonise",
+      "seed": 20266214
+    },
+    {
+      "song": "main-11",
+      "transform": "fragment",
+      "seed": 20267214
+    },
+    {
+      "song": "main-11",
+      "transform": "augment",
+      "seed": 20268214
+    },
+    {
+      "song": "main-12",
+      "transform": "transpose",
+      "seed": 20262215
+    },
+    {
+      "song": "main-12",
+      "transform": "re_rhythm",
+      "seed": 20263215
+    },
+    {
+      "song": "main-12",
+      "transform": "ornament",
+      "seed": 20264215
+    },
+    {
+      "song": "main-12",
+      "transform": "inner_voice",
+      "seed": 20265215
+    },
+    {
+      "song": "main-12",
+      "transform": "reharmonise",
+      "seed": 20266215
+    },
+    {
+      "song": "main-12",
+      "transform": "fragment",
+      "seed": 20267215
+    },
+    {
+      "song": "main-12",
+      "transform": "augment",
+      "seed": 20268215
+    },
+    {
+      "song": "main-13",
+      "transform": "transpose",
+      "seed": 20262216
+    },
+    {
+      "song": "main-13",
+      "transform": "re_rhythm",
+      "seed": 20263216
+    },
+    {
+      "song": "main-13",
+      "transform": "ornament",
+      "seed": 20264216
+    },
+    {
+      "song": "main-13",
+      "transform": "inner_voice",
+      "seed": 20265216
+    },
+    {
+      "song": "main-13",
+      "transform": "reharmonise",
+      "seed": 20266216
+    },
+    {
+      "song": "main-13",
+      "transform": "fragment",
+      "seed": 20267216
+    },
+    {
+      "song": "main-13",
+      "transform": "augment",
+      "seed": 20268216
+    },
+    {
+      "song": "main-14",
+      "transform": "transpose",
+      "seed": 20262217
+    },
+    {
+      "song": "main-14",
+      "transform": "re_rhythm",
+      "seed": 20263217
+    },
+    {
+      "song": "main-14",
+      "transform": "ornament",
+      "seed": 20264217
+    },
+    {
+      "song": "main-14",
+      "transform": "inner_voice",
+      "seed": 20265217
+    },
+    {
+      "song": "main-14",
+      "transform": "reharmonise",
+      "seed": 20266217
+    },
+    {
+      "song": "main-14",
+      "transform": "fragment",
+      "seed": 20267217
+    },
+    {
+      "song": "main-14",
+      "transform": "augment",
+      "seed": 20268217
+    },
+    {
+      "song": "main-15",
+      "transform": "transpose",
+      "seed": 20262218
+    },
+    {
+      "song": "main-15",
+      "transform": "re_rhythm",
+      "seed": 20263218
+    },
+    {
+      "song": "main-15",
+      "transform": "ornament",
+      "seed": 20264218
+    },
+    {
+      "song": "main-15",
+      "transform": "inner_voice",
+      "seed": 20265218
+    },
+    {
+      "song": "main-15",
+      "transform": "reharmonise",
+      "seed": 20266218
+    },
+    {
+      "song": "main-15",
+      "transform": "fragment",
+      "seed": 20267218
+    },
+    {
+      "song": "main-15",
+      "transform": "augment",
+      "seed": 20268218
+    },
+    {
+      "song": "main-16",
+      "transform": "transpose",
+      "seed": 20262219
+    },
+    {
+      "song": "main-16",
+      "transform": "re_rhythm",
+      "seed": 20263219
+    },
+    {
+      "song": "main-16",
+      "transform": "ornament",
+      "seed": 20264219
+    },
+    {
+      "song": "main-16",
+      "transform": "inner_voice",
+      "seed": 20265219
+    },
+    {
+      "song": "main-16",
+      "transform": "reharmonise",
+      "seed": 20266219
+    },
+    {
+      "song": "main-16",
+      "transform": "fragment",
+      "seed": 20267219
+    },
+    {
+      "song": "main-16",
+      "transform": "augment",
+      "seed": 20268219
+    },
+    {
+      "song": "main-17",
+      "transform": "transpose",
+      "seed": 20262220
+    },
+    {
+      "song": "main-17",
+      "transform": "re_rhythm",
+      "seed": 20263220
+    },
+    {
+      "song": "main-17",
+      "transform": "ornament",
+      "seed": 20264220
+    },
+    {
+      "song": "main-17",
+      "transform": "inner_voice",
+      "seed": 20265220
+    },
+    {
+      "song": "main-17",
+      "transform": "reharmonise",
+      "seed": 20266220
+    },
+    {
+      "song": "main-17",
+      "transform": "fragment",
+      "seed": 20267220
+    },
+    {
+      "song": "main-17",
+      "transform": "augment",
+      "seed": 20268220
+    },
+    {
+      "song": "main-18",
+      "transform": "transpose",
+      "seed": 20262221
+    },
+    {
+      "song": "main-18",
+      "transform": "re_rhythm",
+      "seed": 20263221
+    },
+    {
+      "song": "main-18",
+      "transform": "ornament",
+      "seed": 20264221
+    },
+    {
+      "song": "main-18",
+      "transform": "inner_voice",
+      "seed": 20265221
+    },
+    {
+      "song": "main-18",
+      "transform": "reharmonise",
+      "seed": 20266221
+    },
+    {
+      "song": "main-18",
+      "transform": "fragment",
+      "seed": 20267221
+    },
+    {
+      "song": "main-18",
+      "transform": "augment",
+      "seed": 20268221
+    },
+    {
+      "song": "main-19",
+      "transform": "transpose",
+      "seed": 20262222
+    },
+    {
+      "song": "main-19",
+      "transform": "re_rhythm",
+      "seed": 20263222
+    },
+    {
+      "song": "main-19",
+      "transform": "ornament",
+      "seed": 20264222
+    },
+    {
+      "song": "main-19",
+      "transform": "inner_voice",
+      "seed": 20265222
+    },
+    {
+      "song": "main-19",
+      "transform": "reharmonise",
+      "seed": 20266222
+    },
+    {
+      "song": "main-19",
+      "transform": "fragment",
+      "seed": 20267222
+    },
+    {
+      "song": "main-19",
+      "transform": "augment",
+      "seed": 20268222
+    },
+    {
+      "song": "main-20",
+      "transform": "transpose",
+      "seed": 20262223
+    },
+    {
+      "song": "main-20",
+      "transform": "re_rhythm",
+      "seed": 20263223
+    },
+    {
+      "song": "main-20",
+      "transform": "ornament",
+      "seed": 20264223
+    },
+    {
+      "song": "main-20",
+      "transform": "inner_voice",
+      "seed": 20265223
+    },
+    {
+      "song": "main-20",
+      "transform": "reharmonise",
+      "seed": 20266223
+    },
+    {
+      "song": "main-20",
+      "transform": "fragment",
+      "seed": 20267223
+    },
+    {
+      "song": "main-20",
+      "transform": "augment",
+      "seed": 20268223
+    },
+    {
+      "song": "main-21",
+      "transform": "transpose",
+      "seed": 20262224
+    },
+    {
+      "song": "main-21",
+      "transform": "re_rhythm",
+      "seed": 20263224
+    },
+    {
+      "song": "main-21",
+      "transform": "ornament",
+      "seed": 20264224
+    },
+    {
+      "song": "main-21",
+      "transform": "inner_voice",
+      "seed": 20265224
+    },
+    {
+      "song": "main-21",
+      "transform": "reharmonise",
+      "seed": 20266224
+    },
+    {
+      "song": "main-21",
+      "transform": "fragment",
+      "seed": 20267224
+    },
+    {
+      "song": "main-21",
+      "transform": "augment",
+      "seed": 20268224
+    },
+    {
+      "song": "main-22",
+      "transform": "transpose",
+      "seed": 20262225
+    },
+    {
+      "song": "main-22",
+      "transform": "re_rhythm",
+      "seed": 20263225
+    },
+    {
+      "song": "main-22",
+      "transform": "ornament",
+      "seed": 20264225
+    },
+    {
+      "song": "main-22",
+      "transform": "inner_voice",
+      "seed": 20265225
+    },
+    {
+      "song": "main-22",
+      "transform": "reharmonise",
+      "seed": 20266225
+    },
+    {
+      "song": "main-22",
+      "transform": "fragment",
+      "seed": 20267225
+    },
+    {
+      "song": "main-22",
+      "transform": "augment",
+      "seed": 20268225
+    },
+    {
+      "song": "main-23",
+      "transform": "transpose",
+      "seed": 20262226
+    },
+    {
+      "song": "main-23",
+      "transform": "re_rhythm",
+      "seed": 20263226
+    },
+    {
+      "song": "main-23",
+      "transform": "ornament",
+      "seed": 20264226
+    },
+    {
+      "song": "main-23",
+      "transform": "inner_voice",
+      "seed": 20265226
+    },
+    {
+      "song": "main-23",
+      "transform": "reharmonise",
+      "seed": 20266226
+    },
+    {
+      "song": "main-23",
+      "transform": "fragment",
+      "seed": 20267226
+    },
+    {
+      "song": "main-23",
+      "transform": "augment",
+      "seed": 20268226
+    },
+    {
+      "song": "main-24",
+      "transform": "transpose",
+      "seed": 20262227
+    },
+    {
+      "song": "main-24",
+      "transform": "re_rhythm",
+      "seed": 20263227
+    },
+    {
+      "song": "main-24",
+      "transform": "ornament",
+      "seed": 20264227
+    },
+    {
+      "song": "main-24",
+      "transform": "inner_voice",
+      "seed": 20265227
+    },
+    {
+      "song": "main-24",
+      "transform": "reharmonise",
+      "seed": 20266227
+    },
+    {
+      "song": "main-24",
+      "transform": "fragment",
+      "seed": 20267227
+    },
+    {
+      "song": "main-24",
+      "transform": "augment",
+      "seed": 20268227
+    }
+  ]
+}
