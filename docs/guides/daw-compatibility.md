@@ -27,7 +27,8 @@ without REAPER, and requires the newest run to be version 2 with no findings.
   - Single-track files (stems, `tracks/NN_*.mid`) imported under the song title. Version 2 names their tempo track
     after the part.
   - Same-key overlapping notes were shortened by REAPER. Version 2 ends the earlier note one tick before the restart in
-    the written file, so REAPER and the file agree.
+    the written file, so REAPER and the file agree. The rewrite is reported, not silent: `SmfExportReport` lists each
+    one and `midigenesis export` prints a `midi_rewritten:` line per rewrite (research mismatch item 10).
 - Still observed (informational): items end at the last bar with content rather than at End Of Track. All items start
   at 0, so files stay aligned.
 

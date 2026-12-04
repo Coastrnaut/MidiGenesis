@@ -119,6 +119,51 @@ private slots:
         QCOMPARE(midi::writeSmf(midi::compositionToSmf(c)), midi::writeSmf(f));
     }
 
+    // Research mismatch item 10 (C08): the v2 rewrite is reported to the caller, never silent; bytes do not change.
+    void overlapRewritesAreReported() {
+        const auto c = overlapFixture();
+        midi::SmfExportReport rep;
+        auto f = midi::compositionToSmf(c, midi::SmfExportVersion::V2, &rep);
+        QCOMPARE(midi::writeSmf(f), midi::writeSmf(midi::compositionToSmf(c)));  // same bytes as without a report
+        QCOMPARE(rep.rewrites.size(), std::size_t(3));  // 1->2, the unison 4/5 and 6->7; 2->3 is adjacent, 8 is another key
+        const auto& a = rep.rewrites[0];
+        QCOMPARE(a.track, 0);
+        QCOMPARE(a.trackName, std::string("strings"));
+        QCOMPARE(a.pitch, 60);
+        QCOMPARE(a.earlierId, StableId(1));
+        QCOMPARE(a.laterId, StableId(2));
+        QCOMPARE(a.earlierEnd, Tick(480));
+        QCOMPARE(a.earlierNewEnd, Tick(239));
+        QCOMPARE(a.laterStart, Tick(240));
+        QCOMPARE(a.laterNewStart, Tick(240));
+        const auto& u = rep.rewrites[1];
+        QCOMPARE(u.earlierId, StableId(4));
+        QCOMPARE(u.laterId, StableId(5));
+        QCOMPARE(u.earlierNewEnd, Tick(1921));
+        QCOMPARE(u.laterNewStart, Tick(1922));
+        QCOMPARE(rep.rewrites[2].earlierNewEnd, Tick(3099));
+        const auto lines = rep.describe();
+        QCOMPARE(lines.size(), std::size_t(3));
+        QCOMPARE(lines[0], std::string("track 1 'strings' key 60: note 1 at tick 0 ends at tick 239 instead of 480 before note 2 at tick 240"));
+        QCOMPARE(lines[1], std::string("track 1 'strings' key 64: note 4 at tick 1920 ends at tick 1921 instead of 2400 before note 5, "
+                                       "which restarts at tick 1922 instead of 1920"));
+        // version 1 writes the stored notes as they are: nothing is rewritten, nothing reported
+        midi::SmfExportReport v1;
+        (void)midi::compositionToSmf(c, midi::SmfExportVersion::V1, &v1);
+        QVERIFY(v1.rewrites.empty());
+    }
+
+    void bundleReturnsTheMidiRewriteReport() {
+        const auto c = overlapFixture();
+        QTemporaryDir dir;
+        exporter::BundleOptions opt;
+        opt.renderAudio = false; opt.includeVariations = false; opt.includeMusicXml = false;
+        auto res = exporter::exportBundle(c, nullptr, pathToUtf8(fs::path(dir.path().toStdString())), "bundle_rewrites", opt);
+        QVERIFY2(res.ok(), res.ok() ? "" : res.error().message.c_str());
+        QCOMPARE(res.value().midiRewritten.size(), std::size_t(3));
+        QCOMPARE(res.value().midiRewritten[0].rfind("track 1 'strings' key 60: note 1", 0), std::size_t(0));
+    }
+
     void versionOneKeepsHistoricalBytes() {
         const auto c = overlapFixture();
         auto v1 = midi::compositionToSmf(c, midi::SmfExportVersion::V1);
