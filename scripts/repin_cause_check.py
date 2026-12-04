@@ -9,7 +9,9 @@ sources (tracked files under tests/ outside tests/fixtures/) whose changed non-c
 hex literals. Each event needs one cause:
   product  the same commit changes src/**, include/** or a CMake file outside tests/;
   trailer  a message line "Re-pin-cause: <MG-n | RP-n | 7-40 hex commit sha>" (any other value is malformed);
-  reason   the commit adds a line containing the word "reason" to that fixture.
+  reason   the commit adds a reason entry to that fixture: a "reason" key ("reason": ...) or a line starting with
+           "reason:" / "reason=" (optionally after # or //), as corpus.json and the library_vN.txt headers do;
+           prose that merely contains the word does not count.
 Additions, deletions, renames and merge commits are not events. Exit 0: every event has a cause; 1: violations, one
 line each "repin: <sha12> <path>: no cause"; 2: usage error (bad range, not a git repository). Offline, read-only.
 """
@@ -23,7 +25,8 @@ from pathlib import PurePosixPath
 CAUSE_LINE = re.compile(r"^Re-pin-cause:[ \t]*(.*?)[ \t]*$", re.M)
 CAUSE_VALUE = re.compile(r"^(MG-\d+|RP-\d+|[0-9a-f]{7,40})$")
 HEX16 = re.compile(r"[0-9A-Fa-f]{16,}")
-REASON = re.compile(r"\breason\b", re.I)
+# A reason entry: a JSON key "reason" or a "reason:" / "reason=" field at the start of a (comment) line.
+REASON = re.compile(r"""(["']reason["']\s*:|^\s*(#|//)?\s*reason\s*[:=])""", re.I)
 COMMENT = re.compile(r"^\s*(//|#|/\*|\*|--|;)")
 
 

@@ -147,7 +147,8 @@ The lead verifying evidence needs to tell reproducibility pins from convenience 
 The lead reviewing a branch needs every fixture re-pin to cite why it happened. A governance check,
 `python -I scripts/repin_cause_check.py`, fails when a non-merge commit modifies an existing fixture-class file without
 one of three allowed causes: a product change in the same commit, a `Re-pin-cause: <commit sha or MG id>` line in the
-commit message, or a reason entry added to the fixture in the same commit.
+commit message, or a reason entry (a `"reason":` key, or a line starting with
+`reason:` or `reason=`) added to the fixture in the same commit.
 
 **Why this priority**: it makes silent re-pins visible; it builds on the classes of Stories 3 and 4.
 
