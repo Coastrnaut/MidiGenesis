@@ -22,7 +22,12 @@ Commands:
                             refused once the ledger declares `round5` (MG-612: the amendment list is frozen)
   validate                  enforce ledger invariants; exit 1 on any violation
   record ID MANIFEST [--tests REGEX]   attach a gate-run manifest as checks/evidence for a feature
-  set ID STATE [--blocker TEXT] [--next TEXT] [--divergence TEXT]
+  set ID STATE [--blocker TEXT] [--next TEXT] [--divergence TEXT] [--reopen-owner REASON]
+                            a feature that is `pass` is never moved to another state (no reopen: use a new MG ID or
+                            the next round) unless the owner override --reopen-owner gives a reason (recorded as a note)
+  wording ID --note TEXT    accept a spec.md/plan.md edit made after the gated revision as wording: refused unless the
+                            FR-/SC- id set of spec.md equals the gated revision's; stores the note with the git blob
+                            hashes of the current spec.md/plan.md (any later edit needs a new note)
   current ID                set the active feature
   real ID STATE [--note TEXT]          set optional external real-validation sub-gate state
   summary                   print state counts
@@ -42,7 +47,8 @@ Invariants checked by `validate`:
     sub-gate names the owner action
   * MG-146 (round-2 passes, MG-137+): every check is a step of a recorded, existing manifest with the same run id,
     command, exit code, log and hash; the manifest's source_revision equals the feature's and its tree was clean;
-    spec.md/plan.md unchanged after the gated revision (stale evidence); spec/plan/tasks/requirements checklist
+    spec.md/plan.md unchanged after the gated revision (stale evidence), except a wording change: same FR-/SC- id set
+    and a wording note whose blob hashes equal the current files; spec/plan/tasks/requirements checklist
     present, no unchecked task or checklist item, no open [NEEDS CLARIFICATION] marker
   owner-review [--write|--check]   MG-146 report of blocked features, owner sub-gates and autonomous decisions
 """
@@ -124,10 +130,13 @@ def now() -> str:
 
 
 _GIT_CACHE: dict | None = None  # filled by _prefetch_git for the duration of one validate() run (HEAD is fixed then)
+_READ_CACHE: dict | None = None  # evidence bytes hashes / manifests read once per validate() run (files are fixed then)
+_SAFE_REV = re.compile(r"[0-9A-Za-z_./~^@{}-]+")
+_SAFE_SPEC = re.compile(r"[0-9A-Za-z_.-]+(?:/[0-9A-Za-z_.-]+)*")
 
 
-def _git_run(args: tuple) -> tuple[int, str]:
-    p = subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True)
+def _git_run(args: tuple, stdin: str | None = None) -> tuple[int, str]:
+    p = subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True, input=stdin)
     return p.returncode, p.stdout.strip()
 
 
@@ -137,24 +146,136 @@ def git(*args: str) -> tuple[int, str]:
     return _git_run(args)
 
 
+def _file_sha256(p: Path) -> str:
+    if _READ_CACHE is None:
+        return hashlib.sha256(p.read_bytes()).hexdigest()
+    key = ("sha256", str(p))
+    if key not in _READ_CACHE:
+        _READ_CACHE[key] = hashlib.sha256(p.read_bytes()).hexdigest()
+    return _READ_CACHE[key]
+
+
+def _read_manifest(p: Path):
+    """Parsed manifest JSON (ValueError when unreadable); cached within one validate() run."""
+    if _READ_CACHE is None:
+        return json.loads(p.read_text(encoding="utf-8-sig"))
+    key = ("manifest", str(p))
+    if key not in _READ_CACHE:
+        try:
+            _READ_CACHE[key] = json.loads(p.read_text(encoding="utf-8-sig"))
+        except ValueError as e:
+            _READ_CACHE[key] = e
+    v = _READ_CACHE[key]
+    if isinstance(v, ValueError):
+        raise v
+    return v
+
+
+def _disk_cache_path(head: str) -> Path | None:
+    """Per-checkout file holding the git answers for one HEAD (RP-172 B). The answers of these queries never change
+    for a fixed (revision, HEAD) pair, so later `ledger.py validate` runs at the same HEAD reuse them. Only answers that
+    cannot change are kept: existing commits, ancestry of an existing commit and spec/plan diffs. MG_LEDGER_GIT_CACHE=0
+    turns it off."""
+    if os.environ.get("MG_LEDGER_GIT_CACHE", "1") == "0" or not re.fullmatch(r"[0-9a-f]{40,64}", head or ""):
+        return None
+    import tempfile
+    tag = hashlib.sha256(str(ROOT.resolve()).lower().encode("utf-8")).hexdigest()[:16]
+    return Path(tempfile.gettempdir()) / f"mg-ledger-git-{tag}.json"
+
+
+def _load_disk_cache(head: str) -> dict:
+    path = _disk_cache_path(head)
+    if path is None:
+        return {}
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+        if data.get("head") != head:
+            return {}
+        return {tuple(k): (int(rc), str(out)) for k, rc, out in data["entries"]}
+    except (OSError, ValueError, KeyError, TypeError):
+        return {}
+
+
+def _store_disk_cache(head: str, cache: dict) -> None:
+    path = _disk_cache_path(head)
+    if path is None:
+        return
+    keep = [[list(k), rc, out] for k, (rc, out) in sorted(cache.items())
+            if not (k[0] == "cat-file" and rc != 0)]  # a missing object may arrive later: never kept
+    tmp = path.with_name(f"{path.name}.{os.getpid()}.tmp")
+    try:
+        tmp.write_text(json.dumps({"head": head, "entries": keep}), encoding="utf-8")
+        tmp.replace(path)
+    except OSError:
+        try:
+            tmp.unlink()
+        except OSError:
+            pass
+
+
 def _prefetch_git(d: dict, head: str) -> None:
-    """Run the read-only git queries validate() will ask, concurrently and once per distinct query.
-    Results are identical to sequential calls; only the wall time changes."""
+    """Answer the read-only git queries validate() will ask with a few batched git calls (RP-172 B).
+
+    Per passed Round 2+ record validate() asks `cat-file -e REV^{commit}`, `merge-base --is-ancestor REV HEAD` and
+    `diff --name-only REV HEAD -- SPEC/spec.md SPEC/plan.md`. Instead of one process per record (about 580), this runs
+    one `cat-file --batch-check` for all revisions, one `rev-list HEAD` for the ancestry test and one
+    `diff --name-only --no-renames REV HEAD` per distinct revision, filtered in Python (about 41 processes). Results
+    keep the keys and the meaning of the single queries; a query that cannot be batched safely runs on its own."""
     global _GIT_CACHE
     from concurrent.futures import ThreadPoolExecutor
-    keys = set()
+    stored = _load_disk_cache(head)
+    cache: dict = {}
+    want = []  # (rev, spec_path or None)
     for f in d["features"]:
         rev = f.get("source_revision")
         if not rev or f.get("state") != "pass" or int(f["id"][3:]) < ROUND2_FIRST:
             continue
-        keys.add(("cat-file", "-e", f"{rev}^{{commit}}"))
-        keys.add(("merge-base", "--is-ancestor", rev, head))
         sp = f.get("spec_path") or ""
-        if sp and not Path(sp).is_absolute():
-            keys.add(("diff", "--name-only", rev, "HEAD", "--", f"{sp}/spec.md", f"{sp}/plan.md"))
-    keys = sorted(keys)
-    with ThreadPoolExecutor(max_workers=min(4, len(keys) or 1)) as ex:
-        _GIT_CACHE = dict(zip(keys, ex.map(_git_run, keys)))
+        sp = sp if sp and not Path(sp).is_absolute() else None
+        keys = [("cat-file", "-e", f"{rev}^{{commit}}"), ("merge-base", "--is-ancestor", rev, head)]
+        if sp:
+            keys.append(("diff", "--name-only", rev, "HEAD", "--", f"{sp}/spec.md", f"{sp}/plan.md"))
+        if all(k in stored for k in keys):
+            cache.update((k, stored[k]) for k in keys)
+        else:
+            want.append((rev, sp))
+    revs = sorted({r for r, _ in want})
+    batch = [r for r in revs if _SAFE_REV.fullmatch(r)]
+    resolved: dict = {}
+    if batch:
+        rc, out = _git_run(("cat-file", "--batch-check"), "".join(f"{r}^{{commit}}\n" for r in batch))
+        lines = out.splitlines() if rc == 0 else []
+        if len(lines) == len(batch):
+            for r, line in zip(batch, lines):
+                parts = line.split()
+                if len(parts) == 3 and parts[1] == "commit":
+                    resolved[r] = parts[0]
+                    cache[("cat-file", "-e", f"{r}^{{commit}}")] = (0, "")
+                elif line.endswith(" missing"):
+                    cache[("cat-file", "-e", f"{r}^{{commit}}")] = (1, "")
+                # anything else (ambiguous names, ...) stays uncached and is asked on its own
+    if resolved:
+        rc, out = _git_run(("rev-list", head))
+        if rc == 0:
+            reach = set(out.split())
+            for r, full in resolved.items():
+                cache[("merge-base", "--is-ancestor", r, head)] = (0, "") if full in reach else (1, "")
+    diff_revs = sorted({r for r, sp in want if sp and r in resolved and _SAFE_SPEC.fullmatch(sp)})
+
+    def full_diff(r):
+        return r, _git_run(("diff", "--name-only", "--no-renames", r, "HEAD"))
+
+    with ThreadPoolExecutor(max_workers=min(4, len(diff_revs) or 1)) as ex:
+        diffs = dict(ex.map(full_diff, diff_revs))
+    for r, sp in want:
+        if not sp or r not in diffs or diffs[r][0] != 0:
+            continue
+        paths = (f"{sp}/spec.md", f"{sp}/plan.md")
+        changed = [p for p in diffs[r][1].splitlines() if p in paths]
+        cache[("diff", "--name-only", r, "HEAD", "--", *paths)] = (0, "\n".join(changed))
+    if want:
+        _store_disk_cache(head, {**stored, **cache})
+    _GIT_CACHE = cache
 
 
 def load() -> dict:
@@ -275,12 +396,15 @@ def validate(d: dict) -> list[str]:
     by = {f["id"]: f for f in d["features"]}
     rc, head = git("rev-parse", "HEAD")
     global _GIT_CACHE
+    global _READ_CACHE
     if rc == 0:
         _prefetch_git(d, head)
+    _READ_CACHE = {}
     try:
         return _validate_body(d, errs, by, rc, head)
     finally:
         _GIT_CACHE = None
+        _READ_CACHE = None
 
 
 def _validate_body(d: dict, errs: list, by: dict, rc: int, head: str) -> list[str]:
@@ -312,7 +436,7 @@ def _validate_body(d: dict, errs: list, by: dict, rc: int, head: str) -> list[st
             log = ROOT / c.get("log", "")
             if not log.is_file():
                 errs.append(f"{fid}: missing evidence log {c.get('log')}")
-            elif hashlib.sha256(log.read_bytes()).hexdigest() != c.get("log_sha256"):
+            elif _file_sha256(log) != c.get("log_sha256"):
                 errs.append(f"{fid}: evidence hash mismatch for {c.get('log')}")
         rev = f.get("source_revision")
         if not rev:
@@ -370,7 +494,7 @@ def round2_rules(f: dict, have_git: bool) -> list[str]:
             errs.append(f"{fid}: evidence manifest {e} missing")
             continue
         try:
-            m = json.loads(mp.read_text(encoding="utf-8-sig"))
+            m = _read_manifest(mp)
         except ValueError:
             errs.append(f"{fid}: evidence manifest {e} unreadable")
             continue
@@ -402,8 +526,91 @@ def round2_rules(f: dict, have_git: bool) -> list[str]:
         # content comparison (not commit listing): merges that only bring the same text in again are not drift
         rc, out = git("diff", "--name-only", rev, "HEAD", "--", f"{f['spec_path']}/spec.md", f"{f['spec_path']}/plan.md")
         if rc == 0 and out:
-            errs.append(f"{fid}: stale evidence: spec/plan changed after gated revision {rev[:10]} ({', '.join(out.split())})")
+            why = wording_drift_problem(f, rev)
+            if why:
+                errs.append(f"{fid}: stale evidence: spec/plan changed after gated revision {rev[:10]} "
+                            f"({', '.join(out.split())}); {why}")
     return errs
+
+
+# --- wording notes (owner 2026-12-04, process speed-up item 4) ----------------------------------------------------
+# A spec.md/plan.md edit after the gated revision is accepted without a new gate only when it is wording: the set of
+# FR-/SC- identifiers in spec.md is unchanged, and the feature carries a wording note made by `ledger.py wording`
+# that pinned the git blob hashes of the edited spec.md and plan.md. Any later edit changes a hash and needs a new note.
+REQ_ID_RE = re.compile(r"\b(?:FR|SC)-\d{3,}[a-z]?\b")
+WORDING_DOCS = ("spec.md", "plan.md")
+
+
+def req_ids(text: str | None) -> set[str]:
+    return set(REQ_ID_RE.findall(text or ""))
+
+
+def committed_doc(rev: str, rel: str) -> str | None:
+    rc, out = _git_run(("show", f"{rev}:{rel}"))
+    return out if rc == 0 else None
+
+
+def doc_blob(rel: str) -> str | None:
+    """git blob hash of the working-tree file (equals HEAD:<rel> on a clean tree); None when the file is absent."""
+    if not (ROOT / rel).is_file():
+        return None
+    rc, out = _git_run(("hash-object", "--", rel))
+    return out if rc == 0 else None
+
+
+def id_set_change(f: dict, rev: str) -> str:
+    """'' when spec.md has the same FR-/SC- id set as at the gated revision, else a description of the change."""
+    rel = f"{f['spec_path']}/spec.md"
+    old = committed_doc(rev, rel)
+    if old is None:
+        return f"spec.md is missing at gated revision {rev[:10]}"
+    cur_path = ROOT / rel
+    cur = cur_path.read_text(encoding="utf-8", errors="replace") if cur_path.is_file() else ""
+    a, b = req_ids(old), req_ids(cur)
+    if a == b:
+        return ""
+    added, removed = sorted(b - a), sorted(a - b)
+    return "FR/SC id set changed (" + "; ".join(x for x in (
+        f"added {', '.join(added)}" if added else "", f"removed {', '.join(removed)}" if removed else "") if x) + ")"
+
+
+def wording_drift_problem(f: dict, rev: str) -> str:
+    """Why the spec/plan drift is not an accepted wording change ('' when it is)."""
+    note = f.get("wording_note")
+    if not note:
+        return "a wording-only change needs `ledger.py wording ID --note TEXT`; otherwise re-gate"
+    if note.get("source_revision") != rev:
+        return f"the wording note was made for gated revision {str(note.get('source_revision'))[:10]}, not {rev[:10]}"
+    for doc in WORDING_DOCS:
+        if doc_blob(f"{f['spec_path']}/{doc}") != (note.get("blobs") or {}).get(doc):
+            return f"{doc} was edited after the wording note; a further edit needs a new note"
+    change = id_set_change(f, rev)
+    return change + "; not a wording change, re-gate" if change else ""
+
+
+def cmd_wording(a) -> int:
+    d = load()
+    f = find(d, a.id)
+    note = (a.note or "").strip()
+    if not note:
+        raise SystemExit("wording: --note must not be empty")
+    rev, sp = f.get("source_revision"), f.get("spec_path") or ""
+    if not rev:
+        print(f"REFUSED {a.id}: no gated revision (source_revision) to compare against")
+        return 1
+    if not sp or Path(sp).is_absolute():
+        print(f"REFUSED {a.id}: no repository-relative spec_path")
+        return 1
+    change = id_set_change(f, rev)
+    if change:
+        print(f"REFUSED {a.id}: {change}; a requirement change is not wording: re-gate (or use a new MG ID)")
+        return 1
+    blobs = {doc: doc_blob(f"{sp}/{doc}") for doc in WORDING_DOCS}
+    f["wording_note"] = {"note": note, "source_revision": rev, "blobs": blobs, "utc": now()}
+    f["updated_utc"] = now()
+    save(d)
+    print(f"{a.id}: wording note recorded for spec.md/plan.md at gated revision {rev[:10]}")
+    return 0
 
 
 OWNER_REVIEW = ROOT / "docs" / "lab" / "engineering" / "rounds" / "round2" / "owner-review.md"
@@ -499,6 +706,13 @@ def cmd_set(a) -> int:
     if a.state not in STATES:
         raise SystemExit(f"invalid state {a.state}")
     old = f["state"]
+    if old == "pass" and a.state != "pass":
+        reason = (a.reopen_owner or "").strip()
+        if not reason:
+            print(f"REFUSED {a.id}: is pass; a passed feature is never reopened. Use a new MG ID or the next round for "
+                  f"further work (owner override: --reopen-owner \"<reason>\")")
+            return 1
+        f.setdefault("notes", []).append(f"owner reopen {now()} (pass -> {a.state}): {reason}")
     f["state"] = a.state
     if a.blocker is not None:
         f["blocker"] = a.blocker
@@ -929,7 +1143,12 @@ def main() -> int:
     p = sub.add_parser("record"); p.add_argument("id"); p.add_argument("manifest"); p.add_argument("--tests", default=None)
     p.add_argument("--replace", action="store_true", help="drop previously recorded checks/evidence"); p.set_defaults(fn=cmd_record)
     p = sub.add_parser("set"); p.add_argument("id"); p.add_argument("state"); p.add_argument("--blocker"); p.add_argument("--next")
-    p.add_argument("--divergence"); p.add_argument("--note"); p.set_defaults(fn=cmd_set)
+    p.add_argument("--divergence"); p.add_argument("--note")
+    p.add_argument("--reopen-owner", default=None, metavar="REASON",
+                   help="owner override: allow moving a passed feature to another state (reason recorded as a note)")
+    p.set_defaults(fn=cmd_set)
+    p = sub.add_parser("wording", help="accept a wording-only spec/plan edit after the gate (FR/SC ids unchanged)")
+    p.add_argument("id"); p.add_argument("--note", required=True); p.set_defaults(fn=cmd_wording)
     p = sub.add_parser("current"); p.add_argument("id"); p.set_defaults(fn=cmd_current)
     p = sub.add_parser("real"); p.add_argument("id"); p.add_argument("state"); p.add_argument("--note")
     p.add_argument("--evidence"); p.add_argument("--kind", default="real-audio-device"); p.set_defaults(fn=cmd_real)
