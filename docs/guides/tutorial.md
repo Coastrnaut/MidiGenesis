@@ -87,7 +87,7 @@ key estimated from the notes. Over MCP the same check is `evaluate.adherence`.
 $ midigenesis generate --preset progressive_trance --tempo 128 --key D:minor --seed 2026 --out ref.mid --project ref.mgproj
 wrote ref.mid ...
 $ midigenesis export ref.mgproj --dir . --name Composition_cli
-bundle ...Composition_cli files=19
+bundle ...Composition_cli files=20
 $ midigenesis reproduce Composition_cli/generation_settings.json
 identical: identical canonical MIDI
 ```
@@ -95,19 +95,22 @@ identical: identical canonical MIDI
 Add `--no-audio` to skip `preview.wav`. When notes of the same key overlap on a track, the MIDI writer (SMF export
 version 2) ends the earlier note one tick before the restart in the written file; `export` lists every such rewrite in
 `full_composition.mid` on a `midi_rewritten:` line (track, key, note ids and the old and new ticks), so the
-difference from the stored score is never silent. Bundle contents: `full_composition.mid`, `tracks\NN_<role>.mid` (one file
+difference from the stored score is never silent. Every export also writes `export_report.json`, which lists each
+detail a written file drops, changes or fixes (tempo and key changes the score cannot hold, notes of one chord notated with
+one length, duplicate pitches, same-key overlaps and more) as one item with file, kind, track, tick and pitch; `export`
+prints its path and an `export_drop:` count per kind. Bundle contents: `full_composition.mid`, `tracks\NN_<role>.mid` (one file
 per track, all with the same tempo map), `variations\` (alternative melody, bass and arrangement), `score.musicxml`,
 `preview.wav`, `composition.json`, `chord_progression.json`, `musical_structure.json`, `quality_report.json`,
-`generation_settings.json` and `manifest.json` (SHA-256 of every file). The independent oracle `oracle.cli_bundle`
+`generation_settings.json`, `export_report.json` and `manifest.json` (SHA-256 of every file). The independent oracle `oracle.cli_bundle`
 checks this bundle in CTest. Importing into a DAW has not been observed yet ([DAW compatibility](daw-compatibility.md)).
 
 ### 4. Batch, audiovisual package
 
 ```console mg-verify
 $ midigenesis batch examples/electronic_set.json --dir batch
-bundle ...Trance full length files=18
-bundle ...Techno short files=16
-bundle ...Synthwave sketch files=17
+bundle ...Trance full length files=19
+bundle ...Techno short files=17
+bundle ...Synthwave sketch files=18
 batch done=3 failed=0
 ```
 

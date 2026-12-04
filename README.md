@@ -98,7 +98,7 @@ wrote song.mid bars=160 tracks=7 notes=6970 seconds=300 engine=algorithmic
 $ midigenesis validate song.mid
 ...
 $ midigenesis export song.mgproj --dir out --name MySong
-bundle ...MySong files=19
+bundle ...MySong files=20
 $ midigenesis reproduce out/MySong/generation_settings.json
 identical: identical canonical MIDI
 ```

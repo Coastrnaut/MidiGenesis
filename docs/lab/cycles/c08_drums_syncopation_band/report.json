@@ -24,7 +24,7 @@
    "values": [
     0.2127659574468085
    ],
-   "version": 1
+   "version": 2
   },
   {
    "fingerprint": "bbcb78bb3d85c7d4de3a2a4e2b11862b550af6bfd68bf89195e1f620b506a8d9",
@@ -46,10 +46,10 @@
    "values": [
     0.2127659574468085
    ],
-   "version": 1
+   "version": 2
   },
   {
-   "fingerprint": "f9413db5204985444d761f5344272e6a6af42f505b100f3ca7ab4e23295dd9de",
+   "fingerprint": "fed78bf3cfbb91ebb3250fd69c26e2e23b8371b59567e514da63d8eda9229a7e",
    "front": 23,
    "id": "c08_drums_syncopation_band-002",
    "insideAll": false,
@@ -68,10 +68,10 @@
    "values": [
     0.2127659574468085
    ],
-   "version": 1
+   "version": 2
   },
   {
-   "fingerprint": "bbcb78bb3d85c7d4de3a2a4e2b11862b550af6bfd68bf89195e1f620b506a8d9",
+   "fingerprint": "d7dab2e059825c574d21580309f17c8c4fe1b8ef3d73b66a70ff7d3b8c095c85",
    "front": 23,
    "id": "c08_drums_syncopation_band-003",
    "insideAll": false,
@@ -90,7 +90,7 @@
    "values": [
     0.2127659574468085
    ],
-   "version": 1
+   "version": 2
   },
   {
    "fingerprint": "bcf92f93317d5c70d571807ccfed24fa5b07115851f3490946160612ed5be0cd",
@@ -112,7 +112,7 @@
    "values": [
     0.3815789473684211
    ],
-   "version": 1
+   "version": 2
   },
   {
    "fingerprint": "89168f9abc0a815c26f507b693115936c6d5925cf07f9b07194c3b7c4d5e7bc8",
@@ -134,10 +134,10 @@
    "values": [
     0.391025641025641
    ],
-   "version": 1
+   "version": 2
   },
   {
-   "fingerprint": "e4aa08369b97f189401484892b1e93e19e167bacaee8fb330119fcce4de77705",
+   "fingerprint": "a2b7e09888a8c58a1cd6c6aedb8c1768596b8c7d8da53ddd4dae47136a8c1bf7",
    "front": 14,
    "id": "c08_drums_syncopation_band-006",
    "insideAll": false,
@@ -156,10 +156,10 @@
    "values": [
     0.35714285714285715
    ],
-   "version": 1
+   "version": 2
   },
   {
-   "fingerprint": "178b002b2f4490efb79ccc87ea79c4cf41c833032597fa4b4f67b97c14f97c13",
+   "fingerprint": "300d5281344c08b9858223966bd05c301b063bd91e85f8b220df0a0f3403289d",
    "front": 3,
    "id": "c08_drums_syncopation_band-007",
    "insideAll": false,
@@ -178,7 +178,7 @@
    "values": [
     0.3881578947368421
    ],
-   "version": 1
+   "version": 2
   },
   {
    "fingerprint": "8067087805e637af99abca823b18a3c3387c6bb9cbfb4b68cae7fcb94f40df2f",
@@ -200,7 +200,7 @@
    "values": [
     0.4651639344262295
    ],
-   "version": 1
+   "version": 2
   },
   {
    "fingerprint": "c63bd48a9506b23b814ec97b03de11708e77e82d4d204107a40eca073c4ae250",
@@ -222,10 +222,10 @@
    "values": [
     0.472
    ],
-   "version": 1
+   "version": 2
   },
   {
-   "fingerprint": "15d39f88ffcd57994a93e59d2a17cefa433c4706572a0c5d1560f2f1af5cf10b",
+   "fingerprint": "123cfdf658a95181bb5cf79142444bb5de25249021a622d10e9ff1f17967440d",
    "front": 8,
    "id": "c08_drums_syncopation_band-010",
    "insideAll": false,
@@ -244,10 +244,10 @@
    "values": [
     0.4690082644628099
    ],
-   "version": 1
+   "version": 2
   },
   {
-   "fingerprint": "6a16a7e56177aeace9894e9c800f2ecc4b5f14ca5a839bcfbec44c49162c21cc",
+   "fingerprint": "b467aabeca2b4f3d650b279e85d351d559ba27f9afdaa1f87c375e317dde9ad3",
    "front": 12,
    "id": "c08_drums_syncopation_band-011",
    "insideAll": false,
@@ -266,7 +266,7 @@
    "values": [
     0.47580645161290325
    ],
-   "version": 1
+   "version": 2
   },
   {
    "fingerprint": "a8a7f9afaec0afc2fe038710b53cf33e4433223b5b1c714a144a900b17b770ec",
@@ -288,7 +288,7 @@
    "values": [
     0.413716814159292
    ],
-   "version": 1
+   "version": 2
   },
   {
    "fingerprint": "d96ca22fce8d6dfd7ee34fd7d374f3f6053b2ba107a1f6b480180e0d3538ee8f",
@@ -310,10 +310,10 @@
    "values": [
     0.4013761467889908
    ],
-   "version": 1
+   "version": 2
   },
   {
-   "fingerprint": "a8a7f9afaec0afc2fe038710b53cf33e4433223b5b1c714a144a900b17b770ec",
+   "fingerprint": "931f35bf865cb257a78c8528c409aa7bcccd7ea5e8c7216f6e3b6d2cdc2c8f15",
    "front": 0,
    "id": "c08_drums_syncopation_band-014",
    "insideAll": true,
@@ -332,10 +332,10 @@
    "values": [
     0.413716814159292
    ],
-   "version": 1
+   "version": 2
   },
   {
-   "fingerprint": "d96ca22fce8d6dfd7ee34fd7d374f3f6053b2ba107a1f6b480180e0d3538ee8f",
+   "fingerprint": "041382198f16dd8fd43d8697ddd8ce38b4feb79d208c0874fd57a4b201b515da",
    "front": 0,
    "id": "c08_drums_syncopation_band-015",
    "insideAll": true,
@@ -354,7 +354,7 @@
    "values": [
     0.4013761467889908
    ],
-   "version": 1
+   "version": 2
   },
   {
    "fingerprint": "87e5da6050fc0c5694059fef43ce9b0e1699eee15005bb605f2ee6c6d1a15c01",
@@ -376,7 +376,7 @@
    "values": [
     0.3786407766990291
    ],
-   "version": 1
+   "version": 2
   },
   {
    "fingerprint": "9417fe31171dca54987b8a8b39df2d38acd4ca94fdc0084cfd02bf46a7188693",
@@ -398,10 +398,10 @@
    "values": [
     0.3891509433962264
    ],
-   "version": 1
+   "version": 2
   },
   {
-   "fingerprint": "87e5da6050fc0c5694059fef43ce9b0e1699eee15005bb605f2ee6c6d1a15c01",
+   "fingerprint": "34ac141d4a26267e086541b066283d45264badfbc709a3fc4239ecab268433cc",
    "front": 6,
    "id": "c08_drums_syncopation_band-018",
    "insideAll": false,
@@ -420,10 +420,10 @@
    "values": [
     0.3786407766990291
    ],
-   "version": 1
+   "version": 2
   },
   {
-   "fingerprint": "9417fe31171dca54987b8a8b39df2d38acd4ca94fdc0084cfd02bf46a7188693",
+   "fingerprint": "2d63c47ace951dcab0b597ccce508e077e15ba9e23ba0b9592e89f59b2c1083a",
    "front": 2,
    "id": "c08_drums_syncopation_band-019",
    "insideAll": false,
@@ -442,7 +442,7 @@
    "values": [
     0.3891509433962264
    ],
-   "version": 1
+   "version": 2
   },
   {
    "fingerprint": "0a7dc5a7451a551827208b76367e5eb14f8adb2ae3162d00b34fce19b13eeb73",
@@ -464,7 +464,7 @@
    "values": [
     0.3644067796610169
    ],
-   "version": 1
+   "version": 2
   },
   {
    "fingerprint": "11f6fa9cc8cb91ef4902c0c091e44ba48598ebd132b7817c7debb23d49332aea",
@@ -486,10 +486,10 @@
    "values": [
     0.37083333333333335
    ],
-   "version": 1
+   "version": 2
   },
   {
-   "fingerprint": "a4a53c4b687d2313be969c7b50b329218e4e0359a9881a4954f67f42b1d7f7eb",
+   "fingerprint": "8a170e2e776bbd117420b87b829c0eb05d58a0787053cf699d781eb6f0cff88e",
    "front": 18,
    "id": "c08_drums_syncopation_band-022",
    "insideAll": false,
@@ -508,10 +508,10 @@
    "values": [
     0.3443396226415094
    ],
-   "version": 1
+   "version": 2
   },
   {
-   "fingerprint": "bf5b7a67390f83ff6008c0bbd94292ca60e16a5031a0ca4cda23632d969aa861",
+   "fingerprint": "402427b37dd54c674c4ddc73d6d012091c3f82416eef03c36c39bf8e6cd009a7",
    "front": 16,
    "id": "c08_drums_syncopation_band-023",
    "insideAll": false,
@@ -530,7 +530,7 @@
    "values": [
     0.35185185185185186
    ],
-   "version": 1
+   "version": 2
   },
   {
    "fingerprint": "26c63c05806d937cbf44f4417650d84366bea4f2c6dc238caeb6c79dfa9f618b",

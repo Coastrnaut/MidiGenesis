@@ -59,6 +59,15 @@ target_link_libraries(section_lock_notes_check PRIVATE mg_core)
 mg_apply_flags(section_lock_notes_check)
 add_test(NAME core.section_lock_notes COMMAND mg_core_tests section_lock_notes_check)
 set_tests_properties(core.section_lock_notes PROPERTIES PASS_REGULAR_EXPRESSION "section_lock_notes_check: OK")
+# MG-655 (R6-029): Qt-free note-level section locks on the commit and merge paths, and declared commit scope (every preset
+# incl. core-only).
+foreach(_r6 IN ITEMS section_lock_notes declared_scope)
+    mg_test_program(mg_core_tests r6_${_r6}_check core_standalone/r6_${_r6}_check.cpp)
+    target_link_libraries(r6_${_r6}_check PRIVATE mg_core)
+    mg_apply_flags(r6_${_r6}_check)
+    add_test(NAME core.r6_${_r6} COMMAND mg_core_tests r6_${_r6}_check)
+    set_tests_properties(core.r6_${_r6} PROPERTIES PASS_REGULAR_EXPRESSION "r6_${_r6}_check: OK")
+endforeach()
 
 # MG-324: Qt-free single writer queue check (ordered revisions under concurrency, non-blocking submission, lifecycle).
 mg_test_program(mg_core_tests workspace_writer_core_check core_standalone/workspace_writer_check.cpp)
