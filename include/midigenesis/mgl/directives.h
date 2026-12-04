@@ -74,6 +74,20 @@ std::vector<CadencePoint> cadencePoints(const Document& doc, const std::vector<C
 // bottom (two or more notes). Drums and Percussion: unchanged. A pitch already starting at the same tick: unchanged.
 void applyCadence(std::vector<Note>& notes, const CadencePoint& cp, TrackRole role, int low, int high);
 
+// MG-673 (R6-013): target pitch classes of a cadence point (as applyCadence uses them).
+std::vector<int> cadenceTargets(const CadencePoint& cp);
+// MG-673: whether one pitched cell's notes meet a cadence point after realisation. Lead, Winds, Brass: the last note
+// starting in the cadence chord has a target pitch class and lasts to the chord end (or the cell's end); Bass: the
+// first note in the cadence chord is the root; other pitched roles: the highest note starting at the chord onset (or
+// the first onset in the chord) has a target pitch class. NoNote: no note starts in the cadence chord.
+enum class CadenceCheck { Met, Missed, NoNote };
+CadenceCheck cadenceMet(const std::vector<Note>& notes, const CadencePoint& cp, TrackRole role, Tick cellEnd);
+
+// MG-673: kNoEffectCode warnings for declared section TENSION (finite, != 0.5) that the arrangement cannot realise:
+// no unmuted ENGINE cell in the section (declared but not realised), or only Drums/Percussion ENGINE cells (realised as
+// dynamics only). Path /sections/<i>/tension.
+std::vector<Diagnostic> tensionRealisationDiagnostics(const Document& doc, const Arrangement& a);
+
 // Warnings kNoEffectCode, plan order: ENERGY a TO a; VARIATION 0, or VARIATION whose cells play no engine material (theme
 // cells, muted or absent sections); DEVELOPMENT NONE, or DEVELOPMENT of a theme no engine-less active cell plays, or whose
 // every playing section holds only one statement; every HARMONY VOICING; every HARMONY with CADENCE goals.
