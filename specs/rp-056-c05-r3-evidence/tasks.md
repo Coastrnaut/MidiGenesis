@@ -121,3 +121,7 @@ MVP = US1 + US2 (both P1). US3 trail last.
 - [X] T046 Correct the OrderBench contrary (arxiv:2607.18261) in docs/lab/paper/lit/C05.json: finding with Table 1 per-model semantic success (81.3-83.0% strongest; 30.7%, 36.0%, 2.0% under schema mode; unsafe 14.3% and 41.7%), "toy" replaced by small synthetic single-turn domain in entailment, limitations and RT3-05, stance mixed, bearing, locator and locator_read; C05-R3 argument_note "2-83% semantically right across four open models"; wording_log entries, per review-round6-C05 fixes_needed 2 and FR-002/FR-011 (contradicts)
 - [X] T047 Set OrderBench review_status to "reviewed (review-round6-C05)" per review-round6-C05 fixes_needed 3 and FR-009 (partial)
 - [X] T048 Pin the Done Is Not Correct link source_url to https://arxiv.org/pdf/2611.10063v1 after checking sha256 equals cache_sha256, with a wording_log entry, per review-round6-C05 fixes_needed 5 and FR-002 (partial)
+
+## OpenAlex identity follow-up (2026-12-03)
+
+- [X] T049 Confirm the OpenAlex ID of the OrderBench contrary (W7170064029; title exact, 1 author, 2026) with the bearer key, closing review-round6-C05 unreviewed item 1 for R3; verified.identity extended in docs/lab/paper/lit/C05.json; logged in lit/search-log-C05.jsonl

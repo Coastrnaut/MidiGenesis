@@ -66,6 +66,29 @@ Json reasonsToJson(const std::vector<PlanReason>& rs) {
     return a;
 }
 
+// Item 11b: divergences as event JSON (written only when present, so earlier records hash the same).
+Json divergencesToJson(const std::vector<PlanDivergence>& ds) {
+    Json a = Json::array();
+    for (const auto& d : ds) {
+        Json o = Json::object();
+        o["field"] = Json(d.field);
+        o["brief"] = Json(d.brief);
+        o["plan"] = Json(d.plan);
+        a.push(o);
+    }
+    return a;
+}
+
+std::vector<PlanDivergence> divergencesFromJson(const Json& a) {
+    std::vector<PlanDivergence> out;
+    if (!a.isArray()) return out;
+    for (const auto& d : a.asArray())
+        if (d.isObject()) out.push_back(PlanDivergence{d["field"].asString(), d["brief"].asString(), d["plan"].asString()});
+    return out;
+}
+
+std::string meterText(int n, int d) { return std::to_string(n) + "/" + std::to_string(d); }
+
 std::vector<PlanReason> reasonsFromJson(const Json& a) {
     std::vector<PlanReason> out;
     if (!a.isArray()) return out;
@@ -351,6 +374,52 @@ std::optional<std::string> extractMgl(std::string_view reply) {
     return std::nullopt;
 }
 
+std::string divergenceText(const PlanDivergence& d) {
+    const bool tempo = d.field == kDivergenceTempo;
+    const std::string unit = tempo ? " BPM" : "";
+    return "The plan proposes " + std::string(tempo ? "tempo " : "metre ") + d.plan + unit + "; your brief's " + d.brief + unit +
+           " is kept (choose the plan's value to use it).";
+}
+
+namespace {
+bool parseMeter(const std::string& t, int& n, int& den) {
+    const auto slash = t.find('/');
+    if (slash == std::string::npos || slash == 0 || slash + 1 >= t.size()) return false;
+    const std::string a = t.substr(0, slash), b = t.substr(slash + 1);
+    if (a.size() > 2 || b.size() > 2 || a.find_first_not_of("0123456789") != std::string::npos || b.find_first_not_of("0123456789") != std::string::npos)
+        return false;
+    n = std::stoi(a);
+    den = std::stoi(b);
+    return true;
+}
+bool parseBpm(const std::string& t, int& bpm) {
+    if (t.empty() || t.size() > 3 || t.find_first_not_of("0123456789") != std::string::npos) return false;
+    bpm = std::stoi(t);
+    return true;
+}
+}  // namespace
+
+PlanDraft adoptPlanValue(const PlanDraft& draft, const PlanDivergence& d) {
+    PlanDraft out = draft;
+    if (d.field == kDivergenceTempo) {
+        int bpm = 0;
+        if (parseBpm(d.plan, bpm)) out.brief.tempoBpm = bpm;
+    } else if (d.field == kDivergenceMeter) {
+        int n = 0, den = 0;
+        if (parseMeter(d.plan, n, den)) {
+            out.brief.meterNumerator = n;
+            out.brief.meterDenominator = den;
+        }
+    }
+    return out;
+}
+
+bool usesPlanValue(const PlanDraft& draft, const PlanDivergence& d) {
+    if (d.field == kDivergenceTempo) return std::to_string(draft.brief.tempoBpm) == d.plan;
+    if (d.field == kDivergenceMeter) return meterText(draft.brief.meterNumerator, draft.brief.meterDenominator) == d.plan;
+    return false;
+}
+
 LlmPlanCheck checkLlmPlanReply(std::string_view reply, const PlanDraft& base) { return checkLlmPlanReply(reply, base, PlanCheckOptions{}); }
 
 LlmPlanCheck checkLlmPlanReply(std::string_view reply, const PlanDraft& base, const PlanCheckOptions& options) {
@@ -408,16 +477,20 @@ LlmPlanCheck checkLlmPlanReply(std::string_view reply, const PlanDraft& base, co
         addReason(out.reasons, "plan.llm.no_sections", "", "The plan has no SECTION statement.");
         return out;
     }
-    PlanDraft d = base;  // the person's brief, kinds and constraints stay
+    PlanDraft d = base;  // the person's brief (tempo and metre included), kinds and constraints stay
     if (doc.title && !trimmed(*doc.title).empty()) d.name = clip(trimmed(*doc.title), kMaxPlanNameBytes);
     if (d.brief.key.empty() && doc.key) d.brief.key = clip(doc.key->tonic + " " + doc.key->mode, kMaxPlanFieldBytes);
+    // Research mismatch item 11b: the plan's TEMPO and METER are compared with the brief, never silently adopted.
     if (!doc.tempos.empty()) {
-        const double bpm = doc.tempos.front().bpm;
-        d.brief.tempoBpm = static_cast<int>(bpm + 0.5);
+        const int bpm = static_cast<int>(doc.tempos.front().bpm + 0.5);
+        if (bpm != d.brief.tempoBpm)
+            out.divergences.push_back(PlanDivergence{kDivergenceTempo, std::to_string(d.brief.tempoBpm), std::to_string(bpm)});
     }
     if (!doc.meters.empty()) {
-        d.brief.meterNumerator = doc.meters.front().numerator;
-        d.brief.meterDenominator = doc.meters.front().denominator;
+        const int n = doc.meters.front().numerator, den = doc.meters.front().denominator;
+        if (n != d.brief.meterNumerator || den != d.brief.meterDenominator)
+            out.divergences.push_back(
+                PlanDivergence{kDivergenceMeter, meterText(d.brief.meterNumerator, d.brief.meterDenominator), meterText(n, den)});
     }
     d.sections.clear();
     for (const auto& s : doc.sections) d.sections.push_back(PlanSection{s.name, s.bars});
@@ -529,6 +602,7 @@ Result<PlanStep> SongSessionPlanner::receive(PlanAsk& ask, const ai::StructuredR
             out.status = LlmPlanStatus::Proposed;
             out.draft = std::move(check.draft);
             out.mgl = std::move(check.mgl);
+            out.divergences = std::move(check.divergences);
         } else if (ask.turn <= kMaxLlmPlanRepairTurns) {
             // One repair turn: the new request is recorded before it is handed back for sending.
             ai::StructuredRequest next = llmPlanRequest(ask.base, ask.who.model, ask.request.maxTokens, check.reasons, ask.options, check.lintText);
@@ -575,6 +649,7 @@ Result<LlmPlanOutcome> SongSessionPlanner::storeResult(const std::string& attemp
     p["status"] = Json(llmPlanStatusName(out.status));
     p["reasons"] = reasonsToJson(out.reasons);
     p["provenance"] = out.provenance.toJson();
+    if (hasPlan && !out.divergences.empty()) p["divergences"] = divergencesToJson(out.divergences);  // item 11b
     const bool keepRefused = out.status == LlmPlanStatus::Refused && !out.refusedMgl.empty();
     if (keepRefused) p[kLocalOnlyDraftField] = Json(ws::contentHash(ws::BlobKind::Draft, out.refusedMgl));
     if (out.status == LlmPlanStatus::ProviderFailed) {
@@ -645,6 +720,7 @@ Result<LlmPlanOutcome> SongSessionPlanner::planOffline(const PlanDraft& base, st
     out.status = LlmPlanStatus::OfflineFallback;
     out.draft = std::move(check.draft);
     out.mgl = std::move(check.mgl);
+    out.divergences = std::move(check.divergences);  // the built-in planner follows the brief, so normally none
     out.provenance.source = kPlanSourceOffline;
     out.provenance.provider = "offline";
     out.provenance.providerKind = ai::providerKindName(ai::ProviderKind::Offline);
@@ -680,6 +756,7 @@ Result<LlmPlanOutcome> SongSessionPlanner::repairRefused(std::string_view attemp
         out.status = LlmPlanStatus::Proposed;
         out.draft = std::move(check.draft);
         out.mgl = std::move(check.mgl);
+        out.divergences = std::move(check.divergences);
         draftBytes = planDraftToJson(out.draft).dump();
         out.provenance.personRepaired = true;
         out.provenance.mglHash = ws::contentHash(ws::BlobKind::Brief, out.mgl);
@@ -698,6 +775,7 @@ Result<LlmPlanOutcome> SongSessionPlanner::repairRefused(std::string_view attemp
     p["reasons"] = reasonsToJson(out.reasons);
     p[kLocalOnlyDraftField] = Json(ws::contentHash(ws::BlobKind::Draft, edit));
     if (check.ok) p["provenance"] = out.provenance.toJson();
+    if (check.ok && !out.divergences.empty()) p["divergences"] = divergencesToJson(out.divergences);  // item 11b
     auto tx = song_->store().write();
     if (!tx.ok()) return mapTxError(tx.error());
     auto& w = *tx.value();
@@ -778,6 +856,7 @@ Result<std::vector<PlanAttemptView>> SongSessionPlanner::history() {
             v.provenance = provenanceFromJson(p["provenance"]);
             v.failureKind = p["failure"]["kind"].asString();
             v.failureCode = p["failure"]["code"].asString();
+            v.divergences = divergencesFromJson(p["divergences"]);
             readPlan();
             readKept();
         } else if (e.kind == kLlmPlanRepairEvent) {
@@ -789,6 +868,7 @@ Result<std::vector<PlanAttemptView>> SongSessionPlanner::history() {
             if (p["ok"].asBool()) {
                 v.status = LlmPlanStatus::Proposed;
                 v.provenance = provenanceFromJson(p["provenance"]);
+                v.divergences = divergencesFromJson(p["divergences"]);
                 readPlan();
                 if (!v.draft) v.status = LlmPlanStatus::Refused;  // the plan blobs are not in this copy
             }
@@ -798,6 +878,9 @@ Result<std::vector<PlanAttemptView>> SongSessionPlanner::history() {
             v.provenance.plan = p["plan"].asString();
             v.provenance.revisionHash = p["revisionHash"].asString();
             v.provenance.edited = p["edited"].asBool();
+            v.adoptedDivergences.clear();
+            for (const auto& d : p["divergences"].isArray() ? p["divergences"].asArray() : JsonArray{})
+                if (d["adopted"].asBool()) v.adoptedDivergences.push_back(d["field"].asString());
             if (auto sid = ws::SessionId::parse(p["session"].asString()); sid.ok()) {
                 v.session = sid.value();
                 v.provenance.session = sid.value();
@@ -855,6 +938,12 @@ Result<PlanAdoption> SongSessionPlanner::adoptAndStart(std::string_view attemptI
             p["revisionHash"] = Json(revision);
             p["proposedHash"] = Json(view.provenance.draftHash);
             p["edited"] = Json(edited);
+            if (!view.divergences.empty()) {  // item 11b: which plan values the person chose (brief values otherwise)
+                Json ds = divergencesToJson(view.divergences);
+                for (std::size_t i = 0; i < view.divergences.size(); ++i)
+                    ds.mutArray()[i]["adopted"] = Json(usesPlanValue(reviewed, view.divergences[i]));
+                p["divergences"] = std::move(ds);
+            }
             p["session"] = Json(start.session.record.id.str());
             p["actor"] = Json("user");
             auto tx = song_->store().write();

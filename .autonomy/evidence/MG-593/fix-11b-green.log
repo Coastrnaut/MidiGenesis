@@ -1,0 +1,25 @@
+# fix 11b green: Release build + core-only Release build clean (/W4 /WX, no warnings); targeted tests below
+## Release (windows-msvc-release)
+ 1/13 Test  #409: test_ai_song_flow ................   Passed    5.74 sec
+ 2/13 Test  #514: test_refused_plan_view ...........   Passed    2.61 sec
+ 3/13 Test #1113: core.prompt_kit_plan .............   Passed    0.10 sec
+ 4/13 Test #1110: core.refused_plan ................   Passed    0.07 sec
+ 5/13 Test #1112: core.prompt_kit ..................   Passed    0.06 sec
+ 6/13 Test #1107: core.ai_song_flow ................   Passed    0.16 sec
+ 7/13 Test #1109: core.llm_song_plan_divergence ....   Passed    0.10 sec
+ 8/13 Test #1106: core.llm_song_plan ...............   Passed    0.15 sec
+ 9/13 Test #1114: docs.prompt_kit_ab_mg625 .........   Passed    0.18 sec
+10/13 Test  #347: test_prompt_kit_local_body .......   Passed    0.11 sec
+11/13 Test #1115: docs.prompt_kit_ab_negative ......   Passed    0.16 sec
+12/13 Test #1139: core.round5_journeys .............   Passed    0.65 sec
+13/13 Test #1111: test_refused_plan_archive ........   Passed    1.74 sec
+100% tests passed out of 13
+## Core-only Release (windows-msvc-core-release)
+1/7 Test #608: core.refused_plan ................   Passed    0.05 sec
+2/7 Test #609: core.prompt_kit ..................   Passed    0.06 sec
+3/7 Test #610: core.prompt_kit_plan .............   Passed    0.05 sec
+4/7 Test #607: core.llm_song_plan_divergence ....   Passed    0.03 sec
+5/7 Test #605: core.ai_song_flow ................   Passed    0.06 sec
+6/7 Test #604: core.llm_song_plan ...............   Passed    0.06 sec
+7/7 Test #634: core.round5_journeys .............   Passed    0.44 sec
+100% tests passed out of 7

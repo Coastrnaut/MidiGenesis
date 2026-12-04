@@ -97,7 +97,7 @@ MG_TEST_MAIN(ai_song_flow_check) {
     auto same = generationPlanText(mglText, d);
     AF_CHECK(same.ok() && mgl::checkPlan(same.value()).ok());
     auto sameDoc = mgl::loadPlanSource(same.value());
-    AF_CHECK(sameDoc.document && sameDoc.document->sections.size() == 2 && sameDoc.document->tempos.front().bpm == 96.0);
+    AF_CHECK(sameDoc.document && sameDoc.document->sections.size() == 2 && sameDoc.document->tempos.front().bpm == static_cast<double>(d.brief.tempoBpm));  // item 11b: the brief's tempo, not the plan's 96
     orch::PlanDraft edited = d;
     edited.name = "Evening edit";
     edited.brief.tempoBpm = 104;

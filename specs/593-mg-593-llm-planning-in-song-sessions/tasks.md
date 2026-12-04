@@ -57,3 +57,12 @@ T001-T003 -> T004/T005 -> US1 -> US2 -> US3 -> US4 -> US5 -> Polish. Single file
 ## Phase 9: Convergence
 
 - [X] T018 Align the spec clarification on model-supplied fields with the implemented rule (model: title, tempo, metre, sections, key only when the person left it empty) and note it in .autonomy/evidence/MG-593/README.md per spec Clarifications Q1 (contradicts)
+
+## Follow-up (research mismatch item 11b, 2026-12-03; defect fix, no Spec Kit run)
+
+- [X] F001 Supersedes the T018 rule for tempo and metre: an accepted plan's TEMPO and METER no longer replace the
+  brief's. A difference is a `PlanDivergence` (brief and plan value) stored with the `plan.llm.result` / repair event
+  before display, shown with the proposal (studio status, flow snapshot note) and adopted only by the person's choice
+  (`adoptPlanValue` on the reviewed draft); `plan.llm.adopted` records each divergence with `adopted`. Test
+  `core.llm_song_plan_divergence`; the `core.llm_song_plan` assertion now expects the brief tempo kept. Evidence
+  .autonomy/evidence/MG-593/fix-11b-red.log and fix-11b-green.log. spec.md/plan.md unchanged (stale-evidence rule).

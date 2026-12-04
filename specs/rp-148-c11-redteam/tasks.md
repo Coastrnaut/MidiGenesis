@@ -71,3 +71,7 @@ MVP = US1 (blind case with verified evidence); then US2 audit; then US3 and vali
 - SSRN works sit behind a bot check; they are recorded as abstract-only leads, never as verified evidence.
 - Result: 917 screened rows, 18 included works (20 evidence entries; Reddy 2026 reused under R1, R2 and R4), verdicts
   R1 concede, R2 concede, R3 narrow, R4 concede, claim narrow.
+
+## OpenAlex re-run (2026-12-03)
+
+- [X] T013 Redo the two anonymous identity calls with the bearer key (DOI filter now over all 25 evidence DOIs: 18 returned, every recorded ID matched; title search for Who&When: not in top 10), resolve Who&When by works/doi to W6948524426, add openalex_note to all 20 evidence entries and update search_note in lit/redteam-C11.json; 3 calls logged in lit/search-log-redteam-C11.jsonl
