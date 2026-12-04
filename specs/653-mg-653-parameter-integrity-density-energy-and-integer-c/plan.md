@@ -1,113 +1,145 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Parameter integrity: density, energy and integer checks
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `feat/mg-653-parameter-integrity` | **Date**: 2026-12-04 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Input**: Feature specification from `specs/653-mg-653-parameter-integrity-density-energy-and-integer-c/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+Close the two silent-ignore defects of C03-R2 / mismatch item 15. (1) The six catalogue drum engines get a continuous,
+monotone velocity response to `energy` on top of the existing pattern thresholds, pivoting at the default 0.7 so the
+default output (and every pinned default-parameter fingerprint) is unchanged; their catalogue version becomes 2; an
+opt-in `velocity` parameter scales every hit. (2) One shared CLI parameter parser (`src/cli/param_parse.cpp`) parses
+numbers completely, refuses malformed and duplicate items (exit 2), rounds fractional values down where only whole
+numbers act with a `cli.param_rounded` / `cli.option_rounded` warning (exit 5 under `--strict`), reports values with no
+effect (`cli.param_no_effect`) and writes a deterministic parameter record (`--manifest`). Used by `midigenesis preview`
+(params, `--seed`, `--bars`, `--start-bar`) and `midigenesis generate` (`--seed`, `--tempo`).
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: C++20 (MSVC, VS 2026 local presets), CMake presets
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+**Primary Dependencies**: mg_core only (Qt-free); no new dependency
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
+**Storage**: optional JSON parameter record written by `--manifest` (atomic write through the existing core file helper)
 
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
+**Testing**: `core.r6_energy_response` (mg_core_tests program `r6_energy_response_check`), `cli.r6_param_integrity`
+(CMake script driving the `midigenesis` binary, writes a transcript); existing `core.chord_aware_engines` updated
 
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
+**Target Platform**: Windows x64 native
 
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+**Project Type**: library (mg_core generators) + command line (`midigenesis`)
 
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
+**Performance Goals**: the no-effect check costs one extra preview run per non-default parameter (preview of 4 bars,
+milliseconds)
 
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
+**Constraints**: Qt-free core; `midigenesis` links exactly mg_core; offline, 0 USD; no new exit codes
 
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
+**Scale/Scope**: 6 drum engines, 1 CLI command family (preview) plus 2 options of generate
 
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+## Design
+
+### D1 Drum energy response (FR-001..FR-003, FR-005)
+
+`generateDrums` (src/generators/rhythm_arrangement.cpp) scales every hit velocity by
+`f(e) = 1 + 0.5 * (e - 0.7)` (0.65 at 0, 1.0 at 0.7, 1.15 at 1.0) times the `velocity` scale, then rounds
+(`std::lround`) and clamps to 1..127. At e = 0.7 and scale 1.0 the factor is exactly 1.0, so `lround(v * 1.0) == v`
+and default outputs are byte-identical. The random draws are unchanged (scaling happens after jitter), so onsets and keys
+depend only on the existing thresholds. On the 0.1 grid each step changes the factor by 0.05, i.e. at least 1.5 velocity
+units on the softest hits (ghost snare 30), so every adjacent pair differs. The six drum strategies are registered with
+version 2 and the `energy` description is extended: "every value also scales hit velocities continuously (x0.65 at 0,
+x1.0 at the default 0.7, x1.15 at 1)" in front of the unchanged per-style threshold text.
+
+### D2 Velocity parameter (FR-004)
+
+`DrumSpec` gains `double velocityScale = 1.0`. Drum strategies declare
+`{"velocity", 0.25, 1.5, 1.0, "...", false, true}` (opt-in: the discovery lab keeps sampling only `energy`). The MCP
+`rhythm.drums` tool is unchanged (it passes energy, which now acts).
+
+### D3 Shared CLI parameter parser (FR-006..FR-011)
+
+New `src/cli/param_parse.h/.cpp` (namespace `mg::cli`, compiled only into `midigenesis`):
+
+- `parseNumber(text)`: `std::strtod` must consume the whole text, result finite, no leading/trailing space; else none.
+- `parseParamItems(text)`: split on `,`, require `NAME=VALUE`, number per value, reject duplicates; failure = usage (2).
+- `ParamRecord` with entries (kind, name, requested text, requested, effective, action, code) and `toJson()`.
+- `resolveParam(spec, requested, strict)`: range check on the requested value (`registry.param_range`, exit 5); when
+  `spec.integer || spec.truncated` and the value is fractional, effective = floor, action `rounded`, warning
+  `cli.param_rounded`, or failure with exit 5 under strict.
+- `wholeOption(name, text, strict, record)`: number required (else exit 2), fractional -> floor with `cli.option_rounded`
+  (exit 5 under strict); returns the effective integer.
+
+`cmdPreview` uses them; after the run, for every param whose effective value differs from its default it reruns the
+preview with that param removed and compares fingerprints; equal -> `cli.param_no_effect` warning and action
+`no_effect`; a param equal to its default -> action `default`. Warnings go to stderr as
+`warning: [code] message`. `--manifest FILE` writes `ParamRecord::toJson().dump(1)` via `writeTextAtomic`; failure exit 3.
+`--strict` is a flag. `cmdGenerate`/`requestFrom` use `wholeOption` for `--seed` and `parseNumber` for `--tempo`.
+
+### D4 Tests
+
+- `tests/core_standalone/r6_energy_response_check.cpp`: for each drum engine: grid sweep 0.0..1.0 (step 0.1),
+  adjacent fingerprints differ (60 pairs), 0.1 vs 0.4 differ, mean velocity non-decreasing and v(1) > v(0), default
+  fingerprint equals the pinned pre-feature value (pins recorded from the build before the change), version == 2,
+  description mentions the velocity response, `velocity` 0.5 vs 1.5 same onsets/keys and higher mean, `velocity` 1.0
+  equals absent, `velocity` 3.0 refused `registry.param_range`, `velocity` is opt-in.
+- `tests/cli/r6_param_integrity.cmake`: runs the CLI cases of User Stories 3-5, checks exit codes and output patterns,
+  parses the manifest, compares two manifests byte for byte, and writes the transcript `r6_param_integrity.log` in the
+  build test folder (copied into evidence).
+- `core.chord_aware_engines` step `drum_energy`: compares pattern fingerprints (onsets and keys, velocities ignored), so
+  it keeps checking the documented thresholds while velocities now move.
+
+## Files
+
+- src/generators/rhythm_arrangement.cpp, include/midigenesis/generators/generators.h (DrumSpec), src/generators/catalog.cpp
+- src/cli/param_parse.h, src/cli/param_parse.cpp (new), src/cli/main.cpp, src/CMakeLists.txt (append
+  `cli/param_parse.cpp` to `add_executable(midigenesis ...)`; still links only mg_core)
+- tests/core_standalone/r6_energy_response_check.cpp, tests/cli/r6_param_integrity.cmake, tests/CMakeLists.txt,
+  tests/core_standalone/chord_aware_engines_check.cpp
+- docs: docs/catalog note if a catalogue doc lists drum versions; tasks/evidence under `.autonomy/evidence/MG-653/`
+
+## Data and fixtures
+
+Parameter grid (energy 0.0..1.0 step 0.1; velocity 0.5/1.0/1.5) on one fixture song: the catalogue fixture context
+(D minor, 128 BPM, 4/4, i-VI-III-VII), 4 bars, register 35..81, seed 7. No new fixture files.
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+- I Native Windows toolchain: MSVC + CMake presets only. PASS
+- II Local-first, offline, deterministic core: engine change in mg_core, deterministic; no network. PASS
+- III Modular engines: drum engines keep their ids; version bump marks the change. PASS
+- IV Verified MIDI correctness: velocities clamped 1..127; onsets unchanged. PASS
+- V Test-first: both named tests written before the implementation they guard. PASS
+- VI Honest quality: removes silent ignores; no-effect values reported. PASS
+- VII Provenance/privacy: records hold no paths or personal data; MIT license untouched. PASS
 
-[Gates determined based on constitution file]
+## Assumptions
+
+- A1 Rounding = round down to the whole number the engine plays (as MGL `density`); no accepted value changes its music.
+- A2 The pivot 0.7 equals the declared default, so catalogue fixture fingerprints, the MCP default and MGL songs whose
+  drum sections run at energy 0.7 keep their hashes; MGL songs whose drum sections declare another ENERGY change
+  (versioned fixture change, clarification Q2); every re-pinned golden is listed in the evidence.
+- A3 The prompt names src/generators/percussion_composition.cpp and groove_algorithms.cpp. Neither has a parameter
+  defect: the `pc_*` engines declare no parameters and the `gv_*` engines declare only the real-valued `amount`. The
+  dead zone is in `generateDrums` (src/generators/rhythm_arrangement.cpp, inventory C03-R2), the fractional handling is
+  in the CLI (src/cli/main.cpp) and the parameter declarations are in src/generators/catalog.cpp; the plan changes those
+  files instead (deviation recorded in Known issues and the report).
+- A4 The no-effect check compares with the default-valued run (same seed, context, other params); only `preview`.
+- A5 `--strict` covers rounding only; the no-effect report never changes the exit code.
+- A6 Warnings format: `warning: [code] message` on stderr (existing CLI style for errors is `error: [code] message`).
+
+## Known issues
+
+- K1 File-list deviation from the prompt (A3).
+- K2 The full-song engine's own drum writer (section energies) is not covered; it has no declared `energy` parameter.
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/653-mg-653-parameter-integrity-density-energy-and-integer-c/
+├── plan.md, research.md, data-model.md, quickstart.md, contracts/cli-param-integrity.md, checklists/, tasks.md
+src/generators/rhythm_arrangement.cpp, src/generators/catalog.cpp, include/midigenesis/generators/generators.h
+src/cli/param_parse.{h,cpp}, src/cli/main.cpp, src/CMakeLists.txt
+tests/core_standalone/r6_energy_response_check.cpp, tests/cli/r6_param_integrity.cmake, tests/CMakeLists.txt
 ```
 
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
-
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
-
-## Complexity Tracking
-
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+**Structure Decision**: existing single-project layout (core library + CLI).
