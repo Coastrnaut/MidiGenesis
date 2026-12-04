@@ -14,6 +14,10 @@ Python check, registered as `governance.r6_fixture_manifest`, recomputes everyth
 songs with sidecars, guards the sealed holdout and detects a fixture change after a recorded registered run. Data,
 tests and docs only: no src/ code, no CMake change beyond registering the test.
 
+Traceability: docs/lab/round6/inventory.md §C01 (rows R1 and R4; candidate work "matched three-arm run on 24
+briefs" and "prose-to-targets fidelity, paraphrased briefs (not the X2 template)"); ledger record MG-659 (R6-004,
+batch 4, theme T1) in docs/lab/engineering/rounds/round6/id-map.json; predecessors MG-644 (R6-001), MG-649 (R6-245).
+
 ## Technical Context
 
 **Language/Version**: Python 3 standard library, run with `python -I`; MGL 1 text for the songs; Markdown and JSON.
