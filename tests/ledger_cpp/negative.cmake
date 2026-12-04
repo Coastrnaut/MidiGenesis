@@ -4,6 +4,7 @@
 #  3. a round trip of a file that is not in the writer's form changes it (the comparison is not vacuous);
 #  4. usage errors exit 2; an invalid-JSON ledger makes `validate` exit 1 with nothing on stdout and leaves the file;
 #  5. portability scan: no Windows-only headers or shells in tools/ledger, the CMake module or tests/ledger_cpp.
+#  MG-838 adds the usage errors of record, set, wording, lint and extend (both tools) and scans the .py wrapper.
 # cmake -P; CMake only (portable rule, owner 2026-12-04).
 #   -DMG_LEDGER=<exe> -DPYTHON=<python> -DREPO=<repo> -DSCRATCH=<dir>
 cmake_minimum_required(VERSION 3.28)
@@ -71,6 +72,22 @@ _mg_expect(unknown_command 2 ON "${MG_LEDGER}" --root "${REPO}" frobnicate)
 _mg_expect(unknown_option 2 ON "${MG_LEDGER}" --bogus validate)
 _mg_expect(validate_extra_arg 2 ON "${MG_LEDGER}" --root "${REPO}" validate extra)
 _mg_expect(roundtrip_one_arg 2 ON "${MG_LEDGER}" roundtrip "${_here}/fixtures/compact.json")
+# MG-838: usage errors of the writing commands exit 2 with nothing on stdout in both tools (nothing is written:
+# each is refused before the ledger is read)
+foreach(_tool cpp py)
+    if(_tool STREQUAL "cpp")
+        set(_run "${MG_LEDGER}" --root "${REPO}")
+    else()
+        set(_run "${PYTHON}" -I "${REPO}/scripts/ledger.py")
+    endif()
+    _mg_expect(record_one_arg_${_tool} 2 ON ${_run} record MG-838)
+    _mg_expect(set_no_state_${_tool} 2 ON ${_run} set MG-838)
+    _mg_expect(wording_no_note_${_tool} 2 ON ${_run} wording MG-838)
+    _mg_expect(lint_before_and_base_${_tool} 2 ON ${_run} lint --before x.json --base HEAD)
+    _mg_expect(lint_from_not_int_${_tool} 2 ON ${_run} lint --from six)
+    _mg_expect(extend_no_round_${_tool} 2 ON ${_run} extend)
+    _mg_expect(extend_write_and_check_${_tool} 2 ON ${_run} extend --round 6 --write-manifest --check-manifest)
+endforeach()
 set(_bad "${SCRATCH}/invalid/ledger.json")
 file(WRITE "${_bad}" "{\"features\": [1, 2,]}\n")
 file(SHA256 "${_bad}" _bad_before)
@@ -91,7 +108,8 @@ endif()
 set(_w "windows")
 set(_w32 "Win32")
 set(_patterns "${_w}\\.h" "objbase\\.h" "comdef\\.h" "cmd[ ./]+[cC] " "cmd\\.exe" "power[s]hell" "${_w32} API")
-file(GLOB_RECURSE _files "${REPO}/tools/ledger/*" "${REPO}/tests/ledger_cpp/*.cmake" "${REPO}/tests/ledger_cpp/*.txt")
+file(GLOB_RECURSE _files "${REPO}/tools/ledger/*" "${REPO}/tests/ledger_cpp/*.cmake" "${REPO}/tests/ledger_cpp/*.txt"
+    "${REPO}/tests/ledger_cpp/*.py")
 list(APPEND _files "${REPO}/cmake/MidiGenesisLedger.cmake")
 foreach(_f IN LISTS _files)
     file(READ "${_f}" _t)

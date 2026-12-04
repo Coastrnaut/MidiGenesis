@@ -1,0 +1,10 @@
+# US1-3: MG-838's spec folder holds started.json (bind time); recording fills the record's null start time from it.
+include("${CMAKE_CURRENT_LIST_DIR}/../_mg838.cmake")
+mg838_plant_pending(837)
+string(JSON _sp GET "${doc}" features 837 spec_path)
+if(NOT EXISTS "${REPO}/${_sp}/started.json")
+    message(FATAL_ERROR "04-record-started: ${_sp}/started.json is missing")
+endif()
+set(CASE_ARGS record MG-838 "${MG838_MANIFEST}")
+set(EXPECT "recorded ")
+set(EXPECT_EXIT 0)

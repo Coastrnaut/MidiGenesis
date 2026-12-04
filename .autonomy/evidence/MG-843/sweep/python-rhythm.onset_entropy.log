@@ -1,0 +1,3 @@
+reference_trance: rhythm.onset_entropy oracle=3.987707763062832 C++={'confidence': 1.0, 'id': 'rhythm.onset_entropy', 'raw': 3.9877087630628325, 'unknown': False, 'value': 0.9969269407657081}
+metric_family_oracle: 894 values checked over 7 fixtures, 1 mismatches
+exit 1

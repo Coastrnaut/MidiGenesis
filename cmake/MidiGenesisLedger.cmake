@@ -7,11 +7,11 @@ set(MG_LEDGER_ROUNDTRIP_SCRIPT "${PROJECT_SOURCE_DIR}/tests/ledger_cpp/roundtrip
 set(MG_LEDGER_CASES_DIR "${PROJECT_SOURCE_DIR}/tests/ledger_cpp/cases")
 
 # mg_ledger_diff_command(<out-var> NAME <scratch-name> COMMAND <ledger args...> [CASES <case files...>]
-#                        [REPORT <file>] [NATIVE_EOL])
+#                        [REPORT <file>] [NATIVE_EOL] [WRITES] [FIXED_NOW <time>])
 # Sets <out-var> to the `cmake -P` command line that runs <ledger args...> with `python -I scripts/ledger.py` and with
 # mg_ledger on separate scratch copies of every case and compares exit codes, stdout and the ledger files.
 function(mg_ledger_diff_command out)
-    cmake_parse_arguments(PARSE_ARGV 1 A "NATIVE_EOL" "NAME;REPORT" "COMMAND;CASES")
+    cmake_parse_arguments(PARSE_ARGV 1 A "NATIVE_EOL;WRITES" "NAME;REPORT;FIXED_NOW" "COMMAND;CASES")
     if(NOT A_NAME OR NOT A_COMMAND)
         message(FATAL_ERROR "mg_ledger_diff_command: NAME and COMMAND are required")
     endif()
@@ -29,6 +29,12 @@ function(mg_ledger_diff_command out)
     endif()
     if(A_NATIVE_EOL)
         list(APPEND _c "-DNATIVE_EOL=ON")
+    endif()
+    if(A_WRITES)
+        list(APPEND _c "-DWRITES=ON")
+    endif()
+    if(A_FIXED_NOW)
+        list(APPEND _c "-DFIXED_NOW=${A_FIXED_NOW}")
     endif()
     list(APPEND _c -P "${MG_LEDGER_DIFF_SCRIPT}")
     set(${out} "${_c}" PARENT_SCOPE)
