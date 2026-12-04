@@ -167,7 +167,7 @@ a re-configure, which every slot and gate does).
 - Parity before deletion: the replacement runs beside the old file on the current tree and on every planted negative
   case of its tests (and, for `artwork_check.py`, which had no negative harness, on new planted cases); exit codes and
   defect lines are recorded in `.autonomy/evidence/MG-836/parity.md`; the committed record stores, per case, the exit
-  codes and the sha256 of the defect lines (not the lines: planted lines name removed-model terms that the live
+  codes and a 16-hex digest of the sorted defect lines (`defects_digest`, sha256 prefix; a 64-hex value would need a pin-manifest entry per batch) (not the lines: planted lines name removed-model terms that the live
   active-scope scan would flag in `tests/`).
 - The new tests are `governance.*`, so the core test presets (which exclude `^(governance|docs)\.`) are unaffected;
   the core build also compiles `mg_repo_check` (Qt-free), which the gate's core build covers (B6: not built in the slot).

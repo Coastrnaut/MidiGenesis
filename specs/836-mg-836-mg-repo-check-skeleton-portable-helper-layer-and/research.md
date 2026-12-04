@@ -14,7 +14,7 @@
 - Alternatives: run the program directly from add_test (cannot write the file list first without a fixture test; CTest fixtures would serialise every check on one setup test).
 
 ## R4 Parity method
-- Decision: a one-off parity driver (evidence only) recreates every planted case of the old Python harnesses, runs the old and the new implementation on each and on the current tree, and writes parity.md plus the committed JSON record with exit codes and defect-line sha256.
+- Decision: a one-off parity driver (evidence only) recreates every planted case of the old Python harnesses, runs the old and the new implementation on each and on the current tree, and writes parity.md plus the committed JSON record with exit codes and a 16-hex sha256 digest of the sorted defect lines.
 - Rationale: the record must not contain removed-model terms (the active-scope scan covers `tests/`).
 
 ## R5 Text semantics

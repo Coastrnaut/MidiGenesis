@@ -28,8 +28,8 @@
    "tests": ["governance.active_scope", "governance.active_scope_negative"],
    "replaces": ["scripts/scope_check.py", "tests/scripts/test_scope_check.py"],
    "cases": [{"case": "current-tree",
-              "old": {"exit": 0, "defects": 0, "defects_sha256": "<hex>"},
-              "new": {"exit": 0, "defects": 0, "defects_sha256": "<hex>"}}]}]}
+              "old": {"exit": 0, "defects": 0, "defects_digest": "<16 hex>"},
+              "new": {"exit": 0, "defects": 0, "defects_digest": "<16 hex>"}}]}]}
 ```
 Rules: every registered test in exactly one record under its subcommand; every record test registered; old == new for
 every case; a record with `replaces` has a `current-tree` case and none of its replaced files exists. Native checks

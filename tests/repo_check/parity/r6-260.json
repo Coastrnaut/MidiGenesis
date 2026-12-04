@@ -1,7 +1,7 @@
 {
   "batch": "R6-260",
   "mg": "MG-836",
-  "note": "exit codes, defect counts and sha256 of the sorted defect lines; full lines in .autonomy/evidence/MG-836/parity.md",
+  "note": "exit codes, defect counts and the first 16 hex digits of the sha256 of the sorted defect lines; full lines in .autonomy/evidence/MG-836/parity.md",
   "checks": [
     {
       "check": "active-scope",
@@ -19,12 +19,12 @@
           "old": {
             "exit": 0,
             "defects": 0,
-            "defects_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            "defects_digest": "e3b0c44298fc1c14"
           },
           "new": {
             "exit": 0,
             "defects": 0,
-            "defects_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            "defects_digest": "e3b0c44298fc1c14"
           }
         },
         {
@@ -32,12 +32,12 @@
           "old": {
             "exit": 0,
             "defects": 0,
-            "defects_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            "defects_digest": "e3b0c44298fc1c14"
           },
           "new": {
             "exit": 0,
             "defects": 0,
-            "defects_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            "defects_digest": "e3b0c44298fc1c14"
           }
         },
         {
@@ -45,12 +45,12 @@
           "old": {
             "exit": 1,
             "defects": 1,
-            "defects_sha256": "a369839b36466f25b4ae15e2be305790a4c5bff476a39d966b786ed56908282b"
+            "defects_digest": "a369839b36466f25"
           },
           "new": {
             "exit": 1,
             "defects": 1,
-            "defects_sha256": "a369839b36466f25b4ae15e2be305790a4c5bff476a39d966b786ed56908282b"
+            "defects_digest": "a369839b36466f25"
           }
         },
         {
@@ -58,12 +58,12 @@
           "old": {
             "exit": 1,
             "defects": 1,
-            "defects_sha256": "98f13db65617700926c921b1db66f53a69ff2141add3e8e67b9804ba323f4263"
+            "defects_digest": "98f13db656177009"
           },
           "new": {
             "exit": 1,
             "defects": 1,
-            "defects_sha256": "98f13db65617700926c921b1db66f53a69ff2141add3e8e67b9804ba323f4263"
+            "defects_digest": "98f13db656177009"
           }
         },
         {
@@ -71,12 +71,12 @@
           "old": {
             "exit": 1,
             "defects": 2,
-            "defects_sha256": "f889955bc189f269fb189788a72e416894fecb6bbf4d31af0e4838ff5fc3fa44"
+            "defects_digest": "f889955bc189f269"
           },
           "new": {
             "exit": 1,
             "defects": 2,
-            "defects_sha256": "f889955bc189f269fb189788a72e416894fecb6bbf4d31af0e4838ff5fc3fa44"
+            "defects_digest": "f889955bc189f269"
           }
         },
         {
@@ -84,12 +84,12 @@
           "old": {
             "exit": 1,
             "defects": 1,
-            "defects_sha256": "e4023ec2f60f7ad143c15237d120ead8ded0c0a8314bae146284e98aef3a23b3"
+            "defects_digest": "e4023ec2f60f7ad1"
           },
           "new": {
             "exit": 1,
             "defects": 1,
-            "defects_sha256": "e4023ec2f60f7ad143c15237d120ead8ded0c0a8314bae146284e98aef3a23b3"
+            "defects_digest": "e4023ec2f60f7ad1"
           }
         },
         {
@@ -97,12 +97,12 @@
           "old": {
             "exit": 1,
             "defects": 1,
-            "defects_sha256": "c74e46e1d3c952a8f5facea799a402e162989c5a9ba66c8eb3c1a5c6ff2e6302"
+            "defects_digest": "c74e46e1d3c952a8"
           },
           "new": {
             "exit": 1,
             "defects": 1,
-            "defects_sha256": "c74e46e1d3c952a8f5facea799a402e162989c5a9ba66c8eb3c1a5c6ff2e6302"
+            "defects_digest": "c74e46e1d3c952a8"
           }
         },
         {
@@ -110,12 +110,12 @@
           "old": {
             "exit": 0,
             "defects": 0,
-            "defects_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            "defects_digest": "e3b0c44298fc1c14"
           },
           "new": {
             "exit": 0,
             "defects": 0,
-            "defects_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            "defects_digest": "e3b0c44298fc1c14"
           }
         },
         {
@@ -123,12 +123,12 @@
           "old": {
             "exit": 0,
             "defects": 0,
-            "defects_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            "defects_digest": "e3b0c44298fc1c14"
           },
           "new": {
             "exit": 0,
             "defects": 0,
-            "defects_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            "defects_digest": "e3b0c44298fc1c14"
           }
         }
       ]
@@ -149,12 +149,12 @@
           "old": {
             "exit": 0,
             "defects": 0,
-            "defects_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            "defects_digest": "e3b0c44298fc1c14"
           },
           "new": {
             "exit": 0,
             "defects": 0,
-            "defects_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            "defects_digest": "e3b0c44298fc1c14"
           }
         },
         {
@@ -162,12 +162,12 @@
           "old": {
             "exit": 0,
             "defects": 0,
-            "defects_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            "defects_digest": "e3b0c44298fc1c14"
           },
           "new": {
             "exit": 0,
             "defects": 0,
-            "defects_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            "defects_digest": "e3b0c44298fc1c14"
           }
         },
         {
@@ -175,12 +175,12 @@
           "old": {
             "exit": 1,
             "defects": 1,
-            "defects_sha256": "3b635a979b590444b7e22ff81bc1eae92cc8ec8c4b565dd0e4c8037b413f0ce6"
+            "defects_digest": "3b635a979b590444"
           },
           "new": {
             "exit": 1,
             "defects": 1,
-            "defects_sha256": "3b635a979b590444b7e22ff81bc1eae92cc8ec8c4b565dd0e4c8037b413f0ce6"
+            "defects_digest": "3b635a979b590444"
           }
         },
         {
@@ -188,12 +188,12 @@
           "old": {
             "exit": 1,
             "defects": 1,
-            "defects_sha256": "ca31e23ef28c4aa8afcbfcf2546cb5fa0e8a55f71d73eae453efe376c5852122"
+            "defects_digest": "ca31e23ef28c4aa8"
           },
           "new": {
             "exit": 1,
             "defects": 1,
-            "defects_sha256": "ca31e23ef28c4aa8afcbfcf2546cb5fa0e8a55f71d73eae453efe376c5852122"
+            "defects_digest": "ca31e23ef28c4aa8"
           }
         },
         {
@@ -201,12 +201,12 @@
           "old": {
             "exit": 1,
             "defects": 1,
-            "defects_sha256": "7c911f4f4fa3fbe07d092064e88d15414b2755961a707dc49f4cbe7bdda52973"
+            "defects_digest": "7c911f4f4fa3fbe0"
           },
           "new": {
             "exit": 1,
             "defects": 1,
-            "defects_sha256": "7c911f4f4fa3fbe07d092064e88d15414b2755961a707dc49f4cbe7bdda52973"
+            "defects_digest": "7c911f4f4fa3fbe0"
           }
         },
         {
@@ -214,12 +214,12 @@
           "old": {
             "exit": 1,
             "defects": 1,
-            "defects_sha256": "6a10c74c92ba62a943abeb3f852d72b18855782ee2d3773a1b6c245d43e2e2d1"
+            "defects_digest": "6a10c74c92ba62a9"
           },
           "new": {
             "exit": 1,
             "defects": 1,
-            "defects_sha256": "6a10c74c92ba62a943abeb3f852d72b18855782ee2d3773a1b6c245d43e2e2d1"
+            "defects_digest": "6a10c74c92ba62a9"
           }
         }
       ]
@@ -238,12 +238,12 @@
           "old": {
             "exit": 0,
             "defects": 0,
-            "defects_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            "defects_digest": "e3b0c44298fc1c14"
           },
           "new": {
             "exit": 0,
             "defects": 0,
-            "defects_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            "defects_digest": "e3b0c44298fc1c14"
           }
         },
         {
@@ -251,12 +251,12 @@
           "old": {
             "exit": 0,
             "defects": 0,
-            "defects_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            "defects_digest": "e3b0c44298fc1c14"
           },
           "new": {
             "exit": 0,
             "defects": 0,
-            "defects_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            "defects_digest": "e3b0c44298fc1c14"
           }
         },
         {
@@ -264,12 +264,12 @@
           "old": {
             "exit": 1,
             "defects": 1,
-            "defects_sha256": "161aea314f15a7e58a6757284ca19b8d622c72d48399a51f71d54011e05d8389"
+            "defects_digest": "161aea314f15a7e5"
           },
           "new": {
             "exit": 1,
             "defects": 1,
-            "defects_sha256": "161aea314f15a7e58a6757284ca19b8d622c72d48399a51f71d54011e05d8389"
+            "defects_digest": "161aea314f15a7e5"
           }
         },
         {
@@ -277,12 +277,12 @@
           "old": {
             "exit": 1,
             "defects": 1,
-            "defects_sha256": "158f6e2676bd0ffe236e1409ba36a6c5a843246fc6604eebfe1e7a48558ec626"
+            "defects_digest": "158f6e2676bd0ffe"
           },
           "new": {
             "exit": 1,
             "defects": 1,
-            "defects_sha256": "158f6e2676bd0ffe236e1409ba36a6c5a843246fc6604eebfe1e7a48558ec626"
+            "defects_digest": "158f6e2676bd0ffe"
           }
         },
         {
@@ -290,12 +290,12 @@
           "old": {
             "exit": 1,
             "defects": 1,
-            "defects_sha256": "22b11d831e4361229045749afa75dbe90848953e134fca6417cbe1f07535573c"
+            "defects_digest": "22b11d831e436122"
           },
           "new": {
             "exit": 1,
             "defects": 1,
-            "defects_sha256": "22b11d831e4361229045749afa75dbe90848953e134fca6417cbe1f07535573c"
+            "defects_digest": "22b11d831e436122"
           }
         },
         {
@@ -303,12 +303,12 @@
           "old": {
             "exit": 1,
             "defects": 1,
-            "defects_sha256": "54f1d73f9827c4f71fad85693abf257e8d0292271ec732a012b7608bffb451b9"
+            "defects_digest": "54f1d73f9827c4f7"
           },
           "new": {
             "exit": 1,
             "defects": 1,
-            "defects_sha256": "54f1d73f9827c4f71fad85693abf257e8d0292271ec732a012b7608bffb451b9"
+            "defects_digest": "54f1d73f9827c4f7"
           }
         },
         {
@@ -316,12 +316,12 @@
           "old": {
             "exit": 1,
             "defects": 1,
-            "defects_sha256": "ea9e78d32b15d742039b69473e71e6cdd2bfe886f55c9b2debe0f645570f06a4"
+            "defects_digest": "ea9e78d32b15d742"
           },
           "new": {
             "exit": 1,
             "defects": 1,
-            "defects_sha256": "ea9e78d32b15d742039b69473e71e6cdd2bfe886f55c9b2debe0f645570f06a4"
+            "defects_digest": "ea9e78d32b15d742"
           }
         },
         {
@@ -329,12 +329,12 @@
           "old": {
             "exit": 1,
             "defects": 1,
-            "defects_sha256": "43c84f368700edda6610ade0c7d684cf499f44a33e2ee1feea32c6ddd4616afa"
+            "defects_digest": "43c84f368700edda"
           },
           "new": {
             "exit": 1,
             "defects": 1,
-            "defects_sha256": "43c84f368700edda6610ade0c7d684cf499f44a33e2ee1feea32c6ddd4616afa"
+            "defects_digest": "43c84f368700edda"
           }
         },
         {
@@ -342,12 +342,12 @@
           "old": {
             "exit": 1,
             "defects": 1,
-            "defects_sha256": "0f8a0b8fdc111d5eecaa746db972f8acb85c18008fc3bfb4b6495f8041e21930"
+            "defects_digest": "0f8a0b8fdc111d5e"
           },
           "new": {
             "exit": 1,
             "defects": 1,
-            "defects_sha256": "0f8a0b8fdc111d5eecaa746db972f8acb85c18008fc3bfb4b6495f8041e21930"
+            "defects_digest": "0f8a0b8fdc111d5e"
           }
         }
       ]
