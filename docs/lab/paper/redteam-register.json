@@ -1793,7 +1793,7 @@
     "items": 0
    },
    "unanswered": [],
-   "wording_log": 103,
+   "wording_log": 109,
    "unknown_shapes": []
   },
   {
@@ -2467,10 +2467,11 @@
      "work_key": "doi:10.5334/tismir.333",
      "title": "PianoCoRe: Combined and Refined Piano MIDI Dataset",
      "stance": null,
-     "review_status": "awaiting re-review",
+     "review_status": "reviewed (review-round7-C08: round4 fixes (208 MuseScore score files vs 94 human performance files; writer vs parser fault not separated) applied, confirmed in round 5; quote, 65/4, 25/32, 208/94, ATEPP 30, GiantMIDI 9, PERiScoPe 92, Aria-MIDI 5,501 re-read in Sec 3.3.1 and 3.3.6)",
      "reviewed_by": [
       "review-round4-C08.json",
-      "review-round5-C08.json"
+      "review-round5-C08.json",
+      "review-round7-C08.json"
      ]
     },
     {
@@ -2479,10 +2480,11 @@
      "work_key": "doi:10.48550/arxiv.2608.21678",
      "title": "MusPyExpress: Extending MusPy with Enhanced Expression Text Support",
      "stance": null,
-     "review_status": "awaiting re-review",
+     "review_status": "reviewed (review-round7-C08: round4 reframing (statement, not a measured rate; MusicXML, not MIDI) applied, confirmed in round 5; 212,406/222,820 (95.33%), 20.1 per song, Sec 1 MIDI-omits sentence and quote re-read)",
      "reviewed_by": [
       "review-round4-C08.json",
-      "review-round5-C08.json"
+      "review-round5-C08.json",
+      "review-round7-C08.json"
      ]
     },
     {
@@ -2491,10 +2493,11 @@
      "work_key": "doi:10.1109/icassp49660.2025.10890217",
      "title": "PDMX: A Large-Scale Public Domain MusicXML Dataset for Symbolic Music Processing",
      "stance": null,
-     "review_status": "awaiting re-review",
+     "review_status": "reviewed (review-round7-C08: round4 fix (displaced into annotations, not deleted) applied, confirmed in round 5; Sec III.A quote re-read)",
      "reviewed_by": [
       "review-round4-C08.json",
-      "review-round5-C08.json"
+      "review-round5-C08.json",
+      "review-round7-C08.json"
      ]
     },
     {
@@ -2503,9 +2506,10 @@
      "work_key": "doi:10.48550/arxiv.2608.04511",
      "title": "A Dual Evaluation for Music Transcription",
      "stance": null,
-     "review_status": "awaiting re-review",
+     "review_status": "reviewed (review-round7-C08: round 4 found it accurate with no fix; re-read: 24 pipelines, 230 recordings, 23 works, 30 performers, 106 listening participants, M21 band 96.07-96.90 (text: 96.1-96.9), Tkun+M2ST 86.61, quote verbatim across a line-break hyphen (\"differ- ences\"))",
      "reviewed_by": [
-      "review-round4-C08.json"
+      "review-round4-C08.json",
+      "review-round7-C08.json"
      ]
     },
     {
@@ -2514,10 +2518,11 @@
      "work_key": "doi:10.48550/arxiv.2410.00210",
      "title": "End-to-End Piano Performance-MIDI to Score Conversion with Transformers",
      "stance": null,
-     "review_status": "awaiting re-review",
+     "review_status": "reviewed (review-round7-C08: round4 limitations fix (Table 3 use, not Table 5) applied, confirmed in round 5; Table 3 numbers 23.35/20.64, 29.87/26.74, 9.69/15.34 re-read)",
      "reviewed_by": [
       "review-round4-C08.json",
-      "review-round5-C08.json"
+      "review-round5-C08.json",
+      "review-round7-C08.json"
      ]
     },
     {
@@ -2544,10 +2549,11 @@
      "work_key": "doi:10.48550/arxiv.2410.00210",
      "title": "End-to-End Piano Performance-MIDI to Score Conversion with Transformers",
      "stance": null,
-     "review_status": "awaiting re-review",
+     "review_status": "reviewed (review-round7-C08: round4 fix (Table 5 misreading corrected; bearing targets the original reading) applied, confirmed in round 5; numbers re-read)",
      "reviewed_by": [
       "review-round4-C08.json",
-      "review-round5-C08.json"
+      "review-round5-C08.json",
+      "review-round7-C08.json"
      ]
     },
     {
@@ -2556,9 +2562,10 @@
      "work_key": "doi:10.5334/tismir.333",
      "title": "PianoCoRe: Combined and Refined Piano MIDI Dataset",
      "stance": null,
-     "review_status": "awaiting re-review",
+     "review_status": "reviewed (review-round7-C08: round4 fix (208 score vs 94 performance files) applied, confirmed in round 5 (R1 copy review covers both copies); Sec 3.3.1/3.3.6 re-read)",
      "reviewed_by": [
-      "review-round4-C08.json"
+      "review-round4-C08.json",
+      "review-round7-C08.json"
      ]
     },
     {
@@ -2587,10 +2594,11 @@
      "work_key": "doi:10.17613/qs67n-sf047",
      "title": "Preventing Conversion Failure across Encoding Formats: A Transcription Protocol and Repres",
      "stance": null,
-     "review_status": "awaiting re-review",
+     "review_status": "reviewed (review-round7-C08: round4 fix (\"lost by standard converters\", **kern format-limit caveat) applied, confirmed in round 5; p. 106-107 items 1-5 and quote re-read)",
      "reviewed_by": [
       "review-round4-C08.json",
-      "review-round5-C08.json"
+      "review-round5-C08.json",
+      "review-round7-C08.json"
      ]
     },
     {
@@ -2599,9 +2607,10 @@
      "work_key": "doi:10.1109/icassp49660.2025.10890217",
      "title": "PDMX: A Large-Scale Public Domain MusicXML Dataset for Symbolic Music Processing",
      "stance": null,
-     "review_status": "awaiting re-review",
+     "review_status": "reviewed (review-round7-C08: round 4 found the mixed bearing right, no fix; Sec III.A re-read)",
      "reviewed_by": [
-      "review-round4-C08.json"
+      "review-round4-C08.json",
+      "review-round7-C08.json"
      ]
     },
     {
@@ -2610,9 +2619,10 @@
      "work_key": "doi:10.48550/arxiv.2608.21678",
      "title": "MusPyExpress: Extending MusPy with Enhanced Expression Text Support",
      "stance": null,
-     "review_status": "awaiting re-review",
+     "review_status": "reviewed (review-round7-C08: round 4 found it accurate and correctly placed, no fix; numbers and quote re-read)",
      "reviewed_by": [
-      "review-round4-C08.json"
+      "review-round4-C08.json",
+      "review-round7-C08.json"
      ]
     },
     {
@@ -2621,9 +2631,21 @@
      "work_key": "doi:10.1016/j.softx.2026.103158",
      "title": "SeraEdit: Scoped and validated language-guided MusicXML editing",
      "stance": null,
-     "review_status": "awaiting re-review",
+     "review_status": "reviewed (review-round7-C08: round 4 found it accurate (no text fix); re-read the R1 manuscript: Abstract l. 23 quote verbatim, Sec 3.2 ll. 289-305 (9 families x 20 sources, 180 invalid + 20 controls, 3/20 rejected, 15%, export/representation limitation), eight checks incl. MusicXML round-trip fidelity (l. 98-100); manuscript sha256 a06d02d8... and snapshot zip 1b5b1205...f391 recomputed; Crossref SoftwareX 36:103158 (2026, Gao) re-checked; contrary, not counted, cache stays in gitignored out/)",
      "reviewed_by": [
-      "review-round4-C08.json"
+      "review-round4-C08.json",
+      "review-round7-C08.json"
+     ]
+    },
+    {
+     "level": "reason",
+     "scope": "C08-R3",
+     "work_key": "gere2025-notationerrors",
+     "title": "Detecting Notational Errors in Digital Music Scores",
+     "stance": null,
+     "review_status": "reviewed (review-round6-C08: valid contrary, direct; identity and numbers ok; locator, contextual-error breakdown and page-count limitation corrected)",
+     "reviewed_by": [
+      "review-round6-C08.json"
      ]
     },
     {
@@ -2650,10 +2672,11 @@
      "work_key": "doi:10.48550/arxiv.2610.38545",
      "title": "TSM Diff: A New Parallel-Tree-Traversal Algorithm for the Comparison of Music Score Files",
      "stance": null,
-     "review_status": "awaiting re-review",
+     "review_status": "reviewed (review-round7-C08: round4 (2.1-4.4x, DCML1 1 vs 1) and round5 (six of seven pairs) fixes applied (wording_log RP-069); Table 1 counts re-read from text extraction (1/1, 19/54, 73/320, 304/772, 432/1166, 633/1322, 323/858, 645/>15m))",
      "reviewed_by": [
       "review-round4-C08.json",
-      "review-round5-C08.json"
+      "review-round5-C08.json",
+      "review-round7-C08.json"
      ]
     },
     {
@@ -2662,10 +2685,11 @@
      "work_key": "doi:10.48550/arxiv.2506.10488",
      "title": "Sheet Music Benchmark: Standardized Optical Music Recognition Evaluation",
      "stance": null,
-     "review_status": "awaiting re-review",
+     "review_status": "reviewed (review-round7-C08: round4 (1.1-2.3x, 1 vs 43 points) and round5 (quartet only) fixes applied in finding and bearing; quote re-read across hyphen; limitations updated in round 7 to match gaps (merged as contrary in RP-145))",
      "reviewed_by": [
       "review-round4-C08.json",
-      "review-round5-C08.json"
+      "review-round5-C08.json",
+      "review-round7-C08.json"
      ]
     },
     {
@@ -2674,9 +2698,10 @@
      "work_key": "doi:10.48550/arxiv.2608.04511",
      "title": "A Dual Evaluation for Music Transcription",
      "stance": null,
-     "review_status": "awaiting re-review",
+     "review_status": "reviewed (review-round7-C08: round 4 found it exact; round 7 corrected the quote spelling to the source (\"subscore\", the hyphen was a line break); correlations 0.94/0.81/0.81, 0.79/0.84 vs 0.38/0.50 re-read in Sec 2.1)",
      "reviewed_by": [
-      "review-round4-C08.json"
+      "review-round4-C08.json",
+      "review-round7-C08.json"
      ]
     },
     {
@@ -2685,10 +2710,11 @@
      "work_key": "doi:10.1007/s10032-024-00485-8",
      "title": "A unified representation framework for the evaluation of Optical Music Recognition systems",
      "stance": null,
-     "review_status": "awaiting re-review",
+     "review_status": "reviewed (review-round7-C08: round4 fix (directness indirect; \"argue\", not a finding) applied, confirmed in round 5; quote re-read p. 381-383; limitations updated in round 7 to match gaps)",
      "reviewed_by": [
       "review-round4-C08.json",
-      "review-round5-C08.json"
+      "review-round5-C08.json",
+      "review-round7-C08.json"
      ]
     }
    ],
@@ -2699,8 +2725,8 @@
     "c": 20,
     "d": 2,
     "combined": 0,
-    "none": 0,
-    "items": 45
+    "none": 1,
+    "items": 46
    },
    "review": {
     "a": 0,
@@ -2720,8 +2746,19 @@
     "none": 0,
     "items": 3
    },
-   "unanswered": [],
-   "wording_log": 32,
+   "unanswered": [
+    {
+     "level": "reason",
+     "scope": "C08-R3",
+     "kind": "redteam",
+     "source": "redteam_response",
+     "id": "redteam_response[9]",
+     "finding": "OpenAlex rerun (T015): Géré et al. 2025 flag 100 of 235 ASAP MusicXML scores (about 42%), 65 (28%) for duration type versus timeline duration conflicts; MuseSco",
+     "letters": null,
+     "raw": null
+    }
+   ],
+   "wording_log": 34,
    "unknown_shapes": []
   },
   {
@@ -3020,7 +3057,7 @@
     "items": 3
    },
    "unanswered": [],
-   "wording_log": 39,
+   "wording_log": 41,
    "unknown_shapes": []
   },
   {
@@ -3887,7 +3924,7 @@
     "items": 4
    },
    "unanswered": [],
-   "wording_log": 35,
+   "wording_log": 37,
    "unknown_shapes": []
   },
   {
@@ -3917,7 +3954,7 @@
      "work_key": "arxiv:2511.07268",
      "title": "Generating Piano Music with Transformers: A Comparative Study of Scale, Data, and Metrics",
      "stance": null,
-     "review_status": "awaiting re-review",
+     "review_status": "reviewed",
      "reviewed_by": [
       "review-round4-C13.json",
       "review-round5-C13.json"
@@ -3929,7 +3966,7 @@
      "work_key": "arxiv:2506.19085",
      "title": "Benchmarking Music Generation Models and Metrics via Human Preference Studies",
      "stance": null,
-     "review_status": "awaiting re-review",
+     "review_status": "reviewed",
      "reviewed_by": [
       "review-round4-C13.json",
       "review-round5-C13.json"
@@ -3941,7 +3978,7 @@
      "work_key": "arxiv:2603.22677",
      "title": "MuQ-Eval: An Open-Source Per-Sample Quality Metric for AI Music Generation Evaluation",
      "stance": null,
-     "review_status": "awaiting re-review",
+     "review_status": "reviewed",
      "reviewed_by": [
       "review-round4-C13.json",
       "review-round5-C13.json"
@@ -3953,7 +3990,7 @@
      "work_key": "arxiv:2311.01616",
      "title": "Adapting Frechet Audio Distance for Generative Music Evaluation",
      "stance": null,
-     "review_status": "awaiting re-review",
+     "review_status": "reviewed",
      "reviewed_by": [
       "review-round4-C13.json",
       "review-round5-C13.json"
@@ -4009,7 +4046,7 @@
      "work_key": "arxiv:2504.16839",
      "title": "SMART: Tuning a symbolic music generation system with an audio domain aesthetic reward",
      "stance": null,
-     "review_status": "awaiting re-review",
+     "review_status": "reviewed",
      "reviewed_by": [
       "review-round4-C13.json",
       "review-round5-C13.json"
@@ -4021,7 +4058,7 @@
      "work_key": "arxiv:2506.14723",
      "title": "Adaptive Accompaniment with ReaLchords",
      "stance": null,
-     "review_status": "awaiting re-review",
+     "review_status": "reviewed",
      "reviewed_by": [
       "review-round4-C13.json",
       "review-round5-C13.json"
@@ -4033,7 +4070,7 @@
      "work_key": "arxiv:2610.03589",
      "title": "Rubric-Based Optimization for Text-to-Music Generation",
      "stance": null,
-     "review_status": "awaiting re-review",
+     "review_status": "reviewed",
      "reviewed_by": [
       "review-round4-C13.json",
       "review-round5-C13.json"
@@ -4045,7 +4082,7 @@
      "work_key": "arxiv:2609.23665",
      "title": "Do Language Models Need Music Supervision? Verifiable Rewards for Multi-Constraint Symboli",
      "stance": null,
-     "review_status": "awaiting re-review",
+     "review_status": "reviewed",
      "reviewed_by": [
       "review-round4-C13.json",
       "review-round5-C13.json"
@@ -4057,10 +4094,21 @@
      "work_key": "arxiv:2611.33398",
      "title": "Best-of-$N$ Test-Time Steering Can Lead to Reward Hacking in Vision-Language-Action Models",
      "stance": null,
-     "review_status": "awaiting re-review",
+     "review_status": "reviewed",
      "reviewed_by": [
       "review-round4-C13.json",
       "review-round5-C13.json"
+     ]
+    },
+    {
+     "level": "reason",
+     "scope": "C13-R3",
+     "work_key": "arxiv:2402.04229",
+     "title": "MusicRL: Aligning Music Generation to Human Preferences",
+     "stance": null,
+     "review_status": "reviewed",
+     "reviewed_by": [
+      "review-round7-C13.json"
      ]
     }
    ],
@@ -4068,11 +4116,11 @@
    "redteam": {
     "a": 6,
     "b": 16,
-    "c": 30,
+    "c": 32,
     "d": 0,
     "combined": 0,
     "none": 0,
-    "items": 52
+    "items": 54
    },
    "review": {
     "a": 0,
@@ -4086,14 +4134,14 @@
    "claim_level_CL": {
     "a": 0,
     "b": 2,
-    "c": 2,
+    "c": 3,
     "d": 0,
     "combined": 0,
     "none": 0,
-    "items": 4
+    "items": 5
    },
    "unanswered": [],
-   "wording_log": 36,
+   "wording_log": 37,
    "unknown_shapes": []
   },
   {
@@ -5182,6 +5230,17 @@
     },
     {
      "level": "reason",
+     "scope": "C18-R1",
+     "work_key": "doi:10.5281/zenodo.40392",
+     "title": "A Framework for Analysis of Music Similarity Measures",
+     "stance": null,
+     "review_status": "reviewed (review-round7-C18: valid contrary, direct for the MIDI-palette concession; numbers ok; locator, method and finding made precise)",
+     "reviewed_by": [
+      "review-round7-C18.json"
+     ]
+    },
+    {
+     "level": "reason",
      "scope": "C18-R2",
      "work_key": "doi:10.5334/tismir.116",
      "title": "Towards Leitmotif Activity Detection in Opera Recordings",
@@ -5348,6 +5407,17 @@
       "review-round4-C18.json",
       "review-round5-C18.json"
      ]
+    },
+    {
+     "level": "reason",
+     "scope": "C18-R4",
+     "work_key": "doi:10.48550/arxiv.2609.00987",
+     "title": "On the Human and Computer Alignment of Attribute-Based Music Matches",
+     "stance": null,
+     "review_status": "reviewed (review-round7-C18: valid mixed contrary; numbers ok; directness direct -> indirect, bearing and limitations narrowed)",
+     "reviewed_by": [
+      "review-round7-C18.json"
+     ]
     }
    ],
    "removed_contrary": 0,
@@ -5357,8 +5427,8 @@
     "c": 34,
     "d": 0,
     "combined": 0,
-    "none": 0,
-    "items": 52
+    "none": 2,
+    "items": 54
    },
    "review": {
     "a": 0,
@@ -5378,8 +5448,29 @@
     "none": 0,
     "items": 7
    },
-   "unanswered": [],
-   "wording_log": 36,
+   "unanswered": [
+    {
+     "level": "reason",
+     "scope": "C18-R1",
+     "kind": "redteam",
+     "source": "redteam_response",
+     "id": "redteam_response[9]",
+     "finding": "OpenAlex rerun (T016): Batlle-Roca et al. 2026: experts agree substantially on melody matches (>85%), less on harmony and timbre, but audio metrics align only p",
+     "letters": null,
+     "raw": null
+    },
+    {
+     "level": "reason",
+     "scope": "C18-R4",
+     "kind": "redteam",
+     "source": "redteam_response",
+     "id": "redteam_response[13]",
+     "finding": "OpenAlex rerun (T016): Batlle-Roca et al. 2026: experts agree substantially on melody matches (>85%), less on harmony and timbre, but audio metrics align only p",
+     "letters": null,
+     "raw": null
+    }
+   ],
+   "wording_log": 37,
    "unknown_shapes": []
   },
   {

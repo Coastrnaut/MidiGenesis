@@ -63,7 +63,7 @@
      "venue": "Proceedings of the 24th ACM Symposium on Operating Systems Principles (SOSP '13), pp. 228-243",
      "doi": "10.1145/2517349.2522726",
      "arxiv": "",
-     "openalex": "openalex pending",
+     "openalex": "W2009404871",
      "url": "https://doi.org/10.1145/2517349.2522726",
      "version": "published",
      "access": "full_text",
@@ -97,7 +97,7 @@
      "venue": "Proceedings of the 25th Symposium on Operating Systems Principles (SOSP '15), pp. 18-37",
      "doi": "10.1145/2815400.2815402",
      "arxiv": "",
-     "openalex": "openalex pending",
+     "openalex": "W2073742357",
      "url": "https://doi.org/10.1145/2815400.2815402",
      "version": "published",
      "access": "full_text",
@@ -1659,6 +1659,8 @@
   "2026-12-03 RP-126 review round 5 (review-round5-C09.json redteam_response_audit.proposed_answer_types, wording_proposals[15]): answer_type added to all 49 per-reason redteam_response items (45 red-team findings per the proposed codes, each checked against its response and action; the four review-round-4 log items coded c because each records review corrections accepted and applied) and a claim-level redteam_response CL-01..CL-03 added; no text changed by this entry",
   "2026-12-03 RP-072 review round 5 (review-round5-C09.json redteam_response_audit.badly_answered_or_stale[3]): C09-R3 redteam_response[2] rewritten after reading Sterman et al. in full; was: response \"Not merged: the red team did not read them and this reconciliation could not read them. Both are open access per OpenAlex (Sterman et al. CSCW 2022, W4308764899, hybrid OA under CC-BY; Variolite CHI 2017, W2610517421, bronze OA), but the ACM DL refused automated download (HTTP 403 on 2026-12-03), so their findings cannot be stated; a person can read them. Their reported point (creative practitioners version informally rather than with branches) concerns adoption, not whether branches isolate. Sterman et al. is the closest remaining R3 lead and should be read by a person before final reconciliation.\"; action \"screened as open-access leads, not read (automated download blocked); logged; corrected in review round 4\"",
   "2026-12-03 RP-073 review round 5 (review-round5-C09.json links[0].notes (1)): C09-R4 redteam_response[12].response \"limitations (12 and 13 experts;\" -> \"limitations (Delphi panels: 21 experts of 25 recruited, corrected in review round 5;\"; was: \"Ryan entailment, limitations (12 and 13 experts; NARA formats; zip/tar excluded; XML meaning) and verdict fixed and its pending marker removed after re-reading the cached PDF; revised_text uses the reviewer proposal (re-executing code or environments; schema condition); Shabani limited to recipe rebuilds over time; Berweck p. 170 and third-hand source stated; blob addressing cited as MG-321 with the hash under MG-320 (include/midigenesis/workspace/content_hash.h and blob_store.h headers checked).\"",
-  "2026-12-03 thin-reason re-review (review-round6-C09.json): C09-R1 argument_note 'and measure nothing. Every measured study found is contrary:' -> adds the OptFS (counted, indirect) and FSCQ (partial) sentences and 'The other measured studies found are contrary:'; note appended; links OptFS and FSCQ added."
+  "2026-12-03 thin-reason re-review (review-round6-C09.json): C09-R1 argument_note 'and measure nothing. Every measured study found is contrary:' -> adds the OptFS (counted, indirect) and FSCQ (partial) sentences and 'The other measured studies found are contrary:'; note appended; links OptFS and FSCQ added.",
+  "2026-12-03 OpenAlex identity follow-up: doi:10.1145/2517349.2522726 openalex changed: \"openalex pending\" -> \"W2009404871\" (works/doi lookup with the bearer key: title exact, 2013, 4 authors, first Vijay Chidambaram).",
+  "2026-12-03 OpenAlex identity follow-up: doi:10.1145/2815400.2815402 openalex changed: \"openalex pending\" -> \"W2073742357\" (works/doi lookup with the bearer key: title exact, 2015, 6 authors, first Haogang Chen)."
  ]
 }

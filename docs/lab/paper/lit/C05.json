@@ -674,7 +674,7 @@
      "venue": "arXiv preprint 2611.29225v1 (arXiv comment: AAAI 2027 Demonstration Program, accepted; extended version with appendix)",
      "doi": "10.48550/arxiv.2611.29225",
      "arxiv": "2611.29225",
-     "openalex": "openalex pending (429)",
+     "openalex": "W7239380243",
      "url": "https://arxiv.org/abs/2611.29225",
      "version": "preprint",
      "access": "full_text",
@@ -695,7 +695,7 @@
      "verdict_proposed": "partial",
      "review_status": "reviewed (review-round7-C05: partial, direct, not counted)",
      "verified": {
-      "identity": "arXiv API (2611.29225v1 only version, published 2026-11-22; comment AAAI 2027 Demonstration Program) and DataCite 10.48550/arxiv.2611.29225 (title exact, eight authors Lu, Zhang, Gao, Zhang, Wang, Zhou, Li, Sun; 2026); OpenAlex pending (429)",
+      "identity": "arXiv API (2611.29225v1 only version, published 2026-11-22; comment AAAI 2027 Demonstration Program) and DataCite 10.48550/arxiv.2611.29225 (title exact, eight authors Lu, Zhang, Gao, Zhang, Wang, Zhou, Li, Sun; 2026); OpenAlex W7239380243 (2026-12-03, authenticated key, works/doi lookup: title exact, 8 authors (first Di Lu), 2026, preprint, DOI 10.48550/arxiv.2611.29225)",
       "hash_match": true,
       "locator_read": "full text read (pdftotext -layout and -raw, 5 pages); p. 2 sections and App. A Table 2, failure analysis, Table 3 and App. C located on pages 2 and 4",
       "date": "2026-12-03",
@@ -891,7 +891,7 @@
      "venue": "arXiv",
      "doi": "10.48550/arxiv.2609.34994",
      "arxiv": "2609.34994",
-     "openalex": "openalex pending (429) (C07 records W7214754139 from an earlier round)",
+     "openalex": "W7214754139",
      "url": "https://arxiv.org/abs/2609.34994",
      "version": "preprint",
      "access": "full_text",
@@ -910,7 +910,7 @@
      "revision": 3,
      "review_status": "reviewed (review-round7-C05: mixed, indirect; contrary entry, never counted)",
      "verified": {
-      "identity": "arXiv API (2609.34994v1 only version, published 2026-09-28) and DataCite 10.48550/arxiv.2609.34994 (title exact; Fernandes, Briot, Barbosa, Lopes; 2026); OpenAlex pending (429)",
+      "identity": "arXiv API (2609.34994v1 only version, published 2026-09-28) and DataCite 10.48550/arxiv.2609.34994 (title exact; Fernandes, Briot, Barbosa, Lopes; 2026); OpenAlex W7214754139 (2026-12-03, authenticated key, works/doi lookup: title exact, 4 authors (first Andre Ricardo Ducca Fernandes), 2026, preprint, DOI 10.48550/arxiv.2609.34994; same ID that C07 records)",
       "hash_match": true,
       "locator_read": "full text read (pdftotext -layout, 16 pages incl. references): Abstract, Sec 1-3, Sec 3.5.1, Sec 4.1 with Table 1, Sec 6, Sec 7",
       "date": "2026-12-03",
@@ -1470,7 +1470,7 @@
      "merged_from": "redteam-RP-142",
      "review_status": "reviewed (review-round6-C05; range and stance separated in review-round8-C05: accurate yes, direct, stance mixed; contrary entry, never counted)",
      "verified": {
-      "identity": "DataCite/Crossref lookup by the worker (10.48550/arxiv.2607.18261): title and year match; title checked on the PDF first page",
+      "identity": "DataCite/Crossref lookup by the worker (10.48550/arxiv.2607.18261): title and year match; title checked on the PDF first page; OpenAlex W7170064029 confirmed 2026-12-03 with the authenticated key (title exact, 1 author (Yin Li), 2026, arXiv preprint, DOI 10.48550/arxiv.2607.18261)",
       "hash_match": true,
       "locator_read": "Abstract read (100% schema validity in both modes for the strongest model, semantic success near 80%); round 6 (RP-056): Sec 5 Table 1 (strongest 83.0/81.3; Qwen3-30B 30.7, Llama-3.1-8B 36.0, Gemma-2-2B 2.0 semantic under schema mode), Sec 6 (verifier, fail closed) and Sec 7 (synthetic, single-turn, small menu) re-read with pdftotext; round 8 (review-round8-C05): Table 1 re-read row by row (schema-mode schema validity 100.0 for all four; prompt-only schema validity 100.0 gpt-oss and Qwen, 68.7 Llama, 91.7 Gemma), Sec 6 and Sec 7 re-read; v1 PDF from arXiv byte-identical to the cache (ec8ad5ec...)",
       "date": "2026-12-03",
@@ -1813,7 +1813,7 @@
      "merged_from": "redteam-RP-142",
      "review_status": "reviewed (review-round6-C05; attribution re-checked in review-round8-C05: accurate yes, direct; contrary entry, never counted)",
      "verified": {
-      "identity": "DataCite/Crossref lookup by the worker (10.18653/2026.emnlp-main.925): title and year match; title checked on the PDF first page",
+      "identity": "DataCite/Crossref lookup by the worker (10.18653/2026.emnlp-main.925): title and year match; title checked on the PDF first page; OpenAlex W7123625959 confirmed 2026-12-03 with the authenticated key (title exact, 5 authors (first Xuannan Liu), 2026, EMNLP 2026 conference paper, DOI 10.18653/2026.emnlp-main.925)",
       "hash_match": true,
       "locator_read": "Round 8 (review-round8-C05): full text re-read with pdftotext -layout and -raw: Abstract and Sec 1 pair 41.1% with Gemini-2.5-Pro and say it drops to 11.6% on tool-use; Table 4 tool-use Acc column: GPT-5 4.9, GPT-5-mini 3.9, Gemini-2.5-Pro 14.6, Gemini-2.5-Flash 15.5, Claude-4.5-Sonnet 19.4, proprietary average 11.6; open-source average 6.3; random 7.2; Table 7 tool-use 103 of 693 (14.9%); Sec 5.1 defines step localization accuracy over hallucinated instances. Earlier: Abstract and Sec 1 read (693 trajectories; best model Gemini-2.5-Pro 41.1% step localization; 11.6% for tool-use hallucinations, which Table 4 shows is the five-proprietary-model average, not the best model: Gemini-2.5-Pro 14.6, best 19.4 Claude-4.5-Sonnet, open models 6.3, random 7.2; 103 of 693 trajectories tool-use, Table 7; round 6 re-read by RP-057)",
       "date": "2026-12-03",
@@ -1883,7 +1883,7 @@
      "merged_from": "redteam-RP-142",
      "review_status": "reviewed (review-round6-C05; review-round8-C05: accurate yes after the 426 split, indirect; contrary entry, never counted)",
      "verified": {
-      "identity": "DataCite/Crossref lookup by the worker (10.52202/075280-3275): title and year match; title checked on the PDF first page",
+      "identity": "DataCite/Crossref lookup by the worker (10.52202/075280-3275): title and year match; title checked on the PDF first page; OpenAlex W7133228402 confirmed 2026-12-03 with the authenticated key (title exact, 4 authors (first Miles Turpin), 2023, NeurIPS conference paper, DOI 10.52202/075280-3275)",
       "hash_match": true,
       "locator_read": "Round 8 (review-round8-C05): Abstract, Sec 2, Sec 3.1-3.2 and App. B re-read (pdftotext -layout): -36.3 points zero-shot GPT-3.5 Suggested Answer; App. B 234 BBH explanations with zero mentions and 192 BBQ explanations with one; v2 PDF from arXiv byte-identical to the cache (f68cfafe...). Earlier: Abstract and Sec 1 read (accuracy drops by as much as 36% while explanations omit the biasing feature)",
       "date": "2026-12-03",
@@ -2227,7 +2227,13 @@
   "2026-12-03 review-round8-C05 (fix 6): doi:10.52202/079017-1053 locator changed: \"Abstract; Sec 3.3 (perturbations); Sec 4.1 and Table 2 (prior vs context conflict)\" -> \"Abstract; Sec 3.3 (perturbations); Sec 4.1 and Table 2 (prior vs context conflict, rows 'Context' under 'Prior Correct'); App. Table 4 (context bias over all questions); Sec 5\".",
   "2026-12-03 review-round8-C05 (fix 6 pin): doi:10.52202/079017-1053 source_url changed: \"https://arxiv.org/abs/2404.10198\" -> \"https://arxiv.org/pdf/2404.10198v3\".",
   "2026-12-03 review-round8-C05 (fix 6): doi:10.52202/079017-1053 review_status changed: \"reviewed (review-round5-C05: accurate partly, direct; corrections applied 2026-12-03)\" -> \"reviewed (review-round5-C05: accurate partly, direct; corrections applied 2026-12-03; Table 2 range and metric context re-checked in review-round8-C05: accurate yes; contrary entry, never counted)\".",
-  "2026-12-03 review-round8-C05 (fix 6): C05-R1 argument_note changed: \"between about 31% and 63% of the time depending on the model (Claude Opus 0.31 to GPT-3.5 0.63; ClashEval Table 2)\" -> \"between about 31% and 63% of the time when only their prior was right, depending on the model (Claude Opus 0.31 to GPT-3.5 0.63; ClashEval Table 2)\"."
+  "2026-12-03 review-round8-C05 (fix 6): C05-R1 argument_note changed: \"between about 31% and 63% of the time depending on the model (Claude Opus 0.31 to GPT-3.5 0.63; ClashEval Table 2)\" -> \"between about 31% and 63% of the time when only their prior was right, depending on the model (Claude Opus 0.31 to GPT-3.5 0.63; ClashEval Table 2)\".",
+  "2026-12-03 OpenAlex identity follow-up: arxiv:2611.29225 openalex changed: \"openalex pending (429)\" -> \"W7239380243\" (DOI lookup with the authenticated key; title exact, 8 authors (first Di Lu), 2026, preprint, DOI 10.48550/arxiv.2611.29225); verified.identity 'OpenAlex pending (429)' replaced accordingly.",
+  "2026-12-03 OpenAlex identity follow-up: doi:10.48550/arxiv.2609.34994 openalex changed: \"openalex pending (429) (C07 records W7214754139 from an earlier round)\" -> \"W7214754139\" (DOI lookup with the authenticated key; title exact, 4 authors (first Andre Ricardo Ducca Fernandes), 2026, preprint, DOI 10.48550/arxiv.2609.34994; same ID that C07 records); verified.identity 'OpenAlex pending (429)' replaced accordingly.",
+  "2026-12-03 OpenAlex identity follow-up (review-round6-C05 unreviewed item 1): arxiv:2607.18261 recorded openalex W7170064029 confirmed (title exact, 1 author (Yin Li), 2026, arXiv preprint, DOI 10.48550/arxiv.2607.18261); verified.identity extended, no field otherwise changed.",
+  "2026-12-03 OpenAlex identity follow-up (review-round6-C05 unreviewed item 1): doi:10.18653/2026.emnlp-main.925 recorded openalex W7123625959 confirmed (title exact, 5 authors (first Xuannan Liu), 2026, EMNLP 2026 conference paper, DOI 10.18653/2026.emnlp-main.925); verified.identity extended, no field otherwise changed.",
+  "2026-12-03 OpenAlex identity follow-up (review-round6-C05 unreviewed item 1): doi:10.52202/075280-3275 recorded openalex W7133228402 confirmed (title exact, 4 authors (first Miles Turpin), 2023, NeurIPS conference paper, DOI 10.52202/075280-3275); verified.identity extended, no field otherwise changed.",
+  "2026-12-03 RV6-08 response extended: OpenAlex identity of the three round-6 contrary works confirmed (no mismatch)."
  ],
  "redteam_response": {
   "source": "lit/redteam-C05.json (RP-142)",
@@ -2402,7 +2408,7 @@
    "id": "RV6-08",
    "finding": "partial review: OpenAlex identity of the three contrary works not confirmed (HTTP 429); integrate.py counts not re-simulated by the reviewer",
    "answer_type": "c",
-   "response": "Accepted as pending: no OpenAlex call made in this round (openalex pending); identity rests on Crossref/DataCite per the review. Counts re-simulated by RP-122 with the integrate.py rules: R1 3/1, R2 4/2, R3 5/4, R4 4/4, unchanged.",
+   "response": "Accepted as pending: no OpenAlex call made in this round (openalex pending); identity rests on Crossref/DataCite per the review. Counts re-simulated by RP-122 with the integrate.py rules: R1 3/1, R2 4/2, R3 5/4, R4 4/4, unchanged. Update 2026-12-03: OpenAlex reachable again; the recorded IDs W7170064029, W7123625959 and W7133228402 were confirmed with the authenticated key in one batched works call (titles exact, author counts 1/5/4, years 2026/2026/2023; no mismatch), so this partial item is closed.",
    "action": "RP-122 T031"
   },
   {

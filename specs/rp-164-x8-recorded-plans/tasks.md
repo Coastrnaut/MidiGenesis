@@ -54,3 +54,9 @@ MVP = US1 (m1-m4). Then US2 comparison, then US3 constructs, then polish.
 
 - [X] T014 Assert unique (provider, arm, prompt, seed) keys for recorded LLM cells and record the check in x8-results.json in docs/lab/paper/exp/x8_analyze.py per spec Clarifications Q3 (partial)
 - [X] T015 Align field names in specs/rp-164-x8-recorded-plans/contracts/x8-results.schema.md with x8-results.json (stated_attributes, per_arm, nonzero_exit_commands) per contracts/x8-results.schema.md (partial)
+
+## Phase 8: Independent verification fixes (lead request 2026-12-03, verdict "sound with fixes")
+
+- [X] T016 Disclose analysis code written after the run; add "Deviations and post hoc additions" to x8-results.md via docs/lab/paper/exp/x8_analyze.py
+- [X] T017 Label post hoc tables and the key-miss list; drop tempo-vs-P-text p values (by construction) and replace the 128 p values with b/c counts plus one exploratory key p per pairing in docs/lab/paper/exp/x8_analyze.py
+- [X] T018 State proxy determinism and seed independence and development prompts; footnote construct grammar coincidences; add median preserved fraction; precise parser key statement (18 of 30 read, 7 of 7 bare tonics fail); declared-scale note share; `mgl.compile.unrealized` counts; "What X8 supports" in docs/lab/paper/exp/x8_analyze.py

@@ -57,6 +57,6 @@ MVP = US1 (blind case). Then audit (US2), claim verdict (US3), validation.
 
 ## Phase 7: Convergence
 
-- [ ] T015 Once the OpenAlex daily budget resets, rerun the 36 preregistered queries on OpenAlex (per-page 10, pages 1-2) and resolve every included work's identity in OpenAlex; append the calls to docs/lab/paper/lit/search-log-redteam-C08.jsonl per FR-005 (partial; blocked by the 429 daily_budget recorded in search_deviation)
-- [ ] T016 Screen the new OpenAlex hits into docs/lab/paper/lit/screening-redteam-C08.csv and recompute the base rates in docs/lab/paper/lit/redteam-C08.json per SC-001 / spec Assumptions (partial)
-- [ ] T017 Record in docs/lab/paper/lit/redteam-C08.json that the blind draft for T009 is S/draft-blind.md (Markdown), not S/draft.json, per T009 (partial)
+- [X] T015 Once the OpenAlex daily budget resets, rerun the 36 preregistered queries on OpenAlex (per-page 10, pages 1-2) and resolve every included work's identity in OpenAlex; append the calls to docs/lab/paper/lit/search-log-redteam-C08.jsonl per FR-005 (done 2026-12-03: 72 OpenAlex calls, no 429; 13+1 included works resolved)
+- [X] T016 Screen the new OpenAlex hits into docs/lab/paper/lit/screening-redteam-C08.csv and recompute the base rates in docs/lab/paper/lit/redteam-C08.json per SC-001 / spec Assumptions (done 2026-12-03: 572 new rows; base_rate replaced, old kept as base_rate_crossref_datacite; disclosed in search_note)
+- [X] T017 Record in docs/lab/paper/lit/redteam-C08.json that the blind draft for T009 is S/draft-blind.md (Markdown), not S/draft.json, per T009 (done: t017_note)

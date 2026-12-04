@@ -26,7 +26,7 @@ RUNS = {"claude": f"{EVID}/real-claude-20261201T2103Z", "qwen": f"{EVID}/real-qw
 REPORT = f"{EVID}/real-comparative-report-20261202.json"
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, "..", "..", "..", ".."))
-PROMPTS = os.path.join(REPO, "docs", "protocol", "prompts", "tuning.json")
+PROMPTS = os.path.join(REPO, "docs", "lab", "engineering", "protocol", "prompts", "tuning.json")
 LLM_ARMS = ("claude-direct-mgl", "claude-tools", "local-llm", "local-llm-tools")
 
 STATE = {"first": None, "n": 0, "nonzero": 0}
