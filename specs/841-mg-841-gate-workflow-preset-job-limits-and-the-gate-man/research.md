@@ -38,6 +38,6 @@
   CMake's generator finds the compiler the same way the real build does, portably.
 
 ## R8 Golden fixture of the old runner
-- Decision: the manifest_equal test compares against a manifest captured once from run-gates.ps1 (probe steps) and
-  stored with provenance, so the CMake test never calls PowerShell; the live old-vs-new comparison runs in the
+- Decision: the manifest_equal test compares against a real run-gates.ps1 batch-gate manifest (MG-663, six steps)
+  copied byte for byte with provenance, so the CMake test never calls PowerShell; the live old-vs-new comparison runs in the
   existing Python harness that already drives PowerShell.
