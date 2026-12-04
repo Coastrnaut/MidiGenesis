@@ -12,45 +12,45 @@ Audience: autonomous feature agent and the lead at merge; depth: merge gate; sco
 
 ## Completeness
 
-- [ ] CHK001 Does every difference kind named in the feature input (tempo changes, key changes, within-chord duration differences, duplicate pitches, same-pitch overlaps) have its own Given/When/Then acceptance scenario? [Completeness, Spec §US1]
-- [ ] CHK002 Is a negative scenario defined in which no planted case exists and no planted-kind item may appear? [Completeness, Spec §US1 AS6]
-- [ ] CHK003 Is the detectable failure (a planted drop missing from the report) written as a scenario with an observable outcome? [Completeness, Spec §US1 AS7]
-- [ ] CHK004 Are the report fields (target, kind, disposition, track, track name, tick, pitch, detail) all specified? [Completeness, Spec §FR-002]
-- [ ] CHK005 Is the behaviour for a package exported without a score specified? [Completeness, Spec §US2 AS3]
-- [ ] CHK006 Are category-level differences beyond the five planted kinds required to be itemised, so "no export silently drops" holds for them too? [Completeness, Spec §FR-003, Edge Cases]
-- [ ] CHK007 Is the behaviour of a failed export (no package, no report, existing exit code) specified? [Completeness, Spec §Edge Cases]
+- [x] CHK001 Does every difference kind named in the feature input (tempo changes, key changes, within-chord duration differences, duplicate pitches, same-pitch overlaps) have its own Given/When/Then acceptance scenario? [Completeness, Spec §US1]
+- [x] CHK002 Is a negative scenario defined in which no planted case exists and no planted-kind item may appear? [Completeness, Spec §US1 AS6]
+- [x] CHK003 Is the detectable failure (a planted drop missing from the report) written as a scenario with an observable outcome? [Completeness, Spec §US1 AS7]
+- [x] CHK004 Are the report fields (target, kind, disposition, track, track name, tick, pitch, detail) all specified? [Completeness, Spec §FR-002]
+- [x] CHK005 Is the behaviour for a package exported without a score specified? [Completeness, Spec §US2 AS3]
+- [x] CHK006 Are category-level differences beyond the five planted kinds required to be itemised, so "no export silently drops" holds for them too? [Completeness, Spec §FR-003, Edge Cases]
+- [x] CHK007 Is the behaviour of a failed export (no package, no report, existing exit code) specified? [Completeness, Spec §Edge Cases]
 
 ## Clarity
 
-- [ ] CHK008 Are the dispositions `dropped`, `changed` and `fixed` defined so each item has exactly one? [Clarity, Contract]
-- [ ] CHK009 Is "package" defined, with album export and production stems explicitly out of scope? [Clarity, Spec §Assumptions]
-- [ ] CHK010 Are success criteria measurable as counts (100% planted items present, 0 missing, byte-identical repeats)? [Clarity, Spec §SC-001..SC-003]
-- [ ] CHK011 Is the meaning of "song-level" items (no track, no tick) and their JSON encoding defined? [Clarity, Data model, Plan §Assumptions]
-- [ ] CHK012 Is the item order defined precisely enough for byte-identical output? [Clarity, Spec §FR-007, Data model]
+- [x] CHK008 Are the dispositions `dropped`, `changed` and `fixed` defined so each item has exactly one? [Clarity, Contract]
+- [x] CHK009 Is "package" defined, with album export and production stems explicitly out of scope? [Clarity, Spec §Assumptions]
+- [x] CHK010 Are success criteria measurable as counts (100% planted items present, 0 missing, byte-identical repeats)? [Clarity, Spec §SC-001..SC-003]
+- [x] CHK011 Is the meaning of "song-level" items (no track, no tick) and their JSON encoding defined? [Clarity, Data model, Plan §Assumptions]
+- [x] CHK012 Is the item order defined precisely enough for byte-identical output? [Clarity, Spec §FR-007, Data model]
 
 ## Consistency
 
-- [ ] CHK013 Do the requirements agree with Clarification Q1 (report all, fix only the same-pitch overlap)? [Consistency, Spec §FR-004]
-- [ ] CHK014 Do the requirements agree with Clarification Q2 (offline, 0 USD) and SC-005? [Consistency, Spec §FR-009]
-- [ ] CHK015 Are the kind names identical across spec, data model, contract and plan? [Consistency]
-- [ ] CHK016 Does the plan's statement that per-track MIDI files are not itemised agree with "no export silently drops" (same notes as the itemised full file)? [Consistency, Plan §Known issues]
+- [x] CHK013 Do the requirements agree with Clarification Q1 (report all, fix only the same-pitch overlap)? [Consistency, Spec §FR-004]
+- [x] CHK014 Do the requirements agree with Clarification Q2 (offline, 0 USD) and SC-005? [Consistency, Spec §FR-009]
+- [x] CHK015 Are the kind names identical across spec, data model, contract and plan? [Consistency]
+- [x] CHK016 Does the plan's statement that per-track MIDI files are not itemised agree with "no export silently drops" (same notes as the itemised full file)? [Consistency, Plan §Known issues]
 
 ## Error and exit-code semantics
 
-- [ ] CHK017 Is it stated that no new exit code is added and existing `midigenesis export` codes and output lines stay unchanged? [Exit codes, Spec §FR-008, Contract]
-- [ ] CHK018 Is it clear that differences are reported as report content, never as a failing exit code? [Exit codes, Spec §US2 AS1]
+- [x] CHK017 Is it stated that no new exit code is added and existing `midigenesis export` codes and output lines stay unchanged? [Exit codes, Spec §FR-008, Contract]
+- [x] CHK018 Is it clear that differences are reported as report content, never as a failing exit code? [Exit codes, Spec §US2 AS1]
 
 ## Traceability
 
-- [ ] CHK019 Does every acceptance scenario map to a named test (`core.r6_export_drop_report` or `cli.r6_export_report`)? [Traceability, Plan §Tests]
-- [ ] CHK020 Is the evidence location and content (logs, sha256, revision, golden copy) named? [Traceability, Plan §Evidence]
-- [ ] CHK021 Are the planted fixture and golden report file paths named? [Traceability, Plan §Tests]
+- [x] CHK019 Does every acceptance scenario map to a named test (`core.r6_export_drop_report` or `cli.r6_export_report`)? [Traceability, Plan §Tests]
+- [x] CHK020 Is the evidence location and content (logs, sha256, revision, golden copy) named? [Traceability, Plan §Evidence]
+- [x] CHK021 Are the planted fixture and golden report file paths named? [Traceability, Plan §Tests]
 
 ## Constraints
 
-- [ ] CHK022 Is the Qt-free core boundary stated for the report logic? [Constraints, Spec §FR-009]
-- [ ] CHK023 Is it required that the report holds no absolute paths, credentials or time stamps? [Constraints, Privacy, Spec §FR-007]
-- [ ] CHK024 Is the studio change limited to a status-line text with no new UI, so accessibility is unaffected? [Constraints, Plan §CLI and studio]
+- [x] CHK022 Is the Qt-free core boundary stated for the report logic? [Constraints, Spec §FR-009]
+- [x] CHK023 Is it required that the report holds no absolute paths, credentials or time stamps? [Constraints, Privacy, Spec §FR-007]
+- [x] CHK024 Is the studio change limited to a status-line text with no new UI, so accessibility is unaffected? [Constraints, Plan §CLI and studio]
 
 ## Notes
 

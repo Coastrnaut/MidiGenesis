@@ -97,8 +97,11 @@ sidecar.
 - **FR-001**: Every package export MUST write one export report sidecar `export_report.json` into the package and list it
   with its sha256 in the package manifest.
 - **FR-002**: The export report MUST list every export difference as one item with: target file
-  (`full_composition.mid` or `score.musicxml`), kind, disposition (`dropped`, `changed` or `fixed`), track index and
-  track name (or none for song-level items), tick (or none), pitch (or none) and a human-readable detail.
+  (`full_composition.mid`, `variations/<name>.mid` or `score.musicxml`), kind, disposition, track index and track name
+  (or none for song-level items such as tempo and key), tick (or none), pitch (or none) and a human-readable detail.
+  Each item has exactly one disposition: `dropped` (the detail is absent from the file), `changed` (the detail is written
+  differently, for example rounded or notated with another length) or `fixed` (the file was corrected on purpose; only
+  same-pitch overlaps in MIDI files).
 - **FR-003**: The kinds MUST include at least `tempo_change`, `key_change`, `chord_duration`, `duplicate_pitch` and
   `same_pitch_overlap`, plus the category kinds `overlap_truncated`, `percussion_track`, `microtiming`, `controllers`,
   `velocities` and `legato` for differences the score format cannot carry.
@@ -109,7 +112,8 @@ sidecar.
 - **FR-006**: The export report MUST record the score structure check of the written package score
   (`musicxmlStructure.checked`, `musicxmlStructure.issues`).
 - **FR-007**: The export report MUST be deterministic: the same song exported twice gives byte-identical reports; items
-  are ordered by target, track, tick, pitch, kind and detail; the report holds no absolute paths and no time stamps.
+  are ordered by target, track, tick, pitch, kind and detail (none sorts before any value); the report holds no
+  absolute paths, no time stamps, no credentials and no personal data.
 - **FR-008**: `midigenesis export` MUST print the report path, the total and one count line per kind present; the
   studio export status line MUST state the number of listed differences. Existing output lines (`musicxml_not_exported`,
   `midi_rewritten`) and exit codes stay unchanged; no new exit code is added.
@@ -137,6 +141,9 @@ sidecar.
 
 - "Package" means the production bundle written by `midigenesis export` and the studio's bundle export; the album export
   and the production-MIDI stems export are out of scope for this feature.
+- Per-track MIDI files (`tracks/*.mid`) carry the same notes and the same overlap fixes as `full_composition.mid`, so
+  the items of `full_composition.mid` cover them; each alternative version (`variations/*.mid`) is itemised under its
+  own target because its notes differ.
 - The existing MIDI v2 overlap rule is the fix for same-pitch overlaps; this feature makes every rewrite an item of the
   report.
 - MCP and experiment runners read the sidecar file; no new MCP tool is added in this feature.
