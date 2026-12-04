@@ -114,7 +114,7 @@ with the current manifest.
 
 ---
 
-### User Story 5 - Fixtures are original work (Priority: P2)
+### User Story 5 - Fixtures are written for the project (Priority: P2)
 
 Every brief and song is written for the project; none is derived from a copyrighted song or imitates an artist.
 
@@ -146,7 +146,7 @@ written for the project.
 ### Functional Requirements
 
 - **FR-001**: The repository MUST hold 24 prose briefs, one per (genre, constraint level) for 8 genres and 3 levels,
-  with paraphrased wording (no shared sentence template across briefs).
+  with paraphrased wording: no sentence of six or more words (digits ignored) occurs in two briefs.
 - **FR-002**: Each brief MUST have a JSON target sidecar valid against tests/fixtures/r6/brief-targets.schema.json
   giving tempo, metre, key, length in bars and the ordered sections, each with `stated_in_text`; section bars MUST sum
   to the length.
@@ -164,15 +164,20 @@ written for the project.
 - **FR-007**: A manifest MUST list every fixture file with its sha256 and size, the set hash, the run seeds of the
   20261203 family, the authorship record (Claude Code agent session, model id, date, LLM-written plans) and the R6-245
   seal file by its sha256 and its set hash.
-- **FR-008**: This feature MUST NOT read, copy or commit any sealed holdout file; the check MUST fail when any
+- **FR-008**: This feature MUST NOT read, copy or commit any sealed holdout file and MUST use the R6-245 seal file and
+  schema unchanged; the check MUST fail when any
   fixture file hashes to a sealed hash or when any path other than sealed.sha256 exists under the holdout folder.
 - **FR-009**: The check MUST fail when a recorded registered-run fixture-set hash differs from the current manifest
   without a deviation entry in that run's results folder naming the current set hash.
-- **FR-010**: Every fixture MUST be original: a provenance note per file, no artist names or imitation requests.
+- **FR-010**: Every fixture MUST be written for the project and not derived from any song: a provenance note per file
+  (README.md lists provenance per file), no artist names and no imitation requests ("in the style of", "sounds
+  like", "cover of", "like the song", "a la"). This is a provenance statement, not an originality guarantee.
 - **FR-011**: The CTest `governance.r6_fixture_manifest` MUST run all checks with `python -I`, run its planted-defect
-  self-test first, and print `fixture manifest: OK` on success.
+  self-test first, and print `fixture manifest: OK` on success; its run is recorded under .autonomy/evidence/MG-659/
+  (command, exit code, log sha256, revision).
 - **FR-012**: The feature MUST make no product change (no src/ code, no CMake change beyond registering the test),
-  so the Qt-free core and the offline default are untouched; it makes zero outbound connections and spends 0 USD.
+  so the Qt-free core and the offline default are untouched; it makes zero outbound connections, spends 0 USD and
+  puts no credentials in fixtures or evidence.
 
 ### Key Entities
 
@@ -192,8 +197,8 @@ written for the project.
 - **SC-003**: The manifest names the seal file's sha256 and set hash; 0 sealed files are in the repository.
 - **SC-004**: Every planted defect of the self-test (changed byte, unlisted file, missing file, invalid sidecar,
   bars not summing, stated target missing from prose, redraw mismatch, song/brief mismatch, holdout leak, extra
-  holdout path, stale seal reference, fixture change after a recorded run, artist-imitation text) makes the check
-  fail; the clean set passes.
+  holdout path, stale seal reference, fixture change after a recorded run, artist-imitation text, shared template
+  sentence, seed-list rule mismatch, missing provenance line) makes the check fail; the clean set passes.
 - **SC-005**: `governance.r6_fixture_manifest` passes in the windows-msvc-release preset, together with the
   governance and docs suites.
 
