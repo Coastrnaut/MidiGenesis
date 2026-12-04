@@ -339,10 +339,14 @@ def declared_total(d: dict) -> int | None:
     # amendment records actually present; the round blocks themselves never change. MG-612: only while `round4` is
     # the newest block; a later round's baseline already counts them. The Round 6 amendment (amend-round6) works the
     # same way while `round6` is the newest block.
+    # Once `round6_amendments` records rp178, the declared scope includes all of its ids, so a missing amendment
+    # record is an error rather than "planned, not appended".
     amendments = {4: ROUND4_AMENDMENTS, 6: ROUND6_AMENDMENTS}.get(n)
     if amendments:
         ids = {f.get("id") for f in d.get("features", []) if isinstance(f, dict)}
-        total += sum(1 for a in amendments if a in ids)
+        declared = n == 6 and any(isinstance(x, dict) and x.get("name") == ROUND6_AMENDMENT["name"]
+                                  for x in d.get("round6_amendments") or [])
+        total += len(amendments) if declared else sum(1 for a in amendments if a in ids)
     return total
 
 
