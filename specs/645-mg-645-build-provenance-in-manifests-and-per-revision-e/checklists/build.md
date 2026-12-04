@@ -12,50 +12,50 @@ Audience: autonomous feature agent and the lead at merge; depth: merge gate; sco
 
 ## Requirement Completeness
 
-- [ ] CHK001 Does every user story carry acceptance scenarios written as Given/When/Then? [Completeness, Spec §User Scenarios]
-- [ ] CHK002 Are negative cases specified for each surface: oversized or empty provenance values, an unknown argument after `--version`, a directory outside git? [Completeness, Spec §US1.3, §US3.4, §US4.3]
-- [ ] CHK003 Is every write path that creates a revision (root, commit, restore, merge, promotion) covered by the per-revision requirement? [Completeness, Spec §FR-001]
-- [ ] CHK004 Are requirements stated for every manifest the prompt names (reproduce/export manifest and the portable history description)? [Completeness, Spec §FR-005, §FR-009]
-- [ ] CHK005 Is the pre-change project path specified for both reading old revisions and committing a new one after the upgrade? [Completeness, Spec §US2]
+- [x] CHK001 Does every user story carry acceptance scenarios written as Given/When/Then? [Completeness, Spec §User Scenarios]
+- [x] CHK002 Are negative cases specified for each surface: oversized or empty provenance values, an unknown argument after `--version`, a directory outside git? [Completeness, Spec §US1.3, §US3.4, §US4.3]
+- [x] CHK003 Is every write path that creates a revision (root, commit, restore, merge, promotion) covered by the per-revision requirement? [Completeness, Spec §FR-001]
+- [x] CHK004 Are requirements stated for every manifest the prompt names (reproduce/export manifest and the portable history description)? [Completeness, Spec §FR-005, §FR-009]
+- [x] CHK005 Is the pre-change project path specified for both reading old revisions and committing a new one after the upgrade? [Completeness, Spec §US2]
 
 ## Requirement Clarity
 
-- [ ] CHK006 Are the allowed values of `/fp` mode, build type and source commit enumerated (no undefined terms such as "build type" left open)? [Clarity, Spec §Key Entities]
-- [ ] CHK007 Is the bound on provenance values quantified (1..64 bytes)? [Clarity, Spec §FR-001, §FR-002]
-- [ ] CHK008 Is "uncommitted changes" defined precisely enough to decide whether untracked files make a tree `-dirty`? [Clarity, Spec §FR-007, Plan §Assumptions]
-- [ ] CHK009 Are the exact JSON key names of `--version --json` stated in the spec and identical in the contract? [Clarity, Spec §FR-006, contracts/version-json.md]
-- [ ] CHK010 Are the success criteria measurable as counts or ratios (e.g. 3 of 3 programs agree, 0 missing fields)? [Measurability, Spec §SC-001..SC-005]
+- [x] CHK006 Are the allowed values of `/fp` mode, build type and source commit enumerated (no undefined terms such as "build type" left open)? [Clarity, Spec §Key Entities]
+- [x] CHK007 Is the bound on provenance values quantified (1..64 bytes)? [Clarity, Spec §FR-001, §FR-002]
+- [x] CHK008 Is "uncommitted changes" defined precisely enough to decide whether untracked files make a tree `-dirty`? [Clarity, Spec §FR-007, Plan §Assumptions]
+- [x] CHK009 Are the exact JSON key names of `--version --json` stated in the spec and identical in the contract? [Clarity, Spec §FR-006, contracts/version-json.md]
+- [x] CHK010 Are the success criteria measurable as counts or ratios (e.g. 3 of 3 programs agree, 0 missing fields)? [Measurability, Spec §SC-001..SC-005]
 
 ## Requirement Consistency
 
-- [ ] CHK011 Does the migration requirement agree with Clarification Q1 (additive, default `unknown`, schema bump recorded, read-write open)? [Consistency, Spec §FR-003, §Clarifications]
-- [ ] CHK012 Does the compiler-string requirement agree with Clarification Q2 and the plan design (configure-time header, Qt-free)? [Consistency, Spec §FR-011, Plan §Design]
-- [ ] CHK013 Is the `unknown` representation consistent across the store, the command contract JSON and the portable history (string `unknown` vs omitted key)? [Consistency, Spec §FR-005, data-model.md]
-- [ ] CHK014 Is the behaviour for `--version <other argument>` stated consistently between the spec and the contract (usage error, no JSON)? [Consistency, Spec §FR-010, contracts/version-json.md]
-- [ ] CHK015 Do the plan's file deviations (helper in the core module, ws_cli.cpp instead of main.cpp) stay within the prompt's boundary and get recorded? [Consistency, Plan §Structure Decision]
+- [x] CHK011 Does the migration requirement agree with Clarification Q1 (additive, default `unknown`, schema bump recorded, read-write open)? [Consistency, Spec §FR-003, §Clarifications]
+- [x] CHK012 Does the compiler-string requirement agree with Clarification Q2 and the plan design (configure-time header, Qt-free)? [Consistency, Spec §FR-011, Plan §Design]
+- [x] CHK013 Is the `unknown` representation consistent across the store, the command contract JSON and the portable history (string `unknown` vs omitted key)? [Consistency, Spec §FR-005, data-model.md]
+- [x] CHK014 Is the behaviour for `--version <other argument>` stated consistently between the spec and the contract (usage error, no JSON)? [Consistency, Spec §FR-010, contracts/version-json.md]
+- [x] CHK015 Do the plan's file deviations (helper in the core module, ws_cli.cpp instead of main.cpp) stay within the prompt's boundary and get recorded? [Consistency, Plan §Structure Decision]
 
 ## Error and Exit-Code Semantics
 
-- [ ] CHK016 Does the spec reuse existing exit codes and diagnostics only (usage exit 2, `ws.store.constraint`, `ws.schema.newer`) and introduce no new code? [Error semantics, Spec §FR-002, §FR-010, §Edge Cases]
-- [ ] CHK017 Is it stated that this build feature produces no experiment verdict (no result.outcome) so the outcome taxonomy does not apply? [Error semantics, Gap]
+- [x] CHK016 Does the spec reuse existing exit codes and diagnostics only (usage exit 2, `ws.store.constraint`, `ws.schema.newer`) and introduce no new code? [Error semantics, Spec §FR-002, §FR-010, §Edge Cases]
+- [x] CHK017 Is it stated that this build feature produces no experiment verdict (no result.outcome) so the outcome taxonomy does not apply? [Error semantics, Gap]
 
 ## Traceability
 
-- [ ] CHK018 Does every acceptance scenario map to one of the named tests `core.r6_revision_provenance` or `cli.r6_version_json` (or a named existing suite)? [Traceability, Spec §US1-US5 Independent Test]
-- [ ] CHK019 Are the evidence files named (path under `.autonomy/evidence/MG-645/`, contents: two-build fixture output, `cli.r6_version_json` output, logs with command, exit code, sha256, revision)? [Traceability, Plan §Evidence]
-- [ ] CHK020 Are the paper reasons (C19-R1, C20-R1) cited with the statement that no claim reason moves? [Traceability, Spec §Input]
+- [x] CHK018 Does every acceptance scenario map to one of the named tests `core.r6_revision_provenance` or `cli.r6_version_json` (or a named existing suite)? [Traceability, Spec §US1-US5 Independent Test]
+- [x] CHK019 Are the evidence files named (path under `.autonomy/evidence/MG-645/`, contents: two-build fixture output, `cli.r6_version_json` output, logs with command, exit code, sha256, revision)? [Traceability, Plan §Evidence]
+- [x] CHK020 Are the paper reasons (C19-R1, C20-R1) cited with the statement that no claim reason moves? [Traceability, Spec §Input]
 
 ## Constraints
 
-- [ ] CHK021 Is the Qt-free core constraint stated for the shared helper and the per-revision code? [Constraints, Spec §FR-011, Plan §Constitution Check]
-- [ ] CHK022 Are offline default, zero outbound connections and 0 USD stated explicitly? [Constraints, Spec §FR-011, §Clarifications Q3]
-- [ ] CHK023 Is it stated that provenance values and evidence contain no personal paths, user names or credentials? [Privacy, Spec §FR-011]
-- [ ] CHK024 Are out-of-scope items (Debug builds/tests, provider calls, paper, ledger, pushes) listed? [Scope, Spec §Assumptions]
+- [x] CHK021 Is the Qt-free core constraint stated for the shared helper and the per-revision code? [Constraints, Spec §FR-011, Plan §Constitution Check]
+- [x] CHK022 Are offline default, zero outbound connections and 0 USD stated explicitly? [Constraints, Spec §FR-011, §Clarifications Q3]
+- [x] CHK023 Is it stated that provenance values and evidence contain no personal paths, user names or credentials? [Privacy, Spec §FR-011]
+- [x] CHK024 Are out-of-scope items (Debug builds/tests, provider calls, paper, ledger, pushes) listed? [Scope, Spec §Assumptions]
 
 ## Edge Cases
 
-- [ ] CHK025 Are non-MSVC compilers, single-config trees without a build type and stale configure-time commits addressed? [Edge Case, Spec §Edge Cases, Plan §Known issues]
-- [ ] CHK026 Is the case of a workspace written by a newer schema addressed (refused as before)? [Edge Case, Spec §Edge Cases]
+- [x] CHK025 Are non-MSVC compilers, single-config trees without a build type and stale configure-time commits addressed? [Edge Case, Spec §Edge Cases, Plan §Known issues]
+- [x] CHK026 Is the case of a workspace written by a newer schema addressed (refused as before)? [Edge Case, Spec §Edge Cases]
 
 ## Notes
 

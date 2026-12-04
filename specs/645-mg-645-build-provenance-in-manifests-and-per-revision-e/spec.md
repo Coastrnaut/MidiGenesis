@@ -106,7 +106,7 @@ workspace programs where they are built) and checks the JSON fields and that all
 3. **Given** any of the three programs, **When** `--version` runs without `--json`, **Then** its existing one-line output
    is unchanged.
 4. **Given** an unknown extra argument after `--version` (for example `--version --yaml`), **When** the program runs,
-   **Then** it exits with its existing usage error code and prints no JSON.
+   **Then** it exits with the program's existing usage error exit code (2) and prints no JSON on standard output.
 
 ---
 
@@ -179,14 +179,19 @@ values equal that program's `--version --json`.
   MUST print one JSON object with `compiler`, `fpMode`, `buildType`, `engineVersion`, `sourceCommit` and `qt` and exit 0;
   all three come from one shared Qt-free source so programs of one tree print identical values.
 - **FR-007**: The source commit MUST be captured when the tree is configured: the 40-character commit, suffixed `-dirty`
-  when the tree has uncommitted changes, and `unknown` outside git.
+  when the tree has uncommitted changes (modified, staged, deleted or untracked files that git does not ignore), and
+  `unknown` outside git or when git is unavailable.
 - **FR-008**: The `qt` value MUST state whether the tree was configured with the Qt programs (`true`/`false`).
 - **FR-009**: The reproducibility manifest of an exported bundle MUST carry a `build` object with the six values; manifests
   without it MUST still be read as before.
-- **FR-010**: Plain `--version` output of the three programs MUST stay unchanged; `--version` with another unknown
-  argument MUST keep the existing usage error code.
+- **FR-010**: Plain `--version` output of the three programs MUST stay unchanged; `--version` followed by any argument
+  other than `--json` MUST be refused with the program's existing usage error exit code (2) and print no JSON. No new
+  exit code or diagnostic is introduced.
 - **FR-011**: The composition core stays Qt-free and network-free (the configure-time compiler information is Qt-free); the feature makes no outbound connection, calls no
   provider and spends 0 USD; provenance values contain no personal paths, user names or credentials.
+- **FR-013**: This is a build feature: it produces no experiment verdict (no `result.outcome`), runs no registered
+  experiment and moves no claim reason; evidence goes under `.autonomy/evidence/MG-645/` (two-build fixture output,
+  `cli.r6_version_json` output, build and test logs with command, exit code, log sha256 and revision).
 - **FR-012**: The named tests `core.r6_revision_provenance` and `cli.r6_version_json` MUST exist and pass in the Release
   suite.
 
