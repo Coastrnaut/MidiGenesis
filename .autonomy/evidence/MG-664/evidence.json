@@ -1,0 +1,42 @@
+{
+ "feature": "MG-664",
+ "r6_id": "R6-220",
+ "revision_tested": "16414f16deeea1f03bb5a1a60e97f6f0949a6654",
+ "spend_usd": 0,
+ "provider_calls": 0,
+ "core_release": "skipped (B6, gate covers)",
+ "logs": [
+  {
+   "file": "configure.log",
+   "command": "cmake --preset windows-msvc",
+   "exit_code": 0,
+   "sha256": "80b0449cf2363ff57e3c58ffffb31111adc79f622d6f7e416a3643805538843c",
+   "note": "configure only (lead override: Python-only feature, no native build)"
+  },
+  {
+   "file": "red-phase.log",
+   "command": "ctest --preset windows-msvc-release -R \"^(governance\\.r6_corpus_loader|governance\\.r6_corpus_census)\"",
+   "exit_code": 8,
+   "sha256": "e84803d67ce1d8ad921bb91c95c94daaceb43cbcac7c43c167d98c8b4eb3d52d",
+   "note": "red phase before scripts/r6/corpus/loader.py existed: both named tests failed"
+  },
+  {
+   "file": "named-tests.log",
+   "command": "cmd //c 'start /belownormal /wait /b ctest --preset windows-msvc-release -R ^^(governance\\.r6_corpus_loader^|governance\\.r6_corpus_census) -j 8'",
+   "exit_code": 0,
+   "sha256": "1e8eecd62040ae0abe2b09b81f894c20e93363cbf56920df7c70c976749ed9f9",
+   "note": "test-count check Total Tests: 2; 2/2 passed"
+  },
+  {
+   "file": "governance-docs.log",
+   "command": "cmd //c 'start /belownormal /wait /b ctest --preset windows-msvc-release -R ^^(governance^|docs)\\. -j 8'",
+   "exit_code": 8,
+   "sha256": "cf34bcef371c5828b1fdcb2d7152bdbb878e5668a5cacec379bd4dea9c0f921d",
+   "note": "136/144 passed; the 8 failures need built binaries absent from this configure-only worktree: governance.workspace_fault_oracle, governance.workspace_sqlite_oracle, governance.workspace_envelope_oracle, docs.check, docs.mgl_grammar_complete, docs.check_negative, docs.song_album_guide_mg640, docs.song_album_guide_negative"
+  }
+ ],
+ "census": {
+  "file": "docs/lab/engineering/rounds/round6/results/corpus-census.json",
+  "sha256_lf": "0622fc82629279b4c39e3af7c31eabcb7857d708dd6ddb59beacad86d8d6164e"
+ }
+}

@@ -1,0 +1,448 @@
+{
+ "a4": {
+  "cells": 54,
+  "not_sharing": [],
+  "sharing_mgl_sha256_with_claude_direct_mgl": 54
+ },
+ "accepted_plans": {
+  "by_arm": {
+   "claude-direct-mgl": 54,
+   "claude-tools": 55,
+   "local-llm": 46,
+   "local-llm-tools": 28
+  },
+  "definition": "LLM-arm cell, status ok, plan file present and equal to its mgl_sha256 (X8)",
+  "total": 183
+ },
+ "basis": "recorded data only; 0 USD; no provider contacted; counts, not judgements",
+ "grades": {
+  "bindable": 2762,
+  "unbindable": {
+   "a4_refinement_not_replayable": 54,
+   "no_result": 1,
+   "stage_refused": 1,
+   "stage_unusable": 1,
+   "status_failed": 46
+  }
+ },
+ "hash_mismatches": [],
+ "loader_version": "1",
+ "metadata_files": {
+  ".autonomy/evidence/MG-286/real-run-meta.json": "f1aeb3adcf61577b93a1890c2570315362731d52562ef0e797ade39e6f5a4936",
+  ".autonomy/evidence/MG-375/real-comparison-20261201.json": "121362edbaa6d19a0376d20155401de1409812ac057026ea392a4955d04f6ec4",
+  ".autonomy/evidence/MG-375/real-full-claude-effortmedium-20261202T1330Z/summary.json": "50d22eb0bb11f75adafc1d28eb7b74b44bb06091790122119da6bcee983e63c0",
+  ".autonomy/evidence/MG-375/real-full-comparison-20261201.json": "24ffef1531dc51408a6c369c15c5c66fca8bbe9317af877a44caa75d312f3056",
+  ".autonomy/evidence/MG-642/real-song/campaign-view.json": "8bf8db1effe55df92183e21d1e8eaf6fa122e1ca5f69be73f906f7cab374e835",
+  ".autonomy/evidence/MG-642/real-song/preflight.json": "0dd2095335655010529a0905029cf351834254d85bbf7dbd5ed3759e66e2b1b2",
+  ".autonomy/evidence/MG-642/real-song/stages.json": "e3300a1f6af66d13b7232b85b3f63f1fe842606e4ec30c7c9996088d193a6b05",
+  ".autonomy/evidence/MG-642/real-song/summary.json": "75a53de295f1ea65787f78970c6cd53e262a7d357491755d475dcc9320b62eeb"
+ },
+ "output_caps": {
+  "claude": {
+   "at_or_above_default": 2,
+   "calls": 1400,
+   "calls_with_result": 1400,
+   "cap_stops": 10,
+   "censored_below_default": 10,
+   "default_cap": 8192,
+   "default_cap_source": "include/midigenesis/ai/model_parameters.h kClaudeDefaultRequestOutputTokens (shipped per-request default)",
+   "recorded_max_tokens": {
+    "16384": 2,
+    "4096": 435,
+    "8192": 963
+   },
+   "share_lower": 0.001429,
+   "share_upper": 0.008571,
+   "threshold": 0.2,
+   "verdict_rt_c12_1": "not_upheld"
+  },
+  "local": {
+   "at_or_above_default": 0,
+   "calls": 1167,
+   "calls_with_result": 1166,
+   "cap_stops": 327,
+   "censored_below_default": 327,
+   "default_cap": 16384,
+   "default_cap_source": "include/midigenesis/ai/model_parameters.h kLocalReasoningRequestOutputTokens (shipped default for a reasoning local model, context unknown; the recorded qwen/qwen3.8-27b reasons)",
+   "recorded_max_tokens": {
+    "32768": 4,
+    "8192": 1163
+   },
+   "share_lower": 0.0,
+   "share_upper": 0.280446,
+   "threshold": 0.2,
+   "verdict_rt_c12_1": "undetermined"
+  }
+ },
+ "prompt_checks": {
+  "holdout_hash_ok": true,
+  "holdout_note": "committed and visible prompts: new units, not sealed ones",
+  "holdout_prompts_used_by_mg286": [],
+  "holdout_sha256_lf": "c7073c6f4bda59e35523c32dd3fc3ee1298c7980b3ffb1e550783cc13e5fc6c4",
+  "holdout_sha256_preregistered": "c7073c6f4bda59e35523c32dd3fc3ee1298c7980b3ffb1e550783cc13e5fc6c4",
+  "mg286_prompts_used": [
+   "P001",
+   "P002",
+   "P003",
+   "P004",
+   "P005",
+   "P006",
+   "P007",
+   "P008",
+   "P009",
+   "P010",
+   "P011",
+   "P012",
+   "P013",
+   "P014",
+   "P015",
+   "P016",
+   "P017",
+   "P018",
+   "P019",
+   "P020",
+   "P021",
+   "P022",
+   "P023",
+   "P024",
+   "P025",
+   "P026",
+   "P027",
+   "P028",
+   "P029",
+   "P030"
+  ]
+ },
+ "records": {
+  "by_arm": {
+   "-": 733,
+   "A4": 54,
+   "claude": 11,
+   "claude-code-mcp-client": 1,
+   "claude-direct-mgl": 56,
+   "claude-tools": 55,
+   "full-plan_only": 144,
+   "full-tool_use": 455,
+   "local-llm": 59,
+   "local-llm-tools": 59,
+   "offline": 5,
+   "pilot-plan_only": 7,
+   "pilot-tool_use": 21,
+   "plan_only": 589,
+   "plan_only-rep2": 9,
+   "qwen": 8,
+   "tool_use": 581,
+   "tool_use-interrupted": 7,
+   "tool_use-rep2": 11
+  },
+  "by_date": {
+   "2026-11-30": 1,
+   "2026-12-01": 1048,
+   "2026-12-02": 1792,
+   "2026-12-03": 24
+  },
+  "by_kind": {
+   "call": 2567,
+   "cell": 283,
+   "session": 1,
+   "stage": 14
+  },
+  "by_model": {
+   "-": 6,
+   "claude-opus-5-5": 1571,
+   "qwen/qwen3.8-27b": 1288
+  },
+  "by_prompt": {
+   "P001": 12,
+   "P002": 12,
+   "P003": 12,
+   "P004": 12,
+   "P005": 10,
+   "P006": 10,
+   "P007": 10,
+   "P008": 10,
+   "P009": 10,
+   "P010": 10,
+   "P011": 10,
+   "P012": 10,
+   "P013": 10,
+   "P014": 10,
+   "P015": 10,
+   "P016": 10,
+   "P017": 10,
+   "P018": 10,
+   "P019": 9,
+   "P020": 10,
+   "P021": 10,
+   "P022": 10,
+   "P023": 9,
+   "P024": 10,
+   "P025": 10,
+   "P026": 7,
+   "P027": 5,
+   "P028": 5,
+   "P029": 5,
+   "P030": 5
+  },
+  "by_provider": {
+   "-": 5,
+   "claude": 1571,
+   "local": 1289
+  },
+  "by_seed": {
+   "2026": 148,
+   "7": 127,
+   "99": 8
+  },
+  "by_source": {
+   "mg201-real-client": {
+    "session": 1
+   },
+   "mg286-claude": {
+    "call": 334,
+    "cell": 165
+   },
+   "mg286-qwen": {
+    "call": 399,
+    "cell": 118
+   },
+   "mg375-claude-1630": {
+    "call": 40
+   },
+   "mg375-full-claude": {
+    "call": 393
+   },
+   "mg375-full-claude-effortmedium": {
+    "call": 627
+   },
+   "mg375-full-qwen-ctx66048": {
+    "call": 552
+   },
+   "mg375-full-qwen-ctx8192": {
+    "call": 188
+   },
+   "mg375-qwen-1630": {
+    "call": 24
+   },
+   "mg642-real-song": {
+    "call": 10,
+    "stage": 14
+   }
+  },
+  "total": 2865
+ },
+ "report_offline_cells": {
+  "count": 360,
+  "prompts": [
+   "P001",
+   "P002",
+   "P003",
+   "P004",
+   "P005",
+   "P006",
+   "P007",
+   "P008",
+   "P009",
+   "P010",
+   "P011",
+   "P012",
+   "P013",
+   "P014",
+   "P015",
+   "P016",
+   "P017",
+   "P018",
+   "P019",
+   "P020",
+   "P021",
+   "P022",
+   "P023",
+   "P024",
+   "P025",
+   "P026",
+   "P027",
+   "P028",
+   "P029",
+   "P030"
+  ]
+ },
+ "schema": "midigenesis.r6.corpus_census.v1",
+ "sidecars": {
+  "holdout_attributes.json": {
+   "pin": "3703a384252120129736bd162d32215e0a7b58535786e3d2abc5750f701ad618",
+   "pin_ok": true,
+   "sha256_lf": "3703a384252120129736bd162d32215e0a7b58535786e3d2abc5750f701ad618"
+  },
+  "prompt_attributes.json": {
+   "pin": "4059abe73dad8aba4b20c9d9ee05362e12cbadb6fa787a68f0898ed27284c2c7",
+   "pin_ok": true,
+   "sha256_lf": "4059abe73dad8aba4b20c9d9ee05362e12cbadb6fa787a68f0898ed27284c2c7"
+  }
+ },
+ "sources": {
+  "mg201-real-client": {
+   "date": "2026-11-30",
+   "duplicates_collapsed": 0,
+   "files": 1,
+   "files_sha256": "16102560f2b71dcdbc9de555f64a1a67d5fe8ad711a96d1bc0f3095b6730954c",
+   "kind": "client_session",
+   "path": ".autonomy/evidence/MG-201/real-client-session/claude-code-session.json",
+   "records": {
+    "session": 1
+   },
+   "uncertain_not_resent_events": 0
+  },
+  "mg286-claude": {
+   "date": "2026-12-01",
+   "duplicates_collapsed": 152,
+   "files": 112,
+   "files_sha256": "3a71d88db1b56b602fb67704e84cd191d331290489a84d5656d9af36b8414c8d",
+   "kind": "mg286_run",
+   "path": ".autonomy/evidence/MG-286/real-claude-20261201T2103Z",
+   "records": {
+    "call": 334,
+    "cell": 165
+   },
+   "uncertain_not_resent_events": 0
+  },
+  "mg286-meta": {
+   "date": "2026-12-01",
+   "duplicates_collapsed": 0,
+   "files": 1,
+   "files_sha256": "a1bc996de04145fe157a27d37c15847612050d08753096d7ffa270988c9dbeb3",
+   "kind": "run_meta",
+   "path": ".autonomy/evidence/MG-286/real-run-meta.json",
+   "records": {},
+   "uncertain_not_resent_events": 0
+  },
+  "mg286-qwen": {
+   "date": "2026-12-02",
+   "duplicates_collapsed": 141,
+   "files": 77,
+   "files_sha256": "ab68a97e6c5dc4c85899b45a2502cf894c24087ae067b83ffb4560d0ee92af12",
+   "kind": "mg286_run",
+   "path": ".autonomy/evidence/MG-286/real-qwen-ctx66048-20261202T0220Z",
+   "records": {
+    "call": 399,
+    "cell": 118
+   },
+   "uncertain_not_resent_events": 1
+  },
+  "mg286-report": {
+   "date": "2026-12-02",
+   "duplicates_collapsed": 282,
+   "files": 1,
+   "files_sha256": "371c350d0f2e40cd102e0a834f48caa34b86ccc034ce8ce7d4c5b46c5f45f0f3",
+   "kind": "mg286_report",
+   "path": ".autonomy/evidence/MG-286/real-comparative-report-20261202.json",
+   "records": {},
+   "uncertain_not_resent_events": 0
+  },
+  "mg375-claude-1630": {
+   "date": "2026-12-01",
+   "duplicates_collapsed": 40,
+   "files": 8,
+   "files_sha256": "31a98274c85f6a86263e2e456f8a6677c7775789acb1a8d47b2238257c59407b",
+   "kind": "wire_tree",
+   "path": ".autonomy/evidence/MG-375/real-claude-20261201T1630Z",
+   "records": {
+    "call": 40
+   },
+   "uncertain_not_resent_events": 0
+  },
+  "mg375-comparison": {
+   "date": "2026-12-01",
+   "duplicates_collapsed": 0,
+   "files": 1,
+   "files_sha256": "b15ae8b3e69c271c7441107bd40c0d6d6a61921475eae1ffbfd981e9fb06ab01",
+   "kind": "run_meta",
+   "path": ".autonomy/evidence/MG-375/real-comparison-20261201.json",
+   "records": {},
+   "uncertain_not_resent_events": 0
+  },
+  "mg375-full-claude": {
+   "date": "2026-12-01",
+   "duplicates_collapsed": 393,
+   "files": 4,
+   "files_sha256": "2c6fedf04f02d1fe811eec7a8f47275d8c32b24ca9090e19f7d5f0af8459e865",
+   "kind": "wire_tree",
+   "path": ".autonomy/evidence/MG-375/real-full-claude-20261201T2103Z",
+   "records": {
+    "call": 393
+   },
+   "uncertain_not_resent_events": 0
+  },
+  "mg375-full-claude-effortmedium": {
+   "date": "2026-12-02",
+   "duplicates_collapsed": 627,
+   "files": 9,
+   "files_sha256": "148e0226ecc52cc6c28d4b6ddadb8abb7a8d682e0763062f8152f182a1a39092",
+   "kind": "wire_tree",
+   "path": ".autonomy/evidence/MG-375/real-full-claude-effortmedium-20261202T1330Z",
+   "records": {
+    "call": 627
+   },
+   "uncertain_not_resent_events": 0
+  },
+  "mg375-full-comparison": {
+   "date": "2026-12-01",
+   "duplicates_collapsed": 0,
+   "files": 1,
+   "files_sha256": "01d5d939340d7216ced352156e1a92943836fe3ebec7eca7e9ecc1eaee0fcd11",
+   "kind": "run_meta",
+   "path": ".autonomy/evidence/MG-375/real-full-comparison-20261201.json",
+   "records": {},
+   "uncertain_not_resent_events": 0
+  },
+  "mg375-full-qwen-ctx66048": {
+   "date": "2026-12-02",
+   "duplicates_collapsed": 552,
+   "files": 4,
+   "files_sha256": "fac919868ff9cfee35f6eb4d9c8b68b96eb87019c714017a25709d6f00fb3dbf",
+   "kind": "wire_tree",
+   "path": ".autonomy/evidence/MG-375/real-full-qwen-ctx66048-20261202T0220Z",
+   "records": {
+    "call": 552
+   },
+   "uncertain_not_resent_events": 0
+  },
+  "mg375-full-qwen-ctx8192": {
+   "date": "2026-12-01",
+   "duplicates_collapsed": 188,
+   "files": 4,
+   "files_sha256": "17ab2258e3e33316c8a7fd2bc973b7b050b250616f10177a6cf4b0741910162a",
+   "kind": "wire_tree",
+   "path": ".autonomy/evidence/MG-375/real-full-qwen-ctx8192-20261201T2103Z",
+   "records": {
+    "call": 188
+   },
+   "uncertain_not_resent_events": 0
+  },
+  "mg375-qwen-1630": {
+   "date": "2026-12-01",
+   "duplicates_collapsed": 24,
+   "files": 4,
+   "files_sha256": "1e302916390b9fd8ec4b543f9391aae1630038a4d6b37f9237e5b1854c198489",
+   "kind": "wire_tree",
+   "path": ".autonomy/evidence/MG-375/real-qwen-20261201T1630Z",
+   "records": {
+    "call": 24
+   },
+   "uncertain_not_resent_events": 0
+  },
+  "mg642-real-song": {
+   "date": "2026-12-03",
+   "duplicates_collapsed": 0,
+   "files": 23,
+   "files_sha256": "ce3dc87e95110487912978e7f32b8ef6b9fcd7fa15cca682d33e16660aa205c5",
+   "kind": "mg642_song",
+   "path": ".autonomy/evidence/MG-642/real-song",
+   "records": {
+    "call": 10,
+    "stage": 14
+   },
+   "uncertain_not_resent_events": 0
+  }
+ },
+ "unlisted_recorded_dirs": []
+}

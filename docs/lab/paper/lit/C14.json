@@ -195,7 +195,8 @@
      "venue": "2025 33rd European Signal Processing Conference (EUSIPCO), pp. 441-445",
      "doi": "10.23919/EUSIPCO63237.2025.11226365",
      "arxiv": "2511.07118",
-     "openalex": "openalex pending",
+     "openalex": "W4417052235",
+     "openalex_check": "openalex verified 2026-12-04: W4417052235 (doi 10.23919/eusipco63237.2025.11226365, title and year 2025 agree)",
      "url": "https://doi.org/10.23919/EUSIPCO63237.2025.11226365",
      "version": "published (read in the open arXiv v1 copy)",
      "access": "full_text",
@@ -229,6 +230,11 @@
     {
      "work_key": "arxiv:2405.01480",
      "title": "Common pitfalls to avoid while using multiobjective optimization in machine learning",
+     "year": 2026,
+     "venue": "SIAM Review 68(3):656-683 (2026); cited content read in arXiv v2 (2025, OA)",
+     "doi": "10.1137/24m1658875",
+     "openalex": "W4396653810",
+     "version": "published (arXiv version read; locators are arXiv pages)",
      "locator": "Sec 4.2",
      "finding": "If objectives have a joint minimizer the Pareto front is a single point and MOO adds nothing.",
      "bearing": "Conflict must be checked per objective pair; many MidiGenesis metrics may not conflict.",
@@ -452,22 +458,23 @@
      "work_key": "arxiv:2405.01480",
      "title": "Common pitfalls to avoid while using multiobjective optimization in machine learning",
      "authors": "Junaid Akhter; Paul David Faehrmann; Konstantin Sonntag; Sebastian Peitz; Daniel Schwietert",
-     "year": 2024,
-     "venue": "arXiv preprint v2 (2025)",
-     "doi": "",
+     "year": 2026,
+     "venue": "SIAM Review 68(3):656-683 (2026); cited content read in arXiv v2 (2025, OA)",
+     "doi": "10.1137/24m1658875",
      "arxiv": "2405.01480",
-     "openalex": "",
+     "openalex": "W4396653810",
      "url": "https://arxiv.org/abs/2405.01480",
-     "version": "preprint",
+     "version": "published (arXiv version read; locators are arXiv pages)",
      "access": "full_text",
      "locator": "Sec 2.2 \"Weighted sum method\", Fig. 2 (p. 6); Sec 1 summary (p. 3)",
      "finding": "The weighted-sum scalarization cannot locate the non-convex parts of a Pareto front, because no weighting makes those points minimizers of the weighted objective.",
      "entailment": "A single weighted score systematically drops some tradeoff solutions that a nondominated set retains.",
      "context": "Tutorial with ML examples (PINNs, fairness).",
-     "limitations": "Preprint; continuous optimization setting.",
+     "limitations": "Published in SIAM Review 2026, read as the arXiv v2 preprint; continuous optimization setting.",
      "directness": "indirect",
      "counterevidence": "Same paper (Sec 1, p. 3) notes evolutionary methods such as NSGA-II scale poorly with higher dimensions.",
      "cache_sha256": "383a425260885dfa13019823936270a057a22e4fe5698903acbc51016fe5d64c",
+     "published_check": "openalex verified 2026-12-04: W4396653810 carries the published SIAM Review version (68(3):656-683, 2026, doi 10.1137/24m1658875; not open access, not read); only OA copy is arXiv 2405.01480 (v2 read, cache sha256 383a4252...); locators are arXiv pages",
      "directness_note": "Round-3 review (C14 rule): a tutorial stating the convexity result with PINN and fairness examples; tests neither music generation nor selection among generative-model outputs.",
      "directness_music_rule": "indirect",
      "directness_music_rule_note": "round 4 (review-round4-C14.json): direct under the music rule only if music_domain and directness == \"direct\" under the C14 rule",
@@ -628,6 +635,11 @@
     {
      "work_key": "arxiv:2405.01480",
      "title": "Common pitfalls to avoid while using multiobjective optimization in machine learning",
+     "year": 2026,
+     "venue": "SIAM Review 68(3):656-683 (2026); cited content read in arXiv v2 (2025, OA)",
+     "doi": "10.1137/24m1658875",
+     "openalex": "W4396653810",
+     "version": "published (arXiv version read; locators are arXiv pages)",
      "locator": "Sec 2.4 \"Brief overview of alternative methods\"",
      "finding": "Lists scalarizations designed to overcome the weighted sum's non-convex limitation, including the epsilon-constraint, reference point and Chebyshev methods.",
      "bearing": "A single score need not be a weighted sum; some scalarizations can reach non-convex Pareto points, so the comparison holds only against weighted sums.",
@@ -809,6 +821,9 @@
    "removed_contrary": [
     {
      "work_key": "arxiv:2405.01480",
+     "year": 2026,
+     "doi": "10.1137/24m1658875",
+     "openalex": "W4396653810",
      "revision": 2,
      "change": "removed: reviewer found that \"scale poorly with higher dimensions\" refers to decision/parameter dimensions, not the number of objectives"
     }
@@ -1310,7 +1325,7 @@
      "url": "https://arxiv.org/abs/1505.07881",
      "version": "preprint",
      "access": "full_text",
-     "locator": "Sec 1, eq. (1) extended-value objective (p. 1); Sec 2.4 \"Known (K) versus hidden (H)\" and NUSH class (pp. 10-12)",
+     "locator": "Sec 1, eq. (1) extended-value objective (p. 1) and simulations that fail inside the feasible set (p. 2); Sec 2.4 \"Known (K) versus hidden (H)\" (pp. 8-9); NUSH leaf in Sec 2.5 (p. 11); Sec 3.2 extreme-barrier treatment of hidden constraints with extended-value functions (p. 13) (arXiv v1 pages)",
      "finding": "Simulation-based objectives may fail to return a value even inside the feasible set; the taxonomy models the objective with an infinite value for failures and argues that unexplained failure flags are hidden constraints that the solver cannot reason about unless the modeler exposes them.",
      "entailment": "Undefined objective values must be given an explicit rule (e.g., worst value or a known constraint) or the optimizer misinterprets them.",
      "context": "Derivative-free and simulation-based optimization.",
@@ -1335,7 +1350,7 @@
      "version": "published",
      "access": "full_text",
      "locator": "Box 1 \"Types of missing data\"; sections on complete-case analysis and sensitivity analysis (PMC full text)",
-     "finding": "Complete-case analyses can be biased unless data are missing completely at random, and the mechanism cannot be confirmed from observed data.",
+     "finding": "Complete-case analyses may be biased when data are missing at random but not completely at random (they are unbiased in some settings, e.g. predictor values missing for reasons unrelated to the outcome), and whether data are missing at random or not at random cannot be distinguished from the observed data.",
      "entailment": "Dropping candidates with unknown metric values from a ranking can bias the selection, so unknowns need a declared rule and sensitivity checks.",
      "context": "Clinical/epidemiological statistics (BMJ).",
      "limitations": "Statistical inference, not optimization.",
@@ -1360,7 +1375,7 @@
      "url": "https://arxiv.org/abs/1403.5607",
      "version": "preprint",
      "access": "full_text",
-     "locator": "Sec 1.4 (p. 4; Snoek 2013 paragraph on failure-mode constraints); Sec 4.2 Online LDA, Fig. 2a (p. 10); Sec 4.3 MNIST, Fig. 2b (pp. 10-11)",
+     "locator": "Sec 1.4 (p. 4; Snoek 2013 paragraph on failure-mode constraints); Sec 4.2 Online LDA (p. 10) with Fig. 2a (p. 9); Sec 4.3 MNIST (pp. 10-11) with Fig. 2b (p. 9)",
      "finding": "When neural-network training diverged the objective could not be measured, and recording such failures as a large value (90% error) performed worse than modelling them explicitly as a constraint (MNIST, Sec 4.3, Fig. 2b); in online LDA, setting measurable constraint violations to the worst value created discontinuities the GP could not model, and constrained BO did significantly better (Sec 4.2, Fig. 2a). The treatment arm also changes the acquisition function (constraint-weighted EI).",
      "entailment": "Shows that substituting an arbitrary value for an unknown evaluation distorts optimization, whereas explicit treatment of the missing value does not, which is the reason's point.",
      "context": "Bayesian optimization of online LDA, an MNIST network and Hamiltonian Monte Carlo with Gaussian-process surrogates.",
@@ -1393,7 +1408,7 @@
      "finding": "For optimization with failed evaluations (hidden constraints), the strategy chosen - reject failed points, replace them with values from viable points, or predict a probability of viability - changed hypervolume/optimality regret and runtime substantially across test problems, including one multi-objective problem (MO/H/HC Rosenbrock, of 18 test problems; Table 2); predicting viability performed best.",
      "entailment": "Missing objective values must be handled by an explicit, documented policy because silent rejection or imputation changes which solutions the search finds.",
      "context": "Bayesian optimization of system architectures (including a jet-engine problem with 50% failure rate); SBArchOpt test suite.",
-     "limitations": "Engineering design, surrogate-based optimization; missing values arise from solver failure, not from unavailable metrics on music. Worker read (RP-093): arXiv 2504.08721 v1 read (author version of the AIAA AVIATION 2024 paper; Crossref and OpenAlex W4391949467 match). Sec III (pp. 7-8) names rejection, replacement (imputation from viable points, after Forrester et al.) and prediction; Table 4 (p. 11) reports results relative to rejection, averaged over test problems that include multi-objective ones.",
+     "limitations": "Engineering design, surrogate-based optimization; missing values arise from solver failure, not from unavailable metrics on music. Worker read (RP-093): arXiv 2504.08721 v1 read (author version of the AIAA AVIATION 2024 paper; Crossref and OpenAlex W4391949467 match). Sec III (pp. 7-8) names rejection, replacement (imputation from viable points, after Forrester et al.) and prediction; Table 4 (p. 11) reports results relative to rejection, averaged over all test problems, one of which (MO/H/HC Rosenbrock) is multi-objective.",
      "directness": "indirect",
      "counterevidence": "none found",
      "cache_sha256": "7d0335f3504d8cbd5046b0b65fdc28ce188a9b7c3ca82e261d370d2147c6400a",
@@ -1572,6 +1587,16 @@
       "answer_type": "b",
       "answer": "Recorded; unverified leads not merged.",
       "evidence": []
+     },
+     {
+      "id": "RT4-09",
+      "finding": "OpenAlex rerun 2026-12-04: R4 no longer has zero opposing works (abstract-coded W3081168987 ZMII rank aggregation robust to very incomplete rankings; W2167193190 phylogeny insensitive to about 25% missing data); sc003_statement to be qualified if the full text confirms.",
+      "answer_type": "b",
+      "answer": "Full text of ZMII read (author accepted manuscript, sha256 885bfeb9...): unknown pairwise relations are encoded explicitly as incomparability, completeness was the predominant factor degrading accuracy, and no handling rules are compared, so it is mixed and indirect, does not show ignoring unknowns in ranking is harmless, and is not a contrary entry; Philippe et al. 2004 stays an abstract-level indirect opposing lead (publisher full text behind a bot check). sc003_statement qualified in redteam-C14.json; R4 text, status and verdict unchanged.",
+      "evidence": [
+       "doi:10.1002/mcda.1721",
+       "doi:10.1093/molbev/msh182"
+      ]
      }
     ]
    }
@@ -1613,7 +1638,13 @@
   "2026-12-03 round-6 review (review-round6-C14.json) RP-131: gaps code-alignment sentence replaced (schema caps 1139-1141 not description 1147-1150; five-objective qualifier; ranking archive and discovery-lab near-duplicate filter; research-only diversity search; unknown treatment); previous text of that sentence: Code alignment (2026-12-03, origin/main): MidiGenesis's ranking orders candidates inside a front by the weighted preference score first and uses crowding distance only to break ties (src/analysis/ranking.cpp:133-140), so its within-front selection is score-first rather than crowding-based diversity maintenance; MCP evolve.search caps population at 16, generations at 8 and evaluations at 64 (src/mcp/evolution_tools.cpp:1147-1150), far below the pool sizes the claim's condition needs.",
   "2026-12-03 round-6 review (review-round6-C14.json) RP-131: correction to the 1d809e76 code-alignment entry above - that commit also changed the argument node Final wording; its previous text was: When few objectives genuinely conflict and the pool is large enough to populate the front, nondominated selection with diversity maintenance can retain trade-offs one fixed weighted sum discards; better music is not shown, and X7 did not meet the condition. (The 1d809e76 text, '... better music is not shown, and neither X7 nor our score-first, 64-evaluation search meets it.', is replaced this round.)",
   "2026-12-03 round-6 review (review-round6-C14.json) RP-131: closest_work Zenodo 849964 qualifies 'explicit unknowns' (dominance only) per unlisted_code_fact_R4; previous text: Two-objective Pareto GA for harmonization; MidiGenesis ranks candidates over several metric objectives with near-duplicate suppression and explicit unknowns.",
-  "2026-12-03 thin-reason re-review (review-round7-C14.json): C14-R1 argument_note 'is partly contrary. ' -> adds the Petteno et al. (partial, indirect) sentence; argument_note_revision bumped; note appended; link Petteno et al. added (not counted)."
+  "2026-12-03 thin-reason re-review (review-round7-C14.json): C14-R1 argument_note 'is partly contrary. ' -> adds the Petteno et al. (partial, indirect) sentence; argument_note_revision bumped; note appended; link Petteno et al. added (not counted).",
+  "2026-12-04 OpenAlex preprint sweep: Akhter et al. (arXiv 2405.01480) entries -> published SIAM Review 68(3):656-683, 2026 (year 2024 -> 2026, doi 10.1137/24m1658875, openalex W4396653810, version 'published (arXiv version read; locators are arXiv pages)'); published version not open access, not read; findings and locators unchanged (arXiv v2)",
+  "2026-12-04 OpenAlex full-text follow-up (RP-151): C14-R4.redteam_response RT4-09 added (ZMII doi:10.1002/mcda.1721 read in full, mixed/indirect, not a contrary entry; Philippe et al. 2004 abstract only); no R4 text, revised_text, status or contrary change.",
+  "2026-12-04 RP-176 reread (audit/reread-C14.json): reasons[C14-R4] doi:10.1007/s11081-023-09839-3 locator was: 'Sec 1, eq. (1) extended-value objective (p. 1); Sec 2.4 \"Known (K) versus hidden (H)\" and NUSH class (pp. 10-12)'; now: 'Sec 1, eq. (1) extended-value objective (p. 1) and simulations that fail inside the feasible set (p. 2); Sec 2.4 \"Known (K) versus hidden (H)\" (pp. 8-9); NUSH leaf in Sec 2.5 (p. 11); Sec 3.2 extreme-barrier treatment of hidden constraints with extended-value functions (p. 13) (arXiv v1 pages)'",
+  "2026-12-04 RP-176 reread (audit/reread-C14.json): reasons[C14-R4] doi:10.1136/bmj.b2393 finding was: 'Complete-case analyses can be biased unless data are missing completely at random, and the mechanism cannot be confirmed from observed data.'; now: 'Complete-case analyses may be biased when data are missing at random but not completely at random (they are unbiased in some settings, e.g. predictor values missing for reasons unrelated to the outcome), and whether data are missing at random or not at random cannot be distinguished from the observed data.'",
+  "2026-12-04 RP-176 reread (audit/reread-C14.json): reasons[C14-R4] arxiv:1403.5607 locator was: 'Sec 1.4 (p. 4; Snoek 2013 paragraph on failure-mode constraints); Sec 4.2 Online LDA, Fig. 2a (p. 10); Sec 4.3 MNIST, Fig. 2b (pp. 10-11)'; now: 'Sec 1.4 (p. 4; Snoek 2013 paragraph on failure-mode constraints); Sec 4.2 Online LDA (p. 10) with Fig. 2a (p. 9); Sec 4.3 MNIST (pp. 10-11) with Fig. 2b (p. 9)'",
+  "2026-12-04 RP-176 reread (audit/reread-C14.json): reasons[C14-R4] doi:10.2514/6.2024-4401 limitations was: 'Engineering design, surrogate-based optimization; missing values arise from solver failure, not from unavailable metrics on music. Worker read (RP-093): arXiv 2504.08721 v1 read (author version of the AIAA AVIATION 2024 paper; Crossref and OpenAlex W4391949467 match). Sec III (pp. 7-8) names rejection, replacement (imputation from viable points, after Forrester et al.) and prediction; Table 4 (p. 11) reports results relative to rejection, averaged over test problems that include multi-objective ones.'; now: 'Engineering design, surrogate-based optimization; missing values arise from solver failure, not from unavailable metrics on music. Worker read (RP-093): arXiv 2504.08721 v1 read (author version of the AIAA AVIATION 2024 paper; Crossref and OpenAlex W4391949467 match). Sec III (pp. 7-8) names rejection, replacement (imputation from viable points, after Forrester et al.) and prediction; Table 4 (p. 11) reports results relative to rejection, averaged over all test problems, one of which (MO/H/HC Rosenbrock) is multi-objective.'"
  ],
  "redteam_response": {
   "source": "lit/redteam-C14.json (RP-151)",
