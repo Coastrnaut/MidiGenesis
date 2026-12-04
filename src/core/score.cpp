@@ -93,6 +93,9 @@ Json toJson(const Composition& c) {
     j["seed"] = static_cast<std::int64_t>(c.seed);
     j["nextId"] = static_cast<std::int64_t>(c.nextId);
     j["key"] = keyJson(c.key);
+    // OPP-14: written only when the song does not declare them, so declared documents are byte-identical to before.
+    if (!c.keyDeclared) j["keyDeclared"] = false;
+    if (!c.tempoDeclared) j["tempoDeclared"] = false;
     Json time = Json::object();
     time["ppq"] = c.timeMap.ppq();
     Json tempos = Json::array();
@@ -258,6 +261,8 @@ Result<Composition> compositionFromJson(const Json& raw) {
     c.key.tonic = static_cast<int>(j["key"]["tonic"].asInt(0));
     c.key.scale = j["key"]["scale"].asString("major");
     if (!inRange(c.key.tonic, 0, 11)) return R::fail("schema.range", "key tonic out of range");
+    c.keyDeclared = !j.contains("keyDeclared") || j["keyDeclared"].asBool(true);
+    c.tempoDeclared = !j.contains("tempoDeclared") || j["tempoDeclared"].asBool(true);
     const Json& time = j["time"];
     std::int64_t ppq = time["ppq"].asInt(480);
     if (!inRange(ppq, 1, 32767)) return R::fail("schema.range", "ppq out of range");
