@@ -1,5 +1,5 @@
 # RP-178 area 6: command-line and tool-server usability
-Tree: research/paper 78e708ea (main 7ab065e2) | Programs: Release 04c1082c | Date: 2026-12-04 | Auditor: area 6
+Tree: research/paper 78e708ea (main 7ab065e2) | Programs: Release build of 2026-12-04 11:19 (reports source 46d75dd-dirty; main was 04c1082c) | Date: 2026-12-04 | Auditor: area 6
 
 Programs: midigenesis.exe (legacy CLI), midigenesis_ws.exe (workspace CLI), midigenesis_studio.exe (command-line
 options only, offscreen), midigenesis_mcp.exe and midigenesis_ws_mcp.exe (stdio MCP). Every run used `timeout`, a

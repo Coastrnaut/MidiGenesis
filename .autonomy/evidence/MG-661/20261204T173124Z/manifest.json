@@ -1,0 +1,52 @@
+{
+  "feature": "MG-661",
+  "r6": "R6-049",
+  "revision": "70d872092ee6a0405afba12c25417636c448ff57",
+  "preset": "windows-msvc-release",
+  "core_release": "skipped (B6, gate covers)",
+  "main_merged": "f928ca03",
+  "entries": [
+    {
+      "file": "count-check.log",
+      "command": "ctest --preset windows-msvc-release -N -R \"^(core\\.r6_style_bands|core\\.r6_genre_soft_ranges|governance\\.r6_style_band_sources)\"",
+      "exit_code": 0,
+      "result": "Total Tests: 3",
+      "sha256": "10cf47f793c4d8fe6bb0641c986bbe61464679e771b9b1917939cb395ad978fc"
+    },
+    {
+      "file": "named-tests.log",
+      "command": "ctest --preset windows-msvc-release -R <named regex> -j 8 (belownormal)",
+      "exit_code": 0,
+      "result": "3/3 passed",
+      "sha256": "d317023095771af5dedef74678c7a5d1da37515b55b54a3a9f97194a0cef93cd"
+    },
+    {
+      "file": "full-release-ctest.log",
+      "command": "ctest --preset windows-msvc-release -j 8 (belownormal)",
+      "exit_code": 8,
+      "result": "1239/1240 passed; test_studio_pages failed under load",
+      "sha256": "772e6a5b677a7ba1a67ee774745a85119c2ae72b56ed7882beb13bb9dfe56707"
+    },
+    {
+      "file": "rerun-load-timeout.log",
+      "command": "ctest --preset windows-msvc-release -R ^test_studio_pages$",
+      "exit_code": 0,
+      "result": "1/1 passed alone",
+      "sha256": "a9804b3ae8a98a0a6cacf5b24ee536e9f16eb9e7fb4d41b691c1bf26760bd176"
+    },
+    {
+      "file": "governance-style-band-sources.log",
+      "command": "python -I tests/r6/style_bands/check_style_band_sources.py",
+      "exit_code": 0,
+      "result": "style band sources: OK (52 sources, 16 mapping rows, 0 bands)",
+      "sha256": "0fa19313d57400177ab8925c0b7d6fcc8d1ec5ff10b06b4b4414b73b347aaf21"
+    },
+    {
+      "file": "checklist-count.log",
+      "command": "grep -c \"\\- \\[ \\]\" specs/661-*/checklists/*.md",
+      "exit_code": 1,
+      "result": "0 unchecked in build.md and requirements.md",
+      "sha256": "1561d67e93b906025632e9a9059d56c800192e82f63ab21b2297d22a97ed66c8"
+    }
+  ]
+}

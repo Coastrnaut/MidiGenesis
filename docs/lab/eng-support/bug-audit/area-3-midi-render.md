@@ -1,5 +1,5 @@
 # RP-178 area 3: MIDI import/export, audio render and file formats
-Tree: research/paper 78e708ea (main 7ab065e2) | Programs: Release 04c1082c | Date: 2026-12-04 | Auditor: area 3
+Tree: research/paper 78e708ea (main 7ab065e2) | Programs: Release build of 2026-12-04 11:19 (reports source 46d75dd-dirty; main was 04c1082c) | Date: 2026-12-04 | Auditor: area 3
 
 Scratch: `out/rp178/area3/` (edge-file generator `mkedge.py`, SMF reader `smfinfo.py`, compare `cmp.py`, summary
 `brief.py`; 37 hand-made SMF files in `edge/`, imports in `imp/`, re-exports in `rt/`, legacy CLI outputs in `leg/`).

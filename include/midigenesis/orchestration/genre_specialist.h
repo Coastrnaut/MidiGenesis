@@ -18,6 +18,7 @@
 #include <string>
 #include <vector>
 
+#include "midigenesis/analysis/metric_registry.h"
 #include "midigenesis/core/score.h"
 #include "midigenesis/mgl/ast.h"
 #include "midigenesis/mgl/transaction.h"
@@ -43,7 +44,7 @@ struct GenreException {
 };
 
 struct GenreTarget {
-    std::string id;  // tempo | meter | key_mode | harmonic_rhythm | role:<role> | engine:<track> | metric:<metric id>
+    std::string id;  // tempo | meter | key_mode | harmonic_rhythm | role:<role> | engine:<track> | metric:<metric id> | band:<metric id>
     std::string expected, actual;
     std::string status = "unknown";  // met | missed | excepted | unknown
     std::string source;              // the profile or the style-target rationale
@@ -58,6 +59,9 @@ struct GenreTarget {
     // a warning beyond.
     double deviation = 0.0;
     double penalty = 0.0;
+    // MG-661 (R6-049): true for every range target (tempo, harmonic_rhythm, metric:*, band:*), which is soft: a value
+    // outside costs `penalty`, never a rejection; false for categorical targets (meter, key_mode, role:*, engine:*).
+    bool soft = false;
 };
 
 struct GenreFinding {
@@ -82,6 +86,8 @@ struct GenreOptions {
     std::string profile;  // "" = the genre intent constraint when it names a catalog profile, else the best match
     std::vector<GenreException> exceptions;
     std::string styleHint;  // free text; refused when it refers to an artist or a work
+    // MG-661 (R6-049): human-referenced bands used for band:<metric id> targets; nullptr = analysis::builtinStyleBands().
+    const analysis::StyleBandSet* styleBands = nullptr;
 };
 
 struct GenreReview {
