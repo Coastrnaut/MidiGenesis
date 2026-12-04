@@ -74,6 +74,7 @@ std::vector<GenreTarget> coreTargets(const Composition& c, const gen::GenreProfi
         t.status = tempos.empty() ? "unknown" : dev <= 0 ? "met" : "missed";
         t.deviation = dev;
         t.penalty = gen::softRangePenalty(dev);
+        t.soft = true;
         out.push_back(t);
     }
     {
@@ -106,6 +107,7 @@ std::vector<GenreTarget> coreTargets(const Composition& c, const gen::GenreProfi
         GenreTarget t;
         t.id = "harmonic_rhythm";
         t.source = src;
+        t.soft = true;
         t.expected = std::to_string(p.preset.barsPerChord) + " bars per chord (" + fmt2(0.5 * p.preset.barsPerChord) + ".." + fmt2(2.0 * p.preset.barsPerChord) + ")";
         double sum = 0;
         int n = 0;
@@ -323,6 +325,7 @@ GenreReview analyseGenre(const Snapshot& snapshot, const GenreOptions& options, 
             GenreTarget t;
             t.id = "metric:" + st.metricId;
             t.advisory = true;
+            t.soft = true;
             t.source = "style " + st.style + ": " + st.rationale;
             t.expected = "[" + fmt2(st.low) + ", " + fmt2(st.high) + "]";
             auto it = std::find_if(values.begin(), values.end(), [&](const analysis::MetricValue& v) { return v.id == st.metricId; });
@@ -334,12 +337,31 @@ GenreReview analyseGenre(const Snapshot& snapshot, const GenreOptions& options, 
                 const auto fit = analysis::interpretMetric(*it, st.style);
                 t.status = fit == analysis::TargetFit::Within ? "met" : fit == analysis::TargetFit::Unknown ? "unknown" : "missed";
                 if (t.status == "missed") {
+                    // MG-661: soft range - relative distance outside the style range and its soft penalty
+                    t.deviation = inRangeTolerance(gen::rangeDeviation(it->value, st.low, st.high), 1e-9);
+                    t.penalty = gen::softRangePenalty(t.deviation);
                     analysis::LocalizationOptions lo;
                     lo.kinds = {analysis::SliceKind::Bar};
                     if (auto loc = analysis::localizeMetric(c, st.metricId, lo))
                         for (std::size_t k = 0; k < loc->flagged.size() && t.bars.size() < 3; ++k) t.bars.push_back(loc->slices[loc->flagged[k].slice].startBar + 1);
                 }
             }
+            rv.targets.push_back(std::move(t));
+        }
+        // MG-661 (R6-049): human-referenced bands of the metric style, cited and soft; none when no band exists.
+        const analysis::StyleBandSet& bands = options.styleBands ? *options.styleBands : analysis::builtinStyleBands();
+        const auto diag = analysis::diagnoseStyleBands(values, rv.metricStyle, bands);
+        for (const auto& e : diag.entries) {
+            GenreTarget t;
+            t.id = "band:" + e.metricId;
+            t.advisory = true;
+            t.soft = true;
+            t.source = "human reference " + e.sourceKey + " (" + e.measure + ", " + e.locator + "); " + analysis::kStyleBandSoftLabel;
+            t.expected = "[" + fmt2(e.low) + ", " + fmt2(e.high) + "]";
+            t.actual = e.known ? fmt2(e.value) : "unknown";
+            t.status = !e.known ? "unknown" : e.status == analysis::TargetFit::Within ? "met" : "missed";
+            t.deviation = e.deviation;
+            t.penalty = e.penalty;
             rv.targets.push_back(std::move(t));
         }
     }
@@ -441,6 +463,7 @@ Json genreReviewToJson(const GenreReview& r) {
         o["exception"] = t.exception;
         o["deviation"] = t.deviation;
         o["penalty"] = t.penalty;
+        o["soft"] = t.soft;
         ts.push(o);
     }
     j["targets"] = ts;

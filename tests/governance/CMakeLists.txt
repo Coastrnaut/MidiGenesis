@@ -378,3 +378,10 @@ endif()
 
 # MG-651 (R6-249) stable goldens: structural MCP oracle, one update path, pin classes, re-pin causes (one include block).
 include("${CMAKE_CURRENT_SOURCE_DIR}/r6/goldens/goldens_tests.cmake")
+
+# MG-661 (R6-049): frozen human-reference band file vs the paper lit records, the metric registry and the built-in table
+# (self-test on mutated copies first). Offline.
+if(Python3_FOUND)
+    add_test(NAME governance.r6_style_band_sources COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/style_bands/check_style_band_sources.py")
+    set_tests_properties(governance.r6_style_band_sources PROPERTIES LABELS governance PASS_REGULAR_EXPRESSION "style band sources: OK" TIMEOUT 120)
+endif()
