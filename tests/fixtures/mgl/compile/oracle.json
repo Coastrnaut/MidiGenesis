@@ -1,5 +1,5 @@
 {
-  "_comment": "reference_midi_sha256 is a regression lock recorded from the first green run (reference.mgl, seed 2026), not an independent oracle; re-locked by MG-637 (DEVELOPMENT SEQUENTIAL and VARIATION 0.35 realized; was 34808e35...359f). Hand-computed oracle for exact.mgl (MG-157). PPQ 96: 4/4 bar = 384 ticks, 3/4 bar = 288 ticks. Bars 1-2 (section A) = [0, 768), bar 3 (section B, 3/4) = [768, 1056). Theme T = C5 (72) 1/4 = 96 ticks, rest 1/8 = 48, E5 (76) 3/8 = 144; cycle 288 ticks, tiled from each section start and cut at the section end (E5 at 720 is cut to 48 ticks). The patch adds G4 (67) at bar 3 beat 3 = 768 + 2*96 = 960, 1/4 = 96 ticks, velocity 100. Ids: tracks 1 (MEL), 2 (PAD); compiled notes 3..10 in (start, pitch) order; the patch note gets 11. Harmony cycles per section: bar 1 C, bar 2 G (locked, harmony bar 2), bar 3 C (section B restarts the progression).",
+  "_comment": "reference_midi_sha256 is a regression lock recorded from the first green run (reference.mgl, seed 2026), not an independent oracle; re-locked by MG-637 (DEVELOPMENT SEQUENTIAL and VARIATION 0.35 realized; was 34808e35...359f) and by the MG-637 TENSION/CADENCE follow-up (INTRO TENSION 0.2 realized on the BASS engine notes; was 97974bcb...8b3e). Hand-computed oracle for exact.mgl (MG-157). PPQ 96: 4/4 bar = 384 ticks, 3/4 bar = 288 ticks. Bars 1-2 (section A) = [0, 768), bar 3 (section B, 3/4) = [768, 1056). Theme T = C5 (72) 1/4 = 96 ticks, rest 1/8 = 48, E5 (76) 3/8 = 144; cycle 288 ticks, tiled from each section start and cut at the section end (E5 at 720 is cut to 48 ticks). The patch adds G4 (67) at bar 3 beat 3 = 768 + 2*96 = 960, 1/4 = 96 ticks, velocity 100. Ids: tracks 1 (MEL), 2 (PAD); compiled notes 3..10 in (start, pitch) order; the patch note gets 11. Harmony cycles per section: bar 1 C, bar 2 G (locked, harmony bar 2), bar 3 C (section B restarts the progression).",
   "end_tick": 1056,
   "sections": [
     {"label": "A", "type": "custom", "startBar": 0, "bars": 2},
@@ -30,5 +30,5 @@
     {"kind": "notes", "scorePath": "/tracks/0", "astPath": "/patches/0", "origin": "patch", "section": "", "noteIds": [11]}
   ],
   "notes_codes": ["mgl.compile.empty_track"],
-  "reference_midi_sha256": "97974bcb955425f68c9808e1dfd7e5f5b0e0ff1da6aad3aea0cef9b85b648b3e"
+  "reference_midi_sha256": "026b08b8b91adad16d47922fcb5f1f6e188182c089fd71a9e72c7ee67ce8fa3b"
 }
