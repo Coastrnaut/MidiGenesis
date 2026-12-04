@@ -2,6 +2,9 @@
 .SYNOPSIS
   Windows-native gate runner (MG-007): configure/build/test with raw log capture, hashes and resume.
 .DESCRIPTION
+  Default steps (owner, 2026-12-04): configure, build-release, test-release, core-configure, core-build-release,
+  core-test-release. The local gate no longer compiles Debug (CI does); build-debug and test-debug stay available
+  as optional steps.
   Each run writes .autonomy/evidence/<Feature>/<RunId>/{<step>.log, manifest.json}.
   -Resume <RunId> re-runs only steps that are missing or failed; passed steps keep their evidence.
   A step is recorded as passed only if its process exit code is 0. Nothing is ever marked passed
@@ -16,16 +19,16 @@
   checkout uses it directly. -Resume <RunId> re-pins the worktree at the run's recorded commit, whatever main is now.
 .EXAMPLE
   powershell -ExecutionPolicy Bypass -File scripts/run-gates.ps1 -Feature MG-001
-  powershell -ExecutionPolicy Bypass -File scripts/run-gates.ps1 -Feature MG-640 -GateWorktree -Steps "configure,build-release,test-release"
+  powershell -ExecutionPolicy Bypass -File scripts/run-gates.ps1 -Feature MG-640 -GateWorktree
   powershell -ExecutionPolicy Bypass -File scripts/run-gates.ps1 -Feature MG-640 -Commit 03d7afbf -Worktree D:\gate
   powershell -ExecutionPolicy Bypass -File scripts/run-gates.ps1 -Feature MG-640 -GateWorktree -Resume 20261204T120000Z
-  powershell -ExecutionPolicy Bypass -File scripts/run-gates.ps1 -Feature MG-014 -Steps build-debug,test-debug -TestRegex test_midi
+  powershell -ExecutionPolicy Bypass -File scripts/run-gates.ps1 -Feature MG-014 -Steps build-release,test-release -TestRegex test_midi
   powershell -ExecutionPolicy Bypass -File scripts/run-gates.ps1 -Feature MG-001 -Resume 20261129T120000Z
 #>
 [CmdletBinding()]
 param(
     [Parameter(Mandatory = $true)][ValidatePattern('^MG-\d{3}$')][string]$Feature,
-    [string[]]$Steps = @('configure', 'build-debug', 'test-debug', 'build-release', 'test-release'),
+    [string[]]$Steps = @('configure', 'build-release', 'test-release', 'core-configure', 'core-build-release', 'core-test-release'),
     [string]$TestRegex = '',
     [string]$Resume = '',
     [switch]$GateWorktree,
