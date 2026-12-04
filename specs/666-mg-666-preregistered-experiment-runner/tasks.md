@@ -26,12 +26,12 @@ core.r6_stats_parity_reference.
 
 ## Phase 3: User Story 1 - frozen entries (P1)
 
-- [ ] T009 [US1] Write test tests/r6/runner/test_refuses_changed_hash.py (governance.r6_runner_refuses_changed_hash: real Index hashes equal recomputed and frozen hashes; planted one-character change refused with `not_run: freeze_mismatch`, exit 7; unknown id exit 2 with nothing written; freeze.py add-only refusal) and see it fail
+- [ ] T009 [US1] Write test tests/r6/runner/test_refuses_changed_hash.py (governance.r6_runner_refuses_changed_hash: real Index hashes equal recomputed and frozen hashes; planted one-character change refused with `not_run: freeze_mismatch`, exit 7; unknown id exit 2 with nothing written; E96 without analysis -> `not_run: analysis_missing` exit 7; freeze.py add-only refusal) and see it fail
 - [ ] T010 [US1] Implement scripts/r6/runner/entry.py (CRLF-normalised entry text and sha256, Index parsing, field parsing, configurations, confirmatory flag) and scripts/r6/runner/freeze.py (--write add-only, --check), write scripts/r6/runner/frozen.json for the 42 registered entries
 
 ## Phase 4: User Story 2 - manifest and logs (P1)
 
-- [ ] T011 [US2] Write test tests/r6/runner/test_runner.py (governance.r6_runner: dry run of E93 via --dev-bin from another working directory; every manifest field of data-model.md; attempts.jsonl call line with exit 0 and ok true; deviations.md "none"; result files; missing fixture manifest recorded as null) and see it fail
+- [ ] T011 [US2] Write test tests/r6/runner/test_runner.py (governance.r6_runner: dry run of E93 via --dev-bin from another working directory; every manifest field of data-model.md; attempts.jsonl call line with exit 0 and ok true; deviations.md "none"; result files; missing fixture manifest recorded as null; --evidence-dir receives the files plus runner-run.json with sha256 values; no output file contains the home-directory path) and see it fail
 - [ ] T012 [US2] Implement scripts/r6/runner/context.py (studio calls through `midigenesis_ws`/`midigenesis_studio_core` only, attempts log, exclusions, Qt PATH) and scripts/r6/runner/cli.py (argument parsing, mode, pipeline order of plan §Design, manifest with reuse key, output folders, overwrite refusal, --evidence-dir copy with runner-run.json, exit codes of contracts/runner-cli.md)
 
 ## Phase 5: User Story 3 - truthful outcomes (P1)
@@ -52,7 +52,7 @@ core.r6_stats_parity_reference.
 ## Phase 8: User Story 6 - evidence build (P1)
 
 - [ ] T019 [P] [US6] Write test tests/r6/runner/test_wrong_build.py (governance.r6_runner_wrong_build: record with another source commit -> `not_run: wrong_build` naming the field; missing record; missing CLI; missing configuration) and see it fail
-- [ ] T020 [P] [US6] Write test tests/r6/runner/test_bin_root.py (governance.r6_runner_bin_root: matching tree + clean committed root -> registered run proceeds and records each CLI's version JSON and informational sha256; record differing in build type, /fp mode, Qt flag or compiler -> refused; dirty root -> `not_run: dirty_tree`; fixture hash differing -> `not_run: fixture_mismatch`) and see it fail
+- [ ] T020 [P] [US6] Write test tests/r6/runner/test_bin_root.py (governance.r6_runner_bin_root: matching tree + clean committed root -> registered run proceeds and records each CLI's version JSON and informational sha256; record differing in build type, /fp mode, Qt flag or compiler -> refused; dirty root -> `not_run: dirty_tree`; fixture hash differing -> `not_run: fixture_mismatch`; a second registered run into the recorded result folder -> exit 7, files unchanged) and see it fail
 - [ ] T021 [US6] Implement scripts/r6/runner/build_check.py and wire registered-only checks (rules, build, fixture, clean tree) into scripts/r6/runner/cli.py
 
 ## Phase 9: User Story 7 - claim-table rules (P2)

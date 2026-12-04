@@ -217,6 +217,10 @@ tests/governance/CMakeLists.txt         # nine governance tests
 
 ## Known issues
 
+- Analyze round 1 (2026-12-04): fixed HIGH F1 (FR-003 vs overwrite edge case) and MEDIUM C1 (FR-011 vs version
+  checks), C2 (analysis_missing untested), C3 (FR-016/FR-017 untested), C4 (overwrite refusal untested); round 2 found
+  0 CRITICAL/HIGH.
+
 - LOW: the evidence-build and validated-methods contracts are fixed here before their writers exist; R6-127/R6-230 must
   follow contracts/evidence-build.md and contracts/validated-methods.md or amend them with a new MG id.
 
