@@ -2,7 +2,9 @@
 // tools (ServerOptions::songWorkspace); the legacy midigenesis_mcp server is unchanged. Without --grant-propose the
 // workspace is opened read-only and no project lock is taken; with it the lock is acquired (exit 7 while another
 // session holds it) and candidate.write is granted, so song.propose can store draft-branch candidates. There is no
-// tool that approves, merges, changes locks or writes the main branch. Same stdio framing as midigenesis_mcp: one
+// tool that approves or changes locks. MG-654: with --grant-merge BRANCH (the person's explicit launch decision naming
+// the target branch) the host opens as the writer, grants project.mutate and registers song.merge / song.promote, which
+// merge only into that branch, as the person, with the studio's stale, lock and conflict checks. Same stdio framing as midigenesis_mcp: one
 // JSON-RPC message per line, protocol on stdout, logs on stderr, exit at end of input. No sockets, no child processes.
 #include <cstdio>
 #include <filesystem>
@@ -39,10 +41,11 @@ void logLine(mg::mcp::LogLevel level, const std::string& text) {
 
 void usage() {
     std::fprintf(stderr,
-                 "usage: midigenesis_ws_mcp --workspace DIR [--grant-propose] [--verbose|--quiet]\n"
+                 "usage: midigenesis_ws_mcp --workspace DIR [--grant-propose] [--grant-merge BRANCH] [--verbose|--quiet]\n"
                  "       midigenesis_ws_mcp --version\n"
                  "Local stdio MCP server bound to one song workspace (song.info, song.read, song.history; song.propose only\n"
-                 "with --grant-propose). Approval stays in the studio. Exit 2 usage, 3 cannot open, 7 workspace in use.\n");
+                 "with --grant-propose; song.merge and song.promote only into BRANCH with --grant-merge BRANCH). Approval stays in\n"
+                 "the studio. Exit 2 usage, 3 cannot open, 7 workspace in use.\n");
 }
 
 bool writeMessage(const std::string& line) {
@@ -72,6 +75,7 @@ int main(int argc, char** cargv) {
     options.logLevel = mcp::LogLevel::Info;
     std::string dir;
     bool propose = false;
+    std::optional<std::string> mergeTarget;  // MG-654
     for (int i = 1; i < argc; ++i) {
         const std::string& a = argv[static_cast<std::size_t>(i)];
         if (a == "--version") {
@@ -84,6 +88,15 @@ int main(int argc, char** cargv) {
             dir = argv[static_cast<std::size_t>(++i)];
         } else if (a == "--grant-propose") {
             propose = true;
+        } else if (a == "--grant-merge" && i + 1 < argc) {
+            const std::string& b = argv[static_cast<std::size_t>(++i)];
+            const bool valid = !b.empty() && b.size() <= 128 &&
+                               b.find_first_not_of("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_./-") == std::string::npos;
+            if (!valid) {
+                std::fprintf(stderr, "midigenesis_ws_mcp: --grant-merge needs a branch name (1..128 of A-Z a-z 0-9 _ . / -)\n");
+                return 2;
+            }
+            mergeTarget = b;
         } else if (a == "--verbose" || a == "-v") {
             options.logLevel = mcp::LogLevel::Debug;
         } else if (a == "--quiet") {
@@ -102,14 +115,15 @@ int main(int argc, char** cargv) {
     // Opening: read-only without the lock, or (propose grant) as the writer.
     std::optional<ws::OpenedWorkspace> opened;  // declared before the store users so the lock outlives them
     std::shared_ptr<ws::WorkspaceStore> store;
-    if (propose) {
+    const bool writer = propose || mergeTarget.has_value();
+    if (writer) {
         auto o = ws::openWorkspaceDirectory(dir, "midigenesis_ws_mcp " MIDIGENESIS_VERSION);
         if (!o.ok()) {
             std::fprintf(stderr, "midigenesis_ws_mcp: %s: %s\n", o.error().code.c_str(), o.error().message.c_str());
             return 3;
         }
         if (o->readOnly) {
-            std::fprintf(stderr, "midigenesis_ws_mcp: ws.cli.in_use: %s Close it there before granting proposals.\n", o->diagnosis.message.c_str());
+            std::fprintf(stderr, "midigenesis_ws_mcp: ws.cli.in_use: %s Close it there before granting proposals or merges.\n", o->diagnosis.message.c_str());
             return 7;
         }
         opened = std::move(o).take();
@@ -136,10 +150,15 @@ int main(int argc, char** cargv) {
         return 3;
     }
     if (propose && !options.permissions.grantFromLaunch("candidate.write").ok()) return 2;
+    if (mergeTarget) {
+        if (!options.permissions.grant("project.mutate").ok()) return 2;  // embedding-host grant (MG-196) from the person's flag
+        options.songMergeTarget = mergeTarget;
+    }
     options.songWorkspace = &service.value();
 
     mcp::ToolRegistry registry = mcp::builtinRegistry();
     mcp::registerSongWorkspaceTools(registry);
+    if (mergeTarget) mcp::registerSongMergeTools(registry);
 #ifdef _WIN32
     (void)_setmode(_fileno(stdin), _O_BINARY);
     (void)_setmode(_fileno(stdout), _O_BINARY);
@@ -148,7 +167,8 @@ int main(int argc, char** cargv) {
         if (static_cast<int>(level) <= static_cast<int>(options.logLevel)) logLine(level, text);
     };
     mcp::McpServer server(std::move(registry), options);
-    say(mcp::LogLevel::Info, std::string("ready (stdio; song workspace ") + (propose ? "writer, proposals granted" : "read-only") + ")");
+    say(mcp::LogLevel::Info, std::string("ready (stdio; song workspace ") + (writer ? (propose ? "writer, proposals granted" : "writer") : "read-only") +
+                                       (mergeTarget ? ", merges into " + *mergeTarget + " granted" : std::string()) + ")");
 
     std::string line;
     bool overflow = false;
