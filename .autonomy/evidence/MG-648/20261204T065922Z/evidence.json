@@ -1,0 +1,45 @@
+{
+ "feature": "MG-648",
+ "r6": "R6-027",
+ "revision": "d5b1fcacb117fd52ac83660781e7cadf27abcb95",
+ "preset": "windows-msvc-release",
+ "coreRelease": "skipped (B6, gate covers)",
+ "runs": [
+  {
+   "log": "test_first_failing.log",
+   "command": "ctest --preset windows-msvc-release -R \"^(core\\.r6_export_drop_report|cli\\.r6_export_report)\" (stub implementation, test-first)",
+   "exitCode": 8,
+   "sha256": "2cd5c8b9bd542cac4003dd5db8f182a9913e520ab5b3c694cff2bbb2066b2d1b"
+  },
+  {
+   "log": "count_check.log",
+   "command": "ctest --preset windows-msvc-release -N -R \"^(core\\.r6_export_drop_report|cli\\.r6_export_report)\" -> Total Tests: 2",
+   "exitCode": 0,
+   "sha256": "4937bbcfd43b1835b5ed66f5b321db8c9919c846902358d3642cd3010b4cd913"
+  },
+  {
+   "log": "named_tests.log",
+   "command": "ctest --preset windows-msvc-release -R ^(core\\.r6_export_drop_report|cli\\.r6_export_report) -j 8 (below normal) -> 2/2",
+   "exitCode": 0,
+   "sha256": "de1b1bbdff5855b292b0cf9e172d731f3ea70b0a6b7df7501f3772dae8a89782"
+  },
+  {
+   "log": "full_release_ctest.log",
+   "command": "ctest --preset windows-msvc-release -j 8 (below normal) -> 1202/1202",
+   "exitCode": 0,
+   "sha256": "f41af2abb2466f06cdcaf69a852deeafe8bb4a13173a9fbe7195b559e9bb6fd6"
+  },
+  {
+   "log": "governance_docs.log",
+   "command": "ctest --preset windows-msvc-release -R \"^(governance|docs)\\.\" -j 8 -> 128/128",
+   "exitCode": 0,
+   "sha256": "3a61c7b51caa194cf604416091738dfd7972526d3027d53b1fd8f5a23ab9a183"
+  }
+ ],
+ "golden": {
+  "file": "export_report.golden.json",
+  "source": "tests/fixtures/r6_export/planted.export_report.json",
+  "sha256": "033f4ae6c5e7ecbfb2fe22b04c605bb62ee83fa4bf7e0e00d71275c40a7ed835"
+ },
+ "network": "none (offline, 0 USD)"
+}
