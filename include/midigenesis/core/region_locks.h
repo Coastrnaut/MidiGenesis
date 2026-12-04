@@ -62,6 +62,12 @@ std::vector<std::string> regionLockViolations(const Composition& before, const C
 // pass validateRegionLock) differs between two versions. MG-202 FR-006 uses it for a locked section: its bar range on
 // every track, all kinds.
 bool regionMaterialChanged(const Composition& before, const Composition& after, const RegionLock& l);
+// MG-655 (R6-029): the note grain of locked sections, shared by every versioned path. One span per locked section of `c`
+// with a valid bar range (startBar >= 0, bars > 0, no overflow): [barToTick(startBar), barToTick(startBar + bars)) on all
+// tracks, all kinds, id "section", scope "section", reason = the section label; in section order.
+std::vector<RegionLock> lockedSectionRegions(const Composition& c);
+// Whether the note's sounding interval [start, start + max(duration, 1)) overlaps [l.start, l.end) (tracks not checked).
+bool noteSoundsIn(const Note& n, const RegionLock& l);
 // Comma-separated violation list for refusal messages; "region:<id>" items carry the lock's reason from `before`,
 // e.g. "track:Lead, region:rl1 (reason: approved melody)".
 std::string describeLockViolations(const Composition& before, const std::vector<std::string>& violations);

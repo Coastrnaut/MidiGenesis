@@ -1,0 +1,319 @@
+cli.r6_param_integrity transcript (MG-653, R6-015)
+
+## us3_1_density_rounded
+$ midigenesis preview contour_arch --param density=2.5
+exit 0 (expected 0)
+--- stdout
+preview contour_arch v1 role=lead seed=1 bars=0+8 notes=47 sha256=0c544836dc3c7662c9074aed6a1cbc45ab61c1642f5615b080b89c3bb2d00fe3
+param density requested=2.5 effective=2 action=rounded
+--- stderr
+warning: [cli.param_rounded] parameter 'density' = 2.5 is not a whole number; using 2
+
+## us3_1_density_two
+$ midigenesis preview contour_arch --param density=2
+exit 0 (expected 0)
+--- stdout
+preview contour_arch v1 role=lead seed=1 bars=0+8 notes=47 sha256=0c544836dc3c7662c9074aed6a1cbc45ab61c1642f5615b080b89c3bb2d00fe3
+param density requested=2 effective=2 action=default
+--- stderr
+
+## us3_2_strict
+$ midigenesis preview contour_arch --param density=2.5 --strict --out C:/GIT/MidiGenesis/.claude/worktrees/slot-1/build/windows-msvc/tests/r6_param_integrity/strict.mid --manifest C:/GIT/MidiGenesis/.claude/worktrees/slot-1/build/windows-msvc/tests/r6_param_integrity/strict.json
+exit 5 (expected 5)
+--- stdout
+--- stderr
+error: [cli.param_rounded] parameter 'density' = 2.5 is not a whole number; using 2 (refused by --strict)
+
+## us3_3_pulses_frac
+$ midigenesis preview euclidean_melody --param pulses=7.5
+exit 0 (expected 0)
+--- stdout
+preview euclidean_melody v1 role=lead seed=1 bars=0+8 notes=56 sha256=03aaa04aa467c3c37cc486705b5d90f9035ea2f7933cd468060f1f05baa6bd7e
+param pulses requested=7.5 effective=7 action=rounded
+--- stderr
+warning: [cli.param_rounded] parameter 'pulses' = 7.5 is not a whole number; using 7
+
+## us3_3_pulses_7
+$ midigenesis preview euclidean_melody --param pulses=7
+exit 0 (expected 0)
+--- stdout
+preview euclidean_melody v1 role=lead seed=1 bars=0+8 notes=56 sha256=03aaa04aa467c3c37cc486705b5d90f9035ea2f7933cd468060f1f05baa6bd7e
+param pulses requested=7 effective=7 action=default
+--- stderr
+
+## us3_4_malformed[density=2.5abc]
+$ midigenesis preview contour_arch --param density=2.5abc
+exit 2 (expected 2)
+--- stdout
+--- stderr
+error: --param item 'density=2.5abc' needs a complete finite number, got '2.5abc'
+
+## us3_4_malformed[density=]
+$ midigenesis preview contour_arch --param density=
+exit 2 (expected 2)
+--- stdout
+--- stderr
+error: --param item 'density=' must be NAME=VALUE
+
+## us3_4_malformed[density=nan]
+$ midigenesis preview contour_arch --param density=nan
+exit 2 (expected 2)
+--- stdout
+--- stderr
+error: --param item 'density=nan' needs a complete finite number, got 'nan'
+
+## us3_4_malformed[density=inf]
+$ midigenesis preview contour_arch --param density=inf
+exit 2 (expected 2)
+--- stdout
+--- stderr
+error: --param item 'density=inf' needs a complete finite number, got 'inf'
+
+## us3_4_malformed[density= 2]
+$ midigenesis preview contour_arch --param density= 2
+exit 2 (expected 2)
+--- stdout
+--- stderr
+error: --param item 'density= 2' needs a complete finite number, got ' 2'
+
+## us3_4_malformed[density]
+$ midigenesis preview contour_arch --param density
+exit 2 (expected 2)
+--- stdout
+--- stderr
+error: --param item 'density' must be NAME=VALUE
+
+## us3_4_malformed[=2]
+$ midigenesis preview contour_arch --param =2
+exit 2 (expected 2)
+--- stdout
+--- stderr
+error: --param item '=2' must be NAME=VALUE
+
+## us3_4_duplicate
+$ midigenesis preview contour_arch --param density=2,density=3
+exit 2 (expected 2)
+--- stdout
+--- stderr
+error: --param item 'density=3' repeats parameter 'density' (duplicate)
+
+## us3_4_range
+$ midigenesis preview contour_arch --param density=4.5
+exit 5 (expected 5)
+--- stdout
+--- stderr
+error: [registry.param_range] parameter 'density' = 4.5 is outside 1..4
+
+## us3_5_bars
+$ midigenesis preview contour_arch --bars 2.5
+exit 0 (expected 0)
+--- stdout
+preview contour_arch v1 role=lead seed=1 bars=0+2 notes=11 sha256=456c0f41e54e614fadcb0a7409e433e164f332a229074042c07c0c09cfd356f8
+option bars requested=2.5 effective=2 action=rounded
+--- stderr
+warning: [cli.option_rounded] option '--bars' = 2.5 is not a whole number; using 2
+
+## us3_5_start_bar
+$ midigenesis preview contour_arch --start-bar 1.5
+exit 0 (expected 0)
+--- stdout
+preview contour_arch v1 role=lead seed=1 bars=1+8 notes=47 sha256=9e44fa319e9211b9ce8e84553405225a75875f0cc009ff13f7f9928863f949ce
+option start-bar requested=1.5 effective=1 action=rounded
+--- stderr
+warning: [cli.option_rounded] option '--start-bar' = 1.5 is not a whole number; using 1
+
+## us3_5_seed
+$ midigenesis preview contour_arch --seed 7.5
+exit 0 (expected 0)
+--- stdout
+preview contour_arch v1 role=lead seed=7 bars=0+8 notes=50 sha256=c2dee90b673c5c0dc6c01fa179e23bab431c20e0d35d0e01e10ec1fec7b3fcb8
+option seed requested=7.5 effective=7 action=rounded
+--- stderr
+warning: [cli.option_rounded] option '--seed' = 7.5 is not a whole number; using 7
+
+## us3_5_strict
+$ midigenesis preview contour_arch --bars 2.5 --strict
+exit 5 (expected 5)
+--- stdout
+--- stderr
+error: [cli.option_rounded] option '--bars' = 2.5 is not a whole number; using 2 (refused by --strict)
+
+## us3_5_malformed
+$ midigenesis preview contour_arch --bars 4x
+exit 2 (expected 2)
+--- stdout
+--- stderr
+error: --bars needs a whole number, got '4x'
+
+## us3_5_malformed_seed
+$ midigenesis preview contour_arch --seed 7abc
+exit 2 (expected 2)
+--- stdout
+--- stderr
+error: --seed needs a whole number, got '7abc'
+
+## us3_6_generate_seed
+$ midigenesis generate --seed 7.5 --out C:/GIT/MidiGenesis/.claude/worktrees/slot-1/build/windows-msvc/tests/r6_param_integrity/gen.mid
+exit 0 (expected 0)
+--- stdout
+wrote C:/GIT/MidiGenesis/.claude/worktrees/slot-1/build/windows-msvc/tests/r6_param_integrity/gen.mid bars=160 tracks=7 notes=6999 seconds=300 engine=algorithmic
+--- stderr
+warning: [cli.option_rounded] option '--seed' = 7.5 is not a whole number; using 7
+
+## us3_6_generate_strict
+$ midigenesis generate --seed 7.5 --strict --out C:/GIT/MidiGenesis/.claude/worktrees/slot-1/build/windows-msvc/tests/r6_param_integrity/gen_strict.mid
+exit 5 (expected 5)
+--- stdout
+--- stderr
+error: [cli.option_rounded] option '--seed' = 7.5 is not a whole number; using 7 (refused by --strict)
+
+## us3_6_generate_tempo
+$ midigenesis generate --tempo 120abc --out C:/GIT/MidiGenesis/.claude/worktrees/slot-1/build/windows-msvc/tests/r6_param_integrity/gen_tempo.mid
+exit 2 (expected 2)
+--- stdout
+--- stderr
+error: --tempo needs a complete finite number, got '120abc'
+
+## us3_7_as_given
+$ midigenesis preview contour_arch --param rest=0.25,density=3
+exit 0 (expected 0)
+--- stdout
+preview contour_arch v1 role=lead seed=1 bars=0+8 notes=69 sha256=f341e0cc69ea4f071b0935c947f23ab96551ea69cb9bf76b397d26cce860b464
+param rest requested=0.25 effective=0.25 action=as_given
+param density requested=3 effective=3 action=as_given
+--- stderr
+
+## us3_8_mgl
+$ midigenesis mgl validate C:/GIT/MidiGenesis/.claude/worktrees/slot-1/build/windows-msvc/tests/r6_param_integrity/frac.mgl
+exit 0 (expected 0)
+--- stdout
+ok C:/GIT/MidiGenesis/.claude/worktrees/slot-1/build/windows-msvc/tests/r6_param_integrity/frac.mgl warnings=1 notes=0
+--- stderr
+C:/GIT/MidiGenesis/.claude/worktrees/slot-1/build/windows-msvc/tests/r6_param_integrity/frac.mgl: 8:1: warning mgl.sem.param_truncated: parameter 'density' = 2.5 is played as 2 (the engine rounds it down to a whole number) (hint: write 2 or 3)
+
+## us4_1_no_effect
+$ midigenesis preview arp_up --param gate=0.70001
+exit 0 (expected 0)
+--- stdout
+preview arp_up v1 role=arpeggio seed=1 bars=0+8 notes=128 sha256=ff48477712bc1208e3292543e0cab060e884b6ce21dce4d50f37c4d374368903
+param gate requested=0.70001 effective=0.70001 action=no_effect
+--- stderr
+warning: [cli.param_no_effect] parameter 'gate' = 0.70001 has no effect on this output (same as default 0.7)
+
+## us4_2_effect
+$ midigenesis preview drums_rock --param energy=0.1
+exit 0 (expected 0)
+--- stdout
+preview drums_rock v2 role=drums seed=1 bars=0+8 notes=108 sha256=8d7db32c405081447a568433108a635cbef6a0c28787526aaaab3736165dd67c
+param energy requested=0.1 effective=0.1 action=as_given
+--- stderr
+
+## us4_2_effect_04
+$ midigenesis preview drums_rock --param energy=0.4
+exit 0 (expected 0)
+--- stdout
+preview drums_rock v2 role=drums seed=1 bars=0+8 notes=108 sha256=ed535fbacfaca3d2cc46f1c3e3be60577d3f0486122704039d9c595a7dcbfa07
+param energy requested=0.4 effective=0.4 action=as_given
+--- stderr
+
+## us4_3_default
+$ midigenesis preview contour_arch --param density=2
+exit 0 (expected 0)
+--- stdout
+preview contour_arch v1 role=lead seed=1 bars=0+8 notes=47 sha256=0c544836dc3c7662c9074aed6a1cbc45ab61c1642f5615b080b89c3bb2d00fe3
+param density requested=2 effective=2 action=default
+--- stderr
+
+## us4_4_strict_no_effect
+$ midigenesis preview arp_up --param gate=0.70001 --strict
+exit 0 (expected 0)
+--- stdout
+preview arp_up v1 role=arpeggio seed=1 bars=0+8 notes=128 sha256=ff48477712bc1208e3292543e0cab060e884b6ce21dce4d50f37c4d374368903
+param gate requested=0.70001 effective=0.70001 action=no_effect
+--- stderr
+warning: [cli.param_no_effect] parameter 'gate' = 0.70001 has no effect on this output (same as default 0.7)
+
+## us5_1_manifest_a
+$ midigenesis preview contour_arch --param density=2.5,rest=0.2 --seed 3 --bars 2.5 --manifest C:/GIT/MidiGenesis/.claude/worktrees/slot-1/build/windows-msvc/tests/r6_param_integrity/a.json
+exit 0 (expected 0)
+--- stdout
+preview contour_arch v1 role=lead seed=3 bars=0+2 notes=12 sha256=1f587722a338bbe19d0e8ef6e45524f150afaeb864e648c75db22bbb15c9dfb9
+param density requested=2.5 effective=2 action=rounded
+param rest requested=0.2 effective=0.2 action=as_given
+option seed requested=3 effective=3 action=as_given
+option bars requested=2.5 effective=2 action=rounded
+--- stderr
+warning: [cli.option_rounded] option '--bars' = 2.5 is not a whole number; using 2
+warning: [cli.param_rounded] parameter 'density' = 2.5 is not a whole number; using 2
+
+## us5_2_manifest_b
+$ midigenesis preview contour_arch --param density=2.5,rest=0.2 --seed 3 --bars 2.5 --manifest C:/GIT/MidiGenesis/.claude/worktrees/slot-1/build/windows-msvc/tests/r6_param_integrity/b.json
+exit 0 (expected 0)
+--- stdout
+preview contour_arch v1 role=lead seed=3 bars=0+2 notes=12 sha256=1f587722a338bbe19d0e8ef6e45524f150afaeb864e648c75db22bbb15c9dfb9
+param density requested=2.5 effective=2 action=rounded
+param rest requested=0.2 effective=0.2 action=as_given
+option seed requested=3 effective=3 action=as_given
+option bars requested=2.5 effective=2 action=rounded
+--- stderr
+warning: [cli.option_rounded] option '--bars' = 2.5 is not a whole number; using 2
+warning: [cli.param_rounded] parameter 'density' = 2.5 is not a whole number; using 2
+--- a.json
+{
+ "entries": [
+  {
+   "action": "rounded",
+   "code": "cli.param_rounded",
+   "effective": 2,
+   "kind": "param",
+   "name": "density",
+   "requested": 2.5,
+   "requested_text": "2.5"
+  },
+  {
+   "action": "as_given",
+   "code": "",
+   "effective": 0.2,
+   "kind": "param",
+   "name": "rest",
+   "requested": 0.2,
+   "requested_text": "0.2"
+  },
+  {
+   "action": "as_given",
+   "code": "",
+   "effective": 3,
+   "kind": "option",
+   "name": "seed",
+   "requested": 3,
+   "requested_text": "3"
+  },
+  {
+   "action": "rounded",
+   "code": "cli.option_rounded",
+   "effective": 2,
+   "kind": "option",
+   "name": "bars",
+   "requested": 2.5,
+   "requested_text": "2.5"
+  }
+ ],
+ "fingerprint": "1f587722a338bbe19d0e8ef6e45524f150afaeb864e648c75db22bbb15c9dfb9",
+ "schema": "midigenesis.param_record",
+ "seed": 3,
+ "strategy": "contour_arch",
+ "strategy_version": 1,
+ "strict": false,
+ "version": 1
+}
+
+
+## us5_3_manifest_io
+$ midigenesis preview contour_arch --param density=2 --manifest C:/GIT/MidiGenesis/.claude/worktrees/slot-1/build/windows-msvc/tests/r6_param_integrity/no-such-dir/x.json
+exit 3 (expected 3)
+--- stdout
+preview contour_arch v1 role=lead seed=1 bars=0+8 notes=47 sha256=0c544836dc3c7662c9074aed6a1cbc45ab61c1642f5615b080b89c3bb2d00fe3
+--- stderr
+error: cannot write temporary file for 'C:/GIT/MidiGenesis/.claude/worktrees/slot-1/build/windows-msvc/tests/r6_param_integrity/no-such-dir/x.json'
+
+cases 33, failures 0

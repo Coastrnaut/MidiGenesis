@@ -63,6 +63,14 @@ if(Python3_EXECUTABLE)
            $<TARGET_FILE:midigenesis> "${MG_CLI_OUT}/ref.mgproj" "${PROJECT_SOURCE_DIR}/docs/metrics/metric-registry.json")
   set_tests_properties(cli.analyze_all_metrics PROPERTIES FIXTURES_REQUIRED cli_song PASS_REGULAR_EXPRESSION "analyze_all_check: OK metrics=[0-9]+")
 endif()
+# MG-648 (R6-027): `export` writes export_report.json equal to the golden report of the planted fixture, prints the
+# export_report/export_drop lines, and a removed golden item is detected.
+if(Python3_EXECUTABLE)
+  add_test(NAME cli.r6_export_report COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/r6_export_report_check.py"
+           $<TARGET_FILE:midigenesis> "${MG_FIXTURE_DIR}/r6_export/planted.mgproj" "${MG_FIXTURE_DIR}/r6_export/planted.export_report.json"
+           "${CMAKE_CURRENT_BINARY_DIR}/r6_export_report")
+  set_tests_properties(cli.r6_export_report PROPERTIES PASS_REGULAR_EXPRESSION "r6_export_report_check: OK items=[0-9]+")
+endif()
 set_tests_properties(cli.catalog PROPERTIES PASS_REGULAR_EXPRESSION "292 strategies")
 # MG-300: genre profiles accepted by `generate --preset` (count source for the documentation checker).
 add_test(NAME cli.presets COMMAND midigenesis presets)
@@ -156,3 +164,33 @@ set_tests_properties(cli.campaign_interrupted PROPERTIES FIXTURES_REQUIRED cli_c
 set_tests_properties(cli.campaign_resume PROPERTIES FIXTURES_REQUIRED cli_campaign_partial
     PASS_REGULAR_EXPRESSION "campaign status=complete stop=complete completed=4/4 ran=2 resumed")
 set_tests_properties(cli.campaign_resume_missing PROPERTIES WILL_FAIL TRUE)
+
+# MG-653 (R6-015): fractional, malformed and no-effect parameter values on the legacy CLI (warnings, --strict, the
+# midigenesis.param_record manifest); writes the transcript r6_param_integrity.log next to the test work folder.
+add_test(NAME cli.r6_param_integrity COMMAND ${CMAKE_COMMAND} "-DCLI=$<TARGET_FILE:midigenesis>"
+         "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_param_integrity" "-DLOG=${CMAKE_CURRENT_BINARY_DIR}/r6_param_integrity.log"
+         -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/r6_param_integrity.cmake")
+set_tests_properties(cli.r6_param_integrity PROPERTIES PASS_REGULAR_EXPRESSION "cli.r6_param_integrity: OK")
+
+# MG-654 (R6-025): CLI and MCP promote and merge.
+# mcp.r6_promote_merge: Qt-free check (links mg_mcp, and through it only mg_core) of song.merge / song.promote under the
+# person's launch grant; runs in every preset including core-only.
+mg_test_program(mg_core_tests r6_mcp_promote_merge_check core_standalone/r6_mcp_promote_merge_check.cpp)
+target_link_libraries(r6_mcp_promote_merge_check PRIVATE mg_mcp)
+mg_apply_flags(r6_mcp_promote_merge_check)
+add_test(NAME mcp.r6_promote_merge COMMAND mg_core_tests r6_mcp_promote_merge_check)
+set_tests_properties(mcp.r6_promote_merge PROPERTIES PASS_REGULAR_EXPRESSION "r6_mcp_promote_merge_check: OK" TIMEOUT 300)
+
+# cli.r6_ws_promote_merge: `midigenesis_ws merge|promote` in-process on real SQLite workspaces against the studio path on
+# byte-identical copies, plus the real midigenesis_ws_mcp host with and without --grant-merge (Qt builds only).
+if(MIDIGENESIS_BUILD_QT AND TARGET midigenesis_ws_mcp AND TARGET mg_ws_cli)
+    mg_test_program(mg_qt_tests r6_ws_promote_merge workspace_qt/test_r6_ws_promote_merge.cpp)
+    target_link_libraries(r6_ws_promote_merge PRIVATE mg_core mg_ws_cli Qt6::Test Qt6::Core)
+    target_compile_definitions(r6_ws_promote_merge PRIVATE MG_WS_MCP_EXE="$<TARGET_FILE:midigenesis_ws_mcp>")
+    set_target_properties(r6_ws_promote_merge PROPERTIES AUTOMOC ON)
+    mg_apply_flags(r6_ws_promote_merge)
+    add_dependencies(r6_ws_promote_merge midigenesis_ws_mcp)
+    add_test(NAME cli.r6_ws_promote_merge COMMAND mg_qt_tests r6_ws_promote_merge)
+    set_tests_properties(cli.r6_ws_promote_merge PROPERTIES RUN_SERIAL TRUE TIMEOUT 600
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()
