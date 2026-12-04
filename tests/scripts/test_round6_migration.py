@@ -327,8 +327,12 @@ class AuditTest(unittest.TestCase):
         self.assertFails("id map: amended R6-252 maps to MG-829, expected MG-828")
 
     def test_amended_id_map_entry_drift(self):
-        next(e for e in self.x["id_map"]["features"] if e["r6"] == "R6-255")["batch"] = 99
+        next(e for e in self.x["id_map"]["features"] if e["r6"] == "R6-255")["theme"] = "T99"
         self.assertFails("amended entry R6-255 differs from the proposal")
+
+    def test_amended_id_map_batch_drift_allowed(self):
+        next(e for e in self.x["id_map"]["features"] if e["r6"] == "R6-255")["batch"] = 99
+        self.assertPasses()
 
     def test_new_proposal_feature_without_mg_id(self):
         extra = copy.deepcopy(self.x["proposal"]["features"][-1])
@@ -386,14 +390,23 @@ class AuditTest(unittest.TestCase):
         self.assertFails("docs/lab/round6/id-map.json")
 
 
+def round5_baseline(x: dict) -> dict:
+    """The ledger at round5.baseline_revision, as round5_migration_check.py reads it. Not derived from the current
+    ledger: its first 611 records may carry allowed historical changes (a re-gated real_validation evidence digest)
+    that the audit reports as allowed but that are not in the baseline digest."""
+    rev = x["pre"]["round5"]["baseline_revision"]
+    g = subprocess.run(["git", "show", f"{rev}:.autonomy/ledger.json"], cwd=ROOT, capture_output=True)
+    if g.returncode:
+        raise unittest.SkipTest(f"git history unavailable (round5 baseline {rev[:10]})")
+    return json.loads(g.stdout.decode("utf-8"))
+
+
 class Round5ScopeTest(unittest.TestCase):
     """US4-2: the Round 5 audit reads the Round 5 archive and sets aside the Round 6 records."""
 
     def test_round5_audit_on_round6_extended_copy(self):
         x = Fixture.load()
-        base5 = copy.deepcopy(x["pre"])
-        base5["features"] = base5["features"][:611]
-        base5.pop("round5")
+        base5 = round5_baseline(x)
         rv = r5.audit(x["post"], json.loads((ROOT / r5.MANIFEST).read_text(encoding="utf-8")),
                       [(n, (ROOT / p).read_text(encoding="utf-8")) for n, p in r5.DEFAULT_PLANS],
                       (ROOT / r5.OWNER_PLAN).read_text(encoding="utf-8"), (ROOT / r5.ARCHIVE).read_bytes(),
@@ -404,9 +417,7 @@ class Round5ScopeTest(unittest.TestCase):
 
     def test_round5_audit_on_amended_copy(self):
         x = Fixture.load()
-        base5 = copy.deepcopy(x["pre"])
-        base5["features"] = base5["features"][:611]
-        base5.pop("round5")
+        base5 = round5_baseline(x)
         rv = r5.audit(x["amended"], json.loads((ROOT / r5.MANIFEST).read_text(encoding="utf-8")),
                       [(n, (ROOT / p).read_text(encoding="utf-8")) for n, p in r5.DEFAULT_PLANS],
                       (ROOT / r5.OWNER_PLAN).read_text(encoding="utf-8"), (ROOT / r5.ARCHIVE).read_bytes(),

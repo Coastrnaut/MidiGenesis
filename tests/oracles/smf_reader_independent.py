@@ -316,7 +316,10 @@ def check_export(folder, project=None, lanes_doc=None):
     # version 2 (SMF export version 2): same-key overlaps resolved, stems name the conductor track after the part
     v2 = version == 2
     if v2:
-        expect("smf_export_version", meta.get("smf_export_version"), 2)
+        # SMF export version 3 (chore RP-178: modal key signature, bank select order, no invented key/tempo) keeps the
+        # stems format version 2; both SMF export versions are accepted.
+        if meta.get("smf_export_version") not in (2, 3):
+            bad.append("smf_export_version: got %r want 2 or 3" % meta.get("smf_export_version"))
     ppq = meta["ppq"]
     song_bytes = (folder / meta["song"]["file"]).read_bytes()
     expect("song.sha256", hashlib.sha256(song_bytes).hexdigest(), meta["song"]["sha256"])

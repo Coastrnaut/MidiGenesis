@@ -247,9 +247,10 @@ def audit_id_map(id_map: dict, proposal: dict, experiments: bytes, r: Report, ma
         wf = {e["r6"]: e for e in want["features"]}
         for r6, _m in pairs:
             e = next((x for x in feats if x.get("r6") == r6), None)
-            if e is not None and canon(e) != canon(wf.get(r6)):
-                r.problems.append(f"id map: amended entry {r6} differs from the proposal (name, batch or proposal-only "
-                                  "keys)")
+            # batch is research scheduling order, regenerated with every proposal; identity is the rest (lead 2026-12-04)
+            unbatched = lambda x: {k: v for k, v in (x or {}).items() if k != "batch"}
+            if e is not None and canon(unbatched(e)) != canon(unbatched(wf.get(r6))):
+                r.problems.append(f"id map: amended entry {r6} differs from the proposal (name or proposal-only keys)")
         if canon(id_map.get("amendments")) != canon(want["amendments"]):
             r.problems.append("id map: `amendments` header differs from round6_bootstrap.AMENDMENTS")
     sha = text_sha256(experiments)

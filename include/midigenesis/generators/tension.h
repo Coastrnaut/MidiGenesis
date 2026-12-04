@@ -5,6 +5,7 @@
 
 #include "midigenesis/core/random.h"
 #include "midigenesis/core/score.h"
+#include "midigenesis/generators/generators.h"
 
 namespace mg::gen {
 
@@ -21,5 +22,15 @@ inline constexpr double kNeutralTension = 0.5;
 // tick: unchanged. Starts, durations and order are kept.
 void applyTension(std::vector<Note>& notes, double tension, TrackRole role, const std::vector<ChordEvent>& chords, const KeySignature& key, int low, int high,
                   RandomStream rng);
+
+// MG-673 (R6-013): the density and register part of a section tension curve, run by the MGL compiler after applyTension
+// on pitched ENGINE cells. d = clamp(tension, 0, 1) - 0.5, share s = |d|; no-op when d == 0, NaN, Drums or Percussion.
+// Density works on onset groups (notes starting at the same tick): d < 0 removes round(s E) seeded groups among the E
+// groups whose onset is neither a strong beat (isStrongBeat) nor the first onset of its bar; d > 0 splits round(s E)
+// seeded groups among the E groups whose shortest note lasts at least half a beat into two halves at the same pitches
+// (a half whose (start, pitch) is already taken is not added). Register: round(s N) seeded notes among the N notes
+// whose octave neighbour (+12 for d > 0, -12 for d < 0) lies in [low, high] and is not taken at the same start move by
+// that octave. Pitch classes, velocities and the notes' order by start are kept.
+void applyTensionShape(std::vector<Note>& notes, double tension, TrackRole role, const Context& ctx, int low, int high, RandomStream rng);
 
 }  // namespace mg::gen
