@@ -128,6 +128,11 @@ get_target_property(_mg_core_links mg_core LINK_LIBRARIES)
 if(_mg_core_links AND _mg_core_links MATCHES "Qt|onnx|torch|fluidsynth|Multimedia")
     message(FATAL_ERROR "Architecture violation: mg_core links ${_mg_core_links}")
 endif()
+# B6 (owner 2026-12-03): the full link closure of mg_core (transitive, interface, imported and generator-expression
+# links) must reach no Qt target and no network library. Deferred to the end of the top-level configure so links added
+# from any directory are seen; worktree builds no longer configure the core tree, so this runs in the main tree too.
+include(MidiGenesisQtFreeGuard)
+cmake_language(DEFER DIRECTORY "${PROJECT_SOURCE_DIR}" CALL mg_assert_qt_free mg_core)
 get_target_property(_mg_mcp_links mg_mcp LINK_LIBRARIES)
 if(NOT _mg_mcp_links STREQUAL "mg_core")
     message(FATAL_ERROR "Architecture violation: mg_mcp must link only mg_core (got ${_mg_mcp_links})")

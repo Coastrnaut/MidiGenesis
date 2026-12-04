@@ -1248,6 +1248,12 @@ if(Python3_FOUND)
     # MG-143: module boundaries (include and link rules with ADR traceability)
     add_test(NAME governance.architecture_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_arch_check.py")
     add_test(NAME governance.architecture COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/arch_check.py")
+    # B6: no Qt or network header in any mg_core source or header (worktrees no longer build the core tree; the
+    # self-test injects each include class into a temporary copy and expects a refusal).
+    add_test(NAME governance.qt_free_core COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/qt_free_core_check.py")
+    set_tests_properties(governance.qt_free_core PROPERTIES PASS_REGULAR_EXPRESSION "qt_free_core_check: OK")
+    add_test(NAME governance.qt_free_core_selftest COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/qt_free_core_check.py" --self-test)
+    set_tests_properties(governance.qt_free_core_selftest PROPERTIES PASS_REGULAR_EXPRESSION "self-test: OK")
     # MG-336: every edit path is listed and ends in the workspace service (inventory checked against the tree).
     add_test(NAME governance.edit_paths_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_edit_paths_check.py")
     add_test(NAME governance.edit_paths COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/edit_paths_check.py")
