@@ -243,7 +243,7 @@ int modeExitCodes(const std::string& song, const fs::path& scratch) {
         {"ws.service.branch", 2}, {"ws.command.parse", 4}, {"ws.command.size", 4}, {"ws.blob.hash", 5},     {"ws.envelope.x", 5},
         {"ws.cli.export", 6},     {"ws.import.format", 2}, {"ws.import.plan", 5},  {"ws.health.low_space", 7}, {"ws.album.parse", 4},
         {"ws.album.export.io", 6}, {"ws.album.stale", 7},  {"ws.album.other", 5},  {"ws.store.open", 3},     {"ws.cli.not_found", 3},
-        {"anything.else", 3}};
+        {"ws.merge.conflicts", 7}, {"ws.merge.unknown", 2}, {"ws.merge.no_ancestor", 5}, {"ws.bridge.token", 2}, {"anything.else", 3}};
     for (const auto& [code, exit] : golden) CHECK_MSG(st::exitCodeFor(code) == exit, code);
     // Total mapping: any string maps into the table.
     for (const char* c : {"", "studio.", "studio.unknown", "x", "ws.", "provider.http", "studio.provider.timeout", "studio.consent.missing"})
