@@ -52,11 +52,11 @@
 ## Phase 6: Polish and cross-cutting
 
 - [X] T013 [P] Document the one unknown policy, the diagnostic and the rankers in a new section of docs/metrics/ranking.md ("Unknown policy, conflict diagnostic and rankers (MG-647)")
-- [ ] T014 Reconfigure (`cmake --preset windows-msvc`), build windows-msvc-release (below normal, -j 8); test-count check `ctest --preset windows-msvc-release -N -R "^(core\.r6_objective_conflict|core\.r6_chebyshev|core\.r6_unknown_policy)"` gives Total Tests: 3
-- [ ] T015 Run the named tests with `R6RX='^^(core\.r6_objective_conflict^|core\.r6_chebyshev^|core\.r6_unknown_policy)'` and the existing suites `test_ranking|multiobjective_ranking|melody_guards|mcp_evolution|mcp_evaluation`; core-release build and tests: skipped in the slot (B6, the lead's gate covers)
-- [ ] T016 Merge main (commit at once), rebuild Release, run the full Release ctest (`-j 8`, below normal), rerun load-related timeouts alone
-- [ ] T017 Write evidence under .autonomy/evidence/MG-647/ (tests-release.log, full-release.log, evidence.md with command, exit code, log sha256 and revision per step)
-- [ ] T018 Confirm `grep -c "\- \[ \]" specs/647-mg-647-objective-conflict-diagnostic-chebyshev-ranking/checklists/*.md` prints 0 for every file and send the P9 final report
+- [X] T014 Reconfigure (`cmake --preset windows-msvc`), build windows-msvc-release (below normal, -j 8); test-count check `ctest --preset windows-msvc-release -N -R "^(core\.r6_objective_conflict|core\.r6_chebyshev|core\.r6_unknown_policy)"` gives Total Tests: 3
+- [X] T015 Run the named tests with `R6RX='^^(core\.r6_objective_conflict^|core\.r6_chebyshev^|core\.r6_unknown_policy)'` and the existing suites `test_ranking|multiobjective_ranking|melody_guards|mcp_evolution|mcp_evaluation`; core-release build and tests: skipped in the slot (B6, the lead's gate covers)
+- [X] T016 Merge main (commit at once), rebuild Release, run the full Release ctest (`-j 8`, below normal), rerun load-related timeouts alone
+- [X] T017 Write evidence under .autonomy/evidence/MG-647/ (tests-release.log, full-release.log, evidence.md with command, exit code, log sha256 and revision per step)
+- [X] T018 Confirm `grep -c "\- \[ \]" specs/647-mg-647-objective-conflict-diagnostic-chebyshev-ranking/checklists/*.md` prints 0 for every file and send the P9 final report
 
 ## Dependencies
 
