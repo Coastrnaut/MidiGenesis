@@ -210,6 +210,11 @@
       "glob": "tests/r6/paper/citations/report-golden.json",
       "class": "input",
       "why": "MG-663: recorded cache hash echoed in the planted path-escape report (input)"
+    },
+    {
+      "glob": "tests/r6/gate_workflow/fixtures/run-gates-ps1-gate-manifest.json",
+      "class": "input",
+      "why": "MG-841: byte copy of a recorded run-gates.ps1 gate manifest (MG-663); its log hashes are provenance, only its key order is compared (input)"
     }
   ],
   "files": [
@@ -974,6 +979,12 @@
       "class": "input",
       "count": 19,
       "why": "MG-672: content hashes of the stored critique sources and census (input integrity)"
+    },
+    {
+      "path": "tests/r6/gate_workflow/fixtures/run-gates-ps1-gate-manifest.json",
+      "class": "input",
+      "count": 6,
+      "why": "MG-841: byte copy of a recorded run-gates.ps1 gate manifest (MG-663); its log hashes are provenance, only its key order is compared (input)"
     },
     {
       "path": "tests/r6/hardening/check_journey_record_hygiene.py",
