@@ -1,7 +1,7 @@
 # Contract: mg_ledger report, baseline and CI evidence commands
 
 All accept the global `mg_ledger [--root DIR]` (repository root). Exit 2 = usage error (stderr). Exit 1 where the
-Python tool raises: nothing on stdout, reason on stderr.
+Python tool raises: nothing on stdout, reason on stderr. No exit codes beyond 0, 1 and 2 (the codes the Python tools use) are introduced.
 
 | Command | Output | Exit |
 |---|---|---|
