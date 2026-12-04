@@ -9,6 +9,7 @@
 #include <sstream>
 #include <tuple>
 
+#include "midigenesis/core/build_provenance.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/midi/smf.h"
@@ -518,6 +519,7 @@ Json reproducibilityManifest(const Composition& c, const gen::ComposeRequest* re
     Json j = Json::object();
     j["schema"] = "midigenesis.reproducibility";
     j["engineVersion"] = std::string("midigenesis ") + MIDIGENESIS_VERSION;
+    j["build"] = mg::thisBuild().toJson();  // MG-645: the build that wrote the manifest (same object as --version --json)
     const auto& reg = gen::GeneratorRegistry::builtin();
     std::string catalogKey;
     for (const auto& s : reg.list(true)) catalogKey += s.id + "@" + std::to_string(s.version) + ";";

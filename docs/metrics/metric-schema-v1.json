@@ -33,7 +33,19 @@
           "unknown_when": { "type": "string", "minLength": 1 },
           "overlap": { "type": "string", "pattern": "^(independent|(shared-input|high-overlap): .+)$" },
           "fixture": { "type": "string", "minLength": 1 },
-          "source": { "type": "string", "minLength": 1, "description": "MG-275 (additive): research register ids and/or original-implementation statement" }
+          "source": { "type": "string", "minLength": 1, "description": "MG-275 (additive): research register ids and/or original-implementation statement" },
+          "card": {
+            "type": "object",
+            "description": "MG-646 (additive): per-metric validity record. checked only for a check stated in docs/lab/paper (the reference cites it); otherwise unchecked. Every metric is a diagnostic, not a quality measure.",
+            "required": ["construct", "evidence_status", "reference", "known_failure_modes", "interpretation"],
+            "properties": {
+              "construct": { "type": "string", "minLength": 1 },
+              "evidence_status": { "enum": ["checked", "literature-only", "unchecked"] },
+              "reference": { "type": "string", "minLength": 1 },
+              "known_failure_modes": { "type": "string", "minLength": 1 },
+              "interpretation": { "const": "diagnostic, not quality" }
+            }
+          }
         }
       }
     }

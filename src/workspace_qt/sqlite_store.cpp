@@ -276,7 +276,7 @@ Result<std::vector<BranchRecord>> readBranches(const Impl& impl) {
 Result<std::optional<RevisionRecord>> readRevision(const Impl& impl, const RevisionId& rid) {
     auto q = runSql(impl,
                     "SELECT id, sequence, branch_id, envelope_hash, score_hash, plan_state, plan_hash, constraint_hash, lock_hash, "
-                    "author, reason, scope, created_at, engine_version FROM revisions WHERE id = ?",
+                    "author, reason, scope, created_at, engine_version, build_compiler, build_fp_mode, build_type FROM revisions WHERE id = ?",
                     {text(rid.str())});
     if (!q.ok()) return q.error();
     if (!q.value().next()) return std::optional<RevisionRecord>{};
@@ -304,6 +304,9 @@ Result<std::optional<RevisionRecord>> readRevision(const Impl& impl, const Revis
     if (!t.ok()) return t.error();
     rec.createdAt = t.value();
     if (!r.value(13).isNull()) rec.engineVersion = str(r.value(13));  // NULL = unknown (written before schema 9)
+    rec.buildCompiler = str(r.value(14));  // MG-645: 'unknown' (the column default) when written before schema 10
+    rec.buildFpMode = str(r.value(15));
+    rec.buildType = str(r.value(16));
     auto p = runSql(impl, "SELECT parent_id FROM revision_parents WHERE revision_id = ? ORDER BY ordinal", {text(rid.str())});
     if (!p.ok()) return p.error();
     while (p.value().next()) {
@@ -1365,10 +1368,12 @@ public:
         if (r.sequence <= max.value()) return Status::fail("ws.store.constraint", "revision sequence must increase");
         auto ins = runSql(impl_,
                           "INSERT INTO revisions (id, sequence, branch_id, envelope_hash, score_hash, plan_state, plan_hash, "
-                          "constraint_hash, lock_hash, author, reason, scope, created_at, engine_version) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                          "constraint_hash, lock_hash, author, reason, scope, created_at, engine_version, build_compiler, build_fp_mode, build_type) "
+                          "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                           {text(r.id.str()), integer(static_cast<long long>(r.sequence)), text(r.branch.str()), text(r.envelopeHash),
                            text(r.scoreHash), text(std::string(planStateName(r.planState))), optText(r.planHash), text(r.constraintHash),
-                           text(r.lockHash), text(r.author), text(r.reason), text(r.scope), timeText(r.createdAt), optText(r.engineVersion)});
+                           text(r.lockHash), text(r.author), text(r.reason), text(r.scope), timeText(r.createdAt), optText(r.engineVersion),
+                           text(r.buildCompiler), text(r.buildFpMode), text(r.buildType)});
         if (!ins.ok()) return ins.error();
         for (std::size_t i = 0; i < r.parents.size(); ++i) {
             auto p = runSql(impl_, "INSERT INTO revision_parents (revision_id, ordinal, parent_id) VALUES (?, ?, ?)",
@@ -2079,6 +2084,10 @@ constexpr RecordCheck kRecordChecks[] = {
     // changed byte in it is detected (MG-564 fault corruption: two silent copies before this check).
     {"revisions.engine_version", "SELECT count(*) FROM revisions WHERE engine_version IS NOT NULL AND (engine_version NOT GLOB "
                                  "'midigenesis [0-9]*' OR substr(engine_version, 13) GLOB '*[^0-9.]*')"},
+    // Schema 10 (MG-645): /fp mode and build type are words from fixed sets, so a changed byte in them is detected.
+    {"revisions.build_fp_mode", "SELECT count(*) FROM revisions WHERE build_fp_mode NOT IN ('precise', 'fast', 'strict', 'unknown')"},
+    {"revisions.build_type", "SELECT count(*) FROM revisions WHERE build_type NOT IN ('Debug', 'Release', 'RelWithDebInfo', 'MinSizeRel', "
+                             "'unknown')"},
     {"sessions.policy", "SELECT count(*) FROM sessions WHERE policy <> '' AND json_valid(policy) = 0"},
     {"tasks.read_set", "SELECT count(*) FROM tasks WHERE read_set <> '' AND json_valid(read_set) = 0"},
     {"tasks.write_set", "SELECT count(*) FROM tasks WHERE write_set <> '' AND json_valid(write_set) = 0"},

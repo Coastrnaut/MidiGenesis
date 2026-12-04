@@ -25,6 +25,21 @@ MetricValue unknownValue(const MetricSpec& s, const std::string& why) { return {
 }  // namespace detail
 
 std::string kindName(MetricKind k) { return k == MetricKind::Descriptor ? "descriptor" : k == MetricKind::Guard ? "guard" : "conformance"; }
+std::string evidenceStatusName(EvidenceStatus s) {
+    return s == EvidenceStatus::Checked ? "checked" : s == EvidenceStatus::LiteratureOnly ? "literature-only" : "unchecked";
+}
+std::vector<std::string> metricCardProblems(const MetricSpec& s) {
+    std::vector<std::string> out;
+    const MetricCard& c = s.card;
+    if (c.construct.empty()) out.push_back(s.id + ": card missing construct");
+    if (c.reference.empty()) out.push_back(s.id + ": card missing reference");
+    if (c.failureModes.empty()) out.push_back(s.id + ": card missing known failure modes");
+    if (c.interpretation.empty()) out.push_back(s.id + ": card missing interpretation");
+    else if (c.interpretation != kMetricInterpretation) out.push_back(s.id + ": card bad interpretation");
+    if (c.status != EvidenceStatus::Unchecked && c.reference.find(kMetricCheckCitation) == std::string::npos)
+        out.push_back(s.id + ": card " + evidenceStatusName(c.status) + " without a cited docs/lab/paper check");
+    return out;
+}
 
 namespace {
 using K = MetricKind;
@@ -188,6 +203,58 @@ std::string familySource(const std::string& family) {
     return it == table.end() ? std::string() : it->second;
 }
 
+// MG-646 (R6-006): validity cards. Status sources are only docs/lab/paper/experiments.md X6 and
+// docs/lab/paper/deviations.md (items 5 and 10); everything else is `unchecked` (no invented status, no new search).
+struct CardOverride {
+    const char* id;
+    EvidenceStatus status;
+    const char* reference;
+    const char* failureModes;
+};
+constexpr const char* kX6Scope = "construct check only: 24 prose-arm pieces at seed 1, 19 of them progressive_trance";
+const std::vector<CardOverride>& cardOverrides() {
+    static const std::vector<CardOverride> t = {
+        {"melody.phrase_development", EvidenceStatus::Checked,
+         "docs/lab/paper/experiments.md X6 (known-groups pass: invariant to tempo, velocity and transposition; pitch shuffle lowered it in 19/24, 5 unchanged)",
+         "narrowly failed the earlier MG-287 known-groups test (69% lower), as X6 reports; cause of the disagreement unknown"},
+        {"melody.leap_recovery", EvidenceStatus::Checked,
+         "docs/lab/paper/experiments.md X6 (known-groups pass: invariant to tempo, velocity and transposition; pitch shuffle lowered it in 22/24)",
+         "failed the earlier MG-287 known-groups test (19% lower), as X6 reports; cause of the disagreement unknown"},
+        {"harmony.chord_tone_ratio", EvidenceStatus::Checked,
+         "docs/lab/paper/experiments.md X6 (known-groups pass: invariant to tempo, velocity and transposition; pitch shuffle lowered it in 24/24)",
+         ""},
+        {"melody.stepwise_ratio", EvidenceStatus::Checked,
+         "docs/lab/paper/experiments.md X6 (known-groups pass: invariant to tempo, velocity and transposition; pitch shuffle lowered it in 24/24)",
+         ""},
+        {"melody.motif_recurrence", EvidenceStatus::Checked,
+         "docs/lab/paper/experiments.md X6 (known-groups pass: invariant to tempo, velocity and transposition; pitch shuffle lowered it in 24/24)",
+         ""},
+        {"melody.interval_entropy", EvidenceStatus::Unchecked, "",
+         "X6 misassigned it to the should-drop list (it rises under a pitch shuffle, as an entropy should; docs/lab/paper/experiments.md X6); no known-groups pass recorded"},
+        {"rhythm.accent_alignment", EvidenceStatus::Unchecked, "",
+         "X6 misassigned it to the should-drop list (a rhythm metric; docs/lab/paper/deviations.md item 10); not invariant to velocity scaling x0.82 in X6 (13 of 24 pieces moved more than 0.05)"},
+        {"interval.gap_fill", EvidenceStatus::Unchecked, "",
+         "not measurable through the CLI in X6 (39 of 110 metrics reported; docs/lab/paper/deviations.md item 5); no check recorded"},
+    };
+    return t;
+}
+void fillMetricCard(MetricSpec& s) {
+    MetricCard c;
+    c.construct = "estimates: " + s.direction;
+    c.status = EvidenceStatus::Unchecked;
+    c.reference = "no validity check recorded; registry source: " + s.source;
+    c.failureModes = "none recorded (no validity check)";
+    c.interpretation = kMetricInterpretation;
+    for (const auto& o : cardOverrides()) {
+        if (s.id != o.id) continue;
+        c.status = o.status;
+        if (*o.reference) c.reference = o.reference;
+        c.failureModes = *o.failureModes ? std::string(o.failureModes) + "; " + kX6Scope : std::string(kX6Scope);
+        if (o.status == EvidenceStatus::Unchecked) c.failureModes = o.failureModes;
+    }
+    s.card = std::move(c);
+}
+
 std::vector<MetricSpec> buildRegistry() {
     std::vector<MetricSpec> r = baselineSpecs();
     for (auto& s : detail::pitchSpecs()) r.push_back(std::move(s));      // MG-258
@@ -204,6 +271,7 @@ std::vector<MetricSpec> buildRegistry() {
     for (auto& s : detail::audioSpecs()) r.push_back(std::move(s));        // MG-269
     for (auto& s : detail::songSpecs()) r.push_back(std::move(s));         // MG-623
     for (auto& s : r) if (s.source.empty()) s.source = familySource(s.family);  // MG-275
+    for (auto& s : r) fillMetricCard(s);  // MG-646
     return r;
 }
 
@@ -346,6 +414,13 @@ std::string registryJson() {
         e[std::string("overlap")] = s.overlap;
         e[std::string("fixture")] = s.fixture;
         e[std::string("source")] = s.source;  // MG-275 (additive)
+        Json card = Json::object();  // MG-646 (additive)
+        card[std::string("construct")] = s.card.construct;
+        card[std::string("evidence_status")] = evidenceStatusName(s.card.status);
+        card[std::string("reference")] = s.card.reference;
+        card[std::string("known_failure_modes")] = s.card.failureModes;
+        card[std::string("interpretation")] = s.card.interpretation;
+        e[std::string("card")] = card;
         arr.push_back(e);
     }
     root[std::string("metrics")] = Json(std::move(arr));
