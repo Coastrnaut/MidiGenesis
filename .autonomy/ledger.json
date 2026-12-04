@@ -24459,7 +24459,7 @@
       ],
       "slug": "mg-238-dynamical-systems-research",
       "spec_path": "specs/238-mg-238-dynamical-systems-research",
-      "scope": "Implement R\u00f6ssler, Thomas, Ikeda, tent, circle and standard-map musical mappings.",
+      "scope": "Implement Rössler, Thomas, Ikeda, tent, circle and standard-map musical mappings.",
       "acceptance": "Six finite bounded deterministic strategies, independent numeric references.",
       "state": "pass",
       "attempts": 2,
@@ -25746,7 +25746,7 @@
       ],
       "slug": "mg-251-arrangement-template-catalog",
       "spec_path": "specs/251-mg-251-arrangement-template-catalog",
-      "scope": "Add at least 100 meaningful form templates covering 1\u201320 minute songs and multiple meters.",
+      "scope": "Add at least 100 meaningful form templates covering 1–20 minute songs and multiple meters.",
       "acceptance": "All compile, duration validated, no duplicate aliases.",
       "state": "pass",
       "attempts": 1,
@@ -30646,7 +30646,7 @@
         "evidence": [
           {
             "kind": "owner-step",
-            "path": "docs/guides/owner-validation.md",
+            "path": "docs/lab/owner/owner-validation.md",
             "sha256": "dbeafce670a44cf31bbbc4a062da1abd40f3e488ee3a87a80aeb10351f63662f"
           }
         ],
@@ -35809,7 +35809,7 @@
         "evidence": [
           {
             "kind": "owner-step",
-            "path": "docs/guides/owner-validation.md",
+            "path": "docs/lab/owner/owner-validation.md",
             "sha256": "dbeafce670a44cf31bbbc4a062da1abd40f3e488ee3a87a80aeb10351f63662f"
           }
         ],
@@ -75361,7 +75361,7 @@
         "R6 proposal theme: T34",
         "R6 proposal experiments: []",
         "R6 proposal evidence_expected: [\".autonomy/evidence/<MG>/parity.md\"]",
-        "R6 proposal files: [\"cmake/owner/\",\"scripts/daw/reaper_import_check.lua\",\"scripts/daw/ableton/MidiGenesisCheck/__init__.py\",\"scripts/daw/run_reaper_import.ps1\",\"scripts/daw/run_ableton_import.ps1\",\"scripts/owner/gpu-console-check.ps1\",\"scripts/owner/midi-device-check.ps1\",\"scripts/owner/owner-common.ps1\",\"scripts/owner_scripts_check.py\",\"docs/guides/daw-compatibility.md\",\"docs/guides/owner-validation.md\"]",
+        "R6 proposal files: [\"cmake/owner/\",\"scripts/daw/reaper_import_check.lua\",\"scripts/daw/ableton/MidiGenesisCheck/__init__.py\",\"scripts/daw/run_reaper_import.ps1\",\"scripts/daw/run_ableton_import.ps1\",\"scripts/owner/gpu-console-check.ps1\",\"scripts/owner/midi-device-check.ps1\",\"scripts/owner/owner-common.ps1\",\"scripts/owner_scripts_check.py\",\"docs/guides/daw-compatibility.md\",\"docs/lab/owner/owner-validation.md\"]",
         "R6 proposal kind: build",
         "R6 proposal cost: offline",
         "R6 amendment cpptools: owner approval 2026-12-04 of the C++/CMake tooling consolidation (research Round 6 plan block A13, docs/lab/round6/prompts.md)"
@@ -75566,7 +75566,7 @@
         "R6 proposal theme: T34",
         "R6 proposal experiments: []",
         "R6 proposal evidence_expected: [\".autonomy/evidence/<MG>/allowlist.md\"]",
-        "R6 proposal files: [\"tools/repo_check/\",\"tests/governance/CMakeLists.txt\",\"scripts/run-gates.ps1\",\"scripts/agent_slot.ps1\",\"scripts/README.md\",\"CLAUDE.md\",\"CONTRIBUTING.md\",\"docs/guides/build.md\",\"docs/guides/regression-and-ci.md\",\"docs/guides/developer-architecture.md\"]",
+        "R6 proposal files: [\"tools/repo_check/\",\"tests/governance/CMakeLists.txt\",\"scripts/run-gates.ps1\",\"scripts/agent_slot.ps1\",\"scripts/README.md\",\"CLAUDE.md\",\"CONTRIBUTING.md\",\"docs/guides/build.md\",\"docs/lab/engineering/process/regression-and-ci.md\",\"docs/guides/developer-architecture.md\"]",
         "R6 proposal kind: build",
         "R6 proposal cost: offline",
         "R6 amendment cpptools: owner approval 2026-12-04 of the C++/CMake tooling consolidation (research Round 6 plan block A13, docs/lab/round6/prompts.md)"

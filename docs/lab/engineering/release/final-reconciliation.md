@@ -3,7 +3,7 @@
 Generated from the repository state by `python -I scripts/final_reconcile.py write`; verify with `check`.
 Do not edit by hand.
 
-**Result: incomplete** at revision `b5eea59fc8`.
+**Result: incomplete** at revision `cda2de558b`.
 
 ## Release hold
 
@@ -17,7 +17,7 @@ This is a technical reconciliation of identifiers, evidence and history. It make
 
 - Plan feature definitions: 869 (MG-001..MG-869)
 - Ledger entries: 869
-- Spec directories: 136 round 1, 165 round 2, 280 round 3, 30 round 4, 32 round 5, 24 round 6
+- Spec directories: 136 round 1, 165 round 2, 280 round 3, 30 round 4, 32 round 5, 25 round 6
 - States: blocked 2, pass 664, pending 203
 - Scope: MG-001..MG-869 (ledger round6: 643 + 184 + 42 amendment record(s) (MG-828..MG-869))
 
@@ -81,7 +81,7 @@ Engineering verdict: no-go; release: HOLD; owner-pending sub-gates in the areas:
 | HC-R4 | High-contrast walk-through of the Round 4 surfaces | MG-608 | owner-pending | `docs/lab/engineering/rounds/round4/accessibility-gate.md` |
 | AX-R4 | Axe.Windows or FastPass scan of the Round 4 dialogs (owner-installed tool) | MG-608 | owner-pending | `docs/lab/engineering/rounds/round4/accessibility-gate.md` |
 | SCREENSHOT-REVIEW | Owner visual review of the native screenshots | MG-609 | owner-pending | `docs/lab/engineering/rounds/round4/handoff.md` |
-| LISTENING | Owner listening with approved instruments and speakers | MG-092, MG-127, MG-294 | owner-pending | `docs/guides/owner-validation.md` |
+| LISTENING | Owner listening with approved instruments and speakers | MG-092, MG-127, MG-294 | owner-pending | `docs/lab/owner/owner-validation.md` |
 | MIDI-DEVICE | Actual MIDI input and output device (loopMIDI, then a physical device) | MG-521, MG-523 | owner-pending | `scripts/owner/midi-device-check.ps1` |
 | GPU-CONSOLE | GPU check at the physical console on a quiet host | MG-429 | owner-pending | `scripts/owner/gpu-console-check.ps1` |
 | CLEAN-VM | Clean Windows VM install and launch | MG-123, MG-299, MG-579 | owner-pending | `scripts/owner/hyperv-clean-vm.ps1` |
@@ -111,7 +111,7 @@ Release hold: no tag, no release and no publication without the owner's separate
 | Check | Title | Ledger sub-gates | State | Procedure |
 |---|---|---|---|---|
 | REAL-SONG-R5 | Real Claude and local Qwen song and album production run within the owner spend cap | MG-642 | pass | `docs/lab/engineering/rounds/round5/round5-plan.md` |
-| BLIND-LISTENING-R5 | Owner blind A/B listening of the Round 5 songs with the preference loop | none | owner-pending | `docs/guides/listening-loop.md` |
+| BLIND-LISTENING-R5 | Owner blind A/B listening of the Round 5 songs with the preference loop | none | owner-pending | `docs/lab/owner/listening-loop.md` |
 | PROMPT-AB-R5 | Real prompt A/Bs of the prompt kit and the songwriter guide under an owner cap (no benefit claimed before the result) | none | owner-pending | `specs/625-mg-625-prompt-kit-in-the-product/contracts/ab-protocol.md` |
 
 Release hold: no tag, no release and no publication without the owner's separate authorization. Owner decision OD-4 (2026-11-30): hold. MG-135 (release candidate) stays blocked until the owner authorizes a release; this tool never creates tags, releases or uploads.
@@ -398,7 +398,7 @@ Tags present: none.
 
 ## Commit history
 
-Revision `b5eea59fc8`; commits: 2604; attribution findings: 0; forbidden-wording findings: 0.
+Revision `cda2de558b`; commits: 2650; attribution findings: 0; forbidden-wording findings: 0.
 
 ## Integrity errors
 
@@ -413,7 +413,7 @@ None.
 5. Lead: land, gate and record MG-669 (Originality screen as a product command); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).
 6. Lead: land, gate and record MG-670 (Plan replay and reproduce for MGL songs); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).
 7. Lead: land, gate and record MG-671 (Recurrence ceilings and guards on campaigns); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).
-8. Lead: land, gate and record MG-673 (TENSION and CADENCE realisation); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).
+8. Lead: land, gate and record MG-673 (TENSION and CADENCE realisation); ledger state is pending.
 9. Lead: land, gate and record MG-674 (Brief-constraint re-check gate); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).
 10. Lead: land, gate and record MG-675 (Planted-transform suite); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).
 11. Lead: land, gate and record MG-676 (Archive data-only renders and cross-version fixture); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).
@@ -639,13 +639,13 @@ None.
 231. Owner: Round 4 owner check HC-R4 (High-contrast walk-through of the Round 4 surfaces) is owner-pending; procedure: docs/lab/engineering/rounds/round4/accessibility-gate.md; tracked by MG-608 real-validation sub-gate(s).
 232. Owner: Round 4 owner check AX-R4 (Axe.Windows or FastPass scan of the Round 4 dialogs (owner-installed tool)) is owner-pending; procedure: docs/lab/engineering/rounds/round4/accessibility-gate.md; tracked by MG-608 real-validation sub-gate(s).
 233. Owner: Round 4 owner check SCREENSHOT-REVIEW (Owner visual review of the native screenshots) is owner-pending; procedure: docs/lab/engineering/rounds/round4/handoff.md; tracked by MG-609 real-validation sub-gate(s).
-234. Owner: Round 4 owner check LISTENING (Owner listening with approved instruments and speakers) is owner-pending; procedure: docs/guides/owner-validation.md; tracked by MG-092, MG-127, MG-294 real-validation sub-gate(s).
+234. Owner: Round 4 owner check LISTENING (Owner listening with approved instruments and speakers) is owner-pending; procedure: docs/lab/owner/owner-validation.md; tracked by MG-092, MG-127, MG-294 real-validation sub-gate(s).
 235. Owner: Round 4 owner check MIDI-DEVICE (Actual MIDI input and output device (loopMIDI, then a physical device)) is owner-pending; procedure: scripts/owner/midi-device-check.ps1; tracked by MG-521, MG-523 real-validation sub-gate(s).
 236. Owner: Round 4 owner check GPU-CONSOLE (GPU check at the physical console on a quiet host) is owner-pending; procedure: scripts/owner/gpu-console-check.ps1; tracked by MG-429 real-validation sub-gate(s).
 237. Owner: Round 4 owner check CLEAN-VM (Clean Windows VM install and launch) is owner-pending; procedure: scripts/owner/hyperv-clean-vm.ps1; tracked by MG-123, MG-299, MG-579 real-validation sub-gate(s).
 238. Owner: Round 4 owner check POWER-CUT (Power-cut recovery (virtual power cut; physical optional)) is owner-pending; procedure: scripts/owner/hyperv-clean-vm.ps1; tracked by MG-351 real-validation sub-gate(s).
 239. Owner: Round 4 owner check ABLETON-IMPORT (Ableton Live manual import of the production exports (no ledger sub-gate; MG-295 note)) is owner-pending; procedure: docs/production/daw-import-checklist.md; tracked by no ledger sub-gate (record evidence before it can count).
-240. Owner: Round 5 owner check BLIND-LISTENING-R5 (Owner blind A/B listening of the Round 5 songs with the preference loop) is owner-pending; procedure: docs/guides/listening-loop.md; tracked by no ledger sub-gate (record evidence before it can count).
+240. Owner: Round 5 owner check BLIND-LISTENING-R5 (Owner blind A/B listening of the Round 5 songs with the preference loop) is owner-pending; procedure: docs/lab/owner/listening-loop.md; tracked by no ledger sub-gate (record evidence before it can count).
 241. Owner: Round 5 owner check PROMPT-AB-R5 (Real prompt A/Bs of the prompt kit and the songwriter guide under an owner cap (no benefit claimed before the result)) is owner-pending; procedure: specs/625-mg-625-prompt-kit-in-the-product/contracts/ab-protocol.md; tracked by no ledger sub-gate (record evidence before it can count).
 242. Owner: none for MG-010 (Withdrawn by owner decision. It stays blocked.)
 243. Owner: MG-135 release candidate stays blocked (Release candidate ZIP (MidiGenesis-0.1.0-win64.zip) builds and passes install/launch checks on the dev host with Qt and toolchain removed from PATH, but acceptance requires an install on a clean native Windows machine, and tagging/publishing needs owner authorization. Distribution is also on license hold (LGPL source-offer mechanism, VC++ redistribution confirmation)). Decide whether and when to authorize a release; until then nothing is tagged or published.
