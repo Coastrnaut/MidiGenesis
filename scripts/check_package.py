@@ -8,9 +8,9 @@ Checks an installed MidiGenesis tree:
   * no SoundFonts, model weights, PDBs or developer-path references are shipped
   * the Qt third-party attribution page (OD-3, owner decision 2026-12-01 "Generate full page") covers every
     shipped Qt DLL and plugin (scripts/qt_attribution.py check)
-  * optional --launch runs the installed CLI, workspace CLI, MCP server and studio smoke tests with a PATH that
-    contains only the install bin directory and System32 (so no developer Qt or toolchain directory can be used);
-    --no-gui skips the studio smoke test, which shows a window
+  * optional --launch runs the installed CLI, workspace CLI, both MCP servers, visualiser host and studio smoke
+    tests with a PATH that contains only the install bin directory and System32 (so no developer Qt or toolchain
+    directory can be used); --no-gui skips the studio smoke test, which shows a window
 Writes a package manifest with SHA-256 for every file. Exit 0 only when every check passes.
 """
 import argparse
@@ -29,6 +29,9 @@ REQUIRED = [
     # Owner decision 2026-12-01 ("Add both tools, keep DLLs"): workspace CLI and MCP server ship in the package.
     "bin/midigenesis_ws.exe",
     "bin/midigenesis_mcp.exe",
+    # RP-178 F8-04: every program a user guide tells the user to run ships (workspace MCP server, visualiser host).
+    "bin/midigenesis_ws_mcp.exe",
+    "bin/midigenesis_visualhost.exe",
     "bin/Qt6Core.dll",
     "bin/Qt6Gui.dll",
     "bin/Qt6Widgets.dll",
@@ -58,9 +61,14 @@ LAUNCH_COMMANDS = [
     ["midigenesis.exe", "catalog"],
     ["midigenesis_ws.exe", "--version"],
     ["midigenesis_mcp.exe", "--version"],
+    ["midigenesis_ws_mcp.exe", "--version"],
+    # The visualiser host has no --version; started without arguments it prints its usage and exits 2, which proves
+    # that it and its Qt DLLs load (a missing DLL exits 0xC0000135 instead).
+    ["midigenesis_visualhost.exe"],
     ["midigenesis_studio.exe", "--smoke-test"],
 ]
 GUI_COMMANDS = {"midigenesis_studio.exe"}
+EXPECTED_EXIT = {"midigenesis_visualhost.exe": 2}
 # Config/data files the runtime reads; docs (README, notices) may legitimately mention default install folders.
 TEXT_SUFFIXES = {".json", ".conf", ".ini"}
 
@@ -143,7 +151,7 @@ def main() -> int:
             cmd = [str(root / "bin" / exe), *args]
             r = subprocess.run(cmd, env=env, cwd=str(root), capture_output=True, timeout=120, stdin=subprocess.DEVNULL)
             launches.append({"command": [Path(cmd[0]).name] + cmd[1:], "exit_code": r.returncode})
-            if r.returncode != 0:
+            if r.returncode != EXPECTED_EXIT.get(exe, 0):
                 problems.append(f"{Path(cmd[0]).name} {' '.join(cmd[1:])} exited {r.returncode}: {r.stderr.decode(errors='replace')[:300]}")
     report = {"schema": "midigenesis.package-manifest", "version": 1, "source": a.zip or str(a.prefix), "file_count": len(entries),
               "total_bytes": sum(e["bytes"] for e in entries), "launch_checks": launches,
