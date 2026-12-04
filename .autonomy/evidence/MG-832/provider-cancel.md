@@ -31,3 +31,14 @@ Revision 4fdb0fad72361bf7d29a1f31a8e5f9643ecc496e (main merged at 5cdf1d97).
 - Related suites (orch|role|composer|budget|provider|ai_song|claude|llm|consent|factory|fault|parallel|session|cancel|...):
   133/133 passed before the merge.
 - Core-release build and tests: skipped (B6, the lead's gate covers them).
+
+## Final run (after the last merge of main)
+
+Revision eb298dc8 (main merged at 3c1dc792; earlier merges of 5cdf1d97 and 80484801 above).
+- Count check exit 0, Total Tests: 3. count-check.log sha256 cb898dc56615a29a9731e39b926ebac145f3b3d5d930ab34e314646e442fa07d.
+- Named tests exit 0, 3/3 passed. named-tests.log sha256 181c1ea06777f590662d5d6d6ee6af9e1aeca55d2573e3bbeafb0c812f004686.
+- Full Release ctest (-j 8, below normal) exit 0, 1292/1292 passed. full-release-ctest-final.log sha256
+  cda42f41e31442501b727f6f51878b2f26c7c6c2fb450740dc77270b408e65ba. (An intermediate run at 33f4281b failed only
+  core.r6_tension_realised, a main-side pin issue fixed on main by fecadfad before this merge.)
+- The count-check and named-tests logs above in "Green" were overwritten by this final run; their earlier hashes are
+  kept above for the record.
