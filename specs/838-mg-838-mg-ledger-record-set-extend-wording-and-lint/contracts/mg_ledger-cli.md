@@ -3,7 +3,8 @@
 All commands: `mg_ledger [--root DIR] <command> ...`; environment `MG_LEDGER_PATH`, `MG_PLAN_PATH`, `MG_ID_MAP_PATH`
 as in ledger.py, plus `MG_LEDGER_NOW` (test clock). stdout, exit code and written ledger bytes equal ledger.py's.
 Exit codes: 0 done / clean; 1 refused, findings, or an error where ledger.py raises (nothing further on stdout, reason
-on stderr); 2 usage error (and `lint`'s unreadable input, `extend`'s unsupported round).
+on stderr); 2 usage error (and `lint`'s unreadable input, `extend`'s unsupported round). No new exit codes or
+diagnostic codes are introduced: the lint finding codes and every message are ledger.py's own.
 
 | Command | stdout on success | Writes |
 |---|---|---|
