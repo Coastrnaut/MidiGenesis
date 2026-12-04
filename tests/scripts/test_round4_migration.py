@@ -24,6 +24,7 @@ def pre_extend_ledger() -> dict:
     d.pop("round4", None)
     d.pop("round5", None)  # MG-612: the live ledger may already declare Round 5 (MG-612..MG-643)
     d.pop("round6", None)  # MG-644: and Round 6 (MG-644..MG-827)
+    d.pop("round6_amendments", None)  # Round 6 amendment rp178
     return d
 
 

@@ -26,6 +26,7 @@ def pre_extend_ledger() -> dict:
     d = json.loads((ROOT / ".autonomy" / "ledger.json").read_text(encoding="utf-8"))
     d["features"] = [f for f in d["features"] if int(f["id"][3:]) <= 643]
     d.pop("round6", None)
+    d.pop("round6_amendments", None)  # Round 6 amendment rp178
     if int(str(d.get("current", "MG-001"))[3:]) > 643:
         d["current"] = "MG-643"
     return d
