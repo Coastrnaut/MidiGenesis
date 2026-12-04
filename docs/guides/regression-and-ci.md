@@ -16,6 +16,39 @@ powershell -ExecutionPolicy Bypass -File scripts/run-gates.ps1 -Feature MG-XXX `
 `run-gates.ps1` writes `.autonomy/evidence/MG-XXX/<run>/manifest.json` with the exact commit, the dirty flag, and per
 step the command, exit code, log path and log SHA-256. Debug is compiled; Debug tests are not run (owner rule).
 
+### Gate in a dedicated worktree
+
+So that `main` can keep moving (merges, ledger commits, pushes) while a gate runs, the gate can run in its own
+persistent worktree, pinned at one commit (owner, 2026-12-04):
+
+```powershell
+# pin at the current main HEAD, default worktree .claude/worktrees/gate
+powershell -ExecutionPolicy Bypass -File scripts/run-gates.ps1 -Feature MG-XXX -GateWorktree `
+    -Steps "configure,build-debug,build-release,test-release,core-configure,core-build-release,core-test-release"
+# pin at a given commit and/or use another worktree path
+powershell -ExecutionPolicy Bypass -File scripts/run-gates.ps1 -Feature MG-XXX -Commit <sha> -Worktree <path> -Steps ...
+# resume a failed run at the commit it tested, wherever main is now
+powershell -ExecutionPolicy Bypass -File scripts/run-gates.ps1 -Feature MG-XXX -GateWorktree -Resume <run>
+```
+
+- Any of `-GateWorktree`, `-Worktree <path>` or `-Commit <rev>` selects this mode. `-Commit` defaults to `main`
+  (resolved to its full commit when the gate starts); `-Worktree` defaults to `.claude/worktrees/gate` of the checkout
+  that runs the script.
+- The first run creates the worktree (`git worktree add --detach`), so its first build is cold. Later runs reuse it and
+  its `build/` trees: `git checkout --detach <commit>` rewrites only the files that differ, so builds are incremental.
+  A worktree with tracked changes is never moved; the gate refuses instead.
+- Every step runs in the gate worktree. After each step the run directory is copied into this checkout's
+  `.autonomy/evidence/MG-XXX/<run>/` (untracked until the lead commits it) with the same relative log paths and
+  hashes. The manifest's `source_revision` is the pinned commit, `worktree_dirty` is measured in the gate worktree,
+  and `gate_worktree` names the worktree.
+- The script prints the record command, run in this checkout:
+  `python -I scripts/ledger.py record MG-XXX .autonomy/evidence/MG-XXX/<run>/manifest.json`. The pinned commit is an
+  ancestor of the later `main`, so `ledger.py validate` accepts it. Stale evidence is judged by comparing the content
+  of `spec.md`/`plan.md` at the pinned commit with HEAD, not by where HEAD is.
+- `-Resume <run>` takes the commit from that run's manifest. If `-Commit` names another commit, the resume is refused.
+- `governance.run_gates_worktree` runs the script on a temporary repository with the `pass-probe` and `fail-probe`
+  steps.
+
 ## 2. Check the recorded gate offline
 
 ```powershell
