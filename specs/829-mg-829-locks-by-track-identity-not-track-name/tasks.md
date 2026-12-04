@@ -45,10 +45,10 @@ against the unfixed code on the scenarios marked "fails before".
 
 ## Phase 6: Polish and verification
 
-- [ ] T014 Re-run `cmake --preset windows-msvc`, build windows-msvc-release (below-normal, -j 8); core-release build and tests skipped in the slot (B6, the gate covers)
-- [ ] T015 Test-count check: `ctest --preset windows-msvc-release -N -R "^(core\.r6_lock_by_track_id|core\.r6_lock_duplicate_names|core\.r6_lock_id_migration)"` gives Total Tests: 3; then run them with `R6RX='^^(core\.r6_lock_by_track_id^|core\.r6_lock_duplicate_names^|core\.r6_lock_id_migration)'`
-- [ ] T016 Merge main (committed at once), rebuild, run the full Release ctest (`ctest --preset windows-msvc-release -j 8`, below-normal; existing lock tests included); rerun load-related timeouts alone
-- [ ] T017 Write .autonomy/evidence/MG-829/lock-identity.md (commands, exit codes, log sha256, revision) with the logs beside it
+- [X] T014 Re-run `cmake --preset windows-msvc`, build windows-msvc-release (below-normal, -j 8); core-release build and tests skipped in the slot (B6, the gate covers)
+- [X] T015 Test-count check: `ctest --preset windows-msvc-release -N -R "^(core\.r6_lock_by_track_id|core\.r6_lock_duplicate_names|core\.r6_lock_id_migration)"` gives Total Tests: 3; then run them with `R6RX='^^(core\.r6_lock_by_track_id^|core\.r6_lock_duplicate_names^|core\.r6_lock_id_migration)'`
+- [X] T016 Merge main (committed at once), rebuild, run the full Release ctest (`ctest --preset windows-msvc-release -j 8`, below-normal; existing lock tests included); rerun load-related timeouts alone
+- [X] T017 Write .autonomy/evidence/MG-829/lock-identity.md (commands, exit codes, log sha256, revision) with the logs beside it
 - [ ] T018 Confirm `grep -c "\- \[ \]" specs/829-mg-829-locks-by-track-identity-not-track-name/checklists/*.md` prints 0 per file and send the P9 report
 
 ## Dependencies
