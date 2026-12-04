@@ -162,18 +162,19 @@
   },
   "R4": {
    "screened": 178,
-   "opposes": 2,
+   "opposes": 1,
    "supports": 53,
-   "mixed": 9,
+   "mixed": 10,
    "irrelevant": 114,
    "already_screened_overlap": 8,
    "new_rows": 170,
    "new_rows_stances": {
-    "opposes": 2,
+    "opposes": 1,
     "supports": 50,
-    "mixed": 7,
+    "mixed": 8,
     "irrelevant": 111
-   }
+   },
+   "full_text_recode_2026_12_04": "W3081168987 (ZMII) recoded opposes -> mixed after reading the author accepted manuscript (sha256 885bfeb99ee56e94...): opposes 2 -> 1, mixed 9 -> 10 (new_rows_stances opposes 2 -> 1, mixed 7 -> 8); opposing share 2/178 -> 1/178 (Crossref run 0/190). W2167193190 stays opposes (indirect), abstract only: publisher full text behind a bot check."
   },
   "note": "Counts over the OpenAlex-only rerun set of 2026-12-04 (36 preregistered queries, per_page 10, pages 1-2): each unique work once per reason; new works stance-coded from title and abstract (no full text read, all decision exclude), plus the already-screened overlap with its recorded Crossref-run stance. Directness (in each row's exclusion_reason): direct = an empirical test of the reason's mechanism (multi-objective selection, descriptor archives, missing-value handling), music_domain false unless stated; indirect = motivation statement, other mechanism or other domain. Old vs new opposing share of screened works: R1 7/161 vs 15/170 (all 13 new opposes are generic objective-reduction papers, indirect; none measures music objectives); R2 22/171 vs 19/167 (direct new opposes: W1605170913 Wagner et al. 2007 aggregation- and indicator-based methods beat Pareto-based ones at many objectives; W7218531375 weighted-sum PSO beat Pareto MOGA/MOPSO on a two-objective building-energy task; W2562012591 scalability study, most many-objective optimizers degrade with more objectives; all consistent with the conceded parts of R2); R3 2/187 vs 0/174 (supports 25 vs 47; mixed rows are descriptor-choice, noise and novelty-search limitations); R4 0/190 vs 2/178: R4 no longer has zero opposing works. W3081168987 (ZMII rank aggregation robust even with very incomplete preference rankings; simulation; direct for ranking with missing inputs, not for Pareto dominance) and W2167193190 (phylogeny not sensitive to about 25 percent missing data; indirect) oppose from their abstracts, neither read in full; W3080162757 (scRNA-seq imputation mostly no better than none downstream) is mixed. The R4 sc003_statement 'no study showing that ignoring unknown values in dominance or ranking is harmless was found' still holds for dominance but should be qualified for rank aggregation (W3081168987) if the full text confirms it; verdicts unchanged."
  },
@@ -612,7 +613,59 @@
    "verdict": "narrow",
    "proposed_wording": "Because how unknown values are handled can change what an optimizer or analysis finds when values are often missing or samples are small (Gelbart et al.; Bussemaker et al.; Stavseth et al. 2019 at n = 200 with >= 20% missing), and silent deletion is biased unless values are missing completely at random (Sterne et al.); with few missing values on large samples the choice mattered little (Stavseth et al. at n = 1000; Shadbahr et al. on classifier performance).",
    "must_answer": "How often are MidiGenesis objective values unknown per candidate pool, and does the ranking change when unknowns are treated explicitly versus imputed (an untested X experiment)?",
-   "sc003_statement": "SC-003: only one verified mixed work and no opposing work were found for R4 (Stavseth et al. 2019). Shadbahr et al. (already a C14 link) is the second mixed result. Mixed leads (Isaacs et al. 2008 on keeping infeasible solutions; partial-evaluation and missing-value MOO papers) were paywalled; no study showing that ignoring unknown values in dominance or ranking is harmless was found."
+   "sc003_statement": "SC-003: one verified mixed work and no verified opposing work were found for R4 in the Crossref run (Stavseth et al. 2019); Shadbahr et al. (already a C14 link) is the second mixed result. The OpenAlex rerun of 2026-12-04 added two abstract-coded opposing works; in full text, Franceschini and Maisano 2020 (ZMII rank aggregation, doi:10.1002/mcda.1721) is mixed: it encodes unknown pairwise relations explicitly as incomparability and aggregates only the usable pairs, and its solutions stayed close to the complete-ranking solution even below 50% completeness while completeness was the predominant factor degrading accuracy; it compares no handling rules. Philippe et al. 2004 (phylogeny not sensitive to about 25% missing alignment data, doi:10.1093/molbev/msh182) opposes indirectly from its abstract only (publisher full text behind a bot check). Mixed leads (Isaacs et al. 2008; partial-evaluation and missing-value MOO papers) were paywalled. No study was found showing that ignoring unknown values in dominance or candidate ranking is harmless; the nearest, ZMII, shows graceful degradation under explicit incomparability, not harmless omission.",
+   "sc003_statement_previous": "SC-003: only one verified mixed work and no opposing work were found for R4 (Stavseth et al. 2019). Shadbahr et al. (already a C14 link) is the second mixed result. Mixed leads (Isaacs et al. 2008 on keeping infeasible solutions; partial-evaluation and missing-value MOO papers) were paywalled; no study showing that ignoring unknown values in dominance or ranking is harmless was found.",
+   "openalex_fulltext_followup_2026_12_04": [
+    {
+     "openalex": "W3081168987",
+     "work_key": "doi:10.1002/mcda.1721",
+     "title": "Aggregation of incomplete preference rankings: Robustness analysis of the ZMII-technique",
+     "authors": [
+      "Fiorenzo Franceschini",
+      "Domenico Maisano"
+     ],
+     "year": 2020,
+     "venue": "Journal of Multi-Criteria Decision Analysis 27(5-6):337-356",
+     "identity": "openalex verified 2026-12-04: W3081168987 title, year 2020 and DOI 10.1002/mcda.1721 agree with the screening row",
+     "version": "author accepted manuscript (PORTO@Iris, hdl 11583/2851068, 'no Yellow' R1 file, 2020-04-27)",
+     "url": "https://iris.polito.it/retrieve/e384c432-9bd8-d4b2-e053-9f05fe0a1d67/JMCDA%20Revised_MCDA-19-0086.R1%20%282020-04-27%29%20no%20Yellow.pdf",
+     "pdf_path": "docs/lab/pdf/c14-r4/zmii-polito-accepted.pdf (gitignored)",
+     "cache_sha256": "885bfeb99ee56e9496c72aeca3897ab0a99a808844b2fab50db90b95661e5bcc",
+     "access_note": "Wiley pdfdirect (OpenAlex oa_url) returned a bot check (HTTP 403), not bypassed; the published-version file on the repository is request-only",
+     "locator": "Background, 'Response mode' and Fig. 1 (reconstructed partial rankings with incomparability); 'Artificial deterioration' Eq. 1 (c = usable pairs / all pairs); Methodology Figs 3 and 5 (4,320 simulated problems, complete problem as gold standard, RMSE response); Results comments on Figs 6-7; Concluding remarks",
+     "finding": "Unknown pairwise relations are encoded explicitly as incomparability and only usable pairs enter the GLS system; the degree of completeness was the predominant factor and deteriorated accuracy and dispersion significantly, but solutions were not exaggeratedly different from the complete-ranking solution even below 50% completeness; Type-t rankings deteriorated accuracy most.",
+     "stance": "mixed",
+     "abstract_stance": "opposes (direct)",
+     "directness": "indirect",
+     "music_domain": false,
+     "bearing": "Does not contradict 'no study showing that ignoring unknown values in dominance or ranking is harmless': unknowns are treated explicitly (incomparability), harm grows with incompleteness, and no handling rules are compared. It is a precedent for MidiGenesis's dominance rule (unknown -> incomparable) and weak support that an available-case aggregation over known values degrades gracefully; not added as a C14-R4 contrary entry.",
+     "limitations": "Synthetic Thurstone-model data; aggregation of judges' preference rankings, not ranking candidates by objectives; single technique; missingness pattern structured (top/bottom), compatible with the complete ranking by construction."
+    },
+    {
+     "openalex": "W2167193190",
+     "work_key": "doi:10.1093/molbev/msh182",
+     "title": "Phylogenomics of Eukaryotes: Impact of Missing Data on Large Alignments",
+     "authors": [
+      "Herve Philippe",
+      "Eric A. Snell",
+      "Eric Bapteste",
+      "Philippe Lopez",
+      "Peter W. H. Holland",
+      "Didier Casane"
+     ],
+     "year": 2004,
+     "venue": "Molecular Biology and Evolution 21(9):1740-1752",
+     "identity": "openalex verified 2026-12-04: W2167193190 title, year 2004 and DOI 10.1093/molbev/msh182 agree with the screening row",
+     "access_note": "not read in full: OUP PDF, article page and doi.org returned a bot check (HTTP 403), not bypassed; Europe PMC not in PMC; HAL no record",
+     "locator": "Abstract (OpenAlex abstract_inverted_index)",
+     "finding": "About 25% of the alignment was missing (EST data); by using different approaches the authors verify that the inferred phylogeny is not sensitive to these missing data.",
+     "stance": "opposes",
+     "directness": "indirect",
+     "music_domain": false,
+     "bearing": "Indirect: phylogenetic inference, not ranking or dominance; the approaches used are not named in the abstract, so whether unknowns were ignored or modelled is unknown; not added as a contrary entry."
+    }
+   ],
+   "r2_concession_check_2026_12_04": "Abstract level (OpenAlex): W1605170913 Wagner et al. 2007 (no abstract; title: aggregation- and indicator-based beat Pareto-based at many objectives) and W2562012591 (most optimizers degrade beyond three objectives, 3-15 objectives) fall within the claim's many-objective concession (Allmendinger et al. 2022; Jakob and Blume 2014); W7218531375 (weighted-sum PSO with a 0.1/0.5 discomfort weight reached the ideal point closest, 4.46 vs MOPSO knee 5.59, two objectives, building energy on an edge device) falls within R2's concession that a sweep or tuned single scalarization matched Pareto-seeking optimizers, in a third domain (control, not training); no R2 verdict or wording change required."
   }
  ],
  "claim_verdict": "narrow: the revised claim is already conditional (few, genuinely conflicting objectives; a fixed weighted sum) and largely survives as a statement about weighted sums, but R2 must concede the practical-equivalence replications (Xin; Kurin) and the front-density cost at five objectives, R1 and R4 must be stated per pair and per condition, and the claim should add pool size to its condition, since the paper's own regime (five nearly unrelated objectives, pools of ten) fails it.",
