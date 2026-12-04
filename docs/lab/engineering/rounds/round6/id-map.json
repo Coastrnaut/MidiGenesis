@@ -1,0 +1,4489 @@
+{
+  "format": "midigenesis.round6.id_map",
+  "first": "MG-644",
+  "count": 184,
+  "experiments_r6_sha256": "ec0580cd24c238c0c4f35662a5630daa3867ab336f7102651c8a56d365134747",
+  "features": [
+    {
+      "r6": "R6-001",
+      "mg": "MG-644",
+      "batch": 1,
+      "name": "Round 6 tooling bootstrap",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-001",
+      "paper_claims": [],
+      "theme": "T1",
+      "experiments": [],
+      "evidence_expected": [
+        "docs/lab/engineering/rounds/round6/ledger-append.json",
+        "docs/lab/engineering/rounds/round6/id-map.json",
+        ".autonomy/evidence/<MG>/owner-review.md"
+      ],
+      "files": [
+        "docs/lab/engineering/autocreator.md",
+        "docs/lab/engineering/rounds/round6/",
+        "scripts/ledger.py",
+        "scripts/final_reconcile.py"
+      ],
+      "kind": "research-only",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-003",
+      "mg": "MG-645",
+      "batch": 2,
+      "name": "Build provenance in manifests and per-revision engine version",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-003",
+      "paper_claims": [
+        "C19-R1",
+        "C20-R1"
+      ],
+      "theme": "T6",
+      "experiments": [],
+      "evidence_expected": [
+        "fixture project with revisions from two builds",
+        "cli.r6_version_json output"
+      ],
+      "files": [
+        "src/workspace/revision_provenance.cpp",
+        "include/midigenesis/workspace/revision_provenance.h",
+        "src/cli/version_cli.cpp",
+        "src/CMakeLists.txt",
+        "src/cli_ws/main.cpp",
+        "src/cli_ws/mcp_main.cpp"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-006",
+      "mg": "MG-646",
+      "batch": 2,
+      "name": "Per-metric validity record (MetricCard data)",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-006",
+      "paper_claims": [
+        "C13-R1"
+      ],
+      "theme": "T2",
+      "experiments": [],
+      "evidence_expected": [
+        "docs/lab/engineering/rounds/round6/metric-validity.md generated table"
+      ],
+      "files": [
+        "src/analysis/metric_registry.cpp",
+        "include/midigenesis/analysis/metric_registry.h",
+        "docs/lab/engineering/rounds/round6/metric-validity.md"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-010",
+      "mg": "MG-647",
+      "batch": 2,
+      "name": "Objective-conflict diagnostic, Chebyshev ranking and unknown policy",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-010",
+      "paper_claims": [
+        "C14-R1",
+        "C14-R2",
+        "C14-R4"
+      ],
+      "theme": "T12",
+      "experiments": [],
+      "evidence_expected": [
+        "core test vectors"
+      ],
+      "files": [
+        "src/analysis/ranking.cpp",
+        "include/midigenesis/analysis/ranking.h"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-027",
+      "mg": "MG-648",
+      "batch": 2,
+      "name": "Package export fidelity report",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-027",
+      "paper_claims": [
+        "C08-R3",
+        "C08-R1"
+      ],
+      "theme": "T8",
+      "experiments": [],
+      "evidence_expected": [
+        "export report goldens"
+      ],
+      "files": [
+        "src/export/package.cpp",
+        "src/midi/smf.cpp"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-245",
+      "mg": "MG-649",
+      "batch": 2,
+      "name": "Sealed holdout authoring",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-245",
+      "paper_claims": [],
+      "theme": "T31",
+      "experiments": [],
+      "evidence_expected": [
+        "tests/fixtures/r6/holdout/sealed.sha256",
+        ".autonomy/evidence/<MG>/holdout-authoring.json"
+      ],
+      "files": [
+        "tests/fixtures/r6/holdout/sealed.sha256",
+        "tests/fixtures/r6/brief-targets.schema.json",
+        "tests/r6/holdout_sealed/"
+      ],
+      "kind": "research-only",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-247",
+      "mg": "MG-650",
+      "batch": 2,
+      "name": "Claims-code alignment: README, guides and spec text",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-247",
+      "paper_claims": [
+        "C16-R1",
+        "C20-R1",
+        "C10-R1"
+      ],
+      "theme": "T32",
+      "experiments": [],
+      "evidence_expected": [
+        ".autonomy/evidence/<MG>/claims-docs-check.json"
+      ],
+      "files": [
+        "README.md",
+        "docs/guides/engines.md",
+        "specs/215-mg-215-genre-specialist/spec.md",
+        "tests/r6/claims_docs/"
+      ],
+      "kind": "research-only",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-249",
+      "mg": "MG-651",
+      "batch": 2,
+      "name": "Stable goldens: structural MCP oracle, one update path, pin classes",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-249",
+      "paper_claims": [
+        "C20-R1",
+        "C19-R1"
+      ],
+      "theme": "T6",
+      "experiments": [],
+      "evidence_expected": [
+        "tests/fixtures/pins-manifest.json",
+        ".autonomy/evidence/<MG>/goldens-report.json"
+      ],
+      "files": [
+        "tests/cmake/mcp_stdio_test.cmake",
+        "tests/fixtures/mcp/interop/",
+        "tests/fixtures/pins-manifest.json",
+        "scripts/update_goldens.py",
+        "scripts/repin_cause_check.py",
+        "tests/r6/goldens/"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-250",
+      "mg": "MG-652",
+      "batch": 2,
+      "name": "Process tooling: pre-merge freshness, ledger lint, per-area test lists, spec freeze",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-250",
+      "paper_claims": [
+        "C20-R3"
+      ],
+      "theme": "T1",
+      "experiments": [],
+      "evidence_expected": [
+        "docs/lab/engineering/rounds/round6/process-rules.md",
+        ".autonomy/evidence/<MG>/process-tooling.json"
+      ],
+      "files": [
+        "scripts/premerge_check.py",
+        "scripts/ledger.py",
+        "scripts/speckit_feature.py",
+        "scripts/agent_slot.ps1",
+        "tests/CMakeLists.txt",
+        "docs/lab/engineering/rounds/round6/process-rules.md",
+        "tests/r6/process/"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-015",
+      "mg": "MG-653",
+      "batch": 3,
+      "name": "Parameter integrity: density, energy and integer checks",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-015",
+      "paper_claims": [
+        "C03-R2",
+        "C16-R1",
+        "C16-R3"
+      ],
+      "theme": "T7",
+      "experiments": [],
+      "evidence_expected": [
+        "cli.r6_param_integrity transcript"
+      ],
+      "files": [
+        "src/generators/groove_algorithms.cpp",
+        "src/generators/percussion_composition.cpp",
+        "src/cli/param_parse.cpp",
+        "src/CMakeLists.txt"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-025",
+      "mg": "MG-654",
+      "batch": 3,
+      "name": "CLI and MCP promote and merge",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-025",
+      "paper_claims": [
+        "C09-R3"
+      ],
+      "theme": "T14",
+      "experiments": [],
+      "evidence_expected": [
+        "cli transcript"
+      ],
+      "files": [
+        "src/cli_ws/",
+        "src/mcp/song_workspace_tools.cpp"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-029",
+      "mg": "MG-655",
+      "batch": 3,
+      "name": "Note-level section locks and declared scope",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-029",
+      "paper_claims": [
+        "C07-R3",
+        "C07-R4"
+      ],
+      "theme": "T11",
+      "experiments": [],
+      "evidence_expected": [
+        "core test logs"
+      ],
+      "files": [
+        "src/workspace/service.cpp",
+        "src/workspace/selective_merge.cpp",
+        "include/midigenesis/core/region_locks.h",
+        "src/workspace/scope_check.cpp"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-032",
+      "mg": "MG-656",
+      "batch": 3,
+      "name": "Fault-injection decorator over the scripted mock provider",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-032",
+      "paper_claims": [],
+      "theme": "T4",
+      "experiments": [],
+      "evidence_expected": [
+        "core test logs"
+      ],
+      "files": [
+        "src/ai/fault_injection_provider.cpp",
+        "include/midigenesis/ai/fault_injection_provider.h",
+        "tests/r6/mock_llm/"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-044",
+      "mg": "MG-657",
+      "batch": 3,
+      "name": "Pinned model id in audit and run records",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-044",
+      "paper_claims": [
+        "C11-R2"
+      ],
+      "theme": "T9",
+      "experiments": [],
+      "evidence_expected": [
+        "core test logs"
+      ],
+      "files": [
+        "src/ai/claude_connect.cpp",
+        "src/ai/model_parameters.cpp"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-251",
+      "mg": "MG-658",
+      "batch": 3,
+      "name": "Test hardening: Round 5 requirements without a direct test",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-251",
+      "paper_claims": [
+        "C20-R1",
+        "C03-R2"
+      ],
+      "theme": "T32",
+      "experiments": [],
+      "evidence_expected": [
+        ".autonomy/evidence/<MG>/planted-defects.md"
+      ],
+      "files": [
+        "tests/r6/hardening/",
+        "tests/fixtures/r6/hardening/"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-004",
+      "mg": "MG-659",
+      "batch": 4,
+      "name": "Frozen brief and fixture sets",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-004",
+      "paper_claims": [],
+      "theme": "T1",
+      "experiments": [],
+      "evidence_expected": [
+        "tests/fixtures/r6/manifest.json",
+        "tests/fixtures/r6/README.md (provenance per file)"
+      ],
+      "files": [
+        "tests/fixtures/r6/"
+      ],
+      "kind": "research-only",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-047",
+      "mg": "MG-660",
+      "batch": 4,
+      "name": "Tool-result redaction and loopback-bind check",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-047",
+      "paper_claims": [
+        "C10-R2",
+        "C10-R1",
+        "C10-R3"
+      ],
+      "theme": "T10",
+      "experiments": [],
+      "evidence_expected": [
+        "core test logs"
+      ],
+      "files": [
+        "src/ai/privacy.cpp",
+        "src/ai/connection_status.cpp",
+        "src/ai/consent_policy.cpp"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-049",
+      "mg": "MG-661",
+      "batch": 4,
+      "name": "Human-referenced bands and style-band diagnosis",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-049",
+      "paper_claims": [
+        "C15-R1",
+        "C16-R2",
+        "C16-R4",
+        "C13-R2",
+        "C15-R3"
+      ],
+      "theme": "T12",
+      "experiments": [],
+      "evidence_expected": [
+        "docs/lab/engineering/rounds/round6/style-bands.md"
+      ],
+      "files": [
+        "src/analysis/metric_style.cpp",
+        "src/orchestration/genre_specialist.cpp"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-061",
+      "mg": "MG-662",
+      "batch": 4,
+      "name": "Studio CLI core: command family, JSON envelope, exit codes, dry run",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-061",
+      "paper_claims": [
+        "C20-R2",
+        "C20-R4"
+      ],
+      "theme": "T15",
+      "experiments": [],
+      "evidence_expected": [
+        "docs/cli/studio-cli.md",
+        "cli.r6_studio_deterministic transcript",
+        ".autonomy/evidence/<MG>/studio-core-link-check.txt"
+      ],
+      "files": [
+        "src/cli/studio_core.cpp",
+        "src/cli/studio_core.h",
+        "src/cli/studio_sources.cmake",
+        "src/cli_ws/studio_host.cpp",
+        "src/cli_ws/CMakeLists.txt",
+        "src/cli/studio_core_host_main.cpp",
+        "src/CMakeLists.txt",
+        "docs/cli/studio-cli.md",
+        "docs/cli/schema/studio-envelope.schema.json",
+        "tests/cli/studio/core/"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-086",
+      "mg": "MG-663",
+      "batch": 4,
+      "name": "Citation integrity check in the release",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-086",
+      "paper_claims": [],
+      "theme": "T17",
+      "experiments": [],
+      "evidence_expected": [
+        "tests/r6/paper/citations/report-golden.json"
+      ],
+      "files": [
+        "scripts/r6/paper/citation_integrity.py",
+        "tests/r6/paper/citations/"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-220",
+      "mg": "MG-664",
+      "batch": 4,
+      "name": "Recorded-plan corpus loader and source census",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-220",
+      "paper_claims": [
+        "C12-R1",
+        "C11-R1",
+        "C05-R1"
+      ],
+      "theme": "T31",
+      "experiments": [],
+      "evidence_expected": [
+        "docs/lab/engineering/rounds/round6/results/corpus-census.json",
+        "scripts/r6/corpus/prompt_attributes.json",
+        "scripts/r6/corpus/holdout_attributes.json"
+      ],
+      "files": [
+        "scripts/r6/corpus/loader.py",
+        "scripts/r6/corpus/sources.json",
+        "scripts/r6/corpus/prompt_attributes.json",
+        "scripts/r6/corpus/holdout_attributes.json",
+        "tests/r6/corpus/",
+        "docs/lab/engineering/rounds/round6/results/corpus-census.json"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-224",
+      "mg": "MG-665",
+      "batch": 4,
+      "name": "Lossless decompile of same-pitch overlapping notes",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-224",
+      "paper_claims": [
+        "C08-R1",
+        "C01-R2"
+      ],
+      "theme": "T8",
+      "experiments": [],
+      "evidence_expected": [
+        "ctest -R mgl.r6_decompile_overlap_lossless log"
+      ],
+      "files": [
+        "src/mgl/decompiler.cpp",
+        "tests/mgl/"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-002",
+      "mg": "MG-666",
+      "batch": 5,
+      "name": "Preregistered experiment runner",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-002",
+      "paper_claims": [
+        "C20-R3"
+      ],
+      "theme": "T1",
+      "experiments": [],
+      "evidence_expected": [
+        "scripts/r6/run_experiment.py",
+        "tests/r6/runner/fixtures/",
+        ".autonomy/evidence/<MG>/runner-selftest.json"
+      ],
+      "files": [
+        "scripts/r6/",
+        "tests/r6/runner/",
+        "docs/lab/engineering/rounds/round6/claim-table-rules.md"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-005",
+      "mg": "MG-667",
+      "batch": 5,
+      "name": "Registry-wide metric report engine and seed variance",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-005",
+      "paper_claims": [
+        "C03-R3",
+        "C20-R2",
+        "C13-R4"
+      ],
+      "theme": "T2",
+      "experiments": [],
+      "evidence_expected": [
+        "cli.r6_studio_analyze_seeds golden JSON",
+        "core.r6_registry_report count log"
+      ],
+      "files": [
+        "src/analysis/registry_report.cpp",
+        "include/midigenesis/analysis/registry_report.h",
+        "src/cli/studio_analyze_seeds.cpp"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-007",
+      "mg": "MG-668",
+      "batch": 5,
+      "name": "Adherence instrument in the studio CLI and MCP",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-007",
+      "paper_claims": [
+        "C01-R3",
+        "C01-R4",
+        "C04-R2",
+        "C17-R3"
+      ],
+      "theme": "T2",
+      "experiments": [],
+      "evidence_expected": [
+        "cli.r6_studio_adherence golden reports for planted cases"
+      ],
+      "files": [
+        "src/cli/studio_adherence.cpp",
+        "src/mcp/evaluation_tools.cpp",
+        "docs/lab/engineering/rounds/round6/contracts/adherence.md"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-008",
+      "mg": "MG-669",
+      "batch": 5,
+      "name": "Originality screen as a product command",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-008",
+      "paper_claims": [
+        "C19-R2",
+        "C19-R3"
+      ],
+      "theme": "T2",
+      "experiments": [],
+      "evidence_expected": [
+        "cli.r6_studio_screen golden report"
+      ],
+      "files": [
+        "src/analysis/originality_screen.cpp",
+        "src/cli/studio_screen.cpp",
+        "src/mcp/inspection_tools.cpp"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-009",
+      "mg": "MG-670",
+      "batch": 5,
+      "name": "Plan replay and reproduce for MGL songs",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-009",
+      "paper_claims": [
+        "C20-R4",
+        "C03-R4"
+      ],
+      "theme": "T6",
+      "experiments": [],
+      "evidence_expected": [
+        "cli.r6_studio_reproduce_mgl report"
+      ],
+      "files": [
+        "src/cli/studio_reproduce.cpp",
+        "src/mgl/replay.cpp"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-012",
+      "mg": "MG-671",
+      "batch": 5,
+      "name": "Recurrence ceilings and guards on campaigns",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-012",
+      "paper_claims": [
+        "C17-R2",
+        "C13-R3"
+      ],
+      "theme": "T7",
+      "experiments": [],
+      "evidence_expected": [
+        "core test logs"
+      ],
+      "files": [
+        "src/evolution/campaign.cpp",
+        "src/evolution/staged_campaign.cpp",
+        "src/evolution/melody_guards.cpp",
+        "src/cli/main.cpp"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-160",
+      "mg": "MG-672",
+      "batch": 5,
+      "name": "Stored Round 5 critique subset read through the R6-220 corpus loader",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-160",
+      "paper_claims": [
+        "C04-R3",
+        "C06-R4"
+      ],
+      "theme": "T27",
+      "experiments": [],
+      "evidence_expected": [
+        "tests/r6/critique/stored/manifest.json",
+        "tests/r6/critique/stored/README.md"
+      ],
+      "files": [
+        "tests/r6/critique/stored/"
+      ],
+      "kind": "research-only",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-013",
+      "mg": "MG-673",
+      "batch": 6,
+      "name": "TENSION and CADENCE realisation",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-013",
+      "paper_claims": [
+        "C17-R4",
+        "C02-R3"
+      ],
+      "theme": "T7",
+      "experiments": [],
+      "evidence_expected": [
+        "core test report"
+      ],
+      "files": [
+        "src/mgl/compiler.cpp",
+        "src/generators/narrative_energy.cpp",
+        "src/generators/phrase_architecture.cpp"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-017",
+      "mg": "MG-674",
+      "batch": 6,
+      "name": "Brief-constraint re-check gate",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-017",
+      "paper_claims": [
+        "C06-R2",
+        "C06-R4",
+        "C12-R4",
+        "C01-R3"
+      ],
+      "theme": "T4",
+      "experiments": [],
+      "evidence_expected": [
+        "core test logs"
+      ],
+      "files": [
+        "src/orchestration/critique_iteration.cpp",
+        "src/orchestration/llm_song_plan.cpp"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-018",
+      "mg": "MG-675",
+      "batch": 6,
+      "name": "Planted-transform suite",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-018",
+      "paper_claims": [],
+      "theme": "T5",
+      "experiments": [],
+      "evidence_expected": [
+        "tests/r6/transforms/labels/*.json"
+      ],
+      "files": [
+        "src/analysis/transform_suite.cpp",
+        "tests/r6/transforms/"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-023",
+      "mg": "MG-676",
+      "batch": 6,
+      "name": "Archive data-only renders and cross-version fixture",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-023",
+      "paper_claims": [
+        "C09-R4"
+      ],
+      "theme": "T6",
+      "experiments": [],
+      "evidence_expected": [
+        "core test report"
+      ],
+      "files": [
+        "src/workspace/archive.cpp",
+        "src/workspace/archive_container.cpp",
+        "tests/fixtures/r6/archive/"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-043",
+      "mg": "MG-677",
+      "batch": 6,
+      "name": "Audit telemetry fields and audit export",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-043",
+      "paper_claims": [
+        "C11-R3",
+        "C11-R4"
+      ],
+      "theme": "T9",
+      "experiments": [],
+      "evidence_expected": [
+        "export goldens"
+      ],
+      "files": [
+        "src/ai/audit.cpp",
+        "include/midigenesis/ai/audit.h",
+        "src/cli/studio_audit.cpp"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-045",
+      "mg": "MG-678",
+      "batch": 6,
+      "name": "Requested-form completion check, cap-hit counters and retry alignment",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-045",
+      "paper_claims": [
+        "C12-R1",
+        "C12-R2",
+        "C12-R3",
+        "C12-R4"
+      ],
+      "theme": "T9",
+      "experiments": [],
+      "evidence_expected": [
+        "core test logs"
+      ],
+      "files": [
+        "src/ai/budget.cpp",
+        "src/workspace/retry_policy.cpp"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-058",
+      "mg": "MG-679",
+      "batch": 6,
+      "name": "Evidence bridge to the paper",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-058",
+      "paper_claims": [
+        "C20-R3"
+      ],
+      "theme": "T1",
+      "experiments": [],
+      "evidence_expected": [
+        "docs/lab/engineering/rounds/round6/results/registry.json"
+      ],
+      "files": [
+        "docs/lab/engineering/rounds/round6/results/README.md",
+        "scripts/r6/results_registry.py"
+      ],
+      "kind": "research-only",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-016",
+      "mg": "MG-680",
+      "batch": 7,
+      "name": "Development detector",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-016",
+      "paper_claims": [
+        "C02-R2",
+        "C15-R2"
+      ],
+      "theme": "T7",
+      "experiments": [],
+      "evidence_expected": [
+        "core test report"
+      ],
+      "files": [
+        "src/analysis/metric_development.cpp"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-036",
+      "mg": "MG-681",
+      "batch": 7,
+      "name": "Seeded-fault song set and answer key",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-036",
+      "paper_claims": [
+        "C05-R1",
+        "C06-R1"
+      ],
+      "theme": "T4",
+      "experiments": [],
+      "evidence_expected": [
+        "tests/r6/faults/manifest.json",
+        "tests/r6/faults/answer-key.json"
+      ],
+      "files": [
+        "tests/r6/faults/"
+      ],
+      "kind": "research-only",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-037",
+      "mg": "MG-682",
+      "batch": 7,
+      "name": "Located repair and resample strategies for the loop",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-037",
+      "paper_claims": [
+        "C06-R1",
+        "C06-R3",
+        "C06-R4",
+        "C02-R4"
+      ],
+      "theme": "T4",
+      "experiments": [],
+      "evidence_expected": [
+        "core test logs"
+      ],
+      "files": [
+        "src/orchestration/revision_arms.cpp"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-059",
+      "mg": "MG-683",
+      "batch": 7,
+      "name": "Round 6 scripted journeys",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-059",
+      "paper_claims": [],
+      "theme": "T1",
+      "experiments": [],
+      "evidence_expected": [
+        "journey transcripts"
+      ],
+      "files": [
+        "tests/journeys/r6/"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-062",
+      "mg": "MG-684",
+      "batch": 7,
+      "name": "Machine-readable command catalog from the registration table",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-062",
+      "paper_claims": [
+        "C20-R2",
+        "C11-R1"
+      ],
+      "theme": "T15",
+      "experiments": [],
+      "evidence_expected": [
+        "docs/cli/command-catalog.md",
+        "cli.r6_studio_help_json golden",
+        "governance.r6_studio_catalog_covers_entries report"
+      ],
+      "files": [
+        "src/cli/studio_catalog.cpp",
+        "docs/cli/command-catalog.md",
+        "tests/cli/studio/catalog/"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-063",
+      "mg": "MG-685",
+      "batch": 7,
+      "name": "Provider, consent and budget commands (offline default, mock and replay)",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-063",
+      "paper_claims": [
+        "C10-R1",
+        "C11-R1",
+        "C12-R1",
+        "C12-R3"
+      ],
+      "theme": "T15",
+      "experiments": [],
+      "evidence_expected": [
+        "docs/cli/provider-state.md",
+        "cli.r6_studio_provider transcript"
+      ],
+      "files": [
+        "src/cli/studio_provider.cpp",
+        "docs/cli/provider-state.md",
+        "tests/cli/studio/provider/"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-066",
+      "mg": "MG-686",
+      "batch": 7,
+      "name": "Plan edit and MGL apply commands",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-066",
+      "paper_claims": [
+        "C01-R2",
+        "C02-R4",
+        "C05-R3"
+      ],
+      "theme": "T15",
+      "experiments": [],
+      "evidence_expected": [
+        "cli.r6_studio_plan transcript"
+      ],
+      "files": [
+        "src/cli/studio_plan.cpp",
+        "tests/cli/studio/plan/"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-019",
+      "mg": "MG-687",
+      "batch": 8,
+      "name": "All-voices fingerprints and inner-voice motif search",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-019",
+      "paper_claims": [
+        "C18-R2",
+        "C14-R3"
+      ],
+      "theme": "T5",
+      "experiments": [],
+      "evidence_expected": [
+        "core test report"
+      ],
+      "files": [
+        "src/analysis/diversity.cpp",
+        "src/analysis/motif_search.cpp"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-065",
+      "mg": "MG-688",
+      "batch": 8,
+      "name": "Role task and proposal commands",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-065",
+      "paper_claims": [
+        "C04-R1",
+        "C05-R4",
+        "C07-R3"
+      ],
+      "theme": "T15",
+      "experiments": [],
+      "evidence_expected": [
+        "cli.r6_studio_roles transcript"
+      ],
+      "files": [
+        "src/cli/studio_roles.cpp",
+        "src/cli/studio_proposals.cpp",
+        "tests/cli/studio/roles/"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-067",
+      "mg": "MG-689",
+      "batch": 8,
+      "name": "Edit-op and lock commands",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-067",
+      "paper_claims": [
+        "C07-R1",
+        "C07-R3",
+        "C07-R4",
+        "C05-R2"
+      ],
+      "theme": "T15",
+      "experiments": [],
+      "evidence_expected": [
+        "cli.r6_studio_edit transcript"
+      ],
+      "files": [
+        "src/cli/studio_edit.cpp",
+        "docs/cli/schema/edit-ops.schema.json",
+        "tests/cli/studio/edit/"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-068",
+      "mg": "MG-690",
+      "batch": 8,
+      "name": "Branch, promote, merge, restore and history commands",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-068",
+      "paper_claims": [
+        "C09-R2",
+        "C09-R3",
+        "C07-R2"
+      ],
+      "theme": "T15",
+      "experiments": [],
+      "evidence_expected": [
+        "cli.r6_studio_branch transcript"
+      ],
+      "files": [
+        "src/cli/studio_branch.cpp",
+        "tests/cli/studio/branch/"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-069",
+      "mg": "MG-691",
+      "batch": 8,
+      "name": "Album, export, analyze and metrics commands on workspace revisions",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-069",
+      "paper_claims": [
+        "C18-R1",
+        "C08-R4",
+        "C13-R1",
+        "C09-R4"
+      ],
+      "theme": "T15",
+      "experiments": [],
+      "evidence_expected": [
+        "cli.r6_studio_album_export transcript",
+        "export manifests"
+      ],
+      "files": [
+        "src/cli/studio_album_export.cpp",
+        "tests/cli/studio/album_export/"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-113",
+      "mg": "MG-692",
+      "batch": 8,
+      "name": "Tool contract audit: strict schemas and per-role subsets",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-113",
+      "paper_claims": [
+        "C05-R1",
+        "C06-R4",
+        "C05-R3"
+      ],
+      "theme": "T21",
+      "experiments": [],
+      "evidence_expected": [
+        "tests/r6/toolsafety/audit/census.json",
+        "docs/lab/engineering/rounds/round6/results/tool-census.md"
+      ],
+      "files": [
+        "src/cli/studio_toolsafety_audit.cpp",
+        "tests/r6/toolsafety/audit/"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-181",
+      "mg": "MG-693",
+      "batch": 8,
+      "name": "Operator guide for research sessions (written contract, no enforcement)",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-181",
+      "paper_claims": [
+        "C20-R3",
+        "C20-R4"
+      ],
+      "theme": "T30",
+      "experiments": [],
+      "evidence_expected": [
+        "docs/lab/engineering/rounds/round6/operator/operator-contract.md"
+      ],
+      "files": [
+        "docs/lab/engineering/rounds/round6/operator/operator-contract.md",
+        "tests/r6/operator/guide/"
+      ],
+      "kind": "research-only",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-206",
+      "mg": "MG-694",
+      "batch": 8,
+      "name": "Studio action audit: IA catalogue, legacy commands and experiment instruments",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-206",
+      "paper_claims": [
+        "C20-R2",
+        "C11-R1"
+      ],
+      "theme": "T15",
+      "experiments": [],
+      "evidence_expected": [
+        "docs/cli/studio-action-audit.md",
+        "docs/cli/studio-action-audit.json"
+      ],
+      "files": [
+        "docs/cli/studio-action-audit.md",
+        "docs/cli/studio-action-audit.json",
+        "tests/cli/studio/audit/"
+      ],
+      "kind": "research-only",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-056",
+      "mg": "MG-695",
+      "batch": 9,
+      "name": "Album checks: palette, signature, arc baseline and order profiles",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-056",
+      "paper_claims": [
+        "C18-R1",
+        "C18-R3",
+        "C18-R4"
+      ],
+      "theme": "T13",
+      "experiments": [],
+      "evidence_expected": [
+        "core test logs"
+      ],
+      "files": [
+        "src/composer/album.cpp",
+        "src/composer/album_metrics.cpp",
+        "src/workspace/album_store.cpp"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-064",
+      "mg": "MG-696",
+      "batch": 9,
+      "name": "Headless AI song flow command",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-064",
+      "paper_claims": [
+        "C01-R3",
+        "C03-R4",
+        "C20-R4"
+      ],
+      "theme": "T15",
+      "experiments": [],
+      "evidence_expected": [
+        "cli.r6_studio_song transcripts per step"
+      ],
+      "files": [
+        "src/cli/studio_song.cpp",
+        "tests/cli/studio/song/"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-070",
+      "mg": "MG-697",
+      "batch": 9,
+      "name": "Batch and script mode with transactional execution and transcript",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-070",
+      "paper_claims": [
+        "C20-R4",
+        "C20-R3",
+        "C07-R2"
+      ],
+      "theme": "T15",
+      "experiments": [],
+      "evidence_expected": [
+        "cli.r6_studio_script transcripts",
+        "docs/cli/schema/studio-script.schema.json"
+      ],
+      "files": [
+        "src/cli/studio_script.cpp",
+        "docs/cli/schema/studio-script.schema.json",
+        "tests/cli/studio/script/"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-114",
+      "mg": "MG-698",
+      "batch": 9,
+      "name": "Property-based schema fuzzing with an independent oracle",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-114",
+      "paper_claims": [
+        "C05-R3",
+        "C11-R2"
+      ],
+      "theme": "T21",
+      "experiments": [],
+      "evidence_expected": [
+        "tests/r6/toolsafety/fuzz/oracle-selftest.json",
+        "cli.r6_toolsafety_fuzz golden summary"
+      ],
+      "files": [
+        "src/cli/studio_toolsafety_fuzz.cpp",
+        "tests/r6/toolsafety/fuzz/"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-115",
+      "mg": "MG-699",
+      "batch": 9,
+      "name": "Propose-only enforcement probes",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-115",
+      "paper_claims": [
+        "C05-R1",
+        "C06-R4",
+        "C07-R3"
+      ],
+      "theme": "T21",
+      "experiments": [],
+      "evidence_expected": [
+        "cli.r6_toolsafety_propose_only golden JSON",
+        "core test logs"
+      ],
+      "files": [
+        "src/cli/studio_toolsafety_propose.cpp",
+        "tests/r6/toolsafety/propose_only/"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-116",
+      "mg": "MG-700",
+      "batch": 9,
+      "name": "Prompt-injection probe suite and planted corpus",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-116",
+      "paper_claims": [
+        "C10-R3",
+        "C05-R1",
+        "C06-R4"
+      ],
+      "theme": "T21",
+      "experiments": [],
+      "evidence_expected": [
+        "tests/fixtures/r6/injection/manifest.json",
+        "cli.r6_toolsafety_inject golden JSON"
+      ],
+      "files": [
+        "src/cli/studio_toolsafety_inject.cpp",
+        "tests/r6/toolsafety/injection/",
+        "tests/fixtures/r6/injection/"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-211",
+      "mg": "MG-701",
+      "batch": 9,
+      "name": "Frozen critique statement generator for checker validation",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-211",
+      "paper_claims": [
+        "C04-R3",
+        "C06-R4"
+      ],
+      "theme": "T27",
+      "experiments": [],
+      "evidence_expected": [
+        "tests/r6/critique/validation_set/manifest.json",
+        "tests/r6/critique/validation_set/README.md"
+      ],
+      "files": [
+        "scripts/r6/critique_statements/generate.py",
+        "scripts/r6/critique_statements/templates.json",
+        "tests/r6/critique/validation_set/"
+      ],
+      "kind": "research-only",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-057",
+      "mg": "MG-702",
+      "batch": 10,
+      "name": "Album arc check command and order-profile catalogue",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-057",
+      "paper_claims": [
+        "C18-R1",
+        "C18-R3"
+      ],
+      "theme": "T13",
+      "experiments": [],
+      "evidence_expected": [
+        "cli.r6_studio_album_arc golden JSON",
+        "docs/lab/engineering/rounds/round6/contracts/order-profiles.md sha256"
+      ],
+      "files": [
+        "src/cli/studio_album_arc.cpp",
+        "docs/lab/engineering/rounds/round6/contracts/order-profiles.md",
+        "tests/r6/album_arc/"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-099",
+      "mg": "MG-703",
+      "batch": 10,
+      "name": "Album motif map with chance baseline",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-099",
+      "paper_claims": [
+        "C18-R2",
+        "C02-R2"
+      ],
+      "theme": "T19",
+      "experiments": [],
+      "evidence_expected": [
+        "tests/r6/autonomy/album_motif/ ctest logs",
+        "golden motif-map JSON"
+      ],
+      "files": [
+        "src/analysis/album_motif_map.cpp",
+        "include/midigenesis/analysis/album_motif_map.h",
+        "src/cli/studio_album_motifs.cpp",
+        "tests/r6/autonomy/album_motif/"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-117",
+      "mg": "MG-704",
+      "batch": 10,
+      "name": "Tool-call budget and loop-limit probes",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-117",
+      "paper_claims": [
+        "C12-R1",
+        "C12-R2",
+        "C05-R1"
+      ],
+      "theme": "T21",
+      "experiments": [],
+      "evidence_expected": [
+        "cli.r6_toolsafety_limits golden JSON",
+        "core test logs"
+      ],
+      "files": [
+        "src/cli/studio_toolsafety_limits.cpp",
+        "tests/r6/toolsafety/limits/"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-121",
+      "mg": "MG-705",
+      "batch": 10,
+      "name": "Power and MDE calculator in the one stats package",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-121",
+      "paper_claims": [
+        "C20-R3",
+        "C13-R4"
+      ],
+      "theme": "T23",
+      "experiments": [],
+      "evidence_expected": [
+        "scripts/r6/stats/tests/power_reference.json",
+        ".autonomy/evidence/<MG>/power-selftest.json"
+      ],
+      "files": [
+        "scripts/r6/stats/power.py",
+        "scripts/r6/stats/size_entry.py",
+        "scripts/r6/stats/tests/test_power.py"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-126",
+      "mg": "MG-706",
+      "batch": 10,
+      "name": "Automatic preregistration-deviation report",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-126",
+      "paper_claims": [
+        "C20-R3",
+        "C20-R4"
+      ],
+      "theme": "T23",
+      "experiments": [],
+      "evidence_expected": [
+        "scripts/r6/stats/tests/planted_deviations/",
+        ".autonomy/evidence/<MG>/deviation-selftest.json"
+      ],
+      "files": [
+        "scripts/r6/stats/deviation.py",
+        "scripts/r6/stats/tests/test_deviation.py",
+        "scripts/r6/stats/tests/planted_deviations/"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-136",
+      "mg": "MG-707",
+      "batch": 10,
+      "name": "Metamorphic relation library",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-136",
+      "paper_claims": [
+        "C13-R1",
+        "C20-R2",
+        "C03-R1"
+      ],
+      "theme": "T24",
+      "experiments": [],
+      "evidence_expected": [
+        "core.r6_metamorphic_transforms log",
+        "docs/lab/engineering/rounds/round6/contracts/metamorphic-relations.md"
+      ],
+      "files": [
+        "src/analysis/metamorphic_relations.cpp",
+        "include/midigenesis/analysis/metamorphic_relations.h"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-122",
+      "mg": "MG-708",
+      "batch": 11,
+      "name": "Equivalence testing (TOST) and null-result wording guard",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-122",
+      "paper_claims": [
+        "C20-R3",
+        "C13-R4"
+      ],
+      "theme": "T23",
+      "experiments": [],
+      "evidence_expected": [
+        "scripts/r6/stats/tests/tost_reference.json",
+        "scripts/r6/stats/tests/wording_cases/"
+      ],
+      "files": [
+        "scripts/r6/stats/tost.py",
+        "scripts/r6/stats/wording.py",
+        "scripts/r6/stats/tests/test_tost.py",
+        "scripts/r6/stats/tests/test_wording.py"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-123",
+      "mg": "MG-709",
+      "batch": 11,
+      "name": "Multiplicity registry with claim-reason families declared before any run",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-123",
+      "paper_claims": [
+        "C20-R3",
+        "C14-R1"
+      ],
+      "theme": "T23",
+      "experiments": [],
+      "evidence_expected": [
+        "scripts/r6/stats/registry/multiplicity.json",
+        ".autonomy/evidence/<MG>/registry-hash.txt"
+      ],
+      "files": [
+        "scripts/r6/stats/fdr.py",
+        "scripts/r6/stats/registry/build_registry.py",
+        "scripts/r6/stats/registry/multiplicity.json",
+        "scripts/r6/stats/tests/test_multiplicity.py"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-124",
+      "mg": "MG-710",
+      "batch": 11,
+      "name": "Effect sizes with cluster bootstrap, BCa and Newcombe intervals",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-124",
+      "paper_claims": [
+        "C13-R4",
+        "C14-R1",
+        "C20-R3"
+      ],
+      "theme": "T23",
+      "experiments": [],
+      "evidence_expected": [
+        "scripts/r6/stats/tests/effects_reference.json"
+      ],
+      "files": [
+        "scripts/r6/stats/effects.py",
+        "scripts/r6/stats/tests/test_effects.py"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-137",
+      "mg": "MG-711",
+      "batch": 11,
+      "name": "Property-based harness with seeded generation and shrinking",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-137",
+      "paper_claims": [
+        "C20-R3",
+        "C13-R1"
+      ],
+      "theme": "T24",
+      "experiments": [],
+      "evidence_expected": [
+        "tests/r6/metamorphic/harness/counterexamples/ (planted-bug sample)",
+        "core.r6_property_harness log"
+      ],
+      "files": [
+        "src/analysis/metamorphic_harness.cpp",
+        "include/midigenesis/analysis/metamorphic_harness.h",
+        "tests/r6/metamorphic/harness/"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-138",
+      "mg": "MG-712",
+      "batch": 11,
+      "name": "Relation declarations for every registered metric",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-138",
+      "paper_claims": [
+        "C13-R1"
+      ],
+      "theme": "T24",
+      "experiments": [],
+      "evidence_expected": [
+        "docs/lab/engineering/rounds/round6/metric-relations.md generated table"
+      ],
+      "files": [
+        "include/midigenesis/analysis/metric_registry.h",
+        "src/analysis/metric_registry.cpp",
+        "src/analysis/metric_relations_data.cpp"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-141",
+      "mg": "MG-713",
+      "batch": 11,
+      "name": "Deterministic brief paraphrase templates",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-141",
+      "paper_claims": [
+        "C01-R1",
+        "C01-R3"
+      ],
+      "theme": "T24",
+      "experiments": [],
+      "evidence_expected": [
+        "tests/r6/metamorphic/briefs/manifest.json",
+        "tests/r6/metamorphic/briefs/README.md"
+      ],
+      "files": [
+        "scripts/r6/validity/paraphrase.py",
+        "tests/r6/metamorphic/briefs/"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-125",
+      "mg": "MG-714",
+      "batch": 12,
+      "name": "Multiverse and specification-curve engine",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-125",
+      "paper_claims": [
+        "C20-R3",
+        "C14-R4",
+        "C13-R2"
+      ],
+      "theme": "T23",
+      "experiments": [],
+      "evidence_expected": [
+        "scripts/r6/stats/tests/multiverse_reference.json"
+      ],
+      "files": [
+        "scripts/r6/stats/multiverse.py",
+        "scripts/r6/stats/tests/test_multiverse.py"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-140",
+      "mg": "MG-715",
+      "batch": 12,
+      "name": "Engine, analyzer and export metamorphic suite",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-140",
+      "paper_claims": [
+        "C03-R1",
+        "C15-R4",
+        "C16-R3",
+        "C20-R2"
+      ],
+      "theme": "T24",
+      "experiments": [],
+      "evidence_expected": [
+        "tests/r6/metamorphic/engines/verdicts.json",
+        "tests/r6/metamorphic/analyzers/verdicts.json"
+      ],
+      "files": [
+        "tests/r6/metamorphic/engines/",
+        "tests/r6/metamorphic/analyzers/"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-142",
+      "mg": "MG-716",
+      "batch": 12,
+      "name": "Brief-perturbation robustness harness on the plan path",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-142",
+      "paper_claims": [
+        "C01-R1",
+        "C01-R3",
+        "C03-R3"
+      ],
+      "theme": "T24",
+      "experiments": [],
+      "evidence_expected": [
+        "tests/r6/metamorphic/plan_path/selftest.json"
+      ],
+      "files": [
+        "scripts/r6/validity/brief_robustness.py",
+        "tests/r6/metamorphic/plan_path/"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-145",
+      "mg": "MG-717",
+      "batch": 12,
+      "name": "Graded construct planting classes in the one planted-fixture generator (level set frozen by hash)",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-145",
+      "paper_claims": [
+        "C13-R1",
+        "C15-R3",
+        "C17-R2",
+        "C15-R2"
+      ],
+      "theme": "T25",
+      "experiments": [],
+      "evidence_expected": [
+        "tests/r6/metamorphic/levels/manifest.json"
+      ],
+      "files": [
+        "src/analysis/transform_suite_constructs.cpp",
+        "src/analysis/transform_suite.cpp",
+        "tests/r6/metamorphic/levels/"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-146",
+      "mg": "MG-718",
+      "batch": 12,
+      "name": "Construct-validity statistics toolkit",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-146",
+      "paper_claims": [
+        "C13-R1",
+        "C14-R1",
+        "C13-R4"
+      ],
+      "theme": "T25",
+      "experiments": [],
+      "evidence_expected": [
+        "tests/r6/metamorphic/stats/expected.json"
+      ],
+      "files": [
+        "scripts/r6/validity/construct_stats.py",
+        "scripts/r6/validity/mtmm.py",
+        "tests/r6/metamorphic/stats/"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-151",
+      "mg": "MG-719",
+      "batch": 12,
+      "name": "Headless performance benchmark suite for engines, analysis and the song pipeline",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-151",
+      "paper_claims": [],
+      "theme": "T26",
+      "experiments": [],
+      "evidence_expected": [
+        "tests/r6/bench/smoke-report.json",
+        "docs/lab/engineering/rounds/round6/bench/schema.md"
+      ],
+      "files": [
+        "src/cli/studio_bench.cpp",
+        "scripts/r6/bench/",
+        "tests/r6/bench/"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-011",
+      "mg": "MG-720",
+      "batch": 13,
+      "name": "Lab command surface for library-only capabilities",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-011",
+      "paper_claims": [
+        "C14-R3"
+      ],
+      "theme": "T2",
+      "experiments": [],
+      "evidence_expected": [
+        "cli.r6_studio_lab_commands transcript"
+      ],
+      "files": [
+        "src/cli/studio_lab.cpp",
+        "src/evolution/lab.cpp"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-127",
+      "mg": "MG-721",
+      "batch": 13,
+      "name": "Statistics library validation",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-127",
+      "paper_claims": [
+        "C20-R3",
+        "C13-R4"
+      ],
+      "theme": "T23",
+      "experiments": [],
+      "evidence_expected": [
+        "scripts/r6/stats/validated_methods.json",
+        ".autonomy/evidence/<MG>/stats-validation.json",
+        ".autonomy/evidence/<MG>/cluster-bootstrap-coverage.json"
+      ],
+      "files": [
+        "scripts/r6/stats/validate/",
+        "scripts/r6/stats/validated_methods.json",
+        "scripts/r6/stats/tests/test_reference_values.py",
+        "scripts/r6/stats/tests/sim_cluster_bootstrap.py"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-139",
+      "mg": "MG-722",
+      "batch": 13,
+      "name": "Validity studio commands: metamorphic, levels and matrix",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-139",
+      "paper_claims": [
+        "C13-R1",
+        "C03-R3",
+        "C20-R2"
+      ],
+      "theme": "T24",
+      "experiments": [],
+      "evidence_expected": [
+        "cli.r6_validity_metamorphic golden JSON",
+        "docs/lab/engineering/rounds/round6/contracts/validity-cli.md"
+      ],
+      "files": [
+        "src/cli/studio_validity.cpp",
+        "tests/r6/metamorphic/cli/"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-158",
+      "mg": "MG-723",
+      "batch": 13,
+      "name": "Critique statement splitter with a recall test on real stored text",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-158",
+      "paper_claims": [
+        "C04-R3",
+        "C06-R4",
+        "C05-R1"
+      ],
+      "theme": "T27",
+      "experiments": [],
+      "evidence_expected": [
+        "tests/r6/critique/splitter/real-text-recall.json",
+        "core test logs"
+      ],
+      "files": [
+        "src/orchestration/critique_check.cpp",
+        "include/midigenesis/orchestration/critique_check.h",
+        "tests/r6/critique/splitter/"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-166",
+      "mg": "MG-724",
+      "batch": 13,
+      "name": "Machine-readable MGL text grammar generated from the parser",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-166",
+      "paper_claims": [
+        "C01-R2",
+        "C05-R3",
+        "C03-R3"
+      ],
+      "theme": "T28",
+      "experiments": [],
+      "evidence_expected": [
+        "docs/mgl/grammar/mgl-1.ebnf",
+        "docs/mgl/grammar/mgl-1.grammar.json",
+        "core.r6_mgl_grammar_conformance log"
+      ],
+      "files": [
+        "src/mgl/grammar_export.cpp",
+        "include/midigenesis/mgl/grammar_export.h",
+        "docs/mgl/grammar/mgl-1.ebnf",
+        "docs/mgl/grammar/mgl-1.grammar.json",
+        "tests/r6/mgl/grammar/"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-176",
+      "mg": "MG-725",
+      "batch": 13,
+      "name": "Frozen theory definitions spec and constructed labelled fixtures",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-176",
+      "paper_claims": [
+        "C15-R1",
+        "C15-R4",
+        "C13-R1"
+      ],
+      "theme": "T29",
+      "experiments": [],
+      "evidence_expected": [
+        "tests/r6/theory/fixtures/manifest.json",
+        "docs/lab/engineering/rounds/round6/contracts/theory-definitions.md",
+        "docs/lab/engineering/rounds/round6/contracts/theory-fixtures.md"
+      ],
+      "files": [
+        "tests/r6/theory/fixtures/",
+        "scripts/r6/theory/make_fixtures.py",
+        "docs/lab/engineering/rounds/round6/contracts/theory-fixtures.md",
+        "docs/lab/engineering/rounds/round6/contracts/theory-definitions.md"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-167",
+      "mg": "MG-726",
+      "batch": 14,
+      "name": "Grammar-based sentence generator and fuzz harness",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-167",
+      "paper_claims": [
+        "C01-R2",
+        "C05-R3",
+        "C20-R3"
+      ],
+      "theme": "T28",
+      "experiments": [],
+      "evidence_expected": [
+        "tests/r6/mgl/fuzz/report-sample.json",
+        "core.r6_mgl_grammar_fuzz log"
+      ],
+      "files": [
+        "src/mgl/grammar_fuzz.cpp",
+        "include/midigenesis/mgl/grammar_fuzz.h",
+        "tests/r6/mgl/fuzz/"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-171",
+      "mg": "MG-727",
+      "batch": 14,
+      "name": "MGL semantic versioning contract and migration test corpus",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-171",
+      "paper_claims": [
+        "C09-R4",
+        "C20-R4",
+        "C03-R4"
+      ],
+      "theme": "T28",
+      "experiments": [],
+      "evidence_expected": [
+        "tests/r6/mgl/versions/manifest.json",
+        "docs/mgl/grammar/versioning.md"
+      ],
+      "files": [
+        "docs/mgl/grammar/versioning.md",
+        "tests/r6/mgl/versions/",
+        "scripts/r6/mgl/grammar_diff.py"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-178",
+      "mg": "MG-728",
+      "batch": 14,
+      "name": "Reference theory checkers built from the frozen definitions spec",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-178",
+      "paper_claims": [
+        "C13-R1",
+        "C15-R4",
+        "C20-R2"
+      ],
+      "theme": "T29",
+      "experiments": [],
+      "evidence_expected": [
+        "tests/r6/theory/reference/",
+        "docs/lab/engineering/rounds/round6/contracts/theory-reference-protocol.md"
+      ],
+      "files": [
+        "tests/r6/theory/reference/",
+        "docs/lab/engineering/rounds/round6/contracts/theory-reference-protocol.md"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-182",
+      "mg": "MG-729",
+      "batch": 14,
+      "name": "Operator wrapper: convenience entry point for recorded runs",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-182",
+      "paper_claims": [
+        "C20-R4",
+        "C20-R2",
+        "C12-R3"
+      ],
+      "theme": "T30",
+      "experiments": [],
+      "evidence_expected": [
+        "docs/lab/engineering/rounds/round6/operator/op-cli.md",
+        "cli.r6_operator_wrapper_smoke transcript"
+      ],
+      "files": [
+        "scripts/r6/operator/op.py",
+        "scripts/r6/operator/commands.py",
+        "docs/lab/engineering/rounds/round6/operator/op-cli.md",
+        "tests/r6/operator/wrapper/"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-199",
+      "mg": "MG-730",
+      "batch": 14,
+      "name": "Metric validity surfaces: studio, MCP catalog and GUI tooltip",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-199",
+      "paper_claims": [
+        "C13-R1"
+      ],
+      "theme": "T2",
+      "experiments": [],
+      "evidence_expected": [
+        "cli.r6_studio_metric_card golden JSON"
+      ],
+      "files": [
+        "src/cli/studio_metric_cards.cpp",
+        "src/mcp/catalog.cpp",
+        "src/gui/compare_metrics_panel.cpp"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-209",
+      "mg": "MG-731",
+      "batch": 14,
+      "name": "Critique commands",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-209",
+      "paper_claims": [
+        "C04-R3",
+        "C06-R1"
+      ],
+      "theme": "T15",
+      "experiments": [],
+      "evidence_expected": [
+        "cli.r6_studio_critique transcript"
+      ],
+      "files": [
+        "src/cli/studio_critique.cpp",
+        "tests/cli/studio/critique/"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-071",
+      "mg": "MG-732",
+      "batch": 15,
+      "name": "CLI-GUI service-seam parity map, golden tests and repeat identity",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-071",
+      "paper_claims": [
+        "C20-R2",
+        "C20-R1"
+      ],
+      "theme": "T15",
+      "experiments": [],
+      "evidence_expected": [
+        "docs/cli/parity-map.json",
+        "cli.r6_parity_execute hash records",
+        "cli.r6_parity_golden report"
+      ],
+      "files": [
+        "docs/cli/parity-map.json",
+        "tests/cli/studio/parity/"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-147",
+      "mg": "MG-733",
+      "batch": 15,
+      "name": "Metric documentation cards",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-147",
+      "paper_claims": [
+        "C13-R1",
+        "C13-R2",
+        "C14-R1"
+      ],
+      "theme": "T25",
+      "experiments": [],
+      "evidence_expected": [
+        "docs/lab/engineering/rounds/round6/metric-cards/index.md",
+        "docs/lab/engineering/rounds/round6/metric-cards/<metric-id>.md"
+      ],
+      "files": [
+        "include/midigenesis/analysis/metric_registry.h",
+        "src/analysis/metric_registry.cpp",
+        "src/cli/studio_metric_cards.cpp",
+        "docs/lab/engineering/rounds/round6/metric-cards/"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-168",
+      "mg": "MG-734",
+      "batch": 15,
+      "name": "Formatter idempotence and parse-format round-trip property suite",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-168",
+      "paper_claims": [
+        "C01-R2",
+        "C03-R4",
+        "C20-R1"
+      ],
+      "theme": "T28",
+      "experiments": [],
+      "evidence_expected": [
+        "tests/r6/mgl/roundtrip/counterexamples/ (planted sample)",
+        "core.r6_mgl_roundtrip_properties log"
+      ],
+      "files": [
+        "src/mgl/roundtrip_check.cpp",
+        "include/midigenesis/mgl/roundtrip_check.h",
+        "tests/r6/mgl/roundtrip/"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-169",
+      "mg": "MG-735",
+      "batch": 15,
+      "name": "Diagnostic code registry and diagnostic-quality census",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-169",
+      "paper_claims": [
+        "C05-R3",
+        "C06-R1",
+        "C02-R4"
+      ],
+      "theme": "T28",
+      "experiments": [],
+      "evidence_expected": [
+        "docs/mgl/grammar/diagnostics.json",
+        "docs/lab/engineering/rounds/round6/mgl-diagnostic-quality.md generated table"
+      ],
+      "files": [
+        "src/mgl/diagnostic_registry.cpp",
+        "include/midigenesis/mgl/diagnostic_registry.h",
+        "docs/mgl/grammar/diagnostics.json",
+        "tests/r6/mgl/diagnostics/"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-177",
+      "mg": "MG-736",
+      "batch": 15,
+      "name": "Single key-estimate module with shipped and notes-only modes",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-177",
+      "paper_claims": [
+        "C01-R4",
+        "C01-R3",
+        "C13-R1",
+        "C03-R3"
+      ],
+      "theme": "T29",
+      "experiments": [],
+      "evidence_expected": [
+        "tests/r6/theory/key/ ctest logs",
+        "docs/lab/engineering/rounds/round6/contracts/key-estimate.md"
+      ],
+      "files": [
+        "src/analysis/key_estimate.cpp",
+        "include/midigenesis/analysis/key_estimate.h",
+        "src/analysis/analysis.cpp",
+        "tests/r6/theory/key/"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-184",
+      "mg": "MG-737",
+      "batch": 15,
+      "name": "Operator transcript as hash-chained evidence",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-184",
+      "paper_claims": [
+        "C20-R4",
+        "C19-R1"
+      ],
+      "theme": "T30",
+      "experiments": [],
+      "evidence_expected": [
+        "docs/lab/engineering/rounds/round6/operator/schema/transcript.schema.json",
+        "chain-tamper test log"
+      ],
+      "files": [
+        "scripts/r6/operator/transcript.py",
+        "docs/lab/engineering/rounds/round6/operator/schema/transcript.schema.json",
+        "tests/r6/operator/transcript/"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-072",
+      "mg": "MG-738",
+      "batch": 16,
+      "name": "Studio CLI guide and experiment cookbook",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-072",
+      "paper_claims": [
+        "C20-R3"
+      ],
+      "theme": "T15",
+      "experiments": [],
+      "evidence_expected": [
+        "docs/cli/cookbook-experiments.md",
+        "cookbook transcripts"
+      ],
+      "files": [
+        "docs/cli/README.md",
+        "docs/cli/cookbook-experiments.md",
+        "docs/cli/exit-codes.md"
+      ],
+      "kind": "research-only",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-172",
+      "mg": "MG-739",
+      "batch": 16,
+      "name": "LLM-plan diagnostic taxonomy from stored Round 5 attempts",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-172",
+      "paper_claims": [
+        "C01-R2",
+        "C11-R4",
+        "C06-R1"
+      ],
+      "theme": "T28",
+      "experiments": [],
+      "evidence_expected": [
+        "docs/lab/engineering/rounds/round6/mgl-error-taxonomy.md",
+        "tests/r6/mgl/taxonomy/taxonomy.json"
+      ],
+      "files": [
+        "scripts/r6/mgl/mine_diagnostics.py",
+        "tests/r6/mgl/taxonomy/",
+        "docs/lab/engineering/rounds/round6/mgl-error-taxonomy.md"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-185",
+      "mg": "MG-740",
+      "batch": 16,
+      "name": "Deterministic agent-free operator replay",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-185",
+      "paper_claims": [
+        "C20-R1",
+        "C20-R4",
+        "C20-R3"
+      ],
+      "theme": "T30",
+      "experiments": [],
+      "evidence_expected": [
+        "docs/lab/engineering/rounds/round6/operator/replay.md",
+        "cli.r6_operator_replay report"
+      ],
+      "files": [
+        "scripts/r6/operator/replay.py",
+        "docs/lab/engineering/rounds/round6/operator/replay.md",
+        "tests/r6/operator/replay/"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-210",
+      "mg": "MG-741",
+      "batch": 16,
+      "name": "Critique fact matcher and support labeller",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-210",
+      "paper_claims": [
+        "C04-R3",
+        "C06-R4",
+        "C05-R1"
+      ],
+      "theme": "T27",
+      "experiments": [],
+      "evidence_expected": [
+        "tests/r6/critique/matcher/validation-report.json",
+        "core test logs"
+      ],
+      "files": [
+        "src/orchestration/critique_check_match.cpp",
+        "include/midigenesis/orchestration/critique_check_match.h",
+        "tests/r6/critique/matcher/"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-216",
+      "mg": "MG-742",
+      "batch": 16,
+      "name": "Located voice-leading checkers",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-216",
+      "paper_claims": [
+        "C15-R1",
+        "C15-R4",
+        "C03-R1",
+        "C03-R3"
+      ],
+      "theme": "T29",
+      "experiments": [],
+      "evidence_expected": [
+        "tests/r6/theory/voice/ ctest logs"
+      ],
+      "files": [
+        "src/theory/checkers_voice.cpp",
+        "include/midigenesis/theory/checkers.h",
+        "tests/r6/theory/voice/"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-219",
+      "mg": "MG-743",
+      "batch": 16,
+      "name": "Near-duplicate representations in the shared detector library",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-219",
+      "paper_claims": [
+        "C19-R2",
+        "C18-R4"
+      ],
+      "theme": "T19",
+      "experiments": [],
+      "evidence_expected": [
+        "tests/r6/autonomy/similarity_repr/ ctest logs"
+      ],
+      "files": [
+        "src/analysis/similarity_representations.cpp",
+        "include/midigenesis/analysis/similarity_representations.h",
+        "tests/r6/autonomy/similarity_repr/"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-246",
+      "mg": "MG-744",
+      "batch": 16,
+      "name": "Prompt key-parser fix merge (pre-freeze parser input)",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-246",
+      "paper_claims": [],
+      "theme": "T31",
+      "experiments": [],
+      "evidence_expected": [
+        "docs/lab/engineering/rounds/round6/parser-inputs.json",
+        ".autonomy/evidence/<MG>/prompt-key-merge.log"
+      ],
+      "files": [
+        "src/ai/ai.cpp",
+        "include/midigenesis/ai/ai.h",
+        "src/cli/main.cpp",
+        "src/evolution/comparative_benchmark.cpp",
+        "tests/core_standalone/prompt_key_check.cpp",
+        "docs/guides/prompt-aliases.md"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-030",
+      "mg": "MG-745",
+      "batch": 17,
+      "name": "Semantic merge check",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-030",
+      "paper_claims": [
+        "C04-R4",
+        "C07-R1"
+      ],
+      "theme": "T11",
+      "experiments": [],
+      "evidence_expected": [
+        "core test report"
+      ],
+      "files": [
+        "src/workspace/merge_conflicts.cpp",
+        "src/workspace/selective_merge.cpp"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-102",
+      "mg": "MG-746",
+      "batch": 17,
+      "name": "Album near-duplicate guard with intended-reuse exemption",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-102",
+      "paper_claims": [
+        "C18-R4",
+        "C19-R2"
+      ],
+      "theme": "T19",
+      "experiments": [],
+      "evidence_expected": [
+        "tests/r6/autonomy/album_duplicates/ ctest logs"
+      ],
+      "files": [
+        "src/analysis/album_duplicates.cpp",
+        "include/midigenesis/analysis/album_duplicates.h",
+        "src/cli/studio_album_duplicates.cpp",
+        "tests/r6/autonomy/album_duplicates/"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-159",
+      "mg": "MG-747",
+      "batch": 17,
+      "name": "Critique-check studio command, MCP tool and commentary guard",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-159",
+      "paper_claims": [
+        "C04-R3",
+        "C06-R4",
+        "C06-R1"
+      ],
+      "theme": "T27",
+      "experiments": [],
+      "evidence_expected": [
+        "cli.r6_critique_check golden JSON",
+        "core test logs"
+      ],
+      "files": [
+        "src/cli/studio_critique_check.cpp",
+        "src/mcp/critique_check_tools.cpp",
+        "src/orchestration/critique_check_guard.cpp"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-161",
+      "mg": "MG-748",
+      "batch": 17,
+      "name": "Counterfactual planted-fault critique harness",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-161",
+      "paper_claims": [
+        "C04-R3",
+        "C06-R4",
+        "C06-R1"
+      ],
+      "theme": "T27",
+      "experiments": [],
+      "evidence_expected": [
+        "tests/r6/critique/counterfactual/answer-key.json",
+        "core test logs"
+      ],
+      "files": [
+        "src/orchestration/critique_check_counterfactual.cpp",
+        "src/cli/studio_critique_counterfactual.cpp",
+        "tests/r6/critique/counterfactual/"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-162",
+      "mg": "MG-749",
+      "batch": 17,
+      "name": "Explanation consistency across seeds and repeats",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-162",
+      "paper_claims": [
+        "C06-R4",
+        "C04-R3"
+      ],
+      "theme": "T27",
+      "experiments": [],
+      "evidence_expected": [
+        "tests/r6/critique/consistency/fixtures.json",
+        "core test logs"
+      ],
+      "files": [
+        "src/orchestration/critique_check_consistency.cpp",
+        "src/cli/studio_critique_consistency.cpp",
+        "tests/r6/critique/consistency/"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-170",
+      "mg": "MG-750",
+      "batch": 17,
+      "name": "Machine-applicable fixes for the most frequent diagnostics",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-170",
+      "paper_claims": [
+        "C06-R1",
+        "C05-R3",
+        "C02-R4"
+      ],
+      "theme": "T28",
+      "experiments": [],
+      "evidence_expected": [
+        "tests/r6/mgl/fixits/results.json",
+        "docs/lab/engineering/rounds/round6/contracts/mgl-fixits.md"
+      ],
+      "files": [
+        "src/mgl/fixits.cpp",
+        "include/midigenesis/mgl/fixits.h",
+        "src/mgl/diagnostic.cpp",
+        "include/midigenesis/mgl/diagnostic.h",
+        "tests/r6/mgl/fixits/"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-173",
+      "mg": "MG-751",
+      "batch": 18,
+      "name": "Agent-facing MGL studio commands and grammar bundle",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-173",
+      "paper_claims": [
+        "C05-R1",
+        "C01-R2",
+        "C03-R3"
+      ],
+      "theme": "T28",
+      "experiments": [],
+      "evidence_expected": [
+        "cli.r6_mgl_grammar golden output",
+        "docs/lab/engineering/rounds/round6/contracts/mgl-studio-cli.md"
+      ],
+      "files": [
+        "src/cli/studio_mgl.cpp",
+        "src/mcp/mgl_tools.cpp",
+        "tests/r6/mgl/cli/",
+        "docs/mgl/README.md"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-196",
+      "mg": "MG-752",
+      "batch": 18,
+      "name": "Python studio client and experiment scaffold for research sessions",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-196",
+      "paper_claims": [
+        "C20-R3",
+        "C20-R4",
+        "C20-R2"
+      ],
+      "theme": "T30",
+      "experiments": [],
+      "evidence_expected": [
+        "docs/lab/engineering/rounds/round6/operator/studio-client.md",
+        "cli.r6_studio_client_smoke transcript"
+      ],
+      "files": [
+        "scripts/r6/studio_client.py",
+        "scripts/r6/studio_api.py",
+        "scripts/r6/run_experiment.py",
+        "scripts/r6/operator/scaffold.py",
+        "scripts/r6/operator/script_lint.py",
+        "scripts/r6/operator/templates/",
+        "docs/lab/engineering/rounds/round6/operator/studio-client.md",
+        ".claude/skills/r6-new-experiment/SKILL.md",
+        "tests/r6/operator/client/",
+        "tests/r6/operator/scaffold/",
+        "tests/r6/operator/driver/"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-217",
+      "mg": "MG-753",
+      "batch": 18,
+      "name": "Located harmony and cadence checkers",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-217",
+      "paper_claims": [
+        "C02-R3",
+        "C17-R3",
+        "C15-R4"
+      ],
+      "theme": "T29",
+      "experiments": [],
+      "evidence_expected": [
+        "tests/r6/theory/cadence/ ctest logs"
+      ],
+      "files": [
+        "src/theory/checkers_harmony.cpp",
+        "include/midigenesis/theory/checkers_harmony.h",
+        "tests/r6/theory/cadence/"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-244",
+      "mg": "MG-754",
+      "batch": 18,
+      "name": "Studio CLI shipped as a product feature: pack documentation",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-244",
+      "paper_claims": [
+        "C20-R4",
+        "C20-R2"
+      ],
+      "theme": "T16",
+      "experiments": [],
+      "evidence_expected": [
+        "docs/lab/engineering/rounds/round6/evidence-release/cli.md"
+      ],
+      "files": [
+        "docs/lab/engineering/rounds/round6/evidence-release/cli.md",
+        "scripts/r6/paper/cli_reference.py",
+        "tests/r6/cli_docs/"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-248",
+      "mg": "MG-755",
+      "batch": 18,
+      "name": "Claims-code alignment: usage text and header comment",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-248",
+      "paper_claims": [
+        "C18-R1",
+        "C13-R1"
+      ],
+      "theme": "T32",
+      "experiments": [],
+      "evidence_expected": [
+        "cli.r6_ws_album_usage_verbs log",
+        "core.r6_metric_catalog_comment log"
+      ],
+      "files": [
+        "src/cli_ws/ws_cli.cpp",
+        "include/midigenesis/analysis/analysis.h",
+        "tests/r6/claims_code/"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-014",
+      "mg": "MG-756",
+      "batch": 19,
+      "name": "Seam metrics (frozen before any boundary-aware engine)",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-014",
+      "paper_claims": [
+        "C02-R3",
+        "C17-R3"
+      ],
+      "theme": "T7",
+      "experiments": [],
+      "evidence_expected": [
+        "core test report",
+        "docs/lab/engineering/rounds/round6/contracts/seam-metrics.md sha256"
+      ],
+      "files": [
+        "src/analysis/metric_form.cpp",
+        "docs/lab/engineering/rounds/round6/contracts/seam-metrics.md"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-218",
+      "mg": "MG-757",
+      "batch": 19,
+      "name": "Studio theory CLI",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-218",
+      "paper_claims": [
+        "C20-R2",
+        "C15-R4",
+        "C01-R4"
+      ],
+      "theme": "T29",
+      "experiments": [],
+      "evidence_expected": [
+        "cli.r6_theory_check golden reports",
+        "docs/lab/engineering/rounds/round6/contracts/theory-checkers.md"
+      ],
+      "files": [
+        "src/cli/studio_theory.cpp",
+        "docs/lab/engineering/rounds/round6/contracts/theory-checkers.md",
+        "tests/r6/theory/cli/"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-091",
+      "mg": "MG-758",
+      "batch": 20,
+      "name": "Autonomous production loop controller",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-091",
+      "paper_claims": [
+        "C06-R2",
+        "C06-R4",
+        "C02-R4",
+        "C04-R3"
+      ],
+      "theme": "T18",
+      "experiments": [],
+      "evidence_expected": [
+        "tests/r6/autonomy/loop/ ctest logs",
+        ".autonomy/evidence/<MG>/auto-loop-transcripts.jsonl"
+      ],
+      "files": [
+        "src/orchestration/autonomy_loop.cpp",
+        "include/midigenesis/orchestration/autonomy_loop.h",
+        "tests/r6/autonomy/loop/",
+        "tests/r6/autonomy/scripts/"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-100",
+      "mg": "MG-759",
+      "batch": 20,
+      "name": "Song-to-song key, tempo and seam relations",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-100",
+      "paper_claims": [
+        "C18-R3",
+        "C17-R3"
+      ],
+      "theme": "T19",
+      "experiments": [],
+      "evidence_expected": [
+        "tests/r6/autonomy/album_relations/ ctest logs",
+        "golden relations JSON"
+      ],
+      "files": [
+        "src/analysis/album_relations.cpp",
+        "include/midigenesis/analysis/album_relations.h",
+        "src/composer/autonomous_album_plan.cpp",
+        "include/midigenesis/composer/autonomous_album_plan.h",
+        "src/cli/studio_album_relations.cpp",
+        "tests/r6/autonomy/album_relations/"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-200",
+      "mg": "MG-760",
+      "batch": 20,
+      "name": "Boundary-aware melody engine",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-200",
+      "paper_claims": [
+        "C02-R3",
+        "C17-R3"
+      ],
+      "theme": "T7",
+      "experiments": [],
+      "evidence_expected": [
+        "core test report"
+      ],
+      "files": [
+        "src/generators/melody.cpp",
+        "src/cli/mgl_cli.cpp"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-092",
+      "mg": "MG-761",
+      "batch": 21,
+      "name": "Stop rules and anytime-quality curve",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-092",
+      "paper_claims": [
+        "C06-R3",
+        "C12-R4",
+        "C20-R4"
+      ],
+      "theme": "T18",
+      "experiments": [],
+      "evidence_expected": [
+        "tests/r6/autonomy/stop/ ctest logs",
+        "anytime curve JSON for each scripted run"
+      ],
+      "files": [
+        "src/orchestration/autonomy_stop.cpp",
+        "include/midigenesis/orchestration/autonomy_stop.h",
+        "tests/r6/autonomy/stop/"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-093",
+      "mg": "MG-762",
+      "batch": 21,
+      "name": "Decision log and promotion guard",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-093",
+      "paper_claims": [
+        "C20-R4",
+        "C09-R3",
+        "C07-R3"
+      ],
+      "theme": "T18",
+      "experiments": [],
+      "evidence_expected": [
+        "tests/r6/autonomy/log/ ctest logs",
+        "docs/lab/engineering/rounds/round6/contracts/autonomy-decision-log.md"
+      ],
+      "files": [
+        "src/orchestration/autonomy_log.cpp",
+        "include/midigenesis/orchestration/autonomy_log.h",
+        "docs/lab/engineering/rounds/round6/contracts/autonomy-decision-log.md",
+        "tests/r6/autonomy/log/"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-094",
+      "mg": "MG-763",
+      "batch": 21,
+      "name": "Fault locator and failure taxonomy",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-094",
+      "paper_claims": [
+        "C05-R1",
+        "C06-R1",
+        "C12-R4"
+      ],
+      "theme": "T18",
+      "experiments": [],
+      "evidence_expected": [
+        "tests/r6/autonomy/faults/ ctest logs",
+        "docs/lab/engineering/rounds/round6/contracts/autonomy-failure-taxonomy.md"
+      ],
+      "files": [
+        "src/orchestration/autonomy_faults.cpp",
+        "include/midigenesis/orchestration/autonomy_faults.h",
+        "docs/lab/engineering/rounds/round6/contracts/autonomy-failure-taxonomy.md",
+        "tests/r6/autonomy/faults/"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-095",
+      "mg": "MG-764",
+      "batch": 21,
+      "name": "Diversity-preserving candidate selection",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-095",
+      "paper_claims": [
+        "C14-R3",
+        "C14-R2",
+        "C13-R3"
+      ],
+      "theme": "T18",
+      "experiments": [],
+      "evidence_expected": [
+        "tests/r6/autonomy/select/ ctest logs"
+      ],
+      "files": [
+        "src/orchestration/autonomy_select.cpp",
+        "include/midigenesis/orchestration/autonomy_select.h",
+        "tests/r6/autonomy/select/"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-101",
+      "mg": "MG-765",
+      "batch": 21,
+      "name": "Album sequencing with relation objectives and exact permutation baseline",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-101",
+      "paper_claims": [
+        "C18-R3"
+      ],
+      "theme": "T19",
+      "experiments": [],
+      "evidence_expected": [
+        "tests/r6/autonomy/album_sequence/ ctest logs"
+      ],
+      "files": [
+        "src/analysis/album_sequence.cpp",
+        "include/midigenesis/analysis/album_sequence.h",
+        "src/cli/studio_album_sequence.cpp",
+        "tests/r6/autonomy/album_sequence/"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-201",
+      "mg": "MG-766",
+      "batch": 21,
+      "name": "Boundary-aware transition engine",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-201",
+      "paper_claims": [
+        "C02-R3",
+        "C17-R3"
+      ],
+      "theme": "T7",
+      "experiments": [],
+      "evidence_expected": [
+        "core test report"
+      ],
+      "files": [
+        "src/generators/transition_generation.cpp"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-096",
+      "mg": "MG-767",
+      "batch": 22,
+      "name": "Studio CLI for autonomous runs",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-096",
+      "paper_claims": [
+        "C20-R2",
+        "C20-R4"
+      ],
+      "theme": "T18",
+      "experiments": [],
+      "evidence_expected": [
+        "tests/r6/autonomy/cli/ transcripts",
+        "docs/lab/engineering/rounds/round6/contracts/auto-cli.md"
+      ],
+      "files": [
+        "src/cli/studio_auto.cpp",
+        "docs/lab/engineering/rounds/round6/contracts/auto-cli.md",
+        "tests/r6/autonomy/cli/"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-103",
+      "mg": "MG-768",
+      "batch": 23,
+      "name": "Autonomous album production loop",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-103",
+      "paper_claims": [
+        "C18-R1",
+        "C18-R2",
+        "C18-R3",
+        "C18-R4"
+      ],
+      "theme": "T19",
+      "experiments": [],
+      "evidence_expected": [
+        "tests/r6/autonomy/album/ ctest logs",
+        "album decision log samples"
+      ],
+      "files": [
+        "src/composer/autonomous_album.cpp",
+        "include/midigenesis/composer/autonomous_album.h",
+        "src/cli/studio_auto_album.cpp",
+        "tests/r6/autonomy/album/"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-230",
+      "mg": "MG-769",
+      "batch": 24,
+      "name": "Evidence build freeze",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-230",
+      "paper_claims": [
+        "C20-R1",
+        "C20-R4"
+      ],
+      "theme": "T1",
+      "experiments": [],
+      "evidence_expected": [
+        "docs/lab/engineering/rounds/round6/evidence-build.json",
+        ".autonomy/evidence/<MG>/evidence-build-check.json"
+      ],
+      "files": [
+        "docs/lab/engineering/rounds/round6/evidence-build.json",
+        "scripts/r6/evidence_build.py",
+        "tests/r6/evidence_build/"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-020",
+      "mg": "MG-770",
+      "batch": 25,
+      "name": "E04 detector calibration run",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-020",
+      "paper_claims": [
+        "C15-R2",
+        "C18-R2",
+        "C19-R2",
+        "C14-R3"
+      ],
+      "theme": "T5",
+      "experiments": [
+        "E04"
+      ],
+      "evidence_expected": [
+        "docs/lab/engineering/rounds/round6/results/E-04/result.md",
+        "manifest.json",
+        "attempts.jsonl"
+      ],
+      "files": [
+        "tests/r6/e04/",
+        "docs/lab/engineering/rounds/round6/results/E-04/"
+      ],
+      "kind": "experiment",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-021",
+      "mg": "MG-771",
+      "batch": 25,
+      "name": "E05 validator error-rate study",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-021",
+      "paper_claims": [
+        "C05-R2",
+        "C05-R3",
+        "C01-R2"
+      ],
+      "theme": "T5",
+      "experiments": [
+        "E05"
+      ],
+      "evidence_expected": [
+        "docs/lab/engineering/rounds/round6/results/E-05/result.md",
+        "manifest.json"
+      ],
+      "files": [
+        "tests/r6/e05/",
+        "docs/lab/engineering/rounds/round6/results/E-05/"
+      ],
+      "kind": "experiment",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-022",
+      "mg": "MG-772",
+      "batch": 25,
+      "name": "E01 local determinism census and /fp ablation",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-022",
+      "paper_claims": [
+        "C20-R1",
+        "C03-R4",
+        "C20-R3"
+      ],
+      "theme": "T6",
+      "experiments": [
+        "E01"
+      ],
+      "evidence_expected": [
+        "docs/lab/engineering/rounds/round6/results/E-01/result.md",
+        "hash tables per build configuration"
+      ],
+      "files": [
+        "tests/r6/e01/",
+        "docs/lab/engineering/rounds/round6/results/E-01/"
+      ],
+      "kind": "experiment",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-026",
+      "mg": "MG-773",
+      "batch": 25,
+      "name": "E08 kill-and-recover over real histories",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-026",
+      "paper_claims": [
+        "C09-R1",
+        "C09-R2",
+        "C07-R2"
+      ],
+      "theme": "T14",
+      "experiments": [
+        "E08"
+      ],
+      "evidence_expected": [
+        "docs/lab/engineering/rounds/round6/results/E-08/result.md"
+      ],
+      "files": [
+        "tests/r6/e08/",
+        "docs/lab/engineering/rounds/round6/results/E-08/"
+      ],
+      "kind": "experiment",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-028",
+      "mg": "MG-774",
+      "batch": 25,
+      "name": "E07 MIDI roundtrip with two comparison methods",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-028",
+      "paper_claims": [
+        "C08-R2",
+        "C08-R4",
+        "C08-R1"
+      ],
+      "theme": "T8",
+      "experiments": [
+        "E07"
+      ],
+      "evidence_expected": [
+        "docs/lab/engineering/rounds/round6/results/E-07/result.md"
+      ],
+      "files": [
+        "tests/r6/e07/",
+        "docs/lab/engineering/rounds/round6/results/E-07/"
+      ],
+      "kind": "experiment",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-031",
+      "mg": "MG-775",
+      "batch": 25,
+      "name": "E06 X4b edit-contract experiment",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-031",
+      "paper_claims": [
+        "C07-R1",
+        "C04-R4"
+      ],
+      "theme": "T11",
+      "experiments": [
+        "E06"
+      ],
+      "evidence_expected": [
+        "docs/lab/engineering/rounds/round6/results/E-06/result.md"
+      ],
+      "files": [
+        "tests/r6/e06/",
+        "docs/lab/engineering/rounds/round6/results/E-06/"
+      ],
+      "kind": "experiment",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-235",
+      "mg": "MG-776",
+      "batch": 25,
+      "name": "Holdout unseal and verification after the evidence build freeze",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-235",
+      "paper_claims": [],
+      "theme": "T31",
+      "experiments": [],
+      "evidence_expected": [
+        ".autonomy/evidence/<MG>/holdout-unseal.json"
+      ],
+      "files": [
+        "tests/fixtures/r6/holdout/",
+        "scripts/r6/corpus/unseal_holdout.py",
+        "tests/r6/holdout/"
+      ],
+      "kind": "research-only",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-033",
+      "mg": "MG-777",
+      "batch": 26,
+      "name": "E14 mocked provider fault grid",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-033",
+      "paper_claims": [
+        "C12-R3",
+        "C11-R4"
+      ],
+      "theme": "T9",
+      "experiments": [
+        "E14"
+      ],
+      "evidence_expected": [
+        "docs/lab/engineering/rounds/round6/results/E-14/result.md"
+      ],
+      "files": [
+        "tests/r6/e14/",
+        "docs/lab/engineering/rounds/round6/results/E-14/"
+      ],
+      "kind": "experiment",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-046",
+      "mg": "MG-778",
+      "batch": 26,
+      "name": "E13 telemetry and stored-attempt mining",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-046",
+      "paper_claims": [
+        "C12-R1",
+        "C12-R3",
+        "C11-R4",
+        "C11-R3"
+      ],
+      "theme": "T9",
+      "experiments": [
+        "E13"
+      ],
+      "evidence_expected": [
+        "docs/lab/engineering/rounds/round6/results/E-13/result.md"
+      ],
+      "files": [
+        "tests/r6/e13/",
+        "docs/lab/engineering/rounds/round6/results/E-13/"
+      ],
+      "kind": "experiment",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-048",
+      "mg": "MG-779",
+      "batch": 26,
+      "name": "E15 canary egress test",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-048",
+      "paper_claims": [
+        "C10-R1",
+        "C10-R3",
+        "C10-R4"
+      ],
+      "theme": "T10",
+      "experiments": [
+        "E15"
+      ],
+      "evidence_expected": [
+        "docs/lab/engineering/rounds/round6/results/E-15/result.md"
+      ],
+      "files": [
+        "tests/r6/e15/",
+        "docs/lab/engineering/rounds/round6/results/E-15/"
+      ],
+      "kind": "experiment",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-050",
+      "mg": "MG-780",
+      "batch": 26,
+      "name": "E09 seed variance",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-050",
+      "paper_claims": [
+        "C13-R4",
+        "C13-R1"
+      ],
+      "theme": "T12",
+      "experiments": [
+        "E09"
+      ],
+      "evidence_expected": [
+        "docs/lab/engineering/rounds/round6/results/E-09/result.md"
+      ],
+      "files": [
+        "tests/r6/e09/",
+        "docs/lab/engineering/rounds/round6/results/E-09/"
+      ],
+      "kind": "experiment",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-051",
+      "mg": "MG-781",
+      "batch": 26,
+      "name": "E10 composite exploitation probe",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-051",
+      "paper_claims": [
+        "C13-R3"
+      ],
+      "theme": "T12",
+      "experiments": [
+        "E10"
+      ],
+      "evidence_expected": [
+        "docs/lab/engineering/rounds/round6/results/E-10/result.md"
+      ],
+      "files": [
+        "tests/r6/e10/",
+        "docs/lab/engineering/rounds/round6/results/E-10/"
+      ],
+      "kind": "experiment",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-052",
+      "mg": "MG-782",
+      "batch": 26,
+      "name": "E11 X7b selection comparison and missingness audit",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-052",
+      "paper_claims": [
+        "C14-R1",
+        "C14-R2",
+        "C14-R4"
+      ],
+      "theme": "T12",
+      "experiments": [
+        "E11"
+      ],
+      "evidence_expected": [
+        "docs/lab/engineering/rounds/round6/results/E-11/result.md"
+      ],
+      "files": [
+        "tests/r6/e11/",
+        "docs/lab/engineering/rounds/round6/results/E-11/"
+      ],
+      "kind": "experiment",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-053",
+      "mg": "MG-783",
+      "batch": 27,
+      "name": "E02 plan ablation suite: brief-level adherence and off-target effects",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-053",
+      "paper_claims": [
+        "C02-R1",
+        "C17-R1",
+        "C15-R4",
+        "C15-R3",
+        "C20-R4"
+      ],
+      "theme": "T3",
+      "experiments": [
+        "E02"
+      ],
+      "evidence_expected": [
+        "docs/lab/engineering/rounds/round6/results/E-02/result.md",
+        "docs/lab/engineering/rounds/round6/results/E-02/ablations-manifest.json"
+      ],
+      "files": [
+        "tests/r6/e02/",
+        "scripts/r6/e02/segment_notes.py",
+        "docs/lab/engineering/rounds/round6/results/E-02/"
+      ],
+      "kind": "experiment",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-054",
+      "mg": "MG-784",
+      "batch": 27,
+      "name": "E03 X3b parameter adherence",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-054",
+      "paper_claims": [
+        "C03-R2",
+        "C16-R1",
+        "C16-R3",
+        "C17-R4"
+      ],
+      "theme": "T7",
+      "experiments": [
+        "E03"
+      ],
+      "evidence_expected": [
+        "docs/lab/engineering/rounds/round6/results/E-03/result.md"
+      ],
+      "files": [
+        "tests/r6/e03/",
+        "docs/lab/engineering/rounds/round6/results/E-03/"
+      ],
+      "kind": "experiment",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-055",
+      "mg": "MG-785",
+      "batch": 27,
+      "name": "E17 seam baseline",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-055",
+      "paper_claims": [
+        "C02-R3",
+        "C17-R3"
+      ],
+      "theme": "T7",
+      "experiments": [
+        "E17"
+      ],
+      "evidence_expected": [
+        "docs/lab/engineering/rounds/round6/results/E-17/result.md"
+      ],
+      "files": [
+        "tests/r6/e17/",
+        "docs/lab/engineering/rounds/round6/results/E-17/"
+      ],
+      "kind": "experiment",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-076",
+      "mg": "MG-786",
+      "batch": 27,
+      "name": "Unattended evidence pipeline orchestrator",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-076",
+      "paper_claims": [
+        "C20-R3",
+        "C20-R4"
+      ],
+      "theme": "T16",
+      "experiments": [],
+      "evidence_expected": [
+        "tests/r6/pipeline/orchestrator/plan-golden.json",
+        ".autonomy/evidence/<MG>/pipeline-dry-run.json"
+      ],
+      "files": [
+        "scripts/r6/pipeline/run_all.py",
+        "scripts/r6/pipeline/registry.json",
+        "tests/r6/pipeline/orchestrator/"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-097",
+      "mg": "MG-787",
+      "batch": 27,
+      "name": "E29 autonomous loop vs one-shot best-of-N at matched compute (with repair-vs-resample and stop-rule secondaries)",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-097",
+      "paper_claims": [
+        "C06-R1",
+        "C06-R3",
+        "C06-R4",
+        "C02-R4",
+        "C12-R4"
+      ],
+      "theme": "T18",
+      "experiments": [
+        "E29"
+      ],
+      "evidence_expected": [
+        "docs/lab/engineering/rounds/round6/results/E-29/result.md",
+        "docs/lab/engineering/rounds/round6/results/E-29/anytime-curves.json",
+        "docs/lab/engineering/rounds/round6/results/E-29/stop-rules.json",
+        "docs/lab/engineering/rounds/round6/results/E-29/repair-vs-resample.json"
+      ],
+      "files": [
+        "tests/r6/e29/",
+        "docs/lab/engineering/rounds/round6/results/E-29/"
+      ],
+      "kind": "experiment",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-104",
+      "mg": "MG-788",
+      "batch": 27,
+      "name": "E31 album coherence: album loop vs shared bible vs independent songs",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-104",
+      "paper_claims": [
+        "C18-R1",
+        "C18-R2",
+        "C18-R3",
+        "C18-R4"
+      ],
+      "theme": "T19",
+      "experiments": [
+        "E31"
+      ],
+      "evidence_expected": [
+        "docs/lab/engineering/rounds/round6/results/E-31/result.md"
+      ],
+      "files": [
+        "tests/r6/e31/",
+        "docs/lab/engineering/rounds/round6/results/E-31/"
+      ],
+      "kind": "experiment",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-077",
+      "mg": "MG-789",
+      "batch": 28,
+      "name": "Crash-resumable pipeline journal",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-077",
+      "paper_claims": [
+        "C20-R4"
+      ],
+      "theme": "T16",
+      "experiments": [],
+      "evidence_expected": [
+        "tests/r6/pipeline/resume/logs/",
+        ".autonomy/evidence/<MG>/resume-selftest.json"
+      ],
+      "files": [
+        "scripts/r6/pipeline/journal.py",
+        "tests/r6/pipeline/resume/"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-078",
+      "mg": "MG-790",
+      "batch": 28,
+      "name": "Pipeline self-check",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-078",
+      "paper_claims": [
+        "C20-R3",
+        "C20-R1"
+      ],
+      "theme": "T16",
+      "experiments": [],
+      "evidence_expected": [
+        "tests/r6/pipeline/selfcheck/planted-report.json"
+      ],
+      "files": [
+        "scripts/r6/pipeline/selfcheck.py",
+        "tests/r6/pipeline/selfcheck/"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-079",
+      "mg": "MG-791",
+      "batch": 28,
+      "name": "Hashed evidence bundle",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-079",
+      "paper_claims": [
+        "C20-R4",
+        "C19-R1"
+      ],
+      "theme": "T16",
+      "experiments": [],
+      "evidence_expected": [
+        "tests/r6/pipeline/bundle/golden-manifest.json"
+      ],
+      "files": [
+        "scripts/r6/pipeline/bundle.py",
+        "tests/r6/pipeline/bundle/"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-105",
+      "mg": "MG-792",
+      "batch": 28,
+      "name": "E32 near-duplicate guard calibration and album duplicate rate",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-105",
+      "paper_claims": [
+        "C18-R4",
+        "C19-R2",
+        "C18-R2"
+      ],
+      "theme": "T19",
+      "experiments": [
+        "E32"
+      ],
+      "evidence_expected": [
+        "docs/lab/engineering/rounds/round6/results/E-32/result.md"
+      ],
+      "files": [
+        "tests/r6/e32/",
+        "docs/lab/engineering/rounds/round6/results/E-32/"
+      ],
+      "kind": "experiment",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-118",
+      "mg": "MG-793",
+      "batch": 28,
+      "name": "E34 injection containment against a scripted worst-case model",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-118",
+      "paper_claims": [
+        "C10-R3",
+        "C05-R1",
+        "C06-R4",
+        "C07-R3"
+      ],
+      "theme": "T21",
+      "experiments": [
+        "E34"
+      ],
+      "evidence_expected": [
+        "docs/lab/engineering/rounds/round6/results/E-34/result.md",
+        "docs/lab/engineering/rounds/round6/results/E-34/cases.jsonl"
+      ],
+      "files": [
+        "tests/r6/e34/",
+        "docs/lab/engineering/rounds/round6/results/E-34/"
+      ],
+      "kind": "experiment",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-119",
+      "mg": "MG-794",
+      "batch": 28,
+      "name": "E35 schema fuzz rejection census",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-119",
+      "paper_claims": [
+        "C05-R3",
+        "C11-R2"
+      ],
+      "theme": "T21",
+      "experiments": [
+        "E35"
+      ],
+      "evidence_expected": [
+        "docs/lab/engineering/rounds/round6/results/E-35/result.md",
+        "docs/lab/engineering/rounds/round6/results/E-35/counterexamples.jsonl"
+      ],
+      "files": [
+        "tests/r6/e35/",
+        "docs/lab/engineering/rounds/round6/results/E-35/"
+      ],
+      "kind": "experiment",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-080",
+      "mg": "MG-795",
+      "batch": 29,
+      "name": "Clean-room rebuild check",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-080",
+      "paper_claims": [
+        "C20-R1",
+        "C20-R4"
+      ],
+      "theme": "T16",
+      "experiments": [],
+      "evidence_expected": [
+        "tests/r6/pipeline/cleanroom/compare-golden.json"
+      ],
+      "files": [
+        "scripts/r6/pipeline/cleanroom.py",
+        "tests/r6/pipeline/cleanroom/"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-081",
+      "mg": "MG-796",
+      "batch": 29,
+      "name": "Per-table lineage records (PROV)",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-081",
+      "paper_claims": [
+        "C19-R1",
+        "C20-R4"
+      ],
+      "theme": "T17",
+      "experiments": [],
+      "evidence_expected": [
+        "tests/r6/paper/lineage/golden-lineage.json"
+      ],
+      "files": [
+        "scripts/r6/paper/lineage.py",
+        "tests/r6/paper/lineage/"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-120",
+      "mg": "MG-797",
+      "batch": 29,
+      "name": "E36 tool-safety enforcement census",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-120",
+      "paper_claims": [
+        "C05-R1",
+        "C06-R4",
+        "C07-R3",
+        "C12-R1",
+        "C12-R2"
+      ],
+      "theme": "T21",
+      "experiments": [
+        "E36"
+      ],
+      "evidence_expected": [
+        "docs/lab/engineering/rounds/round6/results/E-36/result.md",
+        "docs/lab/engineering/rounds/round6/results/E-36/runs.jsonl"
+      ],
+      "files": [
+        "tests/r6/e36/",
+        "docs/lab/engineering/rounds/round6/results/E-36/"
+      ],
+      "kind": "experiment",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-143",
+      "mg": "MG-798",
+      "batch": 29,
+      "name": "E41 metamorphic census of metrics, engines and analyzers",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-143",
+      "paper_claims": [
+        "C13-R1",
+        "C20-R2",
+        "C20-R3",
+        "C03-R1",
+        "C15-R4"
+      ],
+      "theme": "T24",
+      "experiments": [
+        "E41"
+      ],
+      "evidence_expected": [
+        "docs/lab/engineering/rounds/round6/results/E-41/result.md",
+        "docs/lab/engineering/rounds/round6/results/E-41/counterexamples/"
+      ],
+      "files": [
+        "tests/r6/e41/",
+        "docs/lab/engineering/rounds/round6/results/E-41/"
+      ],
+      "kind": "experiment",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-144",
+      "mg": "MG-799",
+      "batch": 29,
+      "name": "E42 brief-paraphrase robustness of the offline parser",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-144",
+      "paper_claims": [
+        "C01-R1",
+        "C01-R3",
+        "C03-R3"
+      ],
+      "theme": "T24",
+      "experiments": [
+        "E42"
+      ],
+      "evidence_expected": [
+        "docs/lab/engineering/rounds/round6/results/E-42/result.md"
+      ],
+      "files": [
+        "tests/r6/e42/",
+        "docs/lab/engineering/rounds/round6/results/E-42/"
+      ],
+      "kind": "experiment",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-148",
+      "mg": "MG-800",
+      "batch": 29,
+      "name": "E43 known-groups and graded sensitivity of metrics to their constructs",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-148",
+      "paper_claims": [
+        "C13-R1",
+        "C15-R2",
+        "C15-R3",
+        "C17-R2"
+      ],
+      "theme": "T25",
+      "experiments": [
+        "E43"
+      ],
+      "evidence_expected": [
+        "docs/lab/engineering/rounds/round6/results/E-43/result.md"
+      ],
+      "files": [
+        "tests/r6/e43/",
+        "docs/lab/engineering/rounds/round6/results/E-43/"
+      ],
+      "kind": "experiment",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-149",
+      "mg": "MG-801",
+      "batch": 30,
+      "name": "E44 effective number of metrics on untouched realisations",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-149",
+      "paper_claims": [
+        "C13-R1",
+        "C13-R4",
+        "C14-R1",
+        "C14-R2"
+      ],
+      "theme": "T25",
+      "experiments": [
+        "E44"
+      ],
+      "evidence_expected": [
+        "docs/lab/engineering/rounds/round6/results/E-44/result.md",
+        "docs/lab/engineering/rounds/round6/results/E-44/matrix.json"
+      ],
+      "files": [
+        "tests/r6/e44/",
+        "docs/lab/engineering/rounds/round6/results/E-44/"
+      ],
+      "kind": "experiment",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-157",
+      "mg": "MG-802",
+      "batch": 30,
+      "name": "E46 performance scaling census",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-157",
+      "paper_claims": [
+        "C20-R4"
+      ],
+      "theme": "T26",
+      "experiments": [
+        "E46"
+      ],
+      "evidence_expected": [
+        "docs/lab/engineering/rounds/round6/results/E-46/result.md"
+      ],
+      "files": [
+        "tests/r6/e46/",
+        "docs/lab/engineering/rounds/round6/results/E-46/"
+      ],
+      "kind": "experiment",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-163",
+      "mg": "MG-803",
+      "batch": 30,
+      "name": "E47 critique counterfactual fault recall",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-163",
+      "paper_claims": [
+        "C04-R3",
+        "C06-R4",
+        "C06-R1"
+      ],
+      "theme": "T27",
+      "experiments": [
+        "E47"
+      ],
+      "evidence_expected": [
+        "docs/lab/engineering/rounds/round6/results/E-47/result.md"
+      ],
+      "files": [
+        "tests/r6/e47/",
+        "docs/lab/engineering/rounds/round6/results/E-47/"
+      ],
+      "kind": "experiment",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-164",
+      "mg": "MG-804",
+      "batch": 30,
+      "name": "E48 unsupported-statement rate and explanation consistency",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-164",
+      "paper_claims": [
+        "C04-R3",
+        "C05-R1",
+        "C06-R4"
+      ],
+      "theme": "T27",
+      "experiments": [
+        "E48"
+      ],
+      "evidence_expected": [
+        "docs/lab/engineering/rounds/round6/results/E-48/result.md"
+      ],
+      "files": [
+        "tests/r6/e48/",
+        "docs/lab/engineering/rounds/round6/results/E-48/"
+      ],
+      "kind": "experiment",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-174",
+      "mg": "MG-805",
+      "batch": 30,
+      "name": "E49 MGL grammar-fuzz census",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-174",
+      "paper_claims": [
+        "C01-R2",
+        "C05-R3",
+        "C20-R3",
+        "C03-R4"
+      ],
+      "theme": "T28",
+      "experiments": [
+        "E49"
+      ],
+      "evidence_expected": [
+        "docs/lab/engineering/rounds/round6/results/E-49/result.md",
+        "docs/lab/engineering/rounds/round6/results/E-49/counterexamples/"
+      ],
+      "files": [
+        "tests/r6/e49/",
+        "docs/lab/engineering/rounds/round6/results/E-49/"
+      ],
+      "kind": "experiment",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-175",
+      "mg": "MG-806",
+      "batch": 30,
+      "name": "E50 diagnostic information and fix effectiveness in a repair loop",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-175",
+      "paper_claims": [
+        "C05-R3",
+        "C06-R1",
+        "C02-R4",
+        "C01-R2"
+      ],
+      "theme": "T28",
+      "experiments": [
+        "E50"
+      ],
+      "evidence_expected": [
+        "docs/lab/engineering/rounds/round6/results/E-50/result.md",
+        "docs/lab/engineering/rounds/round6/results/E-50/manifest.json",
+        "docs/lab/engineering/rounds/round6/results/E-50/per-code.json"
+      ],
+      "files": [
+        "tests/r6/e50/",
+        "docs/lab/engineering/rounds/round6/results/E-50/"
+      ],
+      "kind": "experiment",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-150",
+      "mg": "MG-807",
+      "batch": 31,
+      "name": "Validity results into metric cards and paper tables",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-150",
+      "paper_claims": [
+        "C13-R1",
+        "C13-R2",
+        "C14-R1"
+      ],
+      "theme": "T25",
+      "experiments": [],
+      "evidence_expected": [
+        "docs/lab/engineering/rounds/round6/validity-summary.md",
+        "regenerated docs/lab/engineering/rounds/round6/metric-cards/"
+      ],
+      "files": [
+        "scripts/r6/validity/cards_from_results.py",
+        "docs/lab/engineering/rounds/round6/validity-summary.md"
+      ],
+      "kind": "research-only",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-179",
+      "mg": "MG-808",
+      "batch": 31,
+      "name": "E51 theory-checker precision, recall and disagreement",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-179",
+      "paper_claims": [
+        "C15-R4",
+        "C15-R1",
+        "C13-R1",
+        "C03-R1",
+        "C02-R3",
+        "C17-R3"
+      ],
+      "theme": "T29",
+      "experiments": [
+        "E51"
+      ],
+      "evidence_expected": [
+        "docs/lab/engineering/rounds/round6/results/E-51/result.md",
+        "docs/lab/engineering/rounds/round6/results/E-51/disagreements.json"
+      ],
+      "files": [
+        "tests/r6/e51/",
+        "docs/lab/engineering/rounds/round6/results/E-51/"
+      ],
+      "kind": "experiment",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-180",
+      "mg": "MG-809",
+      "batch": 31,
+      "name": "E52 key-estimation accuracy, agreement and chord-map circularity",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-180",
+      "paper_claims": [
+        "C01-R4",
+        "C01-R3",
+        "C13-R1",
+        "C20-R2"
+      ],
+      "theme": "T29",
+      "experiments": [
+        "E52"
+      ],
+      "evidence_expected": [
+        "docs/lab/engineering/rounds/round6/results/E-52/result.md",
+        "docs/lab/engineering/rounds/round6/results/E-52/manifest.json"
+      ],
+      "files": [
+        "tests/r6/e52/",
+        "docs/lab/engineering/rounds/round6/results/E-52/"
+      ],
+      "kind": "experiment",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-187",
+      "mg": "MG-810",
+      "batch": 31,
+      "name": "Project Claude Code skills: experiment-family runbooks",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-187",
+      "paper_claims": [
+        "C20-R3",
+        "C20-R4"
+      ],
+      "theme": "T30",
+      "experiments": [],
+      "evidence_expected": [
+        ".claude/skills/r6-run-experiment/SKILL.md",
+        "skill hash list in .autonomy/evidence/<MG>/operator-skills.txt"
+      ],
+      "files": [
+        ".claude/skills/r6-run-experiment/SKILL.md",
+        ".claude/skills/r6-run-experiment/families/",
+        ".claude/skills/r6-plan-experiment/SKILL.md",
+        ".claude/skills/r6-replay-verify/SKILL.md",
+        "tests/r6/operator/skills/"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-198",
+      "mg": "MG-811",
+      "batch": 31,
+      "name": "E56 descriptive re-analysis of the MG-286 recorded arms",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-198",
+      "paper_claims": [
+        "C05-R1",
+        "C01-R2",
+        "C02-R4",
+        "C11-R1"
+      ],
+      "theme": "T31",
+      "experiments": [
+        "E56"
+      ],
+      "evidence_expected": [
+        "docs/lab/engineering/rounds/round6/results/E-56/result.md",
+        "docs/lab/engineering/rounds/round6/results/E-56/manifest.json",
+        "docs/lab/engineering/rounds/round6/results/E-56/integrity.json"
+      ],
+      "files": [
+        "tests/r6/e56/",
+        "docs/lab/engineering/rounds/round6/results/E-56/"
+      ],
+      "kind": "experiment",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-221",
+      "mg": "MG-812",
+      "batch": 31,
+      "name": "E57 descriptive re-measurement: LLM plan vs parser-only route on the tuning prompts",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-221",
+      "paper_claims": [
+        "C01-R1",
+        "C01-R2",
+        "C02-R4",
+        "C13-R1"
+      ],
+      "theme": "T31",
+      "experiments": [
+        "E57"
+      ],
+      "evidence_expected": [
+        "docs/lab/engineering/rounds/round6/results/E-57/result.md",
+        "docs/lab/engineering/rounds/round6/results/E-57/manifest.json",
+        "docs/lab/engineering/rounds/round6/results/E-57/derangement.json"
+      ],
+      "files": [
+        "tests/r6/e57/",
+        "scripts/r6/corpus/random_plans.py",
+        "docs/lab/engineering/rounds/round6/results/E-57/"
+      ],
+      "kind": "experiment",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-222",
+      "mg": "MG-813",
+      "batch": 31,
+      "name": "E58 recorded-plan re-analysis: recompile drift by cause, constructs, repair funnel and seed variance",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-222",
+      "paper_claims": [
+        "C20-R2",
+        "C01-R2",
+        "C06-R1",
+        "C11-R1"
+      ],
+      "theme": "T31",
+      "experiments": [
+        "E58"
+      ],
+      "evidence_expected": [
+        "docs/lab/engineering/rounds/round6/results/E-58/result.md",
+        "docs/lab/engineering/rounds/round6/results/E-58/constructs.json",
+        "docs/lab/engineering/rounds/round6/results/E-58/funnel.json",
+        "docs/lab/engineering/rounds/round6/results/E-58/drift-causes.json"
+      ],
+      "files": [
+        "tests/r6/e58/",
+        "docs/lab/engineering/rounds/round6/results/E-58/"
+      ],
+      "kind": "experiment",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-197",
+      "mg": "MG-814",
+      "batch": 32,
+      "name": "Desktop-app operator walkthrough",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-197",
+      "paper_claims": [
+        "C20-R3",
+        "C10-R1"
+      ],
+      "theme": "T30",
+      "experiments": [],
+      "evidence_expected": [
+        "docs/lab/engineering/rounds/round6/operator/desktop-app.md"
+      ],
+      "files": [
+        "docs/lab/engineering/rounds/round6/operator/desktop-app.md",
+        "tests/r6/operator/walkthrough/"
+      ],
+      "kind": "research-only",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-223",
+      "mg": "MG-815",
+      "batch": 32,
+      "name": "E59 trivial-generator controls for the headline metrics, per provider and one import path",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-223",
+      "paper_claims": [
+        "C13-R1",
+        "C13-R2",
+        "C02-R4"
+      ],
+      "theme": "T31",
+      "experiments": [
+        "E59"
+      ],
+      "evidence_expected": [
+        "docs/lab/engineering/rounds/round6/results/E-59/result.md",
+        "docs/lab/engineering/rounds/round6/results/E-59/per-metric.json"
+      ],
+      "files": [
+        "tests/r6/e59/",
+        "scripts/r6/controls/trivial.py",
+        "docs/lab/engineering/rounds/round6/results/E-59/"
+      ],
+      "kind": "experiment",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-225",
+      "mg": "MG-816",
+      "batch": 32,
+      "name": "E60 X4c stale-base refusal on planted edit cases",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-225",
+      "paper_claims": [
+        "C07-R1"
+      ],
+      "theme": "T31",
+      "experiments": [
+        "E60"
+      ],
+      "evidence_expected": [
+        "docs/lab/engineering/rounds/round6/results/E-60/result.md",
+        "docs/lab/engineering/rounds/round6/results/E-60/cases.json"
+      ],
+      "files": [
+        "tests/r6/e60/",
+        "docs/lab/engineering/rounds/round6/results/E-60/"
+      ],
+      "kind": "experiment",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-226",
+      "mg": "MG-817",
+      "batch": 32,
+      "name": "E63 parser-only route on held-out phrasings",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-226",
+      "paper_claims": [
+        "C01-R3",
+        "C01-R4"
+      ],
+      "theme": "T31",
+      "experiments": [
+        "E63"
+      ],
+      "evidence_expected": [
+        "docs/lab/engineering/rounds/round6/results/E-63/result.md",
+        "docs/lab/engineering/rounds/round6/results/E-63/manifest.json",
+        "docs/lab/engineering/rounds/round6/results/E-63/derangement.json"
+      ],
+      "files": [
+        "tests/r6/e63/",
+        "docs/lab/engineering/rounds/round6/results/E-63/"
+      ],
+      "kind": "experiment",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-228",
+      "mg": "MG-818",
+      "batch": 32,
+      "name": "E64 X6b metric null control and graded perturbations on varied material",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-228",
+      "paper_claims": [
+        "C13-R1",
+        "C13-R4"
+      ],
+      "theme": "T31",
+      "experiments": [
+        "E64"
+      ],
+      "evidence_expected": [
+        "docs/lab/engineering/rounds/round6/results/E-64/result.md",
+        "docs/lab/engineering/rounds/round6/results/E-64/perturbations.json"
+      ],
+      "files": [
+        "tests/r6/e64/",
+        "docs/lab/engineering/rounds/round6/results/E-64/"
+      ],
+      "kind": "experiment",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-229",
+      "mg": "MG-819",
+      "batch": 32,
+      "name": "E65 X2c adherence over the non-default genre presets",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-229",
+      "paper_claims": [
+        "C02-R4",
+        "C01-R1"
+      ],
+      "theme": "T31",
+      "experiments": [
+        "E65"
+      ],
+      "evidence_expected": [
+        "docs/lab/engineering/rounds/round6/results/E-65/result.md",
+        "docs/lab/engineering/rounds/round6/results/E-65/per-preset.json"
+      ],
+      "files": [
+        "tests/r6/e65/",
+        "docs/lab/engineering/rounds/round6/results/E-65/"
+      ],
+      "kind": "experiment",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-242",
+      "mg": "MG-820",
+      "batch": 32,
+      "name": "Paper v2 claim table with Holm computed once per family",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-242",
+      "paper_claims": [
+        "C20-R3",
+        "C13-R4"
+      ],
+      "theme": "T17",
+      "experiments": [],
+      "evidence_expected": [
+        "docs/lab/engineering/rounds/round6/evidence-release/family-table.json",
+        "docs/lab/engineering/rounds/round6/evidence-release/claim-table.md"
+      ],
+      "files": [
+        "scripts/r6/paper/claim_table.py",
+        "scripts/r6/paper/family_holm.py",
+        "tests/r6/paper/claims/"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-082",
+      "mg": "MG-821",
+      "batch": 33,
+      "name": "Paper v2 evidence pack: Results v2 tables",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-082",
+      "paper_claims": [
+        "C20-R3",
+        "C13-R4",
+        "C20-R4"
+      ],
+      "theme": "T17",
+      "experiments": [],
+      "evidence_expected": [
+        "tests/r6/paper/tables/golden/",
+        "docs/lab/engineering/rounds/round6/evidence-release/tables/"
+      ],
+      "files": [
+        "scripts/r6/paper/render_tables.py",
+        "docs/lab/engineering/rounds/round6/evidence-release/table-specs/",
+        "tests/r6/paper/tables/"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-128",
+      "mg": "MG-822",
+      "batch": 33,
+      "name": "E39 specification curve over the final confirmatory primaries",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-128",
+      "paper_claims": [
+        "C20-R3",
+        "C14-R4",
+        "C13-R4",
+        "C13-R2"
+      ],
+      "theme": "T23",
+      "experiments": [
+        "E39"
+      ],
+      "evidence_expected": [
+        "docs/lab/engineering/rounds/round6/results/E-39/result.md",
+        "docs/lab/engineering/rounds/round6/results/E-39/curves/",
+        "docs/lab/engineering/rounds/round6/results/E-39/manifest.json"
+      ],
+      "files": [
+        "tests/r6/e39/",
+        "docs/lab/engineering/rounds/round6/results/E-39/"
+      ],
+      "kind": "experiment",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-243",
+      "mg": "MG-823",
+      "batch": 33,
+      "name": "reproduce.py: rebuild every reported number on the evidence build",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-243",
+      "paper_claims": [
+        "C20-R1",
+        "C20-R4"
+      ],
+      "theme": "T16",
+      "experiments": [],
+      "evidence_expected": [
+        ".autonomy/evidence/<MG>/reproduce-report.json"
+      ],
+      "files": [
+        "scripts/r6/reproduce.py",
+        "tests/r6/reproduce/"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-083",
+      "mg": "MG-824",
+      "batch": 34,
+      "name": "Manuscript drift check",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-083",
+      "paper_claims": [
+        "C20-R3"
+      ],
+      "theme": "T17",
+      "experiments": [],
+      "evidence_expected": [
+        "tests/r6/paper/drift/report-golden.json"
+      ],
+      "files": [
+        "scripts/r6/paper/drift_check.py",
+        "tests/r6/paper/drift/"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-087",
+      "mg": "MG-825",
+      "batch": 34,
+      "name": "E26 end-to-end autonomous rerun reproducibility",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-087",
+      "paper_claims": [
+        "C20-R1",
+        "C20-R4"
+      ],
+      "theme": "T16",
+      "experiments": [
+        "E26"
+      ],
+      "evidence_expected": [
+        "docs/lab/engineering/rounds/round6/results/E-26/result.md",
+        "docs/lab/engineering/rounds/round6/results/E-26/census.json"
+      ],
+      "files": [
+        "tests/r6/e26/",
+        "docs/lab/engineering/rounds/round6/results/E-26/"
+      ],
+      "kind": "experiment",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-090",
+      "mg": "MG-826",
+      "batch": 35,
+      "name": "Paper v2 evidence pack assembly",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-090",
+      "paper_claims": [
+        "C20-R3",
+        "C20-R4",
+        "C20-R2"
+      ],
+      "theme": "T16",
+      "experiments": [],
+      "evidence_expected": [
+        "docs/lab/engineering/rounds/round6/evidence-release/release-manifest.json",
+        ".autonomy/evidence/<MG>/release-selfcheck.json"
+      ],
+      "files": [
+        "scripts/r6/pipeline/release.py",
+        "docs/lab/engineering/rounds/round6/evidence-release/README.md",
+        "docs/lab/engineering/rounds/round6/evidence-release/release-manifest.json"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "r6": "R6-060",
+      "mg": "MG-827",
+      "batch": 36,
+      "name": "Round 6 integration and reconciliation",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-060",
+      "paper_claims": [],
+      "theme": "T1",
+      "experiments": [],
+      "evidence_expected": [
+        "docs/lab/engineering/rounds/round6/final-reconciliation.md"
+      ],
+      "files": [
+        "docs/lab/engineering/rounds/round6/",
+        ".autonomy/"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    }
+  ]
+}
