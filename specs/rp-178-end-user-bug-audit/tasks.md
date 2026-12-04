@@ -5,12 +5,12 @@ B = `docs/lab/eng-support/bug-audit/`. Tests: none requested (doc-only); format 
 
 ## Phase 1: Setup
 
-- [ ] T001 Copy the Release programs to out/rp178/bin/ and confirm they start with Qt on PATH (quickstart step 1)
-- [ ] T002 Write the common auditor brief in B/BRIEF.md (environment, rules, finding format from contracts/finding-format.md, dedup sources from research.md)
+- [X] T001 Copy the Release programs to out/rp178/bin/ and confirm they start with Qt on PATH (quickstart step 1)
+- [X] T002 Write the common auditor brief in B/BRIEF.md (environment, rules, finding format from contracts/finding-format.md, dedup sources from research.md)
 
 ## Phase 2: Foundational
 
-- [ ] T003 Record build commit 04c1082c and the current origin/main commit in B/BRIEF.md header
+- [X] T003 Record build commit 04c1082c and the current origin/main commit in B/BRIEF.md header
 
 ## Phase 3: User Story 1 - find end-user bugs (P1)
 
