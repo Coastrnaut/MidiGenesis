@@ -3334,6 +3334,17 @@
    "evidence": [],
    "blockers": [],
    "spec": "specs/rp-171-r6-prompt-dryrun"
+  },
+  {
+   "id": "RP-172",
+   "title": "Slow Python check root causes: profile the slowest governance/docs/policy checks (threat_model, owner_scripts, *_negative and the top 15 over 60 s) and name the hot spots with concrete fixes",
+   "kind": "engineering-support",
+   "priority": "P1",
+   "acceptance": "docs/lab/eng-support/python-check-profile.md: per-check wall time measured in this worktree (cProfile top functions, file or subprocess counts), root cause per check, a fix with expected saving and an acceptance test; the governance.owner_scripts CI failure cause identified from logs",
+   "status": "in_progress",
+   "evidence": [],
+   "blockers": [],
+   "spec": "specs/rp-172-python-check-profile"
   }
  ],
  "baseline_note": "Pinned 2026-12-03 at origin/main 6e97dd06 (previous value aa2f8a9c did not match docs/research.md, which names 00e82f9b; changes since 00e82f9b are listed in baseline.md).",
