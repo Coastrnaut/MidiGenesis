@@ -1,0 +1,57 @@
+{
+ "feature": "MG-653",
+ "r6": "R6-015",
+ "revision": "5f7d0ef07c54a984436b595cd622ca197cd9db24",
+ "preset": "windows-msvc-release",
+ "build": "cmake --preset windows-msvc; cmd //c 'start /belownormal /wait /b cmake --build --preset windows-msvc-release -j 8' exit 0",
+ "core_release": "skipped (B6, gate covers)",
+ "cost_usd": 0,
+ "network": "none",
+ "logs": [
+  {
+   "file": "red.log",
+   "command": "core_standalone r6_energy_response_check run before the engine change (T001/T004 test-first)",
+   "exit_code": 1,
+   "sha256": "143681353797e169570813e332574b6dd101f0326f16dc73cc3b4d66e3001a04",
+   "note": "red: energy grid 10 of 60 adjacent pairs differ"
+  },
+  {
+   "file": "count-check.log",
+   "command": "ctest --preset windows-msvc-release -N -R \"^(core\\.r6_energy_response|cli\\.r6_param_integrity)\"",
+   "exit_code": 0,
+   "sha256": "3dd12feb5b768f540f9a507638767f998e723bec2fefb64846bc8c980d254941",
+   "note": "Total Tests: 2"
+  },
+  {
+   "file": "named-tests.log",
+   "command": "ctest --preset windows-msvc-release -R \"^(core\\.r6_energy_response|cli\\.r6_param_integrity)$\" -V",
+   "exit_code": 0,
+   "sha256": "065285e8906a4b9773dd7c8653c2eb095e296bc4a586495052e024b57c97eb76",
+   "note": "2/2 passed"
+  },
+  {
+   "file": "cli-param-integrity-transcript.log",
+   "command": "copy of build/windows-msvc/tests/r6_param_integrity.log written by cli.r6_param_integrity",
+   "exit_code": 0,
+   "sha256": "876624685cf633fc873adcdfb0f52089ab25a30ab010914a5c079ee02371f17c",
+   "note": "CLI transcript"
+  },
+  {
+   "file": "full-release-ctest.log",
+   "command": "cmd //c 'start /belownormal /wait /b ctest --preset windows-msvc-release -j 8'",
+   "exit_code": 0,
+   "sha256": "de465ee2856d60097adfe90e8dae6b6eb57fb9774b01d06fde44f0f2764d96b6",
+   "note": "1222/1222 passed, no reruns"
+  }
+ ],
+ "repinned_fixtures": [
+  "tests/fixtures/mcp/interop/legacy_2025-11-25.expected.jsonl and resources_2026-07-28.expected.jsonl: engine-catalog resource size 44550 -> 45246 (new velocity/energy_velocity params and description)",
+  "docs/lab/cycles/c03_drums_electronic and c08_drums_syncopation_band report.json/.md and docs/lab/promoted.json: regenerated with lab_tool run/promote; drum strategy version labels v1 -> v2 and the record fingerprints derived from them; metrics unchanged",
+  "tests/unit/strategy_test_support.h: strategy version rule allows version 2 for drums_*",
+  "tests/core_standalone/chord_aware_engines_check.cpp step drum_energy: compares pattern fingerprints with velocity normalised to 100"
+ ],
+ "default_energy_fingerprints_unchanged": "6/6 drum engines (pinned in r6_energy_response_check.cpp)",
+ "main_merged": "d497da9a (MG-652 per-area test lists, MG-656); MG-653 registrations in tests/core and tests/cli",
+ "ctest_N_total": 1222,
+ "ctest_N_duplicate_names": 0
+}

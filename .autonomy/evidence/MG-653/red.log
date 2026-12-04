@@ -1,0 +1,22 @@
+FAIL drums_four_on_floor mean velocity falls at 7/10
+FAIL drums_four_on_floor mean velocity falls at 9/10
+drums_four_on_floor: mean velocity 89.27 at 0.0, 85.14 at 0.7, 78.10 at 1.0
+drums_four_on_floor default fingerprint 789cc96f7eec0f499ba631322fdae561b14024a8826f63e373427a69b3a1c91c
+FAIL drums_four_on_floor default fingerprint changed
+drums_breakbeat: mean velocity 85.64 at 0.0, 86.59 at 0.7, 86.59 at 1.0
+drums_breakbeat default fingerprint f39a7573f4fcc062b1b580ee7b310e71c2672d0b0a65a2cb816d30a607a03abf
+FAIL drums_breakbeat default fingerprint changed
+FAIL drums_half_time mean velocity falls at 6/10
+drums_half_time: mean velocity 82.00 at 0.0, 81.48 at 0.7, 81.48 at 1.0
+drums_half_time default fingerprint 956e02dd8731562186ea181a8ffb5a075c549d3ac3ccf96f0126bc6184f3f4ba
+FAIL drums_half_time default fingerprint changed
+drums_rock: mean velocity 82.63 at 0.0, 83.83 at 0.7, 83.83 at 1.0
+drums_rock default fingerprint 124282ca7100cdb14201762347ddba143b5f265d629c0ac226b286ec5d8500f0
+FAIL drums_rock default fingerprint changed
+drums_broken_beat: mean velocity 87.72 at 0.0, 87.92 at 0.7, 87.92 at 1.0
+drums_broken_beat default fingerprint 7351e5813e8dc537bbfc0d873d7c00b2cd303cf7bb94f410cb1e4cfd9aa84434
+FAIL drums_broken_beat default fingerprint changed
+drums_ambient_pulse: mean velocity 78.69 at 0.0, 79.48 at 0.7, 79.48 at 1.0
+drums_ambient_pulse default fingerprint 4c4c2bbda355d94426a9ff5badf96d6d62b9e8d7519d07b26522ad405bbeea22
+FAIL drums_ambient_pulse default fingerprint changed
+energy grid: 10 of 60 adjacent pairs differ

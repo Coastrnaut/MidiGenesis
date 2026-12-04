@@ -53,13 +53,22 @@ their accessible description.
 
 ```
 midigenesis strategies [--search TEXT] [--category C] [--role R] [--seed-policy P] [--include-disabled] [--pins FILE]
-midigenesis preview ID [--param K=V[,K=V]] [--seed N] [--pins FILE] [--role R] [--start-bar N] [--bars N] [--out FILE.mid]
+midigenesis preview ID [--param K=V[,K=V]] [--seed N] [--pins FILE] [--role R] [--start-bar N] [--bars N] [--strict] [--manifest FILE.json] [--out FILE.mid]
 ```
 
 `strategies` prints `id<TAB>roles<TAB>category<TAB>seed policy<TAB>name[<TAB>pinned=<seed>]` per strategy and a count.
 `preview` uses the catalog fixture context (D minor, 128 BPM, 4/4, i-VI-III-VII), takes `--seed`, else the pinned
 seed from `--pins`, else 1, and prints `preview <id> v<version> role=<role> seed=<seed> bars=<start>+<n> notes=<n>
 sha256=<fingerprint>`; `--out` writes the MIDI file. Exit codes: 2 usage, 3 I/O, 4 pins JSON, 5 validation, 6 run.
+
+MG-653 parameter integrity: every `--param` value and the `--seed`, `--start-bar` and `--bars` options must be a
+complete finite number (`2.5abc`, `nan`, empty or repeated names exit 2). A fractional value where only whole numbers
+act (integer parameters, `density`, the options) is rounded down with `warning: [cli.param_rounded]` or
+`[cli.option_rounded]`; `--strict` turns that into exit 5 and writes nothing. A value other than the default whose output
+equals the default output warns `[cli.param_no_effect]` (never an error). One `param|option NAME requested=R effective=E
+action=A` line per given value follows the preview line, and `--manifest FILE.json` writes the same record as
+`midigenesis.param_record` version 1 (deterministic, no paths). `generate` applies the same rule to `--seed` and needs a
+complete number for `--tempo`.
 
 Pins file: `{"schema":"midigenesis.pins","version":1,"pins":{"<strategy id>":<seed>}}`. Unknown keys
 (`pins.unknown_key`), unknown strategies (`pins.unknown_strategy`) and negative or non-integer seeds
