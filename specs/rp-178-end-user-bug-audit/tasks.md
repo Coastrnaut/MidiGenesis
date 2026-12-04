@@ -59,3 +59,7 @@ T004-T010 and T013: eight agents at once, each writing only its own area file (F
 ## Strategy
 
 MVP = US1 (verified findings). US2 runs alongside; US3 follows verification.
+
+## Phase 7: Convergence
+
+- [X] T022 Correct the program build label in the 8 area file headers (programs report source 46d75dd-dirty; 04c1082c was main at build time) per SC-001 (partial)
