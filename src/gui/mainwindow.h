@@ -182,7 +182,15 @@ public:
 
     // Session resilience: decider returns true to restore a found journal / to save before closing.
     void setRecoveryDecider(std::function<bool()> f) { recoveryDecider_ = std::move(f); }
-    void setCloseDecider(std::function<int()> f) { closeDecider_ = std::move(f); }  // 0 save, 1 discard, 2 cancel
+    // Unattached song: 0 save, 1 discard, 2 cancel. Song workspace whose final save failed (RP-178 F2-01): 0 retry save,
+    // 1 close anyway and lose the unsaved changes, 2 cancel, 3 save a recovery copy first (then asked again).
+    void setCloseDecider(std::function<int()> f) { closeDecider_ = std::move(f); }
+    // RP-178 F2-01 test seam: replaces the folder dialog of Save Recovery Copy (Edit menu and close prompt); an empty
+    // answer is a cancelled dialog.
+    void setRecoveryFolderChooser(std::function<QString()> f) { recoveryFolderChooser_ = std::move(f); }
+    // Edit > Save Recovery Copy...: writes the music shown now (unsaved changes included) to a new project file in a
+    // chosen folder outside the song workspace. False when nothing was written (cancelled or failed).
+    bool saveRecoveryCopyInteractive(QString* written = nullptr);
     // MG-539 test seam: replaces only the "Save project" file dialog of File > Save and of the close prompt (an empty
     // answer is a cancelled dialog). The save command itself is unchanged.
     void setSavePathProvider(std::function<QString()> f) { savePathProvider_ = std::move(f); }
@@ -339,6 +347,10 @@ private:
     KeyboardReferenceDialog* keyRef_ = nullptr;  // MG-538  // MG-537: save, provider and approval alerts (status text + announcements)  // MG-535: View > Text size, per-user preference
     std::function<bool()> recoveryDecider_;
     std::function<int()> closeDecider_;
+    std::function<QString()> recoveryFolderChooser_;  // RP-178 F2-01
+    QString closeFailureReason_;                       // RP-178 F2-01: why the last save on close failed
+    QString closeRecoveryCopy_;                        // RP-178 F2-01: recovery copy written during this close, if any
+    int askCloseAfterFailedSave();
     std::function<QString()> savePathProvider_;  // MG-539
     QString askSavePath();
     qt::ExtensionHost extHost_;
