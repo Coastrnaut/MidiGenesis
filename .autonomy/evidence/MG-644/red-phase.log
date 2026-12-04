@@ -1,0 +1,24 @@
+# red phase 2026-12-04T05:38:25Z at c23ddfbd12cb931c152592e892566535cd005c73
+## python -I tests/scripts/test_ledger_extend_round6.py
+AssertionError: 2 != 1 : 
+
+----------------------------------------------------------------------
+Ran 18 tests in 1.193s
+
+FAILED (failures=6, errors=12)
+exit 1
+## python -I tests/scripts/test_round6_migration.py
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-1\tests\scripts\test_round6_migration.py", line 17, in <module>
+    import round6_migration_check as r6  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ModuleNotFoundError: No module named 'round6_migration_check'
+exit 1
+## python -I tests/scripts/test_research_check.py
+
+
+----------------------------------------------------------------------
+Ran 39 tests in 6.391s
+
+FAILED (failures=1)
+exit 1

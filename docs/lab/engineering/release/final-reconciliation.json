@@ -1,20 +1,22 @@
 {
   "schema": "midigenesis.final_reconciliation",
   "version": 1,
-  "revision": "8607296496cb43d197e46d177dd649e2c67f748d",
-  "result": "complete",
-  "plan_count": 643,
-  "ledger_count": 643,
+  "revision": "b7de0fe8b8dba4395ac39c716d0c29f14df78749",
+  "result": "incomplete",
+  "plan_count": 827,
+  "ledger_count": 827,
   "spec_dirs": {
     "round1": 136,
     "round2": 165,
     "round3": 280,
     "round4": 30,
-    "round5": 32
+    "round5": 32,
+    "round6": 5
   },
   "states": {
     "blocked": 2,
-    "pass": 641
+    "pass": 645,
+    "pending": 180
   },
   "not_passed": [
     {
@@ -28,12 +30,1092 @@
       "name": "Release candidate",
       "state": "blocked",
       "spec_dir": null
+    },
+    {
+      "id": "MG-645",
+      "name": "Build provenance in manifests and per-revision engine version",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-646",
+      "name": "Per-metric validity record (MetricCard data)",
+      "state": "pending",
+      "spec_dir": true
+    },
+    {
+      "id": "MG-648",
+      "name": "Package export fidelity report",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-651",
+      "name": "Stable goldens: structural MCP oracle, one update path, pin classes",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-652",
+      "name": "Process tooling: pre-merge freshness, ledger lint, per-area test lists, spec freeze",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-653",
+      "name": "Parameter integrity: density, energy and integer checks",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-654",
+      "name": "CLI and MCP promote and merge",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-655",
+      "name": "Note-level section locks and declared scope",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-656",
+      "name": "Fault-injection decorator over the scripted mock provider",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-657",
+      "name": "Pinned model id in audit and run records",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-658",
+      "name": "Test hardening: Round 5 requirements without a direct test",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-659",
+      "name": "Frozen brief and fixture sets",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-660",
+      "name": "Tool-result redaction and loopback-bind check",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-661",
+      "name": "Human-referenced bands and style-band diagnosis",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-662",
+      "name": "Studio CLI core: command family, JSON envelope, exit codes, dry run",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-663",
+      "name": "Citation integrity check in the release",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-664",
+      "name": "Recorded-plan corpus loader and source census",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-665",
+      "name": "Lossless decompile of same-pitch overlapping notes",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-666",
+      "name": "Preregistered experiment runner",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-667",
+      "name": "Registry-wide metric report engine and seed variance",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-668",
+      "name": "Adherence instrument in the studio CLI and MCP",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-669",
+      "name": "Originality screen as a product command",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-670",
+      "name": "Plan replay and reproduce for MGL songs",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-671",
+      "name": "Recurrence ceilings and guards on campaigns",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-672",
+      "name": "Stored Round 5 critique subset read through the R6-220 corpus loader",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-673",
+      "name": "TENSION and CADENCE realisation",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-674",
+      "name": "Brief-constraint re-check gate",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-675",
+      "name": "Planted-transform suite",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-676",
+      "name": "Archive data-only renders and cross-version fixture",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-677",
+      "name": "Audit telemetry fields and audit export",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-678",
+      "name": "Requested-form completion check, cap-hit counters and retry alignment",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-679",
+      "name": "Evidence bridge to the paper",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-680",
+      "name": "Development detector",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-681",
+      "name": "Seeded-fault song set and answer key",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-682",
+      "name": "Located repair and resample strategies for the loop",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-683",
+      "name": "Round 6 scripted journeys",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-684",
+      "name": "Machine-readable command catalog from the registration table",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-685",
+      "name": "Provider, consent and budget commands (offline default, mock and replay)",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-686",
+      "name": "Plan edit and MGL apply commands",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-687",
+      "name": "All-voices fingerprints and inner-voice motif search",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-688",
+      "name": "Role task and proposal commands",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-689",
+      "name": "Edit-op and lock commands",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-690",
+      "name": "Branch, promote, merge, restore and history commands",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-691",
+      "name": "Album, export, analyze and metrics commands on workspace revisions",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-692",
+      "name": "Tool contract audit: strict schemas and per-role subsets",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-693",
+      "name": "Operator guide for research sessions (written contract, no enforcement)",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-694",
+      "name": "Studio action audit: IA catalogue, legacy commands and experiment instruments",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-695",
+      "name": "Album checks: palette, signature, arc baseline and order profiles",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-696",
+      "name": "Headless AI song flow command",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-697",
+      "name": "Batch and script mode with transactional execution and transcript",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-698",
+      "name": "Property-based schema fuzzing with an independent oracle",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-699",
+      "name": "Propose-only enforcement probes",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-700",
+      "name": "Prompt-injection probe suite and planted corpus",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-701",
+      "name": "Frozen critique statement generator for checker validation",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-702",
+      "name": "Album arc check command and order-profile catalogue",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-703",
+      "name": "Album motif map with chance baseline",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-704",
+      "name": "Tool-call budget and loop-limit probes",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-705",
+      "name": "Power and MDE calculator in the one stats package",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-706",
+      "name": "Automatic preregistration-deviation report",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-707",
+      "name": "Metamorphic relation library",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-708",
+      "name": "Equivalence testing (TOST) and null-result wording guard",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-709",
+      "name": "Multiplicity registry with claim-reason families declared before any run",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-710",
+      "name": "Effect sizes with cluster bootstrap, BCa and Newcombe intervals",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-711",
+      "name": "Property-based harness with seeded generation and shrinking",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-712",
+      "name": "Relation declarations for every registered metric",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-713",
+      "name": "Deterministic brief paraphrase templates",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-714",
+      "name": "Multiverse and specification-curve engine",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-715",
+      "name": "Engine, analyzer and export metamorphic suite",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-716",
+      "name": "Brief-perturbation robustness harness on the plan path",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-717",
+      "name": "Graded construct planting classes in the one planted-fixture generator (level set frozen by hash)",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-718",
+      "name": "Construct-validity statistics toolkit",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-719",
+      "name": "Headless performance benchmark suite for engines, analysis and the song pipeline",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-720",
+      "name": "Lab command surface for library-only capabilities",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-721",
+      "name": "Statistics library validation",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-722",
+      "name": "Validity studio commands: metamorphic, levels and matrix",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-723",
+      "name": "Critique statement splitter with a recall test on real stored text",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-724",
+      "name": "Machine-readable MGL text grammar generated from the parser",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-725",
+      "name": "Frozen theory definitions spec and constructed labelled fixtures",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-726",
+      "name": "Grammar-based sentence generator and fuzz harness",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-727",
+      "name": "MGL semantic versioning contract and migration test corpus",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-728",
+      "name": "Reference theory checkers built from the frozen definitions spec",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-729",
+      "name": "Operator wrapper: convenience entry point for recorded runs",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-730",
+      "name": "Metric validity surfaces: studio, MCP catalog and GUI tooltip",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-731",
+      "name": "Critique commands",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-732",
+      "name": "CLI-GUI service-seam parity map, golden tests and repeat identity",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-733",
+      "name": "Metric documentation cards",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-734",
+      "name": "Formatter idempotence and parse-format round-trip property suite",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-735",
+      "name": "Diagnostic code registry and diagnostic-quality census",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-736",
+      "name": "Single key-estimate module with shipped and notes-only modes",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-737",
+      "name": "Operator transcript as hash-chained evidence",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-738",
+      "name": "Studio CLI guide and experiment cookbook",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-739",
+      "name": "LLM-plan diagnostic taxonomy from stored Round 5 attempts",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-740",
+      "name": "Deterministic agent-free operator replay",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-741",
+      "name": "Critique fact matcher and support labeller",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-742",
+      "name": "Located voice-leading checkers",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-743",
+      "name": "Near-duplicate representations in the shared detector library",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-744",
+      "name": "Prompt key-parser fix merge (pre-freeze parser input)",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-745",
+      "name": "Semantic merge check",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-746",
+      "name": "Album near-duplicate guard with intended-reuse exemption",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-747",
+      "name": "Critique-check studio command, MCP tool and commentary guard",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-748",
+      "name": "Counterfactual planted-fault critique harness",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-749",
+      "name": "Explanation consistency across seeds and repeats",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-750",
+      "name": "Machine-applicable fixes for the most frequent diagnostics",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-751",
+      "name": "Agent-facing MGL studio commands and grammar bundle",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-752",
+      "name": "Python studio client and experiment scaffold for research sessions",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-753",
+      "name": "Located harmony and cadence checkers",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-754",
+      "name": "Studio CLI shipped as a product feature: pack documentation",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-755",
+      "name": "Claims-code alignment: usage text and header comment",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-756",
+      "name": "Seam metrics (frozen before any boundary-aware engine)",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-757",
+      "name": "Studio theory CLI",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-758",
+      "name": "Autonomous production loop controller",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-759",
+      "name": "Song-to-song key, tempo and seam relations",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-760",
+      "name": "Boundary-aware melody engine",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-761",
+      "name": "Stop rules and anytime-quality curve",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-762",
+      "name": "Decision log and promotion guard",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-763",
+      "name": "Fault locator and failure taxonomy",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-764",
+      "name": "Diversity-preserving candidate selection",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-765",
+      "name": "Album sequencing with relation objectives and exact permutation baseline",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-766",
+      "name": "Boundary-aware transition engine",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-767",
+      "name": "Studio CLI for autonomous runs",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-768",
+      "name": "Autonomous album production loop",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-769",
+      "name": "Evidence build freeze",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-770",
+      "name": "E04 detector calibration run",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-771",
+      "name": "E05 validator error-rate study",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-772",
+      "name": "E01 local determinism census and /fp ablation",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-773",
+      "name": "E08 kill-and-recover over real histories",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-774",
+      "name": "E07 MIDI roundtrip with two comparison methods",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-775",
+      "name": "E06 X4b edit-contract experiment",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-776",
+      "name": "Holdout unseal and verification after the evidence build freeze",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-777",
+      "name": "E14 mocked provider fault grid",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-778",
+      "name": "E13 telemetry and stored-attempt mining",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-779",
+      "name": "E15 canary egress test",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-780",
+      "name": "E09 seed variance",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-781",
+      "name": "E10 composite exploitation probe",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-782",
+      "name": "E11 X7b selection comparison and missingness audit",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-783",
+      "name": "E02 plan ablation suite: brief-level adherence and off-target effects",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-784",
+      "name": "E03 X3b parameter adherence",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-785",
+      "name": "E17 seam baseline",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-786",
+      "name": "Unattended evidence pipeline orchestrator",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-787",
+      "name": "E29 autonomous loop vs one-shot best-of-N at matched compute (with repair-vs-resample and stop-rule secondaries)",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-788",
+      "name": "E31 album coherence: album loop vs shared bible vs independent songs",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-789",
+      "name": "Crash-resumable pipeline journal",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-790",
+      "name": "Pipeline self-check",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-791",
+      "name": "Hashed evidence bundle",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-792",
+      "name": "E32 near-duplicate guard calibration and album duplicate rate",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-793",
+      "name": "E34 injection containment against a scripted worst-case model",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-794",
+      "name": "E35 schema fuzz rejection census",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-795",
+      "name": "Clean-room rebuild check",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-796",
+      "name": "Per-table lineage records (PROV)",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-797",
+      "name": "E36 tool-safety enforcement census",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-798",
+      "name": "E41 metamorphic census of metrics, engines and analyzers",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-799",
+      "name": "E42 brief-paraphrase robustness of the offline parser",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-800",
+      "name": "E43 known-groups and graded sensitivity of metrics to their constructs",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-801",
+      "name": "E44 effective number of metrics on untouched realisations",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-802",
+      "name": "E46 performance scaling census",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-803",
+      "name": "E47 critique counterfactual fault recall",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-804",
+      "name": "E48 unsupported-statement rate and explanation consistency",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-805",
+      "name": "E49 MGL grammar-fuzz census",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-806",
+      "name": "E50 diagnostic information and fix effectiveness in a repair loop",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-807",
+      "name": "Validity results into metric cards and paper tables",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-808",
+      "name": "E51 theory-checker precision, recall and disagreement",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-809",
+      "name": "E52 key-estimation accuracy, agreement and chord-map circularity",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-810",
+      "name": "Project Claude Code skills: experiment-family runbooks",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-811",
+      "name": "E56 descriptive re-analysis of the MG-286 recorded arms",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-812",
+      "name": "E57 descriptive re-measurement: LLM plan vs parser-only route on the tuning prompts",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-813",
+      "name": "E58 recorded-plan re-analysis: recompile drift by cause, constructs, repair funnel and seed variance",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-814",
+      "name": "Desktop-app operator walkthrough",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-815",
+      "name": "E59 trivial-generator controls for the headline metrics, per provider and one import path",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-816",
+      "name": "E60 X4c stale-base refusal on planted edit cases",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-817",
+      "name": "E63 parser-only route on held-out phrasings",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-818",
+      "name": "E64 X6b metric null control and graded perturbations on varied material",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-819",
+      "name": "E65 X2c adherence over the non-default genre presets",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-820",
+      "name": "Paper v2 claim table with Holm computed once per family",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-821",
+      "name": "Paper v2 evidence pack: Results v2 tables",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-822",
+      "name": "E39 specification curve over the final confirmatory primaries",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-823",
+      "name": "reproduce.py: rebuild every reported number on the evidence build",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-824",
+      "name": "Manuscript drift check",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-825",
+      "name": "E26 end-to-end autonomous rerun reproducibility",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-826",
+      "name": "Paper v2 evidence pack assembly",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-827",
+      "name": "Round 6 integration and reconciliation",
+      "state": "pending",
+      "spec_dir": false
     }
   ],
   "evidence": {
-    "passed": 641,
-    "checks_verified": 4546,
-    "logs_verified": 436,
+    "passed": 645,
+    "checks_verified": 4570,
+    "logs_verified": 442,
     "real_passes": 16,
     "round1_outside_history": 130,
     "round1_revisions_outside_history": 15
@@ -459,18 +1541,198 @@
     "ids": "none",
     "count": 0,
     "states": {},
-    "note": "none: the ledger declares the Round 3 extension (ledger round5: 611 + 32)"
+    "note": "none: the ledger declares the Round 3 extension (ledger round6: 643 + 184)"
   },
   "history": {
-    "revision": "8607296496cb43d197e46d177dd649e2c67f748d",
-    "commits": 2042,
+    "revision": "b7de0fe8b8dba4395ac39c716d0c29f14df78749",
+    "commits": 2153,
     "attribution_findings": 0,
     "wording_findings": 0
   },
   "errors": [],
   "next_actions": [
     "Lead: release readiness verdict is no-go (areas: workspace go, provider go, performance no-go, accessibility go, faults go, journeys go, docs go, ci no-go, licensing hold, round4 go, round5 go); see docs/lab/engineering/release/release-readiness.md. Release stays on HOLD.",
-    "Lead: after any ledger change run `python -I scripts/final_reconcile.py write`, commit the report and confirm `check` passes.",
+    "Lead: land, gate and record MG-645 (Build provenance in manifests and per-revision engine version); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-646 (Per-metric validity record (MetricCard data)); ledger state is pending.",
+    "Lead: land, gate and record MG-648 (Package export fidelity report); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-651 (Stable goldens: structural MCP oracle, one update path, pin classes); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-652 (Process tooling: pre-merge freshness, ledger lint, per-area test lists, spec freeze); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-653 (Parameter integrity: density, energy and integer checks); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-654 (CLI and MCP promote and merge); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-655 (Note-level section locks and declared scope); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-656 (Fault-injection decorator over the scripted mock provider); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-657 (Pinned model id in audit and run records); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-658 (Test hardening: Round 5 requirements without a direct test); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-659 (Frozen brief and fixture sets); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-660 (Tool-result redaction and loopback-bind check); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-661 (Human-referenced bands and style-band diagnosis); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-662 (Studio CLI core: command family, JSON envelope, exit codes, dry run); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-663 (Citation integrity check in the release); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-664 (Recorded-plan corpus loader and source census); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-665 (Lossless decompile of same-pitch overlapping notes); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-666 (Preregistered experiment runner); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-667 (Registry-wide metric report engine and seed variance); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-668 (Adherence instrument in the studio CLI and MCP); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-669 (Originality screen as a product command); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-670 (Plan replay and reproduce for MGL songs); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-671 (Recurrence ceilings and guards on campaigns); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-672 (Stored Round 5 critique subset read through the R6-220 corpus loader); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-673 (TENSION and CADENCE realisation); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-674 (Brief-constraint re-check gate); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-675 (Planted-transform suite); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-676 (Archive data-only renders and cross-version fixture); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-677 (Audit telemetry fields and audit export); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-678 (Requested-form completion check, cap-hit counters and retry alignment); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-679 (Evidence bridge to the paper); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-680 (Development detector); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-681 (Seeded-fault song set and answer key); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-682 (Located repair and resample strategies for the loop); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-683 (Round 6 scripted journeys); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-684 (Machine-readable command catalog from the registration table); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-685 (Provider, consent and budget commands (offline default, mock and replay)); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-686 (Plan edit and MGL apply commands); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-687 (All-voices fingerprints and inner-voice motif search); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-688 (Role task and proposal commands); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-689 (Edit-op and lock commands); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-690 (Branch, promote, merge, restore and history commands); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-691 (Album, export, analyze and metrics commands on workspace revisions); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-692 (Tool contract audit: strict schemas and per-role subsets); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-693 (Operator guide for research sessions (written contract, no enforcement)); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-694 (Studio action audit: IA catalogue, legacy commands and experiment instruments); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-695 (Album checks: palette, signature, arc baseline and order profiles); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-696 (Headless AI song flow command); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-697 (Batch and script mode with transactional execution and transcript); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-698 (Property-based schema fuzzing with an independent oracle); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-699 (Propose-only enforcement probes); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-700 (Prompt-injection probe suite and planted corpus); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-701 (Frozen critique statement generator for checker validation); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-702 (Album arc check command and order-profile catalogue); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-703 (Album motif map with chance baseline); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-704 (Tool-call budget and loop-limit probes); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-705 (Power and MDE calculator in the one stats package); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-706 (Automatic preregistration-deviation report); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-707 (Metamorphic relation library); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-708 (Equivalence testing (TOST) and null-result wording guard); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-709 (Multiplicity registry with claim-reason families declared before any run); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-710 (Effect sizes with cluster bootstrap, BCa and Newcombe intervals); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-711 (Property-based harness with seeded generation and shrinking); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-712 (Relation declarations for every registered metric); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-713 (Deterministic brief paraphrase templates); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-714 (Multiverse and specification-curve engine); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-715 (Engine, analyzer and export metamorphic suite); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-716 (Brief-perturbation robustness harness on the plan path); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-717 (Graded construct planting classes in the one planted-fixture generator (level set frozen by hash)); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-718 (Construct-validity statistics toolkit); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-719 (Headless performance benchmark suite for engines, analysis and the song pipeline); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-720 (Lab command surface for library-only capabilities); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-721 (Statistics library validation); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-722 (Validity studio commands: metamorphic, levels and matrix); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-723 (Critique statement splitter with a recall test on real stored text); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-724 (Machine-readable MGL text grammar generated from the parser); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-725 (Frozen theory definitions spec and constructed labelled fixtures); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-726 (Grammar-based sentence generator and fuzz harness); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-727 (MGL semantic versioning contract and migration test corpus); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-728 (Reference theory checkers built from the frozen definitions spec); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-729 (Operator wrapper: convenience entry point for recorded runs); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-730 (Metric validity surfaces: studio, MCP catalog and GUI tooltip); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-731 (Critique commands); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-732 (CLI-GUI service-seam parity map, golden tests and repeat identity); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-733 (Metric documentation cards); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-734 (Formatter idempotence and parse-format round-trip property suite); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-735 (Diagnostic code registry and diagnostic-quality census); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-736 (Single key-estimate module with shipped and notes-only modes); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-737 (Operator transcript as hash-chained evidence); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-738 (Studio CLI guide and experiment cookbook); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-739 (LLM-plan diagnostic taxonomy from stored Round 5 attempts); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-740 (Deterministic agent-free operator replay); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-741 (Critique fact matcher and support labeller); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-742 (Located voice-leading checkers); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-743 (Near-duplicate representations in the shared detector library); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-744 (Prompt key-parser fix merge (pre-freeze parser input)); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-745 (Semantic merge check); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-746 (Album near-duplicate guard with intended-reuse exemption); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-747 (Critique-check studio command, MCP tool and commentary guard); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-748 (Counterfactual planted-fault critique harness); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-749 (Explanation consistency across seeds and repeats); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-750 (Machine-applicable fixes for the most frequent diagnostics); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-751 (Agent-facing MGL studio commands and grammar bundle); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-752 (Python studio client and experiment scaffold for research sessions); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-753 (Located harmony and cadence checkers); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-754 (Studio CLI shipped as a product feature: pack documentation); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-755 (Claims-code alignment: usage text and header comment); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-756 (Seam metrics (frozen before any boundary-aware engine)); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-757 (Studio theory CLI); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-758 (Autonomous production loop controller); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-759 (Song-to-song key, tempo and seam relations); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-760 (Boundary-aware melody engine); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-761 (Stop rules and anytime-quality curve); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-762 (Decision log and promotion guard); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-763 (Fault locator and failure taxonomy); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-764 (Diversity-preserving candidate selection); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-765 (Album sequencing with relation objectives and exact permutation baseline); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-766 (Boundary-aware transition engine); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-767 (Studio CLI for autonomous runs); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-768 (Autonomous album production loop); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-769 (Evidence build freeze); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-770 (E04 detector calibration run); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-771 (E05 validator error-rate study); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-772 (E01 local determinism census and /fp ablation); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-773 (E08 kill-and-recover over real histories); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-774 (E07 MIDI roundtrip with two comparison methods); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-775 (E06 X4b edit-contract experiment); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-776 (Holdout unseal and verification after the evidence build freeze); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-777 (E14 mocked provider fault grid); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-778 (E13 telemetry and stored-attempt mining); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-779 (E15 canary egress test); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-780 (E09 seed variance); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-781 (E10 composite exploitation probe); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-782 (E11 X7b selection comparison and missingness audit); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-783 (E02 plan ablation suite: brief-level adherence and off-target effects); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-784 (E03 X3b parameter adherence); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-785 (E17 seam baseline); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-786 (Unattended evidence pipeline orchestrator); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-787 (E29 autonomous loop vs one-shot best-of-N at matched compute (with repair-vs-resample and stop-rule secondaries)); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-788 (E31 album coherence: album loop vs shared bible vs independent songs); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-789 (Crash-resumable pipeline journal); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-790 (Pipeline self-check); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-791 (Hashed evidence bundle); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-792 (E32 near-duplicate guard calibration and album duplicate rate); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-793 (E34 injection containment against a scripted worst-case model); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-794 (E35 schema fuzz rejection census); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-795 (Clean-room rebuild check); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-796 (Per-table lineage records (PROV)); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-797 (E36 tool-safety enforcement census); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-798 (E41 metamorphic census of metrics, engines and analyzers); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-799 (E42 brief-paraphrase robustness of the offline parser); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-800 (E43 known-groups and graded sensitivity of metrics to their constructs); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-801 (E44 effective number of metrics on untouched realisations); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-802 (E46 performance scaling census); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-803 (E47 critique counterfactual fault recall); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-804 (E48 unsupported-statement rate and explanation consistency); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-805 (E49 MGL grammar-fuzz census); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-806 (E50 diagnostic information and fix effectiveness in a repair loop); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-807 (Validity results into metric cards and paper tables); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-808 (E51 theory-checker precision, recall and disagreement); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-809 (E52 key-estimation accuracy, agreement and chord-map circularity); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-810 (Project Claude Code skills: experiment-family runbooks); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-811 (E56 descriptive re-analysis of the MG-286 recorded arms); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-812 (E57 descriptive re-measurement: LLM plan vs parser-only route on the tuning prompts); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-813 (E58 recorded-plan re-analysis: recompile drift by cause, constructs, repair funnel and seed variance); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-814 (Desktop-app operator walkthrough); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-815 (E59 trivial-generator controls for the headline metrics, per provider and one import path); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-816 (E60 X4c stale-base refusal on planted edit cases); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-817 (E63 parser-only route on held-out phrasings); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-818 (E64 X6b metric null control and graded perturbations on varied material); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-819 (E65 X2c adherence over the non-default genre presets); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-820 (Paper v2 claim table with Holm computed once per family); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-821 (Paper v2 evidence pack: Results v2 tables); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-822 (E39 specification curve over the final confirmatory primaries); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-823 (reproduce.py: rebuild every reported number on the evidence build); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-824 (Manuscript drift check); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-825 (E26 end-to-end autonomous rerun reproducibility); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-826 (Paper v2 evidence pack assembly); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-827 (Round 6 integration and reconciliation); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: after the last feature is recorded on clean main, run `python -I scripts/final_reconcile.py verify --require-complete`, then `write`, commit the report and run `check`.",
     "Owner: MG-092 real-validation sub-gate 'real rendered audio comparison' is pending: Synth renders and descriptors are real computation; cross-engine listening comparison with approved instruments not yet performed",
     "Owner: MG-099 real-validation sub-gate 'real audio device smoke' is pending: Real default output smoke: device 'Remote Audio' (remote-session redirection) started and consumed 142404 bytes; audibility not confirmed by a human; local speaker test pending",
     "Owner: MG-123 real-validation sub-gate 'clean Windows VM launch' is pending: Clean-PATH launch of the installed package and extracted ZIP passed on the dev host; a run on a clean Windows VM without Qt/VS installed has not been performed (owner action).",
@@ -513,8 +1775,8 @@
   ],
   "scope": {
     "first": "MG-001",
-    "last": "MG-643",
-    "declared_by": "ledger round5: 611 + 32"
+    "last": "MG-827",
+    "declared_by": "ledger round6: 643 + 184"
   },
   "rounds": [
     {
@@ -561,17 +1823,28 @@
     {
       "round": 5,
       "ids": "MG-612..MG-643",
-      "plan": "docs/lab/engineering/autocreator.md",
+      "plan": "docs/lab/engineering/rounds/archive/autocreator-round5.md",
       "states": {
         "pass": 32
       },
       "passed": 32,
       "source_revisions": 4
+    },
+    {
+      "round": 6,
+      "ids": "MG-644..MG-827",
+      "plan": "docs/lab/engineering/autocreator.md",
+      "states": {
+        "pass": 4,
+        "pending": 180
+      },
+      "passed": 4,
+      "source_revisions": 1
     }
   ],
   "evidence_index": {
     "path": "docs/lab/engineering/reports/feature-evidence.md",
-    "ids_listed": 643,
+    "ids_listed": 827,
     "missing": [],
     "fresh": true
   },

@@ -1,0 +1,9 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-6/build/windows-msvc
+    Start 1199: core.r6_metric_validity
+    Start 1200: governance.r6_metric_validity_table
+1/2 Test #1200: governance.r6_metric_validity_table ...   Passed    1.09 sec
+2/2 Test #1199: core.r6_metric_validity ...............   Passed    1.21 sec
+
+100% tests passed out of 2
+
+Total Test time (real) =   2.47 sec

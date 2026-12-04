@@ -38,6 +38,7 @@ def pre_extend_ledger() -> dict:
     d["features"] = [f for f in d["features"] if int(f["id"][3:]) <= 581]
     d.pop("round4", None)
     d.pop("round5", None)  # MG-612: the live ledger may already declare Round 5 (MG-612..MG-643)
+    d.pop("round6", None)  # MG-644: and Round 6 (MG-644..MG-827)
     # the live ledger may already point at a Round 4 feature; before the extend the current feature must be a
     # pre-Round-4 one
     if int(str(d.get("current", "MG-001"))[3:]) > 581:
@@ -155,7 +156,7 @@ class ExtendCliTest(unittest.TestCase):
         self.assertFalse(self.ledger.with_suffix(".json.tmp").exists())
 
     def test_unsupported_round(self):
-        r = run(self.ledger, "extend", "--round", "6")  # MG-612: rounds 4 and 5 are supported
+        r = run(self.ledger, "extend", "--round", "7")  # MG-644: rounds 4, 5 and 6 are supported
         self.assertEqual(r.returncode, 2, r.stdout + r.stderr)
 
     def test_manifest_check_and_write(self):
@@ -304,8 +305,8 @@ class ValidatorScopeTest(unittest.TestCase):
 
     def test_declared_beyond_plan(self):
         d = copy.deepcopy(self.post)
-        d["round4"]["new_count"] = 70  # MG-612: the plan now defines MG-001..MG-643
-        self.assertIn("declares 651", "\n".join(self.errors(d)))
+        d["round4"]["new_count"] = 300  # MG-644: the plan now defines MG-001..MG-827
+        self.assertIn("declares 881", "\n".join(self.errors(d)))
 
     def test_round4_record_predecessor_drift(self):
         d = copy.deepcopy(self.post)
@@ -397,8 +398,8 @@ class ReportsTest(unittest.TestCase):
             self.assertEqual(r["errors"], [], r["errors"][:5])
             self.assertEqual(r["scope"]["last"], "MG-581")
             # MG-611 owner amendment and, since MG-612, the Round 5 plan entries are planned too
-            self.assertEqual(r["planned"]["ids"], "MG-582..MG-643")
-            self.assertEqual(r["planned"]["count"], 62)
+            self.assertEqual(r["planned"]["ids"], "MG-582..MG-827")
+            self.assertEqual(r["planned"]["count"], 246)
             p.write_text(json.dumps(self.post), encoding="utf-8")
             r = final_reconcile.Reconciler(ROOT, head(), ledger_path=p).run()
             self.assertEqual(r["scope"]["last"], "MG-610")
