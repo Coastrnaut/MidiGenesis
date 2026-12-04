@@ -1,0 +1,33 @@
+{
+ "feature": "MG-672",
+ "r6_id": "R6-160",
+ "kind": "research-only",
+ "revision_tested": "5b863ec580af974f767fcdaf0d36d04cdf1b4127",
+ "note": "configure only (no native build); core-release build and tests skipped (research-only, B6: the gate covers them); home paths redacted to %USERPROFILE% before hashing",
+ "logs": [
+  {
+   "file": "red.log",
+   "command": "python -I tests/r6/critique/stored/test_critique_stored_corpus.py (before the builder existed)",
+   "exit_code": 1,
+   "sha256": "dae04a37b910a864ab5f7b8c85950e578b14ccacd78e6fadb7485786ce6934be"
+  },
+  {
+   "file": "count-check.log",
+   "command": "ctest --preset windows-msvc-release -N -R \"^(governance\\.r6_critique_stored_corpus)\" (Total Tests: 1)",
+   "exit_code": 0,
+   "sha256": "eb0240e874bf0b3d8ca118db94cdfef9c3517fcf83b7721eb401202324d0b2fb"
+  },
+  {
+   "file": "named-test.log",
+   "command": "R6RX='^^(governance\\.r6_critique_stored_corpus)' ctest --preset windows-msvc-release -R %R6RX% -j 8 (1/1 passed)",
+   "exit_code": 0,
+   "sha256": "559b30ba505170ff7e62e8116cdc08d96821d4e8557050cb3355b53b4f6c3208"
+  },
+  {
+   "file": "governance-docs.log",
+   "command": "ctest --preset windows-msvc-release -R \"^(governance|docs)\\.\" -j 8 (137/145 passed; 8 binary-dependent failures in a configure-only tree: governance.workspace_fault_oracle, governance.workspace_sqlite_oracle, governance.workspace_envelope_oracle, docs.check, docs.mgl_grammar_complete, docs.check_negative, docs.song_album_guide_mg640, docs.song_album_guide_negative)",
+   "exit_code": 8,
+   "sha256": "61932088c6d1f8153852f30370f2ddc12f16cfd8285cab9173d42f333bf74065"
+  }
+ ]
+}

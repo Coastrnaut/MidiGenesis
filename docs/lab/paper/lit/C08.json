@@ -30,7 +30,8 @@
      "counterevidence": "Table 1: MIDI key events scored 0.400 overall and 0.167 for C-major events against Beatles annotations.",
      "cache_sha256": "56580b4aa60d796b4daee4fd7a8a843a2c272f36c3ecae4fbb2d32f633f98163",
      "revision": 2,
-     "change": "limitations extended per review (device framing; weak transfer of meta-event unreliability)"
+     "change": "limitations extended per review (device framing; weak transfer of meta-event unreliability)",
+     "music_domain": true
     },
     {
      "work_key": "arxiv:2008.01951",
@@ -54,7 +55,8 @@
      "cache_sha256": "c9cea32c21645d0512cc451226d687d2b7c567866fb92953644902ef67a2f7c4",
      "revision": 2,
      "change": "published ISMIR 2020 version recorded (Zenodo ISMIR record 4245380, PDF read: same Sec 3.1/Table 2 text); arXiv:2008.01951 kept as preprint ID",
-     "directness_note": "RP-145 reconcile: relabelled indirect for C08-R1 (capability description, no measured exchange fidelity), per redteam-C08.json R1 directness_disputes."
+     "directness_note": "RP-145 reconcile: relabelled indirect for C08-R1 (capability description, no measured exchange fidelity), per redteam-C08.json R1 directness_disputes.",
+     "music_domain": true
     },
     {
      "work_key": "arxiv:2206.01071",
@@ -78,7 +80,8 @@
      "cache_sha256": "3dea57b86b6bf31fcc9b6f7a123addc9d83790974fc294964dbce75663bfe36e",
      "revision": 2,
      "change": "published MEC 2022 identity recorded (arXiv journal_ref + DataCite); full author list; published PDF not accessible, so arXiv text remains the read version",
-     "directness_note": "RP-145 reconcile: relabelled indirect for C08-R1 (software description), per redteam-C08.json R1 directness_disputes."
+     "directness_note": "RP-145 reconcile: relabelled indirect for C08-R1 (software description), per redteam-C08.json R1 directness_disputes.",
+     "music_domain": true
     },
     {
      "work_key": "doi:10.1017/S1355771806001543",
@@ -105,7 +108,8 @@
      "verdict_proposed": "include",
      "revision": 3,
      "scout": "repro",
-     "merged_from": "scout-repro"
+     "merged_from": "scout-repro",
+     "music_domain": true
     }
    ],
    "contrary": [
@@ -351,7 +355,8 @@
      "cache_sha256": "56580b4aa60d796b4daee4fd7a8a843a2c272f36c3ecae4fbb2d32f633f98163",
      "revision": 2,
      "change": "missed qualifiers from Sec 2.3/4.2 added per review; entailment narrowed",
-     "directness_note": "RP-145 reconcile: support side relabelled indirect (format description); the Sec 4.2 measurement is counted only as contrary, per redteam-C08.json R2 directness_disputes and cherry_picking."
+     "directness_note": "RP-145 reconcile: support side relabelled indirect (format description); the Sec 4.2 measurement is counted only as contrary, per redteam-C08.json R2 directness_disputes and cherry_picking.",
+     "music_domain": true
     },
     {
      "work_key": "doi:10.1145/3394171.3413671",
@@ -374,7 +379,8 @@
      "counterevidence": "none found",
      "cache_sha256": "fc12c62131a7e2663e29ed620719702aa0f92a5b7f79c63e87ee3c4bcd19fc95",
      "use": "encoding clause only",
-     "directness_note": "RP-145 reconcile: supports only the clause that the timing encoding decides which metrical information is explicit (neural-model representation, not file timing), per redteam-C08.json R2 overstated_links."
+     "directness_note": "RP-145 reconcile: supports only the clause that the timing encoding decides which metrical information is explicit (neural-model representation, not file timing), per redteam-C08.json R2 overstated_links.",
+     "music_domain": true
     },
     {
      "work_key": "arxiv:2310.08497",
@@ -397,7 +403,8 @@
      "counterevidence": "none found",
      "cache_sha256": "9ba1e23cb34a27e248b0324d71f8057f9d7ab44bab2e7cb50ad9726a354083be",
      "revision": 2,
-     "change": "published ISMIR 2023 version recorded (Zenodo ISMIR record 10265229, PDF read: TimeShift vs Bar+Position and downsampling text confirmed); arXiv:2310.08497 kept as preprint ID"
+     "change": "published ISMIR 2023 version recorded (Zenodo ISMIR record 10265229, PDF read: TimeShift vs Bar+Position and downsampling text confirmed); arXiv:2310.08497 kept as preprint ID",
+     "music_domain": true
     },
     {
      "work_key": "doi:10.5281/zenodo.3527749",
@@ -429,7 +436,8 @@
      "use": "context only",
      "counted": false,
      "directness_note": "RP-145 reconcile: not counted toward C08-R2 (audio-annotation timing, an analogy), per redteam-C08.json R2 overstated_links.",
-     "review_verdict_round4": "partial (not counted; review-round4-C08.json)"
+     "review_verdict_round4": "partial (not counted; review-round4-C08.json)",
+     "music_domain": true
     },
     {
      "work_key": "doi:10.48550/arxiv.2410.00210",
@@ -458,7 +466,9 @@
      "counterevidence": "Same row: 13.63% duration and 3.41% staff errors; stems not representable in MIDI. The narrowed reason disclaims notated-duration preservation.",
      "source_url": "https://arxiv.org/pdf/2410.00210",
      "source_url_note": "arXiv API (2026-12-03) lists v1 as the only version; the cached docs/lab/pdf/arxiv-2410.00210.pdf is stamped arXiv:2410.00210v1 (sha256 e7c1cfa0... recomputed), so the unversioned PDF URL serves the cached version.",
-     "round4_fix": "review-round4-C08.json: 0.00 MusicXML row is the reference, not the authors' tokenization (Ours 2.64/0.40/3.72/0.01/1.54); source_url added; supports the duration clause only."
+     "round4_fix": "review-round4-C08.json: 0.00 MusicXML row is the reference, not the authors' tokenization (Ours 2.64/0.40/3.72/0.01/1.54); source_url added; supports the duration clause only.",
+     "version": "preprint (arXiv 2410.00210v1 read; published at ISMIR 2024)",
+     "music_domain": true
     }
    ],
    "contrary": [
@@ -619,7 +629,8 @@
      "cache_sha256": "c9cea32c21645d0512cc451226d687d2b7c567866fb92953644902ef67a2f7c4",
      "revision": 2,
      "change": "published ISMIR 2020 version recorded (Zenodo ISMIR record 4245380, PDF read: same Sec 3.1/Table 2 text); arXiv:2008.01951 kept as preprint ID",
-     "directness_note": "RP-145 reconcile: relabelled indirect for C08-R3 (design statement), per redteam-C08.json R3 directness_disputes."
+     "directness_note": "RP-145 reconcile: relabelled indirect for C08-R3 (design statement), per redteam-C08.json R3 directness_disputes.",
+     "music_domain": true
     },
     {
      "work_key": "arxiv:2206.01071",
@@ -633,8 +644,8 @@
      "url": "https://arxiv.org/abs/2206.01071",
      "version": "preprint",
      "access": "full_text",
-     "locator": "Sec 1; Sec 3.1",
-     "finding": "Score formats such as MusicXML and MEI arrange notes in measures, beats, parts and voices and encode time signature, pitch spelling and key signature; these must be inferred when a score is loaded from MIDI.",
+     "locator": "Introduction (unnumbered, arXiv p.2); Sec 2.4 (arXiv p.5); Sec 3.1 (arXiv p.6)",
+     "finding": "Score formats such as MusicXML and MEI arrange notes in measures, beats, parts and voices and encode time signature, pitch spelling and key signature; when a score is loaded from MIDI, Partitura infers the missing information (especially pitch spelling and voices, and the key signature by estimation) with its analysis tools.",
      "entailment": "Confirms MusicXML carries score-level structure MIDI lacks.",
      "context": "Symbolic music processing library",
      "limitations": "arXiv text read (published MEC 2022 PDF not obtained); design statement",
@@ -643,7 +654,8 @@
      "cache_sha256": "3dea57b86b6bf31fcc9b6f7a123addc9d83790974fc294964dbce75663bfe36e",
      "revision": 2,
      "change": "published MEC 2022 identity recorded (arXiv journal_ref + DataCite); full author list; published PDF not accessible, so arXiv text remains the read version",
-     "directness_note": "RP-145 reconcile: relabelled indirect for C08-R3 (software description), per redteam-C08.json R3 directness_disputes."
+     "directness_note": "RP-145 reconcile: relabelled indirect for C08-R3 (software description), per redteam-C08.json R3 directness_disputes.",
+     "music_domain": true
     },
     {
      "work_key": "url:ismir2010.ismir.net/proceedings/ismir2010-108.pdf",
@@ -664,7 +676,8 @@
      "limitations": "2010 capability description",
      "directness": "indirect",
      "counterevidence": "none found",
-     "cache_sha256": "dcbfa07f7a40db60982cf2c5d8d07ac91445dc93bfa390d51e0d35f7236c5c57"
+     "cache_sha256": "dcbfa07f7a40db60982cf2c5d8d07ac91445dc93bfa390d51e0d35f7236c5c57",
+     "music_domain": true
     },
     {
      "work_key": "doi:10.48550/arxiv.2410.00210",
@@ -693,7 +706,9 @@
      "counterevidence": "Same table: the MusicXML-derived tokenization still had 2.64% missing notes and 1.54% stem errors; Octuple (MIDI-like) tokens lost far more than the MusicXML-derived tokenization (17.51% duration, 16.34% staff); nothing here tests reader-to-reader agreement on MusicXML.",
      "source_url": "https://arxiv.org/pdf/2410.00210",
      "source_url_note": "arXiv API (2026-12-03) lists v1 as the only version; the cached docs/lab/pdf/arxiv-2410.00210.pdf is stamped arXiv:2410.00210v1 (sha256 e7c1cfa0... recomputed), so the unversioned PDF URL serves the cached version.",
-     "round4_fix": "review-round4-C08.json: 0.00 MusicXML row is the reference; corrected to Ours 2.64/0.40/3.72/0.01/1.54 vs MIDI 3.04/4.64/13.63/3.41; source_url added; fewer errors, not none."
+     "round4_fix": "review-round4-C08.json: 0.00 MusicXML row is the reference; corrected to Ours 2.64/0.40/3.72/0.01/1.54 vs MIDI 3.04/4.64/13.63/3.41; source_url added; fewer errors, not none.",
+     "version": "preprint (arXiv 2410.00210v1 read; published at ISMIR 2024)",
+     "music_domain": true
     }
    ],
    "contrary": [
@@ -968,7 +983,8 @@
      "cache_sha256": "b17cf9010faf743c1ccf13a7bd79f2466795c26bde35b70099ff72032d65822a",
      "revision": 2,
      "change": "finding narrowed to rhythmic content; Sec 4 ill-formed-XML limitation added per review",
-     "redteam_note": "RP-145 reconcile: entailment narrowed from \"exactly what makes score differences enumerable and measurable\" to enumerability of a difference list for one tool."
+     "redteam_note": "RP-145 reconcile: entailment narrowed from \"exactly what makes score differences enumerable and measurable\" to enumerability of a difference list for one tool.",
+     "music_domain": true
     },
     {
      "work_key": "url:ismir2018.ismir.net/doc/pdfs/148_Paper.pdf",
@@ -989,7 +1005,8 @@
      "limitations": "Designed for transcription; excludes typesetting, so notation-only losses are invisible",
      "directness": "indirect",
      "counterevidence": "none found",
-     "cache_sha256": "b2fb45cf0b48e37ace22247d8c7d0ba20082b6913b8942518bc8349dd894b02f"
+     "cache_sha256": "b2fb45cf0b48e37ace22247d8c7d0ba20082b6913b8942518bc8349dd894b02f",
+     "music_domain": true
     },
     {
      "work_key": "url:colinraffel.com/publications/ismir2014mir_eval.pdf",
@@ -1010,7 +1027,8 @@
      "limitations": "Audio-derived annotations, not symbolic file roundtrips",
      "directness": "indirect",
      "counterevidence": "none found",
-     "cache_sha256": "fb9f97f66c4aff7caa1e44c7f419d5ce0bd7bd83f14a8dc5fad37c1c85046613"
+     "cache_sha256": "fb9f97f66c4aff7caa1e44c7f419d5ce0bd7bd83f14a8dc5fad37c1c85046613",
+     "music_domain": true
     },
     {
      "work_key": "doi:10.5281/zenodo.1418160",
@@ -1025,7 +1043,7 @@
      "version": "published",
      "access": "full_text",
      "locator": "Sec 3.3 'Assessing some metrics' and Table 1, pp.161-162; Sec 5 p.162",
-     "finding": "Four automatic MusicXML comparison metrics (Levenshtein distance on canonized MusicXML, tree edit distance, tree edit distance with note flattening, LilyPond string distance) were scored against 1230 human cost-to-correct judgements; the music-aware TEDn agreed best (Spearman about 0.57 against an estimated human-consensus ceiling of about 0.82), while plain formatting canonization (c14n) agreed least (about 0.33).",
+     "finding": "Four automatic MusicXML comparison metrics (Levenshtein distance on canonized MusicXML, tree edit distance, tree edit distance with note flattening, LilyPond string distance) were scored against 1230 human cost-to-correct judgements; the music-aware TEDn agreed best (Spearman about 0.57 against an estimated human-consensus ceiling of about 0.81), while plain formatting canonization (c14n) agreed least (about 0.33).",
      "entailment": "Shows that canonized MusicXML can be compared to yield a measurable difference score whose agreement with human judgements can itself be measured, and that music-aware canonical comparison measures differences better than formatting normalization alone.",
      "context": "Evaluation methodology for optical music recognition output (MusicXML), with a human-judgement corpus",
      "limitations": "Small synthetic test cases; agreement is moderate and annotator agreement fell with editor experience; OMR rather than generator roundtrips",
@@ -1033,7 +1051,8 @@
      "counterevidence": "Table 1: even the best metric reaches only about 70% of the estimated human ceiling (normalized Spearman 0.70); the trivial c14n baseline is weakest (0.33, normalized 0.41).",
      "cache_sha256": "304f3b38e01ae9f78bb927f5a40dd7dc19ca013bdb50a5720a8b36f0fc9f0ca6",
      "change": "new supporting work for thin reason C08-R4",
-     "revision": 2
+     "revision": 2,
+     "music_domain": true
     },
     {
      "work_key": "doi:10.1007/978-3-031-70552-6_4",
@@ -1057,7 +1076,8 @@
      "cache_sha256": "315d99fcb4a331c5ff22728ad1e2052ea4b4a15cc19ad28e945160d7619d7618",
      "change": "new supporting work for thin reason C08-R4",
      "revision": 2,
-     "redteam_note": "RP-145 reconcile: entailment narrowed (one metric through one canonicalizer), per redteam-C08.json R4 overstated_links and cherry_picking."
+     "redteam_note": "RP-145 reconcile: entailment narrowed (one metric through one canonicalizer), per redteam-C08.json R4 overstated_links and cherry_picking.",
+     "music_domain": true
     },
     {
      "work_key": "doi:10.1145/3273024.3273027",
@@ -1084,7 +1104,8 @@
      "verdict_proposed": "include",
      "revision": 3,
      "scout": "repro",
-     "merged_from": "scout-repro"
+     "merged_from": "scout-repro",
+     "music_domain": true
     },
     {
      "work_key": "url:music-encoding.org/conference/abstracts/abstracts_mec2019/The%20effects%20of%20translation%20between%20the%20Humdrum%20%20Lilypond%20%20MEI%20%20and%20MusicXML.pdf",
@@ -1116,7 +1137,8 @@
      "program_url": "https://music-encoding.org/conference/2019/program/",
      "use": "corroboration only",
      "counted": false,
-     "redteam_note": "RP-145 reconcile: stays partial, corroboration only, not counted (red team: acceptable as direct but not countable)."
+     "redteam_note": "RP-145 reconcile: stays partial, corroboration only, not counted (red team: acceptable as direct but not countable).",
+     "music_domain": true
     },
     {
      "work_key": "doi:10.1038/s41597-025-04976-z",
@@ -1144,7 +1166,8 @@
      "revision": 3,
      "scout": "repro",
      "merged_from": "scout-repro",
-     "use": "context only"
+     "use": "context only",
+     "music_domain": true
     }
    ],
    "contrary": [
@@ -1421,7 +1444,33 @@
   "2026-12-03 RP-125 (review-round5-C08.json) revised_claim: \"tempo changes after the first bar\" -> \"tempo changes after the first tick\"; previous wording: \"Editable symbolic outputs in standard formats (MIDI, MusicXML) use formats that named tools read, and roundtrip differences can be enumerated after normalisation for a named comparison tool and metric. Neither format holds all the information (MIDI lacks notated structure; MusicXML is weaker on playback data), readers and converters differ in what they keep from the same file, and loss counts change with the comparison tool and metric, so results hold only for a named tool pair and metric. Deterministic or lossless roundtrip is not a format property and is not claimed: the only roundtrip measured in this paper is MGL compile-decompile-compile (X5, identical in 21 of 44), and no MIDI or MusicXML export and re-import was run. The MidiGenesis bundle MusicXML export also drops content without listing it among the unsupported features it reports (tempo changes after the first bar, key changes, differing durations within one chord, duplicate pitches), MIDI export version 2 rewrites same-pitch overlaps without a per-file count, and the MusicXML structure check runs only in the MCP export tool; these are known drops, not enumerated differences.\"",
   "2026-12-03 RP-125 (review-round5-C08.json) gaps: \"src/midi/smf.cpp:231-245\" -> \"src/midi/smf.cpp:231-251, applied at :317\"; previous wording: \"No peer-reviewed study measuring MIDI/MusicXML roundtrip losses of generated material was found; for human scores, Beyer and Dai 2024 (Table 5) measured a MusicXML-to-MIDI (MuseScore 4.0)-to-score reconstruction (13.63% durations, 3.04% missing, 4.64% extra, 3.41% staff), added in the RP-145 reconcile; C08-R4 support comes from score-diff and OMR evaluation work, and the paper's own roundtrip experiment must be labelled as repository evidence. Good's MusicXML papers were not obtained in full; MIDI and MusicXML specifications are standards and are not counted. Partitura read as arXiv text (published MEC 2022 PDF not accessible). Torras et al. 2024 (IJDAR, unified OMR representation) and the Sheet Music Benchmark were screened but not used in rounds 1-3; the RP-145 reconcile merged both as C08-R4 contrary evidence. Evidence round 2 (worker ev2-d, 2026-12-03): all four reasons already had 3 countable links with at least 1 direct, so no links were added; argument notes added. Code alignment (2026-12-03, origin/main): bundle MusicXML export writes tempo and key only at bar 1, gives each chord one duration and removes duplicate pitches, without adding these to its unsupported list (src/export/package.cpp:223, :229, :244, :249-250; the list is built at :186-310); SMF v2 resolves same-pitch overlaps (src/midi/smf.cpp:231-245) without a count; checkMusicXmlStructure runs only in the MCP export tool (src/mcp/export_tools.cpp:116).\"",
   "2026-12-04 review-round6-C08: Géré et al. contrary reviewed; finding, locator and limitations corrected; node qualifier '42%' -> '28%' (42% is all flagged errors, 28% the duration conflicts); X8 added to node Experiments; cache paths docs/pdf -> docs/lab/pdf.",
-  "2026-12-04 review-round7-C08: the 17 RP-145 reconcile entries marked 'awaiting re-review' checked against rounds 4-5 and the sources and flipped to reviewed; Wang et al. 2026 C08-R4 contrary quote \"Choosing a different sub-score therefore changes the conclusion\" -> \"Choosing a different subscore therefore changes the conclusion\" (source spelling); Sheet Music Benchmark limitations \"Screened but not used by C08 (gaps).\" and Torras et al. limitations \"C08 gaps says it was screened but not used.\" -> \"screened but not used as a link in rounds 1-3; merged as C08-R4 contrary in the RP-145 reconcile (C08 gaps).\"; no verdict, directness or link change, per-reason counts unchanged."
+  "2026-12-04 review-round7-C08: the 17 RP-145 reconcile entries marked 'awaiting re-review' checked against rounds 4-5 and the sources and flipped to reviewed; Wang et al. 2026 C08-R4 contrary quote \"Choosing a different sub-score therefore changes the conclusion\" -> \"Choosing a different subscore therefore changes the conclusion\" (source spelling); Sheet Music Benchmark limitations \"Screened but not used by C08 (gaps).\" and Torras et al. limitations \"C08 gaps says it was screened but not used.\" -> \"screened but not used as a link in rounds 1-3; merged as C08-R4 contrary in the RP-145 reconcile (C08 gaps).\"; no verdict, directness or link change, per-reason counts unchanged.",
+  "2026-12-04 RP-176 reread (audit/reread-C08.json): reasons[C08-R1] url:colinraffel.com/publications/ismir2016extracting.pdf music_domain was: '(missing)'; now: 'true'",
+  "2026-12-04 RP-176 reread (audit/reread-C08.json): reasons[C08-R1] arxiv:2008.01951 music_domain was: '(missing)'; now: 'true'",
+  "2026-12-04 RP-176 reread (audit/reread-C08.json): reasons[C08-R1] arxiv:2206.01071 music_domain was: '(missing)'; now: 'true'",
+  "2026-12-04 RP-176 reread (audit/reread-C08.json): reasons[C08-R1] doi:10.1017/S1355771806001543 music_domain was: '(missing)'; now: 'true (field absent and not named by the audit; set true because the work studies music)'",
+  "2026-12-04 RP-176 reread (audit/reread-C08.json): reasons[C08-R2] url:colinraffel.com/publications/ismir2016extracting.pdf music_domain was: '(missing)'; now: 'true'",
+  "2026-12-04 RP-176 reread (audit/reread-C08.json): reasons[C08-R2] doi:10.1145/3394171.3413671 music_domain was: '(missing)'; now: 'true'",
+  "2026-12-04 RP-176 reread (audit/reread-C08.json): reasons[C08-R2] arxiv:2310.08497 music_domain was: '(missing)'; now: 'true'",
+  "2026-12-04 RP-176 reread (audit/reread-C08.json): reasons[C08-R2] doi:10.5281/zenodo.3527749 music_domain was: '(missing)'; now: 'true (field absent and not named by the audit; set true because the work studies music)'",
+  "2026-12-04 RP-176 reread (audit/reread-C08.json): reasons[C08-R2] doi:10.48550/arxiv.2410.00210 identity (version) was: '(missing)'; now: 'preprint (arXiv 2410.00210v1 read; published at ISMIR 2024)'",
+  "2026-12-04 RP-176 reread (audit/reread-C08.json): reasons[C08-R2] doi:10.48550/arxiv.2410.00210 music_domain was: '(missing)'; now: 'true'",
+  "2026-12-04 RP-176 reread (audit/reread-C08.json): reasons[C08-R3] arxiv:2008.01951 music_domain was: '(missing)'; now: 'true'",
+  "2026-12-04 RP-176 reread (audit/reread-C08.json): reasons[C08-R3] arxiv:2206.01071 locator was: 'Sec 1; Sec 3.1'; now: 'Introduction (unnumbered, arXiv p.2); Sec 2.4 (arXiv p.5); Sec 3.1 (arXiv p.6)'",
+  "2026-12-04 RP-176 reread (audit/reread-C08.json): reasons[C08-R3] arxiv:2206.01071 finding was: 'Score formats such as MusicXML and MEI arrange notes in measures, beats, parts and voices and encode time signature, pitch spelling and key signature; these must be inferred when a score is loaded from MIDI.'; now: 'Score formats such as MusicXML and MEI arrange notes in measures, beats, parts and voices and encode time signature, pitch spelling and key signature; when a score is loaded from MIDI, Partitura infers the missing information (especially pitch spelling and voices, and the key signature by estimation) with its analysis tools.'",
+  "2026-12-04 RP-176 reread (audit/reread-C08.json): reasons[C08-R3] arxiv:2206.01071 music_domain was: '(missing)'; now: 'true'",
+  "2026-12-04 RP-176 reread (audit/reread-C08.json): reasons[C08-R3] url:ismir2010.ismir.net/proceedings/ismir2010-108.pdf music_domain was: '(missing)'; now: 'true'",
+  "2026-12-04 RP-176 reread (audit/reread-C08.json): reasons[C08-R3] doi:10.48550/arxiv.2410.00210 identity (version) was: '(missing)'; now: 'preprint (arXiv 2410.00210v1 read; published at ISMIR 2024)'",
+  "2026-12-04 RP-176 reread (audit/reread-C08.json): reasons[C08-R3] doi:10.48550/arxiv.2410.00210 music_domain was: '(missing)'; now: 'true'",
+  "2026-12-04 RP-176 reread (audit/reread-C08.json): reasons[C08-R4] doi:10.1145/3358664.3358671 music_domain was: '(missing)'; now: 'true'",
+  "2026-12-04 RP-176 reread (audit/reread-C08.json): reasons[C08-R4] url:ismir2018.ismir.net/doc/pdfs/148_Paper.pdf music_domain was: '(missing)'; now: 'true (field absent and not named by the audit; set true because the work studies music)'",
+  "2026-12-04 RP-176 reread (audit/reread-C08.json): reasons[C08-R4] url:colinraffel.com/publications/ismir2014mir_eval.pdf music_domain was: '(missing)'; now: 'true (field absent and not named by the audit; set true because the work studies music)'",
+  "2026-12-04 RP-176 reread (audit/reread-C08.json): reasons[C08-R4] doi:10.5281/zenodo.1418160 finding was: 'Four automatic MusicXML comparison metrics (Levenshtein distance on canonized MusicXML, tree edit distance, tree edit distance with note flattening, LilyPond string distance) were scored against 1230 human cost-to-correct judgements; the music-aware TEDn agreed best (Spearman about 0.57 against an estimated human-consensus ceiling of about 0.82), while plain formatting canonization (c14n) agreed least (about 0.33).'; now: 'Four automatic MusicXML comparison metrics (Levenshtein distance on canonized MusicXML, tree edit distance, tree edit distance with note flattening, LilyPond string distance) were scored against 1230 human cost-to-correct judgements; the music-aware TEDn agreed best (Spearman about 0.57 against an estimated human-consensus ceiling of about 0.81), while plain formatting canonization (c14n) agreed least (about 0.33).'",
+  "2026-12-04 RP-176 reread (audit/reread-C08.json): reasons[C08-R4] doi:10.5281/zenodo.1418160 music_domain was: '(missing)'; now: 'true'",
+  "2026-12-04 RP-176 reread (audit/reread-C08.json): reasons[C08-R4] doi:10.1007/978-3-031-70552-6_4 music_domain was: '(missing)'; now: 'true'",
+  "2026-12-04 RP-176 reread (audit/reread-C08.json): reasons[C08-R4] doi:10.1145/3273024.3273027 music_domain was: '(missing)'; now: 'true'",
+  "2026-12-04 RP-176 reread (audit/reread-C08.json): reasons[C08-R4] url:music-encoding.org/conference/abstracts/abstracts_mec2019/The%20effects%20of%20translation%20between%20the%20Humdrum%20%20Lilypond%20%20MEI%20%20and%20MusicXML.pdf music_domain was: '(missing)'; now: 'true (field absent and not named by the audit; set true because the work studies music)'",
+  "2026-12-04 RP-176 reread (audit/reread-C08.json): reasons[C08-R4] doi:10.1038/s41597-025-04976-z music_domain was: '(missing)'; now: 'true (field absent and not named by the audit; set true because the work studies music)'"
  ],
  "redteam_response": [
   {

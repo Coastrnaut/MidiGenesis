@@ -1,0 +1,1108 @@
+{
+  "claim": "C09",
+  "reader": "reread-C09",
+  "date": "2026-12-04",
+  "pin": {
+    "commit": "bedb6b5bd4a3a2795d8d9c65ce18df2066c766a7",
+    "register_sha256": "5705f398de0f0b1da30a9ded4c602b0b88f33b2909b4346450f4f56944c04b8f"
+  },
+  "links": [
+    {
+      "reason": "C09-R1",
+      "work_key": "doi:10.1145/289.291",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/haerder1983.pdf",
+      "sha256_expected": "13dc152edc43c749f094bef0d60d4faf5c9596406c2b39c8d3f57f818e207055",
+      "sha256_actual": "13dc152edc43c749f094bef0d60d4faf5c9596406c2b39c8d3f57f818e207055",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title, 2 authors, ACM Computing Surveys 15(4) Dec 1983, pp.287-317 match (scanned published copy)"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF pp.5-6 (printed pp.291-292); PDF p.4 (printed p.290)",
+        "note": "Sec 1.3 global UNDO / partial REDO and most recent transaction-consistent state on pp.291-292; Sec 1.2 starts p.290 (counterevidence)"
+      },
+      "numbers": [],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "design guarantee only; record labels it a principle paper"
+      },
+      "directness": {
+        "recorded": "indirect",
+        "result": "ok",
+        "note": "database recovery, transferred by analogy"
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "ok",
+        "note": "record value null, read as false; database systems, not music"
+      },
+      "manuscript": [
+        {
+          "line": 786,
+          "sentence": "- Theo Haerder and Andreas Reuter (1983). Principles of transaction-oriented database recovery. ACM Computing Surveys 15(4):287-317. doi:10.1145/289.291.",
+          "verdict": "ok",
+          "note": "reference-list entry; matches the source",
+          "fix": ""
+        },
+        {
+          "line": 980,
+          "sentence": "Logged transactions with crash recovery are designed to return storage to the last transaction-consistent state, provided the device, file system, fsync handling and transaction scope behave as assumed (Haerder and Reuter 1983).",
+          "verdict": "ok",
+          "note": "Sec 1.3 (p.291-292): recovery yields the most recent transaction-consistent state; Sec 1.2 (p.290) ties the design to assumptions about hardware and anticipated failures; 'design' wording matches a principle paper",
+          "fix": ""
+        }
+      ],
+      "not_cited": false,
+      "reference_entry": {
+        "line": 786,
+        "result": "ok",
+        "note": ""
+      },
+      "defects": [],
+      "verdict": "ok",
+      "changes_counted": false
+    },
+    {
+      "reason": "C09-R1",
+      "work_key": "url:jimgray.azurewebsites.net/papers/thetransactionconcept.pdf",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/gray1981.pdf",
+      "sha256_expected": "d1ea5a8e011ba6432f40fb5eaa7f9afdf665969a5b91cdf8037a235bbc7b3398",
+      "sha256_actual": "d1ea5a8e011ba6432f40fb5eaa7f9afdf665969a5b91cdf8037a235bbc7b3398",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "Tandem TR 81.3 author copy (June 1981) of the VLDB 1981 paper; title and author match; record venue names the TR copy"
+      },
+      "locator": {
+        "result": "off_by_one",
+        "pages": "PDF pp.13-16 (printed TR pp.11-14)",
+        "note": "'Logging and locking' starts TR p.11 with Fig 3; Fig 4 on p.13; Fig 5 and the restartability text continue on TR p.14 (Fig 5 caption on PDF p.16)"
+      },
+      "numbers": [],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "mechanism description, as worded"
+      },
+      "directness": {
+        "recorded": "indirect",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "ok",
+        "note": "record value null, read as false; not music"
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "Gray 1981 is not in the References and not cited"
+      },
+      "defects": [
+        {
+          "field": "locator",
+          "line": null,
+          "severity": "minor",
+          "current": "'Logging and locking', TR pp.11-13, Figs 3-5",
+          "problem": "Fig 5 (restartable UNDO/REDO) is on TR p.14, one page past the cited range",
+          "fix": "'Logging and locking', TR pp.11-14 (PDF pp.13-16), Figs 3-5",
+          "fix_kind": "replace_locator",
+          "changes_counted": false,
+          "n": 1
+        }
+      ],
+      "verdict": "minor",
+      "changes_counted": false
+    },
+    {
+      "reason": "C09-R1",
+      "work_key": "doi:10.1145/2517349.2522726",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/C09-R1-optfs.pdf",
+      "sha256_expected": "0e4f93cd15702bf0ffd850372159ca6312288d0e061b61e37d55e5c3bd7b7071",
+      "sha256_actual": "0e4f93cd15702bf0ffd850372159ca6312288d0e061b61e37d55e5c3bd7b7071",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title, 4 authors (Wisconsin), SOSP'13 Nov 2013 match; 16-page file consistent with pp.228-243"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.12 (printed p.239); PDF p.13 (printed p.240)",
+        "note": "Sec 6.1 and Table 1 on PDF p.12; Sec 7.1-7.2 and Table 3 on PDF p.13 (Sec 7.2 continues on p.14)"
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "100",
+          "found": true,
+          "page": "13",
+          "note": "Table 3: total SQLite crashpoints per configuration"
+        },
+        {
+          "field": "finding",
+          "value": "50 old",
+          "found": true,
+          "page": "13",
+          "note": "Table 3: ext4 with flush, old state"
+        },
+        {
+          "field": "finding",
+          "value": "50 new",
+          "found": true,
+          "page": "13",
+          "note": "Table 3: ext4 with flush, new state"
+        },
+        {
+          "field": "finding",
+          "value": "73 of 100",
+          "found": true,
+          "page": "13",
+          "note": "Table 3: ext4 without flush, inconsistent"
+        },
+        {
+          "field": "finding",
+          "value": "400",
+          "found": true,
+          "page": "12",
+          "note": "Sec 6.1: 400 different crash scenarios (Table 1 totals sum to 400)"
+        },
+        {
+          "field": "limitations",
+          "value": "100/100",
+          "found": true,
+          "page": "13",
+          "note": "Table 3: ext4 with flush 0 inconsistent of 100 (50 old + 50 new)"
+        },
+        {
+          "field": "counterevidence",
+          "value": "73 of 100",
+          "found": true,
+          "page": "13",
+          "note": "Table 3"
+        }
+      ],
+      "quotes": [
+        {
+          "field": "limitations",
+          "text": "with flush",
+          "found": true,
+          "page": "13",
+          "note": "Sec 7.1 'ext4 (with flush)'; Table 3 header 'ext4 w/ flush'"
+        }
+      ],
+      "entailment": {
+        "result": "ok",
+        "note": "conditional on write ordering, as the source shows"
+      },
+      "directness": {
+        "recorded": "indirect",
+        "result": "ok",
+        "note": "measures file-system journaling, not the MidiGenesis store"
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "ok",
+        "note": "file systems"
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "not cited; no reference entry"
+      },
+      "defects": [],
+      "verdict": "ok",
+      "changes_counted": false
+    },
+    {
+      "reason": "C09-R2",
+      "work_key": "url:jimgray.azurewebsites.net/papers/thetransactionconcept.pdf",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/gray1981.pdf",
+      "sha256_expected": "d1ea5a8e011ba6432f40fb5eaa7f9afdf665969a5b91cdf8037a235bbc7b3398",
+      "sha256_actual": "d1ea5a8e011ba6432f40fb5eaa7f9afdf665969a5b91cdf8037a235bbc7b3398",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "Tandem TR 81.3 author copy of the VLDB 1981 paper"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.10 (printed TR p.8); PDF p.12 (printed TR p.10)",
+        "note": "'Time-domain addressing' starts on TR p.8 (p.7 is 'Update in place'); the cited content is on p.8, so the range resolves; 'conflicts abort the writer' on TR p.10"
+      },
+      "numbers": [],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "old values remain addressable by time; Gray himself calls 'immutable' a misnomer, but the entailment holds"
+      },
+      "directness": {
+        "recorded": "indirect",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "ok",
+        "note": "record value null, read as false; not music"
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "not cited; no reference entry"
+      },
+      "defects": [],
+      "verdict": "ok",
+      "changes_counted": false
+    },
+    {
+      "reason": "C09-R2",
+      "work_key": "doi:10.14778/2947618.2947619",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/maddox2016.pdf",
+      "sha256_expected": "57d4282549ded8a8323513591cf4c79ba1e5c20075f836018a3cddf509badc0e",
+      "sha256_actual": "57d4282549ded8a8323513591cf4c79ba1e5c20075f836018a3cddf509badc0e",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title, 6 authors, PVLDB 9(9) 2016 match; pages 624-635 consistent with footers"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.3 (printed p.626)",
+        "note": "Sec 2.2.2: immutable versions with IDs; version-level provenance in the version graph"
+      },
+      "numbers": [],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "design property (checkout of any version); no measured reconstruction, as the limitations say"
+      },
+      "directness": {
+        "recorded": "indirect",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "ok",
+        "note": "record value null, read as false; relational datasets"
+      },
+      "manuscript": [
+        {
+          "line": 981,
+          "sentence": "Never-overwriting revision history keeps earlier stored states addressable (Maddox et al. 2016).",
+          "verdict": "ok",
+          "note": "Sec 2.2.2: versions are immutable point-in-time snapshots with IDs; any update creates a new version",
+          "fix": ""
+        }
+      ],
+      "not_cited": false,
+      "reference_entry": {
+        "line": 808,
+        "result": "ok",
+        "note": ""
+      },
+      "defects": [],
+      "verdict": "ok",
+      "changes_counted": false
+    },
+    {
+      "reason": "C09-R2",
+      "work_key": "doi:10.1145/568513.568515",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/bellini2002-moods-tochi.pdf",
+      "sha256_expected": "f3d3da67373611e0744fcaf7792effaebcbd000123adf0e622a0dc14dd58ddf3",
+      "sha256_actual": "f3d3da67373611e0744fcaf7792effaebcbd000123adf0e622a0dc14dd58ddf3",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title, 3 authors, TOCHI 9(3) Sept 2002 pp.194-237 match"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF pp.29-30 (printed pp.222-223); PDF p.37 (printed p.230)",
+        "note": "Sec 5 Neutral Version plus ACLs, Fig. 11 on p.223; rehearsals restarted from the Neutral Version on p.230"
+      },
+      "numbers": [],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "versions reproduced by loading the Neutral Version and applying ACLs"
+      },
+      "directness": {
+        "recorded": "direct",
+        "result": "ok",
+        "note": "the source states the mechanism in a score editor"
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "defect",
+        "note": "record value null; the source is a music-score editor, so the label should be true"
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "not cited; no reference entry"
+      },
+      "defects": [
+        {
+          "field": "music_domain",
+          "line": null,
+          "severity": "minor",
+          "current": "(missing)",
+          "problem": "music_domain is null although MOODS is a cooperative music-score editor (the reason counts it as music-domain support)",
+          "fix": "true",
+          "fix_kind": "replace_text",
+          "changes_counted": false,
+          "n": 1
+        }
+      ],
+      "verdict": "minor",
+      "changes_counted": false
+    },
+    {
+      "reason": "C09-R2",
+      "work_key": "doi:10.1145/3635636.3656195",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/manesh2024-sharp-cc.pdf",
+      "sha256_expected": "7c1bfc01b68605c48e652f45556508ff7797f369c43286d43203f936855b6724",
+      "sha256_actual": "7c1bfc01b68605c48e652f45556508ff7797f369c43286d43203f936855b6724",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title, 3 authors, C&C '24 pp.426-437 match"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF pp.3-4 (printed pp.428-429); PDF p.6 (printed p.431)",
+        "note": "Sec 4.1-4.3 on pp.428-429; Sec 6.2.1-6.2.2 both on p.431 (inside the cited pp.430-431)"
+      },
+      "numbers": [],
+      "quotes": [
+        {
+          "field": "finding",
+          "text": "safe points",
+          "found": true,
+          "page": "431",
+          "note": "Sec 6.2.1"
+        }
+      ],
+      "entailment": {
+        "result": "ok",
+        "note": "backtracking and the P6 wind-down in the performance recording support returning to earlier states"
+      },
+      "directness": {
+        "recorded": "direct",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "defect",
+        "note": "record value null; live-coding music, so the label should be true"
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "not cited; no reference entry"
+      },
+      "defects": [
+        {
+          "field": "music_domain",
+          "line": null,
+          "severity": "minor",
+          "current": "(missing)",
+          "problem": "music_domain is null although SHARP is a live-coding music study (the reason counts it as music-domain support)",
+          "fix": "true",
+          "fix_kind": "replace_text",
+          "changes_counted": false,
+          "n": 1
+        }
+      ],
+      "verdict": "minor",
+      "changes_counted": false
+    },
+    {
+      "reason": "C09-R2",
+      "work_key": "arxiv:2611.29225",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2611.29225.pdf",
+      "sha256_expected": "a846b76181350fcc306f9f06dc8187575a081859dd1c564a0e64a9c7f5c788b6",
+      "sha256_actual": "a846b76181350fcc306f9f06dc8187575a081859dd1c564a0e64a9c7f5c788b6",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title, 8 authors (Central Conservatory of Music), arXiv:2611.29225v1 22 Nov 2026 match"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.2 (State Control); PDF p.4 (App. A, Table 3)",
+        "note": "Table 3 turns 3 and 10 are undo turns"
+      },
+      "numbers": [],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "revision history and undo used to return to earlier states"
+      },
+      "directness": {
+        "recorded": "direct",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "defect",
+        "note": "record value null; symbolic music DAW, so the label should be true"
+      },
+      "manuscript": [
+        {
+          "line": 115,
+          "sentence": "IteraSong (Lu et al. 2026), WeaveMuse (Karystinaios 2025), MusicAgent (Yu et al. 2023) and DAWZY (Elkins et al. 2025) route model requests to tools or scripts; ...",
+          "verdict": "ok",
+          "note": "p.1-2: the LLM invokes MCP-compatible tools",
+          "fix": ""
+        },
+        {
+          "line": 130,
+          "sentence": "IteraSong commits edits as revisions and reports 40 of 40 safe rejections; it describes no locks or stale check.",
+          "verdict": "ok",
+          "note": "p.2 State Control and Validation (40/40); no lock or stale-base check described",
+          "fix": ""
+        },
+        {
+          "line": 177,
+          "sentence": "| IteraSong | Tool calls (MCP edit primitives) | Primitives plus a rule-based generator | Not described |",
+          "verdict": "ok",
+          "note": "Table 1 row; p.2 Implementation: rule-based pop generator for drafts and generative edits",
+          "fix": ""
+        },
+        {
+          "line": 807,
+          "sentence": "- Lu et al. (2026). IteraSong: LLM-Guided Iterative Symbolic Music Creation in a Web DAW. arXiv preprint. arXiv:2611.29225v1. **Preprint.**",
+          "verdict": "ok",
+          "note": "reference-list entry; title, year and arXiv id match",
+          "fix": ""
+        },
+        {
+          "line": 1051,
+          "sentence": "IteraSong (Lu et al. 2026) is the closest work on the tool side. A single LLM agent (hosted Qwen-Max) calls MCP editing primitives at global, track, section and bar or note level on a persistent multitrack project.",
+          "verdict": "ok",
+          "note": "Abstract and p.2 Implementation (Qwen-Max; four primitive levels; persistent multi-track project)",
+          "fix": ""
+        },
+        {
+          "line": 1091,
+          "sentence": "IteraSong commits edits as revisions, validates targets and arguments before mutation, leaves state unchanged on failure, and supports undo, redo and rollback. It reports 40 of 40 safe rejections and 200 of 200 state-consistency checks over 20 ten-turn sessions.",
+          "verdict": "ok",
+          "note": "p.2 Safety Control, State Control, Validation (40/40, 200/200, 20 ten-turn sessions)",
+          "fix": ""
+        },
+        {
+          "line": 1122,
+          "sentence": "IteraSong reports functional task success and no perceptual evaluation.",
+          "verdict": "ok",
+          "note": "p.2 Validation (task completion) and Conclusion/App. C (perceptual quality left for future evaluation)",
+          "fix": ""
+        },
+        {
+          "line": 1174,
+          "sentence": "| IteraSong | Tool calls (MCP edit primitives) | Primitives plus a rule-based generator | Not described | Single agent | Yes, MCP | Revisions, rollback; no locks or stale check | Functional task success | No (hosted) |",
+          "verdict": "ok",
+          "note": "Table D1 row; consistent with p.2 (Qwen-Max, revisions, rollback)",
+          "fix": ""
+        },
+        {
+          "line": 2101,
+          "sentence": "... and IteraSong reports task completion; our lack of either is a gap, not a strength.",
+          "verdict": "ok",
+          "note": "p.2 Validation: 90.63% task completion (145/160)",
+          "fix": ""
+        },
+        {
+          "line": 2142,
+          "sentence": "not the first MCP music system (IteraSong and DAWZY predate us)",
+          "verdict": "ok",
+          "note": "arXiv v1 dated 22 Nov 2026 on p.1",
+          "fix": ""
+        },
+        {
+          "line": 2143,
+          "sentence": "not the first transactional, stale-checked or scope-protected music editing (SeraEdit, IteraSong)",
+          "verdict": "ok",
+          "note": "p.2 State Control: mutations applied transactionally; scoped primitives",
+          "fix": ""
+        }
+      ],
+      "not_cited": false,
+      "reference_entry": {
+        "line": 807,
+        "result": "ok",
+        "note": "short author form 'Lu et al.'; title, year and arXiv id correct"
+      },
+      "defects": [
+        {
+          "field": "finding",
+          "line": null,
+          "severity": "minor",
+          "current": "Each accepted edit creates a new revision and history entry, and undo or rollback lets later rounds continue from an earlier, explicitly selected project state. In the recorded session two undo turns restored the prior notes and harmony.",
+          "problem": "Table 3: only turn 3 restored the original notes and harmony; turn 10 restored the prior musical content of a track transposition (no harmony mentioned)",
+          "fix": "Each accepted edit creates a new revision and history entry, and undo or rollback lets later rounds continue from an earlier, explicitly selected project state. In the recorded session two undo turns restored earlier content: the original notes and harmony (turn 3) and the musical content before a track transposition (turn 10).",
+          "fix_kind": "replace_text",
+          "changes_counted": false,
+          "n": 1
+        },
+        {
+          "field": "music_domain",
+          "line": null,
+          "severity": "minor",
+          "current": "(missing)",
+          "problem": "music_domain is null although IteraSong is a symbolic music DAW (the reason counts it as music-domain support)",
+          "fix": "true",
+          "fix_kind": "replace_text",
+          "changes_counted": false,
+          "n": 2
+        }
+      ],
+      "verdict": "minor",
+      "changes_counted": false
+    },
+    {
+      "reason": "C09-R3",
+      "work_key": "doi:10.14778/2947618.2947619",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/maddox2016.pdf",
+      "sha256_expected": "57d4282549ded8a8323513591cf4c79ba1e5c20075f836018a3cddf509badc0e",
+      "sha256_actual": "57d4282549ded8a8323513591cf4c79ba1e5c20075f836018a3cddf509badc0e",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "PVLDB 9(9) 2016"
+      },
+      "locator": {
+        "result": "missing",
+        "pages": "PDF p.3 (printed p.626); PDF p.6 (printed p.629)",
+        "note": "branch as working copy with history to the root in Sec 2.2.2; the branch-point isolation text is in Sec 3.3 Version-First Storage, not Sec 3.2 Tuple-First"
+      },
+      "numbers": [],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "isolation of parent and child after the branch point"
+      },
+      "directness": {
+        "recorded": "indirect",
+        "result": "ok",
+        "note": "the record's 'Directly shows' refers to the mechanism; label indirect is right for datasets"
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "ok",
+        "note": "record value null, read as false; relational datasets"
+      },
+      "manuscript": [
+        {
+          "line": 981,
+          "sentence": "Never-overwriting revision history keeps earlier stored states addressable (Maddox et al. 2016).",
+          "verdict": "ok",
+          "note": "Sec 2.2.2: versions are immutable point-in-time snapshots with IDs; any update creates a new version",
+          "fix": ""
+        }
+      ],
+      "not_cited": false,
+      "reference_entry": {
+        "line": 808,
+        "result": "ok",
+        "note": ""
+      },
+      "defects": [
+        {
+          "field": "locator",
+          "line": null,
+          "severity": "minor",
+          "current": "Sec 2.2.2; Sec 3.2 (branch point in tuple-first storage)",
+          "problem": "the branch-point isolation the finding cites is described in Sec 3.3 Version-First Storage (Branch), not in Sec 3.2 Tuple-First Storage, which branches by cloning a bitmap",
+          "fix": "Sec 2.2.2 (PDF p.3, printed p.626); Sec 3.3 'Version-First Storage', Branch (PDF p.6, printed p.629)",
+          "fix_kind": "replace_locator",
+          "changes_counted": false,
+          "n": 1
+        }
+      ],
+      "verdict": "minor",
+      "changes_counted": false
+    },
+    {
+      "reason": "C09-R3",
+      "work_key": "doi:10.14778/3115404.3115417",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/pvldb2017-orpheusdb.pdf",
+      "sha256_expected": "64b6ea221c29b58af6e45f768f68b83ca66459fe04e693a45a77bf253373bea8",
+      "sha256_actual": "64b6ea221c29b58af6e45f768f68b83ca66459fe04e693a45a77bf253373bea8",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title, 5 authors, PVLDB 10(10) 2017 pp.1130-1141 match"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.3 (printed p.1132)",
+        "note": "Sec 2.2 checkout and commit"
+      },
+      "numbers": [],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "only the checkout user may access the table until commit"
+      },
+      "directness": {
+        "recorded": "indirect",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "ok",
+        "note": "record value null, read as false; relational datasets"
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "not cited; no reference entry"
+      },
+      "defects": [],
+      "verdict": "ok",
+      "changes_counted": false
+    },
+    {
+      "reason": "C09-R3",
+      "work_key": "doi:10.1145/568513.568515",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/bellini2002-moods-tochi.pdf",
+      "sha256_expected": "f3d3da67373611e0744fcaf7792effaebcbd000123adf0e622a0dc14dd58ddf3",
+      "sha256_actual": "f3d3da67373611e0744fcaf7792effaebcbd000123adf0e622a0dc14dd58ddf3",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "TOCHI 9(3) 2002"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF pp.29-30 (printed pp.222-223)",
+        "note": "Versions 1.1, 1.2, 2.1 and Fig. 11; derived ACL only after the parent ACL is accepted (p.223); single musicians excluded from version management (p.222)"
+      },
+      "numbers": [],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": ""
+      },
+      "directness": {
+        "recorded": "direct",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "defect",
+        "note": "record value null; music-score editor, so the label should be true"
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "not cited; no reference entry"
+      },
+      "defects": [
+        {
+          "field": "music_domain",
+          "line": null,
+          "severity": "minor",
+          "current": "(missing)",
+          "problem": "music_domain is null although MOODS is a cooperative music-score editor",
+          "fix": "true",
+          "fix_kind": "replace_text",
+          "changes_counted": false,
+          "n": 1
+        }
+      ],
+      "verdict": "minor",
+      "changes_counted": false
+    },
+    {
+      "reason": "C09-R3",
+      "work_key": "doi:10.1145/3635636.3656195",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/manesh2024-sharp-cc.pdf",
+      "sha256_expected": "7c1bfc01b68605c48e652f45556508ff7797f369c43286d43203f936855b6724",
+      "sha256_actual": "7c1bfc01b68605c48e652f45556508ff7797f369c43286d43203f936855b6724",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "C&C '24"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.4 (printed p.429); PDF p.6 (printed p.431)",
+        "note": "Sec 4.3.1 and 4.4.2 on p.429; Sec 6.2.3-6.2.4 on p.431"
+      },
+      "numbers": [],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "selecting a node changes the code but not the playing sound; participants toggled and compared variants"
+      },
+      "directness": {
+        "recorded": "direct",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "defect",
+        "note": "record value null; live-coding music, so the label should be true"
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "not cited; no reference entry"
+      },
+      "defects": [
+        {
+          "field": "music_domain",
+          "line": null,
+          "severity": "minor",
+          "current": "(missing)",
+          "problem": "music_domain is null although SHARP is a live-coding music study",
+          "fix": "true",
+          "fix_kind": "replace_text",
+          "changes_counted": false,
+          "n": 1
+        }
+      ],
+      "verdict": "minor",
+      "changes_counted": false
+    },
+    {
+      "reason": "C09-R4",
+      "work_key": "doi:10.3233/ds-210053",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/rocrate.pdf",
+      "sha256_expected": "05460cb6db71e5e4fdecbff58065d508c33b69e0f292c878ab45f40a197ff1d6",
+      "sha256_actual": "05460cb6db71e5e4fdecbff58065d508c33b69e0f292c878ab45f40a197ff1d6",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "defect",
+        "note": "title and 16 authors match; the cached file is a 44-page author manuscript (PDF metadata dated 2021-11-30/2021-12-06, no Data Science 5(2):97-138 pagination), not the typeset version of record"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.3; PDF p.6",
+        "note": "zip-packaging limitation in Sec 1 (PDF p.3); Sec 2.2.2 storage/transfer as BagIt, OCFL, ZIP (PDF p.6)"
+      },
+      "numbers": [],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "ZIP solves packaging but not programmatic access or file roles; metadata needed"
+      },
+      "directness": {
+        "recorded": "indirect",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "ok",
+        "note": "record value null, read as false; cross-domain specification"
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "not cited; no reference entry"
+      },
+      "defects": [
+        {
+          "field": "identity",
+          "line": null,
+          "severity": "minor",
+          "current": "published",
+          "problem": "the cached copy is the authors' manuscript (PDF dated December 2021) without journal pagination, so locators use PDF pages and the version label is wrong",
+          "fix": "author manuscript (PDF dated 2021-12-06) of the article published in Data Science 5(2):97-138; locators are PDF pages",
+          "fix_kind": "replace_text",
+          "changes_counted": false,
+          "n": 1
+        },
+        {
+          "field": "counterevidence",
+          "line": null,
+          "severity": "minor",
+          "current": "Sec 5.2: container images can expire (six-month retention) and dependency versions are often unrecorded.",
+          "problem": "the container-expiry passage is in Sec 5.3 'Packaging Workflows' (PDF p.26), not Sec 5.2; the source says unrecorded versions of transitive Conda dependencies could cause incompatibilities, not that versions are often unrecorded",
+          "fix": "Sec 5.3 (PDF p.26): container images can expire (Docker Hub's six-month retention policy), and unrecorded versions of transitive Conda dependencies could cause incompatibilities.",
+          "fix_kind": "replace_text",
+          "changes_counted": false,
+          "n": 2
+        }
+      ],
+      "verdict": "minor",
+      "changes_counted": false
+    },
+    {
+      "reason": "C09-R4",
+      "work_key": "url:usenix.org/legacy/event/atc11/tech/final_files/guoengler.pdf",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/guo2011-cde.pdf",
+      "sha256_expected": "08c3c4044fff8311ced160762cfda45993d8c68f42f1e0c87d9f34dfe9003039",
+      "sha256_actual": "08c3c4044fff8311ced160762cfda45993d8c68f42f1e0c87d9f34dfe9003039",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title, Guo and Engler (Stanford), USENIX ATC 2011 short paper, 6 pages"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.1; PDF p.4; PDF p.5",
+        "note": "Abstract p.1; Sec 4 Limitations p.4; Sec 6 summary p.5"
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "18",
+          "found": true,
+          "page": "5",
+          "note": "18 CDE packages"
+        },
+        {
+          "field": "finding",
+          "value": "107 of 108",
+          "found": true,
+          "page": "5",
+          "note": "108 configurations, all succeeded except one"
+        }
+      ],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "author-run portability across six distros with identical batch outputs"
+      },
+      "directness": {
+        "recorded": "indirect",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "ok",
+        "note": "record value null, read as false; Linux software packages"
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "not cited; no reference entry"
+      },
+      "defects": [
+        {
+          "field": "limitations",
+          "line": null,
+          "severity": "minor",
+          "current": "Author-run evaluation of packages the authors built (the favourable arm); independent large-scale re-execution studies (Trisovic et al.; Samuel and Mietchen) report majority failure (red team RP-146). Packages contain only files the original run touched (Sec 4), and portability needs a compatible kernel and architecture; Linux only; software packages, not composition workspaces (analogy); short paper with full results in a tech report",
+          "problem": "Table 2 (p.5) marks only some packages as created by the first author, and Sec 5 describes packages made by users; the packages were not all built by the authors",
+          "fix": "Author-run evaluation of 18 benchmark packages, some created by the first author and some by CDE users (the favourable arm); independent large-scale re-execution studies (Trisovic et al.; Samuel and Mietchen) report majority failure (red team RP-146). Packages contain only files the original run touched (Sec 4), and portability needs a compatible kernel and architecture; Linux only; software packages, not composition workspaces (analogy); short paper with full results in a tech report",
+          "fix_kind": "replace_text",
+          "changes_counted": false,
+          "n": 1
+        }
+      ],
+      "verdict": "minor",
+      "changes_counted": false
+    },
+    {
+      "reason": "C09-R4",
+      "work_key": "doi:10.17615/fhkk-dv90",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/redteam-c09-unc2014-format-obsolescence.pdf",
+      "sha256_expected": "0ac0424755d74ae736af81db995613bbcca30c69bb027223204722c005630af8",
+      "sha256_actual": "0ac0424755d74ae736af81db995613bbcca30c69bb027223204722c005630af8",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title, Heather Ryan, UNC Chapel Hill PhD dissertation 2014 match"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF pp.3-4 (printed pp.iii-iv); PDF pp.92-96 (printed pp.69-73); PDF pp.98-100; PDF pp.133-134",
+        "note": "Abstract; Sec 3.5.1 and Table 3.5.1.1 (.zip/.tar excluded on p.70); Sec 3.6 participants; .xml rating results (six participants on meaning)"
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "50",
+          "found": true,
+          "page": "iii",
+          "note": "50 test file formats (Abstract, PDF p.3)"
+        },
+        {
+          "field": "finding",
+          "value": "21",
+          "found": true,
+          "page": "iii",
+          "note": "21 factors (Abstract)"
+        },
+        {
+          "field": "finding",
+          "value": "20 years",
+          "found": true,
+          "page": "iii",
+          "note": "Abstract"
+        },
+        {
+          "field": "entailment",
+          "value": "20 years",
+          "found": true,
+          "page": "iii",
+          "note": "Abstract"
+        },
+        {
+          "field": "limitations",
+          "value": "21",
+          "found": true,
+          "page": "100",
+          "note": "twenty-one participants in the Delphi questionnaire process (printed p.77)"
+        },
+        {
+          "field": "limitations",
+          "value": "25",
+          "found": true,
+          "page": "100",
+          "note": "25 recruited"
+        },
+        {
+          "field": "limitations",
+          "value": "12",
+          "found": true,
+          "page": "100",
+          "note": "12 in one Delphi study"
+        },
+        {
+          "field": "limitations",
+          "value": "13",
+          "found": true,
+          "page": "100",
+          "note": "13 in the second"
+        },
+        {
+          "field": "limitations",
+          "value": "50",
+          "found": true,
+          "page": "96",
+          "note": "Table 3.5.1.1, fifty test formats"
+        }
+      ],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "only three factors exceeded the threshold (Abstract p.iv)"
+      },
+      "directness": {
+        "recorded": "indirect",
+        "result": "ok",
+        "note": "expert opinion"
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "ok",
+        "note": "digital preservation"
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "not cited; no reference entry"
+      },
+      "defects": [],
+      "verdict": "ok",
+      "changes_counted": false
+    }
+  ],
+  "totals": {
+    "links": 15,
+    "ok": 6,
+    "minor": 9,
+    "major": 0,
+    "hash_failed": 0,
+    "changes_counted": 0,
+    "manuscript_checks": 15,
+    "manuscript_non_ok": 0
+  },
+  "engineering_opportunities": [
+    {
+      "title": "Crash-point enumeration test for workspace commits",
+      "sources": [
+        {
+          "work_key": "doi:10.1145/2517349.2522726",
+          "locator": "Sec 6.1, Table 1 (PDF p.12); Sec 7.2, Table 3 (PDF p.13)"
+        }
+      ],
+      "gap": "not checked in code; per the C09-R1 reason the tests inject process kill, write failure, disk-full, lock, read-only and permission errors, but no reordered or truncated write sequences",
+      "proposal": "Record the block or page writes of one workspace commit, replay every prefix and reordering at simulated crash points, and assert each reopened store is the pre- or post-commit revision."
+    },
+    {
+      "title": "Alternative versions as command lists over a frozen base",
+      "sources": [
+        {
+          "work_key": "doi:10.1145/568513.568515",
+          "locator": "Sec 5, pp.222-223, Fig. 11 (PDF pp.29-30)"
+        },
+        {
+          "work_key": "doi:10.1145/3635636.3656195",
+          "locator": "Sec 4.3.1 and 4.4.2 (PDF p.4)"
+        }
+      ],
+      "gap": "not checked",
+      "proposal": "Expose each draft branch as an ordered, filterable command list over its base revision so a person can accept a subset (for example only one track's edits) when promoting it."
+    },
+    {
+      "title": "Machine-readable table descriptor inside the portable archive",
+      "sources": [
+        {
+          "work_key": "doi:10.3233/ds-210053",
+          "locator": "Sec 1 (PDF p.3); Sec 2.2.2 (PDF p.6)"
+        },
+        {
+          "work_key": "doi:10.17615/fhkk-dv90",
+          "locator": ".xml rating results (PDF pp.133-134)"
+        }
+      ],
+      "gap": "not checked; the C09-R4 reason says interpreting the archive's tables needs its documented schema",
+      "proposal": "Write a JSON descriptor of every table and column (types, units, meaning, schema version) into each portable archive and validate archives against it in a test."
+    }
+  ]
+}

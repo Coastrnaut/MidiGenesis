@@ -69,3 +69,7 @@ MVP = US1 (blind case with logged and screened corpus). Then audit (US2) and cla
 ## OpenAlex re-run (2026-12-03)
 
 - [X] T018 Re-run the 36 unique preregistered OpenAlex queries (the 39 anonymous calls in lit/search-log-redteam-C09.jsonl) with the bearer key, page 1, per-page 10; compare counts and returned works with screening-redteam-C09.csv: all 36 counts equal and all 360 works already screened for the same reason, so base rates are unchanged; search_note in lit/redteam-C09.json updated and the 36 calls logged
+
+## OpenAlex re-run with the shared client (2026-12-04)
+
+- [x] T019 Re-run the 36 unique preregistered OpenAlex queries (the 39 anonymous calls) with oa.py (bearer header, page 1, per-page 10), compare with the anonymous run and the 2026-12-03 re-run, screen new works, update base rates; resolve the openalex pending markers in lit/review-round6-C09.json. Outcome: all counts grew 0.3-5% (index growth); 31/36 queries same 10 works; 5 C09-R4 queries each returned 1 new work, screened (2 mixed, 3 irrelevant, excluded); R4 base rate 218 26/28/53/111 -> 223 26/28/55/114, R1-R3 unchanged; no verdict or wording change; OptFS W2009404871 and FSCQ W2073742357 verified. Report: specs/rp-146-c09-redteam/openalex-rerun-2026-12-04.json

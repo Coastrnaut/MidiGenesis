@@ -1,0 +1,1583 @@
+{
+  "claim": "C17",
+  "reader": "reread-C17",
+  "date": "2026-12-04",
+  "pin": {
+    "commit": "bedb6b5bd4a3a2795d8d9c65ce18df2066c766a7",
+    "register_sha256": "5705f398de0f0b1da30a9ded4c602b0b88f33b2909b4346450f4f56944c04b8f"
+  },
+  "links": [
+    {
+      "reason": "C17-R1",
+      "work_key": "doi:10.5281/zenodo.4245389",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2008.01307.pdf",
+      "sha256_expected": "81a86b0c0de4c56d58bb2ef4f77515fe3d248337c07a07160f5f868afee6ffe5",
+      "sha256_actual": "81a86b0c0de4c56d58bb2ef4f77515fe3d248337c07a07160f5f868afee6ffe5",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title, 2 authors (Wu, Yang), 2020 match; arXiv v1 copy whose footer names the 21st ISMIR (2020), matching the venue"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.5 (printed p.5); PDF p.6 (printed p.6)",
+        "note": "Sec 5.4 defines SI on p.5; Sec 6, Table 2 and Fig. 4 on p.6"
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "0.10-0.14",
+          "found": true,
+          "page": "6",
+          "note": "Table 2, SI15 row for the five model checkpoints (0.11, 0.14, 0.10, 0.12, 0.11)"
+        },
+        {
+          "field": "finding",
+          "value": "0.35",
+          "found": true,
+          "page": "6",
+          "note": "Table 2, SI15 of real data"
+        },
+        {
+          "field": "finding",
+          "value": "about 10 seconds",
+          "found": true,
+          "page": "6",
+          "note": "Fig. 4 caption and Sec 6 text"
+        },
+        {
+          "field": "finding",
+          "value": "20-30 seconds",
+          "found": true,
+          "page": "6",
+          "note": "Fig. 4 caption"
+        }
+      ],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "medium- and long-term repetition absent in Transformer-XL output; the entailment follows for the models tested"
+      },
+      "directness": {
+        "recorded": "direct",
+        "result": "ok",
+        "note": "direct: structureness measured on generated output"
+      },
+      "music_domain": {
+        "recorded": true,
+        "result": "ok",
+        "note": "jazz lead sheets (WJazzD)"
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "not in ## References; not cited in the manuscript"
+      },
+      "defects": [
+        {
+          "n": 1,
+          "field": "finding",
+          "line": null,
+          "severity": "minor",
+          "current": "Generated jazz solos showed short-, medium- and long-term structureness indicators far below real pieces (e.g., long-term SI 0.10-0.14 vs 0.35); in the best-rated generated piece all traces of repetition disappeared beyond about 10 seconds, while the human piece repeated across 20-30 seconds.",
+          "problem": "the source reports a clear deficit only for the medium- and long-term indicators (SI8-15 and SI15, Sec 6); short-term SI3-8 is 0.18-0.27 vs 0.36 and the authors say the model may repeat short fragments; the piece shown is the one rated highest on structureness (3.14), not best-rated overall",
+          "fix": "Generated jazz lead sheets had medium- and long-term structureness indicators well below real pieces (e.g., long-term SI 0.10-0.14 vs 0.35; short-term SI was closer, 0.18-0.27 vs 0.36, and the model may repeat short fragments); in the generated piece rated highest on structureness, all traces of repetition disappeared beyond about 10 seconds, while the human piece repeated across 20-30 seconds.",
+          "fix_kind": "replace_text",
+          "changes_counted": false
+        }
+      ],
+      "verdict": "minor",
+      "changes_counted": false
+    },
+    {
+      "reason": "C17-R1",
+      "work_key": "doi:10.1109/tmm.2022.3161851",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2111.04093.pdf",
+      "sha256_expected": "4862b01ca8826cf418e9b1e1d7a14c77f88f60374f63f22561e27430f0d92c2a",
+      "sha256_actual": "4862b01ca8826cf418e9b1e1d7a14c77f88f60374f63f22561e27430f0d92c2a",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title, 5 authors, IEEE TMM; arXiv v2 (21 Mar 2022) of the journal article read; 2023 is the journal issue year"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.1 (printed p.1); PDF pp.7-8 (printed pp.7-8)",
+        "note": "Fig. 1 on p.1; Sec VII-B starts p.7, Table II and the theme-gap comment on p.8"
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "0.33",
+          "found": true,
+          "page": "8",
+          "note": "Table II, melody inconsistency, prompt-based baseline (.33)"
+        },
+        {
+          "field": "finding",
+          "value": "0.09",
+          "found": true,
+          "page": "8",
+          "note": "Table II, melody inconsistency, original pieces (.09)"
+        },
+        {
+          "field": "limitations",
+          "value": "512",
+          "found": true,
+          "page": "8",
+          "note": "Sec VII-B: short training sequence length, 512 tokens"
+        }
+      ],
+      "quotes": [],
+      "entailment": {
+        "result": "defect",
+        "note": "'least captured' is a comparison the source does not make; it reports a large remaining gap in theme uncontrollability and theme gap and says the model cannot learn the timing to reuse a theme"
+      },
+      "directness": {
+        "recorded": "direct",
+        "result": "ok",
+        "note": "direct: measured on generated output"
+      },
+      "music_domain": {
+        "recorded": true,
+        "result": "ok",
+        "note": "pop piano (POP909)"
+      },
+      "manuscript": [
+        {
+          "line": 935,
+          "sentence": "Explicitly given themes make their recurrence countable by construction (Shih et al. 2023; Herremans and Chew 2019); recurrence is not development.",
+          "verdict": "ok",
+          "note": "theme regions are marked by THEME-START tokens, so occurrences are countable (theme gap, Sec VII); the model varies the theme randomly rather than developing it (Sec VIII-B)",
+          "fix": ""
+        }
+      ],
+      "not_cited": false,
+      "reference_entry": {
+        "line": 833,
+        "result": "ok",
+        "note": "authors, year, title, venue and ids match"
+      },
+      "defects": [
+        {
+          "n": 1,
+          "field": "entailment",
+          "line": null,
+          "severity": "minor",
+          "current": "Section-level placement of recurring material is the part least captured by learned models, supporting explicit global coordination.",
+          "problem": "overstates: the source does not rank aspects; it shows that theme timing across sections was not learned (Sec VII-B, PDF p.8)",
+          "fix": "When a theme returns across song sections was not learned even by the theme-conditioned model (theme gap far from the originals, attributed to 512-token training sequences), supporting explicit global coordination of section-level recurrence.",
+          "fix_kind": "replace_text",
+          "changes_counted": false
+        }
+      ],
+      "verdict": "minor",
+      "changes_counted": false
+    },
+    {
+      "reason": "C17-R1",
+      "work_key": "arxiv:2209.00182",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2209.00182.pdf",
+      "sha256_expected": "1730781570fd0111fa906bf3fbadf38c5e93ff7d5d646344577aa386612368f6",
+      "sha256_actual": "1730781570fd0111fa906bf3fbadf38c5e93ff7d5d646344577aa386612368f6",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title, 3 authors, 2022; arXiv v1 with the ISMIR 2022 licence footer (23rd ISMIR, Bengaluru)"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.5 (printed p.5); PDF pp.5-6 (printed pp.5-6)",
+        "note": "Sec 4.1.1 and Fig. 7 on p.5; Sec 4.1.3 and Fig. 11 on p.6"
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "one bit per note",
+          "found": true,
+          "page": "6",
+          "note": "Sec 4.1.3"
+        },
+        {
+          "field": "finding",
+          "value": "30%",
+          "found": true,
+          "page": "6",
+          "note": "Sec 4.1.3, last 30% of the song"
+        },
+        {
+          "field": "finding",
+          "value": "about 20%",
+          "found": true,
+          "page": "6",
+          "note": "Sec 4.1.3, POP909 cross-entropy rises at around 20% of song length"
+        }
+      ],
+      "quotes": [
+        {
+          "field": "limitations",
+          "text": "by listening",
+          "found": true,
+          "page": "5"
+        }
+      ],
+      "entailment": {
+        "result": "ok",
+        "note": "follows for the two models tested; 'new sections' paraphrases the source's 'novel and contrasting patterns' and 'new material'"
+      },
+      "directness": {
+        "recorded": "direct",
+        "result": "ok",
+        "note": "direct: analysis of generated output"
+      },
+      "music_domain": {
+        "recorded": true,
+        "result": "ok",
+        "note": "pop melodies"
+      },
+      "manuscript": [
+        {
+          "line": 768,
+          "sentence": "- Shuqi Dai, Huiran Yu and Roger B. Dannenberg (2022). What is missing in deep music generation? A study of repetition and structure in popular music. Proceedings of the 23rd International Society for Music Information Retrieval Conference (ISMIR 2022). arXiv:2209.00182.",
+          "verdict": "ok",
+          "note": "reference-list line printed by the matcher; entry judged under reference_entry",
+          "fix": ""
+        },
+        {
+          "line": 937,
+          "sentence": "In real pop songs, phrase and section boundaries are marked by cadential harmony and long notes (S. Dai et al. 2020; S. Dai et al. 2022).",
+          "verdict": "minor",
+          "note": "this work supports the harmonic/tonic part (Sec 3.2 restating its ref. [13]; Sec 4.1.1 tonic at phrase end 35% vs about 20%) but reports nothing on long notes at boundaries; that part rests on S. Dai et al. 2020 only",
+          "fix": "In real pop songs, phrase and section boundaries are marked by cadential harmony (S. Dai et al. 2020; S. Dai et al. 2022) and long notes (S. Dai et al. 2020)."
+        }
+      ],
+      "not_cited": false,
+      "reference_entry": {
+        "line": 768,
+        "result": "ok",
+        "note": "authors, year, title and ISMIR 2022 venue match the PDF footer"
+      },
+      "defects": [
+        {
+          "n": 1,
+          "field": "manuscript",
+          "line": 937,
+          "severity": "minor",
+          "current": "In real pop songs, phrase and section boundaries are marked by cadential harmony and long notes (S. Dai et al. 2020; S. Dai et al. 2022).",
+          "problem": "the joint citation attributes 'long notes' at boundaries to S. Dai et al. 2022, which does not report note length at boundaries",
+          "fix": "In real pop songs, phrase and section boundaries are marked by cadential harmony (S. Dai et al. 2020; S. Dai et al. 2022) and long notes (S. Dai et al. 2020).",
+          "fix_kind": "replace_text",
+          "changes_counted": false
+        }
+      ],
+      "verdict": "minor",
+      "changes_counted": false
+    },
+    {
+      "reason": "C17-R1",
+      "work_key": "doi:10.5281/zenodo.1492519",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/ismir2018-medeot-structurenet.pdf",
+      "sha256_expected": "7f399df50033a1db78d5d401f2cf171b6fc272e07cc2d47078e370c73ba57a07",
+      "sha256_actual": "7f399df50033a1db78d5d401f2cf171b6fc272e07cc2d47078e370c73ba57a07",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title, 8 authors, 2018; page headers read Proceedings of the 19th ISMIR Conference, Paris, 2018"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.5 (printed p.729); PDF p.6 (printed p.730)",
+        "note": "Secs 5.1, 5.3 and Table 1 on p.5; Sec 5.4 with Figs 2 and 4 on p.6"
+      },
+      "numbers": [
+        {
+          "field": "entailment",
+          "value": "16 crotchets",
+          "found": true,
+          "page": "3",
+          "note": "lookback set tops out at l16.0 (Sec 3)"
+        },
+        {
+          "field": "entailment",
+          "value": "4 bars of 4/4",
+          "found": true,
+          "page": "3",
+          "note": "derived: 16 crotchets / 4 per bar"
+        },
+        {
+          "field": "limitations",
+          "value": "16 measures",
+          "found": true,
+          "page": "5",
+          "note": "Sec 5.1, pieces truncated to their first 16 measures"
+        },
+        {
+          "field": "limitations",
+          "value": "{0.5..16} crotchets",
+          "found": true,
+          "page": "3",
+          "note": "lookback set l0.5..l16.0"
+        },
+        {
+          "field": "limitations",
+          "value": "4 bars",
+          "found": true,
+          "page": "3",
+          "note": "derived from the 16-crotchet maximum lookback"
+        },
+        {
+          "field": "limitations",
+          "value": "10 initialisations",
+          "found": true,
+          "page": "5",
+          "note": "Sec 5.2, ten StructureNet models with different initial conditions; Table 1 caption, 10 sets"
+        }
+      ],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "Table 1 KLD lower with StructureNet; Fig. 4 less free music; scope limited to phrase scale as stated"
+      },
+      "directness": {
+        "recorded": "direct",
+        "result": "ok",
+        "note": "direct: measured on generated output"
+      },
+      "music_domain": {
+        "recorded": true,
+        "result": "ok",
+        "note": "folk melodies (Nottingham)"
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "not in ## References; not cited"
+      },
+      "defects": [],
+      "verdict": "ok",
+      "changes_counted": false
+    },
+    {
+      "reason": "C17-R2",
+      "work_key": "arxiv:2010.07518",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2010.07518.pdf",
+      "sha256_expected": "0932bc22d7905f683f6654806584677a5bedf659651e427c25d1ad7a82d74c5b",
+      "sha256_actual": "0932bc22d7905f683f6654806584677a5bedf659651e427c25d1ad7a82d74c5b",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "defect",
+        "note": "title, 3 authors, 2020 match; the PDF p.1 footnote names the version of record, Proceedings of the 2020 Joint Conference on AI Music Creativity (CSMC-MuMe 2020), so 'venue not verified' is stale"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.5 (printed p.5); PDF pp.5-6 (printed pp.5-6)",
+        "note": "Sec 4.1 and Fig. 1 on p.5; Sec 4.2 starts p.5, the 20%/29%/18% statistics are on p.6"
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "50-90%",
+          "found": true,
+          "page": "5",
+          "note": "Sec 4.1, Fig. 1"
+        },
+        {
+          "field": "finding",
+          "value": "20%",
+          "found": true,
+          "page": "6",
+          "note": "Sec 4.2, sections exactly repeating the previous section"
+        }
+      ],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "pervasiveness of recurrence in one corpus"
+      },
+      "directness": {
+        "recorded": "direct",
+        "result": "ok",
+        "note": "direct: corpus measurement"
+      },
+      "music_domain": {
+        "recorded": true,
+        "result": "ok",
+        "note": "Chinese pop (POP909)"
+      },
+      "manuscript": [
+        {
+          "line": 767,
+          "sentence": "- Shuqi Dai, Huan Zhang and Roger B. Dannenberg (2020). Automatic Analysis and Influence of Hierarchical Structure on Melody, Rhythm and Harmony in Popular Music. arXiv preprint. arXiv:2010.07518. **Preprint.**",
+          "verdict": "ok",
+          "note": "reference-list line printed by the matcher; entry judged under reference_entry",
+          "fix": ""
+        },
+        {
+          "line": 937,
+          "sentence": "In real pop songs, phrase and section boundaries are marked by cadential harmony and long notes (S. Dai et al. 2020; S. Dai et al. 2022).",
+          "verdict": "ok",
+          "note": "Sec 5: V-I transition 0.84-0.94 at phrase/section ends vs 0.47 elsewhere; phrase endings mostly longer notes (PDF pp.6-7)",
+          "fix": ""
+        }
+      ],
+      "not_cited": false,
+      "reference_entry": {
+        "line": 767,
+        "result": "defect",
+        "note": "lists the work as an arXiv preprint; the PDF names the CSMC-MuMe 2020 proceedings as the version of record"
+      },
+      "defects": [
+        {
+          "n": 1,
+          "field": "identity",
+          "line": null,
+          "severity": "minor",
+          "current": "arXiv preprint (venue not verified; an extended journal article by the same authors, Music & Science 7, 2024, doi:10.1177/20592043241234758, could not be read: publisher bot check)",
+          "problem": "venue: the cached PDF (p.1 footnote) names the version of record",
+          "fix": "Proceedings of the 2020 Joint Conference on AI Music Creativity (CSMC-MuMe 2020), per the author's-version footnote on PDF p.1 of arXiv:2010.07518v1 (an extended journal article by the same authors, Music & Science 7, 2024, doi:10.1177/20592043241234758, was not read)",
+          "fix_kind": "replace_text",
+          "changes_counted": false
+        },
+        {
+          "n": 2,
+          "field": "reference",
+          "line": 767,
+          "severity": "minor",
+          "current": "- Shuqi Dai, Huan Zhang and Roger B. Dannenberg (2020). Automatic Analysis and Influence of Hierarchical Structure on Melody, Rhythm and Harmony in Popular Music. arXiv preprint. arXiv:2010.07518. **Preprint.**",
+          "problem": "venue given as arXiv preprint although the read copy is the author's version of a CSMC-MuMe 2020 proceedings paper",
+          "fix": "- Shuqi Dai, Huan Zhang and Roger B. Dannenberg (2020). Automatic Analysis and Influence of Hierarchical Structure on Melody, Rhythm and Harmony in Popular Music. Proceedings of the 2020 Joint Conference on AI Music Creativity (CSMC-MuMe 2020). arXiv:2010.07518 (author's version read).",
+          "fix_kind": "replace_text",
+          "changes_counted": false
+        }
+      ],
+      "verdict": "minor",
+      "changes_counted": false
+    },
+    {
+      "reason": "C17-R2",
+      "work_key": "doi:10.5281/zenodo.1415037",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/ismir-ismir2015-paper-000148.pdf",
+      "sha256_expected": "247fa01eb4758c3dc9dcd0e51453980c4926a32c1b5e8c3fd9c44eb08fbf1629",
+      "sha256_actual": "247fa01eb4758c3dc9dcd0e51453980c4926a32c1b5e8c3fd9c44eb08fbf1629",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title, 5 authors, 2015; page headers read Proceedings of the 16th ISMIR Conference, Malaga, 2015"
+      },
+      "locator": {
+        "result": "missing",
+        "pages": "PDF p.3 (printed p.229); PDF p.4 (printed p.230); PDF p.6 (printed p.232)",
+        "note": "Sec 3.1 on p.3; Sec 4.1 and the recognizability predictors (Sec 4.2, timbral recurrence) on p.4; Table 2 is on PDF p.6, not p.4"
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "1715",
+          "found": true,
+          "page": "3",
+          "note": "Sec 3.1"
+        },
+        {
+          "field": "finding",
+          "value": "321",
+          "found": true,
+          "page": "3",
+          "note": "Sec 3.1"
+        },
+        {
+          "field": "finding",
+          "value": "973",
+          "found": true,
+          "page": "3",
+          "note": "Sec 3.1"
+        },
+        {
+          "field": "limitations",
+          "value": "marginal R2 about .06-.10",
+          "found": true,
+          "page": "6",
+          "note": "Table 2 and Sec 4.2 text: .10 (audio, 321 songs), .06, .07, .10 combined"
+        }
+      ],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "correlational link between representativeness/repetition and recognizability, as worded"
+      },
+      "directness": {
+        "recorded": "indirect",
+        "result": "ok",
+        "note": "indirect: recognition of familiar songs as a hook proxy, audio features"
+      },
+      "music_domain": {
+        "recorded": true,
+        "result": "ok",
+        "note": "commercial pop"
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "not in ## References; not cited"
+      },
+      "defects": [
+        {
+          "n": 1,
+          "field": "locator",
+          "line": null,
+          "severity": "minor",
+          "current": "Sec 3.1 data (PDF p.3); Sec 4.1 and Table 2 (PDF p.4); symbolic-feature results and conclusion (PDF p.6)",
+          "problem": "Table 2 is on PDF p.6 (printed p.232), not p.4; the timbral-recurrence result is stated in Sec 4.2 (PDF p.4), not Sec 4.1",
+          "fix": "Sec 3.1 data (PDF p.3, printed p.229); Secs 4.1-4.2 (PDF p.4, printed p.230); Table 2 (PDF p.6, printed p.232); symbolic-feature results and conclusion (PDF p.6, printed p.232)",
+          "fix_kind": "replace_locator",
+          "changes_counted": false
+        }
+      ],
+      "verdict": "minor",
+      "changes_counted": false
+    },
+    {
+      "reason": "C17-R2",
+      "work_key": "doi:10.5281/zenodo.3527870",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/C17-R2-harmonix.pdf",
+      "sha256_expected": "a7febefae9ad90f93f4310245085c8d97c289ae2f97f00ccc4f2f0b6f2068552",
+      "sha256_actual": "a7febefae9ad90f93f4310245085c8d97c289ae2f97f00ccc4f2f0b6f2068552",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title, 6 authors, 2019; footer Proceedings of the 20th ISMIR Conference, Delft, 2019, pp.565-572"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.3 (printed p.567); PDF p.4 (printed p.568); PDF p.5 (printed p.569)",
+        "note": "Secs 3.1-3.2 p.3; Sec 3.3 and Figs 4-5 p.4; 81.1% in the Fig. 7 text p.5"
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "912",
+          "found": true,
+          "page": "3",
+          "note": "Sec 3.2"
+        },
+        {
+          "field": "finding",
+          "value": "about 10-11",
+          "found": true,
+          "page": "4",
+          "note": "Sec 3.3, segments per track"
+        },
+        {
+          "field": "finding",
+          "value": "6-7",
+          "found": true,
+          "page": "4",
+          "note": "Sec 3.3, unique labels per track"
+        },
+        {
+          "field": "finding",
+          "value": "about 4",
+          "found": true,
+          "page": "4",
+          "note": "Sec 3.3, Beatles set"
+        }
+      ],
+      "quotes": [
+        {
+          "field": "limitations",
+          "text": "inst",
+          "found": true,
+          "page": "4"
+        },
+        {
+          "field": "limitations",
+          "text": "instrumental",
+          "found": true,
+          "page": "4"
+        }
+      ],
+      "entailment": {
+        "result": "ok",
+        "note": "label recurrence only, as worded"
+      },
+      "directness": {
+        "recorded": "indirect",
+        "result": "ok",
+        "note": "indirect: labels, not material"
+      },
+      "music_domain": {
+        "recorded": true,
+        "result": "ok",
+        "note": "Western popular music annotations"
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "not in ## References; not cited"
+      },
+      "defects": [],
+      "verdict": "ok",
+      "changes_counted": false
+    },
+    {
+      "reason": "C17-R3",
+      "work_key": "arxiv:2108.05064",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2108.05064.pdf",
+      "sha256_expected": "04b15eef61ef43a745090ac3b7993d566e3486483718664e6e8b480415d225c5",
+      "sha256_actual": "04b15eef61ef43a745090ac3b7993d566e3486483718664e6e8b480415d225c5",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title, 3 authors, 2021; licence footer names the 22nd ISMIR Conf., Online, 2021"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.1 (printed p.1); PDF p.6 (printed p.6)",
+        "note": "Sec 1 on p.1; Secs 5.1-5.2 with Tables 2-3 on p.6"
+      },
+      "numbers": [],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "Table 2 simple/hard tests and the Table 3 user study (30 subjects) support a testable fit between the infilled span and both contexts"
+      },
+      "directness": {
+        "recorded": "direct",
+        "result": "ok",
+        "note": "direct"
+      },
+      "music_domain": {
+        "recorded": true,
+        "result": "ok",
+        "note": "pop piano scores"
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "not in ## References; not cited"
+      },
+      "defects": [],
+      "verdict": "ok",
+      "changes_counted": false
+    },
+    {
+      "reason": "C17-R3",
+      "work_key": "arxiv:2010.07518",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2010.07518.pdf",
+      "sha256_expected": "0932bc22d7905f683f6654806584677a5bedf659651e427c25d1ad7a82d74c5b",
+      "sha256_actual": "0932bc22d7905f683f6654806584677a5bedf659651e427c25d1ad7a82d74c5b",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "defect",
+        "note": "title, 3 authors, 2020 match; the PDF p.1 footnote names the version of record, Proceedings of the 2020 Joint Conference on AI Music Creativity (CSMC-MuMe 2020), so 'venue not verified' is stale"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.6 (printed p.6)",
+        "note": "Sec 5, V-I transition probabilities"
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "0.84-0.94",
+          "found": true,
+          "page": "6",
+          "note": "Sec 5: 0.89, 0.84, 0.94"
+        },
+        {
+          "field": "finding",
+          "value": "0.47",
+          "found": true,
+          "page": "6",
+          "note": "Sec 5, all other positions"
+        }
+      ],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "corpus convention at phrase/section ends that can be checked"
+      },
+      "directness": {
+        "recorded": "direct",
+        "result": "ok",
+        "note": "direct: corpus measurement"
+      },
+      "music_domain": {
+        "recorded": true,
+        "result": "ok",
+        "note": "Chinese pop (POP909)"
+      },
+      "manuscript": [
+        {
+          "line": 767,
+          "sentence": "- Shuqi Dai, Huan Zhang and Roger B. Dannenberg (2020). Automatic Analysis and Influence of Hierarchical Structure on Melody, Rhythm and Harmony in Popular Music. arXiv preprint. arXiv:2010.07518. **Preprint.**",
+          "verdict": "ok",
+          "note": "reference-list line printed by the matcher; entry judged under reference_entry",
+          "fix": ""
+        },
+        {
+          "line": 937,
+          "sentence": "In real pop songs, phrase and section boundaries are marked by cadential harmony and long notes (S. Dai et al. 2020; S. Dai et al. 2022).",
+          "verdict": "ok",
+          "note": "Sec 5: V-I at ends; longer notes at phrase endings (PDF pp.6-7)",
+          "fix": ""
+        }
+      ],
+      "not_cited": false,
+      "reference_entry": {
+        "line": 767,
+        "result": "defect",
+        "note": "lists the work as an arXiv preprint; the PDF names the CSMC-MuMe 2020 proceedings as the version of record"
+      },
+      "defects": [
+        {
+          "n": 1,
+          "field": "identity",
+          "line": null,
+          "severity": "minor",
+          "current": "arXiv preprint (venue not verified; an extended journal article by the same authors, Music & Science 7, 2024, doi:10.1177/20592043241234758, could not be read: publisher bot check)",
+          "problem": "venue: the cached PDF (p.1 footnote) names the version of record",
+          "fix": "Proceedings of the 2020 Joint Conference on AI Music Creativity (CSMC-MuMe 2020), per the author's-version footnote on PDF p.1 of arXiv:2010.07518v1 (an extended journal article by the same authors, Music & Science 7, 2024, doi:10.1177/20592043241234758, was not read)",
+          "fix_kind": "replace_text",
+          "changes_counted": false
+        },
+        {
+          "n": 2,
+          "field": "reference",
+          "line": 767,
+          "severity": "minor",
+          "current": "- Shuqi Dai, Huan Zhang and Roger B. Dannenberg (2020). Automatic Analysis and Influence of Hierarchical Structure on Melody, Rhythm and Harmony in Popular Music. arXiv preprint. arXiv:2010.07518. **Preprint.**",
+          "problem": "venue given as arXiv preprint although the read copy is the author's version of a CSMC-MuMe 2020 proceedings paper",
+          "fix": "- Shuqi Dai, Huan Zhang and Roger B. Dannenberg (2020). Automatic Analysis and Influence of Hierarchical Structure on Melody, Rhythm and Harmony in Popular Music. Proceedings of the 2020 Joint Conference on AI Music Creativity (CSMC-MuMe 2020). arXiv:2010.07518 (author's version read).",
+          "fix_kind": "replace_text",
+          "changes_counted": false
+        }
+      ],
+      "verdict": "minor",
+      "changes_counted": false
+    },
+    {
+      "reason": "C17-R3",
+      "work_key": "arxiv:1907.01164",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-1907.01164.pdf",
+      "sha256_expected": "1f940d9f38f21cf58bb9915501862adf6e6d812be97b2dbdf90822a00a2b81fd",
+      "sha256_actual": "1f940d9f38f21cf58bb9915501862adf6e6d812be97b2dbdf90822a00a2b81fd",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title, 3 authors (Pati, Lerch, Hadjeres), 2019; licence footer names ISMIR, Delft (20th, 2019)"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF pp.1-2; pp.2-4; p.5; pp.5-6 (printed = PDF)",
+        "note": "Fig. 1 p.1; Sec 3 pp.2-4; Secs 4.3-4.4 and Table 2 p.5; Sec 4.6 starts p.5, Fig. 9 and significance tests p.6"
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "0.300",
+          "found": true,
+          "page": "5",
+          "note": "Table 2, InpaintNet"
+        },
+        {
+          "field": "finding",
+          "value": "0.643",
+          "found": true,
+          "page": "5",
+          "note": "Table 2, PastInpaintNet"
+        },
+        {
+          "field": "finding",
+          "value": "0.481",
+          "found": true,
+          "page": "5",
+          "note": "Table 2, FutureInpaintNet"
+        },
+        {
+          "field": "finding",
+          "value": "72",
+          "found": true,
+          "page": "6",
+          "note": "Sec 4.6, 72 individuals (720 comparisons)"
+        },
+        {
+          "field": "finding",
+          "value": "about 1 in 5",
+          "found": true,
+          "page": "6",
+          "note": "Sec 4.6, wins approx. 1 out of 5 against real data"
+        }
+      ],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "both contexts lower NLL; a listener fit test exists; no perceived gain, recorded as counterevidence"
+      },
+      "directness": {
+        "recorded": "direct",
+        "result": "ok",
+        "note": "direct"
+      },
+      "music_domain": {
+        "recorded": true,
+        "result": "ok",
+        "note": "Scottish and Irish folk melodies"
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "not in ## References; not cited"
+      },
+      "defects": [],
+      "verdict": "ok",
+      "changes_counted": false
+    },
+    {
+      "reason": "C17-R3",
+      "work_key": "arxiv:2210.02829",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/2210.02829.pdf",
+      "sha256_expected": "4442f25c976e7a742aedc2b657213eb25ce975519a9a9a2913460e3776fd0bf5",
+      "sha256_actual": "4442f25c976e7a742aedc2b657213eb25ce975519a9a9a2913460e3776fd0bf5",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title, 3 authors, 2022; arXiv v1 with the ISMIR 2022 licence footer (23rd ISMIR, Bengaluru)"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.5; PDF pp.5-6; PDF p.6 (printed = PDF)",
+        "note": "Sec 5 and Table 2 p.5; Sec 6 starts p.5, Table 3 p.6; Fig. 7 p.6"
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "4-bar",
+          "found": true,
+          "page": "5",
+          "note": "Sec 4 test data"
+        },
+        {
+          "field": "finding",
+          "value": "6-bar",
+          "found": true,
+          "page": "5",
+          "note": "Sec 4 test data"
+        },
+        {
+          "field": "finding",
+          "value": "91",
+          "found": true,
+          "page": "5",
+          "note": "Sec 6, 91 volunteers"
+        },
+        {
+          "field": "finding",
+          "value": "3.46",
+          "found": true,
+          "page": "6",
+          "note": "Table 3, all, M, ours"
+        },
+        {
+          "field": "finding",
+          "value": "2.96",
+          "found": true,
+          "page": "6",
+          "note": "Table 3, VLI"
+        },
+        {
+          "field": "finding",
+          "value": "2.60",
+          "found": true,
+          "page": "6",
+          "note": "Table 3, Hsu"
+        },
+        {
+          "field": "finding",
+          "value": "3.77",
+          "found": true,
+          "page": "6",
+          "note": "Table 3, real"
+        },
+        {
+          "field": "finding",
+          "value": "3.42",
+          "found": true,
+          "page": "6",
+          "note": "Table 3, all, O, ours"
+        },
+        {
+          "field": "finding",
+          "value": "2.97",
+          "found": true,
+          "page": "6",
+          "note": "Table 3, VLI"
+        },
+        {
+          "field": "finding",
+          "value": "2.64",
+          "found": true,
+          "page": "6",
+          "note": "Table 3, Hsu"
+        },
+        {
+          "field": "finding",
+          "value": "3.66",
+          "found": true,
+          "page": "6",
+          "note": "Table 3, real"
+        },
+        {
+          "field": "limitations",
+          "value": "4-bar",
+          "found": true,
+          "page": "5",
+          "note": "Sec 4"
+        },
+        {
+          "field": "limitations",
+          "value": "3 of 15",
+          "found": true,
+          "page": "6",
+          "note": "Sec 6"
+        }
+      ],
+      "quotes": [
+        {
+          "field": "finding",
+          "text": "connects the contexts fluently",
+          "found": false,
+          "page": "6"
+        }
+      ],
+      "entailment": {
+        "result": "ok",
+        "note": "structure-aware infilling between two contexts, tested objectively and by listeners"
+      },
+      "directness": {
+        "recorded": "direct",
+        "result": "ok",
+        "note": "direct"
+      },
+      "music_domain": {
+        "recorded": true,
+        "result": "ok",
+        "note": "pop melodies (POP909)"
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "not in ## References; not cited"
+      },
+      "defects": [
+        {
+          "n": 1,
+          "field": "finding",
+          "line": null,
+          "severity": "minor",
+          "current": "Infilling a 4-bar pop melody gap between 6-bar past and future contexts, with an added same-label structural context, scored closer to the original than two structure-agnostic infilling models on objective metrics and, in a 91-volunteer listening test, higher on melodic fluency (\"connects the contexts fluently\": M 3.46 vs 2.96 and 2.60; real music 3.77) and on overall liking (3.42 vs 2.97 and 2.64; real 3.66).",
+          "problem": "the quotation alters the source wording (Sec 6, PDF p.6, reads 'connect the contexts fluently' inside a question); words and meaning are in the source, so no claim changes",
+          "fix": "Infilling a 4-bar pop melody gap between 6-bar past and future contexts, with an added same-label structural context, scored closer to the original than two structure-agnostic infilling models on objective metrics and, in a 91-volunteer listening test, higher on melodic fluency (do the pitches \"connect the contexts fluently\": M 3.46 vs 2.96 and 2.60; real music 3.77) and on overall liking (3.42 vs 2.97 and 2.64; real 3.66).",
+          "fix_kind": "replace_text",
+          "changes_counted": false
+        }
+      ],
+      "verdict": "minor",
+      "changes_counted": false
+    },
+    {
+      "reason": "C17-R3",
+      "work_key": "doi:10.30535/mto.17.1.8",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/mto-temperley2011-cadential-iv.pdf",
+      "sha256_expected": "087c4786849051a72fdd810d91c5b9342ddc6d66f125064532c0c767d3be6de7",
+      "sha256_actual": "087c4786849051a72fdd810d91c5b9342ddc6d66f125064532c0c767d3be6de7",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title, author, MTO 17(1), April 2011 match"
+      },
+      "locator": {
+        "result": "missing",
+        "pages": "PDF p.3; PDF p.4; PDF pp.4-5; PDF p.15 (single numbering, 'n of 17')",
+        "note": "paras 2.4 (p.3), 2.8 (p.4), 3.1-3.4 (pp.4-5) and note 5 (p.15) hold the content; Table 4 is not reproduced in this text-only PDF (examples and tables are online), its totals are stated in para 3.4"
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "118",
+          "found": true,
+          "page": "5",
+          "note": "para 3.4"
+        },
+        {
+          "field": "finding",
+          "value": "200",
+          "found": true,
+          "page": "5",
+          "note": "para 3.4"
+        },
+        {
+          "field": "finding",
+          "value": "59%",
+          "found": true,
+          "page": "5",
+          "note": "para 3.4"
+        },
+        {
+          "field": "finding",
+          "value": "32%",
+          "found": true,
+          "page": "5",
+          "note": "para 3.4"
+        },
+        {
+          "field": "finding",
+          "value": "18.5%",
+          "found": true,
+          "page": "5",
+          "note": "para 3.4"
+        },
+        {
+          "field": "finding",
+          "value": "87%",
+          "found": true,
+          "page": "15",
+          "note": "note 5"
+        },
+        {
+          "field": "limitations",
+          "value": "41%",
+          "found": true,
+          "page": "5",
+          "note": "derived: 200 - 118 = 82 songs without a sectional cadence"
+        }
+      ],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "arrival on tonic from V or IV at the end of the VCU is a checkable convention in 59% of this sample"
+      },
+      "directness": {
+        "recorded": "indirect",
+        "result": "ok",
+        "note": "indirect: corpus statistic from an analytical definition"
+      },
+      "music_domain": {
+        "recorded": true,
+        "result": "ok",
+        "note": "rock"
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "not in ## References; not cited"
+      },
+      "defects": [
+        {
+          "n": 1,
+          "field": "locator",
+          "line": null,
+          "severity": "minor",
+          "current": "Para 2.4 (definition, PDF p.3); para 2.8 (PDF p.4); paras 3.1-3.4 and Table 4 (PDF pp.4-5); note 5 (inter-analyst agreement, 87%)",
+          "problem": "Table 4 is not in the cached text-only PDF (the counts used are stated in para 3.4), and note 5 has no page",
+          "fix": "Para 2.4 (definition, PDF p.3); para 2.8 (PDF p.4); paras 3.1-3.4 (PDF pp.4-5; Table 4 itself is online only, its totals are stated in para 3.4); note 5 (PDF p.15, inter-analyst agreement, 87%)",
+          "fix_kind": "replace_locator",
+          "changes_counted": false
+        }
+      ],
+      "verdict": "minor",
+      "changes_counted": false
+    },
+    {
+      "reason": "C17-R3",
+      "work_key": "doi:10.5281/zenodo.5574609",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2109.00663.pdf",
+      "sha256_expected": "22730e83dd5713a48e42a0878dcf8c4bf25d9240301ec16c52e1f309eebce892",
+      "sha256_actual": "22730e83dd5713a48e42a0878dcf8c4bf25d9240301ec16c52e1f309eebce892",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title, 4 authors, 2021; arXiv copy with the 22nd ISMIR licence footer"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF pp.4-5 (printed = PDF)",
+        "note": "Sec 4.2 heading at the foot of p.4; the tonic statistics on p.5"
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "86.57%",
+          "found": true,
+          "page": "5",
+          "note": "Sec 4.2"
+        },
+        {
+          "field": "finding",
+          "value": "49.01%",
+          "found": true,
+          "page": "5",
+          "note": "Sec 4.2"
+        },
+        {
+          "field": "finding",
+          "value": "87.63%",
+          "found": true,
+          "page": "5",
+          "note": "Sec 4.2"
+        },
+        {
+          "field": "finding",
+          "value": "48.28%",
+          "found": true,
+          "page": "5",
+          "note": "Sec 4.2"
+        }
+      ],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "aggregate rate check on generated output, as stated"
+      },
+      "directness": {
+        "recorded": "direct",
+        "result": "ok",
+        "note": "direct"
+      },
+      "music_domain": {
+        "recorded": true,
+        "result": "ok",
+        "note": "pop melodies (POP909)"
+      },
+      "manuscript": [
+        {
+          "line": 2287,
+          "sentence": "The 2021 ISMIR paper by S. Dai, Jin, Gomes and Dannenberg was removed from the list in pass 3 because no passage cites it.",
+          "verdict": "ok",
+          "note": "appendix provenance note about this work; accurate: the work has no reference entry and no citing passage",
+          "fix": ""
+        }
+      ],
+      "not_cited": false,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "removed from ## References (manuscript line 2287 explains)"
+      },
+      "defects": [],
+      "verdict": "ok",
+      "changes_counted": false
+    },
+    {
+      "reason": "C17-R3",
+      "work_key": "doi:10.30535/mto.28.3.8",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/mto-nobile2022-teleology.pdf",
+      "sha256_expected": "e62c9079da46dddcb621908114fd4dc76fbe557affa9f923978befaa7139dfc3",
+      "sha256_actual": "e62c9079da46dddcb621908114fd4dc76fbe557affa9f923978befaa7139dfc3",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title, author, MTO 28(3), 2022 match"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF pp.1-3; p.4; p.10; p.19 (single numbering)",
+        "note": "paras 0.1 and 1.1-1.2 pp.1-3; T-PD-D-T trajectory p.4; para 3.12 p.10; note 8 p.19"
+      },
+      "numbers": [],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "analytical convention and its post-1991 limits, as stated"
+      },
+      "directness": {
+        "recorded": "indirect",
+        "result": "ok",
+        "note": "indirect: analytical synthesis"
+      },
+      "music_domain": {
+        "recorded": true,
+        "result": "ok",
+        "note": "Anglo-American pop/rock"
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "not in ## References; not cited"
+      },
+      "defects": [],
+      "verdict": "ok",
+      "changes_counted": false
+    },
+    {
+      "reason": "C17-R4",
+      "work_key": "doi:10.1109/taffc.2017.2737984",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-1812.04832.pdf",
+      "sha256_expected": "7d00aaa2a2b6035eedcefccdc866a759b390c9b18a8927751ddd385fbf3c39d0",
+      "sha256_actual": "7d00aaa2a2b6035eedcefccdc866a759b390c9b18a8927751ddd385fbf3c39d0",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title, 2 authors; arXiv copy of the IEEE TAFFC article (DOI in the footer); 2019 is the issue year"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.6; PDF pp.9-11 (printed = PDF)",
+        "note": "Secs 5.1-5.2 p.6 (template rhythm and dynamics held constant); Sec 7.2 starts p.9, correlations p.10, Fig. 10 p.11"
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "0.97-0.999",
+          "found": true,
+          "page": "10",
+          "note": "Sec 7.2: 0.9748, 0.9918, 0.9993"
+        }
+      ],
+      "quotes": [
+        {
+          "field": "finding",
+          "text": "Clowns",
+          "found": true,
+          "page": "10"
+        }
+      ],
+      "entailment": {
+        "result": "defect",
+        "note": "'energy-like targets' calls tonal tension energy, which the R4 reason itself denies; the separation of tension from duration holds by construction"
+      },
+      "directness": {
+        "recorded": "direct",
+        "result": "ok",
+        "note": "direct"
+      },
+      "music_domain": {
+        "recorded": true,
+        "result": "ok",
+        "note": "piano music"
+      },
+      "manuscript": [
+        {
+          "line": 789,
+          "sentence": "- Dorien Herremans and Elaine Chew (2019). MorpheuS: Generating Structured Music with Constrained Patterns and Tension. IEEE Transactions on Affective Computing 10(4):510-523. doi:10.1109/TAFFC.2017.2737984; arXiv:1812.04832.",
+          "verdict": "ok",
+          "note": "reference-list line printed by the matcher; entry judged under reference_entry",
+          "fix": ""
+        },
+        {
+          "line": 936,
+          "sentence": "Explicitly given themes make their recurrence countable by construction (Shih et al. 2023; Herremans and Chew 2019); recurrence is not development.",
+          "verdict": "ok",
+          "note": "MorpheuS hard-constrains repeated patterns detected in the template (abstract, Sec 4), so recurrence holds by construction",
+          "fix": ""
+        },
+        {
+          "line": 944,
+          "sentence": "In small studies, some explicit parameters of training-free procedural generators, such as affect settings or target tension profiles, shifted output as intended (Herremans and Chew 2019; Wallis et al. 2011; Agres et al. 2023).",
+          "verdict": "ok",
+          "note": "target tension profiles were fitted (Sec 7.2, correlations 0.97-0.999 for one template)",
+          "fix": ""
+        }
+      ],
+      "not_cited": false,
+      "reference_entry": {
+        "line": 789,
+        "result": "ok",
+        "note": "authors, year, title, journal and ids match the PDF footer DOI"
+      },
+      "defects": [
+        {
+          "n": 1,
+          "field": "entailment",
+          "line": null,
+          "severity": "minor",
+          "current": "Energy-like targets were met without touching duration, i.e., the two were controlled separately.",
+          "problem": "labels tonal tension an energy-like target, contradicting the reason's point that a tonal-tension field does not specify energy",
+          "fix": "Tonal-tension targets were met while the template's rhythm and length were held fixed, i.e., tension and duration were specified separately (by construction).",
+          "fix_kind": "replace_text",
+          "changes_counted": false
+        }
+      ],
+      "verdict": "minor",
+      "changes_counted": false
+    },
+    {
+      "reason": "C17-R4",
+      "work_key": "arxiv:2010.06230",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2010.06230.pdf",
+      "sha256_expected": "e79e1b9284ca04d117d10348b82f31c09c40b0955d44fa2bf5d61eae70d6916d",
+      "sha256_actual": "e79e1b9284ca04d117d10348b82f31c09c40b0955d44fa2bf5d61eae70d6916d",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title, 5 authors, 2020 arXiv v2 match"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.1; PDF pp.5-6; PDF p.2 (printed = PDF)",
+        "note": "abstract p.1; Table 1 p.5; Sec 4.3 and Fig. 2 p.6; Sec 2 related work p.2"
+      },
+      "numbers": [
+        {
+          "field": "limitations",
+          "value": "4-bar",
+          "found": true,
+          "page": "8",
+          "note": "Sec 4.3: the model can only output 4 bar long music"
+        }
+      ],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "Fig. 2: tensile strain keeps rhythm, cloud diameter changes it somewhat; 'largely' as worded"
+      },
+      "directness": {
+        "recorded": "direct",
+        "result": "ok",
+        "note": "direct"
+      },
+      "music_domain": {
+        "recorded": true,
+        "result": "ok",
+        "note": "pop melody and bass"
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "not in ## References; not cited"
+      },
+      "defects": [],
+      "verdict": "ok",
+      "changes_counted": false
+    },
+    {
+      "reason": "C17-R4",
+      "work_key": "arxiv:2511.19342",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2511.19342.pdf",
+      "sha256_expected": "7fbad0c43ccd67b984cf36fa064fc35ef8017a38f1cec281077e3822161ce4bd",
+      "sha256_actual": "7fbad0c43ccd67b984cf36fa064fc35ef8017a38f1cec281077e3822161ce4bd",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title, 3 authors, 2025; arXiv v1 whose footer reads Proc. of the 17th CMMR, London, 2025"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.1; p.7; pp.8-9; p.9 (printed = PDF)",
+        "note": "abstract p.1; Sec 3.3 bar-level re-ranking p.7; Sec 5.1 Tables 1-2 pp.8-9; Sec 5.2 p.9"
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "0.16",
+          "found": true,
+          "page": "8",
+          "note": "Table 1"
+        },
+        {
+          "field": "finding",
+          "value": "0.18",
+          "found": true,
+          "page": "8",
+          "note": "Table 1"
+        },
+        {
+          "field": "finding",
+          "value": "0.50",
+          "found": true,
+          "page": "8",
+          "note": "Table 1, Dual Beam 1, 8 bars"
+        },
+        {
+          "field": "finding",
+          "value": "8-bar",
+          "found": true,
+          "page": "8",
+          "note": "Table 1"
+        },
+        {
+          "field": "finding",
+          "value": "0.42",
+          "found": true,
+          "page": "8",
+          "note": "Table 1, 16 bars"
+        },
+        {
+          "field": "finding",
+          "value": "16 bars",
+          "found": true,
+          "page": "8",
+          "note": "Table 1"
+        },
+        {
+          "field": "finding",
+          "value": "18",
+          "found": true,
+          "page": "9",
+          "note": "Sec 5.2"
+        },
+        {
+          "field": "finding",
+          "value": "4 of 10",
+          "found": true,
+          "page": "9",
+          "note": "Sec 5.2"
+        },
+        {
+          "field": "limitations",
+          "value": "8 bars",
+          "found": true,
+          "page": "8",
+          "note": "Table 1 note density 0.85 vs 0.88 at 8 bars, 0.62 at 16"
+        },
+        {
+          "field": "counterevidence",
+          "value": "0.62",
+          "found": true,
+          "page": "8",
+          "note": "Table 1, Baseline + Tension, normal inference"
+        },
+        {
+          "field": "counterevidence",
+          "value": "0.88",
+          "found": true,
+          "page": "8",
+          "note": "Table 1, Baseline"
+        },
+        {
+          "field": "counterevidence",
+          "value": "0.62 at 16 bars",
+          "found": true,
+          "page": "8",
+          "note": "Table 1, Dual Beam 1, 16 bars"
+        }
+      ],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "tension curve followed per bar alongside instrument and density tokens"
+      },
+      "directness": {
+        "recorded": "direct",
+        "result": "ok",
+        "note": "direct"
+      },
+      "music_domain": {
+        "recorded": true,
+        "result": "ok",
+        "note": "multi-instrument MIDI"
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "not in ## References; not cited"
+      },
+      "defects": [
+        {
+          "n": 1,
+          "field": "finding",
+          "line": null,
+          "severity": "minor",
+          "current": "Re-ranking candidate bars toward a user-given tonal tension curve raised the correlation between generated and target tension from 0.16 (no tension control) and 0.18 (tension token only) to 0.50 for 8-bar pieces (0.42 at 16 bars), with instrument F1 and groove similarity unchanged; 18 listeners identified the intended curve clearly for 4 of 10 samples.",
+          "problem": "'unchanged' misdescribes Table 1: instrument F1 rose 0.82 to 0.86 and groove similarity 0.52 to 0.56 at 8 bars (not reduced, rather than unchanged)",
+          "fix": "Re-ranking candidate bars toward a user-given tonal tension curve raised the correlation between generated and target tension from 0.16 (no tension control) and 0.18 (tension token only) to 0.50 for 8-bar pieces (0.42 at 16 bars), with instrument F1 and groove similarity not reduced (0.86 vs 0.82; 0.56 vs 0.52 at 8 bars); 18 listeners identified the intended curve clearly for 4 of 10 samples.",
+          "fix_kind": "replace_text",
+          "changes_counted": false
+        }
+      ],
+      "verdict": "minor",
+      "changes_counted": false
+    }
+  ],
+  "totals": {
+    "links": 17,
+    "ok": 7,
+    "minor": 10,
+    "major": 0,
+    "hash_failed": 0,
+    "changes_counted": 0,
+    "manuscript_checks": 11,
+    "manuscript_non_ok": 1
+  },
+  "engineering_opportunities": [
+    {
+      "title": "Optional style-relative section-boundary cadence check",
+      "sources": [
+        {
+          "work_key": "arxiv:2010.07518",
+          "locator": "Sec 5 (PDF p.6)"
+        },
+        {
+          "work_key": "doi:10.30535/mto.17.1.8",
+          "locator": "para 3.4 (PDF p.5)"
+        }
+      ],
+      "gap": "current code: not checked",
+      "proposal": "Let a section plan declare an optional end-of-section cadence (V-I, IV-I or tonic melody note) and report conformance per section seam, as conformance only, not quality."
+    },
+    {
+      "title": "Bounded recurrence target with a late-song predictability guard",
+      "sources": [
+        {
+          "work_key": "arxiv:2010.07518",
+          "locator": "Sec 4.1, Fig. 1 (PDF p.5)"
+        },
+        {
+          "work_key": "arxiv:2209.00182",
+          "locator": "Sec 4.1.3, Figs 7 and 11 (PDF pp.5-6)"
+        }
+      ],
+      "gap": "current code: not checked",
+      "proposal": "Report repeated-phrase coverage against a plan-stated lower and upper bound and flag songs whose last 30% drops below one bit per note of pitch cross-entropy."
+    },
+    {
+      "title": "Bar-level re-ranking of candidates toward a tension curve",
+      "sources": [
+        {
+          "work_key": "arxiv:2511.19342",
+          "locator": "Sec 3.3 bar-level re-ranking (PDF p.7); Table 1 (PDF p.8)"
+        }
+      ],
+      "gap": "current code: not checked",
+      "proposal": "When several candidates exist, rank bars by Pearson correlation of per-bar tonal tension with a plan-stated curve and report note-density drift alongside."
+    }
+  ]
+}
