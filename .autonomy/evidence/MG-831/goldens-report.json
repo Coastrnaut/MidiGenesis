@@ -1,0 +1,61 @@
+{
+  "schema": "mg.goldens.report/1",
+  "reason": "MG-831 (R6-255, RP-178 F4-01/F4-06): mgl.validate runs the same checks as midigenesis mgl validate and its diagnostics carry the CLI fix hint (description and output schema of mgl.validate/mgl.format changed); model reference re-pinned for the pickup example",
+  "revision": "ff30159f758abd7aedf1d6a603e477d1147e47f0",
+  "dirty": false,
+  "classes": [
+    "mcp",
+    "pins"
+  ],
+  "files": [
+    {
+      "path": "tests/fixtures/mcp/interop/legacy_2025-11-25.expected.jsonl",
+      "old_sha256": "81c7bb3b26b6d6f9a2db3a947fcf525c00868d56f5619d06722aa50a631c02e6",
+      "new_sha256": "045fda2c3f1d3d9539f1069c39e44f31496f834d843e56e786c01b2010f8752f",
+      "changed_lines": 1,
+      "tools_added": [],
+      "tools_removed": [],
+      "tools_changed": []
+    },
+    {
+      "path": "tests/fixtures/mcp/interop/noise.expected.jsonl",
+      "old_sha256": "c511e9e3940572760ee16ec5f8c6bfeb4661b1d829534aca961f3d0f724460f4",
+      "new_sha256": "e5e7ba91b556f0269f91ba9b27c472601a2d8f8ccd60403db1ecc5dd2b4b5918",
+      "changed_lines": 1,
+      "tools_added": [],
+      "tools_removed": [],
+      "tools_changed": []
+    },
+    {
+      "path": "tests/fixtures/mcp/interop/resources_2026-07-28.expected.jsonl",
+      "old_sha256": "0253220e9e4cdcd4dcc8437ad44a307b2644082d0a30f946b3990e0e6fca47a9",
+      "new_sha256": "b148abb6127b7f338148cb243df0803e3e001049af02746bc8aaa25f9e66d8bf",
+      "changed_lines": 1,
+      "tools_added": [],
+      "tools_removed": [],
+      "tools_changed": []
+    },
+    {
+      "path": "tests/fixtures/mcp/interop/tools.catalog.txt",
+      "old_sha256": "4a29c74c5e2d578d531eb058490adfb04a1e5f917a96e84650b536d020a20171",
+      "new_sha256": "1dada89fc1d440fb0616d27fbc9ba4d77e4a1ee13e6bb583d95f7e9ed6f1b90f",
+      "changed_lines": 2,
+      "tools_added": [],
+      "tools_removed": [],
+      "tools_changed": [
+        "mgl.format",
+        "mgl.validate"
+      ]
+    },
+    {
+      "path": "tests/fixtures/pins-manifest.json",
+      "old_sha256": "b9cff06a039272d3cde09f137c14bfe5ea6dbf63b273a046f1b0f7a759d63c33",
+      "new_sha256": "c2bb9e9a7f60f0ece9c14174d9fd5bdfea08affc5f1924014b225ee5c249e0fd",
+      "changed_lines": 7,
+      "tools_added": [],
+      "tools_removed": [],
+      "tools_changed": []
+    }
+  ],
+  "changed_files": 5
+}

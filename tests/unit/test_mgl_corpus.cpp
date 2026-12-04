@@ -160,9 +160,13 @@ void TestMglCorpus::everyPlanValidatesCleanly() {
     // MG-637: a HARMONY with CADENCE goals that no pitched ENGINE track plays carries the no-effect warning. Since CADENCE is
     // realized (research mismatch item 14) folk_hill_country, pop_bright_window and ex03_cadences play theirs, so none is left.
     const std::map<std::string, std::size_t> cadenceNoEffect = {};
+    // MG-831 (RP-178 F4-04): ex07_pickup sets PICKUP but writes nothing into bar 0, so its pickup is silent and it carries
+    // mgl.compile.pickup_empty; it stays as written so its pinned MIDI (corpus.json) does not change.
+    const std::map<std::string, std::size_t> pickupEmpty = {{"exercises/ex07_pickup.mgl", 1}};
     auto allowed = [&](const std::string& file, const std::vector<mgl::Diagnostic>& ds) {
-        std::size_t loops = 0, cadences = 0;
+        std::size_t loops = 0, cadences = 0, pickups = 0;
         for (const auto& d : ds) {
+            if (d.code == "mgl.compile.pickup_empty" && d.severity == mgl::Severity::Warning) { ++pickups; continue; }
             if (d.code == "mgl.compile.theme_loop" && d.severity == mgl::Severity::Warning) { ++loops; continue; }
             if (d.code == "mgl.compile.no_effect" && d.severity == mgl::Severity::Warning && d.path.size() > 9 &&
                 d.path.compare(d.path.size() - 9, 9, "/cadences") == 0) { ++cadences; continue; }
@@ -170,7 +174,9 @@ void TestMglCorpus::everyPlanValidatesCleanly() {
         }
         const auto it = themeLoop.find(file);
         const auto ct = cadenceNoEffect.find(file);
-        return loops == (it == themeLoop.end() ? 0 : it->second) && cadences == (ct == cadenceNoEffect.end() ? 0 : ct->second);
+        const auto pt = pickupEmpty.find(file);
+        return loops == (it == themeLoop.end() ? 0 : it->second) && cadences == (ct == cadenceNoEffect.end() ? 0 : ct->second) &&
+               pickups == (pt == pickupEmpty.end() ? 0 : pt->second);
     };
     for (const auto& e : manifest()) {
         auto p = mgl::parseText(e.text);
