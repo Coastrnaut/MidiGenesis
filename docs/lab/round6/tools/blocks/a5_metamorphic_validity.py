@@ -332,11 +332,11 @@ F(142, "Brief-perturbation robustness harness on the plan path", "W",
 F(143, "E41 metamorphic census of metrics, engines and analyzers", "W",
   [R + "002", R + "004", R + "139", R + "140"], "T24", "experiment", "offline",
   ["C13-R1", "C20-R2", "C20-R3", "C03-R1", "C15-R4"], ["E41"],
-  ["tests/r6/e41/", "docs/lab/round6/results/E-41/"],
+  ["tests/r6/e41/", "docs/lab/engineering/rounds/round6/results/E-41/"],
   "Run E41: every declared relation over every registered metric and catalog engine/analyzer on the frozen set plus "
   "generated cases, via `midigenesis_ws studio validity metamorphic`",
   ["research.r6_e41"], "Registered analysis ran; result recorded with manifest",
-  ["docs/lab/round6/results/E-41/result.md", "docs/lab/round6/results/E-41/counterexamples/"],
+  ["docs/lab/engineering/rounds/round6/results/E-41/result.md", "docs/lab/engineering/rounds/round6/results/E-41/counterexamples/"],
   "See E41.", "See E41 null rule.", FIX + "; generated scores from R6-137 seeds.",
   [("Tolerance changes after seeing data?", "No; tolerances are frozen in the R6-138 table hashed into the entry."),
    ("Inapplicable cases?", "Counted per relation (e.g. transposition out of MIDI range), never treated as passes."),
@@ -344,7 +344,7 @@ F(143, "E41 metamorphic census of metrics, engines and analyzers", "W",
   "Architecture: the R6-002 runner reads the frozen entry E41 (hash-checked) and drives only `midigenesis_ws "
   "studio` commands from the R6-061 table, with JSON in and out (`studio validity metamorphic`) with the frozen "
   "R6-138 declarations; the experiment adds only `python -I` scripts and frozen inputs under tests/r6/e41/ and "
-  "writes results to docs/lab/round6/results/E-41/ with manifest, attempts and deviations. Qt-free boundary: no "
+  "writes results to docs/lab/engineering/rounds/round6/results/E-41/ with manifest, attempts and deviations. Qt-free boundary: no "
   "product source, CMake or link change; the scripts insert scripts/r6/ into sys.path explicitly and import the "
   "one stats package, and every product action goes through the shipped Release binaries named in the manifest. "
   "Tests: research.r6_e41 first runs the runner self-check and a dry run on a two-unit subset with the mock "
@@ -353,11 +353,11 @@ F(143, "E41 metamorphic census of metrics, engines and analyzers", "W",
 
 F(144, "E42 brief-paraphrase robustness of the offline parser", "W", [R + "002", R + "142"], "T24", "experiment", "offline",
   ["C01-R1", "C01-R3", "C03-R3"], ["E42"],
-  ["tests/r6/e42/", "docs/lab/round6/results/E-42/"],
+  ["tests/r6/e42/", "docs/lab/engineering/rounds/round6/results/E-42/"],
   "Run E42: 24 briefs x 10 strictly meaning-preserving paraphrases on the offline parser (the measured path); the mock "
   "arm runs only as a labelled pipeline check",
   ["research.r6_e42"], "Registered analysis ran; result recorded with manifest",
-  ["docs/lab/round6/results/E-42/result.md"],
+  ["docs/lab/engineering/rounds/round6/results/E-42/result.md"],
   "See E42.", "See E42 null rule.", "R6-004 briefs and the R6-141 paraphrase set.",
   [("Paid or local arm?", "Optional extension (not part of pass; needs a new owner cap)."),
    ("Mock arm meaning?", "Pipeline check only (authored replies); never reported as model robustness."),
@@ -366,7 +366,7 @@ F(144, "E42 brief-paraphrase robustness of the offline parser", "W", [R + "002",
   "Architecture: the R6-002 runner reads the frozen entry E42 (hash-checked) and drives only `midigenesis_ws "
   "studio` commands from the R6-061 table, with JSON in and out (`studio song create --until plan`) on the frozen "
   "R6-141 paraphrase set; the experiment adds only `python -I` scripts and frozen inputs under tests/r6/e42/ and "
-  "writes results to docs/lab/round6/results/E-42/ with manifest, attempts and deviations. Qt-free boundary: no "
+  "writes results to docs/lab/engineering/rounds/round6/results/E-42/ with manifest, attempts and deviations. Qt-free boundary: no "
   "product source, CMake or link change; the scripts insert scripts/r6/ into sys.path explicitly and import the "
   "one stats package, and every product action goes through the shipped Release binaries named in the manifest. "
   "Tests: research.r6_e42 first runs the runner self-check and a dry run on a two-unit subset with the mock "
@@ -490,14 +490,14 @@ F(147, "Metric documentation cards", "X", [R + "006", R + "138", R + "139", R + 
 F(148, "E43 known-groups and graded sensitivity of metrics to their constructs", "X",
   [R + "002", R + "145", R + "146", R + "139", R + "069", R + "235"], "T25", "experiment", "offline",
   ["C13-R1", "C15-R2", "C15-R3", "C17-R2"], ["E43"],
-  ["tests/r6/e43/", "docs/lab/round6/results/E-43/"],
+  ["tests/r6/e43/", "docs/lab/engineering/rounds/round6/results/E-43/"],
   "Run E43 on the R6-230 evidence build: the aggregate primary on the 12 sealed holdout songs (R6-004 holdout, "
   "unsealed by R6-235 only after R6-230 and verified against sealed.sha256; levels generated by the evidence build's planting "
   "library and their manifest hash recorded), and the per-metric known-groups and graded-level verdicts on the frozen "
   "R6-145 level set of the 24 main songs as secondaries, through `midigenesis_ws studio validity levels` and `studio "
   "analyze --all`; unit of analysis = song",
   ["research.r6_e43"], "Registered analysis ran; result recorded with manifest",
-  ["docs/lab/round6/results/E-43/result.md"],
+  ["docs/lab/engineering/rounds/round6/results/E-43/result.md"],
   "See E43.", "See E43 null rule.", "R6-004 sealed holdout songs (primary, unsealed after R6-230) and the R6-145 "
   "levels built from the R6-004 main songs (secondary).",
   [("Construct-metric mapping?", "Frozen from R6-006 constructs before the run; a metric without a construct is "
@@ -515,7 +515,7 @@ F(148, "E43 known-groups and graded sensitivity of metrics to their constructs",
   "studio` commands from the R6-061 table, with JSON in and out (`studio validity levels`, `studio analyze --all`) "
   "on the holdout songs (levels generated at run time, manifest hash recorded) and the hash-frozen R6-145 level "
   "set; the experiment adds only `python -I` scripts and frozen inputs under "
-  "tests/r6/e43/ and writes results to docs/lab/round6/results/E-43/ with manifest, attempts and deviations. Qt-free "
+  "tests/r6/e43/ and writes results to docs/lab/engineering/rounds/round6/results/E-43/ with manifest, attempts and deviations. Qt-free "
   "boundary: no product source, CMake or link change; the scripts insert scripts/r6/ into sys.path explicitly and "
   "import the one stats package, and every product action goes through the shipped Release binaries named in the "
   "manifest. Tests: research.r6_e43 first runs the runner self-check and a dry run on a two-unit subset with the "
@@ -525,14 +525,14 @@ F(148, "E43 known-groups and graded sensitivity of metrics to their constructs",
 F(149, "E44 effective number of metrics on untouched realisations", "X",
   [R + "002", R + "146", R + "139", R + "069", R + "220"], "T25", "experiment", "offline",
   ["C13-R1", "C13-R4", "C14-R1", "C14-R2"], ["E44"],
-  ["tests/r6/e44/", "docs/lab/round6/results/E-44/"],
+  ["tests/r6/e44/", "docs/lab/engineering/rounds/round6/results/E-44/"],
   "Run E44 (reshaped by lead decision D4, no multitrait-multimethod framing): Spearman matrix over all registered "
   "metrics on 480 untouched realisations (24 R6-004 songs x 5 seeds x 4 engine families), the participation ratio and "
   "a PCA eigenvalue profile with a song-cluster bootstrap interval, redundancy clusters at |rho| >= 0.8; secondary "
   "stratum: the recorded LLM-written plans of the R6-220 corpus re-realised once each, reported separately, never "
   "pooled",
   ["research.r6_e44"], "Registered analysis ran; result recorded with manifest",
-  ["docs/lab/round6/results/E-44/result.md", "docs/lab/round6/results/E-44/matrix.json"],
+  ["docs/lab/engineering/rounds/round6/results/E-44/result.md", "docs/lab/engineering/rounds/round6/results/E-44/matrix.json"],
   "See E44.", "See E44 null rule.", "R6-004 songs x 5 seeds x 4 engine families (untouched; primary); recorded "
   "plans from the R6-220 corpus (secondary stratum).",
   [("Why no MTMM?", "With self-declared construct labels and one author the convergent/discriminant contrast adds no "
@@ -547,7 +547,7 @@ F(149, "E44 effective number of metrics on untouched realisations", "X",
   "studio` commands from the R6-061 table, with JSON in and out (`studio validity matrix`, `studio analyze --all`) "
   "on the untouched realisations, then the R6-146 toolkit; the recorded-plan stratum is read through the R6-220 "
   "corpus loader; the experiment adds only `python -I` scripts and frozen inputs under tests/r6/e44/ and writes "
-  "results to docs/lab/round6/results/E-44/ with manifest, attempts and deviations. Qt-free boundary: no product "
+  "results to docs/lab/engineering/rounds/round6/results/E-44/ with manifest, attempts and deviations. Qt-free boundary: no product "
   "source, CMake or link change; the scripts insert scripts/r6/ into sys.path explicitly and import the one stats "
   "package, and every product action goes through the shipped Release binaries named in the manifest. Tests: "
   "research.r6_e44 first runs the runner self-check and a dry run on a two-unit subset (manifest complete, outcome "
@@ -667,7 +667,7 @@ X(43, "Known-groups and graded sensitivity of metrics to their constructs",
   "R6-230 evidence build only.",
   "H: 12 holdout songs x 6 levels x 3 seeds per construct; unit of analysis = song (12; seed mean per song and "
   "level). With 12 paired songs the smallest exact one-sided Wilcoxon signed-rank p is 1/4096, and the test has about "
-  "0.8 power near a standardised effect of 0.8 at alpha 0.05; the MDE is stated before the run. M: 24 songs, same "
+  "0.8 power near a standardised effect of 0.8 at one-sided alpha 0.05; the MDE is stated before the run. M: 24 songs, same "
   "design, for the per-metric verdicts (descriptive precision: song-bootstrap CI half-width about 0.1 for a median "
   "rho near 0.8). Limits: levels, labels and the construct map are agent-written from metric definitions, so a pass "
   "shows sensitivity to the constructed quantity only.",

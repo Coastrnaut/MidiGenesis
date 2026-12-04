@@ -14,7 +14,8 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from r6_features import FEATURES, THEMES  # noqa: E402
+from r6_features import (FEATURES, THEMES, ENG, AUTOCREATOR, EVIDENCE_ROOT, CONFIGS, BACKING_RULE, HOLM_M,  # noqa: E402
+                         HOLM_ROUND, REUSE_KEY, KEY_PARSER, NO_NEW_EXIT)
 from r6_experiments import E as EXPERIMENTS  # noqa: E402
 import r6_themes  # noqa: E402,F401
 
@@ -148,6 +149,10 @@ FREEZE = "R6-230"  # evidence build freeze (review 3 F1): one recorded build bet
 RUNNER = "R6-002"  # preregistered runner; its frozen file also freezes the claim-table rules (review 3 F4)
 E26_FEATURE = "R6-087"  # E26 end-to-end rerun; placed after every other experiment feature (review 3 finding 6)
 MOVING_WEIGHT = "contrast"  # the only evidence weight that can move a claim reason (with a family, review 3 F2/F4)
+# Review 4: the desktop operator client (T30) and the sealed holdout authoring must exist before the registered runs.
+OPERATOR_CLIENT = ("R6-181", "R6-182", "R6-184", "R6-185", "R6-196")
+HOLDOUT_AUTHORING = "R6-245"
+LEAD_FEATURES = ("R6-001", "R6-060")  # lead features: exempt from P2's ban on writes to shared state
 
 
 def confirmatory_entries():
@@ -159,8 +164,9 @@ def confirmatory_entries():
 
 
 def finalize_freeze(feats):
-    """Review 3 F1 (two phases, one frozen evidence build): R6-230 records the one evidence build. It depends on every
-    product feature (kind build, files under src/ or include/, a CMakeLists file or the presets; experiment and
+    """Review 3 F1 and review 4 (two phases, one frozen evidence build): R6-230 builds and records the one evidence
+    build. Its predecessors are generated: the table minimum, the operator client features OPERATOR_CLIENT, the sealed
+    holdout authoring, and every pre-freeze feature that changes a build, i.e. every product feature (kind build, files under src/ or include/, a CMakeLists file or the presets; experiment and
     research-only features never change the build), and every experiment feature depends on it, so every registered run
     happens on that build. A product feature that already descends from an experiment feature cannot precede R6-230
     without a cycle; it is left out with a warning and the validator reports it. Optional features never gate R6-230."""
@@ -170,7 +176,7 @@ def finalize_freeze(feats):
         print("WARNING %s (evidence build freeze) is not in the tables yet; freeze edges skipped" % FREEZE)
         return
     exps = {i for i, f in by.items() if f["kind"] == "experiment"}
-    want, late = set(by[FREEZE]["preds"]), []
+    want, late = set(by[FREEZE]["preds"]) | {i for i in OPERATOR_CLIENT + (HOLDOUT_AUTHORING,) if i in by}, []
     for i, f in by.items():
         if i == FREEZE or optional(f) or not validate_round6.is_product(f["kind"], f["files"]):
             continue
@@ -271,7 +277,7 @@ def render_proposal(feats, bl):
     return {
         "format": "midigenesis.round6.ledger_proposal",
         "historical_count": HIST, "new_count": len(recs), "cumulative_count": HIST + len(recs),
-        "plan": "autocreator.md", "owner_plan": R6_DOCS + "/round6-plan.md",
+        "plan": AUTOCREATOR, "owner_plan": R6_DOCS + "/round6-plan.md",
         "warning": ("Research proposal, not a ledger record. Placeholder ids R6-NNN; engineering assigns MG ids when the "
                     "owner starts Round 6 and applies the records once with `python scripts/ledger.py extend`; never "
                     "re-append. Proposal-only keys to strip or move into notes: speckit_prompts, paper_claims, theme, "
@@ -288,7 +294,8 @@ def render_proposal(feats, bl):
 # ------------------------------------------------------------------ experiments-r6.md
 FIELDS = [("rq", "Research question"), ("targets", "Claims and reasons"), ("weight", "Evidence weight"),
           ("family", "Claim family (Holm)"), ("moves", "Claim reasons it may move"), ("features", "Features"),
-          ("design", "Design (arms, baselines, ablations)"), ("units", "Units, sample size and power or precision"),
+          ("design", "Design (arms, baselines, ablations)"), ("configs", "Build configuration per arm"),
+          ("units", "Units, sample size and power or precision"),
           ("primary", "Primary metric"), ("secondary", "Secondary metrics"), ("analysis", "Analysis plan"),
           ("methods", "Methods (R6-127 ids)"), ("fallback", "Fallback method"), ("support_rule", "Support predicate"),
           ("stopping", "Stopping rule"), ("exclusions", "Exclusion rules"), ("seeds", "Seeds and pinning"),
@@ -389,17 +396,20 @@ def render_experiments():
          "example `holm_p < 0.05 and effect > 0`). An entry with an inferential primary (weight contrast and a registered "
          "test) needs all five; an entry without an inferential p has no family; a contrast entry without a family and "
          "every census, check, by_construction or reanalysis entry moves nothing. The family is one of the entry's moves.",
-         "- Alpha 0.05 two-sided. One primary metric and one p per primary; secondaries are Holm-corrected within the "
-         "entry. Each result file records the raw p of its primary only (and the raw outcome of the support predicate "
-         "evaluated on it). Holm across a claim family is computed once, in the evidence pack (R6-090), over the final "
-         "primaries of every member of the family (R6-090 runs after every experiment feature, so no member is missing); "
-         "no recorded result is ever re-evaluated or edited, and the pack reports the adjusted decision beside the raw p.",
+         "- Alpha 0.05; primaries one-sided in the registered direction; secondaries two-sided unless stated. Power and "
+         "MDE statements refer to the one-sided primary test. One primary metric and one p per primary; secondaries are "
+         "Holm-corrected within the entry. Each result file records the raw p of its primary only (and the raw outcome of "
+         "the support predicate evaluated on it). Holm across a claim family is computed once, in the evidence pack "
+         "(R6-090), over the preregistered members of the family: %s. %s. No recorded result is ever re-evaluated or "
+         "edited, and the pack reports the adjusted decision beside the raw p." % (HOLM_M, HOLM_ROUND),
          "- Claim-table rules (the support thresholds and how a reason aggregates the outcomes of several entries) are "
          "frozen in the R6-002 runner's frozen file before any registered run; R6-002 precedes every experiment feature.",
          "- Sampled proportions: Wilson 95% intervals. Medians and differences: percentile bootstrap, 10,000 resamples, "
          "seed 20261203. Units are fixed before the run and resampled as clusters where items share a song or brief.",
          "- Deterministic censuses and checks of frozen sets report counts and proportions without intervals (a census is "
-         "not a sample); a check states its invariant and frozen threshold.",
+         "not a sample); a check states its invariant and frozen threshold (a check on sampled planted cases may set its "
+         "threshold on an interval bound); census, check, by_construction and reanalysis entries have no family and no p.",
+         "- Exit codes: the R6-061 table only (%s)." % NO_NEW_EXIT,
          "- Metrics are diagnostics, not quality judgements. No listening judgements, no human participants, no "
          "fabricated listening. Independent fixtures only; no copied music; no artist imitation.",
          "- Every result states the outcome, the estimate (with interval where the entry samples), the raw p where the "
@@ -424,16 +434,19 @@ def render_experiments():
          "of each such entry's feature, and the R6-002 runner refuses a method R6-127 has not validated.",
          "- Units: n counts distinct cases (briefs, songs, prompts, cells); repeats of a deterministic run are a "
          "determinism check reported separately, never extra trials.",
-         "- Two phases, one evidence build (review 3 F1): every product feature that can change engine output or CLI "
-         "behaviour merges first; then %s records the one evidence build (source commit, preset, compiler full version "
-         "and flags, engine version, fixture-set hash; binary sha256 informational only). Every experiment feature "
-         "depends on %s and makes its registered run, the run of record, only on binaries built from that source commit "
-         "with that preset and compiler version, from a clean committed tree after merging main; the runner refuses any "
-         "other build (`not_run: wrong_build`). Mock and dry runs before the freeze are allowed and are never of record. "
-         "The evidence pack (R6-090) reuses a result when its manifest matches on entry sha256, evidence source commit, "
-         "preset, compiler version, seeds and fixture-set hash (never on binary sha256: MSVC binaries embed paths and link "
-         "timestamps) and otherwise re-runs the entry on the evidence build; any difference is a finding. E26 reruns "
-         "every registered entry on that build after all other experiment features." % (FREEZE, FREEZE),
+         "- Two phases, one evidence build (review 3 F1, review 4): every pre-freeze feature that changes a build "
+         "merges first (the generated predecessor list of %s, together with the desktop operator client features); then "
+         "%s builds once from a detached worktree at the freeze commit into `%s/{%s}` and records %s/evidence-build.json "
+         "(per named configuration: preset, extra flags, compiler full version and flags, engine version; fixture-set "
+         "hash; parser inputs: %s; binary sha256 informational only). Every experiment feature depends on %s and makes "
+         "its registered run, the run of record, only on those binaries (runner option `--bin-root`, each binary checked "
+         "with `--version --json`), from a clean committed tree after merging main; the runner refuses any other build "
+         "(`not_run: wrong_build`); evidence binaries built in a slot are forbidden. Each entry declares the configuration "
+         "of each arm (`Build configuration per arm`). Mock and dry runs before the freeze are allowed and are never of "
+         "record. The evidence pack (R6-090) reuses a result when its manifest matches on the reuse key (%s) and "
+         "otherwise re-runs the entry on the evidence build; any difference is a finding. E26 reruns every registered "
+         "entry on that build after all other experiment features." % (FREEZE, FREEZE, EVIDENCE_ROOT, ",".join(CONFIGS),
+                                                                       ENG, KEY_PARSER, FREEZE, REUSE_KEY),
          "- Approvals: no entry waits for a person; every decision a product step would ask for (accepting a plan value, "
          "a flagged merge, an order profile) is an explicit flag or field named in the entry and recorded in the manifest.",
          "- Studio CLI: every run goes through the R6-002 runner, which calls only the studio CLI (R6-061) with JSON in "
@@ -484,7 +497,8 @@ COMMON = ("Fully autonomous: no owner or human step, no listening, no participan
 
 OUT_OF_SCOPE = ("Debug builds and Debug tests (the lead's gate compiles Debug); paid or live-local provider calls; edits "
                 "to docs/lab/paper/ (the research lead alone changes the paper); writes to .autonomy/ledger.json, the "
-                "evidence index or the owner review; pushes, tags and releases; any human, listening or participant step")
+                "evidence index or the owner review (except the lead features R6-001 and R6-060, which write that shared state by "
+                "design); pushes, tags and releases; any human, listening or participant step")
 
 BUILD = ("cmd //c 'start /belownormal /wait /b cmake --build --preset {p} -j 8 & call exit %^errorlevel%'")
 TEST = ("R6RX='{rxc}' cmd //c 'start /belownormal /wait /b ctest --preset {p} -R %R6RX% -j 8 & call exit "
@@ -505,11 +519,12 @@ def build_preamble():
         "",
         "- `{mg_id}`: your own MG id, given by the lead. R6 ids in these prompts resolve to MG ids through "
         "`%s/id-map.json` (written by the bootstrap feature R6-001) or the R6 id kept in the notes of each Round 6 "
-        "ledger record. Evidence goes under `.autonomy/evidence/{mg_id}/`; `<MG>` in table text means the same." % R6_DOCS,
+        "ledger record. Evidence goes under `.autonomy/evidence/{mg_id}/`; `<MG>` in table text means the same." % ENG,
         "- `{spec_dir}`: the path that Step 0 prints after `bound` (the `spec_path` of your ledger record). It is the "
         "only spec directory for the feature; never create another one.",
         "- `{slot}`: the warm build slot the lead prepared for you (`.claude/worktrees/slot-N`, branch already checked "
-        "out). Work only there, with absolute paths.",
+        "out). Work only there, with absolute paths. Slot builds serve feature development only; no evidence binary is "
+        "ever built in a slot (P6).",
         "- Experiment references: `Exx (experiments-r6.md#exx, entry sha256 ...)`; %s. Read the entry verbatim in "
         "`%s/experiments-r6.md`; it is never pasted into a prompt and never edited." % (ENTRY_RULE, R6_DOCS),
         "",
@@ -537,7 +552,10 @@ def build_preamble():
         "attribution trailer). Merge `main` at the start and again before the final test run; a merge is finished and "
         "committed before any build or test, never left open. No push (the lead pushes), no rebase, no bare stash.",
         "- Never touch `.autonomy/ledger.json`, `scripts/feature_evidence.py` output or `ledger.py owner-review`; the "
-        "lead records the feature after the batch gate.",
+        "lead records the feature after the batch gate. Exemption: the lead features R6-001 and R6-060 write that shared "
+        "state by design.",
+        "- Builds in `{slot}` are for feature development, tests and dry or mock runs only; registered runs use the "
+        "evidence binaries of %s (P6)." % FREEZE,
         "",
         "### P4 Skill steps (what every prompt below relies on)",
         "",
@@ -594,21 +612,26 @@ def build_preamble():
         "- Research-only kind: no native build. If you register a ctest (tests/CMakeLists.txt), re-run `cmake --preset "
         "windows-msvc` (configure only) before testing; run `ctest --preset windows-msvc-release -R "
         "\"^(governance|docs)\\.\"` plus your named tests.",
-        "- Extra build trees an experiment entry requires (for example a /fp:fast probe) are configured as the plan "
-        "says, under `out/`, and never replace the preset trees.",
+        "- Experiments build no extra trees: the named configurations (%s) are built once by %s from a detached "
+        "worktree at the freeze commit into `%s/`; the fp-fast-probe tree is used only by E01's /fp:fast arm." % (
+            ", ".join(CONFIGS), FREEZE, EVIDENCE_ROOT),
         "",
         "### P6 Experiments",
         "",
         "- Read the entry verbatim before /speckit-plan. Copy its Primary metric, Analysis plan, Stopping rule, "
         "Exclusion rules and Seeds and pinning fields unchanged into plan.md section `Registered analysis`; an intended "
-        "difference is a deviation in `%s/results/E-NN/deviations.md`, never a plan edit." % R6_DOCS,
-        "- Run with `python -I scripts/r6/run_experiment.py Exx` (studio CLI only, JSON in and out). Registered runs "
-        "happen only on the evidence build that %s records: binaries built from its source commit with its preset and "
-        "compiler version (the runner refuses any other build: `not_run: wrong_build`), driven from a clean committed "
+        "difference is a deviation in `%s/results/E-NN/deviations.md`, never a plan edit." % ENG,
+        "- Run with `python -I scripts/r6/run_experiment.py Exx --bin-root %s` (studio CLI only, JSON in and out). "
+        "Registered runs happen only on the evidence binaries that %s built once from a detached worktree at the freeze "
+        "commit and recorded in %s/evidence-build.json; evidence binaries built in a slot are forbidden. Each arm uses "
+        "the configuration its entry declares (`Build configuration per arm`); the runner checks every binary with "
+        "`--version --json` and refuses another commit, configuration or compiler version (`not_run: wrong_build`), "
+        "driven from a clean committed "
         "tree after merging main (`git status --porcelain` empty). Mock and dry runs before the freeze are allowed and "
         "never of record. The manifest records the evidence source commit, preset, compiler full version, `git rev-parse "
         "HEAD` of the driving tree, seeds, the fixture manifest hash, the entry sha256 and the binary sha256 "
-        "(informational). A run from a dirty tree or another build is a dry run and never the result." % FREEZE,
+        "(informational), the sha256 of scripts/r6/** and the runner version (the reuse key: %s). A run from a dirty "
+        "tree or another build is a dry run and never the result." % (EVIDENCE_ROOT, FREEZE, ENG, REUSE_KEY),
         "- Outcomes: `support`, `null`, `contrary` and `not_estimable` (with reason and coverage table) complete the "
         "feature; record the outcome, never re-run to change it, list every deviation. `not_run` (for example "
         "`method_not_validated`, `freeze_mismatch`, a missing predecessor output) does not complete it: stop and report "
@@ -616,7 +639,7 @@ def build_preamble():
         "- Evidence weight (contrast, census, check, by_construction, reanalysis): only a `contrast` entry with a claim "
         "family can move claim reasons, and only those in its `moves` field; the others are descriptions or checks. "
         "Record the raw p of the primary only (and the raw outcome of the entry's support predicate); Holm runs once, in "
-        "the evidence pack R6-090, over each family's final primaries. Use only the methods in the entry's `Methods` "
+        "the evidence pack R6-090, over each family's preregistered members (%s); %s." % (HOLM_M, HOLM_ROUND) + " Use only the methods in the entry's `Methods` "
         "field, and its `Fallback method` only as a logged deviation.",
         "- LLM evidence only from recorded data (R6-220 corpus loader or stored responses), labelled `recorded <model> "
         "<date>`; missing cells are counted and listed, never synthesised; the mock arm is a pipeline check only.",
@@ -642,7 +665,7 @@ def build_preamble():
         "step), after three failed repair attempts on the same failure; on any need for spend, network, credentials, an "
         "owner decision or a destructive operation; and on `not_run`.",
         "",
-        "### P9 Final report (fixed format, to the lead; nothing else edits shared state)",
+        "### P9 Final report (fixed format, to the lead; apart from the lead features R6-001 and R6-060 nothing else edits shared state)",
         "",
         "```text",
         "REPORT {mg_id} (R6-NNN) <name>",
@@ -665,9 +688,9 @@ def build_preamble():
 DOMAIN_SETS = {
     "build": "completeness (every behaviour has Given/When/Then scenarios, negative cases included), clarity "
              "(measurable success criteria, no undefined terms), consistency (requirements agree with Clarifications "
-             "and plan Assumptions), error and exit-code semantics (R6-061 table, new codes from 11), traceability "
+             "and plan Assumptions), error and exit-code semantics (R6-061 table; %s), traceability "
              "(every acceptance item maps to a named test and an evidence file), constraints (Qt-free core, offline "
-             "default, privacy, no credentials in evidence)",
+             "default, privacy, no credentials in evidence)" % NO_NEW_EXIT,
     "experiment": "the build set plus preregistration fidelity (spec and plan cite the entry id and sha256 and do not "
                   "restate its statistics), outcome taxonomy (support, null, contrary, not_estimable, not_run and their "
                   "dispositions), evidence weight, claim family, moves, methods, fallback and support predicate cited "
@@ -772,6 +795,19 @@ def _sentence(t):
     return t if t.endswith((".", "?", "!")) else t + "."
 
 
+def why_line(f):
+    """Review 4 fix 17: 'moves' only when an owned entry has moves set (a contrast with a family); otherwise 'informs'
+    (check, census, by_construction, reanalysis entries and every non-experiment feature)."""
+    moves = sorted({m for x in f["experiments"] for m in (EXP.get(x, {}).get("moves") or [])})
+    if moves:
+        fams = sorted({EXP[x]["family"] for x in f["experiments"] if EXP.get(x, {}).get("family")})
+        return "moves claim reasons %s (contrast with claim family %s; inventory.md)" % (", ".join(moves),
+                                                                                        ", ".join(fams))
+    if f["reasons"]:
+        return "informs paper reasons %s (inventory.md; moves no claim reason)" % ", ".join(f["reasons"])
+    return "enables the experiments of theme %s" % f["theme"]
+
+
 def prompts(f, ctx):
     i = rid(f["n"])
     by, hashes = ctx["by"], ctx["hashes"]
@@ -786,8 +822,7 @@ def prompts(f, ctx):
                "loader or stored responses) labelled with model and date; the mock arm is a pipeline check"
                if recorded else "No. Offline only, zero outbound connections, 0 USD")
     p = {}
-    why = f.get("why") or ("moves paper reasons %s (inventory.md)" % ", ".join(f["reasons"]) if f["reasons"] else
-                           "enables the experiments of theme %s" % f["theme"])
+    why = f.get("why") or why_line(f)
     if exps:
         what = ("Question: %s The feature runs the preregistered entry %s unchanged and records its outcome; the spec "
                 "states the question and the outcome classes, not the statistics." % (
@@ -878,9 +913,11 @@ def render_prompts(feats, hashes):
         p, recorded = prompts(f, ctx)
         brief = ["- **Brief**: theme %s (%s); %s; kind %s; cost %s; paper reasons %s." % (
                      f["theme"], THEMES[f["theme"]], f["phase"], f["kind"], f["cost"], ", ".join(f["reasons"]) or "none"),
-                 "- **Rules**: preamble (sha256 `%s`); GUI accessibility %s; recorded LLM data %s%s." % (
+                 "- **Rules**: preamble (sha256 `%s`); GUI accessibility %s; recorded LLM data %s%s%s." % (
                      PREAMBLE_SHA, "applies" if is_gui(f) else "n/a", "yes" if recorded else "no",
-                     "; optional, never blocks the pack or the round" if optional(f) else ""),
+                     "; optional, never blocks the pack or the round" if optional(f) else "",
+                     "; lead feature: exempt from P2's ban on writes to shared state (ledger, evidence index, owner "
+                     "review)" if i in LEAD_FEATURES else ""),
                  "- **Predecessors**: %s" % (", ".join(f["preds"]) if f["n"] != 60 else "all R6 features"),
                  "- **Tests (%d)**: %s" % (len(f["tests"]), ", ".join("`%s`" % t for t in f["tests"]))]
         if f["experiments"]:
@@ -926,6 +963,9 @@ EXTENSIONS = [
      "local census over repeats and two build configurations plus /fp ablation; process-kill arm"),
     ("OS packet capture (E15)", ["R6-048"],
      "out-of-process endpoint polling (any endpoint counts) with the in-process R6-032 mock"),
+    ("Operator-authored plans vs direct note lists (former R6-227 and entry E61; needs new model output from a "
+     "desktop operator session; not in the batches, the counts or any predecessor list)", [],
+     "the recorded MG-286 plans (E56, E57, E58) and the held-out parser coverage (E63)"),
 ]
 
 
@@ -945,14 +985,17 @@ def render_plan(feats, bl, gap):
          "fields which claim reasons it can move (`moves`), its claim family (a claim reason) and its support predicate, "
          "and the claim-table rules (thresholds, how a reason aggregates several entries) are frozen in R6-002 before any "
          "registered run; (c) `scripts/r6/reproduce.py`, which rebuilds every reported number from committed data and "
-         "fails on any difference; (d) the studio CLI (R6-061) shipped as a product feature with docs. A claim reason "
-         "counts as newly backed only through a `contrast` entry with a claim family that lists the reason in its moves "
-         "and whose support predicate holds on the Holm-adjusted p; entries record raw p only and Holm is computed once, "
-         "in R6-090, over each family's final primaries. `census`, `check`, `by_construction` and `reanalysis` results "
-         "are descriptions or checks and never move a claim. Two phases, one evidence build: product features merge "
-         "first, " + FREEZE + " records the evidence build (source commit, preset, compiler version), and every "
-         "registered run, E26 and the pack run on it; R6-090 reuses a result on a match of entry hash, source commit, "
-         "preset, compiler version, seeds and fixtures, never on binary sha256. Results reach the paper's tables through the evidence bridge (R6-058) and the results-to-paper "
+         "fails on any difference; (d) the studio CLI (R6-061) shipped as a product feature with docs. " + BACKING_RULE +
+         "; entries record raw p only and Holm is computed once, in R6-090, over each family's preregistered members (" +
+         HOLM_M + "). " + HOLM_ROUND + ". Statistics: alpha 0.05; primaries one-sided in the registered direction; "
+         "secondaries two-sided unless stated. `census`, `check`, `by_construction` and `reanalysis` results "
+         "are descriptions or checks and never move a claim. Two phases, one evidence build: every pre-freeze feature "
+         "that changes a build merges first, and the desktop operator client (T30) exists before the registered runs; "
+         + FREEZE + " builds once from a detached worktree at the freeze commit into `" + EVIDENCE_ROOT + "/{" +
+         ",".join(CONFIGS) + "}` and records " + ENG + "/evidence-build.json (source commit, configurations, compiler "
+         "version, parser inputs), and every registered run, E26 and the pack run on it; R6-090 reuses a result on a "
+         "match of the reuse key (" + REUSE_KEY + "). Engineering outputs (results/, evidence-build.json, id-map.json, "
+         "claim-table-rules.md, evidence-release/) live under " + ENG + "/. Results reach the paper's tables through the evidence bridge (R6-058) and the results-to-paper "
          "generator (R6-082) as proposals for the research lead. Nothing in the pack depends on a listening judgement, "
          "a participant, or a model call made during Round 6.", "",
          "## Rules for every feature", "",
@@ -974,8 +1017,8 @@ def render_plan(feats, bl, gap):
          "build features, in %d themes and %d batches." % (
              len(feats), feats[0]["n"], feats[-1]["n"], n_exp_feat, n_inst, len(T), len(bl)),
          "- Experiments: %d preregistered entries, all offline (0 USD)." % len(EXPERIMENTS),
-         "- Baseline: Round 5 merged code; root predecessor MG-643.",
-         "- Round 5 status: 28/32 pass on main at d6ed945d (2026-12-04; MG-621 reopened, MG-638, MG-639, MG-643 pending; a batch gate is running). Main already has the pinned model with no fallback and no-resend of uncertain requests (3196e3e5), audit v2 with latency (71c309d2), the notes-only key estimate (5133b933) and engine_version per revision (c7f9ed1c); the prompt key-parser fix is in progress. Passing a gate is not an "
+         "- Baseline: Round 5 merged code, snapshot 2026-12-04 (UTC); refresh at owner start; root predecessor MG-643.",
+         "- Round 5 status (snapshot 2026-12-04 (UTC); refresh at owner start): 28/32 pass on main at d6ed945d (2026-12-04; MG-621 reopened, MG-638, MG-639, MG-643 pending; the first batch gate failed on test_fault_corruption, fixed at 03d7afbf; re-gate pending). Main already has the pinned model with no fallback and no-resend of uncertain requests (3196e3e5), audit v2 with latency (71c309d2), the notes-only key estimate (5133b933) and engine_version per revision (c7f9ed1c). " + KEY_PARSER[0].upper() + KEY_PARSER[1:] + ". Passing a gate is not an "
          "evaluation; nothing in this plan treats it as evidence for a claim.",
          "- Inputs: `inventory.md` (RP-158: 20 claims x 4 reasons vs code). Artefacts: `ledger-proposal.json` (RP-160), "
          "`prompts.md` (RP-161, one file, eight Spec Kit prompts per feature), `experiments-r6.md` (RP-162). All four "
@@ -1057,7 +1100,8 @@ def render_plan(feats, bl, gap):
           "- Detector error rates are against planted transforms from our own fixtures, not human-annotated corpora.",
           "- Human-reference bands use published statistics with their own definitions; mismatched measures are refused, "
           "so some metrics will have no band.",
-          "- The plan assumes main as of d6ed945d; any later Round 5 change is a divergence to note.", ""]
+          "- The plan assumes main as of d6ed945d (snapshot 2026-12-04 (UTC); refresh at owner start); any later Round 5 "
+          "change is a divergence to note.", ""]
     return "\n".join(L)
 
 

@@ -33,7 +33,16 @@ are ids of VALIDATED_METHODS in r6_experiments.py (fallback may be `descriptive`
 freeze R6-230 depends on every non-optional product feature (kind build touching src/, include/, a CMakeLists file or
 the presets) and every experiment feature depends on R6-230; R6-002 (which freezes the claim-table rules) is an
 ancestor of every experiment feature; E26's feature R6-087, when present, depends on every other non-optional
-experiment feature. Exit 1 on any error.
+experiment feature. Review 4 (2026-12-03): a family is one of the moves when the weight is contrast or reanalysis;
+check, census and by_construction entries have no family and no p (no registered test, no p in the support predicate);
+every entry declares a build configuration per arm from the named configurations, and E01 uses fp-fast-probe; no
+autocreator.md path outside docs/lab/engineering/ and no engineering output path under docs/lab/round6/; R6-230's
+direct predecessors cover every build-changing pre-freeze feature; no experiment feature precedes R6-230 and the T30
+operator client features (R6-181, R6-182, R6-184, R6-185, R6-196) and the sealed holdout authoring R6-245 do; R6-245
+lands before batch 5 and precedes R6-004 and R6-235; optional extensions are outside the batches (no proposal feature
+is optional, and no former id named in the Optional extensions table is a feature); R6-060 states the plan's backing
+rule word for word with no census backing and no R6-058 renderer; exit codes declared by features use only the R6-061
+table (no new codes). Exit 1 on any error.
 """
 import hashlib
 import json
@@ -53,7 +62,7 @@ WEIGHTS = ("contrast", "census", "check", "by_construction", "reanalysis")
 NON_MOVING = ("census", "check", "by_construction", "reanalysis")
 PRE_START, PRE_END = "<!-- preamble start -->", "<!-- preamble end -->"
 EXP_FIELDS = ["Research question", "Claims and reasons", "Evidence weight", "Claim family (Holm)",
-              "Claim reasons it may move", "Features", "Design (arms, baselines, ablations)",
+              "Claim reasons it may move", "Features", "Design (arms, baselines, ablations)", "Build configuration per arm",
               "Units, sample size and power or precision", "Primary metric", "Secondary metrics", "Analysis plan",
               "Methods (R6-127 ids)", "Fallback method", "Support predicate", "Stopping rule", "Exclusion rules", "Seeds and pinning", "Cost class", "Falsifier",
               "Back to the paper if supported", "Back to the paper if null", "Back to the paper if contrary"]
@@ -64,6 +73,14 @@ STUDIO_CLI = "R6-061"
 CALIBRATION = "R6-127"  # statistics library validation (D4)
 RECORDED_ROOTS = ("R6-220",)  # recorded-plan corpus loader (D3/D4)
 FREEZE = "R6-230"  # evidence build freeze (review 3 F1)
+OPERATOR_CLIENT = ("R6-181", "R6-182", "R6-184", "R6-185", "R6-196")  # T30 desktop operator client (review 4)
+HOLDOUT_AUTHORING = "R6-245"  # sealed holdout authoring (review 4)
+CONFIG_NAMES = ("release", "core-release", "fp-fast-probe")
+NO_P_WEIGHTS = ("census", "check", "by_construction")
+P_IN_RULE = re.compile(r"\bholm_p\b|\bp\s*[<>=]|\braw_p\b")
+ENG_OUTPUT_UNDER_R6 = re.compile(r"docs/lab/round6/(results\b|evidence-build\.json|id-map\.json|claim-table-rules\.md|"
+                                 r"evidence-release\b)")
+BAD_AUTOCREATOR = re.compile(r"(?<!docs/lab/engineering/)\bautocreator\.md")
 RUNNER = "R6-002"  # preregistered runner; freezes the claim-table rules before any registered run (review 3 F4)
 E26_FEATURE = "R6-087"  # E26 end-to-end rerun (review 3 finding 6)
 REASON = re.compile(r"C\d\d-R\d")
@@ -220,6 +237,23 @@ def check_stats_contract(exps, flds_by):
                 err("%s family '%s' is not a claim reason id Cxx-Rn" % (x, fam))
             elif fam not in moves:
                 err("%s family %s is not one of its moves (%s)" % (x, fam, ", ".join(moves) or "none"))
+        if fam and w in ("contrast", "reanalysis") and fam not in moves:
+            err("%s (weight %s) family %s is not in its moves" % (x, w, fam))
+        if w in NO_P_WEIGHTS:
+            if fam:
+                err("%s has weight %s but a family %s (check, census and by_construction entries have no family)" % (
+                    x, w, fam))
+            if confirmatory(flds) or P_IN_RULE.search(rule or ""):
+                err("%s has weight %s but states a p (registered test or p in the support predicate)" % (x, w))
+        cfg = e.get("configs") or ""
+        names = [p.rsplit(":", 1)[-1].strip() for p in cfg.split(";") if ":" in p]
+        if not names:
+            err("%s declares no build configuration per arm" % x)
+        for n in names:
+            if n not in CONFIG_NAMES:
+                err("%s build configuration '%s' is not one of %s" % (x, n, ", ".join(CONFIG_NAMES)))
+        if x == "E01" and "fp-fast-probe" not in names:
+            err("E01's /fp:fast arm does not use the fp-fast-probe configuration")
         if moves and w == "contrast" and not fam:
             err("%s is a contrast without a family but lists moves %s (it cannot move a claim)" % (x, ", ".join(moves)))
         if moves and w in NON_MOVING:
@@ -388,6 +422,26 @@ def main():
                         "%s" % (f["id"], FREEZE))
         if byid[FREEZE]["kind"] == "experiment":
             err("%s must not be an experiment feature" % FREEZE)
+        # Review 4: generated direct predecessors, no experiment before the freeze, operator client before it.
+        direct = set(byid[FREEZE]["predecessors"])
+        exp_ids = {f["id"] for f in feats if f["kind"] == "experiment"}
+        for f in feats:
+            i = f["id"]
+            if i == FREEZE or is_optional(i) or not is_product(f["kind"], f["files"]):
+                continue
+            if i in desc[FREEZE] or any(i in desc[x] for x in exp_ids):
+                continue  # post-freeze: reported by the ancestry check above
+            if i not in direct:
+                err("%s changes a build before the freeze but is not a direct predecessor of %s (generated list)" % (
+                    i, FREEZE))
+        for i in sorted(exp_ids & fa):
+            err("experiment feature %s registers runs but precedes the evidence build freeze %s" % (i, FREEZE))
+        for i in OPERATOR_CLIENT + (HOLDOUT_AUTHORING,):
+            if i not in byid:
+                err("%s (operator client or holdout authoring) is missing from the proposal" % i)
+            elif i not in fa:
+                err("%s must precede the evidence build freeze %s (operator client before the registered runs)" % (
+                    i, FREEZE))
     if E26_FEATURE in byid:
         ea = ancestors(E26_FEATURE)
         miss = sorted(f["id"] for f in feats if f["kind"] == "experiment" and f["id"] != E26_FEATURE
@@ -440,12 +494,13 @@ def main():
                     c = int(c)
                     if c in table and w.split("/")[0] != table[c]:
                         err("%s exit code %d '%s' redefines R6-061 '%s'" % (i, c, w, table[c]))
-                    elif c not in table and c < 11:
-                        err("%s exit code %d '%s' is not in the R6-061 table (new codes start at 11)" % (i, c, w))
+                    elif c not in table:
+                        err("%s exit code %d '%s' is not in the R6-061 table (no new codes; verdicts go in "
+                            "result.outcome)" % (i, c, w))
             for m in re.finditer(r"\bexit(?:s| with| code| status)? (\d+)\b", text, flags=re.I):
                 c = int(m.group(1))
-                if c not in table and c < 11:
-                    err("%s uses exit code %d, which the R6-061 table does not define" % (i, c))
+                if c not in table:
+                    err("%s uses exit code %d, which the R6-061 table does not define (no new codes)" % (i, c))
     # batches
     seen, pos = [], {"MG-643": 0}
     for b in prop["batches"]:
@@ -468,6 +523,20 @@ def main():
         seen += b["features"]
     if sorted(seen) != sorted(ids):
         err("batches do not cover every feature exactly once")
+    if FREEZE in pos:
+        for f in feats:
+            if f["kind"] == "experiment" and pos.get(f["id"], 0) <= pos[FREEZE]:
+                err("experiment feature %s is batched at or before the evidence build freeze" % f["id"])
+    if HOLDOUT_AUTHORING in byid:
+        if pos.get(HOLDOUT_AUTHORING, 99) >= 5:
+            err("%s (sealed holdout authoring) must land before batch 5" % HOLDOUT_AUTHORING)
+        for i in ("R6-004", "R6-235"):
+            if i in byid and HOLDOUT_AUTHORING not in ancestors(i):
+                err("%s does not depend on the sealed holdout authoring %s" % (i, HOLDOUT_AUTHORING))
+    for i in ids:
+        if is_optional(i):
+            err("%s is optional: optional extensions belong in the plan's Optional extensions table, outside the "
+                "batches and the counts" % i)
     # themes and coverage
     themes = prop["themes"]
     for t in sorted(themes, key=lambda x: int(x[1:])):
@@ -539,7 +608,7 @@ def main():
         if weight and weight not in WEIGHTS:  # an empty weight is already reported as a missing field
             err("%s evidence weight '%s' is not one of %s (D2)" % (e, weight, "|".join(WEIGHTS)))
         # Family, moves, methods, fallback and support predicate: check_stats_contract (review 3 F4) on the tables.
-        census = (weight in ("census", "check") or flds.get("Units, sample size and power or precision", "").startswith(
+        census = (weight == "census" or flds.get("Units, sample size and power or precision", "").startswith(
             "Descriptive census") or flds.get("Analysis plan", "").startswith("Descriptive census"))
         if census and re.search(r"wilson", flds.get("Analysis plan", ""), flags=re.I):
             err("%s is a census but its analysis plan states a Wilson interval (D5: counts and proportions only)" % e)
@@ -653,6 +722,39 @@ def main():
         for name, t in (("prompts.md", ptext), ("experiments-r6.md", text)):
             if bad.lower() in t.lower():
                 err("%s contains %s" % (name, bad))
+    # Review 4: R6-060 backing rule word for word; engineering paths; autocreator path.
+    import r6_features  # noqa: E402
+    rule = r6_features.BACKING_RULE
+    if "R6-060" in tables:
+        s60 = tables["R6-060"]["scope"]
+        if rule not in s60:
+            err("R6-060 scope does not state the backing rule of round6-plan.md word for word")
+        if "or census" in s60 or "R6-058" in feature_text(tables["R6-060"]) or "R6-082" not in s60:
+            err("R6-060 must name R6-082 as renderer and neither 'or census' nor R6-058")
+    rendered = {"prompts.md": ptext, "experiments-r6.md": text,
+                "ledger-proposal.json": read(os.path.join(ROOT, "ledger-proposal.json"))}
+    plan_p0 = os.path.join(ROOT, "round6-plan.md")
+    if os.path.exists(plan_p0):
+        rendered["round6-plan.md"] = read(plan_p0)
+        if rule not in rendered["round6-plan.md"]:
+            err("round6-plan.md lacks the backing rule text")
+        for kw in ("primaries one-sided in the registered direction; secondaries two-sided unless stated",
+                   "snapshot 2026-12-04 (UTC); refresh at owner start", "Holm across all registered primaries"):
+            if kw not in rendered["round6-plan.md"]:
+                err("round6-plan.md lacks '%s'" % kw)
+        ext = rendered["round6-plan.md"].split("## Optional extensions", 1)[-1].split("\n## ", 1)[0]
+        for fid in re.findall(r"former (R6-\d{3})", ext):
+            if fid in byid:
+                err("%s is listed as an optional extension but is still a feature in the batches" % fid)
+    for name, body in rendered.items():
+        for m in BAD_AUTOCREATOR.finditer(body):
+            err("%s names autocreator.md without docs/lab/engineering/ (at %d)" % (name, m.start()))
+            break
+        m = ENG_OUTPUT_UNDER_R6.search(body)
+        if m:
+            err("%s puts an engineering output under docs/lab/round6/: %s" % (name, m.group(0)))
+    if "primaries one-sided in the registered direction; secondaries two-sided unless stated" not in text:
+        err("experiments-r6.md conventions lack the sidedness rule")
     # plan coverage (RP-159)
     plan_p = os.path.join(ROOT, "round6-plan.md")
     if os.path.exists(plan_p):

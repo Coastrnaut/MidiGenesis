@@ -30,7 +30,7 @@ desktop app's ordinary permission prompts. What makes its results count as evide
 replay, not refusal. Its scripts reach the studio through the stdlib Python studio client scripts/r6/studio_client.py
 (R6-196), which records every studio call (command id, arguments digest, exit code, envelope and revision hashes) into
 a hash-chained transcript (R6-184); `python -I scripts/r6/operator/op.py <verb>` (R6-182) is a convenience entry point
-for the same steps (plan, run, replay, verify, new-experiment, freeze). `op.py plan` prints the R6-076 dry-run command
+for the same steps (plan, run, replay, verify, new-experiment, freeze). `op.py plan` prints the R6-002 runner dry-run command
 list before a run; experiments are scaffolded (`op.py new-experiment`) and frozen by hash
 (`op.py freeze`), after which the R6-002 runner refuses a changed frozen entry (preregistration integrity); an
 agent-free replay re-executes the recorded calls and must reproduce every non-volatile hash (R6-185), and only a fully
@@ -80,11 +80,11 @@ NOS = "Nosek et al. 2018, doi:10.1073/pnas.1708274114"
 PIN = "Pineau et al. 2021, arXiv:2003.12206"
 OPERATOR = "`python -I scripts/r6/operator/op.py`"
 VOLATILE = ("start and end UTC, durations, host name, absolute paths, process ids and executable sha256 of build "
-            "trees (the same frozen volatile-field list as R6-079)")
+            "trees; a frozen list in scripts/r6/operator/volatile.json, which the evidence bundle reuses)")
 PYONLY = ("Python 3 standard library only, run with `python -I`; no C++ or CMake change except the ctest registration "
           "inside the feature's own tests/r6/operator/ directory; mg_core (src/core, midi, theory, generators, analysis, "
           "evolution, export) is untouched and stays Qt-free; the operator scripts call the product only as child "
-          "processes (the R6-002 runner, the R6-076 pipeline and `midigenesis_ws studio`), never by "
+          "processes (the R6-002 runner, the agent-free pipeline script and `midigenesis_ws studio`), never by "
           "linking or importing product code.")
 NOAGENT_Q = ("Does any test need a live Claude Code session?",
              "No. Tests drive the wrapper, client, freeze step and replay with constructed JSON fixtures and a scripted "
@@ -131,7 +131,7 @@ th("T30", "C20-R1, C20-R2, C20-R3, C20-R4, C10-R1, C12-R3, C05-R1, C19-R1",
 
 # ---------------------------------------------------------------- AC agent-session harness
 F(181, "Operator guide for research sessions (written contract, no enforcement)", "AC",
-  [R + "001", R + "002", R + "032", R + "061", R + "062", R + "076"], "T30", "research-only",
+  [R + "001", R + "002", R + "032", R + "061", R + "062"], "T30", "research-only",
   "offline", ["C20-R3", "C20-R4"], [],
   ["docs/lab/round6/operator/operator-contract.md", "tests/r6/operator/guide/"],
   "Write a short operator guide for a research Claude Code session (" + DESKTOP + "): what it should do so its results "
@@ -159,7 +159,7 @@ F(181, "Operator guide for research sessions (written contract, no enforcement)"
     "verifies, its entry was frozen, its agent-free replay (R6-185) is identical and its result equals the agent-free "
     "pipeline result; that checks outcomes, not behaviour, and the pipeline stays the source of record."),
    ("May the research session commit?", "Yes, its own docs/lab/** files on its own branch with ordinary git and the "
-    "app's normal prompts. Product-side results under docs/lab/round6/results/ are committed by the engineering lead after "
+    "app's normal prompts. Product-side results under docs/lab/engineering/rounds/round6/results/ are committed by the engineering lead after "
     "replay and pipeline comparison."),
    ("Studio write commands?", "Run them against the scratch copy of the fixture project the plan names "
     "(`--project out/r6-operator/<session>/proj`), never the repo's fixtures, so replay can recreate the state."),
@@ -171,12 +171,12 @@ F(181, "Operator guide for research sessions (written contract, no enforcement)"
   "the verb table.")
 
 F(182, "Operator wrapper: convenience entry point for recorded runs", "AC",
-  [R + "181", R + "002", R + "061", R + "062", R + "076"], "T30",
+  [R + "181", R + "002", R + "061", R + "062"], "T30",
   "build", "offline", ["C20-R4", "C20-R2", "C12-R3"], [],
   ["scripts/r6/operator/op.py", "scripts/r6/operator/commands.py", "docs/lab/round6/operator/op-cli.md",
    "tests/r6/operator/wrapper/"],
   OPERATOR + " with verbs `plan`, `run`, `status`, `replay`, `verify` and `report` (later features add verbs to the "
-  "same table: `new-experiment`/`freeze`; `plan` prints the R6-076 dry-run command list for the entry, with "
+  "same table: `new-experiment`/`freeze`; `plan` prints the R6-002 runner's dry-run command list for the entry (`run_experiment.py --dry-run`), with "
   "the argv, expected exit codes and pinned binaries per step, and stores its sha256 in the transcript header), JSON on stdout, diagnostics on stderr and no exit "
   "codes of its own (review finding N22): op.py uses only the R6-061 table, mapped as follows: 0 ok, including every "
   "completed check whose verdict is negative, which travels in `result.outcome` (`step_unexpected_exit` when a step's "
@@ -184,7 +184,7 @@ F(182, "Operator wrapper: convenience entry point for recorded runs", "AC",
   "request template); 3 io; 5 validation (schema-invalid argument, field named in the diagnostic); 7 refused/stale "
   "(replay on a different build without `--cross-build`); 1 internal error for a bug in "
   "op.py itself. It is a convenience entry "
-  "point, not a capability gate: it runs the R6-002 runner, the R6-076 pipeline and `midigenesis_ws studio` commands "
+  "point, not a capability gate: it runs the R6-002 runner, the agent-free pipeline script (scripts/r6/pipeline/run_all.py, once it exists) and `midigenesis_ws studio` commands "
   "from a table of argv templates so that the transcript and replay know "
   "the exact command; arguments are checked against the catalog schema so a typo fails early with the field named; "
   "children are started with an argv list (shell=False), the plan's pinned binary paths, offline defaults and the "
@@ -210,7 +210,7 @@ F(182, "Operator wrapper: convenience entry point for recorded runs", "AC",
     "not to stop the session doing anything. " + NOGUARD),
    ("Windows process start?", "subprocess with argv list, CREATE_NO_WINDOW, BelowNormal priority as the agent build "
     "rule; no cmd.exe or PowerShell in between."),
-   ("Where do outputs go?", "out/r6-operator/<session>/ (gitignored); results copied into docs/lab/round6/results/E-NN/ "
+   ("Where do outputs go?", "out/r6-operator/<session>/ (gitignored); results copied into docs/lab/engineering/rounds/round6/results/E-NN/ "
     "only by the runner itself, as in the agent-free pipeline."),
    ("Unknown verbs or extra flags?", "Exit 2 (usage), or 5 (validation) for a schema-invalid argument; never "
     "ignored."),
@@ -220,7 +220,7 @@ F(182, "Operator wrapper: convenience entry point for recorded runs", "AC",
    NOSPEND_Q],
   "Stdlib Python script plus a command-template module checked against the R6-062 catalog. " + PYONLY)
 
-F(184, "Operator transcript as hash-chained evidence", "AC", [R + "182", R + "070", R + "076"], "T30", "build", "offline",
+F(184, "Operator transcript as hash-chained evidence", "AC", [R + "182", R + "070"], "T30", "build", "offline",
   ["C20-R4", "C19-R1"], [],
   ["scripts/r6/operator/transcript.py", "docs/lab/round6/operator/schema/transcript.schema.json",
    "tests/r6/operator/transcript/"],
@@ -250,7 +250,7 @@ F(184, "Operator transcript as hash-chained evidence", "AC", [R + "182", R + "07
    ("Signing?", "Hash chain only; a signature would need a key, which the operator must not hold.")],
   "Stdlib transcript writer and verifier used by op.py. " + PYONLY)
 
-F(185, "Deterministic agent-free operator replay", "AC", [R + "184", R + "070", R + "076", R + "079"], "T30", "build", "offline",
+F(185, "Deterministic agent-free operator replay", "AC", [R + "184", R + "070"], "T30", "build", "offline",
   ["C20-R1", "C20-R4", "C20-R3"], [],
   ["scripts/r6/operator/replay.py", "docs/lab/round6/operator/replay.md", "tests/r6/operator/replay/"],
   "`python -I scripts/r6/operator/replay.py <transcript.jsonl> --fresh <dir>` (also `op.py replay`) verifies the "
@@ -270,7 +270,7 @@ F(185, "Deterministic agent-free operator replay", "AC", [R + "184", R + "070", 
   " (record and replay for re-execution); " + CP + " (repeatability is shown by re-running).",
   "Replay of an unmodified transcript differs on a non-volatile field, or a planted nondeterministic step passes.",
   "Fixture transcripts from R6-184 tests; planted nondeterministic stub and edited fixture.",
-  [("What may differ?", "Only the frozen volatile list shared with R6-079; anything else is a mismatch."),
+  [("What may differ?", "Only the frozen volatile list in scripts/r6/operator/volatile.json (later reused by the evidence bundle); anything else is a mismatch."),
    ("Different build?", "Replay compares the build identity in the header (source commit, preset, compiler full "
     "version, as for the R6-230 evidence build; never the binary sha256, which is informational) and refuses (exit 7, "
     "diagnostic `replay.build_mismatch`) on a different build unless `--cross-build` is given, which labels the report "
@@ -281,7 +281,7 @@ F(185, "Deterministic agent-free operator replay", "AC", [R + "184", R + "070", 
   "Stdlib replay engine sharing the command-template and transcript modules. " + PYONLY)
 
 F(187, "Project Claude Code skills: experiment-family runbooks", "AC",
-  [R + "182", R + "185"], "T30", "build", "offline", ["C20-R3", "C20-R4"], [],
+  [R + "076", R + "182", R + "185"], "T30", "build", "offline", ["C20-R3", "C20-R4"], [],
   [".claude/skills/r6-run-experiment/SKILL.md", ".claude/skills/r6-run-experiment/families/",
    ".claude/skills/r6-plan-experiment/SKILL.md", ".claude/skills/r6-replay-verify/SKILL.md",
    "tests/r6/operator/skills/"],

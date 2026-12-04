@@ -294,7 +294,7 @@ F(96, "Studio CLI for autonomous runs", "O",
 F(97, "E29 autonomous loop vs one-shot best-of-N at matched compute (with repair-vs-resample and stop-rule secondaries)", "O",
   [R + "002", R + "004", R + "037", R + "061", R + "096", R + "220"], "T18", "experiment", "offline",
   ["C06-R1", "C06-R3", "C06-R4", "C02-R4", "C12-R4"], ["E29"],
-  ["tests/r6/e29/", "docs/lab/round6/results/E-29/"],
+  ["tests/r6/e29/", "docs/lab/engineering/rounds/round6/results/E-29/"],
   "Run E29 through the R6-002 runner calling only `midigenesis_ws studio auto run` and `studio auto curve` (R6-096): "
   "loop vs best-of-N vs single pass, with the resample (R) and greedy (G) ablations, on the R6-004 briefs (primary "
   "stratum) and, as a descriptive stratum, starting from the accepted Claude-written MG-286 plans read through the "
@@ -305,8 +305,8 @@ F(97, "E29 autonomous loop vs one-shot best-of-N at matched compute (with repair
   ["research.r6_e29_dry_run", "research.r6_e29"],
   "Registered analysis ran; result recorded with manifest; anytime curves, stop-rule table and the failed-constraint "
   "case table attached",
-  ["docs/lab/round6/results/E-29/result.md", "docs/lab/round6/results/E-29/anytime-curves.json",
-   "docs/lab/round6/results/E-29/stop-rules.json", "docs/lab/round6/results/E-29/repair-vs-resample.json"],
+  ["docs/lab/engineering/rounds/round6/results/E-29/result.md", "docs/lab/engineering/rounds/round6/results/E-29/anytime-curves.json",
+   "docs/lab/engineering/rounds/round6/results/E-29/stop-rules.json", "docs/lab/engineering/rounds/round6/results/E-29/repair-vs-resample.json"],
   "H1: the loop satisfies more brief constraints than matched best-of-12 (Wilcoxon on paired brief rates, family C06). "
   "Falsifier: L does not exceed O (p >= 0.05 or the CI includes 0). Basis: Snell et al. 2024, "
   "doi:10.48550/arXiv.2408.03314 (best-of-N at matched test-time compute is the baseline to beat); Madaan et al. 2023, "
@@ -511,7 +511,7 @@ F(103, "Autonomous album production loop", "P",
 F(104, "E31 album coherence: album loop vs shared bible vs independent songs", "P",
   [R + "002", R + "004", R + "057", R + "061", R + "103", R + "096"], "T19", "experiment", "offline",
   ["C18-R1", "C18-R2", "C18-R3", "C18-R4"], ["E31"],
-  ["tests/r6/e31/", "docs/lab/round6/results/E-31/"],
+  ["tests/r6/e31/", "docs/lab/engineering/rounds/round6/results/E-31/"],
   "Run E31 through the R6-002 runner calling only `midigenesis_ws studio` commands (`auto album`, `album "
   "motif-map`, `album relations`, `album sequence`, `album duplicates`): album loop (A) vs shared bible (B) vs "
   "independent songs (C), plus all orders of the album-loop songs as sequence baseline. E31 owns the B-vs-C "
@@ -519,7 +519,7 @@ F(104, "E31 album coherence: album loop vs shared bible vs independent songs", "
   "Offline engines (a pipeline/mechanism result, not a model result); mock plan arm as pipeline check only",
   ["research.r6_e31"],
   "Registered analysis ran; result recorded with manifest",
-  ["docs/lab/round6/results/E-31/result.md"],
+  ["docs/lab/engineering/rounds/round6/results/E-31/result.md"],
   "See E31. Basis: Neto et al. 2025, doi:10.1371/journal.pone.0316963; Tevet and Berant 2021, "
   "doi:10.18653/v1/2021.eacl-main.25 (diversity must be measured alongside quality proxies).",
   "See E31 null rule.",
@@ -537,14 +537,14 @@ F(104, "E31 album coherence: album loop vs shared bible vs independent songs", "
 F(105, "E32 near-duplicate guard calibration and album duplicate rate", "P",
   [R + "002", R + "004", R + "008", R + "018", R + "061", R + "102", R + "103"], "T19", "experiment", "offline",
   ["C18-R4", "C19-R2", "C18-R2"], ["E32"],
-  ["tests/r6/e32/", "docs/lab/round6/results/E-32/"],
+  ["tests/r6/e32/", "docs/lab/engineering/rounds/round6/results/E-32/"],
   "Run E32 through the R6-002 runner calling only `midigenesis_ws studio album duplicates` and `studio auto album`: "
   "calibrate the R6-102 threshold on one split of "
   "planted near-duplicates and intended-reuse pairs, freeze it, measure recall and false flags on the other split, "
   "then count near-duplicate pairs in album-loop runs with the guard off and on",
   ["research.r6_e32"],
   "Registered analysis ran; result recorded with manifest",
-  ["docs/lab/round6/results/E-32/result.md"],
+  ["docs/lab/engineering/rounds/round6/results/E-32/result.md"],
   "See E32. Basis: Broder 1997, doi:10.1109/SEQUEN.1997.666900; Yin et al. 2022, doi:10.1007/s42979-022-01220-y.",
   "See E32 null rule.",
   "R6-018 planted transforms on R6-004 songs; E31 album-loop seeds.",
@@ -575,7 +575,7 @@ X(29, "Autonomous loop vs one-shot best-of-N at matched compute (with repair-vs-
   "(R6-037; realised key and chord fit only) under located repair vs resample at matched budget, rounds "
   "1..4. " + RECORDED,
   "24 briefs x 5 seeds per arm; unit = brief (share of seeds fully satisfied); paired by brief. With n = 24 the "
-  "Wilcoxon signed-rank test has about 0.8 power for a standardised paired effect of 0.6 at alpha 0.05; the MDE at the "
+  "Wilcoxon signed-rank test has about 0.8 power for a standardised paired effect of 0.55 at one-sided alpha 0.05; the MDE at the "
   "achieved n is reported before the run. Recorded-plan stratum: prompts with an accepted Claude plan "
   "(n stated), descriptive.",
   "Brief-level full-satisfaction rate on the note-level fields both strategies can change (realised key by "
@@ -622,7 +622,7 @@ X(31, "Album coherence: album loop vs shared bible vs independent songs",
   "from the objective but not an independent detector (stated as a limitation); a secondary uses the R6-219 contour "
   "representation, which the loop never reads.",
   "12 album briefs x 3 seeds x 6 tracks per arm; unit = album brief (seed mean); paired by album brief. Exact "
-  "Wilcoxon signed-rank with n=12 has about 0.8 power for a standardised paired effect near 0.9 at alpha 0.05; the "
+  "Wilcoxon signed-rank with n=12 has about 0.8 power for a standardised paired effect near 0.8 at one-sided alpha 0.05; the "
   "MDE at the achieved n is reported; at n = 12 the contrasts are precision-oriented and every null states the MDE.",
   "Held-out cross-track motif link rate minus its chance baseline (R6-099 chance procedure applied to the R6-019 "
   "detector), A minus B.",
@@ -632,7 +632,7 @@ X(31, "Album coherence: album loop vs shared bible vs independent songs",
   "signature, motif coverage over chance) for A, B and C; percentile of A's chosen order among all 720 orders; "
   "within-album diversity (mean pairwise fingerprint distance) A vs C as non-inferiority with margin 0.05; "
   "near-duplicate pairs per album (R6-102); evaluations used.",
-  "Exact Wilcoxon signed-rank (one-sided, A above B) on paired album means for the primary, raw p recorded by the runner and adjusted once in R6-090 within family C18-R1; Hodges-Lehmann shift with percentile bootstrap 95% CI (10,000, "
+  "Exact Wilcoxon signed-rank (one-sided, A above B) on paired album means for the primary, raw p recorded by the runner and adjusted once in R6-090 within family C18-R2; Hodges-Lehmann shift with percentile bootstrap 95% CI (10,000, "
   "seed 20261203, album briefs resampled); diversity non-inferiority by one-sided bootstrap lower bound; secondaries "
   "Holm within the entry; pre-named fallback: paired sign test.",
   "Fixed n; no interim looks.", "offline",
@@ -645,7 +645,7 @@ X(31, "Album coherence: album loop vs shared bible vs independent songs",
   "A links less or homogenises: reported; the album loop stays opt-in and C18 states the trade-off.",
   seeds=SEEDS + " Offline engines only; the mock plan arm is a pipeline check, never reported as a model result; no "
   "provider call; zero outbound connections.",
-  weight="contrast", family="C18-R1", moves=["C18-R1"],
+  weight="contrast", family="C18-R2", moves=["C18-R2"],
   methods=["wilcoxon_signed_rank_exact", "hodges_lehmann", "percentile_bootstrap_ci", "tost", "holm"],
   fallback="sign_test", support_rule="holm_p < 0.05 and hl_shift(A - B) > 0 and diversity non-inferior to C")
 

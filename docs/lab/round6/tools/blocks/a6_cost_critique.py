@@ -143,13 +143,13 @@ F(151, "Headless performance benchmark suite for engines, analysis and the song 
 
 F(157, "E46 performance scaling census", "Y", [R + "002", R + "003", R + "151", R + "061"], "T26",
   "experiment", "offline",
-  ["C20-R4"], ["E46"], ["tests/r6/e46/", "docs/lab/round6/results/E-46/"],
+  ["C20-R4"], ["E46"], ["tests/r6/e46/", "docs/lab/engineering/rounds/round6/results/E-46/"],
   "Run E46: descriptive single-process timings of the full pipeline and each stage over " + BENCH_GRID + " on the "
   "R6-230 evidence build and one stated host, with no load check (parallel agents may share the machine; the result "
   "says so); weight census, no family, moves no claim reason; optional second-host arm (not part of pass; needs owner "
   "hardware)",
   ["research.r6_e46"], "Registered analysis ran; result recorded with manifest",
-  ["docs/lab/round6/results/E-46/result.md"], "See E46. " + B_BENCH, "See E46 null rule.",
+  ["docs/lab/engineering/rounds/round6/results/E-46/result.md"], "See E46. " + B_BENCH, "See E46 null rule.",
   "Synthetic seeded songs per grid cell; the 24 R6-004 songs as realism points.",
   [("Host?", "The engineering machine, metadata recorded; results are per host."),
    ("Load control?", "None (lead decision F3): Windows has no load average and the parallel-slot regime never gives "
@@ -164,7 +164,7 @@ F(157, "E46 performance scaling census", "Y", [R + "002", R + "003", R + "151", 
   "Architecture: the R6-002 runner reads the frozen entry E46 (hash-checked) and drives only `midigenesis_ws "
   "studio` commands from the R6-061 table, with JSON in and out (`studio bench run`, one process invocation per "
   "cell) over the frozen grid, without any load check; the experiment adds only `python -I` scripts and frozen inputs under "
-  "tests/r6/e46/ and writes results to docs/lab/round6/results/E-46/ with manifest, attempts and deviations. Qt-free "
+  "tests/r6/e46/ and writes results to docs/lab/engineering/rounds/round6/results/E-46/ with manifest, attempts and deviations. Qt-free "
   "boundary: no product source, CMake or link change; the scripts insert scripts/r6/ into sys.path explicitly and "
   "import the one stats package, and every product action goes through the shipped Release binaries named in the "
   "manifest. Tests: research.r6_e46 runs the runner self-check and a dry run on a two-unit subset with the "
@@ -374,12 +374,12 @@ F(162, "Explanation consistency across seeds and repeats", "Z", [R + "210", R + 
 
 F(163, "E47 critique counterfactual fault recall", "Z", [R + "002", R + "161", R + "159", R + "061"],
   "T27",
-  "experiment", "offline", ["C04-R3", "C06-R4", "C06-R1"], ["E47"], ["tests/r6/e47/", "docs/lab/round6/results/E-47/"],
+  "experiment", "offline", ["C04-R3", "C06-R4", "C06-R1"], ["E47"], ["tests/r6/e47/", "docs/lab/engineering/rounds/round6/results/E-47/"],
   "Run E47: planted-fault pairs on the deterministic critic, guard-fact, diagnosis-tool and mock arms; no "
   "recorded-response arm (stored critiques have no counterfactual pair); optional paid or local LLM critic arm named only as an optional "
   "extension (not part of pass; needs a new owner cap)",
   ["research.r6_e47"], "Registered analysis ran; result recorded with manifest",
-  ["docs/lab/round6/results/E-47/result.md"], "See E47. " + B_CF, "See E47 null rule.",
+  ["docs/lab/engineering/rounds/round6/results/E-47/result.md"], "See E47. " + B_CF, "See E47 null rule.",
   "R6-004 songs x the R6-161 fault classes x 2 sizes; labels from construction.",
   [("LLM critic arm?", "Mock only for pass; a live arm needs a new owner cap."),
    ("Threshold choice?", "0.15 shipped default is primary; 0.10 and 0.25 are ablations."),
@@ -387,7 +387,7 @@ F(163, "E47 critique counterfactual fault recall", "Z", [R + "002", R + "161", R
   "Architecture: the R6-002 runner reads the frozen entry E47 (hash-checked) and drives only `midigenesis_ws "
   "studio` commands from the R6-061 table, with JSON in and out (`studio critique check|counterfactual`) on the "
   "frozen songs and fault classes; the experiment adds only `python -I` scripts and frozen inputs under "
-  "tests/r6/e47/ and writes results to docs/lab/round6/results/E-47/ with manifest, attempts and deviations. Qt-free "
+  "tests/r6/e47/ and writes results to docs/lab/engineering/rounds/round6/results/E-47/ with manifest, attempts and deviations. Qt-free "
   "boundary: no product source, CMake or link change; the scripts insert scripts/r6/ into sys.path explicitly and "
   "import the one stats package, and every product action goes through the shipped Release binaries named in the "
   "manifest. Tests: research.r6_e47 first runs the runner self-check and a dry run on a two-unit subset with the "
@@ -395,12 +395,12 @@ F(163, "E47 critique counterfactual fault recall", "Z", [R + "002", R + "161", R
 
 F(164, "E48 unsupported-statement rate and explanation consistency", "Z",
   [R + "002", R + "159", R + "160", R + "162", R + "211", R + "032", R + "061"], "T27", "experiment", "offline",
-  ["C04-R3", "C05-R1", "C06-R4"], ["E48"], ["tests/r6/e48/", "docs/lab/round6/results/E-48/"],
+  ["C04-R3", "C05-R1", "C06-R4"], ["E48"], ["tests/r6/e48/", "docs/lab/engineering/rounds/round6/results/E-48/"],
   "Run E48: checker validation on the frozen R6-211 statement set (labels from a separate generator), splitter recall "
   "on real stored text, the descriptive unsupported/contradicted statement rate on the stored-critique subset (R6-160) "
   "and on mock commentary, plus the cross-seed flip-without-local-change rate of the critic",
   ["research.r6_e48"], "Registered analysis ran; result recorded with manifest",
-  ["docs/lab/round6/results/E-48/result.md"], "See E48. " + B_FAITH, "See E48 null rule.",
+  ["docs/lab/engineering/rounds/round6/results/E-48/result.md"], "See E48. " + B_FAITH, "See E48 null rule.",
   "R6-211 validation set; R6-160 stored-critique subset of the R6-220 corpus; R6-032 mock scripts; R6-004 songs at "
   "5 seeds.",
   [("Gate on checker validity?", "Yes; the stored-critique rate is described only if the checker passes its "
@@ -412,7 +412,7 @@ F(164, "E48 unsupported-statement rate and explanation consistency", "Z",
   "Architecture: the R6-002 runner reads the frozen entry E48 (hash-checked) and drives only `midigenesis_ws "
   "studio` commands from the R6-061 table, with JSON in and out (`studio critique check|consistency`) on the "
   "frozen R6-211 validation set, then the stored-critique subset; the experiment adds only `python -I` scripts and "
-  "frozen inputs under tests/r6/e48/ and writes results to docs/lab/round6/results/E-48/ with manifest, attempts and "
+  "frozen inputs under tests/r6/e48/ and writes results to docs/lab/engineering/rounds/round6/results/E-48/ with manifest, attempts and "
   "deviations. Qt-free boundary: no product source, CMake or link change; the scripts insert scripts/r6/ into "
   "sys.path explicitly and import the one stats package, and every product action goes through the shipped Release "
   "binaries named in the manifest. Tests: research.r6_e48 first runs the runner self-check and a dry run on a "
@@ -459,7 +459,7 @@ X(47, "Critique counterfactual fault recall",
   "permutations). No recorded-response stratum: stored critiques have no counterfactual pairs.",
   "24 R6-004 songs x 6 fault classes x 2 sizes = 288 pairs; unit of analysis = song (24; each song contributes its "
   "12 pairs). With 24 paired songs an exact one-sided Wilcoxon signed-rank test has about 0.8 power near a "
-  "standardised paired effect of 0.55 at alpha 0.05; the MDE at n = 24 is stated before the run. Per-class Wilson "
+  "standardised paired effect of 0.55 at one-sided alpha 0.05; the MDE at n = 24 is stated before the run. Per-class Wilson "
   "half-width about 0.14 at rate 0.5 (n = 48), descriptive.",
   "One primary: per song, fault recall at threshold 0.15 over its 12 planted pairs (share whose critique mentions the "
   "expected metric family at the planted locator) minus the same song's expected recall under the random-locator "
