@@ -1,113 +1,161 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Build slots as a CMake script
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `feat/mg-842-build-slots-cmake` | **Date**: 2026-12-04 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Input**: Feature specification from `specs/842-mg-842-build-slots-as-a-cmake-script/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+`cmake/agent_slot.cmake` is a `cmake -P` port of `scripts/agent_slot.ps1`: the four actions prepare, release, check
+and list run git and the Release configure preset through `execute_process`, with the same refusal rules (dirty
+slot, failed pre-merge check, slot outside 1..8, prepare without a branch, check on a missing slot), the same
+messages and the same resulting git state. The pre-merge command comes from the cache variable `PREMERGE_COMMAND`
+(default: the current `premerge_check.py` call), so the C++ ledger tool can take over after the cutover. Two CTest
+drivers under `tests/r6/agent_slot/` exercise the script on scratch repositories under the build tree. A throwaway
+parity harness drives both scripts through one scenario list on two identical scratch repositories; its result goes
+to `.autonomy/evidence/MG-842/parity.md` (also referenced as slot-parity in the R6-266 prompt). `agent_slot.ps1` stays
+byte-identical (lead override); the wrapper and doc edits are written to `.autonomy/evidence/MG-842/switch.md`.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: CMake script language (CMake >= 3.25; `cmake_language(EXIT)` for the check's own exit code when
+CMake >= 3.29, otherwise a fatal error with exit 1, as in gate.cmake); CTest. No C++ product code changes.
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+**Primary Dependencies**: CMake, Git (already required). Python only as the default pre-merge command (the existing
+`scripts/premerge_check.py`, as today) and in the default-command test case.
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
+**Storage**: none; git worktrees and branches in the repository the script runs in.
 
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
+**Testing**: CTest `governance.r6_agent_slot_cmake` and `governance.r6_agent_slot_refusals` (`cmake -P` drivers with
+PASS/FAIL lines and a final `<name>: OK`, `PASS_REGULAR_EXPRESSION` and `FAIL_REGULAR_EXPRESSION "FAIL "`).
 
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
+**Target Platform**: Windows x64 today; the script itself is portable (no Win32, `cmd`, PowerShell).
 
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+**Project Type**: build tooling (CMake script).
 
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
+**Performance Goals**: each test under 120 s (scratch repositories, one tiny configure).
 
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
+**Constraints**: offline, no download, no product source change, Qt-free core untouched, B6 (no core preset), never
+touch the real `.claude/worktrees` slots, agent_slot.ps1 unchanged.
 
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Scale/Scope**: about 200 lines of CMake script, 2 tests (about 300 lines), evidence files.
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+- I Native Windows toolchain: the slot still configures the MSVC `windows-msvc` preset. PASS.
+- II Offline, deterministic core: no network, no download, no core change. PASS.
+- V Test-first, evidence: both named tests are written first and fail before agent_slot.cmake exists; evidence logs
+  carry command, exit code, sha256 and revision. PASS.
+- VII Provenance and license: no third-party code. PASS.
+- Workflow: scoped commits, no push, no tag. PASS.
 
-[Gates determined based on constitution file]
+Post-design re-check: unchanged, PASS.
+
+## Design
+
+### cmake/agent_slot.cmake (interface: contracts/agent-slot-cli.md)
+
+- Inputs: `ACTION` (prepare default, release, check, list), `SLOT`, `BRANCH`, `BASE` (default `main`),
+  `NO_CONFIGURE`, `CORE`, `PREMERGE_COMMAND`, `CONFIGURE_PRESET` (default `windows-msvc`; the tests point it at a
+  tiny preset of the scratch project; it is not a core preset).
+- Root: `git rev-parse --show-toplevel` in the current directory (as the ps1); slots dir `<root>/.claude/worktrees`.
+- Clean test: `git -C <slot> status --porcelain --untracked-files=normal` empty (a mid-merge slot is not clean).
+- list: `file(GLOB ... LIST_DIRECTORIES true)` for `slot-*` directories, sorted, one `cmake -E echo` line each on
+  standard output: `slot-N  <abbrev-ref HEAD>  clean|DIRTY  built|cold` (built = `build/windows-msvc/CMakeCache.txt`).
+  `list` runs before the slot-number check, as in the ps1.
+- CORE=ON: prints the ps1's B6 deprecation warning (`message(WARNING)`) and configures no core preset.
+- Slot outside 1..8 (or not a number): `agent_slot: -Slot must be 1..8` (fatal, exit 1).
+- Pre-merge: command = `PREMERGE_COMMAND` (list) or the default `<python>;-I;<slot>/scripts/premerge_check.py`, with
+  `<python>` = `$ENV{MG_PYTHON}` or `find_program(python)`; the script appends `check --repo <slot> --branch HEAD
+  --base <BASE>` and `--feature MG-NNN` when the slot's branch matches `^feat/mg-([0-9][0-9][0-9]+)-`. Output passes
+  through (`execute_process` without capture), exit code returned.
+- check: missing slot -> fatal `agent_slot: slot-N does not exist`; otherwise exit with the pre-merge code.
+- release: missing slot -> echo `agent_slot: slot-N does not exist`, exit 0; dirty -> fatal `agent_slot: slot-N has
+  uncommitted changes; refusing to release it`; pre-merge non-zero -> fatal `agent_slot: pre-merge check failed for
+  slot-N (exit <rc>); the slot stays on its branch`; else `git -C <slot> checkout --detach <BASE>` and echo
+  `agent_slot: slot-N released (detached at <BASE>); its build trees are kept`.
+- prepare: no BRANCH -> fatal `agent_slot: -Branch is required to prepare a slot`; missing slot -> `git worktree add
+  --detach <path> <BASE>` and echo `agent_slot: created slot-N at <path> (first build in this slot is cold)`; dirty
+  -> fatal `agent_slot: slot-N has uncommitted changes; finish or commit that work first`; then `git -C <slot>
+  checkout -B <BRANCH> <BASE>`, echo `agent_slot: slot-N on branch <BRANCH> from <BASE> (<short sha>)`; unless
+  NO_CONFIGURE: `cmake --preset <CONFIGURE_PRESET>` in the slot (output quiet; failure -> fatal `agent_slot: configure
+  failed in slot-N`), echo `agent_slot: configured; build with: cmake --build --preset windows-msvc-release -j 16`.
+- Any failing git call -> fatal with git's error text (the ps1 stops on the same failures).
+- Message texts keep the ps1 wording, including `-Slot`/`-Branch`, so output compares one to one; switch.md maps
+  them to the `-D` names.
+
+### Tests (tests/r6/agent_slot/)
+
+- `slot_cmake_test.cmake` (governance.r6_agent_slot_cmake): scratch repo (copy of cmake/agent_slot.cmake, a tiny
+  CMakeLists.txt with `project(slotprobe NONE)` and a CMakePresets.json with a configure preset `slotprobe` whose
+  binaryDir is `${sourceDir}/build/windows-msvc`, .gitignore for `.claude/` and `build/`), then: list empty; prepare
+  new slot (worktree registered, branch at main sha, clean, messages); list `built`; prepare with NO_CONFIGURE for a
+  second slot -> `cold`; prepare reuse with a new branch and reset of an existing branch name; check passes with an
+  echo pre-merge (argument list incl. `--feature MG-701`) and with `cmake;-E;true`; release detaches at main and
+  keeps the build tree; release missing slot exits 0; CORE=ON warns and creates no core tree; list after release
+  (`HEAD clean`).
+- `slot_refusals_test.cmake` (governance.r6_agent_slot_refusals): dirty (modified and untracked) prepare and release
+  refused, state unchanged; failing pre-merge override (`cmake;-E;false`) refuses release, slot stays on branch;
+  default pre-merge (real premerge_check.py copied into the scratch repo, `{"features": []}` ledger on main, branch
+  `feat/mg-701-x` committing a checklist with `- [ ]`) -> check exits 1 with `UNTICKED`, release refused (skipped with
+  a PASS note when no Python is configured); mid-merge slot refused; unknown action, slot 0 and 9, prepare without
+  branch, check on missing slot refused with exit non-zero and no state change.
+- Registration in tests/governance/CMakeLists.txt next to the MG-841 tests: `-DROOT`, `-DWORK=<binary dir>/<name>`,
+  `MG_PYTHON` from `Python3_EXECUTABLE` in ENVIRONMENT when defined, TIMEOUT 300.
+
+### Parity harness (throwaway; evidence only)
+
+`.autonomy/evidence/MG-842/parity-harness.sh` (Git Bash, outside the build and CTest, so the portable rule for new
+code and CMake is not touched): builds two identical scratch repositories (fixed author/committer dates so commit
+ids are equal), runs the scenario list of spec US3-1 with `powershell -File scripts/agent_slot.ps1` on one and
+`cmake -P cmake/agent_slot.cmake` on the other, and records per step: exit class, normalised output (repository path
+replaced by `<R>`, CMake's `CMake Error at ...` framing and PowerShell's exception framing stripped to the
+`agent_slot: ...` text) and state (`git worktree list --porcelain` without paths, branch, HEAD, porcelain status).
+`diff` of the two records must be empty except the CORE line. Output: parity.md, parity-ps1.txt, parity-cmake.txt.
+
+### switch.md
+
+Wrapper text for agent_slot.ps1 (parameters mapped to `-D` options, exit code passed through), CLAUDE.md /
+process-rules.md / brief edits, the check to run first (parity harness re-run on the current main plus `list` on the
+real slots compared with `agent_slot.ps1 -List`), the note that `test_premerge_freshness.SlotRelease` reads the ps1
+text and needs updating with the wrapper, and rollback (revert the wrapper commit).
 
 ## Project Structure
 
 ### Documentation (this feature)
 
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/842-mg-842-build-slots-as-a-cmake-script/
+├── spec.md, plan.md, research.md, data-model.md, quickstart.md, tasks.md
+├── contracts/agent-slot-cli.md
+└── checklists/
 ```
 
 ### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
 
 ```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
+cmake/agent_slot.cmake                       (new)
+tests/r6/agent_slot/slot_cmake_test.cmake    (new)
+tests/r6/agent_slot/slot_refusals_test.cmake (new)
+tests/governance/CMakeLists.txt              (2 add_test)
+scripts/agent_slot.ps1                       (unchanged)
+.autonomy/evidence/MG-842/                   (parity.md, switch.md, logs, README.md)
 ```
 
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+**Structure Decision**: tooling only; no src/ or include/ change.
 
-## Complexity Tracking
+## Assumptions
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
+- A1: Slots are found under the top level of the checkout the script runs in (ps1 behaviour kept).
+- A2: `CONFIGURE_PRESET` exists only so the tests can use a tiny preset; the lead never sets it.
+- A3: `PREMERGE_COMMAND` holds the program and its leading arguments; the script always appends the standard
+  `check ...` arguments, which mg_ledger premerge is expected to accept unchanged (to be confirmed at its cutover).
+- A4: Output parity is compared on the `agent_slot: ...` text; CMake and PowerShell frame fatal errors differently
+  and both exit 1 on a refusal (`throw` under `-File` exits 1).
+- A5: The only intended behaviour difference is CORE (B6).
+- A6: The parity harness uses PowerShell, so it lives in the evidence folder and is never registered with CTest.
+- A7: The ps1 stays byte-identical; the lead applies switch.md after a check (reversible).
 
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+## Known issues
+
+- (filled after analyze)
