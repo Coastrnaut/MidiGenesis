@@ -275,6 +275,14 @@ blockers: <none|text with resume instructions>
 - [R6-249 - Stable goldens: structural MCP oracle, one update path, pin classes](#r6-249) (T6, build)
 - [R6-250 - Process tooling: pre-merge freshness, ledger lint, per-area test lists, spec freeze](#r6-250) (T1, build)
 - [R6-251 - Test hardening: Round 5 requirements without a direct test](#r6-251) (T32, build)
+- [R6-252 - Start-screen connection: explain local detection, cancel restores the offer](#r6-252) (T33, build)
+- [R6-253 - Locks by track identity, not track name](#r6-253) (T33, build)
+- [R6-254 - MIDI fidelity: markers, key changes and one export report for every MIDI path](#r6-254) (T33, build)
+- [R6-255 - MGL: one validation for CLI and MCP, and a sounding PICKUP](#r6-255) (T33, build)
+- [R6-256 - Provider cancel and timeouts: one cancel stops one request, paid answers are kept](#r6-256) (T33, build)
+- [R6-257 - Spend safety: limits, cost panel and request journal on every AI path](#r6-257) (T33, build)
+- [R6-258 - Drafts and provenance: promote merges, approvals name their author, compose rounds run](#r6-258) (T33, build)
+- [R6-259 - Test-suite honesty and end-user failure-path tests](#r6-259) (T33, build)
 
 <a id="r6-001"></a>
 
@@ -13705,7 +13713,7 @@ Experiment: `python -I scripts/r6/run_experiment.py E65 --bin-root {main}/out/r6
 
 - **Brief**: theme T1 (Experiment harness and evidence flow); Round 6 bootstrap and experiment harness; kind build; cost offline; paper reasons C20-R1, C20-R4.
 - **Rules**: preamble (sha256 `dc8e36199b71732cec657869ad5e9ba191f1385fbd008fde4e8bcef0da7026e0`); GUI accessibility n/a; recorded LLM data yes.
-- **Predecessors**: R6-001, R6-002, R6-003, R6-004, R6-005, R6-006, R6-007, R6-008, R6-009, R6-010, R6-011, R6-012, R6-013, R6-014, R6-015, R6-016, R6-017, R6-018, R6-019, R6-023, R6-025, R6-027, R6-029, R6-030, R6-032, R6-037, R6-043, R6-044, R6-045, R6-047, R6-049, R6-056, R6-057, R6-061, R6-062, R6-063, R6-064, R6-065, R6-066, R6-067, R6-068, R6-069, R6-070, R6-091, R6-092, R6-093, R6-094, R6-095, R6-096, R6-099, R6-100, R6-101, R6-102, R6-103, R6-113, R6-114, R6-115, R6-116, R6-117, R6-136, R6-137, R6-138, R6-139, R6-145, R6-147, R6-151, R6-158, R6-159, R6-161, R6-162, R6-166, R6-167, R6-168, R6-169, R6-170, R6-173, R6-177, R6-181, R6-182, R6-184, R6-185, R6-196, R6-199, R6-200, R6-201, R6-209, R6-210, R6-216, R6-217, R6-218, R6-219, R6-224, R6-245, R6-246, R6-248, R6-249, R6-250
+- **Predecessors**: R6-001, R6-002, R6-003, R6-004, R6-005, R6-006, R6-007, R6-008, R6-009, R6-010, R6-011, R6-012, R6-013, R6-014, R6-015, R6-016, R6-017, R6-018, R6-019, R6-023, R6-025, R6-027, R6-029, R6-030, R6-032, R6-037, R6-043, R6-044, R6-045, R6-047, R6-049, R6-056, R6-057, R6-061, R6-062, R6-063, R6-064, R6-065, R6-066, R6-067, R6-068, R6-069, R6-070, R6-091, R6-092, R6-093, R6-094, R6-095, R6-096, R6-099, R6-100, R6-101, R6-102, R6-103, R6-113, R6-114, R6-115, R6-116, R6-117, R6-136, R6-137, R6-138, R6-139, R6-145, R6-147, R6-151, R6-158, R6-159, R6-161, R6-162, R6-166, R6-167, R6-168, R6-169, R6-170, R6-173, R6-177, R6-181, R6-182, R6-184, R6-185, R6-196, R6-199, R6-200, R6-201, R6-209, R6-210, R6-216, R6-217, R6-218, R6-219, R6-224, R6-245, R6-246, R6-248, R6-249, R6-250, R6-252, R6-253, R6-254, R6-255, R6-256, R6-257, R6-258
 - **Tests (3)**: `governance.r6_evidence_build_record`, `governance.r6_evidence_build_after_products`, `governance.r6_evidence_build_configurations`
 
 ### Spec Kit prompts
@@ -14615,4 +14623,607 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(core\.lead_rule_idemp
 
 ```text
 /speckit-converge {mg_id} (R6-251), preamble S8.
+```
+
+<a id="r6-252"></a>
+
+## R6-252 - Start-screen connection: explain local detection, cancel restores the offer
+
+- **Brief**: theme T33 (End-user reliability); Round 6 end-user fixes (RP-178 audit); kind build; cost offline; paper reasons C10-R1, C11-R2.
+- **Rules**: preamble (sha256 `dc8e36199b71732cec657869ad5e9ba191f1385fbd008fde4e8bcef0da7026e0`); GUI accessibility applies; recorded LLM data no.
+- **Predecessors**: R6-001, R6-249, R6-250
+- **Tests (3)**: `gui.r6_connect_local_not_ready_explained`, `gui.r6_connect_cancel_restores_offer`, `core.r6_online_offer_withdraw`
+
+### Spec Kit prompts
+
+#### 1. /speckit-specify
+
+```text
+/speckit-specify {mg_id} (R6-252) SPECIFY_FEATURE_DIRECTORY={spec_dir} (from Step 0; create no other directory), preamble S1. Start-screen connection: explain local detection, cancel restores the offer.
+Why: theme T33 (End-user reliability); informs paper reasons C10-R1, C11-R2 (inventory.md; moves no claim reason).
+Who: the person using the MidiGenesis studio GUI.
+What must be true when done: Behaviour: the person sees why the local model was not offered, and Cancel leaves the session exactly as it was.
+Acceptance scenarios: with a scripted detect runner returning each non-Found state the Connect Claude dialog's status text contains that state's sentence and an Open AI settings button; cancelling the real studio flow (not a mock flow) leaves onlineOffer().mode() equal to its value before the flow and the start-screen state text starting with 'Not connected'; zero outbound connections in both tests; tests named here pass.
+Failure that must be detectable: A non-Found detection opens the key dialog with an empty status, or Cancel leaves the policy Accepted. Any of these means not done.
+```
+
+#### 2. /speckit-clarify
+
+```text
+/speckit-clarify {mg_id} (R6-252), preamble S2. Record these answers; ask nothing.
+Q1: Does any test contact a provider? A: No: scripted detect runners and a scripted Claude connect only.
+Q2: Why not reuse test_start_screen::cancelledFlowChangesNothing? A: It uses a MockFlow that never calls accept, so it cannot see F1-02; the new test drives the real flow.
+Q3: Does this feature contact a provider or change offline behaviour? A: No. Offline only, zero outbound connections, 0 USD.
+```
+
+#### 3. /speckit-plan
+
+```text
+/speckit-plan {mg_id} (R6-252), preamble S3. Design: Close RP-178 F1-01 and F1-02 (docs/lab/eng-support/bug-audit/area-1-first-run.md). (1) StudioConnectionFlow::onDetected (src/gui/ai_connection.cpp:559) passes the detection result to the Connect Claude step: for NoServer, NoChatModel, SeveralModels, TokenRequired and Malformed the dialog's status line shows the detection sentence (local_detect.cpp texts) and offers 'Open AI settings' and 'Compose offline' next to the key field, so a person who wanted the local model is never sent to a paid key without a reason. (2) The flow snapshots the online-offer policy (mode and target) at start and restores it on Cancel (a core OnlineOfferPolicy::withdraw() returns to the previous mode without an announcement); claudeAccepted_ is reset when nothing connected; the start screen and File > Connect AI then read 'Not connected', never 'Connecting to ...'. Owner rule MG-585: nothing is accepted until the person accepts; no provider is contacted by either change. Studio and core changes; mg_core stays Qt-free (the withdraw() call is in core, the dialog in src/gui); the core-release build and tests prove it.
+Files: src/gui/ai_connection.cpp, src/gui/start_screen.cpp, src/core/online_offer.cpp, tests/gui/. Boundary (P2): mg_core (Qt-free): core; Qt: gui.
+Data and fixtures: Scripted detect runners for the five non-Found states; the real StudioConnectionFlow under QT_QPA_PLATFORM=offscreen.
+Deliverables: the files above. Evidence: .autonomy/evidence/{mg_id}/connection-flow.md.
+```
+
+#### 4. /speckit-checklist
+
+```text
+/speckit-checklist {mg_id} (R6-252), preamble S4. Domain sets: build + gui.
+```
+
+##### 4.1 Checklist review (part of step 4, not a skill)
+
+Preamble S4.1 on `{spec_dir}/checklists/*.md` until 0 unchecked; commit WIP; then step 5.
+
+#### 5. /speckit-tasks
+
+```text
+/speckit-tasks {mg_id} (R6-252), preamble S5. Named tests (test-first): gui.r6_connect_local_not_ready_explained, gui.r6_connect_cancel_restores_offer, core.r6_online_offer_withdraw.
+```
+
+#### 6. /speckit-analyze
+
+```text
+/speckit-analyze {mg_id} (R6-252), preamble S6.
+```
+
+#### 7. /speckit-implement
+
+```text
+/speckit-implement {mg_id} (R6-252), preamble S7 and P5.
+Build windows-msvc-release and windows-msvc-core-release (belownormal, -j 8, no Debug), then the core-release tests.
+Count check: `ctest --preset windows-msvc-release -N -R "^(gui\.r6_connect_local_not_ready_explained|gui\.r6_connect_cancel_restores_offer|core\.r6_online_offer_withdraw)"` gives Total Tests: 3. Run with `R6RX='^^(gui\.r6_connect_local_not_ready_explained^|gui\.r6_connect_cancel_restores_offer^|core\.r6_online_offer_withdraw)'`.
+```
+
+#### 8. /speckit-converge
+
+```text
+/speckit-converge {mg_id} (R6-252), preamble S8.
+```
+
+<a id="r6-253"></a>
+
+## R6-253 - Locks by track identity, not track name
+
+- **Brief**: theme T33 (End-user reliability); Round 6 end-user fixes (RP-178 audit); kind build; cost offline; paper reasons C07-R3, C07-R4.
+- **Rules**: preamble (sha256 `dc8e36199b71732cec657869ad5e9ba191f1385fbd008fde4e8bcef0da7026e0`); GUI accessibility n/a; recorded LLM data no.
+- **Predecessors**: R6-001, R6-249, R6-250
+- **Tests (3)**: `core.r6_lock_by_track_id`, `core.r6_lock_duplicate_names`, `core.r6_lock_id_migration`
+
+### Spec Kit prompts
+
+#### 1. /speckit-specify
+
+```text
+/speckit-specify {mg_id} (R6-253) SPECIFY_FEATURE_DIRECTORY={spec_dir} (from Step 0; create no other directory), preamble S1. Locks by track identity, not track name.
+Why: theme T33 (End-user reliability); informs paper reasons C07-R3, C07-R4 (inventory.md; moves no claim reason).
+Who: people and agents using the MidiGenesis CLI and MCP tools, and experiment runners.
+What must be true when done: Behaviour: a lock protects exactly the track it was set on.
+Acceptance scenarios: in a workspace with two tracks named Piano, locking the second refuses an edit of the second and allows an edit of the first and a tempo-only change; a workspace stored before the change opens with ids assigned in stored order and the same locks in force; existing lock tests still pass; tests named here pass.
+Failure that must be detectable: An edit of an unlocked same-named track is refused, or a migrated workspace loses or moves a lock. Any of these means not done.
+```
+
+#### 2. /speckit-clarify
+
+```text
+/speckit-clarify {mg_id} (R6-253), preamble S2. Record these answers; ask nothing.
+Q1: Does the schema change? A: Only if tracks lack a stable id; then a numbered migration with a test, preserving every stored lock.
+Q2: Does this feature contact a provider or change offline behaviour? A: No. Offline only, zero outbound connections, 0 USD.
+```
+
+#### 3. /speckit-plan
+
+```text
+/speckit-plan {mg_id} (R6-253), preamble S3. Design: Close RP-178 F2-02 (docs/lab/eng-support/bug-audit/area-2-workspace.md): lockViolations (src/orchestration/state.cpp:337) finds tracks by name, so two tracks with the same name (common after MIDI import) freeze each other and a tempo-only change is refused. Match tracks by their stable track id (add one where the workspace schema lacks it, with a migration that assigns ids in stored order and a migration test); keep the name only for messages, and name the track by name and position in the refusal text. Import keeps duplicate names but gives each track its own id. Workspace and orchestration changes in mg_core, Qt-free; the core-release build and tests prove it.
+Files: src/orchestration/state.cpp, src/workspace/, tests/r6/locks_identity/. Boundary (P2): mg_core (Qt-free): orchestration, workspace.
+Data and fixtures: The RP-178 duplicate-name file (two tracks named Piano) and a canon fixture with a renamed track.
+Deliverables: the files above. Evidence: .autonomy/evidence/{mg_id}/lock-identity.md.
+```
+
+#### 4. /speckit-checklist
+
+```text
+/speckit-checklist {mg_id} (R6-253), preamble S4. Domain sets: build.
+```
+
+##### 4.1 Checklist review (part of step 4, not a skill)
+
+Preamble S4.1 on `{spec_dir}/checklists/*.md` until 0 unchecked; commit WIP; then step 5.
+
+#### 5. /speckit-tasks
+
+```text
+/speckit-tasks {mg_id} (R6-253), preamble S5. Named tests (test-first): core.r6_lock_by_track_id, core.r6_lock_duplicate_names, core.r6_lock_id_migration.
+```
+
+#### 6. /speckit-analyze
+
+```text
+/speckit-analyze {mg_id} (R6-253), preamble S6.
+```
+
+#### 7. /speckit-implement
+
+```text
+/speckit-implement {mg_id} (R6-253), preamble S7 and P5.
+Build windows-msvc-release and windows-msvc-core-release (belownormal, -j 8, no Debug), then the core-release tests.
+Count check: `ctest --preset windows-msvc-release -N -R "^(core\.r6_lock_by_track_id|core\.r6_lock_duplicate_names|core\.r6_lock_id_migration)"` gives Total Tests: 3. Run with `R6RX='^^(core\.r6_lock_by_track_id^|core\.r6_lock_duplicate_names^|core\.r6_lock_id_migration)'`.
+```
+
+#### 8. /speckit-converge
+
+```text
+/speckit-converge {mg_id} (R6-253), preamble S8.
+```
+
+<a id="r6-254"></a>
+
+## R6-254 - MIDI fidelity: markers, key changes and one export report for every MIDI path
+
+- **Brief**: theme T33 (End-user reliability); Round 6 end-user fixes (RP-178 audit); kind build; cost offline; paper reasons C08-R1, C08-R4.
+- **Rules**: preamble (sha256 `dc8e36199b71732cec657869ad5e9ba191f1385fbd008fde4e8bcef0da7026e0`); GUI accessibility n/a; recorded LLM data no.
+- **Predecessors**: R6-001, R6-249, R6-250
+- **Tests (4)**: `core.r6_smf_import_markers`, `core.r6_smf_import_key_changes`, `cli.r6_export_report_every_path`, `unit.r6_mcp_export_report`
+
+### Spec Kit prompts
+
+#### 1. /speckit-specify
+
+```text
+/speckit-specify {mg_id} (R6-254) SPECIFY_FEATURE_DIRECTORY={spec_dir} (from Step 0; create no other directory), preamble S1. MIDI fidelity: markers, key changes and one export report for every MIDI path.
+Why: theme T33 (End-user reliability); informs paper reasons C08-R1, C08-R4 (inventory.md; moves no claim reason).
+Who: people and agents using the MidiGenesis CLI and MCP tools, and experiment runners.
+What must be true when done: Behaviour: a MidiGenesis song survives export and re-import with its form and keys, and no export changes notes without saying so.
+Acceptance scenarios: a composed song exported to .mid and imported again keeps its section names and bars; a file with a key change at bar 5 and a key on track 2 imports both; each of the six export paths prints or returns the same rewrite and approximation lines for the RP-178 overlap fixture; tests named here pass.
+Failure that must be detectable: A round trip loses a section or key change without a report line, or one export path stays silent on a rewrite. Any of these means not done.
+```
+
+#### 2. /speckit-clarify
+
+```text
+/speckit-clarify {mg_id} (R6-254), preamble S2. Record these answers; ask nothing.
+Q1: Relation to MG-648? A: MG-648 passed for the bundle; this new id extends the report to the other paths (never a reopen, cycle-time rule 8).
+Q2: Is the export format changed? A: No bytes change for files without markers, key changes or rewrites.
+Q3: Does this feature contact a provider or change offline behaviour? A: No. Offline only, zero outbound connections, 0 USD.
+```
+
+#### 3. /speckit-plan
+
+```text
+/speckit-plan {mg_id} (R6-254), preamble S3. Design: Close RP-178 F3-01, F3-02 and F3-04 (docs/lab/eng-support/bug-audit/area-3-midi-render.md). (1) Import reads FF 06 markers into song sections (or reports each one it cannot use) instead of skipping them (smf.cpp:429). (2) Import keeps key changes and key signatures on any track as song key changes; a file with conflicting keys reports the choice; no key is invented (the chore that stops invented key and tempo, chore/rp178-smf-export, lands first). (3) Every MIDI export path (ws export, generate --out, midi-export, mgl compile, album export, MCP export tools) returns the same export report the legacy bundle prints (same-pitch overlap rewrites, key approximations), on stderr for the CLIs and as result fields for MCP. Item 3 extends passed MG-648 under a new id; it does not reopen it. Core MIDI, CLI and MCP changes; mg_core stays Qt-free; the core-release build and tests prove it.
+Files: src/midi/smf.cpp, src/cli_ws/ws_cli.cpp, src/cli/main.cpp, src/cli/mgl_cli.cpp, src/composer/album.cpp, src/mcp/export_tools.cpp, tests/r6/midi_fidelity/. Boundary (P2): mg_core (Qt-free): composer, midi; Qt-free non-core: cli, mcp; Qt: cli_ws.
+Data and fixtures: The RP-178 hand-made SMF files (markers, key change, key on track 2, same-pitch overlap) and a composed song.
+Deliverables: the files above. Evidence: .autonomy/evidence/{mg_id}/midi-fidelity.md.
+```
+
+#### 4. /speckit-checklist
+
+```text
+/speckit-checklist {mg_id} (R6-254), preamble S4. Domain sets: build.
+```
+
+##### 4.1 Checklist review (part of step 4, not a skill)
+
+Preamble S4.1 on `{spec_dir}/checklists/*.md` until 0 unchecked; commit WIP; then step 5.
+
+#### 5. /speckit-tasks
+
+```text
+/speckit-tasks {mg_id} (R6-254), preamble S5. Named tests (test-first): core.r6_smf_import_markers, core.r6_smf_import_key_changes, cli.r6_export_report_every_path, unit.r6_mcp_export_report.
+```
+
+#### 6. /speckit-analyze
+
+```text
+/speckit-analyze {mg_id} (R6-254), preamble S6.
+```
+
+#### 7. /speckit-implement
+
+```text
+/speckit-implement {mg_id} (R6-254), preamble S7 and P5.
+Build windows-msvc-release and windows-msvc-core-release (belownormal, -j 8, no Debug), then the core-release tests.
+Count check: `ctest --preset windows-msvc-release -N -R "^(core\.r6_smf_import_markers|core\.r6_smf_import_key_changes|cli\.r6_export_report_every_path|unit\.r6_mcp_export_report)"` gives Total Tests: 4. Run with `R6RX='^^(core\.r6_smf_import_markers^|core\.r6_smf_import_key_changes^|cli\.r6_export_report_every_path^|unit\.r6_mcp_export_report)'`.
+```
+
+#### 8. /speckit-converge
+
+```text
+/speckit-converge {mg_id} (R6-254), preamble S8.
+```
+
+<a id="r6-255"></a>
+
+## R6-255 - MGL: one validation for CLI and MCP, and a sounding PICKUP
+
+- **Brief**: theme T33 (End-user reliability); Round 6 end-user fixes (RP-178 audit); kind build; cost offline; paper reasons C01-R2, C05-R3.
+- **Rules**: preamble (sha256 `dc8e36199b71732cec657869ad5e9ba191f1385fbd008fde4e8bcef0da7026e0`); GUI accessibility n/a; recorded LLM data no.
+- **Predecessors**: R6-001, R6-249, R6-250
+- **Tests (3)**: `unit.r6_mcp_validate_matches_cli`, `core.r6_mgl_pickup_sounds`, `docs.r6_model_reference_pickup`
+
+### Spec Kit prompts
+
+#### 1. /speckit-specify
+
+```text
+/speckit-specify {mg_id} (R6-255) SPECIFY_FEATURE_DIRECTORY={spec_dir} (from Step 0; create no other directory), preamble S1. MGL: one validation for CLI and MCP, and a sounding PICKUP.
+Why: theme T33 (End-user reliability); informs paper reasons C01-R2, C05-R3 (inventory.md; moves no claim reason).
+Who: people and agents using the MidiGenesis CLI and MCP tools, and experiment runners.
+What must be true when done: Behaviour: a plan that validates over MCP compiles, and a pickup sounds where the guide says.
+Acceptance scenarios: for every plan in the RP-178 MGL corpus (53 mistake plans plus the guide examples) the MCP and CLI validate results agree on ok and on the set of (code, severity, line); the pickup_melody example compiles with its first note before bar 2's downbeat; tests named here pass.
+Failure that must be detectable: MCP says ok for a plan the CLI refuses, or the pickup bar is silent. Any of these means not done.
+```
+
+#### 2. /speckit-clarify
+
+```text
+/speckit-clarify {mg_id} (R6-255), preamble S2. Record these answers; ask nothing.
+Q1: Does the MGL language change? A: Only PICKUP placement; existing goldens that depend on it are re-pinned with the change listed.
+Q2: Does this feature contact a provider or change offline behaviour? A: No. Offline only, zero outbound connections, 0 USD.
+```
+
+#### 3. /speckit-plan
+
+```text
+/speckit-plan {mg_id} (R6-255), preamble S3. Design: Close RP-178 F4-01 and F4-04 (docs/lab/eng-support/bug-audit/area-4-mgl.md). (1) MCP mgl.validate in midigenesis_mcp and midigenesis_ws_mcp runs the same compile-stage checks as `midigenesis mgl validate` (for example mgl.arr.too_many_tracks is an error in both), returns the same codes, severities, lines and hints, and states `ok:false` whenever the CLI would exit 5. (2) PICKUP places the pickup material in the pickup bar (or the reference states PATCH ... BAR 0 as the only way and the compiler warns when a THEME starts on the bar after a PICKUP); the model-reference pickup_melody example sounds its pickup note before the first downbeat. MGL and MCP changes in mg_core and the MCP hosts; Qt-free; the core-release build and tests prove it.
+Files: src/mgl/, src/mcp/, docs/mgl/model-reference.md, tests/r6/mgl_parity/. Boundary (P2): mg_core (Qt-free): mgl; Qt-free non-core: mcp.
+Data and fixtures: The RP-178 MGL corpus (out/rp178/area4 inputs copied into tests/r6/mgl_parity fixtures) and the reference examples.
+Deliverables: the files above. Evidence: .autonomy/evidence/{mg_id}/mgl-parity.md.
+```
+
+#### 4. /speckit-checklist
+
+```text
+/speckit-checklist {mg_id} (R6-255), preamble S4. Domain sets: build.
+```
+
+##### 4.1 Checklist review (part of step 4, not a skill)
+
+Preamble S4.1 on `{spec_dir}/checklists/*.md` until 0 unchecked; commit WIP; then step 5.
+
+#### 5. /speckit-tasks
+
+```text
+/speckit-tasks {mg_id} (R6-255), preamble S5. Named tests (test-first): unit.r6_mcp_validate_matches_cli, core.r6_mgl_pickup_sounds, docs.r6_model_reference_pickup.
+```
+
+#### 6. /speckit-analyze
+
+```text
+/speckit-analyze {mg_id} (R6-255), preamble S6.
+```
+
+#### 7. /speckit-implement
+
+```text
+/speckit-implement {mg_id} (R6-255), preamble S7 and P5.
+Build windows-msvc-release and windows-msvc-core-release (belownormal, -j 8, no Debug), then the core-release tests.
+Count check: `ctest --preset windows-msvc-release -N -R "^(unit\.r6_mcp_validate_matches_cli|core\.r6_mgl_pickup_sounds|docs\.r6_model_reference_pickup)"` gives Total Tests: 3. Run with `R6RX='^^(unit\.r6_mcp_validate_matches_cli^|core\.r6_mgl_pickup_sounds^|docs\.r6_model_reference_pickup)'`.
+```
+
+#### 8. /speckit-converge
+
+```text
+/speckit-converge {mg_id} (R6-255), preamble S8.
+```
+
+<a id="r6-256"></a>
+
+## R6-256 - Provider cancel and timeouts: one cancel stops one request, paid answers are kept
+
+- **Brief**: theme T33 (End-user reliability); Round 6 end-user fixes (RP-178 audit); kind build; cost offline; paper reasons C12-R3, C12-R4.
+- **Rules**: preamble (sha256 `dc8e36199b71732cec657869ad5e9ba191f1385fbd008fde4e8bcef0da7026e0`); GUI accessibility applies; recorded LLM data no.
+- **Predecessors**: R6-001, R6-249, R6-250
+- **Tests (3)**: `core.r6_cancel_is_per_request`, `gui.r6_composer_cancel_stops_request`, `core.r6_role_late_answer_kept`
+
+### Spec Kit prompts
+
+#### 1. /speckit-specify
+
+```text
+/speckit-specify {mg_id} (R6-256) SPECIFY_FEATURE_DIRECTORY={spec_dir} (from Step 0; create no other directory), preamble S1. Provider cancel and timeouts: one cancel stops one request, paid answers are kept.
+Why: theme T33 (End-user reliability); informs paper reasons C12-R3, C12-R4 (inventory.md; moves no claim reason).
+Who: the person using the MidiGenesis studio GUI.
+What must be true when done: Behaviour: Cancel stops what the person cancelled, and nothing paid for is thrown away.
+Acceptance scenarios: with a scripted slow provider: after one cancelled request the next request is sent and answered; composer Cancel and close return within 2 s and the scripted provider sees the cancel; an answer at 90 s is kept with its token count and cost; zero real provider calls; tests named here pass.
+Failure that must be detectable: A request after a cancel is refused, close waits for the provider timeout, or a late ok answer is dropped. Any of these means not done.
+```
+
+#### 2. /speckit-clarify
+
+```text
+/speckit-clarify {mg_id} (R6-256), preamble S2. Record these answers; ask nothing.
+Q1: Does this touch the no-resend rule? A: It keeps it: an uncertain request is recorded and held for the person, never resent automatically.
+Q2: Real provider runs? A: No; scripted providers only, 0 USD.
+Q3: Does this feature contact a provider or change offline behaviour? A: No. Offline only, zero outbound connections, 0 USD.
+```
+
+#### 3. /speckit-plan
+
+```text
+/speckit-plan {mg_id} (R6-256), preamble S3. Design: Close RP-178 F5-01, F5-02 and F5-03 (docs/lab/eng-support/bug-audit/area-5-orchestration.md). (1) Cancelling an AI request cancels that request only: BudgetedProvider's cancelled flag (budget.cpp:228) is per request or reset when the next request starts, so later plan, role and context requests are sent (today they are refused until reconnect). (2) Composer session Cancel and window close cancel the in-flight provider request through the existing ProviderBinding (cancellation.cpp:84) and return within 2 s; an uncertain request is recorded as uncertain, never resent. (3) The role deadline (role.h maxMillis 60000) is no shorter than the provider timeout (120 s Claude, 300 s local), and an ok answer that arrives after a deadline is stored as a late result with its cost, not discarded. AI, orchestration and studio changes; mg_core stays Qt-free; the core-release build and tests prove it.
+Files: src/ai/budget.cpp, src/gui/ai_song_flow.cpp, src/gui/composer_session.cpp, src/orchestration/role.cpp, src/orchestration/cancellation.cpp, tests/r6/provider_cancel/. Boundary (P2): mg_core (Qt-free): ai, orchestration; Qt: gui.
+Data and fixtures: A scripted provider with programmable delay and cancel observation; the existing mock transport.
+Deliverables: the files above. Evidence: .autonomy/evidence/{mg_id}/provider-cancel.md.
+```
+
+#### 4. /speckit-checklist
+
+```text
+/speckit-checklist {mg_id} (R6-256), preamble S4. Domain sets: build + gui.
+```
+
+##### 4.1 Checklist review (part of step 4, not a skill)
+
+Preamble S4.1 on `{spec_dir}/checklists/*.md` until 0 unchecked; commit WIP; then step 5.
+
+#### 5. /speckit-tasks
+
+```text
+/speckit-tasks {mg_id} (R6-256), preamble S5. Named tests (test-first): core.r6_cancel_is_per_request, gui.r6_composer_cancel_stops_request, core.r6_role_late_answer_kept.
+```
+
+#### 6. /speckit-analyze
+
+```text
+/speckit-analyze {mg_id} (R6-256), preamble S6.
+```
+
+#### 7. /speckit-implement
+
+```text
+/speckit-implement {mg_id} (R6-256), preamble S7 and P5.
+Build windows-msvc-release and windows-msvc-core-release (belownormal, -j 8, no Debug), then the core-release tests.
+Count check: `ctest --preset windows-msvc-release -N -R "^(core\.r6_cancel_is_per_request|gui\.r6_composer_cancel_stops_request|core\.r6_role_late_answer_kept)"` gives Total Tests: 3. Run with `R6RX='^^(core\.r6_cancel_is_per_request^|gui\.r6_composer_cancel_stops_request^|core\.r6_role_late_answer_kept)'`.
+```
+
+#### 8. /speckit-converge
+
+```text
+/speckit-converge {mg_id} (R6-256), preamble S8.
+```
+
+<a id="r6-257"></a>
+
+## R6-257 - Spend safety: limits, cost panel and request journal on every AI path
+
+- **Brief**: theme T33 (End-user reliability); Round 6 end-user fixes (RP-178 audit); kind build; cost offline; paper reasons C12-R1, C11-R3.
+- **Rules**: preamble (sha256 `dc8e36199b71732cec657869ad5e9ba191f1385fbd008fde4e8bcef0da7026e0`); GUI accessibility applies; recorded LLM data no.
+- **Predecessors**: R6-001, R6-249, R6-250
+- **Tests (3)**: `gui.r6_composer_respects_session_limits`, `gui.r6_cost_panel_shows_spend`, `core.r6_role_request_journalled`
+
+### Spec Kit prompts
+
+#### 1. /speckit-specify
+
+```text
+/speckit-specify {mg_id} (R6-257) SPECIFY_FEATURE_DIRECTORY={spec_dir} (from Step 0; create no other directory), preamble S1. Spend safety: limits, cost panel and request journal on every AI path.
+Why: theme T33 (End-user reliability); informs paper reasons C12-R1, C11-R3 (inventory.md; moves no claim reason).
+Who: the person using the MidiGenesis studio GUI.
+What must be true when done: Behaviour: the limits the person sets hold on every AI path and the spend shown is the spend made.
+Acceptance scenarios: with a scripted priced provider: a composer request beyond the session cost limit is refused before sending; after two scripted requests the cost panel shows their summed cost; a single-request role call leaves an intent record before the scripted send and an uncertain record when the save fails; zero real provider calls; tests named here pass.
+Failure that must be detectable: A composer request passes a set limit, the panel shows zero after spend, or a role request has no record before sending. Any of these means not done.
+```
+
+#### 2. /speckit-clarify
+
+```text
+/speckit-clarify {mg_id} (R6-257), preamble S2. Record these answers; ask nothing.
+Q1: Owner spend rules? A: Unchanged and enforced on more paths; no new spend, 0 USD in tests.
+Q2: Does this feature contact a provider or change offline behaviour? A: No. Offline only, zero outbound connections, 0 USD.
+```
+
+#### 3. /speckit-plan
+
+```text
+/speckit-plan {mg_id} (R6-257), preamble S3. Design: Close RP-178 F5-04, F5-05 and F5-06 (docs/lab/eng-support/bug-audit/area-5-orchestration.md). (1) The Provider Studio session cost, request and token limits (budgetLimitsFor, priceTableFor) apply to every product chain: the composer supplier (mainwindow.cpp:404-447) and the AI song flow pass them to the provider factory instead of the unlimited defaults (provider_factory.cpp:182-186). (2) Every product chain records spend in the song's budget ledger, so the Cost and tokens panel shows the real total instead of 'Nothing has been spent'. (3) Every role request, including the single-request path (role.cpp:388), is journalled before it is sent, paused on a save failure and flagged uncertain on reopen, as the durable tool loop already does. Studio, AI and orchestration changes; mg_core stays Qt-free; the core-release build and tests prove it.
+Files: src/gui/mainwindow.cpp, src/gui/provider_studio.cpp, src/gui/cost_token_panel.cpp, src/ai/provider_factory.cpp, src/orchestration/role.cpp, src/gui/composer_session.cpp, tests/r6/spend_safety/. Boundary (P2): mg_core (Qt-free): ai, orchestration; Qt: gui.
+Data and fixtures: A scripted provider with a price table; a planted save failure.
+Deliverables: the files above. Evidence: .autonomy/evidence/{mg_id}/spend-safety.md.
+```
+
+#### 4. /speckit-checklist
+
+```text
+/speckit-checklist {mg_id} (R6-257), preamble S4. Domain sets: build + gui.
+```
+
+##### 4.1 Checklist review (part of step 4, not a skill)
+
+Preamble S4.1 on `{spec_dir}/checklists/*.md` until 0 unchecked; commit WIP; then step 5.
+
+#### 5. /speckit-tasks
+
+```text
+/speckit-tasks {mg_id} (R6-257), preamble S5. Named tests (test-first): gui.r6_composer_respects_session_limits, gui.r6_cost_panel_shows_spend, core.r6_role_request_journalled.
+```
+
+#### 6. /speckit-analyze
+
+```text
+/speckit-analyze {mg_id} (R6-257), preamble S6.
+```
+
+#### 7. /speckit-implement
+
+```text
+/speckit-implement {mg_id} (R6-257), preamble S7 and P5.
+Build windows-msvc-release and windows-msvc-core-release (belownormal, -j 8, no Debug), then the core-release tests.
+Count check: `ctest --preset windows-msvc-release -N -R "^(gui\.r6_composer_respects_session_limits|gui\.r6_cost_panel_shows_spend|core\.r6_role_request_journalled)"` gives Total Tests: 3. Run with `R6RX='^^(gui\.r6_composer_respects_session_limits^|gui\.r6_cost_panel_shows_spend^|core\.r6_role_request_journalled)'`.
+```
+
+#### 8. /speckit-converge
+
+```text
+/speckit-converge {mg_id} (R6-257), preamble S8.
+```
+
+<a id="r6-258"></a>
+
+## R6-258 - Drafts and provenance: promote merges, approvals name their author, compose rounds run
+
+- **Brief**: theme T33 (End-user reliability); Round 6 end-user fixes (RP-178 audit); kind build; cost offline; paper reasons C09-R3, C19-R1, C06-R1.
+- **Rules**: preamble (sha256 `dc8e36199b71732cec657869ad5e9ba191f1385fbd008fde4e8bcef0da7026e0`); GUI accessibility applies; recorded LLM data no.
+- **Predecessors**: R6-001, R6-249, R6-250
+- **Tests (3)**: `gui.r6_promote_merges_main_edits`, `core.r6_approval_provenance`, `cli.r6_compose_rounds_run`
+
+### Spec Kit prompts
+
+#### 1. /speckit-specify
+
+```text
+/speckit-specify {mg_id} (R6-258) SPECIFY_FEATURE_DIRECTORY={spec_dir} (from Step 0; create no other directory), preamble S1. Drafts and provenance: promote merges, approvals name their author, compose rounds run.
+Why: theme T33 (End-user reliability); informs paper reasons C09-R3, C19-R1, C06-R1 (inventory.md; moves no claim reason).
+Who: the person using the MidiGenesis studio GUI.
+What must be true when done: Behaviour: promoting a draft never loses work, the record says who made each change, and revision rounds run.
+Acceptance scenarios: a main edit made after a draft was created survives studio promotion (or is shown as a conflict); an offline change approved in an AI session is recorded with author 'offline engine'; `compose --rounds 2 --seed 7` creates at least one review job and draft branch, and a stopped round prints its reason and detail; tests named here pass.
+Failure that must be detectable: Promotion drops a main edit, an offline change is credited to a provider, or compose rounds stop silently. Any of these means not done.
+```
+
+#### 2. /speckit-clarify
+
+```text
+/speckit-clarify {mg_id} (R6-258), preamble S2. Record these answers; ask nothing.
+Q1: Autonomous mode? A: Unchanged: it still works on a draft branch and needs explicit promotion by the person.
+Q2: Does this feature contact a provider or change offline behaviour? A: No. Offline only, zero outbound connections, 0 USD.
+```
+
+#### 3. /speckit-plan
+
+```text
+/speckit-plan {mg_id} (R6-258), preamble S3. Design: Close RP-178 F5-07, F5-08 and F5-09 (docs/lab/eng-support/bug-audit/area-5-orchestration.md). (1) Studio 'Promote draft' (collaborative_mode.cpp:212-228) uses the same three-way merge as `midigenesis_ws promote`, shows conflicts, and never drops main edits made after the draft was created. (2) Each approval records the author of the approved change (provider and model for AI proposals, 'person' or 'offline engine' otherwise): SessionProposal carries its provenance (coordinator.h:101-113). (3) `midigenesis_ws compose --rounds N` runs its rounds on the default presets (today every round stops at no_candidate), and when a round stops it prints and returns the stop reason and detail (orch.revision.infeasible with its findings count). Studio, orchestration, composer and CLI changes; mg_core stays Qt-free; the core-release build and tests prove it.
+Files: src/gui/collaborative_mode.cpp, src/gui/composer_session.cpp, src/orchestration/coordinator.h, src/composer/full_song_workflow.cpp, src/cli_ws/ws_cli.cpp, tests/r6/drafts_provenance/. Boundary (P2): mg_core (Qt-free): composer, orchestration; Qt: cli_ws, gui.
+Data and fixtures: Workspaces with a draft and a later main edit; scripted AI and offline proposals; the four RP-178 compose inputs.
+Deliverables: the files above. Evidence: .autonomy/evidence/{mg_id}/drafts-provenance.md.
+```
+
+#### 4. /speckit-checklist
+
+```text
+/speckit-checklist {mg_id} (R6-258), preamble S4. Domain sets: build + gui.
+```
+
+##### 4.1 Checklist review (part of step 4, not a skill)
+
+Preamble S4.1 on `{spec_dir}/checklists/*.md` until 0 unchecked; commit WIP; then step 5.
+
+#### 5. /speckit-tasks
+
+```text
+/speckit-tasks {mg_id} (R6-258), preamble S5. Named tests (test-first): gui.r6_promote_merges_main_edits, core.r6_approval_provenance, cli.r6_compose_rounds_run.
+```
+
+#### 6. /speckit-analyze
+
+```text
+/speckit-analyze {mg_id} (R6-258), preamble S6.
+```
+
+#### 7. /speckit-implement
+
+```text
+/speckit-implement {mg_id} (R6-258), preamble S7 and P5.
+Build windows-msvc-release and windows-msvc-core-release (belownormal, -j 8, no Debug), then the core-release tests.
+Count check: `ctest --preset windows-msvc-release -N -R "^(gui\.r6_promote_merges_main_edits|core\.r6_approval_provenance|cli\.r6_compose_rounds_run)"` gives Total Tests: 3. Run with `R6RX='^^(gui\.r6_promote_merges_main_edits^|core\.r6_approval_provenance^|cli\.r6_compose_rounds_run)'`.
+```
+
+#### 8. /speckit-converge
+
+```text
+/speckit-converge {mg_id} (R6-258), preamble S8.
+```
+
+<a id="r6-259"></a>
+
+## R6-259 - Test-suite honesty and end-user failure-path tests
+
+- **Brief**: theme T33 (End-user reliability); Round 6 end-user fixes (RP-178 audit); kind build; cost offline; paper reasons C20-R4, C06-R4.
+- **Rules**: preamble (sha256 `dc8e36199b71732cec657869ad5e9ba191f1385fbd008fde4e8bcef0da7026e0`); GUI accessibility n/a; recorded LLM data no.
+- **Predecessors**: R6-001, R6-249, R6-250
+- **Tests (4)**: `governance.r6_test_honesty`, `cli.r6_exit_codes_exact`, `gui.r6_end_user_failure_paths`, `cli.r6_end_user_failure_paths`
+
+### Spec Kit prompts
+
+#### 1. /speckit-specify
+
+```text
+/speckit-specify {mg_id} (R6-259) SPECIFY_FEATURE_DIRECTORY={spec_dir} (from Step 0; create no other directory), preamble S1. Test-suite honesty and end-user failure-path tests.
+Why: theme T33 (End-user reliability); informs paper reasons C20-R4, C06-R4 (inventory.md; moves no claim reason).
+Who: experiment runners and agents scripting the studio CLI, and the lead verifying evidence.
+What must be true when done: Behaviour: a test passes only when the behaviour it names works, and the main failure paths a person meets are tested the way the person meets them.
+Acceptance scenarios: each changed or new test fails once on a planted defect (recorded in the evidence) and passes on main; the honesty check fails on a planted test that ignores its exit code without a reason; no product behaviour changes; tests named here pass.
+Failure that must be detectable: A named test passes with its planted defect, or a regex test that ignores its exit code passes the honesty check. Any of these means not done.
+```
+
+#### 2. /speckit-clarify
+
+```text
+/speckit-clarify {mg_id} (R6-259), preamble S2. Record these answers; ask nothing.
+Q1: Does this fix the product defects? A: No: the other RP-178 features of this block and the RP-178 chores fix them; this feature adds the tests that hold them and fixes the suite itself.
+Q2: Does this feature contact a provider or change offline behaviour? A: No. Offline only, zero outbound connections, 0 USD.
+```
+
+#### 3. /speckit-plan
+
+```text
+/speckit-plan {mg_id} (R6-259), preamble S3. Design: Close RP-178 F7-01, F7-02 and lead L7-04 (docs/lab/eng-support/bug-audit/area-7-coverage.md) and add tests for the failure and edge flows the audit found untested (docs/lab/eng-support/bug-audit/verification.md coverage addendum: 117 flows, 45 covered). (1) CLI error-path tests check the documented exit code, not any non-zero code (cli.usage_exit_code checks 2). (2) Approval-flow tests fail, not skip, when their fixture stages no change. (3) A governance check lists every PASS_REGULAR_EXPRESSION test that would pass with a non-zero exit and requires an explicit reason for each (557 today). (4) Add end-to-end tests for the top failure paths: close after a failed save, File > New with a workspace open, approve then Undo, AI Regenerate/Vary/Revise from the main window, compose on an empty folder, and import of each RP-178 SMF edge file, each failing on the defect it guards. Tests, fixtures and one governance script; no product source change, mg_core stays Qt-free; the core-release build and tests prove it.
+Files: tests/, tests/r6/end_user_paths/, scripts/check_test_honesty.py. Boundary (P2): no src/ code (scripts, tests and docs only).
+Data and fixtures: Planted defects per test; the RP-178 reproductions as fixtures.
+Deliverables: the files above. Evidence: .autonomy/evidence/{mg_id}/planted-defects.md.
+```
+
+#### 4. /speckit-checklist
+
+```text
+/speckit-checklist {mg_id} (R6-259), preamble S4. Domain sets: build.
+```
+
+##### 4.1 Checklist review (part of step 4, not a skill)
+
+Preamble S4.1 on `{spec_dir}/checklists/*.md` until 0 unchecked; commit WIP; then step 5.
+
+#### 5. /speckit-tasks
+
+```text
+/speckit-tasks {mg_id} (R6-259), preamble S5. Named tests (test-first): governance.r6_test_honesty, cli.r6_exit_codes_exact, gui.r6_end_user_failure_paths, cli.r6_end_user_failure_paths.
+```
+
+#### 6. /speckit-analyze
+
+```text
+/speckit-analyze {mg_id} (R6-259), preamble S6.
+```
+
+#### 7. /speckit-implement
+
+```text
+/speckit-implement {mg_id} (R6-259), preamble S7 and P5.
+Build windows-msvc-release and windows-msvc-core-release (belownormal, -j 8, no Debug), then the core-release tests.
+Count check: `ctest --preset windows-msvc-release -N -R "^(governance\.r6_test_honesty|cli\.r6_exit_codes_exact|gui\.r6_end_user_failure_paths|cli\.r6_end_user_failure_paths)"` gives Total Tests: 4. Run with `R6RX='^^(governance\.r6_test_honesty^|cli\.r6_exit_codes_exact^|gui\.r6_end_user_failure_paths^|cli\.r6_end_user_failure_paths)'`.
+```
+
+#### 8. /speckit-converge
+
+```text
+/speckit-converge {mg_id} (R6-259), preamble S8.
 ```
