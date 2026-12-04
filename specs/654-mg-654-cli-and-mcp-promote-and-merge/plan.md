@@ -133,7 +133,11 @@ a fixture workspace through the real `midigenesis_ws`), a manifest with command,
 
 ## Known issues
 
-- (none yet; analyze findings below MEDIUM are recorded here)
+- LOW (analyze D1): constitution V asks for native Debug and core builds; by owner decisions (gates skip Debug,
+  B6) the slot builds Release only and the lead's gate builds and tests windows-msvc-core-release; CI keeps Debug.
+- LOW: conflict resolution is not scriptable here (report and refuse only); resolution stays in the studio (MG-385).
+- LOW: when `--from` names a branch, its head at apply time is merged; scripts that need the previewed incoming
+  version pass the revision id reported by the preview.
 
 ## Project Structure
 
