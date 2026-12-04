@@ -283,6 +283,40 @@ blockers: <none|text with resume instructions>
 - [R6-257 - Spend safety: limits, cost panel and request journal on every AI path](#r6-257) (T33, build)
 - [R6-258 - Drafts and provenance: promote merges, approvals name their author, compose rounds run](#r6-258) (T33, build)
 - [R6-259 - Test-suite honesty and end-user failure-path tests](#r6-259) (T33, build)
+- [R6-260 - mg_repo_check skeleton, portable helper layer and the first three checks](#r6-260) (T34, build)
+- [R6-261 - mg_ledger library, validate and the byte-for-byte differential harness](#r6-261) (T34, build)
+- [R6-262 - mg_ledger record, set, extend, wording and lint](#r6-262) (T34, build)
+- [R6-263 - mg_ledger evidence, owner-review, baseline and CI evidence](#r6-263) (T34, build)
+- [R6-264 - mg_ledger bind, premerge, generated files, round bootstrap and the cutover](#r6-264) (T34, build)
+- [R6-265 - Gate workflow preset, job limits and the gate manifest in CMake](#r6-265) (T34, build)
+- [R6-266 - Build slots as a CMake script](#r6-266) (T34, build)
+- [R6-267 - Independent oracles in C++, part 1: metric families and the independence rule](#r6-267) (T34, build)
+- [R6-268 - Checks batch: UX inventory and capability](#r6-268) (T34, build)
+- [R6-269 - Checks batch: UX baseline, wireframes and design tokens](#r6-269) (T34, build)
+- [R6-270 - Checks batch: UX glossary, trust language, task analysis, journeys and task success](#r6-270) (T34, build)
+- [R6-271 - Checks batch: accessibility review, owner walkthrough and screenshot inventory](#r6-271) (T34, build)
+- [R6-272 - Checks batch: governance core (architecture, Qt-free core, privacy, threat model)](#r6-272) (T34, build)
+- [R6-273 - Checks batch: user guides (guide facts, audit facts, audit fields, song and album guide)](#r6-273) (T34, build)
+- [R6-274 - Checks batch: round 3-5 research and the round 3 guides](#r6-274) (T34, build)
+- [R6-275 - Checks batch: handoffs and the evaluation protocol](#r6-275) (T34, build)
+- [R6-276 - Checks batch: performance report checks](#r6-276) (T34, build)
+- [R6-277 - Checks batch: docs check, MGL grammar, release docs and online-offer docs](#r6-277) (T34, build)
+- [R6-278 - Checks batch: research register, source register and research review](#r6-278) (T34, build)
+- [R6-279 - Checks batch: round 4 and 5 doc checks (panel reference, A/B guides, journeys, accessibility gate)](#r6-279) (T34, build)
+- [R6-280 - Checks batch: metric validity table, role toolsets doc and DAW report comparers](#r6-280) (T34, build)
+- [R6-281 - Release tools: Qt attribution at install, package check, SBOM and distribution](#r6-281) (T34, build)
+- [R6-282 - Release tools: offline probe, release readiness and the release regression runner](#r6-282) (T34, build)
+- [R6-283 - Release tools: gate evidence and the quality gate](#r6-283) (T34, build)
+- [R6-284 - Goldens, re-pin cause and lab binaries drop](#r6-284) (T34, build)
+- [R6-285 - MusicXML schema validation with libxml2](#r6-285) (T34, build)
+- [R6-286 - Independent oracles in C++, part 2: SMF reader, tempo map, visual feed and bundle](#r6-286) (T34, build)
+- [R6-287 - Independent oracles in C++, part 3: statistics, ranking and small oracles](#r6-287) (T34, build)
+- [R6-288 - Performance, timing and campaign runners as CMake scripts](#r6-288) (T34, build)
+- [R6-289 - DAW import runners and owner device checks as CMake scripts](#r6-289) (T34, build)
+- [R6-290 - Round 6 Python test folders to CTest: claims docs, hardening, holdout seal, fixture manifest, style bands](#r6-290) (T34, build)
+- [R6-291 - Frozen-history checks: record their last results and port the Round 6 migration check](#r6-291) (T34, build)
+- [R6-292 - Portability guard for the tooling](#r6-292) (T34, build)
+- [R6-293 - Close: no Python or PowerShell tooling outside the allowed places, docs switched, wrappers removed](#r6-293) (T34, build)
 
 <a id="r6-001"></a>
 
@@ -13713,7 +13747,7 @@ Experiment: `python -I scripts/r6/run_experiment.py E65 --bin-root {main}/out/r6
 
 - **Brief**: theme T1 (Experiment harness and evidence flow); Round 6 bootstrap and experiment harness; kind build; cost offline; paper reasons C20-R1, C20-R4.
 - **Rules**: preamble (sha256 `dc8e36199b71732cec657869ad5e9ba191f1385fbd008fde4e8bcef0da7026e0`); GUI accessibility n/a; recorded LLM data yes.
-- **Predecessors**: R6-001, R6-002, R6-003, R6-004, R6-005, R6-006, R6-007, R6-008, R6-009, R6-010, R6-011, R6-012, R6-013, R6-014, R6-015, R6-016, R6-017, R6-018, R6-019, R6-023, R6-025, R6-027, R6-029, R6-030, R6-032, R6-037, R6-043, R6-044, R6-045, R6-047, R6-049, R6-056, R6-057, R6-061, R6-062, R6-063, R6-064, R6-065, R6-066, R6-067, R6-068, R6-069, R6-070, R6-091, R6-092, R6-093, R6-094, R6-095, R6-096, R6-099, R6-100, R6-101, R6-102, R6-103, R6-113, R6-114, R6-115, R6-116, R6-117, R6-136, R6-137, R6-138, R6-139, R6-145, R6-147, R6-151, R6-158, R6-159, R6-161, R6-162, R6-166, R6-167, R6-168, R6-169, R6-170, R6-173, R6-177, R6-181, R6-182, R6-184, R6-185, R6-196, R6-199, R6-200, R6-201, R6-209, R6-210, R6-216, R6-217, R6-218, R6-219, R6-224, R6-245, R6-246, R6-248, R6-249, R6-250, R6-252, R6-253, R6-254, R6-255, R6-256, R6-257, R6-258
+- **Predecessors**: R6-001, R6-002, R6-003, R6-004, R6-005, R6-006, R6-007, R6-008, R6-009, R6-010, R6-011, R6-012, R6-013, R6-014, R6-015, R6-016, R6-017, R6-018, R6-019, R6-023, R6-025, R6-027, R6-029, R6-030, R6-032, R6-037, R6-043, R6-044, R6-045, R6-047, R6-049, R6-056, R6-057, R6-061, R6-062, R6-063, R6-064, R6-065, R6-066, R6-067, R6-068, R6-069, R6-070, R6-091, R6-092, R6-093, R6-094, R6-095, R6-096, R6-099, R6-100, R6-101, R6-102, R6-103, R6-113, R6-114, R6-115, R6-116, R6-117, R6-136, R6-137, R6-138, R6-139, R6-145, R6-147, R6-151, R6-158, R6-159, R6-161, R6-162, R6-166, R6-167, R6-168, R6-169, R6-170, R6-173, R6-177, R6-181, R6-182, R6-184, R6-185, R6-196, R6-199, R6-200, R6-201, R6-209, R6-210, R6-216, R6-217, R6-218, R6-219, R6-224, R6-245, R6-246, R6-248, R6-249, R6-250, R6-252, R6-253, R6-254, R6-255, R6-256, R6-257, R6-258, R6-260, R6-261, R6-265, R6-268, R6-269, R6-270, R6-271, R6-272, R6-273, R6-275, R6-277, R6-278, R6-279, R6-280, R6-281, R6-282, R6-283, R6-291, R6-292, R6-293
 - **Tests (3)**: `governance.r6_evidence_build_record`, `governance.r6_evidence_build_after_products`, `governance.r6_evidence_build_configurations`
 
 ### Spec Kit prompts
@@ -15226,4 +15260,2539 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(governance\.r6_test_h
 
 ```text
 /speckit-converge {mg_id} (R6-259), preamble S8.
+```
+
+<a id="r6-260"></a>
+
+## R6-260 - mg_repo_check skeleton, portable helper layer and the first three checks
+
+- **Brief**: theme T34 (Portable C++ tooling); Round 6 portable C++ tooling (scripts consolidation); kind build; cost offline; paper reasons C20-R3.
+- **Rules**: preamble (sha256 `dc8e36199b71732cec657869ad5e9ba191f1385fbd008fde4e8bcef0da7026e0`); GUI accessibility n/a; recorded LLM data no.
+- **Predecessors**: R6-001, R6-250, R6-249
+- **Tests (5)**: `governance.active_scope`, `governance.edit_paths`, `docs.artwork`, `governance.r6_repo_check_helpers`, `governance.r6_repo_check_batch_parity`
+
+### Spec Kit prompts
+
+#### 1. /speckit-specify
+
+```text
+/speckit-specify {mg_id} (R6-260) SPECIFY_FEATURE_DIRECTORY={spec_dir} (from Step 0; create no other directory), preamble S1. mg_repo_check skeleton, portable helper layer and the first three checks.
+Why: theme T34 (Portable C++ tooling); informs paper reasons C20-R3 (inventory.md; moves no claim reason).
+Who: people and agents using the MidiGenesis CLI and MCP tools, and experiment runners.
+What must be true when done: Behaviour: one C++ program hosts the repository checks with shared, tested helpers.
+Acceptance scenarios: mg_repo_check builds in the Release preset and the core preset is unaffected; the helper self-tests pass (root found from a nested folder, links and anchors parsed from a fixture page, a planted broken link reported with its line); the three ported checks keep their names and verdicts (parity record); governance.r6_repo_check_batch_parity compares the recorded parity files of every batch with the current registrations; tests named here pass.
+Failure that must be detectable: A ported check gives a different verdict, or a test name is lost. Any of these means not done.
+```
+
+#### 2. /speckit-clarify
+
+```text
+/speckit-clarify {mg_id} (R6-260), preamble S2. Record these answers; ask nothing.
+Q1: Does mg_repo_check link Qt? A: No: it links only mg_core (for JSON) and the standard library.
+Q2: Where does the file list come from? A: From `git ls-files` run by the CTest driver with execute_process and passed as a file, so the C++ code starts no process.
+Q3: Does this feature contact a provider or change offline behaviour? A: No. Offline only, zero outbound connections, 0 USD.
+```
+
+#### 3. /speckit-plan
+
+```text
+/speckit-plan {mg_id} (R6-260), preamble S3. Design: Create the Qt-free C++20 program `mg_repo_check` in tools/repo_check/ (a new top-level tools/ folder added with add_subdirectory; development tool, not installed) with a helper layer every later batch uses: repository-root discovery (walk up to CMakePresets.json; replaces the 76 `parent.parent` lookups), a tracked-file walk (`git ls-files` output passed in by the CTest driver, or a filesystem walk honouring .gitignore patterns used by repo_files.py), Markdown link, heading-anchor and table parsing, JSON through mg_core's Qt-free reader (include/midigenesis/core/json.h), a defect reporter that prints one `DEFECT <file>:<line> <text>` line per defect and exits 1, and a `--self-test` hook for planted cases. A CMake function `mg_add_repo_check(NAME <ctest name> CHECK <subcommand> [ARGS ...] [WILL_FAIL] [FIXTURE <dir>])` in cmake/MidiGenesisRepoCheck.cmake registers a check. Port scope_check.py, edit_paths_check.py and artwork_check.py as the first subcommands (keeping governance.active_scope, governance.edit_paths and docs.artwork). Lead convention from this merge: a new repository check is a mg_repo_check subcommand, never a new scripts/*.py; engineering amends the briefs of pending features that name a new non-experiment Python check (for example the end-user test-honesty check) to use a subcommand. `scripts/r6/**` (the Round 6 experiment and paper-evidence pipeline) stays Python under the owner's experiments exception. Parity before deletion: before a Python or PowerShell file is deleted, its C++ or CMake replacement is run beside it on the current tree and on every planted negative fixture of its tests, and both verdicts (exit code and the defect lines) are recorded in .autonomy/evidence/<MG>/parity.md; the old file is deleted in the same commit that switches its CTest registration; `ctest --preset windows-msvc-release -N` lists exactly the same test names before and after (the list diff is recorded). Portable rule (owner, docs/lab/process/scripts-consolidation-plan.md): standard C++20 plus CMake and CTest only; no windows.h, COM, .NET, Win32 calls, `cmd` or `powershell` in the new code or its CMake; running programs, timeouts, logs and hashes go through CMake (`execute_process`, `file(SHA256)`, `string(JSON)`) and CTest (`TIMEOUT`, fixtures, `WILL_FAIL`, `PASS_REGULAR_EXPRESSION`, `SKIP_RETURN_CODE`); Qt-free, offline, no download. New tools/ tree and CMake; no product source change; mg_core stays Qt-free.
+Files: tools/repo_check/, tools/CMakeLists.txt, CMakeLists.txt, cmake/MidiGenesisRepoCheck.cmake, tests/repo_check/, scripts/scope_check.py, scripts/edit_paths_check.py, scripts/artwork_check.py, scripts/repo_files.py. Boundary (P2): no src/ code (scripts, tests and docs only).
+Data and fixtures: The current tree; planted broken links, out-of-scope paths and an artwork file as fixtures.
+Deliverables: the files above. Evidence: .autonomy/evidence/{mg_id}/parity.md, .autonomy/evidence/{mg_id}/ctest-names.diff.
+```
+
+#### 4. /speckit-checklist
+
+```text
+/speckit-checklist {mg_id} (R6-260), preamble S4. Domain sets: build.
+```
+
+##### 4.1 Checklist review (part of step 4, not a skill)
+
+Preamble S4.1 on `{spec_dir}/checklists/*.md` until 0 unchecked; commit WIP; then step 5.
+
+#### 5. /speckit-tasks
+
+```text
+/speckit-tasks {mg_id} (R6-260), preamble S5. Named tests (test-first): governance.active_scope, governance.edit_paths, docs.artwork, governance.r6_repo_check_helpers, governance.r6_repo_check_batch_parity.
+```
+
+#### 6. /speckit-analyze
+
+```text
+/speckit-analyze {mg_id} (R6-260), preamble S6.
+```
+
+#### 7. /speckit-implement
+
+```text
+/speckit-implement {mg_id} (R6-260), preamble S7 and P5.
+Build windows-msvc-release and windows-msvc-core-release (belownormal, -j 8, no Debug), then the core-release tests.
+Count check: `ctest --preset windows-msvc-release -N -R "^(governance\.active_scope|governance\.edit_paths|docs\.artwork|governance\.r6_repo_check_helpers|governance\.r6_repo_check_batch_parity)"` gives Total Tests: 5. Run with `R6RX='^^(governance\.active_scope^|governance\.edit_paths^|docs\.artwork^|governance\.r6_repo_check_helpers^|governance\.r6_repo_check_batch_parity)'`.
+```
+
+#### 8. /speckit-converge
+
+```text
+/speckit-converge {mg_id} (R6-260), preamble S8.
+```
+
+<a id="r6-261"></a>
+
+## R6-261 - mg_ledger library, validate and the byte-for-byte differential harness
+
+- **Brief**: theme T34 (Portable C++ tooling); Round 6 portable C++ tooling (scripts consolidation); kind build; cost offline; paper reasons C20-R3.
+- **Rules**: preamble (sha256 `dc8e36199b71732cec657869ad5e9ba191f1385fbd008fde4e8bcef0da7026e0`); GUI accessibility n/a; recorded LLM data no.
+- **Predecessors**: R6-001, R6-250, R6-249
+- **Tests (3)**: `governance.r6_ledger_cpp_roundtrip`, `governance.r6_ledger_cpp_validate_diff`, `governance.r6_ledger_cpp_negative`
+
+### Spec Kit prompts
+
+#### 1. /speckit-specify
+
+```text
+/speckit-specify {mg_id} (R6-261) SPECIFY_FEATURE_DIRECTORY={spec_dir} (from Step 0; create no other directory), preamble S1. mg_ledger library, validate and the byte-for-byte differential harness.
+Why: theme T34 (Portable C++ tooling); informs paper reasons C20-R3 (inventory.md; moves no claim reason).
+Who: people and agents using the MidiGenesis CLI and MCP tools, and experiment runners.
+What must be true when done: Behaviour: the ledger can be read, validated and written by C++ without changing a byte.
+Acceptance scenarios: load-then-save of the real ledger and of the three historical ledger fixtures is byte-identical; `mg_ledger validate` and `ledger.py validate` give the same exit code and messages on the real ledger and on every planted invalid fixture of the existing ledger tests; tests named here pass.
+Failure that must be detectable: A round trip changes a byte, or a planted invalid ledger passes one validator and fails the other. Any of these means not done.
+```
+
+#### 2. /speckit-clarify
+
+```text
+/speckit-clarify {mg_id} (R6-261), preamble S2. Record these answers; ask nothing.
+Q1: Why byte-identical? A: Every gate, agent and generated report reads the ledger; any formatting change would create diffs and merge conflicts across all slots.
+Q2: Does this feature contact a provider or change offline behaviour? A: No. Offline only, zero outbound connections, 0 USD.
+```
+
+#### 3. /speckit-plan
+
+```text
+/speckit-plan {mg_id} (R6-261), preamble S3. Design: Create the Qt-free C++20 program `mg_ledger` in tools/ledger/ with a ledger library: load .autonomy/ledger.json, keep key order, and write it back byte-identical to scripts/ledger.py's writer (same indentation, separators, escaping and trailing newline). Port `ledger.py validate` (every rule, same messages). Add the differential harness the later mg_ledger features use: a `cmake -P` driver that copies the ledger and fixtures to a scratch folder, runs a command with ledger.py and with mg_ledger on separate copies, and compares the written files byte for byte and stdout line for line. ledger.py stays the live tool until R6-264 switches; nothing in CLAUDE.md changes here. Portable rule (owner, docs/lab/process/scripts-consolidation-plan.md): standard C++20 plus CMake and CTest only; no windows.h, COM, .NET, Win32 calls, `cmd` or `powershell` in the new code or its CMake; running programs, timeouts, logs and hashes go through CMake (`execute_process`, `file(SHA256)`, `string(JSON)`) and CTest (`TIMEOUT`, fixtures, `WILL_FAIL`, `PASS_REGULAR_EXPRESSION`, `SKIP_RETURN_CODE`); Qt-free, offline, no download. New tools/ledger tree and CMake; no product source change; mg_core stays Qt-free.
+Files: tools/ledger/, tools/CMakeLists.txt, cmake/MidiGenesisLedger.cmake, tests/ledger_cpp/. Boundary (P2): no src/ code (scripts, tests and docs only).
+Data and fixtures: The real ledger at the feature's base commit; the planted invalid ledgers of the existing ledger tests.
+Deliverables: the files above. Evidence: .autonomy/evidence/{mg_id}/ledger-diff.md.
+```
+
+#### 4. /speckit-checklist
+
+```text
+/speckit-checklist {mg_id} (R6-261), preamble S4. Domain sets: build.
+```
+
+##### 4.1 Checklist review (part of step 4, not a skill)
+
+Preamble S4.1 on `{spec_dir}/checklists/*.md` until 0 unchecked; commit WIP; then step 5.
+
+#### 5. /speckit-tasks
+
+```text
+/speckit-tasks {mg_id} (R6-261), preamble S5. Named tests (test-first): governance.r6_ledger_cpp_roundtrip, governance.r6_ledger_cpp_validate_diff, governance.r6_ledger_cpp_negative.
+```
+
+#### 6. /speckit-analyze
+
+```text
+/speckit-analyze {mg_id} (R6-261), preamble S6.
+```
+
+#### 7. /speckit-implement
+
+```text
+/speckit-implement {mg_id} (R6-261), preamble S7 and P5.
+Build windows-msvc-release and windows-msvc-core-release (belownormal, -j 8, no Debug), then the core-release tests.
+Count check: `ctest --preset windows-msvc-release -N -R "^(governance\.r6_ledger_cpp_roundtrip|governance\.r6_ledger_cpp_validate_diff|governance\.r6_ledger_cpp_negative)"` gives Total Tests: 3. Run with `R6RX='^^(governance\.r6_ledger_cpp_roundtrip^|governance\.r6_ledger_cpp_validate_diff^|governance\.r6_ledger_cpp_negative)'`.
+```
+
+#### 8. /speckit-converge
+
+```text
+/speckit-converge {mg_id} (R6-261), preamble S8.
+```
+
+<a id="r6-262"></a>
+
+## R6-262 - mg_ledger record, set, extend, wording and lint
+
+- **Brief**: theme T34 (Portable C++ tooling); Round 6 portable C++ tooling (scripts consolidation); kind build; cost offline; paper reasons C20-R3.
+- **Rules**: preamble (sha256 `dc8e36199b71732cec657869ad5e9ba191f1385fbd008fde4e8bcef0da7026e0`); GUI accessibility n/a; recorded LLM data no.
+- **Predecessors**: R6-261, R6-249, R6-250
+- **Tests (3)**: `governance.r6_ledger_cpp_record_diff`, `governance.r6_ledger_cpp_set_diff`, `governance.r6_ledger_cpp_lint_diff`
+
+### Spec Kit prompts
+
+#### 1. /speckit-specify
+
+```text
+/speckit-specify {mg_id} (R6-262) SPECIFY_FEATURE_DIRECTORY={spec_dir} (from Step 0; create no other directory), preamble S1. mg_ledger record, set, extend, wording and lint.
+Why: theme T34 (Portable C++ tooling); informs paper reasons C20-R3 (inventory.md; moves no claim reason).
+Who: people and agents using the MidiGenesis CLI and MCP tools, and experiment runners.
+What must be true when done: Behaviour: the C++ ledger writes exactly what the Python ledger writes.
+Acceptance scenarios: for record, set, extend, wording and lint the written ledger copies are byte-identical and the messages equal between ledger.py and mg_ledger on the real ledger, on a recorded gate manifest and on every planted case; tests named here pass.
+Failure that must be detectable: Any written byte or message differs. Any of these means not done.
+```
+
+#### 2. /speckit-clarify
+
+```text
+/speckit-clarify {mg_id} (R6-262), preamble S2. Record these answers; ask nothing.
+Q1: Is the manifest schema changed? A: No: record reads the manifest the gate writes today, and the CMake gate keeps that schema.
+Q2: Does this feature contact a provider or change offline behaviour? A: No. Offline only, zero outbound connections, 0 USD.
+```
+
+#### 3. /speckit-plan
+
+```text
+/speckit-plan {mg_id} (R6-262), preamble S3. Design: Port the writing commands of scripts/ledger.py to mg_ledger: record (reads the gate manifest; same schema), set (including the refusal of unticked checklists), extend, wording and lint (the R6-250 rules: reopen without reason, attempts without a run id, a pass feature whose spec changed). Each command is proven with the R6-261 differential harness on copies of the real ledger and the existing planted cases. ledger.py stays live until the cutover feature. Portable rule (owner, docs/lab/process/scripts-consolidation-plan.md): standard C++20 plus CMake and CTest only; no windows.h, COM, .NET, Win32 calls, `cmd` or `powershell` in the new code or its CMake; running programs, timeouts, logs and hashes go through CMake (`execute_process`, `file(SHA256)`, `string(JSON)`) and CTest (`TIMEOUT`, fixtures, `WILL_FAIL`, `PASS_REGULAR_EXPRESSION`, `SKIP_RETURN_CODE`); Qt-free, offline, no download. tools/ledger only; no product source change.
+Files: tools/ledger/, tests/ledger_cpp/. Boundary (P2): no src/ code (scripts, tests and docs only).
+Data and fixtures: Copies of the real ledger; one recorded gate manifest; the planted lint and set cases of the R6-250 tests.
+Deliverables: the files above. Evidence: .autonomy/evidence/{mg_id}/ledger-diff.md.
+```
+
+#### 4. /speckit-checklist
+
+```text
+/speckit-checklist {mg_id} (R6-262), preamble S4. Domain sets: build.
+```
+
+##### 4.1 Checklist review (part of step 4, not a skill)
+
+Preamble S4.1 on `{spec_dir}/checklists/*.md` until 0 unchecked; commit WIP; then step 5.
+
+#### 5. /speckit-tasks
+
+```text
+/speckit-tasks {mg_id} (R6-262), preamble S5. Named tests (test-first): governance.r6_ledger_cpp_record_diff, governance.r6_ledger_cpp_set_diff, governance.r6_ledger_cpp_lint_diff.
+```
+
+#### 6. /speckit-analyze
+
+```text
+/speckit-analyze {mg_id} (R6-262), preamble S6.
+```
+
+#### 7. /speckit-implement
+
+```text
+/speckit-implement {mg_id} (R6-262), preamble S7 and P5.
+Build windows-msvc-release and windows-msvc-core-release (belownormal, -j 8, no Debug), then the core-release tests.
+Count check: `ctest --preset windows-msvc-release -N -R "^(governance\.r6_ledger_cpp_record_diff|governance\.r6_ledger_cpp_set_diff|governance\.r6_ledger_cpp_lint_diff)"` gives Total Tests: 3. Run with `R6RX='^^(governance\.r6_ledger_cpp_record_diff^|governance\.r6_ledger_cpp_set_diff^|governance\.r6_ledger_cpp_lint_diff)'`.
+```
+
+#### 8. /speckit-converge
+
+```text
+/speckit-converge {mg_id} (R6-262), preamble S8.
+```
+
+<a id="r6-263"></a>
+
+## R6-263 - mg_ledger evidence, owner-review, baseline and CI evidence
+
+- **Brief**: theme T34 (Portable C++ tooling); Round 6 portable C++ tooling (scripts consolidation); kind build; cost offline; paper reasons C20-R3.
+- **Rules**: preamble (sha256 `dc8e36199b71732cec657869ad5e9ba191f1385fbd008fde4e8bcef0da7026e0`); GUI accessibility n/a; recorded LLM data no.
+- **Predecessors**: R6-261, R6-249, R6-250
+- **Tests (5)**: `governance.owner_review`, `governance.baseline_integrity`, `governance.baseline_report`, `governance.ci_evidence`, `governance.r6_ledger_cpp_evidence_diff`
+
+### Spec Kit prompts
+
+#### 1. /speckit-specify
+
+```text
+/speckit-specify {mg_id} (R6-263) SPECIFY_FEATURE_DIRECTORY={spec_dir} (from Step 0; create no other directory), preamble S1. mg_ledger evidence, owner-review, baseline and CI evidence.
+Why: theme T34 (Portable C++ tooling); informs paper reasons C20-R3 (inventory.md; moves no claim reason).
+Who: people and agents using the MidiGenesis CLI and MCP tools, and experiment runners.
+What must be true when done: Behaviour: the generated reports come from C++ and do not change.
+Acceptance scenarios: feature-evidence.md and owner-review.md written by mg_ledger are byte-identical to the Python output on the real ledger; the baseline and CI-evidence tests keep their names and verdicts; tests named here pass.
+Failure that must be detectable: A generated report differs by a byte, or a baseline test changes verdict. Any of these means not done.
+```
+
+#### 2. /speckit-clarify
+
+```text
+/speckit-clarify {mg_id} (R6-263), preamble S2. Record these answers; ask nothing.
+Q1: Does ci-evidence call GitHub? A: No: the owner's `gh` export is its input file; the tool is offline.
+Q2: Does this feature contact a provider or change offline behaviour? A: No. Offline only, zero outbound connections, 0 USD.
+```
+
+#### 3. /speckit-plan
+
+```text
+/speckit-plan {mg_id} (R6-263), preamble S3. Design: Port scripts/feature_evidence.py (`mg_ledger evidence`, writes docs/lab/engineering/reports/feature-evidence.md), `ledger.py owner-review --write` (writes the owner-review page), scripts/baseline_check.py (governance.baseline_integrity, governance.baseline_report) and scripts/ci_evidence.py (`mg_ledger ci-evidence`; it reads a file the owner exports with `gh`, mg_ledger itself makes no network call). The generated pages are byte-identical to the Python output (differential harness). The Python harnesses under tests/scripts/ that drive the ported checks (the 'via harness' column of docs/lab/process/cleanup-2026-12/scripts-inventory.md) are folded in: a negative case becomes a fixture file plus a `WILL_FAIL` or `PASS_REGULAR_EXPRESSION` test, a multi-step case becomes a `cmake -P` driver; no harness stays in Python. Parity before deletion: before a Python or PowerShell file is deleted, its C++ or CMake replacement is run beside it on the current tree and on every planted negative fixture of its tests, and both verdicts (exit code and the defect lines) are recorded in .autonomy/evidence/<MG>/parity.md; the old file is deleted in the same commit that switches its CTest registration; `ctest --preset windows-msvc-release -N` lists exactly the same test names before and after (the list diff is recorded). Portable rule (owner, docs/lab/process/scripts-consolidation-plan.md): standard C++20 plus CMake and CTest only; no windows.h, COM, .NET, Win32 calls, `cmd` or `powershell` in the new code or its CMake; running programs, timeouts, logs and hashes go through CMake (`execute_process`, `file(SHA256)`, `string(JSON)`) and CTest (`TIMEOUT`, fixtures, `WILL_FAIL`, `PASS_REGULAR_EXPRESSION`, `SKIP_RETURN_CODE`); Qt-free, offline, no download. tools/ledger and test registrations; no product source change.
+Files: tools/ledger/, tests/ledger_cpp/, scripts/feature_evidence.py, scripts/baseline_check.py, scripts/ci_evidence.py. Boundary (P2): no src/ code (scripts, tests and docs only).
+Data and fixtures: The real ledger and reports at the base commit.
+Deliverables: the files above. Evidence: .autonomy/evidence/{mg_id}/ledger-diff.md, .autonomy/evidence/{mg_id}/parity.md.
+```
+
+#### 4. /speckit-checklist
+
+```text
+/speckit-checklist {mg_id} (R6-263), preamble S4. Domain sets: build.
+```
+
+##### 4.1 Checklist review (part of step 4, not a skill)
+
+Preamble S4.1 on `{spec_dir}/checklists/*.md` until 0 unchecked; commit WIP; then step 5.
+
+#### 5. /speckit-tasks
+
+```text
+/speckit-tasks {mg_id} (R6-263), preamble S5. Named tests (test-first): governance.owner_review, governance.baseline_integrity, governance.baseline_report, governance.ci_evidence, governance.r6_ledger_cpp_evidence_diff.
+```
+
+#### 6. /speckit-analyze
+
+```text
+/speckit-analyze {mg_id} (R6-263), preamble S6.
+```
+
+#### 7. /speckit-implement
+
+```text
+/speckit-implement {mg_id} (R6-263), preamble S7 and P5.
+Build windows-msvc-release and windows-msvc-core-release (belownormal, -j 8, no Debug), then the core-release tests.
+Count check: `ctest --preset windows-msvc-release -N -R "^(governance\.owner_review|governance\.baseline_integrity|governance\.baseline_report|governance\.ci_evidence|governance\.r6_ledger_cpp_evidence_diff)"` gives Total Tests: 5. Run with `R6RX='^^(governance\.owner_review^|governance\.baseline_integrity^|governance\.baseline_report^|governance\.ci_evidence^|governance\.r6_ledger_cpp_evidence_diff)'`.
+```
+
+#### 8. /speckit-converge
+
+```text
+/speckit-converge {mg_id} (R6-263), preamble S8.
+```
+
+<a id="r6-264"></a>
+
+## R6-264 - mg_ledger bind, premerge, generated files, round bootstrap and the cutover
+
+- **Brief**: theme T34 (Portable C++ tooling); Round 6 portable C++ tooling (scripts consolidation); kind build; cost offline; paper reasons C20-R3.
+- **Rules**: preamble (sha256 `dc8e36199b71732cec657869ad5e9ba191f1385fbd008fde4e8bcef0da7026e0`); GUI accessibility n/a; recorded LLM data no.
+- **Predecessors**: R6-261, R6-262, R6-263, R6-249, R6-250
+- **Tests (7)**: `governance.r6_premerge_freshness`, `governance.r6_merge_order`, `governance.r6_ledger_lint`, `governance.r6_generated_files_regenerated`, `governance.round6_bootstrap`, `governance.ledger_extend_negative`, `governance.r6_ledger_cpp_bind_diff`
+
+### Spec Kit prompts
+
+#### 1. /speckit-specify
+
+```text
+/speckit-specify {mg_id} (R6-264) SPECIFY_FEATURE_DIRECTORY={spec_dir} (from Step 0; create no other directory), preamble S1. mg_ledger bind, premerge, generated files, round bootstrap and the cutover.
+Why: theme T34 (Portable C++ tooling); informs paper reasons C20-R3 (inventory.md; moves no claim reason).
+Who: people and agents using the MidiGenesis CLI and MCP tools, and experiment runners.
+What must be true when done: Behaviour: the whole ledger workflow runs on mg_ledger, and the docs name it.
+Acceptance scenarios: bind, premerge, generated-files and round bootstrap/amend give byte-identical output to the Python tools on copies (differential harness); after the cutover no file under scripts/ is named in CLAUDE.md's ledger lines, the R6-250 tests keep their names and verdicts, premerge finishes in under 10 s on a clean branch; tests named here pass.
+Failure that must be detectable: A ledger command differs from its Python output, or a doc still names a deleted script. Any of these means not done.
+```
+
+#### 2. /speckit-clarify
+
+```text
+/speckit-clarify {mg_id} (R6-264), preamble S2. Record these answers; ask nothing.
+Q1: Who edits CLAUDE.md? A: Engineering, in its own sections, command names only; any rule wording change needs the owner's own words.
+Q2: What if a gate runs during the cutover? A: The cutover is scheduled between gates; the gate worktree pins its commit, so a running gate keeps the old tools.
+Q3: Does this feature contact a provider or change offline behaviour? A: No. Offline only, zero outbound connections, 0 USD.
+```
+
+#### 3. /speckit-plan
+
+```text
+/speckit-plan {mg_id} (R6-264), preamble S3. Design: Port scripts/speckit_feature.py (`mg_ledger bind MG-NNN`), scripts/premerge_check.py (`mg_ledger premerge`, the R6-250 freshness, unticked-checklist and merge-order rules, under 10 s), scripts/generated_files.py and scripts/round6_bootstrap.py including the amend mode (`mg_ledger round bootstrap|amend`). Port the R6-250 tests under tests/r6/process/ to CTest fixtures. Then cut over: delete scripts/ledger.py and the ported scripts, and change the commands in CLAUDE.md (engineering-owned sections: the ledger, evidence, owner-review and Spec Kit binding lines, wording only, no rule change), CONTRIBUTING.md and docs/guides/build.md in the same commit, with the docs.* checks that assert those paths. The cutover lands between scheduled gates. The Python harnesses under tests/scripts/ that drive the ported checks (the 'via harness' column of docs/lab/process/cleanup-2026-12/scripts-inventory.md) are folded in: a negative case becomes a fixture file plus a `WILL_FAIL` or `PASS_REGULAR_EXPRESSION` test, a multi-step case becomes a `cmake -P` driver; no harness stays in Python. Parity before deletion: before a Python or PowerShell file is deleted, its C++ or CMake replacement is run beside it on the current tree and on every planted negative fixture of its tests, and both verdicts (exit code and the defect lines) are recorded in .autonomy/evidence/<MG>/parity.md; the old file is deleted in the same commit that switches its CTest registration; `ctest --preset windows-msvc-release -N` lists exactly the same test names before and after (the list diff is recorded). Portable rule (owner, docs/lab/process/scripts-consolidation-plan.md): standard C++20 plus CMake and CTest only; no windows.h, COM, .NET, Win32 calls, `cmd` or `powershell` in the new code or its CMake; running programs, timeouts, logs and hashes go through CMake (`execute_process`, `file(SHA256)`, `string(JSON)`) and CTest (`TIMEOUT`, fixtures, `WILL_FAIL`, `PASS_REGULAR_EXPRESSION`, `SKIP_RETURN_CODE`); Qt-free, offline, no download. tools/ledger, tests and docs; no product source change.
+Files: tools/ledger/, tests/ledger_cpp/, tests/r6/process/, scripts/speckit_feature.py, scripts/premerge_check.py, scripts/generated_files.py, scripts/round6_bootstrap.py, scripts/ledger.py, CLAUDE.md, CONTRIBUTING.md, docs/guides/build.md. Boundary (P2): no src/ code (scripts, tests and docs only).
+Data and fixtures: Copies of the real ledger, the R6-250 planted branches and an amendment fixture.
+Deliverables: the files above. Evidence: .autonomy/evidence/{mg_id}/ledger-diff.md, .autonomy/evidence/{mg_id}/parity.md.
+```
+
+#### 4. /speckit-checklist
+
+```text
+/speckit-checklist {mg_id} (R6-264), preamble S4. Domain sets: build.
+```
+
+##### 4.1 Checklist review (part of step 4, not a skill)
+
+Preamble S4.1 on `{spec_dir}/checklists/*.md` until 0 unchecked; commit WIP; then step 5.
+
+#### 5. /speckit-tasks
+
+```text
+/speckit-tasks {mg_id} (R6-264), preamble S5. Named tests (test-first): governance.r6_premerge_freshness, governance.r6_merge_order, governance.r6_ledger_lint, governance.r6_generated_files_regenerated, governance.round6_bootstrap, governance.ledger_extend_negative, governance.r6_ledger_cpp_bind_diff.
+```
+
+#### 6. /speckit-analyze
+
+```text
+/speckit-analyze {mg_id} (R6-264), preamble S6.
+```
+
+#### 7. /speckit-implement
+
+```text
+/speckit-implement {mg_id} (R6-264), preamble S7 and P5.
+Build windows-msvc-release and windows-msvc-core-release (belownormal, -j 8, no Debug), then the core-release tests.
+Count check: `ctest --preset windows-msvc-release -N -R "^(governance\.r6_premerge_freshness|governance\.r6_merge_order|governance\.r6_ledger_lint|governance\.r6_generated_files_regenerated|governance\.round6_bootstrap|governance\.ledger_extend_negative|governance\.r6_ledger_cpp_bind_diff)"` gives Total Tests: 7. Run with `R6RX='^^(governance\.r6_premerge_freshness^|governance\.r6_merge_order^|governance\.r6_ledger_lint^|governance\.r6_generated_files_regenerated^|governance\.round6_bootstrap^|governance\.ledger_extend_negative^|governance\.r6_ledger_cpp_bind_diff)'`.
+```
+
+#### 8. /speckit-converge
+
+```text
+/speckit-converge {mg_id} (R6-264), preamble S8.
+```
+
+<a id="r6-265"></a>
+
+## R6-265 - Gate workflow preset, job limits and the gate manifest in CMake
+
+- **Brief**: theme T34 (Portable C++ tooling); Round 6 portable C++ tooling (scripts consolidation); kind build; cost offline; paper reasons C20-R3.
+- **Rules**: preamble (sha256 `dc8e36199b71732cec657869ad5e9ba191f1385fbd008fde4e8bcef0da7026e0`); GUI accessibility n/a; recorded LLM data no.
+- **Predecessors**: R6-001, R6-250, R6-249
+- **Tests (3)**: `governance.run_gates_worktree`, `governance.r6_gate_workflow_manifest_equal`, `governance.r6_gate_workflow_resume`
+
+### Spec Kit prompts
+
+#### 1. /speckit-specify
+
+```text
+/speckit-specify {mg_id} (R6-265) SPECIFY_FEATURE_DIRECTORY={spec_dir} (from Step 0; create no other directory), preamble S1. Gate workflow preset, job limits and the gate manifest in CMake.
+Why: theme T34 (Portable C++ tooling); informs paper reasons C20-R3 (inventory.md; moves no claim reason).
+Who: people and agents using the MidiGenesis CLI and MCP tools, and experiment runners.
+What must be true when done: Behaviour: a gate is one standard CMake command and writes the same manifest as before.
+Acceptance scenarios: `cmake --workflow --preset gate` runs all six steps; the shadow gate's two manifests have the same keys, order, step names, exit codes and log hashes for identical logs; a resumed gate skips completed steps; `ledger.py record` (or mg_ledger record once ported) accepts the new manifest; tests named here pass.
+Failure that must be detectable: The new manifest is rejected by record, or a step result differs from the old runner. Any of these means not done.
+```
+
+#### 2. /speckit-clarify
+
+```text
+/speckit-clarify {mg_id} (R6-265), preamble S2. Record these answers; ask nothing.
+Q1: Does the Debug build come back? A: No: the gate keeps the owner's step list (no Debug); CI keeps its Debug compile check.
+Q2: Does this feature contact a provider or change offline behaviour? A: No. Offline only, zero outbound connections, 0 USD.
+```
+
+#### 3. /speckit-plan
+
+```text
+/speckit-plan {mg_id} (R6-265), preamble S3. Design: Add a `gate` workflow preset (`cmake --workflow --preset gate`: configure, Release build, Release tests, core configure, core Release build, core Release tests) and job limits through `CMAKE_BUILD_PARALLEL_LEVEL` or a job pool in place of `cmd //c start /belownormal`. Write cmake/gate.cmake (`cmake -P`) that runs the steps with execute_process into per-step logs, hashes them with file(SHA256), supports the worktree/commit pinning and resume of run-gates.ps1 (`git worktree add --detach` via execute_process), includes the repro step (clean rebuild, compare hashes; replaces check-repro.ps1) and the preflight step (compiler, CMake and Qt kit found; replaces preflight.ps1), and writes the gate manifest with string(JSON) using exactly the keys and order ledger.py record reads. run-gates.ps1 becomes a three-line wrapper calling the script until the close feature removes it. Proven with one shadow gate: old and new on the same commit, manifests equal apart from times and run ids. Runs only between scheduled gates. Portable rule (owner, docs/lab/process/scripts-consolidation-plan.md): standard C++20 plus CMake and CTest only; no windows.h, COM, .NET, Win32 calls, `cmd` or `powershell` in the new code or its CMake; running programs, timeouts, logs and hashes go through CMake (`execute_process`, `file(SHA256)`, `string(JSON)`) and CTest (`TIMEOUT`, fixtures, `WILL_FAIL`, `PASS_REGULAR_EXPRESSION`, `SKIP_RETURN_CODE`); Qt-free, offline, no download. CMake presets and scripts; no product source change; the presets are configure-only changes.
+Files: CMakePresets.json, cmake/gate.cmake, scripts/run-gates.ps1, scripts/check-repro.ps1, scripts/preflight.ps1, tests/governance/CMakeLists.txt, tests/r6/gate_workflow/. Boundary (P2): no src/ code (scripts, tests and docs only).
+Data and fixtures: One shadow gate on the feature's base commit; a planted failing step; an interrupted run for resume.
+Deliverables: the files above. Evidence: .autonomy/evidence/{mg_id}/shadow-gate.md.
+```
+
+#### 4. /speckit-checklist
+
+```text
+/speckit-checklist {mg_id} (R6-265), preamble S4. Domain sets: build.
+```
+
+##### 4.1 Checklist review (part of step 4, not a skill)
+
+Preamble S4.1 on `{spec_dir}/checklists/*.md` until 0 unchecked; commit WIP; then step 5.
+
+#### 5. /speckit-tasks
+
+```text
+/speckit-tasks {mg_id} (R6-265), preamble S5. Named tests (test-first): governance.run_gates_worktree, governance.r6_gate_workflow_manifest_equal, governance.r6_gate_workflow_resume.
+```
+
+#### 6. /speckit-analyze
+
+```text
+/speckit-analyze {mg_id} (R6-265), preamble S6.
+```
+
+#### 7. /speckit-implement
+
+```text
+/speckit-implement {mg_id} (R6-265), preamble S7 and P5.
+Build windows-msvc-release and windows-msvc-core-release (belownormal, -j 8, no Debug), then the core-release tests.
+Count check: `ctest --preset windows-msvc-release -N -R "^(governance\.run_gates_worktree|governance\.r6_gate_workflow_manifest_equal|governance\.r6_gate_workflow_resume)"` gives Total Tests: 3. Run with `R6RX='^^(governance\.run_gates_worktree^|governance\.r6_gate_workflow_manifest_equal^|governance\.r6_gate_workflow_resume)'`.
+```
+
+#### 8. /speckit-converge
+
+```text
+/speckit-converge {mg_id} (R6-265), preamble S8.
+```
+
+<a id="r6-266"></a>
+
+## R6-266 - Build slots as a CMake script
+
+- **Brief**: theme T34 (Portable C++ tooling); Round 6 portable C++ tooling (scripts consolidation); kind build; cost offline; paper reasons C20-R3.
+- **Rules**: preamble (sha256 `dc8e36199b71732cec657869ad5e9ba191f1385fbd008fde4e8bcef0da7026e0`); GUI accessibility n/a; recorded LLM data no.
+- **Predecessors**: R6-265, R6-249, R6-250
+- **Tests (2)**: `governance.r6_agent_slot_cmake`, `governance.r6_agent_slot_refusals`
+
+### Spec Kit prompts
+
+#### 1. /speckit-specify
+
+```text
+/speckit-specify {mg_id} (R6-266) SPECIFY_FEATURE_DIRECTORY={spec_dir} (from Step 0; create no other directory), preamble S1. Build slots as a CMake script.
+Why: theme T34 (Portable C++ tooling); informs paper reasons C20-R3 (inventory.md; moves no claim reason).
+Who: people and agents using the MidiGenesis CLI and MCP tools, and experiment runners.
+What must be true when done: Behaviour: slots are prepared and released by a portable CMake script.
+Acceptance scenarios: on a scratch clone, prepare/check/release/list produce the same git state and the same refusals as agent_slot.ps1 (dirty slot refused, failed pre-merge refused); tests named here pass.
+Failure that must be detectable: A dirty slot is released, or a slot state differs from the PowerShell version. Any of these means not done.
+```
+
+#### 2. /speckit-clarify
+
+```text
+/speckit-clarify {mg_id} (R6-266), preamble S2. Record these answers; ask nothing.
+Q1: Does it touch the live slots? A: Tests use a scratch clone only.
+Q2: Does this feature contact a provider or change offline behaviour? A: No. Offline only, zero outbound connections, 0 USD.
+```
+
+#### 3. /speckit-plan
+
+```text
+/speckit-plan {mg_id} (R6-266), preamble S3. Design: Port scripts/agent_slot.ps1 to `cmake -P cmake/agent_slot.cmake -DSLOT=N -DACTION=prepare|release|check|list [-DBRANCH=b]`: git worktree and checkout through execute_process, the same refusal rules (dirty slot, failed pre-merge), configure with the Release preset (no core preset, owner rule B6), and the pre-merge call through a cache variable so it can use mg_ledger premerge after the cutover. agent_slot.ps1 becomes a three-line wrapper until the close feature. Runs only while no slot is mid-merge; slots in use keep working. Portable rule (owner, docs/lab/process/scripts-consolidation-plan.md): standard C++20 plus CMake and CTest only; no windows.h, COM, .NET, Win32 calls, `cmd` or `powershell` in the new code or its CMake; running programs, timeouts, logs and hashes go through CMake (`execute_process`, `file(SHA256)`, `string(JSON)`) and CTest (`TIMEOUT`, fixtures, `WILL_FAIL`, `PASS_REGULAR_EXPRESSION`, `SKIP_RETURN_CODE`); Qt-free, offline, no download. CMake script and wrapper; no product source change.
+Files: cmake/agent_slot.cmake, scripts/agent_slot.ps1, tests/r6/agent_slot/. Boundary (P2): no src/ code (scripts, tests and docs only).
+Data and fixtures: A scratch clone with planted dirty and failing slots.
+Deliverables: the files above. Evidence: .autonomy/evidence/{mg_id}/slot-parity.md.
+```
+
+#### 4. /speckit-checklist
+
+```text
+/speckit-checklist {mg_id} (R6-266), preamble S4. Domain sets: build.
+```
+
+##### 4.1 Checklist review (part of step 4, not a skill)
+
+Preamble S4.1 on `{spec_dir}/checklists/*.md` until 0 unchecked; commit WIP; then step 5.
+
+#### 5. /speckit-tasks
+
+```text
+/speckit-tasks {mg_id} (R6-266), preamble S5. Named tests (test-first): governance.r6_agent_slot_cmake, governance.r6_agent_slot_refusals.
+```
+
+#### 6. /speckit-analyze
+
+```text
+/speckit-analyze {mg_id} (R6-266), preamble S6.
+```
+
+#### 7. /speckit-implement
+
+```text
+/speckit-implement {mg_id} (R6-266), preamble S7 and P5.
+Build windows-msvc-release and windows-msvc-core-release (belownormal, -j 8, no Debug), then the core-release tests.
+Count check: `ctest --preset windows-msvc-release -N -R "^(governance\.r6_agent_slot_cmake|governance\.r6_agent_slot_refusals)"` gives Total Tests: 2. Run with `R6RX='^^(governance\.r6_agent_slot_cmake^|governance\.r6_agent_slot_refusals)'`.
+```
+
+#### 8. /speckit-converge
+
+```text
+/speckit-converge {mg_id} (R6-266), preamble S8.
+```
+
+<a id="r6-267"></a>
+
+## R6-267 - Independent oracles in C++, part 1: metric families and the independence rule
+
+- **Brief**: theme T34 (Portable C++ tooling); Round 6 portable C++ tooling (scripts consolidation); kind build; cost offline; paper reasons C20-R3.
+- **Rules**: preamble (sha256 `dc8e36199b71732cec657869ad5e9ba191f1385fbd008fde4e8bcef0da7026e0`); GUI accessibility n/a; recorded LLM data no.
+- **Predecessors**: R6-260, R6-249, R6-250
+- **Tests (2)**: `governance.oracle_independence`, `governance.r6_oracle_metric_family_parity`
+
+### Spec Kit prompts
+
+#### 1. /speckit-specify
+
+```text
+/speckit-specify {mg_id} (R6-267) SPECIFY_FEATURE_DIRECTORY={spec_dir} (from Step 0; create no other directory), preamble S1. Independent oracles in C++, part 1: metric families and the independence rule.
+Why: theme T34 (Portable C++ tooling); informs paper reasons C20-R3 (inventory.md; moves no claim reason).
+Who: people and agents using the MidiGenesis CLI and MCP tools, and experiment runners.
+What must be true when done: Behaviour: the metric oracle stays independent of the product and is C++.
+Acceptance scenarios: the C++ metric-family oracle gives the same values (to the tolerance the Python oracle used) on every case of its tests; a planted mg_core link on an oracle target fails governance.oracle_independence; existing oracle test names pass; tests named here pass.
+Failure that must be detectable: An oracle value differs beyond tolerance, or an oracle links product code unnoticed. Any of these means not done.
+```
+
+#### 2. /speckit-clarify
+
+```text
+/speckit-clarify {mg_id} (R6-267), preamble S2. Record these answers; ask nothing.
+Q1: Why not reuse mg_core's metric code? A: That would make the oracle check the product against itself.
+Q2: Does this feature contact a provider or change offline behaviour? A: No. Offline only, zero outbound connections, 0 USD.
+```
+
+#### 3. /speckit-plan
+
+```text
+/speckit-plan {mg_id} (R6-267), preamble S3. Design: Port tests/oracles/metric_family_oracle.py (1,517 lines) to a C++ oracle target that does not link mg_core, include its headers or copy its code (the oracle's value is that it shares nothing with the product). Add governance.oracle_independence: it reads each oracle target's link libraries and include directories from a CMake-generated list and fails on any mg_* library or include/midigenesis path. Keep the oracle's CTest names. The Python harnesses under tests/scripts/ that drive the ported checks (the 'via harness' column of docs/lab/process/cleanup-2026-12/scripts-inventory.md) are folded in: a negative case becomes a fixture file plus a `WILL_FAIL` or `PASS_REGULAR_EXPRESSION` test, a multi-step case becomes a `cmake -P` driver; no harness stays in Python. Parity before deletion: before a Python or PowerShell file is deleted, its C++ or CMake replacement is run beside it on the current tree and on every planted negative fixture of its tests, and both verdicts (exit code and the defect lines) are recorded in .autonomy/evidence/<MG>/parity.md; the old file is deleted in the same commit that switches its CTest registration; `ctest --preset windows-msvc-release -N` lists exactly the same test names before and after (the list diff is recorded). Portable rule (owner, docs/lab/process/scripts-consolidation-plan.md): standard C++20 plus CMake and CTest only; no windows.h, COM, .NET, Win32 calls, `cmd` or `powershell` in the new code or its CMake; running programs, timeouts, logs and hashes go through CMake (`execute_process`, `file(SHA256)`, `string(JSON)`) and CTest (`TIMEOUT`, fixtures, `WILL_FAIL`, `PASS_REGULAR_EXPRESSION`, `SKIP_RETURN_CODE`); Qt-free, offline, no download. tests/oracles and CMake; no product source change.
+Files: tests/oracles/, cmake/MidiGenesisOracles.cmake, tests/oracles/metric_family_oracle.py. Boundary (P2): no src/ code (scripts, tests and docs only).
+Data and fixtures: The existing oracle cases; a planted oracle target linking mg_core.
+Deliverables: the files above. Evidence: .autonomy/evidence/{mg_id}/parity.md.
+```
+
+#### 4. /speckit-checklist
+
+```text
+/speckit-checklist {mg_id} (R6-267), preamble S4. Domain sets: build.
+```
+
+##### 4.1 Checklist review (part of step 4, not a skill)
+
+Preamble S4.1 on `{spec_dir}/checklists/*.md` until 0 unchecked; commit WIP; then step 5.
+
+#### 5. /speckit-tasks
+
+```text
+/speckit-tasks {mg_id} (R6-267), preamble S5. Named tests (test-first): governance.oracle_independence, governance.r6_oracle_metric_family_parity.
+```
+
+#### 6. /speckit-analyze
+
+```text
+/speckit-analyze {mg_id} (R6-267), preamble S6.
+```
+
+#### 7. /speckit-implement
+
+```text
+/speckit-implement {mg_id} (R6-267), preamble S7 and P5.
+Build windows-msvc-release and windows-msvc-core-release (belownormal, -j 8, no Debug), then the core-release tests.
+Count check: `ctest --preset windows-msvc-release -N -R "^(governance\.oracle_independence|governance\.r6_oracle_metric_family_parity)"` gives Total Tests: 2. Run with `R6RX='^^(governance\.oracle_independence^|governance\.r6_oracle_metric_family_parity)'`.
+```
+
+#### 8. /speckit-converge
+
+```text
+/speckit-converge {mg_id} (R6-267), preamble S8.
+```
+
+<a id="r6-268"></a>
+
+## R6-268 - Checks batch: UX inventory and capability
+
+- **Brief**: theme T34 (Portable C++ tooling); Round 6 portable C++ tooling (scripts consolidation); kind build; cost offline; paper reasons C20-R3.
+- **Rules**: preamble (sha256 `dc8e36199b71732cec657869ad5e9ba191f1385fbd008fde4e8bcef0da7026e0`); GUI accessibility n/a; recorded LLM data no.
+- **Predecessors**: R6-260, R6-249, R6-250
+- **Tests (4)**: `ux.inventory_drift`, `ux.capability_map`, `governance.ia_catalogue`, `governance.r6_repo_check_batch_parity`
+
+### Spec Kit prompts
+
+#### 1. /speckit-specify
+
+```text
+/speckit-specify {mg_id} (R6-268) SPECIFY_FEATURE_DIRECTORY={spec_dir} (from Step 0; create no other directory), preamble S1. Checks batch: UX inventory and capability.
+Why: theme T34 (Portable C++ tooling); informs paper reasons C20-R3 (inventory.md; moves no claim reason).
+Who: people and agents using the MidiGenesis CLI and MCP tools, and experiment runners.
+What must be true when done: Behaviour: the UX inventory checks run in C++ with unchanged verdicts.
+Acceptance scenarios: every listed CTest name still exists and passes on main, each negative test still fails on its planted defect, the parity record shows identical verdicts for all 4 ported scripts, `git ls-files` no longer lists them or their harnesses, and governance.r6_repo_check_batch_parity passes; tests named here pass.
+Failure that must be detectable: A verdict or generated byte differs. Any of these means not done.
+```
+
+#### 2. /speckit-clarify
+
+```text
+/speckit-clarify {mg_id} (R6-268), preamble S2. Record these answers; ask nothing.
+Q1: Does this feature contact a provider or change offline behaviour? A: No. Offline only, zero outbound connections, 0 USD.
+```
+
+#### 3. /speckit-plan
+
+```text
+/speckit-plan {mg_id} (R6-268), preamble S3. Design: Port these checks to `mg_repo_check` subcommands (one subcommand per script, same options where the tests pass them, same defect wording where a test or a guide matches it) and switch their CTest registrations to the subcommand under the same test names: ux_inventory.py, ux_gui_inventory.py (library), ux_capability_check.py, ia_catalogue_check.py. ux_inventory's generator mode keeps writing the same inventory file byte for byte. The Python harnesses under tests/scripts/ that drive the ported checks (the 'via harness' column of docs/lab/process/cleanup-2026-12/scripts-inventory.md) are folded in: a negative case becomes a fixture file plus a `WILL_FAIL` or `PASS_REGULAR_EXPRESSION` test, a multi-step case becomes a `cmake -P` driver; no harness stays in Python. Parity before deletion: before a Python or PowerShell file is deleted, its C++ or CMake replacement is run beside it on the current tree and on every planted negative fixture of its tests, and both verdicts (exit code and the defect lines) are recorded in .autonomy/evidence/<MG>/parity.md; the old file is deleted in the same commit that switches its CTest registration; `ctest --preset windows-msvc-release -N` lists exactly the same test names before and after (the list diff is recorded). Portable rule (owner, docs/lab/process/scripts-consolidation-plan.md): standard C++20 plus CMake and CTest only; no windows.h, COM, .NET, Win32 calls, `cmd` or `powershell` in the new code or its CMake; running programs, timeouts, logs and hashes go through CMake (`execute_process`, `file(SHA256)`, `string(JSON)`) and CTest (`TIMEOUT`, fixtures, `WILL_FAIL`, `PASS_REGULAR_EXPRESSION`, `SKIP_RETURN_CODE`); Qt-free, offline, no download. Checks and registrations only.
+Files: tools/repo_check/, tests/qt/CMakeLists.txt, tests/round3_ux.cmake, tests/governance/CMakeLists.txt, scripts/ux_inventory.py, scripts/ux_gui_inventory.py, scripts/ux_capability_check.py, scripts/ia_catalogue_check.py. Boundary (P2): no src/ code (scripts, tests and docs only).
+Data and fixtures: The current tree and the planted negatives of the existing tests.
+Deliverables: the files above. Evidence: .autonomy/evidence/{mg_id}/parity.md.
+```
+
+#### 4. /speckit-checklist
+
+```text
+/speckit-checklist {mg_id} (R6-268), preamble S4. Domain sets: build.
+```
+
+##### 4.1 Checklist review (part of step 4, not a skill)
+
+Preamble S4.1 on `{spec_dir}/checklists/*.md` until 0 unchecked; commit WIP; then step 5.
+
+#### 5. /speckit-tasks
+
+```text
+/speckit-tasks {mg_id} (R6-268), preamble S5. Named tests (test-first): ux.inventory_drift, ux.capability_map, governance.ia_catalogue, governance.r6_repo_check_batch_parity.
+```
+
+#### 6. /speckit-analyze
+
+```text
+/speckit-analyze {mg_id} (R6-268), preamble S6.
+```
+
+#### 7. /speckit-implement
+
+```text
+/speckit-implement {mg_id} (R6-268), preamble S7 and P5.
+Build windows-msvc-release and windows-msvc-core-release (belownormal, -j 8, no Debug), then the core-release tests.
+Count check: `ctest --preset windows-msvc-release -N -R "^(ux\.inventory_drift|ux\.capability_map|governance\.ia_catalogue|governance\.r6_repo_check_batch_parity)"` gives Total Tests: 4. Run with `R6RX='^^(ux\.inventory_drift^|ux\.capability_map^|governance\.ia_catalogue^|governance\.r6_repo_check_batch_parity)'`.
+```
+
+#### 8. /speckit-converge
+
+```text
+/speckit-converge {mg_id} (R6-268), preamble S8.
+```
+
+<a id="r6-269"></a>
+
+## R6-269 - Checks batch: UX baseline, wireframes and design tokens
+
+- **Brief**: theme T34 (Portable C++ tooling); Round 6 portable C++ tooling (scripts consolidation); kind build; cost offline; paper reasons C20-R3.
+- **Rules**: preamble (sha256 `dc8e36199b71732cec657869ad5e9ba191f1385fbd008fde4e8bcef0da7026e0`); GUI accessibility n/a; recorded LLM data no.
+- **Predecessors**: R6-260, R6-249, R6-250
+- **Tests (4)**: `ux.usability_baseline`, `ux.wireframes`, `design.tokens`, `governance.r6_repo_check_batch_parity`
+
+### Spec Kit prompts
+
+#### 1. /speckit-specify
+
+```text
+/speckit-specify {mg_id} (R6-269) SPECIFY_FEATURE_DIRECTORY={spec_dir} (from Step 0; create no other directory), preamble S1. Checks batch: UX baseline, wireframes and design tokens.
+Why: theme T34 (Portable C++ tooling); informs paper reasons C20-R3 (inventory.md; moves no claim reason).
+Who: people and agents using the MidiGenesis CLI and MCP tools, and experiment runners.
+What must be true when done: Behaviour: unchanged verdicts in C++.
+Acceptance scenarios: every listed CTest name still exists and passes on main, each negative test still fails on its planted defect, the parity record shows identical verdicts for all 3 ported scripts, `git ls-files` no longer lists them or their harnesses, and governance.r6_repo_check_batch_parity passes; tests named here pass.
+Failure that must be detectable: A verdict differs. Any of these means not done.
+```
+
+#### 2. /speckit-clarify
+
+```text
+/speckit-clarify {mg_id} (R6-269), preamble S2. Record these answers; ask nothing.
+Q1: Does this feature contact a provider or change offline behaviour? A: No. Offline only, zero outbound connections, 0 USD.
+```
+
+#### 3. /speckit-plan
+
+```text
+/speckit-plan {mg_id} (R6-269), preamble S3. Design: Port these checks to `mg_repo_check` subcommands (one subcommand per script, same options where the tests pass them, same defect wording where a test or a guide matches it) and switch their CTest registrations to the subcommand under the same test names: ux_baseline.py, ux_wireframes.py, design_tokens.py (also used by core.pianoroll tests via harness). The Python harnesses under tests/scripts/ that drive the ported checks (the 'via harness' column of docs/lab/process/cleanup-2026-12/scripts-inventory.md) are folded in: a negative case becomes a fixture file plus a `WILL_FAIL` or `PASS_REGULAR_EXPRESSION` test, a multi-step case becomes a `cmake -P` driver; no harness stays in Python. Parity before deletion: before a Python or PowerShell file is deleted, its C++ or CMake replacement is run beside it on the current tree and on every planted negative fixture of its tests, and both verdicts (exit code and the defect lines) are recorded in .autonomy/evidence/<MG>/parity.md; the old file is deleted in the same commit that switches its CTest registration; `ctest --preset windows-msvc-release -N` lists exactly the same test names before and after (the list diff is recorded). Portable rule (owner, docs/lab/process/scripts-consolidation-plan.md): standard C++20 plus CMake and CTest only; no windows.h, COM, .NET, Win32 calls, `cmd` or `powershell` in the new code or its CMake; running programs, timeouts, logs and hashes go through CMake (`execute_process`, `file(SHA256)`, `string(JSON)`) and CTest (`TIMEOUT`, fixtures, `WILL_FAIL`, `PASS_REGULAR_EXPRESSION`, `SKIP_RETURN_CODE`); Qt-free, offline, no download. Checks and registrations only.
+Files: tools/repo_check/, tests/qt/CMakeLists.txt, tests/round3_ux.cmake, scripts/ux_baseline.py, scripts/ux_wireframes.py, scripts/design_tokens.py. Boundary (P2): no src/ code (scripts, tests and docs only).
+Data and fixtures: The current tree and planted negatives.
+Deliverables: the files above. Evidence: .autonomy/evidence/{mg_id}/parity.md.
+```
+
+#### 4. /speckit-checklist
+
+```text
+/speckit-checklist {mg_id} (R6-269), preamble S4. Domain sets: build.
+```
+
+##### 4.1 Checklist review (part of step 4, not a skill)
+
+Preamble S4.1 on `{spec_dir}/checklists/*.md` until 0 unchecked; commit WIP; then step 5.
+
+#### 5. /speckit-tasks
+
+```text
+/speckit-tasks {mg_id} (R6-269), preamble S5. Named tests (test-first): ux.usability_baseline, ux.wireframes, design.tokens, governance.r6_repo_check_batch_parity.
+```
+
+#### 6. /speckit-analyze
+
+```text
+/speckit-analyze {mg_id} (R6-269), preamble S6.
+```
+
+#### 7. /speckit-implement
+
+```text
+/speckit-implement {mg_id} (R6-269), preamble S7 and P5.
+Build windows-msvc-release and windows-msvc-core-release (belownormal, -j 8, no Debug), then the core-release tests.
+Count check: `ctest --preset windows-msvc-release -N -R "^(ux\.usability_baseline|ux\.wireframes|design\.tokens|governance\.r6_repo_check_batch_parity)"` gives Total Tests: 4. Run with `R6RX='^^(ux\.usability_baseline^|ux\.wireframes^|design\.tokens^|governance\.r6_repo_check_batch_parity)'`.
+```
+
+#### 8. /speckit-converge
+
+```text
+/speckit-converge {mg_id} (R6-269), preamble S8.
+```
+
+<a id="r6-270"></a>
+
+## R6-270 - Checks batch: UX glossary, trust language, task analysis, journeys and task success
+
+- **Brief**: theme T34 (Portable C++ tooling); Round 6 portable C++ tooling (scripts consolidation); kind build; cost offline; paper reasons C20-R3.
+- **Rules**: preamble (sha256 `dc8e36199b71732cec657869ad5e9ba191f1385fbd008fde4e8bcef0da7026e0`); GUI accessibility n/a; recorded LLM data no.
+- **Predecessors**: R6-260, R6-249, R6-250
+- **Tests (8)**: `ux.glossary`, `ux.trust_language`, `ux.task_analysis`, `governance.keyboard_journey`, `governance.keyboard_journey_negative`, `usability.autonomous_record`, `usability.collaborative_record`, `governance.r6_repo_check_batch_parity`
+
+### Spec Kit prompts
+
+#### 1. /speckit-specify
+
+```text
+/speckit-specify {mg_id} (R6-270) SPECIFY_FEATURE_DIRECTORY={spec_dir} (from Step 0; create no other directory), preamble S1. Checks batch: UX glossary, trust language, task analysis, journeys and task success.
+Why: theme T34 (Portable C++ tooling); informs paper reasons C20-R3 (inventory.md; moves no claim reason).
+Who: people and agents using the MidiGenesis CLI and MCP tools, and experiment runners.
+What must be true when done: Behaviour: unchanged verdicts in C++.
+Acceptance scenarios: every listed CTest name still exists and passes on main, each negative test still fails on its planted defect, the parity record shows identical verdicts for all 5 ported scripts, `git ls-files` no longer lists them or their harnesses, and governance.r6_repo_check_batch_parity passes; tests named here pass.
+Failure that must be detectable: A verdict differs. Any of these means not done.
+```
+
+#### 2. /speckit-clarify
+
+```text
+/speckit-clarify {mg_id} (R6-270), preamble S2. Record these answers; ask nothing.
+Q1: Does this feature contact a provider or change offline behaviour? A: No. Offline only, zero outbound connections, 0 USD.
+```
+
+#### 3. /speckit-plan
+
+```text
+/speckit-plan {mg_id} (R6-270), preamble S3. Design: Port these checks to `mg_repo_check` subcommands (one subcommand per script, same options where the tests pass them, same defect wording where a test or a guide matches it) and switch their CTest registrations to the subcommand under the same test names: ux_glossary_check.py, ux_trust_check.py, task_analysis_check.py, keyboard_journey_check.py, task_success_check.py. The Python harnesses under tests/scripts/ that drive the ported checks (the 'via harness' column of docs/lab/process/cleanup-2026-12/scripts-inventory.md) are folded in: a negative case becomes a fixture file plus a `WILL_FAIL` or `PASS_REGULAR_EXPRESSION` test, a multi-step case becomes a `cmake -P` driver; no harness stays in Python. Parity before deletion: before a Python or PowerShell file is deleted, its C++ or CMake replacement is run beside it on the current tree and on every planted negative fixture of its tests, and both verdicts (exit code and the defect lines) are recorded in .autonomy/evidence/<MG>/parity.md; the old file is deleted in the same commit that switches its CTest registration; `ctest --preset windows-msvc-release -N` lists exactly the same test names before and after (the list diff is recorded). Portable rule (owner, docs/lab/process/scripts-consolidation-plan.md): standard C++20 plus CMake and CTest only; no windows.h, COM, .NET, Win32 calls, `cmd` or `powershell` in the new code or its CMake; running programs, timeouts, logs and hashes go through CMake (`execute_process`, `file(SHA256)`, `string(JSON)`) and CTest (`TIMEOUT`, fixtures, `WILL_FAIL`, `PASS_REGULAR_EXPRESSION`, `SKIP_RETURN_CODE`); Qt-free, offline, no download. Checks and registrations only.
+Files: tools/repo_check/, tests/round3_ux.cmake, tests/governance/CMakeLists.txt, tests/usability.cmake, scripts/ux_glossary_check.py, scripts/ux_trust_check.py, scripts/task_analysis_check.py, scripts/keyboard_journey_check.py, scripts/task_success_check.py. Boundary (P2): no src/ code (scripts, tests and docs only).
+Data and fixtures: The current tree and planted negatives.
+Deliverables: the files above. Evidence: .autonomy/evidence/{mg_id}/parity.md.
+```
+
+#### 4. /speckit-checklist
+
+```text
+/speckit-checklist {mg_id} (R6-270), preamble S4. Domain sets: build.
+```
+
+##### 4.1 Checklist review (part of step 4, not a skill)
+
+Preamble S4.1 on `{spec_dir}/checklists/*.md` until 0 unchecked; commit WIP; then step 5.
+
+#### 5. /speckit-tasks
+
+```text
+/speckit-tasks {mg_id} (R6-270), preamble S5. Named tests (test-first): ux.glossary, ux.trust_language, ux.task_analysis, governance.keyboard_journey, governance.keyboard_journey_negative, usability.autonomous_record, usability.collaborative_record, governance.r6_repo_check_batch_parity.
+```
+
+#### 6. /speckit-analyze
+
+```text
+/speckit-analyze {mg_id} (R6-270), preamble S6.
+```
+
+#### 7. /speckit-implement
+
+```text
+/speckit-implement {mg_id} (R6-270), preamble S7 and P5.
+Build windows-msvc-release and windows-msvc-core-release (belownormal, -j 8, no Debug), then the core-release tests.
+Count check: `ctest --preset windows-msvc-release -N -R "^(ux\.glossary|ux\.trust_language|ux\.task_analysis|governance\.keyboard_journey|governance\.keyboard_journey_negative|usability\.autonomous_record|usability\.collaborative_record|governance\.r6_repo_check_batch_parity)"` gives Total Tests: 8. Run with `R6RX='^^(ux\.glossary^|ux\.trust_language^|ux\.task_analysis^|governance\.keyboard_journey^|governance\.keyboard_journey_negative^|usability\.autonomous_record^|usability\.collaborative_record^|governance\.r6_repo_check_batch_parity)'`.
+```
+
+#### 8. /speckit-converge
+
+```text
+/speckit-converge {mg_id} (R6-270), preamble S8.
+```
+
+<a id="r6-271"></a>
+
+## R6-271 - Checks batch: accessibility review, owner walkthrough and screenshot inventory
+
+- **Brief**: theme T34 (Portable C++ tooling); Round 6 portable C++ tooling (scripts consolidation); kind build; cost offline; paper reasons C20-R3.
+- **Rules**: preamble (sha256 `dc8e36199b71732cec657869ad5e9ba191f1385fbd008fde4e8bcef0da7026e0`); GUI accessibility n/a; recorded LLM data no.
+- **Predecessors**: R6-260, R6-249, R6-250
+- **Tests (7)**: `governance.accessibility_review`, `governance.accessibility_review_negative`, `governance.owner_walkthrough`, `governance.owner_walkthrough_negative`, `governance.screenshot_inventory`, `governance.screenshot_inventory_selftest`, `governance.r6_repo_check_batch_parity`
+
+### Spec Kit prompts
+
+#### 1. /speckit-specify
+
+```text
+/speckit-specify {mg_id} (R6-271) SPECIFY_FEATURE_DIRECTORY={spec_dir} (from Step 0; create no other directory), preamble S1. Checks batch: accessibility review, owner walkthrough and screenshot inventory.
+Why: theme T34 (Portable C++ tooling); informs paper reasons C20-R3 (inventory.md; moves no claim reason).
+Who: people and agents using the MidiGenesis CLI and MCP tools, and experiment runners.
+What must be true when done: Behaviour: unchanged verdicts in C++.
+Acceptance scenarios: every listed CTest name still exists and passes on main, each negative test still fails on its planted defect, the parity record shows identical verdicts for all 3 ported scripts, `git ls-files` no longer lists them or their harnesses, and governance.r6_repo_check_batch_parity passes; tests named here pass.
+Failure that must be detectable: A verdict differs. Any of these means not done.
+```
+
+#### 2. /speckit-clarify
+
+```text
+/speckit-clarify {mg_id} (R6-271), preamble S2. Record these answers; ask nothing.
+Q1: Does a window open? A: No: any studio run is offscreen with a timeout.
+Q2: Does this feature contact a provider or change offline behaviour? A: No. Offline only, zero outbound connections, 0 USD.
+```
+
+#### 3. /speckit-plan
+
+```text
+/speckit-plan {mg_id} (R6-271), preamble S3. Design: Port these checks to `mg_repo_check` subcommands (one subcommand per script, same options where the tests pass them, same defect wording where a test or a guide matches it) and switch their CTest registrations to the subcommand under the same test names: accessibility_review_check.py, owner_walkthrough_check.py, screenshot_inventory.py (its capture subcommand drives the studio only through a CTest driver with QT_QPA_PLATFORM=offscreen and a timeout). The Python harnesses under tests/scripts/ that drive the ported checks (the 'via harness' column of docs/lab/process/cleanup-2026-12/scripts-inventory.md) are folded in: a negative case becomes a fixture file plus a `WILL_FAIL` or `PASS_REGULAR_EXPRESSION` test, a multi-step case becomes a `cmake -P` driver; no harness stays in Python. Parity before deletion: before a Python or PowerShell file is deleted, its C++ or CMake replacement is run beside it on the current tree and on every planted negative fixture of its tests, and both verdicts (exit code and the defect lines) are recorded in .autonomy/evidence/<MG>/parity.md; the old file is deleted in the same commit that switches its CTest registration; `ctest --preset windows-msvc-release -N` lists exactly the same test names before and after (the list diff is recorded). Portable rule (owner, docs/lab/process/scripts-consolidation-plan.md): standard C++20 plus CMake and CTest only; no windows.h, COM, .NET, Win32 calls, `cmd` or `powershell` in the new code or its CMake; running programs, timeouts, logs and hashes go through CMake (`execute_process`, `file(SHA256)`, `string(JSON)`) and CTest (`TIMEOUT`, fixtures, `WILL_FAIL`, `PASS_REGULAR_EXPRESSION`, `SKIP_RETURN_CODE`); Qt-free, offline, no download. Checks and registrations only.
+Files: tools/repo_check/, tests/governance/CMakeLists.txt, scripts/accessibility_review_check.py, scripts/owner_walkthrough_check.py, scripts/screenshot_inventory.py. Boundary (P2): no src/ code (scripts, tests and docs only).
+Data and fixtures: The current tree and planted negatives.
+Deliverables: the files above. Evidence: .autonomy/evidence/{mg_id}/parity.md.
+```
+
+#### 4. /speckit-checklist
+
+```text
+/speckit-checklist {mg_id} (R6-271), preamble S4. Domain sets: build.
+```
+
+##### 4.1 Checklist review (part of step 4, not a skill)
+
+Preamble S4.1 on `{spec_dir}/checklists/*.md` until 0 unchecked; commit WIP; then step 5.
+
+#### 5. /speckit-tasks
+
+```text
+/speckit-tasks {mg_id} (R6-271), preamble S5. Named tests (test-first): governance.accessibility_review, governance.accessibility_review_negative, governance.owner_walkthrough, governance.owner_walkthrough_negative, governance.screenshot_inventory, governance.screenshot_inventory_selftest, governance.r6_repo_check_batch_parity.
+```
+
+#### 6. /speckit-analyze
+
+```text
+/speckit-analyze {mg_id} (R6-271), preamble S6.
+```
+
+#### 7. /speckit-implement
+
+```text
+/speckit-implement {mg_id} (R6-271), preamble S7 and P5.
+Build windows-msvc-release and windows-msvc-core-release (belownormal, -j 8, no Debug), then the core-release tests.
+Count check: `ctest --preset windows-msvc-release -N -R "^(governance\.accessibility_review|governance\.accessibility_review_negative|governance\.owner_walkthrough|governance\.owner_walkthrough_negative|governance\.screenshot_inventory|governance\.screenshot_inventory_selftest|governance\.r6_repo_check_batch_parity)"` gives Total Tests: 7. Run with `R6RX='^^(governance\.accessibility_review^|governance\.accessibility_review_negative^|governance\.owner_walkthrough^|governance\.owner_walkthrough_negative^|governance\.screenshot_inventory^|governance\.screenshot_inventory_selftest^|governance\.r6_repo_check_batch_parity)'`.
+```
+
+#### 8. /speckit-converge
+
+```text
+/speckit-converge {mg_id} (R6-271), preamble S8.
+```
+
+<a id="r6-272"></a>
+
+## R6-272 - Checks batch: governance core (architecture, Qt-free core, privacy, threat model)
+
+- **Brief**: theme T34 (Portable C++ tooling); Round 6 portable C++ tooling (scripts consolidation); kind build; cost offline; paper reasons C20-R3.
+- **Rules**: preamble (sha256 `dc8e36199b71732cec657869ad5e9ba191f1385fbd008fde4e8bcef0da7026e0`); GUI accessibility n/a; recorded LLM data no.
+- **Predecessors**: R6-260, R6-249, R6-250
+- **Tests (12)**: `governance.architecture`, `governance.architecture_negative`, `governance.qt_free_core`, `governance.qt_free_core_selftest`, `governance.qt_forward_decl`, `governance.qt_forward_decl_negative`, `governance.workspace_access`, `governance.workspace_access_negative`, `governance.accessibility_claims`, `governance.provider_privacy`, `governance.threat_model`, `governance.r6_repo_check_batch_parity`
+
+### Spec Kit prompts
+
+#### 1. /speckit-specify
+
+```text
+/speckit-specify {mg_id} (R6-272) SPECIFY_FEATURE_DIRECTORY={spec_dir} (from Step 0; create no other directory), preamble S1. Checks batch: governance core (architecture, Qt-free core, privacy, threat model).
+Why: theme T34 (Portable C++ tooling); informs paper reasons C20-R3 (inventory.md; moves no claim reason).
+Who: people and agents using the MidiGenesis CLI and MCP tools, and experiment runners.
+What must be true when done: Behaviour: the core guards run in C++ with unchanged verdicts.
+Acceptance scenarios: every listed CTest name still exists and passes on main, each negative test still fails on its planted defect, the parity record shows identical verdicts for all 7 ported scripts, `git ls-files` no longer lists them or their harnesses, and governance.r6_repo_check_batch_parity passes; tests named here pass.
+Failure that must be detectable: A guard verdict differs. Any of these means not done.
+```
+
+#### 2. /speckit-clarify
+
+```text
+/speckit-clarify {mg_id} (R6-272), preamble S2. Record these answers; ask nothing.
+Q1: Does this feature contact a provider or change offline behaviour? A: No. Offline only, zero outbound connections, 0 USD.
+```
+
+#### 3. /speckit-plan
+
+```text
+/speckit-plan {mg_id} (R6-272), preamble S3. Design: Port these checks to `mg_repo_check` subcommands (one subcommand per script, same options where the tests pass them, same defect wording where a test or a guide matches it) and switch their CTest registrations to the subcommand under the same test names: arch_check.py, qt_free_core_check.py, qt_forward_decl_check.py, workspace_access_check.py, accessibility_claims_check.py, provider_privacy_check.py, threat_check.py. governance.qt_free_core and governance.architecture are CLAUDE.md guards: their verdicts must not change, and the configure-time mg_core link check stays as it is. The Python harnesses under tests/scripts/ that drive the ported checks (the 'via harness' column of docs/lab/process/cleanup-2026-12/scripts-inventory.md) are folded in: a negative case becomes a fixture file plus a `WILL_FAIL` or `PASS_REGULAR_EXPRESSION` test, a multi-step case becomes a `cmake -P` driver; no harness stays in Python. Parity before deletion: before a Python or PowerShell file is deleted, its C++ or CMake replacement is run beside it on the current tree and on every planted negative fixture of its tests, and both verdicts (exit code and the defect lines) are recorded in .autonomy/evidence/<MG>/parity.md; the old file is deleted in the same commit that switches its CTest registration; `ctest --preset windows-msvc-release -N` lists exactly the same test names before and after (the list diff is recorded). Portable rule (owner, docs/lab/process/scripts-consolidation-plan.md): standard C++20 plus CMake and CTest only; no windows.h, COM, .NET, Win32 calls, `cmd` or `powershell` in the new code or its CMake; running programs, timeouts, logs and hashes go through CMake (`execute_process`, `file(SHA256)`, `string(JSON)`) and CTest (`TIMEOUT`, fixtures, `WILL_FAIL`, `PASS_REGULAR_EXPRESSION`, `SKIP_RETURN_CODE`); Qt-free, offline, no download. Checks and registrations only.
+Files: tools/repo_check/, tests/governance/CMakeLists.txt, scripts/arch_check.py, scripts/qt_free_core_check.py, scripts/qt_forward_decl_check.py, scripts/workspace_access_check.py, scripts/accessibility_claims_check.py, scripts/provider_privacy_check.py, scripts/threat_check.py. Boundary (P2): no src/ code (scripts, tests and docs only).
+Data and fixtures: The current tree; planted Qt include in core, planted architecture and privacy violations.
+Deliverables: the files above. Evidence: .autonomy/evidence/{mg_id}/parity.md.
+```
+
+#### 4. /speckit-checklist
+
+```text
+/speckit-checklist {mg_id} (R6-272), preamble S4. Domain sets: build.
+```
+
+##### 4.1 Checklist review (part of step 4, not a skill)
+
+Preamble S4.1 on `{spec_dir}/checklists/*.md` until 0 unchecked; commit WIP; then step 5.
+
+#### 5. /speckit-tasks
+
+```text
+/speckit-tasks {mg_id} (R6-272), preamble S5. Named tests (test-first): governance.architecture, governance.architecture_negative, governance.qt_free_core, governance.qt_free_core_selftest, governance.qt_forward_decl, governance.qt_forward_decl_negative, governance.workspace_access, governance.workspace_access_negative, governance.accessibility_claims, governance.provider_privacy, governance.threat_model, governance.r6_repo_check_batch_parity.
+```
+
+#### 6. /speckit-analyze
+
+```text
+/speckit-analyze {mg_id} (R6-272), preamble S6.
+```
+
+#### 7. /speckit-implement
+
+```text
+/speckit-implement {mg_id} (R6-272), preamble S7 and P5.
+Build windows-msvc-release and windows-msvc-core-release (belownormal, -j 8, no Debug), then the core-release tests.
+Count check: `ctest --preset windows-msvc-release -N -R "^(governance\.architecture|governance\.architecture_negative|governance\.qt_free_core|governance\.qt_free_core_selftest|governance\.qt_forward_decl|governance\.qt_forward_decl_negative|governance\.workspace_access|governance\.workspace_access_negative|governance\.accessibility_claims|governance\.provider_privacy|governance\.threat_model|governance\.r6_repo_check_batch_parity)"` gives Total Tests: 12. Run with `R6RX='^^(governance\.architecture^|governance\.architecture_negative^|governance\.qt_free_core^|governance\.qt_free_core_selftest^|governance\.qt_forward_decl^|governance\.qt_forward_decl_negative^|governance\.workspace_access^|governance\.workspace_access_negative^|governance\.accessibility_claims^|governance\.provider_privacy^|governance\.threat_model^|governance\.r6_repo_check_batch_parity)'`.
+```
+
+#### 8. /speckit-converge
+
+```text
+/speckit-converge {mg_id} (R6-272), preamble S8.
+```
+
+<a id="r6-273"></a>
+
+## R6-273 - Checks batch: user guides (guide facts, audit facts, audit fields, song and album guide)
+
+- **Brief**: theme T34 (Portable C++ tooling); Round 6 portable C++ tooling (scripts consolidation); kind build; cost offline; paper reasons C20-R3.
+- **Rules**: preamble (sha256 `dc8e36199b71732cec657869ad5e9ba191f1385fbd008fde4e8bcef0da7026e0`); GUI accessibility n/a; recorded LLM data no.
+- **Predecessors**: R6-260, R6-249, R6-250
+- **Tests (10)**: `docs.guide_ai_composer`, `docs.guide_developer_architecture`, `docs.guide_privacy_security`, `docs.guide_audit_facts`, `docs.guide_audit_facts_negative`, `docs.audit_fields`, `docs.audit_fields_selftest`, `docs.song_album_guide_mg640`, `docs.song_album_guide_negative`, `governance.r6_repo_check_batch_parity`
+
+### Spec Kit prompts
+
+#### 1. /speckit-specify
+
+```text
+/speckit-specify {mg_id} (R6-273) SPECIFY_FEATURE_DIRECTORY={spec_dir} (from Step 0; create no other directory), preamble S1. Checks batch: user guides (guide facts, audit facts, audit fields, song and album guide).
+Why: theme T34 (Portable C++ tooling); informs paper reasons C20-R3 (inventory.md; moves no claim reason).
+Who: people and agents using the MidiGenesis CLI and MCP tools, and experiment runners.
+What must be true when done: Behaviour: the guide checks run in C++ with unchanged verdicts.
+Acceptance scenarios: every listed CTest name still exists and passes on main, each negative test still fails on its planted defect, the parity record shows identical verdicts for all 4 ported scripts, `git ls-files` no longer lists them or their harnesses, and governance.r6_repo_check_batch_parity passes; tests named here pass.
+Failure that must be detectable: A verdict differs. Any of these means not done.
+```
+
+#### 2. /speckit-clarify
+
+```text
+/speckit-clarify {mg_id} (R6-273), preamble S2. Record these answers; ask nothing.
+Q1: Does this feature contact a provider or change offline behaviour? A: No. Offline only, zero outbound connections, 0 USD.
+```
+
+#### 3. /speckit-plan
+
+```text
+/speckit-plan {mg_id} (R6-273), preamble S3. Design: Port these checks to `mg_repo_check` subcommands (one subcommand per script, same options where the tests pass them, same defect wording where a test or a guide matches it) and switch their CTest registrations to the subcommand under the same test names: guide_facts_check.py, guide_audit_facts_check.py, audit_fields_doc_check.py, song_album_guide_check.py. song_album_guide_check's PENDING_IDS list is updated in the same commit (MG-636/637/638/641 passed). The Python harnesses under tests/scripts/ that drive the ported checks (the 'via harness' column of docs/lab/process/cleanup-2026-12/scripts-inventory.md) are folded in: a negative case becomes a fixture file plus a `WILL_FAIL` or `PASS_REGULAR_EXPRESSION` test, a multi-step case becomes a `cmake -P` driver; no harness stays in Python. Parity before deletion: before a Python or PowerShell file is deleted, its C++ or CMake replacement is run beside it on the current tree and on every planted negative fixture of its tests, and both verdicts (exit code and the defect lines) are recorded in .autonomy/evidence/<MG>/parity.md; the old file is deleted in the same commit that switches its CTest registration; `ctest --preset windows-msvc-release -N` lists exactly the same test names before and after (the list diff is recorded). Portable rule (owner, docs/lab/process/scripts-consolidation-plan.md): standard C++20 plus CMake and CTest only; no windows.h, COM, .NET, Win32 calls, `cmd` or `powershell` in the new code or its CMake; running programs, timeouts, logs and hashes go through CMake (`execute_process`, `file(SHA256)`, `string(JSON)`) and CTest (`TIMEOUT`, fixtures, `WILL_FAIL`, `PASS_REGULAR_EXPRESSION`, `SKIP_RETURN_CODE`); Qt-free, offline, no download. Checks and registrations only.
+Files: tools/repo_check/, tests/governance/CMakeLists.txt, tests/round5_song_album_guide.cmake, scripts/guide_facts_check.py, scripts/guide_audit_facts_check.py, scripts/audit_fields_doc_check.py, scripts/song_album_guide_check.py. Boundary (P2): no src/ code (scripts, tests and docs only).
+Data and fixtures: The current guides and planted wrong facts.
+Deliverables: the files above. Evidence: .autonomy/evidence/{mg_id}/parity.md.
+```
+
+#### 4. /speckit-checklist
+
+```text
+/speckit-checklist {mg_id} (R6-273), preamble S4. Domain sets: build.
+```
+
+##### 4.1 Checklist review (part of step 4, not a skill)
+
+Preamble S4.1 on `{spec_dir}/checklists/*.md` until 0 unchecked; commit WIP; then step 5.
+
+#### 5. /speckit-tasks
+
+```text
+/speckit-tasks {mg_id} (R6-273), preamble S5. Named tests (test-first): docs.guide_ai_composer, docs.guide_developer_architecture, docs.guide_privacy_security, docs.guide_audit_facts, docs.guide_audit_facts_negative, docs.audit_fields, docs.audit_fields_selftest, docs.song_album_guide_mg640, docs.song_album_guide_negative, governance.r6_repo_check_batch_parity.
+```
+
+#### 6. /speckit-analyze
+
+```text
+/speckit-analyze {mg_id} (R6-273), preamble S6.
+```
+
+#### 7. /speckit-implement
+
+```text
+/speckit-implement {mg_id} (R6-273), preamble S7 and P5.
+Build windows-msvc-release and windows-msvc-core-release (belownormal, -j 8, no Debug), then the core-release tests.
+Count check: `ctest --preset windows-msvc-release -N -R "^(docs\.guide_ai_composer|docs\.guide_developer_architecture|docs\.guide_privacy_security|docs\.guide_audit_facts|docs\.guide_audit_facts_negative|docs\.audit_fields|docs\.audit_fields_selftest|docs\.song_album_guide_mg640|docs\.song_album_guide_negative|governance\.r6_repo_check_batch_parity)"` gives Total Tests: 10. Run with `R6RX='^^(docs\.guide_ai_composer^|docs\.guide_developer_architecture^|docs\.guide_privacy_security^|docs\.guide_audit_facts^|docs\.guide_audit_facts_negative^|docs\.audit_fields^|docs\.audit_fields_selftest^|docs\.song_album_guide_mg640^|docs\.song_album_guide_negative^|governance\.r6_repo_check_batch_parity)'`.
+```
+
+#### 8. /speckit-converge
+
+```text
+/speckit-converge {mg_id} (R6-273), preamble S8.
+```
+
+<a id="r6-274"></a>
+
+## R6-274 - Checks batch: round 3-5 research and the round 3 guides
+
+- **Brief**: theme T34 (Portable C++ tooling); Round 6 portable C++ tooling (scripts consolidation); kind build; cost offline; paper reasons C20-R3.
+- **Rules**: preamble (sha256 `dc8e36199b71732cec657869ad5e9ba191f1385fbd008fde4e8bcef0da7026e0`); GUI accessibility n/a; recorded LLM data no.
+- **Predecessors**: R6-260, R6-249, R6-250
+- **Tests (6)**: `research.round3_mg304`, `docs.round4_research_mg583`, `docs.round5_research_mg613`, `docs.round5_research_negative`, `docs.round4_guide_mg604`, `governance.r6_repo_check_batch_parity`
+
+### Spec Kit prompts
+
+#### 1. /speckit-specify
+
+```text
+/speckit-specify {mg_id} (R6-274) SPECIFY_FEATURE_DIRECTORY={spec_dir} (from Step 0; create no other directory), preamble S1. Checks batch: round 3-5 research and the round 3 guides.
+Why: theme T34 (Portable C++ tooling); informs paper reasons C20-R3 (inventory.md; moves no claim reason).
+Who: people and agents using the MidiGenesis CLI and MCP tools, and experiment runners.
+What must be true when done: Behaviour: unchanged verdicts in C++.
+Acceptance scenarios: every listed CTest name still exists and passes on main, each negative test still fails on its planted defect, the parity record shows identical verdicts for all 5 ported scripts, `git ls-files` no longer lists them or their harnesses, and governance.r6_repo_check_batch_parity passes; tests named here pass.
+Failure that must be detectable: A verdict differs. Any of these means not done.
+```
+
+#### 2. /speckit-clarify
+
+```text
+/speckit-clarify {mg_id} (R6-274), preamble S2. Record these answers; ask nothing.
+Q1: Are all generated test names kept? A: Yes: every name from the foreach loops (research.round3_mg3NN, docs.round3_guide_mgNNN) is in the before/after -N list.
+Q2: Does this feature contact a provider or change offline behaviour? A: No. Offline only, zero outbound connections, 0 USD.
+```
+
+#### 3. /speckit-plan
+
+```text
+/speckit-plan {mg_id} (R6-274), preamble S3. Design: Port these checks to `mg_repo_check` subcommands (one subcommand per script, same options where the tests pass them, same defect wording where a test or a guide matches it) and switch their CTest registrations to the subcommand under the same test names: round3_research_check.py, round4_research_check.py, round5_research_check.py, round3_guides_check.py, and the source_register.py library they import (the C++ version lives in the helper layer). The Python harnesses under tests/scripts/ that drive the ported checks (the 'via harness' column of docs/lab/process/cleanup-2026-12/scripts-inventory.md) are folded in: a negative case becomes a fixture file plus a `WILL_FAIL` or `PASS_REGULAR_EXPRESSION` test, a multi-step case becomes a `cmake -P` driver; no harness stays in Python. Parity before deletion: before a Python or PowerShell file is deleted, its C++ or CMake replacement is run beside it on the current tree and on every planted negative fixture of its tests, and both verdicts (exit code and the defect lines) are recorded in .autonomy/evidence/<MG>/parity.md; the old file is deleted in the same commit that switches its CTest registration; `ctest --preset windows-msvc-release -N` lists exactly the same test names before and after (the list diff is recorded). Portable rule (owner, docs/lab/process/scripts-consolidation-plan.md): standard C++20 plus CMake and CTest only; no windows.h, COM, .NET, Win32 calls, `cmd` or `powershell` in the new code or its CMake; running programs, timeouts, logs and hashes go through CMake (`execute_process`, `file(SHA256)`, `string(JSON)`) and CTest (`TIMEOUT`, fixtures, `WILL_FAIL`, `PASS_REGULAR_EXPRESSION`, `SKIP_RETURN_CODE`); Qt-free, offline, no download. Checks and registrations only.
+Files: tools/repo_check/, tests/round3_research.cmake, tests/round4_research.cmake, tests/round5_research.cmake, tests/round3_guides.cmake, scripts/round3_research_check.py, scripts/round4_research_check.py, scripts/round5_research_check.py, scripts/round3_guides_check.py, scripts/source_register.py. Boundary (P2): no src/ code (scripts, tests and docs only).
+Data and fixtures: The current tree and planted negatives.
+Deliverables: the files above. Evidence: .autonomy/evidence/{mg_id}/parity.md.
+```
+
+#### 4. /speckit-checklist
+
+```text
+/speckit-checklist {mg_id} (R6-274), preamble S4. Domain sets: build.
+```
+
+##### 4.1 Checklist review (part of step 4, not a skill)
+
+Preamble S4.1 on `{spec_dir}/checklists/*.md` until 0 unchecked; commit WIP; then step 5.
+
+#### 5. /speckit-tasks
+
+```text
+/speckit-tasks {mg_id} (R6-274), preamble S5. Named tests (test-first): research.round3_mg304, docs.round4_research_mg583, docs.round5_research_mg613, docs.round5_research_negative, docs.round4_guide_mg604, governance.r6_repo_check_batch_parity.
+```
+
+#### 6. /speckit-analyze
+
+```text
+/speckit-analyze {mg_id} (R6-274), preamble S6.
+```
+
+#### 7. /speckit-implement
+
+```text
+/speckit-implement {mg_id} (R6-274), preamble S7 and P5.
+Build windows-msvc-release and windows-msvc-core-release (belownormal, -j 8, no Debug), then the core-release tests.
+Count check: `ctest --preset windows-msvc-release -N -R "^(research\.round3_mg304|docs\.round4_research_mg583|docs\.round5_research_mg613|docs\.round5_research_negative|docs\.round4_guide_mg604|governance\.r6_repo_check_batch_parity)"` gives Total Tests: 6. Run with `R6RX='^^(research\.round3_mg304^|docs\.round4_research_mg583^|docs\.round5_research_mg613^|docs\.round5_research_negative^|docs\.round4_guide_mg604^|governance\.r6_repo_check_batch_parity)'`.
+```
+
+#### 8. /speckit-converge
+
+```text
+/speckit-converge {mg_id} (R6-274), preamble S8.
+```
+
+<a id="r6-275"></a>
+
+## R6-275 - Checks batch: handoffs and the evaluation protocol
+
+- **Brief**: theme T34 (Portable C++ tooling); Round 6 portable C++ tooling (scripts consolidation); kind build; cost offline; paper reasons C20-R3.
+- **Rules**: preamble (sha256 `dc8e36199b71732cec657869ad5e9ba191f1385fbd008fde4e8bcef0da7026e0`); GUI accessibility n/a; recorded LLM data no.
+- **Predecessors**: R6-260, R6-249, R6-250
+- **Tests (6)**: `governance.handoff`, `governance.handoff_negative`, `docs.round5_handoff`, `docs.round5_handoff_negative`, `governance.evaluation_protocol`, `governance.r6_repo_check_batch_parity`
+
+### Spec Kit prompts
+
+#### 1. /speckit-specify
+
+```text
+/speckit-specify {mg_id} (R6-275) SPECIFY_FEATURE_DIRECTORY={spec_dir} (from Step 0; create no other directory), preamble S1. Checks batch: handoffs and the evaluation protocol.
+Why: theme T34 (Portable C++ tooling); informs paper reasons C20-R3 (inventory.md; moves no claim reason).
+Who: people and agents using the MidiGenesis CLI and MCP tools, and experiment runners.
+What must be true when done: Behaviour: unchanged verdicts in C++.
+Acceptance scenarios: every listed CTest name still exists and passes on main, each negative test still fails on its planted defect, the parity record shows identical verdicts for all 3 ported scripts, `git ls-files` no longer lists them or their harnesses, and governance.r6_repo_check_batch_parity passes; tests named here pass.
+Failure that must be detectable: A verdict differs. Any of these means not done.
+```
+
+#### 2. /speckit-clarify
+
+```text
+/speckit-clarify {mg_id} (R6-275), preamble S2. Record these answers; ask nothing.
+Q1: Does this feature contact a provider or change offline behaviour? A: No. Offline only, zero outbound connections, 0 USD.
+```
+
+#### 3. /speckit-plan
+
+```text
+/speckit-plan {mg_id} (R6-275), preamble S3. Design: Port these checks to `mg_repo_check` subcommands (one subcommand per script, same options where the tests pass them, same defect wording where a test or a guide matches it) and switch their CTest registrations to the subcommand under the same test names: handoff_check.py, round5_handoff_check.py, evaluation_protocol_check.py. The Python harnesses under tests/scripts/ that drive the ported checks (the 'via harness' column of docs/lab/process/cleanup-2026-12/scripts-inventory.md) are folded in: a negative case becomes a fixture file plus a `WILL_FAIL` or `PASS_REGULAR_EXPRESSION` test, a multi-step case becomes a `cmake -P` driver; no harness stays in Python. Parity before deletion: before a Python or PowerShell file is deleted, its C++ or CMake replacement is run beside it on the current tree and on every planted negative fixture of its tests, and both verdicts (exit code and the defect lines) are recorded in .autonomy/evidence/<MG>/parity.md; the old file is deleted in the same commit that switches its CTest registration; `ctest --preset windows-msvc-release -N` lists exactly the same test names before and after (the list diff is recorded). Portable rule (owner, docs/lab/process/scripts-consolidation-plan.md): standard C++20 plus CMake and CTest only; no windows.h, COM, .NET, Win32 calls, `cmd` or `powershell` in the new code or its CMake; running programs, timeouts, logs and hashes go through CMake (`execute_process`, `file(SHA256)`, `string(JSON)`) and CTest (`TIMEOUT`, fixtures, `WILL_FAIL`, `PASS_REGULAR_EXPRESSION`, `SKIP_RETURN_CODE`); Qt-free, offline, no download. Checks and registrations only.
+Files: tools/repo_check/, tests/governance/CMakeLists.txt, tests/round5_handoff.cmake, scripts/handoff_check.py, scripts/round5_handoff_check.py, scripts/evaluation_protocol_check.py. Boundary (P2): no src/ code (scripts, tests and docs only).
+Data and fixtures: The current tree and planted negatives.
+Deliverables: the files above. Evidence: .autonomy/evidence/{mg_id}/parity.md.
+```
+
+#### 4. /speckit-checklist
+
+```text
+/speckit-checklist {mg_id} (R6-275), preamble S4. Domain sets: build.
+```
+
+##### 4.1 Checklist review (part of step 4, not a skill)
+
+Preamble S4.1 on `{spec_dir}/checklists/*.md` until 0 unchecked; commit WIP; then step 5.
+
+#### 5. /speckit-tasks
+
+```text
+/speckit-tasks {mg_id} (R6-275), preamble S5. Named tests (test-first): governance.handoff, governance.handoff_negative, docs.round5_handoff, docs.round5_handoff_negative, governance.evaluation_protocol, governance.r6_repo_check_batch_parity.
+```
+
+#### 6. /speckit-analyze
+
+```text
+/speckit-analyze {mg_id} (R6-275), preamble S6.
+```
+
+#### 7. /speckit-implement
+
+```text
+/speckit-implement {mg_id} (R6-275), preamble S7 and P5.
+Build windows-msvc-release and windows-msvc-core-release (belownormal, -j 8, no Debug), then the core-release tests.
+Count check: `ctest --preset windows-msvc-release -N -R "^(governance\.handoff|governance\.handoff_negative|docs\.round5_handoff|docs\.round5_handoff_negative|governance\.evaluation_protocol|governance\.r6_repo_check_batch_parity)"` gives Total Tests: 6. Run with `R6RX='^^(governance\.handoff^|governance\.handoff_negative^|docs\.round5_handoff^|docs\.round5_handoff_negative^|governance\.evaluation_protocol^|governance\.r6_repo_check_batch_parity)'`.
+```
+
+#### 8. /speckit-converge
+
+```text
+/speckit-converge {mg_id} (R6-275), preamble S8.
+```
+
+<a id="r6-276"></a>
+
+## R6-276 - Checks batch: performance report checks
+
+- **Brief**: theme T34 (Portable C++ tooling); Round 6 portable C++ tooling (scripts consolidation); kind build; cost offline; paper reasons C20-R3.
+- **Rules**: preamble (sha256 `dc8e36199b71732cec657869ad5e9ba191f1385fbd008fde4e8bcef0da7026e0`); GUI accessibility n/a; recorded LLM data no.
+- **Predecessors**: R6-260, R6-249, R6-250
+- **Tests (5)**: `perf.studio_baseline_checker`, `perf.studio_baseline_record`, `perf.performance_gate_checker`, `perf.performance_gate_record`, `governance.r6_repo_check_batch_parity`
+
+### Spec Kit prompts
+
+#### 1. /speckit-specify
+
+```text
+/speckit-specify {mg_id} (R6-276) SPECIFY_FEATURE_DIRECTORY={spec_dir} (from Step 0; create no other directory), preamble S1. Checks batch: performance report checks.
+Why: theme T34 (Portable C++ tooling); informs paper reasons C20-R3 (inventory.md; moves no claim reason).
+Who: people and agents using the MidiGenesis CLI and MCP tools, and experiment runners.
+What must be true when done: Behaviour: unchanged verdicts in C++.
+Acceptance scenarios: every listed CTest name still exists and passes on main, each negative test still fails on its planted defect, the parity record shows identical verdicts for all 7 ported scripts, `git ls-files` no longer lists them or their harnesses, and governance.r6_repo_check_batch_parity passes; tests named here pass.
+Failure that must be detectable: A verdict differs. Any of these means not done.
+```
+
+#### 2. /speckit-clarify
+
+```text
+/speckit-clarify {mg_id} (R6-276), preamble S2. Record these answers; ask nothing.
+Q1: Does this feature contact a provider or change offline behaviour? A: No. Offline only, zero outbound connections, 0 USD.
+```
+
+#### 3. /speckit-plan
+
+```text
+/speckit-plan {mg_id} (R6-276), preamble S3. Design: Port these checks to `mg_repo_check` subcommands (one subcommand per script, same options where the tests pass them, same defect wording where a test or a guide matches it) and switch their CTest registrations to the subcommand under the same test names: frame_budget_check.py, interaction_latency_check.py, memory_budget_check.py, perf_baseline_check.py, performance_gate.py (run and compare), startup_resume_check.py, workspace_scale_check.py. The Python harnesses under tests/scripts/ that drive the ported checks (the 'via harness' column of docs/lab/process/cleanup-2026-12/scripts-inventory.md) are folded in: a negative case becomes a fixture file plus a `WILL_FAIL` or `PASS_REGULAR_EXPRESSION` test, a multi-step case becomes a `cmake -P` driver; no harness stays in Python. Parity before deletion: before a Python or PowerShell file is deleted, its C++ or CMake replacement is run beside it on the current tree and on every planted negative fixture of its tests, and both verdicts (exit code and the defect lines) are recorded in .autonomy/evidence/<MG>/parity.md; the old file is deleted in the same commit that switches its CTest registration; `ctest --preset windows-msvc-release -N` lists exactly the same test names before and after (the list diff is recorded). Portable rule (owner, docs/lab/process/scripts-consolidation-plan.md): standard C++20 plus CMake and CTest only; no windows.h, COM, .NET, Win32 calls, `cmd` or `powershell` in the new code or its CMake; running programs, timeouts, logs and hashes go through CMake (`execute_process`, `file(SHA256)`, `string(JSON)`) and CTest (`TIMEOUT`, fixtures, `WILL_FAIL`, `PASS_REGULAR_EXPRESSION`, `SKIP_RETURN_CODE`); Qt-free, offline, no download. Checks and registrations only.
+Files: tools/repo_check/, tests/performance.cmake, tests/perf/, scripts/frame_budget_check.py, scripts/interaction_latency_check.py, scripts/memory_budget_check.py, scripts/perf_baseline_check.py, scripts/performance_gate.py, scripts/startup_resume_check.py, scripts/workspace_scale_check.py. Boundary (P2): no src/ code (scripts, tests and docs only).
+Data and fixtures: Recorded perf reports and planted over-budget ones.
+Deliverables: the files above. Evidence: .autonomy/evidence/{mg_id}/parity.md.
+```
+
+#### 4. /speckit-checklist
+
+```text
+/speckit-checklist {mg_id} (R6-276), preamble S4. Domain sets: build.
+```
+
+##### 4.1 Checklist review (part of step 4, not a skill)
+
+Preamble S4.1 on `{spec_dir}/checklists/*.md` until 0 unchecked; commit WIP; then step 5.
+
+#### 5. /speckit-tasks
+
+```text
+/speckit-tasks {mg_id} (R6-276), preamble S5. Named tests (test-first): perf.studio_baseline_checker, perf.studio_baseline_record, perf.performance_gate_checker, perf.performance_gate_record, governance.r6_repo_check_batch_parity.
+```
+
+#### 6. /speckit-analyze
+
+```text
+/speckit-analyze {mg_id} (R6-276), preamble S6.
+```
+
+#### 7. /speckit-implement
+
+```text
+/speckit-implement {mg_id} (R6-276), preamble S7 and P5.
+Build windows-msvc-release and windows-msvc-core-release (belownormal, -j 8, no Debug), then the core-release tests.
+Count check: `ctest --preset windows-msvc-release -N -R "^(perf\.studio_baseline_checker|perf\.studio_baseline_record|perf\.performance_gate_checker|perf\.performance_gate_record|governance\.r6_repo_check_batch_parity)"` gives Total Tests: 5. Run with `R6RX='^^(perf\.studio_baseline_checker^|perf\.studio_baseline_record^|perf\.performance_gate_checker^|perf\.performance_gate_record^|governance\.r6_repo_check_batch_parity)'`.
+```
+
+#### 8. /speckit-converge
+
+```text
+/speckit-converge {mg_id} (R6-276), preamble S8.
+```
+
+<a id="r6-277"></a>
+
+## R6-277 - Checks batch: docs check, MGL grammar, release docs and online-offer docs
+
+- **Brief**: theme T34 (Portable C++ tooling); Round 6 portable C++ tooling (scripts consolidation); kind build; cost offline; paper reasons C20-R3.
+- **Rules**: preamble (sha256 `dc8e36199b71732cec657869ad5e9ba191f1385fbd008fde4e8bcef0da7026e0`); GUI accessibility n/a; recorded LLM data no.
+- **Predecessors**: R6-260, R6-249, R6-250
+- **Tests (7)**: `docs.check`, `docs.mgl_grammar_complete`, `docs.mgl_grammar_complete_negative`, `governance.release_docs`, `governance.release_docs_negative`, `docs.online_offer_policy`, `governance.r6_repo_check_batch_parity`
+
+### Spec Kit prompts
+
+#### 1. /speckit-specify
+
+```text
+/speckit-specify {mg_id} (R6-277) SPECIFY_FEATURE_DIRECTORY={spec_dir} (from Step 0; create no other directory), preamble S1. Checks batch: docs check, MGL grammar, release docs and online-offer docs.
+Why: theme T34 (Portable C++ tooling); informs paper reasons C20-R3 (inventory.md; moves no claim reason).
+Who: people and agents using the MidiGenesis CLI and MCP tools, and experiment runners.
+What must be true when done: Behaviour: unchanged verdicts in C++; documented commands are still executed and compared.
+Acceptance scenarios: every listed CTest name still exists and passes on main, each negative test still fails on its planted defect, the parity record shows identical verdicts for all 4 ported scripts, `git ls-files` no longer lists them or their harnesses, and governance.r6_repo_check_batch_parity passes; tests named here pass.
+Failure that must be detectable: A verdict differs. Any of these means not done.
+```
+
+#### 2. /speckit-clarify
+
+```text
+/speckit-clarify {mg_id} (R6-277), preamble S2. Record these answers; ask nothing.
+Q1: Does this feature contact a provider or change offline behaviour? A: No. Offline only, zero outbound connections, 0 USD.
+```
+
+#### 3. /speckit-plan
+
+```text
+/speckit-plan {mg_id} (R6-277), preamble S3. Design: Port these checks to `mg_repo_check` subcommands (one subcommand per script, same options where the tests pass them, same defect wording where a test or a guide matches it) and switch their CTest registrations to the subcommand under the same test names: docs_check.py (the program runs it verifies are executed by a `cmake -P` driver with execute_process; mg_repo_check compares the captured outputs), check_mgl_grammar_doc.py, release_docs_check.py, online_offer_docs_check.py. docs_check's sample regeneration keeps the sample files byte-identical. The Python harnesses under tests/scripts/ that drive the ported checks (the 'via harness' column of docs/lab/process/cleanup-2026-12/scripts-inventory.md) are folded in: a negative case becomes a fixture file plus a `WILL_FAIL` or `PASS_REGULAR_EXPRESSION` test, a multi-step case becomes a `cmake -P` driver; no harness stays in Python. Parity before deletion: before a Python or PowerShell file is deleted, its C++ or CMake replacement is run beside it on the current tree and on every planted negative fixture of its tests, and both verdicts (exit code and the defect lines) are recorded in .autonomy/evidence/<MG>/parity.md; the old file is deleted in the same commit that switches its CTest registration; `ctest --preset windows-msvc-release -N` lists exactly the same test names before and after (the list diff is recorded). Portable rule (owner, docs/lab/process/scripts-consolidation-plan.md): standard C++20 plus CMake and CTest only; no windows.h, COM, .NET, Win32 calls, `cmd` or `powershell` in the new code or its CMake; running programs, timeouts, logs and hashes go through CMake (`execute_process`, `file(SHA256)`, `string(JSON)`) and CTest (`TIMEOUT`, fixtures, `WILL_FAIL`, `PASS_REGULAR_EXPRESSION`, `SKIP_RETURN_CODE`); Qt-free, offline, no download. Checks and registrations only.
+Files: tools/repo_check/, tests/governance/CMakeLists.txt, tests/round4_online.cmake, scripts/docs_check.py, scripts/check_mgl_grammar_doc.py, scripts/release_docs_check.py, scripts/online_offer_docs_check.py. Boundary (P2): no src/ code (scripts, tests and docs only).
+Data and fixtures: The current docs and planted wrong commands, counts and links.
+Deliverables: the files above. Evidence: .autonomy/evidence/{mg_id}/parity.md.
+```
+
+#### 4. /speckit-checklist
+
+```text
+/speckit-checklist {mg_id} (R6-277), preamble S4. Domain sets: build.
+```
+
+##### 4.1 Checklist review (part of step 4, not a skill)
+
+Preamble S4.1 on `{spec_dir}/checklists/*.md` until 0 unchecked; commit WIP; then step 5.
+
+#### 5. /speckit-tasks
+
+```text
+/speckit-tasks {mg_id} (R6-277), preamble S5. Named tests (test-first): docs.check, docs.mgl_grammar_complete, docs.mgl_grammar_complete_negative, governance.release_docs, governance.release_docs_negative, docs.online_offer_policy, governance.r6_repo_check_batch_parity.
+```
+
+#### 6. /speckit-analyze
+
+```text
+/speckit-analyze {mg_id} (R6-277), preamble S6.
+```
+
+#### 7. /speckit-implement
+
+```text
+/speckit-implement {mg_id} (R6-277), preamble S7 and P5.
+Build windows-msvc-release and windows-msvc-core-release (belownormal, -j 8, no Debug), then the core-release tests.
+Count check: `ctest --preset windows-msvc-release -N -R "^(docs\.check|docs\.mgl_grammar_complete|docs\.mgl_grammar_complete_negative|governance\.release_docs|governance\.release_docs_negative|docs\.online_offer_policy|governance\.r6_repo_check_batch_parity)"` gives Total Tests: 7. Run with `R6RX='^^(docs\.check^|docs\.mgl_grammar_complete^|docs\.mgl_grammar_complete_negative^|governance\.release_docs^|governance\.release_docs_negative^|docs\.online_offer_policy^|governance\.r6_repo_check_batch_parity)'`.
+```
+
+#### 8. /speckit-converge
+
+```text
+/speckit-converge {mg_id} (R6-277), preamble S8.
+```
+
+<a id="r6-278"></a>
+
+## R6-278 - Checks batch: research register, source register and research review
+
+- **Brief**: theme T34 (Portable C++ tooling); Round 6 portable C++ tooling (scripts consolidation); kind build; cost offline; paper reasons C20-R3.
+- **Rules**: preamble (sha256 `dc8e36199b71732cec657869ad5e9ba191f1385fbd008fde4e8bcef0da7026e0`); GUI accessibility n/a; recorded LLM data no.
+- **Predecessors**: R6-260, R6-249, R6-250
+- **Tests (5)**: `governance.research_register`, `governance.source_register_duplicates`, `research.review_gate`, `governance.protocol`, `governance.r6_repo_check_batch_parity`
+
+### Spec Kit prompts
+
+#### 1. /speckit-specify
+
+```text
+/speckit-specify {mg_id} (R6-278) SPECIFY_FEATURE_DIRECTORY={spec_dir} (from Step 0; create no other directory), preamble S1. Checks batch: research register, source register and research review.
+Why: theme T34 (Portable C++ tooling); informs paper reasons C20-R3 (inventory.md; moves no claim reason).
+Who: people and agents using the MidiGenesis CLI and MCP tools, and experiment runners.
+What must be true when done: Behaviour: unchanged verdicts in C++.
+Acceptance scenarios: every listed CTest name still exists and passes on main, each negative test still fails on its planted defect, the parity record shows identical verdicts for all 4 ported scripts, `git ls-files` no longer lists them or their harnesses, and governance.r6_repo_check_batch_parity passes; tests named here pass.
+Failure that must be detectable: A verdict differs. Any of these means not done.
+```
+
+#### 2. /speckit-clarify
+
+```text
+/speckit-clarify {mg_id} (R6-278), preamble S2. Record these answers; ask nothing.
+Q1: Does this feature contact a provider or change offline behaviour? A: No. Offline only, zero outbound connections, 0 USD.
+```
+
+#### 3. /speckit-plan
+
+```text
+/speckit-plan {mg_id} (R6-278), preamble S3. Design: Port these checks to `mg_repo_check` subcommands (one subcommand per script, same options where the tests pass them, same defect wording where a test or a guide matches it) and switch their CTest registrations to the subcommand under the same test names: research_check.py, source_register_check.py, research_review_check.py, protocol_check.py. The Python harnesses under tests/scripts/ that drive the ported checks (the 'via harness' column of docs/lab/process/cleanup-2026-12/scripts-inventory.md) are folded in: a negative case becomes a fixture file plus a `WILL_FAIL` or `PASS_REGULAR_EXPRESSION` test, a multi-step case becomes a `cmake -P` driver; no harness stays in Python. Parity before deletion: before a Python or PowerShell file is deleted, its C++ or CMake replacement is run beside it on the current tree and on every planted negative fixture of its tests, and both verdicts (exit code and the defect lines) are recorded in .autonomy/evidence/<MG>/parity.md; the old file is deleted in the same commit that switches its CTest registration; `ctest --preset windows-msvc-release -N` lists exactly the same test names before and after (the list diff is recorded). Portable rule (owner, docs/lab/process/scripts-consolidation-plan.md): standard C++20 plus CMake and CTest only; no windows.h, COM, .NET, Win32 calls, `cmd` or `powershell` in the new code or its CMake; running programs, timeouts, logs and hashes go through CMake (`execute_process`, `file(SHA256)`, `string(JSON)`) and CTest (`TIMEOUT`, fixtures, `WILL_FAIL`, `PASS_REGULAR_EXPRESSION`, `SKIP_RETURN_CODE`); Qt-free, offline, no download. Checks and registrations only.
+Files: tools/repo_check/, tests/governance/CMakeLists.txt, tests/round3_research.cmake, scripts/research_check.py, scripts/source_register_check.py, scripts/research_review_check.py, scripts/protocol_check.py. Boundary (P2): no src/ code (scripts, tests and docs only).
+Data and fixtures: The current registers and planted duplicates.
+Deliverables: the files above. Evidence: .autonomy/evidence/{mg_id}/parity.md.
+```
+
+#### 4. /speckit-checklist
+
+```text
+/speckit-checklist {mg_id} (R6-278), preamble S4. Domain sets: build.
+```
+
+##### 4.1 Checklist review (part of step 4, not a skill)
+
+Preamble S4.1 on `{spec_dir}/checklists/*.md` until 0 unchecked; commit WIP; then step 5.
+
+#### 5. /speckit-tasks
+
+```text
+/speckit-tasks {mg_id} (R6-278), preamble S5. Named tests (test-first): governance.research_register, governance.source_register_duplicates, research.review_gate, governance.protocol, governance.r6_repo_check_batch_parity.
+```
+
+#### 6. /speckit-analyze
+
+```text
+/speckit-analyze {mg_id} (R6-278), preamble S6.
+```
+
+#### 7. /speckit-implement
+
+```text
+/speckit-implement {mg_id} (R6-278), preamble S7 and P5.
+Build windows-msvc-release and windows-msvc-core-release (belownormal, -j 8, no Debug), then the core-release tests.
+Count check: `ctest --preset windows-msvc-release -N -R "^(governance\.research_register|governance\.source_register_duplicates|research\.review_gate|governance\.protocol|governance\.r6_repo_check_batch_parity)"` gives Total Tests: 5. Run with `R6RX='^^(governance\.research_register^|governance\.source_register_duplicates^|research\.review_gate^|governance\.protocol^|governance\.r6_repo_check_batch_parity)'`.
+```
+
+#### 8. /speckit-converge
+
+```text
+/speckit-converge {mg_id} (R6-278), preamble S8.
+```
+
+<a id="r6-279"></a>
+
+## R6-279 - Checks batch: round 4 and 5 doc checks (panel reference, A/B guides, journeys, accessibility gate)
+
+- **Brief**: theme T34 (Portable C++ tooling); Round 6 portable C++ tooling (scripts consolidation); kind build; cost offline; paper reasons C20-R3.
+- **Rules**: preamble (sha256 `dc8e36199b71732cec657869ad5e9ba191f1385fbd008fde4e8bcef0da7026e0`); GUI accessibility n/a; recorded LLM data no.
+- **Predecessors**: R6-260, R6-249, R6-250
+- **Tests (9)**: `docs.panel_reference`, `docs.prompt_kit_ab_mg625`, `docs.prompt_kit_ab_negative`, `docs.songwriter_guide_ab_mg628`, `docs.songwriter_guide_ab_negative`, `docs.round4_scripted_journeys`, `docs.round4_scripted_journeys_negative`, `governance.round4_accessibility_gate`, `governance.r6_repo_check_batch_parity`
+
+### Spec Kit prompts
+
+#### 1. /speckit-specify
+
+```text
+/speckit-specify {mg_id} (R6-279) SPECIFY_FEATURE_DIRECTORY={spec_dir} (from Step 0; create no other directory), preamble S1. Checks batch: round 4 and 5 doc checks (panel reference, A/B guides, journeys, accessibility gate).
+Why: theme T34 (Portable C++ tooling); informs paper reasons C20-R3 (inventory.md; moves no claim reason).
+Who: people and agents using the MidiGenesis CLI and MCP tools, and experiment runners.
+What must be true when done: Behaviour: unchanged verdicts in C++.
+Acceptance scenarios: every listed CTest name still exists and passes on main, each negative test still fails on its planted defect, the parity record shows identical verdicts for all 5 ported scripts, `git ls-files` no longer lists them or their harnesses, and governance.r6_repo_check_batch_parity passes; tests named here pass.
+Failure that must be detectable: A verdict differs. Any of these means not done.
+```
+
+#### 2. /speckit-clarify
+
+```text
+/speckit-clarify {mg_id} (R6-279), preamble S2. Record these answers; ask nothing.
+Q1: Does this feature contact a provider or change offline behaviour? A: No. Offline only, zero outbound connections, 0 USD.
+```
+
+#### 3. /speckit-plan
+
+```text
+/speckit-plan {mg_id} (R6-279), preamble S3. Design: Port these checks to `mg_repo_check` subcommands (one subcommand per script, same options where the tests pass them, same defect wording where a test or a guide matches it) and switch their CTest registrations to the subcommand under the same test names: panel_reference.py, prompt_kit_ab_check.py, songwriter_guide_ab_check.py, round4_journeys_report.py, round4_accessibility_gate_check.py. The Python harnesses under tests/scripts/ that drive the ported checks (the 'via harness' column of docs/lab/process/cleanup-2026-12/scripts-inventory.md) are folded in: a negative case becomes a fixture file plus a `WILL_FAIL` or `PASS_REGULAR_EXPRESSION` test, a multi-step case becomes a `cmake -P` driver; no harness stays in Python. Parity before deletion: before a Python or PowerShell file is deleted, its C++ or CMake replacement is run beside it on the current tree and on every planted negative fixture of its tests, and both verdicts (exit code and the defect lines) are recorded in .autonomy/evidence/<MG>/parity.md; the old file is deleted in the same commit that switches its CTest registration; `ctest --preset windows-msvc-release -N` lists exactly the same test names before and after (the list diff is recorded). Portable rule (owner, docs/lab/process/scripts-consolidation-plan.md): standard C++20 plus CMake and CTest only; no windows.h, COM, .NET, Win32 calls, `cmd` or `powershell` in the new code or its CMake; running programs, timeouts, logs and hashes go through CMake (`execute_process`, `file(SHA256)`, `string(JSON)`) and CTest (`TIMEOUT`, fixtures, `WILL_FAIL`, `PASS_REGULAR_EXPRESSION`, `SKIP_RETURN_CODE`); Qt-free, offline, no download. Checks and registrations only.
+Files: tools/repo_check/, tests/governance/CMakeLists.txt, tests/round5_prompt_kit.cmake, tests/round5_songwriter_guide.cmake, scripts/panel_reference.py, scripts/prompt_kit_ab_check.py, scripts/songwriter_guide_ab_check.py, scripts/round4_journeys_report.py, scripts/round4_accessibility_gate_check.py. Boundary (P2): no src/ code (scripts, tests and docs only).
+Data and fixtures: The current docs and planted negatives.
+Deliverables: the files above. Evidence: .autonomy/evidence/{mg_id}/parity.md.
+```
+
+#### 4. /speckit-checklist
+
+```text
+/speckit-checklist {mg_id} (R6-279), preamble S4. Domain sets: build.
+```
+
+##### 4.1 Checklist review (part of step 4, not a skill)
+
+Preamble S4.1 on `{spec_dir}/checklists/*.md` until 0 unchecked; commit WIP; then step 5.
+
+#### 5. /speckit-tasks
+
+```text
+/speckit-tasks {mg_id} (R6-279), preamble S5. Named tests (test-first): docs.panel_reference, docs.prompt_kit_ab_mg625, docs.prompt_kit_ab_negative, docs.songwriter_guide_ab_mg628, docs.songwriter_guide_ab_negative, docs.round4_scripted_journeys, docs.round4_scripted_journeys_negative, governance.round4_accessibility_gate, governance.r6_repo_check_batch_parity.
+```
+
+#### 6. /speckit-analyze
+
+```text
+/speckit-analyze {mg_id} (R6-279), preamble S6.
+```
+
+#### 7. /speckit-implement
+
+```text
+/speckit-implement {mg_id} (R6-279), preamble S7 and P5.
+Build windows-msvc-release and windows-msvc-core-release (belownormal, -j 8, no Debug), then the core-release tests.
+Count check: `ctest --preset windows-msvc-release -N -R "^(docs\.panel_reference|docs\.prompt_kit_ab_mg625|docs\.prompt_kit_ab_negative|docs\.songwriter_guide_ab_mg628|docs\.songwriter_guide_ab_negative|docs\.round4_scripted_journeys|docs\.round4_scripted_journeys_negative|governance\.round4_accessibility_gate|governance\.r6_repo_check_batch_parity)"` gives Total Tests: 9. Run with `R6RX='^^(docs\.panel_reference^|docs\.prompt_kit_ab_mg625^|docs\.prompt_kit_ab_negative^|docs\.songwriter_guide_ab_mg628^|docs\.songwriter_guide_ab_negative^|docs\.round4_scripted_journeys^|docs\.round4_scripted_journeys_negative^|governance\.round4_accessibility_gate^|governance\.r6_repo_check_batch_parity)'`.
+```
+
+#### 8. /speckit-converge
+
+```text
+/speckit-converge {mg_id} (R6-279), preamble S8.
+```
+
+<a id="r6-280"></a>
+
+## R6-280 - Checks batch: metric validity table, role toolsets doc and DAW report comparers
+
+- **Brief**: theme T34 (Portable C++ tooling); Round 6 portable C++ tooling (scripts consolidation); kind build; cost offline; paper reasons C20-R3.
+- **Rules**: preamble (sha256 `dc8e36199b71732cec657869ad5e9ba191f1385fbd008fde4e8bcef0da7026e0`); GUI accessibility n/a; recorded LLM data no.
+- **Predecessors**: R6-260, R6-286, R6-249, R6-250
+- **Tests (5)**: `governance.r6_metric_validity_table`, `core.role_toolsets_doc`, `governance.daw_reaper_reports`, `governance.daw_ableton_reports`, `governance.r6_repo_check_batch_parity`
+
+### Spec Kit prompts
+
+#### 1. /speckit-specify
+
+```text
+/speckit-specify {mg_id} (R6-280) SPECIFY_FEATURE_DIRECTORY={spec_dir} (from Step 0; create no other directory), preamble S1. Checks batch: metric validity table, role toolsets doc and DAW report comparers.
+Why: theme T34 (Portable C++ tooling); informs paper reasons C20-R3 (inventory.md; moves no claim reason).
+Who: people and agents using the MidiGenesis CLI and MCP tools, and experiment runners.
+What must be true when done: Behaviour: unchanged verdicts and generated files in C++.
+Acceptance scenarios: every listed CTest name still exists and passes on main, each negative test still fails on its planted defect, the parity record shows identical verdicts for all 4 ported scripts, `git ls-files` no longer lists them or their harnesses, and governance.r6_repo_check_batch_parity passes; tests named here pass.
+Failure that must be detectable: A verdict or generated byte differs. Any of these means not done.
+```
+
+#### 2. /speckit-clarify
+
+```text
+/speckit-clarify {mg_id} (R6-280), preamble S2. Record these answers; ask nothing.
+Q1: Does this feature contact a provider or change offline behaviour? A: No. Offline only, zero outbound connections, 0 USD.
+```
+
+#### 3. /speckit-plan
+
+```text
+/speckit-plan {mg_id} (R6-280), preamble S3. Design: Port these checks to `mg_repo_check` subcommands (one subcommand per script, same options where the tests pass them, same defect wording where a test or a guide matches it) and switch their CTest registrations to the subcommand under the same test names: metric_validity_table.py (generator and check; generated table byte-identical), role_toolsets_doc.py (generated doc byte-identical), daw/reaper_report_compare.py and daw/ableton_report_compare.py (they compare stored DAW reports with an independent SMF reader: the C++ comparer uses the independent C++ SMF oracle (R6-286), not mg_core's reader). The Python harnesses under tests/scripts/ that drive the ported checks (the 'via harness' column of docs/lab/process/cleanup-2026-12/scripts-inventory.md) are folded in: a negative case becomes a fixture file plus a `WILL_FAIL` or `PASS_REGULAR_EXPRESSION` test, a multi-step case becomes a `cmake -P` driver; no harness stays in Python. Parity before deletion: before a Python or PowerShell file is deleted, its C++ or CMake replacement is run beside it on the current tree and on every planted negative fixture of its tests, and both verdicts (exit code and the defect lines) are recorded in .autonomy/evidence/<MG>/parity.md; the old file is deleted in the same commit that switches its CTest registration; `ctest --preset windows-msvc-release -N` lists exactly the same test names before and after (the list diff is recorded). Portable rule (owner, docs/lab/process/scripts-consolidation-plan.md): standard C++20 plus CMake and CTest only; no windows.h, COM, .NET, Win32 calls, `cmd` or `powershell` in the new code or its CMake; running programs, timeouts, logs and hashes go through CMake (`execute_process`, `file(SHA256)`, `string(JSON)`) and CTest (`TIMEOUT`, fixtures, `WILL_FAIL`, `PASS_REGULAR_EXPRESSION`, `SKIP_RETURN_CODE`); Qt-free, offline, no download. Checks and registrations only.
+Files: tools/repo_check/, tests/r6_metric_validity.cmake, tests/mcp/CMakeLists.txt, tests/governance/CMakeLists.txt, scripts/metric_validity_table.py, scripts/role_toolsets_doc.py, scripts/daw/reaper_report_compare.py, scripts/daw/ableton_report_compare.py. Boundary (P2): no src/ code (scripts, tests and docs only).
+Data and fixtures: The stored DAW reports and planted mismatches.
+Deliverables: the files above. Evidence: .autonomy/evidence/{mg_id}/parity.md.
+```
+
+#### 4. /speckit-checklist
+
+```text
+/speckit-checklist {mg_id} (R6-280), preamble S4. Domain sets: build.
+```
+
+##### 4.1 Checklist review (part of step 4, not a skill)
+
+Preamble S4.1 on `{spec_dir}/checklists/*.md` until 0 unchecked; commit WIP; then step 5.
+
+#### 5. /speckit-tasks
+
+```text
+/speckit-tasks {mg_id} (R6-280), preamble S5. Named tests (test-first): governance.r6_metric_validity_table, core.role_toolsets_doc, governance.daw_reaper_reports, governance.daw_ableton_reports, governance.r6_repo_check_batch_parity.
+```
+
+#### 6. /speckit-analyze
+
+```text
+/speckit-analyze {mg_id} (R6-280), preamble S6.
+```
+
+#### 7. /speckit-implement
+
+```text
+/speckit-implement {mg_id} (R6-280), preamble S7 and P5.
+Build windows-msvc-release and windows-msvc-core-release (belownormal, -j 8, no Debug), then the core-release tests.
+Count check: `ctest --preset windows-msvc-release -N -R "^(governance\.r6_metric_validity_table|core\.role_toolsets_doc|governance\.daw_reaper_reports|governance\.daw_ableton_reports|governance\.r6_repo_check_batch_parity)"` gives Total Tests: 5. Run with `R6RX='^^(governance\.r6_metric_validity_table^|core\.role_toolsets_doc^|governance\.daw_reaper_reports^|governance\.daw_ableton_reports^|governance\.r6_repo_check_batch_parity)'`.
+```
+
+#### 8. /speckit-converge
+
+```text
+/speckit-converge {mg_id} (R6-280), preamble S8.
+```
+
+<a id="r6-281"></a>
+
+## R6-281 - Release tools: Qt attribution at install, package check, SBOM and distribution
+
+- **Brief**: theme T34 (Portable C++ tooling); Round 6 portable C++ tooling (scripts consolidation); kind build; cost offline; paper reasons C20-R3.
+- **Rules**: preamble (sha256 `dc8e36199b71732cec657869ad5e9ba191f1385fbd008fde4e8bcef0da7026e0`); GUI accessibility n/a; recorded LLM data no.
+- **Predecessors**: R6-260, R6-249, R6-250
+- **Tests (5)**: `governance.qt_attribution`, `governance.sbom`, `governance.distribution`, `governance.r6_install_without_python`, `governance.r6_repo_check_batch_parity`
+
+### Spec Kit prompts
+
+#### 1. /speckit-specify
+
+```text
+/speckit-specify {mg_id} (R6-281) SPECIFY_FEATURE_DIRECTORY={spec_dir} (from Step 0; create no other directory), preamble S1. Release tools: Qt attribution at install, package check, SBOM and distribution.
+Why: theme T34 (Portable C++ tooling); informs paper reasons C20-R3 (inventory.md; moves no claim reason).
+Who: people and agents using the MidiGenesis CLI and MCP tools, and experiment runners.
+What must be true when done: Behaviour: packaging needs only CMake and the C++ tools.
+Acceptance scenarios: an install with Python removed from PATH succeeds and writes the same attribution page, SBOM and package report as before (byte comparison recorded); the listed tests keep names and verdicts; tests named here pass.
+Failure that must be detectable: An install needs Python or a release file changes. Any of these means not done.
+```
+
+#### 2. /speckit-clarify
+
+```text
+/speckit-clarify {mg_id} (R6-281), preamble S2. Record these answers; ask nothing.
+Q1: Is Qt documentation still needed? A: Yes, as today (owner OD-3); only the tool that reads it changes.
+Q2: Does this feature contact a provider or change offline behaviour? A: No. Offline only, zero outbound connections, 0 USD.
+```
+
+#### 3. /speckit-plan
+
+```text
+/speckit-plan {mg_id} (R6-281), preamble S3. Design: Port these checks to `mg_repo_check` subcommands (one subcommand per script, same options where the tests pass them, same defect wording where a test or a guide matches it) and switch their CTest registrations to the subcommand under the same test names: check_package.py, sbom.py, distribution_check.py; qt_attribution.py becomes cmake/qt_attribution.cmake run by install(CODE) (cmake/MidiGenesisInstall.cmake:97), so packaging needs no Python. The installed attribution page, the SBOM and the package report are byte-identical to the Python output for the same install tree. The Python harnesses under tests/scripts/ that drive the ported checks (the 'via harness' column of docs/lab/process/cleanup-2026-12/scripts-inventory.md) are folded in: a negative case becomes a fixture file plus a `WILL_FAIL` or `PASS_REGULAR_EXPRESSION` test, a multi-step case becomes a `cmake -P` driver; no harness stays in Python. Parity before deletion: before a Python or PowerShell file is deleted, its C++ or CMake replacement is run beside it on the current tree and on every planted negative fixture of its tests, and both verdicts (exit code and the defect lines) are recorded in .autonomy/evidence/<MG>/parity.md; the old file is deleted in the same commit that switches its CTest registration; `ctest --preset windows-msvc-release -N` lists exactly the same test names before and after (the list diff is recorded). Portable rule (owner, docs/lab/process/scripts-consolidation-plan.md): standard C++20 plus CMake and CTest only; no windows.h, COM, .NET, Win32 calls, `cmd` or `powershell` in the new code or its CMake; running programs, timeouts, logs and hashes go through CMake (`execute_process`, `file(SHA256)`, `string(JSON)`) and CTest (`TIMEOUT`, fixtures, `WILL_FAIL`, `PASS_REGULAR_EXPRESSION`, `SKIP_RETURN_CODE`); Qt-free, offline, no download. CMake install code and checks.
+Files: tools/repo_check/, cmake/MidiGenesisInstall.cmake, cmake/qt_attribution.cmake, tests/governance/CMakeLists.txt, scripts/qt_attribution.py, scripts/check_package.py, scripts/sbom.py, scripts/distribution_check.py. Boundary (P2): no src/ code (scripts, tests and docs only).
+Data and fixtures: One install tree at the base commit.
+Deliverables: the files above. Evidence: .autonomy/evidence/{mg_id}/parity.md.
+```
+
+#### 4. /speckit-checklist
+
+```text
+/speckit-checklist {mg_id} (R6-281), preamble S4. Domain sets: build.
+```
+
+##### 4.1 Checklist review (part of step 4, not a skill)
+
+Preamble S4.1 on `{spec_dir}/checklists/*.md` until 0 unchecked; commit WIP; then step 5.
+
+#### 5. /speckit-tasks
+
+```text
+/speckit-tasks {mg_id} (R6-281), preamble S5. Named tests (test-first): governance.qt_attribution, governance.sbom, governance.distribution, governance.r6_install_without_python, governance.r6_repo_check_batch_parity.
+```
+
+#### 6. /speckit-analyze
+
+```text
+/speckit-analyze {mg_id} (R6-281), preamble S6.
+```
+
+#### 7. /speckit-implement
+
+```text
+/speckit-implement {mg_id} (R6-281), preamble S7 and P5.
+Build windows-msvc-release and windows-msvc-core-release (belownormal, -j 8, no Debug), then the core-release tests.
+Count check: `ctest --preset windows-msvc-release -N -R "^(governance\.qt_attribution|governance\.sbom|governance\.distribution|governance\.r6_install_without_python|governance\.r6_repo_check_batch_parity)"` gives Total Tests: 5. Run with `R6RX='^^(governance\.qt_attribution^|governance\.sbom^|governance\.distribution^|governance\.r6_install_without_python^|governance\.r6_repo_check_batch_parity)'`.
+```
+
+#### 8. /speckit-converge
+
+```text
+/speckit-converge {mg_id} (R6-281), preamble S8.
+```
+
+<a id="r6-282"></a>
+
+## R6-282 - Release tools: offline probe, release readiness and the release regression runner
+
+- **Brief**: theme T34 (Portable C++ tooling); Round 6 portable C++ tooling (scripts consolidation); kind build; cost offline; paper reasons C20-R3.
+- **Rules**: preamble (sha256 `dc8e36199b71732cec657869ad5e9ba191f1385fbd008fde4e8bcef0da7026e0`); GUI accessibility n/a; recorded LLM data no.
+- **Predecessors**: R6-260, R6-249, R6-250
+- **Tests (4)**: `governance.offline_probe_selftest`, `release.offline_pre_acceptance`, `governance.release_readiness`, `governance.r6_repo_check_batch_parity`
+
+### Spec Kit prompts
+
+#### 1. /speckit-specify
+
+```text
+/speckit-specify {mg_id} (R6-282) SPECIFY_FEATURE_DIRECTORY={spec_dir} (from Step 0; create no other directory), preamble S1. Release tools: offline probe, release readiness and the release regression runner.
+Why: theme T34 (Portable C++ tooling); informs paper reasons C20-R3 (inventory.md; moves no claim reason).
+Who: people and agents using the MidiGenesis CLI and MCP tools, and experiment runners.
+What must be true when done: Behaviour: unchanged verdicts in C++ and CMake.
+Acceptance scenarios: every listed CTest name still exists and passes on main, each negative test still fails on its planted defect, the parity record shows identical verdicts for all 3 ported scripts, `git ls-files` no longer lists them or their harnesses, and governance.r6_repo_check_batch_parity passes; tests named here pass.
+Failure that must be detectable: A verdict differs. Any of these means not done.
+```
+
+#### 2. /speckit-clarify
+
+```text
+/speckit-clarify {mg_id} (R6-282), preamble S2. Record these answers; ask nothing.
+Q1: Does the offline probe open a connection? A: No: it inspects binaries and configuration offline, as today.
+Q2: Does this feature contact a provider or change offline behaviour? A: No. Offline only, zero outbound connections, 0 USD.
+```
+
+#### 3. /speckit-plan
+
+```text
+/speckit-plan {mg_id} (R6-282), preamble S3. Design: Port these checks to `mg_repo_check` subcommands (one subcommand per script, same options where the tests pass them, same defect wording where a test or a guide matches it) and switch their CTest registrations to the subcommand under the same test names: offline_probe.py, release_readiness.py; release_regression.ps1 becomes cmake/release_regression.cmake (per-step TEMP/TMP through execute_process ENVIRONMENT, same manifest keys). The Python harnesses under tests/scripts/ that drive the ported checks (the 'via harness' column of docs/lab/process/cleanup-2026-12/scripts-inventory.md) are folded in: a negative case becomes a fixture file plus a `WILL_FAIL` or `PASS_REGULAR_EXPRESSION` test, a multi-step case becomes a `cmake -P` driver; no harness stays in Python. Parity before deletion: before a Python or PowerShell file is deleted, its C++ or CMake replacement is run beside it on the current tree and on every planted negative fixture of its tests, and both verdicts (exit code and the defect lines) are recorded in .autonomy/evidence/<MG>/parity.md; the old file is deleted in the same commit that switches its CTest registration; `ctest --preset windows-msvc-release -N` lists exactly the same test names before and after (the list diff is recorded). Portable rule (owner, docs/lab/process/scripts-consolidation-plan.md): standard C++20 plus CMake and CTest only; no windows.h, COM, .NET, Win32 calls, `cmd` or `powershell` in the new code or its CMake; running programs, timeouts, logs and hashes go through CMake (`execute_process`, `file(SHA256)`, `string(JSON)`) and CTest (`TIMEOUT`, fixtures, `WILL_FAIL`, `PASS_REGULAR_EXPRESSION`, `SKIP_RETURN_CODE`); Qt-free, offline, no download. Checks, CMake script and registrations.
+Files: tools/repo_check/, cmake/release_regression.cmake, tests/governance/CMakeLists.txt, tests/regression/CMakeLists.txt, scripts/offline_probe.py, scripts/release_readiness.py, scripts/release_regression.ps1. Boundary (P2): no src/ code (scripts, tests and docs only).
+Data and fixtures: The current tree and planted negatives.
+Deliverables: the files above. Evidence: .autonomy/evidence/{mg_id}/parity.md.
+```
+
+#### 4. /speckit-checklist
+
+```text
+/speckit-checklist {mg_id} (R6-282), preamble S4. Domain sets: build.
+```
+
+##### 4.1 Checklist review (part of step 4, not a skill)
+
+Preamble S4.1 on `{spec_dir}/checklists/*.md` until 0 unchecked; commit WIP; then step 5.
+
+#### 5. /speckit-tasks
+
+```text
+/speckit-tasks {mg_id} (R6-282), preamble S5. Named tests (test-first): governance.offline_probe_selftest, release.offline_pre_acceptance, governance.release_readiness, governance.r6_repo_check_batch_parity.
+```
+
+#### 6. /speckit-analyze
+
+```text
+/speckit-analyze {mg_id} (R6-282), preamble S6.
+```
+
+#### 7. /speckit-implement
+
+```text
+/speckit-implement {mg_id} (R6-282), preamble S7 and P5.
+Build windows-msvc-release and windows-msvc-core-release (belownormal, -j 8, no Debug), then the core-release tests.
+Count check: `ctest --preset windows-msvc-release -N -R "^(governance\.offline_probe_selftest|release\.offline_pre_acceptance|governance\.release_readiness|governance\.r6_repo_check_batch_parity)"` gives Total Tests: 4. Run with `R6RX='^^(governance\.offline_probe_selftest^|release\.offline_pre_acceptance^|governance\.release_readiness^|governance\.r6_repo_check_batch_parity)'`.
+```
+
+#### 8. /speckit-converge
+
+```text
+/speckit-converge {mg_id} (R6-282), preamble S8.
+```
+
+<a id="r6-283"></a>
+
+## R6-283 - Release tools: gate evidence and the quality gate
+
+- **Brief**: theme T34 (Portable C++ tooling); Round 6 portable C++ tooling (scripts consolidation); kind build; cost offline; paper reasons C20-R3.
+- **Rules**: preamble (sha256 `dc8e36199b71732cec657869ad5e9ba191f1385fbd008fde4e8bcef0da7026e0`); GUI accessibility n/a; recorded LLM data no.
+- **Predecessors**: R6-260, R6-249, R6-250
+- **Tests (4)**: `governance.gate_evidence`, `governance.gate_evidence_negative`, `governance.quality_gate`, `governance.r6_repo_check_batch_parity`
+
+### Spec Kit prompts
+
+#### 1. /speckit-specify
+
+```text
+/speckit-specify {mg_id} (R6-283) SPECIFY_FEATURE_DIRECTORY={spec_dir} (from Step 0; create no other directory), preamble S1. Release tools: gate evidence and the quality gate.
+Why: theme T34 (Portable C++ tooling); informs paper reasons C20-R3 (inventory.md; moves no claim reason).
+Who: people and agents using the MidiGenesis CLI and MCP tools, and experiment runners.
+What must be true when done: Behaviour: unchanged verdicts in C++.
+Acceptance scenarios: every listed CTest name still exists and passes on main, each negative test still fails on its planted defect, the parity record shows identical verdicts for all 2 ported scripts, `git ls-files` no longer lists them or their harnesses, and governance.r6_repo_check_batch_parity passes; tests named here pass.
+Failure that must be detectable: A verdict differs. Any of these means not done.
+```
+
+#### 2. /speckit-clarify
+
+```text
+/speckit-clarify {mg_id} (R6-283), preamble S2. Record these answers; ask nothing.
+Q1: Does this feature contact a provider or change offline behaviour? A: No. Offline only, zero outbound connections, 0 USD.
+```
+
+#### 3. /speckit-plan
+
+```text
+/speckit-plan {mg_id} (R6-283), preamble S3. Design: Port these checks to `mg_repo_check` subcommands (one subcommand per script, same options where the tests pass them, same defect wording where a test or a guide matches it) and switch their CTest registrations to the subcommand under the same test names: gate_evidence_check.py, quality_gate.py. The Python harnesses under tests/scripts/ that drive the ported checks (the 'via harness' column of docs/lab/process/cleanup-2026-12/scripts-inventory.md) are folded in: a negative case becomes a fixture file plus a `WILL_FAIL` or `PASS_REGULAR_EXPRESSION` test, a multi-step case becomes a `cmake -P` driver; no harness stays in Python. Parity before deletion: before a Python or PowerShell file is deleted, its C++ or CMake replacement is run beside it on the current tree and on every planted negative fixture of its tests, and both verdicts (exit code and the defect lines) are recorded in .autonomy/evidence/<MG>/parity.md; the old file is deleted in the same commit that switches its CTest registration; `ctest --preset windows-msvc-release -N` lists exactly the same test names before and after (the list diff is recorded). Portable rule (owner, docs/lab/process/scripts-consolidation-plan.md): standard C++20 plus CMake and CTest only; no windows.h, COM, .NET, Win32 calls, `cmd` or `powershell` in the new code or its CMake; running programs, timeouts, logs and hashes go through CMake (`execute_process`, `file(SHA256)`, `string(JSON)`) and CTest (`TIMEOUT`, fixtures, `WILL_FAIL`, `PASS_REGULAR_EXPRESSION`, `SKIP_RETURN_CODE`); Qt-free, offline, no download. Checks and registrations only.
+Files: tools/repo_check/, tests/governance/CMakeLists.txt, tests/regression/CMakeLists.txt, scripts/gate_evidence_check.py, scripts/quality_gate.py. Boundary (P2): no src/ code (scripts, tests and docs only).
+Data and fixtures: Recorded gate evidence and planted gaps.
+Deliverables: the files above. Evidence: .autonomy/evidence/{mg_id}/parity.md.
+```
+
+#### 4. /speckit-checklist
+
+```text
+/speckit-checklist {mg_id} (R6-283), preamble S4. Domain sets: build.
+```
+
+##### 4.1 Checklist review (part of step 4, not a skill)
+
+Preamble S4.1 on `{spec_dir}/checklists/*.md` until 0 unchecked; commit WIP; then step 5.
+
+#### 5. /speckit-tasks
+
+```text
+/speckit-tasks {mg_id} (R6-283), preamble S5. Named tests (test-first): governance.gate_evidence, governance.gate_evidence_negative, governance.quality_gate, governance.r6_repo_check_batch_parity.
+```
+
+#### 6. /speckit-analyze
+
+```text
+/speckit-analyze {mg_id} (R6-283), preamble S6.
+```
+
+#### 7. /speckit-implement
+
+```text
+/speckit-implement {mg_id} (R6-283), preamble S7 and P5.
+Build windows-msvc-release and windows-msvc-core-release (belownormal, -j 8, no Debug), then the core-release tests.
+Count check: `ctest --preset windows-msvc-release -N -R "^(governance\.gate_evidence|governance\.gate_evidence_negative|governance\.quality_gate|governance\.r6_repo_check_batch_parity)"` gives Total Tests: 4. Run with `R6RX='^^(governance\.gate_evidence^|governance\.gate_evidence_negative^|governance\.quality_gate^|governance\.r6_repo_check_batch_parity)'`.
+```
+
+#### 8. /speckit-converge
+
+```text
+/speckit-converge {mg_id} (R6-283), preamble S8.
+```
+
+<a id="r6-284"></a>
+
+## R6-284 - Goldens, re-pin cause and lab binaries drop
+
+- **Brief**: theme T34 (Portable C++ tooling); Round 6 portable C++ tooling (scripts consolidation); kind build; cost offline; paper reasons C20-R3.
+- **Rules**: preamble (sha256 `dc8e36199b71732cec657869ad5e9ba191f1385fbd008fde4e8bcef0da7026e0`); GUI accessibility n/a; recorded LLM data no.
+- **Predecessors**: R6-260, R6-249, R6-250
+- **Tests (4)**: `governance.r6_update_goldens_report`, `governance.r6_repin_cause`, `governance.lab_bin_drop`, `governance.r6_repo_check_batch_parity`
+
+### Spec Kit prompts
+
+#### 1. /speckit-specify
+
+```text
+/speckit-specify {mg_id} (R6-284) SPECIFY_FEATURE_DIRECTORY={spec_dir} (from Step 0; create no other directory), preamble S1. Goldens, re-pin cause and lab binaries drop.
+Why: theme T34 (Portable C++ tooling); informs paper reasons C20-R3 (inventory.md; moves no claim reason).
+Who: people and agents using the MidiGenesis CLI and MCP tools, and experiment runners.
+What must be true when done: Behaviour: goldens are updated and checked by C++ with the same results.
+Acceptance scenarios: every listed CTest name still exists and passes on main, each negative test still fails on its planted defect, the parity record shows identical verdicts for all 3 ported scripts, `git ls-files` no longer lists them or their harnesses, and governance.r6_repo_check_batch_parity passes; tests named here pass.
+Failure that must be detectable: A golden or report differs. Any of these means not done.
+```
+
+#### 2. /speckit-clarify
+
+```text
+/speckit-clarify {mg_id} (R6-284), preamble S2. Record these answers; ask nothing.
+Q1: Does this feature contact a provider or change offline behaviour? A: No. Offline only, zero outbound connections, 0 USD.
+```
+
+#### 3. /speckit-plan
+
+```text
+/speckit-plan {mg_id} (R6-284), preamble S3. Design: Port these checks to `mg_repo_check` subcommands (one subcommand per script, same options where the tests pass them, same defect wording where a test or a guide matches it) and switch their CTest registrations to the subcommand under the same test names: update_goldens.py (`mg_repo_check goldens update`), repin_cause_check.py, lab_bin_drop.py; the R6-249 tests under tests/r6/goldens/ move to CTest fixtures. Starts only after R6-249 has passed. The Python harnesses under tests/scripts/ that drive the ported checks (the 'via harness' column of docs/lab/process/cleanup-2026-12/scripts-inventory.md) are folded in: a negative case becomes a fixture file plus a `WILL_FAIL` or `PASS_REGULAR_EXPRESSION` test, a multi-step case becomes a `cmake -P` driver; no harness stays in Python. Parity before deletion: before a Python or PowerShell file is deleted, its C++ or CMake replacement is run beside it on the current tree and on every planted negative fixture of its tests, and both verdicts (exit code and the defect lines) are recorded in .autonomy/evidence/<MG>/parity.md; the old file is deleted in the same commit that switches its CTest registration; `ctest --preset windows-msvc-release -N` lists exactly the same test names before and after (the list diff is recorded). Portable rule (owner, docs/lab/process/scripts-consolidation-plan.md): standard C++20 plus CMake and CTest only; no windows.h, COM, .NET, Win32 calls, `cmd` or `powershell` in the new code or its CMake; running programs, timeouts, logs and hashes go through CMake (`execute_process`, `file(SHA256)`, `string(JSON)`) and CTest (`TIMEOUT`, fixtures, `WILL_FAIL`, `PASS_REGULAR_EXPRESSION`, `SKIP_RETURN_CODE`); Qt-free, offline, no download. Tools and registrations only.
+Files: tools/repo_check/, tests/r6/goldens/, tests/lab_bin.cmake, scripts/update_goldens.py, scripts/repin_cause_check.py, scripts/lab_bin_drop.py. Boundary (P2): no src/ code (scripts, tests and docs only).
+Data and fixtures: The R6-249 golden fixtures.
+Deliverables: the files above. Evidence: .autonomy/evidence/{mg_id}/parity.md.
+```
+
+#### 4. /speckit-checklist
+
+```text
+/speckit-checklist {mg_id} (R6-284), preamble S4. Domain sets: build.
+```
+
+##### 4.1 Checklist review (part of step 4, not a skill)
+
+Preamble S4.1 on `{spec_dir}/checklists/*.md` until 0 unchecked; commit WIP; then step 5.
+
+#### 5. /speckit-tasks
+
+```text
+/speckit-tasks {mg_id} (R6-284), preamble S5. Named tests (test-first): governance.r6_update_goldens_report, governance.r6_repin_cause, governance.lab_bin_drop, governance.r6_repo_check_batch_parity.
+```
+
+#### 6. /speckit-analyze
+
+```text
+/speckit-analyze {mg_id} (R6-284), preamble S6.
+```
+
+#### 7. /speckit-implement
+
+```text
+/speckit-implement {mg_id} (R6-284), preamble S7 and P5.
+Build windows-msvc-release and windows-msvc-core-release (belownormal, -j 8, no Debug), then the core-release tests.
+Count check: `ctest --preset windows-msvc-release -N -R "^(governance\.r6_update_goldens_report|governance\.r6_repin_cause|governance\.lab_bin_drop|governance\.r6_repo_check_batch_parity)"` gives Total Tests: 4. Run with `R6RX='^^(governance\.r6_update_goldens_report^|governance\.r6_repin_cause^|governance\.lab_bin_drop^|governance\.r6_repo_check_batch_parity)'`.
+```
+
+#### 8. /speckit-converge
+
+```text
+/speckit-converge {mg_id} (R6-284), preamble S8.
+```
+
+<a id="r6-285"></a>
+
+## R6-285 - MusicXML schema validation with libxml2
+
+- **Brief**: theme T34 (Portable C++ tooling); Round 6 portable C++ tooling (scripts consolidation); kind build; cost offline; paper reasons C20-R3.
+- **Rules**: preamble (sha256 `dc8e36199b71732cec657869ad5e9ba191f1385fbd008fde4e8bcef0da7026e0`); GUI accessibility n/a; recorded LLM data no.
+- **Predecessors**: R6-260, R6-249, R6-250
+- **Tests (3)**: `export.musicxml_xsd`, `mcp.export_musicxml_xsd`, `governance.r6_musicxml_xsd_skip_reason`
+
+### Spec Kit prompts
+
+#### 1. /speckit-specify
+
+```text
+/speckit-specify {mg_id} (R6-285) SPECIFY_FEATURE_DIRECTORY={spec_dir} (from Step 0; create no other directory), preamble S1. MusicXML schema validation with libxml2.
+Why: theme T34 (Portable C++ tooling); informs paper reasons C20-R3 (inventory.md; moves no claim reason).
+Who: people and agents using the MidiGenesis CLI and MCP tools, and experiment runners.
+What must be true when done: Behaviour: MusicXML exports are validated by a portable validator.
+Acceptance scenarios: with libxml2 present, every MusicXML export that MSXML accepted is accepted and a planted invalid file is rejected with the element named; with libxml2 absent the tests report skipped with the reason; tests named here pass.
+Failure that must be detectable: A valid export is rejected, an invalid one accepted, or a missing libxml2 shows as a pass. Any of these means not done.
+```
+
+#### 2. /speckit-clarify
+
+```text
+/speckit-clarify {mg_id} (R6-285), preamble S2. Record these answers; ask nothing.
+Q1: Is libxml2 shipped? A: No: it is a test-time dependency only.
+Q2: Does this feature contact a provider or change offline behaviour? A: No. Offline only, zero outbound connections, 0 USD.
+```
+
+#### 3. /speckit-plan
+
+```text
+/speckit-plan {mg_id} (R6-285), preamble S3. Design: Replace scripts/validate_musicxml.ps1 (MSXML6 and .NET) with a small C++ validator against libxml2 (MIT), found with find_package(LibXml2) and never downloaded. When libxml2 is not installed the export.musicxml_xsd tests are skipped with a stated reason (SKIP_RETURN_CODE, reason printed), never passed. Record libxml2's license and source in docs/licenses (development dependency, not shipped). Keep the test names (export.musicxml_xsd, mcp.export_musicxml_xsd); the `_dotnet` variant is retired with a note in the parity record. Portable rule (owner, docs/lab/process/scripts-consolidation-plan.md): standard C++20 plus CMake and CTest only; no windows.h, COM, .NET, Win32 calls, `cmd` or `powershell` in the new code or its CMake; running programs, timeouts, logs and hashes go through CMake (`execute_process`, `file(SHA256)`, `string(JSON)`) and CTest (`TIMEOUT`, fixtures, `WILL_FAIL`, `PASS_REGULAR_EXPRESSION`, `SKIP_RETURN_CODE`); Qt-free, offline, no download. Test tool and CMake; no product change.
+Files: tests/cmake/musicxml_xsd_test.cmake, tests/cmake/mcp_musicxml_xsd_test.cmake, tools/musicxml_xsd/, scripts/validate_musicxml.ps1, docs/licenses/THIRD_PARTY_NOTICES.md, docs/licenses/dependencies.json. Boundary (P2): no src/ code (scripts, tests and docs only).
+Data and fixtures: The existing MusicXML exports and one planted invalid file.
+Deliverables: the files above. Evidence: .autonomy/evidence/{mg_id}/parity.md.
+```
+
+#### 4. /speckit-checklist
+
+```text
+/speckit-checklist {mg_id} (R6-285), preamble S4. Domain sets: build.
+```
+
+##### 4.1 Checklist review (part of step 4, not a skill)
+
+Preamble S4.1 on `{spec_dir}/checklists/*.md` until 0 unchecked; commit WIP; then step 5.
+
+#### 5. /speckit-tasks
+
+```text
+/speckit-tasks {mg_id} (R6-285), preamble S5. Named tests (test-first): export.musicxml_xsd, mcp.export_musicxml_xsd, governance.r6_musicxml_xsd_skip_reason.
+```
+
+#### 6. /speckit-analyze
+
+```text
+/speckit-analyze {mg_id} (R6-285), preamble S6.
+```
+
+#### 7. /speckit-implement
+
+```text
+/speckit-implement {mg_id} (R6-285), preamble S7 and P5.
+Build windows-msvc-release and windows-msvc-core-release (belownormal, -j 8, no Debug), then the core-release tests.
+Count check: `ctest --preset windows-msvc-release -N -R "^(export\.musicxml_xsd|mcp\.export_musicxml_xsd|governance\.r6_musicxml_xsd_skip_reason)"` gives Total Tests: 3. Run with `R6RX='^^(export\.musicxml_xsd^|mcp\.export_musicxml_xsd^|governance\.r6_musicxml_xsd_skip_reason)'`.
+```
+
+#### 8. /speckit-converge
+
+```text
+/speckit-converge {mg_id} (R6-285), preamble S8.
+```
+
+<a id="r6-286"></a>
+
+## R6-286 - Independent oracles in C++, part 2: SMF reader, tempo map, visual feed and bundle
+
+- **Brief**: theme T34 (Portable C++ tooling); Round 6 portable C++ tooling (scripts consolidation); kind build; cost offline; paper reasons C20-R3.
+- **Rules**: preamble (sha256 `dc8e36199b71732cec657869ad5e9ba191f1385fbd008fde4e8bcef0da7026e0`); GUI accessibility n/a; recorded LLM data no.
+- **Predecessors**: R6-267, R6-249, R6-250
+- **Tests (2)**: `governance.oracle_independence`, `governance.r6_oracle_smf_parity`
+
+### Spec Kit prompts
+
+#### 1. /speckit-specify
+
+```text
+/speckit-specify {mg_id} (R6-286) SPECIFY_FEATURE_DIRECTORY={spec_dir} (from Step 0; create no other directory), preamble S1. Independent oracles in C++, part 2: SMF reader, tempo map, visual feed and bundle.
+Why: theme T34 (Portable C++ tooling); informs paper reasons C20-R3 (inventory.md; moves no claim reason).
+Who: experiment runners and agents scripting the studio CLI, and the lead verifying evidence.
+What must be true when done: Behaviour: the file-format oracles stay independent and are C++.
+Acceptance scenarios: each oracle gives identical results on every case of its tests, independence passes; tests named here pass.
+Failure that must be detectable: A result differs or independence fails. Any of these means not done.
+```
+
+#### 2. /speckit-clarify
+
+```text
+/speckit-clarify {mg_id} (R6-286), preamble S2. Record these answers; ask nothing.
+Q1: Does this feature contact a provider or change offline behaviour? A: No. Offline only, zero outbound connections, 0 USD.
+```
+
+#### 3. /speckit-plan
+
+```text
+/speckit-plan {mg_id} (R6-286), preamble S3. Design: Port smf_reader_independent.py, tempo_map_oracle.py, visual_adapter.py, visual_feed_oracle.py and bundle_oracle.py to C++ oracle targets under the R6-267 independence rule (no mg_core link, include or copied code). The Python harnesses under tests/scripts/ that drive the ported checks (the 'via harness' column of docs/lab/process/cleanup-2026-12/scripts-inventory.md) are folded in: a negative case becomes a fixture file plus a `WILL_FAIL` or `PASS_REGULAR_EXPRESSION` test, a multi-step case becomes a `cmake -P` driver; no harness stays in Python. Parity before deletion: before a Python or PowerShell file is deleted, its C++ or CMake replacement is run beside it on the current tree and on every planted negative fixture of its tests, and both verdicts (exit code and the defect lines) are recorded in .autonomy/evidence/<MG>/parity.md; the old file is deleted in the same commit that switches its CTest registration; `ctest --preset windows-msvc-release -N` lists exactly the same test names before and after (the list diff is recorded). Portable rule (owner, docs/lab/process/scripts-consolidation-plan.md): standard C++20 plus CMake and CTest only; no windows.h, COM, .NET, Win32 calls, `cmd` or `powershell` in the new code or its CMake; running programs, timeouts, logs and hashes go through CMake (`execute_process`, `file(SHA256)`, `string(JSON)`) and CTest (`TIMEOUT`, fixtures, `WILL_FAIL`, `PASS_REGULAR_EXPRESSION`, `SKIP_RETURN_CODE`); Qt-free, offline, no download. tests/oracles only.
+Files: tests/oracles/, tests/oracles/smf_reader_independent.py, tests/oracles/tempo_map_oracle.py, tests/oracles/visual_adapter.py, tests/oracles/visual_feed_oracle.py, tests/oracles/bundle_oracle.py. Boundary (P2): no src/ code (scripts, tests and docs only).
+Data and fixtures: The existing oracle cases and SMF fixtures.
+Deliverables: the files above. Evidence: .autonomy/evidence/{mg_id}/parity.md.
+```
+
+#### 4. /speckit-checklist
+
+```text
+/speckit-checklist {mg_id} (R6-286), preamble S4. Domain sets: build.
+```
+
+##### 4.1 Checklist review (part of step 4, not a skill)
+
+Preamble S4.1 on `{spec_dir}/checklists/*.md` until 0 unchecked; commit WIP; then step 5.
+
+#### 5. /speckit-tasks
+
+```text
+/speckit-tasks {mg_id} (R6-286), preamble S5. Named tests (test-first): governance.oracle_independence, governance.r6_oracle_smf_parity.
+```
+
+#### 6. /speckit-analyze
+
+```text
+/speckit-analyze {mg_id} (R6-286), preamble S6.
+```
+
+#### 7. /speckit-implement
+
+```text
+/speckit-implement {mg_id} (R6-286), preamble S7 and P5.
+Build windows-msvc-release and windows-msvc-core-release (belownormal, -j 8, no Debug), then the core-release tests.
+Count check: `ctest --preset windows-msvc-release -N -R "^(governance\.oracle_independence|governance\.r6_oracle_smf_parity)"` gives Total Tests: 2. Run with `R6RX='^^(governance\.oracle_independence^|governance\.r6_oracle_smf_parity)'`.
+```
+
+#### 8. /speckit-converge
+
+```text
+/speckit-converge {mg_id} (R6-286), preamble S8.
+```
+
+<a id="r6-287"></a>
+
+## R6-287 - Independent oracles in C++, part 3: statistics, ranking and small oracles
+
+- **Brief**: theme T34 (Portable C++ tooling); Round 6 portable C++ tooling (scripts consolidation); kind build; cost offline; paper reasons C20-R3.
+- **Rules**: preamble (sha256 `dc8e36199b71732cec657869ad5e9ba191f1385fbd008fde4e8bcef0da7026e0`); GUI accessibility n/a; recorded LLM data no.
+- **Predecessors**: R6-267, R6-249, R6-250
+- **Tests (2)**: `governance.oracle_independence`, `governance.r6_oracle_stats_parity`
+
+### Spec Kit prompts
+
+#### 1. /speckit-specify
+
+```text
+/speckit-specify {mg_id} (R6-287) SPECIFY_FEATURE_DIRECTORY={spec_dir} (from Step 0; create no other directory), preamble S1. Independent oracles in C++, part 3: statistics, ranking and small oracles.
+Why: theme T34 (Portable C++ tooling); informs paper reasons C20-R3 (inventory.md; moves no claim reason).
+Who: experiment runners and agents scripting the studio CLI, and the lead verifying evidence.
+What must be true when done: Behaviour: every oracle is C++ and independent.
+Acceptance scenarios: each oracle gives identical results (statistics to the stated tolerance) on every case; independence passes; tests/oracles holds no .py file; tests named here pass.
+Failure that must be detectable: A result differs or independence fails. Any of these means not done.
+```
+
+#### 2. /speckit-clarify
+
+```text
+/speckit-clarify {mg_id} (R6-287), preamble S2. Record these answers; ask nothing.
+Q1: Does this feature contact a provider or change offline behaviour? A: No. Offline only, zero outbound connections, 0 USD.
+```
+
+#### 3. /speckit-plan
+
+```text
+/speckit-plan {mg_id} (R6-287), preamble S3. Design: Port the remaining nine oracles (calibration, ranking, study statistics, validity statistics, song fit, reference song, math, Euclid, xoshiro) to C++ oracle targets under the R6-267 independence rule. The Python harnesses under tests/scripts/ that drive the ported checks (the 'via harness' column of docs/lab/process/cleanup-2026-12/scripts-inventory.md) are folded in: a negative case becomes a fixture file plus a `WILL_FAIL` or `PASS_REGULAR_EXPRESSION` test, a multi-step case becomes a `cmake -P` driver; no harness stays in Python. Parity before deletion: before a Python or PowerShell file is deleted, its C++ or CMake replacement is run beside it on the current tree and on every planted negative fixture of its tests, and both verdicts (exit code and the defect lines) are recorded in .autonomy/evidence/<MG>/parity.md; the old file is deleted in the same commit that switches its CTest registration; `ctest --preset windows-msvc-release -N` lists exactly the same test names before and after (the list diff is recorded). Portable rule (owner, docs/lab/process/scripts-consolidation-plan.md): standard C++20 plus CMake and CTest only; no windows.h, COM, .NET, Win32 calls, `cmd` or `powershell` in the new code or its CMake; running programs, timeouts, logs and hashes go through CMake (`execute_process`, `file(SHA256)`, `string(JSON)`) and CTest (`TIMEOUT`, fixtures, `WILL_FAIL`, `PASS_REGULAR_EXPRESSION`, `SKIP_RETURN_CODE`); Qt-free, offline, no download. tests/oracles only.
+Files: tests/oracles/, tests/oracles/calibration_oracle.py, tests/oracles/ranking_oracle.py, tests/oracles/study_stats_oracle.py, tests/oracles/validity_stats_oracle.py, tests/oracles/song_fit_oracle.py, tests/oracles/reference_song_check.py, tests/oracles/math_oracle.py, tests/oracles/euclid_oracle.py, tests/oracles/xoshiro_oracle.py. Boundary (P2): no src/ code (scripts, tests and docs only).
+Data and fixtures: The existing oracle cases.
+Deliverables: the files above. Evidence: .autonomy/evidence/{mg_id}/parity.md.
+```
+
+#### 4. /speckit-checklist
+
+```text
+/speckit-checklist {mg_id} (R6-287), preamble S4. Domain sets: build.
+```
+
+##### 4.1 Checklist review (part of step 4, not a skill)
+
+Preamble S4.1 on `{spec_dir}/checklists/*.md` until 0 unchecked; commit WIP; then step 5.
+
+#### 5. /speckit-tasks
+
+```text
+/speckit-tasks {mg_id} (R6-287), preamble S5. Named tests (test-first): governance.oracle_independence, governance.r6_oracle_stats_parity.
+```
+
+#### 6. /speckit-analyze
+
+```text
+/speckit-analyze {mg_id} (R6-287), preamble S6.
+```
+
+#### 7. /speckit-implement
+
+```text
+/speckit-implement {mg_id} (R6-287), preamble S7 and P5.
+Build windows-msvc-release and windows-msvc-core-release (belownormal, -j 8, no Debug), then the core-release tests.
+Count check: `ctest --preset windows-msvc-release -N -R "^(governance\.oracle_independence|governance\.r6_oracle_stats_parity)"` gives Total Tests: 2. Run with `R6RX='^^(governance\.oracle_independence^|governance\.r6_oracle_stats_parity)'`.
+```
+
+#### 8. /speckit-converge
+
+```text
+/speckit-converge {mg_id} (R6-287), preamble S8.
+```
+
+<a id="r6-288"></a>
+
+## R6-288 - Performance, timing and campaign runners as CMake scripts
+
+- **Brief**: theme T34 (Portable C++ tooling); Round 6 portable C++ tooling (scripts consolidation); kind build; cost offline; paper reasons C20-R3.
+- **Rules**: preamble (sha256 `dc8e36199b71732cec657869ad5e9ba191f1385fbd008fde4e8bcef0da7026e0`); GUI accessibility n/a; recorded LLM data no.
+- **Predecessors**: R6-276
+- **Tests (2)**: `governance.r6_perf_runner_cmake`, `governance.r6_repo_check_batch_parity`
+
+### Spec Kit prompts
+
+#### 1. /speckit-specify
+
+```text
+/speckit-specify {mg_id} (R6-288) SPECIFY_FEATURE_DIRECTORY={spec_dir} (from Step 0; create no other directory), preamble S1. Performance, timing and campaign runners as CMake scripts.
+Why: theme T34 (Portable C++ tooling); informs paper reasons C20-R3 (inventory.md; moves no claim reason).
+Who: people and agents using the MidiGenesis CLI and MCP tools, and experiment runners.
+What must be true when done: Behaviour: perf, timing and campaign runs are portable CMake commands.
+Acceptance scenarios: each CMake runner produces a report the R6-276 checks accept, with the same fields minus the dropped host sampling; the guides name the new commands and their docs checks pass; tests named here pass.
+Failure that must be detectable: A report is rejected or a guide is stale. Any of these means not done.
+```
+
+#### 2. /speckit-clarify
+
+```text
+/speckit-clarify {mg_id} (R6-288), preamble S2. Record these answers; ask nothing.
+Q1: Does this feature contact a provider or change offline behaviour? A: No. Offline only, zero outbound connections, 0 USD.
+```
+
+#### 3. /speckit-plan
+
+```text
+/speckit-plan {mg_id} (R6-288), preamble S3. Design: Port run-performance-gate.ps1, build_timing.ps1 and run-campaign.ps1 to `cmake -P` scripts: programs run with execute_process TIMEOUT, wall-clock times from CMake timestamps; host CPU-load sampling and nvidia-smi probing are dropped (stated in the guides) because they need operating-system APIs. Update the two guides and the docs checks that name these scripts in the same commit. Parity before deletion: before a Python or PowerShell file is deleted, its C++ or CMake replacement is run beside it on the current tree and on every planted negative fixture of its tests, and both verdicts (exit code and the defect lines) are recorded in .autonomy/evidence/<MG>/parity.md; the old file is deleted in the same commit that switches its CTest registration; `ctest --preset windows-msvc-release -N` lists exactly the same test names before and after (the list diff is recorded). Portable rule (owner, docs/lab/process/scripts-consolidation-plan.md): standard C++20 plus CMake and CTest only; no windows.h, COM, .NET, Win32 calls, `cmd` or `powershell` in the new code or its CMake; running programs, timeouts, logs and hashes go through CMake (`execute_process`, `file(SHA256)`, `string(JSON)`) and CTest (`TIMEOUT`, fixtures, `WILL_FAIL`, `PASS_REGULAR_EXPRESSION`, `SKIP_RETURN_CODE`); Qt-free, offline, no download. CMake scripts and guides.
+Files: cmake/perf_gate.cmake, cmake/build_timing.cmake, cmake/campaign.cmake, scripts/run-performance-gate.ps1, scripts/build_timing.ps1, scripts/run-campaign.ps1, docs/guides/build.md, docs/guides/campaigns.md. Boundary (P2): no src/ code (scripts, tests and docs only).
+Data and fixtures: One short run of each runner on the base commit.
+Deliverables: the files above. Evidence: .autonomy/evidence/{mg_id}/parity.md.
+```
+
+#### 4. /speckit-checklist
+
+```text
+/speckit-checklist {mg_id} (R6-288), preamble S4. Domain sets: build.
+```
+
+##### 4.1 Checklist review (part of step 4, not a skill)
+
+Preamble S4.1 on `{spec_dir}/checklists/*.md` until 0 unchecked; commit WIP; then step 5.
+
+#### 5. /speckit-tasks
+
+```text
+/speckit-tasks {mg_id} (R6-288), preamble S5. Named tests (test-first): governance.r6_perf_runner_cmake, governance.r6_repo_check_batch_parity.
+```
+
+#### 6. /speckit-analyze
+
+```text
+/speckit-analyze {mg_id} (R6-288), preamble S6.
+```
+
+#### 7. /speckit-implement
+
+```text
+/speckit-implement {mg_id} (R6-288), preamble S7 and P5.
+Build windows-msvc-release and windows-msvc-core-release (belownormal, -j 8, no Debug), then the core-release tests.
+Count check: `ctest --preset windows-msvc-release -N -R "^(governance\.r6_perf_runner_cmake|governance\.r6_repo_check_batch_parity)"` gives Total Tests: 2. Run with `R6RX='^^(governance\.r6_perf_runner_cmake^|governance\.r6_repo_check_batch_parity)'`.
+```
+
+#### 8. /speckit-converge
+
+```text
+/speckit-converge {mg_id} (R6-288), preamble S8.
+```
+
+<a id="r6-289"></a>
+
+## R6-289 - DAW import runners and owner device checks as CMake scripts
+
+- **Brief**: theme T34 (Portable C++ tooling); Round 6 portable C++ tooling (scripts consolidation); kind build; cost offline; paper reasons C20-R3.
+- **Rules**: preamble (sha256 `dc8e36199b71732cec657869ad5e9ba191f1385fbd008fde4e8bcef0da7026e0`); GUI accessibility n/a; recorded LLM data no.
+- **Predecessors**: R6-280
+- **Tests (3)**: `governance.owner_scripts`, `governance.owner_scripts_selftest`, `governance.r6_owner_tools_cmake`
+
+### Spec Kit prompts
+
+#### 1. /speckit-specify
+
+```text
+/speckit-specify {mg_id} (R6-289) SPECIFY_FEATURE_DIRECTORY={spec_dir} (from Step 0; create no other directory), preamble S1. DAW import runners and owner device checks as CMake scripts.
+Why: theme T34 (Portable C++ tooling); informs paper reasons C20-R3 (inventory.md; moves no claim reason).
+Who: people and agents using the MidiGenesis CLI and MCP tools, and experiment runners.
+What must be true when done: Behaviour: owner checks run from CMake scripts; only the Hyper-V check stays PowerShell.
+Acceptance scenarios: the owner scripts parse and their dry-run mode prints the planned steps without starting REAPER, Live or the studio; scripts/owner and scripts/daw hold no .ps1 except hyperv-clean-vm.ps1; the guides name the new commands; tests named here pass.
+Failure that must be detectable: A dry run starts a program, or a guide names a deleted script. Any of these means not done.
+```
+
+#### 2. /speckit-clarify
+
+```text
+/speckit-clarify {mg_id} (R6-289), preamble S2. Record these answers; ask nothing.
+Q1: Who runs the real DAW and device checks? A: The owner, as today; agents only dry-run them.
+Q2: Does this feature contact a provider or change offline behaviour? A: No. Offline only, zero outbound connections, 0 USD.
+```
+
+#### 3. /speckit-plan
+
+```text
+/speckit-plan {mg_id} (R6-289), preamble S3. Design: Owner tools, outside the build and CTest runs: (1) REAPER: the Lua script quits REAPER itself when done, and cmake/owner/reaper_import.cmake starts `reaper -nosplash -new <script>` with execute_process TIMEOUT (no window handling); (2) Ableton: the Remote Script writes a done file and cmake/owner/ableton_import.cmake stages it and waits for that file with a timeout (no process polling); the Remote Script stays Python because Live runs it; (3) gpu-console and midi-device checks become cmake -P scripts (the remote-session check reads $ENV{SESSIONNAME}; the MIDI check runs midi_roundtrip_probe.exe); owner-common.ps1 is deleted; (4) owner_scripts_check.py is rewritten as a mg_repo_check subcommand that checks the CMake owner scripts and hyperv-clean-vm.ps1 (the one PowerShell exception, owner-only). Update the two guides and their docs checks. Parity before deletion: before a Python or PowerShell file is deleted, its C++ or CMake replacement is run beside it on the current tree and on every planted negative fixture of its tests, and both verdicts (exit code and the defect lines) are recorded in .autonomy/evidence/<MG>/parity.md; the old file is deleted in the same commit that switches its CTest registration; `ctest --preset windows-msvc-release -N` lists exactly the same test names before and after (the list diff is recorded). Portable rule (owner, docs/lab/process/scripts-consolidation-plan.md): standard C++20 plus CMake and CTest only; no windows.h, COM, .NET, Win32 calls, `cmd` or `powershell` in the new code or its CMake; running programs, timeouts, logs and hashes go through CMake (`execute_process`, `file(SHA256)`, `string(JSON)`) and CTest (`TIMEOUT`, fixtures, `WILL_FAIL`, `PASS_REGULAR_EXPRESSION`, `SKIP_RETURN_CODE`); Qt-free, offline, no download. Owner scripts and guides; no product change.
+Files: cmake/owner/, scripts/daw/reaper_import_check.lua, scripts/daw/ableton/MidiGenesisCheck/__init__.py, scripts/daw/run_reaper_import.ps1, scripts/daw/run_ableton_import.ps1, scripts/owner/gpu-console-check.ps1, scripts/owner/midi-device-check.ps1, scripts/owner/owner-common.ps1, scripts/owner_scripts_check.py, docs/guides/daw-compatibility.md, docs/guides/owner-validation.md. Boundary (P2): no src/ code (scripts, tests and docs only).
+Data and fixtures: Dry runs only; the owner runs the real checks on their machine.
+Deliverables: the files above. Evidence: .autonomy/evidence/{mg_id}/parity.md.
+```
+
+#### 4. /speckit-checklist
+
+```text
+/speckit-checklist {mg_id} (R6-289), preamble S4. Domain sets: build.
+```
+
+##### 4.1 Checklist review (part of step 4, not a skill)
+
+Preamble S4.1 on `{spec_dir}/checklists/*.md` until 0 unchecked; commit WIP; then step 5.
+
+#### 5. /speckit-tasks
+
+```text
+/speckit-tasks {mg_id} (R6-289), preamble S5. Named tests (test-first): governance.owner_scripts, governance.owner_scripts_selftest, governance.r6_owner_tools_cmake.
+```
+
+#### 6. /speckit-analyze
+
+```text
+/speckit-analyze {mg_id} (R6-289), preamble S6.
+```
+
+#### 7. /speckit-implement
+
+```text
+/speckit-implement {mg_id} (R6-289), preamble S7 and P5.
+Build windows-msvc-release and windows-msvc-core-release (belownormal, -j 8, no Debug), then the core-release tests.
+Count check: `ctest --preset windows-msvc-release -N -R "^(governance\.owner_scripts|governance\.owner_scripts_selftest|governance\.r6_owner_tools_cmake)"` gives Total Tests: 3. Run with `R6RX='^^(governance\.owner_scripts^|governance\.owner_scripts_selftest^|governance\.r6_owner_tools_cmake)'`.
+```
+
+#### 8. /speckit-converge
+
+```text
+/speckit-converge {mg_id} (R6-289), preamble S8.
+```
+
+<a id="r6-290"></a>
+
+## R6-290 - Round 6 Python test folders to CTest: claims docs, hardening, holdout seal, fixture manifest, style bands
+
+- **Brief**: theme T34 (Portable C++ tooling); Round 6 portable C++ tooling (scripts consolidation); kind build; cost offline; paper reasons C20-R3.
+- **Rules**: preamble (sha256 `dc8e36199b71732cec657869ad5e9ba191f1385fbd008fde4e8bcef0da7026e0`); GUI accessibility n/a; recorded LLM data no.
+- **Predecessors**: R6-260, R6-061, R6-062, R6-063, R6-064, R6-065, R6-066, R6-067, R6-068, R6-069, R6-070, R6-071, R6-206, R6-209, R6-245, R6-247, R6-251, R6-249, R6-250
+- **Tests (2)**: `governance.r6_readme_status`, `governance.r6_repo_check_batch_parity`
+
+### Spec Kit prompts
+
+#### 1. /speckit-specify
+
+```text
+/speckit-specify {mg_id} (R6-290) SPECIFY_FEATURE_DIRECTORY={spec_dir} (from Step 0; create no other directory), preamble S1. Round 6 Python test folders to CTest: claims docs, hardening, holdout seal, fixture manifest, style bands.
+Why: theme T34 (Portable C++ tooling); informs paper reasons C20-R3 (inventory.md; moves no claim reason).
+Who: people and agents using the MidiGenesis CLI and MCP tools, and experiment runners.
+What must be true when done: Behaviour: the Round 6 governance tests are C++ and CTest.
+Acceptance scenarios: every CTest name registered for these folders still exists and passes, each negative still fails on its planted defect, the parity record covers every ported file, and these folders hold no .py file; tests named here pass.
+Failure that must be detectable: A verdict differs. Any of these means not done.
+```
+
+#### 2. /speckit-clarify
+
+```text
+/speckit-clarify {mg_id} (R6-290), preamble S2. Record these answers; ask nothing.
+Q1: Which tests/r6 folders stay Python? A: Only those that test the scripts/r6 experiment pipeline (paper, corpus, and the critique statement generator tests); the close test lists them with the reason.
+Q2: Does this feature contact a provider or change offline behaviour? A: No. Offline only, zero outbound connections, 0 USD.
+```
+
+#### 3. /speckit-plan
+
+```text
+/speckit-plan {mg_id} (R6-290), preamble S3. Design: Port these checks to `mg_repo_check` subcommands (one subcommand per script, same options where the tests pass them, same defect wording where a test or a guide matches it) and switch their CTest registrations to the subcommand under the same test names: the Python checks and harnesses under tests/r6/claims_docs (check_claims_docs.py: readme-status, loopback and the other modes), tests/r6/hardening, tests/r6/holdout_sealed, tests/r6/fixture_manifest, tests/r6/style_bands, tests/r6/critique/stored and tests/cli/studio/core/studio_cli_check.py. Starts only after the features that own these folders have passed (predecessors). The Python harnesses under tests/scripts/ that drive the ported checks (the 'via harness' column of docs/lab/process/cleanup-2026-12/scripts-inventory.md) are folded in: a negative case becomes a fixture file plus a `WILL_FAIL` or `PASS_REGULAR_EXPRESSION` test, a multi-step case becomes a `cmake -P` driver; no harness stays in Python. Parity before deletion: before a Python or PowerShell file is deleted, its C++ or CMake replacement is run beside it on the current tree and on every planted negative fixture of its tests, and both verdicts (exit code and the defect lines) are recorded in .autonomy/evidence/<MG>/parity.md; the old file is deleted in the same commit that switches its CTest registration; `ctest --preset windows-msvc-release -N` lists exactly the same test names before and after (the list diff is recorded). Portable rule (owner, docs/lab/process/scripts-consolidation-plan.md): standard C++20 plus CMake and CTest only; no windows.h, COM, .NET, Win32 calls, `cmd` or `powershell` in the new code or its CMake; running programs, timeouts, logs and hashes go through CMake (`execute_process`, `file(SHA256)`, `string(JSON)`) and CTest (`TIMEOUT`, fixtures, `WILL_FAIL`, `PASS_REGULAR_EXPRESSION`, `SKIP_RETURN_CODE`); Qt-free, offline, no download. Tests and registrations only.
+Files: tools/repo_check/, tests/r6/claims_docs/, tests/r6/hardening/, tests/r6/holdout_sealed/, tests/r6/fixture_manifest/, tests/r6/style_bands/, tests/r6/critique/stored/, tests/cli/studio/core/studio_cli_check.py. Boundary (P2): no src/ code (scripts, tests and docs only).
+Data and fixtures: The current tree and the planted negatives of each folder.
+Deliverables: the files above. Evidence: .autonomy/evidence/{mg_id}/parity.md.
+```
+
+#### 4. /speckit-checklist
+
+```text
+/speckit-checklist {mg_id} (R6-290), preamble S4. Domain sets: build.
+```
+
+##### 4.1 Checklist review (part of step 4, not a skill)
+
+Preamble S4.1 on `{spec_dir}/checklists/*.md` until 0 unchecked; commit WIP; then step 5.
+
+#### 5. /speckit-tasks
+
+```text
+/speckit-tasks {mg_id} (R6-290), preamble S5. Named tests (test-first): governance.r6_readme_status, governance.r6_repo_check_batch_parity.
+```
+
+#### 6. /speckit-analyze
+
+```text
+/speckit-analyze {mg_id} (R6-290), preamble S6.
+```
+
+#### 7. /speckit-implement
+
+```text
+/speckit-implement {mg_id} (R6-290), preamble S7 and P5.
+Build windows-msvc-release and windows-msvc-core-release (belownormal, -j 8, no Debug), then the core-release tests.
+Count check: `ctest --preset windows-msvc-release -N -R "^(governance\.r6_readme_status|governance\.r6_repo_check_batch_parity)"` gives Total Tests: 2. Run with `R6RX='^^(governance\.r6_readme_status^|governance\.r6_repo_check_batch_parity)'`.
+```
+
+#### 8. /speckit-converge
+
+```text
+/speckit-converge {mg_id} (R6-290), preamble S8.
+```
+
+<a id="r6-291"></a>
+
+## R6-291 - Frozen-history checks: record their last results and port the Round 6 migration check
+
+- **Brief**: theme T34 (Portable C++ tooling); Round 6 portable C++ tooling (scripts consolidation); kind build; cost offline; paper reasons C20-R3.
+- **Rules**: preamble (sha256 `dc8e36199b71732cec657869ad5e9ba191f1385fbd008fde4e8bcef0da7026e0`); GUI accessibility n/a; recorded LLM data no.
+- **Predecessors**: R6-260, R6-249, R6-250
+- **Tests (3)**: `governance.round6_migration`, `governance.r6_retired_checks_recorded`, `governance.r6_repo_check_batch_parity`
+
+### Spec Kit prompts
+
+#### 1. /speckit-specify
+
+```text
+/speckit-specify {mg_id} (R6-291) SPECIFY_FEATURE_DIRECTORY={spec_dir} (from Step 0; create no other directory), preamble S1. Frozen-history checks: record their last results and port the Round 6 migration check.
+Why: theme T34 (Portable C++ tooling); informs paper reasons C20-R3 (inventory.md; moves no claim reason).
+Who: people and agents using the MidiGenesis CLI and MCP tools, and experiment runners.
+What must be true when done: Behaviour: the frozen checks' results are on record, so the owner can decide on retirement with the facts.
+Acceptance scenarios: governance.round6_migration keeps its name and verdict in C++ (parity record); retired-checks.md lists each frozen check's test names, last verdict, output sha256 and commit, and the check that reads it fails on a planted missing row; no frozen-history test is removed; tests named here pass.
+Failure that must be detectable: A frozen check is removed without the owner's decision, or its record is missing. Any of these means not done.
+```
+
+#### 2. /speckit-clarify
+
+```text
+/speckit-clarify {mg_id} (R6-291), preamble S2. Record these answers; ask nothing.
+Q1: Why not retire them now? A: Retiring removes tests; the owner has not agreed (engineering, 2026-12-04). The decision is left to the owner outside this round's features.
+Q2: Does this feature contact a provider or change offline behaviour? A: No. Offline only, zero outbound connections, 0 USD.
+```
+
+#### 3. /speckit-plan
+
+```text
+/speckit-plan {mg_id} (R6-291), preamble S3. Design: Plan step 7. Retiring checks removes tests and needs the owner's decision, which has not been given, so this feature does not delete any. (1) Port round6_migration_check.py (Round 6 still needs it) to a mg_repo_check subcommand under governance.round6_migration. (2) Record, for each frozen-history check (round3/4/5_migration_check.py, benchmark_audit.py, evidence_map.py, research_backlog.py, final_reconcile.py; about 5,300 lines), its CTest names, last verdict, output sha256 and commit in docs/lab/engineering/rounds/round6/retired-checks.md, with the proposal that they be retired (deleted with their registrations) or ported, for the owner to decide. These files stay Python until the owner decides; the close test allowlists them by name. The Python harnesses under tests/scripts/ that drive the ported checks (the 'via harness' column of docs/lab/process/cleanup-2026-12/scripts-inventory.md) are folded in: a negative case becomes a fixture file plus a `WILL_FAIL` or `PASS_REGULAR_EXPRESSION` test, a multi-step case becomes a `cmake -P` driver; no harness stays in Python. Parity before deletion: before a Python or PowerShell file is deleted, its C++ or CMake replacement is run beside it on the current tree and on every planted negative fixture of its tests, and both verdicts (exit code and the defect lines) are recorded in .autonomy/evidence/<MG>/parity.md; the old file is deleted in the same commit that switches its CTest registration; `ctest --preset windows-msvc-release -N` lists exactly the same test names before and after (the list diff is recorded). Portable rule (owner, docs/lab/process/scripts-consolidation-plan.md): standard C++20 plus CMake and CTest only; no windows.h, COM, .NET, Win32 calls, `cmd` or `powershell` in the new code or its CMake; running programs, timeouts, logs and hashes go through CMake (`execute_process`, `file(SHA256)`, `string(JSON)`) and CTest (`TIMEOUT`, fixtures, `WILL_FAIL`, `PASS_REGULAR_EXPRESSION`, `SKIP_RETURN_CODE`); Qt-free, offline, no download. One ported check, one record page and registrations.
+Files: tools/repo_check/, scripts/round6_migration_check.py, tests/governance/CMakeLists.txt, docs/lab/engineering/rounds/round6/retired-checks.md. Boundary (P2): no src/ code (scripts, tests and docs only).
+Data and fixtures: The current tree.
+Deliverables: docs/lab/engineering/rounds/round6/retired-checks.md. Evidence: .autonomy/evidence/{mg_id}/parity.md.
+```
+
+#### 4. /speckit-checklist
+
+```text
+/speckit-checklist {mg_id} (R6-291), preamble S4. Domain sets: build.
+```
+
+##### 4.1 Checklist review (part of step 4, not a skill)
+
+Preamble S4.1 on `{spec_dir}/checklists/*.md` until 0 unchecked; commit WIP; then step 5.
+
+#### 5. /speckit-tasks
+
+```text
+/speckit-tasks {mg_id} (R6-291), preamble S5. Named tests (test-first): governance.round6_migration, governance.r6_retired_checks_recorded, governance.r6_repo_check_batch_parity.
+```
+
+#### 6. /speckit-analyze
+
+```text
+/speckit-analyze {mg_id} (R6-291), preamble S6.
+```
+
+#### 7. /speckit-implement
+
+```text
+/speckit-implement {mg_id} (R6-291), preamble S7 and P5.
+Build windows-msvc-release and windows-msvc-core-release (belownormal, -j 8, no Debug), then the core-release tests.
+Count check: `ctest --preset windows-msvc-release -N -R "^(governance\.round6_migration|governance\.r6_retired_checks_recorded|governance\.r6_repo_check_batch_parity)"` gives Total Tests: 3. Run with `R6RX='^^(governance\.round6_migration^|governance\.r6_retired_checks_recorded^|governance\.r6_repo_check_batch_parity)'`.
+```
+
+#### 8. /speckit-converge
+
+```text
+/speckit-converge {mg_id} (R6-291), preamble S8.
+```
+
+<a id="r6-292"></a>
+
+## R6-292 - Portability guard for the tooling
+
+- **Brief**: theme T34 (Portable C++ tooling); Round 6 portable C++ tooling (scripts consolidation); kind build; cost offline; paper reasons C20-R3.
+- **Rules**: preamble (sha256 `dc8e36199b71732cec657869ad5e9ba191f1385fbd008fde4e8bcef0da7026e0`); GUI accessibility n/a; recorded LLM data no.
+- **Predecessors**: R6-260, R6-261, R6-249, R6-250
+- **Tests (2)**: `governance.r6_tooling_portable`, `governance.r6_tooling_portable_selftest`
+
+### Spec Kit prompts
+
+#### 1. /speckit-specify
+
+```text
+/speckit-specify {mg_id} (R6-292) SPECIFY_FEATURE_DIRECTORY={spec_dir} (from Step 0; create no other directory), preamble S1. Portability guard for the tooling.
+Why: theme T34 (Portable C++ tooling); informs paper reasons C20-R3 (inventory.md; moves no claim reason).
+Who: people and agents using the MidiGenesis CLI and MCP tools, and experiment runners.
+What must be true when done: Behaviour: the tooling stays portable as it is written.
+Acceptance scenarios: a planted windows.h include in tools/ and a planted `powershell` call in a CTest driver each fail the guard; the current tooling passes; tests named here pass.
+Failure that must be detectable: A Windows API or shell call enters the tooling unnoticed. Any of these means not done.
+```
+
+#### 2. /speckit-clarify
+
+```text
+/speckit-clarify {mg_id} (R6-292), preamble S2. Record these answers; ask nothing.
+Q1: Does this feature contact a provider or change offline behaviour? A: No. Offline only, zero outbound connections, 0 USD.
+```
+
+#### 3. /speckit-plan
+
+```text
+/speckit-plan {mg_id} (R6-292), preamble S3. Design: Add governance.r6_tooling_portable: it scans tools/, tests/oracles/, cmake/*.cmake (except cmake/owner/) and the CTest drivers for windows.h, objbase.h, comdef.h, `#import`, Win32 calls, `cmd /c`, `cmd.exe`, `powershell` and Windows-only CMake commands, and fails on any hit outside an explicit allowlist (cmake/owner/ and scripts/owner/hyperv-clean-vm.ps1, each with a reason). Self-test with planted hits. Portable rule (owner, docs/lab/process/scripts-consolidation-plan.md): standard C++20 plus CMake and CTest only; no windows.h, COM, .NET, Win32 calls, `cmd` or `powershell` in the new code or its CMake; running programs, timeouts, logs and hashes go through CMake (`execute_process`, `file(SHA256)`, `string(JSON)`) and CTest (`TIMEOUT`, fixtures, `WILL_FAIL`, `PASS_REGULAR_EXPRESSION`, `SKIP_RETURN_CODE`); Qt-free, offline, no download. One check and its registration.
+Files: tools/repo_check/, tests/governance/CMakeLists.txt. Boundary (P2): no src/ code (scripts, tests and docs only).
+Data and fixtures: Planted hits.
+Deliverables: the files above. Evidence: .autonomy/evidence/{mg_id}/portability.md.
+```
+
+#### 4. /speckit-checklist
+
+```text
+/speckit-checklist {mg_id} (R6-292), preamble S4. Domain sets: build.
+```
+
+##### 4.1 Checklist review (part of step 4, not a skill)
+
+Preamble S4.1 on `{spec_dir}/checklists/*.md` until 0 unchecked; commit WIP; then step 5.
+
+#### 5. /speckit-tasks
+
+```text
+/speckit-tasks {mg_id} (R6-292), preamble S5. Named tests (test-first): governance.r6_tooling_portable, governance.r6_tooling_portable_selftest.
+```
+
+#### 6. /speckit-analyze
+
+```text
+/speckit-analyze {mg_id} (R6-292), preamble S6.
+```
+
+#### 7. /speckit-implement
+
+```text
+/speckit-implement {mg_id} (R6-292), preamble S7 and P5.
+Build windows-msvc-release and windows-msvc-core-release (belownormal, -j 8, no Debug), then the core-release tests.
+Count check: `ctest --preset windows-msvc-release -N -R "^(governance\.r6_tooling_portable|governance\.r6_tooling_portable_selftest)"` gives Total Tests: 2. Run with `R6RX='^^(governance\.r6_tooling_portable^|governance\.r6_tooling_portable_selftest)'`.
+```
+
+#### 8. /speckit-converge
+
+```text
+/speckit-converge {mg_id} (R6-292), preamble S8.
+```
+
+<a id="r6-293"></a>
+
+## R6-293 - Close: no Python or PowerShell tooling outside the allowed places, docs switched, wrappers removed
+
+- **Brief**: theme T34 (Portable C++ tooling); Round 6 portable C++ tooling (scripts consolidation); kind build; cost offline; paper reasons C20-R3.
+- **Rules**: preamble (sha256 `dc8e36199b71732cec657869ad5e9ba191f1385fbd008fde4e8bcef0da7026e0`); GUI accessibility n/a; recorded LLM data no.
+- **Predecessors**: R6-260, R6-261, R6-262, R6-263, R6-264, R6-265, R6-266, R6-267, R6-268, R6-269, R6-270, R6-271, R6-272, R6-273, R6-274, R6-275, R6-276, R6-277, R6-278, R6-279, R6-280, R6-281, R6-282, R6-283, R6-284, R6-285, R6-286, R6-287, R6-288, R6-289, R6-290, R6-291, R6-292, R6-249, R6-250
+- **Tests (2)**: `governance.r6_no_python_tooling`, `governance.r6_no_python_tooling_selftest`
+
+### Spec Kit prompts
+
+#### 1. /speckit-specify
+
+```text
+/speckit-specify {mg_id} (R6-293) SPECIFY_FEATURE_DIRECTORY={spec_dir} (from Step 0; create no other directory), preamble S1. Close: no Python or PowerShell tooling outside the allowed places, docs switched, wrappers removed.
+Why: theme T34 (Portable C++ tooling); informs paper reasons C20-R3 (inventory.md; moves no claim reason).
+Who: people and agents using the MidiGenesis CLI and MCP tools, and experiment runners.
+What must be true when done: Behaviour: the repository's tooling is C++ and CMake, and a test keeps it so.
+Acceptance scenarios: a planted scripts/new_check.py and a planted tests/foo/bar.ps1 fail the guard; the current tree passes; CLAUDE.md, CONTRIBUTING.md and the guides name no deleted script (docs checks pass); tests named here pass.
+Failure that must be detectable: A new Python or PowerShell tool lands outside the allowed places unnoticed. Any of these means not done.
+```
+
+#### 2. /speckit-clarify
+
+```text
+/speckit-clarify {mg_id} (R6-293), preamble S2. Record these answers; ask nothing.
+Q1: Is Round 6 experiment code affected? A: No: scripts/r6/** stays Python under the owner's experiments exception.
+Q2: Does this feature contact a provider or change offline behaviour? A: No. Offline only, zero outbound connections, 0 USD.
+```
+
+#### 3. /speckit-plan
+
+```text
+/speckit-plan {mg_id} (R6-293), preamble S3. Design: Add governance.r6_no_python_tooling: `git ls-files '*.py' '*.ps1'` may list only the allowed places, each with its reason: docs/lab/** (research and experiments), .specify/** (vendored Spec Kit), .autonomy/evidence/** (frozen evidence measurements), scripts/r6/** and the tests/r6 folders that test it (the Round 6 experiment and paper-evidence pipeline, owner's experiments exception), scripts/daw/ableton/** (Live runs it), scripts/owner/hyperv-clean-vm.ps1 (Hyper-V), and the eight frozen-history checks R6-291 records, by name, until the owner decides on them. Remove the run-gates.ps1 and agent_slot.ps1 wrappers and any `runpy` stubs; write scripts/README.md (what is left and why); switch CLAUDE.md (engineering sections, command names only), CONTRIBUTING.md and the guides to `cmake --workflow --preset gate`, `cmake -P cmake/agent_slot.cmake` and mg_ledger, with their docs checks. The guard then holds the rule for every later feature. Portable rule (owner, docs/lab/process/scripts-consolidation-plan.md): standard C++20 plus CMake and CTest only; no windows.h, COM, .NET, Win32 calls, `cmd` or `powershell` in the new code or its CMake; running programs, timeouts, logs and hashes go through CMake (`execute_process`, `file(SHA256)`, `string(JSON)`) and CTest (`TIMEOUT`, fixtures, `WILL_FAIL`, `PASS_REGULAR_EXPRESSION`, `SKIP_RETURN_CODE`); Qt-free, offline, no download. Checks, docs and wrapper removal; no product source change.
+Files: tools/repo_check/, tests/governance/CMakeLists.txt, scripts/run-gates.ps1, scripts/agent_slot.ps1, scripts/README.md, CLAUDE.md, CONTRIBUTING.md, docs/guides/build.md, docs/guides/regression-and-ci.md, docs/guides/developer-architecture.md. Boundary (P2): no src/ code (scripts, tests and docs only).
+Data and fixtures: Planted files.
+Deliverables: the files above. Evidence: .autonomy/evidence/{mg_id}/allowlist.md.
+```
+
+#### 4. /speckit-checklist
+
+```text
+/speckit-checklist {mg_id} (R6-293), preamble S4. Domain sets: build.
+```
+
+##### 4.1 Checklist review (part of step 4, not a skill)
+
+Preamble S4.1 on `{spec_dir}/checklists/*.md` until 0 unchecked; commit WIP; then step 5.
+
+#### 5. /speckit-tasks
+
+```text
+/speckit-tasks {mg_id} (R6-293), preamble S5. Named tests (test-first): governance.r6_no_python_tooling, governance.r6_no_python_tooling_selftest.
+```
+
+#### 6. /speckit-analyze
+
+```text
+/speckit-analyze {mg_id} (R6-293), preamble S6.
+```
+
+#### 7. /speckit-implement
+
+```text
+/speckit-implement {mg_id} (R6-293), preamble S7 and P5.
+Build windows-msvc-release and windows-msvc-core-release (belownormal, -j 8, no Debug), then the core-release tests.
+Count check: `ctest --preset windows-msvc-release -N -R "^(governance\.r6_no_python_tooling|governance\.r6_no_python_tooling_selftest)"` gives Total Tests: 2. Run with `R6RX='^^(governance\.r6_no_python_tooling^|governance\.r6_no_python_tooling_selftest)'`.
+```
+
+#### 8. /speckit-converge
+
+```text
+/speckit-converge {mg_id} (R6-293), preamble S8.
 ```
