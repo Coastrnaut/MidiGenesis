@@ -12,44 +12,44 @@ Audience: the autonomous feature agent and the lead at merge. Depth: merge gate.
 
 ## Requirement Completeness
 
-- [ ] CHK001 - Does every user story carry Given/When/Then acceptance scenarios, including at least one negative case for each failure named in the feature input (holdout file committed, hash file missing, instrument file read)? [Completeness, Spec §User Stories 1-4]
-- [ ] CHK002 - Are the exact counts and naming of the 72 holdout files (30 briefs, 30 sidecars, 12 songs) specified? [Completeness, Spec §FR-001, Contract sealed-sha256-format]
-- [ ] CHK003 - Are all fields of the authoring record specified, including model id, date and the full list of files read? [Completeness, Spec §FR-005, Contract authoring-record]
-- [ ] CHK004 - Are the checkable targets of the brief-target schema and the `stated_in_text` flag requirement fully listed? [Completeness, Spec §FR-004, Data model]
-- [ ] CHK005 - Is the behaviour of the check when the shared holdout directory is absent (CI, fresh clone) specified? [Completeness, Spec §Edge Cases]
+- [x] CHK001 - Does every user story carry Given/When/Then acceptance scenarios, including at least one negative case for each failure named in the feature input (holdout file committed, hash file missing, instrument file read)? [Completeness, Spec §User Stories 1-4]
+- [x] CHK002 - Are the exact counts and naming of the 72 holdout files (30 briefs, 30 sidecars, 12 songs) specified? [Completeness, Spec §FR-001, Contract sealed-sha256-format]
+- [x] CHK003 - Are all fields of the authoring record specified, including model id, date and the full list of files read? [Completeness, Spec §FR-005, Contract authoring-record]
+- [x] CHK004 - Are the checkable targets of the brief-target schema and the `stated_in_text` flag requirement fully listed? [Completeness, Spec §FR-004, Data model]
+- [x] CHK005 - Is the behaviour of the check when the shared holdout directory is absent (CI, fresh clone) specified? [Completeness, Spec §Edge Cases]
 
 ## Requirement Clarity
 
-- [ ] CHK006 - Is "instrument path" defined by an explicit, mechanically checkable rule rather than prose? [Clarity, Spec §FR-007]
-- [ ] CHK007 - Is the set-hash computation defined unambiguously (line order, separator, trailing newline)? [Clarity, Spec §FR-002, Contract sealed-sha256-format]
-- [ ] CHK008 - Is "before batch 5" expressed as a measurable condition with a named source of the batch number? [Clarity, Spec §FR-008]
-- [ ] CHK009 - Is "no file whose sha256 is listed is in the repository" defined precisely (which files are scanned, any size limit, renamed copies)? [Clarity, Spec §FR-003, Plan §Design 4]
-- [ ] CHK010 - Are the success criteria countable (exact numbers, 0 tolerances) rather than qualitative? [Measurability, Spec §SC-001..SC-006]
+- [x] CHK006 - Is "instrument path" defined by an explicit, mechanically checkable rule rather than prose? [Clarity, Spec §FR-007]
+- [x] CHK007 - Is the set-hash computation defined unambiguously (line order, separator, trailing newline)? [Clarity, Spec §FR-002, Contract sealed-sha256-format]
+- [x] CHK008 - Is "before batch 5" expressed as a measurable condition with a named source of the batch number? [Clarity, Spec §FR-008]
+- [x] CHK009 - Is "no file whose sha256 is listed is in the repository" defined precisely (which files are scanned, any size limit, renamed copies)? [Clarity, Spec §FR-003, Plan §Design 4]
+- [x] CHK010 - Are the success criteria countable (exact numbers, 0 tolerances) rather than qualitative? [Measurability, Spec §SC-001..SC-006]
 
 ## Requirement Consistency
 
-- [ ] CHK011 - Do the Clarifications (author, location, batch rationale, offline) agree with the functional requirements and plan Assumptions? [Consistency, Spec §Clarifications, Plan §Assumptions]
-- [ ] CHK012 - Are the file paths of the hash file, schema and checker identical across spec, plan, contracts and quickstart? [Consistency]
-- [ ] CHK013 - Is the conflict between this feature's 30 briefs and any other plan text quoting a different count recorded and resolved? [Conflict, Plan §Known issues]
+- [x] CHK011 - Do the Clarifications (author, location, batch rationale, offline) agree with the functional requirements and plan Assumptions? [Consistency, Spec §Clarifications, Plan §Assumptions]
+- [x] CHK012 - Are the file paths of the hash file, schema and checker identical across spec, plan, contracts and quickstart? [Consistency]
+- [x] CHK013 - Is the conflict between this feature's 30 briefs and any other plan text quoting a different count recorded and resolved? [Conflict, Plan §Known issues]
 
 ## Existence
 
-- [ ] CHK014 - Does every named command, file, CTest name and output line (`holdout sealed: OK`, `self-test: OK`) either exist already or have a creating task/requirement in this feature? [Existence, Plan §Project Structure, Quickstart]
-- [ ] CHK015 - Is the reused repository-listing helper named and confirmed to exist? [Existence, Plan §Technical Context]
-- [ ] CHK016 - Is the evidence file set under `.autonomy/evidence/MG-649/` named (authoring record and test-run record with command, exit code, log sha256, revision)? [Existence, Plan §Project Structure]
+- [x] CHK014 - Does every named command, file, CTest name and output line (`holdout sealed: OK`, `self-test: OK`) either exist already or have a creating task/requirement in this feature? [Existence, Plan §Project Structure, Quickstart]
+- [x] CHK015 - Is the reused repository-listing helper named and confirmed to exist? [Existence, Plan §Technical Context]
+- [x] CHK016 - Is the evidence file set under `.autonomy/evidence/MG-649/` named (authoring record and test-run record with command, exit code, log sha256, revision)? [Existence, Plan §Project Structure]
 
 ## Traceability
 
-- [ ] CHK017 - Does every acceptance item of the feature input map to a named test (`governance.r6_holdout_sealed`) and an evidence file? [Traceability, Spec §FR-006]
-- [ ] CHK018 - Is the feature traced to its Round 6 records (id map entry R6-245/MG-649, the MG-649 plan entry) and is the absence of an inventory.md row stated? [Traceability, Gap]
-- [ ] CHK019 - Are the downstream consumers (R6-004, R6-235, R6-230) and their dependence on the hash file and schema documented? [Traceability, Dependency, Spec §Assumptions]
+- [x] CHK017 - Does every acceptance item of the feature input map to a named test (`governance.r6_holdout_sealed`) and an evidence file? [Traceability, Spec §FR-006]
+- [x] CHK018 - Is the feature traced to its Round 6 records (id map entry R6-245/MG-649, the MG-649 plan entry) and is the absence of an inventory.md row stated? [Traceability, Gap]
+- [x] CHK019 - Are the downstream consumers (R6-004, R6-235, R6-230) and their dependence on the hash file and schema documented? [Traceability, Dependency, Spec §Assumptions]
 
 ## Constraints and Scope
 
-- [ ] CHK020 - Is it stated that no product code changes beyond test registration (no src/, no build target, no native build)? [Scope, Spec §FR-009]
-- [ ] CHK021 - Are offline, zero-cost and no-credential constraints stated, including that holdout content never appears in the repository, evidence or reports? [Constraints, Spec §FR-009, Spec §Assumptions]
-- [ ] CHK022 - Are originality requirements (no copied music, no artist imitation) stated for briefs and songs? [Constraints, Spec §FR-001]
-- [ ] CHK023 - Is byte-exactness of the committed hash file under Windows line-ending conversion addressed? [Edge Case, Plan §Project Structure]
+- [x] CHK020 - Is it stated that no product code changes beyond test registration (no src/, no build target, no native build)? [Scope, Spec §FR-009]
+- [x] CHK021 - Are offline, zero-cost and no-credential constraints stated, including that holdout content never appears in the repository, evidence or reports? [Constraints, Spec §FR-009, Spec §Assumptions]
+- [x] CHK022 - Are originality requirements (no copied music, no artist imitation) stated for briefs and songs? [Constraints, Spec §FR-001]
+- [x] CHK023 - Is byte-exactness of the committed hash file under Windows line-ending conversion addressed? [Edge Case, Plan §Project Structure]
 
 ## Notes
 

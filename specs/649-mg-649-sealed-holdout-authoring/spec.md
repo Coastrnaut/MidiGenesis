@@ -46,7 +46,7 @@ Feature agents and the lead need assurance that the sealed units cannot be seen 
 
 **Acceptance Scenarios**:
 
-1. **Given** the repository at the feature commit, **When** every tracked file is hashed, **Then** none of the hashes equals a listed holdout file hash and no tracked path lies under the holdout relative paths.
+1. **Given** the repository at the feature commit, **When** every repository file in scope of FR-003 is hashed, **Then** none of the hashes equals a listed holdout file hash and no path other than `sealed.sha256` exists under `tests/fixtures/r6/holdout/`.
 2. **Given** a planted tracked file whose content equals a listed holdout file, **When** the check runs, **Then** it fails and names the file (negative case).
 
 ---
@@ -95,7 +95,7 @@ The engineering lead needs an authoring record naming the model id, the date and
 
 - **FR-001**: The feature MUST produce 30 prose briefs, 30 JSON target sidecars (one per brief) and 12 independent MGL songs, written for the project (no copied music, no artist imitation), and store them only in the main checkout's gitignored shared directory `out/r6-holdout/`.
 - **FR-002**: The feature MUST commit `tests/fixtures/r6/holdout/sealed.sha256` with one line per holdout file `<sha256>  <relative path>` (lowercase hex, two spaces, path relative to `out/r6-holdout/`, forward slashes) sorted by path, followed by one line `set <sha256>` where the set hash is the sha256 of the 72 preceding lines joined with LF (no trailing LF in the hashed text); the file ends with one LF.
-- **FR-003**: No file whose sha256 is listed in the hash file MAY be tracked in the repository.
+- **FR-003**: No file whose sha256 is listed in the hash file MAY be in the repository under any name: every tracked or untracked non-ignored repository file up to 1 MiB is hashed and compared (all holdout files are far smaller), and no path under `tests/fixtures/r6/holdout/` other than `sealed.sha256` may exist before the unseal by R6-235.
 - **FR-004**: The feature MUST commit the brief-target schema `tests/fixtures/r6/brief-targets.schema.json` (JSON Schema) with checkable targets tempo_bpm, metre, key, length_bars and an ordered sections list, each target carrying `stated_in_text` (true or false); every sidecar MUST validate against it.
 - **FR-005**: The feature MUST write the authoring record `.autonomy/evidence/MG-649/holdout-authoring.json` with the authoring model id, the date, every file read during authoring, the provenance note (written for the project by the feature agent, no copied music) and the per-file hash verification result.
 - **FR-006**: The governance test `governance.r6_holdout_sealed` (run with `python -I`) MUST check FR-002 to FR-005 and the batch rule (FR-008), and MUST fail on each negative case of the user stories.
@@ -127,4 +127,5 @@ The engineering lead needs an authoring record naming the model id, the date and
 - MGL validity of the 12 songs is not checked here (no native build); R6-235 checks it at unseal.
 - The authoring agent is a fresh feature agent spawned by the lead with only the preamble, the R6-245 section and the MGL documentation; it has no instrument access and writes from the MGL documentation (`docs/mgl/README.md`, `docs/mgl/mgl-1.schema.json`, `docs/samples/*.mgl`) only.
 - The holdout files are not reproduced in the repository, the evidence or any report; only their hashes are.
+- Traceability: Round 6 id map entry R6-245 / MG-649 (batch 2) and the MG-649 entry of the Round 6 engineering plan; `docs/lab/round6/inventory.md` has no R6-245 row (the feature backs no paper reason), so no inventory row is traced.
 - Dependencies: R6-001 (id map); consumers R6-004 (lists the hash file and uses the schema) and R6-235 (unseals after R6-230).
