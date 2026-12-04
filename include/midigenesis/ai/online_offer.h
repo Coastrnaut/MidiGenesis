@@ -59,6 +59,13 @@ struct FallbackAnnouncement {
     std::string provider;   // provider display name, or empty
 };
 
+// MG-828 (R6-252): the session state recorded at the start of a connection journey (never stored).
+struct OfferSnapshot {
+    OfferMode mode = OfferMode::Offered;
+    OfferChoice choice = OfferChoice::Undecided;
+    std::optional<ProviderTarget> target;
+};
+
 enum class SwitchOrigin { Automatic, PersonChoice };
 enum class RequestOutcome { NotSent, Succeeded, Failed, Uncertain };
 
@@ -89,6 +96,14 @@ public:
     // PersonChoice: offer.consent_missing when the new provider needs consent that is not recorded, else the target
     // becomes `to` (mode Accepted).
     Status requestSwitch(const ProviderTarget& to, SwitchOrigin origin, bool consentRecordedForNew);
+    // MG-828 (R6-252): the state to restore when the person withdraws from a connection journey.
+    OfferSnapshot snapshot() const;
+    // The person cancelled the journey before anything connected: mode, choice and target return to `before`, without
+    // an announcement (nothing moved to offline; the person only took back an acceptance). Allowed only while the
+    // journey's acceptance is pending (mode Accepted). Errors: offer.not_accepted (Connected, Fallback, Offline or
+    // Offered: those have their own outcome or nothing to withdraw), offer.invalid_snapshot (`before` is Accepted or
+    // Connected without a target). A refusal changes nothing.
+    Status withdraw(const OfferSnapshot& before);
     // True only for NotSent: nothing left the process. Uncertain, Failed and Succeeded are never resent automatically.
     static bool mayAutoResend(RequestOutcome o);
 

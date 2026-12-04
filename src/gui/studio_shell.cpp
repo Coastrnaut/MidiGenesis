@@ -1470,7 +1470,16 @@ bool StudioShell::connectAi() {
             if (auto* alerts = self->w_->alertCenter()) alerts->post(AlertKind::Provider, assertive ? AlertLevel::Assertive : AlertLevel::Polite, text);
         };
         switch (o.kind) {
-            case ConnectionOutcome::Kind::Cancelled: return;
+            case ConnectionOutcome::Kind::Cancelled: {
+                if (!o.offlineChosen) return;  // the flow restored the session as it was before (MG-828)
+                // MG-828: "Compose offline" chosen inside the flow: offline, stored and announced (never silent).
+                const auto a = p.chooseOffline();
+                if (auto s = self->userSettings()) saveOfferChoice(*s, mg::ai::OfferChoice::Offline);
+                const auto& all = p.announcements();
+                if (a) post(QString::fromStdString(a->message), false);
+                else if (!all.empty()) post(QString::fromStdString(all.back().message), false);
+                return;
+            }
             case ConnectionOutcome::Kind::Failed: {
                 // Announced, never silent (MG-585); the studio composes offline.
                 const auto a = p.fallback(o.reason);
