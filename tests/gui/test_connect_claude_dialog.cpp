@@ -157,7 +157,9 @@ void TestConnectClaudeDialog::onePasteOneConfirmConnects() {
     QTRY_VERIFY(!d.isBusy());
     QTRY_COMPARE(spy.count(), 1);
     QCOMPARE(spy.at(0).at(0).toString(), QString("claude-opus-new"));
-    QCOMPARE(d.statusText(), QString("Connected: Claude Opus New"));
+    // MG-657: an unpinned connect announces its model (first connect notice) before any call.
+    QCOMPARE(d.statusText(), QString("Connected: Claude Opus New\nmodel not pinned; using claude-opus-new"));
+    QCOMPARE(QString::fromStdString(d.lastResult().announcement), QString("model not pinned; using claude-opus-new"));
     QVERIFY(d.lastResult().mockTransport);
     QCOMPARE(commit->calls, (QStringList{"key", "consent:claude-opus-new", "profile:claude-opus-new"}));
     QCOMPARE(QString::fromStdString(commit->storedKey), kFakeKey);

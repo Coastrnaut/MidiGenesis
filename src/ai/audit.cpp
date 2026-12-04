@@ -98,6 +98,10 @@ Json auditToJson(const SessionAudit& a) {
                                               {"redaction_altered", Json(t.redactionAltered)}});
         }
         if (!r.requestedModel.empty()) o["requested_model"] = Json(r.requestedModel);
+        o["selection"] = Json(r.selection);
+        o["pinned_model"] = Json(r.pinnedModel);
+        o["pin_held"] = Json(r.pinHeld);
+        o["capability_probe"] = Json(r.capabilityProbe);
         records.push_back(Json(o));
     }
     return Json(JsonObject{{"version", Json(a.version)},
@@ -113,7 +117,8 @@ Json auditToJson(const SessionAudit& a) {
                                                             {"system_prompt", Json(a.systemPrompt)}})},
                            {"records", Json(records)},
                            {"overflow", Json(a.overflow)},
-                           {"accepted_score_hash", Json(a.acceptedScoreHash)}});
+                           {"accepted_score_hash", Json(a.acceptedScoreHash)},
+                           {"model_selection", selectionRecordToJson(a.modelSelection)}});
 }
 
 Result<SessionAudit> auditFromJson(const Json& j) {
@@ -136,6 +141,11 @@ Result<SessionAudit> auditFromJson(const Json& j) {
     a.systemPrompt = caps["system_prompt"].asBool(true);
     a.overflow = static_cast<int>(j["overflow"].asInt());
     a.acceptedScoreHash = j["accepted_score_hash"].asString();
+    if (j.contains("model_selection")) {  // MG-657; absent in audits written before it: selection none
+        auto sel = selectionRecordFromJson(j["model_selection"]);
+        if (!sel.ok()) return R::fail(sel.error().code, sel.error().message);
+        a.modelSelection = sel.value();
+    }
     for (const auto& v : j["records"].asArray()) {
         if (!v.isObject()) return R::fail("audit.format", "an audit record is not an object");
         AuditRecord r;
@@ -158,6 +168,10 @@ Result<SessionAudit> auditFromJson(const Json& j) {
         r.failureStatus = static_cast<int>(v["failure_status"].asInt());
         r.requestId = v["request_id"].asString();
         r.usage = usageFrom(v["usage"]);
+        if (v["selection"].isString()) r.selection = v["selection"].asString();  // MG-657 fields; older audits: defaults
+        if (v["pinned_model"].isString()) r.pinnedModel = v["pinned_model"].asString();
+        if (v["pin_held"].isBool()) r.pinHeld = v["pin_held"].asBool();
+        if (v["capability_probe"].isString()) r.capabilityProbe = v["capability_probe"].asString();
         if (v.contains("transcript")) {
             const auto& t = v["transcript"];
             AuditTranscript tr;
@@ -187,7 +201,22 @@ RecordingProvider::RecordingProvider(ModelProvider& inner, SessionAudit& audit, 
 
 StructuredResponse RecordingProvider::send(const StructuredRequest& req) {
     const auto t0 = std::chrono::steady_clock::now();
-    auto r = inner_.send(req);
+    // MG-657: a pinned run never sends a request for another model; the refusal is recorded (pin_held false) and is
+    // not retryable, so nothing resends it.
+    const auto& sel = audit_.modelSelection;
+    const bool pinned = sel.selection == SelectionReason::Pinned && !sel.pinnedModel.empty();
+    StructuredResponse r;
+    if (pinned && req.model != sel.pinnedModel) {
+        r.ok = false;
+        r.model = req.model;
+        r.providerName = inner_.name();
+        r.isMock = inner_.isMock();
+        r.failure = makeFailure(FailureKind::PolicyRefused, "connect.pinned_unavailable",
+                                "this run is pinned to " + sel.pinnedModel + "; a request for another model was not sent");
+        r.failure.retryable = false;
+    } else {
+        r = inner_.send(req);
+    }
     const auto latency = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - t0).count();
     ++seq_;
     if (audit_.records.size() >= kMaxAuditRecords) {
@@ -201,6 +230,13 @@ StructuredResponse RecordingProvider::send(const StructuredRequest& req) {
     rec.mock = inner_.isMock() || r.isMock;
     rec.model = r.model.empty() ? req.model : r.model;
     if (!r.model.empty() && !req.model.empty() && r.model != req.model) rec.requestedModel = req.model;  // served != requested
+    rec.selection = selectionReasonName(sel.selection);
+    rec.pinnedModel = sel.selection == SelectionReason::Pinned ? sel.pinnedModel : std::string();
+    rec.capabilityProbe = sel.capabilityProbe.empty() ? std::string(kCapabilityProbeNotProbed) : sel.capabilityProbe;
+    if (pinned) {
+        rec.pinHeld = req.model == sel.pinnedModel && rec.model == sel.pinnedModel;
+        if (!rec.pinHeld && rec.requestedModel.empty()) rec.requestedModel = sel.pinnedModel;
+    }
     rec.schemaHash = requestSchemaHash(req);
     rec.requestHash = requestHash(req);
     for (const auto& t : req.tools) rec.tools.push_back(t.name);

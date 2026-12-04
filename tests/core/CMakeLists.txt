@@ -95,6 +95,13 @@ target_link_libraries(claude_connect_check PRIVATE mg_core)
 mg_apply_flags(claude_connect_check)
 add_test(NAME core.claude_connect COMMAND mg_core_tests claude_connect_check)
 set_tests_properties(core.claude_connect PROPERTIES PASS_REGULAR_EXPRESSION "claude_connect_check: OK")
+# MG-657 (R6-044): Qt-free pinned model id in audit and run records (mock models port over tests/r6/pin_model fixtures,
+# audited scripted mock provider; pinned id on every call, wrong-model refusal, unpinned announcement, run-record fragment).
+mg_test_program(mg_core_tests r6_pin_model_check core_standalone/r6_pin_model_check.cpp)
+target_link_libraries(r6_pin_model_check PRIVATE mg_core)
+mg_apply_flags(r6_pin_model_check)
+add_test(NAME core.r6_pin_model COMMAND mg_core_tests r6_pin_model_check "${CMAKE_CURRENT_SOURCE_DIR}/r6/pin_model")
+set_tests_properties(core.r6_pin_model PROPERTIES PASS_REGULAR_EXPRESSION "r6_pin_model_check: OK")
 # MG-588: Qt-free automatic provider parameters (derivation, family table, overrides; every preset incl. core-only).
 mg_test_program(mg_core_tests model_parameters_check core_standalone/model_parameters_check.cpp)
 target_link_libraries(model_parameters_check PRIVATE mg_core)
