@@ -42,7 +42,7 @@ touched.
 **Why this priority**: without the freeze check a preregistration means nothing; every other story builds on it.
 
 **Independent Test**: `governance.r6_runner_refuses_changed_hash` plants an entry whose text differs by one character
-from its registered hash and checks the refusal.
+from its registered hash and checks the refusal, and an unknown entry id.
 
 **Acceptance Scenarios**:
 
@@ -82,6 +82,9 @@ directory.
    result.json plus result.md hold the outcome word.
 4. **Given** the runner is started with `python -I` from a working directory outside the repository, **When** it runs a
    planted entry, **Then** it imports its statistics package and completes as from the repository root.
+5. **Given** a tree without the fixture manifest, **When** a dry run completes, **Then** the manifest records the
+   fixture hashes as null and a check entry names the missing manifest; **When** a registered run starts on that tree,
+   **Then** it is refused as `not_run: fixture_mismatch`.
 
 ---
 
@@ -94,7 +97,8 @@ minimum detectable effect; not_estimable and not_run carry a reason and are neve
 **Why this priority**: the paper reports null and contrary results like supporting ones; a missing MDE or a mislabelled
 outcome is the failure this feature must detect.
 
-**Independent Test**: `governance.r6_runner_null_report` runs a planted null entry and a planted no-data entry.
+**Independent Test**: `governance.r6_runner_null_report` runs a planted null entry, a planted no-data entry and a planted
+analysis that returns a result without MDE.
 
 **Acceptance Scenarios**:
 
@@ -171,6 +175,9 @@ version must all equal it (never matched on binary sha256).
    `not_run: wrong_build`.
 5. **Given** a matching tree and a driving tree with uncommitted changes, **When** a registered run starts, **Then** it
    is refused as `not_run: dirty_tree` (a dirty run is never of record).
+6. **Given** a matching tree, the frozen rules and a clean committed driving tree, **When** a registered run starts,
+   **Then** every check passes, the analysis runs and the manifest records mode `registered`, the evidence source commit
+   and each CLI's `--version --json`.
 
 ---
 
@@ -235,12 +242,15 @@ reproduces published worked examples.
   evidence source commit, preset, compiler full version, seeds, fixture-set sha256, driving commit, scripts/r6 sha256,
   runner version); binary sha256 MUST be marked informational and never used in a check.
 - **FR-005**: The result MUST carry `outcome` in {support, null, contrary, not_estimable, not_run}; support, null and
-  contrary MUST carry estimate, interval (when the entry samples), MDE at the achieved n and, for an inferential
-  primary, the raw p; not_estimable MUST carry a reason and a coverage table; not_run MUST carry a reason code.
+  contrary MUST carry the estimate and the MDE at the achieved n (a number for contrast entries; for census, check,
+  by_construction and reanalysis entries a number or an explicit `not_applicable` statement with its reason), and for
+  contrast entries (the entries that sample units and have an inferential primary) the interval and the raw p;
+  not_estimable MUST carry a reason and a coverage table; not_run MUST carry a reason code.
 - **FR-006**: result.md MUST render not_estimable and not_run without the words "null" and "not distinguished".
 - **FR-007**: Before a confirmatory (contrast) run the runner MUST check each method against
   scripts/r6/stats/validated_methods.json and refuse (`not_run: method_not_validated`, method named) any absent or failed
   method; the fallback is used only on explicit request and logged as a deviation; census-type entries skip the check.
+  The gate applies in dry and registered runs alike, so a dry run shows the refusal a registered run would get.
 - **FR-008**: The runner MUST NOT compute Holm and MUST reject an analysis result whose primary carries an adjusted p.
 - **FR-009**: A registered run MUST check every CLI the evidence-build record lists for each configuration the entry
   uses, through `--version --json`, and refuse (`not_run: wrong_build`) any difference in source commit, build type, /fp
@@ -258,13 +268,25 @@ reproduces published worked examples.
   README.
 - **FR-014**: The parity program MUST link mg_core only (Qt-free, built in every preset) and the Python package MUST
   equal its output on the shared fixtures.
-- **FR-015**: claim-table-rules.md MUST state the per-entry support threshold, the per-reason status rules, the
-  round-level threshold and its multiplicity rule, as given in R6-002.
+- **FR-015**: claim-table-rules.md MUST state: the support threshold per entry is its `support_rule`, evaluated on
+  the Holm-adjusted p (R6-090); per reason, `newly backed` needs at least one contrast entry with that family whose rule
+  holds on the Holm-adjusted p and no contrast entry of that family whose outcome is contrary; any contrary outcome
+  gives `measured: contrary`; only null outcomes give `measured: null`; census, check, by_construction and reanalysis
+  entries never change a status; Holm's m is the preregistered number of members, a member that ended not_run or
+  not_estimable counts with p = 1 and is named; the round-level threshold (at least six reasons newly backed) uses
+  Holm across all registered primaries (m = the number of registered primaries with a claim family) while the
+  per-reason families stay as they are.
 - **FR-016**: The runner MUST work offline with zero outbound connections, contact no provider, read no credentials
   and write no home-directory path into any output.
 - **FR-017**: Registered results MUST go to docs/lab/engineering/rounds/round6/results/E-NN/; dry runs MUST go to an
   output folder outside that tree and be marked dry, never of record; a copy of the run files goes to the feature's
   evidence folder (`.autonomy/evidence/<MG>/`, Clarification Q2) given on the command line.
+- **FR-018**: The runner MUST also refuse, with outcome `not_run` and exit 7, an entry without its analysis
+  (`analysis_missing`), a registered run whose fixture manifest is missing or whose fixture-set hash differs from the
+  evidence-build record (`fixture_mismatch`), and record `not_run: invalid_result` (exit 5) when the analysis result
+  fails validation.
+- **FR-019**: The feature MUST leave the runner self-test evidence `.autonomy/evidence/MG-666/runner-selftest.json`
+  (command, exit code, log sha256, revision of each named test run).
 
 ### Key Entities
 
@@ -272,9 +294,12 @@ reproduces published worked examples.
 - **Run manifest**: the reproduction record and reuse key of one run.
 - **Attempt log**: one JSON line per studio CLI call or exclusion.
 - **Result**: outcome, primary block (metric, estimate, interval, raw p, MDE, n) and secondaries.
-- **Evidence-build record**: R6-230's per-configuration provenance used by the wrong-build check.
-- **Validated-methods list**: R6-127's method ids with status.
-- **Frozen file**: the runner's record of registered entry hashes and the claim-table-rules sha256.
+- **Evidence-build record**: R6-230's per-configuration provenance used by the wrong-build check
+  (docs/lab/engineering/rounds/round6/evidence-build.json; schema in contracts/evidence-build.md).
+- **Validated-methods list**: R6-127's method ids with status (scripts/r6/stats/validated_methods.json; schema in
+  contracts/validated-methods.md).
+- **Frozen file**: the runner's record of registered entry hashes and the claim-table-rules sha256
+  (scripts/r6/runner/frozen.json; schema in contracts/frozen-file.md).
 
 ## Success Criteria *(mandatory)*
 
