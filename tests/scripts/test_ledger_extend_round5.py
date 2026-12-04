@@ -338,8 +338,8 @@ class ValidatorScopeTest(unittest.TestCase):
 
     def test_declared_beyond_plan(self):
         d = copy.deepcopy(self.post)
-        d["round5"]["new_count"] = 40
-        self.assertIn("declares 651", "\n".join(L.validate(d)))
+        d["round5"]["new_count"] = 300  # MG-644: the plan now defines MG-001..MG-827
+        self.assertIn("declares 911", "\n".join(L.validate(d)))
 
     def test_round5_record_predecessor_drift(self):
         d = copy.deepcopy(self.post)
@@ -430,8 +430,8 @@ class ReportsTest(unittest.TestCase):
             r = final_reconcile.Reconciler(ROOT, head(), ledger_path=p).run()
             self.assertEqual(r["errors"], [], r["errors"][:5])
             self.assertEqual(r["scope"]["last"], "MG-611")
-            self.assertEqual(r["planned"]["ids"], "MG-612..MG-643")
-            self.assertEqual(r["planned"]["count"], 32)
+            self.assertEqual(r["planned"]["ids"], "MG-612..MG-827")
+            self.assertEqual(r["planned"]["count"], 216)
             self.assertEqual(r["rounds"][3]["plan"], "docs/lab/engineering/rounds/archive/autocreator-round4.md")
             self.assertEqual(r["round4"]["ids"], "MG-582..MG-611")
             p.write_text(json.dumps(self.post), encoding="utf-8")
@@ -439,7 +439,7 @@ class ReportsTest(unittest.TestCase):
             self.assertEqual(r["scope"]["last"], "MG-643")
             self.assertEqual([x["round"] for x in r["rounds"]], [1, 2, 3, 4, 5])
             self.assertEqual([sum(x["states"].values()) for x in r["rounds"]], [136, 165, 280, 30, 32])
-            self.assertEqual(r["rounds"][4]["plan"], "docs/lab/engineering/autocreator.md")
+            self.assertEqual(r["rounds"][4]["plan"], "docs/lab/engineering/rounds/archive/autocreator-round5.md")
             self.assertEqual(r["rounds"][3]["plan"], "docs/lab/engineering/rounds/archive/autocreator-round4.md")
             self.assertEqual(r["round4"]["ids"], "MG-582..MG-611")
             self.assertIn("round5", r["spec_dirs"])

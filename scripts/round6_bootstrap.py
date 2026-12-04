@@ -258,8 +258,10 @@ def dry_run(prop: dict, ledger_path: Path, workdir: Path, plan_path: Path | None
     plan_src = Path(plan_path) if plan_path else ROOT / "docs" / "lab" / "engineering" / "autocreator.md"
     plan_copy, ledger_copy = workdir / "autocreator-round6-dryrun.md", workdir / "ledger-round6-dryrun.json"
     section = render_section(es)
-    plan_copy.write_text(plan_src.read_text(encoding="utf-8").rstrip("\n") + "\n\n" + section, encoding="utf-8",
-                         newline="\n")
+    base = plan_src.read_text(encoding="utf-8").replace("\r\n", "\n")
+    # MG-644: once the active plan is the Round 6 plan it already holds the section; never append it twice
+    text = base if f"#### {es[0]['id']} — " in base else base.rstrip("\n") + "\n\n" + section
+    plan_copy.write_text(text, encoding="utf-8", newline="\n")
     (workdir / "round6-plan-section.md").write_text(section, encoding="utf-8", newline="\n")
     L = _ledger_module()
     saved = (L.SPEC, L.LEDGER)
