@@ -283,6 +283,15 @@ or candidate; nothing in the session changes.
   (MG-272 localization: flagged bar/part/phrase slices with note ids, confidence and advisory suggestions never applied),
   `evaluate.compare` (project or `candidate_a` versus `candidate_b`: MG-276 differences; with `objectives` the MG-274 dominance
   relation on those objectives only) and `evaluate.uncertainty` (MG-273 sensitivity sweep, `steps` 1..6, confidence summary).
+- `evaluate.adherence` (research mismatch item 11a, 2026-12-03): compares the target with a brief item by item, the MG-084
+  prompt items (tempo, key against the declared key with the notes-only estimate shown, meter, duration, genre, instruments)
+  and the MG-271 structure items (sections by order: bars, energy, roles, motif return, key; song roles, excluded pitch
+  classes), each hard or soft with requested and actual values and, for structure items, the region (section, bars, ticks,
+  track, note ids). Exactly one of `brief` (closed object: `prompt` compiled offline by the deterministic prompt compiler,
+  `tempo`, `key`, `meter`, `duration_seconds`, `genre`, `instruments`, `sections`, `required_roles`, `excluded_roles`,
+  `excluded_pitch_classes`, `energy_tolerance`) or `mgl` (an MGL plan: KEY, TEMPO, METER, SECTIONs, track ROLEs); otherwise
+  `mcp.evaluate.brief`. Result `adherence` is the `midigenesis.adherence/1` document the CLI verb `midigenesis adherence`
+  prints; bad brief values are refused with `adherence.brief.*`.
 - Reject invalid score: measuring tools validate the score first and refuse a score with structural errors
   (`mcp.evaluate.invalid_score`, e.g. `score.invalid_pitch`); invalid objectives are refused (`mcp.evaluate.bad_objective`,
   `mcp.evaluate.unknown_metric`).

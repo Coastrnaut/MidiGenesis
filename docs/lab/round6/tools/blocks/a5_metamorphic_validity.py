@@ -17,8 +17,14 @@ Bhagat, Hovy 2013 "What Is a Paraphrase?", Computational Linguistics 39(3):463-4
 Extends, does not duplicate: R6-006 (per-metric validity record, src/analysis/metric_validity.cpp and
 metric_catalog.cpp), the MG-287 validity study already in metric_validity.cpp (tempo/velocity invariance, one-level
 pitch-shuffle known groups, gaming probe), E09 (seed variance, ICC) and E10 (composite exploitation). This block adds
-the relation library, shrinking, graded planted levels, the multitrait-multimethod matrix, redundancy clustering and
-the card fields that carry every result. All paths under src/analysis/metamorphic*, src/analysis/transform_suite_
+the relation library, shrinking, graded planted levels, a descriptive estimate of the effective number of metrics,
+redundancy clustering and the card fields that carry every result.
+Rework 2026-12-03 (lead decisions D2, D4): E42 is narrowed to strictly meaning-preserving paraphrase classes on the
+offline parser (no replay arm: the cassette stack is cut); E44 drops the multitrait-multimethod framing and estimates
+the effective number descriptively on >=400 realisations. Review 3 (F2, F4): E41 and E42 carry weight check (pass/fail
+against a frozen threshold), E44 weight census (descriptive), E43 weight contrast with one aggregate primary on the
+sealed holdout songs in family C13-R1 (per-metric verdicts are exploratory secondaries); the former red-team cases RT-C15-2 (self-calibrated bands accept graded degradations)
+and RT-C16-1 (cross-part metrics vs shuffled pairings) are registered secondaries of E43. All paths under src/analysis/metamorphic*, src/analysis/transform_suite_
 constructs.cpp, src/cli/studio_validity*.cpp, tests/r6/metamorphic/ and scripts/r6/validity/ are new files; relation
 declarations and card result fields extend the one MetricCard struct in include/midigenesis/analysis/metric_registry.h
 (R6-006), and the one card command is R6-199's `studio metrics card` (review finding N11: no metric_cards.h, no
@@ -26,8 +32,8 @@ declarations and card result fields extend the one MetricCard struct in include/
 Review fixes: one command table (finding 2: `midigenesis_ws studio validity <verb>`, files src/cli/studio_validity*.cpp
 under the studio_*.cpp collection rule, finding 3); one exit-code table (finding 13: verdicts in `result.outcome`);
 one statistics package (finding 5: scripts/r6/stats/ from R6-002, R6-121 and R6-124); one planted-fixture generator
-(R6-145 adds construct classes to the R6-018 planting library); E43 is a sensitivity check and E44 infers at the song
-level (24 songs) on the untouched corpus with planted levels reported separately (finding 8); R6-139 and R6-147 no
+(R6-145 adds construct classes to the R6-018 planting library); E43 is a sensitivity check and E44 is descriptive,
+clustered by source song or prompt, on untouched realisations with planted levels reported separately (finding 8); R6-139 and R6-147 no
 longer reference each other (finding 7), and cards render through R6-199 (finding N11).
 """
 from r6_features import F, PH, THEMES, R, FIX
@@ -55,12 +61,13 @@ RELS = ("transposition (+/-1..11 semitones), tempo scaling (x0.5..x2), time shif
 th("T24", "C13-R1, C20-R2, C20-R3, C03-R1, C03-R3, C15-R4, C16-R3, C01-R1, C01-R3",
    "Engines, analyzers and metrics obey declared metamorphic relations (" + RELS + "): invariant metrics do not move, "
    "equivariant outputs move by the stated map, and the offline plan path extracts the same explicit brief fields from "
-   "deterministic paraphrases of a brief (E41, E42). " + B_MT + ".",
+   "deterministic, strictly meaning-preserving paraphrases of a brief (E41, E42). " + B_MT + ".",
    "Any component whose declared relation is violated beyond its stated tolerance on the frozen set (E41), or explicit-"
-   "field agreement under paraphrase below 0.90 for any field (E42).",
+   "field agreement under paraphrase below 0.90 for any field (E42); both are checks (weight check) that move no "
+   "claim reason.",
    "Identity transform (same input twice) as the no-change baseline; an undeclared random relation as a negative "
-   "control that must be flagged; original brief vs paraphrase on the offline parser, the mock provider and the "
-   "replay arm.",
+   "control that must be flagged; original brief vs paraphrase on the offline parser (the mock provider only as a "
+   "labelled pipeline check).",
    OFF,
    "No oracle says what a correct metric value or plan is, but relations between runs can be checked without one; "
    "MG-287 covered only tempo and velocity on 5 metrics. Shrunk counterexamples turn a failure into a located bug.",
@@ -71,18 +78,20 @@ th("T24", "C13-R1, C20-R2, C20-R3, C03-R1, C03-R3, C15-R4, C16-R3, C01-R1, C01-R
 th("T25", "C13-R1, C13-R2, C13-R4, C14-R1, C14-R2, C15-R2, C15-R3, C17-R2",
    "Metrics respond in the declared direction and monotonically to their own construct as constructed by a frozen "
    "generator that never reads a metric and whose level set is frozen by hash (E43, a sensitivity check, not construct validity), and on the "
-   "untouched corpus metrics of the same declared construct correlate more than metrics of different constructs, with "
-   "the >=100 registered metrics reducing to a stated effective number at the song level (E44). " + B_MTMM + "; " + B_YL + ".",
-   "A metric with a declared construct fails its known-groups contrast (AUC CI includes 0.5) or is non-monotone "
-   "(Spearman rho across levels < 0.8); mean convergent correlation not above mean discriminant correlation (E44).",
+   "untouched realisations the >=100 registered metrics reduce to a stated effective number of dimensions, estimated "
+   "descriptively with a cluster-bootstrap interval (E44). " + B_YL + ".",
+   "On the sealed holdout songs the construct-declared metrics, taken together, do not reach mean signed Spearman "
+   "rho 0.8 against their planted levels (E43 aggregate primary, family C13-R1); per-metric failures are named as "
+   "exploratory secondaries; E44 is descriptive and has no falsifier beyond its void conditions.",
    "Planted level 0 (untouched) as baseline; shuffled level labels as permutation null; a constant and a random "
-   "metric as known-bad controls; per-family split as the MTMM method factor.",
+   "metric as known-bad controls; column-shuffled data as the null for the effective number.",
    OFF,
    "C13 says construct capture must be checked per metric, and only 5 of about 110 have been; the paper counts "
    "metrics without saying how many measure distinct things. Limits stated up front: planted levels and construct "
-   "labels are written by agents from definitions, so E43 shows sensitivity to constructed quantities only, and E44's "
-   "convergent-discriminant contrast rests on declared constructs over 24 songs.",
-   "Support: C13 cites per-metric known-groups, monotonicity and the effective number with intervals. Null: metrics "
+   "labels are written by agents from definitions, so E43 shows sensitivity to constructed quantities only, and E44 "
+   "describes correlation structure without construct labels (self-declared constructs are not validated by it).",
+   "Support: C13-R1 cites the aggregate holdout sensitivity (E43, the only entry here that can move a reason) and "
+   "describes per-metric known-groups, monotonicity and the effective number with intervals. Null: metrics "
    "listed as unchecked or undetermined on their cards. Contrary: failing or redundant metrics named; the metric count "
    "in the paper is replaced by the effective number.")
 
@@ -99,7 +108,7 @@ F(136, "Metamorphic relation library", "W", [R + "001"], "T24", "build", "offlin
   "Every relation round-trips through its inverse to a byte-identical SMF on the R6-004 songs; drum channel 10 is "
   "never remapped; enharmonic respelling of every MGL note and chord spelling compiles to the same SMF in the "
   "engine-free case; tests named here pass",
-  ["core.r6_metamorphic_transforms log", "docs/round6/contracts/metamorphic-relations.md"],
+  ["core.r6_metamorphic_transforms log", "docs/lab/round6/contracts/metamorphic-relations.md"],
   "Behaviour: every metamorphic relation used in Round 6 is one named, inverse-checked transform with a declared "
   "expectation (C13-R1, C20-R2). " + B_MT + ".",
   "A transform fails its own inverse round trip, or changes anything other than what it declares.",
@@ -161,7 +170,7 @@ F(138, "Relation declarations for every registered metric", "W", [R + "136", R +
   "Every registry id has a declaration row for every relation (count equals registry size x relation count); a "
   "declaration referencing an unknown id fails; at least the 5 MG-287 metrics carry the tempo and velocity "
   "expectations MG-287 already tested",
-  ["docs/round6/metric-relations.md generated table"],
+  ["docs/lab/round6/metric-relations.md generated table"],
   "Behaviour: every metric states what should happen to it under each transform before any test runs (C13-R1). "
   + B_MT + ".",
   "A metric lacks a declaration, or a declaration is changed after an E41 run without a deviation entry.",
@@ -175,7 +184,7 @@ F(138, "Relation declarations for every registered metric", "W", [R + "136", R +
   "(src/analysis/metric_relations_data.cpp) in mg_core, keyed by registry id; no new header and no second metadata "
   "table. Qt-free boundary: mg_core only, no Qt or network include. Tests: core.r6_metric_relation_declarations runs "
   "in the core-only preset and checks the row count, unknown ids and the MG-287 rows; a `python -I` script "
-  "regenerates docs/round6/metric-relations.md from `studio metrics card --all --json` and a governance check fails "
+  "regenerates docs/lab/round6/metric-relations.md from `studio metrics card --all --json` and a governance check fails "
   "when it is stale.")
 
 F(139, "Validity studio commands: metamorphic, levels and matrix", "W", [R + "137", R + "138", R + "145", R + "061"],
@@ -188,14 +197,14 @@ F(139, "Validity studio commands: metamorphic, levels and matrix", "W", [R + "13
   "(review finding 13): a completed check returns `result.outcome` pass|violations|incomplete and the ok code, a "
   "usage error the usage code, unreadable input the io code and unparsable input the parse code; `--seed`, "
   "`--cases`, `--relation`, `--component`, `--metrics`, batch mode through `studio run --script`, and a run manifest "
-  "with binary sha256; `levels` and `matrix` emit per-piece and per-song metric tables for the Python construct "
+  "with the build identity (source commit, preset, compiler full version; binary sha256 informational); `levels` and `matrix` emit per-piece and per-song metric tables for the Python construct "
   "statistics. Metric cards are not part of this feature: they are shown by the one card command `studio metrics card` "
   "(the one card command), which R6-147 extends with result fields, so R6-139 and R6-147 do not reference each other",
   ["cli.r6_validity_metamorphic", "cli.r6_validity_outcomes", "cli.r6_validity_batch"],
   "Each subcommand runs headless with fixed seeds and gives byte-identical JSON twice; the planted-bug build of "
   "R6-137 exits 0 with `outcome: violations` and the counterexample path; usage errors exit 2; no outbound connection "
   "is opened; tests named here pass",
-  ["cli.r6_validity_metamorphic golden JSON", "docs/round6/contracts/validity-cli.md"],
+  ["cli.r6_validity_metamorphic golden JSON", "docs/lab/round6/contracts/validity-cli.md"],
   "Behaviour: every validity action an experiment uses is reachable from the one studio CLI with JSON in and out "
   "(C03-R3, C20-R2).",
   "Any E41, E43 or E44 step needs a test binary, GUI or non-studio command to run.",
@@ -203,7 +212,7 @@ F(139, "Validity studio commands: metamorphic, levels and matrix", "W", [R + "13
   [("Subcommand of what?", "`midigenesis_ws studio validity ...`, one row in the R6-061 registration table; the "
     "studio catalog lists it without an edit."),
    ("Output schema?", "`midigenesis.validity.v1` inside the studio envelope, documented in "
-    "docs/round6/contracts/validity-cli.md."),
+    "docs/lab/round6/contracts/validity-cli.md."),
    ("Violations and exit codes?", "A completed run with violations exits 0 and says so in `result.outcome`; no "
     "command-specific exit codes."),
    ("Long runs?", "`--max-seconds` with `outcome: incomplete`, never a silent partial result.")],
@@ -250,13 +259,13 @@ F(141, "Deterministic brief paraphrase templates", "W", [R + "004"], "T24", "bui
   "Generate paraphrases of the 24 R6-004 briefs with deterministic templates (no LLM) whose classes are taken from a "
   "published paraphrase typology, not enumerated ad hoc: the quasi-paraphrase classes of Bhagat and Hovy 2013 "
   "(Computational Linguistics 39(3), doi:10.1162/coli_a_00166). Only meaning-preserving classes that cannot change an "
-  "explicit target are used, each template tagged with its class: synonym substitution (genre, mood and section "
-  "words; key spellings \"F sharp minor\", \"F#m\"; metre \"3/4\", \"three-four\"), function-word variation and "
-  "filler insertion, repetition/ellipsis, change of voice, verb/noun conversion, clause and constraint reorder, and the "
-  "exact case of numerical equivalence (\"120 bpm\", \"tempo 120\", \"one hundred twenty\"; bars vs minutes at the "
-  "stated tempo, exact only); classes that can change or blur a target (antonym, general/specific, approximate "
-  "numbers, metaphor, external knowledge such as \"waltz time\") are excluded and listed with the reason in the "
-  "README. Each paraphrase keeps the brief's JSON sidecar targets and records the templates and classes applied. "
+  "explicit target are used (narrowed by lead decision D4 to strictly meaning-preserving classes), each template tagged "
+  "with its class: synonym substitution (genre, mood and section words; key spellings \"F sharp minor\", \"F#m\"; "
+  "metre \"3/4\", \"three-four\"), function-word variation and filler insertion, change of voice, verb/noun "
+  "conversion, clause and constraint reorder, and numeral spelling (\"120 bpm\", \"tempo 120\", \"one hundred "
+  "twenty\"); classes that can drop, change or blur a target, or need inference to recover it (repetition/ellipsis, "
+  "unit conversion such as bars vs minutes, antonym, general/specific, approximate numbers, metaphor, external "
+  "knowledge such as \"waltz time\") are excluded and listed with the reason in the README. Each paraphrase keeps the brief's JSON sidecar targets and records the templates and classes applied. "
   "Freeze before the parser is read: the template tables are written from the typology and the R6-004 sidecar fields "
   "only (the feature brief excludes src/ai/ and every parser source), and the set's sha256 manifest is committed by "
   "this feature, which precedes R6-142, the first feature that runs the parser; E42 freezes that hash",
@@ -293,40 +302,41 @@ F(142, "Brief-perturbation robustness harness on the plan path", "W",
   ["scripts/r6/validity/brief_robustness.py", "tests/r6/metamorphic/plan_path/"],
   "Run original and paraphrased briefs through every plan path an experiment can reach headless, all through "
   "`midigenesis_ws studio song create --until plan` (R6-064): the offline prose parser (`compilePrompt` / "
-  "`planFromConstraints`, src/ai/ai.cpp; default offline provider), the mock provider (`--provider mock:<script>`, "
-  "R6-032) with authored replies, and replay (`--provider replay:<cassette>`, R6-063) over stored redacted Round 5 "
-  "plan responses where a cassette binds the brief; compare the extracted "
+  "`planFromConstraints`, src/ai/ai.cpp; default offline provider) as the measured path, and the mock provider "
+  "(`--provider mock:<script>`, R6-032) with authored replies as a labelled pipeline check only (no replay arm: no "
+  "stored plan responses exist for the R6-004 briefs, lead decision D4); compare the extracted "
   "explicit fields (tempo, metre, key, length, section count and names, genre) per pair and report field flips, "
   "silent defaults (a field filled by a fallback instead of the brief) and parse failures",
   ["cli.r6_brief_robustness", "governance.r6_brief_robustness_selftest"],
   "A planted parser defect (one template's tempo form ignored) is reported as a tempo flip on exactly the affected "
-  "paraphrases; every run labels mock and replay results as `mock` or `replay`, never as model results; zero "
+  "paraphrases; every run labels mock results as `mock`, never as model results; zero "
   "outbound connections",
   ["tests/r6/metamorphic/plan_path/selftest.json"],
   "Behaviour: the plan step's extraction of explicit brief targets is measured under meaning-preserving "
   "paraphrase, including silent defaults (C01-R1, C01-R3).",
-  "A planted flip is missed, or a mock or replay result is reported without its label.",
-  "R6-141 paraphrase set; stored redacted Round 5 responses (hash-listed, never resent).",
-  [("Replay coverage?", "Only briefs with a stored response replay; the rest are `not replayable`, counted."),
+  "A planted flip is missed, or a mock result is reported without its label.",
+  "R6-141 paraphrase set; R6-032 authored mock replies.",
+  [("Replay arm?", "None: no stored plan responses exist for these briefs; recorded LLM plans are studied by the A10 "
+    "block on their own prompts."),
    ("Live models?", "Optional extension (not part of pass; needs a new owner cap): the same harness against a pinned "
     "paid or local model."),
    ("Field comparison?", "Exact for tempo, metre and section count; key by pitch class and mode; length within one "
     "bar; genre by catalog id.")],
   "Architecture: a `python -I` driver (scripts/r6/validity/brief_robustness.py, explicit sys.path insert for "
   "scripts/r6/) sends each original and paraphrased brief through `midigenesis_ws studio song create --until plan` "
-  "on the offline, mock and replay providers and compares the extracted fields. Qt-free boundary: only studio "
+  "on the offline and mock providers and compares the extracted fields. Qt-free boundary: only studio "
   "commands from the R6-061 table with JSON in and out; mg_core untouched, no network. Tests: "
   "governance.r6_brief_robustness_selftest plants a parser defect and must report exactly the affected flips; "
-  "cli.r6_brief_robustness checks labels `mock` and `replay` on every result.")
+  "cli.r6_brief_robustness checks the label `mock` on every mock result.")
 
 F(143, "E41 metamorphic census of metrics, engines and analyzers", "W",
   [R + "002", R + "004", R + "139", R + "140"], "T24", "experiment", "offline",
   ["C13-R1", "C20-R2", "C20-R3", "C03-R1", "C15-R4"], ["E41"],
-  ["tests/r6/e41/", "docs/round6/results/E-41/"],
+  ["tests/r6/e41/", "docs/lab/engineering/rounds/round6/results/E-41/"],
   "Run E41: every declared relation over every registered metric and catalog engine/analyzer on the frozen set plus "
   "generated cases, via `midigenesis_ws studio validity metamorphic`",
   ["research.r6_e41"], "Registered analysis ran; result recorded with manifest",
-  ["docs/round6/results/E-41/result.md", "docs/round6/results/E-41/counterexamples/"],
+  ["docs/lab/engineering/rounds/round6/results/E-41/result.md", "docs/lab/engineering/rounds/round6/results/E-41/counterexamples/"],
   "See E41.", "See E41 null rule.", FIX + "; generated scores from R6-137 seeds.",
   [("Tolerance changes after seeing data?", "No; tolerances are frozen in the R6-138 table hashed into the entry."),
    ("Inapplicable cases?", "Counted per relation (e.g. transposition out of MIDI range), never treated as passes."),
@@ -334,39 +344,39 @@ F(143, "E41 metamorphic census of metrics, engines and analyzers", "W",
   "Architecture: the R6-002 runner reads the frozen entry E41 (hash-checked) and drives only `midigenesis_ws "
   "studio` commands from the R6-061 table, with JSON in and out (`studio validity metamorphic`) with the frozen "
   "R6-138 declarations; the experiment adds only `python -I` scripts and frozen inputs under tests/r6/e41/ and "
-  "writes results to docs/round6/results/E-41/ with manifest, attempts and deviations. Qt-free boundary: no "
+  "writes results to docs/lab/engineering/rounds/round6/results/E-41/ with manifest, attempts and deviations. Qt-free boundary: no "
   "product source, CMake or link change; the scripts insert scripts/r6/ into sys.path explicitly and import the "
   "one stats package, and every product action goes through the shipped Release binaries named in the manifest. "
   "Tests: research.r6_e41 first runs the runner self-check and a dry run on a two-unit subset with the mock "
   "provider (manifest complete, outcome field present), then the full registered run; the identity transform must "
   "give 0 violations and the negative-control relation must be flagged.")
 
-F(144, "E42 brief-perturbation robustness", "W", [R + "002", R + "112", R + "142"], "T24", "experiment", "offline",
+F(144, "E42 brief-paraphrase robustness of the offline parser", "W", [R + "002", R + "142"], "T24", "experiment", "offline",
   ["C01-R1", "C01-R3", "C03-R3"], ["E42"],
-  ["tests/r6/e42/", "docs/round6/results/E-42/"],
-  "Run E42: 24 briefs x 10 paraphrases on the offline parser and mock arms, and the replay arm only on briefs the "
-  "frozen E33 census (R6-112) binds",
+  ["tests/r6/e42/", "docs/lab/engineering/rounds/round6/results/E-42/"],
+  "Run E42: 24 briefs x 10 strictly meaning-preserving paraphrases on the offline parser (the measured path); the mock "
+  "arm runs only as a labelled pipeline check",
   ["research.r6_e42"], "Registered analysis ran; result recorded with manifest",
-  ["docs/round6/results/E-42/result.md"],
+  ["docs/lab/engineering/rounds/round6/results/E-42/result.md"],
   "See E42.", "See E42 null rule.", "R6-004 briefs and the R6-141 paraphrase set.",
   [("Paid or local arm?", "Optional extension (not part of pass; needs a new owner cap)."),
    ("Mock arm meaning?", "Pipeline check only (authored replies); never reported as model robustness."),
-   ("Stored responses resent?", "Never; replay reads the redacted store offline and labels every result `replay`.")],
+   ("Why parser only?", "The parser is the no-LLM baseline the A10 block compares LLM plans with; its paraphrase "
+    "robustness (and the genre misses of X2) explains part of that contrast (lead decision D4).")],
   "Architecture: the R6-002 runner reads the frozen entry E42 (hash-checked) and drives only `midigenesis_ws "
   "studio` commands from the R6-061 table, with JSON in and out (`studio song create --until plan`) on the frozen "
   "R6-141 paraphrase set; the experiment adds only `python -I` scripts and frozen inputs under tests/r6/e42/ and "
-  "writes results to docs/round6/results/E-42/ with manifest, attempts and deviations. Qt-free boundary: no "
+  "writes results to docs/lab/engineering/rounds/round6/results/E-42/ with manifest, attempts and deviations. Qt-free boundary: no "
   "product source, CMake or link change; the scripts insert scripts/r6/ into sys.path explicitly and import the "
   "one stats package, and every product action goes through the shipped Release binaries named in the manifest. "
   "Tests: research.r6_e42 first runs the runner self-check and a dry run on a two-unit subset with the mock "
-  "provider (manifest complete, outcome field present), then the full registered run; replay cells come only from "
-  "the frozen E33 census (R6-112).")
+  "provider (manifest complete, outcome field present), then the full registered run.")
 
 # ---------------------------------------------------------------- X metric construct validity
 F(145, "Graded construct planting classes in the one planted-fixture generator (level set frozen by hash)", "X",
   [R + "001", R + "004", R + "018"], "T25", "build", "offline",
   ["C13-R1", "C15-R3", "C17-R2", "C15-R2"], [],
-  ["src/analysis/transform_suite_constructs.cpp", "tests/r6/metamorphic/levels/"],
+  ["src/analysis/transform_suite_constructs.cpp", "src/analysis/transform_suite.cpp", "tests/r6/metamorphic/levels/"],
   "Add construct planting classes to the single seeded planting library of R6-018 (src/analysis/transform_suite.cpp, "
   "one label schema; review lower-severity finding: one planted-fixture generator, reused rather than rebuilt) and "
   "generate labelled known groups and graded levels from the R6-004 songs, labels from construction: repetition level "
@@ -377,8 +387,9 @@ F(145, "Graded construct planting classes in the one planted-fixture generator (
   "level set is generated once and its manifest sha256 is committed by this feature (review findings 8 and N15: the "
   "independence from metrics comes from the generator never reading or calling a metric implementation, labels being "
   "direct counts on the planted notes, and the hash freeze, not from batch order; other Round 6 features may change "
-  "metric code before or after this one); the E43 and E44 entries freeze that hash and the runner refuses any other "
-  "level set",
+  "metric code before or after this one); the E43 entry freezes that hash for its main-set stratum and the runner "
+  "refuses any other level set; levels of the sealed holdout songs are generated by the same library on the R6-230 "
+  "evidence build after unsealing",
   ["core.r6_construct_levels", "core.r6_construct_levels_labels", "governance.r6_construct_levels_frozen"],
   "Each level is reproducible from (song, construct, level, seed); the planted quantity measured directly on the "
   "output equals its label (e.g. 40% planted gives 40% repeated bars); level 0 is byte-identical to the input; the "
@@ -396,7 +407,7 @@ F(145, "Graded construct planting classes in the one planted-fixture generator (
     "targets (motif variants), these classes label metric constructs; the seeded-edit and seeded-fault features add "
     "their classes to the same library where they plant faults."),
    ("Who may change the level set later?", "Nobody silently: a change needs a new manifest hash and a deviation "
-    "entry in E43 and E44.")],
+    "entry in E43.")],
   "Architecture: construct planting classes in a new mg_core file (src/analysis/transform_suite_constructs.cpp) "
   "added to the one R6-018 planting library and its label schema; labels are direct counts on planted notes, and "
   "the generated level set's manifest hash is committed by this feature. Qt-free boundary: mg_core only, pure "
@@ -444,7 +455,7 @@ F(146, "Construct-validity statistics toolkit", "X", [R + "002", R + "121", R + 
 F(147, "Metric documentation cards", "X", [R + "006", R + "138", R + "139", R + "061", R + "199"], "T25", "build",
   "offline", ["C13-R1", "C13-R2", "C14-R1"], [],
   ["include/midigenesis/analysis/metric_registry.h", "src/analysis/metric_registry.cpp",
-   "src/cli/studio_metric_cards.cpp", "docs/round6/metric-cards/"],
+   "src/cli/studio_metric_cards.cpp", "docs/lab/round6/metric-cards/"],
   "One card per registered metric, generated from the registry (definition/formula, unit, scope, direction, unknown "
   "conditions, source), the R6-006 validity record (construct, evidence status, failure modes, `diagnostic, not "
   "quality`), the R6-138 relation declarations and, once present, the E41/E43/E44 results: relation verdicts, "
@@ -453,11 +464,11 @@ F(147, "Metric documentation cards", "X", [R + "006", R + "138", R + "139", R + 
   "the registry rather than a separate metadata layer (review finding N11: the result fields are added to the "
   "R6-006 MetricCard struct in metric_registry.h, no metric_cards.h); there is one card surface: this feature "
   "renders cards through R6-199's `midigenesis_ws studio metrics card <id>|--all` (adding the result fields to its "
-  "JSON and a `--markdown <dir>` writer for docs/round6/metric-cards/), and adds no `studio validity cards` command",
+  "JSON and a `--markdown <dir>` writer for docs/lab/round6/metric-cards/), and adds no `studio validity cards` command",
   ["core.r6_metric_cards", "cli.r6_metric_cards_results"],
   "100% of registered metrics have a card; every non-`untested` verdict cites a result file and its entry hash; a "
   "card never states a quality reading; card JSON is byte-identical across two runs",
-  ["docs/round6/metric-cards/index.md", "docs/round6/metric-cards/<metric-id>.md"],
+  ["docs/lab/round6/metric-cards/index.md", "docs/lab/round6/metric-cards/<metric-id>.md"],
   "Behaviour: each metric documents its definition, unit and validity status in one place, and the status changes "
   "only with a cited result (C13-R1). " + B_YL + ".",
   "A card claims a verdict without a cited result, or a registered metric has no card.",
@@ -477,69 +488,82 @@ F(147, "Metric documentation cards", "X", [R + "006", R + "138", R + "139", R + 
   "byte-identical JSON across two runs and the citations on planted result files.")
 
 F(148, "E43 known-groups and graded sensitivity of metrics to their constructs", "X",
-  [R + "002", R + "145", R + "146", R + "139", R + "069"], "T25", "experiment", "offline",
+  [R + "002", R + "145", R + "146", R + "139", R + "069", R + "235"], "T25", "experiment", "offline",
   ["C13-R1", "C15-R2", "C15-R3", "C17-R2"], ["E43"],
-  ["tests/r6/e43/", "docs/round6/results/E-43/"],
-  "Run E43: every metric with a declared construct against its known groups and graded levels from the frozen R6-145 "
-  "level set, through `midigenesis_ws studio validity levels` and `studio analyze --all`; unit of analysis = song (24)",
+  ["tests/r6/e43/", "docs/lab/engineering/rounds/round6/results/E-43/"],
+  "Run E43 on the R6-230 evidence build: the aggregate primary on the 12 sealed holdout songs (R6-004 holdout, "
+  "unsealed by R6-235 only after R6-230 and verified against sealed.sha256; levels generated by the evidence build's planting "
+  "library and their manifest hash recorded), and the per-metric known-groups and graded-level verdicts on the frozen "
+  "R6-145 level set of the 24 main songs as secondaries, through `midigenesis_ws studio validity levels` and `studio "
+  "analyze --all`; unit of analysis = song",
   ["research.r6_e43"], "Registered analysis ran; result recorded with manifest",
-  ["docs/round6/results/E-43/result.md"],
-  "See E43.", "See E43 null rule.", "R6-145 levels built from the R6-004 songs.",
+  ["docs/lab/engineering/rounds/round6/results/E-43/result.md"],
+  "See E43.", "See E43 null rule.", "R6-004 sealed holdout songs (primary, unsealed after R6-230) and the R6-145 "
+  "levels built from the R6-004 main songs (secondary).",
   [("Construct-metric mapping?", "Frozen from R6-006 constructs before the run; a metric without a construct is "
     "`undetermined`, not failed."),
    ("Loop vs form?", "Reported as its own known-groups contrast for every repetition metric (C15-R3)."),
    ("Listening?", "None; verdicts are about constructed quantities, metrics stay diagnostics."),
+   ("Why one aggregate primary?", "About 100 per-metric verdicts are not one confirmatory family (review 3 F4): "
+    "the primary is one test on the holdout songs, and the per-metric verdicts are exploratory secondaries with "
+    "Benjamini-Hochberg inside the entry."),
+   ("Holdout not yet unsealed?", "Then the primary is `not_run: holdout_sealed`; the holdout files are added only "
+    "after the R6-230 freeze and must match sealed.sha256, otherwise `not_run: holdout_hash_mismatch`."),
    ("Construct validity?", "No: E43 is a sensitivity check (a metric responds to its own construct as constructed); "
     "the result says so and names the limit that levels and labels are agent-written from definitions.")],
   "Architecture: the R6-002 runner reads the frozen entry E43 (hash-checked) and drives only `midigenesis_ws "
   "studio` commands from the R6-061 table, with JSON in and out (`studio validity levels`, `studio analyze --all`) "
-  "on the hash-frozen R6-145 level set; the experiment adds only `python -I` scripts and frozen inputs under "
-  "tests/r6/e43/ and writes results to docs/round6/results/E-43/ with manifest, attempts and deviations. Qt-free "
+  "on the holdout songs (levels generated at run time, manifest hash recorded) and the hash-frozen R6-145 level "
+  "set; the experiment adds only `python -I` scripts and frozen inputs under "
+  "tests/r6/e43/ and writes results to docs/lab/engineering/rounds/round6/results/E-43/ with manifest, attempts and deviations. Qt-free "
   "boundary: no product source, CMake or link change; the scripts insert scripts/r6/ into sys.path explicitly and "
   "import the one stats package, and every product action goes through the shipped Release binaries named in the "
   "manifest. Tests: research.r6_e43 first runs the runner self-check and a dry run on a two-unit subset with the "
   "mock provider (manifest complete, outcome field present), then the full registered run; the constant and random "
   "control metrics must fail.")
 
-F(149, "E44 multitrait-multimethod matrix and effective number of metrics", "X",
-  [R + "002", R + "145", R + "146", R + "139", R + "069"], "T25", "experiment", "offline",
+F(149, "E44 effective number of metrics on untouched realisations", "X",
+  [R + "002", R + "146", R + "139", R + "069", R + "220"], "T25", "experiment", "offline",
   ["C13-R1", "C13-R4", "C14-R1", "C14-R2"], ["E44"],
-  ["tests/r6/e44/", "docs/round6/results/E-44/"],
-  "Run E44: Spearman matrix over all registered metrics on the untouched corpus (24 songs x 5 seeds x 4 engine "
-  "families, aggregated to song level; unit = song), MTMM summaries, clustering and the effective number with "
-  "song-cluster bootstrap CI; planted-level matrices reported separately as a secondary",
+  ["tests/r6/e44/", "docs/lab/engineering/rounds/round6/results/E-44/"],
+  "Run E44 (reshaped by lead decision D4, no multitrait-multimethod framing): Spearman matrix over all registered "
+  "metrics on 480 untouched realisations (24 R6-004 songs x 5 seeds x 4 engine families), the participation ratio and "
+  "a PCA eigenvalue profile with a song-cluster bootstrap interval, redundancy clusters at |rho| >= 0.8; secondary "
+  "stratum: the recorded LLM-written plans of the R6-220 corpus re-realised once each, reported separately, never "
+  "pooled",
   ["research.r6_e44"], "Registered analysis ran; result recorded with manifest",
-  ["docs/round6/results/E-44/result.md", "docs/round6/results/E-44/matrix.json"],
-  "See E44.", "See E44 null rule.", "R6-004 songs x 5 seeds x engine families (untouched; primary); R6-145 levels "
-  "(frozen hash; secondary only).",
-  [("Corpus for the primary?", "Untouched songs only, so the planted degradations (which are the declared traits) "
-    "cannot build convergence in; planted levels give a separate secondary matrix."),
-   ("Why song level?", "The 120 realisations per song are not independent; inference uses 24 songs with "
-    "song-cluster resampling, and the result states that 24 songs bound the precision."),
-   ("Relation to E09?", "E09 gives seed variance per metric; E44 reports whether redundancy holds within seeds as a "
-    "secondary."),
+  ["docs/lab/engineering/rounds/round6/results/E-44/result.md", "docs/lab/engineering/rounds/round6/results/E-44/matrix.json"],
+  "See E44.", "See E44 null rule.", "R6-004 songs x 5 seeds x 4 engine families (untouched; primary); recorded "
+  "plans from the R6-220 corpus (secondary stratum).",
+  [("Why no MTMM?", "With self-declared construct labels and one author the convergent/discriminant contrast adds no "
+    "independent evidence; the effective number is reported descriptively (D4)."),
+   ("Why 480 realisations?", "A 110 x 110 matrix on 24 songs is rank-deficient; 480 realisations clustered in 24 "
+    "songs give a stable eigenvalue profile, and the song-cluster bootstrap keeps the interval honest about the 24 "
+    "independent sources."),
+   ("Relation to E09?", "E09 gives seed variance per metric; E44 reports whether redundancy clusters are stable "
+    "across seeds as a secondary."),
    ("Metrics unknown too often?", "Excluded above 20% unknown and listed by id; never imputed.")],
   "Architecture: the R6-002 runner reads the frozen entry E44 (hash-checked) and drives only `midigenesis_ws "
   "studio` commands from the R6-061 table, with JSON in and out (`studio validity matrix`, `studio analyze --all`) "
-  "on the untouched corpus, then the R6-146 toolkit; the experiment adds only `python -I` scripts and frozen "
-  "inputs under tests/r6/e44/ and writes results to docs/round6/results/E-44/ with manifest, attempts and "
-  "deviations. Qt-free boundary: no product source, CMake or link change; the scripts insert scripts/r6/ into "
-  "sys.path explicitly and import the one stats package, and every product action goes through the shipped Release "
-  "binaries named in the manifest. Tests: research.r6_e44 first runs the runner self-check and a dry run on a "
-  "two-unit subset with the mock provider (manifest complete, outcome field present), then the full registered "
-  "run.")
+  "on the untouched realisations, then the R6-146 toolkit; the recorded-plan stratum is read through the R6-220 "
+  "corpus loader; the experiment adds only `python -I` scripts and frozen inputs under tests/r6/e44/ and writes "
+  "results to docs/lab/engineering/rounds/round6/results/E-44/ with manifest, attempts and deviations. Qt-free boundary: no product "
+  "source, CMake or link change; the scripts insert scripts/r6/ into sys.path explicitly and import the one stats "
+  "package, and every product action goes through the shipped Release binaries named in the manifest. Tests: "
+  "research.r6_e44 first runs the runner self-check and a dry run on a two-unit subset (manifest complete, outcome "
+  "field present), then the full registered run; the duplicated-metric control must cluster at |rho| = 1.")
 
 F(150, "Validity results into metric cards and paper tables", "X",
   [R + "143", R + "148", R + "149", R + "147", R + "058"], "T25", "research-only", "offline",
   ["C13-R1", "C13-R2", "C14-R1"], [],
-  ["scripts/r6/validity/cards_from_results.py", "docs/round6/validity-summary.md"],
+  ["scripts/r6/validity/cards_from_results.py", "docs/lab/round6/validity-summary.md"],
   "Fold E41, E43 and E44 results into the metric cards and the paper's metric tables through the R6-058 evidence "
   "bridge: per-metric relation, known-groups and monotonicity verdicts, redundancy clusters and the effective "
   "number; a summary page lists failing, redundant and undetermined metrics with their result files",
   ["governance.r6_validity_cards_cite_results", "docs.r6_validity_summary"],
   "Every card verdict cites a result file whose sha256 matches the R6-058 bridge; metrics without results stay "
   "`untested`; the summary's counts equal the cards' counts",
-  ["docs/round6/validity-summary.md", "regenerated docs/round6/metric-cards/"],
+  ["docs/lab/round6/validity-summary.md", "regenerated docs/lab/round6/metric-cards/"],
   "Behaviour: validity results reach the cards and the paper automatically, including failures and nulls (C13-R1).",
   "A card or paper table shows a verdict not backed by a result file.",
   "E-41, E-43, E-44 result files.",
@@ -548,7 +572,7 @@ F(150, "Validity results into metric cards and paper tables", "X",
    ("Contrary results?", "Shown on the card and in the summary with the same prominence as passes.")],
   "Architecture: a `python -I` script (scripts/r6/validity/cards_from_results.py) reads the E41, E43 and E44 "
   "result files through the R6-058 evidence bridge, writes the verdict fields that R6-147 renders through `studio "
-  "metrics card`, and regenerates docs/round6/validity-summary.md. Qt-free boundary: governance-only Python, no "
+  "metrics card`, and regenerates docs/lab/round6/validity-summary.md. Qt-free boundary: governance-only Python, no "
   "C++ or CMake. Tests: governance.r6_validity_cards_cite_results fails on a card verdict without a matching "
   "result hash; docs.r6_validity_summary checks the summary counts equal the card counts.")
 
@@ -561,117 +585,154 @@ X(41, "Metamorphic census of metrics, engines and analyzers",
   "(random pitch remap declared `invariant` for a pitch-order metric) that must be flagged. Components: every "
   "registered metric, every catalog engine and the analyzers listed in R6-140.",
   "24 R6-004 songs x 3 seeds x every applicable relation instance, plus 1,000 generated cases per relation and "
-  "component class (R6-137). Unit = metric-relation pair. With 72 frozen pieces, a pair with no violation bounds its "
-  "violation rate below about 0.04 (rule of three); with the generated cases below 0.003.",
-  "Share of metric-relation pairs with declared `invariant` or `equivariant` expectation that hold on all cases, with "
-  "Wilson 95% interval.",
+  "component class (R6-137). Unit = metric-relation pair (census of all declared pairs: counts, no interval). For "
+  "the generated cases, which are a seeded sample, a pair with no violation bounds its violation rate below about "
+  "0.003 (rule of three), stated as the detectable rate.",
+  "Count and share of metric-relation pairs with declared `invariant` or `equivariant` expectation that hold on all "
+  "cases.",
   "Per relation and per family violation counts; engine and analyzer verdicts; shrunk counterexample size; "
   "inapplicable-case counts; negative-control detection.",
-  "Census with Wilson intervals per relation family; no inferential test between relations. Every violation is "
-  "shrunk (R6-137) and listed with seed and counterexample. Holm is not needed (no family of hypothesis tests).",
+  "Weight check: pass/fail of the declared relations against the frozen expectation table (zero violations required), "
+  "counts and proportions, no interval, no p-value and no claim family. Every violation is shrunk (R6-137) and listed "
+  "with seed and counterexample.",
   "Fixed case counts; no early stop; `--max-seconds` exhaustion is reported as incomplete, never as a pass.",
   "offline",
   "Any declared-invariant or declared-equivariant pair with a reproducible counterexample, or the negative control "
   "not flagged (the harness then cannot detect violations and the run is void).",
   "C13/C20 may say every metric and engine was checked against the named relations, with counts and the detectable "
-  "rate.",
+  "rate; a check moves no claim reason.",
   "No violations at this n: reported with the rule-of-three bound; the claim states what was and was not covered.",
   "Violating metrics and engines are named in the paper and marked `relation failed` on their cards; C13-R1 and "
-  "C20-R2 are narrowed to the components that hold.")
+  "C20-R2 are narrowed to the components that hold.",
+  weight="check", methods=["rule_of_three"], fallback="descriptive", moves=[],
+  support_rule="check passes when violations == 0 on every declared invariant or equivariant pair and the negative control is flagged")
 
-X(42, "Brief-perturbation robustness of the plan path",
-  "Does the plan path extract the same explicit targets from meaning-preserving paraphrases of a brief?",
+X(42, "Brief-paraphrase robustness of the offline parser",
+  "Does the offline plan path (the no-LLM parser baseline) extract the same explicit targets from strictly "
+  "meaning-preserving paraphrases of a brief?",
   ["C01-R1", "C01-R3", "C03-R3"], ["R6-144"],
-  "Arms: offline prose parser (`compilePrompt`/`planFromConstraints`); mock provider with authored replies "
-  "(pipeline check, labelled `mock`); replay arm over stored redacted Round 5 responses (labelled `replay`), gated on "
-  "the E33 census: only briefs whose plan response the census binds are replayed, the rest are `not estimable: no "
-  "stored responses for this arm`. "
-  "Paraphrases: the R6-141 set, whose template classes are the meaning-preserving quasi-paraphrase classes of Bhagat "
-  "and Hovy 2013 (doi:10.1162/coli_a_00166) and whose manifest hash was committed before any feature that runs the "
-  "parser (hash in this entry). "
-  "Baseline: original brief vs itself (identity, must agree 100%). Ablation: paraphrases using one typology class "
-  "at a time (synonym substitution, function-word variation, repetition/ellipsis, change of voice, verb/noun "
-  "conversion, reorder, exact numerical equivalence) to locate sensitivity.",
-  "24 briefs x 10 paraphrases = 240 pairs per arm; unit = brief (mean agreement over its paraphrases). Wilson "
-  "half-width about 0.02 at agreement 0.95 over 240 pairs; brief-cluster bootstrap for the primary.",
+  "Measured path: offline prose parser (`compilePrompt`/`planFromConstraints`) through `studio song create --until "
+  "plan`. Pipeline check only: mock provider with authored replies, labelled `mock`, never analysed. No replay arm "
+  "(lead decision D4). Paraphrases: the R6-141 set, narrowed to strictly meaning-preserving quasi-paraphrase classes "
+  "of Bhagat and Hovy 2013 (doi:10.1162/coli_a_00166): synonym substitution, function-word variation, change of "
+  "voice, verb/noun conversion, reorder and numeral spelling; classes that can drop a target or need inference "
+  "(repetition/ellipsis, unit conversion) are excluded; manifest hash committed before any feature that runs the "
+  "parser (hash in this entry). Baseline: original brief vs itself (identity, must agree 100%). Ablation: paraphrases "
+  "using one class at a time to locate sensitivity.",
+  "24 briefs x 10 paraphrases = 240 pairs; unit = brief (mean agreement over its paraphrases; briefs are sampled from "
+  "the declared 8 genres x 3 constraint levels). Brief-cluster bootstrap for the primary; precision-only (half-width "
+  "about 0.03 at agreement 0.95).",
   "Offline-parser explicit-field agreement rate (tempo, metre, key, length, section count all equal to the "
   "original's), brief-cluster bootstrap 95% CI.",
-  "Per-field agreement; silent-default rate (field filled by fallback rather than the brief); per-template-class "
-  "agreement (per Bhagat-Hovy class); mock and replay arm agreement (pipeline checks); parse-failure rate.",
-  "Percentile brief-cluster bootstrap (10,000 resamples, seed 20261203) for the primary; Wilson intervals per field; "
-  "template classes compared descriptively with Holm across classes for any test against the 0.90 threshold.",
+  "Per-field agreement including genre (which explains part of the X2 genre misses); silent-default rate (field "
+  "filled by fallback rather than the brief); per-class agreement; parse-failure rate.",
+  "Weight check (pass/fail against the threshold 0.90 frozen before the run; no p-value, no claim family): percentile "
+  "brief-cluster bootstrap 95% CI (10,000 resamples, seed 20261203) for the primary, passed when the lower bound is at "
+  "least 0.90; pre-named fallback if the runner refuses the cluster bootstrap at 24 clusters: t interval on the 24 "
+  "brief means; per-field and per-class agreement reported with brief-cluster bootstrap intervals, descriptively.",
   "Fixed n; no interim looks.", "offline",
   "Offline-parser agreement below 0.90 (upper CI bound below 0.90) or any field with agreement below 0.90.",
-  "C01-R3 may say the offline plan step extracts explicit targets robustly under the tested paraphrase classes.",
-  "Agreement not distinguishable from 0.90: reported with the interval; claim limited to the template classes "
-  "that held.",
-  "The plan step drops or alters targets under paraphrase: the failing classes and silent defaults are named, "
+  "C01-R3 may say the offline parser baseline extracts explicit targets robustly under the tested meaning-preserving "
+  "paraphrase classes; this describes the baseline the LLM arms are compared with, not the LLM path; a check moves no "
+  "claim reason.",
+  "Agreement not distinguishable from 0.90: reported with the interval; claim limited to the classes that held.",
+  "The parser drops or alters targets under paraphrase: the failing classes and silent defaults are named, "
   "C01-R1/C01-R3 narrowed and a parser bug filed.",
-  seeds="Seeds from the 20261203 family listed in the R6-141 manifest; binaries pinned by sha256 with compiler full "
-        "version and flags (R6-003); paraphrase set and stored-response set pinned by manifest hash; entry hash checked "
-        "by the R6-002 runner. Mock arm (R6-032, 0 USD) and replay only; recorded responses are never resent; no "
-        "silent provider fallback or switch. Optional extension (not part of pass; needs a new owner cap): a pinned "
-        "paid or local model arm.")
+  seeds="Seeds from the 20261203 family listed in the R6-141 manifest; build recorded with compiler full "
+        "version and flags (R6-003): the R6-230 evidence build (source commit, preset and compiler version decide "
+        "the build; the binary sha256 is informational); paraphrase set pinned by manifest hash; entry hash checked by the R6-002 runner. "
+        "Offline parser plus the mock pipeline check only (0 USD); no provider call, no silent provider fallback or "
+        "switch. Optional extension (not part of pass; needs a new owner cap): a pinned paid or local model arm.",
+  weight="check", methods=["cluster_bootstrap_ci"], fallback="cluster_mean_t", moves=[],
+  support_rule="check passes when the brief-cluster 95% CI lower bound of explicit-field agreement >= 0.90 and every field agreement >= 0.90")
 
 X(43, "Known-groups and graded sensitivity of metrics to their constructs",
-  "Does each metric with a declared construct respond to its own construct as constructed: does it separate "
-  "constructed known groups in the declared direction and respond monotonically to graded planted levels? (A "
-  "sensitivity check, not a construct-validity claim.)",
+  "Do the metrics with a declared construct, taken together, respond to their own constructs as constructed on songs "
+  "that no Round 6 instrument author has seen (the sealed holdout set), and which single metrics separate constructed "
+  "known groups and respond monotonically to graded planted levels? (A sensitivity check, not a construct-validity "
+  "claim.)",
   ["C13-R1", "C15-R2", "C15-R3", "C17-R2"], ["R6-148"],
   "Known groups and 6 graded levels per construct from R6-145 (repetition, loop vs form, motif recurrence, pitch "
   "order, onset regularity, chord fit, register separation, dynamics, density), generated by the one planting "
-  "library, which includes no metric header and calls no metric (checked by R6-145), with the level set frozen by "
-  "its manifest hash when R6-145 merged (hash in this entry; the runner refuses another set). The freeze makes the "
-  "levels independent of metric values; it does not claim they predate every Round 6 metric change. Construct-to-metric map and expected direction frozen from R6-006 before the run. Baselines: level 0 (untouched); shuffled level labels (permutation "
-  "null). Controls: a constant metric and a seeded random metric that must fail.",
-  "24 songs x 6 levels x 3 seeds per construct; unit of analysis = song (24; seed mean per song and level), never the "
-  "piece. Known-groups AUC Wilson-type half-width about 0.08 at AUC 0.8 with 24 vs 24 songs; monotonicity with 6 "
-  "levels x 24 songs. Limits: levels, labels and the construct map are agent-written from metric definitions, so a "
-  "pass shows sensitivity to the constructed quantity only.",
-  "Per metric with a declared construct: monotonicity verdict = median per-song Spearman rho between planted level "
-  "and metric value >= 0.8 with song-bootstrap CI lower bound > 0, in the declared direction.",
-  "Known-groups AUC and Cliff's delta (level 0 vs level 5; loop vs form); dead zones; isotonic violations; leakage "
-  "onto non-target constructs (rho of the metric with other constructs' levels); control metrics' verdicts.",
-  "Song-cluster percentile bootstrap (10,000, seed 20261203); permutation test against shuffled levels; Holm across "
-  "metrics within each construct at alpha 0.05; verdicts `holds`, `fails`, `undetermined` (CI spans the threshold).",
+  "library, which includes no metric header and calls no metric (checked by R6-145). Two strata, never pooled: (H, "
+  "primary) the 12 songs of the R6-004 sealed holdout set (tests/fixtures/r6/holdout/, written by a separate agent "
+  "session that never saw the Round 6 instruments; hashes committed in sealed.sha256 before any registered run), "
+  "unsealed by R6-235 only after the R6-230 evidence build freeze and verified against those hashes; their levels are generated "
+  "at run time by the planting library of the evidence build from (song, construct, level, seed), and the generated "
+  "set's manifest hash is recorded; (M, secondary) the 24 R6-004 main-set songs with the level set frozen by its "
+  "manifest hash when R6-145 merged (hash in this entry; the runner refuses another set). The freeze makes the levels "
+  "independent of metric values; it does not claim they predate every Round 6 metric change. Construct-to-metric map "
+  "and expected direction frozen from R6-006 before the run. Baselines: level 0 (untouched); shuffled level labels "
+  "(permutation null, secondary). Controls: a constant metric and a seeded random metric that must fail. Run on the "
+  "R6-230 evidence build only.",
+  "H: 12 holdout songs x 6 levels x 3 seeds per construct; unit of analysis = song (12; seed mean per song and "
+  "level). With 12 paired songs the smallest exact one-sided Wilcoxon signed-rank p is 1/4096, and the test has about "
+  "0.8 power near a standardised effect of 0.8 at one-sided alpha 0.05; the MDE is stated before the run. M: 24 songs, same "
+  "design, for the per-metric verdicts (descriptive precision: song-bootstrap CI half-width about 0.1 for a median "
+  "rho near 0.8). Limits: levels, labels and the construct map are agent-written from metric definitions, so a pass "
+  "shows sensitivity to the constructed quantity only.",
+  "One aggregate primary on stratum H: per holdout song, the mean over all construct-declared metrics of the "
+  "direction-signed Spearman rho between planted level and metric value, minus the frozen threshold 0.8; one one-sided "
+  "exact Wilcoxon signed-rank test over the 12 song values (one p-value), with the Hodges-Lehmann shift.",
+  "Per-metric verdicts on stratum M (about 100 metrics): monotonicity = median per-song Spearman rho >= 0.8 with "
+  "song-bootstrap CI lower bound > 0 in the declared direction; verdicts `holds`, `fails`, `undetermined` (CI spans "
+  "the threshold); per-metric permutation p against shuffled levels, Benjamini-Hochberg within the entry's "
+  "exploratory family (never a claim family); the same per-metric verdicts on stratum H and their agreement with M. "
+  "Known-groups AUC and Cliff's delta derived from it (2 AUC - 1; level 0 vs level 5; loop vs form); dead zones; isotonic violations; leakage "
+  "onto non-target constructs (rho of the metric with other constructs' levels); control metrics' verdicts. Two "
+  "registered secondaries moved here from the cut red-team battery (one analysis each, no second verdict ledger): "
+  "RT-C15-2, acceptance rate of the shipped self-calibrated recurrence bands on the graded planted degradations "
+  "(counterargument upheld if acceptance > 0.5 at the middle strength); RT-C16-1, cross-part metrics on true vs "
+  "shuffled part pairings within each song (counterargument upheld if the standardised difference is within 0.2).",
+  "Primary: one-sided exact Wilcoxon signed-rank test of the 12 holdout song values (mean signed rho minus 0.8) "
+  "against 0, Hodges-Lehmann shift with song-resampling percentile bootstrap 95% CI (10,000, seed 20261203); the entry "
+  "records its raw p only and joins family C13-R1, whose Holm adjustment is computed once in R6-090 over the family's "
+  "final primaries. Pre-named fallback if the runner refuses the Wilcoxon test: exact sign test on the same 12 "
+  "values. Secondaries: song-cluster percentile bootstrap intervals and permutation p per metric, Benjamini-Hochberg "
+  "at q 0.05 within the entry (exploratory; per-metric verdicts never enter a claim family and never move a claim).",
   "Fixed n; no interim looks.", "offline",
-  "A metric fails its own construct (rho < 0.8 or wrong direction, or known-groups AUC CI includes 0.5), or a "
-  "control metric passes (the test is void).",
-  "C13-R1 may report that each metric with a declared construct responds to that construct as constructed (a "
-  "sensitivity check, with intervals over 24 songs), not that it is construct-valid; C15-R3 may name the repetition "
-  "metrics that separate constructed loops from form.",
-  "Metrics marked `undetermined` on their cards; the paper says construct capture is unshown for them.",
-  "Failing metrics are named, their cards say `construct failed`, and the paper stops using them as evidence for "
-  "that construct.")
+  "The primary does not support (Holm-adjusted p >= 0.05 in family C13-R1, or Hodges-Lehmann shift <= 0: on holdout "
+  "songs the metrics do not reach mean signed rho 0.8 for their constructs), or a control metric passes (the test is "
+  "void).",
+  "C13-R1 may report that the construct-declared metrics, taken together, respond to their constructs as constructed "
+  "on independently written holdout songs (a sensitivity check with an interval over 12 songs), not that any metric is "
+  "construct-valid; the per-metric verdicts and C15-R3's loop-vs-form separation are described as secondaries.",
+  "No aggregate sensitivity distinguished at the stated MDE: the paper says construct capture on holdout songs is "
+  "unshown; per-metric verdicts stay descriptive on the cards.",
+  "The aggregate falls below the threshold (shift below 0 with the CI below 0): C13-R1 is narrowed; failing metrics "
+  "are named, their cards say `construct failed`, and the paper stops using them as evidence for that construct.",
+  weight="contrast", family="C13-R1",
+  methods=["wilcoxon_signed_rank_exact", "hodges_lehmann", "percentile_bootstrap_ci", "spearman", "mann_whitney_auc",
+           "permutation_test", "cluster_bootstrap_ci", "bh_fdr"],
+  fallback="sign_test", moves=["C13-R1"],
+  support_rule="holm_p < 0.05 (family C13-R1, computed in R6-090) and hodges_lehmann_shift > 0 on the 12 holdout songs")
 
-X(44, "Multitrait-multimethod matrix and effective number of metrics",
-  "Do metrics of the same construct correlate more with each other than with metrics of other constructs, and how "
-  "many distinct dimensions do the >=100 registered metrics measure?",
+X(44, "Effective number of metrics on untouched realisations",
+  "How many distinct dimensions do the >=100 registered metrics measure on untouched realisations?",
   ["C13-R1", "C13-R4", "C14-R1", "C14-R2"], ["R6-149"],
-  "Spearman correlation matrix over all registered metrics on the untouched corpus only (R6-004 songs x 5 seeds x 4 "
-  "engine families, aggregated to one value per song and metric); planted R6-145 levels are excluded from the primary "
-  "because they are the declared traits and would build convergence in by construction, and are reported as a "
-  "separate secondary matrix. Traits = declared constructs (R6-006); methods = registry families. Baselines: matrix of the same metrics on column-shuffled data (null for the effective number); a "
-  "duplicated-metric control (one metric entered twice must cluster at |rho| = 1).",
-  "Unit of analysis = song: 24 songs (each the mean over 5 seeds x 4 engine families = 20 realisations), song-cluster "
-  "resampling for every interval; the 480 realisations are not counted as independent. Secondary: the planted-level "
-  "matrix (24 x 9 constructs x 6 levels) analysed separately, also clustered by song. Limits: with 24 songs and about "
-  "110 metrics the matrix is rank-deficient (at most 23 non-zero eigenvalues), so the effective number is bounded by "
-  "23 and is reported with that bound; the bootstrap CI half-width is reported as achieved, not promised.",
-  "Effective number of metrics (participation ratio of the Spearman matrix eigenvalues) with song-cluster "
-  "bootstrap 95% CI.",
-  "Mean convergent (same trait, different method) vs mean discriminant (different trait) |rho| and the Campbell-"
-  "Fiske comparisons; Kaiser count; cluster count at |rho| >= 0.8 with membership; redundancy partners per metric; "
-  "within-seed stability of clusters (cross-reference E09).",
-  "Song-cluster percentile bootstrap (10,000, seed 20261203, R6-124 routine) for the effective number and convergent "
-  "minus discriminant difference on the untouched song-level matrix; permutation null for the effective number from "
-  "column shuffles; descriptive cluster report; the planted-level secondary is reported beside it, never pooled.",
+  "Spearman correlation matrix over all registered metrics on untouched realisations only (no planted levels, which "
+  "would build structure in by construction): 24 R6-004 songs x 5 seeds x 4 engine families = 480 realisations. No "
+  "multitrait-multimethod framing (lead decision D4: construct labels are self-declared). Baselines: the same metrics "
+  "on column-shuffled data (null for the effective number); a duplicated-metric control (one metric entered twice must "
+  "cluster at |rho| = 1). Secondary stratum: recorded LLM-written plans from the R6-220 corpus, each re-realised once, "
+  "analysed separately and never pooled.",
+  "Unit = realisation, clustered by source song (24 clusters); every interval resamples songs, then realisations "
+  "within songs, so the 24 independent sources bound the precision (stated). Precision-only, descriptive.",
+  "Effective number of metrics (participation ratio of the Spearman matrix eigenvalues) with song-cluster bootstrap "
+  "95% interval.",
+  "PCA eigenvalue profile and the number of components reaching 80% and 90% of variance; cluster count at |rho| >= "
+  "0.8 with membership; redundancy partners per metric; cluster stability across seeds (cross-reference E09); the "
+  "recorded-plan stratum's effective number beside the primary.",
+  "Song-cluster percentile bootstrap (10,000, seed 20261203, R6-124 routine) for the effective number; column-shuffle "
+  "null distribution reported beside it; descriptive cluster report; no hypothesis test.",
   "Fixed corpus; no interim looks.", "offline",
-  "Convergent minus discriminant |rho| CI includes 0 or is negative, or the duplicated-metric control does not "
-  "cluster (the analysis is void).",
-  "C13 may state the effective number beside the metric count and cite convergent > discriminant; C14 may use the "
-  "matrix as the per-pair conflict reference.",
-  "Construct structure not shown: the paper reports the metric count with the effective number and drops any "
-  "implied coverage of distinct constructs.",
-  "Constructs do not converge: the construct labels of R6-006 are revised, redundant metrics are named and the "
-  "paper's metric count is replaced by the effective number.")
+  "The duplicated-metric control does not cluster (the analysis is void); otherwise descriptive (no falsifier).",
+  "C13 may state the effective number with its interval beside the metric count; C14 may use the redundancy clusters "
+  "as the per-pair conflict reference; descriptive (weight census, no family), it moves no claim reason. The "
+  "recorded-plan stratum re-analyses plans X8 already analysed and is labelled as such.",
+  "Not applicable for a descriptive estimate; an interval wider than the metric count's meaning is reported as "
+  "achieved.",
+  "A small effective number: the paper's metric count is replaced by the effective number and redundant metrics are "
+  "named.",
+  weight="census", methods=["spearman", "cluster_bootstrap_ci"], fallback="descriptive", moves=[],
+  support_rule="descriptive: effective number with its song-cluster interval; void if the duplicated-metric control does not cluster; never moves a claim")

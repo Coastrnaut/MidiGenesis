@@ -222,11 +222,16 @@ void AiSongFlow::showOutcome(const orch::LlmPlanOutcome& out) {
             fallbackShown_ = false;
             setStep(composer::AiFlowStep::Review);
             const QString src = sourceText(out.provenance);
+            // Research mismatch item 11b: the plan's tempo or metre never replaces the brief's silently; each difference
+            // is named here (stored with the proposal) and used only when the person sets it in the Plan editor.
+            QString diverged;
+            for (const auto& d : out.divergences) diverged += QLatin1Char(' ') + qs(orch::divergenceText(d));
             setStatus(tr("Step 3 of 5: a plan from %1 is stored (%2 sections, %3 repair turn(s)). Review it in Plan card and Plan "
                          "editor, then choose Approve plan and generate.")
                           .arg(src)
                           .arg(qulonglong(out.draft.sections.size()))
-                          .arg(out.provenance.repairTurns));
+                          .arg(out.provenance.repairTurns) +
+                      diverged);
             emit planReady(out.draft, qs(out.mgl), src);
             break;
         }

@@ -1086,3 +1086,597 @@ doi:10.48550/arxiv.2412.07948,Frechet Music Distance: A Metric For Generative Sy
 doi:10.48550/arxiv.2311.01616,Adapting Frechet Audio Distance for Generative Music Evaluation,2023,R2,supports,include,
 doi:10.48550/arxiv.2504.16839,SMART: Tuning a symbolic music generation system with an audio domain aesthetic reward,2025,R3,mixed,include,
 doi:10.48550/arxiv.2610.34477,Finite-Sample Sensitivity of Kernel Metrics for Generative Evaluation,2026,R4,supports,include,
+doi:10.1609/aaai.v35i1.16117,Symbolic Music Generation with Transformer-GANs,2021,R1,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.48550/arxiv.2208.05605,Symbolic Music Loop Generation with Neural Discrete Representations,2022,R1,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1109/icassp49660.2025.10890307,MusicEval: A Generative Music Dataset with Expert Ratings for Automatic Text-to-Music Evaluation,2025,R1,opposes,exclude,audio learned text-to-music evaluator; duplicative of MuQ-Eval
+doi:10.48550/arxiv.2404.06393,MuPT: A Generative Symbolic Music Pretrained Transformer,2025,R1,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1007/s00521-024-09418-2,A review of intelligent music generation systems,2024,R1,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.48550/arxiv.2509.00051,A Survey on Evaluation Metrics for Music Generation,2025,R1,supports,exclude,survey restating metric-perception gaps; weaker or off-domain relative to included works; counted in base rate
+doi:10.48550/arxiv.2504.16839,SMART: Tuning a symbolic music generation system with an audio domain aesthetic reward,2025,R1,mixed,exclude,duplicate of R3 include
+doi:10.1504/ijict.2026.152436,Multi-track symbolic music generation algorithm based on diffusion model and music structure constraints,2026,R1,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1016/j.eswa.2026.131173,"Fusing memory and attention: A study on LSTM, transformer and hybrid architectures for symbolic music generation",2026,R1,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.48550/arxiv.2507.01022,Workflow-Based Evaluation of Music Generation Systems,2025,R1,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1145/3108242,A Functional Taxonomy of Music Generation Systems,2017,R1,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.48550/arxiv.2407.19900,Practical and Reproducible Symbolic Music Generation by Large Language Models with Structural Embeddings,2024,R1,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.48550/arxiv.2610.34247,Does Notation Matter? MusicXML Tokenisation for Symbolic Music Generation and Understanding,2026,R1,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.48550/arxiv.2503.21254,Vision-to-Music Generation: A Survey,2025,R1,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1007/s10994-023-06309-w,Deep learning’s shallow gains: a comparative evaluation of algorithms for automatic music generation,2023,R1,supports,exclude,listening study across systems; supports only; weaker or off-domain relative to included works; counted in base rate
+doi:10.48550/arxiv.2409.03715,Applications and Advances of Artificial Intelligence in Music Generation:A Review,2024,R1,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1145/3746027.3755871,SyMuPe: Affective and Controllable Symbolic Music Performance,2025,R1,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.48550/arxiv.2008.01291,Music SketchNet: Controllable Music Generation via Factorized Representations of Pitch and Rhythm,2020,R1,irrelevant,exclude,off-topic on title/abstract screen
+openalex:W2284500493,Application of Text-Based Methods of Analysis to Symbolic Music,2013,R1,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1137/1.9781611974331.ch55,Clustering time series under the Fréchet distance,2015,R1,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.48550/arxiv.2406.10970,Joint Audio and Symbolic Conditioning for Temporally Controlled Text-to-Music Generation,2024,R1,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.48550/arxiv.2409.03055,SymPAC: Scalable Symbolic Music Generation With Prompts And Constraints,2024,R1,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.48550/arxiv.2310.14040,Fast Diffusion-GAN Model for Generating Symbolic Music with Emotions,2023,R1,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.48550/arxiv.2408.01180,Nested Music Transformer: Sequentially Decoding Compound Tokens in Symbolic Music and Audio Generation,2024,R1,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.48550/arxiv.2610.15957,Harmonic Representations in Symbolic Music Transformers are Localized and Controllable,2026,R1,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1109/isssc66652.2025.11388174,A Generative Adversarial Network for Music Composition,2025,R1,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.48550/arxiv.2604.19532,BEAT: Tokenizing and Generating Symbolic Music by Uniform Temporal Steps,2026,R1,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1109/icme57554.2024.10688332,PianoBART: Symbolic Piano Music Generation and Understanding with Large-Scale Pre-Training,2024,R1,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.48550/arxiv.2402.04229,MusicRL: Aligning Music Generation to Human Preferences,2024,R1,mixed,exclude,music RLHF with learned reward models; screened and included under R3
+doi:10.48550/arxiv.2606.17006,TuneJury: An Open Metric for Improving Music Generation Preference Alignment,2026,R1,opposes,exclude,audio learned metric; duplicative of MuQ-Eval
+doi:10.1109/mlsp62443.2025.11204254,From Aesthetics to Human Preferences: Comparative Perspectives of Evaluating Text-to-Music Systems,2025,R1,supports,exclude,audio; reference-based metrics inconsistent with preferences; weaker or off-domain relative to included works; counted in base rate
+doi:10.48550/arxiv.1709.01620,Deep Learning Techniques for Music Generation -- A Survey,2017,R1,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1145/3474085.3475195,Video Background Music Generation with Controllable Music Transformer,2021,R1,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.3389/frai.2020.00014,Computational Creativity and Music Generation Systems: An Introduction to the State of the Art,2020,R1,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1145/3597493,"A Survey on Deep Learning for Symbolic Music Generation: Representations, Algorithms, Evaluations, and Challenges",2023,R1,supports,exclude,survey restating metric-perception gaps; weaker or off-domain relative to included works; counted in base rate
+doi:10.48550/arxiv.2502.04370,DreamDPO: Aligning Text-to-3D Generation with Human Preferences via Direct Preference Optimization,2025,R1,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1109/bigdata59044.2023.10386567,Music Generation using Human-In-The-Loop Reinforcement Learning,2023,R1,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1038/s41598-025-02792-4,Music informer as an efficient model for music generation,2025,R1,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1145/3472538.3472590,Comparing PCG metrics with Human Evaluation in Minecraft Settlement Generation,2021,R1,supports,exclude,procedural content generation; weaker or off-domain relative to included works; counted in base rate
+doi:10.48550/arxiv.2506.00045,ACE-Step: A Step Towards Music Generation Foundation Model,2025,R1,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1109/icassp48485.2024.10446869,Investigating Personalization Methods in Text to Music Generation,2024,R1,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.48550/arxiv.2011.06801,"A Comprehensive Survey on Deep Music Generation: Multi-level Representations, Algorithms, Evaluations, and Future Directions",2020,R1,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1109/iccv48922.2021.01315,AI Choreographer: Music Conditioned 3D Dance Generation with AIST++,2021,R1,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.18653/v1/2021.acl-long.500,OpenMEVA: A Benchmark for Evaluating Open-ended Story Generation Metrics,2021,R1,supports,exclude,story generation metrics; weaker or off-domain relative to included works; counted in base rate
+doi:10.1145/3769106,Survey on the Evaluation of Generative Models in Music,2025,R1,supports,exclude,journal version of a music evaluation survey; supports only; weaker or off-domain relative to included works; counted in base rate
+doi:10.18653/v1/2026.acl-long.535,WebCoderBench: Benchmarking Web Application Generation with Comprehensive and Interpretable Evaluation Metrics,2026,R1,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.48550/arxiv.2503.11896,Expressive Music Data Processing and Generation,2025,R1,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.48550/arxiv.2503.08638,YuE: Scaling Open Foundation Models for Long-Form Music Generation,2026,R1,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.48550/arxiv.2005.04353,Dual-track Music Generation using Deep Learning,2020,R1,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1109/tts.2026.3728076,RAIM: Operationalizing Trustworthy AI in Music Generation,2026,R1,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.3126/fwr.v2i1.70491,Generative Adversarial Network Based Music Generation,2024,R1,irrelevant,exclude,off-topic on title/abstract screen
+openalex:W309855107,The construction and evaluation of statistical models of melodic structure in music perception and composition,2005,R1,mixed,exclude,melodic models evaluated against listeners; thesis; weaker or off-domain relative to included works; counted in base rate
+openalex:W7213492479,From Retrieval to Generation: Building and Evaluating an AI Accompanist for Piano Duets with an Anticipatory Music Transformer,2026,R1,irrelevant,exclude,off-topic on title/abstract screen
+openalex:W2611460356,Evaluation in audio music similarity,2013,R1,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.5281/zenodo.1416017,Theory And Evaluation Of A Bayesian Music Structure Extractor.,2005,R1,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.48550/arxiv.2610.03589,Rubric-Based Optimization for Text-to-Music Generation,2026,R1,mixed,exclude,duplicate of R3 include
+doi:10.48550/arxiv.1710.11418,Polyphonic Music Generation with Sequence Generative Adversarial Networks,2017,R1,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.5281/zenodo.1417120,Toward The Scientific Evaluation Of Music Information Retrieval Systems.,2003,R1,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1162/coli.2009.35.4.35405,An Investigation into the Validity of Some Metrics for Automatically Evaluating Natural Language Generation Systems,2009,R1,supports,exclude,text or ML evaluation; weaker or off-domain relative to included works; counted in base rate
+doi:10.18653/v1/d18-1429,Towards a Better Metric for Evaluating Question Generation Systems,2018,R1,supports,exclude,text or ML evaluation; weaker or off-domain relative to included works; counted in base rate
+doi:10.48550/arxiv.2208.11646,Of Human Criteria and Automatic Metrics: A Benchmark of the Evaluation of Story Generation,2022,R1,supports,exclude,text or ML evaluation; weaker or off-domain relative to included works; counted in base rate
+doi:10.18653/v1/2022.acl-long.394,Human Evaluation and Correlation with Automatic Metrics in Consultation Note Generation,2022,R1,supports,exclude,text or ML evaluation; weaker or off-domain relative to included works; counted in base rate
+doi:10.3115/1626431.1626480,"Fluency, adequacy, or HTER? exploring different human judgments with a tunable MT metric",2009,R1,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.18653/v1/2023.findings-acl.540,Aligning Offline Metrics and Human Judgments of Value for Code Generation Models,2023,R1,mixed,exclude,text or code evaluation; weaker or off-domain relative to included works; counted in base rate
+doi:10.48550/arxiv.1808.10192,Towards a Better Metric for Evaluating Question Generation Systems,2018,R1,supports,exclude,text or ML evaluation; weaker or off-domain relative to included works; counted in base rate
+doi:10.18653/v1/2020.acl-main.704,BLEURT: Learning Robust Metrics for Text Generation,2020,R1,opposes,exclude,text/MT learned or system-level metric agreement; indirect; weaker or off-domain relative to included works; counted in base rate
+doi:10.1007/s13748-023-00295-9,"Automatic question generation: a review of methodologies, datasets, evaluation metrics, and applications",2023,R1,irrelevant,exclude,off-topic on title/abstract screen
+openalex:W1895216006,Deep evaluation of hybrid architectures: simple metrics correlated with human judgments,2011,R1,irrelevant,exclude,off-topic on title/abstract screen
+openalex:W1763968285,Comparing automatic and human evaluation of NLG systems,2006,R1,mixed,exclude,text or code evaluation; weaker or off-domain relative to included works; counted in base rate
+doi:10.18653/v1/p18-1060,The price of debiasing automatic metrics in natural language evalaution,2018,R1,supports,exclude,text or ML evaluation; weaker or off-domain relative to included works; counted in base rate
+doi:10.1162/coli_a_00418,The (Un)Suitability of Automatic Evaluation Metrics for Text Simplification,2021,R1,supports,exclude,text or ML evaluation; weaker or off-domain relative to included works; counted in base rate
+doi:10.18653/v1/2022.humeval-1.2,A Methodology for the Comparison of Human Judgments With Metrics for Coreference Resolution,2022,R1,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.18653/v1/2020.acl-main.64,USR: An Unsupervised and Reference Free Evaluation Metric for Dialog Generation,2020,R1,opposes,exclude,text/MT learned or system-level metric agreement; indirect; weaker or off-domain relative to included works; counted in base rate
+doi:10.1007/978-3-319-70163-9,Deep Learning Techniques for Music Generation,2019,R1,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.48550/arxiv.2402.15294,A Survey of Music Generation in the Context of Interaction,2024,R1,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.52202/075280-2066,Simple and Controllable Music Generation,2023,R1,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.48550/arxiv.2408.14340,Foundation Models for Music: A Survey,2024,R1,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1007/s00521-018-3813-6,Deep learning for music generation: challenges and directions,2018,R1,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.48550/arxiv.2308.12982,A Survey of AI Music Generation Tools and Models,2023,R1,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1145/3671151.3671243,A Survey of Music Recommendation Systems,2024,R1,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.54254/2755-2721/2025.21641,A Survey of Text-to-Music Generation with Deep Learning,2025,R1,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.48550/arxiv.2407.21531,"Can LLMs ""Reason"" in Music? An Evaluation of LLMs' Capability of Music Understanding and Generation",2024,R1,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.3390/pr10122515,Music Generation System for Adversarial Training Based on Deep Learning,2022,R1,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.17743/jaes.2022.0227,On the Lack of a Perceptually Motivated Evaluation Metric for Packet Loss Concealment in Networked Music Performances,2025,R1,supports,exclude,networked music performance audio quality; weaker or off-domain relative to included works; counted in base rate
+doi:10.48550/arxiv.1812.08466,Fréchet Audio Distance: A Metric for Evaluating Music Enhancement Algorithms,2018,R1,mixed,exclude,"audio enhancement quality, not composition; weaker or off-domain relative to included works; counted in base rate"
+doi:10.3389/fpsyg.2013.00508,Changes in the representation of space and time while listening to music,2013,R1,irrelevant,exclude,off-topic on title/abstract screen
+openalex:W3167738117,Music Oh my Music: A Network Perspective on Online Music Listening Behaviour,2020,R1,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1371/journal.pone.0084085,Segregation and Integration of Auditory Streams when Listening to Multi-Part Music,2014,R1,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1177/03057356211065061,Maladaptive music listening strategies are modulated by individual traits,2022,R1,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1016/j.socnet.2018.07.001,Homophily of music listening in online social networks of China,2018,R1,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1109/icassp43922.2022.9746530,On Loss Functions and Evaluation Metrics for Music Source Separation,2022,R1,mixed,exclude,"source separation, not generation; weaker or off-domain relative to included works; counted in base rate"
+doi:10.1080/09540090902733806,Predictive models for music,2009,R1,irrelevant,exclude,off-topic on title/abstract screen
+openalex:W7133040127,The Dynamic Network Connectivity of Music Listening,2023,R1,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.82308/10096,Psychophysiological correlates of absorptive music listening,2025,R1,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1007/978-3-030-58621-8_44,Foley Music: Learning to Generate Music from Videos,2020,R1,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1007/s12650-024-00966-2,Amplifying the music listening experience through song comments on music streaming platforms,2024,R1,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1093/jpepsy/jsz066,Children Listening to Music or Watching Cartoons During ER Procedures: A RCT,2019,R1,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1145/3397271.3401101,Recommending Podcasts for Cold-Start Users Based on Music Listening and Taste,2020,R1,irrelevant,exclude,off-topic on title/abstract screen
+openalex:W2239476292,Optimizing Stimulation Strategies in Cochlear Implants for Music Listening,2015,R1,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.18653/v1/2021.eacl-main.202,A Study of Automatic Metrics for the Evaluation of Natural Language Explanations,2021,R1,supports,exclude,text or ML evaluation; weaker or off-domain relative to included works; counted in base rate
+doi:10.18653/v1/2021.eacl-main.25,Evaluating the Evaluation of Diversity in Natural Language Generation,2021,R1,mixed,exclude,text or code evaluation; weaker or off-domain relative to included works; counted in base rate
+doi:10.18653/v1/n18-2012,RankME: Reliable Human Ratings for Natural Language Generation,2018,R1,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.18653/v1/2021.emnlp-main.619,Q2: : Evaluating Factual Consistency in Knowledge-Grounded Dialogues via Question Generation and Question Answering,2021,R1,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.48550/arxiv.2203.11131,Towards Explainable Evaluation Metrics for Natural Language Generation,2022,R1,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.48550/arxiv.2404.12041,A Survey of Automatic Hallucination Evaluation on Natural Language Generation,2024,R1,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1145/3571730,Survey of Hallucination in Natural Language Generation,2023,R1,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.48550/arxiv.2107.10821,To Ship or Not to Ship: An Extensive Evaluation of Automatic Metrics for Machine Translation,2021,R1,opposes,exclude,text/MT learned or system-level metric agreement; indirect; weaker or off-domain relative to included works; counted in base rate
+doi:10.1145/3554727,A Survey of Natural Language Generation,2022,R1,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.63317/3bhnb2uoif7o,A Meta-evaluation of Automatic Metrics for Elaborative Simplification,2026,R1,supports,exclude,text or ML evaluation; weaker or off-domain relative to included works; counted in base rate
+doi:10.1162/tacl_a_00626,Bridging the Gap: A Survey on Integrating (Human) Feedback for Natural Language Generation,2023,R1,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.18653/v1/2021.emnlp-main.599,"Compression, Transduction, and Creation: A Unified Framework for Evaluating Natural Language Generation",2021,R1,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1162/coli_a_00486,Measuring Attribution in Natural Language Generation Models,2023,R1,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1145/3445029,Meta-evaluation of Conversational Search Evaluation Metrics,2021,R1,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1162/tacl_a_00576,MENLI: Robust Evaluation Metrics from Natural Language Inference,2023,R1,mixed,exclude,text or code evaluation; weaker or off-domain relative to included works; counted in base rate
+doi:10.18653/v1/2020.acl-main.448,Tangled up in BLEU: Reevaluating the Evaluation of Automatic Machine Translation Evaluation Metrics,2020,R1,mixed,exclude,MT; correlations sensitive to outlier systems; weaker or off-domain relative to included works; counted in base rate
+doi:10.48550/arxiv.2512.17267,AutoMetrics: Approximate Human Judgements with Automatically Generated Evaluators,2026,R1,opposes,exclude,text/MT learned or system-level metric agreement; indirect; weaker or off-domain relative to included works; counted in base rate
+openalex:W7112301680,Meta-Evaluation of automatic Machine Translation Metrics between Italian and a minor Language Variety of German,2025,R1,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1002/prop.202000068,Machine Learning Calabi–Yau Metrics,2020,R1,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.3390/electronics8080832,Machine Learning Interpretability: A Survey on Methods and Metrics,2019,R1,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.52202/085713-0590,Measuring what Matters: Construct Validity in Large Language Model Benchmarks,2025,R1,supports,exclude,text or ML evaluation; weaker or off-domain relative to included works; counted in base rate
+doi:10.1016/j.commatsci.2025.114041,Lessons from the trenches on evaluating machine learning systems in materials science,2025,R1,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.3390/su14084832,Machine Learning and Deep Learning in Energy Systems: A Review,2022,R1,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1145/3531146.3533233,Evaluation Gaps in Machine Learning Practice,2022,R1,supports,exclude,text or ML evaluation; weaker or off-domain relative to included works; counted in base rate
+doi:10.1007/s12525-021-00475-2,Machine learning and deep learning,2021,R1,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.48550/arxiv.2410.07095,MLE-bench: Evaluating Machine Learning Agents on Machine Learning Engineering,2025,R1,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.3390/healthcare10030541,Machine-Learning-Based Disease Diagnosis: A Comprehensive Review,2022,R1,irrelevant,exclude,off-topic on title/abstract screen
+openalex:W2810814488,Metrics for Evaluating Machine Learning Cloud Services,2017,R1,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.3390/math11041006,A Survey on Evaluation Metrics for Machine Translation,2023,R1,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1093/bib/bbk007,Machine learning in bioinformatics,2006,R1,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.48550/arxiv.1908.09961,Theory and Evaluation Metrics for Learning Disentangled Representations,2020,R1,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1038/s42256-025-01055-1,A framework to evaluate machine learning crystal stability predictions,2025,R1,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1145/3501714.3501755,Causality for Machine Learning,2022,R1,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1146/annurev-fluid-010719-060214,Machine Learning for Fluid Mechanics,2019,R1,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.3390/app12199637,Financial Fraud Detection Based on Machine Learning: A Systematic Literature Review,2022,R1,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.3390/app10217640,"A Survey on Machine Reading Comprehension—Tasks, Evaluation Metrics and Benchmark Datasets",2020,R1,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.3390/info14080469,Exploring Evaluation Methods for Interpretable Machine Learning: A Survey,2023,R1,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.48550/arxiv.2310.03302,MLAgentBench: Evaluating Language Agents on Machine Learning Experimentation,2024,R1,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1080/09298215.2011.602195,"Are the Emotions Expressed in Music Genre-specific? An Audio-based Evaluation of Datasets Spanning Classical, Film, Pop and Mixed Genres",2011,R2,supports,exclude,audio emotion datasets differ by genre; weaker or off-domain relative to included works; counted in base rate
+doi:10.1109/msp.2006.1598089,Automatic genre classification of music content: a survey,2006,R2,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.48550/arxiv.2008.01951,MusPy: A Toolkit for Symbolic Music Generation,2020,R2,supports,exclude,dataset statistics and cross-dataset likelihood differ; supports only; weaker or off-domain relative to included works; counted in base rate
+openalex:W1617156543,Symbolic music comparison with tree data structures,2010,R2,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.5334/tismir.10,Multimodal Deep Learning for Music Genre Classification,2018,R2,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.5281/zenodo.1416721,A Turkish Makam Music Symbolic Database For Music Information Retrieval: Symbtr.,2012,R2,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.48550/arxiv.2306.00110,MuseCoco: Generating Symbolic Music from Text,2023,R2,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1038/s41598-024-72882-2,The impact of different music genres on pain tolerance: emphasizing the significance of individual music genre preferences,2024,R2,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1007/s10844-013-0250-y,Classification accuracy is not enough: On the evaluation of music genre recognition systems,2013,R2,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.48550/arxiv.2404.06393,MuPT: A Generative Symbolic Music Pretrained Transformer,2025,R2,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1109/tmm.2025.3590912,XMusic: Towards a Generalized and Controllable Symbolic Music Generation Framework,2025,R2,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.3390/app13074543,Generating Music with Data: Application of Deep Learning Models for Symbolic Music Composition,2023,R2,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1007/s10844-019-00582-9,Machine learning for music genre: multifaceted review and experimentation with audioset,2019,R2,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.48550/arxiv.2410.02084,Generating Symbolic Music from Natural Language Prompts using an LLM-Enhanced Dataset,2024,R2,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.5281/zenodo.10265408,Optimizing Feature Extraction for Symbolic Music,2023,R2,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1145/3597493,"A Survey on Deep Learning for Symbolic Music Generation: Representations, Algorithms, Evaluations, and Challenges",2023,R2,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.63317/495qbkvs5cdk,Large Language Models' Internal Perception of Symbolic Music,2026,R2,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.48550/arxiv.2304.11029,CLaMP: Contrastive Language-Music Pre-training for Cross-Modal Symbolic Music Information Retrieval,2023,R2,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.48550/arxiv.2509.00051,A Survey on Evaluation Metrics for Music Generation,2025,R2,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.54254/2755-2721/2026.tj30683,Evaluating the Robustness of REMI-Tokenized and Regression-Based Symbolic Transformer under MIDI Distortions,2025,R2,mixed,exclude,"robustness of a tokenized model, not metric values; weaker or off-domain relative to included works; counted in base rate"
+doi:10.1109/icassp55912.2026.11462860,Time-Shifted Token Scheduling for Symbolic Music Generation,2026,R2,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.48550/arxiv.2608.03999,Agogic: Performance-Timed Music Tokens for LLM-Native Text-to-Symbolic-Music Generation,2026,R2,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.48550/arxiv.2408.01180,Nested Music Transformer: Sequentially Decoding Compound Tokens in Symbolic Music and Audio Generation,2024,R2,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.48550/arxiv.2511.07268,"Generating Piano Music with Transformers: A Comparative Study of Scale, Data, and Metrics",2025,R2,mixed,exclude,duplicate of R1 include
+doi:10.1145/3474085.3475195,Video Background Music Generation with Controllable Music Transformer,2021,R2,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.48550/arxiv.2408.14340,Foundation Models for Music: A Survey,2024,R2,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1145/3805622.3810623,Event-Based Token Sequences for Audio-Conditioned Music-Game Level Modeling,2026,R2,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.48550/arxiv.2412.17667,"VERSA: A Versatile Evaluation Toolkit for Speech, Audio, and Music",2024,R2,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.18653/v1/2025.naacl-demo.19,"VERSA: A Versatile Evaluation Toolkit for Speech, Audio, and Music",2025,R2,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1109/icassp49357.2023.10094628,Multitrack Music Transformer,2023,R2,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.48550/arxiv.2011.06801,"A Comprehensive Survey on Deep Music Generation: Multi-level Representations, Algorithms, Evaluations, and Future Directions",2020,R2,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1145/3569485,GLOBEM: Cross-Dataset Generalization of Longitudinal Human Behavior Modeling,2022,R2,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.18653/v1/2025.findings-naacl.258,Music for All: Representational Bias and Cross-Cultural Adaptability of Music Generation Models,2025,R2,supports,exclude,cultural representation bias of generators; weaker or off-domain relative to included works; counted in base rate
+doi:10.1007/978-3-319-70163-9,Deep Learning Techniques for Music Generation,2019,R2,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.48550/arxiv.2603.23667,Echoes: A semantically-aligned music deepfake detection dataset,2026,R2,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.52202/075280-2066,Simple and Controllable Music Generation,2023,R2,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.48550/arxiv.1709.01620,Deep Learning Techniques for Music Generation -- A Survey,2017,R2,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1109/icassp49660.2025.10890307,MusicEval: A Generative Music Dataset with Expert Ratings for Automatic Text-to-Music Evaluation,2025,R2,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1109/icassp48485.2024.10447027,Music Understanding LLaMA: Advancing Text-to-Music Generation with Question Answering and Captioning,2024,R2,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1109/cvpr52729.2023.00051,EDGE: Editable Dance Generation From Music,2023,R2,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.3390/app142310811,Digital Technology in Cultural Heritage: Construction and Evaluation Methods of AI-Based Ethnic Music Dataset,2024,R2,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1038/s41598-025-02792-4,Music informer as an efficient model for music generation,2025,R2,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.48550/arxiv.2409.09214,Seed-Music: A Unified Framework for High Quality and Controlled Music Generation,2024,R2,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1007/s13735-024-00344-6,Multimodal music datasets? Challenges and future goals in music processing,2024,R2,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1145/3800682,"A Survey on Music Generation from Single-Modal, Cross-Modal, and Multi-Modal Perspectives",2026,R2,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1109/iccv51701.2025.01293,MDD: A Dataset for Text-and-Music Conditioned Duet Dance Generation,2025,R2,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1145/3485664,Music2Dance: DanceNet for Music-Driven Dance Generation,2022,R2,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.48550/arxiv.2502.16584,"Audio-FLAN: An Instruction-Following Dataset for Unified Audio Understanding and Generation of Speech, Music, and Sound",2025,R2,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.48550/arxiv.2506.00045,ACE-Step: A Step Towards Music Generation Foundation Model,2025,R2,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1016/j.sigpro.2009.06.017,Pitch-frequency histogram-based music information retrieval for Turkish music,2009,R2,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.21437/interspeech.2015-274,Using the beat histogram for speech rhythm description and language identification,2015,R2,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.14279/depositonce-1202,"Profiles of Pitch Classes - Circularity of Relative Pitch and Key: Experiments, Models, Music Analysis, and Perspectives",2005,R2,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.5334/tismir.357,"The MPB Corpus: A Dataset of Melody, Rhythm, Harmony, and Melody–Harmony Relationships in Brazilian Popular Music",2026,R2,supports,exclude,corpus statistics differ by style; weaker or off-domain relative to included works; counted in base rate
+doi:10.1076/jnmr.32.1.83.16801,Representing Musical Genre: A State of the Art,2003,R2,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1145/2875428,Corpus COFLA: A Research Corpus for the Computational Study of Flamenco Music,2016,R2,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.18061/fdmc.2021.0005,Using corpus studies to find the origins of the madrigal,2021,R2,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.14279/depositonce-9530,On the analysis of speech rhythm for language and speaker identification,2020,R2,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.3389/fdigh.2017.00020,Aspects of Tempo and Rhythmic Elaboration in Hindustani Music: A Corpus Study,2017,R2,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.48175/ijarsct-29521,Music Genre Classification,2025,R2,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.48550/arxiv.2211.15834,OK Computer Analysis: An Audio Corpus Study of Radiohead,2022,R2,irrelevant,exclude,off-topic on title/abstract screen
+openalex:W2162482855,Automatic Transcription of Pitch Content in Music and Selected Applications,2008,R2,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.52930/mt.v5i1.128,"quantitative study of pitch registers in string quartets opus 17, by Joseph Haydn",2021,R2,irrelevant,exclude,off-topic on title/abstract screen
+openalex:W2553012795,Pitch contour segmentation for computer-aided jinju singing training,2016,R2,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.30535/mto.31.3.4,Modes in Klezmer Music: A Corpus Study Based on Beregovski’s Jewish Instrumental Folk Music,2025,R2,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.48550/arxiv.2607.12596,What is a Musical Scale? Regularity and Convention in the Organization of Pitch,2026,R2,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1145/2950066,"Towards Music Structural Segmentation across Genres: Features, Structural Hypotheses, and Annotation Principles",2016,R2,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.3390/app16083802,"A Multidimensional MIR Analysis of Acoustic, Linguistic and Cultural Gaps Between Maskandi and Western Music Genres",2026,R2,supports,exclude,corpus statistics differ by style; weaker or off-domain relative to included works; counted in base rate
+doi:10.1109/tg.2019.2894532,“Are You Playing a Shooter Again?!” Deep Representation Learning for Audio-Based Video Game Genre Recognition,2019,R2,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.48550/arxiv.1911.13254,Music Source Separation in the Waveform Domain,2019,R2,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1109/icassp48485.2024.10447318,Music Auto-Tagging with Robust Music Representation Learned via Domain Adversarial Training,2024,R2,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.48550/arxiv.2407.14364,Towards Assessing Data Replication in Music Generation with Music Similarity Metrics on Raw Audio,2024,R2,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.48550/arxiv.2204.03306,Music-robust Automatic Lyrics Transcription of Polyphonic Music,2022,R2,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1109/tasl.2006.889797,Melody Transcription From Music Audio: Approaches and Evaluation,2007,R2,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.66857/jirt.v3i2.62,Audience-Shift Robust Ranking of Singing Timbre Appeal with Audio-Language Models,2026,R2,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.3389/fpsyg.2017.01337,Evaluating Hierarchical Structure in Music Annotations,2017,R2,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.48550/arxiv.2006.00751,Evaluation of CNN-based Automatic Music Tagging Models,2020,R2,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1109/tvt.2023.3320360,DA-MUSIC: Data-Driven DoA Estimation via Deep Augmented MUSIC Algorithm,2023,R2,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.21437/interspeech.2023-528,RMVPE: A Robust Model for Vocal Pitch Estimation in Polyphonic Music,2023,R2,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1016/j.plrev.2008.03.005,Computational models of music perception and cognition II: Domain-specific music processing,2008,R2,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1007/s11257-011-9107-7,Tune in to your emotions: a robust personalized affective music player,2011,R2,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1145/3769106,Survey on the Evaluation of Generative Models in Music,2025,R2,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1186/1687-6180-2013-132,Low-order auditory Zernike moment: a novel approach for robust music identification in the compressed domain,2013,R2,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1109/msp.2021.3106232,"Music Emotion Recognition: Toward new, robust standards in personalized and context-sensitive applications",2021,R2,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.15579/gcsr.vol1.ch9,Using Low-Order Auditory Zernike Moments for Robust Music Identification in the Compressed Domain,2014,R2,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.48550/arxiv.2609.23550,ArtifactBench: Lineage-Aware Evaluation of AI-Generated Music Detectors under Distribution Shift,2026,R2,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1007/978-3-031-46674-8_12,Symbolic and Acoustic: Multi-domain Music Emotion Modeling for Instrumental Music,2023,R2,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1109/tmm.2022.3161851,Theme Transformer: Symbolic Music Generation With Theme-Conditioned Transformer,2022,R2,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1109/tcss.2024.3486536,AE-AMT: Attribute-Enhanced Affective Music Generation With Compound Word Representation,2024,R2,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1145/3714457,Natural Language Processing Methods for Symbolic Music Generation and Information Retrieval: A Survey,2025,R2,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1109/access.2022.3169744,Symbolic Music Generation Conditioned on Continuous-Valued Emotions,2022,R2,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.48550/arxiv.2402.14285,Symbolic Music Generation with Non-Differentiable Rule Guided Diffusion,2024,R2,irrelevant,exclude,off-topic on title/abstract screen
+openalex:W7137627898,"Corpus-based symbolic music generation: Data, representation, models, evaluation",,R2,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.48550/arxiv.2610.20967,MIDI-REPA: Improving Text-to-Music Generation with Symbolic Representation Alignment,2026,R2,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1145/3746027.3755871,SyMuPe: Affective and Controllable Symbolic Music Performance,2025,R2,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1145/3767308.3835589,BeatEdit: Symbolic Music Generation as Explicit Editing,2026,R2,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1109/isit63088.2025.11195229,LzMidi: Compression-Based Symbolic Music Generation,2025,R2,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1007/978-3-031-56992-0_3,"Motifs, Phrases, and Beyond: The Modelling of Structure in Symbolic Music Generation",2024,R2,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.48550/arxiv.2111.07657,Symbolic Music Loop Generation with VQ-VAE,2021,R2,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1109/cvpr52733.2024.00695,On the Content Bias in Fréchet Video Distance,2024,R2,supports,exclude,video; feature-space content bias; weaker or off-domain relative to included works; counted in base rate
+doi:10.48550/arxiv.2612.00226,Finite-Corpus Bias in Extrapolated Fréchet Audio Distance,2026,R2,supports,exclude,environmental audio; sample-size bias; weaker or off-domain relative to included works; counted in base rate
+doi:10.48550/arxiv.2610.05518,What Does Fréchet Distance Measure? A Directional Decomposition,2026,R2,supports,exclude,images; a scalar Frechet value hides what drives it; weaker or off-domain relative to included works; counted in base rate
+doi:10.48550/arxiv.2312.15289,Fréchet Wavelet Distance: A Domain-Agnostic Metric for Image Generation,2025,R2,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.48550/arxiv.2604.28190,Representation Fréchet Loss for Visual Generation,2026,R2,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.18653/v1/2024.eacl-long.26,Fréchet Distance for Offline Evaluation of Information Retrieval Systems with Sparse Labels,2024,R2,irrelevant,exclude,off-topic on title/abstract screen
+openalex:W7135356318,Polyline Simplification using the Fréchet Distance - Algorithms and Engineering,2024,R2,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.48550/arxiv.2610.07114,Sample-Optimal Estimation of the Fréchet Inception Distance,2026,R2,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1214/17-aos1624,Fréchet regression for random objects with Euclidean predictors,2019,R2,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1080/09720510.2019.1645400,The Fréchet distribution: Estimation and application - An overview,2019,R2,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1016/j.media.2026.103943,Fréchet radiomic distance (FRD): A versatile metric for comparing medical imaging datasets,2026,R2,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.23919/eusipco63174.2024.10714935,Correlation of Fréchet Audio Distance With Human Perception of Environmental Audio Is Embedding Dependent,2024,R2,supports,exclude,environmental audio; embedding choice changes perceptual correlation; weaker or off-domain relative to included works; counted in base rate
+doi:10.1214/23-aos2307,Single index Fréchet regression,2023,R2,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.2352/ei.2025.37.10.ipas-237,Facial Image Feature Analysis and its Specialization for Fréchet Distance and Neighborhoods,2025,R2,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1109/icassp55912.2026.11464031,Understanding Frechet Speech Distance for Synthetic Speech Quality Evaluation,2026,R2,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.48550/arxiv.2607.26837,Uniform Convergence of Generalized Conditional Fréchet Means with Applications to Weighted Fréchet Aggregation and Exceedance Set Estimation,2026,R2,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.48550/arxiv.2607.06027,Fréchet Distance Loss on Speech Representations for Text-to-Speech Synthesis,2026,R2,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.5281/zenodo.1416029,Creating A Corpus Of Jingju (Beijing Opera) Music And Possibilities For Melodic Analysis.,2014,R2,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1609/aiide.v8i4.12553,FreshJam: Suggesting Continuations of Melodic Fragments in a Specific Style,2012,R2,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1007/s10994-006-8712-x,Melodic analysis with segment classes,2006,R2,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1177/20592043211004497,Machine Learning Classification of Regional Swiss Yodel Styles Based on Their Melodic Attributes,2021,R2,supports,exclude,corpus statistics differ by style; weaker or off-domain relative to included works; counted in base rate
+doi:10.7554/elife.51784,Cortical encoding of melodic expectations in human temporal cortex,2020,R2,irrelevant,exclude,off-topic on title/abstract screen
+openalex:W309855107,The construction and evaluation of statistical models of melodic structure in music perception and composition,2005,R2,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1037/aca0000090,Dissecting an earworm: Melodic features and song popularity predict involuntary musical imagery.,2017,R2,irrelevant,exclude,off-topic on title/abstract screen
+openalex:W1517015625,Comparative Melodic Analysis of A Cappella Flamenco Cantes,2008,R2,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1016/j.artint.2009.06.001,Probabilistic models for melodic prediction,2009,R2,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1371/journal.pone.0066174,Artificial Grammar Learning of Melody Is Constrained by Melodic Inconsistency: Narmour's Principles Affect Melodic Learning,2013,R2,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1080/09298215.2017.1367010,Simulating melodic and harmonic expectations for tonal cadences using probabilistic models,2017,R2,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.5817/mb2017-1-5,"Melodic segmentation: structure, cognition, algorithms",2017,R2,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.18061/emr.v11i1.4836,Expectancy-Violation and Information-Theoretic Models of Melodic Complexity,2016,R2,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.48550/arxiv.1206.6441,A Topic Model for Melodic Sequences,2012,R2,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.5334/tismir.168,The Billboard Melodic Music Dataset (BiMMuDa),2024,R2,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.31219/osf.io/hya98,A Computational Model of Melodic Dictation,2022,R2,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1016/j.bandc.2019.103621,Pupil responses to pitch deviants reflect predictability of melodic sequences,2019,R2,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.14279/depositonce-2099,A Paradigmatic Approach for the Melodic Analysis,2009,R2,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1080/09298215.2020.1797109,Harmony and form in Brazilian Choro: A corpus-driven approach to musical style analysis,2020,R2,supports,exclude,corpus statistics differ by style; weaker or off-domain relative to included works; counted in base rate
+doi:10.48550/arxiv.1812.08466,Fréchet Audio Distance: A Metric for Evaluating Music Enhancement Algorithms,2018,R2,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1109/tmm.2018.2856090,"Creating a Multitrack Classical Music Performance Dataset for Multimodal Music Analysis: Challenges, Insights, and Applications",2018,R2,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.48550/arxiv.1810.12247,Enabling Factorized Piano Music Modeling and Generation with the MAESTRO Dataset,2018,R2,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.48550/arxiv.2604.10632,Multimodal Dataset Normalization and Perceptual Validation for Music-Taste Correspondences,2026,R2,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.5281/zenodo.1417498,The Music Listening Histories Dataset.,2017,R2,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.5281/zenodo.17811446,Sheet Music Benchmark: Standardized Optical Music Recognition Evaluation,2025,R2,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1109/tmm.2018.2820903,"Music Popularity: Metrics, Characteristics, and Audio-Based Prediction",2018,R2,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1007/s10844-013-0249-4,Evaluation in Music Information Retrieval,2013,R2,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.3389/frsip.2021.808395,Music Demixing Challenge 2021,2022,R2,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.26240/heal.ntua.30638,Self-supervised music audio representation learning and domain adaptation across diverse music datasets,2025,R2,supports,exclude,audio representation domain shift across music datasets; weaker or off-domain relative to included works; counted in base rate
+doi:10.48550/arxiv.2608.04511,A Dual Evaluation for Music Transcription,2026,R2,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1186/s13636-025-00419-0,Emotional response to music: the Emotify + dataset,2025,R2,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1162/014892604323112257,A Large-Scale Evaluation of Acoustic and Subjective Music-Similarity Measures,2004,R2,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1145/3442188.3445924,BOLD: Dataset and Metrics for Measuring Biases in Open-Ended Language Generation,2021,R2,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1109/cvpr52729.2023.00838,Music-Driven Group Choreography,2023,R2,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.52202/075280-1722,MARBLE: Music Audio Representation Benchmark for Universal Evaluation,2023,R2,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1109/mmsp48831.2020.9287124,Solos: A Dataset for Audio-Visual Music Analysis,2020,R2,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.48550/arxiv.2310.04373,Confronting Reward Model Overoptimization with Constrained RLHF,2024,R3,supports,exclude,LLM reward optimisation; indirect; weaker or off-domain relative to included works; counted in base rate
+doi:10.48550/arxiv.2401.16335,Iterative Data Smoothing: Mitigating Reward Overfitting and Overoptimization in RLHF,2024,R3,supports,exclude,LLM reward optimisation; indirect; weaker or off-domain relative to included works; counted in base rate
+doi:10.48550/arxiv.2403.05171,Overcoming Reward Overoptimization via Adversarial Policy Optimization with Lightweight Uncertainty Estimation,2024,R3,supports,exclude,LLM reward optimisation; indirect; weaker or off-domain relative to included works; counted in base rate
+doi:10.48550/arxiv.2609.38526,Revisiting scaling laws for reward optimization,2026,R3,supports,exclude,LLM reward optimisation; indirect; weaker or off-domain relative to included works; counted in base rate
+doi:10.48550/arxiv.2610.30765,Scaling Laws for Generative Reward Models,2026,R3,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.48550/arxiv.2504.02495,Inference-Time Scaling for Generalist Reward Modeling,2025,R3,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.52202/079017-4399,Provably Mitigating Overoptimization in RLHF: Your SFT Loss is Implicitly an Adversarial Regularizer,2024,R3,supports,exclude,LLM reward optimisation; indirect; weaker or off-domain relative to included works; counted in base rate
+doi:10.48550/arxiv.2312.09244,Helping or Herding? Reward Model Ensembles Mitigate but do not Eliminate Reward Hacking,2023,R3,supports,exclude,LLM reward optimisation; indirect; weaker or off-domain relative to included works; counted in base rate
+doi:10.48550/arxiv.2410.18451,Skywork-Reward: Bag of Tricks for Reward Modeling in LLMs,2024,R3,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.48550/arxiv.2410.12832,Generative Reward Models,2024,R3,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.48550/arxiv.2410.14872,How to Evaluate Reward Models for RLHF,2025,R3,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.48550/arxiv.2506.14175,GRAM: A Generative Foundation Reward Model for Reward Generalization,2025,R3,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.48550/arxiv.2401.12187,WARM: On the Benefits of Weight Averaged Reward Models,2024,R3,supports,exclude,LLM reward optimisation; indirect; weaker or off-domain relative to included works; counted in base rate
+doi:10.1007/978-3-319-70163-9,Deep Learning Techniques for Music Generation,2019,R3,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.48550/arxiv.1709.01620,Deep Learning Techniques for Music Generation -- A Survey,2017,R3,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1007/s00521-018-3813-6,Deep learning for music generation: challenges and directions,2018,R3,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1109/cgames.2012.6314564,A framework for interactive generation of music for games,2012,R3,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1007/978-3-031-37616-0_5,Multi-agent Reinforcement Learning for Structured Symbolic Music Generation,2023,R3,irrelevant,exclude,no abstract; title gives no evidence on proxy exploitation
+doi:10.3390/app122111209,Induced Emotion-Based Music Recommendation through Reinforcement Learning,2022,R3,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.48550/arxiv.1812.01060,Bach2Bach: Generating Music Using A Deep Reinforcement Learning Approach,2018,R3,mixed,exclude,music-rule DQN reward; no listener test; weaker or off-domain relative to included works; counted in base rate
+doi:10.1145/3108242,A Functional Taxonomy of Music Generation Systems,2017,R3,irrelevant,exclude,off-topic on title/abstract screen
+openalex:W3034268738,Mixing Music Using Deep Reinforcement Learning,2019,R3,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.5281/zenodo.4285373,Sequence Generative Adversarial Networks for Music Generation with Maximum Entropy Reinforcement Learning,2020,R3,mixed,exclude,music RL; no proxy-target comparison; weaker or off-domain relative to included works; counted in base rate
+doi:10.48550/arxiv.2409.09214,Seed-Music: A Unified Framework for High Quality and Controlled Music Generation,2024,R3,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1145/3597493,"A Survey on Deep Learning for Symbolic Music Generation: Representations, Algorithms, Evaluations, and Challenges",2023,R3,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1007/s00521-020-05399-0,"From artificial neural networks to deep learning for music generation: history, concepts and trends",2020,R3,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1186/s13636-022-00261-8,MetaMGC: a music generation framework for concerts in metaverse,2022,R3,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.48550/arxiv.2402.04229,MusicRL: Aligning Music Generation to Human Preferences,2024,R3,mixed,include,
+doi:10.1504/ijict.2026.153005,Polyphonic music melody generation model based on inverse reinforcement learning algorithm,2026,R3,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1093/oso/9780198566281.003.0005,"The evolution of music: Theories, definitions and the nature of the evidence",2008,R3,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.52202/079017-1594,SpeechAlign: Aligning Speech Generation to Human Preferences,2024,R3,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.48550/arxiv.2306.14111,Is RLHF More Difficult than Standard RL?,2023,R3,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.48550/arxiv.2409.20370,The Perfect Blend: Redefining RLHF with Mixture of Judges,2024,R3,supports,exclude,LLM reward optimisation; indirect; weaker or off-domain relative to included works; counted in base rate
+doi:10.52202/085713-1448,HelpSteer3-Preference: Open Human-Annotated Preference Data across Diverse Tasks and Languages,2025,R3,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.48550/arxiv.2502.04370,DreamDPO: Aligning Text-to-3D Generation with Human Preferences via Direct Preference Optimization,2025,R3,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1109/cvprw63382.2024.00195,Exploring Text-to-Motion Generation with Human Preference,2024,R3,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.18653/v1/2025.acl-long.1544,PKU-SafeRLHF: Towards Multi-Level Safety Alignment for LLMs with Human Preference,2025,R3,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.48550/arxiv.2602.13891,GSRM: Generative Speech Reward Model for Speech RLHF,2026,R3,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.48550/arxiv.2404.12150,Aligning language models with human preferences,2024,R3,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.48550/arxiv.2511.12573,Mitigating Length Bias in RLHF through a Causal Lens,2025,R3,supports,exclude,LLM reward optimisation; indirect; weaker or off-domain relative to included works; counted in base rate
+doi:10.18653/v1/2026.findings-acl.556,RLHS: Mitigating Misalignment in RLHF with Hindsight Simulation,2026,R3,supports,exclude,LLM reward optimisation; indirect; weaker or off-domain relative to included works; counted in base rate
+doi:10.52202/085713-2750,Improving Video Generation with Human Feedback,2025,R3,mixed,exclude,video generation feedback; weaker or off-domain relative to included works; counted in base rate
+doi:10.52202/079017-0546,SafeSora: Towards Safety Alignment of Text2Video Generation via a Human Preference Dataset,2024,R3,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.48550/arxiv.2403.02513,"Balancing Enhancement, Harmlessness, and General Capabilities: Enhancing Conversational LLMs with Direct RLHF",2024,R3,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1371/journal.pone.0335853,Random rotational embedding Bayesian optimization for human-in-the-loop personalized music generation,2025,R3,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.48550/arxiv.2412.20834,Disentangling Preference Representation and Text Generation for Efficient Individual Preference Alignment,2024,R3,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.48550/arxiv.2402.06627,Feedback Loops With Language Models Drive In-Context Reward Hacking,2024,R3,supports,exclude,LLM reward optimisation; indirect; weaker or off-domain relative to included works; counted in base rate
+doi:10.48550/arxiv.2501.09620,Beyond Reward Hacking: Causal Rewards for Large Language Model Alignment,2025,R3,supports,exclude,LLM reward optimisation; indirect; weaker or off-domain relative to included works; counted in base rate
+doi:10.48550/arxiv.2303.00001,Reward Design with Language Models,2023,R3,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.48550/arxiv.2609.33221,RMB: Reward Model Boosting Mitigates Reward Hacking,2026,R3,supports,exclude,LLM reward optimisation; indirect; weaker or off-domain relative to included works; counted in base rate
+doi:10.48550/arxiv.2610.26496,Mitigating Reward Hacking in Preference Reward Models with Evolving Penalties,2026,R3,supports,exclude,LLM reward optimisation; indirect; weaker or off-domain relative to included works; counted in base rate
+doi:10.1007/s11704-026-60308-3,A Survey of Large Language Models,2026,R3,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.48550/arxiv.2605.12474,Reward Hacking in Rubric-Based Reinforcement Learning,2026,R3,supports,exclude,LLM reward optimisation; indirect; weaker or off-domain relative to included works; counted in base rate
+doi:10.48550/arxiv.2406.02577,Are PPO-ed Language Models Hackable?,2024,R3,supports,exclude,LLM reward optimisation; indirect; weaker or off-domain relative to included works; counted in base rate
+doi:10.48550/arxiv.2503.05788,Emergent Abilities in Large Language Models: A Survey,2025,R3,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.48550/arxiv.2403.03185,Correlated Proxies: A New Definition and Improved Mitigation for Reward Hacking,2025,R3,supports,exclude,theory; weaker or off-domain relative to included works; counted in base rate
+doi:10.48550/arxiv.2606.04075,"Large Language Models Hack Rewards, and Society",2026,R3,supports,exclude,LLM reward optimisation; indirect; weaker or off-domain relative to included works; counted in base rate
+doi:10.48550/arxiv.2401.06080,Secrets of RLHF in Large Language Models Part II: Reward Modeling,2024,R3,supports,exclude,LLM reward optimisation; indirect; weaker or off-domain relative to included works; counted in base rate
+doi:10.48550/arxiv.2201.03544,The Effects of Reward Misspecification: Mapping and Mitigating Misaligned Models,2022,R3,supports,exclude,LLM/RL reward misspecification; weaker or off-domain relative to included works; counted in base rate
+doi:10.48550/arxiv.2510.08049,A Survey of Process Reward Models: From Outcome Signals to Process Supervisions for Large Language Models,2025,R3,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1093/gigascience/giz053,Over-optimization of academic publishing metrics: observing Goodhart's Law in action,2019,R3,supports,exclude,Goodhart or benchmark gaming outside music; weaker or off-domain relative to included works; counted in base rate
+doi:10.1145/3771734,Are There Exceptions to Goodhart's law? On the Moral Justification of Fairness-Aware Machine Learning,2026,R3,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.48550/arxiv.2005.09241,On the Value of Out-of-Distribution Testing: An Example of Goodhart's Law,2020,R3,supports,exclude,Goodhart or benchmark gaming outside music; weaker or off-domain relative to included works; counted in base rate
+doi:10.48550/arxiv.2410.09638,"On Goodhart's law, with an application to value alignment",2024,R3,supports,exclude,theory; weaker or off-domain relative to included works; counted in base rate
+doi:10.21437/interspeech.2024-2051,The PESQetarian: On the Relevance of Goodhart's Law for Speech Enhancement,2024,R3,supports,exclude,speech enhancement; weaker or off-domain relative to included works; counted in base rate
+doi:10.13140/rg.2.2.20305.68967,Building Less Flawed Metrics: Dodging Goodhart and Campbell's Laws,2018,R3,supports,exclude,Goodhart or benchmark gaming outside music; weaker or off-domain relative to included works; counted in base rate
+doi:10.5220/0010197300670073,Causal Campbell-Goodhart’s Law and Reinforcement Learning,2021,R3,supports,exclude,theory; weaker or off-domain relative to included works; counted in base rate
+doi:10.18653/v1/2024.findings-eacl.88,Goodhart’s Law Applies to NLP’s Explanation Benchmarks,2024,R3,supports,exclude,Goodhart or benchmark gaming outside music; weaker or off-domain relative to included works; counted in base rate
+doi:10.1922/comdem.v3i6s.19102,Goodhart’s Law in Automated Bidding: How Optimized Proxies Decouple from Incremental Value,2026,R3,supports,exclude,Goodhart or benchmark gaming outside music; weaker or off-domain relative to included works; counted in base rate
+doi:10.5281/zenodo.18196497,OTIP: A Falsifiable Anti-Goodhart Protocol for Testing Ontological Commitments via Interventions in Reinforcement Learning Agents,2026,R3,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.5281/zenodo.20745836,From Rooflines to Goodhart: Measurement Reliability as a Shared Structural Problem Across Hardware Benchmarking and LLM Evaluation,2026,R3,supports,exclude,Goodhart or benchmark gaming outside music; weaker or off-domain relative to included works; counted in base rate
+doi:10.1038/s41746-022-00592-y,Machine learning for medical imaging: methodological failures and recommendations for the future,2022,R3,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1145/3770855.3817590,Beyond Goodhart's Law: A Dynamic Benchmark for Evaluating Compliance in Multi-Agent Systems,2026,R3,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1093/bioinformatics/btag499,Mitigating Goodhart’s law in epitope-conditioned TCR generation using plug-and-play reward designs,2026,R3,supports,exclude,Goodhart or benchmark gaming outside music; weaker or off-domain relative to included works; counted in base rate
+doi:10.3390/bdcc3020021,Multiparty Dynamics and Failure Modes for Machine Learning and Artificial Intelligence,2019,R3,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.5281/zenodo.20770090,"Benchmarks as Proxies: Goodhart's Law, Measurement Rigor, and Proxy Reliability Across Computing Systems and Statistical Evaluation",2026,R3,supports,exclude,Goodhart or benchmark gaming outside music; weaker or off-domain relative to included works; counted in base rate
+doi:10.48550/arxiv.2002.05193,A Hierarchy of Limitations in Machine Learning,2020,R3,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.48550/arxiv.2410.00847,Uncertainty-aware Reward Model: Teaching Reward Models to Know What is Unknown,2024,R3,supports,exclude,LLM reward optimisation; indirect; weaker or off-domain relative to included works; counted in base rate
+doi:10.48550/arxiv.2502.12668,Evaluation of Best-of-N Sampling Strategies for Language Model Alignment,2025,R3,mixed,exclude,best-of-n analysis outside music; weaker or off-domain relative to included works; counted in base rate
+doi:10.18653/v1/2025.naacl-long.472,Regularized Best-of-N Sampling with Minimum Bayes Risk Objective for Language Model Alignment,2025,R3,supports,exclude,LLM reward optimisation; indirect; weaker or off-domain relative to included works; counted in base rate
+doi:10.1109/isit63088.2025.11195541,Soft Best-of-$n$ Sampling for Model Alignment,2025,R3,mixed,exclude,best-of-n analysis outside music; weaker or off-domain relative to included works; counted in base rate
+doi:10.18653/v1/2023.emnlp-main.123,Byte Pair Encoding for Symbolic Music,2023,R3,irrelevant,exclude,off-topic on title/abstract screen
+openalex:W1617156543,Symbolic music comparison with tree data structures,2010,R3,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.48550/arxiv.2402.14285,Symbolic Music Generation with Non-Differentiable Rule Guided Diffusion,2024,R3,mixed,exclude,rule guidance where the rule is the target; weaker or off-domain relative to included works; counted in base rate
+doi:10.1609/aaai.v39i2.32122,Compose with Me: Collaborative Music Inpainter for Symbolic Music Infilling,2025,R3,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1109/tmm.2025.3590912,XMusic: Towards a Generalized and Controllable Symbolic Music Generation Framework,2025,R3,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.48550/arxiv.2201.10936,FIGARO: Generating Symbolic Music with Fine-Grained Artistic Control,2023,R3,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1145/3746027.3755871,SyMuPe: Affective and Controllable Symbolic Music Performance,2025,R3,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.48550/arxiv.2506.13001,Adaptable Symbolic Music Infilling with MIDI-RWKV,2025,R3,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1145/3767308.3835589,BeatEdit: Symbolic Music Generation as Explicit Editing,2026,R3,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.48550/arxiv.2609.33757,YuE2: Unifying Symbolic and Audio Music Generation at Frontier Quality,2026,R3,irrelevant,exclude,off-topic on title/abstract screen
+openalex:W2284500493,Application of Text-Based Methods of Analysis to Symbolic Music,2013,R3,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.3389/fpsyg.2016.00211,Evolution of Tonal Organization in Music Optimizes Neural Mechanisms in Symbolic Encoding of Perceptual Reality. Part-2: Ancient to Seventeenth Century,2016,R3,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.48550/arxiv.2608.03999,Agogic: Performance-Timed Music Tokens for LLM-Native Text-to-Symbolic-Music Generation,2026,R3,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.48550/arxiv.2408.01180,Nested Music Transformer: Sequentially Decoding Compound Tokens in Symbolic Music and Audio Generation,2024,R3,irrelevant,exclude,off-topic on title/abstract screen
+openalex:W7239554330,Hybrid Symbolic-Waveform Modeling of Music – Opportunities and Challenges,2024,R3,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.3390/electronics13061116,Crafting Creative Melodies: A User-Centric Approach for Symbolic Music Generation,2024,R3,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1525/mp.2013.31.2.118,Individual Differences in Music Reward Experiences,2012,R3,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.3389/fpsyg.2018.00516,Development and Psychometric Evaluation of the Adaptive Functions of Music Listening Scale,2018,R3,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.2307/j.ctv11hpntq,"The Race of Sound Listening, Timbre, and Vocality in African American Music",2018,R3,irrelevant,exclude,off-topic on title/abstract screen
+openalex:W7214566767,Reinforcement Learning for Better Vibes: Steering Symbolic Music Generation with Composite Audio Rewards,2026,R3,mixed,exclude,master thesis on audio-reward RL for text-to-MIDI; weaker than SMART (included)
+doi:10.1177/10298649241236770,Is music a drug? How music listening may trigger neurochemical responses in the brain,2024,R3,irrelevant,exclude,off-topic on title/abstract screen
+openalex:W1802644307,"Music Listening, Music Therapy, Phenomenology and Neuroscience",2012,R3,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1109/iccv51070.2023.01433,"Video Background Music Generation: Dataset, Method and Evaluation",2023,R3,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1007/s00521-024-09418-2,A review of intelligent music generation systems,2024,R3,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.18653/v1/2024.naacl-long.459,Mustango: Toward Controllable Text-to-Music Generation,2024,R3,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1609/aaai.v35i1.16117,Symbolic Music Generation with Transformer-GANs,2021,R3,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.48550/arxiv.2401.12179,DITTO: Diffusion Inference-Time T-Optimization for Music Generation,2024,R3,mixed,exclude,inference-time feature matching where the feature is the target; weaker or off-domain relative to included works; counted in base rate
+doi:10.1016/j.neuropsychologia.2024.108905,Hierarchical syntax model of music predicts theta power during music listening,2024,R3,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.48550/arxiv.1804.06893,A Study on Overfitting in Deep Reinforcement Learning,2018,R3,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.48550/arxiv.2101.04653,Benchmarking Simulation-Based Inference,2021,R3,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.48550/arxiv.2110.10067,"CORA: Benchmarks, Baselines, and Metrics as a Platform for Continual Reinforcement Learning Agents",2022,R3,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.48550/arxiv.2605.19377,The Evaluation Game: Beyond Static LLM Benchmarking,2026,R3,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.48550/arxiv.2310.01557,SmartPlay: A Benchmark for LLMs as Intelligent Agents,2024,R3,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.48550/arxiv.2608.08722,Gaming Without an Attacker: Benchmark Fingerprinting in LLM-Driven Search Under Selection Pressure,2026,R3,supports,exclude,Goodhart or benchmark gaming outside music; weaker or off-domain relative to included works; counted in base rate
+doi:10.1007/s10462-024-11040-6,Specification overfitting in artificial intelligence,2024,R3,supports,exclude,Goodhart or benchmark gaming outside music; weaker or off-domain relative to included works; counted in base rate
+doi:10.1109/tcsvt.2023.3245584,Understanding and Mitigating Overfitting in Prompt Tuning for Vision-Language Models,2023,R3,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.48550/arxiv.2409.15268,Style Outweighs Substance: Failure Modes of LLM Judges in Alignment Benchmarking,2025,R3,supports,exclude,Goodhart or benchmark gaming outside music; weaker or off-domain relative to included works; counted in base rate
+doi:10.48550/arxiv.2605.12673,Do Androids Dream of Breaking the Game? Systematically Auditing AI Agent Benchmarks with BenchJack,2026,R3,supports,exclude,Goodhart or benchmark gaming outside music; weaker or off-domain relative to included works; counted in base rate
+doi:10.48550/arxiv.2107.07002,The Benchmark Lottery,2021,R3,supports,exclude,Goodhart or benchmark gaming outside music; weaker or off-domain relative to included works; counted in base rate
+doi:10.48550/arxiv.2506.10264,WGSR-Bench: Wargame-based Game-theoretic Strategic Reasoning Benchmark for Large Language Models,2025,R3,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1145/3805689.3812240,Unsteady Metrics and Benchmarking Cultures of AI Model Builders,2026,R3,supports,exclude,Goodhart or benchmark gaming outside music; weaker or off-domain relative to included works; counted in base rate
+doi:10.36227/techrxiv.177162480.04513202/v2,"Evaluating Agentic Artificial Intelligence: A Comprehensive Survey of Metrics, Benchmarks, and Methodologies",2026,R3,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.48550/arxiv.2605.30100,Chess-World-Model: A 10M-Game Benchmark for Exact State Tracking from Chess Move Sequences,2026,R3,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.48550/arxiv.2304.10466,Efficient Deep Reinforcement Learning Requires Regulating Overfitting,2023,R3,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.52202/075280-1852,Perception Test: A Diagnostic Benchmark for Multimodal Video Models,2023,R3,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.68159/b036858731,"Position: Why Open Benchmark Suites for ML Potentials Must Include Failure Cases, Not Just Leaderboards",2022,R3,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.48550/arxiv.1908.05656,PHYRE: A New Benchmark for Physical Reasoning,2019,R3,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.48550/arxiv.2502.14499,MLGym: A New Framework and Benchmark for Advancing AI Research Agents,2025,R3,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1007/s10844-013-0249-4,Evaluation in Music Information Retrieval,2013,R4,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1045/december2006-downie,The Music Information Retrieval Evaluation eXchange (MIREX),2006,R4,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.5281/zenodo.1418054,How Significant Is Statistically Significant? The Case Of Audio Music Similarity And Retrieval.,2012,R4,supports,exclude,MIR statistical significance practice; supports only; weaker or off-domain relative to included works; counted in base rate
+openalex:W3134246028,Computational models of music similarity and their application in music information retrieval,2006,R4,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1007/s10844-013-0247-6,The neglected user in music information retrieval research,2013,R4,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.5281/zenodo.1416043,The 2005 Music Information Retrieval Evaluation Exchange (Mirex 2005): Preliminary Overview.,2005,R4,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1076/jnmr.32.2.143.16743,Pitch Histograms in Audio and Symbolic Music Information Retrieval,2003,R4,irrelevant,exclude,off-topic on title/abstract screen
+openalex:W790552153,Automating Music Production with Music Information Retrieval,2013,R4,irrelevant,exclude,off-topic on title/abstract screen
+openalex:W3004757630,Statistical Analysis of Results in Music Information Retrieval: Why and How,2018,R4,supports,exclude,MIR statistical significance practice; supports only; weaker or off-domain relative to included works; counted in base rate
+doi:10.1080/09298215.2014.894533,The State of the Art Ten Years After a State of the Art: Future Research in Music Information Retrieval,2014,R4,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.4233/uuid:e8a04372-4c55-4b5f-9bc3-aaab73fe649d,Multifaceted Approaches to Music Information Retrieval,2015,R4,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.48550/arxiv.2304.11029,CLaMP: Contrastive Language-Music Pre-training for Cross-Modal Symbolic Music Information Retrieval,2023,R4,irrelevant,exclude,off-topic on title/abstract screen
+openalex:W101224908,"{Music Information Retrieval - Conceptual Framework, Annotation and User Behaviour}",2005,R4,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.12681/eadd/56523,Computational models of multimodal interaction for music generation and music information retrieval,2023,R4,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1007/s10791-017-9312-z,Statistical biases in Information Retrieval metrics for recommender systems,2017,R4,supports,exclude,uncertainty or missingness outside music; weaker or off-domain relative to included works; counted in base rate
+doi:10.1007/s13735-012-0026-0,Tonal representations for music retrieval: from version identification to query-by-humming,2012,R4,irrelevant,exclude,off-topic on title/abstract screen
+openalex:W122006653,Evaluation of New Audio Features and Their Utilization in Novel Music Retrieval Applications,2006,R4,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.48550/arxiv.2002.00251,Multi-Modal Music Information Retrieval: Augmenting Audio-Analysis with Visual Computing for Improved Music Video Analysis,2020,R4,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.4230/dfu.vol3.11041.195,Music Information Retrieval: An Inspirational Guide to Transfer from Related Disciplines,2012,R4,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.48550/arxiv.2602.17052,Generative modeling for the bootstrap,2026,R4,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.2139/ssrn.7615300,Generative modeling for the bootstrap,2026,R4,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.48550/arxiv.1904.01121,HYPE: A Benchmark for Human eYe Perceptual Evaluation of Generative Models,2019,R4,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1145/3637528.3671883,Reliable Confidence Intervals for Information Retrieval Evaluation Using Generative A.I.,2024,R4,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1038/s41534-019-0157-8,A generative modeling approach for benchmarking and training shallow quantum circuits,2019,R4,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.15294/edukom.v13i1.44852,Semantic Specificity Degradation in Zero-Shot Generative Vision-Language Models,2026,R4,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1117/12.3064886,Systematic subjective evaluation of contemporary generative AI models: challenges and methodology advancements,2025,R4,supports,exclude,uncertainty or missingness outside music; weaker or off-domain relative to included works; counted in base rate
+doi:10.18653/v1/2023.emnlp-main.230,ROBBIE: Robust Bias Evaluation of Large Generative Language Models,2023,R4,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.3929/ethz-b-000507443,Understanding Human Potentials for Evaluating Generative Models,2021,R4,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.52202/075280-0344,TopP&R: Robust Support Estimation Approach for Evaluating Fidelity and Diversity in Generative Models,2023,R4,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.48550/arxiv.2501.05458,Generative Modeling: A Review,2025,R4,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.52202/085713-2534,Mean Flows for One-step Generative Modeling,2025,R4,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.48550/arxiv.2204.05999,InCoder: A Generative Model for Code Infilling and Synthesis,2023,R4,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.48550/arxiv.2608.02480,Private Generative Bootstrap via Blocking,2026,R4,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1371/journal.pone.0030126,Dirichlet Multinomial Mixtures: Generative Models for Microbial Metagenomics,2012,R4,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.48550/arxiv.2606.23857,Bias-Aware Confidence Intervals for Synthetic Control via Placebo-in-Time Bootstrap,2026,R4,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.52202/085713-1886,What's Producible May Not Be Reachable: Measuring the Steerability of Generative Models,2025,R4,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.48550/arxiv.2602.18525,"Do Generative Metrics Predict YOLO Performance? An Evaluation Across Models, Augmentation Ratios, and Dataset Complexity",2026,R4,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.52202/079017-2891,A Generative Model of Symmetry Transformations,2024,R4,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.48550/arxiv.2608.18107,Institutional Prestige as Geographic Bias in Large Language Models: Evidence from Three Factorial Experiments with Bootstrap Confidence Intervals,2026,R4,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.48550/arxiv.2203.06026,The Role of ImageNet Classes in Fréchet Inception Distance,2022,R4,supports,exclude,uncertainty or missingness outside music; weaker or off-domain relative to included works; counted in base rate
+doi:10.48550/arxiv.2103.11521,Conditional Frechet Inception Distance,2021,R4,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1109/cvpr52733.2024.00695,On the Content Bias in Fréchet Video Distance,2024,R4,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.48550/arxiv.2610.07114,Sample-Optimal Estimation of the Fréchet Inception Distance,2026,R4,supports,exclude,uncertainty or missingness outside music; weaker or off-domain relative to included works; counted in base rate
+doi:10.48550/arxiv.2106.08575,Compound Frechet Inception Distance for Quality Assessment of GAN Created Images,2021,R4,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.21203/rs.3.rs-10527199/v1,Fréchet inception distance under finite sampling between real image sets,2026,R4,supports,exclude,uncertainty or missingness outside music; weaker or off-domain relative to included works; counted in base rate
+doi:10.48550/arxiv.2612.00226,Finite-Corpus Bias in Extrapolated Fréchet Audio Distance,2026,R4,supports,exclude,uncertainty or missingness outside music; weaker or off-domain relative to included works; counted in base rate
+doi:10.1016/j.media.2026.103943,Fréchet radiomic distance (FRD): A versatile metric for comparing medical imaging datasets,2026,R4,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1021/acs.jcim.8b00234,Fréchet ChemNet Distance: A Metric for Generative Models for Molecules in Drug Discovery,2018,R4,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.3390/s20061548,Simplified Fréchet Distance for Generative Adversarial Nets,2020,R4,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.48550/arxiv.2604.28190,Representation Fréchet Loss for Visual Generation,2026,R4,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.48550/arxiv.2412.07948,Frechet Music Distance: A Metric For Generative Symbolic Music Evaluation,2024,R4,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1088/1748-0221/18/06/p06007,Evaluating Generative Adversarial Networks for particle hit generation in a cylindrical drift chamber using Fréchet Inception Distance,2023,R4,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.48550/arxiv.2312.15289,Fréchet Wavelet Distance: A Domain-Agnostic Metric for Image Generation,2025,R4,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.48550/arxiv.2610.05518,What Does Fréchet Distance Measure? A Directional Decomposition,2026,R4,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.18653/v1/2024.eacl-long.26,Fréchet Distance for Offline Evaluation of Information Retrieval Systems with Sparse Labels,2024,R4,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1109/cvpr42600.2020.00611,Effectively Unbiased FID and Inception Score and Where to Find Them,2020,R4,supports,exclude,uncertainty or missingness outside music; weaker or off-domain relative to included works; counted in base rate
+doi:10.23919/eusipco63174.2024.10714935,Correlation of Fréchet Audio Distance With Human Perception of Environmental Audio Is Embedding Dependent,2024,R4,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.48550/arxiv.2607.20584,HistoFID- Calibrating Frechet-distance evaluation across pathology foundation models,2026,R4,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.6084/m9.figshare.34239524,A stochastic framework for evaluating ranking robustness and decision consistency under uncertainty,2026,R4,supports,exclude,uncertainty or missingness outside music; weaker or off-domain relative to included works; counted in base rate
+doi:10.5281/zenodo.24660000,Test-Sample Size Dependence of Model Ranking Reliability in Battery State-of-Health Estimation: A Cross-Benchmark Investigation,2026,R4,supports,exclude,uncertainty or missingness outside music; weaker or off-domain relative to included works; counted in base rate
+doi:10.1093/bioinformatics/bts192,Stability of gene rankings from RNAi screens,2012,R4,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1080/01605682.2026.2744607,A stochastic framework for evaluating ranking robustness and decision consistency under uncertainty,2026,R4,supports,exclude,uncertainty or missingness outside music; weaker or off-domain relative to included works; counted in base rate
+doi:10.21273/hortsci.45.8.1205,Ranking Cultivated Blueberry for Mummy Berry Blight and Fruit Infection Incidence Using Resampling and Principal Components Analysis,2010,R4,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1016/j.jrmge.2021.11.003,Jackknife based generalized resampling reliability approach for rock slopes and tunnels stability analyses with limited data: Theory and applications,2021,R4,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.21203/rs.3.rs-11721113/v1,"Ranking Stability in Predictive-Maintenance Benchmarks: Engine-Grouped Validation, Evaluation Populations, and Historical Features",2026,R4,supports,exclude,uncertainty or missingness outside music; weaker or off-domain relative to included works; counted in base rate
+doi:10.3390/math14132372,Feature Stability as a Trust Layer for Feature Selection: Resampling-Based Recurrence Profiles Beyond Predictive Performance,2026,R4,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.48550/arxiv.2506.02257,Assumption-free stability for ranking problems,2026,R4,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.48550/arxiv.2509.24086,Do Repetitions Matter? Strengthening Reliability in LLM Evaluations,2025,R4,supports,exclude,uncertainty or missingness outside music; weaker or off-domain relative to included works; counted in base rate
+doi:10.1073/pnas.2016191118,Stable reliability diagrams for probabilistic classifiers,2021,R4,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.48550/arxiv.2605.18852,Robust Checkpoint Selection for Multimodal LLMs via Agentic Evaluation and Stability-Aware Ranking,2026,R4,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.5281/zenodo.23752418,Benchmark Ranking Stability: Separating Score Order from Evidence,2026,R4,supports,exclude,uncertainty or missingness outside music; weaker or off-domain relative to included works; counted in base rate
+doi:10.1162/tacl_a_00008,Evaluating the Stability of Embedding-based Word Similarities,2018,R4,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.58830/ozgur.pub1403.c5640,Regression with Imbalanced Data: A Comparative Analysis of Resampling Methods,2026,R4,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1088/2632-2153/ae8a13,"Reliability-calibrated explainable machine learning for scientific interpretation under spatial, resampling, and predictor-correlation uncertainty",2026,R4,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1214/10-aos794,Modeling the variability of rankings,2010,R4,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1371/journal.pone.0180852,Assessment of resampling methods for causality testing: A note on the US inflation behavior,2017,R4,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1088/2631-8695/ae56ce,Towards predictive reliability: evaluating influential variables in centrifugal pumps’ MTBF for oil and gas applications,2026,R4,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.48550/arxiv.2610.17924,Free-support Wasserstein Resampling in Sequential Monte Carlo,2026,R4,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1136/bmjopen-2013-002847,Comparison of imputation methods for missing laboratory data in medicine,2013,R4,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1016/j.jclinepi.2019.02.016,The proportion of missing data should not be used to guide decisions on multiple imputation,2019,R4,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1177/1740774508091600,Imputation methods for missing outcome data in meta-analysis of clinical trials,2008,R4,supports,exclude,uncertainty or missingness outside music; weaker or off-domain relative to included works; counted in base rate
+doi:10.4172/2155-6180.1000224,A Comparison of Six Methods for Missing Data Imputation,2015,R4,irrelevant,exclude,off-topic on title/abstract screen
+openalex:W2808622828,From predictive methods to missing data imputation,2017,R4,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1109/icdmw.2019.00134,Effect of Missing Data Imputation on Prediction of Urinary Incontinence,2019,R4,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1093/bioinformatics/btr597,MissForest—non-parametric missing value imputation for mixed-type data,2011,R4,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1249/01.mss.0000185651.59486.4e,Imputation of Missing Data When Measuring Physical Activity by Accelerometry,2005,R4,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.2147/clep.s129785,Missing data and multiple imputation in clinical epidemiological research,2017,R4,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.52549/ijeei.v10i2.3730,The Effect of Using Data Pre-Processing by Imputations in Handling Missing Values,2022,R4,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1111/j.1360-0443.2007.01946.x,"Analysis of binary outcomes with missing data: missing = smoking, last observation carried forward, and a little multiple imputation",2007,R4,supports,exclude,uncertainty or missingness outside music; weaker or off-domain relative to included works; counted in base rate
+doi:10.1093/aje/kwp425,Multiple Imputation for Missing Data: Fully Conditional Specification Versus Multivariate Normal Imputation,2010,R4,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1016/j.cjca.2020.11.010,Missing Data in Clinical Research: A Tutorial on Multiple Imputation,2020,R4,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1016/j.neunet.2020.06.005,Missing data imputation with adversarially-trained graph convolutional networks,2020,R4,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.30630/joiv.6.1-2.935,An Intelligent Missing Data Imputation Techniques: A Review,2022,R4,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.3760/cma.j.cn112338-20201130-01363,Simulation study on missing data imputation methods for longitudinal data in cohort studies,2021,R4,supports,exclude,uncertainty or missingness outside music; weaker or off-domain relative to included works; counted in base rate
+doi:10.5120/ijca2018917522,Missing Data Imputation for Ordinal Data,2018,R4,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1093/gigascience/giaa082,Genomic data imputation with variational auto-encoders,2020,R4,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1038/s41746-021-00518-0,Imputation of missing values for electronic health record laboratory data,2021,R4,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1093/bib/bbq080,Missing value imputation for gene expression data: computational techniques to recover missing data from available information,2010,R4,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.48550/arxiv.2003.12206,Improving Reproducibility in Machine Learning Research (A Report from the NeurIPS 2019 Reproducibility Program),2020,R4,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.3112/erdkunde.2026.04.01,"Navigating challenges in spatial machine learning: Validation, uncertainty, algorithms, and reproducibility",2026,R4,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1007/s00701-024-05892-8,A critical moment in machine learning in medicine: on reproducible and interpretable learning,2024,R4,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1016/j.patter.2023.100804,Leakage and the reproducibility crisis in machine-learning-based science,2023,R4,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1145/3815970.3815977,"Foundations of Machine Learning: Models, Methods, and Evaluation",2026,R4,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1002/aaai.70002,"Reproducibility in machine‐learning‐based research: Overview, barriers, and drivers",2025,R4,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1145/3531146.3533233,Evaluation Gaps in Machine Learning Practice,2022,R4,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1007/s10462-023-10698-8,A review of predictive uncertainty estimation with machine learning,2024,R4,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.48550/arxiv.2302.04054,Towards Inferential Reproducibility of Machine Learning Research,2023,R4,supports,exclude,uncertainty or missingness outside music; weaker or off-domain relative to included works; counted in base rate
+doi:10.1007/s10994-021-05946-3,Aleatoric and epistemic uncertainty in machine learning: an introduction to concepts and methods,2021,R4,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1038/s41746-020-00367-3,Second opinion needed: communicating uncertainty in medical machine learning,2021,R4,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1063/1.4927765,Evaluation of machine learning algorithms for prediction of regions of high Reynolds averaged Navier Stokes uncertainty,2015,R4,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1007/978-1-0716-3195-9_21,Reproducibility in Machine Learning for Medical Imaging,2023,R4,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1039/d3dd00094j,A rigorous uncertainty-aware quantification framework is essential for reproducible and replicable machine learning workflows,2023,R4,supports,exclude,uncertainty or missingness outside music; weaker or off-domain relative to included works; counted in base rate
+doi:10.48550/arxiv.2302.12691,"Reproducibility of Machine Learning: Terminology, Recommendations and Open Issues",2023,R4,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1021/acs.est.4c09611,"Environmental Machine Learning, Baseline Reporting, and Comprehensive Evaluation: The EMBRACE Checklist",2024,R4,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1145/3292500.3330704,Deep Uncertainty Quantification: A Machine Learning Approach for Weather Forecasting,2019,R4,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1007/978-1-0716-3195-9_20,Evaluating Machine Learning Models and Their Diagnostic Value,2023,R4,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.48550/arxiv.2610.05949,Technical Report on the Turba Fertilizer Machine Learning Stack in Morocco,2026,R4,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.71086/iajse/v13i2/iajse1356,Verification and Validation of Machine Learning Outputs in Regulated Energy and Emissions Reporting Workflows,2026,R4,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.48550/arxiv.1806.08295,How Many Random Seeds? Statistical Power Analysis in Deep Reinforcement Learning Experiments,2018,R4,supports,exclude,uncertainty or missingness outside music; weaker or off-domain relative to included works; counted in base rate
+doi:10.48550/arxiv.2109.08203,Torch.manual_seed(3407) is all you need: On the influence of random seeds in deep learning architectures for computer vision,2021,R4,supports,exclude,uncertainty or missingness outside music; weaker or off-domain relative to included works; counted in base rate
+doi:10.1609/aaai.v32i1.11694,Deep Reinforcement Learning That Matters,2018,R4,supports,exclude,uncertainty or missingness outside music; weaker or off-domain relative to included works; counted in base rate
+doi:10.48550/arxiv.2103.03098,Accounting for Variance in Machine Learning Benchmarks,2021,R4,supports,exclude,uncertainty or missingness outside music; weaker or off-domain relative to included works; counted in base rate
+doi:10.48550/arxiv.1806.03335,Randomized Prior Functions for Deep Reinforcement Learning,2018,R4,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.48550/arxiv.1709.06560,Deep Reinforcement Learning that Matters,2017,R4,supports,exclude,uncertainty or missingness outside music; weaker or off-domain relative to included works; counted in base rate
+doi:10.48550/arxiv.1812.04529,On the Ineffectiveness of Variance Reduced Optimization for Deep Learning,2019,R4,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1002/cyto.a.23863,Evaluation of Deep Learning Strategies for Nucleus Segmentation in Fluorescence Images,2019,R4,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1561/2200000071,An Introduction to Deep Reinforcement Learning,2018,R4,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.48550/arxiv.2007.04532,A Study of Gradient Variance in Deep Learning,2020,R4,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1590/0102-33062020abb0361,"Applicability of computer vision in seed identification: deep learning, random forest, and support vector machine classification algorithms",2021,R4,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1021/acsomega.1c04102,Identification of Rice Seed Varieties Based on Near-Infrared Hyperspectral Imaging Technology Combined with Deep Learning,2022,R4,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.48550/arxiv.1710.10686,Regularization for Deep Learning: A Taxonomy,2017,R4,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1038/s41598-021-01712-6,Robust seed germination prediction using deep learning and RGB image data,2021,R4,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.48550/arxiv.1910.05396,Network Randomization: A Simple Technique for Generalization in Deep Reinforcement Learning,2020,R4,irrelevant,exclude,off-topic on title/abstract screen
+openalex:W3214379748,Are My Deep Learning Systems Fair? An Empirical Study of Fixed-Seed Training,2021,R4,supports,exclude,uncertainty or missingness outside music; weaker or off-domain relative to included works; counted in base rate
+doi:10.48550/arxiv.1805.03359,Reward Estimation for Variance Reduction in Deep Reinforcement Learning,2018,R4,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.48550/arxiv.2604.23114,A Tale of Two Variances: When Single-Seed Benchmarks Fail in Bayesian Deep Learning,2026,R4,supports,exclude,uncertainty or missingness outside music; weaker or off-domain relative to included works; counted in base rate
+doi:10.1186/s40537-021-00492-0,Text Data Augmentation for Deep Learning,2021,R4,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.18653/v1/k19-1087,On Model Stability as a Function of Random Seed,2019,R4,supports,exclude,uncertainty or missingness outside music; weaker or off-domain relative to included works; counted in base rate
+doi:10.3389/fpsyg.2018.00516,Development and Psychometric Evaluation of the Adaptive Functions of Music Listening Scale,2018,R4,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1007/978-3-319-70163-9,Deep Learning Techniques for Music Generation,2019,R4,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.3390/brainsci11121553,Neural Correlates of Music Listening: Does the Music Matter?,2021,R4,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1177/0305735616680289,Music listening evokes implicit affiliation,2016,R4,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.48550/arxiv.2509.00051,A Survey on Evaluation Metrics for Music Generation,2025,R4,supports,exclude,survey; weaker or off-domain relative to included works; counted in base rate
+openalex:W1802644307,"Music Listening, Music Therapy, Phenomenology and Neuroscience",2012,R4,irrelevant,exclude,off-topic on title/abstract screen
+openalex:W7132901664,Perspectives on music and music listening in infancy,2002,R4,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.3389/frai.2020.00014,Computational Creativity and Music Generation Systems: An Introduction to the State of the Art,2020,R4,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.3389/fnhum.2017.00611,Effect of Explicit Evaluation on Neural Connectivity Related to Listening to Unfamiliar Music,2017,R4,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1038/s41598-025-02792-4,Music informer as an efficient model for music generation,2025,R4,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1186/s13636-022-00261-8,MetaMGC: a music generation framework for concerts in metaverse,2022,R4,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.26686/wgtn.16968367.v1,Music Makes the People Come Together: Social Functions of Music Listening for Young People Across Cultures,2009,R4,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.3390/ijerph17124564,Effect of Listening to Music on Wingate Anaerobic Test Performance. A Systematic Review and Meta-Analysis,2020,R4,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1109/iccv48922.2021.01315,AI Choreographer: Music Conditioned 3D Dance Generation with AIST++,2021,R4,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.18653/v1/2025.findings-naacl.258,Music for All: Representational Bias and Cross-Cultural Adaptability of Music Generation Models,2025,R4,irrelevant,exclude,off-topic on title/abstract screen
+openalex:W7236867966,Evaluating the Evaluation of Music Generation Models with Generative Psychometrics,2026,R4,supports,exclude,listening-test item instability; supports only; weaker or off-domain relative to included works; counted in base rate
+doi:10.1007/s12650-024-00966-2,Amplifying the music listening experience through song comments on music streaming platforms,2024,R4,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.48550/arxiv.2507.01022,Workflow-Based Evaluation of Music Generation Systems,2025,R4,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1016/j.neuropsychologia.2024.108905,Hierarchical syntax model of music predicts theta power during music listening,2024,R4,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.18653/v1/2020.acl-main.704,BLEURT: Learning Robust Metrics for Text Generation,2020,R4,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1109/cvpr52733.2024.00889,Rethinking FID: Towards a Better Evaluation Metric for Image Generation,2024,R4,supports,exclude,uncertainty or missingness outside music; weaker or off-domain relative to included works; counted in base rate
+doi:10.1109/icse48619.2023.00181,On the Robustness of Code Generation Techniques: An Empirical Study on GitHub Copilot,2023,R4,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1109/iros55552.2023.10341806,FRoGGeR: Fast Robust Grasp Generation via the Min-Weight Metric,2023,R4,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1162/ling_a_00210,On Evaluation Metrics in Optimality Theory,2016,R4,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.18653/v1/2026.acl-long.535,WebCoderBench: Benchmarking Web Application Generation with Comprehensive and Interpretable Evaluation Metrics,2026,R4,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1109/wacv57701.2024.00287,TIAM - A Metric for Evaluating Alignment in Text-to-Image Generation,2024,R4,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1111/ecog.02070,Phylogenetic community structure metrics and null models: a review with new methods and software,2016,R4,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1145/3768292.3770391,Robust time series generation via Schrödinger Bridge: a comprehensive evaluation,2025,R4,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1145/3445029,Meta-evaluation of Conversational Search Evaluation Metrics,2021,R4,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.18653/v1/2023.wmt-1.51,Results of WMT23 Metrics Shared Task: Metrics Might Be Guilty but References Are Not Innocent,2023,R4,mixed,exclude,MT metrics; weaker or off-domain relative to included works; counted in base rate
+doi:10.1145/3485766,A Survey of Evaluation Metrics Used for NLG Systems,2022,R4,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1016/j.patter.2023.100802,Evaluating progress in automatic chest X-ray radiology report generation,2023,R4,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.3390/jcp4010007,Image Encryption Algorithms: A Survey of Design and Evaluation Metrics,2024,R4,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.48550/arxiv.2410.05203,Beyond FVD: Enhanced Evaluation Metrics for Video Generation Quality,2024,R4,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1145/3472538.3472590,Comparing PCG metrics with Human Evaluation in Minecraft Settlement Generation,2021,R4,supports,exclude,procedural content generation; weaker or off-domain relative to included works; counted in base rate
+doi:10.48550/arxiv.2106.11520,BARTScore: Evaluating Generated Text as Text Generation,2021,R4,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.6028/nist.ir.7874,Guidelines for Access Control System Evaluation Metrics,2012,R4,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.18653/v1/2024.naacl-long.226,SemStamp: A Semantic Watermark with Paraphrastic Robustness for Text Generation,2024,R4,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.18653/v1/2023.acl-long.228,Revisiting the Gold Standard: Grounding Summarization Evaluation with Robust Human Evaluation,2023,R4,supports,exclude,uncertainty or missingness outside music; weaker or off-domain relative to included works; counted in base rate

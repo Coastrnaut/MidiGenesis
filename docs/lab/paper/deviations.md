@@ -121,7 +121,9 @@ Every post hoc analysis is labelled exploratory, reads the saved run outputs, an
     DOI-filter call covering 22 included DOIs and one title lookup. Its base rates come from Crossref and DataCite. The
     results are disclosed in the `search_note` of `lit/redteam-C09.json` and `lit/redteam-C11.json`. The queries will
     be re-run with the bearer key when OpenAlex is available, and the base rates (and the C11 identity results) will be
-    replaced if they differ.
+    replaced if they differ. Update 2026-12-04 (UTC): with the bearer key the 36 unique C09 queries (covering the 39
+    logged calls) returned identical totals and no unscreened work, so the C09 base rates stand; the C11 identity
+    calls were redone with the key (DOI filter now over all 25 DOIs) and every recorded ID matched.
 20. **2026-12-03, Europe PMC re-rendered two cached full-text XML files (version change; content unchanged).** Europe
     PMC now serves the full-text XML of PMC2714692 (Sterne et al. 2009, doi:10.1136/bmj.b2393, counted for C13-R4 and
     C14-R4) and PMC10281186 (Agres et al. 2023, doi:10.3389/fpsyg.2023.1158172, counted for C03-R2) in the JATS
@@ -131,9 +133,35 @@ Every post hoc analysis is labelled exploratory, reads the saved run outputs, an
     are unchanged. The link records carry the new hash, with the old one kept as `cache_sha256_previous`; verdicts and
     directness are unchanged (`lit/review-round6-C13.json`, `lit/review-round8-C14.json`,
     `lit/review-round10-C03.json`).
+    *Note 2026-12-04 (UTC):* the cache folder `docs/pdf/` moved to `docs/lab/pdf/` with the repository cleanup
+    (c9a05d51); the files and their hashes are unchanged.
 21. **2026-12-03, latency statement narrowed (wording correction; no result changed).** Section 3.4 said per-call
     latency was not recorded. That held for the product audit of the pinned build (6e97dd06; `AuditRecord`,
     `AttemptRecord` in `include/midigenesis/ai/audit.h`), but the validation tool's developer wire log
     (`tests/tools/real_validation.cpp`) already recorded `wall_ms` and `stop_reason` per call. Section 3.4 now names
     both, and adds that audit format 2 records `latency_ms` and `stop_reason_raw` since 71c309d2. No latency figure is
     reported or used in any claim, so no verdict or count changes.
+    *Note 2026-12-04 (UTC):* Section 3.4 now describes the pinned build only; the audit format 2 change (71c309d2) is
+    listed in Appendix A, Table A1.
+22. **2026-12-04 (UTC), X8 departures from its analysis plan (disclosure; no planned measure, verdict or evidence count
+    changed).** X8 (RP-164) replays the 183 recorded MG-286 plans on the pinned build 6e97dd06.
+    - Script timing: `exp/x8-plan.md` was committed before any measurement (582394f2, 2026-12-03 23:53:39 UTC), but the
+      analysis script `exp/x8_analyze.py` was written after the run and first committed with the results (9b3b7127,
+      about 3.5 minutes after the last command at 23:55:14 UTC). The scoring rules were fixed by the plan; a later
+      edit (3252e59f) only added a duplicate-key guard and changed no number.
+    - Post hoc items, not in the plan: the per-arm satisfied-count table; the P-text key-miss list and bare-tonic
+      analysis; the single exploratory key p per pairing (replacing the 128 uncorrected p values of the first version);
+      the declared-scale note share; the counts of plans with `mgl.compile.unrealized`; the `multiple_METER` and
+      `multiple_HARMONY` construct counters; the overlap notes dropped; and the median preserved fraction in the table
+      (a planned statistic that was in the JSON only). Tempo p values against P-text were removed, because that
+      contrast is decided by design (the hint is withheld from P-text).
+    - Added in manuscript pass 3 (RP-165), also post hoc: the repair-turn counts of the recorded cells (`repairs` in
+      the MG-286 `cells.jsonl` counts further attempts after a plan the compiler rejected, at most 2 in the benchmark
+      harness, `src/evolution/comparative_benchmark.cpp` at 15ddf6f1; the product allows 1,
+      `kMaxLlmPlanRepairTurns` at 6e97dd06): 48 / 77 / 58 accepted plans after 0 / 1 / 2 repair turns; and the code
+      distance from the generation build (15ddf6f1) to the pin (10 files, +164/-19, in the plan-language, engine,
+      analysis, core, MIDI, export and evolution paths). The key p values moved from the manuscript's main text to
+      Appendix G.8.
+    - The pre-plan look disclosed in the plan (one plan compiled once to learn the hash convention; keyword frequencies
+      over the plans) stands. The manuscript summarises this entry in Section 4.5 and Appendix F.2 and lists the items
+      in Appendix G.8.

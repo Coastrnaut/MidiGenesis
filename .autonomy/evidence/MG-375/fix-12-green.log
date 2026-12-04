@@ -1,0 +1,14 @@
+# fix 12 green: Release build + core-only Release build clean (/W4 /WX, no warnings); targeted tests below
+## Release (windows-msvc-release)
+1/5 Test  #934: core.mcp_song_workspace_standalone ...   Passed    0.19 sec
+2/5 Test #1152: core.revision_route_compose ..........   Passed    2.25 sec
+3/5 Test #1153: workspace.ws_compose_cli .............   Passed    3.41 sec
+4/5 Test   #69: core.durable_critique_standalone .....   Passed    5.85 sec
+5/5 Test   #70: core.full_song_standalone ............   Passed   11.99 sec
+100% tests passed out of 5
+## Core-only Release (windows-msvc-core-release)
+1/4 Test #468: core.mcp_song_workspace_standalone ...   Passed    0.05 sec
+2/4 Test #646: core.revision_route_compose ..........   Passed    1.76 sec
+3/4 Test  #69: core.durable_critique_standalone .....   Passed    5.11 sec
+4/4 Test  #70: core.full_song_standalone ............   Passed   11.65 sec
+100% tests passed out of 4

@@ -1,0 +1,64 @@
+{
+ "reviewer": "independent-review-round7-C18",
+ "date": "2026-12-04",
+ "scope": "Independent re-review of the C18 entries added by the 2026-12-03/04 OpenAlex red-team rerun (T016): C18-R1 contrary Jensen, Christensen, Jensen 2007 (zenodo.40392); C18-R4 mixed Batlle-Roca et al. 2026 (arXiv 2609.00987); the redteam-C18 items for both plus Yuan et al. 2020 (zenodo.4245363) and MelodySim (arXiv 2505.20979), which are redteam items only and were not merged into C18.json; the C18.md qualifiers citing them. Sorts after review-round6-C18.",
+ "method": "Hashes recomputed (sha256sum) on the docs/lab/pdf copies; text re-read with pdftotext (-layout for tables); identity by OpenAlex single-work lookups (bearer key header, about 1 req/s), arXiv API and DataCite. Counting unaffected: the reviewed items are contrary entries, not counted links.",
+ "contrary_reviews": [
+  {
+   "reason": "C18-R1",
+   "work_key": "doi:10.5281/zenodo.40392",
+   "reviewer": "independent-review-round7-C18",
+   "identity": "ok (OpenAlex W1506810019; DataCite 10.5281/zenodo.40392, 2007, Jensen; Christensen; Jensen; publisher PDF: EUSIPCO 2007 pp. 926-930)",
+   "locator_checked": "yes (docs/lab/pdf/jensen2007.pdf sha256 993b8c5c... matches; Sec 2.1, 2.3, 4, Fig. 1, Sec 5 read)",
+   "accurate": "yes after fixes",
+   "verdict": "opposes R1 (supports its MIDI-palette concession); valid contrary",
+   "directness": "direct for the MIDI-palette concession (GM programs rendered from MIDI); it says nothing about albums",
+   "notes": "Numbers verified: same SoundFont 83-92% for the best timbral measures (Marsyas T+M, MA MFCC and Sone, ISP MFCC), 75-79% and 55% for others; different SoundFonts at most 30% average instrument accuracy; melody-sensitive measures 51%, 78%, 62%, practically SoundFont-independent; quote verbatim. Fixes: locator Sec 3 -> Sec 2.3 for the data set (112 songs made with Microsoft Music Producer, ten random 30 x 30 subsets, TiMidity++); finding now says 'the best timbral measures' rather than all MFCC-type measures; limitations add the 30-instrument nearest-neighbour task and the authors' note that the SoundFont difference is clearly audible; cache_path to docs/lab/pdf."
+  },
+  {
+   "reason": "C18-R4",
+   "work_key": "doi:10.48550/arxiv.2609.00987",
+   "reviewer": "independent-review-round7-C18",
+   "identity": "ok (OpenAlex W7206193159; arXiv API 2609.00987v1, 2026-09-01; eight authors match the PDF)",
+   "locator_checked": "yes (docs/lab/pdf/arxiv-2609.00987.pdf sha256 b5f306cc... matches; Abstract, Sec 3.1-3.2, 4.1-4.3, Fig. 1-2, Sec 5 read)",
+   "accurate": "yes after fixes",
+   "verdict": "mixed for R4; valid contrary",
+   "directness": "indirect (was direct): audio excerpts and audio metrics; under the C18 rule audio is direct only for R1, as already applied to Batlle-Roca et al. 2024",
+   "notes": "Numbers verified: 300 cases, 83 experts, 1,105 assessments; case-level agreement 50-100% (M 77.3%, SD 12.4); melody >85% with Fleiss kappa at least 0.60; harmony most contested (75.0%); AI-SAO subset kappa about 0.19; Kendall tau alignment partial (CoverID with melody and harmony; DEfNet and CLAP with rhythm, timbre, voice); quote verbatim. Fixes: directness relabelled; bearing no longer says agreement is high 'unlike global similarity ratings' (the study does not compare with global ratings; it is the authors' motivation) and states the attribute and source dependence; limitations add the 270 non-AI-SAO cases and that the stimuli are not generated album tracks; cache_path to docs/lab/pdf. redteam-C18 item set direct false."
+  },
+  {
+   "reason": "C18-R4",
+   "work_key": "doi:10.5281/zenodo.4245363",
+   "reviewer": "independent-review-round7-C18",
+   "identity": "ok (OpenAlex W3102384023, ISMIR 2020; seven authors match)",
+   "locator_checked": "yes (docs/lab/pdf/yuan2020.pdf sha256 2c17a6cf... matches; Abstract, Table 1, Sec 4-5 read)",
+   "accurate": "yes",
+   "verdict": "mixed for R4 (redteam item only; not merged into C18.json)",
+   "directness": "indirect (audio and melody versions of legal cases)",
+   "notes": "20 participants, 17 cases, 50-60% match to decisions in all three conditions, both algorithms 71% (12/17); quote verbatim. No fix beyond pdf_path."
+  },
+  {
+   "reason": "C18-R4",
+   "work_key": "doi:10.48550/arxiv.2505.20979",
+   "reviewer": "independent-review-round7-C18",
+   "identity": "ok (OpenAlex W4415036566; arXiv API 2505.20979v2; five authors match)",
+   "locator_checked": "yes (docs/lab/pdf/arxiv-2505.20979.pdf sha256 f71cb6eb... matches; Tables 1-5 read)",
+   "accurate": "yes",
+   "verdict": "mixed for R4 (redteam item only; not merged into C18.json)",
+   "directness": "indirect (audio model on rendered MIDI)",
+   "notes": "Song-level weighted F1 0.98; MCIC precision 0.62, recall 0.87, F1 0.73; DTW baselines F1 0.68-0.72; listening 4.23 vs 2.00 (12 participants, 12 pairs); quote verbatim. No fix beyond pdf_path."
+  }
+ ],
+ "node_review": {
+  "node": "argument-nodes/C18.md",
+  "verdict": "revise, applied",
+  "comment": "'a GM program across SoundFonts defeats timbre matching' slightly overstated (accuracy up to 30% among 30 instruments): now 'mostly defeats'. 'attribute-level expert agreement is higher' compared different statistics across studies and is not tested in Batlle-Roca 2026: now 'substantial for melody'. To hold 275 words: 'Even experts' -> 'Experts', '24/24 pieces' -> '24/24'. Word count 275 (node_words.py)."
+ },
+ "cache_path_fixes": "redteam-C18.json: 15 docs/pdf/... pdf_path values and the 4 scratch-download paths now point to docs/lab/pdf/...; C18.json: 2 scratch cache_paths moved to docs/lab/pdf; every target file exists there.",
+ "totals": {
+  "contrary_reviewed": 4,
+  "fixed": 2,
+  "directness_relabels": 1,
+  "node_fixes": 2
+ }
+}

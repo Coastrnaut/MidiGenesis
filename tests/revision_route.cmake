@@ -1,0 +1,19 @@
+# Full-song revision loop as a product route (research mismatch item 12; MG-375 workflow, MG-374 critique/revision loop).
+# Included from tests/CMakeLists.txt. The Qt-free check links mg_mcp (and through it only mg_core) and runs in every
+# preset including core-only: a requested song through the offline workflow and the MCP song tool song.compose_draft
+# (grant, strict input, draft branches only, main unchanged, no provider). The process test drives the real
+# `midigenesis_ws compose` verb over the SQLite workspace store (Qt builds only).
+
+mg_test_program(mg_core_tests compose_route_check core_standalone/compose_route_check.cpp)
+target_link_libraries(compose_route_check PRIVATE mg_mcp)
+mg_apply_flags(compose_route_check)
+add_test(NAME core.revision_route_compose COMMAND mg_core_tests compose_route_check)
+set_tests_properties(core.revision_route_compose PROPERTIES PASS_REGULAR_EXPRESSION "compose_route_check: OK" TIMEOUT 600)
+
+if(MIDIGENESIS_BUILD_QT AND Python3_EXECUTABLE)
+    add_test(NAME workspace.ws_compose_cli
+        COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/compose_cli_check.py"
+                $<TARGET_FILE:midigenesis_ws> "${CMAKE_CURRENT_BINARY_DIR}/ws_compose_cli")
+    set_tests_properties(workspace.ws_compose_cli PROPERTIES PASS_REGULAR_EXPRESSION "compose_cli_check: OK" TIMEOUT 600
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()
