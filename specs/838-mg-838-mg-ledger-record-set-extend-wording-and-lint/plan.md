@@ -129,6 +129,9 @@ the named-test and full Release runs.
   for rare scripts.
 - K2: a ledger value Python would fail to encode (lone surrogates in `canon()` for the extend digest) makes both tools
   stop, but the C++ message on stderr differs.
+- K4 (analyze I1, LOW): case counts per test are 20 (record and extend), 15 (set and wording) and 8 (lint), not
+  "15 to 20" each.
+- K5 (analyze I2, LOW): planted targets of the lint cases are listed in each case file, not all in data-model.md.
 - K3: the slot builds and tests Release only; Debug and core presets are covered by the lead's gate and CI (B6).
 
 ## Project Structure
