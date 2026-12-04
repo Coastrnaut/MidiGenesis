@@ -252,6 +252,20 @@
       "why": "prompt kit text pins (id, version, sha256): a changed prompt is a new version"
     },
     {
+      "path": "tests/core_standalone/r6_energy_response_check.cpp",
+      "class": "determinism",
+      "count": 6,
+      "values": [
+        "124282ca7100cdb14201762347ddba143b5f265d629c0ac226b286ec5d8500f0",
+        "4c4c2bbda355d94426a9ff5badf96d6d62b9e8d7519d07b26522ad405bbeea22",
+        "7351e5813e8dc537bbfc0d873d7c00b2cd303cf7bb94f410cb1e4cfd9aa84434",
+        "789cc96f7eec0f499ba631322fdae561b14024a8826f63e373427a69b3a1c91c",
+        "956e02dd8731562186ea181a8ffb5a075c549d3ac3ccf96f0126bc6184f3f4ba",
+        "f39a7573f4fcc062b1b580ee7b310e71c2672d0b0a65a2cb816d30a607a03abf"
+      ],
+      "why": "MG-653: pre-feature drum engine fingerprints at the default energy 0.7 (fixed song, seed 7); must stay byte-exact"
+    },
+    {
       "path": "tests/core_standalone/songwriter_guide_check.cpp",
       "class": "behaviour",
       "count": 12,
@@ -613,6 +627,18 @@
         "fa73c3d324f48508d881292ebcbdef9513fbfe9271bf032d557268abb7de6111"
       ],
       "why": "MG-649 sealed holdout: SHA-256 of every sealed brief, target and song (files under out/r6-holdout); a sealed value never changes in place"
+    },
+    {
+      "path": "tests/fixtures/r6/manifest.json",
+      "class": "input",
+      "count": 78,
+      "why": "MG-659: per-file content hashes of the Round 6 fixture set (input file integrity)"
+    },
+    {
+      "path": "tests/fixtures/r6_export/planted.mgproj",
+      "class": "input",
+      "count": 1,
+      "why": "MG-648: project header contentSha256 of the planted fixture body (input file integrity)"
     },
     {
       "path": "tests/fixtures/regression/library_v1.txt",
