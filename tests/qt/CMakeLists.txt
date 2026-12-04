@@ -1,0 +1,394 @@
+# Per-area test list: qt (MG-652, RP-167 P4). Included by tests/CMakeLists.txt with include(), so
+# CMAKE_CURRENT_SOURCE_DIR is tests/ and CMAKE_CURRENT_BINARY_DIR is the tests build directory. Moved verbatim
+# from tests/CMakeLists.txt; register new tests of this area here.
+
+if(MIDIGENESIS_BUILD_QT)
+    function(mg_add_qtest runner name)
+        mg_test_program(${runner} ${name} ${ARGN})
+        target_link_libraries(${name} PRIVATE mg_core Qt6::Test Qt6::Core)
+        target_compile_definitions(${name} PRIVATE MG_FIXTURE_DIR="${MG_FIXTURE_DIR}" MG_ARTIFACT_DIR="${CMAKE_BINARY_DIR}/artifacts")
+        set_target_properties(${name} PROPERTIES AUTOMOC ON)
+        mg_apply_flags(${name})
+        add_test(NAME ${name} COMMAND ${runner} ${name})
+        set_tests_properties(${name} PROPERTIES ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endfunction()
+
+    file(GLOB _unit_tests CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/unit/test_*.cpp")
+    foreach(src IN LISTS _unit_tests)
+        get_filename_component(n ${src} NAME_WE)
+        mg_add_qtest(mg_qt_tests ${n} ${src})
+        if(n MATCHES "^test_mcp_")
+            target_link_libraries(${n} PRIVATE mg_mcp)
+            target_compile_definitions(${n} PRIVATE MG_DOCS_DIR="${PROJECT_SOURCE_DIR}/docs")
+        endif()
+    endforeach()
+
+    mg_test_program(mg_core_tests mock_worker tools/mock_worker.cpp)
+    mg_apply_flags(mock_worker)
+    mg_test_program(mg_core_tests adversarial_worker tools/adversarial_worker.cpp)
+    mg_apply_flags(adversarial_worker)
+
+    file(GLOB _qt_tests CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/qt/test_*.cpp")
+    foreach(src IN LISTS _qt_tests)
+        get_filename_component(n ${src} NAME_WE)
+        mg_add_qtest(mg_qt_tests ${n} ${src})
+        target_link_libraries(${n} PRIVATE mg_qtsupport Qt6::Network Qt6::Sql Qt6::Multimedia)
+        target_compile_definitions(${n} PRIVATE MG_MOCK_WORKER="$<TARGET_FILE:mg_core_tests>" MG_MOCK_WORKER_PROGRAM="mock_worker" MG_ADVERSARIAL_WORKER="$<TARGET_FILE:mg_core_tests>" MG_ADVERSARIAL_WORKER_PROGRAM="adversarial_worker" MG_SAMPLE_EXTENSION="$<TARGET_FILE:sample_extension>")
+    endforeach()
+
+    # MG-323: SQLite workspace adapter (mg_workspace_qt) through the workspace service on real files, and the fixture
+    # writer for the independent Python sqlite3 oracle (governance.workspace_sqlite_oracle).
+    mg_add_qtest(mg_qt_tests test_workspace_sqlite workspace_qt/test_workspace_sqlite.cpp)
+    target_link_libraries(test_workspace_sqlite PRIVATE mg_workspace_qt Qt6::Sql)
+    # MG-359: orchestration sessions on a real SQLite file across close/reopen and crash recovery (no provider calls).
+    mg_add_qtest(mg_qt_tests test_session_sqlite workspace_qt/test_session_sqlite.cpp)
+    target_link_libraries(test_session_sqlite PRIVATE mg_workspace_qt)
+    # MG-324: single writer queue over the SQLite store (writer-thread connection, per-thread readers).
+    mg_add_qtest(mg_qt_tests test_workspace_writer workspace_qt/test_workspace_writer.cpp)
+    target_link_libraries(test_workspace_writer PRIVATE mg_workspace_qt)
+    # MG-377..MG-381: persistent versions on real files (head-advance guard, metadata, undo after reopen, names, branches).
+    mg_add_qtest(mg_qt_tests test_workspace_versions workspace_qt/test_workspace_versions.cpp)
+    target_link_libraries(test_workspace_versions PRIVATE mg_workspace_qt Qt6::Sql)
+    # MG-337: durability policy on real files (recorded modes, refusal, explicit fallback, statement hook at COMMIT).
+    mg_add_qtest(mg_qt_tests test_workspace_durability workspace_qt/test_workspace_durability.cpp)
+    target_link_libraries(test_workspace_durability PRIVATE mg_workspace_qt)
+    # MG-338: atomic revision commit on files; the full statement fault matrix runs in governance.workspace_fault_oracle.
+    mg_add_qtest(mg_qt_tests test_workspace_atomic workspace_qt/test_workspace_atomic.cpp)
+    target_link_libraries(test_workspace_atomic PRIVATE mg_workspace_qt)
+    # MG-339: crash tests - a child process is killed with TerminateProcess at exact points and the file is reopened.
+    mg_test_program(mg_qt_tests workspace_crash_child tools/workspace_crash_child.cpp)
+    target_link_libraries(workspace_crash_child PRIVATE mg_workspace_qt)
+    mg_apply_flags(workspace_crash_child)
+    mg_add_qtest(mg_qt_tests test_workspace_crash workspace_qt/test_workspace_crash.cpp)
+    target_link_libraries(test_workspace_crash PRIVATE mg_workspace_qt)
+    target_compile_definitions(test_workspace_crash PRIVATE MG_CRASH_CHILD="$<TARGET_FILE:mg_qt_tests>" MG_CRASH_CHILD_PROGRAM="workspace_crash_child")
+    mg_test_program(mg_qt_tests workspace_fault_fixture tools/workspace_fault_fixture.cpp)
+    target_link_libraries(workspace_fault_fixture PRIVATE mg_workspace_qt)
+    mg_apply_flags(workspace_fault_fixture)
+    if(Python3_EXECUTABLE)
+        add_test(NAME governance.workspace_fault_oracle COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_workspace_fault_oracle.py"
+                 $<TARGET_FILE:mg_qt_tests> --program workspace_fault_fixture "${CMAKE_CURRENT_BINARY_DIR}/workspace_fault_oracle")
+        set_tests_properties(governance.workspace_fault_oracle PROPERTIES PASS_REGULAR_EXPRESSION "workspace_fault_oracle: OK"
+            ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endif()
+    # MG-485: provider budget ledger on real files (restart, recovery, two handles, v1 upgrade).
+    mg_add_qtest(mg_qt_tests test_provider_budget_sqlite workspace_qt/test_provider_budget_sqlite.cpp)
+    target_link_libraries(test_provider_budget_sqlite PRIVATE mg_workspace_qt Qt6::Sql)
+    # MG-340/MG-485 integration on real files (link column, both recoveries after reopen, single accounted total).
+    mg_add_qtest(mg_qt_tests test_budget_link_sqlite workspace_qt/test_budget_link_sqlite.cpp)
+    target_link_libraries(test_budget_link_sqlite PRIVATE mg_workspace_qt Qt6::Sql)
+    # MG-494: interrupted durable tool loops and linked reservations on real files (close/reopen at every point).
+    mg_add_qtest(mg_qt_tests test_resume_routing_sqlite workspace_qt/test_resume_routing_sqlite.cpp)
+    target_link_libraries(test_resume_routing_sqlite PRIVATE mg_workspace_qt Qt6::Sql)
+    # MG-372: retry policy on real files (chains, numbers, decisions and journal totals identical after reopen).
+    mg_add_qtest(mg_qt_tests test_retry_policy_sqlite workspace_qt/test_retry_policy_sqlite.cpp)
+    target_link_libraries(test_retry_policy_sqlite PRIVATE mg_workspace_qt)
+    # MG-376: session integration gate on real files (three modes, real close and reopen, read-only second instance).
+    mg_add_qtest(mg_qt_tests test_session_gate_sqlite workspace_qt/test_session_gate_sqlite.cpp)
+    target_link_libraries(test_session_gate_sqlite PRIVATE mg_workspace_qt)
+    # MG-490: provider audit on real files (restart, exact result link, candidate link, no text, v2 upgrade).
+    mg_add_qtest(mg_qt_tests test_provider_audit_sqlite workspace_qt/test_provider_audit_sqlite.cpp)
+    target_link_libraries(test_provider_audit_sqlite PRIVATE mg_workspace_qt Qt6::Sql)
+    # MG-363: candidate storage on real files (close, reopen, list, load, approve; transcripts disabled).
+    mg_add_qtest(mg_qt_tests test_candidate_store_sqlite workspace_qt/test_candidate_store_sqlite.cpp)
+    target_link_libraries(test_candidate_store_sqlite PRIVATE mg_workspace_qt)
+    # MG-368: collaborative mode on real files across close and reopen.
+    mg_add_qtest(mg_qt_tests test_collaborative_sqlite workspace_qt/test_collaborative_sqlite.cpp)
+    target_link_libraries(test_collaborative_sqlite PRIVATE mg_workspace_qt)
+    # MG-369: autonomous mode on real files across close and reopen.
+    mg_add_qtest(mg_qt_tests test_autonomous_sqlite workspace_qt/test_autonomous_sqlite.cpp)
+    target_link_libraries(test_autonomous_sqlite PRIVATE mg_workspace_qt)
+    # MG-370: pause and resume on real files across close and reopen.
+    mg_add_qtest(mg_qt_tests test_pause_resume_sqlite workspace_qt/test_pause_resume_sqlite.cpp)
+    target_link_libraries(test_pause_resume_sqlite PRIVATE mg_workspace_qt)
+    # MG-371: cancellation on real files across close and reopen.
+    mg_add_qtest(mg_qt_tests test_cancellation_sqlite workspace_qt/test_cancellation_sqlite.cpp)
+    target_link_libraries(test_cancellation_sqlite PRIVATE mg_workspace_qt)
+    # MG-367: guided-mode decisions and plan approval on real files across close and reopen.
+    mg_add_qtest(mg_qt_tests test_guided_sqlite workspace_qt/test_guided_sqlite.cpp)
+    target_link_libraries(test_guided_sqlite PRIVATE mg_workspace_qt)
+    # MG-496: provider integration gate over a real project file with the curated MCP role tools (tests/qt glob adds it).
+    target_link_libraries(test_provider_integration_gate PRIVATE mg_workspace_qt mg_mcp)
+    # MG-491: Windows DPAPI transcript cipher and the vault on real workspace files (tests/qt glob adds the target).
+    target_link_libraries(test_transcript_dpapi PRIVATE mg_workspace_qt)
+    # MG-325: per-project lock with two real processes (workspace_lock_holder is the other app instance).
+    mg_test_program(mg_qt_tests workspace_lock_holder tools/workspace_lock_holder.cpp)
+    target_link_libraries(workspace_lock_holder PRIVATE mg_workspace_qt)
+    mg_apply_flags(workspace_lock_holder)
+    mg_add_qtest(mg_qt_tests test_workspace_lock workspace_qt/test_workspace_lock.cpp)
+    target_link_libraries(test_workspace_lock PRIVATE mg_workspace_qt)
+    target_compile_definitions(test_workspace_lock PRIVATE MG_LOCK_HOLDER="$<TARGET_FILE:mg_qt_tests>" MG_LOCK_HOLDER_PROGRAM="workspace_lock_holder")
+    set_tests_properties(test_workspace_lock PROPERTIES RUN_SERIAL TRUE)
+    # MG-332: workspace command line and workspace MCP host (needs workspace_lock_holder above).
+    include(${CMAKE_CURRENT_SOURCE_DIR}/workspace_cli.cmake)
+    mg_test_program(mg_qt_tests workspace_sqlite_fixture tools/workspace_sqlite_fixture.cpp)
+    target_link_libraries(workspace_sqlite_fixture PRIVATE mg_workspace_qt)
+    mg_apply_flags(workspace_sqlite_fixture)
+    if(Python3_EXECUTABLE)
+        add_test(NAME governance.workspace_sqlite_oracle COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_workspace_sqlite_oracle.py"
+                 $<TARGET_FILE:mg_qt_tests> --program workspace_sqlite_fixture "${CMAKE_CURRENT_BINARY_DIR}/workspace_sqlite_oracle")
+        set_tests_properties(governance.workspace_sqlite_oracle PROPERTIES PASS_REGULAR_EXPRESSION "workspace_sqlite_oracle: OK"
+            ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endif()
+
+    # MG-128: hybrid composition harness. hybrid_run needs a live local server and an owner-chosen model, so it is
+    # never run by CTest; its evidence writer/parser is covered by test_hybrid_run against the 127.0.0.1 mock.
+    add_library(mg_hybrid_run STATIC tools/hybrid_run_lib.cpp tools/hybrid_run_lib.h)
+    target_link_libraries(mg_hybrid_run PUBLIC mg_qtsupport mg_core Qt6::Core Qt6::Network)
+    mg_apply_flags(mg_hybrid_run)
+    mg_test_program(mg_qt_tests hybrid_run tools/hybrid_run.cpp)
+    target_link_libraries(hybrid_run PRIVATE mg_hybrid_run)
+    mg_apply_flags(hybrid_run)
+    target_link_libraries(test_hybrid_run PRIVATE mg_hybrid_run)
+
+    # MG-181: real provider smoke (owner-approved Claude request + local model). provider_smoke contacts real
+    # providers, so it is never run by CTest; its guard rails are covered by test_provider_smoke on loopback mocks.
+    add_library(mg_provider_smoke STATIC tools/provider_smoke_lib.cpp tools/provider_smoke_lib.h)
+    target_link_libraries(mg_provider_smoke PUBLIC mg_hybrid_run mg_qtsupport mg_core Qt6::Core Qt6::Network)
+    mg_apply_flags(mg_provider_smoke)
+    mg_test_program(mg_qt_tests provider_smoke tools/provider_smoke.cpp)
+    target_link_libraries(provider_smoke PRIVATE mg_provider_smoke)
+    mg_apply_flags(provider_smoke)
+    target_link_libraries(test_provider_smoke PRIVATE mg_provider_smoke)
+
+    # Owner-approved real-provider validation runs (2026-12-01: MG-494 crash-resume, MG-375 full song). Contacts LM Studio
+    # on loopback and, when asked, the Claude API under a hard spend cap, so it is never run by CTest.
+    # MG-607: the commands live in a library so the mock-only test drives the same code in process (connect, aisong).
+    add_library(mg_real_validation STATIC tools/real_validation.cpp tools/real_validation.h)
+    target_link_libraries(mg_real_validation PUBLIC mg_provider_smoke mg_workspace_qt mg_mcp Qt6::Core Qt6::Network)
+    mg_apply_flags(mg_real_validation)
+    mg_test_program(mg_qt_tests real_validation tools/real_validation_main.cpp)
+    target_link_libraries(real_validation PRIVATE mg_real_validation)
+    mg_apply_flags(real_validation)
+    target_link_libraries(test_real_validation_connect PRIVATE mg_real_validation)
+    # Uses the real Windows Credential Manager (unique test target) and the shared tool code: serial.
+    set_tests_properties(test_real_validation_connect PROPERTIES RUN_SERIAL TRUE TIMEOUT 300)
+    # MG-642: the real song production mode of the same tool, mock adapters only (shares the tool code: serial).
+    target_link_libraries(test_real_song_production PRIVATE mg_real_validation)
+    set_tests_properties(test_real_song_production PROPERTIES RUN_SERIAL TRUE TIMEOUT 300)
+    # RP-173 integrity (MG-642 FR-015): resuming a real song production run commits the selected song exactly once.
+    # Same tool code with mock adapters only (serial, like test_real_song_production).
+    mg_test_program(mg_qt_tests real_song_resume_commits_once integrity/real_song_resume_commits_once.cpp)
+    target_link_libraries(real_song_resume_commits_once PRIVATE mg_real_validation mg_core Qt6::Test Qt6::Core)
+    target_compile_definitions(real_song_resume_commits_once PRIVATE MG_FIXTURE_DIR="${MG_FIXTURE_DIR}" MG_ARTIFACT_DIR="${CMAKE_BINARY_DIR}/artifacts")
+    set_target_properties(real_song_resume_commits_once PROPERTIES AUTOMOC ON)
+    mg_apply_flags(real_song_resume_commits_once)
+    add_test(NAME qt.real_song_resume_commits_once COMMAND mg_qt_tests real_song_resume_commits_once)
+    set_tests_properties(qt.real_song_resume_commits_once PROPERTIES RUN_SERIAL TRUE TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+
+    file(GLOB _gui_tests CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/gui/test_*.cpp")
+    foreach(src IN LISTS _gui_tests)
+        get_filename_component(n ${src} NAME_WE)
+        mg_add_qtest(mg_studio_tests ${n} ${src})
+        target_link_libraries(${n} PRIVATE mg_gui Qt6::Widgets Qt6::Network)
+        target_compile_definitions(${n} PRIVATE MG_SAMPLE_EXTENSION="$<TARGET_FILE:sample_extension>")
+    endforeach()
+    # MG-530/MG-537: these suites turn accessibility on through the platform accessibility object (as Qt's own
+    # accessibility tests do); QAccessible::setActive(true) does not make QAccessible::isActive() true in Qt 6.8.
+    # Qt 6.8 defines Qt6::GuiPrivate with Qt6::Gui; newer Qt (6.11) ships it as a separate package.
+    if(NOT TARGET Qt6::GuiPrivate)
+        set(QT_NO_PRIVATE_MODULE_WARNING ON)  # test-only use; the Qt version is pinned per build
+        find_package(Qt6 QUIET COMPONENTS GuiPrivate)
+    endif()
+    if(NOT TARGET Qt6::GuiPrivate)
+        message(FATAL_ERROR "Qt6::GuiPrivate (private Qt GUI headers) is required by the accessibility tests")
+    endif()
+    target_link_libraries(test_accessible_alerts PRIVATE Qt6::GuiPrivate)
+    target_link_libraries(test_layered_roll_accessibility PRIVATE Qt6::GuiPrivate)
+    # MG-512: suites that start the studio window and drive its single transport run serially.
+    set_tests_properties(test_studio test_composer_workbench test_instrument_preview test_instrument_browser_panel test_track_mixer test_key_audition test_layered_roll_audition_bridge PROPERTIES RUN_SERIAL TRUE)
+
+    set_tests_properties(test_studio test_composer_workbench test_instrument_preview test_instrument_browser_panel test_track_mixer test_key_audition test_midi_input test_midi_recording test_midi_output test_export_assistant test_playback_accessibility PROPERTIES RUN_SERIAL TRUE)
+
+    # MG-521/523: real-port MIDI probe for the owner's virtual-port and physical-device runs (scripts/owner). CTest
+    # runs only the MOCK loopback self-check (comparison logic) and the API enumeration; neither is device evidence.
+    mg_test_program(mg_qt_tests midi_roundtrip_probe tools/midi_roundtrip_probe.cpp)
+    target_link_libraries(midi_roundtrip_probe PRIVATE mg_qtsupport mg_core Qt6::Core)
+    mg_apply_flags(midi_roundtrip_probe)
+    add_test(NAME midi.roundtrip_probe_self_check COMMAND mg_qt_tests midi_roundtrip_probe --self-check)
+    add_test(NAME midi.roundtrip_probe_self_check_drop COMMAND mg_qt_tests midi_roundtrip_probe --self-check-drop)
+    add_test(NAME midi.roundtrip_probe_list COMMAND mg_qt_tests midi_roundtrip_probe --list)
+    set_tests_properties(midi.roundtrip_probe_self_check midi.roundtrip_probe_self_check_drop midi.roundtrip_probe_list PROPERTIES
+        PASS_REGULAR_EXPRESSION "midi_roundtrip_probe: done"
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+
+    # MG-526: the audio integration gate starts studio windows (transport, mock MIDI devices, guided export).
+    set_tests_properties(test_audio_integration PROPERTIES RUN_SERIAL TRUE TIMEOUT 600)
+    # MG-531: arrangement timeline views and the overlay panel over an on-disk workspace (one window activates focus).
+    set_tests_properties(test_accessible_arrangement PROPERTIES RUN_SERIAL TRUE TIMEOUT 180)
+    # MG-533: studio windows switch themes and audit the live palette.
+    set_tests_properties(test_contrast_audit PROPERTIES RUN_SERIAL TRUE TIMEOUT 180)
+    # MG-534: the DPI suite runs once per display scale (toolkit scale factor on the offscreen platform); the glob's
+    # plain registration is the 100% run.
+    set_tests_properties(test_dpi_scaling PROPERTIES RUN_SERIAL TRUE TIMEOUT 300 ENVIRONMENT_MODIFICATION "QT_SCALE_FACTOR=set:1")
+    foreach(_scale "125;1.25" "150;1.5" "200;2")
+        list(GET _scale 0 _pct)
+        list(GET _scale 1 _factor)
+        add_test(NAME test_dpi_scaling_${_pct} COMMAND mg_studio_tests test_dpi_scaling)
+        set_tests_properties(test_dpi_scaling_${_pct} PROPERTIES RUN_SERIAL TRUE TIMEOUT 300
+            ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins"
+            ENVIRONMENT_MODIFICATION "QT_SCALE_FACTOR=set:${_factor}")
+    endforeach()
+
+    # MG-527: builds and activates the studio window and drives menus with key events; must not share focus with others.
+    set_tests_properties(test_keyboard_action_map PROPERTIES RUN_SERIAL TRUE TIMEOUT 120)
+    # MG-528: activates the studio window and its dialogs and drives Tab/F6 through every control.
+    set_tests_properties(test_focus_traversal PROPERTIES RUN_SERIAL TRUE TIMEOUT 180)
+    # MG-529: builds the studio window and its dialogs and scans every widget's accessible name.
+    set_tests_properties(test_accessible_naming PROPERTIES RUN_SERIAL TRUE TIMEOUT 180)
+    # Host-independent system preferences: builds studio windows and changes the application font.
+    set_tests_properties(test_system_prefs PROPERTIES RUN_SERIAL TRUE TIMEOUT 120)
+    # MG-535: starts the studio window and changes the application font (text size).
+    set_tests_properties(test_text_scale PROPERTIES RUN_SERIAL TRUE TIMEOUT 180)
+    # MG-536: starts studio windows and changes application-wide widget effects.
+    set_tests_properties(test_reduced_motion PROPERTIES RUN_SERIAL TRUE TIMEOUT 180)
+    # MG-537: starts studio windows (real workspace, offline composer session) and installs an accessibility handler.
+    set_tests_properties(test_accessible_alerts PROPERTIES RUN_SERIAL TRUE TIMEOUT 300)
+    # MG-538: starts studio windows and installs a Qt translator (application-wide).
+    set_tests_properties(test_shortcut_help PROPERTIES RUN_SERIAL TRUE TIMEOUT 180)
+    # MG-387: the history search test starts the studio window (Edit > Search history).
+    set_tests_properties(test_studio_history_search PROPERTIES RUN_SERIAL TRUE TIMEOUT 180)
+    # MG-388: the promotion test starts the studio window (Edit > Promote candidate).
+    set_tests_properties(test_studio_promotion PROPERTIES RUN_SERIAL TRUE TIMEOUT 180)
+    # MG-389: the storage test starts the studio window (Tools > Storage and cleanup).
+    set_tests_properties(test_studio_storage PROPERTIES RUN_SERIAL TRUE TIMEOUT 180)
+    # MG-539: activates studio windows and drives the first-song journey with key events only.
+    set_tests_properties(test_first_run_accessibility PROPERTIES RUN_SERIAL TRUE TIMEOUT 300)
+    # MG-540: builds both shells and compares the review document's expected announcements with the live studio.
+    set_tests_properties(test_accessibility_review PROPERTIES RUN_SERIAL TRUE TIMEOUT 180)
+    # MG-541: activates both shells and drives Tab, Shift+Tab and Space through every control.
+    set_tests_properties(test_accessibility_gate PROPERTIES RUN_SERIAL TRUE TIMEOUT 600)
+    # MG-608: Round 4 accessibility gate over every new or moved Round 4 surface (MOCK providers; offscreen).
+    set_tests_properties(test_round4_accessibility_gate PROPERTIES RUN_SERIAL TRUE TIMEOUT 600)
+    target_compile_definitions(test_accessibility_review PRIVATE MG_DOCS_DIR="${PROJECT_SOURCE_DIR}/docs")
+    # MG-568: drives the W7 keyboard-only journey in both shells and compares failures with the document's register.
+    set_tests_properties(test_keyboard_journey PROPERTIES RUN_SERIAL TRUE TIMEOUT 400)
+    target_compile_definitions(test_keyboard_journey PRIVATE MG_DOCS_DIR="${PROJECT_SOURCE_DIR}/docs")
+
+    # MG-492: transcript controls dialog over a real SQLite workspace (tests/gui glob adds the target).
+    target_link_libraries(test_transcript_controls PRIVATE mg_workspace_qt Qt6::Sql)
+
+    # MG-418: the layered roll navigation test again at emulated Qt display scale factors 1.25, 1.5 and 2.
+    foreach(_mg_scale IN ITEMS "125=1.25" "150=1.5" "200=2")
+        string(REPLACE "=" ";" _mg_pair "${_mg_scale}")
+        list(GET _mg_pair 0 _mg_tag)
+        list(GET _mg_pair 1 _mg_factor)
+        add_test(NAME test_layered_roll_navigation_scale${_mg_tag} COMMAND mg_studio_tests test_layered_roll_navigation)
+        set_tests_properties(test_layered_roll_navigation_scale${_mg_tag} PROPERTIES ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_SCALE_FACTOR=${_mg_factor}")
+    endforeach()
+
+    # MG-296: test-only stand-ins for libprojectM, loaded through the real runtime loader (never reported as projectM).
+    if(WIN32)
+        add_library(projectm_stub SHARED stubs/projectm_stub.cpp)
+        add_library(projectm_stub_incomplete SHARED stubs/projectm_stub.cpp)
+        target_compile_definitions(projectm_stub_incomplete PRIVATE MG_STUB_INCOMPLETE)
+        mg_apply_flags(projectm_stub)
+        mg_apply_flags(projectm_stub_incomplete)
+        target_compile_definitions(test_projectm_loader PRIVATE MG_PROJECTM_STUB="$<TARGET_FILE:projectm_stub>"
+            MG_PROJECTM_STUB_INCOMPLETE="$<TARGET_FILE:projectm_stub_incomplete>")
+        add_dependencies(test_projectm_loader projectm_stub projectm_stub_incomplete)
+        # Must never block on UI: the loader validates files and suppresses system error dialogs.
+        set_tests_properties(test_projectm_loader PROPERTIES TIMEOUT 60)
+    endif()
+    set(_mg_qt_env "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    add_test(NAME visualhost.probe_refuses_relative COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis_visualhost>"
+             "-DARGS=probe|--projectm|projectM-4.dll" "-DEXPECT=2" "-DREGEX=absolute" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/mgl_expect.cmake")
+    set_tests_properties(visualhost.probe_refuses_relative PROPERTIES ENVIRONMENT "${_mg_qt_env}")
+    add_test(NAME visualhost.render_missing_package COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis_visualhost>"
+             "-DARGS=render|--projectm|$<TARGET_FILE:projectm_stub>|--package|${CMAKE_CURRENT_BINARY_DIR}/no-such-package|--report|${CMAKE_CURRENT_BINARY_DIR}/never-report.json"
+             "-DEXPECT=4" "-DABSENT=${CMAKE_CURRENT_BINARY_DIR}/never-report.json" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/mgl_expect.cmake")
+    set_tests_properties(visualhost.render_missing_package PROPERTIES ENVIRONMENT "${_mg_qt_env}")
+
+    # MG-296 / MG-130 observed real projectM integration: opt-in only. Registered when the owner points
+    # MIDIGENESIS_PROJECTM_LIBRARY at a locally installed libprojectM (never downloaded or shipped by MidiGenesis).
+    set(MIDIGENESIS_PROJECTM_LIBRARY "" CACHE FILEPATH "Absolute path of a user-installed libprojectM 4.x (opt-in real-projectm tests)")
+    set(MIDIGENESIS_PROJECTM_PRESETS "" CACHE PATH "Optional directory of .milk presets for the real-projectm test")
+    if(MIDIGENESIS_PROJECTM_LIBRARY)
+        set(_mg_real_work "${CMAKE_CURRENT_BINARY_DIR}/real_projectm")
+        add_test(NAME real_projectm.package COMMAND ${CMAKE_COMMAND} "-DCLI=$<TARGET_FILE:midigenesis>" "-DWORK=${_mg_real_work}"
+                 -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/av_package_test.cmake")
+        set_tests_properties(real_projectm.package PROPERTIES LABELS real-projectm FIXTURES_SETUP real_projectm_pkg)
+        set(_mg_real_args render --projectm "${MIDIGENESIS_PROJECTM_LIBRARY}" --package "${_mg_real_work}/pkg"
+            --frames 100000 --sample-every 30 --report "${_mg_real_work}/projectm_run_report.json")
+        if(MIDIGENESIS_PROJECTM_PRESETS)
+            list(APPEND _mg_real_args --preset-dir "${MIDIGENESIS_PROJECTM_PRESETS}")
+        endif()
+        add_test(NAME real_projectm.render COMMAND midigenesis_visualhost ${_mg_real_args})
+        set_tests_properties(real_projectm.render PROPERTIES LABELS real-projectm FIXTURES_REQUIRED real_projectm_pkg
+            TIMEOUT 600 RUN_SERIAL TRUE ENVIRONMENT "${_mg_qt_env}"
+            PASS_REGULAR_EXPRESSION "render ok: frames=[0-9]+ ")
+    endif()
+
+    # MG-302: baseline UX inventory. ux_inventory enumerates the live studio window offscreen (never shown, no
+    # network, temporary settings); scripts/ux_inventory.py regenerates docs/lab/engineering/rounds/round3/ux/inventory.* and fails on drift.
+    mg_test_program(mg_studio_tests ux_inventory tools/ux_inventory.cpp)
+    target_link_libraries(ux_inventory PRIVATE mg_gui Qt6::Widgets Qt6::Network)
+    set_target_properties(ux_inventory PROPERTIES AUTOMOC ON)
+    mg_apply_flags(ux_inventory)
+    # MG-302/MG-431: native on-screen screenshot inventory (shows real windows; run by a person on purpose through
+    # scripts/screenshot_inventory.py capture, never as a CTest). governance.screenshot_inventory checks the committed
+    # manifest (completeness against inventory.json, hashes of the committed PNGs) without a display.
+    mg_test_program(mg_studio_tests screenshot_inventory tools/screenshot_inventory.cpp)
+    target_link_libraries(screenshot_inventory PRIVATE mg_gui Qt6::Widgets Qt6::Network)
+    set_target_properties(screenshot_inventory PROPERTIES AUTOMOC ON)
+    mg_apply_flags(screenshot_inventory)
+    find_package(Python3 3.10 COMPONENTS Interpreter)
+    if(Python3_EXECUTABLE)
+        add_test(NAME governance.screenshot_inventory COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/screenshot_inventory.py" check)
+        set_tests_properties(governance.screenshot_inventory PROPERTIES TIMEOUT 60 PASS_REGULAR_EXPRESSION "screenshot_inventory: OK")
+        # MG-609: synthetic MG-609 manifests (built by the script) pass the check; each injected defect fails it.
+        add_test(NAME governance.screenshot_inventory_selftest COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/screenshot_inventory.py" self-test)
+        set_tests_properties(governance.screenshot_inventory_selftest PROPERTIES TIMEOUT 120
+            PASS_REGULAR_EXPRESSION "screenshot_inventory selftest: all [0-9]+ defects detected")
+        # MG-609: the tool's dry-run (forces the offscreen platform before the application starts; never shows a window,
+        # writes plan.json and no image) over the Round 4 pass, then plan-check. The native capture is never a CTest.
+        add_test(NAME ux.screenshot_inventory_plan COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/screenshot_inventory.py" plan-run
+                 --tool $<TARGET_FILE:mg_studio_tests> --program screenshot_inventory --out "${CMAKE_CURRENT_BINARY_DIR}/screenshot-plan")
+        set_tests_properties(ux.screenshot_inventory_plan PROPERTIES RUN_SERIAL TRUE TIMEOUT 600 PASS_REGULAR_EXPRESSION "screenshot plan: OK"
+            ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endif()
+    if(Python3_EXECUTABLE)
+        add_test(NAME ux.inventory_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_ux_inventory.py")
+        add_test(NAME ux.inventory_drift COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/ux_inventory.py" check
+                 --tool $<TARGET_FILE:mg_studio_tests> --program ux_inventory)
+        set_tests_properties(ux.inventory_drift PROPERTIES RUN_SERIAL TRUE TIMEOUT 120 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endif()
+
+    # MG-314: usability baseline (automated measurement, not user research). ux_baseline replays the MG-303 journeys on
+    # the real studio window offscreen with QTest input; scripts/ux_baseline.py checks counts against the committed
+    # docs/lab/engineering/rounds/round3/ux/usability-baseline.json (timings only against ceilings). RUN_SERIAL: it starts studio windows.
+    mg_test_program(mg_studio_tests ux_baseline tools/ux_baseline.cpp)
+    target_link_libraries(ux_baseline PRIVATE mg_gui Qt6::Widgets Qt6::Network Qt6::Test)
+    set_target_properties(ux_baseline PROPERTIES AUTOMOC ON)
+    mg_apply_flags(ux_baseline)
+    if(Python3_EXECUTABLE)
+        add_test(NAME ux.usability_baseline COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/ux_baseline.py" check
+                 --tool $<TARGET_FILE:mg_studio_tests> --program ux_baseline --plan "${CMAKE_CURRENT_SOURCE_DIR}/fixtures/mgl/workbench/plan.mgl" --runs 3)
+        set_tests_properties(ux.usability_baseline PROPERTIES RUN_SERIAL TRUE TIMEOUT 300
+            PASS_REGULAR_EXPRESSION "usability baseline: 12 plans, 5 probes, 3 runs, 0 defects" ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endif()
+    # MG-394: Studio 2.0 first-song journey (Simple mode) after project setup, <= 3 primary actions, 3 stable runs.
+    # Separate tool mode so the committed classic baseline above is unchanged. Automated measurement, not user research.
+    add_test(NAME ux.studio2_first_song COMMAND mg_studio_tests ux_baseline --plan "${CMAKE_CURRENT_SOURCE_DIR}/fixtures/mgl/workbench/plan.mgl"
+             --runs 3 --shell studio2)
+    set_tests_properties(ux.studio2_first_song PROPERTIES RUN_SERIAL TRUE TIMEOUT 300
+        PASS_REGULAR_EXPRESSION "first song \\(studio2 simple\\): primary=[0-3] outcome=completed runs=3 stable=yes" ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+
+    add_test(NAME studio.startup COMMAND midigenesis_studio --smoke-test)
+    set_tests_properties(studio.startup PROPERTIES TIMEOUT 60 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-406: the default shell is Studio 2.0; the classic studio still starts behind --shell=classic.
+    add_test(NAME studio.startup_classic COMMAND midigenesis_studio --smoke-test --shell=classic)
+    set_tests_properties(studio.startup_classic PROPERTIES TIMEOUT 60 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # An unknown shell name starts the default shell (with a status message) instead of failing.
+    add_test(NAME studio.startup_unknown_shell COMMAND midigenesis_studio --smoke-test --shell=unknown)
+    set_tests_properties(studio.startup_unknown_shell PROPERTIES TIMEOUT 60 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()

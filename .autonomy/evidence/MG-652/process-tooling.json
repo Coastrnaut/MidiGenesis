@@ -1,0 +1,93 @@
+{
+  "feature": "MG-652",
+  "r6_id": "R6-250",
+  "revision": "2f383943de4f434b3a355f0c8dae6c2390b00f07",
+  "runs": [
+    {
+      "name": "count-check",
+      "command": "ctest --preset windows-msvc-release -N -R ^(governance\\.r6_premerge_freshness|governance\\.r6_ledger_lint|governance\\.r6_test_lists_per_area|governance\\.r6_generated_files_regenerated|governance\\.r6_merge_order|governance\\.r6_spec_frozen_at_gate)",
+      "exit_code": 0,
+      "log": ".autonomy/evidence/MG-652/count-check.log",
+      "log_sha256": "e21f9f4fe590d8603269fd0343235fe7d8658551255112f774dd8e7c2a014a00"
+    },
+    {
+      "name": "named-tests-release",
+      "command": "ctest --preset windows-msvc-release -R ^(governance\\.r6_premerge_freshness|governance\\.r6_ledger_lint|governance\\.r6_test_lists_per_area|governance\\.r6_generated_files_regenerated|governance\\.r6_merge_order|governance\\.r6_spec_frozen_at_gate) -j 6",
+      "exit_code": 0,
+      "log": ".autonomy/evidence/MG-652/named-tests-release.log",
+      "log_sha256": "a9b8c8be1a6aaf44886c1e2d18e9d79434768b8b19678d68b59264cf0ca726e5"
+    },
+    {
+      "name": "replay-d119dc5bfe",
+      "command": "python -I scripts/premerge_check.py check --branch d119dc5bfe^ --base 8c9fb5a5^",
+      "exit_code": 1,
+      "log": ".autonomy/evidence/MG-652/replay-d119dc5bfe.log",
+      "log_sha256": "eacbd81f9ca9ed9f005b8914bae0141d50a3f0ffb1bf11cf4335695615d20f57"
+    },
+    {
+      "name": "check-branch-vs-main",
+      "command": "python -I scripts/premerge_check.py check --branch HEAD --base main --feature MG-652",
+      "exit_code": 0,
+      "log": ".autonomy/evidence/MG-652/check-branch-vs-main.log",
+      "log_sha256": "7fe5e3984dc45828dc6d37d4d8b0cd775c96ccd979f646db84eb514f7fa78172"
+    },
+    {
+      "name": "frozen-round6",
+      "command": "python -I scripts/premerge_check.py frozen",
+      "exit_code": 0,
+      "log": ".autonomy/evidence/MG-652/frozen-round6.log",
+      "log_sha256": "a9e4b8362f570dbe459942bcd1494bd4c74fbc08b321e52c4d8be0187b8cd748"
+    },
+    {
+      "name": "ledger-lint",
+      "command": "python -I scripts/ledger.py lint",
+      "exit_code": 0,
+      "log": ".autonomy/evidence/MG-652/ledger-lint.log",
+      "log_sha256": "b5ab401db70db8a26aebabac3d558b91aa9b0c6fb95d3399a3b16763b3b19efb"
+    },
+    {
+      "name": "generated-files",
+      "command": "python -I scripts/generated_files.py check",
+      "exit_code": 0,
+      "log": ".autonomy/evidence/MG-652/generated-files.log",
+      "log_sha256": "8d34b97432d4e5599080b87c74b64cf3c40d83e30367262cbca363a01a84e045"
+    },
+    {
+      "name": "full-release-ctest",
+      "command": "ctest --preset windows-msvc-release -j 8 (below-normal)",
+      "exit_code": 8,
+      "log": ".autonomy/evidence/MG-652/full-release-ctest.log",
+      "log_sha256": "3e53fffca0493059434462cfa0eecd58b30554cbaf901618d6b76fdc66c1ec9c"
+    },
+    {
+      "name": "governance-docs-after-fix",
+      "command": "ctest --preset windows-msvc-release -R ^(governance|docs)\\. -j 8 (below-normal)",
+      "exit_code": 0,
+      "log": ".autonomy/evidence/MG-652/governance-docs-after-fix.log",
+      "log_sha256": "8bb28f84393e08d53b908708197bebedae844b75428f11f36fd9e0c14caed725"
+    }
+  ],
+  "split": {
+    "pre_split_names": 1206,
+    "post_split_names": 1206,
+    "missing": 0,
+    "added": 0,
+    "definitions_identical_except_backtrace": true,
+    "latest_main_1761cd28_names": 1213,
+    "branch_after_merging_1761cd28_names": 1219,
+    "branch_only": [
+      "the six governance.r6_* tests"
+    ],
+    "main_additions_moved_to_area_lists": [
+      "core.r6_revision_provenance and cli.r6_version_json (MG-645) into tests/playback/CMakeLists.txt after cli.version, verbatim"
+    ],
+    "per_area_lists": 16,
+    "full_release_ctest": "1218/1219 passed after merging main 1761cd28 (-j 8 below-normal); the one failure, governance.r6_ledger_lint, was real (NO-START flagged MG-644..650 records started before the tooling) and was fixed in 2f383943; afterwards the six named tests 6/6 and the governance|docs subset 141/141 pass (governance-docs-after-fix.log)"
+  },
+  "core_release": "skipped (B6, the lead's gate builds and tests the core)",
+  "network": "none (offline; zero outbound connections)",
+  "expected_exit_codes": {
+    "replay-d119dc5bfe": "1 (refusal of the edited gated MG-202 spec is the acceptance result)",
+    "full-release-ctest": "8 (one real failure, fixed in 2f383943; see split.full_release_ctest)"
+  }
+}

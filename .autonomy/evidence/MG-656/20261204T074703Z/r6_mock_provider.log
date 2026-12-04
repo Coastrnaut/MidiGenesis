@@ -1,0 +1,39 @@
+UpdateCTestConfiguration  from :C:/GIT/MidiGenesis/.claude/worktrees/slot-5/DartConfiguration.tcl
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-5/build/windows-msvc
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 1213
+    Start 1213: core.r6_mock_provider
+
+1213: Test command: C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\Release\mg_core_tests.exe "r6_mock_provider_check" "C:/GIT/MidiGenesis/.claude/worktrees/slot-5/tests/r6/mock_llm"
+1213: Working Directory: C:/GIT/MidiGenesis/.claude/worktrees/slot-5/build/windows-msvc/tests
+1213: Environment variables: 
+1213:  MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+1213: Environment variable modifications: 
+1213:  PATH=path_list_prepend:C:/Qt/6.11.1/msvc2022_64/bin
+1213: Test timeout computed to be: 600
+1213: call  1: [refusal] mock.refusal: injected refusal (mock fault schedule)
+1213: call  2: ok
+1213: call  3: [malformed_response] stream.incomplete: the stream ended before message_stop; partial output is discarded (injected)
+1213: call  4: [timeout] provider.timeout: injected timeout after 30000 ms (simulated)
+1213: call  5: [rate_limited] http.429: HTTP 429 (injected)
+1213: call  6: ok
+1213: call  7: [server_error] http.503: HTTP 503 (injected)
+1213: call  8: [network] mock.uncertain_delivery: injected uncertain delivery: the request may have been delivered; it is never resent automatically
+1213: call  9: ok
+1213: call 10: ok
+1213: call 11: ok
+1213: wall time for 90250 ms of simulated latency: 0 ms
+1213: r6_mock_provider_check: OK
+1/1 Test #1213: core.r6_mock_provider ............   Passed    0.09 sec
+
+The following tests passed:
+	core.r6_mock_provider
+
+100% tests passed out of 1
+
+Total Test time (real) =   0.34 sec
