@@ -43,9 +43,11 @@ token) on one copy and the studio merge path on an identical copy, and compare t
    studio merge path stores on an identical fixture copy, with the incoming version as second parent.
 3. **Given** a fixture where main moved after the preview, **When** the person applies with the old token, **Then** the
    command exits 7 with diagnostic `ws.service.stale` and nothing is written (main head unchanged).
-4. **Given** a fixture where the draft changed a note inside a section that is locked on main, **When** the person
-   previews and then applies, **Then** the preview lists a conflict with reason `locked`, the apply exits 7 with
+4. **Given** a fixture where the draft changed a note of a track that is locked on main, **When** the person previews
+   and then applies, **Then** the preview lists a conflict with reason `locked`, the apply exits 7 with
    `ws.merge.conflicts` and nothing is written.
+4a. **Given** a fixture where the draft changed a note inside a section (a locked region) that is locked on main,
+   **When** the person previews or applies, **Then** both exit 7 with `ws.merge.locked` and nothing is written.
 5. **Given** a fixture where main and the draft changed the same note differently, **When** the person applies,
    **Then** the command exits 7 with `ws.merge.conflicts`, the conflict report names the note with reason
    `both_changed`, and nothing is written.
@@ -126,6 +128,8 @@ compare the stored version with the command-line/studio result on an identical f
 - Workspace open in another session: `ws.cli.in_use` (exit 7) for `--apply`; preview still reads read-only.
 - Malformed token passed to `--base`: refused (exit 2) before anything is written.
 - Plan changes on the incoming side are never merged: reported as a `plan_not_merged` conflict.
+- A change inside a locked region (locked section) cannot be staged at all: `ws.merge.locked` (exit 7) for preview and
+  apply alike, as in the studio.
 
 ## Requirements *(mandatory)*
 
@@ -185,7 +189,8 @@ compare the stored version with the command-line/studio result on an identical f
   stated diagnostic and exit code and leave the target head unchanged.
 - **SC-003**: Every preview leaves the workspace database file byte-identical (SHA-256 before = after).
 - **SC-004**: The MCP tools are refused in 100% of calls without the grant or with another target branch, and with the
-  grant store a version equal to the command-line result.
+  grant store a version equal to the studio path on an identically built fixture (envelope hash, score hash, operation,
+  parent count, second parent's content hash, decision kind), which SC-001 ties to the command line.
 - **SC-005**: Named tests `cli.r6_ws_promote_merge` and `mcp.r6_promote_merge` pass; evidence (command, exit code, log
   sha256, revision, cli transcript) is under `.autonomy/evidence/MG-654/` and contains no credentials or provider data.
   Traceability: User Stories 1 and 2 (and the `--grant-merge` host flag) are covered by `cli.r6_ws_promote_merge`;

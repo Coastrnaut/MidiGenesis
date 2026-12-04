@@ -15,4 +15,4 @@ Output: the report of data-model.md (without `ok`).
 Errors (isError, text starts with the code): `mcp.permission.denied` (no grant), `mcp.song.merge_target` (into differs
 from the granted branch), `mcp.song.base_required` (apply without base_revision), `ws.service.stale`,
 `ws.merge.conflicts` (structured result lists the conflicts), `ws.promote.hash`, `ws.promote.candidate`,
-`ws.merge.nothing`, `ws.merge.unknown`. Refusals write nothing. Commits are the person's (launch grant).
+`ws.merge.nothing`, `ws.merge.unknown`, `ws.merge.locked` (change inside a locked region). Refusals write nothing. Commits are the person's (launch grant).
