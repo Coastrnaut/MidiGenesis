@@ -57,7 +57,25 @@ int eventOrderRank(const RawEvent& e);
 //      composition is not changed. Every new export uses V2; V1 stays available to reproduce historical files.
 enum class SmfExportVersion { V1 = 1, V2 = 2 };
 inline constexpr int kSmfExportVersion = 2;
-SmfFile compositionToSmf(const Composition& c, SmfExportVersion version = SmfExportVersion::V2);
+// One V2 rewrite of a same-key overlap (research mismatch item 10, C08: never silent). `track` is the 0-based score
+// track index; the earlier note ends at earlierNewEnd instead of earlierEnd; a unison double that could not fit also
+// restarts at laterNewStart instead of laterStart (equal when it keeps its start).
+struct SmfOverlapRewrite {
+    int track = 0;
+    std::string trackName;
+    int pitch = 0;
+    StableId earlierId = 0, laterId = 0;
+    Tick earlierStart = 0, earlierEnd = 0, earlierNewEnd = 0;
+    Tick laterStart = 0, laterNewStart = 0;
+};
+struct SmfExportReport {
+    std::vector<SmfOverlapRewrite> rewrites;  // in track order, then in note order
+    // One line per rewrite, 1-based track number: "track 1 'strings' key 60: note 1 at tick 0 ends at tick 239
+    // instead of 480 before note 2 at tick 240" (", which restarts at tick T instead of S" for a moved unison double).
+    std::vector<std::string> describe() const;
+};
+// `report` (optional) receives every rewrite the writer made; the written events are the same with or without it.
+SmfFile compositionToSmf(const Composition& c, SmfExportVersion version = SmfExportVersion::V2, SmfExportReport* report = nullptr);
 SmfExportVersion smfExportVersionFromInt(int v);  // 1 -> V1, anything else -> V2
 // Stem and per-track files (version 2): names the tempo/conductor track (track 0) after the part on track 1, so the
 // first track name a DAW sees is the part's. No-op when the file has fewer than two tracks or the part has no name.

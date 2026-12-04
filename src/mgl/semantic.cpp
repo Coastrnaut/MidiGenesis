@@ -89,6 +89,10 @@ private:
         } else if (spec.integer && value != std::floor(value)) {
             err("mgl.sem.param_integer", "parameter '" + name + "' = " + fmt(value) + " must be a whole number", path, loc,
                 "use " + fmt(std::max(spec.min, std::floor(value))) + " or " + fmt(std::min(spec.max, std::ceil(value))));
+        } else if (spec.truncated && value != std::floor(value)) {  // mismatch item 15: rounded down, never silently
+            sink_.warning("mgl.sem.param_truncated", "parameter '" + name + "' = " + fmt(value) + " is played as " + fmt(std::floor(value)) +
+                          " (the engine rounds it down to a whole number)", path, loc,
+                          "write " + fmt(std::max(spec.min, std::floor(value))) + " or " + fmt(std::min(spec.max, std::ceil(value))));
         }
     }
     static gen::ParamSpec densityModeSpec() {

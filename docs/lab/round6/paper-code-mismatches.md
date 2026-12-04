@@ -100,6 +100,10 @@ the paper, should change, the item is also planned as a Round 6 feature (R6 them
     Status: key part fixed on main at 5133b933 (2026-12-03): `promptAdherence` shows a notes-only key estimate
     (`estimateKey` with `KeyEvidence::NotesOnly`) and still scores the declared key; the test-tools-only reach and the
     TEMPO/METER replacement are unchanged.
+    Status 2026-12-04 (UTC): rest fixed on main at ae422378: brief adherence is reachable from the CLI
+    (`midigenesis adherence`) and MCP (`evaluate.adherence`, tool count 76); a plan TEMPO or METER that differs from
+    the brief is announced and the brief's value is kept unless the person chooses the plan's
+    (`src/orchestration/llm_song_plan.cpp`, `divergenceText`).
 12. **C06 revision loop:** the shipped loop's reviser is deterministic seeded regeneration
     (`src/orchestration/revision_specialist.cpp:192-199`); its check is distance from the song's own median
     (`src/analysis/localization.cpp:136-147`), not a brief constraint; the critic receives brief constraints but does
@@ -109,6 +113,9 @@ the paper, should change, the item is also planned as a Round 6 feature (R6 them
     `critique-iteration.md`, `docs/guides/ai-composer.md`, header comments): seeded regeneration, not located repair;
     deviation from the piece's own median; the critic lists intent constraints but does not evaluate them. No behaviour
     change; product entry point pending. The paper's description (manuscript Section 5.8, node C06) was already correct.
+    Status 2026-12-04 (UTC): product route added on main at ae422378: `midigenesis_ws compose` (and the MCP
+    workspace tool) runs the offline full-song workflow with its critique/revision rounds, each kept round a candidate
+    on its own draft branch, main unchanged. The reviser is still seeded regeneration against the piece's own median.
 13. **C13:** CLI `analyze` reports 39 of about 110 metrics (`src/cli/main.cpp:204-235`); MG-622 guards cover the MCP
     evolve tools, but CLI `campaign` evolves on the unguarded composite (`src/evolution/campaign.cpp:160-164`); four
     different rules handle unknown values (Pareto incomparable, variant ranking last, QD imputes 0.5, composite

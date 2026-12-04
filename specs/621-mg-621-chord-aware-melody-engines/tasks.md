@@ -152,3 +152,13 @@ Dependencies: T046 -> T047 -> T048, T049 -> T050 -> T051.
 ## Phase 16: Convergence
 
 - [X] T053 Write the track-level `chord_snap = 1` in src/mgl/authored_leads.cpp when every engine of the lead takes the parameter, no track-level value exists and only some IN blocks set it explicitly (block values win over the track value, so they stay), so sections without an IN block are snapped too; update the track-level rule in specs/621-mg-621-chord-aware-melody-engines/data-model.md and cover the case in tests/core_standalone/authored_leads_check.cpp per FR-019 (partial)
+
+## Follow-up (2026-12-03, paper/code mismatch item 15)
+
+- [X] F001 The contour engines' fractional `density` keeps its rounding down (fixture hashes unchanged) but is no longer
+  silent: `ParamSpec::truncated` marks it, MGL validation (track PARAM and IN-block PARAM) warns
+  `mgl.sem.param_truncated` ("played as 2", hint "write 2 or 3"), and the parameter description states the rounding.
+  Out-of-range values were already refused (`mgl.sem.param_range`). The drum engines' `energy` description now states
+  the exact thresholds generateDrums uses (MG-041; engine unchanged). Checked by core.chord_aware_engines steps
+  truncated_density and drum_energy. Evidence: .autonomy/evidence/MG-621/fix-item15-density-drum-energy-{red,green}.log.
+  spec.md and plan.md are left as gated.
