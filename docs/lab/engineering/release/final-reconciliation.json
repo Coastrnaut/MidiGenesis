@@ -1,7 +1,7 @@
 {
   "schema": "midigenesis.final_reconciliation",
   "version": 1,
-  "revision": "cda2de558b9478da8ae0eb28f0b9239a3a4cf0c9",
+  "revision": "7be640c2209ca2f92fc35eae6c15f224e649e9e2",
   "result": "incomplete",
   "plan_count": 869,
   "ledger_count": 869,
@@ -15,8 +15,8 @@
   },
   "states": {
     "blocked": 2,
-    "pass": 664,
-    "pending": 203
+    "pass": 666,
+    "pending": 201
   },
   "not_passed": [
     {
@@ -30,12 +30,6 @@
       "name": "Release candidate",
       "state": "blocked",
       "spec_dir": null
-    },
-    {
-      "id": "MG-666",
-      "name": "Preregistered experiment runner",
-      "state": "pending",
-      "spec_dir": true
     },
     {
       "id": "MG-667",
@@ -66,12 +60,6 @@
       "name": "Recurrence ceilings and guards on campaigns",
       "state": "pending",
       "spec_dir": false
-    },
-    {
-      "id": "MG-673",
-      "name": "TENSION and CADENCE realisation",
-      "state": "pending",
-      "spec_dir": true
     },
     {
       "id": "MG-674",
@@ -1251,9 +1239,9 @@
     }
   ],
   "evidence": {
-    "passed": 664,
-    "checks_verified": 4684,
-    "logs_verified": 472,
+    "passed": 666,
+    "checks_verified": 4696,
+    "logs_verified": 478,
     "real_passes": 16,
     "round1_outside_history": 130,
     "round1_revisions_outside_history": 15
@@ -1682,21 +1670,19 @@
     "note": "none: the ledger declares the Round 3 extension (ledger round6: 643 + 184 + 42 amendment record(s) (MG-828..MG-869))"
   },
   "history": {
-    "revision": "cda2de558b9478da8ae0eb28f0b9239a3a4cf0c9",
-    "commits": 2650,
+    "revision": "7be640c2209ca2f92fc35eae6c15f224e649e9e2",
+    "commits": 2654,
     "attribution_findings": 0,
     "wording_findings": 0
   },
   "errors": [],
   "next_actions": [
     "Lead: release readiness verdict is no-go (areas: workspace go, provider go, performance no-go, accessibility go, faults go, journeys go, docs go, ci no-go, licensing hold, round4 go, round5 go); see docs/lab/engineering/release/release-readiness.md. Release stays on HOLD.",
-    "Lead: land, gate and record MG-666 (Preregistered experiment runner); ledger state is pending.",
     "Lead: land, gate and record MG-667 (Registry-wide metric report engine and seed variance); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
     "Lead: land, gate and record MG-668 (Adherence instrument in the studio CLI and MCP); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
     "Lead: land, gate and record MG-669 (Originality screen as a product command); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
     "Lead: land, gate and record MG-670 (Plan replay and reproduce for MGL songs); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
     "Lead: land, gate and record MG-671 (Recurrence ceilings and guards on campaigns); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
-    "Lead: land, gate and record MG-673 (TENSION and CADENCE realisation); ledger state is pending.",
     "Lead: land, gate and record MG-674 (Brief-constraint re-check gate); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
     "Lead: land, gate and record MG-675 (Planted-transform suite); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
     "Lead: land, gate and record MG-676 (Archive data-only renders and cross-version fixture); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
@@ -1996,11 +1982,11 @@
       "ids": "MG-644..MG-869",
       "plan": "docs/lab/engineering/autocreator.md",
       "states": {
-        "pass": 23,
-        "pending": 203
+        "pass": 25,
+        "pending": 201
       },
-      "passed": 23,
-      "source_revisions": 6
+      "passed": 25,
+      "source_revisions": 7
     }
   ],
   "evidence_index": {
