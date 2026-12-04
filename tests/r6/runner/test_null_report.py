@@ -1,6 +1,7 @@
 """MG-666 governance.r6_runner_null_report: a planted no-effect contrast gives outcome null with estimate, interval,
 raw p and the MDE stated; a planted no-data entry gives not_estimable with its reason and coverage table and never the
 null wording; an analysis result without the MDE is rejected (exit 5, not_run: invalid_result naming mde)."""
+import json
 import re
 import sys
 from pathlib import Path
@@ -42,6 +43,11 @@ def main():
             f.append("E91 result.md uses the null wording")
         if res.get("paper_consequence") is not None:
             f.append("E91 quotes a paper consequence")
+        ex = [json.loads(x) for x in pl.read(pl.dry_dir("E91"), "attempts.jsonl").splitlines() if '"exclusion"' in x]
+        if len(ex) != 1 or "pre-declared" not in ex[0].get("reason", "") or res.get("exclusions") != 1:
+            f.append(f"E91 exclusion not logged: {ex} {res.get('exclusions')}")
+        if pl.read(pl.dry_dir("E91"), "manifest.json").get("exclusions") != 1:
+            f.append("E91 manifest exclusion count")
         if "| arm | recorded | required |" not in md or "Not estimable" not in md.replace("not estimable", "Not estimable"):
             f.append("E91 coverage table not rendered")
 
