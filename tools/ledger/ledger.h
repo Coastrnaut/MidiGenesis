@@ -35,11 +35,18 @@ struct LoadedLedger {
 LoadedLedger loadLedger(const fs::path& p);
 // json.dumps(doc, indent=2) + "\n" with the given line ending form.
 std::string serializeLedger(const Value& doc, bool crlf);
+// ledger.py save(): sets the top-level updated_utc to `now`, writes <ledger>.json.tmp and renames it over the ledger.
+void saveLedger(const fs::path& ledger, Value& doc, bool crlf, const std::string& now);
+// str(Path(s)) for a relative or absolute path text: platform separators, "." and empty parts dropped.
+std::string pyPathStr(const std::string& s);
 
 struct PlanFeature {
     std::string id;
-    bool hasPredecessors = false;
+    std::string name;                  // heading text after " — ", stripped
+    std::optional<std::string> phase;  // the last "### Phase — " heading before it (None before the first)
+    bool hasPredecessors = false;      // the dependency line matched ("predecessors" in the entry)
     std::vector<std::string> predecessors;
+    std::string slug, scope, acceptance;  // from the dependency line (only when hasPredecessors)
 };
 // parse_spec(): every plan document in ID order; throws PythonError on a missing or non-UTF-8 required document.
 std::vector<PlanFeature> parseSpec(const Paths& paths);
