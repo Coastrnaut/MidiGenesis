@@ -155,7 +155,7 @@ class ExtendCliTest(unittest.TestCase):
         self.assertFalse(self.ledger.with_suffix(".json.tmp").exists())
 
     def test_unsupported_round(self):
-        r = run(self.ledger, "extend", "--round", "6")  # MG-612: rounds 4 and 5 are supported
+        r = run(self.ledger, "extend", "--round", "7")  # MG-644: rounds 4, 5 and 6 are supported
         self.assertEqual(r.returncode, 2, r.stdout + r.stderr)
 
     def test_manifest_check_and_write(self):
