@@ -962,7 +962,7 @@
      "limitations": "Qualitative, non-representative US-based sample; about generative AI in music generally, not MidiGenesis; review-round15-ethics: partial.",
      "cache_file": "verify/ethics/herington2025.pdf",
      "cache_sha256": "2d5d2a1dd4fe69314831ef83dfc81895bf47cb195ac878343a7d53959e530e9b",
-     "revision": "RP-179",
+     "revision": 4,
      "redteam_note": "RP-179 ethics-05",
      "music_domain": true
     }

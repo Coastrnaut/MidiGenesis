@@ -352,7 +352,7 @@
      "locator": "AIES abstract (p.1); Introduction (pp.1-2); region-wise section",
      "finding": "Over more than one million hours of audio datasets and 200+ papers, about 86% of dataset hours and over 88% of researchers (AIES abstract; 93% of papers in the Introduction) focus on Global North music; Global South genres are 14.6% of data hours; about 51% of surveyed papers are symbolic generation, which the authors argue cannot capture improvisation, ornamentation and microtonality.",
      "bearing": "Scope, not measure validity (verifier: partial): the field's data and research base is skewed toward Global North music, which motivates stating the repertoire scope of chord-relative pitch measures; the paper does not test chord-tone, consonance or tonal-distance measures. Cited for the skew only.",
-     "revision": "RP-179",
+     "revision": 4,
      "redteam_note": "RP-179 mir-04",
      "music_domain": true
     }

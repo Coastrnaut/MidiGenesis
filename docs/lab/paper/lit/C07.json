@@ -314,7 +314,7 @@
      "locator": "Abstract; Sec 2.3 p.2; Sec 4.5, Table 3, Fig 3; Sec 4.7 and 5.7 (Git arm); Table 5",
      "finding": "In a LaTeX stress test with injected faults, whole-file replacement committed 0 faults but completed 8 of 179 tasks, while managed version-bound contracts completed 161/180 and 151/180 with 0 faults; the preregistered decision was inconclusive and the text does not state why whole-file replacement fails.",
      "bearing": "Measured non-music analogue of the protection/completion trade-off of a coarse check; mapping it to MidiGenesis's whole-score commit against the branch head is an inference, not a finding (review-round15-systems: partial).",
-     "revision": "RP-179",
+     "revision": 4,
      "redteam_note": "RP-179 systems-01",
      "music_domain": false
     },
@@ -329,7 +329,7 @@
      "locator": "Abstract; Sec 1 p.2; Sec 7 and Fig 5",
      "finding": "On ten contended two-agent workloads, optimistic concurrency aborted 0.95 times per trial at 1.83 times serial token cost (2.33 worst), each abort billing discarded work again; 2PL deadlocked 0.81 times per trial; CoAgent stayed within 5% of serial correctness at 1.15 times tokens.",
      "bearing": "Refusals of LLM proposals waste paid inference; here an abort restarts a whole agent run, while MidiGenesis refuses one proposal without resend, so only the direction transfers (review-round15-systems: partial).",
-     "revision": "RP-179",
+     "revision": 4,
      "redteam_note": "RP-179 systems-10",
      "music_domain": false
     },
@@ -344,7 +344,7 @@
      "locator": "Abstract; Sec 1 contribution list and cost summary p.2",
      "finding": "Formalises stale generation (output committed from state that changed during generation) among four anomalies in TLA+, reproduces a silent lost update, and reports 8% token overhead for snapshot isolation on one workload and 1.6-2.3 times for pessimistic locking.",
      "bearing": "Context: stale LLM proposals are a real anomaly class and prevention has a token cost; says nothing about whole-head comparison or false refusals (single-author preprint; review-round15-systems: partial).",
-     "revision": "RP-179",
+     "revision": 4,
      "redteam_note": "RP-179 systems-10",
      "music_domain": false
     }
@@ -1335,7 +1335,7 @@
      "locator": "Table 3 p.5; Fig 3; Sec 5.7 family breakdown",
      "finding": "In LaTeX repositories, version-bound scoped contracts committed 0 of the injected out-of-scope and preservation faults, while unguarded exact and content-bound patching committed 132 and 120; a Git three-way arm committed 123, none in the version-drift and same-file concurrency families.",
      "bearing": "Supports the containment half of R4 by analogy (scope checks contain injected out-of-scope changes) but measures injected faults, not leakage rates of model-written rewrites; LaTeX, three small editor models, inconclusive preregistered decision (review-round15-systems: partial, not counted).",
-     "revision": "RP-179",
+     "revision": 4,
      "redteam_note": "RP-179 systems-01",
      "music_domain": false
     },
@@ -1350,7 +1350,7 @@
      "locator": "Sec 2; Sec 3.1 Table 1; Sec 3.2; p.6 (melody preservation against a regenerating baseline)",
      "finding": "An LLM routes conversational edit requests to a deterministic symbolic engine that edits the current piece; feature edits were applied in 61 of 64 single-turn and 36 of 36 multi-turn cases, and melody preservation across turns was about 2-3 times that of a basic regenerating baseline.",
      "bearing": "Context for the contrast between deterministic edits of the current state and regeneration; the edits are global feature changes, not region-scoped, preservation is shown only in a figure against one baseline, and there is no lock or stale check (review-round15-hci: partial).",
-     "revision": "RP-179",
+     "revision": 4,
      "redteam_note": "RP-179 hci-10 (context; manuscript item by the lead)",
      "music_domain": true
     }

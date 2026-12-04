@@ -319,7 +319,7 @@
      "locator": "Abstract; Sec 1 (p.2); Table 1 (p.6, mean of 3 runs)",
      "finding": "With Codex, PAL (the LLM writes a Python program, an interpreter computes the answer) beat PaLM-540B chain-of-thought on GSM8K by 15.1 points and Codex chain-of-thought on GSM-HARD by 38.1 points, over 13 arithmetic, symbolic and algorithmic tasks.",
      "bearing": "Context (verifier: partial, indirect): delegating execution to a deterministic program is an established pattern outside music, so the pattern is prior work; it does not test R1's music premise (checkable musical attributes, stacked constraints), and the GSM8K headline crosses models.",
-     "revision": "RP-179",
+     "revision": 4,
      "redteam_note": "RP-179 agents-01",
      "music_domain": false
     }
@@ -1484,7 +1484,7 @@
      "locator": "Abstract; Sec 1 pp.1-2 and footnote 2",
      "finding": "Position paper with no new measurement: argues that autoregressive LLMs cannot plan or self-verify on their own and proposes LLM-Modulo frameworks in which candidates pass external model-based verifiers in a bi-directional loop; it criticises using LLMs only as translators into a symbolic form for external solvers, citing Logic-LM among such efforts.",
      "bearing": "A position against one-way translator-plus-solver pipelines (the class C01's plan-then-compile belongs to) in favour of external critics; cited as a position, not as the same pattern as PAL or Logic-LM. Verified in review-round15-agents under C04-R3 (partial, indirect).",
-     "revision": "RP-179",
+     "revision": 4,
      "redteam_note": "RP-179 agents-01",
      "music_domain": false
     }

@@ -241,7 +241,7 @@
      "locator": "Abstract; Sec 1 (pp.1-2); Sec 3.1 Item Collection (pp.2-3)",
      "finding": "Of 648 ISMIR papers 2020-2025, 150 concerned music generation (selected by an LLM classifier on abstracts); only 5 of the 150 linked working copies of their listening-test questionnaires, and participant numbers, rating scales and dimensions varied widely.",
      "bearing": "Field-level weakness of subjective protocols; it does not examine the two listening studies R1 relies on, so it lowers confidence in rated evidence generally (review-round15-stats: partial).",
-     "revision": "RP-179",
+     "revision": 4,
      "redteam_note": "RP-179 stats-11",
      "music_domain": true
     }
