@@ -17,7 +17,7 @@ src/ai/claude_connect.cpp, commits 62e208aa and 3196e3e5). This feature closes w
    connect also carries `ConnectResult::announcement = "model not pinned; using <id>"`, which is put first in
    `ConnectResult::notices` so the existing connect surface shows it before any message call.
 2. The capability-probe result comes from src/ai/model_parameters.cpp (`capabilityProbeResult()` returns the constant
-   `not_probed`: MidiGenesis sends no probe request; capabilities are declared from the Models API or the documented
+   `kCapabilityProbeNotProbed` = `not_probed`, declared in claude_connect.h because model_parameters.h includes it: MidiGenesis sends no probe request; capabilities are declared from the Models API or the documented
    capability table, the existing contract of include/midigenesis/ai/provider.h).
 3. The session audit (src/ai/audit.cpp) gets `SessionAudit::modelSelection` (JSON `model_selection`, the run-record
    fragment) and four new per-record fields `selection`, `pinned_model`, `pin_held`, `capability_probe`, added to
@@ -93,6 +93,7 @@ docs/guides/privacy-security.md             # Recorded fields table
 tests/core_standalone/r6_pin_model_check.cpp
 tests/r6/pin_model/models.json, models_newer.json
 tests/core/CMakeLists.txt                   # core.r6_pin_model
+tests/gui/test_connect_claude_dialog.cpp    # existing suite: expects the announcement after the connected status
 ```
 
 **Structure Decision**: single project; all code in mg_core `ai` (Qt-free). audit.cpp is touched beyond the prompt's
