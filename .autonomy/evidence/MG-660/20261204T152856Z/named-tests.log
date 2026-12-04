@@ -1,0 +1,57 @@
+UpdateCTestConfiguration  from :C:/GIT/MidiGenesis/.claude/worktrees/slot-1/DartConfiguration.tcl
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-1/build/windows-msvc
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 39
+    Start 39: core.r6_tool_result_redaction
+
+39: Test command: C:\GIT\MidiGenesis\.claude\worktrees\slot-1\build\windows-msvc\Release\mg_core_tests.exe "r6_tool_result_redaction_check"
+39: Working Directory: C:/GIT/MidiGenesis/.claude/worktrees/slot-1/build/windows-msvc/tests
+39: Environment variables: 
+39:  MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+39: Environment variable modifications: 
+39:  PATH=path_list_prepend:C:/Qt/6.11.1/msvc2022_64/bin
+39: Test timeout computed to be: 600
+test 40
+    Start 40: core.r6_loopback_bind_check
+
+40: Test command: C:\GIT\MidiGenesis\.claude\worktrees\slot-1\build\windows-msvc\Release\mg_core_tests.exe "r6_loopback_bind_check"
+40: Working Directory: C:/GIT/MidiGenesis/.claude/worktrees/slot-1/build/windows-msvc/tests
+40: Environment variables: 
+40:  MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+40: Environment variable modifications: 
+40:  PATH=path_list_prepend:C:/Qt/6.11.1/msvc2022_64/bin
+40: Test timeout computed to be: 600
+39: planted values: 19, leaked: 0
+39: report: secrets 15 emails 1 paths 2 personal 1 truncated 1
+39: r6_tool_result_redaction_check: OK
+1/2 Test #39: core.r6_tool_result_redaction ....   Passed    0.01 sec
+40: US2-1: 2 warning(s)
+40:   ai.local.bind_all_interfaces 0.0.0.0: The local model server listens on 0.0.0.0 (every network interface), so other computers on the network can reach it; the studio asks for your consent before contacting it.
+40:   ai.local.bind_all_interfaces ::: The local model server listens on :: (every network interface), so other computers on the network can reach it; the studio asks for your consent before contacting it.
+40: US2-2: 1 warning(s)
+40:   ai.local.bind_non_loopback 192.168.1.20: The local model server listens on 192.168.1.20, which is not a loopback address, so other computers may reach it; the studio asks for your consent before contacting it.
+40: US2-3: 1 warning(s)
+40:   ai.local.resolves_non_loopback 192.168.1.30: The local model server address resolves to 192.168.1.30, which is not a loopback address of this computer; requests could leave this computer, so the studio asks for your consent first.
+40: US2-4: 1 warning(s)
+40:   ai.local.bind_unknown localhost: The local model server address "localhost" was not resolved, so it is not known to be on this computer only; the studio asks for your consent before contacting it.
+40: relay suffixes flagged: 21 of 21
+40: US3-1: 3 warning(s)
+40:   ai.host.relay_endpoint abc123.ngrok-free.app: The host abc123.ngrok-free.app belongs to the public relay service ngrok, which forwards requests to another computer you cannot see; review it before allowing it.
+40:   ai.host.relay_endpoint my-tunnel.trycloudflare.com: The host my-tunnel.trycloudflare.com belongs to the public relay service Cloudflare quick tunnel, which forwards requests to another computer you cannot see; review it before allowing it.
+40:   ai.host.relay_endpoint x.loca.lt: The host x.loca.lt belongs to the public relay service localtunnel, which forwards requests to another computer you cannot see; review it before allowing it.
+40: US3-3: 0 warning(s)
+40: r6_loopback_bind_check: OK
+2/2 Test #40: core.r6_loopback_bind_check ......   Passed    0.01 sec
+
+The following tests passed:
+	core.r6_tool_result_redaction
+	core.r6_loopback_bind_check
+
+100% tests passed out of 2
+
+Total Test time (real) =   0.11 sec

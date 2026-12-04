@@ -1,0 +1,82 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-1/build/windows-msvc
+    Start 38: core.r6_tool_result_redaction
+    Start 39: core.r6_loopback_bind_check
+1/2 Test #38: core.r6_tool_result_redaction ....***Failed  Required regular expression not found. Regex=[r6_tool_result_redaction_check: OK
+]  0.08 sec
+leaked planted value: plainkey-value-111
+leaked planted value: acc-value-222
+leaked planted value: pw-value-333
+leaked planted value: sec-value-444
+leaked planted value: auth-value-555
+leaked planted value: sk-proj-FAKEabcdefghijklmnopqrstuvwx
+leaked planted value: ghp_FAKEabcdefghijklmnopqrstuvwxyz0123
+leaked planted value: AKIAFAKEFAKEFAKE1234
+leaked planted value: xoxb-FAKE-1234567890-abcdef
+leaked planted value: INPUTfake99887766
+leaked planted value: input-key-666
+planted values: 19, leaked: 11
+FAIL a planted secret reached the payload
+report: secrets 4 emails 1 paths 2 personal 1 truncated 1
+FAIL credential field replaced: api_key
+FAIL credential field replaced: access_token
+FAIL credential field replaced: password
+FAIL credential field replaced: secret
+FAIL credential field replaced: authorization
+FAIL four third-party keys replaced (got 0)
+FAIL input credential value replaced
+FAIL input string redacted
+r6_tool_result_redaction_check: 9 failures
+
+2/2 Test #39: core.r6_loopback_bind_check ......***Failed  Required regular expression not found. Regex=[r6_loopback_bind_check: OK
+]  0.01 sec
+FAIL classify 0.0.0.0 -> loopback, expected wildcard
+FAIL classify :: -> loopback, expected wildcard
+FAIL classify [::] -> loopback, expected wildcard
+FAIL classify 192.168.1.20 -> loopback, expected non_loopback
+FAIL classify 10.0.0.1 -> loopback, expected non_loopback
+FAIL classify 128.0.0.1 -> loopback, expected non_loopback
+FAIL classify ::ffff:10.0.0.1 -> loopback, expected non_loopback
+FAIL classify fe80::1%eth0 -> loopback, expected non_loopback
+FAIL classify 2001:db8::1 -> loopback, expected non_loopback
+FAIL classify garbage -> loopback, expected invalid
+FAIL classify 256.1.1.1 -> loopback, expected invalid
+FAIL classify 1.2.3 -> loopback, expected invalid
+FAIL classify  -> loopback, expected invalid
+FAIL classify localhost -> loopback, expected invalid
+FAIL classify 1:2:3:4:5:6:7:8:9 -> loopback, expected invalid
+FAIL classify ::1:: -> loopback, expected invalid
+US2-1: 0 warning(s)
+FAIL US2-1 bind_all_interfaces for 0.0.0.0 and ::
+FAIL US2-1 consent required
+US2-2: 0 warning(s)
+FAIL US2-2 bind_non_loopback
+FAIL US2-2 consent required
+US2-3: 0 warning(s)
+FAIL US2-3 resolves_non_loopback
+FAIL US2-3 consent required despite remote=false
+FAIL US2-3 localhost also resolving to a LAN address
+FAIL unparseable resolved address fails closed
+US2-4: 0 warning(s)
+FAIL US2-4 bind_unknown
+FAIL US2-4 consent required
+FAIL empty observation is not proven loopback
+FAIL fixed relay list has 21 entries (got 0)
+relay suffixes flagged: 0 of 0
+US3-1: 0 warning(s)
+FAIL US3-1 three relay hosts flagged
+FAIL US3-1 ngrok flagged
+FAIL US3-1 cloudflare flagged (case, trailing dot)
+FAIL US3-1 origin form flagged
+FAIL US3-1 ngrok named
+US3-3: 0 warning(s)
+r6_loopback_bind_check: 33 failures
+
+
+0% tests passed, 2 tests failed out of 2
+
+Total Test time (real) =   0.88 sec
+
+The following tests FAILED:
+	 38 - core.r6_tool_result_redaction (Failed)
+	 39 - core.r6_loopback_bind_check (Failed)
+Errors while running CTest
