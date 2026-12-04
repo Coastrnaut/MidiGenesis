@@ -943,7 +943,8 @@
     {
      "finding": "OpenAlex rerun (T015): Géré et al. 2025 flag 100 of 235 ASAP MusicXML scores (about 42%), 65 (28%) for duration type versus timeline duration conflicts; MuseScore, Dorico and Verovio render the same faulty file differently.",
      "response": "Narrowed, already within the claim: C08 claims only that named tools read the files and that differences are enumerable for a named tool and metric. The qualifier now states that MusicXML duration fields conflicted in 28% of 235 ASAP scores, so a MusicXML reading counts only after structural validation (checkMusicXmlStructure for our exports) and for a named reader.",
-     "action": "node qualifier extended (argument-nodes/C08.md)"
+     "action": "node qualifier extended (argument-nodes/C08.md)",
+     "answer_type": "b"
     }
    ],
    "review_response": [

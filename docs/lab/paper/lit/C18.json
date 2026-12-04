@@ -300,7 +300,8 @@
     {
      "finding": "OpenAlex rerun (T016): Batlle-Roca et al. 2026: experts agree substantially on melody matches (>85%), less on harmony and timbre, but audio metrics align only partially and per attribute; Yuan et al. 2020 and MelodySim 2025 (read; redteam items, not merged) are mixed in the same direction.",
      "response": "Narrowed: low agreement holds for global similarity ratings; attribute-level expert agreement can be substantial (melody) but depends on attribute and source, and a screen is valid only for the attribute it measures. The claim already promises no listener-validated screen.",
-     "action": "node qualifier extended (argument-nodes/C18.md)"
+     "action": "node qualifier extended (argument-nodes/C18.md)",
+     "answer_type": "b"
     }
    ],
    "revised_text_before_round4": "Because real albums show measurable within-album spectral (MFCC) similarity in audio, larger than the artist effect, which the authors attribute largely to production and mastering and which disappears in rhythm-level features; no study shows that a symbolic instrument palette produces this consistency or that listeners perceive it as a shared sound, so a MIDI palette constraint is a stated design setting, not an empirically grounded coherence device.",
@@ -1443,7 +1444,8 @@
     {
      "finding": "OpenAlex rerun (T016): Batlle-Roca et al. 2026: experts agree substantially on melody matches (>85%), less on harmony and timbre, but audio metrics align only partially and per attribute; Yuan et al. 2020 and MelodySim 2025 (read; redteam items, not merged) are mixed in the same direction.",
      "response": "Narrowed: low agreement holds for global similarity ratings; attribute-level expert agreement can be substantial (melody) but depends on attribute and source, and a screen is valid only for the attribute it measures. The claim already promises no listener-validated screen.",
-     "action": "node qualifier narrowed (argument-nodes/C18.md)"
+     "action": "node qualifier narrowed (argument-nodes/C18.md)",
+     "answer_type": "b"
     }
    ],
    "revised_text_before_round4": "Because similarity screens detect exact or near-exact copying with measured, method-dependent floors (for example recall 0.34-0.41 at precision about 0.9 for duplicate MIDI versions, and 5-10% exact copying in audio), while transposed or mode-changed copies were caught only by tool-assisted expert search and inconsistently, and the underlying similarity measures agree poorly with listeners; a passing screen therefore bounds near-verbatim duplication only and does not certify that album tracks are diverse.",
