@@ -54,7 +54,7 @@ switched checks stay green.
 - [ ] T021 Test-count check: `ctest --preset windows-msvc-release -N -R "^(governance\.oracle_independence|governance\.r6_oracle_stats_parity)"` gives Total Tests: 2
 - [ ] T022 Run the named tests plus the seven switched checks in windows-msvc-release; core-release build and tests skipped (B6, the gate covers them)
 - [ ] T023 Merge main, Release build, full Release ctest (`-j 8`, below normal); rerun load timeouts alone; record counts
-- [ ] T024 Write `.autonomy/evidence/MG-863/evidence.md` (commands, exit codes, log sha256, revision); confirm checklists have 0 unchecked items
+- [ ] T024 Write `.autonomy/evidence/MG-863/evidence.md` (commands, exit codes, log sha256, revision) including a scan of `tests/oracles/stats/` showing no `windows.h`, `cmd` or `powershell` (FR-010); confirm checklists have 0 unchecked items
 - [ ] T025 Final report (P9)
 
 ## Dependencies
