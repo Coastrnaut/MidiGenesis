@@ -1,0 +1,108 @@
+UpdateCTestConfiguration  from :C:/GIT/MidiGenesis/.claude/worktrees/slot-8/DartConfiguration.tcl
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-8/build/windows-msvc
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 42
+    Start 42: core.r6_tension_realised
+
+42: Test command: C:\GIT\MidiGenesis\.claude\worktrees\slot-8\build\windows-msvc\Release\mg_core_tests.exe "r6_tension_realised_check" "C:/GIT/MidiGenesis/.claude/worktrees/slot-8/tests/fixtures"
+42: Working Directory: C:/GIT/MidiGenesis/.claude/worktrees/slot-8/build/windows-msvc/tests
+42: Environment variables: 
+42:  MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+42: Environment variable modifications: 
+42:  PATH=path_list_prepend:C:/Qt/6.11.1/msvc2022_64/bin
+42: Test timeout computed to be: 600
+test 43
+    Start 43: core.r6_cadence_realised
+
+43: Test command: C:\GIT\MidiGenesis\.claude\worktrees\slot-8\build\windows-msvc\Release\mg_core_tests.exe "r6_cadence_realised_check"
+43: Working Directory: C:/GIT/MidiGenesis/.claude/worktrees/slot-8/build/windows-msvc/tests
+43: Environment variables: 
+43:  MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+43: Environment variable modifications: 
+43:  PATH=path_list_prepend:C:/Qt/6.11.1/msvc2022_64/bin
+43: Test timeout computed to be: 600
+43: cadence points 480: lead met 480, bass met 480, keys met 480 (every role with a note there)
+43: r6_cadence_realised_check: OK
+1/2 Test #43: core.r6_cadence_realised .........   Passed    0.15 sec
+42: main-01.mgl seed 1: sections 6 rho 1.000 (density 1.000 register 1.000 dynamics 0.943)
+42: main-01.mgl seed 2: sections 6 rho 1.000 (density 1.000 register 1.000 dynamics 0.943)
+42: main-01.mgl seed 3: sections 6 rho 1.000 (density 1.000 register 1.000 dynamics 0.943)
+42: main-02.mgl seed 1: sections 6 rho 0.943 (density 0.899 register 1.000 dynamics 0.943)
+42: main-02.mgl seed 2: sections 6 rho 0.943 (density 0.899 register 1.000 dynamics 0.943)
+42: main-02.mgl seed 3: sections 6 rho 0.943 (density 0.899 register 0.943 dynamics 0.943)
+42: main-03.mgl seed 1: sections 6 rho 1.000 (density 0.941 register 1.000 dynamics 0.943)
+42: main-03.mgl seed 2: sections 6 rho 1.000 (density 0.941 register 1.000 dynamics 0.943)
+42: main-03.mgl seed 3: sections 6 rho 1.000 (density 0.941 register 1.000 dynamics 0.943)
+42: main-04.mgl seed 1: sections 7 rho 0.964 (density 1.000 register 0.964 dynamics 0.964)
+42: main-04.mgl seed 2: sections 7 rho 0.964 (density 1.000 register 0.964 dynamics 0.964)
+42: main-04.mgl seed 3: sections 7 rho 0.964 (density 1.000 register 0.964 dynamics 0.964)
+42: main-05.mgl seed 1: sections 6 rho 0.829 (density 1.000 register 0.657 dynamics 0.771)
+42: main-05.mgl seed 2: sections 6 rho 0.829 (density 1.000 register 0.657 dynamics 0.771)
+42: main-05.mgl seed 3: sections 6 rho 0.829 (density 1.000 register 0.657 dynamics 0.829)
+42: main-06.mgl seed 1: sections 7 rho 0.982 (density 0.741 register 0.893 dynamics 1.000)
+42: main-06.mgl seed 2: sections 7 rho 0.955 (density 0.741 register 0.786 dynamics 1.000)
+42: main-06.mgl seed 3: sections 7 rho 0.955 (density 0.741 register 0.786 dynamics 1.000)
+42: main-07.mgl seed 1: sections 4 rho 1.000 (density 1.000 register 1.000 dynamics 1.000)
+42: main-07.mgl seed 2: sections 4 rho 1.000 (density 1.000 register 1.000 dynamics 1.000)
+42: main-07.mgl seed 3: sections 4 rho 1.000 (density 1.000 register 1.000 dynamics 1.000)
+42: main-08.mgl seed 1: sections 4 rho 1.000 (density 1.000 register 1.000 dynamics 1.000)
+42: main-08.mgl seed 2: sections 4 rho 1.000 (density 1.000 register 1.000 dynamics 1.000)
+42: main-08.mgl seed 3: sections 4 rho 1.000 (density 1.000 register 1.000 dynamics 1.000)
+42: main-09.mgl seed 1: sections 4 rho 1.000 (density 1.000 register 0.800 dynamics 1.000)
+42: main-09.mgl seed 2: sections 4 rho 1.000 (density 1.000 register 0.800 dynamics 1.000)
+42: main-09.mgl seed 3: sections 4 rho 1.000 (density 1.000 register 0.800 dynamics 1.000)
+42: main-10.mgl seed 1: sections 6 rho 1.000 (density 1.000 register 0.943 dynamics 0.943)
+42: main-10.mgl seed 2: sections 6 rho 1.000 (density 1.000 register 0.943 dynamics 0.943)
+42: main-10.mgl seed 3: sections 6 rho 1.000 (density 1.000 register 0.943 dynamics 0.943)
+42: main-11.mgl seed 1: sections 5 rho 1.000 (density 0.894 register 1.000 dynamics 1.000)
+42: main-11.mgl seed 2: sections 5 rho 1.000 (density 0.894 register 1.000 dynamics 1.000)
+42: main-11.mgl seed 3: sections 5 rho 1.000 (density 0.894 register 1.000 dynamics 1.000)
+42: main-12.mgl seed 1: sections 5 rho 1.000 (density 1.000 register 1.000 dynamics 1.000)
+42: main-12.mgl seed 2: sections 5 rho 1.000 (density 1.000 register 1.000 dynamics 1.000)
+42: main-12.mgl seed 3: sections 5 rho 1.000 (density 1.000 register 0.900 dynamics 1.000)
+42: main-16.mgl seed 1: sections 5 rho 0.975 (density 0.975 register 0.900 dynamics 1.000)
+42: main-16.mgl seed 2: sections 5 rho 0.975 (density 0.975 register 0.800 dynamics 1.000)
+42: main-16.mgl seed 3: sections 5 rho 0.975 (density 0.975 register 0.800 dynamics 1.000)
+42: main-17.mgl seed 1: sections 4 rho 1.000 (density 1.000 register 0.800 dynamics 1.000)
+42: main-17.mgl seed 2: sections 4 rho 1.000 (density 1.000 register 1.000 dynamics 1.000)
+42: main-17.mgl seed 3: sections 4 rho 1.000 (density 1.000 register 1.000 dynamics 1.000)
+42: main-19.mgl seed 1: sections 5 rho 0.975 (density 0.894 register 0.800 dynamics 1.000)
+42: main-19.mgl seed 2: sections 5 rho 0.975 (density 0.894 register 0.800 dynamics 1.000)
+42: main-19.mgl seed 3: sections 5 rho 0.975 (density 0.894 register 0.800 dynamics 1.000)
+42: main-20.mgl seed 1: sections 5 rho 0.975 (density 0.975 register 0.900 dynamics 1.000)
+42: main-20.mgl seed 2: sections 5 rho 0.975 (density 0.667 register 0.900 dynamics 0.900)
+42: main-20.mgl seed 3: sections 5 rho 0.975 (density 0.975 register 0.900 dynamics 1.000)
+42: main-21.mgl seed 1: sections 5 rho 0.975 (density 0.894 register 0.900 dynamics 1.000)
+42: main-21.mgl seed 2: sections 5 rho 0.975 (density 0.894 register 0.800 dynamics 1.000)
+42: main-21.mgl seed 3: sections 5 rho 0.975 (density 0.894 register 0.800 dynamics 0.900)
+42: main-22.mgl seed 1: sections 4 rho 1.000 (density 1.000 register 0.800 dynamics 1.000)
+42: main-22.mgl seed 2: sections 4 rho 1.000 (density 1.000 register 1.000 dynamics 1.000)
+42: main-22.mgl seed 3: sections 4 rho 1.000 (density 1.000 register 0.800 dynamics 1.000)
+42: main-23.mgl seed 1: sections 4 rho 1.000 (density 1.000 register 0.600 dynamics 1.000)
+42: main-23.mgl seed 2: sections 4 rho 1.000 (density 1.000 register 0.800 dynamics 1.000)
+42: main-23.mgl seed 3: sections 4 rho 1.000 (density 1.000 register 0.600 dynamics 1.000)
+42: main-24.mgl seed 1: sections 4 rho 1.000 (density 1.000 register 0.800 dynamics 1.000)
+42: main-24.mgl seed 2: sections 4 rho 1.000 (density 1.000 register 0.800 dynamics 1.000)
+42: main-24.mgl seed 3: sections 4 rho 1.000 (density 1.000 register 0.800 dynamics 1.000)
+42: planted songs used: 20 of 24, minimum rho 0.829
+42: pair seed 1: onsets/bar 21.62 vs 13.38, mean pitch 69.02 vs 59.78, mean velocity 86.52 vs 66.94
+42: pair seed 2: onsets/bar 20.00 vs 12.75, mean pitch 68.53 vs 59.52, mean velocity 85.69 vs 66.72
+42: pair seed 3: onsets/bar 21.00 vs 13.25, mean pitch 68.79 vs 59.29, mean velocity 87.29 vs 68.01
+42: pair seed 4: onsets/bar 21.25 vs 13.25, mean pitch 69.40 vs 59.19, mean velocity 87.00 vs 67.46
+42: pair seed 5: onsets/bar 21.38 vs 13.25, mean pitch 68.80 vs 59.22, mean velocity 86.67 vs 67.58
+42: ne_piecewise_target cue 0.9 vs 0.1: notes 57 vs 13, pitch 78.40 vs 59.77, velocity 112.56 vs 57.23
+42: r6_tension_realised_check: OK
+2/2 Test #42: core.r6_tension_realised .........   Passed    0.24 sec
+
+The following tests passed:
+	core.r6_cadence_realised
+	core.r6_tension_realised
+
+100% tests passed out of 2
+
+Total Test time (real) =   0.38 sec

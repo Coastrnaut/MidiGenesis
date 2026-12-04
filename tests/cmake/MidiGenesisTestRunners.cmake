@@ -89,6 +89,16 @@ function(_mg_test_qt_level target out_var)
 endfunction()
 
 function(mg_finalize_test_runners)
+    # Qt plugins folder of the configured kit (QT6_INSTALL_PLUGINS relative to the kit prefix), compiled into the Qt
+    # runners for a direct run without QT_PLUGIN_PATH.
+    set(MG_QT_PLUGINS_DIR "")
+    if(MG_QT_PREFIX)
+        set(_plugins_rel plugins)
+        if(QT6_INSTALL_PLUGINS)
+            set(_plugins_rel "${QT6_INSTALL_PLUGINS}")
+        endif()
+        get_filename_component(MG_QT_PLUGINS_DIR "${MG_QT_PREFIX}/${_plugins_rel}" ABSOLUTE)
+    endif()
     set(max_level 0)
     foreach(runner IN LISTS MG_TEST_RUNNERS)
         get_property(programs GLOBAL PROPERTY MG_TEST_PROGRAMS_${runner})
@@ -128,6 +138,16 @@ function(mg_finalize_test_runners)
             target_include_directories(${runner} PRIVATE "${MG_TEST_SUPPORT_DIR}")
             target_link_libraries(${runner} PRIVATE ${programs})
             mg_apply_flags(${runner})
+            # Headless start (tests/support/mg_headless.h): a Qt runner run directly from a shell uses the offscreen
+            # platform and the configured Qt plugins folder when QT_QPA_PLATFORM / QT_PLUGIN_PATH are unset, and
+            # reports a fatal Qt error on stderr instead of a dialog (governance.qt_tests_headless).
+            if(NOT runner STREQUAL "mg_core_tests")
+                target_link_libraries(${runner} PRIVATE Qt6::Core)
+                target_compile_definitions(${runner} PRIVATE MG_TEST_RUNNER_QT=1)
+                if(MG_QT_PLUGINS_DIR)
+                    target_compile_definitions(${runner} PRIVATE "MG_QT_PLUGINS_DIR=\"${MG_QT_PLUGINS_DIR}\"")
+                endif()
+            endif()
             if(link_opts)
                 list(REMOVE_DUPLICATES link_opts)
                 target_link_options(${runner} PRIVATE ${link_opts})
