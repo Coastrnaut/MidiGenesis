@@ -3275,7 +3275,7 @@
    "kind": "engineering-support",
    "priority": "P1",
    "acceptance": "docs/lab/eng-support/gate-time-profile.md with measured numbers (source log named per number), top-20 slowest tests, flaky list with run ids, and >=5 ranked proposals each with expected saving and acceptance criteria",
-   "status": "in_progress",
+   "status": "done",
    "evidence": [],
    "blockers": [],
    "spec": "specs/rp-166-gate-time-profile"
