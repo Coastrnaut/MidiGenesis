@@ -1,0 +1,2 @@
+<!-- provenance: main-23, written for MidiGenesis by a Claude Code agent session (model claude-opus-5-5) on 2026-12-04 for MG-659 (R6-004); prose composed for this project, not derived from any song, no artist imitation. The brief text is every line after this one. -->
+Write a chamber minuet-like movement in B-flat major, 3/4, 103 BPM, lasting 28 bars. Graceful phrases, a cello-like bass, a piano accompaniment, and a lead voice with ornament-free, clean contours.

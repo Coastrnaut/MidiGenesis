@@ -1,0 +1,44 @@
+{
+  "schema": "midigenesis.r6.brief_targets.v1",
+  "brief_id": "main-22",
+  "tempo_bpm": {
+    "value": 79,
+    "stated_in_text": true
+  },
+  "metre": {
+    "value": "4/4",
+    "stated_in_text": true
+  },
+  "key": {
+    "value": "Bb major",
+    "stated_in_text": true
+  },
+  "length_bars": {
+    "value": 28,
+    "stated_in_text": false
+  },
+  "sections": {
+    "value": [
+      {
+        "name": "Exposition",
+        "bars": 8
+      },
+      {
+        "name": "Episode",
+        "bars": 8
+      },
+      {
+        "name": "Return",
+        "bars": 8
+      },
+      {
+        "name": "Coda",
+        "bars": 4
+      }
+    ],
+    "stated_in_text": false
+  },
+  "hints": {
+    "genre": "chamber"
+  }
+}

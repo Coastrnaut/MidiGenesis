@@ -1,0 +1,2 @@
+<!-- provenance: main-10, written for MidiGenesis by a Claude Code agent session (model claude-opus-5-5) on 2026-12-04 for MG-659 (R6-004); prose composed for this project, not derived from any song, no artist imitation. The brief text is every line after this one. -->
+A plain folk tune in A minor, 4/4, 90 BPM. Picture acoustic guitar, a simple bass, perhaps a fiddle-like lead. Keep the harmony modest and the melody stepwise, the kind of thing that sounds old even though it is new.

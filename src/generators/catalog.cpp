@@ -371,7 +371,9 @@ void registerBuiltinStrategies(GeneratorRegistry& r) {
     // Mismatch item 15 (MG-041): the energy description states exactly what generateDrums does with the value (checked
     // by core.chord_aware_engines step drum_energy); the engine itself is unchanged, so every fixture hash stays.
     auto drumEnergy = [](const std::string& style) {
-        std::string d = "pattern energy: values from 0 to 0.5 play the same base pattern; above 0.5 adds a crash on the first beat of the first bar";
+        // MG-653 (R6-015): every value also scales hit velocities, so no range of values plays identical output.
+        std::string d = "pattern energy: every value also scales hit velocities continuously (x0.65 at 0, x1.0 at the default 0.7, x1.15 at 1); "
+                        "the pattern: values from 0 to 0.5 play the same base pattern; above 0.5 adds a crash on the first beat of the first bar";
         if (style == "four_on_floor") d += "; above 0.6 adds open hats on the off-beats of beats 2 and 4; above 0.8 adds closed hats on every other sixteenth";
         else if (style == "breakbeat") d += "; above 0.6 adds a kick on the eighth sixteenth of each bar";
         else if (style == "half_time") d += " and a kick on the seventh sixteenth of each bar";
@@ -379,10 +381,20 @@ void registerBuiltinStrategies(GeneratorRegistry& r) {
         else d += "; the crash is its only effect in this style";
         return d;
     };
-    for (const auto& style : drumStyles())
-        add(r, S("drums_" + style, "Drums: " + style, "drums", kDrums, "General MIDI drum pattern in " + style + " style with accents, ghost notes and a closing fill.",
-                 "Genre drum conventions; original patterns", {{"energy", 0.0, 1.0, 0.7, drumEnergy(style)}}),
-            [style](const StrategyInput& in, RandomStream& rng) -> R { DrumSpec s; s.style = style; s.startBar = in.startBar; s.bars = in.bars; s.energy = in.param("energy"); return generateDrums(s, in.ctx, rng); });
+    // MG-653: version 2 (outputs at non-default energies changed: versioned fixture change; the default is unchanged) and
+    // an opt-in `velocity` parameter (the discovery lab keeps sampling only energy).
+    for (const auto& style : drumStyles()) {
+        StrategyInfo drumInfo = S("drums_" + style, "Drums: " + style, "drums", kDrums, "General MIDI drum pattern in " + style + " style with accents, ghost notes and a closing fill.",
+                                  "Genre drum conventions; original patterns",
+                                  {{"energy", 0.0, 1.0, 0.7, drumEnergy(style)},
+                                   {"velocity", 0.25, 1.5, 1.0, "scales every hit velocity (1 = unchanged), independent of the pattern", false, true},
+                                   {"energy_velocity", 0.0, 1.0, 1.0,
+                                    "1 = energy also scales hit velocities continuously; 0 = pattern thresholds only (the full-song engine sets 0 because it "
+                                    "applies its own continuous section dynamics to every engine)", true, true}});
+        drumInfo.version = 2;
+        add(r, std::move(drumInfo),
+            [style](const StrategyInput& in, RandomStream& rng) -> R { DrumSpec s; s.style = style; s.startBar = in.startBar; s.bars = in.bars; s.energy = in.param("energy"); s.velocityScale = in.param("velocity"); s.energyVelocity = in.param("energy_velocity") >= 0.5; return generateDrums(s, in.ctx, rng); });
+    }
     // ---------------- rhythm family (MG-038..MG-040) ----------------
     add(r, S("euclidean_melody", "Euclidean melody", "rhythm", kLead, "Sixteenth-note Euclidean onset pattern E(k,16) carrying a stepwise scale walk on its onsets.",
              "Toussaint (2005), Euclidean rhythms; original implementation", {{"pulses", 3, 13, 7, "pulses k in E(k,16)", true}}),

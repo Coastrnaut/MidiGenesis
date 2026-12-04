@@ -375,7 +375,15 @@ CompileResult compileImpl(const Document& doc, const CompileOptions& options) {
             }
             if (auto info = reg.info(cell.engine); info.ok() && cell.energyStart)
                 for (const auto& p : info.value().params)
-                    if (p.name == "energy" && !in.params.count("energy")) in.params["energy"] = std::clamp(*cell.energyStart, p.min, p.max);
+                    if (p.name == "energy" && !in.params.count("energy")) {
+                        in.params["energy"] = std::clamp(*cell.energyStart, p.min, p.max);
+                        // MG-653: a section ENERGY handed to a drum engine keeps the threshold-only response of the
+                        // compiled plans pinned so far (corpus, Round 2 benchmark cells); `PARAM energy_velocity = 1` on the
+                        // track opts in. A PARAM energy value always gets the continuous response (engine default).
+                        bool declares = false;
+                        for (const auto& q : info.value().params) declares = declares || q.name == "energy_velocity";
+                        if (declares && !in.params.count("energy_velocity")) in.params["energy_velocity"] = 0.0;
+                    }
             // MG-636: a failing engine is replaced for this section only by the role's fallback engine, always announced.
             const RandomStream cellStream = root.substream("mgl/" + at.name + "/" + sec.name);
             gen::SectionRun run;

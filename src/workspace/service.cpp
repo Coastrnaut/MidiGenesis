@@ -8,6 +8,7 @@
 #include <set>
 
 #include "midigenesis/core/json.h"
+#include "midigenesis/workspace/revision_provenance.h"
 #include "midigenesis/workspace/schema.h"
 #include "midigenesis/workspace/storage_budget.h"
 
@@ -387,7 +388,7 @@ Result<WorkspaceService> WorkspaceService::create(WorkspaceStore& store, std::st
     root.lockHash = enc->locks.hash;
     root.author = Actor::system().label();
     root.reason = "workspace created";
-    root.engineVersion = std::string(kEngineVersion);
+    stampBuildProvenance(root);  // engine version (item 8) and build provenance (MG-645) of this build
     root.createdAt = t;
     if (auto s = w.insertRevision(root); !s.ok()) return s.error();
     if (auto s = w.setBranchHead(main.id, root.id); !s.ok()) return s.error();
@@ -520,8 +521,20 @@ Result<WorkspaceService::Prepared> WorkspaceService::prepare(StoreReader& rd, co
             if (!after.count(k)) exempt.push_back(k);
     }
     if (auto v = orch::lockViolations(base->score, req.proposed.score, exempt); !v.empty()) {
-        // MG-443: region locks are named with the person's reason.
-        return R::fail("ws.service.locked", "change alters locked material: " + describeLockViolations(base->score, v));
+        // MG-443: region locks are named with the person's reason. MG-655: a locked section also names the notes sounding
+        // in it that the change would add, remove, move or alter.
+        std::string msg = "change alters locked material: " + describeLockViolations(base->score, v);
+        for (const auto& [label, ids] : lockedSectionNoteChanges(base->score, req.proposed.score))
+            if (std::find(v.begin(), v.end(), "section:" + label) != v.end())
+                msg += "; section:" + label + " notes " + describeNoteIds(ids);
+        return R::fail("ws.service.locked", msg);
+    }
+    // MG-655 (R6-029): declared commit scope, checked with the shared scope check (also used by the selective merge).
+    if (req.declaredScope) {
+        if (auto st = validateDeclaredScope(*req.declaredScope, base->score, req.proposed.score); !st.ok()) return st.error();
+        if (auto out = outOfScopeNoteIds(base->score, req.proposed.score, *req.declaredScope); !out.empty())
+            return R::fail("ws.service.out_of_scope", "change alters " + std::to_string(out.size()) +
+                                                          " note(s) outside its declared scope: " + describeNoteIds(out));
     }
     for (const auto& p : req.mergeParents) {
         if (p == head->id) return R::fail("ws.service.merge", "the branch head is already the first parent");
@@ -663,7 +676,7 @@ Result<CommitResult> WorkspaceService::writeCommit(StoreTransaction& w, const Ch
     r.reason = request.reason;
     r.scope = request.scope;
     r.createdAt = t;
-    r.engineVersion = std::string(kEngineVersion);  // research mismatch item 8: the engine that produced this revision
+    stampBuildProvenance(r);  // research mismatch item 8 and MG-645: the engine and build that produced this revision
     r.parents.push_back(p->head.id);
     for (const auto& m : request.mergeParents) r.parents.push_back(m);
     if (auto s = w.insertRevision(r); !s.ok()) return s.error();

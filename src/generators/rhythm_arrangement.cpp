@@ -101,7 +101,14 @@ Result<std::vector<Note>> generateDrums(const DrumSpec& s, const Context& ctx, R
     if (std::find(styles.begin(), styles.end(), s.style) == styles.end()) return Result<std::vector<Note>>::fail("gen.unknown_style", "unknown drum style '" + s.style + "'");
     if (s.bars <= 0) return Result<std::vector<Note>>::fail("gen.bad_spec", "bars must be positive");
     std::vector<Note> out;
-    auto hit = [&](Tick t, int pitch, int vel) { out.push_back({0, t, 60, pitch, std::clamp(vel, 1, 127)}); };
+    // MG-653 (R6-015): no energy dead zone. Besides the pattern thresholds below, energy scales every hit velocity
+    // continuously around the default 0.7 (factor exactly 1 there, so default outputs are unchanged); velocityScale
+    // is the explicit loudness parameter. The random draws are unchanged, so onsets and keys depend only on the thresholds.
+    const double gain = (s.energyVelocity ? 1.0 + 0.5 * (s.energy - 0.7) : 1.0) * s.velocityScale;
+    auto hit = [&](Tick t, int pitch, int vel) {
+        const int v = gain == 1.0 ? vel : static_cast<int>(std::lround(vel * gain));
+        out.push_back({0, t, 60, pitch, std::clamp(v, 1, 127)});
+    };
     for (int b = s.startBar; b < s.startBar + s.bars; ++b) {
         Tick t0 = ctx.barTick(b);
         Tick step = ctx.timeMap.ticksPerBeat(b) / 4;

@@ -1,6 +1,6 @@
 # MidiGenesis — agent runbook
 
-Authoritative scope: `docs/lab/engineering/autocreator.md` (611 cumulative; Round 4 MG-582..MG-610 is the active AI-first studio plan, owner-started 2026-12-01, plus owner amendment MG-611 of 2026-12-02; Round 5 MG-612..MG-643, full songs and albums with Claude and Qwen from the research engineering plan, was approved by the owner 2026-12-03 and is planned in `docs/lab/engineering/rounds/round5/round5-plan.md`; MG-612 makes it the active plan; the Round 3 plan MG-302..MG-581 is archived in docs/lab/engineering/rounds/archive/autocreator-round3.md and earlier plans beside it; first 581 records preserved). Constitution: `.specify/memory/constitution.md`.
+Authoritative scope: `docs/lab/engineering/autocreator.md` (827 cumulative; Round 6 MG-644..MG-827, the Paper v2 evidence pack from the research Round 6 plan, started by the owner 2026-12-04 right after Round 5, is the active plan, with entries in `docs/lab/engineering/rounds/round6/round6-plan.md`, research prompts in `docs/lab/round6/prompts.md` and outputs under docs/lab/engineering/rounds/round6/; Round 5 MG-612..MG-643 is complete (32/32) and its plan is archived in docs/lab/engineering/rounds/archive/autocreator-round5.md; Round 4 MG-582..MG-611 and the Round 3 plan MG-302..MG-581 are archived beside it; prior records preserved). Constitution: `.specify/memory/constitution.md`.
 Execution ledger: `.autonomy/ledger.json` (validate with `python scripts/ledger.py validate`).
 After every ledger update regenerate `python -I scripts/feature_evidence.py` (writes docs/lab/engineering/reports/feature-evidence.md) and `python scripts/ledger.py owner-review --write` (writes docs/lab/engineering/rounds/round2/owner-review.md; CTest `governance.owner_review` fails when stale).
 Engineering plans, round folders, release, security, research register and reports live under docs/lab/engineering/ and are engineering-owned; the rest of docs/lab is research-owned.
@@ -24,6 +24,11 @@ Engineering plans, round folders, release, security, research register and repor
 - **Work autonomously with best judgement**: resolve routine and reversible decisions (including
   `/speckit-clarify` questions) with documented defaults; stop only for real blockers (rights, credentials,
   spend, tags/releases/publication, destructive operations, human-only validation).
+  **Never stop a run to ask (lesson 2026-12-04)**: overnight the lead blocked the whole run with a question about
+  MG-654's architecture allow-list, an ordinary reversible choice. During autonomous and overnight runs never ask a
+  blocking question: take the recommended option (the conservative one where a security rule is involved), record it
+  as a reversible lead decision in the commit, ROSTER and spec notes, report it in the next summary, and keep every
+  slot and gate moving. For a real blocker, park only that item and continue all other work.
 - No force pushes or destructive git operations; commit per feature with evidence.
 - **Push to GitHub regularly** (`git push origin main` right after every merge commit and every ledger/record
   commit, not batched); owner-authorized. Pushing does not disturb a running gate, so never hold commits back for

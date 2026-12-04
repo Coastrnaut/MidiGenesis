@@ -28,6 +28,49 @@ def git(root, *args):
     return subprocess.run(["git", *GIT_ID, *args], cwd=root, capture_output=True, text=True)
 
 
+class _Run:
+    """What the tests read from a finished tool run (returncode, stdout, stderr), like subprocess.CompletedProcess."""
+
+    def __init__(self, returncode, stdout, stderr):
+        self.returncode, self.stdout, self.stderr = returncode, stdout, stderr
+
+
+def call_tool(*argv):
+    """Run final_reconcile.main(argv) in this process (RP-172 F: no new interpreter per assertion). Output, exit code
+    and an unexpected exception (exit 1 with the traceback on stderr) match a `python -I final_reconcile.py` run."""
+    import contextlib
+    import io
+    import traceback
+    import final_reconcile
+    out, err = io.StringIO(), io.StringIO()
+    with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+        try:
+            rc = final_reconcile.main(list(argv))
+        except SystemExit as e:
+            rc = e.code if isinstance(e.code, int) else (0 if e.code is None else 1)
+        except Exception:  # noqa: BLE001 - a crash is a failed run, as with a subprocess
+            traceback.print_exc()
+            rc = 1
+    return _Run(rc, out.getvalue(), err.getvalue())
+
+
+def reset_repo(root: Path, rev: str):
+    """Put a fixture repository back to commit `rev` with no other files, commits or tags (RP-172 F: instead of a
+    fresh copy per case). Tags are loose refs in these fixtures; a packed tag is deleted through git."""
+    git(root, "reset", "-q", "--hard", rev)
+    git(root, "clean", "-fdxq")
+    tags = root / ".git" / "refs" / "tags"
+    if tags.is_dir():
+        for p in sorted(tags.rglob("*"), reverse=True):
+            p.unlink() if p.is_file() else p.rmdir()
+    if (root / ".git" / "packed-refs").is_file():
+        left = git(root, "tag", "-l").stdout.split()
+        if left:
+            git(root, "tag", "-d", *left)
+
+_LAYOUTS: dict = {}  # (fixture repository, layout name) -> commit of that layout, built once per worker process
+
+
 def sha(p: Path) -> str:
     return hashlib.sha256(p.read_bytes()).hexdigest()
 
@@ -97,20 +140,31 @@ class FinalReconcileRound3Test(unittest.TestCase):
         cls.template = cls.base / "repo"
         cls.template.mkdir()
         build_template(cls.template)
+        cls.template_head = git(cls.template, "rev-parse", "HEAD").stdout.strip()
 
     @classmethod
     def tearDownClass(cls):
         shutil.rmtree(cls.base, ignore_errors=True)
 
     def setUp(self):
-        self.tmp = Path(tempfile.mkdtemp(prefix="mg_final_rec3_"))
-        self.repo = self.tmp / "repo"
-        shutil.copytree(self.template, self.repo)
+        # one fixture repository per class, reset to the template commit before every case (RP-172 F)
+        self.repo = self.template
+        reset_repo(self.repo, self.template_head)
         self.ledger_path = self.repo / ".autonomy" / "ledger.json"
         self.d = json.loads(self.ledger_path.read_text(encoding="utf-8"))
 
-    def tearDown(self):
-        shutil.rmtree(self.tmp, ignore_errors=True)
+    def layout(self, name, build):
+        """Apply a derived fixture layout: `build()` edits the repository and self.d once per class and is committed;
+        later cases reset to that commit instead of rebuilding it (RP-172 F). self.d is reloaded either way."""
+        key = (str(self.repo), name)
+        if key in _LAYOUTS:
+            reset_repo(self.repo, _LAYOUTS[key])
+        else:
+            build()
+            git(self.repo, "add", "-A")
+            git(self.repo, "commit", "-q", "-m", name)
+            _LAYOUTS[key] = git(self.repo, "rev-parse", "HEAD").stdout.strip()
+        self.d = json.loads(self.ledger_path.read_text(encoding="utf-8"))
 
     # helpers ----------------------------------------------------------------------------------------------------
     def f(self, fid):
@@ -120,8 +174,7 @@ class FinalReconcileRound3Test(unittest.TestCase):
         write_json(self.ledger_path, self.d)
 
     def run_tool(self, *args):
-        return subprocess.run([sys.executable, "-I", str(TOOL), *args, "--root", str(self.repo)],
-                              capture_output=True, text=True, encoding="utf-8")
+        return call_tool(*args, "--root", str(self.repo))
 
     def verify(self, *extra):
         self.save()
@@ -384,11 +437,12 @@ class FinalReconcileRound4LayoutTest(FinalReconcileRound3Test):
 
     def setUp(self):
         super().setUp()
+        self.layout("archive round 3 plan, activate round 4", self.build_round4_plan)
+
+    def build_round4_plan(self):
         arch = self.repo / "docs" / "lab" / "engineering" / "rounds" / "archive" / "autocreator-round3.md"
         (self.repo / "docs/lab/engineering/autocreator.md").replace(arch)
         (self.repo / "docs/lab/engineering/autocreator.md").write_text(plan_text(582, 610), encoding="utf-8", newline="\n")
-        git(self.repo, "add", "-A")
-        git(self.repo, "commit", "-q", "-m", "archive round 3 plan, activate round 4")
 
     def edit(self, rel, old, new):
         # inherited Round 3 cases edit the Round 3 plan, which now lives in the archive

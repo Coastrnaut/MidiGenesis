@@ -99,7 +99,16 @@ target_compile_features(mg_core PUBLIC cxx_std_20)
 target_compile_definitions(mg_core PUBLIC MIDIGENESIS_VERSION="${PROJECT_VERSION}")
 mg_apply_flags(mg_core)
 
-add_executable(midigenesis cli/main.cpp cli/mgl_cli.cpp cli/judge_cli.cpp cli/listen_cli.cpp cli/adherence_cli.cpp)
+# MG-645 (R6-003): build provenance. The header (compiler id and version, configured /fp flag, Qt flag, source commit)
+# is generated at configure time and read only by src/core/build_provenance.cpp, which also gets the build type of the
+# configuration being built ($<CONFIG>; multi-config generators decide it at build time).
+include(MidiGenesisBuildProvenance)
+mg_build_provenance_header("${CMAKE_CURRENT_BINARY_DIR}/generated")
+target_include_directories(mg_core PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/generated")
+set_source_files_properties("${CMAKE_CURRENT_SOURCE_DIR}/core/build_provenance.cpp" PROPERTIES
+    COMPILE_DEFINITIONS "MG_BUILD_TYPE=\"$<CONFIG>\"")
+
+add_executable(midigenesis cli/main.cpp cli/mgl_cli.cpp cli/judge_cli.cpp cli/listen_cli.cpp cli/adherence_cli.cpp cli/version_cli.cpp cli/param_parse.cpp)
 target_link_libraries(midigenesis PRIVATE mg_core)
 mg_apply_flags(midigenesis)
 

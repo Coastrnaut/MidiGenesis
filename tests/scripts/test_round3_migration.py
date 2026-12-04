@@ -258,6 +258,7 @@ class AuditTest(unittest.TestCase):
         self.x["ledger"]["features"] = [f for f in self.x["ledger"]["features"] if int(f["id"][3:]) <= 581] + [extra]
         self.x["ledger"].pop("round4", None)
         self.x["ledger"].pop("round5", None)
+        self.x["ledger"].pop("round6", None)
         self.assertFails("MG-582", "unexpected")
         self.x["ledger"]["round4"] = {"baseline_count": 581, "new_count": 1}
         r = self.assertPasses()
