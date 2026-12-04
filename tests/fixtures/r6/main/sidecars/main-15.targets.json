@@ -1,0 +1,40 @@
+{
+  "schema": "midigenesis.r6.brief_targets.v1",
+  "brief_id": "main-15",
+  "tempo_bpm": {
+    "value": 79,
+    "stated_in_text": true
+  },
+  "metre": {
+    "value": "4/4",
+    "stated_in_text": true
+  },
+  "key": {
+    "value": "Eb major",
+    "stated_in_text": true
+  },
+  "length_bars": {
+    "value": 40,
+    "stated_in_text": true
+  },
+  "sections": {
+    "value": [
+      {
+        "name": "Drift 1",
+        "bars": 16
+      },
+      {
+        "name": "Bloom",
+        "bars": 16
+      },
+      {
+        "name": "Drift 2",
+        "bars": 8
+      }
+    ],
+    "stated_in_text": true
+  },
+  "hints": {
+    "genre": "ambient"
+  }
+}

@@ -1,0 +1,2 @@
+<!-- provenance: main-16, written for MidiGenesis by a Claude Code agent session (model claude-opus-5-5) on 2026-12-04 for MG-659 (R6-004); prose composed for this project, not derived from any song, no artist imitation. The brief text is every line after this one. -->
+Club track request: house music at 127 BPM in F minor, straight four-on-the-floor in 4/4. Rolling bass, crisp hats, a stab chord riff and a short lead hook. It should feel built for a peak-time dance floor.

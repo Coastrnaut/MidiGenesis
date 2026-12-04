@@ -1,0 +1,52 @@
+{
+  "schema": "midigenesis.r6.brief_targets.v1",
+  "brief_id": "main-16",
+  "tempo_bpm": {
+    "value": 127,
+    "stated_in_text": true
+  },
+  "metre": {
+    "value": "4/4",
+    "stated_in_text": true
+  },
+  "key": {
+    "value": "F minor",
+    "stated_in_text": true
+  },
+  "length_bars": {
+    "value": 64,
+    "stated_in_text": false
+  },
+  "sections": {
+    "value": [
+      {
+        "name": "Intro",
+        "bars": 8
+      },
+      {
+        "name": "Build",
+        "bars": 8
+      },
+      {
+        "name": "Drop 1",
+        "bars": 16
+      },
+      {
+        "name": "Break",
+        "bars": 8
+      },
+      {
+        "name": "Drop 2",
+        "bars": 16
+      },
+      {
+        "name": "Outro",
+        "bars": 8
+      }
+    ],
+    "stated_in_text": false
+  },
+  "hints": {
+    "genre": "house"
+  }
+}

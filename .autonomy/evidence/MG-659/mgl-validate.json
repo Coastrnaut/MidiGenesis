@@ -1,0 +1,359 @@
+{
+  "tool": "midigenesis mgl validate PLAN --lint",
+  "binary_version": "{\"buildType\":\"Release\",\"compiler\":\"MSVC 19.51.36260.0\",\"engineVersion\":\"midigenesis 0.1.0\",\"fpMode\":\"precise\",\"qt\":true,\"sourceCommit\":\"75b6cb89df05f622ecd2081a89b3ce1d2e65e65a-dirty\"}",
+  "version_exit": 0,
+  "songs": [
+    {
+      "song": "main-01.mgl",
+      "sha256": "e3a35045d87c76d53631f0ad9f27273bdd78a64b84291024213d41cd1f2fceb0",
+      "exit": 0,
+      "output": [
+        "lint main-01.mgl errors=0 warnings=0",
+        "ok main-01.mgl warnings=0 notes=0"
+      ],
+      "compile_seed": 20261203,
+      "compile_exit": 0,
+      "compile_output": [
+        "wrote main-01.mid tracks=4 notes=1152 bars=40 seed=20261203"
+      ]
+    },
+    {
+      "song": "main-02.mgl",
+      "sha256": "049ce3f83de8fc3436054c1e6b4b2077bfde8c51e27116a0b509c6edd02bdb10",
+      "exit": 0,
+      "output": [
+        "main-02.mgl: 17:1: warning lint.register.missing: track 'KEYS' runs engine pad_voice_led without REGISTER, so it may use the whole C2..C7 (36..96) range (fix: give it a REGISTER band of about 1-2 octaves that does not overlap the other parts (for example a lead G4..G5, a pad C3..G4))",
+        "main-02.mgl: 20:1: warning lint.register.missing: track 'ARP' runs engine arp_updown without REGISTER, so it may use the whole C3..C7 (48..96) range (fix: give it a REGISTER band of about 1-2 octaves that does not overlap the other parts (for example a lead G4..G5, a pad C3..G4))",
+        "lint main-02.mgl errors=0 warnings=2",
+        "ok main-02.mgl warnings=0 notes=0"
+      ],
+      "compile_seed": 20261203,
+      "compile_exit": 0,
+      "compile_output": [
+        "wrote main-02.mid tracks=5 notes=964 bars=40 seed=20261203"
+      ]
+    },
+    {
+      "song": "main-03.mgl",
+      "sha256": "a63cb8c72b35ec9e80ffb493c45517bd06d471eccadac43b4fa19f31e5b6b18a",
+      "exit": 0,
+      "output": [
+        "lint main-03.mgl errors=0 warnings=0",
+        "ok main-03.mgl warnings=0 notes=0"
+      ],
+      "compile_seed": 20261203,
+      "compile_exit": 0,
+      "compile_output": [
+        "wrote main-03.mid tracks=4 notes=1173 bars=40 seed=20261203"
+      ]
+    },
+    {
+      "song": "main-04.mgl",
+      "sha256": "6d8a3176d64c9b9bd5eceb0151ee45177f868c7099a3365d7ee93789f1a6fb28",
+      "exit": 0,
+      "output": [
+        "main-04.mgl: 16:1: warning lint.theme.strong_beat_chord: THEME RIFF note 1 (G3) falls on a strong beat over D in section INTRO (bar 3, beat 1) and is not a chord tone (fix: use a chord tone (D, F#, A) there, move the note off the strong beat, or change the chord)",
+        "main-04.mgl: 16:1: warning lint.theme.strong_beat_chord: THEME RIFF note 5 (B3) falls on a strong beat over C in section INTRO (bar 2, beat 3) and is not a chord tone (fix: use a chord tone (C, E, G) there, move the note off the strong beat, or change the chord)",
+        "lint main-04.mgl errors=0 warnings=2",
+        "ok main-04.mgl warnings=0 notes=0"
+      ],
+      "compile_seed": 20261203,
+      "compile_exit": 0,
+      "compile_output": [
+        "wrote main-04.mid tracks=5 notes=1724 bars=52 seed=20261203"
+      ]
+    },
+    {
+      "song": "main-05.mgl",
+      "sha256": "4354d7b128953eb2ba1eb223fe2a939dea46862029a20395be8d22dc740b3a4b",
+      "exit": 0,
+      "output": [
+        "main-05.mgl: 16:1: warning lint.theme.strong_beat_chord: THEME RIFF note 13 (E3) falls on a strong beat over G in section RIFF_1 (bar 2, beat 3) and is not a chord tone (fix: use a chord tone (G, B, D) there, move the note off the strong beat, or change the chord)",
+        "main-05.mgl: 16:1: warning lint.theme.strong_beat_chord: THEME RIFF note 5 (E3) falls on a strong beat over F in section RIFF_1 (bar 3, beat 3) and is not a chord tone (fix: use a chord tone (F, A, C) there, move the note off the strong beat, or change the chord)",
+        "main-05.mgl: 16:1: warning lint.theme.strong_beat_chord: THEME RIFF note 9 (G2) falls on a strong beat over E in section RIFF_1 (bar 4, beat 1) and is not a chord tone (fix: use a chord tone (E, Ab, B) there, move the note off the strong beat, or change the chord)",
+        "lint main-05.mgl errors=0 warnings=3",
+        "ok main-05.mgl warnings=0 notes=0"
+      ],
+      "compile_seed": 20261203,
+      "compile_exit": 0,
+      "compile_output": [
+        "wrote main-05.mid tracks=5 notes=1194 bars=44 seed=20261203"
+      ]
+    },
+    {
+      "song": "main-06.mgl",
+      "sha256": "29a10d0a5b501a71e7edb5149538b7f7b47c200e068ddeda7433a792e0433b71",
+      "exit": 0,
+      "output": [
+        "lint main-06.mgl errors=0 warnings=0",
+        "ok main-06.mgl warnings=0 notes=0"
+      ],
+      "compile_seed": 20261203,
+      "compile_exit": 0,
+      "compile_output": [
+        "wrote main-06.mid tracks=5 notes=1261 bars=52 seed=20261203"
+      ]
+    },
+    {
+      "song": "main-07.mgl",
+      "sha256": "959dc91b6e9d148a0da565587237702e1b106dd1becda5c77525bc31facc1658",
+      "exit": 0,
+      "output": [
+        "lint main-07.mgl errors=0 warnings=0",
+        "ok main-07.mgl warnings=0 notes=0"
+      ],
+      "compile_seed": 20261203,
+      "compile_exit": 0,
+      "compile_output": [
+        "wrote main-07.mid tracks=5 notes=1567 bars=52 seed=20261203"
+      ]
+    },
+    {
+      "song": "main-08.mgl",
+      "sha256": "82e30438c7ed18046600a5b4897daf5c123929ec7ccc638274415f2b1b6d092a",
+      "exit": 0,
+      "output": [
+        "lint main-08.mgl errors=0 warnings=0",
+        "ok main-08.mgl warnings=0 notes=0"
+      ],
+      "compile_seed": 20261203,
+      "compile_exit": 0,
+      "compile_output": [
+        "wrote main-08.mid tracks=5 notes=966 bars=52 seed=20261203"
+      ]
+    },
+    {
+      "song": "main-09.mgl",
+      "sha256": "35e6d69972e35843f9a9578bdabb868cf6e1f9bdfe1229a61b113d9afe90ed1c",
+      "exit": 0,
+      "output": [
+        "lint main-09.mgl errors=0 warnings=0",
+        "ok main-09.mgl warnings=0 notes=0"
+      ],
+      "compile_seed": 20261203,
+      "compile_exit": 0,
+      "compile_output": [
+        "wrote main-09.mid tracks=5 notes=1392 bars=52 seed=20261203"
+      ]
+    },
+    {
+      "song": "main-10.mgl",
+      "sha256": "adac89f8ffe74bfd0364791a259795d62d55b84a839ecded18f66f686eb35fab",
+      "exit": 0,
+      "output": [
+        "lint main-10.mgl errors=0 warnings=0",
+        "ok main-10.mgl warnings=0 notes=0"
+      ],
+      "compile_seed": 20261203,
+      "compile_exit": 0,
+      "compile_output": [
+        "wrote main-10.mid tracks=3 notes=468 bars=36 seed=20261203"
+      ]
+    },
+    {
+      "song": "main-11.mgl",
+      "sha256": "1210644440be4e3db20555c996e19695ed45a8c5f99e2f4ec846bf4358632d7c",
+      "exit": 0,
+      "output": [
+        "lint main-11.mgl errors=0 warnings=0",
+        "ok main-11.mgl warnings=0 notes=0"
+      ],
+      "compile_seed": 20261203,
+      "compile_exit": 0,
+      "compile_output": [
+        "wrote main-11.mid tracks=4 notes=1467 bars=40 seed=20261203"
+      ]
+    },
+    {
+      "song": "main-12.mgl",
+      "sha256": "99ee495d8302e4672ef137b4d205cbe05f44be8a2669378c41ec693b6c8c58a3",
+      "exit": 0,
+      "output": [
+        "lint main-12.mgl errors=0 warnings=0",
+        "ok main-12.mgl warnings=0 notes=0"
+      ],
+      "compile_seed": 20261203,
+      "compile_exit": 0,
+      "compile_output": [
+        "wrote main-12.mid tracks=3 notes=692 bars=40 seed=20261203"
+      ]
+    },
+    {
+      "song": "main-13.mgl",
+      "sha256": "2b090ed8ca713c5204fbba00a7848577999eea8704bf30270ac130c3274bc617",
+      "exit": 0,
+      "output": [
+        "main-13.mgl: 13:1: warning lint.register.missing: track 'PAD' runs engine pad_evolving_sparse without REGISTER, so it may use the whole C2..C7 (36..96) range (fix: give it a REGISTER band of about 1-2 octaves that does not overlap the other parts (for example a lead G4..G5, a pad C3..G4))",
+        "lint main-13.mgl errors=0 warnings=1",
+        "ok main-13.mgl warnings=0 notes=0"
+      ],
+      "compile_seed": 20261203,
+      "compile_exit": 0,
+      "compile_output": [
+        "wrote main-13.mid tracks=4 notes=395 bars=32 seed=20261203"
+      ]
+    },
+    {
+      "song": "main-14.mgl",
+      "sha256": "f5d17e4cfcbadd490886b171fec3de736b39f06c53555ac63c290c6746387d35",
+      "exit": 0,
+      "output": [
+        "main-14.mgl: 13:1: warning lint.register.missing: track 'PAD' runs engine pad_voice_led without REGISTER, so it may use the whole C2..C7 (36..96) range (fix: give it a REGISTER band of about 1-2 octaves that does not overlap the other parts (for example a lead G4..G5, a pad C3..G4))",
+        "lint main-14.mgl errors=0 warnings=1",
+        "ok main-14.mgl warnings=0 notes=0"
+      ],
+      "compile_seed": 20261203,
+      "compile_exit": 0,
+      "compile_output": [
+        "wrote main-14.mid tracks=3 notes=338 bars=32 seed=20261203"
+      ]
+    },
+    {
+      "song": "main-15.mgl",
+      "sha256": "293ba78f089bbb485a89df394a4ff18a9d972cc17b30a8303ef074385754bd2b",
+      "exit": 0,
+      "output": [
+        "main-15.mgl: 13:1: warning lint.register.missing: track 'PAD' runs engine pad_evolving_sparse without REGISTER, so it may use the whole C2..C7 (36..96) range (fix: give it a REGISTER band of about 1-2 octaves that does not overlap the other parts (for example a lead G4..G5, a pad C3..G4))",
+        "main-15.mgl: 14:1: warning lint.register.missing: track 'ARP' runs engine arp_up without REGISTER, so it may use the whole C3..C7 (48..96) range (fix: give it a REGISTER band of about 1-2 octaves that does not overlap the other parts (for example a lead G4..G5, a pad C3..G4))",
+        "lint main-15.mgl errors=0 warnings=2",
+        "ok main-15.mgl warnings=0 notes=0"
+      ],
+      "compile_seed": 20261203,
+      "compile_exit": 0,
+      "compile_output": [
+        "wrote main-15.mid tracks=3 notes=359 bars=40 seed=20261203"
+      ]
+    },
+    {
+      "song": "main-16.mgl",
+      "sha256": "d6de63b72c3b85488e5df991aa7d33601d3f488279bb1fa1fb292abf97bfa8e7",
+      "exit": 0,
+      "output": [
+        "lint main-16.mgl errors=0 warnings=0",
+        "ok main-16.mgl warnings=0 notes=0"
+      ],
+      "compile_seed": 20261203,
+      "compile_exit": 0,
+      "compile_output": [
+        "wrote main-16.mid tracks=4 notes=1975 bars=64 seed=20261203"
+      ]
+    },
+    {
+      "song": "main-17.mgl",
+      "sha256": "24325b55a0fda5667fd69016f5f7e36280b38707f8a6a2b1ae0bdd58b2c447b9",
+      "exit": 0,
+      "output": [
+        "lint main-17.mgl errors=0 warnings=0",
+        "ok main-17.mgl warnings=0 notes=0"
+      ],
+      "compile_seed": 20261203,
+      "compile_exit": 0,
+      "compile_output": [
+        "wrote main-17.mid tracks=4 notes=1114 bars=48 seed=20261203"
+      ]
+    },
+    {
+      "song": "main-18.mgl",
+      "sha256": "8f64ce93b42bedc865e3719aa9b82abca7b99d289fa89e94ca66018d07f1d31c",
+      "exit": 0,
+      "output": [
+        "lint main-18.mgl errors=0 warnings=0",
+        "ok main-18.mgl warnings=0 notes=0"
+      ],
+      "compile_seed": 20261203,
+      "compile_exit": 0,
+      "compile_output": [
+        "wrote main-18.mid tracks=4 notes=1157 bars=48 seed=20261203"
+      ]
+    },
+    {
+      "song": "main-19.mgl",
+      "sha256": "52932e80033c708544701b7fe923cb9d97afe559a38ab8351ed574932a3b35a8",
+      "exit": 0,
+      "output": [
+        "lint main-19.mgl errors=0 warnings=0",
+        "ok main-19.mgl warnings=0 notes=0"
+      ],
+      "compile_seed": 20261203,
+      "compile_exit": 0,
+      "compile_output": [
+        "wrote main-19.mid tracks=4 notes=889 bars=36 seed=20261203"
+      ]
+    },
+    {
+      "song": "main-20.mgl",
+      "sha256": "6d76219dacec2267f370abe558fb3d4c4c659110206afe44e1e334e6d3b0cce0",
+      "exit": 0,
+      "output": [
+        "lint main-20.mgl errors=0 warnings=0",
+        "ok main-20.mgl warnings=0 notes=0"
+      ],
+      "compile_seed": 20261203,
+      "compile_exit": 0,
+      "compile_output": [
+        "wrote main-20.mid tracks=4 notes=1357 bars=52 seed=20261203"
+      ]
+    },
+    {
+      "song": "main-21.mgl",
+      "sha256": "213138ee5f7ccbbe9523214120a155cf3ab411aec0d3b4cfbdc4525c5c5604dd",
+      "exit": 0,
+      "output": [
+        "lint main-21.mgl errors=0 warnings=0",
+        "ok main-21.mgl warnings=0 notes=0"
+      ],
+      "compile_seed": 20261203,
+      "compile_exit": 0,
+      "compile_output": [
+        "wrote main-21.mid tracks=4 notes=604 bars=36 seed=20261203"
+      ]
+    },
+    {
+      "song": "main-22.mgl",
+      "sha256": "fca3ce8ab45f7b83444dd414b4432ae19161dc172b27d0f86a7f23270653bb1e",
+      "exit": 0,
+      "output": [
+        "lint main-22.mgl errors=0 warnings=0",
+        "ok main-22.mgl warnings=0 notes=0"
+      ],
+      "compile_seed": 20261203,
+      "compile_exit": 0,
+      "compile_output": [
+        "wrote main-22.mid tracks=4 notes=500 bars=28 seed=20261203"
+      ]
+    },
+    {
+      "song": "main-23.mgl",
+      "sha256": "60f5c846feb70bb773c6e9f33958a9ab4dd5545d951de2d6b8fdfb38e3c8a8e6",
+      "exit": 0,
+      "output": [
+        "lint main-23.mgl errors=0 warnings=0",
+        "ok main-23.mgl warnings=0 notes=0"
+      ],
+      "compile_seed": 20261203,
+      "compile_exit": 0,
+      "compile_output": [
+        "wrote main-23.mid tracks=3 notes=294 bars=28 seed=20261203"
+      ]
+    },
+    {
+      "song": "main-24.mgl",
+      "sha256": "281ff337a79c3e454d77dae5874d3a0e6cc0f751d8fe14c006fc64b44fe56d58",
+      "exit": 0,
+      "output": [
+        "lint main-24.mgl errors=0 warnings=0",
+        "ok main-24.mgl warnings=0 notes=0"
+      ],
+      "compile_seed": 20261203,
+      "compile_exit": 0,
+      "compile_output": [
+        "wrote main-24.mid tracks=4 notes=308 bars=28 seed=20261203"
+      ]
+    }
+  ],
+  "summary": {
+    "songs": 24,
+    "exit_0": 24,
+    "compile_exit_0": 24
+  }
+}
