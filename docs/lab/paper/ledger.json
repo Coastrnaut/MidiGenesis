@@ -3378,6 +3378,34 @@
    "evidence": [],
    "blockers": [],
    "spec": "specs/rp-175-r6-power-recheck"
+  },
+  {
+   "id": "RP-176",
+   "title": "Full re-read audit of every counted evidence link: re-open all 373 hash-verified cached PDFs and check identity, locator, every quoted number, finding, entailment, directness and each manuscript sentence that cites the work; report defects with exact fixes",
+   "kind": "audit",
+   "priority": "P1",
+   "acceptance": "specs/rp-176-reread-audit: per-claim audit files docs/lab/paper/audit/reread-CXX.json covering 373/373 counted links (sha256 re-verified, per-link verdict ok/minor/major with exact fix), docs/lab/paper/audit/reread-summary.md, every major defect fixed in lit/*.json or the manuscript with a wording_log entry, register regenerated, 0 unticked checklist items",
+   "status": "done",
+   "evidence": [
+    "docs/lab/paper/audit/reread-C01.json .. reread-C20.json (373/373 links, 0 hash failures, 207 ok / 158 minor / 8 major)",
+    "docs/lab/paper/audit/reread-summary.md",
+    "docs/lab/paper/audit/fixes-C01.md .. fixes-C20.md (196 applied, 1 adapted, 33 passed to lead or false match)",
+    "docs/lab/paper/lit/review-round14-C05.json (Diff-XYZ partial: uncounted)",
+    "docs/lab/paper/evidence-register.json sha256 5baf8771c9354e0a (372 counted, 298 works, 372/372 hash-verified)"
+   ],
+   "blockers": [],
+   "spec": "specs/rp-176-reread-audit"
+  },
+  {
+   "id": "RP-177",
+   "title": "New engineering directions from the evidence corpus: survey the counted works plus contrary and red-team evidence against the current product and the frozen Round 6 plan, and propose novel, evidence-backed, agent-completable engineering directions not already in Round 6, with acceptance tests",
+   "kind": "analysis",
+   "priority": "P1",
+   "acceptance": "specs/rp-177-engineering-opportunities: docs/lab/eng-support/opportunities.md with >=12 directions, each citing >=2 read sources (work_key + locator), the gap in current code (file:line), a falsifiable acceptance test, a size estimate and a dedup check against docs/lab/round6/ledger-proposal.json; top items handed to engineering as Round 7 backlog proposals; 0 unticked checklist items",
+   "status": "in_progress",
+   "evidence": [],
+   "blockers": [],
+   "spec": "specs/rp-177-engineering-opportunities"
   }
  ],
  "baseline_note": "Pinned 2026-12-03 at origin/main 6e97dd06 (previous value aa2f8a9c did not match docs/research.md, which names 00e82f9b; changes since 00e82f9b are listed in baseline.md).",

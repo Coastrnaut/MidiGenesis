@@ -30,7 +30,8 @@
      "counterevidence": "ReAct alone had lower HotpotQA exact match than CoT (27.4 vs 29.4; CoT-SC 33.4, Table 1), more reasoning errors (47% vs 16%), and 23% of its failures came from uninformative search results.",
      "cache_sha256": "f285b0971ae4a790e402fb93966bed3adde2cf0a04977d08b2b40d6ab0cace69",
      "source_url": "https://arxiv.org/pdf/2210.03629v3",
-     "provenance_check": "2026-12-03 RP-054: source_url recorded (pre-revision-3 link; counting unchanged) so every C05 link names its source; docs/pdf/arxiv-2210.03629.pdf first page arXiv id matches the URL version, sha256 recomputed = cache_sha256."
+     "provenance_check": "2026-12-03 RP-054: source_url recorded (pre-revision-3 link; counting unchanged) so every C05 link names its source; docs/pdf/arxiv-2210.03629.pdf first page arXiv id matches the URL version, sha256 recomputed = cache_sha256.",
+     "music_domain": false
     },
     {
      "work_key": "arxiv:2305.11738",
@@ -53,7 +54,8 @@
      "counterevidence": "none found",
      "cache_sha256": "ed5cbff53c8ff550b72d6abba0d7e4d83c5d214d61d0fafde10cbe4bbfc31a5b",
      "source_url": "https://arxiv.org/pdf/2305.11738v4",
-     "provenance_check": "2026-12-03 RP-054: source_url recorded (pre-revision-3 link; counting unchanged) so every C05 link names its source; docs/pdf/arxiv-2305.11738.pdf first page arXiv id matches the URL version, sha256 recomputed = cache_sha256."
+     "provenance_check": "2026-12-03 RP-054: source_url recorded (pre-revision-3 link; counting unchanged) so every C05 link names its source; docs/pdf/arxiv-2305.11738.pdf first page arXiv id matches the URL version, sha256 recomputed = cache_sha256.",
+     "music_domain": false
     },
     {
      "work_key": "arxiv:2302.04761",
@@ -65,7 +67,7 @@
      "arxiv": "2302.04761",
      "openalex": "W7133214447",
      "url": "https://arxiv.org/abs/2302.04761",
-     "version": "published",
+     "version": "preprint (arXiv v1, 9 Feb 2023, read); published at NeurIPS 2023 per OpenAlex, version of record not read",
      "access": "full_text",
      "locator": "Sec 4.2.2, Table 4",
      "finding": "Allowing calculator calls more than doubled Toolformer's accuracy on ASDiv, SVAMP and MAWPS compared with the same model with API calls disabled.",
@@ -77,7 +79,8 @@
      "cache_sha256": "6d7483d94653008e40c2058a1c22441c92e3713dae278b6361e8efc447c99522",
      "revision": 3,
      "source_url": "https://arxiv.org/pdf/2302.04761v1",
-     "provenance_check": "2026-12-03 RP-054: source_url restored after the revision-3 bump dropped it from the count (review-round4-C05 provenance_regression); docs/pdf/arxiv-2302.04761.pdf first page reads arXiv:2302.04761v1, sha256 recomputed 6d7483d9... = cache_sha256."
+     "provenance_check": "2026-12-03 RP-054: source_url restored after the revision-3 bump dropped it from the count (review-round4-C05 provenance_regression); docs/pdf/arxiv-2302.04761.pdf first page reads arXiv:2302.04761v1, sha256 recomputed 6d7483d9... = cache_sha256.",
+     "music_domain": false
     },
     {
      "work_key": "doi:10.1145/3805712.3809923",
@@ -571,7 +574,8 @@
      "provenance_check": "2026-12-03 RP-055: source_url restored after the revision-3 bump dropped it from the count (review-round4-C05 provenance_regression); docs/pdf/arxiv-2405.15793.pdf first page reads arXiv:2405.15793v3, sha256 recomputed d171e069... = cache_sha256.",
      "round4_fixes": [
       "2026-12-03 review-round4-C05: added summarized search 18.0 vs 15.7 and the SWE-Bench+ audit of this exact Lite run (both arms); source_url restored."
-     ]
+     ],
+     "music_domain": false
     },
     {
      "work_key": "arxiv:2310.06770",
@@ -599,7 +603,8 @@
      "provenance_check": "2026-12-03 RP-055: source_url restored after the revision-3 bump dropped it from the count (review-round4-C05 provenance_regression); docs/pdf/arxiv-2310.06770.pdf first page reads arXiv:2310.06770v3, sha256 recomputed f7e8e1df... = cache_sha256.",
      "round4_fixes": [
       "2026-12-03 review-round4-C05: directness indirect -> direct (RT2-09); source_url restored."
-     ]
+     ],
+     "music_domain": false
     },
     {
      "work_key": "arxiv:2510.12487",
@@ -615,7 +620,7 @@
      "access": "full_text",
      "locator": "Sec 4 Tables 1-2; Sec 5 Table 5",
      "finding": "On real commit triples, model-written edits in search-replace format reproduced the target exactly in Diff Generation at high rates for strong models (exact match 0.94 Claude 4 Sonnet, 0.95 GPT-4.1, 0.73 GPT-4o) and less often for small open models (Qwen2.5-Coder-7B 0.28, up from 0.06 with udiff); search-replace beat unified diffs overall, but udiff with line numbers beat the header-relaxed udiff-h in several cells (Table 5, raw extraction read by the worker).",
-     "entailment": "Countable only for the clause 'can be applied mechanically': model-written, content-anchored edits apply exactly at high rates for strong models. The format contrast holds for search-replace vs unified diff, not as a general rule against line numbers; no whole-file baseline and no task resolution.",
+     "entailment": "Context only for the revised C05-R2 (uncount pending round-14 review): Diff-XYZ measures exact-match diff generation on commit triples, with no whole-file baseline, no task resolution and no visible-failure measure, so it supports neither 'fail visibly' nor 'resolved more tasks than whole-file rewrites'; it shows only that content-anchored search-replace edits written by strong models reproduce the target exactly at high rates, and the format contrast holds for search-replace vs unified diff, not as a general rule against line numbers.",
      "context": "Diff apply, anti-apply and generation tasks from CommitPackFT; GPT-4.1 family, Claude 4 Sonnet, Qwen2.5-Coder 0.5-32B.",
      "limitations": "Measures diff understanding (apply, anti-apply, generation) on commit triples, not end-to-end task resolution, and does not compare against whole-file rewriting; preprint (JetBrains Research). Worker read arXiv v2 (17 Nov 2025); the Sec 5 conclusion was read in the prose because pdftotext scrambles the Table 5 layout.",
      "directness": "indirect",
@@ -1085,7 +1090,8 @@
      "provenance_check": "2026-12-03 RP-056: source_url restored after the revision-3 bump dropped it from the count (review-round4-C05 provenance_regression); docs/pdf/arxiv-2405.15793.pdf first page reads arXiv:2405.15793v3, sha256 recomputed d171e069... = cache_sha256.",
      "round4_fixes": [
       "2026-12-03 review-round4-C05: counterevidence names SWE-Bench+ (audit of this Lite run); source_url restored."
-     ]
+     ],
+     "music_domain": false
     },
     {
      "work_key": "arxiv:2304.05128",
@@ -1097,7 +1103,7 @@
      "arxiv": "2304.05128",
      "openalex": "W4365205411",
      "url": "https://arxiv.org/abs/2304.05128",
-     "version": "published",
+     "version": "preprint (arXiv v2, 5 Oct 2023, read); published at ICLR 2024 per OpenAlex, version of record not read",
      "access": "full_text",
      "locator": "Sec 5.2.2, Table 3; Sec 4",
      "finding": "Self-debugging with unit-test execution results outperformed variants that had to infer correctness without execution; without execution, simple feedback even fell below baseline for Codex on MBPP (57.6 vs 61.4).",
@@ -1109,7 +1115,8 @@
      "cache_sha256": "020e06b1fb9e1d4b6c33016a9471e8bd31f8ecfd7a22335d85956c14efa39f75",
      "revision": 3,
      "source_url": "https://arxiv.org/pdf/2304.05128v2",
-     "provenance_check": "2026-12-03 RP-056: source_url restored after the revision-3 bump dropped it from the count (review-round4-C05 provenance_regression); docs/pdf/arxiv-2304.05128.pdf first page reads arXiv:2304.05128v2, sha256 recomputed 020e06b1... = cache_sha256."
+     "provenance_check": "2026-12-03 RP-056: source_url restored after the revision-3 bump dropped it from the count (review-round4-C05 provenance_regression); docs/pdf/arxiv-2304.05128.pdf first page reads arXiv:2304.05128v2, sha256 recomputed 020e06b1... = cache_sha256.",
+     "music_domain": false
     },
     {
      "work_key": "doi:10.1162/tacl_a_00713",
@@ -1132,7 +1139,8 @@
      "counterevidence": "none found",
      "cache_sha256": "fedd930e357c7f38bcbfb5c472d74575d31d874e743fbcf685a526867e695d69",
      "source_url": "https://arxiv.org/pdf/2406.01297v3",
-     "provenance_check": "2026-12-03 RP-056: source_url recorded (pre-revision-3 link; counting unchanged): arXiv version of the TACL article; docs/pdf/arxiv-2406.01297.pdf first page reads arXiv:2406.01297v3 and the title, sha256 recomputed fedd930e... = cache_sha256."
+     "provenance_check": "2026-12-03 RP-056: source_url recorded (pre-revision-3 link; counting unchanged): arXiv version of the TACL article; docs/pdf/arxiv-2406.01297.pdf first page reads arXiv:2406.01297v3 and the title, sha256 recomputed fedd930e... = cache_sha256.",
+     "music_domain": false
     },
     {
      "work_key": "doi:10.1145/3613904.3642495",
@@ -1622,7 +1630,8 @@
      "provenance_check": "2026-12-03 RP-057: source_url restored after the revision-3 bump dropped it (review-round4-C05 provenance_regression); docs/pdf/arxiv-2503.13657.pdf first page reads arXiv:2503.13657v3, sha256 recomputed 1b9e317a... = cache_sha256.",
      "round4_fixes": [
       "2026-12-03 review-round4-C05: 'three expert annotators' (not 'three of the authors'); 0.79 round annotators and trace count not stated; source_url restored."
-     ]
+     ],
+     "music_domain": false
     },
     {
      "work_key": "arxiv:2505.00212",
@@ -1645,7 +1654,8 @@
      "counterevidence": "Shows the limit of trace-based attribution.",
      "cache_sha256": "1d8b788987d06a6337fd923995e3e8c0514cc0a3cb5e758cf9510f4d7cc9032c",
      "source_url": "https://arxiv.org/pdf/2505.00212v3",
-     "provenance_check": "2026-12-03 RP-057: source_url recorded (pre-revision-3 link; counting unchanged) so every C05 link names its source; docs/pdf/arxiv-2505.00212.pdf first page arXiv id matches the URL version, sha256 recomputed = cache_sha256."
+     "provenance_check": "2026-12-03 RP-057: source_url recorded (pre-revision-3 link; counting unchanged) so every C05 link names its source; docs/pdf/arxiv-2505.00212.pdf first page arXiv id matches the URL version, sha256 recomputed = cache_sha256.",
+     "music_domain": false
     },
     {
      "work_key": "doi:10.1145/3491102.3517582",
@@ -2233,7 +2243,23 @@
   "2026-12-03 OpenAlex identity follow-up (review-round6-C05 unreviewed item 1): arxiv:2607.18261 recorded openalex W7170064029 confirmed (title exact, 1 author (Yin Li), 2026, arXiv preprint, DOI 10.48550/arxiv.2607.18261); verified.identity extended, no field otherwise changed.",
   "2026-12-03 OpenAlex identity follow-up (review-round6-C05 unreviewed item 1): doi:10.18653/2026.emnlp-main.925 recorded openalex W7123625959 confirmed (title exact, 5 authors (first Xuannan Liu), 2026, EMNLP 2026 conference paper, DOI 10.18653/2026.emnlp-main.925); verified.identity extended, no field otherwise changed.",
   "2026-12-03 OpenAlex identity follow-up (review-round6-C05 unreviewed item 1): doi:10.52202/075280-3275 recorded openalex W7133228402 confirmed (title exact, 4 authors (first Miles Turpin), 2023, NeurIPS conference paper, DOI 10.52202/075280-3275); verified.identity extended, no field otherwise changed.",
-  "2026-12-03 RV6-08 response extended: OpenAlex identity of the three round-6 contrary works confirmed (no mismatch)."
+  "2026-12-03 RV6-08 response extended: OpenAlex identity of the three round-6 contrary works confirmed (no mismatch).",
+  "2026-12-04 OpenAlex re-check (one batched works call, filter=openalex_id, 8 ids): W7170064029, W7123625959, W7133228402, W7215035846, W7225711960, W7204456034, W7239380243, W7214754139 all agree with the recorded id, title, year and DOI; RV6-08 response gains a re-check sentence; review-round7/8-C05 pending markers replaced; C05-R2 candidates arXiv 2609.34994 and 2611.29225 re-read on the arXiv abs pages, screening unchanged (both include; Fernandes contrary, IteraSong uncounted partial link); no count change.",
+  "2026-12-04 RP-176 reread (audit/reread-C05.json): reasons[C05-R1] arxiv:2210.03629 music_domain was: 'absent'; now: 'false (non-music work)'",
+  "2026-12-04 RP-176 reread (audit/reread-C05.json): reasons[C05-R1] arxiv:2305.11738 music_domain was: 'absent'; now: 'false (non-music work)'",
+  "2026-12-04 RP-176 reread (audit/reread-C05.json): reasons[C05-R1] arxiv:2302.04761 version was: 'published'; now: 'preprint (arXiv v1, 9 Feb 2023, read); published at NeurIPS 2023 per OpenAlex, version of record not read'",
+  "2026-12-04 RP-176 reread (audit/reread-C05.json): reasons[C05-R1] arxiv:2302.04761 music_domain was: 'absent'; now: 'false (non-music work)'",
+  "2026-12-04 RP-176 reread (audit/reread-C05.json): reasons[C05-R2] arxiv:2405.15793 music_domain was: 'absent'; now: 'false (non-music work)'",
+  "2026-12-04 RP-176 reread (audit/reread-C05.json): reasons[C05-R2] arxiv:2310.06770 music_domain was: 'absent'; now: 'false (non-music work)'",
+  "2026-12-04 RP-176 reread (audit/reread-C05.json): reasons[C05-R2] arxiv:2510.12487 entailment was: 'Countable only for the clause 'can be applied mechanically': model-written, content-anchored edits apply exactly at high rates for strong models. The format contrast holds for search-replace vs unified diff, not as a general rule against line numbers; no whole-file baseline and no task resolution.'; now: 'Context only for the revised C05-R2 (uncount pending round-14 review): Diff-XYZ measures exact-match diff generation on commit triples, with no whole-file baseline, no task resolution and no visible-failure measure, so it supports neither 'fail visibly' nor 'resolved more tasks than whole-file rewrites'; it shows only that content-anchored search-replace edits written by strong models reproduce the target exactly at high rates, and the format contrast holds for search-replace vs unified diff, not as a general rule against line numbers.'",
+  "2026-12-04 RP-176 reread (audit/reread-C05.json): reasons[C05-R3] arxiv:2405.15793 music_domain was: 'absent'; now: 'false (non-music work)'",
+  "2026-12-04 RP-176 reread (audit/reread-C05.json): reasons[C05-R3] arxiv:2304.05128 version was: 'published'; now: 'preprint (arXiv v2, 5 Oct 2023, read); published at ICLR 2024 per OpenAlex, version of record not read'",
+  "2026-12-04 RP-176 reread (audit/reread-C05.json): reasons[C05-R3] arxiv:2304.05128 music_domain was: 'absent'; now: 'false (non-music work)'",
+  "2026-12-04 RP-176 reread (audit/reread-C05.json): reasons[C05-R3] doi:10.1162/tacl_a_00713 music_domain was: 'absent'; now: 'false (non-music work)'",
+  "2026-12-04 RP-176 reread (audit/reread-C05.json): reasons[C05-R4] arxiv:2503.13657 music_domain was: 'absent'; now: 'false (non-music work)'",
+  "2026-12-04 RP-176 reread (audit/reread-C05.json): reasons[C05-R4] arxiv:2505.00212 music_domain was: 'absent'; now: 'false (non-music work)'",
+  "2026-12-04 RP-176 reread manuscript fix (audit/reread-C05.json, merged list): manuscript line 1129 (doi:10.31224/7995, C05-R3) was: 'M6(GPT)3, MusicAgent, StruSpec and Okuda and Jo use hosted models.'; now: 'M6(GPT)3, MusicAgent and Okuda and Jo use hosted models, and StruSpec names four frontier model profiles (DeepSeek V4 Pro, GLM-5.2, GPT-5.6-terra and Claude Sonnet 4.6) without describing a local deployment.'",
+  "2026-12-04 RP-176 reread manuscript fix (audit/reread-C05.json, merged list): manuscript line 771 (doi:10.31224/7995, C05-R3) was: '- Ding (2026). Executable but Wrong:'; now: '- Zhengyang Ding (2026). Executable but Wrong:'"
  ],
  "redteam_response": {
   "source": "lit/redteam-C05.json (RP-142)",
@@ -2408,7 +2434,7 @@
    "id": "RV6-08",
    "finding": "partial review: OpenAlex identity of the three contrary works not confirmed (HTTP 429); integrate.py counts not re-simulated by the reviewer",
    "answer_type": "c",
-   "response": "Accepted as pending: no OpenAlex call made in this round (openalex pending); identity rests on Crossref/DataCite per the review. Counts re-simulated by RP-122 with the integrate.py rules: R1 3/1, R2 4/2, R3 5/4, R4 4/4, unchanged. Update 2026-12-03: OpenAlex reachable again; the recorded IDs W7170064029, W7123625959 and W7133228402 were confirmed with the authenticated key in one batched works call (titles exact, author counts 1/5/4, years 2026/2026/2023; no mismatch), so this partial item is closed.",
+   "response": "Accepted as pending: no OpenAlex call made in this round (openalex pending); identity rests on Crossref/DataCite per the review. Counts re-simulated by RP-122 with the integrate.py rules: R1 3/1, R2 4/2, R3 5/4, R4 4/4, unchanged. Update 2026-12-03: OpenAlex reachable again; the recorded IDs W7170064029, W7123625959 and W7133228402 were confirmed with the authenticated key in one batched works call (titles exact, author counts 1/5/4, years 2026/2026/2023; no mismatch), so this partial item is closed. Re-checked 2026-12-04: openalex verified 2026-12-04: W7170064029, W7123625959, W7133228402 (id, title, year and DOI agree; one batched works call).",
    "action": "RP-122 T031"
   },
   {
