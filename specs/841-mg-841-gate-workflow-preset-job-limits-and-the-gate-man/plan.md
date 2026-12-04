@@ -148,7 +148,10 @@ plus a minimal ledger) to prove it accepts the new manifest and its checks equal
   first step, then `run`); failed run resumed with the recorded list; different list refused; stale source refused;
   `cmake --workflow --preset gate` end to end (fail at fail-probe, later steps not run, resume via `MG_GATE_RESUME`
   skips the passed step); default list: `ctest --preset gate -N` lists gate.prepare plus the six steps in order;
-  missing feature id fails at configure.
+  missing feature id fails at configure; step actions: repro on a temporary languages-free project whose target
+  writes a fixed file (PASS, exit 0) and one that writes a time stamp (FAIL, exit 1), via `GATE_REPRO_PRESET`,
+  `GATE_REPRO_DIR` and `GATE_REPRO_TARGETS` overrides (defaults: windows-msvc-release and the two product binaries);
+  preflight on this host (exit 0 with the compiler, CMake, Git and Qt kit found, or exit 1 naming the missing tool).
 
 ### Run-gates.ps1, check-repro.ps1, preflight.ps1
 
