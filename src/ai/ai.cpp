@@ -294,13 +294,132 @@ Result<SongPlan> planWithFallback(PlanProvider* provider, const std::string& pro
     }
     // MG-634: the algorithmic planner follows the prompt's genre words or announces the default it used.
     rep.presetNote = c.presetResolution.fallback ? "notice: " + c.presetResolution.announcement : "prompt preset: " + c.presetResolution.announcement;
-    return planFromConstraints(c, seed);
+    auto plan = planFromConstraints(c, seed);
+    if (plan) rep.keyNote = keyAnnouncement(c, plan.value().key, plan.value().genre);  // MG-064 fix: the key is announced, never a silent default
+    return plan;
 }
 
 // ---------------- MG-064 ----------------
-ConstraintSet compilePrompt(const std::string& prompt) {
+namespace {
+// A stated key spelled with a flat ("Bb", "B-flat", "B♭"; an "in " prefix is ignored) is announced with flats.
+bool isFlatSpelling(const std::string& t) {
+    auto l = lower(t);
+    if (l.rfind("in ", 0) == 0) l = l.substr(3);
+    return l.find("flat") != std::string::npos || l.find("\xE2\x99\xAD") != std::string::npos || (l.size() > 1 && l[1] == 'b') || (l.size() > 2 && l[1] == ' ' && l[2] == 'b');
+}
+std::vector<StatedKey> round1Keys(const std::string& prompt) {
+    const std::string s = lower(prompt);
+    std::regex keyRe(R"(\b([a-g])\s*(#|sharp|b|flat)?\s*(major|minor|dorian|phrygian|lydian|mixolydian|aeolian|locrian)\b)");
+    std::vector<StatedKey> out;
+    for (auto it = std::sregex_iterator(s.begin(), s.end(), keyRe); it != std::sregex_iterator(); ++it) {
+        std::string note(1, static_cast<char>(std::toupper(static_cast<unsigned char>((*it)[1].str()[0]))));
+        std::string acc = (*it)[2].str();
+        if (acc == "#" || acc == "sharp") note += "#";
+        else if (acc == "b" || acc == "flat") note += "b";
+        auto p = theory::pitchClassFromName(note);
+        if (p) out.push_back({KeySignature{p.value(), (*it)[3].str()}, static_cast<std::size_t>(it->position(0)), prompt.substr(static_cast<std::size_t>(it->position(0)), static_cast<std::size_t>(it->length(0))), true});
+    }
+    return out;
+}
+// Current grammar (documented in ai.h): a hand-written scanner so every rule is explicit and testable.
+bool keyWordChar(char ch) { const auto u = static_cast<unsigned char>(ch); return u < 0x80 && (std::isalnum(u) || ch == '_'); }
+bool keyStartsWith(const std::string& s, std::size_t i, const char* w) {
+    std::size_t n = std::char_traits<char>::length(w);
+    if (i + n > s.size()) return false;
+    for (std::size_t k = 0; k < n; ++k)
+        if (std::tolower(static_cast<unsigned char>(s[i + k])) != static_cast<unsigned char>(w[k])) return false;
+    return true;
+}
+bool keyWordEnd(const std::string& s, std::size_t i) { return i >= s.size() || !keyWordChar(s[i]); }
+// A bare tonic is not a key when a hyphen or apostrophe joins it to a word ("in G-funk style", "in A's").
+bool joinedWord(const std::string& s, std::size_t i) { return i + 1 < s.size() && (s[i] == '-' || s[i] == '\'') && keyWordChar(s[i + 1]); }
+std::size_t keySkip(const std::string& s, std::size_t i, bool hyphen) {
+    while (i < s.size() && (std::isspace(static_cast<unsigned char>(s[i])) || (hyphen && s[i] == '-'))) ++i;
+    return i;
+}
+// The previous word before offset i is "in", "key" or "key of" (spaces and ':' skipped).
+bool keyContext(const std::string& s, std::size_t i) {
+    auto prevWord = [&](std::size_t end, std::size_t& start) {
+        while (end > 0 && (std::isspace(static_cast<unsigned char>(s[end - 1])) || s[end - 1] == ':')) --end;
+        start = end;
+        while (start > 0 && std::isalpha(static_cast<unsigned char>(s[start - 1])) && static_cast<unsigned char>(s[start - 1]) < 0x80) --start;
+        return lower(s.substr(start, end - start));
+    };
+    std::size_t st = 0;
+    const std::string w = prevWord(i, st);
+    if (w == "in" || w == "key") return true;
+    if (w == "of") { std::size_t st2 = 0; return prevWord(st, st2) == "key"; }
+    return false;
+}
+std::vector<StatedKey> currentKeys(const std::string& s) {
+    static const std::pair<const char*, const char*> kModes[] = {
+        {"major", "major"}, {"minor", "minor"}, {"mixolydian", "mixolydian"}, {"dorian", "dorian"}, {"phrygian", "phrygian"},
+        {"lydian", "lydian"}, {"aeolian", "aeolian"}, {"locrian", "locrian"}, {"maj", "major"}, {"min", "minor"}};
+    std::vector<StatedKey> out;
+    for (std::size_t i = 0; i < s.size(); ++i) {
+        const char lc = static_cast<char>(std::tolower(static_cast<unsigned char>(s[i])));
+        if (lc < 'a' || lc > 'g' || static_cast<unsigned char>(s[i]) >= 0x80 || (i > 0 && keyWordChar(s[i - 1]))) continue;
+        const bool capital = s[i] >= 'A' && s[i] <= 'G';
+        const bool shortOk = capital && keyContext(s, i);
+        // accidental candidates (sign, end offset), most specific first; {0, i+1} = none
+        std::vector<std::pair<int, std::size_t>> accs;
+        {
+            const std::size_t k = keySkip(s, i + 1, false);
+            if (k < s.size() && s[k] == '#') accs.push_back({1, k + 1});
+            if (keyStartsWith(s, k, "\xE2\x99\xAF")) accs.push_back({1, k + 3});
+            if (keyStartsWith(s, k, "\xE2\x99\xAD")) accs.push_back({-1, k + 3});
+            const std::size_t h = keySkip(s, i + 1, true);
+            if (keyStartsWith(s, h, "sharp") && keyWordEnd(s, h + 5)) accs.push_back({1, h + 5});
+            if (keyStartsWith(s, h, "flat") && keyWordEnd(s, h + 4)) accs.push_back({-1, h + 4});
+            if (k < s.size() && (s[k] == 'b' || s[k] == 'B')) accs.push_back({-1, k + 1});
+            accs.push_back({0, i + 1});
+        }
+        for (const auto& [sign, end] : accs) {
+            std::string scale;
+            bool modeStated = false;
+            std::size_t stop = end;
+            const std::size_t t = keySkip(s, end, true);
+            for (const auto& [word, name] : kModes) {
+                const std::size_t n = std::char_traits<char>::length(word);
+                if (keyStartsWith(s, t, word) && keyWordEnd(s, t + n)) {
+                    const bool abbreviation = n == 3;
+                    if (abbreviation && !(shortOk && t > end)) break;  // "maj"/"min" after a space, context rule
+                    scale = name; modeStated = true; stop = t + n;
+                    break;
+                }
+            }
+            if (scale.empty() && shortOk && end < s.size() && s[end] == 'm' && keyWordEnd(s, end + 1)) { scale = "minor"; modeStated = true; stop = end + 1; }
+            if (scale.empty() && shortOk && keyWordEnd(s, end) && !joinedWord(s, end)) { scale = "major"; stop = end; }
+            if (scale.empty()) continue;
+            std::string note(1, static_cast<char>(std::toupper(static_cast<unsigned char>(lc))));
+            if (sign > 0) note += "#";
+            if (sign < 0) note += "b";
+            auto p = theory::pitchClassFromName(note);
+            if (!p) continue;
+            out.push_back({KeySignature{p.value(), scale}, i, s.substr(i, stop - i), modeStated});
+            i = stop - 1;
+            break;
+        }
+    }
+    return out;
+}
+}  // namespace
+
+std::vector<StatedKey> statedKeysInPrompt(const std::string& prompt, PromptKeyGrammar grammar) {
+    return grammar == PromptKeyGrammar::Round1 ? round1Keys(prompt) : currentKeys(prompt);
+}
+
+std::string describeKey(const KeySignature& k, bool preferFlats) { return theory::spellPitchClass(k.tonic, preferFlats) + " " + k.scale; }
+
+std::string keyAnnouncement(const ConstraintSet& c, const KeySignature& used, const std::string& preset) {
+    if (c.keyResolution.stated) return "prompt key: " + describeKey(used, isFlatSpelling(c.keyResolution.matched)) + " (stated \"" + c.keyResolution.matched + "\")";
+    return "notice: key not stated; using " + describeKey(used) + " (default of preset " + preset + ")";
+}
+
+ConstraintSet compilePrompt(const std::string& prompt, PromptKeyGrammar grammar) {
     ConstraintSet c;
     std::string s = lower(prompt);
+    c.keyResolution = {false, "", "key not stated in the prompt"};
     if (s.empty()) { c.presetResolution = gen::resolvePromptPreset(s); return c; }
     // MG-634: the deterministic alias table (every preset id and name plus curated synonyms, whole words, earliest
     // then longest wins); on no match the genre stays unset and the resolution carries the fallback announcement.
@@ -309,18 +428,21 @@ ConstraintSet compilePrompt(const std::string& prompt) {
     if (c.genre) c.explicitChoices.push_back("genre=" + *c.genre);
     std::smatch m;
     if (std::regex_search(s, m, std::regex(R"((\d{2,3}(?:\.\d+)?)\s*bpm)"))) { c.tempo = std::stod(m[1]); c.explicitChoices.push_back("tempo"); }
-    // keys
-    std::regex keyRe(R"(\b([a-g])\s*(#|sharp|b|flat)?\s*(major|minor|dorian|phrygian|lydian|mixolydian|aeolian|locrian)\b)");
+    // keys (MG-064 fix: grammar documented in ai.h; Round1 = the historical regex)
     std::vector<KeySignature> keys;
-    for (auto it = std::sregex_iterator(s.begin(), s.end(), keyRe); it != std::sregex_iterator(); ++it) {
-        std::string note(1, static_cast<char>(std::toupper(static_cast<unsigned char>((*it)[1].str()[0]))));
-        std::string acc = (*it)[2].str();
-        if (acc == "#" || acc == "sharp") note += "#";
-        else if (acc == "b" || acc == "flat") note += "b";
-        auto p = theory::pitchClassFromName(note);
-        if (p) keys.push_back({p.value(), (*it)[3].str()});
+    const auto stated = statedKeysInPrompt(prompt, grammar);
+    for (const auto& k : stated) keys.push_back(k.key);
+    if (!keys.empty()) {
+        c.key = keys.front();
+        c.explicitChoices.push_back("key");
+        // quote the words that stated the key, with a directly preceding "in " ("in E", "in B-flat minor")
+        const auto& k0 = stated.front();
+        std::string quote = k0.text;
+        if (k0.offset >= 3 && lower(prompt.substr(k0.offset - 3, 3)) == "in " && (k0.offset == 3 || !std::isalnum(static_cast<unsigned char>(prompt[k0.offset - 4]))))
+            quote = prompt.substr(k0.offset - 3, 3) + quote;
+        c.keyResolution = {true, quote, "key " + describeKey(k0.key, isFlatSpelling(k0.text)) + " (stated \"" + quote + "\")"};
     }
-    if (!keys.empty()) { c.key = keys.front(); c.explicitChoices.push_back("key"); }
+    else c.keyResolution = {false, "", "key not stated in the prompt"};
     if (keys.size() > 1) c.conflicts.push_back("several keys requested; using the first (" + theory::spellPitchClass(keys[0].tonic, false) + " " + keys[0].scale + ")");
     if (std::regex_search(s, m, std::regex(R"((\d+(?:\.\d+)?)\s*(?:minutes|minute|mins|min)\b)"))) c.durationSeconds = std::stod(m[1]) * 60.0;
     else if (std::regex_search(s, m, std::regex(R"((\d+)\s*(?:seconds|second|secs|sec)\b)"))) c.durationSeconds = std::stod(m[1]);
