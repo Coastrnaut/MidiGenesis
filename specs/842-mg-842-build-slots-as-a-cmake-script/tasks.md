@@ -42,8 +42,8 @@ description: "Task list for MG-842 (R6-266) Build slots as a CMake script"
 **Goal**: same results as agent_slot.ps1, switch prepared.
 **Independent Test**: parity harness run, empty diff apart from the CORE line.
 
-- [ ] T009 [US3] Write the throwaway parity harness .autonomy/evidence/MG-842/parity-harness.sh (two identical scratch repositories under the scratchpad, scenario list of spec US3-1, normalised output and state per step, both scripts) and run it; write .autonomy/evidence/MG-842/parity.md (scenario table, diff result, the CORE difference) with parity-ps1.txt and parity-cmake.txt
-- [ ] T010 [US3] Write .autonomy/evidence/MG-842/switch.md (wrapper text for scripts/agent_slot.ps1, CLAUDE.md / process-rules.md / brief edits, test_premerge_freshness.SlotRelease update, pre-switch check, rollback); scripts/agent_slot.ps1 stays byte-identical (`git diff main -- scripts/agent_slot.ps1` empty)
+- [X] T009 [US3] Write the throwaway parity harness .autonomy/evidence/MG-842/parity-harness.sh (two identical scratch repositories under the scratchpad, scenario list of spec US3-1, normalised output and state per step, both scripts) and run it; write .autonomy/evidence/MG-842/parity.md (scenario table, diff result, the CORE difference) with parity-ps1.txt and parity-cmake.txt
+- [X] T010 [US3] Write .autonomy/evidence/MG-842/switch.md (wrapper text for scripts/agent_slot.ps1, CLAUDE.md / process-rules.md / brief edits, test_premerge_freshness.SlotRelease update, pre-switch check, rollback); scripts/agent_slot.ps1 stays byte-identical (`git diff main -- scripts/agent_slot.ps1` empty)
 
 ## Phase 6: Polish and evidence
 
