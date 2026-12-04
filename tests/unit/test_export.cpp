@@ -135,6 +135,21 @@ private slots:
             auto bytes = midi::readFileBytes(b.value().directory + "/" + file, 512u << 20).value();
             QCOMPARE(QString::fromStdString(sha256Hex(bytes)), QString::fromStdString(hash.asString()));
         }
+        // Research mismatch item 10 (C08): what the MusicXML score cannot carry is returned to the caller and written to
+        // quality_report.json (the same list), never dropped silently; the structure check result is recorded too.
+        {
+            auto mx = toMusicXml(c).value();
+            QVERIFY(!b.value().musicXmlUnsupported.empty());
+            QVERIFY(b.value().musicXmlUnsupported == mx.unsupported);
+            auto q = Json::parse(readText(b.value().directory + "/quality_report.json").value()).value();
+            QCOMPARE(q["musicxmlUnsupported"].size(), mx.unsupported.size());
+            QVERIFY(q["musicxmlStructureIssues"].isArray() && q["musicxmlStructureIssues"].size() == 0);
+            BundleOptions noXml = opt;
+            noXml.includeMusicXml = false;
+            noXml.renderAudio = false;
+            auto nb = exportBundle(c, &r, dir.path().toStdString(), "Composition_noxml", noXml);
+            QVERIFY(nb.ok() && nb.value().musicXmlUnsupported.empty());
+        }
         // partial failure must not overwrite an existing bundle
         auto before = readText(b.value().directory + "/manifest.json").value();
         BundleOptions failing = opt; failing.failAfterFile = "chord_progression.json";

@@ -2,6 +2,8 @@
 .autonomy/** -text
 # Vendored schemas must stay byte-identical to their published hashes
 tests/fixtures/musicxml/xsd-4.0/*.xsd -text
+# MG-102 MusicXML fixture project (research mismatch item 10): its header pins the SHA-256 of the exact LF body
+tests/fixtures/musicxml/*.mgproj -text
 # MG-300 sample compositions: SHA-256 recorded in docs/samples/samples.json; the MGL plan is compiled as-is
 docs/samples/*.mid binary
 docs/samples/*.mgl -text

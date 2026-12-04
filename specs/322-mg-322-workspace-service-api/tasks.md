@@ -56,3 +56,13 @@ MVP = US1 + US2 (authority and compare-and-commit); US3..US5 extend the same ser
 - [X] T016 Assert committed event payload keys are exactly actor, branch, kind, revision, sequence in tests/core_standalone/workspace_service_check.cpp per FR-018 (partial)
 - [X] T017 List ws.service.kind in specs/322-mg-322-workspace-service-api/contracts/service-api.md per plan: contract (partial)
 - [X] T018 Test open() refusing a workspace record with a newer schema version (ws.schema.newer) in tests/core_standalone/workspace_service_check.cpp per Edge Cases (partial)
+
+## Follow-up: engine version per revision (research paper/code mismatch item 8, claim C19-R1)
+
+Defect fix after the gated revision; spec.md and plan.md are left unchanged (stale-evidence rule).
+
+- [X] T019 Record the engine version (`kEngineVersion`, "midigenesis <version>", the identity the bundle reproducibility manifest names as engineVersion) on every revision the service writes (root and commits): `RevisionRecord::engineVersion`, nullopt = unknown; the memory store refuses values outside 1..64 bytes
+- [X] T020 Migration 0009_revision_engine_version (schema 9): one nullable bounded column `revisions.engine_version`; revisions written before it keep their rows and read back as unknown; pinned SHA-256 in src/workspace/schema.cpp
+- [X] T021 Portable history (MG-390 `mg.history/1`) carries `engine` per version when known and leaves it out when unknown, so descriptions made before the field existed keep their digest; the portable archive round-trips it through the copied database (tests/workspace_qt/test_workspace_archive_import.cpp)
+- [X] T022 The workspace command contract's revision JSON carries `engineVersion` (string, or null when unknown)
+- [X] T023 Evidence: .autonomy/evidence/MG-322/fix-item8-red.log and fix-item8-green.log

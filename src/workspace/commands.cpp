@@ -269,6 +269,7 @@ Json revisionToJson(const RevisionRecord& r, const RevisionToken& token) {
     j["reason"] = r.reason;
     j["scope"] = r.scope;
     j["planState"] = std::string(planStateName(r.planState));
+    j["engineVersion"] = r.engineVersion ? Json(*r.engineVersion) : Json();  // null = unknown (revision before schema 9)
     j["createdAt"] = formatUtc(r.createdAt);
     Json parents = Json::array();
     for (const auto& p : r.parents) parents.push(p.str());
