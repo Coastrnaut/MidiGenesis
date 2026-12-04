@@ -1,0 +1,6 @@
+{
+ "reviewer": "fixture-reviewer-2 (round 2 overrides round 1)",
+ "links": [
+  {"reason": "C01-R2", "work_key": "doi:10.1000/delta", "identity": "ok", "locator_checked": "yes", "finding_accurate": "yes", "verdict": "supports", "directness": "direct"}
+ ]
+}

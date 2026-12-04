@@ -2,7 +2,7 @@
  "reviewer": "independent-review-round7-C17",
  "date": "2026-12-03",
  "scope": "Round-7 independent re-review of C17-R2 thin-reason candidates (Harmonix Set; Collins et al. 2016) found by the thin-reason search of 2026-12-03. Verdicts copied verbatim from the independent reviewer's scratch file review-C17-R2.json (reviewer independent-review-thin-2026-12-03); the lead applied the required fixes. Sorts after review-round6-C17.json; links not listed keep their earlier verdicts.",
- "method": "Reviewer did not rely on the candidate file's conclusions. Identity resolved via Crossref REST (plain UA, no email) for ACM/Cambridge DOIs, DataCite REST for Zenodo and arXiv DOIs, and the arXiv API for version/journal_ref; OpenAlex not called (openalex pending). sha256 recomputed with sha256sum on C:/GIT/MidiGenesis/docs/pdf; all equal the recorded values. Full text re-extracted by the reviewer (pdftotext -layout and -raw, per-page extraction to confirm page locators; Park Fig. 3 rendered with pdftoppm and read visually). Countability judged with tools/integrate.py countable() semantics (identity ok, locator yes, finding yes, verdict supports) plus access == full_text and provenance.",
+ "method": "Reviewer did not rely on the candidate file's conclusions. Identity resolved via Crossref REST (plain UA, no email) for ACM/Cambridge DOIs, DataCite REST for Zenodo and arXiv DOIs, and the arXiv API for version/journal_ref; OpenAlex not called at review time (429); identity re-checked on OpenAlex 2026-12-04 with the bearer key, outcome in each link's openalex field. sha256 recomputed with sha256sum on C:/GIT/MidiGenesis/docs/pdf; all equal the recorded values. Full text re-extracted by the reviewer (pdftotext -layout and -raw, per-page extraction to confirm page locators; Park Fig. 3 rendered with pdftoppm and read visually). Countability judged with tools/integrate.py countable() semantics (identity ok, locator yes, finding yes, verdict supports) plus access == full_text and provenance.",
  "source_review": "independent-review-thin-2026-12-03 (scratch review-C17-R2.json)",
  "links": [
   {
@@ -11,7 +11,7 @@
    "work_key": "doi:10.5281/zenodo.3527870",
    "identity": "ok (DataCite: 'The Harmonix Set: Beats, Downbeats, and Functional Segment Annotations of Western Popular Music'; Nieto, McCallum, Davies, Robertson, Stark, Egozy; 2019; rights CC BY 4.0, openAccess; PDF header: Proc. 20th ISMIR, Delft, pp. 565-572)",
    "identity_ok": "yes",
-   "openalex": "openalex pending",
+   "openalex": "openalex verified 2026-12-04: W2990861008 (title, year 2019 and the six authors agree; OpenAlex's canonical DOI is the Zenodo concept DOI 10.5281/zenodo.3527869, and the recorded version DOI 10.5281/zenodo.3527870 is listed as one of its locations)",
    "sha256_check": "match (a7febefa...068552, docs/pdf/C17-R2-harmonix.pdf)",
    "locator_checked": "yes: Sec 3.1 and 3.2 on PDF p. 3 (p. 567); Sec 3.3, Fig. 4 and Fig. 5 on PDF p. 4 (p. 568). Correction: the 81.1% downbeat figure is on PDF p. 5 (p. 569, Fig. 7 text), not p. 568.",
    "finding_accurate": "yes: 912 tracks; segments per track centred around 10-11 and unique labels per track around 6-7 (text, from Fig. 4 histograms) vs about 4 unique segments in the Beatles set; 'chorus' and 'verse' dominate (Fig. 5); 81.1% of segments start on a downbeat.",
@@ -29,7 +29,7 @@
    "work_key": "doi:10.1017/s0890060414000687",
    "identity": "ok (Crossref: 'Developing and evaluating computational models of musical style'; Collins, Laney, Willis, Garthwaite; AI EDAM 30(1):16-43; published online 2015, issue 2016)",
    "identity_ok": "yes",
-   "openalex": "openalex pending",
+   "openalex": "openalex verified 2026-12-04: W1968754505 (DOI 10.1017/s0890060414000687 and title agree; year mismatch recorded: OpenAlex publication_year 2015 is the online-first date, the recorded 2016 is the issue year of AI EDAM 30(1), as the round-7 identity note says)",
    "sha256_check": "match (467623eb...4cb872, docs/pdf/C17-R2-collins.pdf)",
    "locator_checked": "yes, with correction: Sec 4.2 system definitions (p. 35-36), Sec 4.3.2 B*-vs-A and B*-vs-B contrasts on PDF p. 21 (p. 36); Table 3 is on PDF p. 23 (p. 38), not pp. 36-37; Sec 5.1 discussion of the null on PDF p. 25 (p. 40).",
    "finding_accurate": "yes for the numbers: 16 concertgoers + 16 experts, 32 stimuli; neither B* vs A (pattern inheritance) nor B* vs B (tighter parameters) reached significance; B* vs B increase 0.429 (concertgoers) and 0.421 (experts). Note B* vs B is a parameter-tightening contrast, not a repetition contrast; only B*/B vs A bears on inherited repetition.",

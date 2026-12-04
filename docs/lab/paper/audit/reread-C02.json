@@ -1,0 +1,2240 @@
+{
+  "claim": "C02",
+  "reader": "reread-C02",
+  "date": "2026-12-04",
+  "pin": {
+    "commit": "bedb6b5bd4a3a2795d8d9c65ce18df2066c766a7",
+    "register_sha256": "5705f398de0f0b1da30a9ded4c602b0b88f33b2909b4346450f4f56944c04b8f"
+  },
+  "links": [
+    {
+      "reason": "C02-R1",
+      "work_key": "arxiv:2405.09901",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2405.09901.pdf",
+      "sha256_expected": "1979340e00546c6208f6f17e69f0b434bde6cdbe3f7118af301bbf0165634823",
+      "sha256_actual": "1979340e00546c6208f6f17e69f0b434bde6cdbe3f7118af301bbf0165634823",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title, 3 authors (Wang, Min, Xia), ICLR 2024 header on arXiv v1 PDF p.1 match"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF pp.3-4 (printed pp.3-4); PDF p.8; PDF pp.8-9",
+        "note": "Sec 3.1 and Table 1 (four-level language, Form level) pp.3-4; Sec 5.3 ILS and Table 2 p.8; whole-song survey and Fig. 3 pp.8-9"
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "57",
+          "found": true,
+          "page": "9",
+          "note": "57 participants"
+        },
+        {
+          "field": "finding",
+          "value": "32",
+          "found": true,
+          "page": "8",
+          "note": "whole-song 32-measure evaluation; repeated p.9"
+        },
+        {
+          "field": "finding",
+          "value": "3",
+          "found": true,
+          "page": "9",
+          "note": "three selected samples per model"
+        },
+        {
+          "field": "finding",
+          "value": "95%",
+          "found": true,
+          "page": "9",
+          "note": "95% CI from within-subject ANOVA"
+        },
+        {
+          "field": "limitations",
+          "value": "3",
+          "found": true,
+          "page": "9",
+          "note": "three samples selected per model by the authors"
+        }
+      ],
+      "quotes": [
+        {
+          "field": "finding",
+          "text": "Form",
+          "found": true,
+          "page": "4"
+        },
+        {
+          "field": "limitations",
+          "text": "+ ph.l.",
+          "found": true,
+          "page": "8"
+        }
+      ],
+      "entailment": {
+        "result": "ok",
+        "note": "cascaded model with Form as top layer beat phrase-labelled flat baselines on chord/accompaniment ILS and rated structure; limitations correctly say the contrast is the hierarchy, not the labels"
+      },
+      "directness": {
+        "recorded": "direct",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "defect",
+        "note": "field absent in the record (read as false); source is symbolic pop music"
+      },
+      "manuscript": [
+        {
+          "line": 770,
+          "sentence": "- Qixin Deng, Qikai Yang, Ruibin Yuan, Yipeng Huang, Yi Wang, Xubo Liu, et al. (2024). ComposerX: Multi-Agent Symbolic Music Composition with LLMs. Proceedings of the 25th International Society for Music Information Retrieval Conference (ISMIR 2024), San Francisco, pp. 669-679. doi:10.5281/zenodo.14877425; arXiv:2404.18081.",
+          "verdict": "false_match",
+          "note": "ComposerX reference entry (co-author Yi Wang), a different work",
+          "fix": ""
+        },
+        {
+          "line": 842,
+          "sentence": "- Ziyu Wang, Lejun Min and Gus Xia (2024). Whole-Song Hierarchical Generation of Symbolic Music Using Cascaded Diffusion Models. ICLR 2024. arXiv:2405.09901.",
+          "verdict": "ok",
+          "note": "reference-list entry printed by the matcher",
+          "fix": ""
+        },
+        {
+          "line": 931,
+          "sentence": "In trained symbolic generators, hierarchical or cascaded generation conditioned on a whole-song form layer is associated with better whole-song structure than flat generation; form labels alone, given to a flat generator, did not produce it (Wang et al. 2024; Zou et al. 2022).",
+          "verdict": "ok",
+          "note": "for Wang et al.: cascaded Form-conditioned model beat phrase-labelled flat baselines (Table 2, Fig. 3); both clauses supported",
+          "fix": ""
+        }
+      ],
+      "not_cited": false,
+      "reference_entry": {
+        "line": 842,
+        "result": "ok",
+        "note": "authors, year, title, ICLR 2024, arXiv id match"
+      },
+      "defects": [
+        {
+          "n": 1,
+          "field": "music_domain",
+          "line": null,
+          "severity": "minor",
+          "current": "(missing)",
+          "problem": "the link record has no music_domain field although the source's material and task are music",
+          "fix": "true",
+          "fix_kind": "replace_text",
+          "changes_counted": false
+        }
+      ],
+      "verdict": "minor",
+      "changes_counted": false
+    },
+    {
+      "reason": "C02-R1",
+      "work_key": "doi:10.1109/icassp43922.2022.9747802",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2110.05020.pdf",
+      "sha256_expected": "c68d7896cd000aeb436263714d961e8f274586705c86c562bbd9f7ca0bdce5d0",
+      "sha256_actual": "c68d7896cd000aeb436263714d961e8f274586705c86c562bbd9f7ca0bdce5d0",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "arXiv v3 PDF (2110.05020): title and 6 authors match; ICASSP 2022 version identity via DOI as the record states"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.2 (printed p.2); PDF p.4 (printed p.4)",
+        "note": "Sec 2.1-2.2, Table 1 p.2; Sec 4.1 relation accuracy, Sec 4.2, Table 3, Fig. 4 p.4"
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "12",
+          "found": true,
+          "page": "4",
+          "note": "12 listeners who are music professionals"
+        },
+        {
+          "field": "finding",
+          "value": "3.5",
+          "found": true,
+          "page": "4",
+          "note": "MELONS 3.53, MELONS-R 3.60 (Table 3 Structure)"
+        },
+        {
+          "field": "finding",
+          "value": "2.4",
+          "found": true,
+          "page": "4",
+          "note": "CP-Transformer 2.41"
+        },
+        {
+          "field": "finding",
+          "value": "5",
+          "found": true,
+          "page": "4",
+          "note": "five-point scale"
+        },
+        {
+          "field": "finding",
+          "value": "1e-6",
+          "found": true,
+          "page": "4",
+          "note": "p < 1e-6 with Holm-Bonferroni t-tests"
+        },
+        {
+          "field": "finding",
+          "value": "2.8",
+          "found": true,
+          "page": "4",
+          "note": "MELONS-B 2.77, MELONS-B-R 2.81"
+        },
+        {
+          "field": "finding",
+          "value": "77-93%",
+          "found": true,
+          "page": "4",
+          "note": "77.33% to 92.88% relation accuracy"
+        },
+        {
+          "field": "counterevidence",
+          "value": "4.5",
+          "found": true,
+          "page": "4",
+          "note": "Human 4.54"
+        },
+        {
+          "field": "counterevidence",
+          "value": "2.31",
+          "found": true,
+          "page": "4",
+          "note": "PopMNet"
+        },
+        {
+          "field": "counterevidence",
+          "value": "2.54",
+          "found": true,
+          "page": "4",
+          "note": "PopMNet-R"
+        },
+        {
+          "field": "counterevidence",
+          "value": "2.41",
+          "found": true,
+          "page": "4",
+          "note": "CP-Transformer"
+        },
+        {
+          "field": "counterevidence",
+          "value": "3.53",
+          "found": true,
+          "page": "4",
+          "note": "MELONS"
+        },
+        {
+          "field": "counterevidence",
+          "value": "3.60",
+          "found": true,
+          "page": "4",
+          "note": "MELONS-R"
+        }
+      ],
+      "quotes": [
+        {
+          "field": "finding",
+          "text": "clear structure",
+          "found": true,
+          "page": "4"
+        }
+      ],
+      "entailment": {
+        "result": "ok",
+        "note": "structure-graph conditioning rated far above the unconditioned baseline; richer graph above the basic graph"
+      },
+      "directness": {
+        "recorded": "direct",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "defect",
+        "note": "field absent in the record (read as false); source is pop melody generation"
+      },
+      "manuscript": [
+        {
+          "line": 932,
+          "sentence": "In trained symbolic generators, hierarchical or cascaded generation conditioned on a whole-song form layer is associated with better whole-song structure than flat generation; form labels alone, given to a flat generator, did not produce it (Wang et al. 2024; Zou et al. 2022).",
+          "verdict": "minor",
+          "note": "MELONS conditions on a bar-relation graph, not a form layer, and has no arm giving form labels to a flat generator; the second clause rests on Wang et al. only",
+          "fix": "In trained symbolic generators, hierarchical or cascaded generation conditioned on a whole-song structure layer (a form or a bar-relation graph) is associated with better whole-song structure than flat generation (Wang et al. 2024; Zou et al. 2022); form labels alone, given to a flat generator, did not produce it (Wang et al. 2024)."
+        },
+        {
+          "line": 933,
+          "sentence": "The support is not uniform: in Zou et al. (2022), a generator conditioned on an explicit structure graph (PopMNet) was rated slightly below an unconditioned baseline on structure, so an explicit structure layer is not sufficient by itself.",
+          "verdict": "minor",
+          "note": "PopMNet 2.31 vs CP-Transformer 2.41 has no reported test, and PopMNet-R (real-song graph) scored 2.54, above the baseline; 'not sufficient' overstates an untested gap",
+          "fix": "The support is not uniform: in Zou et al. (2022), a generator conditioned on its own generated structure graph (PopMNet) was rated slightly below an unconditioned baseline on structure (2.31 against 2.41; no test reported) and slightly above it with a real-song graph (2.54), so an explicit structure layer is not shown to be sufficient by itself."
+        }
+      ],
+      "not_cited": false,
+      "reference_entry": {
+        "line": 853,
+        "result": "ok",
+        "note": "authors, title, ICASSP 2022 pp.191-195, DOI, arXiv id match"
+      },
+      "defects": [
+        {
+          "n": 1,
+          "field": "music_domain",
+          "line": null,
+          "severity": "minor",
+          "current": "(missing)",
+          "problem": "the link record has no music_domain field although the source's material and task are music",
+          "fix": "true",
+          "fix_kind": "replace_text",
+          "changes_counted": false
+        },
+        {
+          "n": 2,
+          "field": "manuscript",
+          "line": 932,
+          "severity": "minor",
+          "current": "In trained symbolic generators, hierarchical or cascaded generation conditioned on a whole-song form layer is associated with better whole-song structure than flat generation; form labels alone, given to a flat generator, did not produce it (Wang et al. 2024; Zou et al. 2022).",
+          "problem": "attributes the form-layer and the form-labels-alone clauses to Zou et al., whose layer is a bar-relation graph and who test no form labels given to a flat generator",
+          "fix": "In trained symbolic generators, hierarchical or cascaded generation conditioned on a whole-song structure layer (a form or a bar-relation graph) is associated with better whole-song structure than flat generation (Wang et al. 2024; Zou et al. 2022); form labels alone, given to a flat generator, did not produce it (Wang et al. 2024).",
+          "fix_kind": "replace_text",
+          "changes_counted": false
+        },
+        {
+          "n": 3,
+          "field": "manuscript",
+          "line": 933,
+          "severity": "minor",
+          "current": "The support is not uniform: in Zou et al. (2022), a generator conditioned on an explicit structure graph (PopMNet) was rated slightly below an unconditioned baseline on structure, so an explicit structure layer is not sufficient by itself.",
+          "problem": "omits that the 2.31 vs 2.41 gap was not tested and that the same system with a real-song graph scored 2.54",
+          "fix": "The support is not uniform: in Zou et al. (2022), a generator conditioned on its own generated structure graph (PopMNet) was rated slightly below an unconditioned baseline on structure (2.31 against 2.41; no test reported) and slightly above it with a real-song graph (2.54), so an explicit structure layer is not shown to be sufficient by itself.",
+          "fix_kind": "replace_text",
+          "changes_counted": false
+        }
+      ],
+      "verdict": "minor",
+      "changes_counted": false
+    },
+    {
+      "reason": "C02-R1",
+      "work_key": "doi:10.1109/icassp49357.2023.10095098",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2209.08212.pdf",
+      "sha256_expected": "310f56e437d250b0ec5f873377fc9e91d2773f8241de592112a252697131a051",
+      "sha256_actual": "310f56e437d250b0ec5f873377fc9e91d2773f8241de592112a252697131a051",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "arXiv v4 PDF (2209.08212): title and authors Wu, Yang match; ICASSP 2023 via DOI"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.2; PDF p.3; PDF p.4 (printed pages unnumbered)",
+        "note": "Sec 3 and Fig. 2 p.2; Sec 4.3-4.5 p.3; Sec 5, Tables 2-4 p.4"
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "35.1",
+          "found": true,
+          "page": "4",
+          "note": "Table 2 SI_mid C&E"
+        },
+        {
+          "field": "finding",
+          "value": "29.9",
+          "found": true,
+          "page": "4",
+          "note": "Table 2 SI_mid CPT"
+        },
+        {
+          "field": "finding",
+          "value": "25.8",
+          "found": true,
+          "page": "4",
+          "note": "Table 2 SI_long C&E"
+        },
+        {
+          "field": "finding",
+          "value": "17.9",
+          "found": true,
+          "page": "4",
+          "note": "Table 2 SI_long CPT"
+        },
+        {
+          "field": "finding",
+          "value": "43.1",
+          "found": true,
+          "page": "4",
+          "note": "real data SI_mid"
+        },
+        {
+          "field": "finding",
+          "value": "34.8",
+          "found": true,
+          "page": "4",
+          "note": "real data SI_long"
+        },
+        {
+          "field": "finding",
+          "value": "15",
+          "found": true,
+          "page": "3",
+          "note": "15 subjects"
+        },
+        {
+          "field": "finding",
+          "value": "3.36",
+          "found": true,
+          "page": "4",
+          "note": "Table 4 Structureness C&E"
+        },
+        {
+          "field": "finding",
+          "value": "2.33",
+          "found": true,
+          "page": "4",
+          "note": "Table 4 Structureness CPT"
+        },
+        {
+          "field": "finding",
+          "value": "4.44",
+          "found": true,
+          "page": "4",
+          "note": "Table 4 real data"
+        },
+        {
+          "field": "finding",
+          "value": "p<.01",
+          "found": true,
+          "page": "4",
+          "note": "p < .01 on 45 comparisons"
+        },
+        {
+          "field": "limitations",
+          "value": "23.8",
+          "found": true,
+          "page": "4",
+          "note": "w/o struct SI_long"
+        },
+        {
+          "field": "limitations",
+          "value": "25.8",
+          "found": true,
+          "page": "4",
+          "note": "full C&E SI_long"
+        },
+        {
+          "field": "limitations",
+          "value": "8",
+          "found": true,
+          "page": "3",
+          "note": "shared 8-bar prompt"
+        },
+        {
+          "field": "limitations",
+          "value": "15",
+          "found": true,
+          "page": "3",
+          "note": "15 subjects"
+        },
+        {
+          "field": "limitations",
+          "value": "p<.01",
+          "found": true,
+          "page": "4",
+          "note": ""
+        }
+      ],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "cascade vs one end-to-end baseline on SI and listener structureness"
+      },
+      "directness": {
+        "recorded": "direct",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "defect",
+        "note": "field absent in the record (read as false); source is pop piano generation"
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "no Wu and Yang entry in References; work not cited"
+      },
+      "defects": [
+        {
+          "n": 1,
+          "field": "music_domain",
+          "line": null,
+          "severity": "minor",
+          "current": "(missing)",
+          "problem": "the link record has no music_domain field although the source's material and task are music",
+          "fix": "true",
+          "fix_kind": "replace_text",
+          "changes_counted": false
+        }
+      ],
+      "verdict": "minor",
+      "changes_counted": false
+    },
+    {
+      "reason": "C02-R2",
+      "work_key": "doi:10.1109/tmm.2022.3161851",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2111.04093.pdf",
+      "sha256_expected": "4862b01ca8826cf418e9b1e1d7a14c77f88f60374f63f22561e27430f0d92c2a",
+      "sha256_actual": "4862b01ca8826cf418e9b1e1d7a14c77f88f60374f63f22561e27430f0d92c2a",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "arXiv v2 PDF (2111.04093): title, 5 authors match; IEEE TMM version via DOI"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.1; PDF p.3; PDF pp.7-8; PDF p.9",
+        "note": "Fig. 1 p.1; Sec III p.3; Sec VII-B and Table II p.8; Sec VIII-C and Table IV p.9"
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "0.13",
+          "found": true,
+          "page": "8",
+          "note": "Table II melody inconsistency, Theme Transformer"
+        },
+        {
+          "field": "finding",
+          "value": "0.33",
+          "found": true,
+          "page": "8",
+          "note": "prompt-based baseline"
+        },
+        {
+          "field": "finding",
+          "value": "0.09",
+          "found": true,
+          "page": "8",
+          "note": "original pieces"
+        },
+        {
+          "field": "counterevidence",
+          "value": "3.16",
+          "found": true,
+          "page": "9",
+          "note": "Table IV group 2 structure, Theme Transformer"
+        },
+        {
+          "field": "counterevidence",
+          "value": "3.39",
+          "found": true,
+          "page": "9",
+          "note": "original pieces"
+        },
+        {
+          "field": "counterevidence",
+          "value": "17",
+          "found": true,
+          "page": "9",
+          "note": "17 subjects, group 2"
+        },
+        {
+          "field": "counterevidence",
+          "value": "512",
+          "found": true,
+          "page": "9",
+          "note": "N = 512 tokens"
+        },
+        {
+          "field": "counterevidence",
+          "value": "9",
+          "found": true,
+          "page": "9",
+          "note": "about 9 bars"
+        },
+        {
+          "field": "counterevidence",
+          "value": "3.25",
+          "found": true,
+          "page": "9",
+          "note": "variation, Theme Transformer"
+        },
+        {
+          "field": "counterevidence",
+          "value": "3.29",
+          "found": true,
+          "page": "9",
+          "note": "variation, original pieces"
+        },
+        {
+          "field": "counterevidence",
+          "value": "1.0",
+          "found": true,
+          "page": "9",
+          "note": "SDs about 0.97-1.25"
+        }
+      ],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "lower melody inconsistency and higher theme MOS than the prompt baseline"
+      },
+      "directness": {
+        "recorded": "direct",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "defect",
+        "note": "field absent in the record (read as false); source is pop piano generation"
+      },
+      "manuscript": [
+        {
+          "line": 935,
+          "sentence": "Explicitly given themes make their recurrence countable by construction (Shih et al. 2023; Herremans and Chew 2019); recurrence is not development.",
+          "verdict": "ok",
+          "note": "theme regions are designated by tokens, so recurrence is countable; the source reports no development (Sec VIII-C)",
+          "fix": ""
+        }
+      ],
+      "not_cited": false,
+      "reference_entry": {
+        "line": 833,
+        "result": "ok",
+        "note": "authors, title, IEEE TMM, DOI, arXiv id match"
+      },
+      "defects": [
+        {
+          "n": 1,
+          "field": "music_domain",
+          "line": null,
+          "severity": "minor",
+          "current": "(missing)",
+          "problem": "the link record has no music_domain field although the source's material and task are music",
+          "fix": "true",
+          "fix_kind": "replace_text",
+          "changes_counted": false
+        }
+      ],
+      "verdict": "minor",
+      "changes_counted": false
+    },
+    {
+      "reason": "C02-R2",
+      "work_key": "doi:10.1109/taffc.2017.2737984",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-1812.04832.pdf",
+      "sha256_expected": "7d00aaa2a2b6035eedcefccdc866a759b390c9b18a8927751ddd385fbf3c39d0",
+      "sha256_actual": "7d00aaa2a2b6035eedcefccdc866a759b390c9b18a8927751ddd385fbf3c39d0",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "arXiv PDF (1812.04832) with IEEE TAFFC header: title, Herremans and Chew match"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.1; PDF pp.6-7",
+        "note": "abstract p.1; Sec 5.4 Hard constraints p.7 (pattern constraints introduced p.6)"
+      },
+      "numbers": [],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "detected patterns imposed as hard constraints, recurrence by construction"
+      },
+      "directness": {
+        "recorded": "direct",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "defect",
+        "note": "field absent in the record (read as false); source is polyphonic piano generation"
+      },
+      "manuscript": [
+        {
+          "line": 789,
+          "sentence": "- Dorien Herremans and Elaine Chew (2019). MorpheuS: Generating Structured Music with Constrained Patterns and Tension. IEEE Transactions on Affective Computing 10(4):510-523. doi:10.1109/TAFFC.2017.2737984; arXiv:1812.04832.",
+          "verdict": "ok",
+          "note": "reference-list entry printed by the matcher",
+          "fix": ""
+        },
+        {
+          "line": 936,
+          "sentence": "Explicitly given themes make their recurrence countable by construction (Shih et al. 2023; Herremans and Chew 2019); recurrence is not development.",
+          "verdict": "ok",
+          "note": "patterns enforced as hard constraints (Sec 5.4)",
+          "fix": ""
+        },
+        {
+          "line": 944,
+          "sentence": "In small studies, some explicit parameters of training-free procedural generators, such as affect settings or target tension profiles, shifted output as intended (Herremans and Chew 2019; Wallis et al. 2011; Agres et al. 2023).",
+          "verdict": "ok",
+          "note": "tension profiles before and after optimization fit the target (Sec 7, Fig. 10); case study, as 'small studies' says",
+          "fix": ""
+        }
+      ],
+      "not_cited": false,
+      "reference_entry": {
+        "line": 789,
+        "result": "ok",
+        "note": "authors, title, TAFFC 10(4):510-523, DOI, arXiv id"
+      },
+      "defects": [
+        {
+          "n": 1,
+          "field": "music_domain",
+          "line": null,
+          "severity": "minor",
+          "current": "(missing)",
+          "problem": "the link record has no music_domain field although the source's material and task are music",
+          "fix": "true",
+          "fix_kind": "replace_text",
+          "changes_counted": false
+        }
+      ],
+      "verdict": "minor",
+      "changes_counted": false
+    },
+    {
+      "reason": "C02-R2",
+      "work_key": "doi:10.1007/978-3-031-90167-6_1",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2501.17759.pdf",
+      "sha256_expected": "22424808f592cd28dad850125bcfe38a1f72e5a2f159986fbc936b07b1f36b67",
+      "sha256_actual": "22424808f592cd28dad850125bcfe38a1f72e5a2f159986fbc936b07b1f36b67",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "arXiv v1 PDF (2501.17759): title, Bhandari, Wiggins, Colton match; EvoMUSART 2025 version via DOI"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF pp.4-9; PDF p.11; PDF pp.11-14",
+        "note": "Sec 2 and Table 1 (p.7) transformations; Sec 3.3 p.11; Sec 4.1-4.3, Table 4 p.12, Table 5 p.13"
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "2",
+          "found": true,
+          "page": "8",
+          "note": "2 bar motif (Fig. 2 caption)"
+        },
+        {
+          "field": "finding",
+          "value": "22",
+          "found": true,
+          "page": "12",
+          "note": "22 participants"
+        },
+        {
+          "field": "finding",
+          "value": "3.59",
+          "found": true,
+          "page": "13",
+          "note": "Table 5 Sa, YY"
+        },
+        {
+          "field": "finding",
+          "value": "2.71",
+          "found": true,
+          "page": "13",
+          "note": "Table 5 Sa, MT"
+        },
+        {
+          "field": "finding",
+          "value": "2.88",
+          "found": true,
+          "page": "13",
+          "note": "Table 5 Sa, CP"
+        },
+        {
+          "field": "limitations",
+          "value": "4",
+          "found": true,
+          "page": "12",
+          "note": "4 samples per model"
+        },
+        {
+          "field": "limitations",
+          "value": "8",
+          "found": true,
+          "page": "12",
+          "note": "8 participants with musical knowledge"
+        },
+        {
+          "field": "limitations",
+          "value": "22",
+          "found": true,
+          "page": "12",
+          "note": ""
+        },
+        {
+          "field": "counterevidence",
+          "value": "0.67",
+          "found": true,
+          "page": "12",
+          "note": "Table 4 SD, MT"
+        },
+        {
+          "field": "counterevidence",
+          "value": "0.63",
+          "found": true,
+          "page": "12",
+          "note": "Table 4 SD, YY"
+        }
+      ],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "named transformations, derivation score and listener similarity reported; MT over-repetition and CP drift stated in Sec 4.3"
+      },
+      "directness": {
+        "recorded": "direct",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "defect",
+        "note": "field absent in the record (read as false); source is folk-melody generation"
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "no Bhandari 2025 Yin-Yang entry; work not cited"
+      },
+      "defects": [
+        {
+          "n": 1,
+          "field": "music_domain",
+          "line": null,
+          "severity": "minor",
+          "current": "(missing)",
+          "problem": "the link record has no music_domain field although the source's material and task are music",
+          "fix": "true",
+          "fix_kind": "replace_text",
+          "changes_counted": false
+        }
+      ],
+      "verdict": "minor",
+      "changes_counted": false
+    },
+    {
+      "reason": "C02-R3",
+      "work_key": "arxiv:2010.07518",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2010.07518.pdf",
+      "sha256_expected": "0932bc22d7905f683f6654806584677a5bedf659651e427c25d1ad7a82d74c5b",
+      "sha256_actual": "0932bc22d7905f683f6654806584677a5bedf659651e427c25d1ad7a82d74c5b",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "arXiv v1 2020: title, Dai, Zhang, Dannenberg match"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF pp.6-7",
+        "note": "Sec 5, Fig. 6 and Fig. 7, long-note figures on p.7"
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "p<.0001",
+          "found": true,
+          "page": "6",
+          "note": "reported for the harmony tests (Fig. 6) only"
+        },
+        {
+          "field": "finding",
+          "value": "0.84-0.94",
+          "found": true,
+          "page": "6",
+          "note": "0.89, 0.84, 0.94"
+        },
+        {
+          "field": "finding",
+          "value": "0.47",
+          "found": true,
+          "page": "6",
+          "note": ""
+        },
+        {
+          "field": "finding",
+          "value": "72%",
+          "found": true,
+          "page": "7",
+          "note": ""
+        }
+      ],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "V-I transitions and long notes concentrate at phrase/section ends"
+      },
+      "directness": {
+        "recorded": "direct",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "defect",
+        "note": "field absent in the record (read as false); source is a pop MIDI corpus"
+      },
+      "manuscript": [
+        {
+          "line": 767,
+          "sentence": "- Shuqi Dai, Huan Zhang and Roger B. Dannenberg (2020). Automatic Analysis and Influence of Hierarchical Structure on Melody, Rhythm and Harmony in Popular Music. arXiv preprint. arXiv:2010.07518. **Preprint.**",
+          "verdict": "ok",
+          "note": "reference-list entry printed by the matcher",
+          "fix": ""
+        },
+        {
+          "line": 937,
+          "sentence": "In real pop songs, phrase and section boundaries are marked by cadential harmony and long notes (S. Dai et al. 2020; S. Dai et al. 2022).",
+          "verdict": "ok",
+          "note": "for S. Dai et al. 2020: V-I at phrase/section ends and longer notes at phrase endings (Sec 5)",
+          "fix": ""
+        }
+      ],
+      "not_cited": false,
+      "reference_entry": {
+        "line": 767,
+        "result": "ok",
+        "note": "authors, title, arXiv preprint match"
+      },
+      "defects": [
+        {
+          "n": 1,
+          "field": "music_domain",
+          "line": null,
+          "severity": "minor",
+          "current": "(missing)",
+          "problem": "the link record has no music_domain field although the source's material and task are music",
+          "fix": "true",
+          "fix_kind": "replace_text",
+          "changes_counted": false
+        },
+        {
+          "n": 2,
+          "field": "finding",
+          "line": null,
+          "severity": "minor",
+          "current": "In POP909, chord and melody distributions differ by position in phrase and section (p<.0001); V-I transition probability is 0.84-0.94 at phrase/section ends versus 0.47 elsewhere, and 72% of whole-or-longer notes fall at phrase ends that close a section.",
+          "problem": "the p<.0001 tests cover chord distributions (Fig. 6) only; no significance test is reported for the melody-pitch distributions",
+          "fix": "In POP909, chord distributions differ by position in phrase and section (p<.0001, one-tailed t-tests against the background distribution) and melody-pitch distributions also vary by position (no test reported); V-I transition probability is 0.84-0.94 at phrase/section ends versus 0.47 elsewhere, and 72% of whole-or-longer notes fall at phrase ends that close a section.",
+          "fix_kind": "replace_text",
+          "changes_counted": false
+        }
+      ],
+      "verdict": "minor",
+      "changes_counted": false
+    },
+    {
+      "reason": "C02-R3",
+      "work_key": "doi:10.5281/zenodo.7316611",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/zenodo-7316611-ismir2022-000014.pdf",
+      "sha256_expected": "b68f0aa9e94185833b86704e6905d6e340bb464c64e2199c1071145764012fc2",
+      "sha256_actual": "b68f0aa9e94185833b86704e6905d6e340bb464c64e2199c1071145764012fc2",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "ISMIR 2022 proceedings PDF, Bengaluru, printed pp.125-131; 4 authors match"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF pp.2-3 (printed pp.126-127); PDF pp.4-6 (printed pp.128-130)",
+        "note": "Sec 3.3-3.4 events; Sec 4.2-4.5, Table 2 printed p.129, Table 3 printed p.130; Sec 4.6 p.130"
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "0.130",
+          "found": true,
+          "page": "5",
+          "note": "chance level 3/23 (printed p.129)"
+        },
+        {
+          "field": "finding",
+          "value": "3.0-3.3",
+          "found": true,
+          "page": "5",
+          "note": "Table 2 Test 2: 3.00 REMI+Ph&BC, 3.28 CP+Ph&BC"
+        },
+        {
+          "field": "finding",
+          "value": "4",
+          "found": true,
+          "page": "5",
+          "note": "four-grade scale"
+        },
+        {
+          "field": "finding",
+          "value": "1.29",
+          "found": true,
+          "page": "5",
+          "note": "POP909cut"
+        }
+      ],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "listener boundary detection and closure; no objective measure, as stated"
+      },
+      "directness": {
+        "recorded": "direct",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": true,
+        "result": "ok",
+        "note": "pop piano generation"
+      },
+      "manuscript": [
+        {
+          "line": 938,
+          "sentence": "A generator given explicit phrase positions marks boundaries more often than its ablations, though still less clearly than real songs (Naruse et al. 2022).",
+          "verdict": "ok",
+          "note": "Test 1 above ablations lacking either event (Table 3), below POP909",
+          "fix": ""
+        },
+        {
+          "line": 939,
+          "sentence": "The same generator did not make phrases with a repeated label alike, so naming a section does not by itself produce recurrence.",
+          "verdict": "ok",
+          "note": "Sec 4.6: repeated labels gave different phrases",
+          "fix": ""
+        }
+      ],
+      "not_cited": false,
+      "reference_entry": {
+        "line": 813,
+        "result": "ok",
+        "note": "authors, title, ISMIR 2022 pp.125-131, DOI"
+      },
+      "defects": [],
+      "verdict": "ok",
+      "changes_counted": false
+    },
+    {
+      "reason": "C02-R3",
+      "work_key": "arxiv:2209.00182",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2209.00182.pdf",
+      "sha256_expected": "1730781570fd0111fa906bf3fbadf38c5e93ff7d5d646344577aa386612368f6",
+      "sha256_actual": "1730781570fd0111fa906bf3fbadf38c5e93ff7d5d646344577aa386612368f6",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "arXiv v1 (ISMIR 2022): title, Dai, Yu, Dannenberg match"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.4; PDF p.5",
+        "note": "Sec 3.2 on PDF p.4 (record says pp.4-5, which includes it); Sec 4.1.1 and Fig. 8 p.5"
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "35%",
+          "found": true,
+          "page": "5",
+          "note": ""
+        },
+        {
+          "field": "finding",
+          "value": "20%",
+          "found": true,
+          "page": "5",
+          "note": "around 20%"
+        },
+        {
+          "field": "finding",
+          "value": "4",
+          "found": true,
+          "page": "5",
+          "note": "4-bar phrases"
+        },
+        {
+          "field": "finding",
+          "value": "8",
+          "found": true,
+          "page": "5",
+          "note": "8-bar phrases"
+        },
+        {
+          "field": "finding",
+          "value": "20-21%",
+          "found": true,
+          "page": "5",
+          "note": ""
+        },
+        {
+          "field": "limitations",
+          "value": "4",
+          "found": true,
+          "page": "5",
+          "note": "4- and 8-bar"
+        },
+        {
+          "field": "limitations",
+          "value": "8",
+          "found": true,
+          "page": "5",
+          "note": ""
+        }
+      ],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "worded as the melodic tonic and entropy, not cadential harmony or long notes"
+      },
+      "directness": {
+        "recorded": "direct",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": true,
+        "result": "ok",
+        "note": "pop corpus and generator outputs"
+      },
+      "manuscript": [
+        {
+          "line": 768,
+          "sentence": "- Shuqi Dai, Huiran Yu and Roger B. Dannenberg (2022). What is missing in deep music generation? A study of repetition and structure in popular music. Proceedings of the 23rd International Society for Music Information Retrieval Conference (ISMIR 2022). arXiv:2209.00182.",
+          "verdict": "ok",
+          "note": "reference-list entry printed by the matcher",
+          "fix": ""
+        },
+        {
+          "line": 937,
+          "sentence": "In real pop songs, phrase and section boundaries are marked by cadential harmony and long notes (S. Dai et al. 2020; S. Dai et al. 2022).",
+          "verdict": "minor",
+          "note": "S. Dai et al. 2022 measures the melodic tonic at phrase ends and cites the earlier paper for chords; it reports no long-note marking",
+          "fix": "In real pop songs, phrase and section boundaries are marked by cadential harmony and long notes (S. Dai et al. 2020), and the melodic tonic is more frequent at phrase ends than elsewhere (S. Dai et al. 2022)."
+        }
+      ],
+      "not_cited": false,
+      "reference_entry": {
+        "line": 768,
+        "result": "ok",
+        "note": "authors, title, ISMIR 2022, arXiv id"
+      },
+      "defects": [
+        {
+          "n": 1,
+          "field": "manuscript",
+          "line": 937,
+          "severity": "minor",
+          "current": "In real pop songs, phrase and section boundaries are marked by cadential harmony and long notes (S. Dai et al. 2020; S. Dai et al. 2022).",
+          "problem": "cites S. Dai et al. 2022 for cadential harmony and long notes; it measures the melodic tonic at phrase ends (35% vs about 20%) and only restates the 2020 chord finding",
+          "fix": "In real pop songs, phrase and section boundaries are marked by cadential harmony and long notes (S. Dai et al. 2020), and the melodic tonic is more frequent at phrase ends than elsewhere (S. Dai et al. 2022).",
+          "fix_kind": "replace_text",
+          "changes_counted": false
+        }
+      ],
+      "verdict": "minor",
+      "changes_counted": false
+    },
+    {
+      "reason": "C02-R3",
+      "work_key": "doi:10.5281/zenodo.4245421",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/vankranenburg2020-ismir-boundary.pdf",
+      "sha256_expected": "3dfd0edddb3ee4f07b87609866c4d5f0d6d65f080585ca060535c097b59addfc",
+      "sha256_actual": "3dfd0edddb3ee4f07b87609866c4d5f0d6d65f080585ca060535c097b59addfc",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "ISMIR 2020 proceedings PDF (Montreal), van Kranenburg, title match"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.2; PDF pp.4-5; PDF p.6",
+        "note": "Sec 3 and Table 1 p.2; Sec 5, Table 2 and MTC rules p.5; rest share and rule comparison p.6"
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "1.25",
+          "found": true,
+          "page": "5",
+          "note": "IOIbeatfractionthird >= 1.25"
+        },
+        {
+          "field": "finding",
+          "value": "30%",
+          "found": true,
+          "page": "6",
+          "note": "rest explains around 30% in MTC and EFSC"
+        },
+        {
+          "field": "limitations",
+          "value": "30%",
+          "found": true,
+          "page": "6",
+          "note": ""
+        },
+        {
+          "field": "counterevidence",
+          "value": "30%",
+          "found": true,
+          "page": "6",
+          "note": ""
+        }
+      ],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "long-note-then-shorter rules at measure-completing positions; scoped to MTC"
+      },
+      "directness": {
+        "recorded": "direct",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": true,
+        "result": "ok",
+        "note": "folk and chorale melodies"
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "no van Kranenburg entry; work not cited"
+      },
+      "defects": [],
+      "verdict": "ok",
+      "changes_counted": false
+    },
+    {
+      "reason": "C02-R3",
+      "work_key": "doi:10.1525/mp.2014.31.5.397",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/sears2014-perceiving-cadence-mcgill.pdf",
+      "sha256_expected": "47e3c6b1574287fb06278ada31ea3aa4d761892d732d63920e932d8fc1ed4a9c",
+      "sha256_actual": "47e3c6b1574287fb06278ada31ea3aa4d761892d732d63920e932d8fc1ed4a9c",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "McGill copy with journal pagination pp.397-: title, Sears, Caplin, McAdams"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.9 (printed p.405); PDF pp.11-12 (printed pp.407-408)",
+        "note": "Results, Fig. 3 and ANOVA p.405; Fig. 5 phrase-completion p.407"
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "85%",
+          "found": true,
+          "page": "11",
+          "note": "printed p.407"
+        },
+        {
+          "field": "counterevidence",
+          "value": "40",
+          "found": true,
+          "page": "6",
+          "note": "40 participants (printed p.402)"
+        },
+        {
+          "field": "counterevidence",
+          "value": "50",
+          "found": true,
+          "page": "8",
+          "note": "50 excerpts (printed p.404)"
+        }
+      ],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "indirect: perception of closure by cadence category in Mozart excerpts"
+      },
+      "directness": {
+        "recorded": "indirect",
+        "result": "ok",
+        "note": "classical excerpts, not pop boundaries"
+      },
+      "music_domain": {
+        "recorded": true,
+        "result": "ok",
+        "note": ""
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "no Sears 2014 entry; work not cited"
+      },
+      "defects": [],
+      "verdict": "ok",
+      "changes_counted": false
+    },
+    {
+      "reason": "C02-R4",
+      "work_key": "arxiv:2305.15771",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2305.15771.pdf",
+      "sha256_expected": "72f198a46489c9f5012c9be3032843613058e868d5f6b76631c942d6db11da28",
+      "sha256_actual": "72f198a46489c9f5012c9be3032843613058e868d5f6b76631c942d6db11da28",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "arXiv v2: title, 4 authors match; NeurIPS 2023 per record"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.1; PDF pp.5-6; PDF p.9",
+        "note": "abstract; Sec 4, Table 1 pp.5-6; Sec 5.2, Table 4 p.9"
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "12%",
+          "found": true,
+          "page": "1",
+          "note": "abstract; also p.2"
+        },
+        {
+          "field": "finding",
+          "value": "82%",
+          "found": true,
+          "page": "9",
+          "note": "41/50"
+        },
+        {
+          "field": "finding",
+          "value": "70%",
+          "found": true,
+          "page": "9",
+          "note": "35/50"
+        },
+        {
+          "field": "finding",
+          "value": "15",
+          "found": true,
+          "page": "9",
+          "note": "15 backprompting rounds"
+        }
+      ],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "VAL feedback repaired failed plans"
+      },
+      "directness": {
+        "recorded": "direct",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "ok",
+        "note": "classical planning"
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "no Valmeekam 2023 entry; work not cited"
+      },
+      "defects": [],
+      "verdict": "ok",
+      "changes_counted": false
+    },
+    {
+      "reason": "C02-R4",
+      "work_key": "arxiv:2310.01798",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2310.01798.pdf",
+      "sha256_expected": "15e1731e255ec6b217792a1e077926807da77e8e46b69e6c57dda30d67794761",
+      "sha256_actual": "15e1731e255ec6b217792a1e077926807da77e8e46b69e6c57dda30d67794761",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "arXiv v2, ICLR 2024 header: title and 7 authors match"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.3; PDF p.4",
+        "note": "Sec 3.2 starts p.3; Tables 2-3 and Sec 3.3 p.4"
+      },
+      "numbers": [],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "intrinsic self-correction lowered accuracy (Table 3); the authors also recommend external feedback (Sec 6)"
+      },
+      "directness": {
+        "recorded": "direct",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "ok",
+        "note": "reasoning benchmarks"
+      },
+      "manuscript": [
+        {
+          "line": 124,
+          "sentence": "Du et al. (2024) report debate above single-agent reflection at several times the calls; but see Huang et al. (2024), where debate trailed self-consistency at equal responses.",
+          "verdict": "ok",
+          "note": "Sec 4, Table 7: debate below self-consistency at equal responses",
+          "fix": ""
+        },
+        {
+          "line": 770,
+          "sentence": "- Qixin Deng, Qikai Yang, Ruibin Yuan, Yipeng Huang, Yi Wang, Xubo Liu, et al. (2024). ComposerX: Multi-Agent Symbolic Music Composition with LLMs. Proceedings of the 25th International Society for Music Information Retrieval Conference (ISMIR 2024), San Francisco, pp. 669-679. doi:10.5281/zenodo.14877425; arXiv:2404.18081.",
+          "verdict": "false_match",
+          "note": "ComposerX reference entry (co-author Yipeng Huang), a different work",
+          "fix": ""
+        },
+        {
+          "line": 1082,
+          "sentence": "But see Huang et al. (2024): there, multi-agent debate did worse than self-consistency with an equal number of responses, so reported multi-agent gains may come from larger inference budgets.",
+          "verdict": "ok",
+          "note": "Sec 4: debate significantly underperforms self-consistency at equal responses",
+          "fix": ""
+        },
+        {
+          "line": 2279,
+          "sentence": "Section 2.2 and Appendix D.2 as the reported gain that Huang et al. (2024) qualifies; Ibrahim et al. (2026), a C10-R4",
+          "verdict": "ok",
+          "note": "appendix provenance note; attributes nothing beyond the Sec 4 result",
+          "fix": ""
+        }
+      ],
+      "not_cited": false,
+      "reference_entry": {
+        "line": 791,
+        "result": "ok",
+        "note": "authors, title, ICLR 2024, arXiv id"
+      },
+      "defects": [],
+      "verdict": "ok",
+      "changes_counted": false
+    },
+    {
+      "reason": "C02-R4",
+      "work_key": "doi:10.1162/tacl_a_00713",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2406.01297.pdf",
+      "sha256_expected": "fedd930e357c7f38bcbfb5c472d74575d31d874e743fbcf685a526867e695d69",
+      "sha256_actual": "fedd930e357c7f38bcbfb5c472d74575d31d874e743fbcf685a526867e695d69",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "arXiv v3: title, 5 authors match; TACL version via DOI"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.1; PDF pp.6-7; PDF p.8",
+        "note": "abstract; Sec 4 feedback bottleneck; Sec 5.1 and Table 5 p.8"
+      },
+      "numbers": [],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "survey conclusions (1)-(2) in the abstract"
+      },
+      "directness": {
+        "recorded": "indirect",
+        "result": "ok",
+        "note": "secondary survey"
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "ok",
+        "note": ""
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "no Kamoi entry; work not cited"
+      },
+      "defects": [],
+      "verdict": "ok",
+      "changes_counted": false
+    },
+    {
+      "reason": "C02-R4",
+      "work_key": "arxiv:2310.08118",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2310.08118.pdf",
+      "sha256_expected": "56495b52c8bf00de04ac997026933636692eff32b9fe4b707e79528145d4d362",
+      "sha256_actual": "56495b52c8bf00de04ac997026933636692eff32b9fe4b707e79528145d4d362",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "arXiv v1: title, Valmeekam, Marquez, Kambhampati match"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.3; PDF p.4; PDF p.5",
+        "note": "Sec 5.1 and Table 1, Sec 5.2 and Table 2 p.4; Sec 5.3 and Table 3 p.5; setup p.3"
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "100",
+          "found": true,
+          "page": "3",
+          "note": "100 instances"
+        },
+        {
+          "field": "finding",
+          "value": "55%",
+          "found": true,
+          "page": "4",
+          "note": "Table 1"
+        },
+        {
+          "field": "finding",
+          "value": "88%",
+          "found": true,
+          "page": "4",
+          "note": "Table 1"
+        },
+        {
+          "field": "finding",
+          "value": "40%",
+          "found": true,
+          "page": "4",
+          "note": "Table 1"
+        },
+        {
+          "field": "finding",
+          "value": "38",
+          "found": true,
+          "page": "4",
+          "note": "Table 2"
+        },
+        {
+          "field": "finding",
+          "value": "45",
+          "found": true,
+          "page": "4",
+          "note": "Table 2"
+        },
+        {
+          "field": "finding",
+          "value": "84%",
+          "found": true,
+          "page": "4",
+          "note": "84.45%"
+        },
+        {
+          "field": "entailment",
+          "value": "38",
+          "found": true,
+          "page": "4",
+          "note": ""
+        },
+        {
+          "field": "entailment",
+          "value": "45",
+          "found": true,
+          "page": "4",
+          "note": ""
+        },
+        {
+          "field": "entailment",
+          "value": "88%",
+          "found": true,
+          "page": "4",
+          "note": ""
+        },
+        {
+          "field": "entailment",
+          "value": "55%",
+          "found": true,
+          "page": "4",
+          "note": ""
+        },
+        {
+          "field": "entailment",
+          "value": "40%",
+          "found": true,
+          "page": "4",
+          "note": ""
+        },
+        {
+          "field": "limitations",
+          "value": "100",
+          "found": true,
+          "page": "3",
+          "note": ""
+        },
+        {
+          "field": "counterevidence",
+          "value": "86%",
+          "found": true,
+          "page": "5",
+          "note": "Table 3"
+        },
+        {
+          "field": "counterevidence",
+          "value": "74%",
+          "found": true,
+          "page": "5",
+          "note": "Table 3"
+        },
+        {
+          "field": "counterevidence",
+          "value": "50",
+          "found": true,
+          "page": "5",
+          "note": "50 instances"
+        }
+      ],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": ""
+      },
+      "directness": {
+        "recorded": "direct",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "ok",
+        "note": ""
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "work not cited"
+      },
+      "defects": [],
+      "verdict": "ok",
+      "changes_counted": false
+    },
+    {
+      "reason": "C02-R4",
+      "work_key": "arxiv:2405.20625",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2405.20625.pdf",
+      "sha256_expected": "972d77dcfd046ce9507c6690c280249d6e99588b67e34945df06cac408fba556",
+      "sha256_actual": "972d77dcfd046ce9507c6690c280249d6e99588b67e34945df06cac408fba556",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "arXiv v1: title, 6 authors match"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF pp.1-4",
+        "note": "Sec 3-4, Table 1 p.3, ablations p.3"
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "180",
+          "found": true,
+          "page": "1",
+          "note": "validation set"
+        },
+        {
+          "field": "finding",
+          "value": "10",
+          "found": true,
+          "page": "3",
+          "note": "10 iterations"
+        },
+        {
+          "field": "finding",
+          "value": "4.4%",
+          "found": true,
+          "page": "3",
+          "note": ""
+        },
+        {
+          "field": "finding",
+          "value": "20.6%",
+          "found": true,
+          "page": "3",
+          "note": ""
+        },
+        {
+          "field": "finding",
+          "value": "0-0.6%",
+          "found": true,
+          "page": "1",
+          "note": "0%, 0.6%, 0%"
+        },
+        {
+          "field": "finding",
+          "value": "1.1-2.8%",
+          "found": true,
+          "page": "3",
+          "note": "format-only 1.1%, hard-only 2.8%"
+        },
+        {
+          "field": "entailment",
+          "value": "4.4%",
+          "found": true,
+          "page": "3",
+          "note": ""
+        },
+        {
+          "field": "entailment",
+          "value": "20.6%",
+          "found": true,
+          "page": "3",
+          "note": ""
+        },
+        {
+          "field": "entailment",
+          "value": "0-0.6%",
+          "found": true,
+          "page": "1",
+          "note": ""
+        },
+        {
+          "field": "limitations",
+          "value": "20.6%",
+          "found": true,
+          "page": "3",
+          "note": ""
+        }
+      ],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "model mismatch disclosed in limitations"
+      },
+      "directness": {
+        "recorded": "direct",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "ok",
+        "note": ""
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "work not cited"
+      },
+      "defects": [],
+      "verdict": "ok",
+      "changes_counted": false
+    },
+    {
+      "reason": "C02-R4",
+      "work_key": "doi:10.52202/075280-3459",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2305.14909.pdf",
+      "sha256_expected": "4f0e4581bd7584c6879961fbbcc8d589997993ece53a405ee5c45cb64d466c16",
+      "sha256_actual": "4f0e4581bd7584c6879961fbbcc8d589997993ece53a405ee5c45cb64d466c16",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "arXiv v2 (2305.14909): title, Guan, Valmeekam, Sreedharan, Kambhampati; NeurIPS 2023"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF pp.7-9",
+        "note": "Sec 5.1 and Table 1 p.8; Sec 5.2 pp.8-9; Sec 5.3, Table 2 p.9"
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "59",
+          "found": true,
+          "page": "8",
+          "note": "59 errors (53+2+4)"
+        },
+        {
+          "field": "finding",
+          "value": "56",
+          "found": true,
+          "page": "8",
+          "note": "factual errors"
+        },
+        {
+          "field": "finding",
+          "value": "3",
+          "found": true,
+          "page": "8",
+          "note": "syntax errors"
+        },
+        {
+          "field": "finding",
+          "value": "59",
+          "found": true,
+          "page": "9",
+          "note": "59 feedback messages"
+        },
+        {
+          "field": "finding",
+          "value": "48%",
+          "found": true,
+          "page": "9",
+          "note": "Table 2"
+        },
+        {
+          "field": "finding",
+          "value": "33%",
+          "found": true,
+          "page": "9",
+          "note": "Table 2"
+        },
+        {
+          "field": "finding",
+          "value": "15%",
+          "found": true,
+          "page": "9",
+          "note": "Table 2"
+        },
+        {
+          "field": "finding",
+          "value": "0%",
+          "found": true,
+          "page": "9",
+          "note": "Table 2"
+        },
+        {
+          "field": "entailment",
+          "value": "59",
+          "found": true,
+          "page": "8",
+          "note": ""
+        },
+        {
+          "field": "entailment",
+          "value": "3",
+          "found": true,
+          "page": "8",
+          "note": ""
+        },
+        {
+          "field": "entailment",
+          "value": "56",
+          "found": true,
+          "page": "8",
+          "note": ""
+        },
+        {
+          "field": "entailment",
+          "value": "48%",
+          "found": true,
+          "page": "9",
+          "note": ""
+        },
+        {
+          "field": "entailment",
+          "value": "33%",
+          "found": true,
+          "page": "9",
+          "note": ""
+        },
+        {
+          "field": "entailment",
+          "value": "15%",
+          "found": true,
+          "page": "9",
+          "note": ""
+        },
+        {
+          "field": "entailment",
+          "value": "0%",
+          "found": true,
+          "page": "9",
+          "note": ""
+        },
+        {
+          "field": "limitations",
+          "value": "27",
+          "found": true,
+          "page": "9",
+          "note": ""
+        },
+        {
+          "field": "limitations",
+          "value": "21",
+          "found": true,
+          "page": "9",
+          "note": ""
+        },
+        {
+          "field": "limitations",
+          "value": "8",
+          "found": true,
+          "page": "9",
+          "note": "feedbacks per task"
+        },
+        {
+          "field": "counterevidence",
+          "value": "50%",
+          "found": true,
+          "page": "10",
+          "note": "remains below 50%"
+        }
+      ],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": ""
+      },
+      "directness": {
+        "recorded": "direct",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "ok",
+        "note": ""
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "work not cited"
+      },
+      "defects": [],
+      "verdict": "ok",
+      "changes_counted": false
+    },
+    {
+      "reason": "C02-R4",
+      "work_key": "doi:10.31224/7995",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/ding2026-engrxiv-struspec.pdf",
+      "sha256_expected": "26d650d47d10c4e7c11a858c4c597ae6bb1258579620756aad665fce8a72c5b6",
+      "sha256_actual": "26d650d47d10c4e7c11a858c4c597ae6bb1258579620756aad665fce8a72c5b6",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "engrXiv preprint August 2026: title and author Zhengyang Ding match"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.1; PDF p.6; PDF pp.10-11; PDF p.11; PDF p.13",
+        "note": "abstract; Sec 3.5; Sec 6.1; Sec 6.2; Table 6"
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "4,000",
+          "found": true,
+          "page": "10",
+          "note": "Sec 6.1; also abstract p.1"
+        },
+        {
+          "field": "finding",
+          "value": "81.03%",
+          "found": true,
+          "page": "10",
+          "note": ""
+        },
+        {
+          "field": "finding",
+          "value": "15.98%",
+          "found": true,
+          "page": "10",
+          "note": ""
+        },
+        {
+          "field": "finding",
+          "value": "600",
+          "found": true,
+          "page": "11",
+          "note": ""
+        },
+        {
+          "field": "finding",
+          "value": "16.00%",
+          "found": true,
+          "page": "11",
+          "note": "96/600"
+        },
+        {
+          "field": "finding",
+          "value": "5.17%",
+          "found": true,
+          "page": "11",
+          "note": "31/600"
+        },
+        {
+          "field": "finding",
+          "value": "+10.83",
+          "found": true,
+          "page": "11",
+          "note": ""
+        },
+        {
+          "field": "finding",
+          "value": "95%",
+          "found": true,
+          "page": "11",
+          "note": "cluster CI"
+        },
+        {
+          "field": "finding",
+          "value": "8.17-13.67",
+          "found": true,
+          "page": "11",
+          "note": ""
+        },
+        {
+          "field": "finding",
+          "value": "19.17%",
+          "found": true,
+          "page": "11",
+          "note": "115/600"
+        },
+        {
+          "field": "finding",
+          "value": "4.33%",
+          "found": true,
+          "page": "11",
+          "note": "26/600"
+        },
+        {
+          "field": "limitations",
+          "value": "16-19%",
+          "found": true,
+          "page": "11",
+          "note": "16.00% and 19.17%"
+        },
+        {
+          "field": "counterevidence",
+          "value": "67",
+          "found": true,
+          "page": "11",
+          "note": ""
+        },
+        {
+          "field": "counterevidence",
+          "value": "192",
+          "found": true,
+          "page": "11",
+          "note": ""
+        }
+      ],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "compile-vs-satisfy gap and localized vs generic repair; no self-check arm, as stated"
+      },
+      "directness": {
+        "recorded": "direct",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": true,
+        "result": "ok",
+        "note": "Strudel music programs"
+      },
+      "manuscript": [
+        {
+          "line": 71,
+          "sentence": "An LLM song plan expanded by non-neural engines (Poćwiardowski et al. 2025), LLM-written code in a typed music language rendered deterministically (Ding 2026; Kim et al. 2026) and stale-source refusal for LLM-proposed score edits (Gao 2026) all exist.",
+          "verdict": "ok",
+          "note": "LLM-written code in a music language rendered deterministically; 'typed' refers to the checked Core subset and typed contracts",
+          "fix": ""
+        },
+        {
+          "line": 101,
+          "sentence": "StruSpec (Ding 2026) and Decomposer (Kim et al. 2026) have LLMs write Strudel programs that a deterministic runtime renders; Okuda and Jo (2023) had GPT models write TidalCycles code.",
+          "verdict": "ok",
+          "note": "Strudel programs rendered by a deterministic runtime",
+          "fix": ""
+        },
+        {
+          "line": 104,
+          "sentence": "StruSpec also shows that admission is not correctness: of 4,000 generations, 81.03% compiled and 15.98% met every hard constraint.",
+          "verdict": "ok",
+          "note": "Sec 6.1 (matcher-missed: StruSpec named without year)",
+          "fix": ""
+        },
+        {
+          "line": 138,
+          "sentence": "Most systems report listening tests or expert ratings; several add objective measures, and StruSpec validates its own checker.",
+          "verdict": "ok",
+          "note": "Sec 4 validation of the verifier (matcher-missed)",
+          "fix": ""
+        },
+        {
+          "line": 684,
+          "sentence": "In StruSpec, a correct contract shown before generation lowered first-attempt success (Ding 2026), so a typed intermediate language is not automatically a better interface.",
+          "verdict": "ok",
+          "note": "gold contract before generation lowered first-attempt success (23.17% vs 18.67%), Sec 6.4",
+          "fix": ""
+        },
+        {
+          "line": 686,
+          "sentence": "MGL validation is an admission check (compare StruSpec's 81.03% compiled and 15.98% correct; Ding 2026); X8's 79 plans with unrealised constructs show that accepted is not realised, and its inputs were accepted after up to two repair turns.",
+          "verdict": "ok",
+          "note": "81.03% compiled and 15.98% all-hard sat, Sec 6.1",
+          "fix": ""
+        },
+        {
+          "line": 771,
+          "sentence": "- Ding (2026). Executable but Wrong: Verifier-Grounded Contracts and Counterexamples for LLM-Generated Music Programs (StruSpec). engrXiv preprint, August 2026, not peer reviewed. doi:10.31224/7995. **Preprint.**",
+          "verdict": "ok",
+          "note": "reference-list entry printed by the matcher",
+          "fix": ""
+        },
+        {
+          "line": 1021,
+          "sentence": "StruSpec (Ding 2026, a preprint) has LLMs write Strudel live-coding programs; a bounded, deterministic subset is executed by the pinned official runtime and checked against typed contracts, with counterexample-guided repair.",
+          "verdict": "ok",
+          "note": "pinned official @strudel runtime 1.2.6, typed contracts, counterexample-guided repair",
+          "fix": ""
+        },
+        {
+          "line": 1028,
+          "sentence": "StruSpec also shows that admission is not correctness: of 4,000 generations from four models, 81.03% compiled but only 15.98% met every hard constraint, and showing the correct contract before generation lowered first-attempt success (23.17% without it, 18.67% with it).",
+          "verdict": "ok",
+          "note": "Sec 6.1 and abstract: 4,000, four profiles, 23.17% vs 18.67% (matcher-missed)",
+          "fix": ""
+        },
+        {
+          "line": 1105,
+          "sentence": "StruSpec's repair loop has a related guard: a repair is accepted only if every previously satisfied obligation stays satisfied.",
+          "verdict": "ok",
+          "note": "Sec 3.5 steps (3)-(4) (matcher-missed)",
+          "fix": ""
+        },
+        {
+          "line": 1115,
+          "sentence": "StruSpec reports typed constraint checks over 4,000 generations and validates its checker itself (runtime differential, metamorphic relations and blind review).",
+          "verdict": "ok",
+          "note": "Sec 4: runtime differential, metamorphic families, blind review 50/50 (matcher-missed)",
+          "fix": ""
+        },
+        {
+          "line": 1180,
+          "sentence": "| StruSpec | Pattern code (Strudel) | Deterministic interpretation | n/a; runtime differential tested | No | No (typed contracts, repair loop) | Preservation set in repair | Contracts over 4,000 generations; no listening | No |",
+          "verdict": "ok",
+          "note": "Table 1 row: typed contracts, repair loop, preservation set, 4,000 generations, no listening (matcher-missed)",
+          "fix": ""
+        },
+        {
+          "line": 2136,
+          "sentence": "In StruSpec, showing a correct structured contract before generation lowered first-attempt success (Ding 2026), so a typed intermediate language is not automatically a better generation interface.",
+          "verdict": "ok",
+          "note": "Sec 6.4 / abstract",
+          "fix": ""
+        },
+        {
+          "line": 2138,
+          "sentence": "In StruSpec, 81.03% of LLM-written programs compiled but only 15.98% met every hard constraint (Ding 2026).",
+          "verdict": "ok",
+          "note": "Sec 6.1",
+          "fix": ""
+        }
+      ],
+      "not_cited": false,
+      "reference_entry": {
+        "line": 771,
+        "result": "ok",
+        "note": "author given as surname only, like other entries in the list; title, engrXiv, DOI match"
+      },
+      "defects": [],
+      "verdict": "ok",
+      "changes_counted": false
+    }
+  ],
+  "totals": {
+    "links": 18,
+    "ok": 10,
+    "minor": 8,
+    "major": 0,
+    "hash_failed": 0,
+    "changes_counted": 0,
+    "manuscript_checks": 33,
+    "manuscript_non_ok": 3
+  },
+  "engineering_opportunities": [
+    {
+      "title": "Localized, preservation-aware counterexamples in MGL repair turns",
+      "sources": [
+        {
+          "work_key": "doi:10.31224/7995",
+          "locator": "Sec 3.5 (PDF p.6); Sec 6.2 (PDF p.11)"
+        }
+      ],
+      "gap": "not checked",
+      "proposal": "Return the violated rule, exact witness and preservation set to the model on each repair turn and accept a repair only if every previously passing check still passes."
+    },
+    {
+      "title": "Phrase-end marking diagnostic for rendered sections",
+      "sources": [
+        {
+          "work_key": "arxiv:2010.07518",
+          "locator": "Sec 5, Figs 6-7 (PDF pp.6-7)"
+        },
+        {
+          "work_key": "doi:10.5281/zenodo.4245421",
+          "locator": "Sec 5.2 MTC rules (PDF p.5)"
+        }
+      ],
+      "gap": "not checked",
+      "proposal": "Report per phrase end whether a long note (>= 1.25 beats, followed by a shorter one) and a V-I or tonic arrival land on the planned boundary."
+    },
+    {
+      "title": "Named motif-development operations in plans",
+      "sources": [
+        {
+          "work_key": "doi:10.1007/978-3-031-90167-6_1",
+          "locator": "Sec 2.3, Table 1 (PDF pp.6-7)"
+        },
+        {
+          "work_key": "doi:10.1109/tmm.2022.3161851",
+          "locator": "Sec VIII-C (PDF p.9)"
+        }
+      ],
+      "gap": "not checked",
+      "proposal": "Let a section plan name a transformation (fragment, invert, retrograde, sequence) of a declared motif and report a derivation check per phrase, so recurrence and development are both checkable."
+    }
+  ]
+}
