@@ -49,6 +49,9 @@ through `midigenesis mgl validate` and through `mgl.validate` in both MCP hosts 
    262144 characters), **When** it is sent to `mgl.validate`, **Then** the tool call is refused (`isError`, never
    `ok: true`); for empty and not-valid-UTF-8 files the CLI also exits non-zero (negative case). The CLI's own file-size
    limit is separate, so an oversize but valid plan may pass the CLI.
+6. **Given** an MCP client listing tools, **When** it reads the `mgl.validate` entry, **Then** its description says it runs
+   the same checks as `midigenesis mgl validate`, including the compile stages, and the committed tool catalogue equals the
+   generated one.
 
 ---
 
@@ -103,7 +106,8 @@ silent case closes F4-04 without changing the meaning of existing plans.
   and an optional `hint` field with the CLI's fix hint (additive output schema change; `mgl.format` diagnostics get the same
   optional field).
 - **FR-004**: The `mgl.validate` tool description MUST say it runs the compile-stage checks (arrangement, channel budget,
-  compile warnings), and the committed MCP tool catalog MUST be regenerated to match.
+  compile warnings), and the committed MCP tool catalogue (`docs/mcp/tool-catalog.md`) and the MCP interop catalogue golden
+  MUST be regenerated to match.
 - **FR-005**: The compiler and the validator (CLI, MCP, studio check) MUST warn `mgl.compile.pickup_empty` when a plan sets
   PICKUP and no NOTE is written into bar 0; the hint MUST name the `PATCH TRACK <name> BAR 0` form. Plans without PICKUP or
   with a bar-0 note MUST NOT get the warning. The warning MUST NOT change any exit code or `ok` value.

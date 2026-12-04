@@ -10,42 +10,42 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 Does every behaviour in FR-001..FR-006 have at least one Given/When/Then acceptance scenario? [Completeness, Spec §User Stories]
-- [ ] CHK002 Are negative cases written as scenarios for both stories (transport-refused sources; plans without PICKUP or with a bar-0 note)? [Completeness, Spec §US1-5, §US2-4]
-- [ ] CHK003 Is the parity corpus defined precisely (which files, which guide examples, what is left out and why)? [Completeness, Spec §Key Entities, Plan §D4, §Assumptions]
-- [ ] CHK004 Are both MCP hosts (`midigenesis_mcp`, `midigenesis_ws_mcp`) named in the requirements, not just one? [Completeness, Spec §FR-001]
-- [ ] CHK005 Are the regenerated documents and goldens (model reference, coverage matrix, tool catalogue, interop catalogue) listed? [Completeness, Spec §FR-004, §FR-006, §FR-007, Plan §D5]
+- [x] CHK001 Does every behaviour in FR-001..FR-006 have at least one Given/When/Then acceptance scenario? [Completeness, Spec §User Stories]
+- [x] CHK002 Are negative cases written as scenarios for both stories (transport-refused sources; plans without PICKUP or with a bar-0 note)? [Completeness, Spec §US1-5, §US2-4]
+- [x] CHK003 Is the parity corpus defined precisely (which files, which guide examples, what is left out and why)? [Completeness, Spec §Key Entities, Plan §D4, §Assumptions]
+- [x] CHK004 Are both MCP hosts (`midigenesis_mcp`, `midigenesis_ws_mcp`) named in the requirements, not just one? [Completeness, Spec §FR-001]
+- [x] CHK005 Are the regenerated documents and goldens (model reference, coverage matrix, tool catalogue, interop catalogue) listed? [Completeness, Spec §FR-004, §FR-006, §FR-007, Plan §D5]
 
 ## Requirement Clarity
 
-- [ ] CHK006 Is "agree" between CLI and MCP defined with measurable fields (ok vs exit code, code, severity, line, column, message, hint)? [Clarity, Spec §US1-2, §SC-001]
-- [ ] CHK007 Is "the pickup sounds" defined with a measurable position (a note starting before the first downbeat of bar 1)? [Clarity, Spec §US2-1, §SC-003]
-- [ ] CHK008 Is the trigger of `mgl.compile.pickup_empty` defined without undefined terms ("no NOTE written into bar 0")? [Clarity, Spec §FR-005, Plan §D2]
-- [ ] CHK009 Are the success criteria numeric (100%, 0 plans, at least 1 note, exactly one warning)? [Measurability, Spec §SC-001..SC-005]
+- [x] CHK006 Is "agree" between CLI and MCP defined with measurable fields (ok vs exit code, code, severity, line, column, message, hint)? [Clarity, Spec §US1-2, §SC-001]
+- [x] CHK007 Is "the pickup sounds" defined with a measurable position (a note starting before the first downbeat of bar 1)? [Clarity, Spec §US2-1, §SC-003]
+- [x] CHK008 Is the trigger of `mgl.compile.pickup_empty` defined without undefined terms ("no NOTE written into bar 0")? [Clarity, Spec §FR-005, Plan §D2]
+- [x] CHK009 Are the success criteria numeric (100%, 0 plans, at least 1 note, exactly one warning)? [Measurability, Spec §SC-001..SC-005]
 
 ## Requirement Consistency
 
-- [ ] CHK010 Do FR-005/FR-006/FR-008 agree with Clarification Q1 ("only PICKUP placement" changes; goldens re-pinned with the change listed)? [Consistency, Spec §Clarifications]
-- [ ] CHK011 Does the spec's statement on oversize sources agree with plan Assumption A4 (MCP refuses; CLI may accept)? [Consistency, Spec §US1-5, Plan §A4]
-- [ ] CHK012 Is the chosen pickup design (PATCH on bar 0 + warning) stated the same way in spec Assumptions, plan Summary and research R2? [Consistency]
+- [x] CHK010 Do FR-005/FR-006/FR-008 agree with Clarification Q1 ("only PICKUP placement" changes; goldens re-pinned with the change listed)? [Consistency, Spec §Clarifications]
+- [x] CHK011 Does the spec's statement on oversize sources agree with plan Assumption A4 (MCP refuses; CLI may accept)? [Consistency, Spec §US1-5, Plan §A4]
+- [x] CHK012 Is the chosen pickup design (PATCH on bar 0 + warning) stated the same way in spec Assumptions, plan Summary and research R2? [Consistency]
 
 ## Error and Exit-Code Semantics
 
-- [ ] CHK013 Are CLI exit codes stated with existing values only (0, 4 parse, 5 validation) and no new code? [Error semantics, Contract §CLI]
-- [ ] CHK014 Is it specified that the new warning never changes an exit code or `ok`? [Error semantics, Spec §FR-005]
-- [ ] CHK015 Is the MCP refusal form for transport-refused sources specified (`isError`, invalid arguments) rather than a new verdict? [Error semantics, Contract §MCP]
+- [x] CHK013 Are CLI exit codes stated with existing values only (0, 4 parse, 5 validation) and no new code? [Error semantics, Contract §CLI]
+- [x] CHK014 Is it specified that the new warning never changes an exit code or `ok`? [Error semantics, Spec §FR-005]
+- [x] CHK015 Is the MCP refusal form for transport-refused sources specified (`isError`, invalid arguments) rather than a new verdict? [Error semantics, Contract §MCP]
 
 ## Traceability
 
-- [ ] CHK016 Does every acceptance scenario map to one of the named tests `unit.r6_mcp_validate_matches_cli`, `core.r6_mgl_pickup_sounds`, `docs.r6_model_reference_pickup`? [Traceability, Plan §D4]
-- [ ] CHK017 Is the evidence file named (`.autonomy/evidence/MG-831/mgl-parity.md`) with command, exit code, log sha256 and revision? [Traceability, Plan §A7]
-- [ ] CHK018 Are the source findings (RP-178 F4-01, F4-04) referenced so the closure can be traced? [Traceability, Spec header]
+- [x] CHK016 Does every acceptance scenario map to one of the named tests `unit.r6_mcp_validate_matches_cli`, `core.r6_mgl_pickup_sounds`, `docs.r6_model_reference_pickup`? [Traceability, Plan §D4]
+- [x] CHK017 Is the evidence file named (`.autonomy/evidence/MG-831/mgl-parity.md`) with command, exit code, log sha256 and revision? [Traceability, Plan §A7]
+- [x] CHK018 Are the source findings (RP-178 F4-01, F4-04) referenced so the closure can be traced? [Traceability, Spec header]
 
 ## Constraints
 
-- [ ] CHK019 Is the Qt-free core requirement stated, with how it is proven (configure check, governance test, gate core build under B6)? [Constraint, Spec §FR-009, Plan §Structure Decision]
-- [ ] CHK020 Is offline behaviour stated (zero outbound connections, no provider, 0 USD)? [Constraint, Spec §FR-009, §Clarifications]
-- [ ] CHK021 Is it stated that the corpus contains no copied music and evidence holds no credentials or personal data? [Privacy, Plan §Constitution VII]
+- [x] CHK019 Is the Qt-free core requirement stated, with how it is proven (configure check, governance test, gate core build under B6)? [Constraint, Spec §FR-009, Plan §Structure Decision]
+- [x] CHK020 Is offline behaviour stated (zero outbound connections, no provider, 0 USD)? [Constraint, Spec §FR-009, §Clarifications]
+- [x] CHK021 Is it stated that the corpus contains no copied music and evidence holds no credentials or personal data? [Privacy, Plan §Constitution VII]
 
 ## Notes
 
