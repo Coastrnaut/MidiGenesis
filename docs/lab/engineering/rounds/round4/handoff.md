@@ -160,7 +160,7 @@ no musical-quality claim. The spend ledger `.autonomy/evidence/real-runs-2026120
 | Screenshots | Native screenshots were re-captured (MG-609); their visual review is owner-only. | `.autonomy/evidence/MG-609/native-20261203T030258Z/README.md` |
 | Hosted CI | `test_local_detect` and `test_real_validation_connect` fail only on the hosted runner (Qt 6.8.3); cause not yet named. | `.github/workflows/windows-ci.yml` |
 | Performance and CI | Round 3 performance misses and the hosted CI verdict keep the engineering verdict no-go. | `docs/lab/engineering/release/release-readiness.md` |
-| Owner validation | Clean VM, devices, GPU console, speakers, Narrator and listening are owner-only and not performed; automation is not user research. | `docs/guides/owner-validation.md` |
+| Owner validation | Clean VM, devices, GPU console, speakers, Narrator and listening are owner-only and not performed; automation is not user research. | `docs/lab/owner/owner-validation.md` |
 
 ## Future backlog
 

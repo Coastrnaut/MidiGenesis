@@ -24459,7 +24459,7 @@
       ],
       "slug": "mg-238-dynamical-systems-research",
       "spec_path": "specs/238-mg-238-dynamical-systems-research",
-      "scope": "Implement R\u00f6ssler, Thomas, Ikeda, tent, circle and standard-map musical mappings.",
+      "scope": "Implement Rössler, Thomas, Ikeda, tent, circle and standard-map musical mappings.",
       "acceptance": "Six finite bounded deterministic strategies, independent numeric references.",
       "state": "pass",
       "attempts": 2,
@@ -25746,7 +25746,7 @@
       ],
       "slug": "mg-251-arrangement-template-catalog",
       "spec_path": "specs/251-mg-251-arrangement-template-catalog",
-      "scope": "Add at least 100 meaningful form templates covering 1\u201320 minute songs and multiple meters.",
+      "scope": "Add at least 100 meaningful form templates covering 1–20 minute songs and multiple meters.",
       "acceptance": "All compile, duration validated, no duplicate aliases.",
       "state": "pass",
       "attempts": 1,
@@ -30646,7 +30646,7 @@
         "evidence": [
           {
             "kind": "owner-step",
-            "path": "docs/guides/owner-validation.md",
+            "path": "docs/lab/owner/owner-validation.md",
             "sha256": "dbeafce670a44cf31bbbc4a062da1abd40f3e488ee3a87a80aeb10351f63662f"
           }
         ],
@@ -35809,7 +35809,7 @@
         "evidence": [
           {
             "kind": "owner-step",
-            "path": "docs/guides/owner-validation.md",
+            "path": "docs/lab/owner/owner-validation.md",
             "sha256": "dbeafce670a44cf31bbbc4a062da1abd40f3e488ee3a87a80aeb10351f63662f"
           }
         ],

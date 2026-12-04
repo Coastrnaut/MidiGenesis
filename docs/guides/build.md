@@ -49,7 +49,11 @@ and test. CI builds only the Qt-free core with Visual Studio 2022 (`windows-msvc
 `windows-msvc-vs2022` preset is not run in CI.
 
 On the reference host the Release suite registers about 1,260 tests (`ctest --preset windows-msvc-release -N`,
-2026-12-04). Qt tests run with `QT_QPA_PLATFORM=offscreen`, so no window opens. Python-based tests are skipped
+2026-12-04). Qt tests run with `QT_QPA_PLATFORM=offscreen`, so no window opens. The test runners
+(`mg_qt_tests`, `mg_studio_tests`) are also headless when started directly from a shell: without
+`QT_QPA_PLATFORM` they use `offscreen` (an explicit value is respected), without `QT_PLUGIN_PATH` they use the
+configured Qt plugins folder, and a fatal Qt error is printed to stderr with a non-zero exit instead of a dialog
+(`governance.qt_tests_headless`). Python-based tests are skipped
 when Python is not installed.
 
 Build outputs (multi-config, `build/windows-msvc/<Config>/`):
@@ -122,7 +126,7 @@ All three are on by default, change no compiled output and can be turned off at 
   the configured tree has no compiler launcher and no MSBuild `Directory.Build.props` unless the cache is active.
   CI is the only place that downloads sccache. It uses the `windows-msvc-ci-ninja` presets (Ninja Multi-Config,
   configured inside a `vcvars64` developer environment) with a pinned, checksum-verified sccache and the GitHub
-  Actions cache; see [Regression and CI](regression-and-ci.md). The same presets work locally from a Developer
+  Actions cache; see [Regression and CI](../lab/engineering/process/regression-and-ci.md). The same presets work locally from a Developer
   PowerShell if you install sccache yourself.
 - **Qt code generation only where needed**. `qt_standard_project_setup()` turns AUTOMOC and AUTOUIC on everywhere.
   With the Visual Studio generators, every target that has them also gets two helper projects
