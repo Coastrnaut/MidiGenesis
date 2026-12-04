@@ -20,6 +20,7 @@
 
 #include <QCoreApplication>
 
+#include "midigenesis/core/build_provenance.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/mcp/protocol.h"
 #include "midigenesis/mcp/server.h"
@@ -40,7 +41,7 @@ void logLine(mg::mcp::LogLevel level, const std::string& text) {
 void usage() {
     std::fprintf(stderr,
                  "usage: midigenesis_ws_mcp --workspace DIR [--grant-propose] [--verbose|--quiet]\n"
-                 "       midigenesis_ws_mcp --version\n"
+                 "       midigenesis_ws_mcp --version [--json]\n"
                  "Local stdio MCP server bound to one song workspace (song.info, song.read, song.history; song.propose only\n"
                  "with --grant-propose). Approval stays in the studio. Exit 2 usage, 3 cannot open, 7 workspace in use.\n");
 }
@@ -74,7 +75,16 @@ int main(int argc, char** cargv) {
     bool propose = false;
     for (int i = 1; i < argc; ++i) {
         const std::string& a = argv[static_cast<std::size_t>(i)];
-        if (a == "--version") {
+        if (a == "--version") {  // MG-645: --version --json prints the shared build provenance object
+            if (i + 1 < argc) {
+                if (argv[static_cast<std::size_t>(i + 1)] == "--json" && i + 2 == argc) {
+                    std::printf("%s\n", mg::thisBuild().versionJsonLine().c_str());
+                    return 0;
+                }
+                std::fprintf(stderr, "midigenesis_ws_mcp: --version takes only --json\n");
+                usage();
+                return 2;
+            }
             std::printf("midigenesis_ws_mcp %s (MCP %s, %s)\n", mcp::serverVersion().c_str(), mcp::kModernRevision, mcp::kLegacyRevision);
             return 0;
         } else if (a == "--help" || a == "-h") {
