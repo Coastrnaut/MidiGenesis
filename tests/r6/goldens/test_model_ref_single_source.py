@@ -10,6 +10,7 @@
 Usage: python -I test_model_ref_single_source.py [--cmake <ignored>]
 """
 import argparse
+import os
 import re
 import shutil
 import sys
@@ -39,7 +40,11 @@ def constant(root, rel, name):
 def holders(root, value):
     """Repository files under tests/, include/, src/ whose text contains value (the files a change must touch)."""
     out = []
-    for rel in repo_files.repo_files(root):
+    if Path(root).resolve() == g.ROOT:
+        listing = repo_files.repo_files(root)
+    else:  # planted trees change between calls: walk afresh (repo_files caches per root)
+        listing = [Path(dp, f).relative_to(root).as_posix() for dp, _, fs in os.walk(root) for f in fs]
+    for rel in listing:
         if not rel.startswith(ROOTS):
             continue
         try:

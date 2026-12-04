@@ -10,7 +10,7 @@
 
 ## Pin manifest (`tests/fixtures/pins-manifest.json`)
 - `schema` = `mg.pins.manifest/1`; `hash_pattern`; `roots`; `rules[]` {`glob`, `class`, `property_check`?, `why`};
-  `files[]` {`path`, `class` in determinism|behaviour|input, `count` >= 1, `values` (determinism: sorted unique list),
+  `files[]` {`path`, `class` in determinism|behaviour|input, `count` >= 1 (enforced for determinism and input, informational for behaviour), `values` (determinism: sorted unique list),
   `property_check` (behaviour: {`test`, `what`}), `why`}.
 - Validation: see FR-009/FR-010. Transition: a determinism file may only gain values; a new version is a new file or a
   new value with the old one kept.

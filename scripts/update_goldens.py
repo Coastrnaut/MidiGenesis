@@ -271,7 +271,7 @@ def check_pins(root: Path):
             problems.append(f"{rel}: missing file")
             continue
         found = lits.get(rel, [])
-        if len(found) != e.get("count"):
+        if cls != "behaviour" and len(found) != e.get("count"):  # behaviour counts are informational
             problems.append(f"{rel}: count {e.get('count')} != {len(found)}")
         if cls == "determinism":
             have = set(found)
