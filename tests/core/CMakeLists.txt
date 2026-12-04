@@ -254,3 +254,17 @@ add_test(NAME core.r6_tool_result_redaction COMMAND mg_core_tests r6_tool_result
 set_tests_properties(core.r6_tool_result_redaction PROPERTIES PASS_REGULAR_EXPRESSION "r6_tool_result_redaction_check: OK")
 add_test(NAME core.r6_loopback_bind_check COMMAND mg_core_tests r6_loopback_bind_check)
 set_tests_properties(core.r6_loopback_bind_check PROPERTIES PASS_REGULAR_EXPRESSION "r6_loopback_bind_check: OK")
+
+# Chore RP-178 (bug audit F3-03, F3-05, opportunity OPP-14): Qt-free SMF export fidelity (SMF export version 3).
+# core.smf_modal_key_signature: a mode is written with its parent scale's signature plus an mg:key text event and
+# re-imports as the same mode; core.smf_bank_select_order: bank select precedes the program change, no spurious program
+# 0, imported program kept; core.smf_declared_meta: no invented key signature or 120 qpm tempo for songs that declare
+# none, declared key and tempo round-trip exactly (every preset incl. core-only).
+mg_test_program(mg_core_tests smf_export_fidelity_check core_standalone/smf_export_fidelity_check.cpp)
+target_link_libraries(smf_export_fidelity_check PRIVATE mg_core)
+mg_apply_flags(smf_export_fidelity_check)
+add_test(NAME core.smf_modal_key_signature COMMAND mg_core_tests smf_export_fidelity_check modal_key)
+add_test(NAME core.smf_bank_select_order COMMAND mg_core_tests smf_export_fidelity_check bank_select)
+add_test(NAME core.smf_declared_meta COMMAND mg_core_tests smf_export_fidelity_check declared_meta)
+set_tests_properties(core.smf_modal_key_signature core.smf_bank_select_order core.smf_declared_meta
+                     PROPERTIES PASS_REGULAR_EXPRESSION "smf_export_fidelity_check: [a-z_]+ OK")
