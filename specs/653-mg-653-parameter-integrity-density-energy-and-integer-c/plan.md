@@ -56,6 +56,22 @@ x1.0 at the default 0.7, x1.15 at 1)" in front of the unchanged per-style thresh
 `{"velocity", 0.25, 1.5, 1.0, "...", false, true}` (opt-in: the discovery lab keeps sampling only `energy`). The MCP
 `rhythm.drums` tool is unchanged (it passes energy, which now acts).
 
+### D2a Song engine switch (FR-004a)
+
+`DrumSpec` gains `bool energyVelocity = true`; the drum strategies declare
+`{"energy_velocity", 0, 1, 1, ..., integer true, optIn true}`. `composeSong` (src/generators/song.cpp) sets
+`energy_velocity = 0` for engines that declare it, because it already scales every engine's velocities by
+`0.75 + 0.35 x section energy`; this keeps every song-engine output (round-1 references, regression library, the Round 2
+comparative report cells, evolution runs) byte-identical. MGL compile, MCP and catalogue runs keep the default 1.
+
+### D2b MGL section ENERGY (FR-004b)
+
+The MGL compiler (src/mgl/compiler.cpp) hands a section ENERGY to engines declaring `energy`; for engines that also
+declare `energy_velocity` it sets `energy_velocity = 0` unless the track gives it, so compiled plans keep their pins
+(corpus, Round 2 benchmark arms A1/A2 which compile MGL). `PARAM energy` values and `PARAM energy_velocity = 1` act.
+Measured during implement: without this rule 4 sampled Round 2 benchmark cells (A0..A3, P030, seed 2026), the MGL
+corpus, round-1 references, the regression library and the round5 journeys changed.
+
 ### D3 Shared CLI parameter parser (FR-006..FR-011)
 
 New `src/cli/param_parse.h/.cpp` (namespace `mg::cli`, compiled only into `midigenesis`):
@@ -92,7 +108,8 @@ preview with that param removed and compares fingerprints; equal -> `cli.param_n
 
 ## Files
 
-- src/generators/rhythm_arrangement.cpp, include/midigenesis/generators/generators.h (DrumSpec), src/generators/catalog.cpp
+- src/generators/rhythm_arrangement.cpp, include/midigenesis/generators/generators.h (DrumSpec), src/generators/catalog.cpp,
+  src/generators/song.cpp (energy_velocity 0 in the full-song engine), src/mgl/compiler.cpp (section ENERGY rule)
 - src/cli/param_parse.h, src/cli/param_parse.cpp (new), src/cli/main.cpp, src/CMakeLists.txt (append
   `cli/param_parse.cpp` to `add_executable(midigenesis ...)`; still links only mg_core)
 - tests/core_standalone/r6_energy_response_check.cpp, tests/cli/r6_param_integrity.cmake, tests/CMakeLists.txt,
@@ -132,8 +149,13 @@ Parameter grid (energy 0.0..1.0 step 0.1; velocity 0.5/1.0/1.5) on one fixture s
 ## Known issues
 
 - K1 File-list deviation from the prompt (A3).
+- K4 MGL section ENERGY on drum tracks stays threshold-only by default (FR-004b) to keep the preregistered Round 2
+  benchmark reproducible; switching the default is a versioned change of registered results and needs an owner decision
+  (proposed follow-up: a Round 6 item that regenerates round2-comparative-tuning.json with a before/after note).
 - K3 (analyze U1, MEDIUM) The no-effect example in US4 scenario 1 is confirmed or replaced by a confirmed one during implement.
-- K2 The full-song engine's own drum writer (section energies) is not covered; it has no declared `energy` parameter.
+- K2 The full-song engine keeps the threshold-only drum response by design (FR-004a): its own section dynamics already
+  make every energy value act on velocities. MGL fixtures whose drum tracks run at a section ENERGY other than 0.7 change
+  (versioned fixture change, Q2); each re-pinned fixture is listed in the evidence.
 
 ## Project Structure
 

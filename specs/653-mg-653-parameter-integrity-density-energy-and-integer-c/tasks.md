@@ -38,6 +38,8 @@
 ## Phase 6: User Story 2 - Drum velocity parameter (P2)
 
 - [ ] T014 [US2] Add velocity cases to tests/core_standalone/r6_energy_response_check.cpp (0.5 vs 1.5: same onsets/keys, higher mean; 1.0 equals absent; 3.0 refused `registry.param_range`; parameter is opt-in)
+- [ ] T015a [US2] Add the opt-in `energy_velocity` switch (integer 0..1, default 1) in src/generators/catalog.cpp and include/midigenesis/generators/generators.h; set it to 0 in the full-song engine in src/generators/song.cpp; tests in tests/core_standalone/r6_energy_response_check.cpp (0 = threshold-only, default unchanged, declaration)
+- [ ] T015b [US2] Keep section ENERGY threshold-only for drum engines in src/mgl/compiler.cpp unless `PARAM energy_velocity` is given; MGL cases in tests/core_standalone/r6_energy_response_check.cpp (PARAM energy acts, section ENERGY pinned, opt-in acts)
 - [ ] T015 [US2] Add `velocityScale` to `DrumSpec` in include/midigenesis/generators/generators.h and declare `{"velocity", 0.25, 1.5, 1.0, ..., integer false, optIn true}` on the drum strategies in src/generators/catalog.cpp
 
 ## Phase 7: User Story 5 - Parameter record manifest (P2)

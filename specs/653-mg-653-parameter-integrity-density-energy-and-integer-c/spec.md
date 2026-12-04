@@ -60,7 +60,9 @@ A person or agent sets the overall loudness of a catalogue drum engine independe
 1. **Given** a drum engine, **When** it is run with `velocity` 0.5 and with 1.5, **Then** the outputs have the same onsets and keys and the mean velocity at 1.5 is higher than at 0.5.
 2. **Given** a drum engine, **When** it is run with `velocity` at its default 1.0, **Then** the output equals the output without the parameter.
 3. **Given** a value outside the declared range (for example 3.0), **When** the engine is run through the registry, **Then** it is refused with `registry.param_range` and nothing is generated.
-4. **Given** the parameter discovery lab, **When** it samples drum parameters, **Then** it does not sample `velocity` (it is an opt-in parameter, so existing discovery outputs keep their meaning).
+4. **Given** the parameter discovery lab, **When** it samples drum parameters, **Then** it does not sample `velocity` or `energy_velocity` (both are opt-in parameters, so existing discovery outputs keep their meaning).
+6. **Given** an MGL plan with a `drums_rock` track, **When** it is compiled with `PARAM energy = 0.1` and with `PARAM energy = 0.4`, **Then** the drum tracks differ; **When** it is compiled at section ENERGY 0.1 and 0.4 without a parameter, **Then** the drum tracks are identical (pinned threshold-only response), and **When** the track declares `PARAM energy_velocity = 1`, **Then** they differ.
+5. **Given** a drum engine run with `energy_velocity` 0, **When** energy 0.1 and 0.4 are compared, **Then** they are identical (the threshold-only response), and the output at the default energy equals the pinned default; **Given** the full-song engine (`midigenesis generate`), **When** it runs a drum engine for a section, **Then** it sets `energy_velocity` 0 because it already scales every engine's velocities continuously by section energy, so its outputs (and the round-1 reference songs and committed benchmark cells built on it) keep their hashes.
 
 ---
 
@@ -141,6 +143,8 @@ An experiment runner keeps, next to each preview output, a machine-readable reco
 - **FR-002**: The drum energy response MUST be monotone in loudness: the total hit velocity (sum over all hits) is non-decreasing in energy on the grid, and the total and the mean hit velocity are strictly higher at 1.0 than at 0.0; the existing pattern thresholds (crash above 0.5, extra hits above 0.6 / 0.8) stay.
 - **FR-003**: At the default energy 0.7 with default parameters the drum output MUST be unchanged (pinned catalogue fixture fingerprints stay); outputs at other energies change, and the six drum engines' catalogue version MUST be raised to 2 to mark the versioned fixture change.
 - **FR-004**: The six drum engines MUST declare a `velocity` parameter (range 0.25..1.5, default 1.0, opt-in so the discovery lab does not sample it) that scales every hit velocity; default 1.0 leaves the output unchanged.
+- **FR-004a**: The six drum engines MUST declare an opt-in whole-number switch `energy_velocity` (0 or 1, default 1). With 1 the energy velocity response of FR-001..FR-002 applies; with 0 only the pattern thresholds act. The full-song engine MUST set it to 0, because it already applies a continuous section-energy velocity mapping to every engine, so drum velocities are never scaled twice and its outputs keep their hashes.
+- **FR-004b**: In MGL, a drum track's `PARAM energy` value MUST get the continuous response (it is a parameter value). A section `ENERGY` handed to a drum engine keeps the threshold-only response unless the track declares `PARAM energy_velocity = 1`, so every compiled plan pinned so far (MGL corpus, Round 2 preregistered comparative benchmark cells) keeps its hash; the default for section ENERGY is a recorded known issue whose change needs an owner decision because it alters registered benchmark results.
 - **FR-005**: The drum engines' `energy` description MUST state the continuous velocity response and the pattern thresholds per style.
 - **FR-006**: `midigenesis preview --param NAME=VALUE` MUST accept only a complete finite number per value; malformed, empty, non-finite or duplicate items MUST exit 2 naming the item.
 - **FR-007**: When a preview parameter acts on whole numbers only (declared integer, or declared as rounded down like `density`) and the requested value is fractional, the CLI MUST round it down to the whole number the engine plays, print a warning with code `cli.param_rounded` (name, requested, effective) on standard error, and use and record the effective value; with `--strict` it MUST instead exit 5 with that code and write nothing.
@@ -171,10 +175,12 @@ An experiment runner keeps, next to each preview output, a machine-readable reco
 
 - Rounding means rounding down to the whole number the engine already plays (MGL does the same for `density`), so no previously accepted value changes its musical result; only a message and a record are added.
 - The no-effect check compares with the output at the declared default value for the same seed, context and other parameters; it costs one extra engine run per non-default parameter and is limited to `preview`.
-- The energy fix affects only the six catalogue drum engines (the only engines whose `energy` parameter had dead zones); section energies of the full-song engine are out of scope.
+- The energy fix affects only the six catalogue drum engines (the only engines whose `energy` parameter had dead zones). The full-song engine already realises section energy continuously on every engine's velocities, so it keeps the threshold-only drum response (FR-004a); MGL plans, MCP and direct catalogue runs get the continuous response.
 - Paper text is not edited; consequences are reported to the lead.
 
 ## Out of Scope
+
+- Changing the default realisation of MGL section `ENERGY` on drum tracks (it would change the Round 2 preregistered comparative benchmark cells and the MGL corpus pins; reported as a known issue for an owner decision).
 
 - Studio CLI (`midigenesis_ws studio`) commands, Qt code, Debug builds, provider calls, paper edits and ledger writes.
 - Changing `density` from round-down to another rounding rule; changing MGL or MCP parameter semantics.

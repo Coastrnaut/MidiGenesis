@@ -13,6 +13,8 @@
 
 #include "midigenesis/core/random.h"
 #include "midigenesis/generators/math.h"
+#include "midigenesis/mgl/compiler.h"
+#include "midigenesis/mgl/parser.h"
 
 namespace {
 using namespace mg;
@@ -76,6 +78,24 @@ std::vector<std::pair<Tick, int>> onsetsAndKeys(const std::vector<Note>& v) {
     for (const auto& n : v) o.push_back({n.start, n.pitch});
     return o;
 }
+// Drum-track fingerprint of a one-section MGL plan at the given section ENERGY (and optional track PARAMs).
+std::string mglDrums(const char* energy, const std::string& params, bool& ok) {
+    const std::string text = std::string("MGL 1\nCOMPOSITION \"Energy\"\nKEY C_MAJOR\nTEMPO 100\nMETER 4/4\nSECTION A 4 BARS { TYPE VERSE; ENERGY ") + energy +
+                             "; HARMONY main }\nHARMONY main { C | Am | F | G }\nTRACK KIT { ENGINE drums_rock; ROLE DRUMS" + params + " }\n";
+    auto p = mgl::parseText(text);
+    ok = p.ok();
+    if (!ok) return {};
+    auto r = mgl::compile(*p.document);
+    ok = r.ok();
+    if (!ok) {
+        for (const auto& d : r.diagnostics) std::printf("mgl: %s %s\n", d.code.c_str(), d.message.c_str());
+        return {};
+    }
+    for (const auto& t : r.composition->tracks)
+        if (t.name == "KIT") return gen::catalogFingerprint(t.notes);
+    ok = false;
+    return {};
+}
 }  // namespace
 
 MG_TEST_MAIN(r6_energy_response_check) {
@@ -132,8 +152,32 @@ MG_TEST_MAIN(r6_energy_response_check) {
         check(onsetsAndKeys(soft.notes) == onsetsAndKeys(loud.notes), id + " velocity changed onsets or keys");
         check(meanVelocity(loud.notes) > meanVelocity(soft.notes), id + " velocity 1.5 not louder than 0.5");
         check(gen::catalogFingerprint(one.notes) == fpDef, id + " velocity 1.0 differs from absent");
+        // energy_velocity = 0 (set by the full-song engine, which applies its own section dynamics): the threshold-only
+        // response of version 1, so 0.1 and 0.4 play the same pattern at the same velocities; opt-in and whole-number.
+        Run off1 = run(id, {{"energy", 0.1}, {"energy_velocity", 0}}), off4 = run(id, {{"energy", 0.4}, {"energy_velocity", 0}});
+        Run offDef = run(id, {{"energy_velocity", 0}});
+        check(off1.ok && off4.ok && offDef.ok, id + " energy_velocity runs");
+        check(gen::catalogFingerprint(off1.notes) == gen::catalogFingerprint(off4.notes), id + " energy_velocity 0 is not threshold-only");
+        check(gen::catalogFingerprint(offDef.notes) == fpDef, id + " energy_velocity 0 changes the default output");
+        bool evDeclared = false;
+        if (info.ok())
+            for (const auto& p : info.value().params)
+                if (p.name == "energy_velocity") evDeclared = p.integer && p.optIn && p.min == 0.0 && p.max == 1.0 && p.def == 1.0;
+        check(evDeclared, id + " energy_velocity not declared as an opt-in 0/1 switch defaulting to 1");
         Run bad = run(id, {{"velocity", 3.0}});
         check(!bad.ok && bad.code == "registry.param_range", id + " velocity 3.0 not refused with registry.param_range");
+    }
+    // MGL: PARAM energy acts continuously; section ENERGY keeps the threshold-only response of the pinned compiled plans
+    // unless the track opts in with PARAM energy_velocity = 1 (spec FR-004b).
+    {
+        bool a = false, b = false, c = false, d = false, e = false, f = false;
+        const std::string p1 = mglDrums("0.1", "; PARAM energy = 0.1", a), p4 = mglDrums("0.1", "; PARAM energy = 0.4", b);
+        const std::string s1 = mglDrums("0.1", "", c), s4 = mglDrums("0.4", "", d);
+        const std::string o1 = mglDrums("0.1", "; PARAM energy_velocity = 1", e), o4 = mglDrums("0.4", "; PARAM energy_velocity = 1", f);
+        check(a && b && c && d && e && f, "mgl drum plans compile");
+        check(p1 != p4, "mgl PARAM energy 0.1 and 0.4 identical");
+        check(s1 == s4, "mgl section ENERGY changed the pinned threshold-only response without opt-in");
+        check(o1 != o4, "mgl section ENERGY with energy_velocity = 1 still identical at 0.1 and 0.4");
     }
     std::printf("energy grid: %d of %d adjacent pairs differ\n", distinctPairs, pairs);
     check(pairs == 60 && distinctPairs == 60, "60 of 60 adjacent pairs must differ");

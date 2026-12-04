@@ -104,8 +104,9 @@ inline constexpr int Kick = 36, Snare = 38, Clap = 39, ClosedHat = 42, PedalHat 
                      HighTom = 50, Crash = 49, Ride = 51;
 }
 // MG-653: energy also scales every hit velocity continuously (x(1 + 0.5 (energy - 0.7)); exactly x1 at the default 0.7)
-// on top of the pattern thresholds, and velocityScale scales every hit (default 1.0 = unchanged).
-struct DrumSpec { std::string style = "four_on_floor"; int startBar = 0; int bars = 4; double energy = 0.7; bool fillAtEnd = true; double ghostNotes = 0.2; double velocityScale = 1.0; };
+// on top of the pattern thresholds, and velocityScale scales every hit (default 1.0 = unchanged). energyVelocity = false
+// keeps the threshold-only response (the full-song engine, which applies its own continuous section dynamics).
+struct DrumSpec { std::string style = "four_on_floor"; int startBar = 0; int bars = 4; double energy = 0.7; bool fillAtEnd = true; double ghostNotes = 0.2; double velocityScale = 1.0; bool energyVelocity = true; };
 Result<std::vector<Note>> generateDrums(const DrumSpec& s, const Context& ctx, RandomStream& rng);
 std::vector<std::string> drumStyles();
 
