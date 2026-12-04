@@ -9,7 +9,9 @@ The frozen file [style-bands-sources.json](style-bands-sources.json) (schema `mg
 2026-12-04 in the feature's plan commit, before any code) lists every verified link of
 `docs/lab/paper/lit/C13.json`, `C15.json` and `C16.json` whose finding quotes numbers (the finding text contains a
 digit): 52 sources, keyed `<claim reason>:<work_key>`, each with the finding copied verbatim as `quote`, the `locator`
-(page, section or table), the lit record path and the record's cache sha256.
+(page, section or table), the lit record path and the record's cache sha256. Quotes, locators and hashes were re-copied on 2026-12-04 after the research
+RP-176 record fixes; the source list, mapping table and result did not change. Later drift of a literature-only
+source is a WARN line of the governance check (re-copy the snapshot); drift of a band's source fails it.
 
 ## Matching rule and mapping table
 

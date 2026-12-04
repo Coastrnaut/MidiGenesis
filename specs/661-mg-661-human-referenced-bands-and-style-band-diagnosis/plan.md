@@ -96,8 +96,10 @@ unknown; unknown when the metric value is missing or unknown), relative deviatio
 
 ### D5 Governance check (FR-004, SC-003) - tests/governance/r6/style_bands/check_style_band_sources.py
 
-Loads the frozen file and the three lit records. Fails when: a listed source key has no lit link, its quote differs
-from the link's finding or its locator differs; a lit link with a digit in its finding is missing from the list; a
+Loads the frozen file and the three lit records. Fails when: a listed source key has no lit link; a band's source quote
+or locator differs from its lit link (literature-only sources with quote or locator drift, and lit links with numbers
+added after the freeze, are printed as WARN lines: the list is a dated snapshot of research-owned records, re-copied
+on a WARN, as on 2026-12-04 after the RP-176 record fixes); a
 mapping row names an unlisted source or an unregistered metric id (registry ids read from docs/metrics/metric-registry.json);
 a band's source/measure/metric has no matching mapping row with definition_match true; quoted_low/quoted_high are not
 substrings of the source quote or low/high != quoted value / scale; a source's status is `band` without a band or a band's
@@ -168,6 +170,9 @@ docs/lab/engineering/rounds/round6/style-bands.md
 - Existing soft-range constants (10% info band, 25% full penalty) are reused.
 
 ## Known issues
+
+- 2026-12-04: the RP-176 lit-record fixes changed 9 quotes/locators after the freeze; the snapshot was re-copied
+  (source list, mapping and bands unchanged) and drift of literature-only sources became a warning (D5).
 
 - Analyze (LOW): the Qt-free core build is not run in the slot (B6); the gate builds and tests the core.
 

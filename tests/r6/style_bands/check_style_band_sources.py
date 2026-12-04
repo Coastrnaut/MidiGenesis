@@ -4,8 +4,10 @@ Checks the frozen human-reference band file docs/lab/engineering/rounds/round6/s
 verified paper literature records (docs/lab/paper/lit/C13.json, C15.json, C16.json), the metric registry
 (docs/metrics/metric-registry.json) and the built-in C++ table (src/analysis/metric_style.cpp):
 
-- every listed source exists in its lit record with the same finding (quote) and locator; every lit link whose finding
-  contains a digit is listed; source keys are unique;
+- every listed source key exists in the lit records and keys are unique; a band's source must still carry the same
+  finding (quote) and locator as its lit record (strict); for literature-only sources, quote or locator drift and lit
+  links with numbers added after the freeze are printed as WARN lines, not failures (the list is a dated snapshot and
+  the lit records are research-owned; re-copy the snapshot when a WARN appears);
 - mapping rows name listed sources and registered metric ids (or none);
 - every band cites a listed source, has a mapping row with definition_match true, quoted_low/quoted_high occur in the
   source quote and low/high equal the quoted value divided by scale; statuses agree with the bands;
@@ -43,8 +45,10 @@ def number(text):
     return float(text.replace(",", ""))
 
 
-def problems(doc, lit, metric_ids, cpp_text):
+def problems(doc, lit, metric_ids, cpp_text, warnings=None):
     out = []
+    warn = warnings if warnings is not None else []
+    banded_keys = {b.get("source_key") for b in doc.get("bands", [])}
     if doc.get("schema") != SCHEMA:
         out.append("schema is not " + SCHEMA)
     sources = doc.get("sources", [])
@@ -57,15 +61,16 @@ def problems(doc, lit, metric_ids, cpp_text):
         if link is None:
             out.append(f"source {k}: no such link in the lit records")
             continue
+        sink = out if k in banded_keys else warn
         if s.get("quote") != link.get("finding"):
-            out.append(f"source {k}: quote differs from the lit finding")
+            sink.append(f"source {k}: quote differs from the lit finding")
         if s.get("locator") != link.get("locator"):
-            out.append(f"source {k}: locator differs from the lit record")
+            sink.append(f"source {k}: locator differs from the lit record")
         if s.get("status") not in ("band", LIT_ONLY):
             out.append(f"source {k}: bad status {s.get('status')!r}")
     for k, link in lit.items():
         if re.search(r"\d", link.get("finding", "")) and k not in keys:
-            out.append(f"lit link {k} quotes numbers but is not listed")
+            warn.append(f"lit link {k} quotes numbers but is not listed (added after the freeze)")
     mapping = doc.get("mapping", [])
     for m in mapping:
         if m.get("source_key") not in keys:
@@ -163,13 +168,22 @@ def self_test(doc, lit, metric_ids, cpp_text):
     if not detected(with_band(good_band, False), "mismatched measure definition"):
         missed.append("mismatched mapping row")
     d = copy.deepcopy(doc)
-    d["sources"] = d["sources"][1:]
-    if not detected(d, "quotes numbers but is not listed"):
-        missed.append("missing lit link")
+    d["sources"][0]["source_key"] = "C13-R1:doi:no-such-link"
+    if not detected(d, "no such link in the lit records"):
+        missed.append("source key not in the lit records")
+    d = with_band(good_band, True)
+    for s in d["sources"]:
+        if s["source_key"] == good_band["source_key"]:
+            s["quote"] += " (edited)"
+    d["bands"][0]["quote"] = d["bands"][0]["quote"] + " (edited)"
+    if not detected(d, "quote differs from the lit finding"):
+        missed.append("edited quote of a band source")
     d = copy.deepcopy(doc)
     d["sources"][0]["quote"] += " (edited)"
-    if not detected(d, "quote differs from the lit finding"):
-        missed.append("edited quote")
+    w = []
+    problems(d, lit, metric_ids, cpp_text, w)
+    if not any("quote differs from the lit finding" in x for x in w):
+        missed.append("drift of a literature-only source not warned")
     # the C++ count check sees a band the table lacks
     if not detected(with_band(good_band, True), "bands vs 1 in the file"):
         missed.append("band missing from the C++ table")
@@ -184,7 +198,10 @@ def main():
     missed = self_test(doc, lit, metric_ids, cpp_text)
     for m in missed:
         print("SELF-TEST FAIL: mutation not detected:", m)
-    probs = problems(doc, lit, metric_ids, cpp_text)
+    warnings = []
+    probs = problems(doc, lit, metric_ids, cpp_text, warnings)
+    for w in warnings:
+        print("WARN", w)
     for p in probs:
         print("FAIL", p)
     if missed or probs:
