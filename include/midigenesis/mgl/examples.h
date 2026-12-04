@@ -20,7 +20,7 @@ struct ModelExample {
 // 822e59a627c92ca62c201bd8d7de88873d3abf0266cbb59381bce7a1a06a2d6a (MG-637 text).
 // MG-831 (RP-178 F4-04): pickup_melody writes its pickup with PATCH on bar 0 and the rules state PICKUP placement and
 // mgl.compile.pickup_empty; replaced 3df81414e56b0b927e58a4036ddecaf071c6ad1bc755c211cc14f8624c052a49 (mismatch item 23 text).
-inline constexpr const char* kModelReferenceSha256 = "2ea19d0b895ee8f60d6a339b3c3786d93a6d9fbcd00a09bca65255d645d4d661";
+inline constexpr const char* kModelReferenceSha256 = "15eb37c4fa8000a5f3076562d7780bacbe5a57d391af957c77376fbe75b7385f";
 
 const std::vector<ModelExample>& modelExamples();
 std::string modelReference();

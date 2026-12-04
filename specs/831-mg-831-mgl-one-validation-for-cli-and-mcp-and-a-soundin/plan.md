@@ -196,6 +196,11 @@ mg_core link check, `governance.qt_free_core` and the gate's core-release build;
   points now share one check (both say ok).
 - Analyze F1 (MEDIUM): the second host `midigenesis_ws_mcp` exists only in Qt builds; the parity test covers it in the Release
   suite and covers `midigenesis_mcp` alone in a core-only build.
+- Corpus exercise `tests/fixtures/mgl/corpus/exercises/ex07_pickup.mgl` has the same silent-pickup pattern and now carries
+  `mgl.compile.pickup_empty`; it stays as written (its MIDI is a determinism pin in corpus.json, FR-008) and
+  test_mgl_corpus allows exactly that one warning. Rewriting it is a follow-up with a new pin version.
+- The songwriter planner prompt v3 embeds the model reference; its size budget (core.songwriter_guide) is checked after
+  the reference edit, and the PICKUP rule line is kept short for the local 8K context.
 - Analyze C1 (MEDIUM): SC-004 is checked on representative PICKUP plans (no bar-0 note, CLEAR-only bar 0, bar-0 NOTE, no
   PICKUP, the reference example and the corpus `pickup_patch.mgl`), not on every possible plan.
 
