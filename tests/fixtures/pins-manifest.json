@@ -172,6 +172,16 @@
       "why": "MG-653: pre-feature drum engine fingerprints at the default energy 0.7 (fixed song, seed 7); must stay byte-exact"
     },
     {
+      "glob": "tests/core_standalone/r6_tension_realised_check.cpp",
+      "class": "determinism",
+      "why": "MG-673: pre-feature MIDI hashes of the 24 R6-004 songs with TENSION/CADENCE removed (seed 1); songs without these fields must stay byte-exact"
+    },
+    {
+      "glob": "tests/core_standalone/r6_cadence_realised_check.cpp",
+      "class": "determinism",
+      "why": "MG-673: pre-feature MIDI hashes of the 48 cadence plans without CADENCE; plans without the field must stay byte-exact"
+    },
+    {
       "glob": "tests/fixtures/r6/manifest.json",
       "class": "input",
       "why": "MG-659: per-file content hashes of the Round 6 fixture set (input file integrity)"
