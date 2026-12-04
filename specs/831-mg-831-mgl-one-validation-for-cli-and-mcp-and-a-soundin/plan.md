@@ -193,6 +193,10 @@ mg_core link check, `governance.qt_free_core` and the gate's core-release build;
   PICKUP) is unaffected because themes still start at bar 1.
 - F4-02/F4-03 (PATCH unknown track / past end at validate) are separate findings; parity holds for them because both entry
   points now share one check (both say ok).
+- Analyze F1 (MEDIUM): the second host `midigenesis_ws_mcp` exists only in Qt builds; the parity test covers it in the Release
+  suite and covers `midigenesis_mcp` alone in a core-only build.
+- Analyze C1 (MEDIUM): SC-004 is checked on representative PICKUP plans (no bar-0 note, CLEAR-only bar 0, bar-0 NOTE, no
+  PICKUP, the reference example and the corpus `pickup_patch.mgl`), not on every possible plan.
 
 ## Complexity Tracking
 
