@@ -378,6 +378,43 @@
      "review_status": "reviewed: contrary, accurate (one nuance applied), indirect (independent-review-round4-C10, 2026-12-03; 'potential violations' wording); re-checked accurate (independent-review-round5-C10, 2026-12-03)",
      "bearing": "Declared boundaries often diverge from observed traffic in shipped software, so the reason holds for the generation path, not for the whole application, until traffic is captured.",
      "lead_fix": "round 4: 'potential violations' wording per review-round4-C10.json"
+    },
+    {
+     "work_key": "doi:10.48550/arxiv.2604.27438",
+     "title": "Tracking Conversations: Measuring Content and Identity Exposure on AI Chatbots",
+     "authors": "Muhammad Jazlan; Ethan Wang; Yash Vekaria; Zubair Shafiq",
+     "year": 2026,
+     "venue": "arXiv preprint (v2, 13 May 2026, cs.CR)",
+     "doi": "10.48550/arxiv.2604.27438",
+     "arxiv": "2604.27438",
+     "openalex": "W7159593765",
+     "url": "https://arxiv.org/abs/2604.27438",
+     "version": "preprint",
+     "access": "full_text",
+     "locator": "Abstract (p. 1); Sec 3 Methodology and Table 1 (pp. 2-3); Sec 4.1-4.3 (pp. 4-6); Sec 4.4 Private Chats (p. 6); Sec 5.2 Privacy Disclosures (pp. 6-7)",
+     "finding": "17 of 20 chatbots shared information with at least one third party in one normal chat (178 chatbot-domain pairs, 47 owners); 3 sent plaintext prompt and reply text to a session-replay service; 15 sent chat URLs or identifiers to advertising, analytics or social endpoints; several sent email, name or hashed email (e.g. a support widget on Claude and Mistral sent email and name on page load). In private chats third-party pairs fell to 13 and no identity or content exposure to any third party was observed. Eight policies named no observed third party, and three omitted the replay service that received conversation text.",
+     "quote": "17 of 20 chatbots share information with at least one third party",
+     "entailment": "contrary: in deployed LLM chat applications, conversation content and identity reach parties other than the provider and the declared recipients diverge from observed traffic, so a declared boundary needs traffic verification.",
+     "context": "Network measurement of 20 chatbot web interfaces (normal and private chats) with policy comparison; LLM application traffic.",
+     "limitations": "Preprint; web interfaces in Chrome only (no mobile apps or API clients), one prompt and one session per chatbot; MidiGenesis is a native client calling the provider API with no embedded tracker, analytics or widget SDK, so the magnitude does not transfer, only the verification gap.",
+     "directness": "direct",
+     "counterevidence": "This is itself contrary evidence.",
+     "cache_sha256": "a00a3c23bc9090706b73cbe8e467088c6749ea692f61e70b22b30db1cf7e5a08",
+     "cache_file": "docs/lab/pdf/c10-redteam/2604.27438.pdf",
+     "source_url": "https://arxiv.org/pdf/2604.27438",
+     "verdict_proposed": "contrary",
+     "music_domain": false,
+     "bearing": "The LLM-chatbot instance of the divergence the revised R1 text concedes (Kollnig et al.): content and identity reached third parties during ordinary web chats, private modes cut this to none observed, and policies omitted observed recipients. MidiGenesis has no web UI or tracker SDK, so only the verification gap transfers.",
+     "merged_from": "redteam-RP-147-openalex-2026-12-04",
+     "verification": {
+      "identity": "openalex verified 2026-12-04: W7159593765",
+      "sha256_match": true,
+      "pdf": "docs/lab/pdf/c10-redteam/2604.27438.pdf",
+      "locator_read": true,
+      "date": "2026-12-04",
+      "notes": "OpenAlex-rerun lead screened under C10-R4 (title/abstract: opposes, direct); full text read 2026-12-04; counted under C10-R1 (LLM-app instance of declared-vs-observed recipients); for R4 coded mixed and indirect."
+     },
+     "review_status": "awaiting re-review"
     }
    ],
    "note": "Original reason was a tautology; narrowed to the design rationale that local processing avoids remote access. The literature supports the rationale, not a measured MidiGenesis outcome. Evidence round 2: PAPILLON adds a direct LLM measurement of leakage to the remote model. Revision 4 (RP-074): LLM-Redactor and the PoPETs GPT data-flow study merged as direct links; POMACS, Ollama in the Wild and the OS on-device audit merged as contrary; all awaiting re-review. Round 3 (RP-074): LLM-Redactor finding corrected per review-round3-C10.json (15.3% combined, 7.0% exact; 94% is routing; Sec 8.1 vs Table 5 conflict noted) and now countable direct; PAPILLON 88.2 to 77.2 reattributed to redaction; contrary metadata fixed. Red team RP-147 (RP-074): verdict narrow accepted; revised_text limited to the generation path with whole-application egress unmeasured; Kollnig et al. 2022a/2022b merged as contrary (awaiting re-review); redteam_response recorded; argument_note rev 6. Round 4 (RP-074): per review-round4-C10.json, LLM-Redactor counts from round 4 (6 countable, 3 direct); RT1-02 reworked to the partial in-process check (MG-292 counters and source scan; no traffic capture) and revised_text changed accordingly (wording_log); RT1-07 attribution corrected and recoded b; RT1-06 completed in the node; Kollnig 2022a/2022b reviewed (Firebase caveat; 'potential violations'); argument_note rev 7. Round 5 (RP-074, review-round5-C10.json): Kollnig 2022a/2022b re-checked accurate; MG-292 idle stated as short (about 1 s, tests/gui/test_provider_studio.cpp:155); client-side loopback enforcement named in the argument_note (rev 8); RT1-03/04 stale status removed; counts unchanged 6/3.",
@@ -477,6 +514,19 @@
        "doi:10.1145/3531146.3533116",
        "doi:10.2478/popets-2022-0033"
       ]
+     },
+     {
+      "id": "RT1-10",
+      "finding": "OpenAlex rerun 2026-12-04 (RP-147): R1 leads coded opposes and direct by title and abstract: The Illusion of Local Privacy (W7213530856), Exposed by Design (W7172412405); Tracking Conversations (W7159593765, screened under R4) bears on R1.",
+      "answer_type": "c",
+      "answer": "Read in full (redteam-C10.json openalex_fulltext_reads_2026_12_04). Conceded further, no wording change: 17 of 20 chatbot web interfaces sent information to third parties and policies omitted observed recipients (Jazlan et al.), the LLM-application instance of the declared-vs-observed gap the revised text already concedes; whole-application egress stays unmeasured. Illusion of Local Privacy observed no outbound prompt transmission from LM Studio or Ollama (supports the offline path) and its exposure count repeats the conceded POMACS/Ollama items; Exposed by Design classes local stdio MCP servers as unreachable from the network.",
+      "action": "1 contrary entry added (Tracking Conversations, awaiting re-review); Illusion of Local Privacy counted under C10-R4 instead; Exposed by Design read, not counted (indirect, remote HTTP servers)",
+      "evidence": [
+       "doi:10.48550/arxiv.2604.27438",
+       "doi:10.48550/arxiv.2609.18526",
+       "doi:10.48550/arxiv.2608.00150"
+      ],
+      "date": "2026-12-04"
      }
     ]
    },
@@ -851,6 +901,43 @@
      "review_status": "reviewed: contrary, accurate, indirect (independent-review-round4-C10, 2026-12-03; reason restated: dataset release, not 'not an LLM application'; 45-74% range cited); round 5: reviewed, accurate after the p. 11 locator and non-DP qualifier (independent-review-round5-C10, 2026-12-03)",
      "bearing": "Sanitized free text still leaked 45-74% of the original information across datasets (74% for one commercial tool on MedQA); minimization limits volume and categories, not inferable content.",
      "lead_fix": "round 4: limitations reason, 45-74% range and bearing per review-round4-C10.json"
+    },
+    {
+     "work_key": "doi:10.48550/arxiv.2610.05586",
+     "title": "AgentDoxx: Agentic Re-identification of Anonymized Text with Web Search",
+     "authors": "Jianing Wen; Tianshi Li",
+     "year": 2026,
+     "venue": "arXiv preprint (v1, 4 Oct 2026, cs.CR)",
+     "doi": "10.48550/arxiv.2610.05586",
+     "arxiv": "2610.05586",
+     "openalex": "W7220688404",
+     "url": "https://arxiv.org/abs/2610.05586",
+     "version": "preprint",
+     "access": "full_text",
+     "locator": "Abstract (p. 1); Sec 1 (pp. 1-2); Sec 4.3 Mitigation Effectiveness, Table 2 and Sec 4.3.1 (p. 7); Limitations (p. 9)",
+     "finding": "Search-enabled agents re-identified up to 47-48% of transcripts and some open-weight models 15-28% without search; after NER entity masking (0.42% of characters changed) at least one attacker still re-identified 85.3% of the stratified sample; redacting identifying spans cut mean accuracy from 75.1% to 35.1% and attribute noise to 34.2%; privacy instructions cut it to 21.6% while agents still retrieved the subject.",
+     "quote": "entity masking leaves at least one attacker successful on 85.3% of a stratified sample",
+     "entailment": "contrary: masking or redacting identifiers in free text leaves it re-identifiable by an LLM agent with retrieval, so minimization limits what is sent, not what can be learned.",
+     "context": "Agentic re-identification benchmark on synthetic interview transcripts with ground-truth identities; six de-identification conditions.",
+     "limitations": "Preprint; synthetic transcripts of people who self-disclose online (not a population estimate); explicit re-identification instruction; web search tool, which MidiGenesis roles do not have; not music.",
+     "directness": "direct",
+     "counterevidence": "This is itself contrary evidence.",
+     "cache_sha256": "39360a361b02f21119703b80fec55acd48164f3701be1168dfcc7e143202cdfe",
+     "cache_file": "docs/lab/pdf/c10-redteam/2610.05586.pdf",
+     "source_url": "https://arxiv.org/pdf/2610.05586",
+     "verdict_proposed": "contrary",
+     "music_domain": false,
+     "bearing": "Strengthens the conceded clause: even span redaction left about a third of transcripts re-identified, and NER masking left 85.3% re-identifiable by at least one attacker.",
+     "merged_from": "redteam-RP-147-openalex-2026-12-04",
+     "verification": {
+      "identity": "openalex verified 2026-12-04: W7220688404",
+      "sha256_match": true,
+      "pdf": "docs/lab/pdf/c10-redteam/2610.05586.pdf",
+      "locator_read": true,
+      "date": "2026-12-04",
+      "notes": "OpenAlex-rerun lead screened under C10-R2 (title/abstract: opposes, direct); full text read 2026-12-04; counted under C10-R2: direct (LLM agents), strengthens the conceded clause."
+     },
+     "review_status": "awaiting re-review"
     }
    ],
    "note": "Narrowed to what the works show: minimization principle plus evidence that LLM payloads leak more than needed. Revision 2 caveat (reviewer): the 'more than the task needs' half rests on one anecdote in Zhang et al. (two phone numbers in code); Staab et al. support only 'free text leaks'. Evidence round 2: Ngong et al. add a prevalence figure (25.2% of screened ShareGPT prompts) for task-unnecessary sensitive detail, so the 'more than the task needs' half no longer rests on one anecdote; still LLM-judged. Revision 4 (RP-075): IMC GPT Actions study and Rescriber merged as direct links, Wang et al. (synthetic conversations) as indirect, LLM-Redactor as contrary; all awaiting re-review. Round 3 (RP-075): per review-round3-C10.json, IMC entailment no longer reads 46.5% as excess; Rescriber partial, context only (not counted); Zhang et al. relabelled direct under the C10 rule; LLM-Redactor contrary corrected to 95.0% and 94.1% (43.6% includes local routing). Red team RP-147 (RP-075): verdict concede accepted; revised_text concedes minimization does not bound inference; Ganesh et al. and Xin et al. merged as contrary (awaiting re-review); redteam_response recorded; argument_note rev 6. Round 4 (RP-075): per review-round4-C10.json, Ganesh et al. corrected (per-record removal reconstructed from dataset statistics; 'may'; Sec 5.1/Fig. 4), Xin et al. indirect for the stated reason with 45-74% cited, RT2-02 reworked (b); Zhang et al. settled indirect to match the counting reviewer (6 countable, 2 direct); argument_note rev 7. Round 5 (RP-075, review-round5-C10.json): argument_note (rev 8) names the tool-result path (song.summary/song.notes return track names unredacted; a paper statement, reported to engineering); Xin page corrected to PDF p. 11 and \"non-DP\" added; Ganesh finding adds that risk fell but not in proportion and Fig. 3(c) pp. 6-7; RT2-03 stale status removed; counts unchanged 6/2.",
@@ -955,6 +1042,17 @@
        "doi:10.1145/3715275.3732195",
        "doi:10.1109/satml68715.2026.00065"
       ]
+     },
+     {
+      "id": "RT2-11",
+      "finding": "OpenAlex rerun 2026-12-04 (RP-147): R2 lead coded opposes and direct by title and abstract: AgentDoxx (W7220688404).",
+      "answer_type": "c",
+      "answer": "Read in full. Conceded further, no wording change: after NER masking at least one search-enabled agent re-identified 85.3% of a stratified sample, and span redaction still left mean accuracy at 35.1% (Wen and Li). This is the \"not what can be inferred or reconstructed\" clause the revised text already states; MidiGenesis omits whole content classes and gives roles no web search, so the magnitude does not transfer.",
+      "action": "1 contrary entry added (AgentDoxx, awaiting re-review); W4399640955 and W4415795387 not read (same finding as Staab et al.)",
+      "evidence": [
+       "doi:10.48550/arxiv.2610.05586"
+      ],
+      "date": "2026-12-04"
      }
     ]
    },
@@ -1467,6 +1565,18 @@
        "doi:10.18653/v1/2025.findings-naacl.395"
       ],
       "round4": "recoded a to c per the brief's answer-code legend (point accepted and already stated, no counter-evidence)"
+     },
+     {
+      "id": "RT3-11",
+      "finding": "OpenAlex rerun 2026-12-04 (RP-147): R3 leads coded opposes and direct by title and abstract: container sandbox escape (W7133528082), EchoLeak (W7106483558).",
+      "answer_type": "a",
+      "answer": "Container sandbox escape read in full: it tests container-to-host isolation for agents given a root shell, not destination allowlists or data-flow policies, and MidiGenesis roles get no shell, file or network tools (recoded irrelevant). EchoLeak is already a counted C10-R3 contrary under the same OpenAlex id and DOI and is cited in the no-relay proviso.",
+      "action": "no new contrary; verdict stands",
+      "evidence": [
+       "doi:10.48550/arxiv.2603.02277",
+       "doi:10.1609/aaaiss.v7i1.36899"
+      ],
+      "date": "2026-12-04"
      }
     ]
    },
@@ -1792,6 +1902,43 @@
      },
      "review_status": "reviewed: contrary, accurate, indirect (independent-review-round5-C10, 2026-12-03; Study 1 80.8% vs 61.5%, Study 3 all explicit-aggregate participants checked the default-off box)",
      "bearing": "A visible privacy or transcript control may raise what people send to the provider, and a default-off box can be switched on by nearly everyone (Study 3); default-off local retention does not bound what is sent, and whether people turn retention on is unmeasured."
+    },
+    {
+     "work_key": "doi:10.48550/arxiv.2609.18526",
+     "title": "The Illusion of Local Privacy: Confidentiality Boundary Failures in Consumer LLM Serving Systems",
+     "authors": "Youssef Hamdi Zafan Ibrahim; Muhammad Ikram; Mohammed Khalaf Salama",
+     "year": 2026,
+     "venue": "arXiv preprint (v3, 29 Oct 2026, cs.CR)",
+     "doi": "10.48550/arxiv.2609.18526",
+     "arxiv": "2609.18526",
+     "openalex": "W7213530856",
+     "url": "https://arxiv.org/abs/2609.18526",
+     "version": "preprint",
+     "access": "full_text",
+     "locator": "Abstract (p. 1); Sec 1 (p. 2, passive snapshot of reachable endpoints); Fig. 1 (p. 3); Sec 4.3 RQ3 Persistence Boundary (pp. 11-12); Sec 4.4 RQ4 Isolation Boundary and Table 9 (pp. 12-13)",
+     "finding": "Under the tested LM Studio default configuration (logSensitiveData enabled) canary-tagged prompt plaintext was recovered from a wrapper-managed plaintext log days after inference; disabling the setting removed it; Ollama artifacts held none. No outbound prompt transmission was observed from the monitored Ollama (205 sessions) or LM Studio runs. Post-inference prompt residue stayed in process memory (3/3 runs; 11/12 earlier tenants recoverable). On a shared llama-server, one authenticated client restored another tenant's saved slot in 200/200 trials, and a prefix-cache timing oracle reached AUC 1.000 on loopback and WAN. A passive snapshot found 32,723 publicly reachable Ollama and 1,221 llama.cpp endpoints.",
+     "quote": "Local execution is therefore one condition in this trust model, rather than its endpoint.",
+     "entailment": "contrary: a local model server can keep its own plaintext prompt log by default, a retained store that an application-level opt-in transcript control does not govern.",
+     "context": "Boundary-by-boundary measurement of prompt confidentiality in consumer local LLM serving stacks (llama.cpp, LM Studio, Ollama).",
+     "limitations": "Preprint, three authors (two independent); one tested installation per wrapper, Linux; the LM Studio default is reported for the tested installation only; process-memory and slot attacks need a same-user process or a multi-tenant server, which a single-user loopback setup does not expose to the network.",
+     "directness": "direct",
+     "counterevidence": "This is itself contrary evidence.",
+     "cache_sha256": "31c4909142422035883b3e73157b02e3a589b7ace2c70a3f9bd9a0a6c266f206",
+     "cache_file": "docs/lab/pdf/c10-redteam/2609.18526.pdf",
+     "source_url": "https://arxiv.org/pdf/2609.18526",
+     "verdict_proposed": "contrary",
+     "music_domain": false,
+     "bearing": "The opt-in transcript control limits MidiGenesis's own records only; with the local Qwen arm the LM Studio server may keep a plaintext prompt log unless its sensitive-data logging is turned off.",
+     "merged_from": "redteam-RP-147-openalex-2026-12-04",
+     "verification": {
+      "identity": "openalex verified 2026-12-04: W7213530856",
+      "sha256_match": true,
+      "pdf": "docs/lab/pdf/c10-redteam/2609.18526.pdf",
+      "locator_read": true,
+      "date": "2026-12-04",
+      "notes": "OpenAlex-rerun lead screened under C10-R1 (title/abstract: opposes, direct); full text read 2026-12-04; counted under C10-R4 (new point: a local server log outside the transcript control); not counted under R1 (supports no outbound transmission; exposure duplicates the conceded POMACS/Ollama in the Wild items)."
+     },
+     "review_status": "awaiting re-review"
     }
    ],
    "note": "Revision 2: narrowed from 'retained text can later be exposed, so opt-in retention limits a known exposure' to the content of transcripts; Carlini et al. removed (provider training data); Zhang et al. relocated to Sec 3.2.1. No work evaluates opt-in encrypted local transcripts. Revision-1 text: 'Because LLM conversation transcripts routinely contain sensitive and creative material, and retained text can later be exposed, so opt-in retention limits a known exposure.' Evidence round 2: Tran et al. (AIES 2025 survey) added as a third, method-independent source. Revision 4 (RP-077): ACL 2025 agent-memory extraction (store exposed) and CHI 2026 platform walkthrough (default retention) merged as direct links, Wang et al. (content) as indirect; all awaiting re-review. Round 3 (RP-077): per review-round3-C10.json, revised_text gains the store-exposure clause (wording_log); Wang et al. (illustrative) and the CHI 2026 walkthrough (context) not counted; ACL entry says \"generally grew\"; Mireshghallah and Zhang relabelled direct under the C10 rule. Red team RP-147 (RP-077): verdict narrow accepted; revised_text limited to general chatbot transcripts and default-off retention; Grassl et al. and Grosse and Ebert merged as contrary (awaiting re-review); Brandimarte et al. 2013 not merged (no open-access copy); redteam_response recorded; argument_note rev 6. Round 4 (RP-077): per review-round4-C10.json, Brandimarte et al. 2013 verified (author-hosted copy, cached) and merged as indirect contrary (awaiting re-review), RT4-06 reworked; 'strongly' removed from revised_text (wording_log), RT4-01 recoded b; Grassl locator Sec 3.2.1 p. 20 and OR added; Mireshghallah and Zhang settled indirect to match their counting reviewers (4 countable, 2 direct); argument_note rev 7. Round 5 (RP-077, review-round5-C10.json): Brandimarte et al. reviewed (contrary, accurate, indirect); \"pending re-review\" dropped from the argument_note (rev 8); Grassl locator pp. 12-14 and 19-20; RT4-02 recoded b; RT4-04/05/06 stale status removed; counts unchanged 4/2.",
@@ -1914,6 +2061,20 @@
       "evidence": [
        "doi:10.33621/jdsr.v3i1.54"
       ]
+     },
+     {
+      "id": "RT4-12",
+      "finding": "OpenAlex rerun 2026-12-04 (RP-147): R4 leads coded opposes and direct by title and abstract: Hoovered up (W4412373390), frontier developers' privacy policies (W4415228214), Tracking Conversations (W7159593765); The Illusion of Local Privacy (W7213530856, screened under R1) bears on R4.",
+      "answer_type": "b",
+      "answer": "Read in full. New point: under the tested LM Studio default (logSensitiveData on) prompt plaintext stayed in a wrapper-managed log for days (Ibrahim et al.), a retained store the MidiGenesis opt-in transcript control does not govern when the local Qwen arm is used. Proposed narrower wording (not yet applied to revised_text): \"...; it does not limit provider-side retention or a local model server's own prompt log (Ibrahim et al. 2026: LM Studio's tested default kept prompts in a plaintext log), and the content of MidiGenesis composition transcripts is unmeasured.\" Hoovered up (7.1% opted out; misbeliefs about deletion) and King et al. (consumer chats trained on by default, two of six kept indefinitely) bear on provider-side retention, already conceded; Tracking Conversations is third-party tracking, counted under R1.",
+      "action": "1 contrary entry added (Illusion of Local Privacy, awaiting re-review); revised_text qualifier proposed to the lead; Hoovered up, King et al. and Tracking Conversations (for R4) read, not counted here",
+      "evidence": [
+       "doi:10.48550/arxiv.2609.18526",
+       "doi:10.56553/popets-2025-0160",
+       "doi:10.1609/aies.v8i2.36646",
+       "doi:10.48550/arxiv.2604.27438"
+      ],
+      "date": "2026-12-04"
      }
     ]
    },
