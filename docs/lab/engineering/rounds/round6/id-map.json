@@ -5485,7 +5485,7 @@
         "scripts/owner/owner-common.ps1",
         "scripts/owner_scripts_check.py",
         "docs/guides/daw-compatibility.md",
-        "docs/guides/owner-validation.md"
+        "docs/lab/owner/owner-validation.md"
       ],
       "kind": "build",
       "cost": "offline"
@@ -5596,7 +5596,7 @@
         "CLAUDE.md",
         "CONTRIBUTING.md",
         "docs/guides/build.md",
-        "docs/guides/regression-and-ci.md",
+        "docs/lab/engineering/process/regression-and-ci.md",
         "docs/guides/developer-architecture.md"
       ],
       "kind": "build",

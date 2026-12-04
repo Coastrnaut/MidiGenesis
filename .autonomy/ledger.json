@@ -24459,7 +24459,7 @@
       ],
       "slug": "mg-238-dynamical-systems-research",
       "spec_path": "specs/238-mg-238-dynamical-systems-research",
-      "scope": "Implement Rössler, Thomas, Ikeda, tent, circle and standard-map musical mappings.",
+      "scope": "Implement R\u00f6ssler, Thomas, Ikeda, tent, circle and standard-map musical mappings.",
       "acceptance": "Six finite bounded deterministic strategies, independent numeric references.",
       "state": "pass",
       "attempts": 2,
@@ -25746,7 +25746,7 @@
       ],
       "slug": "mg-251-arrangement-template-catalog",
       "spec_path": "specs/251-mg-251-arrangement-template-catalog",
-      "scope": "Add at least 100 meaningful form templates covering 1–20 minute songs and multiple meters.",
+      "scope": "Add at least 100 meaningful form templates covering 1\u201320 minute songs and multiple meters.",
       "acceptance": "All compile, duration validated, no duplicate aliases.",
       "state": "pass",
       "attempts": 1,
@@ -67020,13 +67020,76 @@
       "spec_path": "specs/666-mg-666-preregistered-experiment-runner",
       "scope": "One runner for every Round 6 experiment: reads the frozen entry E-NN from docs/lab/round6/experiments-r6.md, refuses to start when the entry's sha256 differs from the registered hash, writes a run manifest (entry hash, evidence source commit, preset, compiler full version and flags, engine version, seeds, fixture-set hash, start and end UTC; binary sha256 recorded as informational only), an attempt log with every exclusion and exit code, a deviation log, and a result file with the primary metric, interval, minimum detectable effect and an explicit `outcome: support|null|contrary|not_estimable|not_run`; `not_estimable` (the data the primary needs do not exist or a declared data gate was not met, for example no recorded responses for an arm; the source census of the recorded-plan corpus loader is the reason) and `not_run` (the runner refused to run the analysis, with a reason code such as `not_run: method_not_validated`, or an optional entry was not run) carry a reason and are never rendered as null or as 'not distinguished'. Before a confirmatory run (an entry whose primary is an inferential test, not a census) the runner checks every statistical method the entry names against the validated-methods list scripts/r6/stats/validated_methods.json, which the statistics-library validation feature (R6-127: unit tests against published reference values plus one cluster-bootstrap coverage simulation) writes; a method that is absent or marked failed is refused (`not_run: method_not_validated`, with the method named) and the entry's pre-named fallback method is used only as a logged deviation; censuses skip the check. The runner records each entry's `weight`, `family`, `moves`, `methods`, `fallback` and `support_rule` in the manifest and the raw p of each inferential primary only: it never computes Holm (Holm is computed once, in the evidence pack R6-090, over each family's preregistered members, so no recorded outcome flips when another entry finishes; Holm's m is the preregistered number of members: a member that ended not_run or not_estimable counts with p = 1 and is named). Evidence build: the runner takes `--bin-root {main}/out/r6-evidence/<commit>` (the tree R6-230 built from a detached worktree at the freeze commit, with one subdirectory per named configuration: release, core-release, fp-fast-probe) and, before a registered run (not a dry or mock run), runs the `--version --json` of every CLI it calls in that tree (midigenesis, midigenesis_ws and midigenesis_ws_mcp through R6-003, midigenesis_studio_core through R6-061): source commit, compiler full version, /fp mode, build type and Qt flag, each equal to the tree's record and refuses the run as `not_run: wrong_build` unless source commit, configuration (build type, /fp mode, Qt flag) and compiler version equal the R6-230 record in docs/lab/engineering/rounds/round6/evidence-build.json (never matched on binary sha256); each arm uses the configuration its entry declares. Claim-table rules: this feature freezes docs/lab/engineering/rounds/round6/claim-table-rules.md (sha256 recorded in the runner's frozen file before any registered run): the support threshold per entry is its `support_rule`; per reason, `newly backed` needs at least one contrast entry with that family whose rule holds on the Holm-adjusted p and no contrast entry of that family whose outcome is contrary; any contrary outcome gives `measured: contrary`; only null outcomes give `measured: null`; census, check, by_construction and reanalysis entries never change a status; the round-level threshold (at least six reasons newly backed (RP-175 expects about 6-8 non-trivial primaries to pass)) is frozen in the same file with its multiplicity rule: Any round-level statement (the frozen round-level threshold: at least six reasons newly backed (RP-175 expects about 6-8 non-trivial primaries to pass)) uses Holm across all registered primaries (m = the number of registered primaries with a claim family); the per-reason families stay as they are; Holm's m is the preregistered number of members: a member that ended not_run or not_estimable counts with p = 1 and is named; the runner refuses a registered run while the rules file is missing or its hash differs. The runner records compiler full version and flags from R6-003's `midigenesis --version --json`",
       "acceptance": "Runner refuses a changed entry hash; manifests carry all listed fields; a planted null fixture produces outcome=null with the MDE stated; a planted no-data fixture produces outcome=not_estimable with its reason and never the null wording;  a planted confirmatory entry naming a method absent from validated_methods.json is refused as `not_run: method_not_validated` with the method named; the result file of a planted inferential entry holds its raw p and no Holm-adjusted value; a planted registered run on binaries from another source commit is refused as `not_run: wrong_build`; a `--bin-root` whose tree's `midigenesis --version --json` reports another commit, configuration or compiler version is refused the same way; a registered run without the frozen claim-table-rules.md is refused; the Python statistics equal the paired_stats.h values on the shared parity fixtures; tests named here pass; `ctest --preset windows-msvc-release -R \"^(governance\\.r6_runner|governance\\.r6_runner_method_gate|governance\\.r6_runner_raw_p_only|governance\\.r6_runner_wrong_build|governance\\.r6_runner_bin_root|governance\\.r6_claim_table_rules_frozen|governance\\.r6_runner_refuses_changed_hash|governance\\.r6_runner_null_report|governance\\.r6_stats_parity|core\\.r6_stats_parity_reference)\"` passes",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
-      "started_utc": null,
-      "updated_utc": null,
-      "checks": [],
-      "evidence": [],
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "7be640c2209ca2f92fc35eae6c15f224e649e9e2",
+      "started_utc": "2026-12-04T17:02:12+00:00",
+      "updated_utc": "2026-12-04T21:09:29+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake --preset windows-msvc",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-666/20261204T204738Z/configure.log",
+          "log_sha256": "5b036f5eed9bf3330f45a7ce4d89964ce22e42ec64a34b5980256d727b18fc28",
+          "kind": "native-windows",
+          "run_id": "20261204T204738Z",
+          "tests": ".*"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake --build --preset windows-msvc-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-666/20261204T204738Z/build-release.log",
+          "log_sha256": "c25179ce9cede6a7a00a7a8799f179c75206ddaf712492627cc825e0aa78b581",
+          "kind": "native-windows",
+          "run_id": "20261204T204738Z",
+          "tests": ".*"
+        },
+        {
+          "name": "test-release",
+          "command": "ctest --preset windows-msvc-release",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-666/20261204T204738Z/test-release.log",
+          "log_sha256": "d6126285632b2fbea8dd851bf07f0dca229de1c025457ed71fce8eb227e84827",
+          "kind": "native-windows",
+          "run_id": "20261204T204738Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-configure",
+          "command": "cmake --preset windows-msvc-core",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-666/20261204T204738Z/core-configure.log",
+          "log_sha256": "10e4ea97cbe2596709cc847e48f6e4fe094326f705eb3dcdb426b27ec8b98efb",
+          "kind": "native-windows",
+          "run_id": "20261204T204738Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-build-release",
+          "command": "cmake --build --preset windows-msvc-core-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-666/20261204T204738Z/core-build-release.log",
+          "log_sha256": "0c423e6a73f7a201477af457cf2b6fed81568ec097b3c83491217c6c531aa573",
+          "kind": "native-windows",
+          "run_id": "20261204T204738Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-test-release",
+          "command": "ctest --preset windows-msvc-core-release",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-666/20261204T204738Z/core-test-release.log",
+          "log_sha256": "0d58b4f565df8b34df61419e683776f23b6090f23659e40826f42fca159d58ff",
+          "kind": "native-windows",
+          "run_id": "20261204T204738Z",
+          "tests": ".*"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-666/20261204T204738Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
@@ -67344,13 +67407,76 @@
       "spec_path": "specs/673-mg-673-tension-and-cadence-realisation",
       "scope": "Realise the TENSION curve (density, register, dynamics) and CADENCE targets at phrase and section ends, or flag the field as declared-not-realised; engines receive position-in-form cues",
       "acceptance": "Realised tension curve correlates with the declared curve above the frozen threshold on fixtures; cadence targets are met at declared ends; unrealised fields are flagged; `ctest --preset windows-msvc-release -R \"^(core\\.r6_tension_realised|core\\.r6_cadence_realised)\"` passes",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
-      "started_utc": null,
-      "updated_utc": null,
-      "checks": [],
-      "evidence": [],
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "7be640c2209ca2f92fc35eae6c15f224e649e9e2",
+      "started_utc": "2026-12-04T16:48:34+00:00",
+      "updated_utc": "2026-12-04T21:09:49+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake --preset windows-msvc",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-666/20261204T204738Z/configure.log",
+          "log_sha256": "5b036f5eed9bf3330f45a7ce4d89964ce22e42ec64a34b5980256d727b18fc28",
+          "kind": "native-windows",
+          "run_id": "20261204T204738Z",
+          "tests": ".*"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake --build --preset windows-msvc-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-666/20261204T204738Z/build-release.log",
+          "log_sha256": "c25179ce9cede6a7a00a7a8799f179c75206ddaf712492627cc825e0aa78b581",
+          "kind": "native-windows",
+          "run_id": "20261204T204738Z",
+          "tests": ".*"
+        },
+        {
+          "name": "test-release",
+          "command": "ctest --preset windows-msvc-release",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-666/20261204T204738Z/test-release.log",
+          "log_sha256": "d6126285632b2fbea8dd851bf07f0dca229de1c025457ed71fce8eb227e84827",
+          "kind": "native-windows",
+          "run_id": "20261204T204738Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-configure",
+          "command": "cmake --preset windows-msvc-core",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-666/20261204T204738Z/core-configure.log",
+          "log_sha256": "10e4ea97cbe2596709cc847e48f6e4fe094326f705eb3dcdb426b27ec8b98efb",
+          "kind": "native-windows",
+          "run_id": "20261204T204738Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-build-release",
+          "command": "cmake --build --preset windows-msvc-core-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-666/20261204T204738Z/core-build-release.log",
+          "log_sha256": "0c423e6a73f7a201477af457cf2b6fed81568ec097b3c83491217c6c531aa573",
+          "kind": "native-windows",
+          "run_id": "20261204T204738Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-test-release",
+          "command": "ctest --preset windows-msvc-core-release",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-666/20261204T204738Z/core-test-release.log",
+          "log_sha256": "0d58b4f565df8b34df61419e683776f23b6090f23659e40826f42fca159d58ff",
+          "kind": "native-windows",
+          "run_id": "20261204T204738Z",
+          "tests": ".*"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-666/20261204T204738Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
@@ -75361,7 +75487,7 @@
         "R6 proposal theme: T34",
         "R6 proposal experiments: []",
         "R6 proposal evidence_expected: [\".autonomy/evidence/<MG>/parity.md\"]",
-        "R6 proposal files: [\"cmake/owner/\",\"scripts/daw/reaper_import_check.lua\",\"scripts/daw/ableton/MidiGenesisCheck/__init__.py\",\"scripts/daw/run_reaper_import.ps1\",\"scripts/daw/run_ableton_import.ps1\",\"scripts/owner/gpu-console-check.ps1\",\"scripts/owner/midi-device-check.ps1\",\"scripts/owner/owner-common.ps1\",\"scripts/owner_scripts_check.py\",\"docs/guides/daw-compatibility.md\",\"docs/guides/owner-validation.md\"]",
+        "R6 proposal files: [\"cmake/owner/\",\"scripts/daw/reaper_import_check.lua\",\"scripts/daw/ableton/MidiGenesisCheck/__init__.py\",\"scripts/daw/run_reaper_import.ps1\",\"scripts/daw/run_ableton_import.ps1\",\"scripts/owner/gpu-console-check.ps1\",\"scripts/owner/midi-device-check.ps1\",\"scripts/owner/owner-common.ps1\",\"scripts/owner_scripts_check.py\",\"docs/guides/daw-compatibility.md\",\"docs/lab/owner/owner-validation.md\"]",
         "R6 proposal kind: build",
         "R6 proposal cost: offline",
         "R6 amendment cpptools: owner approval 2026-12-04 of the C++/CMake tooling consolidation (research Round 6 plan block A13, docs/lab/round6/prompts.md)"
@@ -75566,7 +75692,7 @@
         "R6 proposal theme: T34",
         "R6 proposal experiments: []",
         "R6 proposal evidence_expected: [\".autonomy/evidence/<MG>/allowlist.md\"]",
-        "R6 proposal files: [\"tools/repo_check/\",\"tests/governance/CMakeLists.txt\",\"scripts/run-gates.ps1\",\"scripts/agent_slot.ps1\",\"scripts/README.md\",\"CLAUDE.md\",\"CONTRIBUTING.md\",\"docs/guides/build.md\",\"docs/guides/regression-and-ci.md\",\"docs/guides/developer-architecture.md\"]",
+        "R6 proposal files: [\"tools/repo_check/\",\"tests/governance/CMakeLists.txt\",\"scripts/run-gates.ps1\",\"scripts/agent_slot.ps1\",\"scripts/README.md\",\"CLAUDE.md\",\"CONTRIBUTING.md\",\"docs/guides/build.md\",\"docs/lab/engineering/process/regression-and-ci.md\",\"docs/guides/developer-architecture.md\"]",
         "R6 proposal kind: build",
         "R6 proposal cost: offline",
         "R6 amendment cpptools: owner approval 2026-12-04 of the C++/CMake tooling consolidation (research Round 6 plan block A13, docs/lab/round6/prompts.md)"
@@ -75577,7 +75703,7 @@
       "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-04T18:33:29+00:00",
+  "updated_utc": "2026-12-04T21:09:50+00:00",
   "round2": {
     "baseline_revision": "f8f8ea1c1a1ba59ed87d76928c127e06fc45ece8",
     "baseline_count": 136,
