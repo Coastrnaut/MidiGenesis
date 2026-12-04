@@ -53,10 +53,10 @@ implementation it guards. Existing suites named as prefixes only stay green (`co
 ## Phase 6: Polish and cross-cutting
 
 - [X] T018 Test-count check: `ctest --preset windows-msvc-release -N -R "^(gui\.r6_promote_merges_main_edits|core\.r6_approval_provenance|cli\.r6_compose_rounds_run)"` gives Total Tests: 3
-- [ ] T019 Merge main (commit at once), build Release, run the named tests with `R6RX='^^(gui\.r6_promote_merges_main_edits^|core\.r6_approval_provenance^|cli\.r6_compose_rounds_run)'` and the full Release ctest (`-j 8`, below-normal); rerun load-related timeouts alone
+- [X] T019 Merge main (commit at once), build Release, run the named tests with `R6RX='^^(gui\.r6_promote_merges_main_edits^|core\.r6_approval_provenance^|cli\.r6_compose_rounds_run)'` and the full Release ctest (`-j 8`, below-normal); rerun load-related timeouts alone
 - [X] T020 Core-release build and tests: skipped in the slot (lead override B6, the gate builds and tests the Qt-free core); report "skipped (B6, gate covers)"
-- [ ] T021 Write .autonomy/evidence/MG-834/drafts-provenance.md (commands, exit codes, log sha256, revision) with the test logs beside it
-- [ ] T022 Checklist count: `grep -c "\- \[ \]" specs/834-mg-834-drafts-and-provenance-promote-merges-approvals-n/checklists/*.md` prints 0 for every file
+- [X] T021 Write .autonomy/evidence/MG-834/drafts-provenance.md (commands, exit codes, log sha256, revision) with the test logs beside it
+- [X] T022 Checklist count: `grep -c "\- \[ \]" specs/834-mg-834-drafts-and-provenance-promote-merges-approvals-n/checklists/*.md` prints 0 for every file
 - [ ] T023 Final report (P9) to the lead
 
 ## Dependencies
