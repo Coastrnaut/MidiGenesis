@@ -248,16 +248,26 @@ std::vector<CadencePoint> cadencePoints(const Document& doc, const std::vector<C
     return out;
 }
 
+namespace {
+bool tonicArrivalOf(const CadencePoint& cp) {
+    if (cp.type == "authentic" || cp.type == "plagal") return true;
+    if (cp.type != "deceptive") return false;
+    const int tonic = cp.prevRoot >= 0 ? pcOf(cp.prevRoot + 5) : -1;
+    return tonic >= 0 && has(cp.pitchClasses, tonic);
+}
+}  // namespace
+
+std::vector<int> cadenceTargets(const CadencePoint& cp) {
+    std::vector<int> targets = {cp.root};
+    if (cp.type == "half") targets.push_back(pcOf(cp.root + 7));
+    else if (cp.type == "deceptive" && tonicArrivalOf(cp)) targets = {pcOf(cp.prevRoot + 5)};
+    return targets;
+}
+
 void applyCadence(std::vector<Note>& notes, const CadencePoint& cp, TrackRole role, int low, int high) {
     if (notes.empty() || !pitched(role) || cp.end <= cp.start) return;
-    std::vector<int> targets = {cp.root};
-    bool tonicArrival = cp.type == "authentic" || cp.type == "plagal";
-    if (cp.type == "half") targets.push_back(pcOf(cp.root + 7));
-    else if (cp.type == "deceptive") {
-        const int tonic = cp.prevRoot >= 0 ? pcOf(cp.prevRoot + 5) : -1;
-        tonicArrival = tonic >= 0 && has(cp.pitchClasses, tonic);
-        if (tonicArrival) targets = {tonic};
-    }
+    const std::vector<int> targets = cadenceTargets(cp);
+    const bool tonicArrival = tonicArrivalOf(cp);
     const bool stepApproach = tonicArrival && (cp.type == "authentic" || cp.type == "deceptive");
     const auto inChord = [&](const Note& n) { return n.start >= cp.start && n.start < cp.end; };
     if (role == TrackRole::Lead || role == TrackRole::Winds || role == TrackRole::Brass) {
@@ -295,10 +305,14 @@ void applyCadence(std::vector<Note>& notes, const CadencePoint& cp, TrackRole ro
         return;
     }
     // chord, pad, piano and other pitched parts: the attack of the cadence chord, target on top and root at the bottom
+    // MG-673: without a note at the chord onset, the first onset inside the cadence chord is shaped instead.
+    Tick onset = -1;
+    for (const auto& n : notes)
+        if (n.start >= cp.start && n.start < cp.end && (onset < 0 || n.start < onset)) onset = n.start;
+    if (onset < 0) return;
     std::vector<Note*> attack;
     for (auto& n : notes)
-        if (n.start == cp.start) attack.push_back(&n);
-    if (attack.empty()) return;
+        if (n.start == onset) attack.push_back(&n);
     const auto byPitch = [](const Note* a, const Note* b) { return a->pitch < b->pitch; };
     Note* top = *std::max_element(attack.begin(), attack.end(), byPitch);
     moveTo(notes, *top, targets, low, high);
@@ -306,6 +320,62 @@ void applyCadence(std::vector<Note>& notes, const CadencePoint& cp, TrackRole ro
         Note* bottom = *std::min_element(attack.begin(), attack.end(), byPitch);
         if (bottom != top) moveTo(notes, *bottom, {cp.root}, low, high);
     }
+}
+
+CadenceCheck cadenceMet(const std::vector<Note>& notes, const CadencePoint& cp, TrackRole role, Tick cellEnd) {
+    if (!pitched(role) || cp.end <= cp.start) return CadenceCheck::Met;
+    const std::vector<int> targets = cadenceTargets(cp);
+    const auto inChord = [&](const Note& n) { return n.start >= cp.start && n.start < cp.end; };
+    if (role == TrackRole::Lead || role == TrackRole::Winds || role == TrackRole::Brass) {
+        const Note* last = nullptr;
+        for (const auto& n : notes)
+            if (inChord(n) && (!last || n.start > last->start || (n.start == last->start && n.pitch > last->pitch))) last = &n;
+        if (!last) return CadenceCheck::NoNote;
+        return has(targets, pcOf(last->pitch)) && last->end() >= std::min(cp.end, cellEnd) ? CadenceCheck::Met : CadenceCheck::Missed;
+    }
+    if (role == TrackRole::Bass) {
+        const Note* first = nullptr;
+        for (const auto& n : notes)
+            if (inChord(n) && (!first || n.start < first->start || (n.start == first->start && n.pitch < first->pitch))) first = &n;
+        if (!first) return CadenceCheck::NoNote;
+        return pcOf(first->pitch) == cp.root ? CadenceCheck::Met : CadenceCheck::Missed;
+    }
+    Tick onset = -1;
+    for (const auto& n : notes)
+        if (inChord(n) && (onset < 0 || n.start < onset)) onset = n.start;
+    if (onset < 0) return CadenceCheck::NoNote;
+    int top = -1;
+    for (const auto& n : notes)
+        if (n.start == onset) top = std::max(top, n.pitch);
+    return has(targets, pcOf(top)) ? CadenceCheck::Met : CadenceCheck::Missed;
+}
+
+std::vector<Diagnostic> tensionRealisationDiagnostics(const Document& doc, const Arrangement& a) {
+    std::vector<Diagnostic> ds;
+    for (std::size_t i = 0; i < doc.sections.size(); ++i) {
+        const SectionStmt& s = doc.sections[i];
+        if (!s.tension || !std::isfinite(*s.tension) || *s.tension == 0.5) continue;
+        std::optional<std::size_t> as;
+        for (std::size_t k = 0; k < a.sections.size(); ++k)
+            if (a.sections[k].name == s.name) as = k;
+        if (!as) continue;
+        bool pitchedEngine = false, percussiveEngine = false;
+        for (const auto& c : a.cells) {
+            if (c.section != *as || c.muted || c.engine.empty() || c.track >= a.tracks.size()) continue;
+            (pitched(a.tracks[c.track].role) ? pitchedEngine : percussiveEngine) = true;
+        }
+        if (pitchedEngine) continue;
+        const std::string p = idx("sections", i) + "/tension";
+        if (percussiveEngine)
+            warn(ds, "section " + s.name + ": TENSION " + num(*s.tension) +
+                         " is realised as dynamics only (no pitched ENGINE track plays the section; density and register are not realised)",
+                 p, s.loc, "give a pitched track an ENGINE in this section to realise TENSION in density and register as well");
+        else
+            warn(ds, "section " + s.name + ": TENSION " + num(*s.tension) +
+                         " is declared but not realised (no unmuted ENGINE track plays the section; THEME material is played as written)",
+                 p, s.loc, "play the section with an ENGINE track, or remove TENSION");
+    }
+    return ds;
 }
 
 std::vector<Diagnostic> directiveNoEffectDiagnostics(const Document& doc, const Arrangement& a, const MotifResolution& motifs, const MusicalTimeline& tl) {
@@ -408,13 +478,9 @@ std::vector<Diagnostic> directiveNoEffectDiagnostics(const Document& doc, const 
                  idx("harmonies", i) + "/cadences", h.loc,
                  "play the harmony in a section at least as long as the cadence bar with an ENGINE track, or write the cadence notes in a THEME");
     }
+    // MG-673 (R6-013): section TENSION that the arrangement cannot realise (declared but not realised, or dynamics only)
+    for (auto& d : tensionRealisationDiagnostics(doc, a)) ds.push_back(std::move(d));
     return ds;
 }
 
-}  // namespace mg::mgl
-
-namespace mg::mgl {
-std::vector<int> cadenceTargets(const CadencePoint& cp) { return {cp.root}; }  // MG-673 stub (red phase)
-CadenceCheck cadenceMet(const std::vector<Note>&, const CadencePoint&, TrackRole, Tick) { return CadenceCheck::Met; }
-std::vector<Diagnostic> tensionRealisationDiagnostics(const Document&, const Arrangement&) { return {}; }
 }  // namespace mg::mgl
