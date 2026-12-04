@@ -1,0 +1,1397 @@
+{
+  "claim": "C08",
+  "reader": "reread-C08",
+  "date": "2026-12-04",
+  "pin": {
+    "commit": "bedb6b5bd4a3a2795d8d9c65ce18df2066c766a7",
+    "register_sha256": "5705f398de0f0b1da30a9ded4c602b0b88f33b2909b4346450f4f56944c04b8f"
+  },
+  "links": [
+    {
+      "reason": "C08-R1",
+      "work_key": "url:colinraffel.com/publications/ismir2016extracting.pdf",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/raffel2016.pdf",
+      "sha256_expected": "56580b4aa60d796b4daee4fd7a8a843a2c272f36c3ecae4fbb2d32f633f98163",
+      "sha256_actual": "56580b4aa60d796b4daee4fd7a8a843a2c272f36c3ecae4fbb2d32f633f98163",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title, 2 authors (Raffel, Ellis), ISMIR 2016 (17th) on PDF p.1 footer; 7 pages"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.1-3 (printed pages unnumbered)",
+        "note": "Sec 1 p.1 (pervasive standard; 178,561 files); Sec 2.1-2.6 pp.1-3; Fig. 1 p.2"
+      },
+      "numbers": [
+        {
+          "field": "counterevidence",
+          "value": "0.400",
+          "found": true,
+          "page": "5",
+          "note": "Table 1, MIDI all keys"
+        },
+        {
+          "field": "counterevidence",
+          "value": "0.167",
+          "found": true,
+          "page": "5",
+          "note": "Table 1, MIDI C major only"
+        }
+      ],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "Sec 1 states MIDI is pervasive for storing scores and communicating between devices; Sec 2.4/2.6 document optional key events, non-standardised names and metadata"
+      },
+      "directness": {
+        "recorded": "direct",
+        "result": "ok",
+        "note": "the paper itself counts presence of meta events (Fig. 1) and scores key events (Table 1)"
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "defect",
+        "note": "record value is null (unset), reported here as false; MIDI files of songs"
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "not cited in the manuscript; no reference entry"
+      },
+      "defects": [
+        {
+          "n": 1,
+          "field": "music_domain",
+          "line": null,
+          "severity": "minor",
+          "current": "(missing)",
+          "problem": "music_domain is null in the link record; the source's material and task are music (symbolic scores/MIDI), so the label should be true",
+          "fix": "true",
+          "fix_kind": "replace_text",
+          "changes_counted": false
+        }
+      ],
+      "verdict": "minor",
+      "changes_counted": false
+    },
+    {
+      "reason": "C08-R1",
+      "work_key": "arxiv:2008.01951",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/ismir2020-muspy.pdf",
+      "sha256_expected": "c9cea32c21645d0512cc451226d687d2b7c567866fb92953644902ef67a2f7c4",
+      "sha256_actual": "c9cea32c21645d0512cc451226d687d2b7c567866fb92953644902ef67a2f7c4",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title, 4 authors, Proc. 21st ISMIR, Montreal 2020, printed pp.101-108 match"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.3 (printed p.103)",
+        "note": "Sec 3.1, Table 1 and Table 2 on p.3; Sec 3.2 on p.3; Sec 3.5 summary on p.4 (printed 104)"
+      },
+      "numbers": [
+        {
+          "field": "counterevidence",
+          "value": "100",
+          "found": true,
+          "page": "4",
+          "note": "Sec 4, LMD initial-tempo peaks at 100 and 120 qpm"
+        },
+        {
+          "field": "counterevidence",
+          "value": "120",
+          "found": true,
+          "page": "4",
+          "note": "Sec 4"
+        },
+        {
+          "field": "counterevidence",
+          "value": "95.33%",
+          "found": false,
+          "page": "-",
+          "note": "attributed in the record to Long et al. 2026, not to this source; outside this link's source, no defect"
+        }
+      ],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "I/O for MIDI, MusicXML and ABC (Sec 3.1) and result-writing pipeline (Fig. 3b); Table 1 lists eleven datasets; no cross-tool roundtrip test, as worded"
+      },
+      "directness": {
+        "recorded": "indirect",
+        "result": "ok",
+        "note": "capability statement"
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "defect",
+        "note": "record value is null (unset), reported here as false; symbolic music toolkit"
+      },
+      "manuscript": [
+        {
+          "line": 1113,
+          "sentence": "M6(GPT)3 reports MusPy statistics.",
+          "verdict": "false_match",
+          "note": "names the MusPy tool used by another work (M6(GPT)3); not a citation of Dong et al. 2020",
+          "fix": ""
+        },
+        {
+          "line": 1178,
+          "sentence": "| M6(GPT)3 | Plan (JSON song template) | ... | Listening test + MusPy statistics | No |",
+          "verdict": "false_match",
+          "note": "table cell naming the MusPy tool used by M6(GPT)3; not a citation of this paper",
+          "fix": ""
+        }
+      ],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "not cited in the manuscript; no reference entry"
+      },
+      "defects": [
+        {
+          "n": 1,
+          "field": "music_domain",
+          "line": null,
+          "severity": "minor",
+          "current": "(missing)",
+          "problem": "music_domain is null in the link record; the source's material and task are music (symbolic scores/MIDI), so the label should be true",
+          "fix": "true",
+          "fix_kind": "replace_text",
+          "changes_counted": false
+        }
+      ],
+      "verdict": "minor",
+      "changes_counted": false
+    },
+    {
+      "reason": "C08-R1",
+      "work_key": "arxiv:2206.01071",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/2206.01071.pdf",
+      "sha256_expected": "3dea57b86b6bf31fcc9b6f7a123addc9d83790974fc294964dbce75663bfe36e",
+      "sha256_actual": "3dea57b86b6bf31fcc9b6f7a123addc9d83790974fc294964dbce75663bfe36e",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title, 6 authors match arXiv 2206.01071v1 (preprint, as recorded)"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.6 (printed p.6); also PDF p.1-2, p.4",
+        "note": "Sec 3.1 on p.6 holds load_score_midi/load_performance_midi and inference of pitch spelling and voices; the format list is in the Abstract/unnumbered Introduction (p.1-2) and Sec 2.2 (p.4); 'Sec 1' (Related Work) itself does not hold the content, Sec 3.1 resolves it"
+      },
+      "numbers": [
+        {
+          "field": "limitations",
+          "value": "403",
+          "found": false,
+          "page": "-",
+          "note": "HTTP status of the record's fetch attempt for the MEC copy, not a source value; no defect"
+        }
+      ],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "reading only; Partitura also writes MIDI and MusicXML (Sec 2.2), which the reason does not need"
+      },
+      "directness": {
+        "recorded": "indirect",
+        "result": "ok",
+        "note": "software description"
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "defect",
+        "note": "record value is null (unset), reported here as false; symbolic music processing library"
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "not cited; only Cancino-Chacon et al. 2018 (a different work) at line 763"
+      },
+      "defects": [
+        {
+          "n": 1,
+          "field": "music_domain",
+          "line": null,
+          "severity": "minor",
+          "current": "(missing)",
+          "problem": "music_domain is null in the link record; the source's material and task are music (symbolic scores/MIDI), so the label should be true",
+          "fix": "true",
+          "fix_kind": "replace_text",
+          "changes_counted": false
+        }
+      ],
+      "verdict": "minor",
+      "changes_counted": false
+    },
+    {
+      "reason": "C08-R2",
+      "work_key": "url:colinraffel.com/publications/ismir2016extracting.pdf",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/raffel2016.pdf",
+      "sha256_expected": "56580b4aa60d796b4daee4fd7a8a843a2c272f36c3ecae4fbb2d32f633f98163",
+      "sha256_actual": "56580b4aa60d796b4daee4fd7a8a843a2c272f36c3ecae4fbb2d32f633f98163",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title, 2 authors (Raffel, Ellis), ISMIR 2016 (17th) on PDF p.1 footer; 7 pages"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.3 (Sec 2.3); PDF p.5-6 (Sec 4.2)",
+        "note": "beat computation from first tick, convention of first-tick time signature on p.3; get_beats on p.5; double/half/third tempo levels on p.6"
+      },
+      "numbers": [],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "format statement plus the contrary Sec 4.2 observation, as worded"
+      },
+      "directness": {
+        "recorded": "indirect",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "defect",
+        "note": "record value is null (unset), reported here as false; MIDI files"
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "not cited"
+      },
+      "defects": [
+        {
+          "n": 1,
+          "field": "music_domain",
+          "line": null,
+          "severity": "minor",
+          "current": "(missing)",
+          "problem": "music_domain is null in the link record; the source's material and task are music (symbolic scores/MIDI), so the label should be true",
+          "fix": "true",
+          "fix_kind": "replace_text",
+          "changes_counted": false
+        }
+      ],
+      "verdict": "minor",
+      "changes_counted": false
+    },
+    {
+      "reason": "C08-R2",
+      "work_key": "doi:10.1145/3394171.3413671",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/2002.00212.pdf",
+      "sha256_expected": "fc12c62131a7e2663e29ed620719702aa0f92a5b7f79c63e87ee3c4bcd19fc95",
+      "sha256_actual": "fc12c62131a7e2663e29ed620719702aa0f92a5b7f79c63e87ee3c4bcd19fc95",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title, 2 authors; arXiv 2002.00212v3 carrying the ACM MM '20 reference format and DOI 10.1145/3394171.3413671"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.1-2 (Sec 1, Table 1, Fig. 1); PDF p.3 (Sec 3)",
+        "note": "metrical structure explicit in score/MIDI but implicit in MIDI-like events, and Transformer has a hard time with beat regularity, Sec 1 p.2; Sec 3.3 Time-Shift vs Position & Bar"
+      },
+      "numbers": [],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "supported as a statement about which structure each encoding makes explicit; limitation (learnability, not file roundtrip) is recorded"
+      },
+      "directness": {
+        "recorded": "indirect",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "defect",
+        "note": "record value is null (unset), reported here as false; pop piano generation"
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "not cited"
+      },
+      "defects": [
+        {
+          "n": 1,
+          "field": "music_domain",
+          "line": null,
+          "severity": "minor",
+          "current": "(missing)",
+          "problem": "music_domain is null in the link record; the source's material and task are music (symbolic scores/MIDI), so the label should be true",
+          "fix": "true",
+          "fix_kind": "replace_text",
+          "changes_counted": false
+        }
+      ],
+      "verdict": "minor",
+      "changes_counted": false
+    },
+    {
+      "reason": "C08-R2",
+      "work_key": "arxiv:2310.08497",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/ismir2023-fradet.pdf",
+      "sha256_expected": "9ba1e23cb34a27e248b0324d71f8057f9d7ab44bab2e7cb50ad9726a354083be",
+      "sha256_actual": "9ba1e23cb34a27e248b0324d71f8057f9d7ab44bab2e7cb50ad9726a354083be",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title, 4 authors, Proc. 24th ISMIR, Milan 2023 header; printed page 90 on PDF p.2 consistent with pp.89-97"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.2-3 (printed p.90-91)",
+        "note": "Sec 2.2 TimeShift vs Bar+Position on p.2; Sec 3.2 downsampling resolutions on p.3"
+      },
+      "numbers": [],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "TimeShift carries distances between successive notes, Bar/Position absolute positions within bars; values downsampled (8/4/2/1 spb)"
+      },
+      "directness": {
+        "recorded": "indirect",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "defect",
+        "note": "record value is null (unset), reported here as false; symbolic music tokenization"
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "not cited"
+      },
+      "defects": [
+        {
+          "n": 1,
+          "field": "music_domain",
+          "line": null,
+          "severity": "minor",
+          "current": "(missing)",
+          "problem": "music_domain is null in the link record; the source's material and task are music (symbolic scores/MIDI), so the label should be true",
+          "fix": "true",
+          "fix_kind": "replace_text",
+          "changes_counted": false
+        }
+      ],
+      "verdict": "minor",
+      "changes_counted": false
+    },
+    {
+      "reason": "C08-R2",
+      "work_key": "doi:10.48550/arxiv.2410.00210",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2410.00210.pdf",
+      "sha256_expected": "e7c1cfa07c27740dc3b39b787b20b113ad56e5f0f5ea0ae77c9ce718072fd2df",
+      "sha256_actual": "e7c1cfa07c27740dc3b39b787b20b113ad56e5f0f5ea0ae77c9ce718072fd2df",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "defect",
+        "note": "title and 2 authors match arXiv 2410.00210v1 (30 Sep 2024); record version field is null"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.5 (Table 5, footnote 3); PDF p.5-6 (Sec 3.3 'Tokenization scheme')",
+        "note": "Table 5 values verified from a page image (pdftotext scrambles bold cells)"
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "3.04%",
+          "found": true,
+          "page": "5",
+          "note": "Table 5"
+        },
+        {
+          "field": "finding",
+          "value": "4.64%",
+          "found": true,
+          "page": "5",
+          "note": "Table 5"
+        },
+        {
+          "field": "finding",
+          "value": "13.63%",
+          "found": true,
+          "page": "5",
+          "note": "Table 5"
+        },
+        {
+          "field": "finding",
+          "value": "3.41%",
+          "found": true,
+          "page": "5",
+          "note": "Table 5"
+        },
+        {
+          "field": "finding",
+          "value": "2.64%",
+          "found": true,
+          "page": "5",
+          "note": "Table 5"
+        },
+        {
+          "field": "finding",
+          "value": "0.40%",
+          "found": true,
+          "page": "5",
+          "note": "Table 5"
+        },
+        {
+          "field": "finding",
+          "value": "3.72%",
+          "found": true,
+          "page": "5",
+          "note": "Table 5"
+        },
+        {
+          "field": "finding",
+          "value": "0.01%",
+          "found": true,
+          "page": "5",
+          "note": "Table 5"
+        },
+        {
+          "field": "finding",
+          "value": "1.54%",
+          "found": true,
+          "page": "5",
+          "note": "Table 5"
+        },
+        {
+          "field": "entailment",
+          "value": "3-5%",
+          "found": true,
+          "page": "5",
+          "note": "Table 5 MIDI score row: 3.04 missing, 4.64 extra (rounded range)"
+        },
+        {
+          "field": "entailment",
+          "value": "13.63%",
+          "found": true,
+          "page": "5",
+          "note": "Table 5"
+        },
+        {
+          "field": "counterevidence",
+          "value": "13.63%",
+          "found": true,
+          "page": "5",
+          "note": "Table 5"
+        },
+        {
+          "field": "counterevidence",
+          "value": "3.41%",
+          "found": true,
+          "page": "5",
+          "note": "Table 5"
+        }
+      ],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "narrowed duration clause follows from the MIDI score row"
+      },
+      "directness": {
+        "recorded": "direct",
+        "result": "ok",
+        "note": "the paper measures the MusicXML-to-MIDI-to-score reconstruction"
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "defect",
+        "note": "record value is null (unset), reported here as false; piano scores (ASAP)"
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "not cited (reason text names Beyer and Dai 2024, manuscript does not)"
+      },
+      "defects": [
+        {
+          "n": 1,
+          "field": "identity",
+          "line": null,
+          "severity": "minor",
+          "current": "(missing)",
+          "problem": "version field is null; the cached file is the arXiv v1 preprint, not an ISMIR proceedings copy",
+          "fix": "preprint (arXiv 2410.00210v1 read; published at ISMIR 2024)",
+          "fix_kind": "replace_text",
+          "changes_counted": false
+        },
+        {
+          "n": 2,
+          "field": "music_domain",
+          "line": null,
+          "severity": "minor",
+          "current": "(missing)",
+          "problem": "music_domain is null in the link record; the source's material and task are music (symbolic scores/MIDI), so the label should be true",
+          "fix": "true",
+          "fix_kind": "replace_text",
+          "changes_counted": false
+        }
+      ],
+      "verdict": "minor",
+      "changes_counted": false
+    },
+    {
+      "reason": "C08-R3",
+      "work_key": "arxiv:2008.01951",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/ismir2020-muspy.pdf",
+      "sha256_expected": "c9cea32c21645d0512cc451226d687d2b7c567866fb92953644902ef67a2f7c4",
+      "sha256_actual": "c9cea32c21645d0512cc451226d687d2b7c567866fb92953644902ef67a2f7c4",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title, 4 authors, Proc. 21st ISMIR, Montreal 2020, printed pp.101-108 match"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.3 (printed p.103)",
+        "note": "Sec 3.1 text and Table 2"
+      },
+      "numbers": [],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "qualitative format comparison, as worded"
+      },
+      "directness": {
+        "recorded": "indirect",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "defect",
+        "note": "record value is null (unset), reported here as false; symbolic music toolkit"
+      },
+      "manuscript": [
+        {
+          "line": 1113,
+          "sentence": "M6(GPT)3 reports MusPy statistics.",
+          "verdict": "false_match",
+          "note": "names the MusPy tool used by another work (M6(GPT)3); not a citation of Dong et al. 2020",
+          "fix": ""
+        },
+        {
+          "line": 1178,
+          "sentence": "| M6(GPT)3 | Plan (JSON song template) | ... | Listening test + MusPy statistics | No |",
+          "verdict": "false_match",
+          "note": "table cell naming the MusPy tool used by M6(GPT)3; not a citation of this paper",
+          "fix": ""
+        }
+      ],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "not cited"
+      },
+      "defects": [
+        {
+          "n": 1,
+          "field": "music_domain",
+          "line": null,
+          "severity": "minor",
+          "current": "(missing)",
+          "problem": "music_domain is null in the link record; the source's material and task are music (symbolic scores/MIDI), so the label should be true",
+          "fix": "true",
+          "fix_kind": "replace_text",
+          "changes_counted": false
+        }
+      ],
+      "verdict": "minor",
+      "changes_counted": false
+    },
+    {
+      "reason": "C08-R3",
+      "work_key": "arxiv:2206.01071",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/2206.01071.pdf",
+      "sha256_expected": "3dea57b86b6bf31fcc9b6f7a123addc9d83790974fc294964dbce75663bfe36e",
+      "sha256_actual": "3dea57b86b6bf31fcc9b6f7a123addc9d83790974fc294964dbce75663bfe36e",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title, 6 authors match arXiv 2206.01071v1 (preprint, as recorded)"
+      },
+      "locator": {
+        "result": "off_by_one",
+        "pages": "PDF p.2 (Introduction); PDF p.5 (Sec 2.4); PDF p.6 (Sec 3.1)",
+        "note": "the measures/beats/parts/voices statement is in the unnumbered Introduction (p.2), not Sec 1 (Related Work); inference is in Sec 2.4 and Sec 3.1"
+      },
+      "numbers": [],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "score formats carry structure that must be inferred from MIDI; Sec 2.2 notes MIDI can hold a bare-bones score"
+      },
+      "directness": {
+        "recorded": "indirect",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "defect",
+        "note": "record value is null (unset), reported here as false; symbolic music processing library"
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "not cited"
+      },
+      "defects": [
+        {
+          "n": 1,
+          "field": "locator",
+          "line": null,
+          "severity": "minor",
+          "current": "Sec 1; Sec 3.1",
+          "problem": "Sec 1 is Related Work; the score-structure statement sits in the unnumbered Introduction (arXiv p.2) and the inference in Sec 2.4 and Sec 3.1",
+          "fix": "Introduction (unnumbered, arXiv p.2); Sec 2.4 (arXiv p.5); Sec 3.1 (arXiv p.6)",
+          "fix_kind": "replace_locator",
+          "changes_counted": false
+        },
+        {
+          "n": 2,
+          "field": "finding",
+          "line": null,
+          "severity": "minor",
+          "current": "Score formats such as MusicXML and MEI arrange notes in measures, beats, parts and voices and encode time signature, pitch spelling and key signature; these must be inferred when a score is loaded from MIDI.",
+          "problem": "'these must be inferred' extends to measures, beats and time signature; the source names inference of missing information, especially pitch spelling and voices, plus key estimation",
+          "fix": "Score formats such as MusicXML and MEI arrange notes in measures, beats, parts and voices and encode time signature, pitch spelling and key signature; when a score is loaded from MIDI, Partitura infers the missing information (especially pitch spelling and voices, and the key signature by estimation) with its analysis tools.",
+          "fix_kind": "replace_text",
+          "changes_counted": false
+        },
+        {
+          "n": 3,
+          "field": "music_domain",
+          "line": null,
+          "severity": "minor",
+          "current": "(missing)",
+          "problem": "music_domain is null in the link record; the source's material and task are music (symbolic scores/MIDI), so the label should be true",
+          "fix": "true",
+          "fix_kind": "replace_text",
+          "changes_counted": false
+        }
+      ],
+      "verdict": "minor",
+      "changes_counted": false
+    },
+    {
+      "reason": "C08-R3",
+      "work_key": "url:ismir2010.ismir.net/proceedings/ismir2010-108.pdf",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/cuthbert2010.pdf",
+      "sha256_expected": "dcbfa07f7a40db60982cf2c5d8d07ac91445dc93bfa390d51e0d35f7236c5c57",
+      "sha256_actual": "dcbfa07f7a40db60982cf2c5d8d07ac91445dc93bfa390d51e0d35f7236c5c57",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title, 2 authors, ISMIR 2010 (11th) running header, printed pp.637-642"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.1-3 (printed p.637-639)",
+        "note": "imports Humdrum/Kern and MusicXML, one-line kern-to-MusicXML (Fig. 1), Streams with clef, dynamic and metrical information displayable via MusicXML (Sec 3)"
+      },
+      "numbers": [],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "MusicXML as carrier to notation programs; note MIDI import was 'forthcoming' in 2010"
+      },
+      "directness": {
+        "recorded": "indirect",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "defect",
+        "note": "record value is null (unset), reported here as false; computational musicology toolkit"
+      },
+      "manuscript": [
+        {
+          "line": 1140,
+          "sentence": "We found no work in which an LLM writes music21, LilyPond, Csound, ChucK, Faust or SuperCollider code as its composition output; absence from two indexes is not proof of absence.",
+          "verdict": "false_match",
+          "note": "names the music21 language/toolkit; not a citation of Cuthbert and Ariza 2010",
+          "fix": ""
+        }
+      ],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "not cited"
+      },
+      "defects": [
+        {
+          "n": 1,
+          "field": "music_domain",
+          "line": null,
+          "severity": "minor",
+          "current": "(missing)",
+          "problem": "music_domain is null in the link record; the source's material and task are music (symbolic scores/MIDI), so the label should be true",
+          "fix": "true",
+          "fix_kind": "replace_text",
+          "changes_counted": false
+        }
+      ],
+      "verdict": "minor",
+      "changes_counted": false
+    },
+    {
+      "reason": "C08-R3",
+      "work_key": "doi:10.48550/arxiv.2410.00210",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2410.00210.pdf",
+      "sha256_expected": "e7c1cfa07c27740dc3b39b787b20b113ad56e5f0f5ea0ae77c9ce718072fd2df",
+      "sha256_actual": "e7c1cfa07c27740dc3b39b787b20b113ad56e5f0f5ea0ae77c9ce718072fd2df",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "defect",
+        "note": "title and 2 authors match arXiv 2410.00210v1 (30 Sep 2024); record version field is null"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.5 (Table 5, footnote 3); PDF p.6 (stems not supported by MIDI)",
+        "note": "Table 5 values verified from a page image; Octuple row 17.51 duration, 16.34 staff"
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "2.64%",
+          "found": true,
+          "page": "5",
+          "note": "Table 5"
+        },
+        {
+          "field": "finding",
+          "value": "0.40%",
+          "found": true,
+          "page": "5",
+          "note": "Table 5"
+        },
+        {
+          "field": "finding",
+          "value": "3.72%",
+          "found": true,
+          "page": "5",
+          "note": "Table 5"
+        },
+        {
+          "field": "finding",
+          "value": "0.01%",
+          "found": true,
+          "page": "5",
+          "note": "Table 5"
+        },
+        {
+          "field": "finding",
+          "value": "1.54%",
+          "found": true,
+          "page": "5",
+          "note": "Table 5"
+        },
+        {
+          "field": "finding",
+          "value": "3.04",
+          "found": true,
+          "page": "5",
+          "note": "Table 5"
+        },
+        {
+          "field": "finding",
+          "value": "4.64",
+          "found": true,
+          "page": "5",
+          "note": "Table 5"
+        },
+        {
+          "field": "finding",
+          "value": "13.63",
+          "found": true,
+          "page": "5",
+          "note": "Table 5"
+        },
+        {
+          "field": "finding",
+          "value": "3.41",
+          "found": true,
+          "page": "5",
+          "note": "Table 5"
+        },
+        {
+          "field": "entailment",
+          "value": "3.72%",
+          "found": true,
+          "page": "5",
+          "note": "Table 5"
+        },
+        {
+          "field": "entailment",
+          "value": "13.63%",
+          "found": true,
+          "page": "5",
+          "note": "Table 5"
+        },
+        {
+          "field": "entailment",
+          "value": "0.01%",
+          "found": true,
+          "page": "5",
+          "note": "Table 5"
+        },
+        {
+          "field": "entailment",
+          "value": "3.41%",
+          "found": true,
+          "page": "5",
+          "note": "Table 5"
+        },
+        {
+          "field": "entailment",
+          "value": "1.54%",
+          "found": true,
+          "page": "5",
+          "note": "Table 5"
+        },
+        {
+          "field": "limitations",
+          "value": "0.00",
+          "found": true,
+          "page": "5",
+          "note": "Table 5 MusicXML reference row"
+        },
+        {
+          "field": "counterevidence",
+          "value": "2.64%",
+          "found": true,
+          "page": "5",
+          "note": "Table 5"
+        },
+        {
+          "field": "counterevidence",
+          "value": "1.54%",
+          "found": true,
+          "page": "5",
+          "note": "Table 5"
+        },
+        {
+          "field": "counterevidence",
+          "value": "17.51%",
+          "found": true,
+          "page": "5",
+          "note": "Table 5"
+        },
+        {
+          "field": "counterevidence",
+          "value": "16.34%",
+          "found": true,
+          "page": "5",
+          "note": "Table 5"
+        }
+      ],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "fewer, not zero, errors as worded; p.6 says MIDI exhibits lower fidelity and lacks stems"
+      },
+      "directness": {
+        "recorded": "direct",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "defect",
+        "note": "record value is null (unset), reported here as false; piano scores (ASAP)"
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "not cited"
+      },
+      "defects": [
+        {
+          "n": 1,
+          "field": "identity",
+          "line": null,
+          "severity": "minor",
+          "current": "(missing)",
+          "problem": "version field is null; the cached file is the arXiv v1 preprint, not an ISMIR proceedings copy",
+          "fix": "preprint (arXiv 2410.00210v1 read; published at ISMIR 2024)",
+          "fix_kind": "replace_text",
+          "changes_counted": false
+        },
+        {
+          "n": 2,
+          "field": "music_domain",
+          "line": null,
+          "severity": "minor",
+          "current": "(missing)",
+          "problem": "music_domain is null in the link record; the source's material and task are music (symbolic scores/MIDI), so the label should be true",
+          "fix": "true",
+          "fix_kind": "replace_text",
+          "changes_counted": false
+        }
+      ],
+      "verdict": "minor",
+      "changes_counted": false
+    },
+    {
+      "reason": "C08-R4",
+      "work_key": "doi:10.1145/3358664.3358671",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/foscarin2019-hal-02267454.pdf",
+      "sha256_expected": "b17cf9010faf743c1ccf13a7bd79f2466795c26bde35b70099ff72032d65822a",
+      "sha256_actual": "b17cf9010faf743c1ccf13a7bd79f2466795c26bde35b70099ff72032d65822a",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title, DLfM 2019 match (HAL hal-02267454v2 author copy, 7 pp.); the HAL copy orders authors Foscarin, Fournier-S'niehotta, Jacquemard while record and reference entry give Foscarin, Jacquemard, Fournier-S'niehotta; published order not checkable offline, so not raised as a defect"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.2 (Sec 1); PDF p.7 (Sec 4, Sec 5); PDF p.8 (Sec 5 cont.)",
+        "note": "canonical model for rhythmic content Sec 1 p.2; XML quality issues and correctly-encoded-only on p.7; 'not useful per se' and left-out symbols on p.8"
+      },
+      "numbers": [],
+      "quotes": [
+        {
+          "field": "entailment",
+          "text": "not useful per se",
+          "found": true,
+          "page": "8"
+        }
+      ],
+      "entailment": {
+        "result": "ok",
+        "note": "list of differences between well-formed encodings for one named tool; visual evaluation ('(iv) a visual evaluation on a OMR dataset', p.2)"
+      },
+      "directness": {
+        "recorded": "direct",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "defect",
+        "note": "record value is null (unset), reported here as false; music score files"
+      },
+      "manuscript": [
+        {
+          "line": 1652,
+          "sentence": "Measuring loss after canonicalization follows score-diff and optical music recognition work, where normalizing encodings to a canonical form makes differences countable (Foscarin et al. 2019; Hajic et al. 2016; Mayer et al. 2024).",
+          "verdict": "ok",
+          "note": "the bar-tree canonical model yields a list of differences (Sec 1, Sec 4)",
+          "fix": ""
+        }
+      ],
+      "not_cited": false,
+      "reference_entry": {
+        "line": 777,
+        "result": "ok",
+        "note": "matches the record; author order differs from the HAL copy (see identity note)"
+      },
+      "defects": [
+        {
+          "n": 1,
+          "field": "music_domain",
+          "line": null,
+          "severity": "minor",
+          "current": "(missing)",
+          "problem": "music_domain is null in the link record; the source's material and task are music (symbolic scores/MIDI), so the label should be true",
+          "fix": "true",
+          "fix_kind": "replace_text",
+          "changes_counted": false
+        }
+      ],
+      "verdict": "minor",
+      "changes_counted": false
+    },
+    {
+      "reason": "C08-R4",
+      "work_key": "doi:10.5281/zenodo.1418160",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/hajic2016-ismir.pdf",
+      "sha256_expected": "304f3b38e01ae9f78bb927f5a40dd7dc19ca013bdb50a5720a8b36f0fc9f0ca6",
+      "sha256_actual": "304f3b38e01ae9f78bb927f5a40dd7dc19ca013bdb50a5720a8b36f0fc9f0ca6",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title, 4 authors, Proc. 17th ISMIR, New York 2016; printed pp.161-162 on PDF p.5-6 consistent with pp.157-163"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.5 (printed p.161); PDF p.6 (printed p.162)",
+        "note": "Sec 3.3 and Table 1 on printed p.161; Sec 5 on printed p.162"
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "1230",
+          "found": true,
+          "page": "2",
+          "note": "contributions list; also Sec 5 p.6"
+        },
+        {
+          "field": "finding",
+          "value": "0.57",
+          "found": true,
+          "page": "5",
+          "note": "Table 1, TEDn r_s"
+        },
+        {
+          "field": "finding",
+          "value": "0.82",
+          "found": false,
+          "page": "5",
+          "note": "Spearman ceiling is 0.814 (normalized 0.57/0.814 = 0.70); 0.816 is the Pearson ceiling"
+        },
+        {
+          "field": "finding",
+          "value": "0.33",
+          "found": true,
+          "page": "5",
+          "note": "Table 1, c14n r_s"
+        },
+        {
+          "field": "counterevidence",
+          "value": "70%",
+          "found": true,
+          "page": "5",
+          "note": "normalized r_s 0.70 for TEDn"
+        },
+        {
+          "field": "counterevidence",
+          "value": "0.70",
+          "found": true,
+          "page": "5",
+          "note": "Table 1"
+        },
+        {
+          "field": "counterevidence",
+          "value": "0.33",
+          "found": true,
+          "page": "5",
+          "note": "Table 1"
+        },
+        {
+          "field": "counterevidence",
+          "value": "0.41",
+          "found": true,
+          "page": "5",
+          "note": "Table 1, c14n normalized"
+        }
+      ],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "TEDn outperformed c14n; agreement itself measured against human preferences"
+      },
+      "directness": {
+        "recorded": "direct",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "defect",
+        "note": "record value is null (unset), reported here as false; MusicXML OMR output"
+      },
+      "manuscript": [
+        {
+          "line": 1652,
+          "sentence": "Measuring loss after canonicalization follows score-diff and optical music recognition work, where normalizing encodings to a canonical form makes differences countable (Foscarin et al. 2019; Hajic et al. 2016; Mayer et al. 2024).",
+          "verdict": "ok",
+          "note": "canonized MusicXML compared by edit distances; the following sentence's 'only moderately track human-judged severity' matches Table 1 (r_s 0.57)",
+          "fix": ""
+        }
+      ],
+      "not_cited": false,
+      "reference_entry": {
+        "line": 787,
+        "result": "ok",
+        "note": ""
+      },
+      "defects": [
+        {
+          "n": 1,
+          "field": "finding",
+          "line": null,
+          "severity": "major",
+          "current": "Four automatic MusicXML comparison metrics (Levenshtein distance on canonized MusicXML, tree edit distance, tree edit distance with note flattening, LilyPond string distance) were scored against 1230 human cost-to-correct judgements; the music-aware TEDn agreed best (Spearman about 0.57 against an estimated human-consensus ceiling of about 0.82), while plain formatting canonization (c14n) agreed least (about 0.33).",
+          "problem": "the Spearman human-consensus ceiling is 0.814 (about 0.81), not about 0.82; 0.816 is the Pearson ceiling",
+          "fix": "Four automatic MusicXML comparison metrics (Levenshtein distance on canonized MusicXML, tree edit distance, tree edit distance with note flattening, LilyPond string distance) were scored against 1230 human cost-to-correct judgements; the music-aware TEDn agreed best (Spearman about 0.57 against an estimated human-consensus ceiling of about 0.81), while plain formatting canonization (c14n) agreed least (about 0.33).",
+          "fix_kind": "replace_text",
+          "changes_counted": false
+        },
+        {
+          "n": 2,
+          "field": "music_domain",
+          "line": null,
+          "severity": "minor",
+          "current": "(missing)",
+          "problem": "music_domain is null in the link record; the source's material and task are music (symbolic scores/MIDI), so the label should be true",
+          "fix": "true",
+          "fix_kind": "replace_text",
+          "changes_counted": false
+        }
+      ],
+      "verdict": "major",
+      "changes_counted": false
+    },
+    {
+      "reason": "C08-R4",
+      "work_key": "doi:10.1007/978-3-031-70552-6_4",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2403.13763.pdf",
+      "sha256_expected": "315d99fcb4a331c5ff22728ad1e2052ea4b4a15cc19ad28e945160d7619d7618",
+      "sha256_actual": "315d99fcb4a331c5ff22728ad1e2052ea4b4a15cc19ad28e945160d7619d7618",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title, 4 authors match arXiv 2403.13763v1 (read version, as recorded); LNCS chapter pages not checkable offline"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.6; PDF p.9-10; PDF p.13; PDF p.15",
+        "note": "canonicalization via MuseScore 3.6.2 Sec 2 p.6; TEDn Sec 4 p.10; Table 3 and 'nearly 4 percent points' p.13; limitations p.15"
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "4 percentage points",
+          "found": true,
+          "page": "13",
+          "note": "13.74 vs 9.89 TEDn; 'nearly 4 percent points' p.13; 'roughly 4%' p.15"
+        },
+        {
+          "field": "entailment",
+          "value": "4 percentage points",
+          "found": true,
+          "page": "13",
+          "note": "same"
+        }
+      ],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "number for one canonicalizer and metric; Table 3 also shows SER and TEDn differ for the same output"
+      },
+      "directness": {
+        "recorded": "direct",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "defect",
+        "note": "record value is null (unset), reported here as false; piano score OMR to MusicXML"
+      },
+      "manuscript": [
+        {
+          "line": 1653,
+          "sentence": "Measuring loss after canonicalization follows score-diff and optical music recognition work, where normalizing encodings to a canonical form makes differences countable (Foscarin et al. 2019; Hajic et al. 2016; Mayer et al. 2024).",
+          "verdict": "ok",
+          "note": "canonicalization before TEDn is in Sec 2 and Sec 4; next sentence's 'differ between metrics' fits SER vs TEDn in Table 3",
+          "fix": ""
+        }
+      ],
+      "not_cited": false,
+      "reference_entry": {
+        "line": 810,
+        "result": "ok",
+        "note": ""
+      },
+      "defects": [
+        {
+          "n": 1,
+          "field": "music_domain",
+          "line": null,
+          "severity": "minor",
+          "current": "(missing)",
+          "problem": "music_domain is null in the link record; the source's material and task are music (symbolic scores/MIDI), so the label should be true",
+          "fix": "true",
+          "fix_kind": "replace_text",
+          "changes_counted": false
+        }
+      ],
+      "verdict": "minor",
+      "changes_counted": false
+    },
+    {
+      "reason": "C08-R4",
+      "work_key": "doi:10.1145/3273024.3273027",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/repro-napoles-encodingmatters-dlfm2018.pdf",
+      "sha256_expected": "51515783620a9609d21ee2f86ce03cc0f061a035f4d8e0740c4651ac0c731365",
+      "sha256_actual": "51515783620a9609d21ee2f86ce03cc0f061a035f4d8e0740c4651ac0c731365",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title, 3 authors, DLfM '18 Paris, 5 pages, DOI 10.1145/3273024.3273027 on PDF p.1"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.4 (printed p.72)",
+        "note": "Sec 4 and Table 1 (verified from a page image)"
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "5%",
+          "found": true,
+          "page": "4",
+          "note": "Table 1 different attributes 4.8/4.9/5.6% in the format with 0.0% non-sync"
+        },
+        {
+          "field": "finding",
+          "value": "45-76%",
+          "found": true,
+          "page": "4",
+          "note": "Table 1 non-sync 45.4, 76.1, 71.6%"
+        },
+        {
+          "field": "limitations",
+          "value": "45-76%",
+          "found": true,
+          "page": "4",
+          "note": "Table 1"
+        }
+      ],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "event-level onset comparison with music21 makes losses countable per category; paths differ"
+      },
+      "directness": {
+        "recorded": "direct",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "defect",
+        "note": "record value is null (unset), reported here as false; string quartet encodings"
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "not cited in the manuscript"
+      },
+      "defects": [
+        {
+          "n": 1,
+          "field": "music_domain",
+          "line": null,
+          "severity": "minor",
+          "current": "(missing)",
+          "problem": "music_domain is null in the link record; the source's material and task are music (symbolic scores/MIDI), so the label should be true",
+          "fix": "true",
+          "fix_kind": "replace_text",
+          "changes_counted": false
+        }
+      ],
+      "verdict": "minor",
+      "changes_counted": false
+    }
+  ],
+  "totals": {
+    "links": 15,
+    "ok": 0,
+    "minor": 14,
+    "major": 1,
+    "hash_failed": 0,
+    "changes_counted": 0,
+    "manuscript_checks": 8,
+    "manuscript_non_ok": 0
+  },
+  "engineering_opportunities": [
+    {
+      "title": "MIDI roundtrip report that separates onsets and pitches from durations, metre and tempo level",
+      "sources": [
+        {
+          "work_key": "doi:10.48550/arxiv.2410.00210",
+          "locator": "Table 5 and footnote 3 (PDF p.5)"
+        },
+        {
+          "work_key": "url:colinraffel.com/publications/ismir2016extracting.pdf",
+          "locator": "Sec 2.3 (PDF p.3); Sec 4.2 (PDF p.6)"
+        }
+      ],
+      "gap": "current code: not checked; the manuscript (App. G.5) states the preregistered MIDI export and re-import roundtrip and tempo/metre map comparisons were not run",
+      "proposal": "Add an export-reimport check that reports missing/extra notes, onset shifts, duration changes and tempo/time-signature map differences as separate counts."
+    },
+    {
+      "title": "Do not write default key or tempo meta events the song does not define",
+      "sources": [
+        {
+          "work_key": "url:colinraffel.com/publications/ismir2016extracting.pdf",
+          "locator": "Sec 2.4 (PDF p.3), Table 1 (PDF p.5)"
+        },
+        {
+          "work_key": "arxiv:2008.01951",
+          "locator": "Sec 4 (PDF p.4)"
+        }
+      ],
+      "gap": "current code: not checked",
+      "proposal": "Emit key-signature and tempo meta events only from explicit song data, never as C-major/120-qpm placeholders, and test that exports of songs without a key carry none."
+    },
+    {
+      "title": "Per-category canonical diff counts (desynchronised onsets vs changed attributes)",
+      "sources": [
+        {
+          "work_key": "doi:10.1145/3273024.3273027",
+          "locator": "Sec 4, Table 1 (PDF p.4)"
+        },
+        {
+          "work_key": "doi:10.5281/zenodo.1418160",
+          "locator": "Sec 3.3, Table 1 (PDF p.5)"
+        }
+      ],
+      "gap": "current code: not checked; the MGL roundtrip (X5) reports one canonical note-event comparison",
+      "proposal": "Report roundtrip losses as synchronized-identical, synchronized-changed (duration, articulation, ornament) and non-synchronized counts, re-anchoring after each bar so one overrun bar does not desynchronise the rest."
+    }
+  ]
+}
