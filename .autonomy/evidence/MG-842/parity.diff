@@ -1,17 +1,17 @@
---- %USERPROFILE%/AppData/Local/Temp/claude/86cb68cd55a1d0bc/36cdff1d-b476-4cdf-bfb6-4a06fa5c8f47/scratchpad/parity/parity-ps1.txt	2026-12-04 18:40:05.715223000 -0500
-+++ %USERPROFILE%/AppData/Local/Temp/claude/86cb68cd55a1d0bc/36cdff1d-b476-4cdf-bfb6-4a06fa5c8f47/scratchpad/parity/parity-cmake.txt	2026-12-04 18:40:07.214809900 -0500
+--- %USERPROFILE%/AppData/Local/Temp/claude/86cb68cd55a1d0bc/36cdff1d-b476-4cdf-bfb6-4a06fa5c8f47/scratchpad/parity/parity-ps1.txt	2026-12-04 18:58:12.473005200 -0500
++++ %USERPROFILE%/AppData/Local/Temp/claude/86cb68cd55a1d0bc/36cdff1d-b476-4cdf-bfb6-4a06fa5c8f47/scratchpad/parity/parity-cmake.txt	2026-12-04 18:58:13.529201200 -0500
 @@ -162,12 +162,12 @@
-   branches feat/mg-701-x=74a92f0 feat/mg-702-y=2657a23 feat/other=2657a23 main=2657a23 
+   branches feat/mg-701-x=ac318cd feat/mg-702-y=6c934cd feat/other=6c934cd main=6c934cd 
  ## step 20: CORE option (documented B6 difference)
    exit 0
 -  out: agent_slot: -Core is deprecated for agent slots (B6: agents do not build the core presets; gates and CI do).
 +  out: agent_slot: -Core is deprecated for agent slots (B6: agents do not build the core presets; gates and CI do).  The CMake slot script never configures the core preset.
    out: agent_slot: created slot-3 at <R>\.claude\worktrees\slot-3 (first build in this slot is cold)
-   out: agent_slot: slot-3 on branch feat/core from main (2657a23)
+   out: agent_slot: slot-3 on branch feat/core from main (6c934cd)
    out: agent_slot: configured; build with: cmake --build --preset windows-msvc-release -j 16
-   slot-1 feat/mg-702-y 2657a23c6c4189c80a4cfffadcd832055b154e22 clean build:[release]
-   slot-2 feat/other 2657a23c6c4189c80a4cfffadcd832055b154e22 DIRTY build:[]
--  slot-3 feat/core 2657a23c6c4189c80a4cfffadcd832055b154e22 clean build:[release core]
-+  slot-3 feat/core 2657a23c6c4189c80a4cfffadcd832055b154e22 clean build:[release]
+   slot-1 feat/mg-702-y 6c934cd245fb6757f396278a62a20528aee310da clean build:[release]
+   slot-2 feat/other 6c934cd245fb6757f396278a62a20528aee310da DIRTY build:[]
+-  slot-3 feat/core 6c934cd245fb6757f396278a62a20528aee310da clean build:[release core]
++  slot-3 feat/core 6c934cd245fb6757f396278a62a20528aee310da clean build:[release]
    worktrees 4
-   branches feat/core=2657a23 feat/mg-701-x=74a92f0 feat/mg-702-y=2657a23 feat/other=2657a23 main=2657a23 
+   branches feat/core=6c934cd feat/mg-701-x=ac318cd feat/mg-702-y=6c934cd feat/other=6c934cd main=6c934cd 

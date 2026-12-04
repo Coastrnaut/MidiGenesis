@@ -6,7 +6,8 @@ Result: **parity OK**. 20 scenario steps, 19 identical; the one differing step i
 Run in throwaway scratch repositories under the session scratchpad; the real `.claude/worktrees` slots were not
 touched. scripts/agent_slot.ps1 is byte-identical to main (lead override).
 
-- Revision: 00bd4f9a5ee18c3b0312f0c736bae8afef167f26 (feat/mg-842-build-slots-cmake), both scripts copied from it.
+- Revision: 4afbc4e0e8d8a0ac0b85f6684fe1742409f7342b (feat/mg-842-build-slots-cmake, main 6f907ba04 merged), both scripts copied
+  from it (first run at 00bd4f9a gave the same result).
 - Command (Git Bash): `MG_PYTHON=<python> bash .autonomy/evidence/MG-842/parity-harness.sh <scratch dir>`; exit 0.
 - Tools: PowerShell 5.1 (`powershell -NoProfile -NonInteractive -ExecutionPolicy Bypass -File scripts/agent_slot.ps1`),
   CMake 4.4.0 (`cmake -D... -P cmake/agent_slot.cmake`), Git for Windows, Python 3.12 for the default pre-merge check.
@@ -15,9 +16,9 @@ touched. scripts/agent_slot.ps1 is byte-identical to main (lead override).
 |---|---|---|
 | parity-harness.sh | the harness (evidence tool, never in CTest: it runs PowerShell) | 5c844cd7b9971356faba04ba68126dc2758498731f45b1c45effce673cee18a3 |
 | parity-run.log | harness output (`steps: 20; differing steps: 1`, `parity: OK`) | 9a9b8c6761a0513133ebfc82a2e7da445bbad173e5190284fade2c7bb44dd752 |
-| parity-ps1.txt | per-step record of agent_slot.ps1 | 89cc2284c30bd712ab752fd8a4e414b7c948d58d8919542b3af2f33a02e55bee |
-| parity-cmake.txt | per-step record of agent_slot.cmake | f20a053ca085398f576d84ec87a4ad47c8af0e3dad3f1f340d4f80124a368ad4 |
-| parity.diff | `diff -u` of the two records (only step 20) | cce06c47703723d6d8c3613ba97b7708f0dbb5b7d45abe67de6ff468de0173b1 |
+| parity-ps1.txt | per-step record of agent_slot.ps1 | 30d68ffcacfbbe3aaa7960f694dc84e3157114116d111afcb6c0193d121336fc |
+| parity-cmake.txt | per-step record of agent_slot.cmake | f9f24d8b1db1b0e0cfa001c241620e370e1205677e8505a07f0635717b3f6c95 |
+| parity.diff | `diff -u` of the two records (only step 20) | 5ba39affc823f767c42ffbdccb31a9a7c28150c1ecaeb2b2ce41875aadaa54fe |
 
 ## Method
 
