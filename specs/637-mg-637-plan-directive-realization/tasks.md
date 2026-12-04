@@ -64,3 +64,22 @@ T013 and T014 touch different test files and can run together; T004..T006 are in
 ## Implementation strategy
 
 MVP = US1 (realizations + warnings in compile). Then surfaces (US2), then hash proof (US3), then docs and pins.
+
+## Follow-up 2026-12-03: section TENSION and harmony CADENCE realized (research paper/code mismatch item 14)
+
+Defect fix after the gated revision; spec.md and plan.md are left unchanged (their VOICING/CADENCE no-effect wording is
+superseded for CADENCE by this note, docs/mgl/grammar.md and include/midigenesis/mgl/directives.h).
+
+- [x] F001 Red test `core.mgl_tension_cadence` (tests/core_standalone/mgl_tension_cadence_check.cpp) with no-op stubs:
+  .autonomy/evidence/MG-637/fix-tension-cadence-red.log.
+- [x] F002 `applyTension`: TENSION 0.5 neutral (a section without TENSION is unchanged); velocity x (1 + 0.3 (t - 0.5));
+  a seeded share 0.5 x 2|t - 0.5| of pitched ENGINE notes moves to tension tones (above 0.5) or stable tonic-triad chord
+  tones (below 0.5). Measured on the MG-262 tonal tension proxy over 8 seeds (test output in the green log).
+- [x] F003 `cadencePoints` / `applyCadence`: authentic, half, plagal and deceptive goals shape the cadence chord's
+  melody arrival (held to the chord end) and step approach, the bass roots and the chord-part top and bottom.
+- [x] F004 The CADENCE no-effect warning remains only when no section playing the harmony reaches a goal bar with a
+  pitched ENGINE track; VOICING keeps its warning.
+- [x] F005 Docs: docs/mgl/grammar.md, docs/mgl/README.md, coverage catalogue text (docs/mgl/coverage-matrix.md
+  regenerated). docs/mgl/model-reference.md is generated from src/mgl/examples.cpp (owned by another change) and still
+  says CADENCE does not change notes; flagged for the lead.
+- [x] F006 Green and regression: .autonomy/evidence/MG-637/fix-tension-cadence-green.log; moved pins listed there.

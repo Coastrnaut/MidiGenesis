@@ -2075,6 +2075,10 @@ constexpr RecordCheck kRecordChecks[] = {
     {"request_journal.updated_at", "SELECT count(*) FROM request_journal WHERE updated_at NOT GLOB '" MG_UTC_GLOB "'"},
     {"prompt_history.created_at", "SELECT count(*) FROM prompt_history WHERE created_at NOT GLOB '" MG_UTC_GLOB "'"},
     {"prompt_history.erased_at", "SELECT count(*) FROM prompt_history WHERE erased_at NOT GLOB '" MG_UTC_GLOB "'"},
+    // Schema 9 (research mismatch item 8): the engine identity is exactly "midigenesis <dotted numeric version>", so a
+    // changed byte in it is detected (MG-564 fault corruption: two silent copies before this check).
+    {"revisions.engine_version", "SELECT count(*) FROM revisions WHERE engine_version IS NOT NULL AND (engine_version NOT GLOB "
+                                 "'midigenesis [0-9]*' OR substr(engine_version, 13) GLOB '*[^0-9.]*')"},
     {"sessions.policy", "SELECT count(*) FROM sessions WHERE policy <> '' AND json_valid(policy) = 0"},
     {"tasks.read_set", "SELECT count(*) FROM tasks WHERE read_set <> '' AND json_valid(read_set) = 0"},
     {"tasks.write_set", "SELECT count(*) FROM tasks WHERE write_set <> '' AND json_valid(write_set) = 0"},

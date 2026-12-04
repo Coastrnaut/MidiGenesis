@@ -14,6 +14,7 @@
 #include <string>
 #include <vector>
 
+#include "midigenesis/analysis/brief_adherence.h"
 #include "midigenesis/analysis/calibration.h"
 #include "midigenesis/analysis/evaluation_view.h"
 #include "midigenesis/analysis/localization.h"
@@ -580,6 +581,26 @@ ToolOutcome uncertainty(const Json& a, ToolContext& ctx) {
     return ok(std::move(r));
 }
 
+// Research mismatch item 11a: the MG-084 prompt adherence and MG-271 structure adherence as a product route. The brief
+// is a JSON object (midigenesis.brief/1 fields; a prompt text is compiled offline) or an MGL plan text; exactly one.
+ToolOutcome adherence(const Json& a, ToolContext& ctx) {
+    if (a.contains("brief") == a.contains("mgl"))
+        return fail("mcp.evaluate.brief", "give exactly one brief: `brief` (fields) or `mgl` (an MGL plan text)");
+    auto t = targetOf(a, ctx);
+    if (!t.ok()) return fail(t.error());
+    const Composition& c = t.value().project->score;
+    if (auto bad = invalidScore(c)) return *bad;
+    auto brief = a.contains("brief") ? analysis::adherenceBriefFromJson(a["brief"]) : analysis::adherenceBriefFromMgl(a["mgl"].asString());
+    if (!brief.ok()) return fail(brief.error());
+    auto doc = analysis::briefAdherenceJson(brief.value(), c);
+    if (!doc.ok()) return fail(doc.error());
+    Json r = Json::object();
+    r["revision"] = Json(t.value().revision);
+    r["adherence"] = std::move(doc).take();
+    r["assessment"] = assessment();
+    return ok(std::move(r));
+}
+
 }  // namespace
 
 void registerEvaluationTools(ToolRegistry& r) {
@@ -732,6 +753,59 @@ void registerEvaluationTools(ToolRegistry& r) {
                 "mean_confidence":{"type":"number"},"min_confidence":{"type":"number"}}},
               "assessment":{"type":"object","required":["aesthetic_judgement","statement"],"properties":{"aesthetic_judgement":{"type":"boolean"},"statement":{"type":"string"}}}}})"),
             {"score.read"}, SideEffect::ReadOnly, uncertainty);
+    // Research mismatch item 11a: brief adherence (MG-084 prompt items, MG-271 structure items).
+    Json roleList = Json::object();
+    roleList["type"] = Json("array");
+    roleList["maxItems"] = Json(13);
+    roleList["items"] = music::roleSchema();
+    Json section = objectSchema({{"label", stringSchema(1, 64, "requested section label (reported when different; sections match by order)")},
+                                 {"bars", intSchema(1, 10000, "required length in bars (hard)")},
+                                 {"energy", numberSchema(0, 1, "relative energy 0..1 (soft)")},
+                                 {"required_roles", roleList},
+                                 {"excluded_roles", roleList},
+                                 {"motif_return", stringSchema(1, 64, "motif id that must return in the section (soft)")},
+                                 {"key", stringSchema(1, 32, "section key such as \"A minor\" (declared key hard, estimate soft)")}},
+                                {});
+    Json sections = Json::object();
+    sections["type"] = Json("array");
+    sections["maxItems"] = Json(64);
+    sections["items"] = std::move(section);
+    Json pcs = Json::object();
+    pcs["type"] = Json("array");
+    pcs["maxItems"] = Json(12);
+    pcs["items"] = intSchema(0, 11, "pitch class 0..11 (C = 0)");
+    Json brief = objectSchema({{"schema", enumSchema({analysis::kBriefSchema}, "brief schema (optional)")},
+                               {"prompt", stringSchema(1, analysis::kMaxBriefPromptBytes, "brief text, compiled offline by the deterministic prompt compiler")},
+                               {"tempo", numberSchema(20, 400, "requested tempo in BPM (hard, within 0.5)")},
+                               {"key", stringSchema(1, 32, "requested key such as \"D minor\" (compared with the declared key)")},
+                               {"meter", stringSchema(3, 5, "requested meter such as \"3/4\"", "^[0-9]{1,2}/[0-9]{1,2}$")},
+                               {"duration_seconds", numberSchema(1, 7200, "requested length in seconds (hard, within one bar)")},
+                               {"genre", stringSchema(1, 64, "requested preset id (soft)")},
+                               {"instruments", roleList},
+                               {"sections", std::move(sections)},
+                               {"required_roles", roleList},
+                               {"excluded_roles", roleList},
+                               {"excluded_pitch_classes", std::move(pcs)},
+                               {"energy_tolerance", numberSchema(0, 1, "allowed energy difference (default 0.25)")}},
+                              {});
+    Json ain = targetSchema();
+    ain["properties"]["brief"] = std::move(brief);
+    ain["properties"]["mgl"] = stringSchema(1, analysis::kMaxBriefMglBytes, "the brief as an MGL plan text: KEY, TEMPO, METER, SECTIONs and track ROLEs");
+    addTool(r, "evaluate.adherence", "Check adherence to a brief",
+            std::string("Compares an opened project or candidate with a brief, item by item: the MG-084 prompt items (tempo, key against "
+                        "the declared key with the notes-only estimate shown, meter, duration, genre, instruments) and the MG-271 "
+                        "structure items (sections by order with bars, energy, roles, motif return and key; song roles and excluded "
+                        "pitch classes), each hard or soft with requested and actual values and, for structure items, the exact "
+                        "region. Give exactly one of brief (fields; a prompt text is compiled offline) or mgl (an MGL plan). Scores "
+                        "weigh hard items 2 and soft items 1.") + measuring,
+            std::move(ain),
+            parse(R"({"type":"object","required":["revision","adherence","assessment"],"properties":{
+              "revision":{"type":"string"},
+              "adherence":{"type":"object","required":["schema","source","note"],"properties":{
+                "schema":{"type":"string"},"source":{"type":"string","enum":["json","mgl"]},"note":{"type":"string"},
+                "prompt":{"type":"object"},"structure":{"type":"object"}}},
+              "assessment":{"type":"object","required":["aesthetic_judgement","statement"],"properties":{"aesthetic_judgement":{"type":"boolean"},"statement":{"type":"string"}}}}})"),
+            {"score.read"}, SideEffect::ReadOnly, adherence);
 }
 
 }  // namespace mg::mcp

@@ -71,6 +71,9 @@ Result<AiFlowSnapshot> flowSnapshot(ws::WorkspaceService& song, std::string_view
         case orch::LlmPlanStatus::OfflineFallback:
         case orch::LlmPlanStatus::NeedsRepair:
             snap.step = v.adoptedPlan ? AiFlowStep::Generate : AiFlowStep::Review;
+            // Research mismatch item 11b: a plan tempo or metre that differs from the brief is announced, never adopted silently.
+            if (!v.adoptedPlan)
+                for (const auto& d : v.divergences) snap.note += (snap.note.empty() ? "" : " ") + orch::divergenceText(d);
             break;
     }
     return snap;

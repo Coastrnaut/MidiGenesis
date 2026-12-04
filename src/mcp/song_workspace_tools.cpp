@@ -10,7 +10,10 @@
 #include "midigenesis/core/project.h"
 #include "midigenesis/core/score.h"
 #include "midigenesis/mcp/music_tools.h"
+#include "midigenesis/generators/genre_profiles.h"
 #include "midigenesis/midi/smf.h"
+#include "midigenesis/orchestration/full_song_workflow.h"
+#include "midigenesis/theory/theory.h"
 #include "midigenesis/workspace/candidate_promotion.h"
 #include "midigenesis/workspace/plan_bridge.h"
 #include "midigenesis/workspace/commands.h"
@@ -179,6 +182,70 @@ ToolOutcome exportSong(const Json& a, ToolContext& ctx) {
     return ok(std::move(out));
 }
 
+// Research mismatch item 12: the MG-375 full-song workflow (offline variant: deterministic engines, never a provider)
+// with its MG-374 critique/revision rounds. Every stage and every kept round is a candidate on its own draft branch,
+// written by the assistant; main is never written and the person approves the result in the studio.
+ToolOutcome composeDraft(const Json& a, ToolContext& ctx) {
+    if (!ctx.songWorkspace) return noSong();
+    auto& svc = *ctx.songWorkspace;
+    if (svc.readOnly()) return errorOutcome("ws.service.read_only: the song workspace is open read-only");
+    orch::FullSongOptions o;
+    o.variant = orch::WorkflowVariant::Offline;
+    o.workers = 1;
+    o.critiqueRounds = static_cast<int>(a["critique_rounds"].asInt(1));
+    gen::ComposeRequest req = orch::referenceStudyRequest();
+    const bool custom = a.contains("preset") || a.contains("seed") || a.contains("tempo") || a.contains("key") || a.contains("form") || a.contains("title");
+    if (a.contains("preset")) {
+        req.preset = a["preset"].asString();
+        if (!gen::findPreset(req.preset)) return fail("mcp.song.preset", "unknown preset '" + req.preset + "' (see the presets catalogue)");
+        req.roles.clear();
+        req.tempo.reset();
+        req.key.reset();
+        req.meterNumerator = 4;
+        req.meterDenominator = 4;
+        if (auto gp = gen::findGenreProfile(req.preset)) {
+            const auto pr = gen::profileRequest(gp.value(), req.seed);
+            req.meterNumerator = pr.meterNumerator;
+            req.meterDenominator = pr.meterDenominator;
+        }
+    }
+    if (a.contains("seed")) req.seed = static_cast<std::uint64_t>(a["seed"].asInt());
+    if (a.contains("tempo")) req.tempo = a["tempo"].asDouble();
+    if (a.contains("key")) {
+        const std::string k = a["key"].asString();
+        const auto colon = k.find(':');
+        auto tonic = theory::pitchClassFromName(k.substr(0, colon));
+        if (!tonic.ok()) return fail("mcp.song.key", "key must be NOTE[:scale], e.g. D:minor");
+        req.key = KeySignature{tonic.value(), colon == std::string::npos ? "major" : k.substr(colon + 1)};
+    }
+    if (a.contains("form")) req.form = a["form"].asString();
+    if (a.contains("title")) req.title = a["title"].asString();
+    if (custom) o.request = req;
+    auto r = orch::runFullSongWorkflow(svc, o);
+    if (!r.ok()) return fail(r.error());
+    const auto& rep = r.value();
+    std::string branch = rep.finalBranch, hash = rep.finalHash;
+    for (const auto& st : rep.stages)
+        if (st.name == "review" && !st.draftBranch.empty()) {
+            branch = st.draftBranch;
+            hash = st.draftHash;
+        }
+    Json out = Json::object();
+    out["title"] = Json(rep.title);
+    out["proposal_branch"] = Json(branch);
+    out["proposal_hash"] = Json(hash);
+    out["composed_branch"] = Json(rep.finalBranch);
+    out["critique_stop"] = Json(rep.critiqueStop);
+    out["stages"] = Json(static_cast<std::int64_t>(rep.stages.size()));
+    out["tracks"] = Json(static_cast<std::int64_t>(rep.tracks));
+    out["bars"] = Json(rep.bars);
+    out["notes"] = Json(static_cast<std::int64_t>(rep.notes));
+    out["provider_calls"] = Json(rep.calls);
+    out["note"] = Json("composed offline by the built-in engines and revised by the critique rounds; stored as draft candidates only. "
+                       "The person approves the proposal in the studio; main was not changed");
+    return ok(std::move(out));
+}
+
 }  // namespace
 
 void registerSongWorkspaceTools(ToolRegistry& r) {
@@ -231,6 +298,25 @@ void registerSongWorkspaceTools(ToolRegistry& r) {
               "midi_base64":{"type":"string"},"midi_bytes":{"type":"integer","minimum":0,"maximum":180000},"midi_sha256":{"type":"string"},
               "written_to_disk":{"type":"boolean","enum":[false]}}})J"),
             {"score.read"}, SideEffect::ReadOnly, exportSong);
+    addTool(r, "song.compose_draft", "Compose a full song as a draft proposal",
+            "Composes a full song offline with the built-in engines in durable stages (plan, foundation, rhythm, orchestration) "
+            "and runs the critique/revision rounds (0..3, default 1), storing every stage and every kept round as a candidate on "
+            "its own draft branch. No provider is contacted and nothing is spent. Without song fields it composes the reference "
+            "study (five minutes, seven tracks). It never changes the main branch: the person listens to the proposal branch "
+            "and approves it in the studio. Requires the candidate.write grant.",
+            objectSchema({{"preset", stringSchema(1, 64, "genre preset id (default: the reference study's progressive_trance)", "^[a-z0-9_]{1,64}$")},
+                          {"seed", intSchema(0, 2147483647, "seed of the deterministic engines")},
+                          {"tempo", numberSchema(20, 400, "tempo in BPM (default: the preset's)")},
+                          {"key", stringSchema(1, 24, "key as NOTE[:scale], e.g. D:minor", "^[A-Ga-g][#b]?(:[a-z_]{1,20})?$")},
+                          {"form", stringSchema(1, 400, "form template id or label:bars,... (default: the preset's form)", "^[A-Za-z0-9_:,]{1,400}$")},
+                          {"title", stringSchema(1, 128, "song title")},
+                          {"critique_rounds", intSchema(0, 3, "critique/revision rounds (default 1)")}},
+                         {}),
+            parse(R"J({"type":"object","required":["title","proposal_branch","proposal_hash","composed_branch","critique_stop","stages","tracks","bars","notes","provider_calls","note"],"properties":{
+              "title":{"type":"string"},"proposal_branch":{"type":"string"},"proposal_hash":{"type":"string"},"composed_branch":{"type":"string"},
+              "critique_stop":{"type":"string"},"stages":{"type":"integer"},"tracks":{"type":"integer"},"bars":{"type":"integer"},"notes":{"type":"integer"},
+              "provider_calls":{"type":"integer","enum":[0]},"note":{"type":"string"}}})J"),
+            {"candidate.write"}, SideEffect::CandidateWrite, composeDraft);
 }
 
 }  // namespace mg::mcp

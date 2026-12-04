@@ -58,7 +58,7 @@ std::vector<ConstructInfo> build() {
     v.push_back(c("section.type", K::Field, "/sections/*/type", "{ TYPE CHORUS }", "Form function (intro, verse, chorus, ...) stored on the composition section.", R::Compiled, "MG-147", {"TYPE chorus"}));
     v.push_back(c("section.energy", K::Field, "/sections/*/energy", "{ ENERGY 0.8 }", "Target energy 0..1 stored on the section and passed to engines that have an energy parameter.", R::Compiled, "MG-147"));
     v.push_back(c("section.energy_to", K::Field, "/sections/*/energy_to", "{ ENERGY 0.2 TO 0.6 }", "End of a linear energy ramp (MG-637): note velocities ramp from the start energy to this value across the section; engines still receive the start energy. ENERGY a TO a warns mgl.compile.no_effect.", R::Compiled, "MG-154"));
-    v.push_back(c("section.tension", K::Field, "/sections/*/tension", "{ TENSION 0.4 }", "Target harmonic tension 0..1 stored on the composition section.", R::Compiled, "MG-147"));
+    v.push_back(c("section.tension", K::Field, "/sections/*/tension", "{ TENSION 0.4 }", "Target tension 0..1 stored on the composition section and realized on its ENGINE notes (0.5 neutral; higher: louder, more tension tones; lower: softer, more tonic-triad chord tones).", R::Compiled, "MG-147"));
     v.push_back(c("section.harmony", K::Field, "/sections/*/harmony", "{ HARMONY verse_prog }", "Harmony progression realized over this section (tiled to its length).", R::Compiled, "MG-147"));
     // ---- harmony ----
     v.push_back(c("harmony.declaration", K::Statement, "/harmonies/*/name", "HARMONY main { ... }", "Declares a named chord progression (default name main); its chords become composition chord events.", R::Compiled, "MG-147", {"HARMONY { ... }"}));
@@ -67,7 +67,7 @@ std::vector<ConstructInfo> build() {
     v.push_back(c("harmony.chord_symbol", K::Notation, "/harmonies/*/bars/*/*=symbol", "C/E", "Chord symbol: root, quality suffix and optional slash bass.", R::Compiled, "MG-147"));
     v.push_back(c("harmony.roman_numeral", K::Notation, "/harmonies/*/bars/*/*=numeral", "V7/V", "Roman numeral resolved in the key in force (document key or latest modulation).", R::Compiled, "MG-152"));
     v.push_back(c("harmony.repeat_group", K::Field, "/harmonies/*/bars/*/repeat", "[ F | C ] x2", "Repeats a group of bars; groups nest up to 8 levels in text.", R::Compiled, "MG-147"));
-    v.push_back(c("cadence.bar", K::Field, "/harmonies/*/cadences/*/bar", "CADENCE HALF AT BAR 4", "Harmony bar where a cadence goal is checked against its last two chords when both are roman numerals (default: the last bar); mismatches give mgl.harm.cadence_mismatch.", R::Validated, "MG-152"));
+    v.push_back(c("cadence.bar", K::Field, "/harmonies/*/cadences/*/bar", "CADENCE HALF AT BAR 4", "Harmony bar where a cadence goal is checked against its last two chords when both are roman numerals (default: the last bar; mismatches give mgl.harm.cadence_mismatch) and whose last chord shapes the ENGINE notes (melody arrival and approach, bass roots, chord top and bottom).", R::Validated, "MG-152"));
     v.push_back(c("modulation.key", K::Field, "/harmonies/*/modulations/*/key", "MODULATE A_MINOR AT BAR 9", "Key in force from the modulation bar for roman numerals.", R::Compiled, "MG-152"));
     v.push_back(c("modulation.bar", K::Field, "/harmonies/*/modulations/*/bar", "MODULATE A_MINOR AT BAR 9", "Harmony bar at which the modulation takes effect.", R::Compiled, "MG-152"));
     v.push_back(c("harmony.lock", K::Field, "/harmonies/*/locks/*", "LOCK BARS 2..3", "Marks harmony bars as locked chord events; recompiles and patches never change them.", R::Compiled, "MG-152", {"LOCK BAR 2"}));
@@ -149,10 +149,10 @@ std::vector<ConstructInfo> build() {
             {"drop3", "Intent: third-highest voice dropped an octave."},
             {"spread", "Intent: wide spacing across registers."}});
     values("cadence", "/harmonies/*/cadences/*/type", "CADENCE ", R::Validated, "MG-152",
-           {{"authentic", "The cadence bar must move dominant to tonic (mgl.harm.cadence_mismatch otherwise)."},
-            {"half", "The cadence bar must end on the dominant."},
-            {"plagal", "The cadence bar must move subdominant to tonic."},
-            {"deceptive", "The cadence bar must move dominant to a chord other than the tonic."}});
+           {{"authentic", "The cadence bar must move dominant to tonic (mgl.harm.cadence_mismatch otherwise); the melody lands on the tonic by step."},
+            {"half", "The cadence bar must end on the dominant; the melody lands on its root or fifth."},
+            {"plagal", "The cadence bar must move subdominant to tonic; the melody lands on the tonic."},
+            {"deceptive", "The cadence bar must move dominant to a chord other than the tonic; the melody lands on the tonic by step."}});
     values("transform", "/themes/*/transforms/*/op", "TRANSFORM ", R::Compiled, "MG-153",
            {{"transpose", "Shifts every pitch by SEMITONES."},
             {"invert", "Mirrors pitches around AXIS."},

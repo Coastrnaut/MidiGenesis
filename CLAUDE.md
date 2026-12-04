@@ -33,29 +33,49 @@ Engineering plans, round folders, release, security, research register and repor
   subagents; keep native builds, gate runs, ledger updates and commits serialized in the main thread.
   Tune for throughput: run about 6 worktree agents at once on disjoint subsystems and start the next batch
   as soon as one is merged. Agents check each feature with a build plus the feature's own tests
-  (`ctest -R ...`) and the core-only build; the lead merges a batch and runs ONE full gate on clean main
+  (`ctest -R ...`) and the full Release ctest; the lead merges a batch and runs ONE full gate on clean main
   for the whole batch, recording every ID of the batch from that manifest.
   **Keep all ~6 slots full at all times**: when an agent finishes, launch its replacement in the same turn
   BEFORE merging or gating its work; keep a ready queue of next features with briefs; an unrecorded predecessor
   is not a blocker (disjoint files plus a divergence note); gates and CI never hold a slot empty. Check the
   running agent count at every notification.
-- **Gates skip the Debug tests**: always use
-  `scripts/run-gates.ps1 -Steps "configure,build-debug,build-release,test-release,core-configure,core-build-release,core-test-release"`
-  (Debug is still built as a compile check; owner 2026-12-03: core tests run on the Release core build, ~45 s instead
-  of ~210 s, and the Debug core build is left to CI). Test presets run ctest in parallel (`jobs` 16); mark any test that shares
+- **Gates skip Debug**: always use
+  `scripts/run-gates.ps1 -Steps "configure,build-release,test-release,core-configure,core-build-release,core-test-release"`
+  (owner 2026-12-04: the local gate no longer builds Debug; CI keeps the Debug compile check for the full and the core
+  build. Owner 2026-12-03: core tests run on the Release core build). CI skips docs-only pushes (docs/lab/**,
+  specs/rp-*/**, top-level *.md) and caches compiles with sccache on CI only. Round 5 scope is frozen (owner
+  2026-12-04): new fixes get Round 6 IDs. After each merge run `ctest --preset windows-msvc-release -R
+  "^(governance|docs)\." -j 8` on main. Test presets run ctest in parallel (`jobs` 16); mark any test that shares
   files with others `RUN_SERIAL`.
-- **Speed rules (owner, 2026-11-30)**: worktree agents build Release + the Qt-free core only (no Debug build; the
+- **Speed rules (owner, 2026-11-30)**: worktree agents build Release only (no Debug build; the
   lead gate and CI still compile Debug). Research/design-only features (no C++/CMake changes) skip native builds and
   run only their Python checkers plus `ctest --preset windows-msvc-release -R "^(governance|docs)\."`. The core-only
   test presets exclude the build-independent `governance.*`/`docs.*` Python checks (they run in the Release suite).
   Agent cap: 6 build-heavy agents plus up to 2 doc/research-only agents. Owner 2026-12-03: agents build and test with at most 8
   jobs (`-j 8`, ctest `-j 8`) at below-normal priority (`cmd //c "start /belownormal /wait /b cmake --build ... -j 8"`,
   children inherit it) so a running gate keeps the CPU; scripts start at most 4 helper processes at once (process-start failures 0xc0000142 seen under load).
-  Owner 2026-12-01: agents build and test the Qt-free core with the `windows-msvc-core-release` presets (a Debug core
-  build is ~25 GB per worktree); the lead gate and CI keep the Debug core build.
+  B6 (owner, 2026-12-03): agents never build or test the `windows-msvc-core*` presets; gates build and test the
+  Release core and CI keeps the Debug core. The Qt-free rule stays guarded by the configure-time mg_core link check
+  and CTest `governance.qt_free_core`.
+- **Cycle-time rules (owner, 2026-12-04; items 1-5 and 7-9 approved, item 6 rejected)**:
+  1. The batch gate runs in its own worktree on a pinned commit (`run-gates.ps1 -Worktree/-Commit`); merges to main
+     continue while it runs.
+  2. Agents run the full Release ctest after their final `git merge main`, before reporting.
+  3. The lead skips local re-verification when a branch already contains current main and has a green full-suite
+     log; the gate is the backstop.
+  4. A spec or plan edit that changes no FR/SC id gets a wording note (`ledger.py wording`) instead of a re-gate.
+  5. Batch gates run on a schedule (about every 2 h), not when everything is ready. Lesson 2026-12-04: MG-621/638/639
+     sat merged but unrecorded for hours because a fixed gate failure was not re-gated while more branches were
+     merged. The moment a gate failure is fixed, re-gate that commit in a gate worktree and keep merging meanwhile;
+     at every notification, if no gate runs and main has unrecorded merged features, start one.
+  6. A failing batch gate still blocks the whole batch (per-feature recording despite unrelated failures rejected).
+  7. Features estimated over 3 h are split; the largest are scheduled first.
+  8. A change to a passed feature becomes a new MG ID (or next round), never a reopen.
+  9. sccache with one shared cache dir across slots, opt-in, installed by hand by the owner; the build never
+     downloads it.
 - **Warm build slots (owner, 2026-12-03)**: build-heavy agents work in persistent slots
   (`.claude/worktrees/slot-1..8`) instead of fresh worktrees, so their builds are incremental. The lead prepares a
-  slot with `scripts/agent_slot.ps1 -Slot N -Branch <branch> [-Core]`, spawns the agent without worktree isolation and
+  slot with `scripts/agent_slot.ps1 -Slot N -Branch <branch>` (no `-Core`, see B6), spawns the agent without worktree isolation and
   tells it to work only in that slot's absolute path. After merging, the lead runs `agent_slot.ps1 -Slot N -Release`
   and deletes the branch; the slot and its build trees stay (`-List` shows the slots). `CMAKE_SUPPRESS_REGENERATION`
   is ON in the presets, so builds never re-run CMake by themselves: re-run `cmake --preset ...` after changing any
