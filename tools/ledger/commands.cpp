@@ -1,0 +1,1096 @@
+// Ports of the writing and change-judging commands of scripts/ledger.py (MG-838, R6-262). Function and variable names
+// follow ledger.py (cmd_record, cmd_set, cmd_wording, cmd_lint, lint_transitions, cmd_extend, plan_extend,
+// round_records, id_map_notes, proposal_notes, build_record, build_manifest, _id_problems) and premerge_check.py
+// (frozen_findings, resolve, blob_ids, wording_ok, note_names) so the two can be read side by side.
+#include "commands.h"
+
+#include "canon.h"
+#include "clock.h"
+#include "output.h"
+#include "process.h"
+#include "pyfmt.h"
+#include "sha256.h"
+#include "text.h"
+#include "validate.h"
+
+#include <algorithm>
+#include <cmath>
+#include <cstdio>
+#include <map>
+#include <set>
+#include <system_error>
+
+namespace mgledger {
+
+namespace {
+
+const std::set<std::string> STATES = {"pending", "in_progress", "pass", "blocked", "failed"};
+const char* const WORDING_DOCS[] = {"spec.md", "plan.md"};
+
+Value emptyArray() {
+    Value v;
+    v.kind = Value::Kind::Array;
+    return v;
+}
+
+Value emptyObject() {
+    Value v;
+    v.kind = Value::Kind::Object;
+    return v;
+}
+
+std::string strip(const std::string& s) {
+    return u32ToWtf8(pyStrip(wtf8ToU32(s)));
+}
+
+bool truthyOpt(const Value* v) {
+    return v && pyTruthy(*v);
+}
+
+bool eqOpt(const Value* a, const Value* b) {
+    Value none;
+    return pyEq(a ? *a : none, b ? *b : none);
+}
+
+std::string strOpt(const Value* v) {
+    return v ? pyStr(*v) : std::string("None");
+}
+
+bool isStr(const Value* v, const char* s) {
+    return v && v->isString() && v->text == s;
+}
+
+// d[key] for assignment targets that must exist (KeyError otherwise)
+Value& itemMut(Value& v, std::string_view key) {
+    if (!v.isObject()) throw PythonError("TypeError: object is not subscriptable by str");
+    Value* p = v.find(key);
+    if (!p) throw PythonError("KeyError: '" + std::string(key) + "'");
+    return *p;
+}
+
+// `item in container`
+bool pyContains(const Value& container, const Value& item) {
+    switch (container.kind) {
+    case Value::Kind::Array:
+        for (const auto& x : container.arr)
+            if (pyEq(x, item)) return true;
+        return false;
+    case Value::Kind::Object: {
+        std::string k = pyHashKey(item);
+        for (const auto& m : container.obj)
+            if (pyHashKey(Value::str(m.key)) == k) return true;
+        return false;
+    }
+    case Value::Kind::String:
+        if (!item.isString()) throw PythonError("TypeError: 'in <string>' requires string as left operand");
+        return container.text.find(item.text) != std::string::npos;
+    default: throw PythonError("TypeError: argument of type is not iterable");
+    }
+}
+
+// int(x or 0)
+long long pyIntOr0(const Value* v) {
+    if (!truthyOpt(v)) return 0;
+    switch (v->kind) {
+    case Value::Kind::Bool: return v->b ? 1 : 0;
+    case Value::Kind::Int: return std::strtoll(v->text.c_str(), nullptr, 10);
+    case Value::Kind::Float:
+        if (std::isnan(v->f) || std::isinf(v->f)) throw PythonError("ValueError: cannot convert float to integer");
+        return static_cast<long long>(std::trunc(v->f));
+    case Value::Kind::String: return pyIntOfString(v->text);
+    default: throw PythonError("TypeError: int() argument must be a string or a number");
+    }
+}
+
+// find(d, fid): SystemExit("unknown feature ...") on stderr, exit 1
+Value& findFeature(Value& d, const std::string& fid) {
+    Value& feats = itemMut(d, "features");
+    if (!feats.isArray()) throw PythonError("TypeError: features is not a list");
+    Value want = Value::str(fid);
+    for (Value& f : feats.arr)
+        if (pyEq(pyItem(f, "id"), want)) return f;
+    throw PythonError("unknown feature " + fid);
+}
+
+Value& notesSetdefault(Value& f) {
+    if (!f.find("notes")) f.set("notes", emptyArray());
+    Value& n = *f.find("notes");
+    if (!n.isArray()) throw PythonError("AttributeError: notes has no append");
+    return n;
+}
+
+// Python's Path(s).is_absolute() for a str value; TypeError for other values
+bool specPathAbsolute(const Value& sp) {
+    return pathFromUtf8(pyRequireStr(sp, "spec_path")).is_absolute();
+}
+
+// bound_start(f)
+std::optional<std::string> boundStart(const Value& f, const fs::path& root) {
+    const Value* spv = pyGet(f, "spec_path");
+    if (!truthyOpt(spv)) return std::nullopt;
+    if (specPathAbsolute(*spv)) return std::nullopt;
+    auto bytes = readFileBytes(root / pathFromUtf8(spv->text) / "started.json");
+    std::error_code ec;
+    if (!bytes || fs::is_directory(root / pathFromUtf8(spv->text) / "started.json", ec)) return std::nullopt;
+    if (!decodeUtf8Strict(*bytes)) return std::nullopt;
+    Value j;
+    try {
+        j = parse(universalNewlines(*bytes));
+    } catch (const ParseError&) {
+        return std::nullopt;
+    }
+    if (!j.isObject()) return std::nullopt;
+    const Value* v = j.find("started_utc");
+    if (!v || !v->isString() || v->text.empty()) return std::nullopt;
+    return v->text;
+}
+
+// fill_started(f)
+void fillStarted(Value& f, const fs::path& root) {
+    if (!truthyOpt(pyGet(f, "started_utc"))) {
+        auto v = boundStart(f, root);
+        if (v) f.set("started_utc", Value::str(*v));
+    }
+}
+
+// _fnum / premerge num: int of MG-(\d+), -1 otherwise
+long long fnum(const Value* fid) {
+    if (!truthyOpt(fid)) return -1;
+    if (!fid->isString()) throw PythonError("TypeError: expected string");
+    const std::string& s = fid->text;
+    if (s.size() < 4 || s.compare(0, 3, "MG-") != 0) return -1;
+    for (size_t i = 3; i < s.size(); ++i)
+        if (!isPyDigit(static_cast<unsigned char>(s[i]))) return -1;
+    return pyIntOfString(s.substr(3));
+}
+
+std::string mg(long long n) {
+    std::string t = std::to_string(n);
+    if (t.size() < 3) t = std::string(3 - t.size(), '0') + t;
+    return "MG-" + t;
+}
+
+std::string joinStr(const std::vector<std::string>& v, const std::string& sep) {
+    std::string s;
+    for (size_t i = 0; i < v.size(); ++i) {
+        if (i) s += sep;
+        s += v[i];
+    }
+    return s;
+}
+
+// read_text(encoding="utf-8") + json.loads: nullopt plus Python's error text on OSError/ValueError
+std::optional<Value> readJson(const fs::path& p, const std::string& shown, std::string& err, bool sig = false) {
+    std::error_code ec;
+    auto bytes = readFileBytes(p);
+    if (!bytes || fs::is_directory(p, ec)) {
+        err = "[Errno 2] No such file or directory: " + pyReprString(shown);
+        return std::nullopt;
+    }
+    std::string b = *bytes;
+    if (sig && b.size() >= 3 && b.compare(0, 3, "\xEF\xBB\xBF") == 0) b.erase(0, 3);
+    if (!decodeUtf8Strict(b)) {
+        err = "'utf-8' codec can't decode the file";
+        return std::nullopt;
+    }
+    try {
+        return parse(universalNewlines(b));
+    } catch (const ParseError& e) {
+        err = e.what();
+        return std::nullopt;
+    }
+}
+
+}  // namespace
+
+// ---------------------------------------------------------------------------------------------------------- record
+
+int cmdRecord(const Paths& P, const RecordArgs& a) {
+    LoadedLedger L = loadLedger(P.ledger);
+    Value& f = findFeature(L.doc, a.id);
+    std::string err;
+    std::optional<Value> mo = readJson(pathFromUtf8(a.manifest), a.manifest, err, true);
+    if (!mo) throw PythonError("cannot read the manifest: " + err);
+    const Value& m = *mo;
+    if (a.replace) {
+        f.set("checks", emptyArray());
+        f.set("evidence", emptyArray());
+    }
+    f.set("source_revision", pyItem(m, "source_revision"));
+    const Value& steps = pyItem(m, "steps");
+    std::vector<Value> stepList = pyIter(steps);
+    for (const Value& s : stepList) {
+        Value kept = emptyArray();
+        for (const Value& c : pyIter(itemMut(f, "checks"))) {
+            bool drop = pyEq(pyItem(c, "name"), pyItem(s, "name")) && eqOpt(pyGet(c, "run_id"), &pyItem(m, "run_id"));
+            if (!drop) kept.arr.push_back(c);
+        }
+        Value check = emptyObject();
+        check.set("name", pyItem(s, "name"));
+        check.set("command", pyItem(s, "command"));
+        check.set("exit_code", pyItem(s, "exit_code"));
+        check.set("log", pyItem(s, "log"));
+        check.set("log_sha256", pyItem(s, "log_sha256"));
+        const Value* kind = pyGet(m, "kind");
+        check.set("kind", kind ? *kind : Value::str("native-windows"));
+        check.set("run_id", pyItem(m, "run_id"));
+        check.set("tests", a.tests ? Value::str(*a.tests) : Value::null());
+        kept.arr.push_back(std::move(check));
+        f.set("checks", std::move(kept));
+    }
+    // rel = str(Path(a.manifest).resolve().relative_to(ROOT)).replace("\\", "/")
+    std::error_code ec;
+    fs::path mp = fs::weakly_canonical(fs::absolute(pathFromUtf8(a.manifest), ec), ec);
+    fs::path root = fs::weakly_canonical(P.root, ec);
+    auto mi = mp.begin();
+    for (auto ri = root.begin(); ri != root.end(); ++ri, ++mi) {
+        if (ri->empty()) continue;  // a trailing separator element
+        if (mi == mp.end() || *mi != *ri)
+            throw PythonError("ValueError: the manifest is not in the subpath of the repository root");
+    }
+    std::vector<std::string> parts;
+    for (; mi != mp.end(); ++mi)
+        if (!mi->empty()) parts.push_back(pathToUtf8(*mi));
+    std::string rel = parts.empty() ? std::string(".") : joinStr(parts, "/");
+    Value& ev = itemMut(f, "evidence");
+    if (!pyContains(ev, Value::str(rel))) {
+        if (!ev.isArray()) throw PythonError("AttributeError: evidence has no append");
+        ev.arr.push_back(Value::str(rel));
+    }
+    // f["attempts"] = f.get("attempts", 0) + 1
+    const Value* at = pyGet(f, "attempts");
+    Value na;
+    if (!at) {
+        na = Value::integer(1);
+    } else if (at->kind == Value::Kind::Int || at->kind == Value::Kind::Bool) {
+        long long x = at->kind == Value::Kind::Bool ? (at->b ? 1 : 0) : std::strtoll(at->text.c_str(), nullptr, 10);
+        na = Value::integer(x + 1);
+    } else if (at->kind == Value::Kind::Float) {
+        na.kind = Value::Kind::Float;
+        na.f = at->f + 1.0;
+    } else {
+        throw PythonError("TypeError: attempts + 1");
+    }
+    f.set("attempts", std::move(na));
+    fillStarted(f, P.root);
+    const std::string now = nowIso();
+    f.set("updated_utc", Value::str(now));
+    saveLedger(P.ledger, L.doc, L.crlf, nowIso());
+    printLine("recorded " + std::to_string(stepList.size()) + " checks for " + a.id);
+    return 0;
+}
+
+// ------------------------------------------------------------------------------------------------------------- set
+
+int cmdSet(const Paths& P, const SetArgs& a) {
+    LoadedLedger L = loadLedger(P.ledger);
+    Value& f = findFeature(L.doc, a.id);
+    if (!STATES.count(a.state)) throw PythonError("invalid state " + a.state);
+    Value old = pyItem(f, "state");
+    if (pyEq(old, Value::str("pass")) && a.state != "pass") {
+        std::string reason = strip(a.reopenOwner.value_or(""));
+        if (reason.empty()) {
+            printLine("REFUSED " + a.id + ": is pass; a passed feature is never reopened. Use a new MG ID or the next "
+                      "round for further work (owner override: --reopen-owner \"<reason>\")");
+            return 1;
+        }
+        notesSetdefault(f).arr.push_back(
+            Value::str("owner reopen " + nowIso() + " (pass -> " + a.state + "): " + reason));
+    }
+    f.set("state", Value::str(a.state));
+    if (a.blocker) f.set("blocker", Value::str(*a.blocker));
+    if (a.next) f.set("next_action", Value::str(*a.next));
+    if (a.divergence) f.set("divergence", Value::str(*a.divergence));
+    if (a.note && !a.note->empty()) notesSetdefault(f).arr.push_back(Value::str(*a.note));
+    fillStarted(f, P.root);
+    if (a.state == "in_progress" && !truthyOpt(pyGet(f, "started_utc"))) f.set("started_utc", Value::str(nowIso()));
+    f.set("updated_utc", Value::str(nowIso()));
+    std::vector<std::string> errs;
+    const std::string prefix = a.id + ":";
+    for (auto& e : validateLedger(L.doc, P))
+        if (e.compare(0, prefix.size(), prefix) == 0) errs.push_back(e);
+    if (!errs.empty()) {
+        for (const auto& e : errs) printArgs({"REFUSED", e});
+        return 1;
+    }
+    saveLedger(P.ledger, L.doc, L.crlf, nowIso());
+    printLine(a.id + ": " + pyStr(old) + " -> " + a.state);
+    return 0;
+}
+
+// --------------------------------------------------------------------------------------------------------- wording
+
+int cmdWording(const Paths& P, const WordingArgs& a) {
+    LoadedLedger L = loadLedger(P.ledger);
+    Value& f = findFeature(L.doc, a.id);
+    const std::string note = strip(a.note);
+    if (note.empty()) throw PythonError("wording: --note must not be empty");
+    const Value* rev = pyGet(f, "source_revision");
+    const Value* spv = pyGet(f, "spec_path");
+    if (!truthyOpt(rev)) {
+        printLine("REFUSED " + a.id + ": no gated revision (source_revision) to compare against");
+        return 1;
+    }
+    if (!truthyOpt(spv) || specPathAbsolute(*spv)) {
+        printLine("REFUSED " + a.id + ": no repository-relative spec_path");
+        return 1;
+    }
+    if (!rev->isString()) throw PythonError("TypeError: source_revision is not a str (not reproduced)");
+    const std::string sp = spv->text;
+    const Value revV = *rev;
+    std::string change = idSetChangeAt(P.root, sp, revV.text);
+    if (!change.empty()) {
+        printLine("REFUSED " + a.id + ": " + change +
+                  "; a requirement change is not wording: re-gate (or use a new MG ID)");
+        return 1;
+    }
+    Value blobs = emptyObject();
+    for (const char* doc : WORDING_DOCS) {
+        auto b = docBlobAt(P.root, sp + "/" + doc);
+        blobs.set(doc, b ? Value::str(*b) : Value::null());
+    }
+    Value wn = emptyObject();
+    wn.set("note", Value::str(note));
+    wn.set("source_revision", revV);
+    wn.set("blobs", std::move(blobs));
+    wn.set("utc", Value::str(nowIso()));
+    f.set("wording_note", std::move(wn));
+    f.set("updated_utc", Value::str(nowIso()));
+    saveLedger(P.ledger, L.doc, L.crlf, nowIso());
+    printLine(a.id + ": wording note recorded for spec.md/plan.md at gated revision " + pySliceTo(revV.text, 10));
+    return 0;
+}
+
+// ------------------------------------------------------------------------------------------------------------ lint
+
+namespace {
+
+struct Finding {
+    std::string code, id, path, detail;
+};
+
+struct UsageError : std::runtime_error {
+    using std::runtime_error::runtime_error;
+};
+
+// premerge_check.git(): stdout decoded as UTF-8 with errors="replace" (universal newlines), not stripped
+std::string gitUtf8(const fs::path& root, const std::vector<std::string>& args,
+                    const std::optional<std::string>& in = std::nullopt) {
+    ProcessResult r = runGit(root, args, in);
+    if (r.rc != 0) {
+        std::string what;
+        for (size_t i = 0; i < args.size() && i < 3; ++i) what += (i ? " " : "") + args[i];
+        throw UsageError("git " + what + " failed");
+    }
+    return u32ToWtf8(decodeUtf8Replace(universalNewlines(r.out)));
+}
+
+// premerge_check.resolve()
+std::string resolveRev(const fs::path& root, const std::string& ref) {
+    auto [rc, out] = gitRunLocale(root, {"rev-parse", "--verify", "--quiet", ref + "^{commit}"});
+    if (rc != 0 || out.empty()) throw UsageError("unknown revision " + ref);
+    return out;
+}
+
+// premerge_check.blob_ids() for one spec (default batch-check format: "<id> <type> <size>" or "<spec> missing")
+std::optional<std::string> blobId(const fs::path& root, const std::string& spec) {
+    std::string out = gitUtf8(root, {"cat-file", "--batch-check"}, spec + "\n");
+    size_t nl = out.find('\n');
+    std::string line = out.substr(0, nl);
+    std::vector<std::u32string> parts = pySplitWs(wtf8ToU32(line));
+    if (parts.size() == 3 && parts[1] == U"blob") return u32ToWtf8(parts[0]);
+    return std::nullopt;
+}
+
+// premerge_check.wording_ok()
+bool wordingOk(const Value& f, const std::string& rel, const std::optional<std::string>& blob) {
+    const Value* note = pyGet(f, "wording_note");
+    Value empty = emptyObject();
+    const Value& n = truthyOpt(note) ? *note : empty;
+    if (!(rel == "spec.md" || rel == "plan.md")) return false;
+    if (!eqOpt(pyGet(n, "source_revision"), pyGet(f, "source_revision"))) return false;
+    if (!blob) return false;
+    const Value* blobs = pyGet(n, "blobs");
+    const Value& b = truthyOpt(blobs) ? *blobs : empty;
+    Value bv = Value::str(*blob);
+    return eqOpt(pyGet(b, rel), &bv);
+}
+
+bool isAmendment(const std::string& rel) {
+    // ^amendments/\d{3}\.md$
+    const std::string pre = "amendments/";
+    if (rel.size() != pre.size() + 6 || rel.compare(0, pre.size(), pre) != 0) return false;
+    for (size_t i = pre.size(); i < pre.size() + 3; ++i)
+        if (!isPyDigit(static_cast<unsigned char>(rel[i]))) return false;
+    return rel.compare(pre.size() + 3, 3, ".md") == 0;
+}
+
+// premerge_check.frozen_findings(repo, "HEAD", led, frm)
+std::vector<Finding> frozenFindings(const fs::path& root, const Value& led, long long frm) {
+    const std::string sha = resolveRev(root, "HEAD");
+    std::vector<Finding> out;
+    for (const Value& f : pyIter(pyItem(led, "features"))) {
+        if (!isStr(pyGet(f, "state"), "pass")) continue;
+        const Value& id = pyItem(f, "id");
+        if (fnum(&id) < frm) continue;
+        const Value* spv = pyGet(f, "spec_path");
+        const Value* src = pyGet(f, "source_revision");
+        const std::string fid = pyStr(id);
+        if (!truthyOpt(src) || !truthyOpt(spv)) {
+            out.push_back({"NO-REVISION", fid, truthyOpt(spv) ? pyStr(*spv) : "-",
+                           "pass without source_revision or spec_path"});
+            continue;
+        }
+        const std::string sp = pyStr(*spv);
+        if (!src->isString()) throw PythonError("TypeError: source_revision is not a str (not reproduced)");
+        std::string srcSha;
+        try {
+            srcSha = resolveRev(root, src->text);
+        } catch (const UsageError&) {
+            out.push_back({"NO-REVISION", fid, sp, "gated revision " + pySliceTo(src->text, 10) + " not found"});
+            continue;
+        }
+        if (!spv->isString()) throw PythonError("TypeError: spec_path is not a str");
+        std::string diff = gitUtf8(root, {"diff", "--name-status", "--no-renames", srcSha, sha, "--", sp + "/"});
+        const size_t spLen = wtf8ToU32(sp).size();
+        size_t a = 0;
+        while (a < diff.size()) {
+            size_t b = diff.find('\n', a);
+            if (b == std::string::npos) b = diff.size();
+            std::string line = diff.substr(a, b - a);
+            a = b + 1;
+            if (pyStrip(wtf8ToU32(line)).empty()) continue;
+            size_t tab = line.find('\t');
+            if (tab == std::string::npos) throw PythonError("ValueError: not enough values to unpack");
+            std::string status = line.substr(0, tab), path = line.substr(tab + 1);
+            std::string rel = pySliceFrom(path, spLen + 1);
+            if (isAmendment(rel) && status == "A") {
+                bool named = false;
+                const Value* notes = pyGet(f, "notes");
+                if (truthyOpt(notes))
+                    for (const Value& n : pyIter(*notes))
+                        if (pyStr(n).find(rel) != std::string::npos) named = true;
+                if (!named) out.push_back({"AMENDMENT-UNREFERENCED", fid, path, "amendment not named in the ledger notes"});
+                continue;
+            }
+            if ((rel == "spec.md" || rel == "plan.md") && status == "M") {
+                if (wordingOk(f, rel, blobId(root, sha + ":" + path))) continue;
+            }
+            if (status.empty()) throw PythonError("IndexError: string index out of range");
+            std::string what = status[0] == 'A' ? "added" : status[0] == 'M' ? "changed" : status[0] == 'D' ? "removed" : status;
+            out.push_back({"FROZEN-DRIFT", fid, path, what + " after gated revision " + pySliceTo(src->text, 10)});
+        }
+    }
+    return out;
+}
+
+// lint_transitions(before, after, frm)
+std::vector<Finding> lintTransitions(const Value& before, const Value& after, long long frm, const fs::path& root) {
+    std::map<std::string, const Value*> old;
+    const std::vector<Value> beforeFeatures = pyIter(pyItem(before, "features"));  // `old` points into it
+    for (const Value& f : beforeFeatures) old[pyHashKey(pyItem(f, "id"))] = &f;
+    std::vector<Finding> out;
+    for (const Value& f : pyIter(pyItem(after, "features"))) {
+        const Value& fidV = pyItem(f, "id");
+        auto it = old.find(pyHashKey(fidV));
+        const Value* b = it == old.end() ? nullptr : it->second;
+        const std::string fid = pyStr(fidV);
+        if (b) {
+            if (isStr(pyGet(*b, "state"), "pass") && !isStr(pyGet(f, "state"), "pass")) {
+                const Value* fn = pyGet(f, "notes");
+                const Value* bn = pyGet(*b, "notes");
+                Value emptyL = emptyArray();
+                const Value& bnotes = truthyOpt(bn) ? *bn : emptyL;
+                bool reason = false;
+                if (truthyOpt(fn))
+                    for (const Value& n : pyIter(*fn))
+                        if (!pyContains(bnotes, n) && !pyStrip(wtf8ToU32(pyStr(n))).empty()) reason = true;
+                if (!reason)
+                    out.push_back({"REOPEN-NO-REASON", fid, "pass -> " + strOpt(pyGet(f, "state")),
+                                   "no new notes entry gives a reason"});
+            }
+            if (pyIntOr0(pyGet(f, "attempts")) > pyIntOr0(pyGet(*b, "attempts"))) {
+                std::set<std::string> runsB;
+                const Value* bc = pyGet(*b, "checks");
+                if (truthyOpt(bc))
+                    for (const Value& c : pyIter(*bc)) {
+                        const Value* r = pyGet(c, "run_id");
+                        runsB.insert(pyHashKey(r ? *r : Value{}));
+                    }
+                bool newRun = false;
+                const Value* fc = pyGet(f, "checks");
+                if (truthyOpt(fc))
+                    for (const Value& c : pyIter(*fc)) {
+                        const Value* r = pyGet(c, "run_id");
+                        if (truthyOpt(r) && !runsB.count(pyHashKey(*r))) {
+                            newRun = true;
+                            break;
+                        }
+                    }
+                if (!newRun)
+                    out.push_back({"ATTEMPT-NO-GATE", fid,
+                                   "attempts " + strOpt(pyGet(*b, "attempts")) + " -> " + strOpt(pyGet(f, "attempts")),
+                                   "no check with a new gate run_id"});
+            }
+        }
+        const Value* bs = b ? pyGet(*b, "state") : nullptr;
+        bool leftPending = !b || !bs || bs->isNull() || isStr(bs, "pending");
+        const Value* fs_ = pyGet(f, "state");
+        bool fPending = !fs_ || fs_->isNull() || isStr(fs_, "pending");
+        if (fnum(&fidV) >= frm && leftPending && !fPending && !truthyOpt(pyGet(f, "started_utc")) &&
+            !boundStart(f, root)) {
+            const Value* spv = pyGet(f, "spec_path");
+            out.push_back({"NO-START", fid, truthyOpt(spv) ? pyStr(*spv) : "-",
+                           "started_utc missing in the record and started.json"});
+        }
+    }
+    return out;
+}
+
+bool isListFeatures(const Value& d) {
+    const Value* f = pyGet(d, "features");
+    return f && f->isArray();
+}
+
+}  // namespace
+
+int cmdLint(const Paths& P, const LintArgs& a) {
+    Value after, before;
+    try {
+        try {
+            after = loadLedger(P.ledger).doc;
+        } catch (const PythonError& e) {
+            throw UsageError(e.what());
+        }
+        if (a.before) {
+            std::string err;
+            auto v = readJson(pathFromUtf8(*a.before), *a.before, err);
+            if (!v) throw UsageError(err);
+            before = std::move(*v);
+        } else {
+            std::pair<int, std::string> r;
+            try {
+                r = gitRunLocale(P.root, {"show", a.base + ":.autonomy/ledger.json"});
+            } catch (const PythonError& e) {
+                throw UsageError(e.what());
+            }
+            if (r.first != 0) throw UsageError("cannot read " + a.base + ":.autonomy/ledger.json");
+            try {
+                before = parse(r.second);
+            } catch (const ParseError& e) {
+                throw UsageError(e.what());
+            }
+        }
+        if (!isListFeatures(before) || !isListFeatures(after)) throw UsageError("ledger without a features list");
+    } catch (const UsageError& e) {
+        std::fprintf(stderr, "lint: ERROR unreadable ledger: %s\n", e.what());
+        return 2;
+    }
+    std::vector<Finding> findings = lintTransitions(before, after, a.from, P.root);
+    if (!a.noFrozen) {
+        try {
+            auto fz = frozenFindings(P.root, after, a.from);
+            findings.insert(findings.end(), fz.begin(), fz.end());
+        } catch (const UsageError& e) {
+            std::fprintf(stderr, "lint: ERROR %s\n", e.what());
+            return 2;
+        }
+    }
+    for (const auto& x : findings) printLine(x.code + " " + x.id + " " + x.path + " (" + x.detail + ")");
+    printLine(std::string("ledger lint: ") + (findings.empty() ? "OK" : "FAIL") + " (" +
+              std::to_string(findings.size()) + " finding(s))");
+    return findings.empty() ? 0 : 1;
+}
+
+// ---------------------------------------------------------------------------------------------------------- extend
+
+namespace {
+
+// REAL_GATES of ledger.py (the sub-gate scope of a new record)
+const std::map<std::string, std::string>& realGates() {
+    static const std::map<std::string, std::string> g = {
+        {"MG-063", "real local Qwen run"}, {"MG-070", "real Text2midi inference"},
+        {"MG-071", "real MIDI-LLM inference"}, {"MG-072", "real MIDI-GPT inference"},
+        {"MG-073", "real anticipatory model inference"}, {"MG-074", "real Magenta audio preview"},
+        {"MG-075", "installed native backend benchmark"}, {"MG-092", "real rendered audio comparison"},
+        {"MG-093", "human blind listening"}, {"MG-098", "approved SoundFont + FluidSynth"},
+        {"MG-099", "real audio device smoke"}, {"MG-104", "observed DAW imports"},
+        {"MG-119", "manual accessibility review"}, {"MG-123", "clean Windows VM launch"},
+        {"MG-127", "human listening review"}, {"MG-128", "real model hybrid run"},
+        {"MG-129", "real overnight campaign"}, {"MG-130", "real VisualCore/projectM integration"},
+        {"MG-135", "clean machine install"}, {"MG-142", "real CI and MusicXML validation"},
+        {"MG-181", "real Claude and local Qwen run"}, {"MG-201", "real Claude MCP client session"},
+        {"MG-285", "human blind listening"}, {"MG-286", "real model and human comparison"},
+        {"MG-287", "human metric validation"}, {"MG-294", "real speaker and approved instrument validation"},
+        {"MG-295", "actual DAW import"}, {"MG-296", "real VisualCore/projectM integration"},
+        {"MG-298", "real authorized Claude smoke"}, {"MG-299", "clean Windows VM"},
+        {"MG-302", "native actual GUI screenshot inventory"}, {"MG-314", "native measured task baseline"},
+        {"MG-351", "optional actual hardware power-cut validation; simulated tests separate"},
+        {"MG-375", "approved real Claude/Qwen full-song run"}, {"MG-429", "native GPU and remote desktop evidence"},
+        {"MG-431", "native visual/interaction smoke"}, {"MG-496", "approved real Claude/Qwen smoke if needed"},
+        {"MG-521", "actual MIDI input device"}, {"MG-523", "actual MIDI output device"},
+        {"MG-526", "actual speaker/DAW validation as available"}, {"MG-540", "owner Narrator walkthrough"},
+        {"MG-541", "owner accessibility walkthrough"}, {"MG-567", "clean machine transfer if available"},
+        {"MG-569", "owner feedback/listening, optional"}, {"MG-571", "owner release approvals and real validation"},
+        {"MG-579", "clean Windows VM and distribution rights"},
+        {"MG-607", "approved real Claude and local Qwen connect run within the owner spend cap"},
+        {"MG-608", "owner Narrator checks"}, {"MG-609", "owner visual review of native screenshots"},
+        {"MG-642", "approved real Claude and local Qwen song and album production run within a new owner spend cap"},
+    };
+    return g;
+}
+
+const char* const NEXT_ACTION_NEW = "bind feature and execute actual SpecKit workflow";
+const char* const ROUND6_PROPOSAL_KEYS[] = {"speckit_prompts", "paper_claims", "theme", "experiments",
+                                            "evidence_expected", "files", "kind", "cost"};
+
+struct RoundCfg {
+    long long round, first, last, baseline;
+    std::string plan, historicalPlan, manifest, ownerPlan, format, requiresRound, audit, scopeNote, idMap;
+    std::vector<std::string> amendments;  // cfg["amendments"] keys, in order (unique)
+};
+
+std::optional<RoundCfg> roundCfg(long long r, const Paths& P) {
+    if (r == 4)
+        return RoundCfg{4, 582, 610, 581, "autocreator.md",
+                        "docs/lab/engineering/rounds/archive/autocreator-round3.md",
+                        "docs/lab/engineering/rounds/round4/ledger-append.json",
+                        "docs/lab/engineering/rounds/round4/round4-plan.md",
+                        "midigenesis.round4.ledger_append_provenance", "", "round4_migration_check.py",
+                        "Round 4 (AI-first studio) owner authorized 2026-12-01; the 581 prior records are preserved "
+                        "exactly as data (digest baseline_records_sha256 at baseline_revision); 29 new records "
+                        "appended pending by `ledger.py extend --round 4`; never re-append.",
+                        "", {"MG-611"}};
+    if (r == 5)
+        return RoundCfg{5, 612, 643, 611, "autocreator.md",
+                        "docs/lab/engineering/rounds/archive/autocreator-round4.md",
+                        "docs/lab/engineering/rounds/round5/ledger-append.json",
+                        "docs/lab/engineering/rounds/round5/round5-plan.md",
+                        "midigenesis.round5.ledger_append_provenance", "round4", "round5_migration_check.py",
+                        "Round 5 (full songs and albums with Claude and Qwen) owner approved 2026-12-03; the 611 "
+                        "prior records (Round 4 owner amendment MG-611 included) are preserved exactly as data "
+                        "(digest baseline_records_sha256 at baseline_revision); 32 new records appended pending by "
+                        "`ledger.py extend --round 5`; never re-append.",
+                        "", {}};
+    if (r == 6) {
+        std::vector<std::string> am;
+        for (const auto& a : round6Amendments(P))
+            for (const auto& i : a.ids)
+                if (std::find(am.begin(), am.end(), i) == am.end()) am.push_back(i);
+        return RoundCfg{6, 644, 827, 643, "docs/lab/engineering/autocreator.md",
+                        "docs/lab/engineering/rounds/archive/autocreator-round5.md",
+                        "docs/lab/engineering/rounds/round6/ledger-append.json", "docs/lab/round6/round6-plan.md",
+                        "midigenesis.round6.ledger_append_provenance", "round5", "round6_migration_check.py",
+                        "Round 6 owner started after MG-643; the 643 prior records are preserved exactly as data "
+                        "(digest baseline_records_sha256 at baseline_revision); 184 new records appended pending by "
+                        "`ledger.py extend --round 6` with MG ids assigned in the proposal's mg_order; never "
+                        "re-append.",
+                        "docs/lab/engineering/rounds/round6/id-map.json", am};
+    }
+    return std::nullopt;
+}
+
+// _strip_period(str(s).strip())
+std::string stripPeriod(const std::string& s) {
+    std::string t = strip(s);
+    if (!t.empty() && t.back() == '.') t.pop_back();
+    return t;
+}
+
+// build_record(e)
+Value buildRecord(const PlanFeature& e) {
+    Value r = emptyObject();
+    r.set("id", Value::str(e.id));
+    r.set("name", Value::str(e.name));
+    r.set("phase", e.phase ? Value::str(*e.phase) : Value::null());
+    Value preds = emptyArray();
+    for (const auto& p : e.predecessors) preds.arr.push_back(Value::str(p));
+    r.set("predecessors", std::move(preds));
+    r.set("slug", e.hasPredecessors ? Value::str(e.slug) : Value::null());
+    std::string n = e.id.substr(3);
+    long long num = pyIntOfString(n);
+    std::string nn = std::to_string(num);
+    if (nn.size() < 3) nn = std::string(3 - nn.size(), '0') + nn;
+    r.set("spec_path", Value::str("specs/" + nn + "-" + (e.hasPredecessors ? e.slug : std::string("None"))));
+    r.set("scope", Value::str(stripPeriod(e.hasPredecessors ? e.scope : "")));
+    r.set("acceptance", Value::str(stripPeriod(e.hasPredecessors ? e.acceptance : "")));
+    r.set("state", Value::str("pending"));
+    r.set("attempts", Value::integer(0));
+    r.set("source_revision", Value::null());
+    r.set("started_utc", Value::null());
+    r.set("updated_utc", Value::null());
+    r.set("checks", emptyArray());
+    r.set("evidence", emptyArray());
+    r.set("blocker", Value::null());
+    r.set("divergence", Value::null());
+    r.set("notes", emptyArray());
+    Value rv = emptyObject();
+    auto g = realGates().find(e.id);
+    if (g != realGates().end()) {
+        rv.set("state", Value::str("pending"));
+        rv.set("scope", Value::str(g->second));
+        rv.set("evidence", emptyArray());
+        rv.set("note", Value::null());
+    } else {
+        rv.set("state", Value::str("not_applicable"));
+    }
+    r.set("real_validation", std::move(rv));
+    r.set("next_action", Value::str(NEXT_ACTION_NEW));
+    return r;
+}
+
+// _id_problems(got, expected, label)
+std::vector<std::string> idProblems(const std::vector<std::string>& got, const std::vector<std::string>& expected,
+                                    const std::string& label) {
+    if (got == expected) return {};
+    std::vector<std::string> errs;
+    std::vector<std::pair<std::string, int>> seen;
+    for (const auto& i : got) {
+        auto it = std::find_if(seen.begin(), seen.end(), [&](const auto& p) { return p.first == i; });
+        if (it == seen.end()) seen.emplace_back(i, 1);
+        else ++it->second;
+    }
+    auto inSeen = [&](const std::string& i) {
+        return std::any_of(seen.begin(), seen.end(), [&](const auto& p) { return p.first == i; });
+    };
+    for (const auto& i : expected)
+        if (!inSeen(i)) errs.push_back(i + " missing from " + label);
+    for (const auto& [i, n] : seen)
+        if (n > 1) errs.push_back(i + " duplicate in " + label + " (" + std::to_string(n) + " times)");
+    for (const auto& [i, n] : seen)
+        if (std::find(expected.begin(), expected.end(), i) == expected.end()) {
+            if (expected.empty()) throw PythonError("IndexError: list index out of range");
+            errs.push_back(i + " unexpected in " + label + " (expected " + expected.front() + ".." + expected.back() + ")");
+        }
+    if (errs.empty()) {
+        size_t k = 0;
+        while (k < got.size() && k < expected.size() && got[k] == expected[k]) ++k;
+        errs.push_back(got[k] + " out of order in " + label + " at position " + std::to_string(k + 1) + " (expected " +
+                       expected[k] + ")");
+    }
+    return errs;
+}
+
+// proposal_notes(entry)
+std::vector<std::string> proposalNotes(const Value& e) {
+    std::vector<std::string> out = {"R6 id: " + pyItem(e, "r6").text};
+    for (const char* k : ROUND6_PROPOSAL_KEYS) {
+        const Value* v = e.find(k);
+        if (!v) continue;
+        out.push_back(std::string("R6 proposal ") + k + ": " + (v->isString() ? v->text : dumpCompact(*v, false, false)));
+    }
+    return out;
+}
+
+// id_map_notes(cfg, ids)
+std::pair<std::map<std::string, std::vector<std::string>>, std::vector<std::string>>
+idMapNotes(const RoundCfg& cfg, const std::vector<std::string>& ids, const Paths& P) {
+    fs::path p = pathFromUtf8(cfg.idMap);
+    if (!p.is_absolute()) p = P.root / p;
+    std::string err;
+    auto m = readJson(p, pathToUtf8(p), err);
+    if (!m) return {{}, {"id map " + cfg.idMap + " unreadable (" + err + ")"}};
+    std::map<std::string, std::vector<std::string>> by;
+    const Value* feats = pyGet(*m, "features");
+    if (truthyOpt(feats)) {
+        for (const Value& e : pyIter(*feats)) {
+            if (!e.isObject()) continue;
+            const Value* mgv = e.find("mg");
+            if (mgv && (mgv->isArray() || mgv->isObject())) throw PythonError("TypeError: unhashable type");
+            if (mgv && mgv->isString() && by.count(mgv->text))
+                return {{}, {mgv->text + " appears twice in the Round " + std::to_string(cfg.round) + " id map"}};
+            const Value* r6 = e.find("r6");
+            if (mgv && mgv->isString() && r6 && r6->isString()) by[mgv->text] = proposalNotes(e);
+        }
+    }
+    std::vector<std::string> errs;
+    for (const auto& i : ids)
+        if (!by.count(i)) errs.push_back(i + " is not in the Round " + std::to_string(cfg.round) + " id map");
+    return {by, errs};
+}
+
+bool mgIdAtLeast3(const std::string& s) {
+    if (s.size() < 6 || s.compare(0, 3, "MG-") != 0) return false;
+    for (size_t i = 3; i < s.size(); ++i)
+        if (!isPyDigit(static_cast<unsigned char>(s[i]))) return false;
+    return true;
+}
+
+// round_records(plan, prior_ids, cfg)
+std::pair<std::vector<Value>, std::vector<std::string>> roundRecords(const std::vector<PlanFeature>& plan,
+                                                                     const std::vector<Value>& priorIds,
+                                                                     const RoundCfg& cfg, const Paths& P) {
+    std::vector<std::string> errs;
+    const size_t n = static_cast<size_t>(cfg.baseline);
+    bool same = std::min(n, plan.size()) == priorIds.size();
+    for (size_t i = 0; same && i < priorIds.size(); ++i) same = pyEq(priorIds[i], Value::str(plan[i].id));
+    if (!same) errs.push_back("plan MG-001.." + mg(cfg.baseline) + " differ from the prior ledger IDs");
+    const long long skipN = static_cast<long long>(cfg.amendments.size());
+    std::vector<const PlanFeature*> entries;
+    for (size_t i = n; i < plan.size(); ++i) {
+        const auto& e = plan[i];
+        if (std::find(cfg.amendments.begin(), cfg.amendments.end(), e.id) != cfg.amendments.end()) continue;
+        if (mgIdAtLeast3(e.id) && pyIntOfString(e.id.substr(3)) > cfg.last + skipN) continue;
+        entries.push_back(&e);
+    }
+    std::vector<std::string> got, expected;
+    for (auto* e : entries) got.push_back(e->id);
+    for (long long i = cfg.first; i <= cfg.last; ++i) expected.push_back(mg(i));
+    auto ip = idProblems(got, expected, "the Round " + std::to_string(cfg.round) + " plan");
+    errs.insert(errs.end(), ip.begin(), ip.end());
+    std::set<std::string> known;
+    for (const auto& v : priorIds) known.insert(pyHashKey(v));
+    for (auto* e : entries) {
+        if (!e->hasPredecessors) errs.push_back(e->id + " has no dependency line in the plan");
+        for (const auto& p : e->predecessors)
+            if (!known.count("S" + p))
+                errs.push_back(e->id + ": predecessor " + p + " is unknown or not earlier in the plan");
+        known.insert("S" + e->id);
+    }
+    std::map<std::string, std::vector<std::string>> notes;
+    if (errs.empty() && !cfg.idMap.empty()) std::tie(notes, errs) = idMapNotes(cfg, got, P);
+    if (!errs.empty()) return {{}, errs};
+    std::vector<Value> records;
+    for (auto* e : entries) {
+        Value r = buildRecord(*e);
+        Value nl = emptyArray();
+        auto it = notes.find(e->id);
+        if (it != notes.end())
+            for (const auto& s : it->second) nl.arr.push_back(Value::str(s));
+        r.set("notes", std::move(nl));
+        records.push_back(std::move(r));
+    }
+    return {records, {}};
+}
+
+// build_manifest(records, cfg)
+Value buildManifest(const std::vector<Value>& records, const RoundCfg& cfg) {
+    Value m = emptyObject();
+    m.set("format", Value::str(cfg.format));
+    m.set("historical_count", Value::integer(cfg.baseline));
+    m.set("new_count", Value::integer(static_cast<long long>(records.size())));
+    m.set("cumulative_count", Value::integer(cfg.baseline + static_cast<long long>(records.size())));
+    m.set("plan", Value::str(cfg.plan));
+    m.set("owner_plan", Value::str(cfg.ownerPlan));
+    m.set("warning", Value::str("Applied once by the lead with `python scripts/ledger.py extend --round " +
+                                std::to_string(cfg.round) +
+                                "`; never re-append. Historical entries are authoritative in .autonomy/ledger.json."));
+    Value f = emptyArray();
+    f.arr = records;
+    m.set("features", std::move(f));
+    return m;
+}
+
+std::vector<Value> mgRange(long long from, long long to) {
+    std::vector<Value> v;
+    for (long long i = from; i <= to; ++i) v.push_back(Value::str(mg(i)));
+    return v;
+}
+
+bool listEq(const std::vector<Value>& a, const std::vector<Value>& b) {
+    if (a.size() != b.size()) return false;
+    for (size_t i = 0; i < a.size(); ++i)
+        if (!pyEq(a[i], b[i])) return false;
+    return true;
+}
+
+// plan_extend(d, plan, manifest, baseline_rev, cfg)
+std::pair<std::optional<Value>, std::vector<std::string>> planExtend(const Value& d,
+                                                                     const std::vector<PlanFeature>& plan,
+                                                                     const Value& manifest,
+                                                                     const std::string& baselineRev,
+                                                                     const RoundCfg& cfg, const Paths& P) {
+    const std::string key = "round" + std::to_string(cfg.round);
+    const long long n = cfg.baseline;
+    const std::string R = std::to_string(cfg.round);
+    if (d.find(key))
+        return {std::nullopt, {key + " already declared; the Round " + R + " records were appended already "
+                                     "(never re-append)"}};
+    std::vector<std::string> errs;
+    std::vector<Value> ids;
+    const Value* fv = pyGet(d, "features");
+    if (fv)
+        for (const Value& f : pyIter(*fv)) {
+            const Value* id = pyGet(f, "id");
+            ids.push_back(id ? *id : Value{});
+        }
+    std::vector<std::string> later;
+    for (const auto& i : ids)
+        if (i.isString() && mgIdAtLeast3(i.text) && pyIntOfString(i.text.substr(3)) >= cfg.first) later.push_back(i.text);
+    if (!later.empty())
+        errs.push_back(later.size() == 1 ? later[0] + " already in the ledger"
+                                         : later.front() + ".." + later.back() + " already in the ledger (" +
+                                               std::to_string(later.size()) + " records)");
+    if (later.empty() && !listEq(ids, mgRange(1, n)))
+        errs.push_back("prior ledger is not MG-001.." + mg(n) + " in order (" + std::to_string(ids.size()) + " records)");
+    if (!cfg.requiresRound.empty()) {
+        const Value* rq = pyGet(d, cfg.requiresRound);
+        if (!rq || !rq->isObject()) {
+            errs.push_back(cfg.requiresRound + " is not declared; the prior round must be appended first");
+        } else if (later.empty()) {
+            auto am = round6Amendments(P);
+            auto dt = declaredTotal(d, am);
+            if (!dt || *dt != n)
+                errs.push_back("the ledger declares " + (dt ? std::to_string(*dt) : std::string("None")) +
+                               " records, expected " + std::to_string(n) + " before Round " + R);
+        }
+    }
+    if (!errs.empty()) return {std::nullopt, errs};
+    auto [records, rerrs] = roundRecords(plan, ids, cfg, P);
+    if (!rerrs.empty()) return {std::nullopt, rerrs};
+    Value want = buildManifest(records, cfg);
+    for (const char* k : {"format", "historical_count", "new_count", "cumulative_count"}) {
+        const Value* have = pyGet(manifest, k);
+        if (!eqOpt(have, want.find(k)))
+            errs.push_back(std::string("manifest ") + k + ": " + (have ? pyRepr(*have) : std::string("None")) +
+                           ", expected " + pyRepr(*want.find(k)));
+    }
+    const Value* mfv = pyGet(manifest, "features");
+    std::vector<Value> mf = truthyOpt(mfv) ? pyIter(*mfv) : std::vector<Value>{};
+    std::vector<Value> mids, rids;
+    for (const auto& f : mf) {
+        const Value* id = pyGet(f, "id");
+        mids.push_back(id ? *id : Value{});
+    }
+    for (const auto& r : records) rids.push_back(*r.find("id"));
+    if (!listEq(mids, rids)) {
+        errs.push_back("manifest records are not " + mg(cfg.first) + ".." + mg(cfg.last) + " in order");
+    } else {
+        for (size_t i = 0; i < mf.size(); ++i) {
+            const Value& m = mf[i];
+            const Value& r = records[i];
+            if (canon(m) == canon(r)) continue;
+            std::set<std::string> keys;
+            for (const auto& x : m.obj) keys.insert(x.key);
+            for (const auto& x : r.obj) keys.insert(x.key);
+            std::vector<std::string> diff;
+            Value none;
+            for (const auto& k : keys) {
+                const Value* a = m.find(k);
+                const Value* b = r.find(k);
+                if (canon(a ? *a : none) != canon(b ? *b : none)) diff.push_back(k);
+            }
+            errs.push_back(r.find("id")->text + " differs from manifest (" + joinStr(diff, ", ") + ")");
+        }
+    }
+    if (!errs.empty()) return {std::nullopt, errs};
+    const Value& feats = pyItem(d, "features");
+    std::vector<std::string> before;
+    for (const auto& f : feats.arr) before.push_back(canon(f));
+    Value out = d;
+    Value& of = itemMut(out, "features");
+    for (const auto& r : records) of.arr.push_back(r);
+    const std::string featCanon = canon(feats);
+    if (featCanon.find("\xED\xA0") != std::string::npos || featCanon.find("\xED\xB0") != std::string::npos)
+        throw PythonError("UnicodeEncodeError: surrogates not allowed");
+    Value blk = emptyObject();
+    blk.set("baseline_revision", Value::str(baselineRev));
+    blk.set("baseline_count", Value::integer(n));
+    blk.set("new_count", Value::integer(static_cast<long long>(records.size())));
+    blk.set("baseline_records_sha256", Value::str(sha256Hex(featCanon)));
+    blk.set("plan", Value::str(cfg.plan));
+    blk.set("historical_plan", Value::str(cfg.historicalPlan));
+    blk.set("append_manifest", Value::str(cfg.manifest));
+    blk.set("owner_plan", Value::str(cfg.ownerPlan));
+    blk.set("scope_note", Value::str(cfg.scopeNote));
+    out.set(key, std::move(blk));
+    for (const auto& e : validateLedger(out, P)) errs.push_back("validator: " + e);
+    const Value& nf = *out.find("features");
+    for (size_t i = 0; i < nf.arr.size() && i < before.size(); ++i)
+        if (canon(nf.arr[i]) != before[i]) errs.push_back(pyStr(pyItem(nf.arr[i], "id")) + ": prior record would change");
+    if (!errs.empty()) return {std::nullopt, errs};
+    return {out, {}};
+}
+
+}  // namespace
+
+int cmdExtend(const Paths& P, const ExtendArgs& a) {
+    auto cfgOpt = roundCfg(a.round, P);
+    if (!cfgOpt) {
+        std::fprintf(stderr, "extend: only --round 4 or 5 or 6 is supported (got %lld)\n", a.round);
+        return 2;
+    }
+    const RoundCfg& cfg = *cfgOpt;
+    const std::string manShown = (a.manifest && !a.manifest->empty())
+                                     ? pyPathStr(*a.manifest)
+                                     : pyPathStr(pathToUtf8(P.root) + "/" + cfg.manifest);
+    const fs::path manPath = (a.manifest && !a.manifest->empty()) ? pathFromUtf8(*a.manifest) : P.root / pathFromUtf8(cfg.manifest);
+    const std::vector<PlanFeature> plan = parseSpec(P);
+    if (a.writeManifest || a.checkManifest) {
+        std::vector<Value> prior = mgRange(1, cfg.baseline);
+        auto [records, errs] = roundRecords(plan, prior, cfg, P);
+        for (const auto& e : errs) printArgs({"REFUSED", e});
+        if (!errs.empty()) return 1;
+        Value man = buildManifest(records, cfg);
+        const std::string text = dumpIndent2(man) + "\n";
+        if (a.writeManifest) {
+            std::error_code ec;
+            fs::create_directories(manPath.parent_path(), ec);
+            if (!writeFileBytes(manPath, text)) throw PythonError("OSError: cannot write the manifest");
+            printLine("wrote " + manShown + " (" + std::to_string(records.size()) + " records)");
+            return 0;
+        }
+        std::string err;
+        auto cur = readJson(manPath, manShown, err);
+        if (!cur) {
+            printLine("STALE " + manShown + ": unreadable (" + err + ")");
+            return 1;
+        }
+        if (canon(*cur) != canon(man)) {
+            printLine("STALE " + manShown + " differs from the plan; run `ledger.py extend --round " +
+                      std::to_string(cfg.round) + " --write-manifest`");
+            return 1;
+        }
+        printLine("manifest up to date (" + std::to_string(records.size()) + " records)");
+        return 0;
+    }
+    std::vector<std::string> errs;
+    std::string err;
+    Value manifest = emptyObject();
+    if (auto m = readJson(manPath, manShown, err)) manifest = std::move(*m);
+    else errs.push_back("manifest " + manShown + " unreadable (" + err + ")");
+    auto [rc, rev] = gitRunLocale(P.root, {"rev-parse", "--verify", "--quiet", a.baselineRev + "^{commit}"});
+    if (rc != 0 || rev.empty()) errs.push_back("baseline revision " + a.baselineRev + " not found");
+    LoadedLedger L = loadLedger(P.ledger);
+    // uncommitted_change(LEDGER, current, committed): only for the repository ledger
+    std::error_code ec;
+    if (fs::weakly_canonical(P.ledger, ec) == fs::weakly_canonical(P.root / ".autonomy" / "ledger.json", ec)) {
+        ProcessResult shown = runGit(P.root, {"show", "HEAD:.autonomy/ledger.json"});
+        auto cur = readFileBytes(P.ledger);
+        bool changed = true;
+        if (shown.rc == 0 && cur) {
+            std::string c = shown.out, out;
+            for (size_t i = 0; i < c.size(); ++i) {
+                if (c[i] == '\r' && i + 1 < c.size() && c[i + 1] == '\n') continue;
+                out.push_back(c[i]);
+            }
+            changed = decodeUtf8Replace(out) != decodeUtf8Replace(universalNewlines(*cur));
+        }
+        if (changed)
+            errs.push_back("repository ledger has uncommitted changes; commit it first so the baseline revision "
+                           "reproduces it");
+    }
+    std::optional<Value> out;
+    if (errs.empty()) std::tie(out, errs) = planExtend(L.doc, plan, manifest, rev, cfg, P);
+    if (!errs.empty()) {
+        for (const auto& e : errs) printArgs({"REFUSED", e});
+        printLine("extend refused (" + std::to_string(errs.size()) + " problem(s)); nothing written");
+        return 1;
+    }
+    const Value& nf = *out->find("features");
+    const size_t newCount = nf.arr.size() - static_cast<size_t>(cfg.baseline);
+    const std::string span = pyStr(pyItem(nf.arr[static_cast<size_t>(cfg.baseline)], "id")) + ".." +
+                             pyStr(pyItem(nf.arr.back(), "id"));
+    if (a.dryRun) {
+        printLine("dry run: would append " + std::to_string(newCount) + " records (" + span + "); nothing written");
+        return 0;
+    }
+    saveLedger(P.ledger, *out, L.crlf, nowIso());
+    printLine("extended round " + std::to_string(cfg.round) + ": " + std::to_string(newCount) + " records appended (" +
+              span + "); " + std::to_string(cfg.baseline) + " prior records unchanged");
+    printLine("next: python -I scripts/feature_evidence.py; python scripts/ledger.py owner-review --write; "
+              "python -I scripts/" + cfg.audit + " check");
+    return 0;
+}
+
+}  // namespace mgledger

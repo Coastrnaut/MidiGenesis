@@ -288,12 +288,8 @@ private:
 
     void err(const std::string& e) { errs_.push_back(e); }
 
-    // _git_run: stdout decoded with the locale and stripped
     GitAnswer gitRun(const std::vector<std::string>& args, const std::optional<std::string>& in = std::nullopt) const {
-        ProcessResult r = runGit(root_, args, in);
-        auto dec = decodeLocale(universalNewlines(r.out));
-        if (!dec) throw PythonError("UnicodeDecodeError: git output");
-        return {r.rc, u32ToWtf8(pyStrip(*dec))};
+        return gitRunLocale(root_, args, in);
     }
 
     GitAnswer git(const std::vector<std::string>& args) {
@@ -319,8 +315,8 @@ private:
     void dependencyRules();
     void round2Rules(const Value& f, bool haveGit);
     std::string wordingDriftProblem(const Value& f, const std::string& rev, const std::string& sp);
-    std::string idSetChange(const std::string& sp, const std::string& rev);
-    std::optional<std::string> docBlob(const std::string& rel) const;
+    std::string idSetChange(const std::string& sp, const std::string& rev) { return idSetChangeAt(root_, sp, rev); }
+    std::optional<std::string> docBlob(const std::string& rel) const { return docBlobAt(root_, rel); }
     std::shared_ptr<Value> readManifest(const fs::path& p);
 };
 
@@ -730,13 +726,6 @@ void Validator::round2Rules(const Value& f, bool haveGit) {
     }
 }
 
-std::optional<std::string> Validator::docBlob(const std::string& rel) const {
-    if (!isFile(root_ / pathFromUtf8(rel))) return std::nullopt;
-    auto [rc, out] = gitRun({"hash-object", "--", rel});
-    if (rc != 0) return std::nullopt;
-    return out;
-}
-
 std::string Validator::wordingDriftProblem(const Value& f, const std::string& rev, const std::string& sp) {
     const Value* note = pyGet(f, "wording_note");
     if (!truthyOpt(note)) return "a wording-only change needs `ledger.py wording ID --note TEXT`; otherwise re-gate";
@@ -756,9 +745,30 @@ std::string Validator::wordingDriftProblem(const Value& f, const std::string& re
     return change.empty() ? std::string() : change + "; not a wording change, re-gate";
 }
 
-std::string Validator::idSetChange(const std::string& sp, const std::string& rev) {
+}  // namespace
+
+// _git_run: stdout decoded with the locale and stripped
+std::pair<int, std::string> gitRunLocale(const fs::path& root, const std::vector<std::string>& args,
+                                         const std::optional<std::string>& in) {
+    ProcessResult r = runGit(root, args, in);
+    auto dec = decodeLocale(universalNewlines(r.out));
+    if (!dec) throw PythonError("UnicodeDecodeError: git output");
+    return {r.rc, u32ToWtf8(pyStrip(*dec))};
+}
+
+// doc_blob(): git blob hash of the working-tree file; nullopt when the file is absent
+std::optional<std::string> docBlobAt(const fs::path& root, const std::string& rel) {
+    std::error_code ec;
+    if (!fs::is_regular_file(root / pathFromUtf8(rel), ec)) return std::nullopt;
+    auto [rc, out] = gitRunLocale(root, {"hash-object", "--", rel});
+    if (rc != 0) return std::nullopt;
+    return out;
+}
+
+// id_set_change()
+std::string idSetChangeAt(const fs::path& root_, const std::string& sp, const std::string& rev) {
     const std::string rel = sp + "/spec.md";
-    auto [rc, old] = gitRun({"show", rev + ":" + rel});
+    auto [rc, old] = gitRunLocale(root_, {"show", rev + ":" + rel});
     if (rc != 0) return "spec.md is missing at gated revision " + pySliceTo(rev, 10);
     fs::path curPath = root_ / pathFromUtf8(rel);
     std::u32string cur = isFile(curPath) ? readTextReplace(curPath) : std::u32string();
@@ -787,8 +797,6 @@ std::string Validator::idSetChange(const std::string& sp, const std::string& rev
     }
     return "FR/SC id set changed (" + s + ")";
 }
-
-}  // namespace
 
 std::vector<std::string> validateLedger(const Value& d, const Paths& paths) {
     Validator v(d, paths);

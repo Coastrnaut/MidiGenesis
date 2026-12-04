@@ -23,4 +23,28 @@ if(Python3_EXECUTABLE)
                 "-DREPO=${PROJECT_SOURCE_DIR}" "-DSCRATCH=${CMAKE_BINARY_DIR}/ledger_cpp/negative"
                 -P "${_mg_ledger_dir}/negative.cmake")
     set_tests_properties(governance.r6_ledger_cpp_negative PROPERTIES TIMEOUT 300 LABELS "governance;ledger_cpp")
+
+    # MG-838 (R6-262): record (with extend), set (with wording) and lint differentials; every case sets its own
+    # arguments (CASE_ARGS). Write commands run on platform-newline copies with one fixed clock for both tools.
+    set(_mg_ledger_now "2026-12-04T12:00:00+00:00")
+    file(GLOB _mg_ledger_record_cases CONFIGURE_DEPENDS "${_mg_ledger_dir}/cases/record/[0-9]*.cmake")
+    list(SORT _mg_ledger_record_cases)
+    mg_ledger_diff_command(_mg_ledger_record_cmd NAME record_diff COMMAND record CASES ${_mg_ledger_record_cases}
+        NATIVE_EOL WRITES FIXED_NOW "${_mg_ledger_now}" REPORT "${CMAKE_BINARY_DIR}/ledger_cpp/record_diff-report.md")
+    add_test(NAME governance.r6_ledger_cpp_record_diff COMMAND ${_mg_ledger_record_cmd})
+    set_tests_properties(governance.r6_ledger_cpp_record_diff PROPERTIES TIMEOUT 900 LABELS "governance;ledger_cpp")
+
+    file(GLOB _mg_ledger_set_cases CONFIGURE_DEPENDS "${_mg_ledger_dir}/cases/set/[0-9]*.cmake")
+    list(SORT _mg_ledger_set_cases)
+    mg_ledger_diff_command(_mg_ledger_set_cmd NAME set_diff COMMAND set CASES ${_mg_ledger_set_cases}
+        NATIVE_EOL WRITES FIXED_NOW "${_mg_ledger_now}" REPORT "${CMAKE_BINARY_DIR}/ledger_cpp/set_diff-report.md")
+    add_test(NAME governance.r6_ledger_cpp_set_diff COMMAND ${_mg_ledger_set_cmd})
+    set_tests_properties(governance.r6_ledger_cpp_set_diff PROPERTIES TIMEOUT 900 LABELS "governance;ledger_cpp")
+
+    file(GLOB _mg_ledger_lint_cases CONFIGURE_DEPENDS "${_mg_ledger_dir}/cases/lint/[0-9]*.cmake")
+    list(SORT _mg_ledger_lint_cases)
+    mg_ledger_diff_command(_mg_ledger_lint_cmd NAME lint_diff COMMAND lint CASES ${_mg_ledger_lint_cases}
+        FIXED_NOW "${_mg_ledger_now}" REPORT "${CMAKE_BINARY_DIR}/ledger_cpp/lint_diff-report.md")
+    add_test(NAME governance.r6_ledger_cpp_lint_diff COMMAND ${_mg_ledger_lint_cmd})
+    set_tests_properties(governance.r6_ledger_cpp_lint_diff PROPERTIES TIMEOUT 900 LABELS "governance;ledger_cpp")
 endif()

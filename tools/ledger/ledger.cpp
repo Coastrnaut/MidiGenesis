@@ -147,6 +147,54 @@ std::string serializeLedger(const Value& doc, bool crlf) {
     return out;
 }
 
+void saveLedger(const fs::path& ledger, Value& doc, bool crlf, const std::string& now) {
+    doc.set("updated_utc", Value::str(now));
+    fs::path tmp = ledger;
+    tmp.replace_extension(".json.tmp");
+    if (!writeFileBytes(tmp, serializeLedger(doc, crlf))) throw PythonError("OSError: cannot write " + pathToUtf8(tmp));
+    std::error_code ec;
+    fs::rename(tmp, ledger, ec);
+    if (ec) throw PythonError("OSError: cannot replace " + pathToUtf8(ledger));
+}
+
+std::string pyPathStr(const std::string& s) {
+    const char sep = static_cast<char>(fs::path::preferred_separator);
+    std::string in = s;
+    for (char& c : in)
+        if (c == '/' || c == '\\') c = (c == '\\' && sep == '/') ? c : sep;
+    // split, drop "." and empty components (keeping a leading separator pair for UNC names)
+    std::string lead;
+    size_t i = 0;
+    if (in.size() >= 2 && in[0] == sep && in[1] == sep && sep != '/') {
+        lead = std::string(2, sep);
+        i = 2;
+    } else if (!in.empty() && in[0] == sep) {
+        lead = std::string(1, sep);
+        i = 1;
+    }
+    std::vector<std::string> parts;
+    std::string cur;
+    for (; i <= in.size(); ++i) {
+        if (i == in.size() || in[i] == sep) {
+            if (!cur.empty() && cur != ".") parts.push_back(cur);
+            cur.clear();
+        } else {
+            cur.push_back(in[i]);
+        }
+    }
+    std::string out = lead;
+    for (size_t k = 0; k < parts.size(); ++k) {
+        if (k) out.push_back(sep);
+        out += parts[k];
+        // a drive "C:" keeps its root separator
+        if (k == 0 && lead.empty() && parts[k].size() == 2 && parts[k][1] == ':' && sep != '/' && s.size() > 2 &&
+            (s[2] == '/' || s[2] == '\\') && parts.size() == 1)
+            out.push_back(sep);
+    }
+    if (out.empty()) out = ".";
+    return out;
+}
+
 // --- parse_spec -------------------------------------------------------------------------------------------------
 
 std::vector<PlanFeature> parseSpec(const Paths& paths) {
@@ -174,8 +222,12 @@ std::vector<PlanFeature> parseSpec(const Paths& paths) {
     const std::string slug = ". **Spec slug:** ";
     const std::string scope = ". **Scope:** ";
     const std::string accept = " **Acceptance:** ";
+    std::optional<std::string> curPhase;
     for (const std::string& line : splitLines(text)) {
-        if (startsWith(line, phase) && line.size() > phase.size()) continue;  // phase (not needed by validate)
+        if (startsWith(line, phase) && line.size() > phase.size()) {
+            curPhase = stripUtf8(line.substr(phase.size()));
+            continue;
+        }
         if (startsWith(line, head)) {
             // ^#### (MG-\d{3}) — (.+)$
             size_t i = head.size();
@@ -186,6 +238,8 @@ std::vector<PlanFeature> parseSpec(const Paths& paths) {
                 if (startsWith(rest, sep) && rest.size() > sep.size()) {
                     PlanFeature f;
                     f.id = line.substr(5, 6);
+                    f.name = stripUtf8(rest.substr(sep.size()));
+                    f.phase = curPhase;
                     feats.push_back(f);
                     continue;
                 }
@@ -203,9 +257,11 @@ std::vector<PlanFeature> parseSpec(const Paths& paths) {
             if (e == s || line.compare(e, scope.size(), scope) != 0) continue;
             size_t sc = e + scope.size();
             bool ok = false;
+            size_t ap = std::string::npos;
             for (size_t p = line.find(accept, sc + 1); p != std::string::npos; p = line.find(accept, p + 1)) {
                 if (p + accept.size() < line.size()) {
                     ok = true;
+                    ap = p;
                     break;
                 }
             }
@@ -213,6 +269,9 @@ std::vector<PlanFeature> parseSpec(const Paths& paths) {
             std::string d = stripUtf8(line.substr(g1, dot - g1));
             PlanFeature& f = feats.back();
             f.hasPredecessors = true;
+            f.slug = line.substr(s, e - s);
+            f.scope = stripUtf8(line.substr(sc, ap - sc));
+            f.acceptance = stripUtf8(line.substr(ap + accept.size()));
             f.predecessors.clear();
             if (d != "none") {
                 size_t a = 0;
