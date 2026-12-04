@@ -3,7 +3,8 @@
 Checks scripts/qt_attribution.py on synthetic Qt documentation and install trees (no Qt installation needed):
 generation from the deployed tree, coverage of every shipped Qt DLL and plugin (including the optional Qt OpenGL /
 OpenGLWidgets modules), refusal of unknown Qt files, incomplete pages, stale or tampered output, determinism, and
-the package rules that install the workspace CLI and the MCP server. Offline, standard library only.
+the package rules that install the workspace CLI and the MCP server, and (RP-178 F8-04) that every program a user
+guide tells the user to run is installed and required by the package check. Offline, standard library only.
 """
 import importlib.util
 import re
@@ -18,6 +19,11 @@ ROOT = Path(__file__).resolve().parents[2]
 TOOL = ROOT / "scripts" / "qt_attribution.py"
 CHECK_PACKAGE = ROOT / "scripts" / "check_package.py"
 INSTALL_RULES = ROOT / "cmake" / "MidiGenesisInstall.cmake"
+SBOM = ROOT / "scripts" / "sbom.py"
+GUIDES = ROOT / "docs" / "guides"
+SRC = ROOT / "src"
+# Build-only programs a guide may name without shipping them (none today).
+BUILD_TREE_ONLY = set()
 OUT_REL = "share/midigenesis/licenses/Qt-third-party-attributions.html"
 
 
@@ -170,11 +176,14 @@ class QtAttributionTest(unittest.TestCase):
         spec = importlib.util.spec_from_file_location("check_package", CHECK_PACKAGE)
         mod = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(mod)
-        for exe in ("bin/midigenesis_ws.exe", "bin/midigenesis_mcp.exe"):
+        for exe in ("bin/midigenesis_ws.exe", "bin/midigenesis_mcp.exe", "bin/midigenesis_ws_mcp.exe",
+                    "bin/midigenesis_visualhost.exe"):
             self.assertIn(exe, mod.REQUIRED)
         launched = " ".join(" ".join(c) for c in mod.LAUNCH_COMMANDS)
         self.assertIn("midigenesis_ws.exe --version", launched)
         self.assertIn("midigenesis_mcp.exe --version", launched)
+        self.assertIn("midigenesis_ws_mcp.exe --version", launched)
+        self.assertIn("midigenesis_visualhost.exe", launched)
         for rel in mod.REQUIRED:
             p = self.pkg / rel
             p.parent.mkdir(parents=True, exist_ok=True)
@@ -183,6 +192,14 @@ class QtAttributionTest(unittest.TestCase):
         self.generate()
         r = subprocess.run([sys.executable, "-I", str(CHECK_PACKAGE), str(self.pkg)], capture_output=True, text=True, timeout=120)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        # RP-178 F8-04: a tree without the workspace MCP server or the visualiser host is refused.
+        for rel in ("bin/midigenesis_ws_mcp.exe", "bin/midigenesis_visualhost.exe"):
+            data = (self.pkg / rel).read_bytes()
+            (self.pkg / rel).unlink()
+            r = subprocess.run([sys.executable, "-I", str(CHECK_PACKAGE), str(self.pkg)], capture_output=True, text=True, timeout=120)
+            self.assertNotEqual(r.returncode, 0)
+            self.assertIn(f"missing {rel}", r.stdout)
+            (self.pkg / rel).write_bytes(data)
         (self.pkg / "plugins" / "imageformats" / "qgif.dll").write_bytes(b"MZ")
         r = subprocess.run([sys.executable, "-I", str(CHECK_PACKAGE), str(self.pkg)], capture_output=True, text=True, timeout=120)
         self.assertNotEqual(r.returncode, 0)
@@ -196,6 +213,32 @@ class QtAttributionTest(unittest.TestCase):
         self.assertIn("qt_attribution.py", rules)
         self.assertNotIn("licenses-used-in-qt.html|Qt-third-party-attributions.html", rules)
         self.assertIn("InstallRequiredSystemLibraries", rules, "OD-2: app-local VC++ runtime DLLs stay")
+
+    def test_every_program_the_guides_name_is_installed(self):
+        """RP-178 F8-04: each program target a user guide names is installed, required, launched and in the SBOM."""
+        targets = set()
+        for cm in SRC.rglob("CMakeLists.txt"):
+            targets.update(re.findall(r"add_executable\((midigenesis[a-z_]*)\b", cm.read_text(encoding="utf-8")))
+        named = set()
+        for guide in GUIDES.glob("*.md"):
+            named.update(re.findall(r"\b(midigenesis(?:_[a-z_]+)?)\b", guide.read_text(encoding="utf-8")))
+        programs = sorted((targets & named) - BUILD_TREE_ONLY)
+        for must in ("midigenesis_ws_mcp", "midigenesis_visualhost"):
+            self.assertIn(must, programs)
+        rules = INSTALL_RULES.read_text(encoding="utf-8")
+        sbom = SBOM.read_text(encoding="utf-8")
+        spec = importlib.util.spec_from_file_location("check_package", CHECK_PACKAGE)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        launched = {c[0] for c in mod.LAUNCH_COMMANDS}
+        for prog in programs:
+            with self.subTest(program=prog):
+                self.assertRegex(rules, rf"install\(TARGETS {prog}\b")
+                self.assertIn(f"bin/{prog}.exe", mod.REQUIRED)
+                self.assertIn(f"{prog}.exe", launched)
+                self.assertIn(f'"bin/{prog}.exe"', sbom)
+        for prog in ("midigenesis_ws_mcp", "midigenesis_visualhost"):
+            self.assertRegex(rules, rf"qt_generate_deploy_app_script\(TARGET {prog}\b")
 
 
 if __name__ == "__main__":
