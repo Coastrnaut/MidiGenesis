@@ -105,7 +105,7 @@ the journey already connected or already fell back offline (those have their own
 ### Functional Requirements
 
 - **FR-001**: When the local look-up of Compose with AI ends with any result other than "found", the Connect Claude step MUST show that result's fixed sentence in its status line before the person types anything.
-- **FR-002**: In that case the Connect Claude step MUST offer an "Open AI settings" choice and a "Compose offline" choice next to the key field, each with a keyboard path and a screen-reader name; neither contacts a provider.
+- **FR-002**: In that case the Connect Claude step MUST offer an "Open AI settings" choice and a "Compose offline" choice next to the key field, each with a keyboard path and a screen-reader name; neither contacts a provider. The key field and Connect keep working as before (the sentence never blocks the Claude path).
 - **FR-003**: "Compose offline" MUST end the journey, restore the pre-journey state and then choose offline through the normal offline path (one announcement, never silent).
 - **FR-004**: "Open AI settings" MUST end the journey, restore the pre-journey state and open the AI settings.
 - **FR-005**: The studio connection journey MUST record the online-offer state at its start and, when the person cancels (Connect Claude step or local-model offer), restore it through the core withdraw step, with no announcement.
