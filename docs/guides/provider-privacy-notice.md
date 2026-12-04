@@ -71,9 +71,22 @@ approve.
 services (a proxy, plugins or MCP settings), and which model actually produced an answer. Local server retention
 is unknown to MidiGenesis; it depends on that program and its settings.
 
+**LM Studio's own prompt log:** LM Studio may keep its own log of your prompts and replies, controlled by the
+`logSensitiveData` server setting in its `http-server-config.json`. A research measurement (arXiv 2609.18526,
+Tables 10-11; one Ubuntu install of LM Studio 0.4.21, Windows not measured) found that setting on in the default
+configuration, with prompts still readable from LM Studio's plain-text log days later. MidiGenesis's transcript,
+redaction and deletion settings cover only MidiGenesis's own records; they do not cover that log. When you select or
+detect the local server, the consent text, the detection result and the AI settings privacy summary repeat this
+notice. MidiGenesis reads LM Studio's server settings file read-only (it never writes, creates or locks it) from
+`%USERPROFILE%\.lmstudio\.internal\http-server-config.json`, or the older
+`%USERPROFILE%\.cache\lm-studio\.internal\` location, and reports `logSensitiveData` as on or off; when the file is
+missing, unreadable or not understood it reports the state as unknown. Set `MIDIGENESIS_LMSTUDIO_SERVER_CONFIG` to
+another file to probe that one instead, or to an empty value to probe nothing.
+
 **What you can do:** keep Serve on Local Network off unless you need it; enable the server's authentication when it
 is reachable from other devices; leave MCP options off for the server MidiGenesis uses; review the server's own
-logging settings; use MidiGenesis "local only" mode to refuse remote endpoints.
+logging settings, turn `logSensitiveData` off there if you do not want prompt text in LM Studio's log, and clear that log
+in LM Studio when you delete work in MidiGenesis; use MidiGenesis "local only" mode to refuse remote endpoints.
 
 ## Approved server on another computer
 

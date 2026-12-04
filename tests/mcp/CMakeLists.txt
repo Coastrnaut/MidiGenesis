@@ -104,3 +104,11 @@ add_test(NAME mcp.tool_catalog_current
     COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:midigenesis_mcp> "-DDOC=${PROJECT_SOURCE_DIR}/docs/mcp/tool-catalog.md"
             -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/mcp_catalog_test.cmake")
 set_tests_properties(mcp.tool_catalog_current PROPERTIES PASS_REGULAR_EXPRESSION "mcp_catalog: OK")
+
+# MG-658 (R6-251): direct test of the mgl.registers input bounds (MG-638 FR-009) at both edges of each bound; Qt-free
+# (mg_mcp links only mg_core), every preset. Shown to fail on a planted defect (.autonomy/evidence/MG-658).
+mg_test_program(mg_core_tests r6_mcp_registers_bounds_check r6/hardening/mcp_registers_bounds_check.cpp)
+target_link_libraries(r6_mcp_registers_bounds_check PRIVATE mg_mcp)
+mg_apply_flags(r6_mcp_registers_bounds_check)
+add_test(NAME unit.mcp_mgl_registers_bounds COMMAND mg_core_tests r6_mcp_registers_bounds_check "${MG_FIXTURE_DIR}")
+set_tests_properties(unit.mcp_mgl_registers_bounds PROPERTIES PASS_REGULAR_EXPRESSION "r6_mcp_registers_bounds_check: OK" TIMEOUT 300)

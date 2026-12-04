@@ -338,7 +338,8 @@ void ProviderStudio::refresh() {
         const auto d = mg::ai::retentionDisclosure(m == Mode::Claude ? mg::ai::ProviderKind::Claude : mg::ai::ProviderKind::LocalCompatible,
                                                    qt::capabilitiesFor(models_->providerSettings()).remote);
         retentionNote_->setText(tr("%1 (facts checked on %2). Sent: %3.")
-                                    .arg(QString::fromStdString(d.summary), QString::fromStdString(d.checkedOn), req->dataCategories.join(", ")));
+                                    .arg(QString::fromStdString(d.summary), QString::fromStdString(d.checkedOn), req->dataCategories.join(", ")) +
+                                (req->localServerLogNote.isEmpty() ? QString() : QStringLiteral(" ") + req->localServerLogNote));
     } else {
         retentionNote_->setText(tr("Nothing is sent in this mode."));
     }

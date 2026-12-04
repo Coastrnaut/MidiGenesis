@@ -6,6 +6,7 @@
 #include <string>
 #include <vector>
 
+#include "midigenesis/ai/local_server_log.h"
 #include "midigenesis/ai/privacy.h"
 #include "midigenesis/ai/provider.h"
 
@@ -18,10 +19,13 @@ struct PrivacySummaryInput {
     std::string model;
     PrivacyPolicy policy;
     bool transcriptsStored = false;  // raw transcripts opt-in (Round 3 rule), encrypted, kept on this computer
+    // LocalCompatible only: LM Studio's logSensitiveData as read by the caller's probe (local_server_log.h); the summary
+    // then carries the "local_server_log" statement (LM Studio may keep its own prompt log, not covered by MidiGenesis).
+    PromptLogSetting localServerLog = PromptLogSetting::Unknown;
 };
 
 struct PrivacyStatement {
-    std::string id;    // stable: recipient, score_context, title, track_names, metadata, redaction, caps, raw_media, credential, retention, transcripts
+    std::string id;    // stable: recipient, score_context, title, track_names, metadata, redaction, caps, raw_media, credential, local_server_log, retention, transcripts
     std::string text;  // one sentence for the person
     bool sent = false; // true when the statement describes something that leaves this program
 };

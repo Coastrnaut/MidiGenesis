@@ -6,6 +6,7 @@
 
 #include "midigenesis/ai/privacy.h"
 #include "midigenesis/qt/llm.h"
+#include "midigenesis/qt/lmstudio_log.h"
 #include "midigenesis/qt/localserver.h"
 
 namespace mg::qt {
@@ -114,6 +115,7 @@ mg::ai::PrivacySummaryInput privacyInputFor(const ProviderSettings& s, const mg:
             const QUrl u(s.localEndpoint.trimmed());
             in.destination = (u.port() > 0 ? QStringLiteral("%1:%2").arg(u.host()).arg(u.port()) : u.host()).toStdString();
             in.model = s.localModel.toStdString();
+            in.localServerLog = probeLmStudioPromptLogSetting().setting;  // read-only; Unknown when not readable
             break;
         }
         case ProviderChoice::Offline: in.provider = mg::ai::ProviderKind::Offline; break;
