@@ -141,6 +141,8 @@ Every post hoc analysis is labelled exploratory, reads the saved run outputs, an
     (`tests/tools/real_validation.cpp`) already recorded `wall_ms` and `stop_reason` per call. Section 3.4 now names
     both, and adds that audit format 2 records `latency_ms` and `stop_reason_raw` since 71c309d2. No latency figure is
     reported or used in any claim, so no verdict or count changes.
+    *Note 2026-12-04 (UTC):* Section 3.4 now describes the pinned build only; the audit format 2 change (71c309d2) is
+    listed in Appendix A, Table A1.
 22. **2026-12-04 (UTC), X8 departures from its analysis plan (disclosure; no planned measure, verdict or evidence count
     changed).** X8 (RP-164) replays the 183 recorded MG-286 plans on the pinned build 6e97dd06.
     - Script timing: `exp/x8-plan.md` was committed before any measurement (582394f2, 2026-12-03 23:53:39 UTC), but the

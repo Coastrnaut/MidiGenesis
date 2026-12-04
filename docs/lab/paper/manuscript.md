@@ -334,7 +334,7 @@ cover. Appendix F.1 gives the full rules.
 ### 4.5 Deviations
 
 The deviations file has 22 entries: 1-7 written during the runs, 8-16 added after the adversarial review, 17-21
-added later the same day (19 updated on 2026-12-04, UTC), and 22, for X8, after its run. Entries 19-21 record the
+added later the same day (19 and 20 updated on 2026-12-04, UTC), and 22, for X8, after its run. Entries 19-21 record the
 literature process and a wording correction; the other 19 concern experiments. None changes a preregistered result.
 The consequential ones are the X2 ceiling (6) and genre fallback (12), the X3 integer truncation (13), the X4 harness
 committed after its run (8), unlogged second `analyze` runs behind X6 and X7 (9), the incomplete X5 procedure (14),
@@ -479,8 +479,7 @@ fallback off) sent the compiler's diagnostics back after a rejected plan and all
 where the product allows one (Section 3.1); it recorded each accepted plan's hash and MIDI hash (export version 1).
 Accepted plans exist for 183 of 229 recorded cells (54 Claude direct, 55 Claude with tools, 46 Qwen direct, 28 Qwen
 with tools); the 2 Claude and 44 Qwen cells that failed have no plan. Of the 183, 48 were accepted without a repair
-turn (0, 14, 6 and 28 by arm; all 28 Qwen-tools plans and 6 of the 14 Claude-tools plans had called the checking tool
-inside the loop), 77 after one and 58 after two (42 Claude direct, 16 Qwen direct). X8 therefore asks whether accepted
+turn (0, 14, 6 and 28 by arm; all 28 Qwen-tools plans and 6 of the 14 Claude-tools plans had made tool calls (`mgl_check` or `mgl_engines`) inside the loop), 77 after one and 58 after two (42 Claude direct, 16 Qwen direct). X8 therefore asks whether accepted
 plans stay valid on another build, not how often models write valid MGL. Every plan file matched its recorded hash, and
 each cell holds one model answer. Measure 5 uses the 176 plans at seeds 2026 (30 prompts) and 7 (25-26 prompts); 7
 extra Qwen plans at seed 99 enter the other measures only.
@@ -649,7 +648,7 @@ X8's analysis code postdates its run (its plan does not), its inputs are plans a
 turns, and its parser-only proxies are not the recorded benchmark arms.
 
 **External validity.** One machine, one build, a compiler version recovered post hoc; template prose with 19 of 24
-pieces on one preset; MGL fixtures written by one LLM coding-agent session; and, in X8, 30 development prompts with
+pieces on one preset; MGL fixtures written by one LLM coding agent (Claude Code); and, in X8, 30 development prompts with
 one recorded answer per cell from one version of each model.
 
 **Conclusion validity.** X3 has 6 strategies per parameter, X7's correlations rest on 10 candidates each, X8's key
@@ -871,7 +870,7 @@ for completeness, because the album layer was merged after the pin rather than f
 | 7, 20: section locks | Section locks guarded only section metadata at commit; a whole-score edit to a locked section's notes passed (Section 3.6) | 01326a11: a commit that changes notes, controller events or chords inside a locked section's bars on any track is refused (`ws.service.locked`, exit 7) | None: X4 did not test section locks |
 | 23 (in part): written grammar | The MG-149 grammar contract named 32 of 53 lexer keywords (Section 3.2) | 26fa60e6: `docs/mgl/grammar.md` documents all 53 keywords, checked by `docs.mgl_grammar_complete`; the generated model reference still omits four | None: documentation only |
 | 6: ranking order | Score-first order inside a front, crowding only for ties (Section 3.7) | 82c27ea5 (merged a7b6f391): the order and the product caps are documented and exposed as `kRankingOrder`; no behaviour change | None |
-| 12: revision loop | Seeded regeneration against the piece's own median; the multi-round loop runs only in tests (Section 5.10) | b17e7f04 (merged a7b6f391): documentation states this; no behaviour change; a product entry point is pending | None |
+| 12: revision loop | Seeded regeneration against the piece's own median; the multi-round loop runs only in tests (Appendix G.9) | b17e7f04 (merged a7b6f391): documentation states this; no behaviour change; a product entry point is pending | None |
 | 5: genre tempo ranges | Soft in generation; the genre specialist checked tempo with a 0.01 BPM tolerance; the AI layer warned beyond ±10% (Section 3.3) | ebe068d8 (merged a7b6f391): soft everywhere through a shared penalty; the tempo clamp stays an approval-gated proposal | None |
 | 11 (in part), 22: key estimate | `estimateKey` weighted the chord map's final root by 1.25, and section estimates used the song's final chord (Appendix I.1.1) | 5133b933: a notes-only option (`KeyEvidence::NotesOnly`), used for section estimates and shown by `promptAdherence`, which still scores the declared key; the default keeps the weight; accuracy unmeasured | None: X2 scored the declared key |
 | (P1a) plan-prompt tempo | The plan prompt added a default `Tempo: 120 BPM` line when no structured tempo was given (Section 5.11) | 115ed397: when the structured fields are unset, the brief now reads a tempo or metre stated in the prose, so the plan prompt no longer defaults to 120 BPM in that case | None on X1-X7; the P1a Claude arm ran after this fix, the Qwen arm before it |
@@ -1353,7 +1352,7 @@ paired tests. X3 uses the strategy as its unit, a deviation from the brief unit 
 
 The deviations file has 22 entries. Entries 1-7 were written during the runs; entries 8-16 were added after the
 adversarial review and disclose departures the first draft had missed; entries 17-21 were added later the same day
-(19 updated on 2026-12-04, UTC); entry 22, for X8, was added after its run. Entries 19-21 record the literature
+(19 and 20 updated on 2026-12-04, UTC); entry 22, for X8, was added after its run. Entries 19-21 record the literature
 process and a wording correction; the other 19 concern experiments. None changes a preregistered result. In
 summary:
 1. **Key spelling check (before the runs).** The `--key NOTE:scale` flag was checked on a non-paper preset for F#,
@@ -1726,7 +1725,7 @@ et al. (2022), where the share of non-dominated solutions grows quickly with the
 
 ### G.8 X8 detail
 
-All values are from `exp/x8-results.json` and `exp/x8-results.md` (generated by `x8_analyze.py`); the plan is
+All values are from `exp/x8-results.json` and `exp/x8-results.md` (generated by `x8_analyze.py`), except the repair-turn and code-distance paragraphs, which come from the MG-286 `cells.jsonl`, `real-run-meta.json` and git (post hoc, pass 3); the plan is
 `exp/x8-plan.md`. Binaries: `midigenesis.exe` d5590d71...f67b7 and `midigenesis_ws.exe` 69333a75...e83371, both
 hash-verified and not rebuilt; only `midigenesis.exe` was run. Plan commit 582394f2 (2026-12-03T18:53:39-05:00);
 first command 23:54:48Z, last 23:55:14Z; 1,036 commands, 0 with a non-zero exit; 0 USD, 0 provider calls (the run and
@@ -2056,7 +2055,7 @@ First-revision text (X1-X7); Sections 7-9 summarise it and add X8.
   earlier by an LLM coding agent (Claude Code; Section 4.3). The product's LLM-planning path is covered by exploratory
   logs and by X8's offline replay of recorded plans (Section 5.8); no model is called.
 - **Material.** The briefs sample 24 of 52 presets with template prose, but 19 of the 24 seed-1 prose projects used
-  for X4-X7 are `progressive_trance`. The MGL fixtures were written by one LLM coding-agent session. Neither set
+  for X4-X7 are `progressive_trance`. The MGL fixtures were written by one LLM coding agent (Claude Code). Neither set
   represents real users' requests.
 - **Small pools.** X7 used 10 candidates per brief.
 
