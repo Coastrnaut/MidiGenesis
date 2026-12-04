@@ -136,7 +136,7 @@ Every rule of `docs/architecture/dependency-rules.json`, with the ADR that decid
 | `service-links-no-studio` | link | ADR 0004 | `mg_qtsupport` linking the studio or Qt Widgets |
 | `storage-links-core-sql-only` | link | ADR 0008 | `mg_workspace_qt` linking Qt Network, Widgets, Gui, the service or the studio |
 | `wscli-links-no-gui-network` | link | ADR 0008 | the workspace command-line targets linking Qt Network, Widgets, Gui, the service or the studio |
-| `studio-cli-links-core-mcp-only` | link | ADR 0006 | `mg_studio_cli` and `midigenesis_studio_core` linking Qt, the service, the studio, the storage adapter or the workspace command line |
+| `studio-cli-links-core-mcp-only` | link | ADR 0006 | `mg_studio_cli` and its Qt-free studio host (src/cli/studio_core_host_main.cpp) linking Qt, the service, the studio, the storage adapter or the workspace command line |
 | `visualhost-links-no-studio` | link | ADR 0004 | `midigenesis_visualhost` linking the studio, the tool service, the storage adapter or Qt Widgets |
 | `provider-adapter-factory-only` | construct | ADR 0007 | constructing provider adapters outside the factory |
 | `network-objects-transport-only` | construct | ADR 0007 | creating network objects outside the guarded transport |
