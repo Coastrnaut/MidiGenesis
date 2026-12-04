@@ -3,7 +3,9 @@
 // key_approximations}; the lines equal the core report lines every CLI path prints (exporter::midiExportReportJson of the
 // same score, SMF export version 3). Cases: the overlap fixture plan (tests/fixtures/r6/midi_fidelity/overlap_lydian.mgl,
 // seed 1: one same-pitch rewrite, one approximated key), the hand-made RP-178 overlap score (key 60 at 0-480 and 240-720,
-// D dorian) and a clean C major score (empty lines, zero counts). Every result conforms to the tool's declared output
+// D dorian) and a clean C major score (empty lines, zero counts). export.midi reads MGL projects of the session root
+// (the overlap fixture plan and tests/fixtures/r6/midi_fidelity/clean_major.mgl); song.export takes all three scores.
+// Every result conforms to the tool's declared output
 // schema, which declares `export_report` as required. Drives the real McpServer over an in-memory song workspace and a
 // temporary session root; Qt-free (mg_mcp + mg_core), offline. Written before the implementation.
 // Usage: r6_mcp_export_report_check <tests/fixtures>
@@ -109,14 +111,14 @@ struct Harness {
     std::optional<mcp::McpServer> server;
     fs::path root;
     int id = 1;
-    explicit Harness(const std::vector<std::pair<std::string, Composition>>& projects) {
+    explicit Harness(const std::vector<std::pair<std::string, fs::path>>& projects) {
         svc.emplace(ws::WorkspaceService::create(store, "song").take());
         person.emplace(ws::DocumentBridge::attach(*svc).take());
         (void)person->edit(emptySong(), "seed");
         std::random_device rd;
         root = fs::temp_directory_path() / ("mg_r6_mcp_export_report_" + std::to_string(rd()) + std::to_string(rd()));
         fs::create_directories(root);
-        for (const auto& [name, c] : projects) std::ofstream(root / name, std::ios::binary) << projectText(c);
+        for (const auto& [name, src] : projects) fs::copy_file(src, root / name);
         mcp::WorkspaceConfig cfg;
         cfg.roots = {root};
         sessions = mcp::WorkspaceSessions::create(cfg).take();
@@ -203,10 +205,10 @@ void exportMidiCase(Harness& h, const std::string& name, std::size_t rewrites, s
     check(!isError(ex), "export.midi " + name + ": " + (isError(ex) ? text(ex) : ""));
     if (isError(ex)) return;
     check(conforms(h, "export.midi", sc(ex)), "export.midi output conforms to its schema with export_report required");
-    // the score the tool exported is the project as loaded (ids and all); compare with the core report of that file
-    auto loaded = loadProject((h.root / name).string());
-    check(loaded.ok(), "project text round trip");
-    if (loaded.ok()) checkReport(sc(ex)["export_report"], loaded.value(), rewrites, approx, "export.midi " + name);
+    // the score the tool exported is the MGL plan of the session root compiled with default options
+    auto compiled = compileFixture(h.root / name);
+    check(compiled.has_value(), "compile " + name);
+    if (compiled) checkReport(sc(ex)["export_report"], *compiled, rewrites, approx, "export.midi " + name);
 }
 
 // song.propose of the score as a candidate, the person's approval (TEST SIMULATION through the service API, as in
@@ -247,14 +249,14 @@ MG_TEST_MAIN_ARGS(r6_mcp_export_report_check, int argc, char** argv) {
         std::printf("usage: r6_mcp_export_report_check <tests/fixtures>\n");
         return 2;
     }
-    auto fixture = compileFixture(fs::path(argv[1]) / "r6" / "midi_fidelity" / "overlap_lydian.mgl");
+    const fs::path dir = fs::path(argv[1]) / "r6" / "midi_fidelity";
+    auto fixture = compileFixture(dir / "overlap_lydian.mgl");
     check(fixture.has_value(), "compile overlap_lydian.mgl");
     if (!fixture) return 1;
     {
-        Harness h({{"overlap.mgproj", *fixture}, {"rp178.mgproj", rp178Overlap()}, {"clean.mgproj", cleanMajor()}});
-        exportMidiCase(h, "overlap.mgproj", 1, 1);
-        exportMidiCase(h, "rp178.mgproj", 1, 1);
-        exportMidiCase(h, "clean.mgproj", 0, 0);
+        Harness h({{"overlap.mgl", dir / "overlap_lydian.mgl"}, {"clean.mgl", dir / "clean_major.mgl"}});
+        exportMidiCase(h, "overlap.mgl", 1, 1);
+        exportMidiCase(h, "clean.mgl", 0, 0);
         songExportCase(h, *fixture, 1, 1, "overlap fixture");
     }
     {
