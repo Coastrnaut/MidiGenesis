@@ -9,8 +9,8 @@ Every step names commands as they appear in the current studio. CTest `docs.roun
 `docs.round3_guide_mg573` for the same file) checks every menu name and key below against the studio's command map
 ([keyboard map](../lab/engineering/rounds/round3/ux/keyboard.md), itself compared with the live window by `test_keyboard_action_map`), every
 cited test against the registered tests, the order of the eleven steps, that no retired command is named, and every
-picture: only real captures of the studio are used, and a screen without a matching capture is marked as pending until
-the native re-capture (MG-609).
+picture: only real captures of the studio are used, and a screen without a matching capture is marked as pending. The MG-609 capture tool
+exists, but its native capture run has not been made yet (it shows windows and waits for the owner).
 
 Start `midigenesis_studio.exe` (installed copy, or the build-tree copy with Qt on `PATH`, see the
 [build guide](build.md)). Anytime: **Help > Keyboard reference** (<kbd>F1</kbd>) lists every key,
@@ -27,7 +27,7 @@ LM Studio runs on this computer.
 
 ### Step 1: Open the studio
 
-*Screenshot pending (MG-609): the start screen has no native capture yet.*
+*Screenshot pending: the start screen has no native capture yet (the MG-609 capture run has not been made).*
 
 With no song open, the studio starts on the start screen. It offers, in this order: **Compose with AI**
 (recommended, focused), **Compose offline**, your recent songs and **Start a short tour** (offered once). The
@@ -55,7 +55,7 @@ Tested by `core.online_offer`, `release.offline_pre_acceptance` and `test_ai_con
 
 ### Step 4: Connect Claude with your key, or use the local model
 
-*Screenshot pending (MG-609): the Connect Claude dialog has no native capture yet.*
+*Screenshot pending: the Connect Claude dialog has no native capture yet (the MG-609 capture run has not been made).*
 
 - **Claude**: paste your API key from the Claude Console into "Claude API key" and press **Connect**. The studio
   checks the key by listing the models (no generation, no cost), keeps it in Windows Credential Manager (never in the
@@ -77,7 +77,7 @@ and `test_settings_window`.
 ![AI composer, Brief tab](../../.autonomy/evidence/MG-302/native-20261201T215711Z/studio2-dock-dockComposer-tab-brief.png)
 
 *Actual native capture of the Brief tab from the MG-302 batch (2026-12-01, before Round 4; the panel now also shows
-its help line on top). Re-capture: MG-609.*
+its help line on top). A new capture waits for the MG-609 capture run.*
 
 The AI composer opens on "Compose with AI steps" (step 1 of 5 there). Describe the song in the Brief tab in your own
 words: style, mood, length, key, instruments. The brief is saved in the song before anything is asked. Then choose
@@ -89,7 +89,7 @@ Tested by `test_ai_song_flow` and `core.ai_song_flow`.
 
 ![AI composer, Plan card tab](../../.autonomy/evidence/MG-302/native-20261201T215711Z/studio2-dock-dockComposer-tab-plan_card.png)
 
-*Actual native capture of the Plan card tab from the MG-302 batch (2026-12-01, before Round 4). Re-capture: MG-609.*
+*Actual native capture of the Plan card tab from the MG-302 batch (2026-12-01, before Round 4). A new capture waits for the MG-609 capture run.*
 
 The model answers with a plan in MGL (sections, tracks, harmony). The studio checks it, stores it and only then shows
 it in the Plan card; an invalid plan is sent back once with the reasons, and a plan that is still invalid is refused
@@ -124,7 +124,7 @@ Tested by `test_ai_song_flow`, `test_ai_activity_view`, `core.ai_activity`, `tes
 
 ![AI composer, Approvals tab](../../.autonomy/evidence/MG-302/native-20261201T215711Z/studio2-dock-dockComposer-tab-approvals.png)
 
-*Actual native capture of the Approvals tab from the MG-302 batch (2026-12-01, before Round 4). Re-capture: MG-609.*
+*Actual native capture of the Approvals tab from the MG-302 batch (2026-12-01, before Round 4). A new capture waits for the MG-609 capture run.*
 
 Every generated change arrives as a candidate. In the Approvals tab (or the Session tab of "Compose with AI steps")
 approve or reject each one. Approving applies exactly that change as one step that **Edit > Undo** (<kbd>Ctrl+Z</kbd>)
@@ -155,7 +155,7 @@ Tested by `test_layered_roll_create`, `test_layered_roll_move`, `test_context_ai
 
 ### Step 10: Review the song
 
-*Screenshot pending (MG-609): the Round 4 review screens have no native capture yet.*
+*Screenshot pending: the Round 4 review screens have no native capture yet (the MG-609 capture run has not been made).*
 
 The Review page (the page tab Review, <kbd>Ctrl+4</kbd>; mirror: **View > Workspaces > Review**) gathers approvals,
 proposals, compare, alternatives, analysis, AI findings and history; <kbd>Ctrl+5</kbd> opens its History section
@@ -178,6 +178,11 @@ Tested by `test_review_hub`, `test_compare_metrics_panel` and `test_timeline_com
    song itself is never changed by an export.
 
 Tested by `test_export_assistant` and `core.export_assistant_standalone`.
+
+**Where your song is.** A song made from the "Create a song" page is a song folder, by default under
+`Documents\MidiGenesis\<title>` (you can choose another parent folder on that page). It saves every finished change as
+a version. To open it again, pick it from the recent songs on the start screen (**File > Start screen...**), or start
+the studio with `midigenesis_studio.exe --workspace <folder>`. **File > Open...** opens `.mgproj` project files only.
 
 ## Offline: the same song without AI
 

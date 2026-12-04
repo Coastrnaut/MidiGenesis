@@ -11,9 +11,6 @@ MSVC. WSL, MinGW and 32-bit Qt kits are not supported, and configure refuses the
 | Visual Studio | 2026 (generator `Visual Studio 18 2026`) or 2022 (`Visual Studio 17 2022`) | Workload *Desktop development with C++* (MSVC x64, Windows SDK) |
 | CMake | 3.25 or newer | The copy bundled with Visual Studio works |
 | Qt | 6.5 or newer, kit `msvc2022_64` (or newer `msvc20xx_64`) | Modules: Core, Gui, Widgets, Network, Multimedia, Sql, Test, Concurrent (Qt Multimedia is an add-on in the Qt installer); optional OpenGL and OpenGLWidgets for the accelerated piano roll (MG-429). Groups: [release and packaging](../lab/engineering/release/packaging.md#3-qt-modules) |
-| Python | 3.10 or newer, **optional** | Development tests only (ledger validator, independent oracles, package check). The product never needs Python |
-
-| Qt | 6.5 or newer, kit `msvc2022_64` (or newer `msvc20xx_64`) | Modules: Core, Gui, Widgets, Network, Multimedia, Sql, Test, Concurrent (Qt Multimedia is an add-on in the Qt installer) |
 | Python | 3.10 or newer, **optional** for building, **required for packaging** | Development tests (ledger validator, independent oracles, package check) and the install step that generates the Qt third-party attribution page. The installed product never needs Python |
 | Qt documentation | same version as the Qt kit (`C:\Qt\Docs\Qt-<version>`), **required for packaging** | Source of the per-module attribution pages (owner decision OD-3); without it install warns and the package check fails |
 | Git | any | |
@@ -48,10 +45,11 @@ ctest --preset windows-msvc-release
 ```
 
 For Visual Studio 2022, use `windows-msvc-vs2022-debug` and `windows-msvc-vs2022-release` for both build
-and test. That preset has not been run in CI yet (MG-008 is blocked).
+and test. CI builds only the Qt-free core with Visual Studio 2022 (`windows-msvc-core-vs2022`); the full
+`windows-msvc-vs2022` preset is not run in CI.
 
-On the reference host, `ctest --preset windows-msvc-release` reported `100% tests passed out of 43`
-(exit 0). Qt tests run with `QT_QPA_PLATFORM=offscreen`, so no window opens. Python-based tests are skipped
+On the reference host the Release suite registers about 1,260 tests (`ctest --preset windows-msvc-release -N`,
+2026-12-04). Qt tests run with `QT_QPA_PLATFORM=offscreen`, so no window opens. Python-based tests are skipped
 when Python is not installed.
 
 Build outputs (multi-config, `build/windows-msvc/<Config>/`):
@@ -62,6 +60,8 @@ Build outputs (multi-config, `build/windows-msvc/<Config>/`):
 | `build\windows-msvc\Release\midigenesis_studio.exe` | Qt studio |
 | `build\windows-msvc\Release\midigenesis_ws.exe` | Workspace command line (Qt Core + Qt Sql, no window) |
 | `build\windows-msvc\Release\midigenesis_mcp.exe` | MCP stdio server (Qt-free) |
+| `build\windows-msvc\Release\midigenesis_ws_mcp.exe` | Workspace MCP stdio server, bound to one song workspace |
+| `build\windows-msvc\Release\midigenesis_visualhost.exe` | Optional visualiser host (loads a libprojectM you install yourself) |
 | `build\windows-msvc\Release\sample_extension.exe` | Sample out-of-process extension |
 
 The build tree does not contain Qt DLLs. CTest adds Qt to `PATH` only for the tests. Before you run the
