@@ -2,7 +2,7 @@
  "schema": "midigenesis.paper.ledger.v1",
  "scope": "computational-only; no participant research",
  "baseline": "6e97dd06f563ef370748d0d44026196355d76552",
- "current": "RP-164",
+ "current": "RP-165",
  "next_action": "RP-164 X8 recorded-plan study and RP-165 manuscript v2 (audit 2026-12-03); C13 RP-086..089/130/150 wait on OpenAlex",
  "features": [
   {
@@ -3235,11 +3235,18 @@
    "kind": "experiment",
    "priority": "P0",
    "acceptance": "Analysis plan committed (exp/x8-plan.md, sha256 in the commit message) before any run; pinned binaries d5590d71/69333a75 verified by sha256; 0 USD, zero outbound connections, no model call; results per arm and provider in exp results with counts (census, no Wilson intervals for deterministic outcomes) and paired contrasts within provider only; recorded-vs-current midi_sha256 identity reported; nulls and not_estimable reported as such; full Spec Kit run under specs/rp-164-x8-recorded-plans with 0 unchecked checklist items.",
-   "status": "in_progress",
-   "evidence": [],
+   "status": "done",
+   "evidence": [
+    "docs/lab/paper/exp/x8-results.md",
+    "docs/lab/paper/exp/x8-results.json",
+    "scratchpad x8-verify.md (independent verification: sound with fixes, fixes applied fd2fef82)"
+   ],
    "blockers": [],
    "spec": "specs/rp-164-x8-recorded-plans",
-   "progress": {}
+   "progress": {
+    "speckit": "all eight skills; checklists 42/42; tasks T001-T018 ticked",
+    "commits": "582394f2 plan before run; 9b3b7127 results; fd2fef82 verification fixes"
+   }
   },
   {
    "id": "RP-165",
@@ -3249,9 +3256,7 @@
    "acceptance": "Every audit finding answered (fixed, or rebutted with evidence) in specs/rp-165-manuscript-v2/status.md; deviation count and pinned-build scope consistent; no claim verdict or evidence count changed without an integrate.py rerun; nodes <=275 words; T10 scan 0.",
    "status": "in_progress",
    "evidence": [],
-   "blockers": [
-    "RP-164 for the reframing and X8 sections"
-   ],
+   "blockers": [],
    "spec": "specs/rp-165-manuscript-v2",
    "progress": {}
   }
