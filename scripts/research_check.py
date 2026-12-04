@@ -32,8 +32,8 @@ ROUND3 = [f"MG-{n:03d}" for n in range(302, 582)]
 ROUND4 = [f"MG-{n:03d}" for n in range(582, 612)]
 # MG-613: Round 5 (MG-612..MG-643) is informed the same way (Round 5 notes live in docs/lab/engineering/rounds/round5/research/).
 ROUND5 = [f"MG-{n:03d}" for n in range(612, 644)]
-# MG-644: Round 6 (MG-644..MG-827) is informed the same way.
-ROUND6 = [f"MG-{n:03d}" for n in range(644, 828)]
+# MG-644: Round 6 (MG-644..MG-827, plus the Round 6 amendment rp178 MG-828..MG-835) is informed the same way.
+ROUND6 = [f"MG-{n:03d}" for n in range(644, 836)]
 ALLOWED_SET = ACTIVE_SET | set(ROUND3) | set(ROUND4) | set(ROUND5) | set(ROUND6)
 REQUIRED = ("id", "category", "title", "authors", "year", "venue", "doi", "url", "access_date",
             "verification_level", "verified_via", "claim", "locator", "limitations",
@@ -107,7 +107,7 @@ def check(data):
             inf = []
         for fid in inf:
             if fid not in ALLOWED_SET:
-                errs.append(f"ERROR {sid}.informs: unknown feature id {fid} (allowed MG-137..MG-827)")
+                errs.append(f"ERROR {sid}.informs: unknown feature id {fid} (allowed MG-137..MG-835)")
         informs_of[s.get("id")] = set(inf)
         for f, v in s.items():
             for p in _forbidden(v):
@@ -126,7 +126,7 @@ def check(data):
         fmap = {}
     for fid in fmap:
         if fid not in ALLOWED_SET:
-            errs.append(f"ERROR feature_map.{fid}: unknown feature id (allowed MG-137..MG-827)")
+            errs.append(f"ERROR feature_map.{fid}: unknown feature id (allowed MG-137..MG-835)")
     for fid in ACTIVE + [f for f in ROUND3 + ROUND4 + ROUND5 + ROUND6 if f in fmap]:
         e = fmap.get(fid)
         if not isinstance(e, dict):

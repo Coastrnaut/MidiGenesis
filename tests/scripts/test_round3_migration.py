@@ -259,6 +259,7 @@ class AuditTest(unittest.TestCase):
         self.x["ledger"].pop("round4", None)
         self.x["ledger"].pop("round5", None)
         self.x["ledger"].pop("round6", None)
+        self.x["ledger"].pop("round6_amendments", None)  # Round 6 amendment rp178
         self.assertFails("MG-582", "unexpected")
         self.x["ledger"]["round4"] = {"baseline_count": 581, "new_count": 1}
         r = self.assertPasses()

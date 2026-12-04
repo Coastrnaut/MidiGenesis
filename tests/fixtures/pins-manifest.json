@@ -847,6 +847,12 @@
       "why": "MG-672: content hashes of the stored critique sources and census (input integrity)"
     },
     {
+      "path": "tests/r6/hardening/check_journey_record_hygiene.py",
+      "class": "input",
+      "count": 1,
+      "why": "MG-658: sha256 value inside a synthetic clean journey record used as hygiene-check input (a hash observation is allowed), not an output pin"
+    },
+    {
       "path": "tests/r6/paper/citations/fixtures/paper/sources.json",
       "class": "input",
       "count": 8,

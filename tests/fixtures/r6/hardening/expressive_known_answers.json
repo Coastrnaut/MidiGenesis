@@ -1,0 +1,323 @@
+{
+  "schema": "mg.r6.known_answers/1",
+  "family": "expressive",
+  "cases": [
+    {
+      "name": "lead_two_phrases_legato",
+      "derivation": "One Lead track, 480 ppq, 120 BPM, 4/4. Note 2 is held 600 ticks with the next onset 480 ticks later (gate ratio clamped to 1, unclamped 1.25). A rest of 720 ticks (>= one beat) after note 4 splits two phrases of 4 and 3 notes. Repeated positions: slot 0 (velocities 64, 70), slot 8 (80, 96), slot 12 (88, 80). Values from derive_known_answers.py (documented formulas).",
+      "tracks": [
+        {
+          "name": "lead",
+          "role": "lead",
+          "channel": 0,
+          "notes": [
+            [
+              0,
+              240,
+              60,
+              64
+            ],
+            [
+              480,
+              600,
+              62,
+              72
+            ],
+            [
+              960,
+              240,
+              64,
+              80
+            ],
+            [
+              1440,
+              720,
+              65,
+              88
+            ],
+            [
+              2880,
+              240,
+              67,
+              96
+            ],
+            [
+              3360,
+              240,
+              65,
+              80
+            ],
+            [
+              3840,
+              960,
+              64,
+              70
+            ]
+          ]
+        }
+      ],
+      "expect": {
+        "expressive.velocity_contour_correlation": {
+          "raw": 0.8992742772490411
+        },
+        "expressive.dynamic_range": {
+          "raw": 18.0
+        },
+        "expressive.articulation_ratio": {
+          "raw": 0.5833333333333334
+        },
+        "expressive.tempo_deviation": {
+          "raw": 0.0
+        },
+        "expressive.phrase_end_lengthening": {
+          "raw": 3.0
+        },
+        "expressive.accent_consistency": {
+          "raw": 0.736426456071076
+        }
+      }
+    },
+    {
+      "name": "tempo_change_two_tracks",
+      "derivation": "Tempo 120 BPM, 90 BPM from tick 1920. Lead plus a piano track (pitched) and a drum track (not pitched, counted only by accent consistency). Tempo deviation over [0, 3840): segments 1920 ticks at 120 and 1920 at 90; BPM as stored in MIDI tempo (90 BPM = 666667 us per quarter = 89.99996 BPM), so the deviation is about 15 / 105 = 0.142857 (0.1428574 exactly from the stored tempo). Values from derive_known_answers.py.",
+      "tempos": [
+        [
+          0,
+          120.0
+        ],
+        [
+          1920,
+          90.0
+        ]
+      ],
+      "tracks": [
+        {
+          "name": "lead",
+          "role": "lead",
+          "channel": 0,
+          "notes": [
+            [
+              0,
+              480,
+              72,
+              100
+            ],
+            [
+              480,
+              480,
+              74,
+              90
+            ],
+            [
+              960,
+              480,
+              76,
+              80
+            ],
+            [
+              1440,
+              480,
+              77,
+              70
+            ],
+            [
+              1920,
+              240,
+              79,
+              60
+            ],
+            [
+              2400,
+              240,
+              77,
+              70
+            ],
+            [
+              2880,
+              240,
+              76,
+              80
+            ],
+            [
+              3360,
+              480,
+              72,
+              90
+            ]
+          ]
+        },
+        {
+          "name": "piano",
+          "role": "piano",
+          "channel": 1,
+          "notes": [
+            [
+              0,
+              960,
+              60,
+              50
+            ],
+            [
+              960,
+              960,
+              64,
+              60
+            ],
+            [
+              1920,
+              1920,
+              65,
+              40
+            ]
+          ]
+        },
+        {
+          "name": "drums",
+          "role": "drums",
+          "channel": 9,
+          "notes": [
+            [
+              0,
+              120,
+              36,
+              110
+            ],
+            [
+              1920,
+              120,
+              36,
+              100
+            ],
+            [
+              960,
+              120,
+              38,
+              90
+            ],
+            [
+              2880,
+              120,
+              38,
+              95
+            ]
+          ]
+        }
+      ],
+      "expect": {
+        "expressive.velocity_contour_correlation": {
+          "raw": -0.9587899940088997
+        },
+        "expressive.dynamic_range": {
+          "raw": 7.0
+        },
+        "expressive.articulation_ratio": {
+          "raw": 0.8333333333333334
+        },
+        "expressive.tempo_deviation": {
+          "raw": 0.1428573877550321
+        },
+        "expressive.phrase_end_lengthening": {
+          "raw": 1.2727272727272727
+        },
+        "expressive.accent_consistency": {
+          "raw": 0.009924109748978505
+        }
+      }
+    },
+    {
+      "name": "constant_velocity",
+      "derivation": "Every velocity 90: the velocity-based descriptors (contour correlation, dynamic range, accent consistency) are unknown (no dynamics recorded); articulation, tempo deviation (single tempo: 0) and phrase-end lengthening are known.",
+      "tracks": [
+        {
+          "name": "lead",
+          "role": "lead",
+          "channel": 0,
+          "notes": [
+            [
+              0,
+              480,
+              60,
+              90
+            ],
+            [
+              480,
+              480,
+              64,
+              90
+            ],
+            [
+              960,
+              960,
+              67,
+              90
+            ],
+            [
+              1920,
+              480,
+              65,
+              90
+            ],
+            [
+              2400,
+              480,
+              64,
+              90
+            ]
+          ]
+        }
+      ],
+      "expect": {
+        "expressive.velocity_contour_correlation": {
+          "unknown": "constant velocity"
+        },
+        "expressive.dynamic_range": {
+          "unknown": "constant velocity"
+        },
+        "expressive.articulation_ratio": {
+          "raw": 1.0
+        },
+        "expressive.tempo_deviation": {
+          "raw": 0.0
+        },
+        "expressive.phrase_end_lengthening": {
+          "raw": 0.8
+        },
+        "expressive.accent_consistency": {
+          "unknown": "constant velocity"
+        }
+      }
+    },
+    {
+      "name": "no_notes",
+      "derivation": "An empty Lead track: every descriptor is unknown with its documented reason.",
+      "tracks": [
+        {
+          "name": "lead",
+          "role": "lead",
+          "channel": 0,
+          "notes": []
+        }
+      ],
+      "expect": {
+        "expressive.velocity_contour_correlation": {
+          "unknown": "fewer than 3 melody notes"
+        },
+        "expressive.dynamic_range": {
+          "unknown": "fewer than 2 bars with pitched notes"
+        },
+        "expressive.articulation_ratio": {
+          "unknown": "no pitched note with a later onset"
+        },
+        "expressive.tempo_deviation": {
+          "unknown": "no note"
+        },
+        "expressive.phrase_end_lengthening": {
+          "unknown": "no melody phrase with at least 3 notes"
+        },
+        "expressive.accent_consistency": {
+          "unknown": "no bar position with 2 or more notes"
+        }
+      }
+    }
+  ]
+}
