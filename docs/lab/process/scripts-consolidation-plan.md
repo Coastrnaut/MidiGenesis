@@ -1,96 +1,122 @@
-# Scripts consolidation plan (research proposal, 2026-12-04)
+# Scripts consolidation plan (research proposal, 2026-12-04, revised the same day)
 
-Owner request (2026-12-04): fewer scripts for a developer to learn, PowerShell ported to Python, and anything that
-is not a product or check tool moved into docs/lab. Under the agreed split, research wrote this plan and the
-inventory, and engineering makes every change under `scripts/`, `.github/`, CMake and `tests/` as chores. The full
-per-file table (115 files, callers with CTest names and `file:line`) is in
-[cleanup-2026-12/scripts-inventory.md](cleanup-2026-12/scripts-inventory.md); the docs inventory is beside it.
+## Owner direction
+
+The owner asked (2026-12-04) for fewer scripts a developer has to learn, PowerShell removed, and everything that is
+not a product or build tool moved into docs/lab. The owner then set the direction for how it is done:
+
+> this repo should stay primarily c++ there should be most of the work done in c++. scripts in python should be
+> reserved for experiments and absolutely when needed for building, otherwise it should run through standard cmake
+> commands
+
+So the target is **C++ and CMake, not Python**:
+
+- Checks and tools become C++ programs built by CMake and registered with CTest.
+- Day-to-day work runs through standard commands: `cmake --preset`, `cmake --build --preset`, `ctest --preset` and
+  `cmake --workflow --preset`.
+- Python remains only for (a) research experiments under docs/lab, (b) a build or install step that cannot be done
+  otherwise, (c) code that a third-party host runs in Python (the Ableton Live Remote Script), and (d) the upstream
+  Spec Kit scripts under `.specify/`, which are vendored and not ours to rewrite.
+- PowerShell is removed, except where the plan says why it cannot be.
+
+An earlier version of this plan proposed Python entry points (`dev.py`, `release.py`). That version is withdrawn.
+
+Under the agreed split, research wrote this plan and the inventories. Engineering makes every change under
+`scripts/`, `tests/`, `.github/` and CMake, as chores or Round 7 features. The per-file table (115 files, callers
+with CTest names and `file:line`) is in [cleanup-2026-12/scripts-inventory.md](cleanup-2026-12/scripts-inventory.md).
 
 ## What is there now
 
-115 tracked files: 96 Python, 15 PowerShell, 3 JSON, 1 Lua. 78 are CTest check bodies, which a developer never runs
-by hand. The rest are engineering tools a developer currently has to learn one by one: gates, build slots, ledger,
-evidence, Spec Kit binding, goldens, timing, release and packaging, DAW and owner checks. CI calls no script
-directly, only ctest, so every script reaches CI through a CTest path.
+| Where | Files | Lines | What they are |
+|---|---|---|---|
+| `scripts/*.py` | 96 | about 29,000 | 78 CTest check bodies, 3 helper modules, the ledger and evidence tools, release and packaging tools, a few one-off measurements |
+| `scripts/*.ps1` | 15 | about 2,100 | gate runner, build slots, timing, repro, preflight, regression, perf gate, campaign, MusicXML XSD check, DAW runners, owner checks |
+| `tests/**/*.py` | 120 | about 23,500 | test harnesses that drive the checks, and independent oracles (`tests/oracles/`: SMF reader, tempo map, metrics, ranking, statistics) |
+| `scripts/` other | 4 | | 3 corpus JSON files, 1 REAPER Lua script |
 
-| Verdict | Files |
-|---|---|
-| Keep as a CTest check (later moves to `scripts/checks/`) | 78 |
-| Keep as a library (`scripts/lib/`) | 3 |
-| Keep as a data or DAW asset | 5 |
-| Keep as an entry point (`ledger.py`) | 1 |
-| Merge into an entry point as a subcommand | 11 |
-| Port PowerShell to Python and merge | 10 |
-| Port PowerShell to Python (owner tools) | 2 |
-| Keep as PowerShell (no standard-library equivalent) | 2: `validate_musicxml.ps1` (MSXML/.NET XSD), `owner/hyperv-clean-vm.ps1` (Hyper-V, PowerShell Direct) |
-| Delete after the port | 1: `owner/owner-common.ps1` |
-| Move to docs/lab (no callers) | 2: `register_layout_measure.py`, `source_register_replay.py` |
+CI calls no script directly: everything reaches CI through CTest. The C++ side already has what the ports need: a
+Qt-free JSON reader and writer in `mg_core` (`include/midigenesis/core/json.h`), `std::filesystem` and `std::regex`,
+and the C++ tool programs under `tests/tools/` (about 40) built the same way.
 
-## Target: four entry points
+## Target layout
 
-All run with `python -I`, standard library only, offline.
-
-| Entry point | Subcommands | Replaces |
+| Need | Today | Target |
 |---|---|---|
-| `scripts/dev.py` | `doctor`, `build`, `test`, `gate`, `slot`, `premerge`, `goldens`, `lab-bin`, `timing`, `perf-gate`, `campaign`, `check <name>` | preflight.ps1, run-gates.ps1, check-repro.ps1, agent_slot.ps1, premerge_check.py, generated_files.py, update_goldens.py, repin_cause_check.py, lab_bin_drop.py, build_timing.ps1, run-performance-gate.ps1, run-campaign.ps1, the hand-typed build and ctest lines |
-| `scripts/ledger.py` | today's commands plus `evidence`, `bind`, `ci-evidence`, `round bootstrap`, `after-update` | feature_evidence.py, speckit_feature.py, ci_evidence.py, round6_bootstrap.py, and the three commands run after every ledger change |
-| `scripts/release.py` | `package-check`, `sbom`, `attribution`, `distribution`, `offline-probe`, `quality-gate`, `readiness`, `gate-evidence`, `regression`, `daw`, `owner` | check_package.py, sbom.py, qt_attribution.py, distribution_check.py, offline_probe.py, quality_gate.py, release_readiness.py, gate_evidence_check.py, release_regression.ps1, daw/*, owner/* |
-| `scripts/checks/` | not run by hand; CTest bodies in `perf/`, `docs/`, `rounds/`, `r6/`, `daw/` | the 78 check files at the top of `scripts/` |
+| Configure, build, test | presets plus hand-typed `cmd //c start /belownormal ...` lines | presets only; a `gate` workflow preset (`cmake --workflow --preset gate`) runs configure, Release build, Release tests, core configure, core build and core tests in order |
+| Repository and docs checks (78) | one Python file each | one Qt-free C++ program, `mg_repo_check`, with one subcommand per check (`mg_repo_check docs-links`, `mg_repo_check qt-free-core`, ...), each registered with `add_test` under the same CTest name |
+| Independent oracles (`tests/oracles/`) | Python, deliberately separate from the product code | C++ oracles that do **not** link `mg_core` or share its sources, so they stay independent (see "Independence" below) |
+| Test harnesses (`tests/**/*.py`) | Python drivers around checks and tools | CTest properties (`WILL_FAIL`, `PASS_REGULAR_EXPRESSION`, fixtures) or `cmake -P` drivers; negative tests become fixture files plus an expected-failure test |
+| Gate evidence, ledger, feature evidence, Spec Kit binding | `run-gates.ps1`, `ledger.py`, `feature_evidence.py`, `speckit_feature.py`, `premerge_check.py` | one Qt-free C++ program, `mg_ledger` (`validate`, `record`, `set`, `evidence`, `owner-review`, `bind`, `premerge`), built by CMake; the gate log and manifest are written by a `cmake -P` step at the end of the `gate` workflow |
+| Build slots | `agent_slot.ps1` | `cmake -P cmake/agent_slot.cmake` (git worktree and configure through `execute_process`) |
+| Install-time Qt attribution page | `qt_attribution.py` called by `install(CODE)` | `cmake -P` script or a small C++ tool run by `install(CODE)`; no Python needed to package |
+| Package, SBOM, offline probe, readiness | Python release tools | subcommands of `mg_ledger` or a `mg_release` program; the package check becomes a CTest test on the install tree |
+| Timing, perf gate, campaign, repro, preflight | `.ps1` | CTest tests with `TIMEOUT` and `cmake -P` drivers; CPU sampling through the Win32 API in a C++ helper where needed |
+| DAW import runners | `.ps1` driving REAPER and Ableton windows | a C++ owner tool using the Win32 API (`EnumWindows`, `PostMessageW`); the REAPER Lua script and the Ableton Remote Script stay, because those hosts run them |
+| MusicXML XSD validation | `validate_musicxml.ps1` (MSXML/.NET) | C++ through MSXML6 COM (`IXMLDOMSchemaCollection`), which the PowerShell version already uses underneath |
+| Clean-VM check | `owner/hyperv-clean-vm.ps1` (Hyper-V module, PowerShell Direct) | stays PowerShell: the Hyper-V management API is a PowerShell module, and a C++ port would only call PowerShell. Owner-only, never in CTest |
+| Round 3-5 migration audits and R1/R2 frozen-history checks (about 5,300 lines) | Python CTest bodies | retire with their tests (owner decision), or keep their last recorded result as evidence; do not port |
+| One-off measurements with no callers | `register_layout_measure.py`, `source_register_replay.py` | move to `docs/lab/eng-support/tools/` (experiments may stay Python) |
 
-A `scripts/README.md` lists the three commands and what each subcommand does. A new developer then needs
-`cmake --preset`, `ctest --preset`, `dev.py` and `ledger.py`, as [CONTRIBUTING.md](../../../CONTRIBUTING.md) shows.
+A developer then needs four commands: `cmake --preset`, `cmake --build --preset`, `ctest --preset` and
+`cmake --workflow --preset gate`, plus `mg_ledger` for feature bookkeeping.
 
-## PowerShell ports
+## Independence
 
-| Script | Python approach | Effort |
-|---|---|---|
-| run-gates.ps1 | `subprocess` writing raw bytes to the log file, `hashlib`, the same manifest keys and order, `git worktree` | 1-1.5 d with the equivalence test |
-| agent_slot.ps1 | subprocess git and cmake, same refusal rules, keep the `MG_PYTHON` override | 0.5 d |
-| release_regression.ps1 | shared step runner with run-gates, `env=` for TEMP/TMP | 0.5 d |
-| build_timing.ps1 | `BELOW_NORMAL_PRIORITY_CLASS` creation flag, `typeperf`/`tasklist` sampling | 0.5 d |
-| run-campaign.ps1 | `Popen`, CPU time via ctypes `GetProcessTimes`, optional nvidia-smi | 0.5 d |
-| preflight.ps1, check-repro.ps1, run-performance-gate.ps1 | `vswhere -format json`, `platform`, subprocess timeouts | 0.5 d together |
-| daw/run_reaper_import.ps1, daw/run_ableton_import.ps1 | ctypes `EnumWindows`/`PostMessageW`, shutil, `tasklist` | 1 d, REAPER part needs the owner's machine to verify |
-| owner/gpu-console-check.ps1, owner/midi-device-check.ps1 (+ common) | `SESSIONNAME`/`GetSystemMetrics(SM_REMOTESESSION)`, subprocess; rewrite `owner_scripts_check.py`, which parses .ps1 today | 0.5-1 d |
+Several Python files are independent oracles: a second implementation, written without the product's code, that
+checks what the product writes (the SMF reader, the tempo map, metric families, ranking and statistics oracles, the DAW
+report comparers). Their value is that they share nothing with `mg_core`. Porting them to C++ keeps that value only if
+the C++ oracle is a separate target that does not link `mg_core`, include its headers or copy its code. A CTest rule
+(`governance.oracle_independence`) should check the oracle targets' link and include lists.
 
-Total about 5-6 engineer-days. The agents' `cmd //c "start /belownormal /wait /b ..."` pattern becomes
-`dev.py build --below-normal -j 8`.
+## Order of work
 
-## Migration order
+Each step keeps every test name and passes the full Release suite before the next. Steps 2-5 can run in parallel
+slots on disjoint files.
 
-Old names keep working until the last step.
+1. **Workflow presets.** Add the `gate` workflow preset and below-normal build settings; switch CLAUDE.md, briefs and
+   guides to `cmake --workflow --preset gate`. `run-gates.ps1` becomes a wrapper around the workflow while the
+   manifest step is ported.
+2. **`mg_repo_check`.** A Qt-free C++ program in `tools/` with a shared helper layer (repo root discovery, file walk,
+   Markdown link and table parsing, JSON). Port the checks in batches of about ten, one CMake file per batch, each
+   keeping its CTest name. Delete each Python file in the same commit as its replacement.
+3. **`mg_ledger`.** Port `ledger.py` (1,264 lines) first, with a differential test that runs both on copies of the
+   ledger and compares the output byte for byte; then `feature_evidence.py`, `speckit_feature.py`, `premerge_check.py`
+   and the gate manifest. Switch CLAUDE.md in the same commit.
+4. **Oracles.** Port `tests/oracles/` to separate C++ targets with the independence rule.
+5. **Harnesses.** Replace Python harnesses with CTest properties and `cmake -P` drivers as each check moves.
+6. **Release and owner tools.** Qt attribution, package check, SBOM, MusicXML XSD, DAW runners and owner checks.
+7. **Retire** the round 3-5 migration audits and frozen-history checks after the owner agrees, and move the two
+   no-caller scripts to docs/lab.
+8. **Close.** `git ls-files '*.py' '*.ps1'` outside `docs/lab/` and `.specify/` lists only the Ableton Remote Script
+   and `hyperv-clean-vm.ps1`; a governance test keeps it that way.
 
-1. Add `dev.py`, `release.py` and the new `ledger.py` subcommands as thin dispatchers that call the existing files,
-   plus `scripts/README.md`. No CTest, CI or CLAUDE.md change.
-2. Add `scripts/lib/_paths.py` (find the root by walking up to `CMakePresets.json`) and switch the 76 scripts that
-   use `parent.parent` and the 33 that edit `sys.path`. One gated commit, behaviour unchanged.
-3. Port each .ps1 behind a three-line shim that maps the old parameters. For run-gates, prove the manifest is the same
-   with `governance.run_gates_worktree` plus one shadow gate on the same commit. Do this between scheduled gates,
-   never while a gate worktree runs.
-4. Engineering switches CLAUDE.md, agent briefs and docs/guides to the new commands in one commit, together with the
-   `docs.*` checks that assert script paths (guide_facts_check, docs_check, release_docs_check, owner_scripts_check).
-5. Move the checks into `scripts/checks/` in batches, one CMake file per batch (about 140 CMake lines in 27 files,
-   70 test harnesses with hard-coded paths), leaving a `runpy` stub at each old path for one round. Re-run configure.
-   One gate per batch.
-6. Move the two scripts with no callers to `docs/lab/eng-support/tools/`.
-7. Remove the shims and stubs under a new MG id after a round with no callers.
+## Size
+
+About 52,000 lines of Python and 2,100 lines of PowerShell are in scope. The checks are mostly text, regex and JSON
+work, which ports roughly line for line to C++20 with `std::filesystem` and `std::regex`; the ledger needs care
+because the gate and every agent depend on it. A rough estimate is 20-30 engineer-days, less the retired history
+checks. This is larger than a chore: it fits as a set of Round 7 features (one per step above, split where a step is
+over 3 hours) or a Round 6 amendment if the owner wants it sooner.
 
 ## Risks
 
-1. run-gates.ps1: its manifest is the contract with `ledger.py record`, and a gate may be running.
-2. agent_slot.ps1: up to six live slots use it, and `-Release` runs the pre-merge check.
-3. `ledger.py` module layout: 14 scripts and 14 test harnesses import it.
-4. About 140 CMake paths and 70 harnesses that CI runs through ctest.
-5. Docs checks that assert the script paths written in the guides.
+1. The ledger and gate manifest are the contract every gate and agent uses: port them with a byte-for-byte
+   differential test and switch between scheduled gates.
+2. Oracles lose their value if the C++ port shares code with `mg_core`: enforce independence with a test.
+3. About 140 CMake lines in 27 files and 70 harnesses reference `scripts/` paths: move one CMake file per batch.
+4. Docs checks assert the script commands written in the guides: change the guides and the check in the same commit.
+5. Checks are product-adjacent code now: they need the same review and tests as the product.
 
 ## Documentation moves that need engineering
 
-These files are read by a check, CMake or product code, so moving them is an engineering chore with the check change
-in the same commit.
+These files are read by a check, CMake, product code or the ledger, so moving them is an engineering chore with the
+reader changed in the same commit.
 
 | File | Read by | Proposed place |
 |---|---|---|
-| `examples/` | `scripts/docs_check.py:41` (`docs.check`), README, tutorial.md | `docs/lab/examples/` or keep at the root as a user-facing folder |
+| `examples/` | `scripts/docs_check.py:41` (`docs.check`), README, tutorial.md | `docs/lab/examples/`, or keep at the root as a user-facing folder |
 | `docs/guides/owner-validation.md`, `docs/guides/listening-loop.md` | `governance.owner_scripts`, `owner_walkthrough`, `final_reconcile` | `docs/lab/owner/` |
 | `docs/catalog/integration.md`, `docs/catalog/semantic-diversity.md` | generated by `tests/tools/catalog_tool.cpp` | `docs/lab/catalog/` |
-| comment naming `docs/orchestration/revision-specialist.md` | `include/midigenesis/orchestration/revision_specialist.h:16` | update to the new docs/lab path after the research move |
+| `docs/process/speckit.md` | evidence path in `.autonomy/ledger.json` | `docs/lab/process/` with the ledger path updated |
+| `docs/architecture/portability.md` | linked from `docs/lab/engineering/reports/final-report.md:98` | `docs/lab/design/` with the link updated |
+| comment naming `docs/orchestration/revision-specialist.md` | `include/midigenesis/orchestration/revision_specialist.h:16` | now `docs/lab/design/orchestration/revision-specialist.md` |
