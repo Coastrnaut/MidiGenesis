@@ -51,9 +51,9 @@
 
 - [X] T023 Re-run `cmake --preset windows-msvc`; test-count check `ctest --preset windows-msvc-release -N -R "^(governance\.r6_ledger_cpp_roundtrip|governance\.r6_ledger_cpp_validate_diff|governance\.r6_ledger_cpp_negative)"` prints Total Tests: 3
 - [X] T024 Run the named tests in windows-msvc-release (below normal, -j 8); core-release build and tests skipped in the slot (B6, the gate covers them)
-- [ ] T025 Write the evidence under .autonomy/evidence/MG-837/: ledger-diff.md (harness report of all cases plus round-trip hashes and the measured cold and warm `mg_ledger validate` time for SC-004) and a run record with command, exit code, log sha256 and revision
-- [ ] T026 Merge main (committed at once), Release build and the full Release ctest (`ctest --preset windows-msvc-release -j 8`), rerun load-related timeouts alone, record both counts in the evidence
-- [ ] T027 Checklist count 0 (`grep -c "\- \[ \]" specs/837-mg-837-mg-ledger-library-validate-and-the-byte-for-byte/checklists/*.md`) and the P9 final report
+- [X] T025 Write the evidence under .autonomy/evidence/MG-837/: ledger-diff.md (harness report of all cases plus round-trip hashes and the measured cold and warm `mg_ledger validate` time for SC-004) and a run record with command, exit code, log sha256 and revision
+- [X] T026 Merge main (committed at once), Release build and the full Release ctest (`ctest --preset windows-msvc-release -j 8`), rerun load-related timeouts alone, record both counts in the evidence
+- [X] T027 Checklist count 0 (`grep -c "\- \[ \]" specs/837-mg-837-mg-ledger-library-validate-and-the-byte-for-byte/checklists/*.md`) and the P9 final report
 
 ## Dependencies
 
