@@ -1,0 +1,90 @@
+[
+ {
+  "id": "D1",
+  "test": "core.lead_rule_idempotent",
+  "file": "src/mgl/authored_leads.cpp",
+  "what": "MG-621 FR-020: the rule no longer skips lead tracks that already carry chord_snap, so a second application adds it again",
+  "diff": "diff --git a/src/mgl/authored_leads.cpp b/src/mgl/authored_leads.cpp\nindex ac2b0eb3..9579eb62 100644\n--- a/src/mgl/authored_leads.cpp\n+++ b/src/mgl/authored_leads.cpp\n@@ -32,7 +32,7 @@ bool engineTakesChordSnap(std::string_view engine) {\n std::vector<AuthoredLeadAddition> snapAuthoredLeads(Document& doc) {\n     std::vector<AuthoredLeadAddition> out;\n     for (auto& t : doc.tracks) {\n-        if (!isLead(t) || t.params.count(kChordSnapParam)) continue;  // not a lead, or an explicit track value\n+        if (!isLead(t)) continue;  // PLANTED DEFECT (MG-658): explicit track value no longer skipped\n         const bool trackAware = t.engine && engineTakesChordSnap(*t.engine);\n         bool allAware = trackAware;\n         for (const auto& o : t.overrides)\n",
+  "build_exit": 0,
+  "ctest_exit": 8,
+  "output": "Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-5/build/windows-msvc\n    Start 37: core.lead_rule_idempotent\n1/1 Test #37: core.lead_rule_idempotent ........***Failed  Required regular expression not found. Regex=[r6_lead_rule_idempotent_check: OK\n]  0.07 sec\nr6_lead_rule_idempotent_check: FAIL a.secondAdds == 0 (line 74)\n\n\n0% tests passed, 1 tests failed out of 1\n\nTotal Test time (real) =   0.23 sec\n\nThe following tests FAILED:\n\t 37 - core.lead_rule_idempotent (Failed)\n",
+  "reverted_clean": true
+ },
+ {
+  "id": "D2",
+  "test": "governance.round5_journey_record_hygiene",
+  "file": "tests/fixtures/round5_journeys/oracles/song_claude_mock.json",
+  "what": "MG-641 FR-006: a committed journey record holds a wall-clock time stamp",
+  "diff": "diff --git a/tests/fixtures/round5_journeys/oracles/song_claude_mock.json b/tests/fixtures/round5_journeys/oracles/song_claude_mock.json\nindex c311f658..6891acc8 100644\n--- a/tests/fixtures/round5_journeys/oracles/song_claude_mock.json\n+++ b/tests/fixtures/round5_journeys/oracles/song_claude_mock.json\n@@ -2,6 +2,7 @@\n   \"counts_as_real\": false,\n   \"evidence_class\": \"scripted-mock\",\n   \"journey\": \"song_claude_mock\",\n+  \"recorded_at\": \"2026-12-04T14:00:00Z\",\n   \"mock\": true,\n   \"regenerate\": \"mg_core_tests round5_journeys_check tests/fixtures/round5_journeys --write-oracles tests/fixtures/round5_journeys/oracles\",\n   \"schema\": \"mg.round5.journey/1\",\n",
+  "build_exit": 0,
+  "ctest_exit": 8,
+  "output": "Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-5/build/windows-msvc\n    Start 763: governance.round5_journey_record_hygiene\n1/1 Test #763: governance.round5_journey_record_hygiene ...***Failed  Required regular expression not found. Regex=[round5 journey record hygiene: OK\n]  3.72 sec\nHYGIENE oracles/song_claude_mock.json: iso8601 time stamp '2026-12-04T14:00'\nREGEN song_claude_mock.json: regenerated file differs from the committed oracle\nround5 journey record hygiene: FAIL findings=2\n\n\n0% tests passed, 1 tests failed out of 1\n\nTotal Test time (real) =   3.83 sec\n\nThe following tests FAILED:\n\t763 - governance.round5_journey_record_hygiene (Failed)\n",
+  "reverted_clean": true
+ },
+ {
+  "id": "D3",
+  "test": "governance.round5_journey_record_hygiene",
+  "file": "tests/core_standalone/round5_journeys_check.cpp",
+  "what": "MG-641 SC-005: the journey record generator writes a per-run clock value into each record, so two regenerations differ",
+  "diff": "diff --git a/tests/core_standalone/round5_journeys_check.cpp b/tests/core_standalone/round5_journeys_check.cpp\nindex 4f585d55..d746b5d6 100644\n--- a/tests/core_standalone/round5_journeys_check.cpp\n+++ b/tests/core_standalone/round5_journeys_check.cpp\n@@ -1157,6 +1157,7 @@ MG_TEST_MAIN_ARGS(round5_journeys_check, int argc, char** argv) {\n             ++failed;\n             continue;\n         }\n+        rec[\"run_nonce\"] = Json(std::to_string(std::chrono::steady_clock::now().time_since_epoch().count()));  // PLANTED DEFECT (MG-658)\n         const std::string text = canonical(rec);\n         const std::string file = std::string(j.id) + \".json\";\n         if (writeDir) {\n",
+  "build_exit": 0,
+  "ctest_exit": 8,
+  "output": "Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-5/build/windows-msvc\n    Start 763: governance.round5_journey_record_hygiene\n1/1 Test #763: governance.round5_journey_record_hygiene ...***Failed  Required regular expression not found. Regex=[round5 journey record hygiene: OK\n]  5.31 sec\nREGEN album_sequence_export.json: run 1 and run 2 differ\nREGEN mcp_agent_song.json: run 1 and run 2 differ\nREGEN provider_failure_offline.json: run 1 and run 2 differ\nREGEN song_claude_mock.json: run 1 and run 2 differ\nREGEN song_local_refused_repair.json: run 1 and run 2 differ\nround5 journey record hygiene: FAIL findings=5\n\n\n0% tests passed, 1 tests failed out of 1\n\nTotal Test time (real) =   5.47 sec\n\nThe following tests FAILED:\n\t763 - governance.round5_journey_record_hygiene (Failed)\n",
+  "reverted_clean": true
+ },
+ {
+  "id": "D4",
+  "test": "core.judge_mock_label_everywhere",
+  "file": "src/orchestration/pairwise_judge.cpp",
+  "what": "MG-631 FR-012: the provider label written to JSON drops the mock flag (stored events and decision JSON say mock false)",
+  "diff": "diff --git a/src/orchestration/pairwise_judge.cpp b/src/orchestration/pairwise_judge.cpp\nindex 783a96cb..e856e9a3 100644\n--- a/src/orchestration/pairwise_judge.cpp\n+++ b/src/orchestration/pairwise_judge.cpp\n@@ -306,7 +306,7 @@ Json labelToJson(const PlanProviderLabel& w) {\n     j[\"provider\"] = Json(w.provider);\n     j[\"providerKind\"] = Json(w.providerKind);\n     j[\"model\"] = Json(w.model);\n-    j[\"mock\"] = Json(w.mock);\n+    j[\"mock\"] = Json(false);  // PLANTED DEFECT (MG-658)\n     return j;\n }\n \n",
+  "build_exit": 0,
+  "ctest_exit": 8,
+  "output": "Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-5/build/windows-msvc\n    Start 38: core.judge_mock_label_everywhere\n1/1 Test #38: core.judge_mock_label_everywhere ...***Failed  Required regular expression not found. Regex=[r6_judge_mock_label_check: OK\n]  0.10 sec\nr6_judge_mock_label_check: FAIL [decision json] j[\"who\"][\"mock\"].isBool() && j[\"who\"][\"mock\"].asBool() (line 77)\n\n\n0% tests passed, 1 tests failed out of 1\n\nTotal Test time (real) =   0.89 sec\n\nThe following tests FAILED:\n\t 38 - core.judge_mock_label_everywhere (Failed)\n",
+  "reverted_clean": true
+ },
+ {
+  "id": "D5",
+  "test": "core.theme_recurrence_known_answers",
+  "file": "src/analysis/analysis.cpp",
+  "what": "MG-615 FR-006: on a tie the last recorded motif becomes the main theme instead of the first",
+  "diff": "diff --git a/src/analysis/analysis.cpp b/src/analysis/analysis.cpp\nindex 53416659..7547b6ee 100644\n--- a/src/analysis/analysis.cpp\n+++ b/src/analysis/analysis.cpp\n@@ -491,7 +491,7 @@ std::vector<MetricResult> computeMetrics(const Composition& c) {\n                 Tick a = c.timeMap.barToTick(s.startBar), b = c.timeMap.barToTick(s.startBar + s.bars);\n                 if (std::any_of(all.begin(), all.end(), [&](const Note* n) { return n->motifId == m.id && n->start >= a && n->start < b; })) ++with;\n             }\n-            if (with > bestWith) { bestWith = with; best = &m.id; }\n+            if (with >= bestWith) { bestWith = with; best = &m.id; }  // PLANTED DEFECT (MG-658)\n         }\n         put(\"longform.theme_recurrence\", double(bestWith) / double(c.sections.size()), conf(c.sections.size(), 6),\n             \"theme \" + *best + \" present in \" + std::to_string(bestWith) + \" of \" + std::to_string(c.sections.size()) + \" sections\");\n",
+  "build_exit": 0,
+  "ctest_exit": 8,
+  "output": "Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-5/build/windows-msvc\n    Start 39: core.theme_recurrence_known_answers\n1/1 Test #39: core.theme_recurrence_known_answers ...***Failed  Required regular expression not found. Regex=[r6_theme_recurrence_ka_check: OK\n]  0.10 sec\nr6_theme_recurrence_ka_check: FAIL tie_first_recorded longform.theme_recurrence: explanation 'theme M2 present in 2 of 4 sections' lacks 'theme M1 present in 2 of 4 sections'\n\n\n0% tests passed, 1 tests failed out of 1\n\nTotal Test time (real) =   0.86 sec\n\nThe following tests FAILED:\n\t 39 - core.theme_recurrence_known_answers (Failed)\n",
+  "reverted_clean": true
+ },
+ {
+  "id": "D6",
+  "test": "unit.mcp_mgl_registers_bounds",
+  "file": "src/mcp/mgl_tools.cpp",
+  "what": "MG-638 FR-009: the declared source limit of mgl.registers is raised to 262145 characters",
+  "diff": "diff --git a/src/mcp/mgl_tools.cpp b/src/mcp/mgl_tools.cpp\nindex 4034d6b3..b326b9ef 100644\n--- a/src/mcp/mgl_tools.cpp\n+++ b/src/mcp/mgl_tools.cpp\n@@ -149,7 +149,7 @@ ToolOutcome runLint(const Json& args, ToolContext&) {\n // MG-638: whole-mix register planner. The result proposes REGISTER bands as new plan text; nothing is applied.\n Json registersInputSchema() {\n     return Json::parse(R\"({\"type\":\"object\",\"additionalProperties\":false,\"required\":[\"source\"],\"properties\":{\n-        \"source\":{\"type\":\"string\",\"minLength\":1,\"maxLength\":262144,\"description\":\"MGL plan as text or canonical JSON\"},\n+        \"source\":{\"type\":\"string\",\"minLength\":1,\"maxLength\":262145,\"description\":\"MGL plan as text or canonical JSON\"},\n         \"seeds\":{\"type\":\"array\",\"minItems\":1,\"maxItems\":3,\"items\":{\"type\":\"integer\",\"minimum\":0,\"maximum\":2147483647},\n                  \"description\":\"compile seeds used to measure collisions, default [1,2,3]\"}}})\").value();\n }\n",
+  "build_exit": 0,
+  "ctest_exit": 8,
+  "output": "Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-5/build/windows-msvc\n    Start 60: unit.mcp_mgl_registers_bounds\n1/1 Test #60: unit.mcp_mgl_registers_bounds ....***Failed  Required regular expression not found. Regex=[r6_mcp_registers_bounds_check: OK\n]  0.37 sec\n  accepted\nr6_mcp_registers_bounds_check: FAIL [source 262145] (why = refusal(reg, args(overLimit, {1}), \"source\")).empty() || (std::printf(\"  %s\\n\", why.c_str()), false) (line 89)\n\n\n0% tests passed, 1 tests failed out of 1\n\nTotal Test time (real) =   1.83 sec\n\nThe following tests FAILED:\n\t 60 - unit.mcp_mgl_registers_bounds (Failed)\n",
+  "reverted_clean": true
+ },
+ {
+  "id": "D7",
+  "test": "core.r6_metric_expressive_known_answers",
+  "file": "src/analysis/metric_expressive.cpp",
+  "what": "MG-268 articulation ratio: the gate-ratio clamp min(1, ...) is removed",
+  "diff": "diff --git a/src/analysis/metric_expressive.cpp b/src/analysis/metric_expressive.cpp\nindex 6221e6ec..4afa1e7e 100644\n--- a/src/analysis/metric_expressive.cpp\n+++ b/src/analysis/metric_expressive.cpp\n@@ -139,7 +139,7 @@ std::vector<MetricValue> computeExpressiveMetrics(const Composition& c) {\n                 if (x.duration <= 0) continue;\n                 auto it = onsets.upper_bound(x.start);\n                 if (it == onsets.end()) continue;\n-                sum += std::min(1.0, double(x.duration) / double(*it - x.start));\n+                sum += double(x.duration) / double(*it - x.start);  // PLANTED DEFECT (MG-658)\n                 ++n;\n             }\n         }\n",
+  "build_exit": 0,
+  "ctest_exit": 8,
+  "output": "Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-5/build/windows-msvc\n    Start 40: core.r6_metric_expressive_known_answers\n1/1 Test #40: core.r6_metric_expressive_known_answers ...***Failed  Required regular expression not found. Regex=[r6_metric_expressive_ka_check: OK\n]  0.08 sec\nr6_metric_expressive_ka_check: FAIL lead_two_phrases_legato expressive.articulation_ratio: expected 0.583333333333, got 0.625000000000\n\n\n0% tests passed, 1 tests failed out of 1\n\nTotal Test time (real) =   0.94 sec\n\nThe following tests FAILED:\n\t 40 - core.r6_metric_expressive_known_answers (Failed)\n",
+  "reverted_clean": true
+ },
+ {
+  "id": "D8",
+  "test": "core.r6_metric_groove_known_answers",
+  "file": "src/analysis/metric_groove.cpp",
+  "what": "MG-264 groove: the near-coincidence tolerance is halved from ppq/8 to ppq/16",
+  "diff": "diff --git a/src/analysis/metric_groove.cpp b/src/analysis/metric_groove.cpp\nindex b64f4734..e6e59f4f 100644\n--- a/src/analysis/metric_groove.cpp\n+++ b/src/analysis/metric_groove.cpp\n@@ -75,7 +75,7 @@ std::vector<MetricValue> computeGrooveMetrics(const Composition& c, const Rhythm\n     const auto specs = grooveSpecs();\n     std::vector<const Track*> parts;\n     for (const auto& t : c.tracks) if (hasNotes(t)) parts.push_back(&t);\n-    const Tick tol = Tick(c.timeMap.ppq()) / 8;\n+    const Tick tol = Tick(c.timeMap.ppq()) / 16;  // PLANTED DEFECT (MG-658)\n \n     // 1 kick-bass alignment\n     {\n",
+  "build_exit": 0,
+  "ctest_exit": 8,
+  "output": "Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-5/build/windows-msvc\n    Start 41: core.r6_metric_groove_known_answers\n1/1 Test #41: core.r6_metric_groove_known_answers ...***Failed  Required regular expression not found. Regex=[r6_metric_groove_ka_check: OK\n]  0.17 sec\nr6_metric_groove_ka_check: FAIL kick_bass_keys groove.kick_bass_alignment: expected 0.666666666667, got 0.444444444444\n\n\n0% tests passed, 1 tests failed out of 1\n\nTotal Test time (real) =   0.90 sec\n\nThe following tests FAILED:\n\t 41 - core.r6_metric_groove_known_answers (Failed)\n",
+  "reverted_clean": true
+ }
+]

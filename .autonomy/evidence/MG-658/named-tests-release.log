@@ -1,0 +1,19 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-5/build/windows-msvc
+    Start 767: governance.round5_journey_record_hygiene
+    Start  62: unit.mcp_mgl_registers_bounds
+    Start  43: core.r6_metric_groove_known_answers
+    Start  40: core.judge_mock_label_everywhere
+    Start  39: core.lead_rule_idempotent
+    Start  42: core.r6_metric_expressive_known_answers
+    Start  41: core.theme_recurrence_known_answers
+1/7 Test  #43: core.r6_metric_groove_known_answers ........   Passed    0.03 sec
+2/7 Test  #40: core.judge_mock_label_everywhere ...........   Passed    0.03 sec
+3/7 Test  #42: core.r6_metric_expressive_known_answers ....   Passed    0.02 sec
+4/7 Test  #39: core.lead_rule_idempotent ..................   Passed    0.02 sec
+5/7 Test  #41: core.theme_recurrence_known_answers ........   Passed    0.01 sec
+6/7 Test  #62: unit.mcp_mgl_registers_bounds ..............   Passed    0.08 sec
+7/7 Test #767: governance.round5_journey_record_hygiene ...   Passed    4.46 sec
+
+100% tests passed out of 7
+
+Total Test time (real) =   4.60 sec
