@@ -148,7 +148,7 @@ def cmd_capture(a):
         if before[key] is not None:
             subprocess.run(["reg", "export", key, str(backup / f"key{i}.reg"), "/y"], capture_output=True)
     env = dict(os.environ)
-    env.pop("QT_QPA_PLATFORM", None)  # the real windows platform
+    env["QT_QPA_PLATFORM"] = "windows"  # the real windows platform, explicit: the test runner defaults to offscreen
     # Neutral folders without personal names: temporary files (QTemporaryDir) and the start folder of file pickers.
     scratch = ROOT / "build" / "screenshot-scratch"
     shutil.rmtree(scratch, ignore_errors=True)

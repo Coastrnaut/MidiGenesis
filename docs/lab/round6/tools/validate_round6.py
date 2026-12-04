@@ -837,11 +837,14 @@ def main():
             if int(m.group(1) or m.group(2)) != len(ENTRY_FIELD_LABELS):
                 err("%s says '%s' but an experiment entry has %d fields" % (name, m.group(0), len(ENTRY_FIELD_LABELS)))
                 break
+    # Engineering also owns the folders it moved there on 2026-12-04 (main 78981e52): docs/lab/owner (read by
+    # governance.owner_scripts and the ledger) and docs/lab/catalog (written by catalog_tool).
+    eng_lab = ("docs/lab/engineering/", "docs/lab/owner/", "docs/lab/catalog/")
     for f in feats:
         for path in f["files"]:
-            if path.startswith("docs/lab/") and not path.startswith("docs/lab/engineering/"):
-                err("%s writes %s, outside docs/lab/engineering/ (the rest of docs/lab is research-owned)" % (
-                    f["id"], path))
+            if path.startswith("docs/lab/") and not path.startswith(eng_lab):
+                err("%s writes %s, outside the engineering folders %s (the rest of docs/lab is research-owned)" % (
+                    f["id"], path, ", ".join(eng_lab)))
     # RP-171 F12: a feature consumes what its Data and fixtures field names, so the producer is in its closure.
     for i, t in tables.items():
         if i in byid:
