@@ -29,7 +29,7 @@ namespace {
 using namespace mg;
 namespace mcp = mg::mcp;
 
-Composition song(int bar1, int bar2, int bar5, bool lockChorus) {
+Composition song(int bar1, int bar2, int bar5, bool lockChorus, bool lockTrack = false) {
     Composition c;
     for (int i = 0; i < 2; ++i) {
         Section s;
@@ -43,6 +43,7 @@ Composition song(int bar1, int bar2, int bar5, bool lockChorus) {
     Track t;
     t.id = c.allocateId();
     t.name = "Lead";
+    t.locked = lockTrack;
     for (int bar = 0; bar < 8; ++bar) {
         Note n;
         n.id = c.allocateId();
@@ -68,7 +69,7 @@ bool commitScore(ws::WorkspaceService& svc, const std::string& branch, const Com
     return svc.commit(r, ws::Actor::user()).ok();
 }
 
-enum class Fixture { Clean, Conflict, Locked, Candidate };
+enum class Fixture { Clean, Conflict, Locked, LockedSection, Candidate };
 
 struct Harness {
     ws::MemoryWorkspaceStore store;
@@ -101,6 +102,8 @@ struct Harness {
             case Fixture::Clean: return commitScore(*svc, "idea", song(5, 0, 0, false)) && commitScore(*svc, "main", song(0, 3, 0, false));
             case Fixture::Conflict: return commitScore(*svc, "idea", song(5, 0, 0, false)) && commitScore(*svc, "main", song(7, 0, 0, false));
             case Fixture::Locked:
+                return commitScore(*svc, "idea", song(0, 0, 4, false)) && commitScore(*svc, "main", song(0, 0, 0, false, true), ws::ChangeKind::LockChange);
+            case Fixture::LockedSection:
                 return commitScore(*svc, "idea", song(0, 0, 4, false)) && commitScore(*svc, "main", song(0, 0, 0, true), ws::ChangeKind::LockChange);
             case Fixture::Candidate: {
                 auto head = svc->snapshot("main");
@@ -175,8 +178,8 @@ Facts factsOf(ws::WorkspaceService& svc, ws::WorkspaceStore& store, const std::s
     f.parents = snap->revision.parents.size();
     if (f.parents > 1)
         if (auto p = svc.snapshotAt(snap->revision.parents[1].str()); p.ok()) f.secondParentHash = p->revision.envelopeHash;
-    auto d = store.decisions(1);
-    if (d.ok() && !d->empty()) f.decision = std::string(ws::decisionKindName(d->front().kind));
+    if (auto rd = store.read(); rd.ok())
+        if (auto d = rd.value()->decisions(1); d.ok() && !d->empty()) f.decision = std::string(ws::decisionKindName(d->front().kind));
     return f;
 }
 
@@ -190,6 +193,8 @@ Json mergeArgs(const std::string& into, std::optional<std::string> base = std::n
 }
 
 int checkNoGrant() {
+    std::fprintf(stderr, "r6_mcp_promote_merge_check: checkNoGrant\n");
+    std::fflush(stderr);
     Harness plain(Fixture::Clean, false);
     CHECK(plain.built);
     const auto names = plain.toolNames();
@@ -213,6 +218,8 @@ int checkNoGrant() {
 }
 
 int checkMergeGranted() {
+    std::fprintf(stderr, "r6_mcp_promote_merge_check: checkMergeGranted\n");
+    std::fflush(stderr);
     Harness h(Fixture::Clean, true);
     CHECK(h.built);
     const auto names = h.toolNames();
@@ -265,6 +272,8 @@ int checkMergeGranted() {
 }
 
 int checkConflicts() {
+    std::fprintf(stderr, "r6_mcp_promote_merge_check: checkConflicts\n");
+    std::fflush(stderr);
     for (Fixture f : {Fixture::Conflict, Fixture::Locked}) {
         Harness h(f, true);
         CHECK(h.built);
@@ -281,10 +290,20 @@ int checkConflicts() {
         CHECK(refusedWith(ap, "ws.merge.conflicts"));
         CHECK(h.mainHead() == head);
     }
+    {  // a locked region (the chorus section) changed by the incoming side is refused at staging
+        Harness h(Fixture::LockedSection, true);
+        CHECK(h.built);
+        const std::string head = h.mainHead();
+        CHECK(refusedWith(h.call("song.merge", mergeArgs("main")), "ws.merge.locked"));
+        CHECK(refusedWith(h.call("song.merge", mergeArgs("main", h.mainToken(), true)), "ws.merge.locked"));
+        CHECK(h.mainHead() == head);
+    }
     return 0;
 }
 
 int checkPromote() {
+    std::fprintf(stderr, "r6_mcp_promote_merge_check: checkPromote\n");
+    std::fflush(stderr);
     Harness h(Fixture::Candidate, true);
     CHECK(h.built && !h.candidateRev.empty());
     const std::string head = h.mainHead();

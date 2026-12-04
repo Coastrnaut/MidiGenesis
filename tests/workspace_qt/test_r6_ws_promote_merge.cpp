@@ -56,14 +56,36 @@ Out runCli(std::vector<std::string> args) {
     return r;
 }
 
+// Bytes of the database and its write-ahead journal (previews open read-only and must leave both byte-identical).
 QByteArray dbHash(const std::string& dir) {
-    QFile f(QString::fromStdString(dir) + "/workspace.sqlite");
-    if (!f.open(QIODevice::ReadOnly)) return {};
-    return QCryptographicHash::hash(f.readAll(), QCryptographicHash::Sha256);
+    QCryptographicHash h(QCryptographicHash::Sha256);
+    for (const char* name : {"/workspace.sqlite", "/workspace.sqlite-wal"}) {
+        QFile f(QString::fromStdString(dir) + name);
+        h.addData(QByteArray(name));
+        if (f.open(QIODevice::ReadOnly)) h.addData(f.readAll());
+    }
+    return h.result();
+}
+
+// Logical store state: every branch head, the highest version sequence and the event and decision counts. A refused
+// apply (which opens the workspace as the writer) must leave it unchanged.
+std::string stateOf(const std::string& dir) {
+    SqliteOptions ro;
+    ro.readOnly = true;
+    auto store = SqliteWorkspaceStore::open(dir + "/workspace.sqlite", ro);
+    if (!store.ok()) return "unreadable";
+    auto rd = store.value()->read();
+    if (!rd.ok()) return "unreadable";
+    std::string out;
+    for (const auto& b : rd.value()->branches().value()) out += b.name + "=" + (b.head ? b.head->str() : std::string("-")) + ";";
+    out += "seq=" + std::to_string(rd.value()->maxSequence().value());
+    out += ";events=" + std::to_string(rd.value()->events(100000).value().size());
+    out += ";decisions=" + std::to_string(rd.value()->decisions(100000).value().size());
+    return out;
 }
 
 // Verse bars 0-3, chorus bars 4-7 (optionally locked); one Lead note per bar; per-bar pitch offsets.
-mg::Composition song(int bar1, int bar2, int bar5, bool lockChorus) {
+mg::Composition song(int bar1, int bar2, int bar5, bool lockChorus, bool lockTrack = false) {
     mg::Composition c;
     for (int i = 0; i < 2; ++i) {
         mg::Section s;
@@ -77,6 +99,7 @@ mg::Composition song(int bar1, int bar2, int bar5, bool lockChorus) {
     mg::Track t;
     t.id = c.allocateId();
     t.name = "Lead";
+    t.locked = lockTrack;
     for (int bar = 0; bar < 8; ++bar) {
         mg::Note n;
         n.id = c.allocateId();
@@ -104,12 +127,13 @@ bool commitScore(WorkspaceService& svc, const std::string& branch, const mg::Com
     return c.ok();
 }
 
-enum class Fixture { Clean, Conflict, Locked, Candidate };
+enum class Fixture { Clean, Conflict, Locked, LockedSection, Candidate };
 
 // main: base song; draft `idea` forked from it; then per fixture:
 //  Clean     - idea changes bar 1, main changes bar 2 (a real three-way merge, no conflict)
 //  Conflict  - idea and main change bar 1 differently (both_changed)
-//  Locked    - main locks the chorus after the fork, idea changes bar 5 inside it (locked)
+//  Locked    - main locks the Lead track after the fork, idea changes one of its notes (conflict `locked`)
+//  LockedSection - main locks the chorus region after the fork, idea changes bar 5 inside it (ws.merge.locked)
 //  Candidate - an assistant candidate (agent:assistant) changing bar 1 on its own draft branch, plus `idea` by the person
 bool buildFixture(const std::string& dir, Fixture f, std::string* candidateRev = nullptr, std::string* candidateHash = nullptr,
                   std::string* personRev = nullptr) {
@@ -117,26 +141,30 @@ bool buildFixture(const std::string& dir, Fixture f, std::string* candidateRev =
     if (!opened.ok() || opened->readOnly) return false;
     auto svc = WorkspaceService::create(*opened->store, "R6 merge song");
     if (!svc.ok()) return false;
-    if (!commitScore(*svc, "main", song(0, 0, 0, false))) return false;
+    if (!commitScore(svc.value(), "main", song(0, 0, 0, false))) return false;
     if (!svc->createBranch("idea", BranchKind::Draft, "main", Actor::user()).ok()) return false;
     switch (f) {
         case Fixture::Clean:
-            if (!commitScore(*svc, "idea", song(5, 0, 0, false))) return false;
-            if (!commitScore(*svc, "main", song(0, 3, 0, false))) return false;
+            if (!commitScore(svc.value(), "idea", song(5, 0, 0, false))) return false;
+            if (!commitScore(svc.value(), "main", song(0, 3, 0, false))) return false;
             break;
         case Fixture::Conflict:
-            if (!commitScore(*svc, "idea", song(5, 0, 0, false))) return false;
-            if (!commitScore(*svc, "main", song(7, 0, 0, false))) return false;
+            if (!commitScore(svc.value(), "idea", song(5, 0, 0, false))) return false;
+            if (!commitScore(svc.value(), "main", song(7, 0, 0, false))) return false;
             break;
-        case Fixture::Locked:
-            if (!commitScore(*svc, "idea", song(0, 0, 4, false))) return false;
-            if (!commitScore(*svc, "main", song(0, 0, 0, true), ChangeKind::LockChange)) return false;
+        case Fixture::Locked:  // the Lead track is locked on main after the fork; idea changes one of its notes
+            if (!commitScore(svc.value(), "idea", song(0, 0, 4, false))) return false;
+            if (!commitScore(svc.value(), "main", song(0, 0, 0, false, true), ChangeKind::LockChange)) return false;
+            break;
+        case Fixture::LockedSection:  // the chorus section (a locked region) on main after the fork; idea changes bar 5
+            if (!commitScore(svc.value(), "idea", song(0, 0, 4, false))) return false;
+            if (!commitScore(svc.value(), "main", song(0, 0, 0, true), ChangeKind::LockChange)) return false;
             break;
         case Fixture::Candidate: {
-            if (!commitScore(*svc, "idea", song(0, 2, 0, false))) return false;
+            if (!commitScore(svc.value(), "idea", song(0, 2, 0, false))) return false;
             auto head = svc->snapshot("main");
             if (!head.ok()) return false;
-            auto saved = saveCandidate(*svc, head.value(), "assistant/c", envelopeFromScore(song(5, 0, 0, false)).value(), "assistant",
+            auto saved = saveCandidate(svc.value(), head.value(), "assistant/c", envelopeFromScore(song(5, 0, 0, false)).value(), "assistant",
                                        "assistant candidate: bar 2 up");
             if (!saved.ok()) return false;
             if (candidateRev) *candidateRev = saved->revision.str();
@@ -182,8 +210,8 @@ Facts factsOf(const std::string& dir, const std::string& revision) {
     f.operation = meta->operation;
     f.parents = snap->revision.parents.size();
     if (f.parents > 1) f.secondParent = snap->revision.parents[1].str();
-    auto d = store.value()->decisions(1);
-    if (d.ok() && !d->empty()) f.decision = std::string(decisionKindName(d->front().kind));
+    if (auto rd = store.value()->read(); rd.ok())
+        if (auto d = rd.value()->decisions(1); d.ok() && !d->empty()) f.decision = std::string(decisionKindName(d->front().kind));
     return f;
 }
 
@@ -215,9 +243,9 @@ std::string studioMerge(const std::string& dir, const std::string& from, const s
     if (!opened.ok() || opened->readOnly) return {};
     auto svc = WorkspaceService::open(*opened->store);
     if (!svc.ok()) return {};
-    auto bridge = DocumentBridge::attach(*svc, into);
+    auto bridge = DocumentBridge::attach(svc.value(), into);
     if (!bridge.ok()) return {};
-    auto staged = stageMerge(*svc, bridge->head().branch.id.str(), from, MergeScope{});
+    auto staged = stageMerge(svc.value(), bridge->head().branch.id.str(), from, MergeScope{});
     if (!staged.ok()) return {};
     if (!requireOrigin(bridge->head().branch, staged->target.id, staged->target.name).ok()) return {};
     auto c = commitMerge(bridge.value(), staged.value(), "Merge from " + from);
@@ -229,9 +257,9 @@ std::string studioPromote(const std::string& dir, const std::string& rev, const 
     if (!opened.ok() || opened->readOnly) return {};
     auto svc = WorkspaceService::open(*opened->store);
     if (!svc.ok()) return {};
-    auto bridge = DocumentBridge::attach(*svc, into);
+    auto bridge = DocumentBridge::attach(svc.value(), into);
     if (!bridge.ok()) return {};
-    auto staged = stagePromotion(*svc, bridge->head().branch.id.str(), rev, hash);
+    auto staged = stagePromotion(svc.value(), bridge->head().branch.id.str(), rev, hash);
     if (!staged.ok()) return {};
     if (!requireOrigin(bridge->head().branch, staged->merge.target.id, staged->merge.target.name).ok()) return {};
     auto c = commitPromotion(bridge.value(), staged.value(), "promote candidate");
@@ -243,10 +271,13 @@ std::map<std::int64_t, mg::Json> mcpSession(const QStringList& args, const std::
     std::map<std::int64_t, mg::Json> out;
     QProcess p;
     p.start(QStringLiteral(MG_WS_MCP_EXE), args);
-    if (!p.waitForStarted(20000)) return out;
+    if (!p.waitForStarted(20000)) {
+        qWarning("cannot start %s: %s", MG_WS_MCP_EXE, qPrintable(p.errorString()));
+        return out;
+    }
     for (const auto& l : lines) p.write(QByteArray::fromStdString(l + "\n"));
     p.closeWriteChannel();
-    p.waitForFinished(60000);
+    if (!p.waitForFinished(60000)) qWarning("host did not finish: %s", qPrintable(p.errorString()));
     if (exitCode) *exitCode = p.exitStatus() == QProcess::NormalExit ? p.exitCode() : -1;
     for (const QByteArray& line : p.readAllStandardOutput().split('\n')) {
         auto j = mg::Json::parse(line.trimmed().toStdString());
@@ -327,15 +358,15 @@ private slots:
             QVERIFY(opened.ok() && !opened->readOnly);
             auto svc = WorkspaceService::open(*opened->store);
             QVERIFY(svc.ok());
-            QVERIFY(commitScore(*svc, "main", song(0, 9, 0, false)));
+            QVERIFY(commitScore(svc.value(), "main", song(0, 9, 0, false)));
         }
         const std::string head = mainHead(a);
-        const QByteArray before = dbHash(a);
+        const std::string before = stateOf(a);
         auto ap = runCli({"merge", a, "--from", "idea", "--into", "main", "--base", token, "--apply", "--json"});
         QCOMPARE(ap.code, 7);
         QCOMPARE(ap.json()["error"]["code"].asString(), std::string("ws.service.stale"));
         QCOMPARE(mainHead(a), head);
-        QCOMPARE(dbHash(a), before);
+        QCOMPARE(stateOf(a), before);
     }
 
     void lockedRegionRefused() {
@@ -344,15 +375,31 @@ private slots:
         auto pv = runCli({"merge", a, "--from", "idea", "--into", "main", "--json"});
         QVERIFY2(pv.code == 0, pv.out.c_str());
         bool locked = false;
-        for (const auto& c : pv.json()["conflicts"].asArray()) locked = locked || c["reason"].asString() == "locked";
+        const mg::Json pvj = pv.json();
+        for (const auto& c : pvj["conflicts"].asArray()) locked = locked || c["reason"].asString() == "locked";
         QVERIFY2(locked, pv.out.c_str());
         const std::string head = mainHead(a);
-        const QByteArray before = dbHash(a);
+        const std::string before = stateOf(a);
         auto ap = runCli({"merge", a, "--from", "idea", "--into", "main", "--base", pv.json()["target"]["token"].asString(), "--apply", "--json"});
         QCOMPARE(ap.code, 7);
         QCOMPARE(ap.json()["error"]["code"].asString(), std::string("ws.merge.conflicts"));
         QCOMPARE(mainHead(a), head);
-        QCOMPARE(dbHash(a), before);
+        QCOMPARE(stateOf(a), before);
+    }
+
+    void lockedSectionRefused() {
+        const std::string a = fresh("locked-section", Fixture::LockedSection);
+        QVERIFY(!a.empty());
+        const std::string before = stateOf(a);
+        const QByteArray bytes = dbHash(a);
+        auto pv = runCli({"merge", a, "--from", "idea", "--into", "main", "--json"});
+        QCOMPARE(pv.code, 7);
+        QCOMPARE(pv.json()["error"]["code"].asString(), std::string("ws.merge.locked"));
+        QCOMPARE(dbHash(a), bytes);
+        auto ap = runCli({"merge", a, "--from", "idea", "--into", "main", "--base", headToken(a, "main"), "--apply", "--json"});
+        QCOMPARE(ap.code, 7);
+        QCOMPARE(ap.json()["error"]["code"].asString(), std::string("ws.merge.locked"));
+        QCOMPARE(stateOf(a), before);
     }
 
     void bothChangedConflictRefused() {
@@ -360,7 +407,7 @@ private slots:
         QVERIFY(!a.empty());
         auto pv = runCli({"merge", a, "--from", "idea", "--into", "main", "--json"});
         QCOMPARE(pv.code, 0);
-        const QByteArray before = dbHash(a);
+        const std::string before = stateOf(a);
         auto ap = runCli({"merge", a, "--from", "idea", "--into", "main", "--base", pv.json()["target"]["token"].asString(), "--apply", "--json"});
         QCOMPARE(ap.code, 7);
         const auto j = ap.json();
@@ -368,13 +415,13 @@ private slots:
         bool both = false;
         for (const auto& c : j["conflicts"].asArray()) both = both || (c["reason"].asString() == "both_changed" && c["kind"].asString() == "note");
         QVERIFY2(both, ap.out.c_str());
-        QCOMPARE(dbHash(a), before);
+        QCOMPARE(stateOf(a), before);
     }
 
     void usageAndUnknownRefused() {
         const std::string a = fresh("usage", Fixture::Clean);
         QVERIFY(!a.empty());
-        const QByteArray before = dbHash(a);
+        const std::string before = stateOf(a);
         QCOMPARE(runCli({"merge", a, "--from", "idea"}).code, 2);                                 // no --into
         QCOMPARE(runCli({"merge", a, "--from", "idea", "--into", "main", "--apply"}).code, 2);    // --apply without --base
         QCOMPARE(runCli({"merge", a, "--from", "idea", "--into", "main", "--base", "nonsense", "--apply"}).code, 2);  // malformed
@@ -383,7 +430,7 @@ private slots:
         QCOMPARE(unknown.json()["error"]["code"].asString(), std::string("ws.merge.unknown"));
         QCOMPARE(runCli({"promote", a, "--candidate", "x", "--into", "main"}).code, 2);         // no --hash
         QCOMPARE(runCli({"merge", a, "--from", "idea", "--into", "main", "--bogus", "1"}).code, 2);
-        QCOMPARE(dbHash(a), before);
+        QCOMPARE(stateOf(a), before);
 
         // Workspace held by another session: apply refused (in use), nothing written.
         auto pv = runCli({"merge", a, "--from", "idea", "--into", "main", "--json"});
@@ -394,7 +441,7 @@ private slots:
         QCOMPARE(ap.code, 7);
         QCOMPARE(ap.json()["error"]["code"].asString(), std::string("ws.cli.in_use"));
         held->lock.reset();
-        QCOMPARE(dbHash(a), before);
+        QCOMPARE(stateOf(a), before);
     }
 
     void promoteEqualsStudioPath() {
@@ -404,13 +451,15 @@ private slots:
         const std::string b = u8(tmp_.path() + "/cand-b");
         QVERIFY(copyWorkspace(QString::fromStdString(a), QString::fromStdString(b)));
 
-        const QByteArray before = dbHash(a);
+        const std::string before = stateOf(a);
+        const QByteArray bytes = dbHash(a);
         auto pv = runCli({"promote", a, "--candidate", rev, "--hash", hash, "--into", "main", "--json"});
         QVERIFY2(pv.code == 0, pv.out.c_str());
         const auto pj = pv.json();
         QCOMPARE(pj["operation"].asString(), std::string("promote"));
         QCOMPARE(pj["candidate"]["revision"].asString(), rev);
-        QCOMPARE(dbHash(a), before);
+        QCOMPARE(stateOf(a), before);
+        QCOMPARE(dbHash(a), bytes);
         const std::string token = pj["target"]["token"].asString();
 
         // Wrong hash and a person's version are refused with nothing written.
@@ -429,7 +478,7 @@ private slots:
         auto st = runCli({"promote", a, "--candidate", rev, "--hash", hash, "--into", "main", "--base", otherToken, "--apply", "--json"});
         QCOMPARE(st.code, 7);
         QCOMPARE(st.json()["error"]["code"].asString(), std::string("ws.service.stale"));
-        QCOMPARE(dbHash(a), before);
+        QCOMPARE(stateOf(a), before);
 
         auto ap = runCli({"promote", a, "--candidate", rev, "--hash", hash, "--into", "main", "--base", token, "--apply", "--json"});
         QVERIFY2(ap.code == 0, ap.out.c_str());
