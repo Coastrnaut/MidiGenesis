@@ -1,0 +1,15 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-5/build/windows-msvc
+    Start  69: core.workspace_writer_standalone
+1/5 Test  #69: core.workspace_writer_standalone ...   Passed    2.36 sec
+    Start 170: test_campaign
+2/5 Test #170: test_campaign ......................   Passed    1.35 sec
+    Start 521: test_professional_mode
+3/5 Test #521: test_professional_mode .............   Passed   38.47 sec
+    Start 573: test_studio_pages
+4/5 Test #573: test_studio_pages ..................   Passed   19.67 sec
+    Start 969: core.pianoroll_proposal
+5/5 Test #969: core.pianoroll_proposal ............   Passed    1.43 sec
+
+100% tests passed out of 5
+
+Total Test time (real) =  63.57 sec

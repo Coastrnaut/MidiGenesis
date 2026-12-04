@@ -1,0 +1,105 @@
+UpdateCTestConfiguration  from :C:/GIT/MidiGenesis/.claude/worktrees/slot-5/DartConfiguration.tcl
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-5/build/windows-msvc
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 41
+    Start  41: core.r6_metric_groove_known_answers
+
+41: Test command: C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\Release\mg_core_tests.exe "r6_metric_groove_ka_check" "C:/GIT/MidiGenesis/.claude/worktrees/slot-5/tests/fixtures/r6/hardening/groove_known_answers.json"
+41: Working Directory: C:/GIT/MidiGenesis/.claude/worktrees/slot-5/build/windows-msvc/tests
+41: Environment variables: 
+41:  MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+41: Environment variable modifications: 
+41:  PATH=path_list_prepend:C:/Qt/6.11.1/msvc2022_64/bin
+41: Test timeout computed to be: 120
+test 763
+    Start 763: governance.round5_journey_record_hygiene
+
+763: Test command: <python312>\python.exe "-I" "C:/GIT/MidiGenesis/.claude/worktrees/slot-5/tests/r6/hardening/check_journey_record_hygiene.py" "--core-tests" "C:/GIT/MidiGenesis/.claude/worktrees/slot-5/build/windows-msvc/Release/mg_core_tests.exe" "--ws" "C:/GIT/MidiGenesis/.claude/worktrees/slot-5/build/windows-msvc/Release/midigenesis_ws.exe" "--qt-bin" "C:/Qt/6.11.1/msvc2022_64/bin"
+763: Working Directory: C:/GIT/MidiGenesis/.claude/worktrees/slot-5/build/windows-msvc/tests
+763: Environment variables: 
+763:  MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+763: Environment variable modifications: 
+763:  PATH=path_list_prepend:C:/Qt/6.11.1/msvc2022_64/bin
+763: Test timeout computed to be: 600
+test 60
+    Start  60: unit.mcp_mgl_registers_bounds
+
+60: Test command: C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\Release\mg_core_tests.exe "r6_mcp_registers_bounds_check" "C:/GIT/MidiGenesis/.claude/worktrees/slot-5/tests/fixtures"
+60: Working Directory: C:/GIT/MidiGenesis/.claude/worktrees/slot-5/build/windows-msvc/tests
+60: Environment variables: 
+60:  MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+60: Environment variable modifications: 
+60:  PATH=path_list_prepend:C:/Qt/6.11.1/msvc2022_64/bin
+60: Test timeout computed to be: 300
+test 37
+    Start  37: core.lead_rule_idempotent
+
+37: Test command: C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\Release\mg_core_tests.exe "r6_lead_rule_idempotent_check" "C:/GIT/MidiGenesis/.claude/worktrees/slot-5/tests/fixtures/r6/hardening/lead_rule.mgl"
+37: Working Directory: C:/GIT/MidiGenesis/.claude/worktrees/slot-5/build/windows-msvc/tests
+37: Environment variables: 
+37:  MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+37: Environment variable modifications: 
+37:  PATH=path_list_prepend:C:/Qt/6.11.1/msvc2022_64/bin
+37: Test timeout computed to be: 120
+test 40
+    Start  40: core.r6_metric_expressive_known_answers
+
+40: Test command: C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\Release\mg_core_tests.exe "r6_metric_expressive_ka_check" "C:/GIT/MidiGenesis/.claude/worktrees/slot-5/tests/fixtures/r6/hardening/expressive_known_answers.json"
+40: Working Directory: C:/GIT/MidiGenesis/.claude/worktrees/slot-5/build/windows-msvc/tests
+40: Environment variables: 
+40:  MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+40: Environment variable modifications: 
+40:  PATH=path_list_prepend:C:/Qt/6.11.1/msvc2022_64/bin
+40: Test timeout computed to be: 120
+test 38
+    Start  38: core.judge_mock_label_everywhere
+
+38: Test command: C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\Release\mg_core_tests.exe "r6_judge_mock_label_check" "C:/GIT/MidiGenesis/.claude/worktrees/slot-5/tests/fixtures/judge"
+38: Working Directory: C:/GIT/MidiGenesis/.claude/worktrees/slot-5/build/windows-msvc/tests
+38: Environment variables: 
+38:  MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+38: Environment variable modifications: 
+38:  PATH=path_list_prepend:C:/Qt/6.11.1/msvc2022_64/bin
+38: Test timeout computed to be: 120
+test 39
+    Start  39: core.theme_recurrence_known_answers
+
+39: Test command: C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\Release\mg_core_tests.exe "r6_theme_recurrence_ka_check" "C:/GIT/MidiGenesis/.claude/worktrees/slot-5/tests/fixtures/r6/hardening/theme_recurrence.json"
+39: Working Directory: C:/GIT/MidiGenesis/.claude/worktrees/slot-5/build/windows-msvc/tests
+39: Environment variables: 
+39:  MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+39: Environment variable modifications: 
+39:  PATH=path_list_prepend:C:/Qt/6.11.1/msvc2022_64/bin
+39: Test timeout computed to be: 120
+41: r6_metric_groove_ka_check: OK cases=3 checks=15 unknown=6 (independent derivation, tolerance 1e-9)
+40: r6_metric_expressive_ka_check: OK cases=4 checks=24 unknown=9 (independent derivation, tolerance 1e-9)
+1/7 Test  #41: core.r6_metric_groove_known_answers ........   Passed    0.13 sec
+2/7 Test  #40: core.r6_metric_expressive_known_answers ....   Passed    0.03 sec
+37: r6_lead_rule_idempotent_check: OK additions=2 [LEAD//motif_interval_contraction,HOOK/C1/phrase_sentence] second=0 text-identical midi-sha256=95eab5029be8b4d9 (MG-621 FR-020)
+3/7 Test  #37: core.lead_rule_idempotent ..................   Passed    0.05 sec
+39: r6_theme_recurrence_ka_check: OK cases=8 checks=8 unknown=3 (MG-615 FR-005/FR-006, hand-computed)
+4/7 Test  #39: core.theme_recurrence_known_answers ........   Passed    0.03 sec
+38: r6_judge_mock_label_check: OK kinds=5 decisions=40 requests=80 results=40 history=40 recorded=16 real_rows=0 (MG-631 FR-012; mock judges only, no provider, no network)
+5/7 Test  #38: core.judge_mock_label_everywhere ...........   Passed    0.04 sec
+60: r6_mcp_registers_bounds_check: OK refused=6 accepted=4 (source 1..262144 chars, 1..3 seeds, 0..2147483647; mcp.tool.invalid_arguments; MG-638 FR-009)
+6/7 Test  #60: unit.mcp_mgl_registers_bounds ..............   Passed    0.12 sec
+763: round5 journey record hygiene: OK oracles=6 regenerated=6 runs=2 selftest=4 (process journey regenerated; MG-641 FR-006, SC-005)
+7/7 Test #763: governance.round5_journey_record_hygiene ...   Passed    8.27 sec
+
+The following tests passed:
+	core.r6_metric_groove_known_answers
+	core.r6_metric_expressive_known_answers
+	core.lead_rule_idempotent
+	core.theme_recurrence_known_answers
+	core.judge_mock_label_everywhere
+	unit.mcp_mgl_registers_bounds
+	governance.round5_journey_record_hygiene
+
+100% tests passed out of 7
+
+Total Test time (real) =   8.57 sec
