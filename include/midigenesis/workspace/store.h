@@ -73,6 +73,11 @@ struct RevisionRecord {
     // Engine that produced the revision (kEngineVersion of the writing build), 1..64 bytes; nullopt = unknown (a
     // revision written before schema 9, migration 0009_revision_engine_version).
     std::optional<std::string> engineVersion;
+    // MG-645 (R6-003): build that produced the revision (revision_provenance.h), each 1..64 bytes; "unknown" for a
+    // revision written before schema 10 (migration 0010_revision_build_provenance).
+    std::string buildCompiler = "unknown";  // "<compiler id> <full version>"
+    std::string buildFpMode = "unknown";    // precise | fast | strict | unknown
+    std::string buildType = "unknown";      // Debug | Release | RelWithDebInfo | MinSizeRel | unknown
 };
 
 struct CheckpointRecord {
