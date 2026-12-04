@@ -533,7 +533,7 @@ F(289, "DAW import runners and owner device checks as CMake scripts", "AG", [R +
   ["cmake/owner/", "scripts/daw/reaper_import_check.lua", "scripts/daw/ableton/MidiGenesisCheck/__init__.py",
    "scripts/daw/run_reaper_import.ps1", "scripts/daw/run_ableton_import.ps1", "scripts/owner/gpu-console-check.ps1",
    "scripts/owner/midi-device-check.ps1", "scripts/owner/owner-common.ps1", "scripts/owner_scripts_check.py",
-   "docs/guides/daw-compatibility.md", "docs/guides/owner-validation.md"],
+   "docs/guides/daw-compatibility.md", "docs/lab/owner/owner-validation.md"],
   "Owner tools, outside the build and CTest runs: (1) REAPER: the Lua script quits REAPER itself when done, and "
   "cmake/owner/reaper_import.cmake starts `reaper -nosplash -new <script>` with execute_process TIMEOUT (no window "
   "handling); (2) Ableton: the Remote Script writes a done file and cmake/owner/ableton_import.cmake stages it and "
@@ -626,7 +626,7 @@ A13 = ["R6-%03d" % i for i in range(260, 293)]
 F(293, "Close: no Python or PowerShell tooling outside the allowed places, docs switched, wrappers removed", "AG",
   A13, "T34", "build", "offline", ["C20-R3"], [],
   [RC, "tests/governance/CMakeLists.txt", "scripts/run-gates.ps1", "scripts/agent_slot.ps1", "scripts/README.md",
-   "CLAUDE.md", "CONTRIBUTING.md", "docs/guides/build.md", "docs/guides/regression-and-ci.md",
+   "CLAUDE.md", "CONTRIBUTING.md", "docs/guides/build.md", "docs/lab/engineering/process/regression-and-ci.md",
    "docs/guides/developer-architecture.md"],
   "Add governance.r6_no_python_tooling: `git ls-files '*.py' '*.ps1'` may list only the allowed places, each with "
   "its reason: docs/lab/** (research and experiments), .specify/** (vendored Spec Kit), .autonomy/evidence/** "
