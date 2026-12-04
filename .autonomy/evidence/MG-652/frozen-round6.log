@@ -1,0 +1,4 @@
+$ python -I scripts/premerge_check.py frozen
+premerge_check frozen: OK (MG-644+ pass features, 0.3 s)
+
+exit 0

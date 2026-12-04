@@ -1,0 +1,20 @@
+$ ctest --preset windows-msvc-release -R ^(governance\.r6_premerge_freshness|governance\.r6_ledger_lint|governance\.r6_test_lists_per_area|governance\.r6_generated_files_regenerated|governance\.r6_merge_order|governance\.r6_spec_frozen_at_gate) -j 6
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-4/build/windows-msvc
+    Start 751: governance.r6_premerge_freshness
+    Start 756: governance.r6_spec_frozen_at_gate
+    Start 755: governance.r6_merge_order
+    Start 752: governance.r6_ledger_lint
+    Start 754: governance.r6_generated_files_regenerated
+    Start 753: governance.r6_test_lists_per_area
+1/6 Test #753: governance.r6_test_lists_per_area ...........   Passed    0.77 sec
+2/6 Test #754: governance.r6_generated_files_regenerated ...   Passed    1.46 sec
+3/6 Test #752: governance.r6_ledger_lint ...................   Passed    2.77 sec
+4/6 Test #755: governance.r6_merge_order ...................   Passed    7.30 sec
+5/6 Test #756: governance.r6_spec_frozen_at_gate ...........   Passed    9.41 sec
+6/6 Test #751: governance.r6_premerge_freshness ............   Passed   16.59 sec
+
+100% tests passed out of 6
+
+Total Test time (real) =  16.75 sec
+
+exit 0

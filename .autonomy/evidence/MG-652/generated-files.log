@@ -1,0 +1,4 @@
+$ python -I scripts/generated_files.py check
+generated_files check: OK
+
+exit 0

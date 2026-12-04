@@ -1,0 +1,56 @@
+{
+  "format": "mg.fault_schedule",
+  "version": 1,
+  "id": "all-classes",
+  "faults": [
+    {
+      "call": 1,
+      "fault": "refusal"
+    },
+    {
+      "call": 2,
+      "fault": "malformed_output",
+      "text": "{\"tempo\": 96, \"key\": "
+    },
+    {
+      "call": 3,
+      "fault": "truncated_stream"
+    },
+    {
+      "call": 4,
+      "fault": "timeout",
+      "latency_ms": 30000
+    },
+    {
+      "call": 5,
+      "fault": "rate_limited",
+      "retry_after_ms": 2000
+    },
+    {
+      "call": 7,
+      "fault": "server_error",
+      "http_status": 503,
+      "latency_ms": 250
+    },
+    {
+      "call": 8,
+      "fault": "uncertain_delivery"
+    },
+    {
+      "call": 9,
+      "fault": "latency",
+      "latency_ms": 60000
+    },
+    {
+      "call": 10,
+      "fault": "usage",
+      "input_tokens": 120,
+      "output_tokens": 80,
+      "cost_usd": 0
+    },
+    {
+      "call": 40,
+      "fault": "refusal"
+    }
+  ]
+}

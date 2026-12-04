@@ -1,0 +1,82 @@
+# Per-area test list: catalog (MG-652, RP-167 P4). Included by tests/CMakeLists.txt with include(), so
+# CMAKE_CURRENT_SOURCE_DIR is tests/ and CMAKE_CURRENT_BINARY_DIR is the tests build directory. Moved verbatim
+# from tests/CMakeLists.txt; register new tests of this area here.
+
+# Catalog fixture/doc generator (explicit developer tool, not a test).
+# MG-141: frozen round-1 musical benchmark baseline (Qt-free; built in every preset)
+mg_test_program(mg_core_tests baseline_tool tools/baseline_tool.cpp)
+target_link_libraries(baseline_tool PRIVATE mg_core)
+mg_apply_flags(baseline_tool)
+add_test(NAME benchmark.round1_baseline COMMAND mg_core_tests baseline_tool check "${PROJECT_SOURCE_DIR}")
+if(Python3_FOUND)
+    add_test(NAME benchmark.round1_tool_mutation COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_baseline_tool.py")
+    set_tests_properties(benchmark.round1_tool_mutation PROPERTIES ENVIRONMENT "MG_BASELINE_TOOL=$<TARGET_FILE:mg_core_tests>;MG_BASELINE_TOOL_PROGRAM=baseline_tool")
+    add_test(NAME benchmark.round1_audit_unit COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_benchmark_audit.py")
+    add_test(NAME benchmark.round1_audit COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/benchmark_audit.py" --check-stale)
+endif()
+mg_test_program(mg_core_tests catalog_tool tools/catalog_tool.cpp)
+target_link_libraries(catalog_tool PRIVATE mg_core)
+mg_apply_flags(catalog_tool)
+# MG-252: catalog integration (metadata, vocabulary, >= 250 target, fixture runs, MGL reachability, genre-profile
+# references, docs/catalog/integration.md freshness) and its negative self-test; Qt-free, every preset.
+add_test(NAME catalog.integration COMMAND mg_core_tests catalog_tool integration-check "${PROJECT_SOURCE_DIR}")
+set_tests_properties(catalog.integration PROPERTIES TIMEOUT 600 PASS_REGULAR_EXPRESSION "\\(target 250\\), 0 gaps, report fresh")
+add_test(NAME catalog.integration_negative COMMAND mg_core_tests catalog_tool integration-selftest)
+set_tests_properties(catalog.integration_negative PROPERTIES PASS_REGULAR_EXPRESSION "integration selftest: all [0-9]+ defects detected")
+# MG-253: multi-seed semantic diversity, near-duplicates, coverage matrix (5 contexts x 8 seeds), alias audit and
+# instability; docs/catalog/semantic-diversity.md freshness; negative self-test. Qt-free, every preset.
+add_test(NAME catalog.semantic_diversity COMMAND mg_core_tests catalog_tool diversity-check "${PROJECT_SOURCE_DIR}")
+set_tests_properties(catalog.semantic_diversity PROPERTIES TIMEOUT 900 PASS_REGULAR_EXPRESSION "strategies, 0 violations, report fresh")
+add_test(NAME catalog.semantic_diversity_negative COMMAND mg_core_tests catalog_tool diversity-selftest)
+set_tests_properties(catalog.semantic_diversity_negative PROPERTIES PASS_REGULAR_EXPRESSION "diversity selftest: all [0-9]+ defects detected")
+# MG-255: generator discovery lab. Every committed research cycle in docs/lab/cycles is rerun from its brief and must
+# reproduce report.json/report.md exactly, promotions must match docs/lab/promoted.json and reproduce, >= 5 cycles
+# successful; negative self-test with an independent objective/Pareto oracle. Qt-free, every preset.
+mg_test_program(mg_core_tests lab_tool tools/lab_tool.cpp)
+target_link_libraries(lab_tool PRIVATE mg_core)
+mg_apply_flags(lab_tool)
+add_test(NAME catalog.discovery_lab COMMAND mg_core_tests lab_tool check "${PROJECT_SOURCE_DIR}")
+set_tests_properties(catalog.discovery_lab PROPERTIES TIMEOUT 1200
+    PASS_REGULAR_EXPRESSION "lab check: [0-9]+ cycles reproduced, ([5-9]|[1-9][0-9]+) successful, [0-9]+ promoted presets reproduced, 0 problems")
+add_test(NAME catalog.discovery_lab_negative COMMAND mg_core_tests lab_tool selftest)
+set_tests_properties(catalog.discovery_lab_negative PROPERTIES TIMEOUT 600 PASS_REGULAR_EXPRESSION "lab selftest: all [0-9]+ defects detected")
+# Every id reachable from the CLI: `midigenesis catalog <id>` fingerprint equals the committed fixture.
+# MG-636: measured engine limits page (min section bars, min register span) must match a fresh measurement.
+add_test(NAME catalog.engine_limits COMMAND mg_core_tests catalog_tool limits-check "${PROJECT_SOURCE_DIR}")
+set_tests_properties(catalog.engine_limits PROPERTIES TIMEOUT 600 PASS_REGULAR_EXPRESSION "engine_limits: [0-9]+ engines, report fresh")
+add_test(NAME catalog.cli_reachability COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"
+    "-DFIXTURES=${PROJECT_SOURCE_DIR}/docs/catalog/fixtures.json" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/catalog_reachability.cmake")
+set_tests_properties(catalog.cli_reachability PROPERTIES TIMEOUT 600 PASS_REGULAR_EXPRESSION "catalog_reachability: [0-9]+ ids ok")
+
+# MG-257 metric registry tool + Qt-free frozen-baseline regression (runs in every preset, incl. core-only).
+mg_test_program(mg_core_tests metric_tool tools/metric_tool.cpp)
+target_link_libraries(metric_tool PRIVATE mg_core)
+mg_apply_flags(metric_tool)
+add_test(NAME core.metric_baseline COMMAND mg_core_tests metric_tool check "${PROJECT_SOURCE_DIR}")
+set_tests_properties(core.metric_baseline PROPERTIES TIMEOUT 300)
+# The frozen baseline may never be silently regenerated: freeze must refuse to overwrite it.
+add_test(NAME core.metric_freeze_refuses COMMAND mg_core_tests metric_tool freeze "${PROJECT_SOURCE_DIR}/tests/fixtures/metrics/baseline_v1.txt")
+set_tests_properties(core.metric_freeze_refuses PROPERTIES WILL_FAIL TRUE)
+# MG-275: round-2 catalog target (>= 100 distinct metrics after dedup, complete fields, every id named in tests/).
+add_test(NAME core.metric_catalog_target COMMAND mg_core_tests metric_tool catalog-check "${PROJECT_SOURCE_DIR}")
+set_tests_properties(core.metric_catalog_target PROPERTIES PASS_REGULAR_EXPRESSION "distinct after dedup \\(target 100\\), 0 field gaps, 0 ids not named")
+
+if(MIDIGENESIS_BUILD_QT)
+    mg_test_program(mg_qt_tests bench_tool tools/bench_tool.cpp)
+    target_link_libraries(bench_tool PRIVATE mg_qtsupport Qt6::Core)
+    mg_apply_flags(bench_tool)
+endif()
+
+# Independent oracle over the reference bundle written by test_export (fixture ordering).
+if(MIDIGENESIS_BUILD_QT AND Python3_FOUND)
+    set_tests_properties(test_export PROPERTIES FIXTURES_SETUP export_bundle)
+    add_test(NAME oracle.export_bundle COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/oracles/bundle_oracle.py" "${CMAKE_BINARY_DIR}/artifacts/Composition_ref")
+    set_tests_properties(oracle.export_bundle PROPERTIES FIXTURES_REQUIRED export_bundle)
+    # MG-295: exact keyswitch / clamp / mixed-chord / lane re-derivation on the articulation fixture.
+    set_tests_properties(test_production_midi PROPERTIES FIXTURES_SETUP production_ref)
+    add_test(NAME oracle.production_midi_fixture COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/oracles/smf_reader_independent.py"
+             "${CMAKE_BINARY_DIR}/artifacts/production_ref/fixture" --project "${CMAKE_BINARY_DIR}/artifacts/production_ref/fixture.mgproj"
+             --lanes "${MG_FIXTURE_DIR}/production/lanes_expression.json")
+    set_tests_properties(oracle.production_midi_fixture PROPERTIES FIXTURES_REQUIRED production_ref
+        PASS_REGULAR_EXPRESSION "production ok: files=[0-9]+ notes=[0-9]+ keyswitches=[1-9][0-9]* lane_events=[1-9][0-9]* mismatches=0")
+endif()
