@@ -115,6 +115,11 @@ the paper, should change, the item is also planned as a Round 6 feature (R6 them
     rescales). [T2/T12]
 14. **C17-R4 TENSION:** stored and measured (`tension.curve_correlation`) but realised by no engine; CADENCE gets a
     no-effect warning only (MG-637). The "control" is untested. [T7]
+    Status: fixed on main at fecbe504 (2026-12-04 UTC; merged 2026-12-03 20:23 -05:00): the MGL engines realise section
+    TENSION (melody notes move toward tension tones or toward stable chord tones) and harmony CADENCE (pitched parts
+    voice the goal chord with the target on top and the root at the bottom); contract
+    `specs/637-mg-637-plan-directive-realization/contracts/directives.md`, test `mgl_tension_cadence_check`; goldens
+    re-pinned. The paper describes the pinned build, where neither directive was realised (Appendix A, Table A1).
 15. **C03-R2:** `density` is still silently truncated (`src/generators/catalog.cpp:181-182`, `:247`) and drum energy
     has a 0-0.5 no-effect zone (`src/generators/rhythm_arrangement.cpp:112-131`). [T7]
 16. **C20/C03 cross-compiler signal (an opportunity, not a fix):** CI builds with VS 2022 on `windows-2022`; local
