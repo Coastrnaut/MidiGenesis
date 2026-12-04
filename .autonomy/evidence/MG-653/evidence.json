@@ -1,7 +1,7 @@
 {
  "feature": "MG-653",
  "r6": "R6-015",
- "revision": "70845cb36a3a4819454087b5b62262d6a0753063",
+ "revision": "5f7d0ef07c54a984436b595cd622ca197cd9db24",
  "preset": "windows-msvc-release",
  "build": "cmake --preset windows-msvc; cmd //c 'start /belownormal /wait /b cmake --build --preset windows-msvc-release -j 8' exit 0",
  "core_release": "skipped (B6, gate covers)",
@@ -19,14 +19,14 @@
    "file": "count-check.log",
    "command": "ctest --preset windows-msvc-release -N -R \"^(core\\.r6_energy_response|cli\\.r6_param_integrity)\"",
    "exit_code": 0,
-   "sha256": "f7784c3bb193b5813219fa7e9b28a70b250ca0ed25ff2ac0659c4b3c7b14eaa6",
+   "sha256": "3dd12feb5b768f540f9a507638767f998e723bec2fefb64846bc8c980d254941",
    "note": "Total Tests: 2"
   },
   {
    "file": "named-tests.log",
    "command": "ctest --preset windows-msvc-release -R \"^(core\\.r6_energy_response|cli\\.r6_param_integrity)$\" -V",
    "exit_code": 0,
-   "sha256": "41eb16087ce0244eee74a00e4eb2e7298a22df354f70b74e9d9ca02303987989",
+   "sha256": "065285e8906a4b9773dd7c8653c2eb095e296bc4a586495052e024b57c97eb76",
    "note": "2/2 passed"
   },
   {
@@ -40,8 +40,8 @@
    "file": "full-release-ctest.log",
    "command": "cmd //c 'start /belownormal /wait /b ctest --preset windows-msvc-release -j 8'",
    "exit_code": 0,
-   "sha256": "d48485723dcfaf625ec55db1372e2219c75840c8a41ea2752941ba465d4e5601",
-   "note": "1215/1215 passed, no reruns"
+   "sha256": "de465ee2856d60097adfe90e8dae6b6eb57fb9774b01d06fde44f0f2764d96b6",
+   "note": "1222/1222 passed, no reruns"
   }
  ],
  "repinned_fixtures": [
@@ -50,5 +50,8 @@
   "tests/unit/strategy_test_support.h: strategy version rule allows version 2 for drums_*",
   "tests/core_standalone/chord_aware_engines_check.cpp step drum_energy: compares pattern fingerprints with velocity normalised to 100"
  ],
- "default_energy_fingerprints_unchanged": "6/6 drum engines (pinned in r6_energy_response_check.cpp)"
+ "default_energy_fingerprints_unchanged": "6/6 drum engines (pinned in r6_energy_response_check.cpp)",
+ "main_merged": "d497da9a (MG-652 per-area test lists, MG-656); MG-653 registrations in tests/core and tests/cli",
+ "ctest_N_total": 1222,
+ "ctest_N_duplicate_names": 0
 }

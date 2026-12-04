@@ -6,16 +6,16 @@ Updating test list for fixtures
 Added 0 tests to meet fixture requirements
 Checking test dependency graph...
 Checking test dependency graph end
-test 108
-    Start 108: cli.r6_param_integrity
+test 844
+    Start 844: cli.r6_param_integrity
 
-108: Test command: "C:\Program Files\CMake\bin\cmake.exe" "-DCLI=C:/GIT/MidiGenesis/.claude/worktrees/slot-1/build/windows-msvc/Release/midigenesis.exe" "-DWORK=C:/GIT/MidiGenesis/.claude/worktrees/slot-1/build/windows-msvc/tests/r6_param_integrity" "-DLOG=C:/GIT/MidiGenesis/.claude/worktrees/slot-1/build/windows-msvc/tests/r6_param_integrity.log" "-P" "C:/GIT/MidiGenesis/.claude/worktrees/slot-1/tests/cli/r6_param_integrity.cmake"
-108: Working Directory: C:/GIT/MidiGenesis/.claude/worktrees/slot-1/build/windows-msvc/tests
-108: Environment variables: 
-108:  MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
-108: Environment variable modifications: 
-108:  PATH=path_list_prepend:C:/Qt/6.11.1/msvc2022_64/bin
-108: Test timeout computed to be: 600
+844: Test command: "C:\Program Files\CMake\bin\cmake.exe" "-DCLI=C:/GIT/MidiGenesis/.claude/worktrees/slot-1/build/windows-msvc/Release/midigenesis.exe" "-DWORK=C:/GIT/MidiGenesis/.claude/worktrees/slot-1/build/windows-msvc/tests/r6_param_integrity" "-DLOG=C:/GIT/MidiGenesis/.claude/worktrees/slot-1/build/windows-msvc/tests/r6_param_integrity.log" "-P" "C:/GIT/MidiGenesis/.claude/worktrees/slot-1/tests/cli/r6_param_integrity.cmake"
+844: Working Directory: C:/GIT/MidiGenesis/.claude/worktrees/slot-1/build/windows-msvc/tests
+844: Environment variables: 
+844:  MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+844: Environment variable modifications: 
+844:  PATH=path_list_prepend:C:/Qt/6.11.1/msvc2022_64/bin
+844: Test timeout computed to be: 600
 test 35
     Start  35: core.r6_energy_response
 
@@ -40,9 +40,9 @@ test 35
 35: drums_ambient_pulse default fingerprint 4c4c2bbda355d94426a9ff5badf96d6d62b9e8d7519d07b26522ad405bbeea22
 35: energy grid: 60 of 60 adjacent pairs differ
 35: r6_energy_response_check: OK
-1/2 Test  #35: core.r6_energy_response ..........   Passed    0.01 sec
-108: -- cli.r6_param_integrity: OK (33 cases)
-2/2 Test #108: cli.r6_param_integrity ...........   Passed    0.30 sec
+1/2 Test  #35: core.r6_energy_response ..........   Passed    0.09 sec
+844: -- cli.r6_param_integrity: OK (33 cases)
+2/2 Test #844: cli.r6_param_integrity ...........   Passed    1.07 sec
 
 The following tests passed:
 	core.r6_energy_response
@@ -50,4 +50,4 @@ The following tests passed:
 
 100% tests passed out of 2
 
-Total Test time (real) =   0.40 sec
+Total Test time (real) =   1.24 sec
