@@ -27,7 +27,7 @@ implementation it guards. Existing suites named as prefixes only stay green (`co
 - [X] T005 [US1] Add `PromotionSummary` and the merge contract to include/midigenesis/orchestration/collaborative_mode.h and implement it in `promoteDraft` in src/orchestration/collaborative_mode.cpp: `ws::stageMerge(song, main id, draft head id)`; fast forward (merge base == main head) commits the draft envelope exactly; otherwise refuse `ws.merge.conflicts` ("<n> conflict(s) between the draft and main since the draft started: <kind> <identity> (<reason>), ... (at most 8)") or commit `StagedMerge::proposed`; kind merge, second parent draft head, promote decision; summary out-parameter
 - [X] T006 [US1] Pass the optional `PromotionSummary*` through `AutonomousMode::promote` (include/midigenesis/orchestration/autonomous_mode.h, src/orchestration/autonomous_mode.cpp) and `CollaborativeMode::promote` (collaborative_mode.h/.cpp)
 - [X] T007 [US1] Update the Run controls texts: confirmation in src/gui/session_controls_bar.cpp and the promoter's success text (merged with n changes taken / fast forward) in src/gui/studio_shell.cpp per contracts/drafts-provenance.md
-- [ ] T008 [US1] Build Release, run `gui.r6_promote_merges_main_edits` plus `core.autonomous_mode`/`core.collaborative_mode` and `gui.test_journey_followups`-style existing promotion suites (prefix runs `-R "autonomous_mode|collaborative_mode|journey_followups"`); commit WIP
+- [X] T008 [US1] Build Release, run `gui.r6_promote_merges_main_edits` plus `core.autonomous_mode`/`core.collaborative_mode` and `gui.test_journey_followups`-style existing promotion suites (prefix runs `-R "autonomous_mode|collaborative_mode|journey_followups"`); commit WIP
 
 ## Phase 4: User Story 2 - Each approved change names who made it (P2)
 
@@ -37,7 +37,7 @@ implementation it guards. Existing suites named as prefixes only stay green (`co
 - [X] T009 [US2] Write tests/r6/drafts_provenance/approval_provenance_check.cpp (Qt-free): a scripted mock provider (counted, kind mock, answers the lead composer suggestion schema and a commentary) with a brief and `providerCallsPerSession = 1`: the lead plan proposal's author is provider (mock flag, provider name, model), every later proposal (offline roles) is offline engine; `approvalProviderRef` gives `{offline, offline-engine}` for offline engine, none for person, `{session profile, model}` for provider (mock profile kept); a session without a provider gives offline engine for all; `Coordinator::submit` gives person; an approval committed through a `ws::DocumentBridge` in a temporary in-memory workspace with that reference stores profile `offline` for the offline proposal (revisionMetadata). Prints "r6_approval_provenance_check: OK". Run it: fails to compile/fails before T010
 - [X] T010 [US2] Add `ProposalAuthorKind`, `ProposalAuthor` (fields kind, provider, model, mock; `label()` = "offline engine" | "person" | "<provider> <model>"), `SessionProposal::author`, `approvalProviderRef` to include/midigenesis/orchestration/coordinator.h; implement in src/orchestration/coordinator.cpp: StepOutput carries a per-proposal author (lead plan from its provenance when source is model/mock with no fallback reason; tool-loop proposals from the step provenance; all other role proposals offline engine); `submit` takes an optional author (default person); `toJson` writes `"author"`
 - [X] T011 [US2] Use the proposal author in src/gui/composer_session.cpp: `approveRow` records `approvalProviderRef(p.author, providerProfile_, providerModel_)` and the session candidate save uses the same reference
-- [ ] T012 [US2] Build Release, run `core.r6_approval_provenance` and the coordinator/composer suites (`-R "orch_coordination|composer_session|role_tool_use|orchestration"`); commit WIP
+- [X] T012 [US2] Build Release, run `core.r6_approval_provenance` and the coordinator/composer suites (`-R "orch_coordination|composer_session|role_tool_use|orchestration"`); commit WIP
 
 ## Phase 5: User Story 3 - Compose revision rounds run, and a stop says why (P3)
 
@@ -48,11 +48,11 @@ implementation it guards. Existing suites named as prefixes only stay green (`co
 - [X] T014 [US3] Give the critique loop a regeneration plan in src/orchestration/full_song_workflow.cpp (`critiquePlanFor`: decompiled draft, recorded track engines, exact-note directives removed) and match plan sections by name, else identical bars, in src/orchestration/revision_specialist.cpp (engine read from the matched plan section)
 - [X] T015 [US3] Add `critiqueDetail` and `roundsRun` to `FullSongReport` (include/midigenesis/orchestration/full_song_workflow.h; JSON `critique_detail`, `rounds_run` in src/orchestration/full_song_workflow.cpp; detail = stop detail plus " (<n> findings left)" from the stop record)
 - [X] T016 [US3] Print the stop, "<rounds run> of <N> rounds ran" and the detail in the text output of `cmdCompose` in src/cli_ws/ws_cli.cpp (JSON carries them through the report); exit codes unchanged
-- [ ] T017 [US3] Build Release, run `cli.r6_compose_rounds_run` and the existing compose suites (`-R "compose|full_song|revision|critique"`); commit WIP
+- [X] T017 [US3] Build Release, run `cli.r6_compose_rounds_run` and the existing compose suites (`-R "compose|full_song|revision|critique"`); commit WIP
 
 ## Phase 6: Polish and cross-cutting
 
-- [ ] T018 Test-count check: `ctest --preset windows-msvc-release -N -R "^(gui\.r6_promote_merges_main_edits|core\.r6_approval_provenance|cli\.r6_compose_rounds_run)"` gives Total Tests: 3
+- [X] T018 Test-count check: `ctest --preset windows-msvc-release -N -R "^(gui\.r6_promote_merges_main_edits|core\.r6_approval_provenance|cli\.r6_compose_rounds_run)"` gives Total Tests: 3
 - [ ] T019 Merge main (commit at once), build Release, run the named tests with `R6RX='^^(gui\.r6_promote_merges_main_edits^|core\.r6_approval_provenance^|cli\.r6_compose_rounds_run)'` and the full Release ctest (`-j 8`, below-normal); rerun load-related timeouts alone
 - [X] T020 Core-release build and tests: skipped in the slot (lead override B6, the gate builds and tests the Qt-free core); report "skipped (B6, gate covers)"
 - [ ] T021 Write .autonomy/evidence/MG-834/drafts-provenance.md (commands, exit codes, log sha256, revision) with the test logs beside it
