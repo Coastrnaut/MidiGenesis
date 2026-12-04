@@ -1,0 +1,297 @@
+{
+  "schema": "mg.r6.known_answers/1",
+  "family": "groove",
+  "cases": [
+    {
+      "name": "kick_bass_keys",
+      "derivation": "480 ppq, 120 BPM, 4/4, tolerance ppq/8 = 60 ticks. Kicks K = {0, 960, 1920, 2880}; bass B = {0, 1005, 1500, 1920, 3120}; the bass onset at 1005 is 45 ticks after the kick at 960 (inside the tolerance). Kicks with a bass onset within 60: 0, 960, 1920 (3); bass onsets with a kick within 60: 0, 1005, 1920 (3); alignment = 6 / 9. Coverage, accent agreement, collisions and timing deviation from derive_known_answers.py (documented formulas).",
+      "tracks": [
+        {
+          "name": "drums",
+          "role": "drums",
+          "channel": 9,
+          "notes": [
+            [
+              0,
+              120,
+              36,
+              100
+            ],
+            [
+              960,
+              120,
+              36,
+              100
+            ],
+            [
+              1920,
+              120,
+              36,
+              100
+            ],
+            [
+              2880,
+              120,
+              36,
+              100
+            ],
+            [
+              480,
+              120,
+              38,
+              70
+            ],
+            [
+              1440,
+              120,
+              38,
+              75
+            ],
+            [
+              2400,
+              120,
+              38,
+              70
+            ],
+            [
+              3360,
+              120,
+              38,
+              80
+            ]
+          ]
+        },
+        {
+          "name": "bass",
+          "role": "bass",
+          "channel": 1,
+          "notes": [
+            [
+              0,
+              240,
+              40,
+              100
+            ],
+            [
+              1005,
+              240,
+              43,
+              80
+            ],
+            [
+              1500,
+              240,
+              45,
+              90
+            ],
+            [
+              1920,
+              240,
+              40,
+              100
+            ],
+            [
+              3120,
+              240,
+              43,
+              70
+            ]
+          ]
+        },
+        {
+          "name": "keys",
+          "role": "piano",
+          "channel": 2,
+          "notes": [
+            [
+              0,
+              480,
+              60,
+              80
+            ],
+            [
+              0,
+              480,
+              64,
+              78
+            ],
+            [
+              960,
+              480,
+              62,
+              60
+            ],
+            [
+              1920,
+              480,
+              60,
+              82
+            ],
+            [
+              2880,
+              480,
+              59,
+              58
+            ],
+            [
+              3360,
+              480,
+              62,
+              50
+            ]
+          ]
+        }
+      ],
+      "expect": {
+        "groove.kick_bass_alignment": {
+          "raw": 0.6666666666666666
+        },
+        "groove.complementary_coverage": {
+          "raw": 0.08333333333333333
+        },
+        "groove.accent_agreement": {
+          "raw": 0.7240486142559965
+        },
+        "groove.onset_collision_density": {
+          "raw": 0.5
+        },
+        "groove.timing_deviation": {
+          "raw": 13.020833333333334
+        }
+      }
+    },
+    {
+      "name": "no_bass_two_parts",
+      "derivation": "Drums and keys only: kick-bass alignment is unknown (no Bass-role track); the four cross-part descriptors are known. Values from derive_known_answers.py.",
+      "tracks": [
+        {
+          "name": "drums",
+          "role": "drums",
+          "channel": 9,
+          "notes": [
+            [
+              0,
+              120,
+              36,
+              110
+            ],
+            [
+              480,
+              120,
+              38,
+              60
+            ],
+            [
+              960,
+              120,
+              36,
+              100
+            ],
+            [
+              1440,
+              120,
+              38,
+              70
+            ],
+            [
+              1920,
+              120,
+              36,
+              90
+            ]
+          ]
+        },
+        {
+          "name": "keys",
+          "role": "piano",
+          "channel": 2,
+          "notes": [
+            [
+              30,
+              480,
+              60,
+              90
+            ],
+            [
+              480,
+              480,
+              62,
+              50
+            ],
+            [
+              960,
+              480,
+              64,
+              85
+            ],
+            [
+              1500,
+              480,
+              65,
+              40
+            ]
+          ]
+        }
+      ],
+      "expect": {
+        "groove.kick_bass_alignment": {
+          "unknown": "no Bass-role track onset"
+        },
+        "groove.complementary_coverage": {
+          "raw": 0.037037037037037035
+        },
+        "groove.accent_agreement": {
+          "raw": 0.993399267798783
+        },
+        "groove.onset_collision_density": {
+          "raw": 0.5
+        },
+        "groove.timing_deviation": {
+          "raw": 23.4375
+        }
+      }
+    },
+    {
+      "name": "single_part",
+      "derivation": "Only a bass track: kick-bass alignment is unknown (no kick) and the four cross-part descriptors are unknown (fewer than two parts).",
+      "tracks": [
+        {
+          "name": "bass",
+          "role": "bass",
+          "channel": 1,
+          "notes": [
+            [
+              0,
+              480,
+              40,
+              90
+            ],
+            [
+              960,
+              480,
+              43,
+              80
+            ]
+          ]
+        }
+      ],
+      "expect": {
+        "groove.kick_bass_alignment": {
+          "unknown": "no kick"
+        },
+        "groove.complementary_coverage": {
+          "unknown": "fewer than two parts"
+        },
+        "groove.accent_agreement": {
+          "unknown": "fewer than two parts"
+        },
+        "groove.onset_collision_density": {
+          "unknown": "fewer than two parts"
+        },
+        "groove.timing_deviation": {
+          "unknown": "fewer than two parts"
+        }
+      }
+    }
+  ]
+}
