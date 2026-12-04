@@ -1,0 +1,32 @@
+-- Selecting Windows SDK version 10.0.26100.0 to target Windows 10.0.26300.
+-- The CXX compiler identification is MSVC 19.51.36260.0
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: C:/Program Files/Microsoft Visual Studio/18/Community/VC/Tools/MSVC/14.51.36231/bin/Hostx64/x64/cl.exe - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- MidiGenesis: parallel compile within projects (Multi-ToolTask, MSBuild default process limit across builds)
+-- MidiGenesis: compiler cache not-requested: set MIDIGENESIS_SCCACHE=ON to opt in
+-- MidiGenesis: discovered Qt kit C:/Qt/6.11.1/msvc2022_64
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Failed
+-- Looking for pthread_create in pthreads
+-- Looking for pthread_create in pthreads - not found
+-- Looking for pthread_create in pthread
+-- Looking for pthread_create in pthread - not found
+-- Found Threads: TRUE
+-- Performing Test HAVE_STDATOMIC
+-- Performing Test HAVE_STDATOMIC - Success
+-- Found WrapAtomic: TRUE
+-- Could NOT find WrapVulkanHeaders (missing: Vulkan_INCLUDE_DIR) 
+-- MidiGenesis: using Qt 6.11.1 at C:/Qt/6.11.1/msvc2022_64
+-- MidiGenesis build provenance: MSVC 19.51.36260.0, /fp default, qt 1, source 6a8fc890e9e7a5860b61203c0479b2155d6fc68b-dirty
+-- Found Python3: %USERPROFILE%/AppData/Local/Programs/Python/Python312/python.exe (found suitable version "3.12.10", minimum required is "3.10") found components: Interpreter
+-- MidiGenesis: test runner mg_core_tests holds 298 test programs
+-- MidiGenesis: test runner mg_qt_tests holds 294 test programs
+-- MidiGenesis: test runner mg_studio_tests holds 196 test programs
+-- MidiGenesis: Qt code generation turned off for 10 targets that link no Qt
+-- Qt-free guard: mg_core link closure (0 items) reaches no Qt and no network library
+-- Configuring done (14.7s)
+-- Generating done (33.8s)
+-- Build files have been written to: C:/GIT/MidiGenesis/.claude/worktrees/agent-aa027973d2226fda6/build/windows-msvc
