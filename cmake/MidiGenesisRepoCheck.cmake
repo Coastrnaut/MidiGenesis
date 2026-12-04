@@ -1,0 +1,64 @@
+# mg_add_repo_check: register a repository check of the mg_repo_check program under a CTest name (MG-836, R6-260).
+#
+#   mg_add_repo_check(NAME <ctest name> CHECK <subcommand> [ARGS <arg> ...] [WILL_FAIL] [FIXTURE <dir>]
+#                     [PASS_REGULAR_EXPRESSION <regex>])
+#
+# The test runs cmake/RepoCheckDriver.cmake in script mode. Without FIXTURE the driver writes the repository file
+# list with `git ls-files` (when git was found) and runs `mg_repo_check <subcommand> --root <source dir> --files
+# <list> <args>`; with FIXTURE the check runs on that folder as its root without a file list. A non-zero exit of the
+# program fails the test. Every registration is also written to <build>/repo_check/registrations.txt
+# (`<name>\t<subcommand>` per line) at the end of configure, for governance.r6_repo_check_batch_parity.
+# Portable: no cmd, powershell or Windows-only CMake commands.
+include_guard(GLOBAL)
+
+find_package(Git QUIET)
+
+function(mg_add_repo_check)
+    cmake_parse_arguments(RC "WILL_FAIL" "NAME;CHECK;FIXTURE;PASS_REGULAR_EXPRESSION" "ARGS" ${ARGN})
+    if(NOT RC_NAME OR NOT RC_CHECK)
+        message(FATAL_ERROR "mg_add_repo_check: NAME and CHECK are required")
+    endif()
+    if(RC_UNPARSED_ARGUMENTS)
+        message(FATAL_ERROR "mg_add_repo_check(${RC_NAME}): unknown arguments ${RC_UNPARSED_ARGUMENTS}")
+    endif()
+    if(NOT TARGET mg_repo_check)
+        message(FATAL_ERROR "mg_add_repo_check(${RC_NAME}): target mg_repo_check is not defined (tools/ not added)")
+    endif()
+    set(root "${PROJECT_SOURCE_DIR}")
+    set(list_file "")
+    if(RC_FIXTURE)
+        set(root "${RC_FIXTURE}")
+    elseif(GIT_EXECUTABLE)
+        set(list_file "${CMAKE_BINARY_DIR}/repo_check/${RC_NAME}.files")
+    endif()
+    string(REPLACE ";" "\;" args_escaped "${RC_ARGS}")
+    add_test(NAME ${RC_NAME}
+        COMMAND ${CMAKE_COMMAND}
+            "-DMG_RC_EXE=$<TARGET_FILE:mg_repo_check>"
+            "-DMG_RC_CHECK=${RC_CHECK}"
+            "-DMG_RC_ROOT=${root}"
+            "-DMG_RC_LIST=${list_file}"
+            "-DMG_RC_GIT=${GIT_EXECUTABLE}"
+            "-DMG_RC_ARGS=${args_escaped}"
+            -P "${PROJECT_SOURCE_DIR}/cmake/RepoCheckDriver.cmake")
+    set_tests_properties(${RC_NAME} PROPERTIES TIMEOUT 300)
+    if(RC_WILL_FAIL)
+        set_tests_properties(${RC_NAME} PROPERTIES WILL_FAIL TRUE)
+    endif()
+    if(DEFINED RC_PASS_REGULAR_EXPRESSION AND NOT RC_PASS_REGULAR_EXPRESSION STREQUAL "")
+        set_tests_properties(${RC_NAME} PROPERTIES PASS_REGULAR_EXPRESSION "${RC_PASS_REGULAR_EXPRESSION}")
+    endif()
+    set_property(GLOBAL APPEND PROPERTY MG_REPO_CHECK_REGISTRATIONS "${RC_NAME}\t${RC_CHECK}")
+endfunction()
+
+function(_mg_repo_check_write_registrations)
+    get_property(regs GLOBAL PROPERTY MG_REPO_CHECK_REGISTRATIONS)
+    set(text "")
+    foreach(r IN LISTS regs)
+        string(APPEND text "${r}\n")
+    endforeach()
+    file(WRITE "${CMAKE_BINARY_DIR}/repo_check/registrations.txt" "${text}")
+endfunction()
+
+# Written once, after every list file of the build has been read.
+cmake_language(DEFER DIRECTORY "${CMAKE_SOURCE_DIR}" CALL _mg_repo_check_write_registrations)
