@@ -1,5 +1,7 @@
 # ADR 0001: The composition core is Qt-free and network-free
 
+Note (2026-12-04): since Round 3 `mg_core` also builds workspace, pianoroll, timeline, arrange, shell and composer (`MG_CORE_MODULES` in src/CMakeLists.txt); ADR 0008 extends the core layer to them.
+
 ## Status
 Accepted (2026-11-30, MG-143)
 
