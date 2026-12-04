@@ -6,7 +6,8 @@
 - Alternatives: extend `midigenesis` (rejected: must link only mg_core, no store); put logic in mg_ws_cli (rejected: not buildable in core presets).
 
 ## R2 Dry run on a persistent project
-- Decision: consistent snapshot (`snapshotInto`) into a scratch folder outside the project, opened as the run's store.
+- Decision: byte copy of the database and write-ahead journal into a scratch folder outside the project, opened as the run's store; lock probed before and after the copy (held -> ws.cli.in_use, 7).
+- Measured: a read-only SQLite open (needed for `snapshotInto`) changes the project's -shm file, so it cannot meet byte identity.
 - Rationale: no record-level copier from SQLite to MemoryWorkspaceStore exists; a store decorator would have to forward ~70 virtual methods; opening the project for writing would change the lock file.
 - Alternatives: stage-only dry run (rejected: only covers change.commit); head-only memory copy (rejected: loses branches and base tokens).
 

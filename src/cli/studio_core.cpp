@@ -438,7 +438,10 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
         // ---- determinism: --clock and --seed ----
         std::optional<UtcTime> fixed;
         if (p.has("clock")) {
-            auto t = parseUtc(p.get("clock"));
+            std::string clockText = p.get("clock");
+            // Accept whole seconds too: 2026-01-01T00:00:00Z means 2026-01-01T00:00:00.000Z.
+            if (clockText.size() == 20 && clockText[19] == 'Z' && clockText[10] == 'T') clockText.insert(19, ".000");
+            auto t = parseUtc(clockText);
             if (!t.ok()) return fail("studio.usage.clock", "--clock must be a UTC time like 2026-01-01T00:00:00Z (" + t.error().message + ")");
             fixed = t.value();
         }
@@ -501,7 +504,7 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
             auto s = WorkspaceService::create(*memory, read->title.empty() ? std::string("studio") : read->title, ids, clock);
             if (!s.ok()) return fail(s.error().code, s.error().message);
             svc.emplace(std::move(s).take());
-            auto imported = importLegacy(*svc, read.value(), std::nullopt, hostActor(Host::Cli));
+            auto imported = importLegacy(*svc, read.value(), std::nullopt, hostActor(ws::Host::Cli));
             if (!imported.ok()) return fail(imported.error().code, imported.error().message);
             for (const auto& w : read->warnings) o.warnings.push_back("input: " + w);
         }

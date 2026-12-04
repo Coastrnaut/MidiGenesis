@@ -3,8 +3,9 @@
 // SQLite store:
 //   read commands   the database opened read-only, without the project lock (never migrates, never writes)
 //   write commands  the project lock (refused with ws.cli.in_use while another session holds it) and the health guard
-//   --dry-run       a consistent snapshot of the committed state written to a scratch folder under the system temp
-//                   directory, opened there and deleted afterwards; the project directory is never opened for writing
+//   --dry-run       a byte copy of the committed database (and its write-ahead journal) in a scratch folder under the
+//                   system temp directory, opened there and deleted afterwards; SQLite never opens the project itself,
+//                   so every project file keeps its bytes (refused with ws.cli.in_use while a writer holds the lock)
 // No network, no GUI.
 #include "studio_host.h"
 
@@ -75,8 +76,18 @@ Result<studio::ProjectAccess> openStudioProject(const std::string& dir, bool wri
     if (auto s = checkProjectDir(dir); !s.ok()) return s.error();
     studio::ProjectAccess access;
     if (dryRun) {
-        auto ro = openReadOnlyStore(dbPathOf(dir));
-        if (!ro.ok()) return ro.error();
+        // A byte copy of the committed files (database and write-ahead journal, never the shared-memory index) into a
+        // scratch folder: the project is never opened by SQLite, so no project file changes. The copy is consistent
+        // only while no writer runs, so the lock is probed before and after copying; a held lock refuses the dry run
+        // with ws.cli.in_use (exit 7), as the real write would be refused.
+        auto refuseHeld = [&]() -> std::optional<Error> {
+            auto probe = probeLock(dir);
+            if (!probe.ok()) return probe.error();
+            if (probe->held)
+                return Error{"ws.cli.in_use", "the workspace is open in another session; the dry run needs a quiet copy and nothing was changed"};
+            return std::nullopt;
+        };
+        if (auto held = refuseHeld()) return *held;
         auto dry = std::make_shared<DryHold>();
         std::random_device rd;
         std::ostringstream name;
@@ -85,12 +96,20 @@ Result<studio::ProjectAccess> openStudioProject(const std::string& dir, bool wri
         dry->scratch.path = fs::temp_directory_path(ec) / name.str();
         if (ec || !fs::create_directories(dry->scratch.path, ec))
             return R::fail("studio.io.scratch", "cannot create the dry-run scratch folder in the temp directory; nothing was changed");
-        const std::string copy = pathToUtf8(dry->scratch.path / kDatabaseFileName);
-        {
-            auto projectStore = std::move(ro).take();
-            if (auto s = projectStore->snapshotInto(copy, {}); !s.ok()) return s.error();
-        }  // the project connection closes here
-        auto rw = SqliteWorkspaceStore::open(copy);
+        const fs::path db = pathFromUtf8(dir) / kDatabaseFileName;
+        const fs::path copy = dry->scratch.path / kDatabaseFileName;
+        fs::copy_file(db, copy, ec);
+        if (ec) return R::fail("studio.io.scratch", "cannot copy the workspace for the dry run: " + ec.message() + "; nothing was changed");
+        fs::path wal = db;
+        wal += "-wal";
+        if (fs::exists(wal, ec)) {
+            fs::path walCopy = copy;
+            walCopy += "-wal";
+            fs::copy_file(wal, walCopy, ec);
+            if (ec) return R::fail("studio.io.scratch", "cannot copy the workspace journal for the dry run; nothing was changed");
+        }
+        if (auto held = refuseHeld()) return *held;
+        auto rw = SqliteWorkspaceStore::open(pathToUtf8(copy));
         if (!rw.ok()) return rw.error();
         dry->store = std::move(rw).take();
         access.store = std::shared_ptr<WorkspaceStore>(dry, dry->store.get());

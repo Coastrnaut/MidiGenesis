@@ -101,8 +101,10 @@ Row: command words, summary, writes (predicate over params), needs persistent st
   `studio.host.no_persistent_store`.
 - `midigenesis_ws studio ...` (src/cli_ws/studio_host.cpp): host with a project opener: read commands open SQLite
   read-only without the lock; write commands take the project lock (`ws.cli.in_use` exit 7 when held) and the health
-  guard; dry runs take a consistent snapshot (`snapshotInto`) of the committed state into a scratch folder under the
-  system temp directory, run there and delete it; the project directory is never opened for writing.
+  guard; dry runs byte-copy the committed database and its write-ahead journal (never the shared-memory index) into a
+  scratch folder under the system temp directory, run there and delete it; SQLite never opens the project itself, and
+  a lock held by another writer (probed before and after the copy) refuses the dry run with `ws.cli.in_use` (7), the
+  code the real write would get.
 
 ### Build (src/CMakeLists.txt, src/cli/studio_sources.cmake, src/cli_ws/CMakeLists.txt)
 
@@ -184,7 +186,8 @@ tests/cli/studio/core/qt_path_test.cmake
   exit 7 there; the command table, envelope and exit codes are the same object in both hosts.
 - Dry run (Clarification Q2) in `--input` mode is the MemoryWorkspaceStore itself (the input file is only read). For a
   persistent project the SQLite store cannot be copied into a MemoryWorkspaceStore without a full record copier, so the
-  in-memory copy is realised as a consistent snapshot of the committed state in a scratch folder outside the project;
+  in-memory copy is realised as a byte copy of the committed database and journal in a scratch folder outside the
+  project (an earlier draft used a read-only SQLite snapshot, but read-only connections update the -shm index file);
   the observable contract (nothing persisted, project bytes identical, proposed result and content hash, same exit
   code) is unchanged. Reversible: a record copier can replace the scratch copy later.
 - `--clock` takes the exact form `YYYY-MM-DDTHH:MM:SS(.mmm)Z` (workspace UTC syntax); `--seed` is 0..2^64-1.
@@ -198,6 +201,9 @@ tests/cli/studio/core/qt_path_test.cmake
 
 ## Known issues
 
+- LOW (implement): the dry-run byte copy relies on lock probes before and after copying; a writer that starts and
+  finishes entirely between the two probes could make the copy torn. The project itself is never changed; the dry-run
+  result could then fail to open (exit 3/5). A record-level copier can replace the copy later.
 - LOW (analyze U1): no performance target is gated; studio commands on the fixture are expected to take well under 2 s.
 
 ## Complexity Tracking
