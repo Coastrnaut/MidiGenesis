@@ -143,6 +143,9 @@ plus the test logs.
 
 ## Known issues
 
+- The existing suite test_collaborative_mode (tests/unit/test_collaborative_mode.cpp) asserted the old contract that a
+  promotion replaces main with the draft exactly even after another person edited main; it now asserts the merge
+  contract of FR-001 (the main edit is kept beside every draft note). The fast-forward case still equals the draft.
 - The prompt names src/gui/collaborative_mode.cpp and src/composer/full_song_workflow.cpp; the real files are
   src/orchestration/collaborative_mode.cpp and src/orchestration/full_song_workflow.cpp (both mg_core).
 - `--preset pop` compose rounds still stop at `no_candidate` (no variant reduces the deviation); reported with detail,
