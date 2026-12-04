@@ -1,0 +1,6 @@
+configure: cmake --preset windows-msvc
+build-release: cmake --build --preset windows-msvc-release -j 24
+test-release: ctest --preset windows-msvc-release
+core-configure: cmake --preset windows-msvc-core
+core-build-release: cmake --build --preset windows-msvc-core-release -j 24
+core-test-release: ctest --preset windows-msvc-core-release
