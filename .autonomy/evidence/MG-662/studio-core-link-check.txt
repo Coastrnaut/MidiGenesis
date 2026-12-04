@@ -1,0 +1,10 @@
+# MG-662 studio core link check: configure output of 'cmake --preset windows-msvc' (exit 0) at revision d8d7d1177f42f07ba0485014d261ee6e349415a2
+-- MG-662 link check: mg_studio_cli -> mg_core;mg_mcp; midigenesis_studio_core -> mg_studio_cli;mg_core
+# allowlist checks (configure stops with FATAL_ERROR on a violation):
+158:if(NOT _mg_mcp_links STREQUAL "mg_core")
+162:if(NOT _mg_mcp_exe_links STREQUAL "mg_mcp")
+166:if(NOT _mg_cli_links STREQUAL "mg_core")
+172:    if(NOT _lib MATCHES "^(mg_core|mg_mcp)$")
+179:if(NOT _mg_studio_core_sorted STREQUAL "mg_core;mg_studio_cli")
+19:foreach(_pair "mg_ws_cli:^(mg_core|mg_workspace_qt|mg_studio_cli)$" "midigenesis_ws:^(mg_ws_cli)$" "midigenesis_ws_mcp:^(mg_mcp|mg_workspace_qt)$")
+# windows-msvc-core presets: built and tested by the lead gate (B6); midigenesis_studio_core is declared outside the MIDIGENESIS_BUILD_QT block.

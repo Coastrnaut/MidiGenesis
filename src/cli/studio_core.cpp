@@ -1,0 +1,546 @@
+// Studio command family core (MG-662, R6-061): exit-code table, registry, envelope and run(). See studio_core.h.
+// Qt-free and network-free: links only mg_core and mg_mcp.
+#include "studio_core.h"
+
+#include <filesystem>
+#include <istream>
+#include <iterator>
+#include <map>
+#include <optional>
+#include <ostream>
+#include <random>
+#include <set>
+#include <sstream>
+
+#include "midigenesis/core/fs.h"
+#include "midigenesis/core/project.h"
+#include "midigenesis/workspace/commands.h"
+#include "midigenesis/workspace/ids.h"
+#include "midigenesis/workspace/legacy_import.h"
+#include "midigenesis/workspace/store.h"
+#include "midigenesis/workspace/utc_time.h"
+
+namespace mg::studio {
+
+namespace fs = std::filesystem;
+using namespace mg::ws;
+
+// ---------------- exit-code tables ----------------
+const std::vector<ExitRow>& exitTable() {
+    static const std::vector<ExitRow> rows = {
+        {0, "ok", "success; a check that ran reports its verdict in result.outcome"},
+        {1, "internal", "internal error (a bug, never a verdict)"},
+        {2, "usage", "usage error: unknown command, bad option or parameter"},
+        {3, "io", "I/O error: file or folder missing or unreadable, store not openable"},
+        {4, "parse", "parse error: request or input document is not valid"},
+        {5, "validation", "validation error: content fails a workspace or plan check"},
+        {6, "export", "export error: an export or generation produced no usable output"},
+        {7, "refused", "refused: stale, locked, in use, read-only, existing target or no persistent store"},
+        {8, "consent_required", "consent required before a provider may be contacted"},
+        {9, "budget", "budget limit reached; nothing further was sent"},
+        {10, "provider_failure", "provider failure without fallback (no silent switch, no automatic resend)"},
+    };
+    return rows;
+}
+
+const std::vector<ExitRow>& legacyExitTable() {
+    static const std::vector<ExitRow> rows = {
+        {0, "ok", "success"},
+        {2, "usage", "usage error"},
+        {3, "io", "I/O error"},
+        {4, "parse", "parse error"},
+        {5, "validation", "validation error"},
+        {6, "export", "generation or export failure"},
+    };
+    return rows;
+}
+
+const std::vector<ExitRow>& workspaceExitTable() {
+    static const std::vector<ExitRow> rows = {
+        {0, "ok", "success"},
+        {2, "usage", "usage error"},
+        {3, "io", "I/O error"},
+        {4, "parse", "parse error"},
+        {5, "validation", "validation error"},
+        {6, "export", "export error"},
+        {7, "refused", "refused (in use, stale, locked, read-only, busy, existing target)"},
+    };
+    return rows;
+}
+
+bool inExitTable(int code) {
+    for (const auto& r : exitTable())
+        if (r.code == code) return true;
+    return false;
+}
+
+const std::vector<ErrorCodeRow>& studioErrorCodes() {
+    static const std::vector<ErrorCodeRow> rows = {
+        {"studio.internal", kExitInternal},
+        {"studio.registry.*", kExitInternal},
+        {"studio.usage.*", kExitUsage},
+        {"studio.io.*", kExitIo},
+        {"studio.parse.*", kExitParse},
+        {"studio.validation.*", kExitValidation},
+        {"studio.export.*", kExitExport},
+        {"studio.output.exists", kExitRefused},
+        {"studio.output.inside_project", kExitRefused},
+        {"studio.host.no_persistent_store", kExitRefused},
+        {"studio.consent.*", kExitConsent},
+        {"studio.budget.*", kExitBudget},
+        {"studio.provider.*", kExitProvider},
+    };
+    return rows;
+}
+
+namespace {
+bool startsWith(std::string_view s, std::string_view p) { return s.substr(0, p.size()) == p; }
+}  // namespace
+
+int exitCodeFor(std::string_view codeView) {
+    const std::string code(codeView);
+    // Studio family (MG-662).
+    if (startsWith(code, "studio.")) {
+        if (code == "studio.internal" || startsWith(code, "studio.registry.")) return kExitInternal;
+        if (code == "studio.output.exists" || code == "studio.output.inside_project" || code == "studio.host.no_persistent_store")
+            return kExitRefused;
+        if (startsWith(code, "studio.usage.")) return kExitUsage;
+        if (startsWith(code, "studio.io.")) return kExitIo;
+        if (startsWith(code, "studio.parse.")) return kExitParse;
+        if (startsWith(code, "studio.validation.")) return kExitValidation;
+        if (startsWith(code, "studio.export.")) return kExitExport;
+        if (startsWith(code, "studio.consent.")) return kExitConsent;
+        if (startsWith(code, "studio.budget.")) return kExitBudget;
+        if (startsWith(code, "studio.provider.")) return kExitProvider;
+        return kExitInternal;  // an undocumented studio code is a bug
+    }
+    // midigenesis_ws codes (MG-332 and later), moved verbatim from src/cli_ws/ws_cli.cpp: numbers unchanged.
+    static const std::set<std::string> refused = {"ws.service.stale",    "ws.service.locked",  "ws.service.not_permitted", "ws.service.read_only",
+                                                  "ws.service.noop",     "ws.service.exists",  "ws.store.read_only",       "ws.store.busy",
+                                                  "ws.cli.in_use",       "ws.cli.exists",      "ws.cli.inside_workspace",  "ws.service.merge",
+                                                  "ws.import.not_empty",
+                                                  // MG-654 merge / promote (mappings only, no new exit code)
+                                                  "ws.merge.conflicts", "ws.merge.nothing", "ws.merge.locked", "ws.promote.hash",
+                                                  "ws.promote.candidate", "ws.bridge.branch", "ws.bridge.noop"};
+    static const std::set<std::string> usageCodes = {"ws.cli.usage", "ws.service.branch", "ws.service.revision", "ws.service.limit",
+                                                     "ws.service.name", "ws.service.text", "ws.merge.unknown", "ws.merge.scope",
+                                                     "ws.bridge.token"};
+    if (refused.count(code)) return kExitRefused;
+    // MG-629 album layer.
+    if (code == "ws.album.stale" || code == "ws.album.not_permitted" || code == "ws.album.noop" || code == "ws.album.none") return kExitRefused;
+    if (code == "ws.album.token") return kExitUsage;
+    if (code == "ws.album.parse") return kExitParse;
+    if (code.rfind("ws.album.export", 0) == 0) return kExitExport;
+    if (code.rfind("ws.album.", 0) == 0) return kExitValidation;
+    if (usageCodes.count(code)) return kExitUsage;
+    if (code == "ws.merge.no_ancestor" || code == "ws.merge.track") return kExitValidation;
+    if (code.rfind("ws.command.", 0) == 0) return kExitParse;
+    if (code.rfind("ws.blob.", 0) == 0 || code.rfind("ws.envelope.", 0) == 0 || code == "ws.store.corrupt") return kExitValidation;
+    if (code == "ws.cli.export") return kExitExport;
+    if (code == "ws.import.format" || code == "ws.import.none") return kExitUsage;
+    if (code == "ws.import.plan" || code == "ws.import.journal") return kExitValidation;
+    if (code == "ws.health.corrupt" || code == "ws.health.integrity_unknown") return kExitValidation;
+    if (code == "ws.health.low_space" || code == "ws.health.save_failed" || code == "ws.health.read_only") return kExitRefused;
+    return kExitIo;
+}
+
+// ---------------- registry ----------------
+void Registry::add(CommandRow row) { rows_.push_back(std::move(row)); }
+
+const CommandRow* Registry::find(std::string_view name) const {
+    for (const auto& r : rows_)
+        if (r.name == name) return &r;
+    return nullptr;
+}
+
+const CommandRow* Registry::match(const std::vector<std::string>& words, std::size_t* consumed) const {
+    const CommandRow* best = nullptr;
+    std::size_t bestWords = 0;
+    for (const auto& r : rows_) {
+        std::vector<std::string> parts;
+        std::istringstream ss(r.name);
+        for (std::string w; ss >> w;) parts.push_back(w);
+        if (parts.empty() || parts.size() > words.size()) continue;
+        bool same = true;
+        for (std::size_t i = 0; i < parts.size() && same; ++i) same = parts[i] == words[i];
+        if (same && parts.size() > bestWords) {
+            best = &r;
+            bestWords = parts.size();
+        }
+    }
+    if (consumed) *consumed = bestWords;
+    return best;
+}
+
+Status Registry::validate() const {
+    std::set<std::string> seen;
+    for (const auto& r : rows_) {
+        if (r.name.empty() || !seen.insert(r.name).second)
+            return Status::fail("studio.registry.name", "command name '" + r.name + "' is empty or registered twice");
+        if (!r.handler) return Status::fail("studio.registry.handler", "command '" + r.name + "' has no handler");
+        std::set<int> codes(r.exitCodes.begin(), r.exitCodes.end());
+        for (int c : codes)
+            if (!inExitTable(c))
+                return Status::fail("studio.registry.exit_code", "command '" + r.name + "' declares exit code " + std::to_string(c) +
+                                                                     ", which is not in the studio exit-code table (0-10)");
+        for (int must : {kExitOk, kExitInternal, kExitUsage})
+            if (!codes.count(must))
+                return Status::fail("studio.registry.exit_code",
+                                    "command '" + r.name + "' must declare exit codes 0, 1 and 2 (missing " + std::to_string(must) + ")");
+    }
+    return okStatus();
+}
+
+const Registry& builtinRegistry() {
+    static const Registry r = [] {
+        Registry x;
+        addBuiltinCommands(x);
+        return x;
+    }();
+    return r;
+}
+
+// ---------------- invocation helpers ----------------
+std::string Invocation::branch() const {
+    const Json& b = params["branch"];
+    return b.isString() && !b.asString().empty() ? b.asString() : std::string("main");
+}
+
+namespace {
+
+bool insideDir(const fs::path& target, const fs::path& dir) {
+    std::error_code ec;
+    const fs::path t = fs::weakly_canonical(fs::absolute(target, ec), ec);
+    const fs::path d = fs::weakly_canonical(fs::absolute(dir, ec), ec);
+    auto ti = t.begin();
+    for (auto di = d.begin(); di != d.end(); ++di, ++ti) {
+        if (di->empty()) continue;
+        if (ti == t.end() || *ti != *di) return false;
+    }
+    return true;
+}
+
+}  // namespace
+
+Result<Json> Invocation::writeOutput(const std::string& path, const std::string& bytes, const std::string& format) {
+    const fs::path target = pathFromUtf8(path);
+    std::error_code ec;
+    if (!projectDir.empty() && insideDir(target, pathFromUtf8(projectDir)))
+        return Result<Json>::fail("studio.output.inside_project",
+                                  "outputs are copies and are never written inside the project directory; choose a path outside it");
+    if (fs::exists(target, ec) && !params["overwrite"].asBool())
+        return Result<Json>::fail("studio.output.exists", "the output file already exists and was not changed; pass --overwrite to replace it");
+    const fs::path parent = fs::absolute(target, ec).parent_path();
+    if (!fs::is_directory(parent, ec)) return Result<Json>::fail("studio.io.output", "the output folder does not exist; create it first");
+    bool written = false;
+    if (!dryRun) {
+        if (auto s = writeTextAtomic(pathToUtf8(target), bytes, false); !s.ok())
+            return Result<Json>::fail("studio.io.output", s.error().message + "; the song was not changed");
+        written = true;
+    }
+    Json j = Json::object();
+    j["format"] = format;
+    j["bytes"] = Json(static_cast<std::uint64_t>(bytes.size()));
+    j["sha256"] = sha256Hex(bytes);
+    j["written"] = written;
+    return j;
+}
+
+// ---------------- run ----------------
+namespace {
+
+// Options that never take a value.
+const std::set<std::string> kFlags = {"json", "dry-run", "overwrite", "help"};
+
+struct Parsed {
+    std::vector<std::string> words;
+    std::map<std::string, std::string> opts;
+    std::optional<Error> error;
+    bool has(const std::string& k) const { return opts.count(k) > 0; }
+    std::string get(const std::string& k) const {
+        auto it = opts.find(k);
+        return it == opts.end() ? std::string() : it->second;
+    }
+};
+
+Parsed parse(const std::vector<std::string>& args) {
+    Parsed p;
+    for (std::size_t i = 1; i < args.size(); ++i) {
+        const std::string& s = args[i];
+        if (s.size() > 2 && s.rfind("--", 0) == 0) {
+            const std::string k = s.substr(2);
+            if (kFlags.count(k)) {
+                p.opts[k] = "true";
+            } else if (i + 1 < args.size()) {
+                p.opts[k] = args[++i];
+            } else {
+                p.error = Error{"studio.usage.option", "option --" + k + " needs a value"};
+            }
+        } else {
+            p.words.push_back(s);
+        }
+    }
+    return p;
+}
+
+// splitmix64: a small, fully specified generator so ids derive from --seed alone.
+struct SplitMix {
+    std::uint64_t state;
+    std::uint64_t next() {
+        std::uint64_t z = (state += 0x9E3779B97F4A7C15ull);
+        z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9ull;
+        z = (z ^ (z >> 27)) * 0x94D049BB133111EBull;
+        return z ^ (z >> 31);
+    }
+};
+
+std::string usageText(const Host& host, const Registry& reg) {
+    std::ostringstream o;
+    o << host.program << " studio <command> (--project DIR | --input FILE) [--json] [--dry-run] [--clock UTC] [--seed N]\n"
+      << "    [--request FILE|-] [--params JSON] [--base-revision ID] [--branch B] [--revision ID] [--out FILE] [--format F] [--overwrite]\n"
+      << "commands:\n";
+    for (const auto& r : reg.rows()) o << "  " << r.name << "  - " << r.summary << "\n";
+    o << "exit codes: 0 ok, 1 internal, 2 usage, 3 I/O, 4 parse, 5 validation, 6 export, 7 refused, 8 consent required, 9 budget, "
+         "10 provider failure (see docs/cli/studio-cli.md)\n";
+    return o.str();
+}
+
+struct Outcome {
+    std::optional<std::string> command;
+    std::optional<Json> result;
+    std::optional<Error> error;
+    std::optional<std::string> revision, contentHash;
+    std::vector<std::string> warnings;
+    bool dryRun = false;
+};
+
+int emit(const Outcome& o, bool json, std::ostream& out, std::ostream& err) {
+    for (const auto& w : o.warnings) err << "warning: " << w << "\n";
+    if (o.error) err << "error: " << o.error->code << ": " << o.error->message << "\n";
+    if (json) {
+        Json j = Json::object();
+        j["schema"] = kEnvelopeSchema;
+        j["command"] = o.command ? Json(*o.command) : Json();
+        j["ok"] = !o.error.has_value();
+        if (o.error) {
+            Json e = Json::object();
+            e["code"] = o.error->code;
+            e["message"] = o.error->message;
+            j["error"] = e;
+        } else {
+            j["result"] = o.result ? *o.result : Json::object();
+        }
+        j["revision"] = o.revision ? Json(*o.revision) : Json();
+        j["content_hash"] = o.contentHash ? Json(*o.contentHash) : Json();
+        Json w = Json::array();
+        for (const auto& s : o.warnings) w.push(s);
+        j["warnings"] = w;
+        j["dry_run"] = o.dryRun;
+        out << j.dump(1) << "\n";
+    } else if (!o.error) {
+        out << "ok " << o.command.value_or("") << (o.dryRun ? " (dry run: nothing was written)" : "") << " revision "
+            << o.revision.value_or("-") << " content_hash " << o.contentHash.value_or("-") << "\n"
+            << (o.result ? o.result->dump(1) : std::string("{}")) << "\n";
+    }
+    return o.error ? exitCodeFor(o.error->code) : kExitOk;
+}
+
+// Head of a branch (name or id): revision id and envelope hash.
+void fillHead(WorkspaceService& svc, const std::string& branch, Outcome& o) {
+    auto snap = svc.snapshot(branch);
+    if (!snap.ok()) return;
+    o.revision = snap->revision.id.str();
+    o.contentHash = snap->revision.envelopeHash;
+}
+
+}  // namespace
+
+int run(const std::vector<std::string>& args, const Host& host, std::ostream& out, std::ostream& err, std::istream& in,
+        const Registry& registry) {
+    Outcome o;
+    const Parsed p = parse(args);
+    const bool json = p.has("json");
+    o.dryRun = p.has("dry-run");
+    auto fail = [&](std::string code, std::string message) {
+        o.error = Error{std::move(code), std::move(message)};
+        return emit(o, json, out, err);
+    };
+    try {
+        if (args.empty() || args[0] != "studio") return fail("studio.usage.command", "the first word must be 'studio'");
+        if (auto v = registry.validate(); !v.ok()) return fail(v.error().code, v.error().message);
+        if (p.has("help")) {
+            out << usageText(host, registry);
+            return kExitOk;
+        }
+        if (p.error) return fail(p.error->code, p.error->message);
+
+        // ---- request ----
+        const CommandRow* row = nullptr;
+        Json params = Json::object();
+        std::optional<std::string> baseRevision;
+        if (p.has("request")) {
+            std::string text;
+            const std::string src = p.get("request");
+            if (src == "-") {
+                text.assign(std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>());
+            } else {
+                auto t = readText(src, kMaxRequestBytes + 1);
+                if (!t.ok()) return fail("studio.io.request", "cannot read the request file: " + t.error().message);
+                text = t.value();
+            }
+            if (text.size() > kMaxRequestBytes) return fail("ws.command.size", "the request is larger than 1 MiB; nothing was executed");
+            auto req = Json::parse(text);
+            if (!req.ok()) return fail("studio.parse.json", "the request is not valid JSON: " + req.error().message);
+            const Json& r = req.value();
+            if (!r.isObject() || !r["command"].isString()) return fail("studio.parse.request", "the request must be an object with a string 'command'");
+            if (r.contains("schema") && r["schema"].asString() != kEnvelopeSchema)
+                return fail("studio.parse.schema", std::string("the request schema must be ") + kEnvelopeSchema);
+            if (r.contains("params") && !r["params"].isObject()) return fail("studio.parse.params", "'params' must be a JSON object");
+            if (r.contains("base_revision") && !r["base_revision"].isString())
+                return fail("studio.parse.request", "'base_revision' must be a string");
+            const std::string command = r["command"].asString();
+            std::string joined;
+            for (const auto& w : p.words) joined += (joined.empty() ? "" : " ") + w;
+            if (!joined.empty() && joined != command)
+                return fail("studio.usage.request_mismatch", "the command words '" + joined + "' differ from the request command '" + command + "'");
+            row = registry.find(command);
+            if (!row) return fail("studio.usage.unknown_command", "unknown studio command '" + command + "'");
+            o.command = row->name;
+            if (r.contains("params")) params = r["params"];
+            if (r.contains("base_revision")) baseRevision = r["base_revision"].asString();
+        } else {
+            if (p.words.empty()) {
+                err << usageText(host, registry);
+                return fail("studio.usage.command", "no studio command given");
+            }
+            std::size_t consumed = 0;
+            row = registry.match(p.words, &consumed);
+            if (!row) return fail("studio.usage.unknown_command", "unknown studio command '" + p.words[0] + "'");
+            o.command = row->name;
+            Json given = Json::object();
+            if (p.has("params")) {
+                auto pj = Json::parse(p.get("params"));
+                if (!pj.ok() || !pj.value().isObject()) return fail("studio.parse.params", "--params must be a JSON object");
+                given = pj.value();
+            }
+            Json rest = Json::array();
+            for (std::size_t i = consumed; i < p.words.size(); ++i) rest.push(p.words[i]);
+            if (row->name == "do") {
+                // `studio do <workspace command> --params JSON`: --params are the workspace command's own params.
+                if (rest.size() != 1) return fail("studio.usage.do_command", "give exactly one workspace command after 'do'");
+                params["command"] = rest.asArray()[0];
+                params["params"] = given;
+            } else {
+                params = given;
+                if (rest.size() > 0) params["args"] = rest;
+            }
+            for (const char* k : {"branch", "revision", "out", "format"})
+                if (p.has(k)) params[k] = p.get(k);
+            if (p.has("overwrite")) params["overwrite"] = true;
+            if (p.has("base-revision")) baseRevision = p.get("base-revision");
+        }
+
+        // ---- determinism: --clock and --seed ----
+        std::optional<UtcTime> fixed;
+        if (p.has("clock")) {
+            std::string clockText = p.get("clock");
+            // Accept whole seconds too: 2026-01-01T00:00:00Z means 2026-01-01T00:00:00.000Z.
+            if (clockText.size() == 20 && clockText[19] == 'Z' && clockText[10] == 'T') clockText.insert(19, ".000");
+            auto t = parseUtc(clockText);
+            if (!t.ok()) return fail("studio.usage.clock", "--clock must be a UTC time like 2026-01-01T00:00:00Z (" + t.error().message + ")");
+            fixed = t.value();
+        }
+        std::optional<std::uint64_t> seed;
+        if (p.has("seed")) {
+            const std::string s = p.get("seed");
+            std::uint64_t v = 0;
+            bool okSeed = !s.empty() && s.size() <= 20;
+            for (char ch : s) okSeed = okSeed && ch >= '0' && ch <= '9';
+            if (okSeed) {
+                try {
+                    v = std::stoull(s);
+                } catch (...) {
+                    okSeed = false;
+                }
+            }
+            if (!okSeed) return fail("studio.usage.seed", "--seed must be a whole number from 0 to 18446744073709551615");
+            seed = v;
+        }
+        auto rng = std::make_shared<SplitMix>(SplitMix{seed.value_or(std::random_device{}() ^ (std::uint64_t(std::random_device{}()) << 32))});
+        IdGenerator ids(
+            [fixed]() -> std::int64_t { return fixed ? fixed->ms : utcNow().ms; },
+            [rng](std::uint8_t* buf, std::size_t n) {
+                for (std::size_t i = 0; i < n; ++i) buf[i] = static_cast<std::uint8_t>(rng->next() >> 56);
+                return true;
+            });
+        WorkspaceService::Clock clock;
+        if (fixed) clock = [t = *fixed] { return t; };
+
+        // ---- open the song ----
+        const bool hasProject = p.has("project"), hasInput = p.has("input");
+        if (hasProject && hasInput) return fail("studio.usage.song", "give either --project DIR or --input FILE, not both");
+        if (!hasProject && !hasInput) return fail("studio.usage.song", "give --project DIR or --input FILE");
+        if ((hasProject || row->needsPersistentStore) && !host.openProject)
+            return fail("studio.host.no_persistent_store",
+                        host.program + " has no persistent project store; use midigenesis_ws for --project, or --input FILE here");
+        if (row->needsPersistentStore && !hasProject)
+            return fail("studio.host.no_persistent_store", "'" + row->name + "' needs a persistent project (--project DIR)");
+        const bool write = row->writes && row->writes(params);
+
+        std::unique_ptr<MemoryWorkspaceStore> memory;
+        ProjectAccess access;
+        std::optional<WorkspaceService> svc;
+        std::string projectDir;
+        if (hasProject) {
+            projectDir = p.get("project");
+            auto a = host.openProject(projectDir, write, o.dryRun);
+            if (!a.ok()) return fail(a.error().code, a.error().message);
+            access = std::move(a).take();
+            auto s = WorkspaceService::open(*access.store, ids, clock);
+            if (!s.ok()) return fail(s.error().code, s.error().message);
+            svc.emplace(std::move(s).take());
+        } else {
+            const std::string input = p.get("input");
+            auto fmt = legacyFormatForPath(input);
+            if (!fmt) return fail("studio.usage.input_format", "--input must be a .mgl, .json (MGL plan), .mid, .midi or .mgproj file");
+            auto read = readLegacy(input, *fmt, seed.value_or(1));
+            if (!read.ok()) return fail(read.error().code, read.error().message);
+            memory = std::make_unique<MemoryWorkspaceStore>();
+            auto s = WorkspaceService::create(*memory, read->title.empty() ? std::string("studio") : read->title, ids, clock);
+            if (!s.ok()) return fail(s.error().code, s.error().message);
+            svc.emplace(std::move(s).take());
+            auto imported = importLegacy(*svc, read.value(), std::nullopt, hostActor(ws::Host::Cli));
+            if (!imported.ok()) return fail(imported.error().code, imported.error().message);
+            for (const auto& w : read->warnings) o.warnings.push_back("input: " + w);
+        }
+
+        Invocation inv(*svc, params);
+        inv.dryRun = o.dryRun;
+        inv.projectDir = projectDir;
+
+        // ---- base revision (compare-and-run) ----
+        if (baseRevision) {
+            auto snap = svc->snapshot(inv.branch());
+            if (!snap.ok()) return fail(snap.error().code, snap.error().message);
+            if (snap->revision.id.str() != *baseRevision)
+                return fail("ws.service.stale", "base_revision " + *baseRevision + " is not the head of '" + inv.branch() +
+                                                    "' (head is " + snap->revision.id.str() + "); nothing was changed");
+        }
+
+        auto result = row->handler(inv);
+        for (auto& w : inv.warnings) o.warnings.push_back(std::move(w));
+        fillHead(*svc, inv.branch(), o);
+        if (!result.ok()) {
+            o.error = result.error();
+            return emit(o, json, out, err);
+        }
+        o.result = std::move(result).take();
+        return emit(o, json, out, err);
+    } catch (const std::exception& e) {
+        return fail("studio.internal", std::string("unexpected failure: ") + e.what() + "; nothing further was written");
+    } catch (...) {
+        return fail("studio.internal", "unexpected failure; nothing further was written");
+    }
+}
+
+}  // namespace mg::studio

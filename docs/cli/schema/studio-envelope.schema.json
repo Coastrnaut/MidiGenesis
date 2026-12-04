@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://midigenesis.local/schema/studio-envelope.schema.json",
+  "title": "mg.studio.cli/1 response envelope (MG-662, R6-061)",
+  "description": "One document per studio command on stdout with --json. Verdicts of checks that ran are in result.outcome with exit 0. Keywords used: type, required, properties, additionalProperties, const, items (the subset the MidiGenesis tests validate).",
+  "type": "object",
+  "required": ["schema", "command", "ok", "revision", "content_hash", "warnings", "dry_run"],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {"const": "mg.studio.cli/1"},
+    "command": {"type": ["string", "null"]},
+    "ok": {"type": "boolean"},
+    "result": {"type": "object"},
+    "error": {
+      "type": "object",
+      "required": ["code", "message"],
+      "additionalProperties": false,
+      "properties": {
+        "code": {"type": "string"},
+        "message": {"type": "string"}
+      }
+    },
+    "revision": {"type": ["string", "null"]},
+    "content_hash": {"type": ["string", "null"]},
+    "warnings": {"type": "array", "items": {"type": "string"}},
+    "dry_run": {"type": "boolean"}
+  }
+}
