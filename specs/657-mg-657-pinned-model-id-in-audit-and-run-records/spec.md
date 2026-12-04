@@ -8,6 +8,14 @@
 
 **Input**: User description: "MG-657 (R6-044) Pinned model id in audit and run records. Why: theme T9 (Telemetry and budget); informs paper reasons C11-R2 (inventory.md; moves no claim reason). Who: people and agents using the MidiGenesis CLI and MCP tools, and experiment runners. Behaviour: runs are tied to a model version (C11-R2). Acceptance scenarios: Pinned id used for every call; no silent change when a newer model appears; an unpinned run prints the announcement and records `selection: newest`. Failure that must be detectable: A pinned run uses another model."
 
+## Clarifications
+
+### Session 2026-12-04
+
+- Q: Which model is the default when nothing is pinned? → A: Newest Opus stays the default for normal use (owner MG-587).
+- Q: Is pinning itself built by this feature? → A: Already merged on main; not rebuilt here.
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound connections, 0 USD.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A pinned run uses exactly the pinned model for every call (Priority: P1)
