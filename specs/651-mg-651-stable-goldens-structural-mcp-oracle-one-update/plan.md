@@ -157,7 +157,8 @@ tests/CMakeLists.txt                      # one include() line + mcp.stdio_* arg
 - Fixture class per FR-012; strict hex test-source check strips 16+ hex runs from changed non-comment lines and compares
   the removed and added multisets.
 - Causes: product path in the same commit; message line `^Re-pin-cause:\s*(MG-\d+|RP-\d+|[0-9a-f]{7,40})\s*$`;
-  an added diff line in that fixture matching `(?i)\breason\b`.
+  an added diff line in that fixture holding a reason entry: a `"reason":` key or a line starting with `reason:` or
+  `reason=` (optionally after `#` or `//`); prose that merely contains the word does not count.
 
 ### P5 single source
 

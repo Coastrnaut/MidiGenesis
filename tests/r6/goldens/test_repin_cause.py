@@ -80,6 +80,10 @@ def body():
         sha = g.commit_all(repo, "re-pin with a reason entry")
         rc, out, _ = check_one(repo, sha)
         g.check(rc == 0, f"an added reason entry must be accepted: {out}")
+        pin(H2, ', "note": "the reason is unknown"')
+        sha = g.commit_all(repo, "re-pin with prose only")
+        rc, out, _ = check_one(repo, sha)
+        g.check(rc == 1, f"prose mentioning the word reason is not a reason entry: {out}")
         # 5. non-events: added file, deleted file, merge commit
         (fx / "new.json").write_text(f'{{"sha": "{H2}"}}\n', encoding="utf-8")
         sha = g.commit_all(repo, "add a fixture")
