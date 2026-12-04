@@ -1,0 +1,21 @@
+{
+  "id": "S373",
+  "category": "security",
+  "title": "Git hash function transition",
+  "authors": "Git project",
+  "year": "living document",
+  "venue": "git-scm.com",
+  "doi": "none",
+  "url": "https://git-scm.com/docs/hash-function-transition",
+  "access_date": "2026-11-30",
+  "verification_level": "official page",
+  "verified_via": "https://git-scm.com/docs/hash-function-transition",
+  "claim": "After a practical SHA-1 collision (SHAttered, 2017) Git moves to SHA-256; content hashes detect accidental corruption, and trusting a name for intended content depends on the hash's collision resistance, with signatures used where authenticity matters.",
+  "locator": "Background; Choice of hash; Caveats (meaning of signatures)",
+  "limitations": "Design document of another project; no statement about MidiGenesis threat model.",
+  "provenance_license": "Git documentation (GPL-2.0 project docs); paraphrased.",
+  "decision": "Hashes in the workspace are integrity names only: a stored blob is byte-compared on dedupe hits, never accepted because a caller presents a hash, and no permission is derived from knowing a hash.",
+  "informs": [
+    "MG-321"
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "id": "S1113",
+  "category": "mir-features",
+  "title": "Automatic Album Sequencing",
+  "authors": "Vincent Herrmann; Dylan R. Ashley; Juergen Schmidhuber",
+  "year": "2024",
+  "venue": "ISMIR 2024 late-breaking demo (arXiv:2411.07772, v2 26 Nov 2024)",
+  "doi": "none",
+  "url": "https://arxiv.org/abs/2411.07772",
+  "access_date": "2026-12-02",
+  "verification_level": "abstract",
+  "verified_via": "One read-only page fetch on 2026-12-02 (MG-613 research)",
+  "locator": "Abstract",
+  "claim": "A tool sequences uploaded tracks with a narrative-essence method; a direct transformer orderer beats random but not the narrative method.",
+  "method": "Demo paper.",
+  "limitations": "Learned audio features (training out of scope); no numbers in the abstract.",
+  "provenance_license": "Cited and paraphrased only; no text copied.",
+  "design_hypothesis": "Explicit hand-defined arc templates over computable features are a practical substitute for learned ordering.",
+  "alternatives": "Learned sequencer (out of scope).",
+  "test": "scripts/round5_research_check.py (CTest docs.round5_research_mg613); owning feature tests per the Round 5 note",
+  "decision": "MG-629 explicit arc templates.",
+  "informs": [
+    "MG-629"
+  ]
+}

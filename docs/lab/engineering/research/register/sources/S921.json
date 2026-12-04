@@ -1,0 +1,25 @@
+{
+  "id": "S921",
+  "category": "format-spec",
+  "title": "Database File Format (section 4, The Write-Ahead Log)",
+  "authors": "SQLite project",
+  "year": "2025",
+  "venue": "SQLite documentation",
+  "doi": "none",
+  "url": "https://www.sqlite.org/fileformat2.html",
+  "access_date": "2026-12-01",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-12-01 (MG-564 research)",
+  "claim": "A write-ahead log frame is valid only if its two salt values match the log header and its cumulative checksum, computed over the header and every frame up to it, matches; a frame whose page-count field is non-zero is a commit frame, and readers use a page only from the last valid frame that is or is followed by a commit frame.",
+  "locator": "4.1 WAL File Format; 4.2 Checksum Algorithm; 4.5 Reader Algorithm",
+  "method": "Official file format specification.",
+  "limitations": "The page does not spell out the exact scan-stop logic of recovery (left to the WAL-index document); the cumulative checksum implies that frames after the first invalid one cannot validate. Says nothing about application-level records.",
+  "provenance_license": "Documentation paraphrased; nothing copied.",
+  "design_hypothesis": "Reopening a song whose journal was cut short or partly damaged lands exactly on the last fully written commit, which is an acknowledged version, with exactly the history before it.",
+  "alternatives": "Killing a writer process mid-commit (covered by MG-351 and MG-558..562); trusting recovery without checking the landing version (rejected).",
+  "test": "tests/workspace_qt/test_fault_corruption.cpp (incompleteJournal: every frame boundary, every mid-frame cut, three damaged frames)",
+  "decision": "MG-564: interrupted journals are reproduced by copying the song file and its journal while open, then cutting or damaging the journal copy; every case must recover to an acknowledged version with its exact history and a clean integrity check.",
+  "informs": [
+    "MG-564"
+  ]
+}

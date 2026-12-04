@@ -1,0 +1,98 @@
+[
+  {
+    "candidate": "Pearce (2005) PhD thesis, City University London",
+    "reason": "Not located in this pass; Pearce 2018 (S006) used instead."
+  },
+  {
+    "candidate": "Pearce & Wiggins (2001) AISB evaluation framework paper",
+    "reason": "No record of the paper or proceedings pages found."
+  },
+  {
+    "candidate": "Horner & Goldberg (1991) GA computer-assisted composition, ICGA",
+    "reason": "Not searched in time; replaced by S050."
+  },
+  {
+    "candidate": "Goodchild & McAdams (2018) Perceptual processes in orchestration (Oxford Handbook)",
+    "reason": "DOI only in a secondary list; preprint unreadable; S060 used."
+  },
+  {
+    "candidate": "Voss & Clarke (1978) JASA 63:258 (1/f music pleasingness)",
+    "reason": "Not verified; pleasingness claim therefore not made."
+  },
+  {
+    "candidate": "Bjorklund SNS timing paper (Euclidean algorithm origin)",
+    "reason": "Not verified."
+  },
+  {
+    "candidate": "Miranda CAMUS cellular automata work",
+    "reason": "Not verified."
+  },
+  {
+    "candidate": "MCP revision 2025-11-25 (legacy) pages",
+    "reason": "Not fetched separately; must be fetched before implementing legacy initialize fallback (MG-182)."
+  },
+  {
+    "candidate": "Anthropic Usage Policy and privacy.claude.com retention articles",
+    "reason": "Linked from S072 but not fetched."
+  },
+  {
+    "candidate": "SMF RP-001 and GM1 technical content",
+    "reason": "Requires downloading MIDI Association PDFs (owner action); only pages S085/S086 verified."
+  },
+  {
+    "candidate": "Initial survey R10: Recent advances in music generation (Artif. Intell. Review 2026)",
+    "reason": "Not re-verified in the MG-140 pass; remains in the initial survey only."
+  },
+  {
+    "candidate": "Initial survey R11: Constraining Generative Models survey (IJCAI 2026)",
+    "reason": "Not re-verified in the MG-140 pass."
+  },
+  {
+    "candidate": "Initial survey R12: Pachet research notes page",
+    "reason": "Not re-verified; primary papers S045/S046 used instead."
+  },
+  {
+    "candidate": "Initial survey R19: Briot, Hadjeres & Pachet, Deep Learning Techniques for Music Generation",
+    "reason": "Not re-verified; out of active scope (no neural training)."
+  },
+  {
+    "candidate": "Initial survey R20: Empirical study on perception of AI-generated music (CIKM 2022)",
+    "reason": "Not re-verified in the MG-140 pass."
+  },
+  {
+    "candidate": "Cubase Pro 16 help: Handling Several MIDI Parts (Steinberg)",
+    "reason": "Automated retrieval (2026-11-30, MG-409) returned only the site navigation, not the article body; not relied on."
+  },
+  {
+    "candidate": "Logic Pro User Guide: Arrangement markers overview (Apple)",
+    "reason": "Automated retrieval (2026-11-30, MG-432) returned only the guide's table of contents, not the article body; not relied on."
+  },
+  {
+    "candidate": "Cubase Pro 14 help: Arranger Track (Steinberg)",
+    "reason": "Automated retrieval (2026-11-30, MG-432) returned only the site navigation, not the article body; not relied on."
+  },
+  {
+    "candidate": "Bitwig Studio user guide: arranger chapter",
+    "reason": "Guessed URL returned HTTP 404 (2026-11-30, MG-432); not searched further."
+  },
+  {
+    "candidate": "Scarr, Cockburn, Gutwin and Quinn, Dips and ceilings (CHI 2011)",
+    "reason": "Publisher page refused automated fetch (HTTP 403, 2026-12-01, MG-583) and the metadata record had no abstract; not relied on."
+  },
+  {
+    "candidate": "Kelleher and Pausch, Stencils-based tutorials (CHI 2005)",
+    "reason": "Publisher page refused automated fetch (HTTP 403, 2026-12-01, MG-583) and the metadata record had no abstract; not relied on."
+  },
+  {
+    "candidate": "Logic Pro User Guide: Main window interface (Apple)",
+    "reason": "Automated retrieval (2026-12-01, MG-583) returned only the guide's navigation, not the article body; not relied on."
+  },
+  {
+    "candidate": "Adams, On the Metrical Techniques of Flow in Rap Music (Music Theory Online 15.5, 2009)",
+    "reason": "Fetched 2026-12-02 (MG-613); concerns rap vocal delivery, not instrumental preset conventions; not relied on."
+  },
+  {
+    "candidate": "Wickelmaier and Umbach (2009) AES 126th Convention paired-comparison paper",
+    "reason": "Exact title not captured in the lab review and not re-fetched (MG-613); Bradley-Terry sources S039 and S1122 used instead."
+  }
+]

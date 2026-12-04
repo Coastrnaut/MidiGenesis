@@ -1,0 +1,21 @@
+{
+  "id": "S363",
+  "category": "api-spec",
+  "title": "SQLite Online Backup API",
+  "authors": "SQLite Consortium / D. Richard Hipp (sqlite.org)",
+  "year": "living page",
+  "venue": "sqlite.org",
+  "doi": "none",
+  "url": "https://www.sqlite.org/backup.html",
+  "access_date": "2026-11-30",
+  "verification_level": "official page",
+  "verified_via": "https://www.sqlite.org/backup.html",
+  "claim": "The backup API copies a live database page by page into a destination that ends as a consistent snapshot, restarting when another connection writes; VACUUM INTO and sqlite3_rsync are listed alternatives.",
+  "locator": "sections 1 Using the online backup API, 1.1 Other backup techniques, 3 Online backup of a running database",
+  "limitations": "The API needs the C interface; it is not exposed by Qt Sql.",
+  "provenance_license": "SQLite documentation is in the public domain (S364); paraphrased, nothing copied or committed.",
+  "decision": "With the Qt Sql adapter, backups use VACUUM INTO plus verification; the backup API becomes available if a pinned C build is adopted later.",
+  "informs": [
+    "MG-317"
+  ]
+}

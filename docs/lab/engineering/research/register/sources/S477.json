@@ -1,0 +1,24 @@
+{
+  "id": "S477",
+  "category": "api-spec",
+  "title": "std::atomic<std::shared_ptr> (C++20)",
+  "authors": "cppreference.com contributors",
+  "year": "living document",
+  "venue": "cppreference.com",
+  "doi": "none",
+  "url": "https://en.cppreference.com/w/cpp/memory/shared_ptr/atomic2",
+  "access_date": "2026-11-30",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-11-30 (MG-322..MG-326 research)",
+  "claim": "std::atomic<std::shared_ptr<T>> lets several threads load and store one shared_ptr without a data race; the reference-count increment is part of the atomic load; concurrent non-const access to the same plain shared_ptr object is a data race.",
+  "locator": "Description; member functions load/store/exchange; Notes",
+  "limitations": "Community reference, not the ISO text; MSVC's implementation may use an internal lock (not lock-free).",
+  "provenance_license": "Community reference (CC-BY-SA) paraphrased; nothing copied or committed.",
+  "decision": "MG-326: the published read model per branch is a shared_ptr to an immutable object, swapped under a mutex (portable equivalent); readers keep their own shared_ptr, so an older snapshot stays valid and unchanged after later commits.",
+  "design_hypothesis": "Immutable values behind shared pointers make old snapshots safe to keep while new ones are published.",
+  "alternatives": "Copying the score for every reader (rejected: cost); mutable model with change notifications (rejected: torn reads).",
+  "test": "tests/core_standalone/workspace_read_model_check.cpp",
+  "informs": [
+    "MG-326"
+  ]
+}

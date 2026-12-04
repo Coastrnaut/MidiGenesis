@@ -1,0 +1,25 @@
+{
+  "id": "S326",
+  "category": "hci",
+  "title": "AI Song Contest: Human-AI Co-Creation in Songwriting",
+  "authors": "Cheng-Zhi Anna Huang; Hendrik Vincent Koops; Ed Newton-Rex; Monica Dinculescu; Carrie J. Cai",
+  "year": "2020",
+  "venue": "Proceedings of the 21st International Society for Music Information Retrieval Conference (ISMIR 2020); arXiv 2010.05388",
+  "doi": "10.48550/arXiv.2010.05388",
+  "url": "https://arxiv.org/abs/2010.05388",
+  "access_date": "2026-11-30",
+  "verification_level": "full text",
+  "verified_via": "arXiv abstract page and the ar5iv HTML full text (method and findings sections); the Google Research publication page was used as a pointer only.",
+  "locator": "Abstract; survey and thematic-analysis method; findings on modular approach, generate-and-curate and steering",
+  "claim": "Teams in the 2020 AI Song Contest split songwriting into parts handled by separate models and recombined the outputs, generated large numbers of samples and curated most of them away, and edited what they kept; because steering the models was hard they relied on workarounds such as fine-tuning, priming and interpolation. The authors call for more decomposable, steerable, interpretable and adaptive tools.",
+  "method": "Post-contest survey of participating teams with inductive thematic analysis of the responses.",
+  "limitations": "One contest with self-selected, mostly technically skilled teams; self-reported qualitative data; no measured outcomes; models of 2020.",
+  "provenance_license": "Paper cited and paraphrased; no text, figures or music copied.",
+  "decision": "Support per-track and per-section generation with recombination, bulk candidate generation with fast audition and ranking, and editing of candidates rather than accept/reject only.",
+  "alternatives": "Whole-song one-shot generation (contradicted by the reported loss of control).",
+  "test": "MG-457/MG-497/MG-500 tests: a candidate can be generated for one track and bar range, auditioned A/B and edited before acceptance.",
+  "informs": [
+    "MG-307"
+  ],
+  "sample": "13 teams, 61 participants (team size 2-15, median 4)"
+}

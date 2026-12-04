@@ -9,7 +9,7 @@ composes in 4/4: it has no metre option).
 **What a profile is and is not.** Parameters are widely taught, generic stylistic conventions chosen as starting
 points. They are not definitions of a genre, not modelled on any artist, composer, work or recording, and no claim
 of stylistic authenticity or listening outcome is made. The "sources" column names entries of the research
-register (`docs/lab/engineering/research/sources.json`) that inform a convention; "general practice convention" means the
+register (`docs/lab/engineering/research/register/`) that inform a convention; "general practice convention" means the
 parameter is unsourced common practice.
 
 **Distinctness.** Every profile has a 12-field descriptor (family, metre, tempo band = floor(default/20),

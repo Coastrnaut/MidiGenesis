@@ -1,0 +1,24 @@
+{
+  "id": "S419",
+  "category": "api-spec",
+  "title": "LM Studio: Server Settings",
+  "authors": "LM Studio (Element Labs)",
+  "year": "living document",
+  "venue": "lmstudio.ai/docs (developer, core, server)",
+  "doi": "none",
+  "url": "https://lmstudio.ai/docs/developer/core/server/settings",
+  "access_date": "2026-11-30",
+  "verification_level": "official page",
+  "verified_via": "One read-only fetch on 2026-11-30",
+  "claim": "Server settings include the port, Serve on Local Network, CORS, just-in-time model loading, Require Authentication (API tokens), Allow Per-Request MCPs (clients may use remote MCP servers not in mcp.json for the duration of a request) and Allow Calling Servers from mcp.json (can expose file systems or private data; requires authentication).",
+  "locator": "Sections 'Server Port', 'Serve on Local Network', 'Enable CORS', 'Require Authentication', 'Allow Per-Request MCPs', 'Allow Calling Servers from mcp.json'",
+  "method": "Vendor documentation read; paraphrased.",
+  "limitations": "Does not document request logging or retention of prompts by the server; defaults are not stated for every setting. MidiGenesis does not send MCP fields, but other clients or server-side configuration could route data elsewhere.",
+  "provenance_license": "Documentation cited and paraphrased.",
+  "decision": "The local notice states that LM Studio settings such as MCP integrations can forward data to other services and that what the local server logs or keeps is unknown to MidiGenesis.",
+  "alternatives": "State that loopback requests never leave the computer (rejected: the server, a proxy or MCP settings may forward them).",
+  "test": "Checker requires S419 cited in the local notice and 'unknown' retention for local servers.",
+  "informs": [
+    "MG-495"
+  ]
+}

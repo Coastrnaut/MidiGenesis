@@ -1,0 +1,25 @@
+{
+  "access_date": "2026-12-01",
+  "doi": "none",
+  "provenance_license": "Documentation paraphrased; nothing copied.",
+  "year": "2026",
+  "id": "S1063",
+  "category": "api-spec",
+  "title": "QStatusBar Class",
+  "authors": "The Qt Company",
+  "venue": "Qt 6 documentation",
+  "url": "https://doc.qt.io/qt-6/qstatusbar.html",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-12-01 (MG-595 research)",
+  "locator": "Detailed Description; addPermanentWidget()",
+  "claim": "Status bars hold temporary, normal and permanent indicators; a permanent widget sits at the right and is never hidden by temporary messages, which suits important mode indicators.",
+  "method": "Framework API documentation.",
+  "limitations": "Placement guidance only; no accessibility guidance.",
+  "design_hypothesis": "A permanent status-bar button stays reachable in every workspace and is not covered by status messages.",
+  "alternatives": "A normal status widget (hidden by messages); a View menu entry only (menus are not allowed as the only path).",
+  "test": "tests/gui/test_ai_activity_view.cpp",
+  "decision": "MG-595: the AI activity button is a permanent status-bar widget.",
+  "informs": [
+    "MG-595"
+  ]
+}

@@ -1,0 +1,4 @@
+{
+  "sources": [],
+  "rationale": "No external source needed: the MGL design contract is an original project language defined by autocreator.md section 2; no external grammar is adopted."
+}

@@ -1,0 +1,28 @@
+{
+  "id": "S454",
+  "category": "security",
+  "title": "CryptProtectData function (dpapi.h)",
+  "authors": "Microsoft",
+  "year": "2025 (ms.date 2025-11-13)",
+  "venue": "Microsoft Learn, Win32 API reference",
+  "doi": "none",
+  "url": "https://learn.microsoft.com/en-us/windows/win32/api/dpapi/nf-dpapi-cryptprotectdata",
+  "access_date": "2026-11-30",
+  "verification_level": "official page",
+  "verified_via": "Read-only fetch of the reference page on 2026-11-30 (MG-316); read Parameters, Remarks and Requirements.",
+  "locator": "Summary; Parameters (pOptionalEntropy, pPromptStruct deprecation note, dwFlags table); Remarks",
+  "claim": "CryptProtectData encrypts a blob so that typically only a user with the same logon credentials can decrypt it, usually only on the same computer (roaming profiles are an exception); CRYPTPROTECT_LOCAL_MACHINE lets any user of the machine decrypt; optional entropy must be supplied again to decrypt; a MAC guards against tampering; the prompt-structure flow is deprecated with removal announced for April 2027; output must be freed with LocalFree.",
+  "method": "Vendor API documentation.",
+  "limitations": "Does not describe key backup, password reset or domain recovery consequences; protection is only as strong as the Windows account; not a format for portable archives.",
+  "provenance_license": "Microsoft documentation cited and paraphrased; no code copied.",
+  "design_hypothesis": "Optional transcripts encrypted with user-scope DPAPI (no LOCAL_MACHINE flag, no prompt struct) cannot be read by another account and must be excluded from portable archives.",
+  "alternatives": "Machine scope (any local user can decrypt); application-managed keys (key storage problem); plaintext (forbidden by plan).",
+  "test": "MG-491/MG-355 tests: decrypt fails under a different user context or with altered entropy; tampered ciphertext is rejected; archive export excludes transcripts by default.",
+  "decision": "Use user-scope CryptProtectData without prompt flow for optional transcripts; disclose non-portability; no plaintext fallback.",
+  "informs": [
+    "MG-316",
+    "MG-355",
+    "MG-491",
+    "MG-492"
+  ]
+}

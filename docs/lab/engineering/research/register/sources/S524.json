@@ -1,0 +1,24 @@
+{
+  "id": "S524",
+  "category": "api-spec",
+  "title": "Model/View Programming (Qt 6)",
+  "authors": "The Qt Company",
+  "year": "living document (Qt 6)",
+  "venue": "doc.qt.io",
+  "doi": "none",
+  "url": "https://doc.qt.io/qt-6/model-view-programming.html",
+  "access_date": "2026-11-30",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-11-30 (MG-330 research).",
+  "locator": "Introduction to Model/View Programming; 'The model/view architecture'; 'Using models and views'",
+  "claim": "Qt's model/view architecture separates how data is stored from how it is presented: a model is the interface to the data source, views obtain data through it, several views can share one model and are kept consistent through signals.",
+  "limitations": "Describes Qt item models and views; the composer session uses a QObject service with a change signal rather than a QAbstractItemModel.",
+  "provenance_license": "Qt documentation paraphrased; nothing copied or committed.",
+  "design_hypothesis": "Moving session state out of the panel into a service that outlives views lets panels be closed, recreated or duplicated without losing tasks or proposals.",
+  "alternatives": "Keep state in the panel and hide instead of destroy (state still dies with the panel and cannot survive a workspace reopen).",
+  "test": "tests/gui/test_session_workspace.cpp panelRecreationKeepsSession",
+  "decision": "MG-330: ComposerSessionService owns the coordinator, state, run and status; ComposerSessionPanel is a view connected to its updated() signal.",
+  "informs": [
+    "MG-330"
+  ]
+}

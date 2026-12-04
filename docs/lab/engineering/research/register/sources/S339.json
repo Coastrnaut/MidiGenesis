@@ -1,0 +1,24 @@
+{
+  "id": "S339",
+  "category": "accessibility",
+  "title": "Qt 6 documentation: QStyleHints (colorScheme, accessibility) and QAccessibilityHints (contrastPreference, motionPreference)",
+  "authors": "The Qt Company",
+  "year": "2026 (Qt 6.12 documentation)",
+  "venue": "doc.qt.io Qt 6",
+  "doi": "none",
+  "url": "https://doc.qt.io/qt-6/qaccessibilityhints.html",
+  "access_date": "2026-11-30",
+  "verification_level": "official page",
+  "verified_via": "Fetched the QStyleHints (https://doc.qt.io/qt-6/qstylehints.html) and QAccessibilityHints class pages and read the colorScheme, accessibility, contrastPreference and motionPreference entries with their 'since' versions.",
+  "locator": "QStyleHints::colorScheme (since 6.5), setColorScheme (6.8), accessibility() (6.10); QAccessibilityHints::contrastPreference (6.10), motionPreference (6.12)",
+  "claim": "Qt reports the system light/dark scheme from 6.5 and, from 6.10, an accessibility-hints object exposing the system contrast preference (with change signal) and, from 6.12, a motion preference; on scheme changes Qt re-reads the system palette and custom-painted widgets should react to palette change events.",
+  "method": "Vendor API documentation.",
+  "limitations": "contrastPreference and motionPreference need Qt 6.10/6.12, newer than the 6.5 baseline; enum values not verified; on older Qt the Win32 high-contrast flag (S342) is the fallback.",
+  "provenance_license": "Qt documentation cited and paraphrased.",
+  "decision": "Detect high contrast via QAccessibilityHints when built with Qt >= 6.10, else via SPI_GETHIGHCONTRAST; detect reduced motion via motionPreference on >= 6.12, else keep the existing user toggle (actionReducedMotion).",
+  "alternatives": "Only a manual theme switch (ignores the system setting).",
+  "test": "MG-536/MG-533 tests: simulated contrast/motion preference changes switch the palette and disable animations; version-gated compile test.",
+  "informs": [
+    "MG-308"
+  ]
+}

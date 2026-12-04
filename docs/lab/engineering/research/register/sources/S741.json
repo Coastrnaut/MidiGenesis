@@ -1,0 +1,25 @@
+{
+  "id": "S741",
+  "category": "protocol",
+  "title": "RFC 9110 HTTP Semantics, section 9.2.2 Idempotent Methods",
+  "authors": "R. Fielding, M. Nottingham, J. Reschke (IETF)",
+  "year": "2022",
+  "venue": "IETF RFC 9110 (Internet Standard; DOI 10.17487/RFC9110 is registered under S084)",
+  "doi": "none",
+  "url": "https://www.rfc-editor.org/rfc/rfc9110.html#name-idempotent-methods",
+  "access_date": "2026-12-01",
+  "verification_level": "official page",
+  "verified_via": "Read-only page fetch of the RFC text on 2026-12-01 (MG-372 research)",
+  "claim": "A client should not automatically retry a request with a non-idempotent method unless it knows the request semantics are actually idempotent or can detect that the original request was never applied; proxies must not automatically retry non-idempotent requests, and a client should not automatically retry a failed automatic retry.",
+  "locator": "Section 9.2.2 Idempotent Methods",
+  "method": "Standards-track specification.",
+  "limitations": "Protocol-level guidance; a provider's billing and processing of a POST after a timeout is not defined by HTTP.",
+  "provenance_license": "IETF Trust text paraphrased; nothing copied.",
+  "design_hypothesis": "A model request is a non-idempotent POST that may have been processed; treating every outcome that is not provably unsent or explicitly refused by the server as ambiguous prevents duplicate charges.",
+  "alternatives": "Treat timeouts as safe to retry (rejected: the original may have been applied and billed).",
+  "test": "tests/core_standalone/retry_policy_scenario.h: a timeout after the dispatch mark sends once and creates a pending decision; a billable retry needs an acknowledgement.",
+  "decision": "MG-372: only failures proven unsent (host name lookup failed) or explicitly unprocessed by the server (408, 5xx answers) are retried automatically; everything else after dispatch goes to the person.",
+  "informs": [
+    "MG-372"
+  ]
+}

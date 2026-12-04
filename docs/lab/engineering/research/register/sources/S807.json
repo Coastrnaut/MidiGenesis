@@ -1,0 +1,26 @@
+{
+  "id": "S807",
+  "category": "hci",
+  "title": "People + AI Guidebook: Explainability + Trust",
+  "authors": "Google PAIR",
+  "year": "2021 (living guidebook)",
+  "venue": "pair.withgoogle.com",
+  "doi": "none",
+  "url": "https://pair.withgoogle.com/chapter/explainability-trust/",
+  "access_date": "2026-12-01",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-12-01 (MG-451 research)",
+  "method": "Practitioner design guidance.",
+  "locator": "Help users calibrate their trust; Optimize for understanding (describe the system or explain the output); Account for situational stakes",
+  "claim": "Set expectations about what the system will do, tie explanations to the person's actions, prefer explanations of key parts in understandable terms, and flag limitations where stakes or uncertainty are higher.",
+  "limitations": "General guidance across AI products; not specific to music or symbolic plans.",
+  "provenance_license": "Guidance paraphrased; nothing copied.",
+  "design_hypothesis": "A plain-language card (with the duration explicitly labelled an estimate and the source stated) plus an exact advanced view lets musicians calibrate trust in a plan before approving it.",
+  "alternatives": "Only the raw MGL text (rejected: not understandable for most musicians); only prose (rejected: no exact view for experts).",
+  "test": "tests/core_standalone/composer_plan_card_check.cpp (lines, estimate label, advanced round trip).",
+  "decision": "MG-451: the card lists the plan in plain sentences, labels the duration as an estimate and offers the canonical MGL as a read-only advanced view of the same AST.",
+  "informs": [
+    "MG-451",
+    "MG-480"
+  ]
+}

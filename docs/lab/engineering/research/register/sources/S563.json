@@ -1,0 +1,25 @@
+{
+  "id": "S563",
+  "category": "daw-practice",
+  "title": "Fender Studio Pro Manual: The Grid (Quantize Panel, Rhythmic Values, Swing, Quantize Note Starts/Ends)",
+  "authors": "Fender Musical Instruments Corporation",
+  "year": "2025 (online manual, current)",
+  "venue": "Fender Studio Pro reference manual (official)",
+  "doi": "none",
+  "url": "https://fenderstudiopromanual.fender.com/en/Content/Editing_Topics/The_Grid.htm",
+  "access_date": "2026-11-30",
+  "verification_level": "official page",
+  "verified_via": "Read-only fetch of the manual page on 2026-11-30 (MG-417).",
+  "locator": "The Grid; Quantize Panel; Rhythmic Values; Quantize Note Starts; Quantize Note Ends; Quantize Range",
+  "claim": "In bar timebase the grid follows the quantize value, from whole notes to 64th notes, with straight, triplet (3 in the space of 2), quintuplet (5 in the space of 4) and septuplet (7 in the space of 8) groupings; quantize strength for note starts defaults to 100 percent (fully onto the grid) and lower values move notes partway; a separate end strength lengthens or shortens notes; a range limits which notes are quantized.",
+  "method": "Vendor product documentation (behaviour description).",
+  "limitations": "One commercial DAW's documented behaviour; swing and range are not adopted in this feature; no UI copied.",
+  "provenance_license": "Cited and paraphrased only; no text, artwork or UI assets copied.",
+  "design_hypothesis": "General tuplet grids (n in the space of m) and separate start/end quantize with a strength percentage cover common editing needs; exact integer positions require computing each tuplet position from its index rather than by repeated addition.",
+  "alternatives": "Triplets only; float-based positions; strength fixed at 100 percent.",
+  "test": "core.pianoroll_snap (5:4 and 7:8 tuplets, 7:4 with non-integer steps, strength rounding, start/end options).",
+  "decision": "Grid divisions accept any tuplet n:m with 1..15 and dotted values; quantize options are starts, ends and strength 1..100 percent (rounded toward the grid).",
+  "informs": [
+    "MG-417"
+  ]
+}

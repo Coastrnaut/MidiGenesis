@@ -1,0 +1,26 @@
+{
+  "id": "S634",
+  "category": "format-spec",
+  "title": "git-rebase documentation (DESCRIPTION)",
+  "authors": "Git project (git-scm.com)",
+  "year": "2026 (living documentation)",
+  "venue": "Git reference manual, git-scm.com",
+  "doi": "none",
+  "url": "https://git-scm.com/docs/git-rebase",
+  "access_date": "2026-11-30",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-11-30 (MG-365 research)",
+  "claim": "git rebase replays a branch's commits, one by one and in order, on top of a new starting point and then moves the branch to the result; when a commit conflicts, the rebase stops at that commit and leaves the resolution to the user, who can resolve and continue, skip the commit or abort and return to the original state.",
+  "locator": "DESCRIPTION section",
+  "method": "Official tool documentation (behaviour description).",
+  "limitations": "Describes text-file version control with line-based conflicts; musical changes here are replayed as note patches by stable ids, conflicts are determined by footprints and declared reads rather than text overlap, and nothing is ever auto-merged.",
+  "provenance_license": "Git documentation (GPL-2.0) paraphrased; nothing copied.",
+  "design_hypothesis": "Replaying an agent proposal onto the person's newer version when nothing collides, and stopping with every reason when something does, preserves the person's manual changes without discarding disjoint agent work.",
+  "alternatives": "Discard every proposal prepared on an older version (rejected: loses disjoint work); automatic three-way merge of conflicting notes (rejected: forbidden by autocreator section 5).",
+  "test": "tests/unit/test_conflict_resolution.cpp disjointCandidateIsRebasedAndApprovable, conflictsAreStagedForReview; tests/unit/test_edit_sync.cpp.",
+  "decision": "MG-365/MG-366: candidates are rebased (same patch by stable ids, every ingestion check rerun, stored as a new candidate on the current version) when no write, id, read, lock, constraint, plan or track conflict exists; otherwise staged for review with all reasons; after every manual gesture the pending candidates are re-evaluated this way.",
+  "informs": [
+    "MG-365",
+    "MG-366"
+  ]
+}

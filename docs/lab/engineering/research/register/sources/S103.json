@@ -1,0 +1,21 @@
+{
+  "id": "S103",
+  "category": "algorithmic",
+  "title": "A note on two problems in connexion with graphs",
+  "authors": "E. W. Dijkstra",
+  "year": "1959",
+  "venue": "Numerische Mathematik 1(1):269-271",
+  "doi": "10.1007/BF01386390",
+  "url": "https://doi.org/10.1007/BF01386390",
+  "access_date": "2026-11-30",
+  "verification_level": "bibliographic record",
+  "verified_via": "https://api.crossref.org/works/10.1007/BF01386390",
+  "claim": "Shortest paths and minimum spanning trees in graphs with non-negative edge lengths (Dijkstra's algorithm), per standard attribution.",
+  "locator": "Crossref record; article text not read",
+  "limitations": "Bibliographic record only; the O(n^2) form with a smaller-predecessor tie-break is an MG-240 choice.",
+  "provenance_license": "Springer copyright; algorithm implemented independently.",
+  "decision": "MG-240 shortestPath and gc_path_motif; tested against brute-force path enumeration.",
+  "informs": [
+    "MG-240"
+  ]
+}

@@ -1,0 +1,4 @@
+{
+  "sources": [],
+  "rationale": "No external source needed: MGL coverage measures the project's own registry coverage."
+}

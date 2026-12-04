@@ -1,0 +1,17 @@
+# qt.real_song_resume_commits_once red phase: planted defect in tests/tools/real_validation.cpp (see qt-real-song-resume-commits-once-planted.diff):
+# the resume reuse guard is disabled and the resumed song is re-stamped, so every resume commits again.
+# (Disabling the reuse guard alone is masked by DocumentBridge's ws.bridge.noop for an unchanged score: test passed.)
+********* Start testing of TestRealSongResumeCommitsOnce *********
+Config: Using QtTest library 6.11.1, Qt 6.11.1 (x86_64-little_endian-llp64 shared (dynamic) release build; by MSVC 2022), windows 11
+PASS   : TestRealSongResumeCommitsOnce::initTestCase()
+FAIL!  : TestRealSongResumeCommitsOnce::resumesAfterCompletedCommitDoNotCommitAgain() Compared values are not the same
+   Actual   (QString::fromStdString(s["song"]["committed_revision"].asString())): "rev_01a23f2a-5119-7c6e-a683-2e17602b994a"
+   Expected (QString::fromStdString(first))                                     : "rev_01a23f2a-50e9-7774-ade4-a71b6711c97d"
+C:\GIT\MidiGenesis\.claude\worktrees\slot-4\tests\integrity\real_song_resume_commits_once.cpp(141) : failure location
+FAIL!  : TestRealSongResumeCommitsOnce::interruptedRunResumedTwiceCommitsOnce() Compared values are not the same
+   Actual   (c.production): 2
+   Expected (1)           : 1
+C:\GIT\MidiGenesis\.claude\worktrees\slot-4\tests\integrity\real_song_resume_commits_once.cpp(123) : failure location
+PASS   : TestRealSongResumeCommitsOnce::cleanupTestCase()
+Totals: 2 passed, 2 failed, 0 skipped, 0 blacklisted, 659ms
+********* Finished testing of TestRealSongResumeCommitsOnce *********

@@ -1,0 +1,25 @@
+{
+  "id": "S1258",
+  "category": "theory",
+  "title": "A corpus analysis of rock harmony",
+  "authors": "Trevor de Clercq; David Temperley",
+  "year": "2011",
+  "venue": "Popular Music 30(1), 47-70",
+  "doi": "10.1017/S026114301000067X",
+  "url": "https://api.crossref.org/works?query.bibliographic=A+corpus+analysis+of+rock+harmony+de+Clercq+Temperley&rows=2",
+  "access_date": "2026-12-03",
+  "verification_level": "abstract",
+  "verified_via": "One read-only page fetch on 2026-12-03 (MG-635 research); Crossref record with abstract",
+  "locator": "Abstract",
+  "claim": "In a 100-song rock corpus (top 20 per decade, 1950s-1990s) analysed by two analysts with over 90 percent agreement, IV is the most common chord after I and is especially frequent immediately before the tonic.",
+  "method": "Corpus study with statistical analysis.",
+  "limitations": "Song list from one magazine ranking; abstract-level verification; no copied material used.",
+  "provenance_license": "Cited and paraphrased only; no text copied.",
+  "design_hypothesis": "Pop and rock presets favour the diatonic major grammar with frequent IV, one chord per bar.",
+  "alternatives": "Modal (dorian/mixolydian) harmony as default.",
+  "test": "tests/core_standalone/genre_presets_check.cpp (CTest core.genre_presets); docs/lab/engineering/rounds/round5/research/genre-presets.md",
+  "decision": "MG-635 pop and rock use the pop grammar in major keys.",
+  "informs": [
+    "MG-635"
+  ]
+}

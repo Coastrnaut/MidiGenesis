@@ -1,0 +1,25 @@
+{
+  "id": "S451",
+  "category": "api-spec",
+  "title": "QOpenGLWidget Class (Qt 6 documentation)",
+  "authors": "The Qt Company",
+  "year": "2026 (Qt 6.12 documentation)",
+  "venue": "doc.qt.io Qt 6 (Qt OpenGL Widgets)",
+  "doi": "none",
+  "url": "https://doc.qt.io/qt-6/qopenglwidget.html",
+  "access_date": "2026-11-30",
+  "verification_level": "official page",
+  "verified_via": "Read-only fetch of the class page on 2026-11-30 (MG-316); read Painting Techniques, Threading, Resource Initialization and Cleanup, and Limitations and Other Considerations.",
+  "locator": "Sections 'Painting Techniques', 'Threading', 'Resource Initialization and Cleanup', 'Limitations and Other Considerations', 'Alternatives'",
+  "claim": "QOpenGLWidget renders into a framebuffer object and, once present, makes the top-level window composite through OpenGL; QPainter can be used in paintGL. Widgets under a transparent QOpenGLWidget do not show; reparenting to another window recreates the context so resources must be reinitialised; worker-thread rendering needs explicit context moves; QOpenGLWindow with createWindowContainer avoids the extra composition step and is faster, while QOpenGLWidget is described as the stable cross-platform solution.",
+  "method": "Vendor API documentation.",
+  "limitations": "No performance numbers; remote-session behaviour is described only for X11 colour depth, not Windows Remote Desktop; adding the widget can recreate the native window (Qt 6.4+), affecting the whole shell.",
+  "provenance_license": "Qt documentation cited and paraphrased; nothing copied.",
+  "design_hypothesis": "Optional acceleration via QOpenGLWidget is worthwhile only if measured faster than raster on the reference host, and the composition cost and context-loss handling are acceptable.",
+  "alternatives": "QOpenGLWindow in a window container (faster but stacking limits); QRhiWidget (S453).",
+  "test": "MG-429/MG-549 tests: accelerated backend behind a setting; context loss and reparenting re-initialise resources; benchmark compares raster vs accelerated on the same scene.",
+  "decision": "Treat QOpenGLWidget as an optional, benchmarked backend sharing the same scene; never mandatory; detect failure and fall back to raster.",
+  "informs": [
+    "MG-316"
+  ]
+}

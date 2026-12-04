@@ -1,0 +1,21 @@
+{
+  "id": "S089",
+  "category": "math-stochastic",
+  "title": "Deterministic chaos seen in terms of feedback circuits: analysis, synthesis, \"labyrinth chaos\"",
+  "authors": "René Thomas",
+  "year": "1999",
+  "venue": "International Journal of Bifurcation and Chaos 9(10):1889-1905",
+  "doi": "10.1142/S0218127499001383",
+  "url": "https://doi.org/10.1142/S0218127499001383",
+  "access_date": "2026-11-30",
+  "verification_level": "bibliographic record",
+  "verified_via": "https://api.crossref.org/works/10.1142/S0218127499001383",
+  "claim": "Analyses chaos through feedback circuits and presents cyclically symmetric systems ('labyrinth chaos'); the flow dx/dt = sin y - b x (and cyclic permutations) is attributed to this line of work.",
+  "locator": "Crossref record; article text not read",
+  "limitations": "Bibliographic record only; the damping value b = 0.208186 is a commonly used chaotic value, not confirmed from the article.",
+  "provenance_license": "World Scientific copyright; equations implemented independently.",
+  "decision": "MG-238 uses the cyclic symmetry as an exact test (permuted initial state gives the permuted orbit) and maps the dominant coordinate to one of three register thirds.",
+  "informs": [
+    "MG-238"
+  ]
+}

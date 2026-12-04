@@ -1,0 +1,26 @@
+{
+  "access_date": "2026-12-01",
+  "alternatives": "OpenAI-compatible /v1/models only (rejected: no loaded state or loaded context length).",
+  "authors": "LM Studio (Element Labs)",
+  "category": "api-spec",
+  "claim": "GET /api/v1/models lists the LLMs, embedding and other models on the machine with type, key, display name, format, max_context_length and loaded_instances; an empty loaded_instances list means the model is not loaded, and each loaded instance's config gives the context_length it was loaded with.",
+  "decision": "MG-583 R4-D09: LM Studio detection and context budget from the loaded instance.",
+  "design_hypothesis": "Treating a model as usable only when it has a loaded instance, and using that instance's context length, prevents offering a local model that cannot answer or overrunning its loaded context.",
+  "doi": "none",
+  "id": "S994",
+  "informs": [
+    "MG-583",
+    "MG-589"
+  ],
+  "limitations": "Reference page only; no local call made in research; the REST API is versioned separately from the OpenAI-compatible endpoints and may change; the page states no default port.",
+  "locator": "Response fields (type, key, display_name, max_context_length, format, loaded_instances with config context_length)",
+  "method": "Official documentation.",
+  "provenance_license": "Documentation paraphrased; nothing copied.",
+  "test": "scripts/round4_research_check.py --feature MG-583 (CTest docs.round4_research_mg583); MG-589 fake local server fixtures",
+  "title": "LM Studio REST API: List models (GET /api/v1/models)",
+  "url": "https://lmstudio.ai/docs/developer/rest/list",
+  "venue": "LM Studio developer documentation",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-12-01 (MG-583 research)",
+  "year": "2026"
+}

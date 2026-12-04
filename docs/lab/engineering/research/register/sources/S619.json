@@ -1,0 +1,25 @@
+{
+  "id": "S619",
+  "category": "accessibility",
+  "title": "Understanding Success Criterion 1.4.1: Use of Color (WCAG 2.2)",
+  "authors": "W3C Web Accessibility Initiative",
+  "year": "2023 (WCAG 2.2 Understanding document, current)",
+  "venue": "W3C WAI Understanding WCAG 2.2 (official)",
+  "doi": "none",
+  "url": "https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html",
+  "access_date": "2026-11-30",
+  "verification_level": "official page",
+  "verified_via": "Read-only fetch of the Understanding page on 2026-11-30 (MG-425).",
+  "locator": "Success Criterion 1.4.1 Use of Color (Level A): intent and sufficient techniques",
+  "claim": "Colour must not be the only visual means of conveying information, so that people with colour vision deficiencies, partial sight or limited-colour displays can perceive it; sufficient techniques add text, icons, numbers or patterns alongside colour.",
+  "method": "Standards body guidance (accessibility success criterion with techniques).",
+  "limitations": "Web content guidance applied to a native drawing surface by analogy; it does not prescribe specific patterns; not a usability study.",
+  "provenance_license": "Cited and paraphrased only; no text, artwork or UI assets copied.",
+  "design_hypothesis": "Giving scale and chord marks distinct fill patterns, outlines for the tonic/root and text labels for each region keeps the guides readable without relying on colour.",
+  "alternatives": "Colour tints only; legend-only explanation.",
+  "test": "core.pianoroll_guides (every guide batch patterned or outlined; every visible region labelled); test_layered_roll_guides.",
+  "decision": "Scale guides use a dotted pattern, chord guides a diagonal pattern, tonic and root rows a thick outline, and each region a text label (\"Key: C major\", chord symbol); the accessible description states the key and chord at the reference position.",
+  "informs": [
+    "MG-425"
+  ]
+}

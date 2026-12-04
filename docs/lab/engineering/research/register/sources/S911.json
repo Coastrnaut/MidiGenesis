@@ -1,0 +1,27 @@
+{
+  "id": "S911",
+  "category": "evaluation",
+  "title": "Crash-Only Software",
+  "authors": "George Candea; Armando Fox",
+  "year": "2003",
+  "venue": "9th Workshop on Hot Topics in Operating Systems (HotOS IX), USENIX",
+  "doi": "none",
+  "url": "https://www.usenix.org/conference/hotos-ix/crash-only-software",
+  "access_date": "2026-12-01",
+  "verification_level": "abstract",
+  "verified_via": "USENIX paper page with abstract, read-only fetch on 2026-12-01 (MG-558 research); PDF not downloaded.",
+  "claim": "Crash-only software stops only by crashing and starts only by running recovery, so the recovery path is the ordinary startup path and is exercised constantly; this is argued to give more reliable code and faster recovery.",
+  "locator": "Abstract",
+  "method": "Position paper with design argument for Internet services.",
+  "limitations": "Position paper, abstract-level verification; Internet services rather than a desktop editor; does not measure desktop crash recovery.",
+  "provenance_license": "Copyrighted paper; citation and own-words paraphrase only.",
+  "decision": "MG-558..MG-562: every crash test reopens the song through the studio's ordinary startup (StudioDocument::attachWorkspace with its scan and default Recover), not through a separate test-only recovery routine.",
+  "design_hypothesis": "Testing the real startup path after a kill finds recovery defects that a dedicated recovery function test would miss.",
+  "alternatives": "Call the core recovery function directly (kept as an inner check only).",
+  "test": "test_crash_before_dispatch (reopenInStudio); test_crash_after_dispatch; test_crash_after_candidate",
+  "informs": [
+    "MG-558",
+    "MG-559",
+    "MG-560"
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "id": "S893",
+  "category": "hci",
+  "title": "AI Chains: Transparent and Controllable Human-AI Interaction by Chaining Large Language Model Prompts",
+  "authors": "Tongshuang Wu, Michael Terry, Carrie J. Cai",
+  "year": "2022",
+  "venue": "CHI Conference on Human Factors in Computing Systems (CHI '22); arXiv:2110.01691",
+  "doi": "none",
+  "url": "https://arxiv.org/abs/2110.01691",
+  "access_date": "2026-12-01",
+  "verification_level": "abstract",
+  "verified_via": "One read-only page fetch of the arXiv abstract page on 2026-12-01 (MG-505 research)",
+  "claim": "Breaking work with a language model into steps whose intermediate inputs and outputs people can inspect and edit improved outcomes and made the system feel more transparent and controllable in a 20-person study; people used the steps to set expectations and isolate problems.",
+  "locator": "Abstract",
+  "method": "System design and a within-subject user study (20 participants).",
+  "limitations": "Text tasks with a general language model, not music; small study; this feature borrows only the principle of showing the exact intermediate data (the payload) before a request.",
+  "provenance_license": "Abstract paraphrased; nothing copied.",
+  "design_hypothesis": "Showing the person the exact minimized text a provider would receive (region notes, request, and only what they ticked), with its size and fingerprint, and refusing to send when it no longer matches, makes a request in words inspectable and controllable; the result is a separate candidate they can compare.",
+  "alternatives": "Send the whole song with a hidden prompt (rejected: opaque and not minimized); apply provider output directly to the song (rejected: no review, violates explicit promotion).",
+  "test": "tests/core_standalone/revision_request_check.cpp (payload minimization and explicit inclusion; changed payload refused; child of the same task and base); tests/gui/test_revision_request_panel.cpp (preview, consent, scripted sender)",
+  "decision": "MG-505: revision requests are saved first (MG-456 correction request + revision.request), typed edits apply offline as a child candidate, requests in words show the exact payload and are sent only through the host's provider path after consent with a dispatch record first; no automatic resend of uncertain requests; the parent and base never change.",
+  "informs": [
+    "MG-505"
+  ]
+}

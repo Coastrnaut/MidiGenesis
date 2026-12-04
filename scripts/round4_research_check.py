@@ -3,7 +3,7 @@
 
 Usage: python -I scripts/round4_research_check.py --feature MG-583 [--root DIR] [--register PATH]
 
-Checks one Round 4 research note against docs/lab/engineering/research/sources.json:
+Checks one Round 4 research note against docs/lab/engineering/research/register/:
   structure       required '## ' headings present (topic sections T1..Tn, decision table, limits, ...)
   decision        decision table rows R4-Dnn: unique ID, sources, decision text, verification of a known kind
                   ('test:', 'checker:', 'inspection:', 'owner-review:' plus an artefact), owners in the Round 4
@@ -24,8 +24,11 @@ import re
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from source_register import load_register  # noqa: E402
+
 ROOT = Path(__file__).resolve().parent.parent
-REGISTER = Path("docs") / "lab" / "engineering" / "research" / "sources.json"
+REGISTER = Path("docs") / "lab" / "engineering" / "research" / "register"
 
 FEATURES = {
     "MG-583": {
@@ -224,7 +227,7 @@ def main(argv=None):
     spec = FEATURES[a.feature]
     try:
         text = (a.root / spec["doc"]).read_text(encoding="utf-8")
-        register = json.loads((a.register or (a.root / REGISTER)).read_text(encoding="utf-8"))
+        register = load_register(a.register or (a.root / REGISTER.parent))
     except (OSError, ValueError) as e:
         print(f"ERROR input: {e}")
         return 2

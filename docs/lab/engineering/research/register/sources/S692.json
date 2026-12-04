@@ -1,0 +1,25 @@
+{
+  "id": "S692",
+  "category": "accessibility",
+  "title": "Understanding Success Criterion 1.4.3: Contrast (Minimum) (WCAG 2.2)",
+  "authors": "W3C Web Accessibility Initiative (AG Working Group)",
+  "year": "2024",
+  "venue": "W3C WAI, Understanding WCAG 2.2",
+  "doi": "none",
+  "url": "https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html",
+  "access_date": "2026-12-01",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-12-01 (MG-533 research); Success Criterion, Intent and the inactive-components and rounding notes read.",
+  "method": "Normative guidance read for the ratios, exceptions and rounding; applied as design targets, no conformance claim.",
+  "locator": "Success Criterion text; Intent (ratios as thresholds, not rounded); Inactive User Interface Components; Logos",
+  "claim": "Text needs a contrast ratio of at least 4.5:1 (large text 3:1); incidental text such as text in inactive components is exempt; the ratios are thresholds and computed values must not be rounded up (4.499:1 does not meet 4.5:1).",
+  "limitations": "Web guidance applied to a desktop application as design targets; the audit covers palette roles, not every pixel a style draws; native system dialogs and Windows contrast themes are outside the measurement.",
+  "provenance_license": "W3C document paraphrased; nothing copied.",
+  "decision": "MG-533: the studio's live palette is audited per theme with unrounded WCAG ratios: 4.5:1 for every text role, 3:1 for focus, selection and borders (S389), disabled text listed as exempt; the audit document records exceptions and states design targets only.",
+  "design_hypothesis": "Auditing the colours the studio window actually holds catches roles the token checker cannot see (roles the studio left at toolkit defaults).",
+  "alternatives": "Token-file check only (rejected: the studio did not apply the tokens to every role); a one-off manual measurement (rejected: drifts).",
+  "test": "tests/gui/test_contrast_audit.cpp (live audit per theme, document drift, planted failure, no conformance claim)",
+  "informs": [
+    "MG-533"
+  ]
+}

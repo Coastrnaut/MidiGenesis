@@ -1,0 +1,25 @@
+{
+  "id": "S019",
+  "category": "rhythm",
+  "title": "The Rhythmic Interpretation of Monophonic Music",
+  "authors": "H. Christopher Longuet-Higgins; Christopher S. Lee",
+  "year": "1984",
+  "venue": "Music Perception 1(4):424-441",
+  "doi": "10.2307/40285271",
+  "url": "https://doi.org/10.2307/40285271",
+  "access_date": "2026-11-30",
+  "verification_level": "bibliographic record",
+  "verified_via": "Semantic Scholar record; Scilit record",
+  "claim": "Origin of the LHL syncopation measure: metrical-hierarchy weights, syncopation when a rest/tie falls on a stronger position than the preceding onset (as summarised by later literature).",
+  "locator": "primary text not read; secondary summaries (Fitch & Rosenfeld 2007)",
+  "limitations": "Monophonic, needs declared meter, duple-oriented weights; validation questioned in later literature.",
+  "provenance_license": "Copyrighted article; citation and own-words paraphrase only.",
+  "decision": "LHL syncopation as reference rhythmic-complexity descriptor per voice against declared meter; all-on-beat = 0 fixture and hand-computed off-beat fixture.",
+  "informs": [
+    "MG-190",
+    "MG-207",
+    "MG-231",
+    "MG-263",
+    "MG-275"
+  ]
+}

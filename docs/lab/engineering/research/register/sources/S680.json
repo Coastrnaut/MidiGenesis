@@ -1,0 +1,27 @@
+{
+  "id": "S680",
+  "category": "hci",
+  "title": "Principles of Mixed-Initiative User Interfaces",
+  "authors": "Eric Horvitz",
+  "year": "1999",
+  "venue": "Proceedings of CHI '99, ACM SIGCHI Conference on Human Factors in Computing Systems, Pittsburgh, PA",
+  "doi": "10.1145/302979.303030",
+  "url": "https://erichorvitz.com/chi99horvitz.pdf",
+  "access_date": "2026-12-01",
+  "verification_level": "full text",
+  "verified_via": "One read-only fetch of the author's PDF on 2026-12-01 (MG-367 research); pages 1-2 read (the twelve critical factors).",
+  "method": "Position paper with a worked system (LookOut); principles derived from design experience, not a controlled study.",
+  "locator": "Section 'Principles for mixed-initiative UI', critical factors (6) efficient direct invocation and termination, (7) minimizing the cost of poor guesses, (9) agent-user collaboration to refine results",
+  "claim": "Automated services coupled with direct manipulation work best when users can directly invoke or terminate the service, when poor guesses are cheap to reject, and when users can complete or refine what the agent produced.",
+  "limitations": "Written for a scheduling assistant in 1999; no measurement of approval workflows; the principles are design heuristics, not quantified effects.",
+  "provenance_license": "Author's copy paraphrased; nothing copied.",
+  "decision": "MG-367: every proposed patch is approved, rejected or sent back for revision by the person; a rejection writes nothing. MG-370/MG-371: pause and cancel are direct, immediate controls (factor 6).",
+  "design_hypothesis": "Approve / reject / revise with no canonical write on reject keeps the cost of a poor agent guess at one decision.",
+  "alternatives": "Auto-apply with undo (rejected: the canonical version would change before the person decided).",
+  "test": "tests/unit/test_guided_mode.cpp (three-candidate scenario); tests/core_standalone/guided_mode_check.cpp",
+  "informs": [
+    "MG-367",
+    "MG-370",
+    "MG-371"
+  ]
+}

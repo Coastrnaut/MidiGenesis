@@ -1,0 +1,26 @@
+{
+  "id": "S1121",
+  "category": "theory",
+  "title": "Statistical Analysis of Harmony and Melody in Rock Music",
+  "authors": "David Temperley; Trevor de Clercq",
+  "year": "2013",
+  "venue": "Journal of New Music Research 42(3), 187-204",
+  "doi": "10.1080/09298215.2013.788039",
+  "url": "https://api.crossref.org/works/10.1080/09298215.2013.788039",
+  "access_date": "2026-12-02",
+  "verification_level": "bibliographic record",
+  "verified_via": "One read-only page fetch on 2026-12-02 (MG-613 research); Crossref record (publisher page refused automated access)",
+  "locator": "Crossref metadata record",
+  "claim": "The article presents a statistical analysis of harmony and melody in a rock corpus (title, authors, journal, volume, issue and pages confirmed).",
+  "method": "Corpus study.",
+  "limitations": "Bibliographic record only: no abstract or numbers were read; cited for its existence as a rock corpus source.",
+  "provenance_license": "Cited and paraphrased only; no text copied.",
+  "design_hypothesis": "Genre presets and section-aware fit metrics should cite corpus statistics where they exist.",
+  "alternatives": "Uncited conventions.",
+  "test": "scripts/round5_research_check.py (CTest docs.round5_research_mg613); owning feature tests per the Round 5 note",
+  "decision": "MG-623 section-aware fit; MG-635 rock preset conventions.",
+  "informs": [
+    "MG-623",
+    "MG-635"
+  ]
+}

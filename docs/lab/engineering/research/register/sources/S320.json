@@ -1,0 +1,24 @@
+{
+  "id": "S320",
+  "category": "daw-practice",
+  "title": "Live 12 Reference Manual, chapter 10 Editing MIDI (10.8 Multi-Clip Editing, 10.8.1 Focus Mode)",
+  "authors": "Ableton AG",
+  "year": "2026 (Live 12 manual; no page date shown)",
+  "venue": "Ableton Live 12 Reference Manual (online)",
+  "doi": "none",
+  "url": "https://www.ableton.com/en/manual/editing-midi/",
+  "access_date": "2026-11-30",
+  "verification_level": "official page",
+  "verified_via": "Fetched the chapter page (first ~100k of ~158k characters, covering 10.1, 10.4.2, 10.5.5-10.5.9 and 10.8-10.8.3); the remainder (later sections) was not read.",
+  "locator": "10.8 Multi-Clip Editing; 10.8.1 Focus Mode; 10.8.2/10.8.3 Session and Arrangement View; 10.4.2 Previewing Notes",
+  "claim": "Selecting several MIDI clips shows their notes together in one note editor with one coloured loop bar per clip; clicking a clip's notes or loop bar makes it the clip being edited. With Focus Mode on (button or N key, hold N to toggle for one edit) only the active clip is editable and other clips' notes are drawn grey; with it off all shown clips are editable in their own colours. Up to eight clips can be shown. A Preview switch plays a note's pitch when it is clicked, added or moved.",
+  "method": "Vendor reference documentation of intended behaviour; no usability evidence.",
+  "limitations": "Describes one product's intent, not effectiveness; the eight-clip limit is a product choice; the last part of the page and undo behaviour were not read.",
+  "provenance_license": "Ableton manual cited and paraphrased; no screenshots, icons, text or code copied.",
+  "decision": "Adopt an explicit two-state edit scope (active track only by default; explicit multitrack edit) with a temporary hold-to-toggle modifier, coloured active layer and greyed context layers, for MG-412..MG-414.",
+  "alternatives": "Always-editable layered view without a focus concept (Bitwig layered editing with locks); per-layer lock toggles only.",
+  "test": "Active-track vs explicit multi-edit hit-testing tests in MG-413/MG-414; MG-306 checker verifies the convention table cites S320.",
+  "informs": [
+    "MG-306"
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "id": "S523",
+  "category": "protocol",
+  "title": "RFC 9110 HTTP Semantics, section 13.1.1 If-Match",
+  "authors": "R. Fielding, M. Nottingham, J. Reschke (IETF)",
+  "year": "2022",
+  "venue": "IETF RFC 9110",
+  "doi": "none",
+  "url": "https://www.rfc-editor.org/rfc/rfc9110.html#name-if-match",
+  "access_date": "2026-11-30",
+  "verification_level": "full text",
+  "verified_via": "Read-only fetch of the RFC text on 2026-11-30 (MG-327/MG-329 research); section 13.1.1 read.",
+  "locator": "Section 13.1.1 If-Match; Section 13.2.2 precedence",
+  "claim": "If-Match makes a state-changing request conditional on the current representation's entity tag so parallel agents do not overwrite each other's changes (lost updates); the server must use strong comparison and must not perform the method when the condition is false, typically answering 412.",
+  "limitations": "HTTP semantics for web resources; the workspace is local and uses revision tokens and content hashes rather than entity tags. Same document as S084 (DOI 10.17487/RFC9110), registered separately for a different section.",
+  "provenance_license": "IETF RFC text paraphrased; nothing copied.",
+  "design_hypothesis": "A precondition on the exact revision (and for workbench acceptance on the exact preview content hash) prevents lost updates and guarantees that what was previewed is what is accepted.",
+  "alternatives": "Weak comparison by score similarity (rejected: a changed version must block the request).",
+  "test": "tests/core_standalone/workspace_document_bridge_check.cpp; tests/core_standalone/workspace_workbench_bridge_check.cpp",
+  "decision": "MG-327/MG-329: approvals and acceptances are conditional on the base token (strong equality); on mismatch nothing is written.",
+  "informs": [
+    "MG-327",
+    "MG-329"
+  ]
+}

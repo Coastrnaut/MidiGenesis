@@ -1,0 +1,8 @@
+ran scripts/final_reconcile.py verify: exit 0, 0 side effect(s)
+ran scripts/final_reconcile.py check: exit 1, 0 side effect(s)
+ran scripts/release_readiness.py verify: exit 0, 0 side effect(s)
+ran scripts/release_readiness.py check: exit 0, 0 side effect(s)
+ran scripts/round5_handoff_check.py: exit 0, 0 side effect(s)
+ran scripts/round5_handoff_check.py --self-test: exit 0, 0 side effect(s)
+ran scripts/round5_migration_check.py check: exit 0, 0 side effect(s)
+reconcile no side effects: OK (7 tool runs, 2 lint sources)

@@ -1,0 +1,25 @@
+{
+  "id": "S464",
+  "category": "api-spec",
+  "title": "Handling stop reasons (Claude API documentation)",
+  "authors": "Anthropic",
+  "year": "living document (read 2026-11-30)",
+  "venue": "platform.claude.com documentation",
+  "doi": "none",
+  "url": "https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons",
+  "access_date": "2026-11-30",
+  "verification_level": "official page",
+  "verified_via": "Read-only fetch on 2026-11-30 (MG-316); stop_reason values and the max_tokens, refusal and context-window sections read (first 100k characters).",
+  "locator": "Sections 'Stop reason values', 'Handling max_tokens truncation' (incomplete tool_use blocks), 'Handling refusal', 'Handling model_context_window_exceeded'",
+  "claim": "Successful HTTP 200 responses carry a stop_reason; max_tokens and model_context_window_exceeded mean truncated output (a final tool_use block may be incomplete), refusal is returned as a 200 response, and errors are separate 4xx/5xx responses.",
+  "method": "Vendor API documentation.",
+  "limitations": "Claude-specific; local OpenAI-compatible servers use different finish reasons; page tail beyond 100k characters not read.",
+  "provenance_license": "Anthropic documentation cited and paraphrased; nothing copied.",
+  "design_hypothesis": "An HTTP 200 is not proof of a complete musical result: truncation and refusal must be detected before a candidate is validated and committed.",
+  "alternatives": "Treat any 200 as success (would store truncated patches).",
+  "test": "MG-362 tests: responses with max_tokens, context-window or refusal stop reasons are never committed as candidates and are stored only as safe diagnostics.",
+  "decision": "Validate completeness (stop reason plus schema and musical validation) before committing a candidate.",
+  "informs": [
+    "MG-316"
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "id": "S690",
+  "category": "accessibility",
+  "title": "Understanding Success Criterion 2.1.1: Keyboard (WCAG 2.2)",
+  "authors": "W3C Web Accessibility Initiative (AG Working Group)",
+  "year": "2024",
+  "venue": "W3C WAI, Understanding WCAG 2.2",
+  "doi": "none",
+  "url": "https://www.w3.org/WAI/WCAG22/Understanding/keyboard.html",
+  "access_date": "2026-12-01",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-12-01 (MG-531 research); Success Criterion and Intent sections read.",
+  "method": "Normative guidance read for the requirement and its exceptions; no conformance claim made.",
+  "locator": "Success Criterion text with Note 1 (path-dependent exception); Intent section",
+  "claim": "All functionality should be operable through a keyboard interface without requiring specific timings for individual keystrokes; the keyboard should be able to perform the same or comparable actions as the pointer, except where the function depends on the path of the pointer's movement rather than its end points.",
+  "limitations": "Web guidance applied to a desktop application as a design target (WCAG2ICT, S336, informs the transfer); passing the automated parity test is not a conformance claim and not a usability result.",
+  "provenance_license": "W3C document paraphrased; nothing copied.",
+  "decision": "MG-531: every pointer gesture of the arrangement timeline (marker, lane header, Ctrl+click, bar click, Shift+click, overview, wheel, Ctrl+wheel, tooltip) has keys that reach the same end state; none of the gestures is path-dependent, so none is exempt.",
+  "design_hypothesis": "Comparing the end state reached by pointer and by keys on two views of the same song proves the 'same actions' acceptance better than a list of keys.",
+  "alternatives": "A key reference only (rejected: does not show equivalence); a separate accessible list view instead of keys in the timeline (rejected: two places to keep consistent).",
+  "test": "tests/gui/test_accessible_arrangement.cpp (pointer vs key end states); tests/core_standalone/accessible_arrangement_check.cpp (parity table)",
+  "informs": [
+    "MG-531"
+  ]
+}

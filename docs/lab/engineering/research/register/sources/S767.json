@@ -1,0 +1,25 @@
+{
+  "id": "S767",
+  "category": "api-spec",
+  "title": "QScreen Class (Qt 6)",
+  "authors": "The Qt Company",
+  "year": "2026",
+  "venue": "Qt 6 documentation, Qt GUI module (page shows Qt 6.12.1)",
+  "doi": "none",
+  "url": "https://doc.qt.io/qt-6/qscreen.html",
+  "access_date": "2026-12-01",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-12-01 (MG-405 research); Properties (geometry, availableGeometry, virtualGeometry) and Detailed Description read.",
+  "method": "Official API documentation read; used to feed the placement rule with the screens' available areas.",
+  "locator": "Properties: geometry, availableGeometry (excludes task bar and system menus), virtualGeometry; virtualSiblings(); virtualSiblingAt()",
+  "claim": "Each screen reports its full geometry and its available geometry, which excludes areas reserved by the window manager such as the task bar; screens sharing a virtual desktop use one coordinate system so windows can move between them.",
+  "limitations": "On X11 the available geometry is only accurate on single-monitor systems (not relevant on Windows); the documentation does not cover hot-plug signals (QGuiApplication).",
+  "provenance_license": "Qt documentation paraphrased; nothing copied.",
+  "decision": "MG-405: the placement rule receives every screen's available geometry (primary first) in the shared virtual-desktop coordinates.",
+  "design_hypothesis": "Using available geometry keeps reopened windows clear of the task bar on every monitor.",
+  "alternatives": "Full screen geometry (a title strip could land under the task bar).",
+  "test": "tests/gui/test_aux_windows.cpp (placement on the offscreen screens)",
+  "informs": [
+    "MG-405"
+  ]
+}

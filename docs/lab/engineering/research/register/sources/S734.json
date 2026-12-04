@@ -1,0 +1,25 @@
+{
+  "id": "S734",
+  "category": "api-spec",
+  "title": "git-revert documentation (DESCRIPTION, EXAMPLES)",
+  "authors": "Git project",
+  "year": "living document (current at access)",
+  "venue": "git-scm.com reference manual",
+  "doi": "none",
+  "url": "https://git-scm.com/docs/git-revert",
+  "access_date": "2026-12-01",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-12-01 (MG-386 research)",
+  "claim": "Reverting records new commits that reverse earlier changes so the original history stays intact; the page contrasts this with resetting or restoring, which discard uncommitted work or move the branch instead of adding to it.",
+  "locator": "DESCRIPTION; EXAMPLES",
+  "method": "Reference documentation of a version-control tool.",
+  "limitations": "Reverts individual commits rather than restoring a whole earlier state; file-based.",
+  "provenance_license": "Git documentation paraphrased; nothing copied or committed.",
+  "design_hypothesis": "Restoring an earlier state as a new version (never moving the head back or deleting versions) keeps every intervening version restorable and makes the restore itself undoable.",
+  "alternatives": "Moving the branch head back (rejected: rewrites history and loses intervening work from the branch).",
+  "test": "tests/core_standalone/workspace_revision_restore_check.cpp; tests/gui/test_studio_restore.cpp",
+  "decision": "MG-386: restore appends one version with exactly the chosen content (hash equal), records the target and a restore decision, and leaves every version reachable.",
+  "informs": [
+    "MG-386"
+  ]
+}

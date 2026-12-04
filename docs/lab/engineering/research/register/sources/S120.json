@@ -1,0 +1,21 @@
+{
+  "id": "S120",
+  "category": "cognition",
+  "title": "Why Do Skips Precede Reversals? The Effect of Tessitura on Melodic Structure",
+  "authors": "Paul von Hippel; David Huron",
+  "year": "2000",
+  "venue": "Music Perception 18(1):59-85",
+  "doi": "10.2307/40285901",
+  "url": "https://doi.org/10.2307/40285901",
+  "access_date": "2026-11-30",
+  "verification_level": "bibliographic record",
+  "verified_via": "https://api.crossref.org/works/10.2307/40285901",
+  "claim": "Bibliographic record and title only: the article asks why melodic skips are followed by reversals and attributes the pattern to tessitura (register constraints), i.e. a statistical regression effect rather than a melodic gap-fill principle; standard attribution.",
+  "locator": "Crossref record (title, authors, journal, volume, issue, pages); article text not read",
+  "limitations": "Bibliographic record only; the regression-to-the-mean reading is stated from the title and its standard citation, not from the text; Western melodies; it does not say what listeners prefer.",
+  "provenance_license": "University of California Press copyright; cited, not reproduced.",
+  "decision": "MG-290 treats post-skip reversal and gap-fill counts as confounded with register: a random pitch order inside a fixed range is a competing explanation for high interval.gap_fill and melody.leap_recovery values, so the backlog requires a register-matched null before either is read as melodic shaping.",
+  "informs": [
+    "MG-290"
+  ]
+}

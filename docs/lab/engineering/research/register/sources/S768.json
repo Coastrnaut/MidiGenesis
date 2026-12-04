@@ -1,0 +1,25 @@
+{
+  "id": "S768",
+  "category": "api-spec",
+  "title": "QSettings Class (Qt 6)",
+  "authors": "The Qt Company",
+  "year": "2026",
+  "venue": "Qt 6 documentation, Qt Core module",
+  "doi": "none",
+  "url": "https://doc.qt.io/qt-6/qsettings.html",
+  "access_date": "2026-12-01",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-12-01 (MG-406 research); Detailed Description (platform storage, key syntax, groups, fallback mechanism) and value() read.",
+  "method": "Official API documentation read; used to decide which per-user settings both shells share.",
+  "locator": "Detailed Description: Platform-Specific Notes (Windows registry or INI under the user profile); Key Syntax (slash-separated keys, groups as prefixes); Fallback Mechanism (user application, user organisation, system application, system organisation; only the first is written); value(key, defaultValue)",
+  "claim": "Per-user settings live in one store per organisation and application, keys are slash-separated paths grouped by prefix, a missing key yields the caller's default, and lookups fall back through user and system locations while writes go to the user's application location only.",
+  "limitations": "Describes storage, not migration between application versions; the studio uses an explicit settings file in tests.",
+  "provenance_license": "Qt documentation paraphrased; nothing copied.",
+  "decision": "MG-406: both shells read the same per-user keys (key overrides, theme choice, reduced motion, follow playhead, MIDI devices, export assistant, window geometry) instead of copying them; keys written by older builds fall back to defaults; a prefix table classifies every key group as shared or per shell.",
+  "design_hypothesis": "One store with shared keys cannot drift between shells, and absent keys never break startup.",
+  "alternatives": "Copying classic settings into a Studio 2.0 group at first start (two copies drift apart).",
+  "test": "tests/core_standalone/shell_integration_check.cpp (preference table); tests/gui/test_shell_parity.cpp (carry-over both ways)",
+  "informs": [
+    "MG-406"
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "id": "S668",
+  "category": "api-spec",
+  "title": "QPainter Class (Qt 6): Performance section",
+  "authors": "The Qt Company",
+  "year": "living document (Qt 6 documentation, current)",
+  "venue": "Qt 6 reference documentation",
+  "doi": "none",
+  "url": "https://doc.qt.io/qt-6/qpainter.html",
+  "access_date": "2026-12-01",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-12-01 (MG-430 research); the Performance section was read (the same class page is registered elsewhere for other sections).",
+  "claim": "The raster (software) engine is the default for widgets and is fastest with premultiplied ARGB32 or RGB32 images; Qt guarantees fast paths for simple transforms, solid and two-colour gradient rectangle fills, rectangular clipping and source/source-over composition, recommends benchmarking other operations on the target, and notes that expensive results can be cached.",
+  "locator": "QPainter class reference, section Performance (Raster engine; list of fast operations; caching advice)",
+  "method": "Toolkit API reference.",
+  "limitations": "Lists guaranteed-fast operations only; does not quantify costs of patterns, antialiasing or text.",
+  "provenance_license": "Cited and paraphrased only; no documentation text copied.",
+  "design_hypothesis": "Batching solid rectangles per style, culling to the view and caching the note-independent background/grid keep the raster path within frame budgets for large scores.",
+  "alternatives": "Pixmap cache of the grid (raster-only, breaks command equality with the GL path); per-note items (unbounded objects).",
+  "test": "core.pianoroll_stress (brute-force equality, examined fraction, cache equivalence); roll_render_bench (measured raster paint)",
+  "decision": "MG-430: bounded GridCache (16 entries, LRU) of the background and grid commands; frame preparation and raster paint are measured on this host and compared to the design targets, not assumed.",
+  "informs": [
+    "MG-430"
+  ]
+}

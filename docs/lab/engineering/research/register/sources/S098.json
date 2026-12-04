@@ -1,0 +1,21 @@
+{
+  "id": "S098",
+  "category": "math-stochastic",
+  "title": "Flux and Fixation in Cyclic Particle Systems",
+  "authors": "Maury Bramson; David Griffeath",
+  "year": "1989",
+  "venue": "The Annals of Probability 17(1):26-45",
+  "doi": "10.1214/aop/1176991492",
+  "url": "https://doi.org/10.1214/aop/1176991492",
+  "access_date": "2026-11-30",
+  "verification_level": "bibliographic record",
+  "verified_via": "https://api.crossref.org/works/10.1214/aop/1176991492",
+  "claim": "Cyclic particle systems in which a site of type s is overtaken by a neighbour of type s + 1 (mod n) can show flux or fixation depending on the number of types, per title and standard attribution.",
+  "locator": "Crossref record; article text not read",
+  "limitations": "Bibliographic record only; the paper concerns stochastic systems on infinite lattices; MG-239 uses the deterministic synchronous ring variant and makes no flux/fixation claim.",
+  "provenance_license": "Institute of Mathematical Statistics copyright; rule implemented independently.",
+  "decision": "MG-239 ra_cyclic_waves: deterministic cyclic CA on the bar ring; fixation is allowed and stated as silent bars.",
+  "informs": [
+    "MG-239"
+  ]
+}

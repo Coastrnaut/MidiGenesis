@@ -1,0 +1,25 @@
+{
+  "id": "S832",
+  "category": "hci",
+  "title": "Confirmation Dialogs Can Prevent User Errors (If Not Overused)",
+  "authors": "Jakob Nielsen (Nielsen Norman Group)",
+  "year": "2018 (reviewed 2026-08-07)",
+  "venue": "nngroup.com article",
+  "doi": "none",
+  "url": "https://www.nngroup.com/articles/confirmation-dialog/",
+  "access_date": "2026-12-01",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-12-01 (MG-464 research)",
+  "claim": "Confirm only actions with serious consequences, state the specific consequence instead of a generic question, avoid routine confirmations that train people to click through, and keep undo available because errors still happen.",
+  "locator": "Guidelines for Confirmation Dialog Design (guidelines 1-4 and 6-7); closing paragraph on undo",
+  "method": "Practitioner guidance (usability heuristics), no new study reported.",
+  "limitations": "Written about dialogs in general; no music-software evidence; thresholds are left to task analysis.",
+  "provenance_license": "Paraphrased; nothing copied.",
+  "design_hypothesis": "A compile asks for an explicit, specific second Apply only when it would replace hand-edited music (or music without an accepted plan); compiling the plan's own output stays one step; undo keeps the previous version.",
+  "alternatives": "Modal Yes/No dialog on every compile (rejected: overuse and generic wording, and it blocks keyboard-only automation); refusing to compile over hand edits (rejected: removes control).",
+  "test": "tests/core_standalone/mgl_compile_guard_check.cpp (decision table); tests/gui/test_mgl_advanced_panel.cpp (second Apply, undo).",
+  "decision": "MG-464: compile guard with a second Apply bound to the dry run, song version and seed.",
+  "informs": [
+    "MG-464"
+  ]
+}

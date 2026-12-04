@@ -1,0 +1,25 @@
+{
+  "id": "S1106",
+  "category": "evaluation",
+  "title": "Exploring GPT's Ability as a Judge in Music Understanding",
+  "authors": "Kun Fang; Ziyu Wang; Gus Xia; Ichiro Fujinaga",
+  "year": "2025",
+  "venue": "arXiv preprint arXiv:2501.13261 (v1, 22 Jan 2025)",
+  "doi": "none",
+  "url": "https://arxiv.org/abs/2501.13261",
+  "access_date": "2026-12-02",
+  "verification_level": "abstract",
+  "verified_via": "One read-only page fetch on 2026-12-02 (MG-613 research)",
+  "locator": "Abstract",
+  "claim": "GPT detected annotation errors in symbolic music at about 65% (beats), 65% (chords) and 60% (keys), above chance, and detection tended to improve when more music-concept information was given in the prompt.",
+  "method": "Experimental evaluation on three MIR tasks.",
+  "limitations": "Three tasks; preprint; model version not stated in the abstract.",
+  "provenance_license": "Cited and paraphrased only; no text copied.",
+  "design_hypothesis": "Critique and repair prompts should carry computed facts (lint findings, chord tones, metrics).",
+  "alternatives": "Raw notes only in the critic prompt.",
+  "test": "scripts/round5_research_check.py (CTest docs.round5_research_mg613); owning feature tests per the Round 5 note",
+  "decision": "MG-625: lint report and facts in repair and critic turns.",
+  "informs": [
+    "MG-625"
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "id": "S1126",
+  "category": "api-spec",
+  "title": "Qwen3.8-27B model card (thinking control)",
+  "authors": "Qwen team (Alibaba)",
+  "year": "2026",
+  "venue": "Hugging Face model card Qwen/Qwen3.8-27B",
+  "doi": "none",
+  "url": "https://huggingface.co/Qwen/Qwen3.8-27B",
+  "access_date": "2026-12-02",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-12-02 (MG-613 research)",
+  "locator": "Qwen3.8 Highlights (Flexible Thinking Control); Instruct (or Non-Thinking) Mode; Best Practices",
+  "claim": "Thinking is on by default and can be switched off per request with enable_thinking false; reasoning depth is set with reasoning_effort (default xhigh, also medium and low); separate sampling settings are recommended for thinking and non-thinking modes.",
+  "method": "Vendor model documentation.",
+  "limitations": "Whether LM Studio forwards these chat-template arguments was not checked; no thinking token budget is described.",
+  "provenance_license": "Cited and paraphrased only; no text copied.",
+  "design_hypothesis": "The plan stage for local Qwen should request low reasoning effort or non-thinking mode to cut the 94% reasoning share seen in pilot P1a.",
+  "alternatives": "Leaving default thinking (4-14 minutes per plan).",
+  "test": "scripts/round5_research_check.py (CTest docs.round5_research_mg613); owning feature tests per the Round 5 note",
+  "decision": "MG-625 Qwen reasoning control; MG-642 real run settings.",
+  "informs": [
+    "MG-625",
+    "MG-642"
+  ]
+}

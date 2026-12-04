@@ -1,0 +1,24 @@
+{
+  "id": "S046",
+  "category": "algorithmic",
+  "title": "Avoiding Plagiarism in Markov Sequence Generation",
+  "authors": "Alexandre Papadopoulos; Pierre Roy; Francois Pachet",
+  "year": "2014",
+  "venue": "Proc. AAAI 2014, 28(1):2731-2737",
+  "doi": "10.1609/aaai.v28i1.9126",
+  "url": "https://doi.org/10.1609/aaai.v28i1.9126",
+  "access_date": "2026-11-30",
+  "verification_level": "abstract",
+  "verified_via": "mlanthology record with abstract; ojs.aaai.org search hit",
+  "claim": "A MaxOrder global constraint caps the length of chunks copied from the corpus, enforced via an automaton with arc consistency.",
+  "locator": "abstract",
+  "limitations": "Controls literal copying only, not transposed/rhythmic similarity.",
+  "provenance_license": "AAAI copyright.",
+  "decision": "Originality check measures longest common substring on interval and rhythm sequences against reference material with configurable threshold; planted copy detected at threshold+1.",
+  "informs": [
+    "MG-165",
+    "MG-222",
+    "MG-241",
+    "MG-270"
+  ]
+}

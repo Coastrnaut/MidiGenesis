@@ -1,0 +1,25 @@
+{
+  "id": "S711",
+  "category": "api-spec",
+  "title": "QAccessibleInterface Class (Qt 6)",
+  "authors": "The Qt Company",
+  "year": "living page",
+  "venue": "doc.qt.io",
+  "doi": "none",
+  "url": "https://doc.qt.io/qt-6/qaccessibleinterface.html",
+  "access_date": "2026-12-01",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-12-01 (MG-530 research).",
+  "claim": "A child may be a sub-element of an object rather than a separate widget; child() returns nullptr for an invalid child; indexOfChild() returns -1 for a non-child; childAt() and rect() use screen coordinates and are reliable only for visible objects; isValid() reports whether the data the interface needs is still valid; every object provides a Name.",
+  "locator": "Detailed Description: Relationships and Navigation, Properties; Member Function Documentation",
+  "method": "API reference.",
+  "limitations": "The page does not describe how virtual child interfaces are owned; cache ownership comes from the QAccessible class page (S609).",
+  "provenance_license": "The Qt Company documentation paraphrased; nothing copied.",
+  "design_hypothesis": "Virtual child interfaces keyed by note ID that turn invalid when their note leaves the view give stable identity without a widget per note.",
+  "alternatives": "A QWidget per note (unbounded objects, rejected by the roll architecture); fresh interfaces per query (unstable identity).",
+  "test": "tests/gui/test_layered_roll_accessibility.cpp (itemsFollowTheView, notesInViewAreItems)",
+  "decision": "MG-530: RollNoteAccessible children registered in Qt's cache by note ID, invalid once their note leaves the list, deleted and never re-bound; rect clipped to the roll in screen coordinates; childAt hit-tests the drawn rectangles.",
+  "informs": [
+    "MG-530"
+  ]
+}

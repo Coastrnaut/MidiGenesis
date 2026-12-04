@@ -1,0 +1,24 @@
+{
+  "id": "S532",
+  "category": "security",
+  "title": "Logging Cheat Sheet (OWASP Cheat Sheet Series)",
+  "authors": "OWASP Foundation, Cheat Sheet Series contributors",
+  "year": "living document",
+  "venue": "cheatsheetseries.owasp.org",
+  "doi": "none",
+  "url": "https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html",
+  "access_date": "2026-11-30",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-11-30 (MG-490 research)",
+  "claim": "Application event logs should record when, where, who and what for each event (timestamps and an interaction identifier, application and code location, identity, event type and description). Session identifiers, access tokens, passwords, encryption keys and sensitive personal data should usually not be logged directly; remove, mask, hash or encrypt them instead. Logs at rest need protection against tampering and deletion, and access to them should be restricted.",
+  "locator": "Design, implementation, and testing: Event attributes; Data to exclude. Deployment and operation: Protection. Attacks on Logs: Integrity",
+  "limitations": "General web-application guidance, not specific to AI provider calls or desktop applications; a local database file is not tamper-proof against a user with file access.",
+  "provenance_license": "OWASP content (CC BY-SA) paraphrased; nothing copied.",
+  "decision": "MG-490: the workspace audit row records when (created_at), where (provider, kind, model, profile id), who (session label, role) and what (outcome, failure code, usage, fingerprints) for each provider exchange. Prompts, answers, tool arguments, keys, e-mail and paths are never stored; content is represented only by SHA-256 fingerprints. Rows are append-only through the application, with RESTRICT foreign keys.",
+  "design_hypothesis": "Fingerprints plus identity fields give durable provenance for every AI contribution without retaining anything sensitive.",
+  "alternatives": "Storing redacted request and answer text in the audit (rejected: that is a transcript, opt-in and encrypted under MG-491); keeping audit only in memory (rejected: lost on restart).",
+  "test": "tests/core_standalone/provider_audit_check.cpp (no marker text, validation refusals); tests/workspace_qt/test_provider_audit_sqlite.cpp (no marker bytes in the database files).",
+  "informs": [
+    "MG-490"
+  ]
+}

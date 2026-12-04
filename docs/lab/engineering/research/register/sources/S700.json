@@ -1,0 +1,27 @@
+{
+  "id": "S700",
+  "category": "api-spec",
+  "title": "VACUUM (SQLite SQL language reference): VACUUM with an INTO clause",
+  "authors": "SQLite developers (Hipp et al.)",
+  "year": "living document",
+  "venue": "SQLite documentation (sqlite.org)",
+  "doi": "none",
+  "url": "https://www.sqlite.org/lang_vacuum.html",
+  "access_date": "2026-12-01",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-12-01 (MG-347 research)",
+  "claim": "VACUUM INTO writes a new database file that is a consistent snapshot of the original while leaving the original unchanged; the target must not exist or must be empty; when the source uses synchronous NORMAL or FULL the output is flushed to storage after it is written; an unplanned shutdown during the command can leave the output incomplete; compared with the backup API it produces a minimal copy without deleted content.",
+  "locator": "2.1 VACUUM with an INTO clause; 3 How VACUUM works",
+  "method": "Vendor engine documentation (living document).",
+  "limitations": "The page does not state how the snapshot interacts with the write-ahead log beyond the consistency guarantee, nor whether an open transaction on the same connection blocks VACUUM INTO specifically; both are measured by MG-347's tests on this host's engine version.",
+  "provenance_license": "SQLite documentation (public domain) paraphrased; nothing copied or committed.",
+  "design_hypothesis": "An engine-written snapshot into a new file is consistent with every committed transaction, including those still in the write-ahead journal, without copying the live file.",
+  "alternatives": "Copying workspace.sqlite with its -wal/-shm files (rejected: inconsistent, S368); the C online backup API (not reachable through the Qt SQL driver, ADR 0001 decision B); re-serializing rows through the store port (rejected: a second format to keep in sync with migrations).",
+  "test": "tests/workspace_qt/test_workspace_backup.cpp backupWithActiveJournalRestoresEqual (journal size > 0, held reader, manifest equals recomputed, restored copy equals every live version)",
+  "decision": "MG-347: SqliteWorkspaceStore::snapshotInto runs VACUUM INTO a staging file, refuses an existing target, and verification (integrity, foreign keys, blob hashes, summary) runs before the backup is published.",
+  "informs": [
+    "MG-347",
+    "MG-352",
+    "MG-353"
+  ]
+}

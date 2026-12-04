@@ -1,0 +1,24 @@
+{
+  "id": "S580",
+  "category": "api-spec",
+  "title": "Tool use with Claude (section: Pricing)",
+  "authors": "Anthropic",
+  "year": "living document",
+  "venue": "platform.claude.com documentation",
+  "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-11-30 (MG-361 research)",
+  "claim": "Tool use requests are billed on all input tokens, which include the tools parameter (tool names, descriptions and schemas), the tool_use and tool_result blocks, and an automatically added tool-use system prompt whose size depends on the model.",
+  "locator": "Pricing",
+  "limitations": "Living vendor page; token counts per tool are not given and vary by model; says nothing about local models.",
+  "provenance_license": "Anthropic documentation paraphrased; nothing copied.",
+  "decision": "MG-361: each role is offered a small curated tool subset (at most 12 tools), never the whole registry, because every offered definition is sent and billed on every request of the tool loop.",
+  "design_hypothesis": "Keeping the offered definitions small bounds the per-request token overhead of tool use for Claude roles.",
+  "alternatives": "Offer the whole registry on every request (rejected: definition tokens on every call); a server-side tool search (rejected for now: not available for the local Qwen path and adds a second mechanism).",
+  "test": "tests/unit/test_role_context.cpp; tests/unit/test_mcp_role_tools.cpp; tests/core_standalone/role_tools_check.cpp (core.role_tools)",
+  "access_date": "2026-11-30",
+  "doi": "none",
+  "informs": [
+    "MG-361"
+  ]
+}

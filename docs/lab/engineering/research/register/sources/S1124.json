@@ -1,0 +1,25 @@
+{
+  "id": "S1124",
+  "category": "api-spec",
+  "title": "<LANG>_COMPILER_LAUNCHER (target property)",
+  "authors": "Kitware (CMake documentation)",
+  "year": "2026",
+  "venue": "CMake documentation (latest)",
+  "doi": "none",
+  "url": "https://cmake.org/cmake/help/latest/prop_tgt/LANG_COMPILER_LAUNCHER.html",
+  "access_date": "2026-12-02",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-12-02 (MG-613 research)",
+  "locator": "Property description",
+  "claim": "The property gives a launcher command line that the build runs with the compiler and its arguments (examples distcc, ccache); it is supported by the Makefile and Ninja generators, added in CMake 3.4 and initialized from CMAKE_<LANG>_COMPILER_LAUNCHER.",
+  "method": "Tool documentation.",
+  "limitations": "Visual Studio generators are not listed as supported.",
+  "provenance_license": "Cited and paraphrased only; no text copied.",
+  "design_hypothesis": "Enable the launcher only for Ninja/Makefile presets and only when the cache tool is found.",
+  "alternatives": "Wrapper scripts replacing cl.exe.",
+  "test": "scripts/round5_research_check.py (CTest docs.round5_research_mg613); owning feature tests per the Round 5 note",
+  "decision": "MG-639 build cache.",
+  "informs": [
+    "MG-639"
+  ]
+}

@@ -5,6 +5,7 @@ Copies the committed notice, review and research register into temporary roots, 
 expects exit 1 with the expected message; the clean copy and correctly attributed provider quotations must pass.
 Prints 'provider privacy selftest: all N defects detected'. Offline.
 """
+import json
 import shutil
 import subprocess
 import sys
@@ -12,6 +13,9 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "scripts"))
+from source_register import load_register  # noqa: E402
+LEGACY_REGISTER = json.dumps(load_register(ROOT / "docs/lab/engineering/research"), ensure_ascii=False, indent=2)
 CHECKER = ROOT / "scripts" / "provider_privacy_check.py"
 NOTICE = Path("docs/guides/provider-privacy-notice.md")
 REVIEW = Path("docs/lab/engineering/rounds/round3/research/provider-privacy-review.md")
@@ -27,7 +31,10 @@ def make_root(tmp, name):
     root = Path(tmp) / name
     for rel in (NOTICE, REVIEW, REG):
         (root / rel).parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(ROOT / rel, root / rel)
+        if rel == REG:
+            (root / rel).write_text(LEGACY_REGISTER, encoding="utf-8")
+        else:
+            shutil.copyfile(ROOT / rel, root / rel)
     return root
 
 

@@ -1,0 +1,25 @@
+{
+  "id": "S1115",
+  "category": "mir-features",
+  "title": "Corpus Analysis Tools for Computational Hook Discovery",
+  "authors": "J. Van Balen; J. A. Burgoyne; D. Bountouridis; D. Muellensiefen; R. C. Veltkamp",
+  "year": "2015",
+  "venue": "ISMIR 2015: Proceedings of the 16th International Society for Music Information Retrieval Conference, pp. 227-233",
+  "doi": "none",
+  "url": "https://dare.uva.nl/id/0e1ecfa0-23fe-451d-bc60-3d5f73d8209f",
+  "access_date": "2026-12-02",
+  "verification_level": "abstract",
+  "verified_via": "One read-only page fetch on 2026-12-02 (MG-613 research); UvA repository record read",
+  "locator": "Abstract (UvA repository record)",
+  "claim": "Corpus-relative (second-order) audio descriptors and audio bigram distributions explain song recognition data from a music game about as well as symbolic features and improve the model when combined with them.",
+  "method": "Corpus analysis with recognition data.",
+  "limitations": "Audio of known commercial pop; recognition, not appeal.",
+  "provenance_license": "Cited and paraphrased only; no text copied.",
+  "design_hypothesis": "A hook metric should measure distinctiveness relative to the rest of the song as well as recurrence.",
+  "alternatives": "Recurrence only.",
+  "test": "scripts/round5_research_check.py (CTest docs.round5_research_mg613); owning feature tests per the Round 5 note",
+  "decision": "MG-623 hook distinctiveness.",
+  "informs": [
+    "MG-623"
+  ]
+}

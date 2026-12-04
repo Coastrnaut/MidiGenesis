@@ -1,0 +1,27 @@
+{
+  "id": "S011",
+  "category": "algorithmic",
+  "title": "MorpheuS: generating structured music with constrained patterns and tension",
+  "authors": "Dorien Herremans; Elaine Chew",
+  "year": "2019",
+  "venue": "IEEE Transactions on Affective Computing 10(4):510-523 (early access 2017)",
+  "doi": "10.1109/TAFFC.2017.2737984",
+  "url": "https://doi.org/10.1109/TAFFC.2017.2737984",
+  "access_date": "2026-11-30",
+  "verification_level": "full text",
+  "verified_via": "https://ar5iv.labs.arxiv.org/html/1812.04832 (arXiv version)",
+  "claim": "Variable neighbourhood search assigns pitches to a template rhythm to match a target spiral-array tension profile while detected repeated patterns are hard constraints.",
+  "locator": "sections 3-6 (model, patterns, optimisation, VNS), 7.3, 8",
+  "limitations": "Section 7.3: drift toward template, weak playability, expert criticism of development and cadences; no formal listening test.",
+  "provenance_license": "Copyrighted IEEE article; arXiv non-exclusive licence; no code licence stated - independent implementation only.",
+  "decision": "Generation mode 'target tension curve + repetition constraints': repeats hard, curve fit soft in local search, plus template-similarity penalty; test declared repeats kept and curve within tolerance.",
+  "informs": [
+    "MG-228",
+    "MG-244",
+    "MG-245",
+    "MG-262",
+    "MG-266",
+    "MG-267",
+    "MG-280"
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "id": "S590",
+  "category": "api-spec",
+  "title": "MoveFileExW function (winbase.h)",
+  "authors": "Microsoft",
+  "year": "living document (updated 2025)",
+  "venue": "Microsoft Learn, Win32 API reference",
+  "doi": "none",
+  "url": "https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-movefileexw",
+  "access_date": "2026-11-30",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-11-30 (MG-332 research)",
+  "claim": "With the replace-existing flag, renaming onto an existing file name replaces that file (subject to access rights); a move to another volume needs the copy-allowed flag and is then performed as a copy followed by a delete; the write-through flag makes the call wait until the move is on disk.",
+  "locator": "Parameters, dwFlags table (MOVEFILE_REPLACE_EXISTING, MOVEFILE_COPY_ALLOWED, MOVEFILE_WRITE_THROUGH)",
+  "limitations": "Reference page; it does not state crash atomicity of a same-volume rename, so the export only relies on writing a complete temporary sibling before the rename.",
+  "provenance_license": "Microsoft documentation paraphrased; nothing copied.",
+  "decision": "MG-332: exports are written to a temporary sibling in the target folder (same volume) and renamed onto the target; an existing target is replaced only with --overwrite, and nothing is written inside the workspace directory.",
+  "design_hypothesis": "An interrupted export never leaves a truncated target file and never touches the workspace.",
+  "alternatives": "Direct write to the target (rejected: torn file on failure); copy-allowed cross-volume temporary (rejected: becomes copy plus delete).",
+  "test": "tests/workspace_qt/test_ws_cli.cpp exportRefusals, exportMgprojRoundtripsScoreHash",
+  "informs": [
+    "MG-332"
+  ]
+}

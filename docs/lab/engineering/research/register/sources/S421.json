@@ -1,0 +1,22 @@
+{
+  "id": "S421",
+  "category": "api-spec",
+  "title": "QOpenGLWidget Class (Qt 6)",
+  "authors": "The Qt Company",
+  "year": "2026 (Qt 6 documentation, current)",
+  "venue": "Qt documentation",
+  "doi": "none",
+  "url": "https://doc.qt.io/qt-6/qopenglwidget.html",
+  "access_date": "2026-11-30",
+  "verification_level": "official page",
+  "verified_via": "Live retrieval of the class reference page",
+  "claim": "QOpenGLWidget is a QWidget subclass that can be painted with QPainter inside paintGL (raw OpenGL only between beginNativePainting and endNativePainting); its context can be destroyed and recreated when the widget moves to another top-level window, so resources are created in initializeGL and released with the context current; transparent QOpenGLWidgets do not show widgets underneath; composition happens on the GUI thread.",
+  "locator": "Detailed Description: Painting Techniques; Resource Initialization and Cleanup; Limitations and Other Considerations; Threading",
+  "limitations": "Driver quality, remote desktop and virtual machines determine whether acceleration is available; documentation gives no performance figures.",
+  "provenance_license": "Cited and paraphrased only.",
+  "decision": "The optional accelerated backend is a QOpenGLWidget that opens a QPainter in paintGL and calls the same paintDrawList as the raster widget; no GPU resources are owned by the scene, so context loss needs no scene rebuild; raster stays the always-available fallback. Not implemented in MG-407.",
+  "informs": [
+    "MG-407",
+    "MG-549"
+  ]
+}

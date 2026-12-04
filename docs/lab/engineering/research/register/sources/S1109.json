@@ -1,0 +1,25 @@
+{
+  "id": "S1109",
+  "category": "algorithmic",
+  "title": "Self-Refine: Iterative Refinement with Self-Feedback",
+  "authors": "Aman Madaan; Niket Tandon; Prakhar Gupta; Skyler Hallinan; Luyu Gao; Sarah Wiegreffe; Uri Alon; Nouha Dziri; Shrimai Prabhumoye; Yiming Yang; Shashank Gupta; Bodhisattwa Prasad Majumder; Katherine Hermann; Sean Welleck; Amir Yazdanbakhsh; Peter Clark",
+  "year": "2023",
+  "venue": "arXiv preprint arXiv:2303.17651 (v2, 25 May 2023)",
+  "doi": "none",
+  "url": "https://arxiv.org/abs/2303.17651",
+  "access_date": "2026-12-02",
+  "verification_level": "abstract",
+  "verified_via": "One read-only page fetch on 2026-12-02 (MG-613 research)",
+  "locator": "Abstract",
+  "claim": "One LLM generating, critiquing and revising its own output over several rounds improved task performance by about 20% absolute on average across seven tasks, without extra training.",
+  "method": "Experimental, seven text tasks, human and automatic evaluation.",
+  "limitations": "Text tasks where the model can judge its own output; no music.",
+  "provenance_license": "Cited and paraphrased only; no text copied.",
+  "design_hypothesis": "A bounded repair turn helps when it carries specific feedback.",
+  "alternatives": "No repair turn.",
+  "test": "scripts/round5_research_check.py (CTest docs.round5_research_mg613); owning feature tests per the Round 5 note",
+  "decision": "MG-625: repair turn with the full lint report.",
+  "informs": [
+    "MG-625"
+  ]
+}

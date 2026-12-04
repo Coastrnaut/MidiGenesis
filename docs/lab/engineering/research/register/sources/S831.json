@@ -1,0 +1,25 @@
+{
+  "id": "S831",
+  "category": "api-spec",
+  "title": "Token counting (Claude Platform documentation)",
+  "authors": "Anthropic",
+  "year": "2026 (living documentation)",
+  "venue": "platform.claude.com",
+  "doi": "none",
+  "url": "https://platform.claude.com/docs/en/build-with-claude/token-counting",
+  "access_date": "2026-12-01",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-12-01 (MG-463 research)",
+  "claim": "A pre-send token count is an estimate; the input tokens actually used when the message is created may differ by a small amount, and usage and billing reflect the model's own tokenizer counts, which differ between model generations.",
+  "locator": "How to count message tokens (note on estimates); Token counts on Claude Fable and Claude Mythos models (billing and migration note)",
+  "method": "Vendor documentation.",
+  "limitations": "Describes one provider; local OpenAI-compatible servers report usage differently or not at all; says nothing about how failed or interrupted requests are billed.",
+  "provenance_license": "Paraphrased; nothing copied.",
+  "design_hypothesis": "Token numbers are labelled reported only when the provider returned usage; otherwise the worst-case reservation is shown as an estimate. Locally computed costs are estimates, never the bill.",
+  "alternatives": "Show pre-send estimates as spent tokens (rejected: can differ from the reported usage); hide attempts without usage (rejected: they may have been charged).",
+  "test": "tests/core_standalone/cost_token_view_check.cpp (token and cost sources vs the oracle); tests/gui/test_cost_token_panel.cpp (labels).",
+  "decision": "MG-463: the cost and token view labels every number's source and calls costs estimates from the person's prices.",
+  "informs": [
+    "MG-463"
+  ]
+}

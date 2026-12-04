@@ -1,0 +1,24 @@
+{
+  "id": "S323",
+  "category": "daw-practice",
+  "title": "Bitwig Studio User Guide, chapter 11 Working with Note Events: Layered Editing Mode",
+  "authors": "Bitwig GmbH",
+  "year": "2026 (latest guide; images tagged v2.4)",
+  "venue": "Bitwig Studio User Guide (online, latest)",
+  "doi": "none",
+  "url": "https://www.bitwig.com/userguide/latest/working_with_note_events/",
+  "access_date": "2026-11-30",
+  "verification_level": "official page",
+  "verified_via": "Fetched the chapter page and read the Layered Editing Mode subsection; also fetched the Edit View page, which mentions layered editing only in passing.",
+  "locator": "Chapter 11, Detail Editor Panel, Layered Editing Mode",
+  "claim": "After choosing clip or track mode, layered editing shows several clips or tracks together. Each layer has a header with colour stripe, a target button for where new or pasted notes go, a name, a visibility toggle and a lock. All unlocked visible layers are editable together and snapping works across layers; locked layers stay visible but heavily dimmed and cannot be selected or changed.",
+  "method": "Vendor reference documentation; no usability evidence.",
+  "limitations": "Guide predates Bitwig 6.0 (whose release notes describe a changed workflow, S324); behaviour is intent, not effectiveness.",
+  "provenance_license": "Bitwig documentation cited and paraphrased; no icons or text copied.",
+  "decision": "Separate four per-track states that DAWs combine differently: visible, target (receives new notes), editable and locked; locks use dimming plus a lock icon, not colour alone.",
+  "alternatives": "Single active-track concept without a separate insertion target (Ableton/Cubase).",
+  "test": "MG-409/MG-412 tests: a locked visible layer is drawn and hit-tests as non-editable; new notes go only to the target track.",
+  "informs": [
+    "MG-306"
+  ]
+}
