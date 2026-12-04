@@ -1,0 +1,40 @@
+  1>Automatic MOC and UIC for target mg_provider_smoke
+  mg_provider_smoke.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-8\build\windows-msvc\tests\Release\mg_provider_smoke.lib
+  test_ai_connection_e2e.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-8\build\windows-msvc\tests\test_ai_connection_e2e.dir\Release\test_ai_connection_e2e.lib
+  provider_smoke.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-8\build\windows-msvc\tests\provider_smoke.dir\Release\provider_smoke.lib
+  1>Automatic MOC for target test_provider_smoke
+  1>Automatic MOC and UIC for target mg_real_validation
+  test_provider_smoke.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-8\build\windows-msvc\tests\test_provider_smoke.dir\Release\test_provider_smoke.lib
+  real_validation.cpp
+  mg_real_validation.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-8\build\windows-msvc\tests\Release\mg_real_validation.lib
+  real_validation.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-8\build\windows-msvc\tests\real_validation.dir\Release\real_validation.lib
+  1>Automatic MOC for target test_real_song_production
+  1>Automatic MOC for target test_real_validation_connect
+  1>Automatic MOC for target real_song_resume_commits_once
+  test_real_validation_connect.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-8\build\windows-msvc\tests\test_real_validation_connect.dir\Release\test_real_validation_connect.lib
+  test_real_song_production.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-8\build\windows-msvc\tests\test_real_song_production.dir\Release\test_real_song_production.lib
+  real_song_resume_commits_once.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-8\build\windows-msvc\tests\real_song_resume_commits_once.dir\Release\real_song_resume_commits_once.lib
+  mgl_cli.cpp
+  mg_oracle_metric_family.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-8\build\windows-msvc\Release\mg_oracle_metric_family.exe
+  pyfmt.cpp
+  text.cpp
+  json.cpp
+  process.cpp
+  sha256.cpp
+  validate.cpp
+  ledger.cpp
+  sample_extension.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-8\build\windows-msvc\Release\sample_extension.exe
+  1>
+  mg_repo_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-8\build\windows-msvc\Release\mg_repo_check.exe
+  midigenesis_studio_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-8\build\windows-msvc\Release\midigenesis_studio_core.exe
+  1>
+  midigenesis_mcp.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-8\build\windows-msvc\Release\midigenesis_mcp.exe
+  midigenesis_visualhost.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-8\build\windows-msvc\Release\midigenesis_visualhost.exe
+  midigenesis_studio.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-8\build\windows-msvc\Release\midigenesis_studio.exe
+  mg_ledger_lib.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-8\build\windows-msvc\tools\ledger\Release\mg_ledger_lib.lib
+  main.cpp
+  midigenesis.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-8\build\windows-msvc\Release\midigenesis.exe
+  mg_ledger.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-8\build\windows-msvc\Release\mg_ledger.exe
+  mg_core_tests.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-8\build\windows-msvc\Release\mg_core_tests.exe
+  mg_qt_tests.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-8\build\windows-msvc\Release\mg_qt_tests.exe
+  mg_studio_tests.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-8\build\windows-msvc\Release\mg_studio_tests.exe

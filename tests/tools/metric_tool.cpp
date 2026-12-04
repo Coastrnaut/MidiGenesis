@@ -51,7 +51,7 @@ int usage() {
     return 2;
 }
 // MG-258: notes, sections, chords and the extended (non-baseline) metric values of one reference fixture, as JSON,
-// for the independent Python oracle (tests/oracles/metric_family_oracle.py).
+// for the independent C++ oracle (tests/oracles/metric_family/, CTest oracle.metric_families; MG-843).
 std::string dumpFixture(const mg::Composition& c, const std::string& name) {
     using mg::Json;
     using mg::JsonArray;
