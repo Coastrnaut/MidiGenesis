@@ -36,6 +36,8 @@ struct HistoryRevisionEntry {
     std::string author;
     std::string engine;  // engine version the revision was produced with; "" = unknown (written before schema 9) and
                          // then left out of the JSON, so descriptions made before the field existed keep their digest
+    // MG-645: build provenance (revision_provenance.h); "unknown" is left out of the JSON for the same reason.
+    std::string compiler = "unknown", fpMode = "unknown", buildType = "unknown";
     bool operator==(const HistoryRevisionEntry&) const = default;
 };
 
