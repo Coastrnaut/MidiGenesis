@@ -140,7 +140,9 @@ folder (where the holdout check refuses any path but sealed.sha256) and so one `
 
 ## Known issues
 
-- None yet.
+- MEDIUM (analyze C1): constitution V names a native Debug/Release build; this research-only feature builds
+  nothing (preamble P5, owner B6 and 2026-12-04 gate rules); the lead's batch gate builds Release and the core.
+- LOW (analyze A1): the 60 s runtime goal is plan-only; the CTest TIMEOUT 300 bounds it.
 
 ## Complexity Tracking
 
