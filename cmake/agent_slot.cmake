@@ -1,0 +1,236 @@
+# Warm build slots in CMake (MG-842, R6-266): the portable successor of scripts/agent_slot.ps1.
+#
+# A slot is a persistent git worktree under .claude/worktrees/slot-<N> whose build trees are kept between agents.
+# The next agent checks out its branch in the same slot, so git rewrites only the files that differ from the previous
+# checkout and the Release build is incremental instead of cold.
+#
+#   cmake -DSLOT=2 -DBRANCH=feat/mg-612-x -P cmake/agent_slot.cmake    # prepare: create or reuse, branch from BASE, configure
+#   cmake -DSLOT=2 -DACTION=release -P cmake/agent_slot.cmake          # after the merge: detach the slot at BASE
+#   cmake -DSLOT=2 -DACTION=check -P cmake/agent_slot.cmake            # before merging: pre-merge check of the slot's branch
+#   cmake -DACTION=list -P cmake/agent_slot.cmake                      # slots, their branch, clean or not, built or cold
+#
+# Options: BASE (default main), NO_CONFIGURE=ON (skip the configure step), CORE=ON (deprecated: B6 warning only, the
+# core preset is never configured here; gates and CI build the core), CONFIGURE_PRESET (default windows-msvc; tests
+# only), PREMERGE_COMMAND (program and leading arguments of the pre-merge check; default
+# `<python>;-I;<slot>/scripts/premerge_check.py` with <python> from the MG_PYTHON environment variable or PATH). The
+# script appends `check --repo <slot> --branch HEAD --base <BASE>` and `--feature MG-NNN` for a feat/mg-NNN-... branch.
+#
+# Same refusals, messages, exit codes and git state as agent_slot.ps1 (parity: .autonomy/evidence/MG-842/parity.md):
+# a slot with uncommitted or untracked changes is refused, never cleaned; release refuses when the pre-merge check
+# fails and the slot stays on its branch. Exit codes: 0 success, 1 refusal, `check` returns the check's own code.
+#
+# Portable rule (owner, docs/lab/process/scripts-consolidation-plan.md): standard CMake only; no shell or
+# operating-system API calls, no process priority changes (job limits come from the presets), no network, no download.
+cmake_minimum_required(VERSION 3.25)
+
+function(_slot_fail msg)
+    message(FATAL_ERROR "${msg}")
+endfunction()
+
+function(_slot_exit code)
+    if(code EQUAL 0)
+        return()
+    endif()
+    if(CMAKE_VERSION VERSION_GREATER_EQUAL 3.29)
+        cmake_language(EXIT ${code})
+    endif()
+    message(FATAL_ERROR "exit code ${code}")
+endfunction()
+
+# Standard output line (message() writes to standard error; the ps1 status lines go to standard output).
+function(_slot_say text)
+    execute_process(COMMAND "${CMAKE_COMMAND}" -E echo "${text}")
+endfunction()
+
+function(_slot_is_on out value)
+    string(TOUPPER "${value}" v)
+    if(v MATCHES "^(ON|1|TRUE|YES|Y)$")
+        set(${out} ON PARENT_SCOPE)
+    else()
+        set(${out} OFF PARENT_SCOPE)
+    endif()
+endfunction()
+
+find_program(_SLOT_GIT NAMES git)
+if(NOT _SLOT_GIT)
+    _slot_fail("agent_slot: git not found on PATH")
+endif()
+
+# _slot_git(<out> <args...>): runs git, stops with git's error text on failure (the ps1 stops on the same failures).
+function(_slot_git out)
+    execute_process(COMMAND "${_SLOT_GIT}" ${ARGN} OUTPUT_VARIABLE o ERROR_VARIABLE e RESULT_VARIABLE rc
+                    OUTPUT_STRIP_TRAILING_WHITESPACE)
+    if(NOT rc EQUAL 0)
+        string(STRIP "${e}" e)
+        _slot_fail("agent_slot: git ${ARGN} failed (exit ${rc}): ${e}")
+    endif()
+    set(${out} "${o}" PARENT_SCOPE)
+endfunction()
+
+function(_slot_is_clean out path)
+    _slot_git(st -C "${path}" status --porcelain --untracked-files=normal)
+    string(STRIP "${st}" st)
+    if(st STREQUAL "")
+        set(${out} ON PARENT_SCOPE)
+    else()
+        set(${out} OFF PARENT_SCOPE)
+    endif()
+endfunction()
+
+# ---------------------------------------------------------------------------------------------------------------
+# Inputs
+# ---------------------------------------------------------------------------------------------------------------
+if(NOT DEFINED ACTION OR ACTION STREQUAL "")
+    set(ACTION prepare)
+endif()
+if(NOT ACTION MATCHES "^(prepare|release|check|list)$")
+    _slot_fail("agent_slot: unknown ACTION '${ACTION}' (prepare, release, check, list)")
+endif()
+if(NOT DEFINED BASE OR BASE STREQUAL "")
+    set(BASE main)
+endif()
+if(NOT DEFINED CONFIGURE_PRESET OR CONFIGURE_PRESET STREQUAL "")
+    set(CONFIGURE_PRESET windows-msvc)
+endif()
+_slot_is_on(_no_configure "${NO_CONFIGURE}")
+_slot_is_on(_core "${CORE}")
+
+_slot_git(_root rev-parse --show-toplevel)
+file(TO_CMAKE_PATH "${_root}" _root)
+set(_slots_dir "${_root}/.claude/worktrees")
+
+# ---------------------------------------------------------------------------------------------------------------
+# list
+# ---------------------------------------------------------------------------------------------------------------
+if(ACTION STREQUAL "list")
+    set(_slots "")
+    if(IS_DIRECTORY "${_slots_dir}")
+        file(GLOB _entries LIST_DIRECTORIES true RELATIVE "${_slots_dir}" "${_slots_dir}/slot-*")
+        foreach(_e IN LISTS _entries)
+            if(IS_DIRECTORY "${_slots_dir}/${_e}")
+                list(APPEND _slots "${_e}")
+            endif()
+        endforeach()
+        list(SORT _slots CASE INSENSITIVE)
+    endif()
+    foreach(_s IN LISTS _slots)
+        set(_p "${_slots_dir}/${_s}")
+        _slot_git(_b -C "${_p}" rev-parse --abbrev-ref HEAD)
+        _slot_is_clean(_c "${_p}")
+        if(_c)
+            set(_clean clean)
+        else()
+            set(_clean DIRTY)
+        endif()
+        if(EXISTS "${_p}/build/windows-msvc/CMakeCache.txt")
+            set(_built built)
+        else()
+            set(_built cold)
+        endif()
+        _slot_say("${_s}  ${_b}  ${_clean}  ${_built}")
+    endforeach()
+    return()
+endif()
+
+if(_core)
+    # B6 (owner, 2026-12-03): agents no longer build or test the Qt-free core presets; gates and CI build the core tree.
+    message(WARNING "agent_slot: -Core is deprecated for agent slots (B6: agents do not build the core presets; gates "
+                    "and CI do). The CMake slot script never configures the core preset.")
+endif()
+if(NOT DEFINED SLOT OR NOT SLOT MATCHES "^[0-9]+$" OR SLOT LESS 1 OR SLOT GREATER 8)
+    _slot_fail("agent_slot: -Slot must be 1..8")
+endif()
+set(_path "${_slots_dir}/slot-${SLOT}")
+
+# Runs the pre-merge check in the slot; output passes through; returns its exit code in <out>.
+function(_slot_premerge out path)
+    if(DEFINED PREMERGE_COMMAND AND NOT PREMERGE_COMMAND STREQUAL "")
+        set(cmd ${PREMERGE_COMMAND})
+    else()
+        set(py "$ENV{MG_PYTHON}")
+        if(py STREQUAL "")
+            find_program(_SLOT_PYTHON NAMES python python3)
+            if(NOT _SLOT_PYTHON)
+                _slot_fail("agent_slot: no Python for the pre-merge check (set MG_PYTHON or PREMERGE_COMMAND)")
+            endif()
+            set(py "${_SLOT_PYTHON}")
+        endif()
+        set(cmd "${py}" -I "${path}/scripts/premerge_check.py")
+    endif()
+    _slot_git(branch -C "${path}" rev-parse --abbrev-ref HEAD)
+    list(APPEND cmd check --repo "${path}" --branch HEAD --base "${BASE}")
+    if(branch MATCHES "^feat/mg-([0-9][0-9][0-9]+)-")
+        list(APPEND cmd --feature "MG-${CMAKE_MATCH_1}")
+    endif()
+    execute_process(COMMAND ${cmd} RESULT_VARIABLE rc)
+    if(NOT rc MATCHES "^[0-9]+$")
+        message("agent_slot: pre-merge check could not run: ${rc}")
+        set(rc 1)
+    endif()
+    set(${out} "${rc}" PARENT_SCOPE)
+endfunction()
+
+# ---------------------------------------------------------------------------------------------------------------
+# check
+# ---------------------------------------------------------------------------------------------------------------
+if(ACTION STREQUAL "check")
+    if(NOT EXISTS "${_path}")
+        _slot_fail("agent_slot: slot-${SLOT} does not exist")
+    endif()
+    _slot_premerge(_rc "${_path}")
+    _slot_exit(${_rc})
+    return()
+endif()
+
+# ---------------------------------------------------------------------------------------------------------------
+# release
+# ---------------------------------------------------------------------------------------------------------------
+if(ACTION STREQUAL "release")
+    if(NOT EXISTS "${_path}")
+        _slot_say("agent_slot: slot-${SLOT} does not exist")
+        return()
+    endif()
+    _slot_is_clean(_c "${_path}")
+    if(NOT _c)
+        _slot_fail("agent_slot: slot-${SLOT} has uncommitted changes; refusing to release it")
+    endif()
+    _slot_premerge(_rc "${_path}")
+    if(NOT _rc EQUAL 0)
+        _slot_fail("agent_slot: pre-merge check failed for slot-${SLOT} (exit ${_rc}); the slot stays on its branch")
+    endif()
+    _slot_git(_o -C "${_path}" checkout --detach "${BASE}")
+    _slot_say("agent_slot: slot-${SLOT} released (detached at ${BASE}); its build trees are kept")
+    return()
+endif()
+
+# ---------------------------------------------------------------------------------------------------------------
+# prepare
+# ---------------------------------------------------------------------------------------------------------------
+if(NOT DEFINED BRANCH OR BRANCH STREQUAL "")
+    _slot_fail("agent_slot: -Branch is required to prepare a slot")
+endif()
+
+if(NOT EXISTS "${_path}")
+    _slot_git(_o worktree add --detach "${_path}" "${BASE}")
+    _slot_say("agent_slot: created slot-${SLOT} at ${_path} (first build in this slot is cold)")
+else()
+    _slot_is_clean(_c "${_path}")
+    if(NOT _c)
+        _slot_fail("agent_slot: slot-${SLOT} has uncommitted changes; finish or commit that work first")
+    endif()
+endif()
+
+# -B resets an existing branch of that name to the base; git only rewrites files that differ, so mtimes of unchanged
+# sources (and therefore the incremental build) are kept.
+_slot_git(_o -C "${_path}" checkout -B "${BRANCH}" "${BASE}")
+_slot_git(_short -C "${_path}" rev-parse --short HEAD)
+_slot_say("agent_slot: slot-${SLOT} on branch ${BRANCH} from ${BASE} (${_short})")
+
+if(NOT _no_configure)
+    execute_process(COMMAND "${CMAKE_COMMAND}" --preset "${CONFIGURE_PRESET}" WORKING_DIRECTORY "${_path}"
+                    RESULT_VARIABLE _rc OUTPUT_QUIET)
+    if(NOT _rc EQUAL 0)
+        _slot_fail("agent_slot: configure failed in slot-${SLOT}")
+    endif()
+    _slot_say("agent_slot: configured; build with: cmake --build --preset windows-msvc-release -j 16")
+endif()
