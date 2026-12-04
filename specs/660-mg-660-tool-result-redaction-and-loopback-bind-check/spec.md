@@ -36,9 +36,10 @@ privacy layer to a recording test provider, and search the recorded payload for 
    listed secret, an e-mail address, a Windows path, a Unix home path and a listed personal term, **When** it is sent
    through the privacy layer, **Then** the recorded payload contains none of the planted values and the redaction report
    counts each category.
-2. **Given** a tool answer that is JSON with fields named `api_key`, `token`, `password`, `secret` or `authorization`
-   holding values of any shape, **When** it is sent through the privacy layer, **Then** each such value is replaced by
-   `[secret]`, the JSON stays valid, and the field names stay.
+2. **Given** a tool answer that is JSON with fields named `api_key`, `access_token`, `password`, `secret` or
+   `authorization` holding string values, **When** it is sent through the privacy layer, **Then** each such value is replaced by
+   `[secret]`, the JSON stays valid, and the field names stay; a field named plainly `token` (a revision token the
+   model must echo back) is left unchanged (negative case).
 3. **Given** a tool answer containing a widely used third-party key format (an OpenAI-style `sk-` key, a GitHub token, an
    AWS access key id or a Slack token), **When** it is sent through the privacy layer, **Then** the key is replaced by
    `[secret]`.
@@ -121,9 +122,11 @@ pagekite, Tailscale Funnel), because such a host forwards requests to a third co
 - **FR-001**: Every tool answer sent to a model MUST pass through the same redaction (paths, e-mail addresses, key-like
   secrets, listed and registered secrets, listed personal terms) and the same per-turn length limit as the person's own
   turn text, whatever the provider.
-- **FR-002**: Values of JSON fields whose names denote credentials (`api_key`, `apikey`, `x-api-key`, `token`,
-  `access_token`, `refresh_token`, `password`, `secret`, `client_secret`, `authorization`; any case) MUST be replaced by
-  `[secret]` in all text sent to a model; field names and JSON validity MUST be kept.
+- **FR-002**: String values of JSON fields whose names denote credentials (`api_key`, `apikey`, `api-key`, `x-api-key`,
+  `access_token`, `refresh_token`, `auth_token`, `api_token`, `id_token`, `bearer_token`, `session_token`, `password`,
+  `passwd`, `secret`, `client_secret`, `authorization`; any case) MUST be replaced by `[secret]` in all text sent to a
+  model; field names and JSON validity MUST be kept. A field named plainly `token` is not a credential (product revision
+  tokens) and MUST stay unchanged.
 - **FR-003**: Widely used third-party key formats (OpenAI-style `sk-` keys of at least 20 characters after the prefix,
   GitHub `ghp_`/`gho_`/`ghu_`/`ghs_`/`ghr_` tokens, AWS `AKIA` access key ids, Slack `xox?-` tokens) MUST be replaced by
   `[secret]`.
