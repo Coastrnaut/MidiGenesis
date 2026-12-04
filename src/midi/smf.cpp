@@ -3,6 +3,7 @@
 #include "midigenesis/theory/theory.h"
 
 #include <algorithm>
+#include <cctype>
 #include <deque>
 #include <filesystem>
 #include <fstream>
@@ -267,6 +268,12 @@ std::optional<KeySignature> parseKeyText(const std::vector<std::uint8_t>& data) 
     if (!pc || !theory::findScale(scale)) return std::nullopt;
     return KeySignature{pc.value(), scale};
 }
+// The key a key signature names: sharps/flats `sf` (-7..7) and the minor flag.
+KeySignature signatureKey(int sf, bool minor) {
+    const int majorPc = ((sf * 7) % 12 + 12) % 12;
+    return {minor ? (majorPc + 9) % 12 : majorPc, minor ? "minor" : "major"};
+}
+std::string keyLabel(const KeySignature& k) { return theory::spellPitchClass(k.tonic, theory::keyPrefersFlats(k.tonic, k.scale)) + " " + k.scale; }
 bool isKeyText(const RawEvent& e) {
     return e.isMeta() && e.metaType == 0x01 && e.data.size() >= kKeyTextPrefix.size() &&
            std::equal(kKeyTextPrefix.begin(), kKeyTextPrefix.end(), e.data.begin());
@@ -456,37 +463,43 @@ Result<Composition> smfToComposition(const SmfFile& smf, ImportReport& rep) {
     // OPP-14: the key and tempo count as declared only when the file has the event at tick 0.
     c.keyDeclared = false;
     c.tempoDeclared = false;
-    std::optional<KeySignature> keyText0;  // F3-03: a V3 "mg:key" text event at tick 0 on track 0
+    // MG-830 (R6-254, RP-178 F3-02): key signatures and V3 "mg:key" texts of every track; F3-01: markers of every track.
+    struct PendingKey { Tick tick; int track; KeySignature key; };
+    struct PendingKeyText { Tick tick; int track; std::optional<KeySignature> key; bool used = false; };
+    struct PendingMarker { Tick tick; int track; std::string text; };
+    std::vector<PendingKey> keys;
+    std::vector<PendingKeyText> keyTexts;
+    std::vector<PendingMarker> markers;
+    Tick fileEnd = 0;
     for (std::size_t ti = 0; ti < smf.tracks.size(); ++ti) {
+        const int track = static_cast<int>(ti);
         for (const auto& e : smf.tracks[ti].events) {
+            fileEnd = std::max(fileEnd, e.tick);
             if (!e.isMeta()) continue;
             if (e.metaType == 0x51 && e.data.size() == 3) {
                 std::uint32_t us = (std::uint32_t(e.data[0]) << 16) | (std::uint32_t(e.data[1]) << 8) | e.data[2];
-                if (us == 0) { rep.warnings.push_back({"import.bad_tempo", "zero tempo ignored", static_cast<int>(ti), e.tick}); continue; }
+                if (us == 0) { rep.warnings.push_back({"import.bad_tempo", "zero tempo ignored", track, e.tick}); continue; }
                 c.timeMap.setTempoMicros(e.tick, us);
                 if (e.tick == 0) c.tempoDeclared = true;
             } else if (e.metaType == 0x58 && e.data.size() >= 2) {
                 int den = 1 << std::min<int>(e.data[1], 6);
                 meters.push_back({e.tick, std::max<int>(1, e.data[0]), den});
-            } else if (e.metaType == 0x59 && e.data.size() == 2 && ti == 0) {
-                int sf = static_cast<std::int8_t>(e.data[0]);
-                bool minor = e.data[1] == 1;
-                int majorPc = ((sf * 7) % 12 + 12) % 12;
-                KeySignature k{minor ? (majorPc + 9) % 12 : majorPc, minor ? "minor" : "major"};
-                if (e.tick == 0) { c.key = k; c.keyDeclared = true; }
-            } else if (isKeyText(e) && ti == 0 && e.tick == 0) {
-                keyText0 = parseKeyText(e.data);
+            } else if (e.metaType == 0x59) {
+                const int sf = e.data.size() == 2 ? static_cast<std::int8_t>(e.data[0]) : 99;
+                if (e.data.size() != 2 || sf < -7 || sf > 7 || e.data[1] > 1) {
+                    ++rep.droppedMeta;
+                    rep.warnings.push_back({"import.key_unsupported", "key signature with invalid data ignored", track, e.tick});
+                    continue;
+                }
+                keys.push_back({e.tick, track, signatureKey(sf, e.data[1] == 1)});
+            } else if (isKeyText(e)) {
+                keyTexts.push_back({e.tick, track, parseKeyText(e.data)});
+            } else if (e.metaType == 0x06) {
+                markers.push_back({e.tick, track, std::string(e.data.begin(), e.data.end())});
             } else if (e.metaType == 0x03 && ti == 0 && smf.format == 1) {
                 c.title = std::string(e.data.begin(), e.data.end());
             }
         }
-    }
-    // F3-03: the exact key of a V3 "mg:key" text event replaces the parent-scale signature it agrees with.
-    if (keyText0) {
-        const WrittenKey w = v3KeySignature(*keyText0);
-        const KeySignature written{w.minor ? (((w.sf * 7) % 12 + 12) % 12 + 9) % 12 : ((w.sf * 7) % 12 + 12) % 12, w.minor ? "minor" : "major"};
-        if (c.keyDeclared && written == c.key) c.key = *keyText0;
-        else rep.warnings.push_back({"import.key_text_ignored", "mg:key text event does not agree with the key signature at tick 0; the signature is kept", 0, 0});
     }
     std::stable_sort(meters.begin(), meters.end(), [](const PendingMeter& a, const PendingMeter& b) { return a.tick < b.tick; });
     for (const auto& m : meters) {
@@ -499,6 +512,98 @@ Result<Composition> smfToComposition(const SmfFile& smf, ImportReport& rep) {
             c.timeMap.setMeter(pos.bar, m.num, m.den);
         } catch (const std::exception& ex) {
             rep.warnings.push_back({"import.bad_meter", ex.what(), -1, m.tick});
+        }
+    }
+    // The bar that starts at or after `tick` (a tick inside a bar moves to the next bar line).
+    auto barAtOrAfter = [&](Tick tick, bool& misaligned) {
+        const auto pos = c.timeMap.tickToBar(tick);
+        misaligned = pos.tickInBar != 0;
+        return pos.bar + (misaligned ? 1 : 0);
+    };
+    // F3-03 / MG-830: the exact key of a V3 "mg:key" text replaces the signature it agrees with on its track and tick.
+    for (auto& k : keys)
+        for (auto& kt : keyTexts)
+            if (!kt.used && kt.tick == k.tick && kt.track == k.track && kt.key) {
+                const WrittenKey w = v3KeySignature(*kt.key);
+                if (signatureKey(w.sf, w.minor) == k.key) {
+                    k.key = *kt.key;
+                    kt.used = true;
+                }
+            }
+    for (const auto& kt : keyTexts)
+        if (!kt.used)
+            rep.warnings.push_back({"import.key_text_ignored",
+                                    "mg:key text event has no key signature that agrees with it on its track and tick; the signature is kept", kt.track, kt.tick});
+    // MG-830: tick 0 -> the song key; later -> key changes at the next bar line; one key per tick (lowest track) and per bar
+    // (latest tick); every key that is not kept is reported.
+    std::stable_sort(keys.begin(), keys.end(), [](const PendingKey& a, const PendingKey& b) { return a.tick != b.tick ? a.tick < b.tick : a.track < b.track; });
+    std::map<int, PendingKey> changes;  // bar -> kept key
+    for (std::size_t i = 0; i < keys.size(); ++i) {
+        const PendingKey& k = keys[i];
+        if (i > 0 && keys[i - 1].tick == k.tick) {
+            // the first key of this tick (lowest track) is kept; find it
+            std::size_t first = i;
+            while (first > 0 && keys[first - 1].tick == k.tick) --first;
+            if (!(keys[first].key == k.key))
+                rep.warnings.push_back({"import.key_conflict", "key " + keyLabel(k.key) + " on track " + std::to_string(k.track + 1) + " ignored; " +
+                                                                    keyLabel(keys[first].key) + " on track " + std::to_string(keys[first].track + 1) +
+                                                                    " at the same tick is kept", k.track, k.tick});
+            continue;
+        }
+        if (k.tick == 0) {
+            c.key = k.key;
+            c.keyDeclared = true;
+            continue;
+        }
+        bool misaligned = false;
+        const int bar = barAtOrAfter(k.tick, misaligned);
+        if (misaligned)
+            rep.warnings.push_back({"import.key_misaligned", "key signature " + keyLabel(k.key) + " not on a bar line; the key change starts at bar " +
+                                                                 std::to_string(bar + 1), k.track, k.tick});
+        auto it = changes.find(bar);
+        if (it != changes.end()) {
+            rep.warnings.push_back({"import.key_conflict", "key " + keyLabel(it->second.key) + " ignored; " + keyLabel(k.key) +
+                                                               " later in the same bar is the key from bar " + std::to_string(bar + 1), it->second.track, it->second.tick});
+            it->second = k;
+        } else {
+            changes.emplace(bar, k);
+        }
+    }
+    for (const auto& [bar, k] : changes) c.keyChanges.push_back({bar, k.key});
+    // MG-830 (RP-178 F3-01): markers become sections (label = text, start at the next bar line, length to the next kept
+    // marker or to the song end); a marker that cannot become a section is reported, never dropped silently.
+    if (!markers.empty()) {
+        std::stable_sort(markers.begin(), markers.end(), [](const PendingMarker& a, const PendingMarker& b) { return a.tick != b.tick ? a.tick < b.tick : a.track < b.track; });
+        const auto endPos = c.timeMap.tickToBar(fileEnd);
+        const int endBar = endPos.bar + (endPos.tickInBar > 0 ? 1 : 0);
+        auto unused = [&](const PendingMarker& m, const std::string& why) {
+            ++rep.droppedMeta;
+            rep.warnings.push_back({"import.marker_unused", "marker '" + m.text + "' not imported: " + why, m.track, m.tick});
+        };
+        std::vector<std::pair<int, std::string>> starts;  // (bar, label), ascending
+        for (const auto& m : markers) {
+            if (m.text.empty()) { unused(m, "the marker has no text"); continue; }
+            bool misaligned = false;
+            const int bar = barAtOrAfter(m.tick, misaligned);
+            if (bar >= endBar) { unused(m, "it starts at or after the end of the song"); continue; }
+            if (!starts.empty() && starts.back().first == bar) {
+                if (starts.back().second != m.text) unused(m, "marker '" + starts.back().second + "' already starts a section at bar " + std::to_string(bar + 1));
+                continue;
+            }
+            if (misaligned)
+                rep.warnings.push_back({"import.marker_misaligned", "marker '" + m.text + "' not on a bar line; its section starts at bar " + std::to_string(bar + 1),
+                                        m.track, m.tick});
+            starts.emplace_back(bar, m.text);
+        }
+        for (std::size_t i = 0; i < starts.size(); ++i) {
+            Section s;
+            s.label = starts[i].second;
+            std::string type = s.label;
+            while (!type.empty() && std::isdigit(static_cast<unsigned char>(type.back()))) type.pop_back();
+            s.type = type.empty() ? s.label : type;
+            s.startBar = starts[i].first;
+            s.bars = std::max(1, (i + 1 < starts.size() ? starts[i + 1].first : endBar) - s.startBar);
+            c.sections.push_back(std::move(s));
         }
     }
     // Pass 2: channel events per (source track, channel) -> canonical tracks.
