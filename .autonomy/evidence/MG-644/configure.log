@@ -7,6 +7,6 @@
 -- MidiGenesis: test runner mg_studio_tests holds 196 test programs
 -- MidiGenesis: Qt code generation turned off for 10 targets that link no Qt
 -- Qt-free guard: mg_core link closure (0 items) reaches no Qt and no network library
--- Configuring done (4.9s)
--- Generating done (99.9s)
+-- Configuring done (2.7s)
+-- Generating done (39.0s)
 -- Build files have been written to: C:/GIT/MidiGenesis/.claude/worktrees/slot-1/build/windows-msvc
