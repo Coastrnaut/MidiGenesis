@@ -36,8 +36,10 @@ machine-readable document.
   older version is refused as stale; locked notes and tracks stay protected.
 - Exports are copies, never a second master: they are written to a temporary file and renamed into place, are never
   written inside the workspace directory and never replace an existing file unless you pass `--overwrite`.
-- `validate` never repairs. When it finds problems, keep the workspace as it is and export an intact version or
-  restore a backup into a new workspace.
+- `validate` never repairs. When it finds problems, keep the workspace as it is and export an intact version
+  (`export DIR --revision ID --out FILE`), or recover in the studio with File > Restore Backup as New Workspace
+  (backups are in the workspace's `backups` folder) or File > Import Portable Archive as New Workspace. The command
+  line has no backup or restore command.
 
 ## Importing legacy songs (MG-333)
 
@@ -127,6 +129,7 @@ is a 4-track example.
 | `midigenesis_ws album add-track DIR --mgl FILE --id ID --base TOKEN [--title T] [--slot S] [--seed N]` | Compiles the plan into the new branch `album-ID` and adds or completes the track; key, tempo and energy come from the plan | yes |
 | `midigenesis_ws album sequence DIR [--apply --base TOKEN]` | Orders the tracks by the arc template; a preview unless `--apply` | only with `--apply` |
 | `midigenesis_ws album check DIR` | Arc report: readings per track and every template rule with the numbers that decided it | no |
+| `midigenesis_ws album metrics DIR` | Album motif recurrence across tracks and the energy, tempo and density curves (guards and descriptors, not quality scores) | no |
 | `midigenesis_ws album history DIR` | Every album revision, oldest first | no |
 | `midigenesis_ws album export DIR --out FOLDER [--overwrite]` | Writes `NN-title.mid` and `NN-title.mgl` per track plus `manifest.json` | no |
 
@@ -157,9 +160,13 @@ without adding findings, and every kept round is stored as a candidate on its ow
 deterministic seeded regeneration (generate and test), not a hand-written note repair.
 
 Without song options it composes the reference study (five minutes, seven tracks, D minor, 128 BPM). `--preset`,
-`--seed`, `--tempo`, `--key`, `--form` (a template id or `label:bars,...`) and `--title` choose another song.
+`--seed`, `--tempo`, `--key`, `--form` (a template id or `label:bars,...`) and `--title` choose another song. Without
+`--title` the song keeps the reference study's title ("Five-minute seven-track study"), so pass one. `compose` needs
+an existing workspace: create it first (on a folder without a workspace it stops with `ws.service.no_workspace` and
+leaves `workspace.sqlite` and `workspace.lock` behind; delete that folder and run `create`).
 
 ```
+midigenesis_ws create out/song1 --title "Song 1"
 midigenesis_ws compose out/song1 --preset pop --form intro:4,verse:8,chorus:8,outro:4 --seed 7 --rounds 2
 ```
 
@@ -199,6 +206,11 @@ or candidate version as second parent, a merge or promote decision) is the one t
 0 ok, 2 usage or unknown branch/version, 3 I/O (missing directory, not a workspace, cannot open or write),
 4 malformed or oversized request (over 1 MiB), 5 validation problems, 6 export failure, 7 refused (in use, stale,
 locked, read-only, busy, no change, existing target, target inside the workspace, create on a non-empty directory).
+
+Every command accepts only the options in its usage line. An unknown or misspelled option (`--brach`) and an option
+that needs a value but has none (`--title` at the end, or followed by another option) stop with exit 2 before anything
+is opened or written; the message names the option and, for a near match, the one you probably meant
+(`unknown option --brach for export (did you mean --branch?)`). The legacy `midigenesis` command line follows the same rule.
 
 The `studio` command family (`midigenesis_ws studio ...`, MG-662) uses the same numbers and adds 1 (internal error),
 8 (consent required), 9 (budget) and 10 (provider failure); one table for all command lines is in

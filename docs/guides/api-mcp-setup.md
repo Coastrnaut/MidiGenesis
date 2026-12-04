@@ -5,29 +5,34 @@ both are off until you turn them on, and neither is needed for anything in the [
 
 | Integration | Direction | Where it is configured | Reference |
 |---|---|---|---|
-| Model providers (Claude over the official API, a local OpenAI-compatible server such as LM Studio, approved compatible HTTPS hosts) | MidiGenesis studio calls a model | Studio, *Models* panel | [provider operations](provider-operations.md), [security](../lab/engineering/security/security.md) |
+| Model providers (Claude over the official API, a local OpenAI-compatible server such as LM Studio, approved compatible HTTPS hosts) | MidiGenesis studio calls a model | Studio, **File > Connect AI...**; advanced settings in *AI providers > Setup* (the Models panel, *View > Panels > Models*) | [provider operations](provider-operations.md), [security](../lab/engineering/security/security.md) |
 | MCP server `midigenesis_mcp` | An MCP host (for example Claude Desktop or Claude Code) calls MidiGenesis tools | The host's MCP configuration | [MCP protocol pin and tools](../mcp/protocol.md) |
+| MCP server `midigenesis_ws_mcp` | An MCP host reads one song workspace and, with `--grant-propose`, proposes changes to it | The host's MCP configuration | [workspace command line](workspace-cli.md) |
 
 Mocks are used in automated tests only and are never reported as real model results. A recorded real run with a
 provider is owner-run validation (MG-181: one owner-approved run with Claude and with a local Qwen model recorded).
 
 ## Model providers (studio)
 
-1. **Choose a network mode first.** Networking is off by default. In the *Models* panel choose *Local only* (a
-   server on this computer, for example LM Studio) or *Approved remote* (HTTPS hosts on the allowlist, for example
-   the Claude API). Nothing is contacted when you only enter a URL. See [security](../lab/engineering/security/security.md#defaults).
-2. **Claude.** Store an API key in Windows Credential Manager from the *Models* panel, or load a key file you keep
+1. **Connect in one step.** **File > Connect AI...** connects Claude with only your API key, or offers a model
+   running on this computer; nothing is sent until you agree
+   ([connect Claude in one step](provider-operations.md#connect-claude-in-one-step-mg-587)). The steps below are the
+   advanced path.
+2. **Network mode.** Networking is off by default. In *AI providers > Setup* (the Models panel) choose *Local only
+   (this machine)* (a server on this computer, for example LM Studio) or *Approved remote providers (HTTPS
+   allowlist)* (HTTPS hosts on the allowlist, for example the Claude API). Nothing is contacted when you only enter a URL. See [security](../lab/engineering/security/security.md#defaults).
+3. **Claude.** Store an API key in Windows Credential Manager from the same panel, or load a key file you keep
    outside version control ([key files](provider-operations.md#claude-api-keys-from-a-key-file-mg-169mg-172-amendment)).
    Keys are shown masked and redacted from every log. Each destination and model asks for consent before the first
    request.
-3. **Local model.** Any OpenAI-compatible server on this computer works. For LM Studio, start its server and choose
+4. **Local model.** Any OpenAI-compatible server on this computer works. For LM Studio, start its server and choose
    the LM Studio preset ([local models with LM Studio](provider-operations.md#local-models-with-lm-studio-mg-178)). A
    local server needs no consent and no key. Tested example: `qwen/qwen3.8-27b` in LM Studio (MG-128, MG-181);
    license Apache-2.0 as stated on its official model card, <https://huggingface.co/Qwen/Qwen3.8-27B>.
-4. **Budgets and limits.** Requests are limited by time, tokens, rate and cost; see
+5. **Budgets and limits.** Requests are limited by time, tokens, rate and cost; see
    [cost and rate budget](provider-operations.md#cost-and-rate-budget-mg-176) and
    [resilience](provider-operations.md#provider-resilience-mg-177). A provider is never used as a silent fallback.
-5. **Privacy and audit.** What is sent, retained and logged is described in
+6. **Privacy and audit.** What is sent, retained and logged is described in
    [privacy and retention](provider-operations.md#privacy-and-retention-mg-179) and
    [session audit and replay](provider-operations.md#session-audit-and-replay-mg-180).
 
@@ -53,13 +58,13 @@ and export need `--grant export.render`. Every tool, its capabilities and its si
 [the protocol page](../mcp/protocol.md#tools-mg-183).
 
 **Registering the server in a host.** Use absolute paths and a dedicated workspace folder; the recipe for Claude
-Desktop and Claude Code is in [registering the server](../mcp/protocol.md#registering-the-server-mg-198).
-A host-configuration helper, tool fuzzing and quotas, the tool-count target and an end-to-end host run are
-still being implemented (MG-198..MG-201); until they land, configure the host by hand as shown there.
+Desktop and Claude Code is in [registering the server](../mcp/host-configuration.md).
+`midigenesis_mcp --print-config claude-code|mcp-json|claude-desktop|all` prints the host configuration for you
+(MG-198); tool bounds and quotas, the tool-count target and an end-to-end session are described in
+[the protocol page](../mcp/protocol.md#bounds-quotas-and-fuzzing-mg-199).
 
-## What is not available yet
+## Status
 
-- Agent coordination, critique iteration, context compression and the composer session UI (MG-218..MG-221) are
-  pending; the role profiles of MG-203..MG-217 are on main.
-- The provider studio and composer workbench screens (MG-292, MG-293) are pending.
-- Real provider smoke runs (MG-181) and cloud integration regression (MG-298) are owner-run or pending.
+- The role profiles (MG-203..MG-217), agent coordination, critique iteration, context compression and the composer
+  session UI (MG-218..MG-221), the provider studio and the composer workbench (MG-292, MG-293) have passed their gates.
+- One owner-approved real provider smoke run (MG-181) and the cloud integration regression (MG-298) have passed.

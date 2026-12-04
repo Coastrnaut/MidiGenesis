@@ -65,6 +65,9 @@ if(Python3_EXECUTABLE)
 endif()
 # MG-648 (R6-027): `export` writes export_report.json equal to the golden report of the planted fixture, prints the
 # export_report/export_drop lines, and a removed golden item is detected.
+# Version note (chore RP-178 F3-03, 2026-12-04): with SMF export version 3 the golden's D dorian key_change detail reads
+# "written as a minor key signature (A minor, no sharps or flats); the exact key is kept in an mg:key text event"
+# (was "written as a major key signature"); every other item is unchanged.
 if(Python3_EXECUTABLE)
   add_test(NAME cli.r6_export_report COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/r6_export_report_check.py"
            $<TARGET_FILE:midigenesis> "${MG_FIXTURE_DIR}/r6_export/planted.mgproj" "${MG_FIXTURE_DIR}/r6_export/planted.export_report.json"
@@ -218,4 +221,20 @@ if(MIDIGENESIS_BUILD_QT AND TARGET midigenesis_ws_mcp AND TARGET mg_ws_cli)
     add_test(NAME cli.r6_ws_promote_merge COMMAND mg_qt_tests r6_ws_promote_merge)
     set_tests_properties(cli.r6_ws_promote_merge PROPERTIES RUN_SERIAL TRUE TIMEOUT 600
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()
+# Research bug audit RP-178 F6-01/F6-02: every legacy command has an option table; a value option without a value and
+# an unknown or misspelled option exit 2 naming the option (with a near-match hint) and write nothing.
+if(Python3_EXECUTABLE)
+    foreach(_case needs-value unknown)
+        string(REPLACE "-" "_" _case_id "${_case}")
+        if(_case STREQUAL "needs-value")
+            set(_name cli.option_needs_value)
+        else()
+            set(_name cli.unknown_option)
+        endif()
+        add_test(NAME ${_name}
+            COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/cli_option_check.py" legacy ${_case}
+                    $<TARGET_FILE:midigenesis> "${CMAKE_CURRENT_BINARY_DIR}/cli_option_${_case_id}")
+        set_tests_properties(${_name} PROPERTIES PASS_REGULAR_EXPRESSION "cli_option_check: OK" TIMEOUT 600)
+    endforeach()
 endif()
