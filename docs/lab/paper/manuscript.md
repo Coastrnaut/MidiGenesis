@@ -219,8 +219,9 @@ The engines are seeded C++ generators: 292 strategies and 52 genre profiles in t
 typed parameters with declared ranges. An exploratory lab sweep found that 5 of 7 lead engines largely ignore the
 chord under each note and that fractional values for integer parameters are truncated without warning, which shaped
 X3. Genre tempo ranges were handled inconsistently across generation, the genre specialist and the AI layer. Rules
-make written constraints hold by construction, at the cost of encoding them by hand (Fernández and Vico 2013;
-Herremans et al. 2017; Appendix C.2).
+make written constraints hold by construction when they are encoded as hard constraints, at the cost of encoding
+them by hand (Fernández and Vico 2013; Herremans et al. 2017; Appendix C.2); rules encoded as soft objectives are only
+minimised (Herremans and Sörensen 2013).
 
 ### 3.4 Provider layer (implemented, tested-repo, observed)
 
@@ -786,6 +787,7 @@ identified and read are in Appendix J.3.
 - Jan Hajic jr., Jiri Novotny, Pavel Pecina and Jaroslav Pokorny (2016). Further Steps Towards a Standard Testbed for Optical Music Recognition. Proceedings of the 17th International Society for Music Information Retrieval Conference (ISMIR 2016), New York, pp. 157-163. doi:10.5281/zenodo.1418160.
 - Dorien Herremans, Ching-Hua Chuan and Elaine Chew (2017). A Functional Taxonomy of Music Generation Systems. ACM Computing Surveys 50(5):69:1-69:30. doi:10.1145/3108242; arXiv:1812.04186.
 - Dorien Herremans and Elaine Chew (2019). MorpheuS: Generating Structured Music with Constrained Patterns and Tension. IEEE Transactions on Affective Computing 10(4):510-523. doi:10.1109/TAFFC.2017.2737984; arXiv:1812.04832.
+- Dorien Herremans and Kenneth Sörensen (2013). Composing fifth species counterpoint music with a variable neighborhood search algorithm. Expert Systems with Applications 40(16):6427-6437. doi:10.1016/j.eswa.2013.05.071.
 - Jie Huang, Xinyun Chen, Swaroop Mishra, Huaixiu Steven Zheng, Adams Wei Yu, Xinying Song, et al. (2024). Large Language Models Cannot Self-Correct Reasoning Yet. ICLR 2024. arXiv:2310.01798.
 - Paul Hudak (2012). The Haskell School of Music: From Signals to Symphonies. Version 2.4 (author draft, 22 February 2012), Yale University. https://www.cs.yale.edu/homes/hudak/Papers/HSoM.pdf.
 - Natasha Jaques, Shixiang Gu, Dzmitry Bahdanau, Jose Miguel Hernandez-Lobato, Richard E. Turner and Douglas Eck (2017). Sequence Tutor: Conservative Fine-Tuning of Sequence Generation Models with KL-control. ICML 2017, PMLR 70. arXiv:1611.02796.
@@ -937,7 +939,10 @@ LLM-authored plans improve brief adherence or the music is untested.
 
 **C.2 Engines.** In small studies, some explicit parameters of training-free procedural generators, such as affect
 settings or target tension profiles, shifted output as intended (Herremans and Chew 2019; Wallis et al. 2011; Agres
-et al. 2023). Parameters interact, and such checks certify compliance, not quality. Measured gains in text-to-music
+et al. 2023). Parameters interact, and such checks certify compliance, not quality. The one direct measurement we found splits
+the same way: in a training-free counterpoint generator, the rules written as hard constraints held by construction,
+while no reported result of a 2,304-run experiment satisfied all 38 rules written as soft objectives (Herremans
+and Sörensen 2013). Measured gains in text-to-music
 adherence mostly come from trained models. A checked or verifier-trained LLM is an alternative to a procedural
 realiser, and the two have never been compared.
 
@@ -1230,8 +1235,8 @@ that 5 of 7 lead engines largely ignore the chord under each note, and that frac
 are truncated without warning; the same truncation shaped X3 (Section 5.3). Genre tempo ranges were handled
 inconsistently: generation treats them as soft, the genre specialist checks tempo against the preset range with a
 0.01 BPM tolerance and proposes a clamp, and the AI layer warns only beyond ±10%. The engines need no model training. Rules
-encode known constraints, so written constraints hold by construction, at the cost of encoding them by hand
-(Fernández and Vico 2013; Herremans et al. 2017). Appendix C.2 summarises the evidence on parameter control.
+encode known constraints, so written constraints hold by construction when encoded as hard constraints, at the cost of
+encoding them by hand (Fernández and Vico 2013; Herremans et al. 2017). Appendix C.2 summarises the evidence on parameter control.
 Section 5.3 shows how far parameter control holds for two of our parameters.
 
 ### E.4 Provider layer (implemented, tested-repo, observed)
@@ -2261,7 +2266,8 @@ Authors, affiliations, repository URL and the venue-required statement on AI ass
   Appendix G.7 for the point it supports; Hudak (2012) is cited in Section 2.6 as related work only (reviewed in
   `lit/review-round11-C03.json` as accurate but bearing on no C03 reason, not counted). Anders (2007), Keller and
   Morrison (2007) and Pachet and Roy (2001) are counted C03-R1 links (supports, indirect; `lit/C03.json`,
-  `lit/review-round11-C03.json`). The compared systems' identifiers come from `novelty-matrix.md` and Allmendinger's
+  `lit/review-round11-C03.json`); Herremans and Sörensen (2013) is the one direct C03-R1 link (qualifies; accepted
+  manuscript read). The compared systems' identifiers come from `novelty-matrix.md` and Allmendinger's
   from `counterarguments.md`; these are not in `bibliography.bib`. Provenance notes (which version was read, where venue
   details came from) are kept in `lit/*.json`, not in the reference entries. The 2021 ISMIR paper by S. Dai, Jin, Gomes and Dannenberg was removed from the list in
   pass 3 because no passage cites it.
