@@ -28,3 +28,5 @@ tests/fixtures/r6_decompile_overlap/** -text
 # MG-659 (R6-004) frozen main fixture set: hashes in manifest.json are taken over the exact LF bytes
 tests/fixtures/r6/main/** -text
 tests/fixtures/r6/manifest.json -text
+# MG-841: the recorded run-gates.ps1 manifest (BOM, CRLF) and its command list are compared as written
+tests/r6/gate_workflow/fixtures/* -text
