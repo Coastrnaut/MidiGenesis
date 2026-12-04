@@ -81,7 +81,7 @@ ledger records.
 | MG-640 | Song and album guide | pass | Song and album guide with checker; merged; recorded on batch gate 20261203T181655Z. |
 | MG-641 | Round 5 scripted journeys | pass |  Scripted Round 5 journeys (song, album, campaign, offline fallback) over the shipped binaries; recorded on batch gate 20261203T162753Z. |
 | MG-642 | Real song production check | pass | Real production run 2026-12-03 under the owner cap (Claude 0.93 USD, local Qwen): brief done, song exported; one held S5b request (schema fix 7aedb502) retried once by the owner-approved resolve; recorded with the real sub-gate. |
-| MG-643 | Round 5 integration and reconciliation | in progress | This handoff, the checker and the Round 5 summary in the final reconciliation; the lead runs the final gate and records last. |
+| MG-643 | Round 5 integration and reconciliation | pass | This handoff, the checker and the Round 5 summary in the final reconciliation; recorded on the final Round 5 gate 20261204T045912Z (471cae06). |
 
 ## Owner holds
 

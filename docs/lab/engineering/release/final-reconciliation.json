@@ -1,8 +1,8 @@
 {
   "schema": "midigenesis.final_reconciliation",
   "version": 1,
-  "revision": "dbe635bb1e95c6dbd3f065dff106e7eb0821be89",
-  "result": "incomplete",
+  "revision": "8607296496cb43d197e46d177dd649e2c67f748d",
+  "result": "complete",
   "plan_count": 643,
   "ledger_count": 643,
   "spec_dirs": {
@@ -14,8 +14,7 @@
   },
   "states": {
     "blocked": 2,
-    "pass": 640,
-    "pending": 1
+    "pass": 641
   },
   "not_passed": [
     {
@@ -29,18 +28,12 @@
       "name": "Release candidate",
       "state": "blocked",
       "spec_dir": null
-    },
-    {
-      "id": "MG-643",
-      "name": "Round 5 integration and reconciliation",
-      "state": "pending",
-      "spec_dir": true
     }
   ],
   "evidence": {
-    "passed": 640,
-    "checks_verified": 4540,
-    "logs_verified": 430,
+    "passed": 641,
+    "checks_verified": 4546,
+    "logs_verified": 436,
     "real_passes": 16,
     "round1_outside_history": 130,
     "round1_revisions_outside_history": 15
@@ -469,16 +462,15 @@
     "note": "none: the ledger declares the Round 3 extension (ledger round5: 611 + 32)"
   },
   "history": {
-    "revision": "dbe635bb1e95c6dbd3f065dff106e7eb0821be89",
-    "commits": 1968,
+    "revision": "8607296496cb43d197e46d177dd649e2c67f748d",
+    "commits": 2042,
     "attribution_findings": 0,
     "wording_findings": 0
   },
   "errors": [],
   "next_actions": [
-    "Lead: release readiness verdict is no-go (areas: workspace go, provider go, performance no-go, accessibility go, faults go, journeys go, docs go, ci no-go, licensing hold, round4 go, round5 pending); see docs/lab/engineering/release/release-readiness.md. Release stays on HOLD.",
-    "Lead: land, gate and record MG-643 (Round 5 integration and reconciliation); ledger state is pending.",
-    "Lead: after the last feature is recorded on clean main, run `python -I scripts/final_reconcile.py verify --require-complete`, then `write`, commit the report and run `check`.",
+    "Lead: release readiness verdict is no-go (areas: workspace go, provider go, performance no-go, accessibility go, faults go, journeys go, docs go, ci no-go, licensing hold, round4 go, round5 go); see docs/lab/engineering/release/release-readiness.md. Release stays on HOLD.",
+    "Lead: after any ledger change run `python -I scripts/final_reconcile.py write`, commit the report and confirm `check` passes.",
     "Owner: MG-092 real-validation sub-gate 'real rendered audio comparison' is pending: Synth renders and descriptors are real computation; cross-engine listening comparison with approved instruments not yet performed",
     "Owner: MG-099 real-validation sub-gate 'real audio device smoke' is pending: Real default output smoke: device 'Remote Audio' (remote-session redirection) started and consumed 142404 bytes; audibility not confirmed by a human; local speaker test pending",
     "Owner: MG-123 real-validation sub-gate 'clean Windows VM launch' is pending: Clean-PATH launch of the installed package and extracted ZIP passed on the dev host; a run on a clean Windows VM without Qt/VS installed has not been performed (owner action).",
@@ -571,11 +563,10 @@
       "ids": "MG-612..MG-643",
       "plan": "docs/lab/engineering/autocreator.md",
       "states": {
-        "pass": 31,
-        "pending": 1
+        "pass": 32
       },
-      "passed": 31,
-      "source_revisions": 3
+      "passed": 32,
+      "source_revisions": 4
     }
   ],
   "evidence_index": {
@@ -603,7 +594,7 @@
       "ci": "no-go",
       "licensing": "hold",
       "round4": "go",
-      "round5": "pending"
+      "round5": "go"
     },
     "owner_pending": 13,
     "errors": 0
@@ -739,18 +730,11 @@
     "ids": "MG-612..MG-643",
     "count": 32,
     "states": {
-      "pass": 31,
-      "pending": 1
+      "pass": 32
     },
-    "passed": 31,
-    "open": [
-      {
-        "id": "MG-643",
-        "name": "Round 5 integration and reconciliation",
-        "state": "pending"
-      }
-    ],
-    "result": "incomplete",
+    "passed": 32,
+    "open": [],
+    "result": "complete",
     "real_subgates": [
       {
         "id": "MG-642",
