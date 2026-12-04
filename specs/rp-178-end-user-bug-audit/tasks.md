@@ -16,22 +16,22 @@ B = `docs/lab/eng-support/bug-audit/`. Tests: none requested (doc-only); format 
 
 Independent test: every finding in an area file has the 8 fields and a run or trace reproduction.
 
-- [ ] T004 [P] [US1] Area 1 audit (first run, start screen, provider setup, consent, offline fallback) in B/area-1-first-run.md
-- [ ] T005 [P] [US1] Area 2 audit (workspace editing, locks, undo/redo, save/reopen, archive, crash recovery) in B/area-2-workspace.md
-- [ ] T006 [P] [US1] Area 3 audit (MIDI import/export, render, file formats) in B/area-3-midi-render.md
-- [ ] T007 [P] [US1] Area 4 audit (MGL parse, compile, lint, diagnostics, guide) in B/area-4-mgl.md
-- [ ] T008 [P] [US1] Area 5 audit (orchestration, roles, budget, cancellation, errors; mock providers only) in B/area-5-orchestration.md
-- [ ] T009 [P] [US1] Area 6 audit (studio CLI, workspace CLI, MCP servers: help, exit codes, errors; include lead "studio --help opens a window") in B/area-6-cli-mcp.md
-- [ ] T010 [P] [US1] Area 8 audit (user docs and in-app help versus behaviour) in B/area-8-docs.md
-- [ ] T011 [US1] Lead re-runs every [blocker]/[major] reproduction and records confirmed/downgraded/withdrawn with reason in B/verification.md (FR-006)
-- [ ] T012 [US1] Lead dedups all findings against docs/lab/engineering/rounds/round6/round6-plan.md, docs/lab/engineering/rounds/round7/backlog.md and the four chores; merges cross-area duplicates in B/verification.md (FR-005)
+- [X] T004 [P] [US1] Area 1 audit (first run, start screen, provider setup, consent, offline fallback) in B/area-1-first-run.md
+- [X] T005 [P] [US1] Area 2 audit (workspace editing, locks, undo/redo, save/reopen, archive, crash recovery) in B/area-2-workspace.md
+- [X] T006 [P] [US1] Area 3 audit (MIDI import/export, render, file formats) in B/area-3-midi-render.md
+- [X] T007 [P] [US1] Area 4 audit (MGL parse, compile, lint, diagnostics, guide) in B/area-4-mgl.md
+- [X] T008 [P] [US1] Area 5 audit (orchestration, roles, budget, cancellation, errors; mock providers only) in B/area-5-orchestration.md
+- [X] T009 [P] [US1] Area 6 audit (studio CLI, workspace CLI, MCP servers: help, exit codes, errors; include lead "studio --help opens a window") in B/area-6-cli-mcp.md
+- [X] T010 [P] [US1] Area 8 audit (user docs and in-app help versus behaviour) in B/area-8-docs.md
+- [X] T011 [US1] Lead re-runs every [blocker]/[major] reproduction and records confirmed/downgraded/withdrawn with reason in B/verification.md (FR-006)
+- [X] T012 [US1] Lead dedups all findings against docs/lab/engineering/rounds/round6/round6-plan.md, docs/lab/engineering/rounds/round7/backlog.md and the four chores; merges cross-area duplicates in B/verification.md (FR-005)
 
 ## Phase 4: User Story 2 - coverage map (P1)
 
 Independent test: every flow row has a coverage value; every `none` row has a proposed test.
 
-- [ ] T013 [P] [US2] Area 7 coverage map across all flows (tests named by CTest/test-case name) in B/area-7-coverage.md
-- [ ] T014 [US2] Lead adds flows listed in areas 1-6 and 8 that area 7 missed, in B/verification.md coverage addendum
+- [X] T013 [P] [US2] Area 7 coverage map across all flows (tests named by CTest/test-case name) in B/area-7-coverage.md
+- [X] T014 [US2] Lead adds flows listed in areas 1-6 and 8 that area 7 missed, in B/verification.md coverage addendum
 
 ## Phase 5: User Story 3 - handoff (P2)
 
@@ -42,7 +42,7 @@ Independent test: every verified, non-duplicate finding appears in the handoff t
 
 ## Phase 6: Polish & close
 
-- [ ] T017 Write B/summary.md (counts by severity x area, coverage totals, leads, handoff) (FR-008)
+- [X] T017 Write B/summary.md (counts by severity x area, coverage totals, leads, handoff) (FR-008)
 - [ ] T018 Write specs/rp-178-end-user-bug-audit/status.md
 - [ ] T019 Mark RP-178 done in docs/lab/paper/ledger.json
 - [ ] T020 Run quickstart checks 2-7 (finding-field check, verification, coverage, scope diff, checklists) and the quality gate scan
