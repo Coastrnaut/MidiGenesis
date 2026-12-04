@@ -65,7 +65,7 @@ total; `counted_links_hash_verified == counted_links` in docs/lab/paper/sources.
 - [x] T030 [P] [US3] Reviewer per claim with any `changes_counted` defect (independent of that claim's reader): re-read the cached full text of each affected link against the corrected record and write docs/lab/paper/lit/review-round14-CXX.json in the existing review format (reviewer, date, scope, method, full_text, links with identity, locator_checked, finding_accurate, verdict, directness, full_text, notes; reasons, argument_notes, claims, totals); skip when no claim has such a defect; where a reviewer rejects a reader's fix the lead reverts it to the reviewed text with a wording_log entry and notes the disagreement for the summary (spec FR-011)
 - [x] T031 [US3] Lead: from docs/lab/paper run `python -I tools/integrate.py`; confirm no error and record counted total, per-claim counts and any reason whose countable count changed
 - [x] T032 [US3] Lead: from docs/lab/paper run `python -I tools/build_sources.py --offline --pdf-dir C:/GIT/MidiGenesis/docs/lab/pdf`; confirm sources.json summary `counted_links_hash_verified == counted_links`
-- [ ] T033 [US3] Lead: write docs/lab/paper/audit/reread-summary.md: pin; per-claim and total table from `python -I docs/lab/paper/tools/reread_audit.py counts --markdown`; hash failures and resolution; every applied, adapted, obsolete and declined fix (declined with reason); every manuscript change with line, old and new text; round-14 outcomes; counted totals before (373) and after (from T031); links counted after the pin noted as out of scope
+- [x] T033 [US3] Lead: write docs/lab/paper/audit/reread-summary.md: pin; per-claim and total table from `python -I docs/lab/paper/tools/reread_audit.py counts --markdown`; hash failures and resolution; every applied, adapted, obsolete and declined fix (declined with reason); every manuscript change with line, old and new text; round-14 outcomes; counted totals before (373) and after (from T031); links counted after the pin noted as out of scope
 
 **Checkpoint**: US3 complete.
 
@@ -73,13 +73,13 @@ total; `counted_links_hash_verified == counted_links` in docs/lab/paper/sources.
 
 **Independent test**: each audit file has 0..3 opportunities, each with >= 1 work_key and locator (`check` rule 9).
 
-- [ ] T034 [US4] Lead: list all `engineering_opportunities` from the 20 audit files (title, claim, sources) in a section of docs/lab/paper/audit/reread-summary.md headed "Handed to RP-177", deduplicated by title, without acting on them
+- [x] T034 [US4] Lead: list all `engineering_opportunities` from the 20 audit files (title, claim, sources) in a section of docs/lab/paper/audit/reread-summary.md headed "Handed to RP-177", deduplicated by title, without acting on them
 
 ## Phase 6: Polish (lead)
 
-- [ ] T035 Update RP-176 in docs/lab/paper/ledger.json (status, evidence: the 20 audit files, reread-summary.md, regenerated register digest)
-- [ ] T036 Write specs/rp-176-reread-audit/status.md (state, outputs, checks: check --complete line, counted totals, hash verification, checklist counts, tasks done)
-- [ ] T037 Run `grep -c "\- \[ \]" specs/rp-176-reread-audit/checklists/*.md` and confirm 0 for every file
+- [x] T035 Update RP-176 in docs/lab/paper/ledger.json (status, evidence: the 20 audit files, reread-summary.md, regenerated register digest)
+- [x] T036 Write specs/rp-176-reread-audit/status.md (state, outputs, checks: check --complete line, counted totals, hash verification, checklist counts, tasks done)
+- [x] T037 Run `grep -c "\- \[ \]" specs/rp-176-reread-audit/checklists/*.md` and confirm 0 for every file
 
 ## Dependencies
 
