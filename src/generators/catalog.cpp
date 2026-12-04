@@ -387,10 +387,13 @@ void registerBuiltinStrategies(GeneratorRegistry& r) {
         StrategyInfo drumInfo = S("drums_" + style, "Drums: " + style, "drums", kDrums, "General MIDI drum pattern in " + style + " style with accents, ghost notes and a closing fill.",
                                   "Genre drum conventions; original patterns",
                                   {{"energy", 0.0, 1.0, 0.7, drumEnergy(style)},
-                                   {"velocity", 0.25, 1.5, 1.0, "scales every hit velocity (1 = unchanged), independent of the pattern", false, true}});
+                                   {"velocity", 0.25, 1.5, 1.0, "scales every hit velocity (1 = unchanged), independent of the pattern", false, true},
+                                   {"energy_velocity", 0.0, 1.0, 1.0,
+                                    "1 = energy also scales hit velocities continuously; 0 = pattern thresholds only (the full-song engine sets 0 because it "
+                                    "applies its own continuous section dynamics to every engine)", true, true}});
         drumInfo.version = 2;
         add(r, std::move(drumInfo),
-            [style](const StrategyInput& in, RandomStream& rng) -> R { DrumSpec s; s.style = style; s.startBar = in.startBar; s.bars = in.bars; s.energy = in.param("energy"); s.velocityScale = in.param("velocity"); return generateDrums(s, in.ctx, rng); });
+            [style](const StrategyInput& in, RandomStream& rng) -> R { DrumSpec s; s.style = style; s.startBar = in.startBar; s.bars = in.bars; s.energy = in.param("energy"); s.velocityScale = in.param("velocity"); s.energyVelocity = in.param("energy_velocity") >= 0.5; return generateDrums(s, in.ctx, rng); });
     }
     // ---------------- rhythm family (MG-038..MG-040) ----------------
     add(r, S("euclidean_melody", "Euclidean melody", "rhythm", kLead, "Sixteenth-note Euclidean onset pattern E(k,16) carrying a stepwise scale walk on its onsets.",
