@@ -74,14 +74,16 @@ def version_json(exe):
 
 
 def capture(cmake, source, directory, env):
-    r = run([cmake, f"-DMG_PROVENANCE_DIR={directory}", "-P", Path(source) / "cmake" / "MidiGenesisBuildProvenance.cmake"], env=env)
+    git = os.environ.get("MG_GIT") or shutil.which("git")
+    pre = [f"-DGIT_EXECUTABLE={git}"] if git else []  # the git the build found; ctest's PATH may not list it
+    r = run([cmake, *pre, f"-DMG_PROVENANCE_DIR={directory}", "-P", Path(source) / "cmake" / "MidiGenesisBuildProvenance.cmake"], env=env)
     m = re.search(r"MG_SOURCE_COMMIT=(\S+)", r.stdout + r.stderr)
     check(r.returncode == 0 and m is not None, f"capture script failed: {r.returncode} {r.stderr.strip()[:200]}")
     return m.group(1) if m else ""
 
 
 def check_capture(cmake, source, work):
-    git = shutil.which("git")
+    git = os.environ.get("MG_GIT") or shutil.which("git")  # MG_GIT: the git CMake found (ctest PATH may not list it)
     base = Path(tempfile.mkdtemp(prefix="r6vj-", dir=work))
     repo = base / "repo"
     repo.mkdir()

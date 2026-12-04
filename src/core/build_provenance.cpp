@@ -25,7 +25,11 @@ std::string fpMode() {
 #else
     const std::string_view configured = MG_BUILD_FP_FLAG;
     if (configured == "precise" || configured == "fast" || configured == "strict") return std::string(configured);
+#if defined(_MSC_VER)
+    return "precise";  // no /fp option and no _M_FP_* macro: MSVC compiles with its documented default, /fp:precise
+#else
     return "unknown";
+#endif
 #endif
 }
 
