@@ -7,6 +7,7 @@
 #include <filesystem>
 #include <set>
 #include <sstream>
+#include <tuple>
 
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/project.h"
@@ -196,8 +197,22 @@ std::string tempoDirection(double bpm, Tick offset) {
 }
 }  // namespace
 
+namespace {
+std::string fmt2(double v) {
+    char b[32];
+    std::snprintf(b, sizeof b, "%.2f", v);
+    return b;
+}
+std::string keyName(const KeySignature& k) { return theory::spellPitchClass(k.tonic, false) + " " + k.scale; }
+}  // namespace
+
 Result<MusicXmlReport> toMusicXml(const Composition& c) {
     MusicXmlReport rep;
+    // MG-648: every category insert below also records its items (rep.drops) for the export report.
+    auto drop = [&rep](std::string kind, std::string disposition, int track, std::string trackName, Tick tick, int pitch, std::string detail) {
+        rep.drops.push_back({"score.musicxml", std::move(kind), std::move(disposition), track, std::move(trackName), tick, pitch, std::move(detail)});
+    };
+    auto trackLabel = [](const Track& t) { return t.name.empty() ? roleName(t.role) : t.name; };
     const int div = c.timeMap.ppq();
     int bars = std::max(1, c.totalBars());
     std::set<std::string> unsupported;
@@ -206,23 +221,39 @@ Result<MusicXmlReport> toMusicXml(const Composition& c) {
     const Tick endOfScore = c.timeMap.barToTick(bars);
     std::vector<TempoChange> laterTempi;  // written into the first part, in the measure (and position) where they fall
     for (const auto& tc : c.timeMap.tempos()) {
-        if (std::abs(tc.bpm() - std::round(tc.bpm())) > 0.01) unsupported.insert("tempo values rounded to whole BPM");
+        const bool after = tc.tick > 0 && tc.tick >= endOfScore;
+        if (std::abs(tc.bpm() - std::round(tc.bpm())) > 0.01) {
+            unsupported.insert("tempo values rounded to whole BPM");
+            if (!after) drop("tempo_change", "changed", -1, "", tc.tick, -1, "tempo " + fmt2(tc.bpm()) + " BPM written as " + std::to_string(std::lround(tc.bpm())) + " BPM");
+        }
         if (tc.tick <= 0) continue;
-        if (tc.tick >= endOfScore) { unsupported.insert("tempo change after the last measure not exported"); continue; }
+        if (after) {
+            unsupported.insert("tempo change after the last measure not exported");
+            drop("tempo_change", "dropped", -1, "", tc.tick, -1, "tempo " + fmt2(tc.bpm()) + " BPM at tick " + std::to_string(tc.tick) + " is after the last measure (" + std::to_string(bars) + " bars)");
+            continue;
+        }
         laterTempi.push_back(tc);
     }
     std::sort(laterTempi.begin(), laterTempi.end(), [](const TempoChange& a, const TempoChange& b) { return a.tick < b.tick; });
     for (const auto& k : c.keyChanges)
-        if (k.bar >= bars) unsupported.insert("key change after the last measure not exported");
+        if (k.bar >= bars) {
+            unsupported.insert("key change after the last measure not exported");
+            drop("key_change", "dropped", -1, "", c.timeMap.barToTick(k.bar), -1, "key change to " + keyName(k.key) + " at bar " + std::to_string(k.bar + 1) + " is after the last measure (" + std::to_string(bars) + " bars)");
+        }
     std::ostringstream x;
     x << "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"no\"?>\n"
       << "<!DOCTYPE score-partwise PUBLIC \"-//Recordare//DTD MusicXML 4.0 Partwise//EN\" \"http://www.musicxml.org/dtds/partwise.dtd\">\n"
       << "<score-partwise version=\"4.0\">\n<work><work-title>" << xmlEscape(c.title) << "</work-title></work>\n"
       << "<identification><encoding><software>MidiGenesis " << MIDIGENESIS_VERSION << "</software></encoding></identification>\n<part-list>\n";
     std::vector<const Track*> parts;
-    for (const auto& t : c.tracks) {
+    for (std::size_t ti = 0; ti < c.tracks.size(); ++ti) {
+        const Track& t = c.tracks[ti];
         if (t.notes.empty()) continue;
-        if (t.role == TrackRole::Drums || t.role == TrackRole::Percussion) { unsupported.insert("percussion tracks are not exported to MusicXML"); continue; }
+        if (t.role == TrackRole::Drums || t.role == TrackRole::Percussion) {
+            unsupported.insert("percussion tracks are not exported to MusicXML");
+            drop("percussion_track", "dropped", static_cast<int>(ti), trackLabel(t), -1, -1, std::to_string(t.notes.size()) + " notes of a percussion track not written");
+            continue;
+        }
         parts.push_back(&t);
     }
     for (std::size_t i = 0; i < parts.size(); ++i) {
@@ -235,13 +266,26 @@ Result<MusicXmlReport> toMusicXml(const Composition& c) {
     x << "</part-list>\n";
     for (std::size_t pi = 0; pi < parts.size(); ++pi) {
         const Track& t = *parts[pi];
+        const int tIdx = static_cast<int>(parts[pi] - c.tracks.data());
+        const std::string tName = trackLabel(t);
         std::vector<int> pitches;
         for (auto& n : t.notes) pitches.push_back(n.pitch);
         std::nth_element(pitches.begin(), pitches.begin() + static_cast<std::ptrdiff_t>(pitches.size() / 2), pitches.end());
         bool bass = pitches[pitches.size() / 2] < 55;
-        for (auto& n : t.notes) if (n.start % std::max(1, div / 8) != 0) { unsupported.insert("microtiming quantized to 1/32 notes"); break; }
-        if (!t.controls.empty()) unsupported.insert("controllers (CC, pitch bend, aftertouch) not represented");
+        {
+            std::size_t offGrid = 0;
+            for (auto& n : t.notes) if (n.start % std::max(1, div / 8) != 0) ++offGrid;
+            if (offGrid) {
+                unsupported.insert("microtiming quantized to 1/32 notes");
+                drop("microtiming", "changed", tIdx, tName, -1, -1, std::to_string(offGrid) + " note onsets quantized to 1/32 notes");
+            }
+        }
+        if (!t.controls.empty()) {
+            unsupported.insert("controllers (CC, pitch bend, aftertouch) not represented");
+            drop("controllers", "dropped", tIdx, tName, -1, -1, std::to_string(t.controls.size()) + " controller events not written");
+        }
         unsupported.insert("note velocities not represented (no dynamics markings exported)");
+        drop("velocities", "dropped", tIdx, tName, -1, -1, "velocities of " + std::to_string(t.notes.size()) + " notes not written (no dynamics markings)");
         // Build note groups by onset (quantized to 1/32), clipped to the next onset for notation.
         Tick q = std::max(1, div / 8);
         std::map<Tick, std::vector<const Note*>> groups;
@@ -251,13 +295,26 @@ Result<MusicXmlReport> toMusicXml(const Composition& c) {
         for (auto it = groups.begin(); it != groups.end(); ++it) {
             Tick dur = 0;
             for (auto* n : it->second) dur = std::max(dur, std::max<Tick>(q, (n->duration + q / 2) / q * q));
-            for (auto* n : it->second)
-                if (std::max<Tick>(q, (n->duration + q / 2) / q * q) != dur) { unsupported.insert("notes starting together with different lengths notated with the longest length"); break; }
+            for (auto* n : it->second) {
+                const Tick own = std::max<Tick>(q, (n->duration + q / 2) / q * q);
+                if (own != dur) {
+                    unsupported.insert("notes starting together with different lengths notated with the longest length");
+                    drop("chord_duration", "changed", tIdx, tName, it->first, n->pitch,
+                         "note " + std::to_string(n->id) + " length " + std::to_string(own) + " notated as " + std::to_string(dur) + " ticks");
+                }
+            }
             auto nx = std::next(it);
-            if (nx != groups.end() && it->first + dur > nx->first) { dur = nx->first - it->first; unsupported.insert("overlapping notes in one part truncated for notation"); }
+            if (nx != groups.end() && it->first + dur > nx->first) {
+                drop("overlap_truncated", "changed", tIdx, tName, it->first, -1,
+                     "onset length " + std::to_string(dur) + " notated as " + std::to_string(nx->first - it->first) + " ticks before the next onset at tick " + std::to_string(nx->first));
+                dur = nx->first - it->first;
+                unsupported.insert("overlapping notes in one part truncated for notation");
+            }
             std::vector<int> ps;
             for (auto* n : it->second) ps.push_back(n->pitch);
             std::sort(ps.begin(), ps.end());
+            for (std::size_t k = 1; k < ps.size(); ++k)
+                if (ps[k] == ps[k - 1]) drop("duplicate_pitch", "dropped", tIdx, tName, it->first, ps[k], "a second note of pitch " + std::to_string(ps[k]) + " at this onset merged into one note");
             const std::size_t before = ps.size();
             ps.erase(std::unique(ps.begin(), ps.end()), ps.end());
             if (ps.size() != before) unsupported.insert("duplicate pitches at one onset merged into one note");
@@ -323,7 +380,10 @@ Result<MusicXmlReport> toMusicXml(const Composition& c) {
                         else if (art == Articulation::Accent) notations += "<articulations><accent/></articulations>";
                         else if (art == Articulation::Tenuto) notations += "<articulations><tenuto/></articulations>";
                         else if (art == Articulation::Marcato) notations += "<articulations><strong-accent/></articulations>";
-                        else if (art == Articulation::Legato) unsupported.insert("legato articulation not represented");
+                        else if (art == Articulation::Legato) {
+                            unsupported.insert("legato articulation not represented");
+                            drop("legato", "dropped", tIdx, tName, pos, -1, "legato articulation not written");
+                        }
                     }
                     if (!notations.empty()) x << "<notations>" << notations << "</notations>";
                     x << "</note>\n";
@@ -509,9 +569,66 @@ ReproCheck reproduce(const Json& m, const std::string& expected) {
 }
 
 // ---------------- MG-648 (R6-027) ----------------
-std::map<std::string, int> ExportDropReport::counts() const { return {}; }  // stub (test-first)
-Json ExportDropReport::toJson() const { return Json::object(); }            // stub (test-first)
-ExportDropReport makeExportDropReport(const MusicXmlReport*, const std::vector<std::pair<std::string, midi::SmfExportReport>>&) { return {}; }
+std::map<std::string, int> ExportDropReport::counts() const {
+    std::map<std::string, int> n;
+    for (const auto& d : items) ++n[d.kind];
+    return n;
+}
+
+Json ExportDropReport::toJson() const {
+    Json j = Json::object();
+    j["schema"] = "midigenesis.export_report";
+    j["version"] = 1;
+    Json arr = Json::array();
+    auto orNull = [](std::int64_t v) { return v < 0 ? Json(nullptr) : Json(v); };
+    for (const auto& d : items) {
+        Json e = Json::object();
+        e["target"] = d.target;
+        e["kind"] = d.kind;
+        e["disposition"] = d.disposition;
+        e["track"] = orNull(d.track);
+        e["trackName"] = d.trackName;
+        e["tick"] = orNull(d.tick);
+        e["pitch"] = orNull(d.pitch);
+        e["detail"] = d.detail;
+        arr.push(e);
+    }
+    j["items"] = arr;
+    Json cnt = Json::object();
+    for (const auto& [k, v] : counts()) cnt[k] = v;
+    j["counts"] = cnt;
+    j["total"] = static_cast<std::int64_t>(items.size());
+    Json st = Json::object();
+    st["checked"] = musicxmlStructureChecked;
+    Json issues = Json::array();
+    for (const auto& i : musicxmlStructureIssues) issues.push(i);
+    st["issues"] = issues;
+    j["musicxmlStructure"] = st;
+    return j;
+}
+
+ExportDropReport makeExportDropReport(const MusicXmlReport* score, const std::vector<std::pair<std::string, midi::SmfExportReport>>& midiFiles) {
+    ExportDropReport r;
+    for (const auto& [target, m] : midiFiles) {
+        const auto lines = m.describe();
+        for (std::size_t i = 0; i < m.rewrites.size(); ++i) {
+            const auto& w = m.rewrites[i];
+            r.items.push_back({target, "same_pitch_overlap", "fixed", w.track, w.trackName, w.earlierStart, w.pitch, lines[i]});
+        }
+        for (const auto& k : m.keyApprox)
+            r.items.push_back({target, "key_change", "changed", -1, "", k.tick, -1,
+                               "key " + keyName(k.key) + " at bar " + std::to_string(k.bar + 1) + " written as a " + (k.writtenMinor ? "minor" : "major") + " key signature"});
+    }
+    if (score) {
+        r.items.insert(r.items.end(), score->drops.begin(), score->drops.end());
+        r.musicxmlStructureChecked = true;
+        r.musicxmlStructureIssues = checkMusicXmlStructure(score->xml);
+    }
+    std::sort(r.items.begin(), r.items.end(), [](const ExportDrop& a, const ExportDrop& b) {
+        return std::tie(a.target, a.track, a.tick, a.pitch, a.kind, a.detail) < std::tie(b.target, b.track, b.tick, b.pitch, b.kind, b.detail);
+    });
+    return r;
+}
 
 // ---------------- MG-103 ----------------
 namespace {
@@ -562,11 +679,16 @@ Result<BundleResult> exportBundle(const Composition& c, const gen::ComposeReques
         char idx[8]; std::snprintf(idx, sizeof idx, "%02zu", i + 1);
         MG_TRY(writeBytes("tracks/" + std::string(idx) + "_" + safeFileName(c.tracks[i].name.empty() ? roleName(c.tracks[i].role) : c.tracks[i].name) + ".mid", trackFile(c, i)));
     }
+    std::vector<std::pair<std::string, midi::SmfExportReport>> midiReports{{"full_composition.mid", midiReport}};  // MG-648
     if (opt.includeVariations)
         for (const auto& v : defaultVariations()) {
             auto var = makeVariation(c, v, opt.variationSeed);
             if (!var) continue;  // role absent or locked: skipped (recorded below)
-            MG_TRY(writeBytes("variations/" + v.name + ".mid", midi::writeSmf(midi::compositionToSmf(var.value()))));
+        {
+            midi::SmfExportReport vr;
+            MG_TRY(writeBytes("variations/" + v.name + ".mid", midi::writeSmf(midi::compositionToSmf(var.value(), midi::SmfExportVersion::V2, &vr))));
+            midiReports.emplace_back("variations/" + v.name + ".mid", std::move(vr));
+        }
         }
     Json structure = Json::object();
     Json secs = Json::array();
@@ -614,6 +736,9 @@ Result<BundleResult> exportBundle(const Composition& c, const gen::ComposeReques
         audioInfo["instrumentSet"] = opt.audioBackend ? opt.audioBackend->name() : std::string(audio::kInstrumentSetId);
     }
     if (musicXml) MG_TRY(writeText("score.musicxml", musicXml->xml));
+    // MG-648 (R6-027): one export report sidecar listing every dropped, changed or fixed detail (never silent).
+    ExportDropReport dropReport = makeExportDropReport(musicXml ? &*musicXml : nullptr, midiReports);
+    MG_TRY(writeText("export_report.json", dropReport.toJson().dump(1) + "\n"));
     std::size_t notes = 0;
     for (auto& t : c.tracks) notes += t.notes.size();
     Json manifest = Json::object();
@@ -644,7 +769,7 @@ Result<BundleResult> exportBundle(const Composition& c, const gen::ComposeReques
     }
     if (hadOld) fs::remove_all(old, ec);
     written.push_back("manifest.json");
-    return BundleResult{pathToUtf8(finalDir), written, sha256Hex(manText), musicXml ? musicXml->unsupported : std::vector<std::string>{}, midiReport.describe()};
+    return BundleResult{pathToUtf8(finalDir), written, sha256Hex(manText), musicXml ? musicXml->unsupported : std::vector<std::string>{}, midiReport.describe(), std::move(dropReport)};
 }
 
 }  // namespace mg::exporter

@@ -69,7 +69,7 @@ struct SmfOverlapRewrite {
     Tick laterStart = 0, laterNewStart = 0;
 };
 // MG-648: a key whose mode the key signature meta event cannot hold (only sharps/flats and a major/minor flag), written
-// as the major or minor signature of the same pitch collection. Exact: major, ionian, minor, aeolian.
+// as the major or minor signature of the same tonic (minor for the minor modes). Exact: major, ionian, minor, aeolian.
 struct SmfKeyApprox {
     Tick tick = 0;
     int bar = 0;
