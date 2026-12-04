@@ -25,6 +25,7 @@ option(MIDIGENESIS_WARNINGS_AS_ERRORS "Treat compiler warnings as errors" ON)
 list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
 include(MidiGenesisCompilerFlags)
 include(MidiGenesisCompilerCache)
+include(MidiGenesisRepoCheck)
 
 if(MIDIGENESIS_BUILD_QT)
     include(MidiGenesisQt)

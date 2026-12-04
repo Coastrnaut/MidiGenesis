@@ -1,0 +1,16 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-8/build/windows-msvc
+    Start 597: test_studio_pages
+1/1 Test #597: test_studio_pages ................   Passed   14.89 sec
+
+100% tests passed out of 1
+
+Total Test time (real) =  15.00 sec
+test_studio_pages exit 0
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-8/build/windows-msvc
+    Start 1144: test_crash_during_approval
+1/1 Test #1144: test_crash_during_approval .......   Passed   27.21 sec
+
+100% tests passed out of 1
+
+Total Test time (real) =  27.32 sec
+test_crash_during_approval exit 0

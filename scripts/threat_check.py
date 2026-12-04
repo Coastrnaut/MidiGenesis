@@ -97,16 +97,17 @@ def registered_tests(root: Path):
         rel = cm.relative_to(root).as_posix()
         if rel.startswith(("build/", ".claude/", "out/")):
             continue
-        names.update(re.findall(r"add_test\s*\(\s*NAME\s+([A-Za-z0-9_.\-]+)", cm.read_text(encoding="utf-8", errors="replace")))
+        names.update(re.findall(r"(?:add_test|mg_add_repo_check)\s*\(\s*NAME\s+([A-Za-z0-9_.\-]+)", cm.read_text(encoding="utf-8", errors="replace")))
     # MG-576: Round 3 tests are registered in tests/*.cmake includes and by mg_add_qtest(<runner> <name> ...), which wraps
     # add_test(NAME ${name}); workspace QtTest suites live in tests/workspace_qt.
-    for cm in list(cmakelists) + list((root / "tests").glob("*.cmake")):
+    # MG-836: mg_add_repo_check(NAME ...) registrations live in tests/repo_check/batches/*.cmake.
+    for cm in list(cmakelists) + list((root / "tests").glob("*.cmake")) + list((root / "tests" / "repo_check").rglob("*.cmake")):
         rel = cm.relative_to(root).as_posix()
         if rel.startswith(("build/", ".claude/", "out/")):
             continue
         text = cm.read_text(encoding="utf-8", errors="replace")
         if cm.suffix == ".cmake":
-            names.update(re.findall(r"add_test\s*\(\s*NAME\s+([A-Za-z0-9_.\-]+)", text))
+            names.update(re.findall(r"(?:add_test|mg_add_repo_check)\s*\(\s*NAME\s+([A-Za-z0-9_.\-]+)", text))
         names.update(n for n in re.findall(r"mg_add_qtest\s*\(\s*(?:mg_\w+_tests\s+)?([A-Za-z0-9_.\-]+)", text) if not n.startswith("$"))
     for f in (root / "tests" / "workspace_qt").glob("test_*.cpp"):
         stems[f.stem] = f

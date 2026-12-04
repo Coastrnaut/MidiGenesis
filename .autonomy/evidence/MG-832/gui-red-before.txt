@@ -1,0 +1,13 @@
+********* Start testing of TestR6ComposerCancel *********
+Config: Using QtTest library 6.11.1, Qt 6.11.1 (x86_64-little_endian-llp64 shared (dynamic) release build; by MSVC 2022), windows 11
+PASS   : TestR6ComposerCancel::initTestCase()
+FAIL!  : TestR6ComposerCancel::cancelStopsRequestInFlight() QTestLib: This test case check ("!svc.isRunning()") failed because the requested timeout (10000 ms) was too short, 24000 ms would have been sufficient this time.
+C:\GIT\MidiGenesis\.claude\worktrees\slot-1\tests\r6\provider_cancel\test_composer_cancel_stops_request.cpp(63) : failure location
+FAIL!  : TestR6ComposerCancel::closeDuringRequestReturns() 'ms < kBoundMs' returned FALSE. (close took 30001 ms)
+C:\GIT\MidiGenesis\.claude\worktrees\slot-1\tests\r6\provider_cancel\test_composer_cancel_stops_request.cpp(94) : failure location
+QWARN  : TestR6ComposerCancel::cancelControlIsAccessible() QFontDatabase: Cannot find font directory C:/GIT/MidiGenesis/.claude/worktrees/slot-1/build/windows-msvc/Release/lib/fonts.
+Note that Qt no longer ships fonts. Deploy some (from https://dejavu-fonts.github.io/ for example) or switch to fontconfig.
+PASS   : TestR6ComposerCancel::cancelControlIsAccessible()
+PASS   : TestR6ComposerCancel::cleanupTestCase()
+Totals: 3 passed, 2 failed, 0 skipped, 0 blacklisted, 60192ms
+********* Finished testing of TestR6ComposerCancel *********
