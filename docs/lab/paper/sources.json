@@ -14,18 +14,18 @@
  ],
  "summary": {
   "works": 627,
-  "works_with_counted_link": 298,
+  "works_with_counted_link": 299,
   "compared_systems": 16,
   "links_total": 471,
   "contrary_entries": 466,
-  "counted_links": 372,
-  "counted_links_with_pdf_url": 355,
-  "counted_links_hash_verified": 372,
+  "counted_links": 373,
+  "counted_links_with_pdf_url": 356,
+  "counted_links_hash_verified": 373,
   "verdicts": {
-   "counted": 372,
+   "counted": 373,
    "contrary": 466,
    "partial": 96,
-   "unreviewed": 3
+   "unreviewed": 2
   },
   "full_text": 620,
   "with_pdf_url": 592,
@@ -14395,7 +14395,7 @@
   },
   {
    "work_key": "doi:10.1016/j.eswa.2013.05.071",
-   "bibkey": null,
+   "bibkey": "Herremans2013composing",
    "authors": "Dorien Herremans; Kenneth Sörensen",
    "title": "Composing fifth species counterpoint music with a variable neighborhood search algorithm",
    "year": 2013,
@@ -14427,9 +14427,9 @@
     {
      "claim": "C03",
      "reason": "C03-R1",
-     "verdict": "unreviewed",
-     "review_verdict": null,
-     "directness": "direct (stance: qualifies)",
+     "verdict": "counted",
+     "review_verdict": "supports",
+     "directness": "direct",
      "round": 1
     }
    ],

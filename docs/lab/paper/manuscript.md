@@ -2281,7 +2281,7 @@ Authors, affiliations, repository URL and the venue-required statement on AI ass
   and Yang et al. (2026), C12-R4 contrary entries in `lit/C12.json` (`lit/review-round12-C12.json`), cited in Appendix
   C.3. Anders (2007), Keller and
   Morrison (2007) and Pachet and Roy (2001) are counted C03-R1 links (supports, indirect; `lit/C03.json`,
-  `lit/review-round11-C03.json`); Herremans and Sörensen (2013) is the one direct C03-R1 link (qualifies; accepted
+  `lit/review-round11-C03.json`); Herremans and Sörensen (2013) is the one direct C03-R1 link (supports the narrowed reason; accepted
   manuscript read). The compared systems' identifiers come from `novelty-matrix.md` and Allmendinger's
   from `counterarguments.md`; these are not in `bibliography.bib`. Provenance notes (which version was read, where venue
   details came from) are kept in `lit/*.json`, not in the reference entries. The 2021 ISMIR paper by S. Dai, Jin, Gomes and Dannenberg was removed from the list in
