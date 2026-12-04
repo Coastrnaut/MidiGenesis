@@ -71,11 +71,17 @@ wrote waltz.mid bars=8 ...
 
 ## Determinism, seeds and reproduction
 
-- All randomness comes from platform-independent xoshiro256** streams seeded through SplitMix64
-  (`test_core_model`, cross-checked by the Python oracle `oracle.rng_reference`). No standard-library
-  distributions are used. Time is measured in integer ticks.
-- The same request and `--seed` produce byte-identical MIDI. Changing only the seed gives a different
-  piece in the same style.
+- All randomness comes from xoshiro256** streams seeded through SplitMix64, integer arithmetic that
+  gives the same stream with any compiler (`test_core_model`, cross-checked by the Python oracle
+  `oracle.rng_reference`). No standard-library distributions are used. Time is measured in integer ticks.
+- The same request and `--seed` produce byte-identical MIDI with the same build: the same compiler
+  version, compiler flags and floating-point mode. Several generators also call floating-point library
+  functions (`std::sin`, `std::exp`, `std::pow`, `std::log` and others), whose results can differ between
+  compilers and runtime libraries, so MIDI from a different build is not claimed to be identical.
+  Cross-compiler results are tracked by the Round 6 E01 determinism census
+  ([experiments](../lab/round6/experiments-r6.md)) and mismatch item 16
+  ([paper-code mismatches](../lab/round6/paper-code-mismatches.md)). Changing only the seed gives a
+  different piece in the same style.
 - `generation_settings.json` stores the full request, the engine version, the catalog hash and
   `midiSha256`. `midigenesis reproduce <bundle>\generation_settings.json` composes the song again and exits
   0 with `identical: ...` only when the canonical MIDI matches (`cli.reproduce` test). Otherwise it prints
