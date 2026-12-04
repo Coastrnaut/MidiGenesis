@@ -290,12 +290,18 @@ int checkConflicts() {
         CHECK(refusedWith(ap, "ws.merge.conflicts"));
         CHECK(h.mainHead() == head);
     }
-    {  // a locked region (the chorus section) changed by the incoming side is refused at staging
+    {  // a locked region (the chorus section) changed by the incoming side: since MG-655 the notes sounding in the
+       // locked section are reported as `locked` conflicts in the preview and the apply is refused while they remain
         Harness h(Fixture::LockedSection, true);
         CHECK(h.built);
         const std::string head = h.mainHead();
-        CHECK(refusedWith(h.call("song.merge", mergeArgs("main")), "ws.merge.locked"));
-        CHECK(refusedWith(h.call("song.merge", mergeArgs("main", h.mainToken(), true)), "ws.merge.locked"));
+        auto pv = h.call("song.merge", mergeArgs("main"));
+        CHECK(!isError(pv));
+        bool locked = false;
+        for (const auto& c : pv["result"]["structuredContent"]["conflicts"].asArray())
+            locked = locked || c["reason"].asString() == "locked";
+        CHECK(locked);
+        CHECK(refusedWith(h.call("song.merge", mergeArgs("main", h.mainToken(), true)), "ws.merge.conflicts"));
         CHECK(h.mainHead() == head);
     }
     return 0;
