@@ -365,6 +365,13 @@ bool ComposerSessionService::start(mgl::Project project, std::optional<orch::Com
         emit updated();
         return false;
     }
+    // MG-833 (RP-178 F5-06): no billable work starts while saving the song fails (save before requests; MG-337 FR-007).
+    if (params_.useProvider && doc_ && !doc_->criticalPersistenceAvailable()) {
+        setStatus(tr("Not started: saving the song is failing, so no AI request is sent until a save succeeds. Retry the save "
+                     "(File menu or the save status) and start again."));
+        emit updated();
+        return false;
+    }
     orch::SessionConfig cfg;
     cfg.brief = std::move(brief);
     cfg.seed = static_cast<std::uint64_t>(params_.seed);
