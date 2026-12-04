@@ -1,12 +1,13 @@
 # MG-651 (R6-249) evidence: stable goldens
 
-Revision tested: `731e3d49fade9b2f19bada24002843820746f21a` (branch feat/mg-651-stable-goldens, main merged at `d59e0a881de9d451ff63ac47f002058cc12526c2`). Slot build: windows-msvc Release
+Revision tested: `d9b0dfa7` (branch feat/mg-651-stable-goldens, main merged at `d59e0a881de9d451ff63ac47f002058cc12526c2` in merge `d9b0dfa7`; earlier run at `731e3d49`). Slot build: windows-msvc Release
 (feature development only). Offline: no provider, no network, 0 USD.
 
 | Command | Exit | Log | sha256 |
 |---|---|---|---|
 | `ctest --preset windows-msvc-release -R "<10 named tests>" -j 8` (16 listed: 10 named + 6 fixture setups) | 0 | ctest-named.log | 8ae17a339bba2d32f667bb89a6bfd5b17b886e80a32e4e365b2e7d9cfd442018 |
-| `ctest --preset windows-msvc-release -j 8` (full Release suite, after merging main) | 8 (1203/1205; the 2 failures fixed in the next commit) | ctest-release-full.log | 5fc47f3a0385698c8ae15586ebb5f9ffd9f96dd8d03e659e95062ca3d47ad4ec |
+| `ctest --preset windows-msvc-release -j 8` (full Release suite, after the final merge of main; earlier run 1203/1205 fixed by 731e3d49) | 0 (ctest under `start /wait`; 1212/1214, 2 load failures) | ctest-release-full.log | 6ba1400863431aa2ed825e7e41f9908b53e763d05ba5563ad68ac0f46e72139f |
+| `ctest -C Release -R "^(test_professional_mode|ux\.studio2_first_song)$" -j 1` (load failures rerun alone) | 0 (2/2) | ctest-rerun-load.log | 5ee8deb9ed809dca1f877fa8cfa17f0a6b65fa07c3c8c2f0195cc0b1bdccd0f8 |
 | `ctest -C Release -R docs\.songwriter_guide_ab` (rerun of the 2 failures after the fix) | 0 | ctest-rerun-ab.log | 1143373de7817c67f35d80355ee8a3f6c36a4cb1b1704e4b028b32b9700e95dd |
 | `python -I scripts/repin_cause_check.py --range main..HEAD` | 0 | repin-cause-branch.log | d0bda6e1174f3962b40193ab18883b66f53e3e0a4dda215dcce4f32aa7d8d5ba |
 | `python -I scripts/update_goldens.py --check-pins` | 0 | check-pins.log | 54e26d9b0400d25da63a721f81bd017167367f05d5c0482f6dd6be04d80fbe4e |
