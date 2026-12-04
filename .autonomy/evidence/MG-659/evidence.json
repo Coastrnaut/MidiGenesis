@@ -1,0 +1,54 @@
+{
+  "feature": "MG-659",
+  "r6_id": "R6-004",
+  "kind": "research-only",
+  "revision": "0ed1fc09ad12ca63d5a429903cd83f9ca2414624",
+  "records": [
+    {
+      "name": "governance.r6_fixture_manifest check (self-test + repository)",
+      "command": "python -I tests/r6/fixture_manifest/check_fixture_manifest.py --all",
+      "exit_code": 0,
+      "log": "check-all.log",
+      "log_sha256": "cea64d2f036849453b5673aff47f0d44f998548ed41c0f7f1fdf0b02343008ea"
+    },
+    {
+      "name": "test-count check",
+      "command": "ctest --preset windows-msvc-release -N -R ^(governance\\.r6_fixture_manifest)",
+      "exit_code": 0,
+      "log": "count-check.log",
+      "log_sha256": "a49944691f00cac04bb739aa1dceaa75fa7f482c727ceb550b90f3fc32f1b43a"
+    },
+    {
+      "name": "named test, windows-msvc-release",
+      "command": "R6RX='^^(governance\\.r6_fixture_manifest)' cmd //c 'start /belownormal /wait /b ctest --preset windows-msvc-release -R %R6RX% -j 8'",
+      "exit_code": 0,
+      "log": "ctest-named.log",
+      "log_sha256": "a6815d1171dc807fde2e39aee5eb989bf58b09d52cc57f6b3917fc2cb9e7eef6"
+    },
+    {
+      "name": "governance and docs suites, windows-msvc-release (no native build in a research-only slot)",
+      "command": "R6RX='^^(governance^|docs)\\.' cmd //c 'start /belownormal /wait /b ctest --preset windows-msvc-release -R %R6RX% -j 8'",
+      "exit_code": 8,
+      "log": "ctest-governance-docs.log",
+      "log_sha256": "e27ddc715116b36866b1f87947d574540677a0462fd8675cf552013fea520450"
+    },
+    {
+      "name": "rerun of the failures except the two already diagnosed",
+      "command": "ctest --test-dir build/windows-msvc -C Release -R <8 failed names> --output-on-failure -j 8",
+      "exit_code": 8,
+      "log": "ctest-governance-docs-rerun.log",
+      "log_sha256": "9a6fa45bf07bc6d04576f86f3480cd82c6821fe45a6f3c08369f68eba8606723"
+    }
+  ],
+  "mgl_validation": {
+    "file": "mgl-validate.json",
+    "sha256": "7020aa7244395fbb656a2ba02d720ac7ea4d0bfdf847e29d3074cb6c2639eaba"
+  },
+  "test_first": {
+    "file": "test-first-before-fixtures.log",
+    "exit_code": 1
+  },
+  "governance_docs_findings": "132/142 passed. 7 failures need built binaries that a research-only slot does not build (FileNotFoundError or 'tool not found: build/windows-msvc/Release/midigenesis.exe'): governance.workspace_fault_oracle, governance.workspace_envelope_oracle, docs.check, docs.mgl_grammar_complete, docs.check_negative, docs.song_album_guide_mg640, docs.song_album_guide_negative. 3 are load-related and pass when rerun alone: governance.workspace_sqlite_oracle, governance.offline_probe_negative, governance.reconcile_no_side_effects.",
+  "core_release": "skipped (research-only kind; B6, the gate covers it)",
+  "offline": "no provider call, zero outbound connections, 0 USD"
+}
