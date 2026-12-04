@@ -8,6 +8,7 @@
 #include <string>
 #include <string_view>
 
+#include "midigenesis/ai/connection_status.h"
 #include "midigenesis/ai/provider.h"
 
 namespace mg::ai {
@@ -28,6 +29,12 @@ std::string providerActionName(ProviderAction a);  // generate | status_check | 
 // Claude: always. LocalCompatible: remote, or loopback under Require. Offline and Mock: never (nothing leaves the
 // process). `action` is accepted so callers state what they do; it never changes the answer.
 bool consentRequired(ProviderKind kind, bool remote, const ConsentPolicy& p, ProviderAction action = ProviderAction::Generate);
+// MG-660 (R6-047): the same rule, but the profile's `remote` flag is not trusted on its own: a LocalCompatible endpoint
+// also needs consent whenever localBindWarnings(obs) is not empty (it resolves to or listens on a non-loopback address,
+// or its name was not resolved). Warn and require consent; never block silently, never connect silently. Other kinds
+// answer exactly as above.
+bool consentRequired(ProviderKind kind, bool remote, const ConsentPolicy& p, const BindObservation& obs,
+                     ProviderAction action = ProviderAction::Generate);
 // Capabilities with requiresConsent set when the rule requires consent; never clears an existing requirement.
 ProviderCapabilities applyConsentPolicy(ProviderCapabilities c, const ConsentPolicy& p);
 

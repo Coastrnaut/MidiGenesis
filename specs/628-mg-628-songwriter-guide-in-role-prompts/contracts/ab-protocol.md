@@ -109,8 +109,14 @@ the run provenance. The cap needed for R1/R3 is whatever USD cap the owner appro
 | plan.repair | 2 | `dec69b6852861a8af1d4af58bad63cc710cca98c041a7f39d7c166013334980c` |
 | songwriter.guide | 1 | `e7b3109021899f937ef478b51b9ae3120f02bba8c1d7f8647d6f9acbc3e04151` |
 | mgl.reference.songwriting | 1 | `3037ce480695aaa82e712dee5f4fe6e1a759d290652fe4229d6814e88d3ee552` |
-| composed.plan.system | 2 | `839c54cc2f38b49535c45ea56c1b4ed733110af9078ab9efc9e5e3c6f04d4525` |
-| composed.plan.system | 3 | `123208318ec18583f67d6ca8507652f925c606126deb0e08250d2eb036111ad8` |
+| composed.plan.system | 2 | `3b25ad193fb90d7b4adf863b4f4d78c0564d3025248a31c76fedbdb384ba6ce5` |
+| composed.plan.system | 3 | `6740701bb25dedee8a32d910a994d305c1b409acde6b8cd0d0a67c03050301e6` |
+
+MG-651 (RP-170 P5): the composed pins hash the composition with the MGL model reference replaced by `@MODEL_REFERENCE@`;
+the prompt actually sent is identified by this pin together with `kModelReferenceSha256`
+(`include/midigenesis/mgl/examples.h`), so a model-reference text edit changes only that constant. The last full-text
+pins were v2 `839c54cc2f38b49535c45ea56c1b4ed733110af9078ab9efc9e5e3c6f04d4525` and
+v3 `123208318ec18583f67d6ca8507652f925c606126deb0e08250d2eb036111ad8` (mismatch item 23 text).
 
 ## Dry run (offline)
 

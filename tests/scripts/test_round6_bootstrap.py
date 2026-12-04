@@ -158,5 +158,93 @@ class DryRunTest(unittest.TestCase):
             self.assertFalse((Path(tmp) / "ledger-round6-dryrun.json").exists())
 
 
+class AmendTest(unittest.TestCase):
+    """Round 6 amendment mode on copies of the real proposal and id map: frozen ids kept, amended ids fixed."""
+
+    def setUp(self):
+        self.prop = B.load_proposal(B.DEFAULT_PROPOSAL)
+        self.idmap = json.loads(B.ID_MAP.read_text(encoding="utf-8"))
+
+    def test_frozen_ids_kept_and_amendment_appended(self):
+        mapping, es, deferred, errs = B.prepare_amended(self.prop, self.idmap)
+        self.assertEqual(errs, [])
+        for e in self.idmap["features"]:
+            self.assertEqual(mapping[e["r6"]], e["mg"])
+        new = B.amendment_entries(es)
+        self.assertEqual([e["id"] for e in new], [f"MG-{n}" for n in range(828, 836)])
+        self.assertEqual([e["r6"] for e in new], [f"R6-{n}" for n in range(252, 260)])
+        self.assertTrue(all(e["phase"] == "Round 6 end-user fixes (RP-178 audit)" for e in new))
+        self.assertTrue(deferred and all(d.startswith(("R6-060 (MG-827)", "R6-230 (MG-769)")) for d in deferred))
+        for e in es:
+            self.assertTrue(all(int(p[3:]) < int(e["id"][3:]) for p in e["predecessors"]), e["id"])
+
+    def test_new_entry_with_later_predecessor_refused(self):
+        f = next(x for x in self.prop["features"] if x["id"] == "R6-253")
+        f["predecessors"] = f["predecessors"] + ["R6-254"]
+        errs = B.prepare_amended(self.prop, self.idmap)[3]
+        self.assertTrue(any("R6-253 (MG-829): predecessor R6-254 (MG-830) is not an existing or earlier amended" in e
+                            for e in errs), errs)
+
+    def test_new_entry_with_earlier_amended_predecessor_accepted(self):
+        f = next(x for x in self.prop["features"] if x["id"] == "R6-259")
+        f["predecessors"] = f["predecessors"] + ["R6-252", "R6-258"]
+        _m, es, _d, errs = B.prepare_amended(self.prop, self.idmap)
+        self.assertEqual(errs, [])
+        self.assertEqual(es[-1]["predecessors"][-2:], ["MG-828", "MG-834"])
+
+    def test_gap_or_reused_id_refused(self):
+        self.idmap["features"] = [e for e in self.idmap["features"] if int(e["mg"][3:]) <= 827]
+        bad = ({"name": "x", "date": "d", "provenance": "p", "map": (("R6-252", "MG-829"),)},)
+        _m, errs = B.assign_amended(self.prop, self.idmap, bad)
+        self.assertTrue(any("expected MG-828" in e for e in errs), errs)
+        bad = ({"name": "x", "date": "d", "provenance": "p", "map": (("R6-001", "MG-828"),)},)
+        _m, errs = B.assign_amended(self.prop, self.idmap, bad)
+        self.assertTrue(any("R6-252 has no MG id" in e for e in errs), errs)
+
+    def test_apply_refuses_second_run(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            t = Path(tmp)
+            for src, name in ((B.ID_MAP, "id-map.json"), (B.ROUND6_PLAN, "round6-plan.md"),
+                              (B.ACTIVE_PLAN, "autocreator.md")):
+                (t / name).write_bytes(src.read_bytes())
+            before = {n: (t / n).read_bytes() for n in ("id-map.json", "round6-plan.md", "autocreator.md")}
+            written, errs = B.apply_amendment(self.prop, t / "id-map.json", t / "round6-plan.md", t / "autocreator.md")
+            self.assertEqual(written, [])
+            self.assertTrue(any("MG-828 already in" in e for e in errs), errs)
+            self.assertEqual({n: (t / n).read_bytes() for n in before}, before)
+
+    def test_apply_on_pre_amendment_copies(self):
+        """Removing the amendment from copies and re-applying reproduces the committed files (existing entries
+        byte-identical)."""
+        amended = {r6 for r6, _m in B.amendment_pairs()}
+        base = {k: v for k, v in self.idmap.items() if k not in ("frozen_count", "amendments")}
+        base["count"] = 184
+        base["features"] = [e for e in self.idmap["features"] if e["r6"] not in amended]
+
+        def strip(text):
+            t = text.replace("\r\n", "\n")
+            t = t[:t.index("\n\n### Phase — Round 6 end-user fixes (RP-178 audit)")] + "\n"
+            return t
+        with tempfile.TemporaryDirectory() as tmp:
+            t = Path(tmp)
+            (t / "id-map.json").write_text(json.dumps(base, indent=2) + "\n", encoding="utf-8", newline="\n")
+            (t / "round6-plan.md").write_text(strip(B.ROUND6_PLAN.read_text(encoding="utf-8")), encoding="utf-8",
+                                              newline="\n")
+            act = B.ACTIVE_PLAN.read_text(encoding="utf-8").replace("\r\n", "\n")
+            act = strip(act)
+            for n in range(828, 836):
+                act = "\n".join(l for l in act.split("\n") if not l.startswith(f"| MG-{n} |"))
+            act = act.replace("| Round 6 end-user fixes (RP-178 audit) | 8 |\n", "").replace("| Total | 192 |",
+                                                                                            "| Total | 184 |")
+            (t / "autocreator.md").write_text(act, encoding="utf-8", newline="\n")
+            written, errs = B.apply_amendment(self.prop, t / "id-map.json", t / "round6-plan.md", t / "autocreator.md")
+            self.assertEqual(errs, [])
+            self.assertEqual(len(written), 3)
+            for name, src in (("id-map.json", B.ID_MAP), ("round6-plan.md", B.ROUND6_PLAN),
+                              ("autocreator.md", B.ACTIVE_PLAN)):
+                self.assertEqual((t / name).read_bytes().replace(b"\r\n", b"\n"),
+                                 src.read_bytes().replace(b"\r\n", b"\n"), name)
+
+
 if __name__ == "__main__":
     unittest.main()

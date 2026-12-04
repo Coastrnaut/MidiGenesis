@@ -36,6 +36,7 @@
 #include "midigenesis/workspace/service.h"
 #include "midigenesis/workspace_qt/project_lock.h"
 #include "midigenesis/workspace_qt/sqlite_store.h"
+#include "studio_host.h"
 
 namespace mg::wscli {
 
@@ -120,6 +121,8 @@ int usage(std::ostream& o) {
          "  midigenesis_ws merge DIR --from SOURCE --into BRANCH [--base TOKEN --apply] [--min-free-mb N] [--json]\n"
          "  midigenesis_ws promote DIR --candidate REV --hash HASH --into BRANCH [--base TOKEN --apply] [--min-free-mb N] [--json]\n"
          "                 (MG-654: preview without --apply; --apply commits as you against the reviewed target token)\n"
+         "  midigenesis_ws studio <command> (--project DIR | --input FILE) [--json] [--dry-run] [--clock UTC] [--seed N] ...\n"
+         "                 (mg.studio.cli/1 command family: info, snapshot, do; run `midigenesis_ws studio --help`)\n"
          "exit codes: 0 ok, 2 usage, 3 I/O, 4 parse, 5 validation, 6 export, 7 refused (in use, stale, locked, read-only, busy, existing target)\n";
     return kExitUsage;
 }
@@ -1619,35 +1622,9 @@ int cmdCommand(Ctx& c, const Args& a, std::istream& in) {
 
 }  // namespace
 
-int exitCodeFor(const std::string& code) {
-    static const std::set<std::string> refused = {"ws.service.stale",    "ws.service.locked",  "ws.service.not_permitted", "ws.service.read_only",
-                                                  "ws.service.noop",     "ws.service.exists",  "ws.store.read_only",       "ws.store.busy",
-                                                  "ws.cli.in_use",       "ws.cli.exists",      "ws.cli.inside_workspace",  "ws.service.merge",
-                                                  "ws.import.not_empty",
-                                                  // MG-654 merge / promote (mappings only, no new exit code)
-                                                  "ws.merge.conflicts", "ws.merge.nothing", "ws.merge.locked", "ws.promote.hash",
-                                                  "ws.promote.candidate", "ws.bridge.branch", "ws.bridge.noop"};
-    static const std::set<std::string> usageCodes = {"ws.cli.usage", "ws.service.branch", "ws.service.revision", "ws.service.limit",
-                                                     "ws.service.name", "ws.service.text", "ws.merge.unknown", "ws.merge.scope",
-                                                     "ws.bridge.token"};
-    if (refused.count(code)) return kExitRefused;
-    // MG-629 album layer.
-    if (code == "ws.album.stale" || code == "ws.album.not_permitted" || code == "ws.album.noop" || code == "ws.album.none") return kExitRefused;
-    if (code == "ws.album.token") return kExitUsage;
-    if (code == "ws.album.parse") return kExitParse;
-    if (code.rfind("ws.album.export", 0) == 0) return kExitExport;
-    if (code.rfind("ws.album.", 0) == 0) return kExitValidation;
-    if (usageCodes.count(code)) return kExitUsage;
-    if (code == "ws.merge.no_ancestor" || code == "ws.merge.track") return kExitValidation;
-    if (code.rfind("ws.command.", 0) == 0) return kExitParse;
-    if (code.rfind("ws.blob.", 0) == 0 || code.rfind("ws.envelope.", 0) == 0 || code == "ws.store.corrupt") return kExitValidation;
-    if (code == "ws.cli.export") return kExitExport;
-    if (code == "ws.import.format" || code == "ws.import.none") return kExitUsage;
-    if (code == "ws.import.plan" || code == "ws.import.journal") return kExitValidation;
-    if (code == "ws.health.corrupt" || code == "ws.health.integrity_unknown") return kExitValidation;
-    if (code == "ws.health.low_space" || code == "ws.health.save_failed" || code == "ws.health.read_only") return kExitRefused;
-    return kExitIo;
-}
+// MG-662: one exit-code table for midigenesis_ws and the studio family; the mapping lives in mg_studio_cli (the
+// workspace codes keep the numbers they always had).
+int exitCodeFor(const std::string& code) { return studio::exitCodeFor(code); }
 
 int run(const std::vector<std::string>& args, std::ostream& out, std::ostream& err, std::istream& in) {
     if (args.empty()) return usage(err);
@@ -1668,6 +1645,7 @@ int run(const std::vector<std::string>& args, std::ostream& out, std::ostream& e
         usage(out);
         return kExitOk;
     }
+    if (sub == "studio") return studio::run(args, studioHost(), out, err, in);  // MG-662: Qt-free command family
     const Args a = parseArgs(args, 1);
     Ctx c{out, err, a.has("json")};
     try {

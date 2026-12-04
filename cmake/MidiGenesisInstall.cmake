@@ -1,7 +1,9 @@
 # Install/package rules (MG-004, MG-123).
 # Layout (relative to the install prefix):
 #   bin/                       midigenesis.exe, midigenesis_studio.exe, midigenesis_ws.exe (workspace CLI),
-#                              midigenesis_mcp.exe (MCP stdio server), Qt + VC++ runtime DLLs, qt.conf
+#                              midigenesis_mcp.exe (MCP stdio server), midigenesis_ws_mcp.exe (workspace MCP server),
+#                              midigenesis_visualhost.exe (optional projectM visualiser host), Qt + VC++ runtime DLLs,
+#                              qt.conf
 #   bin/extensions/<id>/       out-of-process extensions (sample extension only)
 #   plugins/                   Qt plugins deployed by qt_generate_deploy_app_script (windeployqt)
 #   share/midigenesis/         LICENSE, README, THIRD_PARTY_NOTICES, licenses/ (incl. the generated
@@ -65,6 +67,23 @@ if(MIDIGENESIS_BUILD_QT AND TARGET midigenesis_ws)
     qt_generate_deploy_app_script(TARGET midigenesis_ws OUTPUT_SCRIPT _mg_ws_deploy_script NO_UNSUPPORTED_PLATFORM_ERROR
         DEPLOY_TOOL_OPTIONS --no-opengl-sw --no-system-d3d-compiler --exclude-plugins qsqlibase,qsqlmimer,qsqloci,qsqlodbc,qsqlpsql)
     install(SCRIPT ${_mg_ws_deploy_script})
+endif()
+
+# RP-178 F8-04: every program a user guide tells the user to run is installed. The workspace MCP server
+# (workspace-cli.md "Assistant access", song-and-album.md "Claude Code over MCP"; Qt Core + Qt Sql) and the optional
+# visualiser host (visual-bridge.md; Qt Gui, loads a user-installed libprojectM at runtime, which is never shipped)
+# ship next to the other tools, each with its own Qt deployment step and the same exclusions as midigenesis_ws.
+if(MIDIGENESIS_BUILD_QT AND TARGET midigenesis_ws_mcp)
+    install(TARGETS midigenesis_ws_mcp RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+    qt_generate_deploy_app_script(TARGET midigenesis_ws_mcp OUTPUT_SCRIPT _mg_ws_mcp_deploy_script NO_UNSUPPORTED_PLATFORM_ERROR
+        DEPLOY_TOOL_OPTIONS --no-opengl-sw --no-system-d3d-compiler --exclude-plugins qsqlibase,qsqlmimer,qsqloci,qsqlodbc,qsqlpsql)
+    install(SCRIPT ${_mg_ws_mcp_deploy_script})
+endif()
+if(MIDIGENESIS_BUILD_QT AND TARGET midigenesis_visualhost)
+    install(TARGETS midigenesis_visualhost RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+    qt_generate_deploy_app_script(TARGET midigenesis_visualhost OUTPUT_SCRIPT _mg_visualhost_deploy_script NO_UNSUPPORTED_PLATFORM_ERROR
+        DEPLOY_TOOL_OPTIONS --no-opengl-sw --no-system-d3d-compiler --exclude-plugins qsqlibase,qsqlmimer,qsqloci,qsqlodbc,qsqlpsql)
+    install(SCRIPT ${_mg_visualhost_deploy_script})
 endif()
 
 # Owner decision OD-3 (2026-12-01, "Generate full page"): after every deployment step, generate the complete Qt

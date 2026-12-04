@@ -9,10 +9,13 @@
 #include <map>
 #include <optional>
 #include <string>
+#include <string_view>
 #include <utility>
 #include <vector>
 
 #include "midigenesis/analysis/analysis.h"
+#include "midigenesis/core/json.h"
+#include "midigenesis/core/result.h"
 #include "midigenesis/export/audio.h"
 
 namespace mg::analysis {
@@ -128,6 +131,62 @@ std::string targetFitName(TargetFit f);
 // style's range, falling back to the registry's genre-neutral advisory range when the style has no entry.
 TargetFit interpretMetric(const MetricValue& v, const std::string& style);
 std::string styleFrom(const Composition& c);  // Composition metadata "analysis.style", "" when absent
+
+// MG-661 (R6-049): human-referenced style bands. A band exists only when it cites a source of the frozen
+// reference list (docs/lab/engineering/rounds/round6/style-bands-sources.json, schema mg.style_bands_sources.v1)
+// and the source's own measure maps to the registry metric through a mapping row whose definition matches
+// (same numerator, denominator and note population). Bands are soft references, never quality targets.
+inline constexpr const char* kStyleBandSchema = "mg.style_bands_sources.v1";
+inline constexpr const char* kStyleBandSoftLabel = "soft reference, not quality";
+inline constexpr const char* kStyleBandLoopLabel = "loop-vs-form discrimination: unvalidated";
+struct StyleBandMapping {
+    std::string sourceKey, measure, metricId;  // metricId "" = no registry metric
+    bool definitionMatch = false;
+    std::string reason;
+};
+struct StyleBand {
+    std::string style, metricId;
+    double low = 0.0, high = 1.0;  // the metric's normalized 0..1 scale (quoted percentages / 100)
+    std::string sourceKey, measure, quotedLow, quotedHigh, locator, quote;
+    double scale = 1.0;
+};
+struct StyleBandRefusal {
+    StyleBand band;
+    std::string code;  // style_band.missing_citation | .source_not_listed | .unmapped_measure | .measure_mismatch | .bad_range | .duplicate
+    std::string message;
+};
+struct StyleBandSet {
+    std::vector<std::string> sourceKeys;  // the frozen reference list, file order
+    std::vector<StyleBandMapping> mapping;
+    std::vector<StyleBand> bands;          // accepted only
+    std::vector<StyleBandRefusal> refusals;
+};
+// Parses and validates a band file. Error code style_band.bad_file (no partial set) for invalid JSON, a wrong
+// schema or missing arrays; each band is then checked in the fixed order missing_citation, source_not_listed,
+// unmapped_measure, measure_mismatch, bad_range, duplicate and refused on the first failure.
+Result<StyleBandSet> parseStyleBandSources(std::string_view json);
+// Compiled copy of the frozen file (core.r6_style_bands asserts equality with the file).
+const StyleBandSet& builtinStyleBands();
+std::optional<StyleBand> findStyleBand(const StyleBandSet& set, const std::string& style, const std::string& metricId);
+
+struct StyleBandDiagnosisEntry {
+    std::string metricId;
+    bool known = false;
+    double value = 0.0;
+    double low = 0.0, high = 1.0;
+    TargetFit status = TargetFit::Unknown;
+    double deviation = 0.0;  // relative distance outside the band (0 inside or unknown)
+    double penalty = 0.0;    // min(1, deviation / 0.25)
+    std::string sourceKey, measure, locator;
+};
+struct StyleBandDiagnosis {
+    std::string style;
+    std::vector<StyleBandDiagnosisEntry> entries;  // accepted bands of the style, by metric id
+    std::vector<std::string> labels;               // kStyleBandSoftLabel, kStyleBandLoopLabel
+    std::string note;                              // set when the style has no band
+};
+StyleBandDiagnosis diagnoseStyleBands(const std::vector<MetricValue>& values, const std::string& style, const StyleBandSet& set);
+Json styleBandDiagnosisToJson(const StyleBandDiagnosis& d);
 
 // MG-262: per-bar tonal tension proxy. Windows are bars of the meter map with sounding pitched material;
 // each pitch class is weighted by the time pitched notes overlap the bar and placed on the unit circle of

@@ -1,0 +1,47 @@
+{
+  "feature": "MG-657",
+  "r6_id": "R6-044",
+  "revision": "764647c64ab077974079d293e385cf8d85588587",
+  "preset": "windows-msvc-release",
+  "core_release": "skipped (B6, gate covers)",
+  "commands": [
+    {
+      "cmd": "ctest --preset windows-msvc-release -N -R \"^(core\\.r6_pin_model)\"",
+      "exit": 0,
+      "log": "count-check.log",
+      "result": "Total Tests: 1"
+    },
+    {
+      "cmd": "R6RX='^^(core\\.r6_pin_model)' ctest --preset windows-msvc-release -R %R6RX% -j 8 (below-normal)",
+      "exit": 0,
+      "log": "named-test.log",
+      "result": "1/1 passed; r6_pin_model_check: OK"
+    },
+    {
+      "cmd": "ctest --preset windows-msvc-release -R core.(claude_connect|provider_ops|model_parameters)|docs.audit_fields|test_connect_claude_dialog|test_provider_parameters -j 8",
+      "exit": 0,
+      "log": "related-suites.log",
+      "result": "7/7 passed"
+    },
+    {
+      "cmd": "ctest --preset windows-msvc-release -j 8 (below-normal, after merging main at 764647c6)",
+      "exit": 8,
+      "log": "test-release-full.log",
+      "result": "1235/1236; core.workspace_writer_standalone failed on a load timing check (maxGapMs < 100)"
+    },
+    {
+      "cmd": "ctest --preset windows-msvc-release -R ^core\\.workspace_writer_standalone$ (alone)",
+      "exit": 0,
+      "log": "rerun-load-failure.log",
+      "result": "passed alone (3/3 reruns)"
+    }
+  ],
+  "log_sha256": {
+    "count-check.log": "7cf14c5015bcbd69dd9782f2a73d64e972daca1b836a186e483197b53e0eb642",
+    "named-test.log": "440cc459b9fb81ffc953d806dd68838760bbcc42027c3903234306301f145a03",
+    "related-suites.log": "847a9424498d5d9cd7012723c44341271e99425b3e2ab59cd8155c1f922fc1ea",
+    "rerun-load-failure.log": "acbc3f82efb51ae2ba8169c781e6e7eb46b0cc303ff401a0dd5be748158110a0",
+    "test-release-full.log": "15b10e3facfeb97dface6342ccd0568d9c77f0567e9b780e1df6868a42c35755"
+  },
+  "offline": "no outbound connection; mock models port and mock provider; 0 USD"
+}

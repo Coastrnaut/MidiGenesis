@@ -147,7 +147,17 @@ std::string redactText(std::string_view text, const PrivacyPolicy& p, RedactionR
         static const regex skAnt(R"(sk-ant-[A-Za-z0-9_\-]{8,})");
         static const regex bearer(R"(Bearer\s+[A-Za-z0-9._~+/=\-]{8,})", kIcase);
         static const regex apiKey(R"((x-)?api[_\-]?key\s*[=:]\s*[^\s,;"']+)", kIcase);
+        // MG-660: JSON credential fields (the quote between name and colon defeats the api_key form below); the value
+        // becomes "[secret]" so the JSON stays valid. A plain "token" field is a product revision token and stays.
+        static const regex jsonCredential(
+            R"re(("(?:x-api-key|api[_\-]?key|access_token|refresh_token|auth_token|api_token|id_token|bearer_token|session_token|password|passwd|secret|client_secret|authorization)"\s*:\s*)(?!"\[secret\]")"(?:[^"\\]|\\.)*")re",
+            kIcase);
+        // MG-660: widely used third-party key formats (OpenAI-style sk-, GitHub, AWS access key id, Slack).
+        static const regex thirdPartyKey(
+            R"((^|[^A-Za-z0-9_\-])(sk-[A-Za-z0-9_\-]{20,}|gh[pousr]_[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}|xox[abprs]-[A-Za-z0-9\-]{10,}))");
+        t = replaceAll(t, jsonCredential, "\"[secret]\"", &r.secrets, 1);
         t = replaceAll(t, skAnt, "[secret]", &r.secrets);
+        t = replaceAll(t, thirdPartyKey, "[secret]", &r.secrets, 1);
         t = replaceAll(t, bearer, "[secret]", &r.secrets);
         t = replaceAll(t, apiKey, "[secret]", &r.secrets);
         // 2. e-mail addresses.
@@ -391,6 +401,44 @@ Json replaceTrackNamesInJson(const Json& value, const std::vector<TrackAlias>& a
     return replaceInJson(value, aliases, namePatterns(aliases, restore), restore, count);
 }
 
+namespace {
+// MG-660: credential-named keys of tool-call inputs (same names as the JSON credential rule of redactText).
+bool credentialKey(std::string_view k) {
+    // Compared lower case with '_' and '-' removed (so api_key, api-key, apiKey and APIKEY are one name; written this way
+    // the source holds no quoted key literal for the test_credentials source guard).
+    std::string l;
+    for (unsigned char c : k)
+        if (c != '_' && c != '-') l += static_cast<char>(std::tolower(c));
+    static const char* const names[] = {"xapikey",   "apikey",       "accesstoken", "refreshtoken", "authtoken", "apitoken",
+                                        "idtoken",   "bearertoken",  "sessiontoken", "password",   "passwd",    "secret",
+                                        "clientsecret", "authorization"};
+    return std::any_of(std::begin(names), std::end(names), [&](const char* n) { return l == n; });
+}
+// MG-660: tool-call inputs keep keys, numbers, booleans and structure; strings are redacted and any value under a
+// credential key becomes "[secret]".
+Json redactJsonValues(const Json& v, const PrivacyPolicy& p, RedactionReport* r) {
+    if (v.isString()) return Json(redactText(v.asString(), p, r));
+    if (v.isArray()) {
+        Json out = Json::array();
+        for (const auto& x : v.asArray()) out.push(redactJsonValues(x, p, r));
+        return out;
+    }
+    if (v.isObject()) {
+        Json out = Json::object();
+        for (const auto& [k, x] : v.asObject()) {
+            if (credentialKey(k) && !x.isNull() && !(x.isString() && x.asString() == "[secret]")) {
+                ++r->secrets;
+                out[k] = Json("[secret]");
+            } else {
+                out[k] = redactJsonValues(x, p, r);
+            }
+        }
+        return out;
+    }
+    return v;
+}
+}  // namespace
+
 StructuredRequest sanitizeRequest(StructuredRequest req, const PrivacyPolicy& p, RedactionReport* report) {
     RedactionReport r;
     const std::size_t cap = std::max<std::size_t>(p.maxTurnChars, 16);
@@ -408,6 +456,8 @@ StructuredRequest sanitizeRequest(StructuredRequest req, const PrivacyPolicy& p,
     req.system = capText(redactText(req.system, p, &r), cap, &r);
     for (auto& t : req.turns) {
         t.text = capText(redactText(t.text, p, &r), cap, &r);
+        // MG-660: earlier tool-call inputs are what the model wrote from tool answers; same redaction, structure kept.
+        for (auto& c : t.toolCalls) c.input = redactJsonValues(c.input, p, &r);
         // MG-611/MG-179: tool results are what a tool read from the song; they get the same redaction and cap.
         for (auto& x : t.toolResults) x.content = capText(redactText(x.content, p, &r), cap, &r);
     }

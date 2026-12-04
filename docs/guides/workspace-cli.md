@@ -200,6 +200,10 @@ or candidate version as second parent, a merge or promote decision) is the one t
 4 malformed or oversized request (over 1 MiB), 5 validation problems, 6 export failure, 7 refused (in use, stale,
 locked, read-only, busy, no change, existing target, target inside the workspace, create on a non-empty directory).
 
+The `studio` command family (`midigenesis_ws studio ...`, MG-662) uses the same numbers and adds 1 (internal error),
+8 (consent required), 9 (budget) and 10 (provider failure); one table for all command lines is in
+[the studio command line guide](../cli/studio-cli.md).
+
 ## Assistant access (`midigenesis_ws_mcp`)
 
 `midigenesis_ws_mcp --workspace DIR [--grant-propose]` is a local stdio MCP server bound to one workspace. It offers

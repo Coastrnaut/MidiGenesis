@@ -47,7 +47,9 @@ GEN_START = "<!-- mg640:generated:start -->"
 GEN_END = "<!-- mg640:generated:end -->"
 STEP_SECTIONS = ("One song", "An album")
 PENDING_SECTION = "Not yet available"
-PENDING_IDS = ("MG-633", "MG-636", "MG-637", "MG-638", "MG-641", "MG-642")
+# MG-642 (real song production check) passed on 2026-12-03; the Budget section cites its record (RP-178 F8-02), so it is
+# no longer a pending id.
+PENDING_IDS = ("MG-633", "MG-636", "MG-637", "MG-638", "MG-641")
 POLICY_PHRASES = ("nothing connects", "consent", "reserve", "never silent", "never resent automatically",
                   "never switches", "guards", "blind", "both orders", "spend cap", "approve", "locked", "stale",
                   "draft", "every reason", "cannot be saved, nothing is sent",
