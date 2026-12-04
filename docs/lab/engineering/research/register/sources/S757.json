@@ -1,0 +1,25 @@
+{
+  "id": "S757",
+  "category": "api-spec",
+  "title": "QCoreApplication Class (Qt 6): sendEvent and postEvent",
+  "authors": "The Qt Company",
+  "year": "living document (Qt 6)",
+  "venue": "Qt 6 documentation",
+  "doi": "none",
+  "url": "https://doc.qt.io/qt-6/qcoreapplication.html#sendEvent",
+  "access_date": "2026-12-01",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-12-01 (MG-545 research); sendEvent and postEvent descriptions read.",
+  "claim": "sendEvent delivers an event synchronously through notify() to the receiver and returns the handler's result when it has run, without deleting the event; postEvent queues a heap event for later delivery by the event loop.",
+  "locator": "QCoreApplication::sendEvent; QCoreApplication::postEvent",
+  "method": "Framework API documentation.",
+  "limitations": "Synchronous delivery skips the operating system's input queue and any events queued ahead, so measured times exclude OS input latency and queue waits.",
+  "provenance_license": "Cited and paraphrased only; no text copied.",
+  "design_hypothesis": "Delivering real mouse events with sendEvent and ending with a synchronous repaint measures exactly the application's own input-to-frame work through the same handler path user input takes.",
+  "alternatives": "OS-level input injection (SendInput: adds OS queueing, needs foreground focus, unreliable in a remote session); postEvent plus event loop (adds unrelated queued work).",
+  "test": "perf.interaction_latency_smoke; recorded report (effect checks)",
+  "decision": "MG-545: interaction_latency_bench delivers QMouseEvents with sendEvent and ends each sample with QWidget::repaint.",
+  "informs": [
+    "MG-545"
+  ]
+}

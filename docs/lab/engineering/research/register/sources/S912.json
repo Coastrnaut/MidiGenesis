@@ -1,0 +1,27 @@
+{
+  "id": "S912",
+  "category": "evaluation",
+  "title": "Torturing Databases for Fun and Profit",
+  "authors": "Mai Zheng; Joseph Tucek; Dachuan Huang; Feng Qin; Mark Lillibridge; Elizabeth S. Yang; Bill W. Zhao; Shashank Singh",
+  "year": "2014",
+  "venue": "11th USENIX Symposium on Operating Systems Design and Implementation (OSDI '14)",
+  "doi": "none",
+  "url": "https://www.usenix.org/conference/osdi14/technical-sessions/presentation/zheng_mai",
+  "access_date": "2026-12-01",
+  "verification_level": "abstract",
+  "verified_via": "USENIX presentation page with abstract, read-only fetch on 2026-12-01 (MG-558 research); PDF not downloaded.",
+  "claim": "A framework that injects simulated power faults under ACID-exercising workloads found erroneous behaviour in all eight databases it tested, including reproducible data loss in commercial systems.",
+  "locator": "Abstract",
+  "method": "Record/replay power-fault injection with ranked fault points and multi-layer tracing.",
+  "limitations": "Power faults at the block-device level; MidiGenesis tests kill processes only and cannot reproduce such faults; the tested systems and versions differ from the SQLite build used here.",
+  "provenance_license": "Copyrighted paper; citation and own-words paraphrase only.",
+  "decision": "MG-558..MG-562: the evidence states that a process kill is not a power fault; the hardware power cut stays an owner step (MG-351). Each fault test enumerates its kill points systematically and each has a sensitivity check so a silent loss cannot pass.",
+  "design_hypothesis": "Durability claims hold only for the fault model that was actually injected; naming the model prevents overclaiming.",
+  "alternatives": "Claim crash safety from process kills alone (rejected: different fault model).",
+  "test": "test_crash_during_approval (every statement of the approval transaction); test_crash_during_manual_edit",
+  "informs": [
+    "MG-558",
+    "MG-561",
+    "MG-562"
+  ]
+}

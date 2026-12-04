@@ -1,0 +1,25 @@
+{
+  "access_date": "2026-12-01",
+  "alternatives": "Maintain the module list by hand (drifts, as the MG-299 list did after MG-429); inspect a staged package (needs a rebuild).",
+  "authors": "The Qt Company",
+  "category": "api-spec",
+  "claim": "windeployqt collects the Qt libraries, plugins and runtime dependencies of an executable by scanning it for its Qt dependencies; it copies the compiler runtime unless --no-compiler-runtime is given, and the page advises that end-user systems get the official Microsoft Visual C++ Redistributable rather than loose runtime DLLs from a developer machine.",
+  "decision": "MG-579: docs/lab/engineering/release/packaging.md lists the Qt modules in shipped, optional and test-only groups checked against cmake/MidiGenesisQt.cmake, src/ and tests/ CMake files; the VC++ runtime note records the redistributable recommendation.",
+  "design_hypothesis": "Because deployment follows what is linked, the documented Qt module list must follow the build files; a checker comparing the two keeps the package description accurate.",
+  "doi": "none",
+  "id": "S970",
+  "informs": [
+    "MG-579"
+  ],
+  "limitations": "Does not list which plugins are selected or document --no-opengl-sw/--exclude-plugins (those come from windeployqt --help); describes the tool, not licensing.",
+  "locator": "The Windows Deployment Tool; Usage; Shared Libraries",
+  "method": "Official documentation.",
+  "provenance_license": "Documentation paraphrased; nothing copied.",
+  "test": "scripts/release_docs_check.py --self-test (module missing, extra, wrong group, build gains a module); CTest governance.release_docs",
+  "title": "Qt for Windows - Deployment",
+  "url": "https://doc.qt.io/qt-6/windows-deployment.html",
+  "venue": "Qt 6 documentation",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-12-01 (MG-579 research)",
+  "year": "2026"
+}

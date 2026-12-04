@@ -1,0 +1,4 @@
+{
+  "sources": [],
+  "rationale": "No external source needed: parser and AST for the original MGL; standard recursive-descent engineering verified by project fixtures."
+}

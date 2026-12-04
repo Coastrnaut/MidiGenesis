@@ -1,0 +1,27 @@
+{
+  "access_date": "2026-12-01",
+  "alternatives": "Send and react to errors (rejected: wasted cost and confusing failures).",
+  "authors": "Anthropic",
+  "category": "api-spec",
+  "claim": "Everything in a request counts toward the context window, including tool definitions and the generated output with thinking; input above the window is refused with HTTP 400; on Claude 4.5 and newer, input plus max_tokens above the window is accepted and generation stops with model_context_window_exceeded; token counting estimates usage before sending.",
+  "decision": "MG-583 R4-D07, R4-D08: input budget and local refusal of over-long input; truncation shown as such.",
+  "design_hypothesis": "Budgeting input from max_input_tokens minus max_tokens and counting before sending avoids refused or truncated requests.",
+  "doi": "none",
+  "id": "S992",
+  "informs": [
+    "MG-583",
+    "MG-588",
+    "MG-590"
+  ],
+  "limitations": "Sizes per model change with new releases; the page states sizes for current models only; behaviour differs for earlier models.",
+  "locator": "How the context window works; Context window sizes by model; Context window overflow behavior",
+  "method": "Official documentation.",
+  "provenance_license": "Documentation paraphrased; nothing copied.",
+  "test": "scripts/round4_research_check.py --feature MG-583 (CTest docs.round4_research_mg583); MG-588 over-length and stop-reason fixtures",
+  "title": "Context windows (Claude Platform documentation)",
+  "url": "https://platform.claude.com/docs/en/build-with-claude/context-windows",
+  "venue": "Claude Platform documentation (Build with Claude)",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-12-01 (MG-583 research)",
+  "year": "2026"
+}

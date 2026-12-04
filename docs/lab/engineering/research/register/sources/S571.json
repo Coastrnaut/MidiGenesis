@@ -1,0 +1,25 @@
+{
+  "id": "S571",
+  "category": "hci",
+  "title": "Dialog controls (Windows apps design guidance)",
+  "authors": "Microsoft",
+  "year": "2026 (page dated 2026-07-15)",
+  "venue": "Microsoft Learn, Windows apps documentation",
+  "doi": "none",
+  "url": "https://learn.microsoft.com/en-us/windows/apps/design/controls/dialogs-and-flyouts/dialogs",
+  "access_date": "2026-11-30",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-11-30 (MG-438 research)",
+  "locator": "Sections 'Is this the right control?', 'General guidelines', 'Provide a safe action', 'The three dialog buttons' (CloseButton, DefaultButton) and 'Confirmation dialogs (OK/Cancel)'",
+  "claim": "Dialogs are appropriate to request confirmation before an action completes; every dialog needs at least one safe, nondestructive button, which Escape also triggers; action buttons should carry specific responses to the question rather than generic labels; one button may be marked default and then answers Enter; inline errors belong on the canvas, not in dialogs.",
+  "method": "Vendor platform design guidance.",
+  "limitations": "Guidance for WinUI ContentDialog; MidiGenesis uses Qt Widgets QMessageBox, so only the interaction rules transfer; not usability evidence.",
+  "provenance_license": "Microsoft documentation paraphrased; nothing copied.",
+  "design_hypothesis": "A removal confirmation that names the track and the material lost, with a specific 'Remove track' button and a safe default Cancel that Escape triggers, prevents accidental destructive edits without slowing deliberate ones.",
+  "alternatives": "Undo only without confirmation (rejected: acceptance requires confirmation); typing the track name to confirm (rejected: disproportionate for an undoable action).",
+  "test": "tests/core_standalone/track_ops_check.cpp checkRemoval; tests/gui/test_track_manager_panel.cpp removalNeedsConfirmation, lockedAndColour.",
+  "decision": "MG-438: removal is two-step (prepareRemoval issues a confirmation bound to the track and song fingerprint; removeTrack refuses anything else); the panel dialog offers 'Remove track' and a default, Escape-bound Cancel; refusals that need no decision (locked) are reported inline without a dialog.",
+  "informs": [
+    "MG-438"
+  ]
+}

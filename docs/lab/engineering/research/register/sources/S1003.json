@@ -1,0 +1,30 @@
+{
+  "access_date": "2026-12-01",
+  "alternatives": "Ask for consent and key at first launch (rejected: MidiGenesis works offline).",
+  "authors": "Apple",
+  "category": "design-system",
+  "claim": "Onboarding should teach by doing, prefer short contextual tips to one long walkthrough, keep required onboarding brief, make tutorials optional and not repeat a skipped one, postpone nonessential setup behind sensible defaults, and request permissions when the feature that needs them is first used unless the app cannot work without them.",
+  "decision": "MG-583 R4-D01, R4-D02, R4-D03: deferred setup, optional tour, consent at first AI use.",
+  "design_hypothesis": "Asking for AI consent and a key at first AI use, with offline defaults, removes setup from first launch.",
+  "doi": "none",
+  "id": "S1003",
+  "informs": [
+    "MG-583",
+    "MG-585",
+    "MG-586",
+    "MG-599",
+    "MG-603",
+    "MG-606"
+  ],
+  "limitations": "Apple platform guidance; sign-in is not covered on the page; no evidence base cited.",
+  "locator": "Best practices; Additional requests (postpone nonessential setup; request permissions at the right time)",
+  "method": "Official design guidance (read through the page's documentation JSON at developer.apple.com because the HTML page renders with JavaScript).",
+  "provenance_license": "Documentation paraphrased; nothing copied.",
+  "test": "scripts/round4_research_check.py --feature MG-583 (CTest docs.round4_research_mg583); MG-585 probe and MG-606 journey",
+  "title": "Onboarding (Apple Human Interface Guidelines)",
+  "url": "https://developer.apple.com/design/human-interface-guidelines/onboarding",
+  "venue": "Apple Human Interface Guidelines",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-12-01 (MG-583 research)",
+  "year": "2026"
+}

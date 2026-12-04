@@ -1,0 +1,25 @@
+{
+  "id": "S854",
+  "category": "daw-practice",
+  "title": "About pull request reviews (GitHub Docs)",
+  "authors": "GitHub",
+  "year": "2026",
+  "venue": "docs.github.com",
+  "doi": "none",
+  "url": "https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/reviewing-changes-in-pull-requests/about-pull-request-reviews",
+  "access_date": "2026-12-01",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-12-01 (MG-475 research)",
+  "claim": "A review ends in one of three decisions - comment, approve or request changes - and review conversations appear in the pull request timeline so the team can track feedback and decisions.",
+  "locator": "Review decision types; review conversations in the timeline",
+  "method": "Official product documentation.",
+  "limitations": "Code review, not music; the page does not describe dismissed reviews or retention details.",
+  "provenance_license": "Paraphrased; nothing copied.",
+  "design_hypothesis": "Summarizing every specialist output as a small set of outcomes (accepted, rejected, revision requested, withdrawn, waiting) with the recorded reason, while the full artifact stays on record, lets the person review a session at a glance without losing the details.",
+  "alternatives": "A free-text narrative written by a model (rejected: could invent reasons); listing only accepted outputs (rejected: hides rejected and withdrawn work).",
+  "test": "tests/core_standalone/result_summaries_check.cpp (outcome and reason oracle, artifacts verified); tests/gui/test_result_summary_panel.cpp",
+  "decision": "MG-475: every output with its outcome and recorded reason (or 'no reason recorded'), referencing the stored artifact; result summaries quoted only under their heading.",
+  "informs": [
+    "MG-475"
+  ]
+}

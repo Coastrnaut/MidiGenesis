@@ -1,0 +1,25 @@
+{
+  "id": "S1111",
+  "category": "mir-features",
+  "title": "The algorithmic nature of song-sequencing: statistical regularities in music albums",
+  "authors": "Pedro Neto; Martin Hartmann; Geoff Luck; Petri Toiviainen",
+  "year": "2024",
+  "venue": "arXiv preprint arXiv:2408.04383 (v1, 8 Aug 2024)",
+  "doi": "10.48550/arXiv.2408.04383",
+  "url": "https://arxiv.org/abs/2408.04383",
+  "access_date": "2026-12-02",
+  "verification_level": "abstract",
+  "verified_via": "One read-only page fetch on 2026-12-02 (MG-613 research)",
+  "locator": "Abstract",
+  "claim": "In professional albums, songs with higher valence, energy and loudness tend to open the album and consecutive tracks often alternate up and down in valence and energy; the regularities were used to automate sequencing.",
+  "method": "Corpus study of album track order.",
+  "limitations": "Album count not stated on the abstract page; audio features, not symbolic; weak-to-moderate support per the authors.",
+  "provenance_license": "Cited and paraphrased only; no text copied.",
+  "design_hypothesis": "A default arc template (strong opener, alternating energy) is a defensible, testable sequencing rule.",
+  "alternatives": "Sequencing by similarity; learned sequencing (out of scope).",
+  "test": "scripts/round5_research_check.py (CTest docs.round5_research_mg613); owning feature tests per the Round 5 note",
+  "decision": "MG-629 arc template.",
+  "informs": [
+    "MG-629"
+  ]
+}

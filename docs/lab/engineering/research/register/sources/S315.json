@@ -1,0 +1,24 @@
+{
+  "id": "S315",
+  "category": "hci",
+  "title": "8 Design Guidelines for Complex Applications",
+  "authors": "Kate Kaplan (Nielsen Norman Group)",
+  "year": "2020",
+  "venue": "Nielsen Norman Group article (2020-11-08)",
+  "doi": "none",
+  "url": "https://www.nngroup.com/articles/complex-application-design/",
+  "access_date": "2026-11-30",
+  "verification_level": "official page",
+  "verified_via": "Fetched the article page: author, date and the eight guideline headings with explanations.",
+  "locator": "Headings #1-#8",
+  "claim": "Eight guidelines for complex applications: support learning by doing with safe trial and error, help users discover more efficient methods, provide flexible non-linear pathways, help users track actions and thought processes across interruptions, coordinate transitions between tools and workspaces, reduce clutter without reducing capability, ease movement between primary and secondary information, and make important information salient.",
+  "method": "Practitioner synthesis from NN/g research on complex applications; no new study on this page.",
+  "limitations": "Not music-specific; the guidelines are qualitative and must be translated into testable requirements.",
+  "provenance_license": "NN/g article cited and paraphrased; no text copied.",
+  "decision": "Check the studio against C1-C8 in addition to H1-H10; findings on dock clutter, interruption recovery and preview-before-commit use these guidelines.",
+  "alternatives": "Treat complex-app guidance as out of scope (the studio creates 14 docks in src/gui/mainwindow.cpp; ignoring it would miss the main structural issue).",
+  "test": "Checker requires every C1-C8 guideline to be assessed in the MG-305 note.",
+  "informs": [
+    "MG-305"
+  ]
+}

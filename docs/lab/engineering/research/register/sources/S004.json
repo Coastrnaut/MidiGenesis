@@ -1,0 +1,26 @@
+{
+  "id": "S004",
+  "category": "cognition",
+  "title": "The Analysis and Cognition of Basic Melodic Structures: The Implication-Realization Model",
+  "authors": "Eugene Narmour",
+  "year": "1990",
+  "venue": "University of Chicago Press, ISBN 978-0-226-56845-4",
+  "doi": "none",
+  "url": "https://librarycatalog.ecu.edu/catalog/443136",
+  "access_date": "2026-11-30",
+  "verification_level": "bibliographic record",
+  "verified_via": "ECU catalog record; content confirmed via full-text review: M. S. Royal, Music Theory Online 1.6 (1995)",
+  "claim": "Unclosed melodic intervals imply continuations classified by interval size and registral direction (process, duplication, reversal); closure suppresses implication.",
+  "locator": "per Royal review paras [8]-[17], [28]-[30]",
+  "limitations": "Reviewer notes weak Gestalt grounding of reversal, ignored tempo, learned schemas may dominate; see S005, S006.",
+  "provenance_license": "Copyrighted book; bibliographic citation and own-words paraphrase only. MTO review paraphrased only.",
+  "decision": "I-R descriptors (registral direction, intervallic difference, registral return, proximity, closure) as interval features; full set for analysis display, reduced model (S005) as default scorer.",
+  "informs": [
+    "MG-189",
+    "MG-205",
+    "MG-216",
+    "MG-224",
+    "MG-225",
+    "MG-259"
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "id": "S030",
+  "category": "mir-features",
+  "title": "MusPy: A Toolkit for Symbolic Music Generation",
+  "authors": "Hao-Wen Dong; Ke Chen; Julian McAuley; Taylor Berg-Kirkpatrick",
+  "year": "2020",
+  "venue": "Proc. 21st ISMIR 2020 (arXiv:2008.01951)",
+  "doi": "10.48550/arXiv.2008.01951",
+  "url": "https://arxiv.org/abs/2008.01951",
+  "access_date": "2026-11-30",
+  "verification_level": "abstract",
+  "verified_via": "https://arxiv.org/abs/2008.01951 ; https://github.com/salu133445/muspy ; metrics documentation",
+  "claim": "Open-source library whose metrics include pitch range, pitch-class entropy, scale consistency, polyphony, empty-beat rate, drum-pattern and groove consistency.",
+  "locator": "abstract; metrics documentation page",
+  "limitations": "Groove consistency assumes constant meter, undefined for <2 bars; metrics not perceptually validated.",
+  "provenance_license": "Software MIT; reimplemented in C++ with attribution, no code copied.",
+  "decision": "Compatible C++ definitions with explicit NaN/single-bar handling; repeated-bar groove consistency 1.0 fixture.",
+  "informs": [
+    "MG-192",
+    "MG-257",
+    "MG-258",
+    "MG-263",
+    "MG-265",
+    "MG-275"
+  ]
+}

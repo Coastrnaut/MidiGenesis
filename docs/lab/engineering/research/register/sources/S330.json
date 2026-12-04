@@ -1,0 +1,25 @@
+{
+  "id": "S330",
+  "category": "hci",
+  "title": "Human-AI Music Creation: Understanding the Perceptions and Experiences of Music Creators for Ethical and Productive Collaboration",
+  "authors": "Michele Newman; Lidia J. Morris; Jin Ha Lee",
+  "year": "2023",
+  "venue": "Proceedings of the 24th International Society for Music Information Retrieval Conference (ISMIR 2023), pp. 80-88",
+  "doi": "10.5281/zenodo.10265227",
+  "url": "https://zenodo.org/records/10265227",
+  "access_date": "2026-11-30",
+  "verification_level": "abstract",
+  "verified_via": "Zenodo record (abstract and metadata) and the ISMIR 2023 programme page; the PDF could not be read as text.",
+  "locator": "Abstract",
+  "claim": "Music creators' reactions to AI music tools are polarized; from case studies analysed thematically the authors identify opportunities and challenges from creators' perspective and argue for a middle path of productive and ethical human-AI collaboration, drawing design implications.",
+  "method": "Exploratory multiple case studies of music creators with thematic analysis (interview basis indicated by search snippets, unverified).",
+  "limitations": "Abstract-level verification; number of cases and roles seen only in search snippets (unverified); small qualitative sample; self-report.",
+  "provenance_license": "Paper cited and paraphrased from its abstract; nothing copied.",
+  "decision": "Let the musician choose which subtasks and roles to delegate (per role and per task), and make AI provenance visible on every contribution.",
+  "alternatives": "Fixed automation level for all users.",
+  "test": "MG-479/MG-471 tests: per-role delegation settings persist and every note change carries a provenance badge (role/provider or manual).",
+  "informs": [
+    "MG-307"
+  ],
+  "sample": "Not stated in the verified abstract (snippets suggest six case studies; unverified)"
+}

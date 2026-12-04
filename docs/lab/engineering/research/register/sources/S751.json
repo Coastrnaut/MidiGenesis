@@ -1,0 +1,27 @@
+{
+  "id": "S751",
+  "category": "api-spec",
+  "title": "GetSystemTimes function (processthreadsapi.h)",
+  "authors": "Microsoft",
+  "year": "living document (page updated 2025-08-15)",
+  "venue": "Microsoft Learn, Win32 API reference",
+  "doi": "none",
+  "url": "https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-getsystemtimes",
+  "access_date": "2026-12-01",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-12-01 (MG-542 research); parameters and remarks were read.",
+  "claim": "GetSystemTimes returns idle, kernel and user time in 100-ns ticks summed over all processors (of the caller's processor group above 64 processors); the kernel time includes the idle time.",
+  "locator": "Parameters lpIdleTime, lpKernelTime, lpUserTime; Remarks",
+  "method": "Platform API reference.",
+  "limitations": "System-wide busy fraction only (not which process); a 1 s sample before and after a run does not capture load changes during it; on machines with more than 64 processors only one processor group is summed.",
+  "provenance_license": "Cited and paraphrased only; no documentation text copied.",
+  "design_hypothesis": "Recording the busy fraction 1 - idle/(kernel + user) before and after a run makes runs on a loaded host (concurrent builds) identifiable, so their timings are not mistaken for idle-host results.",
+  "alternatives": "PDH processor counters (more setup, same information); no load record (hides noise).",
+  "test": "perf.studio_baseline_checker (loaded_host must agree with the samples, threshold 0.5); recorded reports",
+  "decision": "MG-542: every baseline report carries load_before, load_after and loaded_host (> 0.5).",
+  "informs": [
+    "MG-542",
+    "MG-550",
+    "MG-551"
+  ]
+}

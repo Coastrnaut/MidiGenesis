@@ -1,0 +1,25 @@
+{
+  "id": "S942",
+  "category": "api-spec",
+  "title": "gh run view",
+  "authors": "GitHub",
+  "year": "2026",
+  "venue": "GitHub CLI manual",
+  "doi": "none",
+  "url": "https://cli.github.com/manual/gh_run_view",
+  "access_date": "2026-12-01",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-12-01 (MG-570 research)",
+  "claim": "gh run view shows a workflow run summary; --json exposes fields including databaseId, headSha, status, conclusion, jobs, url and workflowName; --log, --log-failed and --job select logs.",
+  "locator": "gh run view: options and JSON fields",
+  "method": "Official tool documentation.",
+  "limitations": "Needs an authenticated gh; fields and job step names follow the workflow file; it reports what ran, it does not re-run anything.",
+  "provenance_license": "Documentation paraphrased; nothing copied.",
+  "design_hypothesis": "Reading the run of the exact gated commit read-only gives a verifiable CI verdict without tokens in scripts.",
+  "alternatives": "REST calls with a token in the script (credential handling); web scraping.",
+  "test": "scripts/gate_evidence_check.py --self-test (CI failure, other commit, in progress, job failed, test step missing, no run); live report in .autonomy/evidence/MG-570/",
+  "decision": "MG-570: verify reads windows-ci for the gated commit with gh run list/view --json and refuses a missing, unfinished or unsuccessful run.",
+  "informs": [
+    "MG-570"
+  ]
+}

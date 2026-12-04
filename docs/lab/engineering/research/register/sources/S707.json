@@ -1,0 +1,25 @@
+{
+  "id": "S707",
+  "category": "api-spec",
+  "title": "File Locking And Concurrency In SQLite Version 3",
+  "authors": "SQLite developers (Hipp et al.)",
+  "year": "living document",
+  "venue": "SQLite documentation (sqlite.org)",
+  "doi": "none",
+  "url": "https://www.sqlite.org/lockingv3.html",
+  "access_date": "2026-12-01",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-12-01 (MG-350 research)",
+  "claim": "SQLite uses shared, reserved, pending and exclusive locks; a writer that cannot obtain the reserved lock because another connection holds it gets SQLITE_BUSY while readers continue; hot journals are rolled back on the next open; databases can be corrupted by unreliable locking or flushes and by deleted hot journals.",
+  "locator": "3.0 Locking; 4.0-4.1 Rollback and hot journals; 5.0 Writing to a database file; 6.0 How To Corrupt Your Database Files",
+  "method": "Vendor engine documentation (living document).",
+  "limitations": "Written for the rollback journal; in WAL mode the write lock is still exclusive between writers but readers do not block the writer.",
+  "provenance_license": "SQLite documentation (public domain) paraphrased; nothing copied or committed.",
+  "design_hypothesis": "A second connection holding the write lock reproduces 'another program holds the song file' for real: the store's busy timeout expires and the save fails as locked without touching stored history.",
+  "alternatives": "Simulating busy in the statement hook (kept only for the I/O case).",
+  "test": "tests/workspace_qt/test_workspace_disk_faults.cpp lockedByAnotherConnection",
+  "decision": "MG-350: locked-file failures are injected with a real second connection holding BEGIN IMMEDIATE; the failed save stays failed until an explicit retry after the lock is released.",
+  "informs": [
+    "MG-350"
+  ]
+}

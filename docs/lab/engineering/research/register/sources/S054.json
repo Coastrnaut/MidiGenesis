@@ -1,0 +1,23 @@
+{
+  "id": "S054",
+  "category": "math-stochastic",
+  "title": "Cellular automata in generative electronic music and sonic art: a historical and technical review",
+  "authors": "Dave Burraston; Ernest Edmonds",
+  "year": "2005",
+  "venue": "Digital Creativity 16(3):165-185",
+  "doi": "10.1080/14626260500370882",
+  "url": "https://doi.org/10.1080/14626260500370882",
+  "access_date": "2026-11-30",
+  "verification_level": "bibliographic record",
+  "verified_via": "Crossref API record api.crossref.org/works/10.1080/14626260500370882; UTS repository record",
+  "claim": "Reviews uses of cellular automata in electronic music: structure, MIDI sequencing and synthesis.",
+  "locator": "abstract/keywords",
+  "limitations": "Review only; closed access.",
+  "provenance_license": "Taylor & Francis copyright.",
+  "decision": "CA generator with explicit mapping modes (cell->pitch/step/velocity) as separate unit-tested pure functions.",
+  "informs": [
+    "MG-187",
+    "MG-239",
+    "MG-255"
+  ]
+}

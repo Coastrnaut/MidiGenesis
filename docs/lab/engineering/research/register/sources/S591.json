@@ -1,0 +1,24 @@
+{
+  "id": "S591",
+  "category": "api-spec",
+  "title": "Write-Ahead Logging, section 5 Read-Only Databases",
+  "authors": "SQLite project (D. R. Hipp et al.)",
+  "year": "living document",
+  "venue": "sqlite.org",
+  "doi": "none",
+  "url": "https://www.sqlite.org/wal.html",
+  "access_date": "2026-11-30",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-11-30 (MG-332 research); section 5 read.",
+  "claim": "Since SQLite 3.22.0 a WAL-mode database can be read without write permission when the -shm and -wal files already exist and are readable, or the directory is writable so SQLite can create them, or the immutable parameter is used; the page still recommends switching to a rollback journal before placing a database on read-only media.",
+  "locator": "Section 5, Read-Only Databases",
+  "limitations": "Describes engine behaviour, not Qt's QSQLITE options; companion files may be created next to the database by a read-only connection.",
+  "provenance_license": "SQLite documentation (public domain) paraphrased; nothing copied.",
+  "decision": "MG-332: inspect, validate and export open the workspace database read-only without the project lock; the user guide states that SQLite may create the -wal/-shm companion files while the database file and the lock file stay byte-identical.",
+  "design_hypothesis": "Read-only inspection never changes the database or lock file, also while another session writes.",
+  "alternatives": "Open writable with the lock (rejected: would block the studio from becoming the writer); copy the database first (rejected: copying a live WAL database is unsafe).",
+  "test": "tests/workspace_qt/test_ws_cli.cpp readCommandsLeaveFilesUnchanged, readsWorkWhileHeldAndLeaveFilesUnchanged",
+  "informs": [
+    "MG-332"
+  ]
+}

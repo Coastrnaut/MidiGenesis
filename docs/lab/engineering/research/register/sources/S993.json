@@ -1,0 +1,26 @@
+{
+  "access_date": "2026-12-01",
+  "alternatives": "Always max (rejected: cost and latency); a user-facing effort control on the connect screen (rejected by OD-R4-2; may live in advanced settings).",
+  "authors": "Anthropic",
+  "category": "api-spec",
+  "claim": "output_config.effort takes low, medium, high, xhigh or max; omitting it applies the model's default (medium on the newest Opus, high on most others); not every model supports every level; at high effort and above a large max_tokens is advised because it caps thinking plus response text; the page recommends evaluating levels on one's own tasks.",
+  "decision": "MG-583 R4-D07: effort limited to supported levels or omitted; conflict recorded.",
+  "design_hypothesis": "Choosing effort per task profile from the model's supported levels, or omitting it for the model default, gives automatic parameters without invalid requests.",
+  "doi": "none",
+  "id": "S993",
+  "informs": [
+    "MG-583",
+    "MG-588"
+  ],
+  "limitations": "Defaults and supported levels are model-specific and change with releases; the recommendation to run evaluations conflicts with a fully automatic choice, which is therefore a documented default, not an optimum.",
+  "locator": "Set the effort level; How effort works (Effort levels table); Recommended effort levels; Best practices",
+  "method": "Official documentation.",
+  "provenance_license": "Documentation paraphrased; nothing copied.",
+  "test": "scripts/round4_research_check.py --feature MG-583 (CTest docs.round4_research_mg583); MG-588 fixture without effort support",
+  "title": "Effort (Claude Platform documentation)",
+  "url": "https://platform.claude.com/docs/en/build-with-claude/effort",
+  "venue": "Claude Platform documentation (Build with Claude)",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-12-01 (MG-583 research)",
+  "year": "2026"
+}

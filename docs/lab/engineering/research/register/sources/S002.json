@@ -1,0 +1,27 @@
+{
+  "id": "S002",
+  "category": "cognition",
+  "title": "Tone and Voice: A Derivation of the Rules of Voice-Leading from Perceptual Principles",
+  "authors": "David Huron",
+  "year": "2001",
+  "venue": "Music Perception 19(1):1-64",
+  "doi": "10.1525/mp.2001.19.1.1",
+  "url": "https://doi.org/10.1525/mp.2001.19.1.1",
+  "access_date": "2026-11-30",
+  "verification_level": "abstract",
+  "verified_via": "Crossref API record api.crossref.org/works/10.1525/mp.2001.19.1.1",
+  "claim": "Most traditional Western voice-leading rules follow from a small set of perceptual principles treated as axioms; auxiliary principles distinguish polyphony, homophony and close harmony.",
+  "locator": "abstract",
+  "limitations": "Western practice and mostly Western-listener evidence; auxiliary principles are stylistic options.",
+  "provenance_license": "Copyrighted article; citation and own-words paraphrase only.",
+  "decision": "Voice-leading cost terms derived from perceptual principles (pitch proximity, no crossing/shared parts, part independence) with texture style switches; unit test each term on chord-pair fixtures.",
+  "informs": [
+    "MG-208",
+    "MG-210",
+    "MG-216",
+    "MG-226",
+    "MG-229",
+    "MG-234",
+    "MG-261"
+  ]
+}

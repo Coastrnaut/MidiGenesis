@@ -1,0 +1,25 @@
+{
+  "id": "S1253",
+  "category": "rhythm",
+  "title": "Shaping rhythm: timing and sound in five groove-based genres",
+  "authors": "Anne Danielsen; Mats Johansson; Ragnhild Brovig; Bjornar Sandvik; Kjetil Klette Bohler",
+  "year": "2023",
+  "venue": "Popular Music 42(1), 20-41",
+  "doi": "10.1017/S0261143023000041",
+  "url": "https://www.cambridge.org/core/product/BBC410F9849DB982AEBFACEA14D38F32/core-reader",
+  "access_date": "2026-12-03",
+  "verification_level": "full text",
+  "verified_via": "One read-only page fetch on 2026-12-03 (MG-635 research)",
+  "locator": "'The elastic feel of hip-hop: choosing, combining, manipulating and moving sounds'; 'Five genres - five ways of shaping microrhythm'",
+  "claim": "Hip-hop and contemporary R'n'B producers shape an elastic feel by moving sounds early or late against the grid, giving wide beat bins; one producer reports keeping some styles off the grid while southern trap stays close to quantized.",
+  "method": "Interviews with producers and musicians across five genres.",
+  "limitations": "Interview-based, Norwegian practitioners; no measured offsets for hip-hop.",
+  "provenance_license": "Cited and paraphrased only; no text copied.",
+  "design_hypothesis": "Hip-hop and R&B presets use laid-back or swung placement with generous humanization; the trap preset stays on the grid with little humanization.",
+  "alternatives": "Identical straight timing for every urban-pop preset.",
+  "test": "tests/core_standalone/genre_presets_check.cpp (CTest core.genre_presets); docs/lab/engineering/rounds/round5/research/genre-presets.md",
+  "decision": "MG-635 rnb laid_back groove; lofi_hiphop humanization; trap straight groove with low humanization.",
+  "informs": [
+    "MG-635"
+  ]
+}

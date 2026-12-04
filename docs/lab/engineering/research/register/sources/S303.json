@@ -1,0 +1,21 @@
+{
+  "id": "S303",
+  "category": "evaluation",
+  "title": "Task Analysis: Support Users in Achieving Their Goals",
+  "authors": "Maria Rosala (Nielsen Norman Group)",
+  "year": "2020",
+  "venue": "Nielsen Norman Group articles (published 2020-09-20)",
+  "doi": "none",
+  "url": "https://www.nngroup.com/articles/task-analysis/",
+  "access_date": "2026-11-30",
+  "verification_level": "official page",
+  "verified_via": "live retrieval of the published article",
+  "claim": "Task analysis studies how users carry out tasks toward a goal; information is gathered by observation, interviews, records, activity sampling or analyst simulation, and is usually documented as a hierarchical task analysis whose plans capture variation such as novices taking more steps than experts; the diagram is then evaluated for number of steps, frequency, cognitive and physical demand and time.",
+  "locator": "Sections 'Stage 1: Gather Information' and 'Stage 2: Analyze Tasks'",
+  "limitations": "Practitioner article, not a peer-reviewed study; it warns that analyst simulations and self-reports miss details that observing real users would reveal ('you are not the user'). MidiGenesis has no participant study, so its task analysis is an analyst simulation over the actual UI inventory only.",
+  "provenance_license": "Read only; paraphrased, no text copied.",
+  "decision": "Hypothesis: a hierarchical, step-counted flow per journey with separate novice and experienced plans, grounded in real inventory ids, exposes failure points before redesign. Alternative: GOMS/keystroke-level timing (rejected for now: needs measured operator times; step counts are recorded instead). Test: MG-303 checker resolves every step to an inventory id and recomputes step counts; MG-314/MG-552 later measure clicks and success.",
+  "informs": [
+    "MG-303"
+  ]
+}

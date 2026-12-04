@@ -1,0 +1,25 @@
+{
+  "id": "S569",
+  "category": "daw-practice",
+  "title": "Logic Pro X User Guide: Add notes in the Piano Roll Editor",
+  "authors": "Apple Inc.",
+  "year": "2016 (Logic Pro X 10.2.1 help, still published)",
+  "venue": "Apple Logic Pro User Guide (official help)",
+  "doi": "none",
+  "url": "https://help.apple.com/logicpro/mac/10.2.1/en.lproj/lgcpa904cb3a.html",
+  "access_date": "2026-11-30",
+  "verification_level": "official page",
+  "verified_via": "Read-only fetch of the help page on 2026-11-30 (MG-420).",
+  "locator": "Page 'Add notes in the Piano Roll Editor' (Pencil tool; default note values; setting length by dragging)",
+  "claim": "Clicking with the Pencil tool places a note whose start follows the snap setting (a modifier places it at the exact click position); a new note takes the length, velocity and channel of the last created or edited note, with project defaults of 240 ticks, velocity 80 and channel 1; dragging after the click sets the length while a help tag shows it.",
+  "method": "Vendor product documentation (behaviour description).",
+  "limitations": "Older (10.2.1) help page of one commercial DAW; current pages may differ; not usability evidence; no UI copied.",
+  "provenance_license": "Cited and paraphrased only; no text, artwork or UI assets copied.",
+  "design_hypothesis": "New notes that start on the snapped grid position, default to the current grid length and the last used velocity, and can be lengthened by dragging, reduce corrections after drawing.",
+  "alternatives": "Fixed length and velocity; free (unsnapped) placement by default.",
+  "test": "core.pianoroll_create (snapped start, grid-length default, drag length, last-used velocity, override modifier places exactly).",
+  "decision": "Default length = one grid step of the current division at the start position (snap on) or one beat (snap off); default velocity = the last velocity the musician set or used on the active track's notes (falls back to 100); Alt places and sizes without snapping.",
+  "informs": [
+    "MG-420"
+  ]
+}

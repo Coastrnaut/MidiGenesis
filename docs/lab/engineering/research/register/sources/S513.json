@@ -1,0 +1,26 @@
+{
+  "id": "S513",
+  "category": "accessibility",
+  "title": "Understanding Success Criterion 2.5.7: Dragging Movements (WCAG 2.2)",
+  "authors": "W3C Web Accessibility Initiative (AG Working Group)",
+  "year": "2023 (Understanding WCAG 2.2, current)",
+  "venue": "W3C WAI Understanding documents",
+  "doi": "none",
+  "url": "https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements.html",
+  "access_date": "2026-11-30",
+  "verification_level": "official page",
+  "verified_via": "Read-only fetch of the Understanding page on 2026-11-30 (MG-435).",
+  "locator": "Success Criterion text (Level AA); Intent; Examples (slider track click, adjacent text input)",
+  "claim": "Functionality that uses dragging must also be operable by a single pointer without dragging unless dragging is essential; people using trackballs, head pointers or eye gaze find dragging hard; clicking a slider track or typing a value are acceptable alternatives.",
+  "method": "Standards guidance.",
+  "limitations": "Web-content criterion applied to a desktop widget as a design target, not a conformance claim.",
+  "provenance_license": "Cited and paraphrased only.",
+  "design_hypothesis": "Range selection must not require dragging: click selects a bar or section, shift-click extends, and keyboard commands select and extend bar ranges.",
+  "alternatives": "Drag-only lasso selection of bars.",
+  "test": "core.timeline_selection: click/shift-click/keyboard produce the same exact range as a drag; test_timeline_view keyboard selection.",
+  "decision": "Every range selection is reachable by click, shift-click and keyboard; drag is an optional shortcut.",
+  "informs": [
+    "MG-433",
+    "MG-435"
+  ]
+}

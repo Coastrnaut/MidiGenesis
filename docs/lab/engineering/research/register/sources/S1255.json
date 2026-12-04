@@ -1,0 +1,25 @@
+{
+  "id": "S1255",
+  "category": "rhythm",
+  "title": "Good things come in threes: triplet flow in recent hip-hop music",
+  "authors": "Ben Duinker",
+  "year": "2019",
+  "venue": "Popular Music 38(3), 423-456",
+  "doi": "10.1017/S026114301900028X",
+  "url": "https://www.cambridge.org/core/journals/popular-music/article/good-things-come-in-threes-triplet-flow-in-recent-hiphop-music/99BC46987A0BF369A0A3CCFC54F1CDBB",
+  "access_date": "2026-12-03",
+  "verification_level": "abstract",
+  "verified_via": "One read-only page fetch on 2026-12-03 (MG-635 research)",
+  "locator": "Abstract",
+  "claim": "Triplet flow is among the most salient features of contemporary hip hop and is tied to the popularity of trap music, which is characterized by sparse, slow beats; a 50-song mini-corpus surveys its traits.",
+  "method": "Corpus survey (50 songs) and two analyses.",
+  "limitations": "About vocal flow, not beats; abstract-level verification.",
+  "provenance_license": "Cited and paraphrased only; no text copied.",
+  "design_hypothesis": "A trap preset keeps the beat sparse and slow-feeling and gives triplet figures a place in the texture.",
+  "alternatives": "Dense sixteenth-note textures.",
+  "test": "tests/core_standalone/genre_presets_check.cpp (CTest core.genre_presets); docs/lab/engineering/rounds/round5/research/genre-presets.md",
+  "decision": "MG-635 trap sparse roles and triplet (hemiola) layer.",
+  "informs": [
+    "MG-635"
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "id": "S085",
+  "category": "format-spec",
+  "title": "Standard MIDI Files Specification (RP-001) download page",
+  "authors": "MIDI Association",
+  "year": "living page (spec file v1.0 96-1-4)",
+  "venue": "midi.org",
+  "doi": "none",
+  "url": "https://midi.org/standard-midi-files-specification",
+  "access_date": "2026-11-30",
+  "verification_level": "official page",
+  "verified_via": "https://midi.org/standard-midi-files-specification",
+  "claim": "Official page offering RP-001 Standard MIDI Files Specification (file v1-0 96-1-4) with download and member sign-up links.",
+  "locator": "page body",
+  "limitations": "Technical content (chunks, formats, running status, meta events) not verified - PDF not downloaded; download terms ambiguous.",
+  "provenance_license": "MIDI Association document; obtain only by owner download, never commit.",
+  "decision": "Owner action: obtain RP-001 and record hash in local ignored cache before MIDI production work relies on new clauses; existing independent-parser tests remain the oracle.",
+  "informs": [
+    "MG-151",
+    "MG-155",
+    "MG-157",
+    "MG-158",
+    "MG-195",
+    "MG-295",
+    "MG-446",
+    "MG-513"
+  ]
+}

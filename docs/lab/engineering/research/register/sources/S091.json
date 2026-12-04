@@ -1,0 +1,21 @@
+{
+  "id": "S091",
+  "category": "math-stochastic",
+  "title": "Global dynamical behavior of the optical field in a ring cavity",
+  "authors": "S. M. Hammel; C. K. R. T. Jones; J. V. Moloney",
+  "year": "1985",
+  "venue": "Journal of the Optical Society of America B 2(4):552",
+  "doi": "10.1364/JOSAB.2.000552",
+  "url": "https://doi.org/10.1364/JOSAB.2.000552",
+  "access_date": "2026-11-30",
+  "verification_level": "bibliographic record",
+  "verified_via": "https://api.crossref.org/works/10.1364/JOSAB.2.000552",
+  "claim": "Studies the global dynamics of the ring-cavity optical field map; the planar map x' = 1 + u (x cos t - y sin t), y' = u (x sin t + y cos t), t = 0.4 - 6 / (1 + x^2 + y^2) is commonly attributed to this paper.",
+  "locator": "Crossref record; article text not read",
+  "limitations": "Bibliographic record only; the attribution of the exact constants (0.4, 6) follows common secondary usage and was not confirmed from the text.",
+  "provenance_license": "Optica (OSA) copyright; equations implemented independently.",
+  "decision": "MG-238 iterates this map with u = 0.9; tests check a complex-number formulation and the constant Jacobian determinant u^2.",
+  "informs": [
+    "MG-238"
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "id": "S512",
+  "category": "hci",
+  "title": "The eyes have it: a task by data type taxonomy for information visualizations",
+  "authors": "Ben Shneiderman",
+  "year": "1996",
+  "venue": "Proceedings 1996 IEEE Symposium on Visual Languages, pp. 336-343",
+  "doi": "10.1109/VL.1996.545307",
+  "url": "https://doi.org/10.1109/VL.1996.545307",
+  "access_date": "2026-11-30",
+  "verification_level": "bibliographic record",
+  "verified_via": "Crossref metadata fetched on 2026-11-30 (MG-436); no abstract in the record and full text not read.",
+  "locator": "Bibliographic record only (title, proceedings, pages)",
+  "claim": "Bibliographic record of the paper that proposes a task-by-data-type taxonomy for information visualisation (widely cited for the overview, zoom and filter, details-on-demand mantra; that content was not re-read in this pass).",
+  "method": "Position paper / taxonomy.",
+  "limitations": "Only the bibliographic record was verified; the mantra is cited from the paper's title context and secondary familiarity, not re-read; no empirical evidence.",
+  "provenance_license": "Cited only.",
+  "design_hypothesis": "Offer the whole-song overview first, then zoom to a section or selection, then details in the piano roll.",
+  "alternatives": "Open at a fixed zoom level at bar 1.",
+  "test": "core.timeline_navigation: fit song is the initial view; fit section and fit selection reach detail in one action.",
+  "decision": "Initial timeline view fits the whole song; one action fits a section or selection.",
+  "informs": [
+    "MG-436"
+  ]
+}

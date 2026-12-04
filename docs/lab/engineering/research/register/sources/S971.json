@@ -1,0 +1,25 @@
+{
+  "access_date": "2026-12-01",
+  "alternatives": "Ship vc_redist.x64.exe as a prerequisite (owner decision); merge modules (deprecated by Microsoft).",
+  "authors": "Microsoft",
+  "category": "api-spec",
+  "claim": "Distribution of the redistributable package, merge modules and individual runtime binaries is limited to licensed Visual Studio users; the redistributable package is recommended because it enables automatic updating of the libraries; installing the DLLs in the application-local folder is possible but not recommended for servicing reasons.",
+  "decision": "MG-579: OD-2 stays verify-then-ship (app-local CRT DLLs); the packaging document records Microsoft's central-deployment recommendation as an owner option.",
+  "design_hypothesis": "Recording the servicing caveat next to OD-2 lets the owner weigh app-local DLLs against shipping vc_redist.x64.exe before a release, without re-deciding OD-2 here.",
+  "doi": "none",
+  "id": "S971",
+  "informs": [
+    "MG-579"
+  ],
+  "limitations": "General guidance; the binding permission list is the Visual Studio distributable-code page (S200); says nothing about this package's exact DLL set.",
+  "locator": "Install the redistributable packages; Install individual redistributable files",
+  "method": "Official documentation.",
+  "provenance_license": "Documentation paraphrased; nothing copied.",
+  "test": "scripts/release_docs_check.py (OD-2 'verify, then ship' stated); review of docs/lab/engineering/release/packaging.md section 4",
+  "title": "Redistribute Visual C++ Files",
+  "url": "https://learn.microsoft.com/en-us/cpp/windows/redistributing-visual-cpp-files",
+  "venue": "Microsoft Learn (C++ documentation)",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-12-01 (MG-579 research)",
+  "year": "2026"
+}

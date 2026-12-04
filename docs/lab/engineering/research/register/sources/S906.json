@@ -1,0 +1,24 @@
+{
+  "id": "S906",
+  "category": "hci",
+  "title": "Human-Centered Artificial Intelligence: Reliable, Safe & Trustworthy",
+  "authors": "Ben Shneiderman",
+  "year": "2020",
+  "venue": "arXiv:2002.04087 [cs.HC] (UMD HCIL-2020-01)",
+  "doi": "none",
+  "url": "https://arxiv.org/abs/2002.04087",
+  "access_date": "2026-12-01",
+  "verification_level": "abstract",
+  "verified_via": "One read-only page fetch on 2026-12-01 (MG-511 research); arXiv abstract page read; the journal version was not retrievable (403).",
+  "claim": "Designs can combine high human control with high automation; the framework argues this yields reliable, safe and trustworthy systems that support people's self-efficacy, creativity and responsibility.",
+  "locator": "Abstract",
+  "limitations": "Conceptual framework, not an empirical study; only the abstract was verified.",
+  "provenance_license": "Abstract paraphrased; nothing copied.",
+  "decision": "MG-511: the comparison journey keeps every candidate, approval and preference under the person's control across restart: assistants only propose, the person promotes or accepts, and nothing is sent on reopen.",
+  "design_hypothesis": "Keeping automation high (many candidates) while the person retains every decision supports creative ownership.",
+  "alternatives": "Automatic promotion of the best-ranked candidate (rejected: removes control).",
+  "test": "test_comparison_journey_sqlite",
+  "informs": [
+    "MG-511"
+  ]
+}

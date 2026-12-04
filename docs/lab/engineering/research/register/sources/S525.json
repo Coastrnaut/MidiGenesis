@@ -1,0 +1,24 @@
+{
+  "id": "S525",
+  "category": "protocol",
+  "title": "Model Context Protocol specification 2026-07-28: Server Tools",
+  "authors": "Model Context Protocol project (Linux Foundation)",
+  "year": "2026 (revision 2026-07-28)",
+  "venue": "modelcontextprotocol.io specification",
+  "doi": "none",
+  "url": "https://modelcontextprotocol.io/specification/2026-07-28/server/tools",
+  "access_date": "2026-11-30",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-11-30 (MG-331 research).",
+  "locator": "'User Interaction Model' warning; 'Stateful Tools' (authorization, opacity); 'Security Considerations'",
+  "claim": "Tools are model-controlled, so a human should be able to deny invocations and confirm operations; a state handle is a name, not a capability, and authorization must be validated on every call; servers must validate all tool inputs, implement access controls, rate limit invocations and sanitize outputs.",
+  "limitations": "Protocol guidance for MCP servers and clients; it does not prescribe MidiGenesis' grant model or music storage.",
+  "provenance_license": "Specification paraphrased; nothing copied or committed.",
+  "design_hypothesis": "An assistant connected over MCP should only read and submit candidates through validated, closed inputs, with the host binding its identity and the person approving in the studio.",
+  "alternatives": "Exposing approve or commit tools to the assistant (removes the human from the loop); accepting caller-supplied identity (impersonation).",
+  "test": "tests/core_standalone/mcp_song_workspace_check.cpp",
+  "decision": "MG-331: song.read/info/history (score.read) and song.propose (candidate.write, draft-branch candidate only); no approve/commit/lock tools; identity bound by the host; closed input schemas; existing audit and quotas apply.",
+  "informs": [
+    "MG-331"
+  ]
+}

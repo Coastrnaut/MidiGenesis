@@ -1,0 +1,25 @@
+{
+  "id": "S892",
+  "category": "hci",
+  "title": "Deep reinforcement learning from human preferences",
+  "authors": "Paul Christiano, Jan Leike, Tom B. Brown, Miljan Martic, Shane Legg, Dario Amodei",
+  "year": "2017",
+  "venue": "Advances in Neural Information Processing Systems 30 (NeurIPS 2017); arXiv:1706.03741",
+  "doi": "none",
+  "url": "https://arxiv.org/abs/1706.03741",
+  "access_date": "2026-12-01",
+  "verification_level": "abstract",
+  "verified_via": "One read-only page fetch of the arXiv abstract page on 2026-12-01 (MG-504 research)",
+  "claim": "Non-expert people can give useful feedback by choosing which of two short behaviour segments is better; such pairwise judgements on a small fraction of examples were enough to learn complex tasks, keeping the human effort per judgement low.",
+  "locator": "Abstract",
+  "method": "Machine learning experiments with human and synthetic pairwise preference labels.",
+  "limitations": "About training agents from preferences, not music, and not about interface design; this feature does not train any model and only borrows the claim that pairwise choices are an easy, informative form of feedback.",
+  "provenance_license": "Abstract paraphrased; nothing copied.",
+  "design_hypothesis": "After auditioning two alternatives of one part, choosing the preferred one (or no preference) with an optional reason is a low-effort judgement the person can repeat; the choices stay local and feed only the person's own ranking.",
+  "alternatives": "Star ratings per candidate (rejected: absolute scales drift and are harder to give consistently); thumbs up/down per candidate (rejected: loses the comparison).",
+  "test": "tests/core_standalone/preference_feedback_check.cpp (choices, summary equal to an independent fit, reset keeps music, local only); tests/workspace_qt/test_candidate_feedback_sqlite.cpp; tests/gui/test_preference_feedback_panel.cpp",
+  "decision": "MG-504: person-only pairwise choices (first, second, no preference) with an optional one-line reason as append-only records; per-task reset records retire them while music stays; summary with the existing Bradley-Terry fit and its sufficiency label; never sent anywhere.",
+  "informs": [
+    "MG-504"
+  ]
+}

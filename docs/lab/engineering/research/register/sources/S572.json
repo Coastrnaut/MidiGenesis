@@ -1,0 +1,25 @@
+{
+  "id": "S572",
+  "category": "format-spec",
+  "title": "MusicXML 4.0 Reference: the <harmony> element",
+  "authors": "W3C Music Notation Community Group",
+  "year": "2021 (MusicXML 4.0)",
+  "venue": "w3.org MusicXML 4.0 reference",
+  "doi": "none",
+  "url": "https://www.w3.org/2021/06/musicxml40/musicxml-reference/elements/harmony/",
+  "access_date": "2026-11-30",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-11-30 (MG-439 research)",
+  "locator": "Element page '<harmony>' (description, content model: root or numeral, kind, inversion, bass, degree, offset; attributes type, default-x)",
+  "claim": "The harmony element represents harmony analysis, covering pop chord symbols and classical functional harmony; each harmony-chord carries either a root pitch or a scale-degree numeral plus a required kind, optional inversion, bass and degrees; the element is placed within a measure (horizontal position relative to the measure start) independently of notes, and its type attribute distinguishes explicit, implied and alternate analyses.",
+  "method": "Format specification (community group reference).",
+  "limitations": "Describes notation interchange, not interaction design; MidiGenesis stores chords with tick start and duration rather than measure-relative placement, and does not export MusicXML harmony in this feature.",
+  "provenance_license": "W3C community group reference paraphrased; nothing copied.",
+  "design_hypothesis": "Harmony is a bar-positioned annotation layer separate from notes, so a lane that lists chords by bar and beat with symbol, numeral and bass matches how notation formats model it.",
+  "alternatives": "Deriving displayed chords from the notes (rejected: a second authority; analysis is a separate feature).",
+  "test": "tests/core_standalone/harmony_lane_check.cpp checkLane (positions and keys vs hand-computed bar/beat values with a meter change).",
+  "decision": "MG-439: the harmony lane lists stored chords and key changes by bar and beat with symbol, Roman numeral (or unknown), length in beats, key in force and lock state; edits are addressed by identity-checked references and previewed before one-step commits.",
+  "informs": [
+    "MG-439"
+  ]
+}

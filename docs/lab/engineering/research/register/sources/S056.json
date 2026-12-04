@@ -1,0 +1,22 @@
+{
+  "id": "S056",
+  "category": "math-stochastic",
+  "title": "Statistical mechanics of cellular automata",
+  "authors": "Stephen Wolfram",
+  "year": "1983",
+  "venue": "Reviews of Modern Physics 55(3):601-644",
+  "doi": "10.1103/RevModPhys.55.601",
+  "url": "https://doi.org/10.1103/RevModPhys.55.601",
+  "access_date": "2026-11-30",
+  "verification_level": "bibliographic record",
+  "verified_via": "Crossref API record api.crossref.org/works/10.1103/RevModPhys.55.601",
+  "claim": "Standard reference for elementary cellular automata (scope only; rule-numbering detail not confirmed from the page).",
+  "locator": "bibliographic only",
+  "limitations": "Content not read.",
+  "provenance_license": "APS copyright; rule numbering is a mathematical convention.",
+  "decision": "Elementary rules 0-255; golden first-N generations of rules 30, 90, 110 from a single cell with fixed boundaries computed and reviewed independently.",
+  "informs": [
+    "MG-238",
+    "MG-239"
+  ]
+}

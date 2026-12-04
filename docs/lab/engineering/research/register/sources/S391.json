@@ -1,0 +1,23 @@
+{
+  "id": "S391",
+  "category": "accessibility",
+  "title": "A Physiologically-based Model for Simulation of Color Vision Deficiency",
+  "authors": "Gustavo M. Machado, Manuel M. Oliveira, Leandro A. F. Fernandes",
+  "year": "2009",
+  "venue": "IEEE Transactions on Visualization and Computer Graphics 15(6):1291-1298",
+  "doi": "10.1109/TVCG.2009.113",
+  "url": "https://www.inf.ufrgs.br/~oliveira/pubs_files/CVD_Simulation/CVD_Simulation.html",
+  "access_date": "2026-11-30",
+  "verification_level": "official page",
+  "verified_via": "Live retrieval of the authors' project page with the published simulation matrices",
+  "claim": "Provides 3x3 RGB matrices simulating protan, deutan and tritan deficiencies at severities 0 to 1, with 1.0 representing dichromacy.",
+  "locator": "Matrices table, severity 1.0 (protanopia, deuteranopia, tritanopia); errata note",
+  "limitations": "The project page does not state whether matrices apply to linear or gamma-encoded RGB; we apply them to linearised sRGB as a heuristic screen, not a model of any individual's vision.",
+  "provenance_license": "Numeric matrices cited as published scientific data and used in an independent check script.",
+  "decision": "Design token checker requires every pair of track palette colours to remain separated (minimum distance) under all three simulated dichromacies.",
+  "informs": [
+    "MG-312",
+    "MG-410",
+    "MG-532"
+  ]
+}

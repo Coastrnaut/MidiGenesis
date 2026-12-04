@@ -1,0 +1,24 @@
+{
+  "id": "S648",
+  "category": "api-spec",
+  "title": "Application Recovery and Restart (Win32)",
+  "authors": "Microsoft",
+  "year": "living document (page dated 2018-05-31)",
+  "venue": "Microsoft Learn, Win32 documentation",
+  "doi": "none",
+  "url": "https://learn.microsoft.com/en-us/windows/win32/recovery/application-recovery-and-restart-portal",
+  "access_date": "2026-12-01",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-12-01 (MG-346 research)",
+  "claim": "Application Recovery and Restart lets an application save data and state before it exits because of an unhandled exception or because it stopped responding, and optionally be restarted; it can also restart applications closed by installers or update reboots.",
+  "locator": "Purpose",
+  "limitations": "Overview page; the facility runs only for exceptions and hangs reported by Windows Error Reporting, not for a killed process or power loss.",
+  "provenance_license": "Microsoft documentation paraphrased; nothing copied or committed.",
+  "design_hypothesis": "Because crash-time saving is not guaranteed (kills, power loss), startup recovery must judge the previous session from markers written during normal work.",
+  "alternatives": "Registering a crash-time recovery callback as the primary signal (rejected: does not run on kills or power loss).",
+  "test": "tests/core_standalone/workspace_recovery_check.cpp (simulated stop without the close sequence)",
+  "decision": "MG-346: the scan classifies clean / interrupted / dirty from the MG-343 session-start and MG-345 close checkpoints and from task states; no crash-time code is relied upon.",
+  "informs": [
+    "MG-346"
+  ]
+}

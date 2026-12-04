@@ -1,0 +1,28 @@
+{
+  "access_date": "2026-12-01",
+  "alternatives": "Menu-only discovery (rejected by OD-R4-4).",
+  "authors": "Microsoft (Visual Studio Code)",
+  "category": "design-system",
+  "claim": "VS Code arranges the activity bar, primary and secondary side bars and a panel; the Command Palette (Ctrl+Shift+P) gives keyboard access to nearly every function and shows shortcuts; any view can be opened by name and shown, hidden or reordered.",
+  "decision": "MG-583 R4-D13, R4-D15, R4-D16, R4-D17: palette with shortcuts and panel entries.",
+  "design_hypothesis": "A palette over all commands with visible shortcuts and open-by-name panels makes every function findable without menus.",
+  "doi": "none",
+  "id": "S998",
+  "informs": [
+    "MG-583",
+    "MG-584",
+    "MG-597",
+    "MG-598"
+  ],
+  "limitations": "Describes one code editor; layout conventions of DAWs differ.",
+  "locator": "Basic layout; Command Palette; Views",
+  "method": "Official product documentation.",
+  "provenance_license": "Documentation paraphrased; nothing copied.",
+  "test": "scripts/round4_research_check.py --feature MG-583 (CTest docs.round4_research_mg583); MG-598 palette tests",
+  "title": "User interface (Visual Studio Code documentation)",
+  "url": "https://code.visualstudio.com/docs/getstarted/userinterface",
+  "venue": "Visual Studio Code documentation",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-12-01 (MG-583 research)",
+  "year": "2026"
+}

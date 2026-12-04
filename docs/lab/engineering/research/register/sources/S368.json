@@ -1,0 +1,22 @@
+{
+  "id": "S368",
+  "category": "api-spec",
+  "title": "How To Corrupt An SQLite Database File",
+  "authors": "SQLite Consortium / D. Richard Hipp (sqlite.org)",
+  "year": "living page",
+  "venue": "sqlite.org",
+  "doi": "none",
+  "url": "https://www.sqlite.org/howtocorrupt.html",
+  "access_date": "2026-11-30",
+  "verification_level": "official page",
+  "verified_via": "https://www.sqlite.org/howtocorrupt.html",
+  "claim": "Copying a live database mid-transaction can produce a corrupt mix; safe copies use the backup API, VACUUM INTO or sqlite3_rsync; separating or deleting a hot journal or WAL breaks recovery; network filesystems may have broken locking; drives can acknowledge writes before they are durable, which SQLite cannot detect; synchronous OFF risks corruption.",
+  "locator": "sections 1.2-1.4 (backup or delete while in use, mispaired journals), 2.1 (broken locks on network filesystems), 3.1-3.2 (failure to sync, disk drives that do not honour sync)",
+  "limitations": "Living page; describes failure classes, not frequencies.",
+  "provenance_license": "SQLite documentation is in the public domain (S364); paraphrased, nothing copied or committed.",
+  "decision": "Never copy the live file; keep -wal/-shm with the database; warn on network/sync folders; claim no hardware-level zero loss; fault-injection results reported separately from power-cut.",
+  "informs": [
+    "MG-317",
+    "MG-448"
+  ]
+}

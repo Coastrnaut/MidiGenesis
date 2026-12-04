@@ -1,0 +1,24 @@
+{
+  "id": "S343",
+  "category": "accessibility",
+  "title": "Contrast themes (Windows apps design guidance)",
+  "authors": "Microsoft",
+  "year": "2026 (ms.date 2026-08-29)",
+  "venue": "Microsoft Learn, Windows apps design: accessibility",
+  "doi": "none",
+  "url": "https://learn.microsoft.com/en-us/windows/apps/design/accessibility/high-contrast-themes",
+  "access_date": "2026-11-30",
+  "verification_level": "official page",
+  "verified_via": "Fetched the page and read the sections on built-in themes, system colour pairs and testing.",
+  "locator": "Contrast themes: built-in themes, system colour pairs, testing guidance",
+  "claim": "Windows contrast themes use a constrained palette with typically at least 7:1 contrast; there are four built-in themes (Aquatic, Desert, Dusk, Night sky), toggled with Left Alt + Left Shift + Print Screen; apps should use the system colour pairs (window/window text, highlight/highlight text, button face/button text, hotlight for links, gray text for disabled) and never mix incompatible pairs or hard-code colours, and should test in all four themes.",
+  "method": "Vendor design guidance.",
+  "limitations": "Written for WinUI/Windows App SDK; Qt Widgets must apply it through the palette; detection API on this page is WinUI-specific.",
+  "provenance_license": "Microsoft documentation cited and paraphrased.",
+  "decision": "Add the four contrast themes to the owner/manual test matrix and forbid hard-coded colours in custom painting outside theme tokens.",
+  "alternatives": "Test only the app's own dark/light/high-contrast themes (misses system themes).",
+  "test": "MG-533 automated lint: no literal QColor in custom paint code outside the theme token file; manual check in four contrast themes.",
+  "informs": [
+    "MG-308"
+  ]
+}

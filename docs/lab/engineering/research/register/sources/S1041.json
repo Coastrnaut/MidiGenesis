@@ -1,0 +1,25 @@
+{
+  "id": "S1041",
+  "category": "api-spec",
+  "title": "REST API v0 (LM Studio)",
+  "authors": "LM Studio (Element Labs)",
+  "year": "2026",
+  "venue": "LM Studio developer documentation",
+  "doi": "none",
+  "url": "https://lmstudio.ai/docs/developer/rest/endpoints",
+  "access_date": "2026-12-01",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-12-01 (MG-589 research); models endpoint example read",
+  "claim": "The beta REST API lists loaded and downloaded models at GET /api/v0/models with id, object, type (examples: llm, vlm, embeddings), publisher, arch, compatibility_type, quantization, state (example: not-loaded) and max_context_length.",
+  "locator": "REST API v0: GET /api/v0/models example response",
+  "method": "Official API documentation.",
+  "limitations": "The page does not list every type or state value and does not show loaded_context_length; the owner's LM Studio reports loaded_context_length (66048 for qwen/qwen3.8-27b), which is therefore an observed, undocumented field.",
+  "provenance_license": "Documentation paraphrased; nothing copied.",
+  "design_hypothesis": "Older LM Studio builds without the v1 API still expose loaded state and, on current builds, the loaded context, so a v0 fallback keeps detection working there.",
+  "alternatives": "v1 only (older builds show nothing); OpenAI-compatible list only (no loaded state).",
+  "test": "test_local_detect ownerQwenV0Fallback, malformedAnswers",
+  "decision": "MG-589: after a 404 or an unexpected shape from v1 the detector reads /api/v0/models, treats state loaded as loaded and uses loaded_context_length when present (unknown otherwise).",
+  "informs": [
+    "MG-589"
+  ]
+}

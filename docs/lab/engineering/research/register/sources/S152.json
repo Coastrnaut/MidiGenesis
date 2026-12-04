@@ -1,0 +1,21 @@
+{
+  "id": "S152",
+  "category": "api-spec",
+  "title": "Live 12 Reference Manual, section 5.2 MIDI Files",
+  "authors": "Ableton AG",
+  "year": "living document (Live 12)",
+  "venue": "ableton.com",
+  "doi": "none",
+  "url": "https://www.ableton.com/en/live-manual/12/managing-files-and-sets/",
+  "access_date": "2026-11-30",
+  "verification_level": "official page",
+  "verified_via": "https://www.ableton.com/en/live-manual/12/managing-files-and-sets/ (first 100k characters read)",
+  "claim": "MIDI files are imported from the browser or with Create > Import MIDI File; in the Arrangement View they land at the insert marker, in the Session View in the selected clip slot; imported data becomes part of the Set without a reference to the file; clips export with File > Export MIDI Clip.",
+  "locator": "5.2 MIDI Files; 5.2.1 Exporting MIDI Files",
+  "limitations": "The page read does not state how multi-track files, file tempo or time signature are handled; no Live behaviour beyond the quoted procedure is claimed.",
+  "provenance_license": "Ableton documentation; paraphrased, not copied.",
+  "decision": "The MG-295 DAW import checklist uses this procedure and makes multi-track, tempo and meter handling explicit human observations; the real import stays pending human validation.",
+  "informs": [
+    "MG-295"
+  ]
+}

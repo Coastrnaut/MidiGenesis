@@ -1,0 +1,25 @@
+{
+  "id": "S1040",
+  "category": "api-spec",
+  "title": "List Models (LM Studio REST API v1)",
+  "authors": "LM Studio (Element Labs)",
+  "year": "2026",
+  "venue": "LM Studio developer documentation",
+  "doi": "none",
+  "url": "https://lmstudio.ai/docs/developer/rest/list",
+  "access_date": "2026-12-01",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-12-01 (MG-589 research); response fields and example read",
+  "claim": "GET /api/v1/models returns models[] with type (llm, embedding or decision), key, display_name, max_context_length, capabilities.trained_for_tool_use and loaded_instances[]; each loaded instance has an id and config.context_length, the context length the instance was loaded with, separate from the model maximum; an unloaded model has an empty loaded_instances list. The v1 API ships with LM Studio 0.4.0 and is the recommended one.",
+  "locator": "List Models: response fields; loaded_instances; example response",
+  "method": "Official API documentation.",
+  "limitations": "Describes the response shape only; nothing about what an older LM Studio build returns (it answers 404), and no guarantee the field set stays stable across releases.",
+  "provenance_license": "Documentation paraphrased; nothing copied.",
+  "design_hypothesis": "Reading the loaded instance's context length gives the window the server really uses, so a detected model needs no manual context entry and is never offered with an overstated window.",
+  "alternatives": "max_context_length (overstates the loaded window); the OpenAI-compatible /v1/models list (no loaded state, no context); asking the person (status quo, MG-178).",
+  "test": "test_local_detect ownerQwenV1, embeddingsNeverOffered, noChatModelLoaded",
+  "decision": "MG-589: the detector asks /api/v1/models first, offers the first llm with a loaded instance, takes its config.context_length and excludes embedding and decision models.",
+  "informs": [
+    "MG-589"
+  ]
+}

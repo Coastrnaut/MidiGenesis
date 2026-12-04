@@ -1,0 +1,24 @@
+{
+  "id": "S550",
+  "category": "api-spec",
+  "title": "Result and Error Codes",
+  "authors": "SQLite Consortium / D. Richard Hipp (sqlite.org)",
+  "year": "living page",
+  "venue": "sqlite.org",
+  "doi": "none",
+  "url": "https://www.sqlite.org/rescode.html",
+  "access_date": "2026-11-30",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-11-30 (MG-337 research)",
+  "claim": "Result codes are 32-bit integers whose least significant 8 bits are the primary code and whose higher bits refine it (extended codes); SQLITE_BUSY means a conflicting lock is held by another connection, SQLITE_IOERR an operating-system I/O error, SQLITE_FULL a write failed because the disk is full, SQLITE_CANTOPEN an unopenable file and SQLITE_READONLY a missing write permission.",
+  "locator": "Section 2 Primary Result Codes versus Extended Result Codes; section 6 Result Code Meanings (SQLITE_BUSY, SQLITE_READONLY, SQLITE_IOERR, SQLITE_FULL, SQLITE_CANTOPEN)",
+  "limitations": "Living document; Qt Sql exposes the native code as text, so the adapter maps only primary codes; specific extended codes are not distinguished.",
+  "provenance_license": "SQLite documentation paraphrased; nothing copied or committed.",
+  "decision": "MG-337: save failures are typed by the primary code (low 8 bits) as ws.store.busy, ws.store.io, ws.store.disk_full, ws.store.permission or ws.store.corrupt; any failed commit makes the save status failed and sticky.",
+  "design_hypothesis": "Typed, stable failure codes let the save status say what failed and what is safe without parsing engine messages.",
+  "alternatives": "Showing raw engine messages (rejected: unstable, may contain paths); a single generic error (rejected: not actionable).",
+  "test": "tests/workspace_qt/test_workspace_durability.cpp faultAtCommitIsSticky; tests/core_standalone/workspace_durability_check.cpp",
+  "informs": [
+    "MG-337"
+  ]
+}

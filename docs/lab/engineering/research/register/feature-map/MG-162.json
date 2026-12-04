@@ -1,0 +1,4 @@
+{
+  "sources": [],
+  "rationale": "No external source needed: studio editor is internal Qt UI over existing models."
+}

@@ -63,8 +63,8 @@ def check(data):
     errs = []
     if not isinstance(data, dict):
         return ["ERROR register: top level must be an object"]
-    if data.get("schema_version") != 1:
-        errs.append("ERROR schema_version: must be 1")
+    if data.get("schema_version") not in (1, 2):
+        errs.append("ERROR schema_version: must be 1 (legacy sources.json) or 2 (register/ layout)")
     if not (isinstance(data.get("access_date"), str) and DATE_RE.match(data["access_date"])):
         errs.append("ERROR access_date: must be YYYY-MM-DD")
     sources = data.get("sources")

@@ -1,0 +1,26 @@
+{
+  "id": "S463",
+  "category": "hci",
+  "title": "Response Times: The 3 Important Limits",
+  "authors": "Jakob Nielsen (Nielsen Norman Group)",
+  "year": "1993 (2014 update)",
+  "venue": "nngroup.com article (excerpt from Usability Engineering, 1993)",
+  "doi": "none",
+  "url": "https://www.nngroup.com/articles/response-times-3-important-limits/",
+  "access_date": "2026-11-30",
+  "verification_level": "official page",
+  "verified_via": "Read-only fetch of the article on 2026-11-30 (MG-316).",
+  "locator": "Sections on the 0.1 s, 1 s and 10 s limits; progress-indicator advice; 2014 update",
+  "claim": "About 0.1 s feels instantaneous, about 1 s keeps the flow of thought, and about 10 s is the limit of attention; longer operations need percent-done or running progress shown in absolute terms (for example naming the item being processed) and a way to interrupt.",
+  "method": "Expert synthesis of perception and HCI research (book excerpt).",
+  "limitations": "Rule-of-thumb thresholds from 1968-1993 literature; not specific to music editing or audio latency; says nothing about frame rate.",
+  "provenance_license": "Article cited and paraphrased; nothing copied.",
+  "design_hypothesis": "Input feedback within 100 ms and progress shown as actual task states (not invented percentages) for long AI work fit these limits without fabricating ETAs.",
+  "alternatives": "Estimated percent-complete bars for AI tasks (would require invented ETAs).",
+  "test": "MG-545 latency test (<=100 ms input feedback on the reference host); MG-400/MG-469 tests: long tasks show counts and per-task state and offer cancel.",
+  "decision": "100 ms input feedback target; long AI work shows real task counts/states and cancel, never a fabricated ETA.",
+  "informs": [
+    "MG-316",
+    "MG-342"
+  ]
+}

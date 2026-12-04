@@ -1,0 +1,24 @@
+{
+  "id": "S070",
+  "category": "api-spec",
+  "title": "Streaming messages",
+  "authors": "Anthropic",
+  "year": "living document",
+  "venue": "Claude Platform Docs",
+  "doi": "none",
+  "url": "https://platform.claude.com/docs/en/build-with-claude/streaming",
+  "access_date": "2026-11-30",
+  "verification_level": "official page",
+  "verified_via": "https://platform.claude.com/docs/en/build-with-claude/streaming",
+  "claim": "stream true yields SSE events message_start, content_block_start/delta/stop, message_delta, message_stop, ping and error; in-stream overloaded_error corresponds to 529.",
+  "locator": "'Event types'; 'Content block delta types'; 'Error recovery'",
+  "limitations": "New event types may be added.",
+  "provenance_license": "Anthropic documentation, proprietary; reference only, not copied.",
+  "decision": "SSE parser ignores unknown events, accumulates input_json deltas parsed at block stop, treats error events as failure without applying partial output; cancellation aborts socket; fuzz + recorded-stream fixtures.",
+  "informs": [
+    "MG-168",
+    "MG-175",
+    "MG-177",
+    "MG-371"
+  ]
+}

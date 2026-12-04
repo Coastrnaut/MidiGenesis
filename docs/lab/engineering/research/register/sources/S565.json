@@ -1,0 +1,25 @@
+{
+  "id": "S565",
+  "category": "api-spec",
+  "title": "QWheelEvent Class (Qt 6): angleDelta, pixelDelta, position",
+  "authors": "The Qt Company",
+  "year": "2025 (Qt 6 documentation, current)",
+  "venue": "Qt 6 reference documentation",
+  "doi": "none",
+  "url": "https://doc.qt.io/qt-6/qwheelevent.html",
+  "access_date": "2026-11-30",
+  "verification_level": "official page",
+  "verified_via": "Read-only fetch of the class page on 2026-11-30 (MG-418).",
+  "locator": "Property Documentation: angleDelta, pixelDelta; Member Function Documentation: angleDelta(), position()",
+  "claim": "angleDelta reports wheel rotation in eighths of a degree, with most mice stepping 15 degrees (120 units); finer-resolution wheels send smaller deltas, which an application can accumulate until a full step or apply proportionally; pixelDelta is only provided on some platforms and is unreliable on X11; position reports the cursor position within the window at the time of the event.",
+  "method": "Official API reference documentation.",
+  "limitations": "API documentation; it does not prescribe zoom or scroll amounts; pixelDelta is not used here because Windows wheels report angle deltas.",
+  "provenance_license": "Cited and paraphrased only.",
+  "design_hypothesis": "Accumulating angle deltas (zoom steps per full 120 units, scroll proportional with remainders kept) gives the same result for notched and high-resolution wheels.",
+  "alternatives": "Act on every event (fast drift on high-resolution wheels); use pixelDelta (not available on Windows mice).",
+  "test": "core.pianoroll_navigation (8 x 15 units equals 1 x 120 units for every action).",
+  "decision": "WheelNavigator accumulates angleDelta per action; zoom moves one ladder step per 120 units; scrolling moves 3 rows (vertical) or 48 logical pixels (horizontal) per 120 units with remainders kept.",
+  "informs": [
+    "MG-418"
+  ]
+}

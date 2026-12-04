@@ -1,0 +1,25 @@
+{
+  "id": "S1119",
+  "category": "evaluation",
+  "title": "Judging the Judges: A Systematic Study of Position Bias in LLM-as-a-Judge",
+  "authors": "Lin Shi; Chiyu Ma; Wenhua Liang; Xingjian Diao; Weicheng Ma; Soroush Vosoughi",
+  "year": "2025",
+  "venue": "AACL-IJCNLP 2025 (arXiv:2406.07791, v9 11 Nov 2025)",
+  "doi": "none",
+  "url": "https://arxiv.org/abs/2406.07791",
+  "access_date": "2026-12-02",
+  "verification_level": "abstract",
+  "verified_via": "One read-only page fetch on 2026-12-02 (MG-613 research)",
+  "locator": "Abstract",
+  "claim": "Across 15 judges and over 150,000 evaluations, position bias is not random, varies by judge and task, and depends strongly on the quality gap between candidates; repetition stability, position consistency and preference fairness are used as measures.",
+  "method": "Large-scale empirical study.",
+  "limitations": "Text and code tasks; no music.",
+  "provenance_license": "Cited and paraphrased only; no text copied.",
+  "design_hypothesis": "Close song candidates are where judges flip most, so the flip rate must be recorded per provider.",
+  "alternatives": "Assuming bias is random noise.",
+  "test": "scripts/round5_research_check.py (CTest docs.round5_research_mg613); owning feature tests per the Round 5 note",
+  "decision": "MG-631 flip rate per provider.",
+  "informs": [
+    "MG-631"
+  ]
+}

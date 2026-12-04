@@ -1,0 +1,27 @@
+{
+  "access_date": "2026-12-01",
+  "alternatives": "Panels only in menus (rejected by OD-R4-4).",
+  "authors": "Bitwig GmbH",
+  "category": "daw-practice",
+  "claim": "Footer icons toggle panels and several have single-key shortcuts (for example Inspector, Detail Editor, Mixer, Browser); only one panel per icon cluster shows at a time, and the cluster's position determines where the panel appears.",
+  "decision": "MG-583 R4-D12: one toggle per panel, one panel per area cluster.",
+  "design_hypothesis": "One visible toggle and shortcut per anchored panel gives one-step switching.",
+  "doi": "none",
+  "id": "S1007",
+  "informs": [
+    "MG-583",
+    "MG-584",
+    "MG-597"
+  ],
+  "limitations": "One DAW; view switching is not described on the page.",
+  "locator": "Panel icons; View words",
+  "method": "Official product documentation.",
+  "provenance_license": "Documentation paraphrased; nothing copied.",
+  "test": "scripts/round4_research_check.py --feature MG-583 (CTest docs.round4_research_mg583); MG-597 Panels tab test",
+  "title": "Bitwig Studio User Guide: The Window Footer",
+  "url": "https://www.bitwig.com/userguide/latest/the_window_footer/",
+  "venue": "Bitwig Studio User Guide",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-12-01 (MG-583 research)",
+  "year": "2026"
+}

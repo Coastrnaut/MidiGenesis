@@ -1,0 +1,24 @@
+{
+  "id": "S324",
+  "category": "daw-practice",
+  "title": "Bitwig Studio 6.0 Release Notes (Detail Editor layered editing and editor history)",
+  "authors": "Bitwig GmbH",
+  "year": "2026 (released 2026-03-11)",
+  "venue": "Bitwig release notes (downloads.bitwig.com)",
+  "doi": "none",
+  "url": "https://downloads.bitwig.com/6.0/Release-Notes-6.0.html",
+  "access_date": "2026-11-30",
+  "verification_level": "official page",
+  "verified_via": "Fetched the 6.0 release-notes page and read the Detail Editor sections.",
+  "locator": "Release notes 6.0: Detail Editor, layer headers, Edit only selected layers, Layer List, editor history",
+  "claim": "Selecting several clips or tracks loads them all into the Detail Editor with headers across the top; one target layer receives new notes and is backed in its clip colour while other headers are dimmed; clicking a dimmed header or editing notes in another clip changes the target; a filter toggles editing of selected layers only and shows a layer list. The editor keeps its last ten states with back/forward navigation, each selection or context change being a step.",
+  "method": "Vendor release notes; brief feature descriptions, no usability evidence.",
+  "limitations": "Release notes are terse; keyboard navigation between layers was not described on the page.",
+  "provenance_license": "Bitwig release notes cited and paraphrased; nothing copied.",
+  "decision": "Keep view navigation history (which tracks/region were shown) separate from score undo history, and make the active layer visually backed plus labelled.",
+  "alternatives": "Merge view changes into the score undo stack (pollutes undo with non-edits).",
+  "test": "MG-404/MG-413 tests: switching the active track does not create a score revision; undo after a view change undoes the last edit only.",
+  "informs": [
+    "MG-306"
+  ]
+}

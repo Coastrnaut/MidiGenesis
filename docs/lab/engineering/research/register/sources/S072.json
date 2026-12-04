@@ -1,0 +1,25 @@
+{
+  "id": "S072",
+  "category": "api-spec",
+  "title": "API and data retention",
+  "authors": "Anthropic",
+  "year": "living document",
+  "venue": "Claude Platform Docs",
+  "doi": "none",
+  "url": "https://platform.claude.com/docs/en/manage-claude/api-and-data-retention",
+  "access_date": "2026-11-30",
+  "verification_level": "official page",
+  "verified_via": "https://platform.claude.com/docs/en/manage-claude/api-and-data-retention",
+  "claim": "Retained data not used for training without permission; content not retained by default except listed covered models with 30-day retention; structured-output schemas cached up to 24h; flagged content may be kept up to 2 years; ZDR by arrangement.",
+  "locator": "'How Anthropic approaches data retention'; 'Model-specific data retention requirements'; 'Retention regardless of arrangement'",
+  "limitations": "Policy may change; consumer vs commercial differ; linked privacy articles not fetched.",
+  "provenance_license": "Anthropic documentation, proprietary; reference only, not copied.",
+  "decision": "Consent dialog and privacy page restate these facts in own words with access date, warn for covered models, re-verified each release.",
+  "informs": [
+    "MG-144",
+    "MG-171",
+    "MG-173",
+    "MG-179",
+    "MG-292"
+  ]
+}

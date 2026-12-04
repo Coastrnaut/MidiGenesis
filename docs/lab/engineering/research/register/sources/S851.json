@@ -1,0 +1,25 @@
+{
+  "id": "S851",
+  "category": "design-system",
+  "title": "Visual Studio Code documentation: Code navigation and editing (Errors & warnings)",
+  "authors": "Microsoft",
+  "year": "2026",
+  "venue": "code.visualstudio.com documentation",
+  "doi": "none",
+  "url": "https://code.visualstudio.com/docs/editing/editingevolved",
+  "access_date": "2026-12-01",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-12-01 (MG-472 research)",
+  "claim": "Errors and warnings from tasks, language services or linters are rendered inline at their location and in the overview ruler, summarized in the status bar, listed in a Problems panel opened by keyboard shortcut, and stepped through with keyboard commands that show the problem in place.",
+  "locator": "Errors & warnings",
+  "method": "Official product documentation.",
+  "limitations": "Describes a code editor, not a music editor; the page does not state that clicking a Problems entry jumps to it.",
+  "provenance_license": "Paraphrased; nothing copied; no UI code or artwork reused.",
+  "design_hypothesis": "A single findings list where every entry carries its exact location and can be activated by keyboard to jump there lets a musician move from a finding to the bars and notes it names without searching.",
+  "alternatives": "Locations as text only (rejected: no direct navigation); overlays only in the roll (deferred: MG-470 timeline and the shell).",
+  "test": "tests/core_standalone/agent_findings_check.cpp (navigation target oracle); tests/gui/test_agent_findings_panel.cpp (Enter and double-click emit the target)",
+  "decision": "MG-472: every finding resolves to a navigation target (track, bars, ticks, sections, present and missing notes) emitted on Enter or double-click.",
+  "informs": [
+    "MG-472"
+  ]
+}

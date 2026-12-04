@@ -1,0 +1,27 @@
+{
+  "id": "S020",
+  "category": "rhythm",
+  "title": "Syncopation, Body-Movement and Pleasure in Groove Music",
+  "authors": "Maria A. G. Witek; Eric F. Clarke; Mikkel Wallentin; Morten L. Kringelbach; Peter Vuust",
+  "year": "2014",
+  "venue": "PLOS ONE 9(4):e94446",
+  "doi": "10.1371/journal.pone.0094446",
+  "url": "https://doi.org/10.1371/journal.pone.0094446",
+  "access_date": "2026-11-30",
+  "verification_level": "full text",
+  "verified_via": "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0094446",
+  "claim": "Ratings of wanting to move and pleasure for 50 funk drum breaks follow an inverted U over syncopation, medium syncopation highest.",
+  "locator": "Abstract; Results 'Predictor Contributions'; Discussion para 1",
+  "limitations": "Self-report only, single genre, uncontrolled playback, 66 participants.",
+  "provenance_license": "CC BY 4.0 text.",
+  "decision": "Syncopation target is a genre-conditioned band with middle optimum, never maximised; fixtures low/medium/high scored highest at medium under groove profile.",
+  "informs": [
+    "MG-207",
+    "MG-215",
+    "MG-216",
+    "MG-232",
+    "MG-250",
+    "MG-273",
+    "MG-274"
+  ]
+}

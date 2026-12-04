@@ -1,0 +1,27 @@
+{
+  "access_date": "2026-12-01",
+  "alternatives": "Multi-page startup tutorial (rejected by S1000/S1001).",
+  "authors": "Microsoft (Visual Studio Code)",
+  "category": "design-system",
+  "claim": "Walkthroughs are short multi-step getting-started checklists; each step should offer an action whose label starts with a verb; too many steps or several walkthroughs are discouraged.",
+  "decision": "MG-583 R4-D02: opt-in tour of a few action steps.",
+  "design_hypothesis": "An opt-in tour of a few action steps teaches by doing without blocking first use.",
+  "doi": "none",
+  "id": "S996",
+  "informs": [
+    "MG-583",
+    "MG-599",
+    "MG-603"
+  ],
+  "limitations": "Extension-author guidance; no step limit or evidence given.",
+  "locator": "Walkthroughs: description; Do and Don't lists",
+  "method": "Official design guidance.",
+  "provenance_license": "Documentation paraphrased; nothing copied.",
+  "test": "scripts/round4_research_check.py --feature MG-583 (CTest docs.round4_research_mg583); MG-603 tour test",
+  "title": "Walkthroughs (VS Code extension UX guidelines)",
+  "url": "https://code.visualstudio.com/api/ux-guidelines/walkthroughs",
+  "venue": "Visual Studio Code extension API documentation",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-12-01 (MG-583 research)",
+  "year": "2026"
+}

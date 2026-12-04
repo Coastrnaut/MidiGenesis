@@ -1,0 +1,24 @@
+{
+  "id": "S416",
+  "category": "legal-license",
+  "title": "Commercial Terms of Service",
+  "authors": "Anthropic",
+  "year": "2026 (living terms; effective on first acceptance or access per preamble)",
+  "venue": "anthropic.com legal",
+  "doi": "none",
+  "url": "https://www.anthropic.com/legal/commercial-terms",
+  "access_date": "2026-11-30",
+  "verification_level": "official page",
+  "verified_via": "One read-only fetch on 2026-11-30; sections B, C and E read",
+  "claim": "Under the commercial terms the customer retains rights to inputs and owns outputs as far as law permits; Anthropic may not train models on customer content from the services; customer content is treated as the customer's confidential information and processed under Anthropic's Data Processing Addendum.",
+  "locator": "Section B (Customer Content), Section C (Data Processing Addendum reference), Sections E.1-E.2 (confidentiality); preamble (effective date)",
+  "method": "Terms read and paraphrased; not legal advice.",
+  "limitations": "Applies to the user's own agreement with Anthropic, which MidiGenesis does not see; consumer plans and other agreements differ; the DPA itself was not read. License and terms facts, not legal advice.",
+  "provenance_license": "Terms cited and paraphrased.",
+  "decision": "The notice states that requests are governed by the user's own agreement with Anthropic, summarises the training and ownership terms as Anthropic statements, and tells users to check their own terms.",
+  "alternatives": "Consumer terms (not applicable to API keys); no terms summary (users lack context).",
+  "test": "Checker requires S416 cited in the Claude notice.",
+  "informs": [
+    "MG-495"
+  ]
+}
