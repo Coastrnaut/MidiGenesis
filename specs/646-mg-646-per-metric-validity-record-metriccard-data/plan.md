@@ -155,6 +155,8 @@ tests/r6_metric_validity.cmake                    # both tests; included from te
 - LOW (analyze K1): constitution V names native Debug/Release builds; per owner overrides the slot builds Release
   only and skips windows-msvc-core-release (B6); the lead's batch gate builds and tests the Release core and CI the
   Debug builds.
+- LOW (implement): the synthetic-spec helper of the existing `test_metric_catalog` now sets a valid card, because
+  FR-012 deliberately makes the catalog count a missing card as a field gap; no assertion of that test changed.
 - LOW (analyze T1): "registry export" (spec) and "export JSON" (plan) name the same file,
   docs/metrics/metric-registry.json.
 
