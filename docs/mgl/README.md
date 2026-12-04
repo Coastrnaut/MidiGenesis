@@ -122,11 +122,12 @@ the choice as `melodySource` and says "no Lead-role track" when there is none.
   (notes per beat, 1..4) still accepts older fractional values but plays them rounded down: `PARAM density = 2.5` plays
   as 2 and validation warns `mgl.sem.param_truncated` with the hint "write 2 or 3". Values outside 1..4 fail with
   `mgl.sem.param_range`.
-- The drum engines' `energy` (0..1) changes the pattern only above 0.5: every value from 0 to 0.5 plays the same base
-  pattern; above 0.5 a crash opens the first bar, and `drums_four_on_floor` (open hats above 0.6, sixteenth hats above
+- The drum engines' `energy` (0..1, engine version 2, MG-653) scales every hit velocity continuously (x0.65 at 0, x1.0
+  at the default 0.7, x1.15 at 1), so every value acts. The pattern changes only above 0.5: every value from 0 to 0.5
+  plays the same base pattern; above 0.5 a crash opens the first bar, and `drums_four_on_floor` (open hats above 0.6, sixteenth hats above
   0.8), `drums_breakbeat` and `drums_rock` (an extra kick above 0.6) and `drums_half_time` (an extra kick above 0.5) add
   hits. `drums_broken_beat` and `drums_ambient_pulse` only add the crash. The parameter description returned by the MCP
-  `generator.describe` tool states the same.
+  `generator.describe` tool states the same. An opt-in `velocity` parameter (0.25..1.5, default 1) scales every hit.
 - `PARAM chord_snap = 1` on a motif or phrase engine moves each strong-beat note that is not a chord tone to a nearby
   chord tone in the register; onsets, durations and other notes stay as they were. The default `0` keeps the
   earlier output.
