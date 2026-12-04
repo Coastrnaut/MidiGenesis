@@ -1,0 +1,413 @@
+Start testing: Dec 04 13:45 Eastern Standard Time
+----------------------------------------------------------
+976/1285 Testing: core.r6_mgl_pickup_sounds
+976/1285 Test: core.r6_mgl_pickup_sounds
+Command: "C:/GIT/MidiGenesis/.claude/worktrees/slot-4/build/windows-msvc/Release/mg_core_tests.exe" "r6_mgl_pickup_sounds"
+Directory: C:/GIT/MidiGenesis/.claude/worktrees/slot-4/build/windows-msvc/tests
+"core.r6_mgl_pickup_sounds" start time: Dec 04 13:45 Eastern Standard Time
+Output:
+----------------------------------------------------------
+FAIL: pickup_melody seed 1: no note before the first downbeat (tick 480)
+FAIL: pickup_melody seed 1: first note at tick 480
+FAIL: pickup_melody seed 7: no note before the first downbeat (tick 480)
+FAIL: pickup_melody seed 7: first note at tick 480
+FAIL: pickup_melody seed 42: no note before the first downbeat (tick 480)
+FAIL: pickup_melody seed 42: first note at tick 480
+FAIL: silent pickup: compile gives 0 warnings, expected 1
+FAIL: silent pickup: validation does not warn exactly once
+FAIL: CLEAR-only bar 0 PATCH: expected one warning and ok
+r6_mgl_pickup_sounds: 9 failure(s)
+<end of output>
+Test time =   0.02 sec
+----------------------------------------------------------
+Test Fail Reason:
+Required regular expression not found. Regex=[r6_mgl_pickup_sounds: OK
+]
+"core.r6_mgl_pickup_sounds" end time: Dec 04 13:45 Eastern Standard Time
+"core.r6_mgl_pickup_sounds" time elapsed: 00:00:00
+----------------------------------------------------------
+
+977/1285 Testing: docs.r6_model_reference_pickup
+977/1285 Test: docs.r6_model_reference_pickup
+Command: "C:/GIT/MidiGenesis/.claude/worktrees/slot-4/build/windows-msvc/Release/mg_core_tests.exe" "r6_model_reference_pickup" "C:/GIT/MidiGenesis/.claude/worktrees/slot-4"
+Directory: C:/GIT/MidiGenesis/.claude/worktrees/slot-4/build/windows-msvc/tests
+"docs.r6_model_reference_pickup" start time: Dec 04 13:45 Eastern Standard Time
+Output:
+----------------------------------------------------------
+FAIL: rules do not mention mgl.compile.pickup_empty
+FAIL: rules do not state PATCH on bar 0 for pickups
+FAIL: pickup_melody has no PATCH TRACK MELODY BAR 0
+FAIL: pickup_melody writes no NOTE AT BAR 0
+FAIL: pickup_melody block: first note at tick 480, downbeat at 480
+r6_model_reference_pickup: 5 failure(s)
+<end of output>
+Test time =   0.02 sec
+----------------------------------------------------------
+Test Fail Reason:
+Required regular expression not found. Regex=[r6_model_reference_pickup: OK
+]
+"docs.r6_model_reference_pickup" end time: Dec 04 13:45 Eastern Standard Time
+"docs.r6_model_reference_pickup" time elapsed: 00:00:00
+----------------------------------------------------------
+
+75/1285 Testing: unit.r6_mcp_validate_matches_cli
+75/1285 Test: unit.r6_mcp_validate_matches_cli
+Command: "C:/GIT/MidiGenesis/.claude/worktrees/slot-4/build/windows-msvc/Release/mg_core_tests.exe" "r6_mcp_validate_parity" "C:/GIT/MidiGenesis/.claude/worktrees/slot-4/build/windows-msvc/Release/midigenesis.exe" "C:/GIT/MidiGenesis/.claude/worktrees/slot-4/tests/r6/mgl_parity/corpus" "C:/GIT/MidiGenesis/.claude/worktrees/slot-4" "C:/GIT/MidiGenesis/.claude/worktrees/slot-4/build/windows-msvc/tests/r6_mcp_validate_parity" "C:/GIT/MidiGenesis/.claude/worktrees/slot-4/build/windows-msvc/Release/midigenesis_mcp.exe" "C:/GIT/MidiGenesis/.claude/worktrees/slot-4/build/windows-msvc/Release/midigenesis_ws_mcp.exe"
+Directory: C:/GIT/MidiGenesis/.claude/worktrees/slot-4/build/windows-msvc/tests
+"unit.r6_mcp_validate_matches_cli" start time: Dec 04 13:45 Eastern Standard Time
+Output:
+----------------------------------------------------------
+FAIL: midigenesis_mcp: mgl.validate description does not name the CLI checks and compile stages: 'Parses MGL text or canonical JSON and runs semantic validation (names, references, engines, keys, chords, ranges). Returns typed diagnostics; reads no files and changes nothing.'
+FAIL: midigenesis_mcp corpus/bad_chord.mgl: diagnostics differ
+  CLI:
+    4:35: error mgl.parse.bad_chord: invalid chord symbol 'Hm' (hint: use a root A-G with optional #/b, a quality suffix and optional /bass (Dm7, Bb/D) or a roman numeral (iv, V7/V, bVII))
+  MCP:
+    4:35: error mgl.parse.bad_chord: invalid chord symbol 'Hm'
+FAIL: midigenesis_mcp corpus/bad_chord2.mgl: diagnostics differ
+  CLI:
+    4:1: error mgl.sem.unknown_chord: chord 'Fmj7' is not a known chord quality (hint: use a quality from the theory library, e.g. m, 7, maj7, m7b5, sus4, dim)
+  MCP:
+    4:1: error mgl.sem.unknown_chord: chord 'Fmj7' is not a known chord quality
+FAIL: midigenesis_mcp corpus/bad_duration_1_3.mgl: diagnostics differ
+  CLI:
+    4:35: error mgl.parse.bad_duration: invalid duration '1/3': reduced denominator must be a power of two (use a tuplet for thirds) (expected N/D with optional dots and tuplet, e.g. 1/4, 1/8., 1/8t3:2) (hint: durations are N/D with a power-of-two D, optional dots and tuplet (1/8t3:2))
+  MCP:
+    4:35: error mgl.parse.bad_duration: invalid duration '1/3': reduced denominator must be a power of two (use a tuplet for thirds) (expected N/D with optional dots and tuplet, e.g. 1/4, 1/8., 1/8t3:2)
+FAIL: midigenesis_mcp corpus/bad_duration_decimal.mgl: diagnostics differ
+  CLI:
+    4:35: error mgl.parse.unexpected_token: unexpected Decimal '0.25' in block (hint: theme items: MOTIF, INTERVALS, RHYTHM, DEVELOPMENT, TRANSFORM)
+  MCP:
+    4:35: error mgl.parse.unexpected_token: unexpected Decimal '0.25' in block
+FAIL: midigenesis_mcp corpus/bad_duration_zero.mgl: diagnostics differ
+  CLI:
+    4:35: error mgl.parse.bad_duration: invalid duration '1/0': terms must be 1..65536 (expected N/D with optional dots and tuplet, e.g. 1/4, 1/8., 1/8t3:2) (hint: durations are N/D with a power-of-two D, optional dots and tuplet (1/8t3:2))
+  MCP:
+    4:35: error mgl.parse.bad_duration: invalid duration '1/0': terms must be 1..65536 (expected N/D with optional dots and tuplet, e.g. 1/4, 1/8., 1/8t3:2)
+FAIL: midigenesis_mcp corpus/bad_key.mgl: diagnostics differ
+  CLI:
+    2:5: error mgl.parse.bad_key: invalid key Identifier 'H_MINOR' (hint: write KEY TONIC_MODE, e.g. KEY D_MINOR or KEY F#_DORIAN)
+  MCP:
+    2:5: error mgl.parse.bad_key: invalid key Identifier 'H_MINOR'
+FAIL: midigenesis_mcp corpus/bad_meter.mgl: diagnostics differ
+  CLI:
+    3:7: error mgl.parse.bad_meter: invalid meter '6/8.' (hint: a meter is NUMERATOR/DENOMINATOR without dots or tuplets, e.g. 6/8)
+  MCP:
+    3:7: error mgl.parse.bad_meter: invalid meter '6/8.'
+FAIL: midigenesis_mcp corpus/bom_err.mgl: diagnostics differ
+  CLI:
+    4:21: error mgl.parse.bad_chord: invalid chord symbol 'Hm' (hint: use a root A-G with optional #/b, a quality suffix and optional /bass (Dm7, Bb/D) or a roman numeral (iv, V7/V, bVII))
+  MCP:
+    4:21: error mgl.parse.bad_chord: invalid chord symbol 'Hm'
+FAIL: midigenesis_mcp corpus/channel_range.mgl: diagnostics differ
+  CLI:
+    5:1: error mgl.sem.range: GM program 128 is out of range (hint: allowed: 0..127)
+    5:1: error mgl.sem.range: MIDI channel 17 is out of range (hint: allowed: 1..16)
+  MCP:
+    5:1: error mgl.sem.range: GM program 128 is out of range
+    5:1: error mgl.sem.range: MIDI channel 17 is out of range
+FAIL: midigenesis_mcp corpus/cr_only.mgl: diagnostics differ
+  CLI:
+    4:21: error mgl.parse.bad_chord: invalid chord symbol 'Hm' (hint: use a root A-G with optional #/b, a quality suffix and optional /bass (Dm7, Bb/D) or a roman numeral (iv, V7/V, bVII))
+  MCP:
+    4:21: error mgl.parse.bad_chord: invalid chord symbol 'Hm'
+FAIL: midigenesis_mcp corpus/crlf_err.mgl: diagnostics differ
+  CLI:
+    4:21: error mgl.parse.bad_chord: invalid chord symbol 'Hm' (hint: use a root A-G with optional #/b, a quality suffix and optional /bass (Dm7, Bb/D) or a roman numeral (iv, V7/V, bVII))
+  MCP:
+    4:21: error mgl.parse.bad_chord: invalid chord symbol 'Hm'
+FAIL: midigenesis_mcp corpus/deep_nest.mgl: diagnostics differ
+  CLI:
+    4:32: error mgl.parse.too_deep: harmony repeat groups nest deeper than 8 (hint: flatten the progression; groups may nest at most 8 deep)
+  MCP:
+    4:32: error mgl.parse.too_deep: harmony repeat groups nest deeper than 8
+FAIL: midigenesis_mcp corpus/dup_section.mgl: diagnostics differ
+  CLI:
+    4:1: error mgl.sem.duplicate_name: duplicate section name 'A' (hint: first declared at line 3; rename one of them)
+  MCP:
+    4:1: error mgl.sem.duplicate_name: duplicate section name 'A'
+FAIL: midigenesis_mcp corpus/dup_theme.mgl: diagnostics differ
+  CLI:
+    5:1: error mgl.sem.duplicate_name: duplicate theme name 'T' (hint: first declared at line 4; rename one of them)
+  MCP:
+    5:1: error mgl.sem.duplicate_name: duplicate theme name 'T'
+FAIL: midigenesis_mcp corpus/dup_track.mgl: diagnostics differ
+  CLI:
+    6:1: error mgl.sem.duplicate_name: duplicate track name 'B' (hint: first declared at line 5; rename one of them)
+  MCP:
+    6:1: error mgl.sem.duplicate_name: duplicate track name 'B'
+FAIL: midigenesis_mcp corpus/empty_bar.mgl: diagnostics differ
+  CLI:
+    4:21: error mgl.parse.expected: expected a chord or '[', found Pipe '|' (hint: see the MGL text grammar)
+  MCP:
+    4:21: error mgl.parse.expected: expected a chord or '[', found Pipe '|'
+FAIL: midigenesis_mcp corpus/huge_sections.mgl: MCP ok=true but CLI exit 5
+FAIL: midigenesis_mcp corpus/huge_sections.mgl: diagnostics differ
+  CLI:
+    2020:1: error mgl.arr.too_many_tracks: no free MIDI channel for track 'T15' (and any later melodic track without CHANNEL) (hint: at most 15 melodic channels exist (channel 10 is percussion); share a channel explicitly with CHANNEL n)
+    2020:1: warning mgl.arr.too_many_tracks: no free MIDI channel for track 'T15' (and any later melodic track without CHANNEL) (hint: at most 15 melodic channels exist (channel 10 is percussion); share a channel explicitly with CHANNEL n)
+  MCP:
+    2020:1: warning mgl.arr.too_many_tracks: no free MIDI channel for track 'T15' (and any later melodic track without CHANNEL)
+FAIL: midigenesis_mcp corpus/huge_sections.mgl: F4-01 case: expected ok:false, CLI exit 5 and error mgl.arr.too_many_tracks
+FAIL: midigenesis_mcp corpus/junk_binary.mgl: transport-refused source was not refused (ok=false)
+FAIL: midigenesis_mcp corpus/lock_out_of_range.mgl: diagnostics differ
+  CLI:
+    4:1: error mgl.harm.lock_range: lock 7..9 is not a range inside 1..4 (hint: write LOCK BARS a..b with 1 <= a <= b <= the harmony length)
+  MCP:
+    4:1: error mgl.harm.lock_range: lock 7..9 is not a range inside 1..4
+FAIL: midigenesis_mcp corpus/long_name.mgl: diagnostics differ
+  CLI:
+    2:75: error mgl.parse.expected: expected a section name, found Integer '4' (hint: see the MGL text grammar)
+    2:9: error mgl.lex.word_too_long: word is 65 characters; limit is 64
+  MCP:
+    2:75: error mgl.parse.expected: expected a section name, found Integer '4'
+    2:9: error mgl.lex.word_too_long: word is 65 characters; limit is 64
+FAIL: midigenesis_mcp corpus/lowercase_header.mgl: diagnostics differ
+  CLI:
+    1:1: error mgl.parse.missing_header: an MGL text document must start with 'MGL 1' (hint: add MGL 1 as the first line)
+    1:1: error mgl.parse.unexpected_token: unexpected Identifier 'mgl' at the start of a statement (hint: keywords are uppercase: write MGL)
+  MCP:
+    1:1: error mgl.parse.missing_header: an MGL text document must start with 'MGL 1'
+    1:1: error mgl.parse.unexpected_token: unexpected Identifier 'mgl' at the start of a statement
+FAIL: midigenesis_mcp corpus/lowercase_kw.mgl: diagnostics differ
+  CLI:
+    2:1: error mgl.parse.unexpected_token: unexpected Identifier 'track' at the start of a statement (hint: keywords are uppercase: write TRACK)
+  MCP:
+    2:1: error mgl.parse.unexpected_token: unexpected Identifier 'track' at the start of a statement
+FAIL: midigenesis_mcp corpus/missing_bar_count.mgl: diagnostics differ
+  CLI:
+    2:11: error mgl.parse.expected: expected the section length in bars, found keyword BARS (hint: see the MGL text grammar)
+  MCP:
+    2:11: error mgl.parse.expected: expected the section length in bars, found keyword BARS
+FAIL: midigenesis_mcp corpus/missing_bars_word.mgl: diagnostics differ
+  CLI:
+    3:1: error mgl.parse.expected: expected BARS after the section length, found keyword TRACK (hint: see the MGL text grammar)
+  MCP:
+    3:1: error mgl.parse.expected: expected BARS after the section length, found keyword TRACK
+FAIL: midigenesis_mcp corpus/param_int.mgl: diagnostics differ
+  CLI:
+    5:1: error mgl.sem.unknown_param: engine 'bass_octave' has no parameter 'length' (hint: this engine takes no parameters)
+  MCP:
+    5:1: error mgl.sem.unknown_param: engine 'bass_octave' has no parameter 'length'
+FAIL: midigenesis_mcp corpus/param_unknown.mgl: diagnostics differ
+  CLI:
+    5:1: error mgl.sem.unknown_param: engine 'bass_octave' has no parameter 'nosuch' (hint: this engine takes no parameters)
+  MCP:
+    5:1: error mgl.sem.unknown_param: engine 'bass_octave' has no parameter 'nosuch'
+FAIL: midigenesis_mcp corpus/register_bad.mgl: diagnostics differ
+  CLI:
+    5:55: error mgl.parse.bad_pitch: invalid pitch 'C-2' (hint: use scientific pitch notation, e.g. D5, F#3, Bb-1 (C4 = MIDI 60))
+  MCP:
+    5:55: error mgl.parse.bad_pitch: invalid pitch 'C-2'
+FAIL: midigenesis_mcp corpus/repeat_huge.mgl: diagnostics differ
+  CLI:
+    4:1: error mgl.harm.too_long: harmony 'main' expands to more than 65536 bars (hint: reduce the repeat counts)
+    4:1: error mgl.sem.range: repeat count 1000 is out of range (hint: allowed: 1..64)
+    4:1: error mgl.sem.range: repeat count 1000 is out of range (hint: allowed: 1..64)
+    4:1: error mgl.sem.range: repeat count 1000 is out of range (hint: allowed: 1..64)
+  MCP:
+    4:1: error mgl.harm.too_long: harmony 'main' expands to more than 65536 bars
+    4:1: error mgl.sem.range: repeat count 1000 is out of range
+    4:1: error mgl.sem.range: repeat count 1000 is out of range
+    4:1: error mgl.sem.range: repeat count 1000 is out of range
+FAIL: midigenesis_mcp corpus/rhythm_count_mismatch.mgl: diagnostics differ
+  CLI:
+    4:1: error mgl.sem.contradiction: motif has 2 items but rhythm has 1 (hint: give one duration per motif item (rests included))
+  MCP:
+    4:1: error mgl.sem.contradiction: motif has 2 items but rhythm has 1
+FAIL: midigenesis_mcp corpus/section_many_bars.mgl: diagnostics differ
+  CLI:
+    3:1: error mgl.sem.range: section length 100000 bars is out of range (hint: allowed: 1..1024 bars)
+  MCP:
+    3:1: error mgl.sem.range: section length 100000 bars is out of range
+FAIL: midigenesis_mcp corpus/section_unknown_harmony.mgl: diagnostics differ
+  CLI:
+    3:1: error mgl.sem.unknown_reference: unknown harmony 'nope' (hint: declare it with HARMONY nope { ... })
+  MCP:
+    3:1: error mgl.sem.unknown_reference: unknown harmony 'nope'
+FAIL: midigenesis_mcp corpus/tab_err.mgl: diagnostics differ
+  CLI:
+    4:22: error mgl.parse.bad_chord: invalid chord symbol 'Hm' (hint: use a root A-G with optional #/b, a quality suffix and optional /bass (Dm7, Bb/D) or a roman numeral (iv, V7/V, bVII))
+  MCP:
+    4:22: error mgl.parse.bad_chord: invalid chord symbol 'Hm'
+FAIL: midigenesis_mcp corpus/tempo0.mgl: diagnostics differ
+  CLI:
+    3:1: error mgl.sem.range: tempo 0 BPM is out of range (hint: allowed: 20..400 BPM)
+  MCP:
+    3:1: error mgl.sem.range: tempo 0 BPM is out of range
+FAIL: midigenesis_mcp corpus/tempo_huge_zero_bars.mgl: diagnostics differ
+  CLI:
+    3:1: error mgl.sem.range: tempo 100000 BPM is out of range (hint: allowed: 20..400 BPM)
+    4:1: error mgl.sem.range: section length 0 bars is out of range (hint: allowed: 1..1024 bars)
+  MCP:
+    3:1: error mgl.sem.range: tempo 100000 BPM is out of range
+    4:1: error mgl.sem.range: section length 0 bars is out of range
+FAIL: midigenesis_mcp corpus/unclosed.mgl: diagnostics differ
+  CLI:
+    5:9: error mgl.parse.unclosed_block: block is not closed (hint: add the matching '}')
+  MCP:
+    5:9: error mgl.parse.unclosed_block: block is not closed
+FAIL: midigenesis_mcp corpus/undef_from.mgl: diagnostics differ
+  CLI:
+    4:1: error mgl.sem.unknown_reference: unknown theme 'NOPE' (hint: declare THEME NOPE { ... })
+  MCP:
+    4:1: error mgl.sem.unknown_reference: unknown theme 'NOPE'
+FAIL: midigenesis_mcp corpus/undef_phrase_ref.mgl: diagnostics differ
+  CLI:
+    5:1: error mgl.sem.unknown_reference: unknown theme or phrase 'NOPE' (hint: declare THEME NOPE { ... } or PHRASE NOPE { ... })
+  MCP:
+    5:1: error mgl.sem.unknown_reference: unknown theme or phrase 'NOPE'
+FAIL: midigenesis_mcp corpus/undef_theme.mgl: diagnostics differ
+  CLI:
+    4:1: error mgl.sem.unknown_reference: unknown theme 'NOPE' (hint: declare THEME NOPE { ... })
+  MCP:
+    4:1: error mgl.sem.unknown_reference: unknown theme 'NOPE'
+FAIL: midigenesis_mcp corpus/unicode_flat.mgl: diagnostics differ
+  CLI:
+    2:5: error mgl.parse.bad_key: invalid key Identifier 'B' (hint: write KEY TONIC_MODE, e.g. KEY D_MINOR or KEY F#_DORIAN)
+    2:6: error mgl.lex.non_ascii: non-ASCII character outside a string or comment (hint: names and keywords are ASCII; put free text in a quoted string)
+    2:7: error mgl.parse.unexpected_token: unexpected Identifier '_MAJOR' at the start of a statement (hint: statements start with MGL, COMPOSITION, PPQ, PICKUP, TEMPO, KEY, METER, SECTION, HARMONY, THEME, PHRASE, TRACK or PATCH)
+    4:22: error mgl.lex.non_ascii: non-ASCII character outside a string or comment (hint: names and keywords are ASCII; put free text in a quoted string)
+  MCP:
+    2:5: error mgl.parse.bad_key: invalid key Identifier 'B'
+    2:6: error mgl.lex.non_ascii: non-ASCII character outside a string or comment
+    2:7: error mgl.parse.unexpected_token: unexpected Identifier '_MAJOR' at the start of a statement
+    4:22: error mgl.lex.non_ascii: non-ASCII character outside a string or comment
+FAIL: midigenesis_mcp corpus/unicode_sharp.mgl: diagnostics differ
+  CLI:
+    2:5: error mgl.parse.bad_key: invalid key Identifier 'F' (hint: write KEY TONIC_MODE, e.g. KEY D_MINOR or KEY F#_DORIAN)
+    2:6: error mgl.lex.non_ascii: non-ASCII character outside a string or comment (hint: names and keywords are ASCII; put free text in a quoted string)
+    2:7: error mgl.parse.unexpected_token: unexpected Identifier '_MINOR' at the start of a statement (hint: statements start with MGL, COMPOSITION, PPQ, PICKUP, TEMPO, KEY, METER, SECTION, HARMONY, THEME, PHRASE, TRACK or PATCH)
+    4:17: error mgl.lex.non_ascii: non-ASCII character outside a string or comment (hint: names and keywords are ASCII; put free text in a quoted string)
+    4:18: error mgl.parse.bad_chord: invalid chord symbol 'm' (hint: use a root A-G with optional #/b, a quality suffix and optional /bass (Dm7, Bb/D) or a roman numeral (iv, V7/V, bVII))
+  MCP:
+    2:5: error mgl.parse.bad_key: invalid key Identifier 'F'
+    2:6: error mgl.lex.non_ascii: non-ASCII character outside a string or comment
+    2:7: error mgl.parse.unexpected_token: unexpected Identifier '_MINOR' at the start of a statement
+    4:17: error mgl.lex.non_ascii: non-ASCII character outside a string or comment
+    4:18: error mgl.parse.bad_chord: invalid chord symbol 'm'
+FAIL: midigenesis_mcp corpus/unknown_engine.mgl: diagnostics differ
+  CLI:
+    5:1: error mgl.sem.unknown_engine: engine 'bass_octavez' is not a registered strategy (hint: did you mean bass_octave?)
+  MCP:
+    5:1: error mgl.sem.unknown_engine: engine 'bass_octavez' is not a registered strategy
+FAIL: midigenesis_mcp corpus/unknown_instrument.mgl: diagnostics differ
+  CLI:
+    5:1: error mgl.arr.unknown_instrument: unknown instrument 'kazooo' (hint: use an instrument from the built-in catalog, e.g. electric_bass, synth_pad, strings)
+  MCP:
+    5:1: error mgl.arr.unknown_instrument: unknown instrument 'kazooo'
+FAIL: midigenesis_mcp corpus/unknown_role.mgl: diagnostics differ
+  CLI:
+    5:1: error mgl.sem.unknown_role: unknown track role 'bassist' (hint: roles: drums, bass, piano, lead, pad, strings, arpeggio, guitar, winds, brass, chords, percussion, other)
+  MCP:
+    5:1: error mgl.sem.unknown_role: unknown track role 'bassist'
+FAIL: midigenesis_mcp corpus/unknown_section_ref.mgl: diagnostics differ
+  CLI:
+    5:1: error mgl.sem.unknown_reference: unknown section 'NOPE' (hint: declare SECTION NOPE <bars> BARS)
+    5:1: error mgl.sem.unknown_reference: unknown section 'NOPE2' (hint: declare SECTION NOPE2 <bars> BARS)
+  MCP:
+    5:1: error mgl.sem.unknown_reference: unknown section 'NOPE'
+    5:1: error mgl.sem.unknown_reference: unknown section 'NOPE2'
+FAIL: midigenesis_mcp corpus/utf16.mgl: transport-refused source was not refused (ok=false)
+FAIL: midigenesis_mcp corpus/version2.mgl: diagnostics differ
+  CLI:
+    1:5: error mgl.parse.unsupported_version: unsupported MGL version 2; this build supports MGL 1 (hint: write MGL 1 (documents are never silently migrated))
+  MCP:
+    1:5: error mgl.parse.unsupported_version: unsupported MGL version 2; this build supports MGL 1
+FAIL: midigenesis_mcp corpus/whitespace.mgl: diagnostics differ
+  CLI:
+    4:1: error mgl.parse.missing_header: an MGL text document must start with 'MGL 1' (hint: add MGL 1 as the first line)
+  MCP:
+    4:1: error mgl.parse.missing_header: an MGL text document must start with 'MGL 1'
+FAIL: midigenesis_mcp docs/mgl/grammar.md#2: diagnostics differ
+  CLI:
+    4:1: warning mgl.compile.no_effect: harmony main: VOICING has no effect (engines voice the chords; chord events keep pitch classes only) (hint: remove VOICING, or choose a chord or pad engine whose voicing you want)
+    5:1: warning mgl.compile.no_effect: harmony turn: CADENCE has no effect on the notes (no section playing the harmony reaches the cadence bar with a pitched ENGINE track) (hint: play the harmony in a section at least as long as the cadence bar with an ENGINE track, or write the cadence notes in a THEME)
+  MCP:
+FAIL: midigenesis_mcp docs/mgl/model-reference.md#8: diagnostics differ
+  CLI:
+    8:1: warning mgl.compile.theme_loop: THEME TUNE lasts 9/4 whole notes but harmony main loops every 4 whole notes, so the melody starts each cycle over a different chord (track 'MELODY') (hint: make the theme 4 whole notes long (or a whole fraction or multiple of it), change the harmony loop, or add FOLLOW HARMONY to track MELODY so its strong beats land on chord tones)
+  MCP:
+FAIL: midigenesis_ws_mcp: mgl.validate description does not name the CLI checks and compile stages: ''
+FAIL: midigenesis_ws_mcp corpus/bad_chord.mgl: no response
+FAIL: midigenesis_ws_mcp corpus/bad_chord2.mgl: no response
+FAIL: midigenesis_ws_mcp corpus/bad_duration_1_3.mgl: no response
+FAIL: midigenesis_ws_mcp corpus/bad_duration_decimal.mgl: no response
+FAIL: midigenesis_ws_mcp corpus/bad_duration_zero.mgl: no response
+FAIL: midigenesis_ws_mcp corpus/bad_key.mgl: no response
+FAIL: midigenesis_ws_mcp corpus/bad_meter.mgl: no response
+FAIL: midigenesis_ws_mcp corpus/bom.mgl: no response
+FAIL: midigenesis_ws_mcp corpus/bom_err.mgl: no response
+FAIL: midigenesis_ws_mcp corpus/channel_range.mgl: no response
+FAIL: midigenesis_ws_mcp corpus/cr_only.mgl: no response
+FAIL: midigenesis_ws_mcp corpus/crlf.mgl: no response
+FAIL: midigenesis_ws_mcp corpus/crlf_err.mgl: no response
+FAIL: midigenesis_ws_mcp corpus/deep_nest.mgl: no response
+FAIL: midigenesis_ws_mcp corpus/dup_section.mgl: no response
+FAIL: midigenesis_ws_mcp corpus/dup_theme.mgl: no response
+FAIL: midigenesis_ws_mcp corpus/dup_track.mgl: no response
+FAIL: midigenesis_ws_mcp corpus/empty_bar.mgl: no response
+FAIL: midigenesis_ws_mcp corpus/enharmonic.mgl: no response
+FAIL: midigenesis_ws_mcp corpus/header_only.mgl: no response
+FAIL: midigenesis_ws_mcp corpus/huge_sections.mgl: no response
+FAIL: midigenesis_ws_mcp corpus/lock_out_of_range.mgl: no response
+FAIL: midigenesis_ws_mcp corpus/long_name.mgl: no response
+FAIL: midigenesis_ws_mcp corpus/lowercase_header.mgl: no response
+FAIL: midigenesis_ws_mcp corpus/lowercase_kw.mgl: no response
+FAIL: midigenesis_ws_mcp corpus/missing_bar_count.mgl: no response
+FAIL: midigenesis_ws_mcp corpus/missing_bars_word.mgl: no response
+FAIL: midigenesis_ws_mcp corpus/nest8.mgl: no response
+FAIL: midigenesis_ws_mcp corpus/ok.mgl: no response
+FAIL: midigenesis_ws_mcp corpus/param_int.mgl: no response
+FAIL: midigenesis_ws_mcp corpus/param_unknown.mgl: no response
+FAIL: midigenesis_ws_mcp corpus/patch_past_end.mgl: no response
+FAIL: midigenesis_ws_mcp corpus/patch_unknown_track.mgl: no response
+FAIL: midigenesis_ws_mcp corpus/pickup_patch.mgl: no response
+FAIL: midigenesis_ws_mcp corpus/register_bad.mgl: no response
+FAIL: midigenesis_ws_mcp corpus/repeat_huge.mgl: no response
+FAIL: midigenesis_ws_mcp corpus/rhythm_count_mismatch.mgl: no response
+FAIL: midigenesis_ws_mcp corpus/section_many_bars.mgl: no response
+FAIL: midigenesis_ws_mcp corpus/section_unknown_harmony.mgl: no response
+FAIL: midigenesis_ws_mcp corpus/tab_err.mgl: no response
+FAIL: midigenesis_ws_mcp corpus/tab_indent.mgl: no response
+FAIL: midigenesis_ws_mcp corpus/tempo0.mgl: no response
+FAIL: midigenesis_ws_mcp corpus/tempo_huge_zero_bars.mgl: no response
+FAIL: midigenesis_ws_mcp corpus/unclosed.mgl: no response
+FAIL: midigenesis_ws_mcp corpus/undef_from.mgl: no response
+FAIL: midigenesis_ws_mcp corpus/undef_phrase_ref.mgl: no response
+FAIL: midigenesis_ws_mcp corpus/undef_theme.mgl: no response
+FAIL: midigenesis_ws_mcp corpus/unicode_comment.mgl: no response
+FAIL: midigenesis_ws_mcp corpus/unicode_flat.mgl: no response
+FAIL: midigenesis_ws_mcp corpus/unicode_sharp.mgl: no response
+FAIL: midigenesis_ws_mcp corpus/unicode_title.mgl: no response
+FAIL: midigenesis_ws_mcp corpus/unknown_engine.mgl: no response
+FAIL: midigenesis_ws_mcp corpus/unknown_instrument.mgl: no response
+FAIL: midigenesis_ws_mcp corpus/unknown_role.mgl: no response
+FAIL: midigenesis_ws_mcp corpus/unknown_section_ref.mgl: no response
+FAIL: midigenesis_ws_mcp corpus/version2.mgl: no response
+FAIL: midigenesis_ws_mcp corpus/whitespace.mgl: no response
+FAIL: midigenesis_ws_mcp docs/mgl/grammar.md#1: no response
+FAIL: midigenesis_ws_mcp docs/mgl/grammar.md#2: no response
+FAIL: midigenesis_ws_mcp docs/mgl/grammar.md#3: no response
+FAIL: midigenesis_ws_mcp docs/mgl/grammar.md#4: no response
+FAIL: midigenesis_ws_mcp docs/mgl/grammar.md#5: no response
+FAIL: midigenesis_ws_mcp docs/mgl/model-reference.md#1: no response
+FAIL: midigenesis_ws_mcp docs/mgl/model-reference.md#2: no response
+FAIL: midigenesis_ws_mcp docs/mgl/model-reference.md#3: no response
+FAIL: midigenesis_ws_mcp docs/mgl/model-reference.md#4: no response
+FAIL: midigenesis_ws_mcp docs/mgl/model-reference.md#5: no response
+FAIL: midigenesis_ws_mcp docs/mgl/model-reference.md#6: no response
+FAIL: midigenesis_ws_mcp docs/mgl/model-reference.md#7: no response
+FAIL: midigenesis_ws_mcp docs/mgl/model-reference.md#8: no response
+FAIL: midigenesis_ws_mcp docs/samples/morning_canon.mgl: no response
+r6_mcp_validate_parity: 124 failure(s)
+<end of output>
+Test time =   6.37 sec
+----------------------------------------------------------
+Test Fail Reason:
+Required regular expression not found. Regex=[r6_mcp_validate_parity: OK
+]
+"unit.r6_mcp_validate_matches_cli" end time: Dec 04 13:46 Eastern Standard Time
+"unit.r6_mcp_validate_matches_cli" time elapsed: 00:00:06
+----------------------------------------------------------
+
+End testing: Dec 04 13:46 Eastern Standard Time

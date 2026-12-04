@@ -21,6 +21,7 @@
 #include "midigenesis/mgl/directives.h"
 #include "midigenesis/mgl/harmony.h"
 #include "midigenesis/mgl/motif.h"
+#include "midigenesis/mgl/pickup.h"
 #include "midigenesis/mgl/semantic.h"
 #include "midigenesis/mgl/theme_follow.h"
 #include "midigenesis/mgl/timeline.h"
@@ -297,6 +298,7 @@ CompileResult compileImpl(const Document& doc, const CompileOptions& options) {
     if (!motifs.ok()) return fail();
     append(ds, themeLoopDiagnostics(doc, a, motifs, tl));  // MG-620
     append(ds, directiveNoEffectDiagnostics(doc, a, motifs, tl));  // MG-637
+    append(ds, pickupEmptyDiagnostics(doc));  // MG-831: a silent PICKUP is warned in compile and validation alike
     if (doc.sections.empty()) note(ds, "mgl.compile.no_sections", "the plan has no sections, so no notes are generated", "/sections", doc.loc,
                                    "add SECTION statements to give tracks bars to play in");
 

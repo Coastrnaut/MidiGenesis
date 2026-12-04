@@ -88,7 +88,8 @@ HARMONY main { F | C7 | F | Bb | F | C7 | F | F }
 TRACK BASS { ENGINE bass_octave; ROLE BASS }
 TRACK KEYS { ENGINE comp_block; ROLE PIANO }
 )MGL"},
-        {"pickup_melody", "A quarter-note pickup, a dotted rhythm on a theme track and a pad.",
+        // MG-831 (RP-178 F4-04): sections and themes start at bar 1, so the pickup note is written with PATCH on bar 0.
+        {"pickup_melody", "A quarter-note pickup written with PATCH on bar 0, a theme from the downbeat and a pad.",
          R"MGL(MGL 1
 COMPOSITION "Pickup into the melody"
 PICKUP 1/4
@@ -96,9 +97,10 @@ KEY Bb_MAJOR
 TEMPO 72
 SECTION A 4 BARS
 HARMONY main { Bb | Eb | F | Bb }
-THEME TUNE { MOTIF F4 Bb4 C5 D5 C5; RHYTHM 1/4 1/2. 1/4 1/2 1/2 }
+THEME TUNE { MOTIF D5 C5 Bb4 G4 A4 C5 Bb4; RHYTHM 1/2. 1/4 1/2 1/2 1/2. 1/4 1/1 }
 TRACK MELODY { ROLE LEAD; REGISTER F4..F5; THEME TUNE }
 TRACK PAD { ENGINE pad_voice_led; ROLE PAD }
+PATCH TRACK MELODY BAR 0 { NOTE F4 AT BAR 0 BEAT 4 LENGTH 1/4 }
 )MGL"},
     };
     return examples;
@@ -142,6 +144,10 @@ std::string modelReference() {
          "  lists every construct.\n";
     r += "- PATCH TRACK t BARS a..b { CLEAR [NOTES|CONTROLS|ALL]; NOTE ...; CC ...; BEND ... } writes exact events in order\n"
          "  (CLEAR alone = ALL); locked material is never changed.\n";
+    r += "- `PICKUP 1/4` adds a bar 0 before bar 1, but sections, themes and engines still start at bar 1: the pickup sounds only\n"
+         "  what PATCH writes into bar 0, e.g. `PATCH TRACK MELODY BAR 0 { NOTE F4 AT BAR 0 BEAT 4 LENGTH 1/4 }` (bar 0 counts\n"
+         "  beats like a full bar, so a 1/4 pickup in 4/4 is BEAT 4). Validation warns `mgl.compile.pickup_empty` when it stays\n"
+         "  silent.\n";
     r += "- The same plan and seed always compile to the same MIDI. Never include URLs, paths, code or copied music.\n\n";
     r += "## Examples\n\n";
     for (const auto& e : modelExamples()) {

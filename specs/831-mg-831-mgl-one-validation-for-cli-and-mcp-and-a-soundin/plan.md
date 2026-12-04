@@ -113,13 +113,14 @@ Post-design re-check: unchanged, PASS.
   and docs/mgl/model-reference.md starting `MGL 1` + docs/samples/morning_canon.mgl, + one generated oversize source. Per
   source: CLI `mgl validate FILE` (exit code, stderr lines with the `FILE: ` prefix removed); per MCP host, batches of 40
   `tools/call mgl.validate` over stdio (`initialize`, `notifications/initialized`, calls; stdin from a file, stdout to a
-  file). Comparison: sources the transport cannot carry (empty, invalid UTF-8, over 262144 characters) must come back
-  `isError` from MCP (never `ok:true`), and for empty/invalid UTF-8 the CLI must exit non-zero; every other source must give
+  file). Comparison: sources the transport cannot carry (empty, invalid UTF-8, over 262144 characters) must never come
+  back `ok:true` (empty and oversize: `isError`; invalid UTF-8: `isError` or `ok:false`), and for empty/invalid UTF-8 the CLI must exit non-zero; every other source must give
   `ok == (cli exit == 0)` and the sorted list of `formatDiagnostic` strings built from the MCP JSON (severity, code, message,
   path, line, column, hint) equal to the sorted CLI lines. It also asserts the known F4-01 case (`huge_sections.mgl`: error
   `mgl.arr.too_many_tracks`, ok:false), that the `tools/list` description of `mgl.validate` in each host names the CLI
   checks and the compile stages (US1-6), and that the corpus has at least 53 files and at least 10 guide examples. Prints
-  `r6_mcp_validate_parity: OK sources=N hosts=H`; ws-MCP runs with `--workspace <work>/ws` and the Qt bin on PATH.
+  `r6_mcp_validate_parity: OK sources=N hosts=H`; ws-MCP serves a song workspace created with `midigenesis_ws create` (extra argument WS_EXE) and runs offscreen
+  (`QT_QPA_PLATFORM=offscreen`, `QT_PLUGIN_PATH`) with the Qt bin on PATH.
 - `pickup_check.cpp` (program `r6_mgl_pickup_sounds`, test `core.r6_mgl_pickup_sounds`, mg_core only): compiles the
   `pickup_melody` example from `mgl::modelExamples()` at seeds 1, 7, 42: at least one note with start tick < pickup ticks
   (480 at PPQ 480 for 1/4; read from the time map: first downbeat tick), first note starts before that downbeat, no

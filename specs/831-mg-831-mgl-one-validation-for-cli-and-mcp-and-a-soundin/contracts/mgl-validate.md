@@ -7,8 +7,8 @@ Unchanged surface. Diagnostics = `mgl::checkPlan(text)` (load + generator-free c
 ## MCP tool `mgl.validate` (midigenesis_mcp, midigenesis_ws_mcp)
 Input unchanged (`source`, 1..262144 characters). Output `{ok, diagnostics[]}`; each diagnostic
 `{severity, code, message, path, line, column, hint?}`; same list, order and bound as the CLI. `ok` is false exactly when the
-CLI exits non-zero on the same text. Sources the transport refuses (empty, over the bound, invalid UTF-8) return
-`isError: true` (`mcp.tool.invalid_arguments`), never `ok: true`. `mgl.format` diagnostics gain the same optional `hint`.
+CLI exits non-zero on the same text. Empty sources and sources over the bound return `isError: true`
+(`mcp.tool.invalid_arguments`); not-valid-UTF-8 sources are refused or answered `ok: false`; never `ok: true`. `mgl.format` diagnostics gain the same optional `hint`.
 
 ## Diagnostic `mgl.compile.pickup_empty` (warning)
 Emitted by compile, preview/validate (CLI, MCP, studio) when `PICKUP` is set and no `PATCH ... { NOTE ... AT BAR 0 ... }`

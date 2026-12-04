@@ -45,7 +45,7 @@ std::vector<ConstructInfo> build() {
     v.push_back(c("document.version", K::Statement, "/mgl_version", "MGL 1", "Declares language version 1; required and first; other versions are refused (mgl.parse.unsupported_version, mgl.schema.unsupported_version) or migrated explicitly.", R::Validated, "MG-147"));
     v.push_back(c("document.title", K::Statement, "/title", "COMPOSITION \"Title\"", "Free-text title (1..256 UTF-8 bytes), copied to the composition title; inert data.", R::Compiled, "MG-147"));
     v.push_back(c("document.ppq", K::Statement, "/ppq", "PPQ 960", "Ticks per quarter note of the compiled score (default 480).", R::Compiled, "MG-147"));
-    v.push_back(c("document.pickup", K::Statement, "/pickup", "PICKUP 1/4", "Anacrusis: a bar 0 of the given length before bar 1; sections still start at bar 1.", R::Compiled, "MG-151"));
+    v.push_back(c("document.pickup", K::Statement, "/pickup", "PICKUP 1/4", "Anacrusis: a bar 0 of the given length before bar 1; sections still start at bar 1, so pickup notes are written with PATCH TRACK t BAR 0 (warning mgl.compile.pickup_empty otherwise).", R::Compiled, "MG-151"));
     v.push_back(c("document.key", K::Statement, "/key", "KEY D_MINOR", "Tonic and mode of the composition; roman numerals resolve in it.", R::Compiled, "MG-147"));
     v.push_back(c("tempo.bpm", K::Statement, "/tempos/*/bpm", "TEMPO 128", "Tempo in quarter notes per minute from the start of the piece (or from its position).", R::Compiled, "MG-147", {"TEMPO 128 BPM"}));
     v.push_back(c("tempo.at", K::Field, "/tempos/*/at", "TEMPO 140 AT BAR 17", "Places a tempo change at a bar position (MIDI microsecond resolution).", R::Compiled, "MG-151"));
