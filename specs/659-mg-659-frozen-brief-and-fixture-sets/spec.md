@@ -8,6 +8,16 @@
 
 **Input**: User description: "MG-659 (R6-004) Frozen brief and fixture sets. Why: theme T1 (Experiment harness and evidence flow); enables the experiments of theme T1. Who: the engineering lead, feature agents and the research lead. Behaviour: experiments share one frozen, provenance-recorded input set. Acceptance: manifest hashes match; the manifest lists the R6-245 sealed.sha256 file by hash and no sealed holdout file is in the repository; every brief states tempo, metre, key, length and section targets as checkable fields alongside its prose, in a sidecar valid against the R6-245 schema tests/fixtures/r6/brief-targets.schema.json; no fixture is derived from a copyrighted song. Failure that must be detectable: a fixture changes after any registered run without a deviation entry."
 
+## Clarifications
+
+### Session 2026-12-04
+
+- Q: Who writes the songs? → A: The feature agent, using MGL and offline engines; each file records how it was made.
+- Q: Brief targets? → A: Each brief has a JSON sidecar with explicit checkable targets (tempo, metre, key, length, sections) used by the adherence instrument.
+- Q: Independent fixtures? → A: The sealed holdout set is R6-245's: a fresh agent with no access to the instruments writes it and commits only its hashes, so the main set and the instruments cannot be tuned to it; R6-235 unseals it after the evidence build freeze; no lead step is involved.
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound connections, 0 USD.
+- Q: How many sealed holdout briefs does the manifest reference, given the plan text says 12? → A: The built count: 30 briefs, 30 target sidecars and 12 MGL songs (72 file lines plus the set line of sealed.sha256); the plan's "12 briefs" is superseded by what MG-649 sealed.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Experiments read one frozen, hashed input set (Priority: P1)
