@@ -175,7 +175,7 @@ An experiment runner keeps, next to each preview output, a machine-readable reco
 
 - Rounding means rounding down to the whole number the engine already plays (MGL does the same for `density`), so no previously accepted value changes its musical result; only a message and a record are added.
 - The no-effect check compares with the output at the declared default value for the same seed, context and other parameters; it costs one extra engine run per non-default parameter and is limited to `preview`.
-- The energy fix affects only the six catalogue drum engines (the only engines whose `energy` parameter had dead zones). The full-song engine already realises section energy continuously on every engine's velocities, so it keeps the threshold-only drum response (FR-004a); MGL plans, MCP and direct catalogue runs get the continuous response.
+- The energy fix affects only the six catalogue drum engines (the only engines whose `energy` parameter had dead zones). The full-song engine already realises section energy continuously on every engine's velocities, so it keeps the threshold-only drum response (FR-004a); MGL `PARAM energy` values, MCP and direct catalogue runs get the continuous response; an MGL section `ENERGY` keeps the threshold-only response unless the track opts in (FR-004b).
 - Paper text is not edited; consequences are reported to the lead.
 
 ## Out of Scope
