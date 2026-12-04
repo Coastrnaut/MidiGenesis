@@ -152,7 +152,8 @@ plus `governance.r6_oracle_stats_parity`.
 - **FR-007**: `governance.r6_oracle_stats_parity` MUST check the recorded case counts of the four statistics oracles
   with 0 mismatches, the detection of one planted beyond-tolerance defect per statistics oracle and per song-fit and
   reference-song oracle, the acceptance of a planted within-tolerance difference, exit 2 on a missing product output,
-  and the math, Euclid and xoshiro text against the recorded reference text.
+  the math, Euclid and xoshiro text against the recorded reference text, and the absence of the nine former Python
+  oracle files from `tests/oracles/`.
 - **FR-008**: Before each Python oracle is deleted, the C++ and Python oracles MUST run side by side on the current
   tree and on the planted negative cases, with both verdicts (exit code and defect lines) recorded in
   `.autonomy/evidence/MG-863/parity.md`; the deletion and the CTest switch MUST happen in one commit.
