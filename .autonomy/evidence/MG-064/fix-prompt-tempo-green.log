@@ -1,0 +1,56 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-1/build/windows-msvc
+      Start  29: core.prompt_tempo
+      Start 777: cli.prompt_tempo_stated
+      Start 778: cli.prompt_tempo_range
+      Start 775: cli.prompt_key_flat
+      Start 774: cli.prompt_key_bare
+      Start 773: cli.prompt_preset_override
+      Start 780: cli.prompt_tempo_override
+      Start 779: cli.prompt_tempo_default
+ 1/14 Test  #29: core.prompt_tempo ................   Passed    5.83 sec
+ 2/14 Test #777: cli.prompt_tempo_stated ..........   Passed    3.77 sec
+      Start  28: core.prompt_key
+      Start  27: core.preset_aliases
+ 3/14 Test #778: cli.prompt_tempo_range ...........   Passed    2.22 sec
+      Start 756: cli.prompt
+ 4/14 Test  #27: core.preset_aliases ..............   Passed    0.81 sec
+      Start 776: cli.prompt_key_default
+ 5/14 Test  #28: core.prompt_key ..................   Passed    1.10 sec
+      Start 772: cli.prompt_preset_fallback
+ 6/14 Test #772: cli.prompt_preset_fallback .......   Passed    0.86 sec
+      Start 771: cli.prompt_preset_lofi
+ 7/14 Test #776: cli.prompt_key_default ...........   Passed    1.47 sec
+ 8/14 Test #773: cli.prompt_preset_override .......   Passed    2.89 sec
+ 9/14 Test #779: cli.prompt_tempo_default .........   Passed    4.62 sec
+10/14 Test #756: cli.prompt .......................   Passed    4.21 sec
+11/14 Test #775: cli.prompt_key_flat ..............   Passed    5.50 sec
+12/14 Test #774: cli.prompt_key_bare ..............   Passed    5.61 sec
+13/14 Test #771: cli.prompt_preset_lofi ...........   Passed    3.21 sec
+14/14 Test #780: cli.prompt_tempo_override ........   Passed    6.01 sec
+
+100% tests passed out of 14
+
+Total Test time (real) =  18.28 sec
+
+== mg_core_tests prompt_tempo_check (direct run) ==
+tuning texts with a tempo read: round1 0/30, current 0/30 (the texts state none)
+tuning prompts with the hint written as a stated tempo, read correctly: round1 9/30, current 30/30
+prompt_tempo_check: OK
+
+== midigenesis generate examples ==
+$ generate --prompt "Lazy late-night jazz trio feel in F at 92 beats per minute"
+prompt key: F major (stated "in F")
+prompt tempo: 92 BPM (stated "92 beats per minute")
+prompt preset: jazz (matched "jazz")
+$ generate --prompt "house groove in A minor, 120-128 bpm"
+prompt key: A minor (stated "in A minor")
+prompt tempo: 124 BPM (stated "120-128 bpm", midpoint of the range)
+prompt preset: house (matched "house")
+$ generate --prompt "a song in a dark mood"
+notice: key not stated; using D minor (default of preset progressive_trance)
+notice: tempo not stated; using 128 BPM (default of preset progressive_trance)
+notice: no genre word in the prompt matched a preset; using the default preset progressive_trance (see: midigenesis aliases)
+$ generate --prompt "Lazy late-night jazz trio feel in F, walking bass and brushed drums"
+prompt key: F major (stated "in F")
+notice: tempo not stated; using 140 BPM (default of preset jazz)
+prompt preset: jazz (matched "jazz")
