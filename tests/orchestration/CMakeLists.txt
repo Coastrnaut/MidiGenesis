@@ -1,0 +1,87 @@
+# Per-area test list: orchestration (MG-652, RP-167 P4). Included by tests/CMakeLists.txt with include(), so
+# CMAKE_CURRENT_SOURCE_DIR is tests/ and CMAKE_CURRENT_BINARY_DIR is the tests build directory. Moved verbatim
+# from tests/CMakeLists.txt; register new tests of this area here.
+
+# MG-362: Qt-free structured result ingestion check (every preset incl. core-only).
+mg_test_program(mg_core_tests result_ingestion_check core_standalone/result_ingestion_check.cpp)
+target_link_libraries(result_ingestion_check PRIVATE mg_core)
+mg_apply_flags(result_ingestion_check)
+add_test(NAME core.result_ingestion COMMAND mg_core_tests result_ingestion_check)
+set_tests_properties(core.result_ingestion PROPERTIES PASS_REGULAR_EXPRESSION "result_ingestion_check: OK")
+
+# MG-363: Qt-free candidate storage check (every preset incl. core-only).
+mg_test_program(mg_core_tests candidate_store_check core_standalone/candidate_store_check.cpp)
+target_link_libraries(candidate_store_check PRIVATE mg_core)
+mg_apply_flags(candidate_store_check)
+add_test(NAME core.candidate_store COMMAND mg_core_tests candidate_store_check)
+set_tests_properties(core.candidate_store PROPERTIES PASS_REGULAR_EXPRESSION "candidate_store_check: OK")
+
+# MG-364: Qt-free dependency invalidation check (every preset incl. core-only).
+mg_test_program(mg_core_tests dependency_invalidation_check core_standalone/dependency_invalidation_check.cpp)
+target_link_libraries(dependency_invalidation_check PRIVATE mg_core)
+mg_apply_flags(dependency_invalidation_check)
+add_test(NAME core.dependency_invalidation COMMAND mg_core_tests dependency_invalidation_check)
+set_tests_properties(core.dependency_invalidation PROPERTIES PASS_REGULAR_EXPRESSION "dependency_invalidation_check: OK")
+
+# MG-365: Qt-free conflict resolution check (every preset incl. core-only).
+mg_test_program(mg_core_tests conflict_resolution_check core_standalone/conflict_resolution_check.cpp)
+target_link_libraries(conflict_resolution_check PRIVATE mg_core)
+mg_apply_flags(conflict_resolution_check)
+add_test(NAME core.conflict_resolution COMMAND mg_core_tests conflict_resolution_check)
+set_tests_properties(core.conflict_resolution PROPERTIES PASS_REGULAR_EXPRESSION "conflict_resolution_check: OK")
+
+# MG-366: Qt-free manual edit synchronization check (every preset incl. core-only).
+mg_test_program(mg_core_tests edit_sync_check core_standalone/edit_sync_check.cpp)
+target_link_libraries(edit_sync_check PRIVATE mg_core)
+mg_apply_flags(edit_sync_check)
+add_test(NAME core.edit_sync COMMAND mg_core_tests edit_sync_check)
+set_tests_properties(core.edit_sync PROPERTIES PASS_REGULAR_EXPRESSION "edit_sync_check: OK")
+
+# MG-368: Qt-free collaborative mode check (every preset incl. core-only).
+mg_test_program(mg_core_tests collaborative_mode_check core_standalone/collaborative_mode_check.cpp)
+target_link_libraries(collaborative_mode_check PRIVATE mg_core)
+mg_apply_flags(collaborative_mode_check)
+add_test(NAME core.collaborative_mode COMMAND mg_core_tests collaborative_mode_check)
+set_tests_properties(core.collaborative_mode PROPERTIES PASS_REGULAR_EXPRESSION "collaborative_mode_check: OK")
+
+# MG-369: Qt-free autonomous mode check (every preset incl. core-only).
+mg_test_program(mg_core_tests autonomous_mode_check core_standalone/autonomous_mode_check.cpp)
+target_link_libraries(autonomous_mode_check PRIVATE mg_core)
+mg_apply_flags(autonomous_mode_check)
+add_test(NAME core.autonomous_mode COMMAND mg_core_tests autonomous_mode_check)
+set_tests_properties(core.autonomous_mode PROPERTIES PASS_REGULAR_EXPRESSION "autonomous_mode_check: OK")
+
+# MG-370: Qt-free pause and resume check (every preset incl. core-only).
+mg_test_program(mg_core_tests pause_resume_check core_standalone/pause_resume_check.cpp)
+target_link_libraries(pause_resume_check PRIVATE mg_core)
+mg_apply_flags(pause_resume_check)
+add_test(NAME core.pause_resume COMMAND mg_core_tests pause_resume_check)
+set_tests_properties(core.pause_resume PROPERTIES PASS_REGULAR_EXPRESSION "pause_resume_check: OK")
+
+# MG-371: Qt-free cancellation check (every preset incl. core-only).
+mg_test_program(mg_core_tests cancellation_check core_standalone/cancellation_check.cpp)
+target_link_libraries(cancellation_check PRIVATE mg_core)
+mg_apply_flags(cancellation_check)
+add_test(NAME core.cancellation COMMAND mg_core_tests cancellation_check)
+set_tests_properties(core.cancellation PROPERTIES PASS_REGULAR_EXPRESSION "cancellation_check: OK")
+
+# MG-367: Qt-free guided mode check (every preset incl. core-only).
+mg_test_program(mg_core_tests guided_mode_check core_standalone/guided_mode_check.cpp)
+target_link_libraries(guided_mode_check PRIVATE mg_core)
+mg_apply_flags(guided_mode_check)
+add_test(NAME core.guided_mode COMMAND mg_core_tests guided_mode_check)
+set_tests_properties(core.guided_mode PROPERTIES PASS_REGULAR_EXPRESSION "guided_mode_check: OK")
+
+# MG-590: Qt-free AI connection status state machine (every preset incl. core-only).
+mg_test_program(mg_core_tests connection_status_check core_standalone/connection_status_check.cpp)
+target_link_libraries(connection_status_check PRIVATE mg_core)
+mg_apply_flags(connection_status_check)
+add_test(NAME core.connection_status COMMAND mg_core_tests connection_status_check)
+set_tests_properties(core.connection_status PROPERTIES PASS_REGULAR_EXPRESSION "connection_status_check: OK")
+
+# MG-591: Qt-free "what is sent and to whom" generator checked against the request builder (every preset incl. core-only).
+mg_test_program(mg_core_tests privacy_summary_check core_standalone/privacy_summary_check.cpp)
+target_link_libraries(privacy_summary_check PRIVATE mg_core)
+mg_apply_flags(privacy_summary_check)
+add_test(NAME core.privacy_summary COMMAND mg_core_tests privacy_summary_check)
+set_tests_properties(core.privacy_summary PROPERTIES PASS_REGULAR_EXPRESSION "privacy_summary_check: OK")
