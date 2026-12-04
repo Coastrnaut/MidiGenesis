@@ -92,14 +92,23 @@ All three are on by default, change no compiled output and can be turned off at 
   itself; that serializes PDB writes and does not change the generated code. `/MP` combined with `/m` would also
   oversubscribe the CPU. Ninja already compiles per file in parallel, so the option does nothing there.
   `build.parallel_compile` checks the generated `mg_core` project.
-- **Compiler cache** (`MIDIGENESIS_COMPILER_CACHE`, default `ON`). If `sccache` is already installed (found on
-  `PATH`, or at a path you give with `-DMG_SCCACHE_PROGRAM=<path>`), configure uses it as the compiler launcher. The
-  build never downloads, installs or runs it at configure time. CMake supports compiler launchers only with the Ninja
-  and Makefile generators. With the Visual Studio presets and on CI, configure therefore reports the cache without
-  using it. Configure prints `MidiGenesis: compiler cache <status>`, and `MG_COMPILER_CACHE_STATUS` in
+- **Compiler cache** (opt-in: `MIDIGENESIS_SCCACHE`, default `OFF`). Turn it on with `-DMIDIGENESIS_SCCACHE=ON`, or
+  set the environment variable `MIDIGENESIS_SCCACHE=ON` before the build tree is first configured (an explicit cache
+  value wins over the environment). Without the opt-in nothing changes. With it, if `sccache` is already installed
+  (found on `PATH`, or at a path you give with `-DMG_SCCACHE_PROGRAM=<path>`), configure uses it as the compiler
+  launcher. The build never downloads, installs or runs it at configure time; if it is absent, nothing changes
+  either. `MIDIGENESIS_COMPILER_CACHE=OFF` (default `ON`) is a kill switch that wins over the opt-in. CMake supports
+  compiler launchers only with the Ninja and Makefile generators. With the Visual Studio presets, the gate and CI,
+  configure therefore reports the cache without using it. The MSBuild route of replacing `cl.exe` through
+  `CLToolExe`/`CLToolPath` is deliberately not used: MSBuild's file tracking would not see the headers that the
+  sccache server reads, so a later header change would not rebuild the files that include it. Cached builds need
+  Ninja. Point the environment variable `SCCACHE_DIR` at one shared folder, for example `.sccache` in the main
+  checkout (gitignored), so that all slots and the gate worktree share one cache. sccache reads it at build time, and
+  configure reports it. Configure prints `MidiGenesis: compiler cache <status>`, and `MG_COMPILER_CACHE_STATUS` in
   `CMakeCache.txt` holds one of these statuses:
 
-  - `disabled`: the option is off.
+  - `not-requested`: `MIDIGENESIS_SCCACHE` is not on (the default).
+  - `disabled`: the kill switch `MIDIGENESIS_COMPILER_CACHE` is off.
   - `user-launcher`: you set `CMAKE_CXX_COMPILER_LAUNCHER` yourself; it is kept.
   - `absent`: no `sccache` was found.
   - `unsupported-generator`: `sccache` was found, but the generator cannot use a launcher.
@@ -108,7 +117,9 @@ All three are on by default, change no compiled output and can be turned off at 
   When the cache is active with MSVC, Debug and RelWithDebInfo use embedded `/Z7` debug information, unless you set
   `CMAKE_MSVC_DEBUG_INFORMATION_FORMAT`. A shared `/Zi` PDB cannot be cached. Release has no debug information and is
   unaffected. To use the cache, configure from a Developer PowerShell with `-G Ninja`. `build.compiler_cache` tests
-  each decision, using a labelled stub program in place of a real `sccache`.
+  each decision, using a labelled stub program in place of a real `sccache`. `build.sccache_optin` tests the opt-in
+  (default off, the cache variable and the environment variable, absent program, Visual Studio). It also checks that
+  the configured tree has no compiler launcher and no MSBuild `Directory.Build.props` unless the cache is active.
 - **Qt code generation only where needed**. `qt_standard_project_setup()` turns AUTOMOC and AUTOUIC on everywhere.
   With the Visual Studio generators, every target that has them also gets two helper projects
   (`<target>_autogen`, `<target>_autogen_timestamp_deps`). The following never get code generation:

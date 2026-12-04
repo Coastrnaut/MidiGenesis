@@ -82,6 +82,8 @@ __pycache__/
 
 # agent worktrees
 .claude/worktrees/
+# shared sccache directory (opt-in compiler cache, SCCACHE_DIR)
+.sccache/
 claude-api.txt
 
 # Local API key files (owner-managed; never commit)
