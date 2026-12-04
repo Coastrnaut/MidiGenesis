@@ -52,6 +52,12 @@ its diagnostic code.
    the band is refused with `style_band.missing_citation`.
 6. **Given** a band whose numbers are not the numbers quoted in its source entry, **When** the governance check runs,
    **Then** `governance.r6_style_band_sources` fails and names the band.
+7. **Given** a band with low greater than high or a bound outside the metric's normalized 0..1 scale, **When** the
+   band set is loaded, **Then** the band is refused with `style_band.bad_range`.
+8. **Given** two bands for the same style and metric, **When** the band set is loaded, **Then** the second is refused
+   with `style_band.duplicate` and the first stays available.
+9. **Given** a band file that is not valid JSON or has the wrong schema, **When** it is loaded, **Then** loading fails
+   with `style_band.bad_file` and no band of that file is available.
 
 ---
 
@@ -126,7 +132,7 @@ outside and far outside their ranges and checks deviation, penalty, severity and
 ### Functional Requirements
 
 - **FR-001**: The frozen band file MUST list the pre-listed reference set: every verified link of claims C13, C15 and
-  C16 whose finding quotes numbers, each with its link key, quote, locator (page, section or table) and status (`band`
+  C16 whose finding quotes numbers (its finding text contains at least one digit), each with its link key, quote, locator (page, section or table) and status (`band`
   or `literature-only, not transcribed`); no other source, search, download or reading is used.
 - **FR-002**: The frozen band file MUST hold a mapping table from source measure names to registry metric ids, each
   row stating whether the definitions match and, if not, why; the table is frozen in the feature's first commit.
@@ -135,7 +141,8 @@ outside and far outside their ranges and checks deviation, penalty, severity and
   range is valid and it is the only band for its style and metric; otherwise it MUST be refused with exactly one of
   `style_band.missing_citation`, `style_band.source_not_listed`, `style_band.unmapped_measure`,
   `style_band.measure_mismatch`, `style_band.bad_range`, `style_band.duplicate` (checked in that order; the first
-  failing check names the refusal).
+  failing check names the refusal); a file that is not valid JSON or has the wrong schema MUST fail as a whole with
+  `style_band.bad_file`.
 - **FR-004**: The built-in band set MUST equal the accepted bands of the frozen band file, and the governance check
   `governance.r6_style_band_sources` MUST verify every band's numbers against the numbers quoted in its source entry
   of the paper's literature records and every listed source against those records.
@@ -149,7 +156,10 @@ outside and far outside their ranges and checks deviation, penalty, severity and
 - **FR-007**: The genre specialist MUST add a band target for each accepted human-referenced band of its metric style,
   sourced by the band's citation, and none when no band exists.
 - **FR-008**: The feature MUST stay offline (zero outbound connections, 0 USD) and the analysis and orchestration code
-  MUST stay Qt-free.
+  MUST stay Qt-free; only published statistics already quoted in the lit records are stored (no corpus, score or
+  recording is copied) and no credentials or personal data enter the files or the evidence.
+- **FR-010**: Band refusals and diagnosis statuses MUST be reported as diagnostic codes and values in results; the
+  feature adds no new process exit code.
 - **FR-009**: The deliverable `docs/lab/engineering/rounds/round6/style-bands.md` MUST describe the reference set, the
   mapping table, the resulting bands and refusals, and the soft and unvalidated labels.
 
@@ -157,7 +167,8 @@ outside and far outside their ranges and checks deviation, penalty, severity and
 
 - **Reference source**: a pre-listed literature link (key, claim reason, quote, locator, status).
 - **Measure mapping row**: source measure name, source key, registry metric id or none, match yes/no, reason.
-- **Style band**: style, metric id, low, high, source key, measure name, quote, locator.
+- **Style band**: style, metric id, low, high (in the metric's normalized 0..1 scale; quoted percentages divided by
+  100), source key, measure name, quote, locator.
 - **Band refusal**: the refused band and its diagnostic code.
 - **Style-band diagnosis entry**: metric id, value, band, status, distance, penalty, citation.
 
@@ -165,16 +176,19 @@ outside and far outside their ranges and checks deviation, penalty, severity and
 
 ### Measurable Outcomes
 
-- **SC-001**: 100% of accepted bands carry a source key from the frozen list, a measure name with a matching mapping
+- **SC-001**: 100% of accepted bands (frozen and planted band files) carry a source key from the frozen list, a measure name with a matching mapping
   row, a quote and a locator (checked by `core.r6_style_bands` and `governance.r6_style_band_sources`).
 - **SC-002**: 6 of 6 planted defective bands (unlisted source, unmapped measure, mismatched definition, missing
-  citation, bad range, duplicate) are refused with their code; 0 are used in a diagnosis.
+  citation, bad range, duplicate) are refused with their code and a malformed file fails with `style_band.bad_file`;
+  0 are used in a diagnosis.
 - **SC-003**: 100% of the band numbers equal the numbers quoted in their source entry; every quoted source of the
   reference set appears in the frozen file with a status.
 - **SC-004**: In `core.r6_genre_soft_ranges` every range target outside its range has deviation > 0 and penalty
   `min(1, deviation / 0.25)`, and 0 reviews are refused because of a range.
 - **SC-005**: The three named tests `core.r6_style_bands`, `core.r6_genre_soft_ranges` and
   `governance.r6_style_band_sources` pass and existing suites stay green.
+- **SC-006**: Evidence under `.autonomy/evidence/MG-661/` records each named-test command, exit code, log sha256 and
+  revision.
 
 ## Assumptions
 
