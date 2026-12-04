@@ -29,7 +29,8 @@ Front 0 = candidates no one dominates; front k+1 = candidates dominated only by 
 
 - Crowding distance per front and objective (Deb et al. 2002): boundary members infinite, inner members add the
   gap between their neighbours on the 0..1 scale.
-- Preference score = weighted mean of the known objective values (weights > 0); the known-weight share reports
+- Preference score = weighted mean of the policy-resolved objective values (weights > 0): under the default policy
+  the known values only; under `pessimistic` an unknown counts as -1 here too (MG-647). The known-weight share reports
   how much of the weight was actually known.
 - Order (`kRankingOrder`, emitted as `"order"` in the JSON): front (ascending), preference score (descending; none
   last), crowding (descending), id. Inside a front the **weighted score decides first**; crowding distance only breaks
@@ -42,6 +43,38 @@ Front 0 = candidates no one dominates; front k+1 = candidates dominated only by 
   known objective are skipped.
 
 Errors: `ranking.no_objectives`, `ranking.unknown_metric`, `ranking.bad_options`.
+
+## Unknown policy, conflict diagnostic and rankers (MG-647)
+
+**One unknown policy.** Every ranker and the diagnostic obtain the value they use for an objective through one function,
+`policyValue`. Default `incomparable` follows the **exclude** rule: an unknown value is left out of its objective and
+counted, never imputed as 0 (Pareto: a pair with an unknown on either side is incomparable; scalarising rankers: the
+objective is dropped from that candidate's score; diagnostic: the candidate is left out of that pair). `exclude` is
+accepted as an alias name. `pessimistic` (legacy, explicit only) maps an unknown to -1 in every ranker. Reports name the
+policy and print the rule text.
+
+**Conflict diagnostic** (computed before the Pareto sort, carried by `rankingJson` as `diagnostic` and by every
+selection report): per objective pair (a < b) the Kendall tau-b over candidates resolved in both, with n, `conflicting`
+(tau < 0) and a not-estimable reason (`too_few` for n < 2, `constant` when either side has no variation; tau is then
+null, never 0); the first-front size; the pool size; per objective the known and unknown counts and the missingness
+rate (unknown / pool size); the overall missingness rate (all unknowns / (pool size x objectives)). Tau near 1 means
+the objectives agree and the front collapses; negative tau means they trade off and the front is large.
+
+**Rankers** (`selectCandidates`, report `mg.selection.v1` via `selectionJson`):
+
+| Ranker | Order |
+|--------|-------|
+| `pareto` (default, unchanged until E11 reports) | the order above |
+| `composite` | preference score descending, none last, id |
+| `chebyshev` | max over weighted objectives of w_k (1 - v_k) with weights normalised to sum 1; ascending, none last, more resolved objectives first, id |
+| `sweep` | Chebyshev for every simplex-grid weight vector (multiples of 1/steps summing to 1, default 4 steps, C(steps + m - 1, m - 1) vectors, at most 10000); most wins first, then mean rank, id |
+
+Refusals use `ranking.bad_options` (unknown ranker or policy name, all-zero Chebyshev weights, sweep steps 0 or an
+oversize grid). Under the exclude rule Chebyshev scores a candidate on its resolved objectives only, which can favour
+candidates with fewer known objectives; the tie-break and the per-candidate `resolved_objectives` make this visible.
+Checks: `core.r6_objective_conflict`, `core.r6_chebyshev`, `core.r6_unknown_policy` (synthetic pools with known tau,
+fronts and missingness). Sources: Kendall tau-b (Kendall 1945); Chebyshev scalarisation (Miettinen 1999); simplex
+lattice weights (Das and Dennis 1998); own implementation.
 
 ## Oracle fixture
 
