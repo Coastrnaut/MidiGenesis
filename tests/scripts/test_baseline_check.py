@@ -15,9 +15,24 @@ class BaselineCheckTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.tmp = Path(tempfile.mkdtemp(prefix="mg_baseline_"))
-        # Evidence root copy: ledger, digest and every cited evidence file, so mutations never touch the repo.
-        # Transient self-test logs of concurrently running tests (test_ledger.py) may vanish mid-copy; skip them.
-        shutil.copytree(ROOT / ".autonomy", cls.tmp / ".autonomy", ignore=shutil.ignore_patterns("_selftest*.log"))
+        # Evidence root copy: ledger, digest and every evidence file the historical records MG-001..MG-136 cite (all
+        # the checker reads), so mutations never touch the repo. Copying all of .autonomy (~120 MB) per case made
+        # this test a gate long pole.
+        src, dst = ROOT / ".autonomy", cls.tmp / ".autonomy"
+        shutil.copytree(src / "baseline", dst / "baseline")
+        shutil.copy2(src / "ledger.json", dst / "ledger.json")
+        ledger = json.loads((src / "ledger.json").read_text(encoding="utf-8"))
+        hist = {f"MG-{i:03d}" for i in range(1, 137)}
+        for rec in ledger["features"]:
+            if rec.get("id") not in hist:
+                continue
+            paths = [c.get("log") for c in rec.get("checks") or []]
+            paths += [e if isinstance(e, str) else e.get("path") for e in rec.get("evidence") or []]
+            paths += [e.get("path") for e in (rec.get("real_validation") or {}).get("evidence") or []]
+            for rel in filter(None, paths):
+                if (ROOT / rel).is_file():
+                    (cls.tmp / rel).parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copy2(ROOT / rel, cls.tmp / rel)
 
     @classmethod
     def tearDownClass(cls):

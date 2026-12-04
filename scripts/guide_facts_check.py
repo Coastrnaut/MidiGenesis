@@ -30,6 +30,9 @@ import re
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # python -I: make sibling modules importable
+import repo_files  # noqa: E402  (git ls-files based enumeration; never walks build trees or worktrees)
+
 REPO = Path(__file__).resolve().parent.parent
 
 GUIDES = {
@@ -201,7 +204,7 @@ class Repo:
     def tests(self) -> set:
         if self._tests is None:
             names = set()
-            files = [p for p in self.root.rglob("CMakeLists.txt")]
+            files = repo_files.find(self.root, names="CMakeLists.txt")
             files += list((self.root / "tests").glob("*.cmake"))
             for cm in files:
                 rel = cm.relative_to(self.root).as_posix()
