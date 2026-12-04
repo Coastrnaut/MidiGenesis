@@ -25,34 +25,34 @@ specs or MG ids are touched (FR-010).
 - [x] T005 [P] [US1] Theme agent C (evaluation, metrics, listening-free validity, statistics: `src/analysis`, metrics catalogue, `docs/lab/round6/experiments-r6.md`) writes >= 4 candidates to `docs/lab/eng-support/opportunities-c.md` with the same rules as T003
 - [x] T006 [P] [US1] Theme agent D (HCI, co-creation, DAW workflow, accessibility, provenance, privacy: `src/gui`, `src/pianoroll`, `src/workspace_qt`, `src/timeline`, `src/export`) writes >= 4 candidates to `docs/lab/eng-support/opportunities-d.md` with the same rules as T003
 - [x] T007 [US1] Run `python -I docs/lab/eng-support/tools/check_opportunities.py --theme` on each theme file; return failures to the theme agent or fix sourcing gaps (drop sources not read in full)
-- [ ] T008 [US1] Lead merge into `docs/lab/eng-support/opportunities.md`: re-scan `docs/lab/paper/audit/` for RP-176 files that arrived after the theme runs and add their opportunity notes as candidates or extra sources; merge cross-theme duplicates (union sources, `From:` lists both ids); renumber as `OPP-NN`; write Summary, Method (inputs read, rule for "read", rubric, dedup rule), Source table (work key, locator, directions, read via)
+- [x] T008 [US1] Lead merge into `docs/lab/eng-support/opportunities.md`: re-scan `docs/lab/paper/audit/` for RP-176 files that arrived after the theme runs and add their opportunity notes as candidates or extra sources; merge cross-theme duplicates (union sources, `From:` lists both ids); renumber as `OPP-NN`; write Summary, Method (inputs read, rule for "read", rubric, dedup rule), Source table (work key, locator, directions, read via)
 
 ## Phase 4: User Story 2 - No duplicate of Round 6 reaches engineering as new (P1)
 
 **Goal**: every direction has a verified dedup verdict. **Independent test**: quickstart step 3.
 
-- [ ] T009 [US2] Dedup check in `docs/lab/eng-support/opportunities.md`: for every merged direction search name/scope/acceptance/files of all 184 features in `docs/lab/round6/ledger-proposal.json` and `docs/lab/round6/round6-plan.md`, read the 3 nearest in full, write the Dedup table (direction, R6 ids inspected, verdict, reason); move covered items to the "Strengthens Round 6" table with only the new evidence; split partly covered items
+- [x] T009 [US2] Dedup check in `docs/lab/eng-support/opportunities.md`: for every merged direction search name/scope/acceptance/files of all 184 features in `docs/lab/round6/ledger-proposal.json` and `docs/lab/round6/round6-plan.md`, read the 3 nearest in full, write the Dedup table (direction, R6 ids inspected, verdict, reason); move covered items to the "Strengthens Round 6" table with only the new evidence; split partly covered items
 
 ## Phase 5: User Story 3 - Directions respect the hard constraints (P1)
 
 **Goal**: 0 constraint violations. **Independent test**: every entry's Constraints line has C1-C6 `ok`; rejected table lists failures.
 
-- [ ] T010 [US3] Constraint review of every entry in `docs/lab/eng-support/opportunities.md`: C1 no specialized neural music model/training/tokenizer expansion/distillation; C2 Claude only via official API or MCP, local Qwen optional; C3 core Qt-free and network-free; C4 offline default, consent before any connection; C5 no artist imitation; C6 agent-completable without owner gate. Reformulate or move failures to "Rejected candidates" with the failed check
+- [x] T010 [US3] Constraint review of every entry in `docs/lab/eng-support/opportunities.md`: C1 no specialized neural music model/training/tokenizer expansion/distillation; C2 Claude only via official API or MCP, local Qwen optional; C3 core Qt-free and network-free; C4 offline default, consent before any connection; C5 no artist imitation; C6 agent-completable without owner gate. Reformulate or move failures to "Rejected candidates" with the failed check
 
 ## Phase 5b: User Story 1 completion - ranking
 
-- [ ] T011 [US1] Ranking (completes US1 after dedup and constraint review) in `docs/lab/eng-support/opportunities.md`: score every new direction 0-3 on evidence strength (0.30), novelty (0.20), user value (0.20), feasibility (0.15), testability (0.15) with the anchors of plan §Ranking rubric and one justification line each; order by weighted total, ties by evidence strength, then smaller size, then id
+- [x] T011 [US1] Ranking (completes US1 after dedup and constraint review) in `docs/lab/eng-support/opportunities.md`: score every new direction 0-3 on evidence strength (0.30), novelty (0.20), user value (0.20), feasibility (0.15), testability (0.15) with the anchors of plan §Ranking rubric and one justification line each; order by weighted total, ties by evidence strength, then smaller size, then id
 
 ## Phase 6: User Story 4 - Top directions handed to engineering (P2)
 
 **Goal**: handoff ready to send. **Independent test**: 8 `Task:` briefs present.
 
-- [ ] T012 [US4] Engineering handoff section in `docs/lab/eng-support/opportunities.md`: top 8 by rank, each `Task: <title>`, Finding (2 sentences), Evidence (work_key + locator, code file:line), Proposed change, Acceptance test, Size, Suggested placement (Round 7 backlog proposal)
-- [ ] T013 [US4] Run `python -I docs/lab/eng-support/tools/check_opportunities.py docs/lab/eng-support/opportunities.md` to exit 0; spot-check 3 code-gap lines and 3 source locators (quickstart steps 3-5) and record the results in status.md
+- [x] T012 [US4] Engineering handoff section in `docs/lab/eng-support/opportunities.md`: top 8 by rank, each `Task: <title>`, Finding (2 sentences), Evidence (work_key + locator, code file:line), Proposed change, Acceptance test, Size, Suggested placement (Round 7 backlog proposal)
+- [x] T013 [US4] Run `python -I docs/lab/eng-support/tools/check_opportunities.py docs/lab/eng-support/opportunities.md` to exit 0; spot-check 3 code-gap lines and 3 source locators (quickstart steps 3-5) and record the results in status.md
 
 ## Phase 7: Polish
 
-- [ ] T014 Write `specs/rp-177-engineering-opportunities/status.md` (state, outputs, checker counts, spot-check results, checklist counts, `git status --short` shows changes only under `docs/lab/eng-support/` and this spec folder (FR-010), what the research lead still does: send the handoff, update `docs/lab/paper/ledger.json` RP-177 evidence, commit)
+- [x] T014 Write `specs/rp-177-engineering-opportunities/status.md` (state, outputs, checker counts, spot-check results, checklist counts, `git status --short` shows changes only under `docs/lab/eng-support/` and this spec folder (FR-010), what the research lead still does: send the handoff, update `docs/lab/paper/ledger.json` RP-177 evidence, commit)
 
 ## Dependencies
 

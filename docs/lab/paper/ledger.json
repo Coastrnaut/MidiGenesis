@@ -3402,8 +3402,13 @@
    "kind": "analysis",
    "priority": "P1",
    "acceptance": "specs/rp-177-engineering-opportunities: docs/lab/eng-support/opportunities.md with >=12 directions, each citing >=2 read sources (work_key + locator), the gap in current code (file:line), a falsifiable acceptance test, a size estimate and a dedup check against docs/lab/round6/ledger-proposal.json; top items handed to engineering as Round 7 backlog proposals; 0 unticked checklist items",
-   "status": "in_progress",
-   "evidence": [],
+   "status": "done",
+   "evidence": [
+    "docs/lab/eng-support/opportunities.md (26 ranked OPP entries, top-8 Round 7 handoff, checker PASS)",
+    "docs/lab/eng-support/opportunities-a.md .. opportunities-d.md (theme files, checker PASS)",
+    "docs/lab/eng-support/tools/check_opportunities.py (22 self-test cases)",
+    "chores handed to engineering: wizard sliders, calibration split v2, prompt-kit DEVELOPMENT text"
+   ],
    "blockers": [],
    "spec": "specs/rp-177-engineering-opportunities"
   }

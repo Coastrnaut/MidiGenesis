@@ -1,20 +1,22 @@
-# Status: RP-177 new engineering directions from the evidence corpus
+# RP-177 status
 
-- State: planned. Spec Kit steps done: specify, clarify (5 questions answered with documented defaults), plan,
-  checklist (items evaluated and fixed before ticking), tasks, analyze. Implement and converge not run (lead runs the
-  theme agents).
-- Spec artifacts: spec.md, plan.md, research.md, data-model.md, contracts/opportunity-entry.md, quickstart.md,
-  tasks.md, checklists/requirements.md (16/16), checklists/evidence.md (32/32); 0 unticked.
-- Analyze: 0 CRITICAL, 0 HIGH. Fixed MEDIUM: task ids now in execution order (ranking moved to T011 after dedup T009
-  and constraint review T010); SC-003 wording aligned with the mechanical checker; FR-010 boundary check added to
-  T014. Remaining LOW: none.
-- Theme agent tasks: T003 (A symbolic generation, constraint and search), T004 (B LLM agents, tools, verification,
-  cost), T005 (C evaluation, metrics, statistics), T006 (D HCI, co-creation, DAW, accessibility, provenance, privacy);
-  all [P], disjoint files `docs/lab/eng-support/opportunities-{a,b,c,d}.md`.
-- Before the theme agents: T001 (stubs, tree commit) and T002 (checker
-  `docs/lab/eng-support/tools/check_opportunities.py`).
-- After: T007 theme checks, T008 merge, T009 dedup, T010 constraints, T011 ranking, T012 handoff (top 8), T013 checker
-  + spot checks, T014 final status.
-- Deliverable outputs: not yet written.
-- Not done here (lead): run T001-T014, update RP-177 evidence in docs/lab/paper/ledger.json, commit, send the
-  handoff to the engineering session.
+State: done (2026-12-04).
+
+Outputs
+- docs/lab/eng-support/opportunities-a.md (generation, 6), -b.md (LLM agents, done earlier), -c.md (evaluation, 7 + 1
+  Round 6 strengthening), -d.md (HCI, 6): theme files, each passing `check_opportunities.py --theme`
+- docs/lab/eng-support/opportunities.md: 26 ranked OPP entries (25 Round 7 backlog proposals, 1 owner decision: OPP-24
+  local-first cascade), dedup table against the 184 Round 6 features, constraint review C1-C6, Strengthens Round 6
+  table (5 rows), rejected table (32 theme + 37 RP-176 notes), verification section, top-8 engineering handoff
+- docs/lab/eng-support/tools/check_opportunities.py (theme and merged modes; wrapped field lines joined; 22 self-test cases)
+
+Checks
+- Merged checker: entries=26, new_entries=26, source_lines=70, quotes=76, handoff_tasks=8, failures=0 (PASS)
+- Theme checker: A, B, C, D PASS
+- Spot checks (T013): code lines song.cpp:183, panels.cpp:175, song_workspace_tools.cpp:106, calibration.cpp:210,
+  smf.cpp:312 confirmed; source locators arxiv:2608.12426, arxiv:2611.10063, Nobile 2022 confirmed; lead re-checked
+  smf.cpp:300-312 and time.cpp:28 (OPP-14) and panels.cpp/ai.cpp (sliders) and calibration.cpp:125-216 (twins)
+- RP-176 input: 60 opportunity notes -> 1 own entry (OPP-14), 22 merged as pointers, 37 rejected with reasons
+- Chores already with engineering (marked, not re-proposed): wizard sliders, calibration split v2, prompt-kit keywords
+- Checklists: 0 unticked; tasks T001-T014 done
+- git status: changes only under docs/lab/eng-support/ and specs/rp-177-engineering-opportunities/ (tree 4a42aaf7)
