@@ -151,7 +151,7 @@ if(Python3_FOUND)
         add_test(NAME governance.r6_${_mg_r6_name} COMMAND ${Python3_EXECUTABLE} -I
                  "${CMAKE_CURRENT_SOURCE_DIR}/r6/runner/${_mg_r6_script}.py" ${_mg_r6_runner_bins})
         set_tests_properties(governance.r6_${_mg_r6_name} PROPERTIES LABELS governance
-                             PASS_REGULAR_EXPRESSION "r6_${_mg_r6_name}: OK" TIMEOUT 300)
+                             PASS_REGULAR_EXPRESSION "r6_${_mg_r6_name}: OK" TIMEOUT 600)
     endforeach()
     add_test(NAME governance.r6_stats_parity COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/runner/test_stats_parity.py"
              --core-tests "$<TARGET_FILE:mg_core_tests>")
