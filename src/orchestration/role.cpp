@@ -14,6 +14,12 @@ namespace mg::orch {
 
 namespace {
 
+// MG-832: the budget's clock (tests inject one), else the steady clock.
+std::int64_t clockMs(const ProviderBudget& b) {
+    if (b.nowMs) return b.nowMs();
+    return std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now().time_since_epoch()).count();
+}
+
 std::string lower(std::string s) {
     std::transform(s.begin(), s.end(), s.begin(), [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
     return s;
@@ -24,8 +30,8 @@ std::string lower(std::string s) {
 // no HTTP status, so durable records keep it sendable). A turn answered later than maxMillis is discarded as a timeout.
 class LoopBudgetGuard : public ai::ModelProvider {
 public:
-    LoopBudgetGuard(ai::ModelProvider& inner, int maxCalls, std::int64_t maxOutputTokens, std::int64_t maxMillis, const RoleToolSession& tools)
-        : inner_(inner), maxCalls_(maxCalls), maxTokens_(maxOutputTokens), maxMillis_(maxMillis), tools_(tools) {}
+    LoopBudgetGuard(ai::ModelProvider& inner, int maxCalls, std::int64_t maxOutputTokens, const ProviderBudget& budget, const RoleToolSession& tools)
+        : inner_(inner), maxCalls_(maxCalls), maxTokens_(maxOutputTokens), maxMillis_(budget.maxMillis), budget_(budget), tools_(tools) {}
     std::string name() const override { return inner_.name(); }
     bool isMock() const override { return inner_.isMock(); }
     ai::ProviderCapabilities capabilities() const override { return inner_.capabilities(); }
@@ -47,9 +53,9 @@ public:
         }
         ai::StructuredRequest r = req;
         r.maxTokens = static_cast<int>(std::min<std::int64_t>(r.maxTokens > 0 ? r.maxTokens : maxTokens_, maxTokens_ - outputTokens_));
-        const auto t0 = std::chrono::steady_clock::now();
+        const std::int64_t t0 = clockMs(budget_);
         ai::StructuredResponse resp = inner_.send(r);
-        const auto ms = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - t0).count();
+        const std::int64_t ms = clockMs(budget_) - t0;
         if (!(resp.failure.kind != ai::FailureKind::None && ai::failedBeforeSending(resp.failure))) ++sent_;
         if (resp.usage.reported) {
             usage_.reported = true;
@@ -78,6 +84,7 @@ private:
     ai::ModelProvider& inner_;
     int maxCalls_;
     std::int64_t maxTokens_, maxMillis_;
+    const ProviderBudget& budget_;
     const RoleToolSession& tools_;
     int sent_ = 0;
     std::int64_t outputTokens_ = 0;
@@ -346,7 +353,7 @@ ProviderAnswer askProvider(ai::ModelProvider& provider, ai::StructuredRequest re
             const int turns = std::min(tools->policy().turns(), callsLeft);
             const std::int64_t tokens = budget.maxLoopOutputTokens > 0 ? budget.maxLoopOutputTokens
                                                                        : static_cast<std::int64_t>(budget.maxOutputTokens) * turns;
-            LoopBudgetGuard guard(provider, turns, tokens, budget.maxMillis, *tools);
+            LoopBudgetGuard guard(provider, turns, tokens, budget, *tools);
             ai::ToolLoopOptions opts;
             opts.maxIterations = turns;
             const ai::ToolLoopResult r = tools->run(guard, req, offered, opts);
@@ -382,9 +389,9 @@ ProviderAnswer askProvider(ai::ModelProvider& provider, ai::StructuredRequest re
 
     prov.provider = provider.name();
     prov.model = req.model;
-    const auto t0 = std::chrono::steady_clock::now();
+    const std::int64_t t0 = clockMs(budget);
     const ai::StructuredResponse resp = provider.send(req);
-    const auto elapsed = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - t0).count();
+    const std::int64_t elapsed = clockMs(budget) - t0;
     ++prov.calls;
     if (resp.usage.reported) {
         prov.usage.reported = true;
