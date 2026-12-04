@@ -85,6 +85,8 @@ preview with that param removed and compares fingerprints; equal -> `cli.param_n
 - `tests/cli/r6_param_integrity.cmake`: runs the CLI cases of User Stories 3-5, checks exit codes and output patterns,
   parses the manifest, compares two manifests byte for byte, and writes the transcript `r6_param_integrity.log` in the
   build test folder (copied into evidence).
+- Evidence under `.autonomy/evidence/MG-653/`: named-test ctest log, the `cli.r6_param_integrity` transcript, the
+  full Release ctest log and a manifest with command, exit code, log sha256 and revision.
 - `core.chord_aware_engines` step `drum_energy`: compares pattern fingerprints (onsets and keys, velocities ignored), so
   it keeps checking the documented thresholds while velocities now move.
 
