@@ -1,0 +1,17 @@
+# Red phase, fix item 19 (declared, not probed, provider capabilities): core Release ctest
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-8/build/windows-msvc-core
+    Start 12: core.claude_connect
+    Start 71: core.provider_ops
+1/2 Test #12: core.claude_connect ..............   Passed    0.07 sec
+2/2 Test #71: core.provider_ops ................***Failed  Required regular expression not found. Regex=[provider_ops_check: OK
+]  0.01 sec
+CHECK failed: f && f->kind == FailureKind::Unsupported && f->message.find("does not declare tool use") != std::string::npos (C:\GIT\MidiGenesis\.claude\worktrees\slot-8\tests\core_standalone\provider_ops_check.cpp:158)
+
+
+50% tests passed, 1 tests failed out of 2
+
+Total Test time (real) =   0.67 sec
+
+The following tests FAILED:
+	 71 - core.provider_ops (Failed)
+Errors while running CTest

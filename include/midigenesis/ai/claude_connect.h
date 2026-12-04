@@ -70,16 +70,20 @@ struct ModelSelection {
     bool found = false;
     ListedClaudeModel model;
     bool isOpus = false;
-    std::string reason;  // human sentence (no secret)
+    bool pinned = false;  // the person's pinned model id was selected (no newest-Opus selection)
+    std::string reason;   // human sentence (no secret)
 };
 // Newest Opus: retired excluded, active before deprecated, newest createdEpoch, then the provider's list order.
 ModelSelection selectNewestOpus(const std::vector<ListedClaudeModel>& models);
 // Best available: line rank Opus > Sonnet > Haiku > other/none, then the same order as above.
 ModelSelection selectBestAvailable(const std::vector<ListedClaudeModel>& models);
+// Pinned model (fix 2026-12-03): the listed, non-retired model whose id equals `id` (trimmed), whatever its line. Not
+// found -> found=false; the caller never falls back to another model silently.
+ModelSelection selectPinnedModel(const std::vector<ListedClaudeModel>& models, std::string_view id);
 
 enum class ConnectErrorKind {
     None, KeyFormat, ConsentMissing, InvalidKey, NoAccess, Network, RateLimited, ProviderError, Malformed, NoOpus,
-    NoModels, StoreFailed, Cancelled
+    NoModels, StoreFailed, Cancelled, PinnedUnavailable
 };
 std::string connectErrorName(ConnectErrorKind k);  // snake_case, e.g. invalid_key
 struct ConnectError {
@@ -119,6 +123,9 @@ public:
     virtual void rollback() = 0;
     // MG-588: notices from the last successful applyProfile (e.g. saved parameter overrides reset for the new model).
     virtual std::vector<std::string> notices() const { return {}; }
+    // Fix 2026-12-03: the model id the person pinned in the settings (empty = the newest-Opus default). Read on the
+    // owning thread before validate() and handed to ClaudeConnector::setPinnedModel.
+    virtual std::string pinnedModel() const { return {}; }
 };
 
 struct ValidationOutcome {
@@ -135,6 +142,7 @@ struct ConnectResult {
     ConnectError error;
     ListedClaudeModel model;
     bool isOpus = false;
+    bool pinned = false;     // the connected model is the person's pinned model id
     std::string statusText;  // "Connected: <display name>" or the error message
     bool mockTransport = false;
     std::vector<std::string> notices;  // MG-588: from the commit port after a successful connect
@@ -150,9 +158,15 @@ public:
     ConnectResult commit(std::string_view key, const ValidationOutcome& v, bool acceptAlternative = false);
     ConnectResult connect(std::string_view key, bool consentAccepted, const std::atomic<bool>& cancel, bool acceptAlternative = false);
 
+    // Fix 2026-12-03 (pinned versions): a non-empty pin replaces the newest-Opus default. validate() then selects
+    // exactly that listed, non-retired model (any line) or fails with connect.pinned_unavailable; it never falls back.
+    void setPinnedModel(std::string id);
+    const std::string& pinnedModel() const { return pinned_; }
+
 private:
     ClaudeModelsPort& models_;
     ClaudeConnectCommitPort& commit_;
+    std::string pinned_;
 };
 
 }  // namespace mg::ai

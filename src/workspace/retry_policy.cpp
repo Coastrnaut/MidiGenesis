@@ -57,19 +57,17 @@ FailureClassification classifyFailure(const ai::ProviderFailure& f) {
         c.provenUnsent = true;
         return c;
     }
-    // 4. Server errors 500/502/503 unless the provider said not to retry.
+    // 4. Server errors 500/502/503: the body may already have been processed (and charged), so the outcome is uncertain
+    //    and the request is held for the person (owner rule: automatic resend only for rate limits). A provider "do not
+    //    retry" hint, or another 5xx status, makes it permanent.
     if (f.kind == ai::FailureKind::ServerError) {
         const bool status = f.httpStatus == 0 || f.httpStatus == 500 || f.httpStatus == 502 || f.httpStatus == 503;
-        c.cls = status && f.retryable ? FailureClass::Transient : FailureClass::Permanent;
+        c.cls = status && f.retryable ? FailureClass::Ambiguous : FailureClass::Permanent;
         return c;
     }
     const bool streamCut = f.code == "provider.stream_idle" || f.code.rfind("stream.", 0) == 0;
-    // 5. The server says it did not process the request.
-    if (f.kind == ai::FailureKind::Timeout && f.httpStatus == 408) {
-        c.cls = FailureClass::Transient;
-        return c;
-    }
-    // 6. Unknown outcome: client timeouts, 504, network errors after the dispatch mark, cut streams.
+    // 5. Unknown outcome: client timeouts, 408, 504, network errors after the dispatch mark, cut streams. Never resent
+    //    automatically; MG-341 decision of the person.
     if (f.kind == ai::FailureKind::Timeout || f.kind == ai::FailureKind::Network || streamCut) {
         c.cls = FailureClass::Ambiguous;
         c.incomplete = streamCut;
@@ -105,7 +103,7 @@ namespace {
 std::string explanationFor(RetryAction a, int number, const RetryLimits& l) {
     switch (a) {
         case RetryAction::RetryNow:
-            return "A temporary provider failure; a new attempt (" + std::to_string(number + 1) + " of at most " +
+            return "The request never left this computer (host name not found); a new attempt (" + std::to_string(number + 1) + " of at most " +
                    std::to_string(l.automaticAttempts) + " automatic) was recorded with its own reservation.";
         case RetryAction::AskPerson:
             return "The request may have been processed (and charged); it is not repeated unless you choose to retry.";
