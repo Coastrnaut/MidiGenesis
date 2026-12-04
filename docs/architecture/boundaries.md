@@ -1,5 +1,8 @@
 # Architecture boundaries (MG-009)
 
+Checked against the code 2026-12-04. The diagram below is the MG-009 (Round 1) picture; the Round 2 table and the
+ADR list below are kept current, and the machine-readable layer contract is [dependency-rules.json](dependency-rules.json).
+
 For the Round 3 picture (workspace service, command layers, state graphs, render backends, extension contracts and
 every dependency rule with its ADR), see the [developer architecture guide](../guides/developer-architecture.md).
 
@@ -32,7 +35,9 @@ Forbidden: `core → Qt/AI/audio`, `cli → Qt`, `core → gui`.
 
 Enforcement:
 1. `src/CMakeLists.txt` fails configure if `mg_core` links Qt/AI/audio or the CLI links more than `mg_core`.
-2. `policy.repo_hygiene` (tests/cmake/repo_hygiene_test.cmake) fails if a core-module source includes a Qt header.
+2. `policy.repo_hygiene` (tests/cmake/repo_hygiene_test.cmake) fails if a source in core, midi, theory, generators, ai,
+   analysis, evolution or export includes a Qt header; `governance.qt_free_core` (scripts/qt_free_core_check.py) and
+   `governance.architecture` cover the whole core layer.
 3. The `windows-msvc-core` preset builds and tests core + CLI with Qt disabled (no Qt in the CMake cache).
 
 ## Round 2 layers (MG-143)
@@ -43,11 +48,17 @@ enforced by `python -I scripts/arch_check.py` (CTest `governance.architecture`, 
 
 | Layer | Contents | May depend on |
 |---|---|---|
-| core (`mg_core`) | core, midi, theory, generators, ai, analysis, evolution, export, **mgl**, **orchestration state** | nothing outside the core; no Qt, no network headers |
+| core (`mg_core`) | core, midi, theory, generators, ai, analysis, evolution, export, **mgl**, **orchestration state**; since Round 3 also workspace, pianoroll, timeline, arrange, shell and composer (`MG_CORE_MODULES` in src/CMakeLists.txt) | nothing outside the core; no Qt, no network headers |
 | service (`mg_qtsupport`) | provider transport, credentials, network policy (MG-139), workers, playback, library, extensions | core |
-| tool service (`midigenesis_mcp`) | MCP stdio server, no listening socket by default | core, service; never the studio or Qt Widgets/Gui |
-| studio (`mg_gui`, `midigenesis_studio`) | Qt Widgets application | core, service |
+| tool service (`mg_mcp`, `midigenesis_mcp`) | MCP stdio server, no listening socket by default | core only (configure fails if `mg_mcp` links more than `mg_core`); never the service, the studio or Qt |
+| storage (`mg_workspace_qt`) | Qt Sql workspace store and project lock (ADR 0008) | core, Qt Core and Qt Sql |
+| workspace CLI (`mg_ws_cli`, `midigenesis_ws`, `midigenesis_ws_mcp`) | workspace command line and workspace MCP server (ADR 0008) | core, storage, `mg_mcp`, `mg_studio_cli`; no Qt Widgets, Gui or Network |
+| studio (`mg_gui`, `midigenesis_studio`) | Qt Widgets application | core, service, `mg_mcp`, storage |
 | CLI (`midigenesis`) | headless command line | core only |
+
+Not yet in dependency-rules.json: `src/shell` (built into `mg_core`), the Qt-free studio command family
+`mg_studio_cli`/`midigenesis_studio_core` (MG-662; its links are checked at configure time in src/CMakeLists.txt) and
+`midigenesis_visualhost` (src/visualhost, links `mg_qtsupport` and Qt Gui).
 
 Decisions and their rules:
 
@@ -57,3 +68,5 @@ Decisions and their rules:
 - [ADR 0004](adr/0004-provider-transport-in-service-layer.md): provider transport lives in the Qt service layer.
 - [ADR 0005](adr/0005-mcp-tool-service-process.md): the MCP tool service is a separate headless process.
 - [ADR 0006](adr/0006-cli-and-studio-composition.md): the CLI uses the core only; the studio composes all layers.
+- [ADR 0007](adr/0007-unified-provider-factory.md): one provider factory builds every outbound model request.
+- [ADR 0008](adr/0008-workspace-single-authority.md): one authority for song versions; storage and workspace CLI layers.
