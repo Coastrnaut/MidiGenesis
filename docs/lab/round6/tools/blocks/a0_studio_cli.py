@@ -82,7 +82,7 @@ PLAN_CORE = ("Command handler in a Qt-free src/cli/studio_<group>[_<verb>].cpp r
              "project directory.")
 
 # ---------------------------------------------------------------- L studio CLI
-F(61, "Studio CLI core: command family, JSON envelope, exit codes, dry run", "L", [R + "001"], "T15", "build",
+F(61, "Studio CLI core: command family, JSON envelope, exit codes, dry run", "L", [R + "001", R + "003"], "T15", "build",
   "offline", ["C20-R2", "C20-R4"], [],
   ["src/cli/studio_core.cpp", "src/cli/studio_core.h", "src/cli/studio_sources.cmake", "src/cli_ws/studio_host.cpp",
    "src/cli_ws/CMakeLists.txt", "src/cli/studio_core_host_main.cpp", "src/CMakeLists.txt", "docs/cli/studio-cli.md", "docs/cli/schema/studio-envelope.schema.json",
@@ -110,11 +110,11 @@ F(61, "Studio CLI core: command family, JSON envelope, exit codes, dry run", "L"
   "catalog (R6-062), keeps the studio's offline, consent, lock and approval rules, and is the interface the desktop "
   "operator session (R6-181, R6-196) and every experiment script call",
   ["core.r6_studio_envelope", "core.r6_studio_exit_codes", "core.r6_studio_dry_run", "cli.r6_studio_core",
-   "cli.r6_studio_deterministic", "core.r6_studio_core_host", "cli.r6_studio_core_host_parity"],
+   "cli.r6_studio_deterministic", "core.r6_studio_core_host", "cli.r6_studio_core_host_parity", "cli.r6_ws_starts_without_qt_path", "core.r6_exit_table_unified"],
   "Envelope validates against docs/cli/schema/studio-envelope.schema.json; every error code maps to exactly one "
   "documented exit code and a registered command declaring a code outside the table fails core.r6_studio_exit_codes; "
   "`--dry-run` leaves the project byte-identical (file hashes before and after); two runs with the same `--clock` and "
-  "`--seed` give byte-identical stdout; the same realise command on the same input gives byte-identical stdout and SMF "
+  "`--seed` give byte-identical stdout and byte-identical workspace JSON files (every timestamp written from `--clock`, keys sorted; RP-169); one exit-code table documents both binaries (legacy `midigenesis` 0 and 2-6, workspace 0 and 2-7; a test fails when a legacy code and a studio code share a number with different meanings); midigenesis_ws and midigenesis_ws_mcp start with the Qt bin folder absent from PATH, because the release build deploys the Qt runtime next to them (windeployqt as a post-build step) or, where it cannot, prints a message naming the missing folder (cli.r6_ws_starts_without_qt_path); `midigenesis_studio_core --version --json` prints the R6-003 fields through the same helper; the same realise command on the same input gives byte-identical stdout and SMF "
   "through midigenesis_ws and through midigenesis_studio_core (cli.r6_studio_core_host_parity); "
   "midigenesis_studio_core builds in the windows-msvc-core presets and its direct link libraries are exactly "
   "mg_studio_cli and mg_core (allowlist check in src/CMakeLists.txt); mg_studio_cli links only mg_core and mg_mcp (new allowlist check in "

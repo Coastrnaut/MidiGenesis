@@ -177,7 +177,7 @@ F(182, "Operator wrapper: convenience entry point for recorded runs", "AC",
   "build", "offline", ["C20-R4", "C20-R2", "C12-R3"], [],
   ["scripts/r6/operator/op.py", "scripts/r6/operator/commands.py", "docs/lab/engineering/rounds/round6/operator/op-cli.md",
    "tests/r6/operator/wrapper/"],
-  OPERATOR + " with verbs `plan`, `run`, `status`, `replay`, `verify` and `report` (later features add verbs to the "
+  OPERATOR + " with verbs `plan`, `run`, `status`, `replay`, `verify` and `report` (every child process it starts gets the Qt bin folder prepended to PATH as preamble P5 describes, so midigenesis_ws never fails to start for a missing Qt DLL; later features add verbs to the "
   "same table: `new-experiment`/`freeze`; `plan` prints the R6-002 runner's dry-run command list for the entry (`run_experiment.py --dry-run`), with "
   "the argv, expected exit codes and pinned binaries per step, and stores its sha256 in the transcript header), JSON on stdout, diagnostics on stderr and no exit "
   "codes of its own (review finding N22): op.py uses only the R6-061 table, mapped as follows: 0 ok, including every "

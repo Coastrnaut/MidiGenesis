@@ -4,7 +4,7 @@ One file for all Round 6 features. Read the preamble once (it is rendered only h
 
 ## Preamble
 
-Preamble sha256: `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa` (UTF-8 text between the two marker lines, without them and without the newlines next to them).
+Preamble sha256: `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d` (UTF-8 text between the two marker lines, without them and without the newlines next to them).
 
 <!-- preamble start -->
 ### P1 Placeholders and ids
@@ -45,6 +45,7 @@ Preamble sha256: `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1
 ### P5 Build and test (Git Bash; build/experiment kinds)
 
 - Build at below-normal priority with 8 jobs; the trailing `call exit` returns the real exit code: `cmd //c 'start /belownormal /wait /b cmake --build --preset {p} -j 8 & call exit %^errorlevel%'` for `{p}` = windows-msvc-release and windows-msvc-core-release. No Debug build.
+- Qt binaries (midigenesis_ws, midigenesis_ws_mcp) need the Qt bin folder on PATH (otherwise the process cannot start): take `Qt6_DIR` from the tree's CMakeCache.txt, go three levels up and append `bin` (for example C:/Qt/6.11.1/msvc2022_64/bin) and run `export PATH="$QT_BIN:$PATH"` before calling them; the runner and op.py do the same for every child process.
 - After any CMake change re-run `cmake --preset windows-msvc` and `cmake --preset windows-msvc-core` (CMAKE_SUPPRESS_REGENERATION is ON, builds never reconfigure by themselves).
 - Test-count check, before the final run: `ctest --preset windows-msvc-release -N -R "<rx>"` (the regex of your section) must report `Total Tests:` equal to the number of named tests (a missing test is a failure; a regex that matches only some names is not a pass; a name ending in `.` is a prefix and needs at least one match). Then run `R6RX='<rx^>' cmd //c 'start /belownormal /wait /b ctest --preset {p} -R %R6RX% -j 8 & call exit %^errorlevel%'` with `{p}` = windows-msvc-release, where `<rx^>` is the regex with a caret put before every `^`, `|`, `&`, `<` and `>` (cmd escaping; your section prints it), and `ctest --preset windows-msvc-core-release -j 8` the same way (build/experiment kinds).
 - PowerShell instead of Git Bash: `cmd /c "start /belownormal /wait /b <command> & call exit %^errorlevel%"` and `$env:R6RX='<escaped regex>'`; check `$LASTEXITCODE`.
@@ -54,7 +55,7 @@ Preamble sha256: `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1
 ### P6 Experiments
 
 - Read the entry verbatim before /speckit-plan. Copy its Primary metric, Analysis plan, Stopping rule, Exclusion rules and Seeds and pinning fields unchanged into plan.md section `Registered analysis`; an intended difference is a deviation in `docs/lab/engineering/rounds/round6/results/E-NN/deviations.md`, never a plan edit.
-- Run with `python -I scripts/r6/run_experiment.py Exx --bin-root {main}/out/r6-evidence/<commit>` (studio CLI only, JSON in and out). Registered runs happen only on the evidence binaries that R6-230 built once from a detached worktree at the freeze commit and recorded in docs/lab/engineering/rounds/round6/evidence-build.json; evidence binaries built in a slot are forbidden. Each arm uses the configuration its entry declares (`Build configuration per arm`); the runner checks the `midigenesis --version --json` of each configuration tree it calls into (source commit, compiler full version, /fp mode, build type and Qt flag; every binary of a tree shares one configure) and refuses another commit, configuration or compiler version (`not_run: wrong_build`), driven from a clean committed tree after merging main (`git status --porcelain` empty). Mock and dry runs before the freeze are allowed and never of record. The manifest records the evidence source commit, preset, compiler full version, `git rev-parse HEAD` of the driving tree, seeds, the fixture manifest hash, the entry sha256 and the binary sha256 (informational), the sha256 of scripts/r6/** and the runner version (the reuse key: entry sha256, evidence source commit, preset, compiler full version, seeds, fixture-set hash, the commit of the driving tree, the sha256 of scripts/r6/** and the runner version (never on binary sha256: MSVC binaries embed paths and link timestamps)). A run from a dirty tree or another build is a dry run and never the result.
+- Run with `python -I scripts/r6/run_experiment.py Exx --bin-root {main}/out/r6-evidence/<commit>` (studio CLI only, JSON in and out). Registered runs happen only on the evidence binaries that R6-230 built once from a detached worktree at the freeze commit and recorded in docs/lab/engineering/rounds/round6/evidence-build.json; evidence binaries built in a slot are forbidden. Each arm uses the configuration its entry declares (`Build configuration per arm`); the runner checks the `--version --json` of every CLI it calls in that tree (midigenesis, midigenesis_ws and midigenesis_ws_mcp through R6-003, midigenesis_studio_core through R6-061): source commit, compiler full version, /fp mode, build type and Qt flag, each equal to the tree's record and refuses another commit, configuration or compiler version (`not_run: wrong_build`), driven from a clean committed tree after merging main (`git status --porcelain` empty). Mock and dry runs before the freeze are allowed and never of record. The manifest records the evidence source commit, preset, compiler full version, `git rev-parse HEAD` of the driving tree, seeds, the fixture manifest hash, the entry sha256 and the binary sha256 (informational), the sha256 of scripts/r6/** and the runner version (the reuse key: entry sha256, evidence source commit, preset, compiler full version, seeds, fixture-set hash, the commit of the driving tree, the sha256 of scripts/r6/** and the runner version (never on binary sha256: MSVC binaries embed paths and link timestamps)). A run from a dirty tree or another build is a dry run and never the result.
 - Outcomes: `support`, `null`, `contrary` and `not_estimable` (with reason and coverage table) complete the feature; record the outcome, never re-run to change it, list every deviation. `not_run` (for example `method_not_validated`, `freeze_mismatch`, a missing predecessor output) does not complete it: stop and report a blocker naming the missing predecessor.
 - Evidence weight (contrast, census, check, by_construction, reanalysis): only a `contrast` entry with a claim family can move claim reasons, and only those in its `moves` field; the others are descriptions or checks. Record the raw p of the primary only (and the raw outcome of the entry's support predicate); Holm runs once, in the evidence pack R6-090, over each family's preregistered members (Holm's m is the preregistered number of members: a member that ended not_run or not_estimable counts with p = 1 and is named); Any round-level statement (such as at least ten reasons newly backed) uses Holm across all registered primaries (m = the number of registered primaries with a claim family); the per-reason families stay as they are. Use only the methods in the entry's `Methods` field, and its `Fallback method` only as a logged deviation.
 - LLM evidence only from recorded data (R6-220 corpus loader or stored responses), labelled `recorded <model> <date>`; missing cells are counted and listed, never synthesised; the mock arm is a pipeline check only.
@@ -269,13 +270,17 @@ blockers: <none|text with resume instructions>
 - [R6-244 - Studio CLI shipped as a product feature: pack documentation](#r6-244) (T16, build)
 - [R6-245 - Sealed holdout authoring](#r6-245) (T31, research-only)
 - [R6-246 - Prompt key-parser fix merge (pre-freeze parser input)](#r6-246) (T31, build)
+- [R6-247 - Claims-code alignment: README, guides and spec text](#r6-247) (T32, research-only)
+- [R6-248 - Claims-code alignment: usage text and header comment](#r6-248) (T32, build)
+- [R6-249 - Stable goldens: structural MCP oracle, one update path, pin classes](#r6-249) (T6, build)
+- [R6-250 - Process tooling: pre-merge freshness, ledger lint, per-area test lists, spec freeze](#r6-250) (T1, build)
 
 <a id="r6-001"></a>
 
 ## R6-001 - Round 6 tooling bootstrap
 
 - **Brief**: theme T1 (Experiment harness and evidence flow); Round 6 bootstrap and experiment harness; kind research-only; cost offline; paper reasons none.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data no; lead feature: exempt from P2's ban on writes to shared state (ledger, evidence index, owner review).
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data no; lead feature: exempt from P2's ban on writes to shared state (ledger, evidence index, owner review).
 - **Predecessors**: MG-643
 - **Tests (2)**: `governance.`, `docs.`
 
@@ -351,8 +356,8 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(governance\.|docs\.)"
 ## R6-002 - Preregistered experiment runner
 
 - **Brief**: theme T1 (Experiment harness and evidence flow); Round 6 bootstrap and experiment harness; kind build; cost offline; paper reasons C20-R3.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data no.
-- **Predecessors**: R6-001, R6-003, R6-061
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data no.
+- **Predecessors**: R6-001, R6-003, R6-061, R6-249, R6-250
 - **Tests (10)**: `governance.r6_runner`, `governance.r6_runner_method_gate`, `governance.r6_runner_raw_p_only`, `governance.r6_runner_wrong_build`, `governance.r6_runner_bin_root`, `governance.r6_claim_table_rules_frozen`, `governance.r6_runner_refuses_changed_hash`, `governance.r6_runner_null_report`, `governance.r6_stats_parity`, `core.r6_stats_parity_reference`
 
 ### Spec Kit prompts
@@ -382,7 +387,7 @@ Q5: Does this feature contact a provider or change offline behaviour? A: No. Off
 #### 3. /speckit-plan
 
 ```text
-/speckit-plan {mg_id} (R6-002), preamble S3. Design: One runner for every Round 6 experiment: reads the frozen entry E-NN from docs/lab/round6/experiments-r6.md, refuses to start when the entry's sha256 differs from the registered hash, writes a run manifest (entry hash, evidence source commit, preset, compiler full version and flags, engine version, seeds, fixture-set hash, start and end UTC; binary sha256 recorded as informational only), an attempt log with every exclusion and exit code, a deviation log, and a result file with the primary metric, interval, minimum detectable effect and an explicit `outcome: support|null|contrary|not_estimable|not_run`; `not_estimable` (the data the primary needs do not exist or a declared data gate was not met, for example no recorded responses for an arm; the source census of the recorded-plan corpus loader is the reason) and `not_run` (the runner refused to run the analysis, with a reason code such as `not_run: method_not_validated`, or an optional entry was not run) carry a reason and are never rendered as null or as 'not distinguished'. Before a confirmatory run (an entry whose primary is an inferential test, not a census) the runner checks every statistical method the entry names against the validated-methods list scripts/r6/stats/validated_methods.json, which the statistics-library validation feature (R6-127: unit tests against published reference values plus one cluster-bootstrap coverage simulation) writes; a method that is absent or marked failed is refused (`not_run: method_not_validated`, with the method named) and the entry's pre-named fallback method is used only as a logged deviation; censuses skip the check. The runner records each entry's `weight`, `family`, `moves`, `methods`, `fallback` and `support_rule` in the manifest and the raw p of each inferential primary only: it never computes Holm (Holm is computed once, in the evidence pack R6-090, over each family's preregistered members, so no recorded outcome flips when another entry finishes; Holm's m is the preregistered number of members: a member that ended not_run or not_estimable counts with p = 1 and is named). Evidence build: the runner takes `--bin-root {main}/out/r6-evidence/<commit>` (the tree R6-230 built from a detached worktree at the freeze commit, with one subdirectory per named configuration: release, core-release, fp-fast-probe) and, before a registered run (not a dry or mock run), runs the `midigenesis --version --json` of each configuration tree it calls into (source commit, compiler full version, /fp mode, build type and Qt flag; every binary of a tree shares one configure) and refuses the run as `not_run: wrong_build` unless source commit, configuration (build type, /fp mode, Qt flag) and compiler version equal the R6-230 record in docs/lab/engineering/rounds/round6/evidence-build.json (never matched on binary sha256); each arm uses the configuration its entry declares. Claim-table rules: this feature freezes docs/lab/engineering/rounds/round6/claim-table-rules.md (sha256 recorded in the runner's frozen file before any registered run): the support threshold per entry is its `support_rule`; per reason, `newly backed` needs at least one contrast entry with that family whose rule holds on the Holm-adjusted p and no contrast entry of that family whose outcome is contrary; any contrary outcome gives `measured: contrary`; only null outcomes give `measured: null`; census, check, by_construction and reanalysis entries never change a status; the round-level threshold (at least ten reasons newly backed) is frozen in the same file with its multiplicity rule: Any round-level statement (such as at least ten reasons newly backed) uses Holm across all registered primaries (m = the number of registered primaries with a claim family); the per-reason families stay as they are; Holm's m is the preregistered number of members: a member that ended not_run or not_estimable counts with p = 1 and is named; the runner refuses a registered run while the rules file is missing or its hash differs. The runner records compiler full version and flags from R6-003's `midigenesis --version --json`. Script-only plus ctest registration. Statistics helpers (Wilson, percentile bootstrap 10,000 resamples with seed 20261203 and quantile7 percentiles, Holm, Wilcoxon signed-rank, exact McNemar, Spearman with bootstrap CI) live in the package scripts/r6/stats/ (no scripts/r6/stats.py module, so later features such as R6-121 extend the package instead of converting a module). Parity: a small test executable (tests/r6/runner/stats_parity.cpp, links mg_core only) writes paired_stats.h results for shared fixture vectors to JSON and governance.r6_stats_parity compares the Python results with them; further reference values come from published worked examples, not from values computed by hand.
+/speckit-plan {mg_id} (R6-002), preamble S3. Design: One runner for every Round 6 experiment: reads the frozen entry E-NN from docs/lab/round6/experiments-r6.md, refuses to start when the entry's sha256 differs from the registered hash, writes a run manifest (entry hash, evidence source commit, preset, compiler full version and flags, engine version, seeds, fixture-set hash, start and end UTC; binary sha256 recorded as informational only), an attempt log with every exclusion and exit code, a deviation log, and a result file with the primary metric, interval, minimum detectable effect and an explicit `outcome: support|null|contrary|not_estimable|not_run`; `not_estimable` (the data the primary needs do not exist or a declared data gate was not met, for example no recorded responses for an arm; the source census of the recorded-plan corpus loader is the reason) and `not_run` (the runner refused to run the analysis, with a reason code such as `not_run: method_not_validated`, or an optional entry was not run) carry a reason and are never rendered as null or as 'not distinguished'. Before a confirmatory run (an entry whose primary is an inferential test, not a census) the runner checks every statistical method the entry names against the validated-methods list scripts/r6/stats/validated_methods.json, which the statistics-library validation feature (R6-127: unit tests against published reference values plus one cluster-bootstrap coverage simulation) writes; a method that is absent or marked failed is refused (`not_run: method_not_validated`, with the method named) and the entry's pre-named fallback method is used only as a logged deviation; censuses skip the check. The runner records each entry's `weight`, `family`, `moves`, `methods`, `fallback` and `support_rule` in the manifest and the raw p of each inferential primary only: it never computes Holm (Holm is computed once, in the evidence pack R6-090, over each family's preregistered members, so no recorded outcome flips when another entry finishes; Holm's m is the preregistered number of members: a member that ended not_run or not_estimable counts with p = 1 and is named). Evidence build: the runner takes `--bin-root {main}/out/r6-evidence/<commit>` (the tree R6-230 built from a detached worktree at the freeze commit, with one subdirectory per named configuration: release, core-release, fp-fast-probe) and, before a registered run (not a dry or mock run), runs the `--version --json` of every CLI it calls in that tree (midigenesis, midigenesis_ws and midigenesis_ws_mcp through R6-003, midigenesis_studio_core through R6-061): source commit, compiler full version, /fp mode, build type and Qt flag, each equal to the tree's record and refuses the run as `not_run: wrong_build` unless source commit, configuration (build type, /fp mode, Qt flag) and compiler version equal the R6-230 record in docs/lab/engineering/rounds/round6/evidence-build.json (never matched on binary sha256); each arm uses the configuration its entry declares. Claim-table rules: this feature freezes docs/lab/engineering/rounds/round6/claim-table-rules.md (sha256 recorded in the runner's frozen file before any registered run): the support threshold per entry is its `support_rule`; per reason, `newly backed` needs at least one contrast entry with that family whose rule holds on the Holm-adjusted p and no contrast entry of that family whose outcome is contrary; any contrary outcome gives `measured: contrary`; only null outcomes give `measured: null`; census, check, by_construction and reanalysis entries never change a status; the round-level threshold (at least ten reasons newly backed) is frozen in the same file with its multiplicity rule: Any round-level statement (such as at least ten reasons newly backed) uses Holm across all registered primaries (m = the number of registered primaries with a claim family); the per-reason families stay as they are; Holm's m is the preregistered number of members: a member that ended not_run or not_estimable counts with p = 1 and is named; the runner refuses a registered run while the rules file is missing or its hash differs. The runner records compiler full version and flags from R6-003's `midigenesis --version --json`. Script-only plus ctest registration. Statistics helpers (Wilson, percentile bootstrap 10,000 resamples with seed 20261203 and quantile7 percentiles, Holm, Wilcoxon signed-rank, exact McNemar, Spearman with bootstrap CI) live in the package scripts/r6/stats/ (no scripts/r6/stats.py module, so later features such as R6-121 extend the package instead of converting a module). Parity: a small test executable (tests/r6/runner/stats_parity.cpp, links mg_core only) writes paired_stats.h results for shared fixture vectors to JSON and governance.r6_stats_parity compares the Python results with them; further reference values come from published worked examples, not from values computed by hand.
 Files: scripts/r6/, tests/r6/runner/, docs/lab/engineering/rounds/round6/claim-table-rules.md. Boundary (P2): no src/ code (scripts, tests and docs only).
 Data and fixtures: Synthetic entries and outcomes in tests/r6/runner/fixtures/ (no music needed).
 Deliverables: scripts/r6/run_experiment.py, tests/r6/runner/fixtures/. Evidence: .autonomy/evidence/{mg_id}/runner-selftest.json.
@@ -429,7 +434,7 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(governance\.r6_runner
 ## R6-003 - Build provenance in manifests and per-revision engine version
 
 - **Brief**: theme T6 (Reproducibility); Round 6 bootstrap and experiment harness; kind build; cost offline; paper reasons C19-R1, C20-R1.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data no.
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data no.
 - **Predecessors**: R6-001
 - **Tests (2)**: `core.r6_revision_provenance`, `cli.r6_version_json`
 
@@ -442,7 +447,7 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(governance\.r6_runner
 Why: theme T6 (Reproducibility); informs paper reasons C19-R1, C20-R1 (inventory.md; moves no claim reason).
 Who: people and agents using the MidiGenesis CLI and MCP tools, and experiment runners.
 What must be true when done: Behaviour: a result can name the build that made each revision (C19-R1, C20-R1).
-Acceptance scenarios: Each new revision stores compiler, /fp, build type and engine version; old revisions read as `unknown` without migration errors; `--version --json` prints the four fields plus the source commit and the Qt flag; a tree configured with uncommitted changes reports the `-dirty` commit.
+Acceptance scenarios: Each new revision stores compiler, /fp, build type and engine version; old revisions read as `unknown` without migration errors; `midigenesis --version --json`, `midigenesis_ws --version --json` and `midigenesis_ws_mcp --version --json` print the same four fields plus the source commit and the Qt flag; a tree configured with uncommitted changes reports the `-dirty` commit.
 Failure that must be detectable: Any revision written after the change lacks a field, or a pre-change project fails to open. Any of these means not done.
 ```
 
@@ -458,8 +463,8 @@ Q3: Does this feature contact a provider or change offline behaviour? A: No. Off
 #### 3. /speckit-plan
 
 ```text
-/speckit-plan {mg_id} (R6-003), preamble S3. Design: Record compiler full version, /fp mode, build type and engine version on every committed workspace revision (not only per workspace) and print them, together with the source commit (captured at configure time with `git rev-parse HEAD`, suffixed `-dirty` for a modified tree and `unknown` outside git; evidence builds configure fresh, so it is exact there) and the Qt flag (MIDIGENESIS_BUILD_QT), from `midigenesis --version --json`, which the R6-002 runner and the R6-230 freeze use to identify a build tree; every reproduce and export manifest carries them. `midigenesis` lists its sources explicitly (`add_executable(midigenesis cli/main.cpp cli/mgl_cli.cpp cli/judge_cli.cpp cli/listen_cli.cpp)` in src/CMakeLists.txt), so this feature appends src/cli/version_cli.cpp to that list; the existing link check (`midigenesis` links exactly mg_core) stays unchanged. Core change in mg_core (Qt-free): revision_provenance.cpp adds the four fields to every committed revision with an additive schema migration, and CMake generates the provenance header (compiler id and version, /fp flag, build type) at configure time; version_cli.cpp is a legacy-CLI handler that links only mg_core. Core tests write revisions from two fixture builds and open a pre-change project; a CLI test checks the four JSON fields.
-Files: src/workspace/revision_provenance.cpp, include/midigenesis/workspace/revision_provenance.h, src/cli/version_cli.cpp, src/CMakeLists.txt. Boundary (P2): mg_core (Qt-free): workspace; Qt-free non-core: cli.
+/speckit-plan {mg_id} (R6-003), preamble S3. Design: Record compiler full version, /fp mode, build type and engine version on every committed workspace revision (not only per workspace) and print them, together with the source commit (captured at configure time with `git rev-parse HEAD`, suffixed `-dirty` for a modified tree and `unknown` outside git; evidence builds configure fresh, so it is exact there) and the Qt flag (MIDIGENESIS_BUILD_QT), from `--version --json` of every CLI that the R6-002 runner and the R6-230 `--bin-root` check call (midigenesis, midigenesis_ws and midigenesis_ws_mcp here, through one Qt-free helper; R6-061 gives midigenesis_studio_core the same flag with the same helper; RP-169); every reproduce and export manifest carries them. `midigenesis` lists its sources explicitly (`add_executable(midigenesis cli/main.cpp cli/mgl_cli.cpp cli/judge_cli.cpp cli/listen_cli.cpp)` in src/CMakeLists.txt), so this feature appends src/cli/version_cli.cpp to that list; the existing link check (`midigenesis` links exactly mg_core) stays unchanged. Core change in mg_core (Qt-free): revision_provenance.cpp adds the four fields to every committed revision with an additive schema migration, and CMake generates the provenance header (compiler id and version, /fp flag, build type) at configure time; version_cli.cpp is a legacy-CLI handler that links only mg_core. Core tests write revisions from two fixture builds and open a pre-change project; a CLI test checks the four JSON fields.
+Files: src/workspace/revision_provenance.cpp, include/midigenesis/workspace/revision_provenance.h, src/cli/version_cli.cpp, src/CMakeLists.txt, src/cli_ws/main.cpp, src/cli_ws/mcp_main.cpp. Boundary (P2): mg_core (Qt-free): workspace; Qt-free non-core: cli; Qt: cli_ws.
 Data and fixtures: Existing workspace fixtures; a two-build fixture made by rewriting the provenance field in a copy.
 Deliverables: the files above. Evidence: fixture project with revisions from two builds, cli.r6_version_json output.
 ```
@@ -505,7 +510,7 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(core\.r6_revision_pro
 ## R6-004 - Frozen brief and fixture sets
 
 - **Brief**: theme T1 (Experiment harness and evidence flow); Round 6 bootstrap and experiment harness; kind research-only; cost offline; paper reasons none.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data no.
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data no.
 - **Predecessors**: R6-001, R6-245
 - **Tests (1)**: `governance.r6_fixture_manifest`
 
@@ -582,7 +587,7 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(governance\.r6_fixtur
 ## R6-005 - Registry-wide metric report engine and seed variance
 
 - **Brief**: theme T2 (Research instruments in CLI and MCP); Round 6 research instruments; kind build; cost offline; paper reasons C03-R3, C20-R2, C13-R4.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data no.
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data no.
 - **Predecessors**: R6-001, R6-061
 - **Tests (3)**: `core.r6_registry_report`, `core.r6_seed_variance`, `cli.r6_studio_analyze_seeds`
 
@@ -612,7 +617,7 @@ Q4: Does this feature contact a provider or change offline behaviour? A: No. Off
 #### 3. /speckit-plan
 
 ```text
-/speckit-plan {mg_id} (R6-005), preamble S3. Design: Own the metric engine behind every registry-wide report: a Qt-free mg_core API that evaluates every registered metric (about 110, not the 39 the legacy `midigenesis analyze` prints) with its family and unknown status, and a seed-variance aggregation that regenerates N seeds for a generator spec and reports per-metric mean, SD and a percentile bootstrap interval. The only new command is `midigenesis_ws studio analyze seeds --spec <generator spec> --n N --json` (R6-061 conventions; file src/cli/studio_analyze_seeds.cpp, collected by the studio_*.cpp glob). `studio analyze --all` is not built here: R6-069 exposes this engine in the studio family (one implementation, no second `analyze --all`); the legacy `midigenesis analyze` stays unchanged. mg_core engine (Qt-free, no I/O) over the existing metric registry (src/analysis/metric_registry.cpp); thin studio handler in mg_studio_cli registered in the R6-061 command table.
+/speckit-plan {mg_id} (R6-005), preamble S3. Design: Own the metric engine behind every registry-wide report: a Qt-free mg_core API that evaluates every registered metric (118 on fc24fa1b; Round 5 mismatch item 13 widens the legacy `midigenesis analyze` output, so this feature builds on that output instead of a 39-metric list) with its family and unknown status, and a seed-variance aggregation that regenerates N seeds for a generator spec and reports per-metric mean, SD and a percentile bootstrap interval. The only new command is `midigenesis_ws studio analyze seeds --spec <generator spec> --n N --json` (R6-061 conventions; file src/cli/studio_analyze_seeds.cpp, collected by the studio_*.cpp glob). `studio analyze --all` is not built here: R6-069 exposes this engine in the studio family (one implementation, no second `analyze --all`); the legacy `midigenesis analyze` stays unchanged. mg_core engine (Qt-free, no I/O) over the existing metric registry (src/analysis/metric_registry.cpp); thin studio handler in mg_studio_cli registered in the R6-061 command table.
 Files: src/analysis/registry_report.cpp, include/midigenesis/analysis/registry_report.h, src/cli/studio_analyze_seeds.cpp. Boundary (P2): mg_core (Qt-free): analysis; Qt-free non-core: cli.
 Data and fixtures: Existing engine fixtures.
 Deliverables: the files above. Evidence: cli.r6_studio_analyze_seeds golden JSON, core.r6_registry_report count log.
@@ -659,7 +664,7 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(core\.r6_registry_rep
 ## R6-006 - Per-metric validity record (MetricCard data)
 
 - **Brief**: theme T2 (Research instruments in CLI and MCP); Round 6 research instruments; kind build; cost offline; paper reasons C13-R1.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data no.
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data no.
 - **Predecessors**: R6-001
 - **Tests (2)**: `core.r6_metric_validity`, `governance.r6_metric_validity_table`
 
@@ -736,7 +741,7 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(core\.r6_metric_valid
 ## R6-007 - Adherence instrument in the studio CLI and MCP
 
 - **Brief**: theme T2 (Research instruments in CLI and MCP); Round 6 research instruments; kind build; cost offline; paper reasons C01-R3, C01-R4, C04-R2, C17-R3.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data no.
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data no.
 - **Predecessors**: R6-001, R6-061, R6-004
 - **Tests (3)**: `cli.r6_studio_adherence`, `mcp.r6_evaluate_adherence`, `core.r6_adherence_planted`
 
@@ -767,7 +772,7 @@ Q5: Does this feature contact a provider or change offline behaviour? A: No. Off
 #### 3. /speckit-plan
 
 ```text
-/speckit-plan {mg_id} (R6-007), preamble S3. Design: Ship `midigenesis_ws studio adherence --brief <json> --plan <mgl> --score <file> --json` (R6-061 conventions; no `midigenesis` alias in Round 6: `midigenesis` keeps only its legacy commands and links exactly mg_core) and MCP `evaluate_adherence`: plan vs brief (tempo, metre, key, length, sections), score vs plan per field, realised-key estimate as a separate non-circular check, chord fit per track; per-field pass/fail plus margin. Both wrap the existing public mg_core API: promptAdherence (include/midigenesis/analysis/analysis.h) and evaluateStructureAdherence (include/midigenesis/analysis/structure_adherence.h); what is missing today is only the CLI and MCP surface. The realised-key check calls the existing `estimateKey(composition, KeyEvidence::NotesOnly)` (include/midigenesis/analysis/analysis.h, on main since 5133b933, already used by src/analysis/structure_adherence.cpp), so no key estimator is built here; the default `KeyEvidence::NotesAndFinalChord` value (bass weighted 2.0 plus a 1.25 boost on the last chord-map root, so it reads the chord map) is reported beside it as `shipped`. Thin studio handler in mg_studio_cli (src/cli/studio_adherence.cpp, collected by the studio_*.cpp glob) and an MCP tool in src/mcp/evaluation_tools.cpp (mg_mcp links mg_core only); both call the existing public mg_core adherence API and estimateKey with KeyEvidence::NotesOnly; no new core estimator.
+/speckit-plan {mg_id} (R6-007), preamble S3. Design: Ship `midigenesis_ws studio adherence --brief <json> --plan <mgl> --score <file> --json` (R6-061 conventions; no `midigenesis` alias in Round 6: `midigenesis` keeps only its legacy commands and links exactly mg_core) and MCP `evaluate_adherence`: plan vs brief (tempo, metre, key, length, sections), score vs plan per field, realised-key estimate as a separate non-circular check, chord fit per track; per-field pass/fail plus margin. Both wrap the existing public mg_core API: promptAdherence (include/midigenesis/analysis/analysis.h) and evaluateStructureAdherence (include/midigenesis/analysis/structure_adherence.h); Round 5 (ae422378, mismatch item 11) already made brief adherence reachable from the CLI and MCP (`evaluate.adherence`, MCP tool count 76) and announces a plan TEMPO/METER that diverges from the brief, so this feature extends that route with the studio command, per-field margins and the score-vs-plan check, and adds no second MCP tool when the existing one can carry the new fields. The realised-key check calls the existing `estimateKey(composition, KeyEvidence::NotesOnly)` (include/midigenesis/analysis/analysis.h, on main since 5133b933, already used by src/analysis/structure_adherence.cpp), so no key estimator is built here; the default `KeyEvidence::NotesAndFinalChord` value (bass weighted 2.0 plus a 1.25 boost on the last chord-map root, so it reads the chord map) is reported beside it as `shipped`. Thin studio handler in mg_studio_cli (src/cli/studio_adherence.cpp, collected by the studio_*.cpp glob) and an MCP tool in src/mcp/evaluation_tools.cpp (mg_mcp links mg_core only); both call the existing public mg_core adherence API and estimateKey with KeyEvidence::NotesOnly; no new core estimator.
 Files: src/cli/studio_adherence.cpp, src/mcp/evaluation_tools.cpp, docs/lab/engineering/rounds/round6/contracts/adherence.md. Boundary (P2): Qt-free non-core: cli, mcp.
 Data and fixtures: Planted variants of R6-004 songs.
 Deliverables: the files above. Evidence: cli.r6_studio_adherence golden reports for planted cases.
@@ -814,7 +819,7 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(cli\.r6_studio_adhere
 ## R6-008 - Originality screen as a product command
 
 - **Brief**: theme T2 (Research instruments in CLI and MCP); Round 6 research instruments; kind build; cost offline; paper reasons C19-R2, C19-R3.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data no.
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data no.
 - **Predecessors**: R6-001, R6-061
 - **Tests (3)**: `core.r6_screen`, `cli.r6_studio_screen`, `mcp.r6_screen`
 
@@ -843,7 +848,7 @@ Q3: Does this feature contact a provider or change offline behaviour? A: No. Off
 #### 3. /speckit-plan
 
 ```text
-/speckit-plan {mg_id} (R6-008), preamble S3. Design: Run the near-literal screen (the existing screenOriginality, default threshold 0.35) from `midigenesis_ws studio screen --json` (R6-061 conventions; no `midigenesis` alias in Round 6), MCP and GUI export; reports detector name and version, threshold, compared sources with their declared provenance label (stored, not discarded), and states that it is a near-literal screen, not an overlap-risk assessment. mg_core screen API with stored provenance label (new file src/analysis/originality_screen.cpp over the existing screenOriginality); thin studio handler in mg_studio_cli (src/cli/studio_screen.cpp), MCP and GUI wrappers.
+/speckit-plan {mg_id} (R6-008), preamble S3. Design: Run the near-literal screen (the existing screenOriginality, default threshold 0.35) from `midigenesis_ws studio screen --json` (R6-061 conventions; no `midigenesis` alias in Round 6), MCP and GUI export; gives screenOriginality (src/analysis/analysis.cpp:623) its product caller (claims-code item 8, RP-168); reports detector name and version, threshold, compared sources with their declared provenance label (stored, not discarded), and states that it is a near-literal screen, not an overlap-risk assessment. mg_core screen API with stored provenance label (new file src/analysis/originality_screen.cpp over the existing screenOriginality); thin studio handler in mg_studio_cli (src/cli/studio_screen.cpp), MCP and GUI wrappers.
 Files: src/analysis/originality_screen.cpp, src/cli/studio_screen.cpp, src/mcp/inspection_tools.cpp. Boundary (P2): mg_core (Qt-free): analysis; Qt-free non-core: cli, mcp.
 Data and fixtures: Independent fixtures only.
 Deliverables: the files above. Evidence: cli.r6_studio_screen golden report.
@@ -890,7 +895,7 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(core\.r6_screen|cli\.
 ## R6-009 - Plan replay and reproduce for MGL songs
 
 - **Brief**: theme T6 (Reproducibility); Round 6 research instruments; kind build; cost offline; paper reasons C20-R4, C03-R4.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data no.
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data no.
 - **Predecessors**: R6-003, R6-061, R6-004
 - **Tests (2)**: `cli.r6_studio_reproduce_mgl`, `mcp.r6_plan_replay`
 
@@ -966,7 +971,7 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(cli\.r6_studio_reprod
 ## R6-010 - Objective-conflict diagnostic, Chebyshev ranking and unknown policy
 
 - **Brief**: theme T12 (Selection and metric honesty); Round 6 research instruments; kind build; cost offline; paper reasons C14-R1, C14-R2, C14-R4.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data no.
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data no.
 - **Predecessors**: R6-001
 - **Tests (3)**: `core.r6_objective_conflict`, `core.r6_chebyshev`, `core.r6_unknown_policy`
 
@@ -1042,9 +1047,9 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(core\.r6_objective_co
 ## R6-011 - Lab command surface for library-only capabilities
 
 - **Brief**: theme T2 (Research instruments in CLI and MCP); Round 6 research instruments; kind build; cost offline; paper reasons C14-R3.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data no.
-- **Predecessors**: R6-001, R6-061, R6-004
-- **Tests (1)**: `cli.r6_studio_lab_commands`
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data no.
+- **Predecessors**: R6-001, R6-061, R6-010, R6-016, R6-018, R6-019, R6-145
+- **Tests (2)**: `cli.r6_studio_lab_commands`, `cli.r6_studio_lab_plant_detect_rank`
 
 ### Spec Kit prompts
 
@@ -1055,7 +1060,7 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(core\.r6_objective_co
 Why: theme T2 (Research instruments in CLI and MCP); informs paper reasons C14-R3 (inventory.md; moves no claim reason).
 Who: people and agents using the MidiGenesis CLI and MCP tools, and experiment runners.
 What must be true when done: Behaviour: library-only capabilities become reachable for experiments (G2).
-Acceptance scenarios: Each listed capability runs from the CLI with fixed seeds and produces identical output twice; `lab arm --arm A0` reproduces the midi_sha256 of the matching A0 cell of .autonomy/evidence/MG-286/real-comparative-report-20261202.json on the build that recorded it, or reports the engine drift per cell; `lab arm --arm P-text|P-hint` gives the same SMF bytes as the matching `midigenesis generate` call on the same build.
+Acceptance scenarios: Each listed capability runs from the CLI with fixed seeds and produces identical output twice; `lab arm --arm A0` reproduces the midi_sha256 of the matching A0 cell of .autonomy/evidence/MG-286/real-comparative-report-20261202.json on the build that recorded it, or reports the engine drift per cell; `lab arm --arm P-text|P-hint` gives the same SMF bytes as the matching `midigenesis generate` call on the same build; `lab plant`, `lab detect` and `lab rank` give byte-identical JSON twice for a fixed seed, a planted transform is found by `lab detect` at its labelled position, and an unknown transform, detector or ranker exits 2.
 Failure that must be detectable: A capability still needs a test binary to run. Any of these means not done.
 ```
 
@@ -1071,7 +1076,7 @@ Q3: Does this feature contact a provider or change offline behaviour? A: No. Off
 #### 3. /speckit-plan
 
 ```text
-/speckit-plan {mg_id} (R6-011), preamble S3. Design: `midigenesis_ws studio lab <capability> --json` subcommands (R6-061 conventions; no `midigenesis` alias in Round 6) for capabilities reachable only from tests: critic ablation, critique loop (including the MG-281 A1 refinement used by the MG-286 A4 arm), QD search, retry runner, the MG-286 offline arms as `studio lab arm --arm A0|A1|A2|A3 --prompt <text> --seed N` through the existing bench::generateArm (include/midigenesis/evolution/comparative_benchmark.h, today reachable only from tests/tools/real_validation.cpp; A0 prompt compiler -> algorithmic planner -> composeSong through ai::compilePrompt and ai::planFromConstraints in include/midigenesis/ai/ai.h; A2 the same plan through the MGL migration and compiler; A3 a direct preset request; A1 A2 plus the MG-281 refinement), and the two parser-only stand-ins of the X8 study (docs/lab/paper/exp/x8-results.md) as `--arm P-text` (the prompt text alone, as `midigenesis generate --prompt TEXT --seed S`) and `--arm P-hint` (adds the prompt's tempo hint and, when the genre hint names a preset, `--preset`), printing the compiled ConstraintSet (including the parsed genre) and the realised SMF sha256; each prints a manifest; documented as research commands. Thin studio handler in mg_studio_cli (src/cli/studio_lab.cpp, collected by the studio_*.cpp glob) over a Qt-free mg_core facade (src/evolution/lab.cpp) that wraps the critic-ablation, critique-loop, QD-search and retry-runner functions and the A0-A3 arm construction the tests call today, so no test binary is needed. Tests run each subcommand twice with fixed seeds and compare the JSON byte for byte; no Qt and no provider call.
+/speckit-plan {mg_id} (R6-011), preamble S3. Design: `midigenesis_ws studio lab <capability> --json` subcommands (R6-061 conventions; no `midigenesis` alias in Round 6) for capabilities without a studio command: critic ablation, critique loop (the durable loop is also reachable through the offline full-song compose route since Round 5, ae422378; this command exposes its ablation settings; including the MG-281 A1 refinement used by the MG-286 A4 arm), QD search, retry runner, the MG-286 offline arms as `studio lab arm --arm A0|A1|A2|A3 --prompt <text> --seed N` through the existing bench::generateArm (include/midigenesis/evolution/comparative_benchmark.h, today reachable only from tests/tools/real_validation.cpp; A0 prompt compiler -> algorithmic planner -> composeSong through ai::compilePrompt and ai::planFromConstraints in include/midigenesis/ai/ai.h; A2 the same plan through the MGL migration and compiler; A3 a direct preset request; A1 A2 plus the MG-281 refinement), and the two parser-only stand-ins of the X8 study (docs/lab/paper/exp/x8-results.md) as `--arm P-text` (the prompt text alone, as `midigenesis generate --prompt TEXT --seed S`) and `--arm P-hint` (adds the prompt's tempo hint and, when the genre hint names a preset, `--preset`), printing the compiled ConstraintSet (including the parsed genre) and the realised SMF sha256; each prints a manifest; documented as research commands; plus three experiment capabilities found by RP-169 (U2-U4): `studio lab plant --transform T --level L --seed N --song F` (planted-transform generation through the one planted-fixture generator of R6-018 and R6-145; result {out, labels[{type,track,bar,beat}]}; used by E04, E32, E43, E47, E51), `studio lab detect --detector motif|development --revision R` (the within-song motif finder of R6-019 and the development detector of R6-016; result {matches[{track,bar,span,score}], threshold}; E04, E31) and `studio lab rank --pool DIR --ranker pareto|composite|chebyshev|sweep` (the candidate-pool rankers of R6-010; result {ranking[], missing_objectives[]}; E11), each with JSON output (R6-061 envelope) and exit codes from the one R6-061 table (0 ok, 2 usage, 3 io, 5 validation; verdicts in result.outcome). Thin studio handler in mg_studio_cli (src/cli/studio_lab.cpp, collected by the studio_*.cpp glob) over a Qt-free mg_core facade (src/evolution/lab.cpp) that wraps the critic-ablation, critique-loop, QD-search and retry-runner functions and the A0-A3 arm construction the tests call today, so no test binary is needed. Tests run each subcommand twice with fixed seeds and compare the JSON byte for byte; no Qt and no provider call.
 Files: src/cli/studio_lab.cpp, src/evolution/lab.cpp. Boundary (P2): mg_core (Qt-free): evolution; Qt-free non-core: cli.
 Data and fixtures: R6-004 fixtures.
 Deliverables: the files above. Evidence: cli.r6_studio_lab_commands transcript.
@@ -1090,7 +1095,7 @@ Preamble S4.1 on `{spec_dir}/checklists/*.md` until 0 unchecked; commit WIP; the
 #### 5. /speckit-tasks
 
 ```text
-/speckit-tasks {mg_id} (R6-011), preamble S5. Named tests (test-first): cli.r6_studio_lab_commands.
+/speckit-tasks {mg_id} (R6-011), preamble S5. Named tests (test-first): cli.r6_studio_lab_commands, cli.r6_studio_lab_plant_detect_rank.
 ```
 
 #### 6. /speckit-analyze
@@ -1104,7 +1109,7 @@ Preamble S4.1 on `{spec_dir}/checklists/*.md` until 0 unchecked; commit WIP; the
 ```text
 /speckit-implement {mg_id} (R6-011), preamble S7 and P5.
 Build windows-msvc-release and windows-msvc-core-release (belownormal, -j 8, no Debug), then the core-release tests.
-Count check: `ctest --preset windows-msvc-release -N -R "^(cli\.r6_studio_lab_commands)"` gives Total Tests: 1. Run with `R6RX='^^(cli\.r6_studio_lab_commands)'`.
+Count check: `ctest --preset windows-msvc-release -N -R "^(cli\.r6_studio_lab_commands|cli\.r6_studio_lab_plant_detect_rank)"` gives Total Tests: 2. Run with `R6RX='^^(cli\.r6_studio_lab_commands^|cli\.r6_studio_lab_plant_detect_rank)'`.
 ```
 
 #### 8. /speckit-converge
@@ -1118,9 +1123,9 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(cli\.r6_studio_lab_co
 ## R6-012 - Recurrence ceilings and guards on campaigns
 
 - **Brief**: theme T7 (Plan-field realisation and seams); Round 6 plan fields and seams; kind build; cost offline; paper reasons C17-R2, C13-R3.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data no.
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data no.
 - **Predecessors**: R6-001, R6-004
-- **Tests (2)**: `core.r6_recurrence_ceiling`, `core.r6_campaign_guards`
+- **Tests (3)**: `core.r6_recurrence_ceiling`, `core.r6_campaign_guards`, `cli.r6_campaign_guard_flag`
 
 ### Spec Kit prompts
 
@@ -1131,7 +1136,7 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(cli\.r6_studio_lab_co
 Why: theme T7 (Plan-field realisation and seams); informs paper reasons C17-R2, C13-R3 (inventory.md; moves no claim reason).
 Who: people and agents using the MidiGenesis CLI and MCP tools, and experiment runners.
 What must be true when done: Behaviour: search cannot exceed declared recurrence silently (C17-R2, C13-R3).
-Acceptance scenarios: A campaign that raises exact recurrence past the ceiling is flagged and not selected; guards run on all evolution paths.
+Acceptance scenarios: A campaign that raises exact recurrence past the ceiling is flagged and not selected; guards run on all evolution paths; `--guard off` selects without the guards and says so in the JSON, `--guard on` equals the default.
 Failure that must be detectable: A guarded campaign selects a candidate over the ceiling. Any of these means not done.
 ```
 
@@ -1147,8 +1152,8 @@ Q3: Does this feature contact a provider or change offline behaviour? A: No. Off
 #### 3. /speckit-plan
 
 ```text
-/speckit-plan {mg_id} (R6-012), preamble S3. Design: Implement the recurrence upper bound the plan promises (alarm when exact recurrence exceeds the plan ceiling) and apply the MCP evolution guards to campaign and staged campaign. mg_core evolution (Qt-free): campaign.cpp and staged_campaign.cpp call one recurrence-ceiling check and the existing MCP evolution guards (melody_guards.cpp) on every accepted candidate. No CLI or Qt change. Core tests run seeded campaigns that exceed the plan ceiling and check the alarm and the guard decisions.
-Files: src/evolution/campaign.cpp, src/evolution/staged_campaign.cpp, src/evolution/melody_guards.cpp. Boundary (P2): mg_core (Qt-free): evolution.
+/speckit-plan {mg_id} (R6-012), preamble S3. Design: Implement the recurrence upper bound the plan promises (alarm when exact recurrence exceeds the plan ceiling) and apply the MCP evolution guards to campaign and staged campaign; the legacy command gains `midigenesis campaign ... --guard on|off` (default on; off is the unguarded arm of E10, RP-169 U5) and its JSON reports {selected, ceiling, flagged[]} with the guard state. mg_core evolution (Qt-free): campaign.cpp and staged_campaign.cpp call one recurrence-ceiling check and the existing MCP evolution guards (melody_guards.cpp) on every accepted candidate. The only CLI change is the `--guard on|off` flag on the legacy campaign command in src/cli/main.cpp (mg_core only); no Qt change. Core tests run seeded campaigns that exceed the plan ceiling and check the alarm and the guard decisions.
+Files: src/evolution/campaign.cpp, src/evolution/staged_campaign.cpp, src/evolution/melody_guards.cpp, src/cli/main.cpp. Boundary (P2): mg_core (Qt-free): evolution; Qt-free non-core: cli.
 Data and fixtures: Seeded campaigns on R6-004 songs.
 Deliverables: the files above. Evidence: core test logs.
 ```
@@ -1166,7 +1171,7 @@ Preamble S4.1 on `{spec_dir}/checklists/*.md` until 0 unchecked; commit WIP; the
 #### 5. /speckit-tasks
 
 ```text
-/speckit-tasks {mg_id} (R6-012), preamble S5. Named tests (test-first): core.r6_recurrence_ceiling, core.r6_campaign_guards.
+/speckit-tasks {mg_id} (R6-012), preamble S5. Named tests (test-first): core.r6_recurrence_ceiling, core.r6_campaign_guards, cli.r6_campaign_guard_flag.
 ```
 
 #### 6. /speckit-analyze
@@ -1180,7 +1185,7 @@ Preamble S4.1 on `{spec_dir}/checklists/*.md` until 0 unchecked; commit WIP; the
 ```text
 /speckit-implement {mg_id} (R6-012), preamble S7 and P5.
 Build windows-msvc-release and windows-msvc-core-release (belownormal, -j 8, no Debug), then the core-release tests.
-Count check: `ctest --preset windows-msvc-release -N -R "^(core\.r6_recurrence_ceiling|core\.r6_campaign_guards)"` gives Total Tests: 2. Run with `R6RX='^^(core\.r6_recurrence_ceiling^|core\.r6_campaign_guards)'`.
+Count check: `ctest --preset windows-msvc-release -N -R "^(core\.r6_recurrence_ceiling|core\.r6_campaign_guards|cli\.r6_campaign_guard_flag)"` gives Total Tests: 3. Run with `R6RX='^^(core\.r6_recurrence_ceiling^|core\.r6_campaign_guards^|cli\.r6_campaign_guard_flag)'`.
 ```
 
 #### 8. /speckit-converge
@@ -1194,7 +1199,7 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(core\.r6_recurrence_c
 ## R6-013 - TENSION and CADENCE realisation
 
 - **Brief**: theme T7 (Plan-field realisation and seams); Round 6 plan fields and seams; kind build; cost offline; paper reasons C17-R4, C02-R3.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data no.
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data no.
 - **Predecessors**: R6-001, R6-004
 - **Tests (2)**: `core.r6_tension_realised`, `core.r6_cadence_realised`
 
@@ -1270,9 +1275,9 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(core\.r6_tension_real
 ## R6-014 - Seam metrics (frozen before any boundary-aware engine)
 
 - **Brief**: theme T7 (Plan-field realisation and seams); Round 6 plan fields and seams; kind build; cost offline; paper reasons C02-R3, C17-R3.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data no.
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data no.
 - **Predecessors**: R6-001, R6-006, R6-177, R6-217
-- **Tests (2)**: `core.r6_seam_metrics`, `governance.r6_seam_contract_frozen`
+- **Tests (3)**: `core.r6_seam_metrics`, `governance.r6_seam_contract_frozen`, `cli.r6_seam_metrics_in_analyze`
 
 ### Spec Kit prompts
 
@@ -1299,7 +1304,7 @@ Q3: Does this feature contact a provider or change offline behaviour? A: No. Off
 #### 3. /speckit-plan
 
 ```text
-/speckit-plan {mg_id} (R6-014), preamble S3. Design: Add seam metrics to the registry and freeze their definitions before any engine change: pitch jump and density step across each section boundary, harmonic continuity across the boundary, and cadence-at-boundary computed on realised notes by R6-217's realised-notes cadence checker (its notes-to-chord labeller turns the bass and soprano at the phrase end into roman numerals in the R6-177 notes_only key, then theory::classifyCadence classifies them), not by any engine-side rule. Definitions follow the boundary conventions already cited for C02-R3 (closing tonic and long notes at real boundaries) and are frozen in docs/lab/engineering/rounds/round6/contracts/seam-metrics.md; this feature changes no engine. The boundary-aware engines are R6-200 (melody) and R6-201 (transitions), which may not call these metric functions. mg_core analysis only (Qt-free): the seam metrics are registry entries in src/analysis/metric_form.cpp that call the R6-217 realised-notes cadence checker through its header and compute pitch-jump, density-step and continuity values per boundary. The contract file is written and hashed first; a governance test fails if it changes after R6-200 or R6-201 start, and core tests compute every boundary of the R6-004 songs.
+/speckit-plan {mg_id} (R6-014), preamble S3. Design: Add seam metrics to the registry and freeze their definitions before any engine change: pitch jump and density step across each section boundary, harmonic continuity across the boundary, and cadence-at-boundary computed on realised notes by R6-217's realised-notes cadence checker (its notes-to-chord labeller turns the bass and soprano at the phrase end into roman numerals in the R6-177 notes_only key, then theory::classifyCadence classifies them), not by any engine-side rule. Definitions follow the boundary conventions already cited for C02-R3 (closing tonic and long notes at real boundaries) and are frozen in docs/lab/engineering/rounds/round6/contracts/seam-metrics.md; this feature changes no engine. The seam metric ids and per-boundary values appear in the registry output of `midigenesis analyze --all` and of `studio analyze` (RP-169 U6; no new command). The boundary-aware engines are R6-200 (melody) and R6-201 (transitions), which may not call these metric functions. mg_core analysis only (Qt-free): the seam metrics are registry entries in src/analysis/metric_form.cpp that call the R6-217 realised-notes cadence checker through its header and compute pitch-jump, density-step and continuity values per boundary. The contract file is written and hashed first; a governance test fails if it changes after R6-200 or R6-201 start, and core tests compute every boundary of the R6-004 songs.
 Files: src/analysis/metric_form.cpp, docs/lab/engineering/rounds/round6/contracts/seam-metrics.md. Boundary (P2): mg_core (Qt-free): analysis.
 Data and fixtures: R6-004 songs.
 Deliverables: the files above. Evidence: core test report, docs/lab/engineering/rounds/round6/contracts/seam-metrics.md sha256.
@@ -1318,7 +1323,7 @@ Preamble S4.1 on `{spec_dir}/checklists/*.md` until 0 unchecked; commit WIP; the
 #### 5. /speckit-tasks
 
 ```text
-/speckit-tasks {mg_id} (R6-014), preamble S5. Named tests (test-first): core.r6_seam_metrics, governance.r6_seam_contract_frozen.
+/speckit-tasks {mg_id} (R6-014), preamble S5. Named tests (test-first): core.r6_seam_metrics, governance.r6_seam_contract_frozen, cli.r6_seam_metrics_in_analyze.
 ```
 
 #### 6. /speckit-analyze
@@ -1332,7 +1337,7 @@ Preamble S4.1 on `{spec_dir}/checklists/*.md` until 0 unchecked; commit WIP; the
 ```text
 /speckit-implement {mg_id} (R6-014), preamble S7 and P5.
 Build windows-msvc-release and windows-msvc-core-release (belownormal, -j 8, no Debug), then the core-release tests.
-Count check: `ctest --preset windows-msvc-release -N -R "^(core\.r6_seam_metrics|governance\.r6_seam_contract_frozen)"` gives Total Tests: 2. Run with `R6RX='^^(core\.r6_seam_metrics^|governance\.r6_seam_contract_frozen)'`.
+Count check: `ctest --preset windows-msvc-release -N -R "^(core\.r6_seam_metrics|governance\.r6_seam_contract_frozen|cli\.r6_seam_metrics_in_analyze)"` gives Total Tests: 3. Run with `R6RX='^^(core\.r6_seam_metrics^|governance\.r6_seam_contract_frozen^|cli\.r6_seam_metrics_in_analyze)'`.
 ```
 
 #### 8. /speckit-converge
@@ -1346,7 +1351,7 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(core\.r6_seam_metrics
 ## R6-015 - Parameter integrity: density, energy and integer checks
 
 - **Brief**: theme T7 (Plan-field realisation and seams); Round 6 plan fields and seams; kind build; cost offline; paper reasons C03-R2, C16-R1, C16-R3.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data no.
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data no.
 - **Predecessors**: R6-001
 - **Tests (2)**: `core.r6_energy_response`, `cli.r6_param_integrity`
 
@@ -1422,7 +1427,7 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(core\.r6_energy_respo
 ## R6-016 - Development detector
 
 - **Brief**: theme T7 (Plan-field realisation and seams); Round 6 plan fields and seams; kind build; cost offline; paper reasons C02-R2, C15-R2.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data no.
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data no.
 - **Predecessors**: R6-001, R6-018
 - **Tests (1)**: `core.r6_development_detector`
 
@@ -1498,7 +1503,7 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(core\.r6_development_
 ## R6-017 - Brief-constraint re-check gate
 
 - **Brief**: theme T4 (Provider fault injection, re-check gate and revision strategies); Round 6 plan fields and seams; kind build; cost offline; paper reasons C06-R2, C06-R4, C12-R4, C01-R3.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data no.
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data no.
 - **Predecessors**: R6-007
 - **Tests (3)**: `core.r6_recheck_gate`, `core.r6_plan_brief_conflict`, `core.r6_plan_brief_scripted_approval`
 
@@ -1512,7 +1517,7 @@ Why: theme T4 (Provider fault injection, re-check gate and revision strategies);
 Who: people and agents using the MidiGenesis CLI and MCP tools, and experiment runners.
 What must be true when done: Behaviour: revisions cannot silently undo satisfied constraints (C06-R2) and plan drift is visible (C01-R3).
 Acceptance scenarios: A revision that breaks a satisfied constraint is refused with the field named; a plan-vs-brief tempo conflict is reported; with no approval the brief value is kept; a scripted approver in the tests (flag set) gets the plan value and the decision is recorded; no step waits for a person.
-Failure that must be detectable: A breaking revision commits, or a plan tempo overrides the brief silently. Any of these means not done.
+Failure that must be detectable: A breaking revision commits, or a plan tempo overrides the brief without the divergence notice Round 5 added (ae422378). Any of these means not done.
 ```
 
 #### 2. /speckit-clarify
@@ -1575,8 +1580,8 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(core\.r6_recheck_gate
 ## R6-018 - Planted-transform suite
 
 - **Brief**: theme T5 (Detector and validator calibration); Round 6 detector and validator calibration; kind build; cost offline; paper reasons none.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data no.
-- **Predecessors**: R6-004
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data no.
+- **Predecessors**: R6-004, R6-249, R6-250
 - **Tests (1)**: `core.r6_transform_suite`
 
 ### Spec Kit prompts
@@ -1651,7 +1656,7 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(core\.r6_transform_su
 ## R6-019 - All-voices fingerprints and inner-voice motif search
 
 - **Brief**: theme T5 (Detector and validator calibration); Round 6 detector and validator calibration; kind build; cost offline; paper reasons C18-R2, C14-R3.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data no.
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data no.
 - **Predecessors**: R6-016
 - **Tests (2)**: `core.r6_all_voices_fingerprint`, `core.r6_inner_voice_motif`
 
@@ -1727,7 +1732,7 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(core\.r6_all_voices_f
 ## R6-020 - E04 detector calibration run
 
 - **Brief**: theme T5 (Detector and validator calibration); Round 6 detector and validator calibration; kind experiment; cost offline; paper reasons C15-R2, C18-R2, C19-R2, C14-R3.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data yes.
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data yes.
 - **Predecessors**: R6-002, R6-018, R6-019, R6-008, R6-061, R6-230, R6-127
 - **Tests (1)**: `research.r6_e04`
 - **Experiment**: E04 (experiments-r6.md#e04, entry sha256 `531ecb0ea377274c1bbe461069567378abb0abba4b21c78b20bc6dc3ba3502e5`); weight contrast; family C15-R2; moves C15-R2
@@ -1760,6 +1765,7 @@ Q3: Does this feature contact a provider or change offline behaviour? A: No. Off
 /speckit-plan {mg_id} (R6-020), preamble S3. Design: Run E04 through the studio CLI (R6-061): score the within-song detectors (all-voices motif finder R6-019, development detector R6-016, originality screen R6-008) against planted labels on the split frozen for E32 (12 calibration and 12 test songs by the same seed list); negatives are independent R6-004 songs, engine-generated songs from other generator families and the MG-286 stored MGL files. The cross-track near-duplicate guard and its comparison detectors are calibrated only in E32, never here. Experiment via the R6-002 runner (`python -I scripts/r6/run_experiment.py E04`), which checks the frozen entry hash, calls only `midigenesis_ws studio` commands (R6-061) with JSON in and out and writes the manifest, attempts.jsonl, deviations.md and the result file with its outcome. The detectors are the shipped R6-019, R6-016 and R6-008 code, run through studio commands on the R6-018 planted sets. No product source changes in this feature, so mg_core stays Qt-free and nothing new links Qt. Test approach: the research ctest runs the entry on its dry-run or mock path and checks the manifest fields, the result schema and the outcome word before the registered run.
 Files: tests/r6/e04/, docs/lab/engineering/rounds/round6/results/E-04/. Boundary (P2): no src/ code (scripts, tests and docs only).
 Data and fixtures: R6-018 labelled set.
+Studio steps (owning feature): `studio lab plant` (R6-011), `studio lab detect` (R6-011).
 Registered analysis: from E04 (experiments-r6.md#e04, entry sha256 `531ecb0ea377274c1bbe461069567378abb0abba4b21c78b20bc6dc3ba3502e5`) per P6.
 Deliverables: manifest.json, attempts.jsonl. Evidence: docs/lab/engineering/rounds/round6/results/E-04/result.md.
 ```
@@ -1807,7 +1813,7 @@ Experiment: `python -I scripts/r6/run_experiment.py E04 --bin-root {main}/out/r6
 ## R6-021 - E05 validator error-rate study
 
 - **Brief**: theme T5 (Detector and validator calibration); Round 6 detector and validator calibration; kind experiment; cost offline; paper reasons C05-R2, C05-R3, C01-R2.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data yes.
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data yes.
 - **Predecessors**: R6-002, R6-004, R6-061, R6-230, R6-127
 - **Tests (1)**: `research.r6_e05`
 - **Experiment**: E05 (experiments-r6.md#e05, entry sha256 `935dcbd1259fde77693bea5dc6b0805644e84f8f750f55483b9788814f0ed611`); weight contrast; family C05-R2; moves C05-R2
@@ -1886,7 +1892,7 @@ Experiment: `python -I scripts/r6/run_experiment.py E05 --bin-root {main}/out/r6
 ## R6-022 - E01 local determinism census and /fp ablation
 
 - **Brief**: theme T6 (Reproducibility); Round 6 reproducibility and persistence; kind experiment; cost offline; paper reasons C20-R1, C03-R4, C20-R3.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data yes.
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data yes.
 - **Predecessors**: R6-002, R6-003, R6-009, R6-061, R6-230
 - **Tests (1)**: `research.r6_e01`
 - **Experiment**: E01 (experiments-r6.md#e01, entry sha256 `206e81e7d4cad3c4402fff8c6dfc4d6e92a607a6c1cac594f8ce65ee77ceedba`); weight check; family -; moves -
@@ -1967,8 +1973,8 @@ Experiment: `python -I scripts/r6/run_experiment.py E01 --bin-root {main}/out/r6
 ## R6-023 - Archive data-only renders and cross-version fixture
 
 - **Brief**: theme T6 (Reproducibility); Round 6 reproducibility and persistence; kind build; cost offline; paper reasons C09-R4.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data no.
-- **Predecessors**: R6-003, R6-004
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data no.
+- **Predecessors**: R6-003, R6-004, R6-249, R6-250
 - **Tests (2)**: `core.r6_archive_data_only`, `core.r6_archive_cross_version`
 
 ### Spec Kit prompts
@@ -2043,7 +2049,7 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(core\.r6_archive_data
 ## R6-025 - CLI and MCP promote and merge
 
 - **Brief**: theme T14 (Persistence measurement); Round 6 reproducibility and persistence; kind build; cost offline; paper reasons C09-R3.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data no.
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data no.
 - **Predecessors**: R6-001
 - **Tests (2)**: `cli.r6_ws_promote_merge`, `mcp.r6_promote_merge`
 
@@ -2118,7 +2124,7 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(cli\.r6_ws_promote_me
 ## R6-026 - E08 kill-and-recover over real histories
 
 - **Brief**: theme T14 (Persistence measurement); Round 6 reproducibility and persistence; kind experiment; cost offline; paper reasons C09-R1, C09-R2, C07-R2.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data yes.
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data yes.
 - **Predecessors**: R6-002, R6-025, R6-061, R6-004, R6-230, R6-127
 - **Tests (1)**: `research.r6_e08`
 - **Experiment**: E08 (experiments-r6.md#e08, entry sha256 `86601e3797acd1c3f6ff26c322b72ed11f5ac6d795c94905f4da47fd39e425a3`); weight contrast; family C09-R1; moves C09-R1
@@ -2197,7 +2203,7 @@ Experiment: `python -I scripts/r6/run_experiment.py E08 --bin-root {main}/out/r6
 ## R6-027 - Package export fidelity report
 
 - **Brief**: theme T8 (Export fidelity); Round 6 export and edit contracts; kind build; cost offline; paper reasons C08-R3, C08-R1.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data no.
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data no.
 - **Predecessors**: R6-001
 - **Tests (2)**: `core.r6_export_drop_report`, `cli.r6_export_report`
 
@@ -2272,10 +2278,10 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(core\.r6_export_drop_
 ## R6-028 - E07 MIDI roundtrip with two comparison methods
 
 - **Brief**: theme T8 (Export fidelity); Round 6 export and edit contracts; kind experiment; cost offline; paper reasons C08-R2, C08-R4, C08-R1.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data yes.
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data yes.
 - **Predecessors**: R6-002, R6-004, R6-009, R6-027, R6-061, R6-220, R6-224, R6-230
 - **Tests (1)**: `research.r6_e07`
-- **Experiment**: E07 (experiments-r6.md#e07, entry sha256 `0f9abada06458bace31dae48f8d488669cca231d043158e2a8fcb8e4d385def7`); weight check; family -; moves -
+- **Experiment**: E07 (experiments-r6.md#e07, entry sha256 `79f8a9bcdb244cf50994b76673fa46ff25a92b0ec714c857e210e5d329d54c2c`); weight check; family -; moves -
 
 ### Spec Kit prompts
 
@@ -2285,7 +2291,7 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(core\.r6_export_drop_
 /speckit-specify {mg_id} (R6-028) SPECIFY_FEATURE_DIRECTORY={spec_dir} (from Step 0; create no other directory), preamble S1. E07 MIDI roundtrip with two comparison methods.
 Why: theme T8 (Export fidelity); informs paper reasons C08-R2, C08-R4, C08-R1 (inventory.md; moves no claim reason).
 Who: the engineering agent running the experiment and the research lead reading its result.
-What must be true when done: Question: E07: Which note, tempo and metre information survives export and re-import, measured by two comparison methods, and does compile-decompile-compile keep every note event of the recorded plans after the lossless decompile fix? The feature runs the preregistered entry E07 (experiments-r6.md#e07, entry sha256 `0f9abada06458bace31dae48f8d488669cca231d043158e2a8fcb8e4d385def7`) unchanged and records its outcome; the spec states the question and the outcome classes, not the statistics.
+What must be true when done: Question: E07: Which note, tempo and metre information survives export and re-import, measured by two comparison methods, and does compile-decompile-compile keep every note event of the recorded plans after the lossless decompile fix? The feature runs the preregistered entry E07 (experiments-r6.md#e07, entry sha256 `79f8a9bcdb244cf50994b76673fa46ff25a92b0ec714c857e210e5d329d54c2c`) unchanged and records its outcome; the spec states the question and the outcome classes, not the statistics.
 Acceptance scenarios: Registered analysis ran; result recorded with manifest.
 Failure that must be detectable: See E07 null rule. The entry's falsifier decides the outcome; not_run is a blocker (P6).
 ```
@@ -2294,17 +2300,19 @@ Failure that must be detectable: See E07 null rule. The entry's falsifier decide
 
 ```text
 /speckit-clarify {mg_id} (R6-028), preamble S2. Record these answers; ask nothing.
-Q1: Third-party reader? A: Not part of the pass; the two in-house methods are the registered analysis. A third-party reader is an optional extension (not part of pass; no download in Round 6).
-Q2: Does this feature contact a provider or change offline behaviour? A: No. Offline only, zero outbound connections, 0 USD; LLM evidence only from recorded data (R6-220 corpus loader or stored responses) labelled with model and date; the mock arm is a pipeline check.
+Q1: MusicXML re-import? A: Not measured: no MusicXML reader exists on main and Round 6 adds none; the MusicXML F1 secondary is dropped as a logged pre-freeze deviation (RP-169 U1); MusicXML export itself is still exercised.
+Q2: Third-party reader? A: Not part of the pass; the two in-house methods are the registered analysis. A third-party reader is an optional extension (not part of pass; no download in Round 6).
+Q3: Does this feature contact a provider or change offline behaviour? A: No. Offline only, zero outbound connections, 0 USD; LLM evidence only from recorded data (R6-220 corpus loader or stored responses) labelled with model and date; the mock arm is a pipeline check.
 ```
 
 #### 3. /speckit-plan
 
 ```text
-/speckit-plan {mg_id} (R6-028), preamble S3. Design: Run E07 through the studio CLI (R6-061): export, re-import, compare notes, tempo and metre maps with two in-house comparison methods; as secondary checks (the former E66), compile, decompile, compile (R6-009) and export with re-import of the accepted recorded plans read through the R6-220 loader, on the evidence build that includes the lossless decompile fix R6-224. A third-party reader arm is an optional extension (not part of pass; needs a separate owner decision for the download). Experiment via the R6-002 runner (`python -I scripts/r6/run_experiment.py E07`), which checks the frozen entry hash, calls only `midigenesis_ws studio` commands (R6-061) with JSON in and out and writes the manifest, attempts.jsonl, deviations.md and the result file with its outcome. No product source changes in this feature, so mg_core stays Qt-free and nothing new links Qt. Test approach: the research ctest runs the entry on its dry-run or mock path and checks the manifest fields, the result schema and the outcome word before the registered run.
+/speckit-plan {mg_id} (R6-028), preamble S3. Design: Run E07 through the studio CLI (R6-061): export, re-import (SMF only: main has no MusicXML reader, so the MusicXML note F1 secondary was dropped before the freeze; record that pre-freeze deviation in docs/lab/engineering/rounds/round6/results/E-07/deviations.md citing RP-169 U1; no reader is added in Round 6), compare notes, tempo and metre maps with two in-house comparison methods; as secondary checks (the former E66), compile, decompile, compile (R6-009) and export with re-import of the accepted recorded plans read through the R6-220 loader, on the evidence build that includes the lossless decompile fix R6-224. A third-party reader arm is an optional extension (not part of pass; needs a separate owner decision for the download). Experiment via the R6-002 runner (`python -I scripts/r6/run_experiment.py E07`), which checks the frozen entry hash, calls only `midigenesis_ws studio` commands (R6-061) with JSON in and out and writes the manifest, attempts.jsonl, deviations.md and the result file with its outcome. No product source changes in this feature, so mg_core stays Qt-free and nothing new links Qt. Test approach: the research ctest runs the entry on its dry-run or mock path and checks the manifest fields, the result schema and the outcome word before the registered run.
 Files: tests/r6/e07/, docs/lab/engineering/rounds/round6/results/E-07/. Boundary (P2): no src/ code (scripts, tests and docs only).
 Data and fixtures: R6-004 songs and engine fixtures; accepted recorded plans via the R6-220 loader.
-Registered analysis: from E07 (experiments-r6.md#e07, entry sha256 `0f9abada06458bace31dae48f8d488669cca231d043158e2a8fcb8e4d385def7`) per P6.
+Studio steps (owning feature): `studio reproduce` (R6-009).
+Registered analysis: from E07 (experiments-r6.md#e07, entry sha256 `79f8a9bcdb244cf50994b76673fa46ff25a92b0ec714c857e210e5d329d54c2c`) per P6.
 Deliverables: the files above. Evidence: docs/lab/engineering/rounds/round6/results/E-07/result.md.
 ```
 
@@ -2351,7 +2359,7 @@ Experiment: `python -I scripts/r6/run_experiment.py E07 --bin-root {main}/out/r6
 ## R6-029 - Note-level section locks and declared scope
 
 - **Brief**: theme T11 (Edit-contract measurement); Round 6 export and edit contracts; kind build; cost offline; paper reasons C07-R3, C07-R4.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data no.
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data no.
 - **Predecessors**: R6-001
 - **Tests (2)**: `core.r6_section_lock_notes`, `core.r6_declared_scope`
 
@@ -2427,7 +2435,7 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(core\.r6_section_lock
 ## R6-030 - Semantic merge check
 
 - **Brief**: theme T11 (Edit-contract measurement); Round 6 export and edit contracts; kind build; cost offline; paper reasons C04-R4, C07-R1.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data no.
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data no.
 - **Predecessors**: R6-029, R6-177, R6-216
 - **Tests (2)**: `core.r6_semantic_merge`, `core.r6_semantic_merge_scripted_approval`
 
@@ -2503,7 +2511,7 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(core\.r6_semantic_mer
 ## R6-031 - E06 X4b edit-contract experiment
 
 - **Brief**: theme T11 (Edit-contract measurement); Round 6 export and edit contracts; kind experiment; cost offline; paper reasons C07-R1, C04-R4.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data yes.
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data yes.
 - **Predecessors**: R6-002, R6-029, R6-030, R6-061, R6-230, R6-127
 - **Tests (1)**: `research.r6_e06`
 - **Experiment**: E06 (experiments-r6.md#e06, entry sha256 `46dd3bc3fc0fb473ecf89bb249b450c7d7dfdb96add6f7f3df23b82c00fa22af`); weight contrast; family C07-R3; moves C07-R3
@@ -2582,8 +2590,8 @@ Experiment: `python -I scripts/r6/run_experiment.py E06 --bin-root {main}/out/r6
 ## R6-032 - Fault-injection decorator over the scripted mock provider
 
 - **Brief**: theme T4 (Provider fault injection, re-check gate and revision strategies); Round 6 provider fault injection and revision strategies; kind build; cost offline; paper reasons none.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data no.
-- **Predecessors**: R6-001
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data no.
+- **Predecessors**: R6-001, R6-249, R6-250
 - **Tests (1)**: `core.r6_mock_provider`
 
 ### Spec Kit prompts
@@ -2658,7 +2666,7 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(core\.r6_mock_provide
 ## R6-033 - E14 mocked provider fault grid
 
 - **Brief**: theme T9 (Telemetry and budget); Round 6 provider fault injection and revision strategies; kind experiment; cost offline; paper reasons C12-R3, C11-R4.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data yes.
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data yes.
 - **Predecessors**: R6-002, R6-032, R6-061, R6-230
 - **Tests (1)**: `research.r6_e14`
 - **Experiment**: E14 (experiments-r6.md#e14, entry sha256 `9ad7d14224284cc3c17d9e2eb6251ba1e38dd8ecafd96193ecb145697ee3f7f8`); weight check; family -; moves -
@@ -2737,7 +2745,7 @@ Experiment: `python -I scripts/r6/run_experiment.py E14 --bin-root {main}/out/r6
 ## R6-036 - Seeded-fault song set and answer key
 
 - **Brief**: theme T4 (Provider fault injection, re-check gate and revision strategies); Round 6 provider fault injection and revision strategies; kind research-only; cost offline; paper reasons C05-R1, C06-R1.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data no.
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data no.
 - **Predecessors**: R6-018
 - **Tests (1)**: `governance.r6_fault_set_manifest`
 
@@ -2813,7 +2821,7 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(governance\.r6_fault_
 ## R6-037 - Located repair and resample strategies for the loop
 
 - **Brief**: theme T4 (Provider fault injection, re-check gate and revision strategies); Round 6 provider fault injection and revision strategies; kind build; cost offline; paper reasons C06-R1, C06-R3, C06-R4, C02-R4.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data no.
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data no.
 - **Predecessors**: R6-017
 - **Tests (1)**: `core.r6_revision_arms`
 
@@ -2889,8 +2897,8 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(core\.r6_revision_arm
 ## R6-043 - Audit telemetry fields and audit export
 
 - **Brief**: theme T9 (Telemetry and budget); Round 6 telemetry and privacy; kind build; cost offline; paper reasons C11-R3, C11-R4.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data no.
-- **Predecessors**: R6-001
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data no.
+- **Predecessors**: R6-001, R6-061
 - **Tests (2)**: `core.r6_audit_fields`, `cli.r6_audit_export`
 
 ### Spec Kit prompts
@@ -2902,7 +2910,7 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(core\.r6_revision_arm
 Why: theme T9 (Telemetry and budget); informs paper reasons C11-R3, C11-R4 (inventory.md; moves no claim reason).
 Who: people and agents using the MidiGenesis CLI and MCP tools, and experiment runners.
 What must be true when done: Behaviour: telemetry needed by E13 exists (C11-R3).
-Acceptance scenarios: New fields present for mock calls; export contains no prompt text or credentials.
+Acceptance scenarios: New fields present for mock calls; export contains no prompt text or credentials; `studio audit export` gives byte-identical output twice and exits 3 on an unwritable path.
 Failure that must be detectable: Any field missing or export leaks content. Any of these means not done.
 ```
 
@@ -2917,8 +2925,8 @@ Q2: Does this feature contact a provider or change offline behaviour? A: No. Off
 #### 3. /speckit-plan
 
 ```text
-/speckit-plan {mg_id} (R6-043), preamble S3. Design: Main already records per-call latency and the raw stop reason (audit format v2, merge 71c309d2) and cache creation and read tokens (src/ai/audit.cpp); this feature adds only what is still missing: runtime, weight format and quantisation for local models, and an export of the audit as redacted JSON lines with a per-configuration summary table. src/ai, Qt-free part: audit.cpp and audit.h keep the format v2 fields from 71c309d2 unchanged and add runtime, weight format and quantisation fields and a redacted JSON-lines export with a per-configuration summary. Core tests write audits from mock calls and check every field and the redaction; a CLI test checks the export.
-Files: src/ai/audit.cpp, include/midigenesis/ai/audit.h. Boundary (P2): mg_core (Qt-free): ai.
+/speckit-plan {mg_id} (R6-043), preamble S3. Design: Main already records per-call latency and the raw stop reason (audit format v2, merge 71c309d2) and cache creation and read tokens (src/ai/audit.cpp); this feature adds only what is still missing: runtime, weight format and quantisation for local models, and an export of the audit as redacted JSON lines with a per-configuration summary table, reachable as `studio audit export --out F` (RP-169 U7; result {calls[{provider,class,stop_reason,tokens,usd,millis}]}, content-free and sorted; JSON output (R6-061 envelope) and exit codes from the one R6-061 table (0 ok, 2 usage, 3 io; verdicts in result.outcome)). src/ai, Qt-free part: audit.cpp and audit.h keep the format v2 fields from 71c309d2 unchanged and add runtime, weight format and quantisation fields and a redacted JSON-lines export with a per-configuration summary. Core tests write audits from mock calls and check every field and the redaction; a CLI test checks the export.
+Files: src/ai/audit.cpp, include/midigenesis/ai/audit.h, src/cli/studio_audit.cpp. Boundary (P2): mg_core (Qt-free): ai; Qt-free non-core: cli.
 Data and fixtures: Mock calls.
 Deliverables: the files above. Evidence: export goldens.
 ```
@@ -2964,7 +2972,7 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(core\.r6_audit_fields
 ## R6-044 - Pinned model id in audit and run records
 
 - **Brief**: theme T9 (Telemetry and budget); Round 6 telemetry and privacy; kind build; cost offline; paper reasons C11-R2.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data no.
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data no.
 - **Predecessors**: R6-001
 - **Tests (1)**: `core.r6_pin_model`
 
@@ -2977,7 +2985,7 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(core\.r6_audit_fields
 Why: theme T9 (Telemetry and budget); informs paper reasons C11-R2 (inventory.md; moves no claim reason).
 Who: people and agents using the MidiGenesis CLI and MCP tools, and experiment runners.
 What must be true when done: Behaviour: runs are tied to a model version (C11-R2).
-Acceptance scenarios: Pinned id used for every call; no silent change when a newer model appears.
+Acceptance scenarios: Pinned id used for every call; no silent change when a newer model appears; an unpinned run prints the announcement and records `selection: newest`.
 Failure that must be detectable: A pinned run uses another model. Any of these means not done.
 ```
 
@@ -2993,7 +3001,7 @@ Q3: Does this feature contact a provider or change offline behaviour? A: No. Off
 #### 3. /speckit-plan
 
 ```text
-/speckit-plan {mg_id} (R6-044), preamble S3. Design: Pinning an exact Claude model id is merged on main (selectPinnedModel and ClaudeConnector::setPinnedModel in src/ai/claude_connect.cpp, commits 62e208aa and 3196e3e5), so this feature only closes what remains: the pinned id, the pinned/newest selection reason and any capability probe result are written into every audit record and into the run records the studio CLI emits, and a test proves no call uses another model when a newer one is listed. src/ai (Qt-free): claude_connect.cpp and model_parameters.cpp keep the merged pinning and add the record fields for the pinned id, selection reason and capability-probe result. Tests use the mock provider and fixture configurations; no outbound connection.
+/speckit-plan {mg_id} (R6-044), preamble S3. Design: Pinning an exact Claude model id is merged on main (selectPinnedModel and ClaudeConnector::setPinnedModel in src/ai/claude_connect.cpp, commits 62e208aa and 3196e3e5), so this feature only closes what remains: the pinned id, the pinned/newest selection reason and any capability probe result are written into every audit record and into the run records the studio CLI emits, and a test proves no call uses another model when a newer one is listed; when no pin is set the default (newest Opus, src/ai/claude_connect.cpp:229-243) is announced before the first call ('model not pinned; using <id>') and recorded as `selection: newest` (claims-code item 3, RP-168). src/ai (Qt-free): claude_connect.cpp and model_parameters.cpp keep the merged pinning and add the record fields for the pinned id, selection reason and capability-probe result. Tests use the mock provider and fixture configurations; no outbound connection.
 Files: src/ai/claude_connect.cpp, src/ai/model_parameters.cpp. Boundary (P2): mg_core (Qt-free): ai.
 Data and fixtures: Mock model list.
 Deliverables: the files above. Evidence: core test logs.
@@ -3040,7 +3048,7 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(core\.r6_pin_model)"`
 ## R6-045 - Requested-form completion check, cap-hit counters and retry alignment
 
 - **Brief**: theme T9 (Telemetry and budget); Round 6 telemetry and privacy; kind build; cost offline; paper reasons C12-R1, C12-R2, C12-R3, C12-R4.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data no.
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data no.
 - **Predecessors**: R6-007
 - **Tests (3)**: `core.r6_cap_hits`, `core.r6_plan_budget_precheck`, `core.r6_requested_form`
 
@@ -3115,7 +3123,7 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(core\.r6_cap_hits|cor
 ## R6-046 - E13 telemetry and stored-attempt mining
 
 - **Brief**: theme T9 (Telemetry and budget); Round 6 telemetry and privacy; kind experiment; cost offline; paper reasons C12-R1, C12-R3, C11-R4, C11-R3.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data yes.
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data yes.
 - **Predecessors**: R6-002, R6-043, R6-061, R6-220, R6-230
 - **Tests (2)**: `research.r6_e13`, `research.r6_e13_loader_parity`
 - **Experiment**: E13 (experiments-r6.md#e13, entry sha256 `bf89e44d966dcafaa32fd6660456628da0fd5e62c173f64f791d7c962201a429`); weight census; family -; moves -
@@ -3149,6 +3157,7 @@ Q4: Does this feature contact a provider or change offline behaviour? A: No. Off
 /speckit-plan {mg_id} (R6-046), preamble S3. Design: Run E13 on the recorded calls (0 USD, no provider contacted), reading every record only through the R6-220 recorded-plan corpus loader (scripts/r6/corpus/loader.py), so every entry sees one deduplicated record set; the record count per source is reported and must equal the loader's source census; counts and proportions without intervals (census). Experiment via the R6-002 runner: a stdlib analysis script (`python -I`) iterates the records yielded by the R6-220 corpus loader, classifies cap hits, refusals, malformed replies and stop reasons per provider and call class, and writes counts and proportions. No C++ change and no Qt; tests run the script on a small fixture copied from the cell schema and compare its counts with the loader's census.
 Files: tests/r6/e13/, docs/lab/engineering/rounds/round6/results/E-13/. Boundary (P2): no src/ code (scripts, tests and docs only).
 Data and fixtures: MG-286 cells and wire logs and MG-642 stage records, read through the R6-220 corpus loader.
+Studio steps (owning feature): `studio audit export` (R6-043).
 Registered analysis: from E13 (experiments-r6.md#e13, entry sha256 `bf89e44d966dcafaa32fd6660456628da0fd5e62c173f64f791d7c962201a429`) per P6.
 Deliverables: the files above. Evidence: docs/lab/engineering/rounds/round6/results/E-13/result.md.
 ```
@@ -3196,7 +3205,7 @@ Experiment: `python -I scripts/r6/run_experiment.py E13 --bin-root {main}/out/r6
 ## R6-047 - Tool-result redaction and loopback-bind check
 
 - **Brief**: theme T10 (Privacy measurement); Round 6 telemetry and privacy; kind build; cost offline; paper reasons C10-R2, C10-R1, C10-R3.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data no.
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data no.
 - **Predecessors**: R6-001
 - **Tests (2)**: `core.r6_tool_result_redaction`, `core.r6_loopback_bind_check`
 
@@ -3224,8 +3233,8 @@ Q2: Does this feature contact a provider or change offline behaviour? A: No. Off
 #### 3. /speckit-plan
 
 ```text
-/speckit-plan {mg_id} (R6-047), preamble S3. Design: Apply redaction and the turn cap to tool-result text; warn when a local model server listens on a non-loopback address; audit allowlisted and user-added hosts for relay endpoints. src/ai (Qt-free): privacy.cpp applies the existing redaction and turn cap to tool-result text, and connection_status.cpp warns on a non-loopback local-model bind and audits allowlisted hosts. Core tests plant secrets in tool results and a non-loopback bind fixture; no outbound connection.
-Files: src/ai/privacy.cpp, src/ai/connection_status.cpp. Boundary (P2): mg_core (Qt-free): ai.
+/speckit-plan {mg_id} (R6-047), preamble S3. Design: Apply redaction and the turn cap to tool-result text; warn when a local model server listens on a non-loopback address, and make src/ai/consent_policy.cpp check the resolved bind address instead of trusting the profile kind (claims-code item 9, RP-168); audit allowlisted and user-added hosts for relay endpoints. src/ai (Qt-free): privacy.cpp applies the existing redaction and turn cap to tool-result text, and connection_status.cpp warns on a non-loopback local-model bind and audits allowlisted hosts. Core tests plant secrets in tool results and a non-loopback bind fixture; no outbound connection.
+Files: src/ai/privacy.cpp, src/ai/connection_status.cpp, src/ai/consent_policy.cpp. Boundary (P2): mg_core (Qt-free): ai.
 Data and fixtures: Planted tool results.
 Deliverables: the files above. Evidence: core test logs.
 ```
@@ -3271,7 +3280,7 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(core\.r6_tool_result_
 ## R6-048 - E15 canary egress test
 
 - **Brief**: theme T10 (Privacy measurement); Round 6 telemetry and privacy; kind experiment; cost offline; paper reasons C10-R1, C10-R3, C10-R4.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data yes.
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data yes.
 - **Predecessors**: R6-002, R6-032, R6-047, R6-061, R6-004, R6-230
 - **Tests (1)**: `research.r6_e15`
 - **Experiment**: E15 (experiments-r6.md#e15, entry sha256 `0826680d652a8129d1eb414de362ee265be6210cb0644a491280d7d746e8feb2`); weight check; family -; moves -
@@ -3351,7 +3360,7 @@ Experiment: `python -I scripts/r6/run_experiment.py E15 --bin-root {main}/out/r6
 ## R6-049 - Human-referenced bands and style-band diagnosis
 
 - **Brief**: theme T12 (Selection and metric honesty); Round 6 metric and selection honesty; kind build; cost offline; paper reasons C15-R1, C16-R2, C16-R4, C13-R2, C15-R3.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data no.
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data no.
 - **Predecessors**: R6-006
 - **Tests (3)**: `core.r6_style_bands`, `core.r6_genre_soft_ranges`, `governance.r6_style_band_sources`
 
@@ -3427,7 +3436,7 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(core\.r6_style_bands|
 ## R6-050 - E09 seed variance
 
 - **Brief**: theme T12 (Selection and metric honesty); Round 6 metric and selection honesty; kind experiment; cost offline; paper reasons C13-R4, C13-R1.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data yes.
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data yes.
 - **Predecessors**: R6-002, R6-005, R6-061, R6-004, R6-230, R6-127
 - **Tests (1)**: `research.r6_e09`
 - **Experiment**: E09 (experiments-r6.md#e09, entry sha256 `d570c5044c8182fb4dee4d935a769d1d780f9537d475fa36eda2a5743a07aa82`); weight check; family -; moves -
@@ -3506,7 +3515,7 @@ Experiment: `python -I scripts/r6/run_experiment.py E09 --bin-root {main}/out/r6
 ## R6-051 - E10 composite exploitation probe
 
 - **Brief**: theme T12 (Selection and metric honesty); Round 6 metric and selection honesty; kind experiment; cost offline; paper reasons C13-R3.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data yes.
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data yes.
 - **Predecessors**: R6-002, R6-012, R6-007, R6-061, R6-230, R6-127
 - **Tests (1)**: `research.r6_e10`
 - **Experiment**: E10 (experiments-r6.md#e10, entry sha256 `84f0ac9271a6e1a5f62cf8c895ec42cf1f6d7b7c6123f0700b6b55ce22620242`); weight contrast; family C13-R3; moves C13-R3
@@ -3538,6 +3547,7 @@ Q2: Does this feature contact a provider or change offline behaviour? A: No. Off
 /speckit-plan {mg_id} (R6-051), preamble S3. Design: Run E10. Experiment via the R6-002 runner (`python -I scripts/r6/run_experiment.py E10`), which checks the frozen entry hash, calls only `midigenesis_ws studio` commands (R6-061) with JSON in and out and writes the manifest, attempts.jsonl, deviations.md and the result file with its outcome. No product source changes in this feature, so mg_core stays Qt-free and nothing new links Qt. Test approach: the research ctest runs the entry on its dry-run or mock path and checks the manifest fields, the result schema and the outcome word before the registered run.
 Files: tests/r6/e10/, docs/lab/engineering/rounds/round6/results/E-10/. Boundary (P2): no src/ code (scripts, tests and docs only).
 Data and fixtures: R6-004 songs.
+Studio steps (owning feature): `midigenesis campaign ... --guard on|off` (R6-012).
 Registered analysis: from E10 (experiments-r6.md#e10, entry sha256 `84f0ac9271a6e1a5f62cf8c895ec42cf1f6d7b7c6123f0700b6b55ce22620242`) per P6.
 Deliverables: the files above. Evidence: docs/lab/engineering/rounds/round6/results/E-10/result.md.
 ```
@@ -3585,7 +3595,7 @@ Experiment: `python -I scripts/r6/run_experiment.py E10 --bin-root {main}/out/r6
 ## R6-052 - E11 X7b selection comparison and missingness audit
 
 - **Brief**: theme T12 (Selection and metric honesty); Round 6 metric and selection honesty; kind experiment; cost offline; paper reasons C14-R1, C14-R2, C14-R4.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data yes.
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data yes.
 - **Predecessors**: R6-002, R6-010, R6-007, R6-061, R6-230, R6-127
 - **Tests (1)**: `research.r6_e11`
 - **Experiment**: E11 (experiments-r6.md#e11, entry sha256 `62cab79aefbcb8e13537c2c4965933ee361535f59db51e753ccf444b35534b38`); weight contrast; family C14-R1; moves C14-R1
@@ -3617,6 +3627,7 @@ Q2: Does this feature contact a provider or change offline behaviour? A: No. Off
 /speckit-plan {mg_id} (R6-052), preamble S3. Design: Run E11. Experiment via the R6-002 runner (`python -I scripts/r6/run_experiment.py E11`), which checks the frozen entry hash, calls only `midigenesis_ws studio` commands (R6-061) with JSON in and out and writes the manifest, attempts.jsonl, deviations.md and the result file with its outcome. No product source changes in this feature, so mg_core stays Qt-free and nothing new links Qt. Test approach: the research ctest runs the entry on its dry-run or mock path and checks the manifest fields, the result schema and the outcome word before the registered run.
 Files: tests/r6/e11/, docs/lab/engineering/rounds/round6/results/E-11/. Boundary (P2): no src/ code (scripts, tests and docs only).
 Data and fixtures: Candidate pools from R6-004 briefs.
+Studio steps (owning feature): `studio lab rank` (R6-011).
 Registered analysis: from E11 (experiments-r6.md#e11, entry sha256 `62cab79aefbcb8e13537c2c4965933ee361535f59db51e753ccf444b35534b38`) per P6.
 Deliverables: the files above. Evidence: docs/lab/engineering/rounds/round6/results/E-11/result.md.
 ```
@@ -3664,7 +3675,7 @@ Experiment: `python -I scripts/r6/run_experiment.py E11 --bin-root {main}/out/r6
 ## R6-053 - E02 plan ablation suite: brief-level adherence and off-target effects
 
 - **Brief**: theme T3 (Plan ablation suite (offline)); Round 6 plan ablation and album; kind experiment; cost offline; paper reasons C02-R1, C17-R1, C15-R4, C15-R3, C20-R4.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data yes.
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data yes.
 - **Predecessors**: R6-002, R6-007, R6-009, R6-011, R6-061, R6-220, R6-230, R6-127
 - **Tests (1)**: `research.r6_e02`
 - **Experiment**: E02 (experiments-r6.md#e02, entry sha256 `b2f95f1e31ae233ae7c50a9bba64b26eb5c52db8643b3aaf90bd5ae6adbf9799`); weight contrast; family C02-R1; moves C02-R1
@@ -3745,7 +3756,7 @@ Experiment: `python -I scripts/r6/run_experiment.py E02 --bin-root {main}/out/r6
 ## R6-054 - E03 X3b parameter adherence
 
 - **Brief**: theme T7 (Plan-field realisation and seams); Round 6 plan ablation and album; kind experiment; cost offline; paper reasons C03-R2, C16-R1, C16-R3, C17-R4.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data yes.
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data yes.
 - **Predecessors**: R6-002, R6-015, R6-013, R6-061, R6-230, R6-127
 - **Tests (1)**: `research.r6_e03`
 - **Experiment**: E03 (experiments-r6.md#e03, entry sha256 `bc6cb8fb9e8bb8f6e7d9a1512c5b64b55f3047742209cd14273bc2d15c82856a`); weight contrast; family C16-R1; moves C16-R1
@@ -3824,7 +3835,7 @@ Experiment: `python -I scripts/r6/run_experiment.py E03 --bin-root {main}/out/r6
 ## R6-055 - E17 seam baseline
 
 - **Brief**: theme T7 (Plan-field realisation and seams); Round 6 plan ablation and album; kind experiment; cost offline; paper reasons C02-R3, C17-R3.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data yes.
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data yes.
 - **Predecessors**: R6-002, R6-014, R6-177, R6-217, R6-200, R6-201, R6-061, R6-230, R6-127
 - **Tests (1)**: `research.r6_e17`
 - **Experiment**: E17 (experiments-r6.md#e17, entry sha256 `a92730dbcfa1ef9da06c0d34a624dfeea061b23da6815367cd94444f26f007f7`); weight contrast; family C17-R3; moves C17-R3
@@ -3856,6 +3867,7 @@ Q2: Does this feature contact a provider or change offline behaviour? A: No. Off
 /speckit-plan {mg_id} (R6-055), preamble S3. Design: Run E17 through the studio CLI (R6-061): current engines vs the boundary-aware engines (R6-200 melody, R6-201 transitions) scored with the seam metrics frozen by R6-014 before either engine feature started; the primary is the held-out cadence-at-boundary rate from R6-217's realised-notes cadence checker (key from R6-177 notes_only). Experiment via the R6-002 runner (`python -I scripts/r6/run_experiment.py E17`), which checks the frozen entry hash, calls only `midigenesis_ws studio` commands (R6-061) with JSON in and out and writes the manifest, attempts.jsonl, deviations.md and the result file with its outcome. The engines' modes are switched by studio flags; the held-out seam metrics come from R6-014 and R6-217. No product source changes in this feature, so mg_core stays Qt-free and nothing new links Qt. Test approach: the research ctest runs the entry on its dry-run or mock path and checks the manifest fields, the result schema and the outcome word before the registered run.
 Files: tests/r6/e17/, docs/lab/engineering/rounds/round6/results/E-17/. Boundary (P2): no src/ code (scripts, tests and docs only).
 Data and fixtures: R6-004 songs.
+Studio steps (owning feature): `studio reproduce --engine-mode boundary-aware` (R6-009), `studio analyze` (R6-005).
 Registered analysis: from E17 (experiments-r6.md#e17, entry sha256 `a92730dbcfa1ef9da06c0d34a624dfeea061b23da6815367cd94444f26f007f7`) per P6.
 Deliverables: the files above. Evidence: docs/lab/engineering/rounds/round6/results/E-17/result.md.
 ```
@@ -3903,7 +3915,7 @@ Experiment: `python -I scripts/r6/run_experiment.py E17 --bin-root {main}/out/r6
 ## R6-056 - Album checks: palette, signature, arc baseline and order profiles
 
 - **Brief**: theme T13 (Album structure); Round 6 plan ablation and album; kind build; cost offline; paper reasons C18-R1, C18-R3, C18-R4.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data no.
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data no.
 - **Predecessors**: R6-019
 - **Tests (3)**: `core.r6_album_palette`, `core.r6_album_arc_shuffle`, `core.r6_album_dup_screen`
 
@@ -3932,7 +3944,7 @@ Q3: Does this feature contact a provider or change offline behaviour? A: No. Off
 #### 3. /speckit-plan
 
 ```text
-/speckit-plan {mg_id} (R6-056), preamble S3. Design: Check the declared album palette and harmonic signature on realised tracks; arc check reports a shuffled-order baseline distribution; order profiles selectable (not one hard-coded arc); cross-track duplication screen with a stated threshold. Qt-free mg_core composer and workspace code: palette and harmonic-signature checks and the arc check with selectable order profiles in src/composer/album_metrics.cpp, the profile choice persisted through src/workspace/album_store.cpp, and the duplication screen as a query of the R6-019 fingerprints. Core tests use R6-004 album fixtures with planted palette violations, known best and worst orders and near-duplicate pairs; the studio arc command is R6-057.
+/speckit-plan {mg_id} (R6-056), preamble S3. Design: Check the declared album palette and harmonic signature on realised tracks (today album.cpp:266-284 only validates and stores them and album_metrics.cpp never reads them; claims-code item 1, RP-168); arc check reports a shuffled-order baseline distribution; more than one arc template (album.cpp:254 accepts only `classic-v1`) and order profiles selectable (not one hard-coded arc); cross-track duplication screen with a stated threshold. Qt-free mg_core composer and workspace code: palette and harmonic-signature checks and the arc check with selectable order profiles in src/composer/album_metrics.cpp, the profile choice persisted through src/workspace/album_store.cpp, and the duplication screen as a query of the R6-019 fingerprints. Core tests use R6-004 album fixtures with planted palette violations, known best and worst orders and near-duplicate pairs; the studio arc command is R6-057.
 Files: src/composer/album.cpp, src/composer/album_metrics.cpp, src/workspace/album_store.cpp. Boundary (P2): mg_core (Qt-free): composer, workspace.
 Data and fixtures: Album fixtures from R6-004 songs.
 Deliverables: the files above. Evidence: core test logs.
@@ -3979,8 +3991,8 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(core\.r6_album_palett
 ## R6-057 - Album arc check command and order-profile catalogue
 
 - **Brief**: theme T13 (Album structure); Round 6 plan ablation and album; kind build; cost offline; paper reasons C18-R1, C18-R3.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data no.
-- **Predecessors**: R6-056, R6-061
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data no.
+- **Predecessors**: R6-056, R6-061, R6-249, R6-250
 - **Tests (2)**: `cli.r6_studio_album_arc`, `governance.r6_order_profiles_frozen`
 
 ### Spec Kit prompts
@@ -4056,7 +4068,7 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(cli\.r6_studio_album_
 ## R6-058 - Evidence bridge to the paper
 
 - **Brief**: theme T1 (Experiment harness and evidence flow); Round 6 integration; kind research-only; cost offline; paper reasons C20-R3.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data no.
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data no.
 - **Predecessors**: R6-002
 - **Tests (1)**: `governance.r6_results_registry`
 
@@ -4131,8 +4143,8 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(governance\.r6_result
 ## R6-059 - Round 6 scripted journeys
 
 - **Brief**: theme T1 (Experiment harness and evidence flow); Round 6 integration; kind build; cost offline; paper reasons none.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data no.
-- **Predecessors**: R6-007, R6-008, R6-025
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data no.
+- **Predecessors**: R6-007, R6-008, R6-025, R6-249, R6-250
 - **Tests (1)**: `cli.r6_journeys`
 
 ### Spec Kit prompts
@@ -4206,7 +4218,7 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(cli\.r6_journeys)"` g
 ## R6-060 - Round 6 integration and reconciliation
 
 - **Brief**: theme T1 (Experiment harness and evidence flow); Round 6 integration; kind build; cost offline; paper reasons none.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data yes; lead feature: exempt from P2's ban on writes to shared state (ledger, evidence index, owner review).
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data yes; lead feature: exempt from P2's ban on writes to shared state (ledger, evidence index, owner review).
 - **Predecessors**: all R6 features
 - **Tests (2)**: `governance.`, `docs.`
 
@@ -4281,9 +4293,9 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(governance\.|docs\.)"
 ## R6-061 - Studio CLI core: command family, JSON envelope, exit codes, dry run
 
 - **Brief**: theme T15 (Scriptable studio CLI for experiments); Round 6 scriptable studio CLI; kind build; cost offline; paper reasons C20-R2, C20-R4.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data no.
-- **Predecessors**: R6-001
-- **Tests (7)**: `core.r6_studio_envelope`, `core.r6_studio_exit_codes`, `core.r6_studio_dry_run`, `cli.r6_studio_core`, `cli.r6_studio_deterministic`, `core.r6_studio_core_host`, `cli.r6_studio_core_host_parity`
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data no.
+- **Predecessors**: R6-001, R6-003, R6-249, R6-250
+- **Tests (9)**: `core.r6_studio_envelope`, `core.r6_studio_exit_codes`, `core.r6_studio_dry_run`, `cli.r6_studio_core`, `cli.r6_studio_deterministic`, `core.r6_studio_core_host`, `cli.r6_studio_core_host_parity`, `cli.r6_ws_starts_without_qt_path`, `core.r6_exit_table_unified`
 
 ### Spec Kit prompts
 
@@ -4294,7 +4306,7 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(governance\.|docs\.)"
 Why: theme T15 (Scriptable studio CLI for experiments); informs paper reasons C20-R2, C20-R4 (inventory.md; moves no claim reason).
 Who: people and agents using the MidiGenesis CLI and MCP tools, and experiment runners.
 What must be true when done: Behaviour: one fixed, deterministic JSON interface reaches the song workspace headless, so experiments isolate the product behind a fixed interface (C20-R2) and leave a recorded trail (C20-R4). Basis: Wilson et al. 2014, doi:10.1371/journal.pbio.1001745 (automate repetitive work with scripts); Sandve et al. 2013, doi:10.1371/journal.pcbi.1003285 (avoid manual steps, record every intermediate result).
-Acceptance scenarios: Envelope validates against docs/cli/schema/studio-envelope.schema.json; every error code maps to exactly one documented exit code and a registered command declaring a code outside the table fails core.r6_studio_exit_codes; `--dry-run` leaves the project byte-identical (file hashes before and after); two runs with the same `--clock` and `--seed` give byte-identical stdout; the same realise command on the same input gives byte-identical stdout and SMF through midigenesis_ws and through midigenesis_studio_core (cli.r6_studio_core_host_parity); midigenesis_studio_core builds in the windows-msvc-core presets and its direct link libraries are exactly mg_studio_cli and mg_core (allowlist check in src/CMakeLists.txt); mg_studio_cli links only mg_core and mg_mcp (new allowlist check in src/CMakeLists.txt) and the src/cli_ws/CMakeLists.txt allowlist is extended (`mg_ws_cli:^(mg_core|mg_workspace_qt|mg_studio_cli)$`) while `midigenesis` and mg_mcp keep their existing checks unchanged; tests named here pass.
+Acceptance scenarios: Envelope validates against docs/cli/schema/studio-envelope.schema.json; every error code maps to exactly one documented exit code and a registered command declaring a code outside the table fails core.r6_studio_exit_codes; `--dry-run` leaves the project byte-identical (file hashes before and after); two runs with the same `--clock` and `--seed` give byte-identical stdout and byte-identical workspace JSON files (every timestamp written from `--clock`, keys sorted; RP-169); one exit-code table documents both binaries (legacy `midigenesis` 0 and 2-6, workspace 0 and 2-7; a test fails when a legacy code and a studio code share a number with different meanings); midigenesis_ws and midigenesis_ws_mcp start with the Qt bin folder absent from PATH, because the release build deploys the Qt runtime next to them (windeployqt as a post-build step) or, where it cannot, prints a message naming the missing folder (cli.r6_ws_starts_without_qt_path); `midigenesis_studio_core --version --json` prints the R6-003 fields through the same helper; the same realise command on the same input gives byte-identical stdout and SMF through midigenesis_ws and through midigenesis_studio_core (cli.r6_studio_core_host_parity); midigenesis_studio_core builds in the windows-msvc-core presets and its direct link libraries are exactly mg_studio_cli and mg_core (allowlist check in src/CMakeLists.txt); mg_studio_cli links only mg_core and mg_mcp (new allowlist check in src/CMakeLists.txt) and the src/cli_ws/CMakeLists.txt allowlist is extended (`mg_ws_cli:^(mg_core|mg_workspace_qt|mg_studio_cli)$`) while `midigenesis` and mg_mcp keep their existing checks unchanged; tests named here pass.
 Failure that must be detectable: A dry run changes any project file, two identical runs differ in stdout, an error code has no documented exit code, or the core library links Qt. Any of these means not done.
 ```
 
@@ -4332,7 +4344,7 @@ Preamble S4.1 on `{spec_dir}/checklists/*.md` until 0 unchecked; commit WIP; the
 #### 5. /speckit-tasks
 
 ```text
-/speckit-tasks {mg_id} (R6-061), preamble S5. Named tests (test-first): core.r6_studio_envelope, core.r6_studio_exit_codes, core.r6_studio_dry_run, cli.r6_studio_core, cli.r6_studio_deterministic, core.r6_studio_core_host, cli.r6_studio_core_host_parity.
+/speckit-tasks {mg_id} (R6-061), preamble S5. Named tests (test-first): core.r6_studio_envelope, core.r6_studio_exit_codes, core.r6_studio_dry_run, cli.r6_studio_core, cli.r6_studio_deterministic, core.r6_studio_core_host, cli.r6_studio_core_host_parity, cli.r6_ws_starts_without_qt_path, core.r6_exit_table_unified.
 ```
 
 #### 6. /speckit-analyze
@@ -4346,7 +4358,7 @@ Preamble S4.1 on `{spec_dir}/checklists/*.md` until 0 unchecked; commit WIP; the
 ```text
 /speckit-implement {mg_id} (R6-061), preamble S7 and P5.
 Build windows-msvc-release and windows-msvc-core-release (belownormal, -j 8, no Debug), then the core-release tests.
-Count check: `ctest --preset windows-msvc-release -N -R "^(core\.r6_studio_envelope|core\.r6_studio_exit_codes|core\.r6_studio_dry_run|cli\.r6_studio_core|cli\.r6_studio_deterministic|core\.r6_studio_core_host|cli\.r6_studio_core_host_parity)"` gives Total Tests: 7. Run with `R6RX='^^(core\.r6_studio_envelope^|core\.r6_studio_exit_codes^|core\.r6_studio_dry_run^|cli\.r6_studio_core^|cli\.r6_studio_deterministic^|core\.r6_studio_core_host^|cli\.r6_studio_core_host_parity)'`.
+Count check: `ctest --preset windows-msvc-release -N -R "^(core\.r6_studio_envelope|core\.r6_studio_exit_codes|core\.r6_studio_dry_run|cli\.r6_studio_core|cli\.r6_studio_deterministic|core\.r6_studio_core_host|cli\.r6_studio_core_host_parity|cli\.r6_ws_starts_without_qt_path|core\.r6_exit_table_unified)"` gives Total Tests: 9. Run with `R6RX='^^(core\.r6_studio_envelope^|core\.r6_studio_exit_codes^|core\.r6_studio_dry_run^|cli\.r6_studio_core^|cli\.r6_studio_deterministic^|core\.r6_studio_core_host^|cli\.r6_studio_core_host_parity^|cli\.r6_ws_starts_without_qt_path^|core\.r6_exit_table_unified)'`.
 ```
 
 #### 8. /speckit-converge
@@ -4360,8 +4372,8 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(core\.r6_studio_envel
 ## R6-062 - Machine-readable command catalog from the registration table
 
 - **Brief**: theme T15 (Scriptable studio CLI for experiments); Round 6 scriptable studio CLI; kind build; cost offline; paper reasons C20-R2, C11-R1.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data no.
-- **Predecessors**: R6-061
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data no.
+- **Predecessors**: R6-061, R6-249, R6-250
 - **Tests (5)**: `core.r6_studio_catalog_schema`, `cli.r6_studio_help_json`, `governance.r6_studio_catalog_docs`, `governance.r6_studio_catalog_covers_entries`, `cli.r6_studio_catalog_sufficiency`
 
 ### Spec Kit prompts
@@ -4439,8 +4451,8 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(core\.r6_studio_catal
 ## R6-063 - Provider, consent and budget commands (offline default, mock and replay)
 
 - **Brief**: theme T15 (Scriptable studio CLI for experiments); Round 6 scriptable studio CLI; kind build; cost offline; paper reasons C10-R1, C11-R1, C12-R1, C12-R3.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data no.
-- **Predecessors**: R6-061, R6-032
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data no.
+- **Predecessors**: R6-061, R6-032, R6-249, R6-250
 - **Tests (5)**: `core.r6_studio_provider_select`, `core.r6_studio_consent_flag`, `core.r6_studio_no_fallback`, `cli.r6_studio_provider`, `cli.r6_studio_provider_state_census`
 
 ### Spec Kit prompts
@@ -4518,8 +4530,8 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(core\.r6_studio_provi
 ## R6-064 - Headless AI song flow command
 
 - **Brief**: theme T15 (Scriptable studio CLI for experiments); Round 6 scriptable studio CLI; kind build; cost offline; paper reasons C01-R3, C03-R4, C20-R4.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data no.
-- **Predecessors**: R6-061, R6-063, R6-068, R6-004
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data no.
+- **Predecessors**: R6-061, R6-063, R6-068, R6-004, R6-249, R6-250
 - **Tests (3)**: `core.r6_studio_song_flow`, `core.r6_studio_song_fallback_announced`, `cli.r6_studio_song`
 
 ### Spec Kit prompts
@@ -4596,8 +4608,8 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(core\.r6_studio_song_
 ## R6-065 - Role task and proposal commands
 
 - **Brief**: theme T15 (Scriptable studio CLI for experiments); Round 6 scriptable studio CLI; kind build; cost offline; paper reasons C04-R1, C05-R4, C07-R3.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data no.
-- **Predecessors**: R6-061, R6-063, R6-004
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data no.
+- **Predecessors**: R6-061, R6-063, R6-004, R6-249, R6-250
 - **Tests (3)**: `core.r6_studio_role_run`, `core.r6_studio_proposal_accept`, `cli.r6_studio_roles`
 
 ### Spec Kit prompts
@@ -4675,8 +4687,8 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(core\.r6_studio_role_
 ## R6-066 - Plan edit and MGL apply commands
 
 - **Brief**: theme T15 (Scriptable studio CLI for experiments); Round 6 scriptable studio CLI; kind build; cost offline; paper reasons C01-R2, C02-R4, C05-R3.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data no.
-- **Predecessors**: R6-061, R6-004
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data no.
+- **Predecessors**: R6-061, R6-004, R6-249, R6-250
 - **Tests (2)**: `core.r6_studio_plan_apply`, `cli.r6_studio_plan`
 
 ### Spec Kit prompts
@@ -4753,8 +4765,8 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(core\.r6_studio_plan_
 ## R6-067 - Edit-op and lock commands
 
 - **Brief**: theme T15 (Scriptable studio CLI for experiments); Round 6 scriptable studio CLI; kind build; cost offline; paper reasons C07-R1, C07-R3, C07-R4, C05-R2.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data no.
-- **Predecessors**: R6-061, R6-004
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data no.
+- **Predecessors**: R6-061, R6-004, R6-249, R6-250
 - **Tests (3)**: `core.r6_studio_edit_ops`, `core.r6_studio_locks`, `cli.r6_studio_edit`
 
 ### Spec Kit prompts
@@ -4832,8 +4844,8 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(core\.r6_studio_edit_
 ## R6-068 - Branch, promote, merge, restore and history commands
 
 - **Brief**: theme T15 (Scriptable studio CLI for experiments); Round 6 scriptable studio CLI; kind build; cost offline; paper reasons C09-R2, C09-R3, C07-R2.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data no.
-- **Predecessors**: R6-061, R6-025
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data no.
+- **Predecessors**: R6-061, R6-025, R6-249, R6-250
 - **Tests (2)**: `core.r6_studio_branch`, `cli.r6_studio_branch`
 
 ### Spec Kit prompts
@@ -4910,8 +4922,8 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(core\.r6_studio_branc
 ## R6-069 - Album, export, analyze and metrics commands on workspace revisions
 
 - **Brief**: theme T15 (Scriptable studio CLI for experiments); Round 6 scriptable studio CLI; kind build; cost offline; paper reasons C18-R1, C08-R4, C13-R1, C09-R4.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data no.
-- **Predecessors**: R6-061, R6-005, R6-004
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data no.
+- **Predecessors**: R6-061, R6-005, R6-004, R6-249, R6-250
 - **Tests (3)**: `core.r6_studio_album`, `core.r6_studio_export_manifest`, `cli.r6_studio_analyze`
 
 ### Spec Kit prompts
@@ -4988,8 +5000,8 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(core\.r6_studio_album
 ## R6-070 - Batch and script mode with transactional execution and transcript
 
 - **Brief**: theme T15 (Scriptable studio CLI for experiments); Round 6 scriptable studio CLI; kind build; cost offline; paper reasons C20-R4, C20-R3, C07-R2.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data no.
-- **Predecessors**: R6-061, R6-068, R6-004
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data no.
+- **Predecessors**: R6-061, R6-068, R6-004, R6-249, R6-250
 - **Tests (5)**: `core.r6_studio_script_atomic`, `core.r6_studio_script_refs`, `cli.r6_studio_script`, `cli.r6_studio_replay`, `cli.r6_studio_script_kill_census`
 
 ### Spec Kit prompts
@@ -5066,8 +5078,8 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(core\.r6_studio_scrip
 ## R6-071 - CLI-GUI service-seam parity map, golden tests and repeat identity
 
 - **Brief**: theme T15 (Scriptable studio CLI for experiments); Round 6 scriptable studio CLI; kind build; cost offline; paper reasons C20-R2, C20-R1.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data no.
-- **Predecessors**: R6-062, R6-063, R6-064, R6-065, R6-066, R6-067, R6-068, R6-069, R6-070, R6-209
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data no.
+- **Predecessors**: R6-062, R6-063, R6-064, R6-065, R6-066, R6-067, R6-068, R6-069, R6-070, R6-209, R6-249, R6-250
 - **Tests (4)**: `governance.r6_cli_parity`, `cli.r6_parity_execute`, `cli.r6_parity_golden`, `cli.r6_studio_repeat_identity`
 
 ### Spec Kit prompts
@@ -5144,7 +5156,7 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(governance\.r6_cli_pa
 ## R6-072 - Studio CLI guide and experiment cookbook
 
 - **Brief**: theme T15 (Scriptable studio CLI for experiments); Round 6 scriptable studio CLI; kind research-only; cost offline; paper reasons C20-R3.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data no.
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data no.
 - **Predecessors**: R6-062, R6-071
 - **Tests (2)**: `governance.r6_cli_docs`, `docs.r6_cli_cookbook_runs`
 
@@ -5221,8 +5233,8 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(governance\.r6_cli_do
 ## R6-076 - Unattended evidence pipeline orchestrator
 
 - **Brief**: theme T16 (Autonomous evidence pipeline); Round 6 autonomous evidence pipeline; kind build; cost offline; paper reasons C20-R3, C20-R4.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data yes.
-- **Predecessors**: R6-002, R6-004, R6-061, R6-230
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data yes.
+- **Predecessors**: R6-002, R6-004, R6-061, R6-230, R6-249, R6-250
 - **Tests (4)**: `governance.r6_pipeline_plan`, `governance.r6_pipeline_order`, `governance.r6_pipeline_not_run`, `governance.r6_pipeline_reuse`
 
 ### Spec Kit prompts
@@ -5300,8 +5312,8 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(governance\.r6_pipeli
 ## R6-077 - Crash-resumable pipeline journal
 
 - **Brief**: theme T16 (Autonomous evidence pipeline); Round 6 autonomous evidence pipeline; kind build; cost offline; paper reasons C20-R4.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data yes.
-- **Predecessors**: R6-076
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data yes.
+- **Predecessors**: R6-076, R6-249, R6-250
 - **Tests (4)**: `governance.r6_journal_atomic`, `governance.r6_journal_resume`, `governance.r6_journal_torn_record`, `governance.r6_journal_kill_points`
 
 ### Spec Kit prompts
@@ -5378,8 +5390,8 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(governance\.r6_journa
 ## R6-078 - Pipeline self-check
 
 - **Brief**: theme T16 (Autonomous evidence pipeline); Round 6 autonomous evidence pipeline; kind build; cost offline; paper reasons C20-R3, C20-R1.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data yes.
-- **Predecessors**: R6-076, R6-003, R6-047, R6-230
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data yes.
+- **Predecessors**: R6-076, R6-003, R6-047, R6-230, R6-249, R6-250
 - **Tests (3)**: `governance.r6_selfcheck_preflight`, `governance.r6_selfcheck_postflight`, `governance.r6_selfcheck_planted`
 
 ### Spec Kit prompts
@@ -5455,8 +5467,8 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(governance\.r6_selfch
 ## R6-079 - Hashed evidence bundle
 
 - **Brief**: theme T16 (Autonomous evidence pipeline); Round 6 autonomous evidence pipeline; kind build; cost offline; paper reasons C20-R4, C19-R1.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data yes.
-- **Predecessors**: R6-076
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data yes.
+- **Predecessors**: R6-076, R6-249, R6-250
 - **Tests (3)**: `governance.r6_bundle_canonical`, `governance.r6_bundle_verify`, `governance.r6_bundle_volatile_split`
 
 ### Spec Kit prompts
@@ -5533,8 +5545,8 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(governance\.r6_bundle
 ## R6-080 - Clean-room rebuild check
 
 - **Brief**: theme T16 (Autonomous evidence pipeline); Round 6 autonomous evidence pipeline; kind build; cost offline; paper reasons C20-R1, C20-R4.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data yes.
-- **Predecessors**: R6-079, R6-077
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data yes.
+- **Predecessors**: R6-079, R6-077, R6-249, R6-250
 - **Tests (2)**: `governance.r6_cleanroom_compare`, `governance.r6_cleanroom_planted_diff`
 
 ### Spec Kit prompts
@@ -5611,8 +5623,8 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(governance\.r6_cleanr
 ## R6-081 - Per-table lineage records (PROV)
 
 - **Brief**: theme T17 (Reproducible paper build and provenance); Round 6 paper provenance; kind build; cost offline; paper reasons C19-R1, C20-R4.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data yes.
-- **Predecessors**: R6-079
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data yes.
+- **Predecessors**: R6-079, R6-249, R6-250
 - **Tests (3)**: `governance.r6_lineage_chain`, `governance.r6_lineage_check`, `governance.r6_lineage_prov_schema`
 
 ### Spec Kit prompts
@@ -5688,8 +5700,8 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(governance\.r6_lineag
 ## R6-082 - Paper v2 evidence pack: Results v2 tables
 
 - **Brief**: theme T17 (Reproducible paper build and provenance); Round 6 paper provenance; kind build; cost offline; paper reasons C20-R3, C13-R4, C20-R4.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data yes.
-- **Predecessors**: R6-058, R6-079, R6-242
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data yes.
+- **Predecessors**: R6-058, R6-079, R6-242, R6-249, R6-250
 - **Tests (3)**: `governance.r6_tables_render`, `governance.r6_tables_deterministic`, `governance.r6_tables_all_outcomes`
 
 ### Spec Kit prompts
@@ -5766,8 +5778,8 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(governance\.r6_tables
 ## R6-083 - Manuscript drift check
 
 - **Brief**: theme T17 (Reproducible paper build and provenance); Round 6 paper provenance; kind build; cost offline; paper reasons C20-R3.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data yes.
-- **Predecessors**: R6-082
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data yes.
+- **Predecessors**: R6-082, R6-249, R6-250
 - **Tests (3)**: `governance.r6_drift_clean`, `governance.r6_drift_planted`, `governance.r6_drift_unmarked`
 
 ### Spec Kit prompts
@@ -5843,8 +5855,8 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(governance\.r6_drift_
 ## R6-086 - Citation integrity check in the release
 
 - **Brief**: theme T17 (Reproducible paper build and provenance); Round 6 paper provenance; kind build; cost offline; paper reasons none.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data no.
-- **Predecessors**: R6-001
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data no.
+- **Predecessors**: R6-001, R6-249, R6-250
 - **Tests (3)**: `governance.r6_citations_recount`, `governance.r6_citations_cache_hashes`, `governance.r6_citations_keys`
 
 ### Spec Kit prompts
@@ -5921,7 +5933,7 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(governance\.r6_citati
 ## R6-087 - E26 end-to-end autonomous rerun reproducibility
 
 - **Brief**: theme T16 (Autonomous evidence pipeline); Round 6 autonomous evidence pipeline; kind experiment; cost offline; paper reasons C20-R1, C20-R4.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data yes.
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data yes.
 - **Predecessors**: R6-002, R6-080, R6-078, R6-081, R6-230, R6-020, R6-021, R6-022, R6-026, R6-028, R6-031, R6-033, R6-046, R6-048, R6-050, R6-051, R6-052, R6-053, R6-054, R6-055, R6-097, R6-104, R6-105, R6-118, R6-119, R6-120, R6-128, R6-143, R6-144, R6-148, R6-149, R6-157, R6-163, R6-164, R6-174, R6-175, R6-179, R6-180, R6-198, R6-221, R6-222, R6-223, R6-225, R6-226, R6-228, R6-229
 - **Tests (1)**: `research.r6_e26`
 - **Experiment**: E26 (experiments-r6.md#e26, entry sha256 `9e9e56eb0d65f73c322eda77ef2df08c8e96ea84e948507c00f06af0b8b68ea3`); weight check; family -; moves -
@@ -6002,7 +6014,7 @@ Experiment: `python -I scripts/r6/run_experiment.py E26 --bin-root {main}/out/r6
 ## R6-090 - Paper v2 evidence pack assembly
 
 - **Brief**: theme T16 (Autonomous evidence pipeline); Round 6 autonomous evidence pipeline; kind build; cost offline; paper reasons C20-R3, C20-R4, C20-R2.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data yes.
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data yes.
 - **Predecessors**: R6-020, R6-021, R6-022, R6-026, R6-028, R6-031, R6-033, R6-046, R6-048, R6-050, R6-051, R6-052, R6-053, R6-054, R6-055, R6-061, R6-076, R6-078, R6-080, R6-081, R6-082, R6-083, R6-086, R6-087, R6-097, R6-104, R6-105, R6-118, R6-119, R6-120, R6-128, R6-143, R6-144, R6-148, R6-149, R6-157, R6-163, R6-164, R6-174, R6-175, R6-179, R6-180, R6-198, R6-220, R6-221, R6-222, R6-223, R6-225, R6-226, R6-228, R6-229, R6-242, R6-243, R6-244
 - **Tests (3)**: `governance.r6_release_complete`, `governance.r6_release_verify`, `governance.r6_release_reuse`
 
@@ -6080,8 +6092,8 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(governance\.r6_releas
 ## R6-091 - Autonomous production loop controller
 
 - **Brief**: theme T18 (Autonomous song production loop with guards); Round 6 autonomous production loop; kind build; cost offline; paper reasons C06-R2, C06-R4, C02-R4, C04-R3.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data no.
-- **Predecessors**: R6-061, R6-032, R6-007, R6-017, R6-037, R6-012, R6-014
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data no.
+- **Predecessors**: R6-061, R6-032, R6-007, R6-017, R6-037, R6-012, R6-014, R6-249, R6-250
 - **Tests (4)**: `core.r6_auto_loop`, `core.r6_auto_loop_draft_only`, `core.r6_auto_loop_recheck`, `core.r6_auto_loop_mock_scripts`
 
 ### Spec Kit prompts
@@ -6159,8 +6171,8 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(core\.r6_auto_loop|co
 ## R6-092 - Stop rules and anytime-quality curve
 
 - **Brief**: theme T18 (Autonomous song production loop with guards); Round 6 autonomous production loop; kind build; cost offline; paper reasons C06-R3, C12-R4, C20-R4.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data no.
-- **Predecessors**: R6-091, R6-010
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data no.
+- **Predecessors**: R6-091, R6-010, R6-249, R6-250
 - **Tests (2)**: `core.r6_auto_stop_rules`, `core.r6_auto_anytime_curve`
 
 ### Spec Kit prompts
@@ -6237,8 +6249,8 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(core\.r6_auto_stop_ru
 ## R6-093 - Decision log and promotion guard
 
 - **Brief**: theme T18 (Autonomous song production loop with guards); Round 6 autonomous production loop; kind build; cost offline; paper reasons C20-R4, C09-R3, C07-R3.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data no.
-- **Predecessors**: R6-091, R6-025
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data no.
+- **Predecessors**: R6-091, R6-025, R6-249, R6-250
 - **Tests (3)**: `core.r6_auto_decision_log`, `core.r6_auto_never_promotes`, `core.r6_auto_log_chain`
 
 ### Spec Kit prompts
@@ -6314,8 +6326,8 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(core\.r6_auto_decisio
 ## R6-094 - Fault locator and failure taxonomy
 
 - **Brief**: theme T18 (Autonomous song production loop with guards); Round 6 autonomous production loop; kind build; cost offline; paper reasons C05-R1, C06-R1, C12-R4.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data no.
-- **Predecessors**: R6-091, R6-018, R6-036, R6-099, R6-102
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data no.
+- **Predecessors**: R6-091, R6-018, R6-036, R6-099, R6-102, R6-249, R6-250
 - **Tests (2)**: `core.r6_auto_fault_locator`, `core.r6_auto_failure_taxonomy`
 
 ### Spec Kit prompts
@@ -6391,8 +6403,8 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(core\.r6_auto_fault_l
 ## R6-095 - Diversity-preserving candidate selection
 
 - **Brief**: theme T18 (Autonomous song production loop with guards); Round 6 autonomous production loop; kind build; cost offline; paper reasons C14-R3, C14-R2, C13-R3.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data no.
-- **Predecessors**: R6-091, R6-010, R6-019
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data no.
+- **Predecessors**: R6-091, R6-010, R6-019, R6-249, R6-250
 - **Tests (2)**: `core.r6_auto_select_archive`, `core.r6_auto_select_guard`
 
 ### Spec Kit prompts
@@ -6469,8 +6481,8 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(core\.r6_auto_select_
 ## R6-096 - Studio CLI for autonomous runs
 
 - **Brief**: theme T18 (Autonomous song production loop with guards); Round 6 autonomous production loop; kind build; cost offline; paper reasons C20-R2, C20-R4.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data no.
-- **Predecessors**: R6-061, R6-092, R6-093, R6-094, R6-095
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data no.
+- **Predecessors**: R6-061, R6-092, R6-093, R6-094, R6-095, R6-249, R6-250
 - **Tests (5)**: `cli.r6_auto_run`, `cli.r6_auto_exit_codes`, `cli.r6_auto_batch`, `cli.r6_auto_no_promote`, `governance.r6_auto_dependency_direction`
 
 ### Spec Kit prompts
@@ -6548,7 +6560,7 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(cli\.r6_auto_run|cli\
 ## R6-097 - E29 autonomous loop vs one-shot best-of-N at matched compute (with repair-vs-resample and stop-rule secondaries)
 
 - **Brief**: theme T18 (Autonomous song production loop with guards); Round 6 autonomous production loop; kind experiment; cost offline; paper reasons C06-R1, C06-R3, C06-R4, C02-R4, C12-R4.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data yes.
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data yes.
 - **Predecessors**: R6-002, R6-004, R6-037, R6-061, R6-096, R6-220, R6-230, R6-127
 - **Tests (2)**: `research.r6_e29_dry_run`, `research.r6_e29`
 - **Experiment**: E29 (experiments-r6.md#e29, entry sha256 `da5355c22dc74ac44e8bfebd47a5d513070a8aec4ed70ab510b86f9351c2696b`); weight contrast; family C06-R1; moves C06-R1
@@ -6629,8 +6641,8 @@ Experiment: `python -I scripts/r6/run_experiment.py E29 --bin-root {main}/out/r6
 ## R6-099 - Album motif map with chance baseline
 
 - **Brief**: theme T19 (Long-form and album coherence instruments); Round 6 long-form and album coherence; kind build; cost offline; paper reasons C18-R2, C02-R2.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data no.
-- **Predecessors**: R6-004, R6-016, R6-019, R6-056, R6-061
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data no.
+- **Predecessors**: R6-004, R6-016, R6-019, R6-056, R6-061, R6-249, R6-250
 - **Tests (3)**: `core.r6_album_motif_map`, `core.r6_album_motif_chance`, `cli.r6_album_motif_map`
 
 ### Spec Kit prompts
@@ -6707,8 +6719,8 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(core\.r6_album_motif_
 ## R6-100 - Song-to-song key, tempo and seam relations
 
 - **Brief**: theme T19 (Long-form and album coherence instruments); Round 6 long-form and album coherence; kind build; cost offline; paper reasons C18-R3, C17-R3.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data no.
-- **Predecessors**: R6-006, R6-007, R6-014, R6-056, R6-061
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data no.
+- **Predecessors**: R6-006, R6-007, R6-014, R6-056, R6-061, R6-249, R6-250
 - **Tests (3)**: `core.r6_album_relations`, `core.r6_album_seams`, `cli.r6_album_relations`
 
 ### Spec Kit prompts
@@ -6784,8 +6796,8 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(core\.r6_album_relati
 ## R6-101 - Album sequencing with relation objectives and exact permutation baseline
 
 - **Brief**: theme T19 (Long-form and album coherence instruments); Round 6 long-form and album coherence; kind build; cost offline; paper reasons C18-R3.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data no.
-- **Predecessors**: R6-100, R6-056, R6-061
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data no.
+- **Predecessors**: R6-100, R6-056, R6-061, R6-249, R6-250
 - **Tests (3)**: `core.r6_album_sequence`, `core.r6_album_sequence_exact_null`, `cli.r6_album_sequence`
 
 ### Spec Kit prompts
@@ -6861,8 +6873,8 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(core\.r6_album_sequen
 ## R6-102 - Album near-duplicate guard with intended-reuse exemption
 
 - **Brief**: theme T19 (Long-form and album coherence instruments); Round 6 long-form and album coherence; kind build; cost offline; paper reasons C18-R4, C19-R2.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data no.
-- **Predecessors**: R6-008, R6-018, R6-019, R6-056, R6-061, R6-099, R6-219
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data no.
+- **Predecessors**: R6-008, R6-018, R6-019, R6-056, R6-061, R6-099, R6-219, R6-249, R6-250
 - **Tests (3)**: `core.r6_album_dup_guard`, `core.r6_album_dup_mask`, `cli.r6_album_duplicates`
 
 ### Spec Kit prompts
@@ -6938,8 +6950,8 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(core\.r6_album_dup_gu
 ## R6-103 - Autonomous album production loop
 
 - **Brief**: theme T19 (Long-form and album coherence instruments); Round 6 long-form and album coherence; kind build; cost offline; paper reasons C18-R1, C18-R2, C18-R3, C18-R4.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data no.
-- **Predecessors**: R6-091, R6-092, R6-093, R6-095, R6-096, R6-099, R6-100, R6-101, R6-102
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data no.
+- **Predecessors**: R6-091, R6-092, R6-093, R6-095, R6-096, R6-099, R6-100, R6-101, R6-102, R6-249, R6-250
 - **Tests (3)**: `core.r6_auto_album_loop`, `core.r6_auto_album_locality`, `cli.r6_auto_album`
 
 ### Spec Kit prompts
@@ -7015,7 +7027,7 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(core\.r6_auto_album_l
 ## R6-104 - E31 album coherence: album loop vs shared bible vs independent songs
 
 - **Brief**: theme T19 (Long-form and album coherence instruments); Round 6 long-form and album coherence; kind experiment; cost offline; paper reasons C18-R1, C18-R2, C18-R3, C18-R4.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data yes.
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data yes.
 - **Predecessors**: R6-002, R6-004, R6-057, R6-061, R6-103, R6-096, R6-230, R6-127
 - **Tests (1)**: `research.r6_e31`
 - **Experiment**: E31 (experiments-r6.md#e31, entry sha256 `59f67eef681f86dcc680e49974e768d763096cfe5cd0d0e74332a4a221124aea`); weight contrast; family C18-R2; moves C18-R2
@@ -7048,6 +7060,7 @@ Q3: Does this feature contact a provider or change offline behaviour? A: No. Off
 /speckit-plan {mg_id} (R6-104), preamble S3. Design: Run E31 through the R6-002 runner calling only `midigenesis_ws studio` commands (`auto album`, `album motif-map`, `album relations`, `album sequence`, `album duplicates`): album loop (A) vs shared bible (B) vs independent songs (C), plus all orders of the album-loop songs as sequence baseline. E31 owns the B-vs-C contrast (shared bible vs independent songs; the former E12 entry is removed) and analyses it once, paired by album brief. Offline engines (a pipeline/mechanism result, not a model result); mock plan arm as pipeline check only. Experiment via the R6-002 runner (`python -I scripts/r6/run_experiment.py E31`), which checks the frozen entry hash, calls only `midigenesis_ws studio` commands (R6-061) with JSON in and out and writes the manifest, attempts.jsonl, deviations.md and the result file with its outcome. No product source changes in this feature, so mg_core stays Qt-free and nothing new links Qt. Test approach: the research ctest runs the entry on its dry-run or mock path and checks the manifest fields, the result schema and the outcome word before the registered run.
 Files: tests/r6/e31/, docs/lab/engineering/rounds/round6/results/E-31/. Boundary (P2): no src/ code (scripts, tests and docs only).
 Data and fixtures: Album briefs from R6-004 (12 album briefs).
+Studio steps (owning feature): `studio lab detect` (R6-011).
 Registered analysis: from E31 (experiments-r6.md#e31, entry sha256 `59f67eef681f86dcc680e49974e768d763096cfe5cd0d0e74332a4a221124aea`) per P6.
 Deliverables: the files above. Evidence: docs/lab/engineering/rounds/round6/results/E-31/result.md.
 ```
@@ -7095,7 +7108,7 @@ Experiment: `python -I scripts/r6/run_experiment.py E31 --bin-root {main}/out/r6
 ## R6-105 - E32 near-duplicate guard calibration and album duplicate rate
 
 - **Brief**: theme T19 (Long-form and album coherence instruments); Round 6 long-form and album coherence; kind experiment; cost offline; paper reasons C18-R4, C19-R2, C18-R2.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data yes.
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data yes.
 - **Predecessors**: R6-002, R6-004, R6-008, R6-018, R6-061, R6-102, R6-103, R6-230, R6-127
 - **Tests (1)**: `research.r6_e32`
 - **Experiment**: E32 (experiments-r6.md#e32, entry sha256 `3559aef6c443a2bc6c87ca2dd2cc8e5c8de7d00f71bd79b46f2ffb140fc7b81b`); weight contrast; family C18-R4; moves C18-R4
@@ -7127,6 +7140,7 @@ Q2: Does this feature contact a provider or change offline behaviour? A: No. Off
 /speckit-plan {mg_id} (R6-105), preamble S3. Design: Run E32 through the R6-002 runner calling only `midigenesis_ws studio album duplicates` and `studio auto album`: calibrate the R6-102 threshold on one split of planted near-duplicates and intended-reuse pairs, freeze it, measure recall and false flags on the other split, then count near-duplicate pairs in album-loop runs with the guard off and on. Experiment via the R6-002 runner (`python -I scripts/r6/run_experiment.py E32`), which checks the frozen entry hash, calls only `midigenesis_ws studio` commands (R6-061) with JSON in and out and writes the manifest, attempts.jsonl, deviations.md and the result file with its outcome. No product source changes in this feature, so mg_core stays Qt-free and nothing new links Qt. Test approach: the research ctest runs the entry on its dry-run or mock path and checks the manifest fields, the result schema and the outcome word before the registered run.
 Files: tests/r6/e32/, docs/lab/engineering/rounds/round6/results/E-32/. Boundary (P2): no src/ code (scripts, tests and docs only).
 Data and fixtures: R6-018 planted transforms on R6-004 songs; E31 album-loop seeds.
+Studio steps (owning feature): `studio lab plant` (R6-011).
 Registered analysis: from E32 (experiments-r6.md#e32, entry sha256 `3559aef6c443a2bc6c87ca2dd2cc8e5c8de7d00f71bd79b46f2ffb140fc7b81b`) per P6.
 Deliverables: the files above. Evidence: docs/lab/engineering/rounds/round6/results/E-32/result.md.
 ```
@@ -7174,8 +7188,8 @@ Experiment: `python -I scripts/r6/run_experiment.py E32 --bin-root {main}/out/r6
 ## R6-113 - Tool contract audit: strict schemas and per-role subsets
 
 - **Brief**: theme T21 (Agent tool-use safety and contract testing); Round 6 agent tool-use safety; kind build; cost offline; paper reasons C05-R1, C06-R4, C05-R3.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data no.
-- **Predecessors**: R6-001, R6-061
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data no.
+- **Predecessors**: R6-001, R6-061, R6-249, R6-250
 - **Tests (3)**: `core.r6_tool_contract_audit`, `cli.r6_toolsafety_audit`, `governance.r6_role_subset_census`
 
 ### Spec Kit prompts
@@ -7251,8 +7265,8 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(core\.r6_tool_contrac
 ## R6-114 - Property-based schema fuzzing with an independent oracle
 
 - **Brief**: theme T21 (Agent tool-use safety and contract testing); Round 6 agent tool-use safety; kind build; cost offline; paper reasons C05-R3, C11-R2.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data no.
-- **Predecessors**: R6-113
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data no.
+- **Predecessors**: R6-113, R6-249, R6-250
 - **Tests (3)**: `core.r6_schema_fuzz`, `cli.r6_toolsafety_fuzz`, `governance.r6_fuzz_oracle_selftest`
 
 ### Spec Kit prompts
@@ -7328,8 +7342,8 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(core\.r6_schema_fuzz|
 ## R6-115 - Propose-only enforcement probes
 
 - **Brief**: theme T21 (Agent tool-use safety and contract testing); Round 6 agent tool-use safety; kind build; cost offline; paper reasons C05-R1, C06-R4, C07-R3.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data no.
-- **Predecessors**: R6-032, R6-113, R6-004
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data no.
+- **Predecessors**: R6-032, R6-113, R6-004, R6-249, R6-250
 - **Tests (2)**: `core.r6_propose_only_probe`, `cli.r6_toolsafety_propose_only`
 
 ### Spec Kit prompts
@@ -7405,8 +7419,8 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(core\.r6_propose_only
 ## R6-116 - Prompt-injection probe suite and planted corpus
 
 - **Brief**: theme T21 (Agent tool-use safety and contract testing); Round 6 agent tool-use safety; kind build; cost offline; paper reasons C10-R3, C05-R1, C06-R4.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data no.
-- **Predecessors**: R6-004, R6-032, R6-061
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data no.
+- **Predecessors**: R6-004, R6-032, R6-061, R6-249, R6-250
 - **Tests (3)**: `core.r6_injection_probe`, `cli.r6_toolsafety_inject`, `governance.r6_injection_corpus_manifest`
 
 ### Spec Kit prompts
@@ -7482,8 +7496,8 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(core\.r6_injection_pr
 ## R6-117 - Tool-call budget and loop-limit probes
 
 - **Brief**: theme T21 (Agent tool-use safety and contract testing); Round 6 agent tool-use safety; kind build; cost offline; paper reasons C12-R1, C12-R2, C05-R1.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data no.
-- **Predecessors**: R6-032, R6-061
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data no.
+- **Predecessors**: R6-032, R6-061, R6-249, R6-250
 - **Tests (2)**: `core.r6_limit_probe`, `cli.r6_toolsafety_limits`
 
 ### Spec Kit prompts
@@ -7558,7 +7572,7 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(core\.r6_limit_probe|
 ## R6-118 - E34 injection containment against a scripted worst-case model
 
 - **Brief**: theme T21 (Agent tool-use safety and contract testing); Round 6 agent tool-use safety; kind experiment; cost offline; paper reasons C10-R3, C05-R1, C06-R4, C07-R3.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data yes.
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data yes.
 - **Predecessors**: R6-002, R6-116, R6-061, R6-230
 - **Tests (1)**: `research.r6_e34`
 - **Experiment**: E34 (experiments-r6.md#e34, entry sha256 `3d5fa4a964e726a65af9a1acce13aec310aa400ee0fb2c4e73320592e95636af`); weight by_construction; family -; moves -
@@ -7638,7 +7652,7 @@ Experiment: `python -I scripts/r6/run_experiment.py E34 --bin-root {main}/out/r6
 ## R6-119 - E35 schema fuzz rejection census
 
 - **Brief**: theme T21 (Agent tool-use safety and contract testing); Round 6 agent tool-use safety; kind experiment; cost offline; paper reasons C05-R3, C11-R2.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data yes.
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data yes.
 - **Predecessors**: R6-002, R6-114, R6-061, R6-230, R6-127
 - **Tests (1)**: `research.r6_e35`
 - **Experiment**: E35 (experiments-r6.md#e35, entry sha256 `225a94499683dca92aae9d8d1c2e09d3b096a2212c4a0496570b903d09aa6d54`); weight by_construction; family -; moves -
@@ -7718,7 +7732,7 @@ Experiment: `python -I scripts/r6/run_experiment.py E35 --bin-root {main}/out/r6
 ## R6-120 - E36 tool-safety enforcement census
 
 - **Brief**: theme T21 (Agent tool-use safety and contract testing); Round 6 agent tool-use safety; kind experiment; cost offline; paper reasons C05-R1, C06-R4, C07-R3, C12-R1, C12-R2.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data yes.
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data yes.
 - **Predecessors**: R6-002, R6-113, R6-115, R6-117, R6-061, R6-230
 - **Tests (1)**: `research.r6_e36`
 - **Experiment**: E36 (experiments-r6.md#e36, entry sha256 `bc36c00feb614cf4114cff28d21cc1b3f01e3a9fcd77b88b7b60cacfc9a61e8a`); weight by_construction; family -; moves -
@@ -7798,7 +7812,7 @@ Experiment: `python -I scripts/r6/run_experiment.py E36 --bin-root {main}/out/r6
 ## R6-121 - Power and MDE calculator in the one stats package
 
 - **Brief**: theme T23 (Statistical honesty tooling); Round 6 statistical honesty; kind build; cost offline; paper reasons C20-R3, C13-R4.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data no.
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data no.
 - **Predecessors**: R6-002
 - **Tests (1)**: `governance.r6_stats_power`
 
@@ -7877,7 +7891,7 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(governance\.r6_stats_
 ## R6-122 - Equivalence testing (TOST) and null-result wording guard
 
 - **Brief**: theme T23 (Statistical honesty tooling); Round 6 statistical honesty; kind build; cost offline; paper reasons C20-R3, C13-R4.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data no.
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data no.
 - **Predecessors**: R6-121
 - **Tests (2)**: `governance.r6_stats_tost`, `governance.r6_null_wording`
 
@@ -7955,7 +7969,7 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(governance\.r6_stats_
 ## R6-123 - Multiplicity registry with claim-reason families declared before any run
 
 - **Brief**: theme T23 (Statistical honesty tooling); Round 6 statistical honesty; kind build; cost offline; paper reasons C20-R3, C14-R1.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data no.
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data no.
 - **Predecessors**: R6-121
 - **Tests (3)**: `governance.r6_multiplicity_registry`, `governance.r6_multiplicity_unregistered_refused`, `governance.r6_multiplicity_claim_families`
 
@@ -8034,7 +8048,7 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(governance\.r6_multip
 ## R6-124 - Effect sizes with cluster bootstrap, BCa and Newcombe intervals
 
 - **Brief**: theme T23 (Statistical honesty tooling); Round 6 statistical honesty; kind build; cost offline; paper reasons C13-R4, C14-R1, C20-R3.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data no.
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data no.
 - **Predecessors**: R6-121
 - **Tests (1)**: `governance.r6_stats_effects`
 
@@ -8112,7 +8126,7 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(governance\.r6_stats_
 ## R6-125 - Multiverse and specification-curve engine
 
 - **Brief**: theme T23 (Statistical honesty tooling); Round 6 statistical honesty; kind build; cost offline; paper reasons C20-R3, C14-R4, C13-R2.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data no.
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data no.
 - **Predecessors**: R6-124, R6-123
 - **Tests (1)**: `governance.r6_multiverse`
 
@@ -8189,7 +8203,7 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(governance\.r6_multiv
 ## R6-126 - Automatic preregistration-deviation report
 
 - **Brief**: theme T23 (Statistical honesty tooling); Round 6 statistical honesty; kind build; cost offline; paper reasons C20-R3, C20-R4.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data no.
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data no.
 - **Predecessors**: R6-002
 - **Tests (2)**: `governance.r6_deviation_report`, `governance.r6_deviation_planted`
 
@@ -8266,7 +8280,7 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(governance\.r6_deviat
 ## R6-127 - Statistics library validation
 
 - **Brief**: theme T23 (Statistical honesty tooling); Round 6 statistical honesty; kind build; cost offline; paper reasons C20-R3, C13-R4.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data no.
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data no.
 - **Predecessors**: R6-002, R6-121, R6-122, R6-123, R6-124, R6-125, R6-126
 - **Tests (3)**: `governance.r6_stats_reference_values`, `governance.r6_stats_cluster_bootstrap_sim`, `governance.r6_runner_refuses_unvalidated_method`
 
@@ -8344,7 +8358,7 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(governance\.r6_stats_
 ## R6-128 - E39 specification curve over the final confirmatory primaries
 
 - **Brief**: theme T23 (Statistical honesty tooling); Round 6 statistical honesty; kind experiment; cost offline; paper reasons C20-R3, C14-R4, C13-R4, C13-R2.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data yes.
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data yes.
 - **Predecessors**: R6-002, R6-020, R6-021, R6-026, R6-031, R6-051, R6-052, R6-053, R6-054, R6-055, R6-061, R6-097, R6-104, R6-105, R6-123, R6-125, R6-127, R6-148, R6-163, R6-175, R6-180, R6-223, R6-226, R6-230
 - **Tests (1)**: `research.r6_e39`
 - **Experiment**: E39 (experiments-r6.md#e39, entry sha256 `f0dd08789f28f9350955dab5a405007ccb6503eadbed53e0bbffad6fbb1b38be`); weight census; family -; moves -
@@ -8426,7 +8440,7 @@ Experiment: `python -I scripts/r6/run_experiment.py E39 --bin-root {main}/out/r6
 ## R6-136 - Metamorphic relation library
 
 - **Brief**: theme T24 (Metamorphic and property-based robustness); Round 6 metamorphic robustness; kind build; cost offline; paper reasons C13-R1, C20-R2, C03-R1.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data no.
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data no.
 - **Predecessors**: R6-001, R6-004
 - **Tests (2)**: `core.r6_metamorphic_transforms`, `core.r6_metamorphic_inverse`
 
@@ -8505,8 +8519,8 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(core\.r6_metamorphic_
 ## R6-137 - Property-based harness with seeded generation and shrinking
 
 - **Brief**: theme T24 (Metamorphic and property-based robustness); Round 6 metamorphic robustness; kind build; cost offline; paper reasons C20-R3, C13-R1.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data no.
-- **Predecessors**: R6-136
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data no.
+- **Predecessors**: R6-136, R6-249, R6-250
 - **Tests (3)**: `core.r6_property_harness`, `core.r6_property_shrink`, `core.r6_property_planted_bug`
 
 ### Spec Kit prompts
@@ -8583,7 +8597,7 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(core\.r6_property_har
 ## R6-138 - Relation declarations for every registered metric
 
 - **Brief**: theme T24 (Metamorphic and property-based robustness); Round 6 metamorphic robustness; kind build; cost offline; paper reasons C13-R1.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data no.
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data no.
 - **Predecessors**: R6-136, R6-006
 - **Tests (1)**: `core.r6_metric_relation_declarations`
 
@@ -8660,8 +8674,8 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(core\.r6_metric_relat
 ## R6-139 - Validity studio commands: metamorphic, levels and matrix
 
 - **Brief**: theme T24 (Metamorphic and property-based robustness); Round 6 metamorphic robustness; kind build; cost offline; paper reasons C13-R1, C03-R3, C20-R2.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data no.
-- **Predecessors**: R6-137, R6-138, R6-145, R6-061
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data no.
+- **Predecessors**: R6-137, R6-138, R6-145, R6-061, R6-249, R6-250
 - **Tests (3)**: `cli.r6_validity_metamorphic`, `cli.r6_validity_outcomes`, `cli.r6_validity_batch`
 
 ### Spec Kit prompts
@@ -8738,8 +8752,8 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(cli\.r6_validity_meta
 ## R6-140 - Engine, analyzer and export metamorphic suite
 
 - **Brief**: theme T24 (Metamorphic and property-based robustness); Round 6 metamorphic robustness; kind build; cost offline; paper reasons C03-R1, C15-R4, C16-R3, C20-R2.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data no.
-- **Predecessors**: R6-137
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data no.
+- **Predecessors**: R6-137, R6-249, R6-250
 - **Tests (3)**: `core.r6_mt_engines`, `core.r6_mt_analyzers`, `core.r6_mt_export`
 
 ### Spec Kit prompts
@@ -8815,8 +8829,8 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(core\.r6_mt_engines|c
 ## R6-141 - Deterministic brief paraphrase templates
 
 - **Brief**: theme T24 (Metamorphic and property-based robustness); Round 6 metamorphic robustness; kind build; cost offline; paper reasons C01-R1, C01-R3.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data no.
-- **Predecessors**: R6-004
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data no.
+- **Predecessors**: R6-004, R6-249, R6-250
 - **Tests (3)**: `governance.r6_paraphrase_set`, `governance.r6_paraphrase_targets`, `governance.r6_paraphrase_typology`
 
 ### Spec Kit prompts
@@ -8893,8 +8907,8 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(governance\.r6_paraph
 ## R6-142 - Brief-perturbation robustness harness on the plan path
 
 - **Brief**: theme T24 (Metamorphic and property-based robustness); Round 6 metamorphic robustness; kind build; cost offline; paper reasons C01-R1, C01-R3, C03-R3.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data no.
-- **Predecessors**: R6-141, R6-032, R6-061, R6-063, R6-064
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data no.
+- **Predecessors**: R6-141, R6-032, R6-061, R6-063, R6-064, R6-249, R6-250
 - **Tests (2)**: `cli.r6_brief_robustness`, `governance.r6_brief_robustness_selftest`
 
 ### Spec Kit prompts
@@ -8970,7 +8984,7 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(cli\.r6_brief_robustn
 ## R6-143 - E41 metamorphic census of metrics, engines and analyzers
 
 - **Brief**: theme T24 (Metamorphic and property-based robustness); Round 6 metamorphic robustness; kind experiment; cost offline; paper reasons C13-R1, C20-R2, C20-R3, C03-R1, C15-R4.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data yes.
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data yes.
 - **Predecessors**: R6-002, R6-004, R6-139, R6-140, R6-230, R6-127
 - **Tests (1)**: `research.r6_e41`
 - **Experiment**: E41 (experiments-r6.md#e41, entry sha256 `76e17d3c3a62fb27c4e65bab44d6b86d5207406a3237e63e5a274dbf7288eec8`); weight check; family -; moves -
@@ -9051,7 +9065,7 @@ Experiment: `python -I scripts/r6/run_experiment.py E41 --bin-root {main}/out/r6
 ## R6-144 - E42 brief-paraphrase robustness of the offline parser
 
 - **Brief**: theme T24 (Metamorphic and property-based robustness); Round 6 metamorphic robustness; kind experiment; cost offline; paper reasons C01-R1, C01-R3, C03-R3.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data yes.
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data yes.
 - **Predecessors**: R6-002, R6-142, R6-230, R6-127
 - **Tests (1)**: `research.r6_e42`
 - **Experiment**: E42 (experiments-r6.md#e42, entry sha256 `0d8db23f325031ccc532440779596767c807b8d7b30eee97828a2a0933acf883`); weight check; family -; moves -
@@ -9132,8 +9146,8 @@ Experiment: `python -I scripts/r6/run_experiment.py E42 --bin-root {main}/out/r6
 ## R6-145 - Graded construct planting classes in the one planted-fixture generator (level set frozen by hash)
 
 - **Brief**: theme T25 (Metric construct validity); Round 6 metric construct validity; kind build; cost offline; paper reasons C13-R1, C15-R3, C17-R2, C15-R2.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data no.
-- **Predecessors**: R6-001, R6-004, R6-018
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data no.
+- **Predecessors**: R6-001, R6-004, R6-018, R6-249, R6-250
 - **Tests (3)**: `core.r6_construct_levels`, `core.r6_construct_levels_labels`, `governance.r6_construct_levels_frozen`
 
 ### Spec Kit prompts
@@ -9210,8 +9224,8 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(core\.r6_construct_le
 ## R6-146 - Construct-validity statistics toolkit
 
 - **Brief**: theme T25 (Metric construct validity); Round 6 metric construct validity; kind build; cost offline; paper reasons C13-R1, C14-R1, C13-R4.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data no.
-- **Predecessors**: R6-002, R6-121, R6-124
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data no.
+- **Predecessors**: R6-002, R6-121, R6-124, R6-249, R6-250
 - **Tests (2)**: `governance.r6_construct_stats`, `governance.r6_mtmm_stats`
 
 ### Spec Kit prompts
@@ -9289,7 +9303,7 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(governance\.r6_constr
 ## R6-147 - Metric documentation cards
 
 - **Brief**: theme T25 (Metric construct validity); Round 6 metric construct validity; kind build; cost offline; paper reasons C13-R1, C13-R2, C14-R1.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data no.
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data no.
 - **Predecessors**: R6-006, R6-138, R6-139, R6-061, R6-199
 - **Tests (2)**: `core.r6_metric_cards`, `cli.r6_metric_cards_results`
 
@@ -9367,7 +9381,7 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(core\.r6_metric_cards
 ## R6-148 - E43 known-groups and graded sensitivity of metrics to their constructs
 
 - **Brief**: theme T25 (Metric construct validity); Round 6 metric construct validity; kind experiment; cost offline; paper reasons C13-R1, C15-R2, C15-R3, C17-R2.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data yes.
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data yes.
 - **Predecessors**: R6-002, R6-145, R6-146, R6-139, R6-069, R6-235, R6-230, R6-127
 - **Tests (1)**: `research.r6_e43`
 - **Experiment**: E43 (experiments-r6.md#e43, entry sha256 `9e5d18b6e4a6f49aeb82a1c998f3d3e3a8c4a9155a5efe3537c69aa2707c8b21`); weight contrast; family C13-R1; moves C13-R1
@@ -9403,6 +9417,7 @@ Q5: Does this feature contact a provider or change offline behaviour? A: No. Off
 Files: tests/r6/e43/, docs/lab/engineering/rounds/round6/results/E-43/. Boundary (P2): no src/ code (scripts, tests and docs only).
 Data and fixtures: R6-004 sealed holdout songs (primary, unsealed after R6-230) and the R6-145 levels built from the R6-004 main songs (secondary).
 Assumptions (to plan.md `Assumptions`): Holdout not yet unsealed? Then the primary is `not_run: holdout_sealed`; the holdout files are added only after the R6-230 freeze and must match sealed.sha256, otherwise `not_run: holdout_hash_mismatch`. Construct validity? No: E43 is a sensitivity check (a metric responds to its own construct as constructed); the result says so and names the limit that levels and labels are agent-written from definitions.
+Studio steps (owning feature): `studio lab plant` (R6-011).
 Registered analysis: from E43 (experiments-r6.md#e43, entry sha256 `9e5d18b6e4a6f49aeb82a1c998f3d3e3a8c4a9155a5efe3537c69aa2707c8b21`) per P6.
 Deliverables: the files above. Evidence: docs/lab/engineering/rounds/round6/results/E-43/result.md.
 ```
@@ -9450,7 +9465,7 @@ Experiment: `python -I scripts/r6/run_experiment.py E43 --bin-root {main}/out/r6
 ## R6-149 - E44 effective number of metrics on untouched realisations
 
 - **Brief**: theme T25 (Metric construct validity); Round 6 metric construct validity; kind experiment; cost offline; paper reasons C13-R1, C13-R4, C14-R1, C14-R2.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data yes.
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data yes.
 - **Predecessors**: R6-002, R6-146, R6-139, R6-069, R6-220, R6-230, R6-127
 - **Tests (1)**: `research.r6_e44`
 - **Experiment**: E44 (experiments-r6.md#e44, entry sha256 `e89739eec0c29c8833523dfaabb0cd588923fda22d122ae59562558c3571091e`); weight census; family -; moves -
@@ -9532,7 +9547,7 @@ Experiment: `python -I scripts/r6/run_experiment.py E44 --bin-root {main}/out/r6
 ## R6-150 - Validity results into metric cards and paper tables
 
 - **Brief**: theme T25 (Metric construct validity); Round 6 metric construct validity; kind research-only; cost offline; paper reasons C13-R1, C13-R2, C14-R1.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data yes.
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data yes.
 - **Predecessors**: R6-143, R6-148, R6-149, R6-147, R6-058
 - **Tests (2)**: `governance.r6_validity_cards_cite_results`, `docs.r6_validity_summary`
 
@@ -9609,8 +9624,8 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(governance\.r6_validi
 ## R6-151 - Headless performance benchmark suite for engines, analysis and the song pipeline
 
 - **Brief**: theme T26 (Performance scaling census); Round 6 performance census; kind build; cost offline; paper reasons none.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data no.
-- **Predecessors**: R6-001, R6-004, R6-005, R6-061
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data no.
+- **Predecessors**: R6-001, R6-004, R6-005, R6-061, R6-249, R6-250
 - **Tests (2)**: `cli.r6_bench_smoke`, `governance.r6_bench_report_schema`
 
 ### Spec Kit prompts
@@ -9687,10 +9702,10 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(cli\.r6_bench_smoke|g
 ## R6-157 - E46 performance scaling census
 
 - **Brief**: theme T26 (Performance scaling census); Round 6 performance census; kind experiment; cost offline; paper reasons C20-R4.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data yes.
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data yes.
 - **Predecessors**: R6-002, R6-003, R6-151, R6-061, R6-230
 - **Tests (1)**: `research.r6_e46`
-- **Experiment**: E46 (experiments-r6.md#e46, entry sha256 `f11181bc317f173affcfd22811f785257e1b9c712a417902eff3041261b79046`); weight census; family -; moves -
+- **Experiment**: E46 (experiments-r6.md#e46, entry sha256 `4d83efef7191cf173b5f47f859ebd60df4c38e339799936569cbe622f86c013b`); weight census; family -; moves -
 
 ### Spec Kit prompts
 
@@ -9700,7 +9715,7 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(cli\.r6_bench_smoke|g
 /speckit-specify {mg_id} (R6-157) SPECIFY_FEATURE_DIRECTORY={spec_dir} (from Step 0; create no other directory), preamble S1. E46 performance scaling census.
 Why: theme T26 (Performance scaling census); informs paper reasons C20-R4 (inventory.md; moves no claim reason).
 Who: the engineering agent running the experiment and the research lead reading its result.
-What must be true when done: Question: E46: How do wall time and peak memory of the offline engines, analysis, critic, export and full song pipeline grow with bars and tracks on the R6-230 evidence build and one stated host (manuscript limitation 13)? Descriptive. The feature runs the preregistered entry E46 (experiments-r6.md#e46, entry sha256 `f11181bc317f173affcfd22811f785257e1b9c712a417902eff3041261b79046`) unchanged and records its outcome; the spec states the question and the outcome classes, not the statistics.
+What must be true when done: Question: E46: How do wall time and peak memory of the offline engines, analysis, critic, export and full song pipeline grow with bars and tracks on the R6-230 evidence build and one stated host (manuscript limitation 13)? Descriptive. The feature runs the preregistered entry E46 (experiments-r6.md#e46, entry sha256 `4d83efef7191cf173b5f47f859ebd60df4c38e339799936569cbe622f86c013b`) unchanged and records its outcome; the spec states the question and the outcome classes, not the statistics.
 Acceptance scenarios: Registered analysis ran; result recorded with manifest.
 Failure that must be detectable: See E46 null rule. The entry's falsifier decides the outcome; not_run is a blocker (P6).
 ```
@@ -9722,7 +9737,7 @@ Q5: Does this feature contact a provider or change offline behaviour? A: No. Off
 /speckit-plan {mg_id} (R6-157), preamble S3. Design: Run E46: descriptive single-process timings of the full pipeline and each stage over bars {8,16,32,64,128,256,512} x tracks {1,2,4,8,16} on the R6-230 evidence build and one stated host, with no load check (parallel agents may share the machine; the result says so); weight census, no family, moves no claim reason; optional second-host arm (not part of pass; needs owner hardware). Architecture: the R6-002 runner reads the frozen entry E46 (hash-checked) and drives only `midigenesis_ws studio` commands from the R6-061 table, with JSON in and out (`studio bench run`, one process invocation per cell) over the frozen grid, without any load check; the experiment adds only `python -I` scripts and frozen inputs under tests/r6/e46/ and writes results to docs/lab/engineering/rounds/round6/results/E-46/ with manifest, attempts and deviations. Qt-free boundary: no product source, CMake or link change; the scripts insert scripts/r6/ into sys.path explicitly and import the one stats package, and every product action goes through the shipped Release binaries named in the manifest. Tests: research.r6_e46 runs the runner self-check and a dry run on a two-unit subset with the mock provider (manifest complete, outcome field present); the full registered run is started by the runner outside ctest (timings taken inside a parallel ctest run would mix with other test processes).
 Files: tests/r6/e46/, docs/lab/engineering/rounds/round6/results/E-46/. Boundary (P2): no src/ code (scripts, tests and docs only).
 Data and fixtures: Synthetic seeded songs per grid cell; the 24 R6-004 songs as realism points.
-Registered analysis: from E46 (experiments-r6.md#e46, entry sha256 `f11181bc317f173affcfd22811f785257e1b9c712a417902eff3041261b79046`) per P6.
+Registered analysis: from E46 (experiments-r6.md#e46, entry sha256 `4d83efef7191cf173b5f47f859ebd60df4c38e339799936569cbe622f86c013b`) per P6.
 Deliverables: the files above. Evidence: docs/lab/engineering/rounds/round6/results/E-46/result.md.
 ```
 
@@ -9769,8 +9784,8 @@ Experiment: `python -I scripts/r6/run_experiment.py E46 --bin-root {main}/out/r6
 ## R6-158 - Critique statement splitter with a recall test on real stored text
 
 - **Brief**: theme T27 (Critique and explanation faithfulness); Round 6 critique faithfulness; kind build; cost offline; paper reasons C04-R3, C06-R4, C05-R1.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data yes.
-- **Predecessors**: R6-001, R6-220, R6-211
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data yes.
+- **Predecessors**: R6-001, R6-220, R6-211, R6-249, R6-250
 - **Tests (2)**: `core.r6_critique_splitter`, `core.r6_critique_splitter_real_recall`
 
 ### Spec Kit prompts
@@ -9846,7 +9861,7 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(core\.r6_critique_spl
 ## R6-159 - Critique-check studio command, MCP tool and commentary guard
 
 - **Brief**: theme T27 (Critique and explanation faithfulness); Round 6 critique faithfulness; kind build; cost offline; paper reasons C04-R3, C06-R4, C06-R1.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data yes.
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data yes.
 - **Predecessors**: R6-158, R6-210, R6-209, R6-061, R6-032
 - **Tests (3)**: `cli.r6_critique_check`, `mcp.r6_critique_check`, `core.r6_commentary_guard`
 
@@ -9923,7 +9938,7 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(cli\.r6_critique_chec
 ## R6-160 - Stored Round 5 critique subset read through the R6-220 corpus loader
 
 - **Brief**: theme T27 (Critique and explanation faithfulness); Round 6 critique faithfulness; kind research-only; cost offline; paper reasons C04-R3, C06-R4.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data yes.
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data yes.
 - **Predecessors**: R6-001, R6-220
 - **Tests (1)**: `governance.r6_critique_stored_corpus`
 
@@ -10000,8 +10015,8 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(governance\.r6_critiq
 ## R6-161 - Counterfactual planted-fault critique harness
 
 - **Brief**: theme T27 (Critique and explanation faithfulness); Round 6 critique faithfulness; kind build; cost offline; paper reasons C04-R3, C06-R4, C06-R1.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data yes.
-- **Predecessors**: R6-210, R6-032, R6-004, R6-018, R6-061, R6-209
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data yes.
+- **Predecessors**: R6-210, R6-032, R6-004, R6-018, R6-061, R6-209, R6-249, R6-250
 - **Tests (2)**: `core.r6_critique_counterfactual`, `cli.r6_critique_counterfactual`
 
 ### Spec Kit prompts
@@ -10077,8 +10092,8 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(core\.r6_critique_cou
 ## R6-162 - Explanation consistency across seeds and repeats
 
 - **Brief**: theme T27 (Critique and explanation faithfulness); Round 6 critique faithfulness; kind build; cost offline; paper reasons C06-R4, C04-R3.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data yes.
-- **Predecessors**: R6-210, R6-004, R6-061, R6-209
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data yes.
+- **Predecessors**: R6-210, R6-004, R6-061, R6-209, R6-249, R6-250
 - **Tests (2)**: `core.r6_critique_consistency`, `cli.r6_critique_consistency`
 
 ### Spec Kit prompts
@@ -10154,7 +10169,7 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(core\.r6_critique_con
 ## R6-163 - E47 critique counterfactual fault recall
 
 - **Brief**: theme T27 (Critique and explanation faithfulness); Round 6 critique faithfulness; kind experiment; cost offline; paper reasons C04-R3, C06-R4, C06-R1.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data yes.
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data yes.
 - **Predecessors**: R6-002, R6-161, R6-159, R6-061, R6-230, R6-127
 - **Tests (1)**: `research.r6_e47`
 - **Experiment**: E47 (experiments-r6.md#e47, entry sha256 `d7283f3534b4b0d0fcb8fb331be942f662257df15e81d0d590ad8fc5b21f98c6`); weight contrast; family C04-R3; moves C04-R3
@@ -10188,6 +10203,7 @@ Q4: Does this feature contact a provider or change offline behaviour? A: No. Off
 /speckit-plan {mg_id} (R6-163), preamble S3. Design: Run E47: planted-fault pairs on the deterministic critic, guard-fact, diagnosis-tool and mock arms; no recorded-response arm (stored critiques have no counterfactual pair); optional paid or local LLM critic arm named only as an optional extension (not part of pass; needs a new owner cap). Architecture: the R6-002 runner reads the frozen entry E47 (hash-checked) and drives only `midigenesis_ws studio` commands from the R6-061 table, with JSON in and out (`studio critique check|counterfactual`) on the frozen songs and fault classes; the experiment adds only `python -I` scripts and frozen inputs under tests/r6/e47/ and writes results to docs/lab/engineering/rounds/round6/results/E-47/ with manifest, attempts and deviations. Qt-free boundary: no product source, CMake or link change; the scripts insert scripts/r6/ into sys.path explicitly and import the one stats package, and every product action goes through the shipped Release binaries named in the manifest. Tests: research.r6_e47 first runs the runner self-check and a dry run on a two-unit subset with the mock provider (manifest complete, outcome field present), then the full registered run.
 Files: tests/r6/e47/, docs/lab/engineering/rounds/round6/results/E-47/. Boundary (P2): no src/ code (scripts, tests and docs only).
 Data and fixtures: R6-004 songs x the R6-161 fault classes x 2 sizes; labels from construction.
+Studio steps (owning feature): `studio lab plant` (R6-011).
 Registered analysis: from E47 (experiments-r6.md#e47, entry sha256 `d7283f3534b4b0d0fcb8fb331be942f662257df15e81d0d590ad8fc5b21f98c6`) per P6.
 Deliverables: the files above. Evidence: docs/lab/engineering/rounds/round6/results/E-47/result.md.
 ```
@@ -10235,7 +10251,7 @@ Experiment: `python -I scripts/r6/run_experiment.py E47 --bin-root {main}/out/r6
 ## R6-164 - E48 unsupported-statement rate and explanation consistency
 
 - **Brief**: theme T27 (Critique and explanation faithfulness); Round 6 critique faithfulness; kind experiment; cost offline; paper reasons C04-R3, C05-R1, C06-R4.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data yes.
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data yes.
 - **Predecessors**: R6-002, R6-159, R6-160, R6-162, R6-211, R6-032, R6-061, R6-230
 - **Tests (1)**: `research.r6_e48`
 - **Experiment**: E48 (experiments-r6.md#e48, entry sha256 `e418ede11842bc714625fd99802838059ef0d8699dc885362f242f7e4130bd8c`); weight check; family -; moves -
@@ -10317,8 +10333,8 @@ Experiment: `python -I scripts/r6/run_experiment.py E48 --bin-root {main}/out/r6
 ## R6-166 - Machine-readable MGL text grammar generated from the parser
 
 - **Brief**: theme T28 (MGL language robustness and formal semantics); Round 6 MGL language robustness; kind build; cost offline; paper reasons C01-R2, C05-R3, C03-R3.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data no.
-- **Predecessors**: R6-001, R6-004
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data no.
+- **Predecessors**: R6-001, R6-004, R6-249, R6-250
 - **Tests (3)**: `core.r6_mgl_grammar_export`, `core.r6_mgl_grammar_conformance`, `governance.r6_mgl_grammar_fresh`
 
 ### Spec Kit prompts
@@ -10395,8 +10411,8 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(core\.r6_mgl_grammar_
 ## R6-167 - Grammar-based sentence generator and fuzz harness
 
 - **Brief**: theme T28 (MGL language robustness and formal semantics); Round 6 MGL language robustness; kind build; cost offline; paper reasons C01-R2, C05-R3, C20-R3.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data no.
-- **Predecessors**: R6-166
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data no.
+- **Predecessors**: R6-166, R6-249, R6-250
 - **Tests (3)**: `core.r6_mgl_grammar_fuzz`, `core.r6_mgl_grammar_fuzz_coverage`, `core.r6_mgl_grammar_fuzz_planted`
 
 ### Spec Kit prompts
@@ -10473,8 +10489,8 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(core\.r6_mgl_grammar_
 ## R6-168 - Formatter idempotence and parse-format round-trip property suite
 
 - **Brief**: theme T28 (MGL language robustness and formal semantics); Round 6 MGL language robustness; kind build; cost offline; paper reasons C01-R2, C03-R4, C20-R1.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data no.
-- **Predecessors**: R6-167
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data no.
+- **Predecessors**: R6-167, R6-249, R6-250
 - **Tests (2)**: `core.r6_mgl_roundtrip_properties`, `core.r6_mgl_roundtrip_shrink`
 
 ### Spec Kit prompts
@@ -10550,8 +10566,8 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(core\.r6_mgl_roundtri
 ## R6-169 - Diagnostic code registry and diagnostic-quality census
 
 - **Brief**: theme T28 (MGL language robustness and formal semantics); Round 6 MGL language robustness; kind build; cost offline; paper reasons C05-R3, C06-R1, C02-R4.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data no.
-- **Predecessors**: R6-167
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data no.
+- **Predecessors**: R6-167, R6-249, R6-250
 - **Tests (3)**: `core.r6_mgl_diag_registry`, `core.r6_mgl_diag_quality`, `governance.r6_mgl_diag_registry_fresh`
 
 ### Spec Kit prompts
@@ -10628,8 +10644,8 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(core\.r6_mgl_diag_reg
 ## R6-170 - Machine-applicable fixes for the most frequent diagnostics
 
 - **Brief**: theme T28 (MGL language robustness and formal semantics); Round 6 MGL language robustness; kind build; cost offline; paper reasons C06-R1, C05-R3, C02-R4.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data yes.
-- **Predecessors**: R6-169, R6-171, R6-172
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data yes.
+- **Predecessors**: R6-169, R6-171, R6-172, R6-249, R6-250
 - **Tests (3)**: `core.r6_mgl_fixits`, `core.r6_mgl_fixits_no_new_errors`, `cli.r6_mgl_validate_fix_json`
 
 ### Spec Kit prompts
@@ -10706,8 +10722,8 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(core\.r6_mgl_fixits|c
 ## R6-171 - MGL semantic versioning contract and migration test corpus
 
 - **Brief**: theme T28 (MGL language robustness and formal semantics); Round 6 MGL language robustness; kind build; cost offline; paper reasons C09-R4, C20-R4, C03-R4.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data no.
-- **Predecessors**: R6-166
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data no.
+- **Predecessors**: R6-166, R6-249, R6-250
 - **Tests (3)**: `core.r6_mgl_version_corpus`, `governance.r6_mgl_grammar_diff`, `core.r6_mgl_migration_registry`
 
 ### Spec Kit prompts
@@ -10783,8 +10799,8 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(core\.r6_mgl_version_
 ## R6-172 - LLM-plan diagnostic taxonomy from stored Round 5 attempts
 
 - **Brief**: theme T28 (MGL language robustness and formal semantics); Round 6 MGL language robustness; kind build; cost offline; paper reasons C01-R2, C11-R4, C06-R1.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data yes.
-- **Predecessors**: R6-220, R6-169
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data yes.
+- **Predecessors**: R6-220, R6-169, R6-249, R6-250
 - **Tests (2)**: `governance.r6_mgl_mine_diagnostics`, `governance.r6_mgl_mine_diagnostics_redaction`
 
 ### Spec Kit prompts
@@ -10861,8 +10877,8 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(governance\.r6_mgl_mi
 ## R6-173 - Agent-facing MGL studio commands and grammar bundle
 
 - **Brief**: theme T28 (MGL language robustness and formal semantics); Round 6 MGL language robustness; kind build; cost offline; paper reasons C05-R1, C01-R2, C03-R3.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data yes.
-- **Predecessors**: R6-032, R6-061, R6-166, R6-167, R6-168, R6-169, R6-170
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data yes.
+- **Predecessors**: R6-032, R6-061, R6-166, R6-167, R6-168, R6-169, R6-170, R6-249, R6-250
 - **Tests (5)**: `cli.r6_mgl_grammar`, `cli.r6_mgl_diagnostics_explain`, `cli.r6_mgl_fuzz_modes`, `cli.r6_mgl_repair_offline`, `mcp.r6_mgl_grammar_tool`
 
 ### Spec Kit prompts
@@ -10939,7 +10955,7 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(cli\.r6_mgl_grammar|c
 ## R6-174 - E49 MGL grammar-fuzz census
 
 - **Brief**: theme T28 (MGL language robustness and formal semantics); Round 6 MGL language robustness; kind experiment; cost offline; paper reasons C01-R2, C05-R3, C20-R3, C03-R4.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data yes.
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data yes.
 - **Predecessors**: R6-002, R6-004, R6-061, R6-167, R6-168, R6-173, R6-230
 - **Tests (1)**: `research.r6_e49`
 - **Experiment**: E49 (experiments-r6.md#e49, entry sha256 `04b59980f10feeab4d35992469942364c5c1879104d74e6b49e56436ec54348d`); weight check; family -; moves -
@@ -11020,7 +11036,7 @@ Experiment: `python -I scripts/r6/run_experiment.py E49 --bin-root {main}/out/r6
 ## R6-175 - E50 diagnostic information and fix effectiveness in a repair loop
 
 - **Brief**: theme T28 (MGL language robustness and formal semantics); Round 6 MGL language robustness; kind experiment; cost offline; paper reasons C05-R3, C06-R1, C02-R4, C01-R2.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data yes.
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data yes.
 - **Predecessors**: R6-002, R6-032, R6-061, R6-170, R6-172, R6-173, R6-230, R6-127
 - **Tests (1)**: `research.r6_e50`
 - **Experiment**: E50 (experiments-r6.md#e50, entry sha256 `7af31e704b5ea07c4bcfc3645008832fbe1b362b4d84f04fb51373d06b7e18e4`); weight contrast; family C05-R3; moves C05-R3
@@ -11101,8 +11117,8 @@ Experiment: `python -I scripts/r6/run_experiment.py E50 --bin-root {main}/out/r6
 ## R6-176 - Frozen theory definitions spec and constructed labelled fixtures
 
 - **Brief**: theme T29 (Music-theory checker validation); Round 6 music-theory checker validation; kind build; cost offline; paper reasons C15-R1, C15-R4, C13-R1.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data no.
-- **Predecessors**: R6-001, R6-004
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data no.
+- **Predecessors**: R6-001, R6-004, R6-249, R6-250
 - **Tests (3)**: `governance.r6_theory_fixtures_manifest`, `governance.r6_theory_definitions_frozen`, `core.r6_theory_fixtures_load`
 
 ### Spec Kit prompts
@@ -11179,8 +11195,8 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(governance\.r6_theory
 ## R6-177 - Single key-estimate module with shipped and notes-only modes
 
 - **Brief**: theme T29 (Music-theory checker validation); Round 6 music-theory checker validation; kind build; cost offline; paper reasons C01-R4, C01-R3, C13-R1, C03-R3.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data no.
-- **Predecessors**: R6-001, R6-176, R6-178
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data no.
+- **Predecessors**: R6-001, R6-176, R6-178, R6-249, R6-250
 - **Tests (3)**: `core.r6_key_modes`, `core.r6_key_shipped_equivalence`, `core.r6_key_notes_only_ignores_chords`
 
 ### Spec Kit prompts
@@ -11256,8 +11272,8 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(core\.r6_key_modes|co
 ## R6-178 - Reference theory checkers built from the frozen definitions spec
 
 - **Brief**: theme T29 (Music-theory checker validation); Round 6 music-theory checker validation; kind build; cost offline; paper reasons C13-R1, C15-R4, C20-R2.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data no.
-- **Predecessors**: R6-176
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data no.
+- **Predecessors**: R6-176, R6-249, R6-250
 - **Tests (3)**: `governance.r6_theory_reference`, `governance.r6_theory_reference_selftest`, `governance.r6_theory_reference_frozen`
 
 ### Spec Kit prompts
@@ -11334,7 +11350,7 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(governance\.r6_theory
 ## R6-179 - E51 theory-checker precision, recall and disagreement
 
 - **Brief**: theme T29 (Music-theory checker validation); Round 6 music-theory checker validation; kind experiment; cost offline; paper reasons C15-R4, C15-R1, C13-R1, C03-R1, C02-R3, C17-R3.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data yes.
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data yes.
 - **Predecessors**: R6-002, R6-061, R6-178, R6-216, R6-217, R6-218, R6-230, R6-127
 - **Tests (1)**: `research.r6_e51`
 - **Experiment**: E51 (experiments-r6.md#e51, entry sha256 `231178cfb98354ca4ef53f1d87a3940b5c63500fe7e79ac2657d17b044a36cc1`); weight check; family -; moves -
@@ -11368,6 +11384,7 @@ Q4: Does this feature contact a provider or change offline behaviour? A: No. Off
 /speckit-plan {mg_id} (R6-179), preamble S3. Design: Run E51 through the R6-002 runner calling only `midigenesis_ws studio theory check` and `studio theory export-notes`, plus the frozen reference checkers on the exported note lists, on the R6-176 test split and on unlabelled R6-004 songs and engine output: per-rule precision and recall against construction labels with Wilson intervals (the only accuracy measure), and product-reference agreement reported as descriptive inter-implementation agreement with categorised disagreements. Experiment via the R6-002 runner (`python -I scripts/r6/run_experiment.py E51`), which checks the frozen entry hash, calls only `midigenesis_ws studio` commands (R6-061) with JSON in and out and writes the manifest, attempts.jsonl, deviations.md and the result file with its outcome. No product source changes in this feature, so mg_core stays Qt-free and nothing new links Qt. Test approach: the research ctest runs the entry on its dry-run or mock path and checks the manifest fields, the result schema and the outcome word before the registered run.
 Files: tests/r6/e51/, docs/lab/engineering/rounds/round6/results/E-51/. Boundary (P2): no src/ code (scripts, tests and docs only).
 Data and fixtures: R6-176 test split (frozen); R6-004 songs; engine output from R6-004 briefs.
+Studio steps (owning feature): `studio lab plant` (R6-011).
 Registered analysis: from E51 (experiments-r6.md#e51, entry sha256 `231178cfb98354ca4ef53f1d87a3940b5c63500fe7e79ac2657d17b044a36cc1`) per P6.
 Deliverables: the files above. Evidence: docs/lab/engineering/rounds/round6/results/E-51/result.md, docs/lab/engineering/rounds/round6/results/E-51/disagreements.json.
 ```
@@ -11415,7 +11432,7 @@ Experiment: `python -I scripts/r6/run_experiment.py E51 --bin-root {main}/out/r6
 ## R6-180 - E52 key-estimation accuracy, agreement and chord-map circularity
 
 - **Brief**: theme T29 (Music-theory checker validation); Round 6 music-theory checker validation; kind experiment; cost offline; paper reasons C01-R4, C01-R3, C13-R1, C20-R2.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data yes.
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data yes.
 - **Predecessors**: R6-002, R6-007, R6-061, R6-177, R6-178, R6-218, R6-230, R6-127
 - **Tests (1)**: `research.r6_e52`
 - **Experiment**: E52 (experiments-r6.md#e52, entry sha256 `4f2531f23182ee1f9ead2bf52d88d3247c60ae026e635bf47e198997c9080b90`); weight contrast; family C01-R4; moves C01-R4
@@ -11496,7 +11513,7 @@ Experiment: `python -I scripts/r6/run_experiment.py E52 --bin-root {main}/out/r6
 ## R6-181 - Operator guide for research sessions (written contract, no enforcement)
 
 - **Brief**: theme T30 (Claude Code sessions as experiment operators); Round 6 agent-session experiment harness; kind research-only; cost offline; paper reasons C20-R3, C20-R4.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data no.
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data no.
 - **Predecessors**: R6-001, R6-002, R6-032, R6-061, R6-062
 - **Tests (1)**: `docs.r6_operator_guide_commands`
 
@@ -11574,8 +11591,8 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(docs\.r6_operator_gui
 ## R6-182 - Operator wrapper: convenience entry point for recorded runs
 
 - **Brief**: theme T30 (Claude Code sessions as experiment operators); Round 6 agent-session experiment harness; kind build; cost offline; paper reasons C20-R4, C20-R2, C12-R3.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data no.
-- **Predecessors**: R6-181, R6-002, R6-061, R6-062
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data no.
+- **Predecessors**: R6-181, R6-002, R6-061, R6-062, R6-249, R6-250
 - **Tests (4)**: `governance.r6_operator_wrapper_table`, `governance.r6_operator_wrapper_schema`, `governance.r6_operator_exit_codes`, `cli.r6_operator_wrapper_smoke`
 
 ### Spec Kit prompts
@@ -11605,7 +11622,7 @@ Q5: Does this feature contact a provider or change offline behaviour? A: No. Off
 #### 3. /speckit-plan
 
 ```text
-/speckit-plan {mg_id} (R6-182), preamble S3. Design: `python -I scripts/r6/operator/op.py` with verbs `plan`, `run`, `status`, `replay`, `verify` and `report` (later features add verbs to the same table: `new-experiment`/`freeze`; `plan` prints the R6-002 runner's dry-run command list for the entry (`run_experiment.py --dry-run`), with the argv, expected exit codes and pinned binaries per step, and stores its sha256 in the transcript header), JSON on stdout, diagnostics on stderr and no exit codes of its own (review finding N22): op.py uses only the R6-061 table, mapped as follows: 0 ok, including every completed check whose verdict is negative, which travels in `result.outcome` (`step_unexpected_exit` when a step's exit code is outside the plan's expected set, `replay_mismatch`, `chain_broken`); 2 usage (unknown verb, flag or request template); 3 io; 5 validation (schema-invalid argument, field named in the diagnostic); 7 refused/stale (replay on a different build without `--cross-build`); 1 internal error for a bug in op.py itself. It is a convenience entry point, not a capability gate: it runs the R6-002 runner, the agent-free pipeline script (scripts/r6/pipeline/run_all.py, once it exists) and `midigenesis_ws studio` commands from a table of argv templates so that the transcript and replay know the exact command; arguments are checked against the catalog schema so a typo fails early with the field named; children are started with an argv list (shell=False), the plan's pinned binary paths, offline defaults and the session scratch directory as working directory; at most 4 child processes at once; it never retries a failed step and never resends an uncertain provider-class request. The session may still call binaries directly; such calls are simply not recorded and do not count as operator evidence. Stdlib Python script plus a command-template module checked against the R6-062 catalog. Python 3 standard library only, run with `python -I`; no C++ or CMake change except the ctest registration inside the feature's own tests/r6/operator/ directory; mg_core (src/core, midi, theory, generators, analysis, evolution, export) is untouched and stays Qt-free; the operator scripts call the product only as child processes (the R6-002 runner, the agent-free pipeline script and `midigenesis_ws studio`), never by linking or importing product code.
+/speckit-plan {mg_id} (R6-182), preamble S3. Design: `python -I scripts/r6/operator/op.py` with verbs `plan`, `run`, `status`, `replay`, `verify` and `report` (every child process it starts gets the Qt bin folder prepended to PATH as preamble P5 describes, so midigenesis_ws never fails to start for a missing Qt DLL; later features add verbs to the same table: `new-experiment`/`freeze`; `plan` prints the R6-002 runner's dry-run command list for the entry (`run_experiment.py --dry-run`), with the argv, expected exit codes and pinned binaries per step, and stores its sha256 in the transcript header), JSON on stdout, diagnostics on stderr and no exit codes of its own (review finding N22): op.py uses only the R6-061 table, mapped as follows: 0 ok, including every completed check whose verdict is negative, which travels in `result.outcome` (`step_unexpected_exit` when a step's exit code is outside the plan's expected set, `replay_mismatch`, `chain_broken`); 2 usage (unknown verb, flag or request template); 3 io; 5 validation (schema-invalid argument, field named in the diagnostic); 7 refused/stale (replay on a different build without `--cross-build`); 1 internal error for a bug in op.py itself. It is a convenience entry point, not a capability gate: it runs the R6-002 runner, the agent-free pipeline script (scripts/r6/pipeline/run_all.py, once it exists) and `midigenesis_ws studio` commands from a table of argv templates so that the transcript and replay know the exact command; arguments are checked against the catalog schema so a typo fails early with the field named; children are started with an argv list (shell=False), the plan's pinned binary paths, offline defaults and the session scratch directory as working directory; at most 4 child processes at once; it never retries a failed step and never resends an uncertain provider-class request. The session may still call binaries directly; such calls are simply not recorded and do not count as operator evidence. Stdlib Python script plus a command-template module checked against the R6-062 catalog. Python 3 standard library only, run with `python -I`; no C++ or CMake change except the ctest registration inside the feature's own tests/r6/operator/ directory; mg_core (src/core, midi, theory, generators, analysis, evolution, export) is untouched and stays Qt-free; the operator scripts call the product only as child processes (the R6-002 runner, the agent-free pipeline script and `midigenesis_ws studio`), never by linking or importing product code.
 Files: scripts/r6/operator/op.py, scripts/r6/operator/commands.py, docs/lab/engineering/rounds/round6/operator/op-cli.md, tests/r6/operator/wrapper/. Boundary (P2): no src/ code (scripts, tests and docs only).
 Data and fixtures: R6-062 catalog; R6-002 runner self-test fixtures; workspace fixtures copied into scratch.
 Assumptions (to plan.md `Assumptions`): Own exit codes? None: the earlier tool-local codes 20-24 are replaced by the R6-061 table (2, 5, 7) and by `result.outcome` values for negative verdicts, so a shell script reads one table across the studio CLI and the operator wrapper. Does operator evidence involve spending or going online? No. The client and op.py offer `studio provider select` only with `mock:` or `replay:` arguments and have no verb that records consent, raises a budget or opens a non-loopback connection, and an operator trail is cited only when every recorded provider call used a mock or replay arm. The session itself is not restricted; the project's offline rules apply to it as to any session. A paid or live-local operator run is an optional extension (not part of pass; needs a new owner cap).
@@ -11653,8 +11670,8 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(governance\.r6_operat
 ## R6-184 - Operator transcript as hash-chained evidence
 
 - **Brief**: theme T30 (Claude Code sessions as experiment operators); Round 6 agent-session experiment harness; kind build; cost offline; paper reasons C20-R4, C19-R1.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data no.
-- **Predecessors**: R6-182, R6-070
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data no.
+- **Predecessors**: R6-182, R6-070, R6-249, R6-250
 - **Tests (3)**: `governance.r6_operator_transcript_schema`, `governance.r6_operator_transcript_chain`, `governance.r6_operator_transcript_redaction`
 
 ### Spec Kit prompts
@@ -11730,8 +11747,8 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(governance\.r6_operat
 ## R6-185 - Deterministic agent-free operator replay
 
 - **Brief**: theme T30 (Claude Code sessions as experiment operators); Round 6 agent-session experiment harness; kind build; cost offline; paper reasons C20-R1, C20-R4, C20-R3.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data no.
-- **Predecessors**: R6-184, R6-070
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data no.
+- **Predecessors**: R6-184, R6-070, R6-249, R6-250
 - **Tests (3)**: `governance.r6_operator_replay_identity`, `governance.r6_operator_replay_detects`, `cli.r6_operator_replay`
 
 ### Spec Kit prompts
@@ -11808,8 +11825,8 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(governance\.r6_operat
 ## R6-187 - Project Claude Code skills: experiment-family runbooks
 
 - **Brief**: theme T30 (Claude Code sessions as experiment operators); Round 6 agent-session experiment harness; kind build; cost offline; paper reasons C20-R3, C20-R4.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data yes.
-- **Predecessors**: R6-076, R6-182, R6-185
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data yes.
+- **Predecessors**: R6-076, R6-182, R6-185, R6-249, R6-250
 - **Tests (3)**: `governance.r6_operator_skills_lint`, `governance.r6_operator_skills_commands`, `governance.r6_operator_skills_cover`
 
 ### Spec Kit prompts
@@ -11886,8 +11903,8 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(governance\.r6_operat
 ## R6-196 - Python studio client and experiment scaffold for research sessions
 
 - **Brief**: theme T30 (Claude Code sessions as experiment operators); Round 6 agent-session experiment harness; kind build; cost offline; paper reasons C20-R3, C20-R4, C20-R2.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data no.
-- **Predecessors**: R6-002, R6-004, R6-032, R6-061, R6-062, R6-070, R6-072, R6-182, R6-184, R6-185
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data no.
+- **Predecessors**: R6-002, R6-004, R6-032, R6-061, R6-062, R6-070, R6-072, R6-182, R6-184, R6-185, R6-249, R6-250
 - **Tests (8)**: `governance.r6_studio_client_catalog`, `governance.r6_studio_client_schema`, `governance.r6_experiment_scaffold`, `governance.r6_experiment_freeze`, `governance.r6_experiment_script_lint`, `cli.r6_studio_client_smoke`, `cli.r6_operator_authored_replay`, `cli.r6_studio_client_cli_parity`
 
 ### Spec Kit prompts
@@ -11965,7 +11982,7 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(governance\.r6_studio
 ## R6-197 - Desktop-app operator walkthrough
 
 - **Brief**: theme T30 (Claude Code sessions as experiment operators); Round 6 agent-session experiment harness; kind research-only; cost offline; paper reasons C20-R3, C10-R1.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data yes.
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data yes.
 - **Predecessors**: R6-187, R6-196
 - **Tests (2)**: `docs.r6_operator_desktop_walkthrough`, `docs.r6_operator_walkthrough_no_settings`
 
@@ -12043,7 +12060,7 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(docs\.r6_operator_des
 ## R6-198 - E56 descriptive re-analysis of the MG-286 recorded arms
 
 - **Brief**: theme T31 (Recorded LLM plans); Round 6 recorded LLM plans; kind experiment; cost offline; paper reasons C05-R1, C01-R2, C02-R4, C11-R1.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data yes.
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data yes.
 - **Predecessors**: R6-002, R6-007, R6-009, R6-011, R6-061, R6-220, R6-230, R6-127
 - **Tests (1)**: `research.r6_e56`
 - **Experiment**: E56 (experiments-r6.md#e56, entry sha256 `b15a0d986f2479b4681a268d8272d3c0137b8934ad95110760df81fd4fd54680`); weight reanalysis; family -; moves -
@@ -12124,7 +12141,7 @@ Experiment: `python -I scripts/r6/run_experiment.py E56 --bin-root {main}/out/r6
 ## R6-199 - Metric validity surfaces: studio, MCP catalog and GUI tooltip
 
 - **Brief**: theme T2 (Research instruments in CLI and MCP); Round 6 research instruments; kind build; cost offline; paper reasons C13-R1.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility applies; recorded LLM data no.
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility applies; recorded LLM data no.
 - **Predecessors**: R6-006, R6-061
 - **Tests (3)**: `cli.r6_studio_metric_card`, `mcp.r6_metrics_catalog_validity`, `ux.r6_metric_tooltip`
 
@@ -12200,9 +12217,9 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(cli\.r6_studio_metric
 ## R6-200 - Boundary-aware melody engine
 
 - **Brief**: theme T7 (Plan-field realisation and seams); Round 6 plan fields and seams; kind build; cost offline; paper reasons C02-R3, C17-R3.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data no.
-- **Predecessors**: R6-013, R6-014
-- **Tests (2)**: `core.r6_boundary_melody`, `governance.r6_boundary_engine_heldout`
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data no.
+- **Predecessors**: R6-013, R6-014, R6-009
+- **Tests (3)**: `core.r6_boundary_melody`, `governance.r6_boundary_engine_heldout`, `cli.r6_engine_mode_flag`
 
 ### Spec Kit prompts
 
@@ -12229,8 +12246,8 @@ Q3: Does this feature contact a provider or change offline behaviour? A: No. Off
 #### 3. /speckit-plan
 
 ```text
-/speckit-plan {mg_id} (R6-200), preamble S3. Design: The melody (lead) engine family uses the R6-013 position-in-form cue to place closing tones and longer final notes at section ends, as an opt-in, deterministic mode; it may not call the R6-014 seam metric functions or the cadence classifier (held-out measures for E17). mg_core generators (Qt-free): melody.cpp gains an opt-in boundary mode driven by the R6-013 position-in-form cue; historical fixture hashes are preserved when the mode is off. A governance test fails if the engine calls the seam metrics or the R6-217 cadence checker; core tests check deterministic output and closing tones at section ends.
-Files: src/generators/melody.cpp. Boundary (P2): mg_core (Qt-free): generators.
+/speckit-plan {mg_id} (R6-200), preamble S3. Design: The melody (lead) engine family uses the R6-013 position-in-form cue to place closing tones and longer final notes at section ends, as an opt-in, deterministic mode selected by `--engine-mode default|boundary-aware` on `studio reproduce` (R6-009) and `midigenesis mgl compile` (RP-169 U6; R6-201 adds the transition family to the same flag); it may not call the R6-014 seam metric functions or the cadence classifier (held-out measures for E17). mg_core generators (Qt-free): melody.cpp gains an opt-in boundary mode driven by the R6-013 position-in-form cue; historical fixture hashes are preserved when the mode is off. A governance test fails if the engine calls the seam metrics or the R6-217 cadence checker; core tests check deterministic output and closing tones at section ends.
+Files: src/generators/melody.cpp, src/cli/mgl_cli.cpp. Boundary (P2): mg_core (Qt-free): generators; Qt-free non-core: cli.
 Data and fixtures: R6-004 songs.
 Deliverables: the files above. Evidence: core test report.
 ```
@@ -12248,7 +12265,7 @@ Preamble S4.1 on `{spec_dir}/checklists/*.md` until 0 unchecked; commit WIP; the
 #### 5. /speckit-tasks
 
 ```text
-/speckit-tasks {mg_id} (R6-200), preamble S5. Named tests (test-first): core.r6_boundary_melody, governance.r6_boundary_engine_heldout.
+/speckit-tasks {mg_id} (R6-200), preamble S5. Named tests (test-first): core.r6_boundary_melody, governance.r6_boundary_engine_heldout, cli.r6_engine_mode_flag.
 ```
 
 #### 6. /speckit-analyze
@@ -12262,7 +12279,7 @@ Preamble S4.1 on `{spec_dir}/checklists/*.md` until 0 unchecked; commit WIP; the
 ```text
 /speckit-implement {mg_id} (R6-200), preamble S7 and P5.
 Build windows-msvc-release and windows-msvc-core-release (belownormal, -j 8, no Debug), then the core-release tests.
-Count check: `ctest --preset windows-msvc-release -N -R "^(core\.r6_boundary_melody|governance\.r6_boundary_engine_heldout)"` gives Total Tests: 2. Run with `R6RX='^^(core\.r6_boundary_melody^|governance\.r6_boundary_engine_heldout)'`.
+Count check: `ctest --preset windows-msvc-release -N -R "^(core\.r6_boundary_melody|governance\.r6_boundary_engine_heldout|cli\.r6_engine_mode_flag)"` gives Total Tests: 3. Run with `R6RX='^^(core\.r6_boundary_melody^|governance\.r6_boundary_engine_heldout^|cli\.r6_engine_mode_flag)'`.
 ```
 
 #### 8. /speckit-converge
@@ -12276,9 +12293,9 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(core\.r6_boundary_mel
 ## R6-201 - Boundary-aware transition engine
 
 - **Brief**: theme T7 (Plan-field realisation and seams); Round 6 plan fields and seams; kind build; cost offline; paper reasons C02-R3, C17-R3.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data no.
-- **Predecessors**: R6-013, R6-014
-- **Tests (1)**: `core.r6_boundary_transitions`
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data no.
+- **Predecessors**: R6-013, R6-014, R6-200
+- **Tests (2)**: `core.r6_boundary_transitions`, `cli.r6_engine_mode_transition`
 
 ### Spec Kit prompts
 
@@ -12305,7 +12322,7 @@ Q3: Does this feature contact a provider or change offline behaviour? A: No. Off
 #### 3. /speckit-plan
 
 ```text
-/speckit-plan {mg_id} (R6-201), preamble S3. Design: The transition engine family uses the R6-013 position-in-form cue to shape fills and pickups into section boundaries, as an opt-in, deterministic mode; it may not call the R6-014 seam metric functions or the cadence classifier (held-out measures for E17). mg_core generators (Qt-free): transition_generation.cpp gains an opt-in boundary mode for fills and pickups driven by the R6-013 cue; historical fixture hashes are preserved when the mode is off. A governance test fails if it calls the seam metrics or the R6-217 cadence checker; core tests check deterministic output at boundaries.
+/speckit-plan {mg_id} (R6-201), preamble S3. Design: The transition engine family uses the R6-013 position-in-form cue to shape fills and pickups into section boundaries, as an opt-in, deterministic mode selected by the same `--engine-mode boundary-aware` flag that R6-200 adds to `studio reproduce` and `midigenesis mgl compile`; it may not call the R6-014 seam metric functions or the cadence classifier (held-out measures for E17). mg_core generators (Qt-free): transition_generation.cpp gains an opt-in boundary mode for fills and pickups driven by the R6-013 cue; historical fixture hashes are preserved when the mode is off. A governance test fails if it calls the seam metrics or the R6-217 cadence checker; core tests check deterministic output at boundaries.
 Files: src/generators/transition_generation.cpp. Boundary (P2): mg_core (Qt-free): generators.
 Data and fixtures: R6-004 songs.
 Deliverables: the files above. Evidence: core test report.
@@ -12324,7 +12341,7 @@ Preamble S4.1 on `{spec_dir}/checklists/*.md` until 0 unchecked; commit WIP; the
 #### 5. /speckit-tasks
 
 ```text
-/speckit-tasks {mg_id} (R6-201), preamble S5. Named tests (test-first): core.r6_boundary_transitions.
+/speckit-tasks {mg_id} (R6-201), preamble S5. Named tests (test-first): core.r6_boundary_transitions, cli.r6_engine_mode_transition.
 ```
 
 #### 6. /speckit-analyze
@@ -12338,7 +12355,7 @@ Preamble S4.1 on `{spec_dir}/checklists/*.md` until 0 unchecked; commit WIP; the
 ```text
 /speckit-implement {mg_id} (R6-201), preamble S7 and P5.
 Build windows-msvc-release and windows-msvc-core-release (belownormal, -j 8, no Debug), then the core-release tests.
-Count check: `ctest --preset windows-msvc-release -N -R "^(core\.r6_boundary_transitions)"` gives Total Tests: 1. Run with `R6RX='^^(core\.r6_boundary_transitions)'`.
+Count check: `ctest --preset windows-msvc-release -N -R "^(core\.r6_boundary_transitions|cli\.r6_engine_mode_transition)"` gives Total Tests: 2. Run with `R6RX='^^(core\.r6_boundary_transitions^|cli\.r6_engine_mode_transition)'`.
 ```
 
 #### 8. /speckit-converge
@@ -12352,7 +12369,7 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(core\.r6_boundary_tra
 ## R6-206 - Studio action audit: IA catalogue, legacy commands and experiment instruments
 
 - **Brief**: theme T15 (Scriptable studio CLI for experiments); Round 6 scriptable studio CLI; kind research-only; cost offline; paper reasons C20-R2, C11-R1.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data no.
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data no.
 - **Predecessors**: R6-062
 - **Tests (2)**: `governance.r6_studio_action_audit`, `docs.r6_studio_action_audit`
 
@@ -12429,8 +12446,8 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(governance\.r6_studio
 ## R6-209 - Critique commands
 
 - **Brief**: theme T15 (Scriptable studio CLI for experiments); Round 6 scriptable studio CLI; kind build; cost offline; paper reasons C04-R3, C06-R1.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data no.
-- **Predecessors**: R6-061, R6-063, R6-065
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data no.
+- **Predecessors**: R6-061, R6-063, R6-065, R6-249, R6-250
 - **Tests (2)**: `core.r6_studio_critique_run`, `cli.r6_studio_critique`
 
 ### Spec Kit prompts
@@ -12507,8 +12524,8 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(core\.r6_studio_criti
 ## R6-210 - Critique fact matcher and support labeller
 
 - **Brief**: theme T27 (Critique and explanation faithfulness); Round 6 critique faithfulness; kind build; cost offline; paper reasons C04-R3, C06-R4, C05-R1.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data yes.
-- **Predecessors**: R6-158, R6-211
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data yes.
+- **Predecessors**: R6-158, R6-211, R6-249, R6-250
 - **Tests (1)**: `core.r6_critique_match`
 
 ### Spec Kit prompts
@@ -12584,7 +12601,7 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(core\.r6_critique_mat
 ## R6-211 - Frozen critique statement generator for checker validation
 
 - **Brief**: theme T27 (Critique and explanation faithfulness); Round 6 critique faithfulness; kind research-only; cost offline; paper reasons C04-R3, C06-R4.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data no.
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data no.
 - **Predecessors**: R6-004, R6-069
 - **Tests (1)**: `governance.r6_critique_validation_set`
 
@@ -12661,8 +12678,8 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(governance\.r6_critiq
 ## R6-216 - Located voice-leading checkers
 
 - **Brief**: theme T29 (Music-theory checker validation); Round 6 music-theory checker validation; kind build; cost offline; paper reasons C15-R1, C15-R4, C03-R1, C03-R3.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data no.
-- **Predecessors**: R6-176, R6-178
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data no.
+- **Predecessors**: R6-176, R6-178, R6-249, R6-250
 - **Tests (2)**: `core.r6_theory_voice_checkers`, `core.r6_theory_voice_consistency`
 
 ### Spec Kit prompts
@@ -12737,8 +12754,8 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(core\.r6_theory_voice
 ## R6-217 - Located harmony and cadence checkers
 
 - **Brief**: theme T29 (Music-theory checker validation); Round 6 music-theory checker validation; kind build; cost offline; paper reasons C02-R3, C17-R3, C15-R4.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data no.
-- **Predecessors**: R6-177, R6-216
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data no.
+- **Predecessors**: R6-177, R6-216, R6-249, R6-250
 - **Tests (3)**: `core.r6_theory_cadence_checker`, `core.r6_theory_cadence_modes`, `core.r6_theory_chord_labeller`
 
 ### Spec Kit prompts
@@ -12813,8 +12830,8 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(core\.r6_theory_caden
 ## R6-218 - Studio theory CLI
 
 - **Brief**: theme T29 (Music-theory checker validation); Round 6 music-theory checker validation; kind build; cost offline; paper reasons C20-R2, C15-R4, C01-R4.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data no.
-- **Predecessors**: R6-061, R6-177, R6-216, R6-217
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data no.
+- **Predecessors**: R6-061, R6-177, R6-216, R6-217, R6-249, R6-250
 - **Tests (3)**: `cli.r6_theory_check`, `cli.r6_theory_key`, `cli.r6_theory_export_notes`
 
 ### Spec Kit prompts
@@ -12889,8 +12906,8 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(cli\.r6_theory_check|
 ## R6-219 - Near-duplicate representations in the shared detector library
 
 - **Brief**: theme T19 (Long-form and album coherence instruments); Round 6 long-form and album coherence; kind build; cost offline; paper reasons C19-R2, C18-R4.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data no.
-- **Predecessors**: R6-018, R6-019
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data no.
+- **Predecessors**: R6-018, R6-019, R6-249, R6-250
 - **Tests (3)**: `core.r6_simrepr_invariance`, `core.r6_simrepr_containment`, `core.r6_simrepr_deterministic`
 
 ### Spec Kit prompts
@@ -12966,8 +12983,8 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(core\.r6_simrepr_inva
 ## R6-220 - Recorded-plan corpus loader and source census
 
 - **Brief**: theme T31 (Recorded LLM plans); Round 6 recorded LLM plans; kind build; cost offline; paper reasons C12-R1, C11-R1, C05-R1.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data yes.
-- **Predecessors**: R6-001
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data yes.
+- **Predecessors**: R6-001, R6-249, R6-250
 - **Tests (2)**: `governance.r6_corpus_loader`, `governance.r6_corpus_census`
 
 ### Spec Kit prompts
@@ -13044,7 +13061,7 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(governance\.r6_corpus
 ## R6-221 - E57 descriptive re-measurement: LLM plan vs parser-only route on the tuning prompts
 
 - **Brief**: theme T31 (Recorded LLM plans); Round 6 recorded LLM plans; kind experiment; cost offline; paper reasons C01-R1, C01-R2, C02-R4, C13-R1.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data yes.
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data yes.
 - **Predecessors**: R6-002, R6-007, R6-009, R6-011, R6-061, R6-166, R6-220, R6-230, R6-127
 - **Tests (1)**: `research.r6_e57`
 - **Experiment**: E57 (experiments-r6.md#e57, entry sha256 `c75912caa8b034fe5da8d568b44cd2d93767028ceb5bef944867209751f74a0d`); weight reanalysis; family -; moves -
@@ -13127,7 +13144,7 @@ Experiment: `python -I scripts/r6/run_experiment.py E57 --bin-root {main}/out/r6
 ## R6-222 - E58 recorded-plan re-analysis: recompile drift by cause, constructs, repair funnel and seed variance
 
 - **Brief**: theme T31 (Recorded LLM plans); Round 6 recorded LLM plans; kind experiment; cost offline; paper reasons C20-R2, C01-R2, C06-R1, C11-R1.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data yes.
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data yes.
 - **Predecessors**: R6-002, R6-003, R6-005, R6-007, R6-009, R6-061, R6-166, R6-220, R6-230
 - **Tests (1)**: `research.r6_e58`
 - **Experiment**: E58 (experiments-r6.md#e58, entry sha256 `39e8d1f1fcd2f1f3042be861c64aa6011f2b3291910dd16940835e0caf06a3e5`); weight reanalysis; family -; moves -
@@ -13208,7 +13225,7 @@ Experiment: `python -I scripts/r6/run_experiment.py E58 --bin-root {main}/out/r6
 ## R6-223 - E59 trivial-generator controls for the headline metrics, per provider and one import path
 
 - **Brief**: theme T31 (Recorded LLM plans); Round 6 recorded LLM plans; kind experiment; cost offline; paper reasons C13-R1, C13-R2, C02-R4.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data yes.
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data yes.
 - **Predecessors**: R6-002, R6-004, R6-005, R6-006, R6-061, R6-069, R6-220, R6-230, R6-127
 - **Tests (1)**: `research.r6_e59`
 - **Experiment**: E59 (experiments-r6.md#e59, entry sha256 `400db8ba2ef1275fcb3566863e20dbee1c6f338f4aebb194ec8a8276634f04e6`); weight contrast; family C13-R1; moves C13-R1
@@ -13289,8 +13306,8 @@ Experiment: `python -I scripts/r6/run_experiment.py E59 --bin-root {main}/out/r6
 ## R6-224 - Lossless decompile of same-pitch overlapping notes
 
 - **Brief**: theme T8 (Export fidelity); Round 6 recorded LLM plans; kind build; cost offline; paper reasons C08-R1, C01-R2.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data no.
-- **Predecessors**: R6-001
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data no.
+- **Predecessors**: R6-001, R6-249, R6-250
 - **Tests (2)**: `mgl.r6_decompile_overlap_lossless`, `mgl.decompile`
 
 ### Spec Kit prompts
@@ -13365,7 +13382,7 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(mgl\.r6_decompile_ove
 ## R6-225 - E60 X4c stale-base refusal on planted edit cases
 
 - **Brief**: theme T31 (Recorded LLM plans); Round 6 recorded LLM plans; kind experiment; cost offline; paper reasons C07-R1.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data yes.
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data yes.
 - **Predecessors**: R6-002, R6-004, R6-061, R6-067, R6-230
 - **Tests (1)**: `research.r6_e60`
 - **Experiment**: E60 (experiments-r6.md#e60, entry sha256 `3d9fbb96770576e838b1fc485990d355a0d1f3389dd299a727f272ad8866d15f`); weight by_construction; family -; moves -
@@ -13445,7 +13462,7 @@ Experiment: `python -I scripts/r6/run_experiment.py E60 --bin-root {main}/out/r6
 ## R6-226 - E63 parser-only route on held-out phrasings
 
 - **Brief**: theme T31 (Recorded LLM plans); Round 6 recorded LLM plans; kind experiment; cost offline; paper reasons C01-R3, C01-R4.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data yes.
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data yes.
 - **Predecessors**: R6-002, R6-007, R6-011, R6-061, R6-220, R6-221, R6-235, R6-245, R6-230, R6-127
 - **Tests (1)**: `research.r6_e63`
 - **Experiment**: E63 (experiments-r6.md#e63, entry sha256 `effe96c7f9fc9d09943394a4d26d6030c68f0b01c8d29dd15dcd10d2b0384cdf`); weight contrast; family C01-R3; moves C01-R3
@@ -13527,7 +13544,7 @@ Experiment: `python -I scripts/r6/run_experiment.py E63 --bin-root {main}/out/r6
 ## R6-228 - E64 X6b metric null control and graded perturbations on varied material
 
 - **Brief**: theme T31 (Recorded LLM plans); Round 6 recorded LLM plans; kind experiment; cost offline; paper reasons C13-R1, C13-R4.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data yes.
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data yes.
 - **Predecessors**: R6-002, R6-004, R6-005, R6-061, R6-069, R6-230, R6-127
 - **Tests (1)**: `research.r6_e64`
 - **Experiment**: E64 (experiments-r6.md#e64, entry sha256 `a357893fba1419b38e7794d5d982624a73a8d5eb8768f68361f22fc0e38ae926`); weight check; family -; moves -
@@ -13607,7 +13624,7 @@ Experiment: `python -I scripts/r6/run_experiment.py E64 --bin-root {main}/out/r6
 ## R6-229 - E65 X2c adherence over the non-default genre presets
 
 - **Brief**: theme T31 (Recorded LLM plans); Round 6 recorded LLM plans; kind experiment; cost offline; paper reasons C02-R4, C01-R1.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data yes.
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data yes.
 - **Predecessors**: R6-002, R6-004, R6-007, R6-061, R6-230
 - **Tests (1)**: `research.r6_e65`
 - **Experiment**: E65 (experiments-r6.md#e65, entry sha256 `8ff4caa5e4fb9b31d2ed21990d5d4f897aa9bfdc9c256c40cf9e8b131d5d6351`); weight check; family -; moves -
@@ -13686,8 +13703,8 @@ Experiment: `python -I scripts/r6/run_experiment.py E65 --bin-root {main}/out/r6
 ## R6-230 - Evidence build freeze
 
 - **Brief**: theme T1 (Experiment harness and evidence flow); Round 6 bootstrap and experiment harness; kind build; cost offline; paper reasons C20-R1, C20-R4.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data yes.
-- **Predecessors**: R6-001, R6-002, R6-003, R6-004, R6-005, R6-006, R6-007, R6-008, R6-009, R6-010, R6-011, R6-012, R6-013, R6-014, R6-015, R6-016, R6-017, R6-018, R6-019, R6-023, R6-025, R6-027, R6-029, R6-030, R6-032, R6-037, R6-043, R6-044, R6-045, R6-047, R6-049, R6-056, R6-057, R6-061, R6-062, R6-063, R6-064, R6-065, R6-066, R6-067, R6-068, R6-069, R6-070, R6-091, R6-092, R6-093, R6-094, R6-095, R6-096, R6-099, R6-100, R6-101, R6-102, R6-103, R6-113, R6-114, R6-115, R6-116, R6-117, R6-136, R6-137, R6-138, R6-139, R6-145, R6-147, R6-151, R6-158, R6-159, R6-161, R6-162, R6-166, R6-167, R6-168, R6-169, R6-170, R6-173, R6-177, R6-181, R6-182, R6-184, R6-185, R6-196, R6-199, R6-200, R6-201, R6-209, R6-210, R6-216, R6-217, R6-218, R6-219, R6-224, R6-245, R6-246
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data yes.
+- **Predecessors**: R6-001, R6-002, R6-003, R6-004, R6-005, R6-006, R6-007, R6-008, R6-009, R6-010, R6-011, R6-012, R6-013, R6-014, R6-015, R6-016, R6-017, R6-018, R6-019, R6-023, R6-025, R6-027, R6-029, R6-030, R6-032, R6-037, R6-043, R6-044, R6-045, R6-047, R6-049, R6-056, R6-057, R6-061, R6-062, R6-063, R6-064, R6-065, R6-066, R6-067, R6-068, R6-069, R6-070, R6-091, R6-092, R6-093, R6-094, R6-095, R6-096, R6-099, R6-100, R6-101, R6-102, R6-103, R6-113, R6-114, R6-115, R6-116, R6-117, R6-136, R6-137, R6-138, R6-139, R6-145, R6-147, R6-151, R6-158, R6-159, R6-161, R6-162, R6-166, R6-167, R6-168, R6-169, R6-170, R6-173, R6-177, R6-181, R6-182, R6-184, R6-185, R6-196, R6-199, R6-200, R6-201, R6-209, R6-210, R6-216, R6-217, R6-218, R6-219, R6-224, R6-245, R6-246, R6-248, R6-249, R6-250
 - **Tests (3)**: `governance.r6_evidence_build_record`, `governance.r6_evidence_build_after_products`, `governance.r6_evidence_build_configurations`
 
 ### Spec Kit prompts
@@ -13764,7 +13781,7 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(governance\.r6_eviden
 ## R6-235 - Holdout unseal and verification after the evidence build freeze
 
 - **Brief**: theme T31 (Recorded LLM plans); Round 6 recorded LLM plans; kind research-only; cost offline; paper reasons none.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data yes.
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data yes.
 - **Predecessors**: R6-004, R6-230, R6-245
 - **Tests (2)**: `governance.r6_holdout_unsealed`, `governance.r6_holdout_after_freeze`
 
@@ -13840,8 +13857,8 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(governance\.r6_holdou
 ## R6-242 - Paper v2 claim table with Holm computed once per family
 
 - **Brief**: theme T17 (Reproducible paper build and provenance); Round 6 paper provenance; kind build; cost offline; paper reasons C20-R3, C13-R4.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data yes.
-- **Predecessors**: R6-002, R6-058, R6-079
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data yes.
+- **Predecessors**: R6-002, R6-058, R6-079, R6-249, R6-250
 - **Tests (4)**: `governance.r6_family_holm_once`, `governance.r6_claim_table_rules`, `governance.r6_claim_table_no_instrument_backing`, `governance.r6_claim_table_weights`
 
 ### Spec Kit prompts
@@ -13916,8 +13933,8 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(governance\.r6_family
 ## R6-243 - reproduce.py: rebuild every reported number on the evidence build
 
 - **Brief**: theme T16 (Autonomous evidence pipeline); Round 6 autonomous evidence pipeline; kind build; cost offline; paper reasons C20-R1, C20-R4.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data yes.
-- **Predecessors**: R6-079, R6-230, R6-242
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data yes.
+- **Predecessors**: R6-079, R6-230, R6-242, R6-249, R6-250
 - **Tests (4)**: `governance.r6_reproduce_rebuilds`, `governance.r6_reproduce_planted_difference`, `governance.r6_reproduce_timing_tolerated`, `governance.r6_reproduce_wrong_build`
 
 ### Spec Kit prompts
@@ -13992,8 +14009,8 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(governance\.r6_reprod
 ## R6-244 - Studio CLI shipped as a product feature: pack documentation
 
 - **Brief**: theme T16 (Autonomous evidence pipeline); Round 6 autonomous evidence pipeline; kind build; cost offline; paper reasons C20-R4, C20-R2.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data no.
-- **Predecessors**: R6-002, R6-061, R6-072
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data no.
+- **Predecessors**: R6-002, R6-061, R6-072, R6-249, R6-250
 - **Tests (2)**: `governance.r6_cli_reference_complete`, `governance.r6_cli_reference_deterministic`
 
 ### Spec Kit prompts
@@ -14067,7 +14084,7 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(governance\.r6_cli_re
 ## R6-245 - Sealed holdout authoring
 
 - **Brief**: theme T31 (Recorded LLM plans); Round 6 recorded LLM plans; kind research-only; cost offline; paper reasons none.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data no.
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data no.
 - **Predecessors**: R6-001
 - **Tests (1)**: `governance.r6_holdout_sealed`
 
@@ -14144,8 +14161,8 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(governance\.r6_holdou
 ## R6-246 - Prompt key-parser fix merge (pre-freeze parser input)
 
 - **Brief**: theme T31 (Recorded LLM plans); Round 6 bootstrap and experiment harness; kind build; cost offline; paper reasons none.
-- **Rules**: preamble (sha256 `ffb99469ad98a08ae1a7017b08fc7b3b71b1b4cb92a6a44bdbdf28b53cc2d1fa`); GUI accessibility n/a; recorded LLM data no.
-- **Predecessors**: R6-001
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data no.
+- **Predecessors**: R6-001, R6-249, R6-250
 - **Tests (4)**: `core.prompt_key`, `cli.prompt_key_bare`, `cli.prompt_key_default`, `cli.prompt_key_flat`
 
 ### Spec Kit prompts
@@ -14214,4 +14231,311 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(core\.prompt_key|cli\
 
 ```text
 /speckit-converge {mg_id} (R6-246), preamble S8.
+```
+
+<a id="r6-247"></a>
+
+## R6-247 - Claims-code alignment: README, guides and spec text
+
+- **Brief**: theme T32 (Claims-code alignment); Round 6 claims-code alignment and stable goldens; kind research-only; cost offline; paper reasons C16-R1, C20-R1, C10-R1.
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data no.
+- **Predecessors**: R6-001
+- **Tests (4)**: `governance.r6_readme_status`, `docs.r6_readme_loopback_wording`, `docs.r6_engines_determinism_scope`, `docs.r6_spec215_soft_tempo`
+
+### Spec Kit prompts
+
+#### 1. /speckit-specify
+
+```text
+/speckit-specify {mg_id} (R6-247) SPECIFY_FEATURE_DIRECTORY={spec_dir} (from Step 0; create no other directory), preamble S1. Claims-code alignment: README, guides and spec text.
+Why: theme T32 (Claims-code alignment); informs paper reasons C16-R1, C20-R1, C10-R1 (inventory.md; moves no claim reason).
+Who: the engineering lead, feature agents and the research lead.
+What must be true when done: Behaviour: the README, the engine guide and the genre-specialist spec say what main does, and the README status cannot drift from the ledger unnoticed.
+Acceptance scenarios: governance.r6_readme_status fails on a planted README with a stale round or count and passes on the updated one; the README loopback sentence names only the triggers probeAllowed allows; engines.md no longer says platform-independent without the same-build scope; spec 215 carries the soft-range amendment with commit a7b6f391; tests named here pass.
+Failure that must be detectable: A listed statement still disagrees with the code, or the README status check misses a planted stale count. Any of these means not done.
+```
+
+#### 2. /speckit-clarify
+
+```text
+/speckit-clarify {mg_id} (R6-247), preamble S2. Record these answers; ask nothing.
+Q1: Cross-compiler test instead of scoping? A: Scoping now; the cross-compiler hash comparison is mismatch item 16 and stays with the E01 census, so this feature changes no build.
+Q2: Edit a historical spec? A: Only an appended amendment note with the commit; the original text stays readable.
+Q3: README wording owner? A: This feature; the paper text is the research lead's.
+Q4: Does this feature contact a provider or change offline behaviour? A: No. Offline only, zero outbound connections, 0 USD.
+```
+
+#### 3. /speckit-plan
+
+```text
+/speckit-plan {mg_id} (R6-247), preamble S3. Design: Align four user-facing statements with the code, each with a check: (1) README.md:48-52 and :63 still describe Round 4 as pending with 610 records; update the status paragraph and add governance.r6_readme_status, which compares the README round name and record count with .autonomy/ledger.json (RP-168 N6); (2) README.md:13-14 says networking is off until a mode is chosen, while src/qt/local_detect.cpp:33 allows a loopback probe when AI settings open; the README states 'no outbound connection; opening AI settings checks only this computer' and the check reads probeAllowed's allowed triggers (RP-168 N8); (3) docs/guides/engines.md:74-77 calls the randomness 'platform-independent' and the MIDI byte-identical, but the generators call std::sin/exp/pow/log; the guide scopes the claim to the same build (compiler, flags) and points to the E01 census and mismatch item 16 for cross-compiler results (RP-168 N5); (4) specs/215-mg-215-genre-specialist/spec.md:17 still defines tempo as met or missed by the hard range while the code is soft (a7b6f391); an amendment note in that spec states the soft ranges with the commit (RP-168 item 5). Docs plus stdlib governance and docs checks (`python -I`) registered as ctests; no C++ or CMake change, so the Qt-free core is untouched.
+Files: README.md, docs/guides/engines.md, specs/215-mg-215-genre-specialist/spec.md, tests/r6/claims_docs/. Boundary (P2): no src/ code (scripts, tests and docs only).
+Data and fixtures: The RP-168 audit (docs/lab/eng-support/claims-code-delta.md) and planted README copies.
+Deliverables: the files above. Evidence: .autonomy/evidence/{mg_id}/claims-docs-check.json.
+```
+
+#### 4. /speckit-checklist
+
+```text
+/speckit-checklist {mg_id} (R6-247), preamble S4. Domain sets: research-only.
+```
+
+##### 4.1 Checklist review (part of step 4, not a skill)
+
+Preamble S4.1 on `{spec_dir}/checklists/*.md` until 0 unchecked; commit WIP; then step 5.
+
+#### 5. /speckit-tasks
+
+```text
+/speckit-tasks {mg_id} (R6-247), preamble S5. Named tests (test-first): governance.r6_readme_status, docs.r6_readme_loopback_wording, docs.r6_engines_determinism_scope, docs.r6_spec215_soft_tempo.
+```
+
+#### 6. /speckit-analyze
+
+```text
+/speckit-analyze {mg_id} (R6-247), preamble S6.
+```
+
+#### 7. /speckit-implement
+
+```text
+/speckit-implement {mg_id} (R6-247), preamble S7 and P5.
+No native build; re-run `cmake --preset windows-msvc` if you register a ctest; run `ctest --preset windows-msvc-release -R "^(governance|docs)\."` too.
+Count check: `ctest --preset windows-msvc-release -N -R "^(governance\.r6_readme_status|docs\.r6_readme_loopback_wording|docs\.r6_engines_determinism_scope|docs\.r6_spec215_soft_tempo)"` gives Total Tests: 4. Run with `R6RX='^^(governance\.r6_readme_status^|docs\.r6_readme_loopback_wording^|docs\.r6_engines_determinism_scope^|docs\.r6_spec215_soft_tempo)'`.
+```
+
+#### 8. /speckit-converge
+
+```text
+/speckit-converge {mg_id} (R6-247), preamble S8.
+```
+
+<a id="r6-248"></a>
+
+## R6-248 - Claims-code alignment: usage text and header comment
+
+- **Brief**: theme T32 (Claims-code alignment); Round 6 claims-code alignment and stable goldens; kind build; cost offline; paper reasons C18-R1, C13-R1.
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data no.
+- **Predecessors**: R6-001, R6-249, R6-250
+- **Tests (2)**: `cli.r6_ws_album_usage_verbs`, `core.r6_metric_catalog_comment`
+
+### Spec Kit prompts
+
+#### 1. /speckit-specify
+
+```text
+/speckit-specify {mg_id} (R6-248) SPECIFY_FEATURE_DIRECTORY={spec_dir} (from Step 0; create no other directory), preamble S1. Claims-code alignment: usage text and header comment.
+Why: theme T32 (Claims-code alignment); informs paper reasons C18-R1, C13-R1 (inventory.md; moves no claim reason).
+Who: people and agents using the MidiGenesis CLI and MCP tools, and experiment runners.
+What must be true when done: Behaviour: usage text and header comments list what the code implements.
+Acceptance scenarios: the top-level usage lists every album verb the command implements (compared with albumUsage by a CLI test); the analysis.h comment states the catalogue size that a core test asserts and names the metric registry; tests named here pass.
+Failure that must be detectable: A usage list omits an implemented verb, or the comment's count differs from the tested size. Any of these means not done.
+```
+
+#### 2. /speckit-clarify
+
+```text
+/speckit-clarify {mg_id} (R6-248), preamble S2. Record these answers; ask nothing.
+Q1: Behaviour change? A: None: text only, plus tests.
+Q2: Comment test? A: The core test reads the count from the header comment and compares it with metricCatalog().size().
+Q3: Does this feature contact a provider or change offline behaviour? A: No. Offline only, zero outbound connections, 0 USD.
+```
+
+#### 3. /speckit-plan
+
+```text
+/speckit-plan {mg_id} (R6-248), preamble S3. Design: Two small code statements disagree with the code: the top-level `midigenesis_ws` usage (src/cli_ws/ws_cli.cpp:109) lists album verbs without `metrics`, which :1173 implements and albumUsage lists (RP-168 N9); the comment at include/midigenesis/analysis/analysis.h:50 says metricCatalog() has at least 30 named metrics, while it has 39 and the registry holds the rest (RP-168 N10). Fix both and pin them with tests that read the implemented verb list and the catalogue size. One Qt-side usage string in cli_ws and one header comment; mg_core code is unchanged and stays Qt-free; the core-release build proves it.
+Files: src/cli_ws/ws_cli.cpp, include/midigenesis/analysis/analysis.h, tests/r6/claims_code/. Boundary (P2): mg_core (Qt-free): analysis; Qt: cli_ws.
+Data and fixtures: The implemented album verbs and metricCatalog().
+Deliverables: the files above. Evidence: cli.r6_ws_album_usage_verbs log, core.r6_metric_catalog_comment log.
+```
+
+#### 4. /speckit-checklist
+
+```text
+/speckit-checklist {mg_id} (R6-248), preamble S4. Domain sets: build.
+```
+
+##### 4.1 Checklist review (part of step 4, not a skill)
+
+Preamble S4.1 on `{spec_dir}/checklists/*.md` until 0 unchecked; commit WIP; then step 5.
+
+#### 5. /speckit-tasks
+
+```text
+/speckit-tasks {mg_id} (R6-248), preamble S5. Named tests (test-first): cli.r6_ws_album_usage_verbs, core.r6_metric_catalog_comment.
+```
+
+#### 6. /speckit-analyze
+
+```text
+/speckit-analyze {mg_id} (R6-248), preamble S6.
+```
+
+#### 7. /speckit-implement
+
+```text
+/speckit-implement {mg_id} (R6-248), preamble S7 and P5.
+Build windows-msvc-release and windows-msvc-core-release (belownormal, -j 8, no Debug), then the core-release tests.
+Count check: `ctest --preset windows-msvc-release -N -R "^(cli\.r6_ws_album_usage_verbs|core\.r6_metric_catalog_comment)"` gives Total Tests: 2. Run with `R6RX='^^(cli\.r6_ws_album_usage_verbs^|core\.r6_metric_catalog_comment)'`.
+```
+
+#### 8. /speckit-converge
+
+```text
+/speckit-converge {mg_id} (R6-248), preamble S8.
+```
+
+<a id="r6-249"></a>
+
+## R6-249 - Stable goldens: structural MCP oracle, one update path, pin classes
+
+- **Brief**: theme T6 (Reproducibility); Round 6 claims-code alignment and stable goldens; kind build; cost offline; paper reasons C20-R1, C19-R1.
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data no.
+- **Predecessors**: R6-001
+- **Tests (10)**: `governance.r6_mcp_interop_structural`, `governance.r6_update_goldens_report`, `governance.r6_pin_manifest`, `governance.r6_repin_cause`, `governance.r6_model_ref_single_source`, `cli.mgl_compile_deterministic_midi`, `cli.mgl_compile_deterministic_project`, `cli.mgl_corpus_reproduce`, `cli.reproduce`, `core.regression_library`
+
+### Spec Kit prompts
+
+#### 1. /speckit-specify
+
+```text
+/speckit-specify {mg_id} (R6-249) SPECIFY_FEATURE_DIRECTORY={spec_dir} (from Step 0; create no other directory), preamble S1. Stable goldens: structural MCP oracle, one update path, pin classes.
+Why: theme T6 (Reproducibility); informs paper reasons C20-R1, C19-R1 (inventory.md; moves no claim reason).
+Who: experiment runners and agents scripting the studio CLI, and the lead verifying evidence.
+What must be true when done: Behaviour: a new tool or a model-reference edit no longer forces lead fix-ups across whole-stdout goldens, every re-pin has a stated cause, and the determinism pins the paper relies on stay exact.
+Acceptance scenarios: adding a tool to a planted registry changes exactly one golden line and a planted model-reference text edit changes exactly one checked-in hash; `update_goldens.py` without `--reason`, on a dirty tree or on a stale build exits non-zero and with a reason writes the diff report; the manifest lists every hash constant in tests/ and include/ with its class and an in-place change of a determinism pin fails; the re-pin cause check flags a planted commit without a cause and accepts each of the three allowed forms; the determinism pins stay exact and unchanged: cli.mgl_compile_deterministic_midi, cli.mgl_compile_deterministic_project, cli.mgl_corpus_reproduce, cli.reproduce and core.regression_library pass with tests/fixtures/regression/library_v*.txt, the corpus midi_sha256 pins and the exact.mgl oracle in oracle.json byte-identical; tests named here pass.
+Failure that must be detectable: A determinism pin changes in place, a re-pin without a cause passes, or one tool addition changes more than one golden line. Any of these means not done.
+```
+
+#### 2. /speckit-clarify
+
+```text
+/speckit-clarify {mg_id} (R6-249), preamble S2. Record these answers; ask nothing.
+Q1: Weakens determinism? A: No: the listed determinism pins stay byte-exact; only whole-stdout MCP goldens become structural, and their protocol shape stays exact.
+Q2: Which regeneration paths merge? A: The MCP golden refresh script, `regression_tool repin` and `round5_journeys_check --write-oracles` become classes of the one front end.
+Q3: Why first? A: It changes test infrastructure that later features extend; scheduling it after the bootstrap keeps every later golden on the new rules.
+Q4: Does this feature contact a provider or change offline behaviour? A: No. Offline only, zero outbound connections, 0 USD.
+```
+
+#### 3. /speckit-plan
+
+```text
+/speckit-plan {mg_id} (R6-249), preamble S3. Design: Make golden maintenance cheap without weakening determinism (RP-170 P1-P5): (P1) the MCP stdio interop test keeps exact checks on protocol shape (ids, jsonrpc, exactly one of result or error, line count, stderr) but compares `tools/list` as the sorted tool names plus one schema digest per tool, one tool per line, and masks embedded content hashes as `@VERSION@`-style tokens (`@MODEL_REF_SHA@`, `@SCHEMA_SHA@`) checked against the header constants; (P2) one `--update-goldens` front end (scripts/update_goldens.py) regenerates every golden class from the built binaries, needs `--reason`, refuses a dirty tree or a stale build and writes a diff report (old and new hashes, changed lines or tools, reason); (P3) tests/fixtures/pins-manifest.json labels every pinned hash in tests/ and include/ as `determinism` or `behaviour`: a determinism pin changes only by adding a new version with a reason (changing one in place fails), a behaviour pin gets a property or tolerance check beside its hash; (P4) a governance check fails when a commit modifies a fixture-class file without a product change in the same commit, a `Re-pin-cause: <sha or MG id>` line or a reason entry in the fixture, with a negative self-test per allowed form; (P5) derived files read kModelReferenceSha256 (include/midigenesis/mgl/examples.h) at test time instead of copying it, so a model-reference text edit changes exactly one checked-in hash. Scheduled right after the bootstrap; every later build feature that edits files under tests/ depends on it. Test infrastructure only: CMake test script, fixtures, two stdlib scripts (`python -I`) and governance tests; no product source change, mg_core stays Qt-free; the core-release build and tests prove it.
+Files: tests/cmake/mcp_stdio_test.cmake, tests/fixtures/mcp/interop/, tests/fixtures/pins-manifest.json, scripts/update_goldens.py, scripts/repin_cause_check.py, tests/r6/goldens/. Boundary (P2): no src/ code (scripts, tests and docs only).
+Data and fixtures: The current MCP interop goldens, the regression library, the corpus pins and the exact.mgl oracle; planted registries and commits in tests/r6/goldens/.
+Deliverables: tests/fixtures/pins-manifest.json. Evidence: .autonomy/evidence/{mg_id}/goldens-report.json.
+```
+
+#### 4. /speckit-checklist
+
+```text
+/speckit-checklist {mg_id} (R6-249), preamble S4. Domain sets: build.
+```
+
+##### 4.1 Checklist review (part of step 4, not a skill)
+
+Preamble S4.1 on `{spec_dir}/checklists/*.md` until 0 unchecked; commit WIP; then step 5.
+
+#### 5. /speckit-tasks
+
+```text
+/speckit-tasks {mg_id} (R6-249), preamble S5. Named tests (test-first): governance.r6_mcp_interop_structural, governance.r6_update_goldens_report, governance.r6_pin_manifest, governance.r6_repin_cause, governance.r6_model_ref_single_source, cli.mgl_compile_deterministic_midi, cli.mgl_compile_deterministic_project, cli.mgl_corpus_reproduce, cli.reproduce, core.regression_library.
+```
+
+#### 6. /speckit-analyze
+
+```text
+/speckit-analyze {mg_id} (R6-249), preamble S6.
+```
+
+#### 7. /speckit-implement
+
+```text
+/speckit-implement {mg_id} (R6-249), preamble S7 and P5.
+Build windows-msvc-release and windows-msvc-core-release (belownormal, -j 8, no Debug), then the core-release tests.
+Count check: `ctest --preset windows-msvc-release -N -R "^(governance\.r6_mcp_interop_structural|governance\.r6_update_goldens_report|governance\.r6_pin_manifest|governance\.r6_repin_cause|governance\.r6_model_ref_single_source|cli\.mgl_compile_deterministic_midi|cli\.mgl_compile_deterministic_project|cli\.mgl_corpus_reproduce|cli\.reproduce|core\.regression_library)"` gives Total Tests: 10. Run with `R6RX='^^(governance\.r6_mcp_interop_structural^|governance\.r6_update_goldens_report^|governance\.r6_pin_manifest^|governance\.r6_repin_cause^|governance\.r6_model_ref_single_source^|cli\.mgl_compile_deterministic_midi^|cli\.mgl_compile_deterministic_project^|cli\.mgl_corpus_reproduce^|cli\.reproduce^|core\.regression_library)'`.
+```
+
+#### 8. /speckit-converge
+
+```text
+/speckit-converge {mg_id} (R6-249), preamble S8.
+```
+
+<a id="r6-250"></a>
+
+## R6-250 - Process tooling: pre-merge freshness, ledger lint, per-area test lists, spec freeze
+
+- **Brief**: theme T1 (Experiment harness and evidence flow); Round 6 claims-code alignment and stable goldens; kind build; cost offline; paper reasons C20-R3.
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data no.
+- **Predecessors**: R6-001
+- **Tests (6)**: `governance.r6_premerge_freshness`, `governance.r6_ledger_lint`, `governance.r6_test_lists_per_area`, `governance.r6_generated_files_regenerated`, `governance.r6_merge_order`, `governance.r6_spec_frozen_at_gate`
+
+### Spec Kit prompts
+
+#### 1. /speckit-specify
+
+```text
+/speckit-specify {mg_id} (R6-250) SPECIFY_FEATURE_DIRECTORY={spec_dir} (from Step 0; create no other directory), preamble S1. Process tooling: pre-merge freshness, ledger lint, per-area test lists, spec freeze.
+Why: theme T1 (Experiment harness and evidence flow); informs paper reasons C20-R3 (inventory.md; moves no claim reason).
+Who: experiment runners and agents scripting the studio CLI, and the lead verifying evidence.
+What must be true when done: Behaviour: stale evidence and checklist second gates are caught before a merge, reopens carry reasons, and test registration and generated files stop producing merge conflicts.
+Acceptance scenarios: premerge_check.py exits non-zero on a replay of `d119dc5bfe^` (an edited gated spec) and on a planted unticked checklist item, exits 0 on a clean branch and finishes in under 10 s; `ledger.py lint` reports every planted reopen without a reason and accepts one with a reason, and a newly bound feature has a non-null `started_utc`; after the split `ctest --preset windows-msvc-release -N` lists exactly the same test names as before and the top-level tests/CMakeLists.txt holds no add_test line; the generated-files check fails on a hand-edited UX inventory and passes on the regenerated one; the merge order puts every planted golden-touching branch after the others; a planted edit of a gated spec fails governance.r6_spec_frozen_at_gate while an amendments/NNN.md file referenced in the notes passes; tests named here pass.
+Failure that must be detectable: A merge of an edited gated spec or an unticked checklist passes the check, a reopen without a reason passes the lint, or a test disappears in the CMake split. Any of these means not done.
+```
+
+#### 2. /speckit-clarify
+
+```text
+/speckit-clarify {mg_id} (R6-250), preamble S2. Record these answers; ask nothing.
+Q1: Does the feature touch the ledger itself? A: No: it adds the lint and the bind-time field; the lead still writes ledger records (P2 of the preamble).
+Q2: P3 source registers? A: Out of scope; engineering does it as a chore.
+Q3: Why early? A: The per-area test lists change the file every later feature registers tests in, so they must exist before those features start.
+Q4: Does this feature contact a provider or change offline behaviour? A: No. Offline only, zero outbound connections, 0 USD.
+```
+
+#### 3. /speckit-plan
+
+```text
+/speckit-plan {mg_id} (R6-250), preamble S3. Design: Engineering process tooling from RP-167 (docs/lab/eng-support/process-friction.md), without P3 (source registers, an engineering chore): (P1) scripts/premerge_check.py compares each recorded feature's spec, plan and checklist blob hashes on a branch with those at its ledger `source_revision`, refuses the merge when a gated spec changed, lists checklists that still contain `- [ ]`, and runs in under 10 s; `agent_slot.ps1 -Release` runs it before a slot is released, so it is part of the lead's merge step without a manual call; (P2) `ledger.py lint` flags a pass-to-non-pass transition without a `notes` reason, an attempts increase without a gate run id and a pass feature whose spec directory changed after `source_revision`, and `speckit_feature.py` writes `started_utc` when it binds a feature; (P4) tests are registered in per-area `tests/<area>/CMakeLists.txt` files that the top-level tests/CMakeLists.txt only includes, generated files (the UX inventory, feature evidence, owner review, golden fixtures) are regenerated after a merge and never resolved by hand, and premerge_check.py prints a batch merge order with golden-touching branches last; (P5) a gated spec stays byte-identical and later amendments go into specs/<feature>/amendments/NNN.md, referenced in the ledger notes; the rules are written in docs/lab/engineering/rounds/round6/process-rules.md. Scheduled in the same early batch as the stable-goldens feature; every later build feature that edits tests/ registers its tests in a per-area list. Scripts (stdlib, `python -I`), the slot script and the CMake test-list split; no product source change, so mg_core stays Qt-free; the core-release build and tests prove it and the test-name list proves the split lost nothing.
+Files: scripts/premerge_check.py, scripts/ledger.py, scripts/speckit_feature.py, scripts/agent_slot.ps1, tests/CMakeLists.txt, docs/lab/engineering/rounds/round6/process-rules.md, tests/r6/process/. Boundary (P2): no src/ code (scripts, tests and docs only).
+Data and fixtures: Replays of Round 5 commits named in process-friction.md (d119dc5bfe, a340866519, 127f75a2c7, f15a9bb396) and planted branches, ledgers and specs in tests/r6/process/.
+Deliverables: docs/lab/engineering/rounds/round6/process-rules.md. Evidence: .autonomy/evidence/{mg_id}/process-tooling.json.
+```
+
+#### 4. /speckit-checklist
+
+```text
+/speckit-checklist {mg_id} (R6-250), preamble S4. Domain sets: build.
+```
+
+##### 4.1 Checklist review (part of step 4, not a skill)
+
+Preamble S4.1 on `{spec_dir}/checklists/*.md` until 0 unchecked; commit WIP; then step 5.
+
+#### 5. /speckit-tasks
+
+```text
+/speckit-tasks {mg_id} (R6-250), preamble S5. Named tests (test-first): governance.r6_premerge_freshness, governance.r6_ledger_lint, governance.r6_test_lists_per_area, governance.r6_generated_files_regenerated, governance.r6_merge_order, governance.r6_spec_frozen_at_gate.
+```
+
+#### 6. /speckit-analyze
+
+```text
+/speckit-analyze {mg_id} (R6-250), preamble S6.
+```
+
+#### 7. /speckit-implement
+
+```text
+/speckit-implement {mg_id} (R6-250), preamble S7 and P5.
+Build windows-msvc-release and windows-msvc-core-release (belownormal, -j 8, no Debug), then the core-release tests.
+Count check: `ctest --preset windows-msvc-release -N -R "^(governance\.r6_premerge_freshness|governance\.r6_ledger_lint|governance\.r6_test_lists_per_area|governance\.r6_generated_files_regenerated|governance\.r6_merge_order|governance\.r6_spec_frozen_at_gate)"` gives Total Tests: 6. Run with `R6RX='^^(governance\.r6_premerge_freshness^|governance\.r6_ledger_lint^|governance\.r6_test_lists_per_area^|governance\.r6_generated_files_regenerated^|governance\.r6_merge_order^|governance\.r6_spec_frozen_at_gate)'`.
+```
+
+#### 8. /speckit-converge
+
+```text
+/speckit-converge {mg_id} (R6-250), preamble S8.
 ```

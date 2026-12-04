@@ -41,3 +41,10 @@
 ## Dependencies
 
 Phase 1 -> 2 -> 3 -> 4 -> 5. Within Phase 3, T004-T012 touch overlapping generator files and run in order.
+
+## Phase 6: Extra scope from the lead
+
+- [X] T017 RP-169 U1-U7, `--version --json` on every CLI, byte-stable JSON, unified exit table, Qt deployment and PATH (docs/lab/round6/tools/r6_features.py, blocks/a0_studio_cli.py, blocks/a9_agent_session_harness.py, r6_experiments.py, build_proposal.py)
+- [X] T018 RP-168 claims-code alignment: theme T32, R6-247, R6-248, folds into R6-008/044/047/056, Round 5 premises updated (docs/lab/round6/tools/blocks/a11_claims_alignment.py, r6_features.py, r6_themes.py, blocks/a6_cost_critique.py)
+- [X] T019 RP-170 stable goldens R6-249 and RP-167 process tooling R6-250 with early-batch priority and finalize_goldens (docs/lab/round6/tools/blocks/a11_claims_alignment.py, build_proposal.py)
+- [X] T020 Validator checks for experiment CLI step owners and the early features; planted-defect verification; re-render; 0 errors (docs/lab/round6/tools/validate_round6.py)

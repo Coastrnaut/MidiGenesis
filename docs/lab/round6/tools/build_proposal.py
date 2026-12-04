@@ -14,7 +14,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from r6_features import (FEATURES, THEMES, ENG, AUTOCREATOR, EVIDENCE_ROOT, CONFIGS, MAIN, TREE_CHECK, ENTRY_FIELD_LABELS, BACKING_RULE, HOLM_M,  # noqa: E402
+from r6_features import (FEATURES, THEMES, ENG, AUTOCREATOR, EVIDENCE_ROOT, CONFIGS, MAIN, TREE_CHECK, ENTRY_FIELD_LABELS, STUDIO_STEPS, GOLDENS, PROCESS_TOOLING, BACKING_RULE, HOLM_M,  # noqa: E402
                          HOLM_ROUND, REUSE_KEY, KEY_PARSER, NO_NEW_EXIT)
 from r6_experiments import E as EXPERIMENTS  # noqa: E402
 import r6_themes  # noqa: E402,F401
@@ -78,7 +78,8 @@ def conflicts(a, b):
 
 def batches(feats):
     done = set(["MG-643"])
-    left = list(feats)
+    # RP-171: the stable-goldens feature goes first among the ready features (earliest batch after the bootstrap).
+    left = sorted(feats, key=lambda f: rid(f["n"]) not in (GOLDENS, PROCESS_TOOLING))
     out = []
     while left:
         cur, nb, nd = [], 0, 0
@@ -99,7 +100,7 @@ def batches(feats):
             print("WARNING batching stalled (cycle or unresolved predecessor): %s" % " ".join(rid(f["n"]) for f in left))
             out.append(left)
             break
-        out.append(cur)
+        out.append(sorted(cur, key=lambda f: f["n"]))
         done.update(rid(f["n"]) for f in cur)
         left = [f for f in left if f not in cur]
     return out
@@ -173,6 +174,19 @@ def finalize_fixtures(feats):
             if ref not in by or _reaches(by, i, ref, set()) or _reaches(by, ref, i, set()):
                 continue
             f["preds"] = f["preds"] + [ref]
+
+
+def finalize_goldens(feats):
+    """RP-170/RP-171: the stable-goldens feature runs right after the bootstrap, and every other build feature that
+    edits files under tests/ depends on it, so no later golden is pinned the old way."""
+    by = {rid(f["n"]): f for f in feats}
+    early = [x for x in (GOLDENS, PROCESS_TOOLING) if x in by]
+    for i, f in by.items():
+        if i in early or f["kind"] != "build" or not any(p.startswith("tests/") for p in f["files"]):
+            continue
+        for x in early:
+            if x not in f["preds"] and not _reaches(by, x, i, set()):
+                f["preds"] = f["preds"] + [x]
 
 
 def finalize_freeze(feats):
@@ -616,6 +630,10 @@ def build_preamble():
         "",
         "- Build at below-normal priority with 8 jobs; the trailing `call exit` returns the real exit code: `%s` for "
         "`{p}` = windows-msvc-release and windows-msvc-core-release. No Debug build." % BUILD,
+        "- Qt binaries (midigenesis_ws, midigenesis_ws_mcp) need the Qt bin folder on PATH (otherwise the process cannot start): take "
+        "`Qt6_DIR` from the tree's CMakeCache.txt, go three levels up and append `bin` (for example "
+        "C:/Qt/6.11.1/msvc2022_64/bin) and run `export PATH=\"$QT_BIN:$PATH\"` before calling them; the runner and "
+        "op.py do the same for every child process.",
         "- After any CMake change re-run `cmake --preset windows-msvc` and `cmake --preset windows-msvc-core` "
         "(CMAKE_SUPPRESS_REGENERATION is ON, builds never reconfigure by themselves).",
         "- Test-count check, before the final run: `ctest --preset windows-msvc-release -N -R \"<rx>\"` (the regex of "
@@ -824,6 +842,16 @@ def why_line(f):
     return "enables the experiments of theme %s" % f["theme"]
 
 
+def studio_owner(by, i, cmd):
+    """The build feature in i's predecessor closure whose own text names the command fragment (RP-169, RP-171)."""
+    frag = cmd.replace(" ... ", " ").split(" --")[0] if cmd.startswith("studio") else cmd.split(" ... ")[-1]
+    for a in sorted(_ancestors(by, i)):
+        f = by.get(a)
+        if f and f["kind"] == "build" and frag in " ".join([f["scope"], f["plan"], f["accept"]]):
+            return a
+    return None
+
+
 def prompts(f, ctx):
     i = rid(f["n"])
     by, hashes = ctx["by"], ctx["hashes"]
@@ -870,6 +898,9 @@ def prompts(f, ctx):
     if extra:
         lines.append("Assumptions (to plan.md `Assumptions`): %s" % " ".join(
             "%s %s" % (q if q.endswith("?") else q + "?", _sentence(a)) for q, a in extra))
+    steps = [(c, studio_owner(by, i, c)) for x in exps for c in STUDIO_STEPS.get(x, [])]
+    if steps:
+        lines.append("Studio steps (owning feature): %s." % ", ".join("`%s` (%s)" % (c, o or "?") for c, o in steps))
     if exps:
         lines.append("Registered analysis: from %s per P6." % refs)
     lines.append("Deliverables: %s. Evidence: %s." % (", ".join(dl) or "the files above", ", ".join(ev) or "test logs"))
@@ -1124,6 +1155,7 @@ def render_plan(feats, bl, gap):
 def main():
     feats = sorted(FEATURES, key=lambda f: f["n"])
     finalize_fixtures(feats)
+    finalize_goldens(feats)
     finalize_freeze(feats)
     finalize_calibration(feats)
     finalize_e26(feats)
