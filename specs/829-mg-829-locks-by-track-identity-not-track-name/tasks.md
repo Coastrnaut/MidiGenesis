@@ -20,7 +20,7 @@ against the unfixed code on the scenarios marked "fails before".
 **Goal**: lock checks identify tracks by identity; refusals name track and position.
 **Independent Test**: `core.r6_lock_by_track_id`.
 
-- [ ] T004 [US1] Write tests/r6/locks_identity/lock_by_track_id_check.cpp: US1 AS1-AS5 through `orch::lockViolations`, the workspace service (MemoryWorkspaceStore + DocumentBridge) and `CompositionState` LockUpdate with `trackId`; asserts the refusal text `track:Lead (track 2 of 2)` (fails before: position text, trackId edit)
+- [ ] T004 [US1] Write tests/r6/locks_identity/lock_by_track_id_check.cpp: US1 AS1-AS5 through `orch::lockViolations`, the workspace service (MemoryWorkspaceStore + DocumentBridge) and `CompositionState` LockUpdate with `trackId`; asserts the refusal text `track:Lead (track 2 of 2)`, and for a locked track named `A#2` and one with a non-ASCII name the refusal still names the track and its position (fails before: position text, trackId edit)
 - [ ] T005 [US1] Implement the identity helpers and the id-first matching with the unique-name and stored-order fallbacks and the exempt rules (plan D1, D2) in src/orchestration/state.cpp
 - [ ] T006 [US1] Append ` (track <n> of <total>)` to resolvable `track:` keys in `describeLockViolations` in src/core/region_locks.cpp (plan D3)
 - [ ] T007 [US1] Add `LockEdit::trackId` selection and the ambiguous-name refusal (`orch.state.invalid_request`) to `applyLockEdits`, and add identity keys to the LockUpdate exempt list, in src/orchestration/state.cpp (plan D5)
