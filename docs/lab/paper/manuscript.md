@@ -367,7 +367,7 @@ repeated `mgl compile` of the 20 fixtures at seeds 1-3 in 60 of 60; canonical no
 each brief gave three distinct outputs for three seeds. These are counts over enumerated inputs, for one build, one
 machine and fixed inputs, re-run seconds later with no perturbation of environment or machine. Missing dependencies and environment drift are measured leading causes of
 failed re-execution elsewhere (Trisovic et al. 2022; Pimentel et al. 2021), and hosted LLMs vary across runs even at
-temperature 0 (Atil et al. 2024; Ouyang et al. 2025), so LLM outputs are recorded, not reproducible. Repetition on one
+temperature 0 (Atil et al. 2025; Ouyang et al. 2025), so LLM outputs are recorded, not reproducible. Repetition on one
 machine is not replication, robustness or correctness.
 
 ### 5.2 X2: Brief-constraint adherence, prose vs structured (offline parser)
@@ -467,7 +467,7 @@ dominance gives 0.70 in expectation (permutation 95% 0.66-0.74), with a floor of
 composite from a random ranking. The composite agreed only moderately with 200 random weightings of the five objectives
 (median Kendall τ 0.42), less than two random weightings agree (0.56). The objectives were nearly unrelated (median
 |ρ| ≤ 0.22) and a median 8 of 10 candidates were non-dominated. Non-dominated selection returns a set of trade-off
-alternatives where a weighted sum returns one point per weighting (Akhter et al. 2024; Freitas and Guimaraes 2011),
+alternatives where a weighted sum returns one point per weighting (Akhter et al. 2026; Freitas and Guimaraes 2011),
 which matters only when objectives conflict and the pool populates the front; X7 met neither condition. X7 shows
 nothing about better music.
 
@@ -751,10 +751,10 @@ identified and read are in Appendix J.3.
 
 - Rishabh Agarwal, Max Schwarzer, Pablo Samuel Castro, Aaron Courville and Marc G. Bellemare (2021). Deep Reinforcement Learning at the Edge of the Statistical Precipice. NeurIPS 2021. arXiv:2108.13264.
 - Kat R. Agres, Adyasha Dash and Phoebe Chua (2023). AffectMachine-Classical: a novel system for generating affective classical music. Frontiers in Psychology 14:1158172. doi:10.3389/fpsyg.2023.1158172.
-- Junaid Akhter, Paul David Faehrmann, Konstantin Sonntag, Sebastian Peitz and Daniel Schwietert (2024). Common pitfalls to avoid while using multiobjective optimization in machine learning. arXiv preprint. arXiv:2405.01480. **Preprint.**
+- Junaid Akhter, Paul David Fährmann, Konstantin Sonntag, Sebastian Peitz and Daniel Schwietert (2026). Common Pitfalls to Avoid While Using Multiobjective Optimization in Machine Learning. SIAM Review 68(3):656-683. doi:10.1137/24m1658875; arXiv:2405.01480.
 - Allmendinger, Jaszkiewicz, Liefooghe and Tammer (2022). What if we increase the number of objectives? Theoretical and empirical implications for many-objective combinatorial optimization. Computers & Operations Research 145, 105857. arXiv:2106.03275.
 - Torsten Anders (2007). Composing Music by Composing Rules: Design and Usage of a Generic Music Constraint System. PhD thesis (Music Technology), School of Music & Sonic Arts, Queen's University Belfast. https://strasheela.sourceforge.net/documents/TorstenAnders-PhDThesis.pdf.
-- Berk Atil, Sarp Aykent, Alexa Chittams, Lisheng Fu, Rebecca J. Passonneau, Evan Radcliffe, et al. (2024). Non-Determinism of "Deterministic" LLM Settings. arXiv preprint. arXiv:2408.04667. **Preprint.**
+- Berk Atil, Sarp Aykent, Alexa Chittams, Lisheng Fu, Rebecca J. Passonneau, Evan Radcliffe, et al. (2025). Non-Determinism of "Deterministic" LLM System Settings in Hosted Environments. In Proceedings of the 5th Workshop on Evaluation and Comparison of NLP Systems (Eval4NLP 2025), pp. 135-148. doi:10.18653/v1/2025.eval4nlp-1.12; arXiv:2408.04667.
 - Hal Berenson, Phil Bernstein, Jim Gray, Jim Melton, Elizabeth O'Neil and Patrick O'Neil (1995). A critique of ANSI SQL isolation levels. Proceedings of the 1995 ACM SIGMOD International Conference on Management of Data, pp. 1-10. doi:10.1145/223784.223785; arXiv:cs/0701157.
 - Philip A. Bernstein, Vassos Hadzilacos and Nathan Goodman (1987). Concurrency Control and Recovery in Database Systems (Chapter 6, Centralized Recovery). Addison-Wesley, Reading MA (book; author-hosted free copy at Microsoft Research). https://www.microsoft.com/en-us/research/people/philbe/book/.
 - Bhandari et al. (2026). Text2Score: Generating Sheet Music From Textual Prompts. arXiv preprint. arXiv:2605.13431v2. **Preprint.**
@@ -1495,7 +1495,7 @@ build directory or machine. The 20 MGL fixtures were written by the research ses
 path. Distinct hashes across seeds show only that outputs differ, not by how much. X1 says nothing about other
 machines or compilers, where missing dependencies and environment drift are measured leading causes of failed
 re-execution (Trisovic et al. 2022; Pimentel et al. 2021), nor about the model step, where in contrast to the engine
-hosted LLMs varied across runs even at temperature 0 (Atil et al. 2024, accuracy by up to 15% over 10 runs; Ouyang et
+hosted LLMs varied across runs even at temperature 0 (Atil et al. 2025, accuracy by up to 15% over 10 runs; Ouyang et
 al. 2025, no equal test outputs for 48% to 76% of code tasks over five requests), so LLM results are recorded, not
 reproducible (by default as hashes and the musical result; prompt and reply text only with opt-in transcripts,
 Section 3.4). Repetition on one machine is not replication, robustness or correctness.
@@ -1723,7 +1723,7 @@ ranking would, and the composite agreed only moderately with weighted sums of th
 two random weightings agree with each other. The τ endpoint compares different objectives (the composite's metrics
 and weights against the five X7 objectives); it does not measure how much the composite depends on its own weights.
 With weakly correlated objectives and only 10 seeds, nearly every candidate is non-dominated. Nondominated selection
-returns a set of trade-off alternatives where a weighted sum returns one point per weighting (Akhter et al. 2024;
+returns a set of trade-off alternatives where a weighted sum returns one point per weighting (Akhter et al. 2026;
 Freitas and Guimaraes 2011), and musically relevant objectives can conflict (Freitas and Guimaraes 2011; Jaques et al.
 2017), though here the correlations were small. Nondominated selection with diversity maintenance can retain
 trade-offs that one fixed weighted sum discards only when a few objectives genuinely conflict and the pool is large
