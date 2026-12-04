@@ -62,3 +62,7 @@
 ## Implementation strategy
 
 MVP = US1 (per-request cancel fixes the poisoned connection everywhere). Then US2 (composer), then US3 (late answers).
+
+## Phase 7: Convergence
+
+- [ ] T023 Name the provenance JSON field `late_ms` (as written by src/orchestration/role.cpp and tested) in specs/832-mg-832-provider-cancel-and-timeouts-one-cancel-stops-on/plan.md and data-model.md per plan: provenance decision (contradicts)
