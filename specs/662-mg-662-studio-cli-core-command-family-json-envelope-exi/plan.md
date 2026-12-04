@@ -132,6 +132,21 @@ Row: command words, summary, writes (predicate over params), needs persistent st
 
 The core.* tests run in the core-only presets too (the gate covers them; B6).
 
+Traceability (acceptance scenario -> test -> evidence):
+
+| Scenario | Test | Evidence |
+|---|---|---|
+| US1-1, US1-2 | core.r6_studio_envelope (also cli.r6_studio_core validates every envelope it sees) | ctest log |
+| US1-3, US1-4, US1-6 | core.r6_studio_exit_codes | ctest log |
+| US1-5 | core.r6_exit_table_unified | ctest log |
+| US1-7, US1-8 | cli.r6_studio_core (stale base revision on a project; existing output), core.r6_studio_dry_run (existing output) | ctest log |
+| US2-1, US2-2 | core.r6_studio_dry_run, cli.r6_studio_core (project file hashes) | ctest log |
+| US2-3, US2-4 | cli.r6_studio_deterministic (invalid clock/seed included) | transcript `r6_studio_deterministic.txt` copied to `.autonomy/evidence/MG-662/` |
+| US3-1, US3-3 | cli.r6_studio_core_host_parity | ctest log |
+| US3-2 | core.r6_studio_core_host | ctest log |
+| US3-4 | configure-time allowlist checks (FATAL_ERROR) | `.autonomy/evidence/MG-662/studio-core-link-check.txt` (configure output and link lists) |
+| US4-1, US4-2 | cli.r6_ws_starts_without_qt_path | ctest log |
+
 ## Project Structure
 
 ### Documentation (this feature)

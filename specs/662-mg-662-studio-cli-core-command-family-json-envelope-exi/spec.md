@@ -60,6 +60,10 @@ command family in memory and compare its output with the published schema and th
    meaning in two binaries fails the test.
 6. **Given** a verdict-bearing check that ran (for example a later "diverged" result), **When** it finishes, **Then**
    the verdict is reported in `result.outcome` with exit 0, never as a new numeric code.
+7. **Given** a request whose `base_revision` is not the head of the addressed branch, **When** it runs, **Then** the
+   envelope carries `ok: false` with `ws.service.stale`, the exit code is 7 and nothing is written.
+8. **Given** an output file that already exists, **When** `studio snapshot --out FILE` runs without `--overwrite`,
+   **Then** the envelope carries `ok: false` with `studio.output.exists`, the exit code is 7 and the file is unchanged.
 
 ---
 
@@ -151,7 +155,8 @@ folder to PATH.
 - **FR-002**: Every studio command MUST accept a request envelope `{command, params, base_revision?}` (from command
   words and options, or from `--request FILE|-`) and answer with the `mg.studio.cli/1` response envelope
   `{ok, result|error{code,message}, revision, content_hash, warnings}`; with `--json` stdout holds exactly that one
-  document and diagnostics go to stderr.
+  document and diagnostics go to stderr. `revision` and `content_hash` name the head of the addressed branch (default
+  `main`) after the command and are null when no song could be opened; `warnings` is always an array.
 - **FR-003**: The response schema MUST be published as `docs/cli/schema/studio-envelope.schema.json` and every
   response MUST validate against it.
 - **FR-004**: One exit-code table MUST hold: 0 ok, 1 internal error, 2 usage, 3 I/O, 4 parse, 5 validation, 6 export,
