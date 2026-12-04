@@ -100,8 +100,9 @@ compare the stored version with the command-line/studio result on an identical f
 
 **Acceptance Scenarios**:
 
-1. **Given** a host started without `--grant-merge`, **When** a client calls `song.merge` or `song.promote`, **Then**
-   the call is refused (permission denied, nothing written).
+1. **Given** a host started without `--grant-merge`, **When** a client lists the tools and calls `song.merge` or
+   `song.promote`, **Then** neither tool is listed, the call is refused (unknown tool, or `mcp.permission.denied` where
+   the tools are registered without the `project.mutate` grant) and nothing is written.
 2. **Given** a host granted `--grant-merge main`, **When** a client calls `song.merge` with `into` = `main`, the target
    token from `song.read` and `apply` = true on a clean merge, **Then** main has one new merge version whose content
    hash equals the command-line result on an identical fixture.
@@ -114,6 +115,8 @@ compare the stored version with the command-line/studio result on an identical f
 6. **Given** the same grant and an assistant candidate, **When** a client calls `song.promote` with the candidate's
    revision, hash, `into` = `main` and the token, **Then** main has one new promote version equal to the command-line
    result; a wrong hash is refused with `ws.promote.hash`.
+7. **Given** the same grant, **When** a client calls either tool with `apply` = true and no `base_revision`, **Then**
+   the call is refused with `mcp.song.base_required` and nothing is written.
 
 ### Edge Cases
 
@@ -131,7 +134,8 @@ compare the stored version with the command-line/studio result on an identical f
 - **FR-001**: `midigenesis_ws merge DIR --from SOURCE --into TARGET [--base TOKEN --apply] [--json]` MUST stage a
   three-way merge of SOURCE (branch, revision id or named version) into TARGET (branch) and, without `--apply`, write
   nothing and report: target branch, target token, base (common ancestor) revision, incoming revision, items taken,
-  conflicts (kind, identity, reason) and renumbered note ids.
+  conflicts (kind, identity, reason) and renumbered note ids; a preview exits 0 even when it lists conflicts (the
+  verdict is in the report, not the exit code).
 - **FR-002**: `midigenesis_ws promote DIR --candidate REV --hash HASH --into TARGET [--base TOKEN --apply] [--json]`
   MUST verify that REV is an assistant's version whose content hash equals HASH, stage it against TARGET and, without
   `--apply`, write nothing and report as FR-001.
@@ -149,16 +153,23 @@ compare the stored version with the command-line/studio result on an identical f
   previews MUST open read-only and leave the workspace files byte-identical.
 - **FR-008**: The MCP host `midigenesis_ws_mcp` MUST accept `--grant-merge BRANCH`; only with it are `song.merge` and
   `song.promote` permitted, and only for `into` equal to BRANCH (otherwise `mcp.song.merge_target`). Without the grant
-  the tools are refused by the permission policy.
+  the tools are not offered (the default tool listing is unchanged) and a call is refused (unknown tool, or
+  `mcp.permission.denied` by the permission policy where they are registered); nothing is written.
 - **FR-009**: `song.merge` and `song.promote` MUST apply the same staging, hash, stale, conflict and lock checks as
-  FR-001..FR-005, take `apply` (default false = preview only) and `base_revision` (required when applying), have
+  FR-001..FR-005, take `apply` (default false = preview only) and `base_revision` (required when applying, otherwise
+  `mcp.song.base_required`), store the version as the person (whose launch grant named the branch), have
   closed input schemas that name no path, actor or file, and store the same version as the command line for identical
   inputs.
 - **FR-010**: Diagnostic codes MUST map to the existing exit-code table (0, 2, 3, 4, 5, 6, 7); no new exit code.
-- **FR-011**: Nothing in this feature contacts a provider or opens a network connection; mg_core stays Qt-free.
+- **FR-011**: Nothing in this feature contacts a provider or opens a network connection; mg_core is unchanged and stays
+  Qt-free; the MCP tools stay Qt-free.
 
 ### Key Entities
 
+- **Target token**: the revision token of the target branch head the person reviewed (printed by the preview, by
+  `midigenesis_ws history --json` and by `song.read`).
+- **Candidate**: an assistant's saved version (author `agent:<role>`) on a non-main branch, identified by revision id
+  and content hash.
 - **Staged merge preview**: target branch and token, ancestor, incoming revision, taken items, conflicts, renumbered ids.
 - **Merge or promote version**: the single stored version (kind merge, parents, decision, content and score hash).
 - **Merge grant**: the target branch the person named when starting the MCP host.
@@ -176,7 +187,9 @@ compare the stored version with the command-line/studio result on an identical f
 - **SC-004**: The MCP tools are refused in 100% of calls without the grant or with another target branch, and with the
   grant store a version equal to the command-line result.
 - **SC-005**: Named tests `cli.r6_ws_promote_merge` and `mcp.r6_promote_merge` pass; evidence (command, exit code, log
-  sha256, revision, cli transcript) is under `.autonomy/evidence/MG-654/`.
+  sha256, revision, cli transcript) is under `.autonomy/evidence/MG-654/` and contains no credentials or provider data.
+  Traceability: User Stories 1 and 2 (and the `--grant-merge` host flag) are covered by `cli.r6_ws_promote_merge`;
+  User Story 3 by `mcp.r6_promote_merge`.
 
 ## Assumptions
 
