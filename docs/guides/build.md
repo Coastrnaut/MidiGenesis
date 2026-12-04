@@ -166,9 +166,10 @@ build).
 
 ## 5. Install and package
 
-Install puts the CLI, the studio, the workspace CLI `midigenesis_ws`, the MCP server `midigenesis_mcp`, the Qt
-runtime (via windeployqt, one deployment step for the studio and one for the workspace CLI), the app-local VC++
-runtime (owner decision OD-2), the sample
+Install puts the CLI, the studio, the workspace CLI `midigenesis_ws`, the MCP server `midigenesis_mcp`, the
+workspace MCP server `midigenesis_ws_mcp`, the optional visualiser host `midigenesis_visualhost` (it loads a
+libprojectM that you install yourself; none is shipped), the Qt runtime (via windeployqt, one deployment step for the
+studio and one for each Qt tool), the app-local VC++ runtime (owner decision OD-2), the sample
 extension and the notices under one prefix. The last install step generates
 `share\midigenesis\licenses\Qt-third-party-attributions.html` from the deployed tree (owner decision OD-3,
 2026-12-01, "Generate full page"): every third-party component that the Qt documentation lists for each shipped Qt
@@ -196,8 +197,9 @@ To check an install tree or a ZIP (requires Python):
 ```powershell
 python -I scripts/check_package.py C:\MidiGenesis
 python -I scripts/check_package.py --zip build/windows-msvc/package/MidiGenesis-0.1.0-win64.zip
-# add --launch to smoke-start the CLI, midigenesis_ws, midigenesis_mcp and the studio with a PATH holding only
-# bin\ and System32; add --no-gui as well to skip the studio smoke test (it shows a window)
+# add --launch to smoke-start the CLI, midigenesis_ws, midigenesis_mcp, midigenesis_ws_mcp, midigenesis_visualhost
+# (usage, exit 2) and the studio with a PATH holding only bin\ and System32; add --no-gui as well to skip the studio
+# smoke test (it shows a window)
 python -I scripts/qt_attribution.py check --package C:\MidiGenesis --qt-docs C:\Qt\Docs\Qt-6.11.1
 ```
 

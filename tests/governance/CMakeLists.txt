@@ -17,6 +17,8 @@ if(Python3_FOUND)
     add_test(NAME governance.distribution COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_distribution_check.py")
     # OD-3 (owner decision 2026-12-01, "Generate full page"): generated Qt third-party attribution page covers every
     # shipped Qt DLL and plugin; the package ships midigenesis_ws and midigenesis_mcp ("Add both tools, keep DLLs").
+    # RP-178 F8-04: every program a user guide names (also midigenesis_ws_mcp, midigenesis_visualhost) is installed,
+    # required and launched by check_package.py and mapped by sbom.py.
     add_test(NAME governance.qt_attribution COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_qt_attribution.py")
     # MG-137: round-1 history immutability (negative paths on temp copies; integrity check on the live repo)
     add_test(NAME governance.baseline_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_baseline_check.py")

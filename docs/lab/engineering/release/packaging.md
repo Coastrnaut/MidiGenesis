@@ -28,7 +28,7 @@ excluded). The Visual C++ runtime DLLs are added by `InstallRequiredSystemLibrar
 
 | Path | Contents |
 |---|---|
-| `bin\` | `midigenesis.exe` (command line), `midigenesis_studio.exe` (studio), Qt and VC++ runtime DLLs, `qt.conf`, `extensions\sample_extension\` |
+| `bin\` | `midigenesis.exe` (command line), `midigenesis_studio.exe` (studio), `midigenesis_ws.exe` (workspace command line), `midigenesis_mcp.exe` (MCP server), `midigenesis_ws_mcp.exe` (workspace MCP server), `midigenesis_visualhost.exe` (optional visualiser host), Qt and VC++ runtime DLLs, `qt.conf`, `extensions\sample_extension\` |
 | `plugins\` | Qt plugins deployed by windeployqt (platform, styles, image formats, multimedia, `sqldrivers\qsqlite.dll`) |
 | `share\midigenesis\` | LICENSE (MIT), README, THIRD_PARTY_NOTICES, Qt/FFmpeg license texts, Qt third-party attribution page |
 
@@ -41,7 +41,11 @@ transcripts, `opengl32sw.dll`, `d3dcompiler_47.dll`, unused SQL drivers.
 - The song workspace command line `midigenesis_ws.exe` (MG-332) and the MCP server `midigenesis_mcp.exe` are built but
   **not installed** in the package; only `midigenesis.exe` and `midigenesis_studio.exe` are. Adding them needs new
   install rules, a staged package rebuild, `check_package.py`, `sbom.py` and `distribution_check.py` re-runs; recorded
-  as a backlog item in the [Round 3 handoff](../rounds/round3/handoff.md) (MG-581).
+  as a backlog item in the [Round 3 handoff](../rounds/round3/handoff.md) (MG-581). Closed: both ship since the owner
+  decision of 2026-12-01 ("Add both tools, keep DLLs"); since the RP-178 audit (F8-04) the workspace MCP server
+  `midigenesis_ws_mcp.exe` and the optional visualiser host `midigenesis_visualhost.exe` are installed too (each with
+  its own windeployqt step), required by `check_package.py`, started by `--launch` and mapped by `sbom.py`
+  (CTest `governance.qt_attribution`). A staged package with them has not been rebuilt yet.
 - No package was rebuilt for this document. The optional OpenGL modules (below) are expected to add `Qt6OpenGL.dll` and
   `Qt6OpenGLWidgets.dll` to `bin\` when the Qt kit provides them; this is unverified until the next staged package check.
 
