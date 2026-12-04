@@ -27,6 +27,7 @@ MetricSpec spec(const std::string& id, const std::string& overlap = "independent
     s.overlap = overlap;
     s.fixture = "fx";
     s.source = "original implementation";
+    s.card = {"estimates: more of x", EvidenceStatus::Unchecked, "no validity check recorded", "none recorded", kMetricInterpretation};  // MG-646
     return s;
 }
 bool hasProblem(const MetricCatalogSummary& s, const std::string& needle) {
