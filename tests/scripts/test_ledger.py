@@ -149,6 +149,30 @@ class LedgerValidatorTest(unittest.TestCase):
         r = run(self.ledger, "set", "MG-005", "pass")
         self.assertNotEqual(r.returncode, 0)
         self.assertEqual(json.loads(self.ledger.read_text(encoding="utf-8"))["features"][4]["state"], "pending")
+    def test_set_refuses_reopening_a_passed_feature(self):
+        self.make_pass(0)
+        self.write()
+        r = run(self.ledger, "set", "MG-001", "in_progress")
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("new MG ID or the next round", r.stdout)
+        self.assertEqual(json.loads(self.ledger.read_text(encoding="utf-8"))["features"][0]["state"], "pass")
+
+    def test_set_reopen_owner_override_records_reason(self):
+        self.make_pass(0)
+        self.write()
+        r = run(self.ledger, "set", "MG-001", "failed", "--blocker", "owner found a regression",
+                "--reopen-owner", "owner: regression found in listening")
+        self.assertEqual(r.returncode, 0, r.stdout)
+        f = json.loads(self.ledger.read_text(encoding="utf-8"))["features"][0]
+        self.assertEqual(f["state"], "failed")
+        self.assertTrue(any("owner reopen" in n and "regression found in listening" in n for n in f.get("notes", [])))
+
+    def test_set_reopen_owner_requires_a_reason(self):
+        self.make_pass(0)
+        self.write()
+        r = run(self.ledger, "set", "MG-001", "pending", "--reopen-owner", "  ")
+        self.assertNotEqual(r.returncode, 0)
+        self.assertEqual(json.loads(self.ledger.read_text(encoding="utf-8"))["features"][0]["state"], "pass")
 
 
 if __name__ == "__main__":
