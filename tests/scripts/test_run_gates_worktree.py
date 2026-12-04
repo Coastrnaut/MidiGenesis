@@ -11,6 +11,7 @@ import json
 import shutil
 import subprocess
 import tempfile
+import time
 import unittest
 from pathlib import Path
 
@@ -85,6 +86,8 @@ class RunGatesWorktreeTest(unittest.TestCase):
         self.assertEqual(git(self.main, "rev-parse", "HEAD"), self.c2)
         marker = self.gate / "build-tree-marker.txt"  # untracked build output survives the re-pin
         marker.write_text("incremental\n", encoding="utf-8")
+        # run ids have one-second resolution: start the second run in a later second so it gets its own folder
+        time.sleep(1.1)
         r = self.gates("-GateWorktree", "-Steps", "pass-probe")
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         self.assertEqual(git(self.gate, "rev-parse", "HEAD"), self.c2)

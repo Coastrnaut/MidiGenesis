@@ -1,0 +1,152 @@
+{"contentSha256":"8ac74ec6cbd93d73cf24e85e105231fae66059c6fa0cdeb133929b42dfb410e3","format":"midigenesis.project","formatVersion":1}
+{
+ "chords": [],
+ "key": {
+  "scale": "major",
+  "tonic": 0
+ },
+ "keyChanges": [
+  {
+   "bar": 1,
+   "key": {
+    "tonic": 2,
+    "scale": "dorian"
+   }
+  },
+  {
+   "bar": 10,
+   "key": {
+    "tonic": 7,
+    "scale": "major"
+   }
+  }
+ ],
+ "metadata": {},
+ "motifs": [],
+ "nextId": 9,
+ "schema": "midigenesis.composition",
+ "schemaVersion": 1,
+ "sections": [
+  {
+   "bars": 2,
+   "energy": 0.5,
+   "label": "a",
+   "locked": false,
+   "startBar": 0,
+   "tension": 0.5,
+   "type": "a"
+  }
+ ],
+ "seed": 1,
+ "time": {
+  "meters": [
+   {
+    "bar": 0,
+    "denominator": 4,
+    "numerator": 4
+   }
+  ],
+  "ppq": 480,
+  "tempos": [
+   {
+    "microsPerQuarter": 500000,
+    "tick": 0
+   },
+   {
+    "microsPerQuarter": 493827,
+    "tick": 1920
+   },
+   {
+    "microsPerQuarter": 600000,
+    "tick": 9600
+   }
+  ]
+ },
+ "title": "R6-027 planted export fixture",
+ "tracks": [
+  {
+   "channel": 0,
+   "controls": [],
+   "engine": "",
+   "id": 1,
+   "locked": false,
+   "muted": false,
+   "name": "piano",
+   "notes": [
+    [
+     2,
+     0,
+     960,
+     60,
+     90,
+     0,
+     false,
+     ""
+    ],
+    [
+     3,
+     0,
+     480,
+     64,
+     90,
+     0,
+     false,
+     ""
+    ],
+    [
+     4,
+     0,
+     480,
+     67,
+     90,
+     0,
+     false,
+     ""
+    ],
+    [
+     5,
+     960,
+     480,
+     62,
+     90,
+     0,
+     false,
+     ""
+    ],
+    [
+     6,
+     960,
+     480,
+     62,
+     90,
+     0,
+     false,
+     ""
+    ],
+    [
+     7,
+     1920,
+     960,
+     65,
+     90,
+     0,
+     false,
+     ""
+    ],
+    [
+     8,
+     2400,
+     480,
+     65,
+     90,
+     0,
+     false,
+     ""
+    ]
+   ],
+   "program": 0,
+   "role": "piano",
+   "solo": false
+  }
+ ]
+}
