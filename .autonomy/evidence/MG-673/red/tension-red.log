@@ -1,0 +1,3 @@
+CHECK failed: rd > 0 && rr > 0 && rv > 0 [main-01.mgl seed 1] (C:\GIT\MidiGenesis\.claude\worktrees\slot-8\tests\core_standalone\r6_tension_realised_check.cpp:308)
+main-01.mgl seed 1: sections 6 rho 0.812 (density 0.000 register 0.371 dynamics 0.943)
+exit 1

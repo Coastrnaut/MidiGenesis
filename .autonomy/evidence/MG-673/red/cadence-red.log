@@ -1,0 +1,3 @@
+CHECK failed: flags(empty.diagnostics, "/harmonies/0/cadences") == 1 (C:\GIT\MidiGenesis\.claude\worktrees\slot-8\tests\core_standalone\r6_cadence_realised_check.cpp:225)
+cadence points 480: lead met 480, bass met 480, keys met 480 (every role with a note there)
+exit 1
