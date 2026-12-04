@@ -145,6 +145,12 @@ class ApplyPlanTest(unittest.TestCase):
         self.assertEqual(got[NAME], tuple(zip(self.s["new_r6"], self.ids)))  # R6 order, MG ids after MG-835
         self.assertEqual(self.ids[0], "MG-836")
 
+    def test_open_amendment_order_is_r6_order_unless_a_predecessor_is_later(self):
+        prop = {"features": [{"id": "R6-300", "predecessors": ["R6-302"]}, {"id": "R6-301", "predecessors": []},
+                             {"id": "R6-302", "predecessors": ["R6-001"]}]}
+        self.assertEqual(B.r6_dependency_order(["R6-302", "R6-300", "R6-301"], prop), ["R6-301", "R6-302", "R6-300"])
+        self.assertEqual(B.r6_dependency_order(self.s["new_r6"], self.s["prop"]), self.s["new_r6"])
+
     def test_id_map_appended_existing_entries_unchanged(self):
         old = json.loads(self.s["before"]["id_map"])
         cur = json.loads(self.f["id_map"].read_text(encoding="utf-8"))

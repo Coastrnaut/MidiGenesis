@@ -5,26 +5,28 @@ Proves that the Round 6 activation kept the cumulative plan and ledger consisten
 `python scripts/ledger.py extend --round 6`:
   * docs/lab/engineering/rounds/archive/autocreator-round5.md is byte-identical to autocreator.md at the Round 5 plan
     revision c74d5ff2 (git stores both with LF; a Windows checkout with CRLF compares equal after newline normalization);
-  * the six plan documents (round 1..5 archives and the active docs/lab/engineering/autocreator.md) define MG-001..MG-835
-    (the extend's MG-644..MG-827 plus the Round 6 amendment rp178, MG-828..MG-835) once each, each in its own range, each
+  * the six plan documents (round 1..5 archives and the active docs/lab/engineering/autocreator.md) define MG-001 to the
+    last amendment id (the extend's MG-644..MG-827 plus the Round 6 amendments the id map's `amendments` header lists, in
+    order: rp178 MG-828..MG-835, then cpptools from MG-836, ...) once each, each in its own range, each
     with a dependency line; the active plan's feature index has one row per Round 6 ID whose name equals the heading;
   * every Round 6 entry of the active plan equals its entry in docs/lab/engineering/rounds/round6/round6-plan.md, and
     that file's entries equal a fresh render of the research proposal docs/lab/round6/ledger-proposal.json through the
     frozen id map plus the amendment pairs (scripts/round6_bootstrap.py prepare_amended: MG-644..MG-827 never
     renumbered; proposal predecessors of a frozen entry that name a later amended id are deferred, not applied);
   * the id map docs/lab/engineering/rounds/round6/id-map.json maps every proposal R6 id to exactly one MG id in
-    MG-644..MG-835 and back; its frozen part equals the R6 id notes of the extend manifest, its amended part equals
+    MG-644 to the last amendment id and back; its frozen part equals the R6 id notes of the extend manifest, its amended part equals
     round6_bootstrap.AMENDMENTS and the proposal, and it records the sha256 of docs/lab/round6/experiments-r6.md (LF
     text) as the preregistration freeze reference;
   * the append manifest docs/lab/engineering/rounds/round6/ledger-append.json has counts 643/184/827 and 184 pending
     records whose identity fields equal the plan and whose notes equal the id map (R6 id and proposal-only keys); the
-    amendment manifest ledger-amend-rp178.json has counts 827/8/835 and 8 pending records (notes: id map plus the
-    amendment note);
+    amendment manifest ledger-amend-<name>.json of each applied amendment has counts base/new/cumulative (rp178:
+    827/8/835) and pending records (notes: id map plus the amendment note);
   * the ledger is pre-extend (exactly MG-001..MG-643, `round5` declared, no `round6`), extended (`round6` block valid,
     MG-001..MG-827, the 643 prior records unchanged against the ledger at round6.baseline_revision whose digest they
     reproduce, with the earlier audits' allowance rules for later legitimate progress, and Round 6 identity fields and
-    notes equal to the manifest) or amended (as extended, plus MG-828..MG-835 equal to the amendment manifest and a
-    `round6_amendments` entry for rp178, appended by `ledger.py amend-round6`);
+    notes equal to the manifest) or amended (as extended, plus the records of the first N amendments of the id map,
+    each equal to its amendment manifest, and one `round6_amendments` entry per amendment in order, appended by
+    `ledger.py amend-round6`; later amendments of the id map are planned);
   * Round 6 path rules over the active plan, docs/lab/engineering/rounds/round6/ and the research plan, prompts and
     preregistration in docs/lab/round6/: no retired `docs/round6/` path (text that names the retired path as the rule,
     "retired docs/round6/", is allowed), every path ending in `autocreator.md` is `docs/lab/engineering/autocreator.md`,

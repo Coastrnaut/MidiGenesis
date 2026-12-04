@@ -326,7 +326,8 @@ ACTIVE_PLAN = ROOT / "docs" / "lab" / "engineering" / "autocreator.md"
 FROZEN_COUNT = 184  # MG-644..MG-827, appended by `ledger.py extend --round 6`
 # In application order; each amendment's MG ids follow the previous ones without a gap. An amendment either fixes its
 # R6 -> MG pairs ("map") or takes its R6 ids from the proposal: every R6 id from "r6_first" (default: the one after the
-# previous amendment's last R6 id) up to "r6_last" (default: open, only for the last amendment), in R6 order, with MG
+# previous amendment's last R6 id) up to "r6_last" (default: open, only for the last amendment), in R6 order (an id
+# whose proposal predecessor is a later id of the same amendment moves right after it, r6_dependency_order), with MG
 # ids continuing after the previous amendment. `amend-apply` writes one amendment at a time to the plan documents and
 # the id map (whose `amendments` header then lists it); `python scripts/ledger.py amend-round6` appends it to the
 # ledger. An applied open amendment is closed with "r6_last" before a later amendment is declared.
@@ -346,9 +347,23 @@ def _num(i: str) -> int:
     return int(str(i)[3:])
 
 
+def r6_dependency_order(ids: list[str], prop: dict | None) -> list[str]:
+    """`ids` in R6 order, except that an id whose proposal predecessor is a later id of the same list moves right after
+    it (stable topological order: the lowest R6 id whose predecessors in the list are placed comes next), so every MG
+    predecessor is earlier, as ledger.py requires. A cycle keeps the remaining ids in R6 order (refused later)."""
+    preds = {f.get("id"): set(f.get("predecessors") or []) for f in (prop or {}).get("features") or []
+             if isinstance(f, dict)}
+    left, out = sorted(ids, key=_num), []
+    while left:
+        nxt = next((i for i in left if not (preds.get(i, set()) & set(left))), left[0])
+        out.append(nxt)
+        left.remove(nxt)
+    return out
+
+
 def resolve_amendments(prop: dict | None, amendments=AMENDMENTS) -> tuple[list[dict], list[str]]:
     """Each amendment with its R6 -> MG pairs ("map"): fixed pairs as declared; an open amendment takes the proposal's
-    R6 ids of its range in R6 order (none while research has not delivered them), MG ids following the previous
+    R6 ids of its range in R6 dependency order (none while research has not delivered them), MG ids following the previous
     amendment's last MG id."""
     out, errs = [], []
     prev_r6, nxt = 0, FIRST + FROZEN_COUNT
@@ -365,7 +380,7 @@ def resolve_amendments(prop: dict | None, amendments=AMENDMENTS) -> tuple[list[d
             if hi is None and k != len(amendments) - 1 and amendments is AMENDMENTS:
                 errs.append(f"amendment {a['name']}: open R6 range but a later amendment follows; close it with "
                             "r6_last")
-            sel = [i for i in pids if _num(i) >= lo and (hi is None or _num(i) <= hi)]
+            sel = r6_dependency_order([i for i in pids if _num(i) >= lo and (hi is None or _num(i) <= hi)], prop)
             pairs = tuple((r6, mg(nxt + j)) for j, r6 in enumerate(sel))
         out.append({**a, "map": pairs})
         if pairs:
