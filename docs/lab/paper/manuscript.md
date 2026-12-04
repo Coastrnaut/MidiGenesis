@@ -15,10 +15,11 @@ metrics assigned to the wrong test. A descriptive replay took the 183 plans an e
 and Qwen (of 229 recorded cells; 58 needed a second validator-guided repair, beyond the product's limit of one). All
 remained valid, every realisation was byte-identical on rerun and matched the earlier build's output (two after a
 MIDI-export format change), and a decompile-recompile roundtrip lost 8 overlapping notes. The 176 scored plans copied
-the stated key and hinted tempo into their metadata; the product's rule parser missed keys in two phrasings, yet
-counting failed cells the Qwen pipelines met the key in 23 and 13 of 30 prompts, against the parser's 20. We compare
-no models and claim nothing about musical quality: a deterministic compiler makes the realisation of recorded LLM
-plans reproducible and inspectable.
+the stated key and hinted tempo into their metadata; on the 30 tuning prompts (the sealed holdout was not used) the
+product's rule parser missed keys in two phrasings, so counting failed cells the Qwen pipelines met the key in 23 and 13
+prompts against the parser's 20, a measure of the parser's phrasing coverage rather than of the models. We compare no
+models and claim nothing about musical quality: a deterministic compiler makes the realisation of recorded LLM plans
+repeatable on one machine and build, and inspectable.
 
 ---
 
@@ -251,7 +252,8 @@ crowding distance, so crowding does not keep diversity in the order itself. Comp
 by four different rules, and the command-line `campaign` evolves on the composite score alone. The composite is a
 fixed weighted sum with a weight profile chosen by the genre preset. The analyzer reads only the first lead track, and
 theme recurrence reads 0 for MGL songs. Metrics capture selected constructs only (Yang and Lerch 2020; Lerch et al.
-2025), so we treat every metric as a diagnostic, not a quality measure.
+2025), so we treat every metric as a diagnostic, not a quality measure. The pitch measures assume twelve-tone equal
+temperament, major or minor functional tonality, chord labels and a regular metre.
 
 ### 3.8 Reproduction and export (implemented, tested-repo, tested-X1)
 
@@ -450,7 +452,8 @@ earlier study, for unknown reasons. Our plan misassigned two metrics: interval e
 accent alignment is a rhythm metric. Accent alignment also failed velocity invariance, where it had passed in the earlier study.
 Two limits weaken every row: the base was analysed from the original file and each perturbation from a re-serialised
 one, with no identity control, so perturbation and serialisation effects are confounded (the velocity failure could
-partly be a serialisation effect); and the material is narrow and comes from the system itself (Section 7). These are construct checks, not quality measures.
+partly be a serialisation effect); and the material is narrow and comes from the system itself (Section 7). Each row is a sensitivity screen (one full shuffle, a fixed 0.05 tolerance), not an equivalence test.
+These are construct checks, not quality measures.
 
 ### 5.7 X7: Pareto vs a single score
 
@@ -459,7 +462,8 @@ outside the composite score's top 3 (bootstrap 95% 0.64-0.71). *Post hoc*, a ran
 dominance gives 0.70 in expectation (permutation 95% 0.66-0.74), with a floor of 0.59, so the endpoint cannot tell the
 composite from a random ranking. The composite agreed only moderately with 200 random weightings of the five objectives
 (median Kendall τ 0.42), less than two random weightings agree (0.56). The objectives were nearly unrelated (median
-|ρ| ≤ 0.22) and a median 8 of 10 candidates were non-dominated. Non-dominated selection returns a set of trade-off
+|ρ| ≤ 0.22) and a median 8 of 10 candidates were non-dominated, which is what chance predicts: with 10 candidates and
+five independent continuous objectives, 8.13 are non-dominated in expectation. Non-dominated selection returns a set of trade-off
 alternatives where a weighted sum returns one point per weighting (Akhter et al. 2026; Freitas and Guimaraes 2011),
 which matters only when objectives conflict and the pool populates the front; X7 met neither condition. X7 shows
 nothing about better music.
@@ -646,7 +650,10 @@ pieces on one preset; MGL fixtures written by one LLM coding agent (Claude Code)
 one recorded answer per cell from one version of each model.
 
 **Conclusion validity.** X3 has 6 strategies per parameter, X7's correlations rest on 10 candidates each, X8's key
-contrast reflects parser coverage rather than a sampled effect, and exploratory provider runs support no inference.
+contrast reflects parser coverage rather than a sampled effect, and exploratory provider runs support no inference. The
+protocol asked for pilot variance to inform sample sizes; no sample-size or sensitivity analysis was made. The X6 p
+values and X7 intervals treat the 24 pieces as independent although 19 of them (and 190 of 240 composites) share one
+preset, so they overstate precision.
 
 ---
 
@@ -666,6 +673,15 @@ Beyond the threats above (full list of the earlier limitations in Appendix I.2):
 7. **Unrealised constructs:** 79 of 183 recorded plans carry constructs the compiler validates but does not generate.
 8. **Untested:** the direct-notes path, 11 of 20 roles and every human-facing property; some inventory counts come from
    an unpinned binary (Appendix E.1), and much of the design rationale is literature by analogy (Appendix C).
+9. **Musical scope:** the 52 genre profiles are Western popular, art and jazz idioms; scales are twelve-tone
+   equal-tempered pitch-class sets; the key and chord-tone metrics assume functional tonality; there is no tuning
+   table or microtonal engine. Results and metrics say nothing about other traditions.
+10. **Platform dependence of determinism:** the Gaussian sampler and four chaotic engines call the C math library
+   (`log`, `sin`, `cos`), whose results can differ between runtime versions; X1's identity holds for one machine at
+   one update level.
+11. **Lock authority:** locks bind roles, not authenticated callers; every command-line call acts as the person, who
+   may unlock, so an agent with shell access can clear a lock.
+12. **No cost or energy accounting** for the language-model stage beyond the recorded spend of exploratory runs.
 
 ---
 
@@ -684,6 +700,10 @@ Beyond the threats above (full list of the earlier limitations in Appendix I.2):
 - **Not cross-machine or LLM-level determinism** (X1, X8: one machine).
 - **Not a privacy guarantee, edit safety beyond X4, or safety for AI-proposed edits.**
 - **Not that the plan/engine separation causes any result.** No ablation tested it.
+- **Not that generated melodies are free of memorised material.** MGL's `THEME ... MOTIF` carries literal pitch
+  sequences written by the model (137 of the 183 replayed plans contain one), and the compiler realises them; the
+  only screen compares output with a user-approved library, not with any model's training material.
+- **Not tamper-evident provenance.** The record is inspectable by its user, but it lives in a user-writable file.
 - **Not originality or legal non-infringement.** Similarity screens can flag near-literal overlap with stated
   references (Yin et al. 2022; Malandrino et al. 2022); but see Velardo et al. (2016): melodic similarity has no
   agreed definition or shared ground truth. The screen was not tested here.
@@ -733,7 +753,10 @@ count the scripts recompute; the model step is not reproducible. The release tag
 
 [To be written by the authors to the target venue's policy.] Facts for it: the research session that wrote the MGL
 fixtures, analysis plans and scripts and drafts of this manuscript is an LLM coding agent (Claude Code) directed by
-the authors; X8's plans were written by Claude and Qwen; no experiment called a model.
+the authors; most of the audited product code was also written by LLM coding agents under the authors' direction; the
+literature reviews, red teams, review rounds, the claims-versus-code audit and the simulated review panel of Section
+7.1 were agent work, and X8's independent verification was a separate agent session, not a person; X8's plans were
+written by Claude and Qwen; no experiment called a model.
 
 ---
 
@@ -920,7 +943,7 @@ output contains malformed content that a grammar or parse check detects, and typ
 validator (Yuan et al. 2024; Poesia et al. 2022; Scholak et al. 2021). But see Tam et al. (2024), where strict output
 formats lowered LLM accuracy on reasoning tasks.
 
-Hierarchy (sections, named motifs, timelines) is meant to expose form and recurrence. In trained symbolic generators, hierarchical or cascaded generation conditioned on a whole-song structure layer (a form or a bar-relation graph) is associated with better whole-song structure than flat generation (Wang et al. 2024; Zou et al. 2022); form labels alone, given to a flat generator, did not produce it (Wang et al. 2024). The studies are few and unreplicated, use unvalidated structure measures, and none tests
+Hierarchy (sections, named motifs, timelines) is meant to expose form and recurrence. In trained symbolic generators, hierarchical or cascaded generation conditioned on a whole-song structure layer (a form or a bar-relation graph) is associated with better whole-song structure than flat generation (Wang et al. 2024; Zou et al. 2022); form labels alone, given to a flat generator, did not produce it (Wang et al. 2024). The studies are few and unreplicated, rate few samples per model (three selected samples in Wang et al. 2024), use unvalidated structure measures, and none tests
 LLM-written form plans. The support is not uniform: in Zou et al. (2022), a generator conditioned on its own generated structure graph (PopMNet) was rated slightly below an unconditioned baseline on structure (2.31 against 2.41; no test reported) and slightly above it with a real-song graph (2.54), so an explicit structure layer is not shown to be sufficient by itself. Explicitly given themes make their recurrence countable by construction (Shih et
 al. 2023; Herremans and Chew 2019); recurrence is not development. In real pop songs, phrase and section boundaries are marked by cadential harmony and long notes (S. Dai et al. 2020), and the melodic tonic is more frequent at phrase ends than elsewhere (S. Dai et al. 2022). A generator given explicit phrase
 positions marks boundaries more often than its ablations, though still less clearly than real songs (Naruse et al.
