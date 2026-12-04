@@ -1,7 +1,7 @@
 {
   "schema": "midigenesis.final_reconciliation",
   "version": 1,
-  "revision": "d91dc49ca831f1773187f0ed37cc514039f3cd61",
+  "revision": "8dd35a514b9e2e7e18a658022e0c0348efcc69d0",
   "result": "incomplete",
   "plan_count": 827,
   "ledger_count": 827,
@@ -11,12 +11,12 @@
     "round3": 280,
     "round4": 30,
     "round5": 32,
-    "round6": 3
+    "round6": 6
   },
   "states": {
     "blocked": 2,
-    "pass": 641,
-    "pending": 184
+    "pass": 647,
+    "pending": 178
   },
   "not_passed": [
     {
@@ -32,46 +32,10 @@
       "spec_dir": null
     },
     {
-      "id": "MG-644",
-      "name": "Round 6 tooling bootstrap",
-      "state": "pending",
-      "spec_dir": true
-    },
-    {
-      "id": "MG-645",
-      "name": "Build provenance in manifests and per-revision engine version",
-      "state": "pending",
-      "spec_dir": false
-    },
-    {
-      "id": "MG-646",
-      "name": "Per-metric validity record (MetricCard data)",
-      "state": "pending",
-      "spec_dir": false
-    },
-    {
-      "id": "MG-647",
-      "name": "Objective-conflict diagnostic, Chebyshev ranking and unknown policy",
-      "state": "pending",
-      "spec_dir": false
-    },
-    {
       "id": "MG-648",
       "name": "Package export fidelity report",
       "state": "pending",
       "spec_dir": false
-    },
-    {
-      "id": "MG-649",
-      "name": "Sealed holdout authoring",
-      "state": "pending",
-      "spec_dir": true
-    },
-    {
-      "id": "MG-650",
-      "name": "Claims-code alignment: README, guides and spec text",
-      "state": "pending",
-      "spec_dir": true
     },
     {
       "id": "MG-651",
@@ -1137,9 +1101,9 @@
     }
   ],
   "evidence": {
-    "passed": 641,
-    "checks_verified": 4546,
-    "logs_verified": 436,
+    "passed": 647,
+    "checks_verified": 4582,
+    "logs_verified": 448,
     "real_passes": 16,
     "round1_outside_history": 130,
     "round1_revisions_outside_history": 15
@@ -1568,21 +1532,15 @@
     "note": "none: the ledger declares the Round 3 extension (ledger round6: 643 + 184)"
   },
   "history": {
-    "revision": "d91dc49ca831f1773187f0ed37cc514039f3cd61",
-    "commits": 2120,
+    "revision": "8dd35a514b9e2e7e18a658022e0c0348efcc69d0",
+    "commits": 2173,
     "attribution_findings": 0,
     "wording_findings": 0
   },
   "errors": [],
   "next_actions": [
     "Lead: release readiness verdict is no-go (areas: workspace go, provider go, performance no-go, accessibility go, faults go, journeys go, docs go, ci no-go, licensing hold, round4 go, round5 go); see docs/lab/engineering/release/release-readiness.md. Release stays on HOLD.",
-    "Lead: land, gate and record MG-644 (Round 6 tooling bootstrap); ledger state is pending.",
-    "Lead: land, gate and record MG-645 (Build provenance in manifests and per-revision engine version); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
-    "Lead: land, gate and record MG-646 (Per-metric validity record (MetricCard data)); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
-    "Lead: land, gate and record MG-647 (Objective-conflict diagnostic, Chebyshev ranking and unknown policy); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
     "Lead: land, gate and record MG-648 (Package export fidelity report); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
-    "Lead: land, gate and record MG-649 (Sealed holdout authoring); ledger state is pending.",
-    "Lead: land, gate and record MG-650 (Claims-code alignment: README, guides and spec text); ledger state is pending.",
     "Lead: land, gate and record MG-651 (Stable goldens: structural MCP oracle, one update path, pin classes); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
     "Lead: land, gate and record MG-652 (Process tooling: pre-merge freshness, ledger lint, per-area test lists, spec freeze); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
     "Lead: land, gate and record MG-653 (Parameter integrity: density, energy and integer checks); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
@@ -1863,10 +1821,11 @@
       "ids": "MG-644..MG-827",
       "plan": "docs/lab/engineering/autocreator.md",
       "states": {
-        "pending": 184
+        "pass": 6,
+        "pending": 178
       },
-      "passed": 0,
-      "source_revisions": 0
+      "passed": 6,
+      "source_revisions": 2
     }
   ],
   "evidence_index": {
