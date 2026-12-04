@@ -1,15 +1,25 @@
 Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-5/build/windows-msvc
-    Start  69: core.workspace_writer_standalone
-1/5 Test  #69: core.workspace_writer_standalone ...   Passed    2.36 sec
-    Start 170: test_campaign
-2/5 Test #170: test_campaign ......................   Passed    1.35 sec
-    Start 521: test_professional_mode
-3/5 Test #521: test_professional_mode .............   Passed   38.47 sec
-    Start 573: test_studio_pages
-4/5 Test #573: test_studio_pages ..................   Passed   19.67 sec
-    Start 969: core.pianoroll_proposal
-5/5 Test #969: core.pianoroll_proposal ............   Passed    1.43 sec
+    Start  577: test_studio_pages
+1/4 Test  #577: test_studio_pages ................   Passed   27.04 sec
+    Start  856: mcp.r6_promote_merge
+2/4 Test  #856: mcp.r6_promote_merge .............***Failed  Required regular expression not found. Regex=[r6_mcp_promote_merge_check: OK
+]  0.06 sec
+r6_mcp_promote_merge_check: checkNoGrant
+r6_mcp_promote_merge_check: checkMergeGranted
+r6_mcp_promote_merge_check: checkConflicts
+CHECK failed: refusedWith(h.call("song.merge", mergeArgs("main")), "ws.merge.locked") (C:\GIT\MidiGenesis\.claude\worktrees\slot-5\tests\core_standalone\r6_mcp_promote_merge_check.cpp:297)
 
-100% tests passed out of 5
+    Start  857: cli.r6_ws_promote_merge
+3/4 Test  #857: cli.r6_ws_promote_merge ..........***Failed    2.47 sec
 
-Total Test time (real) =  63.57 sec
+    Start 1160: usability.task_success_smoke
+4/4 Test #1160: usability.task_success_smoke .....   Passed   29.89 sec
+
+50% tests passed, 2 tests failed out of 4
+
+Total Test time (real) =  59.62 sec
+
+The following tests FAILED:
+	856 - mcp.r6_promote_merge (Failed)
+	857 - cli.r6_ws_promote_merge (Failed)
+Errors while running CTest

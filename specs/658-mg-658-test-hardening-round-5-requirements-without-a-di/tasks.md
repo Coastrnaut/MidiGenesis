@@ -56,13 +56,13 @@ Independent test: `unit.mcp_mgl_registers_bounds`.
 
 ## Phase 7: Polish and evidence
 
-- [ ] T024 Re-run cmake --preset windows-msvc; check `git diff --stat main -- src include` is empty (SC-003)
-- [ ] T025 Test-count check: `ctest --preset windows-msvc-release -N -R "<named regex>"` gives Total Tests: 7; log to .autonomy/evidence/MG-658/
-- [ ] T026 Run the seven named tests in windows-msvc-release (belownormal, -j 8); log with sha256 to .autonomy/evidence/MG-658/
-- [ ] T027 Core-release build and tests: skipped in the slot (B6, the gate covers); note it in .autonomy/evidence/MG-658/evidence.md
-- [ ] T028 Merge main (commit at once), Release build, full Release ctest -j 8; rerun load timeouts alone; log counts in .autonomy/evidence/MG-658/evidence.md
-- [ ] T029 Write .autonomy/evidence/MG-658/evidence.md (commands, exit codes, log sha256, revision) (FR-013: no credentials, tokens or user-profile paths beyond slot paths in any evidence file) and confirm `grep -c "\- \[ \]" specs/658-*/checklists/*.md` prints 0
-- [ ] T030 Send the P9 final report
+- [X] T024 Re-run cmake --preset windows-msvc; check `git diff --stat main -- src include` is empty (SC-003)
+- [X] T025 Test-count check: `ctest --preset windows-msvc-release -N -R "<named regex>"` gives Total Tests: 7; log to .autonomy/evidence/MG-658/
+- [X] T026 Run the seven named tests in windows-msvc-release (belownormal, -j 8); log with sha256 to .autonomy/evidence/MG-658/
+- [X] T027 Core-release build and tests: skipped in the slot (B6, the gate covers); note it in .autonomy/evidence/MG-658/evidence.md
+- [X] T028 Merge main (commit at once), Release build, full Release ctest -j 8; rerun load timeouts alone; log counts in .autonomy/evidence/MG-658/evidence.md
+- [X] T029 Write .autonomy/evidence/MG-658/evidence.md (commands, exit codes, log sha256, revision) (FR-013: no credentials, tokens or user-profile paths beyond slot paths in any evidence file) and confirm `grep -c "\- \[ \]" specs/658-*/checklists/*.md` prints 0
+- [X] T030 Send the P9 final report
 
 ## Dependencies
 
