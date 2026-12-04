@@ -1,0 +1,6 @@
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a630f04dd79cb76a6\tests\r6\critique\stored\test_critique_stored_corpus.py", line 25, in <module>
+    import stored_subset as S  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+ModuleNotFoundError: No module named 'stored_subset'
+exit 1
