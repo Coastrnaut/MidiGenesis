@@ -33,7 +33,7 @@ A feature agent adds a tool to the MCP tool registry. Today every whole-stdout M
 session file), and a second branch merged later makes them stale again. After this feature the MCP stdio interop tests
 still check the protocol shape exactly (request ids in order, `jsonrpc` 2.0, exactly one of result or error, response
 line count, stderr log lines), but compare the tool catalogue as one sorted line per tool (tool name plus a digest of
-that tool's schema), shared by every session file, and compare embedded content hashes as masked tokens checked against
+that tool's full definition: name, title, description, input and output schemas, annotations and metadata), shared by every session file, and compare embedded content hashes as masked tokens checked against
 the header constants.
 
 **Why this priority**: it removes the largest single source of churn and of lead fix-ups (38 of 76 events).
@@ -181,6 +181,8 @@ The paper's determinism result rests on byte-exact replay. This feature must not
 2. **Given** this feature merged, **When** `tests/fixtures/regression/library_v*.txt`,
    `tests/fixtures/mgl/corpus/corpus.json` and `tests/fixtures/mgl/compile/oracle.json` are compared with main before
    the feature, **Then** they are byte-identical (their SHA-256 is recorded in the evidence report).
+3. **Given** a planted copy in which one of these determinism values is replaced in place, **When**
+   `governance.r6_pin_manifest` runs, **Then** it fails and names the file (the same guard as User Story 4, scenario 2).
 
 ### Edge Cases
 
@@ -211,8 +213,9 @@ The paper's determinism result rests on byte-exact replay. This feature must not
   model reference masked, so that a model-reference text edit changes exactly one checked-in hash.
 - **FR-006**: `python -I scripts/update_goldens.py` MUST be the one front end for regenerating golden classes `mcp`,
   `regression`, `journeys` and `pins` from the built binaries (default: all classes); the old paths
-  (`tests/scripts/mcp_refresh_goldens.py`, `regression_tool repin`, `round5_journeys_check --write-oracles`) remain
-  callable only as classes of it, and the refresh script points to the front end.
+  (`tests/scripts/mcp_refresh_goldens.py`, `regression_tool repin`, `round5_journeys_check --write-oracles`) become
+  classes of it: the front end is the one documented update path, the refresh script forwards to it, and the two
+  underlying tool modes stay available only for their own existing tests.
 - **FR-007**: The front end MUST require a non-empty `--reason`, MUST refuse a dirty tree and a stale build (binary
   older than any tracked file under `src/`, `include/` or any `CMakeLists.txt`), and MUST exit 2 on any refusal with
   nothing written.
@@ -226,15 +229,20 @@ The paper's determinism result rests on byte-exact replay. This feature must not
   SHA-256 literal appears in an unlisted file, when a count differs, or when a behaviour entry names no property check.
 - **FR-011**: `python -I scripts/repin_cause_check.py --range <rev-range>` MUST exit 1 for any non-merge commit that
   modifies an existing fixture-class file without a product change, a `Re-pin-cause:` line or an added reason entry, and
-  exit 0 otherwise; usage errors exit 2.
+  exit 0 otherwise; usage errors exit 2. A cause line is `Re-pin-cause: <value>` at the start of a message line, where the
+  value is an MG id (`MG-651`), an RP id (`RP-170`) or a 7-40 digit lowercase hex commit sha; any other value is malformed
+  and does not count as a cause.
 - **FR-012**: Fixture class MUST follow RP-170: files under `tests/fixtures/`, `*oracle*.json`, files whose name contains
-  `sha256`, `regression/library_*.txt`, `corpus.json`, and test sources where every changed non-comment line differs
-  only in a 16+ digit hex literal. Product change means any file under `src/` or `include/` or a CMake file outside
+  `sha256`, `regression/library_*.txt`, `corpus.json`, and test sources (tracked files under `tests/` outside
+  `tests/fixtures/`) where every changed non-comment line differs only in a 16+ digit hex literal. Product change means any file under `src/` or `include/` or a CMake file outside
   `tests/`.
 - **FR-013**: The determinism fixtures `tests/fixtures/regression/library_v*.txt`, `tests/fixtures/mgl/corpus/corpus.json`
   and `tests/fixtures/mgl/compile/oracle.json` MUST stay byte-identical, and the five determinism tests MUST pass.
 - **FR-014**: All new checks MUST be offline (zero outbound connections, no provider contact, 0 USD), read only the repository and planted temporary copies, run with
-  `python -I` or CMake script mode, and store no credentials; no product source changes; mg_core stays Qt-free.
+  `python -I` or CMake script mode, and store no credentials; reports and evidence contain only paths, hashes, counts,
+  tool names, the reason and the revision (no credentials, no personal data); no product source changes; mg_core stays
+  Qt-free. Both scripts are repository maintenance tools, not studio CLI commands: they use the repository's script
+  convention (0 success, 1 check failure, 2 refusal or usage) and add no studio CLI exit code.
 - **FR-015**: The new tests MUST be registered in one self-contained include block so they can move with the per-area
   test list split.
 
