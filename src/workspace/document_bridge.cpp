@@ -43,7 +43,11 @@ Result<UndoState> readUndo(WorkspaceService& service, const std::string& branch)
 }  // namespace
 
 ChangeKind gestureKind(const RevisionEnvelope& base, const Composition& edited) {
-    return lockKeys(base.locks) == lockKeys(orch::lockSummaryOf(edited)) ? ChangeKind::ManualEdit : ChangeKind::LockChange;
+    // MG-829: per-track identity keys too, so locking one of two same-named tracks is a lock change.
+    auto before = lockKeys(base.locks), after = lockKeys(orch::lockSummaryOf(edited));
+    before.merge(orch::lockedTrackKeys(base.score));
+    after.merge(orch::lockedTrackKeys(edited));
+    return before == after ? ChangeKind::ManualEdit : ChangeKind::LockChange;
 }
 
 Result<RevisionEnvelope> envelopeWithScore(const RevisionEnvelope& base, Composition score, std::string reason) {

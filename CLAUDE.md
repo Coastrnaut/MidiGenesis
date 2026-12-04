@@ -78,6 +78,20 @@ Engineering plans, round folders, release, security, research register and repor
   8. A change to a passed feature becomes a new MG ID (or next round), never a reopen.
   9. sccache with one shared cache dir across slots, opt-in, installed by hand by the owner; the build never
      downloads it.
+- **Throughput rules (owner, 2026-12-04 evening, all five approved)**:
+  1. Tooling first: every build slot goes to the C++/CMake tooling batches (MG-838..869), ledger/gate pieces
+     (MG-838..842) first, then the check batches. No new Round 6 product features or product chores start until the
+     tooling is complete; ones already running finish. MG-866 (needs 12 product features) and MG-869 (needs all) are
+     deferred: the tooling phase ends with the other 32, then product features resume (owner 2026-12-04).
+  2. Five build agents (not 6-8), still `-j 8` below-normal; doc-only agents unchanged.
+  3. Gate ctest reruns a failure once (`--repeat until-pass:2`); a test that passes only on the rerun goes to the run's
+     `known-flaky.txt` and gets a follow-up fix (RUN_SERIAL, timeout or isolation). A test that fails twice still blocks
+     the batch (cycle-time rule 6 holds).
+  4. No plan amendments mid-stream: collect them and apply once a day in one window between gates, with the
+     governance/migration test fixes in the same change.
+  5. A helper agent does routine lead work: ledger records and report regeneration, research/paper merges, ROSTER
+     upkeep and post-merge governance/docs runs; ledger writes stay serialized through that one helper. The lead keeps
+     merges, gates and assignments.
 - **Warm build slots (owner, 2026-12-03)**: build-heavy agents work in persistent slots
   (`.claude/worktrees/slot-1..8`) instead of fresh worktrees, so their builds are incremental. The lead prepares a
   slot with `scripts/agent_slot.ps1 -Slot N -Branch <branch>` (no `-Core`, see B6), spawns the agent without worktree isolation and

@@ -206,12 +206,13 @@ class Repo:
             names = set()
             files = repo_files.find(self.root, names="CMakeLists.txt")
             files += list((self.root / "tests").glob("*.cmake"))
+            files += list((self.root / "tests" / "repo_check").rglob("*.cmake"))  # MG-836 mg_add_repo_check batches
             for cm in files:
                 rel = cm.relative_to(self.root).as_posix()
                 if rel.startswith(("build/", ".claude/", "out/")):
                     continue
                 t = cm.read_text(encoding="utf-8", errors="replace")
-                names.update(re.findall(r"add_test\s*\(\s*NAME\s+([A-Za-z0-9_.\-]+)", t))
+                names.update(re.findall(r"(?:add_test|mg_add_repo_check)\s*\(\s*NAME\s+([A-Za-z0-9_.\-]+)", t))
                 # mg_add_qtest(<runner> <name> ...): the first argument is the test runner (tests/cmake/MidiGenesisTestRunners.cmake).
                 names.update(re.findall(r"mg_add_qtest\s*\(\s*(?:mg_\w+_tests\s+)?([A-Za-z0-9_.\-]+)", t))
             # tests/CMakeLists.txt registers every tests/{unit,qt,gui}/test_*.cpp under its stem (file(GLOB) loops).

@@ -30,9 +30,15 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/policy/CMakeLists.txt")
 
 include("${CMAKE_CURRENT_SOURCE_DIR}/governance/CMakeLists.txt")
 
+# MG-836 (R6-260): repository checks of mg_repo_check (helpers, batch parity, one list per batch under batches/).
+include("${CMAKE_CURRENT_SOURCE_DIR}/repo_check/CMakeLists.txt")
+
 include("${CMAKE_CURRENT_SOURCE_DIR}/catalog/CMakeLists.txt")
 
 include("${CMAKE_CURRENT_SOURCE_DIR}/cli/CMakeLists.txt")
+
+# MG-837 (R6-261): mg_ledger round trip, validate differential and harness negative tests.
+include("${CMAKE_CURRENT_SOURCE_DIR}/ledger_cpp/CMakeLists.txt")
 
 include("${CMAKE_CURRENT_SOURCE_DIR}/mgl/CMakeLists.txt")
 
