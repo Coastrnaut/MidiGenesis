@@ -127,3 +127,16 @@ if(MIDIGENESIS_BUILD_QT AND Python3_FOUND)
     add_test(NAME oracle.visual_av_delayed COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/oracles/visual_adapter.py" av "${CMAKE_BINARY_DIR}/artifacts/AV_ref_delayed")
     set_tests_properties(oracle.visual_av_delayed PROPERTIES FIXTURES_REQUIRED visual_av PASS_REGULAR_EXPRESSION "av ok: ")
 endif()
+
+# MG-665 (R6-224): lossless decompile of same-pitch overlapping notes (overflow lanes). Qt-free (every preset).
+mg_test_program(mg_core_tests mgl_r6_decompile_overlap_check core_standalone/mgl_r6_decompile_overlap_check.cpp)
+target_link_libraries(mgl_r6_decompile_overlap_check PRIVATE mg_core)
+mg_apply_flags(mgl_r6_decompile_overlap_check)
+add_test(NAME mgl.r6_decompile_overlap_lossless COMMAND mg_core_tests mgl_r6_decompile_overlap_check "${MG_FIXTURE_DIR}")
+set_tests_properties(mgl.r6_decompile_overlap_lossless PROPERTIES PASS_REGULAR_EXPRESSION "mgl_r6_decompile_overlap_check: OK")
+# MG-665: the existing MG-158 decompile suite under its R6 name (the test_mgl_decompiler binary; Qt builds only).
+if(MIDIGENESIS_BUILD_QT)
+    add_test(NAME mgl.decompile COMMAND mg_qt_tests test_mgl_decompiler)
+    set_tests_properties(mgl.decompile PROPERTIES ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()

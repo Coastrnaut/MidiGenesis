@@ -1,0 +1,271 @@
+{
+ "ok": true,
+ "result": {
+  "checks": {
+   "cache_hashes": {
+    "counts": {
+     "file absent": 1,
+     "hash-verified": 3,
+     "name-only": 1,
+     "not-cached": 5
+    },
+    "records": [
+     {
+      "cache_file": "../escape.pdf",
+      "recorded": [
+       "87a61c0d77f2ed21cf9be27a102a3b3c1ac50ceb3f786a2845df2475930ac3b9"
+      ],
+      "status": "file absent",
+      "work_key": "doi:10.1000/eta"
+     },
+     {
+      "cache_file": "gamma.pdf",
+      "recorded": [],
+      "status": "name-only",
+      "work_key": "doi:10.1000/gamma"
+     }
+    ],
+    "status": "pass"
+   },
+   "keys": {
+    "counts": {
+     "bib-gap": 1,
+     "exempt": 2,
+     "missing": 2,
+     "ok": 6,
+     "register-gap": 1
+    },
+    "identifiers": [
+     {
+      "id": "2401.00001",
+      "kind": "arxiv",
+      "lines": [
+       4
+      ],
+      "status": "ok"
+     },
+     {
+      "id": "10.1000/alpha",
+      "kind": "doi",
+      "lines": [
+       3,
+       9
+      ],
+      "status": "ok"
+     },
+     {
+      "id": "10.1000/bibonly",
+      "kind": "doi",
+      "lines": [
+       8
+      ],
+      "status": "register-gap"
+     },
+     {
+      "id": "10.1000/delta",
+      "kind": "doi",
+      "lines": [
+       3
+      ],
+      "status": "ok"
+     },
+     {
+      "id": "10.1000/epsilon",
+      "kind": "doi",
+      "lines": [
+       6
+      ],
+      "reason": "contrary use in the register",
+      "status": "exempt"
+     },
+     {
+      "id": "10.1000/registeronly",
+      "kind": "doi",
+      "lines": [
+       8
+      ],
+      "status": "bib-gap"
+     },
+     {
+      "id": "10.1000/zeta",
+      "kind": "doi",
+      "lines": [
+       4
+      ],
+      "status": "ok"
+     },
+     {
+      "id": "10.2000/system",
+      "kind": "doi",
+      "lines": [
+       6
+      ],
+      "reason": "compared system SysX",
+      "status": "exempt"
+     },
+     {
+      "id": "10.9999/nowhere",
+      "kind": "doi",
+      "lines": [
+       9
+      ],
+      "status": "missing"
+     },
+     {
+      "id": "Alpha2020alpha",
+      "kind": "key",
+      "lines": [
+       11
+      ],
+      "status": "ok"
+     },
+     {
+      "id": "Ghost2019ghost",
+      "kind": "key",
+      "lines": [
+       11
+      ],
+      "status": "missing"
+     },
+     {
+      "id": "Zeta2023zeta",
+      "kind": "key",
+      "lines": [
+       11
+      ],
+      "status": "ok"
+     }
+    ],
+    "status": "fail"
+   },
+   "recount": {
+    "differences": [],
+    "orphan_reviews": [
+     {
+      "reason": "C02-R1",
+      "work_key": "doi:10.1000/orphan"
+     }
+    ],
+    "per_reason": {
+     "C01-R1": 1,
+     "C01-R2": 1,
+     "C02-R1": 1
+    },
+    "provenance_gated": {
+     "counted": 2,
+     "evidence_register_verified_links": 2,
+     "match": true
+    },
+    "recomputed": {
+     "contrary_entries": 1,
+     "counted_links": 3,
+     "links_total": 8,
+     "verdicts": {
+      "contrary": 1,
+      "counted": 3,
+      "not_counted": 2,
+      "partial": 1,
+      "rejected": 1,
+      "unreviewed": 1
+     }
+    },
+    "recorded": {
+     "contrary_entries": 1,
+     "counted_links": 3,
+     "links_total": 8,
+     "verdicts": {
+      "contrary": 1,
+      "counted": 3,
+      "not_counted": 2,
+      "partial": 1,
+      "rejected": 1,
+      "unreviewed": 1
+     }
+    },
+    "reference": {
+     "brief": 366,
+     "current": 3,
+     "difference": -363
+    },
+    "sources_md_counted": 3,
+    "status": "pass",
+    "uses": [
+     {
+      "claim": "C01",
+      "kind": "link",
+      "n": 1,
+      "reason": "C01-R1",
+      "verdict": "counted",
+      "work_key": "doi:10.1000/alpha"
+     },
+     {
+      "claim": "C01",
+      "kind": "link",
+      "n": 2,
+      "reason": "C01-R1",
+      "verdict": "not_counted",
+      "work_key": "doi:10.1000/alpha"
+     },
+     {
+      "claim": "C01",
+      "kind": "link",
+      "n": 1,
+      "reason": "C01-R1",
+      "verdict": "partial",
+      "work_key": "doi:10.1000/beta"
+     },
+     {
+      "claim": "C01",
+      "kind": "link",
+      "n": 1,
+      "reason": "C01-R1",
+      "verdict": "unreviewed",
+      "work_key": "doi:10.1000/gamma"
+     },
+     {
+      "claim": "C01",
+      "kind": "contrary",
+      "n": 1,
+      "reason": "C01-R2",
+      "verdict": "contrary",
+      "work_key": "doi:10.1000/epsilon"
+     },
+     {
+      "claim": "C01",
+      "kind": "link",
+      "n": 1,
+      "reason": "C01-R2",
+      "verdict": "not_counted",
+      "work_key": "arxiv:2401.00001"
+     },
+     {
+      "claim": "C01",
+      "kind": "link",
+      "n": 1,
+      "reason": "C01-R2",
+      "verdict": "counted",
+      "work_key": "doi:10.1000/delta"
+     },
+     {
+      "claim": "C02",
+      "kind": "link",
+      "n": 1,
+      "reason": "C02-R1",
+      "verdict": "rejected",
+      "work_key": "doi:10.1000/eta"
+     },
+     {
+      "claim": "C02",
+      "kind": "link",
+      "n": 1,
+      "reason": "C02-R1",
+      "verdict": "counted",
+      "work_key": "doi:10.1000/zeta"
+     }
+    ]
+   }
+  },
+  "outcome": "fail"
+ },
+ "schema": "mg.r6.citation_integrity/1"
+}

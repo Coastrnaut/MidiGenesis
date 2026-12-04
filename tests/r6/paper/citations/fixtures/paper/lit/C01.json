@@ -1,0 +1,27 @@
+{
+ "claim_id": "C01",
+ "claim_text": "MG-663 synthetic fixture claim one (not a real claim).",
+ "reasons": [
+  {
+   "id": "C01-R1",
+   "text": "Fixture reason: counted, duplicate, partial and unreviewed links.",
+   "links": [
+    {"work_key": "doi:10.1000/alpha", "title": "Alpha fixture work", "authors": "Ann Alpha", "year": 2020, "doi": "10.1000/alpha", "access": "full_text", "revision": 1},
+    {"work_key": "DOI:10.1000/Alpha", "title": "Alpha fixture work (listed twice)", "authors": "Ann Alpha", "year": 2020, "doi": "10.1000/alpha", "access": "full_text", "revision": 1},
+    {"work_key": "doi:10.1000/beta", "title": "Beta fixture work", "authors": "Bo Beta", "year": 2021, "doi": "10.1000/beta", "access": "full_text", "revision": 1},
+    {"work_key": "doi:10.1000/gamma", "title": "Gamma fixture work", "authors": "Gil Gamma", "year": 2019, "doi": "10.1000/gamma", "access": "full_text", "revision": 1}
+   ]
+  },
+  {
+   "id": "C01-R2",
+   "text": "Fixture reason: abstract-only link, later-round override and a contrary entry.",
+   "links": [
+    {"work_key": "arxiv:2401.00001", "title": "Arxiv fixture work", "authors": "Ari Xiv", "year": 2024, "arxiv": "2401.00001", "access": "abstract_only", "revision": 1},
+    {"work_key": "doi:10.1000/delta", "title": "Delta fixture work", "authors": "Dee Delta", "year": 2022, "doi": "10.1000/delta", "access": "full_text", "revision": 3}
+   ],
+   "contrary": [
+    {"work_key": "doi:10.1000/epsilon", "title": "Epsilon fixture work", "authors": "Eve Epsilon", "year": 2018, "doi": "10.1000/epsilon", "stance": "contrary"}
+   ]
+  }
+ ]
+}

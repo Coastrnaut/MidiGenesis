@@ -1,0 +1,69 @@
+{
+ "reviewer": "independent-review-round12-C03",
+ "date": "2026-12-04",
+ "scope": "Independent review of ONE C03-R1 link added by the lead on 2026-12-04 (T031 follow-up): Herremans and Sorensen 2013, 'Composing fifth species counterpoint music with a variable neighborhood search algorithm', Expert Systems with Applications 40(16):6427-6437, doi:10.1016/j.eswa.2013.05.071, OpenAlex W1982673570 (reasons[C03-R1].links, last item; stance recorded as 'direct (stance: qualifies)'). Sorts after review-round11-C03.json. No other C03 entry is re-reviewed.",
+ "method": "Read C03-R1 text and revised_text, the link entry, and the no_direct_search candidate record and recommendation in C03.json. Read integrate.py: load_reviews() keys reviews by (reason, lower-cased work_key); countable() needs identity starting 'ok', locator_checked starting 'yes', finding_accurate starting 'yes' and verdict exactly 'supports'; main() also needs access 'full_text' and, for revision >= 3, a source URL and cache hash. Identity: OpenAlex /works/W1982673570 via the shared oa.py (1 request, 2026-12-04). Full text: the cached author-hosted accepted manuscript (header p.1 'Preprint submitted to Expert Systems with Applications, 40.16 (2013): 6427-6437. (accepted)'); sha256 recomputed, equal to the recorded cache_sha256; pdfinfo 30 pages; text extracted with pdftotext -layout and read in full (pp.1-30, incl. Appendix A); pages 19-20 also rendered to images to read Fig 6 mean plots and count the measures of Fig 8. Verdict and directness are my own, applying the C03 definition (direct only if the work itself measures the mechanism on symbolic music output).",
+ "full_text": [
+  {
+   "work_key": "doi:10.1016/j.eswa.2013.05.071",
+   "source_url": "http://web.archive.org/web/20260118051507/http://www.dorienherremans.com/sites/default/files/paper_preprint_cp5.pdf (as recorded in C03.json; not re-fetched by this reviewer)",
+   "cache_file": "C:/GIT/MidiGenesis/docs/lab/pdf/c03-t031/author_preprint_cp5.pdf",
+   "sha256": "7151e4f45b35df5c1b396b6a1935d3cbd9e4aa759db34e6ca76503b65a3ce4ab",
+   "bytes": 415491,
+   "pages": 30,
+   "read": "yes, in full"
+  }
+ ],
+ "links": [
+  {
+   "reason": "C03-R1",
+   "work_key": "doi:10.1016/j.eswa.2013.05.071",
+   "reviewer": "independent-review-round12-C03",
+   "identity": "ok (openalex verified 2026-12-04: W1982673570; title 'Composing fifth species counterpoint music with a variable neighborhood search algorithm'; 2013; doi 10.1016/j.eswa.2013.05.071; Dorien Herremans, Kenneth Sorensen, University of Antwerp; Expert Systems with Applications 40(16):6427-6437; all agree with the C03.json entry; the PDF header names the same journal, volume, issue and pages)",
+   "locator_checked": "yes (Sec 3 Eq 1 p.7: 19 horizontal + 19 vertical subscores, each 0 best to 1 worst, user-set weights; p.8: soft rules may be broken, 'not known if it is even possible to satisfy all of them at the same time', hard rules as constraints, Table 1 with 9 feasibility criteria; Sec 4.1 p.10: initial fragment built feasible, swap neighbourhood of feasible fragments, change moves only to allowed pitches in the key; Sec 4.2 pp.12-13: best feasible fragment selected, perturbation within the key, stop at f(s) = 0 or maxiters; Sec 6 Table 3 p.15: 2^2 x 3^2 x 4^3 = 2304-run full factorial; Table 4 p.16: R2 0.9836, adj 0.9812, F 410.9 on 293 and 2010 DF; Table 6 p.18; Fig 6 p.19; Fig 7-8 and 0.556776 vs about 10 p.20; subjective opinion and lack of theme or direction p.21; conclusion p.21; Appendix A pp.21-25)",
+   "finding_accurate": "partly: core statements confirmed (9 hard rules held by construction as asserted design, not counted; 38 soft subscores minimised; authors do not know whether all can hold at once; 2304-run factorial; ANOVA R2 0.9836; 0.556776 vs about 10 for random fragments; authors' subjective listening only, no theme or direction). Three corrections needed: (1) the 0.556776 fragment (Fig 8) has 16 measures, not 32; (2) subscores are in [0,1] and only mostly fractions of violating events (some binary or stepped); (3) the paper reports no run-level scores, so 'no run is reported with a zero score' should say that only factor-level means (Fig 6, all about 0.7 or higher), one trajectory (Fig 7) and one fragment are reported, all above zero.",
+   "verdict": "partial",
+   "directness": "direct",
+   "full_text": "yes: cached accepted manuscript, sha256 7151e4f4... recomputed and equal to the recorded cache_sha256; read in full",
+   "notes": "Own reading. The entailment 'qualifies R1' is right: against the current revised_text ('rules and constraints written into a procedural engine hold in its output by construction'), the study shows that this holds only for rules encoded as hard feasibility constraints (by design, never counted), while the 38 rules written into the same engine as weighted soft objectives are driven down (about 10 to 0.56) but are not all satisfied in any reported result, and the authors doubt they can be. It also supports the conceded clauses (compliance without quality: an accepted score with no theme or direction, quality judged only by the authors' ear; an engineering cost beyond hand-encoding: a 2304-run parameter study). Because it qualifies rather than supports the reason as worded, my verdict is 'partial', not 'supports'. Directness: direct for the qualifying part (rule violation measured on symbolic output of a training-free engine, aggregate score not per-rule rates); the hard-constraint half is a design assertion (indirect). Not 'contrary': nothing shows hard-encoded rules failing. Under integrate.py countable() this link does NOT count (verdict is not 'supports'; finding_accurate does not start with 'yes'). It would count after (a) the three finding fixes and (b) a lead-approved rewording of C03-R1 to separate hard constraints from weighted preferences, followed by a later review entry recording 'supports'."
+  }
+ ],
+ "not_added": [],
+ "contrary_reviews": [],
+ "missed_contrary": [],
+ "reasons": [
+  {
+   "id": "C03-R1",
+   "countable_links": 6,
+   "direct_links": 0,
+   "comment": "Herremans and Sorensen 2013 reviewed: identity ok, locators checked, finding partly accurate (3 fixes), verdict partial (qualifies), direct. Under integrate.py R1 stays 6 countable / 0 direct; the lead decision text in reasons[C03-R1].no_direct_search ('R1 is now 7 countable / 1 direct') does not match what integrate.py will count and should be corrected or the reason reworded and re-reviewed. Corrections for C03.json: Finding: 'a shown 32-measure fragment scores 0.556776' -> 'the 16-measure fragment shown in Fig 8 scores 0.556776' (Fig 8 p.20 has 16 measures, systems of 11 + 5; the paper does not say it comes from the 32-measure run of Fig 7). Finding: 'soft subscores (fraction of violating events, 0 best)' -> 'soft subscores in [0,1], 0 best (most are fractions of violating events, some binary or stepped, e.g. A.8, A.13, A.14, A.37; Appendix A pp.22-25), user-weighted' . Finding: 'Across a 2304-run full factorial experiment no run is reported with a zero score' -> 'run-level scores of the 2304-run full factorial are not reported; the reported results (factor-level mean scores in Fig 6, all about 0.7 or higher; the Fig 7 trajectory; the Fig 8 fragment at 0.556776) are all above zero, although the search stops early if f(s) = 0 (p.13)'. Matching edits: entailment 'never all satisfied in any reported run' -> 'not all satisfied in any reported result'; counterevidence unchanged (already says 'every reported result'). Candidate record reasons[C03-R1].no_direct_search candidates[Herremans 2013].accepted_manuscript.pdf_pages: 31 -> 30 (pdfinfo: 30 pages; printed pages 1-30). Optional provenance: add to the link source_url 'http://web.archive.org/web/20260118051507/http://www.dorienherremans.com/sites/default/files/paper_preprint_cp5.pdf' (not required by integrate.py since the link has no revision >= 3, but it records where the hashed copy came from)."
+  }
+ ],
+ "argument_notes": [
+  {
+   "reason": "C03-R1",
+   "verdict": "follows only if qualified",
+   "comment": "If cited, the argument note should say that the one direct study of a training-free rule engine confirms compliance by construction only for rules encoded as hard constraints, while rules encoded as weighted soft objectives stay partly violated in every reported result and were judged only by the authors' ear. Proposed (lead decision) C03-R1 revised_text: 'Because rules and constraints written into a procedural engine as hard constraints hold in its output by construction, without training, at the cost of hand-encoding and maintaining them; rules encoded only as weighted preferences are optimised but not guaranteed; learned generators can also enforce constraints, and constraint compliance does not by itself give musical quality.' Against that wording this reviewer's verdict would be supports, direct (the measured, soft-encoded part bears directly on the new preference clause; the hard-constraint clause rests on design, not measurement). A wording change of a reason needs a new review entry (round 13 or later) to flip the counted verdict."
+  }
+ ],
+ "claims": [
+  {
+   "id": "C03",
+   "comment": "Round 12: one C03-R1 link reviewed (Herremans and Sorensen 2013, ESWA, accepted manuscript read in full; openalex verified W1982673570). Verdict partial (qualifies), direct; not countable as R1 is worded. Counts unchanged: R1 6/0, R2 4/4, R3 4/1, R4 6/0."
+  }
+ ],
+ "totals": {
+  "links_reviewed": 1,
+  "supports": 0,
+  "partial": 1,
+  "irrelevant": 0,
+  "added": 0,
+  "contrary_entries_reviewed": 0,
+  "closest_work_reviewed": 0,
+  "directness_changed": [],
+  "missed_works": 0,
+  "false_statements_found": 1,
+  "locator_fixes": 0,
+  "openalex_requests": 1
+ }
+}

@@ -1,0 +1,1621 @@
+{
+  "claim": "C18",
+  "reader": "reread-C18",
+  "date": "2026-12-04",
+  "pin": {
+    "commit": "bedb6b5bd4a3a2795d8d9c65ce18df2066c766a7",
+    "register_sha256": "5705f398de0f0b1da30a9ded4c602b0b88f33b2909b4346450f4f56944c04b8f"
+  },
+  "links": [
+    {
+      "reason": "C18-R1",
+      "work_key": "ismir:2013-210",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/ismir2013-210.pdf",
+      "sha256_expected": "8ce42479e7f1be9a559746911069d66eebfd03e531b698f493f1154bb18b8ca0",
+      "sha256_actual": "8ce42479e7f1be9a559746911069d66eebfd03e531b698f493f1154bb18b8ca0",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title, 2 authors, ISMIR 2013 proceedings paper match"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.4 (printed p.4)",
+        "note": "Sec 5.1 and Table 1 on p.4: album (ALBS) timbral transitions smallest in both Echo Nest and Marsyas features; same-instruments explanation on p.4"
+      },
+      "numbers": [],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "albums have the smallest timbral transitions vs DJ sets and random EDM; the authors attribute it to shared instruments and orchestration; entailment stays at measurability"
+      },
+      "directness": {
+        "recorded": "indirect",
+        "result": "ok",
+        "note": "no same-artist baseline; albums are a comparison set, so indirect fits"
+      },
+      "music_domain": {
+        "recorded": true,
+        "result": "ok",
+        "note": "EDM and album audio"
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "not cited in the manuscript; no reference entry"
+      },
+      "defects": [],
+      "verdict": "ok",
+      "changes_counted": false
+    },
+    {
+      "reason": "C18-R1",
+      "work_key": "ismir:2005-mandel",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/mandel2005-ismir2005-1106.pdf",
+      "sha256_expected": "5309977309635affcba2247d14d0217ffef7c5745754c7807360f8205aca6a74",
+      "sha256_actual": "5309977309635affcba2247d14d0217ffef7c5745754c7807360f8205aca6a74",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title, 2 authors, ISMIR 2005 proceedings pp. 594-599 (PDF p.1 = p.594) match"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.3 (printed p.596); PDF p.4 (printed p.597); PDF p.5 (printed p.598)",
+        "note": "Sec 3.1 dataset and album split p.596; Sec 3.3 p.597; Tables 2-3 and album-effect paragraph p.598"
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "18-way",
+          "found": true,
+          "page": "3",
+          "note": "Sec 3.1: 18 artists"
+        },
+        {
+          "field": "finding",
+          "value": "1,210",
+          "found": true,
+          "page": "3",
+          "note": "Sec 3.1: 1210 songs"
+        },
+        {
+          "field": "finding",
+          "value": "0.839",
+          "found": true,
+          "page": "5",
+          "note": "Table 3 SVM KL-Div 1G Same"
+        },
+        {
+          "field": "finding",
+          "value": "0.648",
+          "found": true,
+          "page": "5",
+          "note": "Table 3 SVM KL-Div 1G Sep"
+        },
+        {
+          "field": "finding",
+          "value": "0.722",
+          "found": true,
+          "page": "5",
+          "note": "Table 3 KNN KL-Div 1G Same"
+        },
+        {
+          "field": "finding",
+          "value": "0.524",
+          "found": true,
+          "page": "5",
+          "note": "Table 3 KNN KL-Div 1G Sep"
+        },
+        {
+          "field": "counterevidence",
+          "value": "20-Gaussian",
+          "found": true,
+          "page": "5",
+          "note": "Table 3 KL-Div 20G"
+        },
+        {
+          "field": "counterevidence",
+          "value": "0.365",
+          "found": true,
+          "page": "5",
+          "note": "Table 3 SVM KL-Div 20G Same"
+        },
+        {
+          "field": "counterevidence",
+          "value": "0.431",
+          "found": true,
+          "page": "5",
+          "note": "Table 3 SVM KL-Div 20G Sep"
+        }
+      ],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "album effect named by the authors (p.598); same-album vs separate-album accuracy gap supports the reason"
+      },
+      "directness": {
+        "recorded": "direct",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": true,
+        "result": "ok",
+        "note": "commercial pop audio"
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "not cited in the manuscript; no reference entry"
+      },
+      "defects": [],
+      "verdict": "ok",
+      "changes_counted": false
+    },
+    {
+      "reason": "C18-R1",
+      "work_key": "doi:10.1109/ijcnn.2019.8851988",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/nasrullah2019-1901.04555v2.pdf",
+      "sha256_expected": "54996fb05523be402b9a561e50cfa3cb9b45b144fb9d7156b489991829d837be",
+      "sha256_actual": "54996fb05523be402b9a561e50cfa3cb9b45b144fb9d7156b489991829d837be",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title, 2 authors match; arXiv 1901.04555v2 of the IJCNN 2019 paper"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.4 (Sec III-A); PDF p.6 (Sec IV-A/B, Tables IV-V)",
+        "note": "song vs album split p.4; Tables IV-V and producer-effect paragraph p.6"
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "20 artists",
+          "found": true,
+          "page": "4",
+          "note": "Sec III-A: six albums from twenty artists"
+        },
+        {
+          "field": "finding",
+          "value": "six albums",
+          "found": true,
+          "page": "4",
+          "note": "Sec III-A"
+        },
+        {
+          "field": "finding",
+          "value": "0.85-0.94",
+          "found": true,
+          "page": "6",
+          "note": "Table V song average 0.846-0.937"
+        },
+        {
+          "field": "finding",
+          "value": "0.966",
+          "found": true,
+          "page": "6",
+          "note": "Table V song best 3s"
+        },
+        {
+          "field": "finding",
+          "value": "0.57-0.70",
+          "found": true,
+          "page": "6",
+          "note": "Table V album average 0.568-0.674, best up to 0.700"
+        }
+      ],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "authors state the song/album gap verifies the producer effect (p.6)"
+      },
+      "directness": {
+        "recorded": "direct",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": true,
+        "result": "ok",
+        "note": "artist20 pop/rock audio"
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "not cited in the manuscript; no reference entry"
+      },
+      "defects": [],
+      "verdict": "ok",
+      "changes_counted": false
+    },
+    {
+      "reason": "C18-R1",
+      "work_key": "doi:10.5281/zenodo.849592",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/smc2009-flexer-album-artist-effects.pdf",
+      "sha256_expected": "3fb51fc5790cce02411a85c43336f8126418fba7fcd1c8590ae8492367294e22",
+      "sha256_actual": "3fb51fc5790cce02411a85c43336f8126418fba7fcd1c8590ae8492367294e22",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title, 2 authors, SMC 2009 Porto proceedings (printed pp.59-64) match"
+      },
+      "locator": {
+        "result": "off_by_one",
+        "pages": "PDF p.1 (printed p.59); PDF p.2 (p.60); PDF p.3 (p.61); PDF pp.5-6 (pp.63-64)",
+        "note": "Sec 1, Sec 3, Sec 4.1/Table 4/Fig. 1 resolve; Sec 5 Conclusion is on PDF pp.5-6, not p.4"
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "254,398",
+          "found": true,
+          "page": "1",
+          "note": "Sec 2: 254398 excerpts"
+        },
+        {
+          "field": "finding",
+          "value": "18,386",
+          "found": true,
+          "page": "1",
+          "note": "Sec 2: U = 18386 albums"
+        },
+        {
+          "field": "finding",
+          "value": "1,700",
+          "found": true,
+          "page": "1",
+          "note": "Sec 2: A = 1700 artists"
+        },
+        {
+          "field": "finding",
+          "value": "27.87%",
+          "found": true,
+          "page": "3",
+          "note": "Table 4 G1 same album"
+        },
+        {
+          "field": "finding",
+          "value": "35.76%",
+          "found": true,
+          "page": "3",
+          "note": "Table 4 G1 other albums same artist"
+        },
+        {
+          "field": "finding",
+          "value": "13.86%",
+          "found": true,
+          "page": "3",
+          "note": "Table 4 G1 album precision"
+        },
+        {
+          "field": "finding",
+          "value": "8.14%",
+          "found": true,
+          "page": "3",
+          "note": "Table 4 G1 artist precision"
+        },
+        {
+          "field": "finding",
+          "value": "2.24%",
+          "found": true,
+          "page": "3",
+          "note": "Table 4 FP same album"
+        }
+      ],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "Sec 5 attributes the MFCC album effect to production and mastering and finds no album effect for FP; entailment worded within that"
+      },
+      "directness": {
+        "recorded": "direct",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": true,
+        "result": "ok",
+        "note": "web-shop music previews"
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "not cited in the manuscript; no reference entry"
+      },
+      "defects": [
+        {
+          "n": 1,
+          "field": "locator",
+          "line": null,
+          "severity": "minor",
+          "current": "Sec 1, PDF p.1; Sec 3, PDF p.2; Sec 4.1, Table 4 and Fig. 1, PDF p.3; Sec 5 (conclusions), PDF p.4",
+          "problem": "Sec 5 (Conclusion) is on PDF pp.5-6 (printed pp.63-64), not PDF p.4",
+          "fix": "Sec 1, PDF p.1; Sec 3, PDF p.2; Sec 4.1, Table 4 and Fig. 1, PDF p.3; Sec 5 (conclusion), PDF pp.5-6 (printed pp.63-64)",
+          "fix_kind": "replace_locator",
+          "changes_counted": false
+        },
+        {
+          "n": 2,
+          "field": "limitations",
+          "line": null,
+          "severity": "minor",
+          "current": "Audio timbre/production, not MIDI instrumentation; correlational; same first author as the counted Flexer 2007 link (a different study and dataset, but not confirmation by an independent group).",
+          "problem": "Flexer 2007 (ismir:2007-341) is not a counted C18 link at the pin (round-5 review: not counted)",
+          "fix": "Audio timbre/production, not MIDI instrumentation; correlational; same first author as the Flexer 2007 artist-filter study (background only, not counted for C18; a different study and dataset), so not confirmation by an independent group.",
+          "fix_kind": "replace_text",
+          "changes_counted": false
+        }
+      ],
+      "verdict": "minor",
+      "changes_counted": false
+    },
+    {
+      "reason": "C18-R2",
+      "work_key": "doi:10.1007/978-3-031-34732-0_24",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/ax-2201.11085.pdf",
+      "sha256_expected": "fffc7d9963ebcd63261d04c72bcbc380ebd7a3a5e2ff3f1708869be063c330e3",
+      "sha256_actual": "fffc7d9963ebcd63261d04c72bcbc380ebd7a3a5e2ff3f1708869be063c330e3",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title, single author match; arXiv 2201.11085v2 of the HCII 2023 chapter"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF pp.15-16 (printed pp.15-16)",
+        "note": "Sec 5 and Table 1 on p.15, conclusion p.16"
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "0.61",
+          "found": true,
+          "page": "15",
+          "note": "Table 1 F2T SR"
+        },
+        {
+          "field": "finding",
+          "value": "0.69",
+          "found": true,
+          "page": "15",
+          "note": "Table 1 F2STR SR"
+        },
+        {
+          "field": "finding",
+          "value": "360",
+          "found": true,
+          "page": "15",
+          "note": "Sec 5: 360 melodies"
+        },
+        {
+          "field": "entailment",
+          "value": "0.61",
+          "found": true,
+          "page": "15",
+          "note": "Table 1"
+        },
+        {
+          "field": "entailment",
+          "value": "0.69",
+          "found": true,
+          "page": "15",
+          "note": "Table 1"
+        }
+      ],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "weak-sign wording fits a single untested run"
+      },
+      "directness": {
+        "recorded": "indirect",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": true,
+        "result": "ok",
+        "note": "Dutch folk melodies"
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "not cited in the manuscript; no reference entry"
+      },
+      "defects": [
+        {
+          "n": 1,
+          "field": "finding",
+          "line": null,
+          "severity": "minor",
+          "current": "Encoding melodies as patterns plus transformations (transposition, inversion, retrograde, augmentation, diminution) raised tune-family classification success from 0.61 to 0.69 on 360 Dutch folk melodies (single run, no significance test).",
+          "problem": "the 0.61 baseline (F2T) already encodes patterns with transposition; the gain comes from adding inversion, retrograde, augmentation and diminution (F2STR)",
+          "fix": "Extending the pattern encoding from transposition only (F2T, 0.61) to the full contrapuntal class of transposition, inversion, retrograde, augmentation and diminution (F2STR) raised tune-family classification success to 0.69 on 360 Dutch folk melodies (single run, no significance test).",
+          "fix_kind": "replace_text",
+          "changes_counted": false
+        }
+      ],
+      "verdict": "minor",
+      "changes_counted": false
+    },
+    {
+      "reason": "C18-R2",
+      "work_key": "doi:10.5334/tismir.116",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/krause2021.pdf",
+      "sha256_expected": "bbc4d5534d160a8953c81aa6d8bdc133d4f5c2c2f6653ceb82d2998c425ecca4",
+      "sha256_actual": "bbc4d5534d160a8953c81aa6d8bdc133d4f5c2c2f6653ceb82d2998c425ecca4",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title, 3 authors, TISMIR 4(1):127-140 match"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.1-2 (printed pp.127-128); PDF p.8 (p.134); PDF pp.10-11 (pp.136-137)",
+        "note": "Sec 1 transformations; Sec 3.5 Table 4; Sec 4.2 pitch shifts; Sec 4.4 shuffling"
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "four-opera",
+          "found": true,
+          "page": "1",
+          "note": "Abstract: four-opera cycle"
+        },
+        {
+          "field": "finding",
+          "value": "0.8",
+          "found": true,
+          "page": "8",
+          "note": "Sec 3.5: mean results around 0.8; class mean F 0.81/0.83"
+        }
+      ],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "confounds and transposition failure stated in abstract and Sec 4.2"
+      },
+      "directness": {
+        "recorded": "indirect",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": true,
+        "result": "ok",
+        "note": "Wagner opera recordings"
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "not cited in the manuscript; no reference entry"
+      },
+      "defects": [],
+      "verdict": "ok",
+      "changes_counted": false
+    },
+    {
+      "reason": "C18-R2",
+      "work_key": "ismir:2015-janssen",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/ismir2015-janssen.pdf",
+      "sha256_expected": "7e733aca5e38629e92607c57b5181948ed289fe761d371d8b9a87725d204d621",
+      "sha256_actual": "7e733aca5e38629e92607c57b5181948ed289fe761d371d8b9a87725d204d621",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title, 3 authors, ISMIR 2015 Malaga pp. 659-665 match"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.2-3 (printed pp.660-661); PDF p.5 (p.663); PDF p.6 (p.664)",
+        "note": "Sec 2 kappa and Table 2; Table 3 and Fig. 3; Sec 6 annotator comparison"
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "26",
+          "found": true,
+          "page": "2",
+          "note": "Sec 2: 26 tune families"
+        },
+        {
+          "field": "finding",
+          "value": "0.51",
+          "found": true,
+          "page": "2",
+          "note": "Sec 2: Fleiss kappa 0.51"
+        },
+        {
+          "field": "finding",
+          "value": "0.75-0.78",
+          "found": true,
+          "page": "3",
+          "note": "Table 2 F1 0.754, 0.776, 0.752"
+        },
+        {
+          "field": "finding",
+          "value": "0.73",
+          "found": true,
+          "page": "5",
+          "note": "Table 3 LA and SIAM F1"
+        },
+        {
+          "field": "finding",
+          "value": "0.79",
+          "found": true,
+          "page": "5",
+          "note": "Table 3 AUC 0.790/0.787"
+        },
+        {
+          "field": "finding",
+          "value": "0.68",
+          "found": true,
+          "page": "5",
+          "note": "Table 3 baseline F1"
+        },
+        {
+          "field": "limitations",
+          "value": "0.51",
+          "found": true,
+          "page": "2",
+          "note": "Sec 2"
+        },
+        {
+          "field": "limitations",
+          "value": "0.75-0.78",
+          "found": true,
+          "page": "3",
+          "note": "Table 2"
+        },
+        {
+          "field": "limitations",
+          "value": "0.73",
+          "found": true,
+          "page": "5",
+          "note": "Table 3"
+        }
+      ],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "Sec 6 says the best F1 comes close to between-annotator F1"
+      },
+      "directness": {
+        "recorded": "direct",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": true,
+        "result": "ok",
+        "note": "symbolic folk melodies"
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "not cited in the manuscript; no reference entry"
+      },
+      "defects": [],
+      "verdict": "ok",
+      "changes_counted": false
+    },
+    {
+      "reason": "C18-R2",
+      "work_key": "doi:10.5281/zenodo.1417134",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/savage2015-ismir-tunefamily.pdf",
+      "sha256_expected": "3b079a10ebfadebac8d947ad72f9b4af86ea1a2b75f6a3981083542a5b276288",
+      "sha256_actual": "3b079a10ebfadebac8d947ad72f9b4af86ea1a2b75f6a3981083542a5b276288",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title, 2 authors, ISMIR 2015 pp. 162-168 match"
+      },
+      "locator": {
+        "result": "off_by_one",
+        "pages": "PDF p.1 (printed p.162); PDF pp.3-4 (pp.164-165); PDF p.4 (p.165); PDF pp.5-6 (pp.166-167)",
+        "note": "Sec 4.2 values r=.83, J=1, J=.64 are on p.165, not p.166; Table 1 is on p.165; Sec 4.3 (26/26, 22/26) starts p.166"
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "26",
+          "found": true,
+          "page": "1",
+          "note": "Abstract: 26 folk tunes"
+        },
+        {
+          "field": "finding",
+          "value": "four",
+          "found": true,
+          "page": "5",
+          "note": "Table 2 caption: four tune families"
+        },
+        {
+          "field": "finding",
+          "value": "26/26",
+          "found": true,
+          "page": "5",
+          "note": "Sec 4.3"
+        },
+        {
+          "field": "finding",
+          "value": "22/26",
+          "found": true,
+          "page": "5",
+          "note": "Sec 4.3"
+        },
+        {
+          "field": "finding",
+          "value": "J = 1",
+          "found": true,
+          "page": "4",
+          "note": "Sec 4.2"
+        },
+        {
+          "field": "finding",
+          "value": "J = .64",
+          "found": true,
+          "page": "4",
+          "note": "Sec 4.2"
+        },
+        {
+          "field": "limitations",
+          "value": "26",
+          "found": true,
+          "page": "1",
+          "note": "Abstract"
+        }
+      ],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "in-sample assembly of best parameter values stated on p.165; false-positive rate called somewhat high on p.167"
+      },
+      "directness": {
+        "recorded": "direct",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": true,
+        "result": "ok",
+        "note": "symbolic folk tunes"
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "not cited in the manuscript; no reference entry"
+      },
+      "defects": [
+        {
+          "n": 1,
+          "field": "locator",
+          "line": null,
+          "severity": "minor",
+          "current": "Abstract (p. 162); Sec 3.2, Table 1 (pp. 165-166); Sec 4.2 (p. 166: r = .83, J = 1 and .64); Sec 4.3 (p. 167: 26/26 nearest neighbour, 22/26 significance criterion, family 2 split); Sec 5 (p. 167: false positives)",
+          "problem": "Sec 4.2 and Table 1 are on p.165, and Sec 4.3 (26/26, 22/26) starts on p.166; the locator is one page late",
+          "fix": "Abstract (p. 162); Sec 3.2, Table 1 (pp. 164-165); Sec 4.2 (p. 165: r = .83, J = 1 and .64); Sec 4.3 (pp. 166-167: 26/26 nearest neighbour, 22/26 significance criterion, family 2 split); Sec 5 (p. 167: false positives)",
+          "fix_kind": "replace_locator",
+          "changes_counted": false
+        }
+      ],
+      "verdict": "minor",
+      "changes_counted": false
+    },
+    {
+      "reason": "C18-R3",
+      "work_key": "doi:10.1080/09298215.2024.2423610",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/ax-2408.04383.pdf",
+      "sha256_expected": "319472bc152e9612f9502477f65518a524b79a80782ea61135076c3a0442096d",
+      "sha256_actual": "319472bc152e9612f9502477f65518a524b79a80782ea61135076c3a0442096d",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title, 4 authors match; arXiv 2408.04383v1 preprint of the JNMR paper, as recorded"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF pp.11-15 (Sec 6.1-6.3, Figs. 2-4); PDF pp.15-17 (Sec 7, Fig. 5)",
+        "note": "all parts resolve"
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "t(19)=5.01",
+          "found": true,
+          "page": "11",
+          "note": "Sec 6.1: t(19) = 5.012"
+        },
+        {
+          "field": "finding",
+          "value": "d=1.79",
+          "found": true,
+          "page": "11",
+          "note": "Sec 6.1"
+        },
+        {
+          "field": "finding",
+          "value": "17%",
+          "found": true,
+          "page": "17",
+          "note": "Fig. 5 caption"
+        },
+        {
+          "field": "finding",
+          "value": "9%",
+          "found": true,
+          "page": "17",
+          "note": "Fig. 5 caption"
+        },
+        {
+          "field": "entailment",
+          "value": "17%",
+          "found": true,
+          "page": "17",
+          "note": "Fig. 5 caption, correct adjacent pairs per album length"
+        },
+        {
+          "field": "entailment",
+          "value": "9%",
+          "found": true,
+          "page": "17",
+          "note": "Fig. 5 caption"
+        },
+        {
+          "field": "limitations",
+          "value": "17%",
+          "found": true,
+          "page": "17",
+          "note": "Fig. 5 caption"
+        },
+        {
+          "field": "limitations",
+          "value": "9%",
+          "found": true,
+          "page": "17",
+          "note": "Fig. 5 caption"
+        }
+      ],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "regularities vs random hold; but 17% is the share of correct adjacent pairs normalised by album length (Sec 7.1), not of album orders"
+      },
+      "directness": {
+        "recorded": "indirect",
+        "result": "ok",
+        "note": "source measures album order directly; the indirect label is conservative and does not affect counting"
+      },
+      "music_domain": {
+        "recorded": true,
+        "result": "ok",
+        "note": "commercial albums, Spotify features"
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "not cited in the manuscript; no reference entry"
+      },
+      "defects": [
+        {
+          "n": 1,
+          "field": "entailment",
+          "line": null,
+          "severity": "minor",
+          "current": "Order-dependent position regularities exist in real albums and can be measured against random orders (17% of orders recovered against 9% random).",
+          "problem": "17% vs 9% is the share of correct adjacent track pairs normalised by album length (Sec 7.1, Fig. 5), not a share of album orders recovered",
+          "fix": "Order-dependent position regularities exist in real albums and can be measured against random orders (the sequencer reproduced 17% of the original adjacent track pairs, normalised by album length, against 9% for random orders).",
+          "fix_kind": "replace_text",
+          "changes_counted": false
+        },
+        {
+          "n": 2,
+          "field": "limitations",
+          "line": null,
+          "severity": "minor",
+          "current": "Audio descriptors; effect sizes for transitions modest; probabilities slightly above chance. The sequencer recovered 17% of album orders against 9% for random, so most album orders are not predicted by these regularities.",
+          "problem": "same misreading: 17% counts correct adjacent pairs per album length, not album orders",
+          "fix": "Audio descriptors; effect sizes for transitions modest; probabilities slightly above chance. The sequencer reproduced 17% of original adjacent track pairs (normalised by album length) against 9% for random orders, so most of the original order is not predicted by these regularities.",
+          "fix_kind": "replace_text",
+          "changes_counted": false
+        }
+      ],
+      "verdict": "minor",
+      "changes_counted": false
+    },
+    {
+      "reason": "C18-R3",
+      "work_key": "ismir:2017-bittner",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/bittner2017.pdf",
+      "sha256_expected": "debebcb9165701c9872dc25c3857238ecaab0999c8ceb2e1b9f671e94ce16eba",
+      "sha256_actual": "debebcb9165701c9872dc25c3857238ecaab0999c8ceb2e1b9f671e94ce16eba",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title, 7 authors, ISMIR 2017 Suzhou pp. 442-448 match"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF pp.2-3 (printed pp.443-444)",
+        "note": "Sec 3.1 features and Hamiltonian path; Sec 3.2 pilot and Table 1 on p.444"
+      },
+      "numbers": [],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "Table 1 average abrupt pairs higher for random; playlist 3 and 4 exceptions"
+      },
+      "directness": {
+        "recorded": "indirect",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": true,
+        "result": "ok",
+        "note": "Spotify playlists"
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "not cited in the manuscript; no reference entry"
+      },
+      "defects": [],
+      "verdict": "ok",
+      "changes_counted": false
+    },
+    {
+      "reason": "C18-R3",
+      "work_key": "doi:10.1371/journal.pone.0316963",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/neto2025.pdf",
+      "sha256_expected": "b42f91ca819ead4058c5e71afe6295ff681c605b873b133063fb54177a165c5c",
+      "sha256_actual": "b42f91ca819ead4058c5e71afe6295ff681c605b873b133063fb54177a165c5c",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title, 4 authors, PLOS One 20(7) e0316963 match"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF pp.7-10 (Sec 3.1-3.2, Figs. 3-6); PDF p.13 (Sec 4.3)",
+        "note": "all parts resolve"
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "130",
+          "found": true,
+          "page": "3",
+          "note": "Sec 2.1"
+        },
+        {
+          "field": "finding",
+          "value": "5-track",
+          "found": true,
+          "page": "3",
+          "note": "Sec 2.2: 3 sets of 5 tracks"
+        },
+        {
+          "field": "finding",
+          "value": ".018",
+          "found": true,
+          "page": "9",
+          "note": "Sec 3.2 eta2 = .018"
+        },
+        {
+          "field": "finding",
+          "value": "R^2 .018",
+          "found": true,
+          "page": "9",
+          "note": "Sec 3.2 R2 quadratic"
+        },
+        {
+          "field": "finding",
+          "value": "R^2 .009",
+          "found": true,
+          "page": "9",
+          "note": "Sec 3.2 R2 linear"
+        },
+        {
+          "field": "finding",
+          "value": "p<.05",
+          "found": true,
+          "page": "10",
+          "note": "Sec 3.2 key dissimilarity P4/P5"
+        },
+        {
+          "field": "entailment",
+          "value": ".018",
+          "found": true,
+          "page": "9",
+          "note": "eta2"
+        },
+        {
+          "field": "entailment",
+          "value": "R2 .018",
+          "found": true,
+          "page": "9",
+          "note": "quadratic"
+        },
+        {
+          "field": "entailment",
+          "value": "5-track",
+          "found": true,
+          "page": "3",
+          "note": "Sec 2.2"
+        },
+        {
+          "field": "limitations",
+          "value": "5-track",
+          "found": true,
+          "page": "3",
+          "note": "Sec 2.2"
+        }
+      ],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "small effects worded as small"
+      },
+      "directness": {
+        "recorded": "indirect",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": true,
+        "result": "ok",
+        "note": "jazz and classical clips"
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "not cited in the manuscript; no reference entry"
+      },
+      "defects": [],
+      "verdict": "ok",
+      "changes_counted": false
+    },
+    {
+      "reason": "C18-R3",
+      "work_key": "doi:10.1140/epjds/s13688-025-00531-3",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/epjds2025-playlist-coherence.pdf",
+      "sha256_expected": "2da0237a2bf4cb5bb8a19ff2dd2660ced598bdfb1524223127bc0fcc81723934",
+      "sha256_actual": "2da0237a2bf4cb5bb8a19ff2dd2660ced598bdfb1524223127bc0fcc81723934",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title, 3 authors, EPJ Data Science 14:24 match"
+      },
+      "locator": {
+        "result": "off_by_one",
+        "pages": "PDF p.1; PDF pp.15-18; PDF p.25 (Sec 6.1); PDF p.26 (Fig. 10); PDF p.27 (Table 4); PDF and printed pages equal (Page N of 43)",
+        "note": "Sec 6.1 is on p.25 but Fig. 10 is on p.26 and Table 4 on p.27; the locator puts all three at p.25"
+      },
+      "numbers": [],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "Eq. (9) and shuffled near-zero mean on p.16; Fig. 10 and Sec 6.1 above-zero user playlists; median caveat on p.17"
+      },
+      "directness": {
+        "recorded": "indirect",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": true,
+        "result": "ok",
+        "note": "Million Playlist Dataset"
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "not cited in the manuscript; no reference entry"
+      },
+      "defects": [
+        {
+          "n": 1,
+          "field": "locator",
+          "line": null,
+          "severity": "minor",
+          "current": "Abstract (p. 1); Sec 4.3-4.5, Eq. (9), Figs. 6-7 shuffled baseline (pp. 15-18); Sec 5.1-5.2; Sec 6.1, Fig. 10 and Table 4 (p. 25 of 43 in the cached PDF; journal p. 27 per the reviewer)",
+          "problem": "Fig. 10 is on p.26 and Table 4 on p.27; only Sec 6.1 is on p.25; PDF and journal page numbers are the same",
+          "fix": "Abstract (p. 1); Sec 4.3-4.5, Eq. (9), Figs. 6-7 shuffled baseline (pp. 15-18); Sec 5.1-5.2 (pp. 20-23); Sec 6.1 (p. 25), Fig. 10 (p. 26), Table 4 (p. 27)",
+          "fix_kind": "replace_locator",
+          "changes_counted": false
+        }
+      ],
+      "verdict": "minor",
+      "changes_counted": false
+    },
+    {
+      "reason": "C18-R4",
+      "work_key": "doi:10.1007/s42979-022-01220-y",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/yin2022-originality-report.pdf",
+      "sha256_expected": "063003340e64b678c13fe30074725c2194549fe11d00b4703f13270fb0aed8ac",
+      "sha256_actual": "063003340e64b678c13fe30074725c2194549fe11d00b4703f13270fb0aed8ac",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title, 4 authors, SN Computer Science 3:340 match"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF pp.9-10 (baseline section); PDF pp.11-13 (Figs. 6-8); PDF p.16 (Limitations)",
+        "note": "all parts resolve"
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "0.699",
+          "found": true,
+          "page": "10",
+          "note": "baseline mean(OS) = 0.699"
+        },
+        {
+          "field": "finding",
+          "value": "95%",
+          "found": true,
+          "page": "10",
+          "note": "bootstrap 95% CI"
+        },
+        {
+          "field": "limitations",
+          "value": "4-bar",
+          "found": true,
+          "page": "12",
+          "note": "4-bar originality level"
+        },
+        {
+          "field": "limitations",
+          "value": "0.699",
+          "found": true,
+          "page": "10",
+          "note": "baseline"
+        }
+      ],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "baseline-plus-interval screen and later-epoch copying stated in abstract and p.13"
+      },
+      "directness": {
+        "recorded": "direct",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": true,
+        "result": "ok",
+        "note": "string quartets and piano"
+      },
+      "manuscript": [
+        {
+          "line": 695,
+          "sentence": "- **Not originality or legal non-infringement.** Similarity screens can flag near-literal overlap with stated references (Yin et al. 2022; Malandrino et al. 2022); but see Velardo et al. (2016): melodic similarity has no",
+          "verdict": "ok",
+          "note": "Yin et al. measure overlap of generated excerpts with the training corpus; 'flag near-literal overlap' is supported",
+          "fix": ""
+        },
+        {
+          "line": 2161,
+          "sentence": "- **Not originality or legal non-infringement.** Similarity measures can flag near-literal overlap with stated references (Yin et al. 2022; Malandrino et al. 2022), at an error rate we did not measure; but see Velardo et al. (2016): melodic similarity has",
+          "verdict": "ok",
+          "note": "same support; 'error rate we did not measure' refers to this paper's own screen",
+          "fix": ""
+        }
+      ],
+      "not_cited": false,
+      "reference_entry": {
+        "line": 849,
+        "result": "ok",
+        "note": "authors, year, title, venue, DOI match"
+      },
+      "defects": [],
+      "verdict": "ok",
+      "changes_counted": false
+    },
+    {
+      "reason": "C18-R4",
+      "work_key": "arxiv:2509.13658",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/ax-2509.13658.pdf",
+      "sha256_expected": "228121e90d5a990a4bcbc2f7235f9a5487a9c9e718d7a6aa0bf14e214b05a6ac",
+      "sha256_actual": "228121e90d5a990a4bcbc2f7235f9a5487a9c9e718d7a6aa0bf14e214b05a6ac",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title, 4 authors match; arXiv 2509.13658v2 preprint"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF pp.3-4",
+        "note": "Sec 4.4-4.6, Figs. 2-4, Table 1 on pp.3-4"
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "23/29",
+          "found": true,
+          "page": "4",
+          "note": "Table 1 Real-life 79.3%"
+        },
+        {
+          "field": "finding",
+          "value": "9/18",
+          "found": true,
+          "page": "4",
+          "note": "Table 1 music-copyright 50.0%"
+        },
+        {
+          "field": "limitations",
+          "value": "50%",
+          "found": true,
+          "page": "4",
+          "note": "Table 1 9/18"
+        }
+      ],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "abstract: detects replication of at least one bar under exact and time-scaled conditions"
+      },
+      "directness": {
+        "recorded": "direct",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": true,
+        "result": "ok",
+        "note": "symbolic pop piano and melodies"
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "not cited in the manuscript; no reference entry"
+      },
+      "defects": [],
+      "verdict": "ok",
+      "changes_counted": false
+    },
+    {
+      "reason": "C18-R4",
+      "work_key": "arxiv:2407.14364",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/batlleroca2024-2407.14364v1.pdf",
+      "sha256_expected": "972c067881d09f28f839c4da3564ad04ecd18804caa4337d6eb563075fe565fc",
+      "sha256_actual": "972c067881d09f28f839c4da3564ad04ecd18804caa4337d6eb563075fe565fc",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title, 5 authors match; arXiv v1, first-page licence footer names ISMIR 2024 San Francisco"
+      },
+      "locator": {
+        "result": "off_by_one",
+        "pages": "PDF p.3 (Sec 3.2); PDF p.4 (Sec 4.1-4.2, Figs. 2-4); PDF p.5 (Sec 4.2 cont., Figs. 5-6)",
+        "note": "Figs. 5-6 and the KL/CLAP/DEfNet 5% statements are on p.5, not p.4"
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "120,000",
+          "found": true,
+          "page": "3",
+          "note": "Sec 3.2"
+        },
+        {
+          "field": "finding",
+          "value": "30 s",
+          "found": true,
+          "page": "3",
+          "note": "Sec 3.2: 30 seconds"
+        },
+        {
+          "field": "finding",
+          "value": "5-50%",
+          "found": true,
+          "page": "3",
+          "note": "Sec 3.2: 5% to 50%"
+        },
+        {
+          "field": "finding",
+          "value": "5% (CLAP, Discogs-EffNet)",
+          "found": true,
+          "page": "5",
+          "note": "Sec 4.2"
+        },
+        {
+          "field": "finding",
+          "value": "5% (CoverID, three genres)",
+          "found": true,
+          "page": "4",
+          "note": "Sec 4.2: afrobeat, cumbia, techno"
+        },
+        {
+          "field": "finding",
+          "value": "10% (CoverID, other three)",
+          "found": true,
+          "page": "5",
+          "note": "Sec 4.2"
+        }
+      ],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "exact-copy detection with metric-dependent floor; FAD failure stated"
+      },
+      "directness": {
+        "recorded": "indirect",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": true,
+        "result": "ok",
+        "note": "audio from six genres"
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "not cited in the manuscript; no reference entry"
+      },
+      "defects": [
+        {
+          "n": 1,
+          "field": "locator",
+          "line": null,
+          "severity": "minor",
+          "current": "Sec 3.2 (forced-replication experiment), Sec 4.1-4.2 and Figs. 2-6 (arXiv p. 4)",
+          "problem": "Figs. 5-6 and the end of Sec 4.2 (KL, CLAP and DEfNet at 5%) are on arXiv p.5; Sec 3.2 is on p.3",
+          "fix": "Sec 3.2 (forced-replication experiment, arXiv p. 3), Sec 4.1-4.2 and Figs. 2-6 (arXiv pp. 4-5)",
+          "fix_kind": "replace_locator",
+          "changes_counted": false
+        }
+      ],
+      "verdict": "minor",
+      "changes_counted": false
+    },
+    {
+      "reason": "C18-R4",
+      "work_key": "arxiv:2509.16662",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/ismir2025-choi-zenodo-17811316.pdf",
+      "sha256_expected": "b7c4ae082ad1660c7ec212c58a1dca5dab7c764137476b9449135704696d9f5f",
+      "sha256_actual": "b7c4ae082ad1660c7ec212c58a1dca5dab7c764137476b9449135704696d9f5f",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title, 5 authors, ISMIR 2025 Daejeon pp. 44-51 match (proceedings PDF read)"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.1 (printed p.44); PDF p.5 (p.48); PDF p.6 (p.49)",
+        "note": "Abstract p.44; Tables 3-4 p.48; 38,134 conservative filter also p.49"
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "0.9",
+          "found": true,
+          "page": "5",
+          "note": "Table 3 precision > 0.9"
+        },
+        {
+          "field": "finding",
+          "value": "34%",
+          "found": true,
+          "page": "5",
+          "note": "Table 3 best single recall 0.339"
+        },
+        {
+          "field": "finding",
+          "value": "41%",
+          "found": true,
+          "page": "5",
+          "note": "Table 4 Mall recall 0.411"
+        },
+        {
+          "field": "finding",
+          "value": "0.88",
+          "found": true,
+          "page": "5",
+          "note": "Table 4 Mall precision 0.881"
+        },
+        {
+          "field": "finding",
+          "value": "38,134",
+          "found": true,
+          "page": "1",
+          "note": "Abstract"
+        },
+        {
+          "field": "finding",
+          "value": "178,561",
+          "found": true,
+          "page": "1",
+          "note": "Abstract"
+        },
+        {
+          "field": "counterevidence",
+          "value": "0.9",
+          "found": true,
+          "page": "5",
+          "note": "Table 3"
+        }
+      ],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "recall a third to two fifths at precision about 0.9 matches Tables 3-4"
+      },
+      "directness": {
+        "recorded": "direct",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": true,
+        "result": "ok",
+        "note": "Lakh MIDI"
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "not cited in the manuscript; no reference entry"
+      },
+      "defects": [],
+      "verdict": "ok",
+      "changes_counted": false
+    },
+    {
+      "reason": "C18-R4",
+      "work_key": "doi:10.5920/jcms.950",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/jcms2021-sturm-ai-challenge.pdf",
+      "sha256_expected": "4393d20667e0a826a43e4d3b27e8d2ed16f6e2ebe68a8e99ec03d901264424af",
+      "sha256_actual": "4393d20667e0a826a43e4d3b27e8d2ed16f6e2ebe68a8e99ec03d901264424af",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title, 2 authors, JCMS 5(1) match"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF pp.4, 6, 7, 12, 16-17, 22-23",
+        "note": "Sec 2.1 stage 1 p.4; Table 2 p.6 (read from page image for cell layout); Sec 2.2 p.7; Sec 3.1 p.12; Sec 4.1-4.2 pp.16-17; Sec 5 pp.22-23"
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "seven",
+          "found": true,
+          "page": "7",
+          "note": "Sec 2.2"
+        },
+        {
+          "field": "finding",
+          "value": "two (1641, 98)",
+          "found": true,
+          "page": "6",
+          "note": "Table 2 caption"
+        },
+        {
+          "field": "finding",
+          "value": "judge A 4",
+          "found": true,
+          "page": "12",
+          "note": "Sec 3.1"
+        },
+        {
+          "field": "finding",
+          "value": "5",
+          "found": true,
+          "page": "16",
+          "note": "Sec 4.2 judge A"
+        },
+        {
+          "field": "finding",
+          "value": "judge B 1",
+          "found": true,
+          "page": "12",
+          "note": "Sec 3.1; Sec 4.2"
+        },
+        {
+          "field": "finding",
+          "value": "four",
+          "found": true,
+          "page": "16",
+          "note": "Sec 4.2: 4589, 98, 6951, 3745"
+        },
+        {
+          "field": "entailment",
+          "value": "seven",
+          "found": true,
+          "page": "7",
+          "note": "Sec 2.2"
+        },
+        {
+          "field": "entailment",
+          "value": "two",
+          "found": true,
+          "page": "6",
+          "note": "Table 2 caption"
+        },
+        {
+          "field": "entailment",
+          "value": "four",
+          "found": true,
+          "page": "16",
+          "note": "Sec 4.2"
+        },
+        {
+          "field": "entailment",
+          "value": "three",
+          "found": true,
+          "page": "6",
+          "note": "Table 2: 4589 by A and D, 6951 by A, B, C, 3745 by A"
+        },
+        {
+          "field": "entailment",
+          "value": "one (98)",
+          "found": true,
+          "page": "17",
+          "note": "Sec 4.2"
+        },
+        {
+          "field": "limitations",
+          "value": "4",
+          "found": true,
+          "page": "12",
+          "note": "Sec 3.1"
+        },
+        {
+          "field": "limitations",
+          "value": "5",
+          "found": true,
+          "page": "16",
+          "note": "Sec 4.2"
+        },
+        {
+          "field": "counterevidence",
+          "value": "4-5",
+          "found": true,
+          "page": "12",
+          "note": "Sec 3.1 and 4.2"
+        },
+        {
+          "field": "counterevidence",
+          "value": "1",
+          "found": true,
+          "page": "12",
+          "note": "judge B"
+        }
+      ],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "Table 2 confirms 3745 flagged by judge A, conflicting with Sec 4.1 as the record says"
+      },
+      "directness": {
+        "recorded": "direct",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": true,
+        "result": "ok",
+        "note": "Irish double jigs"
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "not cited in the manuscript; no reference entry"
+      },
+      "defects": [],
+      "verdict": "ok",
+      "changes_counted": false
+    }
+  ],
+  "totals": {
+    "links": 17,
+    "ok": 11,
+    "minor": 6,
+    "major": 0,
+    "hash_failed": 0,
+    "changes_counted": 0,
+    "manuscript_checks": 2,
+    "manuscript_non_ok": 0
+  },
+  "engineering_opportunities": [
+    {
+      "title": "Album timbre-consistency metric against a same-artist baseline",
+      "sources": [
+        {
+          "work_key": "ismir:2005-mandel",
+          "locator": "Sec 3.3, Table 3 (proceedings p. 598)"
+        },
+        {
+          "work_key": "doi:10.5281/zenodo.849592",
+          "locator": "Sec 4.1, Table 4 (PDF p.3)"
+        }
+      ],
+      "gap": "current code: not checked",
+      "proposal": "Report within-album program/register-palette distance next to a cross-album baseline of the same project family, as a measured property rather than a target."
+    },
+    {
+      "title": "Order-coherence check with an empirical shuffle distribution",
+      "sources": [
+        {
+          "work_key": "doi:10.1140/epjds/s13688-025-00531-3",
+          "locator": "Sec 4.3-4.5, Eq. (9), Figs. 6-7 (pp. 15-18)"
+        }
+      ],
+      "gap": "current code: not checked",
+      "proposal": "Score a user-chosen track order with sequential/overall variance coherence and compare it with shuffles of the same tracks, not with zero."
+    },
+    {
+      "title": "Duplication screen that states its measured recall at fixed precision",
+      "sources": [
+        {
+          "work_key": "arxiv:2509.16662",
+          "locator": "Sec 6.3, Tables 3-4 (p. 48)"
+        },
+        {
+          "work_key": "doi:10.1007/s42979-022-01220-y",
+          "locator": "baseline section and Figs. 6-8 (pp. 9-13)"
+        }
+      ],
+      "gap": "current code: not checked",
+      "proposal": "Report the within-album similarity screen with a corpus self-similarity baseline and a stated miss rate, labelled as bounding near-verbatim duplication only."
+    }
+  ]
+}

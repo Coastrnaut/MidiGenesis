@@ -1,0 +1,24 @@
+MGL 1
+COMPOSITION "Night Drive"
+KEY F_MINOR
+TEMPO 100
+METER 4/4
+SECTION INTRO 8 BARS { TYPE INTRO; HARMONY intro_h; ENERGY 0.2 TO 0.5 }
+SECTION DRIVE 16 BARS { TYPE VERSE; HARMONY drive_h; ENERGY 0.6 }
+SECTION LIFT 16 BARS { TYPE CHORUS; HARMONY lift_h; ENERGY 0.85 }
+SECTION BRIDGE 8 BARS { TYPE BRIDGE; HARMONY bridge_h; ENERGY 0.5 }
+SECTION PEAK 8 BARS { TYPE CHORUS; HARMONY peak_h; ENERGY 0.95 }
+SECTION OUTRO 8 BARS { TYPE OUTRO; HARMONY outro_h; ENERGY 0.35 }
+HARMONY intro_h { Fm | Ab | Db | Eb | Fm | Ab | Db | Eb }
+HARMONY drive_h { Fm | Ab | Db | Eb | Fm | Ab | Db | Eb | Fm | Ab | Db | Eb | Fm | Ab | Db | Eb }
+HARMONY lift_h { Fm | Ab | Eb | Db | Fm | Ab | Eb | Db | Fm | Ab | Eb | Db | Fm | Ab | Eb | Db }
+HARMONY bridge_h { Fm | Eb | Ab | Db | Fm | Eb | Ab | Db }
+HARMONY peak_h { Fm | Ab | Eb | Db | Fm | Ab | Eb | Db }
+HARMONY outro_h { Fm | Ab | Db | Fm | Fm | Ab | Db | Fm }
+THEME TUNE { MOTIF C5 F5 C5 Ab4 Bb4 C5 F5 Eb5; RHYTHM 1/4 1/4 1/4 1/4 1/4 1/4 1/4 1/4 }
+TRACK DRUMS { ENGINE drums_four_on_floor; ROLE DRUMS; PARAM energy = 0.9; IN INTRO { MUTE } }
+TRACK BASS { ENGINE bass_arpeggiated; ROLE BASS; REGISTER F1..F2; INSTRUMENT electric_bass }
+TRACK ARP { ENGINE arp_updown; ROLE ARPEGGIO; PARAM gate = 0.3; INSTRUMENT synth_lead; IN BRIDGE { DENSITY 0.5 } }
+TRACK PAD { ENGINE pad_evolving_sparse; ROLE PAD; PARAM evolve = 0.5 }
+TRACK LEAD_A { ROLE LEAD; THEME TUNE; SECTIONS LIFT; REGISTER C4..C6; INSTRUMENT synth_lead }
+TRACK LEAD_B { ROLE LEAD; THEME TUNE; SECTIONS PEAK; REGISTER C4..C6; INSTRUMENT synth_lead }

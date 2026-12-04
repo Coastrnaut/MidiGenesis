@@ -128,4 +128,4 @@ MVP = US1 (third link). Then US2 note, US3 trail.
 
 ## OpenAlex identity follow-up (2026-12-03)
 
-- [X] T049 Resolve the two 'openalex pending (429)' markers in docs/lab/paper/lit/C05.json with the bearer key: IteraSong arxiv:2611.29225 -> W7239380243, Fernandes et al. doi:10.48550/arxiv.2609.34994 -> W7214754139 (titles exact; same ID as C07); re-screen both at full text via the arXiv API and the cached PDFs (sha256 equal): decisions unchanged (include); log in lit/search-log-C05.jsonl
+- [X] T049 Resolve the two 'openalex pending (429)' markers in docs/lab/paper/lit/C05.json with the bearer key: IteraSong arxiv:2611.29225 -> W7239380243, Fernandes et al. doi:10.48550/arxiv.2609.34994 -> W7214754139 (titles exact; same ID as C07); re-screen both at full text via the arXiv API and the cached PDFs (sha256 equal): decisions unchanged (include); log in lit/search-log-C05.jsonl Re-checked 2026-12-04: openalex verified (batched works call, ids/titles/years/DOIs agree); arXiv abs pages re-read, screening unchanged; review-round7/8-C05 markers replaced.
