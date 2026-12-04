@@ -717,8 +717,9 @@ notes. We audited that substrate offline on one pinned build. Its strongest resu
 plans an earlier build had accepted from Claude and Qwen (of 229 recorded cells, 58 after a second repair turn) all
 remained valid, realised byte-identically on rerun and identically to the earlier build's output, and roundtripped
 with 8 lost notes. Separately, the 176 scored plans copied the stated key and hinted tempo into their metadata, where
-the rule parser missed keys in two phrasing classes; counting failed cells, the Qwen pipelines met the stated key in
-23 and 13 of 30 prompts, against the parser's 20. Seven planned experiments add that the engines repeat exactly, that
+the rule parser missed keys in two phrasing classes; on the 30 tuning prompts, counting failed cells, the Qwen
+pipelines met the stated key in 23 and 13 prompts against the parser's 20, which measures the parser's phrasing
+coverage, not the models. Seven planned experiments add that the engines repeat exactly, that
 the workspace refused every injected stale, locked and invalid whole-score edit, that the engines emit same-pitch
 overlaps MIDI cannot hold, and that several metrics fail or were misassigned. They also show the limits of our own
 plan: a ceiling, a truncated parameter test and a ranking endpoint that a random ranking matches. None of this says
