@@ -20,7 +20,7 @@
 - Rationale: matches the studio rule that uncertain requests are never resent automatically (online_offer `RequestOutcome::Uncertain`).
 
 ## R5 Factory registration
-- Decision: `faultInjectionProviderFactory` returns `std::function<std::unique_ptr<ModelProvider>()>`, the type of `orchestration::ProviderFactory`.
+- Decision: `faultInjectionProviderFactory` returns `std::function<std::unique_ptr<ModelProvider>()>`, the type of `mg::orch::ProviderFactory`.
 - Rationale: the Qt `qt::ProviderFactory` is outside mg_core; the core already builds providers per job through this function type.
 
 ## R6 Network and cost

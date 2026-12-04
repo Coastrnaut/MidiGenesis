@@ -16,7 +16,7 @@ existing `ReplayProvider` (include/midigenesis/ai/audit.h) and its strict extens
 true, every response is stamped `isMock = true` with provider kind `mock`, the cost is always 0 USD, and the fault
 records and every manifest that includes them carry the label `mock`. A provider-factory function
 (`faultInjectionProviderFactory`) returns the `std::function<std::unique_ptr<ModelProvider>()>` shape that the
-orchestration `ProviderFactory` (include/midigenesis/orchestration/full_song_workflow.h) already accepts, so code that
+`mg::orch::ProviderFactory` (include/midigenesis/orchestration/full_song_workflow.h) already accepts, so code that
 builds one provider per job can obtain a fresh decorated mock. Faults come from a declared schedule (JSON file or
 in-memory JSON). The core test `core.r6_mock_provider` runs every fault class on a fixed schedule and checks the provider
 error, latency and cost records.
@@ -111,7 +111,7 @@ entry index): `fault.schedule_format`, `fault.unknown_class`, `fault.unknown_key
 `using ModelProviderFactory = std::function<std::unique_ptr<ModelProvider>()>;`
 `ModelProviderFactory faultInjectionProviderFactory(std::string name, ProviderCapabilities caps,
 std::vector<StructuredResponse> authoredReplies, FaultSchedule schedule);` builds a fresh `ScriptedModelProvider` and
-decorator per call (same type as `orchestration::ProviderFactory`). `authoredRepliesFromJson(const Json&)` turns the
+decorator per call (same type as `mg::orch::ProviderFactory`). `authoredRepliesFromJson(const Json&)` turns the
 fixture reply file (`{"replies":[{"text", "stop_reason", "tool_calls"}]}`) into `StructuredResponse` values for the
 inner scripted provider (data loading only, not reply logic).
 
