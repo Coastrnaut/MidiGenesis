@@ -19,8 +19,9 @@ Commands:
         `python -I scripts/ledger.py validate` with MG_LEDGER_PATH and MG_PLAN_PATH pointing at the copies
 
 Round 6 amendments (after the extend; the 184 MG ids MG-644..MG-827 of the id map are frozen and never renumbered):
-the proposal may gain features later (RP-178: R6-252..R6-259). `map` would renumber the frozen ids, so the amendment
-mode keeps the frozen id map, appends the new R6 ids with the MG ids fixed in AMENDMENTS (contiguous after MG-827),
+the proposal may gain features later (rp178: R6-252..R6-259; cpptools: R6-260 onward). `map` would renumber the frozen
+ids, so the amendment mode keeps the frozen id map, appends the new R6 ids of each amendment of AMENDMENTS (in order,
+one at a time; MG ids contiguous after MG-827 and after the previous amendment),
 rewrites predecessors through the combined map and refuses a new entry whose predecessor is not an existing or
 earlier amended MG id. A frozen entry whose proposal predecessors now name a later (amended) id keeps its frozen
 predecessors; the dropped dependencies are reported as notes, never applied.
@@ -28,11 +29,12 @@ predecessors; the dropped dependencies are reported as notes, never applied.
         print the amended R6 -> MG pairs and the deferred predecessors; refuse (exit 1) on any problem
   amend-section [--proposal P] [--id-map P] --out P
         write the amendment plan entries (AutoCreator plan format) to P
-  amend-apply [--proposal P] [--id-map P] [--round6-plan P] [--plan P]
-        append the amendment entries to round6-plan.md and the active plan (feature index rows, phase count row and
+  amend-apply [--proposal P] [--id-map P] [--round6-plan P] [--plan P] [--amendment NAME]
+        append one amendment (default: the first one the id map does not list; refused when an earlier one is not
+        applied or it has no R6 ids in the proposal yet): its entries to round6-plan.md and the active plan (feature index rows, phase count row and
         section 7 entries) and the amendment pairs to id-map.json (existing entries byte-identical); refuse when
         any amended id is already present
-  amend-dry-run [--ledger P] --workdir DIR
+  amend-dry-run [--ledger P] --workdir DIR [--amendment NAME] [--id-map P]
         copy the ledger and the active plan into DIR, apply `ledger.py amend-round6` to the copy (in process) and run
         `python -I scripts/ledger.py validate` on the copies
 """
@@ -322,14 +324,21 @@ ID_MAP = ROOT / "docs" / "lab" / "engineering" / "rounds" / "round6" / "id-map.j
 ROUND6_PLAN = ROOT / "docs" / "lab" / "engineering" / "rounds" / "round6" / "round6-plan.md"
 ACTIVE_PLAN = ROOT / "docs" / "lab" / "engineering" / "autocreator.md"
 FROZEN_COUNT = 184  # MG-644..MG-827, appended by `ledger.py extend --round 6`
-# In application order; each amendment's MG ids follow the previous ones without a gap (scripts/ledger.py
-# ROUND6_AMENDMENTS lists the same MG ids; the lead appends them with `python scripts/ledger.py amend-round6`).
+# In application order; each amendment's MG ids follow the previous ones without a gap. An amendment either fixes its
+# R6 -> MG pairs ("map") or takes its R6 ids from the proposal: every R6 id from "r6_first" (default: the one after the
+# previous amendment's last R6 id) up to "r6_last" (default: open, only for the last amendment), in R6 order, with MG
+# ids continuing after the previous amendment. `amend-apply` writes one amendment at a time to the plan documents and
+# the id map (whose `amendments` header then lists it); `python scripts/ledger.py amend-round6` appends it to the
+# ledger. An applied open amendment is closed with "r6_last" before a later amendment is declared.
 AMENDMENTS = (
     {"name": "rp178", "date": "2026-12-04",
      "provenance": ("research handoff RP-178 2026-12-04 (end-user bug audit, docs/lab/eng-support/bug-audit/); "
                     "owner request to fix end-user bugs"),
      "map": (("R6-252", "MG-828"), ("R6-253", "MG-829"), ("R6-254", "MG-830"), ("R6-255", "MG-831"),
              ("R6-256", "MG-832"), ("R6-257", "MG-833"), ("R6-258", "MG-834"), ("R6-259", "MG-835"))},
+    {"name": "cpptools", "date": "2026-12-04",
+     "provenance": ("owner approval 2026-12-04 of the C++/CMake tooling consolidation (research Round 6 plan block "
+                    "A13, docs/lab/round6/prompts.md)")},
 )
 
 
@@ -337,24 +346,78 @@ def _num(i: str) -> int:
     return int(str(i)[3:])
 
 
-def amendment_pairs(amendments=AMENDMENTS) -> list[tuple[str, str]]:
-    return [tuple(p) for a in amendments for p in a["map"]]
+def resolve_amendments(prop: dict | None, amendments=AMENDMENTS) -> tuple[list[dict], list[str]]:
+    """Each amendment with its R6 -> MG pairs ("map"): fixed pairs as declared; an open amendment takes the proposal's
+    R6 ids of its range in R6 order (none while research has not delivered them), MG ids following the previous
+    amendment's last MG id."""
+    out, errs = [], []
+    prev_r6, nxt = 0, FIRST + FROZEN_COUNT
+    pids = sorted({f.get("id") for f in (prop or {}).get("features") or []
+                   if isinstance(f, dict) and isinstance(f.get("id"), str) and R6_ID.fullmatch(f["id"])}, key=_num)
+    for k, a in enumerate(amendments):
+        if a.get("map") is not None:
+            pairs = tuple(tuple(p) for p in a["map"])
+        else:
+            if prop is None:
+                errs.append(f"amendment {a['name']}: its R6 ids come from the proposal, none given")
+            lo = _num(a["r6_first"]) if a.get("r6_first") else prev_r6 + 1
+            hi = _num(a["r6_last"]) if a.get("r6_last") else None
+            if hi is None and k != len(amendments) - 1 and amendments is AMENDMENTS:
+                errs.append(f"amendment {a['name']}: open R6 range but a later amendment follows; close it with "
+                            "r6_last")
+            sel = [i for i in pids if _num(i) >= lo and (hi is None or _num(i) <= hi)]
+            pairs = tuple((r6, mg(nxt + j)) for j, r6 in enumerate(sel))
+        out.append({**a, "map": pairs})
+        if pairs:
+            prev_r6 = max(prev_r6, max(_num(r6) for r6, _m in pairs))
+            nxt = max(nxt, _num(pairs[-1][1]) + 1)
+    return out, errs
 
 
-def amendment_intros(amendments=AMENDMENTS) -> dict:
+def _default_proposal() -> dict | None:
+    try:
+        return load_proposal(DEFAULT_PROPOSAL)
+    except (OSError, ValueError):
+        return None
+
+
+def _resolved(amendments, prop: dict | None) -> list[dict]:
+    if prop is None and any(a.get("map") is None for a in amendments):
+        prop = _default_proposal()
+    return resolve_amendments(prop, amendments)[0]
+
+
+def amendment_pairs(amendments=AMENDMENTS, prop: dict | None = None) -> list[tuple[str, str]]:
+    """R6 -> MG pairs of the amendments, in order (open ones resolved from `prop`, default the repository proposal)."""
+    return [tuple(p) for a in _resolved(amendments, prop) for p in a["map"]]
+
+
+def amendment_intros(amendments=AMENDMENTS, prop: dict | None = None) -> dict:
     """MG id of each amendment's first entry -> its provenance paragraph in the plan documents."""
     out = {}
-    for a in amendments:
+    for a in _resolved(amendments, prop):
         ids = [m for _r6, m in a["map"]]
+        if not ids:
+            continue
         out[ids[0]] = (f"Round 6 amendment {a['name']} ({ids[0]}..{ids[-1]}): {a['provenance']}. MG ids fixed after "
                        f"the extend, MG-{FIRST}..{mg(FIRST + FROZEN_COUNT - 1)} never renumbered; appended to the "
                        "ledger by `python scripts/ledger.py amend-round6`.")
     return out
 
 
-def frozen_mapping(id_map: dict, amendments=AMENDMENTS) -> tuple[dict, list[str]]:
+def applied_amendments(id_map: dict, amendments=AMENDMENTS) -> tuple[list[dict], list[str]]:
+    """The declared amendments the id map's `amendments` header lists (a prefix of `amendments`, in order)."""
+    names = [h.get("name") for h in id_map.get("amendments") or [] if isinstance(h, dict)]
+    declared = [a["name"] for a in amendments]
+    errs = []
+    if names != declared[:len(names)]:
+        errs.append(f"id map amendments {names} are not the first of round6_bootstrap.AMENDMENTS {declared} in order")
+    return [a for a in amendments if a["name"] in names], errs
+
+
+def frozen_mapping(id_map: dict, amendments=AMENDMENTS, prop: dict | None = None) -> tuple[dict, list[str]]:
     """The extend's R6 -> MG pairs of the id map (every entry that is not an amendment pair)."""
-    amended = {r6 for r6, _m in amendment_pairs(amendments)}
+    amended = {r6 for r6, _m in amendment_pairs(amendments, prop)}
     feats = [e for e in id_map.get("features") or [] if isinstance(e, dict)]
     frozen = {e.get("r6"): e.get("mg") for e in feats if e.get("r6") not in amended}
     errs = []
@@ -366,9 +429,25 @@ def frozen_mapping(id_map: dict, amendments=AMENDMENTS) -> tuple[dict, list[str]
     return frozen, errs
 
 
-def assign_amended(prop: dict, id_map: dict, amendments=AMENDMENTS) -> tuple[dict, list[str]]:
-    """Frozen id map plus the amendment pairs; every proposal R6 id must be mapped exactly once."""
-    mapping, errs = frozen_mapping(id_map, amendments)
+def _pending_hint(r6: str, prop: dict, applied: set) -> str:
+    """Why a proposal R6 id has no MG id yet: it belongs to a declared amendment that is not applied."""
+    for a in resolve_amendments(prop, AMENDMENTS)[0]:
+        if a["name"] not in applied and any(x == r6 for x, _m in a["map"]):
+            return (f"; it belongs to amendment {a['name']}, declared in round6_bootstrap.AMENDMENTS but not applied: "
+                    f"run `python -I scripts/round6_bootstrap.py amend-apply --amendment {a['name']}`")
+    return ""
+
+
+def assign_amended(prop: dict, id_map: dict, amendments=None) -> tuple[dict, list[str]]:
+    """Frozen id map plus the amendment pairs (default: the amendments the id map lists as applied); every proposal R6
+    id must be mapped exactly once."""
+    errs = []
+    if amendments is None:
+        amendments, errs = applied_amendments(id_map)
+    resolved, rerrs = resolve_amendments(prop, amendments)
+    errs += rerrs
+    mapping, ferrs = frozen_mapping(id_map, resolved, prop)
+    errs += ferrs
     feats = prop.get("features") or []
     ids = [f.get("id") for f in feats]
     if prop.get("format") != PROPOSAL_FORMAT:
@@ -381,7 +460,7 @@ def assign_amended(prop: dict, id_map: dict, amendments=AMENDMENTS) -> tuple[dic
     if len(set(ids)) != len(ids):
         errs.append("duplicate feature ids in the proposal")
     nxt = FIRST + FROZEN_COUNT
-    for a in amendments:
+    for a in resolved:
         for r6, m in a["map"]:
             if r6 in mapping:
                 errs.append(f"amendment {a['name']}: {r6} is already mapped to {mapping[r6]}")
@@ -391,8 +470,10 @@ def assign_amended(prop: dict, id_map: dict, amendments=AMENDMENTS) -> tuple[dic
                             f"{mg(nxt - 1)} without a gap)")
             mapping[r6] = m
             nxt += 1
+    applied = {a["name"] for a in amendments}
     for r6 in [i for i in ids if i not in mapping]:
-        errs.append(f"proposal R6 id {r6} has no MG id (neither in the frozen id map nor in an amendment)")
+        errs.append(f"proposal R6 id {r6} has no MG id (neither in the frozen id map nor in an applied amendment"
+                    f"{_pending_hint(r6, prop, applied)})")
     for r6 in sorted(set(mapping) - set(ids), key=str):
         errs.append(f"{r6} ({mapping[r6]}) is not in the proposal")
     return mapping, errs
@@ -400,8 +481,9 @@ def assign_amended(prop: dict, id_map: dict, amendments=AMENDMENTS) -> tuple[dic
 
 def amended_order(prop: dict, mapping: dict, amendments=AMENDMENTS) -> tuple[list[str], list[str]]:
     """(refusals, deferred notes). An amended entry's predecessor must be an existing or earlier amended MG id; a
-    frozen entry's predecessor that now maps to a later id is deferred (the frozen record keeps its predecessors)."""
-    new = {r6 for r6, _m in amendment_pairs(amendments)}
+    frozen or earlier amended entry's predecessor that now maps to a later id is deferred (the existing record keeps
+    its predecessors)."""
+    group = {r6: k for k, a in enumerate(_resolved(amendments, prop)) for r6, _m in a["map"]}
     errs, deferred = [], []
     for f in prop.get("features") or []:
         me = mapping.get(f.get("id"))
@@ -412,18 +494,23 @@ def amended_order(prop: dict, mapping: dict, amendments=AMENDMENTS) -> tuple[lis
             if q is None:
                 errs.append(f"{f['id']} ({me}): predecessor {p} unknown")
             elif _num(q) >= _num(me):
-                if f["id"] in new:
+                if f["id"] in group and group.get(p, -1) <= group[f["id"]]:
                     errs.append(f"{f['id']} ({me}): predecessor {p} ({q}) is not an existing or earlier amended "
                                 "MG id")
                 else:
-                    deferred.append(f"{f['id']} ({me}): proposal predecessor {p} ({q}) is later; the frozen entry "
+                    deferred.append(f"{f['id']} ({me}): proposal predecessor {p} ({q}) is later; the existing entry "
                                     "keeps its predecessors (dependency not applied)")
     return errs, deferred
 
 
-def prepare_amended(prop: dict, id_map: dict, amendments=AMENDMENTS) -> tuple[dict, list[dict], list[str], list[str]]:
-    """(mapping, plan entries of every mapped feature in MG order, deferred notes, refusals)."""
-    mapping, errs = assign_amended(prop, id_map, amendments)
+def prepare_amended(prop: dict, id_map: dict, amendments=None) -> tuple[dict, list[dict], list[str], list[str]]:
+    """(mapping, plan entries of every mapped feature in MG order, deferred notes, refusals). `amendments` defaults to
+    the ones the id map lists as applied."""
+    errs = []
+    if amendments is None:
+        amendments, errs = applied_amendments(id_map)
+    mapping, aerrs = assign_amended(prop, id_map, amendments)
+    errs += aerrs
     if errs:
         return mapping, [], [], errs
     order_errs, deferred = amended_order(prop, mapping, amendments)
@@ -435,27 +522,32 @@ def prepare_amended(prop: dict, id_map: dict, amendments=AMENDMENTS) -> tuple[di
     return mapping, es, deferred, errs
 
 
-def amendment_entries(es: list[dict], amendments=AMENDMENTS) -> list[dict]:
-    new = {m for _r6, m in amendment_pairs(amendments)}
+def amendment_entries(es: list[dict], amendments=AMENDMENTS, prop: dict | None = None) -> list[dict]:
+    new = {m for _r6, m in amendment_pairs(amendments, prop)}
     return [e for e in es if e["id"] in new]
 
 
-def amended_id_map(id_map: dict, prop: dict, amendments=AMENDMENTS) -> dict:
-    """The id map with the amendment pairs appended (existing entries unchanged) and an `amendments` header."""
+def amended_id_map(id_map: dict, prop: dict, amendments=None) -> dict:
+    """The id map with the amendment pairs appended (existing entries unchanged) and an `amendments` header listing
+    `amendments` (default: the ones the id map already lists)."""
+    if amendments is None:
+        amendments = applied_amendments(id_map)[0]
+    resolved = [a for a in _resolved(amendments, prop) if a["map"]]
     bt = batch_of(prop)
     by = {f["id"]: f for f in prop.get("features") or []}
     out = {k: v for k, v in id_map.items() if k != "features"}
     feats = list(id_map.get("features") or [])
     have = {e.get("r6") for e in feats if isinstance(e, dict)}
-    for r6, m in amendment_pairs(amendments):
-        if r6 not in have:
-            feats.append({"r6": r6, "mg": m, "batch": bt.get(r6), "name": by[r6].get("name"),
-                          **{k: by[r6][k] for k in PROPOSAL_ONLY if k in by[r6]}})
+    for a in resolved:
+        for r6, m in a["map"]:
+            if r6 not in have:
+                feats.append({"r6": r6, "mg": m, "batch": bt.get(r6), "name": by[r6].get("name"),
+                              **{k: by[r6][k] for k in PROPOSAL_ONLY if k in by[r6]}})
     out["count"] = len(feats)
     out["frozen_count"] = FROZEN_COUNT
     out["amendments"] = [{"name": a["name"], "date": a["date"], "provenance": a["provenance"],
                           "first": a["map"][0][1], "last": a["map"][-1][1], "count": len(a["map"])}
-                         for a in amendments]
+                         for a in resolved]
     out["features"] = feats
     return out
 
@@ -493,35 +585,72 @@ def insert_index_rows(text: str, es: list[dict]) -> tuple[str, list[str]]:
 
 
 def apply_amendment(prop: dict, id_map_path: Path, round6_plan: Path, active_plan: Path,
-                    amendments=AMENDMENTS) -> tuple[list[str], list[str]]:
-    """Append the amendment to the two plan documents and the id map. Returns (written paths, refusals)."""
+                    amendments=AMENDMENTS, name: str | None = None) -> tuple[list[str], list[str]]:
+    """Append one amendment (`name`, default the first one the id map does not list) to the two plan documents and the
+    id map. Refused when it is unknown, already applied, has no R6 ids in the proposal, or an earlier amendment is not
+    applied. Returns (written paths, refusals)."""
     id_map = json.loads(Path(id_map_path).read_text(encoding="utf-8"))
-    _mapping, es, _deferred, errs = prepare_amended(prop, id_map, amendments)
+    applied, errs = applied_amendments(id_map, amendments)
     if errs:
         return [], errs
-    new = amendment_entries(es, amendments)
+    done = {a["name"] for a in applied}
+    resolved, rerrs = resolve_amendments(prop, amendments)
+    if rerrs:
+        return [], rerrs
+
+    def already(a):
+        return f"amendment {a['name']} already applied ({a['map'][0][1] if a['map'] else 'id map header'} already in " \
+               "the id map)"
+    if name is None:
+        target = next((a for a in resolved if a["name"] not in done), None)
+        if target is None or not target["map"]:
+            errs = [already(a) for a in resolved if a["name"] in done]
+            if target is not None:
+                errs.append(f"amendment {target['name']} has no R6 ids in the proposal yet")
+            elif not errs:
+                errs.append("round6_bootstrap.AMENDMENTS declares no amendment")
+            return [], errs
+    else:
+        target = next((a for a in resolved if a["name"] == name), None)
+        if target is None:
+            return [], [f"amendment {name} is not declared in round6_bootstrap.AMENDMENTS "
+                        f"({', '.join(a['name'] for a in resolved)})"]
+        if name in done:
+            return [], [already(target)]
+        missing = [a["name"] for a in resolved[:resolved.index(target)] if a["name"] not in done]
+        if missing:
+            return [], [f"amendment {m} is not applied; amendments apply in order ({', '.join(a['name'] for a in resolved)})"
+                        for m in missing]
+        if not target["map"]:
+            return [], [f"amendment {name} has no R6 ids in the proposal yet"]
+    use = [a for a in amendments if a["name"] in done or a["name"] == target["name"]]
+    _mapping, es, _deferred, errs = prepare_amended(prop, id_map, use)
+    if errs:
+        return [], errs
+    new = amendment_entries(es, [target], prop)
     own, act = _lf(round6_plan), _lf(active_plan)
     for e in new:
-        for name, text in (("round6-plan.md", own), ("active plan", act)):
+        for label, text in (("round6-plan.md", own), ("active plan", act)):
             if f"#### {e['id']} — " in text or f"| {e['id']} |" in text:
-                errs.append(f"{e['id']} already in the {name}")
+                errs.append(f"{e['id']} already in the {label}")
         if any(x.get("r6") == e["r6"] or x.get("mg") == e["id"] for x in id_map.get("features") or []):
             errs.append(f"{e['id']} ({e['r6']}) already in the id map")
     if errs:
         return [], errs
-    section = render_section(new, amendment_intros(amendments))
+    section = render_section(new, amendment_intros([target], prop))
     act, errs = insert_index_rows(act, new)
     if errs:
         return [], errs
     Path(round6_plan).write_text(own.rstrip("\n") + "\n\n" + section, encoding="utf-8", newline="\n")
     Path(active_plan).write_text(act.rstrip("\n") + "\n\n" + section, encoding="utf-8", newline="\n")
-    Path(id_map_path).write_text(json.dumps(amended_id_map(id_map, prop, amendments), indent=2) + "\n",
+    Path(id_map_path).write_text(json.dumps(amended_id_map(id_map, prop, use), indent=2) + "\n",
                                  encoding="utf-8", newline="\n")
     return [str(round6_plan), str(active_plan), str(id_map_path)], []
 
 
 def amend_dry_run(ledger_path: Path, workdir: Path, plan_path: Path | None = None,
-                  manifest_path: Path | None = None) -> tuple[int, dict]:
+                  manifest_path: Path | None = None, name: str | None = None,
+                  id_map_path: Path | None = None) -> tuple[int, dict]:
     """`ledger.py amend-round6` on copies of the ledger and the active plan, then `ledger.py validate` on them."""
     import shutil
     workdir = Path(workdir)
@@ -530,9 +659,13 @@ def amend_dry_run(ledger_path: Path, workdir: Path, plan_path: Path | None = Non
     shutil.copyfile(Path(plan_path) if plan_path else ACTIVE_PLAN, plan_copy)
     shutil.copyfile(ledger_path, ledger_copy)
     env = dict(os.environ, MG_LEDGER_PATH=str(ledger_copy), MG_PLAN_PATH=str(plan_copy))
+    if id_map_path:
+        env["MG_ID_MAP_PATH"] = str(id_map_path)
     cmd = [sys.executable, "-I", str(SCRIPTS / "ledger.py"), "amend-round6"]
     if manifest_path:
         cmd += ["--manifest", str(manifest_path)]
+    if name:
+        cmd += ["--amendment", name]
     a = subprocess.run(cmd, cwd=ROOT, env=env, capture_output=True, text=True)
     rep = {"amend_rc": a.returncode, "amend_out": (a.stdout + a.stderr).strip()}
     if a.returncode:
@@ -597,15 +730,17 @@ def cmd_dry_run(a) -> int:
 
 
 def _amend_prepare(a):
+    """Preview of every declared amendment (applied or not) through the frozen id map."""
     prop = load_proposal(a.proposal)
     id_map = json.loads(Path(a.id_map).read_text(encoding="utf-8"))
-    return (prop, id_map) + prepare_amended(prop, id_map)
+    return (prop, id_map) + prepare_amended(prop, id_map, AMENDMENTS)
 
 
 def cmd_amend_map(a) -> int:
     prop, _m, mapping, es, deferred, errs = _amend_prepare(a)
     bt = batch_of(prop)
-    for r6, m in amendment_pairs():
+    pairs = amendment_pairs(AMENDMENTS, prop)
+    for r6, m in pairs:
         print(f"{r6}\t{m}\tbatch {bt.get(r6)}")
     for n in deferred:
         print("DEFERRED", n)
@@ -614,7 +749,6 @@ def cmd_amend_map(a) -> int:
             print("REFUSED", e)
         print(f"amend map refused ({len(errs)} problem(s))")
         return 1
-    pairs = amendment_pairs()
     print(f"amended {len(pairs)} features {pairs[0][1]}..{pairs[-1][1]} after the frozen {FROZEN_COUNT} "
           f"({len(mapping)} mapped); every amended predecessor is an existing or earlier amended MG id")
     return 0
@@ -626,15 +760,17 @@ def cmd_amend_section(a) -> int:
         for e in errs:
             print("REFUSED", e)
         return 1
-    new = amendment_entries(es)
+    prop = _p
+    new = amendment_entries(es, AMENDMENTS, prop)
     Path(a.out).parent.mkdir(parents=True, exist_ok=True)
-    Path(a.out).write_text(render_section(new, amendment_intros()), encoding="utf-8", newline="\n")
+    Path(a.out).write_text(render_section(new, amendment_intros(AMENDMENTS, prop)), encoding="utf-8", newline="\n")
     print(f"wrote {a.out} ({len(new)} entries)")
     return 0
 
 
 def cmd_amend_apply(a) -> int:
-    written, errs = apply_amendment(load_proposal(a.proposal), Path(a.id_map), Path(a.round6_plan), Path(a.plan))
+    written, errs = apply_amendment(load_proposal(a.proposal), Path(a.id_map), Path(a.round6_plan), Path(a.plan),
+                                    name=a.amendment)
     for e in errs:
         print("REFUSED", e)
     if errs:
@@ -646,7 +782,8 @@ def cmd_amend_apply(a) -> int:
 
 
 def cmd_amend_dry_run(a) -> int:
-    rc, rep = amend_dry_run(Path(a.ledger), Path(a.workdir), manifest_path=a.manifest)
+    rc, rep = amend_dry_run(Path(a.ledger), Path(a.workdir), manifest_path=a.manifest, name=a.amendment,
+                            id_map_path=a.id_map)
     print("amend-round6:", rep["amend_out"])
     if "validate_out" in rep:
         print(f"dry run: ledger copy holds {rep['total']} records")
@@ -666,8 +803,11 @@ def main() -> int:
             p.add_argument("--out", required=True)
         if name == "amend-apply":
             p.add_argument("--round6-plan", default=str(ROUND6_PLAN)); p.add_argument("--plan", default=str(ACTIVE_PLAN))
+            p.add_argument("--amendment", default=None, metavar="NAME",
+                           help="default: the first declared amendment the id map does not list")
     p = sub.add_parser("amend-dry-run"); p.add_argument("--ledger", default=str(ROOT / ".autonomy" / "ledger.json"))
     p.add_argument("--workdir", required=True); p.add_argument("--manifest", default=None)
+    p.add_argument("--amendment", default=None); p.add_argument("--id-map", default=None)
     p.set_defaults(fn=cmd_amend_dry_run)
     p = sub.add_parser("map"); p.add_argument("--proposal", default=str(DEFAULT_PROPOSAL))
     p.add_argument("--order", choices=("mg_order", "r6"), default="mg_order"); p.add_argument("--id-map-out")
