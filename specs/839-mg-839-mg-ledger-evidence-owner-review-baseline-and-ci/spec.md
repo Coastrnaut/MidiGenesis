@@ -136,7 +136,7 @@ how to export one and makes no network call.
   exit 1 with the same message when the page differs.
 - **FR-002**: `mg_ledger owner-review [--write|--check] [--out FILE]` MUST render the owner review exactly as
   `ledger.py owner-review` does, print it by default, write it to docs/lab/engineering/rounds/round2/owner-review.md
-  (or FILE) with `--write`, and in `--check` mode print `owner review up to date` (exit 0) or the same `STALE` line
+  (or FILE) with UTF-8 and LF line endings with `--write`, and in `--check` mode print `owner review up to date` (exit 0) or the same `STALE` line
   (exit 1).
 - **FR-003**: `mg_ledger baseline check [--root DIR] [--no-git]` MUST apply every rule of `baseline_check.py check`
   (digest schema and record set, digest snapshot versus the plan baseline, historical order and duplicates, record
