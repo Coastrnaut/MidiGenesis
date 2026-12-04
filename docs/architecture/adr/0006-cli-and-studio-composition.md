@@ -17,3 +17,4 @@ Every CLI feature is available in the Qt-free core build; provider features in t
 ## Rules
 - cli-core-only
 - cli-links-core-only
+- studio-cli-links-core-mcp-only

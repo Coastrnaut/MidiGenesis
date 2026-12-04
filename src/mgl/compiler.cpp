@@ -5,6 +5,7 @@
 #include "midigenesis/mgl/compiler.h"
 
 #include <algorithm>
+#include <cctype>
 #include <cmath>
 #include <cstdio>
 #include <tuple>
@@ -340,6 +341,8 @@ CompileResult compileImpl(const Document& doc, const CompileOptions& options) {
     std::vector<Cell> cells;
     std::vector<bool> hasMaterial(doc.tracks.size(), false);
     const std::vector<CadencePoint> cadences = cadencePoints(doc, harm.spans);  // research mismatch item 14
+    // MG-673 (R6-013): per cadence point, the check of every pitched ENGINE cell that plays it (track name, result).
+    std::vector<std::vector<std::pair<std::string, CadenceCheck>>> cadenceChecks(cadences.size());
     std::size_t total = 0, clipped = 0;
     for (const auto& cell : a.cells) {
         const ArrangementTrack& at = a.tracks[cell.track];
@@ -370,6 +373,12 @@ CompileResult compileImpl(const Document& doc, const CompileOptions& options) {
                 if (lo.ok() && hi.ok()) { in.low = lo.value(); in.high = hi.value(); }
             }
             in.params = cell.params;
+            // MG-673 (R6-013) position-in-form cue: section position, declared TENSION and the cadence points in the section.
+            in.form.sectionIndex = static_cast<int>(cell.section);
+            in.form.sectionCount = static_cast<int>(a.sections.size());
+            in.form.tension = sec.tension;
+            for (const auto& cp : cadences)
+                if (cp.start >= s0 && cp.start < s1) in.form.cadences.push_back({cp.start, cp.end, cp.type, cp.root, cadenceTargets(cp)});
             bool sustain = false;  // MG-621: density_mode is a track parameter, never passed to the engine
             if (auto dm = in.params.find(kDensityModeParam); dm != in.params.end()) {
                 sustain = dm->second >= 0.5;
@@ -430,11 +439,18 @@ CompileResult compileImpl(const Document& doc, const CompileOptions& options) {
             // (research mismatch item 14). A section without TENSION and a plan without CADENCE are unchanged.
             if (sec.tension)
                 applyTension(out1.notes, *sec.tension, at.role, c.chords, c.key, in.low, in.high, root.substream("mgl/" + at.name + "/" + sec.name + "/tension"));
-            for (const auto& cp : cadences) {
+            // MG-673 (R6-013): the tension curve in density and register as well (pitched roles; own substream, so the
+            // MG-637 step above draws exactly as before).
+            if (sec.tension)
+                gen::applyTensionShape(out1.notes, *sec.tension, at.role, ctx, in.low, in.high, root.substream("mgl/" + at.name + "/" + sec.name + "/tension_shape"));
+            const bool pitchedRole = at.role != TrackRole::Drums && at.role != TrackRole::Percussion;
+            for (std::size_t ci = 0; ci < cadences.size(); ++ci) {
+                const CadencePoint& cp = cadences[ci];
                 if (cp.start < s0 || cp.start >= s1) continue;
                 CadencePoint local = cp;
                 if (local.prevStart < s0) local.prevStart = -1;  // the previous chord belongs to another section
                 applyCadence(out1.notes, local, at.role, in.low, in.high);
+                if (pitchedRole) cadenceChecks[ci].push_back({at.name, cadenceMet(out1.notes, local, at.role, s1)});  // MG-673
             }
         } else if (!cell.theme.empty()) {
             // A theme, or (MG-164) a phrase: both resolve to exact motif notes and are tiled the same way. MG-617: the cell's
@@ -509,6 +525,31 @@ CompileResult compileImpl(const Document& doc, const CompileOptions& options) {
             return fail();
         }
         cells.push_back(std::move(out1));
+    }
+    // MG-673 (R6-013): a cadence point played by pitched ENGINE tracks where none has a note in the cadence chord, or
+    // where a track with a note there misses its target, is declared but not realised (warning; exit code unchanged).
+    for (std::size_t ci = 0; ci < cadences.size(); ++ci) {
+        const auto& checks = cadenceChecks[ci];
+        if (checks.empty()) continue;
+        bool anyNote = false;
+        std::string missed;
+        for (const auto& [name, r] : checks) {
+            if (r != CadenceCheck::NoNote) anyNote = true;
+            if (r == CadenceCheck::Missed) missed += (missed.empty() ? "" : ", ") + name;
+        }
+        if (anyNote && missed.empty()) continue;
+        const CadencePoint& cp = cadences[ci];
+        std::size_t hi = 0;
+        while (hi < doc.harmonies.size() && doc.harmonies[hi].name != cp.harmony) ++hi;
+        if (hi == doc.harmonies.size()) continue;
+        std::string type = cp.type;
+        for (auto& ch : type) ch = static_cast<char>(std::toupper(static_cast<unsigned char>(ch)));
+        const std::string reason = !anyNote ? std::string("no pitched ENGINE track has a note in the cadence chord")
+                                            : "track " + missed + " misses the cadence target";
+        note(ds, kNoEffectCode, "CADENCE " + type + " at score bar " + std::to_string(c.timeMap.tickToBar(cp.start).bar + 1) + " is declared but not realised: " + reason,
+             idx("harmonies", hi) + "/cadences", doc.harmonies[hi].loc,
+             "give a pitched ENGINE track notes in the cadence bar and a register that holds the cadence target");
+        ds.back().severity = Severity::Warning;
     }
     if (clipped > 0)
         note(ds, "mgl.compile.clipped", std::to_string(clipped) + " engine notes outside their section were dropped or shortened to the section end", "", doc.loc);
