@@ -8,13 +8,21 @@
 
 **Input**: User description: "MG-841 (R6-265) Gate workflow preset, job limits and the gate manifest in CMake. Why: theme T34 (Portable C++ tooling); informs paper reasons C20-R3 (inventory.md; moves no claim reason). Who: people and agents using the MidiGenesis CLI and MCP tools, and experiment runners. What must be true when done: a gate is one standard CMake command and writes the same manifest as before. Acceptance scenarios: `cmake --workflow --preset gate` runs all six steps; the shadow gate's two manifests have the same keys, order, step names, exit codes and log hashes for identical logs; a resumed gate skips completed steps; `ledger.py record` (or mg_ledger record once ported) accepts the new manifest; tests named here pass. Failure that must be detectable: the new manifest is rejected by record, or a step result differs from the old runner."
 
+## Clarifications
+
+### Session 2026-12-04
+
+- Q: Does the Debug build come back? → A: No: the gate keeps the owner's step list (no Debug); CI keeps its Debug compile check.
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound connections, 0 USD.
+- Q: Does the PowerShell runner become a wrapper in this feature? → A: No (lead override 2026-12-04): run-gates.ps1 stays the gate runner until the lead switches over after a passing shadow gate; the wrapper is prepared and reported, not applied.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Run a gate with one standard CMake command (Priority: P1)
 
 The lead (or any developer or agent) runs a batch gate with `cmake --workflow --preset gate` instead of a
 Windows-only PowerShell runner. The gate runs the owner's six steps in order (configure, Release build, Release
-tests, core configure, core Release build, core Release tests), writes one raw log per step and a gate manifest
+tests, core configure, core Release build, core Release tests; no Debug step, CI keeps its Debug compile check), writes one raw log per step and a gate manifest
 after every step, and stops at the first failing step.
 
 **Why this priority**: the gate is the contract behind every recorded feature; a standard CMake entry point is the
