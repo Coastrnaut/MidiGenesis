@@ -2233,7 +2233,8 @@
   "2026-12-03 OpenAlex identity follow-up (review-round6-C05 unreviewed item 1): arxiv:2607.18261 recorded openalex W7170064029 confirmed (title exact, 1 author (Yin Li), 2026, arXiv preprint, DOI 10.48550/arxiv.2607.18261); verified.identity extended, no field otherwise changed.",
   "2026-12-03 OpenAlex identity follow-up (review-round6-C05 unreviewed item 1): doi:10.18653/2026.emnlp-main.925 recorded openalex W7123625959 confirmed (title exact, 5 authors (first Xuannan Liu), 2026, EMNLP 2026 conference paper, DOI 10.18653/2026.emnlp-main.925); verified.identity extended, no field otherwise changed.",
   "2026-12-03 OpenAlex identity follow-up (review-round6-C05 unreviewed item 1): doi:10.52202/075280-3275 recorded openalex W7133228402 confirmed (title exact, 4 authors (first Miles Turpin), 2023, NeurIPS conference paper, DOI 10.52202/075280-3275); verified.identity extended, no field otherwise changed.",
-  "2026-12-03 RV6-08 response extended: OpenAlex identity of the three round-6 contrary works confirmed (no mismatch)."
+  "2026-12-03 RV6-08 response extended: OpenAlex identity of the three round-6 contrary works confirmed (no mismatch).",
+  "2026-12-04 OpenAlex re-check (one batched works call, filter=openalex_id, 8 ids): W7170064029, W7123625959, W7133228402, W7215035846, W7225711960, W7204456034, W7239380243, W7214754139 all agree with the recorded id, title, year and DOI; RV6-08 response gains a re-check sentence; review-round7/8-C05 pending markers replaced; C05-R2 candidates arXiv 2609.34994 and 2611.29225 re-read on the arXiv abs pages, screening unchanged (both include; Fernandes contrary, IteraSong uncounted partial link); no count change."
  ],
  "redteam_response": {
   "source": "lit/redteam-C05.json (RP-142)",
@@ -2408,7 +2409,7 @@
    "id": "RV6-08",
    "finding": "partial review: OpenAlex identity of the three contrary works not confirmed (HTTP 429); integrate.py counts not re-simulated by the reviewer",
    "answer_type": "c",
-   "response": "Accepted as pending: no OpenAlex call made in this round (openalex pending); identity rests on Crossref/DataCite per the review. Counts re-simulated by RP-122 with the integrate.py rules: R1 3/1, R2 4/2, R3 5/4, R4 4/4, unchanged. Update 2026-12-03: OpenAlex reachable again; the recorded IDs W7170064029, W7123625959 and W7133228402 were confirmed with the authenticated key in one batched works call (titles exact, author counts 1/5/4, years 2026/2026/2023; no mismatch), so this partial item is closed.",
+   "response": "Accepted as pending: no OpenAlex call made in this round (openalex pending); identity rests on Crossref/DataCite per the review. Counts re-simulated by RP-122 with the integrate.py rules: R1 3/1, R2 4/2, R3 5/4, R4 4/4, unchanged. Update 2026-12-03: OpenAlex reachable again; the recorded IDs W7170064029, W7123625959 and W7133228402 were confirmed with the authenticated key in one batched works call (titles exact, author counts 1/5/4, years 2026/2026/2023; no mismatch), so this partial item is closed. Re-checked 2026-12-04: openalex verified 2026-12-04: W7170064029, W7123625959, W7133228402 (id, title, year and DOI agree; one batched works call).",
    "action": "RP-122 T031"
   },
   {
