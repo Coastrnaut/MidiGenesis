@@ -80,6 +80,17 @@ NO_P_WEIGHTS = ("census", "check", "by_construction")
 P_IN_RULE = re.compile(r"\bholm_p\b|\bp\s*[<>=]|\braw_p\b")
 ENG_OUTPUT_UNDER_R6 = re.compile(r"docs/lab/round6/(results\b|evidence-build\.json|id-map\.json|claim-table-rules\.md|"
                                  r"evidence-release\b)")
+# RP-171 checks (Round 6 prompt dry-run). Research inputs are the only docs/lab/round6/ paths a feature may name (F13).
+R6_RESEARCH_INPUTS = ("experiments-r6.md", "prompts.md", "ledger-proposal.json", "round6-plan.md", "inventory.md",
+                      "tools/", "ledger.json", "paper-code-mismatches.md")
+R6_PATH = re.compile(r"docs/lab/round6/([A-Za-z0-9_][A-Za-z0-9_./-]*)")
+SHARED_OUT = re.compile(r"(\{main\}/)?out/r6-(evidence|holdout)\b")  # F4: shared outputs live in the main checkout
+FIELD_COUNT = re.compile(r"\b(\d+)-field\b|\ball (\d+) fields\b")  # F14: experiment entry field count
+KEY_PARSER_OWNER = "R6-246"  # F1: owner of the prompt key-parser merge
+PROCESS_TOOLING = "R6-250"  # RP-167 process tooling (same early batch)
+GOLDENS = "R6-249"  # RP-170 stable goldens: first after the bootstrap, before every build feature editing tests/
+STUDIO_CMD = re.compile(r"`(?:midigenesis_ws )?studio ([a-z][a-z-]*)(?: ([a-z][a-z-]*))?")
+VERSION_FEATURE = "R6-003"  # F2: produces the `--version --json` fields the runner and the freeze check
 BAD_AUTOCREATOR = re.compile(r"(?<!docs/lab/engineering/)\bautocreator\.md")
 RUNNER = "R6-002"  # preregistered runner; freezes the claim-table rules before any registered run (review 3 F4)
 E26_FEATURE = "R6-087"  # E26 end-to-end rerun (review 3 finding 6)
@@ -272,6 +283,56 @@ def check_stats_contract(exps, flds_by):
                 err("%s fallback '%s' is neither descriptive nor in VALIDATED_METHODS (R6-127)" % (x, fb))
 
 
+POWER_TEST = re.compile(r"Wilcoxon|binomial test|McNemar|\bt test\b|non-inferiority test|permutation test|bootstrap test|"
+                        r"descriptive|no inferential test", re.I)
+POWER_N = re.compile(r"\bn = [0-9][0-9,]*\b")
+THRESHOLD_RX = re.compile(r"at least \w+ reasons newly backed(?: \([^)]*\))?")
+
+
+def check_rp175(ent, exps, text, ptext, sec, plan):
+    """RP-175 fixes (lead, 2026-12-03): power sentences name n and the test; census entries carry no family and no p;
+    the round-level threshold text is identical everywhere it appears."""
+    import build_proposal  # noqa: E402
+    from r6_features import ROUND_THRESHOLD  # noqa: E402
+    for x, body in sorted(ent.items()):
+        flds = dict(re.findall(r"^- \*\*([^*]+)\*\*: (.*)$", body, flags=re.M))
+        w = flds.get("Evidence weight", "").strip()
+        units = flds.get("Units, sample size and power or precision", "")
+        if w in ("contrast", "reanalysis"):
+            if not POWER_N.search(units):
+                err("%s (weight %s) power or precision sentence does not name n ('n = <count>')" % (x, w))
+            if not POWER_TEST.search(units):
+                err("%s (weight %s) power or precision sentence does not name the test" % (x, w))
+            if w == "contrast" and "one-sided alpha 0.05" not in units:
+                err("%s power sentence does not state one-sided alpha 0.05" % x)
+        if w == "census":
+            e = exps.get(x) or {}
+            fam = (flds.get("Claim family (Holm)", "") or "").strip()
+            if e.get("family") or (fam and not fam.startswith(("-", "none", "None"))):
+                err("%s is a census but has a family (census entries have no family)" % x)
+            if e.get("moves"):
+                err("%s is a census but lists moves %s" % (x, ", ".join(e["moves"])))
+            rule = build_proposal.support_rule(e) or ""
+            if P_IN_RULE.search(rule) or re.search(r"\braw p\b|\bp value", flds.get("Analysis plan", ""), flags=re.I):
+                err("%s is a census but states a p (support predicate or analysis plan)" % x)
+    # Round-level threshold: one text everywhere, present in the plan, R6-002, R6-090 and the P6 preamble section.
+    docs = {"round6-plan.md": plan or "", "prompts.md": ptext, "experiments-r6.md": text}
+    seen = set()
+    for name, t in docs.items():
+        for m in THRESHOLD_RX.finditer(t):
+            seen.add(m.group(0))
+            if m.group(0) != ROUND_THRESHOLD:
+                err("%s states the round-level threshold as '%s', not '%s'" % (name, m.group(0), ROUND_THRESHOLD))
+    p6 = re.search(r"^### P6 Experiments$(.*?)^### P7", ptext, flags=re.M | re.S)
+    where = {"round6-plan.md": plan or "", "R6-002": sec.get("R6-002", ""), "R6-090": sec.get("R6-090", ""),
+             "P6": p6.group(1) if p6 else ""}
+    for name, t in where.items():
+        if ROUND_THRESHOLD not in t:
+            err("%s does not state the frozen round-level threshold '%s'" % (name, ROUND_THRESHOLD))
+    if len(seen) > 1:
+        err("round-level threshold texts differ: %s" % "; ".join(sorted(seen)))
+
+
 def is_gui_files(files):
     return any(re.match(r"(src|include/midigenesis)/(qt|gui)/", p) for p in files)
 
@@ -326,6 +387,15 @@ def main():
         if not re.fullmatch(r"R6-\d{3}", i):
             err("bad feature id " + i)
     byid = {f["id"]: f for f in feats}
+    # ledger.py validate requires every predecessor earlier in the plan: mg_order must be a topological order of all ids
+    order = prop.get("mg_order") or []
+    if sorted(order) != sorted(ids):
+        err("mg_order must list every feature id exactly once")
+    pos = {i: k for k, i in enumerate(order)}
+    for f in feats:
+        for q in f.get("predecessors", []):
+            if q in pos and f["id"] in pos and pos[q] >= pos[f["id"]]:
+                err("mg_order: %s precedes its predecessor %s" % (f["id"], q))
     for f in feats:
         keys = set(f)
         if keys - PENDING_KEYS - EXTRA or PENDING_KEYS - keys or EXTRA - keys:
@@ -718,6 +788,8 @@ def main():
                     err("%s analyze prompt does not compare with %s" % (i, x))
                 if "run_experiment.py %s" % x not in impl:
                     err("%s implement prompt does not run %s" % (i, x))
+                elif not re.search(r"run_experiment\.py %s --bin-root \{main\}/out/r6-evidence/" % x, impl):
+                    err("%s implement prompt runs %s without --bin-root on the evidence build (P6, RP-171 F5)" % (i, x))
     for bad in ("Co-Authored-By", "Generated with", "Owner gate", "or by a shipped, tested instrument"):
         for name, t in (("prompts.md", ptext), ("experiments-r6.md", text)):
             if bad.lower() in t.lower():
@@ -746,6 +818,87 @@ def main():
         for fid in re.findall(r"former (R6-\d{3})", ext):
             if fid in byid:
                 err("%s is listed as an optional extension but is still a feature in the batches" % fid)
+    # RP-171 F4, F13, F14: shared output paths, docs/lab ownership and the entry field count.
+    if HERE not in sys.path:
+        sys.path.insert(0, HERE)
+    from r6_features import ENTRY_FIELD_LABELS
+    for name, body in rendered.items():
+        for m in SHARED_OUT.finditer(body):
+            if not m.group(1):
+                err("%s names %s without the {main}/ prefix (shared outputs live in the main checkout, P1)" % (
+                    name, m.group(0)))
+                break
+        for m in R6_PATH.finditer(body):
+            if not m.group(1).startswith(R6_RESEARCH_INPUTS):
+                err("%s names docs/lab/round6/%s, which is not a research input (engineering outputs go under "
+                    "docs/lab/engineering/)" % (name, m.group(1)))
+                break
+        for m in FIELD_COUNT.finditer(body):
+            if int(m.group(1) or m.group(2)) != len(ENTRY_FIELD_LABELS):
+                err("%s says '%s' but an experiment entry has %d fields" % (name, m.group(0), len(ENTRY_FIELD_LABELS)))
+                break
+    for f in feats:
+        for path in f["files"]:
+            if path.startswith("docs/lab/") and not path.startswith("docs/lab/engineering/"):
+                err("%s writes %s, outside docs/lab/engineering/ (the rest of docs/lab is research-owned)" % (
+                    f["id"], path))
+    # RP-171 F12: a feature consumes what its Data and fixtures field names, so the producer is in its closure.
+    for i, t in tables.items():
+        if i in byid:
+            bad = sorted(set(RID.findall(t["fixtures"])) - ancestors(i) - {i})
+            if bad:
+                err("%s Data and fixtures names %s outside its predecessor closure" % (i, ", ".join(bad)))
+    # RP-171 F1, F2: the key-parser merge has an owner before the freeze; R6-003 prints the source commit.
+    if FREEZE in byid:
+        if KEY_PARSER_OWNER not in byid or KEY_PARSER_OWNER not in ancestors(FREEZE):
+            err("the prompt key-parser merge owner %s is missing or does not precede %s" % (KEY_PARSER_OWNER, FREEZE))
+        elif "fix/r5-prompt-key-parser" not in feature_text(tables[KEY_PARSER_OWNER]):
+            err("%s does not name fix/r5-prompt-key-parser" % KEY_PARSER_OWNER)
+    # RP-171 (RP-170): the stable-goldens feature precedes every other build feature that edits tests/.
+    early = (GOLDENS, PROCESS_TOOLING)
+    bidx = {x: b["index"] for b in prop["batches"] for x in b["features"]}
+    for e in early:
+        if e not in byid:
+            err("early feature %s (stable goldens or process tooling) is missing" % e)
+            continue
+        if set(byid[e]["predecessors"]) - {"R6-001"}:
+            err("%s must depend only on the bootstrap R6-001" % e)
+        if bidx.get(e) != 2:
+            err("%s must be batched right after the bootstrap (batch 2), is in batch %s" % (e, bidx.get(e)))
+        for f in feats:
+            if (f["id"] not in early and f["kind"] == "build" and any(x.startswith("tests/") for x in f["files"])
+                    and e not in ancestors(f["id"])):
+                err("%s edits %s but does not depend on %s" % (
+                    f["id"], ", ".join(x for x in f["files"] if x.startswith("tests/")), e))
+    # RP-171 (RP-169): every experiment CLI step names a command owned by a build feature in the closure.
+    from r6_features import STUDIO_STEPS
+
+    def owns(i, frag):
+        """A build feature owns `studio <group> <verb>` when its text names the group with that verb within the next
+        400 characters (owners write alternations such as `studio validity metamorphic|levels|matrix`)."""
+        t = tables.get(i)
+        if not t or t["kind"] != "build":
+            return False
+        text = " ".join([t["scope"], t["plan"], t["accept"]])
+        w = frag.split()
+        if w[0] != "studio" or len(w) < 3:
+            return frag in text
+        head = "studio " + w[1]
+        return any(re.search(r"\b%s\b" % re.escape(w[2]), text[m.end():m.end() + 400])
+                   for m in re.finditer(re.escape(head) + r"\b", text))
+    for f in feats:
+        if f["kind"] != "experiment":
+            continue
+        anc = ancestors(f["id"])
+        steps = [c for x in f["experiments"] for c in STUDIO_STEPS.get(x, [])]
+        body = feature_text(tables[f["id"]]) + " " + " ".join(ent.get(x, "") for x in f["experiments"])
+        steps += ["studio " + " ".join(w for w in m if w) for m in STUDIO_CMD.findall(body)]
+        for c in sorted(set(steps)):
+            frag = c.replace(" ... ", " ").split(" --")[0] if c.startswith("studio") else c.split(" ... ")[-1]
+            if not any(owns(a, frag) for a in anc):
+                err("%s experiment step `%s` names no command owned by a build feature in its closure" % (f["id"], c))
+    if VERSION_FEATURE in tables and "source commit" not in tables[VERSION_FEATURE]["accept"]:
+        err("%s acceptance does not print the source commit the runner and %s check" % (VERSION_FEATURE, FREEZE))
     for name, body in rendered.items():
         for m in BAD_AUTOCREATOR.finditer(body):
             err("%s names autocreator.md without docs/lab/engineering/ (at %d)" % (name, m.start()))
@@ -777,6 +930,7 @@ def main():
         for bad in ("Owner gate", "Owner-gated", "or by a shipped, tested instrument"):
             if bad in plan:
                 err("round6-plan.md contains " + bad)
+    check_rp175(ent, exps, text, ptext, sec, plan if os.path.exists(plan_p) else "")
     print("features %d, batches %d, experiments %d, prompt sections %d, gapped reasons %d covered %d" % (
         len(feats), len(prop["batches"]), len(ent), len(sec), n_gapped, len(covered & set(gap))))
     for w in warnings:

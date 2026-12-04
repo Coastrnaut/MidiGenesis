@@ -36,7 +36,7 @@ Research basis (each verified through the Crossref API on 2026-12-03, or the W3C
     their own computations; automated checking finds them)
   Nosek et al. 2018, PNAS, doi:10.1073/pnas.1708274114 (preregistration separates confirmatory from exploratory)
 """
-from r6_features import F, PH, THEMES, R, FIX, REUSE_KEY, HOLM_M, HOLM_ROUND
+from r6_features import F, PH, THEMES, R, FIX, REUSE_KEY, HOLM_M, HOLM_ROUND, ROUND_THRESHOLD
 from r6_themes import th, OFF
 from r6_experiments import X
 
@@ -468,7 +468,7 @@ F(242, "Paper v2 claim table with Holm computed once per family", "N", [R + "002
   "no contrary contrast; any contrary gives `measured: contrary`; census, check, by_construction and reanalysis "
   "entries are listed as checks or descriptions and never change a status; a shipped instrument never does). The "
   "round-level count of newly backed reasons, decided with Holm across all registered primaries, is printed against "
-  "the frozen threshold. Nothing is proposed into or "
+  "the frozen threshold (" + ROUND_THRESHOLD + "). Nothing is proposed into or "
   "applied to the paper",
   ["governance.r6_family_holm_once", "governance.r6_claim_table_rules", "governance.r6_claim_table_no_instrument_backing",
    "governance.r6_claim_table_weights"],
@@ -559,8 +559,8 @@ F(90, "Paper v2 evidence pack assembly", "M", _rel_preds, "T16", "build",
   "or re-run, E26 outcome, reproduce outcome, self-check and drift summaries), tables/, claim-table.md, lineage/, "
   "cli.md and README.md. It depends on every experiment feature of the round, so it runs only after each entry has a "
   "committed result; it consumes result files whose manifests match and re-runs an entry only on a mismatch (" + REUSE +
-  "). Optional entries (the operator-authored arm) appear with outcome `not_run` when not run and never block the "
-  "release. " + EXITS,
+  "). Round 6 registers no optional entry: optional extensions (for example the operator-authored arm) live in the "
+  "plan's Optional extensions table, never enter the manifest and never block the release. " + EXITS,
   ["governance.r6_release_complete", "governance.r6_release_verify", "governance.r6_release_reuse"],
   "The release manifest lists every registered entry with weight, family, raw and adjusted p and a result or a "
   "`not_run` reason; the content root hash verifies against the bundle; the self-check passes; a planted result whose "
