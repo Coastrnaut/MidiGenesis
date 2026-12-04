@@ -45,14 +45,14 @@ Set-Location $repo
 $known = [ordered]@{
     'configure'     = @('cmake', '--preset', 'windows-msvc')
     'build-debug'   = @('cmake', '--build', '--preset', 'windows-msvc-debug', '-j', '24')
-    'test-debug'    = @('ctest', '--preset', 'windows-msvc-debug')
+    'test-debug'    = @('ctest', '--preset', 'windows-msvc-debug', '--repeat', 'until-pass:2')
     'build-release' = @('cmake', '--build', '--preset', 'windows-msvc-release', '-j', '24')
-    'test-release'  = @('ctest', '--preset', 'windows-msvc-release')
+    'test-release'  = @('ctest', '--preset', 'windows-msvc-release', '--repeat', 'until-pass:2')
     'core-configure'= @('cmake', '--preset', 'windows-msvc-core')
     'core-build'    = @('cmake', '--build', '--preset', 'windows-msvc-core-debug', '-j', '24')
-    'core-test'     = @('ctest', '--preset', 'windows-msvc-core-debug')
+    'core-test'     = @('ctest', '--preset', 'windows-msvc-core-debug', '--repeat', 'until-pass:2')
     'core-build-release' = @('cmake', '--build', '--preset', 'windows-msvc-core-release', '-j', '24')
-    'core-test-release'  = @('ctest', '--preset', 'windows-msvc-core-release')
+    'core-test-release'  = @('ctest', '--preset', 'windows-msvc-core-release', '--repeat', 'until-pass:2')
     'install'       = @('cmake', '--build', '--preset', 'windows-msvc-install')
     'stage'         = @('cmd', '/c', '(if exist build\stage rmdir /s /q build\stage) & cmake --install build/windows-msvc --config Release --prefix "%CD%\build\stage"')
     'package-check' = @('python', '-I', 'scripts/check_package.py', 'build/stage', '--manifest', 'build/package-manifest.json', '--launch')
@@ -62,8 +62,14 @@ $known = [ordered]@{
     'repro'         = @('powershell', '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', 'scripts/check-repro.ps1')
     'ledger'        = @('python', '-I', 'scripts/ledger.py', 'validate')
     'fail-probe'    = @('cmd', '/c', 'exit', '7')
+    # Prints a ctest --repeat until-pass:2 log with one flaky pass (self-test of the known-flaky list; no build tool).
+    'flaky-probe'   = @('cmd', '/c', 'echo 1/2 Test #1: probe.flaky ....***Failed    0.03 sec& echo     Start 1: probe.flaky& echo     Test #1: probe.flaky ....   Passed    0.03 sec& echo 2/2 Test #2: probe.steady ....   Passed    0.01 sec& echo 100 percent tests passed, 0 tests failed out of 2')
     'pass-probe'    = @('cmd', '/c', 'exit', '0')
 }
+# Test steps run ctest with --repeat until-pass:2 (owner 2026-12-04): a failure is rerun once; a test that passes only
+# on the rerun counts as passed and is listed in known-flaky.txt next to the step logs (one name per line, empty when
+# none) for a follow-up fix; a test that fails twice still fails the step. The manifest shape is unchanged.
+$flakySteps = @('test-debug', 'test-release', 'core-test', 'core-test-release', 'flaky-probe')
 $Steps = @($Steps | ForEach-Object { $_ -split ',' } | ForEach-Object { $_.Trim() } | Where-Object { $_ })
 foreach ($s in $Steps) { if (-not $known.Contains($s)) { throw "Unknown step '$s'. Known: $($known.Keys -join ', ')" } }
 
@@ -160,6 +166,28 @@ if (Test-Path $cache) {
     $env_info.qt6_dir = ((Select-String -Path $cache -Pattern '^Qt6_DIR:' | Select-Object -First 1).Line)
 }
 
+function Update-KnownFlaky {
+    # Counted result line failed ("n/N Test #k: name ...***Failed") and the uncounted retry line of the same test
+    # number Passed ("    Test #k: name ...   Passed"): that test is flaky. Rebuilt from every test-step log of the run.
+    $names = [System.Collections.Generic.List[string]]::new()
+    foreach ($ts in $flakySteps) {
+        $lp = Join-Path $runDir "$ts.log"
+        if (-not (Test-Path $lp)) { continue }
+        $failed = @{}; $retryPassed = @{}
+        foreach ($ln in [System.IO.File]::ReadAllLines($lp)) {
+            if ($ln -match '^\s*\d+/\d+\s+Test\s+#(\d+):\s+(\S+)\s.*\*\*\*') { $failed[$Matches[1]] = $Matches[2] }
+            elseif ($ln -match '^\s*Test\s+#(\d+):\s+(\S+)\s+\.*\s+Passed\s+[\d.]+\s+sec') { $retryPassed[$Matches[1]] = $Matches[2] }
+        }
+        foreach ($k in $failed.Keys) {
+            if ($retryPassed[$k] -eq $failed[$k] -and -not $names.Contains($failed[$k])) { $names.Add($failed[$k]) }
+        }
+    }
+    $sorted = @($names | Sort-Object)
+    $text = if ($sorted.Count) { ($sorted -join "`n") + "`n" } else { '' }
+    [System.IO.File]::WriteAllText((Join-Path $runDir 'known-flaky.txt'), $text, (New-Object System.Text.UTF8Encoding($false)))
+    if ($sorted.Count) { Write-Host "[flaky] $($sorted -join ' ')" }
+}
+
 function Write-Manifest {
     $m = [ordered]@{ feature = $Feature; run_id = $runId; source_revision = $head; worktree_dirty = $dirty
                      kind = 'native-windows'; environment = $env_info; requested_steps = @($Steps); steps = $stepResults }
@@ -192,6 +220,7 @@ foreach ($s in $Steps) {
         duration_s = [math]::Round($sw.Elapsed.TotalSeconds, 2)
         finished_utc = (Get-Date).ToUniversalTime().ToString('o')
     })
+    if ($flakySteps -contains $s) { Update-KnownFlaky }
     # Persist after every step so an interruption never loses completed evidence.
     Write-Manifest
     Write-Host ("[{0}] {1} exit={2} ({3}s)" -f ($(if ($code -eq 0) { ' ok ' } else { 'FAIL' })), $s, $code, [math]::Round($sw.Elapsed.TotalSeconds, 1))
