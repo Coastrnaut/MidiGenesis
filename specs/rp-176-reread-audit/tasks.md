@@ -96,3 +96,8 @@ US1 and US2 are produced by the same reader tasks; US3 depends on both; US4 depe
 
 MVP = Phases 1-3 (a complete, validated audit with exact fixes). Phase 4 makes it land in the paper; Phase 5 feeds
 RP-177; Phase 6 closes the feature.
+
+## Phase 7: Convergence
+
+- [x] T038 Add every manuscript change with its old and new sentence (merged list, line at the pin) to docs/lab/paper/audit/reread-summary.md per FR-013 (partial)
+- [x] T039 Add a consolidated per-fix list (claim, reason, work_key, field, outcome) from audit/fixes-C01..C20.md to docs/lab/paper/audit/reread-summary.md per FR-013 (partial)
