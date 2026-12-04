@@ -17,7 +17,12 @@ Commands:
                             refused once the ledger declares `round5` (MG-612: the amendment list is frozen)
   validate                  enforce ledger invariants; exit 1 on any violation
   record ID MANIFEST [--tests REGEX]   attach a gate-run manifest as checks/evidence for a feature
-  set ID STATE [--blocker TEXT] [--next TEXT] [--divergence TEXT]
+  set ID STATE [--blocker TEXT] [--next TEXT] [--divergence TEXT] [--reopen-owner REASON]
+                            a feature that is `pass` is never moved to another state (no reopen: use a new MG ID or
+                            the next round) unless the owner override --reopen-owner gives a reason (recorded as a note)
+  wording ID --note TEXT    accept a spec.md/plan.md edit made after the gated revision as wording: refused unless the
+                            FR-/SC- id set of spec.md equals the gated revision's; stores the note with the git blob
+                            hashes of the current spec.md/plan.md (any later edit needs a new note)
   current ID                set the active feature
   real ID STATE [--note TEXT]          set optional external real-validation sub-gate state
   summary                   print state counts
@@ -37,7 +42,8 @@ Invariants checked by `validate`:
     sub-gate names the owner action
   * MG-146 (round-2 passes, MG-137+): every check is a step of a recorded, existing manifest with the same run id,
     command, exit code, log and hash; the manifest's source_revision equals the feature's and its tree was clean;
-    spec.md/plan.md unchanged after the gated revision (stale evidence); spec/plan/tasks/requirements checklist
+    spec.md/plan.md unchanged after the gated revision (stale evidence), except a wording change: same FR-/SC- id set
+    and a wording note whose blob hashes equal the current files; spec/plan/tasks/requirements checklist
     present, no unchecked task or checklist item, no open [NEEDS CLARIFICATION] marker
   owner-review [--write|--check]   MG-146 report of blocked features, owner sub-gates and autonomous decisions
 """
@@ -395,8 +401,91 @@ def round2_rules(f: dict, have_git: bool) -> list[str]:
         # content comparison (not commit listing): merges that only bring the same text in again are not drift
         rc, out = git("diff", "--name-only", rev, "HEAD", "--", f"{f['spec_path']}/spec.md", f"{f['spec_path']}/plan.md")
         if rc == 0 and out:
-            errs.append(f"{fid}: stale evidence: spec/plan changed after gated revision {rev[:10]} ({', '.join(out.split())})")
+            why = wording_drift_problem(f, rev)
+            if why:
+                errs.append(f"{fid}: stale evidence: spec/plan changed after gated revision {rev[:10]} "
+                            f"({', '.join(out.split())}); {why}")
     return errs
+
+
+# --- wording notes (owner 2026-12-04, process speed-up item 4) ----------------------------------------------------
+# A spec.md/plan.md edit after the gated revision is accepted without a new gate only when it is wording: the set of
+# FR-/SC- identifiers in spec.md is unchanged, and the feature carries a wording note made by `ledger.py wording`
+# that pinned the git blob hashes of the edited spec.md and plan.md. Any later edit changes a hash and needs a new note.
+REQ_ID_RE = re.compile(r"\b(?:FR|SC)-\d{3,}[a-z]?\b")
+WORDING_DOCS = ("spec.md", "plan.md")
+
+
+def req_ids(text: str | None) -> set[str]:
+    return set(REQ_ID_RE.findall(text or ""))
+
+
+def committed_doc(rev: str, rel: str) -> str | None:
+    rc, out = _git_run(("show", f"{rev}:{rel}"))
+    return out if rc == 0 else None
+
+
+def doc_blob(rel: str) -> str | None:
+    """git blob hash of the working-tree file (equals HEAD:<rel> on a clean tree); None when the file is absent."""
+    if not (ROOT / rel).is_file():
+        return None
+    rc, out = _git_run(("hash-object", "--", rel))
+    return out if rc == 0 else None
+
+
+def id_set_change(f: dict, rev: str) -> str:
+    """'' when spec.md has the same FR-/SC- id set as at the gated revision, else a description of the change."""
+    rel = f"{f['spec_path']}/spec.md"
+    old = committed_doc(rev, rel)
+    if old is None:
+        return f"spec.md is missing at gated revision {rev[:10]}"
+    cur_path = ROOT / rel
+    cur = cur_path.read_text(encoding="utf-8", errors="replace") if cur_path.is_file() else ""
+    a, b = req_ids(old), req_ids(cur)
+    if a == b:
+        return ""
+    added, removed = sorted(b - a), sorted(a - b)
+    return "FR/SC id set changed (" + "; ".join(x for x in (
+        f"added {', '.join(added)}" if added else "", f"removed {', '.join(removed)}" if removed else "") if x) + ")"
+
+
+def wording_drift_problem(f: dict, rev: str) -> str:
+    """Why the spec/plan drift is not an accepted wording change ('' when it is)."""
+    note = f.get("wording_note")
+    if not note:
+        return "a wording-only change needs `ledger.py wording ID --note TEXT`; otherwise re-gate"
+    if note.get("source_revision") != rev:
+        return f"the wording note was made for gated revision {str(note.get('source_revision'))[:10]}, not {rev[:10]}"
+    for doc in WORDING_DOCS:
+        if doc_blob(f"{f['spec_path']}/{doc}") != (note.get("blobs") or {}).get(doc):
+            return f"{doc} was edited after the wording note; a further edit needs a new note"
+    change = id_set_change(f, rev)
+    return change + "; not a wording change, re-gate" if change else ""
+
+
+def cmd_wording(a) -> int:
+    d = load()
+    f = find(d, a.id)
+    note = (a.note or "").strip()
+    if not note:
+        raise SystemExit("wording: --note must not be empty")
+    rev, sp = f.get("source_revision"), f.get("spec_path") or ""
+    if not rev:
+        print(f"REFUSED {a.id}: no gated revision (source_revision) to compare against")
+        return 1
+    if not sp or Path(sp).is_absolute():
+        print(f"REFUSED {a.id}: no repository-relative spec_path")
+        return 1
+    change = id_set_change(f, rev)
+    if change:
+        print(f"REFUSED {a.id}: {change}; a requirement change is not wording: re-gate (or use a new MG ID)")
+        return 1
+    blobs = {doc: doc_blob(f"{sp}/{doc}") for doc in WORDING_DOCS}
+    f["wording_note"] = {"note": note, "source_revision": rev, "blobs": blobs, "utc": now()}
+    f["updated_utc"] = now()
+    save(d)
+    print(f"{a.id}: wording note recorded for spec.md/plan.md at gated revision {rev[:10]}")
+    return 0
 
 
 OWNER_REVIEW = ROOT / "docs" / "lab" / "engineering" / "rounds" / "round2" / "owner-review.md"
@@ -489,6 +578,13 @@ def cmd_set(a) -> int:
     if a.state not in STATES:
         raise SystemExit(f"invalid state {a.state}")
     old = f["state"]
+    if old == "pass" and a.state != "pass":
+        reason = (a.reopen_owner or "").strip()
+        if not reason:
+            print(f"REFUSED {a.id}: is pass; a passed feature is never reopened. Use a new MG ID or the next round for "
+                  f"further work (owner override: --reopen-owner \"<reason>\")")
+            return 1
+        f.setdefault("notes", []).append(f"owner reopen {now()} (pass -> {a.state}): {reason}")
     f["state"] = a.state
     if a.blocker is not None:
         f["blocker"] = a.blocker
@@ -865,7 +961,12 @@ def main() -> int:
     p = sub.add_parser("record"); p.add_argument("id"); p.add_argument("manifest"); p.add_argument("--tests", default=None)
     p.add_argument("--replace", action="store_true", help="drop previously recorded checks/evidence"); p.set_defaults(fn=cmd_record)
     p = sub.add_parser("set"); p.add_argument("id"); p.add_argument("state"); p.add_argument("--blocker"); p.add_argument("--next")
-    p.add_argument("--divergence"); p.add_argument("--note"); p.set_defaults(fn=cmd_set)
+    p.add_argument("--divergence"); p.add_argument("--note")
+    p.add_argument("--reopen-owner", default=None, metavar="REASON",
+                   help="owner override: allow moving a passed feature to another state (reason recorded as a note)")
+    p.set_defaults(fn=cmd_set)
+    p = sub.add_parser("wording", help="accept a wording-only spec/plan edit after the gate (FR/SC ids unchanged)")
+    p.add_argument("id"); p.add_argument("--note", required=True); p.set_defaults(fn=cmd_wording)
     p = sub.add_parser("current"); p.add_argument("id"); p.set_defaults(fn=cmd_current)
     p = sub.add_parser("real"); p.add_argument("id"); p.add_argument("state"); p.add_argument("--note")
     p.add_argument("--evidence"); p.add_argument("--kind", default="real-audio-device"); p.set_defaults(fn=cmd_real)
