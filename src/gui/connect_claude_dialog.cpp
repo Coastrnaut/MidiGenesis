@@ -58,6 +58,24 @@ ConnectClaudeDialog::ConnectClaudeDialog(std::shared_ptr<mg::ai::ClaudeModelsPor
     status_->setWordWrap(true);
     status_->setTextInteractionFlags(Qt::TextSelectableByMouse | Qt::TextSelectableByKeyboard);
     lay->addWidget(status_);
+    // MG-828 (R6-252): shown only after a not-ready local detection (showLocalDetection); never the default button.
+    auto* localRow = new QHBoxLayout();
+    openSettings_ = new QPushButton(tr("Open AI &settings"), this);
+    openSettings_->setObjectName("connectClaudeOpenAiSettings");
+    openSettings_->setAccessibleName(tr("Open AI settings"));
+    openSettings_->setAccessibleDescription(tr("Fix the local model in the AI settings. Nothing is contacted."));
+    openSettings_->setAutoDefault(false);
+    openSettings_->setVisible(false);
+    composeOffline_ = new QPushButton(tr("Compose o&ffline"), this);
+    composeOffline_->setObjectName("connectClaudeComposeOffline");
+    composeOffline_->setAccessibleName(tr("Compose offline"));
+    composeOffline_->setAccessibleDescription(tr("Compose with the studio's own algorithms. No AI provider is contacted."));
+    composeOffline_->setAutoDefault(false);
+    composeOffline_->setVisible(false);
+    localRow->addWidget(openSettings_);
+    localRow->addWidget(composeOffline_);
+    localRow->addStretch();
+    lay->addLayout(localRow);
     auto* row = new QHBoxLayout();
     useOffered_ = new QPushButton(this);
     useOffered_->setObjectName("connectClaudeUseOffered");
@@ -95,11 +113,15 @@ ConnectClaudeDialog::ConnectClaudeDialog(std::shared_ptr<mg::ai::ClaudeModelsPor
     });
     setTabOrder(key_, connect_);
     setTabOrder(connect_, close_);
-    setTabOrder(close_, useOffered_);
+    setTabOrder(close_, openSettings_);
+    setTabOrder(openSettings_, composeOffline_);
+    setTabOrder(composeOffline_, useOffered_);
     setTabOrder(useOffered_, advanced_);
     QObject::connect(connect_, &QPushButton::clicked, this, &ConnectClaudeDialog::startConnect);
     QObject::connect(useOffered_, &QPushButton::clicked, this, &ConnectClaudeDialog::acceptOffered);
     QObject::connect(close_, &QPushButton::clicked, this, &ConnectClaudeDialog::reject);
+    QObject::connect(openSettings_, &QPushButton::clicked, this, &ConnectClaudeDialog::openAiSettingsRequested);
+    QObject::connect(composeOffline_, &QPushButton::clicked, this, &ConnectClaudeDialog::composeOfflineRequested);
     QObject::connect(&watcher_, &QFutureWatcher<mg::ai::ValidationOutcome>::finished, this, &ConnectClaudeDialog::onChecked);
     exposeLabelTextTree(this);
 }
@@ -135,6 +157,14 @@ void ConnectClaudeDialog::setParameterStore(std::shared_ptr<qt::ProviderParamete
 }
 
 QString ConnectClaudeDialog::statusText() const { return status_->text(); }
+
+void ConnectClaudeDialog::showLocalDetection(const QString& sentence) {
+    if (sentence.isEmpty()) return;
+    status_->setText(sentence);
+    status_->setAccessibleDescription(sentence);
+    openSettings_->setVisible(true);
+    composeOffline_->setVisible(true);
+}
 
 void ConnectClaudeDialog::setBusy(bool busy) {
     busy_ = busy;

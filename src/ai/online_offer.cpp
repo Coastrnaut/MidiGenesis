@@ -155,8 +155,15 @@ Status OnlineOfferPolicy::requestSwitch(const ProviderTarget& to, SwitchOrigin o
 OfferSnapshot OnlineOfferPolicy::snapshot() const { return {mode_, choice_, target_}; }
 
 Status OnlineOfferPolicy::withdraw(const OfferSnapshot& before) {
-    (void)before;
-    return Status::fail("offer.not_accepted", "stub (MG-828 test-first)");
+    // MG-828 (R6-252): only the journey's own pending acceptance can be taken back; a connection or a fallback has
+    // its own outcome, and Offered/Offline have nothing to withdraw.
+    if (mode_ != OfferMode::Accepted) return Status::fail("offer.not_accepted", "no pending AI acceptance to withdraw");
+    if (inUse(before.mode) && !before.target)
+        return Status::fail("offer.invalid_snapshot", "the recorded state names no provider for an accepted or connected session");
+    mode_ = before.mode;
+    choice_ = before.choice;
+    target_ = before.target;
+    return okStatus();  // no announcement: nothing moved to offline, the person only took back an acceptance
 }
 
 bool OnlineOfferPolicy::mayAutoResend(RequestOutcome o) { return o == RequestOutcome::NotSent; }

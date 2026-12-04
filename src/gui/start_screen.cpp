@@ -226,6 +226,12 @@ void StartScreenDialog::onOutcome(const ConnectionOutcome& o) {
     auto& p = shell_->onlineOffer();
     switch (o.kind) {
         case ConnectionOutcome::Kind::Cancelled:
+            // MG-828: the flow restored the session as it was before; "Compose offline" chosen inside the flow goes
+            // through the same announced offline path as the button here.
+            if (o.offlineChosen) {
+                composeOffline();
+                return;
+            }
             refresh();
             ai_->setFocus(Qt::OtherFocusReason);
             return;
