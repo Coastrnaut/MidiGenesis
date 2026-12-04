@@ -17,7 +17,9 @@ Commands:
                             refused once the ledger declares `round5` (MG-612: the amendment list is frozen)
   validate                  enforce ledger invariants; exit 1 on any violation
   record ID MANIFEST [--tests REGEX]   attach a gate-run manifest as checks/evidence for a feature
-  set ID STATE [--blocker TEXT] [--next TEXT] [--divergence TEXT]
+  set ID STATE [--blocker TEXT] [--next TEXT] [--divergence TEXT] [--reopen-owner REASON]
+                            a feature that is `pass` is never moved to another state (no reopen: use a new MG ID or
+                            the next round) unless the owner override --reopen-owner gives a reason (recorded as a note)
   current ID                set the active feature
   real ID STATE [--note TEXT]          set optional external real-validation sub-gate state
   summary                   print state counts
@@ -487,6 +489,13 @@ def cmd_set(a) -> int:
     if a.state not in STATES:
         raise SystemExit(f"invalid state {a.state}")
     old = f["state"]
+    if old == "pass" and a.state != "pass":
+        reason = (a.reopen_owner or "").strip()
+        if not reason:
+            print(f"REFUSED {a.id}: is pass; a passed feature is never reopened. Use a new MG ID or the next round for "
+                  f"further work (owner override: --reopen-owner \"<reason>\")")
+            return 1
+        f.setdefault("notes", []).append(f"owner reopen {now()} (pass -> {a.state}): {reason}")
     f["state"] = a.state
     if a.blocker is not None:
         f["blocker"] = a.blocker
@@ -863,7 +872,10 @@ def main() -> int:
     p = sub.add_parser("record"); p.add_argument("id"); p.add_argument("manifest"); p.add_argument("--tests", default=None)
     p.add_argument("--replace", action="store_true", help="drop previously recorded checks/evidence"); p.set_defaults(fn=cmd_record)
     p = sub.add_parser("set"); p.add_argument("id"); p.add_argument("state"); p.add_argument("--blocker"); p.add_argument("--next")
-    p.add_argument("--divergence"); p.add_argument("--note"); p.set_defaults(fn=cmd_set)
+    p.add_argument("--divergence"); p.add_argument("--note")
+    p.add_argument("--reopen-owner", default=None, metavar="REASON",
+                   help="owner override: allow moving a passed feature to another state (reason recorded as a note)")
+    p.set_defaults(fn=cmd_set)
     p = sub.add_parser("current"); p.add_argument("id"); p.set_defaults(fn=cmd_current)
     p = sub.add_parser("real"); p.add_argument("id"); p.add_argument("state"); p.add_argument("--note")
     p.add_argument("--evidence"); p.add_argument("--kind", default="real-audio-device"); p.set_defaults(fn=cmd_real)
