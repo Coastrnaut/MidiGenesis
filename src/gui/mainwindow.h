@@ -127,6 +127,14 @@ public:
     ProviderStudio* providerStudio() { return providerStudio_; }  // MG-292 "Provider studio" dock
     // MG-482: the single provider factory every model request of this window goes through (tests install mocks here).
     qt::ProviderFactory& providerFactory() { return *providerFactory_; }
+    // MG-833 (RP-178 F5-04/F5-05): the spend safety of a studio AI chain. Sets the Provider Studio limits (the stricter of
+    // each with `derived`; no automatic retry) and prices, and, with a song workspace attached, binds the chain's
+    // persistent_budget layer to this window's record-only budget period in the song's provider ledger (every request
+    // recorded before sending, settled after; shown in the Cost and tokens panel). Call after o.claude/o.local are set.
+    void applySpendSafety(qt::ProviderChainOptions& o, const std::string& role, std::optional<mg::ai::BudgetLimits> derived = std::nullopt) const;
+    // Changes whenever applySpendSafety would build a different chain (limits, prices, attached workspace).
+    QString spendSafetyKey() const;
+    const QString& spendPeriod() const { return spendPeriod_; }
     // MG-484: per-role provider routing (offline / provider profile per role, per-task overrides), loaded from the
     // per-user settings at startup. Editing UI and coordinator dispatch arrive with the task DAG (MG-357+, MG-485+).
     const orch::RoutingTable& routingTable() const { return routing_; }
@@ -358,6 +366,7 @@ private:
     ExtensionsDialog* extDialog_ = nullptr;
     std::unique_ptr<qt::ConsentStore> consent_;
     std::shared_ptr<qt::ProviderFactory> providerFactory_ = std::make_shared<qt::ProviderFactory>();  // MG-482
+    QString spendPeriod_;  // MG-833: "studio <UTC start time>Z", one budget period per window
     orch::RoutingTable routing_;  // MG-484
     ConsentPrompter consentPrompter_;
     std::shared_ptr<std::atomic<int>> consentEpoch_ = std::make_shared<std::atomic<int>>(0);

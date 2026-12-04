@@ -75,7 +75,8 @@ ToolOutcome exportMidi(const Json& args, ToolContext& ctx) {
     auto t = resolveTarget(args, ctx);
     if (!t.ok()) return fail(t.error());
     const Composition& c = t.value().project->score;
-    const auto bytes = midi::writeSmf(midi::compositionToSmf(c));
+    midi::SmfExportReport midiReport;  // MG-830: returned as export_report (the lines every CLI MIDI path prints)
+    const auto bytes = midi::writeSmf(midi::compositionToSmf(c, midi::SmfExportVersion::V3, &midiReport));
     if (bytes.size() > kMaxExportBytes)
         return fail("mcp.export.too_large", "the Standard MIDI File exceeds " + std::to_string(kMaxExportBytes) + " bytes; export it from the studio");
     Json r = Json::object();
@@ -87,6 +88,7 @@ ToolOutcome exportMidi(const Json& args, ToolContext& ctx) {
     r["tracks"] = Json(static_cast<std::int64_t>(c.tracks.size()));
     r["notes"] = Json(noteCount(c));
     r["ppq"] = Json(static_cast<std::int64_t>(c.timeMap.ppq()));
+    r["export_report"] = exporter::midiExportReportJson(midiReport);
     r["provenance"] = provenance(t.value());
     return ok(std::move(r));
 }
@@ -206,9 +208,10 @@ void registerExportTools(ToolRegistry& r) {
         "source":{"type":"string","enum":["project","candidate"]},"written_to_disk":{"type":"boolean","enum":[false]}}})");
     const std::vector<std::string> caps{"export.render", "score.read"};
 
-    Json midiOut = parse(R"({"type":"object","required":["format","mime_type","bytes","sha256","base64","tracks","notes","ppq","provenance"],"properties":{
+    Json midiOut = parse(R"({"type":"object","required":["format","mime_type","bytes","sha256","base64","tracks","notes","ppq","export_report","provenance"],"properties":{
         "format":{"type":"string","enum":["smf"]},"mime_type":{"type":"string"},"bytes":{"type":"integer","minimum":0,"maximum":180000},
         "sha256":{"type":"string"},"base64":{"type":"string"},"tracks":{"type":"integer"},"notes":{"type":"integer"},"ppq":{"type":"integer"}}})");
+    midiOut["properties"]["export_report"] = parse(kExportReportSchema);  // MG-830
     midiOut["properties"]["provenance"] = prov;
     addTool(r, "export.midi", "Export a Standard MIDI File",
             "Returns the Standard MIDI File of an opened project or candidate as base64 content in the result (at most 180000 bytes) "

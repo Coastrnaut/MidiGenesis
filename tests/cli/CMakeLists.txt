@@ -250,3 +250,14 @@ if(Python3_EXECUTABLE)
         set_tests_properties(${_name} PROPERTIES PASS_REGULAR_EXPRESSION "cli_option_check: OK" TIMEOUT 600)
     endforeach()
 endif()
+# MG-830 (R6-254, RP-178 F3-04): every CLI MIDI export path (mgl compile, midi-export, generate, midigenesis_ws export and
+# album export) prints the same export report (rewrites, approximated keys) on stderr; clean songs print none and keep
+# their SMF export version 3 bytes.
+if(TARGET midigenesis_ws)
+    add_test(NAME cli.r6_export_report_every_path
+        COMMAND ${CMAKE_COMMAND} "-DMG=$<TARGET_FILE:midigenesis>" "-DWS=$<TARGET_FILE:midigenesis_ws>"
+                "-DFIX=${MG_FIXTURE_DIR}/r6/midi_fidelity" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_export_report_every_path"
+                -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/r6_export_report_every_path.cmake")
+    set_tests_properties(cli.r6_export_report_every_path PROPERTIES PASS_REGULAR_EXPRESSION "r6_export_report_every_path: OK" TIMEOUT 900
+        ENVIRONMENT "QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()

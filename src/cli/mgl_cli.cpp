@@ -15,6 +15,7 @@
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/project.h"
+#include "midigenesis/export/package.h"
 #include "midigenesis/midi/smf.h"
 #include "midigenesis/mgl/compiler.h"
 #include "midigenesis/mgl/decompiler.h"
@@ -317,11 +318,13 @@ int cmdCompile(const Args& a) {
     printDiagnostics(a.positional[0], r.diagnostics);
     if (!r.ok()) return code(mgl::cliExitCode(r.diagnostics));
     const Composition& c = *r.composition;
-    auto st = midi::writeFileAtomic(a.get("out"), midi::writeSmf(midi::compositionToSmf(c)));
+    midi::SmfExportReport midiReport;  // MG-830: the same export report as every MIDI export path (stderr)
+    auto st = midi::writeFileAtomic(a.get("out"), midi::writeSmf(midi::compositionToSmf(c, midi::SmfExportVersion::V3, &midiReport)));
     if (!st) {
         std::cerr << "error: cannot write '" << a.get("out") << "': " << st.error().message << "\n";
         return code(CliExit::Io);
     }
+    exporter::printMidiExportReport(std::cerr, pathToUtf8(pathFromUtf8(a.get("out")).filename()), midiReport);
     if (a.has("project")) {
         auto ps = saveProject(a.get("project"), c);
         if (!ps) {

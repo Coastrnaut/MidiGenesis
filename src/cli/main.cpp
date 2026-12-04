@@ -198,8 +198,10 @@ int cmdGenerate(const Args& a) {
     auto c = gen::composeSong(req.value(), &report);
     if (!c) return fail(6, c.error().message);
     for (const auto& f : report.fallbacks) std::cout << "fallback: " << gen::describeFallback(f.detail, f.track, f.section) << "\n";  // MG-636
-    auto st = midi::writeFileAtomic(a.get("out"), midi::writeSmf(midi::compositionToSmf(c.value())));
+    midi::SmfExportReport midiReport;  // MG-830: the same export report as every MIDI export path (stderr)
+    auto st = midi::writeFileAtomic(a.get("out"), midi::writeSmf(midi::compositionToSmf(c.value(), midi::SmfExportVersion::V3, &midiReport)));
     if (!st) return fail(3, st.error().message);
+    exporter::printMidiExportReport(std::cerr, pathToUtf8(pathFromUtf8(a.get("out")).filename()), midiReport);
     // MG-064 fix (research RP-164 X8): the key is the one the prompt states, or an announced default (never silent).
     std::string keyLine, tempoLine;
     if (a.has("prompt")) {
@@ -625,6 +627,7 @@ int cmdMidiExport(const Args& a) {
         return fail(exitCode, "[" + code + "] " + r.error().message);
     }
     const auto& v = r.value();
+    exporter::printMidiExportReport(std::cerr, v.files.empty() ? std::string() : v.files.front(), v.midiReport);  // MG-830
     std::cout << "midi-export " << v.directory << " stems=" << v.stems << " excluded=" << v.excluded << " keyswitches=" << v.keyswitches
               << " lane_events=" << v.laneEvents << " song_sha256=" << v.songSha256 << "\n";
     return 0;
