@@ -15,3 +15,6 @@ docs/lab/engineering/rounds/round4/panel-reference.md text eol=lf
 # (scripts/source_register_check.py, CTest governance.source_register_duplicates, reports union-merge damage)
 docs/lab/engineering/research/register/** text eol=lf
 docs/lab/engineering/research/source-register.md text eol=lf merge=union
+# MG-651 structural MCP goldens, tool catalogue and pin manifest: LF so the update front end and the tests see one byte form
+tests/fixtures/mcp/interop/* text eol=lf
+tests/fixtures/pins-manifest.json text eol=lf

@@ -223,6 +223,7 @@ add_test(NAME mcp.stdio_bad_grant
 # MG-197: resources and prompts over stdio (2026-07-28): lists, reads, refusals, prompt injection escaped, unsupported methods.
 add_test(NAME mcp.stdio_resources
     COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:midigenesis_mcp> -DVERSION=${PROJECT_VERSION} -DSERVER_ARGS=--verbose -DMIN_STDERR_LINES=3
+            -DTOOLS_CATALOG=${MG_FIXTURE_DIR}/mcp/interop/tools.catalog.txt -DHEADER_DIR=${PROJECT_SOURCE_DIR}/include
             -DINPUT=${MG_FIXTURE_DIR}/mcp/interop/resources_2026-07-28.in.jsonl
             -DEXPECTED=${MG_FIXTURE_DIR}/mcp/interop/resources_2026-07-28.expected.jsonl -DEXPECT_LINES=12
             -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/mcp_stdio_test.cmake")
@@ -233,7 +234,9 @@ add_test(NAME mcp.stdio_grant_project_mutate
 
 # MG-184: process-level MCP stdio interoperability and stdout purity (CMake script mode; every preset).
 set(_mcp_interop "${MG_FIXTURE_DIR}/mcp/interop")
-set(_mcp_stdio_common -DEXE=$<TARGET_FILE:midigenesis_mcp> -DVERSION=${PROJECT_VERSION} -DSERVER_ARGS=--verbose -DMIN_STDERR_LINES=3)
+# MG-651: structural goldens - tools/list through the shared catalogue, header hashes masked (tests/cmake/mcp_stdio_test.cmake).
+set(_mcp_structural -DTOOLS_CATALOG=${MG_FIXTURE_DIR}/mcp/interop/tools.catalog.txt -DHEADER_DIR=${PROJECT_SOURCE_DIR}/include)
+set(_mcp_stdio_common -DEXE=$<TARGET_FILE:midigenesis_mcp> -DVERSION=${PROJECT_VERSION} -DSERVER_ARGS=--verbose -DMIN_STDERR_LINES=3 ${_mcp_structural})
 add_test(NAME mcp.stdio_legacy
     COMMAND ${CMAKE_COMMAND} ${_mcp_stdio_common} -DINPUT=${_mcp_interop}/legacy_2025-11-25.in.jsonl
             -DEXPECTED=${_mcp_interop}/legacy_2025-11-25.expected.jsonl -DEXPECT_LINES=8 -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/mcp_stdio_test.cmake"
@@ -2220,3 +2223,6 @@ if(Python3_FOUND)
              --cli "$<TARGET_FILE:midigenesis>" --lab "${PROJECT_SOURCE_DIR}/docs/lab/songs" --work "${CMAKE_CURRENT_BINARY_DIR}/song_fit_oracle")
     set_tests_properties(oracle.song_fit PROPERTIES PASS_REGULAR_EXPRESSION "song_fit_oracle: OK" TIMEOUT 600)
 endif()
+
+# MG-651 (R6-249) stable goldens: structural MCP oracle, one update path, pin classes, re-pin causes (one include block).
+include("${CMAKE_CURRENT_SOURCE_DIR}/r6/goldens/goldens_tests.cmake")
