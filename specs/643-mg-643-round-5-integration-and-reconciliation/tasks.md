@@ -64,5 +64,5 @@ MVP: US2 + US1 (checked handoff). Then US3 (reconciliation summary). Each task i
 
 ## Phase 8: Convergence
 
-- [ ] T013 Bring docs/lab/engineering/rounds/round5/handoff.md and .autonomy/evidence/MG-643/README.md current for the frozen Round 5 scope (31 of 32 pass, owner holds, record-time commands) and prove with a scratch ledger copy that scripts/final_reconcile.py reports complete and scripts/round5_handoff_check.py stays OK once MG-643 is pass per plan: Design 4 (partial)
+- [X] T013 Bring docs/lab/engineering/rounds/round5/handoff.md and .autonomy/evidence/MG-643/README.md current for the frozen Round 5 scope (31 of 32 pass, owner holds, record-time commands) and prove with a scratch ledger copy that scripts/final_reconcile.py reports complete and scripts/round5_handoff_check.py stays OK once MG-643 is pass per plan: Design 4 (partial)
 - [ ] T014 Merge main, build Release and run the full Release ctest; save the log under .autonomy/evidence/MG-643/ per plan: Design 4 (partial)
