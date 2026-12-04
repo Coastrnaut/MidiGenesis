@@ -45,6 +45,8 @@ artifacts under `specs/` were left as written; they name the old paths as they w
 | `docs/guides/owner-validation.md` | `docs/lab/owner/owner-validation.md` | Owner-only hardware and installation checks (read by `governance.owner_scripts`, `owner_walkthrough`, `final_reconcile`) |
 | `docs/guides/listening-loop.md` | `docs/lab/owner/listening-loop.md` | Owner blind listening loop (BLIND-LISTENING-R5 procedure) |
 | `docs/guides/regression-and-ci.md` | `docs/lab/engineering/process/regression-and-ci.md` | Regression gates and CI evidence process (MG-570) |
+| `docs/catalog/integration.md` | `docs/lab/catalog/integration.md` | Generated catalog integration report (MG-252; `catalog_tool integration-report`, `catalog.integration`) |
+| `docs/catalog/semantic-diversity.md` | `docs/lab/catalog/semantic-diversity.md` | Generated multi-seed diversity report (MG-253; `catalog_tool diversity-report`, `catalog.semantic_diversity`) |
 
 Kept in `docs/` because users or developers read them: `docs/licenses/THIRD_PARTY_NOTICES.md` (installed with the
 package) and `docs/licenses/dependencies.json` (named in package manifests and the SBOM), the guides, MGL, MCP,
