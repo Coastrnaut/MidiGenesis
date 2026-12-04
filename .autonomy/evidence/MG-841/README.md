@@ -14,3 +14,11 @@ shadow-gate.md for the shadow gate the lead runs.
 | named-tests.log | ctest --preset windows-msvc-release -R <the three named tests> -j 8: 3/3 | 0 | e6054165e5781fabed8da69ff75c9efd21247129b3b9a3cbb892573b3eb42ae4 |
 | portability-grep.log | grep for cmd/powershell/Win32 calls in cmake/gate.cmake and tests/r6/gate_workflow (none) | 0 | 292c1a7716428bee0ec722c091a5d7cc3ccf706577edbb381a231abe4d1f8960 |
 | shadow-gate.md | shadow-gate commands, comparison, evidence plan and the prepared run-gates.ps1 switch | - | c25c802a28aa6597e2aa7d29b36a047fdbbbb29571d49e7770a5d654273ea7b5 |
+
+## Final run after the last merge of main (fed79d96, merge commit 6e38df26)
+
+| File | Command | Exit | sha256 |
+|---|---|---|---|
+| build-release-final.log | cmake --build --preset windows-msvc-release -j 8 (below normal) | 0 | b33e34d442502ee091edd35922ea59c9d466378b39e22bce4186beeb312e58cf |
+| release-full-final.log | ctest --preset windows-msvc-release -j 8 (below normal): 1293/1294; test_studio_pages failed under load (GUI test, not touched here) | 8 | e0aefd0c8f25589b74b1ada3b101c952f30f754ce808bda2c7fe814ecc6d7843 |
+| release-rerun-final.log | ctest --preset windows-msvc-release -R "^test_studio_pages$" alone: 1/1 | 0 | 2dcd9e861c5f2d2fb1716358e3e607d64acbde0bbb50c1948281ea79edba9415 |
