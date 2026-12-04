@@ -54,10 +54,10 @@ command) before the command it guards exists. Existing suites named as prefixes 
 ## Phase 6: Polish and evidence
 
 - [X] T024 Extend the portability scan of tests/ledger_cpp/negative.cmake to the new files (no `windows.h`, `cmd /c`, `powershell`) and keep `governance.r6_ledger_cpp_negative` green
-- [ ] T025 Test-count check: `ctest --preset windows-msvc-release -N -R "^(governance\.r6_ledger_cpp_record_diff|governance\.r6_ledger_cpp_set_diff|governance\.r6_ledger_cpp_lint_diff)"` gives Total Tests: 3; record the `ctest -N` diff (only the three new names added) in `.autonomy/evidence/MG-838/parity.md`
-- [ ] T026 Run the named tests (`R6RX` form of P5) and `^governance\.r6_ledger_cpp_` in windows-msvc-release; core-release build and tests skipped (B6, gate covers)
-- [ ] T027 Write `.autonomy/evidence/MG-838/ledger-diff.md` (the three reports), `parity.md` (command, test, result) and the run records (command, exit code, log sha256, revision); confirm the live ledger SHA-256 is unchanged
-- [ ] T028 Checklist count 0 (`grep -c "\- \[ \]" checklists/*.md`), merge main, full Release ctest, final report (P9)
+- [X] T025 Test-count check: `ctest --preset windows-msvc-release -N -R "^(governance\.r6_ledger_cpp_record_diff|governance\.r6_ledger_cpp_set_diff|governance\.r6_ledger_cpp_lint_diff)"` gives Total Tests: 3; record the `ctest -N` diff (only the three new names added) in `.autonomy/evidence/MG-838/parity.md`
+- [X] T026 Run the named tests (`R6RX` form of P5) and `^governance\.r6_ledger_cpp_` in windows-msvc-release; core-release build and tests skipped (B6, gate covers)
+- [X] T027 Write `.autonomy/evidence/MG-838/ledger-diff.md` (the three reports), `parity.md` (command, test, result) and the run records (command, exit code, log sha256, revision); confirm the live ledger SHA-256 is unchanged
+- [X] T028 Checklist count 0 (`grep -c "\- \[ \]" checklists/*.md`), merge main, full Release ctest, final report (P9)
 
 ## Dependencies
 
