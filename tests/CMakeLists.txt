@@ -1570,6 +1570,8 @@ if(Python3_FOUND)
     include("${CMAKE_CURRENT_SOURCE_DIR}/round4_research.cmake")
     # Round 5 research notes (MG-613 onward).
     include("${CMAKE_CURRENT_SOURCE_DIR}/round5_research.cmake")
+    # MG-650 (R6-247) claims-code alignment checks (README, engines guide, MG-215 amendment).
+    include("${CMAKE_CURRENT_SOURCE_DIR}/r6/claims_docs/claims_docs.cmake")
 endif()
 
 # Catalog fixture/doc generator (explicit developer tool, not a test).
