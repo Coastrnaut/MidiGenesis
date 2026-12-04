@@ -359,10 +359,10 @@
      "answer_type": "c"
     },
     {
-     "finding": "missed_contrary: Parncutt 2021 and Koops 2018 (chord-label ambiguity), unread",
-     "response": "No open-access full text; not verified, so not merged. Label ambiguity is conceded from read sources (MPB single annotator, NCT multiple valid readings, DeepChoir labels not authoritative, Reed).",
-     "action": "recorded as unread leads only; label validity added to revised_text",
-     "answer_type": "b"
+     "finding": "missed_contrary: Parncutt 2021 and Koops 2018 (chord-label ambiguity)",
+     "response": "Koops et al. 2018 read 2026-12-04 (CC BY publisher PDF, Sec 2.2, Fig. 2, p. 933) and merged as an indirect contrary: four expert annotators agreed only 0.76 on chord roots and about 0.73 on major/minor, and 0.77 with the Billboard consensus (as low as 0.19 for some songs); audio transcription by ear, not symbolic. Parncutt 2021 stays unread (no open access). Label ambiguity was already conceded from read sources (MPB single annotator, NCT multiple valid readings, DeepChoir labels not authoritative, Reed).",
+     "action": "Koops merged as indirect contrary (redteam-C15.json, screening-redteam-C15.csv); label validity already in revised_text; Parncutt remains an unread lead",
+     "answer_type": "c"
     },
     {
      "finding": "additional red-team evidence: Lehmkuhl et al. 2025",
@@ -629,9 +629,9 @@
      "answer_type": "c"
     },
     {
-     "finding": "missed_contrary: Tomasevic et al. 2021 (pattern-annotator agreement), unread",
-     "response": "No open-access full text; not verified or merged. The ground-truth concern is partly carried by Wang et al.'s own metric-limitation statement.",
-     "action": "recorded as an unread lead in screening",
+     "finding": "missed_contrary: Tomasevic et al. 2021 (pattern-annotator agreement)",
+     "response": "Read 2026-12-04 (CC BY version, University of Ljubljana repository, Sec 4.1, pp. 201-202) and merged as a direct contrary: pairwise F1 between annotators was 0.61/0.63 at a 5-crotchet tolerance and 0.40 at 1 crotchet, so the ground truth for transformed pattern occurrences is annotator-dependent. It bears on discovering occurrences without a known plan, not on checking a motif the system planned itself, so R2 stays narrowed rather than conceded; Wang et al.'s metric-limitation statement carries the same concern.",
+     "action": "Tomasevic merged as direct contrary (redteam-C15.json, screening-redteam-C15.csv); R2 verdict unchanged (narrow)",
      "answer_type": "c"
     },
     {
@@ -1376,7 +1376,7 @@
    "how_it_compares": "Learned theme conditioning versus MidiGenesis's explicit THEME transformations; both measure theme recurrence."
   }
  ],
- "gaps": "No accessible full-text evidence that register constraints reduce collisions in generated music (Huron 2001 paywalled). Temperley (2007) not read. Pattern-discovery metrics have known precision issues. Most evidence is pop/jazz/classical Western corpora; register evidence is orchestral perception from one lab. Red team RP-152: no human-referenced per-style target bands are set (MidiGenesis bands are self-calibrated); no study measures segregation under single-timbre MIDI playback; Parncutt 2021, Koops 2018, Tomasevic 2021 and Huron 1989 are unread (no open access).",
+ "gaps": "No accessible full-text evidence that register constraints reduce collisions in generated music (Huron 2001 paywalled). Temperley (2007) not read. Pattern-discovery metrics have known precision issues. Most evidence is pop/jazz/classical Western corpora; register evidence is orchestral perception from one lab. Red team RP-152: no human-referenced per-style target bands are set (MidiGenesis bands are self-calibrated); no study measures segregation under single-timbre MIDI playback; Parncutt 2021 and Huron 1989 are unread (no open access); Koops 2018 and Tomasevic 2021 were read and merged as contraries on 2026-12-04.",
  "wording_log": [
   "2026-12-03 lead pass: C15-R1 note (Genchel paraphrase) and C15-R3 note (one generator family) revised; Genchel contrary bearing corrected; from review-round2-C15-C16-C18-C19.json",
   "2026-12-03 RP-096 (lead decision): narrowed to the studied generator family per round-2 review (C15-R3 revised_text: \"unconstrained generators tend to lack\" -> \"the one unconstrained generator family studied (the Jazz Transformer ...) fell short of\")",
@@ -1400,7 +1400,8 @@
   "2026-12-03 RP-097 (round 5, review-round5-C15): no C15-R4 wording change; answer_type added to every redteam_response item; DeepBach directness_note \"Awaiting re-review.\" removed",
   "2026-12-03 RP-132 (round 5, review-round5-C15): claim-level strongest_counterargument response band sentence \"the pop chord-tone band (0.81-0.97) sits above Choi's 71.42% and NCT's about 89% (compared like for like; MPB MAI is not a chord-tone ratio, corrected per review-round4-C15).\" -> proposed_r1_band_response; answer_type c added",
   "2026-12-03 code alignment (paper-code-mismatches, origin/main 753a1b38) RP-132 item 17 C15-R2.argument_note: replaced; previous wording: \"(MG-630)\"",
-  "2026-12-03 RP-095/RP-096 (round 6, review-round6-C15): C15-R2 argument_note '(MG-630, merged, not yet gated)' -> '(MG-630)' (gated 20261203T181655Z) and '; Within' -> '; within'; C15-R3 Chen locator 'Sec III-B and IV-D' -> 'Sec IV-B to IV-D'; C15-R3 round-5 redteam_response response 'Chen locator adds Sec III-B/IV-D, Table I' -> 'Chen locator adds Sec IV-B to IV-D, Table I (Sec III-B corrected per review-round6-C15)'; C15-R3 round-4 redteam_response response 'Chen re-read (Sec III-B, IV-D Table I, IV-E Fig. 10, Sec V)' -> 'Chen re-read (Sec IV-B to IV-D, Table I, IV-E Fig. 10, Sec V; III-B corrected per review-round6-C15)'"
+  "2026-12-03 RP-095/RP-096 (round 6, review-round6-C15): C15-R2 argument_note '(MG-630, merged, not yet gated)' -> '(MG-630)' (gated 20261203T181655Z) and '; Within' -> '; within'; C15-R3 Chen locator 'Sec III-B and IV-D' -> 'Sec IV-B to IV-D'; C15-R3 round-5 redteam_response response 'Chen locator adds Sec III-B/IV-D, Table I' -> 'Chen locator adds Sec IV-B to IV-D, Table I (Sec III-B corrected per review-round6-C15)'; C15-R3 round-4 redteam_response response 'Chen re-read (Sec III-B, IV-D Table I, IV-E Fig. 10, Sec V)' -> 'Chen re-read (Sec IV-B to IV-D, Table I, IV-E Fig. 10, Sec V; III-B corrected per review-round6-C15)'",
+  "2026-12-04 RP-152 T015: Koops et al. 2018 (indirect, R1) and Tomasevic et al. 2021 (direct, R2) read in open full text and merged as contraries; R1 and R2 red-team responses, gaps and unread_leads updated; verdicts unchanged"
  ],
  "redteam_response": {
   "rp": "RP-152",
@@ -1418,8 +1419,6 @@
   },
   "unread_leads": [
    "Parncutt 2021",
-   "Koops et al. 2018",
-   "Tomasevic et al. 2021",
    "Huron 1989 (sought round 4: publisher PDF only, HTTP 403, no OA)"
   ],
   "merged": "12 contrary or link entries with merged_from \"redteam-RP-152\" and the DeepBach directness change were re-reviewed in review-round4-C15: DeepChoir, Wang-Kuo-Su, Yin, Li, Jhang, Ji and Lehmkuhl verified (Ji and Lehmkuhl with corrections), Music Transformer and Disbergen accurate in part (corrected), Chen et al. 2019 and Popescu et al. 2021 partial and not counted, DeepBach direct accepted.",

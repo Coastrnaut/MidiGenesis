@@ -213,7 +213,7 @@ milakis2012-harmonic-10.1007_s12220-012-9322-4,Harmonic Analysis on Chord Arc Do
 merlini2026-architectural-10.26434_chemrxiv.15004677_v1,Architectural Disagreement as a Detector of Representation Ambiguity in Molecular Property Prediction,2026,R1,irrelevant,exclude,off-topic for this reason
 hsiao2019-ambiguity-10.2139_ssrn.3880731,"Ambiguity, Investor Disagreement, and Expected Stock Returns",2019,R1,irrelevant,exclude,off-topic for this reason
 anon2024-4-10.51644_9781771126366-007,§4. The Harmonic Scheme of Chord-types,2024,R1,irrelevant,exclude,off-topic for this reason
-koops2018-automatic-10.1007_s00521-018-3703-y,Automatic chord label personalization through deep learning of shared harmonic interval profiles,2018,R1,opposes,exclude,openalex verified 2026-12-04: W2890600644; OpenAlex lists a hybrid open-access publisher copy not read in this pass; the row stays excluded pending a full-text check
+koops2018-automatic-10.1007_s00521-018-3703-y,Automatic chord label personalization through deep learning of shared harmonic interval profiles,2018,R1,opposes,include,
 goh2013-estimating-10.1016_j.acha.2012.04.004,"Estimating maxima of generalized cross ambiguity functions, and uncertainty principles",2013,R1,irrelevant,exclude,off-topic for this reason
 lefortnd-label-10.70675_6de072beza1acz41ffzbcbdzb4103d751759,Label ambiguity in crowdsourcing for classification and expert feedback,,R1,irrelevant,exclude,off-topic for this reason
 anon2025-x-10.54499_2024.02597.bd,,2025,R2,irrelevant,exclude,off-topic for this reason
@@ -267,7 +267,7 @@ anthony2026-forensic-10.5281_zenodo.19698993,Forensic Audit and Cryptographic Li
 anthony2026-forensic-10.5281_zenodo.19698994,Forensic Audit and Cryptographic Lineage Analysis: The Expropriation of Sovereign Infrastructure and Memetic Assets,2026,R2,irrelevant,exclude,off-topic for this reason
 tomasevic2023-exploring-10.4324_9781003457541-9,Exploring annotations for musical pattern discovery gathered with digital annotation tools,2023,R2,opposes,exclude,no open-access full text reachable (openalex verified 2026-12-04: W4386350141; oa_status closed; publisher copy not open)
 xue2026-scene-10.1117_12.3106881,Scene evaluation of English teaching video images based on active-learning annotation algorithm,2026,R2,irrelevant,exclude,off-topic for this reason
-tomasevic2021-exploring-10.1080_17459737.2021.1943026,Exploring annotations for musical pattern discovery gathered with digital annotation tools,2021,R2,opposes,exclude,openalex verified 2026-12-04: W3187543148; OpenAlex lists a hybrid open-access publisher copy not read in this pass; the row stays excluded pending a full-text check
+tomasevic2021-exploring-10.1080_17459737.2021.1943026,Exploring annotations for musical pattern discovery gathered with digital annotation tools,2021,R2,opposes,include,
 lartillot2002-generalized-10.1007_3-540-36182-0_39,Generalized Musical Pattern Discovery by Analogy from Local Viewpoints,2002,R2,supports,exclude,"supports the reason; counted for base rate, not needed for opposing case"
 zheng2009-a-10.1109_fskd.2009.369,A Novel Graph-Based Image Annotation Refinement Algorithm,2009,R2,irrelevant,exclude,off-topic for this reason
 li2021-automatic-10.1016_j.patrec.2021.09.011,Automatic Annotation Algorithm of Medical Radiological Images using Convolutional Neural Network,2021,R2,irrelevant,exclude,off-topic for this reason

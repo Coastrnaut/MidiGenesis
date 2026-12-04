@@ -7,7 +7,7 @@
   "docs/lab/paper/scope.md",
   "docs/lab/paper/ledger.json RP-152 title and acceptance"
  ],
- "search_conditions": "OpenAlex refused every call (HTTP 429 daily_budget); no funds added, so openalex fields are null. Preregistered queries ran on Crossref (Europe PMC added for four R4 queries) with DataCite as a second stream; supplementary queries were preregistered in a still-blind spec amendment and run on Crossref. Ranking was poor, so most screened rows are off-topic. Identity follow-up 2026-12-03 (T014): OpenAlex was reachable with the authenticated key, so every included item now carries its OpenAlex work ID (DOI lookup; arXiv-only items via the DataCite arXiv DOI 10.48550/arxiv.<id> inside OpenAlex); the search counts above are unchanged. Re-check 2026-12-04 (authenticated OpenAlex, by work id): 11/11 evidence IDs agree with the recorded title, year and DOI (Shih et al. W3213549365 is 2022 in OpenAlex vs 2023 recorded, as noted). The 11 screening rows excluded as OpenAlex-down now carry OpenAlex IDs: 9 are closed access; koops2018 (W2890600644) and tomasevic2021 (W3187543148) have hybrid open-access publisher copies not yet read, so they stay excluded pending a full-text check; base rates unchanged.",
+ "search_conditions": "OpenAlex refused every call (HTTP 429 daily_budget); no funds added, so openalex fields are null. Preregistered queries ran on Crossref (Europe PMC added for four R4 queries) with DataCite as a second stream; supplementary queries were preregistered in a still-blind spec amendment and run on Crossref. Ranking was poor, so most screened rows are off-topic. Identity follow-up 2026-12-03 (T014): OpenAlex was reachable with the authenticated key, so every included item now carries its OpenAlex work ID (DOI lookup; arXiv-only items via the DataCite arXiv DOI 10.48550/arxiv.<id> inside OpenAlex); the search counts above are unchanged. Re-check 2026-12-04 (authenticated OpenAlex, by work id): 11/11 evidence IDs agree with the recorded title, year and DOI (Shih et al. W3213549365 is 2022 in OpenAlex vs 2023 recorded, as noted). The 11 screening rows excluded as OpenAlex-down now carry OpenAlex IDs: 9 are closed access; koops2018 (W2890600644) and tomasevic2021 (W3187543148) have hybrid open-access CC BY copies. Full-text follow-up 2026-12-04: both read and included (koops2018 R1 opposes, indirect; tomasevic2021 R2 opposes, direct); screening stances are unchanged, so base rates are unchanged (R1 supplementary opposes 2, R2 preregistered opposes 3); verdicts unchanged (R1 stands, R2 narrow).",
  "preregistered_queries": {
   "R1": [
    "chord conditioned melody generation evaluation",
@@ -205,13 +205,35 @@
      "bearing": "Recent direct evidence that objective symbolic metrics are partial proxies; C15 measures should be called guards.",
      "limitations": "Only 5 listening participants; workshop paper; piano only; not chord-relative measures specifically.",
      "openalex_note": "resolved 2026-12-03 with the authenticated key via OpenAlex works/doi:10.48550/arxiv.2511.07268: title exact, 2025, first author Jonathan Lehmkuhl; DataCite 10.48550/arxiv.2511.07268 confirms (title exact, 2025, 6 creators)"
+    },
+    {
+     "work_key": "koops2018-automatic-10.1007_s00521-018-3703-y",
+     "title": "Automatic chord label personalization through deep learning of shared harmonic interval profiles",
+     "authors": "Hendrik Vincent Koops, W. Bas de Haas, Jeroen Bransen, Anja Volk",
+     "year": 2018,
+     "venue": "Neural Computing and Applications 32:929-939 (issue 2020; online 2018), CC BY",
+     "doi": "10.1007/s00521-018-3703-y",
+     "arxiv": null,
+     "openalex": "W2890600644",
+     "url": "https://doi.org/10.1007/s00521-018-3703-y",
+     "pdf_path": "docs/lab/pdf/c15-redteam/koops2018.pdf",
+     "cache_sha256": "9e863feb3a08dfd8f3085064a53e93dfeccde8ce414cccdc497497bb35b70bab",
+     "locator": "Sec 2.2 and Fig. 2 (p. 933); C:maj vs C:maj7 example Sec 1.1 (p. 930)",
+     "method": "Chordify Annotator Subjectivity Dataset: 50 Billboard songs each transcribed by ear from audio by four expert annotators (two guitarists, two pianists, 15-20 years of experience); pairwise agreement with the standard MIREX chord-overlap measures, and agreement of each annotator with the Billboard consensus annotation (summarising Koops et al. 2019, their ref. 16).",
+     "finding": "Mean pairwise agreement among the experts was 0.76 (sd 0.19) for roots and about 0.73 (sd 0.2) for major/minor labels, falling as label granularity rises; agreement with the Billboard consensus was 0.77 (sd 0.16) for roots, as low as 0.19 for some songs, and annotators did not agree more with the consensus than with each other. Whether a melody B over C-E-G belongs to the chord (C:maj7) or not (C:maj) is an annotator choice.",
+     "quote": "there is low agreement between the annotators, and lower agreement with increased chord-label granularity",
+     "direct": false,
+     "music_domain": true,
+     "bearing": "Supports the label-dependence half of the R1 negation: about a quarter of expert root labels differ, so a chord-tone ratio computed against one labelling is not a listener-independent quantity. MidiGenesis authors its chords symbolically, so the label is fixed by the plan rather than inferred; the ambiguity then moves to whether listeners hear the planned chord (the paper's own C:maj vs C:maj7 example changes whether a melody B counts as a chord tone).",
+     "limitations": "Audio transcription by ear of popular recordings, not symbolic generation (indirect under the C15 convention); four annotators, 50 songs; the agreement figures summarise the authors' earlier study; the 'majmin' value is printed as '73' in the text and read as 0.73.",
+     "openalex_note": "openalex verified 2026-12-04: W2890600644 (title exact, 2018, doi:10.1007/s00521-018-3703-y, first author Hendrik Vincent Koops); oa_status hybrid, cc-by publisher PDF read"
     }
    ],
    "audit": {
     "missed_contrary": [
      "wu2023-deepchoir (Sec 3.3, Fig. 6, p. 4): the most direct evidence in the screened corpus that a controllable chord-tone measure moves against listener ratings past h=0.6; absent from C15.json, screening-C15.csv and the node. Stronger than the Yeh 'too conservative' observation because it has listener ratings across a dose of the control.",
      "ji2023-survey (Sec 6 p. 65; Sec 6.2 p. 74): field-level statement that objective metrics lack correlation with human judgement; not cited for C15.",
-     "parncutt2021-the-10.1177_10298649211062934 and koops2018-automatic-10.1007_s00521-018-3703-y (chord-root ambiguity; chord-label disagreement): screened as opposing but not read (no open access); label ambiguity is partly covered by the MPB/NCT caveats."
+     "parncutt2021-the-10.1177_10298649211062934 and koops2018-automatic-10.1007_s00521-018-3703-y (chord-root ambiguity; chord-label disagreement): screened as opposing; Parncutt not read (no open access); label ambiguity is partly covered by the MPB/NCT caveats. Follow-up 2026-12-04: Koops read (CC BY publisher PDF) and included as indirect evidence (Sec 2.2, Fig. 2, p. 933: expert root agreement 0.76, majmin about 0.73)."
     ],
     "cherry_picking": [
      "Choi et al. (doi:10.1109/access.2021.3065831) Table 2: human data 71.42% vs conditioned model 72.53%, i.e. matching a human reference, not exceeding it. Consistent with the band reading, but it must not be read as showing that more is better."
@@ -298,13 +320,35 @@
      "bearing": "Implicit learned structure can produce motif recurrence and variation; explicit plans are one route, not the only one, so C15 must not imply necessity.",
      "limitations": "Qualitative motif analysis of selected samples; recurrence not quantified; preference not structure-specific.",
      "openalex_note": "resolved 2026-12-03 with the authenticated key via OpenAlex works/doi:10.48550/arxiv.1809.04281: title exact, 2018, first author Cheng-Zhi Anna Huang; DataCite 10.48550/arxiv.1809.04281 confirms (title exact, 2018, 10 creators)"
+    },
+    {
+     "work_key": "tomasevic2021-exploring-10.1080_17459737.2021.1943026",
+     "title": "Exploring annotations for musical pattern discovery gathered with digital annotation tools",
+     "authors": "Darian Tomasevič, Stephan Wells, Iris Yuping Ren, Anja Volk, Matevž Pesek",
+     "year": 2021,
+     "venue": "Journal of Mathematics and Music 15(2):194-207, CC BY",
+     "doi": "10.1080/17459737.2021.1943026",
+     "arxiv": null,
+     "openalex": "W3187543148",
+     "url": "https://doi.org/10.1080/17459737.2021.1943026",
+     "pdf_path": "docs/lab/pdf/c15-redteam/tomasevic2021.pdf",
+     "cache_sha256": "a4c2d71bd7a31425ba7d446e65f9bdee8d584a9934da35ee4061a6dbc5a75590",
+     "locator": "Sec 2.2-2.4 (pp. 197-198); Sec 3.1 (p. 199); Sec 4.1 and Fig. 2 (pp. 201-202); Sec 6 (pp. 205-206)",
+     "method": "39 annotators (26 with the ANOMIC piano-roll tool, split into 14 musicians and 12 non-musicians; 13 music students from three study programmes with the PAF sheet-music tool) marked 1155 patterns in six monophonic excerpts (Bach, Beethoven, Haydn, Mozart; HEMAN pieces); pairwise F1 with boundary tolerance T of 5 crotchets (and 1), plus feature distributions.",
+     "finding": "Mean pairwise F1 within ANOMIC groups was 0.61 (musicians) and 0.63 (non-musicians) at T=5 crotchets, falling to 0.47 and 0.38 (0.40 overall) at T=1; among the PAF experts only one strong agreement (F1>0.95) crossed study programmes. The authors conclude that tools, instructions and musical background strongly shape the annotated patterns.",
+     "quote": "a major influence of the annotation tools, instructions, and the musical background of participants",
+     "direct": true,
+     "music_domain": true,
+     "bearing": "The human reference for 'which patterns recur' is itself unstable (F1 0.40-0.63 between annotators on monophonic excerpts), so accuracy figures for discovering transformed occurrences without a known template carry reference uncertainty on top of algorithm error. It does not bear on verifying instances of a motif the system itself planned, which needs no annotator.",
+     "limitations": "Six short monophonic excerpts; exploratory comparison with different instructions per tool (occurrence matching only in ANOMIC); averages include missing annotations as zero; annotation of salient patterns, not of generated music. Direct only under the C15 convention (measured on symbolic music).",
+     "openalex_note": "openalex verified 2026-12-04: W3187543148 (title exact, 2021, doi:10.1080/17459737.2021.1943026, first author Darian Tomasevič); oa_status hybrid; publisher PDF link served a bot check (not bypassed), CC BY published version read from the University of Ljubljana repository (repozitorij.uni-lj.si IzpisGradiva id=141157, Dokument id=162086)"
     }
    ],
    "audit": {
     "missed_contrary": [
      "wang2025-motif (Table 4 p. 364; p. 366): current motif-discovery accuracy on symbolic polyphony (occurrence F1 0.372; oracle 0.468) and a stated metric limitation; the paper relies on SIARCT-CFP 2013 for detection and does not cite this.",
      "huang2018-musictransformer (Sec 4, Fig. 4, p. 8): implicit motif recurrence and variation without a plan; the paper screened it out ('not tied to explicit plans'), which is exactly why it bears on R2 as an alternative route.",
-     "tomasevic2021-exploring-10.1080_17459737.2021.1943026: limited agreement among pattern annotators (abstract only, not open access), questioning ground truth for 'transformed occurrences'."
+     "tomasevic2021-exploring-10.1080_17459737.2021.1943026: limited agreement among pattern annotators, questioning ground truth for 'transformed occurrences'. Follow-up 2026-12-04: read in full (CC BY repository copy) and included as direct evidence (Sec 4.1, pp. 201-202: pairwise F1 0.61/0.63 at 5 crotchets, 0.40 at 1 crotchet)."
     ],
     "cherry_picking": [
      "SIARCT-CFP (ismir:2013-161) is used as support for detecting transformed recurrences although exact discovery covered half the pieces and its own Sec 4 warns of false positives: a favourable reading of a 2013 method when 2025 results remain low."
