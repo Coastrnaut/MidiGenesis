@@ -22,7 +22,7 @@
 **Independent test**: `python -I tests/r6/holdout_sealed/check_holdout_sealed.py --self-test` and repository mode.
 
 - [ ] T005 [US1] Self-test cases (fail first): valid 72-line file passes; changed file line, missing line, wrong count (71/73), unsorted paths, duplicate path, duplicate hash, wrong set hash, backslash or absolute path, uppercase hex, extra blank line, missing hash file → each fails naming the defect; in tests/r6/holdout_sealed/check_holdout_sealed.py
-- [ ] T006 [US1] Implement hash-file parsing per contracts/sealed-sha256-format.md ("Exactly 30 paths `briefs/brief-NN.md`, 30 `sidecars/brief-NN.targets.json`, 12 `songs/song-NN.mgl`"; set = sha256 of "\n".join(file_lines)) and the optional file-against-hash comparison when the holdout root exists (skip printed otherwise; a planted mismatch fails) in tests/r6/holdout_sealed/check_holdout_sealed.py
+- [ ] T006 [US1] Implement hash-file parsing per contracts/sealed-sha256-format.md ("Exactly 30 paths `briefs/brief-NN.md`, 30 `sidecars/brief-NN.targets.json`, 12 `songs/song-NN.mgl`"; set = sha256 of "\n".join(file_lines)) and the optional file-against-hash comparison plus sidecar schema validation when the holdout root exists (skip printed otherwise; a planted mismatch or invalid sidecar fails) in tests/r6/holdout_sealed/check_holdout_sealed.py
 - [ ] T007 [US1] Write the seal helper tests/r6/holdout_sealed/seal_holdout.py: checks counts and names, validates every sidecar against the schema (stdlib subset validator; length_bars value equals the sum of section bars; brief_id equals the file stem), writes tests/fixtures/r6/holdout/sealed.sha256, prints the verification summary as JSON
 
 ## Phase 4: User Story 3 - brief-target schema (P2; written before any holdout file)
