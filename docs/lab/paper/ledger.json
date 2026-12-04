@@ -3356,6 +3356,17 @@
    "evidence": [],
    "blockers": [],
    "spec": "specs/rp-173-r5-traceability"
+  },
+  {
+   "id": "RP-174",
+   "title": "Source register duplicate-id validator spec (RP-167 P3): JSON Lines or one-file-per-entry layout for docs/lab/engineering/research/sources.json, merge=union for source-register.md, duplicate rules, messages, exit codes and a replay plan over the 117 historic conflicting merges",
+   "kind": "engineering-support",
+   "priority": "P1",
+   "acceptance": "docs/lab/eng-support/source-register-validator-spec.md: inputs, layout decision with migration steps, duplicate rules (id, DOI, arXiv id, normalized title) with exact messages and exit codes, positive and negative fixtures, a replay result over the historic merges measured with git merge-tree, acceptance tests engineering can implement",
+   "status": "in_progress",
+   "evidence": [],
+   "blockers": [],
+   "spec": "specs/rp-174-source-register-validator"
   }
  ],
  "baseline_note": "Pinned 2026-12-03 at origin/main 6e97dd06 (previous value aa2f8a9c did not match docs/research.md, which names 00e82f9b; changes since 00e82f9b are listed in baseline.md).",
