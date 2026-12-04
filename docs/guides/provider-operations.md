@@ -14,7 +14,8 @@ For a task-oriented overview (local or cloud, modes, role routing, what is saved
 
 Every part of the studio that can ask a model uses the same pipeline from one shared provider factory: Compose
 with a model plan (Claude or the local server), the composer session (and the orchestration coordinator it
-drives), the provider studio's Check status, and the Models panel's connection test. The developer smoke and
+drives), the provider studio's Check status, and the Models panel's connection test (the Models panel is the
+*AI providers > Setup* tab in the default studio; *View > Panels > Models* opens it). The developer smoke and
 hybrid-run tools use it too. Each request passes these layers, in this order:
 
 1. **Validation.** Malformed requests stop here, before anything is counted or sent. Malformed tool calls in an
@@ -136,7 +137,9 @@ Errors are typed, and none of them repeats the key:
 Other features reuse the flow through `mg::gui::ConnectClaudeDialog::forStudio()` or, without a window, through the
 Qt-free `mg::ai::ClaudeConnector` with the service ports `mg::qt::HttpClaudeModelsPort` and
 `mg::qt::StudioConnectCommitPort`. The tests use a scripted mock transport, labelled mock, and never count as a real
-connection. The first real connect is MG-606, which runs under an owner cap.
+connection. The first real connect was the real provider connect check (MG-607, 2026-12-02/03, under an owner spend
+cap): one paste-key connect with `claude-opus-5-5` (one model-list request), recorded in
+`.autonomy/evidence/MG-607/real-claude-connect/result.json`.
 
 ## Automatic parameters (MG-588)
 

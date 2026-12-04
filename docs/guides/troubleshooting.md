@@ -9,10 +9,10 @@ Release build.
 | Code | Meaning | Example that triggers it | What to do |
 |---|---|---|---|
 | 0 | success | any successful command (`validate` may still print warnings) | - |
-| 2 | usage | `midigenesis` with no arguments; `generate --preset jazz` without `--out` (`--out is required`); non-numeric `--seed` (`invalid argument`) | run `midigenesis` to see the usage text |
+| 2 | usage | `midigenesis` with no arguments; `generate --preset jazz` without `--out` (`--out is required`); non-numeric `--seed` (`--seed needs a whole number, got 'abc'`) | run `midigenesis` to see the usage text |
 | 3 | I/O | `analyze missing.mgproj` (`cannot read '...'`); output folder not writable | check the path and permissions; quote paths with spaces |
 | 4 | parse | `validate song.wav` (`[midi.bad_header] missing MThd chunk`); `batch` on a file without `"schema": "midigenesis.batch"` | pass a Standard MIDI File or `.mgproj`; check the JSON of the batch config |
-| 5 | validation | `generate --preset nope` (`unknown preset 'nope'`); `validate` found errors; `reproduce` printed `not reproduced` | run `midigenesis catalog` or see [engines](engines.md#genre-presets-and-profiles) for valid presets. A failed `reproduce` means a different engine version or edited files |
+| 5 | validation | `generate --preset nope` (`unknown preset 'nope'`); `validate` found errors; `reproduce` printed `not reproduced` | run `midigenesis presets` or see [engines](engines.md#genre-presets-and-profiles) for valid presets. A failed `reproduce` means a different engine version or edited files |
 | 6 | generation/export | composing or rendering failed; `export` could not write a bundle; any `batch` item failed (`batch done=N failed=M`) | read the `item '...' failed:` lines; try another `--form` or seed |
 
 Warnings such as `warning [score.overlap] same-pitch overlap` come from `validate`. They describe the
@@ -90,14 +90,15 @@ The details are in [After a crash](workspace-format.md#after-a-crash) of the wor
   *Library* tab is not shown. Close other studio instances. If the file is corrupt, rename it and restart
   the studio, which creates an empty one. The library is only an index: your `.mgproj` and bundle files
   are not stored in it.
-- In 0.1.0 the studio does not add compositions to the library on its own, so the tab can be empty.
-  Deleting an entry asks for confirmation and removes only the index row.
+- The studio adds a project to the library when you save or export it; projects never saved or exported
+  are not listed. Deleting an entry asks for confirmation and removes only the index row.
 
 ## Layout and settings
 
-*View > Save layout* stores dock positions in the per-user Qt settings
+*View > Save layout* (classic studio) stores dock positions in the per-user Qt settings
 (`HKEY_CURRENT_USER\Software\MidiGenesis\MidiGenesis Studio`). If the docks become unusable, delete that
-key while the studio is closed.
+key while the studio is closed. In the default studio, *View > Reset layout* forgets the saved layout of the
+current workspace and level.
 
 ## Build and test problems
 
