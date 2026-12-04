@@ -10,7 +10,13 @@ add_library(mg_ledger_lib STATIC
     text.cpp
     process.cpp
     ledger.cpp
-    validate.cpp)
+    validate.cpp
+    # MG-839 (R6-263): evidence, owner-review, baseline and ci-evidence commands
+    pyjson.cpp
+    reports.cpp
+    baseline.cpp
+    ci_evidence.cpp
+    reports_cli.cpp)
 target_include_directories(mg_ledger_lib PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
 target_compile_features(mg_ledger_lib PUBLIC cxx_std_20)
 mg_apply_flags(mg_ledger_lib)
