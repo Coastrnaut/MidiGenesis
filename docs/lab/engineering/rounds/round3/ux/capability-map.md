@@ -84,7 +84,7 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `actionInstrumentBrowser` | action | View > Instrument browser | Arrange | Both | View menu > Instrument browser; Arrange workspace > Sound panel | 2 | MG-515 |
 | `actionInstrumentPreview` | action | View > Instrument preview | Arrange | Both | View menu > Instrument preview, or Arrange workspace > Sound | 2 |  |
 | `actionMakeVariations` | action | Generate > Make variations | Compose | Both | Compose workspace > Alternatives > Make alternative; command search | 2 |  |
-| `actionNew` | action | File > New (Ctrl+N) | Global | Both | Header song menu > New song, or Ctrl+N | 1 | Today New replaces the song as one undoable step and detaches the file path without a prompt; review for MG-302/MG-313 |
+| `actionNew` | action | File > New (Ctrl+N) | Global | Both | Header song menu > New song, or Ctrl+N | 1 | Unattached: New replaces the song as one undoable step and detaches the file path. In a song workspace it asks first (RP-178 F7-03) |
 | `actionOpen` | action | File > Open (Ctrl+O) | Global | Both | Header song menu > Open, or Ctrl+O | 1 |  |
 | `actionPlay` | action | Transport > Play/Pause (Space) | Global | Both | Header transport Play button or Space | 0 | Common transport |
 | `actionQuit` | action | File > Quit (Ctrl+Q, MG-527) | Global | Both | File menu > Quit or Ctrl+Q; window close (Alt+F4) | 1 | Unsaved-changes dialog guards it |
@@ -1182,6 +1182,12 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `dialog:save-project` | dialog | File > Save file dialog | Global | Both | Ctrl+S on a new song | 1 |  |
 | `dialog:export-folder` | dialog | Export folder choosers | Global | Both | File menu > Export | 2 |  |
 | `dialog:unsaved-changes` | dialog | Message box on close | Global | Both | Shown when the window closes with unsaved work | 0 | Copy replaced by MG-313 recovery language |
+| `closeSaveFailedBox` | control | Message box on close when the final save of a song workspace failed | Global | Both | Shown when the window closes while saving fails | 0 | RP-178 F2-01: names the reason; the window closes only on Close anyway (discard) |
+| `closeRetrySaveButton` | control | Retry save button of the failed-save close prompt | Global | Both | Shown in the failed-save close prompt | 0 | RP-178 F2-01 |
+| `closeRecoveryCopyButton` | control | Save a recovery copy... button of the failed-save close prompt | Global | Both | Shown in the failed-save close prompt | 0 | RP-178 F2-01: same as Edit > Save Recovery Copy...; the prompt is shown again afterwards |
+| `closeDiscardButton` | control | Close anyway (discard) button of the failed-save close prompt | Global | Both | Shown in the failed-save close prompt | 0 | RP-178 F2-01: the only answer that closes while saving fails |
+| `newSongInWorkspaceBox` | control | Message box of File > New in a song workspace | Global | Both | Shown by File > New (Ctrl+N) when a song workspace is open | 1 | RP-178 F7-03: New song... / Empty this song / Cancel; nothing changes without an answer |
+| `newEmptyThisSongButton` | control | Empty this song button of the File > New prompt | Global | Both | Shown in the File > New prompt of a song workspace | 1 | RP-178 F7-03: records an empty song as a new version; Undo brings the song back |
 | `dialog:recovery` | dialog | Message box on start when a journal exists | History | Both | Shown on start; later the recovery browser in History | 0 | MG-311 recovery wireframe |
 | `dialog:about` | dialog | Help > About message box | Global | Both | Help menu > About | 2 |  |
 | `variantAcknowledge` | control | Generate variants panel (standalone composer control; studio placement MG-466) | Compose | Both | Compose workspace > AI composer > Generate variants | 2 | MG-457: N variants of one task with seed and limits; job saved before work; candidates stay proposals |

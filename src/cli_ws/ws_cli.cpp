@@ -323,7 +323,9 @@ int cmdValidate(Ctx& c, const Args& a) {
         } else {
             c.out << "problem: " << problem << "\n"
                   << "the workspace database could not be opened for checking; nothing was changed. Keep it as it is and "
-                     "restore a backup or archive into a new workspace\n";
+                     "recover into a new workspace in the studio: File > Restore Backup as New Workspace (backups are in "
+                     "this workspace's backups folder) or File > Import Portable Archive as New Workspace; this command "
+                     "line has no restore command\n";
         }
         return kExitValidation;
     }
@@ -372,7 +374,9 @@ int cmdValidate(Ctx& c, const Args& a) {
         if (clean) c.out << "no problems found\n";
         for (const auto& p : problems) c.out << "problem: " << p << "\n";
         if (!clean)
-            c.out << "nothing was changed; keep this workspace as it is, export from an intact version or restore a backup into a new workspace\n";
+            c.out << "nothing was changed; keep this workspace as it is and export an intact version (midigenesis_ws export DIR "
+                     "--revision ID --out FILE), or in the studio use File > Restore Backup as New Workspace (backups are "
+                     "in this workspace's backups folder)\n";
     }
     return clean ? kExitOk : kExitValidation;
 }
