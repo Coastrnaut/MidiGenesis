@@ -296,6 +296,7 @@ Result<SongPlan> planWithFallback(PlanProvider* provider, const std::string& pro
     rep.presetNote = c.presetResolution.fallback ? "notice: " + c.presetResolution.announcement : "prompt preset: " + c.presetResolution.announcement;
     auto plan = planFromConstraints(c, seed);
     if (plan) rep.keyNote = keyAnnouncement(c, plan.value().key, plan.value().genre);  // MG-064 fix: the key is announced, never a silent default
+    if (plan) rep.tempoNote = tempoAnnouncement(c, plan.value().tempo, plan.value().genre);  // MG-064 tempo fix: likewise the tempo
     return plan;
 }
 
@@ -403,7 +404,37 @@ std::vector<StatedKey> currentKeys(const std::string& s) {
     }
     return out;
 }
+// Tempo, Round 1: the historical regex over the lowercased prompt.
+std::vector<StatedTempo> round1Tempi(const std::string& prompt) {
+    const std::string s = lower(prompt);
+    std::regex re(R"((\d{2,3}(?:\.\d+)?)\s*bpm)");
+    std::vector<StatedTempo> out;
+    for (auto it = std::sregex_iterator(s.begin(), s.end(), re); it != std::sregex_iterator(); ++it)
+        out.push_back({std::stod((*it)[1].str()), static_cast<std::size_t>(it->position(0)), prompt.substr(static_cast<std::size_t>(it->position(0)), static_cast<std::size_t>(it->length(0))), false});
+    return out;
+}
+std::vector<StatedTempo> currentTempi(const std::string& s) { return round1Tempi(s); }  // red-phase stub
 }  // namespace
+
+std::vector<StatedTempo> statedTemposInPrompt(const std::string& prompt, PromptTempoGrammar grammar) {
+    return grammar == PromptTempoGrammar::Round1 ? round1Tempi(prompt) : currentTempi(prompt);
+}
+
+std::string formatBpm(double bpm) {
+    std::ostringstream o;
+    const double r = std::round(bpm * 100.0) / 100.0;
+    if (r == std::floor(r)) o << static_cast<long long>(r);
+    else o << r;
+    return o.str();
+}
+
+std::string tempoAnnouncement(const ConstraintSet& c, double used, const std::string& preset) {
+    if (!c.tempoResolution.stated || !c.tempo) return "notice: tempo not stated; using " + formatBpm(used) + " BPM (default of preset " + preset + ")";
+    std::string line = "prompt tempo: " + formatBpm(used) + " BPM (stated \"" + c.tempoResolution.matched + "\"";
+    if (c.tempoResolution.range) line += ", midpoint of the range";
+    if (std::abs(used - *c.tempo) > 1e-9) line += ", clamped to 40-200 BPM";
+    return line + ")";
+}
 
 std::vector<StatedKey> statedKeysInPrompt(const std::string& prompt, PromptKeyGrammar grammar) {
     return grammar == PromptKeyGrammar::Round1 ? round1Keys(prompt) : currentKeys(prompt);
@@ -416,7 +447,7 @@ std::string keyAnnouncement(const ConstraintSet& c, const KeySignature& used, co
     return "notice: key not stated; using " + describeKey(used) + " (default of preset " + preset + ")";
 }
 
-ConstraintSet compilePrompt(const std::string& prompt, PromptKeyGrammar grammar) {
+ConstraintSet compilePrompt(const std::string& prompt, PromptKeyGrammar grammar, PromptTempoGrammar tempoGrammar) {
     ConstraintSet c;
     std::string s = lower(prompt);
     c.keyResolution = {false, "", "key not stated in the prompt"};
@@ -427,7 +458,19 @@ ConstraintSet compilePrompt(const std::string& prompt, PromptKeyGrammar grammar)
     if (!c.presetResolution.fallback) c.genre = c.presetResolution.preset;
     if (c.genre) c.explicitChoices.push_back("genre=" + *c.genre);
     std::smatch m;
-    if (std::regex_search(s, m, std::regex(R"((\d{2,3}(?:\.\d+)?)\s*bpm)"))) { c.tempo = std::stod(m[1]); c.explicitChoices.push_back("tempo"); }
+    // tempo (MG-064 tempo fix: grammar documented in ai.h; Round1 = the historical regex)
+    const auto tempi = statedTemposInPrompt(prompt, tempoGrammar);
+    if (!tempi.empty()) {
+        c.tempo = tempi.front().bpm;
+        c.explicitChoices.push_back("tempo");
+        c.tempoResolution = {true, tempi.front().text, tempi.front().range};
+        if (tempoGrammar == PromptTempoGrammar::Current)
+            for (std::size_t i = 1; i < tempi.size(); ++i)
+                if (std::abs(tempi[i].bpm - tempi.front().bpm) > 1e-9) {
+                    c.conflicts.push_back("several tempi stated; using the first (" + formatBpm(tempi.front().bpm) + " BPM)");
+                    break;
+                }
+    }
     // keys (MG-064 fix: grammar documented in ai.h; Round1 = the historical regex)
     std::vector<KeySignature> keys;
     const auto stated = statedKeysInPrompt(prompt, grammar);

@@ -1,0 +1,107 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-1/build/windows-msvc
+      Start 773: cli.prompt_preset_override
+      Start  27: core.preset_aliases
+      Start 756: cli.prompt
+      Start 772: cli.prompt_preset_fallback
+      Start 771: cli.prompt_preset_lofi
+      Start  28: core.prompt_key
+      Start  29: core.prompt_tempo
+      Start 774: cli.prompt_key_bare
+ 1/14 Test #773: cli.prompt_preset_override .......   Passed    4.22 sec
+ 2/14 Test  #27: core.preset_aliases ..............   Passed    2.98 sec
+ 3/14 Test #756: cli.prompt .......................   Passed    2.56 sec
+ 4/14 Test #772: cli.prompt_preset_fallback .......   Passed    2.22 sec
+ 5/14 Test #771: cli.prompt_preset_lofi ...........   Passed    1.75 sec
+      Start 775: cli.prompt_key_flat
+      Start 776: cli.prompt_key_default
+      Start 777: cli.prompt_tempo_stated
+      Start 778: cli.prompt_tempo_range
+      Start 779: cli.prompt_tempo_default
+ 6/14 Test  #29: core.prompt_tempo ................***Failed  Required regular expression not found. Regex=[prompt_tempo_check: OK
+]  1.83 sec
+tuning texts with a tempo read: round1 0/30, current 0/30 (the texts state none)
+FAIL P003 'A tense chase cue in E minor with ostinato strings and sudden stops at 140 beats per minute' -> 140 (got none)
+FAIL P004 'Lazy late-night jazz trio feel in F, walking bass and brushed drums, tempo 92' -> 92 (got none)
+FAIL P006 'A gentle lullaby in C major for music box and soft pad (68-76 bpm)' -> 72 (got 76)
+FAIL P007 'Driving rock verse in E with power-chord guitar and steady eighth-note bass, tempo: 128' -> 128 (got none)
+FAIL P008 'Funky clavinet riff in B-flat minor over syncopated kick and slap bass, BPM: 104' -> 104 (got none)
+FAIL P009 'Folk waltz in G major with fiddle melody and plucked accompaniment at 96-bpm' -> 96 (got none)
+FAIL P010 'A chorale-like hymn in E-flat major in four clean voices at a tempo of 70' -> 70 (got none)
+FAIL P011 'Minimalist pulsing marimba patterns in C that slowly shift phase, 116 to 124 BPM' -> 120 (got 124)
+FAIL P014 'Heroic brass fanfare in B-flat major that modulates up a step for the finale at 108 beats per minute' -> 108 (got none)
+FAIL P015 'Melancholic indie ballad in A minor with arpeggiated guitar and cello line, tempo 76' -> 76 (got none)
+FAIL P017 'Swing big-band shout chorus in A-flat with call and response sections (156-164 bpm)' -> 160 (got 164)
+FAIL P018 'Reggae one-drop groove in G with offbeat skank chords, tempo: 76' -> 76 (got none)
+FAIL P019 'A baroque-style two-part invention in A minor for harpsichord, BPM: 84' -> 84 (got none)
+FAIL P020 'Laid-back hip-hop beat in C minor with dusty electric piano chords at 86-bpm' -> 86 (got none)
+FAIL P021 'Celtic jig in D mixolydian in 6/8 with tin whistle lead at a tempo of 116' -> 116 (got none)
+FAIL P022 'Sparse ambient guitar swells in E major with long reverb tails, 56 to 64 BPM' -> 60 (got 64)
+FAIL P025 'Synthwave night drive in F minor with gated drums and arpeggiated bass at 100 beats per minute' -> 100 (got none)
+FAIL P026 'A pastoral oboe melody in F major over gentle string chords, tempo 80' -> 80 (got none)
+FAIL P028 'Progressive metal riff in 7/8 in E minor with tight unison drums (128-136 bpm)' -> 132 (got 136)
+FAIL P029 'Children's sing-along tune in D major with simple repeating chorus, tempo: 110' -> 110 (got none)
+FAIL P030 'Lo-fi study loop in E-flat major with swung hats and mellow keys, BPM: 80' -> 80 (got none)
+tuning prompts with the hint written as a stated tempo, read correctly: round1 9/30, current 9/30
+FAIL 'lofi beat at 92 beats per minute' -> 92 (got none)
+FAIL 'lofi beat at 92 beats per minute' resolution matched '' want '92 beats per minute'
+FAIL 'lofi beat at 92 beats a minute' -> 92 (got none)
+FAIL 'lofi beat at 92 beats a minute' resolution matched '' want '92 beats a minute'
+FAIL 'cinematic chase, tempo 140' -> 140 (got none)
+FAIL 'cinematic chase, tempo 140' resolution matched '' want 'tempo 140'
+FAIL 'cinematic chase, Tempo: 140, in E minor' -> 140 (got none)
+FAIL 'cinematic chase, Tempo: 140, in E minor' resolution matched '' want 'Tempo: 140'
+FAIL 'a march at a tempo of about 112' -> 112 (got none)
+FAIL 'a march at a tempo of about 112' resolution matched '' want 'tempo of about 112'
+FAIL 'funk around 104-bpm' -> 104 (got none)
+FAIL 'funk around 104-bpm' resolution matched '' want '104-bpm'
+FAIL 'BPM: 128 house groove' -> 128 (got none)
+FAIL 'BPM: 128 house groove' resolution matched '' want 'BPM: 128'
+FAIL 'bpm 92 lofi' -> 92 (got none)
+FAIL 'bpm 92 lofi' resolution matched '' want 'bpm 92'
+FAIL 'techno, 90-100 bpm' -> 95 (got 100)
+FAIL 'techno, 90-100 bpm' resolution matched '100 bpm' want '90-100 bpm'
+FAIL 'techno, 90 - 100 bpm' -> 95 (got 100)
+FAIL 'techno, 90 - 100 bpm' resolution matched '100 bpm' want '90 - 100 bpm'
+FAIL 'techno, 90–100 bpm' -> 95 (got 100)
+FAIL 'techno, 90–100 bpm' resolution matched '100 bpm' want '90–100 bpm'
+FAIL 'techno, 90 to 100 BPM' -> 95 (got 100)
+FAIL 'techno, 90 to 100 BPM' resolution matched '100 BPM' want '90 to 100 BPM'
+FAIL 'downtempo, 90-95 bpm' -> 92.5 (got 95)
+FAIL 'downtempo, 90-95 bpm' resolution matched '95 bpm' want '90-95 bpm'
+FAIL 'swing at tempo 150-170' -> 160 (got none)
+FAIL 'swing at tempo 150-170' resolution matched '' want 'tempo 150-170'
+FAIL no tempo in 'a 1200 bpm blur' (got 200)
+FAIL range note: 'prompt tempo: 100 BPM (stated "100 bpm")'
+prompt_tempo_check: 51 failures
+
+ 7/14 Test #774: cli.prompt_key_bare ..............   Passed    1.61 sec
+ 8/14 Test  #28: core.prompt_key ..................   Passed    2.68 sec
+ 9/14 Test #776: cli.prompt_key_default ...........   Passed    0.77 sec
+      Start 780: cli.prompt_tempo_override
+10/14 Test #775: cli.prompt_key_flat ..............   Passed    1.78 sec
+11/14 Test #777: cli.prompt_tempo_stated ..........***Failed  Required regular expression not found. Regex=[prompt tempo: 92 BPM [(]stated "92 beats per minute"[)]
+]  0.94 sec
+prompt key: F major (stated "in F")
+notice: tempo not stated; using 140 BPM (default of preset jazz)
+prompt preset: jazz (matched "jazz")
+wrote C:/GIT/MidiGenesis/.claude/worktrees/slot-1/build/windows-msvc/cli-artifacts/prompt_tempo_stated.mid bars=32 tracks=4 notes=1103 seconds=54.8571 engine=algorithmic
+
+12/14 Test #779: cli.prompt_tempo_default .........   Passed    1.35 sec
+13/14 Test #780: cli.prompt_tempo_override ........   Passed    1.39 sec
+14/14 Test #778: cli.prompt_tempo_range ...........***Failed  Required regular expression not found. Regex=[prompt tempo: 124 BPM [(]stated "120-128 bpm", midpoint of the range[)]
+]  3.35 sec
+prompt key: A minor (stated "in A minor")
+prompt tempo: 128 BPM (stated "128 bpm")
+prompt preset: house (matched "house")
+wrote C:/GIT/MidiGenesis/.claude/worktrees/slot-1/build/windows-msvc/cli-artifacts/prompt_tempo_range.mid bars=112 tracks=4 notes=2569 seconds=210 engine=algorithmic
+
+
+79% tests passed, 3 tests failed out of 14
+
+Total Test time (real) =   9.30 sec
+
+The following tests FAILED:
+	 29 - core.prompt_tempo (Failed)
+	777 - cli.prompt_tempo_stated (Failed)
+	778 - cli.prompt_tempo_range (Failed)
+Errors while running CTest

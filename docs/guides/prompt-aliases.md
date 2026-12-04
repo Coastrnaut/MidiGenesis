@@ -51,6 +51,26 @@ The same prompt compiler reads the key (MG-064, widened 2026-12-03 after researc
   `prompt key: E major (stated "in E")`, or, when no key is stated,
   `notice: key not stated; using D minor (default of preset progressive_trance)`.
 
+## How the tempo is read
+
+The prompt compiler also reads a stated tempo (MG-064, widened 2026-12-03 after research RP-164 X8):
+
+- A tempo is a number with a 2- or 3-digit integer part (decimals allowed) written with a unit after it: "120 bpm",
+  "120BPM", "120-bpm", "~100 bpm", "92 beats per minute", "92 beats a minute"; or after a tempo word: "tempo 140",
+  "tempo: 140", "a tempo of about 140", "bpm 92", "BPM: 128". Case does not matter.
+- A range is read as its midpoint: "90-100 bpm", "90 to 100 BPM", "tempo 150-170" give 95 and 160 ("90-95 bpm" gives
+  92.5). The lower bound must come first, be at least 20, and the upper bound at most twice the lower.
+- A number without a unit or tempo word is never a tempo ("808", "1990s", "track 12", "Opus 120"), nor is a number that
+  continues a longer one ("1200 bpm") or a metre after "tempo" ("tempo 12/8").
+- Tempo words such as "slow", "fast" or "upbeat" are not read: there is no word-to-BPM mapping. Genre words such as
+  "downtempo" choose a preset, and that preset's default tempo is announced.
+- When different tempi are stated the first is used and the conflict is reported. A tempo outside 40-200 BPM is
+  clamped and the line says so.
+- `generate --prompt` always says which tempo it used, and stores the line as `promptTempo` in a `--project` file:
+  `prompt tempo: 92 BPM (stated "92 bpm")`, `prompt tempo: 95 BPM (stated "90-100 bpm", midpoint of the range)`,
+  or, when no tempo is stated, `notice: tempo not stated; using 138 BPM (default of preset progressive_trance)`.
+  With `--tempo N` it prints `prompt tempo: ... overridden by --tempo N`.
+
 ## Analysis profile
 
 `midigenesis analyze FILE` scores the composite with the project's recorded preset; every one of the 57 presets has a
