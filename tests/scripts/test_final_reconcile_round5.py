@@ -29,6 +29,9 @@ class FinalReconcileRound5SummaryTest(r4.FinalReconcileRound4SummaryTest):
 
     def setUp(self):
         super().setUp()
+        self.layout("round 5 layout", self.build_round5_layout)
+
+    def build_round5_layout(self):
         arch = self.repo / "docs" / "lab" / "engineering" / "rounds" / "archive" / "autocreator-round4.md"
         (self.repo / "docs/lab/engineering/autocreator.md").replace(arch)
         (self.repo / "docs/lab/engineering/autocreator.md").write_text(plan_text(FIRST, LAST), encoding="utf-8", newline="\n")
@@ -47,8 +50,6 @@ class FinalReconcileRound5SummaryTest(r4.FinalReconcileRound4SummaryTest):
         idx.write_text(idx.read_text(encoding="utf-8") + "".join(f"| MG-{i:03d} | Feature {i} | pending |\n"
                                                                   for i in range(FIRST, LAST + 1)), encoding="utf-8")
         self.save()
-        git(self.repo, "add", "-A")
-        git(self.repo, "commit", "-q", "-m", "round 5 layout")
 
     def pass_except(self, *ids):
         self.pass_all()

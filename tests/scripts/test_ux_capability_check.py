@@ -14,18 +14,31 @@ import ux_capability_check as chk  # noqa: E402
 
 
 class CapabilityMapTests(unittest.TestCase):
+    # src/gui is copied once per class (RP-172 G): every case gets fresh copies of the two docs, and a case that edits
+    # a gui file restores that file's original bytes in tearDown, so each case still starts from the repository state.
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = Path(tempfile.mkdtemp(prefix="mg309_"))
+        shutil.copytree(ROOT / "src" / "gui", cls.tmp / "src" / "gui")
+        cls.ux = cls.tmp / "docs" / "lab" / "engineering" / "rounds" / "round3" / "ux"
+        cls.ux.mkdir(parents=True)
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.tmp, ignore_errors=True)
+
     def setUp(self):
-        self.tmp = Path(tempfile.mkdtemp(prefix="mg309_"))
-        shutil.copytree(ROOT / "src" / "gui", self.tmp / "src" / "gui")
-        ux = self.tmp / "docs" / "lab" / "engineering" / "rounds" / "round3" / "ux"
-        ux.mkdir(parents=True)
+        self._restore = {}
+        for extra in self.ux.iterdir():
+            extra.unlink()  # e.g. a baseline-inventory.json written by an earlier case
         for name in ("capability-map.md", "information-architecture.md"):
-            shutil.copy(ROOT / "docs" / "lab" / "engineering" / "rounds" / "round3" / "ux" / name, ux / name)
-        self.map = ux / "capability-map.md"
-        self.ia = ux / "information-architecture.md"
+            shutil.copy(ROOT / "docs" / "lab" / "engineering" / "rounds" / "round3" / "ux" / name, self.ux / name)
+        self.map = self.ux / "capability-map.md"
+        self.ia = self.ux / "information-architecture.md"
 
     def tearDown(self):
-        shutil.rmtree(self.tmp, ignore_errors=True)
+        for path, data in self._restore.items():
+            path.write_bytes(data)
 
     def run_check(self):
         buf = io.StringIO()
@@ -34,6 +47,8 @@ class CapabilityMapTests(unittest.TestCase):
         return rc, buf.getvalue()
 
     def edit(self, path, old, new, count=1):
+        if (self.tmp / "src") in path.parents:
+            self._restore.setdefault(path, path.read_bytes())
         text = path.read_text(encoding="utf-8")
         self.assertIn(old, text, f"fixture text not found: {old!r}")
         path.write_text(text.replace(old, new, count), encoding="utf-8")
