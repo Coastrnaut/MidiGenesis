@@ -10,48 +10,48 @@ implementation is done.
 
 ## Requirement Completeness
 
-- [ ] CHK001 - Does every user story have Given/When/Then acceptance scenarios, including a negative (planted defect) scenario? [Completeness, Spec §User Stories 1-4]
-- [ ] CHK002 - Are all seven named tests listed with their exact CTest names in one requirement? [Completeness, Spec §FR-001]
-- [ ] CHK003 - Is the Round 5 requirement each named test guards stated (feature and FR/SC id)? [Completeness, Spec §FR-002..FR-007]
-- [ ] CHK004 - Are the out-of-bound inputs and the accepted edges of the `mgl.registers` bounds enumerated for every bound (source length, seed count, seed value)? [Completeness, Spec §User Story 4]
-- [ ] CHK005 - Are the output forms that must carry the mock label enumerated, and is the form left to an existing test named? [Completeness, Spec §User Story 2, Edge Cases]
-- [ ] CHK006 - Are the unknown cases of each metric family required, not only known values? [Completeness, Spec §FR-005, §FR-007]
-- [ ] CHK007 - Is the behaviour defined when the Qt workspace executable is absent for the process journey? [Edge Case, Spec §Edge Cases]
+- [x] CHK001 - Does every user story have Given/When/Then acceptance scenarios, including a negative (planted defect) scenario? [Completeness, Spec §User Stories 1-4]
+- [x] CHK002 - Are all seven named tests listed with their exact CTest names in one requirement? [Completeness, Spec §FR-001]
+- [x] CHK003 - Is the Round 5 requirement each named test guards stated (feature and FR/SC id)? [Completeness, Spec §FR-002..FR-007]
+- [x] CHK004 - Are the out-of-bound inputs and the accepted edges of the `mgl.registers` bounds enumerated for every bound (source length, seed count, seed value)? [Completeness, Spec §User Story 4]
+- [x] CHK005 - Are the output forms that must carry the mock label enumerated, and is the form left to an existing test named? [Completeness, Spec §User Story 2, Edge Cases]
+- [x] CHK006 - Are the unknown cases of each metric family required, not only known values? [Completeness, Spec §FR-005, §FR-007]
+- [x] CHK007 - Is the behaviour defined when the Qt workspace executable is absent for the process journey? [Edge Case, Spec §Edge Cases]
 
 ## Requirement Clarity
 
-- [ ] CHK008 - Are "time stamp", "absolute path" and "UUID-shaped identifier" defined precisely enough to be matched without judgement? [Clarity, Spec §User Story 1 scenario 3, Plan §(b)]
-- [ ] CHK009 - Is "hand-computed" defined, including how expected descriptor values are obtained independently of the product code? [Clarity, Spec §Key Entities, Plan §Assumptions]
-- [ ] CHK010 - Is the numeric tolerance for known-answer comparisons stated? [Clarity, Spec §Edge Cases]
-- [ ] CHK011 - Is "planted defect" defined (what is changed, that it is temporary and never committed)? [Clarity, Spec §FR-008, §FR-009]
-- [ ] CHK012 - Are the success criteria measurable as counts (7 of 7, 0 files)? [Measurability, Spec §SC-001..SC-003]
+- [x] CHK008 - Are "time stamp", "absolute path" and "UUID-shaped identifier" defined precisely enough to be matched without judgement? [Clarity, Spec §User Story 1 scenario 3, Plan §(b)]
+- [x] CHK009 - Is "hand-computed" defined, including how expected descriptor values are obtained independently of the product code? [Clarity, Spec §Key Entities, Plan §Assumptions]
+- [x] CHK010 - Is the numeric tolerance for known-answer comparisons stated? [Clarity, Spec §Edge Cases]
+- [x] CHK011 - Is "planted defect" defined (what is changed, that it is temporary and never committed)? [Clarity, Spec §FR-008, §FR-009]
+- [x] CHK012 - Are the success criteria measurable as counts (7 of 7, 0 files)? [Measurability, Spec §SC-001..SC-003]
 
 ## Requirement Consistency
 
-- [ ] CHK013 - Do the requirements agree with the Clarifications (offline, 0 USD; planted diff and failing output in the evidence; T1/T6 out of scope)? [Consistency, Spec §Clarifications, §Background]
-- [ ] CHK014 - Do the plan Assumptions agree with the spec (CLI text form covered elsewhere, default time map, process journey optional)? [Consistency, Plan §Assumptions]
-- [ ] CHK015 - Is the registration rule (per-area lists, never the top-level list) consistent between spec and plan? [Consistency, Spec §FR-011, Plan §Registration]
-- [ ] CHK016 - Are the test names, program names and pass lines consistent between plan and contract? [Consistency, Plan §Design, contracts/named-tests.md]
+- [x] CHK013 - Do the requirements agree with the Clarifications (offline, 0 USD; planted diff and failing output in the evidence; T1/T6 out of scope)? [Consistency, Spec §Clarifications, §Background]
+- [x] CHK014 - Do the plan Assumptions agree with the spec (CLI text form covered elsewhere, default time map, process journey optional)? [Consistency, Plan §Assumptions]
+- [x] CHK015 - Is the registration rule (per-area lists, never the top-level list) consistent between spec and plan? [Consistency, Spec §FR-011, Plan §Registration]
+- [x] CHK016 - Are the test names, program names and pass lines consistent between plan and contract? [Consistency, Plan §Design, contracts/named-tests.md]
 
 ## Error and Exit-Code Semantics
 
-- [ ] CHK017 - Is it stated that the feature adds no new product diagnostic or exit code, and that the MCP refusal uses the registry's existing `mcp.tool.invalid_arguments` code? [Consistency, Spec §FR-006, contracts/named-tests.md]
-- [ ] CHK018 - Are the failure outputs of the tests (what a failing test prints and its exit code) specified? [Completeness, contracts/named-tests.md]
-- [ ] CHK019 - Is it explicit that no verdict or outcome field (result.outcome) is produced, since the feature has no experiment or CLI result? [Clarity, Gap]
+- [x] CHK017 - Is it stated that the feature adds no new product diagnostic or exit code, and that the MCP refusal uses the registry's existing `mcp.tool.invalid_arguments` code? [Consistency, Spec §FR-006, contracts/named-tests.md]
+- [x] CHK018 - Are the failure outputs of the tests (what a failing test prints and its exit code) specified? [Completeness, contracts/named-tests.md]
+- [x] CHK019 - Is it explicit that no verdict or outcome field (result.outcome) is produced, since the feature has no experiment or CLI result? [Clarity, Spec §FR-012]
 
 ## Traceability
 
-- [ ] CHK020 - Does every acceptance scenario map to a named test? [Traceability, Spec §User Stories]
-- [ ] CHK021 - Is the evidence file path for planted defects and test logs named? [Traceability, Spec §FR-008, Plan §Evidence]
-- [ ] CHK022 - Is each planted defect mapped to exactly one named test and the behaviour it breaks? [Traceability, Plan §Design]
+- [x] CHK020 - Does every acceptance scenario map to a named test? [Traceability, Spec §User Stories]
+- [x] CHK021 - Is the evidence file path for planted defects and test logs named? [Traceability, Spec §FR-008, Plan §Evidence]
+- [x] CHK022 - Is each planted defect mapped to exactly one named test and the behaviour it breaks? [Traceability, Plan §Design]
 
 ## Constraints
 
-- [ ] CHK023 - Is the Qt-free core constraint stated for every new C++ test, with how it is proven (core-release run by the gate)? [Constraint, Spec §FR-010, §SC-005]
-- [ ] CHK024 - Is the offline default stated (no network, no provider, 0 USD), including for the judge and journey tests? [Constraint, Spec §FR-010, §Clarifications]
-- [ ] CHK025 - Is it stated that evidence holds no credentials or private paths beyond the slot path? [Privacy, Gap]
-- [ ] CHK026 - Is `python -I` required for every Python call? [Constraint, Spec §FR-010]
-- [ ] CHK027 - Is the "no product source change" constraint measurable (how it is checked)? [Measurability, Spec §SC-003, Plan §Assumptions]
+- [x] CHK023 - Is the Qt-free core constraint stated for every new C++ test, with how it is proven (core-release run by the gate)? [Constraint, Spec §FR-010, §SC-005]
+- [x] CHK024 - Is the offline default stated (no network, no provider, 0 USD), including for the judge and journey tests? [Constraint, Spec §FR-010, §Clarifications]
+- [x] CHK025 - Is it stated that evidence holds no credentials or private paths beyond the slot path? [Privacy, Spec §FR-013]
+- [x] CHK026 - Is `python -I` required for every Python call? [Constraint, Spec §FR-010]
+- [x] CHK027 - Is the "no product source change" constraint measurable (how it is checked)? [Measurability, Spec §SC-003, Plan §Assumptions]
 
 ## Notes
 
