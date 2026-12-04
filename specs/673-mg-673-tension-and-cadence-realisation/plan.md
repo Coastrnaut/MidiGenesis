@@ -115,8 +115,9 @@ tests/core/CMakeLists.txt                    # registers core.r6_tension_realise
    `/sections/<i>/tension` when a section with finite TENSION != 0.5 has no unmuted ENGINE cell ("declared but not
    realised: no ENGINE track plays the section") or only drum/percussion ENGINE cells ("realised as dynamics only:
    no pitched ENGINE track; density and register are not realised"). The compiler records `cadenceMet` per cadence
-   point and pitched ENGINE cell after `applyCadence`; a point with at least one such cell and none met gets one
-   warning at `/harmonies/<h>/cadences` ("CADENCE <TYPE> at score bar <n> is declared but not realised: ...").
+   point and pitched ENGINE cell after `applyCadence`; a point with at least one such cell where no cell has a note
+   in the cadence chord, or where a cell with a note misses its target, gets one warning at `/harmonies/<h>/cadences`
+   ("CADENCE <TYPE> at score bar <n> is declared but not realised: <reason, tracks>").
    Both use `mgl.compile.no_effect`, severity warning (exit code unchanged).
 7. **Hashes**: songs without TENSION and CADENCE never enter the new code paths (FR-007). Songs with TENSION != 0.5
    change (the shape step); songs with CADENCE whose lead uses a `phrase_*` engine may change. Pinned fixtures that
