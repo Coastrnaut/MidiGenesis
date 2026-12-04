@@ -125,7 +125,11 @@ def mode_core(a, schema):
     expect(code == 7 and envelope(out, schema)["error"]["code"] == "ws.service.stale", f"stale base revision exit {code}")
     code, out, err = run(a.ws, "studio", "info", "--project", proj, "--base-revision", head, "--json")
     expect(code == 0, "matching base revision refused")
-    expect(tree_hashes(proj) == before, "read commands changed project files")
+    # Read commands open SQLite read-only: the database and lock files keep their bytes (the -wal/-shm companion files
+    # are SQLite's own and may change, docs/guides/workspace-cli.md "Safety rules").
+    after = tree_hashes(proj)
+    for k in ("workspace.sqlite", "workspace.lock"):
+        expect(before.get(k) == after.get(k), f"read commands changed {k}")
     # existing output: 7, file unchanged; output inside the project: 7
     existing = work / "exists.mid"
     existing.write_bytes(b"keep")

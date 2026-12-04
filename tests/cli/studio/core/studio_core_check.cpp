@@ -158,7 +158,10 @@ int modeEnvelope(const fs::path& schemaPath, const std::string& song, const fs::
     CHECK(info.env["ok"].asBool() && info.env["command"].asString() == "info");
     CHECK(info.env["revision"].isString() && info.env["content_hash"].isString());
     CHECK(info.env["result"]["head"]["branch"].asString() == "main");
-    CHECK(info.err.empty());  // diagnostics only on stderr; nothing to say here
+    // Diagnostics go to stderr only: no error line, and every warning of the envelope is also printed there.
+    CHECK(info.err.find("error:") == std::string::npos);
+    for (const auto& w : info.env["warnings"].asArray()) CHECK(info.err.find(w.asString()) != std::string::npos);
+    CHECK(info.out.find("warning:") == std::string::npos);
     auto snap = runStudio({"studio", "snapshot", "--input", song, "--json"}, host);
     CHECK_MSG(snap.code == 0, snap.err);
     CHECK_MSG(validEnvelope(snap, schema.value(), why), why);

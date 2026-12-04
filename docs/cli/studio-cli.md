@@ -30,9 +30,10 @@ Run options:
 - `--json`: exactly one JSON document (the response envelope) on standard output; diagnostics go to standard error.
 - `--dry-run`: the command runs on a copy and nothing is persisted: no project file changes (every file keeps its
   sha256) and no output file is written. The envelope shows `"dry_run": true` with the proposed result and content
-  hash, and the exit code is the one the real run would give. For `--project` the copy is a consistent snapshot of the
-  committed state in a scratch folder under the system temp directory, deleted afterwards; the project directory is
-  never opened for writing.
+  hash, and the exit code is the one the real run would give. For `--project` the copy is a byte copy of the
+  committed database (and its write-ahead journal) in a scratch folder under the system temp directory, deleted
+  afterwards; SQLite never opens the project itself. While another session holds the project lock the dry run is
+  refused with `ws.cli.in_use` (exit 7), as the real write would be.
 - `--clock 2026-01-01T00:00:00Z` and `--seed N`: every identifier and timestamp the run creates derives from these
   values, so two runs with the same input, clock and seed give byte-identical standard output and output files.
   Without `--clock` the system clock is used. An invalid value exits 2 and writes nothing.

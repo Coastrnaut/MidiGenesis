@@ -1,0 +1,5 @@
+# MG-662 studio core link check (configure output of cmake --preset windows-msvc, revision 79df693d97592fe90da3b8d7c9eb9f329f79492b)
+-- MG-662 link check: mg_studio_cli -> mg_core;mg_mcp; midigenesis_studio_core -> mg_studio_cli;mg_core
+allowlists (src/CMakeLists.txt, src/cli_ws/CMakeLists.txt):
+src/CMakeLists.txt:179:if(NOT _mg_studio_core_sorted STREQUAL "mg_core;mg_studio_cli")
+src/cli_ws/CMakeLists.txt:19:foreach(_pair "mg_ws_cli:^(mg_core|mg_workspace_qt|mg_studio_cli)$" "midigenesis_ws:^(mg_ws_cli)$" "midigenesis_ws_mcp:^(mg_mcp|mg_workspace_qt)$")
