@@ -1,5 +1,5 @@
 # RP-178 area 5: AI orchestration
-Tree: research/paper 78e708ea (main 7ab065e2) | Programs: Release 04c1082c | Date: 2026-12-04 | Auditor: area 5
+Tree: research/paper 78e708ea (main 7ab065e2) | Programs: Release build of 2026-12-04 11:19 (reports source 46d75dd-dirty; main was 04c1082c) | Date: 2026-12-04 | Auditor: area 5
 
 Scope: the role tasks (20 roles), the coordinator and task DAG, budget reservation and limits, cancellation, pause on a
 save failure, no automatic resend, provider errors as users see them, the per-role tool loop (propose-only), and the

@@ -1,5 +1,5 @@
 # RP-178 area 4: MGL song language (parse, compile, lint, diagnostics, guide)
-Tree: research/paper 78e708ea (main 7ab065e2) | Programs: Release 04c1082c | Date: 2026-12-04 | Auditor: area 4
+Tree: research/paper 78e708ea (main 7ab065e2) | Programs: Release build of 2026-12-04 11:19 (reports source 46d75dd-dirty; main was 04c1082c) | Date: 2026-12-04 | Auditor: area 4
 
 Inputs and outputs of every run are under `out/rp178/area4/` (gitignored): `ex/` (14 guide examples copied verbatim
 from docs/mgl/grammar.md, docs/mgl/model-reference.md and docs/samples/morning_canon.mgl), `err/` (53 typical-mistake
