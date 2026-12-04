@@ -10,6 +10,14 @@
 
 **Source**: RP-178 audit findings F5-01, F5-02 and F5-03 (`docs/lab/eng-support/bug-audit/area-5-orchestration.md`); Round 6 plan entry MG-832.
 
+## Clarifications
+
+### Session 2026-12-04
+
+- Q: Does this touch the no-resend rule? → A: It keeps it: an uncertain request is recorded and held for the person, never resent automatically.
+- Q: Real provider runs? → A: No; scripted providers only, 0 USD.
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound connections, 0 USD.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A cancel stops one request, not the connection (Priority: P1)
@@ -109,7 +117,7 @@ provider whose answer arrives at a simulated 90 s (injected clock).
 - **FR-001**: A cancel MUST stop only the provider request in flight (or, when none is in flight, the next one
   to start); after that request ends, later requests on the same connection MUST be sent normally.
 - **FR-002**: A cancelled request MUST NOT be resent automatically; a cancelled request that was already sent MUST be
-  recorded as sent with an unknown outcome (it may be charged).
+  recorded as sent with an unknown outcome (it may be charged) and held for the person to decide (no-resend rule kept).
 - **FR-003**: Composer session Cancel MUST cancel the provider request in flight as well as the remaining role runs, and
   the session MUST stop running within 2 s of the cancel when the provider honours cancellation.
 - **FR-004**: Closing the composer session (window close, service destruction) MUST cancel the request in flight and
