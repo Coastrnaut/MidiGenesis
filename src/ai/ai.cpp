@@ -413,7 +413,95 @@ std::vector<StatedTempo> round1Tempi(const std::string& prompt) {
         out.push_back({std::stod((*it)[1].str()), static_cast<std::size_t>(it->position(0)), prompt.substr(static_cast<std::size_t>(it->position(0)), static_cast<std::size_t>(it->length(0))), false});
     return out;
 }
-std::vector<StatedTempo> currentTempi(const std::string& s) { return round1Tempi(s); }  // red-phase stub
+// Tempo, Current grammar (documented in ai.h): a hand-written scanner, like the key scanner.
+struct TempoNumber { double value = 0; std::size_t end = 0; };
+// A number with a 2- or 3-digit integer part and optional decimals that does not continue a word or a number.
+std::optional<TempoNumber> tempoNumberAt(const std::string& s, std::size_t i) {
+    if (i >= s.size() || !std::isdigit(static_cast<unsigned char>(s[i]))) return std::nullopt;
+    if (i > 0 && (keyWordChar(s[i - 1]) || s[i - 1] == '.')) return std::nullopt;
+    std::size_t j = i;
+    while (j < s.size() && std::isdigit(static_cast<unsigned char>(s[j]))) ++j;
+    if (j - i < 2 || j - i > 3) return std::nullopt;
+    if (j + 1 < s.size() && s[j] == '.' && std::isdigit(static_cast<unsigned char>(s[j + 1]))) {
+        ++j;
+        while (j < s.size() && std::isdigit(static_cast<unsigned char>(s[j]))) ++j;
+    }
+    return TempoNumber{std::stod(s.substr(i, j - i)), j};
+}
+struct TempoValue { double bpm = 0; std::size_t end = 0; bool range = false; };
+std::size_t tempoSpaces(const std::string& s, std::size_t i) {
+    while (i < s.size() && (s[i] == ' ' || s[i] == '\t')) ++i;
+    return i;
+}
+// A number, or a range "<lo>-<hi>", "<lo> - <hi>", "<lo>–<hi>" (en dash), "<lo> to <hi>" read as its midpoint. A range
+// needs 20 <= lo < hi <= 2 * lo, so "track 12 - 120 bpm" reads 120, not a range.
+std::optional<TempoValue> tempoValueAt(const std::string& s, std::size_t i) {
+    const auto lo = tempoNumberAt(s, i);
+    if (!lo) return std::nullopt;
+    std::size_t j = tempoSpaces(s, lo->end);
+    std::size_t k = std::string::npos;
+    if (j < s.size() && s[j] == '-') k = j + 1;
+    else if (keyStartsWith(s, j, "\xE2\x80\x93")) k = j + 3;
+    else if (keyStartsWith(s, j, "to") && keyWordEnd(s, j + 2)) k = j + 2;
+    if (k != std::string::npos)
+        if (const auto hi = tempoNumberAt(s, tempoSpaces(s, k)); hi && lo->value >= 20 && lo->value < hi->value && hi->value <= 2 * lo->value)
+            return TempoValue{(lo->value + hi->value) / 2.0, hi->end, true};
+    return TempoValue{lo->value, lo->end, false};
+}
+// A tempo unit at i ("bpm", "beats per minute", "beats a minute"), after optional spaces or one hyphen; returns its end.
+std::size_t tempoUnitAt(const std::string& s, std::size_t i) {
+    i = tempoSpaces(s, i);
+    if (i < s.size() && s[i] == '-') i = tempoSpaces(s, i + 1);
+    if (keyStartsWith(s, i, "bpm") && keyWordEnd(s, i + 3)) return i + 3;
+    if (keyStartsWith(s, i, "beats") && keyWordEnd(s, i + 5)) {
+        std::size_t j = tempoSpaces(s, i + 5);
+        if (keyStartsWith(s, j, "per") && keyWordEnd(s, j + 3)) j += 3;
+        else if (keyStartsWith(s, j, "a") && keyWordEnd(s, j + 1)) j += 1;
+        else return std::string::npos;
+        j = tempoSpaces(s, j);
+        if (keyStartsWith(s, j, "minute") && keyWordEnd(s, j + 6)) return j + 6;
+    }
+    return std::string::npos;
+}
+std::vector<StatedTempo> currentTempi(const std::string& s) {
+    std::vector<StatedTempo> out;
+    for (std::size_t i = 0; i < s.size(); ++i) {
+        const bool wordStart = i == 0 || !keyWordChar(s[i - 1]);
+        // word before: "tempo 140", "tempo: 140", "a tempo of about 140", "bpm 92", "BPM: 128"
+        std::size_t kw = 0;
+        if (wordStart && keyStartsWith(s, i, "tempo") && keyWordEnd(s, i + 5)) kw = 5;
+        else if (wordStart && keyStartsWith(s, i, "bpm") && keyWordEnd(s, i + 3)) kw = 3;
+        if (kw) {
+            std::size_t j = i + kw;
+            while (j < s.size() && (s[j] == ' ' || s[j] == '\t' || s[j] == ':' || s[j] == '=' || s[j] == '~')) ++j;
+            if (keyStartsWith(s, j, "of") && keyWordEnd(s, j + 2)) j = tempoSpaces(s, j + 2);
+            for (const char* approx : {"about", "around", "approximately", "roughly", "approx"})
+                if (keyStartsWith(s, j, approx) && keyWordEnd(s, j + std::char_traits<char>::length(approx))) {
+                    j = tempoSpaces(s, j + std::char_traits<char>::length(approx));
+                    break;
+                }
+            while (j < s.size() && s[j] == '~') ++j;
+            if (const auto v = tempoValueAt(s, j)) {
+                std::size_t end = v->end;
+                if (const auto u = tempoUnitAt(s, end); u != std::string::npos) end = u;
+                else if (end < s.size() && (keyWordChar(s[end]) || s[end] == '/' || s[end] == '%')) continue;  // "tempo 12/8"
+                out.push_back({v->bpm, i, s.substr(i, end - i), v->range});
+                i = end - 1;
+                continue;
+            }
+        }
+        // unit after: "120 bpm", "120BPM", "120-bpm", "92 beats per minute", "90-100 bpm"
+        if (const auto v = tempoValueAt(s, i)) {
+            if (const auto u = tempoUnitAt(s, v->end); u != std::string::npos) {
+                out.push_back({v->bpm, i, s.substr(i, u - i), v->range});
+                i = u - 1;
+            } else if (const auto n = tempoNumberAt(s, i)) {
+                i = n->end - 1;  // a number without a unit is not a tempo ("808", "track 12")
+            }
+        }
+    }
+    return out;
+}
 }  // namespace
 
 std::vector<StatedTempo> statedTemposInPrompt(const std::string& prompt, PromptTempoGrammar grammar) {

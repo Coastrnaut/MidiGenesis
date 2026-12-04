@@ -68,7 +68,7 @@ The prompt compiler also reads a stated tempo (MG-064, widened 2026-12-03 after 
   clamped and the line says so.
 - `generate --prompt` always says which tempo it used, and stores the line as `promptTempo` in a `--project` file:
   `prompt tempo: 92 BPM (stated "92 bpm")`, `prompt tempo: 95 BPM (stated "90-100 bpm", midpoint of the range)`,
-  or, when no tempo is stated, `notice: tempo not stated; using 138 BPM (default of preset progressive_trance)`.
+  or, when no tempo is stated, `notice: tempo not stated; using 128 BPM (default of preset progressive_trance)`.
   With `--tempo N` it prints `prompt tempo: ... overridden by --tempo N`.
 
 ## Analysis profile
