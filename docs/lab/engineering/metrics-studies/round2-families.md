@@ -4,7 +4,7 @@ Families appended after the 39 frozen baseline metrics. Full per-metric fields a
 [metric-catalog.md](../../../metrics/metric-catalog.md). Every new metric reports a raw value in physical units, a
 normalized value in 0..1, a confidence and an explicit unknown flag; target ranges are advisory and
 genre-neutral. Values are estimates of measurable properties, not judgements of taste or quality.
-Independent oracle: `tests/oracles/metric_family_oracle.py` (CTest `oracle.metric_families`).
+Independent oracle: `tests/oracles/metric_family/` (C++, standard library only since MG-843; CTest `oracle.metric_families`).
 
 ## Pitch statistics (MG-258, family `pitch`)
 
