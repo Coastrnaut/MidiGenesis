@@ -71,7 +71,7 @@
    "role": "drums",
    "seed": 1,
    "strategy": "drums_four_on_floor",
-   "version": 1
+   "version": 2
   }
  ],
  "schema": "midigenesis.lab.promoted",
