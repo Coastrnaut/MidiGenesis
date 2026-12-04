@@ -1,1 +1,130 @@
-{"items": []}
+{
+ "counts": {
+  "chord_duration": 2,
+  "duplicate_pitch": 1,
+  "key_change": 2,
+  "overlap_truncated": 1,
+  "same_pitch_overlap": 2,
+  "tempo_change": 2,
+  "velocities": 1
+ },
+ "items": [
+  {
+   "detail": "key D dorian at bar 2 written as a major key signature",
+   "disposition": "changed",
+   "kind": "key_change",
+   "pitch": null,
+   "target": "full_composition.mid",
+   "tick": 1920,
+   "track": null,
+   "trackName": ""
+  },
+  {
+   "detail": "track 1 'piano' key 62: note 5 at tick 960 ends at tick 961 instead of 1440 before note 6, which restarts at tick 962 instead of 960",
+   "disposition": "fixed",
+   "kind": "same_pitch_overlap",
+   "pitch": 62,
+   "target": "full_composition.mid",
+   "tick": 960,
+   "track": 0,
+   "trackName": "piano"
+  },
+  {
+   "detail": "track 1 'piano' key 65: note 7 at tick 1920 ends at tick 2399 instead of 2880 before note 8 at tick 2400",
+   "disposition": "fixed",
+   "kind": "same_pitch_overlap",
+   "pitch": 65,
+   "target": "full_composition.mid",
+   "tick": 1920,
+   "track": 0,
+   "trackName": "piano"
+  },
+  {
+   "detail": "tempo 121.50 BPM written as 122 BPM",
+   "disposition": "changed",
+   "kind": "tempo_change",
+   "pitch": null,
+   "target": "score.musicxml",
+   "tick": 1920,
+   "track": null,
+   "trackName": ""
+  },
+  {
+   "detail": "tempo 100.00 BPM at tick 9600 is after the last measure (2 bars)",
+   "disposition": "dropped",
+   "kind": "tempo_change",
+   "pitch": null,
+   "target": "score.musicxml",
+   "tick": 9600,
+   "track": null,
+   "trackName": ""
+  },
+  {
+   "detail": "key change to G major at bar 11 is after the last measure (2 bars)",
+   "disposition": "dropped",
+   "kind": "key_change",
+   "pitch": null,
+   "target": "score.musicxml",
+   "tick": 19200,
+   "track": null,
+   "trackName": ""
+  },
+  {
+   "detail": "velocities of 7 notes not written (no dynamics markings)",
+   "disposition": "dropped",
+   "kind": "velocities",
+   "pitch": null,
+   "target": "score.musicxml",
+   "tick": null,
+   "track": 0,
+   "trackName": "piano"
+  },
+  {
+   "detail": "note 3 length 480 notated as 960 ticks",
+   "disposition": "changed",
+   "kind": "chord_duration",
+   "pitch": 64,
+   "target": "score.musicxml",
+   "tick": 0,
+   "track": 0,
+   "trackName": "piano"
+  },
+  {
+   "detail": "note 4 length 480 notated as 960 ticks",
+   "disposition": "changed",
+   "kind": "chord_duration",
+   "pitch": 67,
+   "target": "score.musicxml",
+   "tick": 0,
+   "track": 0,
+   "trackName": "piano"
+  },
+  {
+   "detail": "a second note of pitch 62 at this onset merged into one note",
+   "disposition": "dropped",
+   "kind": "duplicate_pitch",
+   "pitch": 62,
+   "target": "score.musicxml",
+   "tick": 960,
+   "track": 0,
+   "trackName": "piano"
+  },
+  {
+   "detail": "onset length 960 notated as 480 ticks before the next onset at tick 2400",
+   "disposition": "changed",
+   "kind": "overlap_truncated",
+   "pitch": null,
+   "target": "score.musicxml",
+   "tick": 1920,
+   "track": 0,
+   "trackName": "piano"
+  }
+ ],
+ "musicxmlStructure": {
+  "checked": true,
+  "issues": []
+ },
+ "schema": "midigenesis.export_report",
+ "total": 11,
+ "version": 1
+}

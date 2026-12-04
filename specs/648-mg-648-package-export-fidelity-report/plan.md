@@ -128,6 +128,9 @@ copy, `evidence.json` (commands, exit codes, log sha256, revision).
 
 - Note-length quantisation of the score (lengths rounded to 1/32 notes) is not itemised beyond `chord_duration`; it is
   later work (LOW).
+- The MIDI key signature of a mode other than major/minor uses the same tonic (for example D dorian is written with the
+  D major signature, existing writer behaviour); the report names the written signature kind, the writer is unchanged
+  (fixing it is later work) (LOW).
 - Per-track MIDI files are not itemised separately (same notes as `full_composition.mid`) (LOW).
 - Variation items (`variations/*.mid`) are collected by the same code path as `full_composition.mid` but the named tests
   export without variations (the regenerated notes are not planted); covered by the shared code path only (MEDIUM,

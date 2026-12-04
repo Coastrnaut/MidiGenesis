@@ -328,6 +328,10 @@ int exportOne(const Composition& c, const gen::ComposeRequest* req, const std::s
     for (const auto& u : b.value().musicXmlUnsupported) std::cout << "musicxml_not_exported: " << u << "\n";
     // SMF v2 same-key overlap rewrites in full_composition.mid (research mismatch item 10): listed, never silent.
     for (const auto& r : b.value().midiRewritten) std::cout << "midi_rewritten: " << r << "\n";
+    // MG-648 (R6-027): the export report sidecar lists every difference item by item; counts per kind, sorted.
+    const auto& dr = b.value().dropReport;
+    std::cout << "export_report: " << b.value().directory << "/export_report.json items=" << dr.items.size() << "\n";
+    for (const auto& [kind, n] : dr.counts()) std::cout << "export_drop: " << kind << "=" << n << "\n";
     return 0;
 }
 
