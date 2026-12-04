@@ -9,15 +9,17 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "scripts"))
+from source_register import load_register  # noqa: E402
 TOOL = ROOT / "scripts" / "research_check.py"
-REGISTER = ROOT / "docs" / "lab" / "engineering" / "research" / "sources.json"
+REGISTER = ROOT / "docs" / "lab" / "engineering" / "research"
 
 
 class ResearchCheckTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.tmp = Path(tempfile.mkdtemp(prefix="mg_research_"))
-        cls.base = json.loads(REGISTER.read_text(encoding="utf-8"))
+        cls.base = load_register(REGISTER)
 
     @classmethod
     def tearDownClass(cls):
