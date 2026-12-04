@@ -65,7 +65,7 @@ Post-design re-check: pass (no new module, no Qt include, no I/O).
 
 - `KendallTau kendallTauB(x, y)` over two vectors of resolved values: uses indices where both are resolved; n < 2 -> reason `too_few`; either side constant over those indices -> reason `constant`; else tau-b = (C - D) / sqrt((n0 - n1)(n0 - n2)) with n0 = n(n-1)/2, n1/n2 the tied pairs in x/y.
 - `ConflictDiagnostic` in `RankingResult::diagnostic`: pairs (i < j ascending), first-front size (`fronts[0].size()`, 0 for an empty pool), pool size, per-objective missingness (known, unknown, rate = unknown / n, 0 when n = 0), overall rate, policy, rule text. Computed in `rankCandidates` right after objective values are resolved and before dominance sorting; front size filled after sorting.
-- `rankingJson` is unchanged (existing reports and oracles keep their bytes); the diagnostic is emitted by `selectionJson`, which every ranker produces.
+- `rankingJson` (`mg.ranking.v1`, used only by tests today; no MCP or CLI response emits it) gains an additive `diagnostic` object with the same shape as in `selectionJson`, so every ranking report carries it; all existing keys and their values stay unchanged.
 
 ### Rankers (FR-007..FR-010)
 
@@ -129,7 +129,7 @@ tests/CMakeLists.txt
 
 - Kendall tau-b over pairwise-resolved candidates; conflicting means tau < 0 with no threshold.
 - Sweep grid weights replace the objective weights (the sweep explores weights); objectives with weight 0 in a grid vector do not contribute.
-- `rankingJson` stays byte-identical for existing callers; the diagnostic is reported through `selectionJson` and `RankingResult::diagnostic`.
+- `rankingJson` gains only the additive `diagnostic` key (no MCP or CLI response uses it; the oracle and the MCP goldens compare other outputs); existing keys are unchanged.
 - Pessimistic composite score changes (unknown contributes -1) to align with Pareto; no existing caller uses pessimistic composite scores (only the MCP `evolve.rank` option and the oracle, which compares fronts only).
 - No CLI, MCP or Qt change; no exit codes added (library errors use the existing `ranking.bad_options`).
 

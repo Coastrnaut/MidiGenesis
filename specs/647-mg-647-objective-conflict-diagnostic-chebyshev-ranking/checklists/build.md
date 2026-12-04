@@ -12,51 +12,51 @@ Audience: autonomous feature agent and the lead at merge. Depth: merge gate. Sco
 
 ## Requirement Completeness
 
-- [ ] CHK001 Does every behaviour in the feature description (conflict diagnostic, front size, one unknown policy, missingness, Chebyshev, sweep) have at least one Given/When/Then acceptance scenario? [Completeness, Spec §User Stories 1-3]
-- [ ] CHK002 Are negative scenarios specified for each user story (not-estimable tau, all-unknown candidate, unknown ranker name, all-zero weights, sweep limits)? [Completeness, Spec §US1-AS4, §US2-AS4, §US3-AS4]
-- [ ] CHK003 Is the content of the diagnostic fully enumerated (per-pair fields, front size, pool size, per-objective and overall missingness, policy name and rule)? [Completeness, Spec §FR-001..FR-003]
-- [ ] CHK004 Are the edge cases empty pool, single objective, constant objective, too few common candidates, zero weight and oversize sweep each given a defined outcome? [Coverage, Spec §Edge Cases]
-- [ ] CHK005 Is the behaviour of the legacy pessimistic variant under every ranker specified, including that it is never the default? [Completeness, Spec §FR-006, §US2-AS5]
+- [x] CHK001 Does every behaviour in the feature description (conflict diagnostic, front size, one unknown policy, missingness, Chebyshev, sweep) have at least one Given/When/Then acceptance scenario? [Completeness, Spec §User Stories 1-3]
+- [x] CHK002 Are negative scenarios specified for each user story (not-estimable tau, all-unknown candidate, unknown ranker name, all-zero weights, sweep limits)? [Completeness, Spec §US1-AS4, §US2-AS4, §US3-AS4]
+- [x] CHK003 Is the content of the diagnostic fully enumerated (per-pair fields, front size, pool size, per-objective and overall missingness, policy name and rule)? [Completeness, Spec §FR-001..FR-003]
+- [x] CHK004 Are the edge cases empty pool, single objective, constant objective, too few common candidates, zero weight and oversize sweep each given a defined outcome? [Coverage, Spec §Edge Cases]
+- [x] CHK005 Is the behaviour of the legacy pessimistic variant under every ranker specified, including that it is never the default? [Completeness, Spec §FR-006, §US2-AS5]
 
 ## Requirement Clarity
 
-- [ ] CHK006 Is "conflicting" defined with a measurable criterion (tau below 0, only when estimable)? [Clarity, Spec §FR-001]
-- [ ] CHK007 Are the not-estimable reasons named and their triggering conditions stated (`too_few` for n < 2, `constant` for no variation)? [Clarity, Spec §FR-001]
-- [ ] CHK008 Is the missingness rate formula stated for per-objective and overall rates, including the empty-pool case? [Clarity, Spec §FR-003, §Edge Cases]
-- [ ] CHK009 Is the Chebyshev score defined precisely (weight normalisation, shortfall from 1, max, lower better, tie-breaks, no-score ordering)? [Clarity, Spec §FR-008]
-- [ ] CHK010 Is the sweep grid defined so its vector count is computable (multiples of 1/steps summing to 1, C(steps + m - 1, m - 1)) and its ordering rule stated? [Clarity, Spec §FR-009, §SC-003]
-- [ ] CHK011 Are the success criteria measurable with explicit tolerances or exact counts (1e-12, exact front sizes, exact rates)? [Measurability, Spec §SC-001..SC-003]
-- [ ] CHK012 Are domain terms (Pareto front, first front, resolved value, exclude rule, scalarising ranker) defined or used consistently with a definition in the spec or plan? [Clarity, Gap]
+- [x] CHK006 Is "conflicting" defined with a measurable criterion (tau below 0, only when estimable)? [Clarity, Spec §FR-001]
+- [x] CHK007 Are the not-estimable reasons named and their triggering conditions stated (`too_few` for n < 2, `constant` for no variation)? [Clarity, Spec §FR-001]
+- [x] CHK008 Is the missingness rate formula stated for per-objective and overall rates, including the empty-pool case? [Clarity, Spec §FR-003, §Edge Cases]
+- [x] CHK009 Is the Chebyshev score defined precisely (weight normalisation, shortfall from 1, max, lower better, tie-breaks, no-score ordering)? [Clarity, Spec §FR-008]
+- [x] CHK010 Is the sweep grid defined so its vector count is computable (multiples of 1/steps summing to 1, C(steps + m - 1, m - 1)) and its ordering rule stated? [Clarity, Spec §FR-009, §SC-003]
+- [x] CHK011 Are the success criteria measurable with explicit tolerances or exact counts (1e-12, exact front sizes, exact rates)? [Measurability, Spec §SC-001..SC-003]
+- [x] CHK012 Are domain terms (Pareto front, first front, resolved value, exclude rule, scalarising ranker) defined or used consistently with a definition in the spec or plan? [Clarity, Gap]
 
 ## Requirement Consistency
 
-- [ ] CHK013 Do FR-004..FR-006 agree with Clarification Q1 (exclude and count, never impute zero, n per objective reported)? [Consistency, Spec §Clarifications, §FR-004]
-- [ ] CHK014 Does FR-011 agree with Clarification Q2 (default ranker unchanged until E11 reports)? [Consistency, Spec §FR-011]
-- [ ] CHK015 Does FR-013 agree with Clarification Q3 (offline only, zero outbound connections, 0 USD)? [Consistency, Spec §FR-013]
-- [ ] CHK016 Is the policy naming consistent across spec, plan and contract (report name `incomparable`, rule `exclude`, alias accepted)? [Consistency, Spec §FR-004, Plan §Unknown policy]
-- [ ] CHK017 Are the plan Assumptions (tau-b over pairwise-resolved candidates, grid weights replace objective weights, `rankingJson` unchanged, pessimistic composite alignment) consistent with the functional requirements? [Consistency, Plan §Assumptions]
-- [ ] CHK018 Do the acceptance scenario numbers agree with the defined formulas (Chebyshev 0.4/0.2/0.4 and 0.2, tau-b 7/sqrt(90), 15 vectors, rates 0.15/0.05/0.1)? [Consistency, Spec §US1-AS3, §US2-AS1, §US3-AS1..AS3]
+- [x] CHK013 Do FR-004..FR-006 agree with Clarification Q1 (exclude and count, never impute zero, n per objective reported)? [Consistency, Spec §Clarifications, §FR-004]
+- [x] CHK014 Does FR-011 agree with Clarification Q2 (default ranker unchanged until E11 reports)? [Consistency, Spec §FR-011]
+- [x] CHK015 Does FR-013 agree with Clarification Q3 (offline only, zero outbound connections, 0 USD)? [Consistency, Spec §FR-013]
+- [x] CHK016 Is the policy naming consistent across spec, plan and contract (report name `incomparable`, rule `exclude`, alias accepted)? [Consistency, Spec §FR-004, Plan §Unknown policy]
+- [x] CHK017 Are the plan Assumptions (tau-b over pairwise-resolved candidates, grid weights replace objective weights, `rankingJson` unchanged, pessimistic composite alignment) consistent with the functional requirements? [Consistency, Plan §Assumptions]
+- [x] CHK018 Do the acceptance scenario numbers agree with the defined formulas (Chebyshev 0.4/0.2/0.4 and 0.2, tau-b 7/sqrt(90), 15 vectors, rates 0.15/0.05/0.1)? [Consistency, Spec §US1-AS3, §US2-AS1, §US3-AS1..AS3]
 
 ## Error and Exit-Code Semantics
 
-- [ ] CHK019 Are all refusals mapped to existing error codes only (`ranking.no_objectives`, `ranking.unknown_metric`, `ranking.bad_options`) with no new codes introduced? [Error semantics, Spec §FR-007..FR-009, Contract]
-- [ ] CHK020 Is it stated that this library feature adds no CLI exit codes (the R6-061 exit-code table applies when R6-011 exposes it, with verdicts in result.outcome)? [Error semantics, Spec §Assumptions]
-- [ ] CHK021 Is it specified that a refused request returns no ranking (no partial output)? [Error semantics, Spec §US3-AS4]
+- [x] CHK019 Are all refusals mapped to existing error codes only (`ranking.no_objectives`, `ranking.unknown_metric`, `ranking.bad_options`) with no new codes introduced? [Error semantics, Spec §FR-007..FR-009, Contract]
+- [x] CHK020 Is it stated that this library feature adds no CLI exit codes (the R6-061 exit-code table applies when R6-011 exposes it, with verdicts in result.outcome)? [Error semantics, Spec §Assumptions]
+- [x] CHK021 Is it specified that a refused request returns no ranking (no partial output)? [Error semantics, Spec §US3-AS4]
 
 ## Traceability
 
-- [ ] CHK022 Does every acceptance scenario map to one of the named tests `core.r6_objective_conflict`, `core.r6_chebyshev`, `core.r6_unknown_policy`? [Traceability, Spec §User Stories]
-- [ ] CHK023 Is the evidence location and content named (`.autonomy/evidence/MG-647/` with command, exit code, log sha256, revision)? [Traceability, Plan §Evidence]
-- [ ] CHK024 Is the detectable failure of the feature (rankers disagreeing on unknowns, diagnostic absent) tied to a success criterion and a test? [Traceability, Spec §SC-005]
-- [ ] CHK025 Are the paper reasons (C14-R1, C14-R2, C14-R4) and experiment E11 referenced with the statement that no claim reason moves? [Traceability, Spec §Input, §Context]
+- [x] CHK022 Does every acceptance scenario map to one of the named tests `core.r6_objective_conflict`, `core.r6_chebyshev`, `core.r6_unknown_policy`? [Traceability, Spec §User Stories]
+- [x] CHK023 Is the evidence location and content named (`.autonomy/evidence/MG-647/` with command, exit code, log sha256, revision)? [Traceability, Plan §Evidence]
+- [x] CHK024 Is the detectable failure of the feature (rankers disagreeing on unknowns, diagnostic absent) tied to a success criterion and a test? [Traceability, Spec §SC-005]
+- [x] CHK025 Are the paper reasons (C14-R1, C14-R2, C14-R4) and experiment E11 referenced with the statement that no claim reason moves? [Traceability, Spec §Input, §Context]
 
 ## Constraints
 
-- [ ] CHK026 Is the Qt-free core constraint stated as a requirement, with no CLI, MCP or Qt change in scope? [Constraints, Spec §FR-013]
-- [ ] CHK027 Are offline default, zero outbound connections and no provider calls stated? [Constraints, Spec §FR-013, §Assumptions]
-- [ ] CHK028 Is it stated that no data, credentials or file input enter the feature or its evidence (synthetic pools only)? [Constraints, Privacy, Plan §Data and fixtures]
-- [ ] CHK029 Is determinism (byte-identical report for identical input) a stated requirement? [Constraints, Spec §FR-012]
-- [ ] CHK030 Is out of scope (Debug builds, paid or local model calls, docs/lab/paper edits, ledger writes, default ranker change) stated? [Scope, Spec §Out of Scope]
+- [x] CHK026 Is the Qt-free core constraint stated as a requirement, with no CLI, MCP or Qt change in scope? [Constraints, Spec §FR-013]
+- [x] CHK027 Are offline default, zero outbound connections and no provider calls stated? [Constraints, Spec §FR-013, §Assumptions]
+- [x] CHK028 Is it stated that no data, credentials or file input enter the feature or its evidence (synthetic pools only)? [Constraints, Privacy, Plan §Data and fixtures]
+- [x] CHK029 Is determinism (byte-identical report for identical input) a stated requirement? [Constraints, Spec §FR-012]
+- [x] CHK030 Is out of scope (Debug builds, paid or local model calls, docs/lab/paper edits, ledger writes, default ranker change) stated? [Scope, Spec §Out of Scope]
 
 ## Notes
 

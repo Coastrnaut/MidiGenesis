@@ -17,7 +17,7 @@ Result<SelectionReport> selectCandidates(const std::vector<RankCandidate>& c, co
 std::string selectionJson(const SelectionReport& r, const SelectionOptions& o);
 ```
 
-`RankingResult` gains `ConflictDiagnostic diagnostic`. `rankingJson` output is unchanged.
+`RankingResult` gains `ConflictDiagnostic diagnostic`. `rankingJson` gains the additive `diagnostic` key (same shape as below); its other keys are unchanged.
 
 Errors (existing codes only): `ranking.no_objectives`, `ranking.unknown_metric`, `ranking.bad_options` (unknown ranker or policy name, all-zero weights for chebyshev, sweep steps 0 or more than 10000 vectors, plus the existing option checks).
 

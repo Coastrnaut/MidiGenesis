@@ -89,11 +89,19 @@ An experiment runner chooses the ranker by name: `pareto` (the existing default 
 - Sweep grid too large (more than 10000 weight vectors): refused with `ranking.bad_options`.
 - Sweep steps of 0: refused with `ranking.bad_options`.
 
+## Terms
+
+- **Resolved value**: the value a ranker uses for one objective of one candidate after the unknown policy is applied (absent under the exclude rule when the metric is unknown).
+- **Exclude rule**: the default unknown policy: an unknown value is left out of its objective and counted, never imputed.
+- **Pareto front / first front**: the candidates not dominated by any other (dominance: at least as good on every objective and better on one, comparing resolved values; a pair with an unresolved value on either side is incomparable).
+- **Scalarising ranker**: a ranker that turns resolved values into one score per candidate (`composite`, `chebyshev`, `sweep`).
+- **Report**: every ranking output, both the existing ranking report and the new selection report; each carries the diagnostic.
+
 ## Requirements *(mandatory)*
 
 ### Functional Requirements
 
-- **FR-001**: Every ranking report MUST contain a conflict diagnostic, whichever ranker produced the order: per objective pair (lower index first, pairs in ascending order) the Kendall tau-b over the candidates where both objectives are known, the number n of those candidates, a `conflicting` flag (true exactly when tau is estimable and below 0), and a not-estimable reason (`too_few` when n < 2, `constant` when either objective has no variation over those n candidates) when tau cannot be computed.
+- **FR-001**: Every ranking report MUST contain a conflict diagnostic, whichever ranker produced the order: per objective pair (lower index first, pairs in ascending order) the Kendall tau-b over the candidates where both objectives have a resolved value (under the default exclude rule: both known), the number n of those candidates, a `conflicting` flag (true exactly when tau is estimable and below 0), and a not-estimable reason (`too_few` when n < 2, `constant` when either objective has no variation over those n candidates) when tau cannot be computed.
 - **FR-002**: The diagnostic MUST report the size of the first Pareto front (non-dominated candidates under the active unknown policy) and the pool size.
 - **FR-003**: The diagnostic MUST report, per objective, the number of known values, the number of unknown values and the missingness rate (unknown / pool size, 0 for an empty pool), and the overall missingness rate (all unknown values / (pool size x objective count)).
 - **FR-004**: There MUST be exactly one unknown policy decision point that maps a candidate's objective value to the value a ranker uses. The default policy follows the exclude rule: an unknown value is left out of that objective (for Pareto comparison a candidate pair with an unknown on either side is incomparable; for scalarising rankers the objective is dropped from that candidate's score; for the conflict diagnostic the candidate is left out of that pair) and is counted, never replaced by 0. Reports name this policy `incomparable` (its existing name, kept for compatibility of existing reports) and state the rule text `exclude`; the name `exclude` is accepted as an alias when a policy is chosen by name.
@@ -105,7 +113,7 @@ An experiment runner chooses the ranker by name: `pareto` (the existing default 
 - **FR-010**: The `composite` ranker MUST order by the weighted mean of resolved values (descending; no score last; then id), the same score the Pareto ranker already uses inside a front.
 - **FR-011**: The default behaviour MUST be unchanged (the default ranker stays `pareto` until E11 reports): with no ranker named and the default policy, the order, fronts, crowding, preference score and archive equal the pre-feature output for the same input.
 - **FR-012**: The report MUST be deterministic: the same input and options produce byte-identical output.
-- **FR-013**: All of this MUST live in the Qt-free core, make zero outbound connections, contact no provider (0 USD), read no file input, and add no CLI, MCP or Qt change in this feature.
+- **FR-013**: All of this MUST live in the Qt-free core, make zero outbound connections, contact no provider (0 USD), read no file input, handle no personal data or credentials (synthetic pools only in tests and evidence), and add no CLI, MCP or Qt change in this feature.
 
 ### Key Entities
 
@@ -130,7 +138,7 @@ An experiment runner chooses the ranker by name: `pareto` (the existing default 
 
 - Kendall tau-b (ties corrected) is the rank correlation; pairs are computed over pairwise-complete candidates (both objectives known), which is the same exclude policy as the rankers.
 - "Conflicting" means tau below 0 (objectives rank the pool in opposite directions more often than the same); no further threshold is applied, and the raw tau is always reported for readers who want one.
-- The diagnostic and rankers are library functions consumed later by the studio lab command (R6-011) and experiment E11; no command-line surface is added here, so no exit codes are added.
+- The diagnostic and rankers are library functions consumed later by the studio lab command (R6-011) and experiment E11; no command-line surface is added here, so no exit codes are added. When R6-011 exposes them, its exit codes come from the one R6-061 table (0 ok, 2 usage, 3 io, 5 validation) with verdicts in result.outcome; library refusals here use only existing error codes.
 - Objective values are on the existing common 0..1 scale (more, less, target band), unchanged.
 - Offline only, zero outbound connections, 0 USD.
 
