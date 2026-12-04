@@ -15,7 +15,9 @@
 namespace mg::ai {
 
 // ---------------- MG-061 plan schema and provider ----------------
-struct PlanSection { std::string label; std::string type; int bars = 8; double energy = 0.5; std::string harmony; };  // harmony: optional roman list "i VI III VII"
+// harmony: optional roman list "i VI III VII"; tension: optional declared section tension 0..1 (absent = neutral, research
+// mismatch item 14), carried to gen::FormSection::tension by requestFromPlan.
+struct PlanSection { std::string label; std::string type; int bars = 8; double energy = 0.5; std::string harmony; std::optional<double> tension{}; };
 struct TrackPlan { TrackRole role = TrackRole::Lead; std::string engine; std::string instrument; std::string notes; };
 struct SongPlan {
     std::string title;
