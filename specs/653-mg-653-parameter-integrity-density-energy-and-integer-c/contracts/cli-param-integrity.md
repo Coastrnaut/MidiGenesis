@@ -11,7 +11,7 @@
 | same with `--strict` | 5 | `error: [cli.param_rounded] ...`; no MIDI, no manifest |
 | `--seed/--bars/--start-bar` malformed | 2 | `error: --NAME ...` |
 | `--seed/--bars/--start-bar` fractional | 0 | `warning: [cli.option_rounded] option '--NAME' = R is not a whole number; using E` (5 under `--strict`) |
-| non-default value with output equal to the default output | 0 | `warning: [cli.param_no_effect] parameter 'NAME' = R has no effect on this output (same as default D)` (also under `--strict`) |
+| value whose effective value is not the default, with output equal to the default output (a rounded value keeps `rounded`) | 0 | `warning: [cli.param_no_effect] parameter 'NAME' = R has no effect on this output (same as default D)` (also under `--strict`) |
 | `--manifest` path not writable | 3 | `error: ...` |
 
 Stdout keeps the existing `preview ...` line; with any `--param`, one line per entry follows:

@@ -29,8 +29,12 @@ const char* const kStyles[] = {"four_on_floor", "breakbeat", "half_time", "rock"
 // Default-energy fingerprints recorded from the build before MG-653 (T001); the default output must not change.
 const std::map<std::string, std::string>& pinnedDefaults() {
     static const std::map<std::string, std::string> m = {
-        {"drums_four_on_floor", "PIN"}, {"drums_breakbeat", "PIN"}, {"drums_half_time", "PIN"},
-        {"drums_rock", "PIN"},          {"drums_broken_beat", "PIN"}, {"drums_ambient_pulse", "PIN"},
+        {"drums_four_on_floor", "789cc96f7eec0f499ba631322fdae561b14024a8826f63e373427a69b3a1c91c"},
+        {"drums_breakbeat", "f39a7573f4fcc062b1b580ee7b310e71c2672d0b0a65a2cb816d30a607a03abf"},
+        {"drums_half_time", "956e02dd8731562186ea181a8ffb5a075c549d3ac3ccf96f0126bc6184f3f4ba"},
+        {"drums_rock", "124282ca7100cdb14201762347ddba143b5f265d629c0ac226b286ec5d8500f0"},
+        {"drums_broken_beat", "7351e5813e8dc537bbfc0d873d7c00b2cd303cf7bb94f410cb1e4cfd9aa84434"},
+        {"drums_ambient_pulse", "4c4c2bbda355d94426a9ff5badf96d6d62b9e8d7519d07b26522ad405bbeea22"},
     };
     return m;
 }
@@ -56,6 +60,11 @@ Run run(const std::string& id, std::map<std::string, double> params) {
     else r.code = out.error().code;
     return r;
 }
+double totalVelocity(const std::vector<Note>& v) {
+    double s = 0.0;
+    for (const auto& n : v) s += n.velocity;
+    return s;
+}
 double meanVelocity(const std::vector<Note>& v) {
     if (v.empty()) return 0.0;
     double s = 0.0;
@@ -75,12 +84,13 @@ MG_TEST_MAIN(r6_energy_response_check) {
         const std::string id = std::string("drums_") + style;
         // US1-AS1/AS2/AS3: grid sweep
         std::vector<std::string> fps;
-        std::vector<double> means;
+        std::vector<double> means, totals;
         for (int k = 0; k <= 10; ++k) {
             Run r = run(id, {{"energy", k / 10.0}});
             check(r.ok && !r.notes.empty(), id + " energy run " + std::to_string(k));
             fps.push_back(gen::catalogFingerprint(r.notes));
             means.push_back(meanVelocity(r.notes));
+            totals.push_back(totalVelocity(r.notes));
             for (const auto& n : r.notes) check(n.velocity >= 1 && n.velocity <= 127, id + " velocity range");
         }
         for (int k = 0; k < 10; ++k) {
@@ -88,11 +98,12 @@ MG_TEST_MAIN(r6_energy_response_check) {
             const bool differ = fps[static_cast<std::size_t>(k)] != fps[static_cast<std::size_t>(k) + 1];
             distinctPairs += differ ? 1 : 0;
             check(differ, id + " dead zone between energy " + std::to_string(k) + "/10 and " + std::to_string(k + 1) + "/10");
-            check(means[static_cast<std::size_t>(k) + 1] >= means[static_cast<std::size_t>(k)], id + " mean velocity falls at " + std::to_string(k + 1) + "/10");
+            check(totals[static_cast<std::size_t>(k) + 1] >= totals[static_cast<std::size_t>(k)], id + " total velocity falls at " + std::to_string(k + 1) + "/10");
         }
         check(fps[1] != fps[4], id + " energy 0.1 and 0.4 identical");
-        check(means[10] > means[0], id + " energy 1.0 not louder than 0.0");
-        std::printf("%s: mean velocity %.2f at 0.0, %.2f at 0.7, %.2f at 1.0\n", id.c_str(), means[0], means[7], means[10]);
+        check(totals[10] > totals[0] && means[10] > means[0], id + " energy 1.0 not louder than 0.0");
+        std::printf("%s: mean velocity %.2f at 0.0, %.2f at 0.7, %.2f at 1.0; total velocity %.0f, %.0f, %.0f\n", id.c_str(), means[0], means[7], means[10],
+                    totals[0], totals[7], totals[10]);
         // US1-AS4: default unchanged (pinned) and equal to explicit 0.7
         Run def = run(id, {});
         check(def.ok, id + " default run");

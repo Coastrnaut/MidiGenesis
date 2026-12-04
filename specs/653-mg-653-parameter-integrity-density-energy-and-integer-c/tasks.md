@@ -16,7 +16,7 @@
 
 **Independent test**: `core.r6_energy_response`
 
-- [ ] T004 [US1] Write tests in tests/core_standalone/r6_energy_response_check.cpp: grid 0.0..1.0 step 0.1 adjacent fingerprints differ for all 6 engines (60 pairs), 0.1 vs 0.4 differ, mean velocity non-decreasing with v(1.0) > v(0.0), default fingerprint equals the T001 pins, catalogue version == 2, energy description mentions the continuous velocity response; confirm it fails before T005-T006
+- [ ] T004 [US1] Write tests in tests/core_standalone/r6_energy_response_check.cpp: grid 0.0..1.0 step 0.1 adjacent fingerprints differ for all 6 engines (60 pairs), 0.1 vs 0.4 differ, total velocity non-decreasing, total and mean higher at 1.0 than at 0.0, default fingerprint equals the T001 pins, catalogue version == 2, energy description mentions the continuous velocity response; confirm it fails before T005-T006
 - [ ] T005 [US1] Apply the energy velocity factor `1 + 0.5 * (energy - 0.7)` (times the velocity scale, lround, clamp 1..127) to every hit in `generateDrums` in src/generators/rhythm_arrangement.cpp
 - [ ] T006 [US1] Register the six drum strategies with version 2 and extend the `energy` description in src/generators/catalog.cpp
 - [ ] T007 [US1] Update step `drum_energy` in tests/core_standalone/chord_aware_engines_check.cpp to compare pattern fingerprints (onsets and keys, velocity ignored) so the threshold documentation check stays valid
