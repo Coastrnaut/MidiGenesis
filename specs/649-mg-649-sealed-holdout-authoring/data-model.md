@@ -2,7 +2,7 @@
 
 ## Brief (`briefs/brief-NN.md`, NN = 01..30)
 
-Plain prose, 60..200 words. States some targets in words and leaves others unstated. No artist or song names.
+Plain prose, 20..200 words (the sealed set uses 23..72). States some targets in words and leaves others unstated. No artist or song names.
 
 ## Target sidecar (`sidecars/brief-NN.targets.json`)
 

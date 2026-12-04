@@ -20,8 +20,8 @@
 
 ## R4 Repository-absence check
 
-- Decision: list repository files via `scripts/repo_files.py` (git ls-files, tracked plus untracked non-ignored), hash those up to 1 MiB, compare with the 72 listed hashes; also refuse any path under `tests/fixtures/r6/holdout/` other than `sealed.sha256`.
-- Rationale: catches a committed copy under any name; size cap keeps the run short.
+- Decision: in a git work tree compare every index entry's blob id (`git ls-files -s`) with the 72 git blob ids recorded in the authoring record, and hash only untracked non-ignored or modified files (`git ls-files -m -o --exclude-standard`, up to 1 MiB, sha256 also after CRLF to LF); outside git (self-test) list files via `scripts/repo_files.py` and hash them all; also refuse any path under `tests/fixtures/r6/holdout/` other than `sealed.sha256`.
+- Rationale: catches a committed copy under any name; reading all ~17,000 files took over 2 minutes on this checkout, the blob-id comparison needs no file reads (whole check about 8 s with the self-test). Blob ids are hashes, so no content leaks; they are verified against the holdout files whenever the shared directory exists.
 - Alternatives: compare paths only (rejected: a renamed copy would pass).
 
 ## R5 Where the files live

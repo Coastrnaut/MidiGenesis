@@ -237,10 +237,48 @@ def validate_sidecar(doc, schema, stem: str) -> list:
 
 # ---------------------------------------------------------------- 3. repository absence
 
-def check_absent(repo: Path, entries, files=None) -> list:
+def git_blob_id(data: bytes) -> str:
+    """git's object id of a blob with these bytes (SHA-1 over 'blob <len>\\0' + data)."""
+    return hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest()
+
+
+def _git(repo: Path, *args):
+    try:
+        r = subprocess.run(["git", "-C", str(repo), "-c", "core.quotepath=off", *args], capture_output=True,
+                           timeout=120)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    return r.stdout.decode("utf-8", errors="surrogateescape") if r.returncode == 0 else None
+
+
+def _is_git_top(repo: Path) -> bool:
+    top = _git(repo, "rev-parse", "--show-toplevel")
+    return bool(top) and Path(top.strip()).resolve() == repo.resolve()
+
+
+def check_absent(repo: Path, entries, files=None, blob_ids=None) -> list:
+    """Spec FR-003. In a git work tree, index entries are compared by git blob id (no file reads; the ids come
+    from the authoring record and are verified against the holdout files when they are present) and only
+    untracked non-ignored or modified files are hashed. Elsewhere (self-test directories) every file is hashed."""
     errors = []
     listed = {sha for sha, _ in entries}
-    if files is None:
+    if files is None and _is_git_top(repo):
+        if not blob_ids:
+            return ["authoring record lacks git_blob_ids for the repository scan"]
+        blobs = set(blob_ids)
+        staged = _git(repo, "ls-files", "-s", "-z") or ""
+        for rec in staged.split("\0"):
+            if not rec:
+                continue
+            meta, _, rel = rec.partition("\t")
+            if rel.startswith(HOLDOUT_DIR) and rel != HASH_FILE:
+                errors.append(f"holdout directory holds a file before the unseal: {rel}")
+            parts = meta.split()
+            if len(parts) >= 2 and parts[1] in blobs:
+                errors.append(f"repository file equals a sealed holdout file: {rel}")
+        changed = _git(repo, "ls-files", "-z", "-m", "-o", "--exclude-standard") or ""
+        files = sorted({rel for rel in changed.split("\0") if rel and (repo / rel).is_file()})
+    elif files is None:
         files = repo_files.repo_files(repo)
     for rel in files:
         if rel.startswith(HOLDOUT_DIR) and rel != HASH_FILE:
@@ -284,6 +322,10 @@ def check_record(path: Path, set_hash) -> list:
         errors.append(f"authoring record counts must be {COUNTS}")
     if set_hash is not None and rec.get("set_sha256") != set_hash:
         errors.append("authoring record set_sha256 differs from the hash file")
+    blobs = rec.get("git_blob_ids")
+    if (not isinstance(blobs, list) or len(blobs) != sum(COUNTS.values())
+            or not all(isinstance(b, str) and re.fullmatch(r"[0-9a-f]{40}", b) for b in blobs)):
+        errors.append("authoring record git_blob_ids must list 72 git blob ids")
     ver = rec.get("verification", {})
     if ver.get("files_hashed") != 72 or ver.get("mismatches") != 0 or ver.get("sidecars_valid") != 30:
         errors.append("authoring record verification must be 72 hashed, 0 mismatches, 30 sidecars valid")
@@ -306,11 +348,15 @@ def check_batch(path: Path) -> list:
 
 # ---------------------------------------------------------------- 6. shared holdout directory
 
-def check_holdout_root(root: Path, entries, schema_path: Path):
+def check_holdout_root(root: Path, entries, schema_path: Path, blob_ids=None):
     """(errors, message)."""
     if not root.is_dir():
         return [], f"holdout files: directory absent ({root}), comparison skipped"
     errors = []
+    if blob_ids is not None:
+        actual = sorted(git_blob_id((root / rel).read_bytes()) for _, rel in entries if (root / rel).is_file())
+        if sorted(blob_ids) != actual:
+            errors.append("authoring record git_blob_ids differ from the holdout files")
     try:
         schema = json.loads(schema_path.read_text(encoding="utf-8"))
     except (OSError, ValueError):
@@ -364,13 +410,17 @@ def run_repo(repo: Path, holdout_root: Path, files=None, quiet=False):
         entries, set_hash, errs = parse_hash_file(hp.read_bytes().decode("utf-8"))
         errors += errs
     errors += check_schema_file(repo / SCHEMA_FILE)
+    rec_errors = check_record(repo / RECORD_FILE, set_hash)
+    blob_ids = None
+    if not rec_errors:
+        blob_ids = json.loads((repo / RECORD_FILE).read_text(encoding="utf-8")).get("git_blob_ids")
     if entries:
-        errors += check_absent(repo, entries, files)
-    errors += check_record(repo / RECORD_FILE, set_hash)
+        errors += check_absent(repo, entries, files, blob_ids)
+    errors += rec_errors
     errors += check_batch(repo / ID_MAP)
     msg = ""
     if entries:
-        errs, msg = check_holdout_root(holdout_root, entries, repo / SCHEMA_FILE)
+        errs, msg = check_holdout_root(holdout_root, entries, repo / SCHEMA_FILE, blob_ids)
         errors += errs
     if not quiet and msg:
         print(msg)
@@ -416,6 +466,7 @@ def self_test() -> int:
         record = {"format": RECORD_FORMAT, "feature": "MG-649", "r6": "R6-245", "model_id": "synthetic-model",
                   "date": "2026-12-04", "files_read": ["docs/mgl/README.md", "docs/samples/a.mgl"],
                   "counts": dict(COUNTS), "set_sha256": set_hash,
+                  "git_blob_ids": sorted(git_blob_id(d) for d in files.values()),
                   "verification": {"files_hashed": 72, "mismatches": 0, "sidecars_valid": 30}}
         (repo / RECORD_FILE).write_text(json.dumps(record), encoding="utf-8")
         (repo / ID_MAP).write_text(json.dumps({"features": [{"r6": "R6-245", "batch": 2}]}), encoding="utf-8")
@@ -518,6 +569,38 @@ def self_test() -> int:
     case("record without files_read", write_record(lambda r: r.update(files_read=[])), "no files_read")
     case("record set hash differs", write_record(lambda r: r.update(set_sha256="0" * 64)), "set_sha256 differs")
     case("record missing", lambda repo, *a: (repo / RECORD_FILE).unlink(), "authoring record missing")
+    case("record without git_blob_ids", write_record(lambda r: r.pop("git_blob_ids")), "git_blob_ids must list")
+    case("record blob ids differ from the files",
+         write_record(lambda r: r.update(git_blob_ids=["0" * 40] + r["git_blob_ids"][1:])),
+         "git_blob_ids differ")
+
+    # US2 in a git work tree: index entries compared by blob id, untracked files hashed.
+    def git_case(name, plant_fn, expect):
+        with tempfile.TemporaryDirectory() as td:
+            repo, root, files, record = build(Path(td))
+            if subprocess.run(["git", "init", "-q", str(repo)], capture_output=True).returncode != 0:
+                failures.append(f"{name}: git init failed")
+                return
+            subprocess.run(["git", "-C", str(repo), "add", "-A"], capture_output=True)
+            plant_fn(repo, files)
+            errs = run_repo(repo, root, None, quiet=True)
+            if expect is None:
+                if errs:
+                    failures.append(f"{name}: expected pass, got {errs}")
+            elif not any(expect in e for e in errs):
+                failures.append(f"{name}: expected failure containing {expect!r}, got {errs}")
+
+    def staged_copy(repo, files):
+        (repo / "notes").mkdir()
+        (repo / "notes/kept.txt").write_bytes(files["sidecars/brief-07.targets.json"])
+        subprocess.run(["git", "-C", str(repo), "add", "notes/kept.txt"], capture_output=True)
+
+    def untracked_copy(repo, files):
+        (repo / "draft.mgl").write_bytes(files["songs/song-09.mgl"])
+
+    git_case("git: clean index", lambda *a: None, None)
+    git_case("git: staged holdout copy", staged_copy, "equals a sealed holdout file")
+    git_case("git: untracked holdout copy", untracked_copy, "equals a sealed holdout file")
     case("batch 5", lambda repo, *a: (repo / ID_MAP).write_text(
         json.dumps({"features": [{"r6": "R6-245", "batch": 5}]}), encoding="utf-8"), "batch 5")
 
