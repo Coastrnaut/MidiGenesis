@@ -262,7 +262,7 @@
      "locator": "Introduction, PDF pp. 142-143",
      "finding": "Memorization is reconstructing a near-exact copy of a substantial portion of a specific training item from the model; it happens in training, regurgitation is a symptom, and whether a memorizing model regurgitates depends on system design at generation time.",
      "bearing": "Supports R1's concession that training-data material can sit in the planner model and surface in output untraced by the provenance record; says nothing about post hoc attribution; legal-technical essay, text and image examples, no music (review-round15-ethics: partial).",
-     "revision": "RP-179",
+     "revision": 4,
      "redteam_note": "RP-179 ethics-01 (candidate on C19-R1; objection row assigned to G3)",
      "music_domain": false
     }

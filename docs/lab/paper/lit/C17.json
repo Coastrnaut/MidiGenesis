@@ -395,7 +395,7 @@
      "locator": "Table 1 (p.4); Sec 3 (pp.3-4); App. E user study (p.10)",
      "finding": "Given the test song's structure, SFS reached long-range structureness (SI16+) 0.1109 and WholeSong 0.0860 against an unconditioned flat model 0.0409 and real data 0.3300 (45 songs); rated overall quality favoured the flat model (3.36 against 3.14 and 3.02; real 4.00; 16 songs, 44 responses).",
      "bearing": "Alternative coordinating mechanism for R1: a section layout given to a learned model recovers part of the long-range gap without an LLM plan, with a large gap to real data remaining. Context, not counted on C17-R1: the verifier checked SFS for C02-R1 and C13-R1 (supports), not for C17-R1.",
-     "revision": "RP-179",
+     "revision": 4,
      "redteam_note": "RP-179 mir-01",
      "music_domain": true
     },
@@ -405,7 +405,7 @@
      "locator": "Sec 3.3.3 (p.9); Table 5 (p.14); Sec 4.3.5-4.3.6 (pp.14-15)",
      "finding": "An unconditioned phrase-latent diffusion model reached section-recurrence score 0.161 (length-conditioned 0.165) against 0.444 for 20 real POP909 songs. The section layout prompt raised length accuracy (95% to 100%); its effect on recurrence is not reported comparably. No systematic human evaluation.",
      "bearing": "Context for R1 (verifier: partial): a 2025 whole-song model without structure input still falls short of real recurrence, but it is non-autoregressive rather than locally predicting, uses a new unvalidated metric (the text gives real SRS 'around 0.6'), and gives no evidence that a section layout recovers recurrence.",
-     "revision": "RP-179",
+     "revision": 4,
      "redteam_note": "RP-179 mir-01",
      "music_domain": true
     },
@@ -415,7 +415,7 @@
      "locator": "Sec 4.2.2 (pp.7-8); Table 4 and Sec 4.2.3 (p.8)",
      "finding": "2-minute MOS: Hi-ACG 3.02 against ground truth 3.31, Cascaded-Diff 2.91 and Music Transformer 1.96; removing the sketch loop lowered it to 2.52, and removing sketch loop and semantic prediction to 1.85 (79 volunteers with music education).",
      "bearing": "Context for R1 (verifier: partial): a global anchoring mechanism helps rated long generation, which fits 'one coordinating mechanism among several' only loosely; MOS is overall quality, not a long-range recurrence measure. Treated as a preprint (venue not shown on the arXiv PDF or in OpenAlex).",
-     "revision": "RP-179",
+     "revision": 4,
      "redteam_note": "RP-179 mir-01",
      "music_domain": true
     }

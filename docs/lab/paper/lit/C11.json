@@ -291,7 +291,7 @@
      "limitations": "Coding agents and public leaderboards; the 10-30 point swings come from cited studies; review-round15-agents gave supports but with locator and finding only partly accurate, so it does not meet the counting rule.",
      "cache_file": "verify/agents/2612.00693.pdf",
      "cache_sha256": "492ad1950705a1ef7f08ca17c00c7761aac3a6edd8487d84f6835daffb531b47",
-     "revision": "RP-179",
+     "revision": 4,
      "redteam_note": "RP-179 agents-05",
      "music_domain": false
     }

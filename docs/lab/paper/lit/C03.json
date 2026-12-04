@@ -340,7 +340,7 @@
      "locator": "Abstract; Sec 4 'Dominance of Symbolic Music Generation'; Sec 5 'Explicit Genre Disclosure and Model Limitations' and 'Avoid Generation When Uncertain'",
      "finding": "About 86% of dataset hours and over 93% of researchers (93% of papers in the body) focus on Global North music; about 51% of surveyed papers are symbolic generation, which it says cannot capture the microtonality, ornamentation and improvisation of many Global South traditions; it recommends stating the genres covered and such limits, and warning rather than generating for unrepresented genres.",
      "bearing": "Scope, not contradiction (verifier: partial): 12-TET symbolic engines cannot represent such practices, so the cultural scope must be stated; it does not dispute that hard-coded rules hold by construction.",
-     "revision": "RP-179",
+     "revision": 4,
      "redteam_note": "RP-179 ethics-02",
      "music_domain": true
     },
@@ -353,7 +353,7 @@
      "locator": "Discussion of Examples 1-3 and the guidelines paragraph (section numbers not confirmed in the proof PDF text)",
      "finding": "MIR technology is not value-neutral; generated material added to a repertoire may offend its community and deprive some musicians of their livelihood; most MIR tools focus on common time signatures; the authors recommend making cultural biases explicit and stating clearly when a tool is constrained to specific conditions.",
      "bearing": "Disclosure norm (verifier: partial, position paper): a constrained tool should state its conditions; bears on stating scope, not on whether encoded constraints hold.",
-     "revision": "RP-179",
+     "revision": 4,
      "redteam_note": "RP-179 ethics-02",
      "music_domain": true
     },
@@ -366,7 +366,7 @@
      "locator": "Sec 2.1-2.3 (parameters, grammatisation, lessened ontology); Sec 4.1 (conditioning as normalisation); Sec 4.3 (chain of signification)",
      "finding": "Rule-based systems depend on reductive choices of parameters and grammatisation (symbolic and MIDI encodings reduce music to few discrete parameters) and on an MIR toolbox built on Western assumptions, which act as exclusionary filters; conditioning toward preferred attributes can homogenise output.",
      "bearing": "Narrows R1 (verifier: partial, argument without measurement): encoded rules exclude by construction what they do not describe; it does not contradict that hard constraints hold.",
-     "revision": "RP-179",
+     "revision": 4,
      "redteam_note": "RP-179 ethics-02",
      "music_domain": true
     }

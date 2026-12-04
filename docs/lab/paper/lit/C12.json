@@ -586,7 +586,7 @@
      "limitations": "Relay manipulation, not first-party APIs; review-round15-agents: partial (overstated as applied by agents-06); not counted.",
      "cache_file": "verify/agents/2611.35912.pdf",
      "cache_sha256": "9b6e9ed36b84ad01a50e3ddfb0a567f819c42365244259d7232fe1ca12e676dc",
-     "revision": "RP-179",
+     "revision": 4,
      "redteam_note": "RP-179 agents-06",
      "music_domain": false
     }
@@ -1544,7 +1544,7 @@
      "limitations": "Single-host tool actions against targets offering idempotency and reconciliation; single-author preprint; review-round15-systems: partial.",
      "cache_file": "systems/2611.23353.pdf",
      "cache_sha256": "cc2638b7f99d96225f9c960dcdea598efb3b01486c0875a3373f255061e4b6f4",
-     "revision": "RP-179",
+     "revision": 4,
      "redteam_note": "RP-179 systems-05",
      "music_domain": false
     },
@@ -1557,7 +1557,7 @@
      "limitations": "Self-hosted servers, no paid API or billing; the OA file sits under Zenodo record 23781214 (likely a later version); review-round15-systems: partial, not counted.",
      "cache_file": "verify/medipally-cached.pdf",
      "cache_sha256": "a1b2c0ca0ed2bf1875471be9a0f6bfca0033a0fa240b9df4d384fc07713b6b2f",
-     "revision": "RP-179",
+     "revision": 4,
      "redteam_note": "RP-179 systems-05",
      "music_domain": false
     }

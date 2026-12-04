@@ -491,7 +491,7 @@
      "limitations": "Linux glibc, single-precision functions, long neuroimaging pipelines; MidiGenesis uses double precision with the MSVC UCRT; review-round15-systems: partial.",
      "cache_file": "verify/glatard2015.pdf",
      "cache_sha256": "0d90d4026f0650cf8eec9b32d76be256ad0a63ffe4b267a448216ac55b5faf91",
-     "revision": "RP-179",
+     "revision": 4,
      "redteam_note": "RP-179 systems-03",
      "music_domain": false
     },
@@ -504,7 +504,7 @@
      "limitations": "2008 x87/glibc landscape; the 11.5% example is adversarial, ordinary arguments differ by ulps; review-round15-systems: partial, with a locator fix to the arXiv version.",
      "cache_file": "verify/monniaux-arxiv-cs0701192.pdf",
      "cache_sha256": "d7f581e8b3bd3c0c2962ab2ef4c6e819f3912c986014e35367747ebc5f74da1f",
-     "revision": "RP-179",
+     "revision": 4,
      "redteam_note": "RP-179 systems-03",
      "music_domain": false
     }

@@ -458,7 +458,7 @@
      "locator": "Table 2 and results (p.29); Evaluation Considerations (p.30)",
      "finding": "Adapting an 8B instruction LLM to ABC, perplexity favoured ChatMusician and supervised fine-tuning while DPO deteriorated, whereas FMD showed no clear trend across datasets; the authors state that FMD's agreement with human judgement for symbolic music is imperfect. No listening test.",
      "bearing": "Context for R1, not counted: two automatic metrics disagree, but no metric is compared with listeners (review-round15-mir: partial).",
-     "revision": "RP-179",
+     "revision": 4,
      "redteam_note": "RP-179 mir-11",
      "music_domain": true
     },
@@ -468,7 +468,7 @@
      "locator": "Abstract; Introduction; section on bounds in raw and standardized effect sizes",
      "finding": "A non-significant result does not show that an effect is absent; equivalence tests (two one-sided tests) with bounds set in advance from the smallest effect size of interest can reject effects large enough to matter.",
      "bearing": "Methods qualifier on R1's X6 parenthetical: X6's invariance rule (90% of pieces within an absolute 0.05) is a fixed raw tolerance, not a per-metric equivalence test, so R1 now calls X6 a sensitivity screen; the invariance conditions remain a discriminant-type check (review-round15-stats: partial).",
-     "revision": "RP-179",
+     "revision": 4,
      "redteam_note": "RP-179 stats-04",
      "music_domain": false
     }
