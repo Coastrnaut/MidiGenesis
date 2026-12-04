@@ -35,6 +35,18 @@ endif()
 set(_kc "[A-Za-z0-9_-]")
 string(REPEAT "${_kc}" 20 _k20)
 set(KEY_RE "sk-ant-[a-z0-9][a-z0-9][a-z0-9]+-${_k20}${_kc}*")
+# Content scan candidates: in a git checkout `git grep` names the tracked files containing "sk-ant-" (seconds instead
+# of reading ~16k files in CMake); with an explicit TRACKED_FILES_LIST or when git grep fails every file is read.
+set(_grep_ok OFF)
+if(NOT DEFINED TRACKED_FILES_LIST AND tracked)
+    execute_process(COMMAND "${GIT_EXE}" -c core.quotepath=off grep -l -a -F "sk-ant-" WORKING_DIRECTORY "${ROOT}"
+                    OUTPUT_VARIABLE _gl RESULT_VARIABLE _grc OUTPUT_STRIP_TRAILING_WHITESPACE)
+    if(_grc EQUAL 0 OR _grc EQUAL 1)
+        set(_grep_ok ON)
+        string(REPLACE ";" "\\;" _gl "${_gl}")
+        string(REPLACE "\n" ";" _key_candidates "${_gl}")
+    endif()
+endif()
 set(scanned 0)
 foreach(f IN LISTS tracked)
     get_filename_component(_name "${f}" NAME)
@@ -50,6 +62,9 @@ foreach(f IN LISTS tracked)
         continue()
     endif()
     math(EXPR scanned "${scanned} + 1")
+    if(_grep_ok AND NOT f IN_LIST _key_candidates)
+        continue()
+    endif()
     file(STRINGS "${ROOT}/${f}" _hits REGEX "sk-ant-")
     foreach(_line IN LISTS _hits)
         string(REGEX MATCHALL "${KEY_RE}" _keys "${_line}")
@@ -70,9 +85,33 @@ if(SECRETS_ONLY)
     return()
 endif()
 
-file(GLOB_RECURSE files RELATIVE "${ROOT}"
-    "${ROOT}/CMakeLists.txt" "${ROOT}/CMakePresets.json" "${ROOT}/cmake/*.cmake"
-    "${ROOT}/src/*" "${ROOT}/include/*" "${ROOT}/tests/*.cpp" "${ROOT}/tests/*.txt" "${ROOT}/scripts/*")
+# Source files to scan: in a git checkout the tracked plus untracked-but-not-ignored files (`git ls-files`), filtered
+# with the same patterns as the GLOB_RECURSE fallback; a root-level GLOB_RECURSE walks every build tree and agent
+# worktree below ROOT, which took minutes.
+set(files "")
+set(_listed OFF)
+if(GIT_EXE AND EXISTS "${ROOT}/.git")
+    execute_process(COMMAND "${GIT_EXE}" -c core.quotepath=off ls-files --cached --others --exclude-standard
+                    WORKING_DIRECTORY "${ROOT}" OUTPUT_VARIABLE _all RESULT_VARIABLE _arc OUTPUT_STRIP_TRAILING_WHITESPACE)
+    if(_arc EQUAL 0)
+        set(_listed ON)
+        string(REPLACE ";" "\\;" _all "${_all}")
+        string(REPLACE "\n" ";" _all "${_all}")
+        foreach(f IN LISTS _all)
+            if(f MATCHES "(^|/)(CMakeLists[.]txt|CMakePresets[.]json)$" OR f MATCHES "^cmake/.*[.]cmake$"
+               OR f MATCHES "^(src|include|scripts)/" OR f MATCHES "^tests/.*[.](cpp|txt)$")
+                if(EXISTS "${ROOT}/${f}" AND NOT IS_DIRECTORY "${ROOT}/${f}")
+                    list(APPEND files "${f}")
+                endif()
+            endif()
+        endforeach()
+    endif()
+endif()
+if(NOT _listed)
+    file(GLOB_RECURSE files RELATIVE "${ROOT}"
+        "${ROOT}/CMakeLists.txt" "${ROOT}/CMakePresets.json" "${ROOT}/cmake/*.cmake"
+        "${ROOT}/src/*" "${ROOT}/include/*" "${ROOT}/tests/*.cpp" "${ROOT}/tests/*.txt" "${ROOT}/scripts/*")
+endif()
 foreach(f IN LISTS files)
     # GLOB_RECURSE also descends into build trees and agent worktrees (.claude/worktrees); those are not
     # tracked sources and may change while the test runs.

@@ -41,6 +41,9 @@ import subprocess
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # python -I: make sibling modules importable
+import repo_files  # noqa: E402  (git ls-files based enumeration; never walks build trees or worktrees)
+
 REPO = Path(__file__).resolve().parent.parent
 
 GUIDES = {
@@ -409,8 +412,7 @@ def registered_tests(root: Path, ctest, build_dir, config, tests_file=None):
         data = json.loads(r.stdout.decode("utf-8", "replace"))
         return {t["name"] for t in data.get("tests", [])}, "ctest"
     names = set()
-    for cm in [root / "CMakeLists.txt"] + list((root / "tests").rglob("CMakeLists.txt")) + \
-            list((root / "src").rglob("CMakeLists.txt")):
+    for cm in [root / "CMakeLists.txt"] + repo_files.find(root, names="CMakeLists.txt", under=("tests", "src")):
         txt = cm.read_text(encoding="utf-8", errors="replace")
         names |= set(re.findall(r"add_test\(\s*NAME\s+([A-Za-z0-9_.\-]+)", txt))
         names |= set(re.findall(r"mg_add_qtest\(\s*(?:mg_\w+_tests\s+)?([A-Za-z0-9_]+)", txt))
