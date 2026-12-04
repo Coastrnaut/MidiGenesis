@@ -114,6 +114,8 @@ pagekite, Tailscale Funnel), because such a host forwards requests to a third co
 - An address string that cannot be parsed counts as non-loopback (fail closed).
 - Host names are compared case-insensitively and a trailing dot is ignored.
 - Redaction placeholders themselves are never rewritten (idempotent).
+- Host resolves only to loopback and the listening addresses are not known: no warning (the request stays on this
+  computer; the check reports what it is given). Any listening address supplied is always checked.
 
 ## Requirements *(mandatory)*
 
@@ -127,9 +129,10 @@ pagekite, Tailscale Funnel), because such a host forwards requests to a third co
   `passwd`, `secret`, `client_secret`, `authorization`; any case) MUST be replaced by `[secret]` in all text sent to a
   model; field names and JSON validity MUST be kept. A field named plainly `token` is not a credential (product revision
   tokens) and MUST stay unchanged.
-- **FR-003**: Widely used third-party key formats (OpenAI-style `sk-` keys of at least 20 characters after the prefix,
-  GitHub `ghp_`/`gho_`/`ghu_`/`ghs_`/`ghr_` tokens, AWS `AKIA` access key ids, Slack `xox?-` tokens) MUST be replaced by
-  `[secret]`.
+- **FR-003**: Widely used third-party key formats MUST be replaced by `[secret]`: OpenAI-style `sk-` keys with at least
+  20 letters, digits, `_` or `-` after `sk-`; GitHub tokens `ghp_`/`gho_`/`ghu_`/`ghs_`/`ghr_` followed by at least 20
+  letters or digits; AWS access key ids `AKIA` followed by exactly 16 upper-case letters or digits; Slack tokens
+  `xoxa-`/`xoxb-`/`xoxp-`/`xoxr-`/`xoxs-` followed by at least 10 letters, digits or `-`.
 - **FR-004**: String values inside the tool call inputs of earlier assistant turns MUST be redacted with the same rules;
   keys, numbers, booleans and structure MUST be unchanged.
 - **FR-005**: Musical text (chord symbols with slashes, meters, note names, numbers) MUST NOT be redacted.
@@ -142,12 +145,19 @@ pagekite, Tailscale Funnel), because such a host forwards requests to a third co
   MUST be unchanged. Without an observation the existing behaviour stays (documented as a known limit).
 - **FR-008**: Loopback means `127.0.0.0/8`, `::1` and `::ffff:127.0.0.0/104`; the name `localhost` is loopback only
   through its resolved addresses; unparseable addresses are non-loopback.
-- **FR-009**: The product MUST provide a host audit that flags hosts ending (on a whole label) with a known relay or
-  tunnel domain with code `ai.host.relay_endpoint` and the service name; the relay list is fixed in the product.
+- **FR-009**: The product MUST provide a host audit that flags hosts equal to, or ending on a whole label with, a known
+  relay or tunnel domain with code `ai.host.relay_endpoint` and the service name. The fixed relay list is: ngrok.io,
+  ngrok.app, ngrok-free.app, ngrok.dev, ngrok-free.dev, trycloudflare.com, loca.lt, localtunnel.me, serveo.net,
+  serveousercontent.com, localhost.run, lhr.life, lhr.rocks, pagekite.me, ts.net, tunnelmole.net, loclx.io,
+  localxpose.io, devtunnels.ms, bore.pub, telebit.cloud. Hosts may be given as bare hosts or origins (scheme, port and
+  path ignored).
 - **FR-010**: Nothing in this feature contacts any host, resolves names or reads the OS connection table; it stays in the
   Qt-free core and adds zero outbound connections and zero spend.
+- **FR-012**: The feature MUST add no exit code, CLI command or MCP tool; warnings are returned as data (code, subject,
+  sentence), never as a failure or an exit status.
 - **FR-011**: The named tests `core.r6_tool_result_redaction` and `core.r6_loopback_bind_check` MUST cover every acceptance
-  scenario above, including the negative cases, and fail if any planted secret reaches the recorded payload.
+  scenario above, including the negative cases, and fail if any planted secret reaches the recorded payload. Fixtures
+  and evidence logs contain only invented fake values, never a real credential.
 
 ### Key Entities
 
@@ -155,6 +165,8 @@ pagekite, Tailscale Funnel), because such a host forwards requests to a third co
 - **Bind observation**: endpoint host, resolved addresses and listening addresses of a local model server, supplied by the
   caller.
 - **Connection warning**: a stable code, the address or host concerned and a plain-language sentence.
+- **Payload**: the request exactly as the provider receives it after the privacy layer (system prompt, every turn's
+  text, tool answers, tool call inputs and tool descriptions).
 
 ## Success Criteria *(mandatory)*
 
