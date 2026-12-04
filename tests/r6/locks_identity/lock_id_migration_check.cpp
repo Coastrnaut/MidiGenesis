@@ -36,7 +36,7 @@ int checkAssign() {
     CHECK(!c.tracks[0].locked && c.tracks[1].locked);  // the lock stays on the second Piano
     const Composition once = c;
     CHECK(mg::assignMissingTrackIds(c) == 0);
-    CHECK(c == once);
+    CHECK(mg::toJson(c).dump() == mg::toJson(once).dump());
     // Duplicated id: the earlier track keeps it, the later one gets a fresh id.
     Composition d = dupSong();
     d.tracks[1].id = d.tracks[0].id;
@@ -48,7 +48,7 @@ int checkAssign() {
     Composition e = dupSong();
     const Composition before = e;
     CHECK(mg::assignMissingTrackIds(e) == 0);
-    CHECK(e == before);
+    CHECK(mg::toJson(e).dump() == mg::toJson(before).dump());
     std::puts("  assign: ok");
     return 0;
 }
