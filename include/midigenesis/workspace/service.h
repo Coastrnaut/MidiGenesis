@@ -21,6 +21,7 @@
 #include "midigenesis/workspace/envelope.h"
 #include "midigenesis/workspace/ids.h"
 #include "midigenesis/workspace/revision_graph.h"
+#include "midigenesis/workspace/scope_check.h"
 #include "midigenesis/workspace/store.h"
 
 namespace mg::ws {
@@ -84,6 +85,10 @@ struct ChangeRequest {
     std::optional<ProviderRef> provider;      // MG-378: agent_patch and approval only (ws.service.provider)
     std::optional<RevisionId> restoreTarget;  // MG-378: restore kinds only; content must equal it (ws.service.restore)
     TransactionHook alsoInTransaction;        // MG-561: optional same-transaction writes (empty: unchanged behaviour)
+    // MG-655 (R6-029): the notes the change says it touches (scope_check.h). Set: refused with ws.service.scope when
+    // malformed and ws.service.out_of_scope when a note outside it changes. Absent: whole song (unchanged behaviour).
+    // Never stored; `scope` stays the recorded text.
+    std::optional<DeclaredScope> declaredScope;
 };
 
 struct StagedChange {
