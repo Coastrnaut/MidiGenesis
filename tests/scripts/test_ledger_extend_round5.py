@@ -166,7 +166,7 @@ class ExtendCliTest(unittest.TestCase):
         self.assertIn("round4 already declared", r.stdout)
 
     def test_unsupported_round(self):
-        r = run(self.ledger, "extend", "--round", "6")
+        r = run(self.ledger, "extend", "--round", "7")  # MG-644: Round 6 is supported
         self.assertEqual(r.returncode, 2, r.stdout + r.stderr)
 
     def test_manifest_check_and_write(self):
@@ -345,11 +345,11 @@ class ValidatorScopeTest(unittest.TestCase):
         d["features"][620]["predecessors"] = ["MG-612"]
         self.assertIn("differ from plan", "\n".join(L.validate(d)))
 
-    def test_plan_has_five_documents(self):
+    def test_plan_has_six_documents(self):  # MG-644: the Round 5 plan is archived, the active plan is Round 6
         docs = [p.name for p in L.plan_docs()]
         self.assertEqual(docs, ["autocreator-round1.md", "autocreator-round2.md", "autocreator-round3.md",
-                                "autocreator-round4.md", "autocreator.md"])
-        self.assertEqual([e["id"] for e in L.parse_spec()], [f"MG-{i:03d}" for i in range(1, 644)])
+                                "autocreator-round4.md", "autocreator-round5.md", "autocreator.md"])
+        self.assertEqual([e["id"] for e in L.parse_spec()], [f"MG-{i:03d}" for i in range(1, 828)])
 
 
 class BindingTest(unittest.TestCase):

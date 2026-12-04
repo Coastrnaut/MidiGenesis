@@ -1361,6 +1361,12 @@ if(Python3_FOUND)
     # parse back to the same records, dry-run extend on temporary ledger/plan copies validates (synthetic proposals)
     add_test(NAME governance.round6_bootstrap COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_round6_bootstrap.py")
     set_tests_properties(governance.round6_bootstrap PROPERTIES TIMEOUT 300)
+    # MG-644: Round 6 tooling bootstrap - extend --round 6 on ledger copies (643 -> 827, prior records unchanged, refusals)
+    # and the Round 6 migration audit (Round 5 archive, active plan, id map, manifest, ledger states, path rules)
+    add_test(NAME governance.ledger_extend_round6 COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/mg_unittest_parallel.py" "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_ledger_extend_round6.py")
+    set_tests_properties(governance.ledger_extend_round6 PROPERTIES TIMEOUT 600)
+    add_test(NAME governance.round6_migration COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/mg_unittest_parallel.py" "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_round6_migration.py")
+    set_tests_properties(governance.round6_migration PROPERTIES TIMEOUT 600)
     # MG-140: research source register (offline structural check + negative cases on temp copies)
     add_test(NAME governance.research_register COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_research_check.py")
     # RP-174: one-file-per-entry source register (register/), duplicate and union-merge-damage validator, shim,
@@ -2197,7 +2203,8 @@ if(Python3_EXECUTABLE)
     set_tests_properties(governance.quality_gate_negative governance.final_reconcile_round3_negative governance.round2_audit
         governance.final_reconcile_negative governance.ledger_extend_negative research.round3_negative
         governance.round4_migration_negative governance.round3_migration_negative governance.release_readiness_negative
-        governance.round5_migration_negative governance.ledger_extend_round5_negative
+        governance.round5_migration_negative governance.ledger_extend_round5_negative governance.ledger_extend_round6
+        governance.round6_migration
         PROPERTIES PROCESSORS 4)
 endif()
 
