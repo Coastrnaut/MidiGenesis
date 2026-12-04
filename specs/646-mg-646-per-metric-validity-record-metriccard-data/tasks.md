@@ -57,7 +57,7 @@
 - [X] T016 Full Release ctest `ctest --preset windows-msvc-release -j 8` (below-normal); rerun load-related timeouts alone; record both counts
 - [X] T017 Write evidence under .autonomy/evidence/MG-646/ (commands, exit codes, log sha256, revision) in evidence.md; no credentials or personal paths
 - [X] T018 Checklist count: `grep -c "\- \[ \]" specs/646-mg-646-per-metric-validity-record-metriccard-data/checklists/*.md` prints 0 for each file
-- [ ] T019 Final P9 report to the lead (slot clean, commits, counts, evidence hashes)
+- [X] T019 Final P9 report to the lead (slot clean, commits, counts, evidence hashes)
 
 ## Dependencies
 
