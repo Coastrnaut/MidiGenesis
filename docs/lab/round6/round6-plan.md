@@ -14,7 +14,7 @@ Round 6 ends with the Paper v2 evidence pack (lead decision D1), produced by R6-
 
 ## Summary
 
-- Features: 183 (placeholder ids R6-001..R6-250; ids need not be contiguous), 42 experiment features and 127 build features, in 30 themes and 34 batches.
+- Features: 184 (placeholder ids R6-001..R6-251; ids need not be contiguous), 42 experiment features and 128 build features, in 30 themes and 36 batches.
 - Experiments: 42 preregistered entries, all offline (0 USD).
 - Baseline: Round 5 merged code, snapshot 2026-12-04 (UTC); refresh at owner start; root predecessor MG-643.
 - Round 5 status (snapshot 2026-12-04 (UTC); refresh at owner start): 28/32 pass on main at d6ed945d (2026-12-04; MG-621 reopened, MG-638, MG-639, MG-643 pending; the first batch gate failed on test_fault_corruption, fixed at 03d7afbf; re-gate pending). Main already has the pinned model with no fallback and no-resend of uncertain requests (3196e3e5), audit v2 with latency (71c309d2), the notes-only key estimate (5133b933) and engine_version per revision (c7f9ed1c). Two prompt-parser branches are explicit pre-freeze inputs: fix/r5-prompt-key-parser (commit 0770f7e8: 30/30 tuning prompts parse a key instead of 18/30, a bare tonic is major unless m or min follows, an unstated key prints the notice 'key not stated; using <key> (default of preset X)'; the MG-286 benchmark stays pinned to PromptKeyGrammar::Round1) is merged into main before the freeze by R6-246, and fix/r5-prompt-tempo-parser (tempo parsing with an announced default) is either merged into main or excluded; evidence-build.json records `prompt_key_parser_fix: merged` with its merge commit and `prompt_tempo_parser_fix: merged` or `excluded` with the commit checked (copied from docs/lab/engineering/rounds/round6/parser-inputs.json of R6-246), and the freeze refuses while either branch is neither merged nor excluded. Passing a gate is not an evaluation; nothing in this plan treats it as evidence for a claim.
@@ -236,7 +236,7 @@ Round 6 ends with the Paper v2 evidence pack (lead decision D1), produced by R6-
 - **Cost class**: offline (0 USD)
 - **Why worth building**: Round 5 is frozen; the remaining claims-code gaps are small and user-visible, and the paper cites several of these statements.
 - **Results back to the paper**: Support: the paper may quote the README and guides as current. Null: not applicable (alignment features). Contrary: a statement cannot be aligned and is narrowed in the paper by the research lead.
-- **Features**: R6-247 Claims-code alignment: README, guides and spec text, R6-248 Claims-code alignment: usage text and header comment
+- **Features**: R6-247 Claims-code alignment: README, guides and spec text, R6-248 Claims-code alignment: usage text and header comment, R6-251 Test hardening: Round 5 requirements without a direct test
 - **Experiments**: none (instrument theme)
 
 ### T16 - Autonomous evidence pipeline
@@ -425,7 +425,7 @@ Round 6 ends with the Paper v2 evidence pack (lead decision D1), produced by R6-
 | Round 6 music-theory checker validation | R6-176, R6-177, R6-178, R6-179, R6-180, R6-216, R6-217, R6-218 |
 | Round 6 agent-session experiment harness | R6-181, R6-182, R6-184, R6-185, R6-187, R6-196, R6-197 |
 | Round 6 recorded LLM plans | R6-198, R6-220, R6-221, R6-222, R6-223, R6-224, R6-225, R6-226, R6-228, R6-229, R6-235, R6-245 |
-| Round 6 claims-code alignment and stable goldens | R6-247, R6-248, R6-249, R6-250 |
+| Round 6 claims-code alignment and stable goldens | R6-247, R6-248, R6-249, R6-250, R6-251 |
 
 Critical path (longest predecessor chain): R6-001 -> R6-245 -> R6-004 -> R6-176 -> R6-178 -> R6-177 -> R6-217 -> R6-014 -> R6-091 -> R6-092 -> R6-096 -> R6-103 -> R6-230 -> R6-076 -> R6-079 -> R6-242 -> R6-082 -> R6-083 -> R6-090 -> R6-060.
 
@@ -437,38 +437,40 @@ At most 6 build or experiment features plus 2 research-only features per batch, 
 |---|---|
 | 1 | R6-001 (research-only) |
 | 2 | R6-003 (build), R6-006 (build), R6-010 (build), R6-027 (build), R6-245 (research-only), R6-247 (research-only), R6-249 (build), R6-250 (build) |
-| 3 | R6-004 (research-only), R6-015 (build), R6-025 (build), R6-029 (build), R6-032 (build), R6-044 (build), R6-047 (build) |
-| 4 | R6-012 (build), R6-013 (build), R6-018 (build), R6-023 (build), R6-049 (build), R6-061 (build) |
-| 5 | R6-002 (build), R6-005 (build), R6-007 (build), R6-008 (build), R6-009 (build), R6-016 (build), R6-036 (research-only) |
-| 6 | R6-017 (build), R6-019 (build), R6-043 (build), R6-045 (build), R6-058 (research-only), R6-059 (build), R6-062 (build) |
-| 7 | R6-037 (build), R6-056 (build), R6-063 (build), R6-066 (build), R6-067 (build), R6-068 (build), R6-181 (research-only), R6-206 (research-only) |
-| 8 | R6-057 (build), R6-064 (build), R6-065 (build), R6-069 (build), R6-070 (build), R6-086 (build) |
-| 9 | R6-099 (build), R6-113 (build), R6-116 (build), R6-117 (build), R6-121 (build), R6-126 (build), R6-211 (research-only) |
-| 10 | R6-114 (build), R6-115 (build), R6-122 (build), R6-123 (build), R6-124 (build), R6-136 (build) |
-| 11 | R6-125 (build), R6-137 (build), R6-138 (build), R6-141 (build), R6-145 (build), R6-146 (build) |
-| 12 | R6-011 (build), R6-127 (build), R6-139 (build), R6-140 (build), R6-142 (build), R6-151 (build) |
-| 13 | R6-166 (build), R6-176 (build), R6-182 (build), R6-199 (build), R6-209 (build), R6-219 (build) |
-| 14 | R6-071 (build), R6-102 (build), R6-147 (build), R6-167 (build), R6-171 (build), R6-178 (build) |
-| 15 | R6-072 (research-only), R6-168 (build), R6-169 (build), R6-177 (build), R6-184 (build), R6-216 (build), R6-220 (build) |
-| 16 | R6-030 (build), R6-158 (build), R6-160 (research-only), R6-172 (build), R6-185 (build), R6-217 (build), R6-224 (build) |
-| 17 | R6-014 (build), R6-170 (build), R6-196 (build), R6-210 (build), R6-218 (build), R6-244 (build) |
-| 18 | R6-091 (build), R6-100 (build), R6-159 (build), R6-161 (build), R6-162 (build), R6-173 (build) |
-| 19 | R6-092 (build), R6-093 (build), R6-094 (build), R6-095 (build), R6-101 (build), R6-200 (build) |
-| 20 | R6-096 (build), R6-201 (build), R6-246 (build), R6-248 (build) |
-| 21 | R6-103 (build) |
-| 22 | R6-230 (build) |
-| 23 | R6-020 (experiment), R6-021 (experiment), R6-022 (experiment), R6-026 (experiment), R6-028 (experiment), R6-031 (experiment), R6-235 (research-only) |
-| 24 | R6-033 (experiment), R6-046 (experiment), R6-048 (experiment), R6-050 (experiment), R6-051 (experiment), R6-052 (experiment) |
-| 25 | R6-053 (experiment), R6-054 (experiment), R6-055 (experiment), R6-076 (build), R6-097 (experiment), R6-104 (experiment) |
-| 26 | R6-077 (build), R6-078 (build), R6-079 (build), R6-105 (experiment), R6-118 (experiment), R6-119 (experiment) |
-| 27 | R6-080 (build), R6-081 (build), R6-120 (experiment), R6-143 (experiment), R6-144 (experiment), R6-148 (experiment) |
-| 28 | R6-149 (experiment), R6-157 (experiment), R6-163 (experiment), R6-164 (experiment), R6-174 (experiment), R6-175 (experiment) |
-| 29 | R6-150 (research-only), R6-179 (experiment), R6-180 (experiment), R6-187 (build), R6-198 (experiment), R6-221 (experiment), R6-222 (experiment) |
-| 30 | R6-197 (research-only), R6-223 (experiment), R6-225 (experiment), R6-226 (experiment), R6-228 (experiment), R6-229 (experiment), R6-242 (build) |
-| 31 | R6-082 (build), R6-128 (experiment), R6-243 (build) |
-| 32 | R6-083 (build), R6-087 (experiment) |
-| 33 | R6-090 (build) |
-| 34 | R6-060 (build) |
+| 3 | R6-015 (build), R6-025 (build), R6-029 (build), R6-032 (build), R6-044 (build), R6-251 (build) |
+| 4 | R6-004 (research-only), R6-047 (build), R6-049 (build), R6-061 (build), R6-086 (build), R6-220 (build), R6-224 (build) |
+| 5 | R6-002 (build), R6-005 (build), R6-007 (build), R6-008 (build), R6-009 (build), R6-012 (build), R6-160 (research-only) |
+| 6 | R6-013 (build), R6-017 (build), R6-018 (build), R6-023 (build), R6-043 (build), R6-045 (build), R6-058 (research-only) |
+| 7 | R6-016 (build), R6-036 (research-only), R6-037 (build), R6-059 (build), R6-062 (build), R6-063 (build), R6-066 (build) |
+| 8 | R6-019 (build), R6-065 (build), R6-067 (build), R6-068 (build), R6-069 (build), R6-113 (build), R6-181 (research-only), R6-206 (research-only) |
+| 9 | R6-056 (build), R6-064 (build), R6-070 (build), R6-114 (build), R6-115 (build), R6-116 (build), R6-211 (research-only) |
+| 10 | R6-057 (build), R6-099 (build), R6-117 (build), R6-121 (build), R6-126 (build), R6-136 (build) |
+| 11 | R6-122 (build), R6-123 (build), R6-124 (build), R6-137 (build), R6-138 (build), R6-141 (build) |
+| 12 | R6-125 (build), R6-140 (build), R6-142 (build), R6-145 (build), R6-146 (build), R6-151 (build) |
+| 13 | R6-011 (build), R6-127 (build), R6-139 (build), R6-158 (build), R6-166 (build), R6-176 (build) |
+| 14 | R6-167 (build), R6-171 (build), R6-178 (build), R6-182 (build), R6-199 (build), R6-209 (build) |
+| 15 | R6-071 (build), R6-147 (build), R6-168 (build), R6-169 (build), R6-177 (build), R6-184 (build) |
+| 16 | R6-072 (research-only), R6-172 (build), R6-185 (build), R6-210 (build), R6-216 (build), R6-219 (build), R6-246 (build) |
+| 17 | R6-030 (build), R6-102 (build), R6-159 (build), R6-161 (build), R6-162 (build), R6-170 (build) |
+| 18 | R6-173 (build), R6-196 (build), R6-217 (build), R6-244 (build), R6-248 (build) |
+| 19 | R6-014 (build), R6-218 (build) |
+| 20 | R6-091 (build), R6-100 (build), R6-200 (build) |
+| 21 | R6-092 (build), R6-093 (build), R6-094 (build), R6-095 (build), R6-101 (build), R6-201 (build) |
+| 22 | R6-096 (build) |
+| 23 | R6-103 (build) |
+| 24 | R6-230 (build) |
+| 25 | R6-020 (experiment), R6-021 (experiment), R6-022 (experiment), R6-026 (experiment), R6-028 (experiment), R6-031 (experiment), R6-235 (research-only) |
+| 26 | R6-033 (experiment), R6-046 (experiment), R6-048 (experiment), R6-050 (experiment), R6-051 (experiment), R6-052 (experiment) |
+| 27 | R6-053 (experiment), R6-054 (experiment), R6-055 (experiment), R6-076 (build), R6-097 (experiment), R6-104 (experiment) |
+| 28 | R6-077 (build), R6-078 (build), R6-079 (build), R6-105 (experiment), R6-118 (experiment), R6-119 (experiment) |
+| 29 | R6-080 (build), R6-081 (build), R6-120 (experiment), R6-143 (experiment), R6-144 (experiment), R6-148 (experiment) |
+| 30 | R6-149 (experiment), R6-157 (experiment), R6-163 (experiment), R6-164 (experiment), R6-174 (experiment), R6-175 (experiment) |
+| 31 | R6-150 (research-only), R6-179 (experiment), R6-180 (experiment), R6-187 (build), R6-198 (experiment), R6-221 (experiment), R6-222 (experiment) |
+| 32 | R6-197 (research-only), R6-223 (experiment), R6-225 (experiment), R6-226 (experiment), R6-228 (experiment), R6-229 (experiment), R6-242 (build) |
+| 33 | R6-082 (build), R6-128 (experiment), R6-243 (build) |
+| 34 | R6-083 (build), R6-087 (experiment) |
+| 35 | R6-090 (build) |
+| 36 | R6-060 (build) |
 
 ## Optional extensions (outside the Round 6 pass)
 
@@ -498,7 +500,7 @@ Every reason with a gap in `inventory.md` maps to at least one feature; reasons 
 | C02-R3 | both | R6-013, R6-014, R6-055, R6-179, R6-200, R6-201, R6-217 | T29, T7 |
 | C02-R4 | both | R6-037, R6-066, R6-091, R6-097, R6-169, R6-170, R6-175, R6-198, R6-221, R6-223, R6-229 | T15, T18, T28, T31, T4 |
 | C03-R1 | experiment-missing | R6-136, R6-140, R6-143, R6-179, R6-216 | T24, T29 |
-| C03-R2 | both | R6-015, R6-054 | T7 |
+| C03-R2 | both | R6-015, R6-054, R6-251 | T32, T7 |
 | C03-R3 | both | R6-005, R6-139, R6-142, R6-144, R6-166, R6-173, R6-177, R6-216 | T2, T24, T28, T29 |
 | C03-R4 | both | R6-009, R6-022, R6-064, R6-168, R6-171, R6-174 | T15, T28, T6 |
 | C17-R1 | experiment-missing | R6-053 | T3 |
@@ -541,7 +543,7 @@ Every reason with a gap in `inventory.md` maps to at least one feature; reasons 
 | C09-R2 | experiment-missing | R6-026, R6-068 | T14, T15 |
 | C09-R3 | both | R6-025, R6-068, R6-093 | T14, T15, T18 |
 | C09-R4 | both | R6-023, R6-069, R6-171 | T15, T28, T6 |
-| C20-R1 | experiment-missing (plus a small manifest fix) | R6-003, R6-022, R6-071, R6-078, R6-080, R6-087, R6-168, R6-185, R6-230, R6-243, R6-247, R6-249 | T1, T15, T16, T28, T30, T32, T6 |
+| C20-R1 | experiment-missing (plus a small manifest fix) | R6-003, R6-022, R6-071, R6-078, R6-080, R6-087, R6-168, R6-185, R6-230, R6-243, R6-247, R6-249, R6-251 | T1, T15, T16, T28, T30, T32, T6 |
 | C20-R2 | both | R6-005, R6-061, R6-062, R6-071, R6-090, R6-096, R6-136, R6-139, R6-140, R6-143, R6-178, R6-180, R6-182, R6-196, R6-206, R6-218, R6-222, R6-244 | T15, T16, T18, T2, T24, T29, T30, T31 |
 | C20-R3 | experiment-missing (analysis) | R6-002, R6-022, R6-058, R6-070, R6-072, R6-076, R6-078, R6-082, R6-083, R6-090, R6-121, R6-122, R6-123, R6-124, R6-125, R6-126, R6-127, R6-128, R6-137, R6-143, R6-167, R6-174, R6-181, R6-185, R6-187, R6-196, R6-197, R6-242, R6-250 | T1, T15, T16, T17, T23, T24, T28, T30, T6 |
 | C20-R4 | both | R6-009, R6-053, R6-061, R6-064, R6-070, R6-076, R6-077, R6-079, R6-080, R6-081, R6-082, R6-087, R6-090, R6-092, R6-093, R6-096, R6-126, R6-157, R6-171, R6-181, R6-182, R6-184, R6-185, R6-187, R6-196, R6-230, R6-243, R6-244 | T1, T15, T16, T17, T18, T23, T26, T28, T3, T30, T6 |

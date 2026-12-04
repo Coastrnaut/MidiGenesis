@@ -1,8 +1,8 @@
 {
   "format": "midigenesis.round6.ledger_proposal",
   "historical_count": 643,
-  "new_count": 183,
-  "cumulative_count": 826,
+  "new_count": 184,
+  "cumulative_count": 827,
   "plan": "docs/lab/engineering/autocreator.md",
   "owner_plan": "docs/lab/round6/round6-plan.md",
   "warning": "Research proposal, not a ledger record. Placeholder ids R6-NNN; engineering assigns MG ids when the owner starts Round 6 and applies the records once with `python scripts/ledger.py extend`; never re-append. Assign MG ids in `mg_order` (batch order), not in R6 number order: `scripts/ledger.py validate` requires every predecessor earlier in the plan, and later R6 numbers feed early batches. Proposal-only keys to strip or move into notes: speckit_prompts, paper_claims, theme, experiments, evidence_expected, files, kind, cost. Shared append-only registries (CMake source lists, ctest registration, MCP tool table, CLI command table) are not file areas: the lead merges their one-line appends.",
@@ -63,27 +63,27 @@
     {
       "index": 3,
       "features": [
-        "R6-004",
         "R6-015",
         "R6-025",
         "R6-029",
         "R6-032",
         "R6-044",
-        "R6-047"
+        "R6-251"
       ],
-      "rationale": "6 build/experiment + 1 research-only; no shared file area; every predecessor in an earlier batch"
+      "rationale": "6 build/experiment + 0 research-only; no shared file area; every predecessor in an earlier batch"
     },
     {
       "index": 4,
       "features": [
-        "R6-012",
-        "R6-013",
-        "R6-018",
-        "R6-023",
+        "R6-004",
+        "R6-047",
         "R6-049",
-        "R6-061"
+        "R6-061",
+        "R6-086",
+        "R6-220",
+        "R6-224"
       ],
-      "rationale": "6 build/experiment + 0 research-only; no shared file area; every predecessor in an earlier batch"
+      "rationale": "6 build/experiment + 1 research-only; no shared file area; every predecessor in an earlier batch"
     },
     {
       "index": 5,
@@ -93,59 +93,60 @@
         "R6-007",
         "R6-008",
         "R6-009",
-        "R6-016",
-        "R6-036"
+        "R6-012",
+        "R6-160"
       ],
       "rationale": "6 build/experiment + 1 research-only; no shared file area; every predecessor in an earlier batch"
     },
     {
       "index": 6,
       "features": [
+        "R6-013",
         "R6-017",
-        "R6-019",
+        "R6-018",
+        "R6-023",
         "R6-043",
         "R6-045",
-        "R6-058",
-        "R6-059",
-        "R6-062"
+        "R6-058"
       ],
       "rationale": "6 build/experiment + 1 research-only; no shared file area; every predecessor in an earlier batch"
     },
     {
       "index": 7,
       "features": [
+        "R6-016",
+        "R6-036",
         "R6-037",
-        "R6-056",
+        "R6-059",
+        "R6-062",
         "R6-063",
-        "R6-066",
+        "R6-066"
+      ],
+      "rationale": "6 build/experiment + 1 research-only; no shared file area; every predecessor in an earlier batch"
+    },
+    {
+      "index": 8,
+      "features": [
+        "R6-019",
+        "R6-065",
         "R6-067",
         "R6-068",
+        "R6-069",
+        "R6-113",
         "R6-181",
         "R6-206"
       ],
       "rationale": "6 build/experiment + 2 research-only; no shared file area; every predecessor in an earlier batch"
     },
     {
-      "index": 8,
-      "features": [
-        "R6-057",
-        "R6-064",
-        "R6-065",
-        "R6-069",
-        "R6-070",
-        "R6-086"
-      ],
-      "rationale": "6 build/experiment + 0 research-only; no shared file area; every predecessor in an earlier batch"
-    },
-    {
       "index": 9,
       "features": [
-        "R6-099",
-        "R6-113",
+        "R6-056",
+        "R6-064",
+        "R6-070",
+        "R6-114",
+        "R6-115",
         "R6-116",
-        "R6-117",
-        "R6-121",
-        "R6-126",
         "R6-211"
       ],
       "rationale": "6 build/experiment + 1 research-only; no shared file area; every predecessor in an earlier batch"
@@ -153,11 +154,11 @@
     {
       "index": 10,
       "features": [
-        "R6-114",
-        "R6-115",
-        "R6-122",
-        "R6-123",
-        "R6-124",
+        "R6-057",
+        "R6-099",
+        "R6-117",
+        "R6-121",
+        "R6-126",
         "R6-136"
       ],
       "rationale": "6 build/experiment + 0 research-only; no shared file area; every predecessor in an earlier batch"
@@ -165,23 +166,23 @@
     {
       "index": 11,
       "features": [
-        "R6-125",
+        "R6-122",
+        "R6-123",
+        "R6-124",
         "R6-137",
         "R6-138",
-        "R6-141",
-        "R6-145",
-        "R6-146"
+        "R6-141"
       ],
       "rationale": "6 build/experiment + 0 research-only; no shared file area; every predecessor in an earlier batch"
     },
     {
       "index": 12,
       "features": [
-        "R6-011",
-        "R6-127",
-        "R6-139",
+        "R6-125",
         "R6-140",
         "R6-142",
+        "R6-145",
+        "R6-146",
         "R6-151"
       ],
       "rationale": "6 build/experiment + 0 research-only; no shared file area; every predecessor in an earlier batch"
@@ -189,115 +190,127 @@
     {
       "index": 13,
       "features": [
+        "R6-011",
+        "R6-127",
+        "R6-139",
+        "R6-158",
         "R6-166",
-        "R6-176",
-        "R6-182",
-        "R6-199",
-        "R6-209",
-        "R6-219"
+        "R6-176"
       ],
       "rationale": "6 build/experiment + 0 research-only; no shared file area; every predecessor in an earlier batch"
     },
     {
       "index": 14,
       "features": [
-        "R6-071",
-        "R6-102",
-        "R6-147",
         "R6-167",
         "R6-171",
-        "R6-178"
+        "R6-178",
+        "R6-182",
+        "R6-199",
+        "R6-209"
       ],
       "rationale": "6 build/experiment + 0 research-only; no shared file area; every predecessor in an earlier batch"
     },
     {
       "index": 15,
       "features": [
-        "R6-072",
+        "R6-071",
+        "R6-147",
         "R6-168",
         "R6-169",
         "R6-177",
-        "R6-184",
-        "R6-216",
-        "R6-220"
+        "R6-184"
       ],
-      "rationale": "6 build/experiment + 1 research-only; no shared file area; every predecessor in an earlier batch"
+      "rationale": "6 build/experiment + 0 research-only; no shared file area; every predecessor in an earlier batch"
     },
     {
       "index": 16,
       "features": [
-        "R6-030",
-        "R6-158",
-        "R6-160",
+        "R6-072",
         "R6-172",
         "R6-185",
-        "R6-217",
-        "R6-224"
+        "R6-210",
+        "R6-216",
+        "R6-219",
+        "R6-246"
       ],
       "rationale": "6 build/experiment + 1 research-only; no shared file area; every predecessor in an earlier batch"
     },
     {
       "index": 17,
       "features": [
-        "R6-014",
-        "R6-170",
-        "R6-196",
-        "R6-210",
-        "R6-218",
-        "R6-244"
+        "R6-030",
+        "R6-102",
+        "R6-159",
+        "R6-161",
+        "R6-162",
+        "R6-170"
       ],
       "rationale": "6 build/experiment + 0 research-only; no shared file area; every predecessor in an earlier batch"
     },
     {
       "index": 18,
       "features": [
-        "R6-091",
-        "R6-100",
-        "R6-159",
-        "R6-161",
-        "R6-162",
-        "R6-173"
+        "R6-173",
+        "R6-196",
+        "R6-217",
+        "R6-244",
+        "R6-248"
       ],
-      "rationale": "6 build/experiment + 0 research-only; no shared file area; every predecessor in an earlier batch"
+      "rationale": "5 build/experiment + 0 research-only; no shared file area; every predecessor in an earlier batch"
     },
     {
       "index": 19,
+      "features": [
+        "R6-014",
+        "R6-218"
+      ],
+      "rationale": "2 build/experiment + 0 research-only; no shared file area; every predecessor in an earlier batch"
+    },
+    {
+      "index": 20,
+      "features": [
+        "R6-091",
+        "R6-100",
+        "R6-200"
+      ],
+      "rationale": "3 build/experiment + 0 research-only; no shared file area; every predecessor in an earlier batch"
+    },
+    {
+      "index": 21,
       "features": [
         "R6-092",
         "R6-093",
         "R6-094",
         "R6-095",
         "R6-101",
-        "R6-200"
+        "R6-201"
       ],
       "rationale": "6 build/experiment + 0 research-only; no shared file area; every predecessor in an earlier batch"
     },
     {
-      "index": 20,
+      "index": 22,
       "features": [
-        "R6-096",
-        "R6-201",
-        "R6-246",
-        "R6-248"
+        "R6-096"
       ],
-      "rationale": "4 build/experiment + 0 research-only; no shared file area; every predecessor in an earlier batch"
+      "rationale": "1 build/experiment + 0 research-only; no shared file area; every predecessor in an earlier batch"
     },
     {
-      "index": 21,
+      "index": 23,
       "features": [
         "R6-103"
       ],
       "rationale": "1 build/experiment + 0 research-only; no shared file area; every predecessor in an earlier batch"
     },
     {
-      "index": 22,
+      "index": 24,
       "features": [
         "R6-230"
       ],
       "rationale": "1 build/experiment + 0 research-only; no shared file area; every predecessor in an earlier batch"
     },
     {
-      "index": 23,
+      "index": 25,
       "features": [
         "R6-020",
         "R6-021",
@@ -310,7 +323,7 @@
       "rationale": "6 build/experiment + 1 research-only; no shared file area; every predecessor in an earlier batch"
     },
     {
-      "index": 24,
+      "index": 26,
       "features": [
         "R6-033",
         "R6-046",
@@ -322,7 +335,7 @@
       "rationale": "6 build/experiment + 0 research-only; no shared file area; every predecessor in an earlier batch"
     },
     {
-      "index": 25,
+      "index": 27,
       "features": [
         "R6-053",
         "R6-054",
@@ -334,7 +347,7 @@
       "rationale": "6 build/experiment + 0 research-only; no shared file area; every predecessor in an earlier batch"
     },
     {
-      "index": 26,
+      "index": 28,
       "features": [
         "R6-077",
         "R6-078",
@@ -346,7 +359,7 @@
       "rationale": "6 build/experiment + 0 research-only; no shared file area; every predecessor in an earlier batch"
     },
     {
-      "index": 27,
+      "index": 29,
       "features": [
         "R6-080",
         "R6-081",
@@ -358,7 +371,7 @@
       "rationale": "6 build/experiment + 0 research-only; no shared file area; every predecessor in an earlier batch"
     },
     {
-      "index": 28,
+      "index": 30,
       "features": [
         "R6-149",
         "R6-157",
@@ -370,7 +383,7 @@
       "rationale": "6 build/experiment + 0 research-only; no shared file area; every predecessor in an earlier batch"
     },
     {
-      "index": 29,
+      "index": 31,
       "features": [
         "R6-150",
         "R6-179",
@@ -383,7 +396,7 @@
       "rationale": "6 build/experiment + 1 research-only; no shared file area; every predecessor in an earlier batch"
     },
     {
-      "index": 30,
+      "index": 32,
       "features": [
         "R6-197",
         "R6-223",
@@ -396,7 +409,7 @@
       "rationale": "6 build/experiment + 1 research-only; no shared file area; every predecessor in an earlier batch"
     },
     {
-      "index": 31,
+      "index": 33,
       "features": [
         "R6-082",
         "R6-128",
@@ -405,7 +418,7 @@
       "rationale": "3 build/experiment + 0 research-only; no shared file area; every predecessor in an earlier batch"
     },
     {
-      "index": 32,
+      "index": 34,
       "features": [
         "R6-083",
         "R6-087"
@@ -413,14 +426,14 @@
       "rationale": "2 build/experiment + 0 research-only; no shared file area; every predecessor in an earlier batch"
     },
     {
-      "index": 33,
+      "index": 35,
       "features": [
         "R6-090"
       ],
       "rationale": "1 build/experiment + 0 research-only; no shared file area; every predecessor in an earlier batch"
     },
     {
-      "index": 34,
+      "index": 36,
       "features": [
         "R6-060"
       ],
@@ -437,120 +450,121 @@
     "R6-247",
     "R6-249",
     "R6-250",
-    "R6-004",
     "R6-015",
     "R6-025",
     "R6-029",
     "R6-032",
     "R6-044",
+    "R6-251",
+    "R6-004",
     "R6-047",
-    "R6-012",
-    "R6-013",
-    "R6-018",
-    "R6-023",
     "R6-049",
     "R6-061",
+    "R6-086",
+    "R6-220",
+    "R6-224",
     "R6-002",
     "R6-005",
     "R6-007",
     "R6-008",
     "R6-009",
-    "R6-016",
-    "R6-036",
+    "R6-012",
+    "R6-160",
+    "R6-013",
     "R6-017",
-    "R6-019",
+    "R6-018",
+    "R6-023",
     "R6-043",
     "R6-045",
     "R6-058",
+    "R6-016",
+    "R6-036",
+    "R6-037",
     "R6-059",
     "R6-062",
-    "R6-037",
-    "R6-056",
     "R6-063",
     "R6-066",
+    "R6-019",
+    "R6-065",
     "R6-067",
     "R6-068",
+    "R6-069",
+    "R6-113",
     "R6-181",
     "R6-206",
-    "R6-057",
+    "R6-056",
     "R6-064",
-    "R6-065",
-    "R6-069",
     "R6-070",
-    "R6-086",
-    "R6-099",
-    "R6-113",
+    "R6-114",
+    "R6-115",
     "R6-116",
+    "R6-211",
+    "R6-057",
+    "R6-099",
     "R6-117",
     "R6-121",
     "R6-126",
-    "R6-211",
-    "R6-114",
-    "R6-115",
+    "R6-136",
     "R6-122",
     "R6-123",
     "R6-124",
-    "R6-136",
-    "R6-125",
     "R6-137",
     "R6-138",
     "R6-141",
+    "R6-125",
+    "R6-140",
+    "R6-142",
     "R6-145",
     "R6-146",
+    "R6-151",
     "R6-011",
     "R6-127",
     "R6-139",
-    "R6-140",
-    "R6-142",
-    "R6-151",
+    "R6-158",
     "R6-166",
     "R6-176",
-    "R6-182",
-    "R6-199",
-    "R6-209",
-    "R6-219",
-    "R6-071",
-    "R6-102",
-    "R6-147",
     "R6-167",
     "R6-171",
     "R6-178",
-    "R6-072",
+    "R6-182",
+    "R6-199",
+    "R6-209",
+    "R6-071",
+    "R6-147",
     "R6-168",
     "R6-169",
     "R6-177",
     "R6-184",
-    "R6-216",
-    "R6-220",
-    "R6-030",
-    "R6-158",
-    "R6-160",
+    "R6-072",
     "R6-172",
     "R6-185",
-    "R6-217",
-    "R6-224",
-    "R6-014",
-    "R6-170",
-    "R6-196",
     "R6-210",
-    "R6-218",
-    "R6-244",
-    "R6-091",
-    "R6-100",
+    "R6-216",
+    "R6-219",
+    "R6-246",
+    "R6-030",
+    "R6-102",
     "R6-159",
     "R6-161",
     "R6-162",
+    "R6-170",
     "R6-173",
+    "R6-196",
+    "R6-217",
+    "R6-244",
+    "R6-248",
+    "R6-014",
+    "R6-218",
+    "R6-091",
+    "R6-100",
+    "R6-200",
     "R6-092",
     "R6-093",
     "R6-094",
     "R6-095",
     "R6-101",
-    "R6-200",
-    "R6-096",
     "R6-201",
-    "R6-246",
-    "R6-248",
+    "R6-096",
     "R6-103",
     "R6-230",
     "R6-020",
@@ -3130,7 +3144,8 @@
         "R6-247",
         "R6-248",
         "R6-249",
-        "R6-250"
+        "R6-250",
+        "R6-251"
       ],
       "slug": "r6-060-round-6-integration-and-reconciliation",
       "spec_path": "specs/r6-060-round-6-integration-and-reconciliation",
@@ -9730,6 +9745,50 @@
         "tests/CMakeLists.txt",
         "docs/lab/engineering/rounds/round6/process-rules.md",
         "tests/r6/process/"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "id": "R6-251",
+      "name": "Test hardening: Round 5 requirements without a direct test",
+      "phase": "Round 6 claims-code alignment and stable goldens",
+      "predecessors": [
+        "R6-001",
+        "R6-249",
+        "R6-250"
+      ],
+      "slug": "r6-251-test-hardening-round-5-requirements-without-a-di",
+      "spec_path": "specs/r6-251-test-hardening-round-5-requirements-without-a-di",
+      "scope": "Add the direct tests that RP-173 (docs/lab/eng-support/r5-traceability.md, audited at origin/main b6f72f14) found missing for Round 5 requirements; engineering takes tests 1 and 6 of that report as a Round 5 chore, so this feature covers the rest: (a) core.lead_rule_idempotent (MG-621 FR-020): applying the lead rule twice gives the same notes and the result is identical across two runs; (b) governance.round5_journey_record_hygiene (MG-641 FR-006, SC-005): journey records hold no wall-clock timestamp and no absolute path, and regenerating the oracles twice gives identical bytes; (c) core.judge_mock_label_everywhere (MG-631 FR-012): every judge output produced by a mock carries the mock label in each output form; (d) core.theme_recurrence_known_answers (MG-615 FR-005/006): known-answer cases for `longform.theme_recurrence` (no recurrence, exact recurrence, transposed recurrence); (e) unit.mcp_mgl_registers_bounds (MG-638 FR-009): the `mgl.registers` MCP tool refuses input over its declared size limit with its documented error; (f) known-answer tests for src/analysis/metric_expressive.cpp and metric_groove.cpp on hand-computed fixtures",
+      "acceptance": "each named test is registered in ctest, fails once on a planted defect of the behaviour it guards (recorded in the evidence) and passes on main; no product behaviour changes; tests named here pass; `ctest --preset windows-msvc-release -R \"^(core\\.lead_rule_idempotent|governance\\.round5_journey_record_hygiene|core\\.judge_mock_label_everywhere|core\\.theme_recurrence_known_answers|unit\\.mcp_mgl_registers_bounds|core\\.r6_metric_expressive_known_answers|core\\.r6_metric_groove_known_answers)\"` passes",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-251",
+      "paper_claims": [
+        "C20-R1",
+        "C03-R2"
+      ],
+      "theme": "T32",
+      "experiments": [],
+      "evidence_expected": [
+        ".autonomy/evidence/<MG>/planted-defects.md"
+      ],
+      "files": [
+        "tests/r6/hardening/",
+        "tests/fixtures/r6/hardening/"
       ],
       "kind": "build",
       "cost": "offline"
