@@ -1,6 +1,7 @@
 // Workspace storage port helpers and the in-memory reference store (MG-322). See include/midigenesis/workspace/store.h.
 #include "midigenesis/workspace/store.h"
 #include "midigenesis/workspace/schema.h"
+#include "midigenesis/workspace/revision_provenance.h"
 
 #include <algorithm>
 #include <functional>
@@ -741,6 +742,8 @@ public:
         if (r.parents.size() > 8) return fail("ws.store.constraint", "too many parents");
         if (r.engineVersion && (r.engineVersion->empty() || r.engineVersion->size() > kMaxEngineVersionBytes))
             return fail("ws.store.constraint", "engine version must be 1..64 bytes");
+        if (!validRevisionProvenance(r))  // MG-645
+            return fail("ws.store.constraint", "build provenance values must be 1..64 bytes");
         for (const auto& p : r.parents)
             if (!s_.revisions.count(p)) return fail("ws.store.constraint", "parent revision does not exist");
         for (const auto* h : {&r.envelopeHash, &r.scoreHash, &r.constraintHash, &r.lockHash})

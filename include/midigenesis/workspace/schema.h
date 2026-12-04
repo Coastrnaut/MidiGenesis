@@ -17,7 +17,7 @@ namespace mg::ws {
 
 // 1: MG-319 initial; 2: MG-485 provider budget ledger; 3: MG-490 audit; 4: MG-491 encrypted transcripts;
 // 5: MG-340 request intent journal; 6: request journal link to the MG-485 provider ledger (one accounting truth)
-inline constexpr int kSchemaVersion = 9;  // 9: engine version per revision
+inline constexpr int kSchemaVersion = 10;  // 9: engine version per revision; 10: build provenance per revision (MG-645)
 inline constexpr std::int32_t kApplicationId = 1296520011;  // 0x4D47574B "MGWK"
 inline constexpr const char* kMinSqliteVersion = "3.37.0";
 

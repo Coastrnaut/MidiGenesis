@@ -6,6 +6,7 @@
 #include <map>
 
 #include "midigenesis/orchestration/state.h"
+#include "midigenesis/workspace/revision_provenance.h"
 
 namespace mg::ws {
 
@@ -270,6 +271,15 @@ Json revisionToJson(const RevisionRecord& r, const RevisionToken& token) {
     j["scope"] = r.scope;
     j["planState"] = std::string(planStateName(r.planState));
     j["engineVersion"] = r.engineVersion ? Json(*r.engineVersion) : Json();  // null = unknown (revision before schema 9)
+    {  // MG-645: the build that produced the revision; each value a string, "unknown" when not recorded
+        const auto p = revisionProvenance(r);
+        Json prov = Json::object();
+        prov["compiler"] = p.compiler;
+        prov["fpMode"] = p.fpMode;
+        prov["buildType"] = p.buildType;
+        prov["engineVersion"] = p.engineVersion;
+        j["provenance"] = prov;
+    }
     j["createdAt"] = formatUtc(r.createdAt);
     Json parents = Json::array();
     for (const auto& p : r.parents) parents.push(p.str());
