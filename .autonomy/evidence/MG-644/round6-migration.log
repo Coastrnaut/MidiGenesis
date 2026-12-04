@@ -1,0 +1,8 @@
+archive: byte-identical to autocreator.md at c74d5ff (176303 committed bytes)
+ids: plans 827 contiguous (round1 136, round2 165, round3 280, round4 30, round5 32, active 184)
+plan section: 184 entries equal a fresh render of the proposal
+id map: 184 R6 ids <-> 184 MG ids, equal to the proposal mapping; freeze reference sha256 8e5132c007b0
+state: pre-extend (643 records MG-001..MG-643; MG-644..MG-827 planned, appended by the lead with `python scripts/ledger.py extend --round 6`)
+paths: 8 texts, 19 active-plan references, no retired path, engineering outputs under docs/lab/engineering/rounds/round6/
+validators: ledger validate ok; round5 migration ok
+round6 migration: OK (pre-extend) (2.6s)

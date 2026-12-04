@@ -3,7 +3,7 @@
 Generated from the repository state by `python -I scripts/final_reconcile.py write`; verify with `check`.
 Do not edit by hand.
 
-**Result: complete** at revision `02cdf33b53`.
+**Result: complete** at revision `cc05e71877`.
 
 ## Release hold
 
@@ -195,7 +195,7 @@ Tags present: none.
 
 ## Commit history
 
-Revision `02cdf33b53`; commits: 2052; attribution findings: 0; forbidden-wording findings: 0.
+Revision `cc05e71877`; commits: 2097; attribution findings: 0; forbidden-wording findings: 0.
 
 ## Integrity errors
 
