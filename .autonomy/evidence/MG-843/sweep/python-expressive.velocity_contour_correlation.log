@@ -1,0 +1,3 @@
+reference_trance: expressive.velocity_contour_correlation oracle=0.08770577592647398 C++={'confidence': 1.0, 'id': 'expressive.velocity_contour_correlation', 'raw': 0.0877067759264741, 'unknown': False, 'value': 0.543852887963237}
+metric_family_oracle: 894 values checked over 7 fixtures, 1 mismatches
+exit 1

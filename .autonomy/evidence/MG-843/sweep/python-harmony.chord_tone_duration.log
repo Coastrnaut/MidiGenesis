@@ -1,0 +1,3 @@
+reference_trance: harmony.chord_tone_duration oracle=0.9751893437863121 C++={'confidence': 1.0, 'id': 'harmony.chord_tone_duration', 'raw': 0.9751903437863121, 'unknown': False, 'value': 0.9751893437863121}
+metric_family_oracle: 894 values checked over 7 fixtures, 1 mismatches
+exit 1

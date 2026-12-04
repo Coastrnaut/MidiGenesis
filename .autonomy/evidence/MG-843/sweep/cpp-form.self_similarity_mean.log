@@ -1,0 +1,3 @@
+reference_trance: form.self_similarity_mean oracle=0.24892093479254893 C++={'confidence': 1.0, 'id': 'form.self_similarity_mean', 'raw': 0.24892193479254893, 'unknown': False, 'value': 0.24892093479254893}
+metric_family_oracle: 894 values checked over 7 fixtures, 1 mismatches
+exit 1

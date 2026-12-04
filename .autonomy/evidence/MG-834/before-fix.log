@@ -1,0 +1,20 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-7/build/windows-msvc
+    Start 629: gui.r6_promote_merges_main_edits
+1/2 Test #629: gui.r6_promote_merges_main_edits ...***Failed    4.29 sec
+
+    Start 917: cli.r6_compose_rounds_run
+2/2 Test #917: cli.r6_compose_rounds_run ..........***Failed  Required regular expression not found. Regex=[r6_compose_rounds_run_check: OK
+]  7.18 sec
+compose --rounds 2 --seed 7: exit 0
+  review jobs 0 merged 0 draft ; stop no_candidate; rounds_run -1; detail 
+r6_compose_rounds_run_check: FAIL (*rv)["jobs"].asInt() >= 1 (line 89)
+
+
+0% tests passed, 2 tests failed out of 2
+
+Total Test time (real) =  12.86 sec
+
+The following tests FAILED:
+	629 - gui.r6_promote_merges_main_edits (Failed)
+	917 - cli.r6_compose_rounds_run (Failed)
+Errors while running CTest

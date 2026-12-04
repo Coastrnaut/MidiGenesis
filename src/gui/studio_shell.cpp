@@ -993,18 +993,22 @@ void StudioShell::consolidateDocks() {
                             if (!mainPerson.ok()) return mainPerson.error();
                             const std::string why = "promoted by the person in Run controls";
                             Result<orch::ModeDecision> r = Error{"orch.session.mode", "not promoted"};
+                            orch::PromotionSummary merged;  // MG-834: the draft is merged into main (three-way)
                             if (mode == ws::SessionMode::Autonomous) {
                                 orch::AutonomousMode autonomy(s.song, s.sessions, s.journal);
-                                r = autonomy.promote(sid, mainPerson.value(), orch::TaskActor::user(), why);
+                                r = autonomy.promote(sid, mainPerson.value(), orch::TaskActor::user(), why, &merged);
                             } else {
                                 orch::CollaborativeMode collaborative(s.song, s.sessions);
-                                r = collaborative.promote(sid, mainPerson.value(), orch::TaskActor::user(), why);
+                                r = collaborative.promote(sid, mainPerson.value(), orch::TaskActor::user(), why, &merged);
                             }
                             if (!r.ok()) return r.error();
                             followStoredSong();
                             auto draft = s.song.snapshot(view.value().record.branch.str());
-                            const std::string name = draft.ok() ? draft.value().branch.name : view.value().record.branch.str();
-                            return tr("main has one new version equal to draft %1; the draft is kept.").arg(QString::fromStdString(name));
+                            const QString name = QString::fromStdString(draft.ok() ? draft.value().branch.name : view.value().record.branch.str());
+                            if (merged.fastForward) return tr("main has one new version equal to draft %1; the draft is kept.").arg(name);
+                            return tr("main has one new version: draft %1 merged (%2 change(s) taken; main edits kept); the draft is kept.")
+                                .arg(name)
+                                .arg(static_cast<qulonglong>(merged.taken));
                         });
                         return b;
                     }),
