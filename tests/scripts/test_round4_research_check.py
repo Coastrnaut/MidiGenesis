@@ -12,6 +12,9 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "scripts"))
+from source_register import load_register  # noqa: E402
+LEGACY_REGISTER = json.dumps(load_register(ROOT / "docs/lab/engineering/research"), ensure_ascii=False, indent=2)
 TOOL = ROOT / "scripts" / "round4_research_check.py"
 NOTE_REL = Path("docs") / "lab" / "engineering" / "rounds" / "round4" / "research" / "onboarding-and-ia.md"
 REG_REL = Path("docs") / "lab" / "engineering" / "research" / "sources.json"
@@ -84,7 +87,7 @@ def run(root):
 
 def main():
     note = (ROOT / NOTE_REL).read_text(encoding="utf-8")
-    reg = (ROOT / REG_REL).read_text(encoding="utf-8")
+    reg = LEGACY_REGISTER
     tmp = Path(tempfile.mkdtemp(prefix="mg583_"))
     failures, total = [], 0
     try:

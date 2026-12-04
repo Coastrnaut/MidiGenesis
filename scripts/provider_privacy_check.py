@@ -4,7 +4,7 @@
 Usage: python -I scripts/provider_privacy_check.py [--root DIR]
 
 Reads docs/guides/provider-privacy-notice.md, docs/lab/engineering/rounds/round3/research/provider-privacy-review.md and
-docs/lab/engineering/research/sources.json. Rejects:
+docs/lab/engineering/research/register/. Rejects:
   * missing notice/review sections, provider sections lacking any labelled part, provider sections without an
     explicit "unknown", missing per-provider source IDs, an offline section that does not say "no provider", and
     a missing check date;
@@ -23,10 +23,13 @@ import re
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from source_register import load_register  # noqa: E402
+
 FEATURE = "MG-495"
 NOTICE = Path("docs/guides/provider-privacy-notice.md")
 REVIEW = Path("docs/lab/engineering/rounds/round3/research/provider-privacy-review.md")
-REG = Path("docs/lab/engineering/research/sources.json")
+REG = Path("docs/lab/engineering/research/register")
 CHECK_DATE = "2026-11-30"
 NOTICE_SECTIONS = ("## Before you enable a provider", "## Claude (Anthropic API)",
                    "## Local server on this computer (LM Studio and Qwen example)",
@@ -177,7 +180,7 @@ def main(argv=None):
     try:
         notice = (a.root / NOTICE).read_text(encoding="utf-8")
         review = (a.root / REVIEW).read_text(encoding="utf-8")
-        reg = json.loads((a.root / REG).read_text(encoding="utf-8"))
+        reg = load_register(a.root / REG.parent)
     except (OSError, ValueError) as e:
         print(f"ERROR cannot read inputs: {e}")
         return 2
