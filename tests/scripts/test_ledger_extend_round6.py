@@ -45,6 +45,7 @@ def pre_extend_ledger() -> dict:
     d = json.loads((ROOT / ".autonomy" / "ledger.json").read_text(encoding="utf-8"))
     d["features"] = [f for f in d["features"] if int(f["id"][3:]) <= 643]
     d.pop("round6", None)
+    d.pop("round6_amendments", None)  # Round 6 amendment rp178
     if int(str(d.get("current", "MG-001"))[3:]) > 643:
         d["current"] = "MG-643"
     return d
@@ -500,6 +501,12 @@ class AmendRound6CoreTest(unittest.TestCase):
         self.assertEqual(L.validate(d), [])
         self.assertEqual(L.declared_total(d), 835)
         self.assertEqual(L.declared_total(self.post), 827)
+
+    def test_missing_amendment_record_after_declaration_rejected(self):
+        d = Fixture.amended()
+        d["features"].pop()
+        self.assertEqual(L.declared_total(d), 835)
+        self.assertIn("MG-001..MG-835", "\n".join(L.validate(d)))
 
     def test_owner_review_unchanged_by_amendment(self):
         a, b = L.render_owner_review(Fixture.amended()), L.render_owner_review(self.post)
