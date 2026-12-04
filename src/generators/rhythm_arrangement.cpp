@@ -599,7 +599,8 @@ Status planSections(Composition& c, const std::vector<FormSection>& form) {
         s.startBar = bar;
         s.bars = form[i].bars;
         s.energy = form[i].energy;
-        s.tension = std::clamp(form[i].energy * 0.8 + 0.1, 0.0, 1.0);
+        // research mismatch item 14: a declared section tension is the planned tension; else derived from energy
+        s.tension = form[i].tension ? std::clamp(*form[i].tension, 0.0, 1.0) : std::clamp(form[i].energy * 0.8 + 0.1, 0.0, 1.0);
         result.push_back(s);
         bar += s.bars;
     }

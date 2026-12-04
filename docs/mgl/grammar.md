@@ -107,7 +107,9 @@ section; 0.5 is neutral, and a section without `TENSION` plays exactly as one wi
   tone (a chord tone in the tonic triad). Bass notes on a chord change keep their pitch.
 
 Higher TENSION therefore raises the tonal tension proxy (MG-262) of the section and lower TENSION lowers it. THEME,
-PHRASE and PATCH notes are written material and are not changed. `HARMONY` selects the named harmony the section plays
+PHRASE and PATCH notes are written material and are not changed. The compose request projection of a plan carries
+TENSION as the section's declared tension (no `mgl.compile.request_lossy` note) and the song engine applies the same
+rule to that section's engine notes. `HARMONY` selects the named harmony the section plays
 (default `main`). Each item may appear once (`mgl.parse.duplicate_item`). The example above shows every section item.
 
 ## HARMONY

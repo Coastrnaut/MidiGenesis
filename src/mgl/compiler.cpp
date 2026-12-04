@@ -700,8 +700,8 @@ RequestProjection toComposeRequest(const Document& doc, std::uint64_t seed) {
     if (doc.pickup) lossy("/pickup", "pickup");
     for (std::size_t i = 0; i < doc.sections.size(); ++i) {
         const auto& s = doc.sections[i];
-        r.sections.push_back(gen::FormSection{s.name, s.type.value_or("custom"), s.bars, s.energy.value_or(0.5)});
-        if (s.tension) lossy(idx("sections", i) + "/tension", "section tension");
+        // Section TENSION is carried as the declared section tension and realized by composeSong (research mismatch item 14).
+        r.sections.push_back(gen::FormSection{s.name, s.type.value_or("custom"), s.bars, s.energy.value_or(0.5), s.tension});
         if (s.energyTo) lossy(idx("sections", i) + "/energy_to", "energy ramp");
         if (s.harmony) lossy(idx("sections", i) + "/harmony", "section harmony");
     }
