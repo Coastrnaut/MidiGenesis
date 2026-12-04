@@ -130,8 +130,8 @@ Deviation from the prompt's file list (recorded): the shared build-provenance he
    `MG_BUILD_SOURCE_COMMIT`. It is included only by `src/core/build_provenance.cpp`, so a new commit at reconfigure
    recompiles one file. `src/core/build_provenance.cpp` also gets `MG_BUILD_TYPE="$<CONFIG>"`.
 2. **`/fp` mode**: on MSVC the helper reports the mode mg_core was actually compiled with from the compiler's predefined
-   macros (`_M_FP_STRICT` -> `strict`, `_M_FP_FAST` -> `fast`, `_M_FP_PRECISE` -> `precise`); otherwise the configured flag
-   (`default` -> `unknown`).
+   macros (`_M_FP_STRICT` -> `strict`, `_M_FP_FAST` -> `fast`, `_M_FP_PRECISE` -> `precise`); otherwise the configured flag;
+   with no flag MSVC reports its documented default `precise`, other compilers `unknown`.
 3. **Compiler**: `"<id> <full version>"`, e.g. `MSVC 19.50.35717.0` (CMake's `MSVC` id and `CMAKE_CXX_COMPILER_VERSION`).
 4. **Helper API** (`mg::BuildProvenance`): `compiler`, `fpMode`, `buildType`, `engineVersion` (`kEngineVersion`,
    `midigenesis <version>`), `sourceCommit`, `qt`; `thisBuild()`, `toJson()`, `versionJsonLine()`.
