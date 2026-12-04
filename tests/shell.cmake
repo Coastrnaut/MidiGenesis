@@ -96,10 +96,7 @@ target_link_libraries(shell_theme_check PRIVATE mg_core)
 mg_apply_flags(shell_theme_check)
 add_test(NAME core.shell_theme COMMAND mg_core_tests shell_theme_check)
 set_tests_properties(core.shell_theme PROPERTIES PASS_REGULAR_EXPRESSION "shell_theme_check: OK" TIMEOUT 300)
-if(Python3_FOUND)
-    add_test(NAME docs.artwork COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/artwork_check.py")
-    set_tests_properties(docs.artwork PROPERTIES PASS_REGULAR_EXPRESSION "artwork check: [0-9]+ source files scanned, 16 original icons, 0 defects")
-endif()
+# MG-403 docs.artwork: mg_repo_check artwork, tests/repo_check/batches/r6-260.cmake (MG-836).
 
 # MG-404: session view restore (view text codec, damaged texts, reconcile, per-branch view preferences without a revision).
 mg_test_program(mg_core_tests shell_view_session_check core_standalone/shell_view_session_check.cpp)

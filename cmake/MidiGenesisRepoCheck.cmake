@@ -31,7 +31,13 @@ function(mg_add_repo_check)
     elseif(GIT_EXECUTABLE)
         set(list_file "${CMAKE_BINARY_DIR}/repo_check/${RC_NAME}.files")
     endif()
-    string(REPLACE ";" "\;" args_escaped "${RC_ARGS}")
+    # Arguments travel one per variable (MG_RC_ARGC, MG_RC_ARG0..N) so no list separator is ever re-split.
+    set(arg_defs "")
+    set(i 0)
+    foreach(arg IN LISTS RC_ARGS)
+        list(APPEND arg_defs "-DMG_RC_ARG${i}=${arg}")
+        math(EXPR i "${i} + 1")
+    endforeach()
     add_test(NAME ${RC_NAME}
         COMMAND ${CMAKE_COMMAND}
             "-DMG_RC_EXE=$<TARGET_FILE:mg_repo_check>"
@@ -39,7 +45,8 @@ function(mg_add_repo_check)
             "-DMG_RC_ROOT=${root}"
             "-DMG_RC_LIST=${list_file}"
             "-DMG_RC_GIT=${GIT_EXECUTABLE}"
-            "-DMG_RC_ARGS=${args_escaped}"
+            "-DMG_RC_ARGC=${i}"
+            ${arg_defs}
             -P "${PROJECT_SOURCE_DIR}/cmake/RepoCheckDriver.cmake")
     set_tests_properties(${RC_NAME} PROPERTIES TIMEOUT 300)
     if(RC_WILL_FAIL)

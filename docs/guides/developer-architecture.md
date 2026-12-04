@@ -50,7 +50,7 @@ compare-and-commit path:
 the storage implementations call the store's write operations) and `workspace-open-hosts-only` (only the storage
 adapter, the studio document and the workspace command line open workspace databases or project locks). Every edit
 path is listed in the [edit-path inventory](../lab/engineering/rounds/round3/architecture/edit-paths.md) and checked against the tree by
-`scripts/edit_paths_check.py` (CTest `governance.edit_paths`). Legacy paths that do not write workspace songs remain:
+`mg_repo_check edit-paths` (CTest `governance.edit_paths`). Legacy paths that do not write workspace songs remain:
 the `midigenesis` command line with `.mgproj` files, the in-memory MCP sessions of the stdio tool server, and the older
 in-memory composer session panel. A new front end calls the service, directly or through the shared command contract.
 
@@ -186,7 +186,7 @@ Checked by `python -I scripts/guide_facts_check.py --guide developer-architectur
 | Writer queue on SQLite | `include/midigenesis/workspace/writer_queue.h` | `class WriterQueue` | `tests/workspace_qt/test_provider_budget_sqlite.cpp::writerQueuePortOnSqlite` | - |
 | Immutable published read models | `include/midigenesis/workspace/read_model.h` | `class ReadModelPublisher` | `core.workspace_read_model_standalone` | - |
 | Stale renders are discarded | `include/midigenesis/workspace/read_model.h` | `struct RenderTicket` | `core.workspace_read_model_standalone` | - |
-| Edit paths are inventoried and checked | `scripts/edit_paths_check.py` | `edit-paths.md` | `governance.edit_paths` | - |
+| Edit paths are inventoried and checked | `tools/repo_check/checks/edit_paths.cpp` | `edit-paths.md` | `governance.edit_paths` | - |
 | Architecture rules are checked | `scripts/arch_check.py` | `dependency-rules.json` | `governance.architecture` | - |
 | The shared command contract | `include/midigenesis/workspace/commands.h` | `Json executeCommand(WorkspaceService& service, const Json& request, const Actor& caller);` | `core.workspace_service_standalone` | `ws.command.unknown` |
 | The host binds the caller | `include/midigenesis/workspace/commands.h` | `Actor hostActor(Host h` | `core.mcp_song_workspace_standalone` | - |
