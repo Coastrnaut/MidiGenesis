@@ -12,7 +12,7 @@ Paths below are relative to `docs/lab/paper/` unless they start with `specs/` or
 
 ## Phase 2: Foundational
 
-- [ ] T005 Grade all 20 claims before the pass on the A-D rubric from current files and record them in `peer-review/claim-strength.md` (grade_before column, one-line basis each)
+- [x] T005 Grade all 20 claims before the pass on the A-D rubric from current files and record them in `peer-review/claim-strength.md` (grade_before column, one-line basis each)
 
 ## Phase 3: User Story 1 + 2 - six referees with metered search (P1)
 
