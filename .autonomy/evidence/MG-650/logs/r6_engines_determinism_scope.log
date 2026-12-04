@@ -1,0 +1,2 @@
+libm files 10: arrangement_templates.cpp, catalog.cpp, dynamical_systems.cpp, groove_algorithms.cpp, integer_sequences.cpp, math_engines.cpp, melodic_expectation.cpp, melody.cpp, rhythm_arrangement.cpp, spectral_mappings.cpp
+r6_engines_determinism_scope: OK 10 libm files; self-test 4/4 planted rejected

@@ -1,0 +1,13 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a0a726f5edd170b42/build/windows-msvc
+    Start 740: governance.r6_readme_status
+    Start 743: docs.r6_spec215_soft_tempo
+    Start 741: docs.r6_readme_loopback_wording
+    Start 742: docs.r6_engines_determinism_scope
+1/4 Test #742: docs.r6_engines_determinism_scope ...   Passed    0.83 sec
+2/4 Test #741: docs.r6_readme_loopback_wording .....   Passed    1.00 sec
+3/4 Test #743: docs.r6_spec215_soft_tempo ..........   Passed    1.01 sec
+4/4 Test #740: governance.r6_readme_status .........   Passed    1.76 sec
+
+100% tests passed out of 4
+
+Total Test time (real) =   1.89 sec
