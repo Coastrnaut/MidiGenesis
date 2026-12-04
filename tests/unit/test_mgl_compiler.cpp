@@ -135,6 +135,7 @@ private slots:
     void engineFailureAndClipping();
     void noteLimit();
     void unrealizedHarmonyIntents();
+    void modulateWritesScoreKeyChanges();
     void planWithoutSections();
     void patchFilledTrackIsNotEmpty();
     void recompilePreservesLocks();
@@ -394,11 +395,49 @@ void TestMglCompiler::noteLimit() {
 void TestMglCompiler::unrealizedHarmonyIntents() {
     auto r = mgl::compile(parseOk("MGL 1\nKEY C_MAJOR\nSECTION S 4 BARS\nHARMONY { I | IV | V | I; VOICING OPEN; MODULATE G_MAJOR AT BAR 3; CADENCE AUTHENTIC }\n"));
     QVERIFY2(r.ok(), describe(r.diagnostics).c_str());
-    // MG-637: VOICING and CADENCE are no-effect warnings; modulations stay an unrealized note.
+    // MG-637: VOICING and CADENCE are no-effect warnings. Research mismatch item 10: MODULATE is realized as a score
+    // key change, so it is no longer an unrealized note.
     QVERIFY(hasDiag(r.diagnostics, "mgl.compile.no_effect", "/harmonies/0/voicing"));
-    QVERIFY(hasDiag(r.diagnostics, "mgl.compile.unrealized", "/harmonies/0/modulations"));
+    QVERIFY(!hasDiag(r.diagnostics, "mgl.compile.unrealized", "/harmonies/0/modulations"));
+    QCOMPARE(r.composition->keyChanges, (std::vector<KeyChange>{KeyChange{2, KeySignature{7, "major"}}}));
     QVERIFY(hasDiag(r.diagnostics, "mgl.compile.no_effect", "/harmonies/0/cadences"));
     QCOMPARE(r.composition->chords.size(), std::size_t(4));
+}
+
+// Research mismatch item 10 (C08): MODULATE creates song key changes (score key map, SMF key signature meta) at the
+// bar where the key in force changes, including the return to the plan key when the progression cycles; plans without
+// MODULATE get no key changes (the notes do not depend on the key map: core.mgl_modulate_key pins them).
+void TestMglCompiler::modulateWritesScoreKeyChanges() {
+    const std::string head = "MGL 1\nKEY C_MAJOR\nSECTION A 4 BARS\nSECTION B 4 BARS\nTRACK P { ENGINE pad_voice_led; ROLE PAD }\n";
+    auto r = compileOk(parseOk(head + "HARMONY { I | IV | V | I; MODULATE G_MAJOR AT BAR 3 }\n"));
+    const Composition& c = *r.composition;
+    QCOMPARE(c.key, (KeySignature{0, "major"}));
+    const std::vector<KeyChange> want{KeyChange{2, KeySignature{7, "major"}}, KeyChange{4, KeySignature{0, "major"}},
+                                      KeyChange{6, KeySignature{7, "major"}}};
+    QCOMPARE(c.keyChanges, want);
+    QVERIFY(!mg::hasErrors(validateComposition(c)));
+    // key signature meta events (0x59) on the conductor track: song key at 0, then one per change
+    auto f = midi::compositionToSmf(c);
+    std::vector<std::pair<Tick, int>> keys;
+    for (const auto& e : f.tracks[0].events)
+        if (e.isMeta() && e.metaType == 0x59) keys.emplace_back(e.tick, static_cast<int>(static_cast<std::int8_t>(e.data[0])));
+    QCOMPARE(keys, (std::vector<std::pair<Tick, int>>{{0, 0}, {2 * 1920, 1}, {4 * 1920, 0}, {6 * 1920, 1}}));
+    // the key map survives the project round trip
+    auto back = compositionFromJson(toJson(c));
+    QVERIFY(back.ok());
+    QCOMPARE(back.value().keyChanges, want);
+    // a plan without MODULATE has no key changes
+    auto plain = compileOk(parseOk(head + "HARMONY { I | IV | V | I }\n"));
+    QVERIFY(plain.composition->keyChanges.empty());
+
+    // a modulation at the first bar sets the song key itself (no duplicate key change at bar 0)
+    auto first = compileOk(parseOk("MGL 1\nKEY C_MAJOR\nSECTION A 2 BARS\nHARMONY { i | v; MODULATE A_MINOR AT BAR 1 }\n"));
+    QCOMPARE(first.composition->key, (KeySignature{9, "minor"}));
+    QVERIFY(first.composition->keyChanges.empty());
+
+    // the corpus exercise with a modulation carries its key change (D major, A major from bar 5)
+    auto ex = compileOk(parseOk(readFile(fixture("corpus/exercises/ex04_modulation.mgl"))));
+    QCOMPARE(ex.composition->keyChanges, (std::vector<KeyChange>{KeyChange{4, KeySignature{9, "major"}}}));
 }
 
 void TestMglCompiler::patchFilledTrackIsNotEmpty() {

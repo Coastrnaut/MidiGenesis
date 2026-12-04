@@ -229,7 +229,8 @@ int majorSf(int pc) {
 
 namespace {
 // Version 2 overlap rule (see smf.h); notes must be sorted by (start, pitch, id).
-void resolveSameKeyOverlaps(std::vector<Note>& notes) {
+// Every rewrite is appended to `report` when given (research mismatch item 10: the rewrite is never silent).
+void resolveSameKeyOverlaps(std::vector<Note>& notes, int track, const std::string& trackName, SmfExportReport* report) {
     std::map<int, std::size_t> last;
     for (std::size_t i = 0; i < notes.size(); ++i) {
         Note& n = notes[i];
@@ -237,6 +238,10 @@ void resolveSameKeyOverlaps(std::vector<Note>& notes) {
         if (it != last.end()) {
             Note& p = notes[it->second];
             if (n.start < p.end()) {
+                SmfOverlapRewrite rw;
+                rw.track = track; rw.trackName = trackName; rw.pitch = n.pitch;
+                rw.earlierId = p.id; rw.laterId = n.id;
+                rw.earlierStart = p.start; rw.earlierEnd = p.end(); rw.laterStart = n.start;
                 const Tick pe = std::max<Tick>(p.start + 1, std::min<Tick>(p.end(), n.start - 1));
                 p.duration = pe - p.start;
                 if (n.start <= pe) {
@@ -244,12 +249,30 @@ void resolveSameKeyOverlaps(std::vector<Note>& notes) {
                     n.start = pe + 1;
                     n.duration = std::max<Tick>(1, e - n.start);
                 }
+                rw.earlierNewEnd = p.end(); rw.laterNewStart = n.start;
+                if (report) report->rewrites.push_back(std::move(rw));
             }
         }
         last[n.pitch] = i;
     }
 }
 }  // namespace
+
+std::vector<std::string> SmfExportReport::describe() const {
+    std::vector<std::string> out;
+    out.reserve(rewrites.size());
+    for (const auto& r : rewrites) {
+        std::string s = "track " + std::to_string(r.track + 1) + " '" + r.trackName + "' key " + std::to_string(r.pitch) + ": note " +
+                        std::to_string(r.earlierId) + " at tick " + std::to_string(r.earlierStart) + " ends at tick " + std::to_string(r.earlierNewEnd) +
+                        " instead of " + std::to_string(r.earlierEnd) + " before note " + std::to_string(r.laterId);
+        if (r.laterNewStart != r.laterStart)
+            s += ", which restarts at tick " + std::to_string(r.laterNewStart) + " instead of " + std::to_string(r.laterStart);
+        else
+            s += " at tick " + std::to_string(r.laterStart);
+        out.push_back(std::move(s));
+    }
+    return out;
+}
 
 SmfExportVersion smfExportVersionFromInt(int v) { return v == 1 ? SmfExportVersion::V1 : SmfExportVersion::V2; }
 
@@ -264,7 +287,7 @@ void namePartFile(SmfFile& f) {
     f.tracks[0].events.insert(f.tracks[0].events.begin(), meta(0, 0x03, part->data));
 }
 
-SmfFile compositionToSmf(const Composition& c, SmfExportVersion version) {
+SmfFile compositionToSmf(const Composition& c, SmfExportVersion version, SmfExportReport* report) {
     SmfFile f;
     f.format = 1;
     f.division = c.timeMap.ppq();
@@ -292,7 +315,8 @@ SmfFile compositionToSmf(const Composition& c, SmfExportVersion version) {
     conductor.events.push_back(meta(end, 0x2F, {}));
     f.tracks.push_back(std::move(conductor));
 
-    for (const auto& t : c.tracks) {
+    for (std::size_t ti = 0; ti < c.tracks.size(); ++ti) {
+        const Track& t = c.tracks[ti];
         RawTrack tr;
         int ch = t.channel & 0x0F;
         tr.events.push_back(meta(0, 0x03, textBytes(t.name.empty() ? roleName(t.role) : t.name)));
@@ -314,7 +338,8 @@ SmfFile compositionToSmf(const Composition& c, SmfExportVersion version) {
         std::stable_sort(notes.begin(), notes.end(), [](const Note& a, const Note& b) {
             return a.start != b.start ? a.start < b.start : (a.pitch != b.pitch ? a.pitch < b.pitch : a.id < b.id);
         });
-        if (version != SmfExportVersion::V1) resolveSameKeyOverlaps(notes);
+        if (version != SmfExportVersion::V1)
+            resolveSameKeyOverlaps(notes, static_cast<int>(ti), t.name.empty() ? roleName(t.role) : t.name, report);
         Tick trackEnd = 0;
         for (const auto& n : notes) {
             tr.events.push_back(chan(n.start, 0x90, ch, {static_cast<std::uint8_t>(n.pitch & 0x7F), static_cast<std::uint8_t>(std::clamp(n.velocity, 1, 127))}));
