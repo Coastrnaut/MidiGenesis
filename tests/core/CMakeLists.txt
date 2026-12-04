@@ -1,0 +1,212 @@
+# Per-area test list: core (MG-652, RP-167 P4). Included by tests/CMakeLists.txt with include(), so
+# CMAKE_CURRENT_SOURCE_DIR is tests/ and CMAKE_CURRENT_BINARY_DIR is the tests build directory. Moved verbatim
+# from tests/CMakeLists.txt; register new tests of this area here.
+
+mg_test_program(mg_core_tests core_standalone_check core_standalone/main.cpp)
+target_link_libraries(core_standalone_check PRIVATE mg_core)
+mg_apply_flags(core_standalone_check)
+add_test(NAME core.standalone COMMAND mg_core_tests core_standalone_check)
+
+# MG-147+: Qt-free MGL check, built and run in every preset including the core-only one.
+mg_test_program(mg_core_tests mgl_core_check core_standalone/mgl_check.cpp)
+target_link_libraries(mgl_core_check PRIVATE mg_core)
+mg_apply_flags(mgl_core_check)
+add_test(NAME core.mgl_standalone COMMAND mg_core_tests mgl_core_check)
+set_tests_properties(core.mgl_standalone PROPERTIES PASS_REGULAR_EXPRESSION "mgl_check: OK")
+# MG-619: Qt-free MGL plan lint (rule fixtures, pilot P0/P1a classes, clean lab plans, corpus baseline; every preset).
+mg_test_program(mg_core_tests mgl_lint_check core_standalone/mgl_lint_check.cpp)
+target_link_libraries(mgl_lint_check PRIVATE mg_core)
+mg_apply_flags(mgl_lint_check)
+add_test(NAME core.mgl_lint COMMAND mg_core_tests mgl_lint_check "${MG_FIXTURE_DIR}/mgl")
+set_tests_properties(core.mgl_lint PROPERTIES PASS_REGULAR_EXPRESSION "mgl_lint_check: OK")
+# MG-620: Qt-free harmony-aware themes (theme/loop warning, FOLLOW HARMONY snap/transpose, lint alignment; every preset).
+mg_test_program(mg_core_tests mgl_theme_follow_check core_standalone/mgl_theme_follow_check.cpp)
+target_link_libraries(mgl_theme_follow_check PRIVATE mg_core)
+mg_apply_flags(mgl_theme_follow_check)
+add_test(NAME core.mgl_theme_follow COMMAND mg_core_tests mgl_theme_follow_check "${MG_FIXTURE_DIR}")
+set_tests_properties(core.mgl_theme_follow PROPERTIES PASS_REGULAR_EXPRESSION "mgl_theme_follow_check: OK")
+
+# MG-637: Qt-free plan directive realization (ENERGY TO, VARIATION, DEVELOPMENT realized; VOICING/CADENCE and no-effect
+# cases warn in compile, preview and lint; locks; byte identity); every preset including the core-only one.
+mg_test_program(mg_core_tests mgl_directives_check core_standalone/mgl_directives_check.cpp)
+target_link_libraries(mgl_directives_check PRIVATE mg_core)
+mg_apply_flags(mgl_directives_check)
+add_test(NAME core.mgl_directives COMMAND mg_core_tests mgl_directives_check "${MG_FIXTURE_DIR}")
+set_tests_properties(core.mgl_directives PROPERTIES PASS_REGULAR_EXPRESSION "mgl_directives_check: OK")
+# MG-637 follow-up (research mismatch item 14): section TENSION and harmony CADENCE realized in ENGINE notes (exact
+# oracle, measured tonal tension proxy over fixed seeds, cadence arrival/approach/bass root, remaining no-effect cases).
+mg_test_program(mg_core_tests mgl_tension_cadence_check core_standalone/mgl_tension_cadence_check.cpp)
+target_link_libraries(mgl_tension_cadence_check PRIVATE mg_core)
+mg_apply_flags(mgl_tension_cadence_check)
+add_test(NAME core.mgl_tension_cadence COMMAND mg_core_tests mgl_tension_cadence_check)
+set_tests_properties(core.mgl_tension_cadence PROPERTIES PASS_REGULAR_EXPRESSION "mgl_tension_cadence_check: OK")
+
+# MG-637 follow-up (research mismatch item 14, song-engine path): declared section tension carried by gen::FormSection from
+# MGL sections and plans and realized by composeSong (neutral byte identity, measured tonal tension proxy, bass on chord changes).
+mg_test_program(mg_core_tests song_tension_check core_standalone/song_tension_check.cpp)
+target_link_libraries(song_tension_check PRIVATE mg_core)
+mg_apply_flags(song_tension_check)
+add_test(NAME core.song_tension COMMAND mg_core_tests song_tension_check)
+set_tests_properties(core.song_tension PROPERTIES PASS_REGULAR_EXPRESSION "song_tension_check: OK")
+
+# MG-621: chord-aware melody engines (chord_snap, contour span, 3/4 cadence fold, DENSITY sustain mode and strong-beat
+# warning, fractional integer parameter refusal); Qt-free, every preset including the core-only one.
+mg_test_program(mg_core_tests chord_aware_engines_check core_standalone/chord_aware_engines_check.cpp)
+target_link_libraries(chord_aware_engines_check PRIVATE mg_core)
+mg_apply_flags(chord_aware_engines_check)
+add_test(NAME core.chord_aware_engines COMMAND mg_core_tests chord_aware_engines_check)
+set_tests_properties(core.chord_aware_engines PROPERTIES PASS_REGULAR_EXPRESSION "chord_aware_engines_check: OK")
+
+# MG-636: Qt-free engine robustness (measured limits, fallback chain, announced per-section fallback; every preset).
+mg_test_program(mg_core_tests engine_robustness_check core_standalone/engine_robustness_check.cpp)
+target_link_libraries(engine_robustness_check PRIVATE mg_core)
+mg_apply_flags(engine_robustness_check)
+add_test(NAME core.engine_robustness COMMAND mg_core_tests engine_robustness_check "${MG_FIXTURE_DIR}/mgl")
+set_tests_properties(core.engine_robustness PROPERTIES TIMEOUT 600 PASS_REGULAR_EXPRESSION "engine_robustness_check: OK")
+
+# MG-629: Qt-free album layer (schema, readings, arc template with margin, sequencing, persistence, export; every preset).
+mg_test_program(mg_core_tests album_check core_standalone/album_check.cpp)
+target_link_libraries(album_check PRIVATE mg_core)
+mg_apply_flags(album_check)
+add_test(NAME core.album COMMAND mg_core_tests album_check "${MG_FIXTURE_DIR}/album")
+set_tests_properties(core.album PROPERTIES PASS_REGULAR_EXPRESSION "album_check: OK")
+# MG-630: cross-track album metrics (motif recurrence in four forms, energy/tempo/density curves; every preset).
+mg_test_program(mg_core_tests album_metrics_check core_standalone/album_metrics_check.cpp)
+target_link_libraries(album_metrics_check PRIVATE mg_core)
+mg_apply_flags(album_metrics_check)
+add_test(NAME core.album_metrics COMMAND mg_core_tests album_metrics_check "${MG_FIXTURE_DIR}/album")
+set_tests_properties(core.album_metrics PROPERTIES PASS_REGULAR_EXPRESSION "album_metrics_check: OK")
+# MG-623: Qt-free song-level metrics (known-answer fixtures for fit, contrast, hook, energy; registry kinds; every preset).
+mg_test_program(mg_core_tests song_metrics_check core_standalone/song_metrics_check.cpp)
+target_link_libraries(song_metrics_check PRIVATE mg_core)
+mg_apply_flags(song_metrics_check)
+add_test(NAME core.song_metrics COMMAND mg_core_tests song_metrics_check)
+set_tests_properties(core.song_metrics PROPERTIES PASS_REGULAR_EXPRESSION "song_metrics_check: OK")
+
+# MG-483 (extended by MG-484): Qt-free provider profile and role routing check (every preset incl. core-only).
+mg_test_program(mg_core_tests provider_routing_check core_standalone/provider_routing_check.cpp)
+target_link_libraries(provider_routing_check PRIVATE mg_core)
+mg_apply_flags(provider_routing_check)
+add_test(NAME core.provider_routing COMMAND mg_core_tests provider_routing_check)
+set_tests_properties(core.provider_routing PROPERTIES PASS_REGULAR_EXPRESSION "provider_routing_check: OK")
+# MG-587: Qt-free one-step Claude connect decisions (scripted mock models port; every preset incl. core-only).
+mg_test_program(mg_core_tests claude_connect_check core_standalone/claude_connect_check.cpp)
+target_link_libraries(claude_connect_check PRIVATE mg_core)
+mg_apply_flags(claude_connect_check)
+add_test(NAME core.claude_connect COMMAND mg_core_tests claude_connect_check)
+set_tests_properties(core.claude_connect PROPERTIES PASS_REGULAR_EXPRESSION "claude_connect_check: OK")
+# MG-588: Qt-free automatic provider parameters (derivation, family table, overrides; every preset incl. core-only).
+mg_test_program(mg_core_tests model_parameters_check core_standalone/model_parameters_check.cpp)
+target_link_libraries(model_parameters_check PRIVATE mg_core)
+mg_apply_flags(model_parameters_check)
+add_test(NAME core.model_parameters COMMAND mg_core_tests model_parameters_check)
+set_tests_properties(core.model_parameters PROPERTIES PASS_REGULAR_EXPRESSION "model_parameters_check: OK")
+# MG-618: Qt-free hard gate reasons (every reason, PROGRAM-resolved and named ranges, REGISTER, per-track cap).
+mg_test_program(mg_core_tests gate_reasons_check core_standalone/gate_reasons_check.cpp)
+target_link_libraries(gate_reasons_check PRIVATE mg_core)
+mg_apply_flags(gate_reasons_check)
+add_test(NAME core.gate_reasons COMMAND mg_core_tests gate_reasons_check)
+set_tests_properties(core.gate_reasons PROPERTIES PASS_REGULAR_EXPRESSION "gate_reasons_check: OK")
+# MG-648 (R6-027): Qt-free export drop report (planted tempo/key/chord-length/duplicate/overlap items, MIDI overlap fix,
+# sidecar, manifest hash, structure check, repeat identity, missing-item detection).
+mg_test_program(mg_core_tests r6_export_drop_report_check core_standalone/r6_export_drop_report_check.cpp)
+target_link_libraries(r6_export_drop_report_check PRIVATE mg_core)
+mg_apply_flags(r6_export_drop_report_check)
+add_test(NAME core.r6_export_drop_report COMMAND mg_core_tests r6_export_drop_report_check)
+set_tests_properties(core.r6_export_drop_report PROPERTIES PASS_REGULAR_EXPRESSION "r6_export_drop_report_check: OK")
+# MG-357..MG-361: Qt-free durable orchestration task model check (every preset incl. core-only).
+mg_test_program(mg_core_tests orchestration_tasks_check core_standalone/orchestration_tasks_check.cpp)
+target_link_libraries(orchestration_tasks_check PRIVATE mg_core)
+mg_apply_flags(orchestration_tasks_check)
+add_test(NAME core.orchestration_tasks COMMAND mg_core_tests orchestration_tasks_check)
+set_tests_properties(core.orchestration_tasks PROPERTIES PASS_REGULAR_EXPRESSION "orchestration_tasks_check: OK")
+# MG-361: per-role MCP tool sets and role context (links mg_mcp; every preset incl. core-only).
+mg_test_program(mg_core_tests role_tools_check core_standalone/role_tools_check.cpp)
+target_link_libraries(role_tools_check PRIVATE mg_mcp)
+mg_apply_flags(role_tools_check)
+add_test(NAME core.role_tools COMMAND mg_core_tests role_tools_check)
+set_tests_properties(core.role_tools PROPERTIES PASS_REGULAR_EXPRESSION "role_tools_check: OK")
+# MG-611: role tool sets v2, song tools, tool-use prompts and the tool path of role tasks (mock providers only).
+mg_test_program(mg_core_tests role_tool_use_check core_standalone/role_tool_use_check.cpp)
+target_link_libraries(role_tool_use_check PRIVATE mg_mcp)
+mg_apply_flags(role_tool_use_check)
+add_test(NAME core.role_tool_use COMMAND mg_core_tests role_tool_use_check)
+set_tests_properties(core.role_tool_use PROPERTIES PASS_REGULAR_EXPRESSION "role_tool_use_check: OK")
+# MG-614: generation specialists in the AI song session (per-track windows, guard facts, fair budget; mock only).
+mg_test_program(mg_core_tests specialist_roles_check core_standalone/specialist_roles_check.cpp)
+target_link_libraries(specialist_roles_check PRIVATE mg_mcp)
+mg_apply_flags(specialist_roles_check)
+add_test(NAME core.specialist_roles COMMAND mg_core_tests specialist_roles_check)
+set_tests_properties(core.specialist_roles PROPERTIES PASS_REGULAR_EXPRESSION "specialist_roles_check: OK")
+# MG-611 follow-up: resumable role tool loops (stable loop ids, replay, unknown-outcome decision, budget carry-over).
+mg_test_program(mg_core_tests role_loop_resume_check core_standalone/role_loop_resume_check.cpp)
+target_link_libraries(role_loop_resume_check PRIVATE mg_core)
+mg_apply_flags(role_loop_resume_check)
+add_test(NAME core.role_tool_loop_resume COMMAND mg_core_tests role_loop_resume_check)
+set_tests_properties(core.role_tool_loop_resume PROPERTIES PASS_REGULAR_EXPRESSION "role_loop_resume_check: OK")
+# Orchestration headers in one translation unit: coordinator (MG-218) and durable sessions (MG-359) coexist.
+mg_test_program(mg_core_tests orchestration_headers_check core_standalone/orchestration_headers_check.cpp)
+target_link_libraries(orchestration_headers_check PRIVATE mg_core)
+mg_apply_flags(orchestration_headers_check)
+add_test(NAME core.orchestration_headers COMMAND mg_core_tests orchestration_headers_check)
+set_tests_properties(core.orchestration_headers PROPERTIES PASS_REGULAR_EXPRESSION "orchestration_headers_check: OK")
+
+# MG-182+: Qt-free MCP tool-service check (protocol, registry, server, workspace), every preset incl. core-only.
+mg_test_program(mg_core_tests mcp_core_check core_standalone/mcp_check.cpp)
+target_link_libraries(mcp_core_check PRIVATE mg_mcp)
+target_compile_definitions(mcp_core_check PRIVATE MG_FIXTURE_DIR="${MG_FIXTURE_DIR}" MG_DOCS_DIR="${PROJECT_SOURCE_DIR}/docs")
+mg_apply_flags(mcp_core_check)
+add_test(NAME core.mcp_standalone COMMAND mg_core_tests mcp_core_check)
+set_tests_properties(core.mcp_standalone PROPERTIES PASS_REGULAR_EXPRESSION "mcp_check: OK")
+
+# MG-622: Qt-free anti-gaming melody guards (core table, measures, guarded ranking, evolve tools; every preset incl. core-only).
+mg_test_program(mg_core_tests melody_guards_check core_standalone/melody_guards_check.cpp)
+target_link_libraries(melody_guards_check PRIVATE mg_mcp)
+target_compile_definitions(melody_guards_check PRIVATE MG_FIXTURE_DIR="${MG_FIXTURE_DIR}" MG_DOCS_DIR="${PROJECT_SOURCE_DIR}/docs")
+mg_apply_flags(melody_guards_check)
+add_test(NAME core.melody_guards COMMAND mg_core_tests melody_guards_check)
+set_tests_properties(core.melody_guards PROPERTIES PASS_REGULAR_EXPRESSION "melody_guards_check: OK")
+# MG-635: Qt-free genre presets check (pop, rock, lofi_hiphop, rnb, trap: sources, calibrated bands, weight profiles,
+# gate-passing compose and MGL fixtures; every preset incl. core-only).
+mg_test_program(mg_core_tests genre_presets_check core_standalone/genre_presets_check.cpp)
+target_link_libraries(genre_presets_check PRIVATE mg_core)
+target_compile_definitions(genre_presets_check PRIVATE MG_FIXTURE_DIR="${MG_FIXTURE_DIR}" MG_DOCS_DIR="${PROJECT_SOURCE_DIR}/docs")
+mg_apply_flags(genre_presets_check)
+add_test(NAME core.genre_presets COMMAND mg_core_tests genre_presets_check)
+set_tests_properties(core.genre_presets PROPERTIES PASS_REGULAR_EXPRESSION "genre_presets_check: OK")
+# MG-634: Qt-free prompt alias resolver and weights for every preset (acceptance words, announced fallback, negative
+# cases, table invariants, reachability and weight coverage; every preset incl. core-only).
+mg_test_program(mg_core_tests preset_aliases_check core_standalone/preset_aliases_check.cpp)
+target_link_libraries(preset_aliases_check PRIVATE mg_core)
+mg_apply_flags(preset_aliases_check)
+add_test(NAME core.preset_aliases COMMAND mg_core_tests preset_aliases_check)
+set_tests_properties(core.preset_aliases PROPERTIES PASS_REGULAR_EXPRESSION "preset_aliases_check: OK")
+# MG-647 (R6-010): Qt-free objective-conflict diagnostic, one unknown policy for every ranker, Chebyshev and weight-sweep
+# rankers (synthetic pools with known tau, fronts and missingness; every preset incl. core-only).
+foreach(_r6 IN ITEMS objective_conflict chebyshev unknown_policy)
+    mg_test_program(mg_core_tests r6_${_r6}_check core_standalone/r6_${_r6}_check.cpp)
+    target_link_libraries(r6_${_r6}_check PRIVATE mg_core)
+    mg_apply_flags(r6_${_r6}_check)
+    add_test(NAME core.r6_${_r6} COMMAND mg_core_tests r6_${_r6}_check)
+    set_tests_properties(core.r6_${_r6} PROPERTIES PASS_REGULAR_EXPRESSION "r6_${_r6}_check: OK")
+endforeach()
+# MG-064 fix (research RP-164 X8): the prompt compiler reads the stated key of all 30 MG-286 tuning prompts (spelled and
+# hyphenated accidentals, bare tonic after "in" = major), refuses false positives, announces the default key, and keeps
+# every key the Round 1 grammar read.
+mg_test_program(mg_core_tests prompt_key_check core_standalone/prompt_key_check.cpp)
+target_link_libraries(prompt_key_check PRIVATE mg_core)
+mg_apply_flags(prompt_key_check)
+add_test(NAME core.prompt_key COMMAND mg_core_tests prompt_key_check "${PROJECT_SOURCE_DIR}")
+set_tests_properties(core.prompt_key PROPERTIES PASS_REGULAR_EXPRESSION "prompt_key_check: OK")
+# MG-064 tempo fix (research RP-164 X8): the prompt compiler reads stated tempi in every documented phrasing (units,
+# "tempo N", ranges -> midpoint), refuses years/"808"/track numbers, announces the default tempo, and keeps every tempo
+# the Round 1 grammar read from a whole number.
+mg_test_program(mg_core_tests prompt_tempo_check core_standalone/prompt_tempo_check.cpp)
+target_link_libraries(prompt_tempo_check PRIVATE mg_core)
+mg_apply_flags(prompt_tempo_check)
+add_test(NAME core.prompt_tempo COMMAND mg_core_tests prompt_tempo_check "${PROJECT_SOURCE_DIR}")
+set_tests_properties(core.prompt_tempo PROPERTIES PASS_REGULAR_EXPRESSION "prompt_tempo_check: OK")
+# MG-622 measuring tool (evidence, not a test): cookbook-style lead sweep with guards on and off.
+mg_test_program(mg_core_tests melody_guard_sweep tools/melody_guard_sweep.cpp)
+target_link_libraries(melody_guard_sweep PRIVATE mg_core)
+mg_apply_flags(melody_guard_sweep)
