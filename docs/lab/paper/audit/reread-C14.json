@@ -1,941 +1,941 @@
 {
-  "claim": "C14",
-  "reader": "reread-C14",
-  "date": "2026-12-04",
-  "pin": {
-    "commit": "bedb6b5bd4a3a2795d8d9c65ce18df2066c766a7",
-    "register_sha256": "5705f398de0f0b1da30a9ded4c602b0b88f33b2909b4346450f4f56944c04b8f"
-  },
-  "links": [
+ "claim": "C14",
+ "reader": "reread-C14",
+ "date": "2026-12-04",
+ "pin": {
+  "commit": "bedb6b5bd4a3a2795d8d9c65ce18df2066c766a7",
+  "register_sha256": "5705f398de0f0b1da30a9ded4c602b0b88f33b2909b4346450f4f56944c04b8f"
+ },
+ "links": [
+  {
+   "reason": "C14-R1",
+   "work_key": "doi:10.5281/zenodo.849964",
+   "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/freitas2011.pdf",
+   "sha256_expected": "10f5d8d2d8b7159558ddd93829ce690f84ae165cd0d87820bd4748b9a45cbb72",
+   "sha256_actual": "10f5d8d2d8b7159558ddd93829ce690f84ae165cd0d87820bd4748b9a45cbb72",
+   "hash_ok": true,
+   "text_method": "pdftotext",
+   "identity": {
+    "result": "ok",
+    "note": "title, 2 authors (Freitas, Guimaraes), 2011 CC-BY SMC paper match; venue not printed in the PDF body, copyright line 2011"
+   },
+   "locator": {
+    "result": "ok",
+    "pages": "PDF p.1 (Abstract); PDF p.4 (Sec 3.4); PDF p.7 (Sec 4 survey)",
+    "note": "two objectives and the 'very contradictory' statement are in Sec 3.4 on PDF p.4; Table 4 (PDF p.5) shows dissonant note -10 vs +10"
+   },
+   "numbers": [
     {
-      "reason": "C14-R1",
-      "work_key": "doi:10.5281/zenodo.849964",
-      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/freitas2011.pdf",
-      "sha256_expected": "10f5d8d2d8b7159558ddd93829ce690f84ae165cd0d87820bd4748b9a45cbb72",
-      "sha256_actual": "10f5d8d2d8b7159558ddd93829ce690f84ae165cd0d87820bd4748b9a45cbb72",
-      "hash_ok": true,
-      "text_method": "pdftotext",
-      "identity": {
-        "result": "ok",
-        "note": "title, 2 authors (Freitas, Guimaraes), 2011 CC-BY SMC paper match; venue not printed in the PDF body, copyright line 2011"
-      },
-      "locator": {
-        "result": "ok",
-        "pages": "PDF p.1 (Abstract); PDF p.4 (Sec 3.4); PDF p.7 (Sec 4 survey)",
-        "note": "two objectives and the 'very contradictory' statement are in Sec 3.4 on PDF p.4; Table 4 (PDF p.5) shows dissonant note -10 vs +10"
-      },
-      "numbers": [
-        {
-          "field": "limitations",
-          "value": "12",
-          "found": true,
-          "page": "7",
-          "note": "survey with 12 participants, Sec 4"
-        }
-      ],
-      "quotes": [],
-      "entailment": {
-        "result": "ok",
-        "note": "constructed conflict between two music objectives; existence only, as the limitations say"
-      },
-      "directness": {
-        "recorded": "indirect",
-        "result": "ok",
-        "note": "conflict is by design, not measured"
-      },
-      "music_domain": {
-        "recorded": true,
-        "result": "ok",
-        "note": "melody harmonization"
-      },
-      "manuscript": [
-        {
-          "line": 470,
-          "sentence": "Non-dominated selection returns a set of trade-off alternatives where a weighted sum returns one point per weighting (Akhter et al. 2026; Freitas and Guimaraes 2011), which matters only when objectives conflict and the pool populates the front; X7 met neither condition.",
-          "verdict": "ok",
-          "note": "Freitas supports the set-of-trade-offs part (Sec 3.4, PDF p.4); the weighted-sum part rests on Akhter et al.",
-          "fix": ""
-        },
-        {
-          "line": 778,
-          "sentence": "- A. R. R. Freitas and F. G. Guimaraes (2011). Melody Harmonization in Evolutionary Music Using Multiobjective Genetic Algorithms. Proceedings of the Sound and Music Computing Conference (SMC 2011). doi:10.5281/zenodo.849964.",
-          "verdict": "ok",
-          "note": "reference-list entry for this work; matches the cached paper",
-          "fix": ""
-        },
-        {
-          "line": 1734,
-          "sentence": "Nondominated selection returns a set of trade-off alternatives where a weighted sum returns one point per weighting (Akhter et al. 2026; Freitas and Guimaraes 2011), and musically relevant objectives can conflict (Freitas and Guimaraes 2011; Jaques et al. 2017), though here the correlations were small.",
-          "verdict": "ok",
-          "note": "both Freitas citations in this sentence (lines 1733-1734) are supported: Pareto set for user choice and constructed simplicity/dissonance conflict (Sec 3.4, PDF p.4)",
-          "fix": ""
-        }
-      ],
-      "not_cited": false,
-      "reference_entry": {
-        "line": 778,
-        "result": "ok",
-        "note": ""
-      },
-      "defects": [],
-      "verdict": "ok",
-      "changes_counted": false
-    },
-    {
-      "reason": "C14-R1",
-      "work_key": "arxiv:1611.02796",
-      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-1611.02796.pdf",
-      "sha256_expected": "d94129173117c564b1be996032e95aa14317895d202031c1bcf49980664f5cd0",
-      "sha256_actual": "d94129173117c564b1be996032e95aa14317895d202031c1bcf49980664f5cd0",
-      "hash_ok": true,
-      "text_method": "pdftotext",
-      "identity": {
-        "result": "ok",
-        "note": "arXiv v9 (16 Oct 2017), 6 authors, footer 'Proceedings of the 34th ICML, PMLR 70, 2017'"
-      },
-      "locator": {
-        "result": "ok",
-        "pages": "PDF p.6 (Sec 5.1, Table 1); PDF p.7 (Fig. 2)",
-        "note": "G-learning trade-off sentence on p.6; Fig. 2 plots log p(a|s) and music-theory reward on p.7"
-      },
-      "numbers": [],
-      "quotes": [],
-      "entailment": {
-        "result": "ok",
-        "note": "measured trade-off between data likelihood and music-theory reward across methods; limitations state it is across training methods"
-      },
-      "directness": {
-        "recorded": "direct",
-        "result": "ok",
-        "note": ""
-      },
-      "music_domain": {
-        "recorded": true,
-        "result": "ok",
-        "note": "monophonic melody generation"
-      },
-      "manuscript": [
-        {
-          "line": 598,
-          "sentence": "The earlier metric study recorded **11 failures** over 36 synthetic pieces, among them an energy-arc objective unknown on every piece and two metrics gameable under weak mutation; under strong optimisation a proxy can rise while the target falls (Gao et al. 2023; Jaques et al. 2017), and the product's evolutionary search iterates selection on such metrics (Appendix G.9).",
-          "verdict": "ok",
-          "note": "Jaques: as RL learns the music-theory reward, data log-likelihood falls, reaching near-random for the RL-only model (Sec 5.1, PDF p.6); the molecule reward was exploited (Sec 6, PDF p.8); supports proxy-rises-target-falls together with Gao et al.",
-          "fix": ""
-        },
-        {
-          "line": 1734,
-          "sentence": "Nondominated selection returns a set of trade-off alternatives where a weighted sum returns one point per weighting (Akhter et al. 2026; Freitas and Guimaraes 2011), and musically relevant objectives can conflict (Freitas and Guimaraes 2011; Jaques et al. 2017), though here the correlations were small.",
-          "verdict": "ok",
-          "note": "likelihood vs music-theory reward trade-off (Sec 5.1, PDF p.6)",
-          "fix": ""
-        },
-        {
-          "line": 1924,
-          "sentence": "Under strong optimization pressure, a proxy can rise while the target falls (Gao et al. 2023; Jaques et al. 2017); MG-287 applied only weak pressure (40 random single-metric mutations), so it shows that two metrics can be inflated, not that optimizing them harms anything.",
-          "verdict": "ok",
-          "note": "same support as line 598",
-          "fix": ""
-        }
-      ],
-      "not_cited": false,
-      "reference_entry": {
-        "line": 794,
-        "result": "ok",
-        "note": ""
-      },
-      "defects": [],
-      "verdict": "ok",
-      "changes_counted": false
-    },
-    {
-      "reason": "C14-R2",
-      "work_key": "arxiv:2405.01480",
-      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2405.01480.pdf",
-      "sha256_expected": "383a425260885dfa13019823936270a057a22e4fe5698903acbc51016fe5d64c",
-      "sha256_actual": "383a425260885dfa13019823936270a057a22e4fe5698903acbc51016fe5d64c",
-      "hash_ok": true,
-      "text_method": "pdftotext",
-      "identity": {
-        "result": "ok",
-        "note": "arXiv v2 (29 Apr 2025), 5 authors match; SIAM Review 2026 version not read, as the record says"
-      },
-      "locator": {
-        "result": "ok",
-        "pages": "PDF p.6 (Sec 2.2, Fig. 2); PDF p.3 (Sec 1 summary)",
-        "note": "non-convex part unreachable by WS on p.6; NSGA-II scaling remark on p.3"
-      },
-      "numbers": [],
-      "quotes": [],
-      "entailment": {
-        "result": "ok",
-        "note": ""
-      },
-      "directness": {
-        "recorded": "indirect",
-        "result": "ok",
-        "note": ""
-      },
-      "music_domain": {
-        "recorded": false,
-        "result": "ok",
-        "note": ""
-      },
-      "manuscript": [
-        {
-          "line": 470,
-          "sentence": "Non-dominated selection returns a set of trade-off alternatives where a weighted sum returns one point per weighting (Akhter et al. 2026; Freitas and Guimaraes 2011), which matters only when objectives conflict and the pool populates the front; X7 met neither condition.",
-          "verdict": "ok",
-          "note": "weighted sum cannot reach non-convex front points (Sec 2.2, PDF p.6)",
-          "fix": ""
-        },
-        {
-          "line": 1733,
-          "sentence": "Nondominated selection returns a set of trade-off alternatives where a weighted sum returns one point per weighting (Akhter et al. 2026; Freitas and Guimaraes 2011), and musically relevant objectives can conflict (Freitas and Guimaraes 2011; Jaques et al. 2017), though here the correlations were small.",
-          "verdict": "ok",
-          "note": "same support as line 470",
-          "fix": ""
-        }
-      ],
-      "not_cited": false,
-      "reference_entry": {
-        "line": 754,
-        "result": "ok",
-        "note": "SIAM Review 68(3):656-683 and DOI not verifiable offline; authors, title, arXiv id match"
-      },
-      "defects": [],
-      "verdict": "ok",
-      "changes_counted": false
-    },
-    {
-      "reason": "C14-R2",
-      "work_key": "doi:10.5281/zenodo.849964",
-      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/freitas2011.pdf",
-      "sha256_expected": "10f5d8d2d8b7159558ddd93829ce690f84ae165cd0d87820bd4748b9a45cbb72",
-      "sha256_actual": "10f5d8d2d8b7159558ddd93829ce690f84ae165cd0d87820bd4748b9a45cbb72",
-      "hash_ok": true,
-      "text_method": "pdftotext",
-      "identity": {
-        "result": "ok",
-        "note": "same cached SMC 2011 paper as the C14-R1 link"
-      },
-      "locator": {
-        "result": "ok",
-        "pages": "PDF p.4 (Sec 3.4); PDF pp.5-7 (Sec 4)",
-        "note": "set of harmonies chosen while listening, Sec 3.4 p.4; Pareto-front solutions in Sec 4"
-      },
-      "numbers": [],
-      "quotes": [],
-      "entailment": {
-        "result": "ok",
-        "note": ""
-      },
-      "directness": {
-        "recorded": "direct",
-        "result": "ok",
-        "note": ""
-      },
-      "music_domain": {
-        "recorded": true,
-        "result": "ok",
-        "note": ""
-      },
-      "manuscript": [
-        {
-          "line": 470,
-          "sentence": "Non-dominated selection returns a set of trade-off alternatives where a weighted sum returns one point per weighting (Akhter et al. 2026; Freitas and Guimaraes 2011), which matters only when objectives conflict and the pool populates the front; X7 met neither condition.",
-          "verdict": "ok",
-          "note": "Freitas supports the set-of-trade-offs part (Sec 3.4, PDF p.4); the weighted-sum part rests on Akhter et al.",
-          "fix": ""
-        },
-        {
-          "line": 778,
-          "sentence": "- A. R. R. Freitas and F. G. Guimaraes (2011). Melody Harmonization in Evolutionary Music Using Multiobjective Genetic Algorithms. Proceedings of the Sound and Music Computing Conference (SMC 2011). doi:10.5281/zenodo.849964.",
-          "verdict": "ok",
-          "note": "reference-list entry for this work; matches the cached paper",
-          "fix": ""
-        },
-        {
-          "line": 1734,
-          "sentence": "Nondominated selection returns a set of trade-off alternatives where a weighted sum returns one point per weighting (Akhter et al. 2026; Freitas and Guimaraes 2011), and musically relevant objectives can conflict (Freitas and Guimaraes 2011; Jaques et al. 2017), though here the correlations were small.",
-          "verdict": "ok",
-          "note": "both Freitas citations in this sentence (lines 1733-1734) are supported: Pareto set for user choice and constructed simplicity/dissonance conflict (Sec 3.4, PDF p.4)",
-          "fix": ""
-        }
-      ],
-      "not_cited": false,
-      "reference_entry": {
-        "line": 778,
-        "result": "ok",
-        "note": ""
-      },
-      "defects": [],
-      "verdict": "ok",
-      "changes_counted": false
-    },
-    {
-      "reason": "C14-R2",
-      "work_key": "arxiv:2407.01502",
-      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2407.01502.pdf",
-      "sha256_expected": "1681013e0421f9d193ca5bb556b566f50d1e5eaa43d7a9700a31ca3dd0e2ff7a",
-      "sha256_actual": "1681013e0421f9d193ca5bb556b566f50d1e5eaa43d7a9700a31ca3dd0e2ff7a",
-      "hash_ok": true,
-      "text_method": "pdftotext",
-      "identity": {
-        "result": "ok",
-        "note": "arXiv v1 (1 Jul 2024), 5 authors match; TMLR 2025 version (manifest year, reference entry) not read, as the record says"
-      },
-      "locator": {
-        "result": "ok",
-        "pages": "PDF p.3 (Sec 2.2-2.3); PDF p.4 (Fig. 1)",
-        "note": "Fig. 1 frontier on p.4; 'similar accuracy, cost differs by almost two orders of magnitude' is in Sec 2.3 on p.3"
-      },
-      "numbers": [],
-      "quotes": [],
-      "entailment": {
-        "result": "ok",
-        "note": "restricted to the first conjunct, as the limitations say"
-      },
-      "directness": {
-        "recorded": "direct",
-        "result": "ok",
-        "note": ""
-      },
-      "music_domain": {
-        "recorded": false,
-        "result": "ok",
-        "note": ""
-      },
-      "manuscript": [
-        {
-          "line": 957,
-          "sentence": "LLM call costs are not reliably bounded by the model itself, so the caller must cap spend before dispatch (Kapoor et al. 2025).",
-          "verdict": "ok",
-          "note": "supported: Sec 2.1 heading 'Maximizing accuracy can lead to unbounded cost' (PDF p.2-3) and cost-controlled evaluations; the cap is the paper's own design inference",
-          "fix": ""
-        }
-      ],
-      "not_cited": false,
-      "reference_entry": {
-        "line": 795,
-        "result": "ok",
-        "note": "cites the TMLR 2025 version with arXiv id; arXiv v1 read"
-      },
-      "defects": [],
-      "verdict": "ok",
-      "changes_counted": false
-    },
-    {
-      "reason": "C14-R2",
-      "work_key": "doi:10.1007/s11047-018-9685-y",
-      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/emmerich2018-natcomp.pdf",
-      "sha256_expected": "7d167a4c28e2d48100b8016e4ee834d0c9b9e0dce35a8c47580df4fdfda97ac3",
-      "sha256_actual": "7d167a4c28e2d48100b8016e4ee834d0c9b9e0dce35a8c47580df4fdfda97ac3",
-      "hash_ok": true,
-      "text_method": "pdftotext",
-      "identity": {
-        "result": "ok",
-        "note": "Natural Computing (2018) 17:585-609, 2 authors, published OA version"
-      },
-      "locator": {
-        "result": "ok",
-        "pages": "PDF p.7 (printed p.591): Sec 4.1, Proposition 9, Fig. 2; PDF p.8 (printed p.592): Fig. 3",
-        "note": ""
-      },
-      "numbers": [],
-      "quotes": [],
-      "entailment": {
-        "result": "ok",
-        "note": "narrowed entailment matches the source"
-      },
-      "directness": {
-        "recorded": "indirect",
-        "result": "ok",
-        "note": ""
-      },
-      "music_domain": {
-        "recorded": false,
-        "result": "ok",
-        "note": ""
-      },
-      "manuscript": [],
-      "not_cited": true,
-      "reference_entry": {
-        "line": null,
-        "result": "absent",
-        "note": "not cited in the manuscript, so no entry is needed"
-      },
-      "defects": [],
-      "verdict": "ok",
-      "changes_counted": false
-    },
-    {
-      "reason": "C14-R2",
-      "work_key": "doi:10.52202/075280-2106",
-      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2308.13985.pdf",
-      "sha256_expected": "4f90b7ba0cd162f17f2ad4ecff4a0d8a624f8fed978ff009199344b278e4a565",
-      "sha256_actual": "4f90b7ba0cd162f17f2ad4ecff4a0d8a624f8fed978ff009199344b278e4a565",
-      "hash_ok": true,
-      "text_method": "pdftotext",
-      "identity": {
-        "result": "ok",
-        "note": "arXiv 2308.13985 v2 with NeurIPS 2023 footer; 6 authors match"
-      },
-      "locator": {
-        "result": "ok",
-        "pages": "PDF p.1 (Abstract); PDF pp.7-8 (Sec 4.1-4.2); PDF p.9 (Sec 5, Fig. 3, Discussion); PDF p.23 (App. D.3)",
-        "note": "mild non-convexity remark on p.8 (A2); 'no single algorithm is universally effective' is the Sec 5 Discussion on p.9"
-      },
-      "numbers": [
-        {
-          "field": "finding",
-          "value": "3",
-          "found": true,
-          "page": "9",
-          "note": "tasks restricted to arms 3, 4 and 5"
-        },
-        {
-          "field": "finding",
-          "value": "100,000",
-          "found": true,
-          "page": "9",
-          "note": "linear regressors with random convex weights"
-        },
-        {
-          "field": "entailment",
-          "value": "3",
-          "found": true,
-          "page": "9",
-          "note": "SARCOS 3 tasks"
-        },
-        {
-          "field": "limitations",
-          "value": "3",
-          "found": true,
-          "page": "9",
-          "note": "one 3-task dataset"
-        }
-      ],
-      "quotes": [],
-      "entailment": {
-        "result": "ok",
-        "note": ""
-      },
-      "directness": {
-        "recorded": "indirect",
-        "result": "ok",
-        "note": ""
-      },
-      "music_domain": {
-        "recorded": false,
-        "result": "ok",
-        "note": ""
-      },
-      "manuscript": [],
-      "not_cited": true,
-      "reference_entry": {
-        "line": null,
-        "result": "absent",
-        "note": "not cited in the manuscript (the reason text names Hu et al. 2023, the manuscript does not)"
-      },
-      "defects": [],
-      "verdict": "ok",
-      "changes_counted": false
-    },
-    {
-      "reason": "C14-R3",
-      "work_key": "arxiv:1504.04909",
-      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-1504.04909.pdf",
-      "sha256_expected": "df7344343b14893a1d79a5459c1f56db50562e246d132cd0269f5201d1455872",
-      "sha256_actual": "df7344343b14893a1d79a5459c1f56db50562e246d132cd0269f5201d1455872",
-      "hash_ok": true,
-      "text_method": "pdftotext",
-      "identity": {
-        "result": "ok",
-        "note": "arXiv v1 preprint (20 Apr 2015), 2 authors"
-      },
-      "locator": {
-        "result": "ok",
-        "pages": "PDF p.1 (Fig. 1 caption); PDF p.2 (Sec 2); PDF p.3 (Sec 3)",
-        "note": "one elite per cell retained, Sec 3 p.3"
-      },
-      "numbers": [],
-      "quotes": [],
-      "entailment": {
-        "result": "ok",
-        "note": ""
-      },
-      "directness": {
-        "recorded": "indirect",
-        "result": "ok",
-        "note": ""
-      },
-      "music_domain": {
-        "recorded": false,
-        "result": "ok",
-        "note": ""
-      },
-      "manuscript": [],
-      "not_cited": true,
-      "reference_entry": {
-        "line": null,
-        "result": "absent",
-        "note": "not cited in the manuscript"
-      },
-      "defects": [],
-      "verdict": "ok",
-      "changes_counted": false
-    },
-    {
-      "reason": "C14-R3",
-      "work_key": "doi:10.3389/frobt.2016.00040",
-      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/pugh2016.pdf",
-      "sha256_expected": "958a7bc41660a4613152d40b20da12e53343f01da0cc035d02b603793199d0d2",
-      "sha256_actual": "958a7bc41660a4613152d40b20da12e53343f01da0cc035d02b603793199d0d2",
-      "hash_ok": true,
-      "text_method": "pdftotext",
-      "identity": {
-        "result": "ok",
-        "note": "Frontiers in Robotics and AI 3:40, published 12 July 2016, 3 authors"
-      },
-      "locator": {
-        "result": "ok",
-        "pages": "PDF p.2 (Sec 1); BC alignment experiments pp.4-9",
-        "note": "maximally diverse collection, each member as high performing as possible, p.2; unaligned BCs discussed from p.4"
-      },
-      "numbers": [],
-      "quotes": [],
-      "entailment": {
-        "result": "ok",
-        "note": ""
-      },
-      "directness": {
-        "recorded": "indirect",
-        "result": "ok",
-        "note": ""
-      },
-      "music_domain": {
-        "recorded": false,
-        "result": "ok",
-        "note": ""
-      },
-      "manuscript": [],
-      "not_cited": true,
-      "reference_entry": {
-        "line": null,
-        "result": "absent",
-        "note": "not cited in the manuscript"
-      },
-      "defects": [],
-      "verdict": "ok",
-      "changes_counted": false
-    },
-    {
-      "reason": "C14-R3",
-      "work_key": "arxiv:2310.13032",
-      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2310.13032.pdf",
-      "sha256_expected": "c7f46dcdc00ebadc71f8a96c9a85bd325e2233693b05dc2d03cd6c629bd46fc8",
-      "sha256_actual": "c7f46dcdc00ebadc71f8a96c9a85bd325e2233693b05dc2d03cd6c629bd46fc8",
-      "hash_ok": true,
-      "text_method": "pdftotext",
-      "identity": {
-        "result": "ok",
-        "note": "arXiv v4 (7 Dec 2023), 10 authors match; ICLR 2024 per record"
-      },
-      "locator": {
-        "result": "ok",
-        "pages": "PDF p.1 (Abstract); PDF p.2 (Fig. 1); PDF p.6 (Sec 4.2); PDF p.7 (Fig. 3, Table 1)",
-        "note": ""
-      },
-      "numbers": [
-        {
-          "field": "counterevidence",
-          "value": "0.772",
-          "found": true,
-          "page": "7",
-          "note": "Table 1, QDAIF human QD score"
-        },
-        {
-          "field": "counterevidence",
-          "value": "0.767",
-          "found": true,
-          "page": "7",
-          "note": "Table 1, Fixed-Few-Shot human QD score"
-        }
-      ],
-      "quotes": [],
-      "entailment": {
-        "result": "ok",
-        "note": "Sec 4.2 p.6: single-objective optimization cannot guide the search for diverse, high-quality texts alone"
-      },
-      "directness": {
-        "recorded": "direct",
-        "result": "ok",
-        "note": ""
-      },
-      "music_domain": {
-        "recorded": false,
-        "result": "ok",
-        "note": "creative text"
-      },
-      "manuscript": [],
-      "not_cited": true,
-      "reference_entry": {
-        "line": null,
-        "result": "absent",
-        "note": "not cited in the manuscript"
-      },
-      "defects": [],
-      "verdict": "ok",
-      "changes_counted": false
-    },
-    {
-      "reason": "C14-R3",
-      "work_key": "doi:10.3389/frobt.2021.639173",
-      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2012.04375.pdf",
-      "sha256_expected": "b0c6843f43504077ffa830679c25afcd3610447d6a2e6a0ea84ee7215eada427",
-      "sha256_actual": "b0c6843f43504077ffa830679c25afcd3610447d6a2e6a0ea84ee7215eada427",
-      "hash_ok": true,
-      "text_method": "pdftotext",
-      "identity": {
-        "result": "ok",
-        "note": "cached copy is arXiv 2012.04375 v1 (Dec 2020), 4 authors match; the record's version field discloses that the Frontiers version of record was not read"
-      },
-      "locator": {
-        "result": "ok",
-        "pages": "PDF p.7 (Sec III-A); PDF pp.8-10 (Figs 4-8); PDF pp.8-9 (Sec III-B); PDF p.11 (Fig. 11); PDF pp.13-15 (Sec IV)",
-        "note": ""
-      },
-      "numbers": [],
-      "quotes": [],
-      "entailment": {
-        "result": "ok",
-        "note": "best single solution, all niches filled only by QDSA, best fitness after transfer, equal fitness when seeded (p.15) all confirmed"
-      },
-      "directness": {
-        "recorded": "indirect",
-        "result": "ok",
-        "note": ""
-      },
-      "music_domain": {
-        "recorded": false,
-        "result": "ok",
-        "note": ""
-      },
-      "manuscript": [],
-      "not_cited": true,
-      "reference_entry": {
-        "line": null,
-        "result": "absent",
-        "note": "not cited in the manuscript"
-      },
-      "defects": [],
-      "verdict": "ok",
-      "changes_counted": false
-    },
-    {
-      "reason": "C14-R4",
-      "work_key": "doi:10.1007/s11081-023-09839-3",
-      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-1505.07881.pdf",
-      "sha256_expected": "960bfe8554957211889ab320c2265eff1beefb66572d85dc36b43542dfa6acef",
-      "sha256_actual": "960bfe8554957211889ab320c2265eff1beefb66572d85dc36b43542dfa6acef",
-      "hash_ok": true,
-      "text_method": "pdftotext",
-      "identity": {
-        "result": "ok",
-        "note": "arXiv 1505.07881 v1 (2015), 2 authors; arXiv title 'A Taxonomy of Constraints in Simulation-Based Optimization' differs slightly from the journal title, record discloses the 2015 version was read"
-      },
-      "locator": {
-        "result": "off_by_one",
-        "pages": "PDF p.1 (eq. 1); PDF p.2; PDF pp.8-9 (Sec 2.4); PDF p.11 (NUSH); PDF p.13 (Sec 3.2)",
-        "note": "Sec 2.4 is on pp.8-9, not pp.10-12; 'fail to return a value' is on p.2; the link of extended values to failures is the extreme-barrier remark in Sec 3.2 p.13"
-      },
-      "numbers": [],
-      "quotes": [],
-      "entailment": {
-        "result": "ok",
-        "note": ""
-      },
-      "directness": {
-        "recorded": "indirect",
-        "result": "ok",
-        "note": ""
-      },
-      "music_domain": {
-        "recorded": false,
-        "result": "ok",
-        "note": ""
-      },
-      "manuscript": [],
-      "not_cited": true,
-      "reference_entry": {
-        "line": null,
-        "result": "absent",
-        "note": "not cited in the manuscript"
-      },
-      "defects": [
-        {
-          "n": 1,
-          "field": "locator",
-          "line": null,
-          "severity": "minor",
-          "current": "Sec 1, eq. (1) extended-value objective (p. 1); Sec 2.4 \"Known (K) versus hidden (H)\" and NUSH class (pp. 10-12)",
-          "problem": "Sec 2.4 is on PDF pp.8-9 (the locator says pp.10-12); the failure statement is on p.2, and the extended-value treatment of failures (extreme barrier) is in Sec 3.2 on p.13, which the locator omits",
-          "fix": "Sec 1, eq. (1) extended-value objective (p. 1) and simulations that fail inside the feasible set (p. 2); Sec 2.4 \"Known (K) versus hidden (H)\" (pp. 8-9); NUSH leaf in Sec 2.5 (p. 11); Sec 3.2 extreme-barrier treatment of hidden constraints with extended-value functions (p. 13) (arXiv v1 pages)",
-          "fix_kind": "replace_locator",
-          "changes_counted": false
-        }
-      ],
-      "verdict": "minor",
-      "changes_counted": false
-    },
-    {
-      "reason": "C14-R4",
-      "work_key": "doi:10.1136/bmj.b2393",
-      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/doi_10.1136_bmj.b2393.xml",
-      "sha256_expected": "58689e026f25e0f6513aabecb6da45d16d3bbde3d071e284ffcfff2fbfb84d9d",
-      "sha256_actual": "58689e026f25e0f6513aabecb6da45d16d3bbde3d071e284ffcfff2fbfb84d9d",
-      "hash_ok": true,
-      "text_method": "pdftotext",
-      "identity": {
-        "result": "ok",
-        "note": "cached file is the PMC JATS XML (PMC2714692), read as text after stripping tags (no PDF pages); BMJ 2009;338:b2393, 8 authors match"
-      },
-      "locator": {
-        "result": "ok",
-        "pages": "PMC XML full text (no page numbers): Introduction, Box 1, Statistical methods to handle missing data",
-        "note": "complete-case bias and MAR/MNAR indistinguishability in the Introduction paragraph before Box 1; complete-case exceptions in the next section"
-      },
-      "numbers": [],
-      "quotes": [],
-      "entailment": {
-        "result": "ok",
-        "note": "entailment is an inference for rankings, stated as such"
-      },
-      "directness": {
-        "recorded": "indirect",
-        "result": "ok",
-        "note": ""
-      },
-      "music_domain": {
-        "recorded": false,
-        "result": "ok",
-        "note": ""
-      },
-      "manuscript": [
-        {
-          "line": 1928,
-          "sentence": "The unknown values above change how the remaining results can be read (Agarwal et al. 2021; Sterne et al. 2009).",
-          "verdict": "ok",
-          "note": "general statement that unknown values affect interpretation; supported",
-          "fix": ""
-        }
-      ],
-      "not_cited": false,
-      "reference_entry": {
-        "line": 837,
-        "result": "ok",
-        "note": ""
-      },
-      "defects": [
-        {
-          "n": 1,
-          "field": "finding",
-          "line": null,
-          "severity": "minor",
-          "current": "Complete-case analyses can be biased unless data are missing completely at random, and the mechanism cannot be confirmed from observed data.",
-          "problem": "the source says complete-case analyses may be biased when data are MAR but not MCAR and lists settings where they are unbiased; it says MAR cannot be distinguished from MNAR, not that the mechanism in general cannot be confirmed",
-          "fix": "Complete-case analyses may be biased when data are missing at random but not completely at random (they are unbiased in some settings, e.g. predictor values missing for reasons unrelated to the outcome), and whether data are missing at random or not at random cannot be distinguished from the observed data.",
-          "fix_kind": "replace_text",
-          "changes_counted": false
-        }
-      ],
-      "verdict": "minor",
-      "changes_counted": false
-    },
-    {
-      "reason": "C14-R4",
-      "work_key": "arxiv:1403.5607",
-      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-1403.5607.pdf",
-      "sha256_expected": "081d31c2f676ec6f7c60213f3451cb4e3acbb684b07f2cadc0ddf2a1e05a3310",
-      "sha256_actual": "081d31c2f676ec6f7c60213f3451cb4e3acbb684b07f2cadc0ddf2a1e05a3310",
-      "hash_ok": true,
-      "text_method": "pdftotext",
-      "identity": {
-        "result": "ok",
-        "note": "arXiv v1 (22 Mar 2014), 3 authors"
-      },
-      "locator": {
-        "result": "off_by_one",
-        "pages": "PDF p.4 (Sec 1.4); PDF p.9 (Fig. 2); PDF p.10 (Sec 4.2); PDF pp.10-11 (Sec 4.3)",
-        "note": "Fig. 2a and 2b are on p.9, one page before the cited p.10"
-      },
-      "numbers": [
-        {
-          "field": "finding",
-          "value": "90%",
-          "found": true,
-          "page": "11",
-          "note": "diverged training reported as 90% error"
-        }
-      ],
-      "quotes": [],
-      "entailment": {
-        "result": "ok",
-        "note": ""
-      },
-      "directness": {
-        "recorded": "indirect",
-        "result": "ok",
-        "note": ""
-      },
-      "music_domain": {
-        "recorded": false,
-        "result": "ok",
-        "note": ""
-      },
-      "manuscript": [],
-      "not_cited": true,
-      "reference_entry": {
-        "line": null,
-        "result": "absent",
-        "note": "not cited in the manuscript"
-      },
-      "defects": [
-        {
-          "n": 1,
-          "field": "locator",
-          "line": null,
-          "severity": "minor",
-          "current": "Sec 1.4 (p. 4; Snoek 2013 paragraph on failure-mode constraints); Sec 4.2 Online LDA, Fig. 2a (p. 10); Sec 4.3 MNIST, Fig. 2b (pp. 10-11)",
-          "problem": "Fig. 2 (both panels) is on PDF p.9; the locator places Fig. 2a on p.10 and Fig. 2b with pp.10-11",
-          "fix": "Sec 1.4 (p. 4; Snoek 2013 paragraph on failure-mode constraints); Sec 4.2 Online LDA (p. 10) with Fig. 2a (p. 9); Sec 4.3 MNIST (pp. 10-11) with Fig. 2b (p. 9)",
-          "fix_kind": "replace_locator",
-          "changes_counted": false
-        }
-      ],
-      "verdict": "minor",
-      "changes_counted": false
-    },
-    {
-      "reason": "C14-R4",
-      "work_key": "doi:10.2514/6.2024-4401",
-      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2504.08721.pdf",
-      "sha256_expected": "7d0335f3504d8cbd5046b0b65fdc28ce188a9b7c3ca82e261d370d2147c6400a",
-      "sha256_actual": "7d0335f3504d8cbd5046b0b65fdc28ce188a9b7c3ca82e261d370d2147c6400a",
-      "hash_ok": true,
-      "text_method": "pdftotext",
-      "identity": {
-        "result": "ok",
-        "note": "arXiv 2504.08721 v1 (11 Apr 2025), 5 authors match; author version of the AIAA AVIATION 2024 paper per record"
-      },
-      "locator": {
-        "result": "ok",
-        "pages": "PDF p.1 (Abstract); PDF pp.7-8 (Sec III); PDF p.10 (Table 2); PDF p.11 (Table 4)",
-        "note": ""
-      },
-      "numbers": [
-        {
-          "field": "finding",
-          "value": "18",
-          "found": true,
-          "page": "10",
-          "note": "Table 2 lists 18 test problems, one multi-objective (MO/H/HC Rosenbrock); count obvious from one table"
-        }
-      ],
-      "quotes": [],
-      "entailment": {
-        "result": "ok",
-        "note": ""
-      },
-      "directness": {
-        "recorded": "indirect",
-        "result": "ok",
-        "note": ""
-      },
-      "music_domain": {
-        "recorded": false,
-        "result": "ok",
-        "note": ""
-      },
-      "manuscript": [],
-      "not_cited": true,
-      "reference_entry": {
-        "line": null,
-        "result": "absent",
-        "note": "not cited in the manuscript"
-      },
-      "defects": [
-        {
-          "n": 1,
-          "field": "limitations",
-          "line": null,
-          "severity": "minor",
-          "current": "Engineering design, surrogate-based optimization; missing values arise from solver failure, not from unavailable metrics on music. Worker read (RP-093): arXiv 2504.08721 v1 read (author version of the AIAA AVIATION 2024 paper; Crossref and OpenAlex W4391949467 match). Sec III (pp. 7-8) names rejection, replacement (imputation from viable points, after Forrester et al.) and prediction; Table 4 (p. 11) reports results relative to rejection, averaged over test problems that include multi-objective ones.",
-          "problem": "Table 2 has exactly one multi-objective problem (MO/H/HC Rosenbrock); 'multi-objective ones' implies several",
-          "fix": "Engineering design, surrogate-based optimization; missing values arise from solver failure, not from unavailable metrics on music. Worker read (RP-093): arXiv 2504.08721 v1 read (author version of the AIAA AVIATION 2024 paper; Crossref and OpenAlex W4391949467 match). Sec III (pp. 7-8) names rejection, replacement (imputation from viable points, after Forrester et al.) and prediction; Table 4 (p. 11) reports results relative to rejection, averaged over all test problems, one of which (MO/H/HC Rosenbrock) is multi-objective.",
-          "fix_kind": "replace_text",
-          "changes_counted": false
-        }
-      ],
-      "verdict": "minor",
-      "changes_counted": false
+     "field": "limitations",
+     "value": "12",
+     "found": true,
+     "page": "7",
+     "note": "survey with 12 participants, Sec 4"
     }
-  ],
-  "totals": {
-    "links": 15,
-    "ok": 11,
-    "minor": 4,
-    "major": 0,
-    "hash_failed": 0,
-    "changes_counted": 0,
-    "manuscript_checks": 13,
-    "manuscript_non_ok": 0
-  },
-  "engineering_opportunities": [
+   ],
+   "quotes": [],
+   "entailment": {
+    "result": "ok",
+    "note": "constructed conflict between two music objectives; existence only, as the limitations say"
+   },
+   "directness": {
+    "recorded": "indirect",
+    "result": "ok",
+    "note": "conflict is by design, not measured"
+   },
+   "music_domain": {
+    "recorded": true,
+    "result": "ok",
+    "note": "melody harmonization"
+   },
+   "manuscript": [
     {
-      "title": "Explicit failure policy for unknown objective values in candidate ranking",
-      "sources": [
-        {
-          "work_key": "arxiv:1403.5607",
-          "locator": "Sec 4.2-4.3, Fig. 2 (PDF pp.9-11)"
-        },
-        {
-          "work_key": "doi:10.2514/6.2024-4401",
-          "locator": "Sec III (PDF pp.7-8), Table 4 (PDF p.11)"
-        }
-      ],
-      "gap": "not checked",
-      "proposal": "Treat a metric that cannot be computed as a declared viability flag (excluded or predicted, reported per run) instead of substituting a worst value inside the Pareto/composite ranking."
+     "line": 470,
+     "sentence": "Non-dominated selection returns a set of trade-off alternatives where a weighted sum returns one point per weighting (Akhter et al. 2026; Freitas and Guimaraes 2011), which matters only when objectives conflict and the pool populates the front; X7 met neither condition.",
+     "verdict": "ok",
+     "note": "Freitas supports the set-of-trade-offs part (Sec 3.4, PDF p.4); the weighted-sum part rests on Akhter et al.",
+     "fix": ""
     },
     {
-      "title": "Per-pair objective conflict report before Pareto filtering",
-      "sources": [
-        {
-          "work_key": "arxiv:1611.02796",
-          "locator": "Sec 5.1, Fig. 2 (PDF pp.6-7)"
-        },
-        {
-          "work_key": "doi:10.52202/075280-2106",
-          "locator": "Sec 5, Fig. 3 (PDF p.9)"
-        }
-      ],
-      "gap": "not checked",
-      "proposal": "Print the pairwise rank correlations and non-dominated share of each candidate pool so the UI says when Pareto selection adds nothing over one weighted score."
+     "line": 778,
+     "sentence": "- A. R. R. Freitas and F. G. Guimaraes (2011). Melody Harmonization in Evolutionary Music Using Multiobjective Genetic Algorithms. Proceedings of the Sound and Music Computing Conference (SMC 2011). doi:10.5281/zenodo.849964.",
+     "verdict": "ok",
+     "note": "reference-list entry for this work; matches the cached paper",
+     "fix": ""
     },
     {
-      "title": "One-elite-per-cell archive over musical descriptors",
-      "sources": [
-        {
-          "work_key": "arxiv:1504.04909",
-          "locator": "Sec 3 (PDF p.3)"
-        },
-        {
-          "work_key": "doi:10.3389/frobt.2021.639173",
-          "locator": "Sec III-A, Figs 7-8 (PDF pp.8-10)"
-        }
-      ],
-      "gap": "not checked",
-      "proposal": "Offer a MAP-Elites style keep-best-per-descriptor-bin option (e.g. density x register) in the evolutionary search so returned candidates are not near-copies."
+     "line": 1734,
+     "sentence": "Nondominated selection returns a set of trade-off alternatives where a weighted sum returns one point per weighting (Akhter et al. 2026; Freitas and Guimaraes 2011), and musically relevant objectives can conflict (Freitas and Guimaraes 2011; Jaques et al. 2017), though here the correlations were small.",
+     "verdict": "ok",
+     "note": "both Freitas citations in this sentence (lines 1733-1734) are supported: Pareto set for user choice and constructed simplicity/dissonance conflict (Sec 3.4, PDF p.4)",
+     "fix": ""
     }
-  ]
+   ],
+   "not_cited": false,
+   "reference_entry": {
+    "line": 778,
+    "result": "ok",
+    "note": ""
+   },
+   "defects": [],
+   "verdict": "ok",
+   "changes_counted": false
+  },
+  {
+   "reason": "C14-R1",
+   "work_key": "arxiv:1611.02796",
+   "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-1611.02796.pdf",
+   "sha256_expected": "d94129173117c564b1be996032e95aa14317895d202031c1bcf49980664f5cd0",
+   "sha256_actual": "d94129173117c564b1be996032e95aa14317895d202031c1bcf49980664f5cd0",
+   "hash_ok": true,
+   "text_method": "pdftotext",
+   "identity": {
+    "result": "ok",
+    "note": "arXiv v9 (16 Oct 2017), 6 authors, footer 'Proceedings of the 34th ICML, PMLR 70, 2017'"
+   },
+   "locator": {
+    "result": "ok",
+    "pages": "PDF p.6 (Sec 5.1, Table 1); PDF p.7 (Fig. 2)",
+    "note": "G-learning trade-off sentence on p.6; Fig. 2 plots log p(a|s) and music-theory reward on p.7"
+   },
+   "numbers": [],
+   "quotes": [],
+   "entailment": {
+    "result": "ok",
+    "note": "measured trade-off between data likelihood and music-theory reward across methods; limitations state it is across training methods"
+   },
+   "directness": {
+    "recorded": "direct",
+    "result": "ok",
+    "note": ""
+   },
+   "music_domain": {
+    "recorded": true,
+    "result": "ok",
+    "note": "monophonic melody generation"
+   },
+   "manuscript": [
+    {
+     "line": 598,
+     "sentence": "The earlier metric study recorded **11 failures** over 36 synthetic pieces, among them an energy-arc objective unknown on every piece and two metrics gameable under weak mutation; under strong optimisation a proxy can rise while the target falls (Gao et al. 2023; Jaques et al. 2017), and the product's evolutionary search iterates selection on such metrics (Appendix G.9).",
+     "verdict": "ok",
+     "note": "Jaques: as RL learns the music-theory reward, data log-likelihood falls, reaching near-random for the RL-only model (Sec 5.1, PDF p.6); the molecule reward was exploited (Sec 6, PDF p.8); supports proxy-rises-target-falls together with Gao et al.",
+     "fix": ""
+    },
+    {
+     "line": 1734,
+     "sentence": "Nondominated selection returns a set of trade-off alternatives where a weighted sum returns one point per weighting (Akhter et al. 2026; Freitas and Guimaraes 2011), and musically relevant objectives can conflict (Freitas and Guimaraes 2011; Jaques et al. 2017), though here the correlations were small.",
+     "verdict": "ok",
+     "note": "likelihood vs music-theory reward trade-off (Sec 5.1, PDF p.6)",
+     "fix": ""
+    },
+    {
+     "line": 1924,
+     "sentence": "Under strong optimization pressure, a proxy can rise while the target falls (Gao et al. 2023; Jaques et al. 2017); MG-287 applied only weak pressure (40 random single-metric mutations), so it shows that two metrics can be inflated, not that optimizing them harms anything.",
+     "verdict": "ok",
+     "note": "same support as line 598",
+     "fix": ""
+    }
+   ],
+   "not_cited": false,
+   "reference_entry": {
+    "line": 794,
+    "result": "ok",
+    "note": ""
+   },
+   "defects": [],
+   "verdict": "ok",
+   "changes_counted": false
+  },
+  {
+   "reason": "C14-R2",
+   "work_key": "arxiv:2405.01480",
+   "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2405.01480.pdf",
+   "sha256_expected": "383a425260885dfa13019823936270a057a22e4fe5698903acbc51016fe5d64c",
+   "sha256_actual": "383a425260885dfa13019823936270a057a22e4fe5698903acbc51016fe5d64c",
+   "hash_ok": true,
+   "text_method": "pdftotext",
+   "identity": {
+    "result": "ok",
+    "note": "arXiv v2 (29 Apr 2025), 5 authors match; SIAM Review 2026 version not read, as the record says"
+   },
+   "locator": {
+    "result": "ok",
+    "pages": "PDF p.6 (Sec 2.2, Fig. 2); PDF p.3 (Sec 1 summary)",
+    "note": "non-convex part unreachable by WS on p.6; NSGA-II scaling remark on p.3"
+   },
+   "numbers": [],
+   "quotes": [],
+   "entailment": {
+    "result": "ok",
+    "note": ""
+   },
+   "directness": {
+    "recorded": "indirect",
+    "result": "ok",
+    "note": ""
+   },
+   "music_domain": {
+    "recorded": false,
+    "result": "ok",
+    "note": ""
+   },
+   "manuscript": [
+    {
+     "line": 470,
+     "sentence": "Non-dominated selection returns a set of trade-off alternatives where a weighted sum returns one point per weighting (Akhter et al. 2026; Freitas and Guimaraes 2011), which matters only when objectives conflict and the pool populates the front; X7 met neither condition.",
+     "verdict": "ok",
+     "note": "weighted sum cannot reach non-convex front points (Sec 2.2, PDF p.6)",
+     "fix": ""
+    },
+    {
+     "line": 1733,
+     "sentence": "Nondominated selection returns a set of trade-off alternatives where a weighted sum returns one point per weighting (Akhter et al. 2026; Freitas and Guimaraes 2011), and musically relevant objectives can conflict (Freitas and Guimaraes 2011; Jaques et al. 2017), though here the correlations were small.",
+     "verdict": "ok",
+     "note": "same support as line 470",
+     "fix": ""
+    }
+   ],
+   "not_cited": false,
+   "reference_entry": {
+    "line": 754,
+    "result": "ok",
+    "note": "SIAM Review 68(3):656-683 and DOI not verifiable offline; authors, title, arXiv id match"
+   },
+   "defects": [],
+   "verdict": "ok",
+   "changes_counted": false
+  },
+  {
+   "reason": "C14-R2",
+   "work_key": "doi:10.5281/zenodo.849964",
+   "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/freitas2011.pdf",
+   "sha256_expected": "10f5d8d2d8b7159558ddd93829ce690f84ae165cd0d87820bd4748b9a45cbb72",
+   "sha256_actual": "10f5d8d2d8b7159558ddd93829ce690f84ae165cd0d87820bd4748b9a45cbb72",
+   "hash_ok": true,
+   "text_method": "pdftotext",
+   "identity": {
+    "result": "ok",
+    "note": "same cached SMC 2011 paper as the C14-R1 link"
+   },
+   "locator": {
+    "result": "ok",
+    "pages": "PDF p.4 (Sec 3.4); PDF pp.5-7 (Sec 4)",
+    "note": "set of harmonies chosen while listening, Sec 3.4 p.4; Pareto-front solutions in Sec 4"
+   },
+   "numbers": [],
+   "quotes": [],
+   "entailment": {
+    "result": "ok",
+    "note": ""
+   },
+   "directness": {
+    "recorded": "direct",
+    "result": "ok",
+    "note": ""
+   },
+   "music_domain": {
+    "recorded": true,
+    "result": "ok",
+    "note": ""
+   },
+   "manuscript": [
+    {
+     "line": 470,
+     "sentence": "Non-dominated selection returns a set of trade-off alternatives where a weighted sum returns one point per weighting (Akhter et al. 2026; Freitas and Guimaraes 2011), which matters only when objectives conflict and the pool populates the front; X7 met neither condition.",
+     "verdict": "ok",
+     "note": "Freitas supports the set-of-trade-offs part (Sec 3.4, PDF p.4); the weighted-sum part rests on Akhter et al.",
+     "fix": ""
+    },
+    {
+     "line": 778,
+     "sentence": "- A. R. R. Freitas and F. G. Guimaraes (2011). Melody Harmonization in Evolutionary Music Using Multiobjective Genetic Algorithms. Proceedings of the Sound and Music Computing Conference (SMC 2011). doi:10.5281/zenodo.849964.",
+     "verdict": "ok",
+     "note": "reference-list entry for this work; matches the cached paper",
+     "fix": ""
+    },
+    {
+     "line": 1734,
+     "sentence": "Nondominated selection returns a set of trade-off alternatives where a weighted sum returns one point per weighting (Akhter et al. 2026; Freitas and Guimaraes 2011), and musically relevant objectives can conflict (Freitas and Guimaraes 2011; Jaques et al. 2017), though here the correlations were small.",
+     "verdict": "ok",
+     "note": "both Freitas citations in this sentence (lines 1733-1734) are supported: Pareto set for user choice and constructed simplicity/dissonance conflict (Sec 3.4, PDF p.4)",
+     "fix": ""
+    }
+   ],
+   "not_cited": false,
+   "reference_entry": {
+    "line": 778,
+    "result": "ok",
+    "note": ""
+   },
+   "defects": [],
+   "verdict": "ok",
+   "changes_counted": false
+  },
+  {
+   "reason": "C14-R2",
+   "work_key": "arxiv:2407.01502",
+   "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2407.01502.pdf",
+   "sha256_expected": "1681013e0421f9d193ca5bb556b566f50d1e5eaa43d7a9700a31ca3dd0e2ff7a",
+   "sha256_actual": "1681013e0421f9d193ca5bb556b566f50d1e5eaa43d7a9700a31ca3dd0e2ff7a",
+   "hash_ok": true,
+   "text_method": "pdftotext",
+   "identity": {
+    "result": "ok",
+    "note": "arXiv v1 (1 Jul 2024), 5 authors match; TMLR 2025 version (manifest year, reference entry) not read, as the record says"
+   },
+   "locator": {
+    "result": "ok",
+    "pages": "PDF p.3 (Sec 2.2-2.3); PDF p.4 (Fig. 1)",
+    "note": "Fig. 1 frontier on p.4; 'similar accuracy, cost differs by almost two orders of magnitude' is in Sec 2.3 on p.3"
+   },
+   "numbers": [],
+   "quotes": [],
+   "entailment": {
+    "result": "ok",
+    "note": "restricted to the first conjunct, as the limitations say"
+   },
+   "directness": {
+    "recorded": "direct",
+    "result": "ok",
+    "note": ""
+   },
+   "music_domain": {
+    "recorded": false,
+    "result": "ok",
+    "note": ""
+   },
+   "manuscript": [
+    {
+     "line": 957,
+     "sentence": "LLM call costs are not reliably bounded by the model itself, so the caller must cap spend before dispatch (Kapoor et al. 2025).",
+     "verdict": "ok",
+     "note": "supported: Sec 2.1 heading 'Maximizing accuracy can lead to unbounded cost' (PDF p.2-3) and cost-controlled evaluations; the cap is the paper's own design inference",
+     "fix": ""
+    }
+   ],
+   "not_cited": false,
+   "reference_entry": {
+    "line": 795,
+    "result": "ok",
+    "note": "cites the TMLR 2025 version with arXiv id; arXiv v1 read"
+   },
+   "defects": [],
+   "verdict": "ok",
+   "changes_counted": false
+  },
+  {
+   "reason": "C14-R2",
+   "work_key": "doi:10.1007/s11047-018-9685-y",
+   "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/emmerich2018-natcomp.pdf",
+   "sha256_expected": "7d167a4c28e2d48100b8016e4ee834d0c9b9e0dce35a8c47580df4fdfda97ac3",
+   "sha256_actual": "7d167a4c28e2d48100b8016e4ee834d0c9b9e0dce35a8c47580df4fdfda97ac3",
+   "hash_ok": true,
+   "text_method": "pdftotext",
+   "identity": {
+    "result": "ok",
+    "note": "Natural Computing (2018) 17:585-609, 2 authors, published OA version"
+   },
+   "locator": {
+    "result": "ok",
+    "pages": "PDF p.7 (printed p.591): Sec 4.1, Proposition 9, Fig. 2; PDF p.8 (printed p.592): Fig. 3",
+    "note": ""
+   },
+   "numbers": [],
+   "quotes": [],
+   "entailment": {
+    "result": "ok",
+    "note": "narrowed entailment matches the source"
+   },
+   "directness": {
+    "recorded": "indirect",
+    "result": "ok",
+    "note": ""
+   },
+   "music_domain": {
+    "recorded": false,
+    "result": "ok",
+    "note": ""
+   },
+   "manuscript": [],
+   "not_cited": true,
+   "reference_entry": {
+    "line": null,
+    "result": "absent",
+    "note": "not cited in the manuscript, so no entry is needed"
+   },
+   "defects": [],
+   "verdict": "ok",
+   "changes_counted": false
+  },
+  {
+   "reason": "C14-R2",
+   "work_key": "doi:10.52202/075280-2106",
+   "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2308.13985.pdf",
+   "sha256_expected": "4f90b7ba0cd162f17f2ad4ecff4a0d8a624f8fed978ff009199344b278e4a565",
+   "sha256_actual": "4f90b7ba0cd162f17f2ad4ecff4a0d8a624f8fed978ff009199344b278e4a565",
+   "hash_ok": true,
+   "text_method": "pdftotext",
+   "identity": {
+    "result": "ok",
+    "note": "arXiv 2308.13985 v2 with NeurIPS 2023 footer; 6 authors match"
+   },
+   "locator": {
+    "result": "ok",
+    "pages": "PDF p.1 (Abstract); PDF pp.7-8 (Sec 4.1-4.2); PDF p.9 (Sec 5, Fig. 3, Discussion); PDF p.23 (App. D.3)",
+    "note": "mild non-convexity remark on p.8 (A2); 'no single algorithm is universally effective' is the Sec 5 Discussion on p.9"
+   },
+   "numbers": [
+    {
+     "field": "finding",
+     "value": "3",
+     "found": true,
+     "page": "9",
+     "note": "tasks restricted to arms 3, 4 and 5"
+    },
+    {
+     "field": "finding",
+     "value": "100,000",
+     "found": true,
+     "page": "9",
+     "note": "linear regressors with random convex weights"
+    },
+    {
+     "field": "entailment",
+     "value": "3",
+     "found": true,
+     "page": "9",
+     "note": "SARCOS 3 tasks"
+    },
+    {
+     "field": "limitations",
+     "value": "3",
+     "found": true,
+     "page": "9",
+     "note": "one 3-task dataset"
+    }
+   ],
+   "quotes": [],
+   "entailment": {
+    "result": "ok",
+    "note": ""
+   },
+   "directness": {
+    "recorded": "indirect",
+    "result": "ok",
+    "note": ""
+   },
+   "music_domain": {
+    "recorded": false,
+    "result": "ok",
+    "note": ""
+   },
+   "manuscript": [],
+   "not_cited": true,
+   "reference_entry": {
+    "line": null,
+    "result": "absent",
+    "note": "not cited in the manuscript (the reason text names Hu et al. 2023, the manuscript does not)"
+   },
+   "defects": [],
+   "verdict": "ok",
+   "changes_counted": false
+  },
+  {
+   "reason": "C14-R3",
+   "work_key": "arxiv:1504.04909",
+   "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-1504.04909.pdf",
+   "sha256_expected": "df7344343b14893a1d79a5459c1f56db50562e246d132cd0269f5201d1455872",
+   "sha256_actual": "df7344343b14893a1d79a5459c1f56db50562e246d132cd0269f5201d1455872",
+   "hash_ok": true,
+   "text_method": "pdftotext",
+   "identity": {
+    "result": "ok",
+    "note": "arXiv v1 preprint (20 Apr 2015), 2 authors"
+   },
+   "locator": {
+    "result": "ok",
+    "pages": "PDF p.1 (Fig. 1 caption); PDF p.2 (Sec 2); PDF p.3 (Sec 3)",
+    "note": "one elite per cell retained, Sec 3 p.3"
+   },
+   "numbers": [],
+   "quotes": [],
+   "entailment": {
+    "result": "ok",
+    "note": ""
+   },
+   "directness": {
+    "recorded": "indirect",
+    "result": "ok",
+    "note": ""
+   },
+   "music_domain": {
+    "recorded": false,
+    "result": "ok",
+    "note": ""
+   },
+   "manuscript": [],
+   "not_cited": true,
+   "reference_entry": {
+    "line": null,
+    "result": "absent",
+    "note": "not cited in the manuscript"
+   },
+   "defects": [],
+   "verdict": "ok",
+   "changes_counted": false
+  },
+  {
+   "reason": "C14-R3",
+   "work_key": "doi:10.3389/frobt.2016.00040",
+   "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/pugh2016.pdf",
+   "sha256_expected": "958a7bc41660a4613152d40b20da12e53343f01da0cc035d02b603793199d0d2",
+   "sha256_actual": "958a7bc41660a4613152d40b20da12e53343f01da0cc035d02b603793199d0d2",
+   "hash_ok": true,
+   "text_method": "pdftotext",
+   "identity": {
+    "result": "ok",
+    "note": "Frontiers in Robotics and AI 3:40, published 12 July 2016, 3 authors"
+   },
+   "locator": {
+    "result": "ok",
+    "pages": "PDF p.2 (Sec 1); BC alignment experiments pp.4-9",
+    "note": "maximally diverse collection, each member as high performing as possible, p.2; unaligned BCs discussed from p.4"
+   },
+   "numbers": [],
+   "quotes": [],
+   "entailment": {
+    "result": "ok",
+    "note": ""
+   },
+   "directness": {
+    "recorded": "indirect",
+    "result": "ok",
+    "note": ""
+   },
+   "music_domain": {
+    "recorded": false,
+    "result": "ok",
+    "note": ""
+   },
+   "manuscript": [],
+   "not_cited": true,
+   "reference_entry": {
+    "line": null,
+    "result": "absent",
+    "note": "not cited in the manuscript"
+   },
+   "defects": [],
+   "verdict": "ok",
+   "changes_counted": false
+  },
+  {
+   "reason": "C14-R3",
+   "work_key": "arxiv:2310.13032",
+   "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2310.13032.pdf",
+   "sha256_expected": "c7f46dcdc00ebadc71f8a96c9a85bd325e2233693b05dc2d03cd6c629bd46fc8",
+   "sha256_actual": "c7f46dcdc00ebadc71f8a96c9a85bd325e2233693b05dc2d03cd6c629bd46fc8",
+   "hash_ok": true,
+   "text_method": "pdftotext",
+   "identity": {
+    "result": "ok",
+    "note": "arXiv v4 (7 Dec 2023), 10 authors match; ICLR 2024 per record"
+   },
+   "locator": {
+    "result": "ok",
+    "pages": "PDF p.1 (Abstract); PDF p.2 (Fig. 1); PDF p.6 (Sec 4.2); PDF p.7 (Fig. 3, Table 1)",
+    "note": ""
+   },
+   "numbers": [
+    {
+     "field": "counterevidence",
+     "value": "0.772",
+     "found": true,
+     "page": "7",
+     "note": "Table 1, QDAIF human QD score"
+    },
+    {
+     "field": "counterevidence",
+     "value": "0.767",
+     "found": true,
+     "page": "7",
+     "note": "Table 1, Fixed-Few-Shot human QD score"
+    }
+   ],
+   "quotes": [],
+   "entailment": {
+    "result": "ok",
+    "note": "Sec 4.2 p.6: single-objective optimization cannot guide the search for diverse, high-quality texts alone"
+   },
+   "directness": {
+    "recorded": "direct",
+    "result": "ok",
+    "note": ""
+   },
+   "music_domain": {
+    "recorded": false,
+    "result": "ok",
+    "note": "creative text"
+   },
+   "manuscript": [],
+   "not_cited": true,
+   "reference_entry": {
+    "line": null,
+    "result": "absent",
+    "note": "not cited in the manuscript"
+   },
+   "defects": [],
+   "verdict": "ok",
+   "changes_counted": false
+  },
+  {
+   "reason": "C14-R3",
+   "work_key": "doi:10.3389/frobt.2021.639173",
+   "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2012.04375.pdf",
+   "sha256_expected": "b0c6843f43504077ffa830679c25afcd3610447d6a2e6a0ea84ee7215eada427",
+   "sha256_actual": "b0c6843f43504077ffa830679c25afcd3610447d6a2e6a0ea84ee7215eada427",
+   "hash_ok": true,
+   "text_method": "pdftotext",
+   "identity": {
+    "result": "ok",
+    "note": "cached copy is arXiv 2012.04375 v1 (Dec 2020), 4 authors match; the record's version field discloses that the Frontiers version of record was not read"
+   },
+   "locator": {
+    "result": "ok",
+    "pages": "PDF p.7 (Sec III-A); PDF pp.8-10 (Figs 4-8); PDF pp.8-9 (Sec III-B); PDF p.11 (Fig. 11); PDF pp.13-15 (Sec IV)",
+    "note": ""
+   },
+   "numbers": [],
+   "quotes": [],
+   "entailment": {
+    "result": "ok",
+    "note": "best single solution, all niches filled only by QDSA, best fitness after transfer, equal fitness when seeded (p.15) all confirmed"
+   },
+   "directness": {
+    "recorded": "indirect",
+    "result": "ok",
+    "note": ""
+   },
+   "music_domain": {
+    "recorded": false,
+    "result": "ok",
+    "note": ""
+   },
+   "manuscript": [],
+   "not_cited": true,
+   "reference_entry": {
+    "line": null,
+    "result": "absent",
+    "note": "not cited in the manuscript"
+   },
+   "defects": [],
+   "verdict": "ok",
+   "changes_counted": false
+  },
+  {
+   "reason": "C14-R4",
+   "work_key": "doi:10.1007/s11081-023-09839-3",
+   "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-1505.07881.pdf",
+   "sha256_expected": "960bfe8554957211889ab320c2265eff1beefb66572d85dc36b43542dfa6acef",
+   "sha256_actual": "960bfe8554957211889ab320c2265eff1beefb66572d85dc36b43542dfa6acef",
+   "hash_ok": true,
+   "text_method": "pdftotext",
+   "identity": {
+    "result": "ok",
+    "note": "arXiv 1505.07881 v1 (2015), 2 authors; arXiv title 'A Taxonomy of Constraints in Simulation-Based Optimization' differs slightly from the journal title, record discloses the 2015 version was read"
+   },
+   "locator": {
+    "result": "off_by_one",
+    "pages": "PDF p.1 (eq. 1); PDF p.2; PDF pp.8-9 (Sec 2.4); PDF p.11 (NUSH); PDF p.13 (Sec 3.2)",
+    "note": "Sec 2.4 is on pp.8-9, not pp.10-12; 'fail to return a value' is on p.2; the link of extended values to failures is the extreme-barrier remark in Sec 3.2 p.13"
+   },
+   "numbers": [],
+   "quotes": [],
+   "entailment": {
+    "result": "ok",
+    "note": ""
+   },
+   "directness": {
+    "recorded": "indirect",
+    "result": "ok",
+    "note": ""
+   },
+   "music_domain": {
+    "recorded": false,
+    "result": "ok",
+    "note": ""
+   },
+   "manuscript": [],
+   "not_cited": true,
+   "reference_entry": {
+    "line": null,
+    "result": "absent",
+    "note": "not cited in the manuscript"
+   },
+   "defects": [
+    {
+     "n": 1,
+     "field": "locator",
+     "line": null,
+     "severity": "minor",
+     "current": "Sec 1, eq. (1) extended-value objective (p. 1); Sec 2.4 \"Known (K) versus hidden (H)\" and NUSH class (pp. 10-12)",
+     "problem": "Sec 2.4 is on PDF pp.8-9 (the locator says pp.10-12); the failure statement is on p.2, and the extended-value treatment of failures (extreme barrier) is in Sec 3.2 on p.13, which the locator omits",
+     "fix": "Sec 1, eq. (1) extended-value objective (p. 1) and simulations that fail inside the feasible set (p. 2); Sec 2.4 \"Known (K) versus hidden (H)\" (pp. 8-9); NUSH leaf in Sec 2.5 (p. 11); Sec 3.2 extreme-barrier treatment of hidden constraints with extended-value functions (p. 13) (arXiv v1 pages)",
+     "fix_kind": "replace_locator",
+     "changes_counted": false
+    }
+   ],
+   "verdict": "minor",
+   "changes_counted": false
+  },
+  {
+   "reason": "C14-R4",
+   "work_key": "doi:10.1136/bmj.b2393",
+   "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/doi_10.1136_bmj.b2393.xml",
+   "sha256_expected": "58689e026f25e0f6513aabecb6da45d16d3bbde3d071e284ffcfff2fbfb84d9d",
+   "sha256_actual": "58689e026f25e0f6513aabecb6da45d16d3bbde3d071e284ffcfff2fbfb84d9d",
+   "hash_ok": true,
+   "text_method": "xml_text",
+   "identity": {
+    "result": "ok",
+    "note": "cached file is the PMC JATS XML (PMC2714692), read as text after stripping tags (no PDF pages); BMJ 2009;338:b2393, 8 authors match"
+   },
+   "locator": {
+    "result": "ok",
+    "pages": "PMC XML full text (no page numbers): Introduction, Box 1, Statistical methods to handle missing data",
+    "note": "complete-case bias and MAR/MNAR indistinguishability in the Introduction paragraph before Box 1; complete-case exceptions in the next section"
+   },
+   "numbers": [],
+   "quotes": [],
+   "entailment": {
+    "result": "ok",
+    "note": "entailment is an inference for rankings, stated as such"
+   },
+   "directness": {
+    "recorded": "indirect",
+    "result": "ok",
+    "note": ""
+   },
+   "music_domain": {
+    "recorded": false,
+    "result": "ok",
+    "note": ""
+   },
+   "manuscript": [
+    {
+     "line": 1928,
+     "sentence": "The unknown values above change how the remaining results can be read (Agarwal et al. 2021; Sterne et al. 2009).",
+     "verdict": "ok",
+     "note": "general statement that unknown values affect interpretation; supported",
+     "fix": ""
+    }
+   ],
+   "not_cited": false,
+   "reference_entry": {
+    "line": 837,
+    "result": "ok",
+    "note": ""
+   },
+   "defects": [
+    {
+     "n": 1,
+     "field": "finding",
+     "line": null,
+     "severity": "minor",
+     "current": "Complete-case analyses can be biased unless data are missing completely at random, and the mechanism cannot be confirmed from observed data.",
+     "problem": "the source says complete-case analyses may be biased when data are MAR but not MCAR and lists settings where they are unbiased; it says MAR cannot be distinguished from MNAR, not that the mechanism in general cannot be confirmed",
+     "fix": "Complete-case analyses may be biased when data are missing at random but not completely at random (they are unbiased in some settings, e.g. predictor values missing for reasons unrelated to the outcome), and whether data are missing at random or not at random cannot be distinguished from the observed data.",
+     "fix_kind": "replace_text",
+     "changes_counted": false
+    }
+   ],
+   "verdict": "minor",
+   "changes_counted": false
+  },
+  {
+   "reason": "C14-R4",
+   "work_key": "arxiv:1403.5607",
+   "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-1403.5607.pdf",
+   "sha256_expected": "081d31c2f676ec6f7c60213f3451cb4e3acbb684b07f2cadc0ddf2a1e05a3310",
+   "sha256_actual": "081d31c2f676ec6f7c60213f3451cb4e3acbb684b07f2cadc0ddf2a1e05a3310",
+   "hash_ok": true,
+   "text_method": "pdftotext",
+   "identity": {
+    "result": "ok",
+    "note": "arXiv v1 (22 Mar 2014), 3 authors"
+   },
+   "locator": {
+    "result": "off_by_one",
+    "pages": "PDF p.4 (Sec 1.4); PDF p.9 (Fig. 2); PDF p.10 (Sec 4.2); PDF pp.10-11 (Sec 4.3)",
+    "note": "Fig. 2a and 2b are on p.9, one page before the cited p.10"
+   },
+   "numbers": [
+    {
+     "field": "finding",
+     "value": "90%",
+     "found": true,
+     "page": "11",
+     "note": "diverged training reported as 90% error"
+    }
+   ],
+   "quotes": [],
+   "entailment": {
+    "result": "ok",
+    "note": ""
+   },
+   "directness": {
+    "recorded": "indirect",
+    "result": "ok",
+    "note": ""
+   },
+   "music_domain": {
+    "recorded": false,
+    "result": "ok",
+    "note": ""
+   },
+   "manuscript": [],
+   "not_cited": true,
+   "reference_entry": {
+    "line": null,
+    "result": "absent",
+    "note": "not cited in the manuscript"
+   },
+   "defects": [
+    {
+     "n": 1,
+     "field": "locator",
+     "line": null,
+     "severity": "minor",
+     "current": "Sec 1.4 (p. 4; Snoek 2013 paragraph on failure-mode constraints); Sec 4.2 Online LDA, Fig. 2a (p. 10); Sec 4.3 MNIST, Fig. 2b (pp. 10-11)",
+     "problem": "Fig. 2 (both panels) is on PDF p.9; the locator places Fig. 2a on p.10 and Fig. 2b with pp.10-11",
+     "fix": "Sec 1.4 (p. 4; Snoek 2013 paragraph on failure-mode constraints); Sec 4.2 Online LDA (p. 10) with Fig. 2a (p. 9); Sec 4.3 MNIST (pp. 10-11) with Fig. 2b (p. 9)",
+     "fix_kind": "replace_locator",
+     "changes_counted": false
+    }
+   ],
+   "verdict": "minor",
+   "changes_counted": false
+  },
+  {
+   "reason": "C14-R4",
+   "work_key": "doi:10.2514/6.2024-4401",
+   "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2504.08721.pdf",
+   "sha256_expected": "7d0335f3504d8cbd5046b0b65fdc28ce188a9b7c3ca82e261d370d2147c6400a",
+   "sha256_actual": "7d0335f3504d8cbd5046b0b65fdc28ce188a9b7c3ca82e261d370d2147c6400a",
+   "hash_ok": true,
+   "text_method": "pdftotext",
+   "identity": {
+    "result": "ok",
+    "note": "arXiv 2504.08721 v1 (11 Apr 2025), 5 authors match; author version of the AIAA AVIATION 2024 paper per record"
+   },
+   "locator": {
+    "result": "ok",
+    "pages": "PDF p.1 (Abstract); PDF pp.7-8 (Sec III); PDF p.10 (Table 2); PDF p.11 (Table 4)",
+    "note": ""
+   },
+   "numbers": [
+    {
+     "field": "finding",
+     "value": "18",
+     "found": true,
+     "page": "10",
+     "note": "Table 2 lists 18 test problems, one multi-objective (MO/H/HC Rosenbrock); count obvious from one table"
+    }
+   ],
+   "quotes": [],
+   "entailment": {
+    "result": "ok",
+    "note": ""
+   },
+   "directness": {
+    "recorded": "indirect",
+    "result": "ok",
+    "note": ""
+   },
+   "music_domain": {
+    "recorded": false,
+    "result": "ok",
+    "note": ""
+   },
+   "manuscript": [],
+   "not_cited": true,
+   "reference_entry": {
+    "line": null,
+    "result": "absent",
+    "note": "not cited in the manuscript"
+   },
+   "defects": [
+    {
+     "n": 1,
+     "field": "limitations",
+     "line": null,
+     "severity": "minor",
+     "current": "Engineering design, surrogate-based optimization; missing values arise from solver failure, not from unavailable metrics on music. Worker read (RP-093): arXiv 2504.08721 v1 read (author version of the AIAA AVIATION 2024 paper; Crossref and OpenAlex W4391949467 match). Sec III (pp. 7-8) names rejection, replacement (imputation from viable points, after Forrester et al.) and prediction; Table 4 (p. 11) reports results relative to rejection, averaged over test problems that include multi-objective ones.",
+     "problem": "Table 2 has exactly one multi-objective problem (MO/H/HC Rosenbrock); 'multi-objective ones' implies several",
+     "fix": "Engineering design, surrogate-based optimization; missing values arise from solver failure, not from unavailable metrics on music. Worker read (RP-093): arXiv 2504.08721 v1 read (author version of the AIAA AVIATION 2024 paper; Crossref and OpenAlex W4391949467 match). Sec III (pp. 7-8) names rejection, replacement (imputation from viable points, after Forrester et al.) and prediction; Table 4 (p. 11) reports results relative to rejection, averaged over all test problems, one of which (MO/H/HC Rosenbrock) is multi-objective.",
+     "fix_kind": "replace_text",
+     "changes_counted": false
+    }
+   ],
+   "verdict": "minor",
+   "changes_counted": false
+  }
+ ],
+ "totals": {
+  "links": 15,
+  "ok": 11,
+  "minor": 4,
+  "major": 0,
+  "hash_failed": 0,
+  "changes_counted": 0,
+  "manuscript_checks": 13,
+  "manuscript_non_ok": 0
+ },
+ "engineering_opportunities": [
+  {
+   "title": "Explicit failure policy for unknown objective values in candidate ranking",
+   "sources": [
+    {
+     "work_key": "arxiv:1403.5607",
+     "locator": "Sec 4.2-4.3, Fig. 2 (PDF pp.9-11)"
+    },
+    {
+     "work_key": "doi:10.2514/6.2024-4401",
+     "locator": "Sec III (PDF pp.7-8), Table 4 (PDF p.11)"
+    }
+   ],
+   "gap": "not checked",
+   "proposal": "Treat a metric that cannot be computed as a declared viability flag (excluded or predicted, reported per run) instead of substituting a worst value inside the Pareto/composite ranking."
+  },
+  {
+   "title": "Per-pair objective conflict report before Pareto filtering",
+   "sources": [
+    {
+     "work_key": "arxiv:1611.02796",
+     "locator": "Sec 5.1, Fig. 2 (PDF pp.6-7)"
+    },
+    {
+     "work_key": "doi:10.52202/075280-2106",
+     "locator": "Sec 5, Fig. 3 (PDF p.9)"
+    }
+   ],
+   "gap": "not checked",
+   "proposal": "Print the pairwise rank correlations and non-dominated share of each candidate pool so the UI says when Pareto selection adds nothing over one weighted score."
+  },
+  {
+   "title": "One-elite-per-cell archive over musical descriptors",
+   "sources": [
+    {
+     "work_key": "arxiv:1504.04909",
+     "locator": "Sec 3 (PDF p.3)"
+    },
+    {
+     "work_key": "doi:10.3389/frobt.2021.639173",
+     "locator": "Sec III-A, Figs 7-8 (PDF pp.8-10)"
+    }
+   ],
+   "gap": "not checked",
+   "proposal": "Offer a MAP-Elites style keep-best-per-descriptor-bin option (e.g. density x register) in the evolutionary search so returned candidates are not near-copies."
+  }
+ ]
 }

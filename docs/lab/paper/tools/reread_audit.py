@@ -197,7 +197,7 @@ class Checker:
                         ("directness", dict), ("music_domain", dict), ("manuscript", list), ("not_cited", bool),
                         ("reference_entry", dict), ("defects", list), ("verdict", str), ("changes_counted", bool)]:
             need(link, f, kind, "link")
-        enum(link, "text_method", {"pdftotext", "page_images", "none"}, "link")
+        enum(link, "text_method", {"pdftotext", "page_images", "xml_text", "html_text", "docx_text", "markdown_text", "none"}, "link")
         enum(link, "verdict", {"ok", "minor", "major"}, "link")
         for sub in ("identity", "entailment"):
             if isinstance(link.get(sub), dict):

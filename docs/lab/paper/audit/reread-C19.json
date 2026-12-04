@@ -1,1210 +1,1210 @@
 {
-  "claim": "C19",
-  "reader": "reread-C19",
-  "date": "2026-12-04",
-  "pin": {
-    "commit": "bedb6b5bd4a3a2795d8d9c65ce18df2066c766a7",
-    "register_sha256": "5705f398de0f0b1da30a9ded4c602b0b88f33b2909b4346450f4f56944c04b8f"
+ "claim": "C19",
+ "reader": "reread-C19",
+ "date": "2026-12-04",
+ "pin": {
+  "commit": "bedb6b5bd4a3a2795d8d9c65ce18df2066c766a7",
+  "register_sha256": "5705f398de0f0b1da30a9ded4c602b0b88f33b2909b4346450f4f56944c04b8f"
+ },
+ "links": [
+  {
+   "reason": "C19-R1",
+   "work_key": "doi:10.1007/s10723-006-9055-3",
+   "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/miles2007.pdf",
+   "sha256_expected": "b0fd378bd639e3d70e110a7605d112975e806524df7df2f5a83698c5ea731f8e",
+   "sha256_actual": "b0fd378bd639e3d70e110a7605d112975e806524df7df2f5a83698c5ea731f8e",
+   "hash_ok": true,
+   "text_method": "pdftotext",
+   "identity": {
+    "result": "ok",
+    "note": "King's Research Portal accepted manuscript; title, 4 authors, J Grid Computing 5(1):1-25 (2007) per cover sheet"
+   },
+   "locator": {
+    "result": "ok",
+    "pages": "PDF pp.10-11 (printed pp.9-10)",
+    "note": "Sec 4.2.1, Use Cases 1-2 on printed p.9, Technical Requirement 1 on printed p.10"
+   },
+   "numbers": [],
+   "quotes": [],
+   "entailment": {
+    "result": "ok",
+    "note": "UC1 (tell process/configuration change from data change), UC2 (trace result to source and intermediate data), TR1 (record and query interactions, actor states, relationships); requirements, as limitations say"
+   },
+   "directness": {
+    "recorded": "indirect",
+    "result": "ok",
+    "note": "e-Science requirements, adjacent to music provenance"
+   },
+   "music_domain": {
+    "recorded": false,
+    "result": "ok",
+    "note": "record holds null (unset); read as false, which is correct: e-Science experiments"
+   },
+   "manuscript": [],
+   "not_cited": true,
+   "reference_entry": {
+    "line": null,
+    "result": "absent",
+    "note": "not cited in the pinned manuscript, so no entry is expected"
+   },
+   "defects": [],
+   "verdict": "ok",
+   "changes_counted": false
   },
-  "links": [
-    {
-      "reason": "C19-R1",
-      "work_key": "doi:10.1007/s10723-006-9055-3",
-      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/miles2007.pdf",
-      "sha256_expected": "b0fd378bd639e3d70e110a7605d112975e806524df7df2f5a83698c5ea731f8e",
-      "sha256_actual": "b0fd378bd639e3d70e110a7605d112975e806524df7df2f5a83698c5ea731f8e",
-      "hash_ok": true,
-      "text_method": "pdftotext",
-      "identity": {
-        "result": "ok",
-        "note": "King's Research Portal accepted manuscript; title, 4 authors, J Grid Computing 5(1):1-25 (2007) per cover sheet"
-      },
-      "locator": {
-        "result": "ok",
-        "pages": "PDF pp.10-11 (printed pp.9-10)",
-        "note": "Sec 4.2.1, Use Cases 1-2 on printed p.9, Technical Requirement 1 on printed p.10"
-      },
-      "numbers": [],
-      "quotes": [],
-      "entailment": {
-        "result": "ok",
-        "note": "UC1 (tell process/configuration change from data change), UC2 (trace result to source and intermediate data), TR1 (record and query interactions, actor states, relationships); requirements, as limitations say"
-      },
-      "directness": {
-        "recorded": "indirect",
-        "result": "ok",
-        "note": "e-Science requirements, adjacent to music provenance"
-      },
-      "music_domain": {
-        "recorded": false,
-        "result": "ok",
-        "note": "record holds null (unset); read as false, which is correct: e-Science experiments"
-      },
-      "manuscript": [],
-      "not_cited": true,
-      "reference_entry": {
-        "line": null,
-        "result": "absent",
-        "note": "not cited in the pinned manuscript, so no entry is expected"
-      },
-      "defects": [],
-      "verdict": "ok",
-      "changes_counted": false
-    },
-    {
-      "reason": "C19-R1",
-      "work_key": "doi:10.1002/cpe.3035",
-      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/ax-1406.0905.pdf",
-      "sha256_expected": "2528135af8181f8f9bebeaedd87b929549b2ce4217ffa542695f995a6e19c2c6",
-      "sha256_actual": "2528135af8181f8f9bebeaedd87b929549b2ce4217ffa542695f995a6e19c2c6",
-      "hash_ok": true,
-      "text_method": "pdftotext",
-      "identity": {
-        "result": "ok",
-        "note": "arXiv:1406.0905v1 (2014) preprint, title and 4 authors match; CCPE header; published volume/pages not in the file"
-      },
-      "locator": {
-        "result": "ok",
-        "pages": "PDF pp.8-14 (Sec 3.1, Algorithm 1 on p.13); PDF pp.19-20 (Sec 5)",
-        "note": "Sec 3.1 'Detecting divergence in execution traces' and Algorithm 1 PDIFF; Sec 5 Conclusions"
-      },
-      "numbers": [],
-      "quotes": [],
-      "entailment": {
-        "result": "ok",
-        "note": "abstract and Sec 3.1: PDIFF compares provenance traces and identifies points of divergence; source also notes PDIFF not yet integrated in e-Science Central (Sec 4.3), consistent with limitations"
-      },
-      "directness": {
-        "recorded": "indirect",
-        "result": "ok",
-        "note": "scientific workflows"
-      },
-      "music_domain": {
-        "recorded": false,
-        "result": "ok",
-        "note": "record holds null (unset); read as false, which is correct: scientific workflows"
-      },
-      "manuscript": [],
-      "not_cited": true,
-      "reference_entry": {
-        "line": null,
-        "result": "absent",
-        "note": "not cited in the pinned manuscript, so no entry is expected"
-      },
-      "defects": [],
-      "verdict": "ok",
-      "changes_counted": false
-    },
-    {
-      "reason": "C19-R1",
-      "work_key": "doi:10.1002/cpe.6544",
-      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2010.00330.pdf",
-      "sha256_expected": "f147a3e94c578a85b2a03dc0ac9b6216b11d6a2a6450030c66bb3edb453a9e9e",
-      "sha256_actual": "f147a3e94c578a85b2a03dc0ac9b6216b11d6a2a6450030c66bb3edb453a9e9e",
-      "hash_ok": true,
-      "text_method": "pdftotext",
-      "identity": {
-        "result": "ok",
-        "note": "arXiv:2010.00330v3 (25 Aug 2021); title and 13 authors match"
-      },
-      "locator": {
-        "result": "ok",
-        "pages": "PDF p.1 (abstract); PDF pp.4-6 (Sec 2, Table 1 on p.4, forward/backward on p.6); PDF pp.12-15 (Sec 5)",
-        "note": "Sec 5 overhead results continue to p.15 (Fig. 9)"
-      },
-      "numbers": [
-        {
-          "field": "finding",
-          "value": "393",
-          "found": true,
-          "page": "1",
-          "note": "abstract; HPC cluster nodes, also p.12"
-        },
-        {
-          "field": "finding",
-          "value": "946",
-          "found": true,
-          "page": "1",
-          "note": "abstract; GPUs, also p.12"
-        },
-        {
-          "field": "finding",
-          "value": "<1%",
-          "found": true,
-          "page": "1",
-          "note": "abstract; Sec 5 reports 0.67% for setting D (p.14-15), measured on 8 workflows with 228 CPUs and 48 GPUs of that cluster"
-        }
-      ],
-      "quotes": [],
-      "entailment": {
-        "result": "ok",
-        "note": "Table 1 and p.6 define backward and forward queries; overhead below 1% as in abstract"
-      },
-      "directness": {
-        "recorded": "indirect",
-        "result": "ok",
-        "note": "scientific ML workflows"
-      },
-      "music_domain": {
-        "recorded": false,
-        "result": "ok",
-        "note": "Oil & Gas scientific ML"
-      },
-      "manuscript": [],
-      "not_cited": true,
-      "reference_entry": {
-        "line": null,
-        "result": "absent",
-        "note": "not cited in the pinned manuscript, so no entry is expected"
-      },
-      "defects": [],
-      "verdict": "ok",
-      "changes_counted": false
-    },
-    {
-      "reason": "C19-R2",
-      "work_key": "doi:10.1007/s42979-022-01220-y",
-      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/yin2022-originality-report.pdf",
-      "sha256_expected": "063003340e64b678c13fe30074725c2194549fe11d00b4703f13270fb0aed8ac",
-      "sha256_actual": "063003340e64b678c13fe30074725c2194549fe11d00b4703f13270fb0aed8ac",
-      "hash_ok": true,
-      "text_method": "pdftotext",
-      "identity": {
-        "result": "ok",
-        "note": "SN Computer Science (2022) 3:340, title and 4 authors match"
-      },
-      "locator": {
-        "result": "ok",
-        "pages": "PDF p.1 (abstract); PDF pp.11-13 (Figs. 6-8); PDF pp.15-16 (Discussion)",
-        "note": "printed 'Page N of 18' equals PDF page"
-      },
-      "numbers": [],
-      "quotes": [],
-      "entailment": {
-        "result": "ok",
-        "note": "originality below the baseline 95% CI (abstract, p.13 for Fig. 8) supports that similarity screening detects potential overlap with the training corpus"
-      },
-      "directness": {
-        "recorded": "direct",
-        "result": "ok",
-        "note": "measures copying of generated music against its corpus"
-      },
-      "music_domain": {
-        "recorded": false,
-        "result": "defect",
-        "note": "record holds null; string quartets and MAESTRO piano music, so true"
-      },
-      "manuscript": [
-        {
-          "line": 695,
-          "sentence": "Similarity screens can flag near-literal overlap with stated references (Yin et al. 2022; Malandrino et al. 2022); but see Velardo et al. (2016): melodic similarity has no agreed definition or shared ground truth.",
-          "verdict": "ok",
-          "note": "originality report flags copying relative to the training corpus",
-          "fix": ""
-        },
-        {
-          "line": 2161,
-          "sentence": "Similarity measures can flag near-literal overlap with stated references (Yin et al. 2022; Malandrino et al. 2022), at an error rate we did not measure; but see Velardo et al. (2016): melodic similarity has no agreed definition or shared ground truth, so a flag is not proof of copying.",
-          "verdict": "ok",
-          "note": "citation split over lines 2161-2162",
-          "fix": ""
-        }
-      ],
-      "not_cited": false,
-      "reference_entry": {
-        "line": 849,
-        "result": "ok",
-        "note": "authors, year, title, SN Comput Sci 3:340, doi match"
-      },
-      "defects": [
-        {
-          "n": 1,
-          "field": "finding",
-          "line": null,
-          "severity": "minor",
-          "current": "An originality report built on symbolic similarity scores flagged that Music Transformer outputs fell below the corpus originality baseline and copied increasingly distinctive training excerpts at later epochs.",
-          "problem": "the growing distinctiveness of copied excerpts comes from musicological interpretation; p.13 says the cardinality score does not consider distinctiveness, so the report itself did not flag it",
-          "fix": "An originality report built on symbolic similarity scores flagged that Music Transformer outputs fell below the corpus originality baseline; the authors' musicological inspection of the matches found that borrowing became more verbatim and distinctive at later epochs, which the cardinality score itself does not register.",
-          "fix_kind": "replace_text",
-          "changes_counted": false
-        },
-        {
-          "n": 2,
-          "field": "music_domain",
-          "line": null,
-          "severity": "minor",
-          "current": "null",
-          "problem": "music_domain is unset (null) although the source's material and task are music (Classical string quartets and MAESTRO)",
-          "fix": "true",
-          "fix_kind": "replace_text",
-          "changes_counted": false
-        }
-      ],
-      "verdict": "minor",
-      "changes_counted": false
-    },
-    {
-      "reason": "C19-R2",
-      "work_key": "doi:10.1007/s10618-022-00835-2",
-      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/malandrino2022.pdf",
-      "sha256_expected": "a1cf74b4e174c559f4ba5e593abdecac807e2d77ebe4b95d4161224164b44d91",
-      "sha256_actual": "a1cf74b4e174c559f4ba5e593abdecac807e2d77ebe4b95d4161224164b44d91",
-      "hash_ok": true,
-      "text_method": "pdftotext",
-      "identity": {
-        "result": "ok",
-        "note": "Data Mining and Knowledge Discovery, doi matches, title and 4 authors match; volume/pages not printed in the file"
-      },
-      "locator": {
-        "result": "ok",
-        "pages": "PDF pp.18-19 (Sec 5.1); PDF p.20 (Table 4); PDF pp.21-22 (Tables 5-6)",
-        "note": "164 cases on PDF p.9 (Sec 3.1 knowledge base)"
-      },
-      "numbers": [
-        {
-          "field": "finding",
-          "value": "22/25",
-          "found": true,
-          "page": "19",
-          "note": "AM correct on 22 of 25 plagiarism cases (88%)"
-        },
-        {
-          "field": "finding",
-          "value": "23/25",
-          "found": true,
-          "page": "20",
-          "note": "AM 2 false positives on 25 non-plagiarism cases (92%), i.e. 23 correct"
-        }
-      ],
-      "quotes": [],
-      "entailment": {
-        "result": "ok",
-        "note": "edit distance poorest on both sets (p.20); held-out cases from the Wikipedia dispute list not in the knowledge base; cutoffs of the comparison methods fitted on the knowledge base"
-      },
-      "directness": {
-        "recorded": "direct",
-        "result": "ok",
-        "note": ""
-      },
-      "music_domain": {
-        "recorded": false,
-        "result": "defect",
-        "note": "record holds null; melodic plagiarism detection, so true"
-      },
-      "manuscript": [
-        {
-          "line": 695,
-          "sentence": "Similarity screens can flag near-literal overlap with stated references (Yin et al. 2022; Malandrino et al. 2022); but see Velardo et al. (2016): melodic similarity has no agreed definition or shared ground truth.",
-          "verdict": "ok",
-          "note": "similarity meta-heuristic flags plagiarism cases with nonzero errors",
-          "fix": ""
-        },
-        {
-          "line": 2162,
-          "sentence": "Similarity measures can flag near-literal overlap with stated references (Yin et al. 2022; Malandrino et al. 2022), at an error rate we did not measure; but see Velardo et al. (2016): melodic similarity has no agreed definition or shared ground truth, so a flag is not proof of copying.",
-          "verdict": "ok",
-          "note": "citation split over lines 2161-2162; 'error rate we did not measure' refers to MidiGenesis",
-          "fix": ""
-        }
-      ],
-      "not_cited": false,
-      "reference_entry": {
-        "line": 809,
-        "result": "ok",
-        "note": "authors, year, title, journal, doi match"
-      },
-      "defects": [
-        {
-          "n": 1,
-          "field": "music_domain",
-          "line": null,
-          "severity": "minor",
-          "current": "null",
-          "problem": "music_domain is unset (null) although the source's material and task are music (melodies from music plagiarism cases)",
-          "fix": "true",
-          "fix_kind": "replace_text",
-          "changes_counted": false
-        }
-      ],
-      "verdict": "minor",
-      "changes_counted": false
-    },
-    {
-      "reason": "C19-R2",
-      "work_key": "arxiv:2107.09889",
-      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/C19-R2-bmmdet.pdf",
-      "sha256_expected": "da00083d4cf57160b3f0a976c41bae805afe09eba7609b9cb82cc5efd63b0cd0",
-      "sha256_actual": "da00083d4cf57160b3f0a976c41bae805afe09eba7609b9cb82cc5efd63b0cd0",
-      "hash_ok": true,
-      "text_method": "pdftotext",
-      "identity": {
-        "result": "ok",
-        "note": "arXiv:2107.09889v2 (2 Jul 2023), title and 6 authors match"
-      },
-      "locator": {
-        "result": "ok",
-        "pages": "PDF p.3 (Sec 2 types); PDF p.5 (Sec 4.1-4.2); PDF p.6 (Table 1); PDF p.7 (Table 3)",
-        "note": "accuracy defined as top-1 ranking on p.5"
-      },
-      "numbers": [
-        {
-          "field": "finding",
-          "value": "1.00",
-          "found": true,
-          "page": "7",
-          "note": "Table 3 Transposition (segment shuffle), all methods"
-        },
-        {
-          "field": "finding",
-          "value": "0.82-0.98",
-          "found": true,
-          "page": "7",
-          "note": "Table 3 Pitch Shifts, four baselines"
-        },
-        {
-          "field": "finding",
-          "value": "0.04-0.14",
-          "found": true,
-          "page": "7",
-          "note": "Table 3 Melody Change, four baselines"
-        },
-        {
-          "field": "finding",
-          "value": "0.33",
-          "found": true,
-          "page": "7",
-          "note": "Table 3 Melody Change, BMM-Det"
-        },
-        {
-          "field": "finding",
-          "value": "29",
-          "found": true,
-          "page": "5",
-          "note": "real-life pairs, Sec 4.1"
-        },
-        {
-          "field": "finding",
-          "value": "0.655-0.759",
-          "found": true,
-          "page": "6",
-          "note": "Table 1 Real-life accuracy, baselines (Ukkonen 0.759 per text)"
-        },
-        {
-          "field": "entailment",
-          "value": "0.90-0.96",
-          "found": true,
-          "page": "7",
-          "note": "Table 3 Duration Variance, four baselines"
-        },
-        {
-          "field": "limitations",
-          "value": "top-1",
-          "found": true,
-          "page": "5",
-          "note": "correct if ranked first"
-        },
-        {
-          "field": "limitations",
-          "value": "80%",
-          "found": true,
-          "page": "5",
-          "note": "80% of MPD-Set tunes BMM-Det, not the baselines"
-        },
-        {
-          "field": "counterevidence",
-          "value": "0.90-0.96",
-          "found": true,
-          "page": "7",
-          "note": "Table 3 Duration Variance"
-        },
-        {
-          "field": "counterevidence",
-          "value": "0.33",
-          "found": true,
-          "page": "7",
-          "note": "Table 3 Melody Change, BMM-Det"
-        }
-      ],
-      "quotes": [],
-      "entailment": {
-        "result": "ok",
-        "note": "narrowed clause follows from Table 3; the quoted 'error rate unmeasured' in limitations quotes the C19-R2 reason, not the source; Sec 4.3 text swap (1.00 vs 0.98) confirmed on p.8"
-      },
-      "directness": {
-        "recorded": "direct",
-        "result": "ok",
-        "note": ""
-      },
-      "music_domain": {
-        "recorded": true,
-        "result": "ok",
-        "note": "symbolic melody plagiarism"
-      },
-      "manuscript": [
-        {
-          "line": 848,
-          "sentence": "- Yin-Cheng Yeh, Wen-Yi Hsiao, Satoru Fukayama, Tetsuro Kitahara, Benjamin Genchel, Hao-Min Liu, et al. (2021). Automatic melody harmonization with triad chords: A comparative study. ...",
-          "verdict": "false_match",
-          "note": "reference entry of Yeh et al. 2021; co-author Liu, different work",
-          "fix": ""
-        }
-      ],
-      "not_cited": true,
-      "reference_entry": {
-        "line": null,
-        "result": "absent",
-        "note": "not cited in the pinned manuscript, so no entry is expected"
-      },
-      "defects": [
-        {
-          "n": 1,
-          "field": "limitations",
-          "line": null,
-          "severity": "minor",
-          "current": "Accuracy is top-1 source ranking, not a flag at a threshold, and both test sets are positives only, so no false-positive rate exists (consistent with 'error rate unmeasured'); melody-change cases are model-generated (MuseMorphose VAE) alterations the authors say may not legally count as plagiarism; per-type n in Table 3 not stated; baselines tuned on 80% of MPD-Set; Sec 4.3 text swaps BMM-Det's pitch-shift and duration figures (Table 3 used); preprint, method authors evaluate; not the MidiGenesis screen.",
-          "problem": "p.5 says 80% of MPD-Set tunes BMM-Det; for the baselines the paper says only that their hyperparameter was tuned, without naming the data",
-          "fix": "Accuracy is top-1 source ranking, not a flag at a threshold, and both test sets are positives only, so no false-positive rate exists (consistent with 'error rate unmeasured'); melody-change cases are model-generated (MuseMorphose VAE) alterations the authors say may not legally count as plagiarism; per-type n in Table 3 not stated; BMM-Det tuned on 80% of MPD-Set and each baseline's hyperparameter tuned on data the paper does not state; Sec 4.3 text swaps BMM-Det's pitch-shift and duration figures (Table 3 used); preprint, method authors evaluate; not the MidiGenesis screen.",
-          "fix_kind": "replace_text",
-          "changes_counted": false
-        }
-      ],
-      "verdict": "minor",
-      "changes_counted": false
-    },
-    {
-      "reason": "C19-R3",
-      "work_key": "doi:10.1038/s42256-024-00878-8",
-      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/ax-2310.16787.pdf",
-      "sha256_expected": "6766e913dad8c29ca0624d95a115d17f75cd3869ddb32ffa0aa1400db6a5f6df",
-      "sha256_actual": "6766e913dad8c29ca0624d95a115d17f75cd3869ddb32ffa0aa1400db6a5f6df",
-      "hash_ok": true,
-      "text_method": "pdftotext",
-      "identity": {
-        "result": "ok",
-        "note": "arXiv:2310.16787v3 read; preprint title 'The Data Provenance Initiative: A Large Scale Audit of Dataset Licensing & Attribution in AI' differs from the published NMI title as expected; 17 authors match"
-      },
-      "locator": {
-        "result": "ok",
-        "pages": "PDF pp.3-6 (Sec 2); PDF pp.7-8 (Sec 3.1); PDF p.8 (Table 2)",
-        "note": ""
-      },
-      "numbers": [
-        {
-          "field": "finding",
-          "value": "1,800+",
-          "found": true,
-          "page": "1",
-          "note": "abstract '1800+ text datasets'; Table 2 total 1858"
-        },
-        {
-          "field": "finding",
-          "value": "69-72%",
-          "found": true,
-          "page": "8",
-          "note": "Table 2 and Sec 3.1 text"
-        },
-        {
-          "field": "finding",
-          "value": "30%",
-          "found": true,
-          "page": "8",
-          "note": "Sec 3.1: protocol yields 30% Unspecified; also p.2 'from 72%+ to 30%'"
-        }
-      ],
-      "quotes": [
-        {
-          "field": "finding",
-          "text": "unspecified",
-          "found": true,
-          "page": "8"
-        }
-      ],
-      "entailment": {
-        "result": "ok",
-        "note": "Sec 3.1 also reports aggregator licences too permissive in 16-29% of cases, matching 'often wrong'"
-      },
-      "directness": {
-        "recorded": "indirect",
-        "result": "ok",
-        "note": "text datasets"
-      },
-      "music_domain": {
-        "recorded": false,
-        "result": "ok",
-        "note": "record holds null (unset); read as false, which is correct: text fine-tuning datasets"
-      },
-      "manuscript": [],
-      "not_cited": true,
-      "reference_entry": {
-        "line": null,
-        "result": "absent",
-        "note": "not cited in the pinned manuscript, so no entry is expected"
-      },
-      "defects": [],
-      "verdict": "ok",
-      "changes_counted": false
-    },
-    {
-      "reason": "C19-R3",
-      "work_key": "doi:10.1145/3458723",
-      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/ax-1803.09010.pdf",
-      "sha256_expected": "c7f595988ee2c109631d5173fdae37ff1774c68ec17add51bd012f2a6e8792d0",
-      "sha256_actual": "c7f595988ee2c109631d5173fdae37ff1774c68ec17add51bd012f2a6e8792d0",
-      "hash_ok": true,
-      "text_method": "pdftotext",
-      "identity": {
-        "result": "ok",
-        "note": "arXiv:1803.09010v8 (1 Dec 2021), title and 7 authors match; CACM version not in file"
-      },
-      "locator": {
-        "result": "ok",
-        "pages": "PDF pp.6-8 (Sec 3.3); PDF p.9 (Sec 3.6)",
-        "note": "Sec 3.6 asks about copyright/IP licence and terms of use"
-      },
-      "numbers": [],
-      "quotes": [],
-      "entailment": {
-        "result": "ok",
-        "note": "p.1 proposes that every dataset be accompanied with a datasheet"
-      },
-      "directness": {
-        "recorded": "indirect",
-        "result": "ok",
-        "note": "proposal, no measured effect"
-      },
-      "music_domain": {
-        "recorded": false,
-        "result": "ok",
-        "note": "record holds null (unset); read as false, which is correct: general ML datasets"
-      },
-      "manuscript": [],
-      "not_cited": true,
-      "reference_entry": {
-        "line": null,
-        "result": "absent",
-        "note": "not cited in the pinned manuscript, so no entry is expected"
-      },
-      "defects": [],
-      "verdict": "ok",
-      "changes_counted": false
-    },
-    {
-      "reason": "C19-R3",
-      "work_key": "doi:10.1609/aies.v8i1.36528",
-      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/agnew2025-soundcheck-aies.pdf",
-      "sha256_expected": "fa0e2b3a684eb9724939fd7f0159501bc04ece616b8777203a60fb86e784c84d",
-      "sha256_actual": "fa0e2b3a684eb9724939fd7f0159501bc04ece616b8777203a60fb86e784c84d",
-      "hash_ok": true,
-      "text_method": "pdftotext",
-      "identity": {
-        "result": "ok",
-        "note": "AIES 2025 proceedings PDF, title and 9 authors match; printed pp.26-40"
-      },
-      "locator": {
-        "result": "off_by_one",
-        "pages": "PDF p.3 (printed p.28) Sec 3.1; PDF p.4 (printed p.29) Table 1; PDF p.6 (printed p.31) Sec 4.3",
-        "note": "Table 1 is on printed p.29, not p.28"
-      },
-      "numbers": [
-        {
-          "field": "finding",
-          "value": "175",
-          "found": true,
-          "page": "28",
-          "note": "printed p.28, Sec 3"
-        },
-        {
-          "field": "finding",
-          "value": "61",
-          "found": true,
-          "page": "29",
-          "note": "Table 1 music row (checked on page image)"
-        },
-        {
-          "field": "finding",
-          "value": "36%",
-          "found": true,
-          "page": "29",
-          "note": "Table 1 music scraped"
-        },
-        {
-          "field": "finding",
-          "value": "33%",
-          "found": true,
-          "page": "29",
-          "note": "Table 1 music likely infringing, 'conservative estimate' in caption"
-        }
-      ],
-      "quotes": [],
-      "entailment": {
-        "result": "ok",
-        "note": "Sec 4.3 traces Lakh to the Echo Nest licence via the Million Song Dataset"
-      },
-      "directness": {
-        "recorded": "direct",
-        "result": "ok",
-        "note": "the audit itself traces music dataset licences"
-      },
-      "music_domain": {
-        "recorded": false,
-        "result": "defect",
-        "note": "record holds null; the cited material is music datasets including Lakh MIDI, so true"
-      },
-      "manuscript": [],
-      "not_cited": true,
-      "reference_entry": {
-        "line": null,
-        "result": "absent",
-        "note": "not cited in the pinned manuscript, so no entry is expected"
-      },
-      "defects": [
-        {
-          "n": 1,
-          "field": "locator",
-          "line": null,
-          "severity": "minor",
-          "current": "Sec 3.1 and Table 1 (p. 28); Sec 4.3 'Audio Datasets Licensing' (p. 31)",
-          "problem": "Table 1 is on printed p.29 (PDF p.4); Sec 3.1 starts on p.28",
-          "fix": "Sec 3.1 (p. 28) and Table 1 (p. 29); Sec 4.3 'Audio Datasets Licensing' (p. 31)",
-          "fix_kind": "replace_locator",
-          "changes_counted": false
-        },
-        {
-          "n": 2,
-          "field": "finding",
-          "line": null,
-          "severity": "minor",
-          "current": "Two authors reviewed the documentation of 175 audio datasets; of 61 music datasets 36% were scraped and a conservative 33% were judged likely copyright-infringing. Licence tracing showed, for example, that Lakh MIDI inherits the non-commercial Echo Nest licence through the Million Song Dataset, while FMA and Jamendo carry per-item Creative Commons terms.",
-          "problem": "the source says FMA and Jamendo data are covered by several Creative Commons and other licences; it does not say the terms are per item",
-          "fix": "Two authors reviewed the documentation of 175 audio datasets; of 61 music datasets 36% were scraped and a conservative 33% were judged likely copyright-infringing. Licence tracing showed, for example, that Lakh MIDI inherits the non-commercial Echo Nest licence through the Million Song Dataset, while FMA and Jamendo data fall under several Creative Commons and other licences, many barring commercial use or derivatives.",
-          "fix_kind": "replace_text",
-          "changes_counted": false
-        },
-        {
-          "n": 3,
-          "field": "music_domain",
-          "line": null,
-          "severity": "minor",
-          "current": "null",
-          "problem": "music_domain is unset (null) although the source's material and task are music (61 music datasets and Lakh MIDI)",
-          "fix": "true",
-          "fix_kind": "replace_text",
-          "changes_counted": false
-        }
-      ],
-      "verdict": "minor",
-      "changes_counted": false
-    },
-    {
-      "reason": "C19-R3",
-      "work_key": "arxiv:2105.05241",
-      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2105.05241.pdf",
-      "sha256_expected": "7f8c4367aab5c98542e85345490b7ff6a9f1ea1d49084464edaf0664e3751f41",
-      "sha256_actual": "7f8c4367aab5c98542e85345490b7ff6a9f1ea1d49084464edaf0664e3751f41",
-      "hash_ok": true,
-      "text_method": "pdftotext",
-      "identity": {
-        "result": "ok",
-        "note": "arXiv:2105.05241v1 (11 May 2021), title and 2 authors match"
-      },
-      "locator": {
-        "result": "ok",
-        "pages": "PDF p.1 (abstract); PDF pp.6-7 (Sec 4.2); PDF pp.9-10 (Sec 4.3)",
-        "note": "printed page numbers equal PDF pages; Sec 4.3 starts p.9"
-      },
-      "numbers": [
-        {
-          "field": "finding",
-          "value": "7,185",
-          "found": true,
-          "page": "6",
-          "note": "Sec 4.2.2; also p.2"
-        },
-        {
-          "field": "finding",
-          "value": "11,038",
-          "found": true,
-          "page": "6",
-          "note": "Sec 4.2.2"
-        }
-      ],
-      "quotes": [],
-      "entailment": {
-        "result": "ok",
-        "note": "Sec 4.2.9 lists copyright notices restricting redistribution; abstract notes little to no prior documentation"
-      },
-      "directness": {
-        "recorded": "indirect",
-        "result": "ok",
-        "note": "text corpus"
-      },
-      "music_domain": {
-        "recorded": false,
-        "result": "ok",
-        "note": "BookCorpus text"
-      },
-      "manuscript": [],
-      "not_cited": true,
-      "reference_entry": {
-        "line": null,
-        "result": "absent",
-        "note": "not cited in the pinned manuscript, so no entry is expected"
-      },
-      "defects": [],
-      "verdict": "ok",
-      "changes_counted": false
-    },
-    {
-      "reason": "C19-R4",
-      "work_key": "doi:10.1007/s11023-007-9066-2",
-      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/ritchie2007.pdf",
-      "sha256_expected": "e98f5d3020b47383ec977ea8f44a1985918192e9fb7b3a26a8804db17544dc25",
-      "sha256_actual": "e98f5d3020b47383ec977ea8f44a1985918192e9fb7b3a26a8804db17544dc25",
-      "hash_ok": true,
-      "text_method": "pdftotext",
-      "identity": {
-        "result": "ok",
-        "note": "author copy with own numbering; header 'Minds & Machines (2007) 17:67-99', single author matches"
-      },
-      "locator": {
-        "result": "ok",
-        "pages": "PDF pp.6-8 ('Essential Properties', untypicality); PDF pp.11-13 (Criteria 1-8a)",
-        "note": ""
-      },
-      "numbers": [],
-      "quotes": [],
-      "entailment": {
-        "result": "ok",
-        "note": "typicality and value ratings are separate; Criteria 5-8 combine untypical with high-valued items"
-      },
-      "directness": {
-        "recorded": "indirect",
-        "result": "ok",
-        "note": "conceptual framework"
-      },
-      "music_domain": {
-        "recorded": false,
-        "result": "ok",
-        "note": "record holds null (unset); read as false, which is correct: general framework for creative programs"
-      },
-      "manuscript": [],
-      "not_cited": true,
-      "reference_entry": {
-        "line": null,
-        "result": "absent",
-        "note": "not cited in the pinned manuscript, so no entry is expected"
-      },
-      "defects": [],
-      "verdict": "ok",
-      "changes_counted": false
-    },
-    {
-      "reason": "C19-R4",
-      "work_key": "arxiv:2405.00492",
-      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/ax-2405.00492.pdf",
-      "sha256_expected": "67766250b5059f0009ca9f70c5bb0a4449c058cf8a50fe94cf7882a5a7d66acb",
-      "sha256_actual": "67766250b5059f0009ca9f70c5bb0a4449c058cf8a50fe94cf7882a5a7d66acb",
-      "hash_ok": true,
-      "text_method": "pdftotext",
-      "identity": {
-        "result": "ok",
-        "note": "arXiv:2405.00492v1 (1 May 2024), title and 4 authors match"
-      },
-      "locator": {
-        "result": "ok",
-        "pages": "PDF p.1 (abstract); PDF pp.5-6 (Results, human evaluation)",
-        "note": ""
-      },
-      "numbers": [],
-      "quotes": [],
-      "entailment": {
-        "result": "ok",
-        "note": "abstract: weakly correlated with novelty, moderately with incoherence, no relation to cohesion or typicality"
-      },
-      "directness": {
-        "recorded": "indirect",
-        "result": "ok",
-        "note": "LLM stories"
-      },
-      "music_domain": {
-        "recorded": false,
-        "result": "ok",
-        "note": "record holds null (unset); read as false, which is correct: text narratives"
-      },
-      "manuscript": [],
-      "not_cited": true,
-      "reference_entry": {
-        "line": null,
-        "result": "absent",
-        "note": "not cited in the pinned manuscript, so no entry is expected"
-      },
-      "defects": [],
-      "verdict": "ok",
-      "changes_counted": false
-    },
-    {
-      "reason": "C19-R4",
-      "work_key": "doi:10.3389/fnins.2017.00147",
-      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/madison2017-fnins-2017-00147.pdf",
-      "sha256_expected": "287406325a9c51b7cd1c15ba35f7e7c0a46a1a72e0f8d7f4b32bc9f78ad88c44",
-      "sha256_actual": "287406325a9c51b7cd1c15ba35f7e7c0a46a1a72e0f8d7f4b32bc9f78ad88c44",
-      "hash_ok": true,
-      "text_method": "pdftotext",
-      "identity": {
-        "result": "ok",
-        "note": "Front. Neurosci. 11:147 (2017) publisher PDF, title and 2 authors match"
-      },
-      "locator": {
-        "result": "ok",
-        "pages": "PDF p.6 (printed p.6) ANOVA; PDF p.8 (printed p.8) regression and General Discussion",
-        "note": ""
-      },
-      "numbers": [
-        {
-          "field": "finding",
-          "value": "40",
-          "found": true,
-          "page": "1",
-          "note": "40 music examples, abstract"
-        },
-        {
-          "field": "finding",
-          "value": "28",
-          "found": true,
-          "page": "1",
-          "note": "28 presentations, abstract; about 4 weeks"
-        },
-        {
-          "field": "finding",
-          "value": "F(3,42) = 12.35",
-          "found": true,
-          "page": "6",
-          "note": ""
-        },
-        {
-          "field": "finding",
-          "value": "p < .00001",
-          "found": true,
-          "page": "6",
-          "note": ""
-        },
-        {
-          "field": "counterevidence",
-          "value": "Four of 15",
-          "found": true,
-          "page": "6",
-          "note": "4 out of 15 participants, decline at 19 or 28 presentations for the two lowest complexity levels, not significant"
-        }
-      ],
-      "quotes": [],
-      "entailment": {
-        "result": "ok",
-        "note": "liking rose monotonically with familiarity; supports that novelty cannot stand in for merit, not the non-monotonic part, as limitations note"
-      },
-      "directness": {
-        "recorded": "direct",
-        "result": "ok",
-        "note": ""
-      },
-      "music_domain": {
-        "recorded": false,
-        "result": "defect",
-        "note": "record holds null; listening study of music excerpts, so true"
-      },
-      "manuscript": [],
-      "not_cited": true,
-      "reference_entry": {
-        "line": null,
-        "result": "absent",
-        "note": "not cited in the pinned manuscript, so no entry is expected"
-      },
-      "defects": [
-        {
-          "n": 1,
-          "field": "music_domain",
-          "line": null,
-          "severity": "minor",
-          "current": "null",
-          "problem": "music_domain is unset (null) although the source's material and task are music (listening ratings of music excerpts)",
-          "fix": "true",
-          "fix_kind": "replace_text",
-          "changes_counted": false
-        }
-      ],
-      "verdict": "minor",
-      "changes_counted": false
-    },
-    {
-      "reason": "C19-R4",
-      "work_key": "doi:10.1140/epjds/s13688-023-00377-7",
-      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/epjds2023-novelty.pdf",
-      "sha256_expected": "f2bdd22db2eb69bf9f75cfb5662debdc47c856dce2d05aac405007e1ff522833",
-      "sha256_actual": "f2bdd22db2eb69bf9f75cfb5662debdc47c856dce2d05aac405007e1ff522833",
-      "hash_ok": true,
-      "text_method": "pdftotext",
-      "identity": {
-        "result": "ok",
-        "note": "EPJ Data Science (2023) 12:3, title and 2 authors match"
-      },
-      "locator": {
-        "result": "ok",
-        "pages": "PDF p.3 (Sec 1); PDF pp.14-15 (Sec 6 Results, Figs. 5-6)",
-        "note": "printed 'Page N of 25' equals PDF page"
-      },
-      "numbers": [
-        {
-          "field": "finding",
-          "value": "14,248",
-          "found": true,
-          "page": "6",
-          "note": "Sec 4 Data"
-        }
-      ],
-      "quotes": [],
-      "entailment": {
-        "result": "ok",
-        "note": "p.14: success probability rises with novelty to a peak, then declines, for both MIR and lyric novelty"
-      },
-      "directness": {
-        "recorded": "direct",
-        "result": "ok",
-        "note": ""
-      },
-      "music_domain": {
-        "recorded": true,
-        "result": "ok",
-        "note": ""
-      },
-      "manuscript": [],
-      "not_cited": true,
-      "reference_entry": {
-        "line": null,
-        "result": "absent",
-        "note": "not cited in the pinned manuscript, so no entry is expected"
-      },
-      "defects": [],
-      "verdict": "ok",
-      "changes_counted": false
-    },
-    {
-      "reason": "C19-R4",
-      "work_key": "doi:10.1038/s41598-024-70027-z",
-      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/scirep2024-liking-creativity.pdf",
-      "sha256_expected": "1e3934d5eaa9a9de36b7a8de215da6095340cc00ea3ed3a3e8ad23337e856fbb",
-      "sha256_actual": "1e3934d5eaa9a9de36b7a8de215da6095340cc00ea3ed3a3e8ad23337e856fbb",
-      "hash_ok": true,
-      "text_method": "pdftotext",
-      "identity": {
-        "result": "ok",
-        "note": "Scientific Reports, title and 5 authors match"
-      },
-      "locator": {
-        "result": "ok",
-        "pages": "PDF p.1 (abstract); PDF p.7 (Results)",
-        "note": ""
-      },
-      "numbers": [
-        {
-          "field": "finding",
-          "value": "F(1,39)=21.97",
-          "found": true,
-          "page": "7",
-          "note": "source 21.967; linear 6.660 in locator"
-        }
-      ],
-      "quotes": [],
-      "entailment": {
-        "result": "ok",
-        "note": "40 non-musicians, IDyOM note probabilities, inverted U (abstract, p.7)"
-      },
-      "directness": {
-        "recorded": "direct",
-        "result": "ok",
-        "note": ""
-      },
-      "music_domain": {
-        "recorded": true,
-        "result": "ok",
-        "note": ""
-      },
-      "manuscript": [],
-      "not_cited": true,
-      "reference_entry": {
-        "line": null,
-        "result": "absent",
-        "note": "not cited in the pinned manuscript, so no entry is expected"
-      },
-      "defects": [],
-      "verdict": "ok",
-      "changes_counted": false
-    },
-    {
-      "reason": "C19-R4",
-      "work_key": "doi:10.3389/fpsyg.2023.1175682",
-      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/fpsyg2023-liking-predictability.pdf",
-      "sha256_expected": "cb20ba6c6e0fe214e01d5413f5d1cab89c135a95d1c33b8a1c99880bbf75e462",
-      "sha256_actual": "cb20ba6c6e0fe214e01d5413f5d1cab89c135a95d1c33b8a1c99880bbf75e462",
-      "hash_ok": true,
-      "text_method": "pdftotext",
-      "identity": {
-        "result": "ok",
-        "note": "Front. Psychol. 14:1175682 (2023), title and 4 authors match"
-      },
-      "locator": {
-        "result": "ok",
-        "pages": "PDF p.1 (abstract); PDF pp.5-6 (Results, Fig. 4 on p.6)",
-        "note": ""
-      },
-      "numbers": [],
-      "quotes": [],
-      "entailment": {
-        "result": "ok",
-        "note": "quadratic fits better than linear (p.5); context shifts liking and predictability (abstract)"
-      },
-      "directness": {
-        "recorded": "direct",
-        "result": "ok",
-        "note": ""
-      },
-      "music_domain": {
-        "recorded": true,
-        "result": "ok",
-        "note": ""
-      },
-      "manuscript": [],
-      "not_cited": true,
-      "reference_entry": {
-        "line": null,
-        "result": "absent",
-        "note": "not cited in the pinned manuscript, so no entry is expected"
-      },
-      "defects": [],
-      "verdict": "ok",
-      "changes_counted": false
-    },
-    {
-      "reason": "C19-R4",
-      "work_key": "doi:10.31234/osf.io/wtd8n",
-      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/psyarxiv-wtd8n.docx",
-      "sha256_expected": "ae3ce16c2968f145fed512a68b5c276d64cd36facc6bfa8e4107928a1f4bcc27",
-      "sha256_actual": "ae3ce16c2968f145fed512a68b5c276d64cd36facc6bfa8e4107928a1f4bcc27",
-      "hash_ok": true,
-      "text_method": "pdftotext",
-      "identity": {
-        "result": "ok",
-        "note": "accepted manuscript (docx, PsyArXiv), title and 6 authors match, marked accepted in Creativity Research Journal; text read from the docx XML (no page numbers, text_method has no docx value)"
-      },
-      "locator": {
-        "result": "ok",
-        "pages": "docx paragraphs [35] (abstract), [97]-[101] (Independence of Novelty and Value: Implications), [103]-[106] (explained variance argument)",
-        "note": "no pagination in the docx"
-      },
-      "numbers": [
-        {
-          "field": "finding",
-          "value": "79%",
-          "found": true,
-          "page": "docx para [106]",
-          "note": "Acar et al. 2017"
-        },
-        {
-          "field": "finding",
-          "value": "3%",
-          "found": true,
-          "page": "docx para [106]",
-          "note": "other criteria including value"
-        }
-      ],
-      "quotes": [],
-      "entailment": {
-        "result": "ok",
-        "note": "para [100]: novelty and value largely independent; para [106]: novelty ratings of everyday objects explain creativity judgements"
-      },
-      "directness": {
-        "recorded": "indirect",
-        "result": "ok",
-        "note": "review of product creativity judgements"
-      },
-      "music_domain": {
-        "recorded": false,
-        "result": "ok",
-        "note": "everyday products and ideas"
-      },
-      "manuscript": [],
-      "not_cited": true,
-      "reference_entry": {
-        "line": null,
-        "result": "absent",
-        "note": "not cited in the pinned manuscript, so no entry is expected"
-      },
-      "defects": [
-        {
-          "n": 1,
-          "field": "counterevidence",
-          "line": null,
-          "severity": "minor",
-          "current": "Everyday products and ideas, not music; review by proponents of a novelty-only definition; accepted manuscript (docx) read.",
-          "problem": "counterevidence repeats the limitations text instead of stating counterevidence",
-          "fix": "The authors note that Simonton (2017) argues novelty and value can be combined into one creativity score; they answer this conceptually and report no data against the independence of novelty and value.",
-          "fix_kind": "replace_text",
-          "changes_counted": false
-        }
-      ],
-      "verdict": "minor",
-      "changes_counted": false
-    }
-  ],
-  "totals": {
-    "links": 17,
-    "ok": 11,
-    "minor": 6,
-    "major": 0,
-    "hash_failed": 0,
-    "changes_counted": 0,
-    "manuscript_checks": 5,
-    "manuscript_non_ok": 0
+  {
+   "reason": "C19-R1",
+   "work_key": "doi:10.1002/cpe.3035",
+   "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/ax-1406.0905.pdf",
+   "sha256_expected": "2528135af8181f8f9bebeaedd87b929549b2ce4217ffa542695f995a6e19c2c6",
+   "sha256_actual": "2528135af8181f8f9bebeaedd87b929549b2ce4217ffa542695f995a6e19c2c6",
+   "hash_ok": true,
+   "text_method": "pdftotext",
+   "identity": {
+    "result": "ok",
+    "note": "arXiv:1406.0905v1 (2014) preprint, title and 4 authors match; CCPE header; published volume/pages not in the file"
+   },
+   "locator": {
+    "result": "ok",
+    "pages": "PDF pp.8-14 (Sec 3.1, Algorithm 1 on p.13); PDF pp.19-20 (Sec 5)",
+    "note": "Sec 3.1 'Detecting divergence in execution traces' and Algorithm 1 PDIFF; Sec 5 Conclusions"
+   },
+   "numbers": [],
+   "quotes": [],
+   "entailment": {
+    "result": "ok",
+    "note": "abstract and Sec 3.1: PDIFF compares provenance traces and identifies points of divergence; source also notes PDIFF not yet integrated in e-Science Central (Sec 4.3), consistent with limitations"
+   },
+   "directness": {
+    "recorded": "indirect",
+    "result": "ok",
+    "note": "scientific workflows"
+   },
+   "music_domain": {
+    "recorded": false,
+    "result": "ok",
+    "note": "record holds null (unset); read as false, which is correct: scientific workflows"
+   },
+   "manuscript": [],
+   "not_cited": true,
+   "reference_entry": {
+    "line": null,
+    "result": "absent",
+    "note": "not cited in the pinned manuscript, so no entry is expected"
+   },
+   "defects": [],
+   "verdict": "ok",
+   "changes_counted": false
   },
-  "engineering_opportunities": [
+  {
+   "reason": "C19-R1",
+   "work_key": "doi:10.1002/cpe.6544",
+   "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2010.00330.pdf",
+   "sha256_expected": "f147a3e94c578a85b2a03dc0ac9b6216b11d6a2a6450030c66bb3edb453a9e9e",
+   "sha256_actual": "f147a3e94c578a85b2a03dc0ac9b6216b11d6a2a6450030c66bb3edb453a9e9e",
+   "hash_ok": true,
+   "text_method": "pdftotext",
+   "identity": {
+    "result": "ok",
+    "note": "arXiv:2010.00330v3 (25 Aug 2021); title and 13 authors match"
+   },
+   "locator": {
+    "result": "ok",
+    "pages": "PDF p.1 (abstract); PDF pp.4-6 (Sec 2, Table 1 on p.4, forward/backward on p.6); PDF pp.12-15 (Sec 5)",
+    "note": "Sec 5 overhead results continue to p.15 (Fig. 9)"
+   },
+   "numbers": [
     {
-      "title": "Per-revision provenance diff between song revisions",
-      "sources": [
-        {
-          "work_key": "doi:10.1002/cpe.3035",
-          "locator": "Sec 3.1, Algorithm 1 PDIFF (PDF pp.8-13)"
-        },
-        {
-          "work_key": "doi:10.1007/s10723-006-9055-3",
-          "locator": "Sec 4.2.1, Use Case 1, Technical Requirement 1 (printed pp.9-10)"
-        }
-      ],
-      "gap": "manuscript (Appendix I.3, lines 2165-2166) states the app version is stored per workspace, not per revision; code not checked",
-      "proposal": "Store app version, seed and plan hash per revision and add a CLI diff that reports the first diverging step between two revisions."
+     "field": "finding",
+     "value": "393",
+     "found": true,
+     "page": "1",
+     "note": "abstract; HPC cluster nodes, also p.12"
     },
     {
-      "title": "Transformation-robustness fixtures for the similarity screen",
-      "sources": [
-        {
-          "work_key": "arxiv:2107.09889",
-          "locator": "Sec 2 plagiarism types (PDF p.3); Table 3 (PDF p.7)"
-        }
-      ],
-      "gap": "manuscript says the screen was not tested; code not checked",
-      "proposal": "Add MGL fixtures with transposed, re-timed, segment-shuffled and melody-altered copies and report per-type flag rates of the screen."
+     "field": "finding",
+     "value": "946",
+     "found": true,
+     "page": "1",
+     "note": "abstract; GPUs, also p.12"
     },
     {
-      "title": "Keep a datasheet-style origin record for reference and licence labels",
-      "sources": [
-        {
-          "work_key": "doi:10.1145/3458723",
-          "locator": "Sec 3.3 and 3.6 (PDF pp.6-9)"
-        },
-        {
-          "work_key": "doi:10.1038/s42256-024-00878-8",
-          "locator": "Sec 2.3 Data Provenance Card; Sec 3.1, Table 2 (PDF pp.6-8)"
-        }
-      ],
-      "gap": "manuscript (line 2165) says reference and licence labels are user declarations checked only for form, and the C19-R3 reason says reference labels are discarded after the check; code not checked",
-      "proposal": "Persist each reference/licence declaration with declarer, source URL and date in the workspace and export it with the song."
+     "field": "finding",
+     "value": "<1%",
+     "found": true,
+     "page": "1",
+     "note": "abstract; Sec 5 reports 0.67% for setting D (p.14-15), measured on 8 workflows with 228 CPUs and 48 GPUs of that cluster"
     }
-  ]
+   ],
+   "quotes": [],
+   "entailment": {
+    "result": "ok",
+    "note": "Table 1 and p.6 define backward and forward queries; overhead below 1% as in abstract"
+   },
+   "directness": {
+    "recorded": "indirect",
+    "result": "ok",
+    "note": "scientific ML workflows"
+   },
+   "music_domain": {
+    "recorded": false,
+    "result": "ok",
+    "note": "Oil & Gas scientific ML"
+   },
+   "manuscript": [],
+   "not_cited": true,
+   "reference_entry": {
+    "line": null,
+    "result": "absent",
+    "note": "not cited in the pinned manuscript, so no entry is expected"
+   },
+   "defects": [],
+   "verdict": "ok",
+   "changes_counted": false
+  },
+  {
+   "reason": "C19-R2",
+   "work_key": "doi:10.1007/s42979-022-01220-y",
+   "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/yin2022-originality-report.pdf",
+   "sha256_expected": "063003340e64b678c13fe30074725c2194549fe11d00b4703f13270fb0aed8ac",
+   "sha256_actual": "063003340e64b678c13fe30074725c2194549fe11d00b4703f13270fb0aed8ac",
+   "hash_ok": true,
+   "text_method": "pdftotext",
+   "identity": {
+    "result": "ok",
+    "note": "SN Computer Science (2022) 3:340, title and 4 authors match"
+   },
+   "locator": {
+    "result": "ok",
+    "pages": "PDF p.1 (abstract); PDF pp.11-13 (Figs. 6-8); PDF pp.15-16 (Discussion)",
+    "note": "printed 'Page N of 18' equals PDF page"
+   },
+   "numbers": [],
+   "quotes": [],
+   "entailment": {
+    "result": "ok",
+    "note": "originality below the baseline 95% CI (abstract, p.13 for Fig. 8) supports that similarity screening detects potential overlap with the training corpus"
+   },
+   "directness": {
+    "recorded": "direct",
+    "result": "ok",
+    "note": "measures copying of generated music against its corpus"
+   },
+   "music_domain": {
+    "recorded": false,
+    "result": "defect",
+    "note": "record holds null; string quartets and MAESTRO piano music, so true"
+   },
+   "manuscript": [
+    {
+     "line": 695,
+     "sentence": "Similarity screens can flag near-literal overlap with stated references (Yin et al. 2022; Malandrino et al. 2022); but see Velardo et al. (2016): melodic similarity has no agreed definition or shared ground truth.",
+     "verdict": "ok",
+     "note": "originality report flags copying relative to the training corpus",
+     "fix": ""
+    },
+    {
+     "line": 2161,
+     "sentence": "Similarity measures can flag near-literal overlap with stated references (Yin et al. 2022; Malandrino et al. 2022), at an error rate we did not measure; but see Velardo et al. (2016): melodic similarity has no agreed definition or shared ground truth, so a flag is not proof of copying.",
+     "verdict": "ok",
+     "note": "citation split over lines 2161-2162",
+     "fix": ""
+    }
+   ],
+   "not_cited": false,
+   "reference_entry": {
+    "line": 849,
+    "result": "ok",
+    "note": "authors, year, title, SN Comput Sci 3:340, doi match"
+   },
+   "defects": [
+    {
+     "n": 1,
+     "field": "finding",
+     "line": null,
+     "severity": "minor",
+     "current": "An originality report built on symbolic similarity scores flagged that Music Transformer outputs fell below the corpus originality baseline and copied increasingly distinctive training excerpts at later epochs.",
+     "problem": "the growing distinctiveness of copied excerpts comes from musicological interpretation; p.13 says the cardinality score does not consider distinctiveness, so the report itself did not flag it",
+     "fix": "An originality report built on symbolic similarity scores flagged that Music Transformer outputs fell below the corpus originality baseline; the authors' musicological inspection of the matches found that borrowing became more verbatim and distinctive at later epochs, which the cardinality score itself does not register.",
+     "fix_kind": "replace_text",
+     "changes_counted": false
+    },
+    {
+     "n": 2,
+     "field": "music_domain",
+     "line": null,
+     "severity": "minor",
+     "current": "null",
+     "problem": "music_domain is unset (null) although the source's material and task are music (Classical string quartets and MAESTRO)",
+     "fix": "true",
+     "fix_kind": "replace_text",
+     "changes_counted": false
+    }
+   ],
+   "verdict": "minor",
+   "changes_counted": false
+  },
+  {
+   "reason": "C19-R2",
+   "work_key": "doi:10.1007/s10618-022-00835-2",
+   "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/malandrino2022.pdf",
+   "sha256_expected": "a1cf74b4e174c559f4ba5e593abdecac807e2d77ebe4b95d4161224164b44d91",
+   "sha256_actual": "a1cf74b4e174c559f4ba5e593abdecac807e2d77ebe4b95d4161224164b44d91",
+   "hash_ok": true,
+   "text_method": "pdftotext",
+   "identity": {
+    "result": "ok",
+    "note": "Data Mining and Knowledge Discovery, doi matches, title and 4 authors match; volume/pages not printed in the file"
+   },
+   "locator": {
+    "result": "ok",
+    "pages": "PDF pp.18-19 (Sec 5.1); PDF p.20 (Table 4); PDF pp.21-22 (Tables 5-6)",
+    "note": "164 cases on PDF p.9 (Sec 3.1 knowledge base)"
+   },
+   "numbers": [
+    {
+     "field": "finding",
+     "value": "22/25",
+     "found": true,
+     "page": "19",
+     "note": "AM correct on 22 of 25 plagiarism cases (88%)"
+    },
+    {
+     "field": "finding",
+     "value": "23/25",
+     "found": true,
+     "page": "20",
+     "note": "AM 2 false positives on 25 non-plagiarism cases (92%), i.e. 23 correct"
+    }
+   ],
+   "quotes": [],
+   "entailment": {
+    "result": "ok",
+    "note": "edit distance poorest on both sets (p.20); held-out cases from the Wikipedia dispute list not in the knowledge base; cutoffs of the comparison methods fitted on the knowledge base"
+   },
+   "directness": {
+    "recorded": "direct",
+    "result": "ok",
+    "note": ""
+   },
+   "music_domain": {
+    "recorded": false,
+    "result": "defect",
+    "note": "record holds null; melodic plagiarism detection, so true"
+   },
+   "manuscript": [
+    {
+     "line": 695,
+     "sentence": "Similarity screens can flag near-literal overlap with stated references (Yin et al. 2022; Malandrino et al. 2022); but see Velardo et al. (2016): melodic similarity has no agreed definition or shared ground truth.",
+     "verdict": "ok",
+     "note": "similarity meta-heuristic flags plagiarism cases with nonzero errors",
+     "fix": ""
+    },
+    {
+     "line": 2162,
+     "sentence": "Similarity measures can flag near-literal overlap with stated references (Yin et al. 2022; Malandrino et al. 2022), at an error rate we did not measure; but see Velardo et al. (2016): melodic similarity has no agreed definition or shared ground truth, so a flag is not proof of copying.",
+     "verdict": "ok",
+     "note": "citation split over lines 2161-2162; 'error rate we did not measure' refers to MidiGenesis",
+     "fix": ""
+    }
+   ],
+   "not_cited": false,
+   "reference_entry": {
+    "line": 809,
+    "result": "ok",
+    "note": "authors, year, title, journal, doi match"
+   },
+   "defects": [
+    {
+     "n": 1,
+     "field": "music_domain",
+     "line": null,
+     "severity": "minor",
+     "current": "null",
+     "problem": "music_domain is unset (null) although the source's material and task are music (melodies from music plagiarism cases)",
+     "fix": "true",
+     "fix_kind": "replace_text",
+     "changes_counted": false
+    }
+   ],
+   "verdict": "minor",
+   "changes_counted": false
+  },
+  {
+   "reason": "C19-R2",
+   "work_key": "arxiv:2107.09889",
+   "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/C19-R2-bmmdet.pdf",
+   "sha256_expected": "da00083d4cf57160b3f0a976c41bae805afe09eba7609b9cb82cc5efd63b0cd0",
+   "sha256_actual": "da00083d4cf57160b3f0a976c41bae805afe09eba7609b9cb82cc5efd63b0cd0",
+   "hash_ok": true,
+   "text_method": "pdftotext",
+   "identity": {
+    "result": "ok",
+    "note": "arXiv:2107.09889v2 (2 Jul 2023), title and 6 authors match"
+   },
+   "locator": {
+    "result": "ok",
+    "pages": "PDF p.3 (Sec 2 types); PDF p.5 (Sec 4.1-4.2); PDF p.6 (Table 1); PDF p.7 (Table 3)",
+    "note": "accuracy defined as top-1 ranking on p.5"
+   },
+   "numbers": [
+    {
+     "field": "finding",
+     "value": "1.00",
+     "found": true,
+     "page": "7",
+     "note": "Table 3 Transposition (segment shuffle), all methods"
+    },
+    {
+     "field": "finding",
+     "value": "0.82-0.98",
+     "found": true,
+     "page": "7",
+     "note": "Table 3 Pitch Shifts, four baselines"
+    },
+    {
+     "field": "finding",
+     "value": "0.04-0.14",
+     "found": true,
+     "page": "7",
+     "note": "Table 3 Melody Change, four baselines"
+    },
+    {
+     "field": "finding",
+     "value": "0.33",
+     "found": true,
+     "page": "7",
+     "note": "Table 3 Melody Change, BMM-Det"
+    },
+    {
+     "field": "finding",
+     "value": "29",
+     "found": true,
+     "page": "5",
+     "note": "real-life pairs, Sec 4.1"
+    },
+    {
+     "field": "finding",
+     "value": "0.655-0.759",
+     "found": true,
+     "page": "6",
+     "note": "Table 1 Real-life accuracy, baselines (Ukkonen 0.759 per text)"
+    },
+    {
+     "field": "entailment",
+     "value": "0.90-0.96",
+     "found": true,
+     "page": "7",
+     "note": "Table 3 Duration Variance, four baselines"
+    },
+    {
+     "field": "limitations",
+     "value": "top-1",
+     "found": true,
+     "page": "5",
+     "note": "correct if ranked first"
+    },
+    {
+     "field": "limitations",
+     "value": "80%",
+     "found": true,
+     "page": "5",
+     "note": "80% of MPD-Set tunes BMM-Det, not the baselines"
+    },
+    {
+     "field": "counterevidence",
+     "value": "0.90-0.96",
+     "found": true,
+     "page": "7",
+     "note": "Table 3 Duration Variance"
+    },
+    {
+     "field": "counterevidence",
+     "value": "0.33",
+     "found": true,
+     "page": "7",
+     "note": "Table 3 Melody Change, BMM-Det"
+    }
+   ],
+   "quotes": [],
+   "entailment": {
+    "result": "ok",
+    "note": "narrowed clause follows from Table 3; the quoted 'error rate unmeasured' in limitations quotes the C19-R2 reason, not the source; Sec 4.3 text swap (1.00 vs 0.98) confirmed on p.8"
+   },
+   "directness": {
+    "recorded": "direct",
+    "result": "ok",
+    "note": ""
+   },
+   "music_domain": {
+    "recorded": true,
+    "result": "ok",
+    "note": "symbolic melody plagiarism"
+   },
+   "manuscript": [
+    {
+     "line": 848,
+     "sentence": "- Yin-Cheng Yeh, Wen-Yi Hsiao, Satoru Fukayama, Tetsuro Kitahara, Benjamin Genchel, Hao-Min Liu, et al. (2021). Automatic melody harmonization with triad chords: A comparative study. ...",
+     "verdict": "false_match",
+     "note": "reference entry of Yeh et al. 2021; co-author Liu, different work",
+     "fix": ""
+    }
+   ],
+   "not_cited": true,
+   "reference_entry": {
+    "line": null,
+    "result": "absent",
+    "note": "not cited in the pinned manuscript, so no entry is expected"
+   },
+   "defects": [
+    {
+     "n": 1,
+     "field": "limitations",
+     "line": null,
+     "severity": "minor",
+     "current": "Accuracy is top-1 source ranking, not a flag at a threshold, and both test sets are positives only, so no false-positive rate exists (consistent with 'error rate unmeasured'); melody-change cases are model-generated (MuseMorphose VAE) alterations the authors say may not legally count as plagiarism; per-type n in Table 3 not stated; baselines tuned on 80% of MPD-Set; Sec 4.3 text swaps BMM-Det's pitch-shift and duration figures (Table 3 used); preprint, method authors evaluate; not the MidiGenesis screen.",
+     "problem": "p.5 says 80% of MPD-Set tunes BMM-Det; for the baselines the paper says only that their hyperparameter was tuned, without naming the data",
+     "fix": "Accuracy is top-1 source ranking, not a flag at a threshold, and both test sets are positives only, so no false-positive rate exists (consistent with 'error rate unmeasured'); melody-change cases are model-generated (MuseMorphose VAE) alterations the authors say may not legally count as plagiarism; per-type n in Table 3 not stated; BMM-Det tuned on 80% of MPD-Set and each baseline's hyperparameter tuned on data the paper does not state; Sec 4.3 text swaps BMM-Det's pitch-shift and duration figures (Table 3 used); preprint, method authors evaluate; not the MidiGenesis screen.",
+     "fix_kind": "replace_text",
+     "changes_counted": false
+    }
+   ],
+   "verdict": "minor",
+   "changes_counted": false
+  },
+  {
+   "reason": "C19-R3",
+   "work_key": "doi:10.1038/s42256-024-00878-8",
+   "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/ax-2310.16787.pdf",
+   "sha256_expected": "6766e913dad8c29ca0624d95a115d17f75cd3869ddb32ffa0aa1400db6a5f6df",
+   "sha256_actual": "6766e913dad8c29ca0624d95a115d17f75cd3869ddb32ffa0aa1400db6a5f6df",
+   "hash_ok": true,
+   "text_method": "pdftotext",
+   "identity": {
+    "result": "ok",
+    "note": "arXiv:2310.16787v3 read; preprint title 'The Data Provenance Initiative: A Large Scale Audit of Dataset Licensing & Attribution in AI' differs from the published NMI title as expected; 17 authors match"
+   },
+   "locator": {
+    "result": "ok",
+    "pages": "PDF pp.3-6 (Sec 2); PDF pp.7-8 (Sec 3.1); PDF p.8 (Table 2)",
+    "note": ""
+   },
+   "numbers": [
+    {
+     "field": "finding",
+     "value": "1,800+",
+     "found": true,
+     "page": "1",
+     "note": "abstract '1800+ text datasets'; Table 2 total 1858"
+    },
+    {
+     "field": "finding",
+     "value": "69-72%",
+     "found": true,
+     "page": "8",
+     "note": "Table 2 and Sec 3.1 text"
+    },
+    {
+     "field": "finding",
+     "value": "30%",
+     "found": true,
+     "page": "8",
+     "note": "Sec 3.1: protocol yields 30% Unspecified; also p.2 'from 72%+ to 30%'"
+    }
+   ],
+   "quotes": [
+    {
+     "field": "finding",
+     "text": "unspecified",
+     "found": true,
+     "page": "8"
+    }
+   ],
+   "entailment": {
+    "result": "ok",
+    "note": "Sec 3.1 also reports aggregator licences too permissive in 16-29% of cases, matching 'often wrong'"
+   },
+   "directness": {
+    "recorded": "indirect",
+    "result": "ok",
+    "note": "text datasets"
+   },
+   "music_domain": {
+    "recorded": false,
+    "result": "ok",
+    "note": "record holds null (unset); read as false, which is correct: text fine-tuning datasets"
+   },
+   "manuscript": [],
+   "not_cited": true,
+   "reference_entry": {
+    "line": null,
+    "result": "absent",
+    "note": "not cited in the pinned manuscript, so no entry is expected"
+   },
+   "defects": [],
+   "verdict": "ok",
+   "changes_counted": false
+  },
+  {
+   "reason": "C19-R3",
+   "work_key": "doi:10.1145/3458723",
+   "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/ax-1803.09010.pdf",
+   "sha256_expected": "c7f595988ee2c109631d5173fdae37ff1774c68ec17add51bd012f2a6e8792d0",
+   "sha256_actual": "c7f595988ee2c109631d5173fdae37ff1774c68ec17add51bd012f2a6e8792d0",
+   "hash_ok": true,
+   "text_method": "pdftotext",
+   "identity": {
+    "result": "ok",
+    "note": "arXiv:1803.09010v8 (1 Dec 2021), title and 7 authors match; CACM version not in file"
+   },
+   "locator": {
+    "result": "ok",
+    "pages": "PDF pp.6-8 (Sec 3.3); PDF p.9 (Sec 3.6)",
+    "note": "Sec 3.6 asks about copyright/IP licence and terms of use"
+   },
+   "numbers": [],
+   "quotes": [],
+   "entailment": {
+    "result": "ok",
+    "note": "p.1 proposes that every dataset be accompanied with a datasheet"
+   },
+   "directness": {
+    "recorded": "indirect",
+    "result": "ok",
+    "note": "proposal, no measured effect"
+   },
+   "music_domain": {
+    "recorded": false,
+    "result": "ok",
+    "note": "record holds null (unset); read as false, which is correct: general ML datasets"
+   },
+   "manuscript": [],
+   "not_cited": true,
+   "reference_entry": {
+    "line": null,
+    "result": "absent",
+    "note": "not cited in the pinned manuscript, so no entry is expected"
+   },
+   "defects": [],
+   "verdict": "ok",
+   "changes_counted": false
+  },
+  {
+   "reason": "C19-R3",
+   "work_key": "doi:10.1609/aies.v8i1.36528",
+   "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/agnew2025-soundcheck-aies.pdf",
+   "sha256_expected": "fa0e2b3a684eb9724939fd7f0159501bc04ece616b8777203a60fb86e784c84d",
+   "sha256_actual": "fa0e2b3a684eb9724939fd7f0159501bc04ece616b8777203a60fb86e784c84d",
+   "hash_ok": true,
+   "text_method": "pdftotext",
+   "identity": {
+    "result": "ok",
+    "note": "AIES 2025 proceedings PDF, title and 9 authors match; printed pp.26-40"
+   },
+   "locator": {
+    "result": "off_by_one",
+    "pages": "PDF p.3 (printed p.28) Sec 3.1; PDF p.4 (printed p.29) Table 1; PDF p.6 (printed p.31) Sec 4.3",
+    "note": "Table 1 is on printed p.29, not p.28"
+   },
+   "numbers": [
+    {
+     "field": "finding",
+     "value": "175",
+     "found": true,
+     "page": "28",
+     "note": "printed p.28, Sec 3"
+    },
+    {
+     "field": "finding",
+     "value": "61",
+     "found": true,
+     "page": "29",
+     "note": "Table 1 music row (checked on page image)"
+    },
+    {
+     "field": "finding",
+     "value": "36%",
+     "found": true,
+     "page": "29",
+     "note": "Table 1 music scraped"
+    },
+    {
+     "field": "finding",
+     "value": "33%",
+     "found": true,
+     "page": "29",
+     "note": "Table 1 music likely infringing, 'conservative estimate' in caption"
+    }
+   ],
+   "quotes": [],
+   "entailment": {
+    "result": "ok",
+    "note": "Sec 4.3 traces Lakh to the Echo Nest licence via the Million Song Dataset"
+   },
+   "directness": {
+    "recorded": "direct",
+    "result": "ok",
+    "note": "the audit itself traces music dataset licences"
+   },
+   "music_domain": {
+    "recorded": false,
+    "result": "defect",
+    "note": "record holds null; the cited material is music datasets including Lakh MIDI, so true"
+   },
+   "manuscript": [],
+   "not_cited": true,
+   "reference_entry": {
+    "line": null,
+    "result": "absent",
+    "note": "not cited in the pinned manuscript, so no entry is expected"
+   },
+   "defects": [
+    {
+     "n": 1,
+     "field": "locator",
+     "line": null,
+     "severity": "minor",
+     "current": "Sec 3.1 and Table 1 (p. 28); Sec 4.3 'Audio Datasets Licensing' (p. 31)",
+     "problem": "Table 1 is on printed p.29 (PDF p.4); Sec 3.1 starts on p.28",
+     "fix": "Sec 3.1 (p. 28) and Table 1 (p. 29); Sec 4.3 'Audio Datasets Licensing' (p. 31)",
+     "fix_kind": "replace_locator",
+     "changes_counted": false
+    },
+    {
+     "n": 2,
+     "field": "finding",
+     "line": null,
+     "severity": "minor",
+     "current": "Two authors reviewed the documentation of 175 audio datasets; of 61 music datasets 36% were scraped and a conservative 33% were judged likely copyright-infringing. Licence tracing showed, for example, that Lakh MIDI inherits the non-commercial Echo Nest licence through the Million Song Dataset, while FMA and Jamendo carry per-item Creative Commons terms.",
+     "problem": "the source says FMA and Jamendo data are covered by several Creative Commons and other licences; it does not say the terms are per item",
+     "fix": "Two authors reviewed the documentation of 175 audio datasets; of 61 music datasets 36% were scraped and a conservative 33% were judged likely copyright-infringing. Licence tracing showed, for example, that Lakh MIDI inherits the non-commercial Echo Nest licence through the Million Song Dataset, while FMA and Jamendo data fall under several Creative Commons and other licences, many barring commercial use or derivatives.",
+     "fix_kind": "replace_text",
+     "changes_counted": false
+    },
+    {
+     "n": 3,
+     "field": "music_domain",
+     "line": null,
+     "severity": "minor",
+     "current": "null",
+     "problem": "music_domain is unset (null) although the source's material and task are music (61 music datasets and Lakh MIDI)",
+     "fix": "true",
+     "fix_kind": "replace_text",
+     "changes_counted": false
+    }
+   ],
+   "verdict": "minor",
+   "changes_counted": false
+  },
+  {
+   "reason": "C19-R3",
+   "work_key": "arxiv:2105.05241",
+   "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2105.05241.pdf",
+   "sha256_expected": "7f8c4367aab5c98542e85345490b7ff6a9f1ea1d49084464edaf0664e3751f41",
+   "sha256_actual": "7f8c4367aab5c98542e85345490b7ff6a9f1ea1d49084464edaf0664e3751f41",
+   "hash_ok": true,
+   "text_method": "pdftotext",
+   "identity": {
+    "result": "ok",
+    "note": "arXiv:2105.05241v1 (11 May 2021), title and 2 authors match"
+   },
+   "locator": {
+    "result": "ok",
+    "pages": "PDF p.1 (abstract); PDF pp.6-7 (Sec 4.2); PDF pp.9-10 (Sec 4.3)",
+    "note": "printed page numbers equal PDF pages; Sec 4.3 starts p.9"
+   },
+   "numbers": [
+    {
+     "field": "finding",
+     "value": "7,185",
+     "found": true,
+     "page": "6",
+     "note": "Sec 4.2.2; also p.2"
+    },
+    {
+     "field": "finding",
+     "value": "11,038",
+     "found": true,
+     "page": "6",
+     "note": "Sec 4.2.2"
+    }
+   ],
+   "quotes": [],
+   "entailment": {
+    "result": "ok",
+    "note": "Sec 4.2.9 lists copyright notices restricting redistribution; abstract notes little to no prior documentation"
+   },
+   "directness": {
+    "recorded": "indirect",
+    "result": "ok",
+    "note": "text corpus"
+   },
+   "music_domain": {
+    "recorded": false,
+    "result": "ok",
+    "note": "BookCorpus text"
+   },
+   "manuscript": [],
+   "not_cited": true,
+   "reference_entry": {
+    "line": null,
+    "result": "absent",
+    "note": "not cited in the pinned manuscript, so no entry is expected"
+   },
+   "defects": [],
+   "verdict": "ok",
+   "changes_counted": false
+  },
+  {
+   "reason": "C19-R4",
+   "work_key": "doi:10.1007/s11023-007-9066-2",
+   "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/ritchie2007.pdf",
+   "sha256_expected": "e98f5d3020b47383ec977ea8f44a1985918192e9fb7b3a26a8804db17544dc25",
+   "sha256_actual": "e98f5d3020b47383ec977ea8f44a1985918192e9fb7b3a26a8804db17544dc25",
+   "hash_ok": true,
+   "text_method": "pdftotext",
+   "identity": {
+    "result": "ok",
+    "note": "author copy with own numbering; header 'Minds & Machines (2007) 17:67-99', single author matches"
+   },
+   "locator": {
+    "result": "ok",
+    "pages": "PDF pp.6-8 ('Essential Properties', untypicality); PDF pp.11-13 (Criteria 1-8a)",
+    "note": ""
+   },
+   "numbers": [],
+   "quotes": [],
+   "entailment": {
+    "result": "ok",
+    "note": "typicality and value ratings are separate; Criteria 5-8 combine untypical with high-valued items"
+   },
+   "directness": {
+    "recorded": "indirect",
+    "result": "ok",
+    "note": "conceptual framework"
+   },
+   "music_domain": {
+    "recorded": false,
+    "result": "ok",
+    "note": "record holds null (unset); read as false, which is correct: general framework for creative programs"
+   },
+   "manuscript": [],
+   "not_cited": true,
+   "reference_entry": {
+    "line": null,
+    "result": "absent",
+    "note": "not cited in the pinned manuscript, so no entry is expected"
+   },
+   "defects": [],
+   "verdict": "ok",
+   "changes_counted": false
+  },
+  {
+   "reason": "C19-R4",
+   "work_key": "arxiv:2405.00492",
+   "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/ax-2405.00492.pdf",
+   "sha256_expected": "67766250b5059f0009ca9f70c5bb0a4449c058cf8a50fe94cf7882a5a7d66acb",
+   "sha256_actual": "67766250b5059f0009ca9f70c5bb0a4449c058cf8a50fe94cf7882a5a7d66acb",
+   "hash_ok": true,
+   "text_method": "pdftotext",
+   "identity": {
+    "result": "ok",
+    "note": "arXiv:2405.00492v1 (1 May 2024), title and 4 authors match"
+   },
+   "locator": {
+    "result": "ok",
+    "pages": "PDF p.1 (abstract); PDF pp.5-6 (Results, human evaluation)",
+    "note": ""
+   },
+   "numbers": [],
+   "quotes": [],
+   "entailment": {
+    "result": "ok",
+    "note": "abstract: weakly correlated with novelty, moderately with incoherence, no relation to cohesion or typicality"
+   },
+   "directness": {
+    "recorded": "indirect",
+    "result": "ok",
+    "note": "LLM stories"
+   },
+   "music_domain": {
+    "recorded": false,
+    "result": "ok",
+    "note": "record holds null (unset); read as false, which is correct: text narratives"
+   },
+   "manuscript": [],
+   "not_cited": true,
+   "reference_entry": {
+    "line": null,
+    "result": "absent",
+    "note": "not cited in the pinned manuscript, so no entry is expected"
+   },
+   "defects": [],
+   "verdict": "ok",
+   "changes_counted": false
+  },
+  {
+   "reason": "C19-R4",
+   "work_key": "doi:10.3389/fnins.2017.00147",
+   "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/madison2017-fnins-2017-00147.pdf",
+   "sha256_expected": "287406325a9c51b7cd1c15ba35f7e7c0a46a1a72e0f8d7f4b32bc9f78ad88c44",
+   "sha256_actual": "287406325a9c51b7cd1c15ba35f7e7c0a46a1a72e0f8d7f4b32bc9f78ad88c44",
+   "hash_ok": true,
+   "text_method": "pdftotext",
+   "identity": {
+    "result": "ok",
+    "note": "Front. Neurosci. 11:147 (2017) publisher PDF, title and 2 authors match"
+   },
+   "locator": {
+    "result": "ok",
+    "pages": "PDF p.6 (printed p.6) ANOVA; PDF p.8 (printed p.8) regression and General Discussion",
+    "note": ""
+   },
+   "numbers": [
+    {
+     "field": "finding",
+     "value": "40",
+     "found": true,
+     "page": "1",
+     "note": "40 music examples, abstract"
+    },
+    {
+     "field": "finding",
+     "value": "28",
+     "found": true,
+     "page": "1",
+     "note": "28 presentations, abstract; about 4 weeks"
+    },
+    {
+     "field": "finding",
+     "value": "F(3,42) = 12.35",
+     "found": true,
+     "page": "6",
+     "note": ""
+    },
+    {
+     "field": "finding",
+     "value": "p < .00001",
+     "found": true,
+     "page": "6",
+     "note": ""
+    },
+    {
+     "field": "counterevidence",
+     "value": "Four of 15",
+     "found": true,
+     "page": "6",
+     "note": "4 out of 15 participants, decline at 19 or 28 presentations for the two lowest complexity levels, not significant"
+    }
+   ],
+   "quotes": [],
+   "entailment": {
+    "result": "ok",
+    "note": "liking rose monotonically with familiarity; supports that novelty cannot stand in for merit, not the non-monotonic part, as limitations note"
+   },
+   "directness": {
+    "recorded": "direct",
+    "result": "ok",
+    "note": ""
+   },
+   "music_domain": {
+    "recorded": false,
+    "result": "defect",
+    "note": "record holds null; listening study of music excerpts, so true"
+   },
+   "manuscript": [],
+   "not_cited": true,
+   "reference_entry": {
+    "line": null,
+    "result": "absent",
+    "note": "not cited in the pinned manuscript, so no entry is expected"
+   },
+   "defects": [
+    {
+     "n": 1,
+     "field": "music_domain",
+     "line": null,
+     "severity": "minor",
+     "current": "null",
+     "problem": "music_domain is unset (null) although the source's material and task are music (listening ratings of music excerpts)",
+     "fix": "true",
+     "fix_kind": "replace_text",
+     "changes_counted": false
+    }
+   ],
+   "verdict": "minor",
+   "changes_counted": false
+  },
+  {
+   "reason": "C19-R4",
+   "work_key": "doi:10.1140/epjds/s13688-023-00377-7",
+   "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/epjds2023-novelty.pdf",
+   "sha256_expected": "f2bdd22db2eb69bf9f75cfb5662debdc47c856dce2d05aac405007e1ff522833",
+   "sha256_actual": "f2bdd22db2eb69bf9f75cfb5662debdc47c856dce2d05aac405007e1ff522833",
+   "hash_ok": true,
+   "text_method": "pdftotext",
+   "identity": {
+    "result": "ok",
+    "note": "EPJ Data Science (2023) 12:3, title and 2 authors match"
+   },
+   "locator": {
+    "result": "ok",
+    "pages": "PDF p.3 (Sec 1); PDF pp.14-15 (Sec 6 Results, Figs. 5-6)",
+    "note": "printed 'Page N of 25' equals PDF page"
+   },
+   "numbers": [
+    {
+     "field": "finding",
+     "value": "14,248",
+     "found": true,
+     "page": "6",
+     "note": "Sec 4 Data"
+    }
+   ],
+   "quotes": [],
+   "entailment": {
+    "result": "ok",
+    "note": "p.14: success probability rises with novelty to a peak, then declines, for both MIR and lyric novelty"
+   },
+   "directness": {
+    "recorded": "direct",
+    "result": "ok",
+    "note": ""
+   },
+   "music_domain": {
+    "recorded": true,
+    "result": "ok",
+    "note": ""
+   },
+   "manuscript": [],
+   "not_cited": true,
+   "reference_entry": {
+    "line": null,
+    "result": "absent",
+    "note": "not cited in the pinned manuscript, so no entry is expected"
+   },
+   "defects": [],
+   "verdict": "ok",
+   "changes_counted": false
+  },
+  {
+   "reason": "C19-R4",
+   "work_key": "doi:10.1038/s41598-024-70027-z",
+   "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/scirep2024-liking-creativity.pdf",
+   "sha256_expected": "1e3934d5eaa9a9de36b7a8de215da6095340cc00ea3ed3a3e8ad23337e856fbb",
+   "sha256_actual": "1e3934d5eaa9a9de36b7a8de215da6095340cc00ea3ed3a3e8ad23337e856fbb",
+   "hash_ok": true,
+   "text_method": "pdftotext",
+   "identity": {
+    "result": "ok",
+    "note": "Scientific Reports, title and 5 authors match"
+   },
+   "locator": {
+    "result": "ok",
+    "pages": "PDF p.1 (abstract); PDF p.7 (Results)",
+    "note": ""
+   },
+   "numbers": [
+    {
+     "field": "finding",
+     "value": "F(1,39)=21.97",
+     "found": true,
+     "page": "7",
+     "note": "source 21.967; linear 6.660 in locator"
+    }
+   ],
+   "quotes": [],
+   "entailment": {
+    "result": "ok",
+    "note": "40 non-musicians, IDyOM note probabilities, inverted U (abstract, p.7)"
+   },
+   "directness": {
+    "recorded": "direct",
+    "result": "ok",
+    "note": ""
+   },
+   "music_domain": {
+    "recorded": true,
+    "result": "ok",
+    "note": ""
+   },
+   "manuscript": [],
+   "not_cited": true,
+   "reference_entry": {
+    "line": null,
+    "result": "absent",
+    "note": "not cited in the pinned manuscript, so no entry is expected"
+   },
+   "defects": [],
+   "verdict": "ok",
+   "changes_counted": false
+  },
+  {
+   "reason": "C19-R4",
+   "work_key": "doi:10.3389/fpsyg.2023.1175682",
+   "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/fpsyg2023-liking-predictability.pdf",
+   "sha256_expected": "cb20ba6c6e0fe214e01d5413f5d1cab89c135a95d1c33b8a1c99880bbf75e462",
+   "sha256_actual": "cb20ba6c6e0fe214e01d5413f5d1cab89c135a95d1c33b8a1c99880bbf75e462",
+   "hash_ok": true,
+   "text_method": "pdftotext",
+   "identity": {
+    "result": "ok",
+    "note": "Front. Psychol. 14:1175682 (2023), title and 4 authors match"
+   },
+   "locator": {
+    "result": "ok",
+    "pages": "PDF p.1 (abstract); PDF pp.5-6 (Results, Fig. 4 on p.6)",
+    "note": ""
+   },
+   "numbers": [],
+   "quotes": [],
+   "entailment": {
+    "result": "ok",
+    "note": "quadratic fits better than linear (p.5); context shifts liking and predictability (abstract)"
+   },
+   "directness": {
+    "recorded": "direct",
+    "result": "ok",
+    "note": ""
+   },
+   "music_domain": {
+    "recorded": true,
+    "result": "ok",
+    "note": ""
+   },
+   "manuscript": [],
+   "not_cited": true,
+   "reference_entry": {
+    "line": null,
+    "result": "absent",
+    "note": "not cited in the pinned manuscript, so no entry is expected"
+   },
+   "defects": [],
+   "verdict": "ok",
+   "changes_counted": false
+  },
+  {
+   "reason": "C19-R4",
+   "work_key": "doi:10.31234/osf.io/wtd8n",
+   "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/psyarxiv-wtd8n.docx",
+   "sha256_expected": "ae3ce16c2968f145fed512a68b5c276d64cd36facc6bfa8e4107928a1f4bcc27",
+   "sha256_actual": "ae3ce16c2968f145fed512a68b5c276d64cd36facc6bfa8e4107928a1f4bcc27",
+   "hash_ok": true,
+   "text_method": "docx_text",
+   "identity": {
+    "result": "ok",
+    "note": "accepted manuscript (docx, PsyArXiv), title and 6 authors match, marked accepted in Creativity Research Journal; text read from the docx XML (no page numbers, text_method has no docx value)"
+   },
+   "locator": {
+    "result": "ok",
+    "pages": "docx paragraphs [35] (abstract), [97]-[101] (Independence of Novelty and Value: Implications), [103]-[106] (explained variance argument)",
+    "note": "no pagination in the docx"
+   },
+   "numbers": [
+    {
+     "field": "finding",
+     "value": "79%",
+     "found": true,
+     "page": "docx para [106]",
+     "note": "Acar et al. 2017"
+    },
+    {
+     "field": "finding",
+     "value": "3%",
+     "found": true,
+     "page": "docx para [106]",
+     "note": "other criteria including value"
+    }
+   ],
+   "quotes": [],
+   "entailment": {
+    "result": "ok",
+    "note": "para [100]: novelty and value largely independent; para [106]: novelty ratings of everyday objects explain creativity judgements"
+   },
+   "directness": {
+    "recorded": "indirect",
+    "result": "ok",
+    "note": "review of product creativity judgements"
+   },
+   "music_domain": {
+    "recorded": false,
+    "result": "ok",
+    "note": "everyday products and ideas"
+   },
+   "manuscript": [],
+   "not_cited": true,
+   "reference_entry": {
+    "line": null,
+    "result": "absent",
+    "note": "not cited in the pinned manuscript, so no entry is expected"
+   },
+   "defects": [
+    {
+     "n": 1,
+     "field": "counterevidence",
+     "line": null,
+     "severity": "minor",
+     "current": "Everyday products and ideas, not music; review by proponents of a novelty-only definition; accepted manuscript (docx) read.",
+     "problem": "counterevidence repeats the limitations text instead of stating counterevidence",
+     "fix": "The authors note that Simonton (2017) argues novelty and value can be combined into one creativity score; they answer this conceptually and report no data against the independence of novelty and value.",
+     "fix_kind": "replace_text",
+     "changes_counted": false
+    }
+   ],
+   "verdict": "minor",
+   "changes_counted": false
+  }
+ ],
+ "totals": {
+  "links": 17,
+  "ok": 11,
+  "minor": 6,
+  "major": 0,
+  "hash_failed": 0,
+  "changes_counted": 0,
+  "manuscript_checks": 5,
+  "manuscript_non_ok": 0
+ },
+ "engineering_opportunities": [
+  {
+   "title": "Per-revision provenance diff between song revisions",
+   "sources": [
+    {
+     "work_key": "doi:10.1002/cpe.3035",
+     "locator": "Sec 3.1, Algorithm 1 PDIFF (PDF pp.8-13)"
+    },
+    {
+     "work_key": "doi:10.1007/s10723-006-9055-3",
+     "locator": "Sec 4.2.1, Use Case 1, Technical Requirement 1 (printed pp.9-10)"
+    }
+   ],
+   "gap": "manuscript (Appendix I.3, lines 2165-2166) states the app version is stored per workspace, not per revision; code not checked",
+   "proposal": "Store app version, seed and plan hash per revision and add a CLI diff that reports the first diverging step between two revisions."
+  },
+  {
+   "title": "Transformation-robustness fixtures for the similarity screen",
+   "sources": [
+    {
+     "work_key": "arxiv:2107.09889",
+     "locator": "Sec 2 plagiarism types (PDF p.3); Table 3 (PDF p.7)"
+    }
+   ],
+   "gap": "manuscript says the screen was not tested; code not checked",
+   "proposal": "Add MGL fixtures with transposed, re-timed, segment-shuffled and melody-altered copies and report per-type flag rates of the screen."
+  },
+  {
+   "title": "Keep a datasheet-style origin record for reference and licence labels",
+   "sources": [
+    {
+     "work_key": "doi:10.1145/3458723",
+     "locator": "Sec 3.3 and 3.6 (PDF pp.6-9)"
+    },
+    {
+     "work_key": "doi:10.1038/s42256-024-00878-8",
+     "locator": "Sec 2.3 Data Provenance Card; Sec 3.1, Table 2 (PDF pp.6-8)"
+    }
+   ],
+   "gap": "manuscript (line 2165) says reference and licence labels are user declarations checked only for form, and the C19-R3 reason says reference labels are discarded after the check; code not checked",
+   "proposal": "Persist each reference/licence declaration with declarer, source URL and date in the workspace and export it with the song."
+  }
+ ]
 }
