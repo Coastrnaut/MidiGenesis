@@ -44,7 +44,7 @@ instead of three verifiers after all six reports; independence is unchanged (no 
 **Goal**: every major objection answered in the argument; strength recorded. **Independent test**: objections.md has
 an answer type for every major objection; claim-strength.md has 20 before/after rows.
 
-- [ ] T017 [US4] Merge duplicate objections into `peer-review/objections.md` (id, reviewers, target, severity, verified basis, answer type, change)
+- [x] T017 [US4] Merge duplicate objections into `peer-review/objections.md` (id, reviewers, target, severity, verified basis, answer type, change)
 - [ ] T018 [US4] Add verified support links and contrary entries to `lit/CXX.json` (links with the round-15 reviewer; contrary entries with bearing and redteam_note "RP-179 <objection id>")
 - [ ] T019 [US4] Answer every major objection in `lit/CXX.json` (revised_text or revised_claim where narrowed, wording_log entry, redteam_response or review_response note)
 - [ ] T020 [US4] Run `python -I tools/integrate.py`; fix any error; confirm new links count only with round-15 entries
