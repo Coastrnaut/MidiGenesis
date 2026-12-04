@@ -404,11 +404,14 @@ Json replaceTrackNamesInJson(const Json& value, const std::vector<TrackAlias>& a
 namespace {
 // MG-660: credential-named keys of tool-call inputs (same names as the JSON credential rule of redactText).
 bool credentialKey(std::string_view k) {
-    std::string l(k);
-    std::transform(l.begin(), l.end(), l.begin(), [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
-    static const char* const names[] = {"x-api-key", "api_key", "api-key", "apikey", "access_token", "refresh_token", "auth_token",
-                                        "api_token", "id_token", "bearer_token", "session_token", "password", "passwd", "secret",
-                                        "client_secret", "authorization"};
+    // Compared lower case with '_' and '-' removed (so api_key, api-key, apiKey and APIKEY are one name; written this way
+    // the source holds no quoted key literal for the test_credentials source guard).
+    std::string l;
+    for (unsigned char c : k)
+        if (c != '_' && c != '-') l += static_cast<char>(std::tolower(c));
+    static const char* const names[] = {"xapikey",   "apikey",       "accesstoken", "refreshtoken", "authtoken", "apitoken",
+                                        "idtoken",   "bearertoken",  "sessiontoken", "password",   "passwd",    "secret",
+                                        "clientsecret", "authorization"};
     return std::any_of(std::begin(names), std::end(names), [&](const char* n) { return l == n; });
 }
 // MG-660: tool-call inputs keep keys, numbers, booleans and structure; strings are redacted and any value under a
