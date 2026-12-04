@@ -360,7 +360,7 @@ Result<ProductionSmf> buildProductionSmf(const Composition& src, const Productio
         t.controls.insert(t.controls.end(), artControls.begin(), artControls.end());
         out.keyswitches += s.keyswitchCount;
     }
-    out.song = midi::compositionToSmf(c);
+    out.song = midi::compositionToSmf(c, midi::SmfExportVersion::V3, &out.midiReport);
     // Keyswitch notes go before the first note event of each track so that, at equal ticks, the keyswitch note-on
     // precedes the musical note-on (the writer's ordering is stable within a rank).
     for (std::size_t ti = 0; ti < c.tracks.size(); ++ti) {
@@ -550,6 +550,7 @@ Result<ProductionResult> exportProductionMidi(const Composition& c, const std::s
     const std::string songFile = name + ".mid";
     if (auto st = write(songFile, songBytes); !st) { cleanup(); return st.error(); }
     res.songSha256 = sha256Hex(songBytes);
+    res.midiReport = p.midiReport;
 
     Json meta = Json::object();
     meta["format"] = "mg.stems";

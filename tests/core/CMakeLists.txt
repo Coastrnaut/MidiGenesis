@@ -128,6 +128,18 @@ target_link_libraries(r6_export_drop_report_check PRIVATE mg_core)
 mg_apply_flags(r6_export_drop_report_check)
 add_test(NAME core.r6_export_drop_report COMMAND mg_core_tests r6_export_drop_report_check)
 set_tests_properties(core.r6_export_drop_report PROPERTIES PASS_REGULAR_EXPRESSION "r6_export_drop_report_check: OK")
+# MG-830 (R6-254, RP-178 F3-01/F3-02): MIDI import keeps markers as sections and keys of any track as key changes, or
+# reports what it cannot use (Qt-free).
+mg_test_program(mg_core_tests r6_smf_import_markers_check r6/midi_fidelity/smf_import_markers_check.cpp)
+target_link_libraries(r6_smf_import_markers_check PRIVATE mg_core)
+mg_apply_flags(r6_smf_import_markers_check)
+add_test(NAME core.r6_smf_import_markers COMMAND mg_core_tests r6_smf_import_markers_check)
+set_tests_properties(core.r6_smf_import_markers PROPERTIES PASS_REGULAR_EXPRESSION "r6_smf_import_markers_check: OK")
+mg_test_program(mg_core_tests r6_smf_import_key_changes_check r6/midi_fidelity/smf_import_key_changes_check.cpp)
+target_link_libraries(r6_smf_import_key_changes_check PRIVATE mg_core)
+mg_apply_flags(r6_smf_import_key_changes_check)
+add_test(NAME core.r6_smf_import_key_changes COMMAND mg_core_tests r6_smf_import_key_changes_check)
+set_tests_properties(core.r6_smf_import_key_changes PROPERTIES PASS_REGULAR_EXPRESSION "r6_smf_import_key_changes_check: OK")
 # MG-357..MG-361: Qt-free durable orchestration task model check (every preset incl. core-only).
 mg_test_program(mg_core_tests orchestration_tasks_check core_standalone/orchestration_tasks_check.cpp)
 target_link_libraries(orchestration_tasks_check PRIVATE mg_core)
