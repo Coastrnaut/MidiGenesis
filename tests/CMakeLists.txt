@@ -1307,6 +1307,12 @@ if(Python3_FOUND)
     set_tests_properties(governance.ledger_extend_round5_negative PROPERTIES TIMEOUT 600)
     # MG-140: research source register (offline structural check + negative cases on temp copies)
     add_test(NAME governance.research_register COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_research_check.py")
+    # RP-174: one-file-per-entry source register (register/), duplicate and union-merge-damage validator, shim,
+    # migration round trip and temp-repo merge cases.
+    add_test(NAME governance.source_register_duplicates COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/source_register_check.py")
+    set_tests_properties(governance.source_register_duplicates PROPERTIES LABELS governance PASS_REGULAR_EXPRESSION "source register: 0 errors, [0-9]+ warnings")
+    add_test(NAME governance.source_register_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_source_register_check.py")
+    set_tests_properties(governance.source_register_negative PROPERTIES LABELS governance TIMEOUT 300)
     # MG-303 task analysis: every journey step resolves to a committed MG-302 inventory id (Qt-free, both presets).
     add_test(NAME ux.task_analysis COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/task_analysis_check.py")
     add_test(NAME ux.task_analysis_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_task_analysis_check.py")
