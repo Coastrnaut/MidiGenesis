@@ -142,3 +142,5 @@ Also in pass 3:
 
 Checks run: node_words.py; ms word counter; every reference entry cited and the four new citations present; no
 forbidden terms in edited files; no HTML comment in the manuscript; CRLF kept in CRLF files.
+
+- 2026-12-04 (UTC): the same overstatement was also removed from the generated `exp/x8-results.md` (x8_analyze.py line 590), and the prompts path in x8_analyze.py/x8_run.py now points at docs/lab/engineering/protocol. On regeneration only that sentence and the script hash in the manifest changed.

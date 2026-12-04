@@ -21,7 +21,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 EVID = "C:/GIT/MidiGenesis/.autonomy/evidence/MG-286"
 RUNS = {"claude": f"{EVID}/real-claude-20261201T2103Z", "qwen": f"{EVID}/real-qwen-ctx66048-20261202T0220Z"}
 REPO = os.path.abspath(os.path.join(HERE, "..", "..", "..", ".."))
-PROMPTS = os.path.join(REPO, "docs", "protocol", "prompts", "tuning.json")
+PROMPTS = os.path.join(REPO, "docs", "lab", "engineering", "protocol", "prompts", "tuning.json")
 ARMS = {"claude": ["claude-direct-mgl", "claude-tools"], "qwen": ["local-llm", "local-llm-tools"]}
 ALL_ARMS = ARMS["claude"] + ARMS["qwen"]
 PROXIES = ["P-text", "P-hint"]
@@ -587,7 +587,7 @@ def render_md(res):
           "", "**Post hoc** (independent verification check, recomputed here): duration-weighted share of non-drum note "
           "time inside the declared scale (median, minimum, plans below 0.8): " + "; ".join(
               f"{a} {v['median']}, {v['min']}, {v['below_0.8']}/{v['n']}" + (f" ({v['unknown_scale']} plan with an unmapped scale left out)" if v['unknown_scale'] else "") for a, v in m5["declared_scale_note_share_post_hoc"].items())
-          + ". Declared keys are largely realised in the notes in both kinds of arm; this is a sanity check, not a key estimate."]
+          + ". In both kinds of arm most non-drum note time lies inside the declared scale; this is a sanity check of scale membership, not an estimate of the sounding key."]
     L += ["", "## Measure 6: MGL construct usage (plans using / plans)", "",
           "| Construct | " + " | ".join(ALL_ARMS) + " |", "|---|" + "---|" * len(ALL_ARMS)]
     for name, per in res["m6_constructs"]["constructs"].items():
