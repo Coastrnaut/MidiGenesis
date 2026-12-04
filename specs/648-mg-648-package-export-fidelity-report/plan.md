@@ -107,7 +107,7 @@ Post-design re-check: pass (no violations; Complexity Tracking empty).
   (missing planted item detected) -> both (core missing-item detector, CLI golden self-check); US2 AS1 (CLI lines) ->
   `cli.r6_export_report`; US2 AS2 (structure check recorded) -> both; US2 AS3 (no score) -> `core.r6_export_drop_report`;
   FR-007/SC-003 repeat identity -> both; FR-001 manifest hash -> both.
-- Regex: `^(core\.r6_export_drop_report|cli\.r6_export_report)$`-style count check gives Total Tests: 2.
+- Count check regex: `^(core\.r6_export_drop_report|cli\.r6_export_report)` gives Total Tests: 2.
 
 ### Evidence
 
@@ -129,6 +129,9 @@ copy, `evidence.json` (commands, exit codes, log sha256, revision).
 - Note-length quantisation of the score (lengths rounded to 1/32 notes) is not itemised beyond `chord_duration`; it is
   later work (LOW).
 - Per-track MIDI files are not itemised separately (same notes as `full_composition.mid`) (LOW).
+- Variation items (`variations/*.mid`) are collected by the same code path as `full_composition.mid` but the named tests
+  export without variations (the regenerated notes are not planted); covered by the shared code path only (MEDIUM,
+  analyze round 1).
 
 ## Project Structure
 
