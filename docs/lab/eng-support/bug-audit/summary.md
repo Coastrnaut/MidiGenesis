@@ -156,7 +156,7 @@ tests skip instead of fail. Lead L7-04: 557 PASS_REGULAR_EXPRESSION settings mak
 The happy paths in the guides are mostly tested; the failure and edge paths are not. The 117 flows the other seven area
 auditors walked (mostly error, recovery and edge paths) are 45 covered, 56 partial, 14 none and 2 recorded otherwise
 (verification.md, coverage addendum, with a proposed test per gap). "Fully tested for end users" therefore needs tests for
-the failure paths first: the 30 blocker/major findings above were all on paths no test exercises the way a user does.
+the failure paths first: the full suite passes (1187 studio tests, 0 failed) while all 30 blocker/major findings are present, so no existing test catches any of them.
 
 ## Leads not verified (28)
 
