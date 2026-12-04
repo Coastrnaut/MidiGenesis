@@ -7,7 +7,7 @@
   "docs/lab/paper/scope.md",
   "Contamination note: the revised texts name sources (MusPy, X5) and restate the MIDIfesto findings, so the blind phase was not blind to those items; docs/pdf already held cached copies of several C08 sources (raffel2016, foscarin2019, ismir2020-muspy, 2310.08497), which were re-read independently."
  ],
- "search_deviation": "OpenAlex, the brief's primary index, returned HTTP 429 daily_budget for the shared key on the first call (budget exhausted until midnight UTC; no paid top-up). All 36 preregistered queries were therefore run on Crossref (20 rows each) and DataCite (text and preprint records, which include arXiv and Zenodo/ISMIR DOIs). Crossref relevance ranking returned mostly off-topic hits, so 16 supplementary post-hoc queries (4 per reason) and 3 snowball or targeted lookups were added and labelled as such in the search log. The irrelevant share of the base rate is therefore high and the opposing and supporting counts are small; the base rate is a floor, not an estimate of the literature. A rerun of the preregistered queries on OpenAlex is recommended once the budget resets.",
+ "search_deviation": "OpenAlex, the brief's primary index, returned HTTP 429 daily_budget for the shared key on the first call (budget exhausted until midnight UTC; no paid top-up). All 36 preregistered queries were therefore run on Crossref (20 rows each) and DataCite (text and preprint records, which include arXiv and Zenodo/ISMIR DOIs). Crossref relevance ranking returned mostly off-topic hits, so 16 supplementary post-hoc queries (4 per reason) and 3 snowball or targeted lookups were added and labelled as such in the search log. The irrelevant share of the base rate is therefore high and the opposing and supporting counts are small; the base rate is a floor, not an estimate of the literature. A rerun of the preregistered queries on OpenAlex is recommended once the budget resets. Resolved 2026-12-03: the OpenAlex rerun (T015) ran; see search_note.",
  "preregistered_queries": {
   "R1": [
    "MIDI file interoperability problems",
@@ -56,36 +56,36 @@
  },
  "base_rate": {
   "R1": {
-   "screened": 263,
-   "opposes": 8,
-   "supports": 23,
-   "mixed": 2,
-   "irrelevant": 230,
-   "screened_records": 267
+   "screened": 402,
+   "opposes": 9,
+   "supports": 29,
+   "mixed": 7,
+   "irrelevant": 357,
+   "screened_records": 406
   },
   "R2": {
-   "screened": 241,
-   "opposes": 5,
+   "screened": 389,
+   "opposes": 6,
    "supports": 2,
-   "mixed": 10,
-   "irrelevant": 224,
-   "screened_records": 244
+   "mixed": 25,
+   "irrelevant": 356,
+   "screened_records": 392
   },
   "R3": {
-   "screened": 256,
-   "opposes": 1,
-   "supports": 9,
-   "mixed": 10,
-   "irrelevant": 236,
-   "screened_records": 260
+   "screened": 391,
+   "opposes": 5,
+   "supports": 11,
+   "mixed": 18,
+   "irrelevant": 357,
+   "screened_records": 395
   },
   "R4": {
-   "screened": 268,
+   "screened": 418,
    "opposes": 2,
-   "supports": 0,
-   "mixed": 5,
-   "irrelevant": 261,
-   "screened_records": 268
+   "supports": 2,
+   "mixed": 11,
+   "irrelevant": 403,
+   "screened_records": 418
   }
  },
  "reasons": [
@@ -102,7 +102,7 @@
      "venue": "ISMIR 2016 (DataCite 10.5281/zenodo.1418233)",
      "doi": "10.5281/zenodo.1418233",
      "arxiv": null,
-     "openalex": "not resolved (OpenAlex daily budget exhausted on 2026-12-03; identity via Crossref/DataCite)",
+     "openalex": "W2574842964",
      "url": "https://colinraffel.com/publications/ismir2016extracting.pdf",
      "pdf_path": "docs/pdf/raffel2016.pdf",
      "cache_sha256": "56580b4aa60d796b4daee4fd7a8a843a2c272f36c3ecae4fbb2d32f633f98163",
@@ -123,7 +123,7 @@
      "venue": "Transactions of the International Society for Music Information Retrieval 9(1) (Crossref)",
      "doi": "10.5334/tismir.333",
      "arxiv": "2605.06627",
-     "openalex": "not resolved (OpenAlex daily budget exhausted on 2026-12-03; identity via Crossref/DataCite)",
+     "openalex": "W7156140413",
      "url": "https://arxiv.org/pdf/2605.06627",
      "pdf_path": "docs/pdf/arxiv-2605.06627.pdf",
      "cache_sha256": "6e04310752692c1a18373f704fe153f8ebb73817187f3dc8e05bb5272360b567",
@@ -144,7 +144,7 @@
      "venue": "ICASSP 2025 (Crossref)",
      "doi": "10.1109/icassp49660.2025.10890217",
      "arxiv": "2409.10831",
-     "openalex": "not resolved (OpenAlex daily budget exhausted on 2026-12-03; identity via Crossref/DataCite)",
+     "openalex": "W4408354053",
      "url": "https://arxiv.org/pdf/2409.10831",
      "pdf_path": "docs/pdf/arxiv-2409.10831.pdf",
      "cache_sha256": "c30aa8b3c22a40c4ac48176527a7ac9384d2d24d5f5d1122ae74f15956ba1b1a",
@@ -165,7 +165,7 @@
      "venue": "arXiv preprint (DataCite 10.48550/arxiv.2608.21678)",
      "doi": "10.48550/arxiv.2608.21678",
      "arxiv": "2608.21678",
-     "openalex": "not resolved (OpenAlex daily budget exhausted on 2026-12-03; identity via Crossref/DataCite)",
+     "openalex": "W7204174426",
      "url": "https://arxiv.org/pdf/2608.21678",
      "pdf_path": "docs/pdf/arxiv-2608.21678.pdf",
      "cache_sha256": "d93f107e2190216d08964667bd70479fe5096b2e1841ce4e8eb8e1ddc5dd62ad",
@@ -186,7 +186,7 @@
      "venue": "ISMIR 2020 (arXiv 10.48550/arxiv.2008.01951; DataCite 10.5281/zenodo.4245379)",
      "doi": "10.48550/arxiv.2008.01951",
      "arxiv": "2008.01951",
-     "openalex": "not resolved (OpenAlex daily budget exhausted on 2026-12-03; identity via Crossref/DataCite)",
+     "openalex": "W3047386385",
      "url": "https://arxiv.org/pdf/2008.01951",
      "pdf_path": "docs/pdf/ismir2020-muspy.pdf",
      "cache_sha256": "c9cea32c21645d0512cc451226d687d2b7c567866fb92953644902ef67a2f7c4",
@@ -207,7 +207,7 @@
      "venue": "arXiv preprint (under review at TISMIR) (DataCite 10.48550/arxiv.2608.04511)",
      "doi": "10.48550/arxiv.2608.04511",
      "arxiv": "2608.04511",
-     "openalex": "not resolved (OpenAlex daily budget exhausted on 2026-12-03; identity via Crossref/DataCite)",
+     "openalex": "W7196938750",
      "url": "https://arxiv.org/pdf/2608.04511",
      "pdf_path": "docs/pdf/arxiv-2608.04511.pdf",
      "cache_sha256": "5330410d2f5725cc59c9525925d61ad8379044e8f78cd3a7ee68e60d6d46b948",
@@ -228,7 +228,7 @@
      "venue": "ISMIR 2024 (DataCite 10.5281/zenodo.14877339; arXiv 10.48550/arxiv.2410.00210)",
      "doi": "10.48550/arxiv.2410.00210",
      "arxiv": "2410.00210",
-     "openalex": "not resolved (OpenAlex daily budget exhausted on 2026-12-03; identity via Crossref/DataCite)",
+     "openalex": "W4403818828",
      "url": "https://arxiv.org/pdf/2410.00210",
      "pdf_path": "docs/pdf/arxiv-2410.00210.pdf",
      "cache_sha256": "e7c1cfa07c27740dc3b39b787b20b113ad56e5f0f5ea0ae77c9ce718072fd2df",
@@ -261,7 +261,8 @@
     "directness_disputes": [
      "arxiv:2008.01951 and arxiv:2206.01071 are labelled direct for R1, but both are software design descriptions; under the paper's convention (direct = measured on symbolic music) the exchange claim is not measured in them, so they are indirect capability statements."
     ],
-    "base_rate_comment": "Red-team screen: 263 unique works for R1 (including 2 works found under other reasons and reused), of which 8 oppose, 23 support, 2 mixed and 230 are irrelevant (Crossref ranking was poor and OpenAlex was unavailable). All 23 supports are specification chapters, textbooks or tool descriptions stating that MIDI is an interchange standard; none measures exchange fidelity. Every screened work that measured what survives a MIDI or MusicXML read (Raffel 2016; Borovik 2026; Wang 2026; Beyer and Dai 2024; Long 2025/2026) reports loss, defaulting or divergence. C08's 3 countable supports against 1 contrary inverts the measured base rate: among measurements the ratio is about 0 supporting to 6 contrary."
+    "base_rate_comment": "Red-team screen: 263 unique works for R1 (including 2 works found under other reasons and reused), of which 8 oppose, 23 support, 2 mixed and 230 are irrelevant (Crossref ranking was poor and OpenAlex was unavailable). All 23 supports are specification chapters, textbooks or tool descriptions stating that MIDI is an interchange standard; none measures exchange fidelity. Every screened work that measured what survives a MIDI or MusicXML read (Raffel 2016; Borovik 2026; Wang 2026; Beyer and Dai 2024; Long 2025/2026) reports loss, defaulting or divergence. C08's 3 countable supports against 1 contrary inverts the measured base rate: among measurements the ratio is about 0 supporting to 6 contrary.",
+    "openalex_rerun": "OpenAlex rerun (T015): no new verified contrary; leads screened, not read: key validation on ClassicalArchives MIDI (asserts a high error share), Grohganz et al. 2014 (preset tempo and ticks in performed MIDI); both corroborate raffel2016."
    },
    "verdict": "narrow",
    "proposed_wording": "Because standard MIDI note, timing and tempo events are read by common toolkits (MusPy, Partitura, pretty_midi, music21) and written by at least one (MusPy), note-level content can be exchanged; beyond that layer, what survives depends on the writer and the reader: meta-information is often absent or defaulted, notation-program exports can carry malformed events (implausible time signatures, zero-length notes), and toolkits and converters differ in what they read from the same file, so any cross-tool inspection must name the tools.",
@@ -280,7 +281,7 @@
      "venue": "ISMIR 2024 (DataCite 10.5281/zenodo.14877339; arXiv 10.48550/arxiv.2410.00210)",
      "doi": "10.48550/arxiv.2410.00210",
      "arxiv": "2410.00210",
-     "openalex": "not resolved (OpenAlex daily budget exhausted on 2026-12-03; identity via Crossref/DataCite)",
+     "openalex": "W4403818828",
      "url": "https://arxiv.org/pdf/2410.00210",
      "pdf_path": "docs/pdf/arxiv-2410.00210.pdf",
      "cache_sha256": "e7c1cfa07c27740dc3b39b787b20b113ad56e5f0f5ea0ae77c9ce718072fd2df",
@@ -301,7 +302,7 @@
      "venue": "ISMIR 2016 (DataCite 10.5281/zenodo.1418233)",
      "doi": "10.5281/zenodo.1418233",
      "arxiv": null,
-     "openalex": "not resolved (OpenAlex daily budget exhausted on 2026-12-03; identity via Crossref/DataCite)",
+     "openalex": "W2574842964",
      "url": "https://colinraffel.com/publications/ismir2016extracting.pdf",
      "pdf_path": "docs/pdf/raffel2016.pdf",
      "cache_sha256": "56580b4aa60d796b4daee4fd7a8a843a2c272f36c3ecae4fbb2d32f633f98163",
@@ -322,7 +323,7 @@
      "venue": "Transactions of the International Society for Music Information Retrieval 9(1) (Crossref)",
      "doi": "10.5334/tismir.333",
      "arxiv": "2605.06627",
-     "openalex": "not resolved (OpenAlex daily budget exhausted on 2026-12-03; identity via Crossref/DataCite)",
+     "openalex": "W7156140413",
      "url": "https://arxiv.org/pdf/2605.06627",
      "pdf_path": "docs/pdf/arxiv-2605.06627.pdf",
      "cache_sha256": "6e04310752692c1a18373f704fe153f8ebb73817187f3dc8e05bb5272360b567",
@@ -343,7 +344,7 @@
      "venue": "ISMIR 2023 (DataCite 10.5281/zenodo.10265228; arXiv 10.48550/arxiv.2310.08497)",
      "doi": "10.48550/arxiv.2310.08497",
      "arxiv": "2310.08497",
-     "openalex": "not resolved (OpenAlex daily budget exhausted on 2026-12-03; identity via Crossref/DataCite)",
+     "openalex": "W4387635857",
      "url": "https://arxiv.org/pdf/2310.08497",
      "pdf_path": "docs/pdf/2310.08497.pdf",
      "cache_sha256": "303791d27b7ee274e82073a45a49b29803a420f7e11d1c4d463625c9b11787ed",
@@ -372,7 +373,8 @@
     "directness_disputes": [
      "url:colinraffel.com/publications/ismir2016extracting.pdf (R2 link) is labelled direct for \"explicit tick timing lets any reader recover event order and a beat grid deterministically\": the paper states this as a format property and does not measure it; the measurement it reports (Sec 4.2) shows failures, so it is direct only as contrary."
     ],
-    "base_rate_comment": "241 unique works screened: 5 oppose, 2 support, 10 mixed, 224 irrelevant. The two supports are a time-code chapter and a score-to-MIDI rendering chapter (no measurement). The mixed works are performance-MIDI quantization studies, which show that timing does not determine notated rhythm but use unquantized input. C08 has 4 links (3 indirect) and 2 contrary; that ratio is plausible only because the revised reason already concedes metrical level; it does not reflect the measured duration loss."
+    "base_rate_comment": "241 unique works screened: 5 oppose, 2 support, 10 mixed, 224 irrelevant. The two supports are a time-code chapter and a score-to-MIDI rendering chapter (no measurement). The mixed works are performance-MIDI quantization studies, which show that timing does not determine notated rhythm but use unquantized input. C08 has 4 links (3 indirect) and 2 contrary; that ratio is plausible only because the revised reason already concedes metrical level; it does not reflect the measured duration loss.",
+    "openalex_rerun": "OpenAlex rerun (T015): no new contrary beyond performance-MIDI quantization and meter-inference papers (indirect to tick-exact generated MIDI)."
    },
    "verdict": "narrow",
    "proposed_wording": "Because MIDI's tick and tempo fields fix onset order and make onset times comparable across tools; they do not fix notated durations, metre or the intended metrical level (a first-tick time signature is only a convention and tempos are often at double, half or a third of the intended level), and a MusicXML-to-MIDI-to-score reconstruction mis-recovered about 14% of durations, so roundtrip checks compare onsets and pitches separately from durations, metre and bar structure.",
@@ -391,7 +393,7 @@
      "venue": "Music Encoding Conference Proceedings 2020, pp. 105-107 (DataCite 10.17613/qs67n-sf047, Humanities Commons)",
      "doi": "10.17613/qs67n-sf047",
      "arxiv": null,
-     "openalex": "not resolved (OpenAlex budget exhausted); Crossref 404; DataCite resolves",
+     "openalex": "W6887898966",
      "url": "https://works.hcommons.org/records/r54jj-5vs15/files/proceedings_2020_parada.pdf",
      "pdf_path": "docs/pdf/paradacabaleiro2020-conversion-failure.pdf",
      "cache_sha256": "9fadcf8dbc046c85659c040355d63fa4dda9a8e11c83cce582ee2a3c1aa7a208",
@@ -412,7 +414,7 @@
      "venue": "ICASSP 2025 (Crossref)",
      "doi": "10.1109/icassp49660.2025.10890217",
      "arxiv": "2409.10831",
-     "openalex": "not resolved (OpenAlex daily budget exhausted on 2026-12-03; identity via Crossref/DataCite)",
+     "openalex": "W4408354053",
      "url": "https://arxiv.org/pdf/2409.10831",
      "pdf_path": "docs/pdf/arxiv-2409.10831.pdf",
      "cache_sha256": "c30aa8b3c22a40c4ac48176527a7ac9384d2d24d5f5d1122ae74f15956ba1b1a",
@@ -433,7 +435,7 @@
      "venue": "ISMIR 2024 (DataCite 10.5281/zenodo.14877339; arXiv 10.48550/arxiv.2410.00210)",
      "doi": "10.48550/arxiv.2410.00210",
      "arxiv": "2410.00210",
-     "openalex": "not resolved (OpenAlex daily budget exhausted on 2026-12-03; identity via Crossref/DataCite)",
+     "openalex": "W4403818828",
      "url": "https://arxiv.org/pdf/2410.00210",
      "pdf_path": "docs/pdf/arxiv-2410.00210.pdf",
      "cache_sha256": "e7c1cfa07c27740dc3b39b787b20b113ad56e5f0f5ea0ae77c9ce718072fd2df",
@@ -445,6 +447,29 @@
      "music_domain": true,
      "bearing": "Supports R3 with a measurement (MusicXML carries what MIDI lacks); included for balance.",
      "limitations": "Score-to-MIDI-to-score reconstruction of human scores, not generator exports; the reconstruction step (MIDI to notation) contributes to the error; ScoreSimilarity needs alignment; Table 3 input is performance MIDI, so the MuseScore/Finale gap reflects quantization as well as format reading."
+    },
+    {
+     "work_key": "gere2025-notationerrors",
+     "title": "Detecting Notational Errors in Digital Music Scores",
+     "authors": "Léo Géré; Nicolas Audebert; Florent Jacquemard",
+     "year": 2025,
+     "venue": "arXiv preprint 2510.02746 (cs.MM), Oct 2025",
+     "doi": "10.48550/arxiv.2510.02746",
+     "arxiv": "2510.02746",
+     "openalex": "W4416369344",
+     "url": "https://arxiv.org/pdf/2510.02746",
+     "pdf_path": "C:/Users/rpanc/AppData/Local/Temp/claude/86cb68cd55a1d0bc/11a82ecd-8dae-4e3c-9afd-47feb53dc079/scratchpad/c08c18/dl/arxiv-2510.02746.pdf",
+     "cache_sha256": "c30c7bd06f405600725089ca0d350fa85645c48933268454399519ba1162d428",
+     "locator": "Abstract; Sec 1 and Fig. 1 (one erroneous MusicXML file rendered by MuseScore 4.5.2, Dorico 6.0.22, Verovio 4.2.0); Sec 2.1.2 (redundant duration fields; MuseScore up to 4.4 exports 480 divisions); Sec 4.2 and Table 2; Sec 5",
+     "method": "Two-step check of the 235 ASAP MusicXML piano scores parsed with Partitura: consistency of notated type against timeline duration, then a token state machine for contextual notation rules (measure overflow, same-voice overlap, duplicate chord notes).",
+     "finding": "65 of 235 scores (28%) had type/duration inconsistencies in 692 of 36,496 bars (1.9%), mostly rounding from ill-chosen divisions or invisible notes added for MIDI playback; 35 of the remaining 170 had contextual errors; 100 of 235 (about 42%) were flagged overall, and the same erroneous file renders differently in three programs.",
+     "quote": "the specification does not enforce any consistency between those",
+     "direct": true,
+     "music_domain": true,
+     "bearing": "Opposes (narrows) R3: MusicXML can carry notated structure, but its redundant duration fields can disagree, exporters write lossy divisions, and programs resolve the conflict differently, so \"MusicXML encodes structure MIDI lacks\" holds only for a validated file and a named reader.",
+     "limitations": "Human-encoded ASAP scores, not generator exports; arXiv preprint (late-breaking style, 2 main pages plus appendix); flags include acknowledged false positives (free-played passages); tool and rules by the authors.",
+     "found_by": "OpenAlex rerun (T015), preregistered query 'MusicXML export import errors' (also hit by 'MIDI tokenization time shift error accumulation')",
+     "openalex_status": "resolved in OpenAlex on 2026-12-03 (T015/T016 rerun)"
     }
    ],
    "audit": {
@@ -462,7 +487,8 @@
     "directness_disputes": [
      "arxiv:2008.01951 and arxiv:2206.01071 are labelled direct, but they are design statements without measurement, so indirect under the paper's convention. Beyer and Dai 2024 Table 5 would be a direct measured support if the paper wants one."
     ],
-    "base_rate_comment": "256 unique works screened: 1 opposes (verified), 9 support, 10 mixed, 236 irrelevant. The supports are mostly MusicXML introductions and editor papers (Good 2001, 2003 and 2009, no OA) plus two measured supports (Poltronieri et al. 2026; Beyer and Dai 2024 Table 5); the mixed works are MEI papers arguing that MusicXML is insufficient for early or editorial notation. A 3 support : 2 contrary ratio in C08 is plausible for the format statement, but the supports are not measurements."
+    "base_rate_comment": "256 unique works screened: 1 opposes (verified), 9 support, 10 mixed, 236 irrelevant. The supports are mostly MusicXML introductions and editor papers (Good 2001, 2003 and 2009, no OA) plus two measured supports (Poltronieri et al. 2026; Beyer and Dai 2024 Table 5); the mixed works are MEI papers arguing that MusicXML is insufficient for early or editorial notation. A 3 support : 2 contrary ratio in C08 is plausible for the format statement, but the supports are not measurements.",
+    "openalex_rerun": "OpenAlex rerun (T015): one new verified contrary, Géré et al. 2025 (arXiv 2510.02746): MusicXML duration fields can disagree; 100 of 235 ASAP scores (about 42%) flagged; same file renders differently in MuseScore, Dorico and Verovio. Further leads screened but not read: MusicXML export comparison files (Zenodo 8305205; export differences for ornaments stated only), Distler polymeter corpus (MusicXML/MEI limits for polymeter), a MusicXML corpus-quality thesis (Zenodo 23186749)."
    },
    "verdict": "narrow",
    "proposed_wording": "Because MusicXML can encode notated structure (measures, voices, spelling, notation markings) that MIDI lacks, and a MusicXML-based encoding reconstructed scores without the duration and staff errors of MIDI (Beyer and Dai 2024); whether a given file carries that structure, and whether a given reader or converter keeps it, depends on the encoder and the tool (encoders differ; standard converters lost repeat signs and tremolos; MusPy does not parse most expression text).",
@@ -481,7 +507,7 @@
      "venue": "ISMIR 2026 Late-Breaking Demo extended abstract (DataCite 10.48550/arxiv.2610.38545)",
      "doi": "10.48550/arxiv.2610.38545",
      "arxiv": "2610.38545",
-     "openalex": "not resolved (OpenAlex daily budget exhausted on 2026-12-03; identity via Crossref/DataCite)",
+     "openalex": "W7224838453",
      "url": "https://arxiv.org/pdf/2610.38545",
      "pdf_path": "docs/pdf/arxiv-2610.38545.pdf",
      "cache_sha256": "8ae5b43c9aefc88dcc7f881cd70c5f2d175d0c0562d3be32c4c7163f90e0fc7a",
@@ -502,7 +528,7 @@
      "venue": "arXiv (v3 2026) (DataCite 10.48550/arxiv.2506.10488)",
      "doi": "10.48550/arxiv.2506.10488",
      "arxiv": "2506.10488",
-     "openalex": "not resolved (OpenAlex daily budget exhausted on 2026-12-03; identity via Crossref/DataCite)",
+     "openalex": "W4417351608",
      "url": "https://arxiv.org/pdf/2506.10488",
      "pdf_path": "docs/pdf/arxiv-2506.10488.pdf",
      "cache_sha256": "336f44dd11c2abdc10b2f9115d74d1481cc06aad55817c8cca1716b711812ef7",
@@ -523,7 +549,7 @@
      "venue": "arXiv preprint (under review at TISMIR) (DataCite 10.48550/arxiv.2608.04511)",
      "doi": "10.48550/arxiv.2608.04511",
      "arxiv": "2608.04511",
-     "openalex": "not resolved (OpenAlex daily budget exhausted on 2026-12-03; identity via Crossref/DataCite)",
+     "openalex": "W7196938750",
      "url": "https://arxiv.org/pdf/2608.04511",
      "pdf_path": "docs/pdf/arxiv-2608.04511.pdf",
      "cache_sha256": "5330410d2f5725cc59c9525925d61ad8379044e8f78cd3a7ee68e60d6d46b948",
@@ -544,7 +570,7 @@
      "venue": "International Journal on Document Analysis and Recognition 27:379-393 (Crossref; CC BY 4.0)",
      "doi": "10.1007/s10032-024-00485-8",
      "arxiv": null,
-     "openalex": "not resolved (OpenAlex daily budget exhausted on 2026-12-03; identity via Crossref/DataCite)",
+     "openalex": "W4400957610",
      "url": "https://link.springer.com/content/pdf/10.1007/s10032-024-00485-8.pdf",
      "pdf_path": "docs/pdf/torras2024-ijdar-omr-eval.pdf",
      "cache_sha256": "03f3a2b728f2ada877374c3498a3223a997bb7e86695d4fa8f17d362b497f203",
@@ -565,7 +591,7 @@
      "venue": "6th International Conference on Digital Libraries for Musicology (DLfM 2019) (Crossref)",
      "doi": "10.1145/3358664.3358671",
      "arxiv": null,
-     "openalex": "not resolved (OpenAlex daily budget exhausted on 2026-12-03; identity via Crossref/DataCite)",
+     "openalex": "W2983390797",
      "url": "https://hal.science/hal-02267454",
      "pdf_path": "docs/pdf/foscarin2019.pdf",
      "cache_sha256": "b17cf9010faf743c1ccf13a7bd79f2466795c26bde35b70099ff72032d65822a",
@@ -598,7 +624,8 @@
      "url:music-encoding.org MEC 2019 abstract is labelled direct while round 3 marked it partial; acceptable as direct but not countable.",
      "mir_eval and MV2H remain analogies (indirect) and are labelled so; but the C08 counterargument still leans on mir_eval although direct symbolic evidence now exists (Wang et al. 2026; Martinez-Sevilla et al. 2025; Wang and Jacquemard 2026)."
     ],
-    "base_rate_comment": "268 unique works screened: 2 oppose, 0 support, 5 mixed, 261 irrelevant (Crossref returned mostly off-topic hits for diff and metric queries). Every screened work that compares two score-comparison tools or metrics on the same data reports disagreement; none reports tool-independent counts. C08 lists 8 links (about 4 countable after review) and 2 contrary for R4; a support-heavy ratio is not plausible against this base rate."
+    "base_rate_comment": "268 unique works screened: 2 oppose, 0 support, 5 mixed, 261 irrelevant (Crossref returned mostly off-topic hits for diff and metric queries). Every screened work that compares two score-comparison tools or metrics on the same data reports disagreement; none reports tool-independent counts. C08 lists 8 links (about 4 countable after review) and 2 contrary for R4; a support-heavy ratio is not plausible against this base rate.",
+    "openalex_rerun": "OpenAlex rerun (T015): no new contrary; one more score diff tool (tree/DAG comparison, 2026 abstract) and the 2019 diff-tool paper of the foscarin2019 group were screened as supports without validity data."
    },
    "verdict": "concede",
    "proposed_wording": "Because normalising encodings to a music-aware form (canonical bar trees, canonicalized MusicXML, matched note events) makes the differences between two score files enumerable for a named comparison tool and metric; the counts are not tool-independent (two diff tools disagreed by 2-4x on the same pairs, and OMR-NED and SER differed by more than a factor of two and ranked encodings differently), agree only moderately with human severity, and need well-formed input, so the paper reports each loss count with its tool and metric and does not read it as a loss magnitude. The evidence comes from optical music recognition and score-diff work, not generator roundtrips; the roundtrip itself is measured in this paper (X5).",
@@ -607,5 +634,71 @@
  ],
  "claim_verdict": "narrow, with one concession. The revised claim is honest about format coverage and already concedes encoder dependence, moderate agreement with human severity and the absence of a generator roundtrip study. It must additionally concede that (a) what cross-tool inspection shows depends on the reader or converter (the named toolkit MusPy drops most expression text; converters render identical MIDI into systematically different notation), and (b) loss counts depend on the diff tool and metric, so \"measured roundtrip comparison\" is only defined for a named tool and metric. The original claim_text's \"deterministic roundtrip\" is not supported for MIDI or MusicXML: the paper's only roundtrip (X5) is MGL compile-decompile-compile, identical in 21/44, and MIDI re-import was not run.",
  "strongest_counterargument": "Cross-tool inspection of MIDI and MusicXML measures the tools, not the music: the same file yields different content in different readers (MusPy, the toolkit the paper cites, does not parse expression text present in 95% of a 222,820-file MusicXML corpus; music21, MuseScore and MIDI2ScoreTransformer render identical MIDI into systematically different notation; a MuseScore score-to-MIDI reconstruction loses about 14% of durations), and the loss counts themselves vary 2-4x with the diff tool and more than 2x with the metric. The paper has no MIDI or MusicXML roundtrip measurement of its own (X5 is MGL-only, 21/44 identical), so \"measured roundtrip comparison\" is at present a proposal, not a result.",
- "proposed_claim_wording": "Editable symbolic outputs in standard formats (MIDI, MusicXML) let named tools read and compare the same material, and roundtrip differences can be enumerated after normalisation for a named tool and metric. Neither format holds all the information, readers and converters differ in what they keep from the same file, and loss counts change with the comparison tool and metric, so results hold only for the named tool pair and metric; lossless or deterministic roundtrip is not a format property, and in this paper it is measured only for MGL (X5)."
+ "proposed_claim_wording": "Editable symbolic outputs in standard formats (MIDI, MusicXML) let named tools read and compare the same material, and roundtrip differences can be enumerated after normalisation for a named tool and metric. Neither format holds all the information, readers and converters differ in what they keep from the same file, and loss counts change with the comparison tool and metric, so results hold only for the named tool pair and metric; lossless or deterministic roundtrip is not a format property, and in this paper it is measured only for MGL (X5).",
+ "base_rate_crossref_datacite": {
+  "R1": {
+   "screened": 263,
+   "opposes": 8,
+   "supports": 23,
+   "mixed": 2,
+   "irrelevant": 230,
+   "screened_records": 267
+  },
+  "R2": {
+   "screened": 241,
+   "opposes": 5,
+   "supports": 2,
+   "mixed": 10,
+   "irrelevant": 224,
+   "screened_records": 244
+  },
+  "R3": {
+   "screened": 256,
+   "opposes": 1,
+   "supports": 9,
+   "mixed": 10,
+   "irrelevant": 236,
+   "screened_records": 260
+  },
+  "R4": {
+   "screened": 268,
+   "opposes": 2,
+   "supports": 0,
+   "mixed": 5,
+   "irrelevant": 261,
+   "screened_records": 268
+  }
+ },
+ "base_rate_openalex_only": {
+  "R1": {
+   "screened": 152,
+   "opposes": 5,
+   "supports": 7,
+   "mixed": 6,
+   "irrelevant": 134
+  },
+  "R2": {
+   "screened": 159,
+   "opposes": 3,
+   "supports": 0,
+   "mixed": 19,
+   "irrelevant": 137
+  },
+  "R3": {
+   "screened": 152,
+   "opposes": 4,
+   "supports": 5,
+   "mixed": 10,
+   "irrelevant": 133
+  },
+  "R4": {
+   "screened": 163,
+   "opposes": 1,
+   "supports": 2,
+   "mixed": 12,
+   "irrelevant": 148
+  }
+ },
+ "search_note": "OpenAlex rerun 2026-12-03 (RP-145 T015/T016): all 36 preregistered queries were rerun on OpenAlex works search (bearer key header only, per-page 10, pages 1-2, 72 calls, about 1.2 s apart, every call HTTP 200, no 429) and logged with source \"openalex\". 572 OpenAlex records not already screened for the same reason were title/abstract screened into the CSV; records already screened keep their earlier stance. base_rate now counts all screened rows across Crossref, DataCite and OpenAlex (it replaces the Crossref/DataCite-only figures, kept as base_rate_crossref_datacite because they differ); base_rate_openalex_only counts the unique OpenAlex records per reason, including re-found ones with their earlier stance. OpenAlex ranking was far more on-topic than Crossref, so the opposing and supporting counts rose while the irrelevant share stayed dominant. Included works were resolved in OpenAlex (33 identity lookups, all HTTP 200; ids in the evidence openalex fields). New evidence was read in open-access full text only (arXiv, Zenodo, institutional repository); PDFs and their sha256 are in the scratch download directory named in pdf_path.",
+ "t017_note": "The blind draft for T009 is the scratch file draft-blind.md (Markdown), not draft.json."
 }
