@@ -19,6 +19,16 @@ result).
 
 **Who**: people and agents using the MidiGenesis command line and MCP tools, and experiment runners.
 
+## Clarifications
+
+### Session 2026-12-04
+
+- Q: Where does the command live? → A: `midigenesis_ws studio <group> <verb>`; logic in the Qt-free mg_studio_cli library (src/cli/studio_*.cpp), persistent store injected by src/cli_ws/studio_host.cpp; `midigenesis` itself stays mg_core-only.
+- Q: Dry run? → A: `--dry-run` runs the command against an in-memory copy (MemoryWorkspaceStore) and prints the proposed result and content hash; nothing is persisted and the exit code is the one the real run would give.
+- Q: Why not extend `midigenesis`? → A: It must link only mg_core and has no workspace store; the studio family needs the store adapter, so it lives in midigenesis_ws while its logic stays Qt-free. Research commands that other blocks first named on `midigenesis` (adherence, reproduce, lab, validity, bench, cost, critique-check, theory, mgl grammar) are registered here as `studio <group> <verb>` instead.
+- Q: Which exit codes are new? → A: 1 internal error (a bug, never a verdict), 8 consent required, 9 budget, 10 provider failure; 0 and 2-7 keep their midigenesis_ws meaning so existing scripts do not change.
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound connections, 0 USD.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - One JSON envelope and one exit-code table (Priority: P1)
@@ -134,8 +144,10 @@ folder to PATH.
 
 ### Functional Requirements
 
-- **FR-001**: The studio command family MUST be reachable as `midigenesis_ws studio <command words>` and
-  `midigenesis_studio_core studio <command words>`; the legacy `midigenesis` CLI keeps only its legacy commands.
+- **FR-001**: The studio command family MUST be reachable as `midigenesis_ws studio <group> <verb>` and
+  `midigenesis_studio_core studio <group> <verb>` (single-word commands such as `info` have no verb); the legacy
+  `midigenesis` CLI keeps only its legacy commands, and research commands later blocks first named on `midigenesis`
+  are registered as `studio <group> <verb>` rows instead.
 - **FR-002**: Every studio command MUST accept a request envelope `{command, params, base_revision?}` (from command
   words and options, or from `--request FILE|-`) and answer with the `mg.studio.cli/1` response envelope
   `{ok, result|error{code,message}, revision, content_hash, warnings}`; with `--json` stdout holds exactly that one
