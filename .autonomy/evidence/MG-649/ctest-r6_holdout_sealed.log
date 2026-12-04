@@ -1,0 +1,10 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a89ed12e2c84bcc08/build/windows-msvc
+    Start 654: governance.r6_holdout_sealed
+1/1 Test #654: governance.r6_holdout_sealed .....   Passed   26.18 sec
+
+100% tests passed out of 1
+
+Label Time Summary:
+governance    =  26.18 sec*proc (1 test)
+
+Total Test time (real) =  26.50 sec

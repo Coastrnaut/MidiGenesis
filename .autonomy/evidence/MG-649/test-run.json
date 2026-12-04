@@ -1,0 +1,33 @@
+{
+  "feature": "MG-649",
+  "r6": "R6-245",
+  "revision": "03fc25978f6a01b67b0edbe0b5eb05d8d9b4e5c8",
+  "revision_note": "HEAD after merging main (c5ddc1a9) and before this evidence commit; no build input changed after it",
+  "kind": "research-only (no native build)",
+  "runs": [
+    {
+      "command": "cmake --preset windows-msvc (configure only)",
+      "exit_code": 0
+    },
+    {
+      "command": "ctest --preset windows-msvc-release -N -R \"^(governance\\.r6_holdout_sealed)\"",
+      "exit_code": 0,
+      "result": "Total Tests: 1 (named 1)"
+    },
+    {
+      "command": "R6RX='^^(governance\\.r6_holdout_sealed)' cmd //c 'start /belownormal /wait /b ctest --preset windows-msvc-release -R %R6RX% -j 8 --output-on-failure & call exit %^errorlevel%'",
+      "exit_code": 0,
+      "result": "1/1 passed (holdout sealed: OK; self-test OK; holdout files verified 72/72, sidecars valid 30)",
+      "log": "ctest-r6_holdout_sealed.log",
+      "log_sha256": "79d1af8fe0964bc71fea47bf2aa0426e5181311414552842cafe669aaf50830a"
+    },
+    {
+      "command": "R6RX='^^(governance^|docs)\\.' cmd //c 'start /belownormal /wait /b ctest --preset windows-msvc-release -R %R6RX% -j 8 & call exit %^errorlevel%'",
+      "exit_code": 8,
+      "result": "120/128 passed; the 8 failures need built Release binaries, which this worktree does not have (no native build for a research-only feature): governance.workspace_fault_oracle, governance.workspace_sqlite_oracle, governance.workspace_envelope_oracle (mg_qt_tests.exe not found), docs.check, docs.check_negative, docs.mgl_grammar_complete, docs.song_album_guide_mg640, docs.song_album_guide_negative (midigenesis.exe not found)",
+      "log": "ctest-governance-docs.log",
+      "log_sha256": "b2fbf811930c371554ade848a49d72628826192ab15aa3b1d13bcf13aed1076e"
+    }
+  ],
+  "core_release": "not run (research-only kind; agents never build or test windows-msvc-core* presets)"
+}
