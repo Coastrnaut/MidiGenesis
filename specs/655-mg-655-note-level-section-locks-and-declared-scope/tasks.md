@@ -49,9 +49,9 @@ Existing suites (`core.workspace`, `core.region_locks`, merge checks) are named 
 
 - [X] T013 Build windows-msvc-release (below-normal, -j 8); core-release build and tests skipped in the slot (B6, the gate covers them)
 - [X] T014 Test-count check: `ctest --preset windows-msvc-release -N -R "^(core\.r6_section_lock_notes|core\.r6_declared_scope)"` reports Total Tests: 2; run both named tests
-- [ ] T015 Merge main, rebuild, run the full Release ctest (-j 8, below-normal); rerun load-related timeouts alone
-- [ ] T016 Write evidence under .autonomy/evidence/MG-655/ (command, exit code, log sha256, revision) for the named tests and the full Release suite
-- [ ] T017 Confirm `grep -c "\- \[ \]" specs/655-mg-655-note-level-section-locks-and-declared-scope/checklists/*.md` prints 0 for every file and send the P9 report
+- [X] T015 Merge main, rebuild, run the full Release ctest (-j 8, below-normal); rerun load-related timeouts alone
+- [X] T016 Write evidence under .autonomy/evidence/MG-655/ (command, exit code, log sha256, revision) for the named tests and the full Release suite
+- [X] T017 Confirm `grep -c "\- \[ \]" specs/655-mg-655-note-level-section-locks-and-declared-scope/checklists/*.md` prints 0 for every file and send the P9 report
 
 ## Dependencies
 
