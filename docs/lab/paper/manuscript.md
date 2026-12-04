@@ -2268,10 +2268,18 @@ Authors, affiliations, repository URL and the venue-required statement on AI ass
 - References (moved from the reference-list preamble in pass 3): literature entries come from `bibliography.bib`
   (generated from the verified evidence register). A literature citation in the text is used for a reason only where
   that work is a counted link, except where marked "but see" (contrary evidence) and except the sixteen compared
-  systems of Section 2 and Table 1, which are cited as objects of comparison. Two further exceptions: Allmendinger et
+  systems of Section 2 and Table 1, which are cited as objects of comparison. Further exceptions: Allmendinger et
   al. (2022) is listed in `counterarguments.md` as contrary evidence to C14-R2, not a counted link, and is cited in
   Appendix G.7 for the point it supports; Hudak (2012) is cited in Section 2.6 as related work only (reviewed in
-  `lit/review-round11-C03.json` as accurate but bearing on no C03 reason, not counted). Anders (2007), Keller and
+  `lit/review-round11-C03.json` as accurate but bearing on no C03 reason, not counted). Six works are cited only for the limit or qualification they set and are contrary evidence, not counted links (all
+  listed in `counterarguments.md`): Atil et al. (2025) and Ouyang et al. (2025), C20-R1 contrary entries in
+  `lit/C20.json` (Atil also C03-R4 and C11-R4; reviewed in `lit/review-round4-C20.json`, `lit/review-round5-C03.json`
+  and `lit/review-round7-C11.json`), cited in Section 5.1 and Appendix G.1; Du et al. (2024), a C06-R3 contrary entry in
+  `lit/C06.json`, removed as a C04-R3 link by red team RP-141 (`lit/C04.json`, `lit/review-round4-C04.json`), cited in
+  Section 2.2 and Appendix D.2 as the reported gain that Huang et al. (2024) qualifies; Ibrahim et al. (2026), a C10-R4
+  contrary entry in `lit/C10.json` (`lit/review-round12-C10.json`), cited in Appendices C.3 and E.4; Smyth et al. (2026)
+  and Yang et al. (2026), C12-R4 contrary entries in `lit/C12.json` (`lit/review-round12-C12.json`), cited in Appendix
+  C.3. Anders (2007), Keller and
   Morrison (2007) and Pachet and Roy (2001) are counted C03-R1 links (supports, indirect; `lit/C03.json`,
   `lit/review-round11-C03.json`); Herremans and Sörensen (2013) is the one direct C03-R1 link (qualifies; accepted
   manuscript read). The compared systems' identifiers come from `novelty-matrix.md` and Allmendinger's
