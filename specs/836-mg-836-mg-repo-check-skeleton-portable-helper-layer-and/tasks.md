@@ -53,9 +53,9 @@ governance.active_scope_negative and governance.edit_paths_negative).
 
 - [X] T022 Portability scan: grep tools/repo_check, cmake/MidiGenesisRepoCheck.cmake and cmake/RepoCheckDriver.cmake for `windows.h`, `objbase.h`, `comdef.h`, `cmd`, `powershell`, `system(`, `popen`, `CreateProcess` (expect none); record in .autonomy/evidence/MG-836/portability.log
 - [X] T023 Test-count check: `ctest --preset windows-msvc-release -N -R "^(governance\.active_scope|governance\.edit_paths|docs\.artwork|governance\.r6_repo_check_helpers|governance\.r6_repo_check_batch_parity)"` reports the five named tests (prefix regex also lists the two kept `_negative` tests; record both counts)
-- [ ] T024 Run the named tests and `ctest --preset windows-msvc-release -R "^(governance|docs)\." -j 8`; core-release build and tests: skipped (B6, the gate covers them)
-- [ ] T025 Merge main (committed at once), Release build, full `ctest --preset windows-msvc-release -j 8` at below-normal priority; rerun load timeouts alone
-- [ ] T026 Write .autonomy/evidence/MG-836/ (commands, exit codes, log sha256, revision) and confirm `grep -c "\- \[ \]" checklists/*.md` prints 0; P9 report
+- [X] T024 Run the named tests and `ctest --preset windows-msvc-release -R "^(governance|docs)\." -j 8`; core-release build and tests: skipped (B6, the gate covers them)
+- [X] T025 Merge main (committed at once), Release build, full `ctest --preset windows-msvc-release -j 8` at below-normal priority; rerun load timeouts alone
+- [X] T026 Write .autonomy/evidence/MG-836/ (commands, exit codes, log sha256, revision) and confirm `grep -c "\- \[ \]" checklists/*.md` prints 0; P9 report
 
 ## Dependencies
 
