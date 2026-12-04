@@ -3,7 +3,7 @@
 Generated from the repository state by `python -I scripts/final_reconcile.py write`; verify with `check`.
 Do not edit by hand.
 
-**Result: complete** at revision `8607296496`.
+**Result: complete** at revision `cc05e71877`.
 
 ## Release hold
 
@@ -20,6 +20,7 @@ This is a technical reconciliation of identifiers, evidence and history. It make
 - Spec directories: 136 round 1, 165 round 2, 280 round 3, 30 round 4, 32 round 5
 - States: blocked 2, pass 641
 - Scope: MG-001..MG-643 (ledger round5: 611 + 32)
+- Planned, not in the ledger yet: MG-644..MG-827 (184) in `docs/lab/engineering/autocreator.md`
 
 ## Rounds
 
@@ -29,7 +30,7 @@ This is a technical reconciliation of identifiers, evidence and history. It make
 | 2 | MG-137..MG-301 | `docs/lab/engineering/rounds/archive/autocreator-round2.md` | 165 | pass 165 | 17 |
 | 3 | MG-302..MG-581 | `docs/lab/engineering/rounds/archive/autocreator-round3.md` | 280 | pass 280 | 16 |
 | 4 | MG-582..MG-611 | `docs/lab/engineering/rounds/archive/autocreator-round4.md` | 30 | pass 30 | 6 |
-| 5 | MG-612..MG-643 | `docs/lab/engineering/autocreator.md` | 32 | pass 32 | 4 |
+| 5 | MG-612..MG-643 | `docs/lab/engineering/rounds/archive/autocreator-round5.md` | 32 | pass 32 | 4 |
 
 ## Evidence index and owner review
 
@@ -194,7 +195,7 @@ Tags present: none.
 
 ## Commit history
 
-Revision `8607296496`; commits: 2042; attribution findings: 0; forbidden-wording findings: 0.
+Revision `cc05e71877`; commits: 2097; attribution findings: 0; forbidden-wording findings: 0.
 
 ## Integrity errors
 

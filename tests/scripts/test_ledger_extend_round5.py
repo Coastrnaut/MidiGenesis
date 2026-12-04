@@ -38,6 +38,7 @@ def pre_extend_ledger() -> dict:
     d = json.loads((ROOT / ".autonomy" / "ledger.json").read_text(encoding="utf-8"))
     d["features"] = [f for f in d["features"] if int(f["id"][3:]) <= 611]
     d.pop("round5", None)
+    d.pop("round6", None)  # MG-644: the live ledger may already declare Round 6 (MG-644..MG-827)
     if int(str(d.get("current", "MG-001"))[3:]) > 611:
         d["current"] = "MG-582"
     return d
@@ -166,7 +167,7 @@ class ExtendCliTest(unittest.TestCase):
         self.assertIn("round4 already declared", r.stdout)
 
     def test_unsupported_round(self):
-        r = run(self.ledger, "extend", "--round", "6")
+        r = run(self.ledger, "extend", "--round", "7")  # MG-644: Round 6 is supported
         self.assertEqual(r.returncode, 2, r.stdout + r.stderr)
 
     def test_manifest_check_and_write(self):
@@ -337,19 +338,19 @@ class ValidatorScopeTest(unittest.TestCase):
 
     def test_declared_beyond_plan(self):
         d = copy.deepcopy(self.post)
-        d["round5"]["new_count"] = 40
-        self.assertIn("declares 651", "\n".join(L.validate(d)))
+        d["round5"]["new_count"] = 300  # MG-644: the plan now defines MG-001..MG-827
+        self.assertIn("declares 911", "\n".join(L.validate(d)))
 
     def test_round5_record_predecessor_drift(self):
         d = copy.deepcopy(self.post)
         d["features"][620]["predecessors"] = ["MG-612"]
         self.assertIn("differ from plan", "\n".join(L.validate(d)))
 
-    def test_plan_has_five_documents(self):
+    def test_plan_has_six_documents(self):  # MG-644: the Round 5 plan is archived, the active plan is Round 6
         docs = [p.name for p in L.plan_docs()]
         self.assertEqual(docs, ["autocreator-round1.md", "autocreator-round2.md", "autocreator-round3.md",
-                                "autocreator-round4.md", "autocreator.md"])
-        self.assertEqual([e["id"] for e in L.parse_spec()], [f"MG-{i:03d}" for i in range(1, 644)])
+                                "autocreator-round4.md", "autocreator-round5.md", "autocreator.md"])
+        self.assertEqual([e["id"] for e in L.parse_spec()], [f"MG-{i:03d}" for i in range(1, 828)])
 
 
 class BindingTest(unittest.TestCase):
@@ -429,8 +430,8 @@ class ReportsTest(unittest.TestCase):
             r = final_reconcile.Reconciler(ROOT, head(), ledger_path=p).run()
             self.assertEqual(r["errors"], [], r["errors"][:5])
             self.assertEqual(r["scope"]["last"], "MG-611")
-            self.assertEqual(r["planned"]["ids"], "MG-612..MG-643")
-            self.assertEqual(r["planned"]["count"], 32)
+            self.assertEqual(r["planned"]["ids"], "MG-612..MG-827")
+            self.assertEqual(r["planned"]["count"], 216)
             self.assertEqual(r["rounds"][3]["plan"], "docs/lab/engineering/rounds/archive/autocreator-round4.md")
             self.assertEqual(r["round4"]["ids"], "MG-582..MG-611")
             p.write_text(json.dumps(self.post), encoding="utf-8")
@@ -438,7 +439,7 @@ class ReportsTest(unittest.TestCase):
             self.assertEqual(r["scope"]["last"], "MG-643")
             self.assertEqual([x["round"] for x in r["rounds"]], [1, 2, 3, 4, 5])
             self.assertEqual([sum(x["states"].values()) for x in r["rounds"]], [136, 165, 280, 30, 32])
-            self.assertEqual(r["rounds"][4]["plan"], "docs/lab/engineering/autocreator.md")
+            self.assertEqual(r["rounds"][4]["plan"], "docs/lab/engineering/rounds/archive/autocreator-round5.md")
             self.assertEqual(r["rounds"][3]["plan"], "docs/lab/engineering/rounds/archive/autocreator-round4.md")
             self.assertEqual(r["round4"]["ids"], "MG-582..MG-611")
             self.assertIn("round5", r["spec_dirs"])
