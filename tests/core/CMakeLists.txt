@@ -107,6 +107,13 @@ target_link_libraries(gate_reasons_check PRIVATE mg_core)
 mg_apply_flags(gate_reasons_check)
 add_test(NAME core.gate_reasons COMMAND mg_core_tests gate_reasons_check)
 set_tests_properties(core.gate_reasons PROPERTIES PASS_REGULAR_EXPRESSION "gate_reasons_check: OK")
+# MG-648 (R6-027): Qt-free export drop report (planted tempo/key/chord-length/duplicate/overlap items, MIDI overlap fix,
+# sidecar, manifest hash, structure check, repeat identity, missing-item detection).
+mg_test_program(mg_core_tests r6_export_drop_report_check core_standalone/r6_export_drop_report_check.cpp)
+target_link_libraries(r6_export_drop_report_check PRIVATE mg_core)
+mg_apply_flags(r6_export_drop_report_check)
+add_test(NAME core.r6_export_drop_report COMMAND mg_core_tests r6_export_drop_report_check)
+set_tests_properties(core.r6_export_drop_report PROPERTIES PASS_REGULAR_EXPRESSION "r6_export_drop_report_check: OK")
 # MG-357..MG-361: Qt-free durable orchestration task model check (every preset incl. core-only).
 mg_test_program(mg_core_tests orchestration_tasks_check core_standalone/orchestration_tasks_check.cpp)
 target_link_libraries(orchestration_tasks_check PRIVATE mg_core)
@@ -183,6 +190,13 @@ foreach(_r6 IN ITEMS objective_conflict chebyshev unknown_policy)
     add_test(NAME core.r6_${_r6} COMMAND mg_core_tests r6_${_r6}_check)
     set_tests_properties(core.r6_${_r6} PROPERTIES PASS_REGULAR_EXPRESSION "r6_${_r6}_check: OK")
 endforeach()
+# MG-653 (R6-015): Qt-free drum energy response (no dead zone on the energy grid, default fingerprints pinned, opt-in
+# velocity parameter; every preset incl. core-only).
+mg_test_program(mg_core_tests r6_energy_response_check core_standalone/r6_energy_response_check.cpp)
+target_link_libraries(r6_energy_response_check PRIVATE mg_core)
+mg_apply_flags(r6_energy_response_check)
+add_test(NAME core.r6_energy_response COMMAND mg_core_tests r6_energy_response_check)
+set_tests_properties(core.r6_energy_response PROPERTIES PASS_REGULAR_EXPRESSION "r6_energy_response_check: OK")
 # MG-064 fix (research RP-164 X8): the prompt compiler reads the stated key of all 30 MG-286 tuning prompts (spelled and
 # hyphenated accidentals, bare tonic after "in" = major), refuses false positives, announces the default key, and keeps
 # every key the Round 1 grammar read.

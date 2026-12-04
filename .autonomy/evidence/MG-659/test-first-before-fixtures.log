@@ -1,0 +1,3 @@
+self-test: fixture set not written yet (manifest.json missing)
+fixture manifest: FAIL (self-test)
+exit 1

@@ -1,0 +1,35 @@
+{
+ "feature": "MG-648",
+ "r6": "R6-027",
+ "revision": "a8cd72e330fad06a4b6aad24b3f8540adb92465b",
+ "mainMerged": "8dd35a51",
+ "preset": "windows-msvc-release",
+ "coreRelease": "skipped (B6, gate covers)",
+ "testFirst": "see the earlier run folder (test_first_failing.log, exit 8)",
+ "runs": [
+  {
+   "log": "count_check.log",
+   "command": "ctest --preset windows-msvc-release -N -R \"^(core\\.r6_export_drop_report|cli\\.r6_export_report)\" -> Total Tests: 2",
+   "exitCode": 0,
+   "sha256": "2d34d2ed98eff621e09750128252148f6719a71d1d86b2219eca8fe785a7949d"
+  },
+  {
+   "log": "named_tests.log",
+   "command": "ctest --preset windows-msvc-release -R \"^(core\\.r6_export_drop_report|cli\\.r6_export_report)\" -j 8 (below normal) -> 2/2",
+   "exitCode": 0,
+   "sha256": "86a5b01357a69247ecfcbaaeffe4e3dbf865a61d1c98e198a4dc9d5ea1403ba2"
+  },
+  {
+   "log": "full_release_ctest.log",
+   "command": "ctest --preset windows-msvc-release -j 8 (below normal) after merging main 8dd35a51 -> 1215/1215",
+   "exitCode": 0,
+   "sha256": "59ea4c31e592d41bc341b53665e6e105d0bf299516aefe0c2ba32f6e97cfe133"
+  }
+ ],
+ "golden": {
+  "file": "export_report.golden.json",
+  "source": "tests/fixtures/r6_export/planted.export_report.json",
+  "sha256": "033f4ae6c5e7ecbfb2fe22b04c605bb62ee83fa4bf7e0e00d71275c40a7ed835"
+ },
+ "network": "none (offline, 0 USD)"
+}
