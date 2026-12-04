@@ -8,6 +8,7 @@
 // ClaudeModelsPort fetches one page, ClaudeConnectCommitPort writes the Credential Manager, consent and settings.
 #include <atomic>
 #include <cstdint>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -81,6 +82,33 @@ ModelSelection selectBestAvailable(const std::vector<ListedClaudeModel>& models)
 // found -> found=false; the caller never falls back to another model silently.
 ModelSelection selectPinnedModel(const std::vector<ListedClaudeModel>& models, std::string_view id);
 
+// MG-657 (R6-044): runs are tied to a model version. Why the run's model was chosen: the person's pin, the newest-Opus
+// default, the offered best available model (no Opus), or no Claude selection at all (local, offline, mock runs).
+enum class SelectionReason { None, Pinned, Newest, BestAvailable };
+// The only capability-probe result: MidiGenesis never sends a probe request (capabilityProbeResult in model_parameters.h).
+inline constexpr const char* kCapabilityProbeNotProbed = "not_probed";
+std::string selectionReasonName(SelectionReason r);  // none | pinned | newest | best_available
+std::optional<SelectionReason> selectionReasonFromName(std::string_view name);
+// The exact announcement made before the first call of an unpinned run: "model not pinned; using <id>".
+std::string unpinnedAnnouncement(std::string_view modelId);
+// One per run: the run-record fragment (studio CLI and experiment runners embed it under "model_selection") and the
+// session audit's top-level "model_selection". capabilityProbe is always "not_probed": MidiGenesis sends no probe
+// request; capabilities are declared (see provider.h and model_parameters.h).
+struct ModelSelectionRecord {
+    SelectionReason selection = SelectionReason::None;
+    std::string model;         // selected model id; empty for None
+    std::string pinnedModel;   // the pinned id; empty unless selection == Pinned
+    std::string reason;        // human sentence (no secret)
+    std::string announcement;  // unpinnedAnnouncement(model) for Newest / BestAvailable; empty otherwise
+    std::string capabilityProbe = kCapabilityProbeNotProbed;
+};
+// The record of a selection; bestAvailableAccepted marks an accepted NoOpus offer.
+ModelSelectionRecord selectionRecordOf(const ModelSelection& s, bool bestAvailableAccepted);
+// Exactly the keys selection, model, pinned_model, reason, announcement, capability_probe.
+Json selectionRecordToJson(const ModelSelectionRecord& r);
+// Code audit.format when not an object, a field has the wrong type or selection is unknown; missing keys read as defaults.
+Result<ModelSelectionRecord> selectionRecordFromJson(const Json& j);
+
 enum class ConnectErrorKind {
     None, KeyFormat, ConsentMissing, InvalidKey, NoAccess, Network, RateLimited, ProviderError, Malformed, NoOpus,
     NoModels, StoreFailed, Cancelled, PinnedUnavailable
@@ -145,7 +173,10 @@ struct ConnectResult {
     bool pinned = false;     // the connected model is the person's pinned model id
     std::string statusText;  // "Connected: <display name>" or the error message
     bool mockTransport = false;
-    std::vector<std::string> notices;  // MG-588: from the commit port after a successful connect
+    std::vector<std::string> notices;  // MG-588: from the commit port after a successful connect (MG-657: the
+                                       // not-pinned announcement first, when there is one)
+    ModelSelectionRecord selection;    // MG-657: why this model; selection None when not connected
+    std::string announcement;          // MG-657: "model not pinned; using <id>" for an unpinned connect, else empty
 };
 
 class ClaudeConnector {

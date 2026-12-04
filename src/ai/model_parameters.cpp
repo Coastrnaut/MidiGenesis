@@ -397,4 +397,6 @@ std::vector<ParameterRow> describeParameters(const DerivedParameters& p) {
     return r;
 }
 
+std::string capabilityProbeResult() { return kCapabilityProbeNotProbed; }
+
 }  // namespace mg::ai

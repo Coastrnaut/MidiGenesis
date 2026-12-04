@@ -54,15 +54,32 @@ when solo excludes them. Check the default device in Windows sound settings. Aud
 has not been confirmed by a person yet (MG-099 real-validation pending). As an alternative,
 `midigenesis render song.mgproj --out song.wav` writes a WAV you can play in any player.
 
-## Recovery journal
+## After a crash
+
+Start the studio again and open the song as usual. Do not delete any file first: the studio offers to recover.
+
+**Song workspaces** (a song folder, the default since Round 3). When the last session of a song did not close
+normally, the studio checks it before anything is written and asks **Recover song** with three choices:
+
+- **Recover** (the default) keeps every stored version and draft. Requests that may have been sent are marked
+  uncertain and tasks that were running are marked interrupted; nothing is resent, no task is resumed and nothing is
+  deleted. An uncertain request is retried only by you, after you confirm the possible duplicate charge.
+- **Open read-only** shows the song without changing it.
+- **Export...** saves a copy of the song as a `.mgproj` file that you choose.
+
+The details are in [After a crash](workspace-format.md#after-a-crash) of the workspace format page
+(tested by `test_studio_recovery` and `core.workspace_recovery_standalone`).
+
+**Classic projects** (`.mgproj` without a song folder) use the recovery journal:
 
 - Location: `%LOCALAPPDATA%\MidiGenesis\MidiGenesis Studio\recovery.mgj`.
 - While the document has unsaved changes, the studio appends a snapshot every 60 s. Each record carries a
   SHA-256 hash, and a torn or corrupt tail is ignored. On a normal close, the journal is cleared.
-- Restoring the newest valid snapshot is implemented and tested (`test_studio`). In 0.1.0, however, the
-  studio does not offer the *Recover* prompt at startup. After a crash the file stays on disk, but the
-  studio cannot load it yet. Save often with `Ctrl+S`.
-- If the journal is unwanted, close the studio and delete `recovery.mgj`.
+- When the studio starts and finds a journal, it asks *A recovery journal was found. Restore the last autosaved
+  state?* **Yes** restores the newest valid snapshot and the status bar says so; **No** discards the journal
+  (tested by `test_studio`). Save often with `Ctrl+S`.
+- Do not delete `recovery.mgj` before you have started the studio once after a crash; it is the only copy of the
+  unsaved changes. To discard it, answer **No** at the prompt.
 
 ## Library database
 

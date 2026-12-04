@@ -1,0 +1,49 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-3/build/windows-msvc
+      Start 790: cli.generate
+      Start 885: cli.mgl_compile_a
+      Start 920: cli.mgl_corpus_song_a
+      Start 886: cli.mgl_compile_b
+      Start 921: cli.mgl_corpus_song_b
+      Start 771: governance.r6_repin_cause
+      Start 770: governance.r6_pin_manifest
+      Start 769: governance.r6_update_goldens_report
+ 1/20 Test #790: cli.generate ............................   Passed    0.05 sec
+      Start 802: cli.export
+ 2/20 Test #885: cli.mgl_compile_a .......................   Passed    0.06 sec
+      Start 768: governance.r6_mcp_interop_structural
+ 3/20 Test #886: cli.mgl_compile_b .......................   Passed    0.05 sec
+      Start 772: governance.r6_model_ref_single_source
+ 4/20 Test #920: cli.mgl_corpus_song_a ...................   Passed    0.07 sec
+      Start 935: core.regression_library
+ 5/20 Test #921: cli.mgl_corpus_song_b ...................   Passed    0.07 sec
+      Start  44: mcp.stdio_legacy
+ 6/20 Test  #44: mcp.stdio_legacy ........................   Passed    0.82 sec
+      Start  45: mcp.stdio_modern
+ 7/20 Test #935: core.regression_library .................   Passed    0.87 sec
+      Start  46: mcp.stdio_noise
+ 8/20 Test  #46: mcp.stdio_noise .........................   Passed    0.16 sec
+      Start  42: mcp.stdio_resources
+ 9/20 Test  #42: mcp.stdio_resources .....................   Passed    0.07 sec
+      Start 888: cli.mgl_compile_deterministic_project
+10/20 Test #888: cli.mgl_compile_deterministic_project ...   Passed    0.03 sec
+      Start 887: cli.mgl_compile_deterministic_midi
+11/20 Test #887: cli.mgl_compile_deterministic_midi ......   Passed    0.03 sec
+      Start 922: cli.mgl_corpus_reproduce
+12/20 Test #922: cli.mgl_corpus_reproduce ................   Passed    0.03 sec
+13/20 Test  #45: mcp.stdio_modern ........................   Passed    0.96 sec
+14/20 Test #772: governance.r6_model_ref_single_source ...   Passed    1.90 sec
+15/20 Test #768: governance.r6_mcp_interop_structural ....   Passed    3.07 sec
+16/20 Test #769: governance.r6_update_goldens_report .....   Passed    3.25 sec
+17/20 Test #802: cli.export ..............................   Passed    3.26 sec
+      Start 803: cli.reproduce
+18/20 Test #803: cli.reproduce ...........................   Passed    0.03 sec
+19/20 Test #770: governance.r6_pin_manifest ..............   Passed    5.86 sec
+20/20 Test #771: governance.r6_repin_cause ...............   Passed    6.75 sec
+
+100% tests passed out of 20
+
+Label Time Summary:
+governance    =  20.82 sec*proc (5 tests)
+r6            =  20.82 sec*proc (5 tests)
+
+Total Test time (real) =   6.94 sec

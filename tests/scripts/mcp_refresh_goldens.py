@@ -1,28 +1,24 @@
-"""Regenerates the expected stdout of the MCP stdio golden sessions (tests/fixtures/mcp/interop/*.expected.jsonl).
+"""Forwards to the one golden front end (MG-651): python -I scripts/update_goldens.py --class mcp --reason TEXT [...].
 
-Usage: python -I tests/scripts/mcp_refresh_goldens.py EXE VERSION [NAME ...]
-Runs EXE --verbose with each NAME.in.jsonl on stdin and writes NAME.expected.jsonl with the server version replaced by
-@VERSION@ (as tests/cmake/mcp_stdio_test.cmake substitutes it). Review the diff before committing: a golden is an oracle, and a
-refresh must only contain intended changes. Default names: legacy_2025-11-25, modern_2026-07-28, resources_2026-07-28.
+Kept so old instructions keep working: the MCP stdio goldens (tests/fixtures/mcp/interop/*.expected.jsonl and the shared
+tool catalogue tools.catalog.txt) are now written only by scripts/update_goldens.py, which requires --reason, refuses a
+dirty tree or a stale build and writes a diff report. Usage: python -I tests/scripts/mcp_refresh_goldens.py --reason TEXT
+[other update_goldens.py options]. The old positional form (EXE VERSION [NAME ...]) is refused.
 """
 import subprocess
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-INTEROP = ROOT / "tests" / "fixtures" / "mcp" / "interop"
 
 
 def main() -> int:
-    exe, version = sys.argv[1], sys.argv[2]
-    names = sys.argv[3:] or ["legacy_2025-11-25", "modern_2026-07-28", "resources_2026-07-28"]
-    for name in names:
-        data = (INTEROP / f"{name}.in.jsonl").read_bytes()
-        out = subprocess.run([exe, "--verbose"], input=data, capture_output=True, timeout=60, check=True).stdout
-        text = out.decode("utf-8").replace("\r\n", "\n").replace(f'"version":"{version}"', '"version":"@VERSION@"')
-        (INTEROP / f"{name}.expected.jsonl").write_bytes(text.encode("utf-8"))
-        print(name, len(text.splitlines()), "lines")
-    return 0
+    args = sys.argv[1:]
+    if args and not args[0].startswith("-"):
+        print("mcp_refresh_goldens: the positional form is retired; use "
+              "python -I scripts/update_goldens.py --class mcp --reason TEXT")
+        return 2
+    return subprocess.call([sys.executable, "-I", str(ROOT / "scripts" / "update_goldens.py"), "--class", "mcp", *args])
 
 
 if __name__ == "__main__":
