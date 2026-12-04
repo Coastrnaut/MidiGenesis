@@ -145,6 +145,9 @@ public:
     virtual ProviderCapabilities capabilities() const = 0;
     virtual StructuredResponse send(const StructuredRequest& req) = 0;  // never throws
     virtual void cancel() {}
+    // MG-832 (R6-256): the cancel was consumed by the request it stopped (or refused); the next request may be sent.
+    // Decorators forward it to their inner provider; adapters clear their own cancel flag. Never sends anything.
+    virtual void resetCancel() {}
 };
 
 // Response skeleton carrying the provider identity and a failure.
@@ -169,6 +172,7 @@ public:
     ProviderCapabilities capabilities() const override { return caps_; }
     StructuredResponse send(const StructuredRequest& req) override;
     void cancel() override { cancelled_ = true; }
+    void resetCancel() override { cancelled_ = false; }  // MG-832
     int calls() const { return calls_; }
     const StructuredRequest& lastRequest() const { return last_; }
 
