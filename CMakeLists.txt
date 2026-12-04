@@ -1,5 +1,16 @@
 cmake_minimum_required(VERSION 3.25)
 
+# MG-841 (R6-265): `cmake --workflow --preset gate` configures this file as a small driver project (no compiler
+# languages) whose CTest tests run the gate steps through cmake/gate.cmake. It must stay before project() so the
+# driver never searches for a compiler.
+if(MIDIGENESIS_GATE_DRIVER)
+    project(MidiGenesisGate LANGUAGES NONE)
+    enable_testing()
+    include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/gate.cmake")
+    gate_driver_register()
+    return()
+endif()
+
 project(MidiGenesis
     VERSION 0.1.0
     DESCRIPTION "Local-first algorithmic multitrack MIDI composition engine"
