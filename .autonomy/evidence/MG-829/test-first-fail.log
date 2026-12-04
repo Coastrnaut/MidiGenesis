@@ -1,0 +1,21 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-7/build/windows-msvc
+    Start 84: core.r6_lock_by_track_id
+    Start 85: core.r6_lock_duplicate_names
+    Start 86: core.r6_lock_id_migration
+1/3 Test #84: core.r6_lock_by_track_id .........***Failed  Required regular expression not found. Regex=[r6_lock_by_track_id_check: OK
+]  0.09 sec
+CHECK failed: mg::describeLockViolations(base, v) == "track:Lead (track 2 of 2)" (C:\GIT\MidiGenesis\.claude\worktrees\slot-7\tests\r6\locks_identity\lock_by_track_id_check.cpp:24)
+2/3 Test #85: core.r6_lock_duplicate_names .....***Failed  Required regular expression not found. Regex=[r6_lock_duplicate_names_check: OK
+]  0.02 sec
+  refused: ws.service.locked: change alters locked material: track:Piano
+CHECK failed: committed(main.edit(editNote(main.score(), 0), "edit first Piano")) (C:\GIT\MidiGenesis\.claude\worktrees\slot-7\tests\r6\locks_identity\lock_duplicate_names_check.cpp:22)
+3/3 Test #86: core.r6_lock_id_migration ........***Failed  Required regular expression not found. Regex=[r6_lock_id_migration_check: OK
+]  0.02 sec
+CHECK failed: mg::assignMissingTrackIds(c) == 2 (C:\GIT\MidiGenesis\.claude\worktrees\slot-7\tests\r6\locks_identity\lock_id_migration_check.cpp:32)
+0% tests passed, 3 tests failed out of 3
+Total Test time (real) =   0.30 sec
+The following tests FAILED:
+	 84 - core.r6_lock_by_track_id (Failed)
+	 85 - core.r6_lock_duplicate_names (Failed)
+	 86 - core.r6_lock_id_migration (Failed)
+Errors while running CTest

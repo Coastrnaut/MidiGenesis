@@ -1,0 +1,18 @@
+# mg_repo_check: one Qt-free C++20 program that hosts the repository checks as subcommands (MG-836, R6-260).
+# A check is one source file in checks/ that registers its own subcommand (MG_REPO_CHECK in repo_check.h), so a new
+# batch adds files and edits no shared list. Re-run `cmake --preset ...` after adding a check (glob; regeneration is
+# suppressed in the presets). Links mg_core only for its Qt-free JSON reader (include/midigenesis/core/json.h).
+file(GLOB MG_REPO_CHECK_CHECKS CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/checks/*.cpp")
+list(SORT MG_REPO_CHECK_CHECKS)
+add_executable(mg_repo_check
+    main.cpp
+    helpers/registry.cpp
+    helpers/paths.cpp
+    helpers/files.cpp
+    helpers/markdown.cpp
+    helpers/report.cpp
+    helpers/selftest.cpp
+    ${MG_REPO_CHECK_CHECKS})
+target_include_directories(mg_repo_check PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
+target_link_libraries(mg_repo_check PRIVATE mg_core)
+mg_apply_flags(mg_repo_check)

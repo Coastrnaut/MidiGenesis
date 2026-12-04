@@ -1,0 +1,19 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-8/build/windows-msvc
+    Start 810: governance.r6_repo_check_batch_parity
+    Start 814: governance.edit_paths_negative
+    Start 811: governance.active_scope
+    Start 812: governance.active_scope_negative
+    Start 809: governance.r6_repo_check_helpers
+    Start 815: docs.artwork
+    Start 813: governance.edit_paths
+1/7 Test #810: governance.r6_repo_check_batch_parity ...   Passed    0.88 sec
+2/7 Test #813: governance.edit_paths ...................   Passed    0.92 sec
+3/7 Test #812: governance.active_scope_negative ........   Passed    2.22 sec
+4/7 Test #814: governance.edit_paths_negative ..........   Passed    2.23 sec
+5/7 Test #815: docs.artwork ............................   Passed    2.36 sec
+6/7 Test #809: governance.r6_repo_check_helpers ........   Passed    3.11 sec
+7/7 Test #811: governance.active_scope .................   Passed    3.73 sec
+
+100% tests passed out of 7
+
+Total Test time (real) =   3.95 sec

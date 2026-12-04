@@ -1,0 +1,164 @@
+#pragma once
+// mg_repo_check: repository checks as subcommands of one portable, Qt-free C++20 program (MG-836, R6-260).
+// Standard library plus the Qt-free JSON reader of mg_core only: no Windows-only headers or calls, no process start,
+// no network. The CTest driver (cmake/RepoCheckDriver.cmake) passes the git file list with --files.
+//
+// Adding a check: create tools/repo_check/checks/<name>.cpp with
+//     static int run(const mg::repo_check::Context& ctx);
+//     static void selfTest(mg::repo_check::Cases& cases, const mg::repo_check::Context& ctx);
+//     MG_REPO_CHECK(my_check, "my-check", "one-line summary", run, selfTest);
+// and register it with mg_add_repo_check(NAME <ctest name> CHECK my-check ...) in tests/repo_check/batches/.
+#include <cstddef>
+#include <filesystem>
+#include <functional>
+#include <optional>
+#include <string>
+#include <string_view>
+#include <vector>
+
+#include "midigenesis/core/json.h"
+
+namespace mg::repo_check {
+
+namespace fs = std::filesystem;
+
+// Exit codes of every subcommand.
+inline constexpr int kExitOk = 0;
+inline constexpr int kExitDefects = 1;
+inline constexpr int kExitError = 2;
+
+struct Context {
+    fs::path root;                  // repository root (absolute)
+    std::optional<fs::path> files;  // list file written by the CTest driver (git ls-files), if any
+    std::vector<std::string> args;  // remaining subcommand arguments
+};
+
+// Planted-case recorder used by --self-test and `mg_repo_check self-test`.
+class Cases {
+public:
+    explicit Cases(std::string prefix) : prefix_(std::move(prefix)) {}
+    // Records one case; prints "FAIL <prefix>/<name>: <reason>" when ok is false.
+    void expect(std::string_view name, bool ok, std::string_view reason = {});
+    int total() const { return total_; }
+    int failed() const { return failed_; }
+
+private:
+    std::string prefix_;
+    int total_ = 0;
+    int failed_ = 0;
+};
+
+using RunFn = int (*)(const Context&);
+using SelfTestFn = void (*)(Cases&, const Context&);
+
+struct Check {
+    std::string name;
+    std::string summary;
+    RunFn run = nullptr;
+    SelfTestFn selfTest = nullptr;
+};
+
+// Registry (helpers/registry.cpp). Registration happens during static initialisation.
+bool registerCheck(Check check);
+const std::vector<Check>& checks();       // sorted by name
+const Check* findCheck(std::string_view name);
+std::vector<std::string> duplicateNames();  // names registered more than once (refused at start)
+
+struct Registrar {
+    Registrar(const char* name, const char* summary, RunFn run, SelfTestFn selfTest) {
+        registerCheck(Check{name, summary, run, selfTest});
+    }
+};
+
+#define MG_REPO_CHECK(ident, name, summary, run, selfTest) \
+    static const ::mg::repo_check::Registrar mg_repo_check_registrar_##ident(name, summary, run, selfTest)
+
+// ---- paths (helpers/paths.cpp) ----
+fs::path pathFromUtf8(std::string_view utf8);
+std::string utf8(const fs::path& p);       // generic ('/') UTF-8 form
+std::string relPosix(const fs::path& root, const fs::path& p);
+// Walks up from start to the first folder holding CMakePresets.json.
+std::optional<fs::path> findRoot(const fs::path& start);
+// Python PurePath(name).suffix of the last path component.
+std::string pySuffix(std::string_view path);
+// Python str.splitlines() on UTF-8 text (LF, CR, CRLF, VT, FF, FS, GS, RS, NEL, LS, PS).
+std::vector<std::string> splitLines(std::string_view text);
+std::string asciiLower(std::string_view s);
+std::string trim(std::string_view s);  // ASCII whitespace
+
+// ---- files (helpers/files.cpp) ----
+// Sorted unique repository-relative posix paths of existing regular files: from the list file (NUL or newline
+// separated) when given, otherwise a walk pruning .git, node_modules, __pycache__, .venv, venv, .vs, .mypy_cache and
+// .pytest_cache anywhere and build, out and .claude directly below root (the rules of scripts/repo_files.py).
+std::vector<std::string> listFiles(const fs::path& root, const std::optional<fs::path>& listFile);
+std::vector<std::string> walkFiles(const fs::path& root);
+// Reads a file as bytes; nullopt when it cannot be read.
+std::optional<std::string> readText(const fs::path& p);
+bool writeText(const fs::path& p, std::string_view text);
+
+// ---- markdown (helpers/markdown.cpp) ----
+struct Link {
+    std::string target;  // raw target, title stripped
+    int line = 0;
+    bool image = false;
+};
+std::vector<Link> markdownLinks(std::string_view text);           // outside code fences and code spans
+std::string headingAnchor(std::string_view heading);              // GitHub style slug, no duplicate suffix
+std::vector<std::string> markdownAnchors(std::string_view text);  // headings (with -1, -2 duplicates) and <a id>
+struct TableRow {
+    int line = 0;
+    std::vector<std::string> cells;
+};
+std::vector<TableRow> markdownTableRows(std::string_view text);  // separator rows skipped
+struct Defect {
+    std::string file;
+    int line = 0;
+    std::string text;
+};
+// Broken relative links of one page (file relative to root): a missing target file or a missing #anchor.
+std::vector<Defect> brokenLinks(const fs::path& root, const std::string& pageRel);
+
+// ---- report (helpers/report.cpp) ----
+class Reporter {
+public:
+    void defect(std::string file, int line, std::string text);  // printed as DEFECT <file>:<line> <text>
+    void raw(std::string line);                                 // a check's own historical line format
+    const std::vector<std::string>& lines() const { return lines_; }
+    std::size_t count() const { return lines_.size(); }
+    int finish() const;  // prints every line; kExitDefects when any, else kExitOk
+
+private:
+    std::vector<std::string> lines_;
+};
+
+// ---- JSON ----
+// Parses a JSON file; nullopt plus an error message when it cannot be read or parsed.
+std::optional<mg::Json> readJson(const fs::path& p, std::string* error);
+
+// ---- self-test support (helpers/selftest.cpp) ----
+class TempTree {
+public:
+    explicit TempTree(std::string_view tag);
+    ~TempTree();
+    TempTree(const TempTree&) = delete;
+    TempTree& operator=(const TempTree&) = delete;
+    const fs::path& root() const { return root_; }
+    void write(std::string_view rel, std::string_view text) const;
+    void remove(std::string_view rel) const;
+
+private:
+    fs::path root_;
+};
+
+// Runs a check's run function on a context and captures its stdout lines and exit code.
+struct Outcome {
+    int exit = -1;
+    std::vector<std::string> lines;
+    bool contains(std::string_view needle) const;
+};
+Outcome runCaptured(RunFn run, const Context& ctx);
+
+// Built-in helper self-test cases (helpers/selftest.cpp).
+void helperSelfTest(Cases& cases);
+
+}  // namespace mg::repo_check

@@ -14,7 +14,8 @@ Sections
              `...` matches any text, `[exit N]` sets the expected exit code, `# ` lines are comments.
   counts     `<!--count:KIND-->N` markers equal the product's own counts.
   generated  docs/mgl/model-reference.md, coverage-matrix.md, mgl-1.schema.json equal `midigenesis mgl ...` output.
-  models     removed neural-model names (term list of scripts/scope_check.py) only on lines that state removal.
+  models     removed neural-model names (term list tools/repo_check/data/removed-model-terms.txt) only on lines
+             that state removal.
   links      relative links and anchors resolve (external links are never fetched).
   samples    docs/samples/samples.json: every sample regenerates byte-identically (SHA-256).
 
@@ -23,7 +24,6 @@ Exit codes: 0 clean, 1 defects, 2 usage error or required tool missing. No netwo
 """
 import argparse
 import hashlib
-import importlib.util
 import json
 import os
 import re
@@ -35,6 +35,7 @@ import tempfile
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
+TERMS_FILE = Path("tools/repo_check/data/removed-model-terms.txt")  # MG-836: one term list for docs and active-scope
 SECTIONS = ["examples", "counts", "generated", "models", "links", "samples"]
 COUNT_KINDS = ["strategies", "presets", "metrics", "mgl-constructs", "mcp-tools"]
 DOC_DIRS = ["docs/guides", "docs/mgl", "docs/mcp", "docs/catalog", "docs/metrics", "docs/samples"]
@@ -431,14 +432,11 @@ class Checker:
 
 
 def load_removed_terms(root: Path):
-    """The MG-138 term list, imported (not copied) from scripts/scope_check.py."""
-    path = root / "scripts" / "scope_check.py"
+    """The MG-138 term list, read (not copied) from the data file the active-scope check (mg_repo_check) also reads."""
+    path = root / TERMS_FILE
     if not path.is_file():
-        path = REPO / "scripts" / "scope_check.py"
-    spec = importlib.util.spec_from_file_location("mg_scope_check", path)
-    mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
-    return list(mod.TERMS)
+        path = REPO / TERMS_FILE
+    return [t.strip().lower() for t in path.read_text(encoding="utf-8").splitlines() if t.strip()]
 
 
 def main() -> int:

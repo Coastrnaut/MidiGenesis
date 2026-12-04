@@ -1,0 +1,193 @@
+// Self-test support and the helper self-test cases of mg_repo_check (MG-836). Planted trees live in temporary
+// directories, so no planted defect is ever committed to the repository.
+#include <algorithm>
+#include <iostream>
+#include <random>
+#include <sstream>
+#include <system_error>
+
+#include "repo_check.h"
+
+namespace mg::repo_check {
+
+TempTree::TempTree(std::string_view tag) {
+    std::random_device rd;
+    std::mt19937_64 gen((static_cast<std::uint64_t>(rd()) << 32) ^ rd());
+    std::error_code ec;
+    const fs::path base = fs::temp_directory_path(ec);
+    for (int attempt = 0; attempt < 100; ++attempt) {
+        std::ostringstream name;
+        name << "mg_repo_check_" << tag << "_" << std::hex << gen();
+        fs::path candidate = base / name.str();
+        if (fs::create_directories(candidate, ec) && !ec) {
+            root_ = candidate;
+            return;
+        }
+    }
+    root_ = base / "mg_repo_check_fallback";
+    fs::create_directories(root_, ec);
+}
+
+TempTree::~TempTree() {
+    std::error_code ec;
+    fs::remove_all(root_, ec);
+}
+
+void TempTree::write(std::string_view rel, std::string_view text) const { writeText(root_ / pathFromUtf8(rel), text); }
+
+void TempTree::remove(std::string_view rel) const {
+    std::error_code ec;
+    fs::remove_all(root_ / pathFromUtf8(rel), ec);
+}
+
+bool Outcome::contains(std::string_view needle) const {
+    return std::any_of(lines.begin(), lines.end(), [&](const std::string& l) { return l.find(needle) != std::string::npos; });
+}
+
+Outcome runCaptured(RunFn run, const Context& ctx) {
+    std::ostringstream buffer;
+    std::streambuf* old = std::cout.rdbuf(buffer.rdbuf());
+    Outcome o;
+    try {
+        o.exit = run(ctx);
+    } catch (...) {
+        o.exit = -1;
+    }
+    std::cout.rdbuf(old);
+    o.lines = splitLines(buffer.str());
+    return o;
+}
+
+namespace {
+
+void rootCases(Cases& c) {
+    TempTree t("root");
+    t.write("CMakePresets.json", "{}\n");
+    t.write("a/b/c/keep.txt", "x\n");
+    const auto found = findRoot(t.root() / "a" / "b" / "c");
+    c.expect("root/nested", found && fs::equivalent(*found, t.root()), "root not found from a nested folder");
+    TempTree none("noroot");
+    none.write("x/y.txt", "y\n");
+    const auto missing = findRoot(none.root() / "x");
+    // The temporary folder itself may sit below a repository only by accident; the walk must not stop inside it.
+    c.expect("root/missing", !missing || !fs::equivalent(*missing, none.root()), "a folder without the marker was taken as root");
+}
+
+void textCases(Cases& c) {
+    const auto lines = splitLines("a\r\nb\rc\nd\x0b" "e\xc2\x85" "f\xe2\x80\xa8g\n\n");
+    c.expect("splitlines/python", lines == std::vector<std::string>{"a", "b", "c", "d", "e", "f", "g", ""},
+             "line boundaries differ from str.splitlines");
+    c.expect("splitlines/no-final-empty", splitLines("x\n").size() == 1 && splitLines("").empty(), "trailing newline handling");
+    c.expect("suffix/python", pySuffix("a/b.TXT") == ".TXT" && pySuffix(".gitignore").empty() && pySuffix("a.").empty() &&
+                                  pySuffix("dir.d/file").empty() && pySuffix("x.tar.gz") == ".gz",
+             "suffix differs from PurePath.suffix");
+}
+
+const char* kPage =
+    "# Guide Title\n"
+    "\n"
+    "See [the other page](other.md) and [a section](other.md#second-part).\n"
+    "Broken file: [gone](missing.md).\n"
+    "Broken anchor: [nowhere](other.md#no-such-part).\n"
+    "Local: [up](#guide-title) and ![pic](img/p.svg \"title\").\n"
+    "External [site](https://example.org/x) is skipped.\n"
+    "Code `[not](a-link.md)` is not a link.\n"
+    "```\n"
+    "[fenced](also-not.md)\n"
+    "```\n"
+    "## Notes, and *More*!\n"
+    "## Notes, and *More*!\n"
+    "<a id=\"custom-anchor\"></a>\n"
+    "\n"
+    "| Kind | Path |\n"
+    "|---|:---:|\n"
+    "| a | b/c.md |\n";
+
+void markdownCases(Cases& c) {
+    const auto links = markdownLinks(kPage);
+    std::vector<std::string> targets;
+    for (const auto& l : links) targets.push_back(l.target + "@" + std::to_string(l.line));
+    c.expect("markdown/links", targets == std::vector<std::string>{"other.md@3", "other.md#second-part@3", "missing.md@4",
+                                                                  "other.md#no-such-part@5", "#guide-title@6",
+                                                                  "img/p.svg@6", "https://example.org/x@7"},
+             "unexpected links (code spans and fences must be skipped)");
+    c.expect("markdown/image", links.size() > 5 && links[5].image && !links[4].image, "image flag");
+    const auto anchors = markdownAnchors(kPage);
+    c.expect("markdown/anchors", anchors == std::vector<std::string>{"guide-title", "notes-and-more", "notes-and-more-1",
+                                                                    "custom-anchor"},
+             "unexpected anchors");
+    const auto rows = markdownTableRows(kPage);
+    c.expect("markdown/table", rows.size() == 2 && rows[0].cells == std::vector<std::string>{"Kind", "Path"} &&
+                                   rows[1].cells == std::vector<std::string>{"a", "b/c.md"} && rows[1].line == 18,
+             "unexpected table rows");
+    TempTree t("links");
+    t.write("docs/page.md", kPage);
+    t.write("docs/other.md", "# Other\n\n## Second part\n");
+    t.write("docs/img/p.svg", "<svg/>\n");
+    const auto broken = brokenLinks(t.root(), "docs/page.md");
+    std::vector<std::string> got;
+    for (const auto& d : broken) got.push_back(d.file + ":" + std::to_string(d.line) + " " + d.text);
+    c.expect("links/broken", got == std::vector<std::string>{"docs/page.md:4 broken link missing.md (no such file)",
+                                                             "docs/page.md:5 broken link other.md#no-such-part (no such anchor)"},
+             "broken links not reported exactly once each with their line");
+}
+
+void fileCases(Cases& c) {
+    TempTree t("files");
+    t.write("src/a.cpp", "a\n");
+    t.write("src/__pycache__/x.pyc", "p\n");
+    t.write("build/out.txt", "b\n");
+    t.write("docs/build/kept.md", "k\n");
+    t.write(".git/HEAD", "h\n");
+    t.write("README.md", "r\n");
+    const auto walked = walkFiles(t.root());
+    c.expect("files/walk", walked == std::vector<std::string>{"README.md", "docs/build/kept.md", "src/a.cpp"},
+             "walk pruning differs from scripts/repo_files.py");
+    t.write("list.txt", std::string("src/a.cpp\0README.md\0gone.txt\0src/a.cpp\0", 39));
+    const auto listed = listFiles(t.root(), t.root() / "list.txt");
+    c.expect("files/list", listed == std::vector<std::string>{"README.md", "src/a.cpp"},
+             "list file not filtered to existing files, sorted and unique");
+    t.write("list2.txt", "README.md\r\nsrc/a.cpp\n");
+    c.expect("files/list-newline", listFiles(t.root(), t.root() / "list2.txt").size() == 2, "newline list not read");
+    c.expect("files/unreadable", !readText(t.root() / "nope.txt"), "missing file read as text");
+}
+
+void reporterCases(Cases& c) {
+    Reporter r;
+    r.defect("a.md", 3, "first");
+    r.defect("b.md", 7, "second");
+    std::ostringstream buffer;
+    std::streambuf* old = std::cout.rdbuf(buffer.rdbuf());
+    const int exit = r.finish();
+    const int clean = Reporter{}.finish();
+    std::cout.rdbuf(old);
+    c.expect("report/defects", exit == kExitDefects && buffer.str() == "DEFECT a.md:3 first\nDEFECT b.md:7 second\n",
+             "defect lines or exit code");
+    c.expect("report/clean", clean == kExitOk, "clean reporter exit code");
+}
+
+void jsonCases(Cases& c) {
+    TempTree t("json");
+    t.write("ok.json", "{\"icons\": {\"a\": {\"file\": \"a.svg\"}}, \"n\": 3}");
+    t.write("bad.json", "{\"icons\": ");
+    std::string err;
+    const auto ok = readJson(t.root() / "ok.json", &err);
+    c.expect("json/read", ok && (*ok)["icons"]["a"]["file"].asString() == "a.svg" && (*ok)["n"].asInt() == 3, "values");
+    err.clear();
+    const auto bad = readJson(t.root() / "bad.json", &err);
+    c.expect("json/malformed", !bad && err.find("malformed JSON") != std::string::npos, "malformed JSON not reported");
+    c.expect("json/missing", !readJson(t.root() / "none.json", &err), "missing JSON file not reported");
+}
+
+}  // namespace
+
+void helperSelfTest(Cases& cases) {
+    rootCases(cases);
+    textCases(cases);
+    markdownCases(cases);
+    fileCases(cases);
+    reporterCases(cases);
+    jsonCases(cases);
+}
+
+}  // namespace mg::repo_check
