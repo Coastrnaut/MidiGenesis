@@ -1,0 +1,18 @@
+# MG-637 follow-up (research mismatch item 14, song-engine path) red phase: gen::FormSection/ai::PlanSection tension fields
+# exist, gen::applyTension moved to src/generators/tension.cpp; not yet carried from MGL/plans nor realized by composeSong.
+# branch fix/r5-song-engine-tension at 943ce715 + uncommitted red test; core Release build
+$ ctest --preset windows-msvc-core-release -R ^core\.song_tension$ --output-on-failure
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-4/build/windows-msvc-core
+    Start 10: core.song_tension
+1/1 Test #10: core.song_tension ................***Failed  Required regular expression not found. Regex=[song_tension_check: OK
+]  0.13 sec
+CHECK failed: std::abs(declared.value().sections[0].tension - 0.2) < 1e-9 (C:\GIT\MidiGenesis\.claude\worktrees\slot-4\tests\core_standalone\song_tension_check.cpp:106)
+
+
+0% tests passed, 1 tests failed out of 1
+
+Total Test time (real) =   0.75 sec
+
+The following tests FAILED:
+	 10 - core.song_tension (Failed)
+Errors while running CTest

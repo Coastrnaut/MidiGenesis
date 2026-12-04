@@ -1,0 +1,31 @@
+# MG-637 follow-up (research mismatch item 14, song-engine path) green phase
+# branch fix/r5-song-engine-tension: bb165a19 (implementation) merged with main at f226e54e; Release build /W4 /WX, 0 warnings
+# core.song_tension (tests/core_standalone/song_tension_check.cpp): 4 presets x 8 seeds, four 8-bar sections at energy 0.7,
+# every section declaring tension 0.1 / none / 0.9. Proxy = mean MG-262 tonalTensionCurve tension per bar; dz = paired Cohen's dz.
+
+tension proxy high-none: mean +0.0508 sd 0.0481 dz 1.06 positive 24/32
+tension proxy none-low:  mean +0.0226 sd 0.0206 dz 1.10 positive 32/32
+tension proxy high-low:  mean +0.0734 sd 0.0298 dz 2.46 positive 32/32
+pitched velocity high-none: mean +9.36 dz 32.32 positive 32/32; none-low: mean +9.37 dz 33.03 positive 32/32
+declared curve 0.1/0.9/0.1/0.9: mean tension.curve_correlation 0.8554, positive in 32 of 32 runs
+bass seed 2: 16 notes on chord changes kept, 113 other notes moved
+bass seed 9: 16 notes on chord changes kept, 120 other notes moved
+song_tension_check: OK
+
+# per preset (mean over 8 seeds)
+synthwave: low 0.2503 none 0.2595 high 0.3333; high>none in 8/8, none>low in 8/8
+classical: low 0.2115 none 0.2231 high 0.2834; high>none in 8/8, none>low in 8/8
+progressive_trance: low 0.2466 none 0.2586 high 0.3538; high>none in 8/8, none>low in 8/8
+jazz: low 0.2833 none 0.3408 high 0.3147; high>none in 0/8, none>low in 8/8
+# limitation: jazz (secondary dominants, chromatic chord tones) - the shared diatonic mapping moves chromatic notes to
+# diatonic tension tones, so 0.9 lowers the proxy against no tension there (still above 0.1). Same mapping as the MGL path.
+
+# byte identity: explicit sections without tension == tension 0.5 (synthwave, classical; seeds 1, 7) - checked in core.song_tension
+# goldens moved: none (all golden/regression/fixture/journeys pins pass unchanged)
+
+# targeted core Release ctest (before B6; tension|song|compose|generator|mgl|golden|regression|fixture|journeys|docs|governance): 100% of 109 passed
+# full Release ctest -j 8 below-normal (after merging main): 1164/1169 passed; 5 failed under host load:
+#   test_worker_host, core.workspace_version_diff_standalone (100k-note diff 2097.9 ms > 2000 ms timing bound),
+#   governance.round2_audit, governance.ledger_extend_negative, governance.ledger_extend_round5_negative (600 s timeouts)
+# --rerun-failed -j 4: 5/5 passed (worker_host 3.7 s, version_diff 1.3 s, round2_audit 187 s, ledger_extend 96 s / 122 s)
+# => 1169/1169 pass

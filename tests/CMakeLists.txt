@@ -45,6 +45,14 @@ mg_apply_flags(mgl_tension_cadence_check)
 add_test(NAME core.mgl_tension_cadence COMMAND mg_core_tests mgl_tension_cadence_check)
 set_tests_properties(core.mgl_tension_cadence PROPERTIES PASS_REGULAR_EXPRESSION "mgl_tension_cadence_check: OK")
 
+# MG-637 follow-up (research mismatch item 14, song-engine path): declared section tension carried by gen::FormSection from
+# MGL sections and plans and realized by composeSong (neutral byte identity, measured tonal tension proxy, bass on chord changes).
+mg_test_program(mg_core_tests song_tension_check core_standalone/song_tension_check.cpp)
+target_link_libraries(song_tension_check PRIVATE mg_core)
+mg_apply_flags(song_tension_check)
+add_test(NAME core.song_tension COMMAND mg_core_tests song_tension_check)
+set_tests_properties(core.song_tension PROPERTIES PASS_REGULAR_EXPRESSION "song_tension_check: OK")
+
 # MG-621: chord-aware melody engines (chord_snap, contour span, 3/4 cadence fold, DENSITY sustain mode and strong-beat
 # warning, fractional integer parameter refusal); Qt-free, every preset including the core-only one.
 mg_test_program(mg_core_tests chord_aware_engines_check core_standalone/chord_aware_engines_check.cpp)
