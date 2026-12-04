@@ -17,7 +17,7 @@
      "venue": "ACM Computing Surveys 58(4):1-36",
      "doi": "10.1145/3769106",
      "arxiv": "2506.05104",
-     "openalex": "",
+     "openalex": "W4414437029",
      "url": "https://arxiv.org/abs/2506.05104",
      "version": "preprint",
      "access": "full_text",
@@ -39,7 +39,7 @@
      "venue": "Neural Computing and Applications 32(9):4773-4784 (online 2018)",
      "doi": "10.1007/s00521-018-3849-7",
      "arxiv": "",
-     "openalex": "",
+     "openalex": "W2898827701",
      "url": "https://musicinformatics.gatech.edu/wp-content_nondefault/uploads/2018/11/postprint.pdf",
      "version": "preprint",
      "access": "full_text",
@@ -238,7 +238,7 @@
      "review_status": "awaiting re-review",
      "claim_reason": "C13-R1",
      "verified": {
-      "identity": "DataCite 10.48550/arXiv.2511.07268: title, first author and author count match (OpenAlex single-work lookups returned 429 daily budget on 2026-12-03)",
+      "identity": "DataCite 10.48550/arXiv.2511.07268: title, first author and author count match (OpenAlex single-work lookups returned 429 daily budget on 2026-12-03) OpenAlex single-work lookup 2026-12-04 (bearer key): W4416159176, title, year and author count match.",
       "hash_match": true,
       "locator_read": "Sec. 2 (five participants); Sec. 3.1 and Table 1 re-tabulated (listener means; FMD exact order; KLD swaps 62M/155M; OA swaps 155M/950M; Moonbeam OA 82.21% best); Sec. 4",
       "date": "2026-12-03",
@@ -277,7 +277,7 @@
      "review_status": "awaiting re-review",
      "claim_reason": "C13-R1",
      "verified": {
-      "identity": "Crossref 10.1109/icassp49660.2025.10887745 (ICASSP 2025, 4 authors) and DataCite 10.48550/arXiv.2506.19085: title, first author and author count match (OpenAlex single-work lookups returned 429 daily budget on 2026-12-03)",
+      "identity": "Crossref 10.1109/icassp49660.2025.10887745 (ICASSP 2025, 4 authors) and DataCite 10.48550/arXiv.2506.19085: title, first author and author count match (OpenAlex single-work lookups returned 429 daily budget on 2026-12-03) OpenAlex single-work lookup 2026-12-04 (bearer key): W4408345698, title, year and author count match.",
       "hash_match": true,
       "locator_read": "Sec. IV (7,800 preference + 7,800 text-alignment questions); Sec. V (Riffusion usually last except FAD-CLAP-MA); Fig. 3 and Fig. 5 (all FAD variants negative correlation with Bradley-Terry strengths)",
       "date": "2026-12-03",
@@ -316,7 +316,7 @@
      "review_status": "awaiting re-review",
      "claim_reason": "C13-R1",
      "verified": {
-      "identity": "DataCite 10.48550/arXiv.2603.22677: title, first author and author count match (OpenAlex single-work lookups returned 429 daily budget on 2026-12-03)",
+      "identity": "DataCite 10.48550/arXiv.2603.22677: title, first author and author count match (OpenAlex single-work lookups returned 429 daily budget on 2026-12-03) OpenAlex single-work lookup 2026-12-04 (bearer key): W7140290433, title, year and author count match.",
       "hash_match": true,
       "locator_read": "Abstract; Sec. 1; Sec. 5.1-5.2 (system SRCC 0.957, utterance SRCC 0.838)",
       "date": "2026-12-03",
@@ -354,7 +354,7 @@
      "review_status": "awaiting re-review",
      "claim_reason": "C13-R1",
      "verified": {
-      "identity": "Crossref 10.1109/icassp48485.2024.10446663 (ICASSP 2024, 4 authors) and DataCite 10.48550/arXiv.2311.01616: title, first author and author count match (OpenAlex single-work lookups returned 429 daily budget on 2026-12-03)",
+      "identity": "Crossref 10.1109/icassp48485.2024.10446663 (ICASSP 2024, 4 authors) and DataCite 10.48550/arXiv.2311.01616: title, first author and author count match (OpenAlex single-work lookups returned 429 daily budget on 2026-12-03) OpenAlex single-work lookup 2026-12-04 (bearer key): W4392902957, title, year and author count match.",
       "hash_match": true,
       "locator_read": "Abstract; Sec. 3.1-3.3, Fig. 1; Sec. 4.4 and Fig. 5 (per-song FAD vs MOS within each of five test sets, 50-100 excerpts, 10 participants; best about -0.6 to -0.7 for MQ, VGGish near zero)",
       "date": "2026-12-03",
@@ -533,7 +533,7 @@
      "venue": "Neural Computing and Applications 32(9):4773-4784 (online 2018)",
      "doi": "10.1007/s00521-018-3849-7",
      "arxiv": "",
-     "openalex": "",
+     "openalex": "W2898827701",
      "url": "https://musicinformatics.gatech.edu/wp-content_nondefault/uploads/2018/11/postprint.pdf",
      "version": "preprint",
      "access": "full_text",
@@ -660,7 +660,7 @@
      "review_status": "awaiting re-review",
      "claim_reason": "C13-R2",
      "verified": {
-      "identity": "DataCite 10.48550/arXiv.2412.07948: title, first author and author count match (OpenAlex single-work lookups returned 429 daily budget on 2026-12-03)",
+      "identity": "DataCite 10.48550/arXiv.2412.07948: title, first author and author count match (OpenAlex single-work lookups returned 429 daily budget on 2026-12-03) OpenAlex single-work lookup 2026-12-04 (bearer key): W4405300913, title, year and author count match.",
       "hash_match": true,
       "locator_read": "Table 1 (p. 4: MIDI vs ABC columns) and Table 2 (genre-subset FMD 33.05-159.63) read",
       "date": "2026-12-03",
@@ -696,7 +696,7 @@
      "review_status": "awaiting re-review",
      "claim_reason": "C13-R2",
      "verified": {
-      "identity": "Crossref 10.1109/icassp48485.2024.10446663 and DataCite 10.48550/arXiv.2311.01616: title, first author and author count match (OpenAlex single-work lookups returned 429 daily budget on 2026-12-03)",
+      "identity": "Crossref 10.1109/icassp48485.2024.10446663 and DataCite 10.48550/arXiv.2311.01616: title, first author and author count match (OpenAlex single-work lookups returned 429 daily budget on 2026-12-03) OpenAlex single-work lookup 2026-12-04 (bearer key): W4392902957, title, year and author count match.",
       "hash_match": true,
       "locator_read": "Sec. 3.1 (reference sets), Sec. 3.3 / Fig. 1, Sec. 4.3 (five lowest per-song FAD excerpts; 'may bias'), Sec. 4.4 / Fig. 5 read",
       "date": "2026-12-03",
@@ -733,7 +733,7 @@
      "review_status": "awaiting re-review",
      "claim_reason": "C13-R2",
      "verified": {
-      "identity": "DataCite 10.48550/arXiv.2607.13903: title, first author and author count match (OpenAlex single-work lookups returned 429 daily budget on 2026-12-03)",
+      "identity": "DataCite 10.48550/arXiv.2607.13903: title, first author and author count match (OpenAlex single-work lookups returned 429 daily budget on 2026-12-03) OpenAlex single-work lookup 2026-12-04 (bearer key): W7168773872, title, year and author count match.",
       "hash_match": true,
       "locator_read": "Abstract; Sec. 1; Sec. 3 (genre-balanced sets) read",
       "date": "2026-12-03",
@@ -891,7 +891,7 @@
      "venue": "ICML 2017, PMLR 70 (per arXiv v9 footer)",
      "doi": "",
      "arxiv": "1611.02796",
-     "openalex": "",
+     "openalex": "W2591984255",
      "url": "https://arxiv.org/abs/1611.02796",
      "version": "preprint",
      "access": "full_text",
@@ -1157,7 +1157,7 @@
      "review_status": "awaiting re-review",
      "claim_reason": "C13-R3",
      "verified": {
-      "identity": "DataCite 10.48550/arXiv.2504.16839: title, first author and author count match (OpenAlex single-work lookups returned 429 daily budget on 2026-12-03)",
+      "identity": "DataCite 10.48550/arXiv.2504.16839: title, first author and author count match (OpenAlex single-work lookups returned 429 daily budget on 2026-12-03) OpenAlex single-work lookup 2026-12-04 (bearer key): W4415067291, title, year and author count match.",
       "hash_match": true,
       "locator_read": "Abstract; Sec. 4.3 listening study (p = 0.002, +1.22, 407 ratings); Sec. 5.2 and Fig. 6 (1000 steps, beta 0)",
       "date": "2026-12-03",
@@ -1194,7 +1194,7 @@
      "review_status": "awaiting re-review",
      "claim_reason": "C13-R3",
      "verified": {
-      "identity": "DataCite 10.48550/arXiv.2506.14723: title, first author and author count match (OpenAlex single-work lookups returned 429 daily budget on 2026-12-03)",
+      "identity": "DataCite 10.48550/arXiv.2506.14723: title, first author and author count match (OpenAlex single-work lookups returned 429 daily budget on 2026-12-03) OpenAlex single-work lookup 2026-12-04 (bearer key): W4415312651, title, year and author count match.",
       "hash_match": true,
       "locator_read": "Sec. 3.5; Sec. 5.1 listening test (distillation alone accounts for a large improvement); Table 1 read on the rendered page (36.99 -> 44.29-54.29; KD 46.38; entropy 2.21 -> 1.35-1.80); App. C-D",
       "date": "2026-12-03",
@@ -1232,7 +1232,7 @@
      "review_status": "awaiting re-review",
      "claim_reason": "C13-R3",
      "verified": {
-      "identity": "DataCite 10.48550/arXiv.2610.03589: title, first author and author count match (OpenAlex single-work lookups returned 429 daily budget on 2026-12-03)",
+      "identity": "DataCite 10.48550/arXiv.2610.03589: title, first author and author count match (OpenAlex single-work lookups returned 429 daily budget on 2026-12-03) OpenAlex single-work lookup 2026-12-04 (bearer key): W7220401283, title, year and author count match.",
       "hash_match": true,
       "locator_read": "Abstract (targeted evaluator improves, others deteriorate); Sec. 4.5 listening test; 36 of 52, p = 0.008",
       "date": "2026-12-03",
@@ -1269,7 +1269,7 @@
      "review_status": "awaiting re-review",
      "claim_reason": "C13-R3",
      "verified": {
-      "identity": "DataCite 10.48550/arXiv.2609.23665: title, first author and author count match (OpenAlex single-work lookups returned 429 daily budget on 2026-12-03)",
+      "identity": "DataCite 10.48550/arXiv.2609.23665: title, first author and author count match (OpenAlex single-work lookups returned 429 daily budget on 2026-12-03) OpenAlex single-work lookup 2026-12-04 (bearer key): W7214058364, title, year and author count match.",
       "hash_match": true,
       "locator_read": "Abstract (0.160 -> 0.797 Direct GRPO; 0.807 MusicRLVR, Table 2); Sec. 3 key check (header gameable); Appendix D (entropy 2.06 -> 2.15, repeated notes 8.5% -> 1.2%)",
       "date": "2026-12-03",
@@ -1306,16 +1306,52 @@
      "review_status": "awaiting re-review",
      "claim_reason": "C13-R3",
      "verified": {
-      "identity": "DataCite 10.48550/arXiv.2611.33398: title, first author and author count match (OpenAlex single-work lookups returned 429 daily budget on 2026-12-03)",
+      "identity": "DataCite 10.48550/arXiv.2611.33398: title, first author and author count match (OpenAlex single-work lookups returned 429 daily budget on 2026-12-03) OpenAlex single-work lookup 2026-12-04 (bearer key): W7240086965, title, year and author count match.",
       "hash_match": true,
       "locator_read": "Abstract; Sec. 4 and Fig. 2 (82% -> 70%; 50% -> 10%)",
       "date": "2026-12-03",
       "by": "RP-08x/RP-130 red-team reconcile"
      },
      "round4_fix": "review-round4-C13 (2026-12-03): decline from N = 5 stated."
+    },
+    {
+     "work_key": "arxiv:2402.04229",
+     "title": "MusicRL: Aligning Music Generation to Human Preferences",
+     "authors": "Geoffrey Cideron; Sertan Girgin; Mauro Verzetti; Damien Vincent; Matej Kastelic; Zalan Borsos; Brian McWilliams; Victor Ungureanu; Olivier Bachem; Olivier Pietquin; Matthieu Geist; Leonard Hussenot; Neil Zeghidour; Andrea Agostinelli",
+     "year": 2024,
+     "venue": "ICML 2024 (PMLR 235)",
+     "doi": "10.48550/arxiv.2402.04229",
+     "arxiv": "2402.04229",
+     "openalex": "W4391632167",
+     "url": "https://arxiv.org/abs/2402.04229",
+     "version": "preprint v1 (arXiv); published ICML 2024",
+     "access": "full_text",
+     "locator": "Sec. 3.2 (KL-regularised RL); Sec. 4.2 (user-preference reward over-optimised in under 2000 steps); Sec. 4.4 (checkpoints chosen by inspecting metrics and listening); Sec. 5.1 and App. B Figs. 7-8 (quality-only fine-tuning past 10,000 steps lowers the user-preference reward model score; over-optimising the user-preference reward drastically reduces the MuLan score); Sec. 5.2, Fig. 1 and Table 1 (listener win rates)",
+     "finding": "KL-regularised RL of MusicLM against learned rewards (text adherence via MuLan, a quality predictor, a reward model trained on 300,000 user preferences) produced models that expert raters preferred to the base model (MusicRL-R 83% win rate, MusicRL-U 74%, MusicRL-RU 87%; 303 ratings per comparison; Wilcoxon signed-rank significant; MOS 3.07 to 3.54-3.82). The same paper reports over-optimisation as training is extended: past 10,000 steps on the quality reward the user-preference reward model scores fell, and over-optimising the user-preference reward drastically reduced the MuLan score; the authors stopped the user-preference stage at 1000-2000 steps.",
+     "entailment": "contrary (mixed): regularised optimisation of learned music rewards improved listener preference, so exploitation is not the default; extended optimisation over-optimised a learned reward, so the risk grows with pressure, as revised R3 says.",
+     "context": "Text-to-music audio generation; MusicLM fine-tuned with RL on learned rewards; 101 prompts; selected raters.",
+     "limitations": "Audio, not symbolic; the over-optimisation evidence is one learned reward judged by another, not a listening test; checkpoints were chosen by listening; arXiv v1 read.",
+     "directness": "direct",
+     "music_domain": "audio text-to-music generation (MusicLM tokens)",
+     "counterevidence": "n/a (this entry is itself contrary evidence)",
+     "cache_sha256": "cf418918748f13b8d242046d2b1ceade7a7b44cc8c698e270e585d32ad254703",
+     "cache_file": "docs/pdf/2402.04229.pdf",
+     "source_url": "https://arxiv.org/pdf/2402.04229",
+     "verdict_proposed": "contrary",
+     "revision": 3,
+     "merged_from": "redteam-RP-150-T014",
+     "review_status": "awaiting re-review",
+     "claim_reason": "C13-R3",
+     "verified": {
+      "identity": "OpenAlex W4391632167 (single-work lookup 2026-12-04: title, 14 authors, 2024, ICML and arXiv) and DataCite 10.48550/arXiv.2402.04229 (title, 14 creators, first author Cideron)",
+      "hash_match": true,
+      "locator_read": "Abstract; Sec. 4.2 (under 2000 steps before over-optimising the user reward); Sec. 4.4; Sec. 5.1 (quality reward over-optimisation, Fig. 8; MuLan drop, Fig. 7); Sec. 5.2 (65.0/22.1/12.9 -> 83% win rate; 74%; 87%; Wilcoxon); Table 1 MOS",
+      "date": "2026-12-04",
+      "by": "RP-150 T014 / RP-088"
+     }
     }
    ],
-   "note": "Revision 2: narrowed per reviewer; Skalse moved to contrary (finite-set result). Original reason: 'Because optimization can exploit proxies.' Round 3 (review-round3-C13): 5 countable links, 2 direct (Sequence Tutor, Wu et al. 2026); Gao, Pan and PESQetarian indirect. Beirami et al. and Skalse et al. are qualifier evidence outside the counted links; the duplicate Sequence Tutor contrary entry was removed. Red team RP-150: R3 narrowed; contrary adds SMART, ReaLchords, rubric optimisation, MusicRLVR (moderate-pressure gains) and Khattar et al. (best-of-N qualifier); counted 5/2 unchanged. Round 4 (review-round4-C13): counted 5/2 unchanged. The earlier must_answer reply described the X7 experiment (one best-of-10 ranking, at most about 1.40 nats) as if it were the product's only pressure; it was false: src/evolution ships evolution.cpp, local_refinement.cpp (hill climbing, beam, annealing, Pareto), diversity_search.cpp, campaign.cpp and staged_campaign.cpp, and MG-622 melody_guards.cpp cites the mcp-trial gaming case. The 1.40-nat bound applies to X7 only. ReaLchords, MusicRLVR, rubric, SMART and Khattar entries corrected.",
+   "note": "Revision 2: narrowed per reviewer; Skalse moved to contrary (finite-set result). Original reason: 'Because optimization can exploit proxies.' Round 3 (review-round3-C13): 5 countable links, 2 direct (Sequence Tutor, Wu et al. 2026); Gao, Pan and PESQetarian indirect. Beirami et al. and Skalse et al. are qualifier evidence outside the counted links; the duplicate Sequence Tutor contrary entry was removed. Red team RP-150: R3 narrowed; contrary adds SMART, ReaLchords, rubric optimisation, MusicRLVR (moderate-pressure gains) and Khattar et al. (best-of-N qualifier); counted 5/2 unchanged. Round 4 (review-round4-C13): counted 5/2 unchanged. The earlier must_answer reply described the X7 experiment (one best-of-10 ranking, at most about 1.40 nats) as if it were the product's only pressure; it was false: src/evolution ships evolution.cpp, local_refinement.cpp (hill climbing, beam, annealing, Pareto), diversity_search.cpp, campaign.cpp and staged_campaign.cpp, and MG-622 melody_guards.cpp cites the mcp-trial gaming case. The 1.40-nat bound applies to X7 only. ReaLchords, MusicRLVR, rubric, SMART and Khattar entries corrected. RP-150 T014 (2026-12-04, OpenAlex rerun with the key): MusicRL (Cideron et al., ICML 2024) merged into contrary, direct audio, mixed; counted 5/2 unchanged.",
    "removed_links": [
     {
      "work_key": "doi:10.52202/068431-0687",
@@ -1332,7 +1368,7 @@
      "change": "removed from links (review-round3-C13, verdict partial): bounds best-of-n's KL from the base policy and its win rate under the same reward; it never separates a proxy from a target, so it does not show proxy exploitation. Moved to contrary as qualifier evidence beside Skalse et al., outside the counted links."
     }
    ],
-   "argument_note": "Gao et al. show best-of-n and RL against a learned proxy raising and then lowering the gold reward, Pan et al. show more capable agents exploiting five of nine misspecified proxies, Sequence Tutor shows a music-theory reward without a data term driving a melody model to near-random likelihood, the PESQetarian shows that a metric can be exploited outright (existence, not frequency), and Wu et al. show RL against a chord-coherence reward raising measured harmony while diversity collapsed (Vendi 29.5 to 21.0). Narrowed by the music base rate: under moderate, KL-anchored pressure several music studies report listener gains (SMART +1.22 on a 1-10 scale; adding reward RL to distillation beat distillation alone in ReaLchords; rubric rewards preferred 36 of 52, bootstrap 48-89%; MusicRLVR at matched checkpoints), with exploitation or diversity loss when regularisers were removed, training was extended or a single evaluator was optimised (SMART at 1000 steps; ReaLchords entropy 2.21 to 1.80 with distillation and 1.35 with reward RL; MusicRLVR diagnostic entropy 2.06 to 1.89). MidiGenesis is not a low-pressure case: its Qt-free core ships generational evolution, hill climbing, beam search, simulated annealing, quality-diversity search and overnight campaigns scored on the same metrics (evolve_search, evolve_refine), and an evolve_search winner was recorded gaming them (every objective in band while a section became an A4/G4 oscillation; docs/lab/mcp-trial.md), which is why MG-622 melody guards exist (gated 2026-12-03; they cover the MCP evolve tools, while CLI campaign evolves on the unguarded composite, src/evolution/campaign.cpp:160-164). MidiGenesis uses its metrics both to rank small pools (X7: ten candidates, at most about 1.4 nats from the generator for one round, Beirami et al.) and inside iterated evolutionary and local search, where pressure compounds and exploitation is a live risk (Huang et al.; Khattar et al.); its metrics are therefore guards to be checked against the notes, not optimisation targets.",
+   "argument_note": "Gao et al. show best-of-n and RL against a learned proxy raising and then lowering the gold reward, Pan et al. show more capable agents exploiting five of nine misspecified proxies, Sequence Tutor shows a music-theory reward without a data term driving a melody model to near-random likelihood, the PESQetarian shows that a metric can be exploited outright (existence, not frequency), and Wu et al. show RL against a chord-coherence reward raising measured harmony while diversity collapsed (Vendi 29.5 to 21.0). Narrowed by the music base rate: under moderate, KL-anchored pressure several music studies report listener gains (SMART +1.22 on a 1-10 scale; adding reward RL to distillation beat distillation alone in ReaLchords; rubric rewards preferred 36 of 52, bootstrap 48-89%; MusicRLVR at matched checkpoints; MusicRL, audio, 74-87% listener win rates), with exploitation or diversity loss when regularisers were removed, training was extended or a single evaluator was optimised (SMART at 1000 steps; ReaLchords entropy 2.21 to 1.80 with distillation and 1.35 with reward RL; MusicRLVR diagnostic entropy 2.06 to 1.89; MusicRL, where extended training over-optimised one learned reward as judged by another). MidiGenesis is not a low-pressure case: its Qt-free core ships generational evolution, hill climbing, beam search, simulated annealing, quality-diversity search and overnight campaigns scored on the same metrics (evolve_search, evolve_refine), and an evolve_search winner was recorded gaming them (every objective in band while a section became an A4/G4 oscillation; docs/lab/mcp-trial.md), which is why MG-622 melody guards exist (gated 2026-12-03; they cover the MCP evolve tools, while CLI campaign evolves on the unguarded composite, src/evolution/campaign.cpp:160-164). MidiGenesis uses its metrics both to rank small pools (X7: ten candidates, at most about 1.4 nats from the generator for one round, Beirami et al.) and inside iterated evolutionary and local search, where pressure compounds and exploitation is a live risk (Huang et al.; Khattar et al.); its metrics are therefore guards to be checked against the notes, not optimisation targets.",
    "removed_contrary": [
     {
      "work_key": "arxiv:1611.02796",
@@ -1341,7 +1377,7 @@
     }
    ],
    "directness_rule": "C13 directness rule (review-round3-C13, applied to every C13 link): direct = the cited finding was measured on symbolic music or on music generation; reasoned positions, surveys and audio retrieval evaluation are indirect; music_domain recorded separately. Under it Huang et al. 2025 is direct (measured on audio music generation, not symbolic), Urbano et al. 2013 and Urbano et al. 2011 are indirect.",
-   "argument_note_revision": 7,
+   "argument_note_revision": 8,
    "redteam_response": {
     "source": "lit/redteam-C13.json (RP-150)",
     "verdict": "narrow",
@@ -1494,6 +1530,16 @@
        "arxiv:2504.16839",
        "arxiv:2611.33398"
       ]
+     },
+     {
+      "id": "RT3-14",
+      "finding": "T014 OpenAlex rerun, missed contrary: MusicRL (ICML 2024), KL-regularised RL on learned music rewards preferred by listeners (74-87% win rates), with over-optimisation when training is extended.",
+      "answer_type": "c",
+      "response": "Verified (OpenAlex W4391632167 and DataCite; sha256 cf418918... matches; Sec. 4.2, 4.4, 5.1, 5.2, App. B read) and merged into contrary, direct audio, mixed bearing. It joins SMART, ReaLchords, rubric rewards and MusicRLVR as a moderate-pressure gain and adds an over-optimisation arm (proxy judged by proxy); the narrowed R3 already says exactly this, so revised_text and the verdict are unchanged.",
+      "action": "merged contrary; argument_note",
+      "evidence": [
+       "arxiv:2402.04229"
+      ]
      }
     ]
    }
@@ -1512,7 +1558,7 @@
      "venue": "NeurIPS 2021 (arXiv v4 read)",
      "doi": "",
      "arxiv": "2108.13264",
-     "openalex": "",
+     "openalex": "W3197485521",
      "url": "https://arxiv.org/abs/2108.13264",
      "version": "preprint",
      "access": "full_text",
@@ -1533,7 +1579,7 @@
      "venue": "BMJ 338:b2393",
      "doi": "10.1136/bmj.b2393",
      "arxiv": "",
-     "openalex": "",
+     "openalex": "W2065974896",
      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2714692/",
      "version": "published",
      "access": "full_text",
@@ -1718,7 +1764,7 @@
      "review_status": "awaiting re-review",
      "claim_reason": "C13-R4",
      "verified": {
-      "identity": "DataCite 10.48550/arXiv.2610.34477: title, first author and author count match (OpenAlex single-work lookups returned 429 daily budget on 2026-12-03)",
+      "identity": "DataCite 10.48550/arXiv.2610.34477: title, first author and author count match (OpenAlex single-work lookups returned 429 daily budget on 2026-12-03) OpenAlex single-work lookup 2026-12-04 (bearer key): W7223826499, title, year and author count match.",
       "hash_match": true,
       "locator_read": "Abstract; Sec. 3 (n = 780, smallest per-genre subset); Sec. 4.1 (rotation at most 4 of 20 per space, mean shift every run); Sec. 4.4; Table 1 (music/audio mode drop, mean-matched: median 1/20-4/50, cubic 0/20-3/50); App. Table 6 (CLaMP 2 clean mean-matched 4/50, 2/50)",
       "date": "2026-12-03",
@@ -1755,7 +1801,7 @@
      "review_status": "awaiting re-review",
      "claim_reason": "C13-R4",
      "verified": {
-      "identity": "Crossref 10.1109/icassp48485.2024.10446663 and DataCite 10.48550/arXiv.2311.01616: title, first author and author count match (OpenAlex single-work lookups returned 429 daily budget on 2026-12-03)",
+      "identity": "Crossref 10.1109/icassp48485.2024.10446663 and DataCite 10.48550/arXiv.2311.01616: title, first author and author count match (OpenAlex single-work lookups returned 429 daily budget on 2026-12-03) OpenAlex single-work lookup 2026-12-04 (bearer key): W4392902957, title, year and author count match.",
       "hash_match": true,
       "locator_read": "Abstract; Sec. 3.3 and Fig. 1 read",
       "date": "2026-12-03",
@@ -1791,7 +1837,7 @@
      "review_status": "awaiting re-review",
      "claim_reason": "C13-R4",
      "verified": {
-      "identity": "DataCite 10.48550/arXiv.2606.20536: title, first author and author count match (OpenAlex single-work lookups returned 429 daily budget on 2026-12-03)",
+      "identity": "DataCite 10.48550/arXiv.2606.20536: title, first author and author count match (OpenAlex single-work lookups returned 429 daily budget on 2026-12-03) OpenAlex single-work lookup 2026-12-04 (bearer key): W7165397863, title, year and author count match.",
       "hash_match": true,
       "locator_read": "Abstract; Sec. 1; Sec. 4.1 (3.2x; CoV 0.4% within, about 1.3% between; per-seed means 33.75-35.42); Sec. 4.4 (CoV 0.74-2.06% over 76 cells)",
       "date": "2026-12-03",
@@ -2040,6 +2086,16 @@
     "evidence": [
      "repo:src/evolution",
      "repo:docs/lab/mcp-trial.md"
+    ]
+   },
+   {
+    "id": "CL-05",
+    "finding": "T014: the 36 preregistered queries rerun on OpenAlex (72 calls, no 429); 594 new rows screened; no verdict changes; one missed R3 contrary (MusicRL).",
+    "answer_type": "c",
+    "response": "MusicRL merged into R3 contrary and the R3 note; R1, R2 and R4 gained no new opposing music evidence (R1 opposes are indirect or duplicate MuQ-Eval); OpenAlex identity now confirmed for the red-team merges first checked on DataCite only.",
+    "action": "contrary; note; identity",
+    "evidence": [
+     "arxiv:2402.04229"
     ]
    }
   ]

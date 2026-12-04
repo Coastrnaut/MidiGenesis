@@ -327,7 +327,7 @@
      "venue": "arXiv preprint (v1)",
      "doi": "10.48550/arXiv.2507.02076",
      "arxiv": "2507.02076",
-     "openalex": null,
+     "openalex": "W6891926766",
      "url": "https://arxiv.org/abs/2507.02076",
      "version": "preprint",
      "access": "full_text",
@@ -347,7 +347,7 @@
      "redteam_locator": "Sec 3.1 'Controllability Analysis for Existing Models', Fig. 2",
      "redteam_finding": "Observed thinking length grew with the allocated budget but a long tail of problems exceeded the budget significantly; per-step budget constraints degraded smaller models.",
      "verification": {
-      "identity": "DataCite 10.48550/arXiv.2507.02076 (17 authors, 2025); OpenAlex title lookup returned no record, then HTTP 429",
+      "identity": "DataCite 10.48550/arXiv.2507.02076 (17 authors, 2025); OpenAlex title lookup returned no record, then HTTP 429; OpenAlex W6891926766 resolved 2026-12-03 with the bearer key via works/doi:10.48550/arxiv.2507.02076 (title exact, 2025, first author Mohammad Ali Alomrani)",
       "sha256_match": true,
       "pdf": "docs/pdf/2507.02076.pdf",
       "locator_read": true,
@@ -1489,7 +1489,7 @@
      "redteam_locator": "Abstract; Table of failure types and tactics (High duplication risk row); theme T4 'Idempotency and Outbox'",
      "redteam_finding": "Synthesizes nine resilience themes including retries with jitter and budgets and idempotency/outbox; for high duplication risk it prescribes idempotency keys, outbox and dead-letter queues rather than suppressing retries.",
      "verification": {
-      "identity": "OpenAlex W7126208952 (DOI 10.1109/icicyta68677.2025.11362635, ICICyTA 2025; single author Muzeeb Mohammad); arXiv 2512.16959 v1 read",
+      "identity": "OpenAlex W7126208952 (DOI 10.1109/icicyta68677.2025.11362635, ICICyTA 2025; single author Muzeeb Mohammad); arXiv 2512.16959 v1 read; confirmed 2026-12-03 with the bearer key (OpenAlex works/W7126208952; Crossref issued 2025-12-17, same title and author)",
       "sha256_match": true,
       "pdf": "docs/pdf/2512.16959.pdf",
       "locator_read": true,
@@ -2096,7 +2096,9 @@
   "2026-12-03 RP-084 W2c C12.gaps review-round6-C12: previous wording: \"the workspace library's durable retry policy would retry HTTP 500/502/503 twice automatically (src/workspace/retry_policy.cpp:60-63, :94)\"",
   "2026-12-03 RP-084 review-round6-C12 W5 C12-R3.contrary[doi:10.1145/3676151.3719372].openalex: was null",
   "2026-12-03 RP-085 W4 C12-R4.argument_note review-round6-C12: previous wording: \"of annotated multi-agent failures and AgentBench finds such endings frequent and False Success finds\"",
-  "2026-12-03 RP-082 W1c (consistency with W1) C12-R1.redteam_response[0].response review-round6-C12: previous wording: \"forcing an answer at the cap recovers only part of the loss (\""
+  "2026-12-03 RP-082 W1c (consistency with W1) C12-R1.redteam_response[0].response review-round6-C12: previous wording: \"forcing an answer at the cap recovers only part of the loss (\"",
+  "2026-12-03 OpenAlex identity follow-up: arxiv:2507.02076 openalex changed: null -> \"W6891926766\" (works/doi:10.48550/arxiv.2507.02076 with the bearer key, title exact, 2025; same ID as the red-team record RP-149 T017).",
+  "2026-12-03 OpenAlex identity check: arxiv:2512.16959 (Resilient Microservices) verification.identity extended with the bearer-key confirmation of W7126208952 (published ICICyTA 2025 version, same title and author); no other field changed."
  ],
  "redteam_response": [
   {

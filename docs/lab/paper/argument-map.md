@@ -2,23 +2,27 @@
 
 Status: skeleton, 2026-12-03. Each claim node is filled by its argument task once its four reason-evidence tasks
 (RP-038..RP-117) are done. Evidence counts come only from `claim-evidence-matrix.csv` (counted links) and the paper's
-own experiments (X1-X7). Nothing here is a quality or listening claim.
+own experiments (X1-X7, and X8 on recorded LLM plans). Nothing here is a quality or listening claim.
 
 ## Combined thesis
-**Draft until C13 closes (T029).** Replaced 2026-12-03 (RP-002 T060a) from the draft in
-`manuscript-node-audit.md`; the earlier comparative wording ("more controllable ... safe to edit") was stronger than
-every node. Checked against the 20 nodes' Claim (final): no comparative claim beyond the nodes, scoped to the
-deterministic offline path.
+Replaced 2026-12-03 (RP-165 pass 2) to match the manuscript's thesis sentence (Section 1) after X8; the RP-002 T060a
+wording it replaces claimed timing, density and velocity parameters and cost and network boundaries, which the
+nodes and experiments do not test (velocity has no pinned parameter; boundaries are design only). Checked against the
+20 nodes' Claim (final): no comparative or quality claim beyond the nodes.
 
-MidiGenesis places a typed, deterministic, transactional substrate between a general-purpose language-model planner
-and the notes. On its deterministic offline path this substrate can make explicit musical targets checkable outside
-the generator (plan fields; section, motif and harmony targets; timing, density and velocity parameters), can refuse
-edits that are stale or touch locked units at the granularity it checks, can re-execute a realisation from a recorded
-plan and seed on one machine and build, and can make cost and network boundaries explicit by design. Each property
-rests on literature by analogy or on design rationale, plus seven offline tests that include no language model.
-Whether LLM-written plans beat direct note writing, whether roles or tools help, and how models compare remain
-untested; LLM outputs are recorded, not reproducible. Symbolic metrics serve as diagnostics of selected constructs
-(C13, open), so the thesis claims no better music, quality or listening benefit.
+On one machine and the pinned build, MidiGenesis's deterministic substrate turns recorded LLM-written plans into
+reproducible artefacts: all 183 plans that Claude and Qwen wrote in an earlier benchmark validated and compiled,
+realised byte-identically on rerun and identically to the output recorded on the earlier build, survived
+decompilation and recompilation except for 8 same-pitch overlapping notes, and, in all 176 plans scored for stated
+attributes, declared the stated key, the stated metre where there was one, and the hinted tempo (X8, descriptive, one
+recorded sample per cell, 30 development prompts). Around this, seven offline tests (X1-X7) show that the engines
+repeat for fixed inputs, that the command-line workspace refuses stale-token, locked-flag and invalid whole-score
+edits at the granularity it checks, and that explicit plan fields and parameters such as `density` are checkable
+targets, with the design limits stated in the manuscript (Section 5.9). Untested: velocity control through MGL, cost
+and network boundaries (design only), persistent locks across actors, whether LLM-written plans beat direct note
+writing, whether roles or tools help, and how models compare. LLM outputs are recorded, not reproducible. Symbolic
+metrics serve as diagnostics of selected constructs (C13, open), so the thesis claims no better music, quality or
+listening benefit.
 
 The thesis is the conjunction of five pillars. Each pillar rests on its claims, and the pillars depend on each other
 as shown.
@@ -41,7 +45,7 @@ on both sides with inverse labels, and every non-inferential link uses "relates 
   can use; C06 states it too.
 - **P1 + P4 → re-execution:** the deterministic offline path (seeded generation, MGL compilation, export, metrics; X1)
   plus pinned artifacts (C20, on which C03 depends) gave byte-identical output for a fixed plan and seed on one machine
-  and one build. C20 claims re-execution and inspection of that path only; LLM results are recorded, not
+  and one build (X8: also 183 recorded LLM-written plans, identical to an earlier build's hashes). C20 claims re-execution and inspection of that path only; LLM results are recorded, not
   reproducible; no cross-machine test exists; repetition is not replication, robustness or correctness.
 - **P3 needs P4:** revision is bounded because state is versioned and edits are contracted (C06 depends on C09; C04
   and C05 depend on C07; C07 supports C06; each stated on both sides).
@@ -159,11 +163,11 @@ Check line.
 | C13 | RP-130 | Symbolic metrics are diagnostics, not universal quality measures | review-round5 fixes applied; checked: review-round5-C13 (revise); RP-130 open until the RP-150 OpenAlex rerun |
 | C14 | RP-131 | Nondominated selection with diversity can retain trade-offs a fixed weighted sum discards, under conditions X7 missed | see node |
 | C15 | RP-132 | Harmony and motif plans make melody-structure measures controllable and checkable as guards, not quality scores | see node |
-| C16 | RP-133 | Explicit timing, density and velocity parameters make these attributes settable and measurable | checked: review-round8-C16 (revise, applied; adversarial-review.md Round 2) |
+| C16 | RP-133 | Explicit timing, density and velocity parameters (velocity via MGL, untested) make these attributes settable and measurable | checked: review-round8-C16 (revise, applied; adversarial-review.md Round 2) |
 | C17 | RP-134 | Section plans state full-song targets checkable outside the generator | review rounds 3-6 applied; red team answered |
 | C18 | RP-135 | A shared album plan could state and check album-level constraints; the album layer is merged but not evaluated; coherence and diversity not claimed | checked: review-round6-C18 (revise, applied; adversarial-review.md Round 2) |
 | C19 | RP-136 | Provenance makes the deterministic part auditable; a library screen flags near-literal overlap at an unmeasured error rate; not overlap-risk assessment | checked: review-round5-C19 (pass; adversarial-review.md Round 2) |
-| C20 | RP-137 | Pinned artifacts, stable interfaces and recorded trails can make the deterministic offline path (seeded generation, MGL compilation, export, metrics) re-executable and inspectable (X1: one machine, one build); LLM results recorded, not reproducible; repetition is not replication, robustness or correctness | RP-157 answered; round-5 review confirmed |
+| C20 | RP-137 | Pinned artifacts, stable interfaces and recorded trails can make the deterministic offline path (seeded generation, MGL compilation, export, metrics) re-executable and inspectable (X1: one machine, one build; X8: 183 recorded LLM plans identical across two builds); LLM results recorded, not reproducible; repetition is not replication, robustness or correctness | RP-157 answered; round-5 review confirmed |
 
 ## Known weak points the evidence round must address
 - **C04-R4:** blocked, with no study.

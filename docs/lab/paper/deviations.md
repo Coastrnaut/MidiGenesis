@@ -121,7 +121,9 @@ Every post hoc analysis is labelled exploratory, reads the saved run outputs, an
     DOI-filter call covering 22 included DOIs and one title lookup. Its base rates come from Crossref and DataCite. The
     results are disclosed in the `search_note` of `lit/redteam-C09.json` and `lit/redteam-C11.json`. The queries will
     be re-run with the bearer key when OpenAlex is available, and the base rates (and the C11 identity results) will be
-    replaced if they differ.
+    replaced if they differ. Update 2026-12-04 (UTC): with the bearer key the 36 unique C09 queries (covering the 39
+    logged calls) returned identical totals and no unscreened work, so the C09 base rates stand; the C11 identity
+    calls were redone with the key (DOI filter now over all 25 DOIs) and every recorded ID matched.
 20. **2026-12-03, Europe PMC re-rendered two cached full-text XML files (version change; content unchanged).** Europe
     PMC now serves the full-text XML of PMC2714692 (Sterne et al. 2009, doi:10.1136/bmj.b2393, counted for C13-R4 and
     C14-R4) and PMC10281186 (Agres et al. 2023, doi:10.3389/fpsyg.2023.1158172, counted for C03-R2) in the JATS
