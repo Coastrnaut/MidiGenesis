@@ -1,0 +1,130 @@
+// Built-in studio commands (MG-662, R6-061): info, snapshot, do. Later features add one studio_<name>.cpp each and
+// one row through their own add function called from addBuiltinCommands. Qt-free.
+#include <filesystem>
+
+#include "studio_core.h"
+
+#include "midigenesis/core/fs.h"
+#include "midigenesis/core/project.h"
+#include "midigenesis/midi/smf.h"
+#include "midigenesis/workspace/commands.h"
+#include "midigenesis/workspace/utc_time.h"
+
+namespace mg::studio {
+
+using namespace mg::ws;
+
+namespace {
+
+Result<Json> fromError(const Error& e) { return Result<Json>(e); }
+
+Json headJson(const Snapshot& s) {
+    Json h = Json::object();
+    h["branch"] = s.branch.name;
+    h["revision"] = s.revision.id.str();
+    h["sequence"] = Json(static_cast<std::uint64_t>(s.revision.sequence));
+    h["content_hash"] = s.revision.envelopeHash;
+    return h;
+}
+
+Result<Json> cmdInfo(Invocation& inv) {
+    WorkspaceService& svc = inv.service;
+    Json j = Json::object();
+    Json w = Json::object();
+    w["id"] = svc.info().id.str();
+    w["title"] = svc.info().title;
+    w["createdAt"] = formatUtc(svc.info().createdAt);
+    w["schemaVersion"] = svc.info().schemaVersion;
+    j["workspace"] = w;
+    auto branches = svc.branches();
+    if (!branches.ok()) return fromError(branches.error());
+    Json arr = Json::array();
+    for (const auto& b : branches.value()) arr.push(branchToJson(b));
+    j["branches"] = arr;
+    auto snap = svc.snapshot(inv.branch());
+    if (!snap.ok()) return fromError(snap.error());
+    j["head"] = headJson(snap.value());
+    return j;
+}
+
+std::string lowerExt(const std::string& path) {
+    std::string e = mg::pathFromUtf8(path).extension().string();
+    for (auto& ch : e) ch = static_cast<char>(std::tolower(static_cast<unsigned char>(ch)));
+    return e;
+}
+
+Result<Json> cmdSnapshot(Invocation& inv) {
+    WorkspaceService& svc = inv.service;
+    const Json& rev = inv.params["revision"];
+    if (rev.isString() && inv.params["branch"].isString())
+        return Result<Json>::fail("studio.usage.snapshot", "give either --branch or --revision, not both");
+    auto snap = rev.isString() ? svc.snapshotAt(rev.asString()) : svc.snapshot(inv.branch());
+    if (!snap.ok()) return fromError(snap.error());
+    const Composition& score = snap->envelope.score;
+    Json j = headJson(snap.value());
+    j["score_hash"] = snap->revision.scoreHash;
+    std::uint64_t notes = 0;
+    for (const auto& t : score.tracks) notes += t.notes.size();
+    j["tracks"] = Json(static_cast<std::uint64_t>(score.tracks.size()));
+    j["notes"] = Json(notes);
+    const Json& outParam = inv.params["out"];
+    if (outParam.isString()) {
+        const std::string path = outParam.asString();
+        std::string format = inv.params["format"].asString();
+        if (format.empty()) {
+            const std::string e = lowerExt(path);
+            format = (e == ".mid" || e == ".midi") ? "mid" : e == ".mgproj" ? "mgproj" : e == ".json" ? "json" : "";
+        }
+        if (format != "mid" && format != "mgproj" && format != "json")
+            return Result<Json>::fail("studio.usage.format", "unknown output format; use --format mid, mgproj or json (or a .mid, .mgproj or .json name)");
+        std::string bytes;
+        if (format == "mgproj") {
+            bytes = projectText(score);
+        } else if (format == "json") {
+            bytes = toJson(score).dump();  // canonical score bytes (sorted keys); hash = the version's score hash
+        } else {
+            const auto smf = midi::writeSmf(midi::compositionToSmf(score));
+            bytes.assign(smf.begin(), smf.end());
+        }
+        if (bytes.empty()) return Result<Json>::fail("studio.export.empty", "the realised output is empty; nothing was written");
+        auto written = inv.writeOutput(path, bytes, format);
+        if (!written.ok()) return written;
+        j["output"] = written.value();
+    }
+    return j;
+}
+
+std::string doCommandName(const Json& params) {
+    if (params["command"].isString()) return params["command"].asString();
+    const Json& a = params["args"];
+    if (a.isArray() && a.size() > 0 && a.asArray()[0].isString()) return a.asArray()[0].asString();
+    return {};
+}
+
+bool isWriteCommand(std::string_view name) {
+    return name == "branch.create" || name == "change.commit" || name == "revision.restore" || name == "checkpoint.create";
+}
+
+Result<Json> cmdDo(Invocation& inv) {
+    const std::string name = doCommandName(inv.params);
+    if (name.empty()) return Result<Json>::fail("studio.usage.do_command", "name the workspace command: studio do <command>");
+    const Json& sub = inv.params["params"];
+    if (!sub.isNull() && !sub.isObject()) return Result<Json>::fail("studio.parse.params", "the workspace command params must be an object");
+    const Json request = makeCommand(name, sub.isObject() ? sub : Json::object());
+    const Json response = executeCommand(inv.service, request, hostActor(Host::Cli));
+    if (!response["ok"].asBool())
+        return Result<Json>::fail(response["error"]["code"].asString(), response["error"]["message"].asString());
+    return response["result"];
+}
+
+}  // namespace
+
+void addBuiltinCommands(Registry& r) {
+    r.add({"info", "workspace identity, branches and the head of the addressed branch", nullptr, false, {0, 1, 2, 3, 4, 5, 7}, cmdInfo});
+    r.add({"snapshot", "head (or --revision) summary; --out FILE realises it as SMF, score JSON or project file", nullptr, false,
+           {0, 1, 2, 3, 4, 5, 6, 7}, cmdSnapshot});
+    r.add({"do", "run one mg.workspace.command/1 command as the person (--params: its params)",
+           [](const Json& params) { return isWriteCommand(doCommandName(params)); }, false, {0, 1, 2, 3, 4, 5, 7}, cmdDo});
+}
+
+}  // namespace mg::studio
