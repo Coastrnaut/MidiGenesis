@@ -24,6 +24,11 @@ Engineering plans, round folders, release, security, research register and repor
 - **Work autonomously with best judgement**: resolve routine and reversible decisions (including
   `/speckit-clarify` questions) with documented defaults; stop only for real blockers (rights, credentials,
   spend, tags/releases/publication, destructive operations, human-only validation).
+  **Never stop a run to ask (lesson 2026-12-04)**: overnight the lead blocked the whole run with a question about
+  MG-654's architecture allow-list, an ordinary reversible choice. During autonomous and overnight runs never ask a
+  blocking question: take the recommended option (the conservative one where a security rule is involved), record it
+  as a reversible lead decision in the commit, ROSTER and spec notes, report it in the next summary, and keep every
+  slot and gate moving. For a real blocker, park only that item and continue all other work.
 - No force pushes or destructive git operations; commit per feature with evidence.
 - **Push to GitHub regularly** (`git push origin main` right after every merge commit and every ledger/record
   commit, not batched); owner-authorized. Pushing does not disturb a running gate, so never hold commits back for
