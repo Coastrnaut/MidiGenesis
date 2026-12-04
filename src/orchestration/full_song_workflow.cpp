@@ -11,6 +11,7 @@
 #include "midigenesis/ai/privacy.h"
 #include "midigenesis/ai/toolloop.h"
 #include "midigenesis/analysis/calibration.h"
+#include "midigenesis/mgl/decompiler.h"
 #include "midigenesis/orchestration/durable_critique.h"
 #include "midigenesis/workspace/envelope.h"
 #include "midigenesis/workspace/workbench_bridge.h"
@@ -213,6 +214,8 @@ Json FullSongReport::toJson() const {
     fin["hash"] = finalHash;
     j["final"] = fin;
     j["critique_stop"] = critiqueStop;
+    j["critique_detail"] = critiqueDetail;  // MG-834
+    j["rounds_run"] = static_cast<std::int64_t>(roundsRun);
     j["tracks"] = static_cast<std::int64_t>(tracks);
     j["bars"] = bars;
     j["seconds"] = seconds;
@@ -284,6 +287,23 @@ void tally(StageReport& sr, const BatchReport& br) {
 }
 
 }  // namespace
+
+// MG-834 (R6-258, RP-178 F5-09): the composed draft carries no MGL plan, so every revision round stopped at
+// no_candidate ("no planned engine"). The critique loop gets a regeneration plan instead: the decompiled time map,
+// key, sections and harmony of the draft with each track's recorded engine and without the exact-note directives
+// (the plan is used only to regenerate a window with another seed; the draft's notes stay the loop's score).
+static std::optional<mgl::Document> critiquePlanFor(const Composition& score) {
+    auto d = mgl::decompile(score);
+    if (!d.ok()) return std::nullopt;
+    mgl::Document plan = std::move(*d.document);
+    plan.patches.clear();
+    for (std::size_t i = 0; i < d.trackNames.size() && i < score.tracks.size(); ++i) {
+        if (score.tracks[i].engine.empty() || score.tracks[i].engine == "pipeline") continue;
+        for (auto& t : plan.tracks)
+            if (t.name == d.trackNames[i]) t.engine = score.tracks[i].engine;
+    }
+    return plan;
+}
 
 Result<FullSongReport> runFullSongWorkflow(ws::WorkspaceService& service, const FullSongOptions& options) {
     using R = Result<FullSongReport>;
@@ -428,6 +448,7 @@ Result<FullSongReport> runFullSongWorkflow(ws::WorkspaceService& service, const 
         cc.loop = "study-review";
         cc.task = ids.next<ws::IdKind::Task>().take();
         cc.base = finalDraft;
+        cc.plan = critiquePlanFor(finalDraft.envelope.score);  // MG-834
         cc.options.maxRounds = options.critiqueRounds;
         cc.options.patience = 1;
         cc.options.margin = 0.0;
@@ -435,6 +456,9 @@ Result<FullSongReport> runFullSongWorkflow(ws::WorkspaceService& service, const 
         auto cr = DurableCritiqueLoop(service).run(cc);
         if (!cr.ok()) return cr.error();
         report.critiqueStop = cr.value().stop ? cr.value().stop->stop : std::string("unfinished");
+        report.roundsRun = cr.value().rounds.size();  // MG-834: the stop is reported with its detail, never silently
+        report.critiqueDetail = cr.value().stop ? cr.value().stop->detail + " (" + std::to_string(cr.value().stop->finalFindings) + " findings left)"
+                                                : std::string("the loop did not record a stop");
         StageReport rv;
         rv.name = "review";
         rv.jobs = cr.value().rounds.size();
