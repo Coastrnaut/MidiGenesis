@@ -1,37 +1,7 @@
 Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-1/build/windows-msvc
-    Start 349: test_credentials
-1/5 Test #349: test_credentials .................***Failed    0.42 sec
+    Start 613: ux.studio2_first_song
+1/1 Test #613: ux.studio2_first_song ............   Passed    1.99 sec
 
-    Start 389: test_worker_host
-2/5 Test #389: test_worker_host .................   Passed    1.22 sec
-    Start 618: policy.repo_hygiene
-3/5 Test #618: policy.repo_hygiene ..............***Failed    6.37 sec
-CMake Error at C:/GIT/MidiGenesis/.claude/worktrees/slot-1/tests/cmake/repo_hygiene_test.cmake:134 (message):
-  repository hygiene violations:
+100% tests passed out of 1
 
-    personal path in tests/core_standalone/r6_tool_result_redaction_check.cpp
-
-
-
-    Start 852: mcp.r6_promote_merge
-4/5 Test #852: mcp.r6_promote_merge .............***Failed  Required regular expression not found. Regex=[r6_mcp_promote_merge_check: OK
-]  0.05 sec
-r6_mcp_promote_merge_check: checkNoGrant
-r6_mcp_promote_merge_check: checkMergeGranted
-r6_mcp_promote_merge_check: checkConflicts
-CHECK failed: refusedWith(h.call("song.merge", mergeArgs("main")), "ws.merge.locked") (C:\GIT\MidiGenesis\.claude\worktrees\slot-1\tests\core_standalone\r6_mcp_promote_merge_check.cpp:297)
-
-    Start 853: cli.r6_ws_promote_merge
-5/5 Test #853: cli.r6_ws_promote_merge ..........***Failed    1.59 sec
-
-
-20% tests passed, 4 tests failed out of 5
-
-Total Test time (real) =   9.78 sec
-
-The following tests FAILED:
-	349 - test_credentials (Failed)
-	618 - policy.repo_hygiene (Failed)
-	852 - mcp.r6_promote_merge (Failed)
-	853 - cli.r6_ws_promote_merge (Failed)
-Errors while running CTest
+Total Test time (real) =   2.10 sec
