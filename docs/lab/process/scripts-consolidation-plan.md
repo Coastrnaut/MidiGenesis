@@ -31,6 +31,12 @@ Under the agreed split, research wrote this plan and the inventories. Engineerin
 `scripts/`, `tests/`, `.github/` and CMake, as chores or Round 7 features. The per-file table (115 files, callers
 with CTest names and `file:line`) is in [cleanup-2026-12/scripts-inventory.md](cleanup-2026-12/scripts-inventory.md).
 
+## Placement
+
+Owner decision (2026-12-04, engineering session): "round 6, start it imediately, try to implement it and save time by
+doing so". The plan is Round 6 amendment block A13, entries R6-260..R6-293 in docs/lab/round6/prompts.md (generator
+block docs/lab/round6/tools/blocks/a13_cpp_tooling.py); engineering appends them as MG-836 onward.
+
 ## What is there now
 
 | Where | Files | Lines | What they are |
@@ -60,7 +66,7 @@ and the C++ tool programs under `tests/tools/` (about 40) built the same way.
 | DAW import runners | `.ps1` driving REAPER and Ableton windows | owner tools outside the build. REAPER: `reaper -nosplash -new <script>` with the Lua script quitting REAPER itself when done, so no window handling is needed (REAPER also runs on Linux). Ableton: the Remote Script stays Python because Live runs it; Live has no Linux version |
 | MusicXML XSD validation | `validate_musicxml.ps1` (MSXML/.NET) | C++ against libxml2 (MIT), found with `find_package(LibXml2)` and never downloaded; when it is not installed the test is skipped with a stated reason (`SKIP_RETURN_CODE`). The license and provenance go into docs/licenses. No MSXML or .NET |
 | Clean-VM check | `owner/hyperv-clean-vm.ps1` (Hyper-V module, PowerShell Direct) | stays PowerShell: the Hyper-V management API is a PowerShell module, and a C++ port would only call PowerShell. Owner-only, never in CTest. The GPU-console and remote-desktop owner check is likewise Windows-specific: keep it as an owner tool behind a platform guard or drop it |
-| Round 3-5 migration audits and R1/R2 frozen-history checks (about 5,300 lines) | Python CTest bodies | retire with their tests (owner decision), or keep their last recorded result as evidence; do not port |
+| Round 3-5 migration audits and R1/R2 frozen-history checks (about 5,300 lines) | Python CTest bodies | retired with their tests, last results kept as evidence (owner, 2026-12-04: "Yes, retire them"); not ported |
 | One-off measurements with no callers | `register_layout_measure.py`, `source_register_replay.py` | move to `docs/lab/eng-support/tools/` (experiments may stay Python) |
 
 A developer then needs four commands: `cmake --preset`, `cmake --build --preset`, `ctest --preset` and
@@ -91,7 +97,7 @@ slots on disjoint files.
 4. **Oracles.** Port `tests/oracles/` to separate C++ targets with the independence rule.
 5. **Harnesses.** Replace Python harnesses with CTest properties and `cmake -P` drivers as each check moves.
 6. **Release and owner tools.** Qt attribution, package check, SBOM, MusicXML XSD, DAW runners and owner checks.
-7. **Retire** the round 3-5 migration audits and frozen-history checks after the owner agrees, and move the two
+7. **Retire** the round 3-5 migration audits and frozen-history checks (owner agreed 2026-12-04), and move the two
    no-caller scripts to docs/lab.
 8. **Portability guard.** A governance test checks that `mg_repo_check`, `mg_ledger`, the oracles and the `cmake/*.cmake`
    tool scripts include no `windows.h`, `objbase.h` or `comdef.h`, call no `cmd`/`powershell`, and use no Windows-only

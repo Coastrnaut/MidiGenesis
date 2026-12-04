@@ -314,7 +314,7 @@ blockers: <none|text with resume instructions>
 - [R6-288 - Performance, timing and campaign runners as CMake scripts](#r6-288) (T34, build)
 - [R6-289 - DAW import runners and owner device checks as CMake scripts](#r6-289) (T34, build)
 - [R6-290 - Round 6 Python test folders to CTest: claims docs, hardening, holdout seal, fixture manifest, style bands](#r6-290) (T34, build)
-- [R6-291 - Frozen-history checks: record their last results and port the Round 6 migration check](#r6-291) (T34, build)
+- [R6-291 - Retire the round 3-5 migration audits and the R1/R2 frozen-history checks](#r6-291) (T34, build)
 - [R6-292 - Portability guard for the tooling](#r6-292) (T34, build)
 - [R6-293 - Close: no Python or PowerShell tooling outside the allowed places, docs switched, wrappers removed](#r6-293) (T34, build)
 
@@ -17575,41 +17575,41 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(governance\.r6_readme
 
 <a id="r6-291"></a>
 
-## R6-291 - Frozen-history checks: record their last results and port the Round 6 migration check
+## R6-291 - Retire the round 3-5 migration audits and the R1/R2 frozen-history checks
 
 - **Brief**: theme T34 (Portable C++ tooling); Round 6 portable C++ tooling (scripts consolidation); kind build; cost offline; paper reasons C20-R3.
 - **Rules**: preamble (sha256 `dc8e36199b71732cec657869ad5e9ba191f1385fbd008fde4e8bcef0da7026e0`); GUI accessibility n/a; recorded LLM data no.
 - **Predecessors**: R6-260, R6-249, R6-250
-- **Tests (3)**: `governance.round6_migration`, `governance.r6_retired_checks_recorded`, `governance.r6_repo_check_batch_parity`
+- **Tests (3)**: `governance.r6_retired_checks_recorded`, `governance.round6_migration`, `governance.r6_repo_check_batch_parity`
 
 ### Spec Kit prompts
 
 #### 1. /speckit-specify
 
 ```text
-/speckit-specify {mg_id} (R6-291) SPECIFY_FEATURE_DIRECTORY={spec_dir} (from Step 0; create no other directory), preamble S1. Frozen-history checks: record their last results and port the Round 6 migration check.
+/speckit-specify {mg_id} (R6-291) SPECIFY_FEATURE_DIRECTORY={spec_dir} (from Step 0; create no other directory), preamble S1. Retire the round 3-5 migration audits and the R1/R2 frozen-history checks.
 Why: theme T34 (Portable C++ tooling); informs paper reasons C20-R3 (inventory.md; moves no claim reason).
 Who: people and agents using the MidiGenesis CLI and MCP tools, and experiment runners.
-What must be true when done: Behaviour: the frozen checks' results are on record, so the owner can decide on retirement with the facts.
-Acceptance scenarios: governance.round6_migration keeps its name and verdict in C++ (parity record); retired-checks.md lists each frozen check's test names, last verdict, output sha256 and commit, and the check that reads it fails on a planted missing row; no frozen-history test is removed; tests named here pass.
-Failure that must be detectable: A frozen check is removed without the owner's decision, or its record is missing. Any of these means not done.
+What must be true when done: Behaviour: frozen-history checks are retired with their last results kept as evidence.
+Acceptance scenarios: retired-checks.md lists every retired CTest name with its last verdict, exit code, output sha256, commit and script blob hash, and the stored outputs match those hashes; `ctest -N` differs from the base commit by exactly the retired names; `git grep` finds no reference to the seven deleted scripts or their test names outside docs/lab, specs/ and .autonomy/; governance.round6_migration keeps its name and verdict in C++; tests named here pass.
+Failure that must be detectable: A retired check has no recorded result, a live check is removed, or a remaining check still references a retired one. Any of these means not done.
 ```
 
 #### 2. /speckit-clarify
 
 ```text
 /speckit-clarify {mg_id} (R6-291), preamble S2. Record these answers; ask nothing.
-Q1: Why not retire them now? A: Retiring removes tests; the owner has not agreed (engineering, 2026-12-04). The decision is left to the owner outside this round's features.
+Q1: Are the historical records changed? A: No: specs, the ledger, evidence folders and docs/lab records that name these checks stay as they are; only live code, CMake and tests stop referencing them.
 Q2: Does this feature contact a provider or change offline behaviour? A: No. Offline only, zero outbound connections, 0 USD.
 ```
 
 #### 3. /speckit-plan
 
 ```text
-/speckit-plan {mg_id} (R6-291), preamble S3. Design: Plan step 7. Retiring checks removes tests and needs the owner's decision, which has not been given, so this feature does not delete any. (1) Port round6_migration_check.py (Round 6 still needs it) to a mg_repo_check subcommand under governance.round6_migration. (2) Record, for each frozen-history check (round3/4/5_migration_check.py, benchmark_audit.py, evidence_map.py, research_backlog.py, final_reconcile.py; about 5,300 lines), its CTest names, last verdict, output sha256 and commit in docs/lab/engineering/rounds/round6/retired-checks.md, with the proposal that they be retired (deleted with their registrations) or ported, for the owner to decide. These files stay Python until the owner decides; the close test allowlists them by name. The Python harnesses under tests/scripts/ that drive the ported checks (the 'via harness' column of docs/lab/process/cleanup-2026-12/scripts-inventory.md) are folded in: a negative case becomes a fixture file plus a `WILL_FAIL` or `PASS_REGULAR_EXPRESSION` test, a multi-step case becomes a `cmake -P` driver; no harness stays in Python. Parity before deletion: before a Python or PowerShell file is deleted, its C++ or CMake replacement is run beside it on the current tree and on every planted negative fixture of its tests, and both verdicts (exit code and the defect lines) are recorded in .autonomy/evidence/<MG>/parity.md; the old file is deleted in the same commit that switches its CTest registration; `ctest --preset windows-msvc-release -N` lists exactly the same test names before and after (the list diff is recorded). Portable rule (owner, docs/lab/process/scripts-consolidation-plan.md): standard C++20 plus CMake and CTest only; no windows.h, COM, .NET, Win32 calls, `cmd` or `powershell` in the new code or its CMake; running programs, timeouts, logs and hashes go through CMake (`execute_process`, `file(SHA256)`, `string(JSON)`) and CTest (`TIMEOUT`, fixtures, `WILL_FAIL`, `PASS_REGULAR_EXPRESSION`, `SKIP_RETURN_CODE`); Qt-free, offline, no download. One ported check, one record page and registrations.
-Files: tools/repo_check/, scripts/round6_migration_check.py, tests/governance/CMakeLists.txt, docs/lab/engineering/rounds/round6/retired-checks.md. Boundary (P2): no src/ code (scripts, tests and docs only).
+/speckit-plan {mg_id} (R6-291), preamble S3. Design: Plan step 7, owner decision 2026-12-04 ("Yes, retire them", relayed by engineering): the round 3-5 migration audits (round3/4/5_migration_check.py) and the R1/R2 frozen-history checks (benchmark_audit.py, evidence_map.py, research_backlog.py, final_reconcile.py; about 5,300 lines) are retired with their tests, not ported. (1) On the feature's base commit run each one once and record in docs/lab/engineering/rounds/round6/retired-checks.md, per CTest name: last verdict, exit code, output sha256 (output files kept under .autonomy/evidence/<MG>/retired/), the commit and the script's blob hash. (2) In one commit delete the seven scripts, their harnesses under tests/scripts/ and their CTest registrations, and remove every reference to them from the remaining checks, CMake files and scripts (the ledger tools that import final_reconcile or baseline helpers keep working; anything still needed moves into mg_ledger or mg_repo_check). (3) round6_migration_check.py is still needed by Round 6: port it to a mg_repo_check subcommand under governance.round6_migration. The Python harnesses under tests/scripts/ that drive the ported checks (the 'via harness' column of docs/lab/process/cleanup-2026-12/scripts-inventory.md) are folded in: a negative case becomes a fixture file plus a `WILL_FAIL` or `PASS_REGULAR_EXPRESSION` test, a multi-step case becomes a `cmake -P` driver; no harness stays in Python. Parity before deletion: before a Python or PowerShell file is deleted, its C++ or CMake replacement is run beside it on the current tree and on every planted negative fixture of its tests, and both verdicts (exit code and the defect lines) are recorded in .autonomy/evidence/<MG>/parity.md; the old file is deleted in the same commit that switches its CTest registration; `ctest --preset windows-msvc-release -N` lists exactly the same test names before and after (the list diff is recorded). Portable rule (owner, docs/lab/process/scripts-consolidation-plan.md): standard C++20 plus CMake and CTest only; no windows.h, COM, .NET, Win32 calls, `cmd` or `powershell` in the new code or its CMake; running programs, timeouts, logs and hashes go through CMake (`execute_process`, `file(SHA256)`, `string(JSON)`) and CTest (`TIMEOUT`, fixtures, `WILL_FAIL`, `PASS_REGULAR_EXPRESSION`, `SKIP_RETURN_CODE`); Qt-free, offline, no download. Deletions, one record page, one ported check and registrations; no product source change.
+Files: tools/repo_check/, scripts/round3_migration_check.py, scripts/round4_migration_check.py, scripts/round5_migration_check.py, scripts/benchmark_audit.py, scripts/evidence_map.py, scripts/research_backlog.py, scripts/final_reconcile.py, scripts/round6_migration_check.py, tests/governance/CMakeLists.txt, tests/catalog/CMakeLists.txt, tests/regression/CMakeLists.txt, tests/scripts/, docs/lab/engineering/rounds/round6/retired-checks.md. Boundary (P2): no src/ code (scripts, tests and docs only).
 Data and fixtures: The current tree.
-Deliverables: docs/lab/engineering/rounds/round6/retired-checks.md. Evidence: .autonomy/evidence/{mg_id}/parity.md.
+Deliverables: docs/lab/engineering/rounds/round6/retired-checks.md. Evidence: .autonomy/evidence/{mg_id}/retired/, .autonomy/evidence/{mg_id}/parity.md.
 ```
 
 #### 4. /speckit-checklist
@@ -17625,7 +17625,7 @@ Preamble S4.1 on `{spec_dir}/checklists/*.md` until 0 unchecked; commit WIP; the
 #### 5. /speckit-tasks
 
 ```text
-/speckit-tasks {mg_id} (R6-291), preamble S5. Named tests (test-first): governance.round6_migration, governance.r6_retired_checks_recorded, governance.r6_repo_check_batch_parity.
+/speckit-tasks {mg_id} (R6-291), preamble S5. Named tests (test-first): governance.r6_retired_checks_recorded, governance.round6_migration, governance.r6_repo_check_batch_parity.
 ```
 
 #### 6. /speckit-analyze
@@ -17639,7 +17639,7 @@ Preamble S4.1 on `{spec_dir}/checklists/*.md` until 0 unchecked; commit WIP; the
 ```text
 /speckit-implement {mg_id} (R6-291), preamble S7 and P5.
 Build windows-msvc-release and windows-msvc-core-release (belownormal, -j 8, no Debug), then the core-release tests.
-Count check: `ctest --preset windows-msvc-release -N -R "^(governance\.round6_migration|governance\.r6_retired_checks_recorded|governance\.r6_repo_check_batch_parity)"` gives Total Tests: 3. Run with `R6RX='^^(governance\.round6_migration^|governance\.r6_retired_checks_recorded^|governance\.r6_repo_check_batch_parity)'`.
+Count check: `ctest --preset windows-msvc-release -N -R "^(governance\.r6_retired_checks_recorded|governance\.round6_migration|governance\.r6_repo_check_batch_parity)"` gives Total Tests: 3. Run with `R6RX='^^(governance\.r6_retired_checks_recorded^|governance\.round6_migration^|governance\.r6_repo_check_batch_parity)'`.
 ```
 
 #### 8. /speckit-converge
@@ -17755,7 +17755,7 @@ Q2: Does this feature contact a provider or change offline behaviour? A: No. Off
 #### 3. /speckit-plan
 
 ```text
-/speckit-plan {mg_id} (R6-293), preamble S3. Design: Add governance.r6_no_python_tooling: `git ls-files '*.py' '*.ps1'` may list only the allowed places, each with its reason: docs/lab/** (research and experiments), .specify/** (vendored Spec Kit), .autonomy/evidence/** (frozen evidence measurements), scripts/r6/** and the tests/r6 folders that test it (the Round 6 experiment and paper-evidence pipeline, owner's experiments exception), scripts/daw/ableton/** (Live runs it), scripts/owner/hyperv-clean-vm.ps1 (Hyper-V), and the eight frozen-history checks R6-291 records, by name, until the owner decides on them. Remove the run-gates.ps1 and agent_slot.ps1 wrappers and any `runpy` stubs; write scripts/README.md (what is left and why); switch CLAUDE.md (engineering sections, command names only), CONTRIBUTING.md and the guides to `cmake --workflow --preset gate`, `cmake -P cmake/agent_slot.cmake` and mg_ledger, with their docs checks. The guard then holds the rule for every later feature. Portable rule (owner, docs/lab/process/scripts-consolidation-plan.md): standard C++20 plus CMake and CTest only; no windows.h, COM, .NET, Win32 calls, `cmd` or `powershell` in the new code or its CMake; running programs, timeouts, logs and hashes go through CMake (`execute_process`, `file(SHA256)`, `string(JSON)`) and CTest (`TIMEOUT`, fixtures, `WILL_FAIL`, `PASS_REGULAR_EXPRESSION`, `SKIP_RETURN_CODE`); Qt-free, offline, no download. Checks, docs and wrapper removal; no product source change.
+/speckit-plan {mg_id} (R6-293), preamble S3. Design: Add governance.r6_no_python_tooling: `git ls-files '*.py' '*.ps1'` may list only the allowed places, each with its reason: docs/lab/** (research and experiments), .specify/** (vendored Spec Kit), .autonomy/evidence/** (frozen evidence measurements), scripts/r6/** and the tests/r6 folders that test it (the Round 6 experiment and paper-evidence pipeline, owner's experiments exception), scripts/daw/ableton/** (Live runs it), scripts/owner/hyperv-clean-vm.ps1 (Hyper-V). Remove the run-gates.ps1 and agent_slot.ps1 wrappers and any `runpy` stubs; write scripts/README.md (what is left and why); switch CLAUDE.md (engineering sections, command names only), CONTRIBUTING.md and the guides to `cmake --workflow --preset gate`, `cmake -P cmake/agent_slot.cmake` and mg_ledger, with their docs checks. The guard then holds the rule for every later feature. Portable rule (owner, docs/lab/process/scripts-consolidation-plan.md): standard C++20 plus CMake and CTest only; no windows.h, COM, .NET, Win32 calls, `cmd` or `powershell` in the new code or its CMake; running programs, timeouts, logs and hashes go through CMake (`execute_process`, `file(SHA256)`, `string(JSON)`) and CTest (`TIMEOUT`, fixtures, `WILL_FAIL`, `PASS_REGULAR_EXPRESSION`, `SKIP_RETURN_CODE`); Qt-free, offline, no download. Checks, docs and wrapper removal; no product source change.
 Files: tools/repo_check/, tests/governance/CMakeLists.txt, scripts/run-gates.ps1, scripts/agent_slot.ps1, scripts/README.md, CLAUDE.md, CONTRIBUTING.md, docs/guides/build.md, docs/guides/regression-and-ci.md, docs/guides/developer-architecture.md. Boundary (P2): no src/ code (scripts, tests and docs only).
 Data and fixtures: Planted files.
 Deliverables: the files above. Evidence: .autonomy/evidence/{mg_id}/allowlist.md.
