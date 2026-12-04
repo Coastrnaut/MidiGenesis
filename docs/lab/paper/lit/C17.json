@@ -1,12 +1,12 @@
 {
  "claim": "C17",
  "claim_text": "Section-level plans can improve measurable full-song brief adherence.",
- "revised_claim": "Explicit section plans state full-song targets (recurrence within bounds, boundary conventions, per-section length and tonal tension) that can be checked outside the generator; the local generators of 2018-2021 did not reliably produce long-range recurrence, and structure-aware architectures and representations with explicit repeats or reuse links can also supply it without a plan. Whether LLM-authored section plans improve brief adherence or the music is untested: in TOMI every arm was given the same section sequence, so the plan's own effect was not tested, and the gain needed the LLM plus reuse links; M6(GPT)3 realises an LLM-authored plan but has no plan ablation: its brief-match test compares it only with the dataset songs the descriptions came from, and its quality test uses curated outputs; and adherence metrics that mirror the plan are partly satisfied by the plan's schema itself.",
+ "revised_claim": "Explicit section plans state full-song targets (recurrence within bounds, boundary conventions, per-section length and tonal tension) that can be checked outside the generator; the local generators of 2018-2021 did not reliably produce long-range recurrence, and structure-aware architectures, representations with explicit repeats or reuse links, and section layouts given to learned models can also supply part of it without a plan (SFS: long-range structureness 0.111 against 0.041 for a flat model; real songs 0.330). Whether LLM-authored section plans improve brief adherence or the music is untested: in TOMI every arm was given the same section sequence, so the plan's own effect was not tested, and the gain needed the LLM plus reuse links; M6(GPT)3 realises an LLM-authored plan but has no plan ablation: its brief-match test compares it only with the dataset songs the descriptions came from, and its quality test uses curated outputs; and adherence metrics that mirror the plan are partly satisfied by the plan's schema itself. No long-range recurrence measure has been computed on MidiGenesis output, so where the plan route lands next to these generators is unknown.",
  "reasons": [
   {
    "id": "C17-R1",
    "text": "Because distant sections require global coordination.",
-   "revised_text": "Because generators that predict locally (the 2018-2021 models tested) lose long-range repetition and drift from earlier material, relations between distant sections need a coordinating mechanism: an explicit plan, a structure-aware architecture (Museformer) or a representation with explicit repeats or reuse links (ABC repeat signs, TOMI). We use a plan because it lets general-purpose LLMs state targets that can be checked outside the model, not because plans have been shown to beat these alternatives.",
+   "revised_text": "Because generators that predict locally (the 2018-2021 models tested) lose long-range repetition and drift from earlier material, and a recent music-trained model (Aria) returned to an interrupted opening theme in only 33% of 24 human judgements (Aria-Structure), relations between distant sections need a coordinating mechanism. An explicit plan is one such mechanism among several: a structure-aware architecture (Museformer), a representation with explicit repeats or reuse links (ABC repeat signs, TOMI), or a section layout given to a learned model, which recovers part of the gap without an LLM plan (SFS long-range structureness 0.111 against 0.041 for a flat model; real songs 0.330). We use a plan because it lets general-purpose LLMs state targets that can be checked outside the model; no study shows a plan beating these alternatives.",
    "status": "supported",
    "links": [
     {
@@ -201,6 +201,29 @@
      "verdict": "partial (not counted; existence of an LLM-authored plan, no plan ablation)",
      "counted": false,
      "lead_fix": "round 5 per review-round5-C17.json: CI overlap only vs MMT (not ComposerX); Table 6 CIs overlap on every aspect, no test; MMT quality comparison on curated outputs; no plan ablation; MIDICaps reference advantage marked as reviewer background; openalex W4414140891"
+    },
+    {
+     "work_key": "arxiv:2612.00553",
+     "title": "Aria-Structure: Methods for Structural Reasoning in Music",
+     "authors": "Dario Soatto; Alexander Spangher; Matthew Caren; Judy Fan; Diyi Yang",
+     "year": 2026,
+     "venue": "arXiv preprint",
+     "doi": "",
+     "arxiv": "2612.00553",
+     "openalex": "W7242029983",
+     "url": "https://arxiv.org/abs/2612.00553",
+     "version": "arXiv v1 preprint",
+     "access": "full_text",
+     "locator": "Sec 2.1 (p.3); Table 1 (p.5); Sec 3 (pp.5-6)",
+     "finding": "After a user interruption with theme B, the unmodified Aria base model returned to theme A in 33% of 24 pooled human judgements; scheduled classifier-free guidance (42%, win-rate 0.75) and interruption fine-tunes (63-67%, win-rates 0.64-0.75) returned more often and were preferred (3 musically trained raters, kappa 0.41 over 60 comparisons).",
+     "entailment": "A recent music-trained generator without a coordinating mechanism mostly fails to return to earlier material after an interruption, and added mechanisms (guidance schedules, fine-tuning) raise return; this extends R1's shortfall beyond the 2018-2021 models.",
+     "context": "Symbolic piano continuation with Aria (650M, music-trained); interruption-return task over 8 pieces x 3 takes.",
+     "limitations": "Preprint; narrow interruption-return setting; 3 raters, 24 judgements per method; the coordinating mechanisms tested are guidance schedules and fine-tuning, not a plan, so it does not show that a plan helps.",
+     "directness": "indirect",
+     "counterevidence": "The mechanisms that recovered return were guidance and fine-tuning inside the model, which supports R1's point that a plan is one mechanism among several.",
+     "music_domain": true,
+     "review": "review-round15-mir (supports, indirect)",
+     "redteam_note": "RP-179 mir-01"
     }
    ],
    "contrary": [
@@ -365,6 +388,36 @@
      "review_status": "reviewed: contrary, numbers confirmed; corrections applied (independent-review-round4-C17, 2026-12-03)",
      "lead_fix": "round 4 per review-round4-C17.json: locator pp.1728-1729 and App. F.3.2; low human agreement; truncated-training-text explanation; bearing limited to LLM-judge unreliability",
      "source_url": "https://aclanthology.org/2024.findings-emnlp.94.pdf"
+    },
+    {
+     "work_key": "arxiv:2510.05881",
+     "title": "Segment-Factorized Full-Song Generation on Symbolic Piano Music (Chen, Tan, Yang; NeurIPS 2025 Workshop: AI for Music, arXiv preprint)",
+     "locator": "Table 1 (p.4); Sec 3 (pp.3-4); App. E user study (p.10)",
+     "finding": "Given the test song's structure, SFS reached long-range structureness (SI16+) 0.1109 and WholeSong 0.0860 against an unconditioned flat model 0.0409 and real data 0.3300 (45 songs); rated overall quality favoured the flat model (3.36 against 3.14 and 3.02; real 4.00; 16 songs, 44 responses).",
+     "bearing": "Alternative coordinating mechanism for R1: a section layout given to a learned model recovers part of the long-range gap without an LLM plan, with a large gap to real data remaining. Context, not counted on C17-R1: the verifier checked SFS for C02-R1 and C13-R1 (supports), not for C17-R1.",
+     "revision": "RP-179",
+     "redteam_note": "RP-179 mir-01",
+     "music_domain": true
+    },
+    {
+     "work_key": "arxiv:2512.11348",
+     "title": "PhraseVAE and PhraseLDM: Latent Diffusion for Full-Song Multitrack Symbolic Music Generation (Ou and Wang; arXiv 2512.11348v2, technical report)",
+     "locator": "Sec 3.3.3 (p.9); Table 5 (p.14); Sec 4.3.5-4.3.6 (pp.14-15)",
+     "finding": "An unconditioned phrase-latent diffusion model reached section-recurrence score 0.161 (length-conditioned 0.165) against 0.444 for 20 real POP909 songs. The section layout prompt raised length accuracy (95% to 100%); its effect on recurrence is not reported comparably. No systematic human evaluation.",
+     "bearing": "Context for R1 (verifier: partial): a 2025 whole-song model without structure input still falls short of real recurrence, but it is non-autoregressive rather than locally predicting, uses a new unvalidated metric (the text gives real SRS 'around 0.6'), and gives no evidence that a section layout recovers recurrence.",
+     "revision": "RP-179",
+     "redteam_note": "RP-179 mir-01",
+     "music_domain": true
+    },
+    {
+     "work_key": "arxiv:2604.05343",
+     "title": "Anchored Cyclic Generation: A Novel Paradigm for Long-Sequence Symbolic Music Generation (Cao, Qian, Li, Gu, Xu, Liu; arXiv 2604.05343v1 preprint)",
+     "locator": "Sec 4.2.2 (pp.7-8); Table 4 and Sec 4.2.3 (p.8)",
+     "finding": "2-minute MOS: Hi-ACG 3.02 against ground truth 3.31, Cascaded-Diff 2.91 and Music Transformer 1.96; removing the sketch loop lowered it to 2.52, and removing sketch loop and semantic prediction to 1.85 (79 volunteers with music education).",
+     "bearing": "Context for R1 (verifier: partial): a global anchoring mechanism helps rated long generation, which fits 'one coordinating mechanism among several' only loosely; MOS is overall quality, not a long-range recurrence measure. Treated as a preprint (venue not shown on the arXiv PDF or in OpenAlex).",
+     "revision": "RP-179",
+     "redteam_note": "RP-179 mir-01",
+     "music_domain": true
     }
    ],
    "note": "Revision 2: Music Transformer moved to contrary; Dai, Yu and Dannenberg 2022 added; Museformer added as contrary. Revision 3 (RP-102): StructureNet merged to links and NotaGen to contrary, both awaiting re-review; directness of the Jazz Transformer, Theme Transformer and de Berardinis et al. set to indirect per the review labels; no_direct_search added. Round 3 (review-round3-C17.json): StructureNet reviewed, counted for the phrase-scale clause only; NotaGen reworded to vote shares; Jazz Transformer, Theme Transformer and Dai et al. 2022 set back to direct under the C17 rule (measured on symbolic music or music generation), de Berardinis direct for consistency but partial; counted 4, direct 4. Red team RP-154 (verdict narrow): TOMI, ChatMusician and Suri merged as contrary and Deng 2022 as a not-counted text link (all awaiting re-review); revised_text narrowed to a coordinating mechanism (plan, architecture or representation) for the 2018-2021 models tested; counts unchanged (4 / 4). Round 4 (review-round4-C17.json): TOMI, ChatMusician, Suri, Museformer and Music Transformer corrected (arm labels, at-or-below, LLM plus reuse links, overall-score p-values, eight default bars, locators, human agreement, LSTM non-significance); Deng 2022 partial with source_url; M6(GPT)3 read and added as a partial, not-counted link (reviewed partial in review-round5-C17); counts unchanged (4 / 4 with the review's directness restatements). Round 5 (review-round5-C17.json): M6(GPT)3 reviewed partial, direct, not counted (CI overlap only vs MMT; Table 6 CIs overlap; no plan ablation; openalex added); stale TOMI must_answer response replaced; no_direct_search narrowed to brief adherence; TOMI given sequence marked evaluation-only and directness indirect (audio embeddings); source_url added to TOMI, ChatMusician and Suri; counts unchanged (4 / 4). Round 6 (review-round6-C17.json): argument_note follows; 'beat' -> 'scored above' for the M6(GPT)3 point estimates; counts unchanged (4 / 4).",
@@ -436,6 +489,24 @@
      "response": "Narrowed to the red team's wording. Museformer: conceded (an architecture can coordinate; its prior is engineered structure, not a plan). TOMI: conceded (every arm had the same given section sequence, so plan vs no plan was not tested; the gain needed the LLM plus reuse links).",
      "action": "revised_text, argument_note, node",
      "answer_type": "b"
+    },
+    {
+     "finding": "RP-179 mir-01 (mir referee): C17-R1 rests on 2018-2021 generators; recent learned full-song models given a section layout recover part of the gap without an LLM plan.",
+     "response": "Aria-Structure added as a verified link (supports, indirect). R1 now says an explicit plan is one coordinating mechanism among several, adds a section layout given to a learned model (SFS 0.111 against flat 0.041; real 0.330), and says no study shows a plan beating these alternatives; the claim names layout-conditioned learned models too. SFS is a context entry here (verified for C02-R1 and C13-R1, not for C17-R1); PhraseLDM and Anchored Cyclic Generation are context entries (verifier: partial). PhraseLDM length accuracy and the Anchored MOS are not used as evidence of structure recovery.",
+     "action": "links; contrary; revised_text; C17.revised_claim",
+     "answer_type": "a+b"
+    },
+    {
+     "finding": "RP-179 mir-08 (mir referee): No long-range recurrence measure is reported on MidiGenesis output or X8 plans against a human reference, so C17 stays design rationale.",
+     "response": "Conceded in the claim: no long-range recurrence measure has been computed on MidiGenesis output, so where the plan route lands next to learned generators is unknown.",
+     "action": "C17.revised_claim",
+     "answer_type": "c"
+    },
+    {
+     "finding": "RP-179 hci-05 (hci referee): HCI studies (Wu et al. 2026; Wang and Pushkarna 2026) give a human-facing rationale for a legible intermediate plan that C17-R1 misses.",
+     "response": "Already answered by C17's scope: R1 justifies plans only as machine-checkable targets, and the verifier rated both works irrelevant to that (human ideation framework without a generator in Study 1; single-arm N=8 probe on ownership). Nothing added.",
+     "action": "none",
+     "answer_type": "a"
     }
    ],
    "review_response": [
@@ -1697,7 +1768,10 @@
   "2026-12-04 RP-176 reread (audit/reread-C17.json): reasons[C17-R2] arxiv:2010.07518 version was: 'preprint'; now: 'arXiv v1 (author's version of the CSMC-MuMe 2020 proceedings paper; Version of Record not read)'",
   "2026-12-04 RP-176 reread (audit/reread-C17.json): reasons[C17-R3] arxiv:2010.07518 version was: 'preprint'; now: 'arXiv v1 (author's version of the CSMC-MuMe 2020 proceedings paper; Version of Record not read)'",
   "2026-12-04 RP-176 reread manuscript fix (audit/reread-C17.json, merged list): manuscript line 937 (arxiv:2209.00182, C17-R1) was: 'In real pop songs, phrase and section boundaries are marked by cadential harmony and long notes (S. Dai et al. 2020; S. Dai et al. 2022).'; now: 'In real pop songs, phrase and section boundaries are marked by cadential harmony and long notes (S. Dai et al. 2020), and the melodic tonic is more frequent at phrase ends than elsewhere (S. Dai et al. 2022).'",
-  "2026-12-04 RP-176 reread manuscript fix (audit/reread-C17.json, merged list): manuscript line 767 (arxiv:2010.07518, C17-R2) was: 'Harmony in Popular Music. arXiv preprint. arXiv:2010.07518. **Preprint.**'; now: 'Harmony in Popular Music. Proceedings of the 2020 Joint Conference on AI Music Creativity (CSMC-MuMe 2020). arXiv:2010.07518 (author's version read).'"
+  "2026-12-04 RP-176 reread manuscript fix (audit/reread-C17.json, merged list): manuscript line 767 (arxiv:2010.07518, C17-R2) was: 'Harmony in Popular Music. arXiv preprint. arXiv:2010.07518. **Preprint.**'; now: 'Harmony in Popular Music. Proceedings of the 2020 Joint Conference on AI Music Creativity (CSMC-MuMe 2020). arXiv:2010.07518 (author's version read).'",
+  "2026-12-04 RP-179 mir-01: reasons[C17-R1].revised_text was: 'Because generators that predict locally (the 2018-2021 models tested) lose long-range repetition and drift from earlier material, relations between distant sections need a coordinating mechanism: an explicit plan, a structure-aware architecture (Museformer) or a representation with explicit repeats or reuse links (ABC repeat signs, TOMI). We use a plan because it lets general-purpose LLMs state targets that can be checked outside the model, not because plans have been shown to beat these alternatives.'; now: 'Because generators that predict locally (the 2018-2021 models tested) lose long-range repetition and drift from earlier material, and a recent music-trained model (Aria) returned to an interrupted opening theme in only 33% of 24 human judgements (Aria-Structure), relations between distant sections need a coordinating mechanism. An explicit plan is one such mechanism among several: a structure-aware architecture (Museformer), a representation with explicit repeats or reuse links (ABC repeat signs, TOMI), or a section layout given to a learned model, which recovers part of the gap without an LLM plan (SFS long-range structureness 0.111 against 0.041 for a flat model; real songs 0.330). We use a plan because it lets general-purpose LLMs state targets that can be checked outside the model; no study shows a plan beating these alternatives.'",
+  "2026-12-04 RP-179 mir-01: C17.revised_claim was: 'Explicit section plans state full-song targets (recurrence within bounds, boundary conventions, per-section length and tonal tension) that can be checked outside the generator; the local generators of 2018-2021 did not reliably produce long-range recurrence, and structure-aware architectures and representations with explicit repeats or reuse links can also supply it without a plan. Whether LLM-authored section plans improve brief adherence or the music is untested: in TOMI every arm was given the same section sequence, so the plan's own effect was not tested, and the gain needed the LLM plus reuse links; M6(GPT)3 realises an LLM-authored plan but has no plan ablation: its brief-match test compares it only with the dataset songs the descriptions came from, and its quality test uses curated outputs; and adherence metrics that mirror the plan are partly satisfied by the plan's schema itself.'; now: 'Explicit section plans state full-song targets (recurrence within bounds, boundary conventions, per-section length and tonal tension) that can be checked outside the generator; the local generators of 2018-2021 did not reliably produce long-range recurrence, and structure-aware architectures, representations with explicit repeats or reuse links, and section layouts given to learned models can also supply part of it without a plan (SFS: long-range structureness 0.111 against 0.041 for a flat model; real songs 0.330). Whether LLM-authored section plans improve brief adherence or the music is untested: in TOMI every arm was given the same section sequence, so the plan's own effect was not tested, and the gain needed the LLM plus reuse links; M6(GPT)3 realises an LLM-authored plan but has no plan ablation: its brief-match test compares it only with the dataset songs the descriptions came from, and its quality test uses curated outputs; and adherence metrics that mirror the plan are partly satisfied by the plan's schema itself.'",
+  "2026-12-04 RP-179 mir-08: C17.revised_claim was: 'Explicit section plans state full-song targets (recurrence within bounds, boundary conventions, per-section length and tonal tension) that can be checked outside the generator; the local generators of 2018-2021 did not reliably produce long-range recurrence, and structure-aware architectures, representations with explicit repeats or reuse links, and section layouts given to learned models can also supply part of it without a plan (SFS: long-range structureness 0.111 against 0.041 for a flat model; real songs 0.330). Whether LLM-authored section plans improve brief adherence or the music is untested: in TOMI every arm was given the same section sequence, so the plan's own effect was not tested, and the gain needed the LLM plus reuse links; M6(GPT)3 realises an LLM-authored plan but has no plan ablation: its brief-match test compares it only with the dataset songs the descriptions came from, and its quality test uses curated outputs; and adherence metrics that mirror the plan are partly satisfied by the plan's schema itself.'; now: 'Explicit section plans state full-song targets (recurrence within bounds, boundary conventions, per-section length and tonal tension) that can be checked outside the generator; the local generators of 2018-2021 did not reliably produce long-range recurrence, and structure-aware architectures, representations with explicit repeats or reuse links, and section layouts given to learned models can also supply part of it without a plan (SFS: long-range structureness 0.111 against 0.041 for a flat model; real songs 0.330). Whether LLM-authored section plans improve brief adherence or the music is untested: in TOMI every arm was given the same section sequence, so the plan's own effect was not tested, and the gain needed the LLM plus reuse links; M6(GPT)3 realises an LLM-authored plan but has no plan ablation: its brief-match test compares it only with the dataset songs the descriptions came from, and its quality test uses curated outputs; and adherence metrics that mirror the plan are partly satisfied by the plan's schema itself. No long-range recurrence measure has been computed on MidiGenesis output, so where the plan route lands next to these generators is unknown.'"
  ],
  "redteam_response": [
   {
