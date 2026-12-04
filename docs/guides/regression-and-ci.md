@@ -10,11 +10,48 @@ From a clean merged `main`:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts/run-gates.ps1 -Feature MG-XXX `
-    -Steps "configure,build-debug,build-release,test-release,core-configure,core-build,core-test"
+    -Steps "configure,build-release,test-release,core-configure,core-build-release,core-test-release"
 ```
 
 `run-gates.ps1` writes `.autonomy/evidence/MG-XXX/<run>/manifest.json` with the exact commit, the dirty flag, and per
-step the command, exit code, log path and log SHA-256. Debug is compiled; Debug tests are not run (owner rule).
+step the command, exit code, log path and log SHA-256. These six steps are also the default when `-Steps` is omitted.
+The local gate does not compile Debug (owner, 2026-12-04): the CI `build-debug` job is the Debug compile check, and
+`build-debug` stays available as an optional step. Debug tests are not run (owner rule).
+
+### Gate in a dedicated worktree
+
+So that `main` can keep moving (merges, ledger commits, pushes) while a gate runs, the gate can run in its own
+persistent worktree, pinned at one commit (owner, 2026-12-04):
+
+```powershell
+# pin at the current main HEAD, default worktree .claude/worktrees/gate
+powershell -ExecutionPolicy Bypass -File scripts/run-gates.ps1 -Feature MG-XXX -GateWorktree
+# pin at a given commit and/or use another worktree path
+powershell -ExecutionPolicy Bypass -File scripts/run-gates.ps1 -Feature MG-XXX -Commit <sha> -Worktree <path> -Steps ...
+# resume a failed run at the commit it tested, wherever main is now
+powershell -ExecutionPolicy Bypass -File scripts/run-gates.ps1 -Feature MG-XXX -GateWorktree -Resume <run>
+```
+
+- Any of `-GateWorktree`, `-Worktree <path>` or `-Commit <rev>` selects this mode. `-Commit` defaults to `main`
+  (resolved to its full commit when the gate starts); `-Worktree` defaults to `.claude/worktrees/gate` of the checkout
+  that runs the script.
+- The first run creates the worktree (`git worktree add --detach`), so its first build is cold. Later runs reuse it and
+  its `build/` trees: `git checkout --detach <commit>` rewrites only the files that differ, so builds are incremental.
+  A worktree with tracked changes is never moved; the gate refuses instead.
+- Every step runs in the gate worktree. After each step the run directory is copied into this checkout's
+  `.autonomy/evidence/MG-XXX/<run>/` (untracked until the lead commits it) with the same relative log paths and
+  hashes. The manifest's `source_revision` is the pinned commit, `worktree_dirty` is measured in the gate worktree,
+  and `gate_worktree` names the worktree.
+- The script prints the record command, run in this checkout:
+  `python -I scripts/ledger.py record MG-XXX .autonomy/evidence/MG-XXX/<run>/manifest.json`. The pinned commit is an
+  ancestor of the later `main`, so `ledger.py validate` accepts it. Stale evidence is judged by comparing the content
+  of `spec.md`/`plan.md` at the pinned commit with HEAD, not by where HEAD is.
+- `-Resume <run>` takes the commit from that run's manifest. If `-Commit` names another commit, the resume is refused.
+- In both modes `-Resume <run>` also reuses the step list recorded in the run's manifest (`requested_steps`; older
+  manifests: the steps they recorded), so a resume without `-Steps` never falls back to the default list. If `-Steps`
+  is given with `-Resume`, it must name the same list, otherwise the resume is refused.
+- `governance.run_gates_worktree` runs the script on a temporary repository with the `pass-probe` and `fail-probe`
+  steps (gate worktree, pinned commit, refusals and the resume step list).
 
 ## 2. Check the recorded gate offline
 
@@ -58,8 +95,36 @@ Hosted CI scope (owner decision): Windows 2022 runner, MSVC 2022, Qt 6.11.1 (Qt 
 compiled in its own job and not tested; Release tests run; there is no Qt-free core job, so core evidence comes from
 the native gate. A pushed commit whose CI run was cancelled by a newer push has no CI verdict of its own.
 
+CI compiler cache (owner, 2026-12-04): the `build-test` and `build-debug` jobs configure with the CI-only
+`windows-msvc-ci-ninja` presets (Ninja Multi-Config inside a `vcvars64` developer environment) and set
+`MIDIGENESIS_SCCACHE=ON`. They download sccache at the version pinned in the workflow and check the archive's SHA-256
+before use. The cache lives in the GitHub Actions cache service (`SCCACHE_GHA_ENABLED`). If that service fails,
+the job compiles without the cache. `sccache --show-stats` prints hits and misses in each job. Debug uses embedded
+`/Z7` debug information while the cache is active. The Qt-free Debug core job keeps the Visual Studio generator.
+Local builds and gates never download sccache. CI timing before and after is measured later from real runs.
+
 ## 5. What "verified" means
 
 Exit 0 and verdict `verified` only when all of sections 2 to 4 hold for one commit. Exit 1 lists every finding as
 `REFUSED ...`; exit 2 means the input could not be read or `git`/`gh`/`cmake` failed, which is never a pass. Keep the
 report, the list and the console output with the batch evidence.
+
+## 6. Ledger rules after a gate
+
+A spec or plan edit after the gated revision makes the evidence stale (`ledger.py validate`: "stale evidence"). A pure
+wording change does not need a new gate (owner, 2026-12-04):
+
+```powershell
+python -I scripts/ledger.py wording MG-XXX --note "clarified FR-004 wording; no requirement change"
+```
+
+`wording` is refused unless `spec.md` has exactly the same set of `FR-###` and `SC-###` identifiers as at the gated
+revision (the text may change, the identifiers may not). It stores the note with the git blob hashes of the current
+`spec.md` and `plan.md` (the hash of the working file, which equals the committed blob once the edit is committed, so
+the note can be made before or after committing the edit). `validate` then accepts the drift only while both files
+still have the noted hashes and the identifier set is unchanged; any further edit needs a new note, and a note made for
+another gated revision does not count.
+
+A feature that is `pass` is never moved back to another state: `ledger.py set MG-XXX <state>` is refused and points
+to a new MG ID or the next round. Only the owner can override it with `--reopen-owner "<reason>"`; the reason is kept
+as a note and appears in the owner review.
