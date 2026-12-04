@@ -349,9 +349,7 @@ if(Python3_FOUND)
     # test_ledger.py writes a private .autonomy/evidence/_selftest-<pid>-<id>.log per case; baseline_negative copies
     # .autonomy and skips those logs. The lock keeps the two apart without serializing the whole suite.
     set_tests_properties(governance.ledger_validator governance.baseline_negative PROPERTIES RESOURCE_LOCK mg_autonomy_evidence)
-    # MG-258+: independent stdlib recomputation of the round-2 metric families from dumped fixture notes.
-    add_test(NAME oracle.metric_families COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/oracles/metric_family_oracle.py" "$<TARGET_FILE:mg_core_tests>" --program metric_tool)
-    set_tests_properties(oracle.metric_families PROPERTIES PASS_REGULAR_EXPRESSION "fixtures, 0 mismatches")
+    # MG-258+: oracle.metric_families moved to tests/oracles/CMakeLists.txt (C++ oracle, MG-843).
     # MG-273: independent recomputation of calibration quantiles, bands and held-out coverage.
     add_test(NAME oracle.metric_calibration COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/oracles/calibration_oracle.py" "$<TARGET_FILE:mg_core_tests>" --program metric_tool)
     set_tests_properties(oracle.metric_calibration PROPERTIES PASS_REGULAR_EXPRESSION "targets, 0 mismatches" TIMEOUT 600)
