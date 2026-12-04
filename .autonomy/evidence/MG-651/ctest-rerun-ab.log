@@ -1,0 +1,9 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-3/build/windows-msvc
+    Start 1146: docs.songwriter_guide_ab_mg628
+1/2 Test #1146: docs.songwriter_guide_ab_mg628 ......   Passed    0.08 sec
+    Start 1147: docs.songwriter_guide_ab_negative
+2/2 Test #1147: docs.songwriter_guide_ab_negative ...   Passed    0.09 sec
+
+100% tests passed out of 2
+
+Total Test time (real) =   0.31 sec
