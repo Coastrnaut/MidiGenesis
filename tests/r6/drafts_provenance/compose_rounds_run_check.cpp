@@ -133,13 +133,13 @@ MG_TEST_MAIN_ARGS(r6_compose_rounds_run_check, int argc, char** argv) {
     {
         const std::string dir = fresh("zero");
         CR_CHECK(!dir.empty());
-        const Run r = run(quoted(ws) + " compose " + quoted(dir) + " --seed 7 --json");
+        const Run r = run(quoted(ws) + " compose " + quoted(dir) + " --rounds 0 --seed 7 --json");
         CR_CHECK(r.exit == 0);
         auto j = Json::parse(r.out);
         CR_CHECK(j.ok());
         CR_CHECK(reviewStage(j.value()["report"]) == nullptr);
         CR_CHECK(j.value()["report"]["critique_stop"].asString().empty());
-        const Run t = run(quoted(ws) + " compose " + quoted(fresh("zerotext")) + " --seed 7");
+        const Run t = run(quoted(ws) + " compose " + quoted(fresh("zerotext")) + " --rounds 0 --seed 7");
         CR_CHECK(t.exit == 0 && t.out.find("critique stop: none") != std::string::npos);
     }
     std::printf("r6_compose_rounds_run_check: OK\n");
