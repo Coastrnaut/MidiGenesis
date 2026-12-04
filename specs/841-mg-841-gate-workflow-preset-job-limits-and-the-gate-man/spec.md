@@ -137,8 +137,11 @@ refusal of an unknown commit.
 - **FR-001**: `cmake --workflow --preset gate` MUST run the gate; its default step list MUST be exactly configure,
   build-release, test-release, core-configure, core-build-release, core-test-release, in that order (no Debug).
 - **FR-002**: Gate inputs (feature id, step list, resume run id, pinned commit, gate worktree, test regex) MUST be
-  given through environment variables read by the `gate` preset, because a workflow takes no arguments; a missing
-  or malformed feature id MUST stop the gate before any step.
+  given through environment variables read by the `gate` preset, because a workflow takes no arguments
+  (`MG_GATE_FEATURE` required; `MG_GATE_STEPS` default the six steps; `MG_GATE_RESUME` default a new run;
+  `MG_GATE_COMMIT` default `main` in worktree mode; `MG_GATE_WORKTREE` `ON` or a path, default off;
+  `MG_GATE_TEST_REGEX` default none; `CMAKE_BUILD_PARALLEL_LEVEL` default 24); a missing or malformed feature id MUST
+  stop the gate before any step.
 - **FR-003**: Each step MUST write its combined standard output and error, unchanged, to `<step>.log` in
   `.autonomy/evidence/<feature>/<run id>/`, and the manifest MUST be rewritten after every step.
 - **FR-004**: The manifest MUST have the keys of the old runner in the same order: feature, run_id,
@@ -147,7 +150,9 @@ refusal of an unknown commit.
   exit_code, log, log_sha256, duration_s, finished_utc), and gate_worktree only in worktree mode.
 - **FR-005**: log_sha256 MUST be the lowercase SHA-256 of the step log bytes; a step MUST count as passed only with
   exit code 0 and a log whose hash is recorded.
-- **FR-006**: The gate MUST stop at the first failing step, exit non-zero and print the resume command.
+- **FR-006**: The gate MUST stop at the first failing step, exit with that step's exit code (the workflow exits
+  non-zero) and print the resume command; every refusal (FR-002, FR-007, FR-008, unknown step) exits non-zero before
+  any step runs; a fully passed gate exits 0.
 - **FR-007**: Resume MUST skip passed steps whose logs exist, re-run missing or failed steps, reuse the recorded
   step list (older manifests: the recorded step names), refuse a different explicit step list and refuse a source
   revision different from the run's.
@@ -160,7 +165,8 @@ refusal of an unknown commit.
 - **FR-010**: The gate MUST offer the repro step (two clean Release builds of the same tree, binaries compared by
   SHA-256) and the preflight step (C++20 compiler, CMake >= 3.25, Git and a Qt 6 kit found) through CMake alone.
 - **FR-011**: The new tooling MUST use standard CMake and CTest only: no PowerShell, `cmd`, Windows API, COM or
-  .NET calls, no download and no network access; the product source is unchanged and the core stays Qt-free.
+  .NET calls, no download and no network access; the product source is unchanged, the core stays Qt-free, and no studio CLI
+  exit code or diagnostic code is added (tooling only).
 - **FR-012**: `ledger.py record` MUST accept the new manifest unchanged and its recorded checks MUST equal the
   manifest steps.
 - **FR-013**: The PowerShell runner stays the gate runner until the lead switches over after a passing shadow gate
@@ -187,6 +193,9 @@ refusal of an unknown commit.
   (`governance.run_gates_worktree`).
 - **SC-004**: A resumed gate re-runs 0 passed steps (`governance.r6_gate_workflow_resume`).
 - **SC-005**: The 3 named tests pass in the Release suite; the full Release suite stays green.
+- **SC-007**: The worktree scenarios (US4-1..3) pass in `governance.run_gates_worktree` for both runners; the repro
+  and preflight steps (US4-4) pass and fail as specified in `governance.r6_gate_workflow_resume` on small temporary
+  projects (no product build).
 - **SC-006**: The shadow-gate plan (`.autonomy/evidence/MG-841/shadow-gate.md`) gives the exact commands and the
   comparison the lead runs between scheduled gates.
 
