@@ -8,6 +8,13 @@
 
 **Input**: User description: "MG-654 (R6-025) CLI and MCP promote and merge. Why: theme T14 (Persistence measurement); informs paper reasons C09-R3 (inventory.md; moves no claim reason). Who: people and agents using the MidiGenesis CLI and MCP tools, and experiment runners. What must be true when done: persistence experiments can be scripted (C09-R3). Acceptance scenarios: Promote and merge from CLI give the same revisions as the GUI path on fixtures; stale revisions are refused. Failure that must be detectable: CLI result differs from GUI path."
 
+## Clarifications
+
+### Session 2026-12-04
+
+- Q: Is promotion ever autonomous? → A: No; the command requires an explicit flag naming the branch, as user promotion. (`--into BRANCH` on the command line; `--grant-merge BRANCH` at MCP host launch plus a matching `into` argument; FR-003, FR-008.)
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound connections, 0 USD. (FR-011.)
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Merge a branch into a named target from the command line (Priority: P1)
