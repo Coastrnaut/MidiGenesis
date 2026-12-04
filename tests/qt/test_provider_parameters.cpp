@@ -96,9 +96,11 @@ void TestProviderParameters::connectReportsResetOverrides() {
     models.body = "{\"data\":[" + kSmall + "],\"has_more\":false,\"last_id\":null}";
     const auto r = conn.connect(kFakeKey.toStdString(), true, g_noCancel);
     QVERIFY(r.connected);
-    QCOMPARE(int(r.notices.size()), 1);
-    QVERIFY(QString::fromStdString(r.notices[0]).contains("output limit"));
-    QVERIFY(!QString::fromStdString(r.notices[0]).contains(kFakeKey));
+    // MG-657: the not-pinned announcement comes first, then the parameter notice.
+    QCOMPARE(int(r.notices.size()), 2);
+    QCOMPARE(QString::fromStdString(r.notices[0]), QString::fromStdString("model not pinned; using " + r.model.id));
+    QVERIFY(QString::fromStdString(r.notices[1]).contains("output limit"));
+    QVERIFY(!QString::fromStdString(r.notices[1]).contains(kFakeKey));
     QSettings s(file, QSettings::IniFormat);
     QCOMPARE(loadProviderSettings(s).limits.maxOutputTokens, 4000);
 }
