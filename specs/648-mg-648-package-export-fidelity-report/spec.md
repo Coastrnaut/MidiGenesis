@@ -37,7 +37,8 @@ report with a golden report; `core.r6_export_drop_report` and `cli.r6_export_rep
 1. **Given** a song with a tempo change after the last measure and a tempo value that is not a whole BPM, **When** the
    package is exported, **Then** the export report has one `tempo_change` item per affected tempo change, with its tick,
    marked `dropped` (after the last measure) or `changed` (rounded), naming the score file.
-2. **Given** a song with a key change after the last measure and a key change in a mode other than major or minor,
+2. **Given** a song with a key change after the last measure and a key change in a mode other than major (ionian) or
+   natural minor (aeolian),
    **When** the package is exported, **Then** the export report has one `key_change` item for each, naming the score file
    (dropped key change) or the MIDI file (mode written as a major or minor key signature, `changed`).
 3. **Given** a track with notes that start together with different lengths, **When** the package is exported, **Then**
@@ -72,7 +73,7 @@ sidecar.
 **Acceptance Scenarios**:
 
 1. **Given** the planted fixture, **When** `midigenesis export <song> --dir D --name N --no-audio` runs, **Then** it
-   exits 0, prints one line `export_report: <path> items=<n>` and one line `export_drop: <kind>=<count>` per kind present,
+   exits 0, prints one line `export_report: <path> items=<n>` and one line `export_drop: <kind>=<count>` per kind present (sorted by kind),
    and the counts equal the sidecar.
 2. **Given** any exported package with a score, **When** the export report is read, **Then** it holds
    `musicxmlStructure.checked = true` and the list of structure issues (empty for a well-formed score).
