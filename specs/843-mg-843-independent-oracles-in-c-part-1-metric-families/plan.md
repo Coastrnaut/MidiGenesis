@@ -143,6 +143,8 @@ The comment in `tests/tools/metric_tool.cpp` naming the Python file is updated (
 - K1: Product metric specs (`src/analysis/metric_*.cpp`, mirrored into `docs/metrics/metric-registry.json`) still name
   the deleted Python oracle path in their fixture text; a later product/doc feature should point them to
   `tests/oracles/metric_family/` (no `src/` change allowed here).
+- K2 (analyze U1, MEDIUM): a failing product tool step makes the driver stop with a message naming the step
+  (FR-010), but no planted automated case runs a failing tool; covered by review and by the unreadable-input case.
 
 ## Project Structure
 
