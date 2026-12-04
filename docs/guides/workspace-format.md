@@ -42,7 +42,7 @@ connection sets and reads these back before use. Identifiers are typed ids (`wsp
 `att_`, `cnd_`, `prp_`, `dec_`, `evt_`, `chk_` followed by a UUID version 7, 40 characters); content is stored once in
 `blobs` under its SHA-256 hash. History is never deleted by cascade (`ON DELETE RESTRICT` everywhere). The migration
 files in `src/workspace/schema/` are applied in order inside one transaction and each one's SHA-256 is pinned in the
-program; a file is never edited, a change is always a new file. The current schema version is **9**.
+program; a file is never edited, a change is always a new file. The current schema version is **10**.
 
 | Migration | File | Tables created (or `table.column` added) | Purpose |
 |---|---|---|---|
@@ -55,6 +55,7 @@ program; a file is never edited, a change is always a new file. The current sche
 | 0007 | `0007_history_indexes.sql` | none (indexes only) | Faster history, proposal and decision listings |
 | 0008 | `0008_prompt_history.sql` | `prompt_history` | Your musical instructions, recorded when work starts |
 | 0009 | `0009_revision_engine_version.sql` | `revisions.engine_version` | The engine version (`midigenesis <version>`) that produced each version; versions saved before it read as unknown |
+| 0010 | `0010_revision_build_provenance.sql` | `revisions.build_compiler`, `revisions.build_fp_mode`, `revisions.build_type` | The build that produced each version: compiler and its full version, floating-point mode and build type; versions saved before it read as `unknown` |
 
 What the main tables hold:
 
@@ -63,7 +64,7 @@ What the main tables hold:
 | `workspace` | One row: the workspace identity (`wsp_...`), title, schema version, creation time and program version |
 | `blobs` | Content-addressed objects: score, MGL plan, constraints, locks, version envelope, patch, candidate, brief, diagnostic, response, draft |
 | `branches` | `main`, drafts and alternatives, each with its head version and the version it was made from |
-| `revisions` | Versions: a sequence number, branch, the hashes of score, plan (attached, detached or none), constraints and locks, author, reason and scope, and (from schema 9) the engine version that produced it |
+| `revisions` | Versions: a sequence number, branch, the hashes of score, plan (attached, detached or none), constraints and locks, author, reason and scope, and (from schema 9) the engine version and (from schema 10) the compiler, floating-point mode and build type that produced it |
 | `revision_parents` | Parents of each version (more than one for a merge) |
 | `sessions`, `tasks`, `task_dependencies`, `attempts` | Composer sessions (guided, collaborative, autonomous), their task graph and each provider attempt with reserved budget and usage |
 | `candidates`, `proposals`, `decisions` | Validated musical results, the proposals shown to you and your approve, reject, restore, merge or promote decisions |
@@ -166,7 +167,7 @@ adds a new version and removes nothing.
 
 ## Examples
 
-Create a song, read it and check it. `info` names the schema version the workspace uses (9, the current one) and
+Create a song, read it and check it. `info` names the schema version the workspace uses (10, the current one) and
 whether another program is editing it:
 
 ```mg-verify
@@ -175,7 +176,7 @@ created workspace wsp_...
 $ midigenesis_ws info song.mgworkspace
 workspace wsp_...
 title     Format demo
-schema    9 (written by ...)
+schema    10 (written by ...)
 branches  1
 main [main] head rev_...
 latest    #1 rev_... by system at ... on main

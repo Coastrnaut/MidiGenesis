@@ -1,0 +1,51 @@
+{
+ "feature": "MG-645",
+ "r6": "R6-003",
+ "revision": "c2e69d92141f438433a33af09aab9602520ff31a",
+ "preset": "windows-msvc-release",
+ "core_release": "skipped (B6, gate covers)",
+ "logs": [
+  {
+   "file": "named-tests.log",
+   "command": "ctest --preset windows-msvc-release -R \"^(core\\.r6_revision_provenance|cli\\.r6_version_json)$\" -V",
+   "exit_code": 0,
+   "sha256": "a8b2da62e1e07302f60ac5369d7435ccef91e1e493d7a225cb6bc00551f0c658",
+   "note": "2/2 passed"
+  },
+  {
+   "file": "full-release-ctest.log",
+   "command": "cmd //c 'start /belownormal /wait /b ctest --preset windows-msvc-release -j 8'",
+   "exit_code": 8,
+   "sha256": "65cb0a0eb27edad8c376c36168f29c6614f3ed331333b9bdcf51cde2645f544e",
+   "note": "1210/1211 passed; core.project_large_import failed under load"
+  },
+  {
+   "file": "rerun-project-large-import.log",
+   "command": "ctest --preset windows-msvc-release -R \"^core\\.project_large_import$\"",
+   "exit_code": 0,
+   "sha256": "0bd2ae27f12828ee3dd1ef28a05ac47a1662f0e08b2ba2a49ac22bc3238d590c",
+   "note": "1/1 passed alone"
+  },
+  {
+   "file": "two-build-fixture.txt",
+   "command": "extract of named-tests.log (core.r6_revision_provenance)",
+   "exit_code": 0,
+   "sha256": "6f02f43ae6b23cb685df0cdfd3cfc20d8629d3cfbf5050605835856b99e41e34",
+   "note": "revisions from build A, fixture build B and a pre-change revision"
+  },
+  {
+   "file": "version-json.txt",
+   "command": "extract of named-tests.log (cli.r6_version_json)",
+   "exit_code": 0,
+   "sha256": "3e4bc19e1ad30aa1cf8137059049a4e0007f418e8b00822a32cd4afeb7e0ed05",
+   "note": "--version --json of midigenesis, midigenesis_ws, midigenesis_ws_mcp; capture clean/dirty/outside; manifest build"
+  },
+  {
+   "file": "red.log",
+   "command": "test-first red run before implementation",
+   "exit_code": 1,
+   "sha256": "c92f33f5efbc3a5ea6c490b1f075795fa00e5130d5723150c5733ac4d4949fd0",
+   "note": "core check did not compile; CLI check 2 failures"
+  }
+ ]
+}

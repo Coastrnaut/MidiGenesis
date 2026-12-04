@@ -1,0 +1,10 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-6/build/windows-msvc
+    Start 510: test_professional_mode
+1/2 Test #510: test_professional_mode ...................   Passed   23.24 sec
+    Start 974: core.workspace_version_diff_standalone
+2/2 Test #974: core.workspace_version_diff_standalone ...   Passed    0.46 sec
+
+100% tests passed out of 2
+
+Total Test time (real) =  23.80 sec
+exit 0

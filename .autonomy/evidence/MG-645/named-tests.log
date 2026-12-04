@@ -1,0 +1,101 @@
+UpdateCTestConfiguration  from :C:/GIT/MidiGenesis/.claude/worktrees/slot-5/DartConfiguration.tcl
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-5/build/windows-msvc
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 137
+    Start 137: cli.r6_version_json
+
+137: Test command: C:\Users\rpanc\AppData\Local\Programs\Python\Python312\python.exe "-I" "C:/GIT/MidiGenesis/.claude/worktrees/slot-5/tests/scripts/r6_version_json_check.py" "C:/GIT/MidiGenesis/.claude/worktrees/slot-5/build/windows-msvc/Release/midigenesis.exe" "C:/Program Files/CMake/bin/cmake.exe" "C:/GIT/MidiGenesis/.claude/worktrees/slot-5" "C:/GIT/MidiGenesis/.claude/worktrees/slot-5/build/windows-msvc/tests/r6_version_json" "C:/GIT/MidiGenesis/.claude/worktrees/slot-5/build/windows-msvc/Release/midigenesis_ws.exe" "C:/GIT/MidiGenesis/.claude/worktrees/slot-5/build/windows-msvc/Release/midigenesis_ws_mcp.exe"
+137: Working Directory: C:/GIT/MidiGenesis/.claude/worktrees/slot-5/build/windows-msvc/tests
+137: Environment variables: 
+137:  PATH=C:/Qt/6.11.1/msvc2022_64/bin;C:\Users\rpanc\bin
+137:  C:\Program Files\Git\mingw64\bin
+137:  C:\Program Files\Git\usr\local\bin
+137:  C:\Program Files\Git\usr\bin
+137:  C:\Program Files\Git\usr\bin
+137:  C:\Program Files\Git\mingw64\bin
+137:  C:\Program Files\Git\usr\bin
+137:  C:\Users\rpanc\bin
+137:  C:\Program Files\Eclipse Adoptium\jdk-25.0.5.8-hotspot\bin
+137:  C:\WINDOWS\system32
+137:  C:\WINDOWS
+137:  C:\WINDOWS\System32\Wbem
+137:  C:\WINDOWS\System32\WindowsPowerShell\v1.0
+137:  C:\WINDOWS\System32\OpenSSH
+137:  C:\Program Files\NVIDIA Corporation\NVIDIA App\NvDLISR
+137:  C:\Program Files (x86)\NVIDIA Corporation\PhysX\Common
+137:  C:\Program Files\Git\cmd
+137:  C:\Program Files\CMake\bin
+137:  C:\Program Files (x86)\Windows Kits\10\Windows Performance Toolkit
+137:  C:\Development\ghidra_12.2_PUBLIC\support
+137:  C:\Development\craft-anything
+137:  C:\Program Files\GitHub CLI
+137:  C:\Program Files\dotnet
+137:  C:\Program Files\WSL
+137:  C:\Users\rpanc\AppData\Local\Programs\Python\Python312\Scripts
+137:  C:\Users\rpanc\AppData\Local\Programs\Python\Python312
+137:  C:\Users\rpanc\AppData\Local\Programs\Python\Launcher
+137:  C:\Users\rpanc\.cargo\bin
+137:  C:\Users\rpanc\.local\bin
+137:  C:\Users\rpanc\AppData\Local\hermes\bin
+137:  C:\Users\rpanc\AppData\Local\Microsoft\WindowsApps
+137:  C:\Users\rpanc\AppData\Local\GitHubDesktop\bin
+137:  C:\Users\rpanc\.lmstudio\bin
+137:  C:\Users\rpanc\AppData\Local\hermes\node
+137:  C:\Users\rpanc\AppData\Local\Microsoft\WinGet\Packages\BurntSushi.ripgrep.MSVC_Microsoft.Winget.Source_8wekyb3d8bbwe\ripgrep-15.2.0-x86_64-pc-windows-msvc
+137:  C:\Users\rpanc\AppData\Local\Microsoft\WinGet\Packages\Gyan.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe\ffmpeg-8.1.2-full_build\bin
+137:  C:\Users\rpanc\AppData\Local\Microsoft\WinGet\Packages\Microsoft.NuGet_Microsoft.Winget.Source_8wekyb3d8bbwe
+137:  C:\Users\rpanc\AppData\Local\Programs\MiKTeX\miktex\bin\x64
+137:  C:\Users\rpanc\AppData\Local\Programs\Cua\cua-driver\bin
+137:  C:\AMDDesignTools\2026.1\Vivado\bin
+137:  C:\Users\rpanc\AppData\Local\Microsoft\WinGet\Packages\astral-sh.uv_Microsoft.Winget.Source_8wekyb3d8bbwe
+137:  C:\Users\rpanc\.dotnet\tools
+137:  C:\Users\rpanc\AppData\Local\Google\Cloud SDK\google-cloud-sdk\bin
+137:  C:\Users\rpanc\AppData\Local\Microsoft\WinGet\Packages\PHP.PHP.8.4_Microsoft.Winget.Source_8wekyb3d8bbwe
+137:  C:\Users\rpanc\AppData\Local\Programs\Python\Python313
+137:  C:\Users\rpanc\AppData\Local\Programs\Python\Python312
+137:  C:\Program Files\Git\mingw64\bin
+137:  C:\Program Files\GitHub CLI
+137:  C:\Program Files\Git\usr\bin\vendor_perl
+137:  C:\Program Files\Git\usr\bin\core_perl
+137:  QT_PLUGIN_PATH=C:/Qt/6.11.1/msvc2022_64/bin/../plugins
+137:  MG_GIT=C:/Program Files/Git/mingw64/bin/git.exe
+137:  MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+137: Environment variable modifications: 
+137:  PATH=path_list_prepend:C:/Qt/6.11.1/msvc2022_64/bin
+137: Test timeout computed to be: 300
+test 136
+    Start 136: core.r6_revision_provenance
+
+136: Test command: C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\Release\mg_core_tests.exe "r6_revision_provenance_core_check"
+136: Working Directory: C:/GIT/MidiGenesis/.claude/worktrees/slot-5/build/windows-msvc/tests
+136: Environment variables: 
+136:  MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+136: Environment variable modifications: 
+136:  PATH=path_list_prepend:C:/Qt/6.11.1/msvc2022_64/bin
+136: Test timeout computed to be: 600
+136: this build: {"buildType":"Release","compiler":"MSVC 19.51.36260.0","engineVersion":"midigenesis 0.1.0","fpMode":"precise","qt":true,"sourceCommit":"c2e69d92141f438433a33af09aab9602520ff31a"}
+136: pre-change #3 compiler=unknown fp=unknown build=unknown engine=unknown
+136: build B #2 compiler=MSVC 19.00.00000.0 fp=fast build=Debug engine=midigenesis 0.9.0
+136: build A #1 compiler=MSVC 19.51.36260.0 fp=precise build=Release engine=midigenesis 0.1.0
+136: r6_revision_provenance_check: OK
+1/2 Test #136: core.r6_revision_provenance ......   Passed    0.13 sec
+137: midigenesis: {"buildType":"Release","compiler":"MSVC 19.51.36260.0","engineVersion":"midigenesis 0.1.0","fpMode":"precise","qt":true,"sourceCommit":"c2e69d92141f438433a33af09aab9602520ff31a"}
+137: midigenesis_ws: {"buildType":"Release","compiler":"MSVC 19.51.36260.0","engineVersion":"midigenesis 0.1.0","fpMode":"precise","qt":true,"sourceCommit":"c2e69d92141f438433a33af09aab9602520ff31a"}
+137: midigenesis_ws_mcp: {"buildType":"Release","compiler":"MSVC 19.51.36260.0","engineVersion":"midigenesis 0.1.0","fpMode":"precise","qt":true,"sourceCommit":"c2e69d92141f438433a33af09aab9602520ff31a"}
+137: capture: clean=520e3e6c43c124475aa9816a907e0013d9355742 dirty=520e3e6c43c124475aa9816a907e0013d9355742-dirty outside=unknown
+137: manifest build: {"buildType": "Release", "compiler": "MSVC 19.51.36260.0", "engineVersion": "midigenesis 0.1.0", "fpMode": "precise", "qt": true, "sourceCommit": "c2e69d92141f438433a33af09aab9602520ff31a"}
+137: r6_version_json_check: OK
+2/2 Test #137: cli.r6_version_json ..............   Passed    4.28 sec
+
+The following tests passed:
+	core.r6_revision_provenance
+	cli.r6_version_json
+
+100% tests passed out of 2
+
+Total Test time (real) =   4.46 sec

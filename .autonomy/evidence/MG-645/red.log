@@ -1,0 +1,17 @@
+$ cmake --build --preset windows-msvc-release --target r6_revision_provenance_core_check -j 8
+C:\GIT\MidiGenesis\.claude\worktrees\slot-5\tests\core_standalone\r6_revision_provenance_check.cpp(135,118): error C3535: cannot deduce type for 'auto *' from 'const _Elem' [C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\r6_revision_provenance_core_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\slot-5\tests\core_standalone\r6_revision_provenance_check.cpp(135,118): error C3535:         with [C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\r6_revision_provenance_core_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\slot-5\tests\core_standalone\r6_revision_provenance_check.cpp(135,118): error C3535:         [ [C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\r6_revision_provenance_core_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\slot-5\tests\core_standalone\r6_revision_provenance_check.cpp(135,118): error C3535:             _Elem=std::string mg::ws::RevisionRecord::*  [C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\r6_revision_provenance_core_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\slot-5\tests\core_standalone\r6_revision_provenance_check.cpp(135,118): error C3535:         ] [C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\r6_revision_provenance_core_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\slot-5\tests\core_standalone\r6_revision_provenance_check.cpp(135,118): error C2440: 'initializing': cannot convert from 'const _Elem' to '<error type> *' [C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\r6_revision_provenance_core_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\slot-5\tests\core_standalone\r6_revision_provenance_check.cpp(135,118): error C2440:         with [C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\r6_revision_provenance_core_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\slot-5\tests\core_standalone\r6_revision_provenance_check.cpp(135,118): error C2440:         [ [C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\r6_revision_provenance_core_check.vcxproj]
+exit 1
+$ python -I tests/scripts/r6_version_json_check.py build/windows-msvc/Release/midigenesis.exe <cmake> . build/r6vj-red   (before implementation)
+FAIL: midigenesis --version --json is not JSON: Expecting value: line 1 column 1 (char 0)
+capture: clean=5db1644677c30026b1c3c24c8dcf559ee69c5150 dirty=5db1644677c30026b1c3c24c8dcf559ee69c5150-dirty outside=unknown
+FAIL: manifest build None != {}
+manifest build: null
+r6_version_json_check: 2 failure(s)
+exit 1
