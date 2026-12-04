@@ -45,16 +45,16 @@ instead of three verifiers after all six reports; independence is unchanged (no 
 an answer type for every major objection; claim-strength.md has 20 before/after rows.
 
 - [x] T017 [US4] Merge duplicate objections into `peer-review/objections.md` (id, reviewers, target, severity, verified basis, answer type, change)
-- [ ] T018 [US4] Add verified support links and contrary entries to `lit/CXX.json` (links with the round-15 reviewer; contrary entries with bearing and redteam_note "RP-179 <objection id>")
-- [ ] T019 [US4] Answer every major objection in `lit/CXX.json` (revised_text or revised_claim where narrowed, wording_log entry, redteam_response or review_response note)
-- [ ] T020 [US4] Run `python -I tools/integrate.py`; fix any error; confirm new links count only with round-15 entries
-- [ ] T021 [US4] Fill grade_after, strongest objection, answer and remaining weakness in `peer-review/claim-strength.md`
-- [ ] T022 [US4] Add manuscript subsection "7.1 Objections from a simulated review panel" in `manuscript.md` and bring changed claim wording into the manuscript where the claim text appears
+- [X] T018 [US4] Add verified support links and contrary entries to `lit/CXX.json` (links with the round-15 reviewer; contrary entries with bearing and redteam_note "RP-179 <objection id>")
+- [X] T019 [US4] Answer every major objection in `lit/CXX.json` (revised_text or revised_claim where narrowed, wording_log entry, redteam_response or review_response note)
+- [X] T020 [US4] Run `python -I tools/integrate.py`; fix any error; confirm new links count only with round-15 entries
+- [X] T021 [US4] Fill grade_after, strongest objection, answer and remaining weakness in `peer-review/claim-strength.md`
+- [X] T022 [US4] Add manuscript subsection "7.1 Objections from a simulated review panel" in `manuscript.md` and bring changed claim wording into the manuscript where the claim text appears
 
 ## Phase 6: Polish
 
-- [ ] T023 Run the paper checks (`ctest --preset windows-msvc-release -R "^(governance|docs)\." -j 8` from the worktree root, or the docs link check where the build is absent) and the T10 term grep
-- [ ] T024 Update `ledger.json` RP-179 (evidence, status), `specs/rp-179-peer-review-panel/status.md`, tick tasks; commit and push per phase
+- [X] T023 Run the paper checks (`ctest --preset windows-msvc-release -R "^(governance|docs)\." -j 8` from the worktree root, or the docs link check where the build is absent) and the T10 term grep
+- [X] T024 Update `ledger.json` RP-179 (evidence, status), `specs/rp-179-peer-review-panel/status.md`, tick tasks; commit and push per phase
 
 ## Dependencies
 
