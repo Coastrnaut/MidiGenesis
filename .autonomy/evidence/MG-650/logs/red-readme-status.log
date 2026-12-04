@@ -1,0 +1,6 @@
+ERROR RS3: Status section has no '<!--status:round-->Round N' marker
+ERROR RS3: Status section has no '<!--status:records-->N' marker
+ERROR RS5: Status section does not state '30 Round 4' (ledger breakdown)
+ERROR RS5: Status section does not state '32 Round 5' (ledger breakdown)
+ERROR RS6: the not-done table still lists the Round 4 features as being implemented
+r6_readme_status: FAILED (5 errors)
