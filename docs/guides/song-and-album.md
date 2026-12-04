@@ -71,7 +71,8 @@ the plan's value in the Plan editor before approving; the approval record says w
 reasons; a plan that is still invalid is refused, and its text is kept as a local draft next to every reason, so you
 can open it with **Show refused plan**, repair it and choose **Check again**. Nothing is resent automatically.
 
-Without the studio, write or paste the plan into a `.mgl` file and validate it:
+Without the studio, write or paste the plan into a `.mgl` file and validate it. The examples use the sample plans of
+`docs/samples/` in the source tree, copied to a folder `samples/` next to where you run the commands:
 
 ```console mg-verify
 $ midigenesis mgl validate samples/morning_canon.mgl
@@ -86,7 +87,9 @@ The lint catches the deterministic mistakes before any compile and before any mo
 and engine register minimums against the REGISTERs, one sustained harmony part per register band per section, theme
 length against the loop and the section, bar sums and bar-line crossings, theme strong beats against the plan's
 chords, duplicate names and the MIDI channel budget. Each finding has a fix hint. Lint errors exit 5; warnings alone
-exit 0; the lint never changes the plan.
+exit 0; the lint never changes the plan. The lint line comes first, followed by the `ok` line of the plain validation,
+whose `warnings=` count does not include the lint warnings. A directive that cannot change the notes (for example
+`ENERGY a TO a`) is reported as `lint.directive.no_effect`.
 
 ```console mg-verify
 $ midigenesis mgl validate samples/morning_canon.mgl --lint
@@ -99,7 +102,10 @@ Over MCP the same lint is `mgl.lint`.
 ### S3 Compile
 
 Compile the plan with a seed. The research found that once the hook is written, the guards give the same values on
-every seed, so spend variants on hook and engine options rather than seeds. Motif and phrase engines accept
+every seed, so spend variants on hook and engine options rather than seeds. When an engine cannot write a section
+(for example a 2-bar intro below its minimum length), the compile uses a fallback and prints a
+`warning mgl.compile.engine_fallback` line naming the section, track, engine and reason;
+`midigenesis catalog ID` lists each engine's `min_section_bars=` and `min_register_span=`. Motif and phrase engines accept
 `PARAM chord_snap = 1` to move off-chord strong-beat notes to chord tones (see the [MGL guide](../mgl/README.md)).
 
 ```console mg-verify
@@ -126,6 +132,9 @@ Measure the compiled song and read the numbers as alarms:
   notes are tagged).
 - Over MCP: `evaluate.metrics` (with a track or section scope), `evaluate.diagnose` (bar and track slices),
   `score.summary` (which track plays in which section) and `metrics.styles` (the styles and their bands).
+- Register collisions between tracks: `midigenesis mgl registers PLAN.mgl` suggests a register per track and prints
+  the collisions before and after; in the studio **Tools > Register planner...** applies the suggestion as one undo
+  step and leaves locked tracks alone; over MCP `mgl.registers`.
 - Against the brief: `midigenesis adherence song.mid --brief brief.json` (or the plan `.mgl`) lists every tempo, key,
   meter, section, role and pitch-class item as met or not, with its region ([tutorial](tutorial.md)); over MCP
   `evaluate.adherence`.
@@ -163,7 +172,8 @@ Narrow the choice to two versions, then listen blind:
 ### S8 Export
 
 Save and export. `midigenesis mgl compile` already wrote the `.mid` and the `.mgproj`; `midigenesis render` writes a
-WAV preview; `midigenesis midi-export song.mid --dir out/song1` writes one file per track. In the studio use
+WAV preview; `midigenesis midi-export song.mid --dir out/song1` writes one file per track into `out/song1`, which must
+already exist (create it first; unlike `export`, `midi-export` does not create it). In the studio use
 **File > Guided export...**. Over MCP, `song.export` returns an approved candidate as MGL text and MIDI (base64)
 only after you approved it in the studio; no MCP tool writes a file.
 
@@ -247,13 +257,9 @@ numbers come from.
 
 ## Not yet available
 
-These Round 5 features are still in progress on 2026-12-03; until they land, the steps above do without them:
-
-- MG-633 provider batch campaigns (S3 variants with a provider in a batch);
-- MG-636 engine robustness per section;
-- MG-637 plan directive realization;
-- MG-638 whole-mix register planner (write REGISTERs yourself and let the lint check them);
-- MG-641 scripted Round 5 journeys.
+MG-633 provider batch campaigns (S3 variants for several briefs with a provider in one budgeted, resumable run) are
+in the core and tested with test providers only; no command or studio action runs them yet. The engine fallback per
+section, the no-effect directive warnings and the register planner described in S1.5, S3 and S4 are available.
 
 Two prompt-kit requests exist in the core but no command runs them yet: the album bible and track list requests
 (write the bible yourself, or with Claude Code, and save it with `midigenesis_ws album set`), and the critic's MGL
@@ -280,6 +286,7 @@ Every MCP tool, metric and preset this chapter names, with its entry in the live
 | MCP tool (midigenesis_mcp) | `mgl.compile_candidate` | Compiles MGL text with the existing compiler into a candidate. Session target (session_id, optional project_id): a temporary session candidate; an opened pro... |
 | MCP tool (midigenesis_mcp) | `mgl.format` | Prints an MGL plan (text or JSON) in its canonical text or canonical JSON form. Comments are dropped and reported; reads no files and changes nothing. |
 | MCP tool (midigenesis_mcp) | `mgl.lint` | Checks an MGL plan (text or JSON) before compiling: role gate ranges and engine register minimums against REGISTERs, one sustained harmony part per band per... |
+| MCP tool (midigenesis_mcp) | `mgl.registers` | Suggests a REGISTER band per pitched engine track from a whole-mix layout (bass low, harmony in the middle, melody above, a high layer above the melody; one... |
 | MCP tool (midigenesis_mcp) | `mgl.validate` | Parses MGL text or canonical JSON and runs semantic validation (names, references, engines, keys, chords, ranges). Returns typed diagnostics; reads no files... |
 | MCP tool (midigenesis_mcp) | `score.notes` | Lists the notes of one track that start inside an optional 1-based inclusive bar range, ordered by start then pitch, with id, ticks, 1-based bar, tick in bar... |
 | MCP tool (midigenesis_mcp) | `score.sections` | Lists the sections of an opened project or candidate in score order (label, type, 1-based start bar, bars, energy, tension, lock flag, active_tracks: tracks... |

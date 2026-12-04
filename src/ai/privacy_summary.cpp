@@ -56,6 +56,7 @@ PrivacySummary describeWhatIsSent(const PrivacySummaryInput& in) {
                 true);
         else
             add("credential", "No Claude key is sent to this server; an optional local server token is sent only to it.", false);
+        if (in.provider == ProviderKind::LocalCompatible) add("local_server_log", localServerLogNoticeWith(in.localServerLog), false);
     }
     add("transcripts",
         in.transcriptsStored ? "Kept on this computer: encrypted raw transcripts (your opt-in), excluded from portable archives."

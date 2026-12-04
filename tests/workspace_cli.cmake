@@ -22,3 +22,17 @@ if(Python3_EXECUTABLE)
     set_tests_properties(workspace.album_cli PROPERTIES PASS_REGULAR_EXPRESSION "album_cli_check: OK" RUN_SERIAL TRUE
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
+
+if(Python3_EXECUTABLE)
+    # Research bug audit RP-178 F6-01/F6-02 (+F2-03): every midigenesis_ws command (library and album verbs included)
+    # has an option table; a value option without a value and an unknown or misspelled option exit 2 naming the option,
+    # nothing is created or exported and the workspace stays byte-identical.
+    foreach(_case needs-value unknown)
+        string(REPLACE "-" "_" _case_id "${_case}")
+        add_test(NAME workspace.cli_option_${_case_id}
+            COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/cli_option_check.py" ws ${_case}
+                    $<TARGET_FILE:midigenesis_ws> "${CMAKE_CURRENT_BINARY_DIR}/ws_cli_option_${_case_id}")
+        set_tests_properties(workspace.cli_option_${_case_id} PROPERTIES PASS_REGULAR_EXPRESSION "cli_option_check: OK" TIMEOUT 600
+            ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
+endif()

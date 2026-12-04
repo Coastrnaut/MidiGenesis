@@ -26,6 +26,7 @@ struct ConsentRequest {
     int maxOutputTokensPerRequest = 0;
     int maxRequestsPerSession = 0;  // 0 = no limit
     QString costNote;           // e.g. "Billed by the provider per token to your account; estimate unknown"
+    QString localServerLogNote; // local server only: LM Studio may keep its own prompt log (not part of the consent key)
 };
 
 // The categories MidiGenesis sends to a model provider (never audio, files, keys or personal data).

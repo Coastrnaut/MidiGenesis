@@ -247,22 +247,25 @@ Audition candidate play each one before you approve.
 
 Tested by `test_studio_promotion`, `test_studio_branch_switch` and `test_composer_workbench`.
 
-### Not in the studio menus yet
+### Panels added to the pages in Round 4
 
-These features are built and tested, but no studio menu or panel list opens them in this version. They are listed so
-you know what is coming; nothing here can be reached from the studio today.
+These panels were built before Round 4 without a studio entry; since Round 4 the pages host them (at the professional
+level), and the Panels tab lists them too ([panel reference](../lab/engineering/rounds/round4/panel-reference.md)).
 
-| Feature | Tested by |
-|---|---|
-| Naming a version, creating a branch directly, comparing two versions | `core.workspace_named_versions_standalone`, `core.workspace_branch_creation_standalone`, `core.workspace_version_diff_standalone` |
-| Region locks over bars | `test_region_lock_panel` |
-| Arrangement templates as alternatives | `test_arrangement_template_panel` |
-| Timeline comparison of two versions | `test_timeline_compare_panel` |
-| AI work overlay on the timeline | `test_agent_overlay_panel` |
-| Candidate browser, note diff, side-by-side roll | `test_candidate_browser_panel`, `test_candidate_diff_panel`, `test_side_by_side_panel` |
-| A/B listening and loop audition | `test_ab_audition`, `test_loop_region_audition` |
-| Metric comparison, annotations, preferences, ranking | `test_compare_metrics_panel`, `test_candidate_annotation_panel`, `test_preference_feedback_panel`, `test_variant_ranking_panel` |
-| Revision requests to a provider | `test_revision_request_panel` |
+| Feature | Where it is | Tested by |
+|---|---|---|
+| Region locks over bars | Edit page, right, tabbed with Chords | `test_region_lock_panel` |
+| Arrangement templates as alternatives | Arrange page, tabbed with the Section inspector | `test_arrangement_template_panel` |
+| AI work overlay on the timeline | Arrange page, bottom | `test_agent_overlay_panel` |
+| Timeline comparison of two versions | Review page, History section | `test_timeline_compare_panel` |
+| Candidate browser, note diff, side-by-side roll | Review page, Compare section (**View > Compare candidates**) | `test_candidate_browser_panel`, `test_candidate_diff_panel`, `test_side_by_side_panel` |
+| A/B listening and loop audition | Review page, Compare section | `test_ab_audition`, `test_loop_region_audition` |
+| Metric comparison, annotations, preferences, ranking | Review page, Compare section | `test_compare_metrics_panel`, `test_candidate_annotation_panel`, `test_preference_feedback_panel`, `test_variant_ranking_panel` |
+| Revision requests to a provider | Review page, Compare section | `test_revision_request_panel` |
+
+The panel reference lists no studio entry of their own for naming a version, creating a branch directly and
+comparing two versions by id (`core.workspace_named_versions_standalone`, `core.workspace_branch_creation_standalone`,
+`core.workspace_version_diff_standalone`).
 
 ## Shortcuts
 

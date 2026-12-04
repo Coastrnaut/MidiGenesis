@@ -3,12 +3,18 @@
 // in both modes, locked material is refused on both paths, undo/redo append versions, .mgproj export reads the head,
 // a second document on a locked workspace opens read-only, and the composer session approves through the document.
 #include "mg_test_main.h"
+#include <QAbstractButton>
+#include <QAction>
+#include <QApplication>
+#include <QMessageBox>
 #include <QSignalSpy>
+#include <QTimer>
 #include <QTemporaryDir>
 #include <QtTest>
 
 #include "composer_session.h"
 #include "document.h"
+#include "mainwindow.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/workspace/document_bridge.h"
 
@@ -42,6 +48,26 @@ std::string canon(const Composition& c) { return toJson(c).dump(); }
 const char* kPlan =
     "MGL 1\nCOMPOSITION \"Session fixture\"\nPPQ 96\nTEMPO 100\nKEY C_MAJOR\nMETER 4/4\nSECTION A 4 BARS\n"
     "HARMONY { C | Am | F | G }\nTRACK LEAD { ENGINE contour_arch; ROLE lead; REGISTER C5..C6 }\n";
+// Answers the next modal message box (offscreen): records its buttons and clicks the one whose text is `click`.
+void answerNextBox(QStringList* buttons, bool* seen, const QString& click, int tries = 400) {
+    QTimer::singleShot(10, qApp, [=] {
+        auto* box = qobject_cast<QMessageBox*>(QApplication::activeModalWidget());
+        if (!box) {
+            if (tries > 0) answerNextBox(buttons, seen, click, tries - 1);
+            return;
+        }
+        *seen = true;
+        QAbstractButton* target = nullptr;
+        for (QAbstractButton* b : box->buttons()) {
+            const QString t = b->text().remove(QLatin1Char('&'));
+            *buttons << t;
+            if (t == click) target = b;
+        }
+        if (!target) target = box->escapeButton() ? box->escapeButton() : box->button(QMessageBox::Cancel);
+        if (target) target->click();
+        else box->reject();
+    });
+}
 }  // namespace
 
 class TestDocumentWorkspace : public QObject {
@@ -52,6 +78,7 @@ private slots:
     void legacyModeTokenAndApproval();
     void undoRedoExportAndReadOnly();
     void composerSessionApprovesThroughDocument();
+    void newOnAttachedSongDoesNotEmptyMain();
 };
 
 void TestDocumentWorkspace::editsAreVersionsAndReopen() {
@@ -211,6 +238,51 @@ void TestDocumentWorkspace::composerSessionApprovesThroughDocument() {
     QVERIFY2(p.statusText().contains("ws.service.stale"), qPrintable(p.statusText()));
     QCOMPARE(doc.revisionToken(), head);
     QCOMPARE(canon(doc.comp()), canon(seed()));
+}
+
+// RP-178 F7-03: File > New in an open song workspace asks first; Cancel leaves main exactly as it was (no empty
+// version), and only the explicit "Empty this song" choice records an empty version (earlier versions stay in history).
+void TestDocumentWorkspace::newOnAttachedSongDoesNotEmptyMain() {
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    MainWindow::Options o;
+    o.settingsFile = dir.filePath("settings.ini");
+    o.journalPath = dir.filePath("recovery.mgj");
+    o.libraryPath = dir.filePath("library.sqlite");
+    o.extensionDir = dir.filePath("extensions");
+    o.autosaveMs = 0;
+    o.audioDevice = false;
+    o.workspaceDir = dir.filePath("song.mgworkspace");
+    MainWindow w(o);
+    w.show();
+    QVERIFY(w.document()->attached());
+    QVERIFY(w.document()->apply("seed", [](Composition& c) { c = seed(); return okStatus(); }));
+    QVERIFY(w.document()->flushAutosave());
+    const std::string song = canon(w.document()->comp());
+    const QString token = w.document()->revisionToken();
+    auto* actionNew = w.findChild<QAction*>("actionNew");
+    QVERIFY(actionNew);
+    QStringList buttons;
+    bool seen = false;
+    answerNextBox(&buttons, &seen, QStringLiteral("Cancel"));
+    actionNew->trigger();
+    QTRY_VERIFY_WITH_TIMEOUT(seen, 5000);
+    QCOMPARE(w.document()->revisionToken(), token);  // no new version on main
+    QCOMPARE(canon(w.document()->comp()), song);
+    QVERIFY(w.document()->attached());
+    QVERIFY2(buttons.contains(QStringLiteral("Empty this song")), qPrintable(buttons.join('|')));
+    // The explicit choice empties the song as one new version; Undo brings it back.
+    buttons.clear();
+    seen = false;
+    answerNextBox(&buttons, &seen, QStringLiteral("Empty this song"));
+    actionNew->trigger();
+    QTRY_VERIFY_WITH_TIMEOUT(seen, 5000);
+    QVERIFY(w.document()->revisionToken() != token);
+    QVERIFY(w.document()->comp().tracks.empty());
+    w.document()->undo();
+    QCOMPARE(canon(w.document()->comp()), song);
+    w.setCloseDecider([] { return 1; });
+    QVERIFY(w.close());
 }
 
 MG_QTEST_MAIN(test_document_workspace, TestDocumentWorkspace)

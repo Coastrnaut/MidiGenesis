@@ -5,7 +5,7 @@ third-party runtime components. They are dynamically linked and can be replaced 
 
 | Component | Version | License | Where | Source |
 |---|---|---|---|---|
-| Qt (Core, Gui, Widgets, Network, Multimedia, Sql, Svg, OpenGL, OpenGLWidgets as deployed) | 6.11.1 | LGPL-3.0-only | `bin/Qt6*.dll`, `plugins/` | https://download.qt.io/official_releases/qt/ |
+| Qt (Core, Gui, Widgets, Network, Multimedia, Sql, Concurrent, Svg, OpenGL, OpenGLWidgets as deployed) | 6.11.1 | LGPL-3.0-only | `bin/Qt6*.dll`, `plugins/` | https://download.qt.io/official_releases/qt/ |
 | FFmpeg libraries bundled by Qt Multimedia (avcodec, avformat, avutil, swresample, swscale) | 7.1.3 (as shipped with Qt 6.11.1) | LGPL-2.1-or-later (Qt's LGPL build) | `bin/av*.dll`, `bin/sw*.dll` | https://code.qt.io/cgit/qt/qtmultimedia.git and https://ffmpeg.org |
 | SQLite (inside the Qt `qsqlite` driver) | as shipped with Qt 6.11.1 | SQLite Blessing (public-domain dedication) | `plugins/sqldrivers/` | https://sqlite.org |
 | Microsoft Visual C++ runtime | 14.51 | Microsoft Visual Studio distributable-code terms (unmodified files from `VC\redist`) | `bin/vcruntime140*.dll`, `bin/msvcp140*.dll`, `bin/concrt140.dll` | Visual Studio (Microsoft.VC145.CRT) |

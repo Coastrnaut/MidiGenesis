@@ -1,0 +1,4 @@
+{
+  "port": 1234,
+  "logging": { "logSensitiveData": true, "logIncomingTokens": false }
+}
