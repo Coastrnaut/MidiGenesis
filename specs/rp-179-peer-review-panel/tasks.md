@@ -19,13 +19,13 @@ Paths below are relative to `docs/lab/paper/` unless they start with `specs/` or
 **Goal**: six reports with objections, candidates and grade proposals. **Independent test**: each report file stands
 alone; every claim covered twice; oa.py budget within caps.
 
-- [ ] T006 [P] [US1] MIR referee: `peer-review/mir.md`, `peer-review/mir.json` (C01 C02 C03 C13 C15 C16 C17 C18)
-- [ ] T007 [P] [US1] LLM-agents referee: `peer-review/agents.md`, `peer-review/agents.json` (C01 C04 C05 C06 C11 C12)
-- [ ] T008 [P] [US1] HCI and co-creativity referee: `peer-review/hci.md`, `peer-review/hci.json` (C04 C07 C08 C09 C15 C17 C18 C19)
-- [ ] T009 [P] [US1] Statistics and reproducibility referee: `peer-review/stats.md`, `peer-review/stats.json` (C02 C06 C13 C14 C16 C20, sections 4-5)
-- [ ] T010 [P] [US1] Software systems referee: `peer-review/systems.md`, `peer-review/systems.json` (C07 C08 C09 C10 C11 C12 C19 C20)
-- [ ] T011 [P] [US1] Ethics, law and creative practice referee: `peer-review/ethics.md`, `peer-review/ethics.json` (C03 C05 C10 C14 C18 C19, framing)
-- [ ] T012 [US2] Lead check: `python -I tools/oa.py budget` within caps; claims coverage >= 2 per claim; JSON files parse; abstract-only candidates carry no finding
+- [x] T006 [P] [US1] MIR referee: `peer-review/mir.md`, `peer-review/mir.json` (C01 C02 C03 C13 C15 C16 C17 C18)
+- [x] T007 [P] [US1] LLM-agents referee: `peer-review/agents.md`, `peer-review/agents.json` (C01 C04 C05 C06 C11 C12)
+- [x] T008 [P] [US1] HCI and co-creativity referee: `peer-review/hci.md`, `peer-review/hci.json` (C04 C07 C08 C09 C15 C17 C18 C19)
+- [x] T009 [P] [US1] Statistics and reproducibility referee: `peer-review/stats.md`, `peer-review/stats.json` (C02 C06 C13 C14 C16 C20, sections 4-5)
+- [x] T010 [P] [US1] Software systems referee: `peer-review/systems.md`, `peer-review/systems.json` (C07 C08 C09 C10 C11 C12 C19 C20)
+- [x] T011 [P] [US1] Ethics, law and creative practice referee: `peer-review/ethics.md`, `peer-review/ethics.json` (C03 C05 C10 C14 C18 C19, framing)
+- [x] T012 [US2] Lead check: `python -I tools/oa.py budget` within caps; claims coverage >= 2 per claim; JSON files parse; abstract-only candidates carry no finding
 
 ## Phase 4: User Story 3 - independent verification (P1)
 
