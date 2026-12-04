@@ -163,7 +163,10 @@ of main, and the B6 note for the core-release build.
 
 ## Known issues
 
-- None yet.
+- MEDIUM (analyze D1): the slot builds and tests Release only; Debug and the core-release build/tests are left to the
+  lead's gate and CI per the owner rules of 2026-12-04 (gates skip Debug locally, CI keeps it) and B6.
+- LOW (analyze C1): the File > Connect AI path of "Compose offline" (`offlineChosen` in the studio shell) has no direct
+  test; the start-screen path is tested and both call the same policy step (`chooseOffline`).
 
 ## Complexity Tracking
 

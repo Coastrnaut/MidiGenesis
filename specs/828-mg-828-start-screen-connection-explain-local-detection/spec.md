@@ -118,7 +118,7 @@ the journey already connected or already fell back offline (those have their own
 ### Key Entities
 
 - **Online-offer state**: mode (offered, accepted, connected, offline, fallback), the provider in use and the stored choice; recorded at the start of a journey.
-- **Local look-up result**: one of found, no server, no chat model, several models, token required, malformed answer, consent required, not allowed, cancelled; each with a fixed sentence.
+- **Local look-up result** (called "detection result" in the plan): one of found, no server, no chat model, several models, token required, malformed answer, consent required, not allowed, cancelled; each with a fixed sentence.
 
 ## Success Criteria *(mandatory)*
 
