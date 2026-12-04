@@ -143,6 +143,8 @@ identical scratch repositories and compares exit codes, normalised output and gi
   wrapper and the doc and brief edits are prepared in `.autonomy/evidence/MG-842/switch.md`, not applied.
 - **FR-010**: The tests MUST run only on scratch repositories they create under the build tree, never on the real
   `.claude/worktrees` slots, and `ctest -N` MUST list the same test names as before plus the two new ones.
+- **FR-011**: Evidence under `.autonomy/evidence/MG-842/` MUST carry no credentials and no private home paths
+  (scratch repository paths normalised to `<R>`, the home directory to `%USERPROFILE%`).
 
 ### Key Entities
 
@@ -161,7 +163,9 @@ identical scratch repositories and compares exit codes, normalised output and gi
 - **SC-003**: The parity run shows 0 differences between the two scripts across all scenario steps except the
   documented core option, recorded in `.autonomy/evidence/MG-842/parity.md`.
 - **SC-004**: `ctest --preset windows-msvc-release -N` lists the previous test names unchanged plus exactly the 2
-  named tests (diff recorded in the evidence); the full Release suite stays green.
+  named tests (diff recorded in `.autonomy/evidence/MG-842/ctest-names.diff`); the full Release suite stays green.
+- **SC-006**: `.autonomy/evidence/MG-842/README.md` lists every evidence log with its command, exit code, sha256 and
+  the tested revision.
 - **SC-005**: `.autonomy/evidence/MG-842/switch.md` gives the lead the switch-over steps in full.
 
 ## Assumptions
