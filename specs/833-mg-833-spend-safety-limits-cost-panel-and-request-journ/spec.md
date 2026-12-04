@@ -10,6 +10,14 @@
 
 **Source**: RP-178 audit findings F5-04, F5-05 and F5-06 (`docs/lab/eng-support/bug-audit/area-5-orchestration.md`); Round 6 plan entry MG-833 (R6-257).
 
+## Clarifications
+
+### Session 2026-12-04
+
+- Q: Owner spend rules? → A: Unchanged and enforced on more paths; no new spend, 0 USD in tests (FR-003, FR-010).
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound connections, 0 USD (FR-010).
+- Q: What does "session" mean for the Provider Studio limits on the AI paths? → A: One provider connection: one composer session run, or the AI song flow's connection until its settings or limits change; each entry point alone never passes a limit (Assumptions).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The limits set in Provider Studio hold for AI composition (Priority: P1)
