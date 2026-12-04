@@ -49,7 +49,7 @@
 
 **Independent test**: `cli.r6_version_json`.
 
-- [ ] T017 [US3] In tests/scripts/r6_version_json_check.py: each program's `--version --json` exits 0 with exactly the six keys, non-empty values, `qt` boolean, `sourceCommit` matching `^([0-9a-f]{40}(-dirty)?|unknown)$`; the programs of one tree print identical objects; plain `--version` lines unchanged; `--version --yaml` exits 2 with no JSON on stdout; no value contains a path separator (`/`, `\`, `:` outside the compiler version) or the current user name (FR-011 privacy)
+- [ ] T017 [US3] In tests/scripts/r6_version_json_check.py: each program's `--version --json` exits 0 with exactly the six keys, non-empty values, `qt` boolean, `sourceCommit` matching `^([0-9a-f]{40}(-dirty)?|unknown)$`; the programs of one tree print identical objects; plain `--version` lines unchanged; `--version --yaml` exits 2 with no JSON on stdout; no value contains a path separator (`/` or `\`) or the current user name (FR-011 privacy)
 - [ ] T018 [US3] Create src/cli/version_cli.h and src/cli/version_cli.cpp (`int runVersionCommand(int argc, char** argv)`; links only mg_core) and call it from src/cli/main.cpp for `--version`
 - [ ] T019 [P] [US3] src/cli_ws/ws_cli.cpp: `--version --json` prints `mg::thisBuild().versionJsonLine()`; other arguments after `--version` -> `kExitUsage`
 - [ ] T020 [P] [US3] src/cli_ws/mcp_main.cpp: `--version --json` prints the same line; other arguments after `--version` -> usage, exit 2
