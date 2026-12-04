@@ -187,6 +187,13 @@ foreach(_r6 IN ITEMS objective_conflict chebyshev unknown_policy)
     add_test(NAME core.r6_${_r6} COMMAND mg_core_tests r6_${_r6}_check)
     set_tests_properties(core.r6_${_r6} PROPERTIES PASS_REGULAR_EXPRESSION "r6_${_r6}_check: OK")
 endforeach()
+# MG-653 (R6-015): Qt-free drum energy response (no dead zone on the energy grid, default fingerprints pinned, opt-in
+# velocity parameter; every preset incl. core-only).
+mg_test_program(mg_core_tests r6_energy_response_check core_standalone/r6_energy_response_check.cpp)
+target_link_libraries(r6_energy_response_check PRIVATE mg_core)
+mg_apply_flags(r6_energy_response_check)
+add_test(NAME core.r6_energy_response COMMAND mg_core_tests r6_energy_response_check)
+set_tests_properties(core.r6_energy_response PROPERTIES PASS_REGULAR_EXPRESSION "r6_energy_response_check: OK")
 # MG-064 fix (research RP-164 X8): the prompt compiler reads the stated key of all 30 MG-286 tuning prompts (spelled and
 # hyphenated accidentals, bare tonic after "in" = major), refuses false positives, announces the default key, and keeps
 # every key the Round 1 grammar read.
@@ -617,6 +624,12 @@ add_test(NAME cli.preview_reject COMMAND midigenesis preview contour_arch --para
 set_tests_properties(cli.preview_reject PROPERTIES PASS_REGULAR_EXPRESSION "\\[pipeline\\.bad_param\\]")
 add_test(NAME cli.preview_pins_bad COMMAND midigenesis preview contour_arch --pins "${MG_FIXTURE_DIR}/pipeline/pins_bad.json")
 set_tests_properties(cli.preview_pins_bad PROPERTIES PASS_REGULAR_EXPRESSION "\\[pins\\.unknown_strategy\\]")
+# MG-653 (R6-015): fractional, malformed and no-effect parameter values on the legacy CLI (warnings, --strict, the
+# midigenesis.param_record manifest); writes the transcript r6_param_integrity.log next to the test work folder.
+add_test(NAME cli.r6_param_integrity COMMAND ${CMAKE_COMMAND} "-DCLI=$<TARGET_FILE:midigenesis>"
+         "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_param_integrity" "-DLOG=${CMAKE_CURRENT_BINARY_DIR}/r6_param_integrity.log"
+         -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/r6_param_integrity.cmake")
+set_tests_properties(cli.r6_param_integrity PROPERTIES PASS_REGULAR_EXPRESSION "cli.r6_param_integrity: OK")
 
 # MG-296: visual feed and projectM driver (Qt-free, every preset). The driver runs against an in-process stub of
 # the libprojectM entry points: a stub result, never a real-integration result.
