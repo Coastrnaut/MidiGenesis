@@ -1,0 +1,241 @@
+# Per-area test list: workspace (MG-652, RP-167 P4). Included by tests/CMakeLists.txt with include(), so
+# CMAKE_CURRENT_SOURCE_DIR is tests/ and CMAKE_CURRENT_BINARY_DIR is the tests build directory. Moved verbatim
+# from tests/CMakeLists.txt; register new tests of this area here.
+
+# MG-202+: Qt-free orchestration check (composition state and roles), built and run in every preset.
+mg_test_program(mg_core_tests orchestration_core_check core_standalone/orchestration_check.cpp)
+target_link_libraries(orchestration_core_check PRIVATE mg_core)
+mg_apply_flags(orchestration_core_check)
+add_test(NAME core.orchestration_standalone COMMAND mg_core_tests orchestration_core_check)
+set_tests_properties(core.orchestration_standalone PROPERTIES PASS_REGULAR_EXPRESSION "orchestration_check: OK")
+
+# MG-293: Qt-free composer workbench check (plan storage, offline proposals, preview, approval gate), every preset.
+mg_test_program(mg_core_tests composer_workbench_core_check core_standalone/composer_workbench_check.cpp)
+target_link_libraries(composer_workbench_core_check PRIVATE mg_core)
+mg_apply_flags(composer_workbench_core_check)
+add_test(NAME core.composer_workbench_standalone COMMAND mg_core_tests composer_workbench_core_check)
+set_tests_properties(core.composer_workbench_standalone PROPERTIES PASS_REGULAR_EXPRESSION "composer_workbench_check: OK")
+
+# MG-318: Qt-free workspace identity check (typed v7 IDs, monotonic concurrent minting, UTC time, export/import), every preset.
+mg_test_program(mg_core_tests workspace_identity_core_check core_standalone/workspace_identity_check.cpp)
+target_link_libraries(workspace_identity_core_check PRIVATE mg_core)
+mg_apply_flags(workspace_identity_core_check)
+add_test(NAME core.workspace_identity_standalone COMMAND mg_core_tests workspace_identity_core_check)
+set_tests_properties(core.workspace_identity_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_identity_check: OK")
+
+# MG-319: Qt-free workspace schema check (embedded DDL validator, negative DDL, migration planning, pin), every preset.
+mg_test_program(mg_core_tests workspace_schema_core_check core_standalone/workspace_schema_check.cpp)
+target_link_libraries(workspace_schema_core_check PRIVATE mg_core)
+mg_apply_flags(workspace_schema_core_check)
+add_test(NAME core.workspace_schema_standalone COMMAND mg_core_tests workspace_schema_core_check)
+set_tests_properties(core.workspace_schema_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_schema_check: OK")
+
+# MG-320: Qt-free canonical revision envelope check (canonical bytes, golden hash, invariants, no recompilation), every preset.
+mg_test_program(mg_core_tests workspace_envelope_core_check core_standalone/workspace_envelope_check.cpp)
+target_link_libraries(workspace_envelope_core_check PRIVATE mg_core)
+mg_apply_flags(workspace_envelope_core_check)
+add_test(NAME core.workspace_envelope_standalone COMMAND mg_core_tests workspace_envelope_core_check)
+set_tests_properties(core.workspace_envelope_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_envelope_check: OK")
+
+# MG-321: Qt-free content-addressed blob layer check (dedupe, verified reads, corruption, no hash authorization), every preset.
+mg_test_program(mg_core_tests workspace_blob_core_check core_standalone/workspace_blob_check.cpp)
+target_link_libraries(workspace_blob_core_check PRIVATE mg_core)
+mg_apply_flags(workspace_blob_core_check)
+add_test(NAME core.workspace_blob_standalone COMMAND mg_core_tests workspace_blob_core_check)
+set_tests_properties(core.workspace_blob_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_blob_check: OK")
+
+# MG-322: Qt-free workspace service check (compare-and-commit, locks, permissions, branches, history, checkpoints,
+# shared command contract through cli/gui/mcp bindings), every preset.
+mg_test_program(mg_core_tests workspace_service_core_check core_standalone/workspace_service_check.cpp)
+target_link_libraries(workspace_service_core_check PRIVATE mg_core)
+mg_apply_flags(workspace_service_core_check)
+add_test(NAME core.workspace_service_standalone COMMAND mg_core_tests workspace_service_core_check)
+set_tests_properties(core.workspace_service_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_service_check: OK")
+
+# MG-202 FR-006 (Round 5 fix): a locked section protects the notes, controller events and chords in its bar range on
+# every track at commit (lock invariant, workspace service, cli/gui/mcp command contract, agent patches), every preset.
+mg_test_program(mg_core_tests section_lock_notes_check core_standalone/section_lock_notes_check.cpp)
+target_link_libraries(section_lock_notes_check PRIVATE mg_core)
+mg_apply_flags(section_lock_notes_check)
+add_test(NAME core.section_lock_notes COMMAND mg_core_tests section_lock_notes_check)
+set_tests_properties(core.section_lock_notes PROPERTIES PASS_REGULAR_EXPRESSION "section_lock_notes_check: OK")
+# MG-655 (R6-029): Qt-free note-level section locks on the commit and merge paths, and declared commit scope (every preset
+# incl. core-only).
+foreach(_r6 IN ITEMS section_lock_notes declared_scope)
+    mg_test_program(mg_core_tests r6_${_r6}_check core_standalone/r6_${_r6}_check.cpp)
+    target_link_libraries(r6_${_r6}_check PRIVATE mg_core)
+    mg_apply_flags(r6_${_r6}_check)
+    add_test(NAME core.r6_${_r6} COMMAND mg_core_tests r6_${_r6}_check)
+    set_tests_properties(core.r6_${_r6} PROPERTIES PASS_REGULAR_EXPRESSION "r6_${_r6}_check: OK")
+endforeach()
+
+# MG-324: Qt-free single writer queue check (ordered revisions under concurrency, non-blocking submission, lifecycle).
+mg_test_program(mg_core_tests workspace_writer_core_check core_standalone/workspace_writer_check.cpp)
+target_link_libraries(workspace_writer_core_check PRIVATE mg_core)
+mg_apply_flags(workspace_writer_core_check)
+add_test(NAME core.workspace_writer_standalone COMMAND mg_core_tests workspace_writer_core_check)
+set_tests_properties(core.workspace_writer_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_writer_check: OK" RUN_SERIAL TRUE)
+
+# MG-547: Qt-free bounded job scheduler and thread roles (bounds, refusal, priority, cancellation latency, shutdown).
+mg_test_program(mg_core_tests jobs_core_check core_standalone/jobs_check.cpp)
+target_link_libraries(jobs_core_check PRIVATE mg_core)
+mg_apply_flags(jobs_core_check)
+add_test(NAME core.jobs_standalone COMMAND mg_core_tests jobs_core_check)
+set_tests_properties(core.jobs_standalone PROPERTIES PASS_REGULAR_EXPRESSION "jobs_check: OK" RUN_SERIAL TRUE TIMEOUT 120)
+
+# MG-548: Qt-free memory budget (caps, song-copy estimate, legacy undo history byte cap).
+mg_test_program(mg_core_tests memory_budget_core_check core_standalone/memory_budget_check.cpp)
+target_link_libraries(memory_budget_core_check PRIVATE mg_core)
+mg_apply_flags(memory_budget_core_check)
+add_test(NAME core.memory_budget_standalone COMMAND mg_core_tests memory_budget_core_check)
+set_tests_properties(core.memory_budget_standalone PROPERTIES PASS_REGULAR_EXPRESSION "memory_budget_check: OK")
+
+# MG-550: Qt-free open-phase model (order, texts, fractions, cancellable phases).
+mg_test_program(mg_core_tests workspace_open_progress_check core_standalone/workspace_open_progress_check.cpp)
+target_link_libraries(workspace_open_progress_check PRIVATE mg_core)
+mg_apply_flags(workspace_open_progress_check)
+add_test(NAME core.workspace_open_progress COMMAND mg_core_tests workspace_open_progress_check)
+set_tests_properties(core.workspace_open_progress PROPERTIES PASS_REGULAR_EXPRESSION "workspace_open_progress_check: OK")
+
+# MG-485: Qt-free provider budget ledger check (no overspend under concurrency, charging, recovery, decorator).
+mg_test_program(mg_core_tests provider_budget_core_check core_standalone/provider_budget_check.cpp)
+target_link_libraries(provider_budget_core_check PRIVATE mg_core)
+mg_apply_flags(provider_budget_core_check)
+add_test(NAME core.provider_budget_standalone COMMAND mg_core_tests provider_budget_core_check)
+set_tests_properties(core.provider_budget_standalone PROPERTIES PASS_REGULAR_EXPRESSION "provider_budget_check: OK")
+
+# MG-490: Qt-free provider audit persistence check (append, validation, result links, decorator, no text).
+mg_test_program(mg_core_tests provider_audit_core_check core_standalone/provider_audit_check.cpp)
+target_link_libraries(provider_audit_core_check PRIVATE mg_core)
+mg_apply_flags(provider_audit_core_check)
+add_test(NAME core.provider_audit_standalone COMMAND mg_core_tests provider_audit_core_check)
+set_tests_properties(core.provider_audit_standalone PROPERTIES PASS_REGULAR_EXPRESSION "provider_audit_check: OK")
+
+# MG-491: Qt-free transcript vault check (default off, no plaintext path, expiry, deletion; test-only cipher).
+mg_test_program(mg_core_tests transcript_vault_core_check core_standalone/transcript_vault_check.cpp)
+target_link_libraries(transcript_vault_core_check PRIVATE mg_core)
+mg_apply_flags(transcript_vault_core_check)
+add_test(NAME core.transcript_vault_standalone COMMAND mg_core_tests transcript_vault_core_check)
+set_tests_properties(core.transcript_vault_standalone PROPERTIES PASS_REGULAR_EXPRESSION "transcript_vault_check: OK")
+
+# MG-493: Qt-free provider failover policy check (decision table, pause log, authorization, accounting).
+mg_test_program(mg_core_tests failover_policy_core_check core_standalone/failover_policy_check.cpp)
+target_link_libraries(failover_policy_core_check PRIVATE mg_core)
+mg_apply_flags(failover_policy_core_check)
+add_test(NAME core.failover_policy_standalone COMMAND mg_core_tests failover_policy_core_check)
+set_tests_properties(core.failover_policy_standalone PROPERTIES PASS_REGULAR_EXPRESSION "failover_policy_check: OK")
+
+# MG-326: Qt-free read model check (immutable published views, stale render discard, publish after commit).
+mg_test_program(mg_core_tests workspace_read_model_core_check core_standalone/workspace_read_model_check.cpp)
+target_link_libraries(workspace_read_model_core_check PRIVATE mg_core)
+mg_apply_flags(workspace_read_model_core_check)
+add_test(NAME core.workspace_read_model_standalone COMMAND mg_core_tests workspace_read_model_core_check)
+set_tests_properties(core.workspace_read_model_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_read_model_check: OK")
+
+# MG-337: Qt-free durability policy check (mode classification, UNC detection, event payload, save tracker, writer-queue
+# integration with an observed and a failing commit), every preset including core-only.
+mg_test_program(mg_core_tests workspace_durability_core_check core_standalone/workspace_durability_check.cpp)
+target_link_libraries(workspace_durability_core_check PRIVATE mg_core)
+mg_apply_flags(workspace_durability_core_check)
+add_test(NAME core.workspace_durability_standalone COMMAND mg_core_tests workspace_durability_core_check)
+set_tests_properties(core.workspace_durability_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_durability_check: OK")
+
+# MG-338: Qt-free atomic revision commit check (decision trail, proposal rules, refusals store nothing), every preset.
+mg_test_program(mg_core_tests workspace_atomic_core_check core_standalone/workspace_atomic_check.cpp)
+target_link_libraries(workspace_atomic_core_check PRIVATE mg_core)
+mg_apply_flags(workspace_atomic_core_check)
+add_test(NAME core.workspace_atomic_standalone COMMAND mg_core_tests workspace_atomic_core_check)
+set_tests_properties(core.workspace_atomic_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_atomic_check: OK")
+
+# MG-339: Qt-free durable proposal receipt check (atomic receipt, exact restore, refusals, recovery), every preset.
+mg_test_program(mg_core_tests workspace_receipt_core_check core_standalone/workspace_receipt_check.cpp)
+target_link_libraries(workspace_receipt_core_check PRIVATE mg_core)
+mg_apply_flags(workspace_receipt_core_check)
+add_test(NAME core.workspace_receipt_standalone COMMAND mg_core_tests workspace_receipt_core_check)
+set_tests_properties(core.workspace_receipt_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_receipt_check: OK")
+
+# MG-340: Qt-free request intent journal check (intent before send, permit-only sender, refusals, budget), every preset.
+mg_test_program(mg_core_tests workspace_intent_core_check core_standalone/workspace_intent_check.cpp)
+target_link_libraries(workspace_intent_core_check PRIVATE mg_core)
+mg_apply_flags(workspace_intent_core_check)
+add_test(NAME core.workspace_intent_standalone COMMAND mg_core_tests workspace_intent_core_check)
+set_tests_properties(core.workspace_intent_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_intent_check: OK")
+
+# MG-341: Qt-free in-flight uncertainty check (outcome classification, pending decisions, explicit person-only
+# resolution with acknowledged retry), every preset.
+mg_test_program(mg_core_tests workspace_inflight_core_check core_standalone/workspace_inflight_check.cpp)
+target_link_libraries(workspace_inflight_core_check PRIVATE mg_core)
+mg_apply_flags(workspace_inflight_core_check)
+add_test(NAME core.workspace_inflight_standalone COMMAND mg_core_tests workspace_inflight_core_check)
+set_tests_properties(core.workspace_inflight_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_inflight_check: OK")
+# MG-372: Qt-free retry policy check (failure classes, bounded linked attempt chains, explicit ambiguous retry, MG-493
+# pauses, persisted accounting on the memory store; mock providers only), every preset.
+mg_test_program(mg_core_tests retry_policy_core_check core_standalone/retry_policy_check.cpp)
+target_link_libraries(retry_policy_core_check PRIVATE mg_core)
+mg_apply_flags(retry_policy_core_check)
+add_test(NAME core.retry_policy_standalone COMMAND mg_core_tests retry_policy_core_check)
+set_tests_properties(core.retry_policy_standalone PROPERTIES PASS_REGULAR_EXPRESSION "retry_policy_check: OK")
+# MG-373: Qt-free parallel role execution check (plan-order single writer, conflicts, shared call/token/time budget over
+# workers, durable ledger under concurrency, tool-loop turns charged; mock providers only), every preset.
+mg_test_program(mg_core_tests parallel_roles_core_check core_standalone/parallel_roles_check.cpp)
+target_link_libraries(parallel_roles_core_check PRIVATE mg_core)
+mg_apply_flags(parallel_roles_core_check)
+add_test(NAME core.parallel_roles_standalone COMMAND mg_core_tests parallel_roles_core_check)
+set_tests_properties(core.parallel_roles_standalone PROPERTIES PASS_REGULAR_EXPRESSION "parallel_roles_check: OK")
+# MG-374: Qt-free durable critique-revision loop check (persisted rounds and stop, resume equals uninterrupted, no
+# duplicate candidates, verified citations, evaluation tools under the shared budget; offline roles and mocks), every preset.
+mg_test_program(mg_core_tests durable_critique_core_check core_standalone/durable_critique_check.cpp)
+target_link_libraries(durable_critique_core_check PRIVATE mg_core)
+mg_apply_flags(durable_critique_core_check)
+add_test(NAME core.durable_critique_standalone COMMAND mg_core_tests durable_critique_core_check)
+set_tests_properties(core.durable_critique_standalone PROPERTIES PASS_REGULAR_EXPRESSION "durable_critique_check: OK")
+# MG-375: Qt-free full song workflow check (staged five-minute seven-track study offline, plan-only and tool-use variants
+# with scripted mocks and their comparison, shared budget, real-run gate label), every preset.
+mg_test_program(mg_core_tests full_song_core_check core_standalone/full_song_check.cpp)
+target_link_libraries(full_song_core_check PRIVATE mg_core)
+mg_apply_flags(full_song_core_check)
+add_test(NAME core.full_song_standalone COMMAND mg_core_tests full_song_core_check)
+set_tests_properties(core.full_song_standalone PROPERTIES PASS_REGULAR_EXPRESSION "full_song_check: OK")
+# MG-376: Qt-free session integration gate (crash, recovery, provider switch and manual edit in the guided, collaborative
+# and autonomous modes: exact task ids and committed versions, no request sent, no stale overwrite), every preset.
+mg_test_program(mg_core_tests session_gate_core_check core_standalone/session_gate_check.cpp)
+target_link_libraries(session_gate_core_check PRIVATE mg_core)
+mg_apply_flags(session_gate_core_check)
+add_test(NAME core.session_gate_standalone COMMAND mg_core_tests session_gate_core_check)
+set_tests_properties(core.session_gate_standalone PROPERTIES PASS_REGULAR_EXPRESSION "session_gate_check: OK")
+# MG-340/MG-485 integration (migration 0006): one request charged once across the journal and ledger views, also after
+# crash recovery; move-only single-use DispatchPermit. Every preset.
+mg_test_program(mg_core_tests workspace_budget_link_core_check core_standalone/workspace_budget_link_check.cpp)
+target_link_libraries(workspace_budget_link_core_check PRIVATE mg_core)
+mg_apply_flags(workspace_budget_link_core_check)
+add_test(NAME core.workspace_budget_link_standalone COMMAND mg_core_tests workspace_budget_link_core_check)
+set_tests_properties(core.workspace_budget_link_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_budget_link_check: OK")
+# MG-494: Qt-free resume/retry routing check (durable tool-loop crash matrix, one charge across journal and ledger with
+# an adopted reservation, budget renewal, resume overview and provider switch). Every preset.
+mg_test_program(mg_core_tests resume_routing_core_check core_standalone/resume_routing_check.cpp)
+target_link_libraries(resume_routing_core_check PRIVATE mg_core)
+mg_apply_flags(resume_routing_core_check)
+add_test(NAME core.resume_routing_standalone COMMAND mg_core_tests resume_routing_core_check)
+set_tests_properties(core.resume_routing_standalone PROPERTIES PASS_REGULAR_EXPRESSION "resume_routing_check: OK")
+# MG-512: Qt-free transport state check (one owner, preemption, seek/pause/stop, stale refusal), every preset.
+mg_test_program(mg_core_tests transport_core_check core_standalone/transport_check.cpp)
+target_link_libraries(transport_core_check PRIVATE mg_core)
+mg_apply_flags(transport_core_check)
+add_test(NAME core.transport_standalone COMMAND mg_core_tests transport_core_check)
+set_tests_properties(core.transport_standalone PROPERTIES PASS_REGULAR_EXPRESSION "transport_check: OK")
+
+# MG-176+: Qt-free provider operations check (budget, resilience, privacy, audit), also in the core-only preset.
+mg_test_program(mg_core_tests provider_ops_check core_standalone/provider_ops_check.cpp)
+target_link_libraries(provider_ops_check PRIVATE mg_core)
+mg_apply_flags(provider_ops_check)
+add_test(NAME core.provider_ops COMMAND mg_core_tests provider_ops_check)
+set_tests_properties(core.provider_ops PROPERTIES PASS_REGULAR_EXPRESSION "provider_ops_check: OK")
+
+# MG-298: Qt-free cloud integration regression check (smoke evidence classifier over the committed manifest and the
+# real MG-128/MG-181 evidence, MCP refusals, scripted decorator chain), every preset incl. core-only. Reads files only.
+mg_test_program(mg_core_tests cloud_regression_check core_standalone/cloud_regression_check.cpp)
+target_link_libraries(cloud_regression_check PRIVATE mg_mcp mg_core)
+target_compile_definitions(cloud_regression_check PRIVATE MG_REPO_DIR="${PROJECT_SOURCE_DIR}" MG_DOCS_DIR="${PROJECT_SOURCE_DIR}/docs")
+mg_apply_flags(cloud_regression_check)
+add_test(NAME core.cloud_regression COMMAND mg_core_tests cloud_regression_check)
+set_tests_properties(core.cloud_regression PROPERTIES PASS_REGULAR_EXPRESSION "cloud_regression_check: OK")
