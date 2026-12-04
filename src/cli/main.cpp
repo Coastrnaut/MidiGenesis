@@ -164,12 +164,32 @@ int cmdGenerate(const Args& a) {
     for (const auto& f : report.fallbacks) std::cout << "fallback: " << gen::describeFallback(f.detail, f.track, f.section) << "\n";  // MG-636
     auto st = midi::writeFileAtomic(a.get("out"), midi::writeSmf(midi::compositionToSmf(c.value())));
     if (!st) return fail(3, st.error().message);
+    // MG-064 fix (research RP-164 X8): the key is the one the prompt states, or an announced default (never silent).
+    std::string keyLine, tempoLine;
+    if (a.has("prompt")) {
+        const auto pc = ai::compilePrompt(a.get("prompt"));
+        // MG-064 tempo fix (research RP-164 X8): likewise the tempo is the stated one or an announced default.
+        if (a.has("tempo"))
+            tempoLine = "prompt tempo: " + (pc.tempoResolution.stated ? ai::formatBpm(*pc.tempo) + " BPM" : std::string("not stated;")) + " overridden by --tempo " + a.get("tempo");
+        else if (req.value().tempo)
+            tempoLine = ai::tempoAnnouncement(pc, *req.value().tempo, pc.genre.value_or(gen::kPromptFallbackPreset));
+        if (a.has("key"))
+            keyLine = "prompt key: " + (pc.keyResolution.stated ? ai::describeKey(*pc.key) : std::string("not stated;")) + " overridden by --key " + a.get("key");
+        else if (req.value().key)
+            keyLine = ai::keyAnnouncement(pc, *req.value().key, pc.genre.value_or(gen::kPromptFallbackPreset));
+        else if (auto pr = gen::findPreset(req.value().preset))
+            keyLine = ai::keyAnnouncement(pc, pr.value().defaultKey, req.value().preset);
+    }
     if (a.has("project")) {
         Composition withReq = c.value();
         withReq.metadata["request"] = exporter::requestToJson(req.value()).dump();
+        if (!keyLine.empty()) withReq.metadata["promptKey"] = keyLine;
+        if (!tempoLine.empty()) withReq.metadata["promptTempo"] = tempoLine;
         auto ps = saveProject(a.get("project"), withReq);
         if (!ps) return fail(3, ps.error().message);
     }
+    if (!keyLine.empty()) std::cout << keyLine << "\n";
+    if (!tempoLine.empty()) std::cout << tempoLine << "\n";
     if (a.has("prompt")) {  // MG-634: say which words chose the preset, or announce the fallback (never silent)
         const auto res = gen::resolvePromptPreset(a.get("prompt"));
         if (a.has("preset"))
