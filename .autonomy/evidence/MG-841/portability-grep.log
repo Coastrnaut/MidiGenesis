@@ -1,0 +1,18 @@
+# T015 portability grep (MG-841): calls to shells or OS APIs in the new tooling
+$ grep -nEi 'COMMAND +"?(cmd|powershell|pwsh)|windows\.h|objbase|comdef|System\.|Get-' cmake/gate.cmake tests/r6/gate_workflow/*.cmake
+exit=1 (1 = no match)
+$ grep -n 'execute_process(COMMAND' cmake/gate.cmake tests/r6/gate_workflow/*.cmake
+cmake/gate.cmake:76:    execute_process(COMMAND "${_GATE_GIT}" ${ARGN} OUTPUT_VARIABLE o ERROR_VARIABLE e RESULT_VARIABLE rc
+cmake/gate.cmake:441:    execute_process(COMMAND "${CMAKE_COMMAND}" --version OUTPUT_VARIABLE _gate_v ERROR_QUIET)
+cmake/gate.cmake:607:        execute_process(COMMAND ${_gate_argv} WORKING_DIRECTORY "${GATE_EXEC_REPO}"
+cmake/gate.cmake:671:        execute_process(COMMAND "${CMAKE_COMMAND}" --build --preset "${preset}" --clean-first -j ${jobs}
+cmake/gate.cmake:719:        execute_process(COMMAND "${git_exe}" --version OUTPUT_VARIABLE git_v OUTPUT_STRIP_TRAILING_WHITESPACE)
+cmake/gate.cmake:743:    execute_process(COMMAND "${CMAKE_COMMAND}" ${gen} -S "${work}/src" -B "${work}/b"
+cmake/gate.cmake:803:    execute_process(COMMAND "${CMAKE_COMMAND}" --install build/windows-msvc --config Release --prefix "${GATE_REPO}/build/stage"
+tests/r6/gate_workflow/manifest_equal_test.cmake:29:    execute_process(COMMAND "${GIT}" -c user.name=fixture -c user.email=fixture@invalid -c core.autocrlf=false ${ARGN}
+tests/r6/gate_workflow/manifest_equal_test.cmake:37:    execute_process(COMMAND "${CMAKE_COMMAND}" ${ARGN} -P "${dir}/cmake/gate.cmake" WORKING_DIRECTORY "${dir}"
+tests/r6/gate_workflow/manifest_equal_test.cmake:44:    execute_process(COMMAND "${CMAKE_COMMAND}" ${ARGN} -P "${CMP}" RESULT_VARIABLE rc OUTPUT_VARIABLE o ERROR_VARIABLE e)
+tests/r6/gate_workflow/manifest_equal_test.cmake:77:execute_process(COMMAND "${CMAKE_COMMAND}" -E env --unset=CMAKE_BUILD_PARALLEL_LEVEL "${CMAKE_COMMAND}" -DGATE_ACTION=commands
+tests/r6/gate_workflow/manifest_equal_test.cmake:84:execute_process(COMMAND "${CMAKE_COMMAND}" -E env CMAKE_BUILD_PARALLEL_LEVEL=8 "${CMAKE_COMMAND}" -DGATE_ACTION=commands
+tests/r6/gate_workflow/resume_test.cmake:26:    execute_process(COMMAND "${GIT}" -c user.name=fixture -c user.email=fixture@invalid -c core.autocrlf=false ${ARGN}
+tests/r6/gate_workflow/resume_test.cmake:35:    execute_process(COMMAND ${ARGN} WORKING_DIRECTORY "${dir}" RESULT_VARIABLE rc OUTPUT_VARIABLE o ERROR_VARIABLE e)

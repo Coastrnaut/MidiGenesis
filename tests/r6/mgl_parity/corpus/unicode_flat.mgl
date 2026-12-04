@@ -1,0 +1,5 @@
+MGL 1
+KEY B♭_MAJOR
+SECTION A 4 BARS
+HARMONY main { Bb | E♭ | F | Bb }
+TRACK B { ENGINE bass_octave; ROLE BASS }

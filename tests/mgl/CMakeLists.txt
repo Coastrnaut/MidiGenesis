@@ -140,3 +140,18 @@ if(MIDIGENESIS_BUILD_QT)
     set_tests_properties(mgl.decompile PROPERTIES ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
+
+# MG-831 (R6-255, RP-178 F4-04): a PICKUP sounds where the guide says (reference example, mgl.compile.pickup_empty) and the
+# published model reference shows PATCH on bar 0. Qt-free (mg_core only).
+foreach(_mg831 r6_mgl_pickup_sounds:pickup_check r6_model_reference_pickup:reference_check)
+    string(REPLACE ":" ";" _mg831 "${_mg831}")
+    list(GET _mg831 0 _mg831_prog)
+    list(GET _mg831 1 _mg831_src)
+    mg_test_program(mg_core_tests ${_mg831_prog} "${PROJECT_SOURCE_DIR}/tests/r6/mgl_parity/${_mg831_src}.cpp")
+    target_link_libraries(${_mg831_prog} PRIVATE mg_core)
+    mg_apply_flags(${_mg831_prog})
+endforeach()
+add_test(NAME core.r6_mgl_pickup_sounds COMMAND mg_core_tests r6_mgl_pickup_sounds)
+add_test(NAME docs.r6_model_reference_pickup COMMAND mg_core_tests r6_model_reference_pickup "${PROJECT_SOURCE_DIR}")
+set_tests_properties(core.r6_mgl_pickup_sounds PROPERTIES PASS_REGULAR_EXPRESSION "r6_mgl_pickup_sounds: OK" TIMEOUT 300)
+set_tests_properties(docs.r6_model_reference_pickup PROPERTIES PASS_REGULAR_EXPRESSION "r6_model_reference_pickup: OK" TIMEOUT 300)
