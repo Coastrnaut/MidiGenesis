@@ -1,0 +1,3542 @@
+{
+ "summary": {
+  "data_revision": "fc24fa1b3ec5e9866cad51fb10817fb62dc1747c",
+  "merges": 117,
+  "multi_base": 2,
+  "sources_replayed": 117,
+  "md_replayed": 91,
+  "S0_conflicts": 117,
+  "S3_conflicts": 7,
+  "S3_conflicts_all_add_add": true,
+  "S3_clean": 110,
+  "S3_clean_with_new_errors": 1,
+  "S3_clean_with_new_warnings": 2,
+  "S3_clean_with_new_duplicates": 1,
+  "S3_hidden_duplicates": 0,
+  "S3_ids_equal_resolution": 108,
+  "S3_ids_differ_from_resolution": [
+   "1ab485ec3a",
+   "9b27cf8cb9"
+  ],
+  "M0_conflicts": 91,
+  "M1_conflicts": 0,
+  "M1_clean_with_new_errors": 6
+ },
+ "rows": [
+  {
+   "commit": "eeda94070b",
+   "bases": 1,
+   "sources": {
+    "S0": {
+     "conflict": true
+    },
+    "S3": {
+     "conflict": true,
+     "paths": [
+      "register/sources/S120.json"
+     ],
+     "add_add": 1
+    }
+   },
+   "md": {
+    "M0": {
+     "conflict": true
+    },
+    "M1": {
+     "conflict": false,
+     "new_errors": [
+      "register.duplicate_entry S120 at "
+     ]
+    }
+   }
+  },
+  {
+   "commit": "dbdb4ccfcc",
+   "bases": 1,
+   "sources": {
+    "S0": {
+     "conflict": true
+    },
+    "S3": {
+     "conflict": true,
+     "paths": [
+      "register/sources/S120.json"
+     ],
+     "add_add": 1
+    }
+   },
+   "md": {
+    "M0": {
+     "conflict": true
+    },
+    "M1": {
+     "conflict": false,
+     "new_errors": [
+      "register.duplicate_entry S120 at "
+     ]
+    }
+   }
+  },
+  {
+   "commit": "4e2b305ca8",
+   "bases": 1,
+   "sources": {
+    "S0": {
+     "conflict": true
+    },
+    "S3": {
+     "conflict": false,
+     "new_errors": [],
+     "new_warnings": [],
+     "new_duplicates": {
+      "id": [],
+      "doi": [],
+      "arxiv": []
+     },
+     "hidden_duplicate": false,
+     "ids_equal_resolution": true,
+     "ids_extra": [],
+     "ids_missing": []
+    }
+   },
+   "md": {
+    "M0": {
+     "conflict": true
+    },
+    "M1": {
+     "conflict": false,
+     "new_errors": [
+      "register.duplicate_row_key MG-298 at (table at )",
+      "register.duplicate_row_key MG-299 at (table at )"
+     ]
+    }
+   }
+  },
+  {
+   "commit": "d824273235",
+   "bases": 1,
+   "sources": {
+    "S0": {
+     "conflict": true
+    },
+    "S3": {
+     "conflict": false,
+     "new_errors": [],
+     "new_warnings": [],
+     "new_duplicates": {
+      "id": [],
+      "doi": [],
+      "arxiv": []
+     },
+     "hidden_duplicate": false,
+     "ids_equal_resolution": true,
+     "ids_extra": [],
+     "ids_missing": []
+    }
+   },
+   "md": {
+    "M0": {
+     "conflict": true
+    },
+    "M1": {
+     "conflict": false,
+     "new_errors": []
+    }
+   }
+  },
+  {
+   "commit": "ebed302cc6",
+   "bases": 1,
+   "sources": {
+    "S0": {
+     "conflict": true
+    },
+    "S3": {
+     "conflict": false,
+     "new_errors": [],
+     "new_warnings": [],
+     "new_duplicates": {
+      "id": [],
+      "doi": [],
+      "arxiv": []
+     },
+     "hidden_duplicate": false,
+     "ids_equal_resolution": true,
+     "ids_extra": [],
+     "ids_missing": []
+    }
+   }
+  },
+  {
+   "commit": "4c19f4cd0b",
+   "bases": 1,
+   "sources": {
+    "S0": {
+     "conflict": true
+    },
+    "S3": {
+     "conflict": false,
+     "new_errors": [],
+     "new_warnings": [],
+     "new_duplicates": {
+      "id": [],
+      "doi": [],
+      "arxiv": []
+     },
+     "hidden_duplicate": false,
+     "ids_equal_resolution": true,
+     "ids_extra": [],
+     "ids_missing": []
+    }
+   }
+  },
+  {
+   "commit": "e9012ed947",
+   "bases": 1,
+   "sources": {
+    "S0": {
+     "conflict": true
+    },
+    "S3": {
+     "conflict": false,
+     "new_errors": [],
+     "new_warnings": [],
+     "new_duplicates": {
+      "id": [],
+      "doi": [],
+      "arxiv": []
+     },
+     "hidden_duplicate": false,
+     "ids_equal_resolution": true,
+     "ids_extra": [],
+     "ids_missing": []
+    }
+   }
+  },
+  {
+   "commit": "4edecb9beb",
+   "bases": 1,
+   "sources": {
+    "S0": {
+     "conflict": true
+    },
+    "S3": {
+     "conflict": false,
+     "new_errors": [],
+     "new_warnings": [],
+     "new_duplicates": {
+      "id": [],
+      "doi": [],
+      "arxiv": []
+     },
+     "hidden_duplicate": false,
+     "ids_equal_resolution": true,
+     "ids_extra": [],
+     "ids_missing": []
+    }
+   },
+   "md": {
+    "M0": {
+     "conflict": true
+    },
+    "M1": {
+     "conflict": false,
+     "new_errors": []
+    }
+   }
+  },
+  {
+   "commit": "ce486e4a41",
+   "bases": 1,
+   "sources": {
+    "S0": {
+     "conflict": true
+    },
+    "S3": {
+     "conflict": false,
+     "new_errors": [],
+     "new_warnings": [],
+     "new_duplicates": {
+      "id": [],
+      "doi": [],
+      "arxiv": []
+     },
+     "hidden_duplicate": false,
+     "ids_equal_resolution": true,
+     "ids_extra": [],
+     "ids_missing": []
+    }
+   }
+  },
+  {
+   "commit": "1ab485ec3a",
+   "bases": 1,
+   "sources": {
+    "S0": {
+     "conflict": true
+    },
+    "S3": {
+     "conflict": false,
+     "new_errors": [
+      "sources.duplicate_doi 10.1145/3290605.3300233 in S310 (sources/S310.json) and S386 (sources/S386.json)",
+      "sources.duplicate_doi 10.1145/3313831.3376739 in S327 (sources/S327.json) and S385 (sources/S385.json)"
+     ],
+     "new_warnings": [
+      "sources.similar_title \"guidelines for human ai interaction\" (2019) in S310 (sources/S310.json) and S386 (sources/S386.json)",
+      "sources.similar_title \"novice ai music co creation via ai steering tools for deep generative models\" (2020) in S327 (sources/S327.json) and S385 (sources/S385.json)"
+     ],
+     "new_duplicates": {
+      "id": [],
+      "doi": [
+       "10.1145/3290605.3300233",
+       "10.1145/3313831.3376739"
+      ],
+      "arxiv": []
+     },
+     "hidden_duplicate": false,
+     "ids_equal_resolution": false,
+     "ids_extra": [
+      "S385",
+      "S386"
+     ],
+     "ids_missing": []
+    }
+   },
+   "md": {
+    "M0": {
+     "conflict": true
+    },
+    "M1": {
+     "conflict": false,
+     "new_errors": []
+    }
+   }
+  },
+  {
+   "commit": "144e1576c6",
+   "bases": 1,
+   "sources": {
+    "S0": {
+     "conflict": true
+    },
+    "S3": {
+     "conflict": false,
+     "new_errors": [],
+     "new_warnings": [],
+     "new_duplicates": {
+      "id": [],
+      "doi": [],
+      "arxiv": []
+     },
+     "hidden_duplicate": false,
+     "ids_equal_resolution": true,
+     "ids_extra": [],
+     "ids_missing": []
+    }
+   },
+   "md": {
+    "M0": {
+     "conflict": true
+    },
+    "M1": {
+     "conflict": false,
+     "new_errors": []
+    }
+   }
+  },
+  {
+   "commit": "9b27cf8cb9",
+   "bases": 1,
+   "sources": {
+    "S0": {
+     "conflict": true
+    },
+    "S3": {
+     "conflict": false,
+     "new_errors": [],
+     "new_warnings": [],
+     "new_duplicates": {
+      "id": [],
+      "doi": [],
+      "arxiv": []
+     },
+     "hidden_duplicate": false,
+     "ids_equal_resolution": false,
+     "ids_extra": [
+      "S455",
+      "S462"
+     ],
+     "ids_missing": []
+    }
+   },
+   "md": {
+    "M0": {
+     "conflict": true
+    },
+    "M1": {
+     "conflict": false,
+     "new_errors": []
+    }
+   }
+  },
+  {
+   "commit": "faf1dd0c91",
+   "bases": 1,
+   "sources": {
+    "S0": {
+     "conflict": true
+    },
+    "S3": {
+     "conflict": false,
+     "new_errors": [],
+     "new_warnings": [],
+     "new_duplicates": {
+      "id": [],
+      "doi": [],
+      "arxiv": []
+     },
+     "hidden_duplicate": false,
+     "ids_equal_resolution": true,
+     "ids_extra": [],
+     "ids_missing": []
+    }
+   },
+   "md": {
+    "M0": {
+     "conflict": true
+    },
+    "M1": {
+     "conflict": false,
+     "new_errors": []
+    }
+   }
+  },
+  {
+   "commit": "4499668521",
+   "bases": 1,
+   "sources": {
+    "S0": {
+     "conflict": true
+    },
+    "S3": {
+     "conflict": false,
+     "new_errors": [],
+     "new_warnings": [],
+     "new_duplicates": {
+      "id": [],
+      "doi": [],
+      "arxiv": []
+     },
+     "hidden_duplicate": false,
+     "ids_equal_resolution": true,
+     "ids_extra": [],
+     "ids_missing": []
+    }
+   },
+   "md": {
+    "M0": {
+     "conflict": true
+    },
+    "M1": {
+     "conflict": false,
+     "new_errors": [
+      "register.duplicate_row_key MG-313 at (table at )"
+     ]
+    }
+   }
+  },
+  {
+   "commit": "9c7319070e",
+   "bases": 1,
+   "sources": {
+    "S0": {
+     "conflict": true
+    },
+    "S3": {
+     "conflict": false,
+     "new_errors": [],
+     "new_warnings": [],
+     "new_duplicates": {
+      "id": [],
+      "doi": [],
+      "arxiv": []
+     },
+     "hidden_duplicate": false,
+     "ids_equal_resolution": true,
+     "ids_extra": [],
+     "ids_missing": []
+    }
+   },
+   "md": {
+    "M0": {
+     "conflict": true
+    },
+    "M1": {
+     "conflict": false,
+     "new_errors": []
+    }
+   }
+  },
+  {
+   "commit": "2c312c396f",
+   "bases": 1,
+   "sources": {
+    "S0": {
+     "conflict": true
+    },
+    "S3": {
+     "conflict": false,
+     "new_errors": [],
+     "new_warnings": [],
+     "new_duplicates": {
+      "id": [],
+      "doi": [],
+      "arxiv": []
+     },
+     "hidden_duplicate": false,
+     "ids_equal_resolution": true,
+     "ids_extra": [],
+     "ids_missing": []
+    }
+   },
+   "md": {
+    "M0": {
+     "conflict": true
+    },
+    "M1": {
+     "conflict": false,
+     "new_errors": []
+    }
+   }
+  },
+  {
+   "commit": "8241aa4af0",
+   "bases": 1,
+   "sources": {
+    "S0": {
+     "conflict": true
+    },
+    "S3": {
+     "conflict": false,
+     "new_errors": [],
+     "new_warnings": [],
+     "new_duplicates": {
+      "id": [],
+      "doi": [],
+      "arxiv": []
+     },
+     "hidden_duplicate": false,
+     "ids_equal_resolution": true,
+     "ids_extra": [],
+     "ids_missing": []
+    }
+   },
+   "md": {
+    "M0": {
+     "conflict": true
+    },
+    "M1": {
+     "conflict": false,
+     "new_errors": []
+    }
+   }
+  },
+  {
+   "commit": "8cc2f1114d",
+   "bases": 1,
+   "sources": {
+    "S0": {
+     "conflict": true
+    },
+    "S3": {
+     "conflict": false,
+     "new_errors": [],
+     "new_warnings": [],
+     "new_duplicates": {
+      "id": [],
+      "doi": [],
+      "arxiv": []
+     },
+     "hidden_duplicate": false,
+     "ids_equal_resolution": true,
+     "ids_extra": [],
+     "ids_missing": []
+    }
+   },
+   "md": {
+    "M0": {
+     "conflict": true
+    },
+    "M1": {
+     "conflict": false,
+     "new_errors": []
+    }
+   }
+  },
+  {
+   "commit": "2ef1df27f6",
+   "bases": 1,
+   "sources": {
+    "S0": {
+     "conflict": true
+    },
+    "S3": {
+     "conflict": false,
+     "new_errors": [],
+     "new_warnings": [],
+     "new_duplicates": {
+      "id": [],
+      "doi": [],
+      "arxiv": []
+     },
+     "hidden_duplicate": false,
+     "ids_equal_resolution": true,
+     "ids_extra": [],
+     "ids_missing": []
+    }
+   },
+   "md": {
+    "M0": {
+     "conflict": true
+    },
+    "M1": {
+     "conflict": false,
+     "new_errors": []
+    }
+   }
+  },
+  {
+   "commit": "8bcf05a0e2",
+   "bases": 1,
+   "sources": {
+    "S0": {
+     "conflict": true
+    },
+    "S3": {
+     "conflict": false,
+     "new_errors": [],
+     "new_warnings": [],
+     "new_duplicates": {
+      "id": [],
+      "doi": [],
+      "arxiv": []
+     },
+     "hidden_duplicate": false,
+     "ids_equal_resolution": true,
+     "ids_extra": [],
+     "ids_missing": []
+    }
+   },
+   "md": {
+    "M0": {
+     "conflict": true
+    },
+    "M1": {
+     "conflict": false,
+     "new_errors": []
+    }
+   }
+  },
+  {
+   "commit": "f15a9bb396",
+   "bases": 1,
+   "sources": {
+    "S0": {
+     "conflict": true
+    },
+    "S3": {
+     "conflict": false,
+     "new_errors": [],
+     "new_warnings": [],
+     "new_duplicates": {
+      "id": [],
+      "doi": [],
+      "arxiv": []
+     },
+     "hidden_duplicate": false,
+     "ids_equal_resolution": true,
+     "ids_extra": [],
+     "ids_missing": []
+    }
+   },
+   "md": {
+    "M0": {
+     "conflict": true
+    },
+    "M1": {
+     "conflict": false,
+     "new_errors": []
+    }
+   }
+  },
+  {
+   "commit": "e81fc8e571",
+   "bases": 1,
+   "sources": {
+    "S0": {
+     "conflict": true
+    },
+    "S3": {
+     "conflict": false,
+     "new_errors": [],
+     "new_warnings": [],
+     "new_duplicates": {
+      "id": [],
+      "doi": [],
+      "arxiv": []
+     },
+     "hidden_duplicate": false,
+     "ids_equal_resolution": true,
+     "ids_extra": [],
+     "ids_missing": []
+    }
+   },
+   "md": {
+    "M0": {
+     "conflict": true
+    },
+    "M1": {
+     "conflict": false,
+     "new_errors": []
+    }
+   }
+  },
+  {
+   "commit": "dac7a6d99b",
+   "bases": 1,
+   "sources": {
+    "S0": {
+     "conflict": true
+    },
+    "S3": {
+     "conflict": false,
+     "new_errors": [],
+     "new_warnings": [],
+     "new_duplicates": {
+      "id": [],
+      "doi": [],
+      "arxiv": []
+     },
+     "hidden_duplicate": false,
+     "ids_equal_resolution": true,
+     "ids_extra": [],
+     "ids_missing": []
+    }
+   },
+   "md": {
+    "M0": {
+     "conflict": true
+    },
+    "M1": {
+     "conflict": false,
+     "new_errors": []
+    }
+   }
+  },
+  {
+   "commit": "5625e4dc55",
+   "bases": 1,
+   "sources": {
+    "S0": {
+     "conflict": true
+    },
+    "S3": {
+     "conflict": false,
+     "new_errors": [],
+     "new_warnings": [],
+     "new_duplicates": {
+      "id": [],
+      "doi": [],
+      "arxiv": []
+     },
+     "hidden_duplicate": false,
+     "ids_equal_resolution": true,
+     "ids_extra": [],
+     "ids_missing": []
+    }
+   }
+  },
+  {
+   "commit": "22d0c6c1d0",
+   "bases": 1,
+   "sources": {
+    "S0": {
+     "conflict": true
+    },
+    "S3": {
+     "conflict": false,
+     "new_errors": [],
+     "new_warnings": [],
+     "new_duplicates": {
+      "id": [],
+      "doi": [],
+      "arxiv": []
+     },
+     "hidden_duplicate": false,
+     "ids_equal_resolution": true,
+     "ids_extra": [],
+     "ids_missing": []
+    }
+   }
+  },
+  {
+   "commit": "c9b8f55c1b",
+   "bases": 1,
+   "sources": {
+    "S0": {
+     "conflict": true
+    },
+    "S3": {
+     "conflict": false,
+     "new_errors": [],
+     "new_warnings": [],
+     "new_duplicates": {
+      "id": [],
+      "doi": [],
+      "arxiv": []
+     },
+     "hidden_duplicate": false,
+     "ids_equal_resolution": true,
+     "ids_extra": [],
+     "ids_missing": []
+    }
+   },
+   "md": {
+    "M0": {
+     "conflict": true
+    },
+    "M1": {
+     "conflict": false,
+     "new_errors": []
+    }
+   }
+  },
+  {
+   "commit": "a5c2db9e37",
+   "bases": 1,
+   "sources": {
+    "S0": {
+     "conflict": true
+    },
+    "S3": {
+     "conflict": false,
+     "new_errors": [],
+     "new_warnings": [],
+     "new_duplicates": {
+      "id": [],
+      "doi": [],
+      "arxiv": []
+     },
+     "hidden_duplicate": false,
+     "ids_equal_resolution": true,
+     "ids_extra": [],
+     "ids_missing": []
+    }
+   },
+   "md": {
+    "M0": {
+     "conflict": true
+    },
+    "M1": {
+     "conflict": false,
+     "new_errors": []
+    }
+   }
+  },
+  {
+   "commit": "ef54e837cd",
+   "bases": 1,
+   "sources": {
+    "S0": {
+     "conflict": true
+    },
+    "S3": {
+     "conflict": false,
+     "new_errors": [],
+     "new_warnings": [],
+     "new_duplicates": {
+      "id": [],
+      "doi": [],
+      "arxiv": []
+     },
+     "hidden_duplicate": false,
+     "ids_equal_resolution": true,
+     "ids_extra": [],
+     "ids_missing": []
+    }
+   }
+  },
+  {
+   "commit": "08c1c31b91",
+   "bases": 1,
+   "sources": {
+    "S0": {
+     "conflict": true
+    },
+    "S3": {
+     "conflict": false,
+     "new_errors": [],
+     "new_warnings": [],
+     "new_duplicates": {
+      "id": [],
+      "doi": [],
+      "arxiv": []
+     },
+     "hidden_duplicate": false,
+     "ids_equal_resolution": true,
+     "ids_extra": [],
+     "ids_missing": []
+    }
+   },
+   "md": {
+    "M0": {
+     "conflict": true
+    },
+    "M1": {
+     "conflict": false,
+     "new_errors": []
+    }
+   }
+  },
+  {
+   "commit": "702ed7d89a",
+   "bases": 1,
+   "sources": {
+    "S0": {
+     "conflict": true
+    },
+    "S3": {
+     "conflict": false,
+     "new_errors": [],
+     "new_warnings": [],
+     "new_duplicates": {
+      "id": [],
+      "doi": [],
+      "arxiv": []
+     },
+     "hidden_duplicate": false,
+     "ids_equal_resolution": true,
+     "ids_extra": [],
+     "ids_missing": []
+    }
+   },
+   "md": {
+    "M0": {
+     "conflict": true
+    },
+    "M1": {
+     "conflict": false,
+     "new_errors": []
+    }
+   }
+  },
+  {
+   "commit": "640b3e88fa",
+   "bases": 1,
+   "sources": {
+    "S0": {
+     "conflict": true
+    },
+    "S3": {
+     "conflict": false,
+     "new_errors": [],
+     "new_warnings": [],
+     "new_duplicates": {
+      "id": [],
+      "doi": [],
+      "arxiv": []
+     },
+     "hidden_duplicate": false,
+     "ids_equal_resolution": true,
+     "ids_extra": [],
+     "ids_missing": []
+    }
+   },
+   "md": {
+    "M0": {
+     "conflict": true
+    },
+    "M1": {
+     "conflict": false,
+     "new_errors": []
+    }
+   }
+  },
+  {
+   "commit": "484b1ce9a6",
+   "bases": 1,
+   "sources": {
+    "S0": {
+     "conflict": true
+    },
+    "S3": {
+     "conflict": false,
+     "new_errors": [],
+     "new_warnings": [],
+     "new_duplicates": {
+      "id": [],
+      "doi": [],
+      "arxiv": []
+     },
+     "hidden_duplicate": false,
+     "ids_equal_resolution": true,
+     "ids_extra": [],
+     "ids_missing": []
+    }
+   },
+   "md": {
+    "M0": {
+     "conflict": true
+    },
+    "M1": {
+     "conflict": false,
+     "new_errors": []
+    }
+   }
+  },
+  {
+   "commit": "afcc444501",
+   "bases": 1,
+   "sources": {
+    "S0": {
+     "conflict": true
+    },
+    "S3": {
+     "conflict": false,
+     "new_errors": [],
+     "new_warnings": [],
+     "new_duplicates": {
+      "id": [],
+      "doi": [],
+      "arxiv": []
+     },
+     "hidden_duplicate": false,
+     "ids_equal_resolution": true,
+     "ids_extra": [],
+     "ids_missing": []
+    }
+   },
+   "md": {
+    "M0": {
+     "conflict": true
+    },
+    "M1": {
+     "conflict": false,
+     "new_errors": []
+    }
+   }
+  },
+  {
+   "commit": "b98dc5352c",
+   "bases": 1,
+   "sources": {
+    "S0": {
+     "conflict": true
+    },
+    "S3": {
+     "conflict": false,
+     "new_errors": [],
+     "new_warnings": [],
+     "new_duplicates": {
+      "id": [],
+      "doi": [],
+      "arxiv": []
+     },
+     "hidden_duplicate": false,
+     "ids_equal_resolution": true,
+     "ids_extra": [],
+     "ids_missing": []
+    }
+   },
+   "md": {
+    "M0": {
+     "conflict": true
+    },
+    "M1": {
+     "conflict": false,
+     "new_errors": []
+    }
+   }
+  },
+  {
+   "commit": "9348e79961",
+   "bases": 1,
+   "sources": {
+    "S0": {
+     "conflict": true
+    },
+    "S3": {
+     "conflict": false,
+     "new_errors": [],
+     "new_warnings": [],
+     "new_duplicates": {
+      "id": [],
+      "doi": [],
+      "arxiv": []
+     },
+     "hidden_duplicate": false,
+     "ids_equal_resolution": true,
+     "ids_extra": [],
+     "ids_missing": []
+    }
+   },
+   "md": {
+    "M0": {
+     "conflict": true
+    },
+    "M1": {
+     "conflict": false,
+     "new_errors": []
+    }
+   }
+  },
+  {
+   "commit": "f36efff53d",
+   "bases": 1,
+   "sources": {
+    "S0": {
+     "conflict": true
+    },
+    "S3": {
+     "conflict": false,
+     "new_errors": [],
+     "new_warnings": [],
+     "new_duplicates": {
+      "id": [],
+      "doi": [],
+      "arxiv": []
+     },
+     "hidden_duplicate": false,
+     "ids_equal_resolution": true,
+     "ids_extra": [],
+     "ids_missing": []
+    }
+   },
+   "md": {
+    "M0": {
+     "conflict": true
+    },
+    "M1": {
+     "conflict": false,
+     "new_errors": []
+    }
+   }
+  },
+  {
+   "commit": "0365c824af",
+   "bases": 1,
+   "sources": {
+    "S0": {
+     "conflict": true
+    },
+    "S3": {
+     "conflict": false,
+     "new_errors": [],
+     "new_warnings": [],
+     "new_duplicates": {
+      "id": [],
+      "doi": [],
+      "arxiv": []
+     },
+     "hidden_duplicate": false,
+     "ids_equal_resolution": true,
+     "ids_extra": [],
+     "ids_missing": []
+    }
+   },
+   "md": {
+    "M0": {
+     "conflict": true
+    },
+    "M1": {
+     "conflict": false,
+     "new_errors": []
+    }
+   }
+  },
+  {
+   "commit": "f25e52e13e",
+   "bases": 1,
+   "sources": {
+    "S0": {
+     "conflict": true
+    },
+    "S3": {
+     "conflict": false,
+     "new_errors": [],
+     "new_warnings": [],
+     "new_duplicates": {
+      "id": [],
+      "doi": [],
+      "arxiv": []
+     },
+     "hidden_duplicate": false,
+     "ids_equal_resolution": true,
+     "ids_extra": [],
+     "ids_missing": []
+    }
+   },
+   "md": {
+    "M0": {
+     "conflict": true
+    },
+    "M1": {
+     "conflict": false,
+     "new_errors": []
+    }
+   }
+  },
+  {
+   "commit": "b3f5ebbfc8",
+   "bases": 1,
+   "sources": {
+    "S0": {
+     "conflict": true
+    },
+    "S3": {
+     "conflict": false,
+     "new_errors": [],
+     "new_warnings": [],
+     "new_duplicates": {
+      "id": [],
+      "doi": [],
+      "arxiv": []
+     },
+     "hidden_duplicate": false,
+     "ids_equal_resolution": true,
+     "ids_extra": [],
+     "ids_missing": []
+    }
+   }
+  },
+  {
+   "commit": "2610d12e11",
+   "bases": 1,
+   "sources": {
+    "S0": {
+     "conflict": true
+    },
+    "S3": {
+     "conflict": false,
+     "new_errors": [],
+     "new_warnings": [],
+     "new_duplicates": {
+      "id": [],
+      "doi": [],
+      "arxiv": []
+     },
+     "hidden_duplicate": false,
+     "ids_equal_resolution": true,
+     "ids_extra": [],
+     "ids_missing": []
+    }
+   },
+   "md": {
+    "M0": {
+     "conflict": true
+    },
+    "M1": {
+     "conflict": false,
+     "new_errors": []
+    }
+   }
+  },
+  {
+   "commit": "04f185670c",
+   "bases": 1,
+   "sources": {
+    "S0": {
+     "conflict": true
+    },
+    "S3": {
+     "conflict": false,
+     "new_errors": [],
+     "new_warnings": [],
+     "new_duplicates": {
+      "id": [],
+      "doi": [],
+      "arxiv": []
+     },
+     "hidden_duplicate": false,
+     "ids_equal_resolution": true,
+     "ids_extra": [],
+     "ids_missing": []
+    }
+   },
+   "md": {
+    "M0": {
+     "conflict": true
+    },
+    "M1": {
+     "conflict": false,
+     "new_errors": []
+    }
+   }
+  },
+  {
+   "commit": "b2ee95b0e2",
+   "bases": 2,
+   "sources": {
+    "S0": {
+     "conflict": true
+    },
+    "S3": {
+     "conflict": false,
+     "new_errors": [],
+     "new_warnings": [],
+     "new_duplicates": {
+      "id": [],
+      "doi": [],
+      "arxiv": []
+     },
+     "hidden_duplicate": false,
+     "ids_equal_resolution": true,
+     "ids_extra": [],
+     "ids_missing": []
+    }
+   },
+   "md": {
+    "M0": {
+     "conflict": true
+    },
+    "M1": {
+     "conflict": false,
+     "new_errors": [
+      "register.duplicate_entry S560 at ",
+      "register.duplicate_entry S561 at ",
+      "register.duplicate_entry S562 at ",
+      "register.duplicate_entry S563 at ",
+      "register.duplicate_entry S564 at ",
+      "register.duplicate_entry S565 at ",
+      "register.duplicate_entry S566 at ",
+      "register.duplicate_entry S567 at ",
+      "register.duplicate_entry S568 at ",
+      "register.duplicate_entry S569 at "
+     ]
+    }
+   }
+  },
+  {
+   "commit": "7408b9459e",
+   "bases": 1,
+   "sources": {
+    "S0": {
+     "conflict": true
+    },
+    "S3": {
+     "conflict": false,
+     "new_errors": [],
+     "new_warnings": [],
+     "new_duplicates": {
+      "id": [],
+      "doi": [],
+      "arxiv": []
+     },
+     "hidden_duplicate": false,
+     "ids_equal_resolution": true,
+     "ids_extra": [],
+     "ids_missing": []
+    }
+   }
+  },
+  {
+   "commit": "34de992416",
+   "bases": 1,
+   "sources": {
+    "S0": {
+     "conflict": true
+    },
+    "S3": {
+     "conflict": false,
+     "new_errors": [],
+     "new_warnings": [],
+     "new_duplicates": {
+      "id": [],
+      "doi": [],
+      "arxiv": []
+     },
+     "hidden_duplicate": false,
+     "ids_equal_resolution": true,
+     "ids_extra": [],
+     "ids_missing": []
+    }
+   }
+  },
+  {
+   "commit": "90f2f1b51f",
+   "bases": 1,
+   "sources": {
+    "S0": {
+     "conflict": true
+    },
+    "S3": {
+     "conflict": false,
+     "new_errors": [],
+     "new_warnings": [],
+     "new_duplicates": {
+      "id": [],
+      "doi": [],
+      "arxiv": []
+     },
+     "hidden_duplicate": false,
+     "ids_equal_resolution": true,
+     "ids_extra": [],
+     "ids_missing": []
+    }
+   },
+   "md": {
+    "M0": {
+     "conflict": true
+    },
+    "M1": {
+     "conflict": false,
+     "new_errors": []
+    }
+   }
+  },
+  {
+   "commit": "d2c5db3107",
+   "bases": 1,
+   "sources": {
+    "S0": {
+     "conflict": true
+    },
+    "S3": {
+     "conflict": false,
+     "new_errors": [],
+     "new_warnings": [],
+     "new_duplicates": {
+      "id": [],
+      "doi": [],
+      "arxiv": []
+     },
+     "hidden_duplicate": false,
+     "ids_equal_resolution": true,
+     "ids_extra": [],
+     "ids_missing": []
+    }
+   }
+  },
+  {
+   "commit": "c6d39044cd",
+   "bases": 1,
+   "sources": {
+    "S0": {
+     "conflict": true
+    },
+    "S3": {
+     "conflict": false,
+     "new_errors": [],
+     "new_warnings": [],
+     "new_duplicates": {
+      "id": [],
+      "doi": [],
+      "arxiv": []
+     },
+     "hidden_duplicate": false,
+     "ids_equal_resolution": true,
+     "ids_extra": [],
+     "ids_missing": []
+    }
+   }
+  },
+  {
+   "commit": "fee8776f08",
+   "bases": 1,
+   "sources": {
+    "S0": {
+     "conflict": true
+    },
+    "S3": {
+     "conflict": false,
+     "new_errors": [],
+     "new_warnings": [],
+     "new_duplicates": {
+      "id": [],
+      "doi": [],
+      "arxiv": []
+     },
+     "hidden_duplicate": false,
+     "ids_equal_resolution": true,
+     "ids_extra": [],
+     "ids_missing": []
+    }
+   },
+   "md": {
+    "M0": {
+     "conflict": true
+    },
+    "M1": {
+     "conflict": false,
+     "new_errors": []
+    }
+   }
+  },
+  {
+   "commit": "8c3becc112",
+   "bases": 1,
+   "sources": {
+    "S0": {
+     "conflict": true
+    },
+    "S3": {
+     "conflict": false,
+     "new_errors": [],
+     "new_warnings": [],
+     "new_duplicates": {
+      "id": [],
+      "doi": [],
+      "arxiv": []
+     },
+     "hidden_duplicate": false,
+     "ids_equal_resolution": true,
+     "ids_extra": [],
+     "ids_missing": []
+    }
+   },
+   "md": {
+    "M0": {
+     "conflict": true
+    },
+    "M1": {
+     "conflict": false,
+     "new_errors": []
+    }
+   }
+  },
+  {
+   "commit": "3e54401005",
+   "bases": 1,
+   "sources": {
+    "S0": {
+     "conflict": true
+    },
+    "S3": {
+     "conflict": false,
+     "new_errors": [],
+     "new_warnings": [],
+     "new_duplicates": {
+      "id": [],
+      "doi": [],
+      "arxiv": []
+     },
+     "hidden_duplicate": false,
+     "ids_equal_resolution": true,
+     "ids_extra": [],
+     "ids_missing": []
+    }
+   },
+   "md": {
+    "M0": {
+     "conflict": true
+    },
+    "M1": {
+     "conflict": false,
+     "new_errors": []
+    }
+   }
+  },
+  {
+   "commit": "8f4923fc92",
+   "bases": 1,
+   "sources": {
+    "S0": {
+     "conflict": true
+    },
+    "S3": {
+     "conflict": false,
+     "new_errors": [],
+     "new_warnings": [],
+     "new_duplicates": {
+      "id": [],
+      "doi": [],
+      "arxiv": []
+     },
+     "hidden_duplicate": false,
+     "ids_equal_resolution": true,
+     "ids_extra": [],
+     "ids_missing": []
+    }
+   }
+  },
+  {
+   "commit": "4fc0a4062c",
+   "bases": 1,
+   "sources": {
+    "S0": {
+     "conflict": true
+    },
+    "S3": {
+     "conflict": false,
+     "new_errors": [],
+     "new_warnings": [],
+     "new_duplicates": {
+      "id": [],
+      "doi": [],
+      "arxiv": []
+     },
+     "hidden_duplicate": false,
+     "ids_equal_resolution": true,
+     "ids_extra": [],
+     "ids_missing": []
+    }
+   },
+   "md": {
+    "M0": {
+     "conflict": true
+    },
+    "M1": {
+     "conflict": false,
+     "new_errors": []
+    }
+   }
+  },
+  {
+   "commit": "082333236c",
+   "bases": 1,
+   "sources": {
+    "S0": {
+     "conflict": true
+    },
+    "S3": {
+     "conflict": false,
+     "new_errors": [],
+     "new_warnings": [],
+     "new_duplicates": {
+      "id": [],
+      "doi": [],
+      "arxiv": []
+     },
+     "hidden_duplicate": false,
+     "ids_equal_resolution": true,
+     "ids_extra": [],
+     "ids_missing": []
+    }
+   },
+   "md": {
+    "M0": {
+     "conflict": true
+    },
+    "M1": {
+     "conflict": false,
+     "new_errors": []
+    }
+   }
+  },
+  {
+   "commit": "040057d89a",
+   "bases": 1,
+   "sources": {
+    "S0": {
+     "conflict": true
+    },
+    "S3": {
+     "conflict": false,
+     "new_errors": [],
+     "new_warnings": [],
+     "new_duplicates": {
+      "id": [],
+      "doi": [],
+      "arxiv": []
+     },
+     "hidden_duplicate": false,
+     "ids_equal_resolution": true,
+     "ids_extra": [],
+     "ids_missing": []
+    }
+   },
+   "md": {
+    "M0": {
+     "conflict": true
+    },
+    "M1": {
+     "conflict": false,
+     "new_errors": []
+    }
+   }
+  },
+  {
+   "commit": "aa969fe55b",
+   "bases": 1,
+   "sources": {
+    "S0": {
+     "conflict": true
+    },
+    "S3": {
+     "conflict": false,
+     "new_errors": [],
+     "new_warnings": [],
+     "new_duplicates": {
+      "id": [],
+      "doi": [],
+      "arxiv": []
+     },
+     "hidden_duplicate": false,
+     "ids_equal_resolution": true,
+     "ids_extra": [],
+     "ids_missing": []
+    }
+   },
+   "md": {
+    "M0": {
+     "conflict": true
+    },
+    "M1": {
+     "conflict": false,
+     "new_errors": []
+    }
+   }
+  },
+  {
+   "commit": "34fe5d0a7f",
+   "bases": 1,
+   "sources": {
+    "S0": {
+     "conflict": true
+    },
+    "S3": {
+     "conflict": false,
+     "new_errors": [],
+     "new_warnings": [],
+     "new_duplicates": {
+      "id": [],
+      "doi": [],
+      "arxiv": []
+     },
+     "hidden_duplicate": false,
+     "ids_equal_resolution": true,
+     "ids_extra": [],
+     "ids_missing": []
+    }
+   },
+   "md": {
+    "M0": {
+     "conflict": true
+    },
+    "M1": {
+     "conflict": false,
+     "new_errors": []
+    }
+   }
+  },
+  {
+   "commit": "758c71ba32",
+   "bases": 1,
+   "sources": {
+    "S0": {
+     "conflict": true
+    },
+    "S3": {
+     "conflict": false,
+     "new_errors": [],
+     "new_warnings": [],
+     "new_duplicates": {
+      "id": [],
+      "doi": [],
+      "arxiv": []
+     },
+     "hidden_duplicate": false,
+     "ids_equal_resolution": true,
+     "ids_extra": [],
+     "ids_missing": []
+    }
+   },
+   "md": {
+    "M0": {
+     "conflict": true
+    },
+    "M1": {
+     "conflict": false,
+     "new_errors": []
+    }
+   }
+  },
+  {
+   "commit": "f8fb48d189",
+   "bases": 1,
+   "sources": {
+    "S0": {
+     "conflict": true
+    },
+    "S3": {
+     "conflict": false,
+     "new_errors": [],
+     "new_warnings": [],
+     "new_duplicates": {
+      "id": [],
+      "doi": [],
+      "arxiv": []
+     },
+     "hidden_duplicate": false,
+     "ids_equal_resolution": true,
+     "ids_extra": [],
+     "ids_missing": []
+    }
+   },
+   "md": {
+    "M0": {
+     "conflict": true
+    },
+    "M1": {
+     "conflict": false,
+     "new_errors": []
+    }
+   }
+  },
+  {
+   "commit": "8962f62c6c",
+   "bases": 1,
+   "sources": {
+    "S0": {
+     "conflict": true
+    },
+    "S3": {
+     "conflict": false,
+     "new_errors": [],
+     "new_warnings": [],
+     "new_duplicates": {
+      "id": [],
+      "doi": [],
+      "arxiv": []
+     },
+     "hidden_duplicate": false,
+     "ids_equal_resolution": true,
+     "ids_extra": [],
+     "ids_missing": []
+    }
+   },
+   "md": {
+    "M0": {
+     "conflict": true
+    },
+    "M1": {
+     "conflict": false,
+     "new_errors": []
+    }
+   }
+  },
+  {
+   "commit": "42311ba92e",
+   "bases": 2,
+   "sources": {
+    "S0": {
+     "conflict": true
+    },
+    "S3": {
+     "conflict": false,
+     "new_errors": [],
+     "new_warnings": [],
+     "new_duplicates": {
+      "id": [],
+      "doi": [],
+      "arxiv": []
+     },
+     "hidden_duplicate": false,
+     "ids_equal_resolution": true,
+     "ids_extra": [],
+     "ids_missing": []
+    }
+   },
+   "md": {
+    "M0": {
+     "conflict": true
+    },
+    "M1": {
+     "conflict": false,
+     "new_errors": []
+    }
+   }
+  },
+  {
+   "commit": "8cb41434e0",
+   "bases": 1,
+   "sources": {
+    "S0": {
+     "conflict": true
+    },
+    "S3": {
+     "conflict": false,
+     "new_errors": [],
+     "new_warnings": [],
+     "new_duplicates": {
+      "id": [],
+      "doi": [],
+      "arxiv": []
+     },
+     "hidden_duplicate": false,
+     "ids_equal_resolution": true,
+     "ids_extra": [],
+     "ids_missing": []
+    }
+   },
+   "md": {
+    "M0": {
+     "conflict": true
+    },
+    "M1": {
+     "conflict": false,
+     "new_errors": []
+    }
+   }
+  },
+  {
+   "commit": "0df307307e",
+   "bases": 1,
+   "sources": {
+    "S0": {
+     "conflict": true
+    },
+    "S3": {
+     "conflict": false,
+     "new_errors": [],
+     "new_warnings": [],
+     "new_duplicates": {
+      "id": [],
+      "doi": [],
+      "arxiv": []
+     },
+     "hidden_duplicate": false,
+     "ids_equal_resolution": true,
+     "ids_extra": [],
+     "ids_missing": []
+    }
+   },
+   "md": {
+    "M0": {
+     "conflict": true
+    },
+    "M1": {
+     "conflict": false,
+     "new_errors": []
+    }
+   }
+  },
+  {
+   "commit": "f297ed3ded",
+   "bases": 1,
+   "sources": {
+    "S0": {
+     "conflict": true
+    },
+    "S3": {
+     "conflict": false,
+     "new_errors": [],
+     "new_warnings": [],
+     "new_duplicates": {
+      "id": [],
+      "doi": [],
+      "arxiv": []
+     },
+     "hidden_duplicate": false,
+     "ids_equal_resolution": true,
+     "ids_extra": [],
+     "ids_missing": []
+    }
+   }
+  },
+  {
+   "commit": "18ea2adbdf",
+   "bases": 1,
+   "sources": {
+    "S0": {
+     "conflict": true
+    },
+    "S3": {
+     "conflict": false,
+     "new_errors": [],
+     "new_warnings": [],
+     "new_duplicates": {
+      "id": [],
+      "doi": [],
+      "arxiv": []
+     },
+     "hidden_duplicate": false,
+     "ids_equal_resolution": true,
+     "ids_extra": [],
+     "ids_missing": []
+    }
+   },
+   "md": {
+    "M0": {
+     "conflict": true
+    },
+    "M1": {
+     "conflict": false,
+     "new_errors": []
+    }
+   }
+  },
+  {
+   "commit": "aafb0b3ce8",
+   "bases": 1,
+   "sources": {
+    "S0": {
+     "conflict": true
+    },
+    "S3": {
+     "conflict": false,
+     "new_errors": [],
+     "new_warnings": [],
+     "new_duplicates": {
+      "id": [],
+      "doi": [],
+      "arxiv": []
+     },
+     "hidden_duplicate": false,
+     "ids_equal_resolution": true,
+     "ids_extra": [],
+     "ids_missing": []
+    }
+   },
+   "md": {
+    "M0": {
+     "conflict": true
+    },
+    "M1": {
+     "conflict": false,
+     "new_errors": []
+    }
+   }
+  },
+  {
+   "commit": "768aa6d104",
+   "bases": 1,
+   "sources": {
+    "S0": {
+     "conflict": true
+    },
+    "S3": {
+     "conflict": false,
+     "new_errors": [],
+     "new_warnings": [],
+     "new_duplicates": {
+      "id": [],
+      "doi": [],
+      "arxiv": []
+     },
+     "hidden_duplicate": false,
+     "ids_equal_resolution": true,
+     "ids_extra": [],
+     "ids_missing": []
+    }
+   }
+  },
+  {
+   "commit": "1ad61ec643",
+   "bases": 1,
+   "sources": {
+    "S0": {
+     "conflict": true
+    },
+    "S3": {
+     "conflict": false,
+     "new_errors": [],
+     "new_warnings": [],
+     "new_duplicates": {
+      "id": [],
+      "doi": [],
+      "arxiv": []
+     },
+     "hidden_duplicate": false,
+     "ids_equal_resolution": true,
+     "ids_extra": [],
+     "ids_missing": []
+    }
+   },
+   "md": {
+    "M0": {
+     "conflict": true
+    },
+    "M1": {
+     "conflict": false,
+     "new_errors": []
+    }
+   }
+  },
+  {
+   "commit": "f970bb7e80",
+   "bases": 1,
+   "sources": {
+    "S0": {
+     "conflict": true
+    },
+    "S3": {
+     "conflict": false,
+     "new_errors": [],
+     "new_warnings": [],
+     "new_duplicates": {
+      "id": [],
+      "doi": [],
+      "arxiv": []
+     },
+     "hidden_duplicate": false,
+     "ids_equal_resolution": true,
+     "ids_extra": [],
+     "ids_missing": []
+    }
+   },
+   "md": {
+    "M0": {
+     "conflict": true
+    },
+    "M1": {
+     "conflict": false,
+     "new_errors": []
+    }
+   }
+  },
+  {
+   "commit": "4c5131cf38",
+   "bases": 1,
+   "sources": {
+    "S0": {
+     "conflict": true
+    },
+    "S3": {
+     "conflict": false,
+     "new_errors": [],
+     "new_warnings": [
+      "sources.similar_title \"text scaling windows apps\" (2022) in S694 (sources/S694.json) and S712 (sources/S712.json)"
+     ],
+     "new_duplicates": {
+      "id": [],
+      "doi": [],
+      "arxiv": []
+     },
+     "hidden_duplicate": false,
+     "ids_equal_resolution": true,
+     "ids_extra": [],
+     "ids_missing": []
+    }
+   },
+   "md": {
+    "M0": {
+     "conflict": true
+    },
+    "M1": {
+     "conflict": false,
+     "new_errors": []
+    }
+   }
+  },
+  {
+   "commit": "4ad4b2795e",
+   "bases": 1,
+   "sources": {
+    "S0": {
+     "conflict": true
+    },
+    "S3": {
+     "conflict": false,
+     "new_errors": [],
+     "new_warnings": [],
+     "new_duplicates": {
+      "id": [],
+      "doi": [],
+      "arxiv": []
+     },
+     "hidden_duplicate": false,
+     "ids_equal_resolution": true,
+     "ids_extra": [],
+     "ids_missing": []
+    }
+   },
+   "md": {
+    "M0": {
+     "conflict": true
+    },
+    "M1": {
+     "conflict": false,
+     "new_errors": []
+    }
+   }
+  },
+  {
+   "commit": "10f0344374",
+   "bases": 1,
+   "sources": {
+    "S0": {
+     "conflict": true
+    },
+    "S3": {
+     "conflict": false,
+     "new_errors": [],
+     "new_warnings": [],
+     "new_duplicates": {
+      "id": [],
+      "doi": [],
+      "arxiv": []
+     },
+     "hidden_duplicate": false,
+     "ids_equal_resolution": true,
+     "ids_extra": [],
+     "ids_missing": []
+    }
+   }
+  },
+  {
+   "commit": "9ff33a36a9",
+   "bases": 1,
+   "sources": {
+    "S0": {
+     "conflict": true
+    },
+    "S3": {
+     "conflict": false,
+     "new_errors": [],
+     "new_warnings": [],
+     "new_duplicates": {
+      "id": [],
+      "doi": [],
+      "arxiv": []
+     },
+     "hidden_duplicate": false,
+     "ids_equal_resolution": true,
+     "ids_extra": [],
+     "ids_missing": []
+    }
+   },
+   "md": {
+    "M0": {
+     "conflict": true
+    },
+    "M1": {
+     "conflict": false,
+     "new_errors": []
+    }
+   }
+  },
+  {
+   "commit": "aa8fa4f0cb",
+   "bases": 1,
+   "sources": {
+    "S0": {
+     "conflict": true
+    },
+    "S3": {
+     "conflict": false,
+     "new_errors": [],
+     "new_warnings": [],
+     "new_duplicates": {
+      "id": [],
+      "doi": [],
+      "arxiv": []
+     },
+     "hidden_duplicate": false,
+     "ids_equal_resolution": true,
+     "ids_extra": [],
+     "ids_missing": []
+    }
+   }
+  },
+  {
+   "commit": "c0905970fd",
+   "bases": 1,
+   "sources": {
+    "S0": {
+     "conflict": true
+    },
+    "S3": {
+     "conflict": false,
+     "new_errors": [],
+     "new_warnings": [],
+     "new_duplicates": {
+      "id": [],
+      "doi": [],
+      "arxiv": []
+     },
+     "hidden_duplicate": false,
+     "ids_equal_resolution": true,
+     "ids_extra": [],
+     "ids_missing": []
+    }
+   }
+  },
+  {
+   "commit": "7198360f28",
+   "bases": 1,
+   "sources": {
+    "S0": {
+     "conflict": true
+    },
+    "S3": {
+     "conflict": false,
+     "new_errors": [],
+     "new_warnings": [],
+     "new_duplicates": {
+      "id": [],
+      "doi": [],
+      "arxiv": []
+     },
+     "hidden_duplicate": false,
+     "ids_equal_resolution": true,
+     "ids_extra": [],
+     "ids_missing": []
+    }
+   },
+   "md": {
+    "M0": {
+     "conflict": true
+    },
+    "M1": {
+     "conflict": false,
+     "new_errors": []
+    }
+   }
+  },
+  {
+   "commit": "eb4cdcb7df",
+   "bases": 1,
+   "sources": {
+    "S0": {
+     "conflict": true
+    },
+    "S3": {
+     "conflict": false,
+     "new_errors": [],
+     "new_warnings": [],
+     "new_duplicates": {
+      "id": [],
+      "doi": [],
+      "arxiv": []
+     },
+     "hidden_duplicate": false,
+     "ids_equal_resolution": true,
+     "ids_extra": [],
+     "ids_missing": []
+    }
+   },
+   "md": {
+    "M0": {
+     "conflict": true
+    },
+    "M1": {
+     "conflict": false,
+     "new_errors": []
+    }
+   }
+  },
+  {
+   "commit": "5363444063",
+   "bases": 1,
+   "sources": {
+    "S0": {
+     "conflict": true
+    },
+    "S3": {
+     "conflict": false,
+     "new_errors": [],
+     "new_warnings": [],
+     "new_duplicates": {
+      "id": [],
+      "doi": [],
+      "arxiv": []
+     },
+     "hidden_duplicate": false,
+     "ids_equal_resolution": true,
+     "ids_extra": [],
+     "ids_missing": []
+    }
+   },
+   "md": {
+    "M0": {
+     "conflict": true
+    },
+    "M1": {
+     "conflict": false,
+     "new_errors": []
+    }
+   }
+  },
+  {
+   "commit": "8be7a95103",
+   "bases": 1,
+   "sources": {
+    "S0": {
+     "conflict": true
+    },
+    "S3": {
+     "conflict": false,
+     "new_errors": [],
+     "new_warnings": [],
+     "new_duplicates": {
+      "id": [],
+      "doi": [],
+      "arxiv": []
+     },
+     "hidden_duplicate": false,
+     "ids_equal_resolution": true,
+     "ids_extra": [],
+     "ids_missing": []
+    }
+   },
+   "md": {
+    "M0": {
+     "conflict": true
+    },
+    "M1": {
+     "conflict": false,
+     "new_errors": []
+    }
+   }
+  },
+  {
+   "commit": "9329963281",
+   "bases": 1,
+   "sources": {
+    "S0": {
+     "conflict": true
+    },
+    "S3": {
+     "conflict": false,
+     "new_errors": [],
+     "new_warnings": [],
+     "new_duplicates": {
+      "id": [],
+      "doi": [],
+      "arxiv": []
+     },
+     "hidden_duplicate": false,
+     "ids_equal_resolution": true,
+     "ids_extra": [],
+     "ids_missing": []
+    }
+   },
+   "md": {
+    "M0": {
+     "conflict": true
+    },
+    "M1": {
+     "conflict": false,
+     "new_errors": []
+    }
+   }
+  },
+  {
+   "commit": "8dfa43926c",
+   "bases": 1,
+   "sources": {
+    "S0": {
+     "conflict": true
+    },
+    "S3": {
+     "conflict": false,
+     "new_errors": [],
+     "new_warnings": [],
+     "new_duplicates": {
+      "id": [],
+      "doi": [],
+      "arxiv": []
+     },
+     "hidden_duplicate": false,
+     "ids_equal_resolution": true,
+     "ids_extra": [],
+     "ids_missing": []
+    }
+   },
+   "md": {
+    "M0": {
+     "conflict": true
+    },
+    "M1": {
+     "conflict": false,
+     "new_errors": []
+    }
+   }
+  },
+  {
+   "commit": "d6ad356d49",
+   "bases": 1,
+   "sources": {
+    "S0": {
+     "conflict": true
+    },
+    "S3": {
+     "conflict": false,
+     "new_errors": [],
+     "new_warnings": [],
+     "new_duplicates": {
+      "id": [],
+      "doi": [],
+      "arxiv": []
+     },
+     "hidden_duplicate": false,
+     "ids_equal_resolution": true,
+     "ids_extra": [],
+     "ids_missing": []
+    }
+   },
+   "md": {
+    "M0": {
+     "conflict": true
+    },
+    "M1": {
+     "conflict": false,
+     "new_errors": []
+    }
+   }
+  },
+  {
+   "commit": "0ee35970b5",
+   "bases": 1,
+   "sources": {
+    "S0": {
+     "conflict": true
+    },
+    "S3": {
+     "conflict": false,
+     "new_errors": [],
+     "new_warnings": [],
+     "new_duplicates": {
+      "id": [],
+      "doi": [],
+      "arxiv": []
+     },
+     "hidden_duplicate": false,
+     "ids_equal_resolution": true,
+     "ids_extra": [],
+     "ids_missing": []
+    }
+   },
+   "md": {
+    "M0": {
+     "conflict": true
+    },
+    "M1": {
+     "conflict": false,
+     "new_errors": []
+    }
+   }
+  },
+  {
+   "commit": "e50243b138",
+   "bases": 1,
+   "sources": {
+    "S0": {
+     "conflict": true
+    },
+    "S3": {
+     "conflict": false,
+     "new_errors": [],
+     "new_warnings": [],
+     "new_duplicates": {
+      "id": [],
+      "doi": [],
+      "arxiv": []
+     },
+     "hidden_duplicate": false,
+     "ids_equal_resolution": true,
+     "ids_extra": [],
+     "ids_missing": []
+    }
+   },
+   "md": {
+    "M0": {
+     "conflict": true
+    },
+    "M1": {
+     "conflict": false,
+     "new_errors": []
+    }
+   }
+  },
+  {
+   "commit": "b2ac018273",
+   "bases": 1,
+   "sources": {
+    "S0": {
+     "conflict": true
+    },
+    "S3": {
+     "conflict": false,
+     "new_errors": [],
+     "new_warnings": [],
+     "new_duplicates": {
+      "id": [],
+      "doi": [],
+      "arxiv": []
+     },
+     "hidden_duplicate": false,
+     "ids_equal_resolution": true,
+     "ids_extra": [],
+     "ids_missing": []
+    }
+   },
+   "md": {
+    "M0": {
+     "conflict": true
+    },
+    "M1": {
+     "conflict": false,
+     "new_errors": []
+    }
+   }
+  },
+  {
+   "commit": "3517b8cde3",
+   "bases": 1,
+   "sources": {
+    "S0": {
+     "conflict": true
+    },
+    "S3": {
+     "conflict": false,
+     "new_errors": [],
+     "new_warnings": [],
+     "new_duplicates": {
+      "id": [],
+      "doi": [],
+      "arxiv": []
+     },
+     "hidden_duplicate": false,
+     "ids_equal_resolution": true,
+     "ids_extra": [],
+     "ids_missing": []
+    }
+   },
+   "md": {
+    "M0": {
+     "conflict": true
+    },
+    "M1": {
+     "conflict": false,
+     "new_errors": []
+    }
+   }
+  },
+  {
+   "commit": "ff188bad98",
+   "bases": 1,
+   "sources": {
+    "S0": {
+     "conflict": true
+    },
+    "S3": {
+     "conflict": true,
+     "paths": [
+      "register/sources/S810.json",
+      "register/sources/S811.json",
+      "register/sources/S812.json",
+      "register/sources/S813.json",
+      "register/sources/S814.json"
+     ],
+     "add_add": 5
+    }
+   }
+  },
+  {
+   "commit": "93b8cb59d3",
+   "bases": 1,
+   "sources": {
+    "S0": {
+     "conflict": true
+    },
+    "S3": {
+     "conflict": false,
+     "new_errors": [],
+     "new_warnings": [],
+     "new_duplicates": {
+      "id": [],
+      "doi": [],
+      "arxiv": []
+     },
+     "hidden_duplicate": false,
+     "ids_equal_resolution": true,
+     "ids_extra": [],
+     "ids_missing": []
+    }
+   },
+   "md": {
+    "M0": {
+     "conflict": true
+    },
+    "M1": {
+     "conflict": false,
+     "new_errors": []
+    }
+   }
+  },
+  {
+   "commit": "48d4d01d82",
+   "bases": 1,
+   "sources": {
+    "S0": {
+     "conflict": true
+    },
+    "S3": {
+     "conflict": false,
+     "new_errors": [],
+     "new_warnings": [],
+     "new_duplicates": {
+      "id": [],
+      "doi": [],
+      "arxiv": []
+     },
+     "hidden_duplicate": false,
+     "ids_equal_resolution": true,
+     "ids_extra": [],
+     "ids_missing": []
+    }
+   },
+   "md": {
+    "M0": {
+     "conflict": true
+    },
+    "M1": {
+     "conflict": false,
+     "new_errors": []
+    }
+   }
+  },
+  {
+   "commit": "70754fb976",
+   "bases": 1,
+   "sources": {
+    "S0": {
+     "conflict": true
+    },
+    "S3": {
+     "conflict": true,
+     "paths": [
+      "register/sources/S800.json",
+      "register/sources/S801.json",
+      "register/sources/S802.json",
+      "register/sources/S803.json",
+      "register/sources/S804.json"
+     ],
+     "add_add": 5
+    }
+   },
+   "md": {
+    "M0": {
+     "conflict": true
+    },
+    "M1": {
+     "conflict": false,
+     "new_errors": [
+      "register.duplicate_entry S800 at ",
+      "register.duplicate_entry S801 at ",
+      "register.duplicate_entry S802 at ",
+      "register.duplicate_entry S803 at ",
+      "register.duplicate_entry S804 at "
+     ]
+    }
+   }
+  },
+  {
+   "commit": "85f396e786",
+   "bases": 1,
+   "sources": {
+    "S0": {
+     "conflict": true
+    },
+    "S3": {
+     "conflict": false,
+     "new_errors": [],
+     "new_warnings": [],
+     "new_duplicates": {
+      "id": [],
+      "doi": [],
+      "arxiv": []
+     },
+     "hidden_duplicate": false,
+     "ids_equal_resolution": true,
+     "ids_extra": [],
+     "ids_missing": []
+    }
+   },
+   "md": {
+    "M0": {
+     "conflict": true
+    },
+    "M1": {
+     "conflict": false,
+     "new_errors": []
+    }
+   }
+  },
+  {
+   "commit": "3a8eaa0490",
+   "bases": 1,
+   "sources": {
+    "S0": {
+     "conflict": true
+    },
+    "S3": {
+     "conflict": false,
+     "new_errors": [],
+     "new_warnings": [],
+     "new_duplicates": {
+      "id": [],
+      "doi": [],
+      "arxiv": []
+     },
+     "hidden_duplicate": false,
+     "ids_equal_resolution": true,
+     "ids_extra": [],
+     "ids_missing": []
+    }
+   },
+   "md": {
+    "M0": {
+     "conflict": true
+    },
+    "M1": {
+     "conflict": false,
+     "new_errors": []
+    }
+   }
+  },
+  {
+   "commit": "6ed749e0be",
+   "bases": 1,
+   "sources": {
+    "S0": {
+     "conflict": true
+    },
+    "S3": {
+     "conflict": false,
+     "new_errors": [],
+     "new_warnings": [],
+     "new_duplicates": {
+      "id": [],
+      "doi": [],
+      "arxiv": []
+     },
+     "hidden_duplicate": false,
+     "ids_equal_resolution": true,
+     "ids_extra": [],
+     "ids_missing": []
+    }
+   },
+   "md": {
+    "M0": {
+     "conflict": true
+    },
+    "M1": {
+     "conflict": false,
+     "new_errors": []
+    }
+   }
+  },
+  {
+   "commit": "d65d321fe0",
+   "bases": 1,
+   "sources": {
+    "S0": {
+     "conflict": true
+    },
+    "S3": {
+     "conflict": false,
+     "new_errors": [],
+     "new_warnings": [],
+     "new_duplicates": {
+      "id": [],
+      "doi": [],
+      "arxiv": []
+     },
+     "hidden_duplicate": false,
+     "ids_equal_resolution": true,
+     "ids_extra": [],
+     "ids_missing": []
+    }
+   },
+   "md": {
+    "M0": {
+     "conflict": true
+    },
+    "M1": {
+     "conflict": false,
+     "new_errors": []
+    }
+   }
+  },
+  {
+   "commit": "0fa2801897",
+   "bases": 1,
+   "sources": {
+    "S0": {
+     "conflict": true
+    },
+    "S3": {
+     "conflict": false,
+     "new_errors": [],
+     "new_warnings": [],
+     "new_duplicates": {
+      "id": [],
+      "doi": [],
+      "arxiv": []
+     },
+     "hidden_duplicate": false,
+     "ids_equal_resolution": true,
+     "ids_extra": [],
+     "ids_missing": []
+    }
+   }
+  },
+  {
+   "commit": "557d3a63ae",
+   "bases": 1,
+   "sources": {
+    "S0": {
+     "conflict": true
+    },
+    "S3": {
+     "conflict": false,
+     "new_errors": [],
+     "new_warnings": [],
+     "new_duplicates": {
+      "id": [],
+      "doi": [],
+      "arxiv": []
+     },
+     "hidden_duplicate": false,
+     "ids_equal_resolution": true,
+     "ids_extra": [],
+     "ids_missing": []
+    }
+   }
+  },
+  {
+   "commit": "109dd8bb2f",
+   "bases": 1,
+   "sources": {
+    "S0": {
+     "conflict": true
+    },
+    "S3": {
+     "conflict": false,
+     "new_errors": [],
+     "new_warnings": [],
+     "new_duplicates": {
+      "id": [],
+      "doi": [],
+      "arxiv": []
+     },
+     "hidden_duplicate": false,
+     "ids_equal_resolution": true,
+     "ids_extra": [],
+     "ids_missing": []
+    }
+   },
+   "md": {
+    "M0": {
+     "conflict": true
+    },
+    "M1": {
+     "conflict": false,
+     "new_errors": []
+    }
+   }
+  },
+  {
+   "commit": "e1f0557eee",
+   "bases": 1,
+   "sources": {
+    "S0": {
+     "conflict": true
+    },
+    "S3": {
+     "conflict": false,
+     "new_errors": [],
+     "new_warnings": [],
+     "new_duplicates": {
+      "id": [],
+      "doi": [],
+      "arxiv": []
+     },
+     "hidden_duplicate": false,
+     "ids_equal_resolution": true,
+     "ids_extra": [],
+     "ids_missing": []
+    }
+   },
+   "md": {
+    "M0": {
+     "conflict": true
+    },
+    "M1": {
+     "conflict": false,
+     "new_errors": []
+    }
+   }
+  },
+  {
+   "commit": "d1a28a6f4e",
+   "bases": 1,
+   "sources": {
+    "S0": {
+     "conflict": true
+    },
+    "S3": {
+     "conflict": false,
+     "new_errors": [],
+     "new_warnings": [],
+     "new_duplicates": {
+      "id": [],
+      "doi": [],
+      "arxiv": []
+     },
+     "hidden_duplicate": false,
+     "ids_equal_resolution": true,
+     "ids_extra": [],
+     "ids_missing": []
+    }
+   },
+   "md": {
+    "M0": {
+     "conflict": true
+    },
+    "M1": {
+     "conflict": false,
+     "new_errors": []
+    }
+   }
+  },
+  {
+   "commit": "8cfcd96f91",
+   "bases": 1,
+   "sources": {
+    "S0": {
+     "conflict": true
+    },
+    "S3": {
+     "conflict": false,
+     "new_errors": [],
+     "new_warnings": [],
+     "new_duplicates": {
+      "id": [],
+      "doi": [],
+      "arxiv": []
+     },
+     "hidden_duplicate": false,
+     "ids_equal_resolution": true,
+     "ids_extra": [],
+     "ids_missing": []
+    }
+   },
+   "md": {
+    "M0": {
+     "conflict": true
+    },
+    "M1": {
+     "conflict": false,
+     "new_errors": []
+    }
+   }
+  },
+  {
+   "commit": "0ae22bf28f",
+   "bases": 1,
+   "sources": {
+    "S0": {
+     "conflict": true
+    },
+    "S3": {
+     "conflict": false,
+     "new_errors": [],
+     "new_warnings": [],
+     "new_duplicates": {
+      "id": [],
+      "doi": [],
+      "arxiv": []
+     },
+     "hidden_duplicate": false,
+     "ids_equal_resolution": true,
+     "ids_extra": [],
+     "ids_missing": []
+    }
+   }
+  },
+  {
+   "commit": "8c23176229",
+   "bases": 1,
+   "sources": {
+    "S0": {
+     "conflict": true
+    },
+    "S3": {
+     "conflict": false,
+     "new_errors": [],
+     "new_warnings": [],
+     "new_duplicates": {
+      "id": [],
+      "doi": [],
+      "arxiv": []
+     },
+     "hidden_duplicate": false,
+     "ids_equal_resolution": true,
+     "ids_extra": [],
+     "ids_missing": []
+    }
+   }
+  },
+  {
+   "commit": "98f72ee380",
+   "bases": 1,
+   "sources": {
+    "S0": {
+     "conflict": true
+    },
+    "S3": {
+     "conflict": false,
+     "new_errors": [],
+     "new_warnings": [],
+     "new_duplicates": {
+      "id": [],
+      "doi": [],
+      "arxiv": []
+     },
+     "hidden_duplicate": false,
+     "ids_equal_resolution": true,
+     "ids_extra": [],
+     "ids_missing": []
+    }
+   }
+  },
+  {
+   "commit": "57b8d2ba08",
+   "bases": 1,
+   "sources": {
+    "S0": {
+     "conflict": true
+    },
+    "S3": {
+     "conflict": false,
+     "new_errors": [],
+     "new_warnings": [],
+     "new_duplicates": {
+      "id": [],
+      "doi": [],
+      "arxiv": []
+     },
+     "hidden_duplicate": false,
+     "ids_equal_resolution": true,
+     "ids_extra": [],
+     "ids_missing": []
+    }
+   },
+   "md": {
+    "M0": {
+     "conflict": true
+    },
+    "M1": {
+     "conflict": false,
+     "new_errors": []
+    }
+   }
+  },
+  {
+   "commit": "effedfdc63",
+   "bases": 1,
+   "sources": {
+    "S0": {
+     "conflict": true
+    },
+    "S3": {
+     "conflict": false,
+     "new_errors": [],
+     "new_warnings": [],
+     "new_duplicates": {
+      "id": [],
+      "doi": [],
+      "arxiv": []
+     },
+     "hidden_duplicate": false,
+     "ids_equal_resolution": true,
+     "ids_extra": [],
+     "ids_missing": []
+    }
+   },
+   "md": {
+    "M0": {
+     "conflict": true
+    },
+    "M1": {
+     "conflict": false,
+     "new_errors": []
+    }
+   }
+  },
+  {
+   "commit": "d9d15feb6c",
+   "bases": 1,
+   "sources": {
+    "S0": {
+     "conflict": true
+    },
+    "S3": {
+     "conflict": false,
+     "new_errors": [],
+     "new_warnings": [],
+     "new_duplicates": {
+      "id": [],
+      "doi": [],
+      "arxiv": []
+     },
+     "hidden_duplicate": false,
+     "ids_equal_resolution": true,
+     "ids_extra": [],
+     "ids_missing": []
+    }
+   },
+   "md": {
+    "M0": {
+     "conflict": true
+    },
+    "M1": {
+     "conflict": false,
+     "new_errors": []
+    }
+   }
+  },
+  {
+   "commit": "ec4988b286",
+   "bases": 1,
+   "sources": {
+    "S0": {
+     "conflict": true
+    },
+    "S3": {
+     "conflict": false,
+     "new_errors": [],
+     "new_warnings": [],
+     "new_duplicates": {
+      "id": [],
+      "doi": [],
+      "arxiv": []
+     },
+     "hidden_duplicate": false,
+     "ids_equal_resolution": true,
+     "ids_extra": [],
+     "ids_missing": []
+    }
+   },
+   "md": {
+    "M0": {
+     "conflict": true
+    },
+    "M1": {
+     "conflict": false,
+     "new_errors": []
+    }
+   }
+  },
+  {
+   "commit": "c8b31c5fda",
+   "bases": 1,
+   "sources": {
+    "S0": {
+     "conflict": true
+    },
+    "S3": {
+     "conflict": false,
+     "new_errors": [],
+     "new_warnings": [],
+     "new_duplicates": {
+      "id": [],
+      "doi": [],
+      "arxiv": []
+     },
+     "hidden_duplicate": false,
+     "ids_equal_resolution": true,
+     "ids_extra": [],
+     "ids_missing": []
+    }
+   },
+   "md": {
+    "M0": {
+     "conflict": true
+    },
+    "M1": {
+     "conflict": false,
+     "new_errors": []
+    }
+   }
+  },
+  {
+   "commit": "8749f681d2",
+   "bases": 1,
+   "sources": {
+    "S0": {
+     "conflict": true
+    },
+    "S3": {
+     "conflict": false,
+     "new_errors": [],
+     "new_warnings": [],
+     "new_duplicates": {
+      "id": [],
+      "doi": [],
+      "arxiv": []
+     },
+     "hidden_duplicate": false,
+     "ids_equal_resolution": true,
+     "ids_extra": [],
+     "ids_missing": []
+    }
+   },
+   "md": {
+    "M0": {
+     "conflict": true
+    },
+    "M1": {
+     "conflict": false,
+     "new_errors": []
+    }
+   }
+  },
+  {
+   "commit": "42185f2c18",
+   "bases": 1,
+   "sources": {
+    "S0": {
+     "conflict": true
+    },
+    "S3": {
+     "conflict": false,
+     "new_errors": [],
+     "new_warnings": [],
+     "new_duplicates": {
+      "id": [],
+      "doi": [],
+      "arxiv": []
+     },
+     "hidden_duplicate": false,
+     "ids_equal_resolution": true,
+     "ids_extra": [],
+     "ids_missing": []
+    }
+   },
+   "md": {
+    "M0": {
+     "conflict": true
+    },
+    "M1": {
+     "conflict": false,
+     "new_errors": []
+    }
+   }
+  },
+  {
+   "commit": "fc265cbf19",
+   "bases": 1,
+   "sources": {
+    "S0": {
+     "conflict": true
+    },
+    "S3": {
+     "conflict": false,
+     "new_errors": [],
+     "new_warnings": [],
+     "new_duplicates": {
+      "id": [],
+      "doi": [],
+      "arxiv": []
+     },
+     "hidden_duplicate": false,
+     "ids_equal_resolution": true,
+     "ids_extra": [],
+     "ids_missing": []
+    }
+   },
+   "md": {
+    "M0": {
+     "conflict": true
+    },
+    "M1": {
+     "conflict": false,
+     "new_errors": []
+    }
+   }
+  },
+  {
+   "commit": "b96bf4ebe4",
+   "bases": 1,
+   "sources": {
+    "S0": {
+     "conflict": true
+    },
+    "S3": {
+     "conflict": false,
+     "new_errors": [],
+     "new_warnings": [],
+     "new_duplicates": {
+      "id": [],
+      "doi": [],
+      "arxiv": []
+     },
+     "hidden_duplicate": false,
+     "ids_equal_resolution": true,
+     "ids_extra": [],
+     "ids_missing": []
+    }
+   },
+   "md": {
+    "M0": {
+     "conflict": true
+    },
+    "M1": {
+     "conflict": false,
+     "new_errors": []
+    }
+   }
+  },
+  {
+   "commit": "a0a90ebc0b",
+   "bases": 1,
+   "sources": {
+    "S0": {
+     "conflict": true
+    },
+    "S3": {
+     "conflict": false,
+     "new_errors": [],
+     "new_warnings": [],
+     "new_duplicates": {
+      "id": [],
+      "doi": [],
+      "arxiv": []
+     },
+     "hidden_duplicate": false,
+     "ids_equal_resolution": true,
+     "ids_extra": [],
+     "ids_missing": []
+    }
+   },
+   "md": {
+    "M0": {
+     "conflict": true
+    },
+    "M1": {
+     "conflict": false,
+     "new_errors": []
+    }
+   }
+  },
+  {
+   "commit": "aa42cac6d3",
+   "bases": 1,
+   "sources": {
+    "S0": {
+     "conflict": true
+    },
+    "S3": {
+     "conflict": false,
+     "new_errors": [],
+     "new_warnings": [],
+     "new_duplicates": {
+      "id": [],
+      "doi": [],
+      "arxiv": []
+     },
+     "hidden_duplicate": false,
+     "ids_equal_resolution": true,
+     "ids_extra": [],
+     "ids_missing": []
+    }
+   }
+  },
+  {
+   "commit": "38c9b2d157",
+   "bases": 1,
+   "sources": {
+    "S0": {
+     "conflict": true
+    },
+    "S3": {
+     "conflict": false,
+     "new_errors": [],
+     "new_warnings": [],
+     "new_duplicates": {
+      "id": [],
+      "doi": [],
+      "arxiv": []
+     },
+     "hidden_duplicate": false,
+     "ids_equal_resolution": true,
+     "ids_extra": [],
+     "ids_missing": []
+    }
+   }
+  },
+  {
+   "commit": "89aa5f8bf7",
+   "bases": 1,
+   "sources": {
+    "S0": {
+     "conflict": true
+    },
+    "S3": {
+     "conflict": true,
+     "paths": [
+      "register/feature-map/MG-587.json",
+      "register/feature-map/MG-588.json"
+     ],
+     "add_add": 2
+    }
+   },
+   "md": {
+    "M0": {
+     "conflict": true
+    },
+    "M1": {
+     "conflict": false,
+     "new_errors": []
+    }
+   }
+  },
+  {
+   "commit": "62370c57fa",
+   "bases": 1,
+   "sources": {
+    "S0": {
+     "conflict": true
+    },
+    "S3": {
+     "conflict": true,
+     "paths": [
+      "register/feature-map/MG-589.json",
+      "register/feature-map/MG-590.json",
+      "register/feature-map/MG-591.json"
+     ],
+     "add_add": 3
+    }
+   },
+   "md": {
+    "M0": {
+     "conflict": true
+    },
+    "M1": {
+     "conflict": false,
+     "new_errors": []
+    }
+   }
+  },
+  {
+   "commit": "d320c5959b",
+   "bases": 1,
+   "sources": {
+    "S0": {
+     "conflict": true
+    },
+    "S3": {
+     "conflict": true,
+     "paths": [
+      "register/feature-map/MG-595.json"
+     ],
+     "add_add": 1
+    }
+   },
+   "md": {
+    "M0": {
+     "conflict": true
+    },
+    "M1": {
+     "conflict": false,
+     "new_errors": []
+    }
+   }
+  }
+ ]
+}

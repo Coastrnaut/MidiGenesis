@@ -1,0 +1,24 @@
+{
+ "data_revision": "fc24fa1b3ec5e9866cad51fb10817fb62dc1747c",
+ "merges": 117,
+ "multi_base": 2,
+ "sources_replayed": 117,
+ "md_replayed": 91,
+ "S0_conflicts": 117,
+ "S3_conflicts": 7,
+ "S3_conflicts_all_add_add": true,
+ "S3_clean": 110,
+ "S3_clean_with_new_errors": 1,
+ "S3_clean_with_new_warnings": 2,
+ "S3_clean_with_new_duplicates": 1,
+ "S3_hidden_duplicates": 0,
+ "S3_ids_equal_resolution": 108,
+ "S3_ids_differ_from_resolution": [
+  "1ab485ec3a",
+  "9b27cf8cb9"
+ ],
+ "M0_conflicts": 91,
+ "M1_conflicts": 0,
+ "M1_clean_with_new_errors": 6
+}
+source register replay: S3 7/117 conflicts (limit 7), 0 hidden duplicates, M1 0/91 conflicts: OK
