@@ -38,6 +38,7 @@ def pre_extend_ledger() -> dict:
     d["features"] = [f for f in d["features"] if int(f["id"][3:]) <= 581]
     d.pop("round4", None)
     d.pop("round5", None)  # MG-612: the live ledger may already declare Round 5 (MG-612..MG-643)
+    d.pop("round6", None)  # MG-644: and Round 6 (MG-644..MG-827)
     # the live ledger may already point at a Round 4 feature; before the extend the current feature must be a
     # pre-Round-4 one
     if int(str(d.get("current", "MG-001"))[3:]) > 581:

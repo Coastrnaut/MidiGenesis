@@ -38,6 +38,7 @@ def pre_extend_ledger() -> dict:
     d = json.loads((ROOT / ".autonomy" / "ledger.json").read_text(encoding="utf-8"))
     d["features"] = [f for f in d["features"] if int(f["id"][3:]) <= 611]
     d.pop("round5", None)
+    d.pop("round6", None)  # MG-644: the live ledger may already declare Round 6 (MG-644..MG-827)
     if int(str(d.get("current", "MG-001"))[3:]) > 611:
         d["current"] = "MG-582"
     return d

@@ -51,6 +51,12 @@ ROUND5_OWNER_CHECKS (REAL-SONG-R5 mapped to MG-642; blind listening and the real
 stay owner-pending), the release hold and a Round 5 result. R13 applies to Round 5 owner checks too. The Round 4
 summary and every earlier section are unchanged.
 
+MG-644 extension: once the Round 5 plan is archived (docs/lab/engineering/rounds/archive/autocreator-round5.md), Round 5
+IDs (MG-612..MG-643) must be defined there and the active autocreator.md is the Round 6 plan. A ledger that declares
+`round6` widens the scope to MG-001..MG-827 (rounds 1..6, round-6 spec directories; the Round 5 row and summary stop at
+MG-643); without it the Round 6 plan entries are reported as planned, never as integrity errors. A Round 6 summary is
+MG-827's work (R6-060).
+
 This tool never contacts a network service, never creates tags or releases and never edits the ledger. It makes no
 claim about musical quality.
 """
@@ -85,6 +91,8 @@ ROUND3_ARCHIVE = "docs/lab/engineering/rounds/archive/autocreator-round3.md"
 ROUND4_FIRST = 582
 ROUND4_ARCHIVE = "docs/lab/engineering/rounds/archive/autocreator-round4.md"  # MG-612: Round 4 plan archived at the Round 5 activation
 ROUND5_FIRST = 612
+ROUND5_ARCHIVE = "docs/lab/engineering/rounds/archive/autocreator-round5.md"  # MG-644: Round 5 plan archived at the Round 6 activation
+ROUND6_FIRST = 644
 # MG-611: Round 4 owner amendments after MG-610 (owner chat 2026-12-02), as in scripts/ledger.py ROUND4_AMENDMENTS.
 ROUND4_AMENDMENTS = ("MG-611",)
 # MG-610: owner hands-on checks still open at the end of Round 4, each mapped to the ledger IDs whose real-validation
@@ -189,7 +197,9 @@ class Reconciler:
         archived4 = archived and (root / ROUND4_ARCHIVE).is_file()
         self.plan3 = ROUND3_ARCHIVE if archived else ACTIVE3
         self.plan4 = ROUND4_ARCHIVE if archived4 else (ACTIVE3 if archived else None)
-        self.plan5 = ACTIVE3 if archived4 else None
+        archived5 = archived4 and (root / ROUND5_ARCHIVE).is_file()
+        self.plan5 = ROUND5_ARCHIVE if archived5 else (ACTIVE3 if archived4 else None)
+        self.plan6 = ACTIVE3 if archived5 else None
         self.planned: list[str] = []
         self.errors: list[dict] = []
         self._hash: dict[str, str | None] = {}
@@ -225,6 +235,8 @@ class Reconciler:
                 texts[self.plan4] = read_text(self.root, self.plan4)
             if self.plan5:
                 texts[self.plan5] = read_text(self.root, self.plan5)
+            if self.plan6:
+                texts[self.plan6] = read_text(self.root, self.plan6)
         heads, rows, names = collections.Counter(), collections.Counter(), {}
         where: dict[str, set] = collections.defaultdict(set)
         for rel, text in texts.items():
@@ -238,7 +250,8 @@ class Reconciler:
             n = int(fid[3:])
             home = ARCHIVE if n < ROUND2_FIRST else (ACTIVE if n < ROUND3_FIRST else (
                 self.plan3 if not self.plan4 or n < ROUND4_FIRST else (
-                    self.plan4 if not self.plan5 or n < ROUND5_FIRST else self.plan5)))
+                    self.plan4 if not self.plan5 or n < ROUND5_FIRST else (
+                        self.plan5 if not self.plan6 or n < ROUND6_FIRST else self.plan6))))
             if heads[fid] != 1:
                 self.err("R1", fid, f"appears {heads[fid]} time(s) among plan feature definitions (expected 1)")
             elif where[fid] != {home}:
@@ -246,7 +259,7 @@ class Reconciler:
             if rows[fid] != 1:
                 self.err("R1", fid, f"appears {rows[fid]} time(s) in the plan feature tables (expected 1)")
         for fid in sorted((set(heads) | set(rows)) - set(self.expected)):
-            home = self.plan5 if self.plan5 and int(fid[3:]) >= ROUND5_FIRST else self.plan4
+            home = self.home_of_planned(int(fid[3:]))
             if (home and int(fid[3:]) > self.last and where.get(fid) == {home} and heads[fid] == 1
                     and rows[fid] == 1):
                 self.planned.append(fid)  # planned in its round's plan, not appended to the ledger yet
@@ -296,7 +309,20 @@ class Reconciler:
             self.last = r5["baseline_count"] + r5["new_count"]
             self.expected = [f"MG-{i:03d}" for i in range(1, self.last + 1)]
             self.declared = f"ledger round5: {r5['baseline_count']} + {r5['new_count']}"
+        r6 = d.get("round6")
+        if (self.last >= ROUND5_FIRST and isinstance(r6, dict) and isinstance(r6.get("baseline_count"), int)
+                and isinstance(r6.get("new_count"), int) and r6["baseline_count"] + r6["new_count"] > self.last):
+            # MG-644: Round 6 follows the 643 records of Rounds 1..5
+            self.last = r6["baseline_count"] + r6["new_count"]
+            self.expected = [f"MG-{i:03d}" for i in range(1, self.last + 1)]
+            self.declared = f"ledger round6: {r6['baseline_count']} + {r6['new_count']}"
         return d
+
+    def home_of_planned(self, n: int) -> str | None:
+        """The plan document that defines a planned (not yet appended) ID n of a later round."""
+        if self.plan6 and n >= ROUND6_FIRST:
+            return self.plan6
+        return self.plan5 if self.plan5 and n >= ROUND5_FIRST else self.plan4
 
     def ledger(self, names: dict[str, str], d: dict) -> list[dict]:
         feats = d["features"]
@@ -476,7 +502,7 @@ class Reconciler:
             extras["round5"] = self.round5_summary(feats)
         result = "fail" if self.errors else ("incomplete" if open_feats else "complete")
         for key, lo, hi, checks in (("round4", ROUND4_FIRST, self.r4_last(), ROUND4_OWNER_CHECKS),
-                                    ("round5", ROUND5_FIRST, self.last, ROUND5_OWNER_CHECKS)):
+                                    ("round5", ROUND5_FIRST, self.r5_last(), ROUND5_OWNER_CHECKS)):
             if extras is None or key not in extras:
                 continue
             rs = extras[key]
@@ -505,12 +531,13 @@ class Reconciler:
             if self.last >= ROUND4_FIRST:
                 rep["spec_dirs"]["round4"] = sum(dirs[i] for i in self.expected[ROUND4_FIRST - 1:self.r4_last()])
             if self.last >= ROUND5_FIRST:
-                rep["spec_dirs"]["round5"] = sum(dirs[i] for i in self.expected[ROUND5_FIRST - 1:])
+                rep["spec_dirs"]["round5"] = sum(dirs[i] for i in self.expected[ROUND5_FIRST - 1:self.r5_last()])
+            if self.last >= ROUND6_FIRST:
+                rep["spec_dirs"]["round6"] = sum(dirs[i] for i in self.expected[ROUND6_FIRST - 1:])
             if self.plan4 and self.planned:
                 rep["planned"] = {"ids": f"{self.planned[0]}..{self.planned[-1]}",
                                   "count": len(self.planned),
-                                  "plan": self.plan5 if self.plan5 and int(self.planned[0][3:]) >= ROUND5_FIRST
-                                  else self.plan4,
+                                  "plan": self.home_of_planned(int(self.planned[0][3:])),
                                   "note": "planned in the active plan; not in the ledger until the lead runs "
                                           "`python scripts/ledger.py extend`"}
             rep["out_of_scope"] = {"ids": "none", "count": 0, "states": {},
@@ -522,6 +549,10 @@ class Reconciler:
         """Last Round 4 ID in scope: MG-611 once Round 5 records are in scope (MG-612), else the scope's last ID."""
         return min(self.last, ROUND5_FIRST - 1)
 
+    def r5_last(self) -> int:
+        """Last Round 5 ID in scope: MG-643 once Round 6 records are in scope (MG-644), else the scope's last ID."""
+        return min(self.last, ROUND6_FIRST - 1)
+
     # MG-610 --------------------------------------------------------------------------------------------------------
     def round4_summary(self, feats: list[dict]) -> dict:
         """Round 4 (MG-582..last, owner amendments included): states, open records, real sub-gates, owner checks."""
@@ -530,7 +561,7 @@ class Reconciler:
     # MG-643 --------------------------------------------------------------------------------------------------------
     def round5_summary(self, feats: list[dict]) -> dict:
         """Round 5 (MG-612..last): states, open records, real sub-gates, owner checks, as the Round 4 summary."""
-        return self.round_summary(feats, ROUND5_FIRST, self.last, ROUND5_OWNER_CHECKS)
+        return self.round_summary(feats, ROUND5_FIRST, self.r5_last(), ROUND5_OWNER_CHECKS)
 
     def round_summary(self, feats: list[dict], lo: int, hi: int, owner_checks: tuple) -> dict:
         by_id = {str(f.get("id")): f for f in feats}
@@ -584,7 +615,9 @@ class Reconciler:
         if self.plan4 and self.last >= ROUND4_FIRST:
             spans.append((4, ROUND4_FIRST, self.r4_last(), self.plan4))
         if self.plan5 and self.last >= ROUND5_FIRST:
-            spans.append((5, ROUND5_FIRST, self.last, self.plan5))
+            spans.append((5, ROUND5_FIRST, self.r5_last(), self.plan5))
+        if self.plan6 and self.last >= ROUND6_FIRST:
+            spans.append((6, ROUND6_FIRST, self.last, self.plan6))
         for rnd, lo, hi, plan in spans:
             members = [by_id[i] for i in self.expected[lo - 1:hi] if i in by_id]
             revs = {f.get("source_revision") for f in members if f.get("state") == "pass" and f.get("source_revision")}
@@ -719,7 +752,8 @@ def render_md(r: dict) -> str:
          (f"- Spec directories: {r['spec_dirs']['round1']} round 1, {r['spec_dirs']['round2']} round 2, "
           f"{r['spec_dirs']['round3']} round 3"
           + (f", {r['spec_dirs']['round4']} round 4" if "round4" in r["spec_dirs"] else "")
-          + (f", {r['spec_dirs']['round5']} round 5" if "round5" in r["spec_dirs"] else "") if ext else
+          + (f", {r['spec_dirs']['round5']} round 5" if "round5" in r["spec_dirs"] else "")
+          + (f", {r['spec_dirs']['round6']} round 6" if "round6" in r["spec_dirs"] else "") if ext else
           f"- Spec directories: {r['spec_dirs']['round1']} round 1, {r['spec_dirs']['round2']} round 2"),
          "- States: " + ", ".join(f"{k} {v}" for k, v in r["states"].items())]
     if ext:
@@ -794,7 +828,8 @@ def print_report(r: dict) -> None:
           f"round-2 spec directories: {r['spec_dirs']['round2']}"
           + (f"; round-3 spec directories: {r['spec_dirs']['round3']}" if ext else "")
           + (f"; round-4 spec directories: {r['spec_dirs']['round4']}" if "round4" in r["spec_dirs"] else "")
-          + (f"; round-5 spec directories: {r['spec_dirs']['round5']}" if "round5" in r["spec_dirs"] else ""))
+          + (f"; round-5 spec directories: {r['spec_dirs']['round5']}" if "round5" in r["spec_dirs"] else "")
+          + (f"; round-6 spec directories: {r['spec_dirs']['round6']}" if "round6" in r["spec_dirs"] else ""))
     print("states: " + ", ".join(f"{k}={v}" for k, v in r["states"].items()))
     if ext:
         print(f"scope: MG-001..{last} ({r['scope']['declared_by']})")
