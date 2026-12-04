@@ -152,7 +152,11 @@ tests/r6_metric_validity.cmake                    # both tests; included from te
 
 ## Known issues
 
-- None at plan time.
+- LOW (analyze K1): constitution V names native Debug/Release builds; per owner overrides the slot builds Release
+  only and skips windows-msvc-core-release (B6); the lead's batch gate builds and tests the Release core and CI the
+  Debug builds.
+- LOW (analyze T1): "registry export" (spec) and "export JSON" (plan) name the same file,
+  docs/metrics/metric-registry.json.
 
 ## Complexity Tracking
 
