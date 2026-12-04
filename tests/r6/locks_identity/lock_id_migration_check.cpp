@@ -89,35 +89,50 @@ int checkLegacyImport() {
     return 0;
 }
 
-// US3 AS3: a song already stored in a workspace without track ids keeps its locks; the stored score is not rewritten.
-int checkStoredIdless() {
+// US3 AS3: a workspace stored before the change keeps its locks on open. The workspace already refuses zero and
+// duplicate track ids (score.duplicate_id), so stored versions always carry distinct ids and are never rewritten; songs
+// held in memory without ids (older documents before import) are identified in stored order by the lock check.
+int checkStored() {
     ws::MemoryWorkspaceStore store;
-    auto svc = ws::WorkspaceService::create(store, "stored idless").take();
+    auto svc = ws::WorkspaceService::create(store, "stored before").take();
+    Composition stored;
     {
         auto writer = ws::DocumentBridge::attach(svc).take();
-        CHECK(committed(writer.edit(idlessDupSong(), "seed (older version)")));
+        CHECK(committed(writer.edit(dupSong(), "seed (older version)")));
         CHECK(committed(writer.edit(withLock(writer.score(), 1, true), "lock second Piano")));
+        stored = writer.score();
+    }
+    // A zero id cannot be stored: the stored song always has ids, so there is nothing to rewrite.
+    {
+        auto writer = ws::DocumentBridge::attach(svc).take();
+        Composition zero = writer.score();
+        zero.tracks[0].id = 0;
+        CHECK(!writer.edit(zero, "zero id").ok());
     }
     auto main = ws::DocumentBridge::attach(svc).take();  // reopen
-    CHECK(main.score().tracks[0].id == 0 && main.score().tracks[1].id == 0);  // not rewritten
+    CHECK(mg::toJson(main.score()).dump() == mg::toJson(stored).dump());  // not rewritten, ids unchanged
     CHECK(!main.score().tracks[0].locked && main.score().tracks[1].locked);
     CHECK(committed(main.edit(editNote(main.score(), 0), "edit first Piano")));
     CHECK(committed(main.edit(tempoOnly(main.score()), "tempo")));
     const std::size_t n = versions(svc);
     CHECK(refusedWith(main.edit(editNote(main.score(), 1), "edit second Piano"), "ws.service.locked", "track:Piano#2 (track 2 of 2)"));
     CHECK(versions(svc) == n);
-    // Unlocking the second and locking the first is still a per-track lock change of the person.
-    CHECK(committed(main.edit(withLock(withLock(main.score(), 1, false), 0, true), "move lock")));
-    CHECK(refusedWith(main.edit(editNote(main.score(), 0), "edit first Piano"), "ws.service.locked", "track:Piano#1 (track 1 of 2)"));
-    CHECK(committed(main.edit(editNote(main.score(), 1), "edit second Piano")));
-    std::puts("  stored idless: ok");
+
+    // In memory, without ids: stored-order identification keeps the lock on the second Piano.
+    const Composition idless = withLock(idlessDupSong(), 1, true);
+    CHECK(mg::orch::lockViolations(idless, editNote(idless, 0)).empty());
+    CHECK(mg::orch::lockViolations(idless, tempoOnly(idless)).empty());
+    CHECK((mg::orch::lockViolations(idless, editNote(idless, 1)) == std::vector<std::string>{"track:Piano#2"}));
+    CHECK(mg::orch::trackIdentityKey(idless, 1) == "trackname:Piano#2");
+    CHECK(mg::orch::lockViolations(idless, withLock(idless, 1, false), {"trackname:Piano#2"}).empty());
+    std::puts("  stored: ok");
     return 0;
 }
 
 }  // namespace
 
 MG_TEST_MAIN(r6_lock_id_migration_check) {
-    if (checkAssign() || checkLegacyImport() || checkStoredIdless()) return 1;
+    if (checkAssign() || checkLegacyImport() || checkStored()) return 1;
     std::puts("r6_lock_id_migration_check: OK");
     return 0;
 }
