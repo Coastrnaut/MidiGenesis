@@ -211,7 +211,7 @@
     {
       "path": "include/midigenesis/mgl/examples.h",
       "class": "behaviour",
-      "count": 3,
+      "count": 4,
       "property_check": {
         "test": "core.mgl_standalone",
         "what": "the hash is recomputed from the model reference text (sha256(modelReference()) == kModelReferenceSha256)"
@@ -856,6 +856,12 @@
       "class": "input",
       "count": 1,
       "why": "MG-658: sha256 value inside a synthetic clean journey record used as hygiene-check input (a hash observation is allowed), not an output pin"
+    },
+    {
+      "path": "tests/r6/mgl_parity/SOURCES.md",
+      "class": "input",
+      "count": 60,
+      "why": "MG-831: content hashes of the RP-178 area-4 audit plans copied as the CLI/MCP parity corpus (input provenance)"
     },
     {
       "path": "tests/r6/paper/citations/fixtures/paper/sources.json",
