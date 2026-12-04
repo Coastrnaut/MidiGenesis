@@ -156,3 +156,10 @@ set_tests_properties(cli.campaign_interrupted PROPERTIES FIXTURES_REQUIRED cli_c
 set_tests_properties(cli.campaign_resume PROPERTIES FIXTURES_REQUIRED cli_campaign_partial
     PASS_REGULAR_EXPRESSION "campaign status=complete stop=complete completed=4/4 ran=2 resumed")
 set_tests_properties(cli.campaign_resume_missing PROPERTIES WILL_FAIL TRUE)
+
+# MG-653 (R6-015): fractional, malformed and no-effect parameter values on the legacy CLI (warnings, --strict, the
+# midigenesis.param_record manifest); writes the transcript r6_param_integrity.log next to the test work folder.
+add_test(NAME cli.r6_param_integrity COMMAND ${CMAKE_COMMAND} "-DCLI=$<TARGET_FILE:midigenesis>"
+         "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_param_integrity" "-DLOG=${CMAKE_CURRENT_BINARY_DIR}/r6_param_integrity.log"
+         -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/r6_param_integrity.cmake")
+set_tests_properties(cli.r6_param_integrity PROPERTIES PASS_REGULAR_EXPRESSION "cli.r6_param_integrity: OK")
