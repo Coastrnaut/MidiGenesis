@@ -15,3 +15,6 @@ python -I -c "import json; t=open('writer-corpus.json',encoding='utf-8').read();
 `governance.r6_ledger_cpp_roundtrip` requires `mg_ledger roundtrip` to reproduce it byte for byte. `compact.json` is
 the negative input of `governance.r6_ledger_cpp_negative`: it is not in the writer's form, so a round trip must
 change it.
+
+`utf8-bom.bin` (MG-838) is the three bytes of the UTF-8 byte order mark (EF BB BF); record case 05 prefixes a gate
+manifest with it (CMake cannot write those bytes from a string literal).

@@ -9,11 +9,18 @@
 #   [-DREPORT=<markdown file>] [-DPERTURB_CPP=<case.cmake applied to the mg_ledger copy only>]
 #   [-DNATIVE_EOL=ON] (convert the input to the platform newline first, for commands that write the ledger)
 #   [-DWRITES=ON] (the command may change the ledger: the copies are compared with each other, not with the input)
+#   [-DFIXED_NOW=<YYYY-MM-DDTHH:MM:SS+00:00>] (MG-838: both tools write this time; MG_LEDGER_NOW for mg_ledger,
+#   ledger.py run through tests/ledger_cpp/fixed_now.py, which replaces its now() and leaves the script unchanged)
 #
 # A case file runs with these variables: doc (ledger text, edit it in place, e.g. with string(JSON ... SET)),
 # CASE_DIR (private scratch folder), REPO, HEAD (full revision of REPO), PYTHON. It may set CASE_ENV (extra NAME=value
 # environment for both tools), EXPECT (text the stdout must contain), EXPECT_EXIT (default 1) and EXPECT_EMPTY_STDOUT
 # (ON where ledger.py stops with an internal error).
+# MG-838 additions per case: CASE_ARGS (the command arguments of this case instead of -DCOMMAND; `@SIDE@` becomes the
+# case's own `py` or `cpp` folder so each tool writes its own output file; the side folders are written as `@SIDE@` in
+# both stdouts before comparing), COMPARE_FILES (file names under both side folders compared by SHA-256), CASE_WRITES
+# (ON/OFF: overrides -DWRITES for this case) and EXPECT_UNCHANGED (ON: the written copies must equal the input, for
+# refused write commands).
 cmake_minimum_required(VERSION 3.28)
 foreach(_v MG_LEDGER PYTHON REPO SCRATCH COMMAND)
     if(NOT DEFINED ${_v} OR "${${_v}}" STREQUAL "")
@@ -69,6 +76,10 @@ function(_mg_run_case case_file)
     set(EXPECT "")
     set(EXPECT_EXIT 1)
     set(EXPECT_EMPTY_STDOUT OFF)
+    set(CASE_ARGS "")
+    set(COMPARE_FILES "")
+    set(CASE_WRITES "${WRITES}")
+    set(EXPECT_UNCHANGED OFF)
     if(NOT case_file STREQUAL "")
         include("${case_file}")
     else()
@@ -93,12 +104,31 @@ function(_mg_run_case case_file)
     file(WRITE "${py_copy}" "${doc}")
     file(WRITE "${cpp_copy}" "${doc_cpp}")
     file(SHA256 "${py_copy}" h_in)
-    execute_process(COMMAND "${CMAKE_COMMAND}" -E env "MG_LEDGER_PATH=${py_copy}" ${CASE_ENV}
-            "${PYTHON}" -I "${REPO}/scripts/ledger.py" ${_command}
+    if(CASE_ARGS STREQUAL "")
+        set(py_args ${_command})
+        set(cpp_args ${_command})
+    else()
+        string(REPLACE "@SIDE@" "${CASE_DIR}/py" py_args "${CASE_ARGS}")
+        string(REPLACE "@SIDE@" "${CASE_DIR}/cpp" cpp_args "${CASE_ARGS}")
+    endif()
+    set(clock_env "")
+    set(py_tool "${REPO}/scripts/ledger.py")
+    if(DEFINED FIXED_NOW AND NOT FIXED_NOW STREQUAL "")
+        set(clock_env "MG_LEDGER_NOW=${FIXED_NOW}")
+        set(py_tool "${REPO}/tests/ledger_cpp/fixed_now.py" "${REPO}/scripts/ledger.py")
+    endif()
+    execute_process(COMMAND "${CMAKE_COMMAND}" -E env "MG_LEDGER_PATH=${py_copy}" ${clock_env} ${CASE_ENV}
+            "${PYTHON}" -I ${py_tool} ${py_args}
         WORKING_DIRECTORY "${REPO}" RESULT_VARIABLE py_rc OUTPUT_VARIABLE py_out ERROR_VARIABLE py_err TIMEOUT 600)
-    execute_process(COMMAND "${CMAKE_COMMAND}" -E env "MG_LEDGER_PATH=${cpp_copy}" ${CASE_ENV}
-            "${MG_LEDGER}" --root "${REPO}" ${_command}
+    execute_process(COMMAND "${CMAKE_COMMAND}" -E env "MG_LEDGER_PATH=${cpp_copy}" ${clock_env} ${CASE_ENV}
+            "${MG_LEDGER}" --root "${REPO}" ${cpp_args}
         WORKING_DIRECTORY "${REPO}" RESULT_VARIABLE cpp_rc OUTPUT_VARIABLE cpp_out ERROR_VARIABLE cpp_err TIMEOUT 600)
+    foreach(side py cpp)
+        set(_sd "${CASE_DIR}/${side}")
+        file(TO_NATIVE_PATH "${_sd}" _sdn)
+        string(REPLACE "${_sd}" "@SIDE@" ${side}_out "${${side}_out}")
+        string(REPLACE "${_sdn}" "@SIDE@" ${side}_out "${${side}_out}")
+    endforeach()
     file(SHA256 "${py_copy}" h_py)
     file(SHA256 "${cpp_copy}" h_cpp)
     _mg_lines("${py_out}" py_lines)
@@ -139,7 +169,23 @@ function(_mg_run_case case_file)
     if(NOT h_py STREQUAL h_cpp)
         list(APPEND problems "ledger copies differ (py ${h_py}, cpp ${h_cpp})")
     endif()
-    if(NOT WRITES AND (NOT h_py STREQUAL h_in OR NOT h_cpp STREQUAL h_in))
+    foreach(f IN LISTS COMPARE_FILES)
+        set(fa "${CASE_DIR}/py/${f}")
+        set(fb "${CASE_DIR}/cpp/${f}")
+        if(NOT EXISTS "${fa}" OR NOT EXISTS "${fb}")
+            list(APPEND problems "output file ${f} missing (py exists: ${fa}; cpp exists: ${fb})")
+        else()
+            file(SHA256 "${fa}" ha)
+            file(SHA256 "${fb}" hb)
+            if(NOT ha STREQUAL hb)
+                list(APPEND problems "output file ${f} differs (py ${ha}, cpp ${hb})")
+            endif()
+        endif()
+    endforeach()
+    if(EXPECT_UNCHANGED AND NOT h_py STREQUAL h_in)
+        list(APPEND problems "the refused command changed the ledger copy")
+    endif()
+    if(NOT CASE_WRITES AND (NOT h_py STREQUAL h_in OR NOT h_cpp STREQUAL h_in))
         list(APPEND problems "a read-only command changed the ledger copy")
     endif()
     if(NOT py_rc STREQUAL EXPECT_EXIT)
