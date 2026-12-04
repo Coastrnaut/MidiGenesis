@@ -15,8 +15,8 @@ The last three pages are generated; the documentation checker regenerates them w
 committed copy is stale. MGL 1 has <!--count:mgl-constructs-->129 constructs (aliases not counted).
 
 model-reference.md is the short quick reference given to models and is regenerated from the product, so it is
-not edited by hand; it does not cover `BPM`, `CLEAR`, `LOCK` or `TENSION`. [grammar.md](grammar.md#keyword-index)
-lists every keyword, including those four.
+not edited by hand; it states the rules for `BPM`, `TENSION`, harmony `LOCK` and patch `CLEAR` in one line each.
+[grammar.md](grammar.md#keyword-index) lists every keyword with its full grammar.
 
 ## Commands
 

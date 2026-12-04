@@ -119,8 +119,12 @@ std::string modelReference() {
     r += "- Durations are fractions of a whole note: `1/4`, `1/8.` (dotted), `1/8t3:2` (triplet).\n";
     r += "- Positions are `AT BAR n [BEAT b]` with 1-based bars and beats (`BEAT 5/2` = halfway through beat 2).\n";
     r += "- KEY is `TONIC_MODE` (`D_MINOR`, `F#_DORIAN`). HARMONY bars are separated by `|`; chords in one bar split it;\n"
-         "  roman numerals (`ii`, `V7/V`, `bVII`) resolve in the key; `[ ... ] x2` repeats.\n";
-    r += "- SECTION name N BARS sets the form; sections run in order from bar 1.\n";
+         "  roman numerals (`ii`, `V7/V`, `bVII`) resolve in the key; `[ ... ] x2` repeats; `LOCK BARS a..b` protects those\n"
+         "  harmony bars from tool and agent changes.\n";
+    r += "- `TEMPO 96` (or `TEMPO 96 BPM`) sets the tempo; `TEMPO 112 AT BAR 5` changes it.\n";
+    r += "- `SECTION name N BARS { TYPE ...; ENERGY a [TO b]; TENSION t; HARMONY name }` sets the form from bar 1, in order.\n"
+         "  TENSION t (0..1, 0.5 neutral): above 0.5 notes get louder and more dissonant, below softer and closer to chord\n"
+         "  tones; tension.curve_correlation measures it.\n";
     r += "- TRACK uses a registered ENGINE (generator) or plays a THEME or PHRASE; ROLE, REGISTER, INSTRUMENT, CHANNEL, PROGRAM,\n"
          "  PARAM, SECTIONS, DENSITY (0..1, thins engine notes) and `IN <SECTION> { ENGINE ...; THEME ...; PARAM ...; DENSITY ...; MUTE }`\n"
          "  overrides shape it; `IN CHORUS { THEME HOOK }` lets one track play its verse theme and a chorus theme. Engine-less\n"
@@ -131,11 +135,13 @@ std::string modelReference() {
     r += "- `ENERGY a TO b` ramps note velocities across the section; `VARIATION v` (track or IN block, ENGINE material only)\n"
          "  moves about v/2 of the notes to neighbouring chord tones; `DEVELOPMENT` develops every second statement of a\n"
          "  theme (SEQUENTIAL moves each statement a scale step further).\n";
-    r += "- VOICING and CADENCE do not change the notes: validation warns `mgl.compile.no_effect` (CADENCE is still checked\n"
-         "  against the chords), as it does when a directive cannot act. FOLLOW on ENGINE tracks and FOLLOW TRACK are recorded\n"
+    r += "- CADENCE (checked against the chords) shapes the goal bar's final chord: melody arrival and approach, bass roots and\n"
+         "  the top voice of chords and pads. VOICING does not change the notes: validation warns `mgl.compile.no_effect`, as\n"
+         "  it does when a directive cannot act. FOLLOW on ENGINE tracks and FOLLOW TRACK are recorded\n"
          "  only (the compiler reports a note). Prefer the realized constructs shown in the examples; `midigenesis mgl coverage`\n"
          "  lists every construct.\n";
-    r += "- PATCH TRACK t BARS a..b { NOTE ...; CC ...; BEND ... } writes exact events; locked material is never changed.\n";
+    r += "- PATCH TRACK t BARS a..b { CLEAR [NOTES|CONTROLS|ALL]; NOTE ...; CC ...; BEND ... } writes exact events in order\n"
+         "  (CLEAR alone = ALL); locked material is never changed.\n";
     r += "- The same plan and seed always compile to the same MIDI. Never include URLs, paths, code or copied music.\n\n";
     r += "## Examples\n\n";
     for (const auto& e : modelExamples()) {
