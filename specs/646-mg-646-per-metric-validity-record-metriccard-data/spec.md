@@ -14,6 +14,20 @@ check exists (no invented status); the generated docs/lab/engineering/rounds/rou
 registry content. Failure that must be detectable: any metric lacks a record or claims checked status without a cited
 check."
 
+## Clarifications
+
+### Session 2026-12-04
+
+- Q: Who fills the records? → A: The feature agent, only from status already stated in docs/lab/paper (X6 for the 5
+  checked metrics) and the registry itself; anything else is `unchecked`. No new literature search.
+- Q: Where does the card live? → A: With the metric registry in the Qt-free core, next to each metric's existing
+  description; the metric catalog completeness check reads it, and the registry export carries it; the MG-287 metric
+  validity harness is not touched.
+- Q: Which surfaces show the card in this feature? → A: None; R6-199 shows the card in the studio CLI, the MCP metrics
+  catalog and the GUI tooltip.
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound
+  connections, 0 USD.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Every registered metric states its validity status (Priority: P1)
@@ -103,6 +117,9 @@ from the registry it misstates what was validated.
 - **FR-009**: `governance.r6_metric_validity_table` MUST fail when the committed table differs from the table rendered
   from the registry export, or when the export lacks a card or carries an uncited `checked`; it MUST include negative
   self-checks for each defect.
+- **FR-012**: The existing metric catalog completeness check (`core.metric_catalog_target`) MUST count a missing or
+  incomplete card as a field gap, so the catalog target cannot pass while a card is missing; the MG-287 metric validity
+  harness stays unchanged.
 - **FR-010**: Metric values, ids, order, the frozen baseline snapshot and every existing registry field MUST stay
   unchanged; the card is additive.
 - **FR-011**: The card data MUST live in the Qt-free core (mg_core), add no network access and need no provider; the
