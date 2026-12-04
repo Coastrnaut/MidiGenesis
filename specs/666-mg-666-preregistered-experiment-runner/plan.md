@@ -166,7 +166,7 @@ it.
   and plants one perturbed value that must be reported.
 - Published worked examples (tests/r6/runner/fixtures/published_examples.json): Wilcoxon one-sided paired test on the
   Hollander and Wolfe depression data as worked in R's `wilcox.test` help page (V = 40, p = 0.01953); exact Wilcoxon
-  critical values for n = 10 from the standard tables; Holm adjusted p of the worked example of the Holm-Bonferroni
+  critical values for n = 10 from the standard tables; Holm step-down decisions of the worked example of the Holm-Bonferroni
   method (p = 0.01, 0.04, 0.03, 0.005); quantile type 7 of 1..10 (R `quantile` help, Hyndman and Fan 1996); Wilson
   95% intervals from Newcombe 1998 Table I (Python only, no C++ counterpart).
 

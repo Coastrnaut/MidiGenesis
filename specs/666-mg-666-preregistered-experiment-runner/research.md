@@ -26,7 +26,7 @@
 ## R5 Published worked examples
 - Decision: R `wilcox.test` help example (Hollander and Wolfe 1973 depression data, paired, greater: V = 40,
   p = 0.01953); standard exact Wilcoxon signed-rank critical values n = 10; the worked Holm-Bonferroni example
-  (p = 0.01, 0.04, 0.03, 0.005 at alpha 0.05: adjusted 0.02, 0.06, 0.06, 0.02, rejects the first and fourth);
+  (p = 0.01, 0.04, 0.03, 0.005 at alpha 0.05: rejects the first and fourth; the example publishes decisions only, so adjusted p values are checked by C++/Python parity, not against a published value);
   quantile type 7 of 1..10 (R `quantile` help; Hyndman and Fan 1996, doi:10.2307/2684934): 1, 3.25, 5.5, 7.75, 10;
   Wilson score intervals of Newcombe 1998 (doi:10.1002/(SICI)1097-0258(19980430)17:8<857::AID-SIM777>3.0.CO;2-E)
   Table I. Each value is checked by the test; a value that the implementation cannot reproduce is reported, never
