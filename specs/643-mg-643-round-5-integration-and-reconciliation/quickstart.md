@@ -14,4 +14,4 @@ Expected while Round 5 records are pending: the reconciliation prints `round 5 s
 ... result incomplete` and exits 0. After the lead records every Round 5 ID as pass (or an owner hold), the handoff
 rows are updated to `pass` and the checker prints no stale info lines.
 
-Lead end-of-round commands are listed in `docs/round5/handoff.md` and `.autonomy/evidence/MG-643/README.md`.
+Lead end-of-round commands are listed in `docs/lab/engineering/rounds/round5/handoff.md` and `.autonomy/evidence/MG-643/README.md`.

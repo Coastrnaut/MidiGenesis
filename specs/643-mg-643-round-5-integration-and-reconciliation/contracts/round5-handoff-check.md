@@ -9,7 +9,7 @@ Self-test success line: `round5 handoff selftest: all <N> defects detected`.
 
 Rules:
 
-- R5H1 `docs/round5/handoff.md` exists and has the sections `## Status`, `## What changed in Round 5`,
+- R5H1 `docs/lab/engineering/rounds/round5/handoff.md` exists and has the sections `## Status`, `## What changed in Round 5`,
   `## Round 5 features`, `## Owner holds`, `## Known follow-ups`, `## Resume`, `## One-shot prompt for the next session`,
   `## Future backlog`; Status names the research preview, the release HOLD and a source revision (8+ hex).
 - R5H2 the features table has each Round 5 ID (from `round5.baseline_count + 1` to `baseline_count + new_count`)
@@ -21,7 +21,7 @@ Rules:
   `final_reconcile.ROUND5_OWNER_CHECKS` key.
 - R5H6 `## Resume` has a fenced block with `git pull --ff-only origin main`, `python scripts/ledger.py validate`,
   `python -I scripts/final_reconcile.py verify`, `python -I scripts/round5_handoff_check.py`; the one-shot prompt block
-  names `CLAUDE.md`, `.autonomy/ledger.json` and `docs/round5/round5-plan.md` and has no attribution text.
+  names `CLAUDE.md`, `.autonomy/ledger.json` and `docs/lab/engineering/rounds/round5/round5-plan.md` and has no attribution text.
 - R5H7 every backticked repository path (starting with `docs/`, `scripts/`, `specs/`, `tests/`, `.autonomy/`, `.github/`)
   exists.
 - R5H8 no e-mail address and no user-profile path.
