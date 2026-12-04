@@ -2,6 +2,7 @@
 #include "midigenesis/core/region_locks.h"
 
 #include <algorithm>
+#include <limits>
 #include <map>
 #include <set>
 #include <tuple>
@@ -235,6 +236,24 @@ bool regionMaterialChanged(const Composition& before, const Composition& after, 
            ((l.kinds & kRegionControls) && protectedControls(before, l) != protectedControls(after, l)) ||
            ((l.kinds & kRegionChords) && protectedChords(before, l) != protectedChords(after, l));
 }
+
+std::vector<RegionLock> lockedSectionRegions(const Composition& c) {
+    std::vector<RegionLock> out;
+    for (const auto& sec : c.sections) {
+        if (!sec.locked || sec.startBar < 0 || sec.bars <= 0 || sec.startBar > std::numeric_limits<int>::max() - sec.bars) continue;
+        RegionLock l;
+        l.id = "section";
+        l.start = c.timeMap.barToTick(sec.startBar);
+        l.end = c.timeMap.barToTick(sec.startBar + sec.bars);
+        l.kinds = kRegionAllKinds;
+        l.reason = sec.label;
+        l.scope = "section";
+        if (l.end > l.start) out.push_back(std::move(l));
+    }
+    return out;
+}
+
+bool noteSoundsIn(const Note& n, const RegionLock& l) { return l.end > l.start && overlaps(n.start, soundEnd(n.start, n.duration), l); }
 
 std::string describeLockViolations(const Composition& before, const std::vector<std::string>& violations) {
     auto locks = regionLocksOf(before);
