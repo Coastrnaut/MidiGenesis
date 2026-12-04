@@ -239,6 +239,15 @@
       "why": "kMglSchemaSha256: content hash of the MGL JSON Schema; bumped with kMglSchemaRevision"
     },
     {
+      "path": "tests/cmake/r6_export_report_every_path.cmake",
+      "class": "determinism",
+      "count": 1,
+      "values": [
+        "e74a98253232debadec62c43a7bf52877571ebbbeac450d791937db04d6e498f"
+      ],
+      "why": "MG-830: SMF export version 3 bytes of clean_major.mgl seed 1 (pinned from main fed79d96): the export report never changes the MIDI writer"
+    },
+    {
       "path": "tests/core_standalone/mgl_directives_check.cpp",
       "class": "determinism",
       "count": 1,
