@@ -12,51 +12,51 @@ Audience: autonomous feature agent and the lead at merge. Depth: merge gate. Sco
 
 ## Requirement Completeness
 
-- [ ] CHK001 - Does every user story have Given/When/Then acceptance scenarios, including negative cases? [Completeness, Spec §User Scenarios]
-- [ ] CHK002 - Is the behaviour of every fault class (result, failure kind, failure code, status, delivery outcome) specified somewhere in spec or plan? [Completeness, Spec §FR-002, Plan §Design]
-- [ ] CHK003 - Are the parameters each fault class accepts, and their defaults, documented? [Completeness, Spec §FR-003, data-model.md]
-- [ ] CHK004 - Are requirements defined for invalid and cancelled requests (whether they count as calls, consume faults or write records)? [Completeness, Spec §Edge Cases]
-- [ ] CHK005 - Is the content of a fault record fully enumerated? [Completeness, Spec §FR-005]
-- [ ] CHK006 - Are schedule entries for calls never made addressed? [Edge Case, Spec §FR-009]
+- [x] CHK001 - Does every user story have Given/When/Then acceptance scenarios, including negative cases? [Completeness, Spec §User Scenarios]
+- [x] CHK002 - Is the behaviour of every fault class (result, failure kind, failure code, status, delivery outcome) specified somewhere in spec or plan? [Completeness, Spec §FR-002, Plan §Design]
+- [x] CHK003 - Are the parameters each fault class accepts, and their defaults, documented? [Completeness, Spec §FR-003, data-model.md]
+- [x] CHK004 - Are requirements defined for invalid and cancelled requests (whether they count as calls, consume faults or write records)? [Completeness, Spec §Edge Cases]
+- [x] CHK005 - Is the content of a fault record fully enumerated? [Completeness, Spec §FR-005]
+- [x] CHK006 - Are schedule entries for calls never made addressed? [Edge Case, Spec §FR-009]
 
 ## Requirement Clarity
 
-- [ ] CHK007 - Are all success criteria measurable with a stated number or threshold? [Clarity, Spec §SC-001..SC-005]
-- [ ] CHK008 - Is "uncertain delivery" defined in terms of observable outcome and resend behaviour? [Clarity, Spec §FR-007]
-- [ ] CHK009 - Is "label `mock`" defined precisely (which fields on responses, records and audit records carry it)? [Clarity, Spec §FR-004, FR-011]
-- [ ] CHK010 - Is "call number" defined unambiguously (1-based, which sends are counted)? [Clarity, Spec §FR-003, Plan §Design]
-- [ ] CHK011 - Is the HTTP status range for `server_error` and its resulting failure kind stated? [Clarity, Spec §FR-002, Plan §Assumptions]
+- [x] CHK007 - Are all success criteria measurable with a stated number or threshold? [Clarity, Spec §SC-001..SC-005]
+- [x] CHK008 - Is "uncertain delivery" defined in terms of observable outcome and resend behaviour? [Clarity, Spec §FR-007]
+- [x] CHK009 - Is "label `mock`" defined precisely (which fields on responses, records and audit records carry it)? [Clarity, Spec §FR-004, FR-011]
+- [x] CHK010 - Is "call number" defined unambiguously (1-based, which sends are counted)? [Clarity, Spec §FR-003, Plan §Design]
+- [x] CHK011 - Is the HTTP status range for `server_error` and its resulting failure kind stated? [Clarity, Spec §FR-002, Plan §Assumptions]
 
 ## Requirement Consistency
 
-- [ ] CHK012 - Do the requirements agree with the Clarifications (no network, no new mock class, offline only at 0 USD)? [Consistency, Spec §Clarifications, FR-012, FR-013]
-- [ ] CHK013 - Do the plan Assumptions (code reuse, call numbering, 5xx mapping) agree with the spec's edge cases and FRs? [Consistency, Plan §Assumptions]
-- [ ] CHK014 - Is the truncated-stream failure code consistent between spec edge cases and the plan's mapping table? [Consistency]
-- [ ] CHK015 - Is the fault class list identical in spec FR-002, data model and schedule contract? [Consistency]
+- [x] CHK012 - Do the requirements agree with the Clarifications (no network, no new mock class, offline only at 0 USD)? [Consistency, Spec §Clarifications, FR-012, FR-013]
+- [x] CHK013 - Do the plan Assumptions (code reuse, call numbering, 5xx mapping) agree with the spec's edge cases and FRs? [Consistency, Plan §Assumptions]
+- [x] CHK014 - Is the truncated-stream failure code consistent between spec edge cases and the plan's mapping table? [Consistency]
+- [x] CHK015 - Is the fault class list identical in spec FR-002, data model and schedule contract? [Consistency]
 
 ## Error and Exit-Code Semantics
 
-- [ ] CHK016 - Are schedule refusal error codes enumerated, each with its trigger? [Completeness, contracts/fault-schedule.md, Spec §FR-008]
-- [ ] CHK017 - Does the feature avoid adding provider failure kinds or studio CLI exit codes (R6-061 table untouched; no CLI surface here)? [Consistency, Spec §FR-002, Plan §Assumptions]
-- [ ] CHK018 - Is it stated that a fault is a provider response outcome, not a process verdict or exit code? [Clarity, Gap]
+- [x] CHK016 - Are schedule refusal error codes enumerated, each with its trigger? [Completeness, contracts/fault-schedule.md, Spec §FR-008]
+- [x] CHK017 - Does the feature avoid adding provider failure kinds or studio CLI exit codes (R6-061 table untouched; no CLI surface here)? [Consistency, Spec §FR-002, Plan §Assumptions]
+- [x] CHK018 - Is it stated that a fault is a provider response outcome, not a process verdict or exit code? [Clarity, Gap]
 
 ## Traceability
 
-- [ ] CHK019 - Does every acceptance scenario map to the named test `core.r6_mock_provider`? [Traceability, Spec §Independent Test]
-- [ ] CHK020 - Are the evidence files (command, exit code, log sha256, revision) named in the plan? [Traceability, Plan §Evidence]
-- [ ] CHK021 - Is the detectable failure (mock result without the mock label) tied to a requirement and a planted negative case? [Traceability, Spec §US2-AS3, FR-011]
+- [x] CHK019 - Does every acceptance scenario map to the named test `core.r6_mock_provider`? [Traceability, Spec §Independent Test]
+- [x] CHK020 - Are the evidence files (command, exit code, log sha256, revision) named in the plan? [Traceability, Plan §Evidence]
+- [x] CHK021 - Is the detectable failure (mock result without the mock label) tied to a requirement and a planted negative case? [Traceability, Spec §US2-AS3, FR-011]
 
 ## Constraints
 
-- [ ] CHK022 - Is the Qt-free, network-free core constraint stated as a requirement? [Constraint, Spec §FR-012]
-- [ ] CHK023 - Is the offline default and unchanged provider selection/consent/budget behaviour stated? [Constraint, Spec §FR-013]
-- [ ] CHK024 - Are privacy limits on records stated (no prompts, bodies or credentials in records or evidence)? [Constraint, Plan §Technical Context]
-- [ ] CHK025 - Is the no-automatic-resend rule stated? [Constraint, Spec §FR-007]
+- [x] CHK022 - Is the Qt-free, network-free core constraint stated as a requirement? [Constraint, Spec §FR-012]
+- [x] CHK023 - Is the offline default and unchanged provider selection/consent/budget behaviour stated? [Constraint, Spec §FR-013]
+- [x] CHK024 - Are privacy limits on records stated (no prompts, bodies or credentials in records or evidence)? [Constraint, Plan §Technical Context]
+- [x] CHK025 - Is the no-automatic-resend rule stated? [Constraint, Spec §FR-007]
 
 ## Dependencies and Assumptions
 
-- [ ] CHK026 - Are the reused existing components (scripted mock, replay provider, audit recorder, failure taxonomy) named as dependencies? [Dependency, Spec §Dependencies]
-- [ ] CHK027 - Is the relation to the later studio CLI provider commands (R6-063) stated as out of scope? [Assumption, Spec §Assumptions]
+- [x] CHK026 - Are the reused existing components (scripted mock, replay provider, audit recorder, failure taxonomy) named as dependencies? [Dependency, Spec §Dependencies]
+- [x] CHK027 - Is the relation to the later studio CLI provider commands (R6-063) stated as out of scope? [Assumption, Spec §Assumptions]
 
 ## Notes
 
