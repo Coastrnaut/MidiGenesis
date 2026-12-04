@@ -1,0 +1,13 @@
+# mismatch item 23 green (MG-163 follow-up)
+mgl_check: OK (MGL linked without Qt)
+songwriter_guide_check: OK (7 scenarios)
+## Release ctest -R (analyze|cli|metric|catalog|density|drum|mgl|examples|prompt_kit|songwriter|mcp|chord_aware|docs.|governance.) -j 8 (before the ab-protocol.md contract re-pin)
+99% tests passed, 2 tests failed out of 405
+Total Test time (real) = 1097.15 sec
+	1115 - docs.songwriter_guide_ab_mg628 (Failed)
+	1116 - docs.songwriter_guide_ab_negative (Failed)
+## after re-pinning specs/628-*/contracts/ab-protocol.md: ctest -R ^(docs.|governance.) -j 8
+99% tests passed, 1 tests failed out of 117
+Total Test time (real) = 1797.96 sec
+	886 - governance.offline_probe_negative (Failed)
+governance.offline_probe_negative (loopback probe, host load) rerun alone: Passed

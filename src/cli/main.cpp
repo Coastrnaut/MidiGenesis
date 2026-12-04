@@ -63,7 +63,7 @@ int usage() {
                  "  midigenesis --version\n"
                  "  midigenesis generate [--preset ID | --prompt TEXT] [--seed N] [--tempo BPM] [--key NOTE:scale] [--form F] [--strategy ROLE=ID[,ROLE=ID]] --out FILE.mid [--project FILE.mgproj]\n"
                  "  midigenesis validate FILE.mid\n"
-                 "  midigenesis analyze FILE.mid|FILE.mgproj [--weights GENRE]\n"
+                 "  midigenesis analyze FILE.mid|FILE.mgproj [--weights GENRE] [--all]   (--all: every catalogue metric, not only the 39 baseline ones)\n"
                  "  midigenesis render FILE.mid|FILE.mgproj --out FILE.wav\n"
                  "  midigenesis export FILE.mgproj --dir DIR [--name NAME] [--no-audio]\n"
                  "  midigenesis av FILE.mid|FILE.mgproj --dir DIR [--name NAME] [--fps N]   (audiovisual package + visual feed)\n"
@@ -164,12 +164,32 @@ int cmdGenerate(const Args& a) {
     for (const auto& f : report.fallbacks) std::cout << "fallback: " << gen::describeFallback(f.detail, f.track, f.section) << "\n";  // MG-636
     auto st = midi::writeFileAtomic(a.get("out"), midi::writeSmf(midi::compositionToSmf(c.value())));
     if (!st) return fail(3, st.error().message);
+    // MG-064 fix (research RP-164 X8): the key is the one the prompt states, or an announced default (never silent).
+    std::string keyLine, tempoLine;
+    if (a.has("prompt")) {
+        const auto pc = ai::compilePrompt(a.get("prompt"));
+        // MG-064 tempo fix (research RP-164 X8): likewise the tempo is the stated one or an announced default.
+        if (a.has("tempo"))
+            tempoLine = "prompt tempo: " + (pc.tempoResolution.stated ? ai::formatBpm(*pc.tempo) + " BPM" : std::string("not stated;")) + " overridden by --tempo " + a.get("tempo");
+        else if (req.value().tempo)
+            tempoLine = ai::tempoAnnouncement(pc, *req.value().tempo, pc.genre.value_or(gen::kPromptFallbackPreset));
+        if (a.has("key"))
+            keyLine = "prompt key: " + (pc.keyResolution.stated ? ai::describeKey(*pc.key) : std::string("not stated;")) + " overridden by --key " + a.get("key");
+        else if (req.value().key)
+            keyLine = ai::keyAnnouncement(pc, *req.value().key, pc.genre.value_or(gen::kPromptFallbackPreset));
+        else if (auto pr = gen::findPreset(req.value().preset))
+            keyLine = ai::keyAnnouncement(pc, pr.value().defaultKey, req.value().preset);
+    }
     if (a.has("project")) {
         Composition withReq = c.value();
         withReq.metadata["request"] = exporter::requestToJson(req.value()).dump();
+        if (!keyLine.empty()) withReq.metadata["promptKey"] = keyLine;
+        if (!tempoLine.empty()) withReq.metadata["promptTempo"] = tempoLine;
         auto ps = saveProject(a.get("project"), withReq);
         if (!ps) return fail(3, ps.error().message);
     }
+    if (!keyLine.empty()) std::cout << keyLine << "\n";
+    if (!tempoLine.empty()) std::cout << tempoLine << "\n";
     if (a.has("prompt")) {  // MG-634: say which words chose the preset, or announce the fallback (never silent)
         const auto res = gen::resolvePromptPreset(a.get("prompt"));
         if (a.has("preset"))
@@ -204,13 +224,30 @@ int cmdValidate(const Args& a) {
 }
 
 int cmdAnalyze(const Args& a) {
-    if (a.positional.size() != 1) return usage();
-    auto c = loadAny(a.positional[0]);
+    // MG-121 follow-up (paper/code mismatch item 13): --all reports every registered metric (metric catalogue) instead
+    // of the 39 baseline metrics, with the same entry shape; the default output is unchanged. The parser reads the word
+    // after a flag as its value, so `analyze --all FILE` arrives as all=FILE and is taken back as the positional file.
+    std::vector<std::string> positional = a.positional;
+    const bool all = a.has("all");
+    if (all && a.get("all") != "true") positional.push_back(a.get("all"));
+    if (positional.size() != 1) return usage();
+    auto c = loadAny(positional[0]);
     if (!c) return fail(c.error().code.rfind("io.", 0) == 0 ? 3 : 4, c.error().message);
     auto metrics = analysis::computeMetrics(c.value());
     Json out = Json::object();
     Json m = Json::object();
-    for (auto& r : metrics) { Json e = Json::object(); e["value"] = r.value; e["unknown"] = r.unknown; e["confidence"] = r.confidence; e["explanation"] = r.explanation; m[r.id] = e; }
+    auto entry = [](double value, bool unknown, double confidence, const std::string& explanation) {
+        Json e = Json::object();
+        e["value"] = value; e["unknown"] = unknown; e["confidence"] = confidence; e["explanation"] = explanation;
+        return e;
+    };
+    if (all) {
+        const auto values = analysis::computeAllMetrics(c.value());
+        for (const auto& r : values) m[r.id] = entry(r.value, r.unknown, r.confidence, r.explanation);
+        out["metricCount"] = static_cast<std::int64_t>(values.size());
+    } else {
+        for (const auto& r : metrics) m[r.id] = entry(r.value, r.unknown, r.confidence, r.explanation);
+    }
     out["metrics"] = m;
     {  // MG-617: which tracks formed the melody line; says "no Lead-role track" when there is none
         const auto src = analysis::melodySource(c.value());
@@ -289,6 +326,8 @@ int exportOne(const Composition& c, const gen::ComposeRequest* req, const std::s
     std::cout << "bundle " << b.value().directory << " files=" << b.value().files.size() << "\n";
     // MusicXML fidelity report (research mismatch item 10): what score.musicxml does not carry, also in quality_report.json.
     for (const auto& u : b.value().musicXmlUnsupported) std::cout << "musicxml_not_exported: " << u << "\n";
+    // SMF v2 same-key overlap rewrites in full_composition.mid (research mismatch item 10): listed, never silent.
+    for (const auto& r : b.value().midiRewritten) std::cout << "midi_rewritten: " << r << "\n";
     return 0;
 }
 

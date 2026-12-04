@@ -46,3 +46,14 @@ MVP = US1 + US2 (pinned schema; compiler-proven examples); US3 adds the export a
 ## Phase 7: Convergence
 
 - [X] T011 Validate a text plan with 8 nested harmony repeat groups (parser maximum) against the schema in tests/unit/test_mgl_schema.cpp per Spec Edge Cases (partial)
+
+## Follow-up (2026-12-03, paper/code mismatch item 23)
+
+- [x] F001 The generated model reference (src/mgl/examples.cpp, docs/mgl/model-reference.md) states BPM, TENSION,
+  harmony LOCK and PATCH CLEAR. At the lead's request TENSION (0.5 neutral) and CADENCE (shapes the goal bar's final
+  chord) are described as realised by the TENSION/CADENCE fix (branch fix/r5-tension-cadence); only VOICING is
+  described as having no effect. Re-pinned with reasons: kModelReferenceSha256, the composed plan.system pins v1..v3
+  and the v3 size budget (12,800 -> 13,300 bytes) in songwriter_guide_check.cpp, and the mgl-guide resource SHA-256
+  and size in two MCP interop goldens. Checked by core.mgl_standalone (keyword needles), cli.mgl_examples_drift and
+  core.songwriter_guide. Evidence: .autonomy/evidence/MG-163/fix-item23-model-reference-{red,green}.log.
+  spec.md and plan.md are left as gated.

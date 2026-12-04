@@ -15,3 +15,10 @@ if(CMAKE_GENERATOR MATCHES "^Visual Studio")
                      -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/parallel_compile_test.cmake")
     set_tests_properties(build.parallel_compile PROPERTIES PASS_REGULAR_EXPRESSION "parallel_compile: OK")
 endif()
+# B6: the configure-time Qt-free core guard (cmake/MidiGenesisQtFreeGuard.cmake) fires for Qt and network links reached
+# directly, transitively, through imported targets, inside generator expressions and as library files.
+add_test(NAME build.qt_free_core_guard
+         COMMAND ${CMAKE_COMMAND} "-DFIXTURE=${MG_FIXTURE_DIR}/qt_free_guard"
+                 "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/build_qt_free_guard"
+                 -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/qt_free_guard_test.cmake")
+set_tests_properties(build.qt_free_core_guard PROPERTIES PASS_REGULAR_EXPRESSION "qt_free_guard: OK" TIMEOUT 300)

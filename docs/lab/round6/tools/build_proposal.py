@@ -14,7 +14,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from r6_features import (FEATURES, THEMES, ENG, AUTOCREATOR, EVIDENCE_ROOT, CONFIGS, BACKING_RULE, HOLM_M,  # noqa: E402
+from r6_features import (FEATURES, THEMES, ENG, AUTOCREATOR, EVIDENCE_ROOT, CONFIGS, MAIN, TREE_CHECK, ENTRY_FIELD_LABELS, STUDIO_STEPS, GOLDENS, PROCESS_TOOLING, BACKING_RULE, HOLM_M,  # noqa: E402
                          HOLM_ROUND, REUSE_KEY, KEY_PARSER, NO_NEW_EXIT)
 from r6_experiments import E as EXPERIMENTS  # noqa: E402
 import r6_themes  # noqa: E402,F401
@@ -78,7 +78,9 @@ def conflicts(a, b):
 
 def batches(feats):
     done = set(["MG-643"])
-    left = list(feats)
+    # RP-171: the stable-goldens feature goes first among the ready features (earliest batch after the bootstrap).
+    # RP-173: the test-hardening feature goes next, so its tests exist before later features build on Round 5 behaviour.
+    left = sorted(feats, key=lambda f: 0 if rid(f["n"]) in (GOLDENS, PROCESS_TOOLING) else 1 if rid(f["n"]) == HARDENING else 2)
     out = []
     while left:
         cur, nb, nd = [], 0, 0
@@ -99,11 +101,13 @@ def batches(feats):
             print("WARNING batching stalled (cycle or unresolved predecessor): %s" % " ".join(rid(f["n"]) for f in left))
             out.append(left)
             break
-        out.append(cur)
+        out.append(sorted(cur, key=lambda f: f["n"]))
         done.update(rid(f["n"]) for f in cur)
         left = [f for f in left if f not in cur]
     return out
 
+
+HARDENING = "R6-251"  # RP-173 test hardening, first batch its predecessors allow
 
 RELEASE_CORE = ["R6-076", "R6-078", "R6-080", "R6-081", "R6-083", "R6-086"]
 # D1 "Paper v2 evidence pack": besides the pipeline and every experiment, the pack needs the studio CLI shipped as a
@@ -161,6 +165,31 @@ def confirmatory_entries():
     import validate_round6
     return {e["id"] for e in EXPERIMENTS if e.get("methods") or validate_round6.confirmatory(
         {"Units, sample size and power or precision": e["units"], "Analysis plan": e["analysis"]})}
+
+
+def finalize_fixtures(feats):
+    """RP-171 F12: a feature that names another R6 feature in its Data and fixtures field consumes that feature's
+    output, so the producer must be in its predecessor closure (batch order alone is not a dependency). The edge is
+    added unless the producer itself depends on the consumer (a cycle the validator reports)."""
+    by = {rid(f["n"]): f for f in feats}
+    for i, f in by.items():
+        for ref in sorted(set(re.findall(r"R6-\d{3}", f["fixtures"])) - {i}):
+            if ref not in by or _reaches(by, i, ref, set()) or _reaches(by, ref, i, set()):
+                continue
+            f["preds"] = f["preds"] + [ref]
+
+
+def finalize_goldens(feats):
+    """RP-170/RP-171: the stable-goldens feature runs right after the bootstrap, and every other build feature that
+    edits files under tests/ depends on it, so no later golden is pinned the old way."""
+    by = {rid(f["n"]): f for f in feats}
+    early = [x for x in (GOLDENS, PROCESS_TOOLING) if x in by]
+    for i, f in by.items():
+        if i in early or f["kind"] != "build" or not any(p.startswith("tests/") for p in f["files"]):
+            continue
+        for x in early:
+            if x not in f["preds"] and not _reaches(by, x, i, set()):
+                f["preds"] = f["preds"] + [x]
 
 
 def finalize_freeze(feats):
@@ -280,13 +309,15 @@ def render_proposal(feats, bl):
         "plan": AUTOCREATOR, "owner_plan": R6_DOCS + "/round6-plan.md",
         "warning": ("Research proposal, not a ledger record. Placeholder ids R6-NNN; engineering assigns MG ids when the "
                     "owner starts Round 6 and applies the records once with `python scripts/ledger.py extend`; never "
-                    "re-append. Proposal-only keys to strip or move into notes: speckit_prompts, paper_claims, theme, "
+                    "re-append. Assign MG ids in `mg_order` (batch order), not in R6 number order: `scripts/ledger.py validate` requires "
+                    "every predecessor earlier in the plan, and later R6 numbers feed early batches. Proposal-only keys to strip or move into notes: speckit_prompts, paper_claims, theme, "
                     "experiments, evidence_expected, files, kind, cost. Shared append-only registries (CMake source "
                     "lists, ctest registration, MCP tool table, CLI command table) are not file areas: the lead merges "
                     "their one-line appends."),
         "themes": THEMES,
         "batches": [{"index": k, "features": [rid(f["n"]) for f in b], "rationale": rationale[k]}
                     for k, b in enumerate(bl, 1)],
+        "mg_order": [rid(f["n"]) for b in bl for f in sorted(b, key=lambda f: f["n"])],
         "features": recs,
     }
 
@@ -301,6 +332,7 @@ FIELDS = [("rq", "Research question"), ("targets", "Claims and reasons"), ("weig
           ("stopping", "Stopping rule"), ("exclusions", "Exclusion rules"), ("seeds", "Seeds and pinning"),
           ("cost", "Cost class"), ("falsifier", "Falsifier"), ("back_support", "Back to the paper if supported"),
           ("null", "Back to the paper if null"), ("contrary", "Back to the paper if contrary")]
+assert [lab for _, lab in FIELDS] == ENTRY_FIELD_LABELS, "FIELDS and r6_features.ENTRY_FIELD_LABELS differ"
 # Evidence weights (lead decisions D2 and review 3 F2/F4). Only `contrast` with a family can move claim reasons.
 WEIGHT_TEXT = {
     "contrast": "a registered inferential comparison between arms, or against a registered null or baseline, on sampled "
@@ -439,8 +471,8 @@ def render_experiments():
          "%s builds once from a detached worktree at the freeze commit into `%s/{%s}` and records %s/evidence-build.json "
          "(per named configuration: preset, extra flags, compiler full version and flags, engine version; fixture-set "
          "hash; parser inputs: %s; binary sha256 informational only). Every experiment feature depends on %s and makes "
-         "its registered run, the run of record, only on those binaries (runner option `--bin-root`, each binary checked "
-         "with `--version --json`), from a clean committed tree after merging main; the runner refuses any other build "
+         "its registered run, the run of record, only on those binaries (runner option `--bin-root`, each configuration tree "
+         "checked through its `midigenesis --version --json`), from a clean committed tree after merging main; the runner refuses any other build "
          "(`not_run: wrong_build`); evidence binaries built in a slot are forbidden. Each entry declares the configuration "
          "of each arm (`Build configuration per arm`). Mock and dry runs before the freeze are allowed and are never of "
          "record. The evidence pack (R6-090) reuses a result when its manifest matches on the reuse key (%s) and "
@@ -525,6 +557,10 @@ def build_preamble():
         "- `{slot}`: the warm build slot the lead prepared for you (`.claude/worktrees/slot-N`, branch already checked "
         "out). Work only there, with absolute paths. Slot builds serve feature development only; no evidence binary is "
         "ever built in a slot (P6).",
+        "- `{main}`: the main checkout, the parent of `git rev-parse --path-format=absolute --git-common-dir`. Only two "
+        "gitignored directories there are shared with every slot and are the one exception to working only in "
+        "`{slot}`: `{main}/out/r6-evidence/<commit>/` (written once by R6-230, read by the runner) and "
+        "`{main}/out/r6-holdout/` (written by R6-245, read by R6-235); write there only if your section names them.",
         "- Experiment references: `Exx (experiments-r6.md#exx, entry sha256 ...)`; %s. Read the entry verbatim in "
         "`%s/experiments-r6.md`; it is never pasted into a prompt and never edited." % (ENTRY_RULE, R6_DOCS),
         "",
@@ -599,6 +635,10 @@ def build_preamble():
         "",
         "- Build at below-normal priority with 8 jobs; the trailing `call exit` returns the real exit code: `%s` for "
         "`{p}` = windows-msvc-release and windows-msvc-core-release. No Debug build." % BUILD,
+        "- Qt binaries (midigenesis_ws, midigenesis_ws_mcp) need the Qt bin folder on PATH (otherwise the process cannot start): take "
+        "`Qt6_DIR` from the tree's CMakeCache.txt, go three levels up and append `bin` (for example "
+        "C:/Qt/6.11.1/msvc2022_64/bin) and run `export PATH=\"$QT_BIN:$PATH\"` before calling them; the runner and "
+        "op.py do the same for every child process.",
         "- After any CMake change re-run `cmake --preset windows-msvc` and `cmake --preset windows-msvc-core` "
         "(CMAKE_SUPPRESS_REGENERATION is ON, builds never reconfigure by themselves).",
         "- Test-count check, before the final run: `ctest --preset windows-msvc-release -N -R \"<rx>\"` (the regex of "
@@ -624,14 +664,13 @@ def build_preamble():
         "- Run with `python -I scripts/r6/run_experiment.py Exx --bin-root %s` (studio CLI only, JSON in and out). "
         "Registered runs happen only on the evidence binaries that %s built once from a detached worktree at the freeze "
         "commit and recorded in %s/evidence-build.json; evidence binaries built in a slot are forbidden. Each arm uses "
-        "the configuration its entry declares (`Build configuration per arm`); the runner checks every binary with "
-        "`--version --json` and refuses another commit, configuration or compiler version (`not_run: wrong_build`), "
+        "the configuration its entry declares (`Build configuration per arm`); the runner checks %s and refuses another commit, configuration or compiler version (`not_run: wrong_build`), "
         "driven from a clean committed "
         "tree after merging main (`git status --porcelain` empty). Mock and dry runs before the freeze are allowed and "
         "never of record. The manifest records the evidence source commit, preset, compiler full version, `git rev-parse "
         "HEAD` of the driving tree, seeds, the fixture manifest hash, the entry sha256 and the binary sha256 "
         "(informational), the sha256 of scripts/r6/** and the runner version (the reuse key: %s). A run from a dirty "
-        "tree or another build is a dry run and never the result." % (EVIDENCE_ROOT, FREEZE, ENG, REUSE_KEY),
+        "tree or another build is a dry run and never the result." % (EVIDENCE_ROOT, FREEZE, ENG, TREE_CHECK, REUSE_KEY),
         "- Outcomes: `support`, `null`, `contrary` and `not_estimable` (with reason and coverage table) complete the "
         "feature; record the outcome, never re-run to change it, list every deviation. `not_run` (for example "
         "`method_not_validated`, `freeze_mismatch`, a missing predecessor output) does not complete it: stop and report "
@@ -808,6 +847,16 @@ def why_line(f):
     return "enables the experiments of theme %s" % f["theme"]
 
 
+def studio_owner(by, i, cmd):
+    """The build feature in i's predecessor closure whose own text names the command fragment (RP-169, RP-171)."""
+    frag = cmd.replace(" ... ", " ").split(" --")[0] if cmd.startswith("studio") else cmd.split(" ... ")[-1]
+    for a in sorted(_ancestors(by, i)):
+        f = by.get(a)
+        if f and f["kind"] == "build" and frag in " ".join([f["scope"], f["plan"], f["accept"]]):
+            return a
+    return None
+
+
 def prompts(f, ctx):
     i = rid(f["n"])
     by, hashes = ctx["by"], ctx["hashes"]
@@ -854,6 +903,9 @@ def prompts(f, ctx):
     if extra:
         lines.append("Assumptions (to plan.md `Assumptions`): %s" % " ".join(
             "%s %s" % (q if q.endswith("?") else q + "?", _sentence(a)) for q, a in extra))
+    steps = [(c, studio_owner(by, i, c)) for x in exps for c in STUDIO_STEPS.get(x, [])]
+    if steps:
+        lines.append("Studio steps (owning feature): %s." % ", ".join("`%s` (%s)" % (c, o or "?") for c, o in steps))
     if exps:
         lines.append("Registered analysis: from %s per P6." % refs)
     lines.append("Deliverables: %s. Evidence: %s." % (", ".join(dl) or "the files above", ", ".join(ev) or "test logs"))
@@ -884,8 +936,8 @@ def prompts(f, ctx):
     lines.append('Count check: `ctest --preset windows-msvc-release -N -R "%s"` gives Total Tests: %s. Run with '
                  "`R6RX='%s'`." % (rx, want, cmd_escape(rx)))
     if exps:
-        lines.append("Experiment: `python -I scripts/r6/run_experiment.py %s` (P6; %s)." % (
-            " ".join(exps), "recorded data and mock arm only, never a paid or live-local run" if recorded else
+        lines.append("Experiment: `python -I scripts/r6/run_experiment.py %s --bin-root %s` (P6; %s)." % (
+            " ".join(exps), EVIDENCE_ROOT, "recorded data and mock arm only, never a paid or live-local run" if recorded else
             "offline, zero outbound connections"))
     p["implement"] = "\n".join(lines)
     p["converge"] = "%s%s" % (head("converge", "S8"), (" Report the outcome of %s with its quoted Back-to-the-paper "
@@ -1107,6 +1159,8 @@ def render_plan(feats, bl, gap):
 
 def main():
     feats = sorted(FEATURES, key=lambda f: f["n"])
+    finalize_fixtures(feats)
+    finalize_goldens(feats)
     finalize_freeze(feats)
     finalize_calibration(feats)
     finalize_e26(feats)

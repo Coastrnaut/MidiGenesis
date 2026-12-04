@@ -138,7 +138,10 @@ The default harmony name is `main`. Bars are separated by `|`; several chords in
   HALF, of the chord before it. Chord, pad and other pitched tracks put the target on top and the root at the bottom of
   the cadence chord's attack. Drums, THEME, PHRASE and PATCH notes are not changed. Validation warns
   `mgl.compile.no_effect` only when no section playing the harmony reaches a goal bar with a pitched ENGINE track.
-- `MODULATE` (repeatable) changes the key from the given bar on, so later roman numerals resolve in the new key.
+- `MODULATE` (repeatable) changes the key from the given bar on, so later roman numerals resolve in the new key. The
+  compiler also writes a song key change (MIDI key signature, MusicXML key, project key map) at the score bar where the
+  key in force changes, including the return to the plan key when a progression cycles; a change at the first bar sets
+  the song key. The notes do not depend on these key changes.
 - `LOCK BAR n` or `LOCK BARS a..b` (repeatable) protects harmony bars from changes by tools and agents.
 
 ```mgl

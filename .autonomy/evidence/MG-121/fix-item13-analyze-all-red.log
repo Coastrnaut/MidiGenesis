@@ -1,0 +1,22 @@
+# MG-121 follow-up, mismatch item 13 red phase: analyze --all before implementation (baseline 81741fc6)
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-6/build/windows-msvc
+    Start 736: cli.generate
+1/2 Test #736: cli.generate .....................   Passed    0.07 sec
+    Start 756: cli.analyze_all_metrics
+2/2 Test #756: cli.analyze_all_metrics ..........***Failed  Required regular expression not found. Regex=[analyze_all_check: OK metrics=[0-9]+
+]  0.17 sec
+FAIL analyze --all reports 39 metrics, the catalogue has 118
+FAIL metricCount None != catalogue size 118
+FAIL analyze --all ids differ from the registry ids: missing ['audio.clipping_ratio', 'audio.crest_factor_db', 'audio.peak_dbfs', 'audio.rms_dbfs', 'audio.silence_fraction'] extra []
+FAIL exit 2 for analyze --all C:/GIT/MidiGenesis/.claude/worktrees/slot-6/build/windows-msvc/cli-artifacts/ref.mgproj: 
+FAIL metric order differs between two --all runs
+FAIL analyze --all output is not identical across runs and flag positions
+
+
+50% tests passed, 1 tests failed out of 2
+
+Total Test time (real) =   0.47 sec
+
+The following tests FAILED:
+	756 - cli.analyze_all_metrics (Failed)
+Errors while running CTest

@@ -178,6 +178,22 @@ target_link_libraries(preset_aliases_check PRIVATE mg_core)
 mg_apply_flags(preset_aliases_check)
 add_test(NAME core.preset_aliases COMMAND mg_core_tests preset_aliases_check)
 set_tests_properties(core.preset_aliases PROPERTIES PASS_REGULAR_EXPRESSION "preset_aliases_check: OK")
+# MG-064 fix (research RP-164 X8): the prompt compiler reads the stated key of all 30 MG-286 tuning prompts (spelled and
+# hyphenated accidentals, bare tonic after "in" = major), refuses false positives, announces the default key, and keeps
+# every key the Round 1 grammar read.
+mg_test_program(mg_core_tests prompt_key_check core_standalone/prompt_key_check.cpp)
+target_link_libraries(prompt_key_check PRIVATE mg_core)
+mg_apply_flags(prompt_key_check)
+add_test(NAME core.prompt_key COMMAND mg_core_tests prompt_key_check "${PROJECT_SOURCE_DIR}")
+set_tests_properties(core.prompt_key PROPERTIES PASS_REGULAR_EXPRESSION "prompt_key_check: OK")
+# MG-064 tempo fix (research RP-164 X8): the prompt compiler reads stated tempi in every documented phrasing (units,
+# "tempo N", ranges -> midpoint), refuses years/"808"/track numbers, announces the default tempo, and keeps every tempo
+# the Round 1 grammar read from a whole number.
+mg_test_program(mg_core_tests prompt_tempo_check core_standalone/prompt_tempo_check.cpp)
+target_link_libraries(prompt_tempo_check PRIVATE mg_core)
+mg_apply_flags(prompt_tempo_check)
+add_test(NAME core.prompt_tempo COMMAND mg_core_tests prompt_tempo_check "${PROJECT_SOURCE_DIR}")
+set_tests_properties(core.prompt_tempo PROPERTIES PASS_REGULAR_EXPRESSION "prompt_tempo_check: OK")
 # MG-622 measuring tool (evidence, not a test): cookbook-style lead sweep with guards on and off.
 mg_test_program(mg_core_tests melody_guard_sweep tools/melody_guard_sweep.cpp)
 target_link_libraries(melody_guard_sweep PRIVATE mg_core)
@@ -623,6 +639,18 @@ target_link_libraries(production_midi_check PRIVATE mg_core)
 mg_apply_flags(production_midi_check)
 add_test(NAME core.production_midi COMMAND mg_core_tests production_midi_check)
 set_tests_properties(core.production_midi PROPERTIES PASS_REGULAR_EXPRESSION "production_midi_check: OK" RUN_SERIAL TRUE)
+# Research mismatch item 10 (C08): SMF v2 same-key overlap rewrites are reported to the caller (every preset).
+mg_test_program(mg_core_tests smf_overlap_report_check core_standalone/smf_overlap_report_check.cpp)
+target_link_libraries(smf_overlap_report_check PRIVATE mg_core)
+mg_apply_flags(smf_overlap_report_check)
+add_test(NAME core.smf_overlap_report COMMAND mg_core_tests smf_overlap_report_check)
+set_tests_properties(core.smf_overlap_report PROPERTIES PASS_REGULAR_EXPRESSION "smf_overlap_report_check: OK")
+# Research mismatch item 10 (C08): MGL MODULATE writes song key changes; notes unchanged (every preset).
+mg_test_program(mg_core_tests mgl_modulate_key_check core_standalone/mgl_modulate_key_check.cpp)
+target_link_libraries(mgl_modulate_key_check PRIVATE mg_core)
+mg_apply_flags(mgl_modulate_key_check)
+add_test(NAME core.mgl_modulate_key COMMAND mg_core_tests mgl_modulate_key_check "${MG_FIXTURE_DIR}")
+set_tests_properties(core.mgl_modulate_key PROPERTIES PASS_REGULAR_EXPRESSION "mgl_modulate_key_check: OK")
 add_test(NAME cli.midi_export COMMAND ${CMAKE_COMMAND} "-DCLI=$<TARGET_FILE:midigenesis>" "-DWORK=${MG_PROD_WORK}"
          "-DLANES=${MG_PROD_FIX}/lanes_expression.json" "-DMAP=${MG_PROD_FIX}/artmap_valid.json"
          -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/midi_export_test.cmake")
@@ -1263,6 +1291,12 @@ if(Python3_FOUND)
     # MG-143: module boundaries (include and link rules with ADR traceability)
     add_test(NAME governance.architecture_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_arch_check.py")
     add_test(NAME governance.architecture COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/arch_check.py")
+    # B6: no Qt or network header in any mg_core source or header (worktrees no longer build the core tree; the
+    # self-test injects each include class into a temporary copy and expects a refusal).
+    add_test(NAME governance.qt_free_core COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/qt_free_core_check.py")
+    set_tests_properties(governance.qt_free_core PROPERTIES PASS_REGULAR_EXPRESSION "qt_free_core_check: OK")
+    add_test(NAME governance.qt_free_core_selftest COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/qt_free_core_check.py" --self-test)
+    set_tests_properties(governance.qt_free_core_selftest PROPERTIES PASS_REGULAR_EXPRESSION "self-test: OK")
     # MG-336: every edit path is listed and ends in the workspace service (inventory checked against the tree).
     add_test(NAME governance.edit_paths_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_edit_paths_check.py")
     add_test(NAME governance.edit_paths COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/edit_paths_check.py")
@@ -1313,6 +1347,10 @@ if(Python3_FOUND)
     set_tests_properties(governance.round5_migration_negative PROPERTIES TIMEOUT 600)
     add_test(NAME governance.ledger_extend_round5_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/mg_unittest_parallel.py" "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_ledger_extend_round5.py")
     set_tests_properties(governance.ledger_extend_round5_negative PROPERTIES TIMEOUT 600)
+    # Round 6 bootstrap preparation: R6 -> MG ids in the proposal mg_order (R6-number order refused), plan entries
+    # parse back to the same records, dry-run extend on temporary ledger/plan copies validates (synthetic proposals)
+    add_test(NAME governance.round6_bootstrap COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_round6_bootstrap.py")
+    set_tests_properties(governance.round6_bootstrap PROPERTIES TIMEOUT 300)
     # MG-140: research source register (offline structural check + negative cases on temp copies)
     add_test(NAME governance.research_register COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_research_check.py")
     # MG-303 task analysis: every journey step resolves to a committed MG-302 inventory id (Qt-free, both presets).
@@ -1636,11 +1674,23 @@ add_test(NAME cli.bad_preset COMMAND midigenesis generate --preset nope --out "$
 add_test(NAME cli.missing_file COMMAND midigenesis analyze "${MG_CLI_OUT}/does-not-exist.mgproj")
 set_tests_properties(cli.validate_generated cli.analyze cli.render cli.export PROPERTIES FIXTURES_REQUIRED cli_song)
 set_tests_properties(cli.export PROPERTIES FIXTURES_SETUP cli_bundle)
+# Research mismatch item 10 (C08): `export` prints every same-key overlap the SMF v2 writer rewrites (never silent).
+add_test(NAME cli.export_midi_rewritten_song COMMAND midigenesis generate --preset progressive_trance --seed 104 --out "${MG_CLI_OUT}/rewritten.mid" --project "${MG_CLI_OUT}/rewritten.mgproj")
+add_test(NAME cli.export_midi_rewritten COMMAND midigenesis export "${MG_CLI_OUT}/rewritten.mgproj" --dir "${MG_CLI_OUT}" --name Rewritten_cli --no-audio)
+set_tests_properties(cli.export_midi_rewritten_song PROPERTIES FIXTURES_SETUP cli_rewritten)
+set_tests_properties(cli.export_midi_rewritten PROPERTIES FIXTURES_REQUIRED cli_rewritten
+    PASS_REGULAR_EXPRESSION "midi_rewritten: track [0-9]+ '[^']*' key [0-9]+: note [0-9]+ at tick [0-9]+ ends at tick [0-9]+ instead of [0-9]+ before note")
 set_tests_properties(cli.reproduce PROPERTIES FIXTURES_REQUIRED cli_bundle PASS_REGULAR_EXPRESSION "identical")
 set_tests_properties(cli.analyze PROPERTIES PASS_REGULAR_EXPRESSION "\"harmony.scale_alignment\"")
 # MG-617: analyze reports which tracks formed the melody line.
 add_test(NAME cli.analyze_melody_source COMMAND midigenesis analyze "${MG_CLI_OUT}/ref.mgproj")
 set_tests_properties(cli.analyze_melody_source PROPERTIES FIXTURES_REQUIRED cli_song PASS_REGULAR_EXPRESSION "\"melodySource\": {[^}]*\"kind\": \"(lead|theme|fallback|none)\"")
+# MG-121 follow-up (paper/code mismatch item 13): `analyze --all` reports every catalogue metric; the default stays at 39.
+if(Python3_EXECUTABLE)
+  add_test(NAME cli.analyze_all_metrics COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/analyze_all_check.py"
+           $<TARGET_FILE:midigenesis> "${MG_CLI_OUT}/ref.mgproj" "${PROJECT_SOURCE_DIR}/docs/metrics/metric-registry.json")
+  set_tests_properties(cli.analyze_all_metrics PROPERTIES FIXTURES_REQUIRED cli_song PASS_REGULAR_EXPRESSION "analyze_all_check: OK metrics=[0-9]+")
+endif()
 set_tests_properties(cli.catalog PROPERTIES PASS_REGULAR_EXPRESSION "292 strategies")
 # MG-300: genre profiles accepted by `generate --preset` (count source for the documentation checker).
 add_test(NAME cli.presets COMMAND midigenesis presets)
@@ -1670,6 +1720,22 @@ add_test(NAME cli.prompt_preset_fallback COMMAND midigenesis generate --prompt "
 set_tests_properties(cli.prompt_preset_fallback PROPERTIES PASS_REGULAR_EXPRESSION "notice: no genre word in the prompt matched a preset. using the default preset progressive_trance")
 add_test(NAME cli.prompt_preset_override COMMAND midigenesis generate --prompt "lofi hip hop" --preset jazz --seed 1 --out "${MG_CLI_OUT}/prompt_override.mid")
 set_tests_properties(cli.prompt_preset_override PROPERTIES PASS_REGULAR_EXPRESSION "prompt preset: lofi_hiphop overridden by --preset jazz")
+# MG-064 fix (research RP-164 X8): generate reads a bare tonic and a hyphenated accidental, and announces the default key.
+add_test(NAME cli.prompt_key_bare COMMAND midigenesis generate --prompt "Driving rock verse in E with power-chord guitar and steady eighth-note bass" --seed 2026 --out "${MG_CLI_OUT}/prompt_key_bare.mid")
+set_tests_properties(cli.prompt_key_bare PROPERTIES PASS_REGULAR_EXPRESSION "prompt key: E major [(]stated \"in E\"[)]")
+add_test(NAME cli.prompt_key_flat COMMAND midigenesis generate --prompt "Funky clavinet riff in B-flat minor over syncopated kick and slap bass" --seed 2026 --out "${MG_CLI_OUT}/prompt_key_flat.mid")
+set_tests_properties(cli.prompt_key_flat PROPERTIES PASS_REGULAR_EXPRESSION "prompt key: Bb minor [(]stated \"in B-flat minor\"[)]")
+add_test(NAME cli.prompt_key_default COMMAND midigenesis generate --prompt "a song in a dark mood" --seed 1 --out "${MG_CLI_OUT}/prompt_key_default.mid")
+set_tests_properties(cli.prompt_key_default PROPERTIES PASS_REGULAR_EXPRESSION "notice: key not stated; using [A-G][#b]? [a-z]+ [(]default of preset progressive_trance[)]")
+# MG-064 tempo fix (research RP-164 X8): generate reads a stated tempo and a range, and announces the default tempo.
+add_test(NAME cli.prompt_tempo_stated COMMAND midigenesis generate --prompt "Lazy late-night jazz trio feel in F at 92 beats per minute" --seed 2026 --out "${MG_CLI_OUT}/prompt_tempo_stated.mid")
+set_tests_properties(cli.prompt_tempo_stated PROPERTIES PASS_REGULAR_EXPRESSION "prompt tempo: 92 BPM [(]stated \"92 beats per minute\"[)]")
+add_test(NAME cli.prompt_tempo_range COMMAND midigenesis generate --prompt "house groove in A minor, 120-128 bpm" --seed 2026 --out "${MG_CLI_OUT}/prompt_tempo_range.mid")
+set_tests_properties(cli.prompt_tempo_range PROPERTIES PASS_REGULAR_EXPRESSION "prompt tempo: 124 BPM [(]stated \"120-128 bpm\", midpoint of the range[)]")
+add_test(NAME cli.prompt_tempo_default COMMAND midigenesis generate --prompt "a song in a dark mood" --seed 1 --out "${MG_CLI_OUT}/prompt_tempo_default.mid")
+set_tests_properties(cli.prompt_tempo_default PROPERTIES PASS_REGULAR_EXPRESSION "notice: tempo not stated; using [0-9]+ BPM [(]default of preset progressive_trance[)]")
+add_test(NAME cli.prompt_tempo_override COMMAND midigenesis generate --prompt "house groove at 124 bpm" --tempo 100 --seed 1 --out "${MG_CLI_OUT}/prompt_tempo_override.mid")
+set_tests_properties(cli.prompt_tempo_override PROPERTIES PASS_REGULAR_EXPRESSION "prompt tempo: 124 BPM overridden by --tempo 100")
 add_test(NAME cli.analyze_profile_setup COMMAND midigenesis generate --preset house --seed 1 --out "${MG_CLI_OUT}/house.mid" --project "${MG_CLI_OUT}/house.mgproj")
 set_tests_properties(cli.analyze_profile_setup PROPERTIES FIXTURES_SETUP cli_house)
 add_test(NAME cli.analyze_profile_project COMMAND midigenesis analyze "${MG_CLI_OUT}/house.mgproj")
