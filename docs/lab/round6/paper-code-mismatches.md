@@ -233,6 +233,11 @@ the paper, should change, the item is also planned as a Round 6 feature (R6 them
     Status 2026-12-04 (UTC): fixed on main at 7e3a7591 (key fix 0770f7e8, tempo fix c5f73edc): keys 30/30, written
     tempi read, default key and tempo announced; the MG-286 benchmark pins the Round 1 grammar. The paper keeps the
     pinned counts (Appendix A, Table A1).
+25. **Decompile drops same-pitch overlaps** (Sections 5.5, 5.8): the pinned decompiler dropped same-pitch overlapping
+    notes with the `mgl.decompile.overlap` warning (X5: 2,521 events lost; X8: 8).
+    Status 2026-12-04 (UTC): fixed on main at 7ab065e2 (MG-665, R6-224): the notes go to `<track>_overlap` overflow lanes
+    and the code is a note naming the lanes; engineering's X8 rerun lost 0 and added 0. `docs/lab/paper/exp/x8_analyze.py`
+    splits dropped from moved by the lane wording. The paper keeps the pinned counts (Appendix A, Table A1).
 
 ## Paths after the repository cleanup (2026-12-04 UTC)
 
