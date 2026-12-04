@@ -74029,13 +74029,76 @@
       "spec_path": "specs/828-mg-828-start-screen-connection-explain-local-detection",
       "scope": "Close RP-178 F1-01 and F1-02 (docs/lab/eng-support/bug-audit/area-1-first-run.md). (1) StudioConnectionFlow::onDetected (src/gui/ai_connection.cpp:559) passes the detection result to the Connect Claude step: for NoServer, NoChatModel, SeveralModels, TokenRequired and Malformed the dialog's status line shows the detection sentence (local_detect.cpp texts) and offers 'Open AI settings' and 'Compose offline' next to the key field, so a person who wanted the local model is never sent to a paid key without a reason. (2) The flow snapshots the online-offer policy (mode and target) at start and restores it on Cancel (a core OnlineOfferPolicy::withdraw() returns to the previous mode without an announcement); claudeAccepted_ is reset when nothing connected; the start screen and File > Connect AI then read 'Not connected', never 'Connecting to ...'. Owner rule MG-585: nothing is accepted until the person accepts; no provider is contacted by either change",
       "acceptance": "with a scripted detect runner returning each non-Found state the Connect Claude dialog's status text contains that state's sentence and an Open AI settings button; cancelling the real studio flow (not a mock flow) leaves onlineOffer().mode() equal to its value before the flow and the start-screen state text starting with 'Not connected'; zero outbound connections in both tests; tests named here pass; `ctest --preset windows-msvc-release -R \"^(gui\\.r6_connect_local_not_ready_explained|gui\\.r6_connect_cancel_restores_offer|core\\.r6_online_offer_withdraw)\"` passes",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
-      "started_utc": null,
-      "updated_utc": null,
-      "checks": [],
-      "evidence": [],
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "274242a9ea6c8c36176ef44671c8a3c5406b9dd9",
+      "started_utc": "2026-12-04T17:47:36+00:00",
+      "updated_utc": "2026-12-04T22:12:17+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake --preset windows-msvc",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-828/20261204T213846Z/configure.log",
+          "log_sha256": "259e2961e6168085e2ba723ab7fd7926b52cd1c111c86dbdd8486f76dcd2c1a9",
+          "kind": "native-windows",
+          "run_id": "20261204T213846Z",
+          "tests": ".*"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake --build --preset windows-msvc-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-828/20261204T213846Z/build-release.log",
+          "log_sha256": "4e8eaf08702973b0761d0efd8c22cd528e24e6934729cdaafb554b7289012102",
+          "kind": "native-windows",
+          "run_id": "20261204T213846Z",
+          "tests": ".*"
+        },
+        {
+          "name": "test-release",
+          "command": "ctest --preset windows-msvc-release",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-828/20261204T213846Z/test-release.log",
+          "log_sha256": "6d9b34ad688e3186d511814f19410fe76d2df3a9bed94cc33b953b84a41795b4",
+          "kind": "native-windows",
+          "run_id": "20261204T213846Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-configure",
+          "command": "cmake --preset windows-msvc-core",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-828/20261204T213846Z/core-configure.log",
+          "log_sha256": "f1a21284c1ce9592c1b98f4090bb5ebff60fdfb9eca58d5fbfb235ba03052511",
+          "kind": "native-windows",
+          "run_id": "20261204T213846Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-build-release",
+          "command": "cmake --build --preset windows-msvc-core-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-828/20261204T213846Z/core-build-release.log",
+          "log_sha256": "1859f517612a1aaf8d8a91886bd2c02a6f2316cf2ced73b96fcf54cc59536a4a",
+          "kind": "native-windows",
+          "run_id": "20261204T213846Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-test-release",
+          "command": "ctest --preset windows-msvc-core-release",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-828/20261204T213846Z/core-test-release.log",
+          "log_sha256": "e1645e6114135590fd526e82b1b274bafb66f8397bc8b1ab21e89b8a7e1595ff",
+          "kind": "native-windows",
+          "run_id": "20261204T213846Z",
+          "tests": ".*"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-828/20261204T213846Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
@@ -74068,13 +74131,76 @@
       "spec_path": "specs/829-mg-829-locks-by-track-identity-not-track-name",
       "scope": "Close RP-178 F2-02 (docs/lab/eng-support/bug-audit/area-2-workspace.md): lockViolations (src/orchestration/state.cpp:337) finds tracks by name, so two tracks with the same name (common after MIDI import) freeze each other and a tempo-only change is refused. Match tracks by their stable track id (add one where the workspace schema lacks it, with a migration that assigns ids in stored order and a migration test); keep the name only for messages, and name the track by name and position in the refusal text. Import keeps duplicate names but gives each track its own id",
       "acceptance": "in a workspace with two tracks named Piano, locking the second refuses an edit of the second and allows an edit of the first and a tempo-only change; a workspace stored before the change opens with ids assigned in stored order and the same locks in force; existing lock tests still pass; tests named here pass; `ctest --preset windows-msvc-release -R \"^(core\\.r6_lock_by_track_id|core\\.r6_lock_duplicate_names|core\\.r6_lock_id_migration)\"` passes",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
-      "started_utc": null,
-      "updated_utc": null,
-      "checks": [],
-      "evidence": [],
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "274242a9ea6c8c36176ef44671c8a3c5406b9dd9",
+      "started_utc": "2026-12-04T18:17:06+00:00",
+      "updated_utc": "2026-12-04T22:13:20+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake --preset windows-msvc",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-828/20261204T213846Z/configure.log",
+          "log_sha256": "259e2961e6168085e2ba723ab7fd7926b52cd1c111c86dbdd8486f76dcd2c1a9",
+          "kind": "native-windows",
+          "run_id": "20261204T213846Z",
+          "tests": ".*"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake --build --preset windows-msvc-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-828/20261204T213846Z/build-release.log",
+          "log_sha256": "4e8eaf08702973b0761d0efd8c22cd528e24e6934729cdaafb554b7289012102",
+          "kind": "native-windows",
+          "run_id": "20261204T213846Z",
+          "tests": ".*"
+        },
+        {
+          "name": "test-release",
+          "command": "ctest --preset windows-msvc-release",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-828/20261204T213846Z/test-release.log",
+          "log_sha256": "6d9b34ad688e3186d511814f19410fe76d2df3a9bed94cc33b953b84a41795b4",
+          "kind": "native-windows",
+          "run_id": "20261204T213846Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-configure",
+          "command": "cmake --preset windows-msvc-core",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-828/20261204T213846Z/core-configure.log",
+          "log_sha256": "f1a21284c1ce9592c1b98f4090bb5ebff60fdfb9eca58d5fbfb235ba03052511",
+          "kind": "native-windows",
+          "run_id": "20261204T213846Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-build-release",
+          "command": "cmake --build --preset windows-msvc-core-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-828/20261204T213846Z/core-build-release.log",
+          "log_sha256": "1859f517612a1aaf8d8a91886bd2c02a6f2316cf2ced73b96fcf54cc59536a4a",
+          "kind": "native-windows",
+          "run_id": "20261204T213846Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-test-release",
+          "command": "ctest --preset windows-msvc-core-release",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-828/20261204T213846Z/core-test-release.log",
+          "log_sha256": "e1645e6114135590fd526e82b1b274bafb66f8397bc8b1ab21e89b8a7e1595ff",
+          "kind": "native-windows",
+          "run_id": "20261204T213846Z",
+          "tests": ".*"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-828/20261204T213846Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
@@ -74185,13 +74311,76 @@
       "spec_path": "specs/832-mg-832-provider-cancel-and-timeouts-one-cancel-stops-on",
       "scope": "Close RP-178 F5-01, F5-02 and F5-03 (docs/lab/eng-support/bug-audit/area-5-orchestration.md). (1) Cancelling an AI request cancels that request only: BudgetedProvider's cancelled flag (budget.cpp:228) is per request or reset when the next request starts, so later plan, role and context requests are sent (today they are refused until reconnect). (2) Composer session Cancel and window close cancel the in-flight provider request through the existing ProviderBinding (cancellation.cpp:84) and return within 2 s; an uncertain request is recorded as uncertain, never resent. (3) The role deadline (role.h maxMillis 60000) is no shorter than the provider timeout (120 s Claude, 300 s local), and an ok answer that arrives after a deadline is stored as a late result with its cost, not discarded",
       "acceptance": "with a scripted slow provider: after one cancelled request the next request is sent and answered; composer Cancel and close return within 2 s and the scripted provider sees the cancel; an answer at 90 s is kept with its token count and cost; zero real provider calls; tests named here pass; `ctest --preset windows-msvc-release -R \"^(core\\.r6_cancel_is_per_request|gui\\.r6_composer_cancel_stops_request|core\\.r6_role_late_answer_kept)\"` passes",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
-      "started_utc": null,
-      "updated_utc": null,
-      "checks": [],
-      "evidence": [],
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "274242a9ea6c8c36176ef44671c8a3c5406b9dd9",
+      "started_utc": "2026-12-04T18:13:39+00:00",
+      "updated_utc": "2026-12-04T22:13:24+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake --preset windows-msvc",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-828/20261204T213846Z/configure.log",
+          "log_sha256": "259e2961e6168085e2ba723ab7fd7926b52cd1c111c86dbdd8486f76dcd2c1a9",
+          "kind": "native-windows",
+          "run_id": "20261204T213846Z",
+          "tests": ".*"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake --build --preset windows-msvc-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-828/20261204T213846Z/build-release.log",
+          "log_sha256": "4e8eaf08702973b0761d0efd8c22cd528e24e6934729cdaafb554b7289012102",
+          "kind": "native-windows",
+          "run_id": "20261204T213846Z",
+          "tests": ".*"
+        },
+        {
+          "name": "test-release",
+          "command": "ctest --preset windows-msvc-release",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-828/20261204T213846Z/test-release.log",
+          "log_sha256": "6d9b34ad688e3186d511814f19410fe76d2df3a9bed94cc33b953b84a41795b4",
+          "kind": "native-windows",
+          "run_id": "20261204T213846Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-configure",
+          "command": "cmake --preset windows-msvc-core",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-828/20261204T213846Z/core-configure.log",
+          "log_sha256": "f1a21284c1ce9592c1b98f4090bb5ebff60fdfb9eca58d5fbfb235ba03052511",
+          "kind": "native-windows",
+          "run_id": "20261204T213846Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-build-release",
+          "command": "cmake --build --preset windows-msvc-core-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-828/20261204T213846Z/core-build-release.log",
+          "log_sha256": "1859f517612a1aaf8d8a91886bd2c02a6f2316cf2ced73b96fcf54cc59536a4a",
+          "kind": "native-windows",
+          "run_id": "20261204T213846Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-test-release",
+          "command": "ctest --preset windows-msvc-core-release",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-828/20261204T213846Z/core-test-release.log",
+          "log_sha256": "e1645e6114135590fd526e82b1b274bafb66f8397bc8b1ab21e89b8a7e1595ff",
+          "kind": "native-windows",
+          "run_id": "20261204T213846Z",
+          "tests": ".*"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-828/20261204T213846Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
@@ -74341,13 +74530,76 @@
       "spec_path": "specs/836-mg-836-mg-repo-check-skeleton-portable-helper-layer-and",
       "scope": "Create the Qt-free C++20 program `mg_repo_check` in tools/repo_check/ (a new top-level tools/ folder added with add_subdirectory; development tool, not installed) with a helper layer every later batch uses: repository-root discovery (walk up to CMakePresets.json; replaces the 76 `parent.parent` lookups), a tracked-file walk (`git ls-files` output passed in by the CTest driver, or a filesystem walk honouring .gitignore patterns used by repo_files.py), Markdown link, heading-anchor and table parsing, JSON through mg_core's Qt-free reader (include/midigenesis/core/json.h), a defect reporter that prints one `DEFECT <file>:<line> <text>` line per defect and exits 1, and a `--self-test` hook for planted cases. A CMake function `mg_add_repo_check(NAME <ctest name> CHECK <subcommand> [ARGS ...] [WILL_FAIL] [FIXTURE <dir>])` in cmake/MidiGenesisRepoCheck.cmake registers a check. Port scope_check.py, edit_paths_check.py and artwork_check.py as the first subcommands (keeping governance.active_scope, governance.edit_paths and docs.artwork). Lead convention from this merge: a new repository check is a mg_repo_check subcommand, never a new scripts/*.py; engineering amends the briefs of pending features that name a new non-experiment Python check (for example the end-user test-honesty check) to use a subcommand. `scripts/r6/**` (the Round 6 experiment and paper-evidence pipeline) stays Python under the owner's experiments exception. Parity before deletion: before a Python or PowerShell file is deleted, its C++ or CMake replacement is run beside it on the current tree and on every planted negative fixture of its tests, and both verdicts (exit code and the defect lines) are recorded in .autonomy/evidence/<MG>/parity.md; the old file is deleted in the same commit that switches its CTest registration; `ctest --preset windows-msvc-release -N` lists exactly the same test names before and after (the list diff is recorded). Portable rule (owner, docs/lab/process/scripts-consolidation-plan.md): standard C++20 plus CMake and CTest only; no windows.h, COM, .NET, Win32 calls, `cmd` or `powershell` in the new code or its CMake; running programs, timeouts, logs and hashes go through CMake (`execute_process`, `file(SHA256)`, `string(JSON)`) and CTest (`TIMEOUT`, fixtures, `WILL_FAIL`, `PASS_REGULAR_EXPRESSION`, `SKIP_RETURN_CODE`); Qt-free, offline, no download",
       "acceptance": "mg_repo_check builds in the Release preset and the core preset is unaffected; the helper self-tests pass (root found from a nested folder, links and anchors parsed from a fixture page, a planted broken link reported with its line); the three ported checks keep their names and verdicts (parity record); governance.r6_repo_check_batch_parity compares the recorded parity files of every batch with the current registrations; tests named here pass; `ctest --preset windows-msvc-release -R \"^(governance\\.active_scope|governance\\.edit_paths|docs\\.artwork|governance\\.r6_repo_check_helpers|governance\\.r6_repo_check_batch_parity)\"` passes",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
-      "started_utc": null,
-      "updated_utc": null,
-      "checks": [],
-      "evidence": [],
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "274242a9ea6c8c36176ef44671c8a3c5406b9dd9",
+      "started_utc": "2026-12-04T19:22:37+00:00",
+      "updated_utc": "2026-12-04T22:13:25+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake --preset windows-msvc",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-828/20261204T213846Z/configure.log",
+          "log_sha256": "259e2961e6168085e2ba723ab7fd7926b52cd1c111c86dbdd8486f76dcd2c1a9",
+          "kind": "native-windows",
+          "run_id": "20261204T213846Z",
+          "tests": ".*"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake --build --preset windows-msvc-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-828/20261204T213846Z/build-release.log",
+          "log_sha256": "4e8eaf08702973b0761d0efd8c22cd528e24e6934729cdaafb554b7289012102",
+          "kind": "native-windows",
+          "run_id": "20261204T213846Z",
+          "tests": ".*"
+        },
+        {
+          "name": "test-release",
+          "command": "ctest --preset windows-msvc-release",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-828/20261204T213846Z/test-release.log",
+          "log_sha256": "6d9b34ad688e3186d511814f19410fe76d2df3a9bed94cc33b953b84a41795b4",
+          "kind": "native-windows",
+          "run_id": "20261204T213846Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-configure",
+          "command": "cmake --preset windows-msvc-core",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-828/20261204T213846Z/core-configure.log",
+          "log_sha256": "f1a21284c1ce9592c1b98f4090bb5ebff60fdfb9eca58d5fbfb235ba03052511",
+          "kind": "native-windows",
+          "run_id": "20261204T213846Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-build-release",
+          "command": "cmake --build --preset windows-msvc-core-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-828/20261204T213846Z/core-build-release.log",
+          "log_sha256": "1859f517612a1aaf8d8a91886bd2c02a6f2316cf2ced73b96fcf54cc59536a4a",
+          "kind": "native-windows",
+          "run_id": "20261204T213846Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-test-release",
+          "command": "ctest --preset windows-msvc-core-release",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-828/20261204T213846Z/core-test-release.log",
+          "log_sha256": "e1645e6114135590fd526e82b1b274bafb66f8397bc8b1ab21e89b8a7e1595ff",
+          "kind": "native-windows",
+          "run_id": "20261204T213846Z",
+          "tests": ".*"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-828/20261204T213846Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
@@ -75703,7 +75955,7 @@
       "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-04T21:09:50+00:00",
+  "updated_utc": "2026-12-04T22:13:27+00:00",
   "round2": {
     "baseline_revision": "f8f8ea1c1a1ba59ed87d76928c127e06fc45ece8",
     "baseline_count": 136,
