@@ -4,6 +4,12 @@ add_test(NAME build.compiler_cache
                  "-DREAL_CACHE=${CMAKE_BINARY_DIR}/CMakeCache.txt"
                  -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/compiler_cache_test.cmake")
 set_tests_properties(build.compiler_cache PROPERTIES PASS_REGULAR_EXPRESSION "compiler_cache: OK")
+# Owner process speed-ups 2026-12-04: sccache is opt-in (MIDIGENESIS_SCCACHE); the real tree changes nothing without it.
+add_test(NAME build.sccache_optin
+         COMMAND ${CMAKE_COMMAND} "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/build_sccache_optin"
+                 "-DREAL_CACHE=${CMAKE_BINARY_DIR}/CMakeCache.txt"
+                 -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/sccache_optin_test.cmake")
+set_tests_properties(build.sccache_optin PROPERTIES PASS_REGULAR_EXPRESSION "sccache_optin: OK")
 add_test(NAME build.autogen_guard
          COMMAND ${CMAKE_COMMAND} "-DFIXTURES=${MG_FIXTURE_DIR}/autogen_guard"
                  -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/autogen_guard_test.cmake")
