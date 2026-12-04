@@ -412,7 +412,7 @@
     "items": 19
    },
    "unanswered": [],
-   "wording_log": 15,
+   "wording_log": 17,
    "unknown_shapes": []
   },
   {
@@ -669,7 +669,7 @@
     "items": 0
    },
    "unanswered": [],
-   "wording_log": 8,
+   "wording_log": 9,
    "unknown_shapes": []
   },
   {
@@ -992,7 +992,7 @@
      "level": "reason",
      "scope": "C03-R4",
      "work_key": "arxiv:2408.04667",
-     "title": "Non-Determinism of \"Deterministic\" LLM Settings",
+     "title": "Non-Determinism of \"Deterministic\" LLM System Settings in Hosted Environments",
      "stance": null,
      "review_status": null,
      "reviewed_by": [
@@ -1038,7 +1038,7 @@
     "items": 17
    },
    "unanswered": [],
-   "wording_log": 18,
+   "wording_log": 23,
    "unknown_shapes": []
   },
   {
@@ -1394,7 +1394,7 @@
     "items": 3
    },
    "unanswered": [],
-   "wording_log": 56,
+   "wording_log": 57,
    "unknown_shapes": []
   },
   {
@@ -1793,7 +1793,7 @@
     "items": 0
    },
    "unanswered": [],
-   "wording_log": 109,
+   "wording_log": 110,
    "unknown_shapes": []
   },
   {
@@ -2121,7 +2121,7 @@
     "items": 8
    },
    "unanswered": [],
-   "wording_log": 31,
+   "wording_log": 32,
    "unknown_shapes": []
   },
   {
@@ -3057,7 +3057,7 @@
     "items": 3
    },
    "unanswered": [],
-   "wording_log": 41,
+   "wording_log": 43,
    "unknown_shapes": []
   },
   {
@@ -3142,6 +3142,17 @@
     },
     {
      "level": "reason",
+     "scope": "C10-R1",
+     "work_key": "doi:10.48550/arxiv.2604.27438",
+     "title": "Tracking Conversations: Measuring Content and Identity Exposure on AI Chatbots",
+     "stance": null,
+     "review_status": "re-reviewed 2026-12-04: accurate",
+     "reviewed_by": [
+      "review-round12-C10.json"
+     ]
+    },
+    {
+     "level": "reason",
      "scope": "C10-R2",
      "work_key": "arxiv:2310.07298",
      "title": "Beyond Memorization",
@@ -3202,6 +3213,17 @@
      "reviewed_by": [
       "review-round4-C10.json",
       "review-round5-C10.json"
+     ]
+    },
+    {
+     "level": "reason",
+     "scope": "C10-R2",
+     "work_key": "doi:10.48550/arxiv.2610.05586",
+     "title": "AgentDoxx: Agentic Re-identification of Anonymized Text with Web Search",
+     "stance": null,
+     "review_status": "re-reviewed 2026-12-04: partial (fixed)",
+     "reviewed_by": [
+      "review-round12-C10.json"
      ]
     },
     {
@@ -3303,17 +3325,28 @@
      "reviewed_by": [
       "review-round5-C10.json"
      ]
+    },
+    {
+     "level": "reason",
+     "scope": "C10-R4",
+     "work_key": "doi:10.48550/arxiv.2609.18526",
+     "title": "The Illusion of Local Privacy: Confidentiality Boundary Failures in Consumer LLM Serving S",
+     "stance": null,
+     "review_status": "re-reviewed 2026-12-04: partial (fixed)",
+     "reviewed_by": [
+      "review-round12-C10.json"
+     ]
     }
    ],
    "removed_contrary": 0,
    "redteam": {
-    "a": 1,
-    "b": 19,
-    "c": 23,
+    "a": 2,
+    "b": 20,
+    "c": 25,
     "d": 0,
     "combined": 0,
     "none": 0,
-    "items": 43
+    "items": 47
    },
    "review": {
     "a": 0,
@@ -3334,7 +3367,7 @@
     "items": 3
    },
    "unanswered": [],
-   "wording_log": 45,
+   "wording_log": 60,
    "unknown_shapes": []
   },
   {
@@ -3520,7 +3553,7 @@
      "level": "reason",
      "scope": "C11-R4",
      "work_key": "arxiv:2408.04667",
-     "title": "Non-Determinism of \"Deterministic\" LLM Settings",
+     "title": "Non-Determinism of \"Deterministic\" LLM System Settings in Hosted Environments",
      "stance": null,
      "review_status": null,
      "reviewed_by": [
@@ -3602,7 +3635,7 @@
     "items": 14
    },
    "unanswered": [],
-   "wording_log": 53,
+   "wording_log": 54,
    "unknown_shapes": []
   },
   {
@@ -3893,17 +3926,61 @@
       "review-round4-C12.json",
       "review-round5-C12.json"
      ]
+    },
+    {
+     "level": "reason",
+     "scope": "C12-R4",
+     "work_key": "arxiv:2609.08589",
+     "title": "The Unreliable Progress Bar: Can LLM Agents Reliably Report Task Progress Throughout Execu",
+     "stance": null,
+     "review_status": "re-reviewed 2026-12-04: partial (fixed) (independent-review-round12-C12)",
+     "reviewed_by": [
+      "review-round12-C12.json"
+     ]
+    },
+    {
+     "level": "reason",
+     "scope": "C12-R4",
+     "work_key": "arxiv:2609.20812",
+     "title": "Quantifying Overclaiming Propensity in Frontier LLM Agents",
+     "stance": null,
+     "review_status": "re-reviewed 2026-12-04: accurate (independent-review-round12-C12)",
+     "reviewed_by": [
+      "review-round12-C12.json"
+     ]
+    },
+    {
+     "level": "reason",
+     "scope": "C12-R4",
+     "work_key": "arxiv:2611.25760",
+     "title": "Characterizing and Detecting Unfaithful Work Reports by Coding Agents",
+     "stance": null,
+     "review_status": "re-reviewed 2026-12-04: partial (fixed) (independent-review-round12-C12)",
+     "reviewed_by": [
+      "review-round12-C12.json"
+     ]
+    },
+    {
+     "level": "reason",
+     "scope": "C12-R4",
+     "work_key": "doi:10.18653/2026.aacl-short.22",
+     "title": "Progress Drift: Auditing False Progress in Long-Horizon LLM Agents",
+     "stance": null,
+     "review_status": "re-reviewed 2026-12-04: partial (fixed) (independent-review-round12-C12)",
+     "reviewed_by": [
+      "review-round12-C12.json"
+     ]
     }
    ],
    "removed_contrary": 0,
    "redteam": {
     "a": 1,
     "b": 9,
-    "c": 33,
+    "c": 34,
     "d": 0,
     "combined": 0,
     "none": 0,
-    "items": 43
+    "items": 44
    },
    "review": {
     "a": 0,
@@ -3924,7 +4001,7 @@
     "items": 4
    },
    "unanswered": [],
-   "wording_log": 37,
+   "wording_log": 52,
    "unknown_shapes": []
   },
   {
@@ -4351,12 +4428,12 @@
    "removed_contrary": 1,
    "redteam": {
     "a": 2,
-    "b": 20,
+    "b": 21,
     "c": 21,
     "d": 0,
     "combined": 0,
     "none": 0,
-    "items": 43
+    "items": 44
    },
    "review": {
     "a": 0,
@@ -4377,7 +4454,7 @@
     "items": 0
    },
    "unanswered": [],
-   "wording_log": 24,
+   "wording_log": 26,
    "unknown_shapes": []
   },
   {
@@ -4578,8 +4655,8 @@
    "removed_contrary": 0,
    "redteam": {
     "a": 4,
-    "b": 18,
-    "c": 29,
+    "b": 17,
+    "c": 30,
     "d": 2,
     "combined": 0,
     "none": 0,
@@ -4604,7 +4681,7 @@
     "items": 3
    },
    "unanswered": [],
-   "wording_log": 23,
+   "wording_log": 24,
    "unknown_shapes": []
   },
   {
@@ -5748,7 +5825,7 @@
      "level": "reason",
      "scope": "C20-R1",
      "work_key": "arxiv:2408.04667",
-     "title": "Non-Determinism of \"Deterministic\" LLM Settings (Atil et al.; arXiv preprint v5, 2025, und",
+     "title": "Non-Determinism of \"Deterministic\" LLM System Settings in Hosted Environments (Atil et al.",
      "stance": null,
      "review_status": null,
      "reviewed_by": []
@@ -6037,7 +6114,7 @@
     "items": 7
    },
    "unanswered": [],
-   "wording_log": 23,
+   "wording_log": 24,
    "unknown_shapes": []
   }
  ]
