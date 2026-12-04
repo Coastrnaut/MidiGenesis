@@ -50,8 +50,10 @@ def test_tokens(feature: dict) -> list[str]:
 
 
 def _script_tests() -> dict[str, str]:
-    """Maps CTest names whose command runs a script under tests/ to that script (from tests/CMakeLists.txt)."""
-    text = (ROOT / "tests" / "CMakeLists.txt").read_text(encoding="utf-8")
+    """Maps CTest names whose command runs a script under tests/ to that script (from tests/CMakeLists.txt and the
+    per-area lists tests/<area>/CMakeLists.txt it includes, MG-652; paths stay relative to tests/)."""
+    lists = [ROOT / "tests" / "CMakeLists.txt", *sorted((ROOT / "tests").glob("*/CMakeLists.txt"))]
+    text = "\n".join(p.read_text(encoding="utf-8") for p in lists)
     pat = re.compile(r'add_test\(NAME\s+(\S+)[^\n]*?"\$\{CMAKE_CURRENT_SOURCE_DIR\}/([^"]+\.(?:py|cmake))"')
     return {m.group(1): "tests/" + m.group(2) for m in pat.finditer(text)}
 
