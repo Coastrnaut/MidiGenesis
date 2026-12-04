@@ -1,0 +1,130 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-6/build/windows-msvc
+    Start 646: governance.run_gates_worktree
+    Start 813: governance.r6_gate_workflow_manifest_equal
+    Start 814: governance.r6_gate_workflow_resume
+1/3 Test #813: governance.r6_gate_workflow_manifest_equal ...***Failed  Required regular expression not found. Regex=[r6_gate_workflow_manifest_equal: OK
+]  0.06 sec
+CMake Error at C:/GIT/MidiGenesis/.claude/worktrees/slot-6/tests/r6/gate_workflow/manifest_equal_test.cmake:60 (file):
+  file COPY cannot find
+  "C:/GIT/MidiGenesis/.claude/worktrees/slot-6/cmake/gate.cmake": File
+  exists.
+
+
+
+2/3 Test #814: governance.r6_gate_workflow_resume ...........***Failed  Required regular expression not found. Regex=[r6_gate_workflow_resume: OK
+]  0.05 sec
+CMake Error at C:/GIT/MidiGenesis/.claude/worktrees/slot-6/tests/r6/gate_workflow/resume_test.cmake:45 (file):
+  file COPY cannot find
+  "C:/GIT/MidiGenesis/.claude/worktrees/slot-6/cmake/gate.cmake": File
+  exists.
+Call Stack (most recent call first):
+  C:/GIT/MidiGenesis/.claude/worktrees/slot-6/tests/r6/gate_workflow/resume_test.cmake:66 (new_repo)
+
+
+
+3/3 Test #646: governance.run_gates_worktree ................***Failed   17.09 sec
+test_ledger_record_accepts_the_new_manifest (__main__.GateCmakeParityTest.test_ledger_record_accepts_the_new_manifest) ... ERROR
+test_old_and_new_manifests_are_equal (__main__.GateCmakeParityTest.test_old_and_new_manifests_are_equal) ... ERROR
+test_pinned_commit_evidence_in_main (__main__.GateCmakeParityTest.test_pinned_commit_evidence_in_main) ... ERROR
+test_refuses_to_move_a_worktree_with_tracked_changes (__main__.GateCmakeParityTest.test_refuses_to_move_a_worktree_with_tracked_changes) ... ERROR
+test_resume_uses_the_runs_pinned_commit_after_main_moved (__main__.GateCmakeParityTest.test_resume_uses_the_runs_pinned_commit_after_main_moved) ... ERROR
+test_unknown_commit_is_refused (__main__.GateCmakeParityTest.test_unknown_commit_is_refused) ... ERROR
+test_classic_resume_reuses_the_recorded_step_list (__main__.RunGatesWorktreeTest.test_classic_resume_reuses_the_recorded_step_list) ... ok
+test_pinned_commit_evidence_in_main_and_default_main_head (__main__.RunGatesWorktreeTest.test_pinned_commit_evidence_in_main_and_default_main_head) ... ok
+test_refuses_to_move_a_worktree_with_tracked_changes (__main__.RunGatesWorktreeTest.test_refuses_to_move_a_worktree_with_tracked_changes) ... ok
+test_resume_uses_the_runs_pinned_commit_after_main_moved (__main__.RunGatesWorktreeTest.test_resume_uses_the_runs_pinned_commit_after_main_moved) ... ok
+test_unknown_commit_is_refused (__main__.RunGatesWorktreeTest.test_unknown_commit_is_refused) ... ok
+
+======================================================================
+ERROR: test_ledger_record_accepts_the_new_manifest (__main__.GateCmakeParityTest.test_ledger_record_accepts_the_new_manifest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-6\tests\scripts\test_run_gates_worktree.py", line 190, in setUp
+    shutil.copy(GATE_CMAKE, self.main / "cmake" / "gate.cmake")
+  File "%USERPROFILE%\AppData\Local\Programs\Python\Python312\Lib\shutil.py", line 435, in copy
+    copyfile(src, dst, follow_symlinks=follow_symlinks)
+  File "%USERPROFILE%\AppData\Local\Programs\Python\Python312\Lib\shutil.py", line 260, in copyfile
+    with open(src, 'rb') as fsrc:
+         ^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'C:\\GIT\\MidiGenesis\\.claude\\worktrees\\slot-6\\cmake\\gate.cmake'
+
+======================================================================
+ERROR: test_old_and_new_manifests_are_equal (__main__.GateCmakeParityTest.test_old_and_new_manifests_are_equal)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-6\tests\scripts\test_run_gates_worktree.py", line 190, in setUp
+    shutil.copy(GATE_CMAKE, self.main / "cmake" / "gate.cmake")
+  File "%USERPROFILE%\AppData\Local\Programs\Python\Python312\Lib\shutil.py", line 435, in copy
+    copyfile(src, dst, follow_symlinks=follow_symlinks)
+  File "%USERPROFILE%\AppData\Local\Programs\Python\Python312\Lib\shutil.py", line 260, in copyfile
+    with open(src, 'rb') as fsrc:
+         ^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'C:\\GIT\\MidiGenesis\\.claude\\worktrees\\slot-6\\cmake\\gate.cmake'
+
+======================================================================
+ERROR: test_pinned_commit_evidence_in_main (__main__.GateCmakeParityTest.test_pinned_commit_evidence_in_main)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-6\tests\scripts\test_run_gates_worktree.py", line 190, in setUp
+    shutil.copy(GATE_CMAKE, self.main / "cmake" / "gate.cmake")
+  File "%USERPROFILE%\AppData\Local\Programs\Python\Python312\Lib\shutil.py", line 435, in copy
+    copyfile(src, dst, follow_symlinks=follow_symlinks)
+  File "%USERPROFILE%\AppData\Local\Programs\Python\Python312\Lib\shutil.py", line 260, in copyfile
+    with open(src, 'rb') as fsrc:
+         ^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'C:\\GIT\\MidiGenesis\\.claude\\worktrees\\slot-6\\cmake\\gate.cmake'
+
+======================================================================
+ERROR: test_refuses_to_move_a_worktree_with_tracked_changes (__main__.GateCmakeParityTest.test_refuses_to_move_a_worktree_with_tracked_changes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-6\tests\scripts\test_run_gates_worktree.py", line 190, in setUp
+    shutil.copy(GATE_CMAKE, self.main / "cmake" / "gate.cmake")
+  File "%USERPROFILE%\AppData\Local\Programs\Python\Python312\Lib\shutil.py", line 435, in copy
+    copyfile(src, dst, follow_symlinks=follow_symlinks)
+  File "%USERPROFILE%\AppData\Local\Programs\Python\Python312\Lib\shutil.py", line 260, in copyfile
+    with open(src, 'rb') as fsrc:
+         ^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'C:\\GIT\\MidiGenesis\\.claude\\worktrees\\slot-6\\cmake\\gate.cmake'
+
+======================================================================
+ERROR: test_resume_uses_the_runs_pinned_commit_after_main_moved (__main__.GateCmakeParityTest.test_resume_uses_the_runs_pinned_commit_after_main_moved)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-6\tests\scripts\test_run_gates_worktree.py", line 190, in setUp
+    shutil.copy(GATE_CMAKE, self.main / "cmake" / "gate.cmake")
+  File "%USERPROFILE%\AppData\Local\Programs\Python\Python312\Lib\shutil.py", line 435, in copy
+    copyfile(src, dst, follow_symlinks=follow_symlinks)
+  File "%USERPROFILE%\AppData\Local\Programs\Python\Python312\Lib\shutil.py", line 260, in copyfile
+    with open(src, 'rb') as fsrc:
+         ^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'C:\\GIT\\MidiGenesis\\.claude\\worktrees\\slot-6\\cmake\\gate.cmake'
+
+======================================================================
+ERROR: test_unknown_commit_is_refused (__main__.GateCmakeParityTest.test_unknown_commit_is_refused)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\slot-6\tests\scripts\test_run_gates_worktree.py", line 190, in setUp
+    shutil.copy(GATE_CMAKE, self.main / "cmake" / "gate.cmake")
+  File "%USERPROFILE%\AppData\Local\Programs\Python\Python312\Lib\shutil.py", line 435, in copy
+    copyfile(src, dst, follow_symlinks=follow_symlinks)
+  File "%USERPROFILE%\AppData\Local\Programs\Python\Python312\Lib\shutil.py", line 260, in copyfile
+    with open(src, 'rb') as fsrc:
+         ^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'C:\\GIT\\MidiGenesis\\.claude\\worktrees\\slot-6\\cmake\\gate.cmake'
+
+----------------------------------------------------------------------
+Ran 11 tests in 16.887s
+
+FAILED (errors=6)
+
+
+0% tests passed, 3 tests failed out of 3
+
+Total Test time (real) =  17.29 sec
+
+The following tests FAILED:
+	646 - governance.run_gates_worktree (Failed)
+	813 - governance.r6_gate_workflow_manifest_equal (Failed)
+	814 - governance.r6_gate_workflow_resume (Failed)
+Errors while running CTest
