@@ -104,7 +104,10 @@ from the registry it misstates what was validated.
 - **FR-002**: The evidence status MUST be one of `checked`, `literature-only` or `unchecked`.
 - **FR-003**: The interpretation MUST read `diagnostic, not quality` for every metric.
 - **FR-004**: A metric MUST be `checked` only when docs/lab/paper states a passed check for it; in this feature that
-  is exactly the five X6 known-groups passes, and the reference MUST cite `docs/lab/paper/experiments.md` X6.
+  is exactly the five X6 known-groups passes, and the reference MUST cite `docs/lab/paper/experiments.md` X6. A cited
+  check is a reference naming the docs/lab/paper document and the check (for example
+  `docs/lab/paper/experiments.md X6`); a `checked` or `literature-only` card whose reference does not contain
+  `docs/lab/paper/` is uncited and fails.
 - **FR-005**: Every other metric MUST be `unchecked`; its reference names the registry source statement it already
   carries, and no status is invented.
 - **FR-006**: The registry export (docs/metrics/metric-registry.json, already kept equal to the registry by
