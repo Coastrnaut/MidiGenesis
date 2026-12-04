@@ -1,5 +1,5 @@
 // MG-637 Qt-free plan directive check: ENERGY a TO b, VARIATION and DEVELOPMENT change the compiled score (exact oracles
-// for the realization functions, with/without compiles), VOICING, CADENCE and every no-effect case warn
+// for the realization functions, with/without compiles), VOICING, unplayed CADENCE and every no-effect case warn
 // (mgl.compile.no_effect) in compile and preview and as lint.directive.no_effect, locked base notes stay exact, and a
 // plan without the realized directives keeps its pinned MIDI hash. Links only mg_core; every preset incl. core-only.
 // Usage: mgl_directives_check <tests/fixtures> ; prints "mgl_directives_check: OK" on success.
@@ -33,8 +33,9 @@ using namespace mg::mgl;
 
 namespace {
 
-// MG-616/MG-620 pin: tests/fixtures/round5/pre-repair/pop_bright_window.mgl, seed 1 (uses CADENCE, none of the realized
-// directives), so its MIDI must not change.
+// MG-616/MG-620 pin: tests/fixtures/round5/pre-repair/pop_bright_window.mgl, seed 1 (no ENERGY TO, VARIATION, DEVELOPMENT
+// or TENSION). Its CADENCE HALF is realized since research mismatch item 14, but the engines' notes on that cadence
+// chord already meet it, so its MIDI is unchanged.
 const char* kPopMidiSha = "3f25f949a6883c7cdf56741a9eec287867c77c84bb2363db0ed905c995774e4e";
 
 std::string readFile(const fs::path& p) {
@@ -300,7 +301,7 @@ MG_TEST_MAIN_ARGS(mgl_directives_check, int argc, char** argv) {
         auto r = run(pop, 1);
         CHECK(r.ok());
         CHECK(scoreSha(*r.composition) == kPopMidiSha);
-        CHECK(countAll(r.diagnostics, kNoEffectCode) >= 1);  // its CADENCE HALF is reported
+        CHECK(countAll(r.diagnostics, kNoEffectCode) == 0);  // its CADENCE HALF is played by ENGINE tracks
     }
 
     std::puts("mgl_directives_check: OK");
