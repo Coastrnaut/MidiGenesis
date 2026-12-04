@@ -28,6 +28,12 @@ Commands:
   wording ID --note TEXT    accept a spec.md/plan.md edit made after the gated revision as wording: refused unless the
                             FR-/SC- id set of spec.md equals the gated revision's; stores the note with the git blob
                             hashes of the current spec.md/plan.md (any later edit needs a new note)
+  lint [--before FILE | --base REV] [--from N] [--no-frozen]
+                            MG-652: compare the ledger with an earlier one (file, or REV:.autonomy/ledger.json, default
+                            HEAD) and report REOPEN-NO-REASON (pass -> other state without a new notes entry),
+                            ATTEMPT-NO-GATE (attempts rose without a new check run_id), NO-START (feature numbered N=644+
+                            leaving pending in the change without started_utc or {spec_path}/started.json) and the frozen-spec findings of
+                            scripts/premerge_check.py (FROZEN-DRIFT, AMENDMENT-UNREFERENCED, NO-REVISION); exit 0/1/2
   current ID                set the active feature
   real ID STATE [--note TEXT]          set optional external real-validation sub-gate state
   summary                   print state counts
@@ -694,6 +700,7 @@ def cmd_record(a) -> int:
     if rel not in f["evidence"]:
         f["evidence"].append(rel)
     f["attempts"] = f.get("attempts", 0) + 1
+    fill_started(f)
     f["updated_utc"] = now()
     save(d)
     print(f"recorded {len(m['steps'])} checks for {a.id}")
@@ -722,6 +729,7 @@ def cmd_set(a) -> int:
         f["divergence"] = a.divergence
     if a.note:
         f.setdefault("notes", []).append(a.note)
+    fill_started(f)  # MG-652: the bind time from {spec_path}/started.json wins over the time of this call
     if a.state == "in_progress" and not f.get("started_utc"):
         f["started_utc"] = now()
     f["updated_utc"] = now()
@@ -734,6 +742,88 @@ def cmd_set(a) -> int:
     save(d)
     print(f"{a.id}: {old} -> {a.state}")
     return 0
+
+
+# --- MG-652 (R6-250, RP-167 P2): start record and transition lint ------------------------------------------------
+ROUND6_FIRST = 644
+
+
+def bound_start(f: dict) -> str | None:
+    """started_utc from {spec_path}/started.json, written once by scripts/speckit_feature.py at bind time."""
+    sp = f.get("spec_path") or ""
+    if not sp or Path(sp).is_absolute():
+        return None
+    try:
+        v = json.loads((ROOT / sp / "started.json").read_text(encoding="utf-8")).get("started_utc")
+    except (OSError, ValueError, AttributeError):
+        return None
+    return v if isinstance(v, str) and v else None
+
+
+def fill_started(f: dict) -> None:
+    if not f.get("started_utc"):
+        v = bound_start(f)
+        if v:
+            f["started_utc"] = v
+
+
+def _fnum(fid: str) -> int:
+    m = re.fullmatch(r"MG-(\d+)", fid or "")
+    return int(m.group(1)) if m else -1
+
+
+def lint_transitions(before: dict, after: dict, frm: int = ROUND6_FIRST) -> list[tuple]:
+    old = {f["id"]: f for f in before.get("features", [])}
+    out = []
+    for f in after.get("features", []):
+        fid, b = f["id"], old.get(f["id"])
+        if b is not None:
+            if b.get("state") == "pass" and f.get("state") != "pass":
+                new_notes = [n for n in (f.get("notes") or []) if n not in (b.get("notes") or [])]
+                if not any(str(n).strip() for n in new_notes):
+                    out.append(("REOPEN-NO-REASON", fid, f"pass -> {f.get('state')}", "no new notes entry gives a reason"))
+            if int(f.get("attempts") or 0) > int(b.get("attempts") or 0):
+                runs_b = {c.get("run_id") for c in (b.get("checks") or [])}
+                if not any(c.get("run_id") and c.get("run_id") not in runs_b for c in (f.get("checks") or [])):
+                    out.append(("ATTEMPT-NO-GATE", fid, f"attempts {b.get('attempts')} -> {f.get('attempts')}",
+                                "no check with a new gate run_id"))
+        # NO-START only for a transition out of pending in this comparison: records that left pending before the
+        # tooling existed (MG-644..650) are not reported again on every lint
+        left_pending = b is None or b.get("state") in (None, "pending")
+        if (_fnum(fid) >= frm and left_pending and f.get("state") not in (None, "pending") and not f.get("started_utc")
+                and not bound_start(f)):
+            out.append(("NO-START", fid, f.get("spec_path") or "-", "started_utc missing in the record and started.json"))
+    return out
+
+
+def cmd_lint(a) -> int:
+    try:
+        after = load()
+        if a.before:
+            before = json.loads(Path(a.before).read_text(encoding="utf-8"))
+        else:
+            rc, out = _git_run(("show", f"{a.base}:.autonomy/ledger.json"))
+            if rc != 0:
+                raise ValueError(f"cannot read {a.base}:.autonomy/ledger.json")
+            before = json.loads(out)
+        if not isinstance(before.get("features"), list) or not isinstance(after.get("features"), list):
+            raise ValueError("ledger without a features list")
+    except (OSError, ValueError) as e:
+        print(f"lint: ERROR unreadable ledger: {e}", file=sys.stderr)
+        return 2
+    findings = lint_transitions(before, after, a.frm)
+    if not a.no_frozen:
+        sys.path.insert(0, str(ROOT / "scripts"))
+        import premerge_check as PC  # noqa: E402  (python -I does not add the script directory)
+        try:
+            findings += PC.frozen_findings(ROOT, "HEAD", after, a.frm)
+        except PC.UsageError as e:
+            print(f"lint: ERROR {e}", file=sys.stderr)
+            return 2
+    for code, fid, path, detail in findings:
+        print(f"{code} {fid} {path} ({detail})")
+    print(f"ledger lint: {'FAIL' if findings else 'OK'} ({len(findings)} finding(s))")
+    return 1 if findings else 0
 
 
 def cmd_current(a) -> int:
@@ -1149,6 +1239,10 @@ def main() -> int:
     p.set_defaults(fn=cmd_set)
     p = sub.add_parser("wording", help="accept a wording-only spec/plan edit after the gate (FR/SC ids unchanged)")
     p.add_argument("id"); p.add_argument("--note", required=True); p.set_defaults(fn=cmd_wording)
+    p = sub.add_parser("lint", help="MG-652: transition lint against an earlier ledger (file or git revision)")
+    g = p.add_mutually_exclusive_group(); g.add_argument("--before", default=None); g.add_argument("--base", default="HEAD")
+    p.add_argument("--from", dest="frm", type=int, default=ROUND6_FIRST); p.add_argument("--no-frozen", action="store_true")
+    p.set_defaults(fn=cmd_lint)
     p = sub.add_parser("current"); p.add_argument("id"); p.set_defaults(fn=cmd_current)
     p = sub.add_parser("real"); p.add_argument("id"); p.add_argument("state"); p.add_argument("--note")
     p.add_argument("--evidence"); p.add_argument("--kind", default="real-audio-device"); p.set_defaults(fn=cmd_real)

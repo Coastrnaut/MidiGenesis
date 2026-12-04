@@ -7,6 +7,7 @@
 
     scripts/agent_slot.ps1 -Slot 2 -Branch feat/mg-612-x     # prepare: create or reuse the slot, branch from main, configure
     scripts/agent_slot.ps1 -Slot 2 -Release                  # after the lead merged the branch: detach the slot at main
+    scripts/agent_slot.ps1 -Slot 2 -Check                    # before merging: pre-merge check of the slot's branch (MG-652)
     scripts/agent_slot.ps1 -List                             # slots, their branch and whether they are clean
 
   The lead runs -Release before deleting the merged branch (`git branch -d <branch>`); the slot and its build trees
@@ -14,12 +15,18 @@
   test only the Release tree, gates and CI build the core) and prints a warning, but still works for gate or manual use.
   A slot with uncommitted changes is refused, never cleaned. CMAKE_SUPPRESS_REGENERATION is ON in the presets,
   so this script always re-runs the configure step (cheap when nothing changed; unchanged project files are kept).
+
+  MG-652 (RP-167 P1): -Check and -Release run `python -I scripts/premerge_check.py check --branch HEAD --base <Base>
+  [--feature MG-NNN]` in the slot (feature id from a `feat/mg-NNN-...` branch name). -Release refuses to release the slot
+  when the check fails (stale gated spec/plan/checklist, open checklist item), so the check is part of the lead's merge
+  step. The Python interpreter is `python` unless MG_PYTHON names another one.
 #>
 param(
     [int]$Slot = 0,
     [string]$Branch = '',
     [string]$Base = 'main',
     [switch]$Release,
+    [switch]$Check,
     [switch]$List,
     [switch]$Core,
     [switch]$NoConfigure
@@ -52,9 +59,26 @@ if ($Core) {
 if ($Slot -lt 1 -or $Slot -gt 8) { throw 'agent_slot: -Slot must be 1..8' }
 $path = Get-SlotPath $Slot
 
+function Invoke-PremergeCheck([string]$path) {
+    $py = if ($env:MG_PYTHON) { $env:MG_PYTHON } else { 'python' }
+    $branchName = (git -C $path rev-parse --abbrev-ref HEAD).Trim()
+    $checkArgs = @('-I', (Join-Path $path 'scripts/premerge_check.py'), 'check', '--repo', $path, '--branch', 'HEAD', '--base', $Base)
+    if ($branchName -match '^feat/mg-(\d{3,})-') { $checkArgs += @('--feature', ('MG-' + $Matches[1])) }
+    & $py @checkArgs | ForEach-Object { Write-Host $_ }
+    return $LASTEXITCODE
+}
+
+if ($Check) {
+    if (-not (Test-Path $path)) { throw "agent_slot: slot-$Slot does not exist" }
+    $rc = Invoke-PremergeCheck $path
+    exit $rc
+}
+
 if ($Release) {
     if (-not (Test-Path $path)) { Write-Output "agent_slot: slot-$Slot does not exist"; exit 0 }
     if (-not (Test-SlotClean $path)) { throw "agent_slot: slot-$Slot has uncommitted changes; refusing to release it" }
+    $rc = Invoke-PremergeCheck $path
+    if ($rc -ne 0) { throw "agent_slot: pre-merge check failed for slot-$Slot (exit $rc); the slot stays on its branch" }
     git -C $path checkout --detach $Base | Out-Null
     Write-Output "agent_slot: slot-$Slot released (detached at $Base); its build trees are kept"
     exit 0
