@@ -263,8 +263,8 @@ reproduces published worked examples.
 - **FR-016**: The runner MUST work offline with zero outbound connections, contact no provider, read no credentials
   and write no home-directory path into any output.
 - **FR-017**: Registered results MUST go to docs/lab/engineering/rounds/round6/results/E-NN/; dry runs MUST go to an
-  output folder outside that tree and be marked dry, never of record; a copy goes to an evidence folder given on the
-  command line.
+  output folder outside that tree and be marked dry, never of record; a copy of the run files goes to the feature's
+  evidence folder (`.autonomy/evidence/<MG>/`, Clarification Q2) given on the command line.
 
 ### Key Entities
 
