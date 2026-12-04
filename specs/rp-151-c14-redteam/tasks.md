@@ -12,7 +12,7 @@ Ordering rule: every Phase 1 (blind) task completes before any Phase 2 (unblind,
 
 ## Phase 2: Foundational (blind search)
 
-- [X] T003 Run queries R1..R4 on OpenAlex (per_page=10, pages 1-2), falling back to Crossref (rows=10, offsets 0,10) on HTTP 429 or budget errors, plus Crossref runs for (X) queries; record `source` per call; append each call to docs/lab/paper/lit/search-log-redteam-C14.jsonl as `{"ts","rp":"RP-151","reason","source","query","hits","screened"}`
+- [X] T003 Run queries R1..R4 on OpenAlex (per_page=10, pages 1-2), falling back to Crossref (rows=10, offsets 0,10) on HTTP 429 or budget errors, plus Crossref runs for (X) queries; record `source` per call; append each call to docs/lab/paper/lit/search-log-redteam-C14.jsonl as `{"ts","rp":"RP-151","reason","source","query","hits","screened"}` (OpenAlex rerun 2026-12-04: all preregistered queries rerun unchanged, logged in openalex-rerun-2026-12-04.jsonl in this spec folder; low overlap with the Crossref set, new hits not stance-coded, base rates and verdicts unchanged; see redteam JSON)
 - [X] T004 Screen every returned hit (title + abstract) into docs/lab/paper/lit/screening-redteam-C14.csv with `work_key,title,year,reason,stance,decision,exclusion_reason`; stance in opposes|supports|mixed|irrelevant; "Unique on (work_key, reason)"; every exclude has a reason
 
 ## Phase 3: User Story 1 - Blind opposing case (P1)
