@@ -17,7 +17,7 @@ description: "Task list for MG-842 (R6-266) Build slots as a CMake script"
 
 ## Phase 2: Foundational
 
-- [ ] T002 Register both tests in tests/governance/CMakeLists.txt next to the MG-841 tests (`-DROOT`, `-DWORK=<binary dir>/<name>`, `MG_PYTHON` from `Python3_EXECUTABLE` in ENVIRONMENT when defined, TIMEOUT 300, PASS_REGULAR_EXPRESSION `<name>: OK`, FAIL_REGULAR_EXPRESSION `FAIL `)
+- [ ] T002 Register both tests in tests/governance/CMakeLists.txt next to the MG-841 tests (`-DROOT`, `-DWORK=<binary dir>/<name>`, `MG_PYTHON` from `Python3_EXECUTABLE` in ENVIRONMENT when defined, TIMEOUT 300, SKIP_RETURN_CODE 77 on the refusals test (no Python: reported as skipped, never passed), PASS_REGULAR_EXPRESSION `<name>: OK`, FAIL_REGULAR_EXPRESSION `FAIL `)
 - [ ] T003 Create the shared scratch-repository helpers (repo with copy of cmake/agent_slot.cmake, tiny `project(slotprobe NONE)` CMakeLists.txt, CMakePresets.json with configure preset `slotprobe` writing `build/windows-msvc`, .gitignore `.claude/` and `build/`; `run`, `check`, `slot_state` helpers) in tests/r6/agent_slot/slot_common.cmake
 
 ## Phase 3: User Story 1 - Prepare, list and release (Priority: P1) MVP

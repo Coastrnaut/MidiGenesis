@@ -119,7 +119,8 @@ identical scratch repositories and compares exit codes, normalised output and gi
 ### Functional Requirements
 
 - **FR-001**: The slot script MUST be run as `cmake -P cmake/agent_slot.cmake -DACTION=<a> [-DSLOT=N] [-DBRANCH=b]
-  [-DBASE=ref] [-DNO_CONFIGURE=ON] [-DCORE=ON]` with actions `prepare` (default), `release`, `check` and `list`;
+  [-DBASE=ref] [-DNO_CONFIGURE=ON] [-DCORE=ON] [-DPREMERGE_COMMAND=...] [-DCONFIGURE_PRESET=...]` (the last one
+  only for tests; default `windows-msvc`) with actions `prepare` (default), `release`, `check` and `list`;
   `BASE` defaults to `main`; `SLOT` must be 1..8 for every action except `list`.
 - **FR-002**: `prepare` MUST create the slot as a detached worktree at the base when it does not exist, refuse a slot
   with uncommitted or untracked changes, check out the branch reset to the base (`checkout -B`), and run the Release
@@ -135,7 +136,7 @@ identical scratch repositories and compares exit codes, normalised output and gi
   standard output, and exit 0.
 - **FR-007**: Messages, refusal conditions, exit codes (0 for success, non-zero for every refusal, the check's own
   code for `check`) and resulting git state MUST match `scripts/agent_slot.ps1` for every action, apart from the
-  core option (Edge Cases).
+  core option (Edge Cases) and the unknown-ACTION refusal, which has no PowerShell counterpart (the ps1 uses switches).
 - **FR-008**: The script MUST use standard CMake only: no PowerShell, `cmd`, Windows API, COM or .NET calls, no
   below-normal priority (job limits come from the presets and `CMAKE_BUILD_PARALLEL_LEVEL`), no download and no
   network access; it is Qt-free and adds no product source change, studio CLI exit code or diagnostic code.
