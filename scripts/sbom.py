@@ -66,6 +66,8 @@ RULES = [
     ("bin/midigenesis_studio.exe", "midigenesis", "MIT"),
     ("bin/midigenesis_ws.exe", "midigenesis", "MIT"),
     ("bin/midigenesis_mcp.exe", "midigenesis", "MIT"),
+    ("bin/midigenesis_ws_mcp.exe", "midigenesis", "MIT"),
+    ("bin/midigenesis_visualhost.exe", "midigenesis", "MIT"),
     ("bin/extensions/sample_extension/sample_extension.exe", "midigenesis", "MIT"),
     ("bin/extensions/sample_extension/extension.json", "midigenesis", "MIT"),
     ("share/midigenesis/license", "midigenesis", "MIT"),
