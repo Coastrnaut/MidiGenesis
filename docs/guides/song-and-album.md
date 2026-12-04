@@ -167,7 +167,7 @@ Narrow the choice to two versions, then listen blind:
    `midigenesis listen package --variants VARIANTS.json --out out/listen/song1 --key out/listen-keys/song1.json`
    and keep the key away from the listening folder.
 3. Fill the sheet and rank with `midigenesis listen rank --key out/listen-keys/song1.json --sheet out/listen/song1/sheet.csv --text`
-   ([listening loop](listening-loop.md)). This is the only quality judgement in the chapter.
+   ([listening loop](../lab/owner/listening-loop.md)). This is the only quality judgement in the chapter.
 
 ### S8 Export
 
@@ -313,7 +313,7 @@ Every MCP tool, metric and preset this chapter names, with its entry in the live
 
 - [Quickstart](quickstart.md), [AI composer guide](ai-composer.md), [MGL guide](../mgl/README.md),
   [MCP protocol](../mcp/protocol.md), [workspace command line](workspace-cli.md),
-  [pairwise judge](pairwise-judge.md), [listening loop](listening-loop.md), [prompt aliases](prompt-aliases.md),
+  [pairwise judge](pairwise-judge.md), [listening loop](../lab/owner/listening-loop.md), [prompt aliases](prompt-aliases.md),
   [genre profiles](genre-profiles.md).
 - Research: `docs/lab/production-strategy.md` and `docs/lab/engineering-plan.md`.
 - Specification: `specs/640-mg-640-song-and-album-guide/`.

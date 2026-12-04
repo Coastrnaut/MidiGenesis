@@ -33,7 +33,7 @@ ledger and the generated reports ([final reconciliation](../../release/final-rec
   announcement (MG-636), a repaired example corpus (MG-616).
 - Measurement: anti-gaming melody guards (MG-622), song-level metrics (MG-623), cross-track album metrics (MG-630), a
   two-order pairwise LLM judge with a flip rate (MG-631), the owner's blind A/B preference loop (MG-632,
-  `docs/guides/listening-loop.md`).
+  `docs/lab/owner/listening-loop.md`).
 - Agents over MCP: compile a candidate from MGL text, keep refine results, export an approved candidate (MG-626); MCP
   usability fixes (MG-627).
 - Albums and range: an album layer with a bible, arc sequencing and folder export (MG-629); prompt aliases with an
@@ -96,7 +96,7 @@ reconciliation's Round 4 summary.
 | MG-621 | chord-aware melody engines (was held until the phrase_sentence redesign merged) | hold released: redesign and chord_snap addendum merged, recorded pass on batch gate 20261204T031622Z |
 | MG-609 | native screenshot review (Round 4) | feature pass; its owner sub-gate (visual review of the native screenshots) stays owner-pending until the owner records the review |
 | REAL-SONG-R5 | real song and album run (MG-642 sub-gate) | the MG-642 sub-gate is recorded pass from real evidence; the reconciliation derives this check as passed |
-| BLIND-LISTENING-R5 | blind A/B listening of the Round 5 songs | the owner listens with the preference loop (`docs/guides/listening-loop.md`); no ledger sub-gate; owner-pending |
+| BLIND-LISTENING-R5 | blind A/B listening of the Round 5 songs | the owner listens with the preference loop (`docs/lab/owner/listening-loop.md`); no ledger sub-gate; owner-pending |
 | PROMPT-AB-R5 | real prompt A/Bs (prompt kit, songwriter guide) | only within an owner-approved cap; no benefit claimed before the result; no ledger sub-gate; owner-pending |
 
 ## Known follow-ups
