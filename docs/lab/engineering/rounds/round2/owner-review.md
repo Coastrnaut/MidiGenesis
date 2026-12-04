@@ -207,5 +207,6 @@ Divergence notes and notes that record autonomous or lead-session decisions. The
 - MG-640 (Song and album guide): divergence: Recorded on batch gate 20261203T181655Z (ce8d55a2) before predecessors MG-638/MG-639: disjoint files (guide, checker); MG-638/MG-639 are finishing in their slots
 - MG-641 (Round 5 scripted journeys): divergence: Recorded on batch gate 20261203T162753Z (9aa1ebdb) before its predecessor: disjoint files; the predecessor's checklist review found spec wording gaps that are fixed and re-gated in the next batch
 - MG-656 (Fault-injection decorator over the scripted mock provider): divergence: Predecessor MG-651 (stable goldens) is built and tested but not yet gated: it is re-merging main after the MG-652 test split. MG-656 touches only src/ai/fault_injection_provider.*, its own test and tests/r6_mock_provider.cmake, disjoint from MG-651's golden and pin files; MG-656 passed the full gate 20261204T143454Z at d497da9a without MG-651.
+- MG-664 (Recorded-plan corpus loader and source census): divergence: Predecessor MG-651 (stable goldens) is still in progress in slot-3; MG-664 is a Python-only corpus loader under scripts/r6/corpus and tests/r6/corpus with files disjoint from MG-651, and it does not read MCP goldens. Gated green at 2569e82e (gate 20261204T162017Z).
 
-Totals: 2 blocked feature(s), 24 real-validation sub-gate(s) awaiting the owner, 164 recorded decision(s).
+Totals: 2 blocked feature(s), 24 real-validation sub-gate(s) awaiting the owner, 165 recorded decision(s).
