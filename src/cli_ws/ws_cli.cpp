@@ -1077,6 +1077,7 @@ int cmdAlbum(Ctx& c, const std::vector<std::string>& args) {
     std::string error;
     bool help = false;
     const Args a = parseArgs(args, 2, *table, "album " + verb, error, help);
+    c.json = std::find(args.begin(), args.end(), "--json") != args.end();
     if (help) {
         albumUsage(c.out);
         return kExitOk;
