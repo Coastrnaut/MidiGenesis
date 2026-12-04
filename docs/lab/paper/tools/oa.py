@@ -182,6 +182,13 @@ def selftest():
 
 
 def main(argv):
+    # titles and abstracts are often outside the console code page: print UTF-8 so a paid call is never lost to an
+    # encoding error after it was charged (seen 2026-12-04 by the stats referee)
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(encoding="utf-8", errors="replace")
+        except (AttributeError, ValueError):
+            pass
     if not argv:
         print(__doc__)
         return 1
