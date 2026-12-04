@@ -1,0 +1,21 @@
+{
+  "id": "S384",
+  "category": "hci",
+  "title": "Mental Models and User Experience Design",
+  "authors": "Megan Chan (Nielsen Norman Group); updates a 2010 article by Jakob Nielsen",
+  "year": "2024 (reviewed 2026-09-01)",
+  "venue": "nngroup.com article",
+  "doi": "none",
+  "url": "https://www.nngroup.com/articles/mental-models/",
+  "access_date": "2026-11-30",
+  "verification_level": "official page",
+  "verified_via": "Live retrieval of the article page",
+  "claim": "A mental model is what users believe about a system; models come from prior experience with other products, differ between users and resist change; mismatches are fixed by changing the system or by clearer labels, instructions and onboarding.",
+  "locator": "Sections on definition, mental-model inertia and fixing mismatches",
+  "limitations": "Practitioner article; recommends think-aloud testing that this project has not performed (no participant study).",
+  "provenance_license": "Cited and paraphrased only.",
+  "decision": "Ground the glossary in familiar DAW/document terms (song, version, draft), one label per concept, and explain new concepts (proposal, role) in one sentence.",
+  "informs": [
+    "MG-310"
+  ]
+}

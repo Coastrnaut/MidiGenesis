@@ -1,0 +1,21 @@
+{
+  "id": "S092",
+  "category": "math-stochastic",
+  "title": "Simple mathematical models with very complicated dynamics",
+  "authors": "Robert M. May",
+  "year": "1976",
+  "venue": "Nature 261(5560):459-467",
+  "doi": "10.1038/261459a0",
+  "url": "https://doi.org/10.1038/261459a0",
+  "access_date": "2026-11-30",
+  "verification_level": "bibliographic record",
+  "verified_via": "https://api.crossref.org/works/10.1038/261459a0",
+  "claim": "Review arguing that simple one-dimensional nonlinear difference equations can show very complicated dynamics (scope from title and venue).",
+  "locator": "Crossref record; article text not read",
+  "limitations": "Bibliographic record only; no specific statement about the tent map is claimed from the article. The exact rational tent-map orbit used by MG-238 is elementary and proved in the feature research notes.",
+  "provenance_license": "Nature copyright; nothing reproduced.",
+  "decision": "Background for one-dimensional maps in MG-238 (tent map on exact rationals).",
+  "informs": [
+    "MG-238"
+  ]
+}

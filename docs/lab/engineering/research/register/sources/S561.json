@@ -1,0 +1,25 @@
+{
+  "id": "S561",
+  "category": "api-spec",
+  "title": "QKeyEvent Class (Qt 6): isAutoRepeat",
+  "authors": "The Qt Company",
+  "year": "2025 (Qt 6 documentation, current)",
+  "venue": "Qt 6 reference documentation",
+  "doi": "none",
+  "url": "https://doc.qt.io/qt-6/qkeyevent.html",
+  "access_date": "2026-11-30",
+  "verification_level": "official page",
+  "verified_via": "Read-only fetch of the class page on 2026-11-30 (MG-416).",
+  "locator": "Member Function Documentation: QKeyEvent::isAutoRepeat(); constructor autorep argument; Detailed Description",
+  "claim": "Key events go to the widget with keyboard focus when keys are pressed or released; isAutoRepeat() reports whether an event comes from an auto-repeating key rather than the initial press, and may be indeterminate for compressed events.",
+  "method": "Official API reference documentation.",
+  "limitations": "API documentation; does not state whether auto-repeat also produces release events on every platform, so the design must tolerate repeated press/release pairs.",
+  "provenance_license": "Cited and paraphrased only.",
+  "design_hypothesis": "Ignoring auto-repeated presses (and their paired releases) of the audition key prevents retriggering, so holding Space produces exactly one note-on and one note-off.",
+  "alternatives": "Retrigger on every repeat (audible stutter, many note-ons); timer-based debouncing (latency, timing dependent).",
+  "test": "test_layered_roll_keyboard (auto-repeated Space press/release sends nothing extra).",
+  "decision": "Space press with isAutoRepeat() false starts audition; auto-repeated press and release events are ignored; the non-repeat release stops it.",
+  "informs": [
+    "MG-416"
+  ]
+}

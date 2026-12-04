@@ -1,0 +1,24 @@
+{
+  "id": "S405",
+  "category": "security",
+  "title": "Secrets Management Cheat Sheet",
+  "authors": "OWASP Cheat Sheet Series",
+  "year": "living document",
+  "venue": "cheatsheetseries.owasp.org",
+  "doi": "none",
+  "url": "https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html",
+  "access_date": "2026-11-30",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-11-30 (MG-483 research)",
+  "claim": "Organizations often keep secrets hardcoded in plaintext in source and configuration files; detection should run early (before commit) and cover API keys, connection strings, passwords, private keys and session tokens; secrets should come from a secrets manager at runtime.",
+  "locator": "Sections 1 (Introduction), 8 (Detection), 8.1 and 8.2",
+  "limitations": "Organizational guidance for services and pipelines; applied here only to the rule that portable configuration must never carry a secret.",
+  "provenance_license": "OWASP content (CC BY-SA) paraphrased; nothing copied.",
+  "decision": "MG-483: provider profiles and the references stored with songs refuse key-, token- and e-mail-shaped values and credential-named fields by construction; keys stay in the Windows Credential Manager (MG-169).",
+  "design_hypothesis": "Refusing secrets at the data-structure boundary is more reliable than trusting every caller.",
+  "alternatives": "Rely on callers and later redaction only (rejected: defence in depth).",
+  "test": "tests/unit/test_provider_profile.cpp secretsEmailsAndPathsAreRefused, jsonRoundTripAndNoSecrets; tests/qt/test_provider_profiles_store.cpp registryRoundTripWithoutSecrets.",
+  "informs": [
+    "MG-483"
+  ]
+}

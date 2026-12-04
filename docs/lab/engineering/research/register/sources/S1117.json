@@ -1,0 +1,25 @@
+{
+  "id": "S1117",
+  "category": "evaluation",
+  "title": "Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena",
+  "authors": "Lianmin Zheng; Wei-Lin Chiang; Ying Sheng; and 10 further authors",
+  "year": "2023",
+  "venue": "NeurIPS 2023 Datasets and Benchmarks Track (arXiv:2306.05685)",
+  "doi": "none",
+  "url": "https://arxiv.org/abs/2306.05685",
+  "access_date": "2026-12-02",
+  "verification_level": "abstract",
+  "verified_via": "One read-only page fetch on 2026-12-02 (MG-613 research)",
+  "locator": "Abstract",
+  "claim": "LLM judges show position bias, verbosity bias, self-enhancement bias and limited reasoning; the authors propose mitigations for some of these.",
+  "method": "Benchmark study.",
+  "limitations": "Text chat tasks; the mitigation method is not described in the abstract.",
+  "provenance_license": "Cited and paraphrased only; no text copied.",
+  "design_hypothesis": "Any LLM A/B between song candidates must control for answer position.",
+  "alternatives": "Single-order judging.",
+  "test": "scripts/round5_research_check.py (CTest docs.round5_research_mg613); owning feature tests per the Round 5 note",
+  "decision": "MG-631 two-order judge.",
+  "informs": [
+    "MG-631"
+  ]
+}

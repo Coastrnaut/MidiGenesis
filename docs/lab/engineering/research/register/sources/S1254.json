@@ -1,0 +1,25 @@
+{
+  "id": "S1254",
+  "category": "rhythm",
+  "title": "Visualizing trap beats with the Groove Pizza",
+  "authors": "Ethan Hein (NYU Music Experience Design Lab)",
+  "year": "2016",
+  "venue": "NYU Music Experience Design Lab blog (wp.nyu.edu/musedlab), 27 July 2016",
+  "doi": "none",
+  "url": "https://wp.nyu.edu/musedlab/?p=60",
+  "access_date": "2026-12-03",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-12-03 (MG-635 research)",
+  "locator": "Paragraphs on the common skeleton, the doubled-tempo workaround, syncopation, and the closing paragraph on triplets and sound design (the post has no subheadings)",
+  "claim": "Trap beats are programmed at double the felt tempo (about 70 BPM felt, 140 programmed), which places the snare on beat three of the programmed bar; hi-hats run in 32nd notes with rolls and triplets; trap uses syncopation rather than swing.",
+  "method": "Educator's analysis of example beats on a rhythm-visualisation tool.",
+  "limitations": "University lab blog post, not peer reviewed; a few examples.",
+  "provenance_license": "Cited and paraphrased only; no text copied.",
+  "design_hypothesis": "A trap preset programs about 140 BPM with a half-time snare, straight (unswung) timing and a triplet percussion layer over the hi-hat grid.",
+  "alternatives": "Programming at the felt tempo of about 70 BPM.",
+  "test": "tests/core_standalone/genre_presets_check.cpp (CTest core.genre_presets); docs/lab/engineering/rounds/round5/research/genre-presets.md",
+  "decision": "MG-635 trap tempo 130-160 (default 140), drums_half_time, straight groove, rg_hemiola percussion.",
+  "informs": [
+    "MG-635"
+  ]
+}

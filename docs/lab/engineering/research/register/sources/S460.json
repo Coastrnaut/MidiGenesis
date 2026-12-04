@@ -1,0 +1,25 @@
+{
+  "id": "S460",
+  "category": "protocol",
+  "title": "Model Context Protocol specification 2025-06-18: Transports",
+  "authors": "Model Context Protocol project (Anthropic and contributors)",
+  "year": "2025 (protocol revision 2025-06-18)",
+  "venue": "modelcontextprotocol.io specification",
+  "doi": "none",
+  "url": "https://modelcontextprotocol.io/specification/2025-06-18/basic/transports",
+  "access_date": "2026-11-30",
+  "verification_level": "official page",
+  "verified_via": "Read-only fetch of the specification page on 2026-11-30 (MG-316); read stdio and Streamable HTTP sections.",
+  "locator": "Sections 'stdio' and 'Streamable HTTP' (Security Warning)",
+  "claim": "With stdio the client launches the server as a subprocess and exchanges newline-delimited JSON-RPC over stdin/stdout, with stderr for logs; clients should support stdio whenever possible. Streamable HTTP servers must validate Origin to prevent DNS rebinding, should bind to localhost when local and should authenticate connections.",
+  "method": "Protocol specification.",
+  "limitations": "One protocol revision; newer revisions may differ; the transport says nothing about what an external MCP host does with the data it receives.",
+  "provenance_license": "Specification cited and paraphrased; nothing copied.",
+  "design_hypothesis": "Keeping MCP on local stdio with explicit capability grants avoids opening a network listener; data shared with an external host is governed by that host.",
+  "alternatives": "HTTP MCP server (needs Origin validation, localhost binding and authentication).",
+  "test": "MG-331 test: the MCP bridge starts only on stdio, rejects tool calls outside granted capabilities and arbitrary paths; no listening socket is opened.",
+  "decision": "MCP remains local stdio with capability grants; warn that the external host's own terms govern shared data.",
+  "informs": [
+    "MG-316"
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "id": "S425",
+  "category": "api-spec",
+  "title": "What Every Computer Scientist Should Know About Floating-Point Arithmetic",
+  "authors": "David Goldberg",
+  "year": "1991",
+  "venue": "ACM Computing Surveys 23(1) (edited reprint as Appendix D of the Oracle/Sun Numerical Computation Guide)",
+  "doi": "10.1145/103162.103163",
+  "url": "https://docs.oracle.com/cd/E19957-01/806-3568/ncg_goldberg.html",
+  "access_date": "2026-11-30",
+  "verification_level": "full text",
+  "verified_via": "Live retrieval of the edited reprint; the ACM publisher page refused automated access",
+  "claim": "Rounding error is the characteristic feature of floating-point computation: most real results must be rounded, many simple decimal values such as 0.1 are not exactly representable in binary, error is bounded relative to magnitude (ulps, machine epsilon) so absolute spacing grows with the exponent, and subtracting nearby rounded values can cancel catastrophically; equality comparisons of computed values are unreliable.",
+  "locator": "Rounding Error (Floating-point Formats; Relative Error and Ulps; Cancellation); The IEEE Standard",
+  "limitations": "General numerical analysis tutorial; says nothing about graphics or music software; the reprint is edited.",
+  "provenance_license": "Cited and paraphrased only; no text copied.",
+  "decision": "Positions are integer ticks and integer pixels with a rational zoom (num/den) and floor/ceil integer division; no floating point in the forward or inverse mapping, so long songs have no drift and pixel-to-tick-to-pixel round trips are exact by construction.",
+  "informs": [
+    "MG-408"
+  ]
+}

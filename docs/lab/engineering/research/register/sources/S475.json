@@ -1,0 +1,24 @@
+{
+  "id": "S475",
+  "category": "api-spec",
+  "title": "CreateFileW function (fileapi.h)",
+  "authors": "Microsoft",
+  "year": "living document",
+  "venue": "learn.microsoft.com (Win32 API reference)",
+  "doi": "none",
+  "url": "https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-createfilew",
+  "access_date": "2026-11-30",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-11-30 (MG-322..MG-326 research)",
+  "claim": "The share mode decides which later opens of the same file are allowed (read, write, delete or none); an open whose requested access conflicts with an existing handle's share mode fails with a sharing violation; OPEN_ALWAYS opens an existing file or creates a new one.",
+  "locator": "Parameters: dwShareMode, dwCreationDisposition (OPEN_ALWAYS); Return value",
+  "limitations": "Living document.",
+  "provenance_license": "Microsoft documentation paraphrased; nothing copied or committed.",
+  "decision": "MG-325: workspace.lock is opened with OPEN_ALWAYS and read/write sharing so a second instance can read the holder description while the byte-range lock decides ownership.",
+  "design_hypothesis": "Sharing the file but locking a byte range lets the second instance explain who holds the workspace.",
+  "alternatives": "Share mode 0 (rejected: the second instance could not read the diagnosis).",
+  "test": "tests/qt/test_workspace_lock.cpp",
+  "informs": [
+    "MG-325"
+  ]
+}

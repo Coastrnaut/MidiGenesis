@@ -1,0 +1,25 @@
+{
+  "id": "S772",
+  "category": "security",
+  "title": "Naming Files, Paths, and Namespaces",
+  "authors": "Microsoft",
+  "year": "2024",
+  "venue": "Microsoft Learn, Win32 file I/O documentation (page dated 2024-08-28)",
+  "doi": "none",
+  "url": "https://learn.microsoft.com/en-us/windows/win32/fileio/naming-a-file",
+  "access_date": "2026-12-01",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-12-01 (MG-354 research); Naming Conventions and Fully Qualified vs. Relative Paths read.",
+  "method": "Platform documentation read; reproduced as an entry-name rule table and crafted hostile archive names in the tests.",
+  "locator": "File and Directory Names > Naming Conventions; Paths > Fully Qualified vs. Relative Paths",
+  "claim": "Windows names must not contain the reserved characters < > : \" / \\ | ? * or control characters 1-31; CON, PRN, AUX, NUL, COM1-9 and LPT1-9 (also with an extension, and with superscript digits) are reserved device names; names must not end with a space or a period; '.' and '..' components and drive-relative forms such as C:tmp.txt resolve outside the plain relative path; case sensitivity must not be assumed.",
+  "limitations": "Describes Windows naming; archives may come from other systems, so the importer applies the stricter Windows rules to every entry.",
+  "provenance_license": "Microsoft documentation paraphrased; nothing copied.",
+  "decision": "MG-354: archive entry names are refused when they contain reserved or control characters, absolute or drive forms, empty, '.' or '..' components, a trailing dot or space or a device name; duplicates are compared ignoring ASCII case.",
+  "design_hypothesis": "If every entry name passes these rules before extraction, no extracted file can land outside the staging folder or open a device.",
+  "alternatives": "Resolving each path and checking it stays inside the target after canonicalisation (rejected as the only defence: device names and trailing dots are normalised away by the platform).",
+  "test": "tests/core_standalone/workspace_archive_import_check.cpp (name table, path cases)",
+  "informs": [
+    "MG-354"
+  ]
+}

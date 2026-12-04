@@ -1,0 +1,4 @@
+{
+  "sources": [],
+  "rationale": "No external source needed: MGL robustness is fuzzing/negative testing of the project's own parser."
+}

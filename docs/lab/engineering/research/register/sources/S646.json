@@ -1,0 +1,24 @@
+{
+  "id": "S646",
+  "category": "api-spec",
+  "title": "WM_QUERYENDSESSION message (WinUser.h)",
+  "authors": "Microsoft",
+  "year": "living document (page dated 2018-05-31)",
+  "venue": "Microsoft Learn, Win32 API reference",
+  "doi": "none",
+  "url": "https://learn.microsoft.com/en-us/windows/win32/shutdown/wm-queryendsession",
+  "access_date": "2026-12-01",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-12-01 (MG-345 research)",
+  "claim": "Sent when the user ends the session or a shutdown function is called; applications should respect the user's intent, answer immediately and defer cleanup to WM_ENDSESSION; prompting at shutdown is not recommended, and after about five seconds Windows shows the applications that block shutdown.",
+  "locator": "Return value; Remarks",
+  "limitations": "Windows message contract only; says nothing about how quickly a particular application can save; Qt translates it into its own session-management signals.",
+  "provenance_license": "Microsoft documentation paraphrased; nothing copied or committed.",
+  "design_hypothesis": "Running the same close sequence without any prompt at session end keeps data safe without blocking the user's logoff.",
+  "alternatives": "Prompting on logoff (rejected: discouraged and may be cut off); doing nothing at session end (rejected: pending edits and the close record would be lost).",
+  "test": "tests/core_standalone/workspace_shutdown_check.cpp (the non-interactive sequence); the real logoff path is not exercised by automation",
+  "decision": "MG-345: QGuiApplication::commitDataRequest runs StudioDocument::shutdown without prompts; window close stays interactive only when a save failed.",
+  "informs": [
+    "MG-345"
+  ]
+}

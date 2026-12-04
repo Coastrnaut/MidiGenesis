@@ -1,0 +1,25 @@
+{
+  "id": "S669",
+  "category": "algorithmic",
+  "title": "Nested Containment List (NCList): a new algorithm for accelerating interval query of genome alignment and interval databases",
+  "authors": "Alexander V. Alekseyenko, Christopher J. Lee",
+  "year": "2007",
+  "venue": "Bioinformatics 23(11), 1386-1393",
+  "doi": "10.1093/bioinformatics/btl647",
+  "url": "https://doi.org/10.1093/bioinformatics/btl647",
+  "access_date": "2026-12-01",
+  "verification_level": "abstract",
+  "verified_via": "Read-only fetch of the publisher article page on 2026-12-01 (MG-430 research); abstract and citation read, full text not read.",
+  "claim": "Storing intervals sorted by start in nested sublists makes the intervals overlapping a query contiguous so a scan can stop at the first non-overlapping one; the authors report O(n + log N) query time and large speedups over binning and R-tree indexing for genome interval databases.",
+  "locator": "Abstract (method, complexity claim, comparison)",
+  "method": "Algorithm paper with benchmarks on genome databases.",
+  "limitations": "Genomics workloads, not music; interval trees are only related work there; this project uses a simpler static start-sorted index with block summaries and pitch bands, not NCList itself.",
+  "provenance_license": "Cited and paraphrased only; no text copied.",
+  "design_hypothesis": "A start-sorted static index bounded by the longest interval (here per pitch band) gives output-sensitive range queries without per-node pointers, adequate for an immutable scene rebuilt per song change.",
+  "alternatives": "Centred interval tree; NCList; R-tree; uniform binning.",
+  "test": "core.pianoroll_stress (examined <= 6% of notes and <= 2x the notes found per view; equality with brute force); core.pianoroll_scene (index oracle)",
+  "decision": "MG-430: the per-track index is partitioned into 16 pitch bands, each start-sorted with block maximum ends and its own longest duration; note and track IDs get hash indexes.",
+  "informs": [
+    "MG-430"
+  ]
+}

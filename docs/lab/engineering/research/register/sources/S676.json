@@ -1,0 +1,25 @@
+{
+  "id": "S676",
+  "category": "api-spec",
+  "title": "QDockWidget Class (Qt 6 documentation)",
+  "authors": "The Qt Company",
+  "year": "2026 (Qt 6 documentation, current)",
+  "venue": "Qt 6 documentation (official)",
+  "doi": "none",
+  "url": "https://doc.qt.io/qt-6/qdockwidget.html",
+  "access_date": "2026-12-01",
+  "verification_level": "official page",
+  "verified_via": "Read-only fetch of the class page on 2026-12-01 (MG-395).",
+  "locator": "Detailed Description; features; toggleViewAction",
+  "claim": "Dock widgets can be docked in a main window's areas or floated, their features control moving, floating and closing, and toggleViewAction returns a checkable action to show or close the dock.",
+  "method": "Vendor API documentation.",
+  "limitations": "The fetched page does not describe saveState/restoreState; layout persistence relies on the QMainWindow documentation (S383).",
+  "provenance_license": "Cited and paraphrased only; no text, artwork or UI assets copied.",
+  "design_hypothesis": "Keeping every existing panel as the same dock object and only changing its visibility per workspace and level keeps every function reachable and lets the musician rearrange panels.",
+  "alternatives": "Rebuilding panels per workspace (duplicated state).",
+  "test": "test_professional_mode (every dock reachable; layouts saved per workspace and level; no new document on switch).",
+  "decision": "Professional mode shows track manager, arrangement, roll, inspector and analysis docks per workspace; layouts are saved per workspace and level; View > Panels still opens any dock.",
+  "informs": [
+    "MG-395"
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "id": "S894",
+  "category": "algorithmic",
+  "title": "The Use of MMR, Diversity-Based Reranking for Reordering Documents and Producing Summaries",
+  "authors": "Jaime Carbonell, Jade Goldstein",
+  "year": "1998",
+  "venue": "Proceedings of the 21st Annual International ACM SIGIR Conference on Research and Development in Information Retrieval (SIGIR '98), pp. 335-336",
+  "doi": "10.1145/290941.291025",
+  "url": "https://doi.org/10.1145/290941.291025",
+  "access_date": "2026-12-01",
+  "verification_level": "full text",
+  "verified_via": "Read-only fetch of the authors' copy (cs.cmu.edu) on 2026-12-01 (MG-506 research); the ACM page refused automated access; PDF not stored in the repository",
+  "claim": "Maximal marginal relevance builds a ranked list one item at a time, each time choosing the item that maximizes a weighted difference between its relevance and its highest similarity to the items already selected; the weight is user-tunable, one extreme giving the plain relevance order and the other a maximal-diversity order.",
+  "locator": "Section 2 (Maximal Marginal Relevance), the MMR definition and the discussion of the lambda parameter",
+  "method": "Method definition with a small pilot study (5 users) and summarization evaluation.",
+  "limitations": "Defined for documents and passages with text similarity; the pilot study is tiny. Here the relevance is the person's chosen criteria and the similarity is the existing melodic-rhythmic fingerprint; no claim about how people perceive musical variety.",
+  "provenance_license": "Paper paraphrased; nothing copied.",
+  "design_hypothesis": "With a variety setting, a near-duplicate of a candidate already placed moves down by variety x similarity, so alternatives that differ appear earlier, and each row can state the penalty and the earlier position it resembles.",
+  "alternatives": "Clustering then round-robin (rejected: harder to explain per position); no diversity (kept: variety 0 is the plain order).",
+  "test": "tests/core_standalone/variant_ranking_check.cpp (penalty = variety x similarity, explanation names the earlier position, variety 0 equals relevance order); tests/gui/test_variant_ranking_panel.cpp",
+  "decision": "MG-506: ranking by the person's chosen criteria (weighted mean of known values, unknowns listed), optional choices criterion, optional variety by maximal marginal relevance with the fingerprint similarity; deterministic tie-breaks, explanations and an inputs fingerprint; writes and approves nothing.",
+  "informs": [
+    "MG-506"
+  ]
+}

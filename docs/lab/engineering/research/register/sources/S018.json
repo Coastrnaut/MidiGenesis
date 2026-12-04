@@ -1,0 +1,27 @@
+{
+  "id": "S018",
+  "category": "cognition",
+  "title": "Cross-cultural music cognition: cognitive methodology applied to North Sami yoiks",
+  "authors": "Carol L. Krumhansl; Pekka Toivanen; Tuomas Eerola; Petri Toiviainen; Topi Jarvinen; Jukka Louhivuori",
+  "year": "2000",
+  "venue": "Cognition 76(1):13-58",
+  "doi": "10.1016/S0010-0277(00)00068-8",
+  "url": "https://doi.org/10.1016/S0010-0277(00)00068-8",
+  "access_date": "2026-11-30",
+  "verification_level": "abstract",
+  "verified_via": "Europe PMC record PMID 10822042",
+  "claim": "Listener groups with different enculturation differed in melodic continuation judgments for yoiks; corpus-trained models reproduced corpus-specific tone statistics.",
+  "locator": "abstract",
+  "limitations": "Small corpus (18 yoiks); opposing evidence against culture-free expectation weights.",
+  "provenance_license": "Copyrighted article; citation and own-words paraphrase only.",
+  "decision": "Expectation and key-profile weights are style parameters with Western common practice only as named default; critic attaches a style-assumption note; pentatonic profile test changes rankings.",
+  "informs": [
+    "MG-152",
+    "MG-204",
+    "MG-215",
+    "MG-216",
+    "MG-225",
+    "MG-250",
+    "MG-258"
+  ]
+}

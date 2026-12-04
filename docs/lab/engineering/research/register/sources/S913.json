@@ -1,0 +1,25 @@
+{
+  "id": "S913",
+  "category": "algorithmic",
+  "title": "ARIES: A Transaction Recovery Method Supporting Fine-Granularity Locking and Partial Rollbacks Using Write-Ahead Logging",
+  "authors": "C. Mohan; Don Haderle; Bruce Lindsay; Hamid Pirahesh; Peter Schwarz",
+  "year": "1992",
+  "venue": "ACM Transactions on Database Systems 17(1), pp. 94-162",
+  "doi": "10.1145/128765.128770",
+  "url": "https://doi.org/10.1145/128765.128770",
+  "access_date": "2026-12-01",
+  "verification_level": "bibliographic record",
+  "verified_via": "Crossref metadata for the DOI read on 2026-12-01 (MG-561 research); publisher page refused automated access; full text not read.",
+  "claim": "The paper defines a write-ahead-logging recovery method in which a transaction's effects are either completely redone or completely undone after a crash, so recovery never exposes a partly applied transaction.",
+  "locator": "Title and bibliographic record (write-ahead logging, transaction recovery)",
+  "method": "Recovery algorithm design for database systems.",
+  "limitations": "Bibliographic verification only; MidiGenesis relies on SQLite's own journal rather than implementing ARIES; the claim is used only as the all-or-nothing oracle for a committed approval.",
+  "provenance_license": "Bibliographic citation; nothing copied.",
+  "decision": "MG-561: after a kill at any statement of the approval transaction the reopened song shows either the old head with the candidate still waiting or the new head with the decision recorded, never a mixture; an acknowledged approval is never lost.",
+  "design_hypothesis": "Checking the all-or-nothing outcome at every statement boundary is the observable form of transaction atomicity.",
+  "alternatives": "Check only before and after the commit (rejected: misses partial states inside the transaction).",
+  "test": "test_crash_during_approval",
+  "informs": [
+    "MG-561"
+  ]
+}

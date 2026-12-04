@@ -1,0 +1,25 @@
+{
+  "id": "S678",
+  "category": "daw-practice",
+  "title": "Live 12 Reference Manual: Live Concepts, 3.1 The Control Bar and 3.6 Arrangement and Session",
+  "authors": "Ableton AG",
+  "year": "2026 (Live 12 manual, current)",
+  "venue": "Ableton Live 12 Reference Manual (official)",
+  "doi": "none",
+  "url": "https://www.ableton.com/en/live-manual/12/live-concepts/",
+  "access_date": "2026-12-01",
+  "verification_level": "official page",
+  "verified_via": "Read-only fetch of the manual chapter on 2026-12-01 (MG-396); sections 3.1 and 3.6 read.",
+  "locator": "3.1 The Control Bar; 3.6 Arrangement and Session",
+  "claim": "A single control bar holds the transport, tempo and view selector; switching between the two main views during playback changes only the interface, not what is playing.",
+  "method": "Vendor product documentation (behaviour description).",
+  "limitations": "One commercial DAW's documented behaviour; no study of usability; no UI copied.",
+  "provenance_license": "Cited and paraphrased only; no text, artwork or UI assets copied.",
+  "design_hypothesis": "One transport in the global header, shared by all workspaces, keeps playback running and the position, loop, tempo, key and meter visible across workspace switches.",
+  "alternatives": "A transport per workspace page; transport only in a menu.",
+  "test": "test_global_transport (switching workspaces keeps play state and position; one transport object).",
+  "decision": "The shell header holds one transport bar (play/pause, stop, return to start, loop, position, tempo, key, meter) bound to the single TransportService; workspace switches never stop or reset it.",
+  "informs": [
+    "MG-396"
+  ]
+}

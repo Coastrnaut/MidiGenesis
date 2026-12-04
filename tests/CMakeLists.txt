@@ -1022,6 +1022,16 @@ if(MIDIGENESIS_BUILD_QT)
     # MG-642: the real song production mode of the same tool, mock adapters only (shares the tool code: serial).
     target_link_libraries(test_real_song_production PRIVATE mg_real_validation)
     set_tests_properties(test_real_song_production PROPERTIES RUN_SERIAL TRUE TIMEOUT 300)
+    # RP-173 integrity (MG-642 FR-015): resuming a real song production run commits the selected song exactly once.
+    # Same tool code with mock adapters only (serial, like test_real_song_production).
+    mg_test_program(mg_qt_tests real_song_resume_commits_once integrity/real_song_resume_commits_once.cpp)
+    target_link_libraries(real_song_resume_commits_once PRIVATE mg_real_validation mg_core Qt6::Test Qt6::Core)
+    target_compile_definitions(real_song_resume_commits_once PRIVATE MG_FIXTURE_DIR="${MG_FIXTURE_DIR}" MG_ARTIFACT_DIR="${CMAKE_BINARY_DIR}/artifacts")
+    set_target_properties(real_song_resume_commits_once PROPERTIES AUTOMOC ON)
+    mg_apply_flags(real_song_resume_commits_once)
+    add_test(NAME qt.real_song_resume_commits_once COMMAND mg_qt_tests real_song_resume_commits_once)
+    set_tests_properties(qt.real_song_resume_commits_once PROPERTIES RUN_SERIAL TRUE TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 
     file(GLOB _gui_tests CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/gui/test_*.cpp")
     foreach(src IN LISTS _gui_tests)
@@ -1353,6 +1363,12 @@ if(Python3_FOUND)
     set_tests_properties(governance.round6_bootstrap PROPERTIES TIMEOUT 300)
     # MG-140: research source register (offline structural check + negative cases on temp copies)
     add_test(NAME governance.research_register COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_research_check.py")
+    # RP-174: one-file-per-entry source register (register/), duplicate and union-merge-damage validator, shim,
+    # migration round trip and temp-repo merge cases.
+    add_test(NAME governance.source_register_duplicates COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/source_register_check.py")
+    set_tests_properties(governance.source_register_duplicates PROPERTIES LABELS governance PASS_REGULAR_EXPRESSION "source register: 0 errors, [0-9]+ warnings")
+    add_test(NAME governance.source_register_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_source_register_check.py")
+    set_tests_properties(governance.source_register_negative PROPERTIES LABELS governance TIMEOUT 300)
     # MG-303 task analysis: every journey step resolves to a committed MG-302 inventory id (Qt-free, both presets).
     add_test(NAME ux.task_analysis COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/task_analysis_check.py")
     add_test(NAME ux.task_analysis_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_task_analysis_check.py")
@@ -1438,6 +1454,11 @@ if(Python3_FOUND)
     set_tests_properties(governance.release_readiness_negative PROPERTIES TIMEOUT 600)
     add_test(NAME governance.release_readiness COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/release_readiness.py" verify)
     set_tests_properties(governance.release_readiness PROPERTIES PASS_REGULAR_EXPRESSION "release readiness integrity: OK[\r\n]+release readiness: (go|pending|no-go). release: HOLD \\(OD-4\\)" TIMEOUT 300)
+    # RP-173 integrity (MG-643 FR-010, MG-619 FR-016): final_reconcile, release_readiness and the Round 5 handoff and
+    # migration checks run under a guard that refuses sockets, ref-writing git commands and writes outside temp; tags
+    # and the ledger byte-identical afterwards; the plan lint sources use no file or network API.
+    add_test(NAME governance.reconcile_no_side_effects COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_reconcile_no_side_effects.py")
+    set_tests_properties(governance.reconcile_no_side_effects PROPERTIES PASS_REGULAR_EXPRESSION "reconcile no side effects: OK" TIMEOUT 600)
     # MG-581: Round 3 handoff (open work and owner actions complete against the live ledger, limitations cite evidence,
     # checkpoint current)
     add_test(NAME governance.handoff COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/handoff_check.py")

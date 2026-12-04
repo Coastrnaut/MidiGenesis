@@ -1,0 +1,25 @@
+{
+  "id": "S016",
+  "category": "cognition",
+  "title": "The Cognition of Basic Musical Structures",
+  "authors": "David Temperley",
+  "year": "2001",
+  "venue": "MIT Press, ISBN 0-262-20134-8",
+  "doi": "none",
+  "url": "https://penguinrandomhouse.com/books/659042/the-cognition-of-basic-musical-structures-by-david-temperley",
+  "access_date": "2026-11-30",
+  "verification_level": "publisher page",
+  "verified_via": "Distributor listing fetched; reviews indexed in Crossref (10.1525/mp.2005.23.2.189)",
+  "claim": "Preference-rule systems infer meter, phrase, streams, spelling, harmony and key; key chapter refines Krumhansl-Schmuckler and handles modulation.",
+  "locator": "publisher description; key chapter (number unconfirmed)",
+  "limitations": "Hand-set weights; tuned on common-practice music.",
+  "provenance_license": "Copyrighted book; bibliographic citation and own-words paraphrase only. Melisma software licence not checked - not reusable by assumption.",
+  "decision": "Analyzers as weighted preference-rule scoring with named weights so the theorist role can explain choices; spelling/key regression fixtures.",
+  "informs": [
+    "MG-204",
+    "MG-228",
+    "MG-258",
+    "MG-260",
+    "MG-261"
+  ]
+}

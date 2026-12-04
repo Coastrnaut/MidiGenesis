@@ -1,0 +1,4 @@
+{
+  "sources": [],
+  "rationale": "No external source needed: MGL patches reuse the project's transactional revision and lock semantics."
+}

@@ -1,0 +1,4 @@
+{
+  "sources": [],
+  "rationale": "No external source needed: lexical grammar of the original MGL syntax; standard compiler engineering, no specific external source required."
+}

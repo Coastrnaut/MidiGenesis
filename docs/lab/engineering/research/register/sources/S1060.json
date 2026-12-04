@@ -1,0 +1,25 @@
+{
+  "access_date": "2026-12-01",
+  "doi": "none",
+  "provenance_license": "Documentation paraphrased; nothing copied.",
+  "year": "2026",
+  "id": "S1060",
+  "category": "hci",
+  "title": "Menus and context menus - Windows apps",
+  "authors": "Microsoft",
+  "venue": "Microsoft Learn (Windows app design)",
+  "url": "https://learn.microsoft.com/en-us/windows/apps/design/controls/menus-and-context-menus",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-12-01 (MG-594 research)",
+  "locator": "When should you use a menu or a context menu?; Context menus",
+  "claim": "Context menus are attached to a single element, show secondary commands for it and are opened by right click or an equivalent action; frequently used commands deserve their own visible element as well.",
+  "method": "Platform design guidance.",
+  "limitations": "WinUI guidance, not Qt Widgets; does not address AI commands or disabled-item wording.",
+  "design_hypothesis": "AI actions placed on the note, section or track they act on (context menu) plus a visible toolbar reduce the distance from the selection to the action.",
+  "alternatives": "A separate AI panel only (today's Regions and Variants tabs); a menu-bar menu only.",
+  "test": "tests/gui/test_context_ai_actions.cpp menusToolbarAndCreate",
+  "decision": "MG-594: Regenerate, Vary and Revise in the editors' context menus and an AI actions toolbar with shortcuts.",
+  "informs": [
+    "MG-594"
+  ]
+}

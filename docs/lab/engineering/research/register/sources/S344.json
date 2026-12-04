@@ -1,0 +1,24 @@
+{
+  "id": "S344",
+  "category": "accessibility",
+  "title": "Accessibility Insights for Windows: overview (Live Inspect, FastPass, Color Contrast Analyzer)",
+  "authors": "Microsoft",
+  "year": "2026 (undated page)",
+  "venue": "accessibilityinsights.io documentation",
+  "doi": "none",
+  "url": "https://accessibilityinsights.io/docs/windows/overview/",
+  "access_date": "2026-11-30",
+  "verification_level": "official page",
+  "verified_via": "Fetched the overview page and read the feature descriptions.",
+  "locator": "Overview: Live Inspect, FastPass, Color contrast analyzer, Event monitor",
+  "claim": "Accessibility Insights for Windows is built on UI Automation; Live Inspect shows UIA properties, patterns and the element tree; FastPass runs automated checks against more than 60 requirements plus a tab-stop test in a few minutes; it includes a colour contrast analyzer and an event monitor.",
+  "method": "Vendor tool documentation.",
+  "limitations": "Passing automated checks does not establish conformance or usability; tool is optional and user-installed (no automatic download by MidiGenesis).",
+  "provenance_license": "Microsoft documentation cited and paraphrased; tool not bundled.",
+  "decision": "Recommend FastPass and Live Inspect as the manual review instruments for MG-540, results recorded as manual evidence with tool version.",
+  "alternatives": "Windows SDK Inspect only (no automated rule set).",
+  "test": "MG-540 records FastPass output (manual run) separately from CTest results.",
+  "informs": [
+    "MG-308"
+  ]
+}

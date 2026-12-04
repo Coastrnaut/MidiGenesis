@@ -1,0 +1,26 @@
+{
+  "id": "S481",
+  "category": "daw-practice",
+  "title": "Live 12 Reference Manual, chapter 6 Arrangement View (6.3 Transport and Playback, 6.5 Time Signature Changes)",
+  "authors": "Ableton AG",
+  "year": "living document",
+  "venue": "ableton.com Live 12 manual",
+  "doi": "none",
+  "url": "https://www.ableton.com/en/manual/arrangement-view/",
+  "access_date": "2026-11-30",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-11-30 (MG-512 and MG-513 research); sections 6.3 and 6.5 were read",
+  "claim": "The Arrangement Position fields show the play position in bars, beats and sixteenths and can be edited; double-clicking Stop (or Home on Windows) returns the insert marker to the start position. Time signature markers can be placed anywhere, are not quantized and may create fragmentary bars; the meter can also be changed at the current play location.",
+  "locator": "Sections 6.3 'Transport and Playback' and 6.5 'Time Signature Changes'",
+  "limitations": "Vendor manual describing one commercial DAW; it shows a convention, not a usability result. MidiGenesis anchors meter changes to bar boundaries (MG-011) and does not support fragmentary bars.",
+  "provenance_license": "Ableton manual paraphrased; nothing copied.",
+  "design_hypothesis": "Musicians expect one shared transport with a musical position (bar.beat.tick) next to clock time, and a stop that returns to the start.",
+  "alternatives": "Per-view transports (rejected: conflicting ownership); showing seconds only (rejected for MG-513: loses musical orientation under variable tempo/meter).",
+  "test": "tests/gui/test_studio.cpp transportOwnership; tests/unit/test_tempo_position.cpp fixture round trips.",
+  "decision": "MG-512: a single shared transport; MG-513: the transport reports bar/beat/tick derived from the exact tempo and meter map; meter changes stay bar-anchored (no fragmentary bars) as a documented difference.",
+  "informs": [
+    "MG-442",
+    "MG-512",
+    "MG-513"
+  ]
+}

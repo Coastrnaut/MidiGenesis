@@ -1,0 +1,24 @@
+{
+  "id": "S541",
+  "category": "daw-practice",
+  "title": "Live 12 Reference Manual, 38 Computer Audio Resources and Strategies (38.1.4 Track Freeze)",
+  "authors": "Ableton AG",
+  "year": "living document",
+  "venue": "ableton.com",
+  "doi": "none",
+  "url": "https://www.ableton.com/en/manual/computer-audio-resources-and-strategies/",
+  "access_date": "2026-11-30",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-11-30 (MG-518 research)",
+  "claim": "Freezing renders a sample file for each clip of a track so playback reads the files instead of recomputing devices; while frozen, device and clip settings that would change the rendered sound are locked; unfreezing returns to real-time computation; freeze files are stored in the project folder (or a temporary folder for unsaved sets).",
+  "locator": "Section 38.1.4 Track Freeze",
+  "limitations": "Describes a product feature, not a cache algorithm; Live locks edits instead of invalidating.",
+  "provenance_license": "Manual text paraphrased; no UI or code copied.",
+  "decision": "MG-518: rendered audio is reused only while everything that changes the sound is identical; instead of locking edits, the key includes the score content hash, instrument and settings, so an edit simply misses and the old entry is dropped.",
+  "design_hypothesis": "Keying by content makes reuse safe without restricting editing.",
+  "alternatives": "Freeze-style locking (rejected: blocks editing); time-based expiry (rejected: can serve stale audio).",
+  "test": "tests/unit/test_render_cache.cpp keyCoversEverySoundInput, invalidationByScopePrefixAndInstrument",
+  "informs": [
+    "MG-518"
+  ]
+}

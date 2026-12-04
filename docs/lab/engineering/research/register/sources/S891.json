@@ -1,0 +1,25 @@
+{
+  "id": "S891",
+  "category": "format-spec",
+  "title": "Web Annotation Data Model",
+  "authors": "Robert Sanderson, Paolo Ciccarese, Benjamin Young (editors), W3C",
+  "year": "2017",
+  "venue": "W3C Recommendation",
+  "doi": "none",
+  "url": "https://www.w3.org/TR/annotation-model/",
+  "access_date": "2026-12-01",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-12-01 (MG-503 research)",
+  "claim": "An annotation relates zero or more bodies to one or more targets without changing the target; its creator names the agent responsible, and its motivation records why it was made, including commenting, bookmarking and tagging.",
+  "locator": "Section 3.2 (Bodies and Targets), Section 3.3.1 (creator), Section 3.3.5 (Motivation and Purpose)",
+  "method": "Standards document (annotation data model).",
+  "limitations": "A web data model; it prescribes no storage, privacy or music semantics, and no local-only behaviour.",
+  "provenance_license": "W3C document paraphrased; nothing copied.",
+  "design_hypothesis": "A candidate annotation is a separate record about the candidate (its target), created by the person, holding three motivations - a comment (note), a bookmark (favourite) and tags - so the candidate and its music never change.",
+  "alternatives": "Store notes inside the content-addressed candidate record (rejected: changes its hash and the record); a free text file next to the song (rejected: not durable through the workspace service).",
+  "test": "tests/core_standalone/candidate_annotations_check.cpp (candidate record and music unchanged; versions; filters); tests/workspace_qt/test_candidate_feedback_sqlite.cpp; tests/gui/test_candidate_annotation_panel.cpp",
+  "decision": "MG-503: annotations are person-only versioned records (annotation blob + candidate.annotation event) about a candidate with note, favourite and tags; latest wins; nothing musical is written; never part of a role context.",
+  "informs": [
+    "MG-503"
+  ]
+}

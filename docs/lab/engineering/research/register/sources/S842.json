@@ -1,0 +1,26 @@
+{
+  "id": "S842",
+  "category": "hci",
+  "title": "HAX Toolkit Guideline 11: Make clear why the system did what it did",
+  "authors": "Microsoft",
+  "year": "2026",
+  "venue": "Microsoft HAX Toolkit, Guidelines for Human-AI Interaction",
+  "doi": "none",
+  "url": "https://www.microsoft.com/en-us/haxtoolkit/guideline/make-clear-why-the-system-did-what-it-did/",
+  "access_date": "2026-12-01",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-12-01 (MG-468 research); guideline text and patterns 11A-11G read.",
+  "claim": "People should be able to understand why an AI system behaved as it did; explanations can be local (one output) or global, should present properties of outputs, and should be used judiciously because they can raise over-reliance and automation bias.",
+  "locator": "Guideline 11 description; patterns 11A local explanations, 11C present properties of system outputs",
+  "method": "Design guideline derived from the Amershi et al. CHI 2019 study (registered as S310); toolkit page.",
+  "limitations": "General guidance; it does not address multi-agent music systems or mock providers.",
+  "provenance_license": "Microsoft documentation paraphrased; nothing copied.",
+  "design_hypothesis": "Each card states the recorded properties of its result (how it was produced: offline algorithms, a mock, a provider and model label, or model not recorded) and the last recorded reason, never invented reasoning, so trust follows the record.",
+  "alternatives": "Show the model's free-text reasoning (rejected: not stored, not reliable, may expose prompts).",
+  "test": "tests/core_standalone/agentviz_task_cards_check.cpp (mock labelled, model only from ledger or non-mock candidate)",
+  "decision": "MG-468: the provider line and last-result line state the recorded provenance; mock results are labelled 'mock provider (protocol test, not a real model)' and unrecorded models 'model not recorded'.",
+  "informs": [
+    "MG-468",
+    "MG-471"
+  ]
+}

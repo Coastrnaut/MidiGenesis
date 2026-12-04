@@ -1,0 +1,25 @@
+{
+  "id": "S673",
+  "category": "api-spec",
+  "title": "QTabBar Class (Qt 6 documentation)",
+  "authors": "The Qt Company",
+  "year": "2026 (Qt 6 documentation, current)",
+  "venue": "Qt 6 documentation (official)",
+  "doi": "none",
+  "url": "https://doc.qt.io/qt-6/qtabbar.html",
+  "access_date": "2026-12-01",
+  "verification_level": "official page",
+  "verified_via": "Read-only fetch of the class page on 2026-12-01 (MG-393).",
+  "locator": "Detailed Description; currentChanged; setTabData; setAccessibleTabName",
+  "claim": "QTabBar emits currentChanged with the new index whenever the current tab changes, stores per-tab data, supports an accessible name per tab and mnemonic keyboard navigation.",
+  "method": "Vendor API documentation.",
+  "limitations": "API behaviour only; the page does not state whether the bar owns page widgets (it does not hold pages, unlike QTabWidget).",
+  "provenance_license": "Cited and paraphrased only; no text, artwork or UI assets copied.",
+  "design_hypothesis": "A bare tab bar bound to the shared view state (not a tab widget that owns pages) keeps the workspace selection in one place and lets page widgets stay owned by the shell.",
+  "alternatives": "QTabWidget owning the workspace pages.",
+  "test": "test_workspace_switcher (tab data equals workspace id; accessible tab names).",
+  "decision": "The switcher is a QTabBar whose tab data is the workspace id; currentChanged sets the shared model's workspace; pages live in a separate stacked widget.",
+  "informs": [
+    "MG-393"
+  ]
+}

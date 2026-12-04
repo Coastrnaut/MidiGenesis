@@ -3,7 +3,7 @@
 
 Usage: python -I scripts/research_review_check.py [--sources PATH] [--review PATH] [--plan PATH]
 
-Checks the Round 3 part of docs/lab/engineering/research/sources.json (IDs S300 and above, three or four digits since MG-583) against
+Checks the Round 3 part of docs/lab/engineering/research/register/ (IDs S300 and above, three or four digits since MG-583) against
 docs/lab/engineering/research/../round3/research/research-review.md and the section-3 evidence table of the Round 3 plan
 (docs/lab/engineering/rounds/archive/autocreator-round3.md since the Round 4 activation, MG-582):
   count       >= 40 Round 3 sources whose verification level is not "bibliographic record", and >= 40 distinct
@@ -25,8 +25,11 @@ import re
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from source_register import load_register  # noqa: E402
+
 ROOT = Path(__file__).resolve().parent.parent
-SOURCES = ROOT / "docs" / "lab" / "engineering" / "research" / "sources.json"
+SOURCES = ROOT / "docs" / "lab" / "engineering" / "research"
 REVIEW = ROOT / "docs" / "lab" / "engineering" / "rounds" / "round3" / "research" / "research-review.md"
 PLAN = ROOT / "docs" / "lab" / "engineering" / "rounds" / "archive" / "autocreator-round3.md"  # MG-582: the Round 3 plan is archived
 MIN_VERIFIED = 40
@@ -249,7 +252,7 @@ def main(argv=None):
     ap.add_argument("--plan", default=str(PLAN))
     a = ap.parse_args(argv)
     try:
-        data = json.loads(Path(a.sources).read_text(encoding="utf-8"))
+        data = load_register(a.sources)
         review = Path(a.review).read_text(encoding="utf-8")
         plan = Path(a.plan).read_text(encoding="utf-8")
     except (OSError, ValueError) as e:

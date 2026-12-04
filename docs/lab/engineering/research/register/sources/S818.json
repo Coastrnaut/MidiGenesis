@@ -1,0 +1,25 @@
+{
+  "id": "S818",
+  "category": "api-spec",
+  "title": "Memory Limits for Windows and Windows Server Releases",
+  "authors": "Microsoft",
+  "year": "living document (page updated 2025)",
+  "venue": "Microsoft Learn, Win32 memory management",
+  "doi": "none",
+  "url": "https://learn.microsoft.com/en-us/windows/win32/memory/memory-limits-for-windows-releases",
+  "access_date": "2026-12-01",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-12-01 (MG-548 research); address-space table and Windows 11 physical memory limits read.",
+  "claim": "A 64-bit process on current x64 Windows has 128 TB of user-mode address space; physical memory limits depend on the edition (for example 128 GB for Windows 11 Home, 2 TB for Pro).",
+  "locator": "Memory and Address Space Limits table; Physical Memory Limits: Windows 11",
+  "method": "Platform documentation.",
+  "limitations": "Gives ceilings, not the RAM of a given machine; the practical bound is installed RAM plus paging file (commit limit), which varies per host.",
+  "provenance_license": "Cited and paraphrased only; no text copied.",
+  "design_hypothesis": "Address space is never the constraint for the studio; installed memory is, so caps are byte budgets the owner can set (16 MB to 64 GB) rather than fixed step counts.",
+  "alternatives": "Caps as a fraction of installed RAM (changes behaviour between machines without the owner choosing); no caps (200 copies of a 1M-note song can exceed typical RAM).",
+  "test": "core.memory_budget_standalone (validation range); test_memory_budget",
+  "decision": "MG-548: undo history 512 MB and rendered audio 256 MB by default, each 16 MB..64 GB from settings.",
+  "informs": [
+    "MG-548"
+  ]
+}

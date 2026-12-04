@@ -1,0 +1,4 @@
+{
+  "sources": [],
+  "rationale": "No external source needed: offline release regression reruns the project's own test suites."
+}

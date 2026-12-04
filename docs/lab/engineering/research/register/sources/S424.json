@@ -1,0 +1,23 @@
+{
+  "id": "S424",
+  "category": "api-spec",
+  "title": "Coordinate System (Qt 6)",
+  "authors": "The Qt Company",
+  "year": "2026 (Qt 6 documentation, current)",
+  "venue": "Qt documentation, overviews",
+  "doi": "none",
+  "url": "https://doc.qt.io/qt-6/coordsys.html",
+  "access_date": "2026-11-30",
+  "verification_level": "official page",
+  "verified_via": "Live retrieval of the overview page",
+  "claim": "QPainter draws in logical coordinates converted to physical device coordinates through window-viewport conversion and a world transform; the default unit is one pixel; aliased one-pixel pens render to the right and below the mathematical point; QRect right() and bottom() are one less than the true edge, so QRectF is recommended for exact edges.",
+  "locator": "Rendering (Logical Representation, Aliased Painting, Anti-aliased Painting); Transformations; Window-Viewport Conversion",
+  "limitations": "Does not cover high-DPI device pixel ratios (see the High DPI page).",
+  "provenance_license": "Cited and paraphrased only.",
+  "decision": "Draw-list rectangles are half-open integer rectangles in device-independent pixels with no world transform; the Qt backend fills them with fillRect (no pen) so edges match the hit-test rectangle exactly.",
+  "informs": [
+    "MG-407",
+    "MG-408",
+    "MG-534"
+  ]
+}

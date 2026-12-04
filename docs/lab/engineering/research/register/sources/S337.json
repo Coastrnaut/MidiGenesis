@@ -1,0 +1,25 @@
+{
+  "id": "S337",
+  "category": "accessibility",
+  "title": "Qt 6 documentation: Accessibility for QWidget Applications",
+  "authors": "The Qt Company",
+  "year": "2026 (Qt 6.12 documentation)",
+  "venue": "doc.qt.io Qt 6",
+  "doi": "none",
+  "url": "https://doc.qt.io/qt-6/accessible-qwidget.html",
+  "access_date": "2026-11-30",
+  "verification_level": "official page",
+  "verified_via": "Fetched the page (Qt 6.12 documentation) and read the sections on QAccessibleInterface, convenience classes, roles/states/text, events, child elements, actions and plugins/factories.",
+  "locator": "Sections: Accessibility in Qt Widgets; QAccessibleInterface; Using QAccessibleWidget/QAccessibleObject; Updating accessibility; Implementing accessibility for custom widgets; QAccessibleActionInterface; installFactory",
+  "claim": "Qt describes UI elements to assistive technology through a tree of QAccessibleInterface objects with role, state, relations and text per kind (name, value, description). After a state or value change the widget must send an accessibility event (QAccessible::updateAccessibility) after the change. Parts of a widget without their own QObject must be exposed as child elements with rectangle, role, state and text; custom widgets need their own interface, provided by a plugin or an installed factory, and actions should use standard non-localized names.",
+  "method": "Vendor API documentation.",
+  "limitations": "Documentation of Qt 6.12 while MidiGenesis baselines Qt 6.5+ (API present since Qt 5; re-check per version); accessible name/description setters are documented on the QWidget class page, not here.",
+  "provenance_license": "Qt documentation cited and paraphrased (GFDL docs not copied).",
+  "decision": "Implement a QAccessibleInterface for the piano roll exposing notes and keys as child elements (role, name like 'C4, bar 3 beat 1, velocity 96, track Bass, locked'), plus an accessible equivalent note list; emit value/selection events after each committed edit.",
+  "alternatives": "Rely only on a separate list view of notes (equivalent but loses spatial context); per-note QWidget children (rejected by the AutoCreator for performance).",
+  "test": "MG-530 test: QAccessible::queryAccessibleInterface on the roll returns child count equal to visible notes and a name containing pitch, position, velocity and lock state; events fire after edits.",
+  "informs": [
+    "MG-308",
+    "MG-492"
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "id": "S100",
+  "category": "math-stochastic",
+  "title": "Synchronization of Pulse-Coupled Biological Oscillators",
+  "authors": "Renato E. Mirollo; Steven H. Strogatz",
+  "year": "1990",
+  "venue": "SIAM Journal on Applied Mathematics 50(6):1645-1662",
+  "doi": "10.1137/0150098",
+  "url": "https://doi.org/10.1137/0150098",
+  "access_date": "2026-11-30",
+  "verification_level": "bibliographic record",
+  "verified_via": "https://api.crossref.org/works/10.1137/0150098",
+  "claim": "Pulse-coupled oscillators that fire and kick each other can synchronise (per title); absorption of oscillators pushed past threshold is the standard mechanism attributed to this model.",
+  "locator": "Crossref record; article text not read",
+  "limitations": "Bibliographic record only; the synchronisation theorem assumes a concave state function, whereas MG-239 uses linear integer phases, so no synchronisation guarantee is claimed.",
+  "provenance_license": "SIAM copyright; model implemented independently.",
+  "decision": "MG-239 ra_coupled_cells: three integer oscillators with additive pulses and absorption; tested by hand-computed firing steps.",
+  "informs": [
+    "MG-239"
+  ]
+}

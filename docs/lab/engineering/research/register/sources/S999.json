@@ -1,0 +1,28 @@
+{
+  "access_date": "2026-12-01",
+  "alternatives": "Free floating docks without reset (rejected: panels get lost).",
+  "authors": "Microsoft (Visual Studio Code)",
+  "category": "design-system",
+  "claim": "Views and panels can be moved by drag or by keyboard commands, the panel can be maximised, and a single command resets every view to its default location.",
+  "decision": "MG-583 R4-D12, R4-D14: anchored panel areas and Reset layout.",
+  "design_hypothesis": "Anchored areas plus a reset command keep panels findable even after changes.",
+  "doi": "none",
+  "id": "S999",
+  "informs": [
+    "MG-583",
+    "MG-584",
+    "MG-596",
+    "MG-597"
+  ],
+  "limitations": "One editor's layout model; MidiGenesis anchors panels instead of free docking.",
+  "locator": "Moving views and panels; Panel alignment; Maximize panel size; Resetting the layout (Reset View Locations)",
+  "method": "Official product documentation.",
+  "provenance_license": "Documentation paraphrased; nothing copied.",
+  "test": "scripts/round4_research_check.py --feature MG-583 (CTest docs.round4_research_mg583); MG-596 reset-layout test",
+  "title": "Custom layout (Visual Studio Code documentation)",
+  "url": "https://code.visualstudio.com/docs/configure/custom-layout",
+  "venue": "Visual Studio Code documentation",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-12-01 (MG-583 research)",
+  "year": "2026"
+}

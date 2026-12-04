@@ -1,0 +1,4 @@
+{
+  "sources": [],
+  "rationale": "No external source needed: baseline reconciliation is an internal evidence audit of the round-1 ledger; evidence is the repository history (MG-137 checker)."
+}

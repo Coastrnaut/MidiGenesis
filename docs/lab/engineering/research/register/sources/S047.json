@@ -1,0 +1,22 @@
+{
+  "id": "S047",
+  "category": "algorithmic",
+  "title": "Constraint programming systems for modeling music theories and composition",
+  "authors": "Torsten Anders; Eduardo R. Miranda",
+  "year": "2011",
+  "venue": "ACM Computing Surveys 43(4), article 30",
+  "doi": "10.1145/1978802.1978809",
+  "url": "https://doi.org/10.1145/1978802.1978809",
+  "access_date": "2026-11-30",
+  "verification_level": "bibliographic record",
+  "verified_via": "Crossref API record api.crossref.org/works/10.1145/1978802.1978809",
+  "claim": "Survey of constraint programming systems for music theory and composition (scope from title/venue only).",
+  "locator": "bibliographic only",
+  "limitations": "Content not read; closed access.",
+  "provenance_license": "ACM copyright.",
+  "decision": "Background for constrained search; specific constraint categories must be confirmed with library access before citing content.",
+  "informs": [
+    "MG-222",
+    "MG-280"
+  ]
+}

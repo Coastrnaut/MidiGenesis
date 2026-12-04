@@ -1,0 +1,30 @@
+{
+  "access_date": "2026-12-01",
+  "alternatives": "Rely on first-run tutorials only (rejected: S1000/S1001).",
+  "authors": "Tovi Grossman, George Fitzmaurice, Ramtin Attar",
+  "category": "hci",
+  "claim": "Learnability lacks agreed definitions and metrics; the authors survey them, propose a question-suggestion protocol that found significantly more learnability problems than think-aloud in their study, derive a classification of learnability issues and show how it can guide design.",
+  "decision": "MG-583 R4-D16, R4-D17, R4-D18, R4-D26: findability and shortcut visibility; learnability not claimed from automation.",
+  "design_hypothesis": "Treating learnability as distinct from first use justifies investing in findability (palette, panel entries) and paths to faster methods (visible shortcuts).",
+  "doi": "10.1145/1518701.1518803",
+  "id": "S1008",
+  "informs": [
+    "MG-583",
+    "MG-584",
+    "MG-597",
+    "MG-598",
+    "MG-602",
+    "MG-607"
+  ],
+  "limitations": "Abstract level only; the study population and software are not described in the abstract; the issue categories were not read.",
+  "locator": "Abstract (authors' institution publication page); bibliographic record via the Semantic Scholar metadata service",
+  "method": "Peer-reviewed conference paper; abstract read (full text not read; the ACM page refused automated fetches).",
+  "provenance_license": "Abstract paraphrased; nothing copied.",
+  "test": "scripts/round4_research_check.py --feature MG-583 (CTest docs.round4_research_mg583); MG-598 palette tests; MG-607 owner review",
+  "title": "A Survey of Software Learnability: Metrics, Methodologies and Guidelines",
+  "url": "https://research.autodesk.com/publications/a-survey-of-software-learnability-metrics-methodologies-and-guidelines",
+  "venue": "Proceedings of the SIGCHI Conference on Human Factors in Computing Systems (CHI 2009)",
+  "verification_level": "abstract",
+  "verified_via": "Read-only fetches on 2026-12-01 (MG-583 research): institution page abstract and Semantic Scholar record",
+  "year": "2009"
+}

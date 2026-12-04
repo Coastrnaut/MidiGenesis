@@ -1,0 +1,25 @@
+{
+  "id": "S930",
+  "category": "hci",
+  "title": "10 Things To Know About Task Times",
+  "authors": "Jeff Sauro (MeasuringU)",
+  "year": "2011",
+  "venue": "MeasuringU articles",
+  "doi": "none",
+  "url": "https://measuringu.com/task-times/",
+  "access_date": "2026-12-01",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-12-01 (MG-552 research); the reporting methods, the choice of average and the advice on relative use were read.",
+  "claim": "Task time can be reported as the time of successful attempts only, as time to failure, or as total time on task; for small samples a geometric mean or median is preferred over the arithmetic mean because times are skewed; task times are most useful relatively, comparing designs measured the same way, not as absolute targets.",
+  "locator": "Items on reporting task time, failed attempts, averages and relative comparison",
+  "method": "Practitioner summary of usability measurement practice with links to supporting studies.",
+  "limitations": "Short list with little data of its own; about people attempting tasks, not scripted input; 2011 practice.",
+  "provenance_license": "Cited and paraphrased only; no text copied.",
+  "design_hypothesis": "Scripted journey times are only comparable between builds and journeys measured by the same harness on the same host; reporting the median and range of a few runs (and keeping failed runs apart through their outcome) avoids implying an absolute human task time.",
+  "alternatives": "Arithmetic mean of runs (rejected: sensitive to one slow run under host load); a single run (rejected: no spread).",
+  "test": "scripts/task_success_check.py (time statistics recomputed from runs; timing null in counts-only reports); usability.task_success_record",
+  "decision": "MG-552: per journey the report gives median, minimum and maximum of the timed runs with the host load, and labels the times as scripted measurements, not human task times.",
+  "informs": [
+    "MG-552"
+  ]
+}

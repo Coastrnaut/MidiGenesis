@@ -1,0 +1,24 @@
+{
+  "id": "S005",
+  "category": "cognition",
+  "title": "Simplifying the Implication-Realization Model of Melodic Expectancy",
+  "authors": "E. Glenn Schellenberg",
+  "year": "1997",
+  "venue": "Music Perception 14(3):295-318",
+  "doi": "10.2307/40285723",
+  "url": "https://doi.org/10.2307/40285723",
+  "access_date": "2026-11-30",
+  "verification_level": "abstract",
+  "verified_via": "Crossref API record api.crossref.org/works/10.2307/40285723",
+  "claim": "A reduced I-R model with fewer predictors fits listener expectancy ratings better, and a two-factor version (pitch proximity, pitch reversal) loses no predictive power.",
+  "locator": "abstract",
+  "limitations": "Fitted to Western listener datasets; fixed rules cannot model enculturation (S006, S018).",
+  "provenance_license": "Copyrighted article; citation and own-words paraphrase only.",
+  "decision": "Two-factor proximity+reversal model as deterministic baseline melodic-expectation scorer behind an interface replaceable by a corpus model; compare both on shared fixtures.",
+  "informs": [
+    "MG-189",
+    "MG-205",
+    "MG-225",
+    "MG-259"
+  ]
+}

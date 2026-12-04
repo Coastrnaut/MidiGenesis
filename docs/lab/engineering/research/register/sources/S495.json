@@ -1,0 +1,24 @@
+{
+  "id": "S495",
+  "category": "accessibility",
+  "title": "Keyboard accessibility (Windows apps)",
+  "authors": "Microsoft",
+  "year": "2026 (page dated 2026-11-10)",
+  "venue": "Microsoft Learn, Windows apps documentation",
+  "doi": "none",
+  "url": "https://learn.microsoft.com/en-us/windows/apps/design/accessibility/keyboard-accessibility",
+  "access_date": "2026-11-30",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-11-30 (MG-528 research)",
+  "locator": "sections 'Keyboard navigation among UI elements', 'Keyboard navigation between application panes with F6', 'An example of a visual state for a focus indicator'",
+  "claim": "Tab order defaults to insertion order and should match the visual reading order; divergence must be intentional and tested. F6 moves between major panes, Shift+F6 reverses, it must be implemented explicitly, and each F6 region should have an accessible name. Composite controls keep one tab stop and use arrow keys inside. Focusable custom controls must show a clear visual focus indicator.",
+  "limitations": "WinUI guidance; Qt Widgets differ in mechanism. No measurement of how users perceive the order.",
+  "provenance_license": "Official documentation paraphrased; nothing copied.",
+  "decision": "MG-528: named regions in visual order, F6/Shift+F6 commands, item views leave on Tab and navigate with arrows, and the custom canvases draw a 2 px focus outline.",
+  "design_hypothesis": "Region jumps plus a visual-order Tab path reduce keystrokes without hiding controls.",
+  "alternatives": "Tab only (rejected: dozens of stops per panel); custom key per panel (kept: View > Panels from MG-527 complements F6).",
+  "test": "tests/gui/test_focus_traversal.cpp f6CyclesRegions, canvasesShowFocusOutline.",
+  "informs": [
+    "MG-528"
+  ]
+}

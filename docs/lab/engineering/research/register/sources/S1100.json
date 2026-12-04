@@ -1,0 +1,25 @@
+{
+  "id": "S1100",
+  "category": "algorithmic",
+  "title": "ComposerX: Multi-Agent Symbolic Music Composition with LLMs",
+  "authors": "Qixin Deng; Qikai Yang; Ruibin Yuan; Yipeng Huang; Yi Wang; Xubo Liu; Zeyue Tian; Jiahao Pan; Ge Zhang; Hanfeng Lin; Yizhi Li; Yinghao Ma; Jie Fu; Chenghua Lin; Emmanouil Benetos; Wenwu Wang; Guangyu Xia; Wei Xue; Yike Guo",
+  "year": "2024",
+  "venue": "arXiv preprint arXiv:2404.18081 (v2, 30 Apr 2024)",
+  "doi": "10.48550/arXiv.2404.18081",
+  "url": "https://arxiv.org/abs/2404.18081",
+  "access_date": "2026-12-02",
+  "verification_level": "abstract",
+  "verified_via": "One read-only page fetch on 2026-12-02 (MG-613 research)",
+  "locator": "Abstract",
+  "claim": "LLMs struggle to produce well-structured music even with in-context learning and chain-of-thought prompting; a multi-agent framework markedly improves GPT-4's composition quality and yields coherent polyphonic pieces that follow user instructions.",
+  "method": "System paper with author evaluation (details in the full paper, not read).",
+  "limitations": "Abstract only: agent roles, listener numbers, success rates and costs quoted in the lab review were not re-verified here; the LLM writes every note in ABC; no external tools.",
+  "provenance_license": "Cited and paraphrased only; no text copied.",
+  "design_hypothesis": "Role specialization helps an LLM compose, and in MidiGenesis the specialists should plan and propose while engines write notes.",
+  "alternatives": "Single coordinator prompt (today's flow); LLM writing notes directly (rejected: notes not grounded in tools).",
+  "test": "scripts/round5_research_check.py (CTest docs.round5_research_mg613); owning feature tests per the Round 5 note",
+  "decision": "MG-614: run the generation specialists per track in the AI song flow.",
+  "informs": [
+    "MG-614"
+  ]
+}

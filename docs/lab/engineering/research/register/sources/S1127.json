@@ -1,0 +1,25 @@
+{
+  "id": "S1127",
+  "category": "api-spec",
+  "title": "Batch processing (Message Batches API)",
+  "authors": "Anthropic",
+  "year": "2026",
+  "venue": "Claude Platform documentation",
+  "doi": "none",
+  "url": "https://platform.claude.com/docs/en/build-with-claude/batch-processing",
+  "access_date": "2026-12-02",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-12-02 (MG-613 research)",
+  "locator": "Message Batches API; Batch limitations; Pricing; Retrieving batch results",
+  "claim": "Batches run Messages requests asynchronously at 50% of standard prices, up to 100,000 requests or 256 MB; results are available when all complete or after 24 hours, expire if unfinished in 24 hours, are kept 29 days, and may come back in any order, matched by custom_id.",
+  "method": "Official API documentation.",
+  "limitations": "Not eligible for zero data retention; asynchronous results do not suit interactive stages.",
+  "provenance_license": "Cited and paraphrased only; no text copied.",
+  "design_hypothesis": "Campaign checkpoints must key every request by a stable id so resume never duplicates spend, whether or not batches are used.",
+  "alternatives": "Synchronous requests only.",
+  "test": "scripts/round5_research_check.py (CTest docs.round5_research_mg613); owning feature tests per the Round 5 note",
+  "decision": "MG-633 campaigns.",
+  "informs": [
+    "MG-633"
+  ]
+}

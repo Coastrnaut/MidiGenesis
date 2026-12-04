@@ -1,0 +1,25 @@
+{
+  "id": "S780",
+  "category": "api-spec",
+  "title": "Keyboard accessibility - Windows apps",
+  "authors": "Microsoft",
+  "year": "living document (page dated 2026-11-10)",
+  "venue": "Microsoft Learn, Windows apps design: accessibility",
+  "doi": "none",
+  "url": "https://learn.microsoft.com/en-us/windows/apps/design/accessibility/keyboard-accessibility",
+  "access_date": "2026-12-01",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-12-01 (MG-539 research)",
+  "claim": "Keyboard access is a primary interaction model: every control that can be activated by pointer must be reachable by Tab and invokable by keyboard (Space and Enter), tab order should follow the visual reading order and be tested, and shortcuts for frequent commands must be discoverable through visible UI, tooltips, automation metadata and help, not only documented.",
+  "locator": "Keyboard navigation among UI elements; Keyboard alternatives to pointer actions; Keyboard shortcuts",
+  "method": "Vendor platform design guidance.",
+  "limitations": "Written for WinUI/XAML apps; it does not prescribe a submit key for multi-line text or first-run focus; no user measurement.",
+  "provenance_license": "Paraphrased; nothing copied.",
+  "design_hypothesis": "A first-song page whose every step is a Tab-reachable button or a shown key combination, with the combinations printed on the page from the live key map, lets a keyboard-only person finish the journey without discovering hidden keys.",
+  "alternatives": "Keys documented only in the F1 reference; a modal onboarding wizard.",
+  "test": "core.shell_first_run; test_first_run_accessibility (0 pointer events; guide keys bound)",
+  "decision": "MG-539: Ctrl+Enter create in the description, Tab order Create > Listen > Open in Edit > Save song, and a keyboard guide built from the MG-527 key map on the Compose page.",
+  "informs": [
+    "MG-539"
+  ]
+}

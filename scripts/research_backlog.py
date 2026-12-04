@@ -6,7 +6,7 @@ Usage:
   python -I scripts/research_backlog.py extract --before REV [--file PATH] [--root DIR]
 
 check: schema, required fields, allowed values, evidence paths (and JSON pointers into JSON evidence), source ids
-against docs/lab/engineering/research/sources.json, status rules, and for every iteration record: the recorded "after" summaries
+against docs/lab/engineering/research/register/, status rules, and for every iteration record: the recorded "after" summaries
 must equal summaries recomputed from the committed benchmark and validity reports; the "before" summaries must
 equal those recomputed from the reports at before_revision when git can read that revision (otherwise the
 before-check is reported as skipped, never as passed).
@@ -22,11 +22,14 @@ import subprocess
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from source_register import load_register  # noqa: E402
+
 ROOT = Path(__file__).resolve().parent.parent
 BACKLOG = Path("docs/lab/engineering/research/round2-backlog.json")
 BENCH = "docs/lab/engineering/benchmarks/round2-comparative-tuning.json"
 VALIDITY = "docs/lab/engineering/metrics-studies/validity-study.json"
-SOURCES = Path("docs/lab/engineering/research/sources.json")
+SOURCES = Path("docs/lab/engineering/research/register")
 SCHEMA = "midigenesis.research_backlog"
 DATA_STATEMENT = "tuning set only; no holdout; no human data"
 STATUSES = {"open", "fixed", "reported", "owner-blocked", "rejected"}
@@ -251,7 +254,7 @@ def check(data, root):
     if not _text(data.get("statement")):
         errs.append("ERROR statement: required")
     try:
-        reg = json.loads((root / SOURCES).read_text(encoding="utf-8"))
+        reg = load_register(root / SOURCES.parent)
         source_ids = {s["id"] for s in reg["sources"]}
     except (OSError, ValueError, KeyError):
         return ["ERROR sources: cannot read the research register"], []

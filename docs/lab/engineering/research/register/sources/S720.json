@@ -1,0 +1,25 @@
+{
+  "id": "S720",
+  "category": "hci",
+  "title": "Visibility of System Status (Usability Heuristic #1)",
+  "authors": "Aurora Harley, Nielsen Norman Group",
+  "year": "2018",
+  "venue": "Nielsen Norman Group articles",
+  "doi": "none",
+  "url": "https://www.nngroup.com/articles/visibility-system-status/",
+  "access_date": "2026-12-01",
+  "verification_level": "full text",
+  "verified_via": "One read-only page fetch on 2026-12-01 (MG-397 research)",
+  "claim": "Keeping people informed of the system's current state lets them choose their next step and know whether an action took effect; feedback should be immediate; hiding or silently changing state erodes trust, and changes caused by external events or time should be explained.",
+  "locator": "Sections Knowledge Is Power; Appropriate Feedback; Communication Creates Trust",
+  "method": "Practitioner article with examples; not an empirical study.",
+  "limitations": "Heuristic guidance with consumer web examples; no measurement for desktop music software.",
+  "provenance_license": "Paraphrased; nothing copied or committed.",
+  "design_hypothesis": "An always-visible header naming the saved revision, the save state and the providers in use lets the musician know whether work is safe without opening a panel.",
+  "alternatives": "Status bar only; a dialog after each save; no indicator.",
+  "test": "core.shell_header; test_project_header",
+  "decision": "MG-397: the Studio 2.0 header shows song, branch (accepted or draft), revision, save state, draft checkpoints and provider status as text, refreshed on every change.",
+  "informs": [
+    "MG-397"
+  ]
+}

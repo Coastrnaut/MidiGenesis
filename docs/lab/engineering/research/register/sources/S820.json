@@ -1,0 +1,25 @@
+{
+  "id": "S820",
+  "category": "hci",
+  "title": "QSpinBox Class (Qt Widgets, Qt 6 documentation)",
+  "authors": "The Qt Company",
+  "year": "2026 (living documentation, Qt 6)",
+  "venue": "doc.qt.io",
+  "doi": "none",
+  "url": "https://doc.qt.io/qt-6/qspinbox.html",
+  "access_date": "2026-12-01",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-12-01 (MG-457 research)",
+  "claim": "A spin box carries a minimum and maximum (set together with setRange); a special value text can stand for a choice outside the numeric meaning, shown at the minimum; prefix and suffix strings can show units next to the value.",
+  "locator": "Detailed Description",
+  "method": "Official API documentation.",
+  "limitations": "Describes the widget, not how people read limits; says nothing about budget semantics or accessibility of the special text.",
+  "provenance_license": "Documentation paraphrased; nothing copied.",
+  "design_hypothesis": "Showing each limit as a bounded spin box (range = the core's allowed range, 0 shown as 'no limit' for tokens and time, unit suffixes) makes the job's limits visible before generation and prevents out-of-range requests at the input.",
+  "alternatives": "Free text fields validated on submit (rejected: limits invisible until an error); hidden defaults (rejected: 'limits visible' acceptance).",
+  "test": "tests/gui/test_variant_generation_panel.cpp (limits text before and after a job; keyboardAndNames).",
+  "decision": "MG-457: count 1..8, seed and limit spin boxes with ranges from the core contract, special value text 'no limit', and a live limits label beside them.",
+  "informs": [
+    "MG-457"
+  ]
+}

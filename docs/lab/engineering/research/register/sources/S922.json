@@ -1,0 +1,25 @@
+{
+  "id": "S922",
+  "category": "evaluation",
+  "title": "Finding and Reproducing Heisenbugs in Concurrent Programs",
+  "authors": "Madanlal Musuvathi, Shaz Qadeer, Thomas Ball, Gerard Basler, Piramanayagam Arumuga Nainar, Iulian Neamtiu",
+  "year": "2008",
+  "venue": "8th USENIX Symposium on Operating Systems Design and Implementation (OSDI '08), pp. 267-280",
+  "doi": "none",
+  "url": "https://www.usenix.org/conference/osdi-08/finding-and-reproducing-heisenbugs-concurrent-programs",
+  "access_date": "2026-12-01",
+  "verification_level": "full text",
+  "verified_via": "Read-only fetch of the USENIX page and the paper's first page (abstract and introduction) on 2026-12-01 (MG-565 research)",
+  "claim": "Taking control of thread scheduling and systematically enumerating interleavings finds concurrency errors that stress testing misses and reproduces each erroneous interleaving exactly, without raising thread counts to provoke races.",
+  "locator": "Abstract; section 1 Introduction",
+  "method": "Tool paper with evaluation on large code bases.",
+  "limitations": "Only the abstract and introduction were read; the tool controls Win32 scheduling directly, which this project does not; preemption bounding is not used here.",
+  "provenance_license": "Paraphrased; nothing copied.",
+  "design_hypothesis": "Enumerating every interleaving of the person's and the assistant's steps on the single writer queue, each on a fresh copy of the song, checks the stale-approval rule deterministically and reproducibly.",
+  "alternatives": "Random stress only (kept as a complement, rejected as the sole method).",
+  "test": "tests/workspace_qt/test_fault_edit_race.cpp (everyInterleaving)",
+  "decision": "MG-565: all 21 interleavings of the two step sequences, with disjoint and colliding edits, are run deterministically.",
+  "informs": [
+    "MG-565"
+  ]
+}

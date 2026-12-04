@@ -1,0 +1,25 @@
+{
+  "id": "S709",
+  "category": "api-spec",
+  "title": "FlushFileBuffers function (fileapi.h)",
+  "authors": "Microsoft",
+  "year": "living document (page dated 2018-12-05)",
+  "venue": "Microsoft Learn, Win32 API reference",
+  "doi": "none",
+  "url": "https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-flushfilebuffers",
+  "access_date": "2026-12-01",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-12-01 (MG-351 research)",
+  "claim": "Writes normally go to an operating-system buffer that is written to the device later; FlushFileBuffers writes a file's buffered data to the device; frequent flushing is inefficient because of disk caching, and critical data needs unbuffered, write-through I/O.",
+  "locator": "Remarks",
+  "method": "Vendor API reference (living document).",
+  "limitations": "Says nothing about drives that acknowledge a flush before the data is on persistent media; that behavior (S368) can only be checked with real power cuts.",
+  "provenance_license": "Microsoft documentation paraphrased; nothing copied or committed.",
+  "design_hypothesis": "Durability against power loss depends on flushes reaching persistent media, which process-termination tests cannot observe; power-cut evidence must be separate and is not claimed.",
+  "alternatives": "Claiming power-loss safety from process-kill results (rejected: autocreator.md section 5 forbids it).",
+  "test": "None (explains why no hardware result is produced); tests/workspace_qt/test_workspace_powerloss.cpp documents the process-level scope",
+  "decision": "MG-351: evidence separates process termination, simulated write failures and the optional, not performed, owner power-cut procedure.",
+  "informs": [
+    "MG-351"
+  ]
+}

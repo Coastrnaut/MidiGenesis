@@ -1,0 +1,26 @@
+{
+  "id": "S063",
+  "category": "evaluation",
+  "title": "Machine learning research that matters for music creation: A case study",
+  "authors": "Bob L. Sturm; Oded Ben-Tal; Una Monaghan; Nick Collins; Dorien Herremans; Elaine Chew; Gaetan Hadjeres; Emmanuel Deruty; Francois Pachet",
+  "year": "2019",
+  "venue": "Journal of New Music Research 48(1):36-55",
+  "doi": "10.1080/09298215.2018.1515233",
+  "url": "https://doi.org/10.1080/09298215.2018.1515233",
+  "access_date": "2026-11-30",
+  "verification_level": "abstract",
+  "verified_via": "Kingston University repository record; author page",
+  "claim": "Generation research is judged by metrics or listening tests rather than practitioner usefulness; practitioner collaboration and a concert yielded lessons.",
+  "locator": "abstract",
+  "limitations": "Opposing view: technical novelty and benchmarks do not show creative usefulness.",
+  "provenance_license": "Taylor & Francis copyright.",
+  "decision": "Discovery-lab and diversity results reported as candidates for audition, never quality claims; diversity/constraint metrics separate from any musical-value statement.",
+  "informs": [
+    "MG-219",
+    "MG-253",
+    "MG-255",
+    "MG-279",
+    "MG-281",
+    "MG-290"
+  ]
+}

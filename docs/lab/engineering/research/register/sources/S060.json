@@ -1,0 +1,29 @@
+{
+  "id": "S060",
+  "category": "orchestration",
+  "title": "A Taxonomy of Orchestral Grouping Effects Derived from Principles of Auditory Perception",
+  "authors": "Stephen McAdams; Meghan Goodchild; Kit Soden",
+  "year": "2022",
+  "venue": "Music Theory Online 28(3)",
+  "doi": "10.30535/mto.28.3.6",
+  "url": "https://doi.org/10.30535/mto.28.3.6",
+  "access_date": "2026-11-30",
+  "verification_level": "full text",
+  "verified_via": "https://mtosmt.org/issues/mto.22.28.3/mto.22.28.3.mcadams.html",
+  "claim": "Orchestration effects grouped as concurrent (blend vs heterogeneity), sequential (stream integration/segregation, stratification) and segmental (timbral contrasts, antiphony, boundaries).",
+  "locator": "section 'Taxonomy of Orchestral Grouping Effects (TOGE)'",
+  "limitations": "Western orchestral practice; MIDI only approximates timbre/register effects.",
+  "provenance_license": "Copyright Society for Music Theory; paraphrase only.",
+  "decision": "Orchestrator labels each texture assignment blend/stratify/contrast; tests: stratify gives non-overlapping registers, contrast changes family at boundaries.",
+  "informs": [
+    "MG-154",
+    "MG-191",
+    "MG-211",
+    "MG-213",
+    "MG-235",
+    "MG-246",
+    "MG-247",
+    "MG-249",
+    "MG-251"
+  ]
+}

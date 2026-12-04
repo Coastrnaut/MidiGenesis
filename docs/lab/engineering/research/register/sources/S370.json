@@ -1,0 +1,21 @@
+{
+  "id": "S370",
+  "category": "format-spec",
+  "title": "RFC 8785: JSON Canonicalization Scheme (JCS)",
+  "authors": "A. Rundgren; B. Jordan; S. Erdtman (IETF)",
+  "year": "2020",
+  "venue": "IETF RFC (Informational)",
+  "doi": "none",
+  "url": "https://www.rfc-editor.org/rfc/rfc8785.html",
+  "access_date": "2026-11-30",
+  "verification_level": "official page",
+  "verified_via": "https://www.rfc-editor.org/rfc/rfc8785.html",
+  "claim": "A canonical JSON form emits no whitespace, serialises numbers per ECMAScript, sorts object members by UTF-16 code units recursively, keeps array order and encodes UTF-8, producing deterministic bytes suitable for hashing or signing.",
+  "locator": "sections 3.2.1 (whitespace), 3.2.2 (primitives), 3.2.3 (sorting), 3.2.4 (UTF-8), Appendix F",
+  "limitations": "MidiGenesis does not implement JCS; its serializer sorts by byte order and uses its own number printing, which equals JCS only for ASCII keys.",
+  "provenance_license": "IETF RFC; paraphrased.",
+  "decision": "The revision envelope hashes the existing deterministic core JSON (sorted ASCII keys, no whitespace, integers for ticks and IDs) and pins golden hashes; JCS conformance is not claimed.",
+  "informs": [
+    "MG-320"
+  ]
+}

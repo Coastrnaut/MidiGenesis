@@ -1,0 +1,24 @@
+{
+  "id": "S533",
+  "category": "security",
+  "title": "CryptUnprotectData function (dpapi.h)",
+  "authors": "Microsoft",
+  "year": "living document",
+  "venue": "learn.microsoft.com (Win32 API reference)",
+  "doi": "none",
+  "url": "https://learn.microsoft.com/en-us/windows/win32/api/dpapi/nf-dpapi-cryptunprotectdata",
+  "access_date": "2026-11-30",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-11-30 (MG-491 research)",
+  "claim": "CryptUnprotectData decrypts a DATA_BLOB and checks its integrity; usually only a user with the same logon credentials, on the same computer, can decrypt. If optional entropy was used to encrypt, the same entropy must be supplied to decrypt. It returns FALSE on failure. CRYPTPROTECT_UI_FORBIDDEN makes any UI requirement fail instead of prompting. The output buffer must be freed with LocalFree and sensitive data cleared with SecureZeroMemory. Tampering may be reported with varying error codes, and in some cases the call may succeed with corrupted output, so an application-level integrity check is advised.",
+  "locator": "Parameters (pOptionalEntropy, dwFlags), Return value, Remarks",
+  "limitations": "Living vendor reference; the prompt-structure flow is deprecated (not used here). Behaviour across roaming profiles and domain recovery is described only on the CryptProtectData page (S454).",
+  "provenance_license": "Microsoft documentation paraphrased; nothing copied.",
+  "decision": "MG-491: DpapiTranscriptCipher passes an application entropy and CRYPTPROTECT_UI_FORBIDDEN, zeroes and frees output buffers, and treats any failure as an error that yields no text. The vault stores the ciphertext SHA-256 and checks it before decrypting, and requires a magic header and valid JSON after decrypting.",
+  "design_hypothesis": "Integrity checks above DPAPI turn the documented 'may succeed with corrupted output' case into a clean refusal.",
+  "alternatives": "Relying on DPAPI's own MAC only (rejected per the vendor's remark); a custom key in Credential Manager (rejected: more key management for no gain on one local user).",
+  "test": "tests/qt/test_transcript_dpapi.cpp dpapiRoundTripAndForeignContexts; tests/core_standalone/transcript_vault_check.cpp (scheme, integrity, format).",
+  "informs": [
+    "MG-491"
+  ]
+}

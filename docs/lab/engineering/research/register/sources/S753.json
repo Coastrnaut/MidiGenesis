@@ -1,0 +1,25 @@
+{
+  "id": "S753",
+  "category": "algorithmic",
+  "title": "PCG: A Family of Simple Fast Space-Efficient Statistically Good Algorithms for Random Number Generation",
+  "authors": "Melissa E. O'Neill",
+  "year": "2014",
+  "venue": "Harvey Mudd College technical report HMC-CS-2014-0905",
+  "doi": "none",
+  "url": "https://www.pcg-random.org/paper.html",
+  "access_date": "2026-12-01",
+  "verification_level": "publisher page",
+  "verified_via": "One read-only fetch of the author's paper page on 2026-12-01 (MG-543 research); title, report number, abstract-level description and errata note read; full text not read.",
+  "claim": "PCG builds on a linear congruential generator, a base generator with weak statistical properties but other desirable ones (speed, small state), and improves output quality by permuting the LCG output.",
+  "locator": "Paper page: description and errata note",
+  "method": "Technical report proposing a generator family with empirical statistical testing.",
+  "limitations": "Statistical quality matters for simulation, not for test fixtures whose content is pinned by a fingerprint; full text not read here.",
+  "provenance_license": "Cited and paraphrased only; no text copied.",
+  "design_hypothesis": "Stress fixtures need reproducibility and coverage of ranges, not statistical quality, so the MG-430 LCG (high bits) can stay; its exact output is pinned per case by a fingerprint, and keeping it preserves the content earlier evidence used.",
+  "alternatives": "PCG or mt19937 (better statistics, would change existing fixture content); stored fixture files.",
+  "test": "core.stress_fixtures (recorded fingerprints; same seed same content; different seed different content)",
+  "decision": "MG-543: the catalogue wraps the unchanged MG-430 generator; fingerprints are recorded per case.",
+  "informs": [
+    "MG-543"
+  ]
+}

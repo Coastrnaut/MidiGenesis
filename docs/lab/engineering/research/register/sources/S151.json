@@ -1,0 +1,25 @@
+{
+  "id": "S151",
+  "category": "format-spec",
+  "title": "Summary of MIDI 1.0 Messages",
+  "authors": "MIDI Association",
+  "year": "living page",
+  "venue": "midi.org",
+  "doi": "none",
+  "url": "https://midi.org/summary-of-midi-1-0-messages",
+  "access_date": "2026-11-30",
+  "verification_level": "official page",
+  "verified_via": "https://midi.org/summary-of-midi-1-0-messages",
+  "claim": "Channel voice messages: note off/on (key, velocity), control change (controller 0-119, value 0-127), program change, channel pressure, pitch bend as two 7-bit bytes LSB first with centre 2000H; controllers 120-127 are reserved for channel mode messages.",
+  "locator": "Channel Voice Messages; Channel Mode Messages",
+  "limitations": "Summary page; the page does not define note-on with velocity 0 (the independent reader treats it as note-off per common SMF practice).",
+  "provenance_license": "MIDI Association page; paraphrased, not committed.",
+  "decision": "Lane value ranges (0..127; pitch bend -8192..8191 written as value+8192, LSB first) and the independent reader's message lengths follow this summary.",
+  "informs": [
+    "MG-295",
+    "MG-515",
+    "MG-520",
+    "MG-521",
+    "MG-523"
+  ]
+}

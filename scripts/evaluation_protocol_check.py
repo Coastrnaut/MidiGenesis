@@ -4,7 +4,7 @@
 Usage: python -I scripts/evaluation_protocol_check.py [--root DIR]
 
 Reads docs/lab/engineering/rounds/round3/evaluation/protocol.md, every docs/lab/engineering/rounds/round3/evaluation/records/*.md except README.md, and
-docs/lab/engineering/research/sources.json. Rejects:
+docs/lab/engineering/research/register/. Rejects:
   * missing required sections, the evidence-status marker, walkthrough fields, record-form fields or owner decisions;
   * fewer than 6 owner walkthrough scripts, or any walkthrough not pending / not of class owner-walkthrough;
   * accessibility checks without a cited source (S410..S412), an allowed evidence class or a pending result,
@@ -24,10 +24,13 @@ import re
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from source_register import load_register  # noqa: E402
+
 FEATURE = "MG-315"
 PROTO = Path("docs/lab/engineering/rounds/round3/evaluation/protocol.md")
 REC_DIR = Path("docs/lab/engineering/rounds/round3/evaluation/records")
-REG = Path("docs/lab/engineering/research/sources.json")
+REG = Path("docs/lab/engineering/research/register")
 MIN_WALKTHROUGHS = 6
 MIN_A11Y = 6
 REQUIRED_SOURCES = ("S410", "S411", "S412", "S413")
@@ -257,7 +260,7 @@ def main(argv=None):
     a = ap.parse_args(argv)
     try:
         text = (a.root / PROTO).read_text(encoding="utf-8")
-        reg = json.loads((a.root / REG).read_text(encoding="utf-8"))
+        reg = load_register(a.root / REG.parent)
     except (OSError, ValueError) as e:
         print(f"ERROR cannot read inputs: {e}")
         return 2

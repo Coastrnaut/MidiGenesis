@@ -1,0 +1,27 @@
+{
+  "id": "S681",
+  "category": "hci",
+  "title": "A model for types and levels of human interaction with automation",
+  "authors": "Raja Parasuraman, Thomas B. Sheridan, Christopher D. Wickens",
+  "year": "2000",
+  "venue": "IEEE Transactions on Systems, Man, and Cybernetics, Part A: Systems and Humans 30(3), 286-297",
+  "doi": "10.1109/3468.844354",
+  "url": "https://doi.org/10.1109/3468.844354",
+  "access_date": "2026-12-01",
+  "verification_level": "bibliographic record",
+  "verified_via": "Bibliographic records and a research-index synopsis read on 2026-12-01 (MG-367 research); the publisher page returned no readable content and the full text was not read.",
+  "method": "Conceptual model paper (not read in full here).",
+  "locator": "Model overview (as summarized by the bibliographic record): four functions - information acquisition, information analysis, decision/action selection, action implementation - each automatable at levels from fully manual to fully automatic",
+  "claim": "Automation can be applied separately to acquiring information, analysing it, selecting a decision and implementing the action, each at its own level from manual to fully automatic.",
+  "limitations": "Only the bibliographic record and a synopsis were read; level definitions and the paper's evaluative criteria are not relied on.",
+  "provenance_license": "Bibliographic facts only; nothing copied.",
+  "decision": "MG-367/MG-368/MG-369: the three session modes differ in who selects and implements a canonical change: guided keeps selection and implementation with the person for every patch; collaborative automates staging on a draft but not promotion; autonomous automates the whole draft but never promotion to main.",
+  "design_hypothesis": "Separating 'generate a candidate' (automated) from 'select and implement the canonical change' (the person) gives three modes with one invariant: main changes only by the person.",
+  "alternatives": "One global automation switch (rejected: it cannot express collaborative staging on a protected draft).",
+  "test": "tests/unit/test_guided_mode.cpp; MG-368/MG-369 mode tests",
+  "informs": [
+    "MG-367",
+    "MG-368",
+    "MG-369"
+  ]
+}
