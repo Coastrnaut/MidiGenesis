@@ -137,6 +137,9 @@ module source glob after re-running `cmake --preset windows-msvc`).
 - MGL `replaceRegion` still drops new notes that overlap a same-pitch note without reporting them (inventory C07-R4);
   that path is in `src/mgl/`, outside this feature's file list; left for a Round 6 follow-up.
 
+- /speckit-analyze round 1 (LOW, E2): FR-011 (offline, Qt-free) has no dedicated test; it holds by construction (mg_core
+  code without network) and is proven by the gate's core-release build and `governance.qt_free_core`.
+
 ## Complexity Tracking
 
 No constitution violations.
