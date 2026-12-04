@@ -75,8 +75,8 @@ MainWindow::Options opts(QTemporaryDir& d, bool workspace) {
     o.audioDevice = false;
     o.credentialStore = std::make_shared<MemoryStore>();
     o.credentialTarget = "MidiGenesis/test-mg833-memory";
+    o.shell = QStringLiteral("studio2");
     if (workspace) {
-        o.shell = QStringLiteral("studio2");
         o.workspaceDir = d.filePath("spend.mgworkspace");
     }
     return o;
@@ -149,10 +149,18 @@ bool runComposer(MainWindow& w, int calls, QString* status) {
     p->toolsCheck()->setChecked(false);
     p->callsBox()->setValue(calls);
     const bool started = p->startFromBrief();
-    QElapsedTimer t;
-    t.start();
-    while (started && p->isRunning() && t.elapsed() < 120000) QTest::qWait(50);
-    settle();
+    auto wait = [p] {
+        QElapsedTimer t;
+        t.start();
+        while (p->isRunning() && t.elapsed() < 120000) QTest::qWait(50);
+        settle();
+    };
+    if (started) wait();
+    // The session stops at each staged proposal; the person approves it and the session continues (bounded).
+    for (int i = 0; started && i < 8 && !p->isRunning() && p->proposalsTable()->rowCount() > 0; ++i) {
+        if (!p->approveRow(p->proposalsTable()->rowCount() - 1)) break;
+        wait();
+    }
     *status = p->statusText() + QStringLiteral(" | ") + p->logView()->toPlainText();
     return started && !p->isRunning();
 }
@@ -331,6 +339,8 @@ void TestR6SpendSafety::costPanelShowsSummedSpend() {
     QVERIFY2(panel->totalsText().contains(sum), qPrintable(panel->totalsText() + " | expected " + sum));
     QVERIFY(!panel->totalsText().contains(QStringLiteral("Nothing has been spent")));
     QVERIFY(panel->tableText().contains(QStringLiteral("completed")));
+    // FR-009: the rows name the role that made the request (the lead composer plans first), not only the chain.
+    QVERIFY2(panel->tableText().contains(QStringLiteral("lead_composer")), qPrintable(panel->tableText()));
 }
 
 // US2-3 (FR-007): an attempt left dispatched by an earlier run is uncertain after reopening and still charged.
