@@ -1,12 +1,12 @@
 {
  "claim": "C19",
  "claim_text": "Provenance and similarity screening support auditable overlap-risk assessment, not proof of originality.",
- "revised_claim": "Provenance records make the deterministic part of a composition process auditable (plan, seed, validated edits; the application version is stored once per workspace, not per revision, and in each export bundle's reproducibility manifest and AI session audit), and a library similarity screen against an approved reference set can flag near-literal overlap of a track's top line with those references at an unmeasured error rate; neither traces material a language model imports from its training data, reference and licence labels are user declarations checked only for form, and none of this proves originality, lawful use or quality.",
+ "revised_claim": "Provenance records make the deterministic part of a composition process inspectable by the person using MidiGenesis or a developer who trusts the recording (plan, seed, validated edits; the application version is stored once per workspace, not per revision, and in each export bundle's reproducibility manifest and AI session audit); the record is not tamper-evident, and it stays in the workspace and the export bundle's separate files, since exported MIDI carries no provenance or AI-involvement marking. A library similarity screen against an approved reference set can flag near-literal overlap of a track's top line with those references at an unmeasured error rate; neither traces material a language model imports from its training data, reference and licence labels are user declarations checked only for form, and none of this proves originality, lawful use or quality.",
  "reasons": [
   {
    "id": "C19-R1",
    "text": "Because provenance traces transformations.",
-   "revised_text": "Because recorded provenance lets the recorded steps be queried and differenced (plan text, seed, validated edits, and the application version stored per workspace, not per revision); it does not trace material that enters through a language model's training data, which post hoc attribution does not reliably recover.",
+   "revised_text": "Because recorded provenance lets the person using MidiGenesis or a developer query and difference the recorded steps (plan text, seed, validated edits, and the application version stored per workspace, not per revision), for a reader who trusts the recording, since it is not tamper-evident; it does not trace material that enters through a language model's training data, which post hoc attribution does not reliably recover.",
    "status": "narrowed (red team RP-156)",
    "links": [
     {
@@ -250,6 +250,21 @@
      },
      "source_url": "https://arxiv.org/pdf/2006.14651v2",
      "source_url_note": "2026-12-03 review-round3 fix: source_url downloaded and its sha256 recomputed equal to cache_sha256."
+    },
+    {
+     "work_key": "arxiv:2404.12590",
+     "title": "The Files are in the Computer: On Copyright, Memorization, and Generative AI",
+     "authors": "A. Feder Cooper; James Grimmelmann",
+     "year": 2025,
+     "venue": "Chicago-Kent Law Review 100 (PDF read); OpenAlex W4395022135 lists the arXiv preprint (2024)",
+     "version": "law-review version (arXiv 2404.12590)",
+     "directness": "indirect",
+     "locator": "Introduction, PDF pp. 142-143",
+     "finding": "Memorization is reconstructing a near-exact copy of a substantial portion of a specific training item from the model; it happens in training, regurgitation is a symptom, and whether a memorizing model regurgitates depends on system design at generation time.",
+     "bearing": "Supports R1's concession that training-data material can sit in the planner model and surface in output untraced by the provenance record; says nothing about post hoc attribution; legal-technical essay, text and image examples, no music (review-round15-ethics: partial).",
+     "revision": "RP-179",
+     "redteam_note": "RP-179 ethics-01 (candidate on C19-R1; objection row assigned to G3)",
+     "music_domain": false
     }
    ],
    "note": "Evidence is from scientific workflow provenance; music-specific provenance studies with full text were not found. Revision 3: Foscarin et al. 2019 (music score diff) added as the first music-domain link. Revision 4 (RP-110, 2026-12-03): Souza et al. and Morreale et al. merged from scout-eval (reviewed in review-round3-C19); no_direct_search added.",
@@ -315,6 +330,18 @@
      "finding": "must_answer: how does C19 address overlap imported by the LLM that writes the plan?",
      "response": "Both options taken: R1 is restricted to the deterministic engine and validated edits, and the note names similarity screening (R2) as the only control on LLM-imported material, with recall unmeasured (RQ19 deferred).",
      "action": "revised_text, argument_note, revised_claim and node",
+     "answer_type": "b"
+    },
+    {
+     "finding": "RP-179 hci-08 (hci referee): 'Auditable' needs an auditor: the record serves the user or developer, not the musicians who ask whether their work entered a model's training data.",
+     "response": "Narrowed (merged with systems-08): the claim and R1 say the record is inspectable by the person using MidiGenesis or a developer; training-data material was already conceded as untraced. Herington et al. 2026 corroborates that concession (verifier: irrelevant as contrary, not added); AI-tribution is abstract only.",
+     "action": "revised_claim; reasons[C19-R1].revised_text",
+     "answer_type": "b"
+    },
+    {
+     "finding": "RP-179 systems-08 (systems referee): 'Auditable' implies tamper evidence, but the record is a user-writable SQLite file with no chain or signature.",
+     "response": "Narrowed (merged with hci-08): the claim and R1 say the record is not tamper-evident and serves a reader who trusts the recording. Code read at the pin: the revision token is (sequence, envelope hash) (src/workspace/service.cpp:44) and no signature exists in src/workspace; the round-15 verifier did not check this objection.",
+     "action": "revised_claim; reasons[C19-R1].revised_text",
      "answer_type": "b"
     }
    ],
@@ -1062,7 +1089,7 @@
   {
    "id": "C19-R3",
    "text": "Because licensing metadata documents reference origins.",
-   "revised_text": "Because licence documentation records declared origin and terms reliably only when an audit checks it, and audits find published licence metadata mostly missing or wrong; in MidiGenesis reference and licence labels are user declarations checked only for form: reference labels are discarded after the check, and the licence texts attached to material (archive assets, approved SoundFonts) document a declaration, not where the material came from.",
+   "revised_text": "Because licence documentation records declared origin and terms reliably only when an audit checks it, and audits find published licence metadata mostly missing or wrong; in MidiGenesis reference and licence labels are user declarations checked only for form: reference labels are discarded after the check, and the licence texts attached to material (archive assets, approved SoundFonts) document a declaration, not where the material came from. The record also does not travel with the file: at the pin exported MIDI carries no provenance, AI-involvement or licence marking (only title, track names, tempo, metre, key and section markers), and MusicXML names the software, not AI involvement; provenance and the AI session audit stay in the export bundle's separate files.",
    "status": "conceded (narrowed to form-checked user declarations; red team RP-156, review-round3-C19)",
    "links": [
     {
@@ -1429,6 +1456,12 @@
      "response": "Conceded, with the record corrected against the code (review-round3-C19): nothing verifies the labels. References carry no licence field; their provenance label ('original' or 'approved:*') is checked for form and then discarded, so nothing is recorded for references. The only licence texts attached to material are archive-asset statements (free text, 1-300 characters) and approved SoundFont entries (non-empty, not 'unknown'; unapproved entries may carry any string), checked for form only; extension and worker manifests carry code and model licences, equally unverified.",
      "action": "revised_text, argument_note, revised_claim and node",
      "answer_type": "c"
+    },
+    {
+     "finding": "RP-179 ethics-09 (ethics referee): The paper reports no AI-involvement or licence marking in exported MIDI or MusicXML; the record that matters for copyright and listeners is the one that travels with the file.",
+     "response": "Narrowed with the verified facts: src/midi/smf.cpp:266-298 at the pin writes title, tempos, metres, keys, section markers and track names, with no text, copyright, provenance or AI-involvement event; MusicXML names the software only (src/export/package.cpp:191). Stated in R3 and in the claim.",
+     "action": "reasons[C19-R3].revised_text; revised_claim",
+     "answer_type": "b"
     }
    ],
    "review_response": [
@@ -2011,7 +2044,10 @@
   "2026-12-04 RP-176 reread (audit/reread-C19.json): reasons[C19-R3] doi:10.1038/s42256-024-00878-8 music_domain was: 'absent'; now: 'false' (brief rule 5, audit silent)",
   "2026-12-04 RP-176 reread (audit/reread-C19.json): reasons[C19-R3] doi:10.1145/3458723 music_domain was: 'absent'; now: 'false' (brief rule 5, audit silent)",
   "2026-12-04 RP-176 reread (audit/reread-C19.json): reasons[C19-R4] doi:10.1007/s11023-007-9066-2 music_domain was: 'absent'; now: 'false' (brief rule 5, audit silent)",
-  "2026-12-04 RP-176 reread (audit/reread-C19.json): reasons[C19-R4] arxiv:2405.00492 music_domain was: 'absent'; now: 'false' (brief rule 5, audit silent)"
+  "2026-12-04 RP-176 reread (audit/reread-C19.json): reasons[C19-R4] arxiv:2405.00492 music_domain was: 'absent'; now: 'false' (brief rule 5, audit silent)",
+  "2026-12-04 RP-179 hci-08, systems-08, ethics-09: revised_claim was: 'Provenance records make the deterministic part of a composition process auditable (plan, seed, validated edits; the application version is stored once per workspace, not per revision, and in each export bundle's reproducibility manifest and AI session audit), and a library similarity screen against an approved reference set can flag near-literal overlap of a track's top line with those references at an unmeasured error rate; neither traces material a language model imports from its training data, reference and licence labels are user declarations checked only for form, and none of this proves originality, lawful use or quality.'; now: 'Provenance records make the deterministic part of a composition process inspectable by the person using MidiGenesis or a developer who trusts the recording (plan, seed, validated edits; the application version is stored once per workspace, not per revision, and in each export bundle's reproducibility manifest and AI session audit); the record is not tamper-evident, and it stays in the workspace and the export bundle's separate files, since exported MIDI carries no provenance or AI-involvement marking. A library similarity screen against an approved reference set can flag near-literal overlap of a track's top line with those references at an unmeasured error rate; neither traces material a language model imports from its training data, reference and licence labels are user declarations checked only for form, and none of this proves originality, lawful use or quality.'",
+  "2026-12-04 RP-179 hci-08, systems-08: reasons[C19-R1].revised_text was: 'Because recorded provenance lets the recorded steps be queried and differenced (plan text, seed, validated edits, and the application version stored per workspace, not per revision); it does not trace material that enters through a language model's training data, which post hoc attribution does not reliably recover.'; now: 'Because recorded provenance lets the person using MidiGenesis or a developer query and difference the recorded steps (plan text, seed, validated edits, and the application version stored per workspace, not per revision), for a reader who trusts the recording, since it is not tamper-evident; it does not trace material that enters through a language model's training data, which post hoc attribution does not reliably recover.'",
+  "2026-12-04 RP-179 ethics-09: reasons[C19-R3].revised_text was: 'Because licence documentation records declared origin and terms reliably only when an audit checks it, and audits find published licence metadata mostly missing or wrong; in MidiGenesis reference and licence labels are user declarations checked only for form: reference labels are discarded after the check, and the licence texts attached to material (archive assets, approved SoundFonts) document a declaration, not where the material came from.'; now: 'Because licence documentation records declared origin and terms reliably only when an audit checks it, and audits find published licence metadata mostly missing or wrong; in MidiGenesis reference and licence labels are user declarations checked only for form: reference labels are discarded after the check, and the licence texts attached to material (archive assets, approved SoundFonts) document a declaration, not where the material came from. The record also does not travel with the file: at the pin exported MIDI carries no provenance, AI-involvement or licence marking (only title, track names, tempo, metre, key and section markers), and MusicXML names the software, not AI involvement; provenance and the AI session audit stay in the export bundle's separate files.'"
  ],
  "redteam_response": [
   {
