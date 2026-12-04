@@ -125,10 +125,11 @@ with a scripted provider and a planted save failure, Qt-free. No network, no rea
   cost limits and priced with the Provider Studio prices before sending; a request that would pass a limit is refused
   before anything is sent.
 - **FR-002**: The AI song flow's provider requests MUST be checked against the stricter of each Provider Studio limit
-  and the connection's derived parameters, with the Provider Studio prices; a change of those limits applies to the
-  next request.
+  and the connection's derived parameters (a limit of 0 means unlimited, so the stricter of 0 and n is n), with the
+  Provider Studio prices; a change of those limits applies to the next request.
 - **FR-003**: No automatic resend is introduced: a limit refusal or a recording failure is final for that request and
-  the rate-limit retry stays off on these paths.
+  the rate-limit retry stays off on these paths. No new failure or exit codes are introduced: refusals reuse the
+  existing budget and recording failure codes.
 - **FR-004**: With a song workspace attached, every provider request of the composer session and the AI song flow
   MUST be recorded in the song's provider ledger before it is sent (with the calling role, the provider kind and the
   model) and closed with its outcome, reported tokens and cost estimate after the answer.
@@ -146,6 +147,8 @@ with a scripted provider and a planted save failure, Qt-free. No network, no rea
 - **FR-011**: The Qt-free core MUST stay Qt-free; the recording and limit logic used by roles lives in the core.
 - **FR-012**: Records hold labels, opaque ids, token counts, cost estimates and codes only: no prompts, answers,
   credentials or personal paths.
+- **FR-013**: Refusal and save-failure messages are plain text in the existing status texts (not colour alone) and
+  name the cause (the limit, "nothing was sent", the save failure).
 
 ### Key Entities
 
