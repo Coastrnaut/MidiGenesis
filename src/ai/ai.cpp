@@ -71,6 +71,7 @@ Json planToJson(const SongPlan& p) {
     for (const auto& s : p.sections) {
         Json e = Json::object(); e["label"] = s.label; e["type"] = s.type; e["bars"] = s.bars; e["energy"] = s.energy;
         if (!s.harmony.empty()) e["harmony"] = s.harmony;
+        if (s.tension) e["tension"] = *s.tension;
         secs.push(e);
     }
     j["sections"] = secs;
@@ -122,6 +123,11 @@ Result<SongPlan> planFromJson(const Json& j) {
         if (!(e >= 0 && e <= 1)) return R::fail("plan.section", "section energy must be 0..1");
         ps.energy = e;
         ps.harmony = s["harmony"].asString().substr(0, 400);
+        if (s.contains("tension")) {  // optional declared section tension (research mismatch item 14)
+            const double t = s["tension"].asDouble(-1.0);
+            if (!s["tension"].isNumber() || !(t >= 0 && t <= 1)) return R::fail("plan.section", "section tension must be 0..1");
+            ps.tension = t;
+        }
         p.sections.push_back(ps);
     }
     if (p.totalBars() > 2048) return R::fail("plan.too_long", "plan exceeds 2048 bars");
@@ -400,7 +406,7 @@ gen::ComposeRequest requestFromPlan(const SongPlan& p, std::uint64_t seed) {
     r.key = p.key;
     r.meterNumerator = p.meterNumerator;
     r.meterDenominator = p.meterDenominator;
-    for (const auto& s : p.sections) r.sections.push_back({s.label, s.type, s.bars, s.energy});
+    for (const auto& s : p.sections) r.sections.push_back({s.label, s.type, s.bars, s.energy, s.tension});
     for (const auto& t : p.tracks) {
         r.roles.push_back(t.role);
         if (gen::GeneratorRegistry::builtin().contains(t.engine)) r.strategyOverride[t.role] = t.engine;
