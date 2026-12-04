@@ -19,6 +19,7 @@
 #include "midigenesis/orchestration/rhythm_specialist.h"
 #include "midigenesis/orchestration/theorist.h"
 #include "midigenesis/orchestration/transition_specialist.h"
+#include "midigenesis/workspace/workbench_bridge.h"
 #include "specialist_util.h"
 
 namespace mg::orch {
@@ -274,6 +275,59 @@ std::string mergeDecisionName(MergeDecision d) {
     return "pending";
 }
 
+std::string proposalAuthorKindName(ProposalAuthorKind k) {
+    switch (k) {
+        case ProposalAuthorKind::OfflineEngine: return "offline_engine";
+        case ProposalAuthorKind::Provider: return "provider";
+        case ProposalAuthorKind::Person: return "person";
+    }
+    return "offline_engine";
+}
+
+std::string ProposalAuthor::label() const {
+    switch (kind) {
+        case ProposalAuthorKind::OfflineEngine: return "offline engine";
+        case ProposalAuthorKind::Person: return "person";
+        case ProposalAuthorKind::Provider: break;
+    }
+    return provider + " " + (model.empty() ? std::string("unreported") : model) + (mock ? " (mock)" : "");
+}
+
+Json ProposalAuthor::toJson() const {
+    Json j = Json::object();
+    j["kind"] = proposalAuthorKindName(kind);
+    j["provider"] = provider;
+    j["model"] = model;
+    j["mock"] = mock;
+    j["label"] = label();
+    return j;
+}
+
+ProposalAuthor ProposalAuthor::person() {
+    ProposalAuthor a;
+    a.kind = ProposalAuthorKind::Person;
+    return a;
+}
+
+ProposalAuthor ProposalAuthor::fromProvenance(const Provenance& p) {
+    ProposalAuthor a;
+    if (p.source == ProvenanceSource::Offline || !p.fallbackReason.empty()) return a;
+    a.kind = ProposalAuthorKind::Provider;
+    a.provider = p.provider;
+    a.model = p.model;
+    a.mock = p.source == ProvenanceSource::Mock;
+    return a;
+}
+
+std::optional<ws::ProviderRef> approvalProviderRef(const ProposalAuthor& author, std::string_view sessionProfile, std::string_view sessionModel) {
+    switch (author.kind) {
+        case ProposalAuthorKind::Person: return std::nullopt;
+        case ProposalAuthorKind::OfflineEngine: return ws::ProviderRef{kOfflineEngineProfile, kOfflineEngineModel};
+        case ProposalAuthorKind::Provider: break;
+    }
+    return ws::makeProviderRef(sessionProfile, author.model.empty() ? sessionModel : std::string_view(author.model));
+}
+
 std::string proposalStatusName(ProposalStatus s) {
     switch (s) {
         case ProposalStatus::NotStaged: return "not_staged";
@@ -379,6 +433,7 @@ std::string sessionStatusName(SessionStatus s) {
 struct Coordinator::StepOutput {
     std::vector<SessionFinding> findings;
     std::vector<std::pair<ChangeRequest, std::string>> proposals;
+    std::vector<ProposalAuthor> authors;  // MG-834: author of proposals[i]; missing entries are the offline engine's
     std::vector<Provenance> provenance;
     std::vector<std::string> notes;
     std::optional<CriticReport> critic;
@@ -503,11 +558,14 @@ void Coordinator::collect(const std::string& role, SessionStage stage, StepOutpu
     log_.add(role, st, "finding", std::to_string(taken) + " finding(s)" + (cs.empty() ? "" : ": " + joinLimited(cs, 6)));
     if (dropped) log_.add(role, st, "budget", "findings budget reached; " + std::to_string(dropped) + " finding(s) dropped");
     if (out.critic) critique_ = std::move(out.critic);
-    for (auto& [req, summary] : out.proposals) queue(role, stage, std::move(req), std::move(summary));
+    for (std::size_t i = 0; i < out.proposals.size(); ++i)
+        queue(role, stage, std::move(out.proposals[i].first), std::move(out.proposals[i].second),
+              i < out.authors.size() ? out.authors[i] : ProposalAuthor{});
 }
 
-std::string Coordinator::queue(const std::string& role, SessionStage stage, ChangeRequest req, std::string summary) {
+std::string Coordinator::queue(const std::string& role, SessionStage stage, ChangeRequest req, std::string summary, ProposalAuthor author) {
     SessionProposal p;
+    p.author = std::move(author);
     p.id = "s" + std::to_string(++submitted_);
     p.role = role;
     p.stage = stage;
@@ -539,7 +597,7 @@ std::string Coordinator::queue(const std::string& role, SessionStage stage, Chan
     return queued_.back().id;
 }
 
-std::string Coordinator::submit(const std::string& role, ChangeRequest request, std::string summary) {
+std::string Coordinator::submit(const std::string& role, ChangeRequest request, std::string summary, std::optional<ProposalAuthor> author) {
     const auto* profile = findRoleProfile(role);
     if (!profile || !profile->proposesChanges || request.author != role) {
         log_.add(kCoordinatorRole, "review", "error", "submission refused: '" + cutUtf8(role, 32) + "' is not a proposing role or not the author");
@@ -548,7 +606,7 @@ std::string Coordinator::submit(const std::string& role, ChangeRequest request, 
     auto stage = coordinatorStage(role);
     if (!stage) stage = stageFromName(profile->stage);
     if (summary.empty()) summary = request.rationale.empty() ? "submitted proposal" : request.rationale;
-    return queue(role, stage.value_or(SessionStage::Proposal), std::move(request), std::move(summary));
+    return queue(role, stage.value_or(SessionStage::Proposal), std::move(request), std::move(summary), author.value_or(ProposalAuthor::person()));
 }
 
 Coordinator::StepOutput Coordinator::runRole(const std::string& role, const SnapshotPtr& snap, const RoleContext& ctx) const {
@@ -561,6 +619,7 @@ Coordinator::StepOutput Coordinator::runRole(const std::string& role, const Snap
             return out;
         }
         out.provenance.push_back(r.plan->provenance);
+        out.authors.push_back(ProposalAuthor::fromProvenance(r.plan->provenance));  // MG-834: the plan is the provider's when used
         out.proposals.push_back({leadProposal(*r.plan, s), "plan: " + std::to_string(r.plan->sections.size()) + " sections, " +
                                                               std::to_string(r.plan->totalBars) + " bars, genre " + r.plan->genre});
     } else if (role == kHarmonicAnalystRole) {
@@ -782,7 +841,23 @@ SessionStatus Coordinator::run() {
             auto staged = ctx.tools->takeProposals();
             log_.add(role, sessionStageName(stage), "tools",
                      std::to_string(ctx.tools->toolCalls()) + " tool call(s), " + std::to_string(staged.size()) + " tool proposal(s)");
-            for (auto& p : staged) out.proposals.push_back({std::move(p.request), std::move(p.summary)});
+            // MG-834: the model staged these itself through the propose tool: the provider is their author.
+            ProposalAuthor model;
+            model.kind = ProposalAuthorKind::Provider;
+            model.provider = ctx.provider->name();
+            model.mock = ctx.provider->isMock();
+            for (const auto& pv : out.provenance)
+                if (pv.toolLoop && pv.source != ProvenanceSource::Offline) {
+                    model.provider = pv.provider;
+                    model.model = pv.model;
+                    model.mock = pv.source == ProvenanceSource::Mock;
+                    break;
+                }
+            out.authors.resize(out.proposals.size());
+            for (auto& p : staged) {
+                out.proposals.push_back({std::move(p.request), std::move(p.summary)});
+                out.authors.push_back(model);
+            }
         }
         collect(role, stage, std::move(out));
         ++next_;
@@ -944,6 +1019,7 @@ Json Coordinator::toJson() const {
         x["reason"] = RunLog::sanitize(p.reason);
         x["pending_id"] = p.pendingId;
         x["status"] = proposalStatusName(p.status);
+        x["author"] = p.author.toJson();  // MG-834
         Json fp = Json::array();
         for (const auto& c : p.footprint.describe()) fp.push(c);
         x["footprint"] = fp;
