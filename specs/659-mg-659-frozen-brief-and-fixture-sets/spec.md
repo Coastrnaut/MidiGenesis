@@ -155,7 +155,9 @@ written for the project.
 - **FR-004**: The target values MUST be reproducible from seed 20261203 by the documented draw procedure, and the
   check MUST redraw and compare them.
 - **FR-005**: The repository MUST hold 24 MGL songs written for the project, song NN realising brief NN's targets
-  (key, tempo, metre, total bars, section names and bars); each song MUST carry a provenance comment.
+  (key, tempo, metre, total bars, section names and bars) with the product's offline engines and written themes; each
+  song MUST carry a provenance comment that records how it was made (author, date, written for MidiGenesis, engines
+  and themes only, no copied material) and the brief it realises.
 - **FR-006**: The repository MUST hold the planted-transform seed list: one seed per (song, transform) for the seven
   transforms of the planted-transform suite (transpose, re-rhythm, ornament, inner-voice placement, reharmonise,
   fragment, augment), derived from the 20261203 seed family by a documented rule.
