@@ -125,7 +125,7 @@ commit that switches the CTest registration to C++.
 - **FR-001**: The metric-family oracle MUST be a C++20 program that recomputes every metric family the Python oracle
   covered (pitch, interval, harmony.ext, voice, tension, rhythm.ext, groove, texture, form, development, expressive,
   audio, diversity, adherence, localization) from the product's exported data alone, with the same documented
-  formulas and the same comparison tolerances (absolute 1e-9 for note metrics and localization, relative 1e-9 for
+  formulas and the same comparison tolerances (absolute 1e-9 for note metrics and localization, 1e-9 x max(1, |value|) for
   audio, 1e-12 for diversity and localization deviations, the closed-form audio tolerances).
 - **FR-002**: The oracle MUST NOT link any product library, use any product include directory, include any product
   header or copy product code; it uses only the C++ standard library.
@@ -142,7 +142,8 @@ commit that switches the CTest registration to C++.
   defect is detected.
 - **FR-006**: `governance.r6_oracle_metric_family_parity` MUST check that the C++ oracle checks the recorded number
   of values over the recorded fixtures with 0 mismatches, detects a planted beyond-tolerance difference and an
-  unknown/known flip, and accepts a planted within-tolerance difference.
+  unknown/known flip, accepts a planted within-tolerance difference, and fails (exit 2) on an unreadable or missing
+  product output.
 - **FR-007**: Before the Python oracle is deleted, both oracles MUST be run side by side on the current tree and on
   every planted negative case, and both verdicts (exit code and defect lines) recorded in
   `.autonomy/evidence/MG-843/parity.md`; the deletion and the CTest switch MUST happen in one commit.
