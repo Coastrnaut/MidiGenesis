@@ -1,0 +1,31 @@
+{
+  "schema": "mg.goldens.report/1",
+  "reason": "MG-831 (R6-255, RP-178 F4-04): model reference text changed (pickup_melody writes its pickup with PATCH on bar 0, PICKUP rule line); resources listing re-pinned",
+  "revision": "ded85a273cf8c183a9ddfafb730dbf11191c82e1",
+  "dirty": false,
+  "classes": [
+    "mcp",
+    "pins"
+  ],
+  "files": [
+    {
+      "path": "tests/fixtures/mcp/interop/legacy_2025-11-25.expected.jsonl",
+      "old_sha256": "045fda2c3f1d3d9539f1069c39e44f31496f834d843e56e786c01b2010f8752f",
+      "new_sha256": "b913318380acb8eda985ed3315387958b4eadbec927b0fa12afc41a1ef00d05d",
+      "changed_lines": 1,
+      "tools_added": [],
+      "tools_removed": [],
+      "tools_changed": []
+    },
+    {
+      "path": "tests/fixtures/mcp/interop/resources_2026-07-28.expected.jsonl",
+      "old_sha256": "b148abb6127b7f338148cb243df0803e3e001049af02746bc8aaa25f9e66d8bf",
+      "new_sha256": "539193e38e82d71483b3004632f984fd48a1de2778873975998a8397eee3603c",
+      "changed_lines": 1,
+      "tools_added": [],
+      "tools_removed": [],
+      "tools_changed": []
+    }
+  ],
+  "changed_files": 2
+}
