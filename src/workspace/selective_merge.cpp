@@ -6,6 +6,7 @@
 #include <set>
 
 #include "midigenesis/core/region_locks.h"
+#include "midigenesis/workspace/scope_check.h"
 #include "midigenesis/orchestration/state.h"
 #include "midigenesis/workspace/branch_switch.h"
 #include "midigenesis/workspace/version_diff.h"
@@ -212,6 +213,7 @@ bool trackInScope(const MergeScope& sc, StableId id) {
 struct CurrentLocks {
     const Composition* score = nullptr;
     std::vector<RegionLock> regions;
+    std::vector<RegionLock> sections;  // MG-655: locked-section spans (note grain shared with the commit path)
     bool trackLocked(StableId id) const {
         for (const auto& t : score->tracks)
             if (t.id == id) return t.locked;
@@ -224,7 +226,8 @@ struct CurrentLocks {
     }
     bool noteLocked(const MergeValue& v) const {
         if (!v.note) return false;
-        return v.note->locked || trackLocked(v.noteTrack) || regionCovers(v.noteTrack, v.note->start, kRegionNotes);
+        return v.note->locked || trackLocked(v.noteTrack) || regionCovers(v.noteTrack, v.note->start, kRegionNotes) ||
+               noteInLockedSection(sections, *v.note);
     }
 };
 
@@ -250,6 +253,7 @@ Result<StagedMerge> mergeEnvelopes(const RevisionEnvelope* base, const RevisionE
     CurrentLocks locks;
     locks.score = &current.score;
     if (auto rl = regionLocksOf(current.score); rl.ok()) locks.regions = rl.value();
+    locks.sections = lockedSectionRegions(current.score);
 
     // Decides one item: apply incoming, keep, or conflict.
     auto decide = [&](MergeItemKind kind, const std::string& id, const MergeValue& b, const MergeValue& c, const MergeValue& i,
@@ -315,7 +319,8 @@ Result<StagedMerge> mergeEnvelopes(const RevisionEnvelope* base, const RevisionE
             continue;
         }
         const bool locked = locks.noteLocked(c) ||
-                            (i.note && (locks.trackLocked(i.noteTrack) || locks.regionCovers(i.noteTrack, i.note->start, kRegionNotes)));
+                            (i.note && (locks.trackLocked(i.noteTrack) || locks.regionCovers(i.noteTrack, i.note->start, kRegionNotes) ||
+                                        noteInLockedSection(locks.sections, *i.note)));
         if (auto s = decide(MergeItemKind::Note, std::to_string(id), b, c, i, locked); !s.ok()) return s.error();
     }
     // Track removals: a track whose notes are all gone or unchanged from the base.
@@ -388,6 +393,24 @@ Result<StagedMerge> mergeEnvelopes(const RevisionEnvelope* base, const RevisionE
     }
     if (auto v = orch::lockViolations(current.score, out.proposed.score); !v.empty())
         return Error{"ws.merge.locked", "the merge would change locked material: " + v.front()};
+    // MG-655: the merge scope is the merge's declared scope (shared check); notes of tracks the merge removed are a
+    // track-level item and not counted.
+    {
+        auto outside = outOfScopeNoteIds(current.score, out.proposed.score, DeclaredScope{scope.tracks, scope.begin, scope.end});
+        std::erase_if(outside, [&](StableId id) {
+            for (const auto& t : current.score.tracks)
+                for (const auto& n : t.notes)
+                    if (n.id == id) return !out.proposed.score.findTrack(t.id);
+            return false;
+        });
+        if (!outside.empty())
+            return Error{"ws.merge.out_of_scope", "the merge would change " + std::to_string(outside.size()) +
+                                                      " note(s) outside its scope: " + describeNoteIds(outside)};
+    }
+    for (const auto& c : out.conflicts)
+        if (c.kind == MergeItemKind::Note && c.reason == "locked") out.droppedNotes.push_back(std::stoull(c.identity));
+    std::sort(out.droppedNotes.begin(), out.droppedNotes.end());
+    out.droppedNotes.erase(std::unique(out.droppedNotes.begin(), out.droppedNotes.end()), out.droppedNotes.end());
     out.current = current;
     std::sort(out.applied.begin(), out.applied.end());
     sortConflicts(out.conflicts);
