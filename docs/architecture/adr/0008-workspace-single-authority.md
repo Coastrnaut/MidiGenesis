@@ -24,7 +24,8 @@ run in every gate are a form of fitness function: an automated, objective test o
 - Only the storage adapter, the studio document and the workspace command-line programs open workspace databases or
   project locks.
 - Every edit path is listed in docs/lab/engineering/rounds/round3/architecture/edit-paths.md and checked against the tree by
-  scripts/edit_paths_check.py (CTest governance.edit_paths).
+  `mg_repo_check edit-paths` (tools/repo_check/checks/edit_paths.cpp, CTest governance.edit_paths; ported from
+  scripts/edit_paths_check.py by MG-836).
 
 ## Consequences
 A new front end must call the service (directly or through the shared command contract) and is caught by the checks
