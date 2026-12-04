@@ -132,7 +132,7 @@ int checkTwoBuildsAndPreChange() {
     {
         auto tx = store.write();
         CHECK(tx.ok());
-        for (auto* field : {&RevisionRecord::buildCompiler, &RevisionRecord::buildFpMode, &RevisionRecord::buildType}) {
+        for (auto field : {&RevisionRecord::buildCompiler, &RevisionRecord::buildFpMode, &RevisionRecord::buildType}) {
             RevisionRecord bad = other;
             bad.id = processIdGenerator().next<IdKind::Revision>().value();
             bad.sequence = 9;

@@ -73,8 +73,8 @@ def version_json(exe):
     return obj
 
 
-def capture(cmake, source, directory):
-    r = run([cmake, f"-DMG_PROVENANCE_DIR={directory}", "-P", Path(source) / "cmake" / "MidiGenesisBuildProvenance.cmake"])
+def capture(cmake, source, directory, env):
+    r = run([cmake, f"-DMG_PROVENANCE_DIR={directory}", "-P", Path(source) / "cmake" / "MidiGenesisBuildProvenance.cmake"], env=env)
     m = re.search(r"MG_SOURCE_COMMIT=(\S+)", r.stdout + r.stderr)
     check(r.returncode == 0 and m is not None, f"capture script failed: {r.returncode} {r.stderr.strip()[:200]}")
     return m.group(1) if m else ""
@@ -89,7 +89,7 @@ def check_capture(cmake, source, work):
     outside.mkdir()
     env = dict(os.environ, GIT_CONFIG_NOSYSTEM="1", GIT_AUTHOR_NAME="t", GIT_AUTHOR_EMAIL="t@invalid",
                GIT_COMMITTER_NAME="t", GIT_COMMITTER_EMAIL="t@invalid", GIT_CEILING_DIRECTORIES=str(base))
-    check(capture(cmake, source, outside) == "unknown", "outside git -> unknown")
+    check(capture(cmake, source, outside, env) == "unknown", "outside git -> unknown")
     if not git:
         check(False, "git not found: clean and -dirty capture cannot be checked")
         return
@@ -100,10 +100,10 @@ def check_capture(cmake, source, work):
     r = run([git, "commit", "-q", "-m", "one"], cwd=repo, env=env)
     check(r.returncode == 0, f"git commit in temp repo: {r.stderr.strip()[:200]}")
     head = run([git, "rev-parse", "HEAD"], cwd=repo, env=env).stdout.strip()
-    clean = capture(cmake, source, repo)
+    clean = capture(cmake, source, repo, env)
     check(clean == head and len(head) == 40, f"clean capture {clean} != {head}")
     (repo / "a.txt").write_text("two\n", encoding="utf-8")
-    dirty = capture(cmake, source, repo)
+    dirty = capture(cmake, source, repo, env)
     check(dirty == head + "-dirty", f"dirty capture {dirty} != {head}-dirty")
     print(f"capture: clean={clean} dirty={dirty} outside=unknown")
 
@@ -136,6 +136,7 @@ def main(argv):
     if len(argv) not in (5, 7):
         print(__doc__)
         return 2
+    argv = [argv[0]] + [str(Path(a).resolve()) if Path(a).exists() else a for a in argv[1:]]
     midigenesis, cmake, source, work = argv[1:5]
     Path(work).mkdir(parents=True, exist_ok=True)
     base = version_json(midigenesis)
