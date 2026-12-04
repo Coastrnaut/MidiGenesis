@@ -12,45 +12,45 @@ Audience: autonomous feature agent and the lead at merge. Depth: merge gate. Sco
 
 ## Completeness
 
-- [ ] CHK001 Does every user story carry Given/When/Then acceptance scenarios for its primary flow? [Completeness, Spec §US1-US3]
-- [ ] CHK002 Are negative cases specified for the detectable failure "a pinned run uses another model" (wrong requested id and wrong served id)? [Completeness, Spec §US1.3-US1.4]
-- [ ] CHK003 Is the "newer model appears" scenario specified with a concrete trigger (a later model list containing a newer Opus)? [Completeness, Spec §US1.2]
-- [ ] CHK004 Is the unavailable/retired pin case covered by a scenario? [Completeness, Spec §US1.5]
-- [ ] CHK005 Is the behaviour for runs without any Claude selection (local, offline, mock) specified? [Completeness, Spec §US3.2, FR-003]
-- [ ] CHK006 Is reading an audit file written before this feature specified? [Completeness, Spec §US3.3, FR-009]
-- [ ] CHK007 Is the best-available (no Opus) unpinned case specified, including what is recorded? [Completeness, Spec §US2.3]
+- [x] CHK001 Does every user story carry Given/When/Then acceptance scenarios for its primary flow? [Completeness, Spec §US1-US3]
+- [x] CHK002 Are negative cases specified for the detectable failure "a pinned run uses another model" (wrong requested id and wrong served id)? [Completeness, Spec §US1.3-US1.4]
+- [x] CHK003 Is the "newer model appears" scenario specified with a concrete trigger (a later model list containing a newer Opus)? [Completeness, Spec §US1.2]
+- [x] CHK004 Is the unavailable/retired pin case covered by a scenario? [Completeness, Spec §US1.5]
+- [x] CHK005 Is the behaviour for runs without any Claude selection (local, offline, mock) specified? [Completeness, Spec §US3.2, FR-003]
+- [x] CHK006 Is reading an audit file written before this feature specified? [Completeness, Spec §US3.3, FR-009]
+- [x] CHK007 Is the best-available (no Opus) unpinned case specified, including what is recorded? [Completeness, Spec §US2.3]
 
 ## Clarity
 
-- [ ] CHK008 Is the exact announcement text specified, and is "before the first call" defined in terms of where the text appears? [Clarity, Spec §FR-002, Assumptions]
-- [ ] CHK009 Are all allowed values of the selection reason enumerated? [Clarity, Spec §FR-001]
-- [ ] CHK010 Is "capability-probe result" defined with its only value and why? [Clarity, Spec §FR-007]
-- [ ] CHK011 Are success criteria measurable with counts (calls, records, refusals)? [Clarity, Spec §SC-001-SC-005]
-- [ ] CHK012 Is the exact field set of the run-record fragment specified? [Clarity, Spec §US3.1, FR-008]
-- [ ] CHK013 Is `pin_held` defined for pinned, unpinned and `none` runs without ambiguity? [Clarity, Spec §FR-003-FR-005, Plan A4]
+- [x] CHK008 Is the exact announcement text specified, and is "before the first call" defined in terms of where the text appears? [Clarity, Spec §FR-002, Assumptions]
+- [x] CHK009 Are all allowed values of the selection reason enumerated? [Clarity, Spec §FR-001]
+- [x] CHK010 Is "capability-probe result" defined with its only value and why? [Clarity, Spec §FR-007]
+- [x] CHK011 Are success criteria measurable with counts (calls, records, refusals)? [Clarity, Spec §SC-001-SC-005]
+- [x] CHK012 Is the exact field set of the run-record fragment specified? [Clarity, Spec §US3.1, FR-008]
+- [x] CHK013 Is `pin_held` defined for pinned, unpinned and `none` runs without ambiguity? [Clarity, Spec §FR-003-FR-005, Plan A4]
 
 ## Consistency
 
-- [ ] CHK014 Do the requirements agree with the Clarifications (newest Opus default, pinning not rebuilt, offline only)? [Consistency, Spec §Clarifications]
-- [ ] CHK015 Do spec field names and plan/data-model/contract field names match exactly? [Consistency, Plan A1, data-model.md, contracts/]
-- [ ] CHK016 Do the plan Assumptions (format version, refusal code, announcement placement) agree with the FRs? [Consistency, Plan A2-A5]
+- [x] CHK014 Do the requirements agree with the Clarifications (newest Opus default, pinning not rebuilt, offline only)? [Consistency, Spec §Clarifications]
+- [x] CHK015 Do spec field names and plan/data-model/contract field names match exactly? [Consistency, Plan A1, data-model.md, contracts/]
+- [x] CHK016 Do the plan Assumptions (format version, refusal code, announcement placement) agree with the FRs? [Consistency, Plan A2-A5]
 
 ## Error and exit-code semantics
 
-- [ ] CHK017 Does the wrong-model refusal reuse an existing diagnostic code rather than introducing a new one? [Error semantics, Spec §FR-004, Plan A3]
-- [ ] CHK018 Is it specified that the refused call is never sent to the provider and never resent automatically? [Error semantics, Spec §US1.3, contracts/]
+- [x] CHK017 Does the wrong-model refusal reuse an existing diagnostic code rather than introducing a new one? [Error semantics, Spec §FR-004, Plan A3]
+- [x] CHK018 Is it specified that the refused call is never sent to the provider and never resent automatically? [Error semantics, Spec §US1.3, contracts/]
 
 ## Traceability
 
-- [ ] CHK019 Does every acceptance scenario map to the named test `core.r6_pin_model` and to an evidence file? [Traceability, Spec §Independent Test, quickstart.md]
-- [ ] CHK020 Are the existing suites that must stay green named? [Traceability, Spec §SC-005]
+- [x] CHK019 Does every acceptance scenario map to the named test `core.r6_pin_model` and to an evidence file? [Traceability, Spec §Independent Test, quickstart.md]
+- [x] CHK020 Are the existing suites that must stay green named? [Traceability, Spec §SC-005]
 
 ## Constraints
 
-- [ ] CHK021 Are the Qt-free core, offline default (zero outbound connections, 0 USD) and mock-only test inputs stated? [Constraints, Spec §FR-011]
-- [ ] CHK022 Is it stated that no API key or credential appears in any record or announcement? [Constraints, Spec §Edge Cases]
-- [ ] CHK023 Is it stated that the selection fields never turn a mock record into a model result? [Constraints, Spec §Edge Cases]
-- [ ] CHK024 Are out-of-scope items (Qt chain wiring, persisted workspace audit rows, studio CLI) named with their follow-up? [Constraints, Spec §Assumptions, Plan Known issues]
+- [x] CHK021 Are the Qt-free core, offline default (zero outbound connections, 0 USD) and mock-only test inputs stated? [Constraints, Spec §FR-011]
+- [x] CHK022 Is it stated that no API key or credential appears in any record or announcement? [Constraints, Spec §Edge Cases]
+- [x] CHK023 Is it stated that the selection fields never turn a mock record into a model result? [Constraints, Spec §Edge Cases]
+- [x] CHK024 Are out-of-scope items (Qt chain wiring, persisted workspace audit rows, studio CLI) named with their follow-up? [Constraints, Spec §Assumptions, Plan Known issues]
 
 ## Notes
 

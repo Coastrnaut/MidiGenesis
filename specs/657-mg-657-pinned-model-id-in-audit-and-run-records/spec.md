@@ -80,8 +80,8 @@ A run record (the JSON a studio CLI command or an experiment runner writes per r
 
 - **FR-001**: The connect flow MUST produce a model-selection description with: selection reason (`pinned`, `newest`, `best_available` or `none`), selected model id, pinned id (empty when not pinned), a human reason, the announcement text and the capability-probe result.
 - **FR-002**: When no pin is set and a model is selected, the connect result MUST carry the announcement `model not pinned; using <id>` before any call is sent; a pinned connect MUST NOT carry that announcement.
-- **FR-003**: Every audit record MUST carry the fields `selection`, `pinned_model`, `pin_held` and `capability_probe`; records of a run without a Claude model selection carry `selection: none`, `pinned_model: ""`, `pin_held: true` and `capability_probe: not_probed`.
-- **FR-004**: In a pinned run every call MUST be sent with the pinned id; a call with another model id MUST be refused before reaching the provider with the existing code `connect.pinned_unavailable` and recorded with `pin_held: false`.
+- **FR-003**: Every audit record MUST carry the fields `selection`, `pinned_model`, `pin_held` and `capability_probe`; records of a run without a Claude model selection carry `selection: none`, `pinned_model: ""`, `pin_held: true` and `capability_probe: not_probed`; records of an unpinned run (`newest` or `best_available`) carry `pin_held: true` (there is no pin to hold).
+- **FR-004**: In a pinned run every call MUST be sent with the pinned id; a call with another model id MUST be refused before reaching the provider with the existing code `connect.pinned_unavailable` (not retryable, never resent automatically) and recorded with `pin_held: false`, the sent id in `model` and the pinned id in `requested_model`.
 - **FR-005**: When the provider serves a different model id than the pinned one, the record MUST keep the served id in `model`, the pinned id in `requested_model` and state `pin_held: false`.
 - **FR-006**: A newer model in the list MUST NOT change a pinned selection (existing selection behaviour kept and tested).
 - **FR-007**: The capability-probe result MUST be `not_probed`: MidiGenesis sends no probe request; capabilities stay declared (existing contract).
@@ -103,11 +103,12 @@ A run record (the JSON a studio CLI command or an experiment runner writes per r
 - **SC-002**: The planted wrong-model call is refused in 1 of 1 cases with `connect.pinned_unavailable`, the provider receives 0 requests for it, and the record states `pin_held: false`.
 - **SC-003**: The unpinned connect carries the announcement `model not pinned; using <id>` in 1 of 1 cases, and 100% of its audit records state `selection: newest`.
 - **SC-004**: The model-selection object round-trips (write, read) with 0 field differences for pinned, unpinned and `none` runs; an older audit file is read without error.
-- **SC-005**: `core.r6_pin_model` passes; the existing suites `core.provider_ops` and `docs.audit_fields` stay green; 0 outbound connections and 0 USD.
+- **SC-005**: `core.r6_pin_model` passes and its log is kept as evidence under `.autonomy/evidence/MG-657/` (command, exit code, log sha256, revision); the existing suites `core.provider_ops` and `docs.audit_fields` stay green; 0 outbound connections and 0 USD.
 
 ## Assumptions
 
 - Pinning itself (selecting the exact listed id, refusing an unavailable pin) is already on main and is not rebuilt here.
 - The studio CLI (R6-061) that writes run records is not yet on main; this feature provides the run-record fragment and the session-audit field, and the CLI embeds the fragment when it lands.
 - The workspace's persisted per-exchange audit rows are out of scope; they keep their current schema.
+- Copying the saved selection into the desktop app's provider chain (the Qt layer) is out of scope for this Qt-free feature; until a follow-up wires it, records written by the desktop chain read `selection: none` (plan Known issue K1).
 - The announcement is part of the connect result (shown by the connect surface before any message call); the Qt connect surface shows connect notices already.
