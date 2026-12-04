@@ -17,6 +17,8 @@ if(Python3_FOUND)
     add_test(NAME governance.distribution COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_distribution_check.py")
     # OD-3 (owner decision 2026-12-01, "Generate full page"): generated Qt third-party attribution page covers every
     # shipped Qt DLL and plugin; the package ships midigenesis_ws and midigenesis_mcp ("Add both tools, keep DLLs").
+    # RP-178 F8-04: every program a user guide names (also midigenesis_ws_mcp, midigenesis_visualhost) is installed,
+    # required and launched by check_package.py and mapped by sbom.py.
     add_test(NAME governance.qt_attribution COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_qt_attribution.py")
     # MG-137: round-1 history immutability (negative paths on temp copies; integrity check on the live repo)
     add_test(NAME governance.baseline_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_baseline_check.py")
@@ -305,6 +307,12 @@ if(Python3_FOUND)
     set_tests_properties(docs.audit_fields PROPERTIES PASS_REGULAR_EXPRESSION "audit_fields_doc_check: OK")
     add_test(NAME docs.audit_fields_selftest COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/audit_fields_doc_check.py" --self-test)
     set_tests_properties(docs.audit_fields_selftest PROPERTIES PASS_REGULAR_EXPRESSION "audit_fields_doc_check: self-test OK")
+    # RP-178 bug audit F8-02/F8-03: the song budget cites the recorded real song run and is not below its cost; the
+    # troubleshooting page describes the real crash recovery (workspace prompt, journal prompt) cited to code and tests.
+    add_test(NAME docs.guide_audit_facts COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/guide_audit_facts_check.py")
+    set_tests_properties(docs.guide_audit_facts PROPERTIES PASS_REGULAR_EXPRESSION "guide audit facts: [0-9]+ checks, 0 defects")
+    add_test(NAME docs.guide_audit_facts_negative COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/guide_audit_facts_check.py" --self-test)
+    set_tests_properties(docs.guide_audit_facts_negative PROPERTIES PASS_REGULAR_EXPRESSION "guide audit facts selftest: all [0-9]+ defects detected")
     add_test(NAME docs.round4_scripted_journeys_negative COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/round4_journeys_report.py" --self-test)
     set_tests_properties(docs.round4_scripted_journeys_negative PROPERTIES PASS_REGULAR_EXPRESSION "round4 scripted journeys selftest: all 5 defects detected")
     # MG-604: the AI-first quickstart (same file as MG-573) - eleven flow steps in order, no retired or obsolete menu
@@ -370,3 +378,25 @@ endif()
 
 # MG-651 (R6-249) stable goldens: structural MCP oracle, one update path, pin classes, re-pin causes (one include block).
 include("${CMAKE_CURRENT_SOURCE_DIR}/r6/goldens/goldens_tests.cmake")
+
+# MG-661 (R6-049): frozen human-reference band file vs the paper lit records, the metric registry and the built-in table
+# (self-test on mutated copies first). Offline.
+if(Python3_FOUND)
+    add_test(NAME governance.r6_style_band_sources COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/style_bands/check_style_band_sources.py")
+    set_tests_properties(governance.r6_style_band_sources PROPERTIES LABELS governance PASS_REGULAR_EXPRESSION "style band sources: OK" TIMEOUT 120)
+endif()
+
+# MG-658 (R6-251): direct test of MG-641 FR-006 (no time stamp, absolute path or UUID-shaped id in journey records) and
+# SC-005 (two oracle regenerations byte-identical); regenerates into its own temporary directories (no shared files),
+# the process journey only where midigenesis_ws is built. Offline: scripted mock providers only.
+if(Python3_FOUND)
+    set(_mg658_ws "")
+    if(TARGET midigenesis_ws)
+        set(_mg658_ws "$<TARGET_FILE:midigenesis_ws>")
+    endif()
+    add_test(NAME governance.round5_journey_record_hygiene
+        COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/hardening/check_journey_record_hygiene.py"
+                --core-tests $<TARGET_FILE:mg_core_tests> --ws "${_mg658_ws}" --qt-bin "${MG_QT_BIN_DIR}")
+    set_tests_properties(governance.round5_journey_record_hygiene PROPERTIES
+        PASS_REGULAR_EXPRESSION "round5 journey record hygiene: OK" TIMEOUT 600)
+endif()

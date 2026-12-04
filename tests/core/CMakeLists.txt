@@ -204,6 +204,16 @@ target_link_libraries(r6_energy_response_check PRIVATE mg_core)
 mg_apply_flags(r6_energy_response_check)
 add_test(NAME core.r6_energy_response COMMAND mg_core_tests r6_energy_response_check)
 set_tests_properties(core.r6_energy_response PROPERTIES PASS_REGULAR_EXPRESSION "r6_energy_response_check: OK")
+# MG-661 (R6-049): Qt-free human-referenced style bands (frozen file equals the built-in table, planted refusals in the
+# fixed order, lookups, diagnosis) and soft genre ranges (style-metric and band targets soft, JSON soft flags).
+foreach(_r6 IN ITEMS style_bands genre_soft_ranges)
+    mg_test_program(mg_core_tests r6_${_r6}_check core_standalone/r6_${_r6}_check.cpp)
+    target_link_libraries(r6_${_r6}_check PRIVATE mg_core)
+    target_compile_definitions(r6_${_r6}_check PRIVATE MG_FIXTURE_DIR="${MG_FIXTURE_DIR}" MG_DOCS_DIR="${PROJECT_SOURCE_DIR}/docs")
+    mg_apply_flags(r6_${_r6}_check)
+    add_test(NAME core.r6_${_r6} COMMAND mg_core_tests r6_${_r6}_check)
+    set_tests_properties(core.r6_${_r6} PROPERTIES PASS_REGULAR_EXPRESSION "r6_${_r6}_check: OK")
+endforeach()
 # MG-064 fix (research RP-164 X8): the prompt compiler reads the stated key of all 30 MG-286 tuning prompts (spelled and
 # hyphenated accidentals, bare tonic after "in" = major), refuses false positives, announces the default key, and keeps
 # every key the Round 1 grammar read.
@@ -254,6 +264,47 @@ add_test(NAME core.r6_tool_result_redaction COMMAND mg_core_tests r6_tool_result
 set_tests_properties(core.r6_tool_result_redaction PROPERTIES PASS_REGULAR_EXPRESSION "r6_tool_result_redaction_check: OK")
 add_test(NAME core.r6_loopback_bind_check COMMAND mg_core_tests r6_loopback_bind_check)
 set_tests_properties(core.r6_loopback_bind_check PROPERTIES PASS_REGULAR_EXPRESSION "r6_loopback_bind_check: OK")
+
+# MG-658 (R6-251): direct tests for Round 5 requirements that RP-173 found without one (Qt-free, every preset; sources
+# and fixtures under tests/r6/hardening and tests/fixtures/r6/hardening). Each test was shown to fail on a planted
+# defect (.autonomy/evidence/MG-658/planted-defects.md).
+set(_mg658 "${CMAKE_CURRENT_SOURCE_DIR}/r6/hardening")
+set(_mg658_fx "${MG_FIXTURE_DIR}/r6/hardening")
+mg_test_program(mg_core_tests r6_lead_rule_idempotent_check r6/hardening/lead_rule_idempotent_check.cpp)
+target_link_libraries(r6_lead_rule_idempotent_check PRIVATE mg_core)
+mg_apply_flags(r6_lead_rule_idempotent_check)
+add_test(NAME core.lead_rule_idempotent COMMAND mg_core_tests r6_lead_rule_idempotent_check "${_mg658_fx}/lead_rule.mgl")
+set_tests_properties(core.lead_rule_idempotent PROPERTIES PASS_REGULAR_EXPRESSION "r6_lead_rule_idempotent_check: OK" TIMEOUT 120)
+mg_test_program(mg_core_tests r6_judge_mock_label_check r6/hardening/judge_mock_label_check.cpp)
+target_link_libraries(r6_judge_mock_label_check PRIVATE mg_core)
+mg_apply_flags(r6_judge_mock_label_check)
+add_test(NAME core.judge_mock_label_everywhere COMMAND mg_core_tests r6_judge_mock_label_check "${MG_FIXTURE_DIR}/judge")
+set_tests_properties(core.judge_mock_label_everywhere PROPERTIES PASS_REGULAR_EXPRESSION "r6_judge_mock_label_check: OK" TIMEOUT 120)
+mg_test_program(mg_core_tests r6_theme_recurrence_ka_check r6/hardening/theme_recurrence_ka_check.cpp)
+target_link_libraries(r6_theme_recurrence_ka_check PRIVATE mg_core)
+mg_apply_flags(r6_theme_recurrence_ka_check)
+add_test(NAME core.theme_recurrence_known_answers COMMAND mg_core_tests r6_theme_recurrence_ka_check "${_mg658_fx}/theme_recurrence.json")
+set_tests_properties(core.theme_recurrence_known_answers PROPERTIES PASS_REGULAR_EXPRESSION "r6_theme_recurrence_ka_check: OK" TIMEOUT 120)
+mg_test_program(mg_core_tests r6_metric_expressive_ka_check r6/hardening/metric_expressive_ka_check.cpp)
+target_link_libraries(r6_metric_expressive_ka_check PRIVATE mg_core)
+mg_apply_flags(r6_metric_expressive_ka_check)
+add_test(NAME core.r6_metric_expressive_known_answers COMMAND mg_core_tests r6_metric_expressive_ka_check "${_mg658_fx}/expressive_known_answers.json")
+set_tests_properties(core.r6_metric_expressive_known_answers PROPERTIES PASS_REGULAR_EXPRESSION "r6_metric_expressive_ka_check: OK" TIMEOUT 120)
+mg_test_program(mg_core_tests r6_metric_groove_ka_check r6/hardening/metric_groove_ka_check.cpp)
+target_link_libraries(r6_metric_groove_ka_check PRIVATE mg_core)
+mg_apply_flags(r6_metric_groove_ka_check)
+add_test(NAME core.r6_metric_groove_known_answers COMMAND mg_core_tests r6_metric_groove_ka_check "${_mg658_fx}/groove_known_answers.json")
+set_tests_properties(core.r6_metric_groove_known_answers PROPERTIES PASS_REGULAR_EXPRESSION "r6_metric_groove_ka_check: OK" TIMEOUT 120)
+
+# Chore (research finding arXiv 2609.18526, LM Studio prompt log): Qt-free check core.lmstudio_prompt_log. The local
+# server notice says LM Studio may keep its own prompt log that MidiGenesis's settings do not cover; the read-only probe
+# of fixture http-server-config.json files reports logSensitiveData on/off, missing/unreadable/unparsable -> unknown, and
+# leaves bytes, mtime and the folder unchanged (every preset incl. core-only).
+mg_test_program(mg_core_tests lmstudio_prompt_log_check core_standalone/lmstudio_prompt_log_check.cpp)
+target_link_libraries(lmstudio_prompt_log_check PRIVATE mg_core)
+mg_apply_flags(lmstudio_prompt_log_check)
+add_test(NAME core.lmstudio_prompt_log COMMAND mg_core_tests lmstudio_prompt_log_check "${MG_FIXTURE_DIR}")
+set_tests_properties(core.lmstudio_prompt_log PROPERTIES PASS_REGULAR_EXPRESSION "lmstudio_prompt_log_check: OK")
 
 # Chore RP-178 (bug audit F3-03, F3-05, opportunity OPP-14): Qt-free SMF export fidelity (SMF export version 3).
 # core.smf_modal_key_signature: a mode is written with its parent scale's signature plus an mg:key text event and

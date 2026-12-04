@@ -39,6 +39,7 @@ def pre_extend_ledger() -> dict:
     d.pop("round4", None)
     d.pop("round5", None)  # MG-612: the live ledger may already declare Round 5 (MG-612..MG-643)
     d.pop("round6", None)  # MG-644: and Round 6 (MG-644..MG-827)
+    d.pop("round6_amendments", None)  # Round 6 amendment rp178
     # the live ledger may already point at a Round 4 feature; before the extend the current feature must be a
     # pre-Round-4 one
     if int(str(d.get("current", "MG-001"))[3:]) > 581:
@@ -398,8 +399,8 @@ class ReportsTest(unittest.TestCase):
             self.assertEqual(r["errors"], [], r["errors"][:5])
             self.assertEqual(r["scope"]["last"], "MG-581")
             # MG-611 owner amendment and, since MG-612, the Round 5 plan entries are planned too
-            self.assertEqual(r["planned"]["ids"], "MG-582..MG-827")
-            self.assertEqual(r["planned"]["count"], 246)
+            self.assertEqual(r["planned"]["ids"], "MG-582..MG-835")  # Round 6 amendment rp178 included
+            self.assertEqual(r["planned"]["count"], 254)
             p.write_text(json.dumps(self.post), encoding="utf-8")
             r = final_reconcile.Reconciler(ROOT, head(), ledger_path=p).run()
             self.assertEqual(r["scope"]["last"], "MG-610")

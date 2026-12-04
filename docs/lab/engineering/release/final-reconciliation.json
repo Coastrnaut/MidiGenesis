@@ -1,22 +1,22 @@
 {
   "schema": "midigenesis.final_reconciliation",
   "version": 1,
-  "revision": "f6aedc3ea5ba4137cf40a20bdc8bb629c4fd824e",
+  "revision": "8018c632456e089c8bf2cb7cfc57d3e1502ba98f",
   "result": "incomplete",
-  "plan_count": 827,
-  "ledger_count": 827,
+  "plan_count": 835,
+  "ledger_count": 835,
   "spec_dirs": {
     "round1": 136,
     "round2": 165,
     "round3": 280,
     "round4": 30,
     "round5": 32,
-    "round6": 16
+    "round6": 22
   },
   "states": {
     "blocked": 2,
     "pass": 655,
-    "pending": 170
+    "pending": 178
   },
   "not_passed": [
     {
@@ -35,13 +35,13 @@
       "id": "MG-651",
       "name": "Stable goldens: structural MCP oracle, one update path, pin classes",
       "state": "pending",
-      "spec_dir": false
+      "spec_dir": true
     },
     {
       "id": "MG-657",
       "name": "Pinned model id in audit and run records",
       "state": "pending",
-      "spec_dir": false
+      "spec_dir": true
     },
     {
       "id": "MG-658",
@@ -53,19 +53,19 @@
       "id": "MG-660",
       "name": "Tool-result redaction and loopback-bind check",
       "state": "pending",
-      "spec_dir": false
+      "spec_dir": true
     },
     {
       "id": "MG-661",
       "name": "Human-referenced bands and style-band diagnosis",
       "state": "pending",
-      "spec_dir": false
+      "spec_dir": true
     },
     {
       "id": "MG-662",
       "name": "Studio CLI core: command family, JSON envelope, exit codes, dry run",
       "state": "pending",
-      "spec_dir": false
+      "spec_dir": true
     },
     {
       "id": "MG-663",
@@ -77,7 +77,7 @@
       "id": "MG-665",
       "name": "Lossless decompile of same-pitch overlapping notes",
       "state": "pending",
-      "spec_dir": false
+      "spec_dir": true
     },
     {
       "id": "MG-666",
@@ -1050,6 +1050,54 @@
       "name": "Round 6 integration and reconciliation",
       "state": "pending",
       "spec_dir": false
+    },
+    {
+      "id": "MG-828",
+      "name": "Start-screen connection: explain local detection, cancel restores the offer",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-829",
+      "name": "Locks by track identity, not track name",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-830",
+      "name": "MIDI fidelity: markers, key changes and one export report for every MIDI path",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-831",
+      "name": "MGL: one validation for CLI and MCP, and a sounding PICKUP",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-832",
+      "name": "Provider cancel and timeouts: one cancel stops one request, paid answers are kept",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-833",
+      "name": "Spend safety: limits, cost panel and request journal on every AI path",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-834",
+      "name": "Drafts and provenance: promote merges, approvals name their author, compose rounds run",
+      "state": "pending",
+      "spec_dir": false
+    },
+    {
+      "id": "MG-835",
+      "name": "Test-suite honesty and end-user failure-path tests",
+      "state": "pending",
+      "spec_dir": false
     }
   ],
   "evidence": {
@@ -1481,25 +1529,25 @@
     "ids": "none",
     "count": 0,
     "states": {},
-    "note": "none: the ledger declares the Round 3 extension (ledger round6: 643 + 184)"
+    "note": "none: the ledger declares the Round 3 extension (ledger round6: 643 + 184 + 8 amendment record(s) (MG-828..MG-835))"
   },
   "history": {
-    "revision": "f6aedc3ea5ba4137cf40a20bdc8bb629c4fd824e",
-    "commits": 2383,
+    "revision": "8018c632456e089c8bf2cb7cfc57d3e1502ba98f",
+    "commits": 2530,
     "attribution_findings": 0,
     "wording_findings": 0
   },
   "errors": [],
   "next_actions": [
     "Lead: release readiness verdict is no-go (areas: workspace go, provider go, performance no-go, accessibility go, faults go, journeys go, docs go, ci no-go, licensing hold, round4 go, round5 go); see docs/lab/engineering/release/release-readiness.md. Release stays on HOLD.",
-    "Lead: land, gate and record MG-651 (Stable goldens: structural MCP oracle, one update path, pin classes); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
-    "Lead: land, gate and record MG-657 (Pinned model id in audit and run records); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-651 (Stable goldens: structural MCP oracle, one update path, pin classes); ledger state is pending.",
+    "Lead: land, gate and record MG-657 (Pinned model id in audit and run records); ledger state is pending.",
     "Lead: land, gate and record MG-658 (Test hardening: Round 5 requirements without a direct test); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
-    "Lead: land, gate and record MG-660 (Tool-result redaction and loopback-bind check); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
-    "Lead: land, gate and record MG-661 (Human-referenced bands and style-band diagnosis); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
-    "Lead: land, gate and record MG-662 (Studio CLI core: command family, JSON envelope, exit codes, dry run); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-660 (Tool-result redaction and loopback-bind check); ledger state is pending.",
+    "Lead: land, gate and record MG-661 (Human-referenced bands and style-band diagnosis); ledger state is pending.",
+    "Lead: land, gate and record MG-662 (Studio CLI core: command family, JSON envelope, exit codes, dry run); ledger state is pending.",
     "Lead: land, gate and record MG-663 (Citation integrity check in the release); ledger state is pending.",
-    "Lead: land, gate and record MG-665 (Lossless decompile of same-pitch overlapping notes); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-665 (Lossless decompile of same-pitch overlapping notes); ledger state is pending.",
     "Lead: land, gate and record MG-666 (Preregistered experiment runner); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
     "Lead: land, gate and record MG-667 (Registry-wide metric report engine and seed variance); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
     "Lead: land, gate and record MG-668 (Adherence instrument in the studio CLI and MCP); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
@@ -1662,6 +1710,14 @@
     "Lead: land, gate and record MG-825 (E26 end-to-end autonomous rerun reproducibility); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
     "Lead: land, gate and record MG-826 (Paper v2 evidence pack assembly); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
     "Lead: land, gate and record MG-827 (Round 6 integration and reconciliation); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-828 (Start-screen connection: explain local detection, cancel restores the offer); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-829 (Locks by track identity, not track name); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-830 (MIDI fidelity: markers, key changes and one export report for every MIDI path); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-831 (MGL: one validation for CLI and MCP, and a sounding PICKUP); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-832 (Provider cancel and timeouts: one cancel stops one request, paid answers are kept); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-833 (Spend safety: limits, cost panel and request journal on every AI path); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-834 (Drafts and provenance: promote merges, approvals name their author, compose rounds run); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-835 (Test-suite honesty and end-user failure-path tests); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
     "Lead: after the last feature is recorded on clean main, run `python -I scripts/final_reconcile.py verify --require-complete`, then `write`, commit the report and run `check`.",
     "Owner: MG-092 real-validation sub-gate 'real rendered audio comparison' is pending: Synth renders and descriptors are real computation; cross-engine listening comparison with approved instruments not yet performed",
     "Owner: MG-099 real-validation sub-gate 'real audio device smoke' is pending: Real default output smoke: device 'Remote Audio' (remote-session redirection) started and consumed 142404 bytes; audibility not confirmed by a human; local speaker test pending",
@@ -1705,8 +1761,8 @@
   ],
   "scope": {
     "first": "MG-001",
-    "last": "MG-827",
-    "declared_by": "ledger round6: 643 + 184"
+    "last": "MG-835",
+    "declared_by": "ledger round6: 643 + 184 + 8 amendment record(s) (MG-828..MG-835)"
   },
   "rounds": [
     {
@@ -1762,11 +1818,11 @@
     },
     {
       "round": 6,
-      "ids": "MG-644..MG-827",
+      "ids": "MG-644..MG-835",
       "plan": "docs/lab/engineering/autocreator.md",
       "states": {
         "pass": 14,
-        "pending": 170
+        "pending": 178
       },
       "passed": 14,
       "source_revisions": 5
@@ -1774,7 +1830,7 @@
   ],
   "evidence_index": {
     "path": "docs/lab/engineering/reports/feature-evidence.md",
-    "ids_listed": 827,
+    "ids_listed": 835,
     "missing": [],
     "fresh": true
   },
