@@ -3,20 +3,20 @@
 Closes RP-178 F3-01 (markers dropped on import), F3-02 (key changes and keys off track 0 dropped; later `mg:key` texts
 ignored) and F3-04 (export report only in the legacy bundle). Spec: specs/830-mg-830-midi-fidelity-markers-key-changes-and-one-export/.
 
-Revision: branch feat/mg-830-midi-fidelity, merge of main 7e0cd9036 at 457c8e04d (slot-5). Offline, 0 USD, no provider.
+Revision: branch feat/mg-830-midi-fidelity, merge of main ebb969301 at a439289dd (slot-5). Offline, 0 USD, no provider.
 
 ## Commands and results
 
 | Step | Command | Exit | Result | Log (sha256) |
 |---|---|---|---|---|
 | configure | `cmake --preset windows-msvc` | 0 | | |
-| build | `cmake --build --preset windows-msvc-release -j 8` (below-normal) | 0 | 0 errors | build-release-final.log `a89c0386ec2c5ea555bb4fbe04d333fb90a5fa0a6cdf36d29a75962f67cc2e1b` |
+| build | `cmake --build --preset windows-msvc-release -j 8` (below-normal) | 0 | 0 errors | build-release-final.log `5bf8ea6aced40f856532c50707867cef42759205ab32e3c5c4add37d757f3ab9` |
 | count check | `ctest --preset windows-msvc-release -N -R "^(core\.r6_smf_import_markers\|core\.r6_smf_import_key_changes\|cli\.r6_export_report_every_path\|unit\.r6_mcp_export_report)$"` | 0 | Total Tests: 4 | count-check.log `d6eea468a9260439a4e61d390c1cbd245e7ae186f40066c08a7ec093a03e4fdf` |
 | named tests | same regex, `-j 8 -V` | 0 | 4/4 | named-tests.log `dc64a2d76ca5d64d626d39580b9f61f632faa321f6b1bd425e98cea936300702` |
-| full Release | `ctest --preset windows-msvc-release -j 8` (below-normal) | 0 | 1312/1312 | ctest-full-final.log `6cb4d7b60aecc8596a71d29aa639c016391077d4a87ee1eb2d4faa23c6183b8b` |
+| full Release | `ctest --preset windows-msvc-release -j 8` (below-normal) | 0 | 1317/1317 | ctest-full-final.log `9d42176906a0f1c3f9f8f74c7a0e619ce7e1e2fafd4ef228dec946501b489f9a` |
 | core Release | skipped (B6, the gate covers it) | | | |
 
-An earlier full run before the last merge of main (at 32a4720ff) gave 1302/1304: `core.project_large_import` (load
+After merging main 7e0cd9036 (457c8e04d) the full suite gave 1312/1312. An earlier full run before the last merge of main (at 32a4720ff) gave 1302/1304: `core.project_large_import` (load
 timeout, passed alone) and `governance.r6_pin_manifest` (the new clean SMF pin had no class; fixed by a determinism
 rule and a regenerated `tests/fixtures/pins-manifest.json`, `update_goldens.py --check-pins` OK).
 
