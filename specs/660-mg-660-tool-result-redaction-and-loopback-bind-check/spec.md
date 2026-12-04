@@ -75,9 +75,9 @@ compare the warnings and the consent decision to the expected ones.
 3. **Given** a local profile whose host name resolves to a non-loopback address, **When** the bind check runs, **Then** a
    warning with code `ai.local.resolves_non_loopback` is raised and consent is required, even though the profile says
    it is not remote.
-4. **Given** a local profile whose host is an unresolved name and no observation is available, **When** consent is
-   decided with the bind check, **Then** consent is required (unknown is not proven loopback) and a warning with code
-   `ai.local.bind_unknown` is raised.
+4. **Given** a bind observation whose host is a name (for example `localhost`) with no resolved addresses supplied,
+   **When** consent is decided with the bind check, **Then** consent is required (unknown is not proven loopback), a
+   warning with code `ai.local.bind_unknown` is raised, and the name is not resolved by the check.
 5. **Given** a local profile whose host resolves only to `127.0.0.1` / `::1` and whose server listens only on loopback
    addresses, **When** the bind check runs, **Then** no warning is raised and the existing loopback exemption applies
    (negative case).
@@ -153,11 +153,11 @@ pagekite, Tailscale Funnel), because such a host forwards requests to a third co
   path ignored).
 - **FR-010**: Nothing in this feature contacts any host, resolves names or reads the OS connection table; it stays in the
   Qt-free core and adds zero outbound connections and zero spend.
-- **FR-012**: The feature MUST add no exit code, CLI command or MCP tool; warnings are returned as data (code, subject,
-  sentence), never as a failure or an exit status.
 - **FR-011**: The named tests `core.r6_tool_result_redaction` and `core.r6_loopback_bind_check` MUST cover every acceptance
   scenario above, including the negative cases, and fail if any planted secret reaches the recorded payload. Fixtures
   and evidence logs contain only invented fake values, never a real credential.
+- **FR-012**: The feature MUST add no exit code, CLI command or MCP tool; warnings are returned as data (code, subject,
+  sentence), never as a failure or an exit status.
 
 ### Key Entities
 

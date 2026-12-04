@@ -32,7 +32,7 @@ acceptance scenario has a check in the named test that fails before the implemen
 **Goal**: bind check warns and consent is required for any non-loopback resolution or listening address.
 **Independent test**: `core.r6_loopback_bind_check` (fixed observations, no network).
 
-- [ ] T008 [P] [US2] Write tests/core_standalone/r6_loopback_bind_check.cpp: address classification table (127.0.0.1, 127.5.6.7, ::1, [::1], ::ffff:127.0.0.1, 0.0.0.0, ::, 192.168.1.20, ::ffff:10.0.0.1, fe80::1%eth0, garbage -> classes per FR-008), US2-1 (`0.0.0.0` and `::` listen -> `ai.local.bind_all_interfaces`, consent required), US2-2 (`192.168.1.20` listen -> `ai.local.bind_non_loopback`), US2-3 (name resolving to non-loopback with remote=false -> `ai.local.resolves_non_loopback`, consent required), US2-4 (unresolved name, no observation -> `ai.local.bind_unknown`, consent required), US2-5 (loopback-only -> 0 warnings, Exempt keeps no consent, Require keeps consent), US2-6 (Claude true, Offline/Mock false with any observation); every warning names its subject
+- [ ] T008 [P] [US2] Write tests/core_standalone/r6_loopback_bind_check.cpp: address classification table (127.0.0.1, 127.5.6.7, ::1, [::1], ::ffff:127.0.0.1, 0.0.0.0, ::, 192.168.1.20, ::ffff:10.0.0.1, fe80::1%eth0, garbage -> classes per FR-008), US2-1 (`0.0.0.0` and `::` listen -> `ai.local.bind_all_interfaces`, consent required), US2-2 (`192.168.1.20` listen -> `ai.local.bind_non_loopback`), US2-3 (name resolving to non-loopback with remote=false -> `ai.local.resolves_non_loopback`, consent required), US2-4 (observation with host `localhost` and no resolved addresses -> `ai.local.bind_unknown`, consent required; proves the check never resolves names, FR-010), US2-5 (loopback-only -> 0 warnings, Exempt keeps no consent, Require keeps consent), US2-6 (Claude true, Offline/Mock false with any observation); every warning names its subject
 - [ ] T009 [US2] Build and run before implementation; append the failing output to the red-phase log
 - [ ] T010 [US2] Implement `classifyAddress` (IPv4 dotted quad, IPv6 with `::` compression, brackets and zone id stripped, IPv4-mapped) and `localBindWarnings` (rules 1-5 of data-model.md) in src/ai/connection_status.cpp
 - [ ] T011 [US2] Implement the consent overload in src/ai/consent_policy.cpp (LocalCompatible: `remote || loopback == Require || !localBindWarnings(obs).empty()`; other kinds delegate)
@@ -51,7 +51,7 @@ acceptance scenario has a check in the named test that fails before the implemen
 - [ ] T015 Test-count check: `ctest --preset windows-msvc-release -N -R "^(core\.r6_tool_result_redaction|core\.r6_loopback_bind_check)"` prints `Total Tests: 2`
 - [ ] T016 Release build (below-normal, -j 8) and the named tests; then the FULL Release ctest (`ctest --preset windows-msvc-release -j 8`), rerunning load-related timeouts alone; core-release build/tests skipped in the slot (B6, gate covers)
 - [ ] T017 Write evidence under .autonomy/evidence/MG-660/<UTC>/ (commands, exit codes, log sha256, revision) in evidence.md
-- [ ] T018 Confirm `grep -c "\- \[ \]" specs/660-mg-660-tool-result-redaction-and-loopback-bind-check/checklists/*.md` prints 0 for every file; slot clean; P9 report
+- [ ] T018 Confirm `grep -c "\- \[ \]" specs/660-mg-660-tool-result-redaction-and-loopback-bind-check/checklists/*.md` prints 0 for every file; `git diff main --stat -- src/cli src/mcp src/studio*` is empty (FR-012: no exit code, CLI command or MCP tool added); slot clean; P9 report
 
 ## Dependencies & Execution Order
 
