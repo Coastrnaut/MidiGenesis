@@ -1,19 +1,33 @@
-// mg_ledger: portable C++20 port of scripts/ledger.py (MG-837, R6-261: `validate` and `roundtrip`).
+// mg_ledger: portable C++20 port of scripts/ledger.py (MG-837, R6-261: `validate` and `roundtrip`; MG-838, R6-262:
+// `record`, `set`, `wording`, `lint` and `extend`, each equal to ledger.py byte for byte, see commands.h).
 // ledger.py stays the live tool until the cutover feature R6-264; this program must agree with it byte for byte
 // (governance.r6_ledger_cpp_roundtrip, governance.r6_ledger_cpp_validate_diff, governance.r6_ledger_cpp_negative).
 //
 //   mg_ledger [--root DIR] validate          same stdout and exit code as `python -I scripts/ledger.py validate`
 //   mg_ledger [--root DIR] roundtrip IN OUT  load IN and write it unchanged to OUT in ledger.py's writer form
+//   mg_ledger [--root DIR] record ID MANIFEST [--tests REGEX] [--replace]
+//   mg_ledger [--root DIR] set ID STATE [--blocker T] [--next T] [--divergence T] [--note T] [--reopen-owner R]
+//   mg_ledger [--root DIR] wording ID --note TEXT
+//   mg_ledger [--root DIR] lint [--before FILE | --base REV] [--from N] [--no-frozen]
+//   mg_ledger [--root DIR] extend --round N [--dry-run] [--baseline-rev REV] [--manifest P]
+//                                 [--write-manifest | --check-manifest]
 //
 // Exit codes: 0 ok / valid, 1 violations or an error where ledger.py raises (nothing on stdout, reason on stderr),
-// 2 usage error. Environment: MG_LEDGER_PATH, MG_PLAN_PATH, MG_ID_MAP_PATH as in ledger.py.
+// 2 usage error (and the exit codes of lint and extend that ledger.py gives 2). Environment: MG_LEDGER_PATH,
+// MG_PLAN_PATH, MG_ID_MAP_PATH as in ledger.py; MG_LEDGER_NOW fixes the written time (differential tests only).
+// Option parsing follows argparse for the documented spellings (`--opt VALUE`, `--opt=VALUE`, options between
+// positionals); argparse's prefix abbreviations are not reproduced (plan A3).
+#include "commands.h"
 #include "ledger.h"
+#include "output.h"
 #include "pyfmt.h"
 #include "text.h"
 #include "validate.h"
 
 #include <cstdio>
+#include <map>
 #include <optional>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -23,21 +37,20 @@ using namespace mgledger;
 
 int usage(const std::string& why) {
     std::fprintf(stderr, "mg_ledger: %s\nusage: mg_ledger [--root DIR] validate\n"
-                         "       mg_ledger [--root DIR] roundtrip IN OUT\n", why.c_str());
+                         "       mg_ledger [--root DIR] roundtrip IN OUT\n"
+                         "       mg_ledger [--root DIR] record ID MANIFEST [--tests REGEX] [--replace]\n"
+                         "       mg_ledger [--root DIR] set ID STATE [--blocker T] [--next T] [--divergence T] [--note T]"
+                         " [--reopen-owner R]\n"
+                         "       mg_ledger [--root DIR] wording ID --note TEXT\n"
+                         "       mg_ledger [--root DIR] lint [--before FILE | --base REV] [--from N] [--no-frozen]\n"
+                         "       mg_ledger [--root DIR] extend --round N [--dry-run] [--baseline-rev REV] [--manifest P]"
+                         " [--write-manifest | --check-manifest]\n", why.c_str());
     return 2;
 }
 
 int internalError(const std::string& why) {
     std::fprintf(stderr, "mg_ledger: %s (ledger.py raises here)\n", why.c_str());
     return 1;
-}
-
-// One TextIOWrapper.write() of a Python print(): the whole piece is encoded or nothing is written.
-bool writePiece(const std::string& utf8) {
-    auto enc = encodeStdout(wtf8ToU32(utf8));
-    if (!enc) return false;
-    std::fwrite(enc->data(), 1, enc->size(), stdout);
-    return true;
 }
 
 int cmdValidate(const Paths& paths) {
@@ -78,6 +91,135 @@ int cmdRoundtrip(const std::string& in, const std::string& out) {
     return 0;
 }
 
+// argparse-like parsing of one sub-command: positionals in order, value options and flags anywhere.
+struct Parsed {
+    std::vector<std::string> pos;
+    std::map<std::string, std::string> opts;
+    std::set<std::string> flags;
+};
+
+std::optional<Parsed> parseSub(const std::vector<std::string>& rest, const std::set<std::string>& valueOpts,
+                               const std::set<std::string>& flagOpts, size_t npos, std::string& why) {
+    Parsed p;
+    bool onlyPos = false;
+    for (size_t i = 0; i < rest.size(); ++i) {
+        const std::string& a = rest[i];
+        if (!onlyPos && a == "--") {
+            onlyPos = true;
+            continue;
+        }
+        if (!onlyPos && a.size() > 1 && a[0] == '-') {
+            std::string name = a, val;
+            bool hasEq = false;
+            size_t eq = a.find('=');
+            if (a.rfind("--", 0) == 0 && eq != std::string::npos) {
+                name = a.substr(0, eq);
+                val = a.substr(eq + 1);
+                hasEq = true;
+            }
+            if (valueOpts.count(name)) {
+                if (!hasEq) {
+                    if (i + 1 >= rest.size() || (rest[i + 1].size() > 1 && rest[i + 1][0] == '-')) {
+                        why = "argument " + name + ": expected one argument";
+                        return std::nullopt;
+                    }
+                    val = rest[++i];
+                }
+                p.opts[name] = val;
+                continue;
+            }
+            if (flagOpts.count(name) && !hasEq) {
+                p.flags.insert(name);
+                continue;
+            }
+            why = "unrecognized arguments: " + a;
+            return std::nullopt;
+        }
+        p.pos.push_back(a);
+    }
+    if (p.pos.size() != npos) {
+        why = p.pos.size() < npos ? "the following arguments are required" : "unrecognized arguments";
+        return std::nullopt;
+    }
+    return p;
+}
+
+std::optional<std::string> opt(const Parsed& p, const std::string& k) {
+    auto it = p.opts.find(k);
+    if (it == p.opts.end()) return std::nullopt;
+    return it->second;
+}
+
+// argparse type=int
+std::optional<long long> intArg(const std::string& s) {
+    try {
+        return mgledger::pyIntOfString(s);
+    } catch (const mgledger::PythonError&) {
+        return std::nullopt;
+    }
+}
+
+int runCommand(const std::string& cmd, const std::vector<std::string>& rest, const mgledger::Paths& paths) {
+    using namespace mgledger;
+    std::string why;
+    if (cmd == "record") {
+        auto p = parseSub(rest, {"--tests"}, {"--replace"}, 2, why);
+        if (!p) return usage("record: " + why);
+        RecordArgs a{p->pos[0], p->pos[1], opt(*p, "--tests"), p->flags.count("--replace") > 0};
+        return cmdRecord(paths, a);
+    }
+    if (cmd == "set") {
+        auto p = parseSub(rest, {"--blocker", "--next", "--divergence", "--note", "--reopen-owner"}, {}, 2, why);
+        if (!p) return usage("set: " + why);
+        SetArgs a{p->pos[0], p->pos[1], opt(*p, "--blocker"), opt(*p, "--next"), opt(*p, "--divergence"),
+                  opt(*p, "--note"), opt(*p, "--reopen-owner")};
+        return cmdSet(paths, a);
+    }
+    if (cmd == "wording") {
+        auto p = parseSub(rest, {"--note"}, {}, 1, why);
+        if (!p) return usage("wording: " + why);
+        auto note = opt(*p, "--note");
+        if (!note) return usage("wording: the following arguments are required: --note");
+        return cmdWording(paths, WordingArgs{p->pos[0], *note});
+    }
+    if (cmd == "lint") {
+        auto p = parseSub(rest, {"--before", "--base", "--from"}, {"--no-frozen"}, 0, why);
+        if (!p) return usage("lint: " + why);
+        if (p->opts.count("--before") && p->opts.count("--base"))
+            return usage("lint: argument --base: not allowed with argument --before");
+        LintArgs a;
+        a.before = opt(*p, "--before");
+        if (auto b = opt(*p, "--base")) a.base = *b;
+        if (auto f = opt(*p, "--from")) {
+            auto n = intArg(*f);
+            if (!n) return usage("lint: argument --from: invalid int value");
+            a.from = *n;
+        }
+        a.noFrozen = p->flags.count("--no-frozen") > 0;
+        return cmdLint(paths, a);
+    }
+    if (cmd == "extend") {
+        auto p = parseSub(rest, {"--round", "--baseline-rev", "--manifest"},
+                          {"--dry-run", "--write-manifest", "--check-manifest"}, 0, why);
+        if (!p) return usage("extend: " + why);
+        if (p->flags.count("--write-manifest") && p->flags.count("--check-manifest"))
+            return usage("extend: argument --check-manifest: not allowed with argument --write-manifest");
+        auto r = opt(*p, "--round");
+        if (!r) return usage("extend: the following arguments are required: --round");
+        auto n = intArg(*r);
+        if (!n) return usage("extend: argument --round: invalid int value");
+        ExtendArgs a;
+        a.round = *n;
+        a.dryRun = p->flags.count("--dry-run") > 0;
+        if (auto b = opt(*p, "--baseline-rev")) a.baselineRev = *b;
+        a.manifest = opt(*p, "--manifest");
+        a.writeManifest = p->flags.count("--write-manifest") > 0;
+        a.checkManifest = p->flags.count("--check-manifest") > 0;
+        return cmdExtend(paths, a);
+    }
+    return usage("unknown command " + cmd);
+}
+
 }  // namespace
 
 int main(int argc, char** argv) {
@@ -105,5 +247,14 @@ int main(int argc, char** argv) {
         if (rest.size() != 2) return usage("roundtrip needs IN and OUT");
         return cmdRoundtrip(rest[0], rest[1]);
     }
-    return usage("unknown command " + cmd);
+    static const std::set<std::string> kCommands = {"record", "set", "wording", "lint", "extend"};
+    if (!kCommands.count(cmd)) return usage("unknown command " + cmd);
+    auto paths = mgledger::resolvePaths(root);
+    if (!paths) return internalError("no repository root (no .git above the working directory); use --root");
+    try {
+        return runCommand(cmd, rest, *paths);
+    } catch (const mgledger::PythonError& e) {
+        std::fflush(stdout);
+        return internalError(e.what());
+    }
 }
