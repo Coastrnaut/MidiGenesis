@@ -95,6 +95,7 @@ whose `warnings=` count does not include the lint warnings. A directive that can
 $ midigenesis mgl validate samples/morning_canon.mgl --lint
 ...
 lint samples/morning_canon.mgl errors=... warnings=...
+ok samples/morning_canon.mgl warnings=0 notes=0
 ```
 
 Over MCP the same lint is `mgl.lint`.
