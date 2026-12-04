@@ -1,0 +1,4 @@
+# MG-836 red phase: governance.r6_repo_check_batch_parity before any parity record (empty parity dir), registrations of the configured tree
+DEFECT regs.txt:2 test governance.r6_repo_check_batch_parity (batch-parity) has no parity record
+DEFECT regs.txt:1 test governance.r6_repo_check_helpers (self-test) has no parity record
+[exit 1]

@@ -155,7 +155,11 @@ public:
     bool isMock() const override { return inner_.isMock(); }
     ProviderCapabilities capabilities() const override { return inner_.capabilities(); }
     StructuredResponse send(const StructuredRequest& req) override;  // never throws
-    void cancel() override;  // thread-safe; also cancels the inner provider
+    // Thread-safe; also cancels the inner provider. MG-832 (R6-256): a cancel stops one request: the request in flight,
+    // or (when none is) the next one, which is then refused with nothing sent. When that send ends the cancel is
+    // consumed here and in the inner provider (resetCancel), so later requests are sent normally. Nothing is resent.
+    void cancel() override;
+    void resetCancel() override;
     const BudgetLedger& ledger() const { return ledger_; }
     const BudgetLimits& limits() const { return limits_; }
     const PriceTable& prices() const { return prices_; }
@@ -184,6 +188,7 @@ private:
     std::deque<std::int64_t> sendTimes_;
     BudgetLedger ledger_;
 
+    StructuredResponse sendOnce(const StructuredRequest& req);
     std::optional<ProviderFailure> preflight(const StructuredRequest& req, const std::string& model, int retryIndex, bool* approved);
     std::optional<ProviderFailure> pace(std::int64_t* waited);
     void recordResult(const StructuredRequest& req, const std::string& model, int retryIndex, bool approved, std::int64_t waited,
