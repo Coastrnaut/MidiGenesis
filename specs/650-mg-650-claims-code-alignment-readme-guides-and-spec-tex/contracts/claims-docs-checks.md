@@ -10,6 +10,9 @@ Command: `python -I tests/r6/claims_docs/check_claims_docs.py <sub> [--root DIR]
 | `spec215` | `docs.r6_spec215_soft_tempo` | `--spec`, `--amendment`, `--constants` | `r6_spec215_soft_tempo: OK commit a7b6f391 full [0-9.]+ warn [0-9.]+; self-test [0-9]+/[0-9]+ planted rejected` |
 | `evidence` | (not a test) | `--out P` | writes the evidence JSON; exit 0 only when all four pass |
 
+Before its OK line, `loopback` prints one line per trigger: `trigger <Name> <never|always|after_acceptance> "<README phrase>"`;
+`readme-status` prints `round expected <n> found <n>` and `records expected <n> found <n>`.
+
 Self-test lines report `N/N` only when every planted case is rejected; otherwise the script prints
 `ERROR SELFTEST: planted case <id> accepted` and exits 1 (a self-test that accepts a planted case never passes).
 With overrides, only the check runs and the line ends after the counts (no self-test part); used by the self-test.
