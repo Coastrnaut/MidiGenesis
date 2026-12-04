@@ -60,7 +60,9 @@ struct BundleOptions { bool renderAudio = true; bool includeVariations = true; b
                        std::string failAfterFile;  // test hook: simulate a failure after writing this file
                        analysis::WeightProfile weights;
                        const SynthBackend* audioBackend = nullptr; };  // MG-294: nullptr = original oscillator
-struct BundleResult { std::string directory; std::vector<std::string> files; std::string manifestSha256; };
+// musicXmlUnsupported: the MusicXML fidelity report (MusicXmlReport::unsupported) of score.musicxml, also written to
+// quality_report.json as musicxmlUnsupported; empty when no MusicXML was written. Callers show or log it.
+struct BundleResult { std::string directory; std::vector<std::string> files; std::string manifestSha256; std::vector<std::string> musicXmlUnsupported; };
 Result<BundleResult> exportBundle(const Composition& c, const gen::ComposeRequest* request, const std::string& parentDir, const std::string& name, const BundleOptions& opt);
 
 // ---------------- MG-106 reproducibility ----------------
