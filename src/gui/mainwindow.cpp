@@ -649,7 +649,7 @@ void MainWindow::buildMenus() {
         return a;
     };
     auto* file = menuBar()->addMenu(tr("&File"));
-    act(file, tr("&New"), "actionNew", QKeySequence::New, [this] { doc_->setComposition(Composition{}, tr("New")); doc_->detachPath(); });
+    act(file, tr("&New"), "actionNew", QKeySequence::New, [this] { newSongCommand(); });
     act(file, tr("&Open..."), "actionOpen", QKeySequence::Open, [this] {
         QString p = QFileDialog::getOpenFileName(this, tr("Open project"), QString(), tr("MidiGenesis projects (*.mgproj)"));
         if (!p.isEmpty()) openProject(p);
@@ -1918,6 +1918,42 @@ bool MainWindow::saveRecoveryCopyInteractive(QString* writtenOut) {
     if (!st) return false;
     if (writtenOut) *writtenOut = written;
     return true;
+}
+
+// RP-178 F7-03: File > New. Unattached: a new empty song (Undo brings the old one back). In a song workspace the
+// person is asked first: emptying would record an empty song as a new version of the active branch.
+void MainWindow::newSongCommand() {
+    if (doc_->attached()) {
+        QMessageBox box(QMessageBox::Question, tr("New song"),
+                        tr("This song is kept in its song workspace. Starting over here would record an empty song as a new "
+                           "version of branch %1.")
+                            .arg(doc_->activeBranch()),
+                        QMessageBox::NoButton, this);
+        box.setObjectName("newSongInWorkspaceBox");
+        QAction* wizard = findChild<QAction*>(QStringLiteral("actionNewSong"));
+        box.setInformativeText(wizard ? tr("To start another song, choose New song...; this song stays as it is. Earlier versions "
+                                           "stay in the history either way and Undo brings this song back.")
+                                      : tr("To start another song, use the start screen or create a new song workspace; this song "
+                                           "stays as it is. Earlier versions stay in the history either way and Undo brings this "
+                                           "song back."));
+        QAbstractButton* newSong = wizard ? box.addButton(tr("New song..."), QMessageBox::AcceptRole) : nullptr;
+        QAbstractButton* empty = box.addButton(tr("Empty this song"), QMessageBox::DestructiveRole);
+        QAbstractButton* cancel = box.addButton(QMessageBox::Cancel);
+        empty->setObjectName("newEmptyThisSongButton");
+        box.setDefaultButton(qobject_cast<QPushButton*>(newSong ? newSong : cancel));
+        box.setEscapeButton(cancel);
+        box.exec();
+        if (newSong && box.clickedButton() == newSong) {
+            wizard->trigger();
+            return;
+        }
+        if (box.clickedButton() != empty) {
+            statusBar()->showMessage(tr("Nothing changed: the song is as it was."));
+            return;
+        }
+    }
+    doc_->setComposition(Composition{}, tr("New"));
+    doc_->detachPath();
 }
 
 void MainWindow::closeEvent(QCloseEvent* e) {
