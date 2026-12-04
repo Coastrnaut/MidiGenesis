@@ -33,6 +33,24 @@ $ midigenesis aliases --resolve "jazz and rock fusion"
 }
 ```
 
+## How the key is read
+
+The same prompt compiler reads the key (MG-064, widened 2026-12-03 after research RP-164 X8):
+
+- A key is a note letter A-G at the start of a word, an optional accidental and a mode. Accidentals: `#`, `♯`, `♭`,
+  `b` ("Bb", "Eb"), and `sharp`/`flat` written joined, after a space or after a hyphen ("B-flat", "B flat",
+  "F-sharp", "F sharp", "C-sharp dorian").
+- A full mode word (major, minor, dorian, phrygian, lydian, mixolydian, aeolian, locrian) is read in any case and
+  anywhere ("e minor", "E-Flat Minor").
+- A bare tonic is a major key: "in E", "in C", "in B-flat", "key of A", "key: G". Short minor/major forms work the
+  same way: "in Em", "in F#m", "in D min", "in G maj".
+- Bare tonics and short forms need a capital note letter right after "in", "key" or "key of". So "in a dark mood",
+  "music in c", "I am" and "in G-funk style" state no key; write "in A major" or "in A" for a key in A.
+- When several keys are stated the first is used and the conflict is reported.
+- `generate --prompt` always says which key it used, and stores the line as `promptKey` in a `--project` file:
+  `prompt key: E major (stated "in E")`, or, when no key is stated,
+  `notice: key not stated; using D minor (default of preset progressive_trance)`.
+
 ## Analysis profile
 
 `midigenesis analyze FILE` scores the composite with the project's recorded preset; every one of the 57 presets has a

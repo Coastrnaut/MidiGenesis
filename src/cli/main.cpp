@@ -162,12 +162,25 @@ int cmdGenerate(const Args& a) {
     for (const auto& f : report.fallbacks) std::cout << "fallback: " << gen::describeFallback(f.detail, f.track, f.section) << "\n";  // MG-636
     auto st = midi::writeFileAtomic(a.get("out"), midi::writeSmf(midi::compositionToSmf(c.value())));
     if (!st) return fail(3, st.error().message);
+    // MG-064 fix (research RP-164 X8): the key is the one the prompt states, or an announced default (never silent).
+    std::string keyLine;
+    if (a.has("prompt")) {
+        const auto pc = ai::compilePrompt(a.get("prompt"));
+        if (a.has("key"))
+            keyLine = "prompt key: " + (pc.keyResolution.stated ? ai::describeKey(*pc.key) : std::string("not stated;")) + " overridden by --key " + a.get("key");
+        else if (req.value().key)
+            keyLine = ai::keyAnnouncement(pc, *req.value().key, pc.genre.value_or(gen::kPromptFallbackPreset));
+        else if (auto pr = gen::findPreset(req.value().preset))
+            keyLine = ai::keyAnnouncement(pc, pr.value().defaultKey, req.value().preset);
+    }
     if (a.has("project")) {
         Composition withReq = c.value();
         withReq.metadata["request"] = exporter::requestToJson(req.value()).dump();
+        if (!keyLine.empty()) withReq.metadata["promptKey"] = keyLine;
         auto ps = saveProject(a.get("project"), withReq);
         if (!ps) return fail(3, ps.error().message);
     }
+    if (!keyLine.empty()) std::cout << keyLine << "\n";
     if (a.has("prompt")) {  // MG-634: say which words chose the preset, or announce the fallback (never silent)
         const auto res = gen::resolvePromptPreset(a.get("prompt"));
         if (a.has("preset"))
