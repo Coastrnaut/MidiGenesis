@@ -95,6 +95,13 @@ target_link_libraries(claude_connect_check PRIVATE mg_core)
 mg_apply_flags(claude_connect_check)
 add_test(NAME core.claude_connect COMMAND mg_core_tests claude_connect_check)
 set_tests_properties(core.claude_connect PROPERTIES PASS_REGULAR_EXPRESSION "claude_connect_check: OK")
+# MG-657 (R6-044): Qt-free pinned model id in audit and run records (mock models port over tests/r6/pin_model fixtures,
+# audited scripted mock provider; pinned id on every call, wrong-model refusal, unpinned announcement, run-record fragment).
+mg_test_program(mg_core_tests r6_pin_model_check core_standalone/r6_pin_model_check.cpp)
+target_link_libraries(r6_pin_model_check PRIVATE mg_core)
+mg_apply_flags(r6_pin_model_check)
+add_test(NAME core.r6_pin_model COMMAND mg_core_tests r6_pin_model_check "${CMAKE_CURRENT_SOURCE_DIR}/r6/pin_model")
+set_tests_properties(core.r6_pin_model PROPERTIES PASS_REGULAR_EXPRESSION "r6_pin_model_check: OK")
 # MG-588: Qt-free automatic provider parameters (derivation, family table, overrides; every preset incl. core-only).
 mg_test_program(mg_core_tests model_parameters_check core_standalone/model_parameters_check.cpp)
 target_link_libraries(model_parameters_check PRIVATE mg_core)
@@ -217,3 +224,33 @@ set_tests_properties(core.prompt_tempo PROPERTIES PASS_REGULAR_EXPRESSION "promp
 mg_test_program(mg_core_tests melody_guard_sweep tools/melody_guard_sweep.cpp)
 target_link_libraries(melody_guard_sweep PRIVATE mg_core)
 mg_apply_flags(melody_guard_sweep)
+
+# MG-662 (R6-061): Qt-free checks of the studio command family core (mg_studio_cli): envelope schema, exit-code table and
+# registration check, dry run, the Qt-free host contract and the one documented exit-code table. Every preset.
+mg_test_program(mg_core_tests r6_studio_core_check cli/studio/core/studio_core_check.cpp)
+target_link_libraries(r6_studio_core_check PRIVATE mg_studio_cli mg_core)
+mg_apply_flags(r6_studio_core_check)
+set(_mg_r6_song "${MG_FIXTURE_DIR}/mgl/valid/reference_plan.json")
+set(_mg_r6_work "${CMAKE_CURRENT_BINARY_DIR}/r6_studio_core")
+add_test(NAME core.r6_studio_envelope COMMAND mg_core_tests r6_studio_core_check envelope
+         "${PROJECT_SOURCE_DIR}/docs/cli/schema/studio-envelope.schema.json" "${_mg_r6_song}" "${_mg_r6_work}/envelope")
+add_test(NAME core.r6_studio_exit_codes COMMAND mg_core_tests r6_studio_core_check exit_codes "${_mg_r6_song}" "${_mg_r6_work}/exit_codes")
+add_test(NAME core.r6_studio_dry_run COMMAND mg_core_tests r6_studio_core_check dry_run "${_mg_r6_song}" "${_mg_r6_work}/dry_run")
+add_test(NAME core.r6_studio_core_host COMMAND mg_core_tests r6_studio_core_check core_host "${_mg_r6_song}" "${_mg_r6_work}/core_host")
+add_test(NAME core.r6_exit_table_unified COMMAND mg_core_tests r6_studio_core_check exit_table "${PROJECT_SOURCE_DIR}/docs/cli/studio-cli.md")
+set_tests_properties(core.r6_studio_envelope core.r6_studio_exit_codes core.r6_studio_dry_run core.r6_studio_core_host
+                     core.r6_exit_table_unified PROPERTIES PASS_REGULAR_EXPRESSION "r6_studio_core_check: OK")
+
+# MG-660 (R6-047): Qt-free privacy checks. core.r6_tool_result_redaction: planted secrets in tool answers and earlier
+# tool-call inputs never reach the recorded payload (JSON credential fields, third-party keys, cap, musical text kept).
+# core.r6_loopback_bind_check: non-loopback resolution or listening address warns and requires consent; relay hosts are
+# flagged (fixed observations, no network; every preset incl. core-only).
+foreach(_r6 IN ITEMS tool_result_redaction loopback_bind)
+    mg_test_program(mg_core_tests r6_${_r6}_check core_standalone/r6_${_r6}_check.cpp)
+    target_link_libraries(r6_${_r6}_check PRIVATE mg_core)
+    mg_apply_flags(r6_${_r6}_check)
+endforeach()
+add_test(NAME core.r6_tool_result_redaction COMMAND mg_core_tests r6_tool_result_redaction_check)
+set_tests_properties(core.r6_tool_result_redaction PROPERTIES PASS_REGULAR_EXPRESSION "r6_tool_result_redaction_check: OK")
+add_test(NAME core.r6_loopback_bind_check COMMAND mg_core_tests r6_loopback_bind_check)
+set_tests_properties(core.r6_loopback_bind_check PROPERTIES PASS_REGULAR_EXPRESSION "r6_loopback_bind_check: OK")

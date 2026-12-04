@@ -37,16 +37,30 @@ namespace {
 // docs/mgl/grammar.md does, and TENSION/CADENCE as realised (VOICING alone no-effect); plan.system and guide unchanged. MG-637 pins:
 // v1 a0ea615542d88ff8796befe01787454908b1a763b1425b766fa80a777913c14d, v2 a87c38237fb777881d292bd8be7bbfb33d7ef75be11490c2638f29845400eb6a,
 // v3 41fb70317c44595cf54a87ebf146d5b07924576d2b1b8d1a1d77f6a1b6f7ccdd.
+// MG-651 (RP-170 P5, no hash cascades): the pins below hash the composition with the model reference replaced by the
+// token @MODEL_REFERENCE@, so a model-reference text edit changes only kModelReferenceSha256 (examples.h, recomputed by
+// core.mgl_standalone); the composition order check below still proves the full model reference is embedded. The last
+// full-text pins (mismatch item 23 text): v1 5fa0dbee5e61da82552d67bca22ca9372640ad1a87f03733fd13167bf0ec7428,
+// v2 839c54cc2f38b49535c45ea56c1b4ed733110af9078ab9efc9e5e3c6f04d4525, v3 123208318ec18583f67d6ca8507652f925c606126deb0e08250d2eb036111ad8.
 struct ComposedPin {
     const char* id;
     int version;
     const char* hash;
 };
 const ComposedPin kComposedPins[] = {
-    {"composed.plan.system", 1, "5fa0dbee5e61da82552d67bca22ca9372640ad1a87f03733fd13167bf0ec7428"},
-    {"composed.plan.system", 2, "839c54cc2f38b49535c45ea56c1b4ed733110af9078ab9efc9e5e3c6f04d4525"},
-    {"composed.plan.system", 3, "123208318ec18583f67d6ca8507652f925c606126deb0e08250d2eb036111ad8"},
+    {"composed.plan.system", 1, "31d066b0d5ff08e80207fe4228cfcecf43cc49830e31afe65afa5aba145417a3"},
+    {"composed.plan.system", 2, "3b25ad193fb90d7b4adf863b4f4d78c0564d3025248a31c76fedbdb384ba6ce5"},
+    {"composed.plan.system", 3, "6740701bb25dedee8a32d910a994d305c1b409acde6b8cd0d0a67c03050301e6"},
 };
+
+// The composed prompt with its (single) embedded model reference replaced by a fixed token.
+std::string maskedComposed(const std::string& composed) {
+    const std::string ref = mgl::modelReference();
+    std::string out = composed;
+    const auto at = out.find(ref);
+    if (at != std::string::npos) out.replace(at, ref.size(), "@MODEL_REFERENCE@");
+    return out;
+}
 
 // The commentary system prompt as every specialist built it inline before MG-628 (MG-206 text).
 std::string legacyCommentary(const std::string& roleTitle) {
@@ -118,7 +132,8 @@ MG_TEST_MAIN(songwriter_guide_check) {
         bool ok = true;
         for (const auto& p : kComposedPins) {
             const std::string text = composedPlanSystemPrompt(p.version);
-            const std::string h = sha256Hex(text);
+            SG_CHECK(text.find(mgl::modelReference()) != std::string::npos);  // every version embeds the full reference
+            const std::string h = sha256Hex(maskedComposed(text));
             if (h != p.hash) {
                 std::printf("songwriter_guide_check: pin %s v%d = %s (%zu bytes)\n", p.id, p.version, h.c_str(), text.size());
                 ok = false;
