@@ -122,7 +122,7 @@ mg_apply_flags(r6_mcp_validate_parity)
 set(_mg831_args $<TARGET_FILE:midigenesis> "${PROJECT_SOURCE_DIR}/tests/r6/mgl_parity/corpus" "${PROJECT_SOURCE_DIR}"
     "${CMAKE_CURRENT_BINARY_DIR}/r6_mcp_validate_parity" $<TARGET_FILE:midigenesis_mcp>)
 if(TARGET midigenesis_ws_mcp)
-    list(APPEND _mg831_args $<TARGET_FILE:midigenesis_ws_mcp>)
+    list(APPEND _mg831_args $<TARGET_FILE:midigenesis_ws_mcp> $<TARGET_FILE:midigenesis_ws>)
 endif()
 add_test(NAME unit.r6_mcp_validate_matches_cli COMMAND mg_core_tests r6_mcp_validate_parity ${_mg831_args})
 set_tests_properties(unit.r6_mcp_validate_matches_cli PROPERTIES PASS_REGULAR_EXPRESSION "r6_mcp_validate_parity: OK" TIMEOUT 300)

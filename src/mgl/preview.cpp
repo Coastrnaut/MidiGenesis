@@ -10,6 +10,7 @@
 #include "midigenesis/mgl/directives.h"
 #include "midigenesis/mgl/harmony.h"
 #include "midigenesis/mgl/motif.h"
+#include "midigenesis/mgl/pickup.h"
 #include "midigenesis/mgl/semantic.h"
 #include "midigenesis/mgl/theme_follow.h"
 #include "midigenesis/mgl/timeline.h"
@@ -70,6 +71,7 @@ PreviewReport previewCompileImpl(const Document& doc, const PreviewOptions& opti
     if (!motifs.ok()) return rep;
     append(ds, themeLoopDiagnostics(doc, a, motifs, tl));  // MG-620: same warning as compile
     append(ds, directiveNoEffectDiagnostics(doc, a, motifs, tl));  // MG-637: same no-effect warnings as compile
+    append(ds, pickupEmptyDiagnostics(doc));  // MG-831: a silent PICKUP is warned in compile and validation alike
 
     // ---- estimate ----
     ResourceEstimate& e = rep.estimate;

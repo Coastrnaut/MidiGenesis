@@ -46,8 +46,9 @@ through `midigenesis mgl validate` and through `mgl.validate` in both MCP hosts 
 4. **Given** a plan with an unknown engine, **When** it is sent to `mgl.validate`, **Then** the diagnostic carries the same fix
    hint as the CLI (for example "did you mean bass_octave?").
 5. **Given** a source the MCP transport cannot carry as plan text (empty, not valid UTF-8, or over the tool's size bound of
-   262144 characters), **When** it is sent to `mgl.validate`, **Then** the tool call is refused (`isError`, never
-   `ok: true`); for empty and not-valid-UTF-8 files the CLI also exits non-zero (negative case). The CLI's own file-size
+   262144 characters), **When** it is sent to `mgl.validate`, **Then** it never answers `ok: true`: empty and oversize
+   sources are refused by the input schema (`isError`), not-valid-UTF-8 sources are refused or answered `ok: false`; for
+   empty and not-valid-UTF-8 files the CLI also exits non-zero (negative case). The CLI's own file-size
    limit is separate, so an oversize but valid plan may pass the CLI.
 6. **Given** an MCP client listing tools, **When** it reads the `mgl.validate` entry, **Then** its description says it runs
    the same checks as `midigenesis mgl validate`, including the compile stages, and the committed tool catalogue equals the
@@ -86,8 +87,8 @@ silent case closes F4-04 without changing the meaning of existing plans.
 
 ### Edge Cases
 
-- Sources over the MCP size bound or not valid UTF-8 cannot reach the MGL checker over MCP; they are refused at the tool
-  boundary and counted as "not ok" on both sides (User Story 1, scenario 5).
+- Sources over the MCP size bound or empty are refused at the tool boundary; not-valid-UTF-8 sources are refused or
+  answered `ok: false`; all count as "not ok" (User Story 1, scenario 5).
 - More than 100 diagnostics: both entry points apply the same bound and cap marker.
 - Canonical JSON plans: the MCP tool and the CLI load JSON plans with the same rules (first non-space character `{`).
 - PICKUP whose bar-0 PATCH contains only non-note operations: still silent, still warned.

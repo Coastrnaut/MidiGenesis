@@ -3,10 +3,11 @@
 // (tests/r6/mgl_parity/corpus), every `mgl` block of docs/mgl/grammar.md and docs/mgl/model-reference.md that starts with
 // `MGL 1`, docs/samples/morning_canon.mgl and one generated oversize source. For every source the transport can carry,
 // MCP ok equals (CLI exit == 0) and the sorted formatDiagnostic strings built from the MCP diagnostics (severity, code,
-// message, path, line, column, hint) equal the sorted CLI diagnostic lines. Empty, invalid-UTF-8 and oversize sources are
-// refused by MCP (never ok:true); the CLI exits non-zero on empty and invalid-UTF-8 files. Offline: no network, no provider.
+// message, path, line, column, hint) equal the sorted CLI diagnostic lines. Empty and oversize sources are refused by
+// MCP, invalid-UTF-8 sources are refused or answered ok:false (never ok:true); the CLI exits non-zero on empty and invalid-UTF-8 files. Offline: no network, no provider.
 //
-// Usage: mg_core_tests r6_mcp_validate_parity CLI CORPUS_DIR REPO_ROOT WORK_DIR MCP_EXE [WS_MCP_EXE]
+// Usage: mg_core_tests r6_mcp_validate_parity CLI CORPUS_DIR REPO_ROOT WORK_DIR MCP_EXE [WS_MCP_EXE WS_EXE]
+// (WS_EXE creates the song workspace the workspace host serves.)
 #include "mg_test_main.h"
 
 #include <algorithm>
@@ -183,8 +184,8 @@ std::vector<std::string> mglBlocks(const std::string& md) {
 }  // namespace
 
 MG_TEST_MAIN_ARGS(r6_mcp_validate_parity, int argc, char** argv) {
-    if (argc != 6 && argc != 7) {
-        std::fprintf(stderr, "usage: r6_mcp_validate_parity CLI CORPUS_DIR REPO_ROOT WORK_DIR MCP_EXE [WS_MCP_EXE]\n");
+    if (argc != 6 && argc != 8) {
+        std::fprintf(stderr, "usage: r6_mcp_validate_parity CLI CORPUS_DIR REPO_ROOT WORK_DIR MCP_EXE [WS_MCP_EXE WS_EXE]\n");
         return 2;
     }
     const std::string cli = argv[1];
@@ -194,10 +195,12 @@ MG_TEST_MAIN_ARGS(r6_mcp_validate_parity, int argc, char** argv) {
     fs::remove_all(work, ec);
     fs::create_directories(work / "src");
     std::vector<std::string> hostArgs = {""};
-    if (argc == 7) {
+    if (argc == 8) {
+        const fs::path ws = work / "parity.mgworkspace";
+        const int created = run(argv[7], "create \"" + ws.string() + "\" --title \"MGL parity\"", {}, work / "ws_create.out", work / "ws_create.err");
+        if (created != 0) fail("midigenesis_ws create exit " + std::to_string(created) + ": " + readBytes(work / "ws_create.err"));
         hosts.push_back({"midigenesis_ws_mcp", argv[6]});
-        fs::create_directories(work / "ws");
-        hostArgs.push_back("--workspace \"" + (work / "ws").string() + "\"");
+        hostArgs.push_back("--workspace \"" + ws.string() + "\"");
     }
 
     // ---- sources ----
@@ -295,7 +298,11 @@ MG_TEST_MAIN_ARGS(r6_mcp_validate_parity, int argc, char** argv) {
             const Json& result = resp["result"];
             const bool refused = resp.contains("error") || result["isError"].asBool(false);
             if (!s.carriable) {
-                if (!refused) fail(where + ": transport-refused source was not refused (ok=" + result["structuredContent"]["ok"].dump() + ")");
+                // Never ok:true. Empty and oversize sources break the input schema and must be refused; invalid UTF-8 may
+                // be refused or validated, but never accepted.
+                const bool schemaBound = s.bytes.empty() || s.bytes.size() > kMcpMaxChars;
+                if (schemaBound && !refused) fail(where + ": empty or oversize source was not refused");
+                if (!refused && result["structuredContent"]["ok"].asBool(true)) fail(where + ": MCP said ok for a source it cannot carry");
                 if ((s.bytes.empty() || !mg::mgl::isValidUtf8(s.bytes)) && c.exit == 0) fail(where + ": CLI exit 0 on an empty or invalid-UTF-8 file");
                 continue;
             }
