@@ -175,6 +175,11 @@ error and never reach the planner.
   `python -I`; no test opens a network connection, contacts a provider or spends money.
 - **FR-011**: New tests MUST be registered in the matching per-area list `tests/<area>/CMakeLists.txt`, never in the
   top-level test list.
+- **FR-012**: The feature MUST add no product diagnostic, exit code or result outcome: it is not an experiment and
+  produces no `result.outcome`; test failures are reported by the test's own failing output and non-zero exit (see the
+  named-tests contract).
+- **FR-013**: Evidence files MUST hold no credentials, tokens or user-profile paths other than the build slot's own
+  paths in command lines; logs are stored as produced by the offline tests (which contact no provider).
 
 ### Key Entities
 
@@ -202,3 +207,6 @@ error and never reach the planner.
   feature covers the core output forms.
 - Existing tests that guard related behaviour stay unchanged and green.
 - Offline only, 0 USD, no provider and no network.
+- "Hand-computed" means computed independently of the product code: by hand for the theme recurrence and lead rule
+  cases, and by an independent re-implementation of the documented descriptor formulas for the expressive and groove
+  families; each fixture records its derivation.
