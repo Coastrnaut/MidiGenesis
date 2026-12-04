@@ -1,9 +1,10 @@
 # MG-332: workspace-enabled command line (ADR R3-0001: workspace access from the command line and MCP is a separate
 # target because the storage adapter needs Qt Core + Qt Sql). The legacy Qt-free `midigenesis` and `midigenesis_mcp`
 # targets are not changed. No Qt Network, no Widgets, no provider code.
-add_library(mg_ws_cli STATIC ws_cli.cpp ws_cli.h)
+# MG-662: studio_host.cpp injects the SQLite store into the Qt-free studio command family (mg_studio_cli).
+add_library(mg_ws_cli STATIC ws_cli.cpp ws_cli.h studio_host.cpp studio_host.h)
 target_include_directories(mg_ws_cli PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
-target_link_libraries(mg_ws_cli PUBLIC mg_core mg_workspace_qt)
+target_link_libraries(mg_ws_cli PUBLIC mg_core mg_workspace_qt mg_studio_cli)
 mg_apply_flags(mg_ws_cli)
 
 add_executable(midigenesis_ws main.cpp)
@@ -15,7 +16,7 @@ add_executable(midigenesis_ws_mcp mcp_main.cpp)
 target_link_libraries(midigenesis_ws_mcp PRIVATE mg_mcp mg_workspace_qt)
 mg_apply_flags(midigenesis_ws_mcp)
 
-foreach(_pair "mg_ws_cli:^(mg_core|mg_workspace_qt)$" "midigenesis_ws:^(mg_ws_cli)$" "midigenesis_ws_mcp:^(mg_mcp|mg_workspace_qt)$")
+foreach(_pair "mg_ws_cli:^(mg_core|mg_workspace_qt|mg_studio_cli)$" "midigenesis_ws:^(mg_ws_cli)$" "midigenesis_ws_mcp:^(mg_mcp|mg_workspace_qt)$")
     string(REPLACE ":" ";" _parts "${_pair}")
     list(GET _parts 0 _tgt)
     list(GET _parts 1 _allowed)
@@ -26,3 +27,37 @@ foreach(_pair "mg_ws_cli:^(mg_core|mg_workspace_qt)$" "midigenesis_ws:^(mg_ws_cl
         endif()
     endforeach()
 endforeach()
+
+# MG-662 (R6-061): deploy the Qt runtime (DLLs and the SQL driver plugin) next to midigenesis_ws and midigenesis_ws_mcp
+# so both start without the Qt bin folder on PATH. One windeployqt run per configuration for both programs (they share
+# the output folder), recorded by a stamp file. Without windeployqt the build says which folder must be on PATH, and
+# the test cli.r6_ws_starts_without_qt_path fails with the same message.
+set(MG_WS_QT_DEPLOY OFF CACHE INTERNAL "MG-662: Qt runtime deployed next to the workspace tools")
+set(_mg_windeployqt "")
+if(TARGET Qt6::windeployqt)
+    set(_mg_windeployqt "$<TARGET_FILE:Qt6::windeployqt>")
+else()
+    get_target_property(_mg_qmake Qt6::qmake IMPORTED_LOCATION)
+    if(_mg_qmake)
+        get_filename_component(_mg_qt_bin_guess "${_mg_qmake}" DIRECTORY)
+        find_program(MG_WINDEPLOYQT_EXE windeployqt HINTS "${_mg_qt_bin_guess}" NO_DEFAULT_PATH)
+        if(MG_WINDEPLOYQT_EXE)
+            set(_mg_windeployqt "${MG_WINDEPLOYQT_EXE}")
+        endif()
+    endif()
+endif()
+if(_mg_windeployqt)
+    set(MG_WS_QT_DEPLOY ON CACHE INTERNAL "MG-662: Qt runtime deployed next to the workspace tools")
+    set(_mg_deploy_stamp "${CMAKE_CURRENT_BINARY_DIR}/$<CONFIG>/mg-qt-deployed.stamp")
+    add_custom_command(OUTPUT "${_mg_deploy_stamp}"
+        COMMAND "${_mg_windeployqt}" $<IF:$<CONFIG:Debug>,--debug,--release> --no-translations --no-compiler-runtime
+                --verbose 0 "$<TARGET_FILE:midigenesis_ws>" "$<TARGET_FILE:midigenesis_ws_mcp>"
+        COMMAND ${CMAKE_COMMAND} -E touch "${_mg_deploy_stamp}"
+        DEPENDS midigenesis_ws midigenesis_ws_mcp "$<TARGET_FILE:midigenesis_ws>" "$<TARGET_FILE:midigenesis_ws_mcp>"
+        COMMENT "Deploying the Qt runtime next to midigenesis_ws and midigenesis_ws_mcp (MG-662)"
+        VERBATIM)
+    add_custom_target(mg_ws_qt_deploy ALL DEPENDS "${_mg_deploy_stamp}")
+else()
+    message(WARNING "MG-662: windeployqt was not found, so the Qt runtime is not deployed next to midigenesis_ws and "
+                    "midigenesis_ws_mcp; put the Qt bin folder (${Qt6_DIR}/../../../bin) on PATH to run them")
+endif()

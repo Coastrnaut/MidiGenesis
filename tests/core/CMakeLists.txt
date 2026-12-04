@@ -217,3 +217,19 @@ set_tests_properties(core.prompt_tempo PROPERTIES PASS_REGULAR_EXPRESSION "promp
 mg_test_program(mg_core_tests melody_guard_sweep tools/melody_guard_sweep.cpp)
 target_link_libraries(melody_guard_sweep PRIVATE mg_core)
 mg_apply_flags(melody_guard_sweep)
+
+# MG-662 (R6-061): Qt-free checks of the studio command family core (mg_studio_cli): envelope schema, exit-code table and
+# registration check, dry run, the Qt-free host contract and the one documented exit-code table. Every preset.
+mg_test_program(mg_core_tests r6_studio_core_check cli/studio/core/studio_core_check.cpp)
+target_link_libraries(r6_studio_core_check PRIVATE mg_studio_cli mg_core)
+mg_apply_flags(r6_studio_core_check)
+set(_mg_r6_song "${MG_FIXTURE_DIR}/mgl/valid/reference_plan.json")
+set(_mg_r6_work "${CMAKE_CURRENT_BINARY_DIR}/r6_studio_core")
+add_test(NAME core.r6_studio_envelope COMMAND mg_core_tests r6_studio_core_check envelope
+         "${PROJECT_SOURCE_DIR}/docs/cli/schema/studio-envelope.schema.json" "${_mg_r6_song}" "${_mg_r6_work}/envelope")
+add_test(NAME core.r6_studio_exit_codes COMMAND mg_core_tests r6_studio_core_check exit_codes "${_mg_r6_song}" "${_mg_r6_work}/exit_codes")
+add_test(NAME core.r6_studio_dry_run COMMAND mg_core_tests r6_studio_core_check dry_run "${_mg_r6_song}" "${_mg_r6_work}/dry_run")
+add_test(NAME core.r6_studio_core_host COMMAND mg_core_tests r6_studio_core_check core_host "${_mg_r6_song}" "${_mg_r6_work}/core_host")
+add_test(NAME core.r6_exit_table_unified COMMAND mg_core_tests r6_studio_core_check exit_table "${PROJECT_SOURCE_DIR}/docs/cli/studio-cli.md")
+set_tests_properties(core.r6_studio_envelope core.r6_studio_exit_codes core.r6_studio_dry_run core.r6_studio_core_host
+                     core.r6_exit_table_unified PROPERTIES PASS_REGULAR_EXPRESSION "r6_studio_core_check: OK")
