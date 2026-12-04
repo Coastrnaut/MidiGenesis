@@ -1,7 +1,7 @@
 // MG-642 real song production check: the `production` command of the real_validation developer tool, driven in process
 // with MOCKS ONLY. The Claude and Qwen adapters are scripted MOCKS installed through the provider factory's test seam;
 // nothing here contacts the Claude API or LM Studio. The key file holds a fake key. Every result of these runs is
-// labelled mock and none is a real model result; the real run is the lead's step (docs/round5/mg642-real-run.md).
+// labelled mock and none is a real model result; the real run is the lead's step (docs/lab/engineering/rounds/round5/mg642-real-run.md).
 #include "mg_test_main.h"
 #include <QDir>
 #include <cmath>

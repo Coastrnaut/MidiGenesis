@@ -5,7 +5,7 @@ both are off until you turn them on, and neither is needed for anything in the [
 
 | Integration | Direction | Where it is configured | Reference |
 |---|---|---|---|
-| Model providers (Claude over the official API, a local OpenAI-compatible server such as LM Studio, approved compatible HTTPS hosts) | MidiGenesis studio calls a model | Studio, *Models* panel | [provider operations](provider-operations.md), [security](../security.md) |
+| Model providers (Claude over the official API, a local OpenAI-compatible server such as LM Studio, approved compatible HTTPS hosts) | MidiGenesis studio calls a model | Studio, *Models* panel | [provider operations](provider-operations.md), [security](../lab/engineering/security/security.md) |
 | MCP server `midigenesis_mcp` | An MCP host (for example Claude Desktop or Claude Code) calls MidiGenesis tools | The host's MCP configuration | [MCP protocol pin and tools](../mcp/protocol.md) |
 
 Mocks are used in automated tests only and are never reported as real model results. A recorded real run with a
@@ -15,7 +15,7 @@ provider is owner-run validation (MG-181: one owner-approved run with Claude and
 
 1. **Choose a network mode first.** Networking is off by default. In the *Models* panel choose *Local only* (a
    server on this computer, for example LM Studio) or *Approved remote* (HTTPS hosts on the allowlist, for example
-   the Claude API). Nothing is contacted when you only enter a URL. See [security](../security.md#defaults).
+   the Claude API). Nothing is contacted when you only enter a URL. See [security](../lab/engineering/security/security.md#defaults).
 2. **Claude.** Store an API key in Windows Credential Manager from the *Models* panel, or load a key file you keep
    outside version control ([key files](provider-operations.md#claude-api-keys-from-a-key-file-mg-169mg-172-amendment)).
    Keys are shown masked and redacted from every log. Each destination and model asks for consent before the first
@@ -47,7 +47,7 @@ usage: midigenesis_mcp [--verbose|--quiet] [--root DIR]... [--grant candidate.wr
 ...
 ```
 
-The server currently registers <!--count:mcp-tools-->74 tools (counted from its own `tools/list` answer by the
+The server currently registers <!--count:mcp-tools-->75 tools (counted from its own `tools/list` answer by the
 documentation checker). Tools that change a project or write candidates need `--grant candidate.write`; rendering
 and export need `--grant export.render`. Every tool, its capabilities and its side-effect class are listed in
 [the protocol page](../mcp/protocol.md#tools-mg-183).

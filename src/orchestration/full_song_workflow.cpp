@@ -8,6 +8,7 @@
 #include <iterator>
 #include <utility>
 
+#include "midigenesis/ai/privacy.h"
 #include "midigenesis/ai/toolloop.h"
 #include "midigenesis/analysis/calibration.h"
 #include "midigenesis/orchestration/durable_critique.h"
@@ -355,7 +356,9 @@ Result<FullSongReport> runFullSongWorkflow(ws::WorkspaceService& service, const 
                     job.work = [&options, &toolCalls, &repairs, w, scope](const ws::Snapshot& b, SharedBudget& shared) -> Result<Json> {
                         std::unique_ptr<ai::ModelProvider> provider = options.providers();
                         if (!provider) return Error{"orch.fullsong.provider", "the provider factory returned nothing"};
-                        SharedBudgetProvider guarded(*provider, shared, options.inputTokenEstimate);
+                        // MG-611/MG-179: requests carry the song's tracks so a privacy layer withholds their names.
+                        ai::SongScopedProvider scopedProvider(*provider, b.envelope.score);
+                        SharedBudgetProvider guarded(scopedProvider, shared, options.inputTokenEstimate);
                         std::vector<std::string> issues;
                         Json last;
                         for (int attempt = 0; attempt <= options.maxRepairs; ++attempt) {

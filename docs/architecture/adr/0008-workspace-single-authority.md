@@ -5,7 +5,7 @@ Accepted (2026-11-30, MG-336)
 
 ## Context
 Round 3 moved the song into one workspace database owned by the workspace service (ADR R3-0001,
-docs/round3/adr/0001-workspace.md). The studio document, MGL editor, workbench, composer session, workspace command line,
+docs/lab/engineering/rounds/round3/adr/0001-workspace.md). The studio document, MGL editor, workbench, composer session, workspace command line,
 legacy import and the assistant host (MCP) all change music, and each must do so through the service's single
 compare-and-commit path; a second code path that writes versions would bring back the stale-overwrite class the
 workspace removes. The new modules (workspace contracts, piano-roll and timeline models, the Qt Sql storage adapter
@@ -23,7 +23,7 @@ run in every gate are a form of fitness function: an automated, objective test o
   head, revision and checkpoint records). Every other component submits changes through the service.
 - Only the storage adapter, the studio document and the workspace command-line programs open workspace databases or
   project locks.
-- Every edit path is listed in docs/round3/architecture/edit-paths.md and checked against the tree by
+- Every edit path is listed in docs/lab/engineering/rounds/round3/architecture/edit-paths.md and checked against the tree by
   scripts/edit_paths_check.py (CTest governance.edit_paths).
 
 ## Consequences

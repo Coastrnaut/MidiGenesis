@@ -79,7 +79,7 @@ def build_template(dst: Path):
     ledger = {"schema": "midigenesis.ledger", "version": 1, "updated_utc": "2026-12-01T00:00:00+00:00",
               "features": feats}
     (dst / ".autonomy" / "ledger.json").write_text(json.dumps(ledger, indent=1), encoding="utf-8", newline="\n")
-    perf = dst / "docs" / "round3" / "performance"
+    perf = dst / "docs" / "lab" / "engineering" / "rounds" / "round3" / "performance"
     perf.mkdir(parents=True)
     (perf / "gate-manifest.json").write_text(json.dumps({"schema": "mg.performance.gate.manifest.v1", "metrics": [],
                                                          "blockers": []}), encoding="utf-8", newline="\n")
@@ -92,7 +92,7 @@ def build_template(dst: Path):
     wf = dst / ".github" / "workflows"
     wf.mkdir(parents=True)
     (wf / "windows-ci.yml").write_text(WORKFLOW, encoding="utf-8", newline="\n")
-    lic = dst / "docs" / "licenses"
+    lic = dst / "docs" / "lab" / "engineering" / "licenses-review"
     lic.mkdir(parents=True)
     (lic / "packaging-review.md").write_text(PACKAGING, encoding="utf-8", newline="\n")
     git(dst, "add", "-A")
@@ -146,7 +146,7 @@ class ReleaseReadinessTest(unittest.TestCase):
         self.save()
         r = self.run_tool("write")
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-        return json.loads((self.repo / "docs" / "release" / "release-readiness.json").read_text(encoding="utf-8"))
+        return json.loads((self.repo / "docs" / "lab" / "engineering" / "release" / "release-readiness.json").read_text(encoding="utf-8"))
 
     def assertRejected(self, rule, ident, *needles):
         r, out = self.verify()
@@ -198,7 +198,7 @@ class ReleaseReadinessTest(unittest.TestCase):
         self.assertIn(": no-go", self.area_line(out, "journeys"))
 
     def test_performance_blocker_is_no_go(self):
-        p = self.repo / "docs" / "round3" / "performance" / "gate-manifest.json"
+        p = self.repo / "docs" / "lab" / "engineering" / "rounds" / "round3" / "performance" / "gate-manifest.json"
         m = json.loads(p.read_text(encoding="utf-8"))
         m["blockers"] = ["No designated reference host: the 16.7 ms target cannot be claimed."]
         p.write_text(json.dumps(m), encoding="utf-8")
@@ -269,7 +269,7 @@ class ReleaseReadinessTest(unittest.TestCase):
         self.assertEqual(r.returncode, 2, r.stdout + r.stderr)
 
     def test_unreadable_manifest_is_input_error(self):
-        (self.repo / "docs" / "round3" / "performance" / "gate-manifest.json").write_text("{", encoding="utf-8")
+        (self.repo / "docs" / "lab" / "engineering" / "rounds" / "round3" / "performance" / "gate-manifest.json").write_text("{", encoding="utf-8")
         self.save()
         r = self.run_tool("verify")
         self.assertEqual(r.returncode, 2, r.stdout + r.stderr)
@@ -358,7 +358,7 @@ class ReleaseReadinessTest(unittest.TestCase):
         self.assertIn("OD-3", json.dumps(lic))
 
     def test_wrapped_owner_decision_bullet(self):
-        p = self.repo / "docs" / "licenses" / "packaging-review.md"
+        p = self.repo / "docs" / "lab" / "engineering" / "licenses-review" / "packaging-review.md"
         p.write_text(PACKAGING.replace("completeness: stays open.",
                                        "completeness: confirm the page\n  covers the deployed modules; stays open.\n"
                                        "  Options: ship pages or accept on counsel advice."), encoding="utf-8")
@@ -369,7 +369,7 @@ class ReleaseReadinessTest(unittest.TestCase):
         self.assertEqual(len(rep["owner_decisions"]["open"]), 1)
 
     def test_missing_packaging_review_is_input_error(self):
-        (self.repo / "docs" / "licenses" / "packaging-review.md").unlink()
+        (self.repo / "docs" / "lab" / "engineering" / "licenses-review" / "packaging-review.md").unlink()
         self.save()
         self.assertEqual(self.run_tool("verify").returncode, 2)
 
@@ -379,7 +379,7 @@ class ReleaseReadinessTest(unittest.TestCase):
         r = self.run_tool("check")
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         self.assertIn("release readiness report: OK", r.stdout)
-        md = (self.repo / "docs" / "release" / "release-readiness.md").read_text(encoding="utf-8")
+        md = (self.repo / "docs" / "lab" / "engineering" / "release" / "release-readiness.md").read_text(encoding="utf-8")
         self.assertIn("HOLD", md)
         self.f("MG-560").update(state="pending", checks=[])
         self.d["updated_utc"] = "2026-12-02T00:00:00+00:00"

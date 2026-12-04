@@ -554,7 +554,7 @@ ModelManager::ModelManager(const QString& settingsFile, QWidget* parent,
         connect(sb, &QSpinBox::valueChanged, this, [this] { setLimits({maxTokens_->value(), timeout_->value(), maxRequests_->value()}); });
     capabilities_ = new QLabel(this);
     capabilities_->setObjectName("providerCapabilities");
-    capabilities_->setAccessibleName(tr("Provider capabilities"));
+    capabilities_->setAccessibleName(tr("Declared provider capabilities (not probed)"));
     capabilities_->setWordWrap(true);
     providerStatus_ = new QLabel(this);
     providerStatus_->setObjectName("providerStatus");

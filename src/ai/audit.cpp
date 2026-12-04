@@ -2,6 +2,8 @@
 // Core module: no Qt, no network, no I/O.
 #include "midigenesis/ai/audit.h"
 
+#include <chrono>
+
 #include "midigenesis/core/project.h"
 
 namespace mg::ai {
@@ -79,11 +81,13 @@ Json auditToJson(const SessionAudit& a) {
                      {"response_hash", Json(r.responseHash)},
                      {"tools", Json(tools)},
                      {"stop_reason", Json(r.stopReason)},
+                     {"stop_reason_raw", Json(r.stopReasonRaw)},
                      {"failure_code", Json(r.failureCode)},
                      {"failure_kind", Json(r.failureKind)},
                      {"failure_status", Json(r.failureStatus)},
                      {"request_id", Json(r.requestId)},
                      {"usage", usageJson(r.usage)}};
+        if (r.latencyMs) o["latency_ms"] = Json(*r.latencyMs);  // unknown latency (format 1) is omitted, never 0
         if (r.transcript) {
             const auto& t = *r.transcript;
             o["transcript"] = Json(JsonObject{{"request", Json(t.request)},
@@ -93,6 +97,7 @@ Json auditToJson(const SessionAudit& a) {
                                               {"usage", usageJson(t.usage)},
                                               {"redaction_altered", Json(t.redactionAltered)}});
         }
+        if (!r.requestedModel.empty()) o["requested_model"] = Json(r.requestedModel);
         records.push_back(Json(o));
     }
     return Json(JsonObject{{"version", Json(a.version)},
@@ -139,12 +144,15 @@ Result<SessionAudit> auditFromJson(const Json& j) {
         r.providerKind = v["provider_kind"].asString();
         r.mock = v["mock"].asBool();
         r.model = v["model"].asString();
+        if (v["requested_model"].isString()) r.requestedModel = v["requested_model"].asString();
         r.schemaHash = v["schema_hash"].asString();
         r.requestHash = v["request_hash"].asString();
         r.responseHash = v["response_hash"].asString();
         if (v["tools"].isArray())
             for (const auto& t : v["tools"].asArray()) r.tools.push_back(t.asString());
         r.stopReason = v["stop_reason"].asString();
+        r.stopReasonRaw = v["stop_reason_raw"].asString();  // absent in format 1: unknown (empty)
+        if (v.contains("latency_ms") && v["latency_ms"].isNumber()) r.latencyMs = v["latency_ms"].asInt();
         r.failureCode = v["failure_code"].asString();
         r.failureKind = v["failure_kind"].asString();
         r.failureStatus = static_cast<int>(v["failure_status"].asInt());
@@ -178,7 +186,9 @@ RecordingProvider::RecordingProvider(ModelProvider& inner, SessionAudit& audit, 
 }
 
 StructuredResponse RecordingProvider::send(const StructuredRequest& req) {
+    const auto t0 = std::chrono::steady_clock::now();
     auto r = inner_.send(req);
+    const auto latency = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - t0).count();
     ++seq_;
     if (audit_.records.size() >= kMaxAuditRecords) {
         ++audit_.overflow;
@@ -190,10 +200,13 @@ StructuredResponse RecordingProvider::send(const StructuredRequest& req) {
     rec.providerKind = providerKindName(inner_.capabilities().kind);
     rec.mock = inner_.isMock() || r.isMock;
     rec.model = r.model.empty() ? req.model : r.model;
+    if (!r.model.empty() && !req.model.empty() && r.model != req.model) rec.requestedModel = req.model;  // served != requested
     rec.schemaHash = requestSchemaHash(req);
     rec.requestHash = requestHash(req);
     for (const auto& t : req.tools) rec.tools.push_back(t.name);
     rec.stopReason = stopReasonName(r.stopReason);
+    rec.stopReasonRaw = r.stopReasonRaw;
+    rec.latencyMs = static_cast<std::int64_t>(latency);
     rec.usage = r.usage;
     rec.requestId = scrubId(r.requestId);
     if (r.ok) {
@@ -254,7 +267,7 @@ StructuredResponse ReplayProvider::send(const StructuredRequest& req) {
     out.isMock = true;
     out.model = rec.model;
     out.usage = t.usage;
-    out.stopReasonRaw = t.stopReason;
+    out.stopReasonRaw = rec.stopReasonRaw.empty() ? t.stopReason : rec.stopReasonRaw;
     out.stopReason = parseStopReason(t.stopReason);
     if (!rec.failureCode.empty()) {
         FailureKind kind = FailureKind::InvalidRequest;  // unknown recorded kinds replay as invalid_request

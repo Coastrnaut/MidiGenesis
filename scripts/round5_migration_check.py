@@ -3,15 +3,15 @@
 
 Proves that the Round 5 activation kept the cumulative plan and ledger consistent, before and after the lead's
 `python scripts/ledger.py extend --round 5`:
-  * docs/archive/autocreator-round4.md is byte-identical to autocreator.md at the Round 4 plan revision 9c033419 (git
+  * docs/lab/engineering/rounds/archive/autocreator-round4.md is byte-identical to autocreator.md at the Round 4 plan revision 9c033419 (git
     stores both with LF; a Windows checkout with CRLF compares equal after newline normalization);
   * the five plan documents (round 1, 2, 3, 4 archives and the active autocreator.md) define MG-001..MG-643 once each,
     each in its own range, each with a dependency line; the active plan's feature index has one row per Round 5 ID
     whose name equals the entry heading;
   * every Round 5 entry (heading, dependency line, prompt block, post-gate line, phase) equals the owner's plan
-    docs/round5/round5-plan.md after normalizing the heading separator ("-" to the cumulative em dash), and the owner
+    docs/lab/engineering/rounds/round5/round5-plan.md after normalizing the heading separator ("-" to the cumulative em dash), and the owner
     plan holds exactly the 32 entries;
-  * the provenance manifest docs/round5/ledger-append.json has counts 611/32/643 and 32 pending records equal to the
+  * the provenance manifest docs/lab/engineering/rounds/round5/ledger-append.json has counts 611/32/643 and 32 pending records equal to the
     plan's identity fields;
   * the ledger is either pre-extend (exactly MG-001..MG-611, `round4` declared, no `round5` block) or extended
     (`round5` block valid, MG-001..MG-643, the 611 prior records unchanged against the ledger at
@@ -39,14 +39,14 @@ import round3_migration_check as rmc  # noqa: E402  (independent of ledger.py; s
 import round4_migration_check as r4m  # noqa: E402  (owner-plan normalization and entry blocks)
 
 ROUND4_SOURCE_REV = "9c033419bb86b5fd39d602dc07354ea3ec207d20"
-ARCHIVE = "docs/archive/autocreator-round4.md"
-OWNER_PLAN = "docs/round5/round5-plan.md"
-MANIFEST = "docs/round5/ledger-append.json"
+ARCHIVE = "docs/lab/engineering/rounds/archive/autocreator-round4.md"
+OWNER_PLAN = "docs/lab/engineering/rounds/round5/round5-plan.md"
+MANIFEST = "docs/lab/engineering/rounds/round5/ledger-append.json"
 MANIFEST_FORMAT = "midigenesis.round5.ledger_append_provenance"
 HIST, NEW, FIRST = 611, 32, 612
 TOTAL = HIST + NEW
-DEFAULT_PLANS = (("round1", "docs/archive/autocreator-round1.md"), ("round2", "docs/archive/autocreator-round2.md"),
-                 ("round3", "docs/archive/autocreator-round3.md"), ("round4", ARCHIVE), ("active", "autocreator.md"))
+DEFAULT_PLANS = (("round1", "docs/lab/engineering/rounds/archive/autocreator-round1.md"), ("round2", "docs/lab/engineering/rounds/archive/autocreator-round2.md"),
+                 ("round3", "docs/lab/engineering/rounds/archive/autocreator-round3.md"), ("round4", ARCHIVE), ("active", "docs/lab/engineering/autocreator.md"))
 DOC_RANGES = {"round1": (1, 136), "round2": (137, 301), "round3": (302, 581), "round4": (582, 611),
               "active": (FIRST, TOTAL)}
 BLOCK = {"baseline_count": HIST, "new_count": NEW, "plan": "autocreator.md", "historical_plan": ARCHIVE,

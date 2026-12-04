@@ -129,7 +129,7 @@ Result<RankingResult> rankCandidates(const std::vector<RankCandidate>& candidate
                 if (!std::isinf(rc[mem[t]].crowding)) rc[mem[t]].crowding += *rc[mem[t + 1]].objectiveValues[k] - *rc[mem[t - 1]].objectiveValues[k];
         }
     }
-    // order: front, preference score (none last), crowding, id
+    // order (kRankingOrder): front, preference score (none last), crowding only as the tie-break of equal scores, id
     std::vector<RankedCandidate> sorted = rc;
     std::sort(sorted.begin(), sorted.end(), [](const RankedCandidate& a, const RankedCandidate& b) {
         if (a.front != b.front) return a.front < b.front;
@@ -204,6 +204,7 @@ std::string rankingJson(const RankingResult& r, const RankingOptions& o) {
     Json root = Json::object();
     root[std::string("schema")] = kRankingSchemaVersion;
     root[std::string("policy")] = unknownPolicyName(r.policy);
+    root[std::string("order")] = kRankingOrder;
     root[std::string("note")] = r.note;
     JsonArray objs;
     for (const auto& ob : o.objectives) {

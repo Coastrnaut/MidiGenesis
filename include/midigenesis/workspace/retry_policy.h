@@ -2,9 +2,10 @@
 // Retry policy (MG-372). Contract: specs/372-mg-372-retry-policy/contracts/retry-policy.md; rules:
 // specs/372-mg-372-retry-policy/data-model.md; decision basis: autocreator.md sections 5 and 6 ("explicit retry
 // authorization, no hidden duplicate charges"; a crash or ambiguous outcome around dispatch is uncertain).
-// - classifyFailure: every provider failure has exactly one class. Transient (500/502/503, 408, an unresolvable host
-//   name before sending) may be retried automatically a bounded number of times; ambiguous (client timeouts, 504,
-//   network errors after the dispatch mark, streams that ended early) goes to the MG-341 decision of the person; paused
+// - classifyFailure: every provider failure has exactly one class. Transient (only an unresolvable host name before
+//   sending: proven unsent) may be retried automatically a bounded number of times; ambiguous (500/502/503, 408, client
+//   timeouts, 504, network errors after the dispatch mark, streams that ended early: the request may have been processed)
+//   is never resent automatically and goes to the MG-341 decision of the person (owner rule 2026-12-03); paused
 //   (429, spend limits, 529; the single MG-493 rule) waits for the person's MG-493 choice; everything else is permanent;
 //   cancellation stops.
 // - RetryPolicy records each failure and its decision durably before anything else, and every retry is a NEW attempt

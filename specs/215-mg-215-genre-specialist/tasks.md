@@ -55,3 +55,10 @@ MVP = US1 + US3 (explicit targets and transparent exceptions); then selection, a
 ## Phase 9: Convergence
 
 - [X] T014 Record src/orchestration/specialist_util.cpp (planDryRun compiles a plan that changes tempo, PPQ or meter fresh, as MG-202 staging does; the lock invariant still applies) as a touch-point in specs/215-mg-215-genre-specialist/plan.md per plan: project structure (unrequested)
+
+## Follow-up: soft ranges (research mismatch item 5, 2026-12-03)
+
+Defect fix after the gate; spec.md and plan.md are left unchanged (gated evidence). Clarifications Q "How is each core
+target measured?" describes tempo and harmonic rhythm as hard ranges; the implementation now treats them as soft.
+
+- [X] T015 Soft range targets: tempo and harmonic rhythm outside their range report `deviation` (relative distance, `gen::rangeDeviation`) and `penalty` (`gen::softRangePenalty`, full at 25%); the profile score gives a missed range target 1 - penalty credit; the finding is info up to 10% (`gen::kSoftRangeWarnDeviation`) and a warning beyond; the AI constraint parser and composeSong use the same helpers; test `test_orch_genre::softTempoRange`; docs/orchestration/genre-specialist.md "Soft ranges"

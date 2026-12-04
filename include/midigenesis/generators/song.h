@@ -36,6 +36,17 @@ struct GenrePreset {
 const std::vector<GenrePreset>& genrePresets();
 Result<GenrePreset> findPreset(const std::string& id);
 
+// Soft style ranges (research mismatch item 5). Preset ranges (tempo, harmonic rhythm) are conventions, never hard
+// limits: a value outside a range is graded by its relative distance from the nearest bound, never rejected.
+// rangeDeviation: 0 inside [low, high]; (low - v) / low below; (v - high) / high above (absolute distance when the
+// bound is <= 0). softRangePenalty: min(1, deviation / kSoftRangeFullDeviation), so 25% outside costs a full target.
+// Checks report a note up to kSoftRangeWarnDeviation (10%, the AI constraint parser's band) and a warning beyond.
+inline constexpr double kSoftRangeWarnDeviation = 0.10;
+inline constexpr double kSoftRangeFullDeviation = 0.25;
+double rangeDeviation(double value, double low, double high);
+double softRangePenalty(double deviation);
+double tempoRangeDeviation(const GenrePreset& preset, double bpm);
+
 struct ComposeRequest {
     std::string title = "Untitled";
     std::string preset = "progressive_trance";
@@ -46,6 +57,9 @@ struct ComposeRequest {
     std::vector<FormSection> sections;       // explicit sections (override form) e.g. from an AI plan
     std::vector<TrackRole> roles;            // empty = all preset roles; roles outside the preset need a strategyOverride
     std::map<TrackRole, std::string> strategyOverride;
+    // MG-621 amendment 2026-12-03 (second): engine parameter values per role, set by AI-authored requests (the one-step
+    // plan sets chord_snap = 1 on the lead). A value is passed only when the role's engine declares that parameter.
+    std::map<TrackRole, std::map<std::string, double>> roleParams;
     std::uint64_t seed = 1;
     bool humanize = true;
 };

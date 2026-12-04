@@ -2,7 +2,7 @@
 """MG-551 performance gate: compare a benchmark run with the recorded baselines and the section 7 targets.
 
 Usage:
-  python -I scripts/performance_gate.py run RUN_DIR [--manifest docs/round3/performance/gate-manifest.json]
+  python -I scripts/performance_gate.py run RUN_DIR [--manifest docs/lab/engineering/rounds/round3/performance/gate-manifest.json]
       extract every manifest metric from the reports in RUN_DIR, write RUN_DIR/gate.json and RUN_DIR/gate.md
   python -I scripts/performance_gate.py check GATE_JSON [--manifest ...]
       validate a gate summary (host metadata, every manifest metric present, target claims carry values)
@@ -21,7 +21,7 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-DEFAULT_MANIFEST = HERE.parent / "docs" / "round3" / "performance" / "gate-manifest.json"
+DEFAULT_MANIFEST = HERE.parent / "docs" / "lab" / "engineering" / "rounds" / "round3" / "performance" / "gate-manifest.json"
 SCHEMA = "mg.performance.gate.v1"
 MIB = 1024 * 1024
 PERSONAL = re.compile(r"(?i)([a-z]:\\users\\|/home/|/users/[^/]+/|[\w.+-]+@[\w-]+\.[\w.]+)")

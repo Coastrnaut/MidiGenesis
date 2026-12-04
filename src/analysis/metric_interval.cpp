@@ -1,7 +1,7 @@
 // MG-259 interval descriptors. Monophonic policy (documented, identical to the baseline melody metrics; MG-617):
 // the melody line merges all Lead-role tracks, else all non-bass theme tracks, else the non-empty pitched track with
 // the highest mean pitch; it is monophonized by keeping the highest note per onset. Intervals iv[k] = pitch[k+1] - pitch[k] in semitones.
-// Each metric is distinct from the baseline melody metrics (see docs/metrics/round2-families.md).
+// Each metric is distinct from the baseline melody metrics (see docs/lab/engineering/metrics-studies/round2-families.md).
 #include <algorithm>
 #include <cmath>
 #include <map>

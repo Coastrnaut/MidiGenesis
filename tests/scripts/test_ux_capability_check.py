@@ -17,10 +17,10 @@ class CapabilityMapTests(unittest.TestCase):
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp(prefix="mg309_"))
         shutil.copytree(ROOT / "src" / "gui", self.tmp / "src" / "gui")
-        ux = self.tmp / "docs" / "round3" / "ux"
+        ux = self.tmp / "docs" / "lab" / "engineering" / "rounds" / "round3" / "ux"
         ux.mkdir(parents=True)
         for name in ("capability-map.md", "information-architecture.md"):
-            shutil.copy(ROOT / "docs" / "round3" / "ux" / name, ux / name)
+            shutil.copy(ROOT / "docs" / "lab" / "engineering" / "rounds" / "round3" / "ux" / name, ux / name)
         self.map = ux / "capability-map.md"
         self.ia = ux / "information-architecture.md"
 
@@ -136,16 +136,16 @@ class CapabilityMapTests(unittest.TestCase):
 
     def test_inventory_name_unmapped(self):
         inv = {"docks": [{"objectName": "dockTracks"}], "items": [{"objectName": "mg302OnlyWidget"}]}
-        (self.tmp / "docs" / "round3" / "ux" / "baseline-inventory.json").write_text(json.dumps(inv), encoding="utf-8")
+        (self.tmp / "docs" / "lab" / "engineering" / "rounds" / "round3" / "ux" / "baseline-inventory.json").write_text(json.dumps(inv), encoding="utf-8")
         self.assertFails("ERROR inventory mg302OnlyWidget")
 
     def test_inventory_unreadable(self):
-        (self.tmp / "docs" / "round3" / "ux" / "baseline-inventory.json").write_text("{not json", encoding="utf-8")
+        (self.tmp / "docs" / "lab" / "engineering" / "rounds" / "round3" / "ux" / "baseline-inventory.json").write_text("{not json", encoding="utf-8")
         self.assertFails("ERROR inventory baseline-inventory.json")
 
     def test_inventory_present_and_mapped(self):
         inv = {"items": [{"objectName": "dockTracks"}, {"objectName": "generatorParam_density"}]}
-        (self.tmp / "docs" / "round3" / "ux" / "baseline-inventory.json").write_text(json.dumps(inv), encoding="utf-8")
+        (self.tmp / "docs" / "lab" / "engineering" / "rounds" / "round3" / "ux" / "baseline-inventory.json").write_text(json.dumps(inv), encoding="utf-8")
         rc, out = self.run_check()
         self.assertEqual(rc, 0, out)
         self.assertIn("MG-302 cross-check: 2 inventory names checked", out)

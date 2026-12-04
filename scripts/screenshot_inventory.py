@@ -8,8 +8,8 @@ Usage:
       and restores them from the export if anything changed. PNGs go to DIR (outside git).
   python -I scripts/screenshot_inventory.py build --raw DIR --evidence DIR [--feature MG-302|MG-609] [--budget-bytes N]
       Writes DIR/manifest.json (every capture with name, size, SHA-256, window/state, theme, DPI; the cross-check against
-      docs/round3/ux/inventory.json with a recorded reason for each uncaptured item; for MG-609 also the cross-check
-      against docs/round4/ux/ia-catalogue.json and the 18 Round 4 surfaces) and copies the PNGs that fit the budget (all
+      docs/lab/engineering/rounds/round3/ux/inventory.json with a recorded reason for each uncaptured item; for MG-609 also the cross-check
+      against docs/lab/engineering/rounds/round4/ux/ia-catalogue.json and the 18 Round 4 surfaces) and copies the PNGs that fit the budget (all
       when they fit, else a representative set). MG-609 also writes a README.md template when none exists.
   python -I scripts/screenshot_inventory.py check [--manifest PATH] [--feature MG-302|MG-609]
       CTest governance.screenshot_inventory: the latest MG-302 manifest and, when present, the latest MG-609 manifest
@@ -42,8 +42,8 @@ import zlib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-INVENTORY = ROOT / "docs" / "round3" / "ux" / "inventory.json"
-CATALOGUE = ROOT / "docs" / "round4" / "ux" / "ia-catalogue.json"
+INVENTORY = ROOT / "docs" / "lab" / "engineering" / "rounds" / "round3" / "ux" / "inventory.json"
+CATALOGUE = ROOT / "docs" / "lab" / "engineering" / "rounds" / "round4" / "ux" / "ia-catalogue.json"
 EVIDENCE = {"MG-302": ROOT / ".autonomy" / "evidence" / "MG-302", "MG-609": ROOT / ".autonomy" / "evidence" / "MG-609"}
 REVIEW = {"MG-302": "owner-pending (MG-431)", "MG-609": "owner-pending (MG-609)"}
 BUDGET = 5_000_000
@@ -95,6 +95,7 @@ REASONS = {
     "dialog:HistorySearchDialog": "needs an attached song workspace with history",
     "dialog:MergeDialog": "needs a second branch to merge from",
     "dialog:StorageDialog": "needs an attached song workspace",
+    "dialog:RegisterPlannerDialog": "added by MG-638 after the latest native capture run; recorded at the next native re-capture",
     "dialog:TranscriptControlsDialog": "Tools > Transcripts was triggered in both shells; the transcript store was not connected in this run (status message: no workspace project is open), so the dialog did not open",
 }
 
@@ -319,8 +320,8 @@ owner's agreement. The run may have used Remote Desktop; the screen, DPI and `re
   memory); nothing was contacted.
 - The MG-302 passes (classic and Studio 2.0 windows, docks and reachable dialogs) ran in the same capture.
 - Every shot: name, size, SHA-256, window/state, theme and DPI in `manifest.json`; PNGs within the 5 MB budget are
-  committed here, the rest are identified by hash only. Coverage against docs/round3/ux/inventory.json and
-  docs/round4/ux/ia-catalogue.json gives a reason for everything not captured.
+  committed here, the rest are identified by hash only. Coverage against docs/lab/engineering/rounds/round3/ux/inventory.json and
+  docs/lab/engineering/rounds/round4/ux/ia-catalogue.json gives a reason for everything not captured.
 - Owner visual review: owner-pending (MG-609). No human or owner result is recorded here.
 """
 

@@ -37,7 +37,7 @@ class EditPathsTest(unittest.TestCase):
         self.root = Path(tempfile.mkdtemp(prefix="mg_edit_paths_"))
         self.write("src/workspace/service.cpp", SERVICE)
         self.write("src/workspace/document_bridge.cpp", "Result<X> DocumentBridge::edit() {}\nResult<X> DocumentBridge::undo() {}\n")
-        self.write("docs/round3/architecture/edit-paths.md", INVENTORY)
+        self.write("docs/lab/engineering/rounds/round3/architecture/edit-paths.md", INVENTORY)
 
     def tearDown(self):
         shutil.rmtree(self.root, ignore_errors=True)
@@ -61,7 +61,7 @@ class EditPathsTest(unittest.TestCase):
         self.assertIn("edit_paths_check: OK (2 paths, 2 change kinds)", r.stdout)
 
     def test_missing_file(self):
-        self.write("docs/round3/architecture/edit-paths.md", INVENTORY + "| manual_edit | Gone | src/gui/gone.cpp | gone | commit | user |\n")
+        self.write("docs/lab/engineering/rounds/round3/architecture/edit-paths.md", INVENTORY + "| manual_edit | Gone | src/gui/gone.cpp | gone | commit | user |\n")
         self.assertFails("src/gui/gone.cpp")
 
     def test_missing_symbol(self):
@@ -69,7 +69,7 @@ class EditPathsTest(unittest.TestCase):
         self.assertFails("DocumentBridge::undo")
 
     def test_unknown_operation(self):
-        self.write("docs/round3/architecture/edit-paths.md", INVENTORY.replace("| restore |", "| rewrite |"))
+        self.write("docs/lab/engineering/rounds/round3/architecture/edit-paths.md", INVENTORY.replace("| restore |", "| rewrite |"))
         self.assertFails("rewrite")
 
     def test_uncovered_change_kind(self):

@@ -151,6 +151,8 @@ private slots:
         QCOMPARE(hist[0].record.sequence, std::uint64_t(3));
         QCOMPARE(hist[2].record.sequence, std::uint64_t(1));
         QCOMPARE(hist[0].record.parents.front(), hist[1].record.id);
+        for (const auto& h : hist)  // research mismatch item 8: the engine version of every revision survives the reopen
+            QVERIFY(h.record.engineVersion && *h.record.engineVersion == std::string(kEngineVersion));
         auto branches = svc->branches().value();
         QCOMPARE(branches.size(), std::size_t(2));
         QCOMPARE(branches[1].name, std::string("idea"));
@@ -386,6 +388,43 @@ private slots:
     }
 
     // MG-340: a workspace written before migration 0005 (schema v4) is upgraded in place on open; its versions survive.
+    // Research mismatch item 8 (C19-R1): a schema-8 workspace (revisions without an engine version) upgrades in place;
+    // its revisions load with an unknown engine version, the head token is unchanged and the next commit records this
+    // build's engine version.
+    void schemaEightRevisionsLoadWithUnknownEngineVersion() {
+        QTemporaryDir dir;
+        std::string head;
+        {
+            auto store = SqliteWorkspaceStore::open(utf8(dbPath(dir)));
+            QVERIFY(store.ok());
+            auto svc = WorkspaceService::create(*store.value(), "schema 8 song");
+            QVERIFY(svc.ok());
+            QVERIFY(svc->commit(change(svc->snapshot("main").value(), scoreWith(1)), Actor::user()).ok());
+            head = svc->snapshot("main").value().token.str();
+        }
+        {  // Turn the file back into a schema-8 workspace (test-only tampering through a separate connection).
+            Raw raw(dbPath(dir));
+            QVERIFY(raw.exec(QStringLiteral("ALTER TABLE revisions DROP COLUMN engine_version")));
+            QVERIFY(raw.exec(QStringLiteral("DELETE FROM schema_migrations WHERE version > 8")));
+            QVERIFY(raw.exec(QStringLiteral("PRAGMA user_version = 8")));
+        }
+        auto store = SqliteWorkspaceStore::open(utf8(dbPath(dir)));
+        QVERIFY2(store.ok(), store.ok() ? "" : store.error().message.c_str());
+        QCOMPARE(store.value()->diagnostics()->userVersion, kSchemaVersion);
+        auto svc = WorkspaceService::open(*store.value());
+        QVERIFY(svc.ok());
+        auto snap = svc->snapshot("main").value();
+        QCOMPARE(snap.token.str(), head);
+        QVERIFY(!snap.revision.engineVersion.has_value());
+        auto hist = svc->history("main", 10).value();
+        QCOMPARE(hist.size(), std::size_t(2));
+        for (const auto& h : hist) QVERIFY(!h.record.engineVersion.has_value());
+        QVERIFY(svc->commit(change(snap, scoreWith(2)), Actor::user()).ok());
+        auto next = svc->snapshot("main").value();
+        QVERIFY(next.revision.engineVersion && *next.revision.engineVersion == std::string(kEngineVersion));
+        QVERIFY(store.value()->integrityProblems().value().empty());
+    }
+
     void upgradesVersionFourWorkspaceInPlace() {
         QTemporaryDir dir;
         std::string head;
@@ -400,6 +439,7 @@ private slots:
         {  // Turn the file back into a schema-4 workspace (test-only tampering through a separate connection).
             Raw raw(dbPath(dir));
             QVERIFY(raw.exec(QStringLiteral("DROP TABLE request_journal")));
+            QVERIFY(raw.exec(QStringLiteral("ALTER TABLE revisions DROP COLUMN engine_version")));  // 0009 (research item 8)
             QVERIFY(raw.exec(QStringLiteral("DROP TABLE prompt_history")));  // MG-450 (0008)
             for (const char* idx : {"checkpoints_branch_created", "events_kind", "proposals_status", "decisions_created"})  // MG-546 (0007)
                 QVERIFY(raw.exec(QStringLiteral("DROP INDEX %1").arg(QLatin1String(idx))));
@@ -421,6 +461,7 @@ private slots:
         {
             Raw raw(dbPath(dir2));
             QVERIFY(raw.exec(QStringLiteral("DROP TABLE request_journal")));
+            QVERIFY(raw.exec(QStringLiteral("ALTER TABLE revisions DROP COLUMN engine_version")));  // 0009 (research item 8)
             QVERIFY(raw.exec(QStringLiteral("DROP TABLE prompt_history")));  // MG-450 (0008)
             for (const char* idx : {"checkpoints_branch_created", "events_kind", "proposals_status", "decisions_created"})  // MG-546 (0007)
                 QVERIFY(raw.exec(QStringLiteral("DROP INDEX %1").arg(QLatin1String(idx))));

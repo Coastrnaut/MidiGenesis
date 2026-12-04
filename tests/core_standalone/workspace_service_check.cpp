@@ -96,6 +96,31 @@ int checkCommitStaleAndHistory() {
     CHECK(head.revision.id == c1->revision && head.revision.parents.size() == 1 && head.revision.parents[0] == base.revision.id);
     CHECK(mg::toJson(head.envelope.score).dump() == mg::toJson(scoreWith(0)).dump());
     CHECK(head.revision.author == "user" && head.revision.reason == "edit");
+    // Research mismatch item 8 (C19-R1): every revision records the engine version that produced it, the root too.
+    CHECK(head.revision.engineVersion && *head.revision.engineVersion == mg::ws::kEngineVersion);
+    CHECK(base.revision.engineVersion && *base.revision.engineVersion == mg::ws::kEngineVersion);
+    CHECK(mg::ws::kEngineVersion.size() <= mg::ws::kMaxEngineVersionBytes);
+    {  // A revision stored without one (written before schema 9) reads back as unknown, and an oversized one is refused.
+        MemoryWorkspaceStore old;
+        auto o = WorkspaceService::create(old, "old").value();
+        auto snap = o.snapshot("main").value();
+        auto tx = old.write();
+        CHECK(tx.ok());
+        RevisionRecord legacy = snap.revision;
+        legacy.id = processIdGenerator().next<IdKind::Revision>().value();
+        legacy.sequence = 2;
+        legacy.parents = {snap.revision.id};
+        legacy.engineVersion.reset();
+        RevisionRecord oversized = legacy;
+        oversized.id = processIdGenerator().next<IdKind::Revision>().value();
+        oversized.sequence = 3;
+        oversized.engineVersion = std::string(mg::ws::kMaxEngineVersionBytes + 1, 'e');
+        CHECK(!tx.value()->insertRevision(oversized).ok());
+        CHECK(tx.value()->insertRevision(legacy).ok() && tx.value()->commit().ok());
+        auto rd = old.read();
+        auto got = rd.value()->revision(legacy.id);
+        CHECK(got.ok() && got.value() && !got.value()->engineVersion.has_value());
+    }
     // Malformed token.
     auto bad = change(head, scoreWith(1));
     bad.baseToken = "garbage";

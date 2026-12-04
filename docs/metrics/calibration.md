@@ -16,8 +16,8 @@ Consequences, stated plainly:
 - Bands describe these synthetic pieces, i.e. the project's own explicit stylistic assumptions made measurable.
   They are **not** statistics of real-world genres and say nothing about quality or listener preference.
 - No human ratings or listening data are used. Human evidence for the evaluation protocol
-  (`docs/protocol/human-evidence.json`) is pending and remains pending.
-- The protocol's sealed held-out prompt set (`docs/protocol/prompts/holdout.json`) is never read.
+  (`docs/lab/engineering/protocol/human-evidence.json`) is pending and remains pending.
+- The protocol's sealed held-out prompt set (`docs/lab/engineering/protocol/prompts/holdout.json`) is never read.
 - Callers can calibrate on any other labelled admissible set (`calibrateMetrics(refs)`).
 
 ## Method

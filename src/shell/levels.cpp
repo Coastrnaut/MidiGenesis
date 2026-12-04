@@ -24,7 +24,7 @@ Level minimumLevel(const ItemFacts& f) {
 
 bool visibleAt(const ItemFacts& f, Level l) { return l == Level::Professional || minimumLevel(f) == Level::Simple; }
 
-// Generated from docs/round4/ux/ia-catalogue.json by the rule above (retired items left out); core.shell_levels
+// Generated from docs/lab/engineering/rounds/round4/ux/ia-catalogue.json by the rule above (retired items left out); core.shell_levels
 // compares both tables with the catalogue, so a catalogue change fails CTest until they are updated.
 const std::vector<std::string_view>& simpleItems() {
     static const std::vector<std::string_view> s = {
@@ -97,6 +97,7 @@ const std::vector<std::string_view>& catalogueItems() {
         "action:actionCandidateDecisions", "action:actionSearchHistory", "action:actionCompose",
         "action:actionRegenerate", "action:actionMakeVariations", "action:actionExtensions",
         "action:actionTranscriptControls", "action:actionGenerateExtension", "action:actionStorageCleanup",
+        "action:actionRegisterPlanner",
         "action:actionCommandPalette", "action:actionKeyboardShortcuts", "action:actionPlay", "action:actionStop",
         "action:actionReturnToStart", "action:actionPreviousBar", "action:actionNextBar",
         "action:actionAnnouncePosition", "action:actionRecordArm", "action:actionRecord",
@@ -131,7 +132,8 @@ const std::vector<std::string_view>& catalogueItems() {
         "dialog:QMessageBox:Reset choices", "dialog:QMessageBox:Restore backup",
         "dialog:QMessageBox:Restore version", "dialog:QMessageBox:Send again",
         "dialog:QMessageBox:Start a new composer session", "dialog:QMessageBox:Unsaved changes",
-        "dialog:StorageDialog", "dialog:TranscriptControlsDialog", "dialog:QuickStartWizard",
+        "dialog:StorageDialog", "dialog:RegisterPlannerDialog", "dialog:TranscriptControlsDialog",
+        "dialog:QuickStartWizard",
         "dialog:TakeReviewDialog", "dialog:CommandPalette", "dialog:ProviderHandoffDialog",
         "action:actionStartScreen", "action:actionComposeWithAi", "action:actionConnectAi",
         "tab:dockComposer/ai_song", "area:aiActionKeys", "action:actionSettings", "dialog:SettingsWindow",

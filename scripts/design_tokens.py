@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""MG-312: design-token checker and contrast report for docs/round3/design.
+"""MG-312: design-token checker and contrast report for docs/lab/engineering/rounds/round3/design.
 
 Usage:
   python -I scripts/design_tokens.py check  [--root DIR]  # exit 0 ok, 1 defects, 2 unreadable
@@ -85,7 +85,7 @@ def delta_e(a, b):
 
 
 def paths(root):
-    d = Path(root) / "docs" / "round3" / "design"
+    d = Path(root) / "docs" / "lab" / "engineering" / "rounds" / "round3" / "design"
     return d / "tokens.json", d / "design-system.md", d / "icons"
 
 

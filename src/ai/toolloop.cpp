@@ -33,7 +33,7 @@ ToolLoopResult runToolLoop(ModelProvider& provider, StructuredRequest req, const
         return out;
     };
     const auto caps = provider.capabilities();
-    if (!caps.toolUse) return fail(FailureKind::Unsupported, "tool.unsupported", "this provider does not support tool use");
+    if (!caps.toolUse) return fail(FailureKind::Unsupported, "tool.unsupported", "this provider does not declare tool use support");
     // Definitions: unique valid names, object schemas, strict tools within the documented subset and limits.
     std::map<std::string, const ClientTool*> byName;
     int strictCount = 0, optional = 0, unions = 0;

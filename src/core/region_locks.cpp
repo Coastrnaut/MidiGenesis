@@ -224,12 +224,16 @@ std::vector<std::string> regionLockViolations(const Composition& before, const C
     }
     for (const auto& l : locks.value()) {
         if (exempted(exempt, l.id + "#" + regionLockDigest(l))) continue;
-        const bool changed = ((l.kinds & kRegionNotes) && protectedNotes(before, l) != protectedNotes(after, l)) ||
-                             ((l.kinds & kRegionControls) && protectedControls(before, l) != protectedControls(after, l)) ||
-                             ((l.kinds & kRegionChords) && protectedChords(before, l) != protectedChords(after, l));
-        if (changed) out.push_back("region:" + l.id);
+        if (regionMaterialChanged(before, after, l)) out.push_back("region:" + l.id);
     }
     return out;
+}
+
+bool regionMaterialChanged(const Composition& before, const Composition& after, const RegionLock& l) {
+    if (l.end <= l.start) return false;
+    return ((l.kinds & kRegionNotes) && protectedNotes(before, l) != protectedNotes(after, l)) ||
+           ((l.kinds & kRegionControls) && protectedControls(before, l) != protectedControls(after, l)) ||
+           ((l.kinds & kRegionChords) && protectedChords(before, l) != protectedChords(after, l));
 }
 
 std::string describeLockViolations(const Composition& before, const std::vector<std::string>& violations) {

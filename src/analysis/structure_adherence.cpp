@@ -1,7 +1,7 @@
 // MG-271 structure adherence (see structure_adherence.h). Sections are matched by order; every item carries a
 // hard/soft category and an exact region. Key estimates use the existing Krumhansl-Schmuckler estimator
-// (Krumhansl & Kessler 1982; Temperley 1999 on its limits) on the section's own notes, which is why the
-// estimate is soft and the declared key hard. Read-only; Qt-free.
+// (Krumhansl & Kessler 1982; Temperley 1999 on its limits) on the section's own notes only (KeyEvidence::NotesOnly:
+// no chord-map emphasis, and never the song's last chord), which is why the estimate is soft and the declared key hard. Read-only; Qt-free.
 #include "midigenesis/analysis/structure_adherence.h"
 
 #include <algorithm>
@@ -171,11 +171,15 @@ Result<StructureAdherenceReport> evaluateStructureAdherence(const StructureReque
                 for (const auto& n : t.notes) if (inRange(n, reg.startTick, reg.endTick)) { kept.push_back(n); if (pitched(t)) any = true; }
                 t.notes = std::move(kept);
             }
+            // Only the section's own chords (overlapping its tick range); the estimate itself reads notes only.
+            std::vector<ChordEvent> own;
+            for (const auto& ch : c.chords) if (ch.start < reg.endTick && ch.start + ch.duration > reg.startTick) own.push_back(ch);
+            part.chords = std::move(own);
             if (!any) add("section.key_estimate", false, false, keyText(*sr.key), "no pitched notes", reg);
             else {
-                auto est = estimateKey(part);
+                auto est = estimateKey(part, KeyEvidence::NotesOnly);
                 add("section.key_estimate", false, sameKey(est.key, *sr.key), keyText(*sr.key),
-                    keyText(est.key) + " (estimated, r = " + num(est.correlation) + ")", reg);
+                    keyText(est.key) + " (estimated from notes, r = " + num(est.correlation) + ")", reg);
             }
         }
     }

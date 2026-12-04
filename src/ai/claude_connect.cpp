@@ -267,6 +267,28 @@ ModelSelection selectBestAvailable(const std::vector<ListedClaudeModel>& models)
     return s;
 }
 
+ModelSelection selectPinnedModel(const std::vector<ListedClaudeModel>& models, std::string_view id) {
+    ModelSelection s;
+    const std::string_view want = trim(id);
+    if (want.empty()) {
+        s.reason = "no model is pinned";
+        return s;
+    }
+    for (const auto& m : models) {
+        if (m.id != want || m.lifecycle == "retired") continue;
+        s.found = true;
+        s.pinned = true;
+        s.model = m;
+        s.isOpus = modelLineOf(m) == ModelLine::Opus;
+        s.reason = "pinned model chosen in the settings (the newest-Opus selection is not used)";
+        return s;
+    }
+    s.reason = "the pinned model is not available to this key";
+    return s;
+}
+
+void ClaudeConnector::setPinnedModel(std::string id) { pinned_ = std::string(trim(id)); }
+
 std::string connectErrorName(ConnectErrorKind k) {
     switch (k) {
         case ConnectErrorKind::None: return "none";
@@ -282,6 +304,7 @@ std::string connectErrorName(ConnectErrorKind k) {
         case ConnectErrorKind::NoModels: return "no_models";
         case ConnectErrorKind::StoreFailed: return "store_failed";
         case ConnectErrorKind::Cancelled: return "cancelled";
+        case ConnectErrorKind::PinnedUnavailable: return "pinned_unavailable";
     }
     return "none";
 }
@@ -301,6 +324,9 @@ std::string connectErrorMessage(ConnectErrorKind k) {
         case ConnectErrorKind::NoModels: return "This key can use no Claude models. Check the key's workspace in the Claude Console.";
         case ConnectErrorKind::StoreFailed: return "The connection could not be saved securely (Windows Credential Manager or settings). Nothing was changed.";
         case ConnectErrorKind::Cancelled: return "Connecting was cancelled. Nothing was stored.";
+        case ConnectErrorKind::PinnedUnavailable:
+            return "The pinned model is not available to this key (not listed or retired). Nothing was stored and no other model was chosen. "
+                   "Pin another model, or clear the pin to use the newest Opus.";
     }
     return "";
 }
@@ -387,6 +413,15 @@ ValidationOutcome ClaudeConnector::validate(std::string_view key, bool consentAc
         out.error = makeConnectError(ConnectErrorKind::NoModels);
         return out;
     }
+    if (!pinned_.empty()) {
+        out.selection = selectPinnedModel(out.models, pinned_);
+        if (out.selection.found) {
+            out.ok = true;
+            return out;
+        }
+        out.error = makeConnectError(ConnectErrorKind::PinnedUnavailable, "(pinned: " + redacted(pinned_, k) + ")");
+        return out;
+    }
     out.selection = selectNewestOpus(out.models);
     if (out.selection.found) {
         out.ok = true;
@@ -431,9 +466,11 @@ ConnectResult ClaudeConnector::commit(std::string_view key, const ValidationOutc
     r.connected = true;
     r.model = m;
     r.isOpus = v.selection.isOpus;
+    r.pinned = v.selection.pinned;
     r.notices = commit_.notices();
     r.statusText = "Connected: " + m.displayName;
-    if (!r.isOpus) r.statusText += " (not an Opus model: no Opus model is available to this key)";
+    if (r.pinned) r.statusText += " (pinned model " + m.id + ")";
+    else if (!r.isOpus) r.statusText += " (not an Opus model: no Opus model is available to this key)";
     return r;
 }
 

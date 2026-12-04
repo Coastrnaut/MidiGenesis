@@ -3,8 +3,8 @@
 
 Usage: python -I scripts/evaluation_protocol_check.py [--root DIR]
 
-Reads docs/round3/evaluation/protocol.md, every docs/round3/evaluation/records/*.md except README.md, and
-docs/research/sources.json. Rejects:
+Reads docs/lab/engineering/rounds/round3/evaluation/protocol.md, every docs/lab/engineering/rounds/round3/evaluation/records/*.md except README.md, and
+docs/lab/engineering/research/sources.json. Rejects:
   * missing required sections, the evidence-status marker, walkthrough fields, record-form fields or owner decisions;
   * fewer than 6 owner walkthrough scripts, or any walkthrough not pending / not of class owner-walkthrough;
   * accessibility checks without a cited source (S410..S412), an allowed evidence class or a pending result,
@@ -25,9 +25,9 @@ import sys
 from pathlib import Path
 
 FEATURE = "MG-315"
-PROTO = Path("docs/round3/evaluation/protocol.md")
-REC_DIR = Path("docs/round3/evaluation/records")
-REG = Path("docs/research/sources.json")
+PROTO = Path("docs/lab/engineering/rounds/round3/evaluation/protocol.md")
+REC_DIR = Path("docs/lab/engineering/rounds/round3/evaluation/records")
+REG = Path("docs/lab/engineering/research/sources.json")
 MIN_WALKTHROUGHS = 6
 MIN_A11Y = 6
 REQUIRED_SOURCES = ("S410", "S411", "S412", "S413")

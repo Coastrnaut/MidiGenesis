@@ -5,8 +5,10 @@
 #include <chrono>
 #include <cstdio>
 #include <cmath>
+#include <optional>
 #include <utility>
 
+#include "midigenesis/ai/privacy.h"
 #include "specialist_util.h"
 
 namespace mg::orch {
@@ -92,8 +94,9 @@ IterationResult iterateCritique(const Snapshot& snapshot, const IterationOptions
         RoleContext ctx;
         ctx.seed = o.seed;
         ctx.model = o.model;
+        std::optional<ai::SongScopedProvider> scoped;  // MG-611/MG-179: the privacy layer withholds this song's track names
         if (providerMode && !budgetSpent()) {
-            ctx.provider = o.provider;
+            ctx.provider = &scoped.emplace(*o.provider, p.score);
             ctx.budget.maxCalls = 1;
             ctx.budget.maxOutputTokens = static_cast<int>(std::min<std::int64_t>(ctx.budget.maxOutputTokens, o.maxOutputTokens - out.outputTokens));
         }

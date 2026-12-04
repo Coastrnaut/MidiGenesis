@@ -1,0 +1,27 @@
+# Round 3 research note: workspace storage, identity and hashing (MG-317..MG-321)
+
+Read 2026-11-30, official pages only, no downloads. Entries with full fields are in
+[sources.json](../../../research/sources.json) and [source-register.md](../../../research/source-register.md) (S360..S377).
+Decisions are MidiGenesis design proposals to be tested; they are not claims made by the sources.
+Local observations (no source ID) are recorded in [ADR R3-0001](../adr/0001-workspace.md#local-availability).
+
+| ID | Source (org, date) | Exact section | Paraphrase | Method / limits | Design hypothesis | Alternatives | Test | Features |
+|---|---|---|---|---|---|---|---|---|
+| S360 | SQLite, Write-Ahead Logging (living) | 1, 2.1, 3 | WAL allows concurrent readers and one writer, same host only (shared memory), checkpoints copy WAL back | official page read; no measurement | WAL on local disk, single writer, off-UI checkpoints | rollback journal | MG-323 effective pragma test; MG-319 DDL needs no pragma | MG-317, MG-319 |
+| S361 | SQLite, PRAGMA statements (living) | synchronous, foreign_keys, user_version, application_id, integrity_check | FULL is durable in WAL; NORMAL may lose commits on power loss; foreign keys off by default and no-op inside transactions | first 100k chars | set and read back pragmas at open; schema version in table + user_version | synchronous NORMAL | MG-319 oracle applies DDL with foreign keys on; MG-323 read-back | MG-317, MG-319 |
+| S362 | SQLite, Foreign Key Support (living) | 2, 3, 4.2, 4.3 | per-connection enforcement; parent keys unique; index child keys | official page | every reference indexed, RESTRICT, no cascade of history | CASCADE deletes | MG-319 oracle: orphan insert and parent delete fail | MG-317, MG-319 |
+| S363 | SQLite, Online Backup API (living) | 1, 1.1, 3 | live page-by-page consistent snapshot; VACUUM INTO alternative | C API only | VACUUM INTO + verification with Qt Sql | backup API (C path) | MG-323+ backup/restore tests | MG-317 |
+| S364 | SQLite, Copyright (living) | body | public domain; Warranty of Title purchasable | not legal advice | vendoring is licence-compatible but needs owner-approved download | Qt-bundled copy | ADR records owner decision | MG-317 |
+| S365 | Qt, SQL Database Drivers (Qt 6) | QSQLITE | Qt bundles SQLite 3; busy timeout option | version not stated (observed locally) | QSQLITE with busy timeout; verify version >= 3.37.0 | system SQLite build of Qt | MG-323 version check | MG-317 |
+| S366 | Qt, Thread-Support in Qt Modules | Threads and the SQL Module | a connection is used only by its creating thread | living page | writer connection owned by service thread | shared connection with mutex | MG-323 threading test | MG-317 |
+| S367 | IETF RFC 9562 (2024) | 4, 5.4, 5.7, 8 | UUID text form, v4 random, v7 time-ordered; not security capabilities | first 100k chars | UUIDv7 lowercase IDs, never authorization | ULID, integer autoincrement | MG-318 format/version/variant/uniqueness tests | MG-318 |
+| S368 | SQLite, How To Corrupt (living) | 1.2-1.4, 2.1, 3.1-3.2 | never copy live DB mid-transaction; keep WAL/journal paired; network locks; lying drives | failure classes only | VACUUM INTO backups; local-disk warning; no zero-loss claim | file copy | MG-323+ fault tests | MG-317 |
+| S369 | SQLite, Limits (living) | string/BLOB, SQL length | 1e9 default; lower for hostile input; bind parameters | run-time limits need C API | CHECK(length()) bounds in DDL + application limits | sqlite3_limit | MG-319 oracle oversize insert fails; MG-321 size limit | MG-319, MG-321 |
+| S370 | IETF RFC 8785 (2020) | 3.2.1-3.2.4 | deterministic JSON bytes for hashing: no whitespace, sorted keys, UTF-8 | JCS not implemented | hash existing sorted-key core JSON; pin golden hashes | full JCS | MG-320 fixpoint + golden hash | MG-320 |
+| S371 | NIST FIPS 180-4 (2015) | landing page | digests detect message changes | page only; vectors from MG-020 tests | SHA-256 for component, envelope and blob hashes | BLAKE3 (not in core) | MG-320/321 'abc' vector, corruption tests | MG-320, MG-321 |
+| S372 | Chacon and Straub, Pro Git 10.2 (living) | Git Objects | name = hash(type size NUL content) | Git uses SHA-1 | 'mgblob1 kind size' header + SHA-256 | raw content hash | MG-321 kind separation test | MG-321 |
+| S373 | Git, hash function transition (living) | Background, Caveats | SHA-1 collisions; hashes detect accidental corruption; authenticity needs more | other project's design | hashes are integrity names, never authorization; byte-compare on dedupe | trust hash equality | MG-321 simulated collision refused | MG-321 |
+| S374 | SQLite, Over a Network (living) | Recommendations | network filesystems risk corruption; prefer same-host | general advice | local disk only; archive for transfer | network share | MG-323+ path warning | MG-317 |
+| S375 | SQLite, Application File Format (living) | advantages | single file, atomic transactions, schema, application id | advocacy page | one workspace database | JSON + journal | ADR alternatives table | MG-317 |
+| S376 | SQLite, BEGIN TRANSACTION (living) | modes | IMMEDIATE avoids mid-transaction BUSY; one writer | living page | BEGIN IMMEDIATE single writer; typed busy | DEFERRED | MG-323 busy test | MG-317 |
+| S377 | SQLite, STRICT Tables (living) | 1-3 | STRICT since 3.37.0 enforces types | living page | all tables STRICT; minimum version 3.37.0 | flexible typing | MG-319 oracle type violation fails | MG-319 |
