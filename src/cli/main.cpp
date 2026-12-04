@@ -30,6 +30,7 @@
 #include "midigenesis/generators/pipeline.h"
 #include "midigenesis/generators/strategy_browser.h"
 #include "midigenesis/midi/smf.h"
+#include "option_table.h"
 #include "param_parse.h"
 
 using namespace mg;
@@ -47,16 +48,33 @@ struct Args {
     bool has(const std::string& k) const { return opts.count(k) > 0; }
     std::string get(const std::string& k, const std::string& d = {}) const { auto it = opts.find(k); return it == opts.end() ? d : it->second; }
 };
-Args parse(int argc, char** argv, int from) {
+// RP-178 F6-01/F6-02: one option table per command; an unknown option or a value option without a value is a usage
+// error (exit 2) naming the option, never read as "true" or ignored.
+const std::map<std::string, cli::OptionTable>& commandOptions() {
+    static const std::map<std::string, cli::OptionTable> t = {
+        {"generate", {{"preset", "prompt", "seed", "tempo", "key", "form", "strategy", "out", "project", "title"}, {"strict"}}},
+        {"validate", {{}, {}}},
+        {"analyze", {{"weights"}, {"all"}}},
+        {"render", {{"out"}, {}}},
+        {"export", {{"dir", "name"}, {"no-audio"}}},
+        {"av", {{"dir", "name", "fps"}, {}}},
+        {"midi-export", {{"dir", "name", "articulations", "lanes"}, {"exclude-muted"}}},
+        {"batch", {{"dir"}, {}}},
+        {"campaign", {{"dir", "max-jobs", "resume"}, {}}},
+        {"reproduce", {{}, {}}},
+        {"catalog", {{}, {}}},
+        {"presets", {{}, {}}},
+        {"aliases", {{"resolve"}, {}}},
+        {"strategies", {{"search", "category", "role", "seed-policy", "pins"}, {"include-disabled"}}},
+        {"preview", {{"param", "seed", "pins", "role", "start-bar", "bars", "manifest", "out"}, {"strict"}}},
+        {"pipeline", {{"seed", "project", "out"}, {"json"}}},
+    };
+    return t;
+}
+Args toArgs(const cli::ParsedOptions& p) {
     Args a;
-    for (int i = from; i < argc; ++i) {
-        std::string s = argv[i];
-        if (s.rfind("--", 0) == 0) {
-            std::string k = s.substr(2);
-            if (i + 1 < argc && std::string(argv[i + 1]).rfind("--", 0) != 0) a.opts[k] = argv[++i];
-            else a.opts[k] = "true";
-        } else a.positional.push_back(s);
-    }
+    a.positional = p.positional;
+    a.opts = p.values;
     return a;
 }
 int fail(int code, const std::string& msg) { std::cerr << "error: " << msg << "\n"; return code; }
@@ -243,11 +261,10 @@ int cmdValidate(const Args& a) {
 
 int cmdAnalyze(const Args& a) {
     // MG-121 follow-up (paper/code mismatch item 13): --all reports every registered metric (metric catalogue) instead
-    // of the 39 baseline metrics, with the same entry shape; the default output is unchanged. The parser reads the word
-    // after a flag as its value, so `analyze --all FILE` arrives as all=FILE and is taken back as the positional file.
-    std::vector<std::string> positional = a.positional;
+    // of the 39 baseline metrics, with the same entry shape; the default output is unchanged. --all is a flag in the
+    // option table, so `analyze --all FILE` keeps FILE as the positional file.
+    const std::vector<std::string>& positional = a.positional;
     const bool all = a.has("all");
-    if (all && a.get("all") != "true") positional.push_back(a.get("all"));
     if (positional.size() != 1) return usage();
     auto c = loadAny(positional[0]);
     if (!c) return fail(c.error().code.rfind("io.", 0) == 0 ? 3 : 4, c.error().message);
@@ -435,7 +452,7 @@ int cmdCampaign(const Args& a) {
     };
     Result<evo::CampaignReport> rep = Error{};
     if (a.has("resume")) {
-        if (!a.positional.empty() || a.get("resume") == "true") return usage();
+        if (!a.positional.empty()) return usage();
         rep = evo::resumeCampaign(a.get("resume"), opt);
     } else {
         if (a.positional.size() != 1 || !a.has("dir")) return usage();
@@ -572,11 +589,9 @@ int cmdStrategies(const Args& a) {
 // MG-256: preview one strategy on the catalog fixture context (D minor, 128 BPM, 4/4, i-VI-III-VII) and export it.
 // MG-295: production MIDI folder (song + per-track stems sharing the conductor, stems.json, DAW import checklist).
 int cmdMidiExport(const Args& a) {
-    if (a.positional.size() != 1 || !a.has("dir") || a.get("dir") == "true") return usage();
+    if (a.positional.size() != 1 || !a.has("dir")) return usage();
     for (const char* k : {"name", "articulations", "lanes"})
-        if (a.has(k) && (a.get(k).empty() || a.get(k) == "true")) return usage();
-    for (const auto& [k, v] : a.opts)
-        if (k != "dir" && k != "name" && k != "articulations" && k != "lanes" && k != "exclude-muted") return usage();
+        if (a.has(k) && a.get(k).empty()) return usage();
     auto c = loadAny(a.positional[0]);
     if (!c) return fail(4, c.error().message);
     exporter::ProductionOptions o;
@@ -800,7 +815,14 @@ int main(int argc, char** argv) {
             return fail(2, std::string("invalid argument: ") + e.what());
         }
     }
-    Args a = parse(argc, argv, 2);
+    const auto& tables = commandOptions();
+    const auto table = tables.find(cmd);
+    if (table == tables.end()) return usage();
+    const auto parsed = cli::parseOptions(std::vector<std::string>(argv, argv + argc), 2, table->second, cmd);
+    if (!parsed.error.empty()) return fail(2, parsed.error + " (run midigenesis without arguments for the usage)");
+    if (parsed.help) return usage();
+    if (cmd == "generate" && !parsed.positional.empty()) return fail(2, "generate takes no file argument (got '" + parsed.positional[0] + "'); options are written --name VALUE");
+    Args a = toArgs(parsed);
     try {
         if (cmd == "generate") return cmdGenerate(a);
         if (cmd == "validate") return cmdValidate(a);
