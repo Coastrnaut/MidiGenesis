@@ -1,0 +1,7 @@
+# Data model: MG-644
+
+- **Ledger record (Round 6)**: build_record fields (id, name, phase, predecessors, slug, spec_path, scope, acceptance, state=pending, attempts=0, source_revision=null, checks=[], evidence=[], blocker=null, divergence=null, notes, real_validation={state: not_applicable}, next_action). `notes` = [`R6 id: R6-NNN`, `R6 proposal speckit_prompts: ...`, `R6 proposal paper_claims: [...]`, `R6 proposal theme: ...`, `R6 proposal experiments: [...]`, `R6 proposal evidence_expected: [...]`, `R6 proposal files: [...]`, `R6 proposal kind: ...`, `R6 proposal cost: ...`] (keys present in the proposal only).
+- **round6 block**: baseline_revision (40-hex), baseline_count 643, new_count 184, baseline_records_sha256, plan `docs/lab/engineering/autocreator.md`, historical_plan `docs/lab/engineering/rounds/archive/autocreator-round5.md`, append_manifest `docs/lab/engineering/rounds/round6/ledger-append.json`, owner_plan `docs/lab/round6/round6-plan.md`, scope_note.
+- **Append manifest**: format `midigenesis.round6.ledger_append_provenance`, historical_count 643, new_count 184, cumulative_count 827, plan, owner_plan, warning, features (184 records).
+- **Id map**: format `midigenesis.round6.id_map`, first MG-644, count 184, experiments_r6_sha256 (LF-normalized), features [{r6, mg, batch, name, proposal-only keys}]. Invariant: bijection R6 <-> MG over MG-644..MG-827.
+- **State transitions**: ledger pre-extend (643, round5 newest) -> extended (827, round6 newest), once; never back.
