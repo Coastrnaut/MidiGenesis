@@ -111,6 +111,13 @@ target_link_libraries(gate_reasons_check PRIVATE mg_core)
 mg_apply_flags(gate_reasons_check)
 add_test(NAME core.gate_reasons COMMAND mg_core_tests gate_reasons_check)
 set_tests_properties(core.gate_reasons PROPERTIES PASS_REGULAR_EXPRESSION "gate_reasons_check: OK")
+# MG-648 (R6-027): Qt-free export drop report (planted tempo/key/chord-length/duplicate/overlap items, MIDI overlap fix,
+# sidecar, manifest hash, structure check, repeat identity, missing-item detection).
+mg_test_program(mg_core_tests r6_export_drop_report_check core_standalone/r6_export_drop_report_check.cpp)
+target_link_libraries(r6_export_drop_report_check PRIVATE mg_core)
+mg_apply_flags(r6_export_drop_report_check)
+add_test(NAME core.r6_export_drop_report COMMAND mg_core_tests r6_export_drop_report_check)
+set_tests_properties(core.r6_export_drop_report PROPERTIES PASS_REGULAR_EXPRESSION "r6_export_drop_report_check: OK")
 # MG-357..MG-361: Qt-free durable orchestration task model check (every preset incl. core-only).
 mg_test_program(mg_core_tests orchestration_tasks_check core_standalone/orchestration_tasks_check.cpp)
 target_link_libraries(orchestration_tasks_check PRIVATE mg_core)
@@ -1716,6 +1723,14 @@ if(Python3_EXECUTABLE)
   add_test(NAME cli.analyze_all_metrics COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/analyze_all_check.py"
            $<TARGET_FILE:midigenesis> "${MG_CLI_OUT}/ref.mgproj" "${PROJECT_SOURCE_DIR}/docs/metrics/metric-registry.json")
   set_tests_properties(cli.analyze_all_metrics PROPERTIES FIXTURES_REQUIRED cli_song PASS_REGULAR_EXPRESSION "analyze_all_check: OK metrics=[0-9]+")
+endif()
+# MG-648 (R6-027): `export` writes export_report.json equal to the golden report of the planted fixture, prints the
+# export_report/export_drop lines, and a removed golden item is detected.
+if(Python3_EXECUTABLE)
+  add_test(NAME cli.r6_export_report COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/r6_export_report_check.py"
+           $<TARGET_FILE:midigenesis> "${MG_FIXTURE_DIR}/r6_export/planted.mgproj" "${MG_FIXTURE_DIR}/r6_export/planted.export_report.json"
+           "${CMAKE_CURRENT_BINARY_DIR}/r6_export_report")
+  set_tests_properties(cli.r6_export_report PROPERTIES PASS_REGULAR_EXPRESSION "r6_export_report_check: OK items=[0-9]+")
 endif()
 set_tests_properties(cli.catalog PROPERTIES PASS_REGULAR_EXPRESSION "292 strategies")
 # MG-300: genre profiles accepted by `generate --preset` (count source for the documentation checker).

@@ -508,6 +508,11 @@ ReproCheck reproduce(const Json& m, const std::string& expected) {
     return r;
 }
 
+// ---------------- MG-648 (R6-027) ----------------
+std::map<std::string, int> ExportDropReport::counts() const { return {}; }  // stub (test-first)
+Json ExportDropReport::toJson() const { return Json::object(); }            // stub (test-first)
+ExportDropReport makeExportDropReport(const MusicXmlReport*, const std::vector<std::pair<std::string, midi::SmfExportReport>>&) { return {}; }
+
 // ---------------- MG-103 ----------------
 namespace {
 std::vector<std::uint8_t> trackFile(const Composition& c, std::size_t ti) {

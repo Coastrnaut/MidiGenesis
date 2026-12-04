@@ -68,8 +68,17 @@ struct SmfOverlapRewrite {
     Tick earlierStart = 0, earlierEnd = 0, earlierNewEnd = 0;
     Tick laterStart = 0, laterNewStart = 0;
 };
+// MG-648: a key whose mode the key signature meta event cannot hold (only sharps/flats and a major/minor flag), written
+// as the major or minor signature of the same pitch collection. Exact: major, ionian, minor, aeolian.
+struct SmfKeyApprox {
+    Tick tick = 0;
+    int bar = 0;
+    KeySignature key;
+    bool writtenMinor = false;
+};
 struct SmfExportReport {
     std::vector<SmfOverlapRewrite> rewrites;  // in track order, then in note order
+    std::vector<SmfKeyApprox> keyApprox;      // MG-648: in conductor-track order (song key first, then key changes)
     // One line per rewrite, 1-based track number: "track 1 'strings' key 60: note 1 at tick 0 ends at tick 239
     // instead of 480 before note 2 at tick 240" (", which restarts at tick T instead of S" for a moved unison double).
     std::vector<std::string> describe() const;
