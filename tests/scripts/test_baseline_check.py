@@ -9,15 +9,32 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 TOOL = ROOT / "scripts" / "baseline_check.py"
+sys.path.insert(0, str(ROOT / "scripts"))
+import baseline_check  # noqa: E402
 
 
 class BaselineCheckTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.tmp = Path(tempfile.mkdtemp(prefix="mg_baseline_"))
-        # Evidence root copy: ledger, digest and every cited evidence file, so mutations never touch the repo.
-        # Transient self-test logs of concurrently running tests (test_ledger.py) may vanish mid-copy; skip them.
-        shutil.copytree(ROOT / ".autonomy", cls.tmp / ".autonomy", ignore=shutil.ignore_patterns("_selftest*.log"))
+        # Evidence root copy: the ledger, the baseline folder (digest, reconciliation) and every evidence file the
+        # historical records cite, so mutations never touch the repo. The checker reads nothing else; copying only
+        # these (about 180 files instead of all of .autonomy) keeps the per-case copies cheap (RP-172 E).
+        src, dst = ROOT / ".autonomy", cls.tmp / ".autonomy"
+        dst.mkdir(parents=True)
+        shutil.copy2(src / "ledger.json", dst / "ledger.json")
+        shutil.copytree(src / "baseline", dst / "baseline")
+        led = json.loads((src / "ledger.json").read_text(encoding="utf-8"))
+        hist = set(baseline_check.HIST)
+        for rec in led["features"]:
+            if rec["id"] not in hist:
+                continue
+            for rel, _ in baseline_check.evidence_items(rec):
+                if not rel or not (ROOT / rel).is_file():
+                    continue  # a missing cited file stays missing in the copy, exactly as with a full copy
+                out = cls.tmp / rel
+                out.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(ROOT / rel, out)
 
     @classmethod
     def tearDownClass(cls):
