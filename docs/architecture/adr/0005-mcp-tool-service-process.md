@@ -1,5 +1,7 @@
 # ADR 0005: The MCP tool service is a separate process without GUI
 
+Note (2026-12-04): `midigenesis_mcp` links only `mg_mcp`, which links only `mg_core` (configure-time check in src/CMakeLists.txt); it does not use the service layer. The workspace MCP server `midigenesis_ws_mcp` belongs to the wscli layer (ADR 0008).
+
 ## Status
 Accepted (2026-11-30, MG-143)
 

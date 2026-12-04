@@ -29,7 +29,7 @@ provider says it keeps, see the [provider privacy notice](provider-privacy-notic
 | | Offline (native algorithms) | Local server on this computer | Claude (Anthropic API) | Approved server on another computer |
 |---|---|---|---|---|
 | **Where requests go** | Nowhere. No request exists. | The server at a loopback address on this computer, for example `http://127.0.0.1:1234`. | `https://api.anthropic.com`, over the internet. | The HTTPS host you added to the allowlist. |
-| **Asked first** | Never needed. | Not by default, because the request does not leave the computer. Tick **Ask before contacting model servers on this computer** in the Models panel to be asked every time. | Always, for that destination and model, before the first request. | Always, for that destination and model. |
+| **Asked first** | Never needed. | Not by default, because the request does not leave the computer. Tick **Ask before contacting model servers on this computer** in the Models panel (*AI providers > Setup*) to be asked every time. | Always, for that destination and model, before the first request. | Always, for that destination and model. |
 | **Money** | None. | None charged by MidiGenesis or the server. Requests and tokens are still counted against your budget limits. | Billed by Anthropic to your account. MidiGenesis estimates cost only from prices you enter; without a price the cost is shown as unknown, never as zero. | Whatever that server's operator charges. MidiGenesis does not know. |
 | **Kept by the receiver** | Nothing is sent. | Whatever the server's own settings keep, on this computer. A local server can still forward requests elsewhere; MidiGenesis cannot see that. | What Anthropic states in its own terms (quoted in the privacy notice). MidiGenesis cannot verify it. | Unknown to MidiGenesis. |
 | **When it fails** | Native errors only. | The task fails with the reason. A rate or spend limit, or overload, pauses the work until you decide. | Same as local; a rejected key moves to your next key-file account only if you set one up. | Same as local. |
@@ -86,7 +86,7 @@ with an opaque id such as `pp_1a2b3c4d5e6f7a8b`; it never contains a key, e-mail
   of them to a provider is refused (`routing.role_offline_only`).
   The revision specialist's patches are deterministic seeded regenerations of the flagged bars with the track's own
   engine, kept only when a re-measure shows the finding shrank; it does not edit notes directly (see
-  `docs/orchestration/revision-specialist.md`).
+  `docs/lab/design/orchestration/revision-specialist.md`).
 - **No substitution:** if the chosen profile is missing or unavailable, the task fails with the reason
   (`routing.profile_missing`, `routing.profile_unavailable`). Nothing is sent and no other provider, remote or offline,
   is used instead.

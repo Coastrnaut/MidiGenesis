@@ -186,7 +186,8 @@ Qt-free API: `include/midigenesis/evolution/critic_guided.h`. Tests: `tests/unit
   pointing at the leap bars): guided mean improvement 126.1, random 120.4, guided wins 3 / ties 0 / losses 5. The
   mean favours the guided arm, but random mutation wins on most seeds: whole-piece contour operators also reach
   the leap bars. This is a synthetic fitness comparison, not a measure of musical quality, and no significance
-  test is claimed.
+  test is claimed. The figures are the MG-281 run log (`TestCriticGuided::guidedBeatsRandomOnReferenceFixture`
+  prints them); the test itself asserts only that the guided mean is positive and above the random mean.
 - **Errors**: `critique.invalid`, `critic.bad_config`, `critic.no_operators`, `critic.cancelled`.
 
 # Staged campaigns (MG-282)

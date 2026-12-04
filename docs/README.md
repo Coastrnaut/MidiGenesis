@@ -11,7 +11,6 @@ Documentation for people who use MidiGenesis and for developers who build or ext
 | [architecture/](architecture/boundaries.md) | Module boundaries, dependency rules, portability and architecture decision records |
 | [catalog/](catalog/README.md) | Generator strategy catalog, engine limits and fixtures |
 | [metrics/](metrics/README.md) | Metric catalog, registry, schema, evaluation view, ranking, preferences and calibration |
-| [orchestration/](orchestration/orchestrator.md) | The composer roles and how they coordinate |
 | [production/](production/midi-production-export.md) | MIDI production export and the DAW import checklist |
 | [evolution/](evolution/mutation-catalog.md) | Mutation operators used by evolutionary search |
 | [process/](process/speckit.md) | The Spec Kit feature workflow used to develop MidiGenesis |
@@ -19,5 +18,7 @@ Documentation for people who use MidiGenesis and for developers who build or ext
 | [licenses/](licenses/THIRD_PARTY_NOTICES.md) | Third-party notices and the dependency manifest |
 
 Plans, round records, release and security records, the research source register, protocol and benchmark data and
-generated reports are in [lab/engineering/](lab/engineering/README.md). The rest of [lab/](lab/) is the research
+generated reports are in [lab/engineering/](lab/engineering/README.md). The design records of the composer roles and how they coordinate are in
+[lab/design/orchestration/](lab/design/orchestration/orchestrator.md), and the cleanup inventories and the scripts
+consolidation plan in [lab/process/](lab/process/scripts-consolidation-plan.md). The rest of [lab/](lab/) is the research
 session's notebook.

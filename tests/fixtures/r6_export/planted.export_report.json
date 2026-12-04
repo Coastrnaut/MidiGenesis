@@ -10,7 +10,7 @@
  },
  "items": [
   {
-   "detail": "key D dorian at bar 2 written as a major key signature",
+   "detail": "key D dorian at bar 2 written as a minor key signature (A minor, no sharps or flats); the exact key is kept in an mg:key text event",
    "disposition": "changed",
    "kind": "key_change",
    "pitch": null,

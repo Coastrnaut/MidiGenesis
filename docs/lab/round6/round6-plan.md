@@ -14,7 +14,7 @@ Round 6 ends with the Paper v2 evidence pack (lead decision D1), produced by R6-
 
 ## Summary
 
-- Features: 192 (placeholder ids R6-001..R6-259; ids need not be contiguous), 42 experiment features and 136 build features, in 31 themes and 36 batches.
+- Features: 226 (placeholder ids R6-001..R6-293; ids need not be contiguous), 42 experiment features and 170 build features, in 32 themes and 56 batches.
 - Experiments: 42 preregistered entries, all offline (0 USD).
 - Baseline: Round 5 merged code, snapshot 2026-12-04 (UTC); refresh at owner start; root predecessor MG-643.
 - Round 5 status (snapshot 2026-12-04 (UTC); refresh at owner start): 28/32 pass on main at d6ed945d (2026-12-04; MG-621 reopened, MG-638, MG-639, MG-643 pending; the first batch gate failed on test_fault_corruption, fixed at 03d7afbf; re-gate pending). Main already has the pinned model with no fallback and no-resend of uncertain requests (3196e3e5), audit v2 with latency (71c309d2), the notes-only key estimate (5133b933) and engine_version per revision (c7f9ed1c). Two prompt-parser branches are explicit pre-freeze inputs: fix/r5-prompt-key-parser (commit 0770f7e8: 30/30 tuning prompts parse a key instead of 18/30, a bare tonic is major unless m or min follows, an unstated key prints the notice 'key not stated; using <key> (default of preset X)'; the MG-286 benchmark stays pinned to PromptKeyGrammar::Round1) is merged into main before the freeze by R6-246, and fix/r5-prompt-tempo-parser (tempo parsing with an announced default) is either merged into main or excluded; evidence-build.json records `prompt_key_parser_fix: merged` with its merge commit and `prompt_tempo_parser_fix: merged` or `excluded` with the commit checked (copied from docs/lab/engineering/rounds/round6/parser-inputs.json of R6-246), and the freeze refuses while either branch is neither merged nor excluded. Passing a gate is not an evaluation; nothing in this plan treats it as evidence for a claim.
@@ -251,6 +251,18 @@ Round 6 ends with the Paper v2 evidence pack (lead decision D1), produced by R6-
 - **Features**: R6-252 Start-screen connection: explain local detection, cancel restores the offer, R6-253 Locks by track identity, not track name, R6-254 MIDI fidelity: markers, key changes and one export report for every MIDI path, R6-255 MGL: one validation for CLI and MCP, and a sounding PICKUP, R6-256 Provider cancel and timeouts: one cancel stops one request, paid answers are kept, R6-257 Spend safety: limits, cost panel and request journal on every AI path, R6-258 Drafts and provenance: promote merges, approvals name their author, compose rounds run, R6-259 Test-suite honesty and end-user failure-path tests
 - **Experiments**: none (instrument theme)
 
+### T34 - Portable C++ tooling
+
+- **Claims and reasons served**: C20-R3
+- **Hypothesis**: Every repository check and engineering tool runs as portable C++ built by CMake and registered with CTest, so a developer needs only cmake --preset, cmake --build, ctest and cmake --workflow, plus mg_ledger for bookkeeping.
+- **Falsifier**: A ported check gives a different verdict from the script it replaces on the current tree or on a planted defect, a test name disappears, or the new tooling uses a Windows API.
+- **Baselines and ablations**: The inventory at research/paper 51d73805 (main bf9b838a): 96 Python and 15 PowerShell files under scripts/, about 24,000 lines of Python under tests/, every CTest name listed by ctest -N.
+- **Cost class**: offline (0 USD)
+- **Why worth building**: The owner asked for fewer scripts and a C++ repository with standard CMake commands, portable to Linux later (2026-12-04), and placed the work in Round 6 to start at once.
+- **Results back to the paper**: Support: not a paper claim; the paper's methods section may say the checks are C++ CTest tests. Null: not applicable (tooling features). Contrary: a check cannot be ported without a Windows API and stays an owner tool.
+- **Features**: R6-260 mg_repo_check skeleton, portable helper layer and the first three checks, R6-261 mg_ledger library, validate and the byte-for-byte differential harness, R6-262 mg_ledger record, set, extend, wording and lint, R6-263 mg_ledger evidence, owner-review, baseline and CI evidence, R6-264 mg_ledger bind, premerge, generated files, round bootstrap and the cutover, R6-265 Gate workflow preset, job limits and the gate manifest in CMake, R6-266 Build slots as a CMake script, R6-267 Independent oracles in C++, part 1: metric families and the independence rule, R6-268 Checks batch: UX inventory and capability, R6-269 Checks batch: UX baseline, wireframes and design tokens, R6-270 Checks batch: UX glossary, trust language, task analysis, journeys and task success, R6-271 Checks batch: accessibility review, owner walkthrough and screenshot inventory, R6-272 Checks batch: governance core (architecture, Qt-free core, privacy, threat model), R6-273 Checks batch: user guides (guide facts, audit facts, audit fields, song and album guide), R6-274 Checks batch: round 3-5 research and the round 3 guides, R6-275 Checks batch: handoffs and the evaluation protocol, R6-276 Checks batch: performance report checks, R6-277 Checks batch: docs check, MGL grammar, release docs and online-offer docs, R6-278 Checks batch: research register, source register and research review, R6-279 Checks batch: round 4 and 5 doc checks (panel reference, A/B guides, journeys, accessibility gate), R6-280 Checks batch: metric validity table, role toolsets doc and DAW report comparers, R6-281 Release tools: Qt attribution at install, package check, SBOM and distribution, R6-282 Release tools: offline probe, release readiness and the release regression runner, R6-283 Release tools: gate evidence and the quality gate, R6-284 Goldens, re-pin cause and lab binaries drop, R6-285 MusicXML schema validation with libxml2, R6-286 Independent oracles in C++, part 2: SMF reader, tempo map, visual feed and bundle, R6-287 Independent oracles in C++, part 3: statistics, ranking and small oracles, R6-288 Performance, timing and campaign runners as CMake scripts, R6-289 DAW import runners and owner device checks as CMake scripts, R6-290 Round 6 Python test folders to CTest: claims docs, hardening, holdout seal, fixture manifest, style bands, R6-291 Retire the round 3-5 migration audits and the R1/R2 frozen-history checks, R6-292 Portability guard for the tooling, R6-293 Close: no Python or PowerShell tooling outside the allowed places, docs switched, wrappers removed
+- **Experiments**: none (instrument theme)
+
 ### T16 - Autonomous evidence pipeline
 
 - **Claims and reasons served**: C20-R1, C20-R3, C20-R4, C19-R1
@@ -439,6 +451,7 @@ Round 6 ends with the Paper v2 evidence pack (lead decision D1), produced by R6-
 | Round 6 recorded LLM plans | R6-198, R6-220, R6-221, R6-222, R6-223, R6-224, R6-225, R6-226, R6-228, R6-229, R6-235, R6-245 |
 | Round 6 claims-code alignment and stable goldens | R6-247, R6-248, R6-249, R6-250, R6-251 |
 | Round 6 end-user fixes (RP-178 audit) | R6-252, R6-253, R6-254, R6-255, R6-256, R6-257, R6-258, R6-259 |
+| Round 6 portable C++ tooling (scripts consolidation) | R6-260, R6-261, R6-262, R6-263, R6-264, R6-265, R6-266, R6-267, R6-268, R6-269, R6-270, R6-271, R6-272, R6-273, R6-274, R6-275, R6-276, R6-277, R6-278, R6-279, R6-280, R6-281, R6-282, R6-283, R6-284, R6-285, R6-286, R6-287, R6-288, R6-289, R6-290, R6-291, R6-292, R6-293 |
 
 Critical path (longest predecessor chain): R6-001 -> R6-245 -> R6-004 -> R6-176 -> R6-178 -> R6-177 -> R6-217 -> R6-014 -> R6-091 -> R6-092 -> R6-096 -> R6-103 -> R6-230 -> R6-076 -> R6-079 -> R6-242 -> R6-082 -> R6-083 -> R6-090 -> R6-060.
 
@@ -466,24 +479,44 @@ At most 6 build or experiment features plus 2 research-only features per batch, 
 | 16 | R6-072 (research-only), R6-172 (build), R6-185 (build), R6-210 (build), R6-216 (build), R6-219 (build), R6-246 (build) |
 | 17 | R6-030 (build), R6-102 (build), R6-159 (build), R6-161 (build), R6-162 (build), R6-170 (build) |
 | 18 | R6-173 (build), R6-196 (build), R6-217 (build), R6-244 (build), R6-248 (build), R6-252 (build) |
-| 19 | R6-014 (build), R6-218 (build), R6-253 (build), R6-254 (build), R6-256 (build) |
-| 20 | R6-091 (build), R6-100 (build), R6-200 (build), R6-255 (build), R6-257 (build) |
+| 19 | R6-014 (build), R6-218 (build), R6-253 (build), R6-254 (build), R6-256 (build), R6-260 (build) |
+| 20 | R6-091 (build), R6-100 (build), R6-200 (build), R6-255 (build), R6-257 (build), R6-261 (build) |
 | 21 | R6-092 (build), R6-093 (build), R6-094 (build), R6-095 (build), R6-101 (build), R6-201 (build) |
-| 22 | R6-096 (build), R6-258 (build) |
-| 23 | R6-103 (build) |
-| 24 | R6-230 (build) |
-| 25 | R6-020 (experiment), R6-021 (experiment), R6-022 (experiment), R6-026 (experiment), R6-028 (experiment), R6-031 (experiment), R6-235 (research-only) |
-| 26 | R6-033 (experiment), R6-046 (experiment), R6-048 (experiment), R6-050 (experiment), R6-051 (experiment), R6-052 (experiment) |
-| 27 | R6-053 (experiment), R6-054 (experiment), R6-055 (experiment), R6-076 (build), R6-097 (experiment), R6-104 (experiment) |
-| 28 | R6-077 (build), R6-078 (build), R6-079 (build), R6-105 (experiment), R6-118 (experiment), R6-119 (experiment) |
-| 29 | R6-080 (build), R6-081 (build), R6-120 (experiment), R6-143 (experiment), R6-144 (experiment), R6-148 (experiment) |
-| 30 | R6-149 (experiment), R6-157 (experiment), R6-163 (experiment), R6-164 (experiment), R6-174 (experiment), R6-175 (experiment) |
-| 31 | R6-150 (research-only), R6-179 (experiment), R6-180 (experiment), R6-187 (build), R6-198 (experiment), R6-221 (experiment), R6-222 (experiment) |
-| 32 | R6-197 (research-only), R6-223 (experiment), R6-225 (experiment), R6-226 (experiment), R6-228 (experiment), R6-229 (experiment), R6-242 (build) |
-| 33 | R6-082 (build), R6-128 (experiment), R6-243 (build) |
-| 34 | R6-083 (build), R6-087 (experiment) |
-| 35 | R6-090 (build), R6-259 (build) |
-| 36 | R6-060 (build) |
+| 22 | R6-096 (build), R6-258 (build), R6-262 (build), R6-265 (build), R6-267 (build), R6-269 (build) |
+| 23 | R6-103 (build), R6-263 (build), R6-266 (build), R6-268 (build), R6-285 (build), R6-286 (build) |
+| 24 | R6-259 (build) |
+| 25 | R6-264 (build), R6-270 (build), R6-287 (build) |
+| 26 | R6-271 (build) |
+| 27 | R6-272 (build) |
+| 28 | R6-273 (build) |
+| 29 | R6-274 (build) |
+| 30 | R6-275 (build) |
+| 31 | R6-276 (build) |
+| 32 | R6-277 (build), R6-288 (build) |
+| 33 | R6-278 (build) |
+| 34 | R6-279 (build) |
+| 35 | R6-280 (build) |
+| 36 | R6-281 (build), R6-289 (build) |
+| 37 | R6-282 (build) |
+| 38 | R6-283 (build) |
+| 39 | R6-284 (build) |
+| 40 | R6-290 (build) |
+| 41 | R6-291 (build) |
+| 42 | R6-292 (build) |
+| 43 | R6-293 (build) |
+| 44 | R6-230 (build) |
+| 45 | R6-020 (experiment), R6-021 (experiment), R6-022 (experiment), R6-026 (experiment), R6-028 (experiment), R6-031 (experiment), R6-235 (research-only) |
+| 46 | R6-033 (experiment), R6-046 (experiment), R6-048 (experiment), R6-050 (experiment), R6-051 (experiment), R6-052 (experiment) |
+| 47 | R6-053 (experiment), R6-054 (experiment), R6-055 (experiment), R6-076 (build), R6-097 (experiment), R6-104 (experiment) |
+| 48 | R6-077 (build), R6-078 (build), R6-079 (build), R6-105 (experiment), R6-118 (experiment), R6-119 (experiment) |
+| 49 | R6-080 (build), R6-081 (build), R6-120 (experiment), R6-143 (experiment), R6-144 (experiment), R6-148 (experiment) |
+| 50 | R6-149 (experiment), R6-157 (experiment), R6-163 (experiment), R6-164 (experiment), R6-174 (experiment), R6-175 (experiment) |
+| 51 | R6-150 (research-only), R6-179 (experiment), R6-180 (experiment), R6-187 (build), R6-198 (experiment), R6-221 (experiment), R6-222 (experiment) |
+| 52 | R6-197 (research-only), R6-223 (experiment), R6-225 (experiment), R6-226 (experiment), R6-228 (experiment), R6-229 (experiment), R6-242 (build) |
+| 53 | R6-082 (build), R6-128 (experiment), R6-243 (build) |
+| 54 | R6-083 (build), R6-087 (experiment) |
+| 55 | R6-090 (build) |
+| 56 | R6-060 (build) |
 
 ## Optional extensions (outside the Round 6 pass)
 
@@ -558,7 +591,7 @@ Every reason with a gap in `inventory.md` maps to at least one feature; reasons 
 | C09-R4 | both | R6-023, R6-069, R6-171 | T15, T28, T6 |
 | C20-R1 | experiment-missing (plus a small manifest fix) | R6-003, R6-022, R6-071, R6-078, R6-080, R6-087, R6-168, R6-185, R6-230, R6-243, R6-247, R6-249, R6-251 | T1, T15, T16, T28, T30, T32, T6 |
 | C20-R2 | both | R6-005, R6-061, R6-062, R6-071, R6-090, R6-096, R6-136, R6-139, R6-140, R6-143, R6-178, R6-180, R6-182, R6-196, R6-206, R6-218, R6-222, R6-244 | T15, T16, T18, T2, T24, T29, T30, T31 |
-| C20-R3 | experiment-missing (analysis) | R6-002, R6-022, R6-058, R6-070, R6-072, R6-076, R6-078, R6-082, R6-083, R6-090, R6-121, R6-122, R6-123, R6-124, R6-125, R6-126, R6-127, R6-128, R6-137, R6-143, R6-167, R6-174, R6-181, R6-185, R6-187, R6-196, R6-197, R6-242, R6-250 | T1, T15, T16, T17, T23, T24, T28, T30, T6 |
+| C20-R3 | experiment-missing (analysis) | R6-002, R6-022, R6-058, R6-070, R6-072, R6-076, R6-078, R6-082, R6-083, R6-090, R6-121, R6-122, R6-123, R6-124, R6-125, R6-126, R6-127, R6-128, R6-137, R6-143, R6-167, R6-174, R6-181, R6-185, R6-187, R6-196, R6-197, R6-242, R6-250, R6-260, R6-261, R6-262, R6-263, R6-264, R6-265, R6-266, R6-267, R6-268, R6-269, R6-270, R6-271, R6-272, R6-273, R6-274, R6-275, R6-276, R6-277, R6-278, R6-279, R6-280, R6-281, R6-282, R6-283, R6-284, R6-285, R6-286, R6-287, R6-288, R6-289, R6-290, R6-291, R6-292, R6-293 | T1, T15, T16, T17, T23, T24, T28, T30, T34, T6 |
 | C20-R4 | both | R6-009, R6-053, R6-061, R6-064, R6-070, R6-076, R6-077, R6-079, R6-080, R6-081, R6-082, R6-087, R6-090, R6-092, R6-093, R6-096, R6-126, R6-157, R6-171, R6-181, R6-182, R6-184, R6-185, R6-187, R6-196, R6-230, R6-243, R6-244, R6-259 | T1, T15, T16, T17, T18, T23, T26, T28, T3, T30, T33, T6 |
 | C10-R1 | both | R6-047, R6-048, R6-063, R6-197, R6-247, R6-252 | T10, T15, T30, T32, T33 |
 | C10-R2 | both | R6-047 | T10 |
