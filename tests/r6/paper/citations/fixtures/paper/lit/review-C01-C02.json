@@ -1,0 +1,12 @@
+{
+ "reviewer": "fixture-reviewer-1",
+ "links": [
+  {"reason": "C01-R1", "work_key": "doi:10.1000/alpha", "identity": "ok", "locator_checked": "yes", "finding_accurate": "yes", "verdict": "supports", "directness": "direct"},
+  {"reason": "C01-R1", "work_key": "doi:10.1000/beta", "identity": "ok", "locator_checked": "yes", "finding_accurate": "yes", "verdict": "partial", "directness": "direct"},
+  {"reason": "C01-R2", "work_key": "arxiv:2401.00001", "identity": "ok", "locator_checked": "yes", "finding_accurate": "yes", "verdict": "supports", "directness": "direct"},
+  {"reason": "C01-R2", "work_key": "doi:10.1000/delta", "identity": "ok", "locator_checked": "yes", "finding_accurate": "no", "verdict": "partial", "directness": "indirect"},
+  {"reason": "C02-R1", "work_key": "doi:10.1000/zeta", "identity": "ok (title and authors match)", "locator_checked": "yes, p. 3", "finding_accurate": "yes", "verdict": "Supports", "directness": "direct"},
+  {"reason": "C02-R1", "work_key": "doi:10.1000/eta", "identity": "ok", "locator_checked": "yes", "finding_accurate": "no", "verdict": "reject", "directness": "direct"},
+  {"reason": "C02-R1", "work_key": "doi:10.1000/orphan", "identity": "ok", "locator_checked": "yes", "finding_accurate": "yes", "verdict": "supports", "directness": "direct"}
+ ]
+}

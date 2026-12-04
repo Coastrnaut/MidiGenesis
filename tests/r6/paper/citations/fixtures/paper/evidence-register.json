@@ -1,0 +1,5 @@
+{
+ "schema": "midigenesis.paper.evidence.v1",
+ "note": "MG-663 synthetic fixture: integrate.py's provenance gate excludes the revision-3 delta link without a recorded source",
+ "verifiedLinks": 2
+}

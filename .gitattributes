@@ -23,6 +23,8 @@ tests/fixtures/pins-manifest.json text eol=lf
 # MG-649 sealed holdout: the hash file (and R6-235's unsealed copies) must stay byte-exact; the shared schema is LF
 tests/fixtures/r6/holdout/** -text
 tests/fixtures/r6/brief-targets.schema.json text eol=lf
+# MG-665 overlap fixtures: X8 plans are byte copies of recorded evidence (sha256 in SOURCES.md); goldens compared exactly
+tests/fixtures/r6_decompile_overlap/** -text
 # MG-659 (R6-004) frozen main fixture set: hashes in manifest.json are taken over the exact LF bytes
 tests/fixtures/r6/main/** -text
 tests/fixtures/r6/manifest.json -text

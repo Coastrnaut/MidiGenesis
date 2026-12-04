@@ -54,7 +54,7 @@ MVP = US1 (blind opposing case). US2/US3 complete the deliverable; all three are
 
 ## Phase 6: Convergence
 
-- [X] T014 Re-run the 36 preregistered queries on OpenAlex works search (per_page 10, pages 1-2) after the key budget resets, log them to docs/lab/paper/lit/search-log-redteam-C13.jsonl, screen new hits into screening-redteam-C13.csv and update base_rate in redteam-C13.json per plan: Primary Dependencies (OpenAlex) and T003 (partial; blocked until the daily budget resets at midnight UTC)
+- [X] T014 Re-run the 36 preregistered queries on OpenAlex works search (per_page 10, pages 1-2) after the key budget resets, log them to docs/lab/paper/lit/search-log-redteam-C13.jsonl, screen new hits into screening-redteam-C13.csv and update base_rate in redteam-C13.json per plan: Primary Dependencies (OpenAlex) and T003 (partial; blocked until the daily budget resets at midnight UTC). Rerun 2 (2026-12-04, shared oa.py client, 72 calls, 0 errors; log specs/rp-150-c13-redteam/openalex-rerun-2026-12-04.jsonl): 42/72 id lists identical to the 00:11Z run, 10 new rows screened (R1 +1, R3 +7, R4 +2), no new opposing row, verdicts unchanged
 
 ## Phase 7: Convergence (review-round5-C13)
 

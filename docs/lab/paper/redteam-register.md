@@ -8,7 +8,7 @@ Per claim: contrary entries (claim_contrary, reasons[].contrary, displaced_reaso
 - Red-team answers (126 items): a 8, b 44, c 69, d 5; no answer_type 0
 - Review-response answers (0 items): a 0, b 0, c 0, d 0; no answer_type 0
 - Claim-level CL- items (19): a 2, b 8, c 8, d 1; no answer_type 0
-- wording_log entries: 15
+- wording_log entries: 28
 
 | Level | Scope | Work | Stance | review_status | Reviewed by |
 |---|---|---|---|---|---|
@@ -53,7 +53,7 @@ Per claim: contrary entries (claim_contrary, reasons[].contrary, displaced_reaso
 - Red-team answers (44 items): a 1, b 12, c 31, d 0; no answer_type 0
 - Review-response answers (16 items): a 0, b 1, c 15, d 0; no answer_type 0
 - Claim-level CL- items (0): a 0, b 0, c 0, d 0; no answer_type 0
-- wording_log entries: 8
+- wording_log entries: 21
 
 | Level | Scope | Work | Stance | review_status | Reviewed by |
 |---|---|---|---|---|---|
@@ -85,7 +85,7 @@ Per claim: contrary entries (claim_contrary, reasons[].contrary, displaced_reaso
 - Red-team answers (84 items): a 3, b 23, c 58, d 2 (combined 2); no answer_type 0
 - Review-response answers (0 items): a 0, b 0, c 0, d 0; no answer_type 0
 - Claim-level CL- items (17): a 0, b 4, c 14, d 0 (combined 1); no answer_type 0
-- wording_log entries: 18
+- wording_log entries: 27
 
 | Level | Scope | Work | Stance | review_status | Reviewed by |
 |---|---|---|---|---|---|
@@ -116,7 +116,7 @@ Per claim: contrary entries (claim_contrary, reasons[].contrary, displaced_reaso
 | reason | C03-R4 | Accounting for Variance in Machine Learning Benchmarks (arxiv:2103.03098) | - | - | review-round3-C03.json |
 | reason | C03-R4 | Understanding and Mitigating Numerical Sources of Nondeterminism in LLM Inference (Yuan et (doi:10.52202/085713-5653) | - | - | review-round2-C01-C02-C03-C17.json, review-round5-C03.json, review-round6-C03.json |
 | reason | C03-R4 | The FID Lottery (Dufour, Efros, Perez 2026), SAME-SEED control (arxiv:2606.20536) | - | - | review-round5-C03.json, review-round6-C03.json |
-| reason | C03-R4 | Non-Determinism of "Deterministic" LLM Settings (arxiv:2408.04667) | - | - | review-round5-C03.json |
+| reason | C03-R4 | Non-Determinism of "Deterministic" LLM System Settings in Hosted Environments (arxiv:2408.04667) | - | - | review-round5-C03.json |
 | displaced | C03-displaced_reasons[0] | Deep learning's shallow gains: a comparative evaluation of algorithms for automatic music  (doi:10.1007/s10994-023-06309-w) | - | - | none |
 
 ## C04
@@ -125,7 +125,7 @@ Per claim: contrary entries (claim_contrary, reasons[].contrary, displaced_reaso
 - Red-team answers (49 items): a 0, b 16, c 29, d 4; no answer_type 0
 - Review-response answers (24 items): a 0, b 9, c 15, d 0; no answer_type 0
 - Claim-level CL- items (3): a 0, b 1, c 2, d 0; no answer_type 0
-- wording_log entries: 56
+- wording_log entries: 76
 
 | Level | Scope | Work | Stance | review_status | Reviewed by |
 |---|---|---|---|---|---|
@@ -165,7 +165,7 @@ Per claim: contrary entries (claim_contrary, reasons[].contrary, displaced_reaso
 - Red-team answers (47 items): a 3, b 17, c 26, d 1; no answer_type 0
 - Review-response answers (24 items): a 1, b 9, c 14, d 0; no answer_type 0
 - Claim-level CL- items (0): a 0, b 0, c 0, d 0; no answer_type 0
-- wording_log entries: 109
+- wording_log entries: 125
 
 | Level | Scope | Work | Stance | review_status | Reviewed by |
 |---|---|---|---|---|---|
@@ -207,7 +207,7 @@ Per claim: contrary entries (claim_contrary, reasons[].contrary, displaced_reaso
 - Red-team answers (67 items): a 3, b 17, c 47, d 0; no answer_type 0
 - Review-response answers (0 items): a 0, b 0, c 0, d 0; no answer_type 0
 - Claim-level CL- items (8): a 0, b 3, c 5, d 0; no answer_type 0
-- wording_log entries: 31
+- wording_log entries: 42
 
 | Level | Scope | Work | Stance | review_status | Reviewed by |
 |---|---|---|---|---|---|
@@ -245,7 +245,7 @@ Per claim: contrary entries (claim_contrary, reasons[].contrary, displaced_reaso
 - Red-team answers (62 items): a 2, b 15, c 41, d 4; no answer_type 0
 - Review-response answers (0 items): a 0, b 0, c 0, d 0; no answer_type 0
 - Claim-level CL- items (18): a 0, b 8, c 9, d 1; no answer_type 0
-- wording_log entries: 25
+- wording_log entries: 52
 
 | Level | Scope | Work | Stance | review_status | Reviewed by |
 |---|---|---|---|---|---|
@@ -284,7 +284,7 @@ Per claim: contrary entries (claim_contrary, reasons[].contrary, displaced_reaso
 - Red-team answers (46 items): a 1, b 22, c 20, d 2; no answer_type 1
 - Review-response answers (8 items): a 0, b 5, c 3, d 0; no answer_type 0
 - Claim-level CL- items (3): a 0, b 2, c 1, d 0; no answer_type 0
-- wording_log entries: 34
+- wording_log entries: 60
 
 | Level | Scope | Work | Stance | review_status | Reviewed by |
 |---|---|---|---|---|---|
@@ -321,7 +321,7 @@ Findings without an answer type:
 - Red-team answers (52 items): a 0, b 19, c 29, d 4; no answer_type 0
 - Review-response answers (0 items): a 0, b 0, c 0, d 0; no answer_type 0
 - Claim-level CL- items (3): a 0, b 2, c 1, d 0; no answer_type 0
-- wording_log entries: 41
+- wording_log entries: 65
 
 | Level | Scope | Work | Stance | review_status | Reviewed by |
 |---|---|---|---|---|---|
@@ -352,11 +352,11 @@ Findings without an answer type:
 
 ## C10
 
-- Contrary entries: 22 (claim 0, reason 22, displaced 0); named in a review file: 18; removed_contrary: 0
-- Red-team answers (43 items): a 1, b 19, c 23, d 0; no answer_type 0
+- Contrary entries: 25 (claim 0, reason 25, displaced 0); named in a review file: 21; removed_contrary: 0
+- Red-team answers (47 items): a 2, b 20, c 25, d 0; no answer_type 0
 - Review-response answers (18 items): a 0, b 8, c 10, d 0; no answer_type 0
 - Claim-level CL- items (3): a 0, b 2, c 1, d 0; no answer_type 0
-- wording_log entries: 45
+- wording_log entries: 80
 
 | Level | Scope | Work | Stance | review_status | Reviewed by |
 |---|---|---|---|---|---|
@@ -367,12 +367,14 @@ Findings without an answer type:
 | reason | C10-R1 | Ollama in the Wild: A Longitudinal Measurement of Exposed Ollama LLM Endpoints at Internet (doi:10.1145/3777912.3839823) | - | reviewed: contrary, accurate, direct (independent-review-round3-C10, 2026-12-03; | review-round3-C10.json |
 | reason | C10-R1 | Goodbye Tracking? Impact of iOS App Tracking Transparency and Privacy Labels (doi:10.1145/3531146.3533116) | - | reviewed: contrary, accurate, indirect (independent-review-round4-C10, 2026-12-0 | review-round4-C10.json, review-round5-C10.json |
 | reason | C10-R1 | Are iPhones Really Better for Privacy? A Comparative Study of iOS and Android Apps (doi:10.2478/popets-2022-0033) | - | reviewed: contrary, accurate (one nuance applied), indirect (independent-review- | review-round4-C10.json, review-round5-C10.json |
+| reason | C10-R1 | Tracking Conversations: Measuring Content and Identity Exposure on AI Chatbots (doi:10.48550/arxiv.2604.27438) | - | re-reviewed 2026-12-04: accurate | review-round12-C10.json |
 | reason | C10-R2 | Beyond Memorization (arxiv:2310.07298) | - | - | none |
 | reason | C10-R2 | It's a Fair Game, or Is It? (doi:10.1145/3613904.3642385) | - | - | none |
 | reason | C10-R2 | Protecting Users From Themselves (doi:10.18653/v1/2025.findings-acl.1343) | - | - | review-round2-C10-C11-C12-C14.json |
 | reason | C10-R2 | LLM-Redactor: An Empirical Evaluation of Eight Techniques for Privacy-Preserving LLM Reque (arxiv:2604.12064) | - | reviewed: contrary, corrected (independent-review-round3-C10, 2026-12-03; 43.6%  | review-round3-C10.json |
 | reason | C10-R2 | The Data Minimization Principle in Machine Learning (doi:10.1145/3715275.3732195) | - | reviewed: contrary, partly accurate, fixed, indirect (independent-review-round4- | review-round4-C10.json, review-round5-C10.json |
 | reason | C10-R2 | A False Sense of Privacy: Evaluating Textual Data Sanitization Beyond Surface-level Privac (doi:10.1109/satml68715.2026.00065) | - | reviewed: contrary, accurate, indirect (independent-review-round4-C10, 2026-12-0 | review-round4-C10.json, review-round5-C10.json |
+| reason | C10-R2 | AgentDoxx: Agentic Re-identification of Anonymized Text with Web Search (doi:10.48550/arxiv.2610.05586) | - | re-reviewed 2026-12-04: partial (fixed) | review-round12-C10.json |
 | reason | C10-R3 | Defeating Prompt Injections by Design (arxiv:2503.18813) | - | reviewed: contrary, partly accurate, fixed, direct (independent-review-round4-C1 | review-round4-C10.json, review-round5-C10.json |
 | reason | C10-R3 | Progent (arxiv:2504.11703) | - | - | review-round2-C10-C11-C12-C14.json |
 | reason | C10-R3 | EchoLeak: The First Real-World Zero-Click Prompt Injection Exploit in a Production LLM Sys (doi:10.1609/aaaiss.v7i1.36899) | - | reviewed: contrary, accurate (independent-review-round3-C10, 2026-12-03; single  | review-round3-C10.json |
@@ -382,6 +384,7 @@ Findings without an answer type:
 | reason | C10-R4 | Dark and Bright Patterns in Cookie Consent Requests (doi:10.33621/jdsr.v3i1.54) | - | reviewed: contrary, accurate, indirect (independent-review-round4-C10, 2026-12-0 | review-round4-C10.json, review-round5-C10.json |
 | reason | C10-R4 | Prevalence of Security and Privacy Risk-Inducing Usage of AI-based Conversational Agents (arxiv:2510.27275) | - | reviewed: contrary, accurate, direct (independent-review-round4-C10, 2026-12-03; | review-round4-C10.json |
 | reason | C10-R4 | Misplaced Confidences: Privacy and the Control Paradox (doi:10.1177/1948550612455931) | - | reviewed: contrary, accurate, indirect (independent-review-round5-C10, 2026-12-0 | review-round5-C10.json |
+| reason | C10-R4 | The Illusion of Local Privacy: Confidentiality Boundary Failures in Consumer LLM Serving S (doi:10.48550/arxiv.2609.18526) | - | re-reviewed 2026-12-04: partial (fixed) | review-round12-C10.json |
 
 ## C11
 
@@ -389,7 +392,7 @@ Findings without an answer type:
 - Red-team answers (47 items): a 0, b 19, c 28, d 0; no answer_type 0
 - Review-response answers (0 items): a 0, b 0, c 0, d 0; no answer_type 0
 - Claim-level CL- items (14): a 0, b 8, c 6, d 0; no answer_type 0
-- wording_log entries: 53
+- wording_log entries: 84
 
 | Level | Scope | Work | Stance | review_status | Reviewed by |
 |---|---|---|---|---|---|
@@ -409,7 +412,7 @@ Findings without an answer type:
 | reason | C11-R3 | CoIn: Counting the Invisible Reasoning Tokens in Commercial Opaque LLM APIs (doi:10.18653/2026.findings-emnlp.363) | - | - | review-round3-C11.json, review-round4-C11.json |
 | reason | C11-R3 | Production-Grade Local LLM Inference on Apple Silicon: A Comparative Study of MLX, MLC-LLM (arxiv:2511.05502) | - | awaiting re-review | review-round5-C11.json, review-round6-C11.json, review-round7-C11.json |
 | reason | C11-R3 | Evaluating Quantized Large Language Models (arxiv:2402.18158) | - | awaiting re-review | review-round5-C11.json, review-round6-C11.json |
-| reason | C11-R4 | Non-Determinism of "Deterministic" LLM Settings (arxiv:2408.04667) | - | - | review-round7-C11.json |
+| reason | C11-R4 | Non-Determinism of "Deterministic" LLM System Settings in Hosted Environments (arxiv:2408.04667) | - | - | review-round7-C11.json |
 | reason | C11-R4 | Why Do Multi-Agent LLM Systems Fail? (arxiv:2503.13657) | - | - | none |
 | reason | C11-R4 | Same Weights, Different Words: Measuring Inter-Provider Divergence and Temperature-Zero No (doi:10.21203/rs.3.rs-9776212/v1) | - | awaiting re-review | review-round5-C11.json, review-round6-C11.json |
 | reason | C11-R4 | Where Do Apparent LLM Clinical Triage Failures Arise? Localizing the Multiple-Choice Forma (doi:10.18653/2026.findings-emnlp.1963) | - | awaiting re-review | review-round5-C11.json, review-round6-C11.json |
@@ -417,11 +420,11 @@ Findings without an answer type:
 
 ## C12
 
-- Contrary entries: 25 (claim 0, reason 25, displaced 0); named in a review file: 21; removed_contrary: 0
-- Red-team answers (43 items): a 1, b 9, c 33, d 0; no answer_type 0
+- Contrary entries: 29 (claim 0, reason 29, displaced 0); named in a review file: 25; removed_contrary: 0
+- Red-team answers (44 items): a 1, b 9, c 34, d 0; no answer_type 0
 - Review-response answers (0 items): a 0, b 0, c 0, d 0; no answer_type 0
 - Claim-level CL- items (4): a 0, b 2, c 2, d 0; no answer_type 0
-- wording_log entries: 37
+- wording_log entries: 82
 
 | Level | Scope | Work | Stance | review_status | Reviewed by |
 |---|---|---|---|---|---|
@@ -450,6 +453,10 @@ Findings without an answer type:
 | reason | C12-R4 | When May an Agent Stop? Evidence-Carrying Termination for Tool-Using LLMs (arxiv:2608.23623) | - | reviewed: accepted as contrary after round-4 corrections (independent-review-rou | review-round4-C12.json, review-round5-C12.json |
 | reason | C12-R4 | Overconfidence is Key: Verbalized Uncertainty Evaluation in Large Language and Vision-Lang (doi:10.18653/v1/2024.trustnlp-1.13) | - | reviewed: accepted as contrary (independent-review-round4-C12, 2026-12-03) | review-round4-C12.json, review-round5-C12.json |
 | reason | C12-R4 | Mind the Confidence Gap: Overconfidence, Calibration, and Distractor Effects in Large Lang (arxiv:2502.11028) | - | reviewed: accepted as contrary after round-4 corrections (independent-review-rou | review-round4-C12.json, review-round5-C12.json |
+| reason | C12-R4 | The Unreliable Progress Bar: Can LLM Agents Reliably Report Task Progress Throughout Execu (arxiv:2609.08589) | - | re-reviewed 2026-12-04: partial (fixed) (independent-review-round12-C12) | review-round12-C12.json |
+| reason | C12-R4 | Quantifying Overclaiming Propensity in Frontier LLM Agents (arxiv:2609.20812) | - | re-reviewed 2026-12-04: accurate (independent-review-round12-C12) | review-round12-C12.json |
+| reason | C12-R4 | Characterizing and Detecting Unfaithful Work Reports by Coding Agents (arxiv:2611.25760) | - | re-reviewed 2026-12-04: partial (fixed) (independent-review-round12-C12) | review-round12-C12.json |
+| reason | C12-R4 | Progress Drift: Auditing False Progress in Long-Horizon LLM Agents (doi:10.18653/2026.aacl-short.22) | - | re-reviewed 2026-12-04: partial (fixed) (independent-review-round12-C12) | review-round12-C12.json |
 
 ## C13
 
@@ -457,7 +464,7 @@ Findings without an answer type:
 - Red-team answers (54 items): a 6, b 16, c 32, d 0; no answer_type 0
 - Review-response answers (13 items): a 0, b 1, c 12, d 0; no answer_type 0
 - Claim-level CL- items (5): a 0, b 2, c 3, d 0; no answer_type 0
-- wording_log entries: 37
+- wording_log entries: 63
 
 | Level | Scope | Work | Stance | review_status | Reviewed by |
 |---|---|---|---|---|---|
@@ -481,10 +488,10 @@ Findings without an answer type:
 ## C14
 
 - Contrary entries: 18 (claim 0, reason 18, displaced 0); named in a review file: 12; removed_contrary: 1
-- Red-team answers (43 items): a 2, b 20, c 21, d 0; no answer_type 0
+- Red-team answers (44 items): a 2, b 21, c 21, d 0; no answer_type 0
 - Review-response answers (8 items): a 0, b 3, c 5, d 0; no answer_type 0
 - Claim-level CL- items (0): a 0, b 0, c 0, d 0; no answer_type 0
-- wording_log entries: 24
+- wording_log entries: 31
 
 | Level | Scope | Work | Stance | review_status | Reviewed by |
 |---|---|---|---|---|---|
@@ -510,10 +517,10 @@ Findings without an answer type:
 ## C15
 
 - Contrary entries: 17 (claim 0, reason 17, displaced 0); named in a review file: 12; removed_contrary: 0
-- Red-team answers (53 items): a 4, b 18, c 29, d 2; no answer_type 0
+- Red-team answers (53 items): a 4, b 17, c 30, d 2; no answer_type 0
 - Review-response answers (0 items): a 0, b 0, c 0, d 0; no answer_type 0
 - Claim-level CL- items (3): a 1, b 2, c 0, d 0; no answer_type 0
-- wording_log entries: 23
+- wording_log entries: 43
 
 | Level | Scope | Work | Stance | review_status | Reviewed by |
 |---|---|---|---|---|---|
@@ -541,7 +548,7 @@ Findings without an answer type:
 - Red-team answers (77 items): a 1, b 15, c 60, d 1; no answer_type 0
 - Review-response answers (0 items): a 0, b 0, c 0, d 0; no answer_type 0
 - Claim-level CL- items (7): a 0, b 3, c 4, d 0; no answer_type 0
-- wording_log entries: 25
+- wording_log entries: 45
 
 | Level | Scope | Work | Stance | review_status | Reviewed by |
 |---|---|---|---|---|---|
@@ -579,7 +586,7 @@ Findings without an answer type:
 - Red-team answers (41 items): a 0, b 18, c 23, d 0; no answer_type 0
 - Review-response answers (12 items): a 0, b 4, c 5, d 3; no answer_type 0
 - Claim-level CL- items (4): a 0, b 2, c 2, d 0; no answer_type 0
-- wording_log entries: 42
+- wording_log entries: 55
 
 | Level | Scope | Work | Stance | review_status | Reviewed by |
 |---|---|---|---|---|---|
@@ -609,7 +616,7 @@ Findings without an answer type:
 - Red-team answers (54 items): a 1, b 17, c 34, d 0; no answer_type 2
 - Review-response answers (0 items): a 0, b 0, c 0, d 0; no answer_type 0
 - Claim-level CL- items (7): a 0, b 5, c 2, d 0; no answer_type 0
-- wording_log entries: 37
+- wording_log entries: 45
 
 | Level | Scope | Work | Stance | review_status | Reviewed by |
 |---|---|---|---|---|---|
@@ -643,7 +650,7 @@ Findings without an answer type:
 - Red-team answers (45 items): a 4, b 12, c 29, d 0; no answer_type 0
 - Review-response answers (60 items): a 0, b 10, c 50, d 0; no answer_type 0
 - Claim-level CL- items (4): a 0, b 2, c 2, d 0; no answer_type 0
-- wording_log entries: 38
+- wording_log entries: 55
 
 | Level | Scope | Work | Stance | review_status | Reviewed by |
 |---|---|---|---|---|---|
@@ -673,12 +680,12 @@ Findings without an answer type:
 - Red-team answers (63 items): a 0, b 12, c 48, d 3; no answer_type 0
 - Review-response answers (51 items): a 0, b 0, c 50, d 1; no answer_type 0
 - Claim-level CL- items (7): a 0, b 2, c 5, d 0; no answer_type 0
-- wording_log entries: 23
+- wording_log entries: 46
 
 | Level | Scope | Work | Stance | review_status | Reviewed by |
 |---|---|---|---|---|---|
 | reason | C20-R1 | Accounting for Variance in Machine Learning Benchmarks (doi:10.48550/arxiv.2103.03098) | - | - | review-round4-C20.json |
-| reason | C20-R1 | Non-Determinism of "Deterministic" LLM Settings (Atil et al.; arXiv preprint v5, 2025, und (arxiv:2408.04667) | - | - | none |
+| reason | C20-R1 | Non-Determinism of "Deterministic" LLM System Settings in Hosted Environments (Atil et al. (arxiv:2408.04667) | - | - | none |
 | reason | C20-R1 | mirdata: Software for Reproducible Usage of Datasets (doi:10.5281/zenodo.3527749) | - | - | review-round3-C20.json, review-round4-C20.json |
 | reason | C20-R1 | Towards Training Reproducible Deep Learning Models (doi:10.1145/3510003.3510163) | - | - | review-round3-C20.json, review-round4-C20.json |
 | reason | C20-R1 | Sources of Irreproducibility in Machine Learning: A Review (doi:10.48550/arxiv.2204.07610) | - | awaiting re-review | review-round3-C20.json, review-round4-C20.json |

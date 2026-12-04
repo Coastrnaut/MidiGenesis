@@ -67,9 +67,7 @@ plans beat direct note writing, whether roles or tools help, or how models compa
 3. **Seven offline experiments under an analysis plan committed before the runs** (X1-X7), with their design limits:
    X1 and X4 confirm generic properties, and X2, X3 and X7 were near a ceiling or a null by design. Their informative
    findings are post hoc (Section 5.9), and two earlier negative results are reported beside them (Section 5.10).
-4. **A closest-work comparison** with sixteen systems (Section 2). An LLM song plan expanded by non-neural engines
-   (Poćwiardowski et al. 2025), LLM-written code in a typed music language rendered deterministically (Ding 2026; Kim
-   et al. 2026) and stale-source refusal for LLM-proposed score edits (Gao 2026) all exist. The remaining difference
+4. **A closest-work comparison** with sixteen systems (Section 2). An LLM song plan expanded by non-neural engines (Poćwiardowski et al. 2025), LLM-written code in a live-coding music language rendered deterministically (Ding 2026; Kim et al. 2026) and stale-source refusal for LLM-proposed score edits (Gao 2026) all exist. The remaining difference
    is narrow: an LLM as the author of a typed, validated plan whose notes come from seeded engines, with replay.
    Persistent locks shared by every actor are design only; X4 tested one command-line principal.
 
@@ -99,8 +97,7 @@ verifies raised constraint-checked delivery from 13.3% to 48.1% of 480 runs agai
 components not isolated (C. Dai et al. 2026).
 
 **Code in a music language.** StruSpec (Ding 2026) and Decomposer (Kim et al. 2026) have LLMs write Strudel programs
-that a deterministic runtime renders; Okuda and Jo (2023) had GPT models write TidalCycles code. A typed language
-between the model and the MIDI output is therefore not new, but there the program's expressions denote the notes.
+that a deterministic runtime renders; Okuda and Jo (2023) had GPT models write TidalCycles code. A validated code language between the model and the rendered notes is therefore not new (StruSpec admits only a bounded, deterministic Strudel subset), but there the program's expressions denote the notes.
 StruSpec also shows that admission is not correctness: of 4,000 generations, 81.03% compiled and 15.98% met every
 hard constraint.
 
@@ -108,9 +105,7 @@ hard constraint.
 writes a JSON song template that a genetic algorithm, Markov chains and rules expand into a multitrack MIDI song. Its
 engines are randomised, and no seed or replay test is reported. It is the same architecture class as MGL compiled by
 engines. ByteComposer (Liang et al. 2024), MuseCoco (Lu et al. 2023) and Text2Score (Bhandari et al. 2026) hand a plan
-or attributes to trained generators. Text2Score's matched comparison favours its plan route mainly on validity and
-bar bookkeeping; direct LLM writing (ComposerX) was valid for half of the prompts, but on those it matched the
-requested key and time signature every time.
+or attributes to trained generators. Text2Score's matched comparison favours its plan route mainly on validity, bar bookkeeping and instrument match (83.15% against 55.07% on valid files); direct LLM writing (ComposerX) was valid for half of the prompts, but on those it matched the requested key and time signature every time.
 
 **Tool calls and edits.** IteraSong (Lu et al. 2026), WeaveMuse (Karystinaios 2025), MusicAgent (Yu et al. 2023) and
 DAWZY (Elkins et al. 2025) route model requests to tools or scripts; SeraEdit (Gao 2026) has an LLM write JSON patches
@@ -119,8 +114,7 @@ that deterministic operations apply to a MusicXML score.
 ### 2.2 Roles and multiple agents
 
 Evidence on role agents is mixed. In CoComposer's comparison a single GPT-4o agent scored above ComposerX on an
-automatic audio-aesthetics predictor (Xing, Plaat and van Stein 2025). At matched budgets or workloads, separate
-specialised agents gained only conditionally, with parity or loss in most comparisons (Khatua et al. 2026).
+automatic audio-aesthetics predictor (Xing, Plaat and van Stein 2025). At the same workload, two coding agents that split the work between them succeeded less often than one agent doing all of it, for every model tested (Khatua et al. 2026).
 Du et al. (2024) report debate above single-agent reflection at several times the calls; but see Huang et al.
 (2024), where debate trailed self-consistency at equal responses.
 MidiGenesis has 20 role profiles, of which 9 run, and we did not test roles.
@@ -129,8 +123,7 @@ MidiGenesis has 20 role profiles, of which 9 run, and we did not test roles.
 
 IteraSong commits edits as revisions and reports 40 of 40 safe rejections; it describes no locks or stale check.
 SeraEdit binds each patch to a fingerprint of its source and refuses a mismatch, and it protects declared scopes per
-patch. Its R1 manuscript reports all 180 constructed invalid patches rejected, 3 of 20 valid controls also rejected,
-and 34 of 110 live-model tasks wrongly refused. SeraEdit thus measures the trade-off between protection and completion; we have no
+patch. Its R1 manuscript reports all 180 constructed invalid patches rejected after one detector fix, 3 of 20 valid controls also rejected, and 34 of 110 live-model tasks wrongly refused. SeraEdit thus measures the trade-off between protection and completion; we have no
 false-refusal measure.
 
 ### 2.4 Objective evaluation
@@ -219,8 +212,9 @@ The engines are seeded C++ generators: 292 strategies and 52 genre profiles in t
 typed parameters with declared ranges. An exploratory lab sweep found that 5 of 7 lead engines largely ignore the
 chord under each note and that fractional values for integer parameters are truncated without warning, which shaped
 X3. Genre tempo ranges were handled inconsistently across generation, the genre specialist and the AI layer. Rules
-make written constraints hold by construction, at the cost of encoding them by hand (Fernández and Vico 2013;
-Herremans et al. 2017; Appendix C.2).
+make written constraints hold by construction when they are encoded as hard constraints, at the cost of encoding
+them by hand (Fernández and Vico 2013; Herremans et al. 2017; Appendix C.2); rules encoded as soft objectives are only
+minimised (Herremans and Sörensen 2013).
 
 ### 3.4 Provider layer (implemented, tested-repo, observed)
 
@@ -366,7 +360,7 @@ repeated `mgl compile` of the 20 fixtures at seeds 1-3 in 60 of 60; canonical no
 each brief gave three distinct outputs for three seeds. These are counts over enumerated inputs, for one build, one
 machine and fixed inputs, re-run seconds later with no perturbation of environment or machine. Missing dependencies and environment drift are measured leading causes of
 failed re-execution elsewhere (Trisovic et al. 2022; Pimentel et al. 2021), and hosted LLMs vary across runs even at
-temperature 0 (Atil et al. 2024; Ouyang et al. 2025), so LLM outputs are recorded, not reproducible. Repetition on one
+temperature 0 (Atil et al. 2025; Ouyang et al. 2025), so LLM outputs are recorded, not reproducible. Repetition on one
 machine is not replication, robustness or correctness.
 
 ### 5.2 X2: Brief-constraint adherence, prose vs structured (offline parser)
@@ -466,7 +460,7 @@ dominance gives 0.70 in expectation (permutation 95% 0.66-0.74), with a floor of
 composite from a random ranking. The composite agreed only moderately with 200 random weightings of the five objectives
 (median Kendall τ 0.42), less than two random weightings agree (0.56). The objectives were nearly unrelated (median
 |ρ| ≤ 0.22) and a median 8 of 10 candidates were non-dominated. Non-dominated selection returns a set of trade-off
-alternatives where a weighted sum returns one point per weighting (Akhter et al. 2024; Freitas and Guimaraes 2011),
+alternatives where a weighted sum returns one point per weighting (Akhter et al. 2026; Freitas and Guimaraes 2011),
 which matters only when objectives conflict and the pool populates the front; X7 met neither condition. X7 shows
 nothing about better music.
 
@@ -588,7 +582,7 @@ Table 8 gives, per experiment, the design limit, the post hoc finding it hid and
 
 ### 5.10 Earlier negative results
 
-Two earlier studies, run under their own protocols, delimit our hypotheses (Dacrema et al. 2019; Melis et al. 2018).
+Two earlier studies in our repository, run under their own protocols, gave negative results, and negative findings delimit hypotheses (Dacrema et al. 2019; Melis et al. 2018).
 In the offline arms of the earlier plan benchmark, MGL with algorithmic critique scored lower than the earlier
 procedural generator on its primary objective, an energy-arc fit (mean difference -0.152, r = -0.920, Holm-significant),
 **against its preregistered hypothesis**, and its critique fitness includes two metrics later found gameable. The
@@ -750,24 +744,24 @@ identified and read are in Appendix J.3.
 
 - Rishabh Agarwal, Max Schwarzer, Pablo Samuel Castro, Aaron Courville and Marc G. Bellemare (2021). Deep Reinforcement Learning at the Edge of the Statistical Precipice. NeurIPS 2021. arXiv:2108.13264.
 - Kat R. Agres, Adyasha Dash and Phoebe Chua (2023). AffectMachine-Classical: a novel system for generating affective classical music. Frontiers in Psychology 14:1158172. doi:10.3389/fpsyg.2023.1158172.
-- Junaid Akhter, Paul David Faehrmann, Konstantin Sonntag, Sebastian Peitz and Daniel Schwietert (2024). Common pitfalls to avoid while using multiobjective optimization in machine learning. arXiv preprint. arXiv:2405.01480. **Preprint.**
+- Junaid Akhter, Paul David Fährmann, Konstantin Sonntag, Sebastian Peitz and Daniel Schwietert (2026). Common Pitfalls to Avoid While Using Multiobjective Optimization in Machine Learning. SIAM Review 68(3):656-683. doi:10.1137/24m1658875; arXiv:2405.01480.
 - Allmendinger, Jaszkiewicz, Liefooghe and Tammer (2022). What if we increase the number of objectives? Theoretical and empirical implications for many-objective combinatorial optimization. Computers & Operations Research 145, 105857. arXiv:2106.03275.
 - Torsten Anders (2007). Composing Music by Composing Rules: Design and Usage of a Generic Music Constraint System. PhD thesis (Music Technology), School of Music & Sonic Arts, Queen's University Belfast. https://strasheela.sourceforge.net/documents/TorstenAnders-PhDThesis.pdf.
-- Berk Atil, Sarp Aykent, Alexa Chittams, Lisheng Fu, Rebecca J. Passonneau, Evan Radcliffe, et al. (2024). Non-Determinism of "Deterministic" LLM Settings. arXiv preprint. arXiv:2408.04667. **Preprint.**
+- Berk Atil, Sarp Aykent, Alexa Chittams, Lisheng Fu, Rebecca J. Passonneau, Evan Radcliffe, et al. (2025). Non-Determinism of "Deterministic" LLM System Settings in Hosted Environments. In Proceedings of the 5th Workshop on Evaluation and Comparison of NLP Systems (Eval4NLP 2025), pp. 135-148. doi:10.18653/v1/2025.eval4nlp-1.12; arXiv:2408.04667.
 - Hal Berenson, Phil Bernstein, Jim Gray, Jim Melton, Elizabeth O'Neil and Patrick O'Neil (1995). A critique of ANSI SQL isolation levels. Proceedings of the 1995 ACM SIGMOD International Conference on Management of Data, pp. 1-10. doi:10.1145/223784.223785; arXiv:cs/0701157.
 - Philip A. Bernstein, Vassos Hadzilacos and Nathan Goodman (1987). Concurrency Control and Recovery in Database Systems (Chapter 6, Centralized Recovery). Addison-Wesley, Reading MA (book; author-hosted free copy at Microsoft Research). https://www.microsoft.com/en-us/research/people/philbe/book/.
 - Bhandari et al. (2026). Text2Score: Generating Sheet Music From Textual Prompts. arXiv preprint. arXiv:2605.13431v2. **Preprint.**
-- Stella Biderman, Hailey Schoelkopf, Lintang Sutawika, Leo Gao, Jonathan Tow, Baber Abbasi, et al. (2024). Lessons from the Trenches on Reproducible Evaluation of Language Models. arXiv preprint. arXiv:2405.14782. **Preprint.**
+- Stella Biderman, Hailey Schoelkopf, Lintang Sutawika, Baber Abbasi, Jessica Zosa Forde, Leo Gao, et al. (2024). Lessons from the Trenches on Reproducible Evaluation of Language Models. arXiv preprint (v3, 31 May 2026, read). arXiv:2405.14782. **Preprint.**
 - Andrew D. Birrell and Bruce Jay Nelson (1984). Implementing remote procedure calls. ACM Transactions on Computer Systems 2(1):39-59. doi:10.1145/2080.357392.
 - Carlos E. Cancino-Chacón, Maarten Grachten, Werner Goebl and Gerhard Widmer (2018). Computational Models of Expressive Music Performance: A Comprehensive and Critical Review. Frontiers in Digital Humanities 5:25. doi:10.3389/fdigh.2018.00025.
 - Mert Cemri, Melissa Z. Pan, Shuyi Yang, Lakshya A. Agrawal, Bhavya Chopra, Rishabh Tiwari, et al. (2025). Why Do Multi-Agent LLM Systems Fail? NeurIPS 2025 Datasets and Benchmarks Track. arXiv:2503.13657.
 - Kyoyun Choi, Jonggwon Park, Wan Heo, Sungwook Jeon and Jonghun Park (2021). Chord Conditioned Melody Generation With Transformer Based Decoders. IEEE Access 9:42071-42080. doi:10.1109/access.2021.3065831.
 - Maurizio Ferrari Dacrema, Paolo Cremonesi and Dietmar Jannach (2019). Are we really making much progress? A worrying analysis of recent neural recommendation approaches. Proceedings of the 13th ACM Conference on Recommender Systems, pp. 101-109. doi:10.1145/3298689.3347058; arXiv:1907.06902.
-- Shuqi Dai, Huan Zhang and Roger B. Dannenberg (2020). Automatic Analysis and Influence of Hierarchical Structure on Melody, Rhythm and Harmony in Popular Music. arXiv preprint. arXiv:2010.07518. **Preprint.**
+- Shuqi Dai, Huan Zhang and Roger B. Dannenberg (2020). Automatic Analysis and Influence of Hierarchical Structure on Melody, Rhythm and Harmony in Popular Music. Proceedings of the 2020 Joint Conference on AI Music Creativity (CSMC-MuMe 2020). arXiv:2010.07518 (author's version read).
 - Shuqi Dai, Huiran Yu and Roger B. Dannenberg (2022). What is missing in deep music generation? A study of repetition and structure in popular music. Proceedings of the 23rd International Society for Music Information Retrieval Conference (ISMIR 2022). arXiv:2209.00182.
 - Congren Dai, Danni Zhao, Enyang Liu, Michael Ching Yam, Zhancheng Guo, Siyi Gu, et al. (2026). Verifier-Guided Twelve-Tone Composition: A Generate-Verify-Repair Harness for Symbolic Music Generation. arXiv preprint. doi:10.48550/arxiv.2607.11334; arXiv:2607.11334. **Preprint.**
 - Qixin Deng, Qikai Yang, Ruibin Yuan, Yipeng Huang, Yi Wang, Xubo Liu, et al. (2024). ComposerX: Multi-Agent Symbolic Music Composition with LLMs. Proceedings of the 25th International Society for Music Information Retrieval Conference (ISMIR 2024), San Francisco, pp. 669-679. doi:10.5281/zenodo.14877425; arXiv:2404.18081.
-- Ding (2026). Executable but Wrong: Verifier-Grounded Contracts and Counterexamples for LLM-Generated Music Programs (StruSpec). engrXiv preprint, August 2026, not peer reviewed. doi:10.31224/7995. **Preprint.**
+- Zhengyang Ding (2026). Executable but Wrong: Verifier-Grounded Contracts and Counterexamples for LLM-Generated Music Programs (StruSpec). engrXiv preprint, August 2026, not peer reviewed. doi:10.31224/7995. **Preprint.**
 - Yihong Dong, Xue Jiang, Zhi Jin and Ge Li (2024). Self-collaboration Code Generation via ChatGPT. ACM Transactions on Software Engineering and Methodology 33(7), pp. 1-38. doi:10.1145/3672459; arXiv:2304.07590.
 - Yilun Du, Shuang Li, Antonio Torralba, Joshua B. Tenenbaum and Igor Mordatch (2024). Improving Factuality and Reasoning in Language Models through Multiagent Debate. ICML 2024. arXiv:2305.14325.
 - Elkins et al. (2025). DAWZY: A New Addition to AI powered "Human in the Loop" Music Co-creation. NeurIPS 2025 AI for Music workshop. arXiv:2512.03289v1. **Preprint.**
@@ -786,8 +780,10 @@ identified and read are in Appendix J.3.
 - Jan Hajic jr., Jiri Novotny, Pavel Pecina and Jaroslav Pokorny (2016). Further Steps Towards a Standard Testbed for Optical Music Recognition. Proceedings of the 17th International Society for Music Information Retrieval Conference (ISMIR 2016), New York, pp. 157-163. doi:10.5281/zenodo.1418160.
 - Dorien Herremans, Ching-Hua Chuan and Elaine Chew (2017). A Functional Taxonomy of Music Generation Systems. ACM Computing Surveys 50(5):69:1-69:30. doi:10.1145/3108242; arXiv:1812.04186.
 - Dorien Herremans and Elaine Chew (2019). MorpheuS: Generating Structured Music with Constrained Patterns and Tension. IEEE Transactions on Affective Computing 10(4):510-523. doi:10.1109/TAFFC.2017.2737984; arXiv:1812.04832.
+- Dorien Herremans and Kenneth Sörensen (2013). Composing fifth species counterpoint music with a variable neighborhood search algorithm. Expert Systems with Applications 40(16):6427-6437. doi:10.1016/j.eswa.2013.05.071.
 - Jie Huang, Xinyun Chen, Swaroop Mishra, Huaixiu Steven Zheng, Adams Wei Yu, Xinying Song, et al. (2024). Large Language Models Cannot Self-Correct Reasoning Yet. ICLR 2024. arXiv:2310.01798.
 - Paul Hudak (2012). The Haskell School of Music: From Signals to Symphonies. Version 2.4 (author draft, 22 February 2012), Yale University. https://www.cs.yale.edu/homes/hudak/Papers/HSoM.pdf.
+- Youssef Hamdi Zafan Ibrahim, Muhammad Ikram and Mohammed Khalaf Salama (2026). The Illusion of Local Privacy: Confidentiality Boundary Failures in Consumer LLM Serving Systems. arXiv preprint. doi:10.48550/arxiv.2609.18526; arXiv:2609.18526. **Preprint.**
 - Natasha Jaques, Shixiang Gu, Dzmitry Bahdanau, Jose Miguel Hernandez-Lobato, Richard E. Turner and Douglas Eck (2017). Sequence Tutor: Conservative Fine-Tuning of Sequence Generation Models with KL-control. ICML 2017, PMLR 70. arXiv:1611.02796.
 - Sayash Kapoor, Benedikt Stroebl, Zachary S. Siegel, Nitya Nadgir and Arvind Narayanan (2025). AI Agents That Matter. Transactions on Machine Learning Research. arXiv:2407.01502.
 - Karystinaios (2025). WeaveMuse: An Open Agentic System for Multimodal Music Understanding and Generation. ISMIR 2025 / LLM4MA. arXiv:2509.11183v1. **Preprint.**
@@ -823,13 +819,14 @@ identified and read are in Appendix J.3.
 - Gabriel Poesia, Oleksandr Polozov, Vu Le, Ashish Tiwari, Gustavo Soares, Christopher Meek, et al. (2022). Synchromesh: Reliable code generation from pre-trained language models. ICLR 2022. arXiv:2201.11227.
 - Chen Qian, Wei Liu, Hongzhang Liu, Nuo Chen, Yufan Dang, Jiahao Li, et al. (2024). ChatDev: Communicative Agents for Software Development. Proceedings of the 62nd Annual Meeting of the ACL (Volume 1: Long Papers), pp. 15174-15186. doi:10.18653/v1/2024.acl-long.810; arXiv:2307.07924.
 - Inioluwa Deborah Raji, Andrew Smart, Rebecca N. White, Margaret Mitchell, Timnit Gebru, Ben Hutchinson, et al. (2020). Closing the AI accountability gap: defining an end-to-end framework for internal algorithmic auditing. Proceedings of the 2020 Conference on Fairness, Accountability, and Transparency (FAT*), pp. 33-44. doi:10.1145/3351095.3372873; arXiv:2001.00973.
-- Dimitri von Rütte, Luca Biggio, Yannic Kilcher and Thomas Hofmann (2023). FIGARO: Generating Symbolic Music with Fine-Grained Artistic Control. ICLR 2023 (International Conference on Learning Representations). arXiv:2201.10936.
-- Sheeba Samuel and Daniel Mietchen (2024). Computational reproducibility of Jupyter notebooks from biomedical publications. GigaScience 13, giad113. doi:10.1093/gigascience/giad113; arXiv:2209.04308.
+- Dimitri von Rütte, Luca Biggio, Yannic Kilcher and Thomas Hofmann (2023). FIGARO: Controllable Music Generation using Expert and Learned Features. ICLR 2023 (International Conference on Learning Representations). arXiv:2201.10936.
+- Sheeba Samuel and Daniel Mietchen (2024). Computational reproducibility of Jupyter notebooks from biomedical publications. GigaScience 13, giad113. doi:10.1093/gigascience/giad113; arXiv:2308.07333.
 - Timo Schick, Jane Dwivedi-Yu, Roberto Dessì, Roberta Raileanu, Maria Lomeli, Luke Zettlemoyer, et al. (2023). Toolformer: Language Models Can Teach Themselves to Use Tools. NeurIPS 2023. arXiv:2302.04761.
 - Torsten Scholak, Nathan Schucher and Dzmitry Bahdanau (2021). PICARD: Parsing Incrementally for Constrained Auto-Regressive Decoding from Language Models. Proceedings of the 2021 Conference on Empirical Methods in Natural Language Processing (EMNLP). doi:10.18653/v1/2021.emnlp-main.779; arXiv:2109.05093.
 - Yi-Jen Shih, Shih-Lun Wu, Frank Zalkow, Meinard Müller and Yi-Hsuan Yang (2023). Theme Transformer: Symbolic Music Generation With Theme-Conditioned Transformer. IEEE Transactions on Multimedia. doi:10.1109/tmm.2022.3161851; arXiv:2111.04093.
+- Nolan Smyth, Yorguin-José Mantilla-Ramos, Alberto Tosato, Pascal Jr Tikeng Notsawo, Saskia Helbling, Mohamed Amine Merzouk, et al. (2026). Quantifying Overclaiming Propensity in Frontier LLM Agents. arXiv preprint. doi:10.48550/arxiv.2609.20812; arXiv:2609.20812. **Preprint.**
 - Robin Staab, Mark Vero, Mislav Balunovic and Martin Vechev (2024). Beyond Memorization: Violating Privacy via Inference with Large Language Models. ICLR 2024. arXiv:2310.07298.
-- Kaya Stechly, Karthik Valmeekam and Subbarao Kambhampati (2024). On the Self-Verification Limitations of Large Language Models on Reasoning and Planning Tasks. arXiv preprint. arXiv:2402.08115. **Preprint.**
+- Kaya Stechly, Karthik Valmeekam and Subbarao Kambhampati (2025). On the Self-Verification Limitations of Large Language Models on Reasoning and Planning Tasks. In Proceedings of the International Conference on Learning Representations (ICLR 2025). arXiv:2402.08115.
 - J. A. C. Sterne, I. R. White, J. B. Carlin, M. Spratt, P. Royston, M. G. Kenward, et al. (2009). Multiple imputation for missing data in epidemiological and clinical research: potential and pitfalls. BMJ 338:b2393. doi:10.1136/bmj.b2393.
 - Zhi Rui Tam, Cheng-Kuang Wu, Yi-Lin Tsai, Chieh-Yen Lin, Hung-yi Lee and Yun-Nung Chen (2024). Let Me Speak Freely? A Study On The Impact Of Format Restrictions On Large Language Model Performance. Proceedings of EMNLP 2024: Industry Track, pp. 1218-1236. doi:10.18653/v1/2024.emnlp-industry.91; arXiv:2408.02442.
 - Ana Trisovic, Matthew K. Lau, Thomas Pasquier and Merce Crosas (2022). A large-scale study on research code quality and execution. Scientific Data 9:60. doi:10.1038/s41597-022-01143-6.
@@ -839,6 +836,7 @@ identified and read are in Appendix J.3.
 - Xing, Plaat and van Stein (2025). CoComposer: LLM Multi-agent Collaborative Music Composition. arXiv preprint. arXiv:2509.00132v1. **Preprint.**
 - Xu (2026). Libretto: Giving LLM Agents a Sense of Musical Structure. arXiv preprint. arXiv:2606.22708v1. **Preprint.**
 - Li-Chia Yang and Alexander Lerch (2020). On the evaluation of generative models in music. Neural Computing and Applications 32(9):4773-4784 (online 2018). doi:10.1007/s00521-018-3849-7.
+- Wenhao Yang, Runzhi He, Minghui Zhou, Pengfei Gao, Dayi Lin, Qingwei Lin, et al. (2026). Characterizing and Detecting Unfaithful Work Reports by Coding Agents. arXiv preprint. doi:10.48550/arxiv.2611.25760; arXiv:2611.25760. **Preprint.**
 - Shunyu Yao, Jeffrey Zhao, Dian Yu, Nan Du, Izhak Shafran, Karthik Narasimhan, et al. (2023). ReAct: Synergizing Reasoning and Acting in Language Models. ICLR 2023. arXiv:2210.03629.
 - Yin-Cheng Yeh, Wen-Yi Hsiao, Satoru Fukayama, Tetsuro Kitahara, Benjamin Genchel, Hao-Min Liu, et al. (2021). Automatic melody harmonization with triad chords: A comparative study. Journal of New Music Research 50(1):37-51. doi:10.1080/09298215.2021.1873392; arXiv:2001.02360.
 - Zongyu Yin, Federico Reuben, Susan Stepney and Tom Collins (2022). Measuring When a Music Generation Algorithm Copies Too Much: The Originality Report, Cardinality Score, and Symbolic Fingerprinting by Geometric Hashing. SN Computer Science 3:340. doi:10.1007/s42979-022-01220-y.
@@ -921,15 +919,9 @@ output contains malformed content that a grammar or parse check detects, and typ
 validator (Yuan et al. 2024; Poesia et al. 2022; Scholak et al. 2021). But see Tam et al. (2024), where strict output
 formats lowered LLM accuracy on reasoning tasks.
 
-Hierarchy (sections, named motifs, timelines) is meant to expose form and recurrence. In trained symbolic
-generators, hierarchical or cascaded generation conditioned on a whole-song form layer is associated with better
-whole-song structure than flat generation; form labels alone, given to a flat generator, did not produce it (Wang et
-al. 2024; Zou et al. 2022). The studies are few and unreplicated, use unvalidated structure measures, and none tests
-LLM-written form plans. The support is not uniform: in Zou et al. (2022), a generator conditioned on an explicit
-structure graph (PopMNet) was rated slightly below an unconditioned baseline on structure, so an explicit structure
-layer is not sufficient by itself. Explicitly given themes make their recurrence countable by construction (Shih et
-al. 2023; Herremans and Chew 2019); recurrence is not development. In real pop songs, phrase and section boundaries
-are marked by cadential harmony and long notes (S. Dai et al. 2020; S. Dai et al. 2022). A generator given explicit phrase
+Hierarchy (sections, named motifs, timelines) is meant to expose form and recurrence. In trained symbolic generators, hierarchical or cascaded generation conditioned on a whole-song structure layer (a form or a bar-relation graph) is associated with better whole-song structure than flat generation (Wang et al. 2024; Zou et al. 2022); form labels alone, given to a flat generator, did not produce it (Wang et al. 2024). The studies are few and unreplicated, use unvalidated structure measures, and none tests
+LLM-written form plans. The support is not uniform: in Zou et al. (2022), a generator conditioned on its own generated structure graph (PopMNet) was rated slightly below an unconditioned baseline on structure (2.31 against 2.41; no test reported) and slightly above it with a real-song graph (2.54), so an explicit structure layer is not shown to be sufficient by itself. Explicitly given themes make their recurrence countable by construction (Shih et
+al. 2023; Herremans and Chew 2019); recurrence is not development. In real pop songs, phrase and section boundaries are marked by cadential harmony and long notes (S. Dai et al. 2020), and the melodic tonic is more frequent at phrase ends than elsewhere (S. Dai et al. 2022). A generator given explicit phrase
 positions marks boundaries more often than its ablations, though still less clearly than real songs (Naruse et al.
 2022). The same generator did not make phrases with a repeated label alike, so naming a section does not by itself
 produce recurrence. Section plans therefore state targets that can be checked outside the generator; whether
@@ -937,21 +929,22 @@ LLM-authored plans improve brief adherence or the music is untested.
 
 **C.2 Engines.** In small studies, some explicit parameters of training-free procedural generators, such as affect
 settings or target tension profiles, shifted output as intended (Herremans and Chew 2019; Wallis et al. 2011; Agres
-et al. 2023). Parameters interact, and such checks certify compliance, not quality. Measured gains in text-to-music
+et al. 2023). Parameters interact, and such checks certify compliance, not quality. The one direct measurement we found splits
+the same way: in a training-free counterpoint generator, the rules written as hard constraints held by construction,
+while no reported result of a 2,304-run experiment satisfied all 38 rules written as soft objectives (Herremans
+and Sörensen 2013). Measured gains in text-to-music
 adherence mostly come from trained models. A checked or verifier-trained LLM is an alternative to a procedural
 realiser, and the two have never been compared.
 
 **C.3 Provider layer.** One reason per mechanism. Local processing sends no data to a remote operator (Kleppmann et
-al. 2019). Free text sent to an LLM can carry inferable personal information (Staab et al. 2024). Default-deny
-destinations block exfiltration paths that LLM-integrated applications otherwise expose, provided the allowed hosts do
-not relay or redirect (Greshake et al. 2023). LLM call costs are not reliably bounded by the model itself, so the
-caller must cap spend before dispatch (Kapoor et al. 2025). After an uncertain failure the caller cannot know whether
-a remote call executed, so refusing automatic resend avoids silent duplicate execution (Birrell and Nelson 1984).
+al. 2019); a local model server may still keep its own plaintext
+prompt log (Ibrahim et al. 2026). Free text sent to an LLM can carry inferable personal information (Staab et al. 2024). Default-deny destinations block exfiltration paths that LLM-integrated applications otherwise expose (Greshake et al. 2023), provided the allowed hosts do not relay or redirect. Agent designs that retry or sample repeatedly can raise LLM call costs without a natural bound, agent costs can differ by almost two orders of magnitude at similar accuracy and are rarely reported, and evaluations should control cost (Kapoor et al. 2025); so the caller caps spend before dispatch. After an uncertain failure the caller cannot know whether a remote call executed (Birrell and Nelson 1984), so refusing automatic resend avoids silent duplicate execution.
 These boundaries can reduce unnecessary disclosure (fewer requests, content categories and destinations). Minimization
 does not bound what can be inferred from what is sent, and after consent the accepted provider receives what is sent
 under its own retention terms. Caps, per-role shares and at-most-once dispatch bound spend by
 construction and expose detectable incompleteness through stop reasons. They cost completion and throughput and miss
-runs that end normally but incomplete, and no gain in overall predictability was measured. The
+runs that end normally but incomplete, which agents often produce and report as complete (Smyth et al. 2026; Yang et
+al. 2026), and no gain in overall predictability was measured. The
 common task contract, capability checks and per-call records can make comparisons of stated configurations (model
 version, precision, runtime, hardware, provider) more interpretable. They do not make comparisons of local against
 hosted execution interpretable, and this is untested.
@@ -961,9 +954,7 @@ Commit-time validation against the state a proposal was based on detects proposa
 commits, but only at the granularity of what is checked, and it misses write skew (Kung and Robinson 1981; Berenson
 et al. 1995). Atomic commit avoids partial changes only when it is correctly implemented on the actual storage stack.
 But see Pillai et al. (2014), who found 60 crash vulnerabilities in the update protocols of 11 widely used
-applications, including SQLite and Git. Locks on hierarchical units, such as a track over its notes, keep other actors
-from modifying the locked unit, and lock granularity sets the trade-off between protection and permitted edits (Gray
-et al. 1976). A refused proposal is never applied to the committed store, so rejection leaves accepted state
+applications, including SQLite and Git. Locks on hierarchical units, such as a track over its notes, keep other actors from modifying the locked unit, and lock granularity trades concurrency against locking overhead (Gray et al. 1976); by analogy, a coarser lock also refuses more permitted edits. A refused proposal is never applied to the committed store, so rejection leaves accepted state
 unchanged. This follows from the previous mechanisms and is not independent evidence of benefit; it holds only at the
 checked granularity and costs refused valid proposals, which we did not measure. Logged
 transactions with crash recovery are designed to return storage to the last transaction-consistent state, provided
@@ -999,10 +990,7 @@ generative engine adds notes the LLM did not write.
 How well general-purpose LLMs meet explicit constraints when they write notes directly has now been measured; all
 three works below are preprints. On MusicConstraintBench, Llama-3.1-70B writing ABC satisfied every constraint on 0.630 of
 single-constraint items but on 0.044 of four-constraint items, and it wrote a parseable score for 0.970 of mixed items
-while satisfying all their constraints on only about 0.38 (Liu and Tang 2026). Across families, zero-shot general LLMs
-did far worse on bar-duration bookkeeping (at most 0.248) and length (at most 0.281) than the two strongest did on key
-(0.719 and 0.767); a 4B model trained on the benchmark's deterministic verifiers, with no plan layer, reached 0.580
-all-satisfied over all items (Liu and Tang 2026). An 8B instruction model editing a persistent ABC score was
+while satisfying all their constraints on only about 0.38 (Liu and Tang 2026). Across families, zero-shot general LLMs did far worse on the metre family, which checks the requested time signature and every bar's duration (at most 0.248), and on length (at most 0.281) than the two strongest did on key (0.719 and 0.767); a 4B model trained on the benchmark's deterministic verifiers, with no plan layer, reached 0.580 all-satisfied over all items (Liu and Tang 2026). An 8B instruction model editing a persistent ABC score was
 admissible to an operation checker in 29.37% of 1,750 attempts, partly through format failures (Fernandes et al.
 2026). On 40 twelve-tone briefs with four paired models, a pipeline that compiles the brief to a structured
 specification, plans, assigns pitch content symbolically and verifies raised constraint-checked delivery from 13.3% to
@@ -1013,7 +1001,7 @@ deterministic subset is executed by the pinned official runtime and checked agai
 counterexample-guided repair. Decomposer (Kim et al. 2026) has frontier LLMs and fine-tuned open Qwen3 models write
 Strudel programs that a deterministic headless runtime renders to MIDI; random modifiers are forbidden to keep rendering
 deterministic. Okuda and Jo (2023) had a fine-tuned GPT-3 write TidalCycles code that ChatGPT then modified during live
-performance. A typed, validated language between the LLM and the MIDI output is therefore not new. In these works the
+performance. A validated code language between the LLM and the rendered notes is therefore not new (StruSpec admits only a bounded, deterministic Strudel subset and checks it against typed contracts). In these works the
 program's expressions denote the notes and their repetitions, so the LLM still writes the patterns that become notes.
 StruSpec also shows that admission is not correctness: of 4,000 generations from four models, 81.03% compiled but only
 15.98% met every hard constraint, and showing the correct contract before generation lowered first-attempt success
@@ -1034,8 +1022,7 @@ harmony, dynamics). A trained decoder with a plan encoder generates ABC. Text2Sc
 its plan-then-execute approach against direct LLM composition (ComposerX re-run with a newer model), in its favour, and
 tests open-weight planners. In that comparison ComposerX produced valid output for only half of the prompts, but on
 its valid outputs it matched the requested key and time signature every time, the key significantly more often than
-the plan route; the mechanism behind the plan route's advantage is not isolated. Any general statement that plans beat direct notes
-is therefore Text2Score's result, about trained executors and mainly validity and bar bookkeeping, and not ours.
+the plan route; the mechanism behind the plan route's advantage is not isolated. Any general statement that plans beat direct notes is therefore Text2Score's result, about trained executors and mainly validity, bar bookkeeping and instrument match, and not ours.
 
 
 **Tool calls.** IteraSong (Lu et al. 2026) is the closest work on the tool side. A single LLM agent (hosted Qwen-Max)
@@ -1064,11 +1051,10 @@ four axes of an automatic audio-aesthetics predictor, and close to CoComposer on
 complexity CoComposer reports an advantage over the single agent. In Text2Score's comparison, ComposerX's multi-agent
 output was valid for only half of the prompts. In the wider literature, role prompts partition a task into
 subproblems, and one agent can follow the same partition. That evidence comes from code and symbolic-music agents and
-is not budget-matched (Deng et al. 2024; Qian et al. 2024; Dong et al. 2024). At matched budgets or workloads,
-separate specialised agents gained only conditionally, with parity or loss in most comparisons (Khatua et al. 2026).
+is not budget-matched (Deng et al. 2024; Qian et al. 2024; Dong et al. 2024). At the same workload, two coding agents that split the work between them succeeded less often than one agent doing all of it, for every model tested (Khatua et al. 2026).
 
 A separate critic exposes errors mainly when it brings information or capability the generator lacks (Olausson et
-al. 2024; Stechly et al. 2024). Du et al. (2024) report that multi-agent debate raised accuracy above single-agent
+al. 2024; Stechly et al. 2025). Du et al. (2024) report that multi-agent debate raised accuracy above single-agent
 reflection, rising with up to four rounds, at several times the calls. But see Huang et al. (2024): there, multi-agent
 debate did worse than self-consistency with an equal number of responses, so reported multi-agent gains may come from
 larger inference budgets. For the reason that explicit staged workflows make
@@ -1088,8 +1074,7 @@ scope and a protected scope; protected content is compared event by event after 
 back the whole patch. Commits are atomic, with rollback, undo and redo by revision, and user review before apply. The
 R1 manuscript reports a constructed-error study over 9 fault families and 20 scores in which all 180 invalid patches
 were rejected (after one detector fix), including 20 of 20 stale-source and 20 of 20 protected-scope patches, and 3
-of 20 valid controls were also rejected. It also reports that, with one live model on development tasks, the full
-SeraEdit pipeline changed no non-target content but erroneously refused 34 of 110 tasks. These numbers are from the
+of 20 valid controls were also rejected. It also reports that, with one live model on development tasks, none of the 73 scores the full SeraEdit pipeline produced had a measured non-target change, but the pipeline erroneously refused 34 of 110 executable tasks. These numbers are from the
 R1 manuscript and have not been checked against the version of record. SeraEdit therefore measures the trade-off between protection and completion. We
 have no false-refusal or completion measure (Section 8). SeraEdit's protected scopes are declared per patch; we found no
 persistent lock state in its code. Like X4, its stale check has no stale-but-non-conflicting case. StruSpec's repair
@@ -1116,8 +1101,7 @@ evaluation. Okuda and Jo give a qualitative performance report. WeaveMuse and Mu
 
 WeaveMuse runs local quantized models. ChatMusician is an open 7B model. ByteComposer uses a LLaMA2-70B variant.
 Text2Score tests open-weight planners. Decomposer fine-tunes open Qwen3 models. SeraEdit states that local processing
-supports offline use, with optional remote models; no local LLM is described. M6(GPT)3, MusicAgent, StruSpec and Okuda
-and Jo use hosted models. Most systems release code, though several repositories have no licence file. MidiGenesis is
+supports offline use, with optional remote models; no local LLM is described. M6(GPT)3, MusicAgent and Okuda and Jo use hosted models, and StruSpec names four frontier model profiles (DeepSeek V4 Pro, GLM-5.2, GPT-5.6-terra and Claude Sonnet 4.6) without describing a local deployment. Most systems release code, though several repositories have no licence file. MidiGenesis is
 offline by default, can use a local Qwen model through LM Studio on the loopback interface, and is MIT-licensed.
 
 ### D.6 Works considered but not compared
@@ -1230,8 +1214,8 @@ that 5 of 7 lead engines largely ignore the chord under each note, and that frac
 are truncated without warning; the same truncation shaped X3 (Section 5.3). Genre tempo ranges were handled
 inconsistently: generation treats them as soft, the genre specialist checks tempo against the preset range with a
 0.01 BPM tolerance and proposes a clamp, and the AI layer warns only beyond ±10%. The engines need no model training. Rules
-encode known constraints, so written constraints hold by construction, at the cost of encoding them by hand
-(Fernández and Vico 2013; Herremans et al. 2017). Appendix C.2 summarises the evidence on parameter control.
+encode known constraints, so written constraints hold by construction when encoded as hard constraints, at the cost of
+encoding them by hand (Fernández and Vico 2013; Herremans et al. 2017). Appendix C.2 summarises the evidence on parameter control.
 Section 5.3 shows how far parameter control holds for two of our parameters.
 
 ### E.4 Provider layer (implemented, tested-repo, observed)
@@ -1263,7 +1247,9 @@ user-entered prices and a normalised stop reason, but no latency (`AuditRecord` 
 `AttemptRecord` in `include/midigenesis/ai/budget.h`); the app kept only the last exchange's elapsed time, and only
 the developer wire log of the real-provider validation tool (`tests/tools/real_validation.cpp`) recorded each call's
 wall time and the provider's stop reason. By default the audit stores hashes, identities, counts and outcomes, not
-prompt or reply text; redacted text is kept only with opt-in transcripts. With transcripts, `ReplayProvider`
+prompt or reply text; redacted text is kept only with opt-in transcripts. This covers MidiGenesis's own records only; with the local Qwen arm, LM Studio may
+keep its own plaintext prompt log (sensitive-data logging was on in the default configuration of the one installation
+measured, LM Studio 0.4.21 on Linux; Ibrahim et al. 2026). With transcripts, `ReplayProvider`
 (`src/ai/audit.cpp`) feeds the recorded answers back offline and stops with `replay.diverged` when a request's hash
 differs from the recorded one (commit 29120a86, before the pin). Capability checks use the capabilities each
 provider declares and the per-model parameters from the provider's model list and a documented capability table
@@ -1490,7 +1476,7 @@ build directory or machine. The 20 MGL fixtures were written by the research ses
 path. Distinct hashes across seeds show only that outputs differ, not by how much. X1 says nothing about other
 machines or compilers, where missing dependencies and environment drift are measured leading causes of failed
 re-execution (Trisovic et al. 2022; Pimentel et al. 2021), nor about the model step, where in contrast to the engine
-hosted LLMs varied across runs even at temperature 0 (Atil et al. 2024, accuracy by up to 15% over 10 runs; Ouyang et
+hosted LLMs varied across runs even at temperature 0 (Atil et al. 2025, accuracy by up to 15% over 10 runs; Ouyang et
 al. 2025, no equal test outputs for 48% to 76% of code tasks over five requests), so LLM results are recorded, not
 reproducible (by default as hashes and the musical result; prompt and reply text only with opt-in transcripts,
 Section 3.4). Repetition on one machine is not replication, robustness or correctness.
@@ -1718,7 +1704,7 @@ ranking would, and the composite agreed only moderately with weighted sums of th
 two random weightings agree with each other. The τ endpoint compares different objectives (the composite's metrics
 and weights against the five X7 objectives); it does not measure how much the composite depends on its own weights.
 With weakly correlated objectives and only 10 seeds, nearly every candidate is non-dominated. Nondominated selection
-returns a set of trade-off alternatives where a weighted sum returns one point per weighting (Akhter et al. 2024;
+returns a set of trade-off alternatives where a weighted sum returns one point per weighting (Akhter et al. 2026;
 Freitas and Guimaraes 2011), and musically relevant objectives can conflict (Freitas and Guimaraes 2011; Jaques et al.
 2017), though here the correlations were small. Nondominated selection with diversity maintenance can retain
 trade-offs that one fixed weighted sum discards only when a few objectives genuinely conflict and the pool is large
@@ -1912,8 +1898,7 @@ Its conclusion was that every studied metric remains a diagnostic and none is a 
 optimization pressure, a proxy can rise while the target falls (Gao et al. 2023; Jaques et al. 2017); MG-287 applied
 only weak pressure (40 random single-metric mutations), so it shows that two metrics can be inflated, not that
 optimizing them harms anything. The product's evolutionary search, however, iterates selection on such metrics, so
-exploitation remains a live risk there. The unknown
-values above change how the remaining results can be read (Agarwal et al. 2021; Sterne et al. 2009).
+exploitation remains a live risk there. The unknown values above change how the remaining results can be read (Sterne et al. 2009), and the unstable bootstrap rankings above show that point comparisons of these metrics need interval estimates (Agarwal et al. 2021).
 
 ### G.10 Claims-versus-code audit
 
@@ -2256,12 +2241,21 @@ Authors, affiliations, repository URL and the venue-required statement on AI ass
 - References (moved from the reference-list preamble in pass 3): literature entries come from `bibliography.bib`
   (generated from the verified evidence register). A literature citation in the text is used for a reason only where
   that work is a counted link, except where marked "but see" (contrary evidence) and except the sixteen compared
-  systems of Section 2 and Table 1, which are cited as objects of comparison. Two further exceptions: Allmendinger et
+  systems of Section 2 and Table 1, which are cited as objects of comparison. Further exceptions: Allmendinger et
   al. (2022) is listed in `counterarguments.md` as contrary evidence to C14-R2, not a counted link, and is cited in
   Appendix G.7 for the point it supports; Hudak (2012) is cited in Section 2.6 as related work only (reviewed in
-  `lit/review-round11-C03.json` as accurate but bearing on no C03 reason, not counted). Anders (2007), Keller and
+  `lit/review-round11-C03.json` as accurate but bearing on no C03 reason, not counted). Six works are cited only for the limit or qualification they set and are contrary evidence, not counted links (all
+  listed in `counterarguments.md`): Atil et al. (2025) and Ouyang et al. (2025), C20-R1 contrary entries in
+  `lit/C20.json` (Atil also C03-R4 and C11-R4; reviewed in `lit/review-round4-C20.json`, `lit/review-round5-C03.json`
+  and `lit/review-round7-C11.json`), cited in Section 5.1 and Appendix G.1; Du et al. (2024), a C06-R3 contrary entry in
+  `lit/C06.json`, removed as a C04-R3 link by red team RP-141 (`lit/C04.json`, `lit/review-round4-C04.json`), cited in
+  Section 2.2 and Appendix D.2 as the reported gain that Huang et al. (2024) qualifies; Ibrahim et al. (2026), a C10-R4
+  contrary entry in `lit/C10.json` (`lit/review-round12-C10.json`), cited in Appendices C.3 and E.4; Smyth et al. (2026)
+  and Yang et al. (2026), C12-R4 contrary entries in `lit/C12.json` (`lit/review-round12-C12.json`), cited in Appendix
+  C.3. Anders (2007), Keller and
   Morrison (2007) and Pachet and Roy (2001) are counted C03-R1 links (supports, indirect; `lit/C03.json`,
-  `lit/review-round11-C03.json`). The compared systems' identifiers come from `novelty-matrix.md` and Allmendinger's
+  `lit/review-round11-C03.json`); Herremans and Sörensen (2013) is the one direct C03-R1 link (supports the narrowed reason; accepted
+  manuscript read). The compared systems' identifiers come from `novelty-matrix.md` and Allmendinger's
   from `counterarguments.md`; these are not in `bibliography.bib`. Provenance notes (which version was read, where venue
   details came from) are kept in `lit/*.json`, not in the reference entries. The 2021 ISMIR paper by S. Dai, Jin, Gomes and Dannenberg was removed from the list in
   pass 3 because no passage cites it.

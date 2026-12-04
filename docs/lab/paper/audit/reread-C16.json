@@ -1,0 +1,2063 @@
+{
+  "claim": "C16",
+  "reader": "reread-C16",
+  "date": "2026-12-04",
+  "pin": {
+    "commit": "bedb6b5bd4a3a2795d8d9c65ce18df2066c766a7",
+    "register_sha256": "5705f398de0f0b1da30a9ded4c602b0b88f33b2909b4346450f4f56944c04b8f"
+  },
+  "links": [
+    {
+      "reason": "C16-R1",
+      "work_key": "doi:10.1145/3394171.3413671",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/2002.00212.pdf",
+      "sha256_expected": "fc12c62131a7e2663e29ed620719702aa0f92a5b7f79c63e87ee3c4bcd19fc95",
+      "sha256_actual": "fc12c62131a7e2663e29ed620719702aa0f92a5b7f79c63e87ee3c4bcd19fc95",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title, 2 authors (Huang, Yang), ACM MM 2020 (arXiv 2002.00212 copy with the MM '20 reference format) match"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.2-3 (printed p.2-3); PDF p.6-7",
+        "note": "Sec 3 REMI Bar/Position on p.2-3; Table 3 and Sec 5.3 on p.6-7; Table 5 on p.7"
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "0.174-0.228",
+          "found": true,
+          "page": "6",
+          "note": "Table 3 REMI downbeat salience 0.1742-0.2279"
+        },
+        {
+          "field": "finding",
+          "value": "0.170",
+          "found": true,
+          "page": "6",
+          "note": "Baseline 3 0.1702"
+        },
+        {
+          "field": "finding",
+          "value": "0.0386",
+          "found": true,
+          "page": "6",
+          "note": "Table 3 first REMI row"
+        },
+        {
+          "field": "finding",
+          "value": "0.1376",
+          "found": true,
+          "page": "6",
+          "note": "Table 3"
+        },
+        {
+          "field": "finding",
+          "value": "0.0396",
+          "found": true,
+          "page": "6",
+          "note": "Baseline 3"
+        },
+        {
+          "field": "finding",
+          "value": "0.1383",
+          "found": true,
+          "page": "6",
+          "note": "Baseline 3"
+        },
+        {
+          "field": "finding",
+          "value": "0.0968",
+          "found": true,
+          "page": "6",
+          "note": "Baseline 1"
+        },
+        {
+          "field": "finding",
+          "value": "0.3561",
+          "found": true,
+          "page": "6",
+          "note": "Baseline 1"
+        },
+        {
+          "field": "entailment",
+          "value": "10 ms",
+          "found": true,
+          "page": "6",
+          "note": "Baseline 2 Time-Shift (10-1000ms)"
+        },
+        {
+          "field": "entailment",
+          "value": "0.0394",
+          "found": true,
+          "page": "6",
+          "note": "Baseline 2"
+        },
+        {
+          "field": "entailment",
+          "value": "0.1372",
+          "found": true,
+          "page": "6",
+          "note": "Baseline 2"
+        },
+        {
+          "field": "entailment",
+          "value": "0.0396",
+          "found": true,
+          "page": "6",
+          "note": "Baseline 3"
+        },
+        {
+          "field": "entailment",
+          "value": "0.1383",
+          "found": true,
+          "page": "6",
+          "note": "Baseline 3"
+        },
+        {
+          "field": "limitations",
+          "value": "92",
+          "found": true,
+          "page": "7",
+          "note": "Table 5 REMI vs Baseline 3 wins"
+        },
+        {
+          "field": "limitations",
+          "value": "60",
+          "found": true,
+          "page": "7",
+          "note": "Table 5 losses"
+        },
+        {
+          "field": "limitations",
+          "value": "0.0187",
+          "found": true,
+          "page": "7",
+          "note": "Table 5 p-value"
+        }
+      ],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "Table 3 and p.7 text credit the STD drop to Note Duration; downbeat salience higher for all REMI rows; worded as association"
+      },
+      "directness": {
+        "recorded": "direct",
+        "result": "ok",
+        "note": "the paper measures timing statistics of its own generated output"
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "defect",
+        "note": "record value is null (no label); the source's material is music, so the label should be true"
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "not in References; not cited"
+      },
+      "defects": [
+        {
+          "field": "music_domain",
+          "line": null,
+          "severity": "minor",
+          "current": "(missing)",
+          "problem": "music_domain is null in the record although the source's material and task are music; does not affect counting",
+          "fix": "true",
+          "fix_kind": "replace_text",
+          "changes_counted": false,
+          "n": 1
+        }
+      ],
+      "verdict": "minor",
+      "changes_counted": false
+    },
+    {
+      "reason": "C16-R1",
+      "work_key": "doi:10.1007/s00521-018-3708-6",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/makris2018.pdf",
+      "sha256_expected": "da8681ca9a4e2b3b77dc6dee155f7cbc7690d55c6199a64fec5fb9f1fa9541ed",
+      "sha256_actual": "da8681ca9a4e2b3b77dc6dee155f7cbc7690d55c6199a64fec5fb9f1fa9541ed",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "defect",
+        "note": "title, 4 authors match; file is the author manuscript (Springer template, 'Received: date / Accepted: date', unpaginated), not the published version"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.14-17 (printed p.14-17); PDF p.17-18",
+        "note": "Sec 4.3 setups p.14-16, Figs. 4-5 p.15-16, discussion p.17, Sec 5 p.17-18"
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "17/16",
+          "found": true,
+          "page": "17",
+          "note": "time signature of test piece P T3"
+        },
+        {
+          "field": "finding",
+          "value": "7/8",
+          "found": true,
+          "page": "17",
+          "note": "time signature of test piece P T1"
+        }
+      ],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "composite beat profiles change with the conditional layer; the entailment is generic and supported"
+      },
+      "directness": {
+        "recorded": "direct",
+        "result": "ok",
+        "note": "the paper generates drums and inspects onset profiles directly"
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "defect",
+        "note": "record value is null (no label); the source's material is music, so the label should be true"
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "not in References; not cited"
+      },
+      "defects": [
+        {
+          "field": "identity",
+          "line": null,
+          "severity": "minor",
+          "current": "published",
+          "problem": "the version field says published, but the cached file is the unpaginated author manuscript; the limitations field already says accepted manuscript read",
+          "fix": "author manuscript (Springer template, unpaginated) read; published version Neural Computing and Applications 31:1793-1804",
+          "fix_kind": "replace_text",
+          "changes_counted": false,
+          "n": 1
+        },
+        {
+          "field": "finding",
+          "line": null,
+          "severity": "minor",
+          "current": "Drum generation with metrical-structure (and tempo/phrasing) conditioning reproduced beat profiles of unseen 17/16 and 7/8 pieces, while the unconditioned LSTM produced irregular patterns; the authors conclude metrical information is crucial.",
+          "problem": "the 17/16 piece was captured only by the full setup that adds bass and guitar information (FF - Full); the metrical-only setup (FF - M) still missed kicks there, and 7/8 is a held-out test piece rather than an unseen time signature",
+          "fix": "Drum generation with metrical (plus tempo and phrasing) conditioning moved composite beat profiles of two held-out test pieces toward the ground truth: for the 7/8 piece P T1 the metrical-only setup (FF - M) was almost identical to the ground truth, while for the 17/16 piece P T3, a time signature unseen in training, only the full setup adding bass and guitar information (FF - Full) captured the kick pattern (hi-hat density still missed); the unconditioned LSTM produced irregular patterns, and the authors conclude metrical information is crucial (Sec 4.3, Figs. 4-5).",
+          "fix_kind": "replace_text",
+          "changes_counted": false,
+          "n": 2
+        },
+        {
+          "field": "music_domain",
+          "line": null,
+          "severity": "minor",
+          "current": "(missing)",
+          "problem": "music_domain is null in the record although the source's material and task are music; does not affect counting",
+          "fix": "true",
+          "fix_kind": "replace_text",
+          "changes_counted": false,
+          "n": 3
+        }
+      ],
+      "verdict": "minor",
+      "changes_counted": false
+    },
+    {
+      "reason": "C16-R1",
+      "work_key": "arxiv:2201.10936",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2201.10936.pdf",
+      "sha256_expected": "6ca3f144c70e1844cfb32e0e6bad1dc55b254ee82980b58b52ce83b15c4bd5f2",
+      "sha256_actual": "6ca3f144c70e1844cfb32e0e6bad1dc55b254ee82980b58b52ce83b15c4bd5f2",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "arXiv v4 with header 'Published as a conference paper at ICLR 2023'; PDF title 'FIGARO: Controllable Music Generation using Expert and Learned Features' matches the record; the manifest and the manuscript reference carry the earlier arXiv-metadata title (recorded in the version field)"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.5 (printed p.5); PDF p.8; PDF p.13-14",
+        "note": "Sec 5.2 p.5; Sec 6.4 and Table 3a/3c p.8; App. B p.13-14"
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "0.997",
+          "found": true,
+          "page": "8",
+          "note": "Table 3a FIGARO TS"
+        },
+        {
+          "field": "finding",
+          "value": "0.238",
+          "found": true,
+          "page": "8",
+          "note": "Table 3a FIGARO ND"
+        },
+        {
+          "field": "finding",
+          "value": "0.996",
+          "found": true,
+          "page": "8",
+          "note": "Table 3c FIGARO (expert) TS"
+        },
+        {
+          "field": "finding",
+          "value": "0.795",
+          "found": true,
+          "page": "8",
+          "note": "Table 3c w/o meta info TS"
+        },
+        {
+          "field": "finding",
+          "value": "0.360",
+          "found": true,
+          "page": "8",
+          "note": "Table 3c expert ND"
+        },
+        {
+          "field": "finding",
+          "value": "0.878",
+          "found": true,
+          "page": "8",
+          "note": "Table 3c w/o meta ND"
+        },
+        {
+          "field": "limitations",
+          "value": "4/4",
+          "found": false,
+          "page": "",
+          "note": "not stated in the source: the paper does not report the time-signature distribution of Lakh MIDI"
+        },
+        {
+          "field": "counterevidence",
+          "value": "0.639",
+          "found": true,
+          "page": "8",
+          "note": "Table 3c expert sg"
+        },
+        {
+          "field": "counterevidence",
+          "value": "0.584",
+          "found": true,
+          "page": "8",
+          "note": "Table 3c w/o meta sg"
+        }
+      ],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "ablation removes the meta tokens jointly, as the entailment says"
+      },
+      "directness": {
+        "recorded": "direct",
+        "result": "ok",
+        "note": "fidelity of generated output measured directly"
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "defect",
+        "note": "record value is null (no label); the source's material is music, so the label should be true"
+      },
+      "manuscript": [
+        {
+          "line": 36,
+          "sentence": "checkable targets (Lu et al. 2023; von Rütte et al. 2023), grammar or parse checks expose malformed model output",
+          "verdict": "ok",
+          "note": "explicit description tokens as checkable targets; supported by Sec 5.2 description fidelity",
+          "fix": ""
+        },
+        {
+          "line": 919,
+          "sentence": "et al. 2023), the twelve-tone harness (C. Dai et al. 2026) and Text2Score (Section 2.1). See also von Rütte et al. (2023)",
+          "verdict": "ok",
+          "note": "fine-grained attribute control, no LLM comparison in the paper; supported",
+          "fix": ""
+        }
+      ],
+      "not_cited": false,
+      "reference_entry": {
+        "line": 829,
+        "result": "defect",
+        "note": "title is the earlier arXiv title; the published ICLR 2023 paper (the PDF read) is titled 'FIGARO: Controllable Music Generation using Expert and Learned Features'"
+      },
+      "defects": [
+        {
+          "field": "limitations",
+          "line": null,
+          "severity": "minor",
+          "current": "Learned model, not a rule-based renderer; fidelity is measured against the source piece the description was extracted from; the ablation removes several meta tokens together, so time signature and density are not isolated from velocity/duration; Lakh MIDI is mostly 4/4.",
+          "problem": "the clause 'Lakh MIDI is mostly 4/4' is not stated in this source (background knowledge); no number of the manuscript depends on it",
+          "fix": "Learned model, not a rule-based renderer; fidelity is measured against the source piece the description was extracted from; the ablation removes several meta tokens together, so time signature and density are not isolated from velocity/duration; the paper does not report the time-signature distribution of Lakh MIDI (curator's background, not from this source: mostly 4/4).",
+          "fix_kind": "replace_text",
+          "changes_counted": false,
+          "n": 1
+        },
+        {
+          "field": "music_domain",
+          "line": null,
+          "severity": "minor",
+          "current": "(missing)",
+          "problem": "music_domain is null in the record although the source's material and task are music; does not affect counting",
+          "fix": "true",
+          "fix_kind": "replace_text",
+          "changes_counted": false,
+          "n": 2
+        },
+        {
+          "field": "reference",
+          "line": 829,
+          "severity": "minor",
+          "current": "- Dimitri von Rütte, Luca Biggio, Yannic Kilcher and Thomas Hofmann (2023). FIGARO: Generating Symbolic Music with Fine-Grained Artistic Control. ICLR 2023 (International Conference on Learning Representations). arXiv:2201.10936.",
+          "problem": "title is the earlier arXiv title; the published ICLR 2023 paper (the PDF read) is titled 'FIGARO: Controllable Music Generation using Expert and Learned Features'",
+          "fix": "- Dimitri von Rütte, Luca Biggio, Yannic Kilcher and Thomas Hofmann (2023). FIGARO: Controllable Music Generation using Expert and Learned Features. ICLR 2023 (International Conference on Learning Representations). arXiv:2201.10936.",
+          "fix_kind": "replace_text",
+          "changes_counted": false,
+          "n": 3
+        }
+      ],
+      "verdict": "minor",
+      "changes_counted": false
+    },
+    {
+      "reason": "C16-R1",
+      "work_key": "arxiv:2604.19532",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/pmlr2026-beat-tokenization.pdf",
+      "sha256_expected": "40f8d4d9eac45a3ea62278f4041b394c77ce23ba3fc1b4e6dde9e0c2c4689b7f",
+      "sha256_actual": "40f8d4d9eac45a3ea62278f4041b394c77ce23ba3fc1b4e6dde9e0c2c4689b7f",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title, 4 authors, ICML 2026 PMLR 306 header match"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.5-6 (printed p.5-6); PDF p.7-8; PDF p.12",
+        "note": "Sec 4.3 p.5, Table 2 p.6; Sec 5.2 text p.7, Table 4c p.8; App. A.1 Table 5 p.12"
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "150M",
+          "found": true,
+          "page": "6",
+          "note": "Table 2 caption"
+        },
+        {
+          "field": "finding",
+          "value": "0.039",
+          "found": true,
+          "page": "6",
+          "note": "Table 2 BEAT piano JSGC"
+        },
+        {
+          "field": "finding",
+          "value": "0.552-0.677",
+          "found": true,
+          "page": "6",
+          "note": "REMI .552 to Int. ABC .677"
+        },
+        {
+          "field": "finding",
+          "value": "0.043",
+          "found": true,
+          "page": "6",
+          "note": "BEAT multi-track JSGC"
+        },
+        {
+          "field": "finding",
+          "value": "0.313-0.594",
+          "found": true,
+          "page": "6",
+          "note": "REMI+ .313 to ABC .594"
+        },
+        {
+          "field": "finding",
+          "value": "2-beat",
+          "found": true,
+          "page": "7",
+          "note": "Sec 5.2 text"
+        },
+        {
+          "field": "finding",
+          "value": "78%",
+          "found": true,
+          "page": "7",
+          "note": "Sec 5.2; Table 4c p.8"
+        },
+        {
+          "field": "finding",
+          "value": "93-97%",
+          "found": true,
+          "page": "7",
+          "note": "Sec 5.2"
+        },
+        {
+          "field": "finding",
+          "value": "0.051",
+          "found": true,
+          "page": "6",
+          "note": "Naive Piano-Roll JSGC"
+        },
+        {
+          "field": "entailment",
+          "value": "0.051",
+          "found": true,
+          "page": "6",
+          "note": "Naive Piano-Roll JSGC"
+        },
+        {
+          "field": "limitations",
+          "value": "32",
+          "found": true,
+          "page": "6",
+          "note": "32 participants"
+        },
+        {
+          "field": "counterevidence",
+          "value": "0.106",
+          "found": true,
+          "page": "6",
+          "note": "Naive JSSC"
+        },
+        {
+          "field": "counterevidence",
+          "value": "0.021",
+          "found": true,
+          "page": "6",
+          "note": "BEAT JSSC"
+        },
+        {
+          "field": "counterevidence",
+          "value": "582.3",
+          "found": true,
+          "page": "6",
+          "note": "Naive FMD"
+        },
+        {
+          "field": "counterevidence",
+          "value": "436.7",
+          "found": true,
+          "page": "6",
+          "note": "BEAT FMD"
+        }
+      ],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "fidelity wording and the curator's JSGC reading are marked as such; authors' own attribution (p.6) stated"
+      },
+      "directness": {
+        "recorded": "direct",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": true,
+        "result": "ok",
+        "note": ""
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "not in References; not cited"
+      },
+      "defects": [],
+      "verdict": "ok",
+      "changes_counted": false
+    },
+    {
+      "reason": "C16-R2",
+      "work_key": "doi:10.1145/3394171.3413721",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2008.07703.pdf",
+      "sha256_expected": "3b55802577e2cb6c9102d5db7f78284c5607ce8c402412534bdb81e102f89d2e",
+      "sha256_actual": "3b55802577e2cb6c9102d5db7f78284c5607ce8c402412534bdb81e102f89d2e",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title, 6 authors, ACM MM 2020 (arXiv v1 with MM '20 reference format) match"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.6 (printed p.6); PDF p.7-8",
+        "note": "Sec 4.4.2 CA definition p.6; Sec 5.3.1 p.7 and Table 5 rows 1-3 p.8; Table 3 p.7"
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "0.647",
+          "found": true,
+          "page": "8",
+          "note": "Table 5 row 1"
+        },
+        {
+          "field": "finding",
+          "value": "0.552",
+          "found": true,
+          "page": "8",
+          "note": "row 2 REMI"
+        },
+        {
+          "field": "finding",
+          "value": "0.181",
+          "found": true,
+          "page": "8",
+          "note": "row 3 MIDI-like"
+        },
+        {
+          "field": "finding",
+          "value": "0.45",
+          "found": true,
+          "page": "7",
+          "note": "Table 3 PopMAG CA"
+        },
+        {
+          "field": "finding",
+          "value": "0.37",
+          "found": true,
+          "page": "7",
+          "note": "Table 3 MuseGAN CA"
+        }
+      ],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "p.8: same model for all representations; CA is per track against conditioning chords"
+      },
+      "directness": {
+        "recorded": "direct",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "defect",
+        "note": "record value is null (no label); the source's material is music, so the label should be true"
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "not in References; not cited"
+      },
+      "defects": [
+        {
+          "field": "music_domain",
+          "line": null,
+          "severity": "minor",
+          "current": "(missing)",
+          "problem": "music_domain is null in the record although the source's material and task are music; does not affect counting",
+          "fix": "true",
+          "fix_kind": "replace_text",
+          "changes_counted": false,
+          "n": 1
+        }
+      ],
+      "verdict": "minor",
+      "changes_counted": false
+    },
+    {
+      "reason": "C16-R2",
+      "work_key": "arxiv:2210.06007",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2210.06007.pdf",
+      "sha256_expected": "33480d14adbfe9801fcd1173ce5e4c48d4394e4f61e34ce7bd71e61457198309",
+      "sha256_actual": "33480d14adbfe9801fcd1173ce5e4c48d4394e4f61e34ce7bd71e61457198309",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title, 3 authors, arXiv v2 (ISMIR 2022 per arXiv comment) match"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.5-6 (printed p.5-6)",
+        "note": "Sec 6 starts p.5; Table 1 p.6"
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "0.340",
+          "found": true,
+          "page": "6",
+          "note": "Table 1 seq2seq+beat (low)"
+        },
+        {
+          "field": "finding",
+          "value": "0.339",
+          "found": true,
+          "page": "6",
+          "note": "decoder+beat (low)"
+        },
+        {
+          "field": "finding",
+          "value": "0.110",
+          "found": true,
+          "page": "6",
+          "note": "seq2seq w/o beat"
+        },
+        {
+          "field": "finding",
+          "value": "0.114",
+          "found": true,
+          "page": "6",
+          "note": "decoder w/o beat"
+        },
+        {
+          "field": "counterevidence",
+          "value": "0.212",
+          "found": true,
+          "page": "6",
+          "note": "mid"
+        },
+        {
+          "field": "counterevidence",
+          "value": "0.132",
+          "found": true,
+          "page": "6",
+          "note": "high"
+        }
+      ],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "B/DB-F1 uses beat positions of the ground-truth drums (p.5), as stated"
+      },
+      "directness": {
+        "recorded": "indirect",
+        "result": "ok",
+        "note": "audio-domain, so indirect for symbolic parts"
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "defect",
+        "note": "record value is null (no label); the source's material is music, so the label should be true"
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "not in References; not cited"
+      },
+      "defects": [
+        {
+          "field": "music_domain",
+          "line": null,
+          "severity": "minor",
+          "current": "(missing)",
+          "problem": "music_domain is null in the record although the source's material and task are music; does not affect counting",
+          "fix": "true",
+          "fix_kind": "replace_text",
+          "changes_counted": false,
+          "n": 1
+        }
+      ],
+      "verdict": "minor",
+      "changes_counted": false
+    },
+    {
+      "reason": "C16-R2",
+      "work_key": "doi:10.1007/978-3-031-03789-4_12",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2202.04464.pdf",
+      "sha256_expected": "e89b8a4ff2e0c6b105a7bb0493a9d306f3a2df4c43fb4643e1961ab8f38cf658",
+      "sha256_actual": "e89b8a4ff2e0c6b105a7bb0493a9d306f3a2df4c43fb4643e1961ab8f38cf658",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title, 4 authors, arXiv 2202.04464v2 preprint of the EvoMUSART 2022 chapter, as recorded"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.9-10 (printed p.9-10); PDF p.12; PDF p.13",
+        "note": "Sec 5 metrics p.9 and listening setup p.9-10; Table 3 p.12; Table 4 p.13"
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "1.36",
+          "found": true,
+          "page": "12",
+          "note": "Table 3 Ours groove"
+        },
+        {
+          "field": "finding",
+          "value": "1.91",
+          "found": true,
+          "page": "12",
+          "note": "CNSL"
+        },
+        {
+          "field": "finding",
+          "value": "2.01",
+          "found": true,
+          "page": "12",
+          "note": "MT-CP"
+        },
+        {
+          "field": "finding",
+          "value": "2.12",
+          "found": true,
+          "page": "12",
+          "note": "CNSL-Seq"
+        },
+        {
+          "field": "finding",
+          "value": "5.12",
+          "found": true,
+          "page": "12",
+          "note": "MuseGAN"
+        },
+        {
+          "field": "finding",
+          "value": "41",
+          "found": true,
+          "page": "12",
+          "note": "subjects"
+        },
+        {
+          "field": "finding",
+          "value": "615",
+          "found": true,
+          "page": "12",
+          "note": "votes"
+        },
+        {
+          "field": "finding",
+          "value": "3.31±0.15",
+          "found": true,
+          "page": "13",
+          "note": "Table 4 Ours Grooviness"
+        },
+        {
+          "field": "finding",
+          "value": "3.01±0.15",
+          "found": true,
+          "page": "13",
+          "note": "CNSL-Seq"
+        },
+        {
+          "field": "finding",
+          "value": "3.17±0.16",
+          "found": true,
+          "page": "13",
+          "note": "Real"
+        },
+        {
+          "field": "limitations",
+          "value": "10",
+          "found": true,
+          "page": "12",
+          "note": "10 samples per system"
+        },
+        {
+          "field": "limitations",
+          "value": "3.34",
+          "found": true,
+          "page": "13",
+          "note": "Naturalness Ours"
+        },
+        {
+          "field": "limitations",
+          "value": "3.13",
+          "found": true,
+          "page": "13",
+          "note": "Naturalness Real"
+        },
+        {
+          "field": "limitations",
+          "value": "3.31",
+          "found": true,
+          "page": "13",
+          "note": "Grooviness"
+        },
+        {
+          "field": "limitations",
+          "value": "3.17",
+          "found": true,
+          "page": "13",
+          "note": "Grooviness Real"
+        },
+        {
+          "field": "limitations",
+          "value": "3.39",
+          "found": true,
+          "page": "13",
+          "note": "Coherence Ours"
+        },
+        {
+          "field": "limitations",
+          "value": "3.32",
+          "found": true,
+          "page": "13",
+          "note": "Coherence Real"
+        },
+        {
+          "field": "limitations",
+          "value": "3.56",
+          "found": true,
+          "page": "13",
+          "note": "Rhythm Ours"
+        },
+        {
+          "field": "limitations",
+          "value": "3.59",
+          "found": true,
+          "page": "13",
+          "note": "Rhythm Real"
+        },
+        {
+          "field": "limitations",
+          "value": "3.39",
+          "found": true,
+          "page": "13",
+          "note": "Pitch Ours"
+        },
+        {
+          "field": "limitations",
+          "value": "3.42",
+          "found": true,
+          "page": "13",
+          "note": "Pitch Real"
+        }
+      ],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "Grooviness question (p.10) is the cross-part rating; groove consistency reported as distance to reference (Table 3)"
+      },
+      "directness": {
+        "recorded": "direct",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": true,
+        "result": "ok",
+        "note": ""
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "not in References; not cited"
+      },
+      "defects": [],
+      "verdict": "ok",
+      "changes_counted": false
+    },
+    {
+      "reason": "C16-R2",
+      "work_key": "arxiv:2407.10462",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2407.10462.pdf",
+      "sha256_expected": "383528ab068b5cb8ddd08282ab17f6d88ecfd0961963412e6ea76edd2ee94d81",
+      "sha256_actual": "383528ab068b5cb8ddd08282ab17f6d88ecfd0961963412e6ea76edd2ee94d81",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title, 3 authors, arXiv v2 17 Oct 2025 match"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.17-19, p.22-25",
+        "note": "Sec 4.1 tracks and instrument types p.17-19; CA definition and 500 pairs p.22-23; Table 4 p.23; Table 6 p.24; Sec 5.1.1 p.24; Sec 5.1.2 p.25"
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "four",
+          "found": true,
+          "page": "18",
+          "note": "at most four tracks (no digits; listed for completeness)"
+        },
+        {
+          "field": "finding",
+          "value": "0.4946",
+          "found": true,
+          "page": "24",
+          "note": "Table 6 32-bar"
+        },
+        {
+          "field": "finding",
+          "value": "0.4844",
+          "found": true,
+          "page": "24",
+          "note": "w/o CTT"
+        },
+        {
+          "field": "finding",
+          "value": "0.4024",
+          "found": true,
+          "page": "24",
+          "note": "64-bar"
+        },
+        {
+          "field": "finding",
+          "value": "0.3855",
+          "found": true,
+          "page": "24",
+          "note": "w/o CTT"
+        },
+        {
+          "field": "finding",
+          "value": "32-bar",
+          "found": true,
+          "page": "24",
+          "note": "dataset label"
+        },
+        {
+          "field": "finding",
+          "value": "64-bar",
+          "found": true,
+          "page": "24",
+          "note": "dataset label"
+        },
+        {
+          "field": "finding",
+          "value": "500",
+          "found": true,
+          "page": "22",
+          "note": "reference-cover pairs"
+        },
+        {
+          "field": "finding",
+          "value": "0.5119",
+          "found": true,
+          "page": "23",
+          "note": "Table 4 FIGARO 32-bar"
+        },
+        {
+          "field": "limitations",
+          "value": "0.010-0.017",
+          "found": true,
+          "page": "24",
+          "note": "derived: 0.4946-0.4844 and 0.4024-0.3855"
+        },
+        {
+          "field": "limitations",
+          "value": "8 metrics x 3 ablations",
+          "found": true,
+          "page": "24",
+          "note": "Table 6 columns and w/o SEA, CTT, ALL"
+        },
+        {
+          "field": "counterevidence",
+          "value": "0.5119",
+          "found": true,
+          "page": "23",
+          "note": "Table 4"
+        },
+        {
+          "field": "counterevidence",
+          "value": "0.4946",
+          "found": true,
+          "page": "23",
+          "note": "Table 4"
+        }
+      ],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "p.23 calls CA a reflection of inter-track harmony 'to some degree'; Sec 5.1.2 p.25 reports significant CA degradation"
+      },
+      "directness": {
+        "recorded": "direct",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": true,
+        "result": "defect",
+        "note": "record value is the string 'symbolic', not a boolean; the source is symbolic music, so the label should be true"
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "not in References; not cited"
+      },
+      "defects": [
+        {
+          "field": "music_domain",
+          "line": null,
+          "severity": "minor",
+          "current": "symbolic",
+          "problem": "music_domain holds a string instead of the boolean true; does not affect counting",
+          "fix": "true",
+          "fix_kind": "replace_text",
+          "changes_counted": false,
+          "n": 1
+        }
+      ],
+      "verdict": "minor",
+      "changes_counted": false
+    },
+    {
+      "reason": "C16-R3",
+      "work_key": "arxiv:1905.06118",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/ax-1905.06118.pdf",
+      "sha256_expected": "b4710a65c864931fa41dd37a6f4b028c2fa6fdb05a0343590498be4f0acea0ab",
+      "sha256_actual": "b4710a65c864931fa41dd37a6f4b028c2fa6fdb05a0343590498be4f0acea0ab",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title, 5 authors, ICML 2019 PMLR 97 (arXiv v2 with Proceedings footer) match"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.3-4 (printed p.3-4); PDF p.7-8",
+        "note": "Sec 3.1 p.3, Sec 3.3 and Fig. 2 p.4; Sec 6.2 p.7; Table 1 p.8"
+      },
+      "numbers": [],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "hits, velocity and offset matrices are separate (Sec 3.3); timing MAE and KL metrics in Sec 6.2"
+      },
+      "directness": {
+        "recorded": "direct",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "defect",
+        "note": "record value is null (no label); the source's material is music, so the label should be true"
+      },
+      "manuscript": [
+        {
+          "line": 1573,
+          "sentence": "and timing carry performance variation (Gillick et al. 2019; Cancino-Chacón et al. 2018; Oore et al. 2020), so this",
+          "verdict": "ok",
+          "note": "velocity and microtiming offsets as performance variation; supported",
+          "fix": ""
+        }
+      ],
+      "not_cited": false,
+      "reference_entry": {
+        "line": 781,
+        "result": "ok",
+        "note": ""
+      },
+      "defects": [
+        {
+          "field": "music_domain",
+          "line": null,
+          "severity": "minor",
+          "current": "(missing)",
+          "problem": "music_domain is null in the record although the source's material and task are music; does not affect counting",
+          "fix": "true",
+          "fix_kind": "replace_text",
+          "changes_counted": false,
+          "n": 1
+        }
+      ],
+      "verdict": "minor",
+      "changes_counted": false
+    },
+    {
+      "reason": "C16-R3",
+      "work_key": "doi:10.3389/fdigh.2018.00025",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/cancino2018.pdf",
+      "sha256_expected": "9eae0baf5361078d2ad06ad992fa8dc64a22890578ff6102a75f1547ad58d761",
+      "sha256_actual": "9eae0baf5361078d2ad06ad992fa8dc64a22890578ff6102a75f1547ad58d761",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title, 4 authors, Frontiers in Digital Humanities 5:25 (2018) match"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.6 (printed p.6); PDF p.13",
+        "note": "Sec 3.1.2.1 p.6; Sec 4.1.3 (limitations) p.13"
+      },
+      "numbers": [],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "review states most models use note-wise MIDI velocity and several timing descriptors"
+      },
+      "directness": {
+        "recorded": "indirect",
+        "result": "ok",
+        "note": "review, so indirect"
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "defect",
+        "note": "record value is null (no label); the source's material is music, so the label should be true"
+      },
+      "manuscript": [
+        {
+          "line": 1573,
+          "sentence": "and timing carry performance variation (Gillick et al. 2019; Cancino-Chacón et al. 2018; Oore et al. 2020), so this",
+          "verdict": "ok",
+          "note": "supported by Sec 3.1.2.1",
+          "fix": ""
+        }
+      ],
+      "not_cited": false,
+      "reference_entry": {
+        "line": 763,
+        "result": "ok",
+        "note": ""
+      },
+      "defects": [
+        {
+          "field": "music_domain",
+          "line": null,
+          "severity": "minor",
+          "current": "(missing)",
+          "problem": "music_domain is null in the record although the source's material and task are music; does not affect counting",
+          "fix": "true",
+          "fix_kind": "replace_text",
+          "changes_counted": false,
+          "n": 1
+        }
+      ],
+      "verdict": "minor",
+      "changes_counted": false
+    },
+    {
+      "reason": "C16-R3",
+      "work_key": "doi:10.1007/s00521-018-3758-9",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/ax-1808.03715.pdf",
+      "sha256_expected": "aa1d0a6a2481f12527f0c050124272d9025ab6c1e08763fbf7c1aedb319d604b",
+      "sha256_actual": "aa1d0a6a2481f12527f0c050124272d9025ab6c1e08763fbf7c1aedb319d604b",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title, 5 authors match; arXiv 1808.03715v1 (Aug 2018) read, as recorded; record year 2020 is the published volume year (manifest 2018 is the online year)"
+      },
+      "locator": {
+        "result": "off_by_one",
+        "pages": "PDF p.16 (printed p.16); PDF p.18 (printed p.18)",
+        "note": "Sec 5.1.2 on p.16, but Sec 6.2 and Table 1 are on p.18, not within the cited pp. 15-16"
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "8 ms",
+          "found": true,
+          "page": "16",
+          "note": "Sec 5.1.2"
+        },
+        {
+          "field": "finding",
+          "value": "125 Hz",
+          "found": true,
+          "page": "16",
+          "note": ""
+        },
+        {
+          "field": "finding",
+          "value": "10 ms",
+          "found": true,
+          "page": "16",
+          "note": "JND per Friberg and Sundberg"
+        },
+        {
+          "field": "finding",
+          "value": "32",
+          "found": true,
+          "page": "16",
+          "note": "velocity bins"
+        },
+        {
+          "field": "limitations",
+          "value": "10 ms",
+          "found": true,
+          "page": "16",
+          "note": ""
+        },
+        {
+          "field": "limitations",
+          "value": "32",
+          "found": true,
+          "page": "16",
+          "note": "velocity bins"
+        }
+      ],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "design rationale only, as the limitations say"
+      },
+      "directness": {
+        "recorded": "indirect",
+        "result": "ok",
+        "note": "design rationale, indirect"
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "defect",
+        "note": "record value is null (no label); the source's material is music, so the label should be true"
+      },
+      "manuscript": [
+        {
+          "line": 1573,
+          "sentence": "and timing carry performance variation (Gillick et al. 2019; Cancino-Chacón et al. 2018; Oore et al. 2020), so this",
+          "verdict": "ok",
+          "note": "supported: explicit velocity and 8 ms timing representation",
+          "fix": ""
+        }
+      ],
+      "not_cited": false,
+      "reference_entry": {
+        "line": 816,
+        "result": "ok",
+        "note": ""
+      },
+      "defects": [
+        {
+          "field": "locator",
+          "line": null,
+          "severity": "minor",
+          "current": "Sec 5.1.2 (Quantization: Timing, Dynamics), Sec 6.2 Table 1 (arXiv v1 pp. 15-16)",
+          "problem": "Sec 6.2 and Table 1 lie on p.18, outside the cited page range pp. 15-16",
+          "fix": "Sec 5.1.2 (Quantization: Timing, Dynamics), arXiv v1 p. 16; Sec 6.2 and Table 1, arXiv v1 p. 18",
+          "fix_kind": "replace_locator",
+          "changes_counted": false,
+          "n": 1
+        },
+        {
+          "field": "music_domain",
+          "line": null,
+          "severity": "minor",
+          "current": "(missing)",
+          "problem": "music_domain is null in the record although the source's material and task are music; does not affect counting",
+          "fix": "true",
+          "fix_kind": "replace_text",
+          "changes_counted": false,
+          "n": 2
+        }
+      ],
+      "verdict": "minor",
+      "changes_counted": false
+    },
+    {
+      "reason": "C16-R3",
+      "work_key": "doi:10.1038/s42005-022-00995-z",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/nelias2022-commphys-swing.pdf",
+      "sha256_expected": "248a479c203ba602083960b54d5c97f8882463d27b1c5e03a51be3703fee9113",
+      "sha256_actual": "248a479c203ba602083960b54d5c97f8882463d27b1c5e03a51be3703fee9113",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title, 5 authors, Communications Physics 5:237 (2022) match"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.1 (printed p.1); PDF p.3-5; PDF p.8",
+        "note": "Abstract p.1; Figs. 1-2 p.3; experiment p.4, Fig. 4 and Table 1 p.5; Methods p.8"
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "37",
+          "found": true,
+          "page": "8",
+          "note": "19 semiprofessional + 18 professional analysed"
+        },
+        {
+          "field": "finding",
+          "value": "7.48",
+          "found": true,
+          "page": "5",
+          "note": "Table 1 OR DD vs QO"
+        },
+        {
+          "field": "finding",
+          "value": "p < 0.001",
+          "found": true,
+          "page": "5",
+          "note": "Table 1"
+        },
+        {
+          "field": "finding",
+          "value": "456",
+          "found": true,
+          "page": "1",
+          "note": "abstract"
+        },
+        {
+          "field": "limitations",
+          "value": "37",
+          "found": true,
+          "page": "8",
+          "note": ""
+        },
+        {
+          "field": "limitations",
+          "value": "3",
+          "found": true,
+          "page": "5",
+          "note": "three pieces rated"
+        },
+        {
+          "field": "limitations",
+          "value": "20 ms",
+          "found": true,
+          "page": "7",
+          "note": "RMS onset error"
+        },
+        {
+          "field": "limitations",
+          "value": "7.48 [3.19; 17.54]",
+          "found": true,
+          "page": "5",
+          "note": "Table 1"
+        },
+        {
+          "field": "limitations",
+          "value": "0.69-0.71",
+          "found": true,
+          "page": "5",
+          "note": "AUC per piece"
+        },
+        {
+          "field": "limitations",
+          "value": "two",
+          "found": true,
+          "page": "8",
+          "note": "pianists (no digits; listed for completeness)"
+        }
+      ],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "uniform delay did not differ (p = 0.440, p.5), so the effect is specific to the pattern, as worded"
+      },
+      "directness": {
+        "recorded": "direct",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": true,
+        "result": "ok",
+        "note": ""
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "not in References; not cited"
+      },
+      "defects": [],
+      "verdict": "ok",
+      "changes_counted": false
+    },
+    {
+      "reason": "C16-R4",
+      "work_key": "ismir:2004-151",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/ismir2004-151.pdf",
+      "sha256_expected": "a5f76452bcb38f7a4408009b05545657be3d4e399b72a4b5758e3d645621e494",
+      "sha256_actual": "a5f76452bcb38f7a4408009b05545657be3d4e399b72a4b5758e3d645621e494",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title, 2 authors, ISMIR 2004 match"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.1-4 (printed p.1-4)",
+        "note": "Abstract, Sec 1, Fig. 1 p.1; Table 1 p.2; Sec 4 p.3; Sec 5 p.4"
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "8",
+          "found": true,
+          "page": "1",
+          "note": "eight styles"
+        },
+        {
+          "field": "finding",
+          "value": "67.6%",
+          "found": true,
+          "page": "3",
+          "note": "Sec 4; restated in Sec 5"
+        },
+        {
+          "field": "finding",
+          "value": "698",
+          "found": true,
+          "page": "1",
+          "note": ""
+        },
+        {
+          "field": "finding",
+          "value": "70%",
+          "found": true,
+          "page": "1",
+          "note": "abstract"
+        },
+        {
+          "field": "finding",
+          "value": "15.9%",
+          "found": true,
+          "page": "1",
+          "note": "baseline"
+        },
+        {
+          "field": "limitations",
+          "value": "79%",
+          "found": true,
+          "page": "4",
+          "note": "8-class classifier without tempo [3]"
+        }
+      ],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "overlapping per-style tempo ranges, Table 1 and Fig. 1"
+      },
+      "directness": {
+        "recorded": "indirect",
+        "result": "ok",
+        "note": "audio, indirect"
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "defect",
+        "note": "record value is null (no label); the source's material is music, so the label should be true"
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "not in References; not cited"
+      },
+      "defects": [
+        {
+          "field": "music_domain",
+          "line": null,
+          "severity": "minor",
+          "current": "(missing)",
+          "problem": "music_domain is null in the record although the source's material and task are music; does not affect counting",
+          "fix": "true",
+          "fix_kind": "replace_text",
+          "changes_counted": false,
+          "n": 1
+        }
+      ],
+      "verdict": "minor",
+      "changes_counted": false
+    },
+    {
+      "reason": "C16-R4",
+      "work_key": "ismir:2004-165",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/ismir2004-165.pdf",
+      "sha256_expected": "86772d4da9476fa1d3da9cba8a168031da5a970b9d1bcc1105e6bc5f2be58788",
+      "sha256_actual": "86772d4da9476fa1d3da9cba8a168031da5a970b9d1bcc1105e6bc5f2be58788",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title, 3 authors, ISMIR 2004 match"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.1-2 (printed p.1-2); PDF p.5",
+        "note": "abstract p.1; Table 1 p.2; results p.5"
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "8",
+          "found": true,
+          "page": "1",
+          "note": ""
+        },
+        {
+          "field": "finding",
+          "value": "50%",
+          "found": true,
+          "page": "1",
+          "note": "abstract"
+        },
+        {
+          "field": "finding",
+          "value": "16%",
+          "found": true,
+          "page": "1",
+          "note": "baseline"
+        },
+        {
+          "field": "finding",
+          "value": "96%",
+          "found": true,
+          "page": "1",
+          "note": "abstract"
+        }
+      ],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": ""
+      },
+      "directness": {
+        "recorded": "indirect",
+        "result": "ok",
+        "note": "audio, indirect"
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "defect",
+        "note": "record value is null (no label); the source's material is music, so the label should be true"
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "not in References; not cited"
+      },
+      "defects": [
+        {
+          "field": "music_domain",
+          "line": null,
+          "severity": "minor",
+          "current": "(missing)",
+          "problem": "music_domain is null in the record although the source's material and task are music; does not affect counting",
+          "fix": "true",
+          "fix_kind": "replace_text",
+          "changes_counted": false,
+          "n": 1
+        }
+      ],
+      "verdict": "minor",
+      "changes_counted": false
+    },
+    {
+      "reason": "C16-R4",
+      "work_key": "doi:10.1007/s00521-018-3849-7",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/yang-lerch2020.pdf",
+      "sha256_expected": "5420e9b38d82305acf7e4dc91101773b096666baf92de95247fa1764589e343c",
+      "sha256_actual": "5420e9b38d82305acf7e4dc91101773b096666baf92de95247fa1764589e343c",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title, 2 authors match; accepted manuscript (postprint) of the NCA article, as recorded in the venue field"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.7-8 (manuscript pages)",
+        "note": "Sec 4.1 and Table 2 p.7; Fig. 3 p.8"
+      },
+      "numbers": [],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "p.7 reports considerable differences in note count and average IOI between the folk and jazz sets"
+      },
+      "directness": {
+        "recorded": "direct",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "defect",
+        "note": "record value is null (no label); the source's material is music, so the label should be true"
+      },
+      "manuscript": [
+        {
+          "line": 141,
+          "sentence": "tests metrics that capture selected constructs only (Yang and Lerch 2020; Lerch et al. 2025).",
+          "verdict": "ok",
+          "note": "supported: the paper says its metrics assess basic technical properties, not aesthetic perception (p.2), and not a quality ranking (p.9)",
+          "fix": ""
+        },
+        {
+          "line": 260,
+          "sentence": "theme recurrence reads 0 for MGL songs. Metrics capture selected constructs only (Yang and Lerch 2020; Lerch et al.",
+          "verdict": "ok",
+          "note": "same support",
+          "fix": ""
+        },
+        {
+          "line": 638,
+          "sentence": "**Construct validity.** Every X3, X6 and X7 outcome is a symbolic metric that captures selected constructs only (Yang",
+          "verdict": "ok",
+          "note": "same support; the \"none validated against listeners\" clause is not attributed to this work",
+          "fix": ""
+        },
+        {
+          "line": 845,
+          "sentence": "- Li-Chia Yang and Alexander Lerch (2020). On the evaluation of generative models in music. Neural Computing and Applications 32(9):4773-4784 (online 2018). doi:10.1007/s00521-018-3849-7.",
+          "verdict": "ok",
+          "note": "reference-list entry of this work, not a citing sentence",
+          "fix": ""
+        },
+        {
+          "line": 1120,
+          "sentence": "the system's own metrics, which capture selected constructs only (Yang and Lerch 2020; Lerch et al. 2025).",
+          "verdict": "ok",
+          "note": "same support",
+          "fix": ""
+        },
+        {
+          "line": 1330,
+          "sentence": "only (Yang and Lerch 2020; Lerch et al. 2025), so we treat all metrics as diagnostics, not as quality measures: each",
+          "verdict": "ok",
+          "note": "same support",
+          "fix": ""
+        },
+        {
+          "line": 2020,
+          "sentence": "them fail construct checks, and two are gameable. Metrics capture selected constructs only (Yang and Lerch 2020;",
+          "verdict": "ok",
+          "note": "same support",
+          "fix": ""
+        }
+      ],
+      "not_cited": false,
+      "reference_entry": {
+        "line": 845,
+        "result": "ok",
+        "note": ""
+      },
+      "defects": [
+        {
+          "field": "music_domain",
+          "line": null,
+          "severity": "minor",
+          "current": "(missing)",
+          "problem": "music_domain is null in the record although the source's material and task are music; does not affect counting",
+          "fix": "true",
+          "fix_kind": "replace_text",
+          "changes_counted": false,
+          "n": 1
+        }
+      ],
+      "verdict": "minor",
+      "changes_counted": false
+    },
+    {
+      "reason": "C16-R4",
+      "work_key": "doi:10.1038/s42005-022-00995-z",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/nelias2022-commphys-swing.pdf",
+      "sha256_expected": "248a479c203ba602083960b54d5c97f8882463d27b1c5e03a51be3703fee9113",
+      "sha256_actual": "248a479c203ba602083960b54d5c97f8882463d27b1c5e03a51be3703fee9113",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title, 5 authors, Communications Physics 5:237 (2022) match"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.3-4 (printed p.3-4)",
+        "note": "Figs. 1-2 and text p.3; swing-ratio text continues p.4"
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "456",
+          "found": true,
+          "page": "3",
+          "note": ""
+        },
+        {
+          "field": "finding",
+          "value": "160",
+          "found": true,
+          "page": "3",
+          "note": "about 160 bpm, Fig. 2 caption"
+        },
+        {
+          "field": "finding",
+          "value": "1.5",
+          "found": true,
+          "page": "3",
+          "note": "Fig. 2 caption"
+        },
+        {
+          "field": "finding",
+          "value": "2:1",
+          "found": true,
+          "page": "3",
+          "note": ""
+        },
+        {
+          "field": "entailment",
+          "value": "2:1",
+          "found": true,
+          "page": "3",
+          "note": ""
+        },
+        {
+          "field": "limitations",
+          "value": "20 ms",
+          "found": true,
+          "page": "7",
+          "note": "RMS onset error"
+        }
+      ],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "p.3: downbeat-delay trend unchanged across bebop, swing and hardbop"
+      },
+      "directness": {
+        "recorded": "direct",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": true,
+        "result": "ok",
+        "note": ""
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "not in References; not cited"
+      },
+      "defects": [],
+      "verdict": "ok",
+      "changes_counted": false
+    },
+    {
+      "reason": "C16-R4",
+      "work_key": "doi:10.3389/fdigh.2017.00020",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/srinivasamurthy2017-fdigh-hindustani.pdf",
+      "sha256_expected": "b90624e143ae180a919ab7d8481b8cf3ff1fe2876ce935551d745565ff1bb15d",
+      "sha256_actual": "b90624e143ae180a919ab7d8481b8cf3ff1fe2876ce935551d745565ff1bb15d",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title, 4 authors, Frontiers in Digital Humanities 4:20 (2017) match"
+      },
+      "locator": {
+        "result": "missing",
+        "pages": "PDF p.5 (printed p.5); PDF p.6; PDF p.8",
+        "note": "tempo classes are in Sec 1.3 (p.5), not Sec 3; Tables 4-5 are on p.8, the p.6 text (Sec 2.1) discusses them"
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "151",
+          "found": true,
+          "page": "6",
+          "note": ""
+        },
+        {
+          "field": "finding",
+          "value": "10-60",
+          "found": true,
+          "page": "5",
+          "note": "vilambit MPM"
+        },
+        {
+          "field": "finding",
+          "value": "60-150",
+          "found": true,
+          "page": "5",
+          "note": "madhya MPM"
+        },
+        {
+          "field": "finding",
+          "value": "150",
+          "found": true,
+          "page": "5",
+          "note": "drut above 150 MPM"
+        },
+        {
+          "field": "finding",
+          "value": "14.43-69.73",
+          "found": true,
+          "page": "8",
+          "note": "Table 4 ektal range"
+        },
+        {
+          "field": "finding",
+          "value": "2.23-4.11",
+          "found": true,
+          "page": "8",
+          "note": "Table 5 ektal range"
+        }
+      ],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "p.5: lay boundaries not well defined, possible overlaps"
+      },
+      "directness": {
+        "recorded": "indirect",
+        "result": "ok",
+        "note": "audio annotations, indirect"
+      },
+      "music_domain": {
+        "recorded": true,
+        "result": "ok",
+        "note": ""
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "not in References; not cited"
+      },
+      "defects": [
+        {
+          "field": "locator",
+          "line": null,
+          "severity": "minor",
+          "current": "Sec 3 (tempo classes, p. 5); Tables 4-5 and text (p. 6)",
+          "problem": "tempo classes are defined in Sec 1.3 (p. 5), not Sec 3, and Tables 4-5 are on p. 8, not p. 6",
+          "fix": "Sec 1.3 (tempo classes, p. 5); Sec 2.1 text (p. 6); Tables 4-5 (p. 8)",
+          "fix_kind": "replace_locator",
+          "changes_counted": false,
+          "n": 1
+        }
+      ],
+      "verdict": "minor",
+      "changes_counted": false
+    },
+    {
+      "reason": "C16-R4",
+      "work_key": "doi:10.3758/s13423-016-1093-7",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/polak2016-pbr-malian.pdf",
+      "sha256_expected": "82f0042f1e322eb2fbacb3ced8ec043a8652bd94825d5ee2b0b2ae14a0b9c333",
+      "sha256_actual": "82f0042f1e322eb2fbacb3ced8ec043a8652bd94825d5ee2b0b2ae14a0b9c333",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title, 3 authors, Psychon Bull Rev 24:474-480 (2017; online 6 July 2016) match"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.1 (printed p.474); PDF p.3-5 (printed p.476-478)",
+        "note": "abstract p.474; corpus and results p.476-478"
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "15",
+          "found": true,
+          "page": "1",
+          "note": "abstract; printed p.474"
+        },
+        {
+          "field": "finding",
+          "value": "42,297",
+          "found": true,
+          "page": "4",
+          "note": "printed p.477"
+        },
+        {
+          "field": "limitations",
+          "value": "15",
+          "found": true,
+          "page": "1",
+          "note": ""
+        }
+      ],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "abstract: onset frequency stable but not congruent with metrical accent"
+      },
+      "directness": {
+        "recorded": "indirect",
+        "result": "ok",
+        "note": "onsets from audio, indirect"
+      },
+      "music_domain": {
+        "recorded": true,
+        "result": "ok",
+        "note": ""
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "not in References; not cited"
+      },
+      "defects": [],
+      "verdict": "ok",
+      "changes_counted": false
+    }
+  ],
+  "totals": {
+    "links": 18,
+    "ok": 5,
+    "minor": 13,
+    "major": 0,
+    "hash_failed": 0,
+    "changes_counted": 0,
+    "manuscript_checks": 12,
+    "manuscript_non_ok": 0
+  },
+  "engineering_opportunities": [
+    {
+      "title": "Tempo-conditioned swing and downbeat-delay reference ranges",
+      "sources": [
+        {
+          "work_key": "doi:10.1038/s42005-022-00995-z",
+          "locator": "Figs. 1-2 and text, p.3"
+        }
+      ],
+      "gap": "current code: not checked",
+      "proposal": "Make swing-ratio and soloist downbeat-delay defaults functions of tempo (swing ratio mostly below 1.5, peak near 160 bpm) instead of a fixed 2:1, and report them as fidelity to that reference."
+    },
+    {
+      "title": "Cross-part metrics with a shuffled-pairing baseline",
+      "sources": [
+        {
+          "work_key": "arxiv:2407.10462",
+          "locator": "Sec 5.1 CA definition p.23; Table 6 p.24"
+        },
+        {
+          "work_key": "doi:10.1145/3394171.3413721",
+          "locator": "Sec 4.4.2 p.6; Table 5 p.8"
+        }
+      ],
+      "gap": "current code: not checked",
+      "proposal": "Report every part-to-condition or part-to-part agreement metric (chord agreement, onset alignment) next to the same metric on shuffled part pairings and a real-music reference."
+    },
+    {
+      "title": "Explicit velocity and microtiming offset layer",
+      "sources": [
+        {
+          "work_key": "arxiv:1905.06118",
+          "locator": "Sec 3.3 and Fig. 2, p.4; Sec 6.2, p.7"
+        }
+      ],
+      "gap": "manuscript line 1573 reports that the energy parameter leaves velocity and timing uncontrolled; code not checked",
+      "proposal": "Add per-role velocity and per-metrical-position timing-offset parameters, measured by timing MAE and per-position offset distributions as in Groove MIDI."
+    }
+  ]
+}
