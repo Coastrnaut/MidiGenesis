@@ -1,0 +1,2 @@
+<!-- provenance: main-22, written for MidiGenesis by a Claude Code agent session (model claude-opus-5-5) on 2026-12-04 for MG-659 (R6-004); prose composed for this project, not derived from any song, no artist imitation. The brief text is every line after this one. -->
+A small chamber piece for strings and piano in Bb major, 4/4, at 79 BPM. Imitative lines that pass a short motif between the voices, a clear bass line, and a calm, balanced character.

@@ -32,7 +32,8 @@
      "redteam_fix": "2026-12-03 red team RP-150 directness dispute: direct -> indirect for R1 (the cited finding is a position, not a measurement of metric validity), consistent with the C13 directness rule; the round-3 review's count of it as direct did not apply its own rule.",
      "cache_file": "docs/pdf/arxiv-2506.05104.pdf",
      "source_url": "https://arxiv.org/pdf/2506.05104",
-     "cache_note_t014": "cache_file/source_url recorded 2026-12-04 (RP-150 T014 follow-up); sha256 of the cached file recomputed and equal to cache_sha256"
+     "cache_note_t014": "cache_file/source_url recorded 2026-12-04 (RP-150 T014 follow-up); sha256 of the cached file recomputed and equal to cache_sha256",
+     "music_domain": true
     },
     {
      "work_key": "doi:10.1007/s00521-018-3849-7",
@@ -57,7 +58,8 @@
      "redteam_fix": "2026-12-03 red team RP-150 directness dispute: direct -> indirect for R1 (the cited finding is a position, not a measurement of metric validity), consistent with the C13 directness rule; the round-3 review's count of it as direct did not apply its own rule.",
      "cache_file": "docs/pdf/yang-lerch2020.pdf",
      "source_url": "https://musicinformatics.gatech.edu/wp-content_nondefault/uploads/2018/11/postprint.pdf",
-     "cache_note_t014": "cache_file/source_url recorded 2026-12-04 (RP-150 T014 follow-up); sha256 of the cached file recomputed and equal to cache_sha256"
+     "cache_note_t014": "cache_file/source_url recorded 2026-12-04 (RP-150 T014 follow-up); sha256 of the cached file recomputed and equal to cache_sha256",
+     "music_domain": true
     },
     {
      "work_key": "arxiv:1511.01844",
@@ -83,7 +85,8 @@
      "revision": 3,
      "change": "new link added in revision 3 (evidence round 2)",
      "cache_file": "docs/pdf/arxiv-1511.01844.pdf",
-     "cache_note_t014": "cache_file/source_url recorded 2026-12-04 (RP-150 T014 follow-up); sha256 of the cached file recomputed and equal to cache_sha256"
+     "cache_note_t014": "cache_file/source_url recorded 2026-12-04 (RP-150 T014 follow-up); sha256 of the cached file recomputed and equal to cache_sha256",
+     "music_domain": false
     },
     {
      "work_key": "arxiv:2503.16669",
@@ -135,7 +138,7 @@
      "url": "https://doi.org/10.1007/s10994-023-06309-w",
      "version": "published",
      "access": "full_text",
-     "locator": "Sect. 1 (p. 1787); Sect. 3 review of metric-based evaluation (p. 1792)",
+     "locator": "Sect. 1 (p. 1787); Sect. 2.2 Evaluation of music generation systems (p. 1792)",
      "finding": "The authors argue that metric-based evaluation presupposes that metrics are accurate proxies for complex constructs such as stylistic success, and that metrics are necessary but not sufficient; feature-distribution frameworks use simple pitch/rhythm features, so output can match them yet miss higher-level music-theoretic properties listeners may perceive.",
      "entailment": "A symbolic-music evaluation study explicitly frames feature metrics as covering selected constructs, with listening tests needed for the rest.",
      "context": "Symbolic automatic music generation (string quartets, piano improvisation); listening study with 50 musically knowledgeable participants on six dimensions.",
@@ -207,7 +210,8 @@
      "title": "Sequence Tutor",
      "locator": "Sec 5.1, Fig. 3 (Mechanical Turk, 192 pairwise ratings) and Sec 5.2",
      "finding": "Models that improved music-theory rule metrics were also preferred by raters in the authors' small pairwise study.",
-     "bearing": "Some rule metrics can track judged quality in a narrow setting, so 'diagnostic only' is a conservative stance rather than proof that metrics never correlate with preference."
+     "bearing": "Some rule metrics can track judged quality in a narrow setting, so 'diagnostic only' is a conservative stance rather than proof that metrics never correlate with preference.",
+     "music_domain": true
     },
     {
      "work_key": "arxiv:2008.01307",
@@ -215,7 +219,8 @@
      "locator": "Sec 4 (blind listening test, Fig. 2); Sec 6 (Table 2); Sec 7",
      "finding": "In a blind test with 59 listeners the model fell short of human pieces on all four rated aspects (p < 0.05), and the proposed symbolic metrics (pitch-class entropy, grooving similarity, chord irregularity, structureness) exposed deficits consistent with that result; the authors offer the metrics as effective quantitative measures but did not compute correlations.",
      "bearing": "Symbolic metrics can track listener judgements directionally, so the claim must not imply they are unrelated to quality.",
-     "revision": 2
+     "revision": 2,
+     "music_domain": true
     },
     {
      "work_key": "arxiv:2511.07268",
@@ -563,7 +568,8 @@
      "cache_sha256": "5420e9b38d82305acf7e4dc91101773b096666baf92de95247fa1764589e343c",
      "cache_file": "docs/pdf/yang-lerch2020.pdf",
      "source_url": "https://musicinformatics.gatech.edu/wp-content_nondefault/uploads/2018/11/postprint.pdf",
-     "cache_note_t014": "cache_file/source_url recorded 2026-12-04 (RP-150 T014 follow-up); sha256 of the cached file recomputed and equal to cache_sha256"
+     "cache_note_t014": "cache_file/source_url recorded 2026-12-04 (RP-150 T014 follow-up); sha256 of the cached file recomputed and equal to cache_sha256",
+     "music_domain": true
     },
     {
      "work_key": "arxiv:2008.01951",
@@ -575,19 +581,20 @@
      "arxiv": "2008.01951",
      "openalex": "W3047386385",
      "url": "https://arxiv.org/abs/2008.01951",
-     "version": "preprint",
+     "version": "published (ISMIR 2020 proceedings version cached)",
      "access": "full_text",
-     "locator": "Sec 4 \"Dataset Analysis\", Figs. 5-7 (p. 4)",
+     "locator": "Sec 4 \"Dataset Analysis\", Fig. 5 (p. 4) and Figs. 6-7 (p. 5)",
      "finding": "Across eleven symbolic datasets, song length distributions differ greatly in range, median and variance; tempo and key distributions also differ, with default-tempo peaks at 100 and 120 qpm in the Lakh MIDI Dataset and very few minor keys in most datasets.",
      "entailment": "Corpus and encoding conventions (e.g., default tempo values) shift metric distributions, so reference bands must match the corpus.",
      "context": "Eleven public symbolic-music datasets analysed with MusPy.",
-     "limitations": "Descriptive statistics only; ISMIR version not separately read.",
+     "limitations": "Descriptive statistics only; the cached and read file is the ISMIR 2020 proceedings version.",
      "directness": "direct",
      "counterevidence": "none found",
      "cache_sha256": "4706fd3f3a41b469ca2ab7f58c64359bcf844ef7ca8082f1fea22eb753f3c4e8",
      "cache_file": "docs/pdf/arxiv-2008.01951.pdf",
      "source_url": "https://arxiv.org/pdf/2008.01951",
-     "cache_note_t014": "cache_file/source_url recorded 2026-12-04 (RP-150 T014 follow-up); sha256 of the cached file recomputed and equal to cache_sha256"
+     "cache_note_t014": "cache_file/source_url recorded 2026-12-04 (RP-150 T014 follow-up); sha256 of the cached file recomputed and equal to cache_sha256",
+     "music_domain": true
     },
     {
      "work_key": "ismir:2004-000240",
@@ -614,7 +621,8 @@
      "change": "new link added in revision 3 (evidence round 2)",
      "lead_fix": "OpenAlex ID W1801907668 (Zenodo record) recorded, per review-round2-C04-C05-C06-C13.json; directness aligned with review-round2-C04-C05-C06-C13.json (indirect) by RP-087",
      "cache_file": "docs/pdf/ismir2004-000240-mckay.pdf",
-     "cache_note_t014": "cache_file/source_url recorded 2026-12-04 (RP-150 T014 follow-up); sha256 of the cached file recomputed and equal to cache_sha256"
+     "cache_note_t014": "cache_file/source_url recorded 2026-12-04 (RP-150 T014 follow-up); sha256 of the cached file recomputed and equal to cache_sha256",
+     "music_domain": true
     },
     {
      "work_key": "arxiv:2304.08953",
@@ -914,7 +922,8 @@
      "cache_sha256": "c793c551a1b027402f758cce0fbf6b400cf66d0df57d2875d275e73cfd58bfc9",
      "cache_file": "docs/pdf/arxiv-2210.10760.pdf",
      "source_url": "https://arxiv.org/pdf/2210.10760",
-     "cache_note_t014": "cache_file/source_url recorded 2026-12-04 (RP-150 T014 follow-up); sha256 of the cached file recomputed and equal to cache_sha256"
+     "cache_note_t014": "cache_file/source_url recorded 2026-12-04 (RP-150 T014 follow-up); sha256 of the cached file recomputed and equal to cache_sha256",
+     "music_domain": false
     },
     {
      "work_key": "arxiv:1611.02796",
@@ -938,7 +947,8 @@
      "cache_sha256": "d94129173117c564b1be996032e95aa14317895d202031c1bcf49980664f5cd0",
      "cache_file": "docs/pdf/arxiv-1611.02796.pdf",
      "source_url": "https://arxiv.org/pdf/1611.02796",
-     "cache_note_t014": "cache_file/source_url recorded 2026-12-04 (RP-150 T014 follow-up); sha256 of the cached file recomputed and equal to cache_sha256"
+     "cache_note_t014": "cache_file/source_url recorded 2026-12-04 (RP-150 T014 follow-up); sha256 of the cached file recomputed and equal to cache_sha256",
+     "music_domain": true
     },
     {
      "work_key": "arxiv:2201.03544",
@@ -964,7 +974,8 @@
      "revision": 3,
      "change": "new link added in revision 3 (evidence round 2)",
      "cache_file": "docs/pdf/arxiv-2201.03544.pdf",
-     "cache_note_t014": "cache_file/source_url recorded 2026-12-04 (RP-150 T014 follow-up); sha256 of the cached file recomputed and equal to cache_sha256"
+     "cache_note_t014": "cache_file/source_url recorded 2026-12-04 (RP-150 T014 follow-up); sha256 of the cached file recomputed and equal to cache_sha256",
+     "music_domain": false
     },
     {
      "work_key": "arxiv:2511.17879",
@@ -978,8 +989,8 @@
      "url": "https://arxiv.org/abs/2511.17879",
      "version": "published (arXiv v4, ICLR 2026 camera-ready header)",
      "access": "full_text",
-     "locator": "Abstract; Sec. 1 and Fig. 1 (pp. 1-3); Sec. 3.2 (p. 5); Tables 1-2 (p. 15)",
-     "finding": "RL post-training of a melody-to-chord model against a learned coherence reward (plus rule penalties, including a repetition penalty) raised note-in-chord harmony from 0.368 to 0.484 while Vendi diversity fell from 29.5 to 21.0 (ground truth 27.9), and users described the model repeating the same two chords; a KL constraint was insufficient in their setting, and adversarial post-training (GAPT) restored diversity to 26.6 at harmony 0.497.",
+     "locator": "Abstract; Sec. 1 and Fig. 1 (pp. 1-3); Sec. 3.2 (p. 5); Sec. 3.4 repetition penalty (p. 6); Sec. 5 participant remark P7 (p. 9); Tables 1-2 (p. 15)",
+     "finding": "RL post-training of a melody-to-chord model against a learned coherence reward (plus rule penalties, including a repetition penalty) raised note-in-chord harmony from 0.368 to 0.484 while Vendi diversity fell from 29.5 to 21.0 (ground truth 27.9), and one user-study participant (P7) said the model kept giving the same two chords; a KL constraint was insufficient in their setting, and adversarial post-training (GAPT) restored diversity to 26.6 at harmony 0.497.",
      "entailment": "Direct symbolic-music evidence that optimizing hard against a musical proxy raises the proxy while degrading a quality the reward did not measure (diversity, perceived agency); the measured harmony did not fall, so this is 'proxy up, unmeasured quality down' rather than a falling gold reward in Gao's sense.",
      "context": "Symbolic melody-to-chord accompaniment (Hooktheory data), PPO post-training, simulation plus user study with expert musicians.",
      "limitations": "Gradient-based RL with strong optimization pressure, unlike selection from a finite candidate pool; reward was a learned coherence model. Red team RP-150: the loss is of an unmeasured property (diversity, perceived agency), not of listener-judged quality; its predecessor ReaLchords (contrary) improved listener judgements under regularisation.",
@@ -1049,7 +1060,8 @@
      "finding": "On finite sets of policies, non-trivial unhackable proxy-target pairs always exist (simplifications), unlike on the set of all stationary policies.",
      "bearing": "Qualifier evidence (not contrary to the core of R3): on finite policy sets non-trivial unhackable proxy-target pairs exist, so finite-pool selection is not inherently hackable; it shows existence only, not that a given metric set is such a pair.",
      "revision": 2,
-     "role": "qualifier"
+     "role": "qualifier",
+     "music_domain": false
     },
     {
      "work_key": "arxiv:2503.21878",
@@ -1380,7 +1392,7 @@
      "context": "Text-to-music audio generation; MusicLM fine-tuned with RL on learned rewards; 101 prompts; selected raters.",
      "limitations": "Audio, not symbolic; the over-optimisation evidence is one learned reward judged by another (the user-preference reward model is 60% accurate on held-out pairs), with no listening test of over-optimised checkpoints, and the Fig. 8 caption (other rewards slightly improve the user-preference score) is in tension with the Sec. 5.1 text; checkpoints were chosen by listening; arXiv v1 read.",
      "directness": "direct",
-     "music_domain": "audio text-to-music generation (MusicLM tokens)",
+     "music_domain": true,
      "counterevidence": "n/a (this entry is itself contrary evidence)",
      "cache_sha256": "cf418918748f13b8d242046d2b1ceade7a7b44cc8c698e270e585d32ad254703",
      "cache_file": "docs/lab/pdf/2402.04229.pdf",
@@ -1622,7 +1634,8 @@
      "cache_sha256": "a6a5abb49e58a9e4a0be8556c8351ce8c3b52e70216bffc9fa80eac0823ec5ed",
      "cache_file": "docs/pdf/arxiv-2108.13264.pdf",
      "source_url": "https://arxiv.org/pdf/2108.13264",
-     "cache_note_t014": "cache_file/source_url recorded 2026-12-04 (RP-150 T014 follow-up); sha256 of the cached file recomputed and equal to cache_sha256"
+     "cache_note_t014": "cache_file/source_url recorded 2026-12-04 (RP-150 T014 follow-up); sha256 of the cached file recomputed and equal to cache_sha256",
+     "music_domain": false
     },
     {
      "work_key": "doi:10.1136/bmj.b2393",
@@ -1648,7 +1661,8 @@
      "cache_sha256_note": "Europe PMC re-rendered XML (JATS 1.4, 2024-10-31); content re-verified 2026-12-03 (review-round6-C13.json); cached as docs/pdf/doi_10.1136_bmj.b2393.xml (PMC2714692 fullTextXML, 55504 bytes)",
      "cache_file": "docs/pdf/doi_10.1136_bmj.b2393.xml",
      "source_url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC2714692/fullTextXML",
-     "cache_note_t014": "cache_file/source_url recorded 2026-12-04 (RP-150 T014 follow-up); sha256 of the cached file recomputed and equal to cache_sha256"
+     "cache_note_t014": "cache_file/source_url recorded 2026-12-04 (RP-150 T014 follow-up); sha256 of the cached file recomputed and equal to cache_sha256",
+     "music_domain": false
     },
     {
      "work_key": "ismir:2011-000023",
@@ -1734,7 +1748,7 @@
      "entailment": "In a measured listening study of symbolic music generation, several system comparisons carried only anecdotal evidence (some anecdotal evidence for no difference, e.g. Bayes factors 0.403 and 0.433), so reading them from point differences would overclaim; uncertainty must be quantified before a difference is interpreted.",
      "context": "Symbolic music generation listening study, 50 participants, Bayesian rank-based tests.",
      "limitations": "Uncertainty of listener ratings, not of symbolic metric values; no treatment of missing values. Cross-claim reuse (C02, C03, C17). Concerns uncertainty of listener ratings, not of symbolic metric values.",
-     "directness": "direct",
+     "directness": "indirect",
      "counterevidence": "none found",
      "cache_sha256": "65509fcdd9dea45e3b6dffdc7ab3d711004384c9d0e873cc6feea722eae3fdc1",
      "cache_file": "doi-10.1007_s10994-023-06309-w.pdf",
@@ -1805,7 +1819,7 @@
      "url": "https://arxiv.org/abs/2610.34477",
      "version": "preprint",
      "access": "full_text",
-     "locator": "Abstract; Sec. 3 (n = 780 per side, CLaMP 2 symbolic embeddings among five spaces); Table 1 (rejections at n = 780)",
+     "locator": "Abstract; Sec. 3 (n = 780 per side, CLaMP 2 symbolic embeddings among five spaces); Table 1 (rejections at n = 780, p. 4); App. Table 6 (mode-drop battery, CLaMP 2 clean mean-matched, p. 13)",
      "finding": "With permutation tests at 780 samples per side (the smallest per-genre subset of the symbolic corpus) on real embeddings of symbolic music (CLaMP 2), audio and images, the default KID and KAD kernels detected a mean shift in every run but a transport-matched rotation in at most 4 of 20 runs per music or audio space, and a mean-matched mode drop only at about control level (CLaMP 2: 4 of 50 median, 2 of 50 cubic); the authors recommend that a reported kernel distance state its sample budget and the changes it can detect.",
      "entailment": "Direct symbolic evidence that a distribution-metric value at a typical sample size can miss real differences, so a value needs its sample budget and sensitivity stated before a comparison is read from it.",
      "context": "Permutation two-sample tests using the default KID (cubic) and KAD (median-bandwidth Gaussian) kernels on real embeddings of symbolic music (CLaMP 2), audio and images, against controlled mean shift, contraction, rotation and mean-matched mode drop.",
@@ -1882,11 +1896,11 @@
      "url": "https://arxiv.org/abs/2606.20536",
      "version": "preprint",
      "access": "full_text",
-     "locator": "Abstract (findings a-d and protocol); Sec. 1",
+     "locator": "Abstract (findings a-d and protocol); Sec. 1; Sec. 4.1 (between- and within-seed CoV, per-seed FID span, p. 6); Sec. 4.4 (CoV 0.74-2.06% over 76 cells, p. 8)",
      "finding": "Across several hundred retrained SiT image generators, retraining with a new seed moved FID 3.2 times more than resampling; the coefficient of variation stayed within 0.74-2.06% over 76 cells (between-seed about 1.3%, within-seed about 0.4%), per-seed mean FIDs spanned 33.75-35.42 (about 5% of the mean), and the authors treat gaps below about 1.3% as inconclusive.",
      "entailment": "Supports R4 with a size: seed uncertainty is small but real, so gaps of a few percent can be seed artefacts and single-run point comparisons need intervals.",
      "context": "Several hundred SiT image generators trained on ImageNet 256 with varied training and sampling seeds; FID treated as a random variable.",
-     "limitations": "Images, not music; FID only; preprint. The authors' rule treats FID gaps below about 2% as inconclusive (Sec. 6, item 2); 'gaps of a few percent can be seed artefacts' rests on the per-seed span (about 5% of the mean), a reading slightly beyond that threshold.",
+     "limitations": "Images, not music; FID only; preprint. The authors' rule treats FID gaps below about 2% as inconclusive (Advice for Practitioners, item 2, p. 10); 'gaps of a few percent can be seed artefacts' rests on the per-seed span (about 5% of the mean), a reading slightly beyond that threshold.",
      "directness": "indirect",
      "music_domain": false,
      "counterevidence": "Bounds R4: the CoV is small (0.74-2.06%, median 1.30%), so large gaps are not seed artefacts.",
@@ -2105,7 +2119,33 @@
   "2026-12-03 RP-130 round 5 (review-round5-C13.json) issue 10: C13-R4 redteam_response RT4-01.action annotated; previous wording: \"revised_text narrowed to the uncertainty size; Dufour merged as bounding contrary\"",
   "2026-12-03 RP-130 round 5 (review-round5-C13.json) issue 10: C13-R4 redteam_response RT4-08.response annotated; previous wording: \"Agreed; the mixed rows are represented by Dufour (bounding contrary) and the Urbano 2011 concession.\"",
   "2026-12-03 checklist-pass fix: music_domain normalized to boolean (the type of the 7 boolean entries in C13.json, the majority type across lit/*.json and the EvidenceEntry type in the data models; no script reads the field). Strings naming a music domain became true, strings starting 'none' became false; the domain description survives only in this entry. Previous values: C13-R1 links[3] arxiv:2503.16669: \"audio text-to-music generation (not symbolic)\" -> true; C13-R1 links[4] doi:10.1007/s10994-023-06309-w: \"symbolic music generation\" -> true; C13-R1 links[5] doi:10.1007/s10844-013-0249-4: \"MIR retrieval evaluation (survey; evidence drawn from Text IR)\" -> true; C13-R1 contrary[2] arxiv:2511.07268: \"symbolic piano music generation\" -> true; C13-R1 contrary[3] arxiv:2506.19085: \"audio text-to-music generation (not symbolic)\" -> true; C13-R1 contrary[4] arxiv:2603.22677: \"audio text-to-music generation (not symbolic)\" -> true; C13-R1 contrary[5] arxiv:2311.01616: \"audio generative music (not symbolic)\" -> true; C13-R2 links[3] arxiv:2304.08953: \"symbolic music (three corpora)\" -> true; C13-R2 links[4] arxiv:2412.07948: \"symbolic music (MIDI and ABC)\" -> true; C13-R2 links[5] arxiv:2311.01616: \"audio generative music (not symbolic)\" -> true; C13-R2 links[6] arxiv:2607.13903: \"audio song aesthetics evaluation on real recordings (not symbolic, not generated music)\" -> true; C13-R3 contrary[4] arxiv:2504.16839: \"symbolic piano music generation (audio-rendered reward)\" -> true; C13-R3 contrary[5] arxiv:2506.14723: \"symbolic chord accompaniment generation\" -> true; C13-R3 contrary[6] arxiv:2610.03589: \"audio text-to-music generation (not symbolic)\" -> true; C13-R3 contrary[7] arxiv:2609.23665: \"symbolic (ABC) melody generation\" -> true; C13-R3 contrary[8] arxiv:2611.33398: \"none (robot manipulation)\" -> false; C13-R4 links[2] ismir:2011-000023: \"audio MIR retrieval evaluation (not symbolic, not generation)\" -> true; C13-R4 links[3] doi:10.1007/s10844-013-0249-4: \"MIR retrieval evaluation (survey)\" -> true; C13-R4 links[6] arxiv:2610.34477: \"symbolic music embeddings (CLaMP 2) among others\" -> true; C13-R4 links[7] arxiv:2311.01616: \"audio generative music (not symbolic)\" -> true; C13-R4 links[8] arxiv:2606.20536: \"none (images)\" -> false.",
-  "2026-12-04 review-round7-C13 applied: C13-R3 contrary MusicRL finding, limitations and cache_file corrected (previous finding: \"KL-regularised RL of MusicLM against learned rewards (text adherence via MuLan, a quality predictor, a reward model trained on 300,000 user preferences) produced models that expert raters preferred to the base model (MusicRL-R 83% win rate, MusicRL-U 74%, MusicRL-RU 87%; 303 ratings per comparison; Wilcoxon signed-rank significant; MOS 3.07 to 3.54-3.82). The same paper reports over-optimisation as training is extended: past 10,000 steps on the quality reward the user-preference reward model scores fell, and over-optimising the user-preference reward drastically reduced the MuLan score; the authors stopped the user-preference stage at 1000-2000 steps.\"; previous limitations: \"Audio, not symbolic; the over-optimisation evidence is one learned reward judged by another, not a listening test; checkpoints were chosen by listening; arXiv v1 read.\"; previous cache_file: docs/pdf/2402.04229.pdf); T014 red-team answer renumbered RT3-14 -> RT3-15 and 'already says exactly this' -> 'already covers it (learned-reward and moderate-pressure clauses; no diversity collapse shown)'; C13-R3.argument_note adds 'ties excluded, at checkpoints chosen by listening' after 'MusicRL, audio, 74-87% listener win rates'; 15 red-team merges flipped from 'awaiting re-review' to 'reviewed' (review-round5-C13; Retkowski 2412.07948 via review-round4-C13); argument-nodes/C13.md qualifier 'MusicRL, which over-optimised when trained longer' -> 'MusicRL, where longer training lowered a second learned reward'."
+  "2026-12-04 review-round7-C13 applied: C13-R3 contrary MusicRL finding, limitations and cache_file corrected (previous finding: \"KL-regularised RL of MusicLM against learned rewards (text adherence via MuLan, a quality predictor, a reward model trained on 300,000 user preferences) produced models that expert raters preferred to the base model (MusicRL-R 83% win rate, MusicRL-U 74%, MusicRL-RU 87%; 303 ratings per comparison; Wilcoxon signed-rank significant; MOS 3.07 to 3.54-3.82). The same paper reports over-optimisation as training is extended: past 10,000 steps on the quality reward the user-preference reward model scores fell, and over-optimising the user-preference reward drastically reduced the MuLan score; the authors stopped the user-preference stage at 1000-2000 steps.\"; previous limitations: \"Audio, not symbolic; the over-optimisation evidence is one learned reward judged by another, not a listening test; checkpoints were chosen by listening; arXiv v1 read.\"; previous cache_file: docs/pdf/2402.04229.pdf); T014 red-team answer renumbered RT3-14 -> RT3-15 and 'already says exactly this' -> 'already covers it (learned-reward and moderate-pressure clauses; no diversity collapse shown)'; C13-R3.argument_note adds 'ties excluded, at checkpoints chosen by listening' after 'MusicRL, audio, 74-87% listener win rates'; 15 red-team merges flipped from 'awaiting re-review' to 'reviewed' (review-round5-C13; Retkowski 2412.07948 via review-round4-C13); argument-nodes/C13.md qualifier 'MusicRL, which over-optimised when trained longer' -> 'MusicRL, where longer training lowered a second learned reward'.",
+  "2026-12-04 RP-176 reread (audit/reread-C13.json): reasons[C13-R1] doi:10.1145/3769106 music_domain was: '(missing)'; now: 'true'",
+  "2026-12-04 RP-176 reread (audit/reread-C13.json): reasons[C13-R1] doi:10.1007/s00521-018-3849-7 music_domain was: '(missing)'; now: 'true'",
+  "2026-12-04 RP-176 reread (audit/reread-C13.json): reasons[C13-R2] doi:10.1007/s00521-018-3849-7 music_domain was: '(missing)'; now: 'true'",
+  "2026-12-04 RP-176 reread (audit/reread-C13.json): reasons[C13-R2] arxiv:2008.01951 music_domain was: '(missing)'; now: 'true'",
+  "2026-12-04 RP-176 reread (audit/reread-C13.json): reasons[C13-R2] ismir:2004-000240 music_domain was: '(missing)'; now: 'true'",
+  "2026-12-04 RP-176 reread (audit/reread-C13.json): reasons[C13-R3] arxiv:1611.02796 music_domain was: '(missing)'; now: 'true'",
+  "2026-12-04 RP-176 reread (audit/reread-C13.json): reasons[C13-R1] doi:10.1007/s10994-023-06309-w locator was: 'Sect. 1 (p. 1787); Sect. 3 review of metric-based evaluation (p. 1792)'; now: 'Sect. 1 (p. 1787); Sect. 2.2 Evaluation of music generation systems (p. 1792)'",
+  "2026-12-04 RP-176 reread (audit/reread-C13.json): reasons[C13-R2] arxiv:2008.01951 version was: 'preprint'; now: 'published (ISMIR 2020 proceedings version cached)'",
+  "2026-12-04 RP-176 reread (audit/reread-C13.json): reasons[C13-R2] arxiv:2008.01951 locator was: 'Sec 4 \"Dataset Analysis\", Figs. 5-7 (p. 4)'; now: 'Sec 4 \"Dataset Analysis\", Fig. 5 (p. 4) and Figs. 6-7 (p. 5)'",
+  "2026-12-04 RP-176 reread (audit/reread-C13.json): reasons[C13-R2] arxiv:2008.01951 limitations was: 'Descriptive statistics only; ISMIR version not separately read.'; now: 'Descriptive statistics only; the cached and read file is the ISMIR 2020 proceedings version.'",
+  "2026-12-04 RP-176 reread (audit/reread-C13.json): reasons[C13-R3] arxiv:2511.17879 finding was: 'RL post-training of a melody-to-chord model against a learned coherence reward (plus rule penalties, including a repetition penalty) raised note-in-chord harmony from 0.368 to 0.484 while Vendi diversity fell from 29.5 to 21.0 (ground truth 27.9), and users described the model repeating the same two chords; a KL constraint was insufficient in their setting, and adversarial post-training (GAPT) restored diversity to 26.6 at harmony 0.497.'; now: 'RL post-training of a melody-to-chord model against a learned coherence reward (plus rule penalties, including a repetition penalty) raised note-in-chord harmony from 0.368 to 0.484 while Vendi diversity fell from 29.5 to 21.0 (ground truth 27.9), and one user-study participant (P7) said the model kept giving the same two chords; a KL constraint was insufficient in their setting, and adversarial post-training (GAPT) restored diversity to 26.6 at harmony 0.497.'",
+  "2026-12-04 RP-176 reread (audit/reread-C13.json): reasons[C13-R3] arxiv:2511.17879 locator was: 'Abstract; Sec. 1 and Fig. 1 (pp. 1-3); Sec. 3.2 (p. 5); Tables 1-2 (p. 15)'; now: 'Abstract; Sec. 1 and Fig. 1 (pp. 1-3); Sec. 3.2 (p. 5); Sec. 3.4 repetition penalty (p. 6); Sec. 5 participant remark P7 (p. 9); Tables 1-2 (p. 15)'",
+  "2026-12-04 RP-176 reread (audit/reread-C13.json): reasons[C13-R4] doi:10.1007/s10994-023-06309-w directness was: 'direct'; now: 'indirect'",
+  "2026-12-04 RP-176 reread (audit/reread-C13.json): reasons[C13-R4] arxiv:2610.34477 locator was: 'Abstract; Sec. 3 (n = 780 per side, CLaMP 2 symbolic embeddings among five spaces); Table 1 (rejections at n = 780)'; now: 'Abstract; Sec. 3 (n = 780 per side, CLaMP 2 symbolic embeddings among five spaces); Table 1 (rejections at n = 780, p. 4); App. Table 6 (mode-drop battery, CLaMP 2 clean mean-matched, p. 13)'",
+  "2026-12-04 RP-176 reread (audit/reread-C13.json): reasons[C13-R4] arxiv:2606.20536 locator was: 'Abstract (findings a-d and protocol); Sec. 1'; now: 'Abstract (findings a-d and protocol); Sec. 1; Sec. 4.1 (between- and within-seed CoV, per-seed FID span, p. 6); Sec. 4.4 (CoV 0.74-2.06% over 76 cells, p. 8)'",
+  "2026-12-04 RP-176 reread (audit/reread-C13.json): reasons[C13-R4] arxiv:2606.20536 limitations was: 'Images, not music; FID only; preprint. The authors' rule treats FID gaps below about 2% as inconclusive (Sec. 6, item 2); 'gaps of a few percent can be seed artefacts' rests on the per-seed span (about 5% of the mean), a reading slightly beyond that threshold.'; now: 'Images, not music; FID only; preprint. The authors' rule treats FID gaps below about 2% as inconclusive (Advice for Practitioners, item 2, p. 10); 'gaps of a few percent can be seed artefacts' rests on the per-seed span (about 5% of the mean), a reading slightly beyond that threshold.'",
+  "2026-12-04 RP-176 reread (audit/reread-C13.json): reasons[C13-R1] arxiv:1511.01844 music_domain was: '(missing)'; now: 'false'",
+  "2026-12-04 RP-176 reread (audit/reread-C13.json): reasons[C13-R3] arxiv:2210.10760 music_domain was: '(missing)'; now: 'false'",
+  "2026-12-04 RP-176 reread (audit/reread-C13.json): reasons[C13-R3] arxiv:2201.03544 music_domain was: '(missing)'; now: 'false'",
+  "2026-12-04 RP-176 reread (audit/reread-C13.json): reasons[C13-R4] arxiv:2108.13264 music_domain was: '(missing)'; now: 'false'",
+  "2026-12-04 RP-176 reread (audit/reread-C13.json): reasons[C13-R4] doi:10.1136/bmj.b2393 music_domain was: '(missing)'; now: 'false'",
+  "2026-12-04 RP-176 reread (audit/reread-C13.json): reasons[C13-R1].contrary arxiv:1611.02796 music_domain was: '(missing)'; now: 'true'",
+  "2026-12-04 RP-176 reread (audit/reread-C13.json): reasons[C13-R1].contrary arxiv:2008.01307 music_domain was: '(missing)'; now: 'true'",
+  "2026-12-04 RP-176 reread (audit/reread-C13.json): reasons[C13-R3].contrary doi:10.52202/068431-0687 music_domain was: '(missing)'; now: 'false'",
+  "2026-12-04 RP-176 reread (audit/reread-C13.json): reasons[C13-R3].contrary arxiv:2402.04229 music_domain was: 'audio text-to-music generation (MusicLM tokens)'; now: 'true'",
+  "2026-12-04 RP-176 reread manuscript fix (audit/reread-C13.json, merged list): manuscript line 1928 (arxiv:2108.13264, C13-R4) was: 'The unknown values above change how the remaining results can be read (Agarwal et al. 2021; Sterne et al. 2009).'; now: 'The unknown values above change how the remaining results can be read (Sterne et al. 2009), and the unstable bootstrap rankings above show that point comparisons of these metrics need interval estimates (Agarwal et al. 2021).'"
  ],
  "redteam_response": {
   "source": "lit/redteam-C13.json (RP-150)",

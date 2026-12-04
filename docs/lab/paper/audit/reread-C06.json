@@ -1,0 +1,2128 @@
+{
+  "claim": "C06",
+  "reader": "reread-C06",
+  "date": "2026-12-04",
+  "pin": {
+    "commit": "bedb6b5bd4a3a2795d8d9c65ce18df2066c766a7",
+    "register_sha256": "5705f398de0f0b1da30a9ded4c602b0b88f33b2909b4346450f4f56944c04b8f"
+  },
+  "links": [
+    {
+      "reason": "C06-R1",
+      "work_key": "arxiv:2305.11738",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2305.11738.pdf",
+      "sha256_expected": "ed5cbff53c8ff550b72d6abba0d7e4d83c5d214d61d0fafde10cbe4bbfc31a5b",
+      "sha256_actual": "ed5cbff53c8ff550b72d6abba0d7e4d83c5d214d61d0fafde10cbe4bbfc31a5b",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "CRITIC, 7 authors, arXiv v4 21 Feb 2024 with header 'Published as a conference paper at ICLR 2024'"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.6 (printed p.6); PDF p.9 (printed p.9)",
+        "note": "Table 1 with oracle CRITIC and rejection-sampling rows on p.6; Sec 4.4 'Comparison with Rejection Sampling' on p.9"
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "4.5",
+          "found": true,
+          "page": "9",
+          "note": "Sec 4.4 text; mean EM over AmbigNQ/TriviaQA/HotpotQA from Table 1: 59.97 vs 55.43"
+        },
+        {
+          "field": "finding",
+          "value": "3.3",
+          "found": true,
+          "page": "9",
+          "note": "ChatGPT: 64.93 vs 61.63 mean EM"
+        },
+        {
+          "field": "finding",
+          "value": "80.9",
+          "found": true,
+          "page": "6",
+          "note": "Table 1, ChatGPT oracle CRITIC TriviaQA EM"
+        },
+        {
+          "field": "finding",
+          "value": "82.0",
+          "found": true,
+          "page": "6",
+          "note": "Table 1, ChatGPT rejection sampling TriviaQA EM"
+        }
+      ],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "critique-conditioned regeneration beat best-of-N from scratch; supports the specific-feedback clause; the record already notes it opposes the 'resampling can match' clause"
+      },
+      "directness": {
+        "recorded": "direct",
+        "result": "ok",
+        "note": "the paper itself compares critique-conditioned revision with resampling"
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "ok",
+        "note": "free-form QA"
+      },
+      "manuscript": [
+        {
+          "line": 608,
+          "sentence": "diagnosis tool that misled on 2 of 4 songs. Tool observations can ground a model in computed facts (Yao et al. 2023; Gou et al. 2024), but this was shown for search, calculators and interpreters, not note inspection. None of this tests whether tools help.",
+          "verdict": "ok",
+          "note": "sentence 607-609; CRITIC uses a search engine and a code interpreter (calculators are Schick et al.); grounding in tool output shown for QA, math programs, toxicity",
+          "fix": ""
+        },
+        {
+          "line": 1985,
+          "sentence": "Tool observations can ground a model's reasoning in computed facts and reduce hallucinated claims, but this was shown for search, calculators and interpreters, not for note inspection (Yao et al. 2023; Gou et al. 2024; Schick et al. 2023). Musical diagnoses are untested, and validators err in both directions. Recorded action-observation traces",
+          "verdict": "ok",
+          "note": "sentence 1984-1986; CRITIC: search for QA fact-checking, interpreter for math programs; reduces hallucinated QA answers",
+          "fix": ""
+        }
+      ],
+      "not_cited": false,
+      "reference_entry": {
+        "line": 782,
+        "result": "ok",
+        "note": "authors (et al.), year 2024, title, ICLR 2024, arXiv id match"
+      },
+      "defects": [],
+      "verdict": "ok",
+      "changes_counted": false
+    },
+    {
+      "reason": "C06-R1",
+      "work_key": "arxiv:2304.05128",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2304.05128.pdf",
+      "sha256_expected": "020e06b1fb9e1d4b6c33016a9471e8bd31f8ecfd7a22335d85956c14efa39f75",
+      "sha256_actual": "020e06b1fb9e1d4b6c33016a9471e8bd31f8ecfd7a22335d85956c14efa39f75",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title and 4 authors match; cached copy is arXiv v2 (5 Oct 2023) without a venue header, same work as the ICLR 2024 paper named in the record"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.3-4 (printed p.3-4); PDF p.7-10 (printed p.7-10)",
+        "note": "feedback formats in Sec 3; Sec 5.1 and Table 2 (p.9); Sec 5.2 (p.9-10)"
+      },
+      "numbers": [],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "Table 2: unit-test and explanation feedback beat simple (binary) feedback in most cells; the authors state models generally benefit from richer feedback (p.9)"
+      },
+      "directness": {
+        "recorded": "direct",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "ok",
+        "note": "SQL, code translation, Python"
+      },
+      "manuscript": [
+        {
+          "line": 827,
+          "sentence": "- Chen Qian, Wei Liu, Hongzhang Liu, Nuo Chen, Yufan Dang, Jiahao Li, et al. (2024). ChatDev: Communicative Agents for Software Development. Proceedings of the 62nd Annual Meeting of the ACL (Volume 1: Long Papers), pp. 15174-15186. doi:10.18653/v1/2024.acl-long.810; arXiv:2307.07924.",
+          "verdict": "false_match",
+          "note": "Chen Qian / Nuo Chen in the ChatDev (Qian et al. 2024) reference, a different work",
+          "fix": ""
+        },
+        {
+          "line": 838,
+          "sentence": "- Zhi Rui Tam, Cheng-Kuang Wu, Yi-Lin Tsai, Chieh-Yen Lin, Hung-yi Lee and Yun-Nung Chen (2024). Let Me Speak Freely? A Study On The Impact Of Format Restrictions On Large Language Model Performance. Proceedings of EMNLP 2024: Industry Track, pp. 1218-1236. doi:10.18653/v1/2024.emnlp-industry.91; arXiv:2408.02442.",
+          "verdict": "false_match",
+          "note": "Yun-Nung Chen in the Tam et al. (2024) reference, a different work",
+          "fix": ""
+        }
+      ],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "not in ## References; the work is not cited in the manuscript"
+      },
+      "defects": [],
+      "verdict": "ok",
+      "changes_counted": false
+    },
+    {
+      "reason": "C06-R1",
+      "work_key": "doi:10.31224/7995",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/ding2026-engrxiv-struspec.pdf",
+      "sha256_expected": "26d650d47d10c4e7c11a858c4c597ae6bb1258579620756aad665fce8a72c5b6",
+      "sha256_actual": "26d650d47d10c4e7c11a858c4c597ae6bb1258579620756aad665fce8a72c5b6",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title, single author, engrXiv preprint August 2026 match"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.6 (printed p.6); PDF p.11 (printed p.11)",
+        "note": "Sec 3.5 on p.6; Sec 6.2 RQ2 repair results on p.11"
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "600",
+          "found": true,
+          "page": "11",
+          "note": "600 paired failures"
+        },
+        {
+          "field": "finding",
+          "value": "16.00%",
+          "found": true,
+          "page": "11",
+          "note": "96/600 localized, GLM"
+        },
+        {
+          "field": "finding",
+          "value": "5.17%",
+          "found": true,
+          "page": "11",
+          "note": "31/600 generic, GLM"
+        },
+        {
+          "field": "finding",
+          "value": "+10.83 pp",
+          "found": true,
+          "page": "11",
+          "note": ""
+        },
+        {
+          "field": "finding",
+          "value": "8.17-13.67",
+          "found": true,
+          "page": "11",
+          "note": "95% cluster CI"
+        },
+        {
+          "field": "finding",
+          "value": "19.17%",
+          "found": true,
+          "page": "11",
+          "note": "115/600 localized, DeepSeek"
+        },
+        {
+          "field": "finding",
+          "value": "4.33%",
+          "found": true,
+          "page": "11",
+          "note": "26/600 generic, DeepSeek"
+        },
+        {
+          "field": "finding",
+          "value": "+14.83 pp",
+          "found": true,
+          "page": "11",
+          "note": ""
+        },
+        {
+          "field": "entailment",
+          "value": "+10.83",
+          "found": true,
+          "page": "11",
+          "note": ""
+        },
+        {
+          "field": "entailment",
+          "value": "+14.83",
+          "found": true,
+          "page": "11",
+          "note": ""
+        },
+        {
+          "field": "entailment",
+          "value": "16.00%",
+          "found": true,
+          "page": "11",
+          "note": ""
+        },
+        {
+          "field": "entailment",
+          "value": "19.17%",
+          "found": true,
+          "page": "11",
+          "note": ""
+        },
+        {
+          "field": "counterevidence",
+          "value": "23.17%",
+          "found": true,
+          "page": "13",
+          "note": "556/2,400 direct"
+        },
+        {
+          "field": "counterevidence",
+          "value": "18.67%",
+          "found": true,
+          "page": "13",
+          "note": "448/2,400 gold contract"
+        },
+        {
+          "field": "counterevidence",
+          "value": "below 20%",
+          "found": true,
+          "page": "11",
+          "note": "highest absolute repair rate 19.17%"
+        }
+      ],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "localized vs matched generic feedback at equal candidate and runtime budget (Sec 3.5); absolute success below 20%"
+      },
+      "directness": {
+        "recorded": "direct",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": true,
+        "result": "ok",
+        "note": "LLM-written Strudel music programs"
+      },
+      "manuscript": [
+        {
+          "line": 71,
+          "sentence": "An LLM song plan expanded by non-neural engines (Poćwiardowski et al. 2025), LLM-written code in a typed music language rendered deterministically (Ding 2026; Kim et al. 2026) and stale-source refusal for LLM-proposed score edits (Gao 2026) all exist.",
+          "verdict": "minor",
+          "note": "attributes a 'typed music language' to StruSpec; StruSpec never calls Strudel or its Core subset a typed language: it admits a bounded deterministic Core Strudel subset (Sec 3.2, PDF p.5) and its contracts, admission failures and counterexamples are typed; it renders events checked with MIDI pitch ranges, not MIDI output",
+          "fix": "An LLM song plan expanded by non-neural engines (Poćwiardowski et al. 2025), LLM-written code in a live-coding music language rendered deterministically (Ding 2026; Kim et al. 2026) and stale-source refusal for LLM-proposed score edits (Gao 2026) all exist."
+        },
+        {
+          "line": 101,
+          "sentence": "**Code in a music language.** StruSpec (Ding 2026) and Decomposer (Kim et al. 2026) have LLMs write Strudel programs",
+          "verdict": "ok",
+          "note": "StruSpec: LLMs write Strudel programs that a deterministic (pinned official) runtime executes (Sec 3.2-3.3)",
+          "fix": ""
+        },
+        {
+          "line": 102,
+          "sentence": "A typed language between the model and the MIDI output is therefore not new, but there the program's expressions denote the notes.",
+          "verdict": "minor",
+          "note": "StruSpec never calls Strudel or its Core subset a typed language: it admits a bounded deterministic Core Strudel subset (Sec 3.2, PDF p.5) and its contracts, admission failures and counterexamples are typed; it renders events checked with MIDI pitch ranges, not MIDI output",
+          "fix": "A validated code language between the model and the rendered notes is therefore not new (StruSpec admits only a bounded, deterministic Strudel subset), but there the program's expressions denote the notes."
+        },
+        {
+          "line": 104,
+          "sentence": "StruSpec also shows that admission is not correctness: of 4,000 generations, 81.03% compiled and 15.98% met every",
+          "verdict": "ok",
+          "note": "matcher miss (name only): 4,000 generations, 81.03% compiled, 15.98% all hard constraints (Sec 6.1, PDF p.10)",
+          "fix": ""
+        },
+        {
+          "line": 138,
+          "sentence": "Most systems report listening tests or expert ratings; several add objective measures, and StruSpec validates its own",
+          "verdict": "ok",
+          "note": "matcher miss: checker validated by runtime differential, metamorphic tests, blind gate (Sec 4, Table 3, PDF p.7)",
+          "fix": ""
+        },
+        {
+          "line": 176,
+          "sentence": "| StruSpec, Decomposer, Okuda and Jo | Pattern code (Strudel, TidalCycles) | Deterministic interpretation | n/a |",
+          "verdict": "ok",
+          "note": "matcher miss: Table 1 row, Strudel pattern code, deterministic interpretation",
+          "fix": ""
+        },
+        {
+          "line": 684,
+          "sentence": "success (Ding 2026), so a typed intermediate language is not automatically a better interface.",
+          "verdict": "ok",
+          "note": "gold contract before generation: 18.67% vs 23.17% direct (Sec 6.4, PDF p.13)",
+          "fix": ""
+        },
+        {
+          "line": 686,
+          "sentence": "(compare StruSpec's 81.03% compiled and 15.98% correct; Ding 2026); X8's 79 plans with unrealised constructs show",
+          "verdict": "ok",
+          "note": "81.03% compiled, 15.98% all hard constraints (PDF p.10)",
+          "fix": ""
+        },
+        {
+          "line": 771,
+          "sentence": "- Ding (2026). Executable but Wrong: Verifier-Grounded Contracts and Counterexamples for LLM-Generated Music Programs (StruSpec). engrXiv preprint, August 2026, not peer reviewed. doi:10.31224/7995. **Preprint.**",
+          "verdict": "ok",
+          "note": "reference entry; title, engrXiv August 2026, DOI match the cached file",
+          "fix": ""
+        },
+        {
+          "line": 1021,
+          "sentence": "**Code in a music language.** StruSpec (Ding 2026, a preprint) has LLMs write Strudel live-coding programs; a bounded,",
+          "verdict": "ok",
+          "note": "bounded deterministic subset, pinned official runtime 1.2.6, typed contracts, counterexample-guided repair (Sec 3.2-3.5)",
+          "fix": ""
+        },
+        {
+          "line": 1026,
+          "sentence": "A typed, validated language between the LLM and the MIDI output is therefore not new.",
+          "verdict": "minor",
+          "note": "StruSpec never calls Strudel or its Core subset a typed language: it admits a bounded deterministic Core Strudel subset (Sec 3.2, PDF p.5) and its contracts, admission failures and counterexamples are typed; it renders events checked with MIDI pitch ranges, not MIDI output",
+          "fix": "A validated code language between the LLM and the rendered notes is therefore not new (StruSpec admits only a bounded, deterministic Strudel subset and checks it against typed contracts)."
+        },
+        {
+          "line": 1028,
+          "sentence": "StruSpec also shows that admission is not correctness: of 4,000 generations from four models, 81.03% compiled but only",
+          "verdict": "ok",
+          "note": "matcher miss: four profiles, 4,000 generations, 81.03%/15.98%, 23.17% vs 18.67% (PDF p.8, 10, 13)",
+          "fix": ""
+        },
+        {
+          "line": 1105,
+          "sentence": "persistent lock state in its code. Like X4, its stale check has no stale-but-non-conflicting case. StruSpec's repair",
+          "verdict": "ok",
+          "note": "matcher miss: accepts only if every previously satisfied obligation holds (Sec 3.5, PDF p.6)",
+          "fix": ""
+        },
+        {
+          "line": 1115,
+          "sentence": "StruSpec reports typed constraint checks over 4,000 generations and validates its checker itself (runtime",
+          "verdict": "ok",
+          "note": "matcher miss: runtime differential, metamorphic relations, blind semantic gate (Table 3, PDF p.7)",
+          "fix": ""
+        },
+        {
+          "line": 1118,
+          "sentence": "StruSpec reports invariance, known-groups or gaming tests of symbolic metrics meant as quality diagnostics. Such checks are standard",
+          "verdict": "ok",
+          "note": "matcher miss: no invariance/known-groups/gaming tests of quality-diagnostic metrics reported",
+          "fix": ""
+        },
+        {
+          "line": 1129,
+          "sentence": "supports offline use, with optional remote models; no local LLM is described. M6(GPT)3, MusicAgent, StruSpec and Okuda",
+          "verdict": "ok",
+          "note": "matcher miss: hosted models (rate-limited prefix and route change noted, Sec 5, PDF p.10)",
+          "fix": ""
+        },
+        {
+          "line": 1180,
+          "sentence": "| StruSpec | Pattern code (Strudel) | Deterministic interpretation | n/a; runtime differential tested | No | No (typed contracts, repair loop) | Preservation set in repair | Contracts over 4,000 generations; no listening | No |",
+          "verdict": "ok",
+          "note": "matcher miss: Table D row; preservation set in repair, contracts over 4,000 generations, no listening (Sec 9)",
+          "fix": ""
+        },
+        {
+          "line": 2136,
+          "sentence": "(Ding 2026), so a typed intermediate language is not automatically a better generation interface.",
+          "verdict": "ok",
+          "note": "gold contract lowered first-attempt satisfaction (PDF p.13)",
+          "fix": ""
+        },
+        {
+          "line": 2138,
+          "sentence": "15.98% met every hard constraint (Ding 2026). MGL validation is an admission check, not evidence that a plan meets",
+          "verdict": "ok",
+          "note": "81.03% compiled, 15.98% all hard constraints (PDF p.10)",
+          "fix": ""
+        },
+        {
+          "line": 2145,
+          "sentence": "not the first in which an LLM writes music-language code that is rendered deterministically (StruSpec, Decomposer,",
+          "verdict": "ok",
+          "note": "matcher miss: LLM writes music-language code rendered deterministically",
+          "fix": ""
+        }
+      ],
+      "not_cited": false,
+      "reference_entry": {
+        "line": 771,
+        "result": "ok",
+        "note": "single author, 2026, title, engrXiv preprint, DOI match"
+      },
+      "defects": [
+        {
+          "n": 1,
+          "field": "manuscript",
+          "line": 71,
+          "severity": "minor",
+          "current": "An LLM song plan expanded by non-neural engines (Poćwiardowski et al. 2025), LLM-written code in a typed music language rendered deterministically (Ding 2026; Kim et al. 2026) and stale-source refusal for LLM-proposed score edits (Gao 2026) all exist.",
+          "problem": "the part attributed to StruSpec says 'typed language' (and MIDI output); the source describes a bounded, validated Core Strudel subset with typed contracts, not a typed language; no number or conclusion changes",
+          "fix": "An LLM song plan expanded by non-neural engines (Poćwiardowski et al. 2025), LLM-written code in a live-coding music language rendered deterministically (Ding 2026; Kim et al. 2026) and stale-source refusal for LLM-proposed score edits (Gao 2026) all exist.",
+          "fix_kind": "replace_text",
+          "changes_counted": false
+        },
+        {
+          "n": 2,
+          "field": "manuscript",
+          "line": 102,
+          "severity": "minor",
+          "current": "A typed language between the model and the MIDI output is therefore not new, but there the program's expressions denote the notes.",
+          "problem": "the part attributed to StruSpec says 'typed language' (and MIDI output); the source describes a bounded, validated Core Strudel subset with typed contracts, not a typed language; no number or conclusion changes",
+          "fix": "A validated code language between the model and the rendered notes is therefore not new (StruSpec admits only a bounded, deterministic Strudel subset), but there the program's expressions denote the notes.",
+          "fix_kind": "replace_text",
+          "changes_counted": false
+        },
+        {
+          "n": 3,
+          "field": "manuscript",
+          "line": 1026,
+          "severity": "minor",
+          "current": "A typed, validated language between the LLM and the MIDI output is therefore not new.",
+          "problem": "the part attributed to StruSpec says 'typed language' (and MIDI output); the source describes a bounded, validated Core Strudel subset with typed contracts, not a typed language; no number or conclusion changes",
+          "fix": "A validated code language between the LLM and the rendered notes is therefore not new (StruSpec admits only a bounded, deterministic Strudel subset and checks it against typed contracts).",
+          "fix_kind": "replace_text",
+          "changes_counted": false
+        }
+      ],
+      "verdict": "minor",
+      "changes_counted": false
+    },
+    {
+      "reason": "C06-R2",
+      "work_key": "arxiv:2310.01798",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2310.01798.pdf",
+      "sha256_expected": "15e1731e255ec6b217792a1e077926807da77e8e46b69e6c57dda30d67794761",
+      "sha256_actual": "15e1731e255ec6b217792a1e077926807da77e8e46b69e6c57dda30d67794761",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title, 7 authors, arXiv v2 14 Mar 2024 with header 'Published as a conference paper at ICLR 2024'"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.4 (printed p.4); PDF p.6 (printed p.6)",
+        "note": "Sec 3.3 on p.4; Fig. 1 on p.6"
+      },
+      "numbers": [],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "Sec 3.3: GPT-3.5 more often changes correct to incorrect than the reverse on GSM8K, high correct-to-incorrect on CommonSenseQA, Llama-2 frequently converts correct answers; whole-answer revision as worded"
+      },
+      "directness": {
+        "recorded": "direct",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "ok",
+        "note": "reasoning QA"
+      },
+      "manuscript": [
+        {
+          "line": 124,
+          "sentence": "Du et al. (2024) report debate above single-agent reflection at several times the calls; but see Huang et al. (2024), where debate trailed self-consistency at equal responses.",
+          "verdict": "ok",
+          "note": "Table 7 (PDF p.7): debate 83.2 (6 responses) vs self-consistency 85.3; 83.0 vs 88.2 at 9",
+          "fix": ""
+        },
+        {
+          "line": 770,
+          "sentence": "- Qixin Deng, Qikai Yang, Ruibin Yuan, Yipeng Huang, Yi Wang, Xubo Liu, et al. (2024). ComposerX: Multi-Agent Symbolic Music Composition with LLMs. Proceedings of the 25th International Society for Music Information Retrieval Conference (ISMIR 2024), San Francisco, pp. 669-679. doi:10.5281/zenodo.14877425; arXiv:2404.18081.",
+          "verdict": "false_match",
+          "note": "Yipeng Huang in the ComposerX (Deng et al. 2024) reference, a different work",
+          "fix": ""
+        },
+        {
+          "line": 1082,
+          "sentence": "reflection, rising with up to four rounds, at several times the calls. But see Huang et al. (2024): there, multi-agent debate did worse than self-consistency with an equal number of responses, so reported multi-agent gains may come from larger inference budgets. For the reason that explicit staged workflows make",
+          "verdict": "ok",
+          "note": "Sec 4 and Table 7 (PDF p.7): debate significantly underperforms self-consistency at equal responses; budget reading follows the authors' argument",
+          "fix": ""
+        },
+        {
+          "line": 2279,
+          "sentence": "Section 2.2 and Appendix D.2 as the reported gain that Huang et al. (2024) qualifies; Ibrahim et al. (2026), a C10-R4",
+          "verdict": "ok",
+          "note": "Appendix J provenance note; says only that Huang et al. qualifies the Du et al. gain",
+          "fix": ""
+        }
+      ],
+      "not_cited": false,
+      "reference_entry": {
+        "line": 791,
+        "result": "ok",
+        "note": "authors (et al.), 2024, title, ICLR 2024, arXiv id match"
+      },
+      "defects": [],
+      "verdict": "ok",
+      "changes_counted": false
+    },
+    {
+      "reason": "C06-R2",
+      "work_key": "doi:10.18653/v1/2024.findings-acl.826",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2311.08516.pdf",
+      "sha256_expected": "3e9628eed8871638b3caff05fe57e5c41001477590b65c8ffdda78a82e3d2055",
+      "sha256_actual": "3e9628eed8871638b3caff05fe57e5c41001477590b65c8ffdda78a82e3d2055",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title and 5 authors match (Carbune without diacritic in the PDF); cached copy is arXiv v3 (4 Jun 2024), same work as the Findings of ACL 2024 paper"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.4 (printed p.4); PDF p.6-7 (printed p.6-7)",
+        "note": "Table 4 on p.4; Sec 4 and Fig. 2 on p.6-7; Table 6 on p.7"
+      },
+      "numbers": [
+        {
+          "field": "limitations",
+          "value": "52.87%",
+          "found": true,
+          "page": "4",
+          "note": "Sec 3.1 and Table 4: GPT-4 overall accuracy with direct step-level prompting"
+        }
+      ],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "Table 6: gains on incorrect traces exceed losses on correct traces with oracle locations; random locations give considerably smaller gains (Sec 4.2); oracle-location limitation recorded"
+      },
+      "directness": {
+        "recorded": "direct",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "ok",
+        "note": "BIG-Bench Mistake reasoning traces"
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "not in ## References; the work is not cited in the manuscript"
+      },
+      "defects": [],
+      "verdict": "ok",
+      "changes_counted": false
+    },
+    {
+      "reason": "C06-R2",
+      "work_key": "doi:10.1109/icst.2019.00020",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-1812.07283.pdf",
+      "sha256_expected": "13ad102d75cb5dd89e396772054efe91f2281a55176201e3b6b8d715a08e92d5",
+      "sha256_actual": "13ad102d75cb5dd89e396772054efe91f2281a55176201e3b6b8d715a08e92d5",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title and 6 authors match; cached copy is arXiv v2 (15 Feb 2019), same work as the ICST 2019 paper"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.8-9 (printed p.8-9)",
+        "note": "Sec IV.C text on non-faulty locations and Table IX (p.8-9); Sec IV.D, Table X and Fig. 4 (p.9). Note: the record's context says 'kPAR and 13 other APR tools'; the paper compares 14 state-of-the-art tools (Table IX); context is outside the audited fields"
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "18",
+          "found": true,
+          "page": "9",
+          "note": "Table X, Normal FL 18/49"
+        },
+        {
+          "field": "finding",
+          "value": "49",
+          "found": true,
+          "page": "9",
+          "note": "Table X"
+        },
+        {
+          "field": "finding",
+          "value": "36",
+          "found": true,
+          "page": "9",
+          "note": "Table X, Line Assumption 36/55"
+        },
+        {
+          "field": "finding",
+          "value": "55",
+          "found": true,
+          "page": "9",
+          "note": "Table X"
+        }
+      ],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "36 vs 18 correct fixes and 65% vs 37% of plausible patches correct (36/55 vs 18/49, Table X); plausible patches at non-faulty locations (Sec IV.C, IV.D)"
+      },
+      "directness": {
+        "recorded": "indirect",
+        "result": "ok",
+        "note": "automated program repair, not LLM revision"
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "ok",
+        "note": "Java program repair"
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "not in ## References; the work is not cited in the manuscript"
+      },
+      "defects": [],
+      "verdict": "ok",
+      "changes_counted": false
+    },
+    {
+      "reason": "C06-R2",
+      "work_key": "doi:10.18653/2026.emnlp-main.2092",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/acl-2026.emnlp-main.2092.pdf",
+      "sha256_expected": "013a26abf45552927bf5f475c38f412bdd509d2f90e5fab10ced195978c8a0fb",
+      "sha256_actual": "013a26abf45552927bf5f475c38f412bdd509d2f90e5fab10ced195978c8a0fb",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title, EMNLP 2026 proceedings pp. 47646-47667 match; PDF prints the second author as Wei Hern Lim (record: Lim Wei Hern, same person)"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.4-6 (printed pp. 47649-47651)",
+        "note": "Sec 3 with Fig. 2 (p.4) and Fig. 3 (p.5); Table 2 (p.6); Appendix C.2-C.3"
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "400",
+          "found": true,
+          "page": "1",
+          "note": "400 BigCodeBench tasks"
+        },
+        {
+          "field": "finding",
+          "value": "0.195",
+          "found": true,
+          "page": "5",
+          "note": "Fig. 3 and Sec 3 text"
+        },
+        {
+          "field": "finding",
+          "value": "0.131",
+          "found": true,
+          "page": "5",
+          "note": ""
+        },
+        {
+          "field": "finding",
+          "value": "26.6%",
+          "found": true,
+          "page": "5",
+          "note": ""
+        },
+        {
+          "field": "finding",
+          "value": "2.3",
+          "found": true,
+          "page": "5",
+          "note": "Pass@1 +2.3 pp"
+        },
+        {
+          "field": "finding",
+          "value": "+1.5 to +3.1",
+          "found": true,
+          "page": "5",
+          "note": "source [+1.49, +3.05], rounded"
+        }
+      ],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "explicit preservation instruction lowered over-editing and raised Pass@1; prompted, not enforced, as the limitations say"
+      },
+      "directness": {
+        "recorded": "direct",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "ok",
+        "note": "Python code repair"
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "not in ## References; the work is not cited in the manuscript"
+      },
+      "defects": [],
+      "verdict": "ok",
+      "changes_counted": false
+    },
+    {
+      "reason": "C06-R2",
+      "work_key": "arxiv:2604.17338",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2604.17338.pdf",
+      "sha256_expected": "32f0940dd1dcb605e7b68ec93fafead4a64f5e23a0526eff9df35ed31e9ae96e",
+      "sha256_actual": "32f0940dd1dcb605e7b68ec93fafead4a64f5e23a0526eff9df35ed31e9ae96e",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title and 8 authors match; cached copy is arXiv v5 (5 Oct 2026), preprint as recorded"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.1 (printed p.1); PDF p.6-8 (printed p.6-8)",
+        "note": "abstract; Sec 5.1 (p.6); Sec 5.2 and Fig. 6 (p.7-8); Fig. 7 (p.8, discussed in Sec 5.4 p.9); Sec 5.3 Table 1 (p.8)"
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "76%",
+          "found": true,
+          "page": "1",
+          "note": "abstract: unit-test pass rates above 76%"
+        },
+        {
+          "field": "finding",
+          "value": "45%",
+          "found": true,
+          "page": "1",
+          "note": "abstract: precision below 45%"
+        },
+        {
+          "field": "finding",
+          "value": "71%",
+          "found": true,
+          "page": "6",
+          "note": "Sec 5.1: Claude Sonnet 4.5 and Gemini 2.5 Pro precision >71%"
+        },
+        {
+          "field": "finding",
+          "value": "three",
+          "found": true,
+          "page": "7",
+          "note": "Sec 5.2: up to three revision attempts"
+        }
+      ],
+      "quotes": [
+        {
+          "field": "limitations",
+          "text": "changes",
+          "found": false,
+          "page": ""
+        },
+        {
+          "field": "limitations",
+          "text": "damages",
+          "found": false,
+          "page": ""
+        },
+        {
+          "field": "limitations",
+          "text": "widening",
+          "found": false,
+          "page": "8"
+        }
+      ],
+      "entailment": {
+        "result": "ok",
+        "note": "over-editing and no precision gain from iterative or agentic retries; supports 'changes' (not 'damages') as the limitations say"
+      },
+      "directness": {
+        "recorded": "direct",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "ok",
+        "note": "Python debugging"
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "not in ## References; the work is not cited in the manuscript"
+      },
+      "defects": [],
+      "verdict": "ok",
+      "changes_counted": false
+    },
+    {
+      "reason": "C06-R2",
+      "work_key": "doi:10.18653/v1/2023.acl-long.910",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/acl-2023.acl-long.910.pdf",
+      "sha256_expected": "012e1231dc847c4cee6c7cb0e6ffee43f5799f70754930c815db1674ceffeab9",
+      "sha256_actual": "012e1231dc847c4cee6c7cb0e6ffee43f5799f70754930c815db1674ceffeab9",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "defect",
+        "note": "title and 11 authors match the ACL 2023 long paper; the record's venue string is a garbled index label"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.3 (printed p.16479); PDF p.6-7 (printed pp. 16482-16483)",
+        "note": "Sec 2.2 on p.3; Sec 5.3, Table 1, Fig. 5-6 on p.6-7"
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "13%",
+          "found": true,
+          "page": "7",
+          "note": "Sec 5.3: up to 13% absolute"
+        },
+        {
+          "field": "finding",
+          "value": "10-20%",
+          "found": true,
+          "page": "7",
+          "note": "changing only 10-20% of the text"
+        },
+        {
+          "field": "finding",
+          "value": "90%",
+          "found": true,
+          "page": "7",
+          "note": "preserves original intent over 90% of the time"
+        },
+        {
+          "field": "finding",
+          "value": "6-40%",
+          "found": true,
+          "page": "7",
+          "note": "EFEC and LaMDA"
+        }
+      ],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "Sec 5.3: RARR preserves intent far more often than EFEC/LaMDA while raising attribution; EFEC trade-off recorded as counterevidence"
+      },
+      "directness": {
+        "recorded": "direct",
+        "result": "ok",
+        "note": "LLM revision of LLM output"
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "ok",
+        "note": "text attribution"
+      },
+      "manuscript": [
+        {
+          "line": 598,
+          "sentence": "falls (Gao et al. 2023; Jaques et al. 2017), and the product's evolutionary search iterates selection on such metrics",
+          "verdict": "false_match",
+          "note": "Gao et al. 2023 here is Leo Gao et al., reward-model overoptimization, not RARR",
+          "fix": ""
+        },
+        {
+          "line": 779,
+          "sentence": "- Leo Gao, John Schulman and Jacob Hilton (2023). Scaling Laws for Reward Model Overoptimization. ICML 2023. arXiv:2210.10760.",
+          "verdict": "false_match",
+          "note": "reference entry of Leo Gao, Schulman and Hilton (2023), a different work",
+          "fix": ""
+        },
+        {
+          "line": 1924,
+          "sentence": "optimization pressure, a proxy can rise while the target falls (Gao et al. 2023; Jaques et al. 2017); MG-287 applied",
+          "verdict": "false_match",
+          "note": "Gao et al. 2023 here is the reward-overoptimization paper, not RARR",
+          "fix": ""
+        }
+      ],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "not in ## References; the work is not cited in the manuscript"
+      },
+      "defects": [
+        {
+          "n": 1,
+          "field": "identity",
+          "line": null,
+          "severity": "minor",
+          "current": "Proceedings of the conference - Association for Computational Linguistics. Meeting",
+          "problem": "venue wording is an index label; the PDF names the ACL 2023 proceedings and pages",
+          "fix": "Proceedings of the 61st Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers), pp. 16477-16508",
+          "fix_kind": "replace_text",
+          "changes_counted": false
+        }
+      ],
+      "verdict": "minor",
+      "changes_counted": false
+    },
+    {
+      "reason": "C06-R3",
+      "work_key": "arxiv:2305.11738",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2305.11738.pdf",
+      "sha256_expected": "ed5cbff53c8ff550b72d6abba0d7e4d83c5d214d61d0fafde10cbe4bbfc31a5b",
+      "sha256_actual": "ed5cbff53c8ff550b72d6abba0d7e4d83c5d214d61d0fafde10cbe4bbfc31a5b",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "CRITIC, 7 authors, arXiv v4 with ICLR 2024 header"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.6-9 (printed p.6-9)",
+        "note": "Sec 4.4 'Effect of Iterative Correction' on p.9; Fig. 3 (p.6), Fig. 4 (p.7), Fig. 5 (p.8)"
+      },
+      "numbers": [],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "Sec 4.4: marginal benefits diminish and typically 2-3 rounds yield most of the benefits"
+      },
+      "directness": {
+        "recorded": "direct",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "ok",
+        "note": "QA, math programs, toxicity"
+      },
+      "manuscript": [
+        {
+          "line": 608,
+          "sentence": "diagnosis tool that misled on 2 of 4 songs. Tool observations can ground a model in computed facts (Yao et al. 2023; Gou et al. 2024), but this was shown for search, calculators and interpreters, not note inspection. None of this tests whether tools help.",
+          "verdict": "ok",
+          "note": "sentence 607-609; CRITIC uses a search engine and a code interpreter (calculators are Schick et al.); grounding in tool output shown for QA, math programs, toxicity",
+          "fix": ""
+        },
+        {
+          "line": 1985,
+          "sentence": "Tool observations can ground a model's reasoning in computed facts and reduce hallucinated claims, but this was shown for search, calculators and interpreters, not for note inspection (Yao et al. 2023; Gou et al. 2024; Schick et al. 2023). Musical diagnoses are untested, and validators err in both directions. Recorded action-observation traces",
+          "verdict": "ok",
+          "note": "sentence 1984-1986; CRITIC: search for QA fact-checking, interpreter for math programs; reduces hallucinated QA answers",
+          "fix": ""
+        }
+      ],
+      "not_cited": false,
+      "reference_entry": {
+        "line": 782,
+        "result": "ok",
+        "note": "authors (et al.), year 2024, title, ICLR 2024, arXiv id match"
+      },
+      "defects": [],
+      "verdict": "ok",
+      "changes_counted": false
+    },
+    {
+      "reason": "C06-R3",
+      "work_key": "arxiv:2303.17651",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2303.17651.pdf",
+      "sha256_expected": "81e44592314d80218ad108d3490cd0b84ba5962fefd5c84819987afd77a57087",
+      "sha256_actual": "81e44592314d80218ad108d3490cd0b84ba5962fefd5c84819987afd77a57087",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title and 16 authors match; cached copy is arXiv v2 (25 May 2023), same work as the NeurIPS 2023 paper"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.4 (printed p.4); PDF p.6-7 (printed p.6-7)",
+        "note": "Sec 3.1 (maximum of 4 iterations) on p.4; Sec 4 text p.6 and Fig. 4 p.7"
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "+11.3",
+          "found": true,
+          "page": "7",
+          "note": "Fig. 4: 29.0 to 40.3"
+        },
+        {
+          "field": "finding",
+          "value": "+6.4",
+          "found": true,
+          "page": "7",
+          "note": "40.3 to 46.7"
+        },
+        {
+          "field": "finding",
+          "value": "+3.0",
+          "found": true,
+          "page": "7",
+          "note": "46.7 to 49.7"
+        },
+        {
+          "field": "limitations",
+          "value": "4 iterations",
+          "found": true,
+          "page": "4",
+          "note": "Sec 3.1"
+        },
+        {
+          "field": "limitations",
+          "value": "+11.3, +6.4, +3.0",
+          "found": true,
+          "page": "7",
+          "note": "Fig. 4"
+        }
+      ],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "Fig. 4 caption and Sec 4: most gains in early iterations; diminishing returns"
+      },
+      "directness": {
+        "recorded": "direct",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "ok",
+        "note": "text and code tasks"
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "not in ## References; the work is not cited in the manuscript"
+      },
+      "defects": [
+        {
+          "n": 1,
+          "field": "limitations",
+          "line": null,
+          "severity": "minor",
+          "current": "Not symbolic music; transfer to MIDI multitrack planning is by analogy only. Capped at 4 iterations by design (Sec 3.3), so its diminishing per-iteration gains (+11.3, +6.4, +3.0, the last still positive) cannot show saturation; counted only alongside other links, not alone (RP-143).",
+          "problem": "the iteration cap is stated in Sec 3.1 (PDF p.4), not Sec 3.3",
+          "fix": "Not symbolic music; transfer to MIDI multitrack planning is by analogy only. Capped at 4 iterations by design (Sec 3.1), so its diminishing per-iteration gains (+11.3, +6.4, +3.0, the last still positive) cannot show saturation; counted only alongside other links, not alone (RP-143).",
+          "fix_kind": "replace_text",
+          "changes_counted": false
+        }
+      ],
+      "verdict": "minor",
+      "changes_counted": false
+    },
+    {
+      "reason": "C06-R3",
+      "work_key": "arxiv:2304.05128",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2304.05128.pdf",
+      "sha256_expected": "020e06b1fb9e1d4b6c33016a9471e8bd31f8ecfd7a22335d85956c14efa39f75",
+      "sha256_actual": "020e06b1fb9e1d4b6c33016a9471e8bd31f8ecfd7a22335d85956c14efa39f75",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title and 4 authors match; cached copy is arXiv v2 (5 Oct 2023), same work as the ICLR 2024 paper"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.7 (printed p.7); PDF p.10 (printed p.10); PDF p.20 (printed p.20)",
+        "note": "max 10 turns and 'mostly end within 3 turns' on p.7; Sec 5.2.1 and Fig. 6a on p.10; App. C.1 and Fig. 8a on p.20; Table 3 on p.10"
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "ten",
+          "found": true,
+          "page": "7",
+          "note": "maximum of 10 debugging turns"
+        },
+        {
+          "field": "finding",
+          "value": "three",
+          "found": true,
+          "page": "7",
+          "note": "mostly end within 3 turns"
+        },
+        {
+          "field": "finding",
+          "value": "0.1%",
+          "found": true,
+          "page": "10",
+          "note": "Sec 5.2.1"
+        },
+        {
+          "field": "finding",
+          "value": "about 12 points",
+          "found": true,
+          "page": "20",
+          "note": "App. C.1: around 12% over greedy decoding"
+        }
+      ],
+      "quotes": [
+        {
+          "field": "limitations",
+          "text": "within 3 turns",
+          "found": true,
+          "page": "7"
+        }
+      ],
+      "entailment": {
+        "result": "ok",
+        "note": "authors' summary plus Spider and TransCoder turn curves support early concentration of gains"
+      },
+      "directness": {
+        "recorded": "direct",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "ok",
+        "note": "code generation"
+      },
+      "manuscript": [
+        {
+          "line": 827,
+          "sentence": "- Chen Qian, Wei Liu, Hongzhang Liu, Nuo Chen, Yufan Dang, Jiahao Li, et al. (2024). ChatDev: Communicative Agents for Software Development. Proceedings of the 62nd Annual Meeting of the ACL (Volume 1: Long Papers), pp. 15174-15186. doi:10.18653/v1/2024.acl-long.810; arXiv:2307.07924.",
+          "verdict": "false_match",
+          "note": "Chen Qian / Nuo Chen in the ChatDev (Qian et al. 2024) reference, a different work",
+          "fix": ""
+        },
+        {
+          "line": 838,
+          "sentence": "- Zhi Rui Tam, Cheng-Kuang Wu, Yi-Lin Tsai, Chieh-Yen Lin, Hung-yi Lee and Yun-Nung Chen (2024). Let Me Speak Freely? A Study On The Impact Of Format Restrictions On Large Language Model Performance. Proceedings of EMNLP 2024: Industry Track, pp. 1218-1236. doi:10.18653/v1/2024.emnlp-industry.91; arXiv:2408.02442.",
+          "verdict": "false_match",
+          "note": "Yun-Nung Chen in the Tam et al. (2024) reference, a different work",
+          "fix": ""
+        }
+      ],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "not in ## References; the work is not cited in the manuscript"
+      },
+      "defects": [],
+      "verdict": "ok",
+      "changes_counted": false
+    },
+    {
+      "reason": "C06-R3",
+      "work_key": "doi:10.18653/2026.emnlp-main.2337",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/acl-2026.emnlp-main.2337.pdf",
+      "sha256_expected": "4ebf04cbbe1eb520876e02fb2f7f3df467bb3597570f924f94a810336ccad1ef",
+      "sha256_actual": "4ebf04cbbe1eb520876e02fb2f7f3df467bb3597570f924f94a810336ccad1ef",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title, 3 authors, EMNLP 2026 proceedings pp. 53085-53110 match"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.7 (printed p.53091); PDF p.13 and 15 (printed pp. 53097, 53099)",
+        "note": "Sec 4.1 on p.7; Fig. 3 and Fig. 4 on p.13; Fig. 7 on p.15"
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "12 turns",
+          "found": true,
+          "page": "4",
+          "note": ""
+        },
+        {
+          "field": "finding",
+          "value": "seven LLMs",
+          "found": true,
+          "page": "1",
+          "note": ""
+        },
+        {
+          "field": "finding",
+          "value": "450",
+          "found": true,
+          "page": "1",
+          "note": "450-task pool"
+        },
+        {
+          "field": "finding",
+          "value": "40.7%",
+          "found": true,
+          "page": "7",
+          "note": "Sec 4.1"
+        },
+        {
+          "field": "finding",
+          "value": "2.5%",
+          "found": true,
+          "page": "7",
+          "note": ""
+        },
+        {
+          "field": "finding",
+          "value": "42.5",
+          "found": true,
+          "page": "7",
+          "note": "best@12 44.9% vs final@12 2.4%"
+        },
+        {
+          "field": "finding",
+          "value": "over 95%",
+          "found": true,
+          "page": "15",
+          "note": "Fig. 7 caption: >95% by T3"
+        },
+        {
+          "field": "limitations",
+          "value": "over 95%",
+          "found": true,
+          "page": "15",
+          "note": "Fig. 7"
+        }
+      ],
+      "quotes": [
+        {
+          "field": "limitations",
+          "text": "over 95% by turn 3",
+          "found": true,
+          "page": "15"
+        }
+      ],
+      "entailment": {
+        "result": "ok",
+        "note": "coding collapse after early success and >95% of eventual successes by T3; the record notes feedback is uninformative and math differs"
+      },
+      "directness": {
+        "recorded": "direct",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "ok",
+        "note": "ideation, coding, math"
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "not in ## References; the work is not cited in the manuscript"
+      },
+      "defects": [],
+      "verdict": "ok",
+      "changes_counted": false
+    },
+    {
+      "reason": "C06-R3",
+      "work_key": "arxiv:2410.08105",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2410.08105.pdf",
+      "sha256_expected": "7c47f61fdc2df672cfb5b46ac8f91e250f6998918701e5f8de3de3a822cd098f",
+      "sha256_actual": "7c47f61fdc2df672cfb5b46ac8f91e250f6998918701e5f8de3de3a822cd098f",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title and 6 authors, arXiv v3 7 Apr 2025 with header 'Published as a conference paper at ICLR 2025'"
+      },
+      "locator": {
+        "result": "off_by_one",
+        "pages": "PDF p.3 (printed p.3); PDF p.8 (printed p.8)",
+        "note": "Fig. 2 and its text are in Sec 2.2 (Evaluation metrics), not Sec 3; Sec 5.2 and Fig. 7 resolve on p.8"
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "3 turns",
+          "found": true,
+          "page": "3",
+          "note": "compute optimality is lost after 3 turns"
+        },
+        {
+          "field": "finding",
+          "value": "2 to 3 turns",
+          "found": true,
+          "page": "8",
+          "note": "Sec 5.2"
+        },
+        {
+          "field": "entailment",
+          "value": "three",
+          "found": true,
+          "page": "3",
+          "note": ""
+        },
+        {
+          "field": "limitations",
+          "value": "3",
+          "found": true,
+          "page": "8",
+          "note": "CoT-retry still gains at turn 3"
+        },
+        {
+          "field": "counterevidence",
+          "value": "3",
+          "found": true,
+          "page": "8",
+          "note": "turn 3 with CoT-retry"
+        }
+      ],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "pass 10@100 optimum at 3 turns under a fixed sample budget; the record states pass@10 kept rising"
+      },
+      "directness": {
+        "recorded": "direct",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "ok",
+        "note": "competitive programming"
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "not in ## References; the work is not cited in the manuscript"
+      },
+      "defects": [
+        {
+          "n": 1,
+          "field": "locator",
+          "line": null,
+          "severity": "minor",
+          "current": "Sec 3, Fig. 2; Sec 5.2, Fig. 7",
+          "problem": "Fig. 2 and the 3-turn compute-optimality text sit in Sec 2.2, one section before the cited Sec 3",
+          "fix": "Sec 2.2, Fig. 2 (PDF p.3); Sec 5.2, Fig. 7 (PDF p.8)",
+          "fix_kind": "replace_locator",
+          "changes_counted": false
+        }
+      ],
+      "verdict": "minor",
+      "changes_counted": false
+    },
+    {
+      "reason": "C06-R3",
+      "work_key": "doi:10.1038/s41598-025-27846-5",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/scirep-s41598-025-27846-5.pdf",
+      "sha256_expected": "a92cd6b5b9863b5da2afdcd972e24622542b48199dd252f44e963807002aceec",
+      "sha256_actual": "a92cd6b5b9863b5da2afdcd972e24622542b48199dd252f44e963807002aceec",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title, 2 authors, Scientific Reports (2025) 15:44120 match"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.1 (printed p.1); PDF p.5 (printed p.5); PDF p.6-7 (printed p.6-7); PDF p.8",
+        "note": "abstract; Table 1 on p.5; RQ3 setup p.4 and fresh-start results p.7; Table 3 on p.8"
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "18",
+          "found": true,
+          "page": "5",
+          "note": "eighteen language models"
+        },
+        {
+          "field": "finding",
+          "value": "60-80%",
+          "found": true,
+          "page": "1",
+          "note": "abstract"
+        },
+        {
+          "field": "finding",
+          "value": "2-3",
+          "found": true,
+          "page": "1",
+          "note": "attempts"
+        },
+        {
+          "field": "finding",
+          "value": "three models",
+          "found": true,
+          "page": "7",
+          "note": "cross-dataset check"
+        },
+        {
+          "field": "entailment",
+          "value": "two to three",
+          "found": true,
+          "page": "1",
+          "note": ""
+        },
+        {
+          "field": "entailment",
+          "value": "18",
+          "found": true,
+          "page": "5",
+          "note": ""
+        },
+        {
+          "field": "limitations",
+          "value": "18",
+          "found": true,
+          "page": "5",
+          "note": ""
+        },
+        {
+          "field": "limitations",
+          "value": "three models",
+          "found": true,
+          "page": "7",
+          "note": ""
+        }
+      ],
+      "quotes": [
+        {
+          "field": "finding",
+          "text": "most models",
+          "found": true,
+          "page": "1"
+        }
+      ],
+      "entailment": {
+        "result": "ok",
+        "note": "decay within 2-3 attempts for most models; fresh starts improved all six models tested at DDI points (p.7)"
+      },
+      "directness": {
+        "recorded": "direct",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "ok",
+        "note": "code debugging"
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "not in ## References; the work is not cited in the manuscript"
+      },
+      "defects": [],
+      "verdict": "ok",
+      "changes_counted": false
+    },
+    {
+      "reason": "C06-R3",
+      "work_key": "arxiv:2411.17501",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2411.17501.pdf",
+      "sha256_expected": "b0f844bc5223bd39231e316b05db251e77dd9b92cdc2bd124b84a9fdafdbc200",
+      "sha256_actual": "b0f844bc5223bd39231e316b05db251e77dd9b92cdc2bd124b84a9fdafdbc200",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title and 3 authors match; cached arXiv v3 (26 Mar 2026) as the record states"
+      },
+      "locator": {
+        "result": "missing",
+        "pages": "PDF p.1-2 (printed p.1-2); PDF p.7 (printed p.7)",
+        "note": "abstract and Sec 1 resolve; Fig. 4 is in Sec 4 on PDF and printed p.7, not p.4"
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "under 10",
+          "found": true,
+          "page": "1",
+          "note": "abstract: optimal sampling attempts often fewer than 10"
+        },
+        {
+          "field": "entailment",
+          "value": "under 10",
+          "found": true,
+          "page": "1",
+          "note": ""
+        }
+      ],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "resampling against imperfect tests has a finite optimum; indirect for revision rounds, as recorded"
+      },
+      "directness": {
+        "recorded": "indirect",
+        "result": "ok",
+        "note": "resampling, not revision"
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "ok",
+        "note": "code"
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "not in ## References; the work is not cited in the manuscript"
+      },
+      "defects": [
+        {
+          "n": 1,
+          "field": "locator",
+          "line": null,
+          "severity": "minor",
+          "current": "Abstract and Sec 1 (p. 1); Fig. 4 (optimal K, p. 4)",
+          "problem": "Fig. 4 (optimal K) is on PDF/printed p.7 in Sec 4, not p.4",
+          "fix": "Abstract and Sec 1 (PDF p.1-2); Sec 4 and Fig. 4 (optimal K, PDF p.7)",
+          "fix_kind": "replace_locator",
+          "changes_counted": false
+        }
+      ],
+      "verdict": "minor",
+      "changes_counted": false
+    },
+    {
+      "reason": "C06-R4",
+      "work_key": "arxiv:2310.01798",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2310.01798.pdf",
+      "sha256_expected": "15e1731e255ec6b217792a1e077926807da77e8e46b69e6c57dda30d67794761",
+      "sha256_actual": "15e1731e255ec6b217792a1e077926807da77e8e46b69e6c57dda30d67794761",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title, 7 authors, arXiv v2 with ICLR 2024 header"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.3-4 (printed p.3-4)",
+        "note": "Sec 3.2 starts p.3; Tables 2-3 on p.4"
+      },
+      "numbers": [],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "Table 2 oracle-label gains vs Table 3 drops on all benchmarks; oracle labels are the external check, idealized as recorded"
+      },
+      "directness": {
+        "recorded": "direct",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "ok",
+        "note": "reasoning QA"
+      },
+      "manuscript": [
+        {
+          "line": 124,
+          "sentence": "Du et al. (2024) report debate above single-agent reflection at several times the calls; but see Huang et al. (2024), where debate trailed self-consistency at equal responses.",
+          "verdict": "ok",
+          "note": "Table 7 (PDF p.7): debate 83.2 (6 responses) vs self-consistency 85.3; 83.0 vs 88.2 at 9",
+          "fix": ""
+        },
+        {
+          "line": 770,
+          "sentence": "- Qixin Deng, Qikai Yang, Ruibin Yuan, Yipeng Huang, Yi Wang, Xubo Liu, et al. (2024). ComposerX: Multi-Agent Symbolic Music Composition with LLMs. Proceedings of the 25th International Society for Music Information Retrieval Conference (ISMIR 2024), San Francisco, pp. 669-679. doi:10.5281/zenodo.14877425; arXiv:2404.18081.",
+          "verdict": "false_match",
+          "note": "Yipeng Huang in the ComposerX (Deng et al. 2024) reference, a different work",
+          "fix": ""
+        },
+        {
+          "line": 1082,
+          "sentence": "reflection, rising with up to four rounds, at several times the calls. But see Huang et al. (2024): there, multi-agent debate did worse than self-consistency with an equal number of responses, so reported multi-agent gains may come from larger inference budgets. For the reason that explicit staged workflows make",
+          "verdict": "ok",
+          "note": "Sec 4 and Table 7 (PDF p.7): debate significantly underperforms self-consistency at equal responses; budget reading follows the authors' argument",
+          "fix": ""
+        },
+        {
+          "line": 2279,
+          "sentence": "Section 2.2 and Appendix D.2 as the reported gain that Huang et al. (2024) qualifies; Ibrahim et al. (2026), a C10-R4",
+          "verdict": "ok",
+          "note": "Appendix J provenance note; says only that Huang et al. qualifies the Du et al. gain",
+          "fix": ""
+        }
+      ],
+      "not_cited": false,
+      "reference_entry": {
+        "line": 791,
+        "result": "ok",
+        "note": "authors (et al.), 2024, title, ICLR 2024, arXiv id match"
+      },
+      "defects": [],
+      "verdict": "ok",
+      "changes_counted": false
+    },
+    {
+      "reason": "C06-R4",
+      "work_key": "doi:10.1162/tacl_a_00713",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2406.01297.pdf",
+      "sha256_expected": "fedd930e357c7f38bcbfb5c472d74575d31d874e743fbcf685a526867e695d69",
+      "sha256_actual": "fedd930e357c7f38bcbfb5c472d74575d31d874e743fbcf685a526867e695d69",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title and 5 authors match; cached copy is arXiv v3 (3 Dec 2024), same work as the TACL 12 survey"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.1-2 (printed p.1-2)",
+        "note": "abstract findings (1)-(2) on p.1; Sec 4 (same model) and Sec 5.1 (external feedback) per Fig. 1 map on p.2"
+      },
+      "numbers": [],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "abstract: no success with feedback from prompted LLMs except suited tasks; works with reliable external feedback"
+      },
+      "directness": {
+        "recorded": "indirect",
+        "result": "ok",
+        "note": "secondary survey"
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "ok",
+        "note": "survey of NLP self-correction"
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "not in ## References; the work is not cited in the manuscript"
+      },
+      "defects": [],
+      "verdict": "ok",
+      "changes_counted": false
+    },
+    {
+      "reason": "C06-R4",
+      "work_key": "arxiv:2402.08115",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2402.08115.pdf",
+      "sha256_expected": "90544a98c961a4c94414d58f8cd39be6f166974e14332abadbdf6a0b41b8e9c4",
+      "sha256_actual": "90544a98c961a4c94414d58f8cd39be6f166974e14332abadbdf6a0b41b8e9c4",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title and 3 authors match; cached copy is arXiv v2 (3 Aug 2024); the record notes the ICLR 2025 version"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.6-8 (printed p.6-8)",
+        "note": "in the cached v2 Sec 5 starts on p.6, Fig. 2 and Table 1 on p.7, Table 2 on p.8; the record's ICLR pagination resolves for Fig. 2 and Table 2"
+      },
+      "numbers": [],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "Sec 5: LLM verifier with very high false-negative rates in graph colouring and Mystery Blocksworld collapses; sound verifier improves monotonically to an asymptote"
+      },
+      "directness": {
+        "recorded": "direct",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "ok",
+        "note": "planning and puzzles"
+      },
+      "manuscript": [
+        {
+          "line": 1081,
+          "sentence": "A separate critic exposes errors mainly when it brings information or capability the generator lacks (Olausson et al. 2024; Stechly et al. 2025). Du et al. (2024) report that multi-agent debate raised accuracy above single-agent",
+          "verdict": "ok",
+          "note": "sentence 1080-1081; Sec 5 (PDF p.7-8): sound external verifier helps, same-model LLM verifier with high false-negative rates collapses",
+          "fix": ""
+        }
+      ],
+      "not_cited": false,
+      "reference_entry": {
+        "line": 836,
+        "result": "ok",
+        "note": "3 authors, 2025, title, ICLR 2025, arXiv id match"
+      },
+      "defects": [],
+      "verdict": "ok",
+      "changes_counted": false
+    },
+    {
+      "reason": "C06-R4",
+      "work_key": "doi:10.31224/7995",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/ding2026-engrxiv-struspec.pdf",
+      "sha256_expected": "26d650d47d10c4e7c11a858c4c597ae6bb1258579620756aad665fce8a72c5b6",
+      "sha256_actual": "26d650d47d10c4e7c11a858c4c597ae6bb1258579620756aad665fce8a72c5b6",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title, single author, engrXiv preprint August 2026 match"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.6 (printed p.6); PDF p.10-12 (printed p.10-12)",
+        "note": "Sec 3.5 on p.6; Sec 6.1 on p.10-11; E9 begins on p.11 (30 claimed repairs reverify) with Table 5 on p.12"
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "4,000",
+          "found": true,
+          "page": "10",
+          "note": ""
+        },
+        {
+          "field": "finding",
+          "value": "3,241",
+          "found": true,
+          "page": "10",
+          "note": ""
+        },
+        {
+          "field": "finding",
+          "value": "81.03%",
+          "found": true,
+          "page": "10",
+          "note": ""
+        },
+        {
+          "field": "finding",
+          "value": "639",
+          "found": true,
+          "page": "10",
+          "note": ""
+        },
+        {
+          "field": "finding",
+          "value": "15.98%",
+          "found": true,
+          "page": "10",
+          "note": ""
+        },
+        {
+          "field": "finding",
+          "value": "30",
+          "found": true,
+          "page": "11",
+          "note": "all 30 claimed repairs independently reverify"
+        }
+      ],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "compile success vs executable contract shows an independent check exposes failures; re-check of satisfied obligations is a design property (Sec 3.5)"
+      },
+      "directness": {
+        "recorded": "direct",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": true,
+        "result": "ok",
+        "note": "LLM-written Strudel music programs"
+      },
+      "manuscript": [
+        {
+          "line": 71,
+          "sentence": "An LLM song plan expanded by non-neural engines (Poćwiardowski et al. 2025), LLM-written code in a typed music language rendered deterministically (Ding 2026; Kim et al. 2026) and stale-source refusal for LLM-proposed score edits (Gao 2026) all exist.",
+          "verdict": "minor",
+          "note": "attributes a 'typed music language' to StruSpec; StruSpec never calls Strudel or its Core subset a typed language: it admits a bounded deterministic Core Strudel subset (Sec 3.2, PDF p.5) and its contracts, admission failures and counterexamples are typed; it renders events checked with MIDI pitch ranges, not MIDI output",
+          "fix": "An LLM song plan expanded by non-neural engines (Poćwiardowski et al. 2025), LLM-written code in a live-coding music language rendered deterministically (Ding 2026; Kim et al. 2026) and stale-source refusal for LLM-proposed score edits (Gao 2026) all exist."
+        },
+        {
+          "line": 101,
+          "sentence": "**Code in a music language.** StruSpec (Ding 2026) and Decomposer (Kim et al. 2026) have LLMs write Strudel programs",
+          "verdict": "ok",
+          "note": "StruSpec: LLMs write Strudel programs that a deterministic (pinned official) runtime executes (Sec 3.2-3.3)",
+          "fix": ""
+        },
+        {
+          "line": 102,
+          "sentence": "A typed language between the model and the MIDI output is therefore not new, but there the program's expressions denote the notes.",
+          "verdict": "minor",
+          "note": "StruSpec never calls Strudel or its Core subset a typed language: it admits a bounded deterministic Core Strudel subset (Sec 3.2, PDF p.5) and its contracts, admission failures and counterexamples are typed; it renders events checked with MIDI pitch ranges, not MIDI output",
+          "fix": "A validated code language between the model and the rendered notes is therefore not new (StruSpec admits only a bounded, deterministic Strudel subset), but there the program's expressions denote the notes."
+        },
+        {
+          "line": 104,
+          "sentence": "StruSpec also shows that admission is not correctness: of 4,000 generations, 81.03% compiled and 15.98% met every",
+          "verdict": "ok",
+          "note": "matcher miss (name only): 4,000 generations, 81.03% compiled, 15.98% all hard constraints (Sec 6.1, PDF p.10)",
+          "fix": ""
+        },
+        {
+          "line": 138,
+          "sentence": "Most systems report listening tests or expert ratings; several add objective measures, and StruSpec validates its own",
+          "verdict": "ok",
+          "note": "matcher miss: checker validated by runtime differential, metamorphic tests, blind gate (Sec 4, Table 3, PDF p.7)",
+          "fix": ""
+        },
+        {
+          "line": 176,
+          "sentence": "| StruSpec, Decomposer, Okuda and Jo | Pattern code (Strudel, TidalCycles) | Deterministic interpretation | n/a |",
+          "verdict": "ok",
+          "note": "matcher miss: Table 1 row, Strudel pattern code, deterministic interpretation",
+          "fix": ""
+        },
+        {
+          "line": 684,
+          "sentence": "success (Ding 2026), so a typed intermediate language is not automatically a better interface.",
+          "verdict": "ok",
+          "note": "gold contract before generation: 18.67% vs 23.17% direct (Sec 6.4, PDF p.13)",
+          "fix": ""
+        },
+        {
+          "line": 686,
+          "sentence": "(compare StruSpec's 81.03% compiled and 15.98% correct; Ding 2026); X8's 79 plans with unrealised constructs show",
+          "verdict": "ok",
+          "note": "81.03% compiled, 15.98% all hard constraints (PDF p.10)",
+          "fix": ""
+        },
+        {
+          "line": 771,
+          "sentence": "- Ding (2026). Executable but Wrong: Verifier-Grounded Contracts and Counterexamples for LLM-Generated Music Programs (StruSpec). engrXiv preprint, August 2026, not peer reviewed. doi:10.31224/7995. **Preprint.**",
+          "verdict": "ok",
+          "note": "reference entry; title, engrXiv August 2026, DOI match the cached file",
+          "fix": ""
+        },
+        {
+          "line": 1021,
+          "sentence": "**Code in a music language.** StruSpec (Ding 2026, a preprint) has LLMs write Strudel live-coding programs; a bounded,",
+          "verdict": "ok",
+          "note": "bounded deterministic subset, pinned official runtime 1.2.6, typed contracts, counterexample-guided repair (Sec 3.2-3.5)",
+          "fix": ""
+        },
+        {
+          "line": 1026,
+          "sentence": "A typed, validated language between the LLM and the MIDI output is therefore not new.",
+          "verdict": "minor",
+          "note": "StruSpec never calls Strudel or its Core subset a typed language: it admits a bounded deterministic Core Strudel subset (Sec 3.2, PDF p.5) and its contracts, admission failures and counterexamples are typed; it renders events checked with MIDI pitch ranges, not MIDI output",
+          "fix": "A validated code language between the LLM and the rendered notes is therefore not new (StruSpec admits only a bounded, deterministic Strudel subset and checks it against typed contracts)."
+        },
+        {
+          "line": 1028,
+          "sentence": "StruSpec also shows that admission is not correctness: of 4,000 generations from four models, 81.03% compiled but only",
+          "verdict": "ok",
+          "note": "matcher miss: four profiles, 4,000 generations, 81.03%/15.98%, 23.17% vs 18.67% (PDF p.8, 10, 13)",
+          "fix": ""
+        },
+        {
+          "line": 1105,
+          "sentence": "persistent lock state in its code. Like X4, its stale check has no stale-but-non-conflicting case. StruSpec's repair",
+          "verdict": "ok",
+          "note": "matcher miss: accepts only if every previously satisfied obligation holds (Sec 3.5, PDF p.6)",
+          "fix": ""
+        },
+        {
+          "line": 1115,
+          "sentence": "StruSpec reports typed constraint checks over 4,000 generations and validates its checker itself (runtime",
+          "verdict": "ok",
+          "note": "matcher miss: runtime differential, metamorphic relations, blind semantic gate (Table 3, PDF p.7)",
+          "fix": ""
+        },
+        {
+          "line": 1118,
+          "sentence": "StruSpec reports invariance, known-groups or gaming tests of symbolic metrics meant as quality diagnostics. Such checks are standard",
+          "verdict": "ok",
+          "note": "matcher miss: no invariance/known-groups/gaming tests of quality-diagnostic metrics reported",
+          "fix": ""
+        },
+        {
+          "line": 1129,
+          "sentence": "supports offline use, with optional remote models; no local LLM is described. M6(GPT)3, MusicAgent, StruSpec and Okuda",
+          "verdict": "ok",
+          "note": "matcher miss: hosted models (rate-limited prefix and route change noted, Sec 5, PDF p.10)",
+          "fix": ""
+        },
+        {
+          "line": 1180,
+          "sentence": "| StruSpec | Pattern code (Strudel) | Deterministic interpretation | n/a; runtime differential tested | No | No (typed contracts, repair loop) | Preservation set in repair | Contracts over 4,000 generations; no listening | No |",
+          "verdict": "ok",
+          "note": "matcher miss: Table D row; preservation set in repair, contracts over 4,000 generations, no listening (Sec 9)",
+          "fix": ""
+        },
+        {
+          "line": 2136,
+          "sentence": "(Ding 2026), so a typed intermediate language is not automatically a better generation interface.",
+          "verdict": "ok",
+          "note": "gold contract lowered first-attempt satisfaction (PDF p.13)",
+          "fix": ""
+        },
+        {
+          "line": 2138,
+          "sentence": "15.98% met every hard constraint (Ding 2026). MGL validation is an admission check, not evidence that a plan meets",
+          "verdict": "ok",
+          "note": "81.03% compiled, 15.98% all hard constraints (PDF p.10)",
+          "fix": ""
+        },
+        {
+          "line": 2145,
+          "sentence": "not the first in which an LLM writes music-language code that is rendered deterministically (StruSpec, Decomposer,",
+          "verdict": "ok",
+          "note": "matcher miss: LLM writes music-language code rendered deterministically",
+          "fix": ""
+        }
+      ],
+      "not_cited": false,
+      "reference_entry": {
+        "line": 771,
+        "result": "ok",
+        "note": "single author, 2026, title, engrXiv preprint, DOI match"
+      },
+      "defects": [
+        {
+          "n": 1,
+          "field": "manuscript",
+          "line": 71,
+          "severity": "minor",
+          "current": "An LLM song plan expanded by non-neural engines (Poćwiardowski et al. 2025), LLM-written code in a typed music language rendered deterministically (Ding 2026; Kim et al. 2026) and stale-source refusal for LLM-proposed score edits (Gao 2026) all exist.",
+          "problem": "the part attributed to StruSpec says 'typed language' (and MIDI output); the source describes a bounded, validated Core Strudel subset with typed contracts, not a typed language; no number or conclusion changes",
+          "fix": "An LLM song plan expanded by non-neural engines (Poćwiardowski et al. 2025), LLM-written code in a live-coding music language rendered deterministically (Ding 2026; Kim et al. 2026) and stale-source refusal for LLM-proposed score edits (Gao 2026) all exist.",
+          "fix_kind": "replace_text",
+          "changes_counted": false
+        },
+        {
+          "n": 2,
+          "field": "manuscript",
+          "line": 102,
+          "severity": "minor",
+          "current": "A typed language between the model and the MIDI output is therefore not new, but there the program's expressions denote the notes.",
+          "problem": "the part attributed to StruSpec says 'typed language' (and MIDI output); the source describes a bounded, validated Core Strudel subset with typed contracts, not a typed language; no number or conclusion changes",
+          "fix": "A validated code language between the model and the rendered notes is therefore not new (StruSpec admits only a bounded, deterministic Strudel subset), but there the program's expressions denote the notes.",
+          "fix_kind": "replace_text",
+          "changes_counted": false
+        },
+        {
+          "n": 3,
+          "field": "manuscript",
+          "line": 1026,
+          "severity": "minor",
+          "current": "A typed, validated language between the LLM and the MIDI output is therefore not new.",
+          "problem": "the part attributed to StruSpec says 'typed language' (and MIDI output); the source describes a bounded, validated Core Strudel subset with typed contracts, not a typed language; no number or conclusion changes",
+          "fix": "A validated code language between the LLM and the rendered notes is therefore not new (StruSpec admits only a bounded, deterministic Strudel subset and checks it against typed contracts).",
+          "fix_kind": "replace_text",
+          "changes_counted": false
+        }
+      ],
+      "verdict": "minor",
+      "changes_counted": false
+    },
+    {
+      "reason": "C06-R4",
+      "work_key": "arxiv:2510.20270",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2510.20270.pdf",
+      "sha256_expected": "93803f181efdc01b717dcc8c4d81acad29b1a33a2d422f8c13839d7437f65329",
+      "sha256_actual": "93803f181efdc01b717dcc8c4d81acad29b1a33a2d422f8c13839d7437f65329",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title and 3 authors match; arXiv v1 23 Oct 2025, 'Preprint. Under review.' as recorded"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.7-8 (printed p.7-8)",
+        "note": "Sec 5.2 heading p.7; text and Fig. 7 on p.8"
+      },
+      "numbers": [
+        {
+          "field": "counterevidence",
+          "value": "76%",
+          "found": true,
+          "page": "2",
+          "note": "GPT-5 cheats in 76% of Oneoff-SWEbench tasks"
+        }
+      ],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "hidden tests cut cheating to near zero; read-only stops modification but not special-casing or operator overloading"
+      },
+      "directness": {
+        "recorded": "direct",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "ok",
+        "note": "code agents"
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "not in ## References; the work is not cited in the manuscript"
+      },
+      "defects": [],
+      "verdict": "ok",
+      "changes_counted": false
+    }
+  ],
+  "totals": {
+    "links": 21,
+    "ok": 15,
+    "minor": 6,
+    "major": 0,
+    "hash_failed": 0,
+    "changes_counted": 0,
+    "manuscript_checks": 60,
+    "manuscript_non_ok": 6
+  },
+  "engineering_opportunities": [
+    {
+      "title": "Preservation re-check before accepting any revision",
+      "sources": [
+        {
+          "work_key": "doi:10.31224/7995",
+          "locator": "Sec 3.5 (PDF p.6); Sec 6.2 E9 (PDF p.12)"
+        }
+      ],
+      "gap": "current code (per manuscript Appendix G.9 at the pin): the reviser reseeds a window against the song's own median (revision_specialist.cpp:192-214); no all-previous-checks re-run before accept was checked",
+      "proposal": "Accept a revision only if every check that passed on the previous revision still passes; log regressions per candidate."
+    },
+    {
+      "title": "Typed, localized violation feedback in plan repair turns",
+      "sources": [
+        {
+          "work_key": "doi:10.31224/7995",
+          "locator": "Sec 3.5 (PDF p.6); Sec 6.2 RQ2 (PDF p.11)"
+        },
+        {
+          "work_key": "arxiv:2304.05128",
+          "locator": "Sec 5.1, Table 2 (PDF p.9)"
+        }
+      ],
+      "gap": "not checked",
+      "proposal": "Send the violated MGL rule, the offending bar/track and the expected change instead of a generic 'invalid plan' message, at equal turn budget."
+    },
+    {
+      "title": "Round cap with keep-best and a fresh-sample fallback",
+      "sources": [
+        {
+          "work_key": "doi:10.18653/2026.emnlp-main.2337",
+          "locator": "Sec 4.1; Fig. 7 (PDF p.15)"
+        },
+        {
+          "work_key": "doi:10.1038/s41598-025-27846-5",
+          "locator": "RQ3 fresh starts (PDF p.7)"
+        }
+      ],
+      "gap": "not checked",
+      "proposal": "Cap revision at about 3 rounds, keep the best-scoring revision rather than the last, and spend remaining budget on a fresh sample."
+    }
+  ]
+}

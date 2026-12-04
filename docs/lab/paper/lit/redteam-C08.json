@@ -56,28 +56,28 @@
  },
  "base_rate": {
   "R1": {
-   "screened": 402,
+   "screened": 404,
    "opposes": 9,
    "supports": 29,
    "mixed": 7,
-   "irrelevant": 357,
-   "screened_records": 406
+   "irrelevant": 359,
+   "screened_records": 408
   },
   "R2": {
-   "screened": 389,
+   "screened": 391,
    "opposes": 6,
    "supports": 2,
-   "mixed": 25,
-   "irrelevant": 356,
-   "screened_records": 392
+   "mixed": 26,
+   "irrelevant": 357,
+   "screened_records": 394
   },
   "R3": {
-   "screened": 391,
+   "screened": 392,
    "opposes": 5,
    "supports": 11,
    "mixed": 18,
-   "irrelevant": 357,
-   "screened_records": 395
+   "irrelevant": 358,
+   "screened_records": 396
   },
   "R4": {
    "screened": 418,
@@ -672,34 +672,171 @@
  },
  "base_rate_openalex_only": {
   "R1": {
-   "screened": 152,
+   "screened": 149,
    "opposes": 5,
-   "supports": 7,
+   "supports": 6,
    "mixed": 6,
-   "irrelevant": 134
+   "irrelevant": 132
   },
   "R2": {
-   "screened": 159,
-   "opposes": 3,
+   "screened": 158,
+   "opposes": 4,
    "supports": 0,
    "mixed": 19,
-   "irrelevant": 137
+   "irrelevant": 135
   },
   "R3": {
-   "screened": 152,
+   "screened": 151,
    "opposes": 4,
    "supports": 5,
    "mixed": 10,
-   "irrelevant": 133
+   "irrelevant": 132
   },
   "R4": {
-   "screened": 163,
+   "screened": 160,
    "opposes": 1,
    "supports": 2,
-   "mixed": 12,
-   "irrelevant": 148
+   "mixed": 10,
+   "irrelevant": 147
   }
  },
  "search_note": "OpenAlex rerun 2026-12-03 (RP-145 T015/T016): all 36 preregistered queries were rerun on OpenAlex works search (bearer key header only, per-page 10, pages 1-2, 72 calls, about 1.2 s apart, every call HTTP 200, no 429) and logged with source \"openalex\". 572 OpenAlex records not already screened for the same reason were title/abstract screened into the CSV; records already screened keep their earlier stance. base_rate now counts all screened rows across Crossref, DataCite and OpenAlex (it replaces the Crossref/DataCite-only figures, kept as base_rate_crossref_datacite because they differ); base_rate_openalex_only counts the unique OpenAlex records per reason, including re-found ones with their earlier stance. OpenAlex ranking was far more on-topic than Crossref, so the opposing and supporting counts rose while the irrelevant share stayed dominant. Included works were resolved in OpenAlex (33 identity lookups, all HTTP 200; ids in the evidence openalex fields). New evidence was read in open-access full text only (arXiv, Zenodo, institutional repository); PDFs and their sha256 are in the scratch download directory named in pdf_path.",
- "t017_note": "The blind draft for T009 is the scratch file draft-blind.md (Markdown), not draft.json."
+ "t017_note": "The blind draft for T009 is the scratch file draft-blind.md (Markdown), not draft.json.",
+ "openalex_rerun_2026_12_04": {
+  "log": "specs/rp-145-c08-redteam/openalex-rerun-2026-12-04.jsonl",
+  "method": "All 36 preregistered queries rerun 2026-12-04 through the shared OpenAlex client (works search, per-page 10, pages 1-2, same select fields as the 2026-12-03 rerun): 72 calls, all exit 0 (HTTP 200), no 429. Each call logs its exact path, result count and the 10 returned work ids.",
+  "count_drift": "Result counts grew by 0.1-1.0 percent on 32 of 36 queries (index growth since 2026-12-03, e.g. 910->916, 135143->136423); 4 queries unchanged. Top-20 ranking was nearly identical: 613 of 618 unique records per reason were already screened.",
+  "new_records": 5,
+  "new_records_screened": "R1: 2 irrelevant (W7202127074, W7203863302); R2: 1 mixed/exclude (W7242447309, symbolic beat tracking, best mean beat F 72.5 / downbeat F 65.2, indirect to tick-exact generated MIDI) and 1 irrelevant (W7160378760); R3: 1 irrelevant (W4409967775); R4: none.",
+  "base_rate_before": {
+   "R1": {
+    "screened": 402,
+    "opposes": 9,
+    "supports": 29,
+    "mixed": 7,
+    "irrelevant": 357,
+    "screened_records": 406
+   },
+   "R2": {
+    "screened": 389,
+    "opposes": 6,
+    "supports": 2,
+    "mixed": 25,
+    "irrelevant": 356,
+    "screened_records": 392
+   },
+   "R3": {
+    "screened": 391,
+    "opposes": 5,
+    "supports": 11,
+    "mixed": 18,
+    "irrelevant": 357,
+    "screened_records": 395
+   },
+   "R4": {
+    "screened": 418,
+    "opposes": 2,
+    "supports": 2,
+    "mixed": 11,
+    "irrelevant": 403,
+    "screened_records": 418
+   }
+  },
+  "base_rate_after": {
+   "R1": {
+    "screened": 404,
+    "opposes": 9,
+    "supports": 29,
+    "mixed": 7,
+    "irrelevant": 359,
+    "screened_records": 408
+   },
+   "R2": {
+    "screened": 391,
+    "opposes": 6,
+    "supports": 2,
+    "mixed": 26,
+    "irrelevant": 357,
+    "screened_records": 394
+   },
+   "R3": {
+    "screened": 392,
+    "opposes": 5,
+    "supports": 11,
+    "mixed": 18,
+    "irrelevant": 358,
+    "screened_records": 396
+   },
+   "R4": {
+    "screened": 418,
+    "opposes": 2,
+    "supports": 2,
+    "mixed": 11,
+    "irrelevant": 403,
+    "screened_records": 418
+   }
+  },
+  "base_rate_openalex_only_before": {
+   "R1": {
+    "screened": 152,
+    "opposes": 5,
+    "supports": 7,
+    "mixed": 6,
+    "irrelevant": 134
+   },
+   "R2": {
+    "screened": 159,
+    "opposes": 3,
+    "supports": 0,
+    "mixed": 19,
+    "irrelevant": 137
+   },
+   "R3": {
+    "screened": 152,
+    "opposes": 4,
+    "supports": 5,
+    "mixed": 10,
+    "irrelevant": 133
+   },
+   "R4": {
+    "screened": 163,
+    "opposes": 1,
+    "supports": 2,
+    "mixed": 12,
+    "irrelevant": 148
+   }
+  },
+  "base_rate_openalex_only_after": {
+   "R1": {
+    "screened": 149,
+    "opposes": 5,
+    "supports": 6,
+    "mixed": 6,
+    "irrelevant": 132
+   },
+   "R2": {
+    "screened": 158,
+    "opposes": 4,
+    "supports": 0,
+    "mixed": 19,
+    "irrelevant": 135
+   },
+   "R3": {
+    "screened": 151,
+    "opposes": 4,
+    "supports": 5,
+    "mixed": 10,
+    "irrelevant": 132
+   },
+   "R4": {
+    "screened": 160,
+    "opposes": 1,
+    "supports": 2,
+    "mixed": 10,
+    "irrelevant": 147
+   }
+  },
+  "verdict_change": "none. No new opposing or supporting work; the one new mixed work repeats the already conceded point that metre recovery from performance MIDI is imperfect (R2 verdict narrow stands). Claim verdict, reason verdicts, proposed wording and must_answer items unchanged.",
+  "crossref_datacite_note": "base_rate_crossref_datacite (the original outage-time Crossref/DataCite-only figures) is unchanged; base_rate counts Crossref, DataCite and both OpenAlex reruns."
+ }
 }

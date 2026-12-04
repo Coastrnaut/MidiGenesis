@@ -1,0 +1,2 @@
+<!-- provenance: main-11, written for MidiGenesis by a Claude Code agent session (model claude-opus-5-5) on 2026-12-04 for MG-659 (R6-004); prose composed for this project, not derived from any song, no artist imitation. The brief text is every line after this one. -->
+I'd like a lilting folk dance in E dorian, six-eight time, 93 BPM. Forty bars in all, so write 40 bars and stop there. Light percussion, a drone-like bass under the tune, and a melody that keeps circling back to E.

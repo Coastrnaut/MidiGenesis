@@ -1,0 +1,1578 @@
+{
+ "claim": "C07",
+ "reader": "reread-C07",
+ "date": "2026-12-04",
+ "pin": {
+  "commit": "bedb6b5bd4a3a2795d8d9c65ce18df2066c766a7",
+  "register_sha256": "5705f398de0f0b1da30a9ded4c602b0b88f33b2909b4346450f4f56944c04b8f"
+ },
+ "links": [
+  {
+   "reason": "C07-R1",
+   "work_key": "doi:10.1145/319566.319567",
+   "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/kung1981.pdf",
+   "sha256_expected": "5bd2f2e7b2356de972e7e6bd19ebc229568dd7968bc01acc3583038003ce364e",
+   "sha256_actual": "5bd2f2e7b2356de972e7e6bd19ebc229568dd7968bc01acc3583038003ce364e",
+   "hash_ok": true,
+   "text_method": "pdftotext",
+   "identity": {
+    "result": "ok",
+    "note": "title, Kung and Robinson, ACM TODS 6(2):213-226, June 1981 match (PDF p.1)"
+   },
+   "locator": {
+    "result": "off_by_one",
+    "pages": "PDF p.3 (printed p.215); PDF p.6 (printed p.218); PDF p.8 (printed p.220)",
+    "note": "Sec 1 and Sec 3.1 conditions resolve; the starvation passage cited by the counterevidence is in Sec 3.3 on printed p.220, not Sec 3.1 p.219 (p.219 holds Fig. 2 and Sec 3.2)"
+   },
+   "numbers": [],
+   "quotes": [],
+   "entailment": {
+    "result": "ok",
+    "note": "commit-time validation with backup and restart (p.215, p.218, p.220); analogy stated as indirect"
+   },
+   "directness": {
+    "recorded": "indirect",
+    "result": "ok",
+    "note": "database transactions; analogy to song workspace"
+   },
+   "music_domain": {
+    "recorded": false,
+    "result": "ok",
+    "note": "record value is null; source is not music"
+   },
+   "manuscript": [
+    {
+     "line": 38,
+     "sentence": "commits, at the granularity checked (Kung and Robinson 1981; Berenson et al. 1995). These reasons motivate the",
+     "verdict": "ok",
+     "note": "optimistic validation at commit detects invalidated transactions only for the read/write sets it checks (Sec 3.1 p.218)",
+     "fix": ""
+    },
+    {
+     "line": 249,
+     "sentence": "validation detects invalidated proposals only at the granularity checked (Kung and Robinson 1981; Berenson et al.",
+     "verdict": "ok",
+     "note": "validation at commit, granularity of what is compared; consistent with Sec 3.1",
+     "fix": ""
+    },
+    {
+     "line": 801,
+     "sentence": "- H. T. Kung and John T. Robinson (1981). On optimistic methods for concurrency control. ACM Transactions on Database Systems 6(2):213-226. doi:10.1145/319566.319567.",
+     "verdict": "ok",
+     "note": "reference entry line; matches title, authors, venue, pages, DOI",
+     "fix": ""
+    },
+    {
+     "line": 971,
+     "sentence": "commits, but only at the granularity of what is checked, and it misses write skew (Kung and Robinson 1981; Berenson",
+     "verdict": "ok",
+     "note": "Kung part (commit-time validation) supported; write skew attributed jointly, supported by Berenson Sec 4.2",
+     "fix": ""
+    },
+    {
+     "line": 1308,
+     "sentence": "the granularity of what is checked (Kung and Robinson 1981; Berenson et al. 1995). Appendix C.4 gives the fuller",
+     "verdict": "ok",
+     "note": "supported by Sec 3.1 p.218",
+     "fix": ""
+    },
+    {
+     "line": 2103,
+     "sentence": "state unchanged follows from deferred-update designs (Kung and Robinson 1981; Bernstein et al. 1987); it says",
+     "verdict": "ok",
+     "note": "deferred update: writes go to local copies, made global only after validation (Sec 2 p.217)",
+     "fix": ""
+    }
+   ],
+   "not_cited": false,
+   "reference_entry": {
+    "line": 801,
+    "result": "ok",
+    "note": ""
+   },
+   "defects": [
+    {
+     "n": 1,
+     "field": "locator",
+     "line": null,
+     "severity": "minor",
+     "current": "Sec 1 p.215; Sec 3.1 p.218 (validation conditions 1-3); Sec 3.1 p.219",
+     "problem": "starvation content is in Sec 3.3 on p.220, one page and one section later than cited",
+     "fix": "Sec 1 p.215; Sec 3.1 p.218 (validation conditions 1-3); Sec 3.3 p.220 (repeated validation failure, starvation)",
+     "fix_kind": "replace_locator",
+     "changes_counted": false
+    },
+    {
+     "n": 2,
+     "field": "counterevidence",
+     "line": null,
+     "severity": "minor",
+     "current": "p.219: repeated validation failure can starve a transaction; the authors fall back to locking the whole database.",
+     "problem": "page off by one (p.220, Sec 3.3); the fallback is restart holding the critical section, which the authors call equivalent to write-locking the database",
+     "fix": "Sec 3.3 p.220: repeated validation failure can starve a transaction; the authors then restart it while holding the validation critical section, which is equivalent to write-locking the whole database.",
+     "fix_kind": "replace_text",
+     "changes_counted": false
+    }
+   ],
+   "verdict": "minor",
+   "changes_counted": false
+  },
+  {
+   "reason": "C07-R1",
+   "work_key": "doi:10.1145/223784.223785",
+   "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/cs_0701157.pdf",
+   "sha256_expected": "734e83d498b9730ed5a2c73edbff9785df965b64f67a4924ea2672d7f757c818",
+   "sha256_actual": "734e83d498b9730ed5a2c73edbff9785df965b64f67a4924ea2672d7f757c818",
+   "hash_ok": true,
+   "text_method": "pdftotext",
+   "identity": {
+    "result": "ok",
+    "note": "MSR-TR-95-51 copy (arXiv cs/0701157) carrying the SIGMOD 95 pp.1-10 citation on every page; six authors, title, 1995 match"
+   },
+   "locator": {
+    "result": "off_by_one",
+    "pages": "PDF p.7 (TR p.6); PDF p.8 (TR p.7); PDF p.9 (TR p.8)",
+    "note": "P4/H4 on TR p.6; First-committer-wins on TR p.7; A5B write skew on TR p.8"
+   },
+   "numbers": [],
+   "quotes": [],
+   "entailment": {
+    "result": "ok",
+    "note": "First-committer-wins prevents lost updates P4 (Sec 4.2, TR p.7)"
+   },
+   "directness": {
+    "recorded": "indirect",
+    "result": "ok",
+    "note": "database isolation; analogy"
+   },
+   "music_domain": {
+    "recorded": false,
+    "result": "ok",
+    "note": "record value is null; source is not music"
+   },
+   "manuscript": [
+    {
+     "line": 38,
+     "sentence": "commits, at the granularity checked (Kung and Robinson 1981; Berenson et al. 1995). These reasons motivate the",
+     "verdict": "ok",
+     "note": "first-committer-wins aborts the later writer of an item (Sec 4.2, TR p.7)",
+     "fix": ""
+    },
+    {
+     "line": 249,
+     "sentence": "validation detects invalidated proposals only at the granularity checked (Kung and Robinson 1981; Berenson et al.",
+     "verdict": "ok",
+     "note": "supported; granularity qualifier consistent with per-item check",
+     "fix": ""
+    },
+    {
+     "line": 971,
+     "sentence": "commits, but only at the granularity of what is checked, and it misses write skew (Kung and Robinson 1981; Berenson",
+     "verdict": "ok",
+     "note": "write skew A5B permitted under Snapshot Isolation (Sec 4.2, TR p.8)",
+     "fix": ""
+    },
+    {
+     "line": 1308,
+     "sentence": "the granularity of what is checked (Kung and Robinson 1981; Berenson et al. 1995). Appendix C.4 gives the fuller",
+     "verdict": "ok",
+     "note": "supported",
+     "fix": ""
+    }
+   ],
+   "not_cited": false,
+   "reference_entry": {
+    "line": 758,
+    "result": "ok",
+    "note": ""
+   },
+   "defects": [
+    {
+     "n": 1,
+     "field": "locator",
+     "line": null,
+     "severity": "minor",
+     "current": "Sec 4.1 (phenomenon P4, history H4) and Sec 4.2 (First-committer-wins), TR p.6",
+     "problem": "First-committer-wins (Sec 4.2) is on TR p.7, one page after the single page cited",
+     "fix": "Sec 4.1 (phenomenon P4, history H4), TR p.6 (PDF p.7); Sec 4.2 (First-committer-wins), TR p.7 (PDF p.8)",
+     "fix_kind": "replace_locator",
+     "changes_counted": false
+    }
+   ],
+   "verdict": "minor",
+   "changes_counted": false
+  },
+  {
+   "reason": "C07-R1",
+   "work_key": "url:jimgray.azurewebsites.net/papers/thetransactionconcept.pdf",
+   "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/gray1981.pdf",
+   "sha256_expected": "d1ea5a8e011ba6432f40fb5eaa7f9afdf665969a5b91cdf8037a235bbc7b3398",
+   "sha256_actual": "d1ea5a8e011ba6432f40fb5eaa7f9afdf665969a5b91cdf8037a235bbc7b3398",
+   "hash_ok": true,
+   "text_method": "pdftotext",
+   "identity": {
+    "result": "ok",
+    "note": "Tandem TR 81.3, Jim Gray, June 1981; states it appeared in VLDB 1981 (PDF p.1); matches record"
+   },
+   "locator": {
+    "result": "ok",
+    "pages": "PDF p.10 (printed p.8); PDF p.12 (printed p.10)",
+    "note": "Reed's scheme and abort when T2 >= T3 on printed p.8 within cited pp.7-8; 'Waits are aborts' on printed p.10 within cited pp.9-10"
+   },
+   "numbers": [],
+   "quotes": [],
+   "entailment": {
+    "result": "ok",
+    "note": "version start-time comparison aborts a write that would rewrite history (printed p.8)"
+   },
+   "directness": {
+    "recorded": "indirect",
+    "result": "ok",
+    "note": "secondary description of Reed, disclosed in limitations"
+   },
+   "music_domain": {
+    "recorded": false,
+    "result": "ok",
+    "note": "record value is null; source is not music"
+   },
+   "manuscript": [],
+   "not_cited": true,
+   "reference_entry": {
+    "line": null,
+    "result": "absent",
+    "note": "not in References; consistent with not being cited"
+   },
+   "defects": [],
+   "verdict": "ok",
+   "changes_counted": false
+  },
+  {
+   "reason": "C07-R1",
+   "work_key": "doi:10.1016/j.softx.2026.103158",
+   "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/zenodo-23117392-seraedit_softwarex.md",
+   "sha256_expected": "a06d02d8bc5e025156643f476ef470579d17ba2ffcc49ca5e125dfc3496d5c91",
+   "sha256_actual": "a06d02d8bc5e025156643f476ef470579d17ba2ffcc49ca5e125dfc3496d5c91",
+   "hash_ok": true,
+   "text_method": "markdown_text",
+   "identity": {
+    "result": "ok",
+    "note": "title and author (Yuan Gao, Zhejiang Conservatory) match; cached file is the author's R1 manuscript (Markdown), as the record's venue and version state; 2026"
+   },
+   "locator": {
+    "result": "missing",
+    "pages": "Markdown, no page numbers; sections as headed",
+    "note": "Sec 2.1, 2.2, 3, 3.2 resolve; VALIDATOR_DETECTION_REPORT.md is not part of the cached file, so the per-family table and error codes cannot be located"
+   },
+   "numbers": [
+    {
+     "field": "finding",
+     "value": "20/20",
+     "found": true,
+     "page": "Sec 3.2",
+     "note": "derived: all 180 invalid patches rejected across nine families on 20 sources; not stated per family"
+    },
+    {
+     "field": "counterevidence",
+     "value": "34/110",
+     "found": true,
+     "page": "Sec 3.1",
+     "note": "table, Sera Full erroneous editing refusal"
+    },
+    {
+     "field": "counterevidence",
+     "value": "5/110",
+     "found": true,
+     "page": "Sec 3.1",
+     "note": "table, Full Rewrite erroneous editing refusal"
+    }
+   ],
+   "quotes": [],
+   "entailment": {
+    "result": "ok",
+    "note": "source binding with fingerprint mismatch refused before apply (Sec 2.2, Sec 3)"
+   },
+   "directness": {
+    "recorded": "direct",
+    "result": "ok",
+    "note": "the source itself implements and measures the mechanism on scores"
+   },
+   "music_domain": {
+    "recorded": false,
+    "result": "defect",
+    "note": "record value is null; the source's material and task are music (MusicXML score editing), so it should be true"
+   },
+   "manuscript": [
+    {
+     "line": 72,
+     "sentence": "et al. 2026) and stale-source refusal for LLM-proposed score edits (Gao 2026) all exist. The remaining difference",
+     "verdict": "ok",
+     "note": "stale fingerprint refused before any change (Sec 2.2, Sec 3)",
+     "fix": ""
+    },
+    {
+     "line": 84,
+     "sentence": "full text. SeraEdit (Gao 2026) was read from",
+     "verdict": "ok",
+     "note": "statement of access: cached file is the R1 manuscript (Markdown)",
+     "fix": ""
+    },
+    {
+     "line": 116,
+     "sentence": "DAWZY (Elkins et al. 2025) route model requests to tools or scripts; SeraEdit (Gao 2026) has an LLM write JSON patches",
+     "verdict": "ok",
+     "note": "LLM writes JSON ScorePatch operations applied deterministically (Sec 2.2)",
+     "fix": ""
+    },
+    {
+     "line": 780,
+     "sentence": "- Gao (2026). SeraEdit: Scoped and validated language-guided MusicXML editing. SoftwareX 36, 103158. doi:10.1016/j.softx.2026.103158.",
+     "verdict": "ok",
+     "note": "reference entry line; title, venue and DOI as recorded; the version of record itself was not readable",
+     "fix": ""
+    },
+    {
+     "line": 846,
+     "sentence": "- Wenhao Yang, Runzhi He, Minghui Zhou, Pengfei Gao, Dayi Lin, Qingwei Lin, et al. (2026). Characterizing and Detecting Unfaithful Work Reports by Coding Agents. arXiv preprint. doi:10.48550/arxiv.2611.25760; arXiv:2611.25760. **Preprint.**",
+     "verdict": "false_match",
+     "note": "Pengfei Gao in Yang et al. (2026), a different work",
+     "fix": ""
+    },
+    {
+     "line": 994,
+     "sentence": "full text (main body; some appendices were not read). SeraEdit (Gao 2026) we read from the author's deposit on Zenodo",
+     "verdict": "ok",
+     "note": "access statement; the claim that the abstract matches the published abstract cannot be checked from the cached file",
+     "fix": ""
+    },
+    {
+     "line": 1058,
+     "sentence": "**Edits.** SeraEdit (Gao 2026) has an LLM write JSON patch operations on an existing MusicXML score, which deterministic",
+     "verdict": "ok",
+     "note": "paper part (LLM writes JSON patch operations on an existing MusicXML score) supported; code-only claim not checked here",
+     "fix": ""
+    },
+    {
+     "line": 131,
+     "sentence": "SeraEdit binds each patch to a fingerprint of its source and refuses a mismatch, and it protects declared scopes per",
+     "verdict": "ok",
+     "note": "source binding and per-patch protected scopes (Sec 2.1, 2.2, Sec 3)",
+     "fix": ""
+    },
+    {
+     "line": 132,
+     "sentence": "Its R1 manuscript reports all 180 constructed invalid patches rejected, 3 of 20 valid controls also rejected, and 34 of 110 live-model tasks wrongly refused.",
+     "verdict": "minor",
+     "note": "omits that 180/180 holds only after a documented detector fix (abstract; Sec 3.2)",
+     "fix": "Its R1 manuscript reports all 180 constructed invalid patches rejected after one detector fix, 3 of 20 valid controls also rejected, and 34 of 110 live-model tasks wrongly refused."
+    },
+    {
+     "line": 180,
+     "sentence": "| SeraEdit (R1 manuscript) | Edits (JSON patches) | The LLM, applied deterministically | Rule path repeats; LLM path not replayed |",
+     "verdict": "ok",
+     "note": "table row: rule path replays identically (720 runs, Sec 3); live-model path only re-scored from saved responses (Sec 3.1)",
+     "fix": ""
+    },
+    {
+     "line": 670,
+     "sentence": "5. **X4** has one principal, sequential command-line edits and no false-refusal measure, which SeraEdit's R1 manuscript",
+     "verdict": "ok",
+     "note": "SeraEdit reports 34/110 erroneous refusals (Sec 3.1 table)",
+     "fix": ""
+    },
+    {
+     "line": 725,
+     "sentence": "5. Run the deferred tests (crash injection, traffic capture, originality screening), and check SeraEdit and M6(GPT)3",
+     "verdict": "ok",
+     "note": "future-work item; no claim about the source",
+     "fix": ""
+    },
+    {
+     "line": 1095,
+     "sentence": "SeraEdit covers the stale case, which our first draft left open. Each patch is bound to the score and to a SHA-256",
+     "verdict": "ok",
+     "note": "SHA-256 canonical source fingerprint, mismatch refused before change (Sec 2.1, Sec 3)",
+     "fix": ""
+    },
+    {
+     "line": 1099,
+     "sentence": "R1 manuscript reports a constructed-error study over 9 fault families and 20 scores in which all 180 invalid patches",
+     "verdict": "ok",
+     "note": "9 families x 20 sources = 180, all rejected after one detector fix (Sec 3.2); 20/20 per family is a stated derivation",
+     "fix": ""
+    },
+    {
+     "line": 1121,
+     "sentence": "SeraEdit reports constructed-error",
+     "verdict": "ok",
+     "note": "constructed-error study, erroneous refusals, same-reviewer task review (Sec 3, 3.1, 3.2)",
+     "fix": ""
+    },
+    {
+     "line": 1128,
+     "sentence": "Text2Score tests open-weight planners. Decomposer fine-tunes open Qwen3 models. SeraEdit states that local processing",
+     "verdict": "ok",
+     "note": "abstract and Sec 2.3: local processing supports offline use; optional remote models",
+     "fix": ""
+    },
+    {
+     "line": 1171,
+     "sentence": "| SeraEdit (R1 manuscript and code) | Edits (JSON patches on MusicXML); plan path in code only | The LLM, applied by deterministic operations | Rule path repeats identically; LLM path not replayed | Not described | Not described | Yes: source-fingerprint (stale) refusal, per-patch protected scopes, rollback; no persistent locks found | Constructed errors; false refusals measured | Offline local processing; no local LLM |",
+     "verdict": "ok",
+     "note": "appendix table row consistent with Sec 2-3; lock-state claim concerns code, not checked here",
+     "fix": ""
+    },
+    {
+     "line": 2100,
+     "sentence": "6. **No false-refusal measure.** We measured protection, not completion. SeraEdit's R1 manuscript reports measured",
+     "verdict": "ok",
+     "note": "34/110 and 3/20 match Sec 3.1 table and Sec 3.2",
+     "fix": ""
+    },
+    {
+     "line": 2131,
+     "sentence": "IteraSong, M6(GPT)3, SeraEdit, StruSpec or any other system in Table 1 was run. M6(GPT)3 reports a listening test",
+     "verdict": "ok",
+     "note": "no matched comparison; no claim about the source",
+     "fix": ""
+    },
+    {
+     "line": 2143,
+     "sentence": "transactional, stale-checked or scope-protected music editing (SeraEdit, IteraSong); not the first design in which",
+     "verdict": "ok",
+     "note": "SeraEdit has transactional, stale-checked, scope-protected editing (Sec 2.2, Sec 3)",
+     "fix": ""
+    },
+    {
+     "line": 2187,
+     "sentence": "10. Check the cited SeraEdit sections and numbers against the SoftwareX version of record, and the M6(GPT)3 plan",
+     "verdict": "ok",
+     "note": "future-work item; no claim about the source",
+     "fix": ""
+    }
+   ],
+   "not_cited": false,
+   "reference_entry": {
+    "line": 780,
+    "result": "ok",
+    "note": "author given by surname only, as other entries; version of record not readable"
+   },
+   "defects": [
+    {
+     "n": 1,
+     "field": "finding",
+     "line": null,
+     "severity": "major",
+     "current": "Each music-edit proposal is bound to a SHA-256 fingerprint of the score state it was made against, and a fingerprint mismatch is refused before any change is applied. In the constructed-fault study the stale-source family was detected with the designated error code in 20/20 cases.",
+     "problem": "'detected with the designated error code' is not in the cached R1 manuscript; the cached file gives only that all 180 invalid patches were rejected after a detector fix",
+     "fix": "Each music-edit proposal is bound to a SHA-256 fingerprint of the score state it was made against, and a fingerprint mismatch is refused before any change is applied. In the constructed-fault study all 180 invalid patches (nine families on 20 sources, including the stale-fingerprint family, so 20/20 stale cases) were rejected after one detector fix.",
+     "fix_kind": "replace_text",
+     "changes_counted": false
+    },
+    {
+     "n": 2,
+     "field": "locator",
+     "line": null,
+     "severity": "minor",
+     "current": "R1 manuscript Sec 2.1 (canonical SHA-256 source fingerprint), Sec 2.2 (source binding precedes cloning), Sec 3 (stale fingerprint rejects and rolls back the whole patch), Sec 3.2 (constructed-error families); VALIDATOR_DETECTION_REPORT.md table (stale_source 20/20)",
+     "problem": "cites VALIDATOR_DETECTION_REPORT.md, which is not in the cached full text",
+     "fix": "R1 manuscript Sec 2.1 (canonical SHA-256 source fingerprint), Sec 2.2 (source binding precedes cloning), Sec 3 (stale fingerprint rejects and rolls back the whole patch), Sec 3.2 (nine constructed-error families incl. stale fingerprint; all 180 invalid patches rejected after one detector fix)",
+     "fix_kind": "replace_locator",
+     "changes_counted": false
+    },
+    {
+     "n": 3,
+     "field": "music_domain",
+     "line": null,
+     "severity": "minor",
+     "current": "(missing)",
+     "problem": "music_domain is null although SeraEdit edits MusicXML scores; label error that does not affect counting",
+     "fix": "true",
+     "fix_kind": "replace_text",
+     "changes_counted": false
+    },
+    {
+     "n": 4,
+     "field": "manuscript",
+     "line": 132,
+     "severity": "minor",
+     "current": "Its R1 manuscript reports all 180 constructed invalid patches rejected, 3 of 20 valid controls also rejected, and 34 of 110 live-model tasks wrongly refused.",
+     "problem": "omits that 180/180 holds only after a documented detector fix (abstract; Sec 3.2)",
+     "fix": "Its R1 manuscript reports all 180 constructed invalid patches rejected after one detector fix, 3 of 20 valid controls also rejected, and 34 of 110 live-model tasks wrongly refused.",
+     "fix_kind": "replace_text",
+     "changes_counted": false
+    }
+   ],
+   "verdict": "major",
+   "changes_counted": false
+  },
+  {
+   "reason": "C07-R2",
+   "work_key": "url:jimgray.azurewebsites.net/papers/thetransactionconcept.pdf",
+   "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/gray1981.pdf",
+   "sha256_expected": "d1ea5a8e011ba6432f40fb5eaa7f9afdf665969a5b91cdf8037a235bbc7b3398",
+   "sha256_actual": "d1ea5a8e011ba6432f40fb5eaa7f9afdf665969a5b91cdf8037a235bbc7b3398",
+   "hash_ok": true,
+   "text_method": "pdftotext",
+   "identity": {
+    "result": "ok",
+    "note": "Tandem TR 81.3, Jim Gray, June 1981; states it appeared in VLDB 1981 (PDF p.1); matches record"
+   },
+   "locator": {
+    "result": "ok",
+    "pages": "PDF p.4 (printed p.2); PDF p.15 (printed p.13)",
+    "note": "atomic and durable definition on printed p.2 ('A general model of transactions'); deferral of real actions in Fig. 4 on printed p.13"
+   },
+   "numbers": [],
+   "quotes": [
+    {
+     "field": "counterevidence",
+     "text": "real",
+     "found": true,
+     "page": "2",
+     "note": "printed p.2: Real: once done, the action cannot be undone"
+    }
+   ],
+   "entailment": {
+    "result": "ok",
+    "note": "definition: all actions done (commit) or none of the effects survive (abort)"
+   },
+   "directness": {
+    "recorded": "indirect",
+    "result": "ok",
+    "note": "definitional"
+   },
+   "music_domain": {
+    "recorded": false,
+    "result": "ok",
+    "note": "record value is null; source is not music"
+   },
+   "manuscript": [],
+   "not_cited": true,
+   "reference_entry": {
+    "line": null,
+    "result": "absent",
+    "note": "not in References; consistent with not being cited"
+   },
+   "defects": [
+    {
+     "n": 1,
+     "field": "counterevidence",
+     "line": null,
+     "severity": "minor",
+     "current": "pp.1-2: 'real' actions cannot be undone and must be deferred until commit.",
+     "problem": "'must be deferred until commit' is on printed p.13 (Fig. 4), not pp.1-2; pp.1-2 only say real actions cannot be undone",
+     "fix": "TR p.2 and p.13 (Fig. 4): 'real' actions cannot be undone and must be deferred until commit.",
+     "fix_kind": "replace_text",
+     "changes_counted": false
+    }
+   ],
+   "verdict": "minor",
+   "changes_counted": false
+  },
+  {
+   "reason": "C07-R2",
+   "work_key": "doi:10.1145/289.291",
+   "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/haerder1983.pdf",
+   "sha256_expected": "13dc152edc43c749f094bef0d60d4faf5c9596406c2b39c8d3f57f818e207055",
+   "sha256_actual": "13dc152edc43c749f094bef0d60d4faf5c9596406c2b39c8d3f57f818e207055",
+   "hash_ok": true,
+   "text_method": "pdftotext",
+   "identity": {
+    "result": "ok",
+    "note": "Haerder and Reuter, ACM Computing Surveys 15(4), December 1983, title match"
+   },
+   "locator": {
+    "result": "ok",
+    "pages": "PDF p.3-4 (printed pp.289-290); PDF p.5-6 (printed pp.291-292)",
+    "note": "ACID with all-or-nothing atomicity on pp.289-290; Sec 1.3 begins p.291, transaction and global UNDO and CAD long transactions on p.292"
+   },
+   "numbers": [],
+   "quotes": [],
+   "entailment": {
+    "result": "ok",
+    "note": "recovery removes all effects of incomplete transactions, giving a transaction-consistent database (p.292)"
+   },
+   "directness": {
+    "recorded": "indirect",
+    "result": "ok",
+    "note": "definitional, database recovery"
+   },
+   "music_domain": {
+    "recorded": false,
+    "result": "ok",
+    "note": "record value is null; source is not music"
+   },
+   "manuscript": [
+    {
+     "line": 786,
+     "sentence": "- Theo Haerder and Andreas Reuter (1983). Principles of transaction-oriented database recovery. ACM Computing Surveys 15(4):287-317. doi:10.1145/289.291.",
+     "verdict": "ok",
+     "note": "reference entry line",
+     "fix": ""
+    },
+    {
+     "line": 980,
+     "sentence": "the device, file system, fsync handling and transaction scope behave as assumed (Haerder and Reuter 1983).",
+     "verdict": "ok",
+     "note": "recovery returns the most recent transaction-consistent state (p.292); the storage-stack proviso is the manuscript's own caveat, consistent with p.291 on failures outside recovery",
+     "fix": ""
+    }
+   ],
+   "not_cited": false,
+   "reference_entry": {
+    "line": 786,
+    "result": "ok",
+    "note": ""
+   },
+   "defects": [],
+   "verdict": "ok",
+   "changes_counted": false
+  },
+  {
+   "reason": "C07-R2",
+   "work_key": "doi:10.1016/j.softx.2026.103158",
+   "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/zenodo-23117392-seraedit_softwarex.md",
+   "sha256_expected": "a06d02d8bc5e025156643f476ef470579d17ba2ffcc49ca5e125dfc3496d5c91",
+   "sha256_actual": "a06d02d8bc5e025156643f476ef470579d17ba2ffcc49ca5e125dfc3496d5c91",
+   "hash_ok": true,
+   "text_method": "markdown_text",
+   "identity": {
+    "result": "ok",
+    "note": "title and author (Yuan Gao, Zhejiang Conservatory) match; cached file is the author's R1 manuscript (Markdown), as the record's venue and version state; 2026"
+   },
+   "locator": {
+    "result": "ok",
+    "pages": "Markdown, no page numbers; sections as headed",
+    "note": "Sec 2.2 pre-/post-apply checks and atomic execution; Sec 3 whole-patch rollback; Sec 3.2 183 rejected transactions retained fingerprints"
+   },
+   "numbers": [
+    {
+     "field": "finding",
+     "value": "183",
+     "found": true,
+     "page": "Sec 3.2",
+     "note": "all 183 rejected transactions retained their original fingerprints"
+    },
+    {
+     "field": "counterevidence",
+     "value": "3/20",
+     "found": true,
+     "page": "Sec 3.2",
+     "note": "three of 20 canonical-valid controls rejected"
+    }
+   ],
+   "quotes": [],
+   "entailment": {
+    "result": "ok",
+    "note": "every rejected case kept the original fingerprint (Sec 3.2)"
+   },
+   "directness": {
+    "recorded": "direct",
+    "result": "ok",
+    "note": "the source itself implements and measures the mechanism on scores"
+   },
+   "music_domain": {
+    "recorded": false,
+    "result": "defect",
+    "note": "record value is null; the source's material and task are music (MusicXML score editing), so it should be true"
+   },
+   "manuscript": [
+    {
+     "line": 72,
+     "sentence": "et al. 2026) and stale-source refusal for LLM-proposed score edits (Gao 2026) all exist. The remaining difference",
+     "verdict": "ok",
+     "note": "stale fingerprint refused before any change (Sec 2.2, Sec 3)",
+     "fix": ""
+    },
+    {
+     "line": 84,
+     "sentence": "full text. SeraEdit (Gao 2026) was read from",
+     "verdict": "ok",
+     "note": "statement of access: cached file is the R1 manuscript (Markdown)",
+     "fix": ""
+    },
+    {
+     "line": 116,
+     "sentence": "DAWZY (Elkins et al. 2025) route model requests to tools or scripts; SeraEdit (Gao 2026) has an LLM write JSON patches",
+     "verdict": "ok",
+     "note": "LLM writes JSON ScorePatch operations applied deterministically (Sec 2.2)",
+     "fix": ""
+    },
+    {
+     "line": 780,
+     "sentence": "- Gao (2026). SeraEdit: Scoped and validated language-guided MusicXML editing. SoftwareX 36, 103158. doi:10.1016/j.softx.2026.103158.",
+     "verdict": "ok",
+     "note": "reference entry line; title, venue and DOI as recorded; the version of record itself was not readable",
+     "fix": ""
+    },
+    {
+     "line": 846,
+     "sentence": "- Wenhao Yang, Runzhi He, Minghui Zhou, Pengfei Gao, Dayi Lin, Qingwei Lin, et al. (2026). Characterizing and Detecting Unfaithful Work Reports by Coding Agents. arXiv preprint. doi:10.48550/arxiv.2611.25760; arXiv:2611.25760. **Preprint.**",
+     "verdict": "false_match",
+     "note": "Pengfei Gao in Yang et al. (2026), a different work",
+     "fix": ""
+    },
+    {
+     "line": 994,
+     "sentence": "full text (main body; some appendices were not read). SeraEdit (Gao 2026) we read from the author's deposit on Zenodo",
+     "verdict": "ok",
+     "note": "access statement; the claim that the abstract matches the published abstract cannot be checked from the cached file",
+     "fix": ""
+    },
+    {
+     "line": 1058,
+     "sentence": "**Edits.** SeraEdit (Gao 2026) has an LLM write JSON patch operations on an existing MusicXML score, which deterministic",
+     "verdict": "ok",
+     "note": "paper part (LLM writes JSON patch operations on an existing MusicXML score) supported; code-only claim not checked here",
+     "fix": ""
+    },
+    {
+     "line": 1098,
+     "sentence": "back the whole patch. Commits are atomic, with rollback, undo and redo by revision, and user review before apply. The",
+     "verdict": "ok",
+     "note": "atomic execution, rollback, undo/redo, user review (Sec 2.2, Sec 3)",
+     "fix": ""
+    }
+   ],
+   "not_cited": false,
+   "reference_entry": {
+    "line": 780,
+    "result": "ok",
+    "note": ""
+   },
+   "defects": [
+    {
+     "n": 1,
+     "field": "music_domain",
+     "line": null,
+     "severity": "minor",
+     "current": "(missing)",
+     "problem": "music_domain is null although SeraEdit edits MusicXML scores; label error that does not affect counting",
+     "fix": "true",
+     "fix_kind": "replace_text",
+     "changes_counted": false
+    }
+   ],
+   "verdict": "minor",
+   "changes_counted": false
+  },
+  {
+   "reason": "C07-R2",
+   "work_key": "isbn:0-201-10715-5",
+   "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/bhg1987-chapter6.pdf",
+   "sha256_expected": "b08a2aa3f5cebfd07e1d8c2f30c5855295feffeedd589e6f27f77f2f8856e702",
+   "sha256_actual": "b08a2aa3f5cebfd07e1d8c2f30c5855295feffeedd589e6f27f77f2f8856e702",
+   "hash_ok": true,
+   "text_method": "pdftotext",
+   "identity": {
+    "result": "ok",
+    "note": "Chapter 6 'Centralized Recovery' of Bernstein, Hadzilacos and Goodman (Addison-Wesley 1987), author-hosted copy"
+   },
+   "locator": {
+    "result": "ok",
+    "pages": "PDF p.32-34 (printed pp.198-200); PDF p.35-39 (printed pp.201-205)",
+    "note": "intentions lists discarded on abort p.200; shadow version algorithm Comments A and D p.204-205; costs p.205"
+   },
+   "numbers": [],
+   "quotes": [],
+   "entailment": {
+    "result": "ok",
+    "note": "stable database never holds uncommitted values; always the last committed state (p.205)"
+   },
+   "directness": {
+    "recorded": "indirect",
+    "result": "ok",
+    "note": "textbook algorithms"
+   },
+   "music_domain": {
+    "recorded": false,
+    "result": "ok",
+    "note": "record value is null; source is not music"
+   },
+   "manuscript": [
+    {
+     "line": 759,
+     "sentence": "- Philip A. Bernstein, Vassos Hadzilacos and Nathan Goodman (1987). Concurrency Control and Recovery in Database Systems (Chapter 6, Centralized Recovery). Addison-Wesley, Reading MA (book; author-hosted free copy at Microsoft Research). https://www.microsoft.com/en-us/research/people/philbe/book/.",
+     "verdict": "ok",
+     "note": "reference entry line",
+     "fix": ""
+    },
+    {
+     "line": 2103,
+     "sentence": "state unchanged follows from deferred-update designs (Kung and Robinson 1981; Bernstein et al. 1987); it says",
+     "verdict": "ok",
+     "note": "deferred-update (no-undo) designs keep uncommitted updates out of the stable database (Sec 6.6-6.7)",
+     "fix": ""
+    }
+   ],
+   "not_cited": false,
+   "reference_entry": {
+    "line": 759,
+    "result": "ok",
+    "note": ""
+   },
+   "defects": [],
+   "verdict": "ok",
+   "changes_counted": false
+  },
+  {
+   "reason": "C07-R2",
+   "work_key": "doi:10.1145/319566.319567",
+   "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/kung1981.pdf",
+   "sha256_expected": "5bd2f2e7b2356de972e7e6bd19ebc229568dd7968bc01acc3583038003ce364e",
+   "sha256_actual": "5bd2f2e7b2356de972e7e6bd19ebc229568dd7968bc01acc3583038003ce364e",
+   "hash_ok": true,
+   "text_method": "pdftotext",
+   "identity": {
+    "result": "ok",
+    "note": "title, Kung and Robinson, ACM TODS 6(2):213-226, June 1981 match (PDF p.1)"
+   },
+   "locator": {
+    "result": "ok",
+    "pages": "PDF p.3 (printed p.215); PDF p.5 (printed p.217)",
+    "note": "local copies during read phase (p.215); write phase exchange and cleanup also on abort (p.217)"
+   },
+   "numbers": [],
+   "quotes": [],
+   "entailment": {
+    "result": "ok",
+    "note": "no global writes before successful validation (p.217)"
+   },
+   "directness": {
+    "recorded": "indirect",
+    "result": "ok",
+    "note": ""
+   },
+   "music_domain": {
+    "recorded": false,
+    "result": "ok",
+    "note": "record value is null; source is not music"
+   },
+   "manuscript": [
+    {
+     "line": 38,
+     "sentence": "commits, at the granularity checked (Kung and Robinson 1981; Berenson et al. 1995). These reasons motivate the",
+     "verdict": "ok",
+     "note": "optimistic validation at commit detects invalidated transactions only for the read/write sets it checks (Sec 3.1 p.218)",
+     "fix": ""
+    },
+    {
+     "line": 249,
+     "sentence": "validation detects invalidated proposals only at the granularity checked (Kung and Robinson 1981; Berenson et al.",
+     "verdict": "ok",
+     "note": "validation at commit, granularity of what is compared; consistent with Sec 3.1",
+     "fix": ""
+    },
+    {
+     "line": 801,
+     "sentence": "- H. T. Kung and John T. Robinson (1981). On optimistic methods for concurrency control. ACM Transactions on Database Systems 6(2):213-226. doi:10.1145/319566.319567.",
+     "verdict": "ok",
+     "note": "reference entry line; matches title, authors, venue, pages, DOI",
+     "fix": ""
+    },
+    {
+     "line": 971,
+     "sentence": "commits, but only at the granularity of what is checked, and it misses write skew (Kung and Robinson 1981; Berenson",
+     "verdict": "ok",
+     "note": "Kung part (commit-time validation) supported; write skew attributed jointly, supported by Berenson Sec 4.2",
+     "fix": ""
+    },
+    {
+     "line": 1308,
+     "sentence": "the granularity of what is checked (Kung and Robinson 1981; Berenson et al. 1995). Appendix C.4 gives the fuller",
+     "verdict": "ok",
+     "note": "supported by Sec 3.1 p.218",
+     "fix": ""
+    },
+    {
+     "line": 2103,
+     "sentence": "state unchanged follows from deferred-update designs (Kung and Robinson 1981; Bernstein et al. 1987); it says",
+     "verdict": "ok",
+     "note": "deferred update: writes go to local copies, made global only after validation (Sec 2 p.217)",
+     "fix": ""
+    }
+   ],
+   "not_cited": false,
+   "reference_entry": {
+    "line": 801,
+    "result": "ok",
+    "note": ""
+   },
+   "defects": [],
+   "verdict": "ok",
+   "changes_counted": false
+  },
+  {
+   "reason": "C07-R3",
+   "work_key": "url:cs.purdue.edu/homes/bb/cs542-20spr/readings/cc/granularity-locks.pdf",
+   "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/gray1976.pdf",
+   "sha256_expected": "034949a5a0e4c0ec7e273e677ab742b6377fd56d2a87cdfddbe2665b7977156f",
+   "sha256_actual": "034949a5a0e4c0ec7e273e677ab742b6377fd56d2a87cdfddbe2665b7977156f",
+   "hash_ok": true,
+   "text_method": "pdftotext",
+   "identity": {
+    "result": "ok",
+    "note": "Gray, Lorie, Putzolu, Traiger, in Nijssen (ed.), Modelling in Data Base Management Systems, North-Holland 1976, p.365 onward; the record's work_key spells the URL path 'cs542-20Spr' where the manifest has 'cs542-20spr'"
+   },
+   "locator": {
+    "result": "ok",
+    "pages": "PDF p.1-3 (printed pp.365-367)",
+    "note": "granularity trade-off p.365-366; Fig. 1 hierarchy and implicit locking of descendants p.366; S/X semantics p.367"
+   },
+   "numbers": [],
+   "quotes": [],
+   "entailment": {
+    "result": "ok",
+    "note": "exclusive or share lock on a node implicitly locks its descendants (p.366)"
+   },
+   "directness": {
+    "recorded": "indirect",
+    "result": "ok",
+    "note": "concurrency locks, not user-set locks; disclosed"
+   },
+   "music_domain": {
+    "recorded": false,
+    "result": "ok",
+    "note": "record value is null; source is not music"
+   },
+   "manuscript": [
+    {
+     "line": 975,
+     "sentence": "Locks on hierarchical units, such as a track over its notes, keep other actors from modifying the locked unit, and lock granularity sets the trade-off between protection and permitted edits (Gray et al. 1976).",
+     "verdict": "minor",
+     "note": "the source's trade-off is concurrency versus locking overhead, not protection versus permitted edits",
+     "fix": "Locks on hierarchical units, such as a track over its notes, keep other actors from modifying the locked unit, and lock granularity trades concurrency against locking overhead (Gray et al. 1976); by analogy, a coarser lock also refuses more permitted edits."
+    }
+   ],
+   "not_cited": false,
+   "reference_entry": {
+    "line": 783,
+    "result": "ok",
+    "note": ""
+   },
+   "defects": [
+    {
+     "n": 1,
+     "field": "manuscript",
+     "line": 975,
+     "severity": "minor",
+     "current": "Locks on hierarchical units, such as a track over its notes, keep other actors from modifying the locked unit, and lock granularity sets the trade-off between protection and permitted edits (Gray et al. 1976).",
+     "problem": "attributes a protection/permitted-edits trade-off to Gray et al.; the source states a concurrency/overhead trade-off (pp.365-366)",
+     "fix": "Locks on hierarchical units, such as a track over its notes, keep other actors from modifying the locked unit, and lock granularity trades concurrency against locking overhead (Gray et al. 1976); by analogy, a coarser lock also refuses more permitted edits.",
+     "fix_kind": "replace_text",
+     "changes_counted": false
+    }
+   ],
+   "verdict": "minor",
+   "changes_counted": false
+  },
+  {
+   "reason": "C07-R3",
+   "work_key": "doi:10.1145/192844.193011",
+   "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/greenberg1994.pdf",
+   "sha256_expected": "fe6dc79db0e23ed3f3d0d12fc80966d32046e3ebf6ae93a9e521508934ee955a",
+   "sha256_actual": "fe6dc79db0e23ed3f3d0d12fc80966d32046e3ebf6ae93a9e521508934ee955a",
+   "hash_ok": true,
+   "text_method": "pdftotext",
+   "identity": {
+    "result": "ok",
+    "note": "Greenberg and Marwood, CSCW 1994; author copy with cover page (PDF p.1)"
+   },
+   "locator": {
+    "result": "ok",
+    "pages": "PDF p.6 (section 'Groupware and Locking')",
+    "note": "grain size, coarse locks denied more often, SASSE selection lock; preceding section on conflicts being rare also on PDF p.6"
+   },
+   "numbers": [],
+   "quotes": [],
+   "entailment": {
+    "result": "ok",
+    "note": "grain size determines how much a lock manages and how closely people can work"
+   },
+   "directness": {
+    "recorded": "indirect",
+    "result": "ok",
+    "note": "groupware design analysis"
+   },
+   "music_domain": {
+    "recorded": false,
+    "result": "ok",
+    "note": "record value is null; source is not music"
+   },
+   "manuscript": [],
+   "not_cited": true,
+   "reference_entry": {
+    "line": null,
+    "result": "absent",
+    "note": "not in References; consistent with not being cited"
+   },
+   "defects": [],
+   "verdict": "ok",
+   "changes_counted": false
+  },
+  {
+   "reason": "C07-R3",
+   "work_key": "doi:10.1145/67544.66963",
+   "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/ellis1989.pdf",
+   "sha256_expected": "529b5cd8ada1e6fd4c297e149fa2d83bad46e886399886f94b5b64821b9fa73c",
+   "sha256_actual": "529b5cd8ada1e6fd4c297e149fa2d83bad46e886399886f94b5b64821b9fa73c",
+   "hash_ok": true,
+   "text_method": "pdftotext",
+   "identity": {
+    "result": "ok",
+    "note": "Ellis and Gibbs, SIGMOD 1989, printed p.401 on PDF p.3"
+   },
+   "locator": {
+    "result": "ok",
+    "pages": "PDF p.3 (printed p.401)",
+    "note": "Sec 2.2 is titled 'Other Approaches'; its 'Locking' paragraph names overhead, granularity and acquire/release timing"
+   },
+   "numbers": [],
+   "quotes": [],
+   "entailment": {
+    "result": "ok",
+    "note": "lock before modification; granularity problem named"
+   },
+   "directness": {
+    "recorded": "indirect",
+    "result": "ok",
+    "note": "argument, not measurement"
+   },
+   "music_domain": {
+    "recorded": false,
+    "result": "ok",
+    "note": "record value is null; source is not music"
+   },
+   "manuscript": [],
+   "not_cited": true,
+   "reference_entry": {
+    "line": null,
+    "result": "absent",
+    "note": "not in References; consistent with not being cited"
+   },
+   "defects": [],
+   "verdict": "ok",
+   "changes_counted": false
+  },
+  {
+   "reason": "C07-R4",
+   "work_key": "doi:10.1016/j.softx.2026.103158",
+   "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/zenodo-23117392-seraedit_softwarex.md",
+   "sha256_expected": "a06d02d8bc5e025156643f476ef470579d17ba2ffcc49ca5e125dfc3496d5c91",
+   "sha256_actual": "a06d02d8bc5e025156643f476ef470579d17ba2ffcc49ca5e125dfc3496d5c91",
+   "hash_ok": true,
+   "text_method": "markdown_text",
+   "identity": {
+    "result": "ok",
+    "note": "title and author (Yuan Gao, Zhejiang Conservatory) match; cached file is the author's R1 manuscript (Markdown), as the record's venue and version state; 2026"
+   },
+   "locator": {
+    "result": "ok",
+    "pages": "Markdown, no page numbers; sections as headed",
+    "note": "Sec 2.2 scopes; Sec 3 rollback; Sec 3.1 table (17/105, 18/92, 0/73)"
+   },
+   "numbers": [
+    {
+     "field": "finding",
+     "value": "110",
+     "found": true,
+     "page": "Sec 3.1",
+     "note": "executable tasks"
+    },
+    {
+     "field": "finding",
+     "value": "17 of 105",
+     "found": true,
+     "page": "Sec 3.1",
+     "note": "table"
+    },
+    {
+     "field": "finding",
+     "value": "18 of 92",
+     "found": true,
+     "page": "Sec 3.1",
+     "note": "table"
+    },
+    {
+     "field": "finding",
+     "value": "0 of 73",
+     "found": true,
+     "page": "Sec 3.1",
+     "note": "table"
+    },
+    {
+     "field": "finding",
+     "value": "34/110",
+     "found": true,
+     "page": "Sec 3.1",
+     "note": "table"
+    },
+    {
+     "field": "finding",
+     "value": "0/73",
+     "found": true,
+     "page": "Sec 3.1",
+     "note": "table"
+    },
+    {
+     "field": "finding",
+     "value": "32",
+     "found": true,
+     "page": "Sec 3.1",
+     "note": "derivation 105 - 73, stated in the record"
+    },
+    {
+     "field": "finding",
+     "value": "73 vs 105",
+     "found": true,
+     "page": "Sec 3.1",
+     "note": "produced scores, table"
+    },
+    {
+     "field": "counterevidence",
+     "value": "34/110",
+     "found": true,
+     "page": "Sec 3.1",
+     "note": "table"
+    }
+   ],
+   "quotes": [],
+   "entailment": {
+    "result": "ok",
+    "note": "leakage 17/105 and 18/92 versus 0/73 among produced scores, as qualified in the finding"
+   },
+   "directness": {
+    "recorded": "direct",
+    "result": "ok",
+    "note": "the source itself implements and measures the mechanism on scores"
+   },
+   "music_domain": {
+    "recorded": false,
+    "result": "defect",
+    "note": "record value is null; the source's material and task are music (MusicXML score editing), so it should be true"
+   },
+   "manuscript": [
+    {
+     "line": 72,
+     "sentence": "et al. 2026) and stale-source refusal for LLM-proposed score edits (Gao 2026) all exist. The remaining difference",
+     "verdict": "ok",
+     "note": "stale fingerprint refused before any change (Sec 2.2, Sec 3)",
+     "fix": ""
+    },
+    {
+     "line": 84,
+     "sentence": "full text. SeraEdit (Gao 2026) was read from",
+     "verdict": "ok",
+     "note": "statement of access: cached file is the R1 manuscript (Markdown)",
+     "fix": ""
+    },
+    {
+     "line": 116,
+     "sentence": "DAWZY (Elkins et al. 2025) route model requests to tools or scripts; SeraEdit (Gao 2026) has an LLM write JSON patches",
+     "verdict": "ok",
+     "note": "LLM writes JSON ScorePatch operations applied deterministically (Sec 2.2)",
+     "fix": ""
+    },
+    {
+     "line": 780,
+     "sentence": "- Gao (2026). SeraEdit: Scoped and validated language-guided MusicXML editing. SoftwareX 36, 103158. doi:10.1016/j.softx.2026.103158.",
+     "verdict": "ok",
+     "note": "reference entry line; title, venue and DOI as recorded; the version of record itself was not readable",
+     "fix": ""
+    },
+    {
+     "line": 846,
+     "sentence": "- Wenhao Yang, Runzhi He, Minghui Zhou, Pengfei Gao, Dayi Lin, Qingwei Lin, et al. (2026). Characterizing and Detecting Unfaithful Work Reports by Coding Agents. arXiv preprint. doi:10.48550/arxiv.2611.25760; arXiv:2611.25760. **Preprint.**",
+     "verdict": "false_match",
+     "note": "Pengfei Gao in Yang et al. (2026), a different work",
+     "fix": ""
+    },
+    {
+     "line": 994,
+     "sentence": "full text (main body; some appendices were not read). SeraEdit (Gao 2026) we read from the author's deposit on Zenodo",
+     "verdict": "ok",
+     "note": "access statement; the claim that the abstract matches the published abstract cannot be checked from the cached file",
+     "fix": ""
+    },
+    {
+     "line": 1058,
+     "sentence": "**Edits.** SeraEdit (Gao 2026) has an LLM write JSON patch operations on an existing MusicXML score, which deterministic",
+     "verdict": "ok",
+     "note": "paper part (LLM writes JSON patch operations on an existing MusicXML score) supported; code-only claim not checked here",
+     "fix": ""
+    },
+    {
+     "line": 1101,
+     "sentence": "It also reports that, with one live model on development tasks, the full SeraEdit pipeline changed no non-target content but erroneously refused 34 of 110 tasks.",
+     "verdict": "minor",
+     "note": "'changed no non-target content' drops that the 0 is among 73 produced scores; 32 fewer scores than full rewriting were produced (Sec 3.1 table)",
+     "fix": "It also reports that, with one live model on development tasks, none of the 73 scores the full SeraEdit pipeline produced had a measured non-target change, but the pipeline erroneously refused 34 of 110 executable tasks."
+    }
+   ],
+   "not_cited": false,
+   "reference_entry": {
+    "line": 780,
+    "result": "ok",
+    "note": ""
+   },
+   "defects": [
+    {
+     "n": 1,
+     "field": "music_domain",
+     "line": null,
+     "severity": "minor",
+     "current": "(missing)",
+     "problem": "music_domain is null although SeraEdit edits MusicXML scores; label error that does not affect counting",
+     "fix": "true",
+     "fix_kind": "replace_text",
+     "changes_counted": false
+    },
+    {
+     "n": 2,
+     "field": "manuscript",
+     "line": 1101,
+     "severity": "minor",
+     "current": "It also reports that, with one live model on development tasks, the full SeraEdit pipeline changed no non-target content but erroneously refused 34 of 110 tasks.",
+     "problem": "'changed no non-target content' drops that the zero is among the 73 scores produced (Sec 3.1 table); refused tasks produced no score",
+     "fix": "It also reports that, with one live model on development tasks, none of the 73 scores the full SeraEdit pipeline produced had a measured non-target change, but the pipeline erroneously refused 34 of 110 executable tasks.",
+     "fix_kind": "replace_text",
+     "changes_counted": false
+    }
+   ],
+   "verdict": "minor",
+   "changes_counted": false
+  },
+  {
+   "reason": "C07-R4",
+   "work_key": "doi:10.48550/arxiv.2609.34994",
+   "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/2609.34994.pdf",
+   "sha256_expected": "320272f3ce531ed02b6c59a259cb0e689e6ff97690be9f5ee4bc948b54db1afc",
+   "sha256_actual": "320272f3ce531ed02b6c59a259cb0e689e6ff97690be9f5ee4bc948b54db1afc",
+   "hash_ok": true,
+   "text_method": "pdftotext",
+   "identity": {
+    "result": "ok",
+    "note": "arXiv:2609.34994v1, four authors, title match; preprint, September 2026"
+   },
+   "locator": {
+    "result": "ok",
+    "pages": "PDF p.1; PDF pp.8-9 (printed pp.8-9)",
+    "note": "abstract; Sec 4.1 and Table 1 on p.9; inpainting preservation sentence on p.9"
+   },
+   "numbers": [
+    {
+     "field": "finding",
+     "value": "8,886",
+     "found": true,
+     "page": "9",
+     "note": "Sec 4.1 text after Table 1"
+    },
+    {
+     "field": "finding",
+     "value": "9,043",
+     "found": true,
+     "page": "9",
+     "note": ""
+    },
+    {
+     "field": "finding",
+     "value": "157",
+     "found": true,
+     "page": "9",
+     "note": "derivation 9,043 - 8,886"
+    },
+    {
+     "field": "finding",
+     "value": "1,168",
+     "found": true,
+     "page": "9",
+     "note": ""
+    },
+    {
+     "field": "finding",
+     "value": "1,230",
+     "found": true,
+     "page": "9",
+     "note": ""
+    },
+    {
+     "field": "entailment",
+     "value": "157 of 9,043",
+     "found": true,
+     "page": "9",
+     "note": "derivation"
+    },
+    {
+     "field": "entailment",
+     "value": "29.37%",
+     "found": true,
+     "page": "1",
+     "note": "abstract; 0.2937 on p.8"
+    },
+    {
+     "field": "entailment",
+     "value": ".79",
+     "found": true,
+     "page": "9",
+     "note": "Table 1 base compliance Inpaint + chords .7942"
+    },
+    {
+     "field": "entailment",
+     "value": ".69",
+     "found": true,
+     "page": "9",
+     "note": "Table 1 base compliance Melody inpainting .6944"
+    },
+    {
+     "field": "limitations",
+     "value": "8B",
+     "found": true,
+     "page": "1",
+     "note": "Llama 3.1 8B Instruct"
+    },
+    {
+     "field": "counterevidence",
+     "value": "98.3%",
+     "found": true,
+     "page": "9",
+     "note": "derivation 8,886 / 9,043 = 98.26%"
+    },
+    {
+     "field": "counterevidence",
+     "value": "8B",
+     "found": true,
+     "page": "1",
+     "note": ""
+    }
+   ],
+   "quotes": [],
+   "entailment": {
+    "result": "ok",
+    "note": "157 of 9,043 non-target bars changed even after LoRA adaptation"
+   },
+   "directness": {
+    "recorded": "direct",
+    "result": "ok",
+    "note": "source measures preservation of non-target bars"
+   },
+   "music_domain": {
+    "recorded": true,
+    "result": "ok",
+    "note": "Irish traditional ABC scores"
+   },
+   "manuscript": [
+    {
+     "line": 96,
+     "sentence": "(Liu and Tang 2026). An 8B model editing a persistent ABC score was admissible in 29.37% of 1,750 attempts (Fernandes",
+     "verdict": "ok",
+     "note": "refers to the unadapted base model (abstract, Sec 4.1); accurate in the paragraph about general-purpose LLMs",
+     "fix": ""
+    },
+    {
+     "line": 1016,
+     "sentence": "admissible to an operation checker in 29.37% of 1,750 attempts, partly through format failures (Fernandes et al.",
+     "verdict": "ok",
+     "note": "1,234 of 1,750 base attempts contain ABC, 514 reach a checker (Sec 4.1); 'partly through format failures' supported",
+     "fix": ""
+    }
+   ],
+   "not_cited": false,
+   "reference_entry": {
+    "line": 775,
+    "result": "ok",
+    "note": ""
+   },
+   "defects": [],
+   "verdict": "ok",
+   "changes_counted": false
+  },
+  {
+   "reason": "C07-R4",
+   "work_key": "doi:10.5281/zenodo.10265291",
+   "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2301.12525.pdf",
+   "sha256_expected": "aaeef272491b38cacc0edaf7738eb53413e97cabe89909fa36b3e3905b814d20",
+   "sha256_actual": "aaeef272491b38cacc0edaf7738eb53413e97cabe89909fa36b3e3905b814d20",
+   "hash_ok": true,
+   "text_method": "pdftotext",
+   "identity": {
+    "result": "ok",
+    "note": "arXiv:2301.12525v2 (14 Jul 2023) in ISMIR template, attribution to Proc. 24th ISMIR, Milan 2023 (PDF p.1); single author Malandro"
+   },
+   "locator": {
+    "result": "ok",
+    "pages": "PDF p.1; PDF pp.5-6; PDF p.6",
+    "note": "Sec 1; Table 1 and Sec 6; Sec 7 and Table 2"
+   },
+   "numbers": [
+    {
+     "field": "finding",
+     "value": "16 of 18",
+     "found": true,
+     "page": "6",
+     "note": "Sec 6"
+    },
+    {
+     "field": "finding",
+     "value": "p<0.01",
+     "found": true,
+     "page": "5",
+     "note": "Table 1 caption, Wilcoxon signed rank with Holm-Bonferroni"
+    },
+    {
+     "field": "finding",
+     "value": "25",
+     "found": true,
+     "page": "6",
+     "note": "Sec 7, 25 participants"
+    },
+    {
+     "field": "finding",
+     "value": "p<0.05",
+     "found": true,
+     "page": "6",
+     "note": "Sec 7"
+    }
+   ],
+   "quotes": [],
+   "entailment": {
+    "result": "ok",
+    "note": "user-selected track-measures regenerated, rest kept as context (Sec 1, Fig. 1)"
+   },
+   "directness": {
+    "recorded": "indirect",
+    "result": "ok",
+    "note": "preservation holds by construction, not measured"
+   },
+   "music_domain": {
+    "recorded": true,
+    "result": "ok",
+    "note": "multi-track MIDI infilling"
+   },
+   "manuscript": [],
+   "not_cited": true,
+   "reference_entry": {
+    "line": null,
+    "result": "absent",
+    "note": "not in References; consistent with not being cited"
+   },
+   "defects": [],
+   "verdict": "ok",
+   "changes_counted": false
+  },
+  {
+   "reason": "C07-R4",
+   "work_key": "arxiv:1612.01010",
+   "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-1612.01010.pdf",
+   "sha256_expected": "be2bf8c5ba8f11333367b0b4e20b214093ca0acee4e0e11aab5462a192d183d7",
+   "sha256_actual": "be2bf8c5ba8f11333367b0b4e20b214093ca0acee4e0e11aab5462a192d183d7",
+   "hash_ok": true,
+   "text_method": "pdftotext",
+   "identity": {
+    "result": "ok",
+    "note": "arXiv:1612.01010v2 with ICML 2017 PMLR 70 footer (PDF p.1); three authors, title match"
+   },
+   "locator": {
+    "result": "ok",
+    "pages": "PDF p.2; PDF p.7",
+    "note": "unary constraints in Sec 1 (p.2); Sec 4.1 rectangular-region plugin and Sec 5 (p.7)"
+   },
+   "numbers": [],
+   "quotes": [],
+   "entailment": {
+    "result": "ok",
+    "note": "regenerate a chord, bar or part while the rest stays as constraints (Sec 4.1)"
+   },
+   "directness": {
+    "recorded": "indirect",
+    "result": "ok",
+    "note": "mechanism shown, collateral change not measured"
+   },
+   "music_domain": {
+    "recorded": true,
+    "result": "ok",
+    "note": "Bach chorales"
+   },
+   "manuscript": [
+    {
+     "line": 152,
+     "sentence": "Hadjeres et al. (2017) on the effort such rule bases take. Three pre-LLM works state the property and its limits.",
+     "verdict": "ok",
+     "note": "Sec 1 p.1 reports, citing Ebcioglu, the considerable effort to generate the rule base",
+     "fix": ""
+    },
+    {
+     "line": 785,
+     "sentence": "- Gaëtan Hadjeres, François Pachet and Frank Nielsen (2017). DeepBach: a Steerable Model for Bach Chorales Generation. Proceedings of the 34th International Conference on Machine Learning (ICML), PMLR 70:1362-1371. arXiv:1612.01010.",
+     "verdict": "ok",
+     "note": "reference entry line",
+     "fix": ""
+    },
+    {
+     "line": 1145,
+     "sentence": "But see Hadjeres et al. (2017), who report, about an earlier rule-based chorale system (Ebcioğlu's), the effort such",
+     "verdict": "ok",
+     "note": "effort and limited Bach-likeness of Ebcioglu's system, second-hand as stated (Sec 1 p.1)",
+     "fix": ""
+    }
+   ],
+   "not_cited": false,
+   "reference_entry": {
+    "line": 785,
+    "result": "ok",
+    "note": ""
+   },
+   "defects": [],
+   "verdict": "ok",
+   "changes_counted": false
+  }
+ ],
+ "totals": {
+  "links": 16,
+  "ok": 9,
+  "minor": 6,
+  "major": 1,
+  "hash_failed": 0,
+  "changes_counted": 0,
+  "manuscript_checks": 63,
+  "manuscript_non_ok": 3
+ },
+ "engineering_opportunities": [
+  {
+   "title": "Measure false refusals of the whole-head stale check",
+   "sources": [
+    {
+     "work_key": "doi:10.1016/j.softx.2026.103158",
+     "locator": "R1 manuscript Sec 3.1 table (erroneous editing refusal 34/110)"
+    },
+    {
+     "work_key": "doi:10.1145/319566.319567",
+     "locator": "Sec 3.1 p.218 (validation on read/write sets)"
+    }
+   ],
+   "gap": "current code: not checked (manuscript says no stale-but-non-conflicting case and no false-refusal measure)",
+   "proposal": "Add a fixture suite of stale-but-disjoint proposals and report the refusal rate of the branch-head revision check against a per-unit read-set check."
+  },
+  {
+   "title": "Refusal reason codes classified by stage",
+   "sources": [
+    {
+     "work_key": "doi:10.1016/j.softx.2026.103158",
+     "locator": "R1 manuscript Sec 4 (rejections classified by stage)"
+    }
+   ],
+   "gap": "current code: not checked",
+   "proposal": "Return a typed refusal stage (stale base, lock, schema, scope) with every refused workspace commit and count them in run reports."
+  },
+  {
+   "title": "Hierarchical lock with intention marks for section notes",
+   "sources": [
+    {
+     "work_key": "url:cs.purdue.edu/homes/bb/cs542-20spr/readings/cc/granularity-locks.pdf",
+     "locator": "pp.366-367 (implicit locking of descendants, intention modes)"
+    }
+   ],
+   "gap": "current code: not checked (manuscript says a section lock compares only the section record, not the notes in its bars)",
+   "proposal": "Make a section lock implicitly cover the notes of its bars at commit, so envelope-level proposals that change them are refused."
+  }
+ ]
+}
