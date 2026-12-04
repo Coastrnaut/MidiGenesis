@@ -25,8 +25,8 @@ Consequences, stated plainly:
 - **Split before fitting**: variant % 4 == 3 is held-out (3 pieces per style), the rest calibration (9 per style).
   Bands are fitted on calibration values only; changing a held-out piece cannot move a band (test
   `heldOutDoesNotMoveBands`).
-- **Metrics**: all symbolic registered metrics (103 = 110 minus the 7 audio preview descriptors). Audio
-  descriptors are render-level and listed as `not_calibrated`.
+- **Metrics**: all symbolic registered metrics (the registry minus the 7 audio preview descriptors: 103 of 110 when
+  the summary below was measured, 111 of 118 now). Audio descriptors are render-level and listed as `not_calibrated`.
 - **Distribution** per (style, metric) over known calibration values: counts, min, max, mean, q10, q25, q50, q75,
   q90 (Hyndman and Fan 1996 definition 7, register S110). Unknown values are excluded and counted, never zero.
 - **Band** = [q10 - 0.02, q90 + 0.02] clamped to 0..1; fewer than 5 known values -> `insufficient` (no band;
