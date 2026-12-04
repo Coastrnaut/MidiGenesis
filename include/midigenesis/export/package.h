@@ -60,7 +60,9 @@ struct BundleOptions { bool renderAudio = true; bool includeVariations = true; b
                        std::string failAfterFile;  // test hook: simulate a failure after writing this file
                        analysis::WeightProfile weights;
                        const SynthBackend* audioBackend = nullptr; };  // MG-294: nullptr = original oscillator
-struct BundleResult { std::string directory; std::vector<std::string> files; std::string manifestSha256; };
+// midiRewritten: SmfExportReport::describe() of full_composition.mid, one line per same-key overlap the SMF v2 writer
+// rewrote (research mismatch item 10, never silent; the per-track files carry the same notes). Callers show or log it.
+struct BundleResult { std::string directory; std::vector<std::string> files; std::string manifestSha256; std::vector<std::string> midiRewritten; };
 Result<BundleResult> exportBundle(const Composition& c, const gen::ComposeRequest* request, const std::string& parentDir, const std::string& name, const BundleOptions& opt);
 
 // ---------------- MG-106 reproducibility ----------------

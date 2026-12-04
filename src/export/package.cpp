@@ -495,7 +495,8 @@ Result<BundleResult> exportBundle(const Composition& c, const gen::ComposeReques
     };
     auto writeText = [&](const std::string& rel, const std::string& text) { return writeBytes(rel, std::vector<std::uint8_t>(text.begin(), text.end())); };
 #define MG_TRY(expr) do { auto _st = (expr); if (!_st) { cleanup(); return _st.error(); } } while (0)
-    MG_TRY(writeBytes("full_composition.mid", midi::writeSmf(midi::compositionToSmf(c))));
+    midi::SmfExportReport midiReport;
+    MG_TRY(writeBytes("full_composition.mid", midi::writeSmf(midi::compositionToSmf(c, midi::SmfExportVersion::V2, &midiReport))));
     Json chords = Json::array();
     for (const auto& ch : c.chords) { Json e = Json::object(); e["start"] = static_cast<std::int64_t>(ch.start); e["duration"] = static_cast<std::int64_t>(ch.duration); e["symbol"] = ch.symbol; e["roman"] = ch.roman; chords.push(e); }
     Json chordDoc = Json::object(); chordDoc["key"] = theory::spellPitchClass(c.key.tonic, false) + " " + c.key.scale; chordDoc["ppq"] = c.timeMap.ppq(); chordDoc["chords"] = chords;
@@ -586,7 +587,7 @@ Result<BundleResult> exportBundle(const Composition& c, const gen::ComposeReques
     }
     if (hadOld) fs::remove_all(old, ec);
     written.push_back("manifest.json");
-    return BundleResult{pathToUtf8(finalDir), written, sha256Hex(manText)};
+    return BundleResult{pathToUtf8(finalDir), written, sha256Hex(manText), midiReport.describe()};
 }
 
 }  // namespace mg::exporter

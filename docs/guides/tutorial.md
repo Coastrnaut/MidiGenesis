@@ -73,7 +73,10 @@ $ midigenesis reproduce Composition_cli/generation_settings.json
 identical: identical canonical MIDI
 ```
 
-Add `--no-audio` to skip `preview.wav`. Bundle contents: `full_composition.mid`, `tracks\NN_<role>.mid` (one file
+Add `--no-audio` to skip `preview.wav`. When notes of the same key overlap on a track, the MIDI writer (SMF export
+version 2) ends the earlier note one tick before the restart in the written file; `export` lists every such rewrite in
+`full_composition.mid` on a `midi_rewritten:` line (track, key, note ids and the old and new ticks), so the
+difference from the stored score is never silent. Bundle contents: `full_composition.mid`, `tracks\NN_<role>.mid` (one file
 per track, all with the same tempo map), `variations\` (alternative melody, bass and arrangement), `score.musicxml`,
 `preview.wav`, `composition.json`, `chord_progression.json`, `musical_structure.json`, `quality_report.json`,
 `generation_settings.json` and `manifest.json` (SHA-256 of every file). The independent oracle `oracle.cli_bundle`
