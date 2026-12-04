@@ -1,0 +1,121 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-8/build/windows-msvc
+    Start 921: mgl.r6_decompile_overlap_lossless
+    Start 922: mgl.decompile
+1/2 Test #921: mgl.r6_decompile_overlap_lossless ...***Failed  Required regular expression not found. Regex=[mgl_r6_decompile_overlap_check: OK
+]  0.13 sec
+FAIL planted: one mgl.decompile.overlap iff notes moved
+/tracks/0/notes/1: warning mgl.decompile.overlap: 7 same-pitch overlapping note(s) were dropped (invalid in MIDI) (hint: shorten the earlier note) [/tracks/0/notes/1]
+: overlapDiags == (o.moved > 0 ? 1u : 0u) (C:\GIT\MidiGenesis\.claude\worktrees\slot-8\tests\core_standalone\mgl_r6_decompile_overlap_check.cpp:164)
+FAIL planted: overlap is a note: d->severity == mgl::Severity::Note (C:\GIT\MidiGenesis\.claude\worktrees\slot-8\tests\core_standalone\mgl_r6_decompile_overlap_check.cpp:166)
+FAIL planted: overlap count 7 same-pitch overlapping note(s) were dropped (invalid in MIDI): d->message.rfind(std::to_string(o.moved) + " ", 0) == 0 (C:\GIT\MidiGenesis\.claude\worktrees\slot-8\tests\core_standalone\mgl_r6_decompile_overlap_check.cpp:167)
+FAIL planted: overlap message does not say dropped: 7 same-pitch overlapping note(s) were dropped (invalid in MIDI): d->message.find("dropped") == std::string::npos (C:\GIT\MidiGenesis\.claude\worktrees\slot-8\tests\core_standalone\mgl_r6_decompile_overlap_check.cpp:168)
+FAIL planted: lossless roundtrip differs
+want:
+ppq 480 key 0 major
+tempos 0:500000
+meters 0:4/4
+sections [0+4 verse 0.5 0.4]
+chords
+track 0 role 3 ch 0 prog 81 notes 12 controls 2 (0,960,60,100,0) (480,480,60,90,0) (1920,240,62,70,0) (1920,480,62,80,0) (2880,240,60,50,0) (3840,1920,64,90,0) (4320,240,64,60,1) (5760,960,67,100,0) (5880,960,67,90,0) (6000,480,67,80,3) (7200,240,65,70,0) (7200,240,65,70,0)
+track 1 role 4 ch 3 prog 0 notes 1 controls 0 (0,480,48,60,0)
+track 2 role 1 ch 1 prog 33 notes 2 controls 0 (0,1920,36,90,0) (960,960,36,80,0)
+track 3 role 4 ch 2 prog 89 notes 2 controls 0 (0,3840,60,50,0) (3840,3840,64,50,0)
+got:
+ppq 480 key 0 major
+tempos 0:500000
+meters 0:4/4
+sections [0+4 verse 0.5 0.4]
+chords
+track 0 role 3 ch 0 prog 81 notes 6 controls 2 (0,960,60,100,0) (1920,480,62,80,0) (2880,240,60,50,0) (3840,1920,64,90,0) (5760,960,67,100,0) (7200,240,65,70,0)
+track 1 role 4 ch 3 prog 0 notes 1 controls 0 (0,480,48,60,0)
+track 2 role 1 ch 1 prog 33 notes 1 controls 0 (0,1920,36,90,0)
+track 3 role 4 ch 2 prog 89 notes 2 controls 0 (0,3840,60,50,0) (3840,3840,64,50,0): want == got (C:\GIT\MidiGenesis\.claude\worktrees\slot-8\tests\core_standalone\mgl_r6_decompile_overlap_check.cpp:177)
+FAIL planted: note count 10 vs 17: noteCount(o.folded) == noteCount(c) (C:\GIT\MidiGenesis\.claude\worktrees\slot-8\tests\core_standalone\mgl_r6_decompile_overlap_check.cpp:178)
+FAIL planted: lane names and owners: o->result.overflowLanes == lanes (C:\GIT\MidiGenesis\.claude\worktrees\slot-8\tests\core_standalone\mgl_r6_decompile_overlap_check.cpp:218)
+FAIL planted: 7 notes moved, got 0: o->moved == 7 (C:\GIT\MidiGenesis\.claude\worktrees\slot-8\tests\core_standalone\mgl_r6_decompile_overlap_check.cpp:220)
+FAIL local-llm-tools_P012_2026.mgl: one mgl.decompile.overlap iff notes moved
+/tracks/0/notes/2: warning mgl.decompile.overlap: 3 same-pitch overlapping note(s) were dropped (invalid in MIDI) (hint: shorten the earlier note) [/tracks/0/notes/2]
+/tracks/0/engine: note mgl.decompile.engine: 5 recorded engine(s) are not re-run; their notes are kept exactly (hint: add ENGINE to regenerate a track) [/tracks/0/engine]
+/metadata: note mgl.decompile.metadata: 3 metadata entr(ies) are not carried by the plan [/metadata]
+: overlapDiags == (o.moved > 0 ? 1u : 0u) (C:\GIT\MidiGenesis\.claude\worktrees\slot-8\tests\core_standalone\mgl_r6_decompile_overlap_check.cpp:164)
+FAIL local-llm-tools_P012_2026.mgl: overlap is a note: d->severity == mgl::Severity::Note (C:\GIT\MidiGenesis\.claude\worktrees\slot-8\tests\core_standalone\mgl_r6_decompile_overlap_check.cpp:166)
+FAIL local-llm-tools_P012_2026.mgl: overlap count 3 same-pitch overlapping note(s) were dropped (invalid in MIDI): d->message.rfind(std::to_string(o.moved) + " ", 0) == 0 (C:\GIT\MidiGenesis\.claude\worktrees\slot-8\tests\core_standalone\mgl_r6_decompile_overlap_check.cpp:167)
+FAIL local-llm-tools_P012_2026.mgl: overlap message does not say dropped: 3 same-pitch overlapping note(s) were dropped (invalid in MIDI): d->message.find("dropped") == std::string::npos (C:\GIT\MidiGenesis\.claude\worktrees\slot-8\tests\core_standalone\mgl_r6_decompile_overlap_check.cpp:168)
+FAIL local-llm-tools_P012_2026.mgl: lossless roundtrip differs
+want:
+ppq 480 key 6 minor
+tempos 0:666667
+meters 0:4/4
+sections [0+8 intro 0.2 0.5] [8+16 verse 0.4 0.5] [24+16 chorus 0.65 0.5] [40+8 outro 0.25 0.5]
+chords [0+1920 F#m r6 b-1] [1920+1920 D r2 b-1] [3840+1920 A r9 b-1] [5760+1920 E r4 b-1] [7680+1920 F#m r6 b-1] [9600+1920 C#m r1 b-1] [11520+1920 B r11 b-1] [13440+1920 E r4 b-1] [15360+1920 F#m r6 b-1] [17280+1920 D r2 b-1] [19200+1920 A r9 b-1] [21120+1920 E r4 b-1] [23040+1920 F#m r6 b-1] [24960+1920 C#m r1 b-1] [26880+1920 B r11 b-1] [28800+1920 E r4 b-1] [30720+1920 F#m r6 b-1] [32640+1920 D r2 b-1] [34560+1920 A r9 b-1] [36480+1920 E r4 b-1] [38400+1920 F#m r6 b-1] [40320+1920 C#m r1 b-1] [42240+1920 B r11 b-1] [44160+1920 E r4 b-1] [46080+1920 F#m r6 b-1] [48000+1920 D r2 b-1] [49920+1920 A r9 b-1] [51840+1920 E r4 b-1] [53760+1920 F#m r6 b-1] [55680+1920 C#m r1 b-1] [57600+1920 B r11 b-1] [59520+1920 E r4 b-1] [61440+1920 F#m r6 b-1] [63360+1920 D r2 b-1] [65280+1920 A r9 b-1] [67200+1920 E r4 b-1] [69120+1920 F#m r6 b-1] [71040+1920 C#m r1 b-1] [72960+1920 B r11 b-1] [74880+1920 E r4 b-1] [76800+1920 F#m r6 b-1] [78720+1920 D r2 b-1] [80640+1920 A r9 b-1] [82560+1920 E r4 b-1] [84480+1920 F#m r6 b-1] [86400+1920 C#m r1 b-1] [88320+1920 B r11 b-1] [90240+1920 E r4 b-1]
+track 0 role 4 ch 0 prog 89 notes 31 controls 0 (0,15360,54,50,0) (0,15360,61,42,0) (1440,960,61,40,0) (7680,7680,66,59,0) (8640,960,62,47,0) (11520,960,62,40,0) (15360,15360,54,50,0) (15360,15360,61,42,0) (15360,7680,66,53,0) (16320,960,62,46,0) (22080,960,61,55,0) (23040,7680,66,52,0) ...
+track 1 role 1 ch 1 prog 38 notes 30 controls 0 (0,7680,30,55,0) (0,7680,37,48,0) (7680,7680,30,58,0) (7680,7680,37,51,0) (7680,7680,42,42,0) (15360,7680,30,55,0) (15360,7680,37,48,0) (23040,7680,30,55,0) (23040,7680,37,48,0) (23040,7680,42,40,0) (30720,7680,30,55,0) (30720,7680,37,48,0) ...
+track 2 role 1 ch 2 prog 38 notes 114 controls 0 (720,225,30,90,0) (1440,225,30,80,0) (2160,225,30,84,0) (3120,225,30,87,0) (3840,225,30,89,0) (4560,225,30,83,0) (5520,225,30,94,0) (6240,225,30,91,0) (6960,225,30,84,0) (7920,225,30,88,0) (8640,225,30,95,0) (9360,225,30,92,0) ...
+track 3 role 0 ch 9 prog 0 notes 47 controls 0 (16800,60,51,56,0) (18720,60,51,56,0) (20160,60,51,60,0) (22080,60,51,63,0) (23520,60,51,56,0) (25440,60,51,63,0) (26880,60,51,61,0) (28800,60,51,56,0) (30720,60,36,111,0) (32640,60,36,105,0) (34080,60,51,60,0) (36000,60,51,57,0) ...
+track 4 role 3 ch 3 prog 81 notes 56 controls 0 (14880,480,90,55,0) (16800,120,97,80,0) (18480,120,90,80,0) (20760,240,93,80,0) (22320,480,88,80,0) (24480,120,97,80,0) (26040,240,88,80,0) (28080,120,87,80,0) (29640,240,88,80,0) (31200,480,97,80,0) (33840,120,93,80,0) (35160,120,97,80,0) ...
+got:
+ppq 480 key 6 minor
+tempos 0:666667
+meters 0:4/4
+sections [0+8 intro 0.2 0.5] [8+16 verse 0.4 0.5] [24+16 chorus 0.65 0.5] [40+8 outro 0.25 0.5]
+chords [0+1920 F#m r6 b-1] [1920+1920 D r2 b-1] [3840+1920 A r9 b-1] [5760+1920 E r4 b-1] [7680+1920 F#m r6 b-1] [9600+1920 C#m r1 b-1] [11520+1920 B r11 b-1] [13440+1920 E r4 b-1] [15360+1920 F#m r6 b-1] [17280+1920 D r2 b-1] [19200+1920 A r9 b-1] [21120+1920 E r4 b-1] [23040+1920 F#m r6 b-1] [24960+1920 C#m r1 b-1] [26880+1920 B r11 b-1] [28800+1920 E r4 b-1] [30720+1920 F#m r6 b-1] [32640+1920 D r2 b-1] [34560+1920 A r9 b-1] [36480+1920 E r4 b-1] [38400+1920 F#m r6 b-1] [40320+1920 C#m r1 b-1] [42240+1920 B r11 b-1] [44160+1920 E r4 b-1] [46080+1920 F#m r6 b-1] [48000+1920 D r2 b-1] [49920+1920 A r9 b-1] [51840+1920 E r4 b-1] [53760+1920 F#m r6 b-1] [55680+1920 C#m r1 b-1] [57600+1920 B r11 b-1] [59520+1920 E r4 b-1] [61440+1920 F#m r6 b-1] [63360+1920 D r2 b-1] [65280+1920 A r9 b-1] [67200+1920 E r4 b-1] [69120+1920 F#m r6 b-1] [71040+1920 C#m r1 b-1] [72960+1920 B r11 b-1] [74880+1920 E r4 b-1] [76800+1920 F#m r6 b-1] [78720+1920 D r2 b-1] [80640+1920 A r9 b-1] [82560+1920 E r4 b-1] [84480+1920 F#m r6 b-1] [86400+1920 C#m r1 b-1] [88320+1920 B r11 b-1] [90240+1920 E r4 b-1]
+track 0 role 4 ch 0 prog 89 notes 28 controls 0 (0,15360,54,50,0) (0,15360,61,42,0) (7680,7680,66,59,0) (8640,960,62,47,0) (11520,960,62,40,0) (15360,15360,54,50,0) (15360,15360,61,42,0) (15360,7680,66,53,0) (16320,960,62,46,0) (23040,7680,66,52,0) (30720,15360,54,50,0) (30720,15360,61,42,0) ...
+track 1 role 1 ch 1 prog 38 notes 30 controls 0 (0,7680,30,55,0) (0,7680,37,48,0) (7680,7680,30,58,0) (7680,7680,37,51,0) (7680,7680,42,42,0) (15360,7680,30,55,0) (15360,7680,37,48,0) (23040,7680,30,55,0) (23040,7680,37,48,0) (23040,7680,42,40,0) (30720,7680,30,55,0) (30720,7680,37,48,0) ...
+track 2 role 1 ch 2 prog 38 notes 114 controls 0 (720,225,30,90,0) (1440,225,30,80,0) (2160,225,30,84,0) (3120,225,30,87,0) (3840,225,30,89,0) (4560,225,30,83,0) (5520,225,30,94,0) (6240,225,30,91,0) (6960,225,30,84,0) (7920,225,30,88,0) (8640,225,30,95,0) (9360,225,30,92,0) ...
+track 3 role 0 ch 9 prog 0 notes 47 controls 0 (16800,60,51,56,0) (18720,60,51,56,0) (20160,60,51,60,0) (22080,60,51,63,0) (23520,60,51,56,0) (25440,60,51,63,0) (26880,60,51,61,0) (28800,60,51,56,0) (30720,60,36,111,0) (32640,60,36,105,0) (34080,60,51,60,0) (36000,60,51,57,0) ...
+track 4 role 3 ch 3 prog 81 notes 56 controls 0 (14880,480,90,55,0) (16800,120,97,80,0) (18480,120,90,80,0) (20760,240,93,80,0) (22320,480,88,80,0) (24480,120,97,80,0) (26040,240,88,80,0) (28080,120,87,80,0) (29640,240,88,80,0) (31200,480,97,80,0) (33840,120,93,80,0) (35160,120,97,80,0) ...: want == got (C:\GIT\MidiGenesis\.claude\worktrees\slot-8\tests\core_standalone\mgl_r6_decompile_overlap_check.cpp:177)
+FAIL local-llm-tools_P012_2026.mgl: note count 275 vs 278: noteCount(o.folded) == noteCount(c) (C:\GIT\MidiGenesis\.claude\worktrees\slot-8\tests\core_standalone\mgl_r6_decompile_overlap_check.cpp:178)
+FAIL local-llm-tools_P012_2026.mgl: notes moved to lanes: o->moved > 0 (C:\GIT\MidiGenesis\.claude\worktrees\slot-8\tests\core_standalone\mgl_r6_decompile_overlap_check.cpp:252)
+FAIL local-llm-tools_P025_7.mgl: one mgl.decompile.overlap iff notes moved
+/tracks/3/notes/4: warning mgl.decompile.overlap: 5 same-pitch overlapping note(s) were dropped (invalid in MIDI) (hint: shorten the earlier note) [/tracks/3/notes/4]
+/motifs/0: note mgl.decompile.motif: 97 motif definition(s) or motif tag(s) are not carried by the plan [/motifs/0]
+/tracks/0/engine: note mgl.decompile.engine: 4 recorded engine(s) are not re-run; their notes are kept exactly (hint: add ENGINE to regenerate a track) [/tracks/0/engine]
+/metadata: note mgl.decompile.metadata: 3 metadata entr(ies) are not carried by the plan [/metadata]
+: overlapDiags == (o.moved > 0 ? 1u : 0u) (C:\GIT\MidiGenesis\.claude\worktrees\slot-8\tests\core_standalone\mgl_r6_decompile_overlap_check.cpp:164)
+FAIL local-llm-tools_P025_7.mgl: overlap is a note: d->severity == mgl::Severity::Note (C:\GIT\MidiGenesis\.claude\worktrees\slot-8\tests\core_standalone\mgl_r6_decompile_overlap_check.cpp:166)
+FAIL local-llm-tools_P025_7.mgl: overlap count 5 same-pitch overlapping note(s) were dropped (invalid in MIDI): d->message.rfind(std::to_string(o.moved) + " ", 0) == 0 (C:\GIT\MidiGenesis\.claude\worktrees\slot-8\tests\core_standalone\mgl_r6_decompile_overlap_check.cpp:167)
+FAIL local-llm-tools_P025_7.mgl: overlap message does not say dropped: 5 same-pitch overlapping note(s) were dropped (invalid in MIDI): d->message.find("dropped") == std::string::npos (C:\GIT\MidiGenesis\.claude\worktrees\slot-8\tests\core_standalone\mgl_r6_decompile_overlap_check.cpp:168)
+FAIL local-llm-tools_P025_7.mgl: lossless roundtrip differs
+want:
+ppq 480 key 5 minor
+tempos 0:600000
+meters 0:4/4
+sections [0+8 intro 0.2 0.5] [8+16 verse 0.6 0.5] [24+16 chorus 0.85 0.5] [40+8 bridge 0.5 0.5] [48+8 chorus 0.95 0.5] [56+8 outro 0.35 0.5]
+chords [0+1920 Fm r5 b-1] [1920+1920 Ab r8 b-1] [3840+1920 Db r1 b-1] [5760+1920 Eb r3 b-1] [7680+1920 Fm r5 b-1] [9600+1920 Ab r8 b-1] [11520+1920 Db r1 b-1] [13440+1920 Eb r3 b-1] [15360+1920 Fm r5 b-1] [17280+1920 Ab r8 b-1] [19200+1920 Db r1 b-1] [21120+1920 Eb r3 b-1] [23040+1920 Fm r5 b-1] [24960+1920 Ab r8 b-1] [26880+1920 Db r1 b-1] [28800+1920 Eb r3 b-1] [30720+1920 Fm r5 b-1] [32640+1920 Ab r8 b-1] [34560+1920 Db r1 b-1] [36480+1920 Eb r3 b-1] [38400+1920 Fm r5 b-1] [40320+1920 Ab r8 b-1] [42240+1920 Db r1 b-1] [44160+1920 Eb r3 b-1] [46080+1920 Fm r5 b-1] [48000+1920 Ab r8 b-1] [49920+1920 Eb r3 b-1] [51840+1920 Db r1 b-1] [53760+1920 Fm r5 b-1] [55680+1920 Ab r8 b-1] [57600+1920 Eb r3 b-1] [59520+1920 Db r1 b-1] [61440+1920 Fm r5 b-1] [63360+1920 Ab r8 b-1] [65280+1920 Eb r3 b-1] [67200+1920 Db r1 b-1] [69120+1920 Fm r5 b-1] [71040+1920 Ab r8 b-1] [72960+1920 Eb r3 b-1] [74880+1920 Db r1 b-1] [76800+1920 Fm r5 b-1] [78720+1920 Eb r3 b-1] [80640+1920 Ab r8 b-1] [82560+1920 Db r1 b-1] [84480+1920 Fm r5 b-1] [86400+1920 Eb r3 b-1] [88320+1920 Ab r8 b-1] [90240+1920 Db r1 b-1] [92160+1920 Fm r5 b-1] [94080+1920 Ab r8 b-1] [96000+1920 Eb r3 b-1] [97920+1920 Db r1 b-1] [99840+1920 Fm r5 b-1] [101760+1920 Ab r8 b-1] [103680+1920 Eb r3 b-1] [105600+1920 Db r1 b-1] [107520+1920 Fm r5 b-1] [109440+1920 Ab r8 b-1] [111360+1920 Db r1 b-1] [113280+1920 Fm r5 b-1] [115200+1920 Fm r5 b-1] [117120+1920 Ab r8 b-1] [119040+1920 Db r1 b-1] [120960+1920 Fm r5 b-1]
+track 0 role 0 ch 9 prog 0 notes 1197 controls 0 (15360,60,36,123,0) (15360,60,49,110,0) (15480,60,42,80,0) (15600,60,42,80,0) (15720,60,42,79,0) (15840,60,36,120,0) (15840,60,39,119,0) (15960,60,42,76,0) (16080,60,42,92,0) (16080,60,46,84,0) (16200,60,42,67,0) (16320,60,36,122,0) ...
+track 1 role 1 ch 0 prog 33 notes 512 controls 0 (0,225,41,100,0) (240,225,32,80,0) (480,225,36,80,0) (720,225,41,81,0) (960,225,32,81,0) (1200,225,36,81,0) (1440,225,41,81,0) (1680,225,32,82,0) (1920,225,32,102,0) (2160,225,36,82,0) (2400,225,39,82,0) (2640,225,32,82,0) ...
+track 2 role 6 ch 1 prog 81 notes 960 controls 0 (0,36,41,95,0) (120,36,44,78,0) (240,36,48,78,0) (360,36,44,78,0) (480,36,41,96,0) (600,36,44,79,0) (720,36,48,79,0) (840,36,44,79,0) (960,36,41,96,0) (1080,36,44,79,0) (1200,36,48,79,0) (1320,36,44,79,0) ...
+track 3 role 4 ch 2 prog 89 notes 301 controls 0 (0,1920,36,59,0) (0,1920,56,54,0) (0,1920,68,57,0) (0,1920,89,60,0) (960,960,89,45,0) (1920,1920,36,55,0) (1920,1920,56,63,0) (1920,1920,68,62,0) (1920,1920,75,65,0) (2880,960,80,46,0) (3840,1920,37,61,0) (3840,1920,56,57,0) ...
+track 4 role 3 ch 3 prog 81 notes 64 controls 0 (46080,480,72,90,0) (46560,480,77,90,0) (47040,480,72,90,0) (47520,480,68,90,0) (48000,480,70,90,0) (48480,480,72,90,0) (48960,480,77,90,0) (49440,480,75,90,0) (49920,480,72,90,0) (50400,480,77,90,0) (50880,480,72,90,0) (51360,480,68,90,0) ...
+track 5 role 3 ch 4 prog 81 notes 32 controls 0 (92160,480,72,90,0) (92640,480,77,90,0) (93120,480,72,90,0) (93600,480,68,90,0) (94080,480,70,90,0) (94560,480,72,90,0) (95040,480,77,90,0) (95520,480,75,90,0) (96000,480,72,90,0) (96480,480,77,90,0) (96960,480,72,90,0) (97440,480,68,90,0) ...
+got:
+ppq 480 key 5 minor
+tempos 0:600000
+meters 0:4/4
+sections [0+8 intro 0.2 0.5] [8+16 verse 0.6 0.5] [24+16 chorus 0.85 0.5] [40+8 bridge 0.5 0.5] [48+8 chorus 0.95 0.5] [56+8 outro 0.35 0.5]
+chords [0+1920 Fm r5 b-1] [1920+1920 Ab r8 b-1] [3840+1920 Db r1 b-1] [5760+1920 Eb r3 b-1] [7680+1920 Fm r5 b-1] [9600+1920 Ab r8 b-1] [11520+1920 Db r1 b-1] [13440+1920 Eb r3 b-1] [15360+1920 Fm r5 b-1] [17280+1920 Ab r8 b-1] [19200+1920 Db r1 b-1] [21120+1920 Eb r3 b-1] [23040+1920 Fm r5 b-1] [24960+1920 Ab r8 b-1] [26880+1920 Db r1 b-1] [28800+1920 Eb r3 b-1] [30720+1920 Fm r5 b-1] [32640+1920 Ab r8 b-1] [34560+1920 Db r1 b-1] [36480+1920 Eb r3 b-1] [38400+1920 Fm r5 b-1] [40320+1920 Ab r8 b-1] [42240+1920 Db r1 b-1] [44160+1920 Eb r3 b-1] [46080+1920 Fm r5 b-1] [48000+1920 Ab r8 b-1] [49920+1920 Eb r3 b-1] [51840+1920 Db r1 b-1] [53760+1920 Fm r5 b-1] [55680+1920 Ab r8 b-1] [57600+1920 Eb r3 b-1] [59520+1920 Db r1 b-1] [61440+1920 Fm r5 b-1] [63360+1920 Ab r8 b-1] [65280+1920 Eb r3 b-1] [67200+1920 Db r1 b-1] [69120+1920 Fm r5 b-1] [71040+1920 Ab r8 b-1] [72960+1920 Eb r3 b-1] [74880+1920 Db r1 b-1] [76800+1920 Fm r5 b-1] [78720+1920 Eb r3 b-1] [80640+1920 Ab r8 b-1] [82560+1920 Db r1 b-1] [84480+1920 Fm r5 b-1] [86400+1920 Eb r3 b-1] [88320+1920 Ab r8 b-1] [90240+1920 Db r1 b-1] [92160+1920 Fm r5 b-1] [94080+1920 Ab r8 b-1] [96000+1920 Eb r3 b-1] [97920+1920 Db r1 b-1] [99840+1920 Fm r5 b-1] [101760+1920 Ab r8 b-1] [103680+1920 Eb r3 b-1] [105600+1920 Db r1 b-1] [107520+1920 Fm r5 b-1] [109440+1920 Ab r8 b-1] [111360+1920 Db r1 b-1] [113280+1920 Fm r5 b-1] [115200+1920 Fm r5 b-1] [117120+1920 Ab r8 b-1] [119040+1920 Db r1 b-1] [120960+1920 Fm r5 b-1]
+track 0 role 0 ch 9 prog 0 notes 1197 controls 0 (15360,60,36,123,0) (15360,60,49,110,0) (15480,60,42,80,0) (15600,60,42,80,0) (15720,60,42,79,0) (15840,60,36,120,0) (15840,60,39,119,0) (15960,60,42,76,0) (16080,60,42,92,0) (16080,60,46,84,0) (16200,60,42,67,0) (16320,60,36,122,0) ...
+track 1 role 1 ch 0 prog 33 notes 512 controls 0 (0,225,41,100,0) (240,225,32,80,0) (480,225,36,80,0) (720,225,41,81,0) (960,225,32,81,0) (1200,225,36,81,0) (1440,225,41,81,0) (1680,225,32,82,0) (1920,225,32,102,0) (2160,225,36,82,0) (2400,225,39,82,0) (2640,225,32,82,0) ...
+track 2 role 6 ch 1 prog 81 notes 960 controls 0 (0,36,41,95,0) (120,36,44,78,0) (240,36,48,78,0) (360,36,44,78,0) (480,36,41,96,0) (600,36,44,79,0) (720,36,48,79,0) (840,36,44,79,0) (960,36,41,96,0) (1080,36,44,79,0) (1200,36,48,79,0) (1320,36,44,79,0) ...
+track 3 role 4 ch 2 prog 89 notes 296 controls 0 (0,1920,36,59,0) (0,1920,56,54,0) (0,1920,68,57,0) (0,1920,89,60,0) (1920,1920,36,55,0) (1920,1920,56,63,0) (1920,1920,68,62,0) (1920,1920,75,65,0) (2880,960,80,46,0) (3840,1920,37,61,0) (3840,1920,56,57,0) (3840,1920,68,69,0) ...
+track 4 role 3 ch 3 prog 81 notes 64 controls 0 (46080,480,72,90,0) (46560,480,77,90,0) (47040,480,72,90,0) (47520,480,68,90,0) (48000,480,70,90,0) (48480,480,72,90,0) (48960,480,77,90,0) (49440,480,75,90,0) (49920,480,72,90,0) (50400,480,77,90,0) (50880,480,72,90,0) (51360,480,68,90,0) ...
+track 5 role 3 ch 4 prog 81 notes 32 controls 0 (92160,480,72,90,0) (92640,480,77,90,0) (93120,480,72,90,0) (93600,480,68,90,0) (94080,480,70,90,0) (94560,480,72,90,0) (95040,480,77,90,0) (95520,480,75,90,0) (96000,480,72,90,0) (96480,480,77,90,0) (96960,480,72,90,0) (97440,480,68,90,0) ...: want == got (C:\GIT\MidiGenesis\.claude\worktrees\slot-8\tests\core_standalone\mgl_r6_decompile_overlap_check.cpp:177)
+FAIL local-llm-tools_P025_7.mgl: note count 3061 vs 3066: noteCount(o.folded) == noteCount(c) (C:\GIT\MidiGenesis\.claude\worktrees\slot-8\tests\core_standalone\mgl_r6_decompile_overlap_check.cpp:178)
+FAIL local-llm-tools_P025_7.mgl: notes moved to lanes: o->moved > 0 (C:\GIT\MidiGenesis\.claude\worktrees\slot-8\tests\core_standalone\mgl_r6_decompile_overlap_check.cpp:252)
+mgl_r6_decompile_overlap_check: 22 failure(s)
+planted: moved 0 notes to 0 lanes, 0 lost, 0 added
+local-llm-tools_P012_2026.mgl seed 2026: 278 notes, moved 0 notes to 0 lanes, 0 lost, 0 added
+local-llm-tools_P025_7.mgl seed 7: 3066 notes, moved 0 notes to 0 lanes, 0 lost, 0 added
+x8: 0 notes moved in total
+
+2/2 Test #922: mgl.decompile .......................***Failed    0.59 sec
+
+
+0% tests passed, 2 tests failed out of 2
+
+Total Test time (real) =   0.79 sec
+
+The following tests FAILED:
+	921 - mgl.r6_decompile_overlap_lossless (Failed)
+	922 - mgl.decompile (Failed)
+Errors while running CTest

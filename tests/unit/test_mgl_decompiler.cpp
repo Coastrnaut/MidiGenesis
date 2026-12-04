@@ -2,6 +2,10 @@
 // Acceptance: supported events roundtrip (compile(decompile(c)) has the same supported events as c); unsupported expressive
 // events are reported with counts. The rich fixture, its expected plan text and expected report are hand-written
 // (tests/fixtures/mgl/decompile/). Slots are defined out of line (moc and raw strings).
+// Version note MG-665 (R6-224): same-pitch overlapping notes are no longer dropped but moved to overflow lane tracks
+// ("<track>_overlap", after all original tracks). The roundtrip helper folds the lanes back and compares every note
+// (lossless projection); the rich fixture's expected plan gains LEAD_overlap and its report lists mgl.decompile.overlap
+// as a note. Expected outputs of inputs without overlaps are unchanged. Also run as ctest mgl.decompile.
 #include "mg_test_main.h"
 #include <QtTest>
 
@@ -66,13 +70,15 @@ mgl::DecompileResult roundtrip(const Composition& c, const std::string& what) {
     if (!back.ok() || !mgl::sameAst(*back.document, *r.document)) { QTest::qFail(("canonical text does not parse back: " + what).c_str(), __FILE__, __LINE__); return r; }
     auto compiled = mgl::compile(*r.document);
     if (!compiled.ok()) { QTest::qFail(("compile failed: " + what + "\n" + describe(compiled.diagnostics)).c_str(), __FILE__, __LINE__); return r; }
-    Composition out = *compiled.composition;
+    if (compiled.composition->tracks.size() != c.tracks.size() + r.overflowLanes.size()) QTest::qFail("track count differs (originals + lanes)", __FILE__, __LINE__);
+    for (std::size_t i = 0; i < compiled.composition->tracks.size() && i < r.trackNames.size(); ++i)
+        if (compiled.composition->tracks[i].name != r.trackNames[i]) QTest::qFail("track name map differs", __FILE__, __LINE__);
+    Composition out = mgl::foldOverflowLanes(*compiled.composition, r);  // MG-665
     std::erase_if(out.sections, [&](const Section& s) { return std::find(r.fillerSections.begin(), r.fillerSections.end(), s.label) != r.fillerSections.end(); });
-    const auto want = mgl::roundtripProjection(c), got = mgl::roundtripProjection(out);
+    const mgl::RoundtripOptions lossless{true};
+    const auto want = mgl::roundtripProjection(c, lossless), got = mgl::roundtripProjection(out, lossless);
     if (!(want == got)) QTest::qFail(("roundtrip differs: " + what + "\nwant:\n" + want.describe() + "\ngot:\n" + got.describe()).c_str(), __FILE__, __LINE__);
-    if (out.tracks.size() != c.tracks.size()) QTest::qFail("track count differs", __FILE__, __LINE__);
-    for (std::size_t i = 0; i < out.tracks.size() && i < r.trackNames.size(); ++i)
-        if (out.tracks[i].name != r.trackNames[i]) QTest::qFail("track name map differs", __FILE__, __LINE__);
+    if (out.tracks.size() != c.tracks.size()) QTest::qFail("folded track count differs", __FILE__, __LINE__);
     return r;
 }
 }  // namespace
@@ -106,6 +112,7 @@ void TestMglDecompiler::richPlanText() {
     QVERIFY(r.trackNames == (std::vector<std::string>{"LEAD", "bass_", "TRACK_"}));
     QVERIFY(r.sectionNames == (std::vector<std::string>{"intro_part", "B"}));
     QVERIFY(r.fillerSections == (std::vector<std::string>{"GAP_1", "TAIL"}));
+    QVERIFY(r.overflowLanes == (std::vector<mgl::OverflowLane>{{"LEAD_overlap", 0}}));  // MG-665
 }
 
 void TestMglDecompiler::richReport() {
@@ -134,6 +141,7 @@ void TestMglDecompiler::richRoundtrip() {
     // the projection itself follows the documented rules: 6 notes on LEAD (overlap dropped), CC + one bend
     const auto p = mgl::roundtripProjection(c);
     QCOMPARE(p.tracks[0].notes.size(), std::size_t(6));
+    QCOMPARE(mgl::roundtripProjection(c, mgl::RoundtripOptions{true}).tracks[0].notes.size(), std::size_t(7));  // MG-665: lossless keeps it
     QCOMPARE(p.tracks[0].controls.size(), std::size_t(2));
     QCOMPARE(p.tracks[0].controls[1].b, 2000);
     QCOMPARE(p.chords.size(), std::size_t(5));  // the two-bar C chord is cut at the bar line

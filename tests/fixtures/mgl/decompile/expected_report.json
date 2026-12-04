@@ -1,9 +1,9 @@
 {
-  "_comment": "Hand-written expected report for rich_composition.json (MG-158): one diagnostic per kind, count in the message prefix 'N '.",
+  "_comment": "Hand-written expected report for rich_composition.json (MG-158): one diagnostic per kind, count in the message prefix 'N '. Version note MG-665 (R6-224): mgl.decompile.overlap is a note (the overlapping note moved to overflow lane LEAD_overlap, nothing dropped).",
   "diagnostics": [
     {"code": "mgl.decompile.pressure", "severity": "warning", "count": 2, "path": "/tracks/0/controls/4"},
     {"code": "mgl.decompile.program_change", "severity": "warning", "count": 1, "path": "/tracks/0/controls/6"},
-    {"code": "mgl.decompile.overlap", "severity": "warning", "count": 1, "path": "/tracks/0/notes/4"},
+    {"code": "mgl.decompile.overlap", "severity": "note", "count": 1, "path": "/tracks/0/notes/4"},
     {"code": "mgl.decompile.duplicate_control", "severity": "warning", "count": 1, "path": "/tracks/0/controls/2"},
     {"code": "mgl.decompile.lock", "severity": "note", "count": 4, "path": "/sections/1"},
     {"code": "mgl.decompile.motif", "severity": "note", "count": 2, "path": "/motifs/0"},

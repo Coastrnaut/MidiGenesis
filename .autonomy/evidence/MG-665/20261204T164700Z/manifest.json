@@ -1,0 +1,39 @@
+{
+  "feature": "MG-665",
+  "r6": "R6-224",
+  "revision": "689ac811bab96cc7d92175df702e008ebbe0937e",
+  "preset": "windows-msvc-release",
+  "core_release": "skipped (B6, gate covers)",
+  "entries": [
+    {
+      "file": "count-check.log",
+      "command": "ctest --preset windows-msvc-release -N -R \"^(mgl\\.r6_decompile_overlap_lossless|mgl\\.decompile)\"",
+      "exit_code": 0,
+      "sha256": "8cd880b65484d533027ac13c47b70795be30938990110cfd2e2720609f2a3bb0"
+    },
+    {
+      "file": "named-tests.log",
+      "command": "ctest --preset windows-msvc-release -R \"^(mgl\\.r6_decompile_overlap_lossless|mgl\\.decompile)\" -j 8 -V",
+      "exit_code": 0,
+      "sha256": "59924b827276adafa11ece25234ed38c4696c1800e5bee893c4de4d5c507ebff"
+    },
+    {
+      "file": "full-release-ctest.log",
+      "command": "ctest --preset windows-msvc-release -j 8 (below-normal; after merging main)",
+      "exit_code": 0,
+      "sha256": "b4d5c5d592ba310f4341dba89f882adbea9cb455a5118ce18699e53f1c9f818b"
+    },
+    {
+      "file": "red-phase-named-tests.log",
+      "command": "ctest named tests on the pre-change decompiler (expected failures: 8 X8 notes lost)",
+      "exit_code": 8,
+      "sha256": "9c95d8cb293dd5aa620c14bcf66a207aeeecb13d7ec98e8e16a7f19fce41ddd8"
+    },
+    {
+      "file": "fixtures.sha256",
+      "command": "sha256sum tests/fixtures/r6_decompile_overlap/**",
+      "exit_code": 0,
+      "sha256": "c276a5aeea91ffab7c01296e5511a6cbbd5bc7a437d95e672a1d9a2cae5d2e01"
+    }
+  ]
+}
