@@ -4,7 +4,12 @@ refuses every unsafe input without writing, and the ledger-dependent reports wor
 planned) and on an 827-record ledger produced by the extend on a temporary copy.
 
 The repository ledger is never written: every extend runs on a temporary copy (MG_LEDGER_PATH) or in memory. If the
-repository ledger is already extended, the tests derive the pre-extend copy by removing the Round 6 records and block."""
+repository ledger is already extended, the tests derive the pre-extend copy by removing the Round 6 records and block.
+
+Round 6 amendment rp178 (`ledger.py amend-round6`, research handoff RP-178): appends exactly MG-828..MG-835 after
+MG-827 on temporary copies of the ledger and the active plan, leaves every existing record and block byte-identical,
+refuses a second run, refuses before `round6` and once a later round is declared, and maps each record to the R6 id of
+the id map and round6_bootstrap.AMENDMENTS."""
 import copy
 import hashlib
 import json
@@ -20,9 +25,13 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
 import ledger as L  # noqa: E402
 import final_reconcile  # noqa: E402
+import round6_bootstrap as B  # noqa: E402
 
 TOOL = ROOT / "scripts" / "ledger.py"
 R6_IDS = [f"MG-{i:03d}" for i in range(644, 828)]
+AMEND_IDS = [f"MG-{i:03d}" for i in range(828, 836)]
+AMEND_MANIFEST = ROOT / "docs" / "lab" / "engineering" / "rounds" / "round6" / "ledger-amend-rp178.json"
+ACTIVE_PLAN = ROOT / "docs" / "lab" / "engineering" / "autocreator.md"
 MANIFEST = ROOT / "docs" / "lab" / "engineering" / "rounds" / "round6" / "ledger-append.json"
 ID_MAP = ROOT / "docs" / "lab" / "engineering" / "rounds" / "round6" / "id-map.json"
 PROPOSAL_ONLY = ("speckit_prompts", "paper_claims", "theme", "experiments", "evidence_expected", "files", "kind", "cost")
@@ -49,8 +58,10 @@ def head() -> str:
     return subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
 
 
-def run(ledger: Path, *args: str) -> subprocess.CompletedProcess:
+def run(ledger: Path, *args: str, plan: Path | None = None) -> subprocess.CompletedProcess:
     env = dict(os.environ, MG_LEDGER_PATH=str(ledger))
+    if plan is not None:
+        env["MG_PLAN_PATH"] = str(plan)
     return subprocess.run([sys.executable, "-I", str(TOOL), *args], cwd=ROOT, env=env, capture_output=True,
                           text=True, encoding="utf-8", errors="replace")
 
@@ -79,8 +90,20 @@ class Fixture:
             post, errs = extend6(pre)
             if errs:
                 raise AssertionError("simulated extend refused: " + "; ".join(errs))
-            cls.cache = (pre, post)
+            amended, errs = L.plan_amend6(post, L.parse_spec(), amend_manifest(), head())
+            if errs:
+                raise AssertionError("simulated amend refused: " + "; ".join(errs))
+            cls.cache = (pre, post, amended)
         return copy.deepcopy(cls.cache[0]), copy.deepcopy(cls.cache[1])
+
+    @classmethod
+    def amended(cls):
+        cls.get()
+        return copy.deepcopy(cls.cache[2])
+
+
+def amend_manifest() -> dict:
+    return json.loads(AMEND_MANIFEST.read_text(encoding="utf-8"))
 
 
 class ExtendCliTest(unittest.TestCase):
@@ -257,7 +280,7 @@ class PlanAndReportsTest(unittest.TestCase):
         docs = [p.name for p in L.plan_docs()]
         self.assertEqual(docs, ["autocreator-round1.md", "autocreator-round2.md", "autocreator-round3.md",
                                 "autocreator-round4.md", "autocreator-round5.md", "autocreator.md"])
-        self.assertEqual([e["id"] for e in L.parse_spec()], [f"MG-{i:03d}" for i in range(1, 828)])
+        self.assertEqual([e["id"] for e in L.parse_spec()], [f"MG-{i:03d}" for i in range(1, 836)])
 
     def test_validate_both_states(self):  # US4-1
         self.assertEqual(L.validate(self.pre), [])
@@ -279,7 +302,7 @@ class PlanAndReportsTest(unittest.TestCase):
             r = final_reconcile.Reconciler(ROOT, head(), ledger_path=p).run()
             self.assertEqual([e for e in r["errors"] if e["rule"] == "R1"], [], r["errors"][:5])
             self.assertEqual(r["scope"]["last"], "MG-643")
-            self.assertEqual(r["planned"]["ids"], "MG-644..MG-827")
+            self.assertEqual(r["planned"]["ids"], "MG-644..MG-835")
             self.assertEqual(r["planned"]["plan"], "docs/lab/engineering/autocreator.md")
             self.assertEqual(r["rounds"][4]["plan"], "docs/lab/engineering/rounds/archive/autocreator-round5.md")
             p.write_text(json.dumps(self.post), encoding="utf-8")
@@ -291,6 +314,196 @@ class PlanAndReportsTest(unittest.TestCase):
             self.assertEqual(r["rounds"][5]["plan"], "docs/lab/engineering/autocreator.md")
             self.assertEqual(r["round5"]["ids"], "MG-612..MG-643")
             self.assertIn("round6", r["spec_dirs"])
+            self.assertEqual(r["planned"]["ids"], "MG-828..MG-835")
+            self.assertIn("amend-round6", r["planned"]["note"])
+            p.write_text(json.dumps(Fixture.amended()), encoding="utf-8")
+            r = final_reconcile.Reconciler(ROOT, head(), ledger_path=p).run()
+            self.assertEqual([e for e in r["errors"] if e["rule"] == "R1"], [], r["errors"][:5])
+            self.assertEqual(r["scope"]["last"], "MG-835")
+            self.assertIn("8 amendment record(s) (MG-828..MG-835)", r["scope"]["declared_by"])
+            self.assertEqual([sum(x["states"].values()) for x in r["rounds"]], [136, 165, 280, 30, 32, 192])
+            self.assertNotIn("planned", r)
+
+
+class AmendRound6Test(unittest.TestCase):
+    """`ledger.py amend-round6` on temporary copies of the ledger (MG_LEDGER_PATH) and the active plan (MG_PLAN_PATH)."""
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        self.ledger = self.tmp / "ledger.json"
+        self.plan = self.tmp / "autocreator.md"
+        shutil.copyfile(ACTIVE_PLAN, self.plan)
+        self.pre, self.post = Fixture.get()
+        self.write(self.post)
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def write(self, d):
+        self.ledger.write_text(json.dumps(d, indent=2) + "\n", encoding="utf-8")
+
+    def amend(self, *extra):
+        return run(self.ledger, "amend-round6", *extra, plan=self.plan)
+
+    def test_appends_exactly_eight_and_keeps_existing_records(self):
+        before = json.loads(self.ledger.read_text(encoding="utf-8"))
+        r = self.amend()
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("amended round 6: 8 records appended pending (MG-828..MG-835, amendment rp178); 827 prior "
+                      "records unchanged", r.stdout)
+        d = json.loads(self.ledger.read_text(encoding="utf-8"))
+        self.assertEqual(len(d["features"]), 835)
+        self.assertEqual([canon(f) for f in d["features"][:827]], [canon(f) for f in before["features"]])
+        self.assertEqual([f["id"] for f in d["features"][:827]], [f["id"] for f in before["features"]])
+        for k, v in before.items():
+            if k not in ("features", "updated_utc"):
+                self.assertEqual(canon(d[k]), canon(v), k)
+        self.assertEqual(set(d) - set(before), {"round6_amendments"})
+        new = d["features"][827:]
+        self.assertEqual([f["id"] for f in new], AMEND_IDS)
+        order = {f["id"]: i for i, f in enumerate(d["features"])}
+        idmap = {e["mg"]: e for e in json.loads(ID_MAP.read_text(encoding="utf-8"))["features"]}
+        pairs = dict((m, r6) for r6, m in B.amendment_pairs())
+        for f in new:
+            self.assertEqual(f["state"], "pending", f["id"])
+            self.assertEqual((f["checks"], f["evidence"], f["attempts"], f["source_revision"]), ([], [], 0, None))
+            self.assertEqual(f["real_validation"], {"state": "not_applicable"})
+            self.assertEqual(f["spec_path"], f"specs/{f['id'][3:]}-{f['slug']}")
+            self.assertEqual(f["notes"], expected_notes(idmap[f["id"]]) + [L.AMENDMENT_NOTE], f["id"])
+            self.assertEqual(f["notes"][0], f"R6 id: {pairs[f['id']]}")
+            self.assertIn("RP-178", f["notes"][-1])
+            for p in f["predecessors"]:
+                self.assertLess(order[p], order[f["id"]], f"{f['id']}: predecessor {p} not earlier")
+        self.assertEqual(new[0]["predecessors"], ["MG-644", "MG-651", "MG-652"])
+        self.assertEqual(new[0]["spec_path"], "specs/828-mg-828-start-screen-connection-explain-local-detection")
+        a = d["round6_amendments"]
+        self.assertEqual(len(a), 1)
+        self.assertEqual((a[0]["name"], a[0]["ids"], a[0]["count"], a[0]["base_count"], a[0]["date"]),
+                         ("rp178", "MG-828..MG-835", 8, 827, "2026-12-04"))
+        self.assertIn("RP-178", a[0]["provenance"])
+        self.assertEqual(a[0]["base_records_sha256"],
+                         hashlib.sha256(canon(before["features"]).encode("utf-8")).hexdigest())
+        v = run(self.ledger, "validate", plan=self.plan)
+        self.assertEqual(v.returncode, 0, v.stdout)
+        self.assertIn("ledger valid", v.stdout)
+
+    def test_second_run_refused_and_writes_nothing(self):
+        self.assertEqual(self.amend().returncode, 0)
+        data = self.ledger.read_bytes()
+        r = self.amend()
+        self.assertEqual(r.returncode, 1, r.stdout)
+        self.assertIn("Round 6 amendment rp178 already applied", r.stdout)
+        self.assertEqual(self.ledger.read_bytes(), data)
+
+    def test_dry_run_writes_nothing(self):
+        data = self.ledger.read_bytes()
+        r = self.amend("--dry-run")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("dry run: would append 8 records (MG-828..MG-835) as Round 6 amendment rp178; validator: 0 "
+                      "errors; nothing written", r.stdout)
+        self.assertEqual(self.ledger.read_bytes(), data)
+
+    def test_before_round6_refused(self):
+        self.write(self.pre)
+        data = self.ledger.read_bytes()
+        r = self.amend()
+        self.assertEqual(r.returncode, 1, r.stdout)
+        self.assertIn("round6 is not declared", r.stdout)
+        self.assertEqual(self.ledger.read_bytes(), data)
+
+    def test_check_manifest(self):
+        r = self.amend("--check-manifest")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("amendment manifest up to date (8 records)", r.stdout)
+        m = amend_manifest()
+        self.assertEqual((m["format"], m["amendment"], m["base_count"], m["new_count"], m["cumulative_count"]),
+                         ("midigenesis.round6.ledger_amendment_provenance", "rp178", 827, 8, 835))
+        r = run(self.ledger, "extend", "--round", "6", "--check-manifest", plan=self.plan)
+        self.assertEqual(r.returncode, 0, "the extend manifest of the 184 stays current: " + r.stdout + r.stderr)
+
+    def test_manifest_drift_refused(self):
+        m = amend_manifest()
+        m["features"][2]["scope"] = "drifted"
+        p = self.tmp / "m.json"
+        p.write_text(json.dumps(m), encoding="utf-8")
+        data = self.ledger.read_bytes()
+        r = self.amend("--manifest", str(p))
+        self.assertEqual(r.returncode, 1, r.stdout)
+        self.assertIn("MG-830 differs from the amendment manifest (scope)", r.stdout)
+        self.assertEqual(self.ledger.read_bytes(), data)
+
+
+class AmendRound6CoreTest(unittest.TestCase):
+    def setUp(self):
+        self.pre, self.post = Fixture.get()
+        self.plan = L.parse_spec()
+
+    def refused(self, d, plan=None, *needles):
+        before = canon(d)
+        out, errs = L.plan_amend6(d, self.plan if plan is None else plan, amend_manifest(), head())
+        self.assertIsNone(out)
+        for n in needles:
+            self.assertIn(n, "\n".join(errs))
+        self.assertEqual(canon(d), before, "input mutated")
+
+    def test_later_round_refused(self):
+        d = copy.deepcopy(self.post)
+        d["round7"] = {"baseline_count": 827, "new_count": 1}
+        self.refused(d, None, "round7 is declared")
+
+    def test_ledger_not_827_refused(self):
+        d = copy.deepcopy(self.post)
+        d["features"].pop()
+        self.refused(d, None, "ledger is not MG-001..MG-827")
+
+    def test_marker_without_records_refused(self):
+        d = copy.deepcopy(self.post)
+        d["round6_amendments"] = [{"name": "rp178"}]
+        self.refused(d, None, "already applied")
+
+    def test_unknown_or_later_predecessor_refused(self):
+        plan = copy.deepcopy(self.plan)
+        next(e for e in plan if e["id"] == "MG-829")["predecessors"] = ["MG-830"]
+        self.refused(copy.deepcopy(self.post), plan, "MG-829: predecessor MG-830 is not in the ledger")
+
+    def test_missing_plan_entry_refused(self):
+        plan = [e for e in self.plan if e["id"] != "MG-833"]
+        self.refused(copy.deepcopy(self.post), plan, "MG-833 is not defined in the plan")
+
+    def test_mapping_matches_id_map_and_bootstrap(self):
+        self.assertEqual(list(L.ROUND6_AMENDMENTS), AMEND_IDS)
+        self.assertEqual([m for _r6, m in B.amendment_pairs()], AMEND_IDS)
+        self.assertEqual([r6 for r6, _m in B.amendment_pairs()], [f"R6-{n}" for n in range(252, 260)])
+        imap = json.loads(ID_MAP.read_text(encoding="utf-8"))
+        got = {e["r6"]: e["mg"] for e in imap["features"]}
+        for r6, m in B.amendment_pairs():
+            self.assertEqual(got[r6], m)
+        self.assertEqual((imap["count"], imap["frozen_count"]), (192, 184))
+        self.assertEqual(imap["amendments"][0]["name"], L.ROUND6_AMENDMENT["name"])
+
+    def test_no_existing_mg_id_changes(self):
+        """The frozen mapping (extend manifest R6 id notes) is kept for every existing R6 id; mg_order would renumber."""
+        m = manifest()
+        frozen = {next(n for n in f["notes"] if n.startswith("R6 id: "))[7:]: f["id"] for f in m["features"]}
+        imap = {e["r6"]: e["mg"] for e in json.loads(ID_MAP.read_text(encoding="utf-8"))["features"]}
+        self.assertEqual(len(frozen), 184)
+        self.assertEqual({k: imap[k] for k in frozen}, frozen)
+        prop = B.load_proposal(B.DEFAULT_PROPOSAL)
+        mapping, _es, _deferred, errs = B.prepare_amended(prop, json.loads(ID_MAP.read_text(encoding="utf-8")))
+        self.assertEqual(errs, [])
+        self.assertEqual({k: mapping[k] for k in frozen}, frozen)
+        amended = Fixture.amended()
+        self.assertEqual([f["id"] for f in amended["features"][:827]], [f["id"] for f in self.post["features"]])
+
+    def test_validate_amended_state(self):
+        d = Fixture.amended()
+        self.assertEqual(L.validate(d), [])
+        self.assertEqual(L.declared_total(d), 835)
+        self.assertEqual(L.declared_total(self.post), 827)
+
+    def test_owner_review_unchanged_by_amendment(self):
+        a, b = L.render_owner_review(Fixture.amended()), L.render_owner_review(self.post)
+        self.assertEqual(a, b)
 
 
 if __name__ == "__main__":

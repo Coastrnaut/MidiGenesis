@@ -141,8 +141,8 @@ class ResearchCheckTest(unittest.TestCase):
         self.assertFails("MG-200")
 
     def test_unknown_feature_key(self):
-        self.d["feature_map"]["MG-828"] = {"sources": [], "rationale": "No external source needed: x."}
-        self.assertFails("MG-828")
+        self.d["feature_map"]["MG-836"] = {"sources": [], "rationale": "No external source needed: x."}
+        self.assertFails("MG-836")
 
     def test_round3_informs_without_feature_map_entry(self):
         self.src(0)["informs"].append("MG-450")
@@ -169,9 +169,9 @@ class ResearchCheckTest(unittest.TestCase):
         r = self.run_check()
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
 
-    def test_beyond_round6_feature_in_informs_rejected(self):  # MG-644: Round 6 ends at MG-827
-        self.src(0)["informs"].append("MG-828")
-        self.assertFails("MG-828")
+    def test_beyond_round6_feature_in_informs_rejected(self):  # Round 6 ends at MG-835 (amendment rp178)
+        self.src(0)["informs"].append("MG-836")
+        self.assertFails("MG-836")
 
     def test_round6_feature_in_informs_accepted(self):  # MG-644
         self.src(0)["informs"].append("MG-700")
