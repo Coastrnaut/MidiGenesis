@@ -81,6 +81,7 @@ A person or script running `midigenesis preview` (and `midigenesis generate` for
 5. **Given** `--bars 2.5` or `--start-bar 1.5` or `--seed 7.5` on preview, **When** it runs, **Then** it warns `cli.option_rounded` naming the option, the requested and effective values (2, 1, 7) and uses the effective value; with `--strict` it exits 5; a malformed value (`--bars 4x`) exits 2.
 6. **Given** `midigenesis generate --seed 7.5 ...` or `--tempo 120abc`, **When** it runs, **Then** `--seed 7.5` warns `cli.option_rounded` (exit 5 under `--strict`), and `--tempo 120abc` exits 2.
 7. **Given** a whole or real value that acts as given (for example `--param rest=0.25` or `--param density=3`), **When** it runs, **Then** no warning is printed and the record lists action `as_given`.
+8. **Given** an MGL plan whose drum-free lead part declares `PARAM density = 2.5`, **When** it is checked with `midigenesis mgl validate`, **Then** the existing warning `mgl.sem.param_truncated` is still reported (FR-012; the MCP refusal of fractional integer parameters stays covered by the existing MCP suites).
 
 ---
 
@@ -124,6 +125,13 @@ An experiment runner keeps, next to each preview output, a machine-readable reco
 - Unknown parameter names: refused with `registry.unknown_param` exit 5 (existing behaviour, kept).
 - `--param` on a strategy without parameters: refused as unknown (existing behaviour).
 - Values with exponent notation (`2e0`) are valid numbers; leading/trailing spaces are malformed.
+
+## Terms
+
+- **Dead zone**: two adjacent levels of a parameter grid whose outputs are byte-identical (same note fingerprint) on the same fixture song, seed and other parameters.
+- **Energy grid**: the eleven energy levels 0.0, 0.1, ..., 1.0.
+- **Acts on whole numbers only**: a parameter declared integer, or declared as rounded down by its engine (`density`).
+- **Effective value**: the value the engine actually uses after rounding.
 
 ## Requirements *(mandatory)*
 
