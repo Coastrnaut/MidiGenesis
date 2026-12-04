@@ -113,6 +113,20 @@ class RoundTripTest(unittest.TestCase):
         self.assertEqual(records[0]["spec_path"], "specs/644-mg-644-synthetic-feature-1")
 
 
+    def test_plan_section_binds_with_speckit_feature(self):
+        import speckit_feature  # noqa: E402
+        with tempfile.TemporaryDirectory() as tmp:
+            prop = Path(tmp) / "ledger-proposal.json"
+            prop.write_text(json.dumps(proposal()), encoding="utf-8")
+            out = Path(tmp) / "docs" / "lab" / "engineering" / "rounds" / "round6" / "round6-plan.md"
+            r = subprocess.run([sys.executable, "-I", str(TOOL), "plan-section", "--proposal", str(prop),
+                                "--out", str(out)], capture_output=True, text=True)
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            e = speckit_feature.plan_entry("MG-646", Path(tmp))
+        self.assertEqual(e, {"id": "MG-646", "name": "Synthetic feature 2", "slug": "mg-646-synthetic-feature-2",
+                             "spec_path": "specs/646-mg-646-synthetic-feature-2"})
+
+
 class DryRunTest(unittest.TestCase):
     def test_dry_run_validates_and_leaves_repository_alone(self):
         repo_ledger = ROOT / ".autonomy" / "ledger.json"
