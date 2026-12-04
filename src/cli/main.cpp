@@ -701,8 +701,6 @@ int cmdPreview(const Args& a) {
     record.entries = params;
     for (const char* name : {"seed", "start-bar", "bars"})
         for (const auto& o : options) if (o.name == name) record.entries.push_back(o);
-    for (const auto& e : record.entries)
-        std::cout << e.kind << " " << e.name << " requested=" << e.requestedText << " effective=" << cli::numberText(e.effective) << " action=" << e.action << "\n";
     if (a.has("manifest")) {
         const std::string text = record.toJson().dump(1) + "\n";
         auto st = midi::writeFileAtomic(a.get("manifest"), std::vector<std::uint8_t>(text.begin(), text.end()));
@@ -713,6 +711,9 @@ int cmdPreview(const Args& a) {
         if (!st) return fail(3, st.error().message);
         std::cout << "wrote " << a.get("out") << "\n";
     }
+    // One line per given value, after the existing preview/wrote lines that scripts parse.
+    for (const auto& e : record.entries)
+        std::cout << e.kind << " " << e.name << " requested=" << e.requestedText << " effective=" << cli::numberText(e.effective) << " action=" << e.action << "\n";
     return 0;
 }
 
