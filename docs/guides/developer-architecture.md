@@ -129,12 +129,15 @@ Every rule of `docs/architecture/dependency-rules.json`, with the ADR that decid
 | `cli-core-only` | include | ADR 0006 | the command line including Qt, service, studio or tool-server headers |
 | `storage-no-gui-network` | include | ADR 0008 | the storage adapter including widget, GUI, network, service, studio or tool-server headers |
 | `wscli-no-gui-network` | include | ADR 0008 | the workspace command line including widget, GUI, network, service or studio headers |
+| `visualhost-no-studio` | include | ADR 0004 | the visualiser host including studio, tool-server, storage or widget headers |
 | `core-links-no-qt` | link | ADR 0001 | `mg_core` linking Qt, the service or the studio, transitively |
 | `cli-links-core-only` | link | ADR 0006 | `midigenesis` linking Qt, the service or the studio |
 | `toolservice-links-no-studio` | link | ADR 0005 | `midigenesis_mcp` linking the studio, Qt Widgets or Qt Gui |
 | `service-links-no-studio` | link | ADR 0004 | `mg_qtsupport` linking the studio or Qt Widgets |
 | `storage-links-core-sql-only` | link | ADR 0008 | `mg_workspace_qt` linking Qt Network, Widgets, Gui, the service or the studio |
 | `wscli-links-no-gui-network` | link | ADR 0008 | the workspace command-line targets linking Qt Network, Widgets, Gui, the service or the studio |
+| `studio-cli-links-core-mcp-only` | link | ADR 0006 | `mg_studio_cli` and `midigenesis_studio_core` linking Qt, the service, the studio, the storage adapter or the workspace command line |
+| `visualhost-links-no-studio` | link | ADR 0004 | `midigenesis_visualhost` linking the studio, the tool service, the storage adapter or Qt Widgets |
 | `provider-adapter-factory-only` | construct | ADR 0007 | constructing provider adapters outside the factory |
 | `network-objects-transport-only` | construct | ADR 0007 | creating network objects outside the guarded transport |
 | `consent-grant-user-sites-only` | construct | ADR 0007 | granting consent outside the user-facing consent sites |
